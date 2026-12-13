@@ -1,4 +1,5 @@
 import importlib.util
+import copy
 import pathlib
 import unittest
 
@@ -13,7 +14,7 @@ def record():
             "observations": {"phase": "complete", "variables": {"ARGS:x": "a"}},
             "effects": [{"sequence": 1, "kind": "log"}, {"sequence": 2, "kind": "allow"}]}]}
     return {"schema_version": 1, "case_id": "synthetic-1", "sides": {"reference": side,
-            "candidate": {"load": dict(side["load"]), "transactions": [dict(side["transactions"][0])]}}}
+            "candidate": copy.deepcopy(side)}}
 
 
 class CompareTests(unittest.TestCase):
