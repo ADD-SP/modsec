@@ -444,7 +444,7 @@ fn case(seed: u64, n: u64, mode: &str) -> String {
         // Derive target surface form from a node, rather than selecting a
         // preassembled rule: each variant has an explicit semantic fixture.
         let target_text = target.to_string();
-        let rule_id = 100000 + n % 700000;
+        let rule_id = 100000 + n % 600000;
         let actionless_rule = mode == "mutation" && n % 9 == 8;
         let actions_quoted = mode != "grammar" || rng.pick(2) == 0;
         let expression = if actionless_rule {
@@ -481,7 +481,7 @@ fn case(seed: u64, n: u64, mode: &str) -> String {
             };
             rules.push_str(&format!(
                 "SecRule {source} \"@streq %{{{runtime_variable}}}\" \"id:{},phase:5,pass,log,msg:'value %{{{runtime_variable}}}'\"\n",
-                rule_id + 2
+                1_200_000 + n % 100_000
             ));
         }
         if n.is_multiple_of(4) {
@@ -535,7 +535,7 @@ fn case(seed: u64, n: u64, mode: &str) -> String {
         if mode == "foundation" && n % 4 == 1 {
             rules.push_str(&format!(
                 "SecRule TX.juniper \"@streq 1\" \"id:{},phase:1,deny,status:418,log\"\n",
-                960000 + n % 30000
+                1_100_000 + n % 30_000
             ));
         }
         // Keep the core probe values stable while varying an actual query value
@@ -926,6 +926,31 @@ mod tests {
         for mode in ["grammar", "combination", "mutation", "foundation"] {
             for n in 0..50 {
                 assert_eq!(case(44, n, mode), case(44, n, mode));
+            }
+        }
+    }
+
+    #[test]
+    fn complete_cases_allocate_disjoint_rule_id_ranges() {
+        for (mode, index) in [
+            ("grammar", 600_000),
+            ("grammar", 60_000),
+            ("foundation", 60_001),
+            ("foundation", 1),
+        ] {
+            let output = case(222, index, mode);
+            let mut ids = std::collections::BTreeSet::new();
+            for (position, _) in output.match_indices("id:") {
+                let value: String = output[position + 3..]
+                    .chars()
+                    .take_while(char::is_ascii_digit)
+                    .collect();
+                if !value.is_empty() {
+                    assert!(
+                        ids.insert(value.clone()),
+                        "duplicate ID {value} in {mode}/{index}"
+                    );
+                }
             }
         }
     }

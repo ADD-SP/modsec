@@ -55,3 +55,5 @@ The committed C++ public-API smoke executable can also verify a generated TX wri
 The runtime-string variable alternatives were checked with seed 991 and 256 grammar cases through the unmodified v3.0.17 public loader; all 256 loaded. This is syntax/initialization evidence only; macro expansion values and transaction results are not comprehensively checked.
 
 Quoted and unquoted action forms were tested against the v3.0.17 public loader after the scanner rejected unquoted comma-separated action text. The generator now uses either a quoted recursive action list or unquoted standalone `id:<n>`. With seed 555, 512 grammar cases loaded 512/512. This is sampled parser/initializer evidence, not comprehensive syntax proof.
+
+Rule IDs use non-overlapping per-expression ranges for primary rules, SecAction, chains, runtime-macro rules, generic TX probes, and the foundation TX effect rule. Unit tests exercise representative overlapping-index cases to ensure each complete generated rule file has unique IDs (required for v3.0.17 loader acceptance).
