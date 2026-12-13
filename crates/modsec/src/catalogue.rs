@@ -244,8 +244,9 @@ const ACTIONS: &[&str] = &[
     "skip",
     "status",
     "tag",
+    "t",
     "ver",
-    "xmlns            ",
+    "xmlns",
 ];
 
 fn fail(category: &str, name: &[u8], span: crate::source::Span) -> EngineError {
@@ -317,11 +318,10 @@ pub fn validate(ast: &RuleSetAst, registry: &Registry) -> Result<()> {
 fn validate_actions(actions: &[crate::ast::Action], registry: &Registry) -> Result<()> {
     for action in actions {
         let name = action.name.as_slice();
-        if !name.eq_ignore_ascii_case(b"t")
-            && !listed(ACTIONS, name)
-            && registry
+        if !listed(ACTIONS, name)
+            && !registry
                 .action(std::str::from_utf8(name).unwrap_or_default())
-                .is_none()
+                .is_some()
         {
             return Err(fail("action", name, action.span));
         }
