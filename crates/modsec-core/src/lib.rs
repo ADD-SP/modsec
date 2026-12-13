@@ -43,6 +43,8 @@ pub enum Phase {
     ResponseBody,
     /// Transaction processing is complete.
     Complete,
+    /// Logging/finalization follows normal response processing.
+    Logging,
 }
 
 /// Error returned for invalid lifecycle transitions.
@@ -69,6 +71,8 @@ impl Error for TransactionError {}
 pub struct Transaction<'input> {
     request_headers: Input<'input>,
     request_body: Input<'input>,
+    response_headers: Option<Input<'input>>,
+    response_body: Option<Input<'input>>,
     phase: Phase,
 }
 
@@ -78,6 +82,8 @@ impl<'input> Transaction<'input> {
         Self {
             request_headers: Input::Borrowed(request_headers),
             request_body: Input::Borrowed(request_body),
+            response_headers: None,
+            response_body: None,
             phase: Phase::RequestHeaders,
         }
     }
@@ -87,6 +93,8 @@ impl<'input> Transaction<'input> {
         Transaction {
             request_headers: Input::Owned(request_headers),
             request_body: Input::Owned(request_body),
+            response_headers: None,
+            response_body: None,
             phase: Phase::RequestHeaders,
         }
     }
@@ -101,6 +109,23 @@ impl<'input> Transaction<'input> {
         self.request_body.as_bytes()
     }
 
+    /// Sets borrowed response bytes, retaining them for later lifecycle phases.
+    pub fn with_response(mut self, headers: &'input [u8], body: &'input [u8]) -> Self {
+        self.response_headers = Some(Input::Borrowed(headers));
+        self.response_body = Some(Input::Borrowed(body));
+        self
+    }
+
+    /// Reads response headers when supplied.
+    pub fn response_headers(&self) -> Option<&[u8]> {
+        self.response_headers.as_ref().map(Input::as_bytes)
+    }
+
+    /// Reads response body when supplied.
+    pub fn response_body(&self) -> Option<&[u8]> {
+        self.response_body.as_ref().map(Input::as_bytes)
+    }
+
     /// Returns the current lifecycle phase.
     pub fn phase(&self) -> Phase {
         self.phase
@@ -112,7 +137,8 @@ impl<'input> Transaction<'input> {
             Phase::RequestHeaders => Phase::RequestBody,
             Phase::RequestBody => Phase::ResponseHeaders,
             Phase::ResponseHeaders => Phase::ResponseBody,
-            Phase::ResponseBody => Phase::Complete,
+            Phase::ResponseBody => Phase::Logging,
+            Phase::Logging => Phase::Complete,
             Phase::Complete => {
                 return Err(TransactionError::InvalidPhase {
                     current: self.phase,
@@ -169,6 +195,7 @@ mod tests {
             Phase::RequestBody,
             Phase::ResponseHeaders,
             Phase::ResponseBody,
+            Phase::Logging,
             Phase::Complete,
         ] {
             tx.advance(phase).unwrap();
@@ -177,6 +204,35 @@ mod tests {
             tx.advance(Phase::Complete),
             Err(TransactionError::InvalidPhase { .. })
         ));
+    }
+
+    #[test]
+    fn response_borrows_are_retained_and_logging_is_final_phase() {
+        let (headers, body) = (b"response".as_slice(), &[0xff, 0][..]);
+        let tx = Transaction::new(b"request", b"body").with_response(headers, body);
+        let mut tx = tx;
+        for phase in [
+            Phase::RequestBody,
+            Phase::ResponseHeaders,
+            Phase::ResponseBody,
+        ] {
+            tx.advance(phase).unwrap();
+        }
+        assert_eq!(tx.response_headers(), Some(headers));
+        assert_eq!(tx.response_body(), Some(body));
+        tx.advance(Phase::Logging).unwrap();
+        assert_eq!(tx.phase(), Phase::Logging);
+        tx.advance(Phase::Complete).unwrap();
+        assert!(tx.advance(Phase::Logging).is_err());
+    }
+
+    #[test]
+    fn rejects_repeated_and_out_of_order_transitions_without_mutation() {
+        let mut tx = Transaction::from_owned(vec![], vec![]);
+        for requested in [Phase::RequestHeaders, Phase::ResponseBody, Phase::Logging] {
+            assert!(tx.advance(requested).is_err());
+            assert_eq!(tx.phase(), Phase::RequestHeaders);
+        }
     }
 
     #[test]
