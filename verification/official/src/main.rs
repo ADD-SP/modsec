@@ -155,7 +155,7 @@ fn case(file: &str, n: usize, t: &Ordered, raw: &str) -> Value {
     let req_headers = harness_headers(req.get("headers"), &req_body);
     let resp_headers = harness_headers(resp.get("headers"), &resp_body);
     let tx = json!({"client_ip":field(client,"ip",json!("127.0.0.1")),"client_port":field(client,"port",json!(12345)),"server_ip":field(server,"ip",json!("127.0.0.1")),"server_port":field(server,"port",json!(80)),"method":field(req,"method",json!("GET")),"uri":field(req,"uri",json!("/")),"version":field(req,"http_version",json!("1.1")),"request_headers":req_headers,"request_body":req_body,"status":field(resp,"status",json!(200)),"protocol":field(resp,"protocol",json!("HTTP/1.1")),"response_headers":resp_headers,"response_body":resp_body,"wait_ms":0});
-    json!({"v":1,"id":format!("{file}#{n}"),"rules":cfg,"transactions":[tx],"original":{"test":t.json(),"source_file":file,"source_ref":file,"source_utf8":raw,"source_byte_len":raw.len(),"applicability":{"enabled":field(t,"enabled",json!(1)),"version_min":field(t,"version_min",json!(0)),"version_max":field(t,"version_max",json!(u64::MAX))},"assertions":assertions},"ledger":{"reference":"pending","implementation":"pending","assertions":assertions,"note":"No engine execution is performed by this adapter; observations remain pending."}})
+    json!({"v":1,"id":format!("{file}#{n}"),"rules":cfg,"transactions":[tx],"original":{"test":t.json(),"source_file":file,"source_ref":file,"source_utf8":raw,"source_byte_len":raw.len(),"applicability":{"enabled":field(t,"enabled",json!(1)),"version_min":field(t,"version_min",json!(0)),"version_max":field(t,"version_max",json!(u64::MAX))},"assertions":assertions},"ledger":{"reference":{"status":"pending","errors":[],"provenance":null},"implementation":{"status":"pending","errors":[],"provenance":null},"assertions":assertions,"compatibility":"pending","note":"Adapter imports assertions only; per-side observations remain pending until executed."}})
 }
 fn harness_headers(headers: Option<&Ordered>, body: &[String]) -> Vec<[String; 2]> {
     let mut headers = headers.map(Ordered::headers).unwrap_or_default();
@@ -217,7 +217,14 @@ fn unit_case(file: &str, n: usize, t: &Ordered, raw: &str) -> Value {
         json!({"path":"output","expected_bytes":decoded_output,"reference":{"observed":null,"assertion":"pending"},"implementation":{"observed":null,"assertion":"pending"},"scope":"observable","compatibility":"pending"}),
         json!({"path":"capture","expected":get("capture").map(Ordered::json),"reference":{"observed":null,"assertion":"pending"},"implementation":{"observed":null,"assertion":"pending"},"scope":"observable","compatibility":"pending"}),
     ];
-    json!({"v":1,"id":format!("{file}#{n}"),"rules":"","transactions":[],"unit":{"mode":if typ=="op"{"operator"}else if typ=="tfn"{"transformation"}else{"unsupported"},"name":name,"param":get("param").and_then(Ordered::str).unwrap_or(""),"input_bytes":decoded_input,"resource":get("resource").and_then(Ordered::str),"capture":get("capture").map(Ordered::json),"libinjection_override":get("libinjection_override").and_then(Ordered::str),"original_type":typ},"original":{"test":t.json(),"source_file":file,"source_ref":file,"source_byte_len":raw.len(),"decoded_expected_output":decoded_output,"decoded_input":decoded_input},"ledger":{"reference":"pending","implementation":"pending","assertions":assertions,"note":"Direct operator/transformation unit invocation required; no observations performed."}})
+    let mode = if typ == "op" {
+        "operator"
+    } else if typ == "tfn" {
+        "transformation"
+    } else {
+        "unsupported"
+    };
+    json!({"v":1,"id":format!("{file}#{n}"),"rules":"","transactions":[],"unit":{"mode":mode,"name":name,"param":get("param").and_then(Ordered::str).unwrap_or(""),"input":{"bytes":decoded_input},"resources":get("resource").map(Ordered::json),"flags":{"libinjection_override":get("libinjection_override").map(Ordered::json)},"capture":get("capture").map(Ordered::json),"invoke":true,"original_type":typ},"original":{"test":t.json(),"source_file":file,"source_ref":file,"source_byte_len":raw.len(),"decoded_expected_output":decoded_output,"decoded_input":decoded_input},"ledger":{"reference":{"status":"pending","ret":null,"output":null,"errors":[],"provenance":null},"implementation":{"status":"pending","ret":null,"output":null,"errors":[],"provenance":null},"assertions":assertions,"compatibility":"pending","note":if mode=="unsupported"{"Unsupported official unit type; retained, requires adapter support."}else{"Direct operator/transformation invocation required; observations pending until each side executes."}}})
 }
 fn convert(path: &str, raw: &str) -> Result<Vec<Value>, String> {
     let roots: Vec<Ordered> = serde_json::from_str(raw).map_err(|e| e.to_string())?;
@@ -333,7 +340,11 @@ mod tests {
         let raw = fs::read_to_string(path).expect("official fixture present");
         let cases = convert(path, &raw).expect("official fixture parses");
         assert_eq!(cases.len(), 3);
-        assert!(cases.iter().all(|c| c["ledger"]["reference"] == "pending"));
+        assert!(
+            cases
+                .iter()
+                .all(|c| c["ledger"]["reference"]["status"] == "pending")
+        );
         assert_eq!(cases[0]["original"]["source_byte_len"], raw.len());
     }
     #[test]
@@ -343,7 +354,7 @@ mod tests {
             r#"[{"type":"tfn","name":"lowercase","input":"A\\x00","ret":1,"output":"a\\x00"}]"#;
         let rows = convert_unit("unit.json", raw).expect("valid unit fixture");
         assert_eq!(rows[0]["unit"]["mode"], "transformation");
-        assert_eq!(rows[0]["unit"]["input_bytes"], json!([65, 0]));
+        assert_eq!(rows[0]["unit"]["input"]["bytes"], json!([65, 0]));
         assert_eq!(
             rows[0]["original"]["decoded_expected_output"],
             json!([97, 0])
