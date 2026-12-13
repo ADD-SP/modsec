@@ -15,3 +15,24 @@ Envelope schema: `{"case": CASE, "generator":"name/version", "seed":123, "shard"
 信封格式：`{"case": CASE, "generator":"名称/版本", "seed":123, "shard":"0/8", "input_ref":"artifact://原始输入", "verdicts":[{"tool":"工具/版本","applicable":true,"compared":true,"complete":true,"outcome":"match","input_ref":"artifact://输入","output_ref":"artifact://输出"}]}`。每个信封中的工具不得重复，所示字段必填。结果是不透明的外部导入值，本工具不计算判定。身份规范化忽略顶层 id、统一字节字符串与字节数组、补齐事务默认值并保持顺序。跨生成器/种子/分片的重复用例只计一次。至少一个结果明确标记适用、已比较且完整才计入有效数。保留来源链接并报告有效结果间的不同结论。
 
 **规模限制：** 当前用例和来源记录保存在内存中，尚未证明可处理 1 亿规模；仍需外部排序/磁盘索引及容量测试。本工具不含引擎传输和判定逻辑。
+
+### Dependency policy evidence / 依赖策略证据
+
+The lockfile pins `serde_json` 1.0.28 (chosen because newer versions are within the 14-day embargo), with `serde` 1.0.228. On 2026-12-13 UTC, each registry version below was checked against its `pubtime` field from the crates.io sparse index (`https://index.crates.io/`); all are older than 336 hours:
+
+| Crate | Locked version | crates.io pubtime (UTC) |
+|---|---:|---|
+| itoa | 0.4.8 | 2021-08-22T05:23:32Z |
+| proc-macro2 | 1.0.107 | 2026-07-19T00:18:25Z |
+| quote | 1.0.47 | 2026-07-19T00:16:57Z |
+| ryu | 0.2.8 | 2019-05-02T00:29:22Z |
+| serde | 1.0.228 | 2025-09-27T16:51:35Z |
+| serde_core | 1.0.228 | 2025-09-27T16:51:25Z |
+| serde_derive | 1.0.228 | 2025-09-27T16:51:16Z |
+| serde_json | 1.0.28 | 2018-09-19T05:03:12Z |
+| syn | 2.0.119 | 2026-07-15T00:23:48Z |
+| unicode-ident | 1.0.27 | 2026-10-12T04:20:27Z |
+
+`cargo audit` reported advisories ok; `cargo deny check` reported advisories, bans, licenses, and sources ok. The private unpublished package has no asserted owner license; `licenses.private.ignore` is scoped to it. Third-party crate license checks remain active. Commands run from this directory. Re-check dates when changing the lockfile.
+
+中文：锁文件固定 `serde_json` 1.0.28（较新版本处于 14 天禁入期）和 `serde` 1.0.228。于 2026-12-13 UTC 按 crates.io 稀疏索引中的 `pubtime` 核对表内全部锁定版本，均早于 336 小时。`cargo audit` 的 advisories 检查通过；`cargo deny check` 的 advisories、bans、licenses、sources 检查通过。私有且不可发布的本项目不擅自声明所有者许可证；`licenses.private.ignore` 仅作用于本项目，第三方许可证检查仍启用。锁文件变化时必须重新核查。
