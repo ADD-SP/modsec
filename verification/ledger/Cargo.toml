@@ -1,0 +1,14 @@
+[workspace]
+members = ["."]
+resolver = "3"
+
+[package]
+name = "case-ledger"
+version = "0.1.0"
+edition = "2024"
+description = "Scalable canonical accounting for external differential-verification runs"
+publish = false
+
+[dependencies]
+serde_json = "=1.0.28"
+serde = "=1.0.228"
