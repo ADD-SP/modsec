@@ -733,7 +733,10 @@ mod tests {
     fn projects_reference_log_message_without_transaction_id_chatter() {
         let reference = json!({"load":"accept","reason":"","transactions":[{"logs":[{"rule_id":7,"message":"ModSecurity: Warning [id \"7\"] [msg \"blocked\"] [unique_id \"tx-a\"]"}]}]});
         let reference_again = json!({"load":"accept","reason":"","transactions":[{"logs":[{"rule_id":7,"message":"ModSecurity: Warning [id \"7\"] [msg \"blocked\"] [unique_id \"tx-b\"]"}]}]});
-        assert_eq!(comparable_view(&reference), comparable_view(&reference_again));
+        assert_eq!(
+            comparable_view(&reference),
+            comparable_view(&reference_again)
+        );
         let changed = json!({"load":"accept","reason":"","transactions":[{"logs":[{"rule_id":7,"message":"ModSecurity: Warning [id \"7\"] [msg \"denied\"] [unique_id \"tx-b\"]"}]}]});
         assert_ne!(comparable_view(&reference), comparable_view(&changed));
     }
