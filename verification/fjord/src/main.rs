@@ -54,7 +54,9 @@ fn grammar_rule(index: u64, id: u64) -> String {
     let op = ops[((index / vars.len() as u64) % ops.len() as u64) as usize];
     let digit = index / (vars.len() * ops.len()) as u64;
     let act = acts[(digit % acts.len() as u64) as usize];
-    let q = if digit & 1 == 0 { "\"" } else { "" };
+    // SecRule's operator and action-list arguments must be quoted in this
+    // grammar subset. Vary valid forms through production choices instead.
+    let q = "\"";
     match (digit / acts.len() as u64) % 4 {
         0 => format!("SecRule {v} {q}{op}{q} {q}id:{id},phase:1,{act}{q}"),
         1 => format!(
