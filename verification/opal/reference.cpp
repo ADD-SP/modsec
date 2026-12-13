@@ -2,7 +2,6 @@
 #include <modsecurity/rules_set.h>
 #include <modsecurity/transaction.h>
 #include <modsecurity/intervention.h>
-#include <modsecurity/anchored_variable.h>
 #include <yajl/yajl_tree.h>
 #include <cstdio>
 #include <cstdlib>
@@ -48,22 +47,6 @@ static std::string quote(const std::string &s) {
 struct Outcome { std::vector<std::string> logs; };
 static void log_cb(void *data, const void *msg) { auto *o=static_cast<Outcome*>(data); if(msg) o->logs.emplace_back(static_cast<const char*>(msg)); }
 
-static modsecurity::AnchoredVariable *tx_variable(modsecurity::Transaction &t,
-    const std::string &key) {
-    // This deliberately exposes only the scalar transaction-anchored TX namespace.
-    // Unsupported names are rejected by the Rust driver before either adapter runs.
-#define TX_FIELD(name) if (key == #name) return &t.m_variable##name
-    TX_FIELD(RequestURI); TX_FIELD(RequestURIRaw); TX_FIELD(RequestMethod);
-    TX_FIELD(RequestProtocol); TX_FIELD(RequestFilename); TX_FIELD(RequestBasename);
-    TX_FIELD(RequestLine); TX_FIELD(QueryString); TX_FIELD(PathInfo);
-    TX_FIELD(ResponseStatus); TX_FIELD(ResponseProtocol); TX_FIELD(ResponseBody);
-    TX_FIELD(RemoteAddr); TX_FIELD(RemoteHost); TX_FIELD(RemotePort);
-    TX_FIELD(ServerAddr); TX_FIELD(ServerName); TX_FIELD(ServerPort);
-    TX_FIELD(RequestBody); TX_FIELD(RequestBodyLength); TX_FIELD(UniqueID);
-    TX_FIELD(SessionID); TX_FIELD(UserID); TX_FIELD(AuthType);
-#undef TX_FIELD
-    return nullptr;
-}
 
 static std::string run(yajl_val root) {
     yajl_val rv=get(root,"rules"); if(!rv) throw std::runtime_error("rules required");
@@ -86,7 +69,7 @@ static std::string run(yajl_val root) {
         modsecurity::Transaction t(ms,rs,&obs);
         auto field=[&](const char*k,const char*d){return str(get(tx,k),d);};
         long cp=number(get(tx,"client_port"),12345), sp=number(get(tx,"server_port"),80);
-        auto sample=[&](){ std::ostringstream s; s << '{'; bool first=true; for(const auto &p:probes) { auto *v=tx_variable(t,p.substr(3)); if(!v) throw std::runtime_error("unsupported TX probe"); if(!first)s<<','; first=false; s<<quote(p)<<": ["; std::vector<const modsecurity::VariableValue*> values; v->evaluate(&values); for(size_t k=0;k<values.size();k++){if(k)s<<',';s<<quote(values[k]->getValue());} s<<']'; } s << '}'; return s.str(); };
+        auto sample=[&](){ std::ostringstream s; s << '{'; bool first=true; for(const auto &p:probes) { if(!first)s<<','; first=false; s<<quote(p)<<": ["; std::vector<const modsecurity::VariableValue*> values; t.m_collections.m_tx_collection->resolveSingleMatch(p.substr(3), &values); for(size_t k=0;k<values.size();k++){if(k)s<<',';s<<quote(values[k]->getValue());} s<<']'; } s << '}'; return s.str(); };
         std::vector<std::string> observations;
         int conn=t.processConnection(field("client_ip","127.0.0.1").c_str(),(int)cp,field("server_ip","127.0.0.1").c_str(),(int)sp);
         observations.push_back(sample());
