@@ -1,0 +1,87 @@
+#!/usr/bin/env python3
+"""Compare paired, adapter-produced ModSecurity observations (JSON Lines)."""
+
+import argparse
+import json
+import sys
+from typing import Any
+
+
+def compare_case(case: Any) -> dict[str, Any]:
+    """Return a conservative verdict; absent required observations are inconclusive."""
+    result = {"case_id": case.get("case_id") if isinstance(case, dict) else None,
+              "verdict": "inconclusive", "differences": [], "raw": case}
+    if not isinstance(case, dict) or case.get("schema_version") != 1:
+        result["differences"].append({"path": "$", "reason": "invalid_record_or_schema"})
+        return result
+    sides = case.get("sides")
+    if not isinstance(sides, dict) or not all(isinstance(sides.get(k), dict) for k in ("reference", "candidate")):
+        result["differences"].append({"path": "$.sides", "reason": "missing_side_observation"})
+        return result
+    a, b = sides["reference"], sides["candidate"]
+    required = ("load", "transactions")
+    missing = [f"$.sides.{side}.{key}" for side, obj in (("reference", a), ("candidate", b))
+               for key in required if key not in obj or obj[key] is None]
+    if missing:
+        result["differences"].extend({"path": p, "reason": "missing_observation"} for p in missing)
+        return result
+    if not isinstance(a["load"], dict) or not isinstance(b["load"], dict):
+        result["differences"].append({"path": "$.sides.*.load", "reason": "invalid_load_observation"})
+        return result
+    if not isinstance(a["load"].get("accepted"), bool) or not isinstance(b["load"].get("accepted"), bool):
+        result["differences"].append({"path": "$.sides.*.load.accepted", "reason": "missing_or_invalid_acceptance"})
+        return result
+    diffs = result["differences"]
+    if a["load"]["accepted"] != b["load"]["accepted"]:
+        diffs.append({"path": "$.load.accepted", "reason": "load_acceptance_mismatch",
+                      "reference": a["load"]["accepted"], "candidate": b["load"]["accepted"]})
+    elif not a["load"]["accepted"]:
+        for k in ("rejection_reason", "load_effect"):
+            if k not in a["load"] or k not in b["load"] or a["load"][k] is None or b["load"][k] is None:
+                diffs.append({"path": f"$.load.{k}", "reason": "missing_rejection_observation"})
+            elif a["load"][k] != b["load"][k]:
+                diffs.append({"path": f"$.load.{k}", "reason": "rejection_observation_mismatch",
+                              "reference": a["load"][k], "candidate": b["load"][k]})
+    ta, tb = a["transactions"], b["transactions"]
+    if not isinstance(ta, list) or not isinstance(tb, list):
+        diffs.append({"path": "$.transactions", "reason": "invalid_transaction_sequence"})
+    else:
+        if len(ta) != len(tb):
+            diffs.append({"path": "$.transactions", "reason": "transaction_count_mismatch",
+                          "reference": len(ta), "candidate": len(tb)})
+        for i, (left, right) in enumerate(zip(ta, tb)):
+            for key in ("transaction_id", "observations", "effects"):
+                path = f"$.transactions[{i}].{key}"
+                if not isinstance(left, dict) or key not in left or left[key] is None or not isinstance(right, dict) or key not in right or right[key] is None:
+                    diffs.append({"path": path, "reason": "missing_transaction_observation"})
+                elif left[key] != right[key]:
+                    reason = "ordered_effect_mismatch" if key == "effects" else "transaction_observation_mismatch"
+                    diffs.append({"path": path, "reason": reason, "reference": left[key], "candidate": right[key]})
+    result["verdict"] = "different" if diffs else "compatible"
+    return result
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("input", nargs="?", default="-", help="JSONL input file (default stdin)")
+    args = parser.parse_args()
+    stream = sys.stdin if args.input == "-" else open(args.input, encoding="utf-8")
+    try:
+        for number, line in enumerate(stream, 1):
+            if not line.strip():
+                continue
+            try:
+                record = json.loads(line)
+                outcome = compare_case(record)
+            except (json.JSONDecodeError, AttributeError) as exc:
+                outcome = {"case_id": None, "verdict": "inconclusive", "differences": [
+                    {"path": f"$line[{number}]", "reason": "invalid_json", "detail": str(exc)}], "raw_line": line.rstrip("\n")}
+            print(json.dumps(outcome, ensure_ascii=False, separators=(",", ":")))
+    finally:
+        if stream is not sys.stdin:
+            stream.close()
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
