@@ -149,19 +149,6 @@ impl Derivation<'_> {
 
 fn case(seed: u64, n: u64, mode: &str) -> String {
     let mut rng = Rng(seed ^ n.wrapping_mul(0xd6e8_feb8_6659_fd93));
-    if mode == "grammar" && n % 12 == 11 {
-        let id = format!("j-{seed:016x}-{n:016x}");
-        let rules = format!(
-            "SecRuleEngine On\nSecRequestBodyAccess On\nSecAction \"id:{},phase:1,pass,setvar:tx.juniper=+1,log\"\nSecRule TX.juniper \"@eq 1\" \"id:{},phase:1,pass,log\"\n",
-            100000 + n % 800000,
-            900000 + n % 90000
-        );
-        let input = format!(
-            "{{\"v\":1,\"id\":\"{id}\",\"rules\":\"{}\",\"transactions\":[{{\"method\":\"GET\",\"uri\":\"/?case={n}\"}}]}}",
-            esc(&rules)
-        );
-        return input;
-    }
     // Coverage is intentionally partitioned by variable family; the selected
     // item is paired below with a host fixture that can actually populate it.
     let vars = [
@@ -393,6 +380,14 @@ fn case(seed: u64, n: u64, mode: &str) -> String {
             "SecRule {target_text} \"{op}\" \"id:{rule_id},phase:{phase},{tr},{act},msg:'juniper sample'\"\n"
         );
         rules.push_str(&expression);
+        if mode == "grammar" && n.is_multiple_of(12) {
+            // Cover the `SecAction actions` expression using the same
+            // derivation's nested action list rather than a fixed action line.
+            rules.push_str(&format!(
+                "SecAction \"id:{},phase:1,{act}\"\n",
+                700000 + n % 100000
+            ));
+        }
         if mode == "grammar" && n.is_multiple_of(5) {
             // A quoted macro in an action value exercises run_time_string
             // without relying on network or filesystem side effects.
@@ -560,6 +555,10 @@ mod tests {
             "pass,log",
         ] {
             assert!(seen.contains(required), "unreached derivation: {required}");
+        }
+        for index in (0..120).step_by(12) {
+            let output = case(17, index, "grammar");
+            assert!(output.contains("SecAction"));
         }
     }
 
