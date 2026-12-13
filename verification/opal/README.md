@@ -27,3 +27,7 @@ From this directory: `cargo test --workspace`, `cargo clippy --workspace --all-t
 Every registry package in `Cargo.lock` was checked against its exact `index.crates.io` sparse-index record (`pubtime`). All exceed 336 hours. Lockfile packages and release timestamps are: itoa 1.0.19 (2026-11-09), memchr 2.7.6 (2025-09-25), proc-macro2 1.0.107 (2026-07-19), quote 1.0.47 (2026-07-19), ryu 1.0.23 (2026-02-08), serde 1.0.220 (2025-09-13), serde_core 1.0.220 (2025-09-13), serde_derive 1.0.220 (2025-09-13), serde_json 1.0.145 (2025-09-14), syn 2.0.119 (2026-07-15), unicode-ident 1.0.27 (2026-10-12). Minimum age was over 833 hours.
 
 `tests/live-reference.sh` tests batch/discrepancy/reduction plumbing with a synthetic candidate, not compatibility.
+
+## Candidate bridge (author smoke only)
+
+`candidate.rs` is an external adapter built against an explicitly supplied checkout using `OPAL_ENGINE_SOURCE=/path/to/checkout ./build-candidate.sh`. The bridge is not part of production crates. It runs as one persistent JSONL process, compiles each case into a fresh engine and preserves transaction order. The current API cannot represent host IP/port or wait timing and cannot expose phase-boundary probes; those inputs are rejected explicitly. It also cannot model cross-transaction persistent collections or official audit-log semantics, so outcomes are not sufficient for formal compatibility conclusions. Request/response body chunks are concatenated to the API's complete-body input. Synthetic runs are plumbing checks only.

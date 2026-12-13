@@ -17,6 +17,31 @@ fn headers(v: Option<&Value>) -> Vec<Header<'static>> {
     }).collect()
 }
 fn run(v: &Value) -> Value {
+    // The current public API has no host-address, clock, or phase-probe inputs.
+    // Refuse such cases instead of silently comparing a different scenario.
+    if v.get("probes").and_then(Value::as_array).is_some_and(|p| !p.is_empty()) {
+        return json!({"error":"candidate API cannot yet expose phase-boundary probes"});
+    }
+    if let Some(txs) = v.get("transactions").and_then(Value::as_array) {
+        for (i, tx) in txs.iter().enumerate() {
+            for (key, default) in [("client_ip", "127.0.0.1"), ("server_ip", "127.0.0.1")] {
+                if tx.get(key).is_some_and(|x| bytes(Some(x), default.as_bytes()) != default.as_bytes()) {
+                    return json!({"error":format!("candidate API cannot represent transaction {i}.{key}")});
+                }
+            }
+            for key in ["client_port", "server_port"] {
+                if tx.get(key).and_then(Value::as_u64).is_some_and(|n| n != if key == "client_port" {12345} else {80}) {
+                    return json!({"error":format!("candidate API cannot represent transaction {i}.{key}")});
+                }
+            }
+            if tx.get("wait_ms").and_then(Value::as_u64).is_some_and(|n| n != 0) {
+                return json!({"error":format!("candidate API cannot represent transaction {i}.wait_ms")});
+            }
+            if tx.get("status").and_then(Value::as_u64).is_some_and(|n| n > u16::MAX as u64) {
+                return json!({"error":format!("transaction {i}.status exceeds candidate API range")});
+            }
+        }
+    }
     let rules = bytes(v.get("rules"), b"");
     let engine = match Engine::compile_source(1 as SourceId, &rules) {
         Ok(e) => e,
@@ -29,7 +54,7 @@ fn run(v: &Value) -> Value {
         let resbody:Vec<u8>=tx.get("response_body").and_then(Value::as_array).into_iter().flatten().flat_map(|x|bytes(Some(x),b"")).collect();
         let input=TransactionInput {
             request: RequestInput { method:method.into(), uri:uri.into(), protocol:bytes(tx.get("version"),b"1.1").into(), headers:headers(tx.get("request_headers")), body:reqbody.into() },
-            response: ResponseInput { status:tx.get("status").and_then(Value::as_u64).map(|n|n as u16), protocol:bytes(tx.get("protocol"),b"HTTP/1.1").into(), headers:headers(tx.get("response_headers")), body:resbody.into() },
+            response: ResponseInput { status:tx.get("status").and_then(Value::as_u64).and_then(|n|u16::try_from(n).ok()), protocol:bytes(tx.get("protocol"),b"HTTP/1.1").into(), headers:headers(tx.get("response_headers")), body:resbody.into() },
         };
         let mut t=engine.transaction(&input); let mut returns=Vec::new(); let mut error=None;
         for phase in [Phase::Connection,Phase::Uri,Phase::RequestHeaders,Phase::RequestBody,Phase::ResponseHeaders,Phase::ResponseBody,Phase::Logging] {
