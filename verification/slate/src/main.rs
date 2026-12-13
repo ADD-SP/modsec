@@ -114,11 +114,15 @@ fn comparable_view(value: &Value) -> Value {
                 .into_iter()
                 .flatten()
                 .map(|log| {
+                    // `TransactionState::logs` exposes only rule/message in
+                    // the candidate API; ModSecurity's callback adds phase
+                    // and disruptive metadata. Compare the actual shared
+                    // fields rather than treating adapter-schema enrichment
+                    // as a behavioral difference. Keep richer fields in raw
+                    // evidence; this projection is intentionally incomplete.
                     json!({
                         "rule": log.get("rule_id").or_else(|| log.get("rule")),
-                        "message": log.get("message"),
-                        "phase": log.get("phase"),
-                        "disruptive": log.get("disruptive")
+                        "message": log.get("message")
                     })
                 })
                 .collect();
@@ -402,6 +406,22 @@ mod tests {
             &json!({"load":"accept","reason":"","transactions":[]}),
             &json!({"load":"reject","reason":"","transactions":[]})
         ));
+    }
+
+    #[test]
+    fn equivalent_simple_adapter_schemas_compare_equal() {
+        // The candidate reports phase objects and the host reports integer
+        // return codes; both have seven completed phase boundaries. The
+        // callback-only log fields are deliberately outside the shared view.
+        let reference = json!({"load":"accept","reason":"","transactions":[{
+            "returns":[0,0,0,0,0,0,0],"logs":[],"audit":"{}"
+        }]});
+        let candidate = json!({"load":"accept","reason":"","transactions":[{
+            "phases":[{"result":"ok"},{"result":"ok"},{"result":"ok"},
+                {"result":"ok"},{"result":"ok"},{"result":"ok"},{"result":"ok"}],
+            "logs":[],"tx":[],"status":200,"intervention":"None"
+        }]});
+        assert!(!differs(&candidate, &reference));
     }
     #[test]
     fn adapter_errors_and_incomplete_results_fail_closed() {
