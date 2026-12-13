@@ -95,6 +95,17 @@ mod tests {
         }
     }
 
+    struct FlushFailure(Vec<u8>);
+    impl Write for FlushFailure {
+        fn write(&mut self, bytes: &[u8]) -> io::Result<usize> {
+            self.0.extend_from_slice(bytes);
+            Ok(bytes.len())
+        }
+        fn flush(&mut self) -> io::Result<()> {
+            Err(io::ErrorKind::BrokenPipe.into())
+        }
+    }
+
     #[test]
     fn reports_broken_pipe_instead_of_panicking_or_succeeding() {
         let cases = generate(1, 1).unwrap_or_default();
@@ -102,6 +113,18 @@ mod tests {
             write_cases(&mut BrokenWriter, &cases).unwrap_err().kind(),
             io::ErrorKind::BrokenPipe
         );
+    }
+
+    #[test]
+    fn reports_deferred_broken_pipe_on_flush() {
+        let cases = generate(1, 1).unwrap_or_default();
+        let mut writer = FlushFailure(Vec::new());
+        write_cases(&mut writer, &cases).expect("buffer accepted writes");
+        assert_eq!(
+            writer.flush().unwrap_err().kind(),
+            io::ErrorKind::BrokenPipe
+        );
+        assert!(!writer.0.is_empty());
     }
 
     #[test]
@@ -116,5 +139,20 @@ mod tests {
         assert!(line.contains("\"transaction_b\":\"POST "));
         assert!(line.ends_with("\"}"));
         assert!(!line.contains('\n'));
+        // Validate the emitted record with Python's independent standards-compliant JSON parser
+        // when available; serialization remains std-only and this test skips without Python.
+        if let Ok(mut child) = std::process::Command::new("python3")
+            .args(["-c", "import json,sys; d=json.load(sys.stdin); assert set(d)=={'index','intended_valid','rule','transaction_a','transaction_b'}; assert isinstance(d['index'],int) and isinstance(d['intended_valid'],bool)"])
+            .stdin(std::process::Stdio::piped())
+            .stdout(std::process::Stdio::null())
+            .stderr(std::process::Stdio::null())
+            .spawn()
+        {
+            use std::io::Write as _;
+            if let Some(mut stdin) = child.stdin.take() {
+                stdin.write_all(line.as_bytes()).expect("write JSON test record");
+            }
+            assert!(child.wait().expect("wait for JSON parser").success());
+        }
     }
 }
