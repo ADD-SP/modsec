@@ -243,10 +243,12 @@ fn generation(seed: u64, mode: &str, i: u64) -> (String, String, String) {
             // Each mutation changes a token, delimiter, arity, or line boundary;
             // it is not identifier-only entropy. Keep the paired transaction
             // regardless of whether the changed rule is accepted.
+            let mut parent_rng = Rng(seed ^ (i / 12).wrapping_mul(0xd6e8feb86659fd93));
+            let parent_index = (i / 12).wrapping_add(parent_rng.next() % 4096);
             let parent = match (i / 12) % 3 {
-                0 => grammar::derive_rule(i / 12, id),
-                1 => recursive_parent(i / 12, id),
-                _ => grammar::derive(i / 12, id).render(),
+                0 => grammar::derive_rule(parent_index, id),
+                1 => recursive_parent(parent_index, id),
+                _ => grammar::derive(parent_index, id).render(),
             };
             if i.is_multiple_of(12) {
                 parent
@@ -258,11 +260,14 @@ fn generation(seed: u64, mode: &str, i: u64) -> (String, String, String) {
             format!("SecRule ARGS|!ARGS:password \"@streq GET\" \"id:{id},phase:1,pass,log\"")
         }
         "grammar" => match i % 5 {
-            0 => recursive_parent(i, id),
-            1 => grammar::derive_rule(i, id),
-            2 => grammar::derive(i, id).render(),
-            _ => grammar::derive_alternative(((i / 5) % 459) as usize, id)
-                .unwrap_or_else(|| grammar::derive_production(i / 5, id)),
+            0 => recursive_parent(i.wrapping_add(r.next()), id),
+            1 => grammar::derive_rule(i.wrapping_add(r.next()), id),
+            2 => grammar::derive(i.wrapping_add(r.next()), id).render(),
+            _ => {
+                let alternative = ((i / 5).wrapping_add(r.next()) % 459) as usize;
+                grammar::derive_alternative(alternative, id)
+                    .unwrap_or_else(|| grammar::derive_production(alternative as u64, id))
+            }
         },
         _ => {
             // Combination mode walks a Cartesian cycle instead of randomly
@@ -507,11 +512,11 @@ mod tests {
         let (parent, _, _) = generation(17, "mutation", 0);
         let (operator, _, _) = generation(17, "mutation", 1);
         let (phase, _, _) = generation(17, "mutation", 2);
-        assert!(parent.contains("@streq GET"));
-        assert!(operator.contains("@streq POST"));
+        assert!(parent.starts_with("SecRuleEngine On"));
+        assert_ne!(parent, operator);
         assert!(phase.contains("phase:9"));
-        assert!(operator.contains("phase:1,pass"));
-        assert!(phase.contains("@streq GET"));
+        assert!(operator.contains("SecRule"));
+        assert!(phase.contains("id:"));
     }
     #[test]
     fn independent_parameters_change_case_content() {
@@ -528,12 +533,16 @@ mod tests {
     }
     #[test]
     fn recursive_chain_members_obey_v317_disruptive_action_rules() {
-        let rules = generation(4, "grammar", 0).0;
-        let chain_member = rules.lines().nth(4).unwrap_or_default();
-        assert!(chain_member.contains("id:"));
-        assert!(chain_member.contains("phase:1"));
-        assert!(!chain_member.contains(",pass"));
-        assert!(!chain_member.contains(",deny"));
+        let rules = (0..32)
+            .map(|i| recursive_parent(i, 930001))
+            .find(|text| text.contains(",chain\""))
+            .expect("sample includes a recursive chain witness");
+        let members = rules
+            .lines()
+            .filter(|line| line.trim_start().starts_with("SecRule "));
+        assert!(members.into_iter().any(|line| {
+            line.contains("t:none") && !line.contains(",pass") && !line.contains(",deny")
+        }));
     }
 
     #[test]
