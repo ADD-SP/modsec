@@ -72,6 +72,12 @@ fn normalize(value: &Value) -> Value {
                 .collect(),
         ),
         Value::Array(items) => Value::Array(items.iter().map(normalize).collect()),
+        // The public API exposes audit records as serialized JSON text. Parse
+        // only valid JSON strings and normalize their semantic structure;
+        // raw observations are retained separately in evidence.
+        Value::String(text) => serde_json::from_str::<Value>(text)
+            .map(|parsed| Value::String(normalize(&parsed).to_string()))
+            .unwrap_or_else(|_| Value::String(text.clone())),
         other => other.clone(),
     }
 }
@@ -303,6 +309,14 @@ mod tests {
         assert!(!differs(
             &json!({"timestamp":12,"event":"x"}),
             &json!({"timestamp":99,"event":"x"})
+        ));
+        assert!(!differs(
+            &json!({"audit":"{\"transaction\":{\"timestamp\":\"a\",\"id\":1},\"messages\":[{\"details\":\"same\"}]}"}),
+            &json!({"audit":"{\"transaction\":{\"timestamp\":\"b\",\"id\":1},\"messages\":[{\"details\":\"same\"}]}"})
+        ));
+        assert!(differs(
+            &json!({"audit":"{\"messages\":[{\"message\":\"blocked\"}]}"}),
+            &json!({"audit":"{\"messages\":[{\"message\":\"allowed\"}]}"})
         ));
     }
     #[test]

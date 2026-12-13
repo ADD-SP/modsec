@@ -58,16 +58,17 @@ static void process(yajl_val c) {
     if (ms.whoAmI().find("ModSecurity v3.0.17 ") != 0)
         throw std::runtime_error("runtime library is not ModSecurity v3.0.17: " + ms.whoAmI());
     RulesSet rs; int loaded=rs.load(ruleText.c_str());
-    yajl_gen_string(g,(const unsigned char*)"load",4); yajl_gen_string(g,(const unsigned char*)(loaded==1?"accept":"reject"),loaded==1?6:6);
-    emit(g,"reason",loaded==1?"":rs.getParserError());
-    out = "{\"load\":" + quote(loaded==1?"accept":"reject") + ",\"reason\":" + quote(loaded==1?"":rs.getParserError()) + ",\"transactions\":[";
+    const bool accepted = loaded >= 0;
+    yajl_gen_string(g,(const unsigned char*)"load",4); yajl_gen_string(g,(const unsigned char*)(accepted?"accept":"reject"),6);
+    emit(g,"reason",accepted?"":rs.getParserError());
+    out = "{\"load\":" + quote(accepted?"accept":"reject") + ",\"reason\":" + quote(accepted?"":rs.getParserError()) + ",\"transactions\":[";
     auto txs=get(c,"transactions");
     if(txs && YAJL_IS_ARRAY(txs)) for(size_t i=0;i<txs->u.array.len;i++) {
         auto t=txs->u.array.values[i]; auto txg=yajl_gen_alloc(nullptr); yajl_gen_map_open(txg);
         if (!YAJL_IS_OBJECT(t)) throw std::runtime_error("transaction must be an object");
         auto wait=number(t,"wait_ms",0); if(wait<0) throw std::runtime_error("wait_ms must be nonnegative");
         std::this_thread::sleep_for(std::chrono::milliseconds(wait));
-      if(loaded==1) {
+      if(accepted) {
         Transaction tx(&ms,&rs,nullptr);
         int conn=tx.processConnection(str(t,"client_ip","127.0.0.1").c_str(),number(t,"client_port",12345),str(t,"server_ip","127.0.0.1").c_str(),number(t,"server_port",80));
         auto uriText=bytes(get(t,"uri"),"/"); auto method=bytes(get(t,"method"),"GET"); auto version=bytes(get(t,"version"),"1.1");
