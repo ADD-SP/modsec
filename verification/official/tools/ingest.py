@@ -58,9 +58,14 @@ def walk(root, category):
     for path in sorted(base.rglob('*.json')):
         raw = path.read_bytes()
         docs = json.loads(raw, object_pairs_hook=pairs_object)
+        # The official unit harness treats each array member as an independent
+        # test case (not each JSON file). Regression fixtures use the same
+        # representation. Keep the source ordinal stable for metadata joins.
         if isinstance(docs, list):
             for index, doc in enumerate(docs):
                 yield path, raw, index, doc
+        else:
+            raise ValueError(f'expected top-level case array: {path}')
 
 
 def main():
