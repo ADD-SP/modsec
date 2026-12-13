@@ -42,6 +42,37 @@ class CompareTests(unittest.TestCase):
         item["sides"]["candidate"]["transactions"] = None
         self.assertEqual(MODULE.compare_case(item)["verdict"], "inconclusive")
 
+    def test_malformed_transaction_sequence_inconclusive_even_if_equal(self):
+        item = record()
+        for side in item["sides"].values():
+            side["transactions"] = {}
+        self.assertEqual(MODULE.compare_case(item)["verdict"], "inconclusive")
+
+    def test_malformed_transaction_record_inconclusive(self):
+        item = record()
+        item["sides"]["reference"]["transactions"] = [7]
+        item["sides"]["candidate"]["transactions"] = []
+        self.assertEqual(MODULE.compare_case(item)["verdict"], "inconclusive")
+
+    def test_invalid_transaction_field_types_inconclusive(self):
+        item = record()
+        for side in item["sides"].values():
+            txn = side["transactions"][0]
+            txn.update(transaction_id=[], observations=[], effects={})
+        self.assertEqual(MODULE.compare_case(item)["verdict"], "inconclusive")
+
+    def test_missing_rejection_details_inconclusive(self):
+        item = record()
+        for side in item["sides"].values():
+            side["load"] = {"accepted": False}
+        self.assertEqual(MODULE.compare_case(item)["verdict"], "inconclusive")
+
+    def test_invalid_rejection_detail_inconclusive(self):
+        item = record()
+        for side in item["sides"].values():
+            side["load"] = {"accepted": False, "rejection_reason": [], "load_effect": {}}
+        self.assertEqual(MODULE.compare_case(item)["verdict"], "inconclusive")
+
 
 if __name__ == "__main__":
     unittest.main()

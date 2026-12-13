@@ -32,20 +32,32 @@ def compare_case(case: Any) -> dict[str, Any]:
         result["differences"].append({"path": "$.sides.*.load.accepted", "reason": "missing_or_invalid_acceptance"})
         return result
     diffs = result["differences"]
+    invalid = False
+    def invalid_observation(path: str, reason: str) -> None:
+        nonlocal invalid
+        invalid = True
+        diffs.append({"path": path, "reason": reason})
     if a["load"]["accepted"] != b["load"]["accepted"]:
         diffs.append({"path": "$.load.accepted", "reason": "load_acceptance_mismatch",
                       "reference": a["load"]["accepted"], "candidate": b["load"]["accepted"]})
     elif not a["load"]["accepted"]:
         for k in ("rejection_reason", "load_effect"):
             if k not in a["load"] or k not in b["load"] or a["load"][k] is None or b["load"][k] is None:
-                diffs.append({"path": f"$.load.{k}", "reason": "missing_rejection_observation"})
+                invalid_observation(f"$.load.{k}", "missing_rejection_observation")
+            elif k == "rejection_reason" and (not isinstance(a["load"][k], str) or not isinstance(b["load"][k], str) or not a["load"][k] or not b["load"][k]):
+                invalid_observation(f"$.load.{k}", "invalid_rejection_observation")
+            elif k == "load_effect" and (not isinstance(a["load"][k], (dict, list, str, int, float, bool)) or not isinstance(b["load"][k], (dict, list, str, int, float, bool))):
+                invalid_observation(f"$.load.{k}", "invalid_rejection_observation")
             elif a["load"][k] != b["load"][k]:
                 diffs.append({"path": f"$.load.{k}", "reason": "rejection_observation_mismatch",
                               "reference": a["load"][k], "candidate": b["load"][k]})
     ta, tb = a["transactions"], b["transactions"]
     if not isinstance(ta, list) or not isinstance(tb, list):
-        diffs.append({"path": "$.transactions", "reason": "invalid_transaction_sequence"})
+        invalid_observation("$.transactions", "invalid_transaction_sequence")
     else:
+        for side_name, transactions in (("reference", ta), ("candidate", tb)):
+            if any(not isinstance(transaction, dict) for transaction in transactions):
+                invalid_observation(f"$.sides.{side_name}.transactions", "invalid_transaction_record")
         if len(ta) != len(tb):
             diffs.append({"path": "$.transactions", "reason": "transaction_count_mismatch",
                           "reference": len(ta), "candidate": len(tb)})
@@ -53,11 +65,17 @@ def compare_case(case: Any) -> dict[str, Any]:
             for key in ("transaction_id", "observations", "effects"):
                 path = f"$.transactions[{i}].{key}"
                 if not isinstance(left, dict) or key not in left or left[key] is None or not isinstance(right, dict) or key not in right or right[key] is None:
-                    diffs.append({"path": path, "reason": "missing_transaction_observation"})
+                    invalid_observation(path, "missing_transaction_observation")
+                elif key == "transaction_id" and (not isinstance(left[key], str) or not left[key] or not isinstance(right[key], str) or not right[key]):
+                    invalid_observation(path, "invalid_transaction_observation")
+                elif key == "observations" and (not isinstance(left[key], dict) or not isinstance(right[key], dict)):
+                    invalid_observation(path, "invalid_transaction_observation")
+                elif key == "effects" and (not isinstance(left[key], list) or not isinstance(right[key], list)):
+                    invalid_observation(path, "invalid_transaction_observation")
                 elif left[key] != right[key]:
                     reason = "ordered_effect_mismatch" if key == "effects" else "transaction_observation_mismatch"
                     diffs.append({"path": path, "reason": reason, "reference": left[key], "candidate": right[key]})
-    result["verdict"] = "different" if diffs else "compatible"
+    result["verdict"] = "inconclusive" if invalid else ("different" if diffs else "compatible")
     return result
 
 
