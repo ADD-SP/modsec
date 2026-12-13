@@ -32,8 +32,10 @@ Valid records intentionally cover a starter subset of the ModSecurity v3.0.17
 `SecRule` grammar: selected request variables, five operators, quoted literal
 operands, selected transformations, a phase, and simple disruptive/logging
 actions. Combinations are selected independently and paired with a synthetic
-URI, headers, and body. Invalid records exercise malformed action-list syntax
-and unknown action handling. This is a bootstrap fixture generator only: it is
+URI, headers, and body. Invalid records place an unknown action in the action
+list. Its rejection and diagnostic have not been checked against the official
+reference; malformed action-list syntax is not currently generated. This is a
+bootstrap fixture generator only: it is
 not a complete implementation of the official grammar and does not claim to
 cover directives, chains, macro expansion, quoting/escaping edge cases, every
 variable/operator/transformation/action, configuration state, or reference
