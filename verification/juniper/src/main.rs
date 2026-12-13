@@ -446,15 +446,21 @@ fn case(seed: u64, n: u64, mode: &str) -> String {
         let target_text = target.to_string();
         let rule_id = 100000 + n % 700000;
         let actionless_rule = mode == "mutation" && n % 9 == 8;
+        let actions_quoted = mode != "grammar" || rng.pick(2) == 0;
         let expression = if actionless_rule {
             // Cover the official expression alternative `DIRECTIVE variables
             // op` without an actions node; transaction pairing remains present
             // so accepted rules still exercise their condition.
             format!("SecRule {target_text} \"{op}\"\n")
         } else {
-            format!(
-                "SecRule {target_text} \"{op}\" \"id:{rule_id},phase:{phase},{tr},{act},msg:'juniper sample'\"\n"
-            )
+            let actions = format!("id:{rule_id},phase:{phase},{tr},{act}");
+            if actions_quoted {
+                format!("SecRule {target_text} \"{op}\" \"{actions},msg:'juniper sample'\"\n")
+            } else {
+                // The unquoted production is sampled with the standalone ID
+                // act; v3.0.17 rejects unquoted comma-separated action text.
+                format!("SecRule {target_text} \"{op}\" id:{rule_id}\n")
+            }
         };
         rules.push_str(&expression);
         if mode == "grammar" && n.is_multiple_of(12) {
@@ -779,6 +785,19 @@ mod tests {
             }
         }
         assert_eq!(macros.len(), 3);
+    }
+
+    #[test]
+    fn action_serialization_reaches_quoted_and_unquoted_grammar_forms() {
+        let mut quoted = false;
+        let mut unquoted = false;
+        for index in 0..200 {
+            let output = case(72, index, "grammar");
+            quoted |= output.contains("msg:'juniper sample'\\\"\\n");
+            unquoted |= output.contains("id:100") && !output.contains("msg:'juniper sample'");
+        }
+        assert!(quoted);
+        assert!(unquoted);
     }
 
     #[test]
