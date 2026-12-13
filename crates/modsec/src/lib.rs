@@ -355,4 +355,43 @@ mod tests {
         );
         assert_eq!(transaction.phase(), Phase::Connection);
     }
+
+    #[test]
+    fn borrowed_binary_inputs_and_rule_snapshot_are_retained_across_phases() {
+        let rules = Arc::new(RuleSet::new());
+        let uri = [b'/', 0xff];
+        let header_name = [b'x', 0xfe];
+        let header_value = [0x80, 0x00];
+        let body = [0xff, 0x00, 0x81];
+        let response_name = b"server";
+        let response_value = b"test";
+        let mut transaction = Transaction::new(Arc::clone(&rules), Metadata::default());
+        assert_eq!(Arc::strong_count(&rules), 2);
+        transaction.connection(&uri[..]).unwrap();
+        transaction
+            .request_headers(Headers::borrowed([(&header_name[..], &header_value[..])]))
+            .unwrap();
+        transaction.request_body(Body::borrowed(&body)).unwrap();
+        assert_eq!(transaction.uri(), Some(&uri[..]));
+        assert_eq!(transaction.request_body_bytes(), Some(&body[..]));
+        transaction
+            .response_headers(Headers::borrowed([(
+                &response_name[..],
+                &response_value[..],
+            )]))
+            .unwrap();
+        transaction.response_body(Body::borrowed(b"done")).unwrap();
+        assert_eq!(transaction.finish(), Ok(StageOutcome::Complete));
+        assert_eq!(transaction.phase(), Phase::Finished);
+        assert_eq!(Arc::strong_count(&rules), 2);
+        assert_eq!(
+            transaction
+                .request_headers
+                .as_ref()
+                .unwrap()
+                .as_bytes()
+                .next(),
+            Some((&header_name[..], &header_value[..]))
+        );
+    }
 }
