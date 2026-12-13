@@ -27,6 +27,23 @@ class ComparatorTests(unittest.TestCase):
         self.assertEqual(report["status"], "different")
         self.assertTrue(any(d["path"].startswith("/load/rejection_reasons") for d in report["differences"]))
 
+    def test_empty_rejection_reasons_are_inconclusive(self):
+        report = compare(pair(
+            side(accepted=False, rejection_reasons=[]),
+            side(accepted=False, rejection_reasons=[]),
+        ))
+        self.assertEqual(report["status"], "inconclusive")
+        self.assertIn("non-empty", report["reason"])
+
+    def test_malformed_rejection_reason_is_inconclusive(self):
+        for malformed in ([{}], [{"category": "  "}], ["syntax"]):
+            with self.subTest(malformed=malformed):
+                report = compare(pair(
+                    side(accepted=False, rejection_reasons=malformed),
+                    side(accepted=False, rejection_reasons=[{"category": "syntax"}]),
+                ))
+                self.assertEqual(report["status"], "inconclusive")
+
     def test_effect_order_is_significant(self):
         a = [{"transaction_id": "t1", "observations": {"effects": ["set", "log"]}}]
         b = [{"transaction_id": "t1", "observations": {"effects": ["log", "set"]}}]

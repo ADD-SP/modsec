@@ -46,9 +46,20 @@ def compare(pair: Any) -> dict[str, Any]:
         if not isinstance(side.get("load"), dict) or type(side["load"].get("accepted")) is not bool:
             report["reason"] = f"{label} load.accepted is missing or not boolean"
             return report
-        if side["load"]["accepted"] is False and not isinstance(side["load"].get("rejection_reasons"), list):
-            report["reason"] = f"{label} rejection_reasons missing for rejected load"
-            return report
+        if side["load"]["accepted"] is False:
+            reasons = side["load"].get("rejection_reasons")
+            if not isinstance(reasons, list) or not reasons:
+                report["reason"] = f"{label} rejected load requires non-empty rejection_reasons"
+                return report
+            for i, reason in enumerate(reasons):
+                if not isinstance(reason, dict) or not any(
+                    isinstance(reason.get(key), str) and reason[key].strip()
+                    for key in ("category", "code")
+                ):
+                    report["reason"] = (
+                        f"{label} rejection_reasons[{i}] requires a non-empty category or code"
+                    )
+                    return report
         if not isinstance(side.get("transactions"), list):
             report["reason"] = f"{label} transactions must be an ordered list (use [] when none)"
             return report
