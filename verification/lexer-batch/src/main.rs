@@ -32,10 +32,16 @@ fn parse_row(line: &str, line_no: usize) -> Result<(&str, Vec<u8>), String> {
         .split_once('\t')
         .ok_or_else(|| format!("invalid case row {}: expected id<TAB>hex-bytes", line_no))?;
     if id.is_empty() || !id.bytes().all(|b| b.is_ascii_graphic()) {
-        return Err(format!("invalid case row {}: ID must be printable ASCII", line_no));
+        return Err(format!(
+            "invalid case row {}: ID must be printable ASCII",
+            line_no
+        ));
     }
     if encoded.len() % 2 != 0 || !encoded.bytes().all(|b| b.is_ascii_hexdigit()) {
-        return Err(format!("invalid case row {} ({id}): expected even-length hex bytes", line_no));
+        return Err(format!(
+            "invalid case row {} ({id}): expected even-length hex bytes",
+            line_no
+        ));
     }
     let input = (0..encoded.len())
         .step_by(2)
@@ -69,7 +75,10 @@ mod tests {
     #[test]
     fn parses_empty_and_binary_records_and_rejects_bad_rows() {
         assert_eq!(super::parse_row("empty\t", 1).unwrap(), ("empty", vec![]));
-        assert_eq!(super::parse_row("binary\t00ff", 2).unwrap(), ("binary", vec![0, 255]));
+        assert_eq!(
+            super::parse_row("binary\t00ff", 2).unwrap(),
+            ("binary", vec![0, 255])
+        );
         assert!(super::parse_row("bad\t0", 3).unwrap_err().contains("bad"));
         assert!(super::parse_row("bad\tgg", 4).unwrap_err().contains("bad"));
         assert!(super::parse_row("bad\r\t00", 5).is_err());
