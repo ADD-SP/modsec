@@ -5,6 +5,10 @@ from decode_tokens import decode
 
 
 class ExactByteSpanTests(unittest.TestCase):
+    def test_rejects_empty_capture_instead_of_reporting_empty_success(self):
+        with self.assertRaisesRegex(ValueError, "observation stream is empty"):
+            decode(b"SecRule", [])
+
     def test_utf8_span_uses_byte_columns_and_half_open_offsets(self):
         source = 'é id\nβ'.encode()
         events = [

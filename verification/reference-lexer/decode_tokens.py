@@ -22,6 +22,8 @@ def byte_offset(source: bytes, line: int, column: int) -> int:
 
 
 def decode(source: bytes, token_records: list[dict], scanner_records: list[dict] = ()) -> list[dict]:
+    if not token_records:
+        raise ValueError("token observation stream is empty")
     records = []
     for token in token_records:
         if token.get("kind") != "token":
