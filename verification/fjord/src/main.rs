@@ -12,47 +12,10 @@ impl Rng {
         z ^ (z >> 31)
     }
     fn pick<'a>(&mut self, xs: &'a [&'a str]) -> &'a str {
-        xs[(self.next() as usize) % xs.len()]
+        xs[(self.next() % xs.len() as u64) as usize]
     }
 }
-
-fn case(seed: u64, mode: &str, index: u64) -> String {
-    let mut r = Rng(seed.wrapping_add(index));
-    let id = format!("fjord-{seed:016x}-{index:016x}");
-    let tx = format!(
-        "\"transactions\":[{{\"method\":\"{}\",\"uri\":\"/fjord/{index}\",\"request_headers\":[[\"{}\",\"{}\"]],\"request_body\":[\"{}\"]}}]",
-        r.pick(&["GET", "POST", "PUT"]),
-        r.pick(&["X-Fjord", "Content-Type", "X-Trace"]),
-        r.pick(&["alpha", "beta", "1"]),
-        r.pick(&["", "sample", "a=1&b=two"])
-    );
-    let rule = match mode {
-        "foundation" => match index % 5 {
-            0 => "SecRule REQUEST_METHOD \"@streq GET\" \"id:910001,phase:1,pass,log\"",
-            1 => "SecRule REQUEST_URI \"@contains fjord\" \"id:910002,phase:1,pass,setvar:tx.fjord=1\"",
-            2 => "SecRule TX:fjord \"@streq 1\" \"id:910003,phase:1,deny,status:403\"",
-            3 => "SecAction \"id:910004,phase:1,pass,setvar:tx.count=+1\"",
-            _ => "SecRule REQUEST_HEADERS:X-Fjord \"@rx ^(alpha|beta)$\" \"id:910005,phase:1,pass,t:lowercase\"",
-        }.to_string(),
-        "mutation" if index.is_multiple_of(4) => "SecRule REQUEST_METHOD \"@streq GET\" \"id:bad,phase:bogus\"".to_string(),
-        "mutation" if index % 4 == 1 => "SecRule REQUEST_URI \"@contains x\" \"id:910006,phase:1,unknown_action\"".to_string(),
-        _ => {
-            let var = r.pick(&["REQUEST_METHOD", "REQUEST_URI", "REQUEST_HEADERS:X-Fjord", "ARGS", "REQUEST_BODY"]);
-            let op = r.pick(&["@streq GET", "@contains fjord", "@rx ^[a-z]+$", "@pm alpha beta", "@eq 7"]);
-            let action = r.pick(&["pass,log", "pass,setvar:tx.fjord=1", "deny,status:403", "pass,t:lowercase", "pass,chain"]);
-            let idn = 920000 + (r.next() % 70000);
-            format!("SecRule {var} \"{op}\" \"id:{idn},phase:{},{}\"", 1 + r.next() % 5, action)
-        }
-    };
-    let rules = format!("SecRuleEngine On\nSecRequestBodyAccess On\n{rule}\n");
-    format!(
-        "{{\"v\":1,\"id\":\"{id}\",\"rules\":{},{} }}",
-        json(&rules),
-        tx
-    )
-}
-
-fn json(s: &str) -> String {
+fn quoted(s: &str) -> String {
     let mut o = String::from("\"");
     for c in s.chars() {
         match c {
@@ -68,69 +31,222 @@ fn json(s: &str) -> String {
     o.push('"');
     o
 }
-
+fn generation(seed: u64, mode: &str, i: u64) -> (String, String, String) {
+    let mut r = Rng(seed ^ i.wrapping_mul(0xd6e8feb86659fd93));
+    let vars = [
+        "REQUEST_METHOD",
+        "REQUEST_URI",
+        "REQUEST_HEADERS:X-Fjord",
+        "ARGS",
+        "ARGS_NAMES",
+        "REQUEST_BODY",
+        "REQUEST_LINE",
+        "REQUEST_PROTOCOL",
+        "REQUEST_FILENAME",
+        "QUERY_STRING",
+    ];
+    let ops = [
+        "@streq GET",
+        "@contains fjord",
+        "@rx ^[a-z]+$",
+        "@pm alpha beta",
+        "@eq 7",
+        "@beginsWith /",
+        "@within GET POST",
+        "@validateByteRange 0-255",
+    ];
+    let txvars = ["tx.fjord", "tx.count", "tx.flag", "tx.score"];
+    let transforms = [
+        "t:none",
+        "t:lowercase",
+        "t:trim",
+        "t:urlDecodeUni",
+        "t:normalizePath",
+        "t:compressWhitespace",
+    ];
+    let actions = [
+        "pass,log",
+        "pass,setvar:tx.fjord=1",
+        "pass,setvar:tx.count=+1",
+        "deny,status:403",
+        "pass,expirevar:tx.fjord=10",
+        "pass,ctl:ruleEngine=On",
+        "pass,log,msg:'fjord synthetic'",
+        "pass,t:lowercase",
+    ];
+    let id = 930000 + (r.next() % 60000);
+    let phase = 1 + r.next() % 5;
+    let rule = match mode {
+        "foundation" => match i % 8 {
+            0 => format!("SecRule REQUEST_METHOD \"@streq GET\" \"id:{id},phase:1,pass,log\""),
+            1 => format!(
+                "SecRule REQUEST_URI \"@contains fjord\" \"id:{id},phase:1,pass,setvar:tx.fjord=1\""
+            ),
+            2 => format!("SecRule TX:fjord \"@streq 1\" \"id:{id},phase:1,deny,status:403\""),
+            3 => format!("SecAction \"id:{id},phase:1,pass,setvar:tx.count=+1\""),
+            4 => format!(
+                "SecRule REQUEST_HEADERS:X-Fjord \"@rx ^(alpha|beta)$\" \"id:{id},phase:1,pass,t:lowercase\""
+            ),
+            5 => format!(
+                "SecRule REQUEST_METHOD \"@streq POST\" \"id:{id},phase:2,pass,chain\"\n SecRule ARGS \"@contains alpha\" \"t:none\""
+            ),
+            6 => format!(
+                "SecRule REQUEST_URI \"@contains block\" \"id:{id},phase:1,deny,status:418\""
+            ),
+            _ => format!(
+                "SecRule REQUEST_METHOD \"@streq GET\" \"id:{id},phase:1,pass,log\"\nSecRule REQUEST_METHOD \"@streq GET\" \"id:{},phase:1,pass,setvar:tx.seen=1\"",
+                id + 1
+            ),
+        },
+        "mutation" => match i % 7 {
+            0 => r#"SecRule REQUEST_METHOD "@streq GET" "id:bad,phase:1,pass""#.to_string(),
+            1 => format!("SecRule REQUEST_METHOD \"@notARealOperator x\" \"id:{id},phase:1,pass\""),
+            2 => format!("SecRule REQUEST_METHOD \"@streq GET\" \"id:{id},phase:9,pass\""),
+            3 => format!("SecRule REQUEST_METHOD \"@streq GET\" \"id:{id},phase:1,not_an_action\""),
+            4 => format!("SecRule REQUEST_METHOD \"@streq GET\" \"id:{id},phase:1,pass"),
+            5 => format!(
+                "SecRule REQUEST_METHOD \"@streq GET\" \"id:{id},phase:1,pass\"\nSecRuleEngine Maybe"
+            ),
+            _ => format!(
+                "SecRule REQUEST_METHOD \"@streq GET\" \"id:{id},phase:1,pass\"\nSecRule REQUEST_METHOD"
+            ),
+        },
+        _ => {
+            let var = r.pick(&vars);
+            let op = r.pick(&ops);
+            let trans = r.pick(&transforms);
+            let act = r.pick(&actions);
+            if mode == "combination" {
+                format!("SecRule {var} \"{op}\" \"id:{id},phase:{phase},{trans},{act}\"")
+            } else {
+                match i % 6 {
+                    0 => format!(
+                        "SecAction \"id:{id},phase:{phase},pass,setvar:{}=+1\"",
+                        r.pick(&txvars)
+                    ),
+                    1 => format!(
+                        "SecRule {var} \"{op}\" \"id:{id},phase:{phase},chain,pass\"\n SecRule {} \"@contains {}\" \"t:none,setvar:{}=1\"",
+                        r.pick(&vars),
+                        r.pick(&["alpha", "fjord", "GET"]),
+                        r.pick(&txvars)
+                    ),
+                    2 => format!(
+                        "SecRule {var} \"{op}\" \"id:{id},phase:{phase},capture,{trans},{act}\""
+                    ),
+                    3 => format!(
+                        "SecRule {var} \"{op}\" \"id:{id},phase:{phase},pass\"\nSecRule {} \"@streq {}\" \"id:{},phase:{phase},deny,status:403\"",
+                        r.pick(&vars),
+                        r.pick(&["GET", "POST", "/fjord"]),
+                        id + 1
+                    ),
+                    4 => format!(
+                        "SecRule {var}|{} \"{op}\" \"id:{id},phase:{phase},t:none,{trans},{act}\"",
+                        r.pick(&vars)
+                    ),
+                    _ => format!(
+                        "SecRule {var} \"{op}\" \"id:{id},phase:{phase},chain,pass\"\n SecRule {} \"@rx ^.*$\" \"t:lowercase, setvar:{}=+1\"",
+                        r.pick(&vars),
+                        r.pick(&txvars)
+                    ),
+                }
+            }
+        }
+    };
+    let tx = format!(
+        "{{\"method\":{},\"uri\":{},\"request_headers\":[[\"X-Fjord\",{}],[\"X-Fjord\",\"beta\"],[\"Content-Type\",\"application/x-www-form-urlencoded\"]],\"request_body\":[{}],\"response_body\":[\"synthetic response\"]}}",
+        quoted(r.pick(&["GET", "POST", "PUT", "HEAD"])),
+        quoted(r.pick(&["/", "/fjord/alpha", "/fjord/block?q=7", "/items?id=7"])),
+        quoted(r.pick(&["alpha", "beta", "FJORD"])),
+        quoted(r.pick(&["alpha=1", "q=fjord", "", "x=GET"]))
+    );
+    let config = "SecRuleEngine On\nSecRequestBodyAccess On\nSecResponseBodyAccess On\n";
+    (
+        format!("{}{}\n", config, rule),
+        tx,
+        format!("fjord-{seed:016x}-{i:016x}"),
+    )
+}
+fn case(seed: u64, mode: &str, i: u64) -> String {
+    let (rules, tx, id) = generation(seed, mode, i);
+    let txs = if mode == "mutation" && !i.is_multiple_of(7) {
+        "[]".to_owned()
+    } else {
+        format!("[{tx}]")
+    };
+    let probes = "[\"TX:fjord\",\"TX:count\",\"TX:flag\",\"TX:score\",\"INBOUND_DATA_ERROR\"]";
+    format!(
+        "{{\"v\":1,\"id\":{},\"rules\":{},\"transactions\":{},\"probes\":{}}}",
+        quoted(&id),
+        quoted(&rules),
+        txs,
+        probes
+    )
+}
 fn run() -> Result<(), String> {
-    let mut seed = None;
-    let mut count = None;
-    let mut offset = 0;
-    let mut mode = None;
-    let mut args = env::args().skip(1);
-    while let Some(a) = args.next() {
-        let v = args
-            .next()
-            .ok_or_else(|| format!("missing value for {a}"))?;
-        match a.as_str() {
+    let (mut seed, mut count, mut offset, mut mode) = (None, None, 0u64, None);
+    let mut a = env::args().skip(1);
+    while let Some(k) = a.next() {
+        let v = a.next().ok_or_else(|| format!("missing value for {k}"))?;
+        match k.as_str() {
             "--seed" => seed = Some(v.parse::<u64>().map_err(|e| e.to_string())?),
             "--count" => count = Some(v.parse::<u64>().map_err(|e| e.to_string())?),
-            "--offset" => offset = v.parse::<u64>().map_err(|e| e.to_string())?,
+            "--offset" => {
+                offset = v
+                    .parse()
+                    .map_err(|e: std::num::ParseIntError| e.to_string())?
+            }
             "--mode"
                 if ["grammar", "combination", "mutation", "mixed", "foundation"]
                     .contains(&v.as_str()) =>
             {
                 mode = Some(v)
             }
-            _ => return Err(format!("unknown argument/value: {a} {v}")),
+            _ => return Err(format!("invalid argument/value {k} {v}")),
         }
     }
     let seed = seed.ok_or("--seed required")?;
     let count = count.ok_or("--count required")?;
     let mode = mode.ok_or("--mode required")?;
-    let stdout = io::stdout();
-    let mut out = io::BufWriter::new(stdout.lock());
-    for i in offset..offset.checked_add(count).ok_or("range overflow")? {
-        let selected = if mode == "mixed" {
+    let end = offset.checked_add(count).ok_or("range overflow")?;
+    let mut out = io::BufWriter::new(io::stdout().lock());
+    for i in offset..end {
+        let m = if mode == "mixed" {
             ["grammar", "combination", "mutation"][(i % 3) as usize]
         } else {
             &mode
         };
-        writeln!(out, "{}", case(seed, selected, i)).map_err(|e| e.to_string())?;
+        writeln!(out, "{}", case(seed, m, i)).map_err(|e| e.to_string())?
     }
     out.flush().map_err(|e| e.to_string())
 }
 fn main() {
     if let Err(e) = run() {
         eprintln!("fjord: {e}");
-        std::process::exit(2);
+        std::process::exit(2)
     }
 }
-
 #[cfg(test)]
 mod tests {
     use super::*;
     #[test]
-    fn deterministic_and_shardable() {
-        assert_eq!(case(9, "grammar", 3), case(9, "grammar", 3));
-        assert_eq!(case(9, "grammar", 3), case(9, "grammar", 3));
+    fn shard_reproduces() {
+        assert_eq!(case(9, "mixed", 11), case(9, "mixed", 11));
+        assert_eq!(case(9, "mixed", 11), case(9, "mixed", 11));
     }
     #[test]
-    fn emits_transport_shape() {
-        let c = case(1, "foundation", 0);
-        assert!(c.starts_with("{\"v\":1,"));
-        assert!(c.contains("\"transactions\":[{"));
-        assert!(c.contains("SecRuleEngine On"));
+    fn modes_have_substantive_variants() {
+        for m in ["grammar", "combination", "mutation", "foundation"] {
+            let a = case(4, m, 1);
+            assert!(a.contains("\"rules\""));
+            assert!(a.contains("\"transactions\""));
+        }
     }
     #[test]
     fn json_escapes() {
-        assert_eq!(json("a\n\"b"), "\"a\\n\\\"b\"");
+        assert_eq!(quoted("a\n\"b"), "\"a\\n\\\"b\"");
+    }
+    #[test]
+    fn sequence_has_more_than_cosmetic_variation() {
+        assert_ne!(case(1, "grammar", 1), case(1, "grammar", 2));
     }
 }

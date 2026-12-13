@@ -1,0 +1,31 @@
+# Fjord 生成器
+
+Fjord 是独立、确定性的 ModSecurity v3.0.17 风格规则用例生成器，仅用于验证；它不链接规则引擎，也不发送网络流量。行协议向 stdout 每行输出一个紧凑 v1 JSON 用例；诊断信息写入 stderr。
+
+## 构建与使用
+
+```sh
+cargo test --locked
+cargo run --release -- --seed 42 --count 100 --mode mixed --offset 0 > cases.jsonl
+cargo run --release -- --seed 42 --count 1000 --mode foundation > foundation.jsonl
+```
+
+必需参数：`--seed <u64>`、`--count <n>`、`--mode grammar|combination|mutation|mixed|foundation`；可选 `--offset <n>` 用于可复现分片。同一生成器版本和参数会为每个索引生成逐字节相同的记录。`mixed` 按全局 offset 在前三种模式间轮转。
+
+## 模式与限制
+
+- `grammar`：结构化生成 SecRule、SecAction、链、变量列表、转换、阶段和动作；生成形式是语法合法候选，不保证通过引擎验证。
+- `combination`：用固定种子组合变量、操作符、转换和动作，包含条件/动作组合及链规则。
+- `mutation`：刻意变异词法、指令、操作符、动作、阶段、引号和截断；拒绝导向用例不带事务，合法外观的控制用例带一个事务。
+- `mixed`：确定性穿插前三种模式。
+- `foundation`：用于早期引擎功能检查的子集：条件匹配/不匹配、TX 写入及后续读取、动作/拒绝/状态码、链条件、重复请求头、请求体和响应宿主输入。它不声称覆盖广泛语法。
+
+每条规则输入包含配置（`SecRuleEngine On` 及请求/响应体设置）。事务为合成且本地；不会隐式添加 Host 头。每个用例包含可选探针变量名。ID 只是元数据，不保证唯一性。`rules` 是 UTF-8 JSON 字符串；JSON 解码后保留精确规则字节。
+
+## 版本与覆盖记录
+
+生成器版本：0.1.0。Schema：v1。语法基准：`/opt/modsecurity-3.0.17/src/parser` 及 ModSecurity 3.0.17 官方 SecLang 源码树。参数为 seed、mode、count、offset；覆盖维度包括指令形态、变量、操作符族、阶段、链、转换、动作族、错误引号/词元/动作/阶段、请求方法/URI、重复头、请求/响应体和 TX 探针。这是随机结构化采样，不是穷举语法。运行时有效性和行为须由独立差异验证工具检查。
+
+## 依赖与质量证据
+
+工作区刻意不使用第三方依赖；Cargo.lock 仅含本地包。因此无直接或传递 crate 需要 pubtime、`cargo audit` 或 `cargo deny` 检查。添加依赖后须重新核查。命令：`cargo test --locked`、`cargo clippy --locked --all-targets -- -D warnings`、`cargo +nightly fmt --all -- --check`，以及（工具已安装时）`cargo llvm-cov --locked --all-targets`。
