@@ -64,6 +64,21 @@ class AdapterTests(unittest.TestCase):
         self.assertEqual(record["raw"], "raw test")
         self.assertEqual(record["unsupported"], ["test is not a mapping"])
 
+    def test_mapping_test_preserves_unknown_assertion_and_malformed_meta(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "case.yaml").write_text("ignored", encoding="utf-8")
+            test = {"test_id": 9, "mystery_assertion": {"expected": 1},
+                    "stages": [{"input": {}}]}
+            with patch.object(adapter.yaml, "safe_load",
+                              return_value={"meta": ["bad"], "tests": [test]}):
+                record = next(adapter.records(root))
+        self.assertEqual(record["raw"], test)
+        self.assertEqual(record["unsupported"], [
+            "unsupported test assertion/field mystery_assertion",
+            "fixture meta is not a mapping",
+        ])
+
     def test_parse_error_is_recorded_and_batch_continues(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

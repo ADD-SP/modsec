@@ -108,13 +108,20 @@ def records(root):
                        "description": None, "stages": None, "unsupported": unsupported(test), "raw": test}
                 continue
             meta = document.get("meta")
+            issues = unsupported(test)
+            if "meta" in document and not isinstance(meta, dict):
+                issues.append("fixture meta is not a mapping")
             yield {
                 "fixture": path.relative_to(root).as_posix(),
                 "rule_id": meta.get("rule_id") if isinstance(meta, dict) else None,
                 "test_id": test.get("test_id"),
                 "description": test.get("desc"),
                 "stages": test.get("stages"),
-                "unsupported": unsupported(test),
+                "unsupported": issues,
+                # Keep the complete test mapping, including unknown fields and
+                # their values, so downstream tooling can inspect assertions
+                # this transport does not understand.
+                "raw": test,
             }
 
 
