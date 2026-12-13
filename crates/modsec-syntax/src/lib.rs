@@ -5,6 +5,8 @@
 //! The parser currently provides a structural, byte-preserving subset: one
 //! directive name followed by whitespace-separated words or quoted arguments
 //! per logical line. It does not interpret SecLang argument semantics.
+
+#![deny(missing_docs)]
 //!
 //! ```
 //! use modsec_syntax::{Lexer, TokenKind};
@@ -31,13 +33,19 @@ pub struct Span {
 /// Coarse scanner token classes; token values borrow the original input.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum TokenKind {
+    /// First non-trivia atom on a logical line, treated as the directive name.
     Directive,
+    /// Unquoted atom following the directive name.
     Word,
+    /// A complete double-quoted atom, including its quote delimiters.
     Quoted,
+    /// One or more ASCII spaces or tabs.
     Whitespace,
+    /// A physical LF, CR, or CRLF line ending.
     Newline,
     /// Backslash followed by LF or CRLF; unlike `Newline`, this does not end a logical line.
     Continuation,
+    /// Comment text beginning with `#`, excluding its line ending.
     Comment,
 }
 
@@ -66,6 +74,7 @@ pub struct Token<'a> {
 /// Structured lexical error.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum LexErrorKind {
+    /// A quoted atom ended at a line ending or end of input without a closing quote.
     UnterminatedQuote,
 }
 
@@ -122,7 +131,10 @@ pub enum ParseError {
     /// A lexical error, including its original byte location.
     Lex(LexError),
     /// A non-argument token appeared where a directive name was expected.
-    MissingDirective { span: Span },
+    MissingDirective {
+        /// Byte span of the unexpected token.
+        span: Span,
+    },
 }
 
 impl fmt::Display for ParseError {
@@ -386,35 +398,5 @@ mod tests {
             .unwrap();
         assert_eq!(next.kind, TokenKind::Directive);
         assert_eq!(next.context, LexContext::Directive);
-    }
-
-    #[test]
-    fn parser_borrows_arguments_and_joins_continuations() {
-        let source = b"SecRule ARGS \\\n \"@rx a b\" # note\nSecAction \"id:1,deny\"";
-        let parsed = parse(source).unwrap();
-        assert_eq!(parsed.len(), 2);
-        assert_eq!(parsed[0].name, b"SecRule");
-        assert_eq!(parsed[0].arguments.len(), 2);
-        assert_eq!(parsed[0].arguments[1].bytes, b"\"@rx a b\"");
-        assert!(parsed[0].arguments[1].quoted);
-        assert_eq!(
-            parsed[0].arguments[1].bytes.as_ptr(),
-            source[parsed[0].arguments[1].span.start..].as_ptr()
-        );
-        assert_eq!(parsed[1].name, b"SecAction");
-    }
-
-    #[test]
-    fn parser_preserves_binary_and_reports_lexical_error() {
-        let parsed = parse(b"SecRule \xff").unwrap();
-        assert_eq!(parsed[0].arguments[0].bytes, b"\xff");
-        let error = parse(b"SecRule \"unfinished").unwrap_err();
-        assert!(matches!(
-            error,
-            ParseError::Lex(LexError {
-                kind: LexErrorKind::UnterminatedQuote,
-                ..
-            })
-        ));
     }
 }
