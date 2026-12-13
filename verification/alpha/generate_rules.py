@@ -42,9 +42,25 @@ def valid_rule(rng: random.Random, index: int) -> str:
     if "phase:" not in actions[0]:
         actions[0] = rng.choice(("phase:1", "phase:2"))
     actions = list(dict.fromkeys(actions))
-    if not any(a.startswith("id:") for a in actions):
-        actions.append(f"id:{100001 + index}")
+    # IDs are unique even if a fixed-ID catalog entry was selected.
+    actions = [a for a in actions if not a.startswith("id:")]
+    actions.append(f"id:{100001 + index}")
     return f"SecRule {variable} \"{operator} {operand}\" \"{','.join(actions)}\""
+
+
+def combination_rule(index: int) -> str:
+    """Select catalog entries by mixed-radix index for systematic composition."""
+    n = index
+    variable = VARIABLES[n % len(VARIABLES)]
+    n //= len(VARIABLES)
+    operator, operand = OPERATORS[n % len(OPERATORS)]
+    n //= len(OPERATORS)
+    transformation = TRANSFORMATIONS[n % len(TRANSFORMATIONS)]
+    n //= len(TRANSFORMATIONS)
+    phase = ("phase:1", "phase:2")[n % 2]
+    transform_action = "t:none" if transformation == "none" else f"t:{transformation}"
+    return (f"SecRule {variable} \"{operator} {operand}\" "
+            f"\"{phase},{transform_action},pass,id:{100001 + index}\"")
 
 
 def mutate_rule(rng: random.Random, rule: str) -> str:
@@ -64,7 +80,7 @@ def generate(seed: int, count: int, mode: str) -> list[Case]:
     rng = random.Random(seed)
     cases: list[Case] = []
     for index in range(count):
-        rule = valid_rule(rng, index)
+        rule = combination_rule(index) if mode == "combinations" else valid_rule(rng, index)
         if mode == "mutations":
             rule = mutate_rule(rng, rule)
         cases.append(Case(index=index, mode=mode, rule=rule))

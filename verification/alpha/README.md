@@ -19,7 +19,8 @@ python3 verification/alpha/generate_rules.py --seed 17 --count 3 --mode mutation
 
 JSONL is the default and includes stable indices and mode; `--format seclang` emits
 one directive per line. `grammar` generates valid-template candidates,
-`combinations` draws combinations from the variable/operator/action catalogs, and
+`combinations` systematically enumerates mixed-radix combinations of variable,
+operator, transformation, and phase catalogs (with a benign `pass` action), and
 `mutations` applies one syntax-oriented mutation to each candidate. A seed and count
 fully determine output. Invalid mutation cases are candidates only; acceptance must
 be established by a comparator, never assumed by this tool.
@@ -35,6 +36,6 @@ be established by a comparator, never assumed by this tool.
 参考实现验证。模板生成的是无害规则，工具不会执行规则。
 
 JSONL 为默认格式，包含稳定的索引和模式；`--format seclang` 每行输出一条指令。
-`grammar` 生成合法模板候选，`combinations` 从变量、操作符和动作目录组合候选，
+`grammar` 生成合法模板候选，`combinations` 以混合进制方式系统组合变量、操作符、转换函数和阶段目录（并使用无害的 `pass` 动作），
 `mutations` 对每个候选施加一次语法变异。种子和数量完全决定输出。变异结果只是候选，
 必须由比较器确定接受或拒绝，生成器本身不作判断。
