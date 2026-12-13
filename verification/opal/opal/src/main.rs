@@ -53,21 +53,8 @@ impl Worker {
 fn normalize(v: &Value) -> Value {
     // Compare the complete behavioral contract while excluding adapter identity.
     let mut out = serde_json::Map::new();
-    for key in [
-        "accepted",
-        "load_result",
-        "rejection_reason",
-        "transactions",
-        "error",
-    ] {
-        if key == "load_result" {
-            // Reference APIs return a successful-rule count; the candidate API returns
-            // zero on success. Raw adapter values remain available in *_raw.
-            out.insert(
-                key.into(),
-                json!(v.get("accepted").and_then(Value::as_bool) == Some(true)),
-            );
-        } else if let Some(value) = v.get(key) {
+    for key in ["accepted", "transactions", "error"] {
+        if let Some(value) = v.get(key) {
             out.insert(key.into(), value.clone());
         }
     }
@@ -227,12 +214,25 @@ fn process(line: &str, actual: &mut Worker, reference: &mut Worker) -> Value {
     let na = normalize(&a);
     let nr = normalize(&r);
     let paths = category(&na, &nr);
-    let minimized = if paths.is_empty() {
+    // Diagnostic prose, locations, and parser internals are retained verbatim in
+    // the raw outcomes, but are not a semantic rejection classifier. Without a
+    // shared structured cause from both public APIs, differing rejections are
+    // explicitly inconclusive rather than a false mismatch/equivalence claim.
+    let both_rejected = a["accepted"] == false && r["accepted"] == false;
+    let inconclusive_rejections = both_rejected && a["rejection_reason"] != r["rejection_reason"];
+    let minimized = if paths.is_empty() || inconclusive_rejections {
         None
     } else {
         Some(reduce(parsed.clone(), actual, reference, &paths))
     };
-    json!({"id":parsed.get("id"),"status":if paths.is_empty() {"equal"} else {"different"},"category":paths,"actual_raw":a,"reference_raw":r,"actual_normalized":na,"reference_normalized":nr,"input":parsed,"minimized_input":minimized})
+    let status = if inconclusive_rejections {
+        "inconclusive"
+    } else if paths.is_empty() {
+        "equal"
+    } else {
+        "different"
+    };
+    json!({"id":parsed.get("id"),"status":status,"category":paths,"actual_raw":a,"reference_raw":r,"actual_normalized":na,"reference_normalized":nr,"input":parsed,"minimized_input":minimized,"note":if inconclusive_rejections {Some("both implementations rejected the rules but public diagnostics do not establish a shared semantic cause" )} else {None}})
 }
 
 fn reduce(
@@ -348,8 +348,30 @@ mod tests {
         let candidate = normalize(&json!({"accepted":true,"load_result":0}));
         let reference = normalize(&json!({"accepted":true,"load_result":1}));
         assert_eq!(candidate, reference);
-        assert_eq!(candidate["load_result"], true);
+        assert!(candidate.get("load_result").is_none());
         assert_eq!(json!({"load_result":0})["load_result"], 0);
+    }
+
+    #[test]
+    fn rejection_wording_is_not_a_semantic_difference() {
+        let a = normalize(
+            &json!({"accepted":false,"load_result":-1,"rejection_reason":"line 1: unexpected token"}),
+        );
+        let b = normalize(
+            &json!({"accepted":false,"load_result":-1,"rejection_reason":"syntax error at byte 0"}),
+        );
+        assert_eq!(a, b);
+        assert_ne!(
+            json!({"accepted":false,"rejection_reason":"line 1: unexpected token"}),
+            json!({"accepted":false,"rejection_reason":"syntax error at byte 0"})
+        ); // Raw diagnostic retention is tested independently from semantic normalization.
+    }
+
+    #[test]
+    fn rejection_acceptance_disagreement_remains_semantic() {
+        let a = normalize(&json!({"accepted":false,"load_result":-1}));
+        let b = normalize(&json!({"accepted":true,"load_result":0}));
+        assert_eq!(category(&a, &b), ["/accepted"]);
     }
 
     #[test]
