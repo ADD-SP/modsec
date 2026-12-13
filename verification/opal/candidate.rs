@@ -17,16 +17,13 @@ fn headers(v: Option<&Value>) -> Vec<Header<'static>> {
     }).collect()
 }
 fn run(v: &Value) -> Value {
-    // The API represents endpoint metadata but not clock advancement.
+    // The public runtime uses wall-clock seconds for persistent collection expiry.
     if let Some(txs) = v.get("transactions").and_then(Value::as_array) {
         for (i, tx) in txs.iter().enumerate() {
             for key in ["client_port", "server_port", "status"] {
                 if tx.get(key).and_then(Value::as_u64).is_some_and(|n| n > u16::MAX as u64) {
                     return json!({"error":format!("transaction {i}.{key} exceeds candidate API range")});
                 }
-            }
-            if tx.get("wait_ms").and_then(Value::as_u64).is_some_and(|n| n != 0) {
-                return json!({"error":format!("candidate API cannot represent transaction {i}.wait_ms")});
             }
             if tx.get("status").and_then(Value::as_u64).is_some_and(|n| n > u16::MAX as u64) {
                 return json!({"error":format!("transaction {i}.status exceeds candidate API range")});
@@ -40,6 +37,8 @@ fn run(v: &Value) -> Value {
     };
     let mut outcomes=Vec::new();
     for (i,tx) in v["transactions"].as_array().into_iter().flatten().enumerate() {
+        let wait_ms=tx.get("wait_ms").and_then(Value::as_u64).unwrap_or(0);
+        if wait_ms>0 { std::thread::sleep(std::time::Duration::from_millis(wait_ms)); }
         let method=bytes(tx.get("method"),b"GET"); let uri=bytes(tx.get("uri"),b"/");
         let reqbody:Vec<u8>=tx.get("request_body").and_then(Value::as_array).into_iter().flatten().flat_map(|x|bytes(Some(x),b"")).collect();
         let resbody:Vec<u8>=tx.get("response_body").and_then(Value::as_array).into_iter().flatten().flat_map(|x|bytes(Some(x),b"")).collect();

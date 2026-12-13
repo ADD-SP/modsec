@@ -79,8 +79,7 @@ impl Worker {
     }
 
     fn request_with_timeout(&mut self, input: &Value, deadline: Duration) -> Result<Value, String> {
-        let mut bytes = serde_json::to_vec(input).map_err(|e| e.to_string())?;
-        bytes.push(b'\n');
+        let bytes = serde_json::to_vec(input).map_err(|e| e.to_string())?;
         let (done, completion) = mpsc::sync_channel(1);
         self.input
             .send((bytes, done))
@@ -285,6 +284,15 @@ fn valid_case(v: &Value) -> Result<(), String> {
                     "transaction {i}.{key} must be a nonnegative integer"
                 ));
             }
+        }
+        if obj
+            .get("wait_ms")
+            .and_then(Value::as_u64)
+            .is_some_and(|ms| ms > 60_000)
+        {
+            return Err(format!(
+                "transaction {i}.wait_ms exceeds the 60000 ms safety bound"
+            ));
         }
         for key in ["request_body", "response_body"] {
             if obj
@@ -788,6 +796,10 @@ mod tests {
         assert!(valid_case(&bad).is_err());
         let bad_wait = json!({"v":1,"rules":"","transactions":[{"wait_ms":-1}]});
         assert!(valid_case(&bad_wait).is_err());
+        let excessive_wait = json!({"v":1,"rules":"","transactions":[{"wait_ms":60001}]});
+        assert!(valid_case(&excessive_wait).is_err());
+        let bounded_wait = json!({"v":1,"rules":"","transactions":[{"wait_ms":60000}]});
+        assert!(valid_case(&bounded_wait).is_ok());
     }
 
     #[test]
