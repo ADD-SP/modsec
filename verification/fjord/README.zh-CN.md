@@ -24,7 +24,9 @@ cargo run --release -- --seed 42 --count 1000 --mode foundation > foundation.jso
 
 ## 版本与覆盖记录
 
-生成器版本：0.1.0。Schema：v1。语法基准：`/opt/modsecurity-3.0.17/src/parser` 及 ModSecurity 3.0.17 官方 SecLang 源码树。参数为 seed、mode、count、offset；覆盖维度包括指令形态、变量、操作符族、阶段、链、转换、动作族、错误引号/词元/动作/阶段、请求方法/URI、重复头、请求/响应体和 TX 探针。这是随机结构化采样，不是穷举语法。运行时有效性和行为须由独立差异验证工具检查。
+生成器版本：0.1.0。Schema：v1。语法基准：ModSecurity 3.0.17 `/opt/modsecurity-3.0.17/src/parser/seclang-parser.yy`（约 887–907 行的 `actions`/`actions_may_quoted` 产生式；约 1853–1920 行的 `variables`、引号形式、`PIPE`、`VAR_EXCLUSION` 和 `VAR_COUNT`），以及扫描器 `seclang-scanner.ll` 和官方 SecLang 源码树。候选池覆盖官方变量标识符/集合、操作符、转换、阶段、动作列表、链及指令形态。覆盖类别包含请求/响应/事务/时间/文件/集合变量；字符串、正则、数值和校验操作符族；转换；TX 更新、干扰性/非干扰性动作；链和多变量目标；动作、ID、阶段、变量和操作符的错误变异；请求/响应体、重复请求头和 TX 探针。参数为 seed、mode、count、offset。
+
+**范围限制：**这是确定性的结构化、受产生式启发的生成和组合采样，不是完整 `.yy` 文法的解析器，也不是穷举器。只有独立运行的公开加载器探测可以判定样例在 v3.0.17 中的加载结果；它不验证事务行为或引擎兼容性。没有经审查的工具实际执行参考实现和 Rust 实现并对实际用例去重时，任何生成数都不构成 §5.5 有效差异对照数量。
 
 ## 依赖与质量证据
 
