@@ -18,12 +18,13 @@ MODSEC_LEX_OBSERVATION_FILE to a fresh file. Not formally qualified.
  #include <string>
  
  #include "src/parser/driver.h"
-@@ -76,6 +79,25 @@
+@@ -76,6 +79,31 @@
  
  #define BEGIN_PREVIOUS() { BEGIN(YY_PREVIOUS_STATE.top()); YY_PREVIOUS_STATE.pop(); }
  
 +// Observation-only raw byte capture; not token classification.
 +static uint64_t observed_offset = 0;
++static uint64_t observed_input_size = 0;
 +static void observe_match(const char *bytes, int length) {
 +    static FILE *stream = nullptr;
 +    static bool initialized = false;
@@ -32,7 +33,12 @@ MODSEC_LEX_OBSERVATION_FILE to a fresh file. Not formally qualified.
 +        const char *path = std::getenv("MODSEC_LEX_OBSERVATION_FILE");
 +        if (path && *path) stream = std::fopen(path, "wb");
 +    }
-+    if (stream) {
++    // EOF may synthesize NEW_LINE after yyless(0); it is not source input.
++    // Clamp to the exact yy_scan_string buffer and never observe past its end.
++    if (observed_offset >= observed_input_size) return;
++    if (static_cast<uint64_t>(length) > observed_input_size - observed_offset)
++        length = static_cast<int>(observed_input_size - observed_offset);
++    if (stream && length > 0) {
 +        std::fprintf(stream, "{\"kind\":\"raw_match\",\"start\":%" PRIu64 ",\"end\":%" PRIu64 ",\"hex\":\"", observed_offset, observed_offset + static_cast<uint64_t>(length));
 +        for (int i = 0; i < length; ++i) std::fprintf(stream, "%02x", static_cast<unsigned char>(bytes[i]));
 +        std::fputs("\"}\n", stream);
@@ -53,3 +59,13 @@ MODSEC_LEX_OBSERVATION_FILE to a fresh file. Not formally qualified.
  
  %}
  
+
+--- a/src/parser/seclang-scanner.ll
++++ b/src/parser/seclang-scanner.ll
+@@ -1385,6 +1407,8 @@ bool Driver::scan_begin () {
+     yy_flex_debug = trace_scanning;
+
+     if (buffer.empty() == false) {
++        observed_offset = 0;
++        observed_input_size = buffer.size();
+         yy_scan_string(buffer.c_str());
