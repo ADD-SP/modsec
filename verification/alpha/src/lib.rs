@@ -9,7 +9,7 @@ use std::fmt;
 pub struct Case {
     /// Stable zero-based index within this generated batch.
     pub index: usize,
-    /// Whether this input is expected to be syntactically plausible in the supported subset.
+    /// Whether this input is intended to be syntactically valid; not reference-confirmed.
     pub intended_valid: bool,
     /// Rule source text.
     pub rule: String,
@@ -34,7 +34,7 @@ impl std::error::Error for GenerateError {}
 /// Generate `count` deterministic cases from a fixed grammar-oriented corpus.
 ///
 /// The corpus covers selected `SecRule` forms, variable/operator/transformation/action
-/// combinations, and three deliberately malformed mutations. It does not claim full
+/// combinations, and an unclosed-quote mutation. It does not claim full
 /// coverage of ModSecurity's grammar; see `README.md` for exclusions.
 pub fn generate(seed: u64, count: usize) -> Result<Vec<Case>, GenerateError> {
     if count > 1_000_000 {
@@ -74,7 +74,7 @@ pub fn generate(seed: u64, count: usize) -> Result<Vec<Case>, GenerateError> {
         let o = pick(&mut rng, operators.len());
         let t = pick(&mut rng, transforms.len());
         let a = pick(&mut rng, actions.len());
-        let valid = index % 7 != 6;
+        let invalid_syntax = index % 7 == 6;
         let mut rule = format!(
             "SecRule {0} \"{1} {2}\" \"{3},{4},id:{5},msg:'generated {5}'\"",
             variables[v],
@@ -84,29 +84,22 @@ pub fn generate(seed: u64, count: usize) -> Result<Vec<Case>, GenerateError> {
             actions[a],
             100_000 + index
         );
-        if !valid {
-            rule = match index % 3 {
-                0 => rule.replacen('"', "", 1),
-                1 => rule.replace(operators[o].0, "@notAnOperator"),
-                _ => format!(
-                    "SecRule {0} \"{1} {2}\"",
-                    variables[v], operators[o].0, operators[o].1
-                ),
-            };
+        if invalid_syntax {
+            rule = rule.replacen('"', "", 1);
         }
         let sample = operators[o].1;
         let transaction_a = format!(
             "GET /item/7?q={} HTTP/1.1\r\nHost: alpha.test\r\nUser-Agent: {}\r\n",
             sample, sample
         );
+        let body = format!("paired-{sample}");
         let transaction_b = format!(
-            "POST /other HTTP/1.1\r\nHost: beta.test\r\nUser-Agent: paired-{}\r\nContent-Length: {}\r\n",
-            sample,
-            sample.len()
+            "POST /other HTTP/1.1\r\nHost: beta.test\r\nUser-Agent: paired-{sample}\r\nContent-Length: {}\r\n\r\n{body}",
+            body.len()
         );
         cases.push(Case {
             index,
-            intended_valid: valid,
+            intended_valid: !invalid_syntax,
             rule,
             transaction_a,
             transaction_b,
@@ -155,6 +148,19 @@ mod tests {
             )
         );
         assert_eq!(cases.iter().filter(|c| c.intended_valid).count(), 429);
+        assert!(
+            cases
+                .iter()
+                .filter(|c| !c.intended_valid)
+                .all(|c| { c.rule.matches('"').count() % 2 == 1 })
+        );
+        assert!(cases.iter().all(|c| {
+            let (headers, body) = c.transaction_b.split_once("\r\n\r\n").unwrap_or(("", ""));
+            let length = headers
+                .lines()
+                .find_map(|line| line.strip_prefix("Content-Length: ")?.parse::<usize>().ok());
+            length == Some(body.len())
+        }));
     }
 
     #[test]
