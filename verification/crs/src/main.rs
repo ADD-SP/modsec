@@ -446,6 +446,9 @@ fn check(expected: &Value, observed: &Value) -> Value {
             m.keys()
                 .all(|k| ["log", "intercepted", "status"].contains(&k.as_str()))
         });
+        let missing_observations = ["status", "intercepted"]
+            .iter()
+            .any(|k| wanted.get(k).is_some_and(|_| actual.get(k).is_none()));
         let pass = ["intercepted", "status"].iter().all(|k| {
             wanted
                 .get(k)
@@ -459,6 +462,7 @@ fn check(expected: &Value, observed: &Value) -> Value {
             || !known_log
             || log_has_unimplemented
             || actual.is_null()
+            || missing_observations
             || logs_missing
         {
             "pending"
@@ -467,8 +471,54 @@ fn check(expected: &Value, observed: &Value) -> Value {
         } else {
             "failed"
         };
-        assertions.push(json!({"stage":index,"status":state,"expected":wanted,"observed":actual,
-            "pending_fields": if log_has_unimplemented { json!(["log.match_regex/no_match_regex require raw formatted logger text"]) } else { json!([]) }}));
+        let mut pending_fields = Vec::new();
+        if log_has_unimplemented {
+            pending_fields.push(
+                "log.match_regex/no_match_regex require raw formatted logger text".to_owned(),
+            );
+        }
+        if let Some(output) = wanted.as_object() {
+            for key in output
+                .keys()
+                .filter(|key| !["log", "intercepted", "status"].contains(&key.as_str()))
+            {
+                pending_fields.push(format!("output.{key} has no checker semantics"));
+            }
+        }
+        if let Some(log) = wanted.get("log").and_then(Value::as_object) {
+            for key in log.keys().filter(|key| {
+                ![
+                    "expect_id",
+                    "expect_ids",
+                    "no_expect_ids",
+                    "match_regex",
+                    "no_match_regex",
+                    "msg",
+                    "data",
+                    "severity",
+                    "accuracy",
+                    "ver",
+                    "rev",
+                    "maturity",
+                    "tags",
+                ]
+                .contains(&key.as_str())
+            }) {
+                pending_fields.push(format!("log.{key} has no checker semantics"));
+            }
+        }
+        if missing_observations {
+            for key in ["status", "intercepted"]
+                .iter()
+                .filter(|key| wanted.get(**key).is_some() && actual.get(**key).is_none())
+            {
+                pending_fields.push(format!("observation.{key} unavailable"));
+            }
+        }
+        assertions.push(
+            json!({"stage":index,"status":state,"expected":wanted,"observed":actual,
+            "pending_fields": pending_fields}),
+        );
     }
     let status = if assertions.iter().any(|a| a["status"] == "failed") {
         "failed"
@@ -578,6 +628,26 @@ mod tests {
         let result = check(&expected, &observed);
         assert_eq!(result["status"], "pending");
         assert_eq!(result["assertions"][0]["status"], "pending");
+    }
+    #[test]
+    fn unsupported_and_missing_stage_fields_are_reported_pending() {
+        let expected = json!({"assertions":[{"raw_output":{"status":403,"retry_once":true,"expect_error":"bad config"}}]});
+        let result = check(&expected, &json!({"transactions":[{}]}));
+        assert_eq!(result["status"], "pending");
+        let fields = result["assertions"][0]["pending_fields"]
+            .as_array()
+            .unwrap();
+        assert!(
+            fields
+                .iter()
+                .any(|v| v == "output.retry_once has no checker semantics")
+        );
+        assert!(
+            fields
+                .iter()
+                .any(|v| v == "output.expect_error has no checker semantics")
+        );
+        assert!(fields.iter().any(|v| v == "observation.status unavailable"));
     }
     #[test]
     fn explicit_header_pairs_keep_duplicates_and_source_order() {
