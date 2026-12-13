@@ -86,6 +86,18 @@ def main():
                 # environment-gated cases as successful. External resources are not fetched.
                 includes = [str(rule).split(None, 1)[1] for rule in get(doc, 'rules', [])
                             if str(rule).lstrip().lower().startswith('include ')]
+                resources = []
+                for include in includes:
+                    # Include directives are resolved only against the checked-out suite;
+                    # absolute paths and traversal are never opened.
+                    candidate = (args.source / 'test' / include).resolve()
+                    allowed = (args.source / 'test').resolve()
+                    if candidate.is_relative_to(allowed) and candidate.is_file():
+                        resources.append({'path': include, 'bytes_hex': candidate.read_bytes().hex(),
+                                          'status': 'local fixture captured'})
+                    else:
+                        resources.append({'path': include,
+                                          'status': 'unassessable: unavailable local fixture'})
                 gates = {key: get(doc, key) for key in
                          ('enabled', 'version_min', 'version_max', 'config', 'resource')
                          if get(doc, key) is not None}
@@ -98,13 +110,14 @@ def main():
                 elif includes:
                     assertion['status'] = 'unassessable: local include/resource materialization required'
             else:
-                includes, gates, assertion = [], {}, {
+                includes, resources, gates, assertion = [], [], {}, {
                     'expected': expected,
                     'status': 'unassessable: native component invocation required'}
             metadata.append({'fixture': path.relative_to(args.source).as_posix(), 'index': index,
                 'id': ident, 'category': category, 'raw_fixture_hex': raw.hex(),
                 'raw_case_hex': json.dumps(doc, ensure_ascii=False, separators=(',', ':')).encode().hex(),
                 'expectation': expected, 'harness_gates': gates, 'local_includes': includes,
+                'resources': resources,
                 'assertion': assertion, 'assessment': assessment})
             if line is not None:
                 records.append(line)
