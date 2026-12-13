@@ -22,6 +22,17 @@ fn esc(s: &str) -> String {
         .replace('\n', "\\n")
 }
 
+// Keep phase/host constraints executable: response collections are evaluated
+// only after response headers, while request collections are supplied in the
+// request fixture. This maps derivation attributes to a fixture phase.
+fn fixture_phase(variable: &str) -> u8 {
+    if variable.starts_with("RESPONSE") || variable == "STATUS" {
+        3
+    } else {
+        1
+    }
+}
+
 // A deliberately small derivation walker for the source grammar's public
 // rule productions: `expression -> DIRECTIVE variables op actions` and
 // `variables_may_be_quoted -> var | ... PIPE var | modifier var`.
@@ -287,7 +298,7 @@ fn case(seed: u64, n: u64, mode: &str) -> String {
         } else {
             &var
         };
-        let phase = if var.starts_with("RESPONSE") { 3 } else { 1 };
+        let phase = fixture_phase(&var);
         // Derive target surface form from a node, rather than selecting a
         // preassembled rule: each variant has an explicit semantic fixture.
         let target_text = if mode == "grammar" {
@@ -455,6 +466,27 @@ mod tests {
             "",
         ] {
             assert!(seen.contains(required), "unreached derivation: {required}");
+        }
+    }
+
+    #[test]
+    fn composition_constraints_route_response_variables_to_response_phase() {
+        for name in ["RESPONSE_STATUS", "RESPONSE_HEADERS", "RESPONSE_CONTENT_TYPE"] {
+            assert_eq!(fixture_phase(name), 3);
+        }
+        for name in ["REQUEST_METHOD", "ARGS", "TX:juniper", "FILES_NAMES"] {
+            assert_eq!(fixture_phase(name), 1);
+        }
+    }
+
+    #[test]
+    fn generated_cases_pair_host_inputs_for_request_collections() {
+        for n in 0..100 {
+            let output = case(921, n, "combination");
+            assert!(output.contains("\"transactions\":[{"));
+            assert!(output.contains("request_headers"));
+            assert!(output.contains("request_body"));
+            assert!(output.contains("response_headers"));
         }
     }
 
