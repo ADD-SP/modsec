@@ -49,7 +49,15 @@ pub struct Generator {
 impl Generator {
     /// Create a generator using a fixed 64-bit seed.
     pub fn new(seed: u64) -> Self {
-        Self { state: seed }
+        // xorshift has an absorbing all-zero state; map that one seed to a
+        // documented nonzero stream rather than silently repeating choices.
+        Self {
+            state: if seed == 0 {
+                0x9e37_79b9_7f4a_7c15
+            } else {
+                seed
+            },
+        }
     }
 
     fn next(&mut self) -> u64 {
@@ -94,7 +102,7 @@ impl Generator {
         let value = self.pick(&["probe", "alpha", "../item", "x+y", "sample"]);
         let rule = if invalid {
             format!(
-                "SecRule {variable} {operation} \"{value}\" \"id:{}\",\"unknownAction\"\n",
+                "SecRule {variable} {operation} \"{value}\" \"id:{},phase:2,t:{transform},{action},unknownAction,msg:'generated case {index}'\"\n",
                 9_000_000 + index
             )
         } else {
@@ -130,6 +138,21 @@ mod tests {
             Generator::new(42).batch(100, 7),
             Generator::new(42).batch(100, 7)
         );
+    }
+
+    #[test]
+    fn zero_seed_has_a_non_degenerate_reproducible_stream() {
+        let a = Generator::new(0).batch(32, 0);
+        assert_eq!(a, Generator::new(0).batch(32, 0));
+        assert!(a.windows(2).any(|pair| pair[0].rule != pair[1].rule));
+    }
+
+    #[test]
+    fn invalid_mutation_is_inside_actions_list() {
+        let case = Generator::new(3).batch(1, 1).remove(0);
+        assert!(case.mutated_invalid);
+        assert!(case.rule.contains(",unknownAction,"));
+        assert_eq!(case.rule.matches('"').count(), 4);
     }
 
     #[test]
