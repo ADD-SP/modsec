@@ -361,6 +361,14 @@ fn run_reference_unit(executable: &str, line: &str) -> Result<Value, String> {
     use std::process::{Command, Stdio};
     let mut record: Value = serde_json::from_str(line).map_err(|e| e.to_string())?;
     let unit = record.get("unit").ok_or("missing unit invocation")?;
+    if unit.get("invoke").and_then(Value::as_bool) == Some(false) {
+        let observation = json!({"errors":[],"provenance":{"executor":"unit_reference","invoked":false},"status":"not_invoked"});
+        ingest(&mut record, "reference", &observation)?;
+        if let Some(slot) = record.get_mut("ledger").and_then(|x| x.get_mut("reference")) {
+            slot["status"] = json!("not_invoked");
+        }
+        return Ok(record);
+    }
     let mode = unit
         .get("mode")
         .and_then(Value::as_str)
