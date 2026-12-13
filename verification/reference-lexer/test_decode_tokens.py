@@ -46,6 +46,28 @@ class ExactByteSpanTests(unittest.TestCase):
             decode(b"x", [{"kind": "token", "line": 2, "column": 1,
                            "end_line": 2, "end_column": 3}])
 
+    def test_rejects_unselected_scanner_match_beyond_source(self):
+        event = {"kind": "token", "symbol": "IDENT", "line": 1, "column": 1,
+                 "end_line": 1, "end_column": 2}
+        matches = [{"kind": "raw_match", "start": 0, "end": 1, "hex": "78"},
+                   {"kind": "raw_match", "start": 1, "end": 2, "hex": "79"}]
+        with self.assertRaisesRegex(ValueError, "range exceeds source"):
+            decode(b"x", [event], matches)
+
+    def test_rejects_unselected_scanner_payload_mismatch(self):
+        event = {"kind": "token", "symbol": "IDENT", "line": 1, "column": 1,
+                 "end_line": 1, "end_column": 2}
+        matches = [{"kind": "raw_match", "start": 0, "end": 1, "hex": "78"},
+                   {"kind": "raw_match", "start": 1, "end": 2, "hex": "7a"}]
+        with self.assertRaisesRegex(ValueError, "do not match source"):
+            decode(b"xy", [event], matches)
+
+    def test_accepts_all_valid_scanner_records_even_when_unselected(self):
+        event = {"kind": "token", "symbol": "IDENT", "line": 1, "column": 1,
+                 "end_line": 1, "end_column": 2}
+        matches = [{"kind": "raw_match", "start": 0, "end": 1, "hex": "78"}]
+        self.assertEqual(decode(b"x", [event], matches)[0]["scanner_matches"], matches)
+
 
 if __name__ == "__main__":
     unittest.main()

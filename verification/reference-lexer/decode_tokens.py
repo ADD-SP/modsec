@@ -24,6 +24,24 @@ def byte_offset(source: bytes, line: int, column: int) -> int:
 def decode(source: bytes, token_records: list[dict], scanner_records: list[dict] = ()) -> list[dict]:
     if not token_records:
         raise ValueError("token observation stream is empty")
+    # Validate the entire capture before associating any record. Invalid
+    # unselected matches are still corrupted evidence and must fail closed.
+    for match in scanner_records:
+        if match.get("kind") != "raw_match":
+            raise ValueError("unexpected scanner observation record kind")
+        start, end = match.get("start"), match.get("end")
+        if not isinstance(start, int) or isinstance(start, bool) or not isinstance(end, int) or isinstance(end, bool):
+            raise ValueError("scanner match offsets must be integers")
+        if start < 0 or end < start or end > len(source):
+            raise ValueError("scanner match range exceeds source")
+        try:
+            scanner_raw = bytes.fromhex(match["hex"])
+        except (KeyError, TypeError, ValueError) as error:
+            raise ValueError("invalid scanner match hex payload") from error
+        if end - start != len(scanner_raw):
+            raise ValueError("scanner match range does not match its byte payload")
+        if source[start:end] != scanner_raw:
+            raise ValueError("scanner match bytes do not match source at reported range")
     records = []
     for token in token_records:
         if token.get("kind") != "token":
@@ -35,11 +53,6 @@ def decode(source: bytes, token_records: list[dict], scanner_records: list[dict]
         location_raw = source[start:end]
         correlated = []
         for match in scanner_records:
-            if match.get("kind") != "raw_match":
-                raise ValueError("unexpected scanner observation record kind")
-            scanner_raw = bytes.fromhex(match["hex"])
-            if match["end"] - match["start"] != len(scanner_raw):
-                raise ValueError("scanner match range does not match its byte payload")
             if match["start"] < end and start < match["end"]:
                 correlated.append(match)
         exact_matches = [match for match in correlated if match["end"] == end]
