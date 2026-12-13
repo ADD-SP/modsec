@@ -1,8 +1,10 @@
 //! Synchronous byte-oriented rule loading and transaction processing.
 pub mod ast;
+pub mod audit;
 mod bindings;
 pub mod body;
 pub mod builtins;
+pub mod catalogue;
 pub mod compile;
 pub mod config;
 pub mod error;
@@ -17,6 +19,7 @@ pub mod runtime;
 pub mod seclang;
 pub mod source;
 pub mod store;
+pub mod stream;
 
 use std::sync::Arc;
 
@@ -61,6 +64,7 @@ impl Engine {
 
     /// Compile a parsed ruleset using an immutable extension registry snapshot.
     pub fn compile_with(ast: &RuleSetAst, registry: Registry) -> Result<Self> {
+        catalogue::validate(ast, &registry)?;
         let mut config = config::Config::default();
         let mut rules = RuleSetAst::default();
         for directive in &ast.directives {
@@ -152,6 +156,23 @@ pub use compile::ir::Ruleset as CompiledRuleset;
 #[cfg(test)]
 mod integration_tests {
     use super::*;
+
+    #[test]
+    fn public_compile_rejects_unknown_symbols_before_lowering() {
+        let error = match Engine::compile_source(
+            7,
+            b"SecRule NO_SUCH_VARIABLE \"@rx x\" \"id:77,phase:1\"\n",
+        ) {
+            Ok(_) => panic!("unknown variables must be rejected"),
+            Err(error) => error,
+        };
+        assert_eq!(error.kind, ErrorKind::Compile);
+        assert!(
+            error
+                .to_string()
+                .contains("unknown or unsupported variable")
+        );
+    }
 
     #[test]
     fn public_facade_compiles_and_processes_borrowed_inputs() {
