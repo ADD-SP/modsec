@@ -140,6 +140,8 @@ class PersistentWorker:
                     raise TimeoutError
                 return budget
             case_id = self.field(remaining()).decode(errors="replace")
+            if case_id != case["id"]:
+                raise ValueError(f"worker response id mismatch: expected {case['id']!r}, got {case_id!r}")
             rc = self.field(remaining()).decode(errors="replace")
             diagnostic = self.field(remaining()).decode(errors="replace")
             try:

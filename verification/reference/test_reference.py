@@ -137,6 +137,33 @@ while True:
             self.assertIn("worker protocol failed", records[0]["worker_error"])
             self.assertEqual(records[1]["returncode"], 0)
 
+    def test_persistent_worker_mismatched_response_id_is_rejected_and_restarted(self):
+        with tempfile.TemporaryDirectory() as td:
+            worker = pathlib.Path(td) / "worker"
+            marker = pathlib.Path(td) / "first"
+            worker.write_text(f'''#!/usr/bin/env python3
+import pathlib,sys
+marker=pathlib.Path({str(marker)!r})
+def field():
+ n=int(sys.stdin.buffer.readline()); return sys.stdin.buffer.read(n)
+def out(value):
+ b=value.encode(); sys.stdout.buffer.write(str(len(b)).encode()+b'\\n'+b); sys.stdout.buffer.flush()
+while True:
+ try: ident=field(); rules=field()
+ except Exception: break
+ out('wrong' if not marker.exists() else ident.decode()); marker.touch()
+ out('0'); out('')
+''')
+            worker.chmod(0o755)
+            cases = [{"id": "expected", "rules": "ok"}, {"id": "next", "rules": "ok"}]
+            p = subprocess.run([sys.executable, str(HERE / "batch_load.py"), "--worker", str(worker)],
+                               input="".join(json.dumps(x) + "\n" for x in cases),
+                               capture_output=True, text=True, check=True)
+            records = [json.loads(line) for line in p.stdout.splitlines()]
+            self.assertIn("response id mismatch", records[0]["worker_error"])
+            self.assertEqual(records[1]["id"], "next")
+            self.assertEqual(records[1]["returncode"], 0)
+
     def test_persistent_worker_timeout_is_one_case_budget(self):
         with tempfile.TemporaryDirectory() as td:
             worker = pathlib.Path(td) / "worker"
