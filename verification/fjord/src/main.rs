@@ -19,6 +19,39 @@ impl Rng {
 fn cycle<'a>(items: &'a [&'a str], index: u64) -> &'a str {
     items[(index % items.len() as u64) as usize]
 }
+#[derive(Clone, Copy)]
+enum MatchSample {
+    Hit,
+    Miss,
+}
+
+/// Choose an actual transaction value compatible with the generated target and
+/// operator. The alternating miss is intentional: both truth outcomes are
+/// exercised without relying on irrelevant random request fields.
+fn target_sample(target: &str, op: &str, sample: MatchSample) -> (&'static str, &'static str) {
+    let hit = matches!(sample, MatchSample::Hit);
+    if target == "REQUEST_METHOD" {
+        return (if hit { "GET" } else { "POST" }, "");
+    }
+    if target == "REQUEST_URI" || target == "REQUEST_FILENAME" || target == "PATH_INFO" {
+        return (if hit { "/fjord/alpha" } else { "/plain" }, "");
+    }
+    if target.starts_with("REQUEST_HEADERS:") {
+        return (if hit { "alpha" } else { "omega" }, "header");
+    }
+    if target == "REQUEST_BODY" || target == "ARGS" || target == "ARGS_POST" {
+        return (if hit { "alpha=7" } else { "omega=2" }, "body");
+    }
+    if target.starts_with("RESPONSE_") {
+        return (if hit { "418" } else { "200" }, "response");
+    }
+    if target.starts_with("TX:") {
+        return (if hit { "7" } else { "2" }, "tx");
+    }
+    // Data-independent variables/operators still get a useful ordinary fixture.
+    let _ = op;
+    (if hit { "GET" } else { "POST" }, "")
+}
 // Expand selected official SecLang productions using mixed-radix traversal.
 // variables_may_be_quoted -> var / exclusion / count / PIPE var; op ->
 // op_before_init / negated op / runtime regex; actions_may_quoted -> act / list.
@@ -277,12 +310,33 @@ fn generation(seed: u64, mode: &str, i: u64) -> (String, String, String) {
             // Combination mode walks a Cartesian cycle instead of randomly
             // resampling the same few lucky dimensions for a fixed seed.
             let var = if mode == "combination" {
-                cycle(&vars, i)
+                cycle(
+                    &[
+                        "REQUEST_METHOD",
+                        "REQUEST_URI",
+                        "REQUEST_HEADERS:X-Fjord",
+                        "ARGS",
+                        "REQUEST_BODY",
+                        "RESPONSE_STATUS",
+                        "TX:fjord",
+                    ],
+                    i,
+                )
             } else {
                 r.pick(&vars)
             };
             let op = if mode == "combination" {
-                cycle(&ops, i / vars.len() as u64)
+                cycle(
+                    &[
+                        "@streq GET",
+                        "@contains fjord",
+                        "@rx ^(GET|POST)$",
+                        "@eq 7",
+                        "@beginsWith /",
+                        "@gt 3",
+                    ],
+                    i / 7,
+                )
             } else {
                 r.pick(&ops)
             };
@@ -359,7 +413,30 @@ fn generation(seed: u64, mode: &str, i: u64) -> (String, String, String) {
             }
         }
     };
-    let uri = if mode == "foundation" && i % 8 == 1 {
+    let combo_target = if mode == "combination" {
+        Some(cycle(
+            &[
+                "REQUEST_METHOD",
+                "REQUEST_URI",
+                "REQUEST_HEADERS:X-Fjord",
+                "ARGS",
+                "REQUEST_BODY",
+                "RESPONSE_STATUS",
+                "TX:fjord",
+            ],
+            i,
+        ))
+    } else {
+        None
+    };
+    let sample = if i.is_multiple_of(2) {
+        MatchSample::Hit
+    } else {
+        MatchSample::Miss
+    };
+    let uri = if mode == "combination" && combo_target == Some("REQUEST_URI") {
+        target_sample("REQUEST_URI", "", sample).0
+    } else if mode == "foundation" && i % 8 == 1 {
         // This fixture must satisfy its first rule so the TX read and effect execute.
         "/fjord/alpha"
     } else if mode == "foundation" && i % 8 == 6 {
@@ -367,17 +444,25 @@ fn generation(seed: u64, mode: &str, i: u64) -> (String, String, String) {
     } else {
         r.pick(&["/", "/fjord/alpha", "/fjord/block?q=7", "/items?id=7"])
     };
-    let method = match (mode, i % 8) {
-        ("foundation", 0 | 7) => "GET",
-        ("foundation", 5) => "POST",
-        _ => r.pick(&["GET", "POST", "PUT", "HEAD"]),
+    let method = if mode == "combination" && combo_target == Some("REQUEST_METHOD") {
+        target_sample("REQUEST_METHOD", "", sample).0
+    } else {
+        match (mode, i % 8) {
+            ("foundation", 0 | 7) => "GET",
+            ("foundation", 5) => "POST",
+            _ => r.pick(&["GET", "POST", "PUT", "HEAD"]),
+        }
     };
-    let fjord_header = if mode == "foundation" && i % 8 == 4 {
+    let fjord_header = if mode == "combination" && combo_target == Some("REQUEST_HEADERS:X-Fjord") {
+        target_sample("REQUEST_HEADERS:X-Fjord", "", sample).0
+    } else if mode == "foundation" && i % 8 == 4 {
         "alpha"
     } else {
         r.pick(&["alpha", "beta", "FJORD"])
     };
-    let body = if mode == "foundation" && i % 8 == 5 {
+    let body = if mode == "combination" && matches!(combo_target, Some("ARGS" | "REQUEST_BODY")) {
+        target_sample(combo_target.unwrap_or("ARGS"), "", sample).0
+    } else if mode == "foundation" && i % 8 == 5 {
         "alpha=1"
     } else {
         r.pick(&["alpha=1", "q=fjord", "", "x=GET"])
@@ -389,7 +474,11 @@ fn generation(seed: u64, mode: &str, i: u64) -> (String, String, String) {
         quoted(fjord_header),
         quoted(body)
     );
-    let config = "SecRuleEngine On\nSecRequestBodyAccess On\nSecResponseBodyAccess On\n";
+    let config = if mode == "combination" && combo_target == Some("TX:fjord") {
+        "SecRuleEngine On\nSecRequestBodyAccess On\nSecResponseBodyAccess On\nSecAction \"id:929999,phase:1,pass,setvar:tx.fjord=7\"\n"
+    } else {
+        "SecRuleEngine On\nSecRequestBodyAccess On\nSecResponseBodyAccess On\n"
+    };
     (
         format!("{}{}\n", config, rule),
         tx,
@@ -576,10 +665,12 @@ mod tests {
     #[test]
     fn combination_uses_phase_compatible_target_families() {
         let request = generation(1, "combination", 0).0;
-        let body = generation(1, "combination", 5).0;
-        let response = generation(1, "combination", 25).0;
+        let body = generation(1, "combination", 3).0;
+        let response = generation(1, "combination", 5).0;
         assert!(request.contains("REQUEST_METHOD") && request.contains("phase:1"));
-        assert!(body.contains("REQUEST_BODY") && body.contains("phase:2"));
+        assert!(body.contains("ARGS") && body.contains("phase:1"));
+        let request_body = generation(1, "combination", 4).0;
+        assert!(request_body.contains("REQUEST_BODY") && request_body.contains("phase:2"));
         assert!(response.contains("RESPONSE_STATUS") && response.contains("phase:3"));
     }
 
