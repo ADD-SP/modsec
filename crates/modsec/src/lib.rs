@@ -101,3 +101,31 @@ impl Transaction<'_, '_> {
 
 /// Immutable compiled rule plan shared by engine instances.
 pub use compile::ir::Ruleset as CompiledRuleset;
+
+#[cfg(test)]
+mod integration_tests {
+    use super::*;
+
+    #[test]
+    fn public_facade_compiles_and_processes_borrowed_inputs() {
+        let ast = seclang::parse(
+            1,
+            b"SecRule REQUEST_METHOD \"@streq POST\" \"id:1,phase:1,deny,status:403,msg:'blocked'\"\n",
+        ).unwrap();
+        let engine = Engine::compile(&ast).unwrap();
+        let request = input::RequestInput::borrowed(b"POST", b"/", b"");
+        let input = input::TransactionInput {
+            request,
+            ..Default::default()
+        };
+        let mut transaction = engine.transaction(&input);
+        transaction
+            .process_phase(compile::ir::Phase::RequestHeaders)
+            .unwrap();
+        assert_eq!(
+            transaction.intervention(),
+            Some(&runtime::Intervention::Deny(None))
+        );
+        assert_eq!(transaction.state().status, Some(403));
+    }
+}
