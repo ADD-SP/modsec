@@ -367,8 +367,46 @@ fn outcome_complete(v: &Value, input: &Value) -> Result<(), String> {
     Ok(())
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum RejectionCause {
+    UnknownDirective,
+    Syntax,
+}
+
+/// Classify only public diagnostics that identify a broad load-failure class.
+/// Unknown and unrecognized forms remain inconclusive rather than being
+/// conflated into one generic rejection.
+fn rejection_cause(outcome: &Value, reference: bool) -> Option<RejectionCause> {
+    let message = outcome.get("rejection_reason")?.as_str()?;
+    if reference {
+        if message.contains("Invalid input:") {
+            return Some(RejectionCause::UnknownDirective);
+        }
+        if message.contains("Syntax error") || message.contains("syntax error") {
+            return Some(RejectionCause::Syntax);
+        }
+    } else {
+        if message.starts_with("Compile: Directive") {
+            return Some(RejectionCause::UnknownDirective);
+        }
+        if message.starts_with("Compile: Syntax") {
+            return Some(RejectionCause::Syntax);
+        }
+    }
+    None
+}
+
 fn rejection_is_inconclusive(actual: &Value, reference: &Value) -> bool {
-    actual["accepted"] == false && reference["accepted"] == false
+    if actual["accepted"] != false || reference["accepted"] != false {
+        return false;
+    }
+    match (
+        rejection_cause(actual, false),
+        rejection_cause(reference, true),
+    ) {
+        (Some(a), Some(r)) => a != r,
+        _ => true,
+    }
 }
 
 fn process(line: &str, actual: &mut Worker, reference: &mut Worker) -> Value {
@@ -588,9 +626,21 @@ mod tests {
     #[test]
     fn rejected_cases_without_cause_taxonomy_are_inconclusive_even_if_text_matches() {
         assert!(rejection_is_inconclusive(
-            &json!({"accepted":false,"rejection_reason":"same diagnostic"}),
-            &json!({"accepted":false,"rejection_reason":"same diagnostic"})
+            &json!({"accepted":false,"rejection_reason":"Compile: Directive"}),
+            &json!({"accepted":false,"rejection_reason":"unrecognized diagnostic"})
         ));
+        assert!(!rejection_is_inconclusive(
+            &json!({"accepted":false,"rejection_reason":"Compile: Directive"}),
+            &json!({"accepted":false,"rejection_reason":"Invalid input: NotADirective"})
+        ));
+        assert!(rejection_is_inconclusive(
+            &json!({"accepted":false,"rejection_reason":"Compile: Directive"}),
+            &json!({"accepted":false,"rejection_reason":"Syntax error near token"})
+        ));
+        assert_eq!(
+            rejection_cause(&json!({"rejection_reason":"unknown"}), true),
+            None
+        );
     }
 
     #[test]
