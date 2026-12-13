@@ -81,7 +81,56 @@ fn decode_case(line: &str) -> Result<Case, String> {
     if c.id.is_empty() {
         return Err("id must be present (metadata only)".into());
     }
+    if !c.rules.is_string() && !c.rules.is_array() {
+        return Err("rules must be a UTF-8 string or byte array".into());
+    }
+    if let Some(bytes) = c.rules.as_array()
+        && bytes.iter().any(|b| b.as_u64().is_none_or(|n| n > 255))
+    {
+        return Err("rules byte array must contain only integers in 0..=255".into());
+    }
+    for (i, tx) in c.transactions.iter().enumerate() {
+        if !tx.is_object() {
+            return Err(format!("transactions[{i}] must be an object"));
+        }
+    }
+    if c.probes.iter().any(|p| p.is_empty()) {
+        return Err("probe names must not be empty".into());
+    }
     Ok(c)
+}
+
+/// Removes elements from a JSON array while preserving order; reduction only
+/// accepts a candidate when the same normalized discrepancy is reproduced.
+#[cfg(test)]
+fn reduce_array<F>(items: &[Value], mut reproduces: F) -> Vec<Value>
+where
+    F: FnMut(&[Value]) -> bool,
+{
+    let mut current = items.to_vec();
+    let mut granularity = 2usize;
+    while !current.is_empty() {
+        let chunk = current.len().div_ceil(granularity);
+        let mut reduced = false;
+        for start in (0..current.len()).step_by(chunk.max(1)) {
+            let end = (start + chunk).min(current.len());
+            let mut candidate = current.clone();
+            candidate.drain(start..end);
+            if reproduces(&candidate) {
+                current = candidate;
+                granularity = granularity.saturating_sub(1).max(2);
+                reduced = true;
+                break;
+            }
+        }
+        if !reduced {
+            if granularity >= current.len() {
+                break;
+            }
+            granularity = (granularity * 2).min(current.len());
+        }
+    }
+    current
 }
 
 fn persist(path: &str, case: &Case, a: &Value, r: &Value) -> io::Result<()> {
@@ -99,12 +148,18 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     std::fs::create_dir_all(evidence)?;
     let mut actual = Adapter::start(&args[1])?;
     let mut reference = Adapter::start(&args[2])?;
+    let mut failed = false;
     for (index, line) in io::stdin().lock().lines().enumerate() {
         let line = line?;
         let case = match decode_case(&line) {
             Ok(c) => c,
             Err(e) => {
                 eprintln!("line {} rejected: {e}", index + 1);
+                println!(
+                    "{}",
+                    json!({"v":1,"status":"invalid_input","line":index+1,"error":e})
+                );
+                failed = true;
                 continue;
             }
         };
@@ -112,6 +167,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             Ok(x) => x,
             Err(e) => {
                 eprintln!("case {} actual adapter failure: {e}", case.id);
+                println!(
+                    "{}",
+                    json!({"v":1,"id":case.id,"status":"adapter_error","side":"actual"})
+                );
+                failed = true;
                 continue;
             }
         };
@@ -119,6 +179,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             Ok(x) => x,
             Err(e) => {
                 eprintln!("case {} reference adapter failure: {e}", case.id);
+                println!(
+                    "{}",
+                    json!({"v":1,"id":case.id,"status":"adapter_error","side":"reference"})
+                );
+                failed = true;
                 continue;
             }
         };
@@ -135,7 +200,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     }
     let a = actual.child.wait()?;
     let r = reference.child.wait()?;
-    if !a.success() || !r.success() {
+    if !a.success() || !r.success() || failed {
         return Err(format!("adapter exit status actual={a}, reference={r}").into());
     }
     Ok(())
@@ -163,5 +228,23 @@ mod tests {
     fn only_v1_and_metadata_id_are_required() {
         assert!(decode_case(r#"{"v":1,"id":"same","rules":"","transactions":[]}"#).is_ok());
         assert!(decode_case(r#"{"v":2,"id":"x","rules":"","transactions":[]}"#).is_err());
+    }
+    #[test]
+    fn rejects_invalid_rule_bytes_and_non_object_transactions() {
+        assert!(decode_case(r#"{"v":1,"id":"x","rules":[256],"transactions":[]}"#).is_err());
+        assert!(decode_case(r#"{"v":1,"id":"x","rules":"","transactions":[null]}"#).is_err());
+    }
+    #[test]
+    fn reducer_preserves_same_predicate_and_order() {
+        let input = vec![
+            json!("noise"),
+            json!("keep-a"),
+            json!("noise"),
+            json!("keep-b"),
+        ];
+        let result = reduce_array(&input, |xs| {
+            xs.iter().any(|x| x == "keep-a") && xs.iter().any(|x| x == "keep-b")
+        });
+        assert_eq!(result, vec![json!("keep-a"), json!("keep-b")]);
     }
 }
