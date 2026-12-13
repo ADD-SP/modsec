@@ -399,4 +399,76 @@ mod tests {
         assert_eq!(next.kind, TokenKind::Directive);
         assert_eq!(next.context, LexContext::Directive);
     }
+
+    #[test]
+    fn parser_splits_directives_only_at_logical_boundaries() {
+        let source = b"SecRule ARGS x\nSecAction \"id:1\"";
+        let parsed = parse(source).unwrap();
+        assert_eq!(parsed.len(), 2);
+        assert_eq!(parsed[0].name, b"SecRule");
+        assert_eq!(parsed[0].arguments.len(), 2);
+        assert_eq!(parsed[1].name, b"SecAction");
+        assert_eq!(parsed[1].arguments[0].bytes, b"\"id:1\"");
+    }
+
+    #[test]
+    fn parser_continuation_joins_physical_lines() {
+        let parsed = parse(b"SecRule ARGS \\\n@contains x\nSecAction").unwrap();
+        assert_eq!(parsed.len(), 2);
+        assert_eq!(parsed[0].arguments.len(), 3);
+        assert_eq!(parsed[0].arguments[1].bytes, b"@contains");
+    }
+
+    #[test]
+    fn parser_ignores_comments_and_blank_lines() {
+        let parsed = parse(b"# leading\n\n SecRule ARGS x # trailing\n# done").unwrap();
+        assert_eq!(parsed.len(), 1);
+        assert_eq!(parsed[0].name, b"SecRule");
+        assert_eq!(parsed[0].arguments.len(), 2);
+    }
+
+    #[test]
+    fn parser_name_and_arguments_borrow_exact_source_spans() {
+        let source = b"SecRule ARGS \"a b\"";
+        let parsed = parse(source).unwrap();
+        let directive = &parsed[0];
+        assert_eq!(
+            directive.name,
+            &source[directive.name_span.start..directive.name_span.end]
+        );
+        assert_eq!(directive.name.as_ptr(), source.as_ptr());
+        let argument = directive.arguments[1];
+        assert_eq!(
+            argument.bytes,
+            &source[argument.span.start..argument.span.end]
+        );
+        assert_eq!(
+            argument.bytes.as_ptr(),
+            source[argument.span.start..].as_ptr()
+        );
+        assert!(argument.quoted);
+    }
+
+    #[test]
+    fn parser_rejects_quoted_directive_name() {
+        let error = parse(b"\"SecRule\" ARGS x").unwrap_err();
+        assert_eq!(
+            error,
+            ParseError::MissingDirective {
+                span: Span { start: 0, end: 9 }
+            }
+        );
+    }
+
+    #[test]
+    fn parser_preserves_lexer_errors() {
+        let error = parse(b"SecRule ARGS \"unterminated").unwrap_err();
+        assert_eq!(
+            error,
+            ParseError::Lex(LexError {
+                kind: LexErrorKind::UnterminatedQuote,
+                span: Span { start: 13, end: 26 },
+            })
+        );
+    }
 }
