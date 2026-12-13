@@ -99,7 +99,7 @@ pub fn generate(seed: u64, count: usize) -> Result<Vec<Case>, GenerateError> {
         };
         let sample = operators[o].1;
         let transaction_a = format!(
-            "GET /item/7?q={} HTTP/1.1\r\nHost: alpha.test\r\nUser-Agent: {}\r\n",
+            "GET /item/7?q={} HTTP/1.1\r\nHost: alpha.test\r\nUser-Agent: {}\r\n\r\n",
             sample, sample
         );
         let body = format!("q={sample}");
@@ -157,6 +157,7 @@ mod tests {
                 |c| c.transaction_a.starts_with("GET ") && c.transaction_b.starts_with("POST ")
             )
         );
+        assert!(cases.iter().all(|c| c.transaction_a.ends_with("\r\n\r\n")));
         assert_eq!(cases.iter().filter(|c| c.mutation.is_none()).count(), 429);
         assert_eq!(
             cases

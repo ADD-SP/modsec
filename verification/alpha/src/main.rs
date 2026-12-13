@@ -145,16 +145,19 @@ mod tests {
         assert!(!line.contains('\n'));
         // Validate the emitted record with Python's independent standards-compliant JSON parser
         // when available; serialization remains std-only and this test skips without Python.
-        if let Ok(mut child) = std::process::Command::new("python3")
+        let mut child = std::process::Command::new("python3")
             .args(["-c", "import json,sys; d=json.load(sys.stdin); assert set(d)=={'index','mutation','rule','transaction_a','transaction_b'}; assert isinstance(d['index'],int) and d['mutation'] is None"])
             .stdin(std::process::Stdio::piped())
             .stdout(std::process::Stdio::null())
             .stderr(std::process::Stdio::null())
             .spawn()
+            .expect("python3 is required to validate JSON output in tests");
         {
             use std::io::Write as _;
             if let Some(mut stdin) = child.stdin.take() {
-                stdin.write_all(line.as_bytes()).expect("write JSON test record");
+                stdin
+                    .write_all(line.as_bytes())
+                    .expect("write JSON test record");
             }
             assert!(child.wait().expect("wait for JSON parser").success());
         }
