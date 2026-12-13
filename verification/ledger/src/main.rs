@@ -203,6 +203,10 @@ fn run_ledger() -> Result<(), String> {
             .and_then(Value::as_str)
             .filter(|s| !s.is_empty())
             .ok_or("generator required")?;
+        let generator_params = o
+            .get("generator_params")
+            .filter(|value| value.is_object())
+            .ok_or("generator_params must be an object")?;
         let seed = o.get("seed").ok_or("seed required")?;
         let input_ref = o
             .get("input_ref")
@@ -246,7 +250,7 @@ fn run_ledger() -> Result<(), String> {
                 return Err("verdict.outcome must be a nonempty string".into());
             }
         }
-        let row = serde_json::json!({"identity":identity,"generator":generator,"seed":seed,"shard":o.get("shard"),"input_ref":input_ref,"verdicts":verdicts});
+        let row = serde_json::json!({"identity":identity,"generator":generator,"generator_params":generator_params,"seed":seed,"shard":o.get("shard"),"input_ref":input_ref,"verdicts":verdicts});
         // Prefix with the complete canonical identity. JSON escaping guarantees
         // the separator cannot occur in the key; sort compares this key only.
         writeln!(input, "{identity}\t{row}").map_err(|e| e.to_string())?;
@@ -290,7 +294,7 @@ fn run_ledger() -> Result<(), String> {
         }
         current = Some(key.to_owned());
         let row: Value = serde_json::from_str(json).map_err(|e| e.to_string())?;
-        writeln!(out, "{}", serde_json::json!({"type":"provenance","case":key,"generator":row["generator"],"seed":row["seed"],"shard":row["shard"],"input_ref":row["input_ref"],"verdicts":row["verdicts"]})).map_err(|e| e.to_string())?;
+        writeln!(out, "{}", serde_json::json!({"type":"provenance","case":key,"generator":row["generator"],"generator_params":row["generator_params"],"seed":row["seed"],"shard":row["shard"],"input_ref":row["input_ref"],"verdicts":row["verdicts"]})).map_err(|e| e.to_string())?;
         for verdict in row["verdicts"].as_array().into_iter().flatten() {
             if verdict["applicable"] == true
                 && verdict["compared"] == true
