@@ -113,6 +113,9 @@ static void process(yajl_val c) {
           yajl_gen_array_close(txg); yajl_gen_map_close(txg);
         };
         yajl_gen_string(txg,(const unsigned char*)"probes",6); yajl_gen_array_open(txg);
+        probe_values("Connection"); probe_values("Uri");
+        probe_values("RequestHeaders"); probe_values("RequestBody");
+        probe_values("ResponseHeaders"); probe_values("ResponseBody");
         probe_values("Logging");
         yajl_gen_array_close(txg);
         yajl_gen_string(txg,(const unsigned char*)"logs",4); yajl_gen_array_open(txg);

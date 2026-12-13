@@ -164,7 +164,22 @@ fn comparable_view(value: &Value) -> Value {
             } else {
                 intervention
             };
-            json!({"phases":phases,"logs":logs,"intervention":intervention})
+            // Probe samples are a first-class observation. Preserve phase,
+            // requested variable name, availability and bytes on both sides.
+            // The reference executor currently samples the public TX
+            // collection after completion; this must not be mistaken for a
+            // per-phase history (see the explicit incomplete limitation).
+            let probes: Vec<Value> = if let Some(samples) = tx.get("probes").and_then(Value::as_array) {
+                samples.clone()
+            } else {
+                tx.get("phases").and_then(Value::as_array).into_iter().flatten()
+                    .flat_map(|phase| phase.get("probes").and_then(Value::as_array).into_iter().flatten())
+                    .map(|probe| json!({
+                        "name":probe.get("name"), "available":probe.get("available"),
+                        "value":probe.get("value")
+                    })).collect()
+            };
+            json!({"phases":phases,"logs":logs,"intervention":intervention,"probes":probes})
         })
         .collect();
     json!({
