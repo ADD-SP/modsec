@@ -97,11 +97,18 @@ fn differs(actual: &Value, reference: &Value) -> bool {
 /// raw evidence; the candidate API exposes success/error rather than integers.
 /// Logs and interventions are compared when present on both sides.
 fn comparable_view(value: &Value) -> Value {
+    // Neither adapter executes transactions after rule rejection: the C++
+    // adapter reports an error placeholder for every supplied transaction,
+    // whereas the Rust adapter returns an empty list. Those placeholders are
+    // transport bookkeeping, not transaction observations. Keep the rejection
+    // reason above as the observable load result and omit both representations.
+    let rejected = value.get("load").and_then(Value::as_str) == Some("reject");
     let transactions: Vec<Value> = value
         .get("transactions")
         .and_then(Value::as_array)
         .into_iter()
         .flatten()
+        .filter(|_| !rejected)
         .map(|tx| {
             // Project phase outcomes rather than just their count. The candidate
             // API returns Result while ModSecurity returns an integer; zero is
@@ -454,6 +461,18 @@ mod tests {
             differs(&candidate, &stopped),
             "phase return outcomes must not collapse to a count"
         );
+    }
+
+    #[test]
+    fn rejected_load_ignores_adapter_only_transaction_placeholders() {
+        let candidate = json!({"load":"reject","reason":"unknown action",
+            "transactions":[]});
+        let reference = json!({"load":"reject","reason":"unknown action",
+            "transactions":[{"error":"unknown action"},{"error":"unknown action"}]});
+        assert!(!differs(&candidate, &reference));
+        let different_reason = json!({"load":"reject","reason":"bad directive",
+            "transactions":[{"error":"bad directive"}]});
+        assert!(differs(&candidate, &different_reason));
     }
     #[test]
     fn adapter_errors_and_incomplete_results_fail_closed() {
