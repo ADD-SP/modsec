@@ -31,6 +31,14 @@ const VARS: &[&str] = &[
     "REQUEST_HEADERS:Host",
     "REQUEST_BODY",
     "REMOTE_ADDR",
+    "REQUEST_HEADERS",
+    "REQUEST_COOKIES",
+    "ARGS_GET",
+    "ARGS_POST",
+    "RESPONSE_STATUS",
+    "RESPONSE_BODY",
+    "TX:0",
+    "IP: sprucetest",
 ];
 const OPS: &[&str] = &[
     "@streq",
@@ -40,6 +48,13 @@ const OPS: &[&str] = &[
     "@eq",
     "@gt",
     "@within",
+    "@endsWith",
+    "@containsWord",
+    "@lt",
+    "@le",
+    "@ge",
+    "@unconditionalMatch",
+    "@validateByteRange",
 ];
 const TX: &[&str] = &[
     "lowercase",
@@ -48,8 +63,30 @@ const TX: &[&str] = &[
     "none",
     "compressWhitespace",
     "removeNulls",
+    "uppercase",
+    "urlEncode",
+    "hexEncode",
+    "base64Decode",
+    "replaceNulls",
+    "normalisePath",
+    "removeWhitespace",
 ];
-const ACT: &[&str] = &["pass", "log", "deny", "capture", "block"];
+const ACT: &[&str] = &[
+    "pass",
+    "log",
+    "deny",
+    "capture",
+    "block",
+    "allow",
+    "drop",
+    "noauditlog",
+    "nolog",
+    "multiMatch",
+    "chain",
+    "status:403",
+    "severity:2",
+    "tag:'spruce'",
+];
 
 /// Generated sample includes the rule bytes, acceptance classification, and transaction tuple.
 #[derive(Clone, Debug)]
@@ -77,9 +114,11 @@ pub fn generate(rng: &mut Rng, index: u64) -> Sample {
         100000 + index,
         TX[rng.pick(TX.len())]
     );
+    // The mutation is deliberately outside every valid quoting context, producing a
+    // deterministic class of malformed input from an otherwise valid rule.
     let accepted = !rng.next_u64().is_multiple_of(8);
     if !accepted {
-        rule.push_str("\" ");
+        rule.push_str("\n\"unterminated");
     }
     Sample {
         rule,
@@ -167,5 +206,11 @@ mod tests {
         assert!(samples.iter().any(|x| x.accepted));
         assert!(samples.iter().any(|x| !x.accepted));
         assert!(samples.iter().all(|x| x.rule.starts_with("SecRule ")));
+        assert!(
+            samples
+                .iter()
+                .filter(|x| !x.accepted)
+                .all(|x| x.rule.ends_with("\"unterminated"))
+        );
     }
 }
