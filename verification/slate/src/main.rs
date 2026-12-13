@@ -506,6 +506,33 @@ mod tests {
     }
 
     #[test]
+    fn ordered_tx_probe_samples_compare_across_adapter_schemas() {
+        let reference = json!({"load":"accept","reason":"","transactions":[{
+            "returns":[1,1,1],"logs":[],"probes":[
+                {"phase":"Connection","values":[{"name":"TX:key","available":false}]},
+                {"phase":"RequestHeaders","values":[{"name":"TX:key","available":true,"value":"alpha"}]},
+                {"phase":"RequestBody","values":[{"name":"TX:key","available":true,"value":"bravo"}]}
+            ]
+        }]});
+        let candidate = json!({"load":"accept","reason":"","transactions":[{
+            "phases":[
+                {"phase":"Connection","result":"ok","probes":[{"name":"TX:key","available":false,"value":null}]},
+                {"phase":"RequestHeaders","result":"ok","probes":[{"name":"TX:key","available":true,"value":[97,108,112,104,97]}]},
+                {"phase":"RequestBody","result":"ok","probes":[{"name":"TX:key","available":true,"value":[98,114,97,118,111]}]}
+            ],"logs":[],"intervention":"None"
+        }]});
+        assert!(!differs(&candidate, &reference));
+        let wrong_order = json!({"load":"accept","reason":"","transactions":[{
+            "returns":[1,1,1],"logs":[],"probes":[
+                {"phase":"Connection","values":[{"name":"TX:key","available":false}]},
+                {"phase":"RequestHeaders","values":[{"name":"TX:key","available":true,"value":"bravo"}]},
+                {"phase":"RequestBody","values":[{"name":"TX:key","available":true,"value":"alpha"}]}
+            ]
+        }]});
+        assert!(differs(&candidate, &wrong_order));
+    }
+
+    #[test]
     fn rejected_load_ignores_adapter_only_transaction_placeholders() {
         let candidate = json!({"load":"reject","reason":"unknown action",
             "transactions":[]});
