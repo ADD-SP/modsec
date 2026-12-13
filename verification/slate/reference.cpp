@@ -34,7 +34,8 @@ static long number(yajl_val v,const char *key,long d) {
 static std::string bytes(yajl_val v, const std::string &fallback) {
     if (!v) return fallback;
     if (YAJL_IS_STRING(v)) return v->u.string;
-    throw std::runtime_error("byte value must be a UTF-8 JSON string");
+    if (YAJL_IS_ARRAY(v)) { std::string out; for (size_t i=0;i<v->u.array.len;i++) { auto b=v->u.array.values[i]; if (!YAJL_IS_INTEGER(b) || b->u.number.i<0 || b->u.number.i>255) throw std::runtime_error("invalid byte array"); out.push_back(static_cast<char>(b->u.number.i)); } return out; }
+    throw std::runtime_error("byte value must be a UTF-8 string or byte array");
 }
 static std::string dump(yajl_gen g) {
     const unsigned char *p=nullptr; size_t n=0; yajl_gen_get_buf(g,&p,&n); return std::string((const char*)p,n);
@@ -74,12 +75,12 @@ static void process(yajl_val c) {
         auto uriText=bytes(get(t,"uri"),"/"); auto method=bytes(get(t,"method"),"GET"); auto version=bytes(get(t,"version"),"1.1");
         if(uriText.find('\0')!=std::string::npos||method.find('\0')!=std::string::npos||version.find('\0')!=std::string::npos) throw std::runtime_error("NUL in URI/method/version unsupported by public API");
         int uri=tx.processURI(uriText.c_str(),method.c_str(),version.c_str());
-        auto add_headers=[&](const char *key, bool request){auto headers=get(t,key); if(!headers)return; if(!YAJL_IS_ARRAY(headers)) throw std::runtime_error("headers must be arrays"); for(size_t h=0;h<headers->u.array.len;h++){auto pair=headers->u.array.values[h];if(!YAJL_IS_ARRAY(pair)||pair->u.array.len!=2||!YAJL_IS_STRING(pair->u.array.values[0])||!YAJL_IS_STRING(pair->u.array.values[1])) throw std::runtime_error("header must be [string,string]"); auto k=pair->u.array.values[0]->u.string; auto v=pair->u.array.values[1]->u.string; if(request)tx.addRequestHeader(k,v);else tx.addResponseHeader(k,v);}};
+        auto add_headers=[&](const char *key, bool request){auto headers=get(t,key); if(!headers)return; if(!YAJL_IS_ARRAY(headers)) throw std::runtime_error("headers must be arrays"); for(size_t h=0;h<headers->u.array.len;h++){auto pair=headers->u.array.values[h];if(!YAJL_IS_ARRAY(pair)||pair->u.array.len!=2) throw std::runtime_error("header must be [name,value]"); auto k=bytes(pair->u.array.values[0],""); auto v=bytes(pair->u.array.values[1],""); if(request)tx.addRequestHeader(k,v);else tx.addResponseHeader(k,v);}};
         add_headers("request_headers",true);
-        int rh=tx.processRequestHeaders(); auto body=get(t,"request_body"); if(body){if(!YAJL_IS_ARRAY(body))throw std::runtime_error("request_body must be chunks array");for(size_t b=0;b<body->u.array.len;b++){auto chunk=body->u.array.values[b];if(!YAJL_IS_STRING(chunk))throw std::runtime_error("body chunks must be strings");auto s=std::string(chunk->u.string);tx.appendRequestBody((const unsigned char*)s.data(),s.size());}}
+        int rh=tx.processRequestHeaders(); auto body=get(t,"request_body"); if(body){if(!YAJL_IS_ARRAY(body))throw std::runtime_error("request_body must be chunks array");for(size_t b=0;b<body->u.array.len;b++){auto chunk=body->u.array.values[b];auto s=bytes(chunk,"");tx.appendRequestBody((const unsigned char*)s.data(),s.size());}}
         int rb=tx.processRequestBody();
         auto protocol=bytes(get(t,"protocol"),"HTTP/1.1"); add_headers("response_headers",false);
-        int sh=tx.processResponseHeaders(number(t,"status",200),protocol); auto response=get(t,"response_body"); if(response){if(!YAJL_IS_ARRAY(response))throw std::runtime_error("response_body must be chunks array");for(size_t b=0;b<response->u.array.len;b++){auto chunk=response->u.array.values[b];if(!YAJL_IS_STRING(chunk))throw std::runtime_error("body chunks must be strings");auto s=std::string(chunk->u.string);tx.appendResponseBody((const unsigned char*)s.data(),s.size());}}
+        int sh=tx.processResponseHeaders(number(t,"status",200),protocol); auto response=get(t,"response_body"); if(response){if(!YAJL_IS_ARRAY(response))throw std::runtime_error("response_body must be chunks array");for(size_t b=0;b<response->u.array.len;b++){auto chunk=response->u.array.values[b];auto s=bytes(chunk,"");tx.appendResponseBody((const unsigned char*)s.data(),s.size());}}
         int sb=tx.processResponseBody(); int lg=tx.processLogging();
         yajl_gen_string(txg,(const unsigned char*)"returns",7); yajl_gen_array_open(txg); for(int v:{conn,uri,rh,rb,sh,sb,lg}) yajl_gen_integer(txg,v); yajl_gen_array_close(txg);
         yajl_gen_string(txg,(const unsigned char*)"logs",4); yajl_gen_array_open(txg);
