@@ -294,15 +294,21 @@ fn main() {
                             println!("{record}");
                         }
                     }
-                    // Restart only after a failed exchange (child death/transport failure).
-                    executor.stop();
-                    executor = match ReferenceExecutor::spawn(executable) {
-                        Ok(next) => next,
-                        Err(error) => {
-                            eprintln!("reference unit: restart failed: {error}");
-                            break;
-                        }
-                    };
+                    // Bad input and unsupported modes do not damage a live process.
+                    // Restart only when the exchange indicates transport/child failure.
+                    if matches!(
+                        failure.status.as_str(),
+                        "write_error" | "read_error" | "child_died" | "protocol_error"
+                    ) {
+                        executor.stop();
+                        executor = match ReferenceExecutor::spawn(executable) {
+                            Ok(next) => next,
+                            Err(error) => {
+                                eprintln!("reference unit: restart failed: {error}");
+                                break;
+                            }
+                        };
+                    }
                 }
             }
         }
@@ -637,6 +643,31 @@ fn ingest(case: &mut Value, side: &str, observation: &Value) -> Result<(), Strin
             obj.insert(side.into(), result);
         }
     }
+    // Keep per-side assertion accounting derived from the vectors, never from
+    // a cross-implementation comparison or from missing observations.
+    let assertions = ledger
+        .get("assertions")
+        .and_then(Value::as_array)
+        .ok_or("missing assertions")?;
+    let mut counts = [0usize; 5]; // total, pass, fail, pending, not_applicable
+    for assertion in assertions {
+        counts[0] += 1;
+        let state = assertion
+            .get(side)
+            .and_then(|v| v.get("assertion"))
+            .and_then(Value::as_str)
+            .unwrap_or("pending");
+        match state {
+            "pass" => counts[1] += 1,
+            "fail" => counts[2] += 1,
+            "not_applicable" => counts[4] += 1,
+            _ => counts[3] += 1,
+        }
+    }
+    ledger.get_mut(side).ok_or("missing side ledger")?.as_object_mut().ok_or("invalid side ledger")?.insert(
+        "assertion_counts".into(),
+        json!({"total":counts[0],"pass":counts[1],"fail":counts[2],"pending":counts[3],"not_applicable":counts[4]}),
+    );
     Ok(())
 }
 
@@ -693,6 +724,11 @@ mod tests {
         assert_eq!(
             case["ledger"]["assertions"][1]["reference"]["assertion"],
             "pass"
+        );
+        assert_eq!(case["ledger"]["reference"]["assertion_counts"]["pass"], 2);
+        assert_eq!(
+            case["ledger"]["reference"]["assertion_counts"]["pending"],
+            0
         );
         assert_eq!(case["ledger"]["implementation"]["status"], "pending");
         assert_eq!(case["ledger"]["compatibility"], "pending");
