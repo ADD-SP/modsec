@@ -5,9 +5,11 @@
 #include <fstream>
 #include <string>
 
-int main() {
+int main(int argc, char **argv) {
     const std::string path = "/tmp/juniper-reference.rules";
-    {
+    const bool external_rules = argc >= 2;
+    const int expected_status = argc >= 3 ? std::stoi(argv[2]) : 403;
+    if (!external_rules) {
         std::ofstream out(path);
         out << "SecRuleEngine On\n"
             << "SecRule REQUEST_METHOD \"@streq GET\" "
@@ -15,15 +17,24 @@ int main() {
     }
     modsecurity::ModSecurity engine;
     modsecurity::RulesSet rules;
-    assert(rules.loadFromUri(path.c_str()) >= 0);
+    const char *rule_path = external_rules ? argv[1] : path.c_str();
+    assert(rules.loadFromUri(rule_path) >= 0);
     modsecurity::Transaction tx(&engine, &rules, nullptr);
     assert(tx.processConnection("127.0.0.1", 12345, "127.0.0.1", 80) == 1);
     assert(tx.processURI("/", "GET", "1.1") == 1);
     assert(tx.addRequestHeader("Host", "localhost") == 1);
     assert(tx.processRequestHeaders() == 1);
     modsecurity::ModSecurityIntervention intervention{};
-    assert(tx.intervention(&intervention));
-    assert(intervention.status == 403);
+    const bool intervened = tx.intervention(&intervention);
+    if (external_rules) {
+        assert(intervened == (expected_status != 0));
+        if (intervened) {
+            assert(intervention.status == expected_status);
+        }
+    } else {
+        assert(intervened);
+        assert(intervention.status == 403);
+    }
     tx.processLogging();
     modsecurity::RulesSet rejected;
     {
