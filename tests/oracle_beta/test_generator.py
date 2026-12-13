@@ -52,6 +52,32 @@ class GeneratorTests(unittest.TestCase):
             seen.add(target)
         self.assertEqual(seen, {"REQUEST_METHOD", "REQUEST_URI", "QUERY_STRING", "ARGS:q", "ARGS_NAMES", "REQUEST_HEADERS:X-Test"})
 
+    def test_target_is_selected_with_its_collection_member(self):
+        # Regression for independently selected targets/values: every emitted
+        # selector must resolve through the fixture's actual data model.
+        for case in generator.generate(1, 2_000):
+            target = case.rule.split()[1]
+            if target == "ARGS:q":
+                actual = case.transaction["ARGS"]["q"]
+            elif target == "ARGS_NAMES":
+                actual = case.transaction["ARGS_NAMES"]
+                self.assertEqual(actual, ["q"])
+            elif target == "REQUEST_HEADERS:X-Test":
+                actual = case.transaction["REQUEST_HEADERS"]["X-Test"]
+            else:
+                actual = case.transaction[target]
+
+            # The target member is chosen as the operand source. In particular,
+            # collection selectors are not treated as unrelated scalar keys.
+            if isinstance(actual, list):
+                self.assertIn("q", actual)
+                actual = "q"
+            expected = actual.lower() if case.features[2] == "lowercase" else actual
+            operand = case.rule.split('"')[1].split(maxsplit=1)[1]
+            self.assertEqual(operand, expected, case.rule)
+            self.assertNotIn("ARGS_NAMES:q", case.rule)
+            self.assertNotIn("REQUEST_METHOD /local", case.rule)
+
     def test_cli_jsonl_and_rules_and_invalid_count(self):
         command = [sys.executable, str(MODULE), "--seed", "3", "--count", "2"]
         result = subprocess.run(command, capture_output=True, text=True, check=False)
