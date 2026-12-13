@@ -1,12 +1,14 @@
 use serde_json::{Value, json};
 use std::io::{self, BufRead, Write};
-use std::process::{Child, ChildStdin, ChildStdout, Command, Stdio};
+use std::process::{Child, ChildStdin, Command, Stdio};
+use std::sync::mpsc::{self, Receiver};
+use std::time::Duration;
 
 /// A line-oriented persistent adapter process. One process is reused for all cases.
 struct Worker {
     child: Child,
     input: io::BufWriter<ChildStdin>,
-    output: io::BufReader<ChildStdout>,
+    lines: Receiver<io::Result<String>>,
     name: String,
 }
 
@@ -20,10 +22,22 @@ impl Worker {
             .map_err(|e| format!("cannot start {exe}: {e}"))?;
         let input = child.stdin.take().ok_or("missing child stdin")?;
         let output = child.stdout.take().ok_or("missing child stdout")?;
+        let (sender, lines) = mpsc::channel();
+        std::thread::spawn(move || {
+            let mut output = io::BufReader::new(output);
+            loop {
+                let mut line = String::new();
+                match output.read_line(&mut line) {
+                    Ok(0) => break,
+                    Ok(_) => if sender.send(Ok(line)).is_err() { break; },
+                    Err(error) => { let _ = sender.send(Err(error)); break; }
+                }
+            }
+        });
         Ok(Self {
             child,
             input: io::BufWriter::new(input),
-            output: io::BufReader::new(output),
+            lines,
             name: exe.into(),
         })
     }
@@ -34,19 +48,20 @@ impl Worker {
             .write_all(b"\n")
             .and_then(|_| self.input.flush())
             .map_err(|e| format!("{} stdin: {e}", self.name))?;
-        let mut line = String::new();
-        let n = self
-            .output
-            .read_line(&mut line)
-            .map_err(|e| format!("{} stdout: {e}", self.name))?;
-        if n == 0 {
-            return Err(format!(
-                "{} exited before replying (status {:?})",
-                self.name,
-                self.child.try_wait().ok().flatten()
-            ));
-        }
+        let line = match self.lines.recv_timeout(Duration::from_secs(5)) {
+            Ok(Ok(line)) => line,
+            Ok(Err(e)) => return Err(format!("{} stdout: {e}", self.name)),
+            Err(mpsc::RecvTimeoutError::Timeout) => return Err(format!("{} response deadline exceeded", self.name)),
+            Err(mpsc::RecvTimeoutError::Disconnected) => return Err(format!("{} exited before replying (status {:?})", self.name, self.child.try_wait().ok().flatten())),
+        };
         serde_json::from_str(&line).map_err(|e| format!("{} returned invalid JSON: {e}", self.name))
+    }
+}
+
+impl Drop for Worker {
+    fn drop(&mut self) {
+        let _ = self.child.kill();
+        let _ = self.child.wait();
     }
 }
 
