@@ -35,3 +35,5 @@ generated URI regex deny produced status 403; cases 0, 1, and 3 had no
 intervention. The harness adds its own Host header. This verifies a single
 intervention and three non-interventions only; it does not test TX probes,
 response processing, or differential behavior.
+
+Latest bounded official-loader check (unmodified installed v3.0.17, public `RulesSet::loadFromUri`, seed 20261213, 128 cases/profile): grammar 128/128 accepted, combination 128/128 accepted, foundation 128/128 accepted, mutation 96 accepted/32 rejected. The mutation rejects are the malformed-regex and unknown-action alternatives; valid mutation alternatives loaded. Rules were extracted from individually generated v1 JSON lines and passed to a temporary API-only loader loop. This is bounded loader evidence, not execution/differential proof. `reference-smoke.cpp` additionally confirmed the previously documented foundation case host intervention. No reference loader/effect evidence is claimed for all generated rules or transactions.
