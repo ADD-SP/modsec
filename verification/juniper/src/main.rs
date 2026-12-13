@@ -21,6 +21,63 @@ fn esc(s: &str) -> String {
         .replace('"', "\\\"")
         .replace('\n', "\\n")
 }
+
+// A deliberately small derivation walker for the source grammar's public
+// rule productions: `expression -> DIRECTIVE variables op actions` and
+// `variables_may_be_quoted -> var | ... PIPE var | modifier var`.
+// Alternatives are expanded independently, rather than selecting a row from
+// a preassembled rule tuple. Production family order follows
+// /opt/modsecurity-3.0.17/src/parser/seclang-parser.yy (expression, op,
+// variables_may_be_quoted, actions_may_quoted).
+struct Derivation<'a> {
+    rng: &'a mut Rng,
+    visits: Vec<&'static str>,
+}
+
+impl Derivation<'_> {
+    fn alternative(&mut self, nonterminal: &'static str, n: usize) -> usize {
+        self.visits.push(nonterminal);
+        self.rng.pick(n)
+    }
+
+    fn rule(&mut self) -> (&'static str, &'static str, &'static str, &'static str) {
+        let expression = self.alternative("expression", 3);
+        let variable = match (expression, self.alternative("variables_may_be_quoted", 6)) {
+            (_, 0) => "REQUEST_METHOD",
+            (_, 1) => "ARGS:x",
+            (_, 2) => "ARGS|ARGS_NAMES",
+            (_, 3) => "!REQUEST_HEADERS:Bad",
+            (_, 4) => "&REQUEST_HEADERS",
+            _ => "REQUEST_URI|REQUEST_METHOD",
+        };
+        let op = match self.alternative("op", 6) {
+            0 => "@streq GET",
+            1 => "@rx ^/",
+            2 => "@contains hit",
+            3 => "@gt 99",
+            4 => "@unconditionalMatch",
+            _ => "!@streq POST",
+        };
+        let action = match self.alternative("actions_may_quoted", 5) {
+            0 => "pass,log",
+            1 => "setvar:tx.juniper=+1,pass",
+            2 => "deny,status:403,log",
+            3 => "capture,pass,log",
+            _ => "pass,nolog",
+        };
+        let transform = match self.alternative("act/transformation", 4) {
+            0 => "t:none",
+            1 => "t:lowercase",
+            2 => "t:urlDecode",
+            _ => "t:trim",
+        };
+        // The expression's alternatives include a rule with and without
+        // actions; use the no-action production as an actual derivation.
+        let action = if expression == 2 { "" } else { action };
+        (variable, op, transform, action)
+    }
+}
+
 fn case(seed: u64, n: u64, mode: &str) -> String {
     let mut rng = Rng(seed ^ n.wrapping_mul(0xd6e8_feb8_6659_fd93));
     if mode == "grammar" && n % 12 == 11 {
@@ -134,81 +191,8 @@ fn case(seed: u64, n: u64, mode: &str) -> String {
             ][n as usize % 4],
         ),
         "grammar" => {
-            // Cycle through syntactic production families before randomizing
-            // choices within each family: cardinality and coverage don't
-            // depend on a lucky seed.
-            match n % 12 {
-                0 => (
-                    [
-                        "REQUEST_METHOD",
-                        "REQUEST_URI",
-                        "ARGS",
-                        "REQUEST_HEADERS:User-Agent",
-                        "REQUEST_COOKIES",
-                        "REQUEST_BODY",
-                        "RESPONSE_STATUS",
-                    ][rng.pick(7)],
-                    ["@streq GET", "@rx ^/", "@contains hit"][rng.pick(3)],
-                    ["t:none", "t:lowercase", "t:urlDecode"][rng.pick(3)],
-                    ["pass,log", "deny,status:403,log"][rng.pick(2)],
-                ),
-                1 => (
-                    "REQUEST_METHOD",
-                    "@within GET POST HEAD",
-                    "t:none",
-                    "pass,log",
-                ),
-                2 => (
-                    "ARGS",
-                    "@contains hit",
-                    "t:trim",
-                    "setvar:tx.juniper=+1,pass",
-                ),
-                3 => (
-                    "REQUEST_URI",
-                    "@beginsWith /",
-                    "t:lowercase",
-                    "capture,pass,log",
-                ),
-                4 => (
-                    "REQUEST_HEADERS:User-Agent",
-                    "@streq Juniper",
-                    "t:none",
-                    "pass,nolog",
-                ),
-                5 => (
-                    "REQUEST_BODY",
-                    "@contains needle",
-                    "t:removeNulls",
-                    "deny,status:403,log",
-                ),
-                6 => (
-                    "REQUEST_URI|!REQUEST_URI:/health",
-                    "@beginsWith /",
-                    "t:normalisePath",
-                    "pass,log",
-                ),
-                7 => ("&REQUEST_HEADERS", "@gt 0", "t:none", "pass,nolog"),
-                8 => (
-                    "REQUEST_METHOD",
-                    "!@streq POST",
-                    "t:lowercase",
-                    "setvar:tx.juniper=+1,pass",
-                ),
-                9 => (
-                    "REQUEST_HEADERS_NAMES",
-                    "@contains User-Agent",
-                    "t:none",
-                    "capture,pass,log",
-                ),
-                10 => ("ARGS_NAMES", "@rx ^x", "t:trim", "deny,status:406,log"),
-                _ => (
-                    "REQUEST_URI",
-                    "@endsWith .txt",
-                    "t:urlDecode",
-                    "setvar:tx.juniper=1,pass",
-                ),
-            }
+            let mut derivation = Derivation { rng: &mut rng, visits: Vec::new() };
+            derivation.rule()
         }
         "mutation" => {
             // Start with a valid parent rule, then mutate one grammar token.
