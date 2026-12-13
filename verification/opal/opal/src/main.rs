@@ -55,18 +55,46 @@ fn normalize(v: &Value) -> Value {
     v.clone()
 }
 
+fn bytes(v: &Value) -> bool {
+    v.is_string() || v.as_array().is_some_and(|a| a.iter().all(|x| x.as_u64().is_some_and(|n| n <= 255)))
+}
+
+fn valid_case(v: &Value) -> Result<(), String> {
+    if v.get("v").and_then(Value::as_u64) != Some(1) { return Err("v must be 1".into()); }
+    if !bytes(&v["rules"]) { return Err("rules must be a UTF-8 string or byte array".into()); }
+    let txs = v["transactions"].as_array().ok_or("transactions must be an array")?;
+    if let Some(probes) = v.get("probes")
+        && !probes.as_array().is_some_and(|a| a.iter().all(Value::is_string)) {
+        return Err("probes must be strings".into());
+    }
+    for (i, tx) in txs.iter().enumerate() {
+        let obj = tx.as_object().ok_or_else(|| format!("transaction {i} must be an object"))?;
+        for key in ["client_ip", "server_ip", "method", "uri", "version", "protocol"] {
+            if obj.get(key).is_some_and(|x| !bytes(x)) { return Err(format!("transaction {i}.{key} must be bytes")); }
+        }
+        for key in ["client_port", "server_port", "status", "wait_ms"] {
+            if obj.get(key).is_some_and(|x| x.as_u64().is_none()) { return Err(format!("transaction {i}.{key} must be a nonnegative integer")); }
+        }
+        for key in ["request_body", "response_body"] {
+            if obj.get(key).is_some_and(|x| !x.as_array().is_some_and(|a| a.iter().all(bytes))) { return Err(format!("transaction {i}.{key} must be an array of byte chunks")); }
+        }
+        for key in ["request_headers", "response_headers"] {
+            if let Some(h) = obj.get(key)
+                && !h.as_array().is_some_and(|a| a.iter().all(|pair| pair.as_array().is_some_and(|p| p.len()==2 && bytes(&p[0]) && bytes(&p[1])))) {
+                return Err(format!("transaction {i}.{key} must contain byte pairs"));
+            }
+        }
+    }
+    Ok(())
+}
+
 fn process(line: &str, actual: &mut Worker, reference: &mut Worker) -> Value {
     let parsed: Value = match serde_json::from_str(line) {
         Ok(v) => v,
         Err(e) => return json!({"status":"invalid_input","error":e.to_string()}),
     };
-    if parsed.get("v") != Some(&json!(1))
-        || !parsed
-            .get("rules")
-            .is_some_and(|x| x.is_string() || x.is_array())
-        || !parsed.get("transactions").is_some_and(Value::is_array)
-    {
-        return json!({"id":parsed.get("id"),"status":"unsupported","error":"requires v1, byte-encoded rules, and transaction array"});
+    if let Err(error) = valid_case(&parsed) {
+        return json!({"id":parsed.get("id"),"status":"unsupported","error":error,"input":parsed});
     }
     let (a, r) = match (actual.request(&parsed), reference.request(&parsed)) {
         (Ok(a), Ok(r)) => (a, r),
@@ -129,5 +157,15 @@ mod tests {
             &mut Worker::start("/bin/cat").unwrap(),
         );
         assert_eq!(out["status"], "unsupported");
+    }
+
+    #[test]
+    fn validates_byte_transport_and_preserves_duplicate_headers() {
+        let good = json!({"v":1,"id":"opaque","rules":[255,0],"transactions":[{"request_headers":[["X","1"],["X","2"]],"request_body":[[0,255]]}]});
+        assert!(valid_case(&good).is_ok());
+        let bad = json!({"v":1,"rules":[256],"transactions":[]});
+        assert!(valid_case(&bad).is_err());
+        let bad_wait = json!({"v":1,"rules":"","transactions":[{"wait_ms":-1}]});
+        assert!(valid_case(&bad_wait).is_err());
     }
 }
