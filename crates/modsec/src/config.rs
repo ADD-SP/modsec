@@ -12,6 +12,8 @@ use crate::{
 /// Validated global settings, keyed by their case-insensitive directive name.
 #[derive(Clone, Debug, Default, Eq, PartialEq)]
 pub struct Config {
+    /// Product signatures, retained in configuration order for the audit log.
+    pub components: Vec<Vec<u8>>,
     /// Last accepted argument list for each setting, in source order semantics.
     pub values: BTreeMap<String, Vec<Vec<u8>>>,
 }
@@ -56,7 +58,8 @@ impl Config {
             | "secauditlogdirmode"
             | "secdebuglog"
             | "secdebugloglevel"
-            | "secruleengine"
+            | "seccomponentsignature"
+            | "secwebappid"
             | "secconnengine"
             | "secmarker" => (1, 1),
             // Valid accepted no-op settings in this release; deliberately not interpreted.
@@ -81,6 +84,8 @@ impl Config {
                 one_of(value, &[b"reject", b"processpartial"])
             }
             "secresponsebodymimetype" | "secresponsebodymime" => true,
+            "secconnengine" => value.eq_ignore_ascii_case(b"off"),
+            "secargumentseparator" => value.len() == 1,
             "seccookieformat" => one_of(value, &[b"0", b"1", b"2"]),
             "secpcrematchlimit"
             | "secpcrematchlimitrecursion"
@@ -95,6 +100,9 @@ impl Config {
         };
         if !valid {
             return Err(bad(directive, "invalid configuration value"));
+        }
+        if key == "seccomponentsignature" {
+            self.components.push(value.to_vec());
         }
         self.values.insert(key, args);
         Ok(true)

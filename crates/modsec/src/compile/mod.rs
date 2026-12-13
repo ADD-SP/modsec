@@ -150,6 +150,7 @@ pub fn lower(ast: &RuleSetAst) -> Result<Ruleset, CompileError> {
     let defaults = defaults(ast)?;
     let mut pending_chain: Option<usize> = None;
     let mut ids = std::collections::BTreeSet::new();
+    let mut target_updates = Vec::new();
     for directive in &ast.directives {
         let error = |kind| CompileError {
             kind,
@@ -209,6 +210,20 @@ pub fn lower(ast: &RuleSetAst) -> Result<Ruleset, CompileError> {
                     next_in_chain: None,
                 });
             }
+            DirectiveKind::SecRuleUpdateTargetById {
+                rule_ids,
+                remove,
+                targets,
+            } => {
+                for id in rule_ids {
+                    let number = std::str::from_utf8(id)
+                        .ok()
+                        .filter(|id| id.as_bytes().iter().all(u8::is_ascii_digit))
+                        .and_then(|id| id.parse::<i64>().ok())
+                        .ok_or_else(|| error(CompileErrorKind::Directive))?;
+                    target_updates.push((number.to_string(), *remove, targets));
+                }
+            }
             DirectiveKind::SecMarker(name) => result
                 .markers
                 .push((Arc::from(name.as_slice()), result.rules.len())),
@@ -223,6 +238,16 @@ pub fn lower(ast: &RuleSetAst) -> Result<Ruleset, CompileError> {
                 }
             }
             _ => return Err(error(CompileErrorKind::Directive)),
+        }
+    }
+    // The target table is consulted at evaluation time in v3, so an
+    // exception is effective before or after the corresponding declaration.
+    for (id, remove, targets) in target_updates {
+        let specs = crate::exclusions::targets_from_ast(targets);
+        for rule in &mut result.rules {
+            if rule.id.as_deref() == Some(id.as_bytes()) {
+                crate::exclusions::apply_targets(rule, true, remove, &specs);
+            }
         }
     }
     // A chain starter at EOF is accepted by v3; the chain cannot complete.

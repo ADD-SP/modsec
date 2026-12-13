@@ -40,7 +40,7 @@ impl Engine {
     /// Parses and compiles an in-memory SecLang byte source.
     pub fn compile_source(source_id: source::SourceId, bytes: &[u8]) -> Result<Self> {
         let ast = seclang::parse(source_id, bytes)?;
-        Self::compile_configured(&ast, config::Config::default())
+        Self::compile(&ast)
     }
 
     /// Loads a SecLang file, expands local includes, and compiles its settings and rules.
@@ -51,17 +51,7 @@ impl Engine {
 
     /// Compiles loaded rules while applying recognized global settings.
     pub fn compile_loaded(loaded: &load::LoadedRules) -> Result<Self> {
-        Self::compile_configured(&loaded.ast, config::Config::default())
-    }
-
-    fn compile_configured(ast: &RuleSetAst, mut config: config::Config) -> Result<Self> {
-        let mut rules = RuleSetAst::default();
-        for directive in &ast.directives {
-            if !config.apply(directive)? {
-                rules.directives.push(directive.clone());
-            }
-        }
-        Self::compile_with_config(&rules, RegistryBuilder::new().build(), config)
+        Self::compile(&loaded.ast)
     }
 
     /// Compile a parsed ruleset with the built-in extension registry.
@@ -71,15 +61,14 @@ impl Engine {
 
     /// Compile a parsed ruleset using an immutable extension registry snapshot.
     pub fn compile_with(ast: &RuleSetAst, registry: Registry) -> Result<Self> {
-        Self::compile_with_config(ast, registry, config::Config::default())
-    }
-
-    fn compile_with_config(
-        ast: &RuleSetAst,
-        registry: Registry,
-        config: config::Config,
-    ) -> Result<Self> {
-        let ruleset = lower(ast).map_err(|error| {
+        let mut config = config::Config::default();
+        let mut rules = RuleSetAst::default();
+        for directive in &ast.directives {
+            if !config.apply(directive)? {
+                rules.directives.push(directive.clone());
+            }
+        }
+        let ruleset = lower(&rules).map_err(|error| {
             EngineError::new(ErrorKind::Compile, format!("{:?}", error.kind))
                 .at(error.span)
                 .with_source(error)
@@ -184,5 +173,69 @@ mod integration_tests {
             Some(&runtime::Intervention::Deny(None))
         );
         assert_eq!(transaction.state().status, Some(403));
+    }
+
+    #[test]
+    fn parsed_and_byte_entrypoints_apply_settings_without_swallowing_the_engine_mode() {
+        let source = br#"SecComponentSignature "first component"
+SecComponentSignature second
+SecRuleEngine DetectionOnly
+SecRequestBodyAccess On
+SecRule REQUEST_METHOD "@streq GET" "id:5,deny,setvar:tx.seen=1""#;
+        let ast = seclang::parse(0, source).unwrap();
+        for engine in [
+            Engine::compile_source(0, source).unwrap(),
+            Engine::compile(&ast).unwrap(),
+        ] {
+            assert_eq!(
+                engine.config().components,
+                [b"first component".to_vec(), b"second".to_vec()]
+            );
+            assert_eq!(
+                engine.config().values["secrequestbodyaccess"],
+                [b"On".to_vec()]
+            );
+            let input = input::TransactionInput {
+                request: input::RequestInput::borrowed(b"GET", b"/", b""),
+                ..Default::default()
+            };
+            let mut tx = engine.transaction(&input);
+            tx.process_phase(compile::ir::Phase::RequestHeaders)
+                .unwrap();
+            assert!(tx.intervention().is_none());
+            assert_eq!(tx.state().tx.get(b"seen"), Some(b"1".as_slice()));
+        }
+        for bad in [
+            b"SecConnEngine On".as_slice(),
+            b"SecArgumentSeparator xx",
+            b"SecRuleEngine perhaps",
+        ] {
+            assert!(Engine::compile_source(0, bad).is_err());
+        }
+    }
+
+    #[test]
+    fn rule_target_updates_change_the_actual_collection_selection() {
+        let engine = Engine::compile_source(
+            0,
+            br#"SecRuleUpdateTargetById 8 "!ARGS:except"
+SecRule ARGS "@streq present" "id:8,deny"
+SecRuleUpdateTargetById 8 "!ARGS:also""#,
+        )
+        .unwrap();
+        for (uri, matched) in [
+            (b"/?except=present&also=present".as_slice(), false),
+            (b"/?other=present", true),
+        ] {
+            let input = input::TransactionInput {
+                request: input::RequestInput::borrowed(b"GET", uri, b""),
+                ..Default::default()
+            };
+            let mut tx = engine.transaction(&input);
+            tx.process_phase(compile::ir::Phase::RequestHeaders)
+                .unwrap();
+            assert_eq!(tx.intervention().is_some(), matched);
+        }
+        assert!(Engine::compile_source(1, b"SecRuleUpdateTargetById oops ARGS").is_err());
     }
 }
