@@ -10,7 +10,7 @@ cargo run --release -- --seed 17 --count 100 --mode mixed --offset 0
 
 覆盖维度包括请求变量、响应状态、标量与集合操作符、转换选择、阻断与非阻断动作、TX 算术/回读、语法拒绝，以及请求头/请求体/URI 输入。Combination 模式将八种目标/操作符组合约束为与合成方法、URI/query、请求头/cookie、请求体或客户端 IP 相匹配；转换限定为保持测试值可用的形式，动作限定为 pass/log、TX 更新和 deny/status。Grammar/mixed 配置仍更宽泛，可能包含不匹配的组合。随机性会改变有意义的规则选择和输入，而不只是标识符。ID 不透明，不能作为用例唯一性的证据。
 
-语法模式的产生式依据是 v3.0.17 原版 `src/parser/seclang-parser.yy` 中 `expression: DIRECTIVE variables op actions`、`SecAction actions`、`variables_pre_process`、`variables_may_be_quoted`、`actions_may_quoted`，以及 `src/parser/seclang-scanner.ll` 的词法规则。派生 trace 会进入目标列表、变量、操作符、转换、动作和目标预处理选择。每 12 个 grammar 索引会从派生动作列表构造 `SecAction`。属性约束要求选择器或列表修饰符使用双引号；其他情况允许有效的不带引号目标。目标替代形式包括管道变量、排除和计数。`ARGS_GET` 键、请求头选择器和 cookie 选择器独立变化；生成的 query/header/cookie 输入包含所有候选值。转换按动作列表节点顺序输出。变异从派生父项循环执行九类修改：畸形正则、未知动作、可执行的目标/操作符与 ARGS 变化、排除/计数目标列表、setvar 节点变化和转换序列变化，以及移除 actions 节点的结构性拒绝变异；均保留合成事务。链式规则现在从四种父/子目标与操作符组合中选择，并配套构造方法和 URI。下方加载器证据仅为冒烟检查。这仍是有限的语法生成，不覆盖完整语法。配置/指令族、动作参数转义、链结构、宏展开和阶段交互覆盖仍有限。生成语料须在两种引擎上执行后，才可计入差异验证。
+语法模式的产生式依据是 v3.0.17 原版 `src/parser/seclang-parser.yy` 中 `expression: DIRECTIVE variables op actions`、`SecAction actions`、`variables_pre_process`、`variables_may_be_quoted`、`actions_may_quoted`，以及 `src/parser/seclang-scanner.ll` 的词法规则。派生 trace 会进入目标列表、变量、操作符、转换、动作和目标预处理选择。每 12 个 grammar 索引会从派生动作列表构造 `SecAction`。属性约束要求选择器或列表修饰符使用双引号；其他情况允许有效的不带引号目标。目标替代形式包括管道变量、排除和计数。字面量与正则字典选择器依据官方 `var -> VARIABLE_* DICT_ELEMENT | DICT_ELEMENT_REGEXP` 族派生；query/header/cookie 键会变化，正则选择器匹配合成主机输入中的键。生成的 query/header/cookie 输入包含全部候选值。转换按动作列表节点顺序输出。变异从派生父项循环执行九类修改：畸形正则、未知动作、可执行的目标/操作符与 ARGS 变化、排除/计数目标列表、setvar 节点变化和转换序列变化，以及移除 actions 节点的结构性拒绝变异；均保留合成事务。链式规则现在从四种父/子目标与操作符组合中选择，并配套构造方法和 URI。下方加载器证据仅为冒烟检查。这仍是有限的语法生成，不覆盖完整语法。配置/指令族、动作参数转义、链结构、宏展开和阶段交互覆盖仍有限。生成语料须在两种引擎上执行后，才可计入差异验证。
 
 ## 本地参考实现冒烟检查（开发证据）
 
@@ -33,3 +33,5 @@ cargo run --release -- --seed 17 --count 100 --mode mixed --offset 0
 扩展 `op` 替代项和链式规则夹具派生后，使用新 seed 99123 生成 512 条 grammar 用例，并通过未修改的已安装 ModSecurity 3.0.17 公开 RulesSet API 全部加载成功（512/512）。该样本涉及当前采样的链形式，但不代表完整语法均可接受或事务行为等价。
 
 最近一次变异/配置加载器采样（未修改的 v3.0.17 公开 API，seed 8123，每类 512 条）：grammar 512 条接受；combination 512 条接受；foundation 512 条接受；mutation 342 条接受、170 条拒绝。该样本包含有效节点变异和拒绝候选，包括移除动作节点。上文早期 100 条变异样本早于结构变异，不能与此结果混为一谈。这里只记录加载结果，不代表差异行为验证。
+
+针对新增字面量/正则 `DICT_ELEMENT` 选择器派生的专项检查使用 seed 7171、512 条 grammar 用例和未修改的 v3.0.17 公开加载器，512 条全部加载成功。选择器正则均与其匹配的主机输入键配对。此项仍仅是加载器证据。

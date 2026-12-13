@@ -55,6 +55,7 @@ impl Derivation<'_> {
         let arg_key = ["x", "q", "token", "mode", "case"][self.rng.pick(5)];
         let header_key = ["User-Agent", "X-Juniper", "Accept-Language"][self.rng.pick(3)];
         let cookie_key = ["session", "theme", "pref"][self.rng.pick(3)];
+        let selector_form = self.alternative("dict_element_or_regexp", 2);
         let (name, key) = match self.alternative("var", 16) {
             0 => ("REQUEST_METHOD", ""),
             1 => ("REQUEST_URI", ""),
@@ -74,8 +75,13 @@ impl Derivation<'_> {
             _ => ("REQUEST_URI_RAW", ""),
         };
         let generated_key = match name {
+            "ARGS_GET" if selector_form == 1 => ":'/(x|q|token|mode|case)/'".to_string(),
             "ARGS_GET" => format!(":{arg_key}"),
+            "REQUEST_HEADERS" if selector_form == 1 => {
+                ":'/(User-Agent|X-Juniper|Accept-Language)/'".to_string()
+            }
             "REQUEST_HEADERS" => format!(":{header_key}"),
+            "REQUEST_COOKIES" if selector_form == 1 => ":'/(session|theme|pref)/'".to_string(),
             "REQUEST_COOKIES" => format!(":{cookie_key}"),
             _ => key.to_string(),
         };
@@ -697,8 +703,10 @@ mod tests {
     #[test]
     fn generated_argument_selectors_match_varying_query_keys() {
         let mut keys = std::collections::BTreeSet::new();
+        let mut regex_selector_seen = false;
         for n in 0..2_000 {
             let output = case(891, n, "grammar");
+            regex_selector_seen |= output.contains("ARGS_GET:'/(x|q|token|mode|case)/'");
             for key in ["x", "q", "token", "mode", "case"] {
                 if output.contains(&format!("ARGS_GET:{key}"))
                     && output.contains(&format!("{key}=hit"))
@@ -708,6 +716,7 @@ mod tests {
             }
         }
         assert_eq!(keys.len(), 5);
+        assert!(regex_selector_seen);
     }
 
     #[test]
