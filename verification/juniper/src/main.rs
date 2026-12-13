@@ -52,16 +52,19 @@ impl Derivation<'_> {
     }
 
     fn variable(&mut self) -> String {
+        let arg_key = ["x", "q", "token", "mode", "case"][self.rng.pick(5)];
+        let header_key = ["User-Agent", "X-Juniper", "Accept-Language"][self.rng.pick(3)];
+        let cookie_key = ["session", "theme", "pref"][self.rng.pick(3)];
         let (name, key) = match self.alternative("var", 16) {
             0 => ("REQUEST_METHOD", ""),
             1 => ("REQUEST_URI", ""),
             2 => ("ARGS", ":x"),
-            3 => ("ARGS_GET", ":x"),
-            4 => ("REQUEST_HEADERS", ":User-Agent"),
-            5 => ("REQUEST_COOKIES", ":session"),
+            3 => ("ARGS_GET", ""),
+            4 => ("REQUEST_HEADERS", ""),
+            5 => ("REQUEST_COOKIES", ""),
             6 => ("TX", ":juniper"),
             7 => ("ARGS_POST", ":x"),
-            8 => ("ARGS_GET", ":x"),
+            8 => ("ARGS_GET", ""),
             9 => ("REQUEST_COOKIES_NAMES", ""),
             10 => ("REQUEST_HEADERS_NAMES", ""),
             11 => ("REQUEST_BODY", ""),
@@ -70,7 +73,13 @@ impl Derivation<'_> {
             14 => ("REMOTE_ADDR", ""),
             _ => ("REQUEST_URI_RAW", ""),
         };
-        format!("{name}{key}")
+        let generated_key = match name {
+            "ARGS_GET" => format!(":{arg_key}"),
+            "REQUEST_HEADERS" => format!(":{header_key}"),
+            "REQUEST_COOKIES" => format!(":{cookie_key}"),
+            _ => key.to_string(),
+        };
+        format!("{name}{generated_key}")
     }
 
     fn variables(&mut self) -> String {
@@ -401,15 +410,25 @@ fn case(seed: u64, n: u64, mode: &str) -> String {
         // Keep the core probe values stable while varying an actual query value
         // and path. This gives foundation shards meaningful host-input growth,
         // rather than relying on the opaque case ID for uniqueness.
-        let uri = if mode == "combination" || n.is_multiple_of(2) {
-            format!("/needle.txt?x=hit&case={n}")
+        let query = if var.contains("ARGS_GET:") {
+            let key = var
+                .split_once("ARGS_GET:")
+                .and_then(|(_, tail)| tail.split(['|', '"', '\'']).next())
+                .filter(|key| !key.is_empty())
+                .unwrap_or("x");
+            format!("{key}=hit&x=hit&case={n}")
         } else {
-            format!("/?x=hit&case={n}")
+            format!("x=hit&case={n}")
+        };
+        let uri = if mode == "combination" || n.is_multiple_of(2) {
+            format!("/needle.txt?{query}")
+        } else {
+            format!("/?{query}")
         };
         let headers = if var.contains("REQUEST_COOKIES") {
-            "[[\"User-Agent\",\"needle hit\"],[\"Cookie\",\"session=abc123\"],[\"X-Juniper\",\"needle\"]]"
+            "[[\"User-Agent\",\"needle hit\"],[\"Accept-Language\",\"needle hit\"],[\"Cookie\",\"session=abc123; theme=abc123; pref=abc123\"],[\"X-Juniper\",\"needle\"]]"
         } else {
-            "[[\"User-Agent\",\"needle hit\"],[\"X-Juniper\",\"needle\"]]"
+            "[[\"User-Agent\",\"needle hit\"],[\"Accept-Language\",\"needle hit\"],[\"X-Juniper\",\"needle\"]]"
         };
         let method = if op.contains("GET") { "GET" } else { "POST" };
         format!(
@@ -542,6 +561,22 @@ mod tests {
         ] {
             assert!(seen.contains(required), "unreached derivation: {required}");
         }
+    }
+
+    #[test]
+    fn generated_argument_selectors_match_varying_query_keys() {
+        let mut keys = std::collections::BTreeSet::new();
+        for n in 0..2_000 {
+            let output = case(891, n, "grammar");
+            for key in ["x", "q", "token", "mode", "case"] {
+                if output.contains(&format!("ARGS_GET:{key}"))
+                    && output.contains(&format!("{key}=hit"))
+                {
+                    keys.insert(key);
+                }
+            }
+        }
+        assert_eq!(keys.len(), 5);
     }
 
     #[test]
