@@ -314,6 +314,11 @@ mod tests {
         );
     }
     #[test]
+    fn explicit_header_pairs_keep_duplicates_and_source_order() {
+        let pairs = ordered_pairs(Some(&json!([["X-Test", "first"], ["x-test", "second"]])));
+        assert_eq!(pairs, json!([[ [88, 45, 84, 101, 115, 116], [102, 105, 114, 115, 116] ], [[120, 45, 116, 101, 115, 116], [115, 101, 99, 111, 110, 100] ]]));
+    }
+    #[test]
     fn bytes_preserve_utf8_and_arbitrary_arrays() {
         assert_eq!(bytes(&json!("é")), json!([195, 169]));
         assert_eq!(bytes(&json!([0, 255])), json!([0, 255]));
