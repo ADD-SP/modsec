@@ -112,21 +112,32 @@ impl Derivation<'_> {
             7 => "@endsWith hit",
             _ => "@eq 200",
         };
-        let transform = match self.alternative("act/transformation", 4) {
+        // Derive a bounded recursive action list from `actions_may_quoted ->
+        // actions_may_quoted COMMA act | act`. Every choice is an actual act
+        // node; ordered side effects are kept intact, and only one disruptive
+        // action can be selected as the tail.
+        let transform = match self.alternative("transformation_sequence", 7) {
             0 => "t:none",
-            1 => "t:lowercase,t:trim",
-            2 => "t:urlDecode,t:lowercase",
-            _ => "t:trim,t:removeNulls",
+            1 => "t:lowercase",
+            2 => "t:lowercase,t:trim",
+            3 => "t:urlDecode,t:lowercase",
+            4 => "t:trim,t:removeNulls",
+            5 => "t:compressWhitespace,t:lowercase",
+            _ => "t:removeNulls,t:trimLeft",
         };
-        let action = match self.alternative("actions_may_quoted", 8) {
+        let action = match self.alternative("actions_may_quoted", 12) {
             0 => "pass,log",
             1 => "setvar:tx.juniper=+1,pass",
             2 => "deny,status:403,log",
             3 => "capture,pass,log",
             4 => "pass,nolog",
-            5 => "pass,t:lowercase",
-            6 => "setvar:tx.juniper=+1,expirevar:tx.juniper=60,pass",
-            _ => "deny,status:406,log",
+            5 => "setvar:tx.juniper=+1,expirevar:tx.juniper=60,pass",
+            6 => "setvar:tx.juniper=2,log,pass",
+            7 => "setvar:tx.juniper=+1,logdata:%{MATCHED_VAR},pass",
+            8 => "setvar:tx.juniper=1,msg:'juniper derived',log,pass",
+            9 => "deny,status:406,log",
+            10 => "setvar:tx.juniper=-1,pass",
+            _ => "pass,t:lowercase",
         };
         let quoting = self.alternative("variables_pre_process", 3);
         // SecLang's target-list delimiter is double quote. Keep selectors
@@ -326,7 +337,7 @@ fn case(seed: u64, n: u64, mode: &str) -> String {
                 d.rule()
             };
             let (v, o, t, a) = parent;
-            match n % 4 {
+            match n % 8 {
                 // A runtime-string operator is parsed as regex by SecLang;
                 // use a syntactically recognized but invalid regex instead
                 // of assuming an unknown token is rejected.
@@ -340,12 +351,19 @@ fn case(seed: u64, n: u64, mode: &str) -> String {
                     "t:lowercase",
                     "setvar:tx.juniper=+2,pass",
                 ),
-                _ => (
+                3 => (
                     "ARGS:x".to_string(),
                     "@rx ^hit$",
                     "t:trim,t:removeNulls",
                     "deny,status:406,log",
                 ),
+                // Structural target-list edits exercise the real exclusion
+                // and count productions while retaining a runnable fixture.
+                4 => ("REQUEST_HEADERS|!REQUEST_HEADERS:Bad".into(), o, t, a),
+                5 => ("&REQUEST_HEADERS_NAMES".into(), o, t, a),
+                // Action-node mutations preserve required id/phase metadata.
+                6 => (v.to_string(), o, t, "setvar:tx.juniper=+3,log,pass"),
+                _ => (v.to_string(), o, "t:lowercase,t:trim", a),
             }
         }
         _ => (
@@ -494,11 +512,45 @@ mod tests {
 
     #[test]
     fn mutation_mode_also_emits_valid_nearby_variants() {
-        for n in [2, 3, 6, 7] {
+        for n in [2, 3, 4, 5, 6, 7] {
             let s = case(1, n, "mutation");
             assert!(!s.contains("\"transactions\":[]"));
             assert!(s.contains("\"transactions\":[{"));
         }
+    }
+
+    #[test]
+    fn grammar_walk_samples_recursive_act_sequences_and_transform_nodes() {
+        let mut actions = std::collections::BTreeSet::new();
+        let mut transforms = std::collections::BTreeSet::new();
+        for seed in 0..2_000 {
+            let mut rng = Rng(seed);
+            let mut derivation = Derivation {
+                rng: &mut rng,
+                visits: Vec::new(),
+            };
+            let (_, _, transform, action) = derivation.rule();
+            actions.insert(action);
+            transforms.insert(transform);
+        }
+        assert!(actions.len() >= 10);
+        assert!(transforms.len() >= 6);
+        assert!(
+            actions
+                .iter()
+                .any(|a| a.contains("setvar:") && a.contains(",log,"))
+        );
+    }
+
+    #[test]
+    fn mutation_walk_mutates_target_count_exclusion_and_action_nodes() {
+        let outputs: Vec<_> = (0..8).map(|n| case(77, n, "mutation")).collect();
+        assert!(outputs[0].contains("@rx ["));
+        assert!(outputs[1].contains("invalidAction"));
+        assert!(outputs[4].contains("|!REQUEST_HEADERS:Bad"));
+        assert!(outputs[5].contains("&REQUEST_HEADERS_NAMES"));
+        assert!(outputs[6].contains("setvar:tx.juniper=+3"));
+        assert!(outputs.iter().all(|s| s.contains("\"transactions\":[{")));
     }
     #[test]
     fn all_modes_emit_transport_envelope() {
