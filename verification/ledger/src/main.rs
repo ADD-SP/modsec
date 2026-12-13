@@ -402,4 +402,59 @@ mod tests {
         assert!(canonical_tx(&serde_json::json!({"surprise":1})).is_err());
         assert!(canonical_tx(&serde_json::json!({"wait_ms":-1})).is_err());
     }
+
+    #[test]
+    fn accounting_counts_only_distinct_cases_with_two_complete_tool_results() {
+        let mut total = 0;
+        let mut eligible = 0;
+        let mut mismatches = 0;
+        let mut report = Vec::new();
+
+        // One tool is insufficient, even if the case was actually compared.
+        finish_group(
+            "case-one".into(),
+            &mut BTreeMap::from([("reference".into(), "accept".into())]),
+            &mut total,
+            &mut eligible,
+            &mut mismatches,
+            &mut report,
+        )
+        .unwrap();
+        assert_eq!((total, eligible, mismatches), (1, 0, 0));
+
+        // Matching complete verdicts from two tools count once.
+        finish_group(
+            "case-two".into(),
+            &mut BTreeMap::from([
+                ("reference".into(), "reject".into()),
+                ("candidate".into(), "reject".into()),
+            ]),
+            &mut total,
+            &mut eligible,
+            &mut mismatches,
+            &mut report,
+        )
+        .unwrap();
+        assert_eq!((total, eligible, mismatches), (2, 1, 0));
+
+        // A complete disagreement remains eligible and emits a mismatch record.
+        finish_group(
+            "case-three".into(),
+            &mut BTreeMap::from([
+                ("reference".into(), "accept".into()),
+                ("candidate".into(), "reject".into()),
+            ]),
+            &mut total,
+            &mut eligible,
+            &mut mismatches,
+            &mut report,
+        )
+        .unwrap();
+        assert_eq!((total, eligible, mismatches), (3, 2, 1));
+        assert!(
+            String::from_utf8(report)
+                .unwrap()
+                .contains("\"type\":\"mismatch\"")
+        );
+    }
 }
