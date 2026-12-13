@@ -140,7 +140,19 @@ fn valid_case(v: &Value) -> Result<(), String> {
             }
         }
         if !probes.is_empty() {
-            return Err("TX probes are not yet emitted by both adapters; refusing unobservable comparison".into());
+            const SUPPORTED: &[&str] = &["RequestURI", "RequestURIRaw", "RequestMethod",
+                "RequestProtocol", "RequestFilename", "RequestBasename", "RequestLine",
+                "QueryString", "PathInfo", "ResponseStatus", "ResponseProtocol",
+                "ResponseBody", "RemoteAddr", "RemoteHost", "RemotePort", "ServerAddr",
+                "ServerName", "ServerPort", "RequestBody", "RequestBodyLength", "UniqueID",
+                "SessionID", "UserID", "AuthType"];
+            for probe in probes {
+                let key = probe.as_str().and_then(|s| s.strip_prefix("TX:"))
+                    .ok_or("only TX:key probes are supported")?;
+                if !SUPPORTED.contains(&key) {
+                    return Err(format!("unsupported TX probe key {key:?}"));
+                }
+            }
         }
     }
     for (i, tx) in txs.iter().enumerate() {
@@ -363,9 +375,11 @@ mod tests {
     }
 
     #[test]
-    fn nonempty_probes_fail_closed_until_both_adapters_support_them() {
-        let case = json!({"v":1,"rules":"","transactions":[],"probes":["TX:0"]});
-        assert!(valid_case(&case).unwrap_err().contains("not yet emitted"));
+    fn supported_tx_probes_are_validated_and_unknown_probes_fail_closed() {
+        let case = json!({"v":1,"rules":"","transactions":[],"probes":["TX:RequestURI"]});
+        assert!(valid_case(&case).is_ok());
+        let unknown = json!({"v":1,"rules":"","transactions":[],"probes":["TX:NoSuchThing"]});
+        assert!(valid_case(&unknown).is_err());
         let empty = json!({"v":1,"rules":"","transactions":[],"probes":[]});
         assert!(valid_case(&empty).is_ok());
     }
