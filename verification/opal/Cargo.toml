@@ -1,0 +1,3 @@
+[workspace]
+members = ["opal"]
+resolver = "3"
