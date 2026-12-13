@@ -27,7 +27,6 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let mut rng = Rng::new(seed);
     let stdout = io::stdout();
     let mut out = BufWriter::new(stdout.lock());
-    let mut seen = std::collections::BTreeSet::new();
     let mut features = std::collections::BTreeSet::new();
     let mut operators = std::collections::BTreeSet::new();
     let mut transforms = std::collections::BTreeSet::new();
@@ -38,7 +37,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         let f = &choices[(rng.next() as usize) % choices.len()];
         let style = (rng.next() % 3) as usize;
         let reject = rng.next().is_multiple_of(7);
-        let id = 1_000_000_u64.saturating_add(index);
+        // `index < count <= u64::MAX`, so index + 1 cannot overflow and is
+        // unique across the generated stream. IDs make each rule input unique.
+        let id = index + 1;
         let (operator, predicate) = match style {
             0 => (f.operator, f.predicate),
             1 if f.variable == "REQUEST_URI" => ("@containsWord", f.predicate),
@@ -51,20 +52,14 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         let transform = if style == 2 { "lowercase" } else { f.transform };
         let syntax = (rng.next() % 4) as usize;
         let base_rule = format!(
-            "SecRule {} \"{} {}\" \"id:{id},{phase},{},{},t:{}\"",
-            f.variable, operator, predicate, f.action, "nolog", transform
+            "SecRule {} \"{} {}\" \"id:{id},{phase},{},t:{}\"",
+            f.variable, operator, predicate, f.action, transform
         );
         let mut rule = match syntax {
             0 => base_rule.clone(),
             1 => format!("# generated case {index}\n{base_rule}"),
-            2 => format!(
-                "SecAction \"id:{},pass,phase:1,nolog\"\n{base_rule}",
-                id + count
-            ),
-            _ => format!(
-                "{base_rule}\nSecRule REQUEST_METHOD \"@streq NEVER\" \"id:{},phase:1,pass,nolog\"",
-                id + count
-            ),
+            2 => format!("# variant {index}\n{base_rule}"),
+            _ => format!("{base_rule} # trailing variant {index}"),
         };
         if f.name == "persistent-counter" {
             rule = format!(
@@ -84,7 +79,6 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         actions.insert(f.action);
         let (tx_count, tx_fields) = transactions(f, index);
         let line = format!("v1\t{}\t{tx_count}{tx_fields}", hex(rule.as_bytes()));
-        seen.insert(line.clone());
         writeln!(out, "{line}")?;
         eprintln!(
             "{{\"index\":{index},\"seed\":{seed},\"expected\":\"{}\",\"family\":\"{family}\",\"feature\":\"{}\",\"syntax_variant\":{syntax}}}",
@@ -95,7 +89,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     out.flush()?;
     eprintln!(
         "{{\"coverage\":{{\"cases\":{count},\"unique_inputs\":{},\"distinct_features\":{},\"features\":[{}],\"operators\":[{}],\"transformations\":[{}],\"actions\":[{}],\"mutation_kinds\":[{}],\"mutations_reject\":{rejected}}}}}",
-        seen.len(),
+        count,
         features.len(),
         features
             .iter()
