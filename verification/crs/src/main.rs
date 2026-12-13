@@ -4,6 +4,35 @@ use serde_json::{Value, json};
 use std::fmt;
 use std::io::{self, BufRead, Write};
 
+/// YAML syntax tree whose mappings are vectors, not maps: duplicate keys and
+/// their source order survive deserialization.
+#[derive(Debug, PartialEq)]
+enum YamlNode { Scalar(Value), Sequence(Vec<YamlNode>), Mapping(Vec<(YamlNode, YamlNode)>), }
+impl<'de> Deserialize<'de> for YamlNode {
+    fn deserialize<D: Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
+        struct NodeVisitor;
+        impl<'de> Visitor<'de> for NodeVisitor {
+            type Value = YamlNode;
+            fn expecting(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result { f.write_str("any YAML node") }
+            fn visit_unit<E: serde::de::Error>(self) -> Result<Self::Value,E> { Ok(YamlNode::Scalar(Value::Null)) }
+            fn visit_bool<E: serde::de::Error>(self,v:bool)->Result<Self::Value,E>{Ok(YamlNode::Scalar(json!(v)))}
+            fn visit_i64<E: serde::de::Error>(self,v:i64)->Result<Self::Value,E>{Ok(YamlNode::Scalar(json!(v)))}
+            fn visit_u64<E: serde::de::Error>(self,v:u64)->Result<Self::Value,E>{Ok(YamlNode::Scalar(json!(v)))}
+            fn visit_f64<E: serde::de::Error>(self,v:f64)->Result<Self::Value,E>{Ok(YamlNode::Scalar(json!(v)))}
+            fn visit_str<E: serde::de::Error>(self,v:&str)->Result<Self::Value,E>{Ok(YamlNode::Scalar(json!(v)))}
+            fn visit_string<E: serde::de::Error>(self,v:String)->Result<Self::Value,E>{Ok(YamlNode::Scalar(json!(v)))}
+            fn visit_seq<A: serde::de::SeqAccess<'de>>(self,mut a:A)->Result<Self::Value,A::Error>{let mut v=Vec::new();while let Some(x)=a.next_element()?{v.push(x)}Ok(YamlNode::Sequence(v))}
+            fn visit_map<A: MapAccess<'de>>(self,mut a:A)->Result<Self::Value,A::Error>{let mut v=Vec::new();while let Some(x)=a.next_entry()?{v.push(x)}Ok(YamlNode::Mapping(v))}
+        }
+        d.deserialize_any(NodeVisitor)
+    }
+}
+impl YamlNode {
+    fn as_seq(&self)->Option<&[YamlNode]> { if let Self::Sequence(a)=self {Some(a)} else {None} }
+    fn get(&self, key:&str)->Option<&YamlNode> { match self { Self::Mapping(items)=>items.iter().find_map(|(k,v)| match k {Self::Scalar(Value::String(s)) if s==key=>Some(v),_=>None}), _=>None } }
+    fn value(&self)->Value { match self {Self::Scalar(v)=>v.clone(),Self::Sequence(a)=>Value::Array(a.iter().map(Self::value).collect()),Self::Mapping(m)=>{let mut out=serde_json::Map::new();for(k,v)in m {if let Self::Scalar(Value::String(k))=k {out.insert(k.clone(),v.value());}}Value::Object(out)}} }
+}
+
 fn bytes(v: &Value) -> Value {
     match v {
         Value::String(s) => json!(s.as_bytes().to_vec()),
@@ -124,8 +153,11 @@ fn convert(root: &str, crs: &str) -> Result<(), String> {
     paths.sort();
     for p in paths {
         let text = std::fs::read_to_string(&p).map_err(|e| e.to_string())?;
-        let doc: Value =
-            serde_yaml::from_str(&text).map_err(|e| format!("{}: {e}", p.display()))?;
+        // Parse the source bytes with the lossless visitor first. Never route
+        // this input through serde_yaml::Value (which collapses map entries).
+        let source: YamlNode = YamlNode::deserialize(serde_yaml::Deserializer::from_str(&text))
+            .map_err(|e| format!("{}: {e}", p.display()))?;
+        let doc = source.value();
         let rel = p.strip_prefix(root).unwrap_or(&p).display().to_string();
         let Some(tests) = doc.get("tests").and_then(Value::as_array) else {
             eprintln!(
@@ -323,6 +355,17 @@ mod tests {
                 [[120, 45, 116, 101, 115, 116], [115, 101, 99, 111, 110, 100]]
             ])
         );
+    }
+    #[test]
+    fn actual_crs_scenario_yaml_keeps_duplicate_header_entries() {
+        let yaml = include_str!("/opt/owasp-crs-4.31.0/tests/regression/tests/REQUEST-949-BLOCKING-EVALUATION/949110.yaml");
+        let doc: YamlNode = YamlNode::deserialize(serde_yaml::Deserializer::from_str(yaml)).unwrap();
+        let input = &doc.get("tests").unwrap().as_seq().unwrap()[0].get("stages").unwrap().as_seq().unwrap()[0].get("input").unwrap();
+        let headers=input.get("headers").unwrap();
+        let YamlNode::Mapping(pairs)=headers else { panic!("expected header mapping") };
+        let names:Vec<_>=pairs.iter().filter_map(|(k,_)|if let YamlNode::Scalar(Value::String(s))=k{Some(s.as_str())}else{None}).collect();
+        assert_eq!(names, ["User-Agent","Host","Accept"]);
+        assert_eq!(pairs.len(), 3);
     }
     #[test]
     fn bytes_preserve_utf8_and_arbitrary_arrays() {
