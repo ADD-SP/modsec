@@ -2,6 +2,8 @@
 // Input rows are TSV: mode, name, param-hex, input-hex, capture, override.
 // Output rows are TSV: ret, output-hex, error-hex. Hex preserves arbitrary bytes.
 #include <iostream>
+#include <signal.h>
+#include <unistd.h>
 #include <memory>
 #include <sstream>
 #include <string>
@@ -51,6 +53,10 @@ int main() {
     modsecurity::RulesSet rules;
     std::string row;
     while (std::getline(std::cin, row)) {
+        // Bound each invocation independently. If a third-party operator hangs,
+        // the process dies and the Rust supervisor records this exact row as a
+        // child-death transport failure before restarting the executor.
+        alarm(30);
         std::vector<std::string> f;
         size_t start = 0;
         for (size_t i = 0; i <= row.size(); ++i) {
@@ -58,7 +64,7 @@ int main() {
                 f.push_back(row.substr(start, i - start)); start = i + 1;
             }
         }
-        if (f.size() < 5) { std::cout << "error\t\t" << hex("expected mode, name, param, input and capture fields") << '\n'; continue; }
+        if (f.size() < 5) { alarm(0); std::cout << "error\t\t" << hex("expected mode, name, param, input and capture fields") << '\n'; continue; }
         while (f.size() < 6) f.emplace_back();
         try {
             const std::string mode=f[0], name=f[1], param=unhex(f[2]), input=unhex(f[3]);
@@ -87,8 +93,10 @@ int main() {
                 if (!t) throw std::runtime_error("transformation instantiation returned null");
                 output=input; ret=t->transform(output, &tx) ? 1 : 0;
             } else throw std::runtime_error("unsupported unit mode");
+            alarm(0);
             std::cout << ret << '\t' << (output.empty() ? "-" : hex(output)) << "\t-\n";
         } catch (const std::exception &e) {
+            alarm(0);
             std::cout << "error\t\t" << hex(e.what()) << '\n';
         }
     }
