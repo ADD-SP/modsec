@@ -63,7 +63,7 @@ fn grammar_rule(index: u64, id: u64) -> String {
             "SecRule {v} {q}{op}{q} {q}id:{id},phase:1,chain,pass{q}\n SecRule REQUEST_METHOD {q}@streq GET{q} t:none"
         ),
         2 => format!("SecAction {q}id:{id},phase:1,{act}{q}"),
-        _ => format!("SecRule {v} {q}{op}{q} id:{id},phase:1,{act}\nSecMarker fjord-marker-{id}"),
+        _ => format!("SecRule {v} {q}{op}{q} {q}id:{id},phase:1,{act}{q}\nSecMarker fjord-marker-{id}"),
     }
 }
 fn quoted(s: &str) -> String {
