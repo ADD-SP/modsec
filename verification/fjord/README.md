@@ -29,3 +29,16 @@ Generator version: 0.1.0. Schema: v1. Baseline syntax source: `/opt/modsecurity-
 ## Dependency and quality evidence
 
 The workspace intentionally has zero third-party dependencies; Cargo.lock contains only the local package. Thus no direct or transitive crates require pubtime checks, `cargo audit`, or `cargo deny` evaluation. Recheck after any dependency change. Commands: `cargo test --locked`, `cargo clippy --locked --all-targets -- -D warnings`, `cargo +nightly fmt --all -- --check`, and (when installed) `cargo llvm-cov --locked --all-targets`.
+
+## Offline reference-loader probe (author self-test only)
+
+`reference/load_batch.cc` is a small verification-only driver using the installed public C++ API; it creates a fresh `RulesSet` for each NUL-delimited document. Build from this directory with:
+
+```sh
+g++ -std=c++17 -Wall -Wextra -Werror reference/load_batch.cc \
+  $(pkg-config --cflags --libs modsecurity) -o reference/load_batch
+cargo run --quiet -- --seed 42 --count 100 --mode grammar \
+  | python3 reference/check_generated.py
+```
+
+The probe reports acceptance from the public `RulesSet::load` return code; it does not execute transactions, and is not a differential verifier. On this environment `pkg-config --modversion modsecurity` reports 3.0.17. The initial smoke run produced 100/100 loader accepts in grammar mode and 50 accepts / 50 rejects among 100 mutation cases at seed 42 (IDs preserve the raw records). This is only author-side syntax feedback, not formal §5.5 effective comparison counts; the Rust engine is unavailable here. The probe itself is not claimed independently reviewed.

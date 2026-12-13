@@ -29,3 +29,16 @@ cargo run --release -- --seed 42 --count 1000 --mode foundation > foundation.jso
 ## 依赖与质量证据
 
 工作区刻意不使用第三方依赖；Cargo.lock 仅含本地包。因此无直接或传递 crate 需要 pubtime、`cargo audit` 或 `cargo deny` 检查。添加依赖后须重新核查。命令：`cargo test --locked`、`cargo clippy --locked --all-targets -- -D warnings`、`cargo +nightly fmt --all -- --check`，以及（工具已安装时）`cargo llvm-cov --locked --all-targets`。
+
+## 离线参考加载器探测（作者自测）
+
+`reference/load_batch.cc` 是使用已安装公开 C++ API 的验证辅助程序，每个以 NUL 分隔的规则文档均创建新的 `RulesSet`。在此目录构建：
+
+```sh
+g++ -std=c++17 -Wall -Wextra -Werror reference/load_batch.cc \
+  $(pkg-config --cflags --libs modsecurity) -o reference/load_batch
+cargo run --quiet -- --seed 42 --count 100 --mode grammar \
+  | python3 reference/check_generated.py
+```
+
+程序根据公开 `RulesSet::load` 返回值报告加载接受情况；不执行事务，也不是差异验证器。本环境 `pkg-config --modversion modsecurity` 为 3.0.17。作者的初始冒烟测试中，seed 42 的 grammar 模式 100/100 被接受；mutation 模式 100 个用例中 50 个接受、50 个拒绝（ID 对应原始记录）。这只是作者侧语法反馈，不计入 §5.5 正式有效对照数量；当前环境没有 Rust 引擎。此探测工具尚未经过独立审查。
