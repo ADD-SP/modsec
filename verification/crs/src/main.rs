@@ -69,7 +69,8 @@ for idx,path in enumerate(sys.argv[3:] if len(sys.argv)>2 else sys.argv[2:]):
    if observed is None: result='unassessable: actual stage result not supplied'
    else:
     found=set(observed.get('ids',[])); yes=set(expected.get('expect_ids',[]) or []); no=set(expected.get('no_expect_ids',[]) or [])
-    result=bool(yes <= found and not (no & found))
+    if set(expected)-{'expect_ids','no_expect_ids'}: result='unassessable: assertion includes fields other than rule IDs'
+    else: result=bool(yes <= found and not (no & found))
    assertions.append({'stage':i,'result':result,'expected':expected,'actual':observed})
   meta={'path':path,'test_id':test.get('test_id'),'desc':test.get('desc'),'rule_id':doc.get('rule_id'),'expected_ids':ids,'stages':stage_meta,'expectation': [s.get('output',{}) for s in stages], 'assertion_results':assertions,'actual_join_key':key,'rules_fixture':None,'configuration_fixture':'tests/regression/config.ini and local override files must be joined by harness'}
   if not cases: issue='no transaction stage; rejection-only classification not established'
@@ -81,7 +82,8 @@ for idx,path in enumerate(sys.argv[3:] if len(sys.argv)>2 else sys.argv[2:]):
 "#;
     let mut cmd = Command::new("python3");
     cmd.args(["-c", adapter, &root]);
-    cmd.arg("-");
+    let actuals = env::var("CRS_ACTUALS_JSON").unwrap_or_else(|_| "-".into());
+    cmd.arg(actuals);
     for p in &paths {
         cmd.arg(p);
     }
