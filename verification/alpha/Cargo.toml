@@ -1,0 +1,10 @@
+[package]
+name = "modsec-alpha-generator"
+version = "0.1.0"
+edition = "2024"
+description = "Deterministic, std-only ModSecurity rule batch generator for verification"
+license = "Apache-2.0"
+
+[[bin]]
+name = "alpha-generator"
+path = "src/main.rs"
