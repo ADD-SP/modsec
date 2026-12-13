@@ -9,6 +9,7 @@ pub mod extension;
 pub mod input;
 pub mod load;
 pub mod registry;
+pub mod runtime;
 pub mod seclang;
 pub mod source;
 pub mod store;
@@ -56,6 +57,45 @@ impl Engine {
     #[must_use]
     pub fn registry(&self) -> &Registry {
         &self.registry
+    }
+
+    /// Starts an independent transaction borrowing its host-provided inputs.
+    pub fn transaction<'engine, 'input>(
+        &'engine self,
+        input: &'input input::TransactionInput<'input>,
+    ) -> Transaction<'engine, 'input> {
+        Transaction {
+            engine: self,
+            input,
+            state: runtime::State::default(),
+        }
+    }
+}
+
+/// Transaction-local execution state; input borrows remain valid for its lifetime.
+pub struct Transaction<'engine, 'input> {
+    engine: &'engine Engine,
+    input: &'input input::TransactionInput<'input>,
+    state: runtime::State,
+}
+
+impl Transaction<'_, '_> {
+    /// Evaluates one phase against the engine's immutable ruleset.
+    pub fn process_phase(&mut self, phase: compile::ir::Phase) -> Result<()> {
+        self.state
+            .process_phase(phase, self.input, &self.engine.ruleset)
+    }
+
+    /// Returns a read-only view of transaction execution outcomes.
+    #[must_use]
+    pub fn state(&self) -> &runtime::State {
+        &self.state
+    }
+
+    /// Returns the pending host intervention, if any.
+    #[must_use]
+    pub fn intervention(&self) -> Option<&runtime::Intervention> {
+        self.state.pending.as_ref()
     }
 }
 
