@@ -70,9 +70,11 @@ for idx,path in enumerate(sys.argv[3:] if len(sys.argv)>2 else sys.argv[2:]):
    else:
     found=set(observed.get('ids',[])); yes=set(expected.get('expect_ids',[]) or []); no=set(expected.get('no_expect_ids',[]) or [])
     if set(expected)-{'expect_ids','no_expect_ids'}: result='unassessable: assertion includes fields other than rule IDs'
-    else: result=bool(yes <= found and not (no & found))
+    elif not isinstance(observed,dict) or not isinstance(observed.get('ids'),list): result='unassessable: actual stage lacks an ids array'
+    elif len(actual) != len(stages): result='unassessable: actual stage count does not match fixture'
+    else: result={'assertion_passed': bool(yes <= found and not (no & found)), 'assertion_kind':'rule-id membership only'}
    assertions.append({'stage':i,'result':result,'expected':expected,'actual':observed})
-  meta={'path':path,'test_id':test.get('test_id'),'desc':test.get('desc'),'rule_id':doc.get('rule_id'),'expected_ids':ids,'stages':stage_meta,'expectation': [s.get('output',{}) for s in stages], 'assertion_results':assertions,'actual_join_key':key,'rules_fixture':None,'configuration_fixture':'tests/regression/config.ini and local override files must be joined by harness'}
+  meta={'path':path,'test_id':test.get('test_id'),'desc':test.get('desc'),'rule_id':doc.get('rule_id'),'expected_ids':ids,'stages':stage_meta,'expectation': [s.get('output',{}) for s in stages], 'assertion_results':assertions,'actual_join_key':key,'rules_fixture':None,'configuration_fixture':{'base':'tests/regression/config.ini','overrides':'tests/regression/tests/config.yaml and applicable suite-specific files; unresolved by adapter'},'response_fixture_semantics':'response fields are serialized from each stage output.response; omitted fields use explicit documented defaults'}
   if not cases: issue='no transaction stage; rejection-only classification not established'
   # CRS configuration is retained separately as source fixture; rule payload requires caller configuration.
   meta['assessment']='unassessable: fixture expectations recorded; rules/config not yet joined and no engine actuals'

@@ -1,0 +1,12 @@
+[licenses]
+private = { ignore = true }
+
+[advisories]
+version = 2
+
+[bans]
+multiple-versions = "warn"
+
+[sources]
+unknown-registry = "warn"
+unknown-git = "warn"
