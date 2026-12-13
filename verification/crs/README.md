@@ -1,19 +1,15 @@
 # CRS regression adapter (English)
 
-This is an incomplete conversion prototype, not a usable suite runner. It reads installed FTW YAML using serde_yaml, emits one v1 transport line per test, and keeps the source YAML plus assertion fields in a separate `MANIFEST` stream on stderr. The transport `rules` field is currently empty; consequently generated lines MUST NOT be executed or counted as tests. No verdict or compatibility comparison is performed.
+Incomplete §5.2 adapter, not a completed suite tool. `convert TEST_DIR CRS_DIR` reads FTW YAML, emits one v1 case per declared test on stdout, and writes `MANIFEST` records to stderr containing unchanged YAML and parsed expectations. Rules currently use absolute-path CRS setup/rule include directives and README's tuning action. Assertion checker deliberately returns `pending`; no comparison verdict is calculated.
 
-The upstream regression README requires DetectionOnly and the `SecAction` id 900005 overrides listed there (including UTF-8 validation and argument/file limits). A valid implementation must resolve the official rule/config include graph into one complete rules input, and translate response/request stage semantics and all output assertions without lossy conversion. Source test YAML is retained as-is. Input values not mapped to the v1 transport and assertions not represented must remain explicitly pending.
-
-No FTW, Docker, network traffic, or external target is used. The intended fixtures are synthetic in-memory transactions only. The suite currently contains 335 `.yaml` files under `tests/regression/tests`; accounting must compare per-file declared `tests` entries to emitted case lines and report malformed/unmapped files rather than skip them.
+Known gaps: include expansion and data-file resolution are host assumptions not verified here; response-stage mapping is absent; FTW log assertion semantics are not implemented; conversion errors abort rather than emit an accounting summary. The full raw YAML remains in each manifest record. Never treat pending as passed. No FTW, Docker, network traffic, or external target is used; intended fixtures are synthetic in-memory transactions. Installed suite has 335 YAML files (file count, not test count).
 
 ## 中文
 
-这是未完成的转换原型，不是可用的套件运行器。它用 serde_yaml 读取已安装的 FTW YAML，每个测试输出一行 v1 transport，并将原始 YAML 和断言字段保留到 stderr 的独立 `MANIFEST` 流。当前 transport 的 `rules` 字段为空，因此绝不可执行生成行或将其计入测试。它不执行或比较任何判定。
+这是尚未完成的 §5.2 适配器，并非完整套件工具。`convert TEST_DIR CRS_DIR` 读取 FTW YAML，每个声明测试向 stdout 输出一条 v1 case，并向 stderr 输出包含未改动 YAML 和解析预期的 `MANIFEST` 记录。规则使用 CRS setup/rules 绝对路径 Include 及 README 调优 action。断言检查明确返回 `pending`，不计算比较判定。
 
-上游回归 README 要求 DetectionOnly 模式及其中列出的 `SecAction` id 900005 覆盖项（含 UTF-8 验证和参数/文件限制）。有效实现必须将官方规则/配置 include 图解析为一个完整规则输入，并无损转换请求/响应阶段语义和所有输出断言。原始测试 YAML 必须原样保留。未映射的输入值和未表达的断言必须明确保持待处理。
+已知缺口：Include 展开和数据文件解析等宿主假设尚未验证；未映射响应阶段；尚未实现 FTW 日志断言语义；转换错误会中止而非生成核算报告。每条 manifest 保留完整原始 YAML。不得将 pending 视为通过。不使用 FTW、Docker、网络流量或外部目标；预期 fixture 为合成内存事务。已安装套件有 335 个 YAML 文件（仅文件数，不是测试数）。
 
-不使用 FTW、Docker、网络流量或外部目标。预期夹具仅为合成内存事务。当前 `tests/regression/tests` 下有 335 个 `.yaml` 文件；用例核算必须将各文件声明的 `tests` 数量与输出 case 行数对账，并报告格式错误/未映射文件，不得跳过。
+## Checks
 
-## 工程 checks / Engineering checks
-
-`cargo check` was run locally, but warned about an unused argument. Dependency publication-age audit, cargo-audit/deny, Clippy, nightly fmt, llvm-cov, semantic fixture tests, and complete case accounting have not been performed. Do not treat this prototype as review-ready.
+`cargo check` passes. Clippy, nightly fmt, llvm-cov, dependency publication-age audit, cargo audit/deny, semantic tests and complete per-test accounting are outstanding. Not ready for independent review.
