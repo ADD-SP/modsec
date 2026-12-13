@@ -105,7 +105,7 @@ impl Derivation<'_> {
         }
     }
 
-    fn rule(&mut self) -> (String, &'static str, &'static str, String) {
+    fn rule(&mut self) -> (String, &'static str, String, String) {
         let variable = self.variables();
         let op = match self.alternative("op", 16) {
             0 => "@streq GET",
@@ -129,14 +129,34 @@ impl Derivation<'_> {
         // actions_may_quoted COMMA act | act`. Every choice is an actual act
         // node; ordered side effects are kept intact, and only one disruptive
         // action can be selected as the tail.
-        let transform = match self.alternative("transformation_sequence", 7) {
-            0 => "t:none",
-            1 => "t:lowercase",
-            2 => "t:lowercase,t:trim",
-            3 => "t:urlDecode,t:lowercase",
-            4 => "t:trim,t:removeNulls",
-            5 => "t:compressWhitespace,t:lowercase",
-            _ => "t:removeNulls,t:trimLeft",
+        let transform = if self.alternative("transformation_sequence", 8) == 0 {
+            "t:none".to_string()
+        } else {
+            let nodes = [
+                "lowercase",
+                "uppercase",
+                "trim",
+                "trimLeft",
+                "trimRight",
+                "urlDecode",
+                "compressWhitespace",
+                "removeNulls",
+                "replaceNulls",
+                "normalizePath",
+            ];
+            let length = self.alternative("transformation_sequence_recursive", 3) + 1;
+            let mut selected = Vec::with_capacity(length);
+            while selected.len() < length {
+                let candidate = nodes[self.rng.pick(nodes.len())];
+                if !selected.contains(&candidate) {
+                    selected.push(candidate);
+                }
+            }
+            selected
+                .into_iter()
+                .map(|node| format!("t:{node}"))
+                .collect::<Vec<_>>()
+                .join(",")
         };
         let prefix_len = self.alternative("actions_may_quoted_recursive", 3);
         let mut action_nodes = Vec::with_capacity(prefix_len + 1);
@@ -170,7 +190,6 @@ impl Derivation<'_> {
         };
         // Transformations are actual nested action nodes in the grammar, not a
         // separately appended rule field.
-        let _nested_transformation_node = transform;
         // Nested action list: `actions_may_quoted -> actions_may_quoted COMMA act`.
         // Transformations are nodes in this list, not independent decorations.
         (target, op, transform, action)
@@ -292,7 +311,7 @@ fn case(seed: u64, n: u64, mode: &str) -> String {
             rules.push_str(&format!("{directive} {value}\n"));
         }
     }
-    let (var, op, tr, act): (String, &str, &str, String) = match mode {
+    let (var, op, tr, act): (String, &str, String, String) = match mode {
         "combination" => {
             // Pair each target/operator with a value the synthetic transaction
             // below actually supplies. Remaining dimensions are independently
@@ -310,7 +329,7 @@ fn case(seed: u64, n: u64, mode: &str) -> String {
             (
                 v.to_string(),
                 o,
-                ["t:none", "t:lowercase", "t:trim"][rng.pick(3)],
+                ["t:none", "t:lowercase", "t:trim"][rng.pick(3)].to_string(),
                 [
                     "pass,log",
                     "setvar:tx.juniper=+1,pass",
@@ -329,7 +348,7 @@ fn case(seed: u64, n: u64, mode: &str) -> String {
                 "@rx ^/",
                 "@unconditionalMatch",
             ][n as usize % 4],
-            ["t:none", "t:lowercase", "t:trim,t:removeNulls", "t:none"][n as usize % 4],
+            ["t:none", "t:lowercase", "t:trim,t:removeNulls", "t:none"][n as usize % 4].to_string(),
             [
                 "pass,log",
                 "setvar:tx.juniper=1,pass",
@@ -369,13 +388,13 @@ fn case(seed: u64, n: u64, mode: &str) -> String {
                 2 => (
                     "REQUEST_METHOD|REQUEST_URI".to_string(),
                     "!@streq POST",
-                    "t:lowercase",
+                    "t:lowercase".into(),
                     "setvar:tx.juniper=+2,pass".into(),
                 ),
                 3 => (
                     "ARGS:x".to_string(),
                     "@rx ^hit$",
-                    "t:trim,t:removeNulls",
+                    "t:trim,t:removeNulls".into(),
                     "deny,status:406,log".into(),
                 ),
                 // Structural target-list edits exercise the real exclusion
@@ -384,13 +403,13 @@ fn case(seed: u64, n: u64, mode: &str) -> String {
                 5 => ("&REQUEST_HEADERS_NAMES".into(), o, t, a),
                 // Action-node mutations preserve required id/phase metadata.
                 6 => (v.to_string(), o, t, "setvar:tx.juniper=+3,log,pass".into()),
-                _ => (v.to_string(), o, "t:lowercase,t:trim", a),
+                _ => (v.to_string(), o, "t:lowercase,t:trim".into(), a),
             }
         }
         _ => (
             vars[rng.pick(vars.len())].to_string(),
             ops[rng.pick(ops.len())],
-            transforms[rng.pick(transforms.len())],
+            transforms[rng.pick(transforms.len())].to_string(),
             actions[rng.pick(actions.len())].to_string(),
         ),
     };
@@ -607,6 +626,16 @@ mod tests {
         }
         assert!(actions.len() >= 10);
         assert!(transforms.len() >= 6);
+        for sequence in &transforms {
+            let nodes: Vec<_> = sequence.split(',').collect();
+            assert!(nodes.len() <= 3);
+            if nodes.contains(&"t:none") {
+                assert_eq!(nodes, ["t:none"]);
+            } else {
+                let unique: std::collections::BTreeSet<_> = nodes.iter().collect();
+                assert_eq!(unique.len(), nodes.len());
+            }
+        }
         assert!(
             actions
                 .iter()
