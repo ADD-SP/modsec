@@ -3,7 +3,7 @@ use std::{
     env,
     error::Error,
     fs,
-    io::{self, BufRead},
+    io::{self, BufRead, Write},
     path::PathBuf,
 };
 
@@ -94,6 +94,49 @@ mod tests {
         assert_eq!(error.span.end, 5);
         assert_eq!(format!("{:?}", error.kind), "UnterminatedQuote");
     }
+
+    #[test]
+    fn emits_end_case_for_empty_source_and_rejects_malformed_input() {
+        let mut output = Vec::new();
+        super::observe(&b"empty\t\nnormal\t6162\n"[..], &mut output).unwrap();
+        let output = String::from_utf8(output).unwrap();
+        assert!(output.starts_with("empty\tend-case\n"));
+        assert!(output.contains("normal\ttoken\t0\t2\tdirective\t6162\n"));
+        assert!(output.ends_with("normal\tend-case\n"));
+
+        let error = super::observe(&b"bad\tgg\n"[..], Vec::new()).unwrap_err();
+        assert!(error.to_string().contains("invalid case row 1 (bad)"));
+    }
+}
+
+fn observe<R: BufRead, W: Write>(reader: R, mut output: W) -> Result<(), Box<dyn Error>> {
+    for (line_no, line) in reader.lines().enumerate() {
+        let line = line?;
+        if line.is_empty() || line.starts_with('#') {
+            continue;
+        }
+        let (id, input) = parse_row(&line, line_no + 1)?;
+        for item in Lexer::new(&input) {
+            match item {
+                Ok(token) => writeln!(
+                    output,
+                    "{}\ttoken\t{}\t{}\t{}\t{}",
+                    id,
+                    token.span.start,
+                    token.span.end,
+                    kind(token.kind),
+                    hex(token.bytes)
+                )?,
+                Err(err) => writeln!(
+                    output,
+                    "{}\tdiagnostic\t{}\t{}\t{:?}",
+                    id, err.span.start, err.span.end, err.kind
+                )?,
+            }
+        }
+        writeln!(output, "{}\tend-case", id)?;
+    }
+    Ok(())
 }
 
 fn main() -> Result<(), Box<dyn Error>> {
@@ -105,31 +148,8 @@ fn main() -> Result<(), Box<dyn Error>> {
     if args.next().is_some() {
         return Err("usage: lexer-batch CASES.tsv".into());
     }
-    for (line_no, line) in io::BufReader::new(fs::File::open(path)?)
-        .lines()
-        .enumerate()
-    {
-        let line = line?;
-        if line.is_empty() || line.starts_with('#') {
-            continue;
-        }
-        let (id, input) = parse_row(&line, line_no + 1)?;
-        for item in Lexer::new(&input) {
-            match item {
-                Ok(token) => println!(
-                    "{}\ttoken\t{}\t{}\t{}\t{}",
-                    id,
-                    token.span.start,
-                    token.span.end,
-                    kind(token.kind),
-                    hex(token.bytes)
-                ),
-                Err(err) => println!(
-                    "{}\tdiagnostic\t{}\t{}\t{:?}",
-                    id, err.span.start, err.span.end, err.kind
-                ),
-            }
-        }
-    }
-    Ok(())
+    observe(
+        io::BufReader::new(fs::File::open(path)?),
+        io::stdout().lock(),
+    )
 }
