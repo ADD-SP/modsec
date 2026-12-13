@@ -1,0 +1,15 @@
+[package]
+name = "modsec-rule-generator"
+version = "0.1.0"
+edition = "2024"
+description = "Seeded, std-only ModSecurity rule batch generator for compatibility testing"
+license = "Apache-2.0"
+
+[[bin]]
+name = "modsec-rule-generator"
+path = "src/main.rs"
+
+[lib]
+name = "modsec_rule_generator"
+path = "src/lib.rs"
+
