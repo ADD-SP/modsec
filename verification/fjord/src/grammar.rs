@@ -1,6 +1,10 @@
 //! Small typed derivation layer for reachable SecLang production families.
 //! The checked-in inventory is extracted from the v3.0.17 Bison source.
 
+mod official {
+    include!("generated_inventory.rs");
+}
+
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Expr {
     Rule {
@@ -74,6 +78,11 @@ pub fn inventory_alternative(mut ordinal: usize) -> Option<(&'static str, usize)
     None
 }
 
+/// Exact source production alternative at its stable flattened ordinal.
+pub fn source_alternative(ordinal: usize) -> Option<(&'static str, &'static str)> {
+    official::SOURCE_ALTERNATIVES.get(ordinal).copied()
+}
+
 /// Stable production-family reachability for emitted grammar cases. Each axis
 /// changes a syntax/structure family, never merely the rule identifier.
 pub fn production_witness(index: u64) -> &'static str {
@@ -106,7 +115,16 @@ pub fn derive_production(index: u64, id: u64) -> String {
 /// `derive_rule`/`derive` for generated grammar coverage, not count this as
 /// alternative-level reachability.
 pub fn derive_alternative(ordinal: usize, id: u64) -> Option<String> {
-    let (production, local) = inventory_alternative(ordinal)?;
+    let (production, source) = source_alternative(ordinal)?;
+    let (_, local) = inventory_alternative(ordinal)?;
+    // Fold the actual Bison alternative into choice selection. The concrete
+    // rendering remains a supported terminal witness rather than C++ semantic
+    // action text; source alternatives therefore guide, but do not overclaim,
+    // terminal-level reachability.
+    let source_hash = source
+        .bytes()
+        .fold(0u64, |h, b| h.rotate_left(5) ^ u64::from(b));
+    let choice = (local as u64).wrapping_add(source_hash);
     let family = match production {
         "act" | "actions" | "actions_may_quoted" | "setvar_action" => 10,
         "op" | "op_before_init" => 20,
@@ -117,17 +135,21 @@ pub fn derive_alternative(ordinal: usize, id: u64) -> Option<String> {
         _ => 0,
     };
     Some(match family {
-        10 => derive_rule(local as u64 * 7, id),
-        20 => derive_rule(local as u64 * 11, id),
-        30 => derive_rule(local as u64 * 13, id),
+        10 => derive_rule(choice.wrapping_mul(7), id),
+        20 => derive_rule(choice.wrapping_mul(11), id),
+        30 => derive_rule(choice.wrapping_mul(13), id),
         40 => format!(
             "SecRule REQUEST_METHOD \"@streq %{{REQUEST_METHOD}}\" \"id:{id},phase:1,pass,log\""
         ),
         50 => format!(
             "SecAuditEngine {}\nSecAction \"id:{id},phase:1,pass,log\"",
-            if local % 2 == 0 { "RelevantOnly" } else { "On" }
+            if choice % 2 == 0 {
+                "RelevantOnly"
+            } else {
+                "On"
+            }
         ),
-        _ => derive(local as u64 * 17, id).render(),
+        _ => derive(choice.wrapping_mul(17), id).render(),
     })
 }
 
@@ -368,6 +390,9 @@ mod tests {
         let mut reached = std::collections::BTreeSet::new();
         for ordinal in 0..459 {
             let (production, local) = inventory_alternative(ordinal).unwrap();
+            let (source_production, source) = source_alternative(ordinal).unwrap();
+            assert_eq!(production, source_production);
+            assert!(!source.is_empty());
             reached.insert((production, local));
             assert!(
                 !derive_alternative(ordinal, 1000 + ordinal as u64)
