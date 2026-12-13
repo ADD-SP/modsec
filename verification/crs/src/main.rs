@@ -126,6 +126,17 @@ fn bytes(v: &Value) -> Value {
 fn field_bytes(input: &Value, key: &str, fallback: &str) -> Value {
     bytes(input.get(key).unwrap_or(&json!(fallback)))
 }
+// FTW stores the protocol token as `HTTP/1.1`; the v1 transport field is the
+// request-line version token (`1.1`). Preserve the source spelling in raw_test.
+fn version_bytes(input: &Value) -> Value {
+    let Some(version) = input.get("version") else {
+        return bytes(&json!("1.1"));
+    };
+    match version.as_str().and_then(|s| s.strip_prefix("HTTP/")) {
+        Some(token) => bytes(&json!(token)),
+        None => bytes(version),
+    }
+}
 // Deserialize YAML mappings as ordered pairs: converting to serde_json::Value
 // first loses source order and collapses duplicate keys.
 #[derive(Debug)]
@@ -201,7 +212,7 @@ fn parse_case(doc: &Value, path: &str, test: &Value) -> Value {
         txs.push(json!({
             "client_ip":field_bytes(input,"source_addr","127.0.0.1"), "client_port":int(&input.get("source_port").cloned().unwrap_or(Value::Null),12345),
             "server_ip":field_bytes(input,"dest_addr","127.0.0.1"), "server_port":int(&input.get("port").cloned().unwrap_or(Value::Null),80),
-            "method":field_bytes(input,"method","GET"), "uri":field_bytes(input,"uri","/"), "version":field_bytes(input,"version","1.1"),
+            "method":field_bytes(input,"method","GET"), "uri":field_bytes(input,"uri","/"), "version":version_bytes(input),
             "request_headers":headers,"request_body":body,"status":int(&input.get("status").cloned().unwrap_or(Value::Null),200),
             "protocol":field_bytes(input,"protocol","HTTP/1.1"),"response_headers":response_headers,"response_body":response_body,"wait_ms":0
         }));
@@ -513,5 +524,17 @@ mod tests {
     fn bytes_preserve_utf8_and_arbitrary_arrays() {
         assert_eq!(bytes(&json!("é")), json!([195, 169]));
         assert_eq!(bytes(&json!([0, 255])), json!([0, 255]));
+    }
+    #[test]
+    fn ftw_version_prefix_is_removed_only_for_transport_fixture() {
+        assert_eq!(
+            version_bytes(&json!({"version":"HTTP/1.1"})),
+            json!([49, 46, 49])
+        );
+        assert_eq!(
+            version_bytes(&json!({"version":"1.0"})),
+            json!([49, 46, 48])
+        );
+        assert_eq!(version_bytes(&json!({})), json!([49, 46, 49]));
     }
 }
