@@ -368,7 +368,11 @@ fn check(expected: &Value, observed: &Value) -> Value {
                 .get(k)
                 .is_none_or(|v| actual.get(k).is_some_and(|a| contains_expectation(v, a)))
         }) && log_ok;
-        let state = if !known_output || !known_log || actual.is_null() {
+        // A result object without a log observation cannot falsify an assertion
+        // about logs: treat absent measurements as pending, not as a mismatch.
+        let needs_logs = wanted.get("log").is_some_and(|v| !v.is_null());
+        let logs_missing = needs_logs && actual.get("logs").and_then(Value::as_array).is_none();
+        let state = if !known_output || !known_log || actual.is_null() || logs_missing {
             "pending"
         } else if pass {
             "passed"
@@ -465,6 +469,14 @@ mod tests {
             check(&exp, &json!({"transactions":[{"logs":[]}]}))["status"],
             "pending"
         );
+    }
+    #[test]
+    fn absent_log_measurement_is_pending_not_a_failed_assertion() {
+        let expected = json!({"assertions":[{"raw_output":{"log":{"expect_ids":[42]}}}]});
+        let observed = json!({"transactions":[{"status":403,"intercepted":true}]});
+        let result = check(&expected, &observed);
+        assert_eq!(result["status"], "pending");
+        assert_eq!(result["assertions"][0]["status"], "pending");
     }
     #[test]
     fn explicit_header_pairs_keep_duplicates_and_source_order() {
