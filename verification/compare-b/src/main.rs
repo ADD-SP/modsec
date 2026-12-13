@@ -28,6 +28,9 @@ fn number(s: &str) -> Result<usize, String> {
     s.parse().map_err(|_| format!("invalid integer {s:?}"))
 }
 fn unhex(s: &str) -> Result<Vec<u8>, String> {
+    if !s.is_ascii() {
+        return Err("hex field must contain ASCII characters only".into());
+    }
     if s.len() % 2 != 0 {
         return Err("hex field has odd length".into());
     }
@@ -80,6 +83,12 @@ fn parse(path: &str) -> Result<Vec<(String, Case)>, String> {
                     number(line)?,
                     number(col)?,
                 );
+                if item.4 == 0 || item.5 == 0 {
+                    return Err(format!(
+                        "{path}:{} line and column must be one-based",
+                        ln + 1
+                    ));
+                }
                 if item.3 < item.2 {
                     return Err(format!("{path}:{} end precedes start", ln + 1));
                 }
@@ -105,6 +114,9 @@ fn parse(path: &str) -> Result<Vec<(String, Case)>, String> {
             }
             _ => return Err(format!("{path}:{} malformed record", ln + 1)),
         }
+    }
+    if cases.is_empty() {
+        return Err(format!("{path}: batch contains no cases"));
     }
     Ok(cases)
 }
@@ -209,6 +221,27 @@ mod tests {
                 .unwrap_err()
                 .contains("invalid hex")
         );
+        fs::write(&path, "case\tx\tcomplete\ntoken\tword\téé\t0\t1\t1\t1\n").unwrap();
+        assert!(parse(path.to_str().unwrap()).unwrap_err().contains("ASCII"));
+        fs::write(&path, "case\tx\tcomplete\ntoken\tword\t61\t0\t1\t0\t1\n").unwrap();
+        assert!(
+            parse(path.to_str().unwrap())
+                .unwrap_err()
+                .contains("one-based")
+        );
+        fs::remove_file(path).unwrap();
+    }
+    #[test]
+    fn rejects_empty_and_comments_only_batches() {
+        let path = std::env::temp_dir().join(format!("compare-b-empty-{}.obs", std::process::id()));
+        for content in ["", "# generated batch\n# no cases\n"] {
+            fs::write(&path, content).unwrap();
+            assert!(
+                parse(path.to_str().unwrap())
+                    .unwrap_err()
+                    .contains("no cases")
+            );
+        }
         fs::remove_file(path).unwrap();
     }
     #[test]
