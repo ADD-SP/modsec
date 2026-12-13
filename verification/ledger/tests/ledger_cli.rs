@@ -37,10 +37,12 @@ fn record(
 
 #[test]
 fn ledger_joins_split_tools_deduplicates_retries_and_reports_disagreement() {
+    let mut retry = record("retry-id", "gen-a/1", "candidate/1", "accept", false);
+    retry["case"].as_object_mut().unwrap().remove("id");
     let output = run_ledger(&[
         record("left-id", "gen-a/1", "reference/1", "accept", true),
         record("right-id", "gen-b/1", "candidate/1", "reject", true),
-        record("retry-id", "gen-a/1", "candidate/1", "accept", false),
+        retry,
     ]);
     assert!(
         output.status.success(),
@@ -65,6 +67,50 @@ fn ledger_joins_split_tools_deduplicates_retries_and_reports_disagreement() {
     assert_eq!(rows.last().unwrap()["distinct_inputs"], 1);
     assert_eq!(rows.last().unwrap()["eligible_distinct_inputs"], 1);
     assert_eq!(rows.last().unwrap()["mismatch_count"], 1);
+}
+
+#[test]
+fn asymmetric_complete_comparison_is_not_eligible() {
+    let output = run_ledger(&[record("same", "gen/1", "reference/1", "accept", true), {
+        let mut candidate = record("same", "gen/1", "candidate/1", "accept", true);
+        candidate["verdicts"][0]["applicable"] = serde_json::Value::Bool(false);
+        candidate
+    }]);
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    let rows: Vec<serde_json::Value> = String::from_utf8(output.stdout)
+        .unwrap()
+        .lines()
+        .map(|line| serde_json::from_str(line).unwrap())
+        .collect();
+    assert_eq!(rows.last().unwrap()["distinct_inputs"], 1);
+    assert_eq!(rows.last().unwrap()["eligible_distinct_inputs"], 0);
+    assert_eq!(rows.last().unwrap()["mismatch_count"], 0);
+}
+
+#[test]
+fn duplicate_ids_do_not_collapse_distinct_inputs() {
+    let mut other = record("shared", "gen/1", "reference/1", "accept", true);
+    other["case"]["rules"] = serde_json::Value::String("different rules".into());
+    let output = run_ledger(&[
+        record("shared", "gen/1", "reference/1", "accept", true),
+        other,
+    ]);
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    let rows: Vec<serde_json::Value> = String::from_utf8(output.stdout)
+        .unwrap()
+        .lines()
+        .map(|line| serde_json::from_str(line).unwrap())
+        .collect();
+    assert_eq!(rows.last().unwrap()["distinct_inputs"], 2);
+    assert_eq!(rows.last().unwrap()["eligible_distinct_inputs"], 0);
 }
 
 #[test]

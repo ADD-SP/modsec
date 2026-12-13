@@ -12,9 +12,9 @@ Ledger uses external sort and streams provenance/mismatch JSONL records; memory 
 
 The unit vectors establish: (1) `id` changes and equivalent UTF-8-string/u8-array byte encodings have equal identity; (2) transaction order, repeated headers, and body chunk boundaries are identity-significant; (3) invalid bytes, unknown transaction fields, and negative integer fields reject; (4) one complete tool verdict is not eligible; (5) a matching complete result from each of two distinct tool names counts exactly once; and (6) two differing complete outcomes count once and produce a mismatch record. Incomplete, inapplicable, and un-compared verdicts are not added to the per-case outcome set.
 
-Reproduction: `cargo test` in this directory. A synthetic batch of 100,000 envelopes for one identical case (16 shard labels, 100,000 distinct seeds and artifact references, `generator_params:{}`, two complete matching tools per record) completed with `distinct_inputs=1`, `eligible_distinct_inputs=1`, `mismatch_count=0`; output had 100,000 provenance rows and one summary. It took about 26 seconds in the development container on the rerun. This demonstrates deduplication and streaming at 100k, not a 100-million performance guarantee. The fixture was generated as JSONL with Python `json.dumps(..., separators=(',', ':'))` and processed with `cargo run --quiet -- ledger < fixture.jsonl`.
+Reproduction: `cargo test` in this directory. A synthetic batch of 100,000 envelopes for one identical case (16 shard labels, 100,000 distinct seeds and artifact references, `generator_params:{}`, two complete matching tools per record) completed with `distinct_inputs=1`, `eligible_distinct_inputs=1`, `mismatch_count=0`; output had 100,000 provenance rows and one summary. It took about 26 seconds in the development container on the rerun. A subsequent run of the built executable monitored `/proc/<pid>/status` every 10ms and observed peak `VmHWM` of 2,964 kB. These measurements demonstrate deduplication and streaming at 100k, not a 100-million performance guarantee. The fixture was generated as JSONL with Python `json.dumps(..., separators=(',', ':'))` and processed with `cargo run --quiet -- ledger < fixture.jsonl`.
 
-Coverage snapshot (`cargo-llvm-cov` 0.9.2, `cargo llvm-cov --workspace --summary-only`): 82.63% line coverage across the CLI source. Unit and subprocess integration tests cover canonicalization, accounting, retry deduplication, mismatch output, and malformed imports; broader sort-failure and IO fault-path coverage remains outstanding.
+Coverage snapshot (`cargo-llvm-cov` 0.9.2, `cargo llvm-cov --workspace --summary-only`): 84.37% line coverage across the CLI source. Unit and subprocess integration tests cover canonicalization, accounting, retry deduplication, mismatch output, and malformed imports; broader sort-failure and IO fault-path coverage remains outstanding.
 
 ## 中文
 
@@ -28,9 +28,9 @@ Coverage snapshot (`cargo-llvm-cov` 0.9.2, `cargo llvm-cov --workspace --summary
 
 单元测试向量验证：(1) 改变 `id` 和使用等价的 UTF-8 字符串/u8 数组编码不改变身份；(2) 事务顺序、重复头部和请求体分块边界属于身份；(3) 非法字节、未知事务字段和负整数会被拒绝；(4) 仅一个完整工具结果不具备有效资格；(5) 两个不同工具各有匹配的完整结果时只计一次；(6) 两个完整结果不同时只计一次并生成 mismatch 记录。不完整、不适用或未比较的结果不会进入每用例结果集合。
 
-复现：在此目录执行 `cargo test`。对一个相同用例生成 100,000 个合成信封（16 个分片标签、100,000 个不同种子和工件引用、`generator_params:{}`、每条含两个匹配的完整工具结果），结果为 `distinct_inputs=1`、`eligible_distinct_inputs=1`、`mismatch_count=0`；输出包含 100,000 条来源记录及一条汇总，开发容器复跑耗时约 26 秒。这仅展示 100k 规模去重与流式处理，不代表 1 亿规模性能保证。夹具以 Python `json.dumps(..., separators=(',', ':'))` 生成 JSONL，并通过 `cargo run --quiet -- ledger < fixture.jsonl` 处理。
+复现：在此目录执行 `cargo test`。对一个相同用例生成 100,000 个合成信封（16 个分片标签、100,000 个不同种子和工件引用、`generator_params:{}`、每条含两个匹配的完整工具结果），结果为 `distinct_inputs=1`、`eligible_distinct_inputs=1`、`mismatch_count=0`；输出包含 100,000 条来源记录及一条汇总，开发容器复跑耗时约 26 秒。随后运行已构建程序，并每 10 毫秒读取 `/proc/<pid>/status`，观测到峰值 `VmHWM` 为 2,964 kB。这些数据展示 100k 规模去重与流式处理，不代表 1 亿规模性能保证。夹具以 Python `json.dumps(..., separators=(',', ':'))` 生成 JSONL，并通过 `cargo run --quiet -- ledger < fixture.jsonl` 处理。
 
-覆盖率快照（`cargo-llvm-cov` 0.9.2，`cargo llvm-cov --workspace --summary-only`）：CLI 源码行覆盖率 82.63%。单元与子进程集成测试覆盖规范化、计数、重试去重、差异输出及无效导入；排序失败和 IO 故障路径仍待更广泛覆盖。
+覆盖率快照（`cargo-llvm-cov` 0.9.2，`cargo llvm-cov --workspace --summary-only`）：CLI 源码行覆盖率 84.37%。单元与子进程集成测试覆盖规范化、计数、重试去重、差异输出及无效导入；排序失败和 IO 故障路径仍待更广泛覆盖。
 
 ### Dependency policy evidence / 依赖策略证据
 
