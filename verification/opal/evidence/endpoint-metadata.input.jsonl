@@ -1,0 +1,1 @@
+{"v":1,"id":"endpoint-metadata-smoke","rules":"SecRuleEngine On","transactions":[{"client_ip":"192.0.2.9","client_port":40123,"server_ip":"192.0.2.2","server_port":8080}]}

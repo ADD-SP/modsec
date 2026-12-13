@@ -17,18 +17,12 @@ fn headers(v: Option<&Value>) -> Vec<Header<'static>> {
     }).collect()
 }
 fn run(v: &Value) -> Value {
-    // The current public API has no host-address or clock inputs.
-    // Refuse such cases instead of silently comparing a different scenario.
+    // The API represents endpoint metadata but not clock advancement.
     if let Some(txs) = v.get("transactions").and_then(Value::as_array) {
         for (i, tx) in txs.iter().enumerate() {
-            for (key, default) in [("client_ip", "127.0.0.1"), ("server_ip", "127.0.0.1")] {
-                if tx.get(key).is_some_and(|x| bytes(Some(x), default.as_bytes()) != default.as_bytes()) {
-                    return json!({"error":format!("candidate API cannot represent transaction {i}.{key}")});
-                }
-            }
-            for key in ["client_port", "server_port"] {
-                if tx.get(key).and_then(Value::as_u64).is_some_and(|n| n != if key == "client_port" {12345} else {80}) {
-                    return json!({"error":format!("candidate API cannot represent transaction {i}.{key}")});
+            for key in ["client_port", "server_port", "status"] {
+                if tx.get(key).and_then(Value::as_u64).is_some_and(|n| n > u16::MAX as u64) {
+                    return json!({"error":format!("transaction {i}.{key} exceeds candidate API range")});
                 }
             }
             if tx.get("wait_ms").and_then(Value::as_u64).is_some_and(|n| n != 0) {
@@ -50,7 +44,7 @@ fn run(v: &Value) -> Value {
         let reqbody:Vec<u8>=tx.get("request_body").and_then(Value::as_array).into_iter().flatten().flat_map(|x|bytes(Some(x),b"")).collect();
         let resbody:Vec<u8>=tx.get("response_body").and_then(Value::as_array).into_iter().flatten().flat_map(|x|bytes(Some(x),b"")).collect();
         let input=TransactionInput {
-            request: RequestInput { method:method.into(), uri:uri.into(), protocol:bytes(tx.get("version"),b"1.1").into(), headers:headers(tx.get("request_headers")), body:reqbody.into() },
+            request: RequestInput { method:method.into(), uri:uri.into(), protocol:bytes(tx.get("version"),b"1.1").into(), headers:headers(tx.get("request_headers")), body:reqbody.into(), remote_addr:bytes(tx.get("client_ip"),b"127.0.0.1").into(), remote_port:tx.get("client_port").and_then(Value::as_u64).and_then(|n|u16::try_from(n).ok()), server_addr:bytes(tx.get("server_ip"),b"127.0.0.1").into(), server_port:tx.get("server_port").and_then(Value::as_u64).and_then(|n|u16::try_from(n).ok()) },
             response: ResponseInput { status:tx.get("status").and_then(Value::as_u64).and_then(|n|u16::try_from(n).ok()), protocol:bytes(tx.get("protocol"),b"HTTP/1.1").into(), headers:headers(tx.get("response_headers")), body:resbody.into() },
         };
         let mut t=engine.transaction(&input); let mut returns=Vec::new(); let mut error=None;
