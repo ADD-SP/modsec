@@ -4,8 +4,9 @@ use serde::{Deserialize, Deserializer};
 use serde_json::{Value, json};
 use std::{
     env, fs,
-    io::{self, BufRead},
+    io::{self, BufRead, BufReader, BufWriter, Write},
     path::Path,
+    process::{Child, ChildStdin, ChildStdout, Command, Stdio},
 };
 
 #[derive(Debug)]
@@ -262,39 +263,24 @@ fn main() {
             eprintln!("--reference-unit requires the compiled unit_reference executable");
             return;
         };
-        use std::io::{BufReader, BufWriter};
-        use std::process::{Command, Stdio};
-        let spawned = Command::new(executable)
-            .stdin(Stdio::piped())
-            .stdout(Stdio::piped())
-            .stderr(Stdio::inherit())
-            .spawn();
-        let Ok(mut child) = spawned else {
-            eprintln!(
-                "reference unit: could not start persistent executor: {}",
-                spawned.err().map(|e| e.to_string()).unwrap_or_default()
-            );
-            return;
+        let mut executor = match ReferenceExecutor::spawn(executable) {
+            Ok(executor) => executor,
+            Err(error) => {
+                eprintln!("reference unit: {error}");
+                return;
+            }
         };
-        let (Some(stdin), Some(stdout)) = (child.stdin.take(), child.stdout.take()) else {
-            eprintln!("reference unit: persistent executor pipes unavailable");
-            return;
-        };
-        let mut writer = BufWriter::new(stdin);
-        let mut reader = BufReader::new(stdout);
         for line in io::stdin().lock().lines().map_while(Result::ok) {
-            let result = run_reference_unit(&line, &mut writer, &mut reader);
+            let result = executor.run(&line);
             match result {
                 Ok(record) => println!("{record}"),
-                Err(error) => {
-                    eprintln!("reference unit: {error}");
-                    // Preserve a row for every source case, even when process
-                    // startup or its wire response fails. This is an explicit
-                    // failed observation, never a silently dropped test.
+                Err(failure) => {
+                    eprintln!("reference unit: {}", failure.reason);
                     if let Ok(mut record) = serde_json::from_str::<Value>(&line) {
                         let observation = json!({
-                            "errors": [{"display": error}],
-                            "provenance": {"executor": "unit_reference", "transport_error": true},
+                            "errors": [{"display": failure.reason}],
+                            "provenance": {"executor": "unit_reference", "transport_error": true,
+                                "transport_status": failure.status},
                             "status": "execution_error"
                         });
                         if ingest(&mut record, "reference", &observation).is_ok() {
@@ -303,15 +289,24 @@ fn main() {
                                 .and_then(|x| x.get_mut("reference"))
                             {
                                 slot["status"] = json!("execution_error");
+                                slot["transport_status"] = json!(failure.status);
                             }
                             println!("{record}");
                         }
                     }
+                    // Restart only after a failed exchange (child death/transport failure).
+                    executor.stop();
+                    executor = match ReferenceExecutor::spawn(executable) {
+                        Ok(next) => next,
+                        Err(error) => {
+                            eprintln!("reference unit: restart failed: {error}");
+                            break;
+                        }
+                    };
                 }
             }
         }
-        drop(writer);
-        let _ = child.wait();
+        executor.stop();
         return;
     }
     if args.first().is_some_and(|x| x == "--ingest") {
@@ -399,97 +394,140 @@ fn main() {
     }
 }
 
-fn run_reference_unit(
-    line: &str,
-    writer: &mut impl std::io::Write,
-    reader: &mut impl std::io::BufRead,
-) -> Result<Value, String> {
-    let mut record: Value = serde_json::from_str(line).map_err(|e| e.to_string())?;
-    let unit = record.get("unit").ok_or("missing unit invocation")?;
-    if unit.get("invoke").and_then(Value::as_bool) == Some(false) {
-        let observation = json!({"errors":[],"provenance":{"executor":"unit_reference","invoked":false},"status":"not_invoked"});
-        ingest(&mut record, "reference", &observation)?;
-        if let Some(slot) = record
-            .get_mut("ledger")
-            .and_then(|x| x.get_mut("reference"))
-        {
-            slot["status"] = json!("not_invoked");
-        }
-        return Ok(record);
-    }
-    let mode = unit
-        .get("mode")
-        .and_then(Value::as_str)
-        .ok_or("missing mode")?;
-    if mode != "operator" && mode != "transformation" {
-        return Err(format!("unsupported unit mode: {mode}"));
-    }
-    let name = unit.get("name").and_then(Value::as_str).unwrap_or("");
-    let param = unit.get("param").and_then(Value::as_str).unwrap_or("");
-    let input = unit
-        .get("input")
-        .and_then(|v| v.get("bytes"))
-        .and_then(Value::as_array)
-        .ok_or("missing input bytes")?;
-    let bytes = input
-        .iter()
-        .map(|b| {
-            b.as_u64()
-                .and_then(|n| u8::try_from(n).ok())
-                .ok_or("invalid input byte")
+struct ReferenceExecutor {
+    child: Child,
+    writer: BufWriter<ChildStdin>,
+    reader: BufReader<ChildStdout>,
+}
+struct TransportFailure {
+    reason: String,
+    status: String,
+}
+impl ReferenceExecutor {
+    fn spawn(executable: &str) -> Result<Self, String> {
+        let mut child = Command::new(executable)
+            .stdin(Stdio::piped())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::inherit())
+            .spawn()
+            .map_err(|e| format!("executor spawn failed: {e}"))?;
+        let stdin = child.stdin.take().ok_or("executor stdin unavailable")?;
+        let stdout = child.stdout.take().ok_or("executor stdout unavailable")?;
+        Ok(Self {
+            child,
+            writer: BufWriter::new(stdin),
+            reader: BufReader::new(stdout),
         })
-        .collect::<Result<Vec<_>, _>>()?;
-    let capture = unit.get("capture").and_then(Value::as_i64).unwrap_or(0) != 0;
-    let override_value = unit
-        .get("flags")
-        .and_then(|v| v.get("libinjection_override"))
-        .and_then(Value::as_str)
-        .unwrap_or("");
-    let encoded_param = if param.is_empty() {
-        "-".to_owned()
-    } else {
-        hex(param.as_bytes())
-    };
-    let encoded_input = if bytes.is_empty() {
-        "-".to_owned()
-    } else {
-        hex(&bytes)
-    };
-    let row = format!(
-        "{}\t{}\t{}\t{}\t{}\t{}\n",
-        mode,
-        name,
-        encoded_param,
-        encoded_input,
-        usize::from(capture),
-        override_value
-    );
-    writer
-        .write_all(row.as_bytes())
-        .map_err(|e| format!("transport write failed: {e}"))?;
-    writer
-        .flush()
-        .map_err(|e| format!("transport flush failed: {e}"))?;
-    let mut response = String::new();
-    reader
-        .read_line(&mut response)
-        .map_err(|e| format!("transport read failed: {e}"))?;
-    if response.is_empty() {
-        return Err("reference executor closed stdout before responding".into());
     }
-    let fields: Vec<_> = response.trim_end().split('\t').collect();
-    if fields.len() < 3 {
-        return Err(format!("malformed reference response: {response:?}"));
+    fn run(&mut self, line: &str) -> Result<Value, TransportFailure> {
+        let record: Value = serde_json::from_str(line).map_err(|e| TransportFailure {
+            reason: e.to_string(),
+            status: "invalid_case".into(),
+        })?;
+
+        let unit = record.get("unit").ok_or_else(|| TransportFailure {
+            reason: "missing unit invocation".into(),
+            status: "invalid_case".into(),
+        })?;
+        let mode = unit.get("mode").and_then(Value::as_str).unwrap_or("");
+        if mode != "operator" && mode != "transformation" {
+            return Err(TransportFailure {
+                reason: format!("unsupported unit mode: {mode}"),
+                status: "unsupported".into(),
+            });
+        }
+        let name = unit.get("name").and_then(Value::as_str).unwrap_or("");
+        let param = unit.get("param").and_then(Value::as_str).unwrap_or("");
+        let input = unit
+            .get("input")
+            .and_then(|v| v.get("bytes"))
+            .and_then(Value::as_array)
+            .ok_or_else(|| TransportFailure {
+                reason: "missing input bytes".into(),
+                status: "invalid_case".into(),
+            })?;
+        let bytes = input
+            .iter()
+            .map(|b| {
+                b.as_u64()
+                    .and_then(|n| u8::try_from(n).ok())
+                    .ok_or_else(|| TransportFailure {
+                        reason: "invalid input byte".into(),
+                        status: "invalid_case".into(),
+                    })
+            })
+            .collect::<Result<Vec<_>, _>>()?;
+        let capture = unit.get("capture").and_then(Value::as_i64).unwrap_or(0) != 0;
+        let override_value = unit
+            .get("flags")
+            .and_then(|v| v.get("libinjection_override"))
+            .and_then(Value::as_str)
+            .unwrap_or("");
+        let row = format!(
+            "{}\t{}\t{}\t{}\t{}\t{}\n",
+            mode,
+            name,
+            if param.is_empty() {
+                "-".into()
+            } else {
+                hex(param.as_bytes())
+            },
+            if bytes.is_empty() {
+                "-".into()
+            } else {
+                hex(&bytes)
+            },
+            usize::from(capture),
+            override_value
+        );
+        self.writer
+            .write_all(row.as_bytes())
+            .and_then(|_| self.writer.flush())
+            .map_err(|e| TransportFailure {
+                reason: format!("transport write/flush failed: {e}"),
+                status: "write_error".into(),
+            })?;
+        let mut response = String::new();
+        self.reader
+            .read_line(&mut response)
+            .map_err(|e| TransportFailure {
+                reason: format!("transport read failed: {e}"),
+                status: "read_error".into(),
+            })?;
+        if response.is_empty() {
+            return Err(TransportFailure {
+                reason: "executor closed stdout before responding".into(),
+                status: "child_died".into(),
+            });
+        }
+        let fields: Vec<_> = response.trim_end().split('\t').collect();
+        if fields.len() < 3 {
+            return Err(TransportFailure {
+                reason: format!("malformed reference response: {response:?}"),
+                status: "protocol_error".into(),
+            });
+        }
+        let observation = if fields[0] == "error" {
+            let b = unhex(fields[2]);
+            json!({"errors":[{"bytes":b,"display":String::from_utf8_lossy(&unhex(fields[2])).to_string()}],"provenance":{"executor":"unit_reference","transport":"persistent-stdin-stdout"},"status":"execution_error"})
+        } else {
+            let b = unhex(fields[1]);
+            json!({"ret":fields[0]=="1","output":b,"errors":[],"provenance":{"executor":"unit_reference","transport":"persistent-stdin-stdout"}})
+        };
+        let mut record = record;
+        ingest(&mut record, "reference", &observation).map_err(|e| TransportFailure {
+            reason: e,
+            status: "ingestion_error".into(),
+        })?;
+        if observation.get("status").and_then(Value::as_str) == Some("execution_error") {
+            record["ledger"]["reference"]["status"] = json!("execution_error");
+        }
+        Ok(record)
     }
-    let observation = if fields[0] == "error" {
-        let error_bytes = unhex(fields[2]);
-        json!({"errors":[{"bytes":error_bytes,"display":String::from_utf8_lossy(&unhex(fields[2])).to_string()}],"provenance":{"executor":"unit_reference","transport":"persistent-stdin-stdout"}})
-    } else {
-        let output_bytes = unhex(fields[1]);
-        json!({"ret":fields[0]=="1","output":output_bytes,"errors":[],"provenance":{"executor":"unit_reference","transport":"persistent-stdin-stdout"}})
-    };
-    ingest(&mut record, "reference", &observation)?;
-    Ok(record)
+    fn stop(&mut self) {
+        let _ = self.child.kill();
+        let _ = self.child.wait();
+    }
 }
 
 fn hex(bytes: &[u8]) -> String {
