@@ -365,6 +365,11 @@ fn contains_expectation(expected: &Value, observed: &Value) -> bool {
         _ => expected == observed,
     }
 }
+fn regex_assertion(spec: &Value, text: Option<&str>, positive: bool) -> Option<bool> {
+    let pattern = spec.as_str()?;
+    let text = text?;
+    Some((regex::Regex::new(pattern).ok()?).is_match(text) == positive)
+}
 fn check(expected: &Value, observed: &Value) -> Value {
     let mut assertions = vec![];
     let stages = expected
@@ -388,6 +393,7 @@ fn check(expected: &Value, observed: &Value) -> Value {
             .and_then(Value::as_array)
             .and_then(|a| a.get(index))
             .unwrap_or(&Value::Null);
+        let log_text = actual.get("log_text").and_then(Value::as_str);
         let log_ok = wanted.get("log").is_none_or(|spec| {
             let ids = actual.get("logs").and_then(Value::as_array).map(|logs| {
                 logs.iter()
@@ -416,6 +422,12 @@ fn check(expected: &Value, observed: &Value) -> Value {
                             .is_some_and(|a| contains_expectation(v, a))
                     })
                 })
+                && spec
+                    .get("match_regex")
+                    .is_none_or(|v| regex_assertion(v, log_text, true).unwrap_or(false))
+                && spec
+                    .get("no_match_regex")
+                    .is_none_or(|v| regex_assertion(v, log_text, false).unwrap_or(false))
         });
         // FTW regex fields operate on the reference logger's formatted text,
         // which is not equivalent to structured event fields. Keep them
@@ -460,7 +472,17 @@ fn check(expected: &Value, observed: &Value) -> Value {
         let logs_missing = needs_logs && actual.get("logs").and_then(Value::as_array).is_none();
         let state = if !known_output
             || !known_log
-            || log_has_unimplemented
+            || (log_has_unimplemented
+                && (log_text.is_none()
+                    || wanted
+                        .get("log")
+                        .and_then(Value::as_object)
+                        .is_some_and(|m| {
+                            ["match_regex", "no_match_regex"].iter().any(|key| {
+                                m.get(*key)
+                                    .is_some_and(|v| regex_assertion(v, log_text, true).is_none())
+                            })
+                        })))
             || actual.is_null()
             || missing_observations
             || logs_missing
@@ -620,6 +642,25 @@ mod tests {
             result["assertions"][0]["pending_fields"][0],
             "log.match_regex/no_match_regex require raw formatted logger text"
         );
+    }
+    #[test]
+    fn regex_assertions_check_supplied_raw_log_text() {
+        let expected = json!({"assertions":[{"raw_output":{"log":{"match_regex":"rule.*blocked","no_match_regex":"allow"}}}]});
+        let hit = check(
+            &expected,
+            &json!({"transactions":[{"logs":[],"log_text":"rule was blocked"}]}),
+        );
+        assert_eq!(hit["status"], "passed");
+        let miss = check(
+            &expected,
+            &json!({"transactions":[{"logs":[],"log_text":"allow rule"}]}),
+        );
+        assert_eq!(miss["status"], "failed");
+        let invalid = check(
+            &json!({"assertions":[{"raw_output":{"log":{"match_regex":"["}}}]}),
+            &json!({"transactions":[{"logs":[],"log_text":"anything"}]}),
+        );
+        assert_eq!(invalid["status"], "pending");
     }
     #[test]
     fn absent_log_measurement_is_pending_not_a_failed_assertion() {
