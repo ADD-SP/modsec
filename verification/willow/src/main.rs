@@ -48,15 +48,24 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             _ => (f.operator, f.predicate),
         };
         let phase = format!("phase:{}", f.phase);
-        let transform = if style == 2 {
-            "t:lowercase"
-        } else {
-            f.transform
-        };
-        let mut rule = format!(
+        let transform = if style == 2 { "lowercase" } else { f.transform };
+        let syntax = (rng.next() % 4) as usize;
+        let base_rule = format!(
             "SecRule {} \"{} {}\" \"id:{id},{phase},{},{},t:{}\"",
             f.variable, operator, predicate, f.action, "nolog", transform
         );
+        let mut rule = match syntax {
+            0 => base_rule.clone(),
+            1 => format!("# generated case {index}\n{base_rule}"),
+            2 => format!(
+                "SecAction \"id:{},pass,phase:1,nolog\"\n{base_rule}",
+                id + count
+            ),
+            _ => format!(
+                "{base_rule}\nSecRule REQUEST_METHOD \"@streq NEVER\" \"id:{},phase:1,pass,nolog\"",
+                id + count
+            ),
+        };
         if reject {
             rule.pop();
             rule.push_str(",willowUnknownAction\"");
@@ -72,7 +81,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         seen.insert(line.clone());
         writeln!(out, "{line}")?;
         eprintln!(
-            "{{\"index\":{index},\"seed\":{seed},\"expected\":\"{}\",\"family\":\"{family}\",\"feature\":\"{}\"}}",
+            "{{\"index\":{index},\"seed\":{seed},\"expected\":\"{}\",\"family\":\"{family}\",\"feature\":\"{}\",\"syntax_variant\":{syntax}}}",
             if reject { "reject" } else { "accept" },
             f.name
         );
@@ -253,7 +262,24 @@ fn transactions(f: &Feature, index: u64) -> (u8, String) {
                 vec![],
                 if good { 404 } else { 200 },
             ),
-            _ => (b"GET".as_slice(), input, b"".as_slice(), vec![], 200),
+            _ => (
+                b"GET".as_slice(),
+                if f.variable == "ARGS" {
+                    b"/?a=willow".as_slice()
+                } else {
+                    input
+                },
+                b"".as_slice(),
+                vec![],
+                200,
+            ),
+        };
+        let (request_headers, response_status) = if f.variable == "REQUEST_HEADERS:host" {
+            (vec![(b"host".as_slice(), input)], 200)
+        } else if f.variable == "RESPONSE_STATUS" {
+            (vec![], if good { 404 } else { 200 })
+        } else {
+            (headers, status)
         };
         tx.push_str(&format!(
             "\t{}\t{}\t{}\t80\t{}\t{}\t1.1\t{}",
@@ -262,12 +288,15 @@ fn transactions(f: &Feature, index: u64) -> (u8, String) {
             hex(b"127.0.0.1"),
             hex(method),
             hex(uri),
-            headers.len()
+            request_headers.len()
         ));
-        for (name, value) in headers {
+        for (name, value) in request_headers {
             tx.push_str(&format!("\t{}\t{}", hex(name), hex(value)));
         }
-        tx.push_str(&format!("\t{}\t{status}\tHTTP/1.1\t0\t-", hex(body)));
+        tx.push_str(&format!(
+            "\t{}\t{response_status}\tHTTP/1.1\t0\t-",
+            hex(body)
+        ));
     }
     (2, tx)
 }
