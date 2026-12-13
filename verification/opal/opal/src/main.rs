@@ -129,11 +129,19 @@ fn valid_case(v: &Value) -> Result<(), String> {
     {
         return Err("probes must be strings".into());
     }
-    if v.get("probes")
-        .and_then(Value::as_array)
-        .is_some_and(|p| !p.is_empty())
-    {
-        return Err("requested variable probes are unsupported: reference adapter has no public generic variable accessor".into());
+    if let Some(probes) = v.get("probes").and_then(Value::as_array) {
+        for probe in probes {
+            let name = probe.as_str().ok_or("probes must be strings")?;
+            let Some(key) = name.strip_prefix("TX:") else {
+                return Err(format!("unsupported variable probe {name:?}; only TX:key is supported"));
+            };
+            if key.is_empty() || key.contains(':') {
+                return Err(format!("unsupported TX probe key {key:?}"));
+            }
+        }
+        if !probes.is_empty() {
+            return Err("TX probes are not yet emitted by both adapters; refusing unobservable comparison".into());
+        }
     }
     for (i, tx) in txs.iter().enumerate() {
         let obj = tx
@@ -357,7 +365,7 @@ mod tests {
     #[test]
     fn nonempty_probes_fail_closed_until_both_adapters_support_them() {
         let case = json!({"v":1,"rules":"","transactions":[],"probes":["TX:0"]});
-        assert!(valid_case(&case).unwrap_err().contains("unsupported"));
+        assert!(valid_case(&case).unwrap_err().contains("not yet emitted"));
         let empty = json!({"v":1,"rules":"","transactions":[],"probes":[]});
         assert!(valid_case(&empty).is_ok());
     }
