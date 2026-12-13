@@ -262,10 +262,16 @@ fn generation(seed: u64, mode: &str, i: u64) -> (String, String, String) {
             ),
         },
         "mutation" => {
-            // Start from a positive member of the grammar generator's valid
-            // SecRule family; mutations below alter one concrete token.
-            let parent = grammar_rule(i / 8, id);
-            match i % 8 {
+            // Mutate real parents from several recursive grammar families.
+            // Each mutation changes a token, delimiter, arity, or line boundary;
+            // it is not identifier-only entropy. Keep the paired transaction
+            // regardless of whether the changed rule is accepted.
+            let parent = match (i / 12) % 3 {
+                0 => grammar_rule(i / 12, id),
+                1 => recursive_parent(i / 12, id),
+                _ => grammar::derive(i / 12, id).render(),
+            };
+            match i % 12 {
                 0 => parent,
                 1 => parent.replace("@streq GET", "@streq POST"),
                 2 => parent.replace("phase:1", "phase:9"),
@@ -273,7 +279,11 @@ fn generation(seed: u64, mode: &str, i: u64) -> (String, String, String) {
                 4 => parent.replace("id:", "id:bad"),
                 5 => parent.replace("REQUEST_METHOD", "UNKNOWN_VARIABLE"),
                 6 => parent.replace("@streq", "@notARealOperator"),
-                _ => parent.trim_end().to_owned(),
+                7 => parent.replace("\"", ""),
+                8 => parent.replace(",", ""),
+                9 => parent.replace("SecRule", "SecRule SecRule"),
+                10 => parent.replace("\n ", " "),
+                _ => parent.replace("\"", "\"unterminated"),
             }
         }
         "grammar" if i % 32 == 2 => {

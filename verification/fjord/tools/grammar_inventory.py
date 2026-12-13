@@ -17,6 +17,18 @@ EXPANDED = {
     "line": "expression",
 }
 
+# A production is not considered covered merely because it exists in the
+# grammar.  These labels make the unsupported source surface explicit.
+CLASS = {
+    "input": "configuration-and-lines", "line": "line-separators",
+    "expression": "directives-and-rules", "variables": "variable-list",
+    "variables_may_be_quoted": "target-list-context", "variables_pre_process": "variable-preprocessing",
+    "var": "variable-terminals", "op": "operator-context", "op_before_init": "operator-terminals",
+    "run_time_string": "runtime-strings", "actions": "action-list-context",
+    "actions_may_quoted": "action-list-context", "act": "action-terminals",
+    "setvar_action": "setvar-subgrammar", "audit_log": "audit-log-subgrammar",
+}
+
 def extract(path):
     text = Path(path).read_text(encoding="utf-8")
     section = text.split("%%", 2)[1].split(END, 1)[0]
@@ -33,7 +45,13 @@ def extract(path):
             continue
         body.append(line)
         if line.strip() == ";":
-            rules[current] = len(re.findall(r"(?m)^\s*\|", "\n".join(body))) + 1
+            raw = "\n".join(body)
+            alternatives = []
+            for item in re.split(r"(?m)^\s*\|\s*", raw):
+                item = re.sub(r";\s*$", "", item.strip())
+                if item:
+                    alternatives.append(" ".join(item.split()))
+            rules[current] = alternatives
             current = None
     if START not in rules:
         raise ValueError("Bison grammar start production not found")
@@ -46,10 +64,17 @@ def main():
     args = parser.parse_args()
     rules = extract(args.grammar)
     report = {"source": str(Path(args.grammar)), "production_count": len(rules),
-              "alternative_count": sum(rules.values()),
-              "productions": {name: {"alternatives": count, "generator_mapping": EXPANDED.get(name)}
-                              for name, count in rules.items()},
-              "mapped_productions": sorted(set(rules) & EXPANDED.keys())}
+              "alternative_count": sum(map(len, rules.values())),
+              "productions": {name: {"alternatives": len(items), "generator_mapping": EXPANDED.get(name),
+                                      "coverage_class": CLASS.get(name, "UNCLASSIFIED"),
+                                      "source_alternatives": items}
+                              for name, items in rules.items()},
+              "mapped_productions": sorted(set(rules) & EXPANDED.keys()),
+              "classified_productions": sorted(name for name in rules if CLASS.get(name)),
+              "reachability": {name: {"source_alternatives": len(items),
+                                      "mapped": name in EXPANDED,
+                                      "status": "sampled-subset" if name in EXPANDED else "inventory-only"}
+                               for name, items in rules.items()}}
     result = json.dumps(report, indent=2, sort_keys=True) + "\n"
     if args.output == "-":
         print(result, end="")
