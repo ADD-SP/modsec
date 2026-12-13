@@ -2,11 +2,26 @@
 set -eu
 if [ "$#" -ne 2 ]; then echo "usage: $0 EXTRACTED_T006_CHECKOUT CASES.tsv" >&2; exit 2; fi
 checkout=$(cd "$1" && pwd)
+script_dir=$(cd "$(dirname "$0")" && pwd)
+expected_revision=ef0dffc82d6ac680745c5335b09d096334155df3
+expected_tree=1eed985efe882569eec8c6fcd38cff81796ca450d782fa6fcbbb509a0f2f2af1
+if [ -d "$checkout/.git" ] || [ -f "$checkout/.git" ]; then
+    actual_revision=$(git -C "$checkout" rev-parse HEAD 2>/dev/null || true)
+    if [ "$actual_revision" != "$expected_revision" ]; then
+        echo "T-006 revision mismatch: expected $expected_revision, got ${actual_revision:-unavailable}" >&2
+        exit 1
+    fi
+fi
+actual_tree=$(cd "$checkout" && find crates/modsec-syntax -type f -print | LC_ALL=C sort | while IFS= read -r file; do sha256sum "$file"; done | sha256sum | cut -d ' ' -f 1)
+if [ "$actual_tree" != "$expected_tree" ]; then
+    echo "T-006 staged source mismatch: expected $expected_tree, got $actual_tree" >&2
+    exit 1
+fi
 cases=$(cd "$(dirname "$2")" && pwd)/$(basename "$2")
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT HUP INT TERM
 mkdir -p "$tmp/src"
-cp "$(dirname "$0")/src/main.rs" "$tmp/src/main.rs"
+cp "$script_dir/src/main.rs" "$tmp/src/main.rs"
 cat > "$tmp/Cargo.toml" <<MANIFEST
 [package]
 name = "lexer-batch"

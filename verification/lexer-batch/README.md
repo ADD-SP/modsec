@@ -4,13 +4,13 @@ This isolated tool runs the T-006 `modsec-syntax` lexer against a TSV batch. It 
 
 ## Reproducible build and run
 
-Extract the designated T-006 snapshot, then run:
+Use the exact T-006 revision `ef0dffc82d6ac680745c5335b09d096334155df3`, then run:
 
 ```sh
 verification/lexer-batch/build.sh /path/to/extracted-T-006 cases.tsv
 ```
 
-The script creates a disposable Cargo project, injects the explicit checkout path, and removes the project afterward. There is no machine-specific dependency path committed in this repository. Each non-comment input row is `case-id<TAB>hex-encoded-source-bytes`; IDs must be printable ASCII (no tabs, control characters, or spaces). Output is TSV: token rows carry ID, type, start, end, token category, and exact byte hex; diagnostic rows carry ID, type, start, end, and lexer error kind. Every accepted case ends with an `ID<TAB>end-case` row, including empty inputs (which otherwise produce no token or diagnostic rows). Malformed rows fail the batch with a line-numbered error. Spans are zero-based half-open offsets in that case's original byte array. Empty input bytes are allowed.
+The script requires that exact Git revision when `.git` metadata is present and always verifies the staged `crates/modsec-syntax` file tree against a pinned SHA-256 digest. The tree digest also permits verification of a non-git source archive. Modified, missing, or additional crate files are rejected before compiling. The disposable Cargo project uses the explicit checkout path and is removed afterward; no machine-specific dependency path is committed. Each non-comment input row is `case-id<TAB>hex-encoded-source-bytes`; IDs must be printable ASCII (no tabs, control characters, or spaces). Output is TSV: token rows carry ID, type, start, end, token category, and exact byte hex; diagnostic rows carry ID, type, start, end, and lexer error kind. Every accepted case ends with an `ID<TAB>end-case` row, including empty inputs (which otherwise produce no token or diagnostic rows). Malformed rows fail the batch with a line-numbered error. Spans are zero-based half-open offsets in that case's original byte array. Empty input bytes are allowed. Output is streamed; if a later row is malformed or I/O fails, earlier complete output may already have been written. Treat output from any nonzero exit as partial/untrusted and retain the exit status; the CLI does not roll back or atomically publish output.
 
 Mapping: lexer token categories are emitted verbatim by category name (`directive`, `word`, `quoted`, `whitespace`, `newline`, `comment`); token bytes and diagnostic kind are not rewritten. The underlying lexer is intentionally a limited scanner, not the full ModSecurity lexer. Its classifications and errors are observations only, not compatibility judgments. The CLI does not retain a separate raw input copy in output; the input TSV is the source record and should be archived alongside output.
 

@@ -107,6 +107,18 @@ mod tests {
         let error = super::observe(&b"bad\tgg\n"[..], Vec::new()).unwrap_err();
         assert!(error.to_string().contains("invalid case row 1 (bad)"));
     }
+
+    #[test]
+    fn malformed_later_row_leaves_prior_observations_as_partial_output() {
+        let mut output = Vec::new();
+        let error = super::observe(&b"ok\t6162\nbad\tgg\n"[..], &mut output).unwrap_err();
+        assert!(error.to_string().contains("invalid case row 2 (bad)"));
+        assert!(
+            String::from_utf8(output)
+                .unwrap()
+                .ends_with("ok\tend-case\n")
+        );
+    }
 }
 
 fn observe<R: BufRead, W: Write>(reader: R, mut output: W) -> Result<(), Box<dyn Error>> {
