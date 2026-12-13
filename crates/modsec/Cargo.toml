@@ -13,6 +13,7 @@ lalrpop-util = { version = "=0.22.2", default-features = false, features = ["std
 base64 = "=0.22.1"
 md-5 = "=0.10.6"
 sha1 = "=0.10.6"
+modsec-pcre2 = { path = "../modsec-pcre2" }
 
 [build-dependencies]
 lalrpop = { version = "=0.22.2", default-features = false }

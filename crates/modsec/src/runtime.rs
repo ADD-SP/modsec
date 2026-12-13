@@ -252,6 +252,77 @@ impl Runtime<Rule> for Adapter<'_, '_> {
             });
         }
         let argument = action::expand_macros(&rule.operator.argument, self.state);
+        if let Some(list) =
+            crate::builtins::operator::lists::Lists::parse(&rule.operator.name, &argument).map_err(
+                |e| {
+                    crate::error::EngineError::new(
+                        crate::error::ErrorKind::Compile,
+                        "invalid list operator parameter",
+                    )
+                    .with_source(e)
+                },
+            )?
+        {
+            return Ok(MatchResult {
+                matched: list.is_match(value),
+                offset: None,
+                length: None,
+            });
+        }
+        let operator_name = rule
+            .operator
+            .name
+            .strip_prefix(b"@")
+            .unwrap_or(&rule.operator.name);
+        if operator_name.eq_ignore_ascii_case(b"rx")
+            || operator_name.eq_ignore_ascii_case(b"rxGlobal")
+        {
+            let regex = modsec_pcre2::CompiledRegex::compile(
+                &argument,
+                modsec_pcre2::CompileOptions::default(),
+            )
+            .map_err(|e| {
+                crate::error::EngineError::new(
+                    crate::error::ErrorKind::Compile,
+                    "invalid regular expression",
+                )
+                .with_source(e)
+            })?;
+            let captures = regex
+                .captures(
+                    value,
+                    modsec_pcre2::MatchOptions {
+                        global: operator_name.eq_ignore_ascii_case(b"rxGlobal"),
+                        ..Default::default()
+                    },
+                )
+                .map_err(|e| {
+                    crate::error::EngineError::new(
+                        crate::error::ErrorKind::Processor,
+                        "regular expression execution failed",
+                    )
+                    .with_source(e)
+                })?;
+            let matched = captures.iter().any(|capture| capture.group == 0);
+            if matched && rule.actions.iter().any(|a| matches!(a, Action::Capture)) {
+                for capture in captures {
+                    if let Some(bytes) = value.get(capture.range) {
+                        self.state
+                            .tx
+                            .set(capture.group.to_string().into_bytes(), bytes.to_vec());
+                    }
+                }
+            }
+            let first = regex
+                .captures(value, Default::default())
+                .ok()
+                .and_then(|c| c.into_iter().find(|x| x.group == 0));
+            return Ok(MatchResult {
+                matched,
+                offset: first.as_ref().map(|c| c.range.start),
+                length: first.map(|c| c.range.len()),
+            });
+        }
         let parsed = predicate::parse(&rule.operator.name, &argument).map_err(|e| {
             crate::error::EngineError::new(
                 crate::error::ErrorKind::Compile,
@@ -513,5 +584,44 @@ impl Runtime<Rule> for Adapter<'_, '_> {
 impl Adapter<'_, '_> {
     fn staged_clear(&mut self) {
         self.state.staged.clear();
+    }
+}
+
+#[cfg(test)]
+mod regex_engine_tests {
+    use super::*;
+    use crate::{Engine, compile::ir::Phase, input::RequestInput};
+
+    #[test]
+    fn regex_and_global_captures_are_written_to_tx() {
+        let source = br#"SecRule REQUEST_URI "@rx (a)(b)" "id:91,phase:1,capture"
+SecRule REQUEST_URI "@rxGlobal a+" "id:92,phase:1,capture""#;
+        let engine = Engine::compile_source(1, source).unwrap();
+        let input = TransactionInput {
+            request: RequestInput::borrowed(b"GET", b"/ab aa", b""),
+            ..Default::default()
+        };
+        let mut state = State::default();
+        state
+            .process_phase(Phase::RequestHeaders, &input, engine.ruleset())
+            .unwrap();
+        assert_eq!(state.tx.get(b"0"), Some(b"a".as_slice()));
+        assert_eq!(state.tx.get(b"1"), Some(b"a".as_slice()));
+        assert_eq!(state.tx.get(b"2"), Some(b"b".as_slice()));
+    }
+
+    #[test]
+    fn phrase_operator_matches_bytes_case_insensitively() {
+        let source = br#"SecRule REQUEST_URI "@pm alpha beta" "id:93,phase:1,setvar:tx.hit=1""#;
+        let engine = Engine::compile_source(1, source).unwrap();
+        let input = TransactionInput {
+            request: RequestInput::borrowed(b"GET", b"xxBETAxx", b""),
+            ..Default::default()
+        };
+        let mut state = State::default();
+        state
+            .process_phase(Phase::RequestHeaders, &input, engine.ruleset())
+            .unwrap();
+        assert_eq!(state.tx.get(b"hit"), Some(b"1".as_slice()));
     }
 }
