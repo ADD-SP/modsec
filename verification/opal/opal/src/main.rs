@@ -170,6 +170,50 @@ fn category(a: &Value, r: &Value) -> Vec<String> {
     paths
 }
 
+/// Stable semantic identity for reduction: the JSON location is only one part
+/// of the key; phase and rule/action/variable context prevent substitution by
+/// an unrelated difference at the same location.
+fn discrepancy_fingerprint(input: &Value, paths: &[String]) -> Vec<String> {
+    let rules = input["rules"].as_str().unwrap_or_default();
+    let mut identities = Vec::new();
+    for path in paths {
+        let phase = path
+            .split('/')
+            .find(|part| part.starts_with("phase"))
+            .or_else(|| path.split('/').find(|part| part == &"returns"))
+            .unwrap_or("unspecified-phase");
+        let rule = rules
+            .lines()
+            .find(|line| line.contains("SecRule") || line.contains("SecAction"));
+        let id = rule
+            .and_then(|line| line.split("id:").nth(1))
+            .map(|tail| {
+                tail.trim_start_matches(['\'', '"'])
+                    .split(['\'', '"', ','])
+                    .next()
+                    .unwrap_or("")
+            })
+            .filter(|s| !s.is_empty())
+            .unwrap_or("unknown-rule");
+        let variable = rule
+            .and_then(|line| line.split_whitespace().find(|word| word.contains(':')))
+            .unwrap_or("unknown-variable");
+        let action = rule
+            .and_then(|line| {
+                line.split("t:")
+                    .nth(1)
+                    .or_else(|| line.split("setvar:").nth(1))
+            })
+            .map(|s| s.split(['\'', '"']).next().unwrap_or("unknown-action"))
+            .unwrap_or("unknown-action");
+        identities.push(format!(
+            "{path}|{phase}|rule:{id}|var:{variable}|action:{action}"
+        ));
+    }
+    identities.sort();
+    identities
+}
+
 fn bytes(v: &Value) -> bool {
     v.is_string()
         || v.as_array()
@@ -349,6 +393,7 @@ fn process(line: &str, actual: &mut Worker, reference: &mut Worker) -> Value {
     let na = normalize(&a);
     let nr = normalize(&r);
     let paths = category(&na, &nr);
+    let fingerprint = discrepancy_fingerprint(&parsed, &paths);
     // Diagnostic prose, locations, and parser internals are retained verbatim in
     // the raw outcomes, but are not a semantic rejection classifier. Without a
     // shared structured cause from both public APIs, differing rejections are
@@ -359,7 +404,7 @@ fn process(line: &str, actual: &mut Worker, reference: &mut Worker) -> Value {
     let minimized = if paths.is_empty() || inconclusive_rejections {
         None
     } else {
-        Some(reduce(parsed.clone(), actual, reference, &paths))
+        Some(reduce(parsed.clone(), actual, reference, &fingerprint))
     };
     let status = if inconclusive_rejections {
         "inconclusive"
@@ -368,7 +413,7 @@ fn process(line: &str, actual: &mut Worker, reference: &mut Worker) -> Value {
     } else {
         "different"
     };
-    json!({"id":parsed.get("id"),"status":status,"category":paths,"actual_raw":a,"reference_raw":r,"actual_normalized":na,"reference_normalized":nr,"input":parsed,"minimized_input":minimized,"note":if inconclusive_rejections {Some("both implementations rejected the rules but public diagnostics do not establish a shared semantic cause" )} else {None}})
+    json!({"id":parsed.get("id"),"status":status,"category":paths,"fingerprint":fingerprint,"actual_raw":a,"reference_raw":r,"actual_normalized":na,"reference_normalized":nr,"input":parsed,"minimized_input":minimized,"note":if inconclusive_rejections {Some("both implementations rejected the rules but public diagnostics do not establish a shared semantic cause" )} else {None}})
 }
 
 fn reduce(
@@ -431,7 +476,7 @@ fn same_discrepancy(
     match (actual.request(input), reference.request(input)) {
         (Ok(a), Ok(r)) => {
             let paths = category(&normalize(&a), &normalize(&r));
-            !paths.is_empty() && paths == expected
+            !paths.is_empty() && discrepancy_fingerprint(input, &paths) == expected
         }
         _ => false,
     }
@@ -587,6 +632,17 @@ mod tests {
             "transactions":[{"logs":[],"returns":[1]}]}),
         );
         assert_eq!(category(&a, &b), ["/transactions/0/logs/0"]);
+    }
+
+    #[test]
+    fn reducer_identity_distinguishes_same_path_in_unrelated_rules() {
+        let paths = vec!["/transactions/0/logs/0".to_owned()];
+        let original = json!({"rules":"SecRule ARGS attack \"id:1001,log\""});
+        let unrelated = json!({"rules":"SecRule REQUEST_URI attack \"id:2002,deny\""});
+        assert_ne!(
+            discrepancy_fingerprint(&original, &paths),
+            discrepancy_fingerprint(&unrelated, &paths)
+        );
     }
 
     #[test]
