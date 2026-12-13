@@ -101,7 +101,7 @@ impl Derivation<'_> {
 
     fn rule(&mut self) -> (String, &'static str, &'static str, &'static str) {
         let variable = self.variables();
-        let op = match self.alternative("op", 9) {
+        let op = match self.alternative("op", 16) {
             0 => "@streq GET",
             1 => "@rx ^/",
             2 => "@contains hit",
@@ -110,7 +110,14 @@ impl Derivation<'_> {
             5 => "!@streq POST",
             6 => "@beginsWith /",
             7 => "@endsWith hit",
-            _ => "@eq 200",
+            8 => "@eq 200",
+            9 => "@containsWord hit",
+            10 => "@pm hit needle",
+            11 => "@within GET POST",
+            12 => "@validateByteRange 0-255",
+            13 => "!@beginsWith absent",
+            14 => "!@contains absent",
+            _ => "@unconditionalMatch",
         };
         // Derive a bounded recursive action list from `actions_may_quoted ->
         // actions_may_quoted COMMA act | act`. Every choice is an actual act
@@ -593,6 +600,10 @@ mod tests {
             "@streq GET",
             "@rx ^/",
             "@contains hit",
+            "@containsWord hit",
+            "@pm hit needle",
+            "@within GET POST",
+            "@validateByteRange 0-255",
             "@gt 99",
             "!@streq POST",
             "t:none",
