@@ -368,11 +368,9 @@ fn generation(seed: u64, mode: &str, i: u64) -> (String, String, String) {
 }
 fn case(seed: u64, mode: &str, i: u64) -> String {
     let (rules, tx, id) = generation(seed, mode, i);
-    let txs = if mode == "mutation" && !i.is_multiple_of(8) {
-        "[]".to_owned()
-    } else {
-        format!("[{tx}]")
-    };
+    // Keep the paired fixture even for rejection-oriented mutants: some
+    // mutations remain loadable, and must still be runnable by batch clients.
+    let txs = format!("[{tx}]");
     let probes = "[\"TX:fjord\",\"TX:count\",\"TX:flag\",\"TX:score\",\"INBOUND_DATA_ERROR\"]";
     format!(
         "{{\"v\":1,\"id\":{},\"rules\":{},\"transactions\":{},\"probes\":{}}}",
@@ -443,9 +441,10 @@ mod tests {
         }
     }
     #[test]
-    fn rejection_mutations_omit_transactions_and_controls_keep_them() {
-        assert!(case(7, "mutation", 1).contains("\"transactions\":[]"));
-        assert!(case(7, "mutation", 0).contains("\"transactions\":[{"));
+    fn every_mutation_retains_its_paired_synthetic_transaction() {
+        for i in 0..32 {
+            assert!(case(7, "mutation", i).contains("\"transactions\":[{"));
+        }
     }
     #[test]
     fn foundation_pairs_tx_writer_reader_and_effect_in_one_case() {
