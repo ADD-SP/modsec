@@ -14,6 +14,13 @@ def compare_case(case: Any) -> dict[str, Any]:
     if not isinstance(case, dict) or case.get("schema_version") != 1:
         result["differences"].append({"path": "$", "reason": "invalid_record_or_schema"})
         return result
+    identity = case.get("identity")
+    identity_fields = ("rules", "configuration", "initial_state", "inputs")
+    if (not isinstance(case.get("case_id"), str) or not case["case_id"]
+            or not isinstance(identity, dict)
+            or any(not isinstance(identity.get(key), str) or not identity[key] for key in identity_fields)):
+        result["differences"].append({"path": "$.identity", "reason": "missing_or_invalid_case_identity"})
+        return result
     sides = case.get("sides")
     if not isinstance(sides, dict) or not all(isinstance(sides.get(k), dict) for k in ("reference", "candidate")):
         result["differences"].append({"path": "$.sides", "reason": "missing_side_observation"})

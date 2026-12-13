@@ -13,7 +13,10 @@ def record():
     side = {"load": {"accepted": True}, "transactions": [{"transaction_id": "t1",
             "observations": {"phase": "complete", "variables": {"ARGS:x": "a"}},
             "effects": [{"sequence": 1, "kind": "log"}, {"sequence": 2, "kind": "allow"}]}]}
-    return {"schema_version": 1, "case_id": "synthetic-1", "sides": {"reference": side,
+    return {"schema_version": 1, "case_id": "synthetic-1",
+            "identity": {"rules": "rules-sha", "configuration": "config-sha",
+                         "initial_state": "state-1", "inputs": "input-sha"},
+            "sides": {"reference": side,
             "candidate": copy.deepcopy(side)}}
 
 
@@ -23,6 +26,14 @@ class CompareTests(unittest.TestCase):
         result = MODULE.compare_case(item)
         self.assertEqual(result["verdict"], "compatible")
         self.assertIs(result["raw"], item)
+
+    def test_identity_is_required_before_compatible_verdict(self):
+        item = record()
+        del item["identity"]
+        self.assertEqual(MODULE.compare_case(item)["verdict"], "inconclusive")
+        item = record()
+        item["identity"]["inputs"] = []
+        self.assertEqual(MODULE.compare_case(item)["verdict"], "inconclusive")
 
     def test_load_acceptance_and_reason(self):
         item = record()
