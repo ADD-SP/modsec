@@ -89,7 +89,18 @@ fn normalize(value: &Value) -> Value {
 }
 
 fn differs(actual: &Value, reference: &Value) -> bool {
-    normalize(actual) != normalize(reference)
+    comparable_view(actual) != comparable_view(reference)
+}
+
+/// Project adapter-specific wire schemas onto the observations both sides
+/// currently expose without loss: rule-load decision and transaction count.
+/// This is deliberately not a complete compatibility verdict.
+fn comparable_view(value: &Value) -> Value {
+    json!({
+        "load": value.get("load"),
+        "reason": value.get("reason"),
+        "transaction_count": value.get("transactions").and_then(Value::as_array).map(Vec::len),
+    })
 }
 
 fn validate_observation(value: &Value) -> Result<(), String> {
@@ -213,8 +224,8 @@ fn discrepancy_signature(actual: &Value, reference: &Value) -> Option<String> {
             _ => Some(format!("{path}\u{1f}{a}\u{1f}{b}")),
         }
     }
-    let a = normalize(actual);
-    let b = normalize(reference);
+    let a = comparable_view(&normalize(actual));
+    let b = comparable_view(&normalize(reference));
     walk(&a, &b, "")
 }
 
@@ -304,10 +315,13 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             std::fs::write(&path, serde_json::to_vec_pretty(&value)?)?;
             println!(
                 "{}",
-                json!({"v":1,"id":case.id,"status":"difference","evidence":path})
+                json!({"v":1,"id":case.id,"status":"difference","verdict":"incomplete","evidence":path})
             );
         } else {
-            println!("{}", json!({"v":1,"id":case.id,"status":"equal"}));
+            println!(
+                "{}",
+                json!({"v":1,"id":case.id,"status":"equal","verdict":"incomplete","compared":["load","reason","transaction_count"]})
+            );
         }
     }
     // Closing stdin is required for persistent adapters to observe EOF and exit.
@@ -330,29 +344,25 @@ mod tests {
             &json!({"load":"reject","reason":"unknown action"}),
             &json!({"load":"reject","reason":"bad operator"})
         ));
+        assert_eq!(
+            comparable_view(
+                &json!({"load":"accept","reason":"","transactions":[{"logs":["one"]}]})
+            ),
+            comparable_view(
+                &json!({"load":"accept","reason":"","transactions":[{"logs":["two"]}]})
+            )
+        );
         assert!(differs(
-            &json!({"logs":["rule 1"],"later":1}),
-            &json!({"logs":["rule 1"],"later":2})
+            &json!({"load":"accept","reason":"","transactions":[{}]}),
+            &json!({"load":"accept","reason":"","transactions":[]})
         ));
         assert!(!differs(
             &json!({"timestamp":12,"event":"x"}),
             &json!({"timestamp":99,"event":"x"})
         ));
         assert!(differs(
-            &json!({"volatile_status":200}),
-            &json!({"volatile_status":403})
-        ));
-        assert!(differs(
-            &json!({"memory_address":"0x1"}),
-            &json!({"memory_address":"0x2"})
-        ));
-        assert!(!differs(
-            &json!({"audit":"{\"transaction\":{\"timestamp\":\"a\",\"id\":1},\"messages\":[{\"details\":\"same\"}]}"}),
-            &json!({"audit":"{\"transaction\":{\"timestamp\":\"b\",\"id\":1},\"messages\":[{\"details\":\"same\"}]}"})
-        ));
-        assert!(differs(
-            &json!({"audit":"{\"messages\":[{\"message\":\"blocked\"}]}"}),
-            &json!({"audit":"{\"messages\":[{\"message\":\"allowed\"}]}"})
+            &json!({"load":"accept","reason":"","transactions":[]}),
+            &json!({"load":"reject","reason":"","transactions":[]})
         ));
     }
     #[test]
@@ -390,8 +400,14 @@ mod tests {
 
     #[test]
     fn discrepancy_signature_anchors_values_not_only_location() {
-        let original = discrepancy_signature(&json!({"result":"a"}), &json!({"result":"b"}));
-        let replacement = discrepancy_signature(&json!({"result":"c"}), &json!({"result":"d"}));
+        let original = discrepancy_signature(
+            &json!({"load":"accept","reason":"","transactions":[]}),
+            &json!({"load":"reject","reason":"","transactions":[]}),
+        );
+        let replacement = discrepancy_signature(
+            &json!({"load":"reject","reason":"bad","transactions":[]}),
+            &json!({"load":"accept","reason":"","transactions":[]}),
+        );
         assert_ne!(original, replacement);
     }
 
