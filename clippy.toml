@@ -1,0 +1,2 @@
+# Keep project-wide Clippy configuration explicit; individual lints are
+# enabled as implementation requires them.
