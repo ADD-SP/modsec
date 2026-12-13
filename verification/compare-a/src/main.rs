@@ -138,6 +138,9 @@ fn parse(input: &str) -> Result<std::collections::BTreeMap<String, Case>, String
             _ => return Err(format!("line {n}: invalid record or field count")),
         }
     }
+    if cases.is_empty() {
+        return Err("input contains no cases".into());
+    }
     Ok(cases)
 }
 

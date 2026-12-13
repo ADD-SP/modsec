@@ -4,7 +4,7 @@
 
 ## 输入约定
 
-两侧输入均为 UTF-8 TSV，每行一条记录；空行及以 `#` 开头的行忽略。每个用例先有且仅有一条 `case<TAB>ID<TAB>STATE`。状态为 `complete`、`incomplete` 或 `fault<TAB>reason`，之后可有：
+两侧输入均为 UTF-8 TSV，每行一条记录；空行及以 `#` 开头的行忽略。每个批次至少包含一个用例；空批次或仅含注释的批次属于格式错误（退出码 2），绝不视为相等。每个用例先有且仅有一条 `case<TAB>ID<TAB>STATE`。状态为 `complete`、`incomplete` 或 `fault<TAB>reason`，之后可有：
 
 * `token<TAB>ID<TAB>CATEGORY<TAB>HEX_BYTES<TAB>START<TAB>END<TAB>LINE<TAB>COLUMN`
 * `diagnostic<TAB>ID<TAB>CODE<TAB>HEX_BYTES<TAB>START<TAB>END`

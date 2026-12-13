@@ -4,7 +4,7 @@
 
 ## Input contract
 
-Each side is UTF-8 TSV, one record per line; blank lines and lines beginning `#` are ignored. A case begins with exactly one `case<TAB>ID<TAB>STATE` record. `STATE` is `complete`, `incomplete`, or `fault<TAB>reason`. It may be followed by:
+Each side is UTF-8 TSV, one record per line; blank lines and lines beginning `#` are ignored. A batch must contain at least one case; empty/comment-only batches are malformed (exit 2), never an equality pass. A case begins with exactly one `case<TAB>ID<TAB>STATE` record. `STATE` is `complete`, `incomplete`, or `fault<TAB>reason`. It may be followed by:
 
 * `token<TAB>ID<TAB>CATEGORY<TAB>HEX_BYTES<TAB>START<TAB>END<TAB>LINE<TAB>COLUMN`
 * `diagnostic<TAB>ID<TAB>CODE<TAB>HEX_BYTES<TAB>START<TAB>END`

@@ -45,3 +45,12 @@ fn complete_equal_and_difference_have_distinct_statuses() {
     assert_eq!(invoke(a, a), 0);
     assert_eq!(invoke(a, b), 1);
 }
+
+#[test]
+fn rejects_empty_batches_and_keeps_nonempty_positive_control() {
+    let complete = "case\tx\tcomplete\ntoken\tx\tword\t61\t0\t1\t1\t1\n";
+    for empty in ["", "\n", " \t\n"] {
+        assert_eq!(invoke(empty, empty), 2, "empty batch {empty:?}");
+    }
+    assert_eq!(invoke(complete, complete), 0);
+}
