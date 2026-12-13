@@ -129,6 +129,12 @@ fn valid_case(v: &Value) -> Result<(), String> {
     {
         return Err("probes must be strings".into());
     }
+    if v.get("probes")
+        .and_then(Value::as_array)
+        .is_some_and(|p| !p.is_empty())
+    {
+        return Err("requested variable probes are unsupported: reference adapter has no public generic variable accessor".into());
+    }
     for (i, tx) in txs.iter().enumerate() {
         let obj = tx
             .as_object()
@@ -346,5 +352,13 @@ mod tests {
         assert!(valid_case(&bad).is_err());
         let bad_wait = json!({"v":1,"rules":"","transactions":[{"wait_ms":-1}]});
         assert!(valid_case(&bad_wait).is_err());
+    }
+
+    #[test]
+    fn nonempty_probes_fail_closed_until_both_adapters_support_them() {
+        let case = json!({"v":1,"rules":"","transactions":[],"probes":["TX:0"]});
+        assert!(valid_case(&case).unwrap_err().contains("unsupported"));
+        let empty = json!({"v":1,"rules":"","transactions":[],"probes":[]});
+        assert!(valid_case(&empty).is_ok());
     }
 }
