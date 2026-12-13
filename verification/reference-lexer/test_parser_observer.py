@@ -15,8 +15,8 @@ class ParserObserverPatchTests(unittest.TestCase):
             apply(path)
             patched = path.read_text(encoding="utf-8")
             self.assertIn("const auto& observed_kind = yylookahead.kind ()", patched)
-            self.assertIn("symbol_name (observed_kind)", patched)
-            self.assertLess(patched.index("observe_parser_token (seclang_parser"), patched.index("yyla.move (yylookahead)"))
+            self.assertIn("yylookahead.name ()", patched)
+            self.assertLess(patched.index("observe_parser_token (yylookahead.name"), patched.index("yyla.move (yylookahead)"))
             with self.assertRaises(ValueError):
                 apply(path)
 

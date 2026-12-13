@@ -6,11 +6,12 @@ from pathlib import Path
 CALL = '            symbol_type yylookahead (yylex (driver));\n'
 REPLACEMENT = '''            symbol_type yylookahead (yylex (driver));
             const auto& observed_kind = yylookahead.kind ();
-            observe_parser_token (seclang_parser::symbol_name (observed_kind),
-                                  yylookahead.location ().begin.line,
-                                  yylookahead.location ().begin.column,
-                                  yylookahead.location ().end.line,
-                                  yylookahead.location ().end.column);
+            (void) observed_kind;
+            observe_parser_token (yylookahead.name (),
+                                  yylookahead.location.begin.line,
+                                  yylookahead.location.begin.column,
+                                  yylookahead.location.end.line,
+                                  yylookahead.location.end.column);
 '''
 INCLUDE_MARKER = '// DO NOT RELY ON FEATURES THAT ARE NOT DOCUMENTED'
 
@@ -21,6 +22,7 @@ def apply(path: Path) -> None:
         raise ValueError("unexpected generated parser source shape; refusing patch")
     source = source.replace(INCLUDE_MARKER, '''#include <cstdio>
 #include <cstdlib>
+#include <string>
 
 static void observe_parser_token (const std::string& kind,
                                   int first_line, int first_column,
