@@ -131,6 +131,19 @@ fn normalize(v: &Value) -> Value {
     Value::Object(out)
 }
 
+fn normalize_for(v: &Value, reference: bool) -> Value {
+    let mut normalized = normalize(v);
+    if v["accepted"] == false
+        && let Some(cause) = rejection_cause(v, reference)
+    {
+        normalized["rejection_cause"] = json!(match cause {
+            RejectionCause::UnknownDirective => "unknown_directive",
+            RejectionCause::Syntax => "syntax",
+        });
+    }
+    normalized
+}
+
 fn category(a: &Value, r: &Value) -> Vec<String> {
     let mut paths = Vec::new();
     fn walk(a: &Value, b: &Value, path: &str, out: &mut Vec<String>) {
@@ -400,13 +413,13 @@ fn rejection_is_inconclusive(actual: &Value, reference: &Value) -> bool {
     if actual["accepted"] != false || reference["accepted"] != false {
         return false;
     }
-    match (
-        rejection_cause(actual, false),
-        rejection_cause(reference, true),
-    ) {
-        (Some(a), Some(r)) => a != r,
-        _ => true,
-    }
+    !matches!(
+        (
+            rejection_cause(actual, false),
+            rejection_cause(reference, true),
+        ),
+        (Some(_), Some(_))
+    )
 }
 
 fn process(line: &str, actual: &mut Worker, reference: &mut Worker) -> Value {
@@ -428,16 +441,12 @@ fn process(line: &str, actual: &mut Worker, reference: &mut Worker) -> Value {
     {
         return json!({"id":parsed.get("id"),"status":"execution_error","error":format!("incomplete adapter outcome: {side}"),"actual":a,"reference":r,"input":parsed});
     }
-    let na = normalize(&a);
-    let nr = normalize(&r);
+    let na = normalize_for(&a, false);
+    let nr = normalize_for(&r, true);
     let paths = category(&na, &nr);
     let fingerprint = discrepancy_fingerprint(&parsed, &paths);
-    // Diagnostic prose, locations, and parser internals are retained verbatim in
-    // the raw outcomes, but are not a semantic rejection classifier. Without a
-    // shared structured cause from both public APIs, differing rejections are
-    // explicitly inconclusive rather than a false mismatch/equivalence claim.
-    // This harness currently has no structured, cross-engine rejection-cause
-    // taxonomy. Even identical prose cannot certify semantic cause equivalence.
+    // Preserve diagnostics in raw outcomes; compare only the conservative
+    // cross-engine taxonomy added to normalized results.
     let inconclusive_rejections = rejection_is_inconclusive(&a, &r);
     let minimized = if paths.is_empty() || inconclusive_rejections {
         None
@@ -633,7 +642,7 @@ mod tests {
             &json!({"accepted":false,"rejection_reason":"Compile: Directive"}),
             &json!({"accepted":false,"rejection_reason":"Invalid input: NotADirective"})
         ));
-        assert!(rejection_is_inconclusive(
+        assert!(!rejection_is_inconclusive(
             &json!({"accepted":false,"rejection_reason":"Compile: Directive"}),
             &json!({"accepted":false,"rejection_reason":"Syntax error near token"})
         ));
@@ -641,6 +650,49 @@ mod tests {
             rejection_cause(&json!({"rejection_reason":"unknown"}), true),
             None
         );
+    }
+
+    #[test]
+    fn known_rejection_categories_compare_semantically() {
+        let candidate =
+            json!({"accepted":false,"rejection_reason":"Compile: Directive (bytes 1..2)"});
+        let reference = json!({"accepted":false,"rejection_reason":"Invalid input: Mystery"});
+        let ca = normalize_for(&candidate, false);
+        let rb = normalize_for(&reference, true);
+        assert_eq!(ca["rejection_cause"], "unknown_directive");
+        assert_eq!(rb["rejection_cause"], "unknown_directive");
+        assert!(category(&ca, &rb).is_empty());
+        assert!(!rejection_is_inconclusive(&candidate, &reference));
+
+        let syntax = json!({"accepted":false,"rejection_reason":"Syntax error near token"});
+        let candidate_syntax =
+            json!({"accepted":false,"rejection_reason":"Compile: Syntax (bytes 1..2)"});
+        assert_eq!(normalize_for(&syntax, true)["rejection_cause"], "syntax");
+        assert_eq!(
+            normalize_for(&candidate_syntax, false)["rejection_cause"],
+            "syntax"
+        );
+        assert!(
+            category(
+                &normalize_for(&syntax, true),
+                &normalize_for(&candidate_syntax, false)
+            )
+            .is_empty()
+        );
+    }
+
+    #[test]
+    fn known_different_rejection_categories_are_different() {
+        let directive = json!({"accepted":false,"rejection_reason":"Compile: Directive"});
+        let syntax = json!({"accepted":false,"rejection_reason":"Syntax error"});
+        assert_eq!(
+            category(
+                &normalize_for(&directive, false),
+                &normalize_for(&syntax, true)
+            ),
+            ["/rejection_cause"]
+        );
+        assert!(!rejection_is_inconclusive(&directive, &syntax));
     }
 
     #[test]
