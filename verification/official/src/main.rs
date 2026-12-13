@@ -27,11 +27,16 @@ fn convert(file: &str, ordinal: usize, test: &Value) -> Value {
     let mut rules = config;
     if !rules.ends_with('\n') { rules.push('\n'); }
     let assertions = test.get("expected").and_then(Value::as_object).map(|o| {
-        o.iter().map(|(key, expected)| json!({
-            "path": format!("expected.{key}"), "expected": expected,
-            "reference": {"status":"pending"}, "implementation":{"status":"pending"},
-            "assertion": "pending", "compatibility":"pending"
-        })).collect::<Vec<_>>()
+        o.iter().map(|(key, expected)| {
+            let internal = matches!(key.as_str(), "parser_error" | "debug_log" | "error_log" | "audit_log");
+            json!({
+                "path": format!("expected.{key}"), "expected": expected,
+                "reference": {"observed":null,"assertion":"pending"},
+                "implementation":{"observed":null,"assertion":"pending"},
+                "scope": if internal {"internal_only_or_unmapped"} else {"observable"},
+                "compatibility": "pending"
+            })
+        }).collect::<Vec<_>>()
     }).unwrap_or_default();
     let tx = json!({
         "client_ip": client.get("ip").cloned().unwrap_or(json!("127.0.0.1")),
@@ -50,7 +55,9 @@ fn convert(file: &str, ordinal: usize, test: &Value) -> Value {
         "wait_ms": 0
     });
     json!({"v":1,"id":format!("{file}#{ordinal}"),"rules":rules,"transactions":[tx],
-        "original":{"test":test,"assertions":assertions}})
+        "original":{"test":test,"assertions":assertions},
+        "adapter_status":{"reference":"pending","implementation":"pending",
+        "unsupported_or_unobserved":"All assertions require execution; this adapter does not execute either engine."}})
 }
 
 fn main() {
