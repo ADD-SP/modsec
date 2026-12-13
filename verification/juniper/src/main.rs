@@ -314,23 +314,18 @@ fn case(seed: u64, n: u64, mode: &str) -> String {
             derivation.rule()
         }
         "mutation" => {
-            // Start with a valid parent rule, then mutate one grammar token.
-            let (v, o, t, a) = (
-                [
-                    "REQUEST_METHOD",
-                    "REQUEST_URI",
-                    "ARGS",
-                    "REQUEST_HEADERS:User-Agent",
-                ][rng.pick(4)]
-                .to_string(),
-                ["@streq GET", "@contains hit", "@rx ^/"][rng.pick(3)],
-                ["t:none", "t:lowercase", "t:trim"][rng.pick(3)],
-                [
-                    "pass,log",
-                    "setvar:tx.juniper=+1,pass",
-                    "deny,status:403,log",
-                ][rng.pick(3)],
-            );
+            // Derive a valid parent through the same grammar walker as grammar
+            // mode, then alter exactly one syntactic/semantic child. This keeps
+            // mutations anchored to actual generated parents instead of a
+            // separate fixed mini-corpus.
+            let parent = {
+                let mut d = Derivation {
+                    rng: &mut rng,
+                    visits: Vec::new(),
+                };
+                d.rule()
+            };
+            let (v, o, t, a) = parent;
             match n % 4 {
                 // A runtime-string operator is parsed as regex by SecLang;
                 // use a syntactically recognized but invalid regex instead
