@@ -147,7 +147,11 @@ mod tests {
         let samples: Vec<_> = (0..100).map(|i| generate(&mut r, i)).collect();
         assert!(samples.iter().any(|x| x.accepted));
         assert!(samples.iter().any(|x| !x.accepted));
-        assert!(samples.iter().all(|x| x.rule.starts_with("SecRule ")));
+        assert!(
+            samples
+                .iter()
+                .all(|x| x.rule.starts_with("SecRuleEngine On\nSecRule "))
+        );
         assert!(
             samples
                 .iter()
