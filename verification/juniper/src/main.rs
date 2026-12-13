@@ -23,6 +23,19 @@ fn esc(s: &str) -> String {
 }
 fn case(seed: u64, n: u64, mode: &str) -> String {
     let mut rng = Rng(seed ^ n.wrapping_mul(0xd6e8_feb8_6659_fd93));
+    if mode == "grammar" && n % 12 == 11 {
+        let id = format!("j-{seed:016x}-{n:016x}");
+        let rules = format!(
+            "SecRuleEngine On\nSecRequestBodyAccess On\nSecAction \"id:{},phase:1,pass,setvar:tx.juniper=+1,log\"\nSecRule TX.juniper \"@eq 1\" \"id:{},phase:1,pass,log\"\n",
+            100000 + n % 800000,
+            900000 + n % 90000
+        );
+        let input = format!(
+            "{{\"v\":1,\"id\":\"{id}\",\"rules\":\"{}\",\"transactions\":[{{\"method\":\"GET\",\"uri\":\"/?case={n}\"}}]}}",
+            esc(&rules)
+        );
+        return input;
+    }
     let vars = [
         "REQUEST_METHOD",
         "REQUEST_URI",
