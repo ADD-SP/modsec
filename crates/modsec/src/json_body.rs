@@ -264,29 +264,27 @@ unsafe extern "C" fn on_end(ctx: *mut c_void) -> c_int {
 /// Stateful, chunk-oriented YAJL parser. Arguments emitted before an error remain available.
 pub struct JsonBody {
     handle: *mut c_void,
-    state: Box<State>,
+    state: *mut State,
     finished: bool,
 }
 
 impl JsonBody {
     /// Create a parser; depth limit follows ModSecurity's container-counting convention.
     pub fn new(depth_limit: usize) -> Result<Self, JsonError> {
-        let mut state = Box::new(State {
+        let state = Box::new(State {
             stack: Vec::new(),
             args: Vec::new(),
             depth_limit,
             depth_exceeded: false,
             callback_failed: false,
         });
-        // SAFETY: static immutable callback table and boxed context outlive the handle.
-        let handle = unsafe {
-            yajl_alloc(
-                &CALLBACKS,
-                ptr::null_mut(),
-                (&mut *state as *mut State).cast(),
-            )
-        };
+        // YAJL retains this address until yajl_free. The allocation itself is never moved.
+        let state = Box::into_raw(state);
+        // SAFETY: static immutable callback table and stable State allocation outlive the handle.
+        let handle = unsafe { yajl_alloc(&CALLBACKS, ptr::null_mut(), state.cast()) };
         if handle.is_null() {
+            // SAFETY: Box::into_raw above transfers unique ownership; YAJL did not receive a handle.
+            unsafe { drop(Box::from_raw(state)) };
             return Err(JsonError {
                 kind: JsonErrorKind::NativeFailure,
                 message: "YAJL allocation failed".into(),
@@ -297,6 +295,8 @@ impl JsonBody {
         if configured == 0 {
             // SAFETY: handle is a valid allocated parser.
             unsafe { yajl_free(handle) };
+            // SAFETY: the parser is freed, so no callback can use this uniquely owned allocation.
+            unsafe { drop(Box::from_raw(state)) };
             return Err(JsonError {
                 kind: JsonErrorKind::NativeFailure,
                 message: "YAJL configuration failed".into(),
@@ -340,7 +340,9 @@ impl JsonBody {
     }
     /// Borrow arguments in callback order, including duplicate object keys.
     pub fn arguments(&self) -> &[JsonArgument] {
-        &self.state.args
+        // SAFETY: self owns this live allocation. A shared borrow of self prevents mutable
+        // parser methods, and YAJL callbacks only run synchronously inside those methods.
+        unsafe { &(*self.state).args }
     }
     fn err(&self, kind: JsonErrorKind, message: &str) -> JsonError {
         JsonError {
@@ -349,9 +351,11 @@ impl JsonBody {
         }
     }
     fn native_error(&self, input: &[u8]) -> JsonError {
-        let kind = if self.state.depth_exceeded {
+        // SAFETY: self owns the context until after its YAJL handle has been freed.
+        let state = unsafe { &*self.state };
+        let kind = if state.depth_exceeded {
             JsonErrorKind::DepthLimit
-        } else if self.state.callback_failed {
+        } else if state.callback_failed {
             JsonErrorKind::CallbackFailure
         } else {
             JsonErrorKind::InvalidInput
@@ -378,6 +382,12 @@ impl Drop for JsonBody {
             // SAFETY: handle is uniquely owned and freed exactly once.
             unsafe { yajl_free(self.handle) };
             self.handle = ptr::null_mut();
+        }
+        if !self.state.is_null() {
+            // SAFETY: this pointer came from Box::into_raw exactly once. The YAJL handle is
+            // already freed above, so no retained callback context can access it afterward.
+            unsafe { drop(Box::from_raw(self.state)) };
+            self.state = ptr::null_mut();
         }
     }
 }
@@ -434,5 +444,32 @@ mod tests {
                 });
             }
         });
+    }
+
+    #[test]
+    fn stable_context_survives_move_and_split_callback_feeds() {
+        let parser = JsonBody::new(16).unwrap();
+        // Moving the owning value after YAJL captures the context must not move State.
+        let parser = Box::new(parser);
+        let moved = *parser;
+        let mut parser = moved;
+        parser
+            .process_chunk(br#"{"first":"one","nested":["two",{"x":3"#)
+            .unwrap();
+        parser.process_chunk(br#", "y":true}]}"#).unwrap();
+        parser.complete().unwrap();
+        assert_eq!(
+            parser
+                .arguments()
+                .iter()
+                .map(|a| (a.name.as_slice(), a.value.as_slice()))
+                .collect::<Vec<_>>(),
+            [
+                (b"first".as_slice(), b"one".as_slice()),
+                (b"nested.array_0".as_slice(), b"two".as_slice()),
+                (b"nested.array_1.x".as_slice(), b"3".as_slice()),
+                (b"nested.array_1.y".as_slice(), b"true".as_slice()),
+            ]
+        );
     }
 }
