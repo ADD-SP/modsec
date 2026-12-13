@@ -37,7 +37,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             f.variable, f.operator, f.predicate, f.phase, f.action, f.transform
         );
         if reject {
-            rule = rule.replace("phase:", "phase:99,phase:");
+            // Deliberately invalid action syntax, based on the official action
+            // grammar: a numeric phase must be in the documented range.
+            rule = rule.replace(&format!("phase:{}", f.phase), "phase:99");
         }
         coverage[0] += 1;
         coverage[1] += 1;
