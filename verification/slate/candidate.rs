@@ -30,7 +30,9 @@ fn run(c: &Value) -> Result<Value,String> {
     let mut outcomes=Vec::new();
     for t in c.get("transactions").and_then(Value::as_array).ok_or("transactions must be array")? {
         let method=bytes(t.get("method"),b"GET")?; let uri=bytes(t.get("uri"),b"/")?;
-        let req=RequestInput { method:method.into(), uri:uri.into(), protocol:bytes(t.get("protocol"),b"HTTP/1.1")?.into(), headers:headers(t,"request_headers")?, body: t.get("request_body").and_then(Value::as_array).into_iter().flatten().try_fold(Vec::new(),|mut a,x|{a.extend(bytes(Some(x),b"")?);Ok::<_,String>(a)})?.into() };
+        // The transport distinguishes request `version` from response `protocol`.
+        // This host API has a single request protocol field, so only version maps here.
+        let req=RequestInput { method:method.into(), uri:uri.into(), protocol:bytes(t.get("version"),b"1.1")?.into(), headers:headers(t,"request_headers")?, body: t.get("request_body").and_then(Value::as_array).into_iter().flatten().try_fold(Vec::new(),|mut a,x|{a.extend(bytes(Some(x),b"")?);Ok::<_,String>(a)})?.into() };
         let status=t.get("status").and_then(Value::as_u64).unwrap_or(200).try_into().map_err(|_|"status out of range")?;
         let response=ResponseInput { status:Some(status), protocol:bytes(t.get("protocol"),b"HTTP/1.1")?.into(), headers:headers(t,"response_headers")?, body:t.get("response_body").and_then(Value::as_array).into_iter().flatten().try_fold(Vec::new(),|mut a,x|{a.extend(bytes(Some(x),b"")?);Ok::<_,String>(a)})?.into() };
         let input=TransactionInput{request:req,response}; let mut tx=engine.transaction(&input); let mut phases=Vec::new();
@@ -40,7 +42,7 @@ fn run(c: &Value) -> Result<Value,String> {
                     let observed: Vec<Value> = probes.iter().map(|name| {
                         let key = name.strip_prefix("TX.").or_else(|| name.strip_prefix("TX:")).unwrap_or(name);
                         let value = tx.state().tx.iter().find(|(k, _)| k.eq_ignore_ascii_case(key.as_bytes())).map(|(_,v)| v);
-                        json!({"name":name,"available":name.starts_with("TX.") || name.starts_with("TX:"),"value":value.map(|v| json!(v))})
+                        json!({"name":name,"available":value.is_some(),"value":value.map(|v| json!(v))})
                     }).collect();
                     phases.push(json!({"phase":format!("{phase:?}"),"result":"ok","probes":observed}));
                 },
