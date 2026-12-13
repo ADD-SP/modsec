@@ -372,11 +372,11 @@
     ]
   },
   "case": {
-    "id": "smoke",
+    "id": "reducer-live",
     "probes": [
       "TX:0"
     ],
-    "rules": "SecRule REQUEST_METHOD \"@streq GET\" \"id:1,phase:1,pass,log,msg:x\"",
+    "rules": "SecRule REQUEST_METHOD \"@streq GET\" \"id:1,phase:1,log,msg:'x'\"",
     "transactions": [
       {},
       {}
@@ -480,11 +480,11 @@
     ]
   },
   "minimized_case": {
-    "id": "smoke",
+    "id": "reducer-live",
     "probes": [
       "TX:0"
     ],
-    "rules": "SecRule REQUEST_METHOD \"@streq GET\" \"id:1,phase:1,pass,log,msg:x\"",
+    "rules": "SecRule REQUEST_METHOD \"@streq GET\" \"id:1,phase:1,log,msg:'x'\"",
     "transactions": [
       {}
     ],
@@ -495,11 +495,11 @@
     "reason": "",
     "transactions": [
       {
-        "audit": "{\"transaction\":{\"client_ip\":\"127.0.0.1\",\"time_stamp\":\"Sun Dec 13 20:19:55 2026\",\"server_id\":\"9dbd4de3f2b73284143fca3d0b01dc08b2713921\",\"client_port\":12345,\"host_ip\":\"127.0.0.1\",\"host_port\":80,\"unique_id\":\"179719319576.187393\",\"is_interrupted\":false,\"request\":{\"method\":\"GET\",\"http_version\":\"1.1\",\"hostname\":\"127.0.0.1\",\"uri\":\"/\"},\"response\":{\"http_code\":200}}}\n",
+        "audit": "{\"transaction\":{\"client_ip\":\"127.0.0.1\",\"time_stamp\":\"Sun Dec 13 20:22:39 2026\",\"server_id\":\"fe19c653d26cbd726a85a3f40485f8abfe754862\",\"client_port\":12345,\"host_ip\":\"127.0.0.1\",\"host_port\":80,\"unique_id\":\"179719335994.700990\",\"is_interrupted\":false,\"request\":{\"method\":\"GET\",\"http_version\":\"1.1\",\"hostname\":\"127.0.0.1\",\"uri\":\"/\"},\"response\":{\"http_code\":200}}}\n",
         "logs": [
           {
             "disruptive": false,
-            "message": "ModSecurity: Warning. Matched \"Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file \"<<reference missing or not informed>>\"] [line \"1\"] [id \"1\"] [rev \"\"] [msg \"x\"] [data \"\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"127.0.0.1\"] [uri \"/\"] [unique_id \"179719319576.187393\"] [ref \"v0,3\"]",
+            "message": "ModSecurity: Warning. Matched \"Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file \"<<reference missing or not informed>>\"] [line \"1\"] [id \"1\"] [rev \"\"] [msg \"x\"] [data \"\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"127.0.0.1\"] [uri \"/\"] [unique_id \"179719335994.700990\"] [ref \"v0,3\"]",
             "phase": 1,
             "rule_id": 1
           }
@@ -588,11 +588,11 @@
     "reason": "",
     "transactions": [
       {
-        "audit": "{\"transaction\":{\"client_ip\":\"127.0.0.1\",\"client_port\":12345,\"host_ip\":\"127.0.0.1\",\"host_port\":80,\"is_interrupted\":false,\"request\":{\"hostname\":\"127.0.0.1\",\"http_version\":\"1.1\",\"method\":\"GET\",\"uri\":\"/\"},\"response\":{\"http_code\":200},\"server_id\":\"9dbd4de3f2b73284143fca3d0b01dc08b2713921\",\"unique_id\":\"179719319570.19858\"}}",
+        "audit": "{\"transaction\":{\"client_ip\":\"127.0.0.1\",\"client_port\":12345,\"host_ip\":\"127.0.0.1\",\"host_port\":80,\"is_interrupted\":false,\"request\":{\"hostname\":\"127.0.0.1\",\"http_version\":\"1.1\",\"method\":\"GET\",\"uri\":\"/\"},\"response\":{\"http_code\":200},\"server_id\":\"fe19c653d26cbd726a85a3f40485f8abfe754862\",\"unique_id\":\"179719335944.34796\"}}",
         "logs": [
           {
             "disruptive": false,
-            "message": "ModSecurity: Warning. Matched \"Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file \"<<reference missing or not informed>>\"] [line \"1\"] [id \"1\"] [rev \"\"] [msg \"x\"] [data \"\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"127.0.0.1\"] [uri \"/\"] [unique_id \"179719319570.198591\"] [ref \"v0,3\"]",
+            "message": "ModSecurity: Warning. Matched \"Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file \"<<reference missing or not informed>>\"] [line \"1\"] [id \"1\"] [rev \"\"] [msg \"x\"] [data \"\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"127.0.0.1\"] [uri \"/\"] [unique_id \"179719335944.347959\"] [ref \"v0,3\"]",
             "phase": 1,
             "rule_id": 1
           }
@@ -673,11 +673,11 @@
         ]
       },
       {
-        "audit": "{\"transaction\":{\"client_ip\":\"127.0.0.1\",\"client_port\":12345,\"host_ip\":\"127.0.0.1\",\"host_port\":80,\"is_interrupted\":false,\"request\":{\"hostname\":\"127.0.0.1\",\"http_version\":\"1.1\",\"method\":\"GET\",\"uri\":\"/\"},\"response\":{\"http_code\":200},\"server_id\":\"9dbd4de3f2b73284143fca3d0b01dc08b2713921\",\"unique_id\":\"179719319578.40826\"}}",
+        "audit": "{\"transaction\":{\"client_ip\":\"127.0.0.1\",\"client_port\":12345,\"host_ip\":\"127.0.0.1\",\"host_port\":80,\"is_interrupted\":false,\"request\":{\"hostname\":\"127.0.0.1\",\"http_version\":\"1.1\",\"method\":\"GET\",\"uri\":\"/\"},\"response\":{\"http_code\":200},\"server_id\":\"fe19c653d26cbd726a85a3f40485f8abfe754862\",\"unique_id\":\"179719335993.10297\"}}",
         "logs": [
           {
             "disruptive": false,
-            "message": "ModSecurity: Warning. Matched \"Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file \"<<reference missing or not informed>>\"] [line \"1\"] [id \"1\"] [rev \"\"] [msg \"x\"] [data \"\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"127.0.0.1\"] [uri \"/\"] [unique_id \"179719319578.408268\"] [ref \"v0,3\"]",
+            "message": "ModSecurity: Warning. Matched \"Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file \"<<reference missing or not informed>>\"] [line \"1\"] [id \"1\"] [rev \"\"] [msg \"x\"] [data \"\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"127.0.0.1\"] [uri \"/\"] [unique_id \"179719335993.102974\"] [ref \"v0,3\"]",
             "phase": 1,
             "rule_id": 1
           }
@@ -764,11 +764,11 @@
     "reason": "",
     "transactions": [
       {
-        "audit": "{\"transaction\":{\"client_ip\":\"127.0.0.1\",\"time_stamp\":\"Sun Dec 13 20:19:55 2026\",\"server_id\":\"9dbd4de3f2b73284143fca3d0b01dc08b2713921\",\"client_port\":12345,\"host_ip\":\"127.0.0.1\",\"host_port\":80,\"unique_id\":\"179719319570.198591\",\"is_interrupted\":false,\"request\":{\"method\":\"GET\",\"http_version\":\"1.1\",\"hostname\":\"127.0.0.1\",\"uri\":\"/\"},\"response\":{\"http_code\":200}}}\n",
+        "audit": "{\"transaction\":{\"client_ip\":\"127.0.0.1\",\"time_stamp\":\"Sun Dec 13 20:22:39 2026\",\"server_id\":\"fe19c653d26cbd726a85a3f40485f8abfe754862\",\"client_port\":12345,\"host_ip\":\"127.0.0.1\",\"host_port\":80,\"unique_id\":\"179719335944.347959\",\"is_interrupted\":false,\"request\":{\"method\":\"GET\",\"http_version\":\"1.1\",\"hostname\":\"127.0.0.1\",\"uri\":\"/\"},\"response\":{\"http_code\":200}}}\n",
         "logs": [
           {
             "disruptive": false,
-            "message": "ModSecurity: Warning. Matched \"Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file \"<<reference missing or not informed>>\"] [line \"1\"] [id \"1\"] [rev \"\"] [msg \"x\"] [data \"\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"127.0.0.1\"] [uri \"/\"] [unique_id \"179719319570.198591\"] [ref \"v0,3\"]",
+            "message": "ModSecurity: Warning. Matched \"Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file \"<<reference missing or not informed>>\"] [line \"1\"] [id \"1\"] [rev \"\"] [msg \"x\"] [data \"\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"127.0.0.1\"] [uri \"/\"] [unique_id \"179719335944.347959\"] [ref \"v0,3\"]",
             "phase": 1,
             "rule_id": 1
           }
@@ -849,11 +849,11 @@
         ]
       },
       {
-        "audit": "{\"transaction\":{\"client_ip\":\"127.0.0.1\",\"time_stamp\":\"Sun Dec 13 20:19:55 2026\",\"server_id\":\"9dbd4de3f2b73284143fca3d0b01dc08b2713921\",\"client_port\":12345,\"host_ip\":\"127.0.0.1\",\"host_port\":80,\"unique_id\":\"179719319578.408268\",\"is_interrupted\":false,\"request\":{\"method\":\"GET\",\"http_version\":\"1.1\",\"hostname\":\"127.0.0.1\",\"uri\":\"/\"},\"response\":{\"http_code\":200}}}\n",
+        "audit": "{\"transaction\":{\"client_ip\":\"127.0.0.1\",\"time_stamp\":\"Sun Dec 13 20:22:39 2026\",\"server_id\":\"fe19c653d26cbd726a85a3f40485f8abfe754862\",\"client_port\":12345,\"host_ip\":\"127.0.0.1\",\"host_port\":80,\"unique_id\":\"179719335993.102974\",\"is_interrupted\":false,\"request\":{\"method\":\"GET\",\"http_version\":\"1.1\",\"hostname\":\"127.0.0.1\",\"uri\":\"/\"},\"response\":{\"http_code\":200}}}\n",
         "logs": [
           {
             "disruptive": false,
-            "message": "ModSecurity: Warning. Matched \"Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file \"<<reference missing or not informed>>\"] [line \"1\"] [id \"1\"] [rev \"\"] [msg \"x\"] [data \"\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"127.0.0.1\"] [uri \"/\"] [unique_id \"179719319578.408268\"] [ref \"v0,3\"]",
+            "message": "ModSecurity: Warning. Matched \"Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file \"<<reference missing or not informed>>\"] [line \"1\"] [id \"1\"] [rev \"\"] [msg \"x\"] [data \"\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"127.0.0.1\"] [uri \"/\"] [unique_id \"179719335993.102974\"] [ref \"v0,3\"]",
             "phase": 1,
             "rule_id": 1
           }
