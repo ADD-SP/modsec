@@ -79,12 +79,14 @@ impl Derivation<'_> {
         match shape {
             0 => root,
             1 => format!("{root}|{}", self.variable()),
-            2 => format!("{root}|!{}", self.variable()),
-            3 => format!("{root}|&{}", self.variable()),
+            // These are the parser's PIPE var, PIPE VAR_EXCLUSION var and
+            // PIPE VAR_COUNT var productions, respectively.
+            2 => format!("{root}|!REQUEST_HEADERS:Bad"),
+            3 => format!("{root}|&ARGS"),
             4 => format!("!{root}"),
             5 => format!("&{root}"),
-            6 => format!("{root}|!REQUEST_HEADERS:Bad"),
-            _ => format!("{root}|&ARGS"),
+            6 => format!("\"{root}|{}\"", self.variable()),
+            _ => format!("'{root}'"),
         }
     }
 
@@ -104,9 +106,9 @@ impl Derivation<'_> {
         };
         let transform = match self.alternative("act/transformation", 4) {
             0 => "t:none",
-            1 => "t:lowercase",
-            2 => "t:urlDecode",
-            _ => "t:trim",
+            1 => "t:lowercase,t:trim",
+            2 => "t:urlDecode,t:lowercase",
+            _ => "t:trim,t:removeNulls",
         };
         let action = match self.alternative("actions_may_quoted", 8) {
             0 => "pass,log",
@@ -127,6 +129,8 @@ impl Derivation<'_> {
         // Transformations are actual nested action nodes in the grammar, not a
         // separately appended rule field.
         let _nested_transformation_node = transform;
+        // Nested action list: `actions_may_quoted -> actions_may_quoted COMMA act`.
+        // Transformations are nodes in this list, not independent decorations.
         (target, op, transform, action)
     }
 }
@@ -204,10 +208,10 @@ fn case(seed: u64, n: u64, mode: &str) -> String {
         "t:none",
         "t:lowercase",
         "t:uppercase",
-        "t:trim",
+        "t:trim,t:removeNulls",
         "t:trimLeft",
         "t:trimRight",
-        "t:urlDecode",
+        "t:urlDecode,t:lowercase",
         "t:urlDecodeUni",
         "t:compressWhitespace",
         "t:removeNulls",
@@ -275,7 +279,7 @@ fn case(seed: u64, n: u64, mode: &str) -> String {
                 "@rx ^/",
                 "@unconditionalMatch",
             ][n as usize % 4],
-            ["t:none", "t:lowercase", "t:trim", "t:none"][n as usize % 4],
+            ["t:none", "t:lowercase", "t:trim,t:removeNulls", "t:none"][n as usize % 4],
             [
                 "pass,log",
                 "setvar:tx.juniper=1,pass",
@@ -322,7 +326,7 @@ fn case(seed: u64, n: u64, mode: &str) -> String {
                 _ => (
                     "ARGS:x".to_string(),
                     "@rx ^hit$",
-                    "t:trim",
+                    "t:trim,t:removeNulls",
                     "deny,status:406,log",
                 ),
             }
@@ -336,7 +340,9 @@ fn case(seed: u64, n: u64, mode: &str) -> String {
     };
     let id = format!("j-{seed:016x}-{n:016x}");
     let transactions = {
-        let target = if var == "ARGS" {
+        let target = if mode == "grammar" {
+            var.as_str()
+        } else if var == "ARGS" {
             "ARGS"
         } else if var == "REQUEST_HEADERS" {
             "REQUEST_HEADERS"
@@ -513,9 +519,9 @@ mod tests {
             "@gt 99",
             "!@streq POST",
             "t:none",
-            "t:lowercase",
-            "t:urlDecode",
-            "t:trim",
+            "t:lowercase,t:trim",
+            "t:urlDecode,t:lowercase",
+            "t:trim,t:removeNulls",
             "pass,log",
         ] {
             assert!(seen.contains(required), "unreached derivation: {required}");
@@ -534,6 +540,25 @@ mod tests {
         for name in ["REQUEST_METHOD", "ARGS", "TX:juniper", "FILES_NAMES"] {
             assert_eq!(fixture_phase(name), 1);
         }
+    }
+
+    #[test]
+    fn derivation_serializes_quoted_piped_excluded_and_counted_targets() {
+        let mut forms = std::collections::BTreeSet::new();
+        for seed in 0..200 {
+            let mut rng = Rng(seed);
+            let mut derivation = Derivation {
+                rng: &mut rng,
+                visits: Vec::new(),
+            };
+            let (target, _, _, _) = derivation.rule();
+            forms.insert(target);
+        }
+        assert!(forms.iter().any(|s| s.starts_with('"')));
+        assert!(forms.iter().any(|s| s.starts_with('\'')));
+        assert!(forms.iter().any(|s| s.contains('|')));
+        assert!(forms.iter().any(|s| s.contains("|!")));
+        assert!(forms.iter().any(|s| s.contains("|&")));
     }
 
     #[test]
