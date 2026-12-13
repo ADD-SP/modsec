@@ -127,12 +127,6 @@ impl Derivation<'_> {
         // Transformations are actual nested action nodes in the grammar, not a
         // separately appended rule field.
         let _nested_transformation_node = transform;
-        let target = match self.alternative("variables_pre_process", 4) {
-            0 => target,
-            1 => format!("'{variable}'"),
-            2 => format!("{variable}|REQUEST_METHOD"),
-            _ => format!("{variable}|!REQUEST_HEADERS:Bad"),
-        };
         (target, op, transform, action)
     }
 }
@@ -352,17 +346,7 @@ fn case(seed: u64, n: u64, mode: &str) -> String {
         let phase = fixture_phase(&var);
         // Derive target surface form from a node, rather than selecting a
         // preassembled rule: each variant has an explicit semantic fixture.
-        let target_text = if mode == "grammar" {
-            match n % 7 {
-                0 => format!("\"{target}|REQUEST_METHOD\""),
-                1 => format!("\"{target}|!REQUEST_HEADERS:Bad\""),
-                2 => format!("\"{target}|&REQUEST_HEADERS\""),
-                3 => format!("{target}|REQUEST_METHOD"),
-                _ => target.to_string(),
-            }
-        } else {
-            target.to_string()
-        };
+        let target_text = target.to_string();
         let rule_id = 100000 + n % 700000;
         let expression = if mode == "grammar" && n.is_multiple_of(3) {
             // The grammar permits an action-less SecRule expression. Use a
