@@ -11,9 +11,11 @@ cargo build --workspace
 cargo test --workspace
 cargo clippy --workspace --all-targets -- -D warnings
 cargo fmt --all -- --check
+cargo deny check
+cargo +nightly llvm-cov --workspace --doctests --summary-only
 ```
 
-The initial `modsec` library is an empty, safe scaffold. It has no third-party dependencies; engine functionality will be added incrementally.
+The initial `modsec` library is an empty, safe scaffold. It has no third-party dependencies; engine functionality will be added incrementally. The crate-level Rustdoc example verifies that a downstream crate can import the library. The dependency policy is configured in `deny.toml`. Coverage uses nightly because doctest coverage is unstable in `cargo-llvm-cov`.
 
 ## 构建与测试（中文）
 
@@ -24,6 +26,8 @@ cargo build --workspace
 cargo test --workspace
 cargo clippy --workspace --all-targets -- -D warnings
 cargo fmt --all -- --check
+cargo deny check
+cargo +nightly llvm-cov --workspace --doctests --summary-only
 ```
 
-当前的 `modsec` 库是一个空的安全代码脚手架，没有第三方依赖；引擎功能将逐步添加。
+当前的 `modsec` 库是一个空的安全代码脚手架，没有第三方依赖；引擎功能将逐步添加。crate 级 Rustdoc 示例用于验证下游 crate 能够导入该库。依赖策略配置在 `deny.toml` 中。由于 `cargo-llvm-cov` 的文档测试覆盖功能尚不稳定，覆盖率命令使用 nightly 工具链。
