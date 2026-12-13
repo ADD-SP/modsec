@@ -103,11 +103,22 @@ fn comparable_view(value: &Value) -> Value {
         .into_iter()
         .flatten()
         .map(|tx| {
-            let phase_count = tx
-                .get("phases")
-                .and_then(Value::as_array)
-                .map(Vec::len)
-                .or_else(|| tx.get("returns").and_then(Value::as_array).map(Vec::len));
+            // Project phase outcomes rather than just their count. The candidate
+            // API returns Result while ModSecurity returns an integer; zero is
+            // the reference adapter's ordinary success value. Preserve nonzero
+            // codes instead of erasing potentially meaningful host outcomes.
+            let phases = if let Some(items) = tx.get("phases").and_then(Value::as_array) {
+                items.iter().map(|phase| {
+                    if phase.get("error").is_some() { json!({"result":"error","error":phase.get("error")}) }
+                    else { json!({"result":phase.get("result")}) }
+                }).collect::<Vec<_>>()
+            } else {
+                tx.get("returns").and_then(Value::as_array).into_iter().flatten().map(|code| {
+                    // Public libmodsecurity returns 1 for a completed phase.
+                    if code.as_i64() == Some(1) { json!({"result":"ok"}) }
+                    else { json!({"result":"return","code":code}) }
+                }).collect()
+            };
             let logs: Vec<Value> = tx
                 .get("logs")
                 .and_then(Value::as_array)
@@ -132,7 +143,7 @@ fn comparable_view(value: &Value) -> Value {
             } else {
                 intervention
             };
-            json!({"phase_count":phase_count,"logs":logs,"intervention":intervention})
+            json!({"phases":phases,"logs":logs,"intervention":intervention})
         })
         .collect();
     json!({
@@ -359,7 +370,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         } else {
             println!(
                 "{}",
-                json!({"v":1,"id":case.id,"status":"equal","verdict":"incomplete","compared":["load","reason","per-transaction phase-count","logs","intervention"]})
+                json!({"v":1,"id":case.id,"status":"equal","verdict":"incomplete","compared":["load","reason","per-phase outcomes","logs","intervention"]})
             );
         }
     }
@@ -391,8 +402,8 @@ mod tests {
                 &json!({"load":"accept","reason":"","transactions":[{"logs":["two"]}]})
             )
         );
-        let reference = json!({"load":"accept","reason":"","transactions":[{"returns":[0,0,0,0,0,0,0],"logs":[],"audit":"{}"}]});
-        let candidate = json!({"load":"accept","reason":"","transactions":[{"phases":[{}, {}, {}, {}, {}, {}, {}],"logs":[],"tx":[],"status":200}]});
+        let reference = json!({"load":"accept","reason":"","transactions":[{"returns":[1,1,1,1,1,1,1],"logs":[],"audit":"{}"}]});
+        let candidate = json!({"load":"accept","reason":"","transactions":[{"phases":[{"result":"ok"}, {"result":"ok"}, {"result":"ok"}, {"result":"ok"}, {"result":"ok"}, {"result":"ok"}, {"result":"ok"}],"logs":[],"tx":[],"status":200}]});
         assert!(!differs(&reference, &candidate));
         assert!(differs(
             &json!({"load":"accept","reason":"","transactions":[{}]}),
@@ -414,7 +425,7 @@ mod tests {
         // return codes; both have seven completed phase boundaries. The
         // callback-only log fields are deliberately outside the shared view.
         let reference = json!({"load":"accept","reason":"","transactions":[{
-            "returns":[0,0,0,0,0,0,0],"logs":[],"audit":"{}"
+            "returns":[1,1,1,1,1,1,1],"logs":[],"audit":"{}"
         }]});
         let candidate = json!({"load":"accept","reason":"","transactions":[{
             "phases":[{"result":"ok"},{"result":"ok"},{"result":"ok"},
@@ -422,6 +433,10 @@ mod tests {
             "logs":[],"tx":[],"status":200,"intervention":"None"
         }]});
         assert!(!differs(&candidate, &reference));
+        let stopped = json!({"load":"accept","reason":"","transactions":[{
+            "returns":[1,1,1,1,1,1,0],"logs":[]
+        }]});
+        assert!(differs(&candidate, &stopped), "phase return outcomes must not collapse to a count");
     }
     #[test]
     fn adapter_errors_and_incomplete_results_fail_closed() {
