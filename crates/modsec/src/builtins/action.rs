@@ -68,6 +68,22 @@ pub fn expand_macros(template: &[u8], resolver: &impl MacroResolver) -> Vec<u8> 
     output
 }
 
+// The reference uses decimal stoi with a zero fallback for absent,
+// nonnumeric or out-of-range input. A trailing byte need not be UTF-8.
+fn integer(input: &[u8]) -> i32 {
+    let input = input.trim_ascii_start();
+    let sign = usize::from(matches!(input.first(), Some(b'+' | b'-')));
+    let end = sign
+        + input[sign..]
+            .iter()
+            .take_while(|b| b.is_ascii_digit())
+            .count();
+    std::str::from_utf8(&input[..end])
+        .ok()
+        .and_then(|s| s.parse::<i32>().ok())
+        .unwrap_or(0)
+}
+
 /// Applies one compiled IR action to transaction effects.
 ///
 /// Macro expansion happens at application time, so TX assignments and
@@ -78,6 +94,26 @@ pub fn apply_action(action: &Action, context: &mut impl ActionContext) -> Action
             let key = expand_macros(key, context);
             let value = expand_macros(value, context);
             context.set_transaction(&key, value);
+            ActionControl::Continue
+        }
+        Action::AdjustTransaction {
+            key,
+            amount,
+            subtract,
+        } => {
+            let delta = integer(&expand_macros(amount, context));
+            let key = expand_macros(key, context);
+            let old = context
+                .resolve_macro(&[b"TX.".as_slice(), &key].concat())
+                .as_deref()
+                .map(integer)
+                .unwrap_or_default();
+            let new = if *subtract {
+                old.wrapping_sub(delta)
+            } else {
+                old.wrapping_add(delta)
+            };
+            context.set_transaction(&key, new.to_string().into_bytes());
             ActionControl::Continue
         }
         Action::UnsetTransaction { key } => {
@@ -241,5 +277,21 @@ mod tests {
         assert!(!context.logging);
         apply_action(&Action::Skip(2), &mut context);
         assert_eq!(context.skipped, 2);
+    }
+
+    #[test]
+    fn setvar_uses_separate_assignment_and_arithmetic_operations() {
+        let input=br#"SecAction "setvar:tx.x,setvar:TX.x=+5abc,msg:'%{TX.x}',setvar:tx.x=-2,msg:'%{TX.x}',setvar:!tx.x""#;
+        let ast = crate::seclang::parse(1, input).unwrap();
+        let plan = crate::compile::lower(&ast).unwrap();
+        let mut context = Context::default();
+        for action in &plan.rules[0].actions {
+            apply_action(action, &mut context);
+        }
+        assert_eq!(context.messages, [b"6".to_vec(), b"4".to_vec()]);
+        assert!(context.values.is_empty());
+        assert_eq!(super::integer(b"2147483648"), 0);
+        assert_eq!(super::integer(b"  -123\xff"), -123);
+        assert_eq!(super::integer(b"n/a"), 0);
     }
 }

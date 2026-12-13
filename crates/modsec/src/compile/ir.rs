@@ -48,6 +48,15 @@ pub struct OperatorCall {
 pub enum Action {
     /// Set a transaction collection value.
     SetTransaction { key: Arc<[u8]>, value: Arc<[u8]> },
+    /// Add or subtract the integer prefix of an expanded operand.
+    AdjustTransaction {
+        /// Unexpanded key.
+        key: Arc<[u8]>,
+        /// Operand excluding the operation marker.
+        amount: Arc<[u8]>,
+        /// True for subtraction.
+        subtract: bool,
+    },
     /// Remove a transaction collection value.
     UnsetTransaction { key: Arc<[u8]> },
     /// Emit a message.

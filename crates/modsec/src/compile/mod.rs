@@ -33,76 +33,179 @@ pub enum CompileErrorKind {
     Phase,
     /// A required identifier or chain member is invalid.
     Chain,
+    /// A top-level SecRule has no nonzero ID.
+    MissingId,
+    /// An earlier top-level SecRule has the same ID.
+    DuplicateId,
+    /// A default action list is invalid or duplicated within the phase.
+    DefaultAction,
 }
 
-/// Lower a parser-produced AST into immutable, source-ordered rule plans.
+impl std::fmt::Display for CompileError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(
+            f,
+            "invalid {:?} at source {} bytes {}..{}",
+            self.kind, self.span.source, self.span.start, self.span.end
+        )
+    }
+}
+
+impl std::error::Error for CompileError {}
+
+#[derive(Default)]
+struct Defaults {
+    runtime: Vec<PlanAction>,
+    disruptive: Vec<PlanAction>,
+    transforms: Vec<Arc<[u8]>>,
+}
+
+fn disruptive(action: &PlanAction) -> bool {
+    match action {
+        PlanAction::Deny { .. } | PlanAction::Pass | PlanAction::Redirect(_) => true,
+        PlanAction::Extension { name, .. } => {
+            name.eq_ignore_ascii_case(b"allow") || name.eq_ignore_ascii_case(b"drop")
+        }
+        _ => false,
+    }
+}
+
+fn is_block(action: &PlanAction) -> bool {
+    matches!(action,PlanAction::Extension{name,..} if name.eq_ignore_ascii_case(b"block"))
+}
+
+// Defaults are per configuration context, not a lexical prefix. A default
+// disruption takes effect through 'block', not merely because a rule matched.
+fn defaults(ast: &RuleSetAst) -> Result<[Defaults; 7], CompileError> {
+    let mut phases: [Defaults; 7] = std::array::from_fn(|_| Defaults::default());
+    for directive in &ast.directives {
+        let DirectiveKind::SecDefaultAction(list) = &directive.kind else {
+            continue;
+        };
+        let fail = CompileError {
+            kind: CompileErrorKind::DefaultAction,
+            span: list.span,
+        };
+        for a in &list.actions {
+            if matches!(
+                a.name.to_ascii_lowercase().as_slice(),
+                b"id" | b"chain" | b"rev" | b"ver" | b"maturity" | b"accuracy"
+            ) || (a.name.eq_ignore_ascii_case(b"t")
+                && a.value
+                    .as_deref()
+                    .is_some_and(|v| v.eq_ignore_ascii_case(b"none")))
+            {
+                return Err(CompileError {
+                    span: a.span,
+                    ..fail
+                });
+            }
+        }
+        let actions = lower_actions(&list.actions, list.span)?;
+        let phase = phase_in(&actions).unwrap_or(Phase::RequestHeaders);
+        let bucket = &mut phases[ir::phase_index(phase)];
+        if !bucket.disruptive.is_empty() {
+            return Err(fail);
+        }
+        bucket.transforms = transformations(&list.actions);
+        for a in actions {
+            if disruptive(&a) {
+                bucket.disruptive.push(a)
+            } else if !matches!(a, PlanAction::Phase(_)) && !is_block(&a) {
+                bucket.runtime.push(a)
+            }
+        }
+        if bucket.disruptive.is_empty() {
+            return Err(fail);
+        }
+    }
+    Ok(phases)
+}
+
+impl Defaults {
+    fn schedule(&self, actions: Vec<PlanAction>) -> Vec<PlanAction> {
+        let mut out = self.runtime.clone();
+        let mut last = None;
+        for item in actions {
+            if is_block(&item) {
+                out.extend_from_slice(&self.disruptive);
+            } else if disruptive(&item) {
+                last = Some(item);
+            } else {
+                out.push(item);
+            }
+        }
+        out.extend(last);
+        out
+    }
+}
+
+/// Lower the syntax tree to immutable, source-ordered rule plans.
 ///
-/// Default actions apply to following rules and actions retain source order.
-/// Directives that require resource resolution (for example includes and
-/// external data files) are deliberately left to the source-loading layer.
+/// The caller resolves resources and consumes configuration directives
+/// before lowering. IDs are unique across phases for top-level SecRules;
+/// neither SecAction nor chain children occupy a rule-ID slot.
 pub fn lower(ast: &RuleSetAst) -> Result<Ruleset, CompileError> {
     let mut result = Ruleset::default();
-    let mut defaults = Vec::<PlanAction>::new();
-    let mut default_phase = Phase::RequestHeaders;
-    let mut defaults_by_phase: Vec<(Phase, Vec<PlanAction>)> = Vec::new();
+    let defaults = defaults(ast)?;
     let mut pending_chain: Option<usize> = None;
-
+    let mut ids = std::collections::BTreeSet::new();
     for directive in &ast.directives {
+        let error = |kind| CompileError {
+            kind,
+            span: directive.span,
+        };
         match &directive.kind {
-            DirectiveKind::SecDefaultAction(list) => {
-                defaults = lower_actions(&list.actions, list.span)?;
-                default_phase = phase_in(&defaults).unwrap_or(default_phase);
-                defaults_by_phase.retain(|(phase, _)| *phase != default_phase);
-                defaults_by_phase.push((default_phase, defaults.clone()));
-            }
+            DirectiveKind::SecDefaultAction(_) => {}
             DirectiveKind::SecRule(rule) => {
                 let explicit = lower_actions(&rule.actions.actions, rule.actions.span)?;
-                let inherited_phase =
-                    pending_chain.and_then(|parent| result.rules.get(parent).map(|r| r.phase));
-                let phase = phase_in(&explicit)
-                    .or(inherited_phase)
-                    .unwrap_or(default_phase);
-                let mut actions = defaults_by_phase
-                    .iter()
-                    .find(|(p, _)| *p == phase)
-                    .map(|(_, a)| a.clone())
-                    .unwrap_or_else(|| defaults.clone());
-                actions.extend(explicit);
-                let chained = rule.chain || actions.iter().any(|a| matches!(a, PlanAction::Chain));
                 let index = result.rules.len();
-                if let Some(parent) = pending_chain.take() {
-                    if result.rules[parent].phase != phase {
-                        return Err(CompileError {
-                            kind: CompileErrorKind::Chain,
-                            span: directive.span,
-                        });
+                let phase = if let Some(parent) = pending_chain.take() {
+                    if explicit.iter().any(disruptive) {
+                        return Err(error(CompileErrorKind::Chain));
                     }
                     result.rules[parent].next_in_chain = Some(index);
+                    result.rules[parent].phase
+                } else {
+                    let id = action_value(&explicit, b"id")
+                        .filter(|v| v.as_ref() != b"0")
+                        .ok_or_else(|| error(CompileErrorKind::MissingId))?;
+                    if !ids.insert(id) {
+                        return Err(error(CompileErrorKind::DuplicateId));
+                    }
+                    phase_in(&explicit).unwrap_or(Phase::RequestHeaders)
+                };
+                if rule.chain || explicit.contains(&PlanAction::Chain) {
+                    pending_chain = Some(index)
                 }
-                let mut plan = lower_rule(rule, index, phase, actions)?;
-                if chained {
-                    pending_chain = Some(index);
+                let default = &defaults[ir::phase_index(phase)];
+                let mut plan = lower_rule(rule, index, phase, default.schedule(explicit));
+                if !rule.actions.actions.iter().any(|a| {
+                    a.name.eq_ignore_ascii_case(b"t")
+                        && a.value
+                            .as_deref()
+                            .is_some_and(|v| v.eq_ignore_ascii_case(b"none"))
+                }) {
+                    plan.transformations
+                        .splice(0..0, default.transforms.iter().cloned());
                 }
-                plan.next_in_chain = None;
                 result.push(plan);
             }
             DirectiveKind::SecAction(list) => {
-                let mut actions = defaults.clone();
-                actions.extend(lower_actions(&list.actions, list.span)?);
-                let phase = phase_in(&actions).unwrap_or(default_phase);
-                let index = result.rules.len();
+                let explicit = lower_actions(&list.actions, list.span)?;
+                let phase = phase_in(&explicit).unwrap_or(Phase::RequestHeaders);
                 result.push(PlanRule {
-                    ordinal: index,
-                    id: action_value(&actions, b"id"),
+                    ordinal: result.rules.len(),
+                    id: action_value(&explicit, b"id"),
                     phase,
                     targets: Vec::new(),
                     operator: OperatorCall {
-                        name: Arc::from(&b"always"[..]),
+                        name: Arc::from(b"always".as_slice()),
                         argument: Arc::from([]),
                         negated: false,
                     },
                     transformations: Vec::new(),
-                    actions,
+                    actions: defaults[ir::phase_index(phase)].schedule(explicit),
                     next_in_chain: None,
                 });
             }
@@ -110,97 +213,44 @@ pub fn lower(ast: &RuleSetAst) -> Result<Ruleset, CompileError> {
                 .markers
                 .push((Arc::from(name.as_slice()), result.rules.len())),
             DirectiveKind::Generic { name, arguments }
-                if name.eq_ignore_ascii_case(b"SecRuleEngine") =>
+                if name.eq_ignore_ascii_case(b"SecRuleEngine") && arguments.len() == 1 =>
             {
-                let value = arguments
-                    .first()
-                    .map(|argument| argument.cooked.as_slice())
-                    .unwrap_or_default();
-                result.engine_mode = if value.eq_ignore_ascii_case(b"On") {
-                    RuleEngineMode::On
-                } else if value.eq_ignore_ascii_case(b"Off") {
-                    RuleEngineMode::Off
-                } else if value.eq_ignore_ascii_case(b"DetectionOnly") {
-                    RuleEngineMode::DetectionOnly
-                } else {
-                    return Err(CompileError {
-                        kind: CompileErrorKind::Directive,
-                        span: directive.span,
-                    });
-                };
+                result.engine_mode = match arguments[0].cooked.to_ascii_lowercase().as_slice() {
+                    b"on" => RuleEngineMode::On,
+                    b"off" => RuleEngineMode::Off,
+                    b"detectiononly" => RuleEngineMode::DetectionOnly,
+                    _ => return Err(error(CompileErrorKind::Directive)),
+                }
             }
-            DirectiveKind::SecRuleUpdateTargetById { .. }
-            | DirectiveKind::SecRuleUpdateActionById { .. }
-            | DirectiveKind::Generic { .. } => {
-                // These directives need ruleset-wide resolution or an explicit resource/extension provider.
-                return Err(CompileError {
-                    kind: CompileErrorKind::Directive,
-                    span: directive.span,
-                });
-            }
+            _ => return Err(error(CompileErrorKind::Directive)),
         }
     }
-    if let Some(index) = pending_chain {
-        let span = ast.directives.last().map_or(Span::new(0, 0, 0), |d| d.span);
-        let _ = index;
-        return Err(CompileError {
-            kind: CompileErrorKind::Chain,
-            span,
-        });
-    }
-    let mut ids: Vec<&[u8]> = Vec::new();
-    for rule in &result.rules {
-        if let Some(id) = &rule.id {
-            if id.is_empty() || ids.iter().any(|seen| seen.eq_ignore_ascii_case(id)) {
-                return Err(CompileError {
-                    kind: CompileErrorKind::Action,
-                    span: ast
-                        .directives
-                        .get(rule.ordinal)
-                        .map_or(Span::new(0, 0, 0), |d| d.span),
-                });
-            }
-            ids.push(id);
-        }
-    }
+    // A chain starter at EOF is accepted by v3; the chain cannot complete.
     Ok(result)
 }
 
-fn lower_rule(
-    rule: &Rule,
-    ordinal: usize,
-    phase: Phase,
-    actions: Vec<PlanAction>,
-) -> Result<PlanRule, CompileError> {
+fn lower_rule(rule: &Rule, ordinal: usize, phase: Phase, actions: Vec<PlanAction>) -> PlanRule {
     let operator = &rule.operator;
-    let operator_name = if operator.name.is_empty() {
+    let name = if operator.name.is_empty() {
         b"rx".as_slice()
     } else {
         operator.name.as_slice()
     };
-    let argument = operator.argument.as_deref().unwrap_or_default();
-    let mut op_arg: Arc<[u8]> = Arc::from(argument);
-    if operator_name.eq_ignore_ascii_case(b"streq")
-        || operator_name.eq_ignore_ascii_case(b"contains")
-    {
-        op_arg = Arc::from(argument);
-    }
-    Ok(PlanRule {
+    PlanRule {
         ordinal,
         id: action_value(&actions, b"id"),
         phase,
         targets: rule.targets.iter().map(lower_target).collect(),
         operator: OperatorCall {
-            name: Arc::from(operator_name),
-            argument: op_arg,
+            name: Arc::from(name),
+            argument: Arc::from(operator.argument.as_deref().unwrap_or_default()),
             negated: operator.negated,
         },
         transformations: transformations(&rule.actions.actions),
         actions,
         next_in_chain: None,
-    })
+    }
 }
-
 fn lower_target(target: &Target) -> PlanTarget {
     PlanTarget {
         variable: Arc::from(target.variable.as_slice()),
@@ -225,6 +275,21 @@ fn lower_actions(actions: &[Action], _span: Span) -> Result<Vec<PlanAction>, Com
                 }
             };
             let name = action.name.as_slice();
+            if name.eq_ignore_ascii_case(b"id") {
+                let id = std::str::from_utf8(value)
+                    .ok()
+                    .and_then(|s| s.parse::<i64>().ok());
+                if !id.is_some_and(|n| {
+                    n >= 0
+                        && n.to_string().as_bytes() == value
+                        && ((n as f64) as i128) == (n as i128)
+                }) {
+                    return Err(CompileError {
+                        kind: CompileErrorKind::Action,
+                        span: action.span,
+                    });
+                }
+            }
             if name.eq_ignore_ascii_case(b"t")
                 || name.eq_ignore_ascii_case(b"rev")
                 || name.eq_ignore_ascii_case(b"severity")
@@ -249,14 +314,14 @@ fn lower_actions(actions: &[Action], _span: Span) -> Result<Vec<PlanAction>, Com
                 PlanAction::Log
             } else if name.eq_ignore_ascii_case(b"nolog") {
                 PlanAction::NoLog
-            } else if name.eq_ignore_ascii_case(b"deny") || name.eq_ignore_ascii_case(b"block") {
+            } else if name.eq_ignore_ascii_case(b"deny") {
                 PlanAction::Deny { status: None }
             } else if name.eq_ignore_ascii_case(b"status") {
                 needs_value()?;
                 let status = std::str::from_utf8(value)
                     .ok()
                     .and_then(|s| s.parse::<u16>().ok())
-                    .filter(|s| (100..=599).contains(s))
+                    .filter(|_| value.iter().all(u8::is_ascii_digit))
                     .ok_or(CompileError {
                         kind: CompileErrorKind::Action,
                         span: action.span,
@@ -296,43 +361,49 @@ fn lower_actions(actions: &[Action], _span: Span) -> Result<Vec<PlanAction>, Com
 }
 
 fn lower_setvar(value: &[u8], span: Span) -> Result<PlanAction, CompileError> {
-    let unset = value.first() == Some(&b'!');
-    let value = if unset { &value[1..] } else { value };
-    let separator = value
-        .iter()
-        .position(|byte| *byte == b'=')
-        .ok_or(CompileError {
-            kind: CompileErrorKind::Action,
-            span,
-        })?;
-    let (key, rhs) = value.split_at(separator);
-    let value = &rhs[1..];
-    let key = key.strip_prefix(b"tx.").unwrap_or(key);
-    if key.is_empty() {
-        return Err(CompileError {
-            kind: CompileErrorKind::Action,
-            span,
-        });
-    }
-    if unset || value.is_empty() {
-        return Ok(PlanAction::UnsetTransaction {
-            key: Arc::from(key),
-        });
-    }
-    let (key, value) = if matches!(value.first(), Some(b'+' | b'-')) {
-        let mut compound_key = key.to_vec();
-        compound_key.push(b' ');
-        compound_key.push(value[0]);
-        (compound_key, &value[1..])
-    } else {
-        (key.to_vec(), value)
+    let error = CompileError {
+        kind: CompileErrorKind::Action,
+        span,
     };
-    Ok(PlanAction::SetTransaction {
-        key: Arc::from(key),
-        value: Arc::from(value),
+    let unset = value.starts_with(b"!");
+    let expression = value.strip_prefix(b"!").unwrap_or(value);
+    let mut parts = expression.splitn(2, |b| *b == b'=');
+    let name = parts.next().unwrap_or_default();
+    let rhs = parts.next();
+    if name.is_empty() || (unset && rhs.is_some()) || matches!(rhs, Some(b"" | b"+" | b"-")) {
+        return Err(error);
+    }
+    let key = if name.len() >= 3
+        && name[..2].eq_ignore_ascii_case(b"tx")
+        && matches!(name[2], b'.' | b':')
+    {
+        &name[3..]
+    } else {
+        // Non-TX destinations retain their namespace for collection dispatch.
+        name
+    };
+    if key.is_empty() {
+        return Err(error);
+    }
+    let key = Arc::from(key);
+    if unset {
+        return Ok(PlanAction::UnsetTransaction { key });
+    }
+    let value = rhs.unwrap_or(b"1");
+    // The operation is decided at load time. A macro whose *result* starts
+    // with a sign is a string assignment, never arithmetic.
+    Ok(match value {
+        [sign @ (b'+' | b'-'), amount @ ..] => PlanAction::AdjustTransaction {
+            key,
+            amount: Arc::from(amount),
+            subtract: *sign == b'-',
+        },
+        _ => PlanAction::SetTransaction {
+            key,
+            value: Arc::from(value),
+        },
     })
 }
-
 fn transformations(actions: &[Action]) -> Vec<Arc<[u8]>> {
     let mut result = Vec::new();
     for action in actions {
@@ -351,7 +422,7 @@ fn transformations(actions: &[Action]) -> Vec<Arc<[u8]>> {
 }
 
 fn action_value(actions: &[PlanAction], name: &[u8]) -> Option<Arc<[u8]>> {
-    actions.iter().find_map(|action| match action {
+    actions.iter().rev().find_map(|action| match action {
         PlanAction::Extension {
             name: found,
             argument,
@@ -361,7 +432,7 @@ fn action_value(actions: &[PlanAction], name: &[u8]) -> Option<Arc<[u8]>> {
 }
 
 fn phase_in(actions: &[PlanAction]) -> Option<Phase> {
-    actions.iter().find_map(|action| {
+    actions.iter().rev().find_map(|action| {
         if let PlanAction::Phase(phase) = action {
             Some(*phase)
         } else {
@@ -371,24 +442,24 @@ fn phase_in(actions: &[PlanAction]) -> Option<Phase> {
 }
 
 fn parse_phase(value: &[u8]) -> Option<Phase> {
-    if value.eq_ignore_ascii_case(b"1")
-        || value.eq_ignore_ascii_case(b"request")
-        || value.eq_ignore_ascii_case(b"requestheaders")
-    {
-        Some(Phase::RequestHeaders)
-    } else if value.eq_ignore_ascii_case(b"2") || value.eq_ignore_ascii_case(b"requestbody") {
-        Some(Phase::RequestBody)
-    } else if value.eq_ignore_ascii_case(b"3") || value.eq_ignore_ascii_case(b"responseheaders") {
-        Some(Phase::ResponseHeaders)
-    } else if value.eq_ignore_ascii_case(b"4") || value.eq_ignore_ascii_case(b"responsebody") {
-        Some(Phase::ResponseBody)
-    } else if value.eq_ignore_ascii_case(b"5") || value.eq_ignore_ascii_case(b"logging") {
-        Some(Phase::Logging)
-    } else {
-        None
+    match value.to_ascii_lowercase().as_slice() {
+        b"request" => Some(Phase::RequestBody),
+        b"response" => Some(Phase::ResponseBody),
+        b"logging" => Some(Phase::Logging),
+        _ if value.iter().all(u8::is_ascii_digit) => {
+            match std::str::from_utf8(value).ok()?.parse::<u8>().ok()? {
+                0 => Some(Phase::Connection),
+                1 => Some(Phase::RequestHeaders),
+                2 => Some(Phase::RequestBody),
+                3 => Some(Phase::ResponseHeaders),
+                4 => Some(Phase::ResponseBody),
+                5 => Some(Phase::Logging),
+                _ => None,
+            }
+        }
+        _ => None,
     }
 }
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -435,20 +506,26 @@ mod tests {
             directives: vec![
                 Directive {
                     kind: DirectiveKind::SecDefaultAction(ActionList {
-                        actions: vec![action(b"phase", Some(b"2"), 1), action(b"log", None, 2)],
+                        actions: vec![
+                            action(b"phase", Some(b"2"), 1),
+                            action(b"log", None, 2),
+                            action(b"pass", None, 2),
+                        ],
                         span: span(1),
                     }),
                     span: span(1),
                 },
                 rule(
                     vec![
+                        action(b"id", Some(b"10"), 3),
+                        action(b"phase", Some(b"request"), 3),
                         action(b"setvar", Some(b"tx.flag=1"), 3),
                         action(b"chain", None, 4),
                     ],
                     true,
                     3,
                 ),
-                rule(vec![action(b"deny", None, 5)], false, 5),
+                rule(vec![action(b"nolog", None, 5)], false, 5),
             ],
         };
         let plan = lower(&ast).expect("valid AST");
@@ -457,33 +534,127 @@ mod tests {
         assert_eq!(plan.rules[1].phase, Phase::RequestBody);
         assert_eq!(plan.rules[0].targets[0].key.as_deref(), Some(&b"x"[..]));
         assert!(matches!(
-            plan.rules[0].actions[2],
+            plan.rules[0].actions[3],
             PlanAction::SetTransaction { .. }
         ));
         assert!(matches!(
             plan.rules[1].actions.last(),
-            Some(PlanAction::Deny { .. })
+            Some(PlanAction::NoLog)
         ));
     }
 
-    #[test]
-    fn rejects_missing_chain_member_and_invalid_action_value() {
-        let orphan = RuleSetAst {
-            directives: vec![rule(vec![action(b"chain", None, 8)], true, 8)],
-        };
-        assert_eq!(
-            lower(&orphan).expect_err("orphan chain").kind,
-            CompileErrorKind::Chain
-        );
-        let bad_status = RuleSetAst {
-            directives: vec![rule(vec![action(b"status", Some(b"700"), 9)], false, 9)],
-        };
-        assert_eq!(
-            lower(&bad_status).expect_err("invalid HTTP status").kind,
-            CompileErrorKind::Action
-        );
+    fn compile(bytes: &[u8]) -> Result<Ruleset, CompileError> {
+        lower(&crate::seclang::parse(1, bytes).unwrap())
     }
 
+    #[test]
+    fn id_validation_distinguishes_rule_kinds_and_points_at_duplicate() {
+        for rule in [b"SecRule ARGS x".as_slice(), br#"SecRule ARGS x "id:0""#] {
+            assert_eq!(compile(rule).unwrap_err().kind, CompileErrorKind::MissingId);
+        }
+        let source =
+            b"SecMarker m\nSecRule ARGS x id:1\nSecAction id:1\nSecRule ARGS y \"phase:2,id:1\"";
+        let err = compile(source).unwrap_err();
+        assert_eq!(err.kind, CompileErrorKind::DuplicateId);
+        assert!(source[err.span.start..].starts_with(b"SecRule ARGS y"));
+        assert!(compile(b"SecAction id:1\nSecAction id:1\nSecRule ARGS x id:1").is_ok());
+        for value in ["01", "-1", "9007199254740993", "notanid"] {
+            let rule = format!("SecRule ARGS x id:{value}");
+            assert_eq!(
+                compile(rule.as_bytes()).unwrap_err().kind,
+                CompileErrorKind::Action
+            );
+        }
+    }
+
+    #[test]
+    fn chain_child_inherits_phase_and_cannot_disrupt() {
+        let rules = compile(
+            br#"SecRule ARGS x "id:1,phase:1,chain"
+SecRule ARGS y "phase:3,chain"
+SecRule ARGS z "log""#,
+        )
+        .unwrap();
+        assert_eq!(rules.phases[2], [0]);
+        assert!(rules.rules.iter().all(|r| r.phase == Phase::RequestHeaders));
+        for action in ["deny", "pass", "redirect:/there"] {
+            let input = format!("SecRule ARGS x \"id:1,chain\"\nSecRule ARGS y \"{action}\"");
+            assert_eq!(
+                compile(input.as_bytes()).unwrap_err().kind,
+                CompileErrorKind::Chain
+            );
+        }
+        let incomplete = compile(br#"SecRule ARGS x "id:1,chain""#).unwrap();
+        assert!(incomplete.rules[0].next_in_chain.is_none());
+        assert!(incomplete.rules[0].actions.contains(&PlanAction::Chain));
+    }
+
+    #[test]
+    fn phase_defaults_apply_to_block_not_pass_and_none_resets_transforms() {
+        let rules = compile(
+            br#"SecDefaultAction "phase:2,log,deny,t:lowercase"
+SecRule ARGS x "id:1,phase:request,block"
+SecRule ARGS y "id:2,phase:2,t:none,pass"
+SecRule ARGS z "id:3""#,
+        )
+        .unwrap();
+        assert_eq!(rules.rules[0].phase, Phase::RequestBody);
+        assert_eq!(rules.rules[0].transformations[0].as_ref(), b"lowercase");
+        assert!(
+            rules.rules[0]
+                .actions
+                .contains(&PlanAction::Deny { status: None })
+        );
+        assert!(rules.rules[1].actions.contains(&PlanAction::Log));
+        assert!(
+            !rules.rules[1]
+                .actions
+                .contains(&PlanAction::Deny { status: None })
+        );
+        assert!(rules.rules[1].transformations.is_empty());
+        assert_eq!(rules.rules[2].phase, Phase::RequestHeaders);
+        assert!(!rules.rules[2].actions.contains(&PlanAction::Log));
+        assert_eq!(parse_phase(b"0"), Some(Phase::Connection));
+        assert_eq!(parse_phase(b"Response"), Some(Phase::ResponseBody));
+        assert_eq!(parse_phase(b"LOGGING"), Some(Phase::Logging));
+        assert_eq!(parse_phase(b"requestbody"), None);
+    }
+
+    #[test]
+    fn malformed_default_and_action_policies() {
+        for list in [
+            "log",
+            "block",
+            "phase:2,pass,t:none",
+            "id:1,pass",
+            "chain,deny",
+        ] {
+            let rule = format!("SecDefaultAction \"{list}\"");
+            assert_eq!(
+                compile(rule.as_bytes()).unwrap_err().kind,
+                CompileErrorKind::DefaultAction
+            );
+        }
+        assert_eq!(
+            compile(b"SecDefaultAction pass\nSecDefaultAction deny")
+                .unwrap_err()
+                .kind,
+            CompileErrorKind::DefaultAction
+        );
+        assert_eq!(
+            compile(b"SecAction phase:6").unwrap_err().kind,
+            CompileErrorKind::Phase
+        );
+        for a in ["status:bad", "setvar:!tx.x=a", "setvar:tx.x=", "setvar:tx."] {
+            let rule = format!("SecAction {a}");
+            assert_eq!(
+                compile(rule.as_bytes()).unwrap_err().kind,
+                CompileErrorKind::Action
+            );
+        }
+        let ok = compile(b"SecAction status:700").unwrap();
+        assert!(ok.rules[0].actions.contains(&PlanAction::Status(700)));
+    }
     #[test]
     fn transformations_are_case_insensitive_and_none_resets_prior_steps() {
         let parsed = vec![
@@ -502,7 +673,14 @@ mod tests {
     fn status_does_not_imply_deny_and_engine_mode_is_ruleset_wide() {
         let ast = RuleSetAst {
             directives: vec![
-                rule(vec![action(b"status", Some(b"403"), 1)], false, 1),
+                rule(
+                    vec![
+                        action(b"id", Some(b"7"), 1),
+                        action(b"status", Some(b"403"), 1),
+                    ],
+                    false,
+                    1,
+                ),
                 Directive {
                     kind: DirectiveKind::Generic {
                         name: b"SecRuleEngine".to_vec(),
