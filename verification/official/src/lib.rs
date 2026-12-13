@@ -109,6 +109,22 @@ pub struct PairedResult<T> {
     pub assertion: AssertionResult,
 }
 
+/// Join reference and candidate observations to the same stable source key.
+/// Missing sides remain absent and can never be mistaken for a successful assertion.
+pub fn join_observations<K: Ord + Clone, V>(
+    reference: impl IntoIterator<Item = (K, V)>,
+    candidate: impl IntoIterator<Item = (K, V)>,
+) -> std::collections::BTreeMap<K, (Option<V>, Option<V>)> {
+    let mut joined = std::collections::BTreeMap::new();
+    for (key, value) in reference {
+        joined.entry(key).or_insert((None, None)).0 = Some(value);
+    }
+    for (key, value) in candidate {
+        joined.entry(key).or_insert((None, None)).1 = Some(value);
+    }
+    joined
+}
+
 /// Identity and verbatim source material kept outside case-v1 input records.
 ///
 /// The official harness parses JSON before constructing tests. Store the source
@@ -235,5 +251,13 @@ mod tests {
         assert_eq!(source.raw_input, br#"{"input":"x"}"#);
         assert_eq!(source.raw_expectation, br#"{"ret":1}"#);
         assert_eq!(source.id, "case-1");
+    }
+
+    #[test]
+    fn joins_both_sides_by_source_key_without_losing_missing_rows() {
+        let joined = join_observations([("a", 1), ("b", 2)], [("a", 3), ("c", 4)]);
+        assert_eq!(joined.get("a"), Some(&(Some(1), Some(3))));
+        assert_eq!(joined.get("b"), Some(&(Some(2), None)));
+        assert_eq!(joined.get("c"), Some(&(None, Some(4))));
     }
 }
