@@ -15,3 +15,9 @@ Implemented: JSONL driver, fail-closed version/basic shape checks, raw-input and
 ## Development
 
 From this directory: `cargo test --workspace`, `cargo clippy --workspace --all-targets -- -D warnings`, and `cargo +nightly fmt --all -- --check`. Keep Cargo.lock committed. Record index.crates.io `pubtime` for every lockfile package and demonstrate each is older than 336 hours before accepting dependency changes.
+
+## Dependency-age audit (2026-12-13)
+
+Every registry package in `Cargo.lock` was checked against its exact `index.crates.io` sparse-index record (`pubtime`). All exceed 336 hours. Lockfile packages and release timestamps are: itoa 1.0.19 (2026-11-09), memchr 2.7.6 (2025-09-25), proc-macro2 1.0.107 (2026-07-19), quote 1.0.47 (2026-07-19), ryu 1.0.23 (2026-02-08), serde 1.0.220 (2025-09-13), serde_core 1.0.220 (2025-09-13), serde_derive 1.0.220 (2025-09-13), serde_json 1.0.145 (2025-09-14), syn 2.0.119 (2026-07-15), unicode-ident 1.0.27 (2026-10-12). Minimum age was over 833 hours.
+
+`tests/live-reference.sh` tests batch/discrepancy/reduction plumbing with a synthetic candidate, not compatibility.

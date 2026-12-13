@@ -15,3 +15,9 @@ Opal 是隔离的验证工作区；生产 crate 不得依赖它。当前 Rust �
 ## 开发
 
 在本目录执行：`cargo test --workspace`、`cargo clippy --workspace --all-targets -- -D warnings`、`cargo +nightly fmt --all -- --check`。提交 Cargo.lock。依赖变更时，记录每个锁定包在 index.crates.io 的 `pubtime`，并证明其发布时间超过 336 小时。
+
+## 依赖发布时间审计（2026-12-13）
+
+已逐一将 `Cargo.lock` 中每个 registry crate 与 `index.crates.io` 稀疏索引中的精确 `pubtime` 核对，全部超过 336 小时。锁定包及发布时间：itoa 1.0.19（2026-11-09）、memchr 2.7.6（2025-09-25）、proc-macro2 1.0.107（2026-07-19）、quote 1.0.47（2026-07-19）、ryu 1.0.23（2026-02-08）、serde 1.0.220（2025-09-13）、serde_core 1.0.220（2025-09-13）、serde_derive 1.0.220（2025-09-13）、serde_json 1.0.145（2025-09-14）、syn 2.0.119（2026-07-15）、unicode-ident 1.0.27（2026-10-12）。最小包龄超过 833 小时。
+
+`tests/live-reference.sh` 使用合成候选端测试批处理、差异发现和缩减流程，不是兼容性验证。
