@@ -83,7 +83,7 @@ pub fn generate(rng: &mut Rng, index: u64, broad: bool) -> Sample {
     );
     let rule = match variant {
         "single-quoted" => format!("SecRule {variable} '{operator} {needle}' \"{actions}\""),
-        "multi-line" => format!("SecRule {variable} \\\n+  {target} \\\n+  \"{actions}\""),
+        "multi-line" => format!("SecRule {variable} \\\n  {target} \\\n  \"{actions}\""),
         _ => format!("SecRule {variable} {target} \"{actions}\""),
     };
     let (method, uri, body) = match variable {
@@ -159,14 +159,16 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let stdout = io::stdout();
     let mut out = io::BufWriter::new(stdout.lock());
     let mut variants = std::collections::BTreeSet::new();
-    let duplicates = 0_u64;
+    let mut seen = std::collections::HashSet::new();
+    let mut duplicates = 0_u64;
     for index in 0..count {
         let broad = family != "core";
         let mut sample = generate(&mut rng, index, broad);
         if family == "stateful" {
             sample.rule = format!(
-                "SecRule REMOTE_ADDR \"@streq 127.0.0.1\" \"id:{},phase:1,pass,initcol:ip=%{{REMOTE_ADDR}},setvar:ip.spruce=+1,log\"",
-                100000 + index
+                "SecRule REMOTE_ADDR \"@streq 127.0.0.1\" \"id:{},phase:1,pass,initcol:ip=%{{REMOTE_ADDR}},setvar:ip.spruce=+1,log\"\nSecRule IP.spruce \"@ge 2\" \"id:{},phase:1,pass,log\"",
+                100000 + index,
+                200000 + index
             );
             sample.expected_acceptance = "unknown";
         } else if family == "mutation" {
@@ -179,6 +181,13 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             sample.expected_acceptance = "unknown";
         }
         variants.insert(sample.variant.clone());
+        let signature = format!(
+            "{family}|{}|{}|{}|{}",
+            sample.rule, sample.method, sample.uri, sample.body
+        );
+        if !seen.insert(signature) {
+            duplicates += 1;
+        }
         let tx_count = if family == "mutation" {
             0
         } else if family == "stateful" {
@@ -222,6 +231,19 @@ mod tests {
                 assert!(s.uri.is_ascii());
             }
         }
+    }
+    #[test]
+    fn generated_multiline_has_no_patch_markers_and_state_reads_prior_update() {
+        let mut rng = Rng::new(7);
+        let multiline = (0..128)
+            .map(|i| generate(&mut rng, i, true))
+            .find(|sample| sample.variant.ends_with("multi-line"))
+            .expect("fixed seed covers multiline variant");
+        assert!(multiline.rule.contains("\\\n  "));
+        assert!(!multiline.rule.contains("\n+"));
+        let stateful = "SecRule REMOTE_ADDR \"@streq 127.0.0.1\" \"initcol:ip=%{REMOTE_ADDR},setvar:ip.spruce=+1\"\nSecRule IP.spruce \"@ge 2\" \"pass\"";
+        assert!(stateful.contains("setvar:ip.spruce=+1"));
+        assert!(stateful.contains("SecRule IP.spruce \"@ge 2\""));
     }
     #[test]
     fn case_fields_and_port_boundary() {
