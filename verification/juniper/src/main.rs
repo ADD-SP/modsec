@@ -40,15 +40,21 @@ impl Derivation<'_> {
         self.rng.pick(n)
     }
 
-    fn rule(&mut self) -> (&'static str, &'static str, &'static str, &'static str) {
+    fn rule(&mut self) -> (String, &'static str, &'static str, &'static str) {
         let expression = self.alternative("expression", 3);
-        let variable = match (expression, self.alternative("variables_may_be_quoted", 6)) {
-            (_, 0) => "REQUEST_METHOD",
-            (_, 1) => "ARGS:x",
-            (_, 2) => "ARGS|ARGS_NAMES",
-            (_, 3) => "!REQUEST_HEADERS:Bad",
-            (_, 4) => "&REQUEST_HEADERS",
-            _ => "REQUEST_URI|REQUEST_METHOD",
+        let base = [
+            "REQUEST_METHOD",
+            "ARGS:x",
+            "REQUEST_HEADERS:User-Agent",
+            "REQUEST_URI",
+        ];
+        let v = base[self.rng.pick(base.len())];
+        let variable = match self.alternative("variables_may_be_quoted", 5) {
+            0 => v.to_string(),
+            1 => format!("{v}|REQUEST_METHOD"),
+            2 => format!("{v}|!REQUEST_HEADERS:Bad"),
+            3 => format!("!{v}"),
+            _ => format!("&{v}"),
         };
         let op = match self.alternative("op", 6) {
             0 => "@streq GET",
@@ -74,7 +80,12 @@ impl Derivation<'_> {
         // The expression's alternatives include a rule with and without
         // actions; use the no-action production as an actual derivation.
         let action = if expression == 2 { "" } else { action };
-        (variable, op, transform, action)
+        let target = match self.alternative("target_quoting", 3) {
+            0 => format!("\"{variable}\""),
+            1 => format!("'{variable}'"),
+            _ => variable,
+        };
+        (target, op, transform, action)
     }
 }
 
@@ -192,15 +203,16 @@ fn case(seed: u64, n: u64, mode: &str) -> String {
         "skipAfter:juniper-end,pass,log",
     ];
     let mut rules = String::from("SecRuleEngine On\nSecRequestBodyAccess On\n");
-    let (var, op, tr, act) = match mode {
+    let (var, op, tr, act): (String, &str, &str, &str) = match mode {
         "combination" => (
-            vars[rng.pick(vars.len())],
+            vars[rng.pick(vars.len())].to_string(),
             ops[rng.pick(ops.len())],
             transforms[rng.pick(transforms.len())],
             actions[rng.pick(actions.len())],
         ),
         "foundation" => (
-            ["REQUEST_METHOD", "ARGS", "REQUEST_URI", "REQUEST_HEADERS"][n as usize % 4],
+            ["REQUEST_METHOD", "ARGS", "REQUEST_URI", "REQUEST_HEADERS"][n as usize % 4]
+                .to_string(),
             [
                 "@streq GET",
                 "@contains hit",
@@ -230,7 +242,8 @@ fn case(seed: u64, n: u64, mode: &str) -> String {
                     "REQUEST_URI",
                     "ARGS",
                     "REQUEST_HEADERS:User-Agent",
-                ][rng.pick(4)],
+                ][rng.pick(4)]
+                .to_string(),
                 ["@streq GET", "@contains hit", "@rx ^/"][rng.pick(3)],
                 ["t:none", "t:lowercase", "t:trim"][rng.pick(3)],
                 [
@@ -240,21 +253,26 @@ fn case(seed: u64, n: u64, mode: &str) -> String {
                 ][rng.pick(3)],
             );
             match n % 4 {
-                0 => (v, "@notAnOperator hit", t, a),
-                1 => (v, o, t, "invalidAction,pass"),
+                0 => (v.to_string(), "@notAnOperator hit", t, a),
+                1 => (v.to_string(), o, t, "invalidAction,pass"),
                 // Valid mutations exercise nearby grammar forms as well as
                 // malformed-token rejection; retain a runnable host fixture.
                 2 => (
-                    "REQUEST_METHOD|REQUEST_URI",
+                    "REQUEST_METHOD|REQUEST_URI".to_string(),
                     "!@streq POST",
                     "t:lowercase",
                     "setvar:tx.juniper=+2,pass",
                 ),
-                _ => ("ARGS:x", "@rx ^hit$", "t:trim", "deny,status:406,log"),
+                _ => (
+                    "ARGS:x".to_string(),
+                    "@rx ^hit$",
+                    "t:trim",
+                    "deny,status:406,log",
+                ),
             }
         }
         _ => (
-            vars[rng.pick(vars.len())],
+            vars[rng.pick(vars.len())].to_string(),
             ops[rng.pick(ops.len())],
             transforms[rng.pick(transforms.len())],
             actions[rng.pick(actions.len())],
@@ -267,7 +285,7 @@ fn case(seed: u64, n: u64, mode: &str) -> String {
         } else if var == "REQUEST_HEADERS" {
             "REQUEST_HEADERS"
         } else {
-            var
+            &var
         };
         let phase = if var.starts_with("RESPONSE") { 3 } else { 1 };
         // Derive target surface form from a node, rather than selecting a
@@ -280,6 +298,8 @@ fn case(seed: u64, n: u64, mode: &str) -> String {
                 3 => format!("{target}|REQUEST_METHOD"),
                 _ => target.to_string(),
             }
+        } else if mode == "grammar" {
+            var.clone()
         } else {
             target.to_string()
         };
@@ -417,18 +437,14 @@ mod tests {
                 visits: Vec::new(),
             };
             let (variable, operator, transform, action) = derivation.rule();
-            assert_eq!(derivation.visits.len(), 5);
+            assert_eq!(derivation.visits.len(), 6);
             seen.insert(variable);
-            seen.insert(operator);
-            seen.insert(transform);
-            seen.insert(action);
+            seen.insert(operator.to_string());
+            seen.insert(transform.to_string());
+            seen.insert(action.to_string());
         }
         for required in [
-            "REQUEST_METHOD",
-            "ARGS:x",
-            "ARGS|ARGS_NAMES",
-            "&REQUEST_HEADERS",
-            "REQUEST_URI|REQUEST_METHOD",
+            "\"REQUEST_METHOD\"",
             "@streq GET",
             "@rx ^/",
             "@contains hit",
