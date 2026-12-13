@@ -466,9 +466,17 @@ fn case(seed: u64, n: u64, mode: &str) -> String {
             ));
         }
         if mode == "grammar" && n.is_multiple_of(5) {
-            // A quoted macro in an action value exercises run_time_string
-            // without relying on network or filesystem side effects.
-            rules.push_str(&format!("SecRule TX.juniper \"@streq %{{TX.juniper}}\" \"id:{},phase:5,pass,log,msg:'value %{{TX.juniper}}'\"\n", rule_id + 2));
+            // Derive a run_time_string variable production, then use the same
+            // node in the operator argument and message; no external effects.
+            let (source, runtime_variable) = match rng.pick(3) {
+                0 => ("TX.juniper", "TX.juniper"),
+                1 => ("MATCHED_VAR", "MATCHED_VAR"),
+                _ => ("REQUEST_METHOD", "REQUEST_METHOD"),
+            };
+            rules.push_str(&format!(
+                "SecRule {source} \"@streq %{{{runtime_variable}}}\" \"id:{},phase:5,pass,log,msg:'value %{{{runtime_variable}}}'\"\n",
+                rule_id + 2
+            ));
         }
         if n.is_multiple_of(4) {
             // Derive a two-node chain from the official `SecRule ... chain`
@@ -757,6 +765,20 @@ mod tests {
             let output = case(17, index, "grammar");
             assert!(output.contains("SecAction"));
         }
+    }
+
+    #[test]
+    fn runtime_string_macros_are_selected_from_variable_nodes() {
+        let mut macros = std::collections::BTreeSet::new();
+        for index in (0..3_000).step_by(5) {
+            let output = case(29, index, "grammar");
+            for variable in ["TX.juniper", "MATCHED_VAR", "REQUEST_METHOD"] {
+                if output.contains(&format!("%{{{variable}}}")) {
+                    macros.insert(variable);
+                }
+            }
+        }
+        assert_eq!(macros.len(), 3);
     }
 
     #[test]
