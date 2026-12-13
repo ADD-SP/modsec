@@ -266,7 +266,25 @@ fn main() {
             let result = run_reference_unit(executable, &line);
             match result {
                 Ok(record) => println!("{record}"),
-                Err(error) => eprintln!("reference unit: {error}"),
+                Err(error) => {
+                    eprintln!("reference unit: {error}");
+                    // Preserve a row for every source case, even when process
+                    // startup or its wire response fails. This is an explicit
+                    // failed observation, never a silently dropped test.
+                    if let Ok(mut record) = serde_json::from_str::<Value>(&line) {
+                        let observation = json!({
+                            "errors": [{"display": error}],
+                            "provenance": {"executor": "unit_reference", "transport_error": true},
+                            "status": "execution_error"
+                        });
+                        if ingest(&mut record, "reference", &observation).is_ok() {
+                            if let Some(slot) = record.get_mut("ledger").and_then(|x| x.get_mut("reference")) {
+                                slot["status"] = json!("execution_error");
+                            }
+                            println!("{record}");
+                        }
+                    }
+                }
             }
         }
         return;
