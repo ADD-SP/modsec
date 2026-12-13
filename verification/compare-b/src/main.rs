@@ -1,4 +1,9 @@
-use std::{collections::HashMap, env, fs, process::ExitCode};
+use std::{
+    collections::{HashMap, HashSet},
+    env, fs,
+    io::Write,
+    process::ExitCode,
+};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 struct Token {
@@ -44,6 +49,7 @@ fn unhex(s: &str) -> Result<Vec<u8>, String> {
 fn parse(path: &str) -> Result<Vec<(String, Case)>, String> {
     let input = fs::read_to_string(path).map_err(|e| format!("{path}: {e}"))?;
     let mut cases: Vec<(String, Case)> = Vec::new();
+    let mut case_ids = HashSet::new();
     for (ln, raw) in input.lines().enumerate() {
         if raw.is_empty() || raw.starts_with('#') {
             continue;
@@ -51,7 +57,7 @@ fn parse(path: &str) -> Result<Vec<(String, Case)>, String> {
         let f: Vec<_> = raw.split('\t').collect();
         match f.as_slice() {
             ["case", id, state] if ["complete", "incomplete", "fault"].contains(state) => {
-                if cases.iter().any(|(key, _)| key == id) {
+                if !case_ids.insert(*id) {
                     return Err(format!("{path}:{} duplicate case {id:?}", ln + 1));
                 }
                 cases.push((
@@ -120,7 +126,12 @@ fn parse(path: &str) -> Result<Vec<(String, Case)>, String> {
     }
     Ok(cases)
 }
-fn run(a: &str, b: &str, evidence: Option<&str>) -> Result<u8, String> {
+fn run_with_output(
+    a: &str,
+    b: &str,
+    evidence: Option<&str>,
+    output: &mut impl Write,
+) -> Result<u8, String> {
     let left = parse(a)?;
     let right = parse(b)?;
     // Index once: batches may contain millions of cases, so repeated linear
@@ -138,38 +149,47 @@ fn run(a: &str, b: &str, evidence: Option<&str>) -> Result<u8, String> {
     let mut indeterminate = false;
     for (id, l) in &left {
         let Some(r) = right_by_id.get(id.as_str()) else {
-            println!("{id}: DIFFERENCE (missing on right)");
+            writeln!(output, "{id}: DIFFERENCE (missing on right)").map_err(|e| e.to_string())?;
             diff = true;
             continue;
         };
         if l.state != "complete" || r.state != "complete" {
-            println!("{id}: INDETERMINATE left={} right={}", l.state, r.state);
+            writeln!(
+                output,
+                "{id}: INDETERMINATE left={} right={}",
+                l.state, r.state
+            )
+            .map_err(|e| e.to_string())?;
             indeterminate = true;
             continue;
         }
         if l.tokens != r.tokens {
-            println!(
+            writeln!(
+                output,
                 "{id}: TOKEN_DIFFERENCE left={} right={}",
                 l.tokens.len(),
                 r.tokens.len()
-            );
+            )
+            .map_err(|e| e.to_string())?;
             diff = true;
         }
         if l.diagnostics != r.diagnostics {
-            println!(
+            writeln!(
+                output,
                 "{id}: DIAGNOSTIC_DIFFERENCE left={} right={}",
                 l.diagnostics.len(),
                 r.diagnostics.len()
-            );
+            )
+            .map_err(|e| e.to_string())?;
             diff = true;
         }
         if l.tokens == r.tokens && l.diagnostics == r.diagnostics {
-            println!("{id}: EQUAL");
+            writeln!(output, "{id}: EQUAL").map_err(|e| e.to_string())?;
         }
     }
     for (id, _) in &right {
         if !left_ids.contains(id.as_str()) {
-            println!("{id}: DIFFERENCE (missing on left)");
+            writeln!(output, "{id}: DIFFERENCE (missing on left)").map_err(|e| e.to_string())?;
             diff = true;
         }
     }
@@ -180,6 +200,9 @@ fn run(a: &str, b: &str, evidence: Option<&str>) -> Result<u8, String> {
     } else {
         0
     })
+}
+fn run(a: &str, b: &str, evidence: Option<&str>) -> Result<u8, String> {
+    run_with_output(a, b, evidence, &mut std::io::stdout().lock())
 }
 fn main() -> ExitCode {
     let args: Vec<String> = env::args().collect();
@@ -282,10 +305,12 @@ mod tests {
             .collect();
         fs::write(&a, &batch).unwrap();
         fs::write(&b, batch).unwrap();
+        let mut output = Vec::new();
         assert_eq!(
-            run(a.to_str().unwrap(), b.to_str().unwrap(), None).unwrap(),
+            run_with_output(a.to_str().unwrap(), b.to_str().unwrap(), None, &mut output).unwrap(),
             0
         );
+        assert_eq!(String::from_utf8(output).unwrap().lines().count(), 10_000);
         fs::remove_dir_all(dir).unwrap();
     }
 
@@ -295,16 +320,23 @@ mod tests {
         fs::create_dir_all(&dir).unwrap();
         let a = dir.join("a");
         let b = dir.join("b");
-        fs::write(&a, "case\tleft\tcomplete\n").unwrap();
+        fs::write(&a, "case\tshared\tcomplete\n").unwrap();
         let mut right = String::new();
+        right.push_str("case\tshared\tcomplete\n");
         for n in 0..10_000 {
             right.push_str(&format!("case\tright-{n}\tcomplete\n"));
         }
         fs::write(&b, right).unwrap();
+        let mut output = Vec::new();
         assert_eq!(
-            run(a.to_str().unwrap(), b.to_str().unwrap(), None).unwrap(),
+            run_with_output(a.to_str().unwrap(), b.to_str().unwrap(), None, &mut output).unwrap(),
             1
         );
+        let output = String::from_utf8(output).unwrap();
+        assert!(output.contains("shared: EQUAL"));
+        assert!(output.contains("right-0: DIFFERENCE (missing on left)"));
+        assert!(output.contains("right-9999: DIFFERENCE (missing on left)"));
+        assert_eq!(output.lines().count(), 10_001);
         fs::remove_dir_all(dir).unwrap();
     }
 }
