@@ -370,3 +370,40 @@ CRS column: number of distinct files with a case-insensitive, identifier-bounded
 | [ ] | `tag` | 27 |
 | [ ] | `ver` | 28 |
 | [ ] | `xmlns` | 0 |
+
+## Compatibility traps and parameter families
+
+- [ ] The grammar explicitly rejects unsupported directives/values. In `seclang-parser.yy` the `SecConnEngine`, `SecContentInjection`, `SecHashEngine`, `SecInterceptOnError`, `SecRuleInheritance` and `SecDisableBackendCompression` productions reject `On` but accept `Off`. Test both; do not implement these as universally accepted no-ops.
+- [ ] The same grammar reports unsupported `SecServerSignature`, `SecCacheTransformations`, `SecChrootDir`, `SecHashKey`, `SecHashParam`, `SecHashMethodRx`, `SecHashMethodPm`, `SecGsbLookupDb`, `SecGuardianLog`, `SecConnReadStateLimit`, `SecConnWriteStateLimit`, `SecSensorId`, `SecRulePerfTime`, `SecStreamInBodyInspection` and `SecStreamOutBodyInspection`. Reproduce the actual rejection conditions, not merely scanner recognition. Other rows are not thereby certified supported.
+- [ ] Exercise `allow`, `allow:phase`, `allow:request`; phase numeric and symbolic forms; severity numeric and named forms; `ctl:requestBodyProcessor=JSON`, `XML`, `URLENCODED`; all other `ctl:` value/update forms; setvar assignment/increment/decrement/deletion; collection initialization, expiry and deprecation. These parameter families are not separate inventory rows.
+- [ ] Exercise both spellings of path normalization, `@ipMatchF`/`@ipMatchFromFile`, `@pmf`/`@pmFromFile`, and multipart semicolon variable spellings. Preserve reference case/alias behavior rather than inventing new aliases.
+- [ ] Test request/response body access, processors, size/depth/argument/file limits, partial-processing versus reject behavior, detection-only mode and processor errors, including multipart upload metadata and temporary-file lifecycle.
+
+## Integrations and environmental surface
+
+“Optional” means build/configuration dependent in the reference, **not excluded from final scope**. For each row test present/absent/error configurations where supported, and record concrete versions, build flags, runtime configuration and fixtures. This table does not assert which components the installed build enables.
+
+| Pending | Integration/source | Required observable coverage |
+| --- | --- | --- |
+| [ ] | PCRE2 / legacy PCRE (`build/pcre2.m4`, `pcre.m4`) | Regex dialect, flags, captures, global matches, compile errors and limits; pin the actual reference backend. |
+| [ ] | libinjection (`others/libinjection`, operators) | SQLi/XSS detection and capture/fingerprint effects. |
+| [ ] | YAJL (`build/yajl.m4`, JSON processor) | JSON arguments, nesting/depth, malformed input and processor errors. |
+| [ ] | libxml2 (`build/libxml.m4`, XML processor) | XPath variables, namespaces, DTD/schema validation, external-entity policy and error paths; local fixtures only. |
+| [ ] | GeoIP / MaxMind (`build/libgeoip.m4`, `libmaxmind.m4`) | Database selection/load failure, geoLookup and GEO values; local synthetic databases. |
+| [ ] | LMDB / memory collections (`build/lmdb.m4`, `src/collection`) | GLOBAL/IP/SESSION/USER/RESOURCE keys, persistence, expiry, deletion, concurrent access and cross-transaction visibility. |
+| [ ] | ssdeep (`build/ssdeep.m4`) | fuzzyHash parameters, file errors and threshold results. |
+| [ ] | Lua (`build/lua.m4`, `src/rule_script.cc`, inspectFile) | SecRuleScript/inspectFile loading, invocation, return values, errors and resource lifetime. |
+| [ ] | libcurl / TLS (`build/curl.m4`, `src/utils/https_client.*`) | SecRemoteRules, key handling, failures and fail action; isolated local endpoints, never external targets. |
+| [ ] | File/network/host services (`src/operators`, actions, transaction) | pm/ipMatch files, inspectFile/exec, RBL/DNS, environment/identity/time variables and host-provided request metadata; deterministic isolated fixtures. |
+| [ ] | Audit/debug logging (`src/audit_log`, `src/debug_log`) | Serial/concurrent, native/JSON, parts, relevant status, file permissions, write failures and transaction/rule associations. |
+| [ ] | Unicode and upload resources (`SecUnicodeMapFile`, body processors) | Code-page mappings, decoding failures, temporary paths, permissions, retention and cleanup. |
+
+## Architecture handoff and evidence boundaries
+
+The inventory specifies observable obligations, not a C/C++ API/ABI or internal representation. Architecture owns crate/API boundaries and generator selection; compatibility work supplies row-level fixtures and reference outcomes. The core remains synchronous and independently usable; immutable rules and Engine are Send + Sync, transactions are Send and may retain non-static byte borrows. Public extension points cover Operator, Transformation, Action, Variable and Observer. Production must not depend on libmodsecurity or verification tools. New/changed unsafe boundaries require independent per-object verification; this documentation introduces none.
+
+No dependencies or Cargo.lock are added here. Future dependency additions/upgrades must check **every newly locked direct/transitive/build/dev crate version** against its publication timestamp: strictly more than 336 hours old at introduction, with evidence recorded in the PR; also run cargo audit/deny. Optional native integrations need versions, build instructions, thread-safety and lifecycle contracts.
+
+Inventory extraction: scanner definition lines before the lexer rules are grouped by `CONFIG_`/`CONGIG_`/`DIRECTIVE`, `VARIABLE_`/`RUN_TIME_VAR_`, `OPERATOR_`, `ACTION_TRANSFORMATION_`, and remaining `ACTION_` (excluding severity values). Deduplicate public spellings, retaining aliases; group action parameter values under their action name. Counts: **83 directives, 109 variables, 39 operator spellings, 38 transformation spellings, 56 actions/ctl names**. For each spelling count distinct selected CRS files matching `(?<![A-Za-z0-9_])` + escaped spelling + `(?![A-Za-z0-9_])`, case-insensitively. No tests/regression files or plugin trees are included in this prioritization scan; they remain within milestone validation as applicable.
+
+Local provenance checks: `pkg-config --modversion modsecurity` returned `3.0.17`; release archive SHA-256 is `f283b33d5c21130fd3a15c84a93a1abe12bd1949edaf44288b12af571b671a50`; scanner SHA-256 is `1ac56a2218c3bb93d6cd1a9d051a8eebd77149cf00132753c04ebad54f601f4e`. This source-only inventory does not replace runtime version/component verification, official suite execution or differential testing.

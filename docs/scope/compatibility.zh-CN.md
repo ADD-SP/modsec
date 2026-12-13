@@ -370,3 +370,40 @@ CRS 列：仅统计 `rules/*.conf` 和 `crs-setup.conf.example` 中不区分大�
 | [ ] | `tag` | 27 |
 | [ ] | `ver` | 28 |
 | [ ] | `xmlns` | 0 |
+
+## 兼容性陷阱与参数族
+
+- [ ] 文法明确拒绝未支持的指令或值。`seclang-parser.yy` 中 `SecConnEngine`、`SecContentInjection`、`SecHashEngine`、`SecInterceptOnError`、`SecRuleInheritance` 和 `SecDisableBackendCompression` 产生式拒绝 `On` 而接受 `Off`。两种情况均须测试，不得统一作为接受但无效果的操作。
+- [ ] 同一文法报告不支持 `SecServerSignature`、`SecCacheTransformations`、`SecChrootDir`、`SecHashKey`、`SecHashParam`、`SecHashMethodRx`、`SecHashMethodPm`、`SecGsbLookupDb`、`SecGuardianLog`、`SecConnReadStateLimit`、`SecConnWriteStateLimit`、`SecSensorId`、`SecRulePerfTime`、`SecStreamInBodyInspection` 和 `SecStreamOutBodyInspection`。须复现实际拒绝条件，而不仅识别扫描器拼写。不能因此认定其他项目已获支持。
+- [ ] 测试 `allow`、`allow:phase`、`allow:request`；阶段的数字及符号形式；严重级别的数字及名称；`ctl:requestBodyProcessor=JSON`、`XML`、`URLENCODED`；所有其他 `ctl:` 值与更新形式；setvar 赋值/增/减/删除；集合初始化、过期和衰减。这些参数族不单独列为清单项。
+- [ ] 测试路径规范化的两种拼写、`@ipMatchF`/`@ipMatchFromFile`、`@pmf`/`@pmFromFile` 以及 multipart 分号变量拼写。保留参考实现的大小写及别名行为，不自行增加别名。
+- [ ] 测试请求/响应体访问、处理器、大小/深度/参数/文件限制、部分处理与拒绝、仅检测模式和处理器错误，包括 multipart 上传元数据和临时文件生命周期。
+
+## 集成及环境范围
+
+“可选”表示参考实现中依赖构建或配置，**不代表最终范围外**。每项须在支持时测试组件存在/缺失/出错的配置，记录具体版本、构建参数、运行配置和夹具。本表不声明当前安装的构建启用了哪些组件。
+
+| 待完成 | 集成/来源 | 必须覆盖的可观察行为 |
+| --- | --- | --- |
+| [ ] | PCRE2 / 旧 PCRE (`build/pcre2.m4`, `pcre.m4`) | 正则方言、标志、捕获、全局匹配、编译错误与限制；固定参考实现实际后端。 |
+| [ ] | libinjection (`others/libinjection`, operators) | SQLi/XSS 检测以及捕获/指纹影响。 |
+| [ ] | YAJL (`build/yajl.m4`, JSON processor) | JSON 参数、嵌套/深度、非法输入和处理器错误。 |
+| [ ] | libxml2 (`build/libxml.m4`, XML processor) | XPath 变量、命名空间、DTD/schema 校验、外部实体策略与错误路径；仅本地夹具。 |
+| [ ] | GeoIP / MaxMind (`build/libgeoip.m4`, `libmaxmind.m4`) | 数据库选择/加载失败、geoLookup 与 GEO 值；本地合成数据库。 |
+| [ ] | LMDB / 内存集合 (`build/lmdb.m4`, `src/collection`) | GLOBAL/IP/SESSION/USER/RESOURCE 键、持久化、过期、删除、并发访问及跨事务可见性。 |
+| [ ] | ssdeep (`build/ssdeep.m4`) | fuzzyHash 参数、文件错误及阈值结果。 |
+| [ ] | Lua (`build/lua.m4`, `src/rule_script.cc`, inspectFile) | SecRuleScript/inspectFile 加载、调用、返回值、错误和资源生命周期。 |
+| [ ] | libcurl / TLS (`build/curl.m4`, `src/utils/https_client.*`) | SecRemoteRules、密钥处理、失败及失败动作；仅隔离本地端点，不访问外部目标。 |
+| [ ] | 文件/网络/宿主服务 (`src/operators`, actions, transaction) | pm/ipMatch 文件、inspectFile/exec、RBL/DNS、环境/身份/时间变量及宿主提供的请求元数据；确定性的隔离夹具。 |
+| [ ] | 审计/调试日志 (`src/audit_log`, `src/debug_log`) | 串行/并发、原生/JSON、日志部分、相关状态、文件权限、写入失败及事务/规则关联。 |
+| [ ] | Unicode 与上传资源 (`SecUnicodeMapFile`, body processors) | 代码页映射、解码失败、临时路径、权限、保留及清理。 |
+
+## 架构交接与证据边界
+
+清单规定可观察义务，不规定 C/C++ API/ABI 或内部表示。Architecture 负责 crate/API 边界与生成器选型；兼容性工作提供逐项夹具和参考结果。核心保持同步且可独立使用；不可变规则集与 Engine 为 Send + Sync，事务为 Send 并可保留非 static 的字节借用。公开扩展点覆盖 Operator、Transformation、Action、Variable 和 Observer。生产代码不得依赖 libmodsecurity 或验证工具。新增/变更 unsafe 边界须独立逐项验证；本文档没有引入此类对象。
+
+本次未增加依赖或 Cargo.lock。后续引入/升级依赖须按发布时间核对**每个新锁定的直接/传递/构建/开发 crate 版本**：引入时严格超过 336 小时，并在 PR 留存证据；同时执行 cargo audit/deny。可选原生集成须记录版本、构建步骤、线程安全及生命周期契约。
+
+清单提取方法：按词法规则前扫描器定义行的 `CONFIG_`/`CONGIG_`/`DIRECTIVE`、`VARIABLE_`/`RUN_TIME_VAR_`、`OPERATOR_`、`ACTION_TRANSFORMATION_` 以及其余 `ACTION_`（排除严重级别值）分组。公开拼写去重，保留别名；动作参数值归入动作名称。数量：**83 个指令、109 个变量、39 个操作符拼写、38 个转换函数拼写、56 个动作/ctl 名称**。逐个拼写按 `(?<![A-Za-z0-9_])` + 转义拼写 + `(?![A-Za-z0-9_])` 不区分大小写匹配所选 CRS 文件，统计不同文件数。优先级扫描不含 tests/regression 文件或插件目录；它们在适用时仍属于里程碑验证范围。
+
+本地来源核查：`pkg-config --modversion modsecurity` 返回 `3.0.17`；发布包 SHA-256 为 `f283b33d5c21130fd3a15c84a93a1abe12bd1949edaf44288b12af571b671a50`；扫描器 SHA-256 为 `1ac56a2218c3bb93d6cd1a9d051a8eebd77149cf00132753c04ebad54f601f4e`。本清单仅依据源码，不替代运行时版本/组件核实、官方测试集执行或差异测试。
