@@ -29,6 +29,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let mut out = BufWriter::new(stdout.lock());
     let mut seen = std::collections::BTreeSet::new();
     let mut features = std::collections::BTreeSet::new();
+    let mut operators = std::collections::BTreeSet::new();
+    let mut transforms = std::collections::BTreeSet::new();
+    let mut actions = std::collections::BTreeSet::new();
+    let mut mutation_kinds = std::collections::BTreeSet::new();
     let mut rejected = 0u64;
     for index in 0..count {
         let f = &choices[(rng.next() as usize) % choices.len()];
@@ -38,11 +42,17 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         let (operator, predicate) = match style {
             0 => (f.operator, f.predicate),
             1 if f.variable == "REQUEST_URI" => ("@containsWord", f.predicate),
+            1 if f.variable == "REQUEST_METHOD" => ("@within", "GET|POST"),
+            1 if f.variable == "RESPONSE_STATUS" => ("@eq", "404"),
             1 => (f.operator, f.predicate),
             _ => (f.operator, f.predicate),
         };
         let phase = format!("phase:{}", f.phase);
-        let transform = if style == 2 { "t:none" } else { f.transform };
+        let transform = if style == 2 {
+            "t:lowercase"
+        } else {
+            f.transform
+        };
         let mut rule = format!(
             "SecRule {} \"{} {}\" \"id:{id},{phase},{},{},t:{}\"",
             f.variable, operator, predicate, f.action, "nolog", transform
@@ -51,8 +61,12 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             rule.pop();
             rule.push_str(",willowUnknownAction\"");
             rejected += 1;
+            mutation_kinds.insert("unknown-action");
         }
         features.insert(f.name);
+        operators.insert(operator);
+        transforms.insert(transform);
+        actions.insert(f.action);
         let (tx_count, tx_fields) = transactions(f, index);
         let line = format!("v1\t{}\t{tx_count}{tx_fields}", hex(rule.as_bytes()));
         seen.insert(line.clone());
@@ -65,10 +79,30 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     }
     out.flush()?;
     eprintln!(
-        "{{\"coverage\":{{\"cases\":{count},\"unique_inputs\":{},\"distinct_features\":{},\"features\":[{}],\"mutations_reject\":{rejected}}}}}",
+        "{{\"coverage\":{{\"cases\":{count},\"unique_inputs\":{},\"distinct_features\":{},\"features\":[{}],\"operators\":[{}],\"transformations\":[{}],\"actions\":[{}],\"mutation_kinds\":[{}],\"mutations_reject\":{rejected}}}}}",
         seen.len(),
         features.len(),
         features
+            .iter()
+            .map(|x| format!("\"{x}\""))
+            .collect::<Vec<_>>()
+            .join(","),
+        operators
+            .iter()
+            .map(|x| format!("\"{x}\""))
+            .collect::<Vec<_>>()
+            .join(","),
+        transforms
+            .iter()
+            .map(|x| format!("\"{x}\""))
+            .collect::<Vec<_>>()
+            .join(","),
+        actions
+            .iter()
+            .map(|x| format!("\"{x}\""))
+            .collect::<Vec<_>>()
+            .join(","),
+        mutation_kinds
             .iter()
             .map(|x| format!("\"{x}\""))
             .collect::<Vec<_>>()
@@ -308,31 +342,49 @@ mod tests {
     #[test]
     fn case_fields_are_lower_hex_and_feature_inputs_match() {
         for f in BROAD {
-            let (_, fields) = transactions(&f, 3);
-            let fields: Vec<_> = fields.split('\t').skip(1).collect();
-            let expected = if f.variable == "REQUEST_HEADERS:host" {
-                30
-            } else {
-                26
-            };
-            assert_eq!(fields.len(), expected, "{}", f.name);
-            for (i, v) in fields.iter().enumerate() {
-                if [1, 3, 7, 11, 12].contains(&(i % 13)) {
-                    continue;
+            let (n, fields) = transactions(&f, 3);
+            let line = format!("v1\t{}\t{n}{fields}", hex(b"SecRule test"));
+            let fields: Vec<_> = line.split('\t').collect();
+            assert_eq!(fields[0], "v1");
+            assert_eq!(fields[1], "53656352756c652074657374");
+            assert_eq!(fields[2], "2");
+            let mut cursor = 3;
+            for _ in 0..2 {
+                assert_eq!(fields[cursor], "3132372e302e302e31");
+                cursor += 1;
+                assert!(fields[cursor].parse::<u16>().is_ok());
+                cursor += 1;
+                assert_eq!(fields[cursor], "3132372e302e302e31");
+                cursor += 1;
+                assert_eq!(fields[cursor], "80");
+                cursor += 1;
+                cursor += 3; // method, URI, request HTTP version
+                let headers: usize = fields[cursor].parse().unwrap();
+                cursor += 1;
+                for _ in 0..headers {
+                    cursor += 2;
                 }
-                assert!(
-                    *v == "-"
-                        || (v.len() % 2 == 0
-                            && v.bytes()
-                                .all(|c| c.is_ascii_digit() || (b'a'..=b'f').contains(&c))),
-                    "{}: {v}",
-                    f.name
-                );
+                cursor += 1; // request body
+                assert!(fields[cursor].parse::<u16>().is_ok());
+                cursor += 1;
+                assert_eq!(fields[cursor], "HTTP/1.1");
+                cursor += 1;
+                let response_headers: usize = fields[cursor].parse().unwrap();
+                cursor += 1;
+                for _ in 0..response_headers {
+                    cursor += 2;
+                }
+                cursor += 1; // response body
+            }
+            assert_eq!(cursor, fields.len(), "{}", f.name);
+            assert!(line.is_ascii());
+            for v in fields.iter().skip(1) {
+                assert!(!v.is_empty());
             }
             match f.variable {
-                "ARGS" => assert!(fields[5].contains("613d77696c6c6f77")),
-                "REQUEST_HEADERS:host" => assert_eq!(fields[8], "686f7374"),
-                "RESPONSE_STATUS" => assert_eq!(fields[11], "404"),
+                "ARGS" => assert!(fields[8].contains("613d77696c6c6f77")),
+                "REQUEST_HEADERS:host" => assert_eq!(fields[11], "686f7374"),
+                "RESPONSE_STATUS" => assert_eq!(fields[12], "404"),
                 _ => {}
             }
         }
