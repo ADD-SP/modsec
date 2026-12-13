@@ -63,8 +63,44 @@ fn grammar_rule(index: u64, id: u64) -> String {
             "SecRule {v} {q}{op}{q} {q}id:{id},phase:1,chain,pass{q}\n SecRule REQUEST_METHOD {q}@streq GET{q} t:none"
         ),
         2 => format!("SecAction {q}id:{id},phase:1,{act}{q}"),
-        _ => format!("SecRule {v} {q}{op}{q} {q}id:{id},phase:1,{act}{q}\nSecMarker fjord-marker-{id}"),
+        _ => format!(
+            "SecRule {v} {q}{op}{q} {q}id:{id},phase:1,{act}{q}\nSecMarker fjord-marker-{id}"
+        ),
     }
+}
+// A bounded recursive SecLang tree. Depth and sibling count are chosen from
+// the case index, so every seed traverses actual structural (not ID-only) growth.
+#[derive(Clone)]
+enum RuleNode {
+    Leaf(String),
+    Chain(String, Box<RuleNode>),
+    Sequence(Box<RuleNode>, Box<RuleNode>),
+}
+impl RuleNode {
+    fn render(&self) -> String {
+        match self {
+            Self::Leaf(s) => s.clone(),
+            Self::Chain(head, child) => format!("{head},chain\n {}", child.render()),
+            Self::Sequence(a, b) => format!("{}\n{}", a.render(), b.render()),
+        }
+    }
+}
+fn recursive_parent(index: u64, id: u64) -> String {
+    let levels = 1 + (index % 4) as usize;
+    let mut node = RuleNode::Leaf(format!(
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:{id},phase:1,pass,log\""
+    ));
+    for level in 0..levels {
+        let child = RuleNode::Leaf(
+            "SecRule REQUEST_URI \"@contains fjord\" \"t:none,setvar:tx.depth=+1\"".to_owned(),
+        );
+        node = if (index >> level) & 1 == 0 {
+            RuleNode::Chain(node.render(), Box::new(child))
+        } else {
+            RuleNode::Sequence(Box::new(node), Box::new(child))
+        };
+    }
+    node.render()
 }
 fn quoted(s: &str) -> String {
     let mut o = String::from("\"");
@@ -205,9 +241,7 @@ fn generation(seed: u64, mode: &str, i: u64) -> (String, String, String) {
             ),
         },
         "mutation" => {
-            let parent = format!(
-                "SecRule REQUEST_METHOD \"@streq GET\" \"id:{id},phase:1,pass,log,msg:'fjord parent'\"\n"
-            );
+            let parent = recursive_parent(i, id);
             match i % 8 {
                 0 => parent,
                 1 => parent.replace("@streq GET", "@streq POST"),
@@ -219,7 +253,13 @@ fn generation(seed: u64, mode: &str, i: u64) -> (String, String, String) {
                 _ => parent.trim_end().to_owned(),
             }
         }
-        "grammar" => grammar_rule(i, id),
+        "grammar" => {
+            if i.is_multiple_of(3) {
+                recursive_parent(i, id)
+            } else {
+                grammar_rule(i, id)
+            }
+        }
         _ => {
             // Combination mode walks a Cartesian cycle instead of randomly
             // resampling the same few lucky dimensions for a fixed seed.
