@@ -1,0 +1,3 @@
+Live rejected-rule comparison (2026-12-13)
+
+Both the candidate fixture and unmodified ModSecurity v3.0.17 reject the same malformed complete rules input. The harness retains a `different` result because the public rejection reasons differ semantically in their available context/location; it does not coerce all rejection into equality. Raw inputs and both raw outcomes are preserved in load-rejection.jsonl. This is an author evidence sample only; it does not establish compatibility.
