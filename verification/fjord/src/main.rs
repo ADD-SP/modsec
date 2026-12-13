@@ -18,6 +18,52 @@ impl Rng {
 fn cycle<'a>(items: &'a [&'a str], index: u64) -> &'a str {
     items[(index % items.len() as u64) as usize]
 }
+// Expand selected official SecLang productions using mixed-radix traversal.
+// variables_may_be_quoted -> var / exclusion / count / PIPE var; op ->
+// op_before_init / negated op / runtime regex; actions_may_quoted -> act / list.
+fn grammar_rule(index: u64, id: u64) -> String {
+    let vars = [
+        "REQUEST_METHOD",
+        "ARGS",
+        "ARGS:alpha",
+        "ARGS:/^a.*/",
+        "!ARGS:password",
+        "&ARGS",
+        "REQUEST_METHOD|REQUEST_URI",
+        "ARGS|!ARGS:password",
+    ];
+    let ops = [
+        "@streq GET",
+        "@contains fjord",
+        "@eq 7",
+        "@rx ^(GET|POST)$",
+        "!@streq TRACE",
+        "!@contains forbidden",
+        "^GET$",
+        "!^TRACE$",
+    ];
+    let acts = [
+        "pass",
+        "pass,log",
+        "pass,t:lowercase",
+        "pass,setvar:tx.fjord=+1",
+        "pass,log,msg:'fjord grammar'",
+        "deny,status:403,log",
+    ];
+    let v = vars[(index % vars.len() as u64) as usize];
+    let op = ops[((index / vars.len() as u64) % ops.len() as u64) as usize];
+    let digit = index / (vars.len() * ops.len()) as u64;
+    let act = acts[(digit % acts.len() as u64) as usize];
+    let q = if digit & 1 == 0 { "\"" } else { "" };
+    match (digit / acts.len() as u64) % 4 {
+        0 => format!("SecRule {v} {q}{op}{q} {q}id:{id},phase:1,{act}{q}"),
+        1 => format!(
+            "SecRule {v} {q}{op}{q} {q}id:{id},phase:1,chain,pass{q}\n SecRule REQUEST_METHOD {q}@streq GET{q} t:none"
+        ),
+        2 => format!("SecAction {q}id:{id},phase:1,{act}{q}"),
+        _ => format!("SecRule {v} {q}{op}{q} id:{id},phase:1,{act}\nSecMarker fjord-marker-{id}"),
+    }
+}
 fn quoted(s: &str) -> String {
     let mut o = String::from("\"");
     for c in s.chars() {
@@ -171,24 +217,7 @@ fn generation(seed: u64, mode: &str, i: u64) -> (String, String, String) {
                 _ => parent.trim_end().to_owned(),
             }
         }
-        "grammar" => match i % 8 {
-            0 => format!("SecRule REQUEST_METHOD \"@streq GET\" \"id:{id},phase:1,pass,log\""),
-            1 => format!(
-                "SecRule REQUEST_METHOD|REQUEST_URI \"@rx ^(GET|/)\" \"id:{id},phase:1,pass\""
-            ),
-            2 => format!("SecRule REQUEST_METHOD \"!@streq TRACE\" \"id:{id},phase:1,pass\""),
-            3 => format!(
-                "SecRule REQUEST_URI \"@contains fjord\" \"id:{id},phase:1,chain,pass\"\n SecRule REQUEST_METHOD \"@streq GET\" \"t:none\""
-            ),
-            4 => format!("SecAction \"id:{id},phase:1,pass,setvar:tx.fjord=+1\""),
-            5 => format!("SecMarker fjord-marker-{id}"),
-            6 => {
-                format!("SecRule ARGS|!ARGS:password \"@contains fjord\" \"id:{id},phase:2,pass\"")
-            }
-            _ => format!(
-                "SecRule REQUEST_HEADERS:X-Fjord \"@rx ^(alpha|beta)$\" \"id:{id},phase:1,pass,t:lowercase\""
-            ),
-        },
+        "grammar" => grammar_rule(i, id),
         _ => {
             // Combination mode walks a Cartesian cycle instead of randomly
             // resampling the same few lucky dimensions for a fixed seed.
@@ -426,6 +455,20 @@ mod tests {
     fn sequence_has_more_than_cosmetic_variation() {
         assert_ne!(case(1, "grammar", 1), case(1, "grammar", 2));
     }
+    #[test]
+    fn grammar_expands_nested_production_families_and_cycles_them() {
+        let cases = (0..1600)
+            .map(|i| generation(12, "grammar", i).0)
+            .collect::<Vec<_>>();
+        assert!(cases.iter().any(|s| s.contains("SecAction")));
+        assert!(cases.iter().any(|s| s.contains("chain,pass")));
+        assert!(cases.iter().any(|s| s.contains("SecMarker")));
+        assert!(cases.iter().any(|s| s.contains("!@streq")));
+        assert!(cases.iter().any(|s| s.contains("ARGS|!ARGS:password")));
+        let unique = cases.iter().collect::<std::collections::HashSet<_>>().len();
+        assert!(unique > 500, "grammar output variants={unique}");
+    }
+
     #[test]
     fn combination_walks_dimensions_systematically() {
         let at_start = generation(1, "combination", 0).0;

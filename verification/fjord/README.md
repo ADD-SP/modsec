@@ -14,7 +14,7 @@ Required flags: `--seed <u64>`, `--count <n>`, and `--mode grammar|combination|m
 
 ## Modes and limits
 
-- `grammar`: cycles distinct official-source-derived forms: explicit and implicit operators, negation, quoted/unquoted variable lists, chains, SecAction, SecMarker, target exclusions, quoted/unquoted action syntax and transformation/action lists. The shipped pattern set is finite and not the complete grammar.
+- `grammar`: expands nested mixed-radix selections from the official `variables_may_be_quoted`, `op`, and `actions_may_quoted` productions, then traverses SecRule, chain, SecAction, and SecMarker forms. Variables, operators, and actions vary across nested production choices rather than cosmetic entropy. This remains a finite production subset, not the complete grammar.
 - `combination`: systematically walks variable, operator, transformation and action dimensions in a reproducible Cartesian cycle, including paired condition/action and chain cases.
 - `mutation`: deliberate lexical, directive, operator, action, phase, quote and truncation mutations. Rejection-oriented cases use no transaction; valid-looking controls include one.
 - `mixed`: deterministic interleaving of grammar, combination, and mutation.
