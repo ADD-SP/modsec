@@ -66,7 +66,11 @@ fn category(a: &Value, r: &Value) -> Vec<String> {
         match (a, b) {
             (Value::Object(aa), Value::Object(bb)) => {
                 for k in aa.keys().chain(bb.keys()) {
-                    if aa.get(k) != bb.get(k) { walk(&aa[k], &bb[k], &format!("{path}/{k}"), out); }
+                    if aa.get(k) != bb.get(k) {
+                        if let (Some(x), Some(y)) = (aa.get(k), bb.get(k)) {
+                            walk(x, y, &format!("{path}/{k}"), out);
+                        } else { out.push(format!("{path}/{k}")); }
+                    }
                 }
             }
             (Value::Array(aa), Value::Array(bb)) => {
