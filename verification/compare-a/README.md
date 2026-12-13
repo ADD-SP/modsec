@@ -11,7 +11,7 @@ Each side is UTF-8 TSV, one record per line; blank lines and lines beginning `#`
 
 Offsets are zero-based half-open byte offsets; line and column are positive source coordinates supplied by the adapter. Hex is lowercase or uppercase pairs, empty is allowed. Records retain input order within each case. IDs/categories/codes/reasons cannot contain tabs. Adapters must preserve original observations separately and document any normalization used to produce these fields.
 
-Run `cargo run --offline -- <reference.tsv> <candidate.tsv> <evidence.txt>`. Exit status is 0 only when every case was complete and equal, 1 for differences/missing cases, 2 for malformed input or I/O failure, and 3 when any comparison is unavailable because either side is incomplete or faulted. Status 3 takes precedence over status 1 if both occur; automation must not count it as success. Evidence includes both raw files and parsed differences; retain original adapter outputs alongside it for full provenance.
+Run `cargo run --offline -- <reference.tsv> <candidate.tsv> <evidence.txt>`. Exit status is 0 only when every case was complete and equal, 1 for differences/missing cases, 2 for malformed input or I/O failure, and 3 when any comparison is unavailable because either side is incomplete or faulted. Precedence is `2` (input/I/O error), then `3` (any unavailable comparison), then `1` (differences), then `0` (all equal): a batch containing both a semantic difference and an incomplete/faulted case exits 3 regardless of case order. Automation must not count status 3 as success. Evidence includes both raw files and parsed differences; retain original adapter outputs alongside it for full provenance.
 
 ## Limits and tests
 

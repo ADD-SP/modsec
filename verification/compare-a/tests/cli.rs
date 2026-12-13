@@ -47,6 +47,30 @@ fn complete_equal_and_difference_have_distinct_statuses() {
 }
 
 #[test]
+fn incomplete_takes_precedence_over_differences_in_either_case_order() {
+    let ref_diff = "case\ta_diff\tcomplete\ntoken\ta_diff\tword\t61\t0\t1\t1\t1\n";
+    let cand_diff = "case\ta_diff\tcomplete\ntoken\ta_diff\tword\t62\t0\t1\t1\t1\n";
+    let incomplete = "case\tz_incomplete\tincomplete\n";
+    let variants = [
+        (
+            format!("{ref_diff}{incomplete}"),
+            format!("{cand_diff}{incomplete}"),
+        ),
+        (
+            format!("{incomplete}{ref_diff}"),
+            format!("{incomplete}{cand_diff}"),
+        ),
+        (
+            format!("{ref_diff}{incomplete}"),
+            format!("{incomplete}{cand_diff}"),
+        ),
+    ];
+    for (reference, candidate) in variants {
+        assert_eq!(invoke(&reference, &candidate), 3);
+    }
+}
+
+#[test]
 fn rejects_empty_batches_and_keeps_nonempty_positive_control() {
     let complete = "case\tx\tcomplete\ntoken\tx\tword\t61\t0\t1\t1\t1\n";
     for empty in ["", "\n", " \t\n"] {
