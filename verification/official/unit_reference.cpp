@@ -20,6 +20,7 @@ using modsecurity::actions::transformations::Transformation;
 using modsecurity::operators::Operator;
 
 static std::string unhex(const std::string &s) {
+    if (s == "-") return {};
     std::string out;
     for (size_t i = 0; i + 1 < s.size(); i += 2) {
         unsigned int value = 0;
@@ -41,8 +42,12 @@ int main() {
     std::string row;
     while (std::getline(std::cin, row)) {
         std::vector<std::string> f;
-        std::stringstream ss(row);
-        for (std::string x; std::getline(ss, x, '\t');) f.push_back(x);
+        size_t start = 0;
+        for (size_t i = 0; i <= row.size(); ++i) {
+            if (i == row.size() || row[i] == '\t') {
+                f.push_back(row.substr(start, i - start)); start = i + 1;
+            }
+        }
         if (f.size() < 5) { std::cout << "error\t\t" << hex("expected mode, name, param, input and capture fields") << '\n'; continue; }
         while (f.size() < 6) f.emplace_back();
         try {
@@ -66,7 +71,7 @@ int main() {
                 if (!t) throw std::runtime_error("transformation instantiation returned null");
                 output=input; t->transform(output, &tx); ret=1;
             } else throw std::runtime_error("unsupported unit mode");
-            std::cout << ret << '\t' << hex(output) << "\t\n";
+            std::cout << ret << '\t' << (output.empty() ? "-" : hex(output)) << "\t-\n";
         } catch (const std::exception &e) {
             std::cout << "error\t\t" << hex(e.what()) << '\n';
         }

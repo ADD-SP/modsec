@@ -244,6 +244,21 @@ fn convert_unit(path: &str, raw: &str) -> Result<Vec<Value>, String> {
 }
 fn main() {
     let mut args: Vec<String> = env::args().skip(1).collect();
+    if args.first().is_some_and(|x| x == "--reference-unit") {
+        args.remove(0);
+        let Some(executable) = args.first() else {
+            eprintln!("--reference-unit requires the compiled unit_reference executable");
+            return;
+        };
+        for line in io::stdin().lock().lines().map_while(Result::ok) {
+            let result = run_reference_unit(executable, &line);
+            match result {
+                Ok(record) => println!("{record}"),
+                Err(error) => eprintln!("reference unit: {error}"),
+            }
+        }
+        return;
+    }
     if args.first().is_some_and(|x| x == "--ingest") {
         for line in io::stdin().lock().lines().map_while(Result::ok) {
             let result = (|| -> Result<Value, String> {
@@ -327,6 +342,106 @@ fn main() {
             }
         }
     }
+}
+
+fn run_reference_unit(executable: &str, line: &str) -> Result<Value, String> {
+    use std::io::Write;
+    use std::process::{Command, Stdio};
+    let mut record: Value = serde_json::from_str(line).map_err(|e| e.to_string())?;
+    let unit = record.get("unit").ok_or("missing unit invocation")?;
+    let mode = unit
+        .get("mode")
+        .and_then(Value::as_str)
+        .ok_or("missing mode")?;
+    if mode != "operator" && mode != "transformation" {
+        return Err(format!("unsupported unit mode: {mode}"));
+    }
+    let name = unit.get("name").and_then(Value::as_str).unwrap_or("");
+    let param = unit.get("param").and_then(Value::as_str).unwrap_or("");
+    let input = unit
+        .get("input")
+        .and_then(|v| v.get("bytes"))
+        .and_then(Value::as_array)
+        .ok_or("missing input bytes")?;
+    let bytes = input
+        .iter()
+        .map(|b| {
+            b.as_u64()
+                .and_then(|n| u8::try_from(n).ok())
+                .ok_or("invalid input byte")
+        })
+        .collect::<Result<Vec<_>, _>>()?;
+    let capture = unit.get("capture").and_then(Value::as_i64).unwrap_or(0) != 0;
+    let encoded_param = if param.is_empty() {
+        "-".to_owned()
+    } else {
+        hex(param.as_bytes())
+    };
+    let encoded_input = if bytes.is_empty() {
+        "-".to_owned()
+    } else {
+        hex(&bytes)
+    };
+    let row = format!(
+        "{}\t{}\t{}\t{}\t{}\n",
+        mode,
+        name,
+        encoded_param,
+        encoded_input,
+        usize::from(capture)
+    );
+    let mut child = Command::new(executable)
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .map_err(|e| e.to_string())?;
+    child
+        .stdin
+        .take()
+        .ok_or("missing child stdin")?
+        .write_all(row.as_bytes())
+        .map_err(|e| e.to_string())?;
+    let output = child.wait_with_output().map_err(|e| e.to_string())?;
+    let stdout = String::from_utf8(output.stdout).map_err(|e| e.to_string())?;
+    let fields: Vec<_> = stdout.trim_end().split('\t').collect();
+    if fields.len() < 3 {
+        return Err(String::from_utf8_lossy(&output.stderr).into_owned());
+    }
+    let observation = if fields[0] == "error" {
+        json!({"errors":[String::from_utf8_lossy(&unhex(fields[2])).to_string()]})
+    } else {
+        let output_bytes = unhex(fields[1]);
+        json!({"ret":fields[0]=="1","output":output_bytes,"errors":[]})
+    };
+    ingest(&mut record, "reference", &observation)?;
+    Ok(record)
+}
+
+fn hex(bytes: &[u8]) -> String {
+    const DIGITS: &[u8; 16] = b"0123456789abcdef";
+    let mut out = String::with_capacity(bytes.len() * 2);
+    for b in bytes {
+        out.push(DIGITS[(b >> 4) as usize] as char);
+        out.push(DIGITS[(b & 15) as usize] as char);
+    }
+    out
+}
+fn unhex(value: &str) -> Vec<u8> {
+    value
+        .as_bytes()
+        .chunks_exact(2)
+        .filter_map(|p| {
+            let digit = |c: u8| {
+                Some(match c {
+                    b'0'..=b'9' => c - b'0',
+                    b'a'..=b'f' => c - b'a' + 10,
+                    _ => return None,
+                })
+            };
+            Some(digit(p[0])? * 16 + digit(p[1])?)
+        })
+        .collect()
 }
 fn collect_json(root: &Path, out: &mut Vec<std::path::PathBuf>) {
     if let Ok(entries) = fs::read_dir(root) {
