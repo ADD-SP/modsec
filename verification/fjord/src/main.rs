@@ -216,13 +216,13 @@ fn generation(seed: u64, mode: &str, i: u64) -> (String, String, String) {
                 r.pick(&actions)
             };
             if mode == "combination" {
-                let action_pool = [
-                    "pass,log",
-                    "pass,setvar:tx.fjord=1",
-                    "deny,status:403",
-                    "pass,capture",
-                ];
-                let action = cycle(&action_pool, i / (vars.len() * ops.len()) as u64);
+                // Enumerate the full variable/operator/transformation/action
+                // product. The old implementation selected an unrelated short
+                // action pool and consequently never exercised `act` here.
+                let action = cycle(
+                    &actions,
+                    i / (vars.len() * ops.len() * transforms.len()) as u64,
+                );
                 format!("SecRule {var} \"{op}\" \"id:{id},phase:{phase},{trans},{action}\"")
             } else {
                 match i % 6 {
