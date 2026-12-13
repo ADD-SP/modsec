@@ -313,7 +313,10 @@ fn case(seed: u64, n: u64, mode: &str) -> String {
                 ][rng.pick(3)],
             );
             match n % 4 {
-                0 => (v.to_string(), "@notAnOperator hit", t, a),
+                // A runtime-string operator is parsed as regex by SecLang;
+                // use a syntactically recognized but invalid regex instead
+                // of assuming an unknown token is rejected.
+                0 => (v.to_string(), "@rx [", t, a),
                 1 => (v.to_string(), o, t, "invalidAction,pass"),
                 // Valid mutations exercise nearby grammar forms as well as
                 // malformed-token rejection; retain a runnable host fixture.
@@ -457,6 +460,8 @@ mod tests {
         let s = case(1, 0, "mutation");
         assert!(s.contains("\"transactions\":[{"));
         assert!(s.contains("SecRule"));
+        assert!(s.contains("@rx ["));
+        assert!(case(1, 1, "mutation").contains("invalidAction"));
     }
 
     #[test]

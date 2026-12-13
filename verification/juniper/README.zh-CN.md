@@ -20,6 +20,8 @@ cargo run --release -- --seed 17 --count 100 --mode mixed --offset 0
 
 已提交的 `reference-smoke.cpp` 现在也可接收生成规则文件及预期干预状态。使用已安装的公开 API，对 `--seed 7 --count 3 --mode foundation` 的索引 2 用例加载并执行合成 `GET /` 事务后，生成的 `REQUEST_URI @rx ^/` deny 规则产生预期宿主干预状态 **403**。复现步骤：使用 `g++ -std=c++17 verification/juniper/reference-smoke.cpp $(pkg-config --cflags --libs modsecurity) -o /tmp/juniper-reference-smoke` 编译；将第 2 个用例的 `rules` 字符串提取到 `/tmp/generated.rules`；运行 `/tmp/juniper-reference-smoke /tmp/generated.rules 403`。这只是一次公开参考实现的效果冒烟测试，并非 Rust 引擎差异验证。
 
+在同一未修改加载器上的变异采样诊断：`--seed 99 --count 100 --mode mutation` 得到 50 条接受、50 条拒绝。拒绝用例平分为畸形正则表达式（`@rx [`，操作符初始化失败）和未知动作（`invalidAction`）；两类均保留合成事务。这仅是这些精确变异的有限证据。先前对未知操作符的实验表明此类 token 可能被解释为运行时正则表达式，因此改用无效正则变异。
+
 以 seed 123 生成一百万条 foundation 用例后，对每条用例的 `rules` 与规范化的 `transactions`（排除 `id`）计算 SHA-256，得到一百万个不同载荷。这是生成器冒烟测量，并不证明差异验证有效或有效规则语义均不重复：此 profile 有意改变 query/path/body 主机输入，以支持功能检查。
 
 ## 开发

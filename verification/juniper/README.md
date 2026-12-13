@@ -20,6 +20,8 @@ After expanding target-list derivation, the generator was sampled via the public
 
 The committed `reference-smoke.cpp` also accepts a generated rules file and expected intervention status. With the installed public API, `--seed 7 --count 3 --mode foundation` case index 2 was loaded and executed with a synthetic `GET /` transaction; the generated `REQUEST_URI @rx ^/` deny rule produced the expected host intervention status **403**. Reproduce by compiling with `g++ -std=c++17 verification/juniper/reference-smoke.cpp $(pkg-config --cflags --libs modsecurity) -o /tmp/juniper-reference-smoke`, extracting case 2's `rules` string to `/tmp/generated.rules`, then running `/tmp/juniper-reference-smoke /tmp/generated.rules 403`. This is one public-reference effect smoke, not differential Rust-engine validation.
 
+Mutation sampler diagnostic on the same unmodified loader: `--seed 99 --count 100 --mode mutation` yielded 50 accepted and 50 rejected. The rejection cases are divided evenly between malformed regex (`@rx [`, which fails operator initialization) and an unknown action (`invalidAction`); both retained a synthetic transaction. This is bounded evidence for those exact mutations only. An earlier unknown-operator experiment showed such tokens may be interpreted as runtime regexes, motivating the invalid-regex mutation instead.
+
 Foundation growth was sampled with seed 123 and one million emitted cases. SHA-256 over each case's `rules` plus canonicalized `transactions` (excluding `id`) yielded 1,000,000 distinct payloads. This is a generator smoke measurement, not proof of differential-valid or distinct effective rule semantics: the profile deliberately varies query/path/body host input to support functional checks.
 
 ## Development
