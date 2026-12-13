@@ -4,6 +4,8 @@
 //! half-open byte spans. It implements the common rule-line scanner forms;
 //! configuration directives and the complete flex start-condition grammar
 //! remain future work.
+
+#![deny(missing_docs)]
 //!
 //! ```
 //! use modsec_syntax::{Lexer, TokenKind};
@@ -28,13 +30,19 @@ pub struct Span {
 /// Coarse scanner token classes; token values borrow the original input.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum TokenKind {
+    /// First non-trivia atom on a logical line, treated as the directive name.
     Directive,
+    /// Unquoted atom following the directive name.
     Word,
+    /// A complete double-quoted atom, including its quote delimiters.
     Quoted,
+    /// One or more ASCII spaces or tabs.
     Whitespace,
+    /// A physical LF, CR, or CRLF line ending.
     Newline,
     /// Backslash followed by LF or CRLF; unlike `Newline`, this does not end a logical line.
     Continuation,
+    /// Comment text beginning with `#`, excluding its line ending.
     Comment,
 }
 
@@ -63,6 +71,7 @@ pub struct Token<'a> {
 /// Structured lexical error.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum LexErrorKind {
+    /// A quoted atom ended at a line ending or end of input without a closing quote.
     UnterminatedQuote,
 }
 
