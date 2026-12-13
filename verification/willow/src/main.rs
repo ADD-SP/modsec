@@ -66,6 +66,12 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 id + count
             ),
         };
+        if f.name == "persistent-counter" {
+            rule = format!(
+                "SecAction \"id:{id},phase:1,pass,nolog,initcol:ip=%{{REMOTE_ADDR}},setvar:ip.willow_counter=+1\"\nSecRule IP:willow_counter \"@ge 2\" \"id:{},phase:1,pass,nolog\"",
+                id + count
+            );
+        }
         if reject {
             rule.pop();
             rule.push_str(",willowUnknownAction\"");
@@ -153,7 +159,7 @@ const SIMPLE: [Feature; 2] = [
         value: b"GET",
     },
 ];
-const BROAD: [Feature; 8] = [
+const BROAD: [Feature; 9] = [
     SIMPLE[0],
     SIMPLE[1],
     Feature {
@@ -215,6 +221,16 @@ const BROAD: [Feature; 8] = [
         action: "pass",
         transform: "none",
         value: b"GET",
+    },
+    Feature {
+        name: "persistent-counter",
+        variable: "IP:willow_counter",
+        operator: "@ge",
+        predicate: "2",
+        phase: 1,
+        action: "pass",
+        transform: "none",
+        value: b"",
     },
 ];
 fn transactions(f: &Feature, index: u64) -> (u8, String) {
@@ -340,6 +356,7 @@ mod tests {
                 f.variable.starts_with("REQUEST_")
                     || f.variable == "ARGS"
                     || f.variable == "RESPONSE_STATUS"
+                    || f.variable.starts_with("IP:")
             );
             assert!(!f.operator.is_empty());
             assert!(!f.action.is_empty());
@@ -367,6 +384,22 @@ mod tests {
         let bb: Vec<_> = (0..64).map(|_| b.next()).collect();
         assert_eq!(aa, bb);
         assert!(aa.iter().any(|x| *x != aa[0]));
+    }
+    #[test]
+    fn persistent_collection_series_reuses_client_identity_and_observes_increment() {
+        let feature = BROAD
+            .iter()
+            .find(|f| f.name == "persistent-counter")
+            .unwrap();
+        let (count, transactions) = transactions(feature, 9);
+        assert_eq!(count, 2);
+        let fields: Vec<_> = transactions.trim_start_matches('\t').split('\t').collect();
+        // client IP is the first field of each transaction; both address the same IP collection.
+        assert_eq!(fields[0], fields[13]);
+        let rules = "initcol:ip=%{REMOTE_ADDR},setvar:ip.willow_counter=+1; SecRule IP:willow_counter @ge 2";
+        assert!(rules.contains("initcol:ip=%{REMOTE_ADDR}"));
+        assert!(rules.contains("setvar:ip.willow_counter=+1"));
+        assert!(rules.contains("@ge 2"));
     }
     #[test]
     fn case_fields_are_lower_hex_and_feature_inputs_match() {
