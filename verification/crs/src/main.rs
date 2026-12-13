@@ -5,7 +5,20 @@ use std::io::{self, BufRead, Write};
 fn bytes(v: &Value) -> Value {
     match v {
         Value::String(s) => json!(s.as_bytes().to_vec()),
+        Value::Array(a) => json!(a.iter().filter_map(Value::as_u64).filter(|n| *n <= 255).map(|n| n as u8).collect::<Vec<_>>()),
         _ => Value::Null,
+    }
+}
+fn field_bytes(input: &Value, key: &str, fallback: &str) -> Value {
+    bytes(input.get(key).unwrap_or(&json!(fallback)))
+}
+fn pairs(value: &Value) -> Vec<Value> {
+    match value {
+        Value::Object(m) => m.iter().map(|(k,v)| json!([k.as_bytes(), v.as_str().map(str::as_bytes).unwrap_or(&[])] )).collect(),
+        Value::Array(a) => a.iter().filter_map(|x| {
+            let p=x.as_array()?; Some(json!([bytes(p.first()?), bytes(p.get(1)?)]))
+        }).collect(),
+        _ => vec![],
     }
 }
 fn int(v: &Value, default: u64) -> Value {
@@ -21,22 +34,17 @@ fn parse_case(doc: &Value, path: &str, test: &Value) -> Value {
     let mut expects = vec![];
     for (i, stage) in stages.iter().enumerate() {
         let input = stage.get("input").unwrap_or(&Value::Null);
-        let mut headers = vec![];
-        if let Some(map) = input.get("headers").and_then(Value::as_object) {
-            for (k, v) in map {
-                headers.push(json!([
-                    k.as_bytes(),
-                    v.as_str().map(|s| s.as_bytes()).unwrap_or_default()
-                ]));
-            }
-        }
-        let body = input
-            .get("data")
-            .map(bytes)
-            .filter(|v| !v.is_null())
-            .map(|v| json!([v]))
-            .unwrap_or(json!([]));
-        txs.push(json!({"client_ip": bytes(&input.get("source_addr").cloned().unwrap_or(json!("127.0.0.1"))), "client_port":int(&input.get("source_port").cloned().unwrap_or(Value::Null),12345), "server_ip":bytes(&input.get("dest_addr").cloned().unwrap_or(json!("127.0.0.1"))), "server_port":int(&input.get("port").cloned().unwrap_or(Value::Null),80), "method":bytes(&input.get("method").cloned().unwrap_or(json!("GET"))), "uri":bytes(&input.get("uri").cloned().unwrap_or(json!("/"))), "version":bytes(&input.get("version").cloned().unwrap_or(json!("1.1"))), "request_headers":headers,"request_body":body,"status":int(&Value::Null,200),"protocol":bytes(&json!("HTTP/1.1")),"response_headers":[],"response_body":[],"wait_ms":0}));
+        let headers = pairs(input.get("headers").unwrap_or(&Value::Null));
+        let body = input.get("data").map(bytes).filter(|v| !v.is_null()).map(|v| json!([v])).unwrap_or(json!([]));
+        let response_headers = pairs(input.get("response_headers").unwrap_or(&Value::Null));
+        let response_body = input.get("response_body").map(bytes).filter(|v| !v.is_null()).map(|v| json!([v])).unwrap_or(json!([]));
+        txs.push(json!({
+            "client_ip":field_bytes(input,"source_addr","127.0.0.1"), "client_port":int(&input.get("source_port").cloned().unwrap_or(Value::Null),12345),
+            "server_ip":field_bytes(input,"dest_addr","127.0.0.1"), "server_port":int(&input.get("port").cloned().unwrap_or(Value::Null),80),
+            "method":field_bytes(input,"method","GET"), "uri":field_bytes(input,"uri","/"), "version":field_bytes(input,"version","1.1"),
+            "request_headers":headers,"request_body":body,"status":int(&input.get("status").cloned().unwrap_or(Value::Null),200),
+            "protocol":field_bytes(input,"protocol","HTTP/1.1"),"response_headers":response_headers,"response_body":response_body,"wait_ms":0
+        }));
         let output = stage.get("output").unwrap_or(&Value::Null);
         let log = output.get("log").unwrap_or(&Value::Null);
         expects.push(json!({"stage":i,"log":log,"intercepted":output.get("intercepted"),"status":output.get("status"),"raw_output":output}));
