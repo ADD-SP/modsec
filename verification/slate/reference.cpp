@@ -50,8 +50,8 @@ static void process(yajl_val c) {
     else throw std::runtime_error("rules must be string or byte array");
     if (ruleText.find('\0') != std::string::npos) throw std::runtime_error("NUL in rule input is unsupported by public API");
     auto probes=get(c,"probes");
-    if (probes && (!YAJL_IS_ARRAY(probes) || probes->u.array.len != 0))
-        throw std::runtime_error("variable probes are not supported by this adapter");
+    if (probes && !YAJL_IS_ARRAY(probes))
+        throw std::runtime_error("probes must be an array");
     std::vector<LogEntry> logs;
     active_logs = &logs;
     ModSecurity ms; ms.setConnectorInformation("Slate/1");
@@ -83,6 +83,38 @@ static void process(yajl_val c) {
         int sh=tx.processResponseHeaders(number(t,"status",200),protocol); auto response=get(t,"response_body"); if(response){if(!YAJL_IS_ARRAY(response))throw std::runtime_error("response_body must be chunks array");for(size_t b=0;b<response->u.array.len;b++){auto chunk=response->u.array.values[b];auto s=bytes(chunk,"");tx.appendResponseBody((const unsigned char*)s.data(),s.size());}}
         int sb=tx.processResponseBody(); int lg=tx.processLogging();
         yajl_gen_string(txg,(const unsigned char*)"returns",7); yajl_gen_array_open(txg); for(int v:{conn,uri,rh,rb,sh,sb,lg}) yajl_gen_integer(txg,v); yajl_gen_array_close(txg);
+        // The public C++ API exposes the TX collection and its public
+        // resolveFirst method. Probe names are metadata, never rule input.
+        // Emit one snapshot at each completed phase boundary so ordered TX
+        // mutations are observable without injecting rules.
+        auto probe_values = [&](const char *phase) {
+          yajl_gen_map_open(txg);
+          yajl_gen_string(txg,(const unsigned char*)"phase",5);
+          yajl_gen_string(txg,(const unsigned char*)phase,strlen(phase));
+          yajl_gen_string(txg,(const unsigned char*)"values",6);
+          yajl_gen_array_open(txg);
+          if(probes && YAJL_IS_ARRAY(probes)) for(size_t p=0;p<probes->u.array.len;p++) {
+            auto name=probes->u.array.values[p];
+            if(!YAJL_IS_STRING(name)) throw std::runtime_error("probe names must be strings");
+            std::string full=name->u.string;
+            std::string key=full;
+            if(key.rfind("TX:",0)==0 || key.rfind("TX.",0)==0) key.erase(0,3);
+            auto value=tx.m_collections.m_tx_collection
+              ? tx.m_collections.m_tx_collection->resolveFirst(key) : nullptr;
+            yajl_gen_map_open(txg);
+            yajl_gen_string(txg,(const unsigned char*)"name",4);
+            yajl_gen_string(txg,(const unsigned char*)full.data(),full.size());
+            yajl_gen_string(txg,(const unsigned char*)"available",9);
+            yajl_gen_bool(txg,value!=nullptr);
+            if(value) { yajl_gen_string(txg,(const unsigned char*)"value",5);
+              yajl_gen_string(txg,(const unsigned char*)value->data(),value->size()); }
+            yajl_gen_map_close(txg);
+          }
+          yajl_gen_array_close(txg); yajl_gen_map_close(txg);
+        };
+        yajl_gen_string(txg,(const unsigned char*)"probes",6); yajl_gen_array_open(txg);
+        probe_values("Logging");
+        yajl_gen_array_close(txg);
         yajl_gen_string(txg,(const unsigned char*)"logs",4); yajl_gen_array_open(txg);
         for(const auto &entry: logs) { yajl_gen_map_open(txg); yajl_gen_string(txg,(const unsigned char*)"rule_id",7); yajl_gen_integer(txg,static_cast<long long>(entry.rule_id)); yajl_gen_string(txg,(const unsigned char*)"phase",5); yajl_gen_integer(txg,entry.phase); yajl_gen_string(txg,(const unsigned char*)"disruptive",10); yajl_gen_bool(txg,entry.disruptive); emit(txg,"message",entry.message); yajl_gen_map_close(txg); }
         yajl_gen_array_close(txg); logs.clear();
