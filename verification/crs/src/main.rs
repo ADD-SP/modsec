@@ -584,9 +584,78 @@ fn check(expected: &Value, observed: &Value) -> Value {
         if expected_error.is_some() && observed_error.is_none() {
             pending_fields.push("observation.error unavailable".to_owned());
         }
+        // Preserve a distinct outcome for every source assertion field. The
+        // aggregate stage status above is convenient, but must not conceal
+        // which observation was unavailable or which assertion failed.
+        let mut field_results = Vec::new();
+        if let Some(fields) = wanted.as_object() {
+            for (key, value) in fields {
+                let (field_state, evidence) = match key.as_str() {
+                    "status" | "intercepted" => match actual.get(key) {
+                        None => ("pending", Value::Null),
+                        Some(got) => (
+                            if contains_expectation(value, got) {
+                                "passed"
+                            } else {
+                                "failed"
+                            },
+                            got.clone(),
+                        ),
+                    },
+                    "expect_error" => match observed_error {
+                        None => ("pending", Value::Null),
+                        Some(got) => (
+                            if Some(got) == value.as_bool() {
+                                "passed"
+                            } else {
+                                "failed"
+                            },
+                            actual.get("error").cloned().unwrap_or(Value::Null),
+                        ),
+                    },
+                    "retry_once" => match retry_observation {
+                        None if retry => ("pending", Value::Null),
+                        None => ("not_applicable", Value::Null),
+                        Some(got) => {
+                            let result = check(
+                                &json!({"assertions":[{"raw_output":wanted}]}),
+                                &json!({"transactions":[got]}),
+                            );
+                            (
+                                if result["status"] == "passed" {
+                                    "passed"
+                                } else if result["status"] == "failed" {
+                                    "failed"
+                                } else {
+                                    "pending"
+                                },
+                                got.clone(),
+                            )
+                        }
+                    },
+                    "log" => {
+                        let result = if actual.get("logs").and_then(Value::as_array).is_none()
+                            || !known_log
+                            || (log_has_unimplemented && log_text.is_none())
+                        {
+                            "pending"
+                        } else if log_ok {
+                            "passed"
+                        } else {
+                            "failed"
+                        };
+                        (result, actual.get("logs").cloned().unwrap_or(Value::Null))
+                    }
+                    _ => ("pending", Value::Null),
+                };
+                field_results.push(
+                    json!({"field":key,"status":field_state,"expected":value,"observed":evidence}),
+                );
+            }
+        }
         assertions.push(
             json!({"stage":index,"status":state,"expected":wanted,"observed":actual,
-            "pending_fields": pending_fields}),
+            "field_results":field_results,"pending_fields": pending_fields}),
         );
     }
     let status = if assertions.iter().any(|a| a["status"] == "failed") {
@@ -664,6 +733,21 @@ mod tests {
             check(&json!({"assertions":[]}), &json!({}))["status"],
             "pending"
         );
+    }
+    #[test]
+    fn checker_reports_each_requested_field_separately() {
+        let expected = json!({"assertions":[{"raw_output":{"status":403,"intercepted":true,"expect_error":true}}]});
+        let result = check(
+            &expected,
+            &json!({"transactions":[{"status":200,"intercepted":true,"error":false}]}),
+        );
+        let fields = result["assertions"][0]["field_results"].as_array().unwrap();
+        assert_eq!(fields.len(), 3);
+        let field = |name| fields.iter().find(|f| f["field"] == name).unwrap();
+        assert_eq!(field("status")["status"], "failed");
+        assert_eq!(field("intercepted")["status"], "passed");
+        assert_eq!(field("expect_error")["status"], "failed");
+        assert_eq!(result["status"], "failed");
     }
     #[test]
     fn singular_id_is_checked_but_unknown_regex_is_pending() {
