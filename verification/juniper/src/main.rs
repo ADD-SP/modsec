@@ -398,9 +398,17 @@ fn case(seed: u64, n: u64, mode: &str) -> String {
         // preassembled rule: each variant has an explicit semantic fixture.
         let target_text = target.to_string();
         let rule_id = 100000 + n % 700000;
-        let expression = format!(
-            "SecRule {target_text} \"{op}\" \"id:{rule_id},phase:{phase},{tr},{act},msg:'juniper sample'\"\n"
-        );
+        let actionless_rule = mode == "mutation" && n % 9 == 8;
+        let expression = if actionless_rule {
+            // Cover the official expression alternative `DIRECTIVE variables
+            // op` without an actions node; transaction pairing remains present
+            // so accepted rules still exercise their condition.
+            format!("SecRule {target_text} \"{op}\"\n")
+        } else {
+            format!(
+                "SecRule {target_text} \"{op}\" \"id:{rule_id},phase:{phase},{tr},{act},msg:'juniper sample'\"\n"
+            )
+        };
         rules.push_str(&expression);
         if mode == "grammar" && n.is_multiple_of(12) {
             // Cover the `SecAction actions` expression using the same
@@ -594,12 +602,13 @@ mod tests {
 
     #[test]
     fn mutation_walk_mutates_target_count_exclusion_and_action_nodes() {
-        let outputs: Vec<_> = (0..8).map(|n| case(77, n, "mutation")).collect();
+        let outputs: Vec<_> = (0..9).map(|n| case(77, n, "mutation")).collect();
         assert!(outputs[0].contains("@rx ["));
         assert!(outputs[1].contains("invalidAction"));
         assert!(outputs[4].contains("|!REQUEST_HEADERS:Bad"));
         assert!(outputs[5].contains("&REQUEST_HEADERS_NAMES"));
         assert!(outputs[6].contains("setvar:tx.juniper=+3"));
+        assert!(!outputs[8].contains("juniper sample"));
         assert!(outputs.iter().all(|s| s.contains("\"transactions\":[{")));
     }
 
