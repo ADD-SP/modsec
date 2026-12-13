@@ -1,6 +1,6 @@
 # Alpha seeded batch generator
 
-This standalone Rust 2024 crate uses only the standard library. It emits deterministic JSON Lines records containing a `SecRule`, the exact mutation operation (or `null`), and two paired synthetic HTTP request inputs. The binary takes a decimal seed and case count:
+This standalone Rust 2024 crate uses only the standard library at runtime. It emits deterministic JSON Lines records containing a `SecRule`, the exact mutation operation (or `null`), and two paired synthetic HTTP request inputs. The binary takes a decimal seed and case count. The test suite additionally requires Python 3 (`python3`) to independently parse a JSONL record; install Python 3 and ensure `python3` is on `PATH` before running `cargo test`. Generation itself does not require Python. Run the test and generator commands from the repository root:
 
 ```sh
 cargo test --manifest-path verification/alpha/Cargo.toml
