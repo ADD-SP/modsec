@@ -109,7 +109,6 @@ fn decode_case(line: &str) -> Result<Case, String> {
 
 /// Removes elements from a JSON array while preserving order; reduction only
 /// accepts a candidate when the same normalized discrepancy is reproduced.
-#[cfg(test)]
 fn reduce_array<F>(items: &[Value], mut reproduces: F) -> Vec<Value>
 where
     F: FnMut(&[Value]) -> bool,
@@ -140,10 +139,62 @@ where
     current
 }
 
-fn persist(path: &str, case: &Case, a: &Value, r: &Value) -> io::Result<()> {
-    let value = json!({"protocol":1,"case":case,"actual_raw":a,"reference_raw":r,
-        "actual_normalized":normalize(a),"reference_normalized":normalize(r)});
-    std::fs::write(path, serde_json::to_vec_pretty(&value)?)
+/// Identifies the first semantic location of a mismatch. Reduction requires
+/// this signature to remain stable, preventing a different bug from replacing
+/// the original discrepancy while minimizing a stream.
+fn discrepancy_signature(actual: &Value, reference: &Value) -> Option<String> {
+    fn walk(a: &Value, b: &Value, path: &str) -> Option<String> {
+        if a == b {
+            return None;
+        }
+        match (a, b) {
+            (Value::Object(am), Value::Object(bm)) => {
+                let keys: std::collections::BTreeSet<_> = am.keys().chain(bm.keys()).collect();
+                for key in keys {
+                    if let Some(found) = walk(
+                        am.get(key).unwrap_or(&Value::Null),
+                        bm.get(key).unwrap_or(&Value::Null),
+                        &format!("{path}/{key}"),
+                    ) {
+                        return Some(found);
+                    }
+                }
+                Some(path.to_owned())
+            }
+            (Value::Array(aa), Value::Array(ba)) => {
+                for i in 0..aa.len().max(ba.len()) {
+                    if let Some(found) = walk(
+                        aa.get(i).unwrap_or(&Value::Null),
+                        ba.get(i).unwrap_or(&Value::Null),
+                        &format!("{path}/{i}"),
+                    ) {
+                        return Some(found);
+                    }
+                }
+                Some(path.to_owned())
+            }
+            _ => Some(path.to_owned()),
+        }
+    }
+    let a = normalize(actual);
+    let b = normalize(reference);
+    walk(&a, &b, "")
+}
+
+fn minimize_transactions(
+    case: &Case,
+    signature: &str,
+    actual: &mut Adapter,
+    reference: &mut Adapter,
+) -> Vec<Value> {
+    reduce_array(&case.transactions, |transactions| {
+        let mut candidate = case.clone();
+        candidate.transactions = transactions.to_vec();
+        match (actual.run(&candidate), reference.run(&candidate)) {
+            (Ok(a), Ok(r)) => discrepancy_signature(&a, &r).as_deref() == Some(signature),
+            _ => false,
+        }
+    })
 }
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
@@ -196,7 +247,16 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         };
         if differs(&a, &r) {
             let path = format!("{evidence}/case-{index:08}.json");
-            persist(&path, &case, &a, &r)?;
+            let signature = discrepancy_signature(&a, &r).unwrap_or_default();
+            let minimized = minimize_transactions(&case, &signature, &mut actual, &mut reference);
+            let mut reduced_case = case.clone();
+            reduced_case.transactions = minimized;
+            let reduced_a = actual.run(&reduced_case)?;
+            let reduced_r = reference.run(&reduced_case)?;
+            let value = json!({"protocol":1,"signature":signature,"case":case,"actual_raw":a,"reference_raw":r,
+                "actual_normalized":normalize(&a),"reference_normalized":normalize(&r),
+                "minimized_case":reduced_case,"minimized_actual_raw":reduced_a,"minimized_reference_raw":reduced_r});
+            std::fs::write(&path, serde_json::to_vec_pretty(&value)?)?;
             println!(
                 "{}",
                 json!({"v":1,"id":case.id,"status":"difference","evidence":path})
