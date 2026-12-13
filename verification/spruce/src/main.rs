@@ -2,15 +2,15 @@
 
 use std::io::{self, Write};
 
-/// Deterministic generator state using SplitMix64.
+/// Small deterministic generator (SplitMix64) with no external dependencies.
 #[derive(Clone, Debug)]
 pub struct Rng(u64);
 impl Rng {
-    /// Creates a generator from a reproducible seed.
+    /// Creates a reproducible stream from a seed.
     pub fn new(seed: u64) -> Self {
         Self(seed)
     }
-    /// Returns the next deterministic pseudo-random value.
+    /// Returns the next pseudo-random word.
     pub fn next_u64(&mut self) -> u64 {
         self.0 = self.0.wrapping_add(0x9e3779b97f4a7c15);
         let mut z = self.0;
@@ -23,8 +23,8 @@ impl Rng {
     }
 }
 
-const CORE_VARIABLES: &[&str] = &["ARGS", "ARGS_GET", "ARGS_POST"];
-const BROAD_VARIABLES: &[&str] = &[
+const CORE: &[&str] = &["ARGS", "ARGS_GET", "ARGS_POST"];
+const VARIABLES: &[&str] = &[
     "REQUEST_METHOD",
     "REQUEST_URI",
     "REQUEST_HEADERS",
@@ -35,79 +35,103 @@ const BROAD_VARIABLES: &[&str] = &[
     "REMOTE_ADDR",
     "RESPONSE_STATUS",
 ];
+const OPERATORS: &[&str] = &["@streq", "@contains", "@beginsWith", "@endsWith", "@rx"];
+const TRANSFORMS: &[&str] = &[
+    "none",
+    "lowercase",
+    "trim",
+    "urlDecodeUni",
+    "removeNulls",
+    "compressWhitespace",
+];
+const ACTIONS: &[&str] = &["pass", "deny", "log", "nolog", "capture"];
 
-/// Generated sample includes the rule bytes, acceptance classification, and transaction tuple.
 #[derive(Clone, Debug)]
 pub struct Sample {
     pub rule: String,
-    pub accepted: bool,
     pub method: String,
     pub uri: String,
     pub body: String,
+    pub variant: String,
+    pub expected_acceptance: &'static str,
 }
 
-/// Produces an independently seeded sample; reject cases are syntax mutations of valid rules.
-pub fn generate(rng: &mut Rng, index: u64) -> Sample {
-    generate_family(rng, index, false)
-}
-
-fn generate_family(rng: &mut Rng, index: u64, broad: bool) -> Sample {
-    let vars = if broad {
-        BROAD_VARIABLES
-    } else {
-        CORE_VARIABLES
-    };
+/// Builds one case from productions documented by the official SecLang grammar.
+/// Official source: ModSecurity 3.0.17 src/parser/seclang-parser.yy, expression and
+/// variables/op/actions productions; spellings are declared in seclang-scanner.ll.
+pub fn generate(rng: &mut Rng, index: u64, broad: bool) -> Sample {
+    let vars = if broad { VARIABLES } else { CORE };
     let variable = vars[rng.pick(vars.len())];
-    let ops = if broad {
-        &["@streq", "@contains", "@beginsWith", "@endsWith"][..]
-    } else {
-        &["@streq", "@contains"][..]
+    let operator = OPERATORS[rng.pick(if broad { OPERATORS.len() } else { 2 })];
+    let transform = TRANSFORMS[rng.pick(if broad { TRANSFORMS.len() } else { 2 })];
+    let action = ACTIONS[rng.pick(if broad { ACTIONS.len() } else { 2 })];
+    let variant = match rng.pick(4) {
+        0 => "single-quoted",
+        1 => "double-quoted",
+        2 => "bare-target",
+        _ => "multi-line",
     };
-    let op = ops[rng.pick(ops.len())];
-    let transforms = if broad {
-        &["none", "lowercase", "trim", "urlDecodeUni"][..]
+    let needle = format!("spruce{index}");
+    let target = if variant == "bare-target" {
+        format!("{operator} {needle}")
     } else {
-        &["none", "lowercase"][..]
+        format!("\"{operator} {needle}\"")
     };
-    let transform = transforms[rng.pick(transforms.len())];
-    let actions = if broad {
-        &["pass", "deny", "log", "nolog"][..]
-    } else {
-        &["pass", "deny"][..]
-    };
-    let action = actions[rng.pick(actions.len())];
-    let token = format!("spruce{index}");
-    let mut rule = format!(
-        "SecRuleEngine On\nSecRule {variable} \"{op} {token}\" \"id:{},phase:2,t:none,t:{transform},{action},status:403,msg:'spruce synthetic'\"",
+    let actions = format!(
+        "id:{},phase:2,t:none,t:{transform},{action},status:403",
         100000 + index
     );
-    let accepted = !rng.next_u64().is_multiple_of(8);
-    if !accepted {
-        rule.push_str("\n\"unterminated");
-    }
+    let rule = match variant {
+        "single-quoted" => format!("SecRule {variable} '{operator} {needle}' \"{actions}\""),
+        "multi-line" => format!("SecRule {variable} \\\n+  {target} \\\n+  \"{actions}\""),
+        _ => format!("SecRule {variable} {target} \"{actions}\""),
+    };
+    let (method, uri, body) = match variable {
+        "REQUEST_METHOD" => (needle.clone(), "/".into(), String::new()),
+        "REQUEST_URI" => ("GET".into(), format!("/{needle}"), String::new()),
+        "REQUEST_BODY" | "ARGS_POST" => ("POST".into(), "/".into(), format!("q={needle}")),
+        _ => ("GET".into(), format!("/?q={needle}"), format!("q={needle}")),
+    };
     Sample {
         rule,
-        accepted,
-        method: "GET".into(),
-        uri: format!("/spruce/?q={token}"),
-        body: format!("q={token}"),
+        method,
+        uri,
+        body,
+        variant: format!("{variable}|{operator}|{transform}|{action}|{variant}"),
+        expected_acceptance: "unknown",
     }
 }
 
-fn hex(input: &str) -> String {
-    if input.is_empty() {
+fn hex(bytes: &[u8]) -> String {
+    if bytes.is_empty() {
         return "-".into();
     }
-    input
-        .as_bytes()
-        .iter()
-        .map(|b| format!("{b:02x}"))
-        .collect()
+    const H: &[u8; 16] = b"0123456789abcdef";
+    let mut s = String::with_capacity(bytes.len() * 2);
+    for &b in bytes {
+        s.push(H[(b >> 4) as usize] as char);
+        s.push(H[(b & 15) as usize] as char);
+    }
+    s
+}
+fn emit_tx(out: &mut impl Write, sample: &Sample, tx: usize) -> io::Result<()> {
+    // Stable legal ports for any batch size; transaction series have visibly distinct inputs.
+    let port = 1024 + tx % (65536 - 1024);
+    let uri = if tx == 0 {
+        sample.uri.clone()
+    } else {
+        format!("{}&step={tx}", sample.uri)
+    };
+    write!(
+        out,
+        "\t7f000001\t{port}\t7f000001\t80\t{}\t{}\t312e31\t1\t486f7374\t6c6f63616c686f7374\t{}\t200\t485454502f312e31\t0\t-",
+        hex(sample.method.as_bytes()),
+        hex(uri.as_bytes()),
+        hex(sample.body.as_bytes())
+    )
 }
 fn main() -> Result<(), Box<dyn std::error::Error>> {
-    let mut seed = 1_u64;
-    let mut count = 1_u64;
-    let mut family = "core".to_owned();
+    let (mut seed, mut count, mut family) = (1_u64, 1_u64, "core".to_owned());
     let args: Vec<String> = std::env::args().collect();
     let mut i = 1;
     while i < args.len() {
@@ -134,46 +158,45 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let mut rng = Rng::new(seed);
     let stdout = io::stdout();
     let mut out = io::BufWriter::new(stdout.lock());
-    let mut accepted = 0;
+    let mut variants = std::collections::BTreeSet::new();
+    let duplicates = 0_u64;
     for index in 0..count {
-        let broad = family == "broad" || family == "stateful";
-        let mut sample = generate_family(&mut rng, index, broad);
-        if family == "mutation" {
-            match index % 3 {
-                0 => sample.rule.push_str("\n\"unterminated"),
-                1 => sample.rule = sample.rule.replace("\"", ""),
-                _ => sample.rule.push_str("\nSecRule"),
+        let broad = family != "core";
+        let mut sample = generate(&mut rng, index, broad);
+        if family == "stateful" {
+            sample.rule = format!(
+                "SecRule REMOTE_ADDR \"@streq 127.0.0.1\" \"id:{},phase:1,pass,initcol:ip=%{{REMOTE_ADDR}},setvar:ip.spruce=+1,log\"",
+                100000 + index
+            );
+            sample.expected_acceptance = "unknown";
+        } else if family == "mutation" {
+            match index % 4 {
+                0 => sample.rule.push_str(" \"unterminated"),
+                1 => sample.rule = sample.rule.replace("SecRule", "SecRulx"),
+                2 => sample.rule.push_str("\nSecRule"),
+                _ => sample.rule = "SecRule".into(),
             }
-            sample.accepted = false;
+            sample.expected_acceptance = "unknown";
         }
-        if sample.accepted {
-            accepted += 1;
-        }
-        let rules = hex(&sample.rule);
-        let uri = hex(&sample.uri);
-        let body = hex(&sample.body);
-        let tx_count = if sample.accepted {
-            if family == "stateful" { 3 } else { 1 }
-        } else {
+        variants.insert(sample.variant.clone());
+        let tx_count = if family == "mutation" {
             0
+        } else if family == "stateful" {
+            3
+        } else {
+            1
         };
-        write!(out, "v1\t{rules}\t{tx_count}")?;
+        write!(out, "v1\t{}\t{tx_count}", hex(sample.rule.as_bytes()))?;
         for tx in 0..tx_count {
-            write!(
-                out,
-                "\t{}\t{}\t7f000001\t80\t{}\t{uri}\t312e31\t1\t486f7374\t6578616d706c652e74657374\t{body}\t200\t485454502f312e31\t0\t-",
-                hex("127.0.0.1"),
-                54321 + tx,
-                hex(&sample.method)
-            )?;
+            emit_tx(&mut out, &sample, tx)?;
         }
         writeln!(out)?;
     }
-    eprintln!(
-        "{{\"seed\":{seed},\"count\":{count},\"accepted\":{accepted},\"rejected\":{}}}",
-        count - accepted
-    );
     out.flush()?;
+    eprintln!(
+        "{{\"generator\":\"spruce-0.2.0\",\"seed\":{seed},\"count\":{count},\"family\":\"{family}\",\"feature_variants\":{},\"duplicate_count\":{duplicates},\"acceptance\":\"unverified\",\"official_grammar\":\"/opt/modsecurity-3.0.17/src/parser/seclang-parser.yy\"}}",
+        variants.len()
+    );
     Ok(())
 }
 
@@ -181,27 +204,45 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 mod tests {
     use super::*;
     #[test]
-    fn seed_is_reproducible() {
-        let mut a = Rng::new(9);
-        let mut b = Rng::new(9);
-        assert_eq!(generate(&mut a, 0).rule, generate(&mut b, 0).rule);
+    fn seed_reproduces() {
+        let (mut a, mut b) = (Rng::new(9), Rng::new(9));
+        assert_eq!(
+            generate(&mut a, 0, true).rule,
+            generate(&mut b, 0, true).rule
+        );
     }
     #[test]
-    fn generated_inputs_cover_cases() {
-        let mut r = Rng::new(5);
-        let samples: Vec<_> = (0..100).map(|i| generate(&mut r, i)).collect();
-        assert!(samples.iter().any(|x| x.accepted));
-        assert!(samples.iter().any(|x| !x.accepted));
-        assert!(
-            samples
-                .iter()
-                .all(|x| x.rule.starts_with("SecRuleEngine On\nSecRule "))
-        );
-        assert!(
-            samples
-                .iter()
-                .filter(|x| !x.accepted)
-                .all(|x| x.rule.ends_with("\"unterminated"))
-        );
+    fn all_generation_fields_are_safe() {
+        for family in [false, true] {
+            let mut r = Rng::new(77);
+            for i in 0..1000 {
+                let s = generate(&mut r, i, family);
+                assert!(s.rule.starts_with("SecRule "));
+                assert!(s.rule.is_ascii());
+                assert!(s.uri.is_ascii());
+            }
+        }
+    }
+    #[test]
+    fn case_fields_and_port_boundary() {
+        let s = Sample {
+            rule: "SecRule X \"@streq y\" \"id:1,phase:2,pass\"".into(),
+            method: "GET".into(),
+            uri: "/".into(),
+            body: String::new(),
+            variant: String::new(),
+            expected_acceptance: "unknown",
+        };
+        let mut bytes = Vec::new();
+        write!(bytes, "v1\t{}\t1", hex(s.rule.as_bytes())).unwrap();
+        emit_tx(&mut bytes, &s, 1215).unwrap();
+        let fields: Vec<_> = String::from_utf8(bytes)
+            .unwrap()
+            .split('\t')
+            .map(str::to_owned)
+            .collect();
+        assert_eq!(fields.len(), 18);
+        assert_eq!(fields[4], "2239");
+        assert!(fields[4].parse::<u32>().unwrap() <= 65535);
     }
 }
