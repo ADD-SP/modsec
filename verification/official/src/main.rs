@@ -213,7 +213,7 @@ fn unit_case(file: &str, n: usize, t: &Ordered, raw: &str) -> Value {
     let decoded_input = decode_unit_bytes(input);
     let decoded_output = decode_unit_bytes(expected_output);
     let mut assertions = vec![
-        json!({"path":"ret","expected":get("ret").map(Ordered::json),"reference":{"observed":null,"assertion":"pending"},"implementation":{"observed":null,"assertion":"pending"},"scope":if typ=="op"{"observable"}else{"internal_only_not_asserted_by_official_tfn_harness"},"compatibility":"pending"}),
+        json!({"path":"ret","expected":get("ret").map(Ordered::json),"reference":{"observed":null,"assertion":"pending"},"implementation":{"observed":null,"assertion":"pending"},"scope":"observable","compatibility":"pending"}),
     ];
     // Upstream checks operator output only when capture is enabled or an
     // expected output is non-empty. Transformations always compare output.
@@ -262,11 +262,18 @@ fn main() {
             eprintln!("--reference-unit requires the compiled unit_reference executable");
             return;
         };
-        use std::process::{Command, Stdio};
         use std::io::{BufReader, BufWriter};
-        let spawned = Command::new(executable).stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::inherit()).spawn();
+        use std::process::{Command, Stdio};
+        let spawned = Command::new(executable)
+            .stdin(Stdio::piped())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::inherit())
+            .spawn();
         let Ok(mut child) = spawned else {
-            eprintln!("reference unit: could not start persistent executor: {}", spawned.err().map(|e| e.to_string()).unwrap_or_default());
+            eprintln!(
+                "reference unit: could not start persistent executor: {}",
+                spawned.err().map(|e| e.to_string()).unwrap_or_default()
+            );
             return;
         };
         let (Some(stdin), Some(stdout)) = (child.stdin.take(), child.stdout.take()) else {
@@ -291,7 +298,10 @@ fn main() {
                             "status": "execution_error"
                         });
                         if ingest(&mut record, "reference", &observation).is_ok() {
-                            if let Some(slot) = record.get_mut("ledger").and_then(|x| x.get_mut("reference")) {
+                            if let Some(slot) = record
+                                .get_mut("ledger")
+                                .and_then(|x| x.get_mut("reference"))
+                            {
                                 slot["status"] = json!("execution_error");
                             }
                             println!("{record}");
@@ -389,13 +399,20 @@ fn main() {
     }
 }
 
-fn run_reference_unit(line: &str, writer: &mut impl std::io::Write, reader: &mut impl std::io::BufRead) -> Result<Value, String> {
+fn run_reference_unit(
+    line: &str,
+    writer: &mut impl std::io::Write,
+    reader: &mut impl std::io::BufRead,
+) -> Result<Value, String> {
     let mut record: Value = serde_json::from_str(line).map_err(|e| e.to_string())?;
     let unit = record.get("unit").ok_or("missing unit invocation")?;
     if unit.get("invoke").and_then(Value::as_bool) == Some(false) {
         let observation = json!({"errors":[],"provenance":{"executor":"unit_reference","invoked":false},"status":"not_invoked"});
         ingest(&mut record, "reference", &observation)?;
-        if let Some(slot) = record.get_mut("ledger").and_then(|x| x.get_mut("reference")) {
+        if let Some(slot) = record
+            .get_mut("ledger")
+            .and_then(|x| x.get_mut("reference"))
+        {
             slot["status"] = json!("not_invoked");
         }
         return Ok(record);
@@ -447,11 +464,19 @@ fn run_reference_unit(line: &str, writer: &mut impl std::io::Write, reader: &mut
         usize::from(capture),
         override_value
     );
-    writer.write_all(row.as_bytes()).map_err(|e| format!("transport write failed: {e}"))?;
-    writer.flush().map_err(|e| format!("transport flush failed: {e}"))?;
+    writer
+        .write_all(row.as_bytes())
+        .map_err(|e| format!("transport write failed: {e}"))?;
+    writer
+        .flush()
+        .map_err(|e| format!("transport flush failed: {e}"))?;
     let mut response = String::new();
-    reader.read_line(&mut response).map_err(|e| format!("transport read failed: {e}"))?;
-    if response.is_empty() { return Err("reference executor closed stdout before responding".into()); }
+    reader
+        .read_line(&mut response)
+        .map_err(|e| format!("transport read failed: {e}"))?;
+    if response.is_empty() {
+        return Err("reference executor closed stdout before responding".into());
+    }
     let fields: Vec<_> = response.trim_end().split('\t').collect();
     if fields.len() < 3 {
         return Err(format!("malformed reference response: {response:?}"));
