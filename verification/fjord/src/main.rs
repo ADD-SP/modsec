@@ -161,10 +161,16 @@ fn generation(seed: u64, mode: &str, i: u64) -> (String, String, String) {
             }
         }
     };
+    let uri = if mode == "foundation" && i % 8 == 1 {
+        // This fixture must satisfy its first rule so the TX read and effect execute.
+        "/fjord/alpha"
+    } else {
+        r.pick(&["/", "/fjord/alpha", "/fjord/block?q=7", "/items?id=7"])
+    };
     let tx = format!(
         "{{\"method\":{},\"uri\":{},\"request_headers\":[[\"X-Fjord\",{}],[\"X-Fjord\",\"beta\"],[\"Content-Type\",\"application/x-www-form-urlencoded\"]],\"request_body\":[{}],\"response_body\":[\"synthetic response\"]}}",
         quoted(r.pick(&["GET", "POST", "PUT", "HEAD"])),
-        quoted(r.pick(&["/", "/fjord/alpha", "/fjord/block?q=7", "/items?id=7"])),
+        quoted(uri),
         quoted(r.pick(&["alpha", "beta", "FJORD"])),
         quoted(r.pick(&["alpha=1", "q=fjord", "", "x=GET"]))
     );
@@ -268,6 +274,7 @@ mod tests {
         assert!(rules.contains("@streq 1"));
         assert!(rules.contains("deny,status:403"));
         assert!(generated.contains("\"transactions\":[{"));
+        assert!(generated.contains("\"uri\":\"/fjord/alpha\""));
     }
     #[test]
     fn mutation_cases_are_single_deltas_from_a_valid_shaped_parent() {
