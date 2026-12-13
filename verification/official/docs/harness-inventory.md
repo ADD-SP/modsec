@@ -24,7 +24,15 @@ No regression/unit files are modified by this project. Harness commands are offl
 
 Run `official-adapter --unit FILE...` to emit one v1 record per object. It keeps operator/transformation invocation separate from SecRule using `unit.mode`, `name`, `param`, raw decoded byte arrays for input, resource/capture/libinjection metadata, and the complete original source/test. `\xHH` and `\uHHHH` are decoded as the upstream `json2bin` does: one low-byte character, not UTF-8 Unicode encoding. Expected return, output bytes and capture are independent ledger assertions. Direct observations remain pending until an authorized runner supplies per-side results. Resource-gated behavior and unsupported unit types must be surfaced by the runner as pending; never drop cases.
 
-The upstream unit runner supports `op` and `tfn`; operators are instantiated and evaluated directly and transformations are directly applied to input. Unknown types print an error. It optionally skips unavailable resource-gated tests, supports a libinjection error override, and optionally stress-runs multithreaded tests. This adapter does not execute those facilities. The full suite includes all 64 JSON files under `secrules-language-tests`: 3,955 operator and 381 transformation cases (4,336 total). The adapter accepts a directory and recursively imports every JSON file, emitting one record per test object; errors are reported to stderr and do not silently become skipped records.
+The upstream unit runner supports `op` and `tfn`; operators are instantiated and evaluated directly and transformations are directly applied to input. The reference runner is built independently against the installed public library and invoked as `official-adapter --reference-unit EXECUTABLE`. It accepts one unit JSON record per stdin line and emits one enriched record per line; the probe (`lowercase` with bytes `[65,0,66]`) returned `[97,0,98]`, demonstrating an executed transformation rather than an imported expectation. Build in the supplied image with:
+
+```sh
+g++ -std=c++17 -I/opt/modsecurity-3.0.17 -I/opt/modsecurity-3.0.17/others \
+  -I/usr/local/include verification/official/unit_reference.cpp \
+  -L/usr/local/lib -lmodsecurity -o /tmp/unit_reference
+```
+
+Unknown types print an error. It optionally skips unavailable resource-gated tests, supports a libinjection error override, and optionally stress-runs multithreaded tests. This adapter surfaces unsupported types and resource metadata; resource-gated cases require a configured invocation, rather than being represented as successful execution. The full suite includes all 64 JSON files under `secrules-language-tests`: 3,955 operator and 381 transformation cases (4,336 total). The adapter accepts a directory and recursively imports every JSON file, emitting one record per test object; errors are reported to stderr and do not silently become skipped records.
 
 ## Local inventory and harness details
 
