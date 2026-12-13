@@ -230,29 +230,39 @@ fn convert(root: &str, crs: &str) -> Result<(), String> {
     paths.sort();
     for p in paths {
         let text = std::fs::read_to_string(&p).map_err(|e| e.to_string())?;
-        // Parse the source bytes with the lossless visitor first. Never route
-        // this input through serde_yaml::Value (which collapses map entries).
-        let source: YamlNode = YamlNode::deserialize(serde_yaml::Deserializer::from_str(&text))
-            .map_err(|e| format!("{}: {e}", p.display()))?;
-        let doc = source.value();
         let rel = p.strip_prefix(root).unwrap_or(&p).display().to_string();
-        let Some(tests) = doc.get("tests").and_then(Value::as_array) else {
+        let rules = format!(
+            "Include {crs}/crs-setup.conf.example\nSecAction \"id:900005,\\\n  phase:1,\\\n  nolog,\\\n  pass,\\\n  ctl:ruleEngine=DetectionOnly,\\\n  ctl:ruleRemoveById=910000,\\\n  setvar:tx.blocking_paranoia_level=4,\\\n  setvar:tx.crs_validate_utf8_encoding=1,\\\n  setvar:tx.arg_name_length=100,\\\n  setvar:tx.arg_length=400,\\\n  setvar:tx.total_arg_length=64000,\\\n  setvar:tx.max_num_args=255,\\\n  setvar:tx.max_file_size=64100,\\\n  setvar:tx.combined_file_sizes=65535\"\nInclude {crs}/rules/*.conf\n"
+        );
+        // FTW permits multiple YAML documents in one scenario file. Visit every
+        // document independently so no official test is lost to first-doc parsing.
+        let mut docs = 0usize;
+        for parsed in serde_yaml::Deserializer::from_str(&text) {
+            let source =
+                YamlNode::deserialize(parsed).map_err(|e| format!("{}: {e}", p.display()))?;
+            let doc = source.value();
+            docs += 1;
+            let Some(tests) = doc.get("tests").and_then(Value::as_array) else {
+                eprintln!(
+                    "MANIFEST {}",
+                    json!({"v":1,"file":rel,"document":docs,"status":"pending","reason":"YAML document has no FTW tests array; source preserved verbatim","raw_yaml":text})
+                );
+                continue;
+            };
+            for test in tests {
+                let case = parse_case(&doc, &rel, test);
+                println!(
+                    "{}",
+                    json!({"v":1,"id":case["case_id"],"rules":rules,"transactions":case["transactions"],"probes":[]})
+                );
+                eprintln!("MANIFEST {}", json!({"v":1,"case":case,"raw_yaml":text}));
+            }
+        }
+        if docs == 0 {
             eprintln!(
                 "MANIFEST {}",
-                json!({"v":1,"file":rel,"status":"pending","reason":"YAML document has no FTW tests array; source preserved verbatim","raw_yaml":text})
+                json!({"v":1,"file":rel,"status":"pending","reason":"empty YAML file","raw_yaml":text})
             );
-            continue;
-        };
-        let rules = format!(
-            "Include {crs}/crs-setup.conf.example\nSecAction \\\"id:900005,\\\\\n  phase:1,\\\\\n  nolog,\\\\\n  pass,\\\\\n  ctl:ruleEngine=DetectionOnly,\\\\\n  ctl:ruleRemoveById=910000,\\\\\n  setvar:tx.blocking_paranoia_level=4,\\\\\n  setvar:tx.crs_validate_utf8_encoding=1,\\\\\n  setvar:tx.arg_name_length=100,\\\\\n  setvar:tx.arg_length=400,\\\\\n  setvar:tx.total_arg_length=64000,\\\\\n  setvar:tx.max_num_args=255,\\\\\n  setvar:tx.max_file_size=64100,\\\\\n  setvar:tx.combined_file_sizes=65535\\\"\nInclude {crs}/rules/*.conf\n"
-        );
-        for test in tests {
-            let case = parse_case(&doc, &rel, test);
-            println!(
-                "{}",
-                json!({"v":1,"id":case["case_id"],"rules":rules,"transactions":case["transactions"],"probes":[]})
-            );
-            eprintln!("MANIFEST {}", json!({"v":1,"case":case,"raw_yaml":text}));
         }
     }
     Ok(())
