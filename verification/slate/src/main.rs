@@ -389,6 +389,46 @@ fn minimize_transactions(
     })
 }
 
+/// Minimize a rejected rule document by deleting byte ranges. The predicate
+/// replays through both adapters and keeps only the same structured rejection
+/// discrepancy; successful loads and adapter failures are never candidates.
+fn minimize_rejected_rules(
+    case: &Case,
+    signature: &str,
+    actual: &mut Adapter,
+    reference: &mut Adapter,
+) -> Vec<u8> {
+    let bytes = match &case.rules {
+        Value::String(text) => text.as_bytes().to_vec(),
+        Value::Array(values) => values
+            .iter()
+            .filter_map(Value::as_u64)
+            .map(|n| n as u8)
+            .collect(),
+        _ => return Vec::new(),
+    };
+    reduce_array(
+        &bytes.iter().map(|b| json!(b)).collect::<Vec<_>>(),
+        |items| {
+            let reduced: Option<Vec<u8>> = items
+                .iter()
+                .map(Value::as_u64)
+                .map(|n| n.map(|n| n as u8))
+                .collect();
+            let Some(reduced) = reduced else { return false };
+            let mut candidate = case.clone();
+            candidate.rules = json!(reduced);
+            match (actual.run(&candidate), reference.run(&candidate)) {
+                (Ok(a), Ok(r)) => discrepancy_signature(&a, &r).as_deref() == Some(signature),
+                _ => false,
+            }
+        },
+    )
+    .iter()
+    .map(|b| b.as_u64().unwrap_or(0) as u8)
+    .collect()
+}
+
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let args: Vec<String> = std::env::args().collect();
     if args.len() < 3 {
@@ -443,11 +483,20 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             let minimized = minimize_transactions(&case, &signature, &mut actual, &mut reference);
             let mut reduced_case = case.clone();
             reduced_case.transactions = minimized;
+            let minimized_rules = if case.transactions.is_empty() {
+                minimize_rejected_rules(&case, &signature, &mut actual, &mut reference)
+            } else {
+                Vec::new()
+            };
+            if case.transactions.is_empty() && !minimized_rules.is_empty() {
+                reduced_case.rules = json!(minimized_rules);
+            }
             let reduced_a = actual.run(&reduced_case)?;
             let reduced_r = reference.run(&reduced_case)?;
             let value = json!({"protocol":1,"signature":signature,"case":case,"actual_raw":a,"reference_raw":r,
                 "actual_normalized":normalize(&a),"reference_normalized":normalize(&r),
-                "minimized_case":reduced_case,"minimized_actual_raw":reduced_a,"minimized_reference_raw":reduced_r});
+                "minimized_case":reduced_case,"minimized_rules_bytes":minimized_rules,
+                "minimized_actual_raw":reduced_a,"minimized_reference_raw":reduced_r});
             std::fs::write(&path, serde_json::to_vec_pretty(&value)?)?;
             println!(
                 "{}",
