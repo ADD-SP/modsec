@@ -10,6 +10,21 @@ HERE = pathlib.Path(__file__).parent
 
 
 class ReferenceAdapterTests(unittest.TestCase):
+    def test_persistent_worker_startup_errors_are_reported_per_case(self):
+        with tempfile.TemporaryDirectory() as td:
+            missing = pathlib.Path(td) / "not-installed"
+            cases = [{"id": "one", "rules": "rule one"},
+                     {"id": "two", "rules": "rule two"}]
+            p = subprocess.run([sys.executable, str(HERE / "batch_load.py"),
+                                "--worker", str(missing)],
+                               input="".join(json.dumps(x) + "\n" for x in cases),
+                               capture_output=True, text=True, check=True)
+            records = [json.loads(line) for line in p.stdout.splitlines()]
+            self.assertEqual([record["id"] for record in records], ["one", "two"])
+            self.assertTrue(all("worker startup failed" in record["worker_error"]
+                                for record in records))
+            self.assertNotIn("Traceback", p.stderr)
+
     def test_batch_keeps_cases_separate_and_raw_diagnostics(self):
         with tempfile.TemporaryDirectory() as td:
             fake = pathlib.Path(td) / "fake checker"

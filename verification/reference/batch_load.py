@@ -18,15 +18,24 @@ class PersistentWorker:
     """Length-prefixed adapter to persistent_load.cpp; restart after a timeout."""
     def __init__(self, executable):
         self.executable = executable
+        self.proc = None
+        self.start_error = None
         self.start()
 
     def start(self):
         # A file-backed stderr sink cannot fill a pipe and stall the protocol
         # worker. Keep the bytes so failures remain diagnosable.
         self.stderr_file = tempfile.TemporaryFile()
-        self.proc = subprocess.Popen([self.executable], stdin=subprocess.PIPE,
-                                     stdout=subprocess.PIPE, stderr=self.stderr_file,
-                                     bufsize=0)
+        try:
+            self.proc = subprocess.Popen([self.executable], stdin=subprocess.PIPE,
+                                         stdout=subprocess.PIPE, stderr=self.stderr_file,
+                                         bufsize=0)
+            self.start_error = None
+        except OSError as error:
+            self.proc = None
+            self.start_error = error
+            self.stderr_file.close()
+            self.stderr_file = None
         self.buffer = bytearray()
         self.stderr_offset = 0
 
@@ -100,6 +109,12 @@ class PersistentWorker:
             ready.close()
 
     def run(self, case, timeout):
+        if self.proc is None:
+            self.start()
+            if self.proc is None:
+                return {"id": case["id"], "returncode": None, "diagnostic": "",
+                        "worker_error": f"worker startup failed: {self.start_error}",
+                        "worker_stderr": ""}
         deadline = time.monotonic() + timeout
         try:
             fields = (case["id"].encode(), case["rules"].encode())
