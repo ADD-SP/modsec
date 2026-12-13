@@ -1,6 +1,7 @@
 #include <modsecurity/modsecurity.h>
 #include <modsecurity/rules_set.h>
 #include <modsecurity/transaction.h>
+#include <modsecurity/rule_message.h>
 #include <yajl/yajl_tree.h>
 #include <yajl/yajl_gen.h>
 #include <iostream>
@@ -13,7 +14,14 @@
 #include <chrono>
 
 using namespace modsecurity;
-static void log_cb(void *, const void *) {}
+struct LogEntry { long long rule_id; int phase; bool disruptive; std::string message; };
+static thread_local std::vector<LogEntry> *active_logs = nullptr;
+static void log_cb(void *, const void *value) {
+    if (active_logs == nullptr || value == nullptr) return;
+    auto *message = static_cast<const RuleMessage *>(value);
+    active_logs->push_back({message->m_rule.m_ruleId, message->getPhase(),
+        message->m_isDisruptive, RuleMessage::log(*message)});
+}
 static yajl_val get(yajl_val v, const char *key) {
     return yajl_tree_get(v, (const char *[]){key, nullptr}, yajl_t_any);
 }
@@ -43,7 +51,10 @@ static void process(yajl_val c) {
     auto probes=get(c,"probes");
     if (probes && (!YAJL_IS_ARRAY(probes) || probes->u.array.len != 0))
         throw std::runtime_error("variable probes are not supported by this adapter");
-    ModSecurity ms; ms.setConnectorInformation("Slate/1"); ms.setServerLogCb(log_cb);
+    std::vector<LogEntry> logs;
+    active_logs = &logs;
+    ModSecurity ms; ms.setConnectorInformation("Slate/1");
+    ms.setServerLogCb(log_cb, RuleMessageLogProperty);
     if (ms.whoAmI().find("ModSecurity v3.0.17 ") != 0)
         throw std::runtime_error("runtime library is not ModSecurity v3.0.17: " + ms.whoAmI());
     RulesSet rs; int loaded=rs.load(ruleText.c_str());
@@ -70,10 +81,14 @@ static void process(yajl_val c) {
         int sh=tx.processResponseHeaders(number(t,"status",200),protocol); auto response=get(t,"response_body"); if(response){if(!YAJL_IS_ARRAY(response))throw std::runtime_error("response_body must be chunks array");for(size_t b=0;b<response->u.array.len;b++){auto chunk=response->u.array.values[b];if(!YAJL_IS_STRING(chunk))throw std::runtime_error("body chunks must be strings");auto s=std::string(chunk->u.string);tx.appendResponseBody((const unsigned char*)s.data(),s.size());}}
         int sb=tx.processResponseBody(); int lg=tx.processLogging();
         yajl_gen_string(txg,(const unsigned char*)"returns",7); yajl_gen_array_open(txg); for(int v:{conn,uri,rh,rb,sh,sb,lg}) yajl_gen_integer(txg,v); yajl_gen_array_close(txg);
+        yajl_gen_string(txg,(const unsigned char*)"logs",4); yajl_gen_array_open(txg);
+        for(const auto &entry: logs) { yajl_gen_map_open(txg); yajl_gen_string(txg,(const unsigned char*)"rule_id",7); yajl_gen_integer(txg,static_cast<long long>(entry.rule_id)); yajl_gen_string(txg,(const unsigned char*)"phase",5); yajl_gen_integer(txg,entry.phase); yajl_gen_string(txg,(const unsigned char*)"disruptive",10); yajl_gen_bool(txg,entry.disruptive); emit(txg,"message",entry.message); yajl_gen_map_close(txg); }
+        yajl_gen_array_close(txg); logs.clear();
         emit(txg,"audit",tx.toJSON(0)); ModSecurityIntervention intervention{}; if(tx.intervention(&intervention)){ yajl_gen_string(txg,(const unsigned char*)"intervention",11); yajl_gen_map_open(txg); yajl_gen_string(txg,(const unsigned char*)"status",6); yajl_gen_integer(txg,intervention.status); yajl_gen_string(txg,(const unsigned char*)"disruptive",10); yajl_gen_bool(txg,intervention.disruptive); if(intervention.url){yajl_gen_string(txg,(const unsigned char*)"url",3); yajl_gen_string(txg,(const unsigned char*)intervention.url,strlen(intervention.url));} if(intervention.log){yajl_gen_string(txg,(const unsigned char*)"log",3); yajl_gen_string(txg,(const unsigned char*)intervention.log,strlen(intervention.log));} yajl_gen_map_close(txg); modsecurity::intervention::free(&intervention); }
       } else emit(txg,"error",rs.getParserError());
       yajl_gen_map_close(txg); if(i) out+=","; out+=dump(txg); yajl_gen_clear(txg); yajl_gen_free(txg);
     }
+    active_logs = nullptr;
     out+="]}"; std::cout<<out<<"\n"; yajl_gen_clear(g); yajl_gen_free(g);
 }
 int main(){
