@@ -702,7 +702,22 @@ fn check(expected: &Value, observed: &Value) -> Value {
                                         .get("log_text").cloned().unwrap_or(Value::Null),
                                     _ => actual.get("logs").cloned().unwrap_or(Value::Null),
                                 };
+                                let regex_result = if matches!(assertion.as_str(), "match_regex" | "no_match_regex") {
+                                    regex_assertion(
+                                        wanted_value,
+                                        log_text,
+                                        assertion == "match_regex",
+                                    )
+                                } else {
+                                    None
+                                };
                                 let verdict = if evidence.is_null() || !known_log {
+                                    "pending"
+                                } else if matches!(assertion.as_str(), "match_regex" | "no_match_regex")
+                                    && regex_result.is_none()
+                                {
+                                    // Missing logger text and malformed patterns are not
+                                    // evidence of either success or failure.
                                     "pending"
                                 } else {
                                     let one = json!({"log":{assertion:wanted_value}});
@@ -888,6 +903,10 @@ mod tests {
             &json!({"transactions":[{"logs":[],"log_text":"anything"}]}),
         );
         assert_eq!(invalid["status"], "pending");
+        assert_eq!(
+            invalid["assertions"][0]["field_results"][0]["observed"]["assertions"][0]["status"],
+            "pending"
+        );
     }
     #[test]
     fn absent_log_measurement_is_pending_not_a_failed_assertion() {
