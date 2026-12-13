@@ -10,7 +10,7 @@ Source fields are projected into synthetic fixtures; exact FTW payload/file-refe
 
 Rules embed the regression README DetectionOnly `SecAction` (phase 1, pass, rule-engine DetectionOnly, removal of 910000, PL4 and listed request limits), followed by absolute includes of `crs-setup.conf.example` and `rules/*.conf`. Host assumptions: CRS checkout at the supplied absolute directory; compatible Include/glob expansion and CRS config variable loading per regression README; fresh engine state per case and shared rules across ordered transactions; synthetic memory-only transaction fixtures, with no implicit Host header. No FTW, Docker, network, external targets or unsafe execution. The adapter does not establish host include/config equivalence.
 
-Dependency blocker: `serde_yaml 0.9.34+deprecated` remains in Cargo.lock. serde_json is pinned to explicitly unaffected 1.0.28 and serde to 1.0.228; per-crate index.crates.io publication-age evidence and cargo audit/deny results are still missing. Build success is not dependency compliance.
+Dependency blocker: `serde_yaml 0.9.34+deprecated` remains in Cargo.lock and brings `unsafe-libyaml 0.2.11`. `cargo deny check` (cargo-deny 0.18.4) reports advisories/bans/licenses/sources OK, but duplicate-version warnings for itoa and ryu; this is not an acceptable waiver. `cargo audit` (cargo-audit 0.22.0) reports RUSTSEC-2024-0449 for unmaintained unsafe-libyaml, with no fixed upgrade; no advisory suppression is configured. Replace this YAML stack before claiming policy compliance. serde_json is pinned to explicitly unaffected 1.0.28 and serde to 1.0.228; per-crate index.crates.io publication-age evidence is also missing. Build success is not dependency compliance.
 
 Run with `cargo run -- convert /opt/owasp-crs-4.31.0/tests/regression/tests /opt/owasp-crs-4.31.0 >cases.jsonl 2>manifest.jsonl`; do not mix stderr into the case stream. Run `cargo test` and `cargo clippy --all-targets -- -D warnings` from this directory. This is a partial adapter; it is not ready for formal §5.2 verification.
 
@@ -24,4 +24,4 @@ Run with `cargo run -- convert /opt/owasp-crs-4.31.0/tests/regression/tests /opt
 
 运行命令：`cargo run -- convert /opt/owasp-crs-4.31.0/tests/regression/tests /opt/owasp-crs-4.31.0 >cases.jsonl 2>manifest.jsonl`；不要将 stderr 混入 case 流。此适配器仍不完整，不能用于正式 §5.2 验证。
 
-依赖阻塞：Cargo.lock 仍含 `serde_yaml 0.9.34+deprecated`。serde_json 固定为明确不受影响的 1.0.28，serde 为 1.0.228；尚缺逐 crate 的 index.crates.io 发布时间证据及 cargo audit/deny 结果。构建成功不等同于依赖合规。
+依赖阻塞：Cargo.lock 仍含 `serde_yaml 0.9.34+deprecated` 及其 `unsafe-libyaml 0.2.11`。`cargo deny check`（cargo-deny 0.18.4）报告 advisories/bans/licenses/sources OK，但 itoa、ryu 存在重复版本警告；不可将其豁免为合规。`cargo audit`（cargo-audit 0.22.0）报告未维护的 unsafe-libyaml 的 RUSTSEC-2024-0449，且无修复版本；未配置 advisory suppression。声称合规前须替换该 YAML 依赖栈。serde_json 固定为明确不受影响的 1.0.28，serde 为 1.0.228；逐 crate 的 index.crates.io 发布时间证据仍缺失。构建成功不等同于依赖合规。
