@@ -13,6 +13,14 @@ from pathlib import Path
 from typing import Any
 
 
+# Every transaction adapter must explicitly report every §5.4 observable class.
+# Empty values are valid when the adapter observed that no event/value occurred.
+REQUIRED_OBSERVATIONS = (
+    "lifecycle", "rules", "variables", "effects", "intervention", "logs",
+    "persistent_state",
+)
+
+
 def _compare_values(left: Any, right: Any, path: str, differences: list[dict[str, Any]]) -> None:
     if type(left) is not type(right):
         differences.append({"path": path, "reference": left, "candidate": right, "reason": "type_or_value"})
@@ -34,7 +42,7 @@ def _compare_values(left: Any, right: Any, path: str, differences: list[dict[str
 def compare(pair: Any) -> dict[str, Any]:
     """Return a report; absent/incomplete observations are inconclusive."""
     report: dict[str, Any] = {"schema_version": 1, "case_id": None, "status": "inconclusive", "differences": [], "raw": pair}
-    if not isinstance(pair, dict) or pair.get("schema_version") != 1:
+    if not isinstance(pair, dict) or type(pair.get("schema_version")) is not int or pair["schema_version"] != 1:
         report["reason"] = "expected schema_version 1 paired record"
         return report
     report["case_id"] = pair.get("case_id")
@@ -63,9 +71,22 @@ def compare(pair: Any) -> dict[str, Any]:
         if not isinstance(side.get("transactions"), list):
             report["reason"] = f"{label} transactions must be an ordered list (use [] when none)"
             return report
+        seen_ids: set[str] = set()
         for i, txn in enumerate(side["transactions"]):
-            if not isinstance(txn, dict) or not isinstance(txn.get("transaction_id"), str) or not isinstance(txn.get("observations"), dict) or not txn["observations"]:
-                report["reason"] = f"{label} transaction {i} requires transaction_id and observations"
+            if not isinstance(txn, dict) or not isinstance(txn.get("transaction_id"), str) or not txn["transaction_id"].strip():
+                report["reason"] = f"{label} transaction {i} requires a non-empty transaction_id"
+                return report
+            if txn["transaction_id"] in seen_ids:
+                report["reason"] = f"{label} transaction_id values must be unique"
+                return report
+            seen_ids.add(txn["transaction_id"])
+            observations = txn.get("observations")
+            if not isinstance(observations, dict) or any(key not in observations for key in REQUIRED_OBSERVATIONS):
+                report["reason"] = f"{label} transaction {i} observations must include all required §5.4 classes"
+                return report
+            coverage = txn.get("coverage")
+            if not isinstance(coverage, list) or any(not isinstance(item, str) for item in coverage) or set(coverage) != set(REQUIRED_OBSERVATIONS) or len(coverage) != len(REQUIRED_OBSERVATIONS):
+                report["reason"] = f"{label} transaction {i} coverage must declare each required §5.4 class exactly once"
                 return report
     diffs: list[dict[str, Any]] = report["differences"]
     for field in ("accepted", "rejection_reasons"):

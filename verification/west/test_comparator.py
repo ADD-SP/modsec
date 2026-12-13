@@ -1,13 +1,22 @@
 import unittest
 
-from comparator import compare
+from comparator import REQUIRED_OBSERVATIONS, compare
 
 
 def side(transactions=None, accepted=True, rejection_reasons=None):
     load = {"accepted": accepted}
     if rejection_reasons is not None:
         load["rejection_reasons"] = rejection_reasons
-    return {"load": load, "transactions": transactions or []}
+    normalized = []
+    for txn in transactions or []:
+        txn = dict(txn)
+        txn.setdefault("coverage", list(REQUIRED_OBSERVATIONS))
+        observations = dict(txn.get("observations", {}))
+        for key in REQUIRED_OBSERVATIONS:
+            observations.setdefault(key, [])
+        txn["observations"] = observations
+        normalized.append(txn)
+    return {"load": load, "transactions": normalized}
 
 
 def pair(a, b):
@@ -52,7 +61,36 @@ class ComparatorTests(unittest.TestCase):
     def test_missing_observations_are_inconclusive(self):
         self.assertEqual(compare({"schema_version": 1})["status"], "inconclusive")
         empty = [{"transaction_id": "t1", "observations": {}}]
-        self.assertEqual(compare(pair(side(empty), side(empty)))["status"], "inconclusive")
+        p = pair(side(), side())
+        p["reference"]["transactions"] = empty
+        p["candidate"]["transactions"] = empty
+        self.assertEqual(compare(p)["status"], "inconclusive")
+
+    def test_partial_nonempty_observations_are_inconclusive(self):
+        txn = [{"transaction_id": "t1", "observations": {"status": 403}}]
+        p = pair(side(), side())
+        p["reference"]["transactions"] = txn
+        p["candidate"]["transactions"] = txn
+        report = compare(p)
+        self.assertEqual(report["status"], "inconclusive")
+        self.assertIn("§5.4", report["reason"])
+
+    def test_incomplete_coverage_is_inconclusive(self):
+        txn = [{"transaction_id": "t1", "coverage": ["lifecycle"], "observations": {"lifecycle": []}}]
+        p = pair(side(), side())
+        p["reference"]["transactions"] = txn
+        p["candidate"]["transactions"] = txn
+        self.assertEqual(compare(p)["status"], "inconclusive")
+
+    def test_boolean_schema_version_is_malformed(self):
+        p = pair(side(), side())
+        p["schema_version"] = True
+        self.assertEqual(compare(p)["status"], "inconclusive")
+
+    def test_transaction_ids_must_be_nonempty_and_unique(self):
+        for ids in ([""], ["t1", "t1"]):
+            txns = [{"transaction_id": value} for value in ids]
+            self.assertEqual(compare(pair(side(txns), side(txns)))["status"], "inconclusive")
 
 
 if __name__ == "__main__":
