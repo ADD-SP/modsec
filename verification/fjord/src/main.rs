@@ -241,7 +241,9 @@ fn generation(seed: u64, mode: &str, i: u64) -> (String, String, String) {
             ),
         },
         "mutation" => {
-            let parent = recursive_parent(i, id);
+            // Start from a positive member of the grammar generator's valid
+            // SecRule family; mutations below alter one concrete token.
+            let parent = grammar_rule(i / 8, id);
             match i % 8 {
                 0 => parent,
                 1 => parent.replace("@streq GET", "@streq POST"),
@@ -480,7 +482,7 @@ mod tests {
         assert!(parent.contains("@streq GET"));
         assert!(operator.contains("@streq POST"));
         assert!(phase.contains("phase:9"));
-        assert!(operator.contains("phase:1,pass,log"));
+        assert!(operator.contains("phase:1,pass"));
         assert!(phase.contains("@streq GET"));
     }
     #[test]
