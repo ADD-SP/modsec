@@ -296,6 +296,9 @@ fn check(expected: &Value, observed: &Value) -> Value {
         .and_then(Value::as_array)
         .cloned()
         .unwrap_or_default();
+    if stages.is_empty() {
+        return json!({"v":1,"status":"pending","assertions":[{"status":"pending","reason":"source assertion stages are absent or empty; no assertion may be inferred as passing"}]});
+    }
     for (index, stage) in stages.iter().enumerate() {
         let wanted = stage.get("raw_output").unwrap_or(&Value::Null);
         if wanted.is_null() {
@@ -427,6 +430,17 @@ mod tests {
         let miss = check(&exp, &json!({"transactions":[{"logs":[{"id":456}]}]}));
         assert_eq!(miss["assertions"][0]["status"], "failed");
         assert_eq!(miss["status"], "failed");
+    }
+    #[test]
+    fn absent_assertions_never_pass_vacuously() {
+        assert_eq!(
+            check(&json!({}), &json!({"transactions":[]}))["status"],
+            "pending"
+        );
+        assert_eq!(
+            check(&json!({"assertions":[]}), &json!({}))["status"],
+            "pending"
+        );
     }
     #[test]
     fn singular_id_is_checked_but_unknown_regex_is_pending() {
