@@ -317,7 +317,7 @@ mod tests {
     fn explicit_header_pairs_keep_duplicates_and_source_order() {
         let pairs = ordered_pairs(Some(&json!([["X-Test", "first"], ["x-test", "second"]])));
         assert_eq!(
-            pairs,
+            json!(pairs),
             json!([
                 [[88, 45, 84, 101, 115, 116], [102, 105, 114, 115, 116]],
                 [[120, 45, 116, 101, 115, 116], [115, 101, 99, 111, 110, 100]]
