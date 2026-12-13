@@ -381,6 +381,8 @@ fn case(seed: u64, n: u64, mode: &str) -> String {
         ),
     };
     let id = format!("j-{seed:016x}-{n:016x}");
+    let mut chain_method = None;
+    let mut chain_uri = None;
     let transactions = {
         let target = if mode == "grammar" {
             var.as_str()
@@ -414,7 +416,46 @@ fn case(seed: u64, n: u64, mode: &str) -> String {
             rules.push_str(&format!("SecRule TX.juniper \"@streq %{{TX.juniper}}\" \"id:{},phase:5,pass,log,msg:'value %{{TX.juniper}}'\"\n", rule_id + 2));
         }
         if n.is_multiple_of(4) {
-            rules.push_str(&format!("SecRule REQUEST_METHOD \"@streq GET\" \"id:{},phase:1,chain,pass,log\"\n SecRule REQUEST_URI \"@beginsWith /\" \"t:none\"\n", 810000 + n % 80000));
+            // Derive a two-node chain from the official `SecRule ... chain`
+            // shape. The attribute choice also constructs the matching host
+            // method/URI, so these are executable combinations, not cosmetic
+            // permutations of a fixed chain string.
+            let (parent, child, method, uri) = match rng.pick(4) {
+                0 => (
+                    ("REQUEST_METHOD", "@streq GET"),
+                    ("REQUEST_URI", "@beginsWith /"),
+                    "GET",
+                    "/chain/a",
+                ),
+                1 => (
+                    ("REQUEST_METHOD", "@streq POST"),
+                    ("REQUEST_URI", "@contains needle"),
+                    "POST",
+                    "/chain/needle",
+                ),
+                2 => (
+                    ("REQUEST_URI", "@beginsWith /needle"),
+                    ("REQUEST_METHOD", "!@streq PUT"),
+                    "GET",
+                    "/needle/chain",
+                ),
+                _ => (
+                    ("REQUEST_METHOD", "@within GET POST"),
+                    ("REQUEST_URI", "@rx ^/chain"),
+                    "POST",
+                    "/chain/b",
+                ),
+            };
+            chain_method = Some(method);
+            chain_uri = Some(uri);
+            rules.push_str(&format!(
+                "SecRule {} \"{}\" \"id:{},phase:1,chain,pass,log\"\n SecRule {} \"{}\" \"t:none\"\n",
+                parent.0,
+                parent.1,
+                810000 + n % 80000,
+                child.0,
+                child.1
+            ));
         }
         if n.is_multiple_of(3) {
             rules.push_str(&format!(
@@ -435,7 +476,9 @@ fn case(seed: u64, n: u64, mode: &str) -> String {
         } else {
             format!("x=hit&case={n}")
         };
-        let uri = if mode == "combination" || n.is_multiple_of(2) {
+        let uri = if let Some(uri) = chain_uri {
+            format!("{uri}?{query}")
+        } else if mode == "combination" || n.is_multiple_of(2) {
             format!("/needle.txt?{query}")
         } else {
             format!("/?{query}")
@@ -445,7 +488,7 @@ fn case(seed: u64, n: u64, mode: &str) -> String {
         } else {
             "[[\"User-Agent\",\"needle hit\"],[\"Accept-Language\",\"needle hit\"],[\"X-Juniper\",\"needle\"]]"
         };
-        let method = if op.contains("GET") { "GET" } else { "POST" };
+        let method = chain_method.unwrap_or(if op.contains("GET") { "GET" } else { "POST" });
         format!(
             "[{{\"method\":\"{method}\",\"uri\":\"{uri}\",\"request_headers\":{headers},\"request_body\":[\"needle hit {n}\"],\"response_headers\":[[\"Content-Type\",\"text/plain\"]],\"status\":200}}]"
         )
@@ -558,6 +601,28 @@ mod tests {
         assert!(outputs[5].contains("&REQUEST_HEADERS_NAMES"));
         assert!(outputs[6].contains("setvar:tx.juniper=+3"));
         assert!(outputs.iter().all(|s| s.contains("\"transactions\":[{")));
+    }
+
+    #[test]
+    fn generated_chain_shapes_pair_parent_and_child_conditions_with_host_data() {
+        let mut variants = std::collections::BTreeSet::new();
+        for n in (0..200).step_by(4) {
+            let output = case(991, n, "grammar");
+            assert!(output.contains(",chain,pass,log"));
+            if output.contains("@contains needle") && output.contains("/chain/needle") {
+                variants.insert(1);
+            }
+            if output.contains("@rx ^/chain") && output.contains("/chain/b") {
+                variants.insert(2);
+            }
+            if output.contains("@beginsWith /\\\"") && output.contains("/chain/a") {
+                variants.insert(0);
+            }
+            if output.contains("!@streq PUT") && output.contains("/needle/chain") {
+                variants.insert(3);
+            }
+        }
+        assert_eq!(variants.len(), 4);
     }
     #[test]
     fn all_modes_emit_transport_envelope() {
@@ -679,7 +744,7 @@ mod tests {
             assert!(output.contains("request_body"));
             assert!(output.contains("response_headers"));
             assert!(output.contains("User-Agent"));
-            assert!(output.contains("needle.txt?x=hit"));
+            assert!(output.contains("x=hit"));
         }
     }
 
