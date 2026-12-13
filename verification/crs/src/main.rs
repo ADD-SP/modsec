@@ -417,12 +417,30 @@ fn check(expected: &Value, observed: &Value) -> Value {
                     })
                 })
         });
+        // FTW regex fields operate on the reference logger's formatted text,
+        // which is not equivalent to structured event fields. Keep them
+        // pending until the caller supplies that exact observation.
+        let log_has_unimplemented = wanted
+            .get("log")
+            .and_then(Value::as_object)
+            .is_some_and(|m| {
+                m.keys()
+                    .any(|k| ["match_regex", "no_match_regex"].contains(&k.as_str()))
+            });
         let known_log = wanted
             .get("log")
             .and_then(Value::as_object)
             .is_none_or(|m| {
-                m.keys()
-                    .all(|k| ["expect_id", "expect_ids", "no_expect_ids"].contains(&k.as_str()))
+                m.keys().all(|k| {
+                    [
+                        "expect_id",
+                        "expect_ids",
+                        "no_expect_ids",
+                        "match_regex",
+                        "no_match_regex",
+                    ]
+                    .contains(&k.as_str())
+                })
             });
         let known_output = wanted.as_object().is_some_and(|m| {
             m.keys()
@@ -437,14 +455,20 @@ fn check(expected: &Value, observed: &Value) -> Value {
         // about logs: treat absent measurements as pending, not as a mismatch.
         let needs_logs = wanted.get("log").is_some_and(|v| !v.is_null());
         let logs_missing = needs_logs && actual.get("logs").and_then(Value::as_array).is_none();
-        let state = if !known_output || !known_log || actual.is_null() || logs_missing {
+        let state = if !known_output
+            || !known_log
+            || log_has_unimplemented
+            || actual.is_null()
+            || logs_missing
+        {
             "pending"
         } else if pass {
             "passed"
         } else {
             "failed"
         };
-        assertions.push(json!({"stage":index,"status":state,"expected":wanted,"observed":actual}));
+        assertions.push(json!({"stage":index,"status":state,"expected":wanted,"observed":actual,
+            "pending_fields": if log_has_unimplemented { json!(["log.match_regex/no_match_regex require raw formatted logger text"]) } else { json!([]) }}));
     }
     let status = if assertions.iter().any(|a| a["status"] == "failed") {
         "failed"
@@ -533,6 +557,18 @@ mod tests {
         assert_eq!(
             check(&exp, &json!({"transactions":[{"logs":[]}]}))["status"],
             "pending"
+        );
+    }
+    #[test]
+    fn regex_assertions_never_pass_from_structured_log_fields_alone() {
+        let expected =
+            json!({"assertions":[{"raw_output":{"log":{"match_regex":"rule.*blocked"}}}]});
+        let observed = json!({"transactions":[{"logs":[{"id":1,"message":"rule was blocked"}]}]});
+        let result = check(&expected, &observed);
+        assert_eq!(result["status"], "pending");
+        assert_eq!(
+            result["assertions"][0]["pending_fields"][0],
+            "log.match_regex/no_match_regex require raw formatted logger text"
         );
     }
     #[test]
