@@ -213,7 +213,7 @@ fn unit_case(file: &str, n: usize, t: &Ordered, raw: &str) -> Value {
     let decoded_input = decode_unit_bytes(input);
     let decoded_output = decode_unit_bytes(expected_output);
     let assertions = vec![
-        json!({"path":"ret","expected":get("ret").map(Ordered::json),"reference":{"observed":null,"assertion":"pending"},"implementation":{"observed":null,"assertion":"pending"},"scope":"observable","compatibility":"pending"}),
+        json!({"path":"ret","expected":get("ret").map(Ordered::json),"reference":{"observed":null,"assertion":"pending"},"implementation":{"observed":null,"assertion":"pending"},"scope":if typ=="op"{"observable"}else{"internal_only_not_asserted_by_official_tfn_harness"},"compatibility":"pending"}),
         json!({"path":"output","expected_bytes":decoded_output,"reference":{"observed":null,"assertion":"pending"},"implementation":{"observed":null,"assertion":"pending"},"scope":"observable","compatibility":"pending"}),
         json!({"path":"capture","expected":get("capture").map(Ordered::json),"reference":{"observed":null,"assertion":"pending"},"implementation":{"observed":null,"assertion":"pending"},"scope":"observable","compatibility":"pending"}),
     ];
@@ -357,7 +357,7 @@ fn ingest(case: &mut Value, side: &str, observation: &Value) -> Result<(), Strin
         .and_then(Value::as_object_mut)
         .ok_or("missing side ledger")?;
     slot.insert("status".into(), json!("observed"));
-    for key in ["ret", "output", "errors", "provenance"] {
+    for key in ["ret", "output", "capture", "errors", "provenance"] {
         if let Some(value) = observation.get(key) {
             slot.insert(key.into(), value.clone());
         }
@@ -372,10 +372,17 @@ fn ingest(case: &mut Value, side: &str, observation: &Value) -> Result<(), Strin
         let observed = match path {
             "ret" => observation.get("ret").cloned(),
             "output" => observation.get("output").cloned(),
+            "capture" => observation.get("capture").cloned(),
             _ => None,
         };
         let result = if let Some(value) = observed {
-            let matches = if path == "output" {
+            let matches = if assertion
+                .get("scope")
+                .and_then(Value::as_str)
+                .is_some_and(|s| s.starts_with("internal_only"))
+            {
+                false
+            } else if path == "output" {
                 let exp = assertion
                     .get("expected_bytes")
                     .cloned()
@@ -389,7 +396,7 @@ fn ingest(case: &mut Value, side: &str, observation: &Value) -> Result<(), Strin
             } else {
                 value == expected
             };
-            json!({"observed":value,"assertion":if matches{"pass"}else{"fail"}})
+            json!({"observed":value,"assertion":if assertion.get("scope").and_then(Value::as_str).is_some_and(|s| s.starts_with("internal_only")){"not_applicable"}else if matches{"pass"}else{"fail"}})
         } else {
             json!({"observed":null,"assertion":"pending","reason":"observation_missing"})
         };
@@ -451,7 +458,7 @@ mod tests {
         ingest(&mut case, "reference", &json!({"ret":true,"output":[97]})).unwrap();
         assert_eq!(case["ledger"]["reference"]["status"], "observed");
         assert_eq!(
-            case["ledger"]["assertions"][0]["reference"]["assertion"],
+            case["ledger"]["assertions"][1]["reference"]["assertion"],
             "pass"
         );
         assert_eq!(case["ledger"]["implementation"]["status"], "pending");
