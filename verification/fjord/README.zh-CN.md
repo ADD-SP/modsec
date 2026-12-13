@@ -14,9 +14,9 @@ cargo run --release -- --seed 42 --count 1000 --mode foundation > foundation.jso
 
 ## 模式与限制
 
-- `grammar`：通过类型化的 SecRule 表达式派生，选择官方 `variables_may_be_quoted`、`op` 和 `actions_may_quoted` 产生式族；随后以有界结构选择组合目标列表、链、标记和默认动作形式。终结符按上下文选择，行结构会改变解析文档。检查清单列出官方文法全部 15 个非终结符的 459 个产生式分支；生成器目前仅遍历其中一部分，并非穷举解析器。
+- `grammar`：通过类型化 SecLang 表达式和有界递归构造规则、链、动作、标记、配置及多行文档。检查清单记录官方文法的 15 个非终结符和 459 个分支；当前生成器仍使用代表性见证，**不代表**已实现或可达全部分支。
 - `combination`：以可复现笛卡尔轮转系统遍历变量、操作符、转换和动作维度，包含配对条件/动作及链规则。
-- `mutation`：刻意变异词法、指令、操作符、动作、阶段、引号和截断；拒绝导向用例不带事务，合法外观的控制用例带一个事务。
+- `mutation`：在生成的规则父项上系统变异目标、操作符、阶段、动作、ID、变量、引号、分隔符及行结构；即使拒绝候选也保留合成事务。
 - `mixed`：确定性穿插前三种模式。
 - `foundation`：用于早期引擎功能检查的子集：条件匹配/不匹配、TX 写入及后续读取、动作/拒绝/状态码、链条件、重复请求头、请求体和响应宿主输入。它不声称覆盖广泛语法。
 
@@ -40,7 +40,7 @@ cargo run --release -- --seed 42 --count 1000 --mode foundation > foundation.jso
 g++ -std=c++17 -Wall -Wextra -Werror reference/load_batch.cc \
   $(pkg-config --cflags --libs modsecurity) -o reference/load_batch
 cargo run --quiet -- --seed 42 --count 100 --mode grammar \
-  | python3 reference/check_generated.py
+  | (cd reference && python3 check_generated.py)
 ```
 
 程序根据公开 `RulesSet::load` 返回值报告加载接受情况；不执行事务，也不是差异验证器。本环境 `pkg-config --modversion modsecurity` 为 3.0.17。作者的初始冒烟测试中，seed 42 的 grammar 模式 100/100 被接受；mutation 模式 100 个用例中 50 个接受、50 个拒绝（ID 对应原始记录）。这只是作者侧语法反馈，不计入 §5.5 正式有效对照数量；当前环境没有 Rust 引擎。此探测工具尚未经过独立审查。
