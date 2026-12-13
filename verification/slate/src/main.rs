@@ -108,16 +108,30 @@ fn comparable_view(value: &Value) -> Value {
             // the reference adapter's ordinary success value. Preserve nonzero
             // codes instead of erasing potentially meaningful host outcomes.
             let phases = if let Some(items) = tx.get("phases").and_then(Value::as_array) {
-                items.iter().map(|phase| {
-                    if phase.get("error").is_some() { json!({"result":"error","error":phase.get("error")}) }
-                    else { json!({"result":phase.get("result")}) }
-                }).collect::<Vec<_>>()
+                items
+                    .iter()
+                    .map(|phase| {
+                        if phase.get("error").is_some() {
+                            json!({"result":"error","error":phase.get("error")})
+                        } else {
+                            json!({"result":phase.get("result")})
+                        }
+                    })
+                    .collect::<Vec<_>>()
             } else {
-                tx.get("returns").and_then(Value::as_array).into_iter().flatten().map(|code| {
-                    // Public libmodsecurity returns 1 for a completed phase.
-                    if code.as_i64() == Some(1) { json!({"result":"ok"}) }
-                    else { json!({"result":"return","code":code}) }
-                }).collect()
+                tx.get("returns")
+                    .and_then(Value::as_array)
+                    .into_iter()
+                    .flatten()
+                    .map(|code| {
+                        // Public libmodsecurity returns 1 for a completed phase.
+                        if code.as_i64() == Some(1) {
+                            json!({"result":"ok"})
+                        } else {
+                            json!({"result":"return","code":code})
+                        }
+                    })
+                    .collect()
             };
             let logs: Vec<Value> = tx
                 .get("logs")
@@ -436,7 +450,10 @@ mod tests {
         let stopped = json!({"load":"accept","reason":"","transactions":[{
             "returns":[1,1,1,1,1,1,0],"logs":[]
         }]});
-        assert!(differs(&candidate, &stopped), "phase return outcomes must not collapse to a count");
+        assert!(
+            differs(&candidate, &stopped),
+            "phase return outcomes must not collapse to a count"
+        );
     }
     #[test]
     fn adapter_errors_and_incomplete_results_fail_closed() {
