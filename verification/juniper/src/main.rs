@@ -89,20 +89,34 @@ impl Derivation<'_> {
     }
 
     fn variables(&mut self) -> String {
-        let shape = self.alternative("variables_may_be_quoted", 8);
-        let root = self.variable();
-        match shape {
-            0 => root,
-            1 => format!("{root}|{}", self.variable()),
-            // These are the parser's PIPE var, PIPE VAR_EXCLUSION var and
-            // PIPE VAR_COUNT var productions, respectively.
-            2 => format!("{root}|!REQUEST_HEADERS:Bad"),
-            3 => format!("{root}|&ARGS"),
-            4 => format!("!{root}"),
-            5 => format!("&{root}"),
-            6 => format!("{root}|!REQUEST_COOKIES:session"),
-            _ => format!("{root}|&REQUEST_HEADERS_NAMES"),
+        // Expand the left-recursive target-list production into one to four
+        // independently derived `var` nodes, each with the grammar's normal,
+        // exclusion, or count modifier alternative.
+        let length = self.alternative("variables_may_be_quoted_recursive", 4) + 1;
+        let mut entries = Vec::with_capacity(length);
+        for index in 0..length {
+            self.visits.push("target_list_member");
+            let variable = self.variable();
+            let modifier = self.alternative(
+                if index == 0 {
+                    "variables_may_be_quoted_initial_modifier"
+                } else {
+                    "variables_may_be_quoted_pipe_modifier"
+                },
+                3,
+            );
+            self.visits.push(match modifier {
+                0 => "target_modifier:plain",
+                1 => "target_modifier:exclusion",
+                _ => "target_modifier:count",
+            });
+            entries.push(match modifier {
+                0 => variable,
+                1 => format!("!{variable}"),
+                _ => format!("&{variable}"),
+            });
         }
+        entries.join("|")
     }
 
     fn rule(&mut self) -> (String, &'static str, String, String) {
@@ -788,6 +802,38 @@ mod tests {
         assert!(forms.iter().any(|s| s.starts_with('"')));
         assert!(forms.iter().any(|s| !s.starts_with('"')));
         assert!((0..200).any(|seed| case(seed, seed, "grammar").contains("SecRule \\\"")));
+    }
+
+    #[test]
+    fn target_list_recursion_reaches_all_modifiers_and_depths() {
+        let mut modifiers = std::collections::BTreeSet::new();
+        let mut maximum_depth = 0;
+        for seed in 0..2_000 {
+            let mut rng = Rng(seed);
+            let mut derivation = Derivation {
+                rng: &mut rng,
+                visits: Vec::new(),
+            };
+            let _ = derivation.variables();
+            maximum_depth = maximum_depth.max(
+                derivation
+                    .visits
+                    .iter()
+                    .filter(|visit| **visit == "target_list_member")
+                    .count(),
+            );
+            for modifier in [
+                "target_modifier:plain",
+                "target_modifier:exclusion",
+                "target_modifier:count",
+            ] {
+                if derivation.visits.contains(&modifier) {
+                    modifiers.insert(modifier);
+                }
+            }
+        }
+        assert_eq!(modifiers.len(), 3);
+        assert_eq!(maximum_depth, 4);
     }
 
     #[test]
