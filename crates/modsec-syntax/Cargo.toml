@@ -1,0 +1,10 @@
+[package]
+name = "modsec-syntax"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+description = "Syntax layer for a native Rust ModSecurity-compatible rule engine"
+
+[lints]
+workspace = true
