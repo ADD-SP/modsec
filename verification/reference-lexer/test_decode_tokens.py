@@ -10,6 +10,18 @@ from decode_tokens import decode
 
 
 class ExactByteSpanTests(unittest.TestCase):
+    def test_rejects_real_capture_eof_synthetic_lf_record(self):
+        # Permanent regression reduced from the observed v3.0.17 rules-check
+        # capture: its final raw_match was [65,66), hex 0a, although the source
+        # ended at byte 65 and the parser's EOF location was byte 65.
+        source = b"x" * 65
+        tokens = [{"kind": "token", "symbol": "end of file", "line": 2,
+                   "column": 1, "end_line": 2, "end_column": 1}]
+        scanner = [{"kind": "raw_match", "start": 64, "end": 65, "hex": "78"},
+                   {"kind": "raw_match", "start": 65, "end": 66, "hex": "0a"}]
+        with self.assertRaisesRegex(ValueError, "exceeds source"):
+            decode(source, tokens, scanner)
+
     def test_cli_reports_structured_error_without_partial_output(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
