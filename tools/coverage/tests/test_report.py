@@ -16,7 +16,7 @@ def file_entry(name, counts):
 class ReportTests(unittest.TestCase):
     def test_aggregates_scopes_and_keeps_empty_unavailable(self):
         fixture = {"data": [{"files": [
-            file_entry("/repo/crates/engine/src/engine.rs", [1, 0]),
+            { "filename": "/repo/crates/engine/src/engine.rs", "segments": [[1, 1, 0, True, True], [1, 5, 1, True, True], [2, 1, 0, True, True]] },
             file_entry("/repo/crates/parser/src/parser.rs", [2]),
             file_entry("/repo/tools/verify/src/main.rs", [0, 0]),
             file_entry("/repo/crates/ffi/src/lib.rs", [1]),

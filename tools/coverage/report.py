@@ -38,7 +38,7 @@ def file_lines(file_entry):
             continue
         line, _column, count, has_count, region_entry = segment[:5]
         if has_count and region_entry:
-            executable[int(line)] = int(count) > 0
+            executable[int(line)] = executable.get(int(line), False) or int(count) > 0
     return executable
 
 
