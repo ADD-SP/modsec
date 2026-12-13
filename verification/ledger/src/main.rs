@@ -250,7 +250,9 @@ fn run_ledger() -> Result<(), String> {
                 }
             }
         }
-        if !eligible_tools.is_empty() {
+        // A comparison is only complete when at least two independent tools
+        // supplied a complete, applicable result for the same canonical input.
+        if eligible_tools.len() >= 2 {
             eligible += 1;
         }
         if eligible_tools.len() > 1 {
