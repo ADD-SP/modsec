@@ -17,6 +17,10 @@ once per log mapping. Empty/absent `output` is not counted as an assertion.
 | retry_once | 5 |
 | expect_error | 1 |
 
+Every encountered output key is shown above. There are no other output keys in
+the installed corpus. The following table likewise lists every encountered log
+key (the values are the complete observed key set):
+
 | log assertion | occurrences |
 |---|---:|
 | expect_ids | 4,176 |
@@ -24,15 +28,22 @@ once per log mapping. Empty/absent `output` is not counted as an assertion.
 | no_match_regex | 38 |
 | match_regex | 12 |
 
+The checker supports positive/negative regex checks against an explicitly
+supplied raw `log_text`; missing text or invalid regex is pending. It checks
+`expect_error` only against explicit error evidence. For `retry_once`, it
+checks a supplied retry transaction only when the initial attempt fails; absent
+retry evidence in that case is pending. Status and interception assertions
+require their observations. Structured log IDs and listed metadata are checked
+against supplied structured events. These are checker capabilities, not proof
+that a host's observation schema is equivalent to FTW's logger.
+
 ## Coverage status
 
-The current checker evaluates `expect_ids`, `no_expect_ids`, and status
-using exact JSON value semantics, with absence of observations reported
-pending. It does **not** yet evaluate either regular-expression assertion,
-`retry_once`, or `expect_error`; these are explicitly pending rather than
-silently accepted. The source expectations remain verbatim in each manifest
-record. Thus the inventory is an occurrence census, not a claim that all
-assertions pass or that every FTW host behavior is emulated.
+The source expectations remain verbatim in each manifest record. The checker
+reports per-stage passed/failed/pending and preserves raw expected and observed
+values; unsupported assertion keys and unavailable observations are pending.
+Thus the inventory is not a claim that all assertions pass or that every FTW
+host behavior is emulated.
 
 Reproduce counts after conversion:
 
