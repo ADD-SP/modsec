@@ -27,3 +27,11 @@ Foundation growth was sampled with seed 123 and one million emitted cases. SHA-2
 ## Development
 
 `cargo test`, `cargo clippy --all-targets -- -D warnings`, `cargo +nightly fmt --all -- --check`. No third-party crates are currently used, therefore there are no direct or transitive crate versions to age-check. Cargo.lock records the dependency-free workspace.
+
+Additional reference check on the current source: seed 7 foundation cases 0–3
+all loaded and completed a synthetic GET transaction through the unmodified
+installed ModSecurity 3.0.17 public API using `reference-smoke.cpp`. Case 2's
+generated URI regex deny produced status 403; cases 0, 1, and 3 had no
+intervention. The harness adds its own Host header. This verifies a single
+intervention and three non-interventions only; it does not test TX probes,
+response processing, or differential behavior.
