@@ -85,13 +85,12 @@ impl Derivation<'_> {
             3 => format!("{root}|&ARGS"),
             4 => format!("!{root}"),
             5 => format!("&{root}"),
-            6 => format!("{root}|{}", self.variable()),
-            _ => format!("{root}|{}", self.variable()),
+            6 => format!("{root}|!REQUEST_COOKIES:session"),
+            _ => format!("{root}|&REQUEST_HEADERS_NAMES"),
         }
     }
 
     fn rule(&mut self) -> (String, &'static str, &'static str, &'static str) {
-        let _expression = self.alternative("expression", 3);
         let variable = self.variables();
         let op = match self.alternative("op", 9) {
             0 => "@streq GET",
@@ -124,8 +123,12 @@ impl Derivation<'_> {
         // SecLang's target-list delimiter is double quote. Keep selectors
         // (including colon keys) inside one quoted list rather than quoting
         // individual nodes or emitting a single-quoted shell-like form.
-        let _quoting_production = quoting;
-        let target = variable;
+        let needs_quoting = variable.contains(':') || variable.contains('|');
+        let target = if needs_quoting || quoting != 2 {
+            format!("\"{variable}\"")
+        } else {
+            variable
+        };
         // Transformations are actual nested action nodes in the grammar, not a
         // separately appended rule field.
         let _nested_transformation_node = transform;
@@ -355,11 +358,7 @@ fn case(seed: u64, n: u64, mode: &str) -> String {
         let phase = fixture_phase(&var);
         // Derive target surface form from a node, rather than selecting a
         // preassembled rule: each variant has an explicit semantic fixture.
-        let target_text = if mode == "grammar" {
-            format!("\"{target}\"")
-        } else {
-            target.to_string()
-        };
+        let target_text = target.to_string();
         let rule_id = 100000 + n % 700000;
         let expression = format!(
             "SecRule {target_text} \"{op}\" \"id:{rule_id},phase:{phase},{tr},{act},msg:'juniper sample'\"\n"
@@ -554,6 +553,8 @@ mod tests {
         assert!(forms.iter().any(|s| s.contains('|')));
         assert!(forms.iter().any(|s| s.contains("|!")));
         assert!(forms.iter().any(|s| s.contains("|&")));
+        assert!(forms.iter().any(|s| s.starts_with('"')));
+        assert!(forms.iter().any(|s| !s.starts_with('"')));
         assert!((0..200).any(|seed| case(seed, seed, "grammar").contains("SecRule \\\"")));
     }
 
