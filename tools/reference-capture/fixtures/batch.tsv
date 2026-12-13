@@ -1,0 +1,3 @@
+# case_id	rules path (paths are relative to the current working directory)
+benign-allow	tools/reference-capture/fixtures/allow.conf
+invalid-rule	tools/reference-capture/fixtures/reject.conf
