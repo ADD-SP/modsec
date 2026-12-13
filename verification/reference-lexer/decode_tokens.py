@@ -4,6 +4,7 @@ import argparse
 import base64
 import json
 from pathlib import Path
+import sys
 
 
 def byte_offset(source: bytes, line: int, column: int) -> int:
@@ -87,7 +88,14 @@ def main() -> None:
     records = [json.loads(line) for line in args.tokens.read_text(encoding="utf-8").splitlines()]
     matches = ([json.loads(line) for line in args.matches.read_text(encoding="utf-8").splitlines()]
                if args.matches else [])
-    decoded = decode(source, records, matches)
+    try:
+        decoded = decode(source, records, matches)
+    except (ValueError, KeyError, TypeError) as error:
+        # Keep malformed observations machine-distinguishable from process
+        # failures; never emit a partial normalized capture.
+        print(json.dumps({"kind": "observation_error", "message": str(error)},
+                         ensure_ascii=True), file=sys.stderr)
+        raise SystemExit(2)
     args.output.write_text("".join(json.dumps(record, ensure_ascii=True) + "\n" for record in decoded), encoding="utf-8")
 
 

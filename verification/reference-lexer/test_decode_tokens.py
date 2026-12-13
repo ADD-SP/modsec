@@ -1,10 +1,35 @@
 import base64
+import json
+import subprocess
+import sys
+import tempfile
 import unittest
+from pathlib import Path
 
 from decode_tokens import decode
 
 
 class ExactByteSpanTests(unittest.TestCase):
+    def test_cli_reports_structured_error_without_partial_output(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "source").write_bytes(b"x")
+            (root / "tokens").write_text(
+                '{"kind":"token","symbol":"X","line":1,"column":1,'
+                '"end_line":1,"end_column":2}\n', encoding="utf-8")
+            (root / "matches").write_text(
+                '{"kind":"raw_match","start":0,"end":2,"hex":"7878"}\n',
+                encoding="ascii")
+            output = root / "output"
+            result = subprocess.run(
+                [sys.executable, str(Path(__file__).with_name("decode_tokens.py")),
+                 "--source", str(root / "source"), "--tokens", str(root / "tokens"),
+                 "--matches", str(root / "matches"), "--output", str(output)],
+                text=True, capture_output=True, check=False)
+            self.assertEqual(result.returncode, 2)
+            self.assertEqual(json.loads(result.stderr)["kind"], "observation_error")
+            self.assertFalse(output.exists())
+
     def test_rejects_empty_capture_instead_of_reporting_empty_success(self):
         with self.assertRaisesRegex(ValueError, "observation stream is empty"):
             decode(b"SecRule", [])
