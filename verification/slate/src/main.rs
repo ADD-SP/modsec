@@ -519,7 +519,12 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             std::fs::write(&path, serde_json::to_vec_pretty(&value)?)?;
             println!(
                 "{}",
-                json!({"v":1,"id":case.id,"status":"difference","verdict":"incomplete","evidence":path})
+                // A concrete mismatch in a field explicitly present in both
+                // adapter observations is a reliable difference even when
+                // the overall observation set is incomplete. Do not weaken
+                // that finding to "incomplete" merely because other fields
+                // remain unobservable.
+                json!({"v":1,"id":case.id,"status":"difference","verdict":"difference","evidence":path})
             );
         } else {
             // Retain both raw adapter outputs and the exact input even when
@@ -600,6 +605,30 @@ mod tests {
         assert!(
             differs(&candidate, &stopped),
             "phase return outcomes must not collapse to a count"
+        );
+    }
+
+    #[test]
+    fn observed_probe_and_rejection_differences_are_not_downgraded() {
+        let reference = json!({"load":"accept","reason":"","transactions":[{
+            "returns":[1],"logs":[],"probes":[{"phase":"Uri","values":[
+                {"name":"TX:KEY","available":true,"value":"old"}]}]
+        }]});
+        let actual = json!({"load":"accept","reason":"","transactions":[{
+            "phases":[{"phase":"Uri","result":"ok","probes":[
+                {"name":"TX:KEY","available":true,"value":[110,101,119]}]}],
+            "logs":[],"intervention":"None"
+        }]});
+        let signature = discrepancy_signature(&actual, &reference).unwrap();
+        assert!(signature.contains("/transactions/0/probes/0/value"));
+
+        let rejected_a = json!({"load":"reject","reason":"unknown action","transactions":[]});
+        let rejected_b = json!({"load":"reject","reason":"bad operator","transactions":[]});
+        assert!(differs(&rejected_a, &rejected_b));
+        assert!(
+            discrepancy_signature(&rejected_a, &rejected_b)
+                .unwrap()
+                .contains("/reason")
         );
     }
 
