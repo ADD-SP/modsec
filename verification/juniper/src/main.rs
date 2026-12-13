@@ -236,13 +236,7 @@ fn case(seed: u64, n: u64, mode: &str) -> String {
         ),
     };
     let id = format!("j-{seed:016x}-{n:016x}");
-    let transactions = if mode == "mutation" && n % 4 < 2 {
-        rules.push_str(&format!(
-            "SecRule {var} \"{op}\" \"id:{},phase:1,{tr},{act}\"\n",
-            100000 + n % 800000
-        ));
-        "[]".to_string()
-    } else {
+    let transactions = {
         let target = if var == "ARGS" {
             "ARGS"
         } else if var == "REQUEST_HEADERS" {
@@ -251,8 +245,16 @@ fn case(seed: u64, n: u64, mode: &str) -> String {
             var
         };
         let phase = if var.starts_with("RESPONSE") { 3 } else { 1 };
-        let target_text = if mode == "grammar" && n.is_multiple_of(5) {
-            format!("\"{target}|REQUEST_METHOD\"")
+        // Derive target surface form from a node, rather than selecting a
+        // preassembled rule: each variant has an explicit semantic fixture.
+        let target_text = if mode == "grammar" {
+            match n % 7 {
+                0 => format!("\"{target}|REQUEST_METHOD\""),
+                1 => format!("\"{target}|!REQUEST_HEADERS:Bad\""),
+                2 => format!("\"{target}|&REQUEST_HEADERS\""),
+                3 => format!("{target}|REQUEST_METHOD"),
+                _ => target.to_string(),
+            }
         } else {
             target.to_string()
         };
@@ -346,9 +348,9 @@ mod tests {
         assert_ne!(case(8, 2, "grammar"), case(8, 3, "grammar"));
     }
     #[test]
-    fn mutation_rejection_fixture_has_no_transactions() {
+    fn malformed_mutation_candidates_keep_executable_pairing() {
         let s = case(1, 0, "mutation");
-        assert!(s.contains("\"transactions\":[]"));
+        assert!(s.contains("\"transactions\":[{"));
         assert!(s.contains("SecRule"));
     }
 
