@@ -69,7 +69,7 @@ int main() {
             } else if (mode == "transformation") {
                 std::unique_ptr<Transformation> t(Transformation::instantiate("t:" + name));
                 if (!t) throw std::runtime_error("transformation instantiation returned null");
-                output=input; t->transform(output, &tx); ret=1;
+                output=input; ret=t->transform(output, &tx) ? 1 : 0;
             } else throw std::runtime_error("unsupported unit mode");
             std::cout << ret << '\t' << (output.empty() ? "-" : hex(output)) << "\t-\n";
         } catch (const std::exception &e) {
