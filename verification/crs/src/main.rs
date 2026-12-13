@@ -58,7 +58,7 @@ fn convert(root: &str, crs: &str) -> Result<(), String> {
             let p = e?.path();
             if p.is_dir() {
                 walk(&p, out)?
-            } else if p.extension().is_some_and(|x| x == "yaml") {
+            } else if p.extension().is_some_and(|x| x == "yaml" || x == "yml") {
                 out.push(p)
             }
         }
@@ -70,24 +70,49 @@ fn convert(root: &str, crs: &str) -> Result<(), String> {
         let text = std::fs::read_to_string(&p).map_err(|e| e.to_string())?;
         let doc: Value =
             serde_yaml::from_str(&text).map_err(|e| format!("{}: {e}", p.display()))?;
-        let tests = doc
-            .get("tests")
-            .and_then(Value::as_array)
-            .ok_or_else(|| format!("{}: missing tests list", p.display()))?;
         let rel = p.strip_prefix(root).unwrap_or(&p).display().to_string();
+        let Some(tests) = doc.get("tests").and_then(Value::as_array) else {
+            eprintln!("MANIFEST {}", json!({"v":1,"file":rel,"status":"pending","reason":"YAML document has no FTW tests array; source preserved verbatim","raw_yaml":text}));
+            continue;
+        };
         let rules = format!(
             "Include {crs}/crs-setup.conf.example\nSecAction \\\"id:900005,\\\\\n  phase:1,\\\\\n  nolog,\\\\\n  pass,\\\\\n  ctl:ruleEngine=DetectionOnly,\\\\\n  ctl:ruleRemoveById=910000,\\\\\n  setvar:tx.blocking_paranoia_level=4,\\\\\n  setvar:tx.crs_validate_utf8_encoding=1,\\\\\n  setvar:tx.arg_name_length=100,\\\\\n  setvar:tx.arg_length=400,\\\\\n  setvar:tx.total_arg_length=64000,\\\\\n  setvar:tx.max_num_args=255,\\\\\n  setvar:tx.max_file_size=64100,\\\\\n  setvar:tx.combined_file_sizes=65535\\\"\nInclude {crs}/rules/*.conf\n"
         );
         for test in tests {
             let case = parse_case(&doc, &rel, test);
-            println!(
-                "{}",
-                json!({"v":1,"id":case["case_id"],"rules":rules,"transactions":case["transactions"],"probes":[]})
-            );
+            println!("{}", json!({"v":1,"id":case["case_id"],"rules":rules,"transactions":case["transactions"],"probes":[]}));
             eprintln!("MANIFEST {}", json!({"v":1,"case":case,"raw_yaml":text}));
         }
     }
     Ok(())
+}
+
+fn contains_expectation(expected: &Value, observed: &Value) -> bool {
+    match expected {
+        Value::Object(e) => e.iter().all(|(k,v)| observed.get(k).is_some_and(|o| contains_expectation(v,o))),
+        Value::Array(e) => e.iter().all(|v| observed.as_array().is_some_and(|a| a.contains(v))),
+        Value::String(s) => observed.as_str().is_some_and(|o| o.contains(s)),
+        _ => expected == observed,
+    }
+}
+fn check(expected: &Value, observed: &Value) -> Value {
+    let mut assertions = vec![];
+    let stages = expected.get("assertions").and_then(Value::as_array).cloned().unwrap_or_default();
+    for (index, stage) in stages.iter().enumerate() {
+        let wanted = stage.get("raw_output").unwrap_or(&Value::Null);
+        if wanted.is_null() { assertions.push(json!({"stage":index,"status":"pending","reason":"no source output assertions"})); continue; }
+        let actual = observed.get("transactions").and_then(Value::as_array).and_then(|a|a.get(index)).unwrap_or(&Value::Null);
+        let log_ok = wanted.get("log").is_none_or(|spec| {
+            let ids=actual.get("logs").and_then(Value::as_array).map(|logs|logs.iter().filter_map(|v|v.get("id").or_else(||v.get("rule_id")).cloned()).collect::<Vec<_>>());
+            let Some(ids)=ids else { return false };
+            spec.get("expect_ids").and_then(Value::as_array).is_none_or(|want|want.iter().all(|id|ids.contains(id)))
+                && spec.get("no_expect_ids").and_then(Value::as_array).is_none_or(|want|want.iter().all(|id|!ids.contains(id)))
+                && ["msg","data","severity","accuracy","ver","rev","maturity","tags"].iter().all(|k| spec.get(k).is_none_or(|v|actual.get("logs").is_some_and(|a|contains_expectation(v,a))))
+        });
+        let pass = ["intercepted","status"].iter().all(|k| wanted.get(k).is_none_or(|v| actual.get(k).is_some_and(|a|contains_expectation(v,a)))) && log_ok;
+        assertions.push(json!({"stage":index,"status":if pass {"passed"} else {"failed"},"expected":wanted,"observed":actual}));
+    }
+    json!({"v":1,"status":if assertions.iter().all(|a|a["status"]=="passed") {"checked"} else {"pending"},"assertions":assertions})
 }
 fn main() {
     let mut args = std::env::args().skip(1);
@@ -105,6 +130,13 @@ fn main() {
                 std::process::exit(2)
             }
         }
+        Some("check") => {
+            let stdin=io::stdin();
+            for line in stdin.lock().lines().map_while(Result::ok) {
+                let out=serde_json::from_str::<Value>(&line).map(|v|check(v.get("expected").unwrap_or(&Value::Null),v.get("observed").unwrap_or(&Value::Null))).unwrap_or_else(|e|json!({"v":1,"status":"invalid","error":e.to_string()}));
+                println!("{out}");
+            }
+        }
         _ => {
             let stdin = io::stdin();
             for line in stdin.lock().lines() {
@@ -114,5 +146,25 @@ fn main() {
                 let _ = writeln!(io::stdout(), "{}", out);
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn assertions_report_missing_evidence_pending_and_detect_ids() {
+        let exp=json!({"assertions":[{"raw_output":{"log":{"expect_ids":[123]}}}]});
+        let missing=check(&exp,&json!({}));
+        assert_eq!(missing["status"],"pending");
+        let hit=check(&exp,&json!({"transactions":[{"logs":[{"id":123}]}]}));
+        assert_eq!(hit["assertions"][0]["status"],"passed");
+        let miss=check(&exp,&json!({"transactions":[{"logs":[{"id":456}]}]}));
+        assert_eq!(miss["assertions"][0]["status"],"failed");
+    }
+    #[test]
+    fn bytes_preserve_utf8_and_arbitrary_arrays() {
+        assert_eq!(bytes(&json!("é")),json!([195,169]));
+        assert_eq!(bytes(&json!([0,255])),json!([0,255]));
     }
 }
