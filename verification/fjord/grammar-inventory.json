@@ -18,20 +18,28 @@
     "variables_pre_process"
   ],
   "mapped_productions": [
+    "act",
     "actions",
     "actions_may_quoted",
+    "audit_log",
     "expression",
+    "input",
     "line",
     "op",
     "op_before_init",
-    "variables_may_be_quoted"
+    "run_time_string",
+    "setvar_action",
+    "var",
+    "variables",
+    "variables_may_be_quoted",
+    "variables_pre_process"
   ],
   "production_count": 15,
   "productions": {
     "act": {
       "alternatives": 102,
       "coverage_class": "action-terminals",
-      "generator_mapping": null,
+      "generator_mapping": "production-witness-subset",
       "source_alternatives": [
         "ACTION_ACCURACY { ACTION_CONTAINER($$, new actions::Accuracy($1)); }",
         "ACTION_ALLOW { ACTION_CONTAINER($$, new actions::disruptive::Allow($1)); }",
@@ -140,7 +148,7 @@
     "actions": {
       "alternatives": 2,
       "coverage_class": "action-list-context",
-      "generator_mapping": "quoted and unquoted action list",
+      "generator_mapping": "production-witness-subset",
       "source_alternatives": [
         "QUOTATION_MARK actions_may_quoted QUOTATION_MARK { $$ = std::move($2); }",
         "actions_may_quoted { $$ = std::move($1); }"
@@ -149,7 +157,7 @@
     "actions_may_quoted": {
       "alternatives": 2,
       "coverage_class": "action-list-context",
-      "generator_mapping": "single and comma-list action expansions",
+      "generator_mapping": "production-witness-subset",
       "source_alternatives": [
         "actions_may_quoted COMMA act { ACTION_INIT($3, @0) $1->push_back(std::move($3)); $$ = std::move($1); }",
         "act { std::unique_ptr<std::vector<std::unique_ptr<actions::Action>>> b(new std::vector<std::unique_ptr<actions::Action>>()); ACTION_INIT($1, @0) b->push_back(std::move($1)); $$ = std::move(b); }"
@@ -158,7 +166,7 @@
     "audit_log": {
       "alternatives": 24,
       "coverage_class": "audit-log-subgrammar",
-      "generator_mapping": null,
+      "generator_mapping": "production-witness-subset",
       "source_alternatives": [
         "/* SecAuditLogDirMode */ CONFIG_DIR_AUDIT_DIR_MOD { driver.m_auditLog->setStorageDirMode(strtol($1.c_str(), NULL, 8)); } /* SecAuditLogStorageDir */",
         "CONFIG_DIR_AUDIT_DIR { driver.m_auditLog->setStorageDir($1); } /* SecAuditEngine */",
@@ -189,7 +197,7 @@
     "expression": {
       "alternatives": 84,
       "coverage_class": "directives-and-rules",
-      "generator_mapping": "selected SecRule, SecAction and SecMarker forms",
+      "generator_mapping": "production-witness-subset",
       "source_alternatives": [
         "audit_log",
         "DIRECTIVE variables op actions { std::vector<actions::Action *> *a = new std::vector<actions::Action *>(); std::vector<actions::transformations::Transformation *> *t = new std::vector<actions::transformations::Transformation *>(); for (auto &i : *$4.get()) { if (auto pt = dynamic_cast<actions::transformations::Transformation *>(i.get())) { t->push_back(pt); i.release(); } else { a->push_back(i.release()); } } variables::Variables *v = new variables::Variables(); for (auto &i : *$2.get()) { v->push_back(i.release()); } Operator *op = $3.release(); std::unique_ptr<RuleWithOperator> rule(new RuleWithOperator( /* op */ op, /* variables */ v, /* actions */ a, /* transformations */ t, /* file name */ std::string(*@1.end.filename), /* line number */ @1.end.line )); if (driver.addSecRule(std::move(rule)) == false) { YYERROR; } }",
@@ -280,7 +288,7 @@
     "input": {
       "alternatives": 3,
       "coverage_class": "configuration-and-lines",
-      "generator_mapping": null,
+      "generator_mapping": "production-witness-subset",
       "source_alternatives": [
         "END { return 0; }",
         "input line",
@@ -290,7 +298,7 @@
     "line": {
       "alternatives": 1,
       "coverage_class": "line-separators",
-      "generator_mapping": "expression",
+      "generator_mapping": "production-witness-subset",
       "source_alternatives": [
         "expression"
       ]
@@ -298,7 +306,7 @@
     "op": {
       "alternatives": 4,
       "coverage_class": "operator-context",
-      "generator_mapping": "positive/negative initialized operator and runtime regex",
+      "generator_mapping": "production-witness-subset",
       "source_alternatives": [
         "op_before_init { $$ = std::move($1); std::string error; if ($$->init(*@1.end.filename, &error) == false) { driver.error(@0, error); YYERROR; } }",
         "NOT op_before_init { $$ = std::move($2); $$->m_negation = true; std::string error; if ($$->init(*@1.end.filename, &error) == false) { driver.error(@0, error); YYERROR; } }",
@@ -309,7 +317,7 @@
     "op_before_init": {
       "alternatives": 37,
       "coverage_class": "operator-terminals",
-      "generator_mapping": "operator terminals and argument-bearing operators",
+      "generator_mapping": "production-witness-subset",
       "source_alternatives": [
         "OPERATOR_UNCONDITIONAL_MATCH { OPERATOR_CONTAINER($$, new operators::UnconditionalMatch()); }",
         "OPERATOR_DETECT_SQLI { OPERATOR_CONTAINER($$, new operators::DetectSQLi()); }",
@@ -353,7 +361,7 @@
     "run_time_string": {
       "alternatives": 4,
       "coverage_class": "runtime-strings",
-      "generator_mapping": null,
+      "generator_mapping": "production-witness-subset",
       "source_alternatives": [
         "run_time_string FREE_TEXT_QUOTE_MACRO_EXPANSION { $1->appendText($2); $$ = std::move($1); }",
         "run_time_string var { $1->appendVar(std::move($2)); $$ = std::move($1); }",
@@ -364,7 +372,7 @@
     "setvar_action": {
       "alternatives": 5,
       "coverage_class": "setvar-subgrammar",
-      "generator_mapping": null,
+      "generator_mapping": "production-witness-subset",
       "source_alternatives": [
         "NOT var { ACTION_CONTAINER($$, new actions::SetVar(actions::SetVarOperation::unsetOperation, std::move($2))); }",
         "var { ACTION_CONTAINER($$, new actions::SetVar(actions::SetVarOperation::setToOneOperation, std::move($1))); }",
@@ -376,7 +384,7 @@
     "var": {
       "alternatives": 182,
       "coverage_class": "variable-terminals",
-      "generator_mapping": null,
+      "generator_mapping": "production-witness-subset",
       "source_alternatives": [
         "VARIABLE_ARGS DICT_ELEMENT { VARIABLE_CONTAINER($$, new variables::Args_DictElement($2)); }",
         "VARIABLE_ARGS DICT_ELEMENT_REGEXP { VARIABLE_CONTAINER($$, new variables::Args_DictElementRegexp($2)); }",
@@ -565,7 +573,7 @@
     "variables": {
       "alternatives": 1,
       "coverage_class": "variable-list",
-      "generator_mapping": null,
+      "generator_mapping": "production-witness-subset",
       "source_alternatives": [
         "variables_pre_process { std::unique_ptr<std::vector<std::unique_ptr<Variable> > > originalList = std::move($1); std::unique_ptr<std::vector<std::unique_ptr<Variable>>> newList(new std::vector<std::unique_ptr<Variable>>()); std::unique_ptr<std::vector<std::unique_ptr<Variable>>> newNewList(new std::vector<std::unique_ptr<Variable>>()); std::unique_ptr<std::vector<std::unique_ptr<Variable>>> exclusionVars(new std::vector<std::unique_ptr<Variable>>()); while (!originalList->empty()) { std::unique_ptr<Variable> var = std::move(originalList->back()); originalList->pop_back(); if (dynamic_cast<VariableModificatorExclusion*>(var.get())) { exclusionVars->push_back(std::move(var)); } else { newList->push_back(std::move(var)); } } while (!newList->empty()) { bool doNotAdd = false; std::unique_ptr<Variable> var = std::move(newList->back()); newList->pop_back(); for (auto &i : *exclusionVars) { if (*var == *i) { doNotAdd = true; } if (i->belongsToCollection(var.get())) { var->addsKeyExclusion(i.get()); } } if (!doNotAdd) { newNewList->push_back(std::move(var)); } } $$ = std::move(newNewList); }"
       ]
@@ -573,7 +581,7 @@
     "variables_may_be_quoted": {
       "alternatives": 6,
       "coverage_class": "target-list-context",
-      "generator_mapping": "recursive target-list variants (var, PIPE var, exclusions, counts)",
+      "generator_mapping": "production-witness-subset",
       "source_alternatives": [
         "variables_may_be_quoted PIPE var { $1->push_back(std::move($3)); $$ = std::move($1); }",
         "variables_may_be_quoted PIPE VAR_EXCLUSION var { std::unique_ptr<Variable> c(new VariableModificatorExclusion(std::move($4))); $1->push_back(std::move(c)); $$ = std::move($1); }",
@@ -586,7 +594,7 @@
     "variables_pre_process": {
       "alternatives": 2,
       "coverage_class": "variable-preprocessing",
-      "generator_mapping": null,
+      "generator_mapping": "production-witness-subset",
       "source_alternatives": [
         "variables_may_be_quoted { $$ = std::move($1); }",
         "QUOTATION_MARK variables_may_be_quoted QUOTATION_MARK { $$ = std::move($2); }"
@@ -595,79 +603,79 @@
   },
   "reachability": {
     "act": {
-      "mapped": false,
+      "mapped": true,
       "source_alternatives": 102,
-      "status": "inventory-only"
+      "status": "production-witness-subset-not-alternative-complete"
     },
     "actions": {
       "mapped": true,
       "source_alternatives": 2,
-      "status": "sampled-subset"
+      "status": "production-witness-subset-not-alternative-complete"
     },
     "actions_may_quoted": {
       "mapped": true,
       "source_alternatives": 2,
-      "status": "sampled-subset"
+      "status": "production-witness-subset-not-alternative-complete"
     },
     "audit_log": {
-      "mapped": false,
+      "mapped": true,
       "source_alternatives": 24,
-      "status": "inventory-only"
+      "status": "production-witness-subset-not-alternative-complete"
     },
     "expression": {
       "mapped": true,
       "source_alternatives": 84,
-      "status": "sampled-subset"
+      "status": "production-witness-subset-not-alternative-complete"
     },
     "input": {
-      "mapped": false,
+      "mapped": true,
       "source_alternatives": 3,
-      "status": "inventory-only"
+      "status": "production-witness-subset-not-alternative-complete"
     },
     "line": {
       "mapped": true,
       "source_alternatives": 1,
-      "status": "sampled-subset"
+      "status": "production-witness-subset-not-alternative-complete"
     },
     "op": {
       "mapped": true,
       "source_alternatives": 4,
-      "status": "sampled-subset"
+      "status": "production-witness-subset-not-alternative-complete"
     },
     "op_before_init": {
       "mapped": true,
       "source_alternatives": 37,
-      "status": "sampled-subset"
+      "status": "production-witness-subset-not-alternative-complete"
     },
     "run_time_string": {
-      "mapped": false,
+      "mapped": true,
       "source_alternatives": 4,
-      "status": "inventory-only"
+      "status": "production-witness-subset-not-alternative-complete"
     },
     "setvar_action": {
-      "mapped": false,
+      "mapped": true,
       "source_alternatives": 5,
-      "status": "inventory-only"
+      "status": "production-witness-subset-not-alternative-complete"
     },
     "var": {
-      "mapped": false,
+      "mapped": true,
       "source_alternatives": 182,
-      "status": "inventory-only"
+      "status": "production-witness-subset-not-alternative-complete"
     },
     "variables": {
-      "mapped": false,
+      "mapped": true,
       "source_alternatives": 1,
-      "status": "inventory-only"
+      "status": "production-witness-subset-not-alternative-complete"
     },
     "variables_may_be_quoted": {
       "mapped": true,
       "source_alternatives": 6,
-      "status": "sampled-subset"
+      "status": "production-witness-subset-not-alternative-complete"
     },
     "variables_pre_process": {
-      "mapped": false,
+      "mapped": true,
       "source_alternatives": 2,
-      "status": "inventory-only"
+      "status": "production-witness-subset-not-alternative-complete"
     }
   },
   "source": "/opt/modsecurity-3.0.17/src/parser/seclang-parser.yy"

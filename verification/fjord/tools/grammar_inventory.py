@@ -7,15 +7,12 @@ from pathlib import Path
 
 START = "input"
 END = "void yy::seclang_parser::error"
-EXPANDED = {
-    "variables_may_be_quoted": "recursive target-list variants (var, PIPE var, exclusions, counts)",
-    "op": "positive/negative initialized operator and runtime regex",
-    "op_before_init": "operator terminals and argument-bearing operators",
-    "actions_may_quoted": "single and comma-list action expansions",
-    "actions": "quoted and unquoted action list",
-    "expression": "selected SecRule, SecAction and SecMarker forms",
-    "line": "expression",
-}
+# These source families have hand-written derivation witnesses. This is a
+# production-level claim only; it does not imply alternative-level coverage.
+WITNESSED = {"input", "line", "expression", "variables", "variables_may_be_quoted",
+             "variables_pre_process", "var", "op", "op_before_init",
+             "run_time_string", "actions", "actions_may_quoted", "act",
+             "setvar_action", "audit_log"}
 
 # A production is not considered covered merely because it exists in the
 # grammar.  These labels make the unsupported source surface explicit.
@@ -65,15 +62,15 @@ def main():
     rules = extract(args.grammar)
     report = {"source": str(Path(args.grammar)), "production_count": len(rules),
               "alternative_count": sum(map(len, rules.values())),
-              "productions": {name: {"alternatives": len(items), "generator_mapping": EXPANDED.get(name),
+              "productions": {name: {"alternatives": len(items), "generator_mapping": "production-witness-subset" if name in WITNESSED else None,
                                       "coverage_class": CLASS.get(name, "UNCLASSIFIED"),
                                       "source_alternatives": items}
                               for name, items in rules.items()},
-              "mapped_productions": sorted(set(rules) & EXPANDED.keys()),
+              "mapped_productions": sorted(set(rules) & WITNESSED),
               "classified_productions": sorted(name for name in rules if CLASS.get(name)),
               "reachability": {name: {"source_alternatives": len(items),
-                                      "mapped": name in EXPANDED,
-                                      "status": "sampled-subset" if name in EXPANDED else "inventory-only"}
+                                      "mapped": name in WITNESSED,
+                                      "status": "production-witness-subset-not-alternative-complete" if name in WITNESSED else "inventory-only"}
                                for name, items in rules.items()}}
     result = json.dumps(report, indent=2, sort_keys=True) + "\n"
     if args.output == "-":
