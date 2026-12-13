@@ -16,7 +16,7 @@ Normalization compares `accepted`, numeric `load_result`, `rejection_reason`, or
 
 ## Current status and known gaps
 
-Implemented: JSONL driver, fail-closed transport checks, raw inputs/results, persistent adapters, semantic JSON comparison, structural reduction retaining the same discrepancy paths, C++ public-API reference adapter, phase-boundary TX collection probes, and an input-dependent synthetic candidate test. A real candidate bridge, richer normalization, evidence archive/replay, generated streams and corpus remain absent. The live test confirms reference behavior and harness plumbing only, never candidate compatibility. This is not ready for formal verification or review signoff.
+Implemented: JSONL driver, fail-closed transport checks, raw inputs/results, persistent adapters, semantic JSON comparison, structural reduction retaining the same discrepancy paths, C++ public-API reference adapter, phase-boundary TX collection probes, and an input-dependent synthetic candidate test. A real candidate bridge, richer normalization, evidence archive/replay, generated streams and corpus remain absent. The live test confirms reference behavior and harness plumbing only, never candidate compatibility. This is not ready for formal verification or review signoff. Candidate integration remains an external persistent JSONL adapter until the engine API crate is present in this checkout; do not fabricate lifecycle, audit-log, or persistent-collection observations where the public API cannot supply them.
 
 ## Development
 
