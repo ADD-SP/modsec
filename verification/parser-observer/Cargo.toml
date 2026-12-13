@@ -1,0 +1,8 @@
+[package]
+name = "parser-observer"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+modsec-syntax = { path = "/opt/tasks/T-014/crates/modsec-syntax" }
