@@ -40,7 +40,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         // `index < count <= u64::MAX`, so index + 1 cannot overflow and is
         // unique across the generated stream. IDs make each rule input unique.
         let id = index + 1;
-        let (operator, predicate) = match style {
+        let (operator, mut predicate) = match style {
             0 => (f.operator, f.predicate),
             1 if f.variable == "REQUEST_URI" => ("@containsWord", f.predicate),
             1 if f.variable == "REQUEST_METHOD" => ("@within", "GET|POST"),
@@ -48,6 +48,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             1 => (f.operator, f.predicate),
             _ => (f.operator, f.predicate),
         };
+        // Keep the predicate consistent with the lowercasing transform.
+        if style == 2 && f.variable == "REQUEST_METHOD" {
+            predicate = "get";
+        }
         let phase = format!("phase:{}", f.phase);
         let transform = if style == 2 { "lowercase" } else { f.transform };
         let syntax = (rng.next() % 4) as usize;
