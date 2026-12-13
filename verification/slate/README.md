@@ -20,4 +20,10 @@ Slate 是仅用于验证的 JSONL 批量差异比较器。它启动一个持久�
 
 ## Dependency provenance / 依赖来源
 
-Direct dependencies are serde 1.0.230 and serde_json 1.0.157. The committed lockfile also includes transitive crates. Before accepting this workspace, verify every locked crate's `pubtime` in the crates.io sparse index and retain timestamp evidence showing it was published more than 336 hours before introduction; also run `cargo audit` and `cargo deny`. These checks are currently outstanding and are not claimed as passed.
+Direct dependencies pinned by this workspace are serde 1.0.219 and serde_json 1.0.140. The committed lockfile also includes transitive crates. Every locked crate still requires a per-version `pubtime` check from the crates.io sparse index and retained evidence showing publication more than 336 hours before introduction; `cargo audit` and `cargo deny` also remain required. Prior scaffold notes report audit advisories and a deny license failure; those findings have not been resolved or re-run in this continuation.
+
+## Current status / 当前状态
+
+This is an incomplete bootstrap comparator, not an approved verification tool. It does not yet implement either public-API adapter, complete protocol validation, runnable discrepancy-preserving reduction, generated cases, or end-to-end evidence. The included reducer test exercises only ordered array minimization as a helper, not a differential replay loop. Never interpret absent adapter output, malformed cases, or harness errors as equality. Coverage from the current unit suite is 52.13% lines (`cargo llvm-cov --locked --all-targets`); this is below the required 85% verification-tool threshold. No compatibility result is claimed.
+
+当前项目仍是未完成的引导期比较器，不是已批准的验证工具。尚未实现公开 API 适配器、完整协议校验、可运行且保持差异的缩减流程、生成用例或端到端证据。当前缩减器测试仅验证有序数组缩减辅助函数，并非差异重放循环。不得将缺失的适配器输出、格式错误的用例或工具错误解释为相同。当前单元测试行覆盖率为 52.13%（`cargo llvm-cov --locked --all-targets`），低于验证工具 85% 的要求。尚无任何兼容性结论。
