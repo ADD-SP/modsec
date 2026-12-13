@@ -2,9 +2,9 @@
 
 Slate is a verification-only JSONL batch comparator. It launches one persistent actual adapter and one persistent reference adapter; each accepts one compact v1 case per line and returns exactly one JSON observation per line. Adapter stderr is reserved for diagnostics. The harness retains the original decoded case and both raw observations for every discrepancy, alongside semantic normalized forms. Non-equal rejection reasons, logs and later observations remain significant. Adapter failure is not equality.
 
-The command is `slate-diff ACTUAL_COMMAND REFERENCE_COMMAND [EVIDENCE_DIR]`; stdin is a stream of v1 cases. The adapter transport is deliberately external so the production engine has no dependency on Slate. `reference.cpp` provides a persistent public-API reference executable; compile it explicitly against `/usr/local/lib/libmodsecurity.so.3`, with `/usr/local/lib` runtime path. The binary checks the header version. At present it is a scaffold and its observable transaction coverage is incomplete; do not treat it as a complete reference adapter or claim end-to-end verification until this is remedied and a real candidate adapter exists.
+The command is `slate-diff ACTUAL_COMMAND REFERENCE_COMMAND [EVIDENCE_DIR]`; stdin is a stream of v1 cases. The adapter transport is deliberately external so the production engine has no dependency on Slate. `reference.cpp` provides a persistent public-API reference executable; compile it explicitly against `/usr/local/lib/libmodsecurity.so.3`, with `/usr/local/lib` runtime path. The binary checks the header version. Both adapters were built and driven together against synthetic cases on 2026-12-13; an equivalent configuration-only case compared equal, and a rule-generated log difference was captured and replayed by the transaction reducer. This is tool plumbing evidence only, not compatibility validation. Observable reference transaction coverage remains incomplete.
 
-Normalization currently removes only object keys named `timestamp` or `time_stamp`; ordered arrays and all other values remain significant. Raw output is preserved for audit. Timestamp removal does not collapse events or their ordering. Transaction reduction replays the same case against both persistent adapters, requires the same first differing path and leaf values, and never reduces a nonempty stream to zero transactions. Unsupported input must be rejected by adapters, never silently treated as a pass.
+Normalization currently removes only object keys named `timestamp` or `time_stamp`; ordered arrays and all other values remain significant. Raw output is preserved for audit. Timestamp removal does not collapse events or their ordering. Transaction reduction replays the same case against both persistent adapters, requires the same first differing path and leaf values, and never reduces a nonempty stream to zero transactions. A live run confirmed the mismatch remains after replay; the current semantic signature is intentionally conservative and may prevent reduction when a mismatch moves to a different transaction index. Unsupported input must be rejected by adapters, never silently treated as a pass.
 
 ## Development
 
@@ -16,7 +16,7 @@ Slate 是仅用于验证的 JSONL 批量差异比较器。它启动一个持久�
 
 命令为 `slate-diff ACTUAL_COMMAND REFERENCE_COMMAND [EVIDENCE_DIR]`，标准输入为 v1 用例流。适配器接口独立于生产引擎，生产引擎不得依赖 Slate。官方参考适配器必须明确链接 `/usr/local/lib/libmodsecurity.so.3`（而非系统版本），启动时校验 `MODSECURITY_VERSION == 3.0.17`，且仅使用公开 API。每个用例须隔离状态，并支持同一用例内按序执行多个事务。目前尚未包含参考适配器，这是明确的引导阶段缺口；在提供真实候选适配器与参考适配器并完成端到端测试之前，不得宣称兼容性验证已完成。
 
-当前规范化仅移除名为 `timestamp` 或 `time_stamp` 的对象键；数组顺序及其他所有值均保持显著性，并保留原始输出供审计。移除时间戳不会合并事件或改变其顺序。目前尚未实现缩减器；在该组件完成前，差异证据按原样保存。适配器必须拒绝不支持的输入，不得将其静默视为通过。
+当前规范化仅移除名为 `timestamp` 或 `time_stamp` 的对象键；数组顺序及其他所有值均保持显著性，并保留原始输出供审计。移除时间戳不会合并事件或改变其顺序。事务缩减器会通过同一对持久适配器重放候选输入，并要求差异路径及叶值保持一致，且不会将非空事务流缩减为空。现场运行证实重放后仍有差异；当前语义签名较保守，如果差异移动到不同事务索引，可能阻止缩减。适配器必须拒绝不支持的输入，不得将其静默视为通过。
 
 ## Dependency provenance / 依赖来源
 
