@@ -181,14 +181,13 @@ fn comparable_view(value: &Value) -> Value {
             // The reference executor currently samples the public TX
             // collection after completion; this must not be mistaken for a
             // per-phase history (see the explicit incomplete limitation).
-            let probes: Vec<Value> = if let Some(samples) =
-                tx.get("probes").and_then(Value::as_array)
-            {
-                samples
-                    .iter()
-                    .flat_map(|sample| {
-                        let phase = sample.get("phase").cloned().unwrap_or(Value::Null);
-                        sample
+            let probes: Vec<Value> =
+                if let Some(samples) = tx.get("probes").and_then(Value::as_array) {
+                    samples
+                        .iter()
+                        .flat_map(|sample| {
+                            let phase = sample.get("phase").cloned().unwrap_or(Value::Null);
+                            sample
                             .get("values")
                             .and_then(Value::as_array)
                             .into_iter()
@@ -200,30 +199,30 @@ fn comparable_view(value: &Value) -> Value {
                                     "value":canonical_probe_value(probe.get("value"))
                                 })
                             })
-                    })
-                    .collect()
-            } else {
-                tx.get("phases")
-                    .and_then(Value::as_array)
-                    .into_iter()
-                    .flatten()
-                    .flat_map(|phase| {
-                        phase
-                            .get("probes")
-                            .and_then(Value::as_array)
-                            .into_iter()
-                            .flatten()
-                            .map(move |probe| (phase, probe))
-                    })
-                    .map(|(phase, probe)| {
-                        json!({
-                            "phase":phase.get("phase"),
-                            "name":probe.get("name"), "available":probe.get("available"),
-                            "value":canonical_probe_value(probe.get("value"))
                         })
-                    })
-                    .collect()
-            };
+                        .collect()
+                } else {
+                    tx.get("phases")
+                        .and_then(Value::as_array)
+                        .into_iter()
+                        .flatten()
+                        .flat_map(|phase| {
+                            phase
+                                .get("probes")
+                                .and_then(Value::as_array)
+                                .into_iter()
+                                .flatten()
+                                .map(move |probe| (phase, probe))
+                        })
+                        .map(|(phase, probe)| {
+                            json!({
+                                "phase":phase.get("phase"),
+                                "name":probe.get("name"), "available":probe.get("available"),
+                                "value":canonical_probe_value(probe.get("value"))
+                            })
+                        })
+                        .collect()
+                };
             json!({"phases":phases,"logs":logs,"intervention":intervention,"probes":probes})
         })
         .collect();
@@ -352,7 +351,13 @@ fn discrepancy_signature(actual: &Value, reference: &Value) -> Option<String> {
             // Anchor a reduction to the differing values as well as the path.
             // Otherwise an unrelated discrepancy at the same location can
             // replace the original one while ddmin is removing transactions.
-            _ => Some(format!("{path}\u{1f}{a}\u{1f}{b}")),
+            _ => {
+                // The JSON pointer is the semantic class (for example
+                // `/transactions/0/logs/0/message` or `/transactions/0/probes/1/value`).
+                // Keep the differing values, rather than only the output path,
+                // so reduction cannot silently switch to another discrepancy.
+                Some(format!("class={path}\u{1f}{a}\u{1f}{b}"))
+            }
         }
     }
     let a = comparable_view(&normalize(actual));
@@ -612,6 +617,23 @@ mod tests {
             &json!({"load":"accept","reason":"","transactions":[]}),
         );
         assert_ne!(original, replacement);
+    }
+
+    #[test]
+    fn signature_identifies_phase_probe_and_rule_log_difference_classes() {
+        let phase = discrepancy_signature(
+            &json!({"load":"accept","reason":"","transactions":[{"phases":[{"phase":"RequestHeaders","probes":[{"name":"TX:x","value":"a"}]}]}]}),
+            &json!({"load":"accept","reason":"","transactions":[{"phases":[{"phase":"RequestHeaders","probes":[{"name":"TX:x","value":"b"}]}]}]}),
+        ).unwrap();
+        assert!(phase.contains("/probes/0/value"));
+        assert!(phase.contains("class="));
+        let rule = discrepancy_signature(
+            &json!({"load":"accept","reason":"","transactions":[{"logs":[{"rule":"100","message":"a"}]}]}),
+            &json!({"load":"accept","reason":"","transactions":[{"logs":[{"rule":"100","message":"b"}]}]}),
+        ).unwrap();
+        assert!(rule.contains("/logs/0/message"));
+        assert!(rule.contains("class="));
+        assert_ne!(phase, rule);
     }
 
     #[test]
