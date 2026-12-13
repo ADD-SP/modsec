@@ -49,6 +49,8 @@ impl Expr {
 /// Construct alternatives across expression, directive/configuration, variable,
 /// operator, action-list, and recursive line families using bounded choices.
 pub fn derive(index: u64, id: u64) -> Expr {
+    // Each dimension advances on a distinct mixed-radix axis; combining them
+    // yields structural grammar coverage rather than identifier-only entropy.
     let target = [
         "REQUEST_METHOD",
         "REQUEST_URI",
@@ -58,37 +60,48 @@ pub fn derive(index: u64, id: u64) -> Expr {
         "REQUEST_HEADERS:X-Fjord",
         "ARGS|!ARGS:password",
         "REQUEST_METHOD|REQUEST_URI",
-    ][((index / 2) % 8) as usize];
+        "ARGS:/^a.*/",
+        "REQUEST_HEADERS_NAMES",
+    ][(index % 10) as usize];
     let op = [
         "\"@streq GET\"",
         "\"@contains fjord\"",
         "\"@rx ^(GET|POST)$\"",
         "\"!@streq TRACE\"",
-    ][(index as usize / 6) % 4];
+        "\"@eq 7\"",
+        "\"@pm alpha beta\"",
+        "\"@beginsWith /\"",
+        "\"@validateByteRange 0-255\"",
+    ][((index / 10) % 8) as usize];
     let act = [
         "pass,log",
         "pass,t:lowercase",
         "pass,setvar:tx.fjord=+1",
         "deny,status:403,log",
-    ][(index as usize / 24) % 4];
-    let base = Expr::Rule {
+        "pass,log,msg:'fjord grammar'",
+        "pass,capture",
+        "pass,phase:1",
+        "pass,setvar:tx.fjord=%{MATCHED_VAR}",
+    ][((index / 80) % 8) as usize];
+    let style = (index / 640) % 8;
+    let rule = Expr::Rule {
         target: target.into(),
         operator: op.into(),
         actions: format!("\"id:{id},phase:1,{act}\""),
     };
-    match index % 12 {
-        0 => base,
+    match style {
+        0 => rule,
         1 => Expr::Action(format!("\"id:{id},phase:1,pass,setvar:tx.count=+1\"")),
         2 => Expr::Marker(format!("fjord-{id}")),
         3 => Expr::Sequence(vec![
             Expr::Directive("SecDefaultAction \"phase:1,pass,log\"".into()),
-            base,
+            rule,
         ]),
         4 => Expr::Sequence(vec![
             Expr::Directive("SecRequestBodyAccess On".into()),
-            base,
+            rule,
         ]),
-        5 => Expr::Sequence(vec![base.clone(), Expr::Marker(format!("fjord-{id}"))]),
+        5 => Expr::Sequence(vec![rule, Expr::Marker(format!("fjord-{id}"))]),
         6 => Expr::Chain {
             head: Box::new(Expr::Rule {
                 target: "REQUEST_METHOD".into(),
@@ -101,25 +114,32 @@ pub fn derive(index: u64, id: u64) -> Expr {
                 actions: "\"t:none\"".into(),
             }),
         },
-        7 => Expr::Sequence(vec![
-            base.clone(),
-            Expr::Rule {
-                target: "TX:fjord".into(),
-                operator: "\"@streq 1\"".into(),
-                actions: format!("\"id:{},phase:1,pass,log\"", id + 1),
-            },
-        ]),
-        8 => Expr::Sequence(vec![Expr::Directive("SecRuleEngine On".into()), base]),
-        9 => Expr::Sequence(vec![Expr::Directive("SecMarker start".into()), base]),
-        10 => Expr::Rule {
-            target: "REQUEST_METHOD|REQUEST_URI".into(),
-            operator: op.into(),
-            actions: format!("\"id:{id},phase:1,t:none,{act}\""),
-        },
-        _ => Expr::Sequence(vec![
-            Expr::Directive("SecResponseBodyAccess On".into()),
-            Expr::Action(format!("\"id:{id},phase:3,pass,log\"")),
-        ]),
+        _ => {
+            let variant = (index / 5120) % 6;
+            match variant {
+                0 => Expr::Sequence(vec![
+                    rule,
+                    Expr::Rule {
+                        target: "TX:fjord".into(),
+                        operator: "\"@streq 1\"".into(),
+                        actions: format!("\"id:{},phase:1,pass,log\"", id + 1),
+                    },
+                ]),
+                1 => Expr::Sequence(vec![Expr::Directive("SecRuleEngine On".into()), rule]),
+                2 => Expr::Sequence(vec![Expr::Directive("SecMarker start".into()), rule]),
+                3 => Expr::Sequence(vec![
+                    Expr::Directive("SecResponseBodyAccess On".into()),
+                    Expr::Action(format!("\"id:{id},phase:3,pass,log\"")),
+                ]),
+                4 => Expr::Directive(format!(
+                    "SecAction \"id:{id},phase:1,pass,setvar:tx.value=%{{TX.0}}\""
+                )),
+                _ => Expr::Sequence(vec![
+                    rule,
+                    Expr::Directive("SecRequestBodyLimit 1048576".into()),
+                ]),
+            }
+        }
     }
 }
 
@@ -128,7 +148,10 @@ mod tests {
     use super::*;
     #[test]
     fn typed_derivations_reach_each_expression_shape_and_render_recursion() {
-        let rendered: Vec<_> = (0..12).map(|i| derive(i, 100 + i).render()).collect();
+        let rendered: Vec<_> = (0..5120)
+            .step_by(37)
+            .map(|i| derive(i, 100 + i).render())
+            .collect();
         assert!(rendered.iter().any(|s| s.contains("SecAction")));
         assert!(rendered.iter().any(|s| s.contains("SecMarker")));
         assert!(rendered.iter().any(|s| s.contains("chain")));
