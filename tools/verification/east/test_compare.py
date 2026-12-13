@@ -1,6 +1,9 @@
 import importlib.util
 import copy
 import pathlib
+import json
+import subprocess
+import sys
 import unittest
 
 PATH = pathlib.Path(__file__).with_name("compare.py")
@@ -83,6 +86,40 @@ class CompareTests(unittest.TestCase):
         for side in item["sides"].values():
             side["load"] = {"accepted": False, "rejection_reason": [], "load_effect": {}}
         self.assertEqual(MODULE.compare_case(item)["verdict"], "inconclusive")
+
+    def test_json_types_are_compared_recursively(self):
+        for candidate_value in (1, 1.0):
+            with self.subTest(candidate_value=candidate_value):
+                item = record()
+                item["sides"]["reference"]["transactions"][0]["observations"] = {
+                    "nested": [True, {"flag": True}]}
+                item["sides"]["candidate"]["transactions"][0]["observations"] = {
+                    "nested": [candidate_value, {"flag": candidate_value}]}
+                self.assertEqual(MODULE.compare_case(item)["verdict"], "different")
+
+    def test_schema_version_requires_exact_integer(self):
+        for version in (True, 1.0):
+            with self.subTest(version=version):
+                item = record()
+                item["schema_version"] = version
+                self.assertEqual(MODULE.compare_case(item)["verdict"], "inconclusive")
+
+    def test_cli_rejects_type_confusion_probes(self):
+        probes = []
+        item = record()
+        item["sides"]["reference"]["transactions"][0]["observations"] = {"x": True}
+        item["sides"]["candidate"]["transactions"][0]["observations"] = {"x": 1}
+        probes.append((item, "different"))
+        for version in (True, 1.0):
+            item = record()
+            item["schema_version"] = version
+            probes.append((item, "inconclusive"))
+        for item, expected in probes:
+            with self.subTest(expected=expected, version=item["schema_version"]):
+                run = subprocess.run(
+                    [sys.executable, "-B", str(PATH), "-"], input=json.dumps(item) + "\n",
+                    text=True, capture_output=True, check=True)
+                self.assertEqual(json.loads(run.stdout)["verdict"], expected)
 
 
 if __name__ == "__main__":

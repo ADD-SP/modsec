@@ -7,11 +7,26 @@ import sys
 from typing import Any
 
 
+def _json_equal(left: Any, right: Any) -> bool:
+    """Compare JSON values without Python's bool/int or int/float coercions."""
+    if type(left) is not type(right):
+        return False
+    if isinstance(left, dict):
+        return (left.keys() == right.keys()
+                and all(_json_equal(left[key], right[key]) for key in left))
+    if isinstance(left, list):
+        return (len(left) == len(right)
+                and all(_json_equal(a, b) for a, b in zip(left, right)))
+    return left == right
+
+
 def compare_case(case: Any) -> dict[str, Any]:
     """Return a conservative verdict; absent required observations are inconclusive."""
     result = {"case_id": case.get("case_id") if isinstance(case, dict) else None,
               "verdict": "inconclusive", "differences": [], "raw": case}
-    if not isinstance(case, dict) or case.get("schema_version") != 1:
+    if (not isinstance(case, dict)
+            or type(case.get("schema_version")) is not int
+            or case["schema_version"] != 1):
         result["differences"].append({"path": "$", "reason": "invalid_record_or_schema"})
         return result
     identity = case.get("identity")
@@ -44,7 +59,7 @@ def compare_case(case: Any) -> dict[str, Any]:
         nonlocal invalid
         invalid = True
         diffs.append({"path": path, "reason": reason})
-    if a["load"]["accepted"] != b["load"]["accepted"]:
+    if not _json_equal(a["load"]["accepted"], b["load"]["accepted"]):
         diffs.append({"path": "$.load.accepted", "reason": "load_acceptance_mismatch",
                       "reference": a["load"]["accepted"], "candidate": b["load"]["accepted"]})
     elif not a["load"]["accepted"]:
@@ -55,7 +70,7 @@ def compare_case(case: Any) -> dict[str, Any]:
                 invalid_observation(f"$.load.{k}", "invalid_rejection_observation")
             elif k == "load_effect" and (not isinstance(a["load"][k], (dict, list, str, int, float, bool)) or not isinstance(b["load"][k], (dict, list, str, int, float, bool))):
                 invalid_observation(f"$.load.{k}", "invalid_rejection_observation")
-            elif a["load"][k] != b["load"][k]:
+            elif not _json_equal(a["load"][k], b["load"][k]):
                 diffs.append({"path": f"$.load.{k}", "reason": "rejection_observation_mismatch",
                               "reference": a["load"][k], "candidate": b["load"][k]})
     ta, tb = a["transactions"], b["transactions"]
@@ -79,7 +94,7 @@ def compare_case(case: Any) -> dict[str, Any]:
                     invalid_observation(path, "invalid_transaction_observation")
                 elif key == "effects" and (not isinstance(left[key], list) or not isinstance(right[key], list)):
                     invalid_observation(path, "invalid_transaction_observation")
-                elif left[key] != right[key]:
+                elif not _json_equal(left[key], right[key]):
                     reason = "ordered_effect_mismatch" if key == "effects" else "transaction_observation_mismatch"
                     diffs.append({"path": path, "reason": reason, "reference": left[key], "candidate": right[key]})
     result["verdict"] = "inconclusive" if invalid else ("different" if diffs else "compatible")
