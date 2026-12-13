@@ -1,10 +1,10 @@
 # Bootstrap validation record
 
-This record tracks checks deferred under mission section 7.4 for bootstrap infrastructure. Deferred does not mean passed. This infrastructure-only change introduces no Rust code, engine, API, or dependencies.
+This record tracks checks deferred under mission section 7.4 for bootstrap infrastructure. Deferred does not mean passed. This infrastructure-only change introduces no engine or runtime implementation, public API, or dependencies; it does include a documentation-only Rust crate root.
 
 ## Change under record
 
-- PR: pending creation
+- PR: #15
 - Commit SHA: `0e8f3f85a6dfd6cdaf0885f01fe527b89f159631` (infrastructure snapshot; this record update is a later commit)
 - Original validation level: comprehensive (the verification tool infrastructure is not yet available)
 - Reason: the independent differential harnesses and syntax-based generators required for random compatibility verification have not been implemented or independently reviewed. No such checks were run or marked as passed here.
@@ -24,8 +24,9 @@ This record tracks checks deferred under mission section 7.4 for bootstrap infra
 
 | Missing verification | Original requirement | Reason and required tools |
 | --- | --- | --- |
-| 10,000-case quick differential validation (section 5.5) | Compare generated rules and applicable transaction behavior against ModSecurity v3.0.17 using a new seed. | No independently reviewed grammar generator or differential runner exists yet. Requires both tools and the official reference environment. |
+| 1,000,000-case comprehensive differential validation (section 5.5) | Compare generated rules and applicable transaction behavior against ModSecurity v3.0.17 using a new seed; count only distinct cases with reliable completed comparisons. | The PR's original validation level is comprehensive. No independently reviewed grammar generator(s) or differential runner exists yet. Requires those tools and the official reference environment. |
 | Full official and CRS compatibility suites | Sections 5.2–5.4 | No engine or reviewed adapters/harnesses exist yet. |
+| Formal compatibility conclusion | Sections 5.1–5.4 | No compatibility comparison was performed; local build checks do not establish compatibility. Requires the reference implementation, engine, and reviewed comparison tools. |
 | Independent review and merger decision | Section 7.3 | Must be performed by independent roles before merge; not deferrable. |
 | Unsafe-specialist validation | Section 2.2 | No unsafe code is introduced by this change; if affected, this requirement is never deferrable. |
 
