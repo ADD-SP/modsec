@@ -1,0 +1,1 @@
+{"v":1,"id":"adapter-schema-smoke","rules":"SecRuleEngine On\n","transactions":[{}],"probes":["TX:foo"]}

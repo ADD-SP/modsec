@@ -57,7 +57,7 @@ fn run(v: &Value) -> Value {
         let probes: Vec<String> = v.get("probes").and_then(Value::as_array).into_iter().flatten().filter_map(Value::as_str).map(str::to_owned).collect();
         let mut samples=Vec::new();
         for (index,phase) in [Phase::Connection,Phase::Uri,Phase::RequestHeaders,Phase::RequestBody,Phase::ResponseHeaders,Phase::ResponseBody,Phase::Logging].into_iter().enumerate() {
-            match t.process_phase(phase) { Ok(())=>returns.push(0), Err(e)=>{error=Some(e.to_string());returns.push(-1);break;} }
+            match t.process_phase(phase) { Ok(())=>returns.push(1), Err(e)=>{error=Some(e.to_string());returns.push(-1);break;} }
             if [0,1,2,3,4,6].contains(&index) {
                 let state=t.state();
                 let mut sample=serde_json::Map::new();
@@ -72,7 +72,9 @@ fn run(v: &Value) -> Value {
         let state=t.state();
         let logs:Vec<_>=state.logs.iter().map(|l|json!({"rule":l.rule,"message":String::from_utf8_lossy(&l.message)})).collect();
         let intervention=match t.intervention() {Some(modsec::runtime::Intervention::Deny(s))=>json!({"kind":"deny","status":s}),Some(modsec::runtime::Intervention::Redirect(u))=>json!({"kind":"redirect","url":String::from_utf8_lossy(u)}),None=>Value::Null};
-        outcomes.push(json!({"index":i,"returns":returns,"error":error,"intervention":intervention,"logs":logs,"status":state.status,"probes":samples}));
+        let mut outcome=json!({"index":i,"returns":returns,"intervention":intervention,"logs":logs,"probes":samples});
+        if let Some(message)=error { outcome["error"]=json!(message); }
+        outcomes.push(outcome);
     }
     json!({"engine":"modsec-candidate","version":"0.1","accepted":true,"load_result":0,"rejection_reason":"","transactions":outcomes})
 }

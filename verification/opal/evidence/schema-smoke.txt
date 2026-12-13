@@ -1,0 +1,7 @@
+Adapter schema equivalence smoke evidence
+
+Candidate source snapshot: supplied artifact c5bacc58-a978-4115-9b82-536a85885421, SHA-256 ace162146a914229c45a4445150429544cfa0ff7d273ab294e0da86948fc7ced (built externally under /tmp/engine; not vendored).
+Reference: unmodified /usr/local/lib/libmodsecurity.so.3; `ldd /tmp/opal-reference` resolved that exact path and reference whoAmI() returned `ModSecurity v3.0.17 (Linux)`.
+Result: equal. schema-smoke-result.jsonl preserves both raw outcomes and normalized outcomes, including seven lifecycle returns and TX:foo at phase boundaries. One-case developer adapter smoke test only, not compatibility verification.
+
+Schema corrections: candidate successful phase results now use 1 to match reference process*(); unavailable candidate error and internal status fields are no longer emitted as null/non-reference observations. Errors remain explicit when present.
