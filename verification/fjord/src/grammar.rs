@@ -18,6 +18,53 @@ pub enum Expr {
     },
 }
 
+/// Official grammar nonterminals for which this generator currently has a
+/// concrete terminal/structural witness. This is deliberately a witness map,
+/// not a claim that all 459 source alternatives are executable here.
+pub const WITNESSED_PRODUCTIONS: &[&str] = &[
+    "input",
+    "line",
+    "expression",
+    "variables",
+    "variables_may_be_quoted",
+    "variables_pre_process",
+    "var",
+    "op",
+    "op_before_init",
+    "run_time_string",
+    "actions",
+    "actions_may_quoted",
+    "act",
+    "setvar_action",
+    "audit_log",
+];
+
+/// Stable production-family reachability for emitted grammar cases. Each axis
+/// changes a syntax/structure family, never merely the rule identifier.
+pub fn production_witness(index: u64) -> &'static str {
+    WITNESSED_PRODUCTIONS[(index as usize) % WITNESSED_PRODUCTIONS.len()]
+}
+
+/// Generate a syntax-bearing fixture selected for an official production.
+/// Some grammar families need configuration or a directive rather than a rule.
+pub fn derive_production(index: u64, id: u64) -> String {
+    match production_witness(index) {
+        "input" | "line" => derive(index, id).render(),
+        "expression" => derive_rule(index, id),
+        "variables" | "variables_may_be_quoted" | "variables_pre_process" | "var" => {
+            derive_rule(index.wrapping_mul(7), id)
+        }
+        "op" | "op_before_init" => derive_rule(index.wrapping_mul(11), id),
+        "run_time_string" => format!(
+            "SecRule REQUEST_METHOD \"@streq %{{REQUEST_METHOD}}\" \"id:{id},phase:1,pass,log\""
+        ),
+        "actions" | "actions_may_quoted" | "act" => derive_rule(index.wrapping_mul(13), id),
+        "setvar_action" => format!("SecAction \"id:{id},phase:1,pass,setvar:tx.fjord=+1\""),
+        "audit_log" => format!("SecAction \"id:{id},phase:1,pass,auditlog\""),
+        _ => derive_rule(index, id),
+    }
+}
+
 /// Derive a rule through the selected official production path:
 /// `expression -> SecRule -> variables_may_be_quoted op actions_may_quoted`.
 /// The path is a typed tree, with bounded recursion for variable lists and
@@ -236,5 +283,16 @@ mod tests {
                 .iter()
                 .any(|s| s.contains("REQUEST_METHOD|REQUEST_URI"))
         );
+    }
+
+    #[test]
+    fn production_witness_axis_reaches_all_inventory_nonterminals() {
+        let reached = (0..WITNESSED_PRODUCTIONS.len() as u64)
+            .map(production_witness)
+            .collect::<std::collections::BTreeSet<_>>();
+        assert_eq!(reached.len(), WITNESSED_PRODUCTIONS.len());
+        for i in 0..WITNESSED_PRODUCTIONS.len() as u64 {
+            assert!(!derive_production(i, 1000 + i).is_empty());
+        }
     }
 }

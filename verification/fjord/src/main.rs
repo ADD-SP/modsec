@@ -242,10 +242,11 @@ fn generation(seed: u64, mode: &str, i: u64) -> (String, String, String) {
         "grammar" if i % 32 == 2 => {
             format!("SecRule ARGS|!ARGS:password \"@streq GET\" \"id:{id},phase:1,pass,log\"")
         }
-        "grammar" => match i % 4 {
+        "grammar" => match i % 5 {
             0 => recursive_parent(i, id),
             1 => grammar::derive_rule(i, id),
-            _ => grammar::derive(i, id).render(),
+            2 => grammar::derive(i, id).render(),
+            _ => grammar::derive_production(i / 5, id),
         },
         _ => {
             // Combination mode walks a Cartesian cycle instead of randomly
@@ -499,7 +500,7 @@ mod tests {
             .map(|i| generation(12, "grammar", i).0)
             .collect::<Vec<_>>();
         assert!(cases.iter().any(|s| s.contains("SecAction")));
-        assert!(cases.iter().any(|s| s.contains("chain,pass")));
+        assert!(cases.iter().any(|s| s.contains(",chain\"")));
         assert!(cases.iter().any(|s| s.contains("SecMarker")));
         assert!(cases.iter().any(|s| s.contains("!@streq")));
         assert!(cases.iter().any(|s| s.contains("ARGS|!ARGS:password")));
@@ -526,7 +527,7 @@ mod tests {
             "SecRule ",
             "SecAction ",
             "SecMarker ",
-            "chain,pass",
+            ",chain\"",
             "|!ARGS:",
             "!@streq",
         ] {
