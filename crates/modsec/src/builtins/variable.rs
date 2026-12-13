@@ -70,6 +70,24 @@ pub fn decode_pairs(input: &[u8]) -> Vec<(Vec<u8>, Vec<u8>)> {
         .collect()
 }
 
+fn is_active_form_body(request: &RequestInput<'_>) -> bool {
+    request.method.eq_ignore_ascii_case(b"POST")
+        && request.headers.iter().any(|header| {
+            header.name.eq_ignore_ascii_case(b"content-type")
+                && header
+                    .value
+                    .split(|byte| *byte == b';')
+                    .next()
+                    .is_some_and(|media_type| {
+                        media_type
+                            .iter()
+                            .copied()
+                            .map(|byte| byte.to_ascii_lowercase())
+                            .eq(b"application/x-www-form-urlencoded".iter().copied())
+                    })
+        })
+}
+
 /// Variables supported directly by this input module.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum BuiltinVariable {
@@ -129,7 +147,7 @@ pub fn resolve<'a>(
                 BuiltinVariable::ArgsGet | BuiltinVariable::ArgsGetNames
             );
             let mut args = request.query().map(decode_pairs).unwrap_or_default();
-            if !get_only {
+            if !get_only && is_active_form_body(request) {
                 args.extend(decode_pairs(&request.body));
             }
             let names_only = matches!(
@@ -137,7 +155,6 @@ pub fn resolve<'a>(
                 BuiltinVariable::ArgsNames | BuiltinVariable::ArgsGetNames
             );
             args.into_iter()
-                .filter(|(k, _)| !get_only || k.first() != Some(&b'!'))
                 .map(|(k, v)| VariableValue {
                     name: Cow::Owned(k.clone()),
                     value: Cow::Owned(if names_only { k } else { v }),
@@ -228,16 +245,30 @@ fn parse_cookies(
         .iter()
         .filter(|h| h.name.eq_ignore_ascii_case(header_name))
         .flat_map(|h| {
-            h.value.split(|b| *b == b';').filter_map(|part| {
-                let part = part.strip_prefix(b" ").unwrap_or(part);
-                let at = part.iter().position(|b| *b == b'=')?;
-                Some(VariableValue {
-                    name: Cow::Owned(part[..at].to_vec()),
-                    value: Cow::Owned(part[at + 1..].to_vec()),
+            let is_set_cookie = header_name.eq_ignore_ascii_case(b"set-cookie");
+            h.value
+                .split(|b| *b == b';')
+                .take(if is_set_cookie { 1 } else { usize::MAX })
+                .filter_map(|part| {
+                    let part = trim_ascii(part);
+                    let at = part.iter().position(|b| *b == b'=')?;
+                    Some(VariableValue {
+                        name: Cow::Owned(trim_ascii(&part[..at]).to_vec()),
+                        value: Cow::Owned(trim_ascii(&part[at + 1..]).to_vec()),
+                    })
                 })
-            })
         })
         .collect()
+}
+
+fn trim_ascii(mut value: &[u8]) -> &[u8] {
+    while value.first().is_some_and(u8::is_ascii_whitespace) {
+        value = &value[1..];
+    }
+    while value.last().is_some_and(u8::is_ascii_whitespace) {
+        value = &value[..value.len() - 1];
+    }
+    value
 }
 
 /// Resolve response-side variables with the same selection semantics as [`resolve`].
@@ -317,16 +348,37 @@ mod tests {
     }
 
     #[test]
-    fn args_get_never_includes_body_but_filters_bang_names() {
+    fn args_get_keeps_bang_names_and_never_includes_body() {
         let request = RequestInput::borrowed(b"POST", b"/?a=one&!secret=x", b"body=yes");
         let result = resolve(
             BuiltinVariable::ArgsGet,
             &request,
             &TargetSelection::default(),
         );
-        assert_eq!(result.len(), 1);
+        assert_eq!(result.len(), 2);
         assert_eq!(result[0].name.as_ref(), b"a");
         assert_eq!(result[0].value.as_ref(), b"one");
+        assert_eq!(result[1].name.as_ref(), b"!secret");
+    }
+
+    #[test]
+    fn post_body_is_only_parsed_as_active_urlencoded_form() {
+        let mut request = RequestInput::borrowed(b"POST", b"/?q=1", b"x=2");
+        assert_eq!(
+            resolve(BuiltinVariable::Args, &request, &TargetSelection::default()).len(),
+            1
+        );
+        request.headers.push(crate::input::Header::borrowed(
+            b"Content-Type",
+            b"Application/X-Www-Form-Urlencoded; charset=utf-8",
+        ));
+        assert_eq!(
+            resolve(BuiltinVariable::Args, &request, &TargetSelection::default())
+                .iter()
+                .map(|value| value.name.as_ref())
+                .collect::<Vec<_>>(),
+            [b"q".as_slice(), b"x"]
+        );
     }
 
     #[test]
@@ -390,6 +442,10 @@ mod tests {
             [b"a".as_slice(), b"b"]
         );
         let response = crate::input::ResponseInput {
+            headers: vec![crate::input::Header::borrowed(
+                b"sEt-CoOkIe",
+                b"sid=abc; Path=/; HttpOnly",
+            )],
             body: Cow::Borrowed(b"data"),
             ..crate::input::ResponseInput::default()
         };
@@ -403,13 +459,13 @@ mod tests {
             .as_ref(),
             b"4"
         );
-        assert!(
-            resolve_response(
-                BuiltinVariable::ResponseCookies,
-                &response,
-                &TargetSelection::default()
-            )
-            .is_empty()
+        let response_cookies = resolve_response(
+            BuiltinVariable::ResponseCookies,
+            &response,
+            &TargetSelection::default(),
         );
+        assert_eq!(response_cookies.len(), 1);
+        assert_eq!(response_cookies[0].name.as_ref(), b"sid");
+        assert_eq!(response_cookies[0].value.as_ref(), b"abc");
     }
 }
