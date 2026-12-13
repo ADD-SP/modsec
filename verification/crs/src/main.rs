@@ -1,66 +1,59 @@
 //! Offline converter and per-implementation assertion checker for CRS FTW regression cases.
-use serde::de::{Deserialize, Deserializer, MapAccess, Visitor};
 use serde_json::{Value, json};
+use serde::de::{Deserialize, Deserializer, MapAccess, Visitor};
 use std::fmt;
+use yaml_rust2::{parser::{Event, Parser}, scanner::TScalarStyle};
 use std::io::{self, BufRead, Write};
 
 /// YAML syntax tree whose mappings are vectors, not maps: duplicate keys and
 /// their source order survive deserialization.
-#[derive(Debug, PartialEq)]
+#[derive(Debug, PartialEq, Clone)]
 enum YamlNode {
     Scalar(Value),
     Sequence(Vec<YamlNode>),
     Mapping(Vec<(YamlNode, YamlNode)>),
 }
-impl<'de> Deserialize<'de> for YamlNode {
-    fn deserialize<D: Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
-        struct NodeVisitor;
-        impl<'de> Visitor<'de> for NodeVisitor {
-            type Value = YamlNode;
-            fn expecting(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-                f.write_str("any YAML node")
-            }
-            fn visit_unit<E: serde::de::Error>(self) -> Result<Self::Value, E> {
-                Ok(YamlNode::Scalar(Value::Null))
-            }
-            fn visit_bool<E: serde::de::Error>(self, v: bool) -> Result<Self::Value, E> {
-                Ok(YamlNode::Scalar(json!(v)))
-            }
-            fn visit_i64<E: serde::de::Error>(self, v: i64) -> Result<Self::Value, E> {
-                Ok(YamlNode::Scalar(json!(v)))
-            }
-            fn visit_u64<E: serde::de::Error>(self, v: u64) -> Result<Self::Value, E> {
-                Ok(YamlNode::Scalar(json!(v)))
-            }
-            fn visit_f64<E: serde::de::Error>(self, v: f64) -> Result<Self::Value, E> {
-                Ok(YamlNode::Scalar(json!(v)))
-            }
-            fn visit_str<E: serde::de::Error>(self, v: &str) -> Result<Self::Value, E> {
-                Ok(YamlNode::Scalar(json!(v)))
-            }
-            fn visit_string<E: serde::de::Error>(self, v: String) -> Result<Self::Value, E> {
-                Ok(YamlNode::Scalar(json!(v)))
-            }
-            fn visit_seq<A: serde::de::SeqAccess<'de>>(
-                self,
-                mut a: A,
-            ) -> Result<Self::Value, A::Error> {
-                let mut v = Vec::new();
-                while let Some(x) = a.next_element()? {
-                    v.push(x)
-                }
-                Ok(YamlNode::Sequence(v))
-            }
-            fn visit_map<A: MapAccess<'de>>(self, mut a: A) -> Result<Self::Value, A::Error> {
-                let mut v = Vec::new();
-                while let Some(x) = a.next_entry()? {
-                    v.push(x)
-                }
-                Ok(YamlNode::Mapping(v))
-            }
-        }
-        d.deserialize_any(NodeVisitor)
+fn scalar(text: String, style: TScalarStyle) -> YamlNode {
+    if style != TScalarStyle::Plain { return YamlNode::Scalar(json!(text)); }
+    match text.as_str() {
+        "" | "~" | "null" | "Null" | "NULL" => YamlNode::Scalar(Value::Null),
+        "true" | "True" | "TRUE" => YamlNode::Scalar(json!(true)),
+        "false" | "False" | "FALSE" => YamlNode::Scalar(json!(false)),
+        _ if text.parse::<i64>().is_ok() => YamlNode::Scalar(json!(text.parse::<i64>().unwrap_or_default())),
+        _ if text.parse::<u64>().is_ok() => YamlNode::Scalar(json!(text.parse::<u64>().unwrap_or_default())),
+        _ if text.parse::<f64>().is_ok() => YamlNode::Scalar(json!(text.parse::<f64>().unwrap_or_default())),
+        _ => YamlNode::Scalar(json!(text)),
     }
+}
+
+fn yaml_documents(text: &str) -> Result<Vec<YamlNode>, String> {
+    fn node(p: &mut Parser<std::str::Chars<'_>>, anchors: &mut std::collections::HashMap<usize, YamlNode>) -> Result<YamlNode, String> {
+        let (event, _) = p.next_token().map_err(|e| e.to_string())?;
+        match event {
+            Event::Scalar(s, style, anchor, tag) => {
+                if let Some(t) = tag { return Err(format!("unsupported YAML tag {}{}", t.handle, t.suffix)); }
+                let n = scalar(s, style); if anchor != 0 { anchors.insert(anchor, n.clone()); } Ok(n)
+            }
+            Event::Alias(id) => anchors.get(&id).cloned().ok_or_else(|| format!("unknown or recursive alias {id}")),
+            Event::SequenceStart(id, tag) => {
+                if tag.is_some() { return Err("tagged sequence unsupported".into()); }
+                let mut v = Vec::new(); loop { let (e, _) = p.peek().map_err(|e| e.to_string())?.clone(); if e == Event::SequenceEnd { p.next_token().map_err(|e| e.to_string())?; break; } v.push(node(p, anchors)?); }
+                let n = YamlNode::Sequence(v); if id != 0 { anchors.insert(id, n.clone()); } Ok(n)
+            }
+            Event::MappingStart(id, tag) => {
+                if tag.is_some() { return Err("tagged mapping unsupported".into()); }
+                let mut v = Vec::new(); loop { let (e, _) = p.peek().map_err(|e| e.to_string())?.clone(); if e == Event::MappingEnd { p.next_token().map_err(|e| e.to_string())?; break; } let k = node(p, anchors)?; let val = node(p, anchors)?; v.push((k,val)); }
+                let n = YamlNode::Mapping(v); if id != 0 { anchors.insert(id, n.clone()); } Ok(n)
+            }
+            e => Err(format!("unsupported YAML event {e:?}")),
+        }
+    }
+    let mut p = Parser::new_from_str(text); let mut docs=Vec::new(); let mut anchors=std::collections::HashMap::new();
+    loop { let (e, _) = p.next_token().map_err(|e|e.to_string())?; match e { Event::StreamStart | Event::DocumentStart => {}, Event::DocumentEnd => anchors.clear(), Event::StreamEnd => break, _ => { docs.push(node_from_event(e, &mut p, &mut anchors)?); } } }
+    Ok(docs)
+}
+fn node_from_event(event: Event, p: &mut Parser<std::str::Chars<'_>>, anchors: &mut std::collections::HashMap<usize,YamlNode>) -> Result<YamlNode,String> {
+    match event { Event::Scalar(s,style,id,tag) => { if tag.is_some(){return Err("tagged scalar unsupported".into())} let n=scalar(s,style);if id!=0{anchors.insert(id,n.clone());}Ok(n) }, other => { let mut prefixed=vec![other]; let (e,_)=p.next_token().map_err(|e|e.to_string())?; prefixed.push(e); Err("unexpected root event".into()) } }
 }
 impl YamlNode {
     #[cfg(test)]
@@ -248,8 +241,8 @@ fn convert(root: &str, crs: &str) -> Result<(), String> {
         // FTW permits multiple YAML documents in one scenario file. Visit every
         // document independently so no official test is lost to first-doc parsing.
         let mut docs = 0usize;
-        for (doc_index, parsed) in serde_yaml::Deserializer::from_str(&text).enumerate() {
-            let source = match YamlNode::deserialize(parsed) {
+        for (doc_index, parsed) in match yaml_documents(&text) { Ok(d) => d.into_iter().map(Ok).collect::<Vec<_>>(), Err(e) => vec![Err(e)] }.into_iter().enumerate() {
+            let source = match parsed {
                 Ok(source) => source,
                 Err(error) => {
                     eprintln!(
@@ -494,8 +487,7 @@ mod tests {
         let yaml = include_str!(
             "/opt/owasp-crs-4.31.0/tests/regression/tests/REQUEST-949-BLOCKING-EVALUATION/949110.yaml"
         );
-        let doc: YamlNode =
-            YamlNode::deserialize(serde_yaml::Deserializer::from_str(yaml)).unwrap();
+        let doc = yaml_documents(yaml).unwrap().remove(0);
         let input = &doc.get("tests").unwrap().as_seq().unwrap()[0]
             .get("stages")
             .unwrap()
@@ -523,8 +515,7 @@ mod tests {
     #[test]
     fn yaml_header_conversion_preserves_duplicate_names_and_order() {
         let yaml = "tests:\n  - stages:\n      - input:\n          headers:\n            X-Test: first\n            x-test: second\n";
-        let doc: YamlNode =
-            YamlNode::deserialize(serde_yaml::Deserializer::from_str(yaml)).unwrap();
+        let doc = yaml_documents(yaml).unwrap().remove(0);
         let converted = doc.value();
         let headers = converted["tests"][0]["stages"][0]["input"]["headers"].clone();
         assert_eq!(headers, json!([["X-Test", "first"], ["x-test", "second"]]));
