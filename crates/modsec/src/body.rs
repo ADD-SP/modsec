@@ -1,6 +1,6 @@
 //! Incremental request and response body policy and byte storage.
 //!
-//! 本模块提供请求与响应正文的增量存储和限制策略。
+//! This module provides incremental storage and limit policies for request and response bodies.
 
 use std::borrow::Cow;
 

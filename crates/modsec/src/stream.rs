@@ -1,6 +1,6 @@
 //! Incremental host-driven transaction lifecycle.
 //!
-//! 生命周期由宿主按阶段推进，输入字节在事务生命周期内保持有效。
+//! The host advances the lifecycle by phase while input bytes remain valid for the transaction.
 
 use std::borrow::Cow;
 

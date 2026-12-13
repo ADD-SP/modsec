@@ -1,0 +1,438 @@
+//! YAJL-backed JSON request-body argument extraction.
+//!
+//! Build requirements: YAJL 2.1-compatible shared library (`libyajl`) and its
+//! development linker name must be installed. This adapter does not depend on
+//! libmodsecurity.
+
+use std::ffi::{c_char, c_int, c_void};
+use std::fmt;
+use std::panic::{AssertUnwindSafe, catch_unwind};
+use std::ptr;
+
+/// One ordered argument emitted by the ModSecurity JSON path convention.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct JsonArgument {
+    /// Byte-preserving argument name (object keys are UTF-8-validated by YAJL).
+    pub name: Vec<u8>,
+    /// Scalar value; JSON null is the empty byte string.
+    pub value: Vec<u8>,
+}
+
+/// Failure category for parsing or feeding JSON.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum JsonErrorKind {
+    InvalidInput,
+    DepthLimit,
+    CallbackFailure,
+    NativeFailure,
+    AlreadyFinished,
+}
+
+/// Structured JSON processing error.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct JsonError {
+    /// Error category.
+    pub kind: JsonErrorKind,
+    /// YAJL diagnostic, when available.
+    pub message: String,
+}
+
+impl fmt::Display for JsonError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "{:?}: {}", self.kind, self.message)
+    }
+}
+impl std::error::Error for JsonError {}
+
+#[repr(C)]
+struct Callbacks {
+    null_value: Option<unsafe extern "C" fn(*mut c_void) -> c_int>,
+    boolean: Option<unsafe extern "C" fn(*mut c_void, c_int) -> c_int>,
+    integer: Option<unsafe extern "C" fn(*mut c_void, i64) -> c_int>,
+    double: Option<unsafe extern "C" fn(*mut c_void, f64) -> c_int>,
+    number: Option<unsafe extern "C" fn(*mut c_void, *const c_char, usize) -> c_int>,
+    string: Option<unsafe extern "C" fn(*mut c_void, *const u8, usize) -> c_int>,
+    start_map: Option<unsafe extern "C" fn(*mut c_void) -> c_int>,
+    map_key: Option<unsafe extern "C" fn(*mut c_void, *const u8, usize) -> c_int>,
+    end_map: Option<unsafe extern "C" fn(*mut c_void) -> c_int>,
+    start_array: Option<unsafe extern "C" fn(*mut c_void) -> c_int>,
+    end_array: Option<unsafe extern "C" fn(*mut c_void) -> c_int>,
+}
+
+static CALLBACKS: Callbacks = Callbacks {
+    null_value: Some(on_null),
+    boolean: Some(on_bool),
+    integer: None,
+    double: None,
+    number: Some(on_number),
+    string: Some(on_string),
+    start_map: Some(on_start_map),
+    map_key: Some(on_key),
+    end_map: Some(on_end),
+    start_array: Some(on_start_array),
+    end_array: Some(on_end),
+};
+
+#[link(name = "yajl")]
+unsafe extern "C" {
+    fn yajl_alloc(cb: *const Callbacks, alloc: *mut c_void, ctx: *mut c_void) -> *mut c_void;
+    fn yajl_config(handle: *mut c_void, option: c_int, ...) -> c_int;
+    fn yajl_free(handle: *mut c_void);
+    fn yajl_parse(handle: *mut c_void, data: *const u8, len: usize) -> c_int;
+    fn yajl_complete_parse(handle: *mut c_void) -> c_int;
+    fn yajl_get_error(handle: *mut c_void, verbose: c_int, data: *const u8, len: usize) -> *mut u8;
+    fn yajl_free_error(handle: *mut c_void, error: *mut u8);
+}
+
+#[derive(Debug)]
+enum Container {
+    Map { name: Vec<u8>, key: Vec<u8> },
+    Array { name: Vec<u8>, next: usize },
+}
+#[derive(Debug)]
+struct State {
+    stack: Vec<Container>,
+    args: Vec<JsonArgument>,
+    depth_limit: usize,
+    depth_exceeded: bool,
+    callback_failed: bool,
+}
+
+impl State {
+    fn name(&self) -> Vec<u8> {
+        match self.stack.last() {
+            Some(Container::Map { name, key }) => {
+                let mut out = name.clone();
+                if !out.is_empty() {
+                    out.push(b'.');
+                }
+                out.extend_from_slice(key);
+                out
+            }
+            Some(Container::Array { name, next }) => {
+                let mut out = name.clone();
+                if !out.is_empty() {
+                    out.push(b'.');
+                }
+                out.extend_from_slice(b"array_");
+                out.extend_from_slice(next.to_string().as_bytes());
+                out
+            }
+            None => Vec::new(),
+        }
+    }
+    fn emit(&mut self, value: &[u8]) {
+        let name = self.name();
+        self.args.push(JsonArgument {
+            name,
+            value: value.to_vec(),
+        });
+        if let Some(Container::Array { next, .. }) = self.stack.last_mut() {
+            *next = next.saturating_add(1);
+        }
+    }
+}
+
+fn with_state(ctx: *mut c_void, f: impl FnOnce(&mut State) -> c_int) -> c_int {
+    if ctx.is_null() {
+        return 0;
+    }
+    // SAFETY: YAJL receives a pointer to the live State owned by JsonBody; callbacks run synchronously during its methods.
+    let state = unsafe { &mut *(ctx.cast::<State>()) };
+    catch_unwind(AssertUnwindSafe(|| f(state))).unwrap_or_else(|_| {
+        state.callback_failed = true;
+        0
+    })
+}
+/// # Safety
+/// YAJL must pass the live context supplied to `yajl_alloc`.
+unsafe extern "C" fn on_null(ctx: *mut c_void) -> c_int {
+    with_state(ctx, |s| {
+        s.emit(b"");
+        1
+    })
+}
+/// # Safety
+/// YAJL must pass the live context supplied to `yajl_alloc`.
+unsafe extern "C" fn on_bool(ctx: *mut c_void, v: c_int) -> c_int {
+    with_state(ctx, |s| {
+        s.emit(if v == 0 { b"false" } else { b"true" });
+        1
+    })
+}
+/// # Safety
+/// YAJL must pass the live context and a readable number buffer for this callback.
+unsafe extern "C" fn on_number(ctx: *mut c_void, p: *const c_char, n: usize) -> c_int {
+    with_state(ctx, |s| {
+        if n > isize::MAX as usize || (p.is_null() && n != 0) {
+            return 0;
+        }
+        let bytes = if n == 0 {
+            &[]
+        } else {
+            // SAFETY: YAJL guarantees the number slice is valid for this callback duration.
+            unsafe { std::slice::from_raw_parts(p.cast::<u8>(), n) }
+        };
+        s.emit(bytes);
+        1
+    })
+}
+/// # Safety
+/// YAJL must pass the live context and a readable string buffer for this callback.
+unsafe extern "C" fn on_string(ctx: *mut c_void, p: *const u8, n: usize) -> c_int {
+    with_state(ctx, |s| {
+        if n > isize::MAX as usize || (p.is_null() && n != 0) {
+            return 0;
+        }
+        let bytes = if n == 0 {
+            &[]
+        } else {
+            // SAFETY: YAJL guarantees this callback slice remains readable for its duration.
+            unsafe { std::slice::from_raw_parts(p, n) }
+        };
+        s.emit(bytes);
+        1
+    })
+}
+/// # Safety
+/// YAJL must pass the live context and a readable key buffer for this callback.
+unsafe extern "C" fn on_key(ctx: *mut c_void, p: *const u8, n: usize) -> c_int {
+    with_state(ctx, |s| {
+        if n > isize::MAX as usize || (p.is_null() && n != 0) {
+            return 0;
+        }
+        if let Some(Container::Map { key, .. }) = s.stack.last_mut() {
+            // SAFETY: YAJL guarantees key bytes are valid during this callback.
+            *key = if n == 0 {
+                Vec::new()
+            } else {
+                // SAFETY: YAJL guarantees key bytes are valid during this callback.
+                unsafe { std::slice::from_raw_parts(p, n) }.to_vec()
+            };
+            1
+        } else {
+            0
+        }
+    })
+}
+/// # Safety
+/// YAJL must pass the live context supplied to `yajl_alloc`.
+unsafe extern "C" fn on_start_map(ctx: *mut c_void) -> c_int {
+    with_state(ctx, |s| {
+        let name = s.name();
+        s.stack.push(Container::Map {
+            name,
+            key: Vec::new(),
+        });
+        if s.stack.len() > s.depth_limit {
+            s.depth_exceeded = true;
+            0
+        } else {
+            1
+        }
+    })
+}
+/// # Safety
+/// YAJL must pass the live context supplied to `yajl_alloc`.
+unsafe extern "C" fn on_start_array(ctx: *mut c_void) -> c_int {
+    with_state(ctx, |s| {
+        let name = s.name();
+        s.stack.push(Container::Array { name, next: 0 });
+        if s.stack.len() > s.depth_limit {
+            s.depth_exceeded = true;
+            0
+        } else {
+            1
+        }
+    })
+}
+/// # Safety
+/// YAJL must pass the live context supplied to `yajl_alloc`.
+unsafe extern "C" fn on_end(ctx: *mut c_void) -> c_int {
+    with_state(ctx, |s| {
+        if s.stack.pop().is_some() {
+            if let Some(Container::Array { next, .. }) = s.stack.last_mut() {
+                *next = next.saturating_add(1);
+            }
+            1
+        } else {
+            0
+        }
+    })
+}
+
+/// Stateful, chunk-oriented YAJL parser. Arguments emitted before an error remain available.
+pub struct JsonBody {
+    handle: *mut c_void,
+    state: Box<State>,
+    finished: bool,
+}
+
+impl JsonBody {
+    /// Create a parser; depth limit follows ModSecurity's container-counting convention.
+    pub fn new(depth_limit: usize) -> Result<Self, JsonError> {
+        let mut state = Box::new(State {
+            stack: Vec::new(),
+            args: Vec::new(),
+            depth_limit,
+            depth_exceeded: false,
+            callback_failed: false,
+        });
+        // SAFETY: static immutable callback table and boxed context outlive the handle.
+        let handle = unsafe {
+            yajl_alloc(
+                &CALLBACKS,
+                ptr::null_mut(),
+                (&mut *state as *mut State).cast(),
+            )
+        };
+        if handle.is_null() {
+            return Err(JsonError {
+                kind: JsonErrorKind::NativeFailure,
+                message: "YAJL allocation failed".into(),
+            });
+        }
+        // SAFETY: handle was returned by yajl_alloc; option and integer vararg match yajl_config ABI.
+        let configured = unsafe { yajl_config(handle, 0x10, 0) };
+        if configured == 0 {
+            // SAFETY: handle is a valid allocated parser.
+            unsafe { yajl_free(handle) };
+            return Err(JsonError {
+                kind: JsonErrorKind::NativeFailure,
+                message: "YAJL configuration failed".into(),
+            });
+        }
+        Ok(Self {
+            handle,
+            state,
+            finished: false,
+        })
+    }
+    /// Feed an arbitrary byte chunk. Previously emitted arguments survive errors.
+    pub fn process_chunk(&mut self, bytes: &[u8]) -> Result<(), JsonError> {
+        if self.finished {
+            return Err(self.err(JsonErrorKind::AlreadyFinished, "parser already completed"));
+        }
+        let ptr = if bytes.is_empty() {
+            ptr::null()
+        } else {
+            bytes.as_ptr()
+        };
+        // SAFETY: handle and input slice are valid for this call; YAJL does not retain the input pointer.
+        let status = unsafe { yajl_parse(self.handle, ptr, bytes.len()) };
+        if status != 0 {
+            return Err(self.native_error(bytes));
+        }
+        Ok(())
+    }
+    /// Finish the document and reject truncated or trailing invalid data.
+    pub fn complete(&mut self) -> Result<(), JsonError> {
+        if self.finished {
+            return Err(self.err(JsonErrorKind::AlreadyFinished, "parser already completed"));
+        }
+        self.finished = true;
+        // SAFETY: handle remains live and completion takes no external pointers.
+        let status = unsafe { yajl_complete_parse(self.handle) };
+        if status != 0 {
+            return Err(self.native_error(&[]));
+        }
+        Ok(())
+    }
+    /// Borrow arguments in callback order, including duplicate object keys.
+    pub fn arguments(&self) -> &[JsonArgument] {
+        &self.state.args
+    }
+    fn err(&self, kind: JsonErrorKind, message: &str) -> JsonError {
+        JsonError {
+            kind,
+            message: message.into(),
+        }
+    }
+    fn native_error(&self, input: &[u8]) -> JsonError {
+        let kind = if self.state.depth_exceeded {
+            JsonErrorKind::DepthLimit
+        } else if self.state.callback_failed {
+            JsonErrorKind::CallbackFailure
+        } else {
+            JsonErrorKind::InvalidInput
+        };
+        // SAFETY: handle is valid; YAJL returns an owned NUL-terminated error buffer freed below.
+        let p = unsafe { yajl_get_error(self.handle, 0, input.as_ptr(), input.len()) };
+        let message = if p.is_null() {
+            "YAJL parse failure".to_owned()
+        } else {
+            // SAFETY: YAJL documents its error result as NUL-terminated and valid until yajl_free_error.
+            let value = unsafe { std::ffi::CStr::from_ptr(p.cast()) }
+                .to_string_lossy()
+                .into_owned();
+            // SAFETY: p was returned by yajl_get_error for this handle.
+            unsafe { yajl_free_error(self.handle, p) };
+            value
+        };
+        JsonError { kind, message }
+    }
+}
+impl Drop for JsonBody {
+    fn drop(&mut self) {
+        if !self.handle.is_null() {
+            // SAFETY: handle is uniquely owned and freed exactly once.
+            unsafe { yajl_free(self.handle) };
+            self.handle = ptr::null_mut();
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn ordered_nested_duplicate_keys_and_scalars() {
+        let mut p = JsonBody::new(100).unwrap();
+        let part = br#"{"x":1,"x":[true,{"z":"v"}],"n":null}"#;
+        p.process_chunk(part).unwrap();
+        p.complete().unwrap();
+        let got: Vec<_> = p
+            .arguments()
+            .iter()
+            .map(|a| (a.name.as_slice(), a.value.as_slice()))
+            .collect();
+        assert_eq!(
+            got,
+            [
+                (b"x".as_slice(), b"1".as_slice()),
+                (b"x.array_0".as_slice(), b"true".as_slice()),
+                (b"x.array_1.z".as_slice(), b"v".as_slice()),
+                (b"n".as_slice(), b"".as_slice())
+            ]
+        );
+    }
+    #[test]
+    fn chunks_partial_errors_and_depth() {
+        let mut p = JsonBody::new(8).unwrap();
+        p.process_chunk(b"{\"a\":").unwrap();
+        p.process_chunk(b"2}").unwrap();
+        p.complete().unwrap();
+        assert_eq!(p.arguments()[0].value, b"2");
+        let mut bad = JsonBody::new(10).unwrap();
+        bad.process_chunk(b"{\"a\":1,!").unwrap_err();
+        assert_eq!(bad.arguments()[0].name, b"a");
+        let mut deep = JsonBody::new(1).unwrap();
+        let e = deep.process_chunk(b"[[0]]").unwrap_err();
+        assert_eq!(e.kind, JsonErrorKind::DepthLimit);
+    }
+    #[test]
+    fn reusable_independent_parsers() {
+        std::thread::scope(|scope| {
+            for _ in 0..4 {
+                scope.spawn(|| {
+                    for _ in 0..20 {
+                        let mut p = JsonBody::new(10).unwrap();
+                        p.process_chunk(b"[1,2]").unwrap();
+                        p.complete().unwrap();
+                        assert_eq!(p.arguments().len(), 2);
+                    }
+                });
+            }
+        });
+    }
+}

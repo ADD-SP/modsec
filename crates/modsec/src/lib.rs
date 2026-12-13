@@ -12,6 +12,7 @@ pub mod exclusions;
 pub mod execute;
 pub mod extension;
 pub mod input;
+pub mod json_body;
 pub mod load;
 pub mod multipart;
 pub mod registry;
@@ -20,6 +21,7 @@ pub mod seclang;
 pub mod source;
 pub mod store;
 pub mod stream;
+pub mod xml_body;
 
 use std::sync::Arc;
 
