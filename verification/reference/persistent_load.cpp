@@ -10,7 +10,7 @@ static bool read_field(std::string &s) {
     if (!std::getline(std::cin, n)) return false;
     try { auto size = static_cast<size_t>(std::stoull(n)); s.resize(size); }
     catch (...) { return false; }
-    return static_cast<bool>(std::cin.read(s.data(), static_cast<std::streamsize>(s.size())));
+    return s.empty() || static_cast<bool>(std::cin.read(&s[0], static_cast<std::streamsize>(s.size())));
 }
 static void write_field(const std::string &s) {
     std::cout << s.size() << '\n';

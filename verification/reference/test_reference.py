@@ -44,6 +44,36 @@ class ReferenceAdapterTests(unittest.TestCase):
             self.assertEqual(records[1]["stdout"], "ok\n")
             self.assertEqual(len(records), 2)
 
+    def test_persistent_worker_isolates_repeated_ids_and_recovers_timeout(self):
+        with tempfile.TemporaryDirectory() as td:
+            worker = pathlib.Path(td) / "worker"
+            worker.write_text(r'''#!/usr/bin/env python3
+import sys,time
+def field():
+ n=int(sys.stdin.buffer.readline()); return sys.stdin.buffer.read(n)
+def out(value):
+ b=value.encode(); sys.stdout.buffer.write(str(len(b)).encode()+b'\n'+b); sys.stdout.buffer.flush()
+while True:
+ try: ident=field(); rules=field()
+ except Exception: break
+ if rules == b'hang': time.sleep(2)
+ out(ident.decode()); out('0' if rules == b'ok' else '1'); out('' if rules == b'ok' else 'bad rule')
+''')
+            worker.chmod(0o755)
+            cases = [
+                {"id": "same", "rules": "ok"}, {"id": "same", "rules": "bad"},
+                {"id": "slow", "rules": "hang"}, {"id": "after", "rules": "ok"},
+            ]
+            p = subprocess.run([sys.executable, str(HERE / "batch_load.py"), "--worker", str(worker),
+                                "--timeout", "0.1"], input=''.join(json.dumps(x)+"\n" for x in cases),
+                               capture_output=True, text=True, check=True)
+            records = [json.loads(line) for line in p.stdout.splitlines()]
+            self.assertEqual([r["id"] for r in records], ["same", "same", "slow", "after"])
+            self.assertEqual([r["returncode"] for r in records[:2]], [0, 1])
+            self.assertEqual(records[1]["diagnostic"], "bad rule")
+            self.assertTrue(records[2]["timed_out"])
+            self.assertEqual(records[3]["returncode"], 0)
+
     def test_environment_archive_fingerprint(self):
         import environment
         self.assertEqual(len(environment.EXPECTED_ARCHIVE_SHA256), 64)

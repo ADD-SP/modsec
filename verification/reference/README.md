@@ -4,7 +4,7 @@
 
 This directory contains verification-only tools; it is excluded from the production Cargo workspace and is not a production dependency. `environment.py` records Python/platform runtime, the ModSecurity archive SHA-256, a deterministic digest of files present in the local source tree, `pkg-config`'s runtime version, the local rules-check probe, relevant environment variables, and optional component availability. It preserves raw command output and reports a mismatch rather than claiming that a version is verified. The expected source archive digest is the Appendix A value.
 
-`batch_load.py` accepts JSON Lines on stdin (`{"id":"case","rules":"..."}`) and starts a fresh `modsec-rules-check` process in a fresh temporary directory for every case. Each case has a configurable bounded timeout (`--timeout`, default 30 seconds); timeout records preserve available stdout/stderr and processing continues with the next case. It returns one JSON object per input with raw stdout/stderr and exit status. It accepts rule text only—not arbitrary paths, directives, URLs, targets, or caller-supplied command arguments. Supply only trusted local synthetic fixtures. It makes no network requests. Cases are isolated from each other; no comparison or compatibility judgment is performed.
+`batch_load.py` accepts JSON Lines on stdin (`{"id":"case","rules":"..."}`) and by default starts a fresh `modsec-rules-check` process in a fresh temporary directory for every case. Alternatively, `--worker PATH` connects to the persistent length-prefixed worker built from `persistent_load.cpp`; the worker maintains no rules between records, and a timed-out worker is killed and restarted before continuing. Each case has a bounded timeout (`--timeout`, default 30 seconds). The process adapter preserves raw stdout/stderr; the persistent adapter preserves the reference parser return code and raw parser diagnostic. It accepts rule text only—not arbitrary paths, directives, URLs, targets, or caller-supplied command arguments. Supply only trusted local synthetic fixtures. It makes no network requests. Cases are isolated from each other; no comparison or compatibility judgment is performed.
 
 Run from the repository root:
 
@@ -12,6 +12,8 @@ Run from the repository root:
 python3 verification/reference/environment.py -o reference-environment.json
 python3 verification/reference/batch_load.py < local-fixtures.jsonl > raw-results.jsonl
 python3 verification/reference/batch_load.py --timeout 60 < local-fixtures.jsonl > raw-results.jsonl
+# Build persistent_load.cpp against the local ModSecurity pkg-config flags, then:
+python3 verification/reference/batch_load.py --worker ./persistent_load < local-fixtures.jsonl > raw-results.jsonl
 python3 -m unittest discover -s verification/reference -p 'test_*.py' -v
 ```
 
@@ -21,7 +23,7 @@ Do not commit machine-specific environment reports unless the task requests a ca
 
 本目录仅包含验证工具；它已从生产 Cargo workspace 中排除，不是生产依赖。`environment.py` 记录 Python/平台运行环境、ModSecurity 源码归档 SHA-256、本地源码树文件的确定性摘要、`pkg-config` 报告的运行时版本、本地规则检查程序探测结果、相关环境变量及可选组件可用性。它保留命令原始输出，并报告摘要不匹配，不会据此宣称版本已经验证。预期归档摘要取自附录 A。
 
-`batch_load.py` 从标准输入读取 JSON Lines（`{"id":"case","rules":"..."}`），每个用例均在独立临时目录启动全新的 `modsec-rules-check` 进程。每个用例有可配置的超时上限（`--timeout`，默认 30 秒）；超时结果保留可用的 stdout/stderr，并继续处理后续用例。每行输出 JSON，保留原始 stdout/stderr 和退出状态。它只接受规则文本，不接受任意路径、指令、URL、目标或调用方命令参数。仅可提供可信的本地合成夹具；工具不会发起网络请求。用例彼此隔离；本工具不执行比较，也不作兼容性判断。
+`batch_load.py` 从标准输入读取 JSON Lines（`{"id":"case","rules":"..."}`），默认每个用例均在独立临时目录启动全新的 `modsec-rules-check` 进程。也可用 `--worker PATH` 连接由 `persistent_load.cpp` 构建的持久化长度前缀工作进程；进程不会在记录间保留规则，超时后会被终止并重启。每个用例均有超时上限（`--timeout`，默认 30 秒）。进程适配器保留原始 stdout/stderr；持久化适配器保留参考解析器返回码及原始诊断。它只接受规则文本，不接受任意路径、指令、URL、目标或调用方命令参数。仅可提供可信的本地合成夹具；工具不会发起网络请求。用例彼此隔离；本工具不执行比较，也不作兼容性判断。
 
 在仓库根目录运行：
 
