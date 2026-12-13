@@ -17,16 +17,10 @@ SCOPES = {
 
 def classify(filename):
     path = filename.replace("\\", "/").lower()
-    # Explicit classification is intentional: unknown source must remain visible.
-    groups = [set() for _ in SCOPES]
-    parts = path.split("/")
-    for idx, tokens in enumerate(SCOPES.values()):
-        if any(token in parts or any(token in part for part in parts) for token in tokens):
-            groups[idx].add(idx)
-    matched = set().union(*groups)
-    # Engine source is scoped by directory/crate naming. Tool source is never inferred
-    # from generic `src`; paths without a recognized component are unclassified.
-    return {list(SCOPES)[i] for i in matched}
+    # Match whole path components only: substring matching silently misclassifies
+    # names such as `actionable.rs`. Do not infer scope from generic `src`.
+    parts = set(path.split("/"))
+    return {scope for scope, tokens in SCOPES.items() if parts.intersection(tokens)}
 
 
 def file_lines(file_entry):
@@ -65,7 +59,10 @@ def report(document, source_root=None):
     missing = []
     if source_root:
         root = Path(source_root)
-        observed = {Path(name).resolve() for name in files}
+        observed = set()
+        for name in files:
+            path = Path(name)
+            observed.add((root / path).resolve() if not path.is_absolute() else path.resolve())
         for path in sorted(root.rglob("*.rs")):
             if path.resolve() not in observed:
                 missing.append(str(path))

@@ -39,6 +39,21 @@ class ReportTests(unittest.TestCase):
             result = reporter.report({"data": [{"files": [file_entry(str(root / "present.rs"), [1])]}]}, root)
             self.assertEqual(result["missing_sources"], [str(root / "missing.rs")])
 
+    def test_classification_requires_exact_path_component(self):
+        self.assertEqual(reporter.classify("/repo/crates/score_engineering/src/my_actionable.rs"), set())
+        self.assertEqual(reporter.classify("/repo/crates/operator/src/action.rs"),
+                         {"operators_transformations_actions"})
+
+    def test_source_root_resolves_relative_export_paths(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            source = root / "crates" / "engine.rs"
+            source.parent.mkdir()
+            source.write_text("fn main() {}\n")
+            export = {"data": [{"files": [file_entry("crates/engine.rs", [1])]}]}
+            result = reporter.report(export, root)
+            self.assertEqual(result["missing_sources"], [])
+
 
 if __name__ == "__main__":
     unittest.main()
