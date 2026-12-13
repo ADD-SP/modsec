@@ -60,7 +60,14 @@ fn normalize(v: &Value) -> Value {
         "transactions",
         "error",
     ] {
-        if let Some(value) = v.get(key) {
+        if key == "load_result" {
+            // Reference APIs return a successful-rule count; the candidate API returns
+            // zero on success. Raw adapter values remain available in *_raw.
+            out.insert(
+                key.into(),
+                json!(v.get("accepted").and_then(Value::as_bool) == Some(true)),
+            );
+        } else if let Some(value) = v.get(key) {
             out.insert(key.into(), value.clone());
         }
     }
@@ -336,6 +343,15 @@ mod tests {
         assert_eq!(out["status"], "execution_error");
         assert!(out["error"].as_str().unwrap().contains("omitted required"));
     }
+    #[test]
+    fn normalized_load_result_compares_acceptance_not_adapter_count() {
+        let candidate = normalize(&json!({"accepted":true,"load_result":0}));
+        let reference = normalize(&json!({"accepted":true,"load_result":1}));
+        assert_eq!(candidate, reference);
+        assert_eq!(candidate["load_result"], true);
+        assert_eq!(json!({"load_result":0})["load_result"], 0);
+    }
+
     #[test]
     fn adapter_error_objects_cannot_be_equal() {
         assert!(!outcome_complete(&json!({"error":"reference failed"})));
