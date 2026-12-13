@@ -3,6 +3,13 @@ set -eu
 if [ "$#" -ne 1 ]; then echo "usage: $0 EXTRACTED_T006_CHECKOUT" >&2; exit 2; fi
 checkout=$(cd "$1" && pwd)
 script_dir=$(cd "$(dirname "$0")" && pwd)
+if [ "$(rustc +1.100.1 --version)" != "rustc 1.100.1 (20ddd0171 2026-11-25)" ] ||
+   [ "$(cargo +1.100.1 --version)" != "cargo 1.100.1 (3acc79c0c 2026-11-05)" ] ||
+   [ "$(cargo +1.100.1 clippy --version)" != "clippy 0.1.100 (20ddd01716 2026-11-25)" ] ||
+   [ "$(rustfmt +nightly-2026-12-12 --version)" != "rustfmt 1.12.0-nightly (cb1dc3302d 2026-12-11)" ]; then
+    echo "required toolchain versions are not installed; see lexer-batch README" >&2
+    exit 1
+fi
 expected_revision=ef0dffc82d6ac680745c5335b09d096334155df3
 expected_tree=1eed985efe882569eec8c6fcd38cff81796ca450d782fa6fcbbb509a0f2f2af1
 if [ -d "$checkout/.git" ] || [ -f "$checkout/.git" ]; then
@@ -33,13 +40,14 @@ edition = "2024"
 [dependencies]
 modsec-syntax = { path = "$checkout/crates/modsec-syntax" }
 MANIFEST
-cargo test --manifest-path "$tmp/Cargo.toml"
-cargo fmt --manifest-path "$tmp/Cargo.toml" -- --check
-cargo clippy --manifest-path "$tmp/Cargo.toml" -- -D warnings
+cp "$script_dir/Cargo.lock" "$tmp/Cargo.lock"
+cargo +1.100.1 test --locked --manifest-path "$tmp/Cargo.toml"
+cargo +nightly-2026-12-12 fmt --manifest-path "$tmp/Cargo.toml" -- --check
+cargo +1.100.1 clippy --locked --manifest-path "$tmp/Cargo.toml" -- -D warnings
 
 # Executable-level regression: a malformed second record exits nonzero but
 # retains the first record's already-written observation on stdout.
-cargo build --manifest-path "$tmp/Cargo.toml"
+cargo +1.100.1 build --locked --manifest-path "$tmp/Cargo.toml"
 printf 'first\t6162\nsecond\tgg\n' > "$tmp/malformed.tsv"
 set +e
 "$tmp/target/debug/lexer-batch" "$tmp/malformed.tsv" > "$tmp/stdout" 2> "$tmp/stderr"
@@ -47,6 +55,15 @@ status=$?
 set -e
 if [ "$status" -eq 0 ] || ! grep -q '^first[[:space:]]end-case$' "$tmp/stdout" || grep -q '^second[[:space:]]' "$tmp/stdout"; then
     echo "malformed second record executable behavior was unexpected (status $status)" >&2
+    exit 1
+fi
+
+# Exercise an ordinary staged batch and compare the full emitted bytes.
+printf 'empty\t\nplain\t6162\n' > "$tmp/normal.tsv"
+printf 'empty\tend-case\nplain\ttoken\t0\t2\tdirective\t6162\nplain\tend-case\n' > "$tmp/expected.tsv"
+"$tmp/target/debug/lexer-batch" "$tmp/normal.tsv" > "$tmp/normal.out"
+if ! cmp -s "$tmp/expected.tsv" "$tmp/normal.out"; then
+    echo "normal staged executable output differed from expected bytes" >&2
     exit 1
 fi
 
