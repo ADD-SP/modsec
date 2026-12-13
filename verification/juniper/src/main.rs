@@ -471,7 +471,11 @@ mod tests {
 
     #[test]
     fn composition_constraints_route_response_variables_to_response_phase() {
-        for name in ["RESPONSE_STATUS", "RESPONSE_HEADERS", "RESPONSE_CONTENT_TYPE"] {
+        for name in [
+            "RESPONSE_STATUS",
+            "RESPONSE_HEADERS",
+            "RESPONSE_CONTENT_TYPE",
+        ] {
             assert_eq!(fixture_phase(name), 3);
         }
         for name in ["REQUEST_METHOD", "ARGS", "TX:juniper", "FILES_NAMES"] {
