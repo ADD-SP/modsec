@@ -232,8 +232,9 @@ mod tests {
     }
     #[test]
     fn mutation_changes_valid_phase_to_rejecting_value() {
-        let good = "phase:1";
-        let bad = good.replace("phase:", "phase:99,phase:");
-        assert_eq!(bad, "phase:99,phase:1");
+        let good = "SecRule REQUEST_METHOD \"@streq GET\" \"id:1,phase:1,pass\"";
+        let bad = good.replace("pass\"", "pass,willowUnknownAction\"");
+        assert!(bad.starts_with(good.trim_end_matches('"')));
+        assert!(bad.contains(",willowUnknownAction\""));
     }
 }

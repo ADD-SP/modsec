@@ -17,9 +17,9 @@ cargo run --release -- --seed 42 --count 10000 --family simple
 
 ## Design / 设计
 
-The generator combines catalog entries spanning variables, operators, transformations, phases, and actions; it emits a two-transaction series per rule and deterministic mutations using an unknown action. Input fields are lowercase hex, with `-` representing empty bytes. Streaming output keeps memory bounded by one generated case. The reference grammar has extensive Bison productions and scanner token rules; this initial catalog samples those forms rather than claiming exhaustive grammar coverage. Expand catalog variants as integration identifies needs. Mutation accept/reject labels are hypotheses for differential execution, not independently validated parser results.
+The generator combines catalog entries spanning variables, operators, transformations, phases, and actions; it emits a two-transaction series per rule and deterministic mutations using an unknown action. Input fields are lowercase hex, with `-` representing empty bytes. Streaming output keeps memory bounded by one generated case. The reference grammar has extensive Bison productions and scanner token rules; this initial catalog samples those forms rather than claiming exhaustive grammar coverage. Expand catalog variants as integration identifies needs. Mutation accept/reject labels are hypotheses for differential execution. A local sanity check against the installed unmodified v3.0.17 `modsec-rules-check`, using seed 123 and 100 cases, loaded all 82 unmutated rules and rejected all 18 unknown-action mutants. This small check is not comprehensive semantic validation.
 
-生成器组合覆盖变量、操作符、转换和动作的目录项；每条规则配两个事务的序列，并以未知动作生成确定性变异。输入字段使用小写十六进制，空字节以 `-` 表示。流式输出将内存限制为单个用例。参考文法包含大量 Bison 产生式与扫描器词法规则；当前目录仅抽样这些形式，不宣称覆盖完整文法。集成过程中可扩充目录。变异的接受/拒绝标记是差异执行前的假设，并非独立解析验证结果。
+生成器组合覆盖变量、操作符、转换和动作的目录项；每条规则配两个事务的序列，并以未知动作生成确定性变异。输入字段使用小写十六进制，空字节以 `-` 表示。流式输出将内存限制为单个用例。参考文法包含大量 Bison 产生式与扫描器词法规则；当前目录仅抽样这些形式，不宣称覆盖完整文法。集成过程中可扩充目录。变异接受/拒绝标记是差异执行前的假设。使用 seed 123 和 100 条用例对已安装的未修改 v3.0.17 `modsec-rules-check` 进行本地冒烟检查：82 条未变异规则全部加载，18 条未知动作变异全部被拒绝。这不是全面语义验证。
 
 ## Checks / 检查
 
