@@ -1,0 +1,76 @@
+{
+  "alternative_count": 459,
+  "mapped_productions": [
+    "actions",
+    "actions_may_quoted",
+    "expression",
+    "line",
+    "op",
+    "op_before_init",
+    "variables_may_be_quoted"
+  ],
+  "production_count": 15,
+  "productions": {
+    "act": {
+      "alternatives": 102,
+      "generator_mapping": null
+    },
+    "actions": {
+      "alternatives": 2,
+      "generator_mapping": "quoted and unquoted action list"
+    },
+    "actions_may_quoted": {
+      "alternatives": 2,
+      "generator_mapping": "single and comma-list action expansions"
+    },
+    "audit_log": {
+      "alternatives": 24,
+      "generator_mapping": null
+    },
+    "expression": {
+      "alternatives": 84,
+      "generator_mapping": "selected SecRule, SecAction and SecMarker forms"
+    },
+    "input": {
+      "alternatives": 3,
+      "generator_mapping": null
+    },
+    "line": {
+      "alternatives": 1,
+      "generator_mapping": "expression"
+    },
+    "op": {
+      "alternatives": 4,
+      "generator_mapping": "positive/negative initialized operator and runtime regex"
+    },
+    "op_before_init": {
+      "alternatives": 37,
+      "generator_mapping": "operator terminals and argument-bearing operators"
+    },
+    "run_time_string": {
+      "alternatives": 4,
+      "generator_mapping": null
+    },
+    "setvar_action": {
+      "alternatives": 5,
+      "generator_mapping": null
+    },
+    "var": {
+      "alternatives": 182,
+      "generator_mapping": null
+    },
+    "variables": {
+      "alternatives": 1,
+      "generator_mapping": null
+    },
+    "variables_may_be_quoted": {
+      "alternatives": 6,
+      "generator_mapping": "recursive target-list variants (var, PIPE var, exclusions, counts)"
+    },
+    "variables_pre_process": {
+      "alternatives": 2,
+      "generator_mapping": null
+    }
+  },
+  "source": "/opt/modsecurity-3.0.17/src/parser/seclang-parser.yy"
+}

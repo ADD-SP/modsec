@@ -520,4 +520,24 @@ mod tests {
         assert!(next_variable.contains("SecRule REQUEST_URI"));
         assert_ne!(at_start, next_operator_block);
     }
+
+    #[test]
+    fn generated_grammar_reaches_each_mapped_production_family() {
+        let samples = (0..2500)
+            .map(|i| generation(0x5eed, "grammar", i).0)
+            .collect::<Vec<_>>();
+        for marker in [
+            "SecRule ",
+            "SecAction ",
+            "SecMarker ",
+            "chain,pass",
+            "|!ARGS:",
+            "!@streq",
+        ] {
+            assert!(
+                samples.iter().any(|s| s.contains(marker)),
+                "unreachable expansion marker {marker}"
+            );
+        }
+    }
 }
