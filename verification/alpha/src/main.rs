@@ -42,9 +42,13 @@ fn write_cases(output: &mut impl Write, cases: &[modsec_alpha_generator::Case]) 
     for case in cases {
         writeln!(
             output,
-            "{{\"index\":{},\"intended_valid\":{},\"rule\":\"{}\",\"transaction_a\":\"{}\",\"transaction_b\":\"{}\"}}",
+            "{{\"index\":{},\"mutation\":{},\"rule\":\"{}\",\"transaction_a\":\"{}\",\"transaction_b\":\"{}\"}}",
             case.index,
-            case.intended_valid,
+            case.mutation
+                .map_or("null".to_owned(), |mutation| match mutation {
+                    modsec_alpha_generator::Mutation::DeleteFirstDoubleQuote =>
+                        "\"delete_first_double_quote\"".to_owned(),
+                }),
             escape(&case.rule),
             escape(&case.transaction_a),
             escape(&case.transaction_b)
@@ -135,14 +139,14 @@ mod tests {
         let line = std::str::from_utf8(&bytes)
             .expect("JSONL is UTF-8")
             .trim_end();
-        assert!(line.starts_with("{\"index\":0,\"intended_valid\":true,\"rule\":\""));
+        assert!(line.starts_with("{\"index\":0,\"mutation\":null,\"rule\":\""));
         assert!(line.contains("\"transaction_b\":\"POST "));
         assert!(line.ends_with("\"}"));
         assert!(!line.contains('\n'));
         // Validate the emitted record with Python's independent standards-compliant JSON parser
         // when available; serialization remains std-only and this test skips without Python.
         if let Ok(mut child) = std::process::Command::new("python3")
-            .args(["-c", "import json,sys; d=json.load(sys.stdin); assert set(d)=={'index','intended_valid','rule','transaction_a','transaction_b'}; assert isinstance(d['index'],int) and isinstance(d['intended_valid'],bool)"])
+            .args(["-c", "import json,sys; d=json.load(sys.stdin); assert set(d)=={'index','mutation','rule','transaction_a','transaction_b'}; assert isinstance(d['index'],int) and d['mutation'] is None"])
             .stdin(std::process::Stdio::piped())
             .stdout(std::process::Stdio::null())
             .stderr(std::process::Stdio::null())

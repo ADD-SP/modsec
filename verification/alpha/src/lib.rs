@@ -4,13 +4,21 @@
 
 use std::fmt;
 
+/// A mutation operation applied to an otherwise generated rule candidate.
+/// This describes what the generator changed, not whether the reference parser rejects it.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Mutation {
+    /// Delete the first double quote from the candidate rule.
+    DeleteFirstDoubleQuote,
+}
+
 /// One generated rule with two synthetic transaction inputs.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Case {
     /// Stable zero-based index within this generated batch.
     pub index: usize,
-    /// Whether this input is intended to be syntactically valid; not reference-confirmed.
-    pub intended_valid: bool,
+    /// Mutation performed on the candidate, if any. `None` means no mutation.
+    pub mutation: Option<Mutation>,
     /// Rule source text.
     pub rule: String,
     /// Request line and headers for the first synthetic transaction.
@@ -34,7 +42,7 @@ impl std::error::Error for GenerateError {}
 /// Generate `count` deterministic cases from a fixed grammar-oriented corpus.
 ///
 /// The corpus covers selected `SecRule` forms, variable/operator/transformation/action
-/// combinations, and an unclosed-quote mutation. It does not claim full
+/// combinations, and a quote-deletion mutation. It does not claim full
 /// coverage of ModSecurity's grammar; see `README.md` for exclusions.
 pub fn generate(seed: u64, count: usize) -> Result<Vec<Case>, GenerateError> {
     if count > 1_000_000 {
@@ -74,7 +82,6 @@ pub fn generate(seed: u64, count: usize) -> Result<Vec<Case>, GenerateError> {
         let o = pick(&mut rng, operators.len());
         let t = pick(&mut rng, transforms.len());
         let a = pick(&mut rng, actions.len());
-        let invalid_syntax = index % 7 == 6;
         let mut rule = format!(
             "SecRule {0} \"{1} {2}\" \"{3},{4},id:{5},msg:'generated {5}'\"",
             variables[v],
@@ -84,22 +91,25 @@ pub fn generate(seed: u64, count: usize) -> Result<Vec<Case>, GenerateError> {
             actions[a],
             100_000 + index
         );
-        if invalid_syntax {
+        let mutation = if index % 7 == 6 {
             rule = rule.replacen('"', "", 1);
-        }
+            Some(Mutation::DeleteFirstDoubleQuote)
+        } else {
+            None
+        };
         let sample = operators[o].1;
         let transaction_a = format!(
             "GET /item/7?q={} HTTP/1.1\r\nHost: alpha.test\r\nUser-Agent: {}\r\n",
             sample, sample
         );
-        let body = format!("paired-{sample}");
+        let body = format!("q={sample}");
         let transaction_b = format!(
-            "POST /other HTTP/1.1\r\nHost: beta.test\r\nUser-Agent: paired-{sample}\r\nContent-Length: {}\r\n\r\n{body}",
+            "POST /other HTTP/1.1\r\nHost: beta.test\r\nUser-Agent: paired-{sample}\r\nContent-Type: application/x-www-form-urlencoded\r\nContent-Length: {}\r\n\r\n{body}",
             body.len()
         );
         cases.push(Case {
             index,
-            intended_valid: !invalid_syntax,
+            mutation,
             rule,
             transaction_a,
             transaction_b,
@@ -147,19 +157,36 @@ mod tests {
                 |c| c.transaction_a.starts_with("GET ") && c.transaction_b.starts_with("POST ")
             )
         );
-        assert_eq!(cases.iter().filter(|c| c.intended_valid).count(), 429);
-        assert!(
+        assert_eq!(cases.iter().filter(|c| c.mutation.is_none()).count(), 429);
+        assert_eq!(
             cases
                 .iter()
-                .filter(|c| !c.intended_valid)
-                .all(|c| { c.rule.matches('"').count() % 2 == 1 })
+                .filter(|c| c.mutation == Some(Mutation::DeleteFirstDoubleQuote))
+                .count(),
+            71
         );
+        for case in cases.iter().filter(|c| c.mutation.is_some()) {
+            assert_eq!(case.rule.matches('"').count() % 2, 1);
+        }
         assert!(cases.iter().all(|c| {
             let (headers, body) = c.transaction_b.split_once("\r\n\r\n").unwrap_or(("", ""));
             let length = headers
                 .lines()
                 .find_map(|line| line.strip_prefix("Content-Length: ")?.parse::<usize>().ok());
             length == Some(body.len())
+        }));
+        assert!(cases.iter().all(|c| {
+            c.transaction_b
+                .contains("Content-Type: application/x-www-form-urlencoded\r\n")
+        }));
+        assert!(cases.iter().all(|c| c.transaction_b.contains("\r\n\r\nq=")));
+        assert!(cases.iter().all(|c| {
+            let (headers, body) = c.transaction_b.split_once("\r\n\r\n").unwrap_or(("", ""));
+            headers.starts_with("POST /other HTTP/1.1\r\n")
+                && headers.contains("\r\nHost: ")
+                && headers.contains("\r\nContent-Type: application/x-www-form-urlencoded\r\n")
+                && c.transaction_b.ends_with(body)
+                && !body.is_empty()
         }));
     }
 
