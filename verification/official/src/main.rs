@@ -6,7 +6,10 @@ use std::{
     env, fs,
     io::{self, BufRead, BufReader, BufWriter, Write},
     path::Path,
-    process::{Child, ChildStdin, ChildStdout, Command, Stdio},
+    process::{Child, ChildStdin, Command, Stdio},
+    sync::mpsc::{self, Receiver},
+    thread,
+    time::Duration,
 };
 
 #[derive(Debug)]
@@ -298,7 +301,7 @@ fn main() {
                     // Restart only when the exchange indicates transport/child failure.
                     if matches!(
                         failure.status.as_str(),
-                        "write_error" | "read_error" | "child_died" | "protocol_error"
+                        "write_error" | "read_error" | "child_died" | "protocol_error" | "timeout"
                     ) {
                         executor.stop();
                         executor = match ReferenceExecutor::spawn(executable) {
@@ -403,7 +406,7 @@ fn main() {
 struct ReferenceExecutor {
     child: Child,
     writer: BufWriter<ChildStdin>,
-    reader: BufReader<ChildStdout>,
+    reader: Receiver<io::Result<String>>,
 }
 struct TransportFailure {
     reason: String,
@@ -419,10 +422,30 @@ impl ReferenceExecutor {
             .map_err(|e| format!("executor spawn failed: {e}"))?;
         let stdin = child.stdin.take().ok_or("executor stdin unavailable")?;
         let stdout = child.stdout.take().ok_or("executor stdout unavailable")?;
+        // A reader task lets the supervisor impose a finite response deadline.
+        let (sender, reader) = mpsc::channel();
+        thread::spawn(move || {
+            let mut stream = BufReader::new(stdout);
+            loop {
+                let mut line = String::new();
+                match stream.read_line(&mut line) {
+                    Ok(0) => break,
+                    Ok(_) => {
+                        if sender.send(Ok(line)).is_err() {
+                            break;
+                        }
+                    }
+                    Err(error) => {
+                        let _ = sender.send(Err(error));
+                        break;
+                    }
+                }
+            }
+        });
         Ok(Self {
             child,
             writer: BufWriter::new(stdin),
-            reader: BufReader::new(stdout),
+            reader,
         })
     }
     fn run(&mut self, line: &str) -> Result<Value, TransportFailure> {
@@ -493,19 +516,16 @@ impl ReferenceExecutor {
                 reason: format!("transport write/flush failed: {e}"),
                 status: "write_error".into(),
             })?;
-        let mut response = String::new();
-        self.reader
-            .read_line(&mut response)
-            .map_err(|e| TransportFailure {
-                reason: format!("transport read failed: {e}"),
-                status: "read_error".into(),
-            })?;
-        if response.is_empty() {
-            return Err(TransportFailure {
-                reason: "executor closed stdout before responding".into(),
-                status: "child_died".into(),
-            });
-        }
+        let response = match self.reader.recv_timeout(Duration::from_secs(35)) {
+            Ok(Ok(response)) => response,
+            Ok(Err(error)) => return Err(TransportFailure { reason: format!("transport read failed: {error}"), status: "read_error".into() }),
+            Err(mpsc::RecvTimeoutError::Timeout) => return Err(TransportFailure {
+                reason: "reference child produced no response within 35 seconds (native invocation alarm is 30 seconds)".into(), status: "timeout".into()
+            }),
+            Err(mpsc::RecvTimeoutError::Disconnected) => return Err(TransportFailure {
+                reason: "executor closed stdout before responding".into(), status: "child_died".into()
+            }),
+        };
         let fields: Vec<_> = response.trim_end().split('\t').collect();
         if fields.len() < 3 {
             return Err(TransportFailure {
