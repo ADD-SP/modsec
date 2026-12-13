@@ -19,6 +19,55 @@ fn run_ledger(lines: &[serde_json::Value]) -> std::process::Output {
     child.wait_with_output().unwrap()
 }
 
+fn run_raw(input: &str, ledger: bool) -> std::process::Output {
+    let binary = std::env::var("CARGO_BIN_EXE_case-ledger").unwrap();
+    let mut command = Command::new(binary);
+    if ledger {
+        command.arg("ledger");
+    }
+    let mut child = command
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .unwrap();
+    child
+        .stdin
+        .as_mut()
+        .unwrap()
+        .write_all(input.as_bytes())
+        .unwrap();
+    child.wait_with_output().unwrap()
+}
+
+#[test]
+fn duplicate_keys_are_rejected_at_every_json_depth_in_both_modes() {
+    let case = run_raw(
+        r#"{"v":1,"id":"a","rules":"x","rules":"y","transactions":[]}"#,
+        false,
+    );
+    assert!(!case.status.success());
+
+    let top_level = run_raw(
+        r#"{"v":1,"rules":"{}","transactions":[],"probes":[],"probes":[]}"#,
+        false,
+    );
+    assert!(!top_level.status.success());
+
+    let envelope = run_raw(
+        r#"{"case":{"v":1,"rules":"{}","transactions":[]},"generator":"g","generator_params":{"nested":{"x":1,"x":2}},"seed":1,"input_ref":"in","verdicts":[]}"#,
+        true,
+    );
+    assert!(!envelope.status.success());
+
+    let verdict = run_raw(
+        r#"{"case":{"v":1,"rules":"{}","transactions":[]},"generator":"g","generator_params":{},"seed":1,"input_ref":"in","verdicts":[{"tool":"t","applicable":true,"compared":true,"complete":true,"outcome":"accept","input_ref":"in","output_ref":"out","tool":"u"}]}"#,
+        true,
+    );
+    assert!(!verdict.status.success());
+    assert!(!String::from_utf8_lossy(&verdict.stdout).contains("\"type\":\"summary\""));
+}
+
 fn record(
     id: &str,
     generator: &str,
