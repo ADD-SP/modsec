@@ -212,11 +212,23 @@ fn unit_case(file: &str, n: usize, t: &Ordered, raw: &str) -> Value {
     let expected_output = get("output").and_then(Ordered::str).unwrap_or("");
     let decoded_input = decode_unit_bytes(input);
     let decoded_output = decode_unit_bytes(expected_output);
-    let assertions = vec![
+    let mut assertions = vec![
         json!({"path":"ret","expected":get("ret").map(Ordered::json),"reference":{"observed":null,"assertion":"pending"},"implementation":{"observed":null,"assertion":"pending"},"scope":if typ=="op"{"observable"}else{"internal_only_not_asserted_by_official_tfn_harness"},"compatibility":"pending"}),
-        json!({"path":"output","expected_bytes":decoded_output,"reference":{"observed":null,"assertion":"pending"},"implementation":{"observed":null,"assertion":"pending"},"scope":"observable","compatibility":"pending"}),
-        json!({"path":"capture","expected":get("capture").map(Ordered::json),"reference":{"observed":null,"assertion":"pending"},"implementation":{"observed":null,"assertion":"pending"},"scope":"observable","compatibility":"pending"}),
     ];
+    // Upstream checks operator output only when capture is enabled or an
+    // expected output is non-empty. Transformations always compare output.
+    if typ == "tfn"
+        || get("capture")
+            .and_then(|v| match v {
+                Ordered::Number(n) => n.as_i64(),
+                _ => None,
+            })
+            .unwrap_or(0)
+            != 0
+        || !decoded_output.is_empty()
+    {
+        assertions.push(json!({"path":"output","expected_bytes":decoded_output,"reference":{"observed":null,"assertion":"pending"},"implementation":{"observed":null,"assertion":"pending"},"scope":"observable","compatibility":"pending"}));
+    }
     let mode = if typ == "op" {
         "operator"
     } else if typ == "tfn" {
@@ -571,7 +583,7 @@ mod tests {
             rows[0]["original"]["decoded_expected_output"],
             json!([97, 0])
         );
-        assert_eq!(rows[0]["ledger"]["assertions"].as_array().unwrap().len(), 3);
+        assert_eq!(rows[0]["ledger"]["assertions"].as_array().unwrap().len(), 2);
     }
     #[test]
     fn per_side_ingestion_evaluates_assertions_without_cross_side_verdict() {
