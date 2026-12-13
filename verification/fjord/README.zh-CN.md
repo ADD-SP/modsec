@@ -44,3 +44,15 @@ cargo run --quiet -- --seed 42 --count 100 --mode grammar \
 ```
 
 程序根据公开 `RulesSet::load` 返回值报告加载接受情况；不执行事务，也不是差异验证器。本环境 `pkg-config --modversion modsecurity` 为 3.0.17。作者的初始冒烟测试中，seed 42 的 grammar 模式 100/100 被接受；mutation 模式 100 个用例中 50 个接受、50 个拒绝（ID 对应原始记录）。这只是作者侧语法反馈，不计入 §5.5 正式有效对照数量；当前环境没有 Rust 引擎。此探测工具尚未经过独立审查。
+
+### 公共参考事务效果自测（作者侧）
+
+可单独运行宿主效果检查：
+
+```sh
+g++ -std=c++17 -Wall -Wextra -Werror reference/transaction_smoke.cc \
+  $(pkg-config --cflags --libs modsecurity) -o /tmp/fjord-tx-smoke
+/tmp/fjord-tx-smoke
+```
+
+该测试加载合成 URI 规则，调用公开连接、URI、请求头和请求体阶段；规则写入并读取 `TX:fjord` 后，断言公开宿主干预为 disruptive 且状态码为 418。这只是针对本机未修改 3.0.17 API 的有限作者自测，不代表与 Rust 引擎兼容。当前 `cargo llvm-cov --locked --all-targets` 的 Rust 行覆盖率为 89.63%（区域覆盖率 88.50%），共 13 项测试；未覆盖部分包括无效 CLI 参数及部分格式/错误路径。

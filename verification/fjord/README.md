@@ -44,3 +44,15 @@ cargo run --quiet -- --seed 42 --count 100 --mode grammar \
 ```
 
 The probe reports acceptance from the public `RulesSet::load` return code; it does not execute transactions, and is not a differential verifier. On this environment `pkg-config --modversion modsecurity` reports 3.0.17. The initial smoke run produced 100/100 loader accepts in grammar mode and 50 accepts / 50 rejects among 100 mutation cases at seed 42 (IDs preserve the raw records). This is only author-side syntax feedback, not formal §5.5 effective comparison counts; the Rust engine is unavailable here. The probe itself is not claimed independently reviewed.
+
+### Public reference transaction smoke (author-side)
+
+The focused host-effect check can be run separately from the loader probe:
+
+```sh
+g++ -std=c++17 -Wall -Wextra -Werror reference/transaction_smoke.cc \
+  $(pkg-config --cflags --libs modsecurity) -o /tmp/fjord-tx-smoke
+/tmp/fjord-tx-smoke
+```
+
+It loads a synthetic URI rule, executes the public connection/URI/header/body transaction stages, and asserts the public host intervention is disruptive with status 418 after the rule writes and reads `TX:fjord`. This is a narrow author self-test against the installed unmodified 3.0.17 API, not evidence of Rust-engine compatibility. Current local Rust line coverage from `cargo llvm-cov --locked --all-targets`: 89.63% (regions 88.50%), 13 tests; uncovered branches include invalid CLI handling and some format/error paths.
