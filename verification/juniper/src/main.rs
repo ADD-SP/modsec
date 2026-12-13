@@ -217,8 +217,15 @@ fn case(seed: u64, n: u64, mode: &str) -> String {
             match n % 4 {
                 0 => (v, "@notAnOperator hit", t, a),
                 1 => (v, o, t, "invalidAction,pass"),
-                2 => ("REQUEST_METHOD\"BROKEN", o, t, a),
-                _ => (v, o, "t:notATransform", a),
+                // Valid mutations exercise nearby grammar forms as well as
+                // malformed-token rejection; retain a runnable host fixture.
+                2 => (
+                    "REQUEST_METHOD|REQUEST_URI",
+                    "!@streq POST",
+                    "t:lowercase",
+                    "setvar:tx.juniper=+2,pass",
+                ),
+                _ => ("ARGS:x", "@rx ^hit$", "t:trim", "deny,status:406,log"),
             }
         }
         _ => (
@@ -229,7 +236,7 @@ fn case(seed: u64, n: u64, mode: &str) -> String {
         ),
     };
     let id = format!("j-{seed:016x}-{n:016x}");
-    let transactions = if mode == "mutation" {
+    let transactions = if mode == "mutation" && n % 4 < 2 {
         rules.push_str(&format!(
             "SecRule {var} \"{op}\" \"id:{},phase:1,{tr},{act}\"\n",
             100000 + n % 800000
@@ -244,8 +251,13 @@ fn case(seed: u64, n: u64, mode: &str) -> String {
             var
         };
         let phase = if var.starts_with("RESPONSE") { 3 } else { 1 };
+        let target_text = if mode == "grammar" && n.is_multiple_of(5) {
+            format!("\"{target}|REQUEST_METHOD\"")
+        } else {
+            target.to_string()
+        };
         rules.push_str(&format!(
-            "SecRule {target} \"{op}\" \"id:{},phase:{phase},{tr},{act},msg:'juniper sample'\"\n",
+            "SecRule {target_text} \"{op}\" \"id:{},phase:{phase},{tr},{act},msg:'juniper sample'\"\n",
             100000 + n % 800000
         ));
         if n.is_multiple_of(4) {
@@ -338,6 +350,15 @@ mod tests {
         let s = case(1, 0, "mutation");
         assert!(s.contains("\"transactions\":[]"));
         assert!(s.contains("SecRule"));
+    }
+
+    #[test]
+    fn mutation_mode_also_emits_valid_nearby_variants() {
+        for n in [2, 3, 6, 7] {
+            let s = case(1, n, "mutation");
+            assert!(!s.contains("\"transactions\":[]"));
+            assert!(s.contains("\"transactions\":[{"));
+        }
     }
     #[test]
     fn all_modes_emit_transport_envelope() {
