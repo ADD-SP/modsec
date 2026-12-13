@@ -283,7 +283,24 @@ fn generation(seed: u64, mode: &str, i: u64) -> (String, String, String) {
                     &actions,
                     i / (vars.len() * ops.len() * transforms.len()) as u64,
                 );
-                format!("SecRule {var} \"{op}\" \"id:{id},phase:{phase},{trans},{action}\"")
+                // Respect v3 transaction phase availability for response and
+                // late-request variables instead of pairing them arbitrarily
+                // with phase 1. This makes the Cartesian samples executable
+                // probes rather than syntax-only combinations.
+                let compatible_phase = if matches!(var, "RESPONSE_STATUS" | "RESPONSE_PROTOCOL") {
+                    3
+                } else if var.starts_with("RESPONSE_") {
+                    4
+                } else if matches!(var, "REQUEST_BODY" | "ARGS_POST" | "FILES" | "FILES_NAMES")
+                    || var.starts_with("TX:")
+                {
+                    2
+                } else {
+                    1
+                };
+                format!(
+                    "SecRule {var} \"{op}\" \"id:{id},phase:{compatible_phase},{trans},{action}\""
+                )
             } else {
                 match i % 6 {
                     0 => format!(
@@ -517,6 +534,16 @@ mod tests {
         assert!(at_start.contains("SecRule REQUEST_METHOD"));
         assert!(next_variable.contains("SecRule REQUEST_URI"));
         assert_ne!(at_start, next_operator_block);
+    }
+
+    #[test]
+    fn combination_uses_phase_compatible_target_families() {
+        let request = generation(1, "combination", 0).0;
+        let body = generation(1, "combination", 5).0;
+        let response = generation(1, "combination", 25).0;
+        assert!(request.contains("REQUEST_METHOD") && request.contains("phase:1"));
+        assert!(body.contains("REQUEST_BODY") && body.contains("phase:2"));
+        assert!(response.contains("RESPONSE_STATUS") && response.contains("phase:3"));
     }
 
     #[test]
