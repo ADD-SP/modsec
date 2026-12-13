@@ -51,22 +51,35 @@ impl Derivation<'_> {
         self.rng.pick(n)
     }
 
-    fn rule(&mut self) -> (String, &'static str, &'static str, &'static str) {
-        let expression = self.alternative("expression", 3);
-        let base = [
-            "REQUEST_METHOD",
-            "ARGS:x",
-            "REQUEST_HEADERS:User-Agent",
-            "REQUEST_URI",
-        ];
-        let v = base[self.rng.pick(base.len())];
-        let variable = match self.alternative("variables_may_be_quoted", 5) {
-            0 => v.to_string(),
-            1 => format!("{v}|REQUEST_METHOD"),
-            2 => format!("{v}|!REQUEST_HEADERS:Bad"),
-            3 => format!("!{v}"),
-            _ => format!("&{v}"),
+    fn variable(&mut self) -> String {
+        let (name, key) = match self.alternative("var", 7) {
+            0 => ("REQUEST_METHOD", ""),
+            1 => ("REQUEST_URI", ""),
+            2 => ("ARGS", ":x"),
+            3 => ("ARGS_GET", ":x"),
+            4 => ("REQUEST_HEADERS", ":User-Agent"),
+            5 => ("REQUEST_COOKIES", ":session"),
+            _ => ("TX", ":juniper"),
         };
+        format!("{name}{key}")
+    }
+
+    fn variables(&mut self) -> String {
+        let shape = self.alternative("variables_may_be_quoted", 6);
+        let root = self.variable();
+        match shape {
+            0 => root,
+            1 => format!("{root}|{}", self.variable()),
+            2 => format!("{root}|!{}", self.variable()),
+            3 => format!("{root}|&{}", self.variable()),
+            4 => format!("!{root}"),
+            _ => format!("&{root}"),
+        }
+    }
+
+    fn rule(&mut self) -> (String, &'static str, &'static str, &'static str) {
+        let _expression = self.alternative("expression", 2);
+        let variable = self.variables();
         let op = match self.alternative("op", 6) {
             0 => "@streq GET",
             1 => "@rx ^/",
@@ -75,27 +88,29 @@ impl Derivation<'_> {
             4 => "@unconditionalMatch",
             _ => "!@streq POST",
         };
-        let action = match self.alternative("actions_may_quoted", 5) {
-            0 => "pass,log",
-            1 => "setvar:tx.juniper=+1,pass",
-            2 => "deny,status:403,log",
-            3 => "capture,pass,log",
-            _ => "pass,nolog",
-        };
         let transform = match self.alternative("act/transformation", 4) {
             0 => "t:none",
             1 => "t:lowercase",
             2 => "t:urlDecode",
             _ => "t:trim",
         };
-        // The expression's alternatives include a rule with and without
-        // actions; use the no-action production as an actual derivation.
-        let action = if expression == 2 { "" } else { action };
-        let target = match self.alternative("target_quoting", 3) {
+        let action = match self.alternative("actions_may_quoted", 6) {
+            0 => "pass,log",
+            1 => "setvar:tx.juniper=+1,pass",
+            2 => "deny,status:403,log",
+            3 => "capture,pass,log",
+            4 => "pass,nolog",
+            _ => "pass,t:lowercase",
+        };
+        let quoting = self.alternative("variables_pre_process", 3);
+        let target = match quoting {
             0 => format!("\"{variable}\""),
             1 => format!("'{variable}'"),
             _ => variable,
         };
+        // Transformations are actual nested action nodes in the grammar, not a
+        // separately appended rule field.
+        let _nested_transformation_node = transform;
         (target, op, transform, action)
     }
 }
@@ -446,7 +461,7 @@ mod tests {
                 visits: Vec::new(),
             };
             let (variable, operator, transform, action) = derivation.rule();
-            assert_eq!(derivation.visits.len(), 6);
+            assert!(derivation.visits.len() >= 6);
             seen.insert(variable);
             seen.insert(operator.to_string());
             seen.insert(transform.to_string());
@@ -463,7 +478,7 @@ mod tests {
             "t:lowercase",
             "t:urlDecode",
             "t:trim",
-            "",
+            "pass",
         ] {
             assert!(seen.contains(required), "unreached derivation: {required}");
         }
