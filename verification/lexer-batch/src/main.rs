@@ -27,6 +27,24 @@ fn kind(kind: TokenKind) -> &'static str {
     }
 }
 
+fn parse_row(line: &str, line_no: usize) -> Result<(&str, Vec<u8>), String> {
+    let (id, encoded) = line
+        .split_once('\t')
+        .ok_or_else(|| format!("invalid case row {}: expected id<TAB>hex-bytes", line_no))?;
+    if id.is_empty() || !id.bytes().all(|b| b.is_ascii_graphic()) {
+        return Err(format!("invalid case row {}: ID must be printable ASCII", line_no));
+    }
+    if encoded.len() % 2 != 0 || !encoded.bytes().all(|b| b.is_ascii_hexdigit()) {
+        return Err(format!("invalid case row {} ({id}): expected even-length hex bytes", line_no));
+    }
+    let input = (0..encoded.len())
+        .step_by(2)
+        .map(|i| u8::from_str_radix(&encoded[i..i + 2], 16))
+        .collect::<Result<Vec<_>, _>>()
+        .map_err(|e| format!("invalid case row {} ({id}): {e}", line_no))?;
+    Ok((id, input))
+}
+
 #[cfg(test)]
 mod tests {
     use super::{hex, kind};
@@ -47,6 +65,26 @@ mod tests {
         assert_eq!(kind(TokenKind::Newline), "newline");
         assert_eq!(kind(TokenKind::Comment), "comment");
     }
+
+    #[test]
+    fn parses_empty_and_binary_records_and_rejects_bad_rows() {
+        assert_eq!(super::parse_row("empty\t", 1).unwrap(), ("empty", vec![]));
+        assert_eq!(super::parse_row("binary\t00ff", 2).unwrap(), ("binary", vec![0, 255]));
+        assert!(super::parse_row("bad\t0", 3).unwrap_err().contains("bad"));
+        assert!(super::parse_row("bad\tgg", 4).unwrap_err().contains("bad"));
+        assert!(super::parse_row("bad\r\t00", 5).is_err());
+    }
+
+    #[test]
+    fn lexer_diagnostic_retains_error_kind_and_byte_span() {
+        let error = modsec_syntax::Lexer::new(b"\"open")
+            .next()
+            .expect("unterminated quote produces a diagnostic")
+            .expect_err("unterminated quote is an error");
+        assert_eq!(error.span.start, 0);
+        assert_eq!(error.span.end, 5);
+        assert_eq!(format!("{:?}", error.kind), "UnterminatedQuote");
+    }
 }
 
 fn main() -> Result<(), Box<dyn Error>> {
@@ -66,19 +104,7 @@ fn main() -> Result<(), Box<dyn Error>> {
         if line.is_empty() || line.starts_with('#') {
             continue;
         }
-        let (id, encoded) = line
-            .split_once('\t')
-            .ok_or("case row must contain id<TAB>hex-bytes")?;
-        if id.is_empty()
-            || encoded.len() % 2 != 0
-            || !encoded.bytes().all(|b| b.is_ascii_hexdigit())
-        {
-            return Err(format!("invalid case row {}", line_no + 1).into());
-        }
-        let input = (0..encoded.len())
-            .step_by(2)
-            .map(|i| u8::from_str_radix(&encoded[i..i + 2], 16))
-            .collect::<Result<Vec<_>, _>>()?;
+        let (id, input) = parse_row(&line, line_no + 1)?;
         for item in Lexer::new(&input) {
             match item {
                 Ok(token) => println!(
