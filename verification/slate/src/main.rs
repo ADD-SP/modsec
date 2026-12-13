@@ -92,14 +92,49 @@ fn differs(actual: &Value, reference: &Value) -> bool {
     comparable_view(actual) != comparable_view(reference)
 }
 
-/// Project adapter-specific wire schemas onto the observations both sides
-/// currently expose without loss: rule-load decision and transaction count.
-/// This is deliberately not a complete compatibility verdict.
+/// Project the two adapter wire schemas onto their currently shared semantic
+/// observations. Phase return codes are retained on the reference side only in
+/// raw evidence; the candidate API exposes success/error rather than integers.
+/// Logs and interventions are compared when present on both sides.
 fn comparable_view(value: &Value) -> Value {
+    let transactions: Vec<Value> = value
+        .get("transactions")
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+        .map(|tx| {
+            let phase_count = tx
+                .get("phases")
+                .and_then(Value::as_array)
+                .map(Vec::len)
+                .or_else(|| tx.get("returns").and_then(Value::as_array).map(Vec::len));
+            let logs: Vec<Value> = tx
+                .get("logs")
+                .and_then(Value::as_array)
+                .into_iter()
+                .flatten()
+                .map(|log| {
+                    json!({
+                        "rule": log.get("rule_id").or_else(|| log.get("rule")),
+                        "message": log.get("message"),
+                        "phase": log.get("phase"),
+                        "disruptive": log.get("disruptive")
+                    })
+                })
+                .collect();
+            let intervention = tx.get("intervention").cloned().unwrap_or(Value::Null);
+            let intervention = if intervention == json!("None") {
+                Value::Null
+            } else {
+                intervention
+            };
+            json!({"phase_count":phase_count,"logs":logs,"intervention":intervention})
+        })
+        .collect();
     json!({
         "load": value.get("load"),
         "reason": value.get("reason"),
-        "transaction_count": value.get("transactions").and_then(Value::as_array).map(Vec::len),
+        "transactions": transactions,
     })
 }
 
@@ -320,7 +355,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         } else {
             println!(
                 "{}",
-                json!({"v":1,"id":case.id,"status":"equal","verdict":"incomplete","compared":["load","reason","transaction_count"]})
+                json!({"v":1,"id":case.id,"status":"equal","verdict":"incomplete","compared":["load","reason","per-transaction phase-count","logs","intervention"]})
             );
         }
     }
@@ -352,6 +387,9 @@ mod tests {
                 &json!({"load":"accept","reason":"","transactions":[{"logs":["two"]}]})
             )
         );
+        let reference = json!({"load":"accept","reason":"","transactions":[{"returns":[0,0,0,0,0,0,0],"logs":[],"audit":"{}"}]});
+        let candidate = json!({"load":"accept","reason":"","transactions":[{"phases":[{}, {}, {}, {}, {}, {}, {}],"logs":[],"tx":[],"status":200}]});
+        assert!(!differs(&reference, &candidate));
         assert!(differs(
             &json!({"load":"accept","reason":"","transactions":[{}]}),
             &json!({"load":"accept","reason":"","transactions":[]})
