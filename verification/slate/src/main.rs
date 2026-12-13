@@ -1,0 +1,167 @@
+use serde::{Deserialize, Serialize};
+use serde_json::{Value, json};
+use std::io::{self, BufRead, Write};
+use std::process::{Child, ChildStdin, ChildStdout, Command, Stdio};
+
+#[derive(Clone, Debug, Deserialize, Serialize)]
+struct Case {
+    v: u8,
+    id: String,
+    rules: Value,
+    transactions: Vec<Value>,
+    #[serde(default)]
+    probes: Vec<String>,
+}
+
+struct Adapter {
+    child: Child,
+    input: ChildStdin,
+    output: io::BufReader<ChildStdout>,
+}
+
+impl Adapter {
+    fn start(command: &str) -> io::Result<Self> {
+        let mut child = Command::new(command)
+            .stdin(Stdio::piped())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::inherit())
+            .spawn()?;
+        let input = child
+            .stdin
+            .take()
+            .ok_or_else(|| io::Error::other("adapter stdin unavailable"))?;
+        let output = child
+            .stdout
+            .take()
+            .ok_or_else(|| io::Error::other("adapter stdout unavailable"))?;
+        Ok(Self {
+            child,
+            input,
+            output: io::BufReader::new(output),
+        })
+    }
+    fn run(&mut self, case: &Case) -> io::Result<Value> {
+        serde_json::to_writer(&mut self.input, case)?;
+        self.input.write_all(b"\n")?;
+        self.input.flush()?;
+        let mut line = String::new();
+        if self.output.read_line(&mut line)? == 0 {
+            return Err(io::Error::other("adapter exited without per-case result"));
+        }
+        serde_json::from_str(&line)
+            .map_err(|e| io::Error::other(format!("invalid adapter JSON: {e}")))
+    }
+}
+
+fn normalize(value: &Value) -> Value {
+    match value {
+        Value::Object(map) => Value::Object(
+            map.iter()
+                .filter(|(k, _)| {
+                    !["timestamp", "memory_address"].contains(&k.as_str())
+                        && !k.starts_with("volatile_")
+                })
+                .map(|(k, v)| (k.clone(), normalize(v)))
+                .collect(),
+        ),
+        Value::Array(items) => Value::Array(items.iter().map(normalize).collect()),
+        other => other.clone(),
+    }
+}
+
+fn differs(actual: &Value, reference: &Value) -> bool {
+    normalize(actual) != normalize(reference)
+}
+
+fn decode_case(line: &str) -> Result<Case, String> {
+    let c: Case = serde_json::from_str(line).map_err(|e| e.to_string())?;
+    if c.v != 1 {
+        return Err("only protocol v1 is supported".into());
+    }
+    if c.id.is_empty() {
+        return Err("id must be present (metadata only)".into());
+    }
+    Ok(c)
+}
+
+fn persist(path: &str, case: &Case, a: &Value, r: &Value) -> io::Result<()> {
+    let value = json!({"protocol":1,"case":case,"actual_raw":a,"reference_raw":r,
+        "actual_normalized":normalize(a),"reference_normalized":normalize(r)});
+    std::fs::write(path, serde_json::to_vec_pretty(&value)?)
+}
+
+fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let args: Vec<String> = std::env::args().collect();
+    if args.len() < 3 {
+        return Err("usage: slate-diff ACTUAL_COMMAND REFERENCE_COMMAND [EVIDENCE_DIR]".into());
+    }
+    let evidence = args.get(3).map(String::as_str).unwrap_or("slate-evidence");
+    std::fs::create_dir_all(evidence)?;
+    let mut actual = Adapter::start(&args[1])?;
+    let mut reference = Adapter::start(&args[2])?;
+    for (index, line) in io::stdin().lock().lines().enumerate() {
+        let line = line?;
+        let case = match decode_case(&line) {
+            Ok(c) => c,
+            Err(e) => {
+                eprintln!("line {} rejected: {e}", index + 1);
+                continue;
+            }
+        };
+        let a = match actual.run(&case) {
+            Ok(x) => x,
+            Err(e) => {
+                eprintln!("case {} actual adapter failure: {e}", case.id);
+                continue;
+            }
+        };
+        let r = match reference.run(&case) {
+            Ok(x) => x,
+            Err(e) => {
+                eprintln!("case {} reference adapter failure: {e}", case.id);
+                continue;
+            }
+        };
+        if differs(&a, &r) {
+            let path = format!("{evidence}/case-{index:08}.json");
+            persist(&path, &case, &a, &r)?;
+            println!(
+                "{}",
+                json!({"v":1,"id":case.id,"status":"difference","evidence":path})
+            );
+        } else {
+            println!("{}", json!({"v":1,"id":case.id,"status":"equal"}));
+        }
+    }
+    let a = actual.child.wait()?;
+    let r = reference.child.wait()?;
+    if !a.success() || !r.success() {
+        return Err(format!("adapter exit status actual={a}, reference={r}").into());
+    }
+    Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn meaningful_observations_are_compared() {
+        assert!(differs(
+            &json!({"load":"reject","reason":"unknown action"}),
+            &json!({"load":"reject","reason":"bad operator"})
+        ));
+        assert!(differs(
+            &json!({"logs":["rule 1"],"later":1}),
+            &json!({"logs":["rule 1"],"later":2})
+        ));
+        assert!(!differs(
+            &json!({"timestamp":12,"event":"x"}),
+            &json!({"timestamp":99,"event":"x"})
+        ));
+    }
+    #[test]
+    fn only_v1_and_metadata_id_are_required() {
+        assert!(decode_case(r#"{"v":1,"id":"same","rules":"","transactions":[]}"#).is_ok());
+        assert!(decode_case(r#"{"v":2,"id":"x","rules":"","transactions":[]}"#).is_err());
+    }
+}
