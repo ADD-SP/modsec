@@ -124,7 +124,7 @@ fn case(seed: u64, n: u64, mode: &str) -> String {
             // Cycle through syntactic production families before randomizing
             // choices within each family: cardinality and coverage don't
             // depend on a lucky seed.
-            match n % 6 {
+            match n % 12 {
                 0 => (
                     [
                         "REQUEST_METHOD",
@@ -163,11 +163,37 @@ fn case(seed: u64, n: u64, mode: &str) -> String {
                     "t:none",
                     "pass,nolog",
                 ),
-                _ => (
+                5 => (
                     "REQUEST_BODY",
                     "@contains needle",
                     "t:removeNulls",
                     "deny,status:403,log",
+                ),
+                6 => (
+                    "REQUEST_URI|!REQUEST_URI:/health",
+                    "@beginsWith /",
+                    "t:normalisePath",
+                    "pass,log",
+                ),
+                7 => ("&REQUEST_HEADERS", "@gt 0", "t:none", "pass,nolog"),
+                8 => (
+                    "REQUEST_METHOD",
+                    "!@streq POST",
+                    "t:lowercase",
+                    "setvar:tx.juniper=+1,pass",
+                ),
+                9 => (
+                    "REQUEST_HEADERS_NAMES",
+                    "@contains User-Agent",
+                    "t:none",
+                    "capture,pass,log",
+                ),
+                10 => ("ARGS_NAMES", "@rx ^x", "t:trim", "deny,status:406,log"),
+                _ => (
+                    "REQUEST_URI",
+                    "@endsWith .txt",
+                    "t:urlDecode",
+                    "setvar:tx.juniper=1,pass",
                 ),
             }
         }
