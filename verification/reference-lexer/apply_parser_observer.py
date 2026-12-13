@@ -24,6 +24,21 @@ def apply(path: Path) -> None:
 #include <cstdlib>
 #include <string>
 
+static void observe_json_string (FILE *stream, const std::string& value)
+{
+  std::fputc ('"', stream);
+  for (unsigned char byte : value)
+    {
+      if (byte == 34 || byte == 92)
+        std::fputc (92, stream);
+      if (byte < 0x20)
+        std::fprintf (stream, "\\u%04x", byte);
+      else
+        std::fputc (byte, stream);
+    }
+  std::fputc ('"', stream);
+}
+
 static void observe_parser_token (const std::string& kind,
                                   int first_line, int first_column,
                                   int last_line, int last_column)
@@ -39,9 +54,11 @@ static void observe_parser_token (const std::string& kind,
     }
   if (stream)
     {
+      std::fputs ("{\\\"kind\\\":\\\"token\\\",\\\"symbol\\\":", stream);
+      observe_json_string (stream, kind);
       std::fprintf (stream,
-                    "{\\\"kind\\\":\\\"token\\\",\\\"symbol\\\":\\\"%s\\\",\\\"line\\\":%d,\\\"column\\\":%d,\\\"end_line\\\":%d,\\\"end_column\\\":%d}\\n",
-                    kind.c_str (), first_line, first_column, last_line, last_column);
+                    ",\\\"line\\\":%d,\\\"column\\\":%d,\\\"end_line\\\":%d,\\\"end_column\\\":%d}\\n",
+                    first_line, first_column, last_line, last_column);
       std::fflush (stream);
     }
 }
