@@ -185,13 +185,72 @@ fn valid_case(v: &Value) -> Result<(), String> {
     Ok(())
 }
 
-fn outcome_complete(v: &Value) -> bool {
-    v.get("engine").is_some_and(Value::is_string)
+fn outcome_complete(v: &Value, input: &Value) -> Result<(), String> {
+    if !(v.get("engine").is_some_and(Value::is_string)
         && v.get("version").is_some_and(Value::is_string)
         && v.get("accepted").is_some_and(Value::is_boolean)
         && v.get("load_result").is_some_and(Value::is_number)
         && v.get("rejection_reason").is_some_and(Value::is_string)
-        && v.get("transactions").is_some_and(Value::is_array)
+        && v.get("transactions").is_some_and(Value::is_array))
+    {
+        return Err("missing required top-level outcome fields".into());
+    }
+    if !v["accepted"].as_bool().unwrap_or(false) {
+        if !v["transactions"].as_array().is_some_and(Vec::is_empty) {
+            return Err("rejected load must not report executed transactions".into());
+        }
+        return Ok(());
+    }
+    let expected = input["transactions"].as_array().map_or(0, Vec::len);
+    let outcomes = v["transactions"]
+        .as_array()
+        .ok_or("transactions is not an array")?;
+    if outcomes.len() != expected {
+        return Err(format!(
+            "transaction count mismatch: expected {expected}, got {}",
+            outcomes.len()
+        ));
+    }
+    let requested: Vec<&str> = input
+        .get("probes")
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+        .filter_map(Value::as_str)
+        .collect();
+    for (i, tx) in outcomes.iter().enumerate() {
+        if tx["index"].as_u64() != Some(i as u64)
+            || !tx["returns"]
+                .as_array()
+                .is_some_and(|a| a.len() == 7 && a.iter().all(Value::is_number))
+            || !tx.get("intervention").is_some()
+            || !tx["logs"].is_array()
+        {
+            return Err(format!(
+                "transaction {i} lacks ordered lifecycle, intervention, or log observations"
+            ));
+        }
+        let samples = tx["probes"]
+            .as_array()
+            .ok_or_else(|| format!("transaction {i} lacks phase probe samples"))?;
+        if samples.len() != 6 {
+            return Err(format!(
+                "transaction {i} must report six phase-boundary samples"
+            ));
+        }
+        for (phase, sample) in samples.iter().enumerate() {
+            if !sample.is_object()
+                || requested
+                    .iter()
+                    .any(|key| !sample.get(*key).is_some_and(Value::is_array))
+            {
+                return Err(format!(
+                    "transaction {i} phase {phase} omits a requested probe"
+                ));
+            }
+        }
+    }
+    Ok(())
 }
 
 fn rejection_is_inconclusive(actual: &Value, reference: &Value) -> bool {
@@ -212,8 +271,10 @@ fn process(line: &str, actual: &mut Worker, reference: &mut Worker) -> Value {
             return json!({"id":parsed.get("id"),"status":"execution_error","actual":a.err(),"reference":r.err(),"input":parsed});
         }
     };
-    if !outcome_complete(&a) || !outcome_complete(&r) {
-        return json!({"id":parsed.get("id"),"status":"execution_error","error":"adapter outcome omitted required loading or transaction fields","actual":a,"reference":r,"input":parsed});
+    if let Err(side) = outcome_complete(&a, &parsed)
+        .and_then(|()| outcome_complete(&r, &parsed).map_err(|e| format!("reference: {e}")))
+    {
+        return json!({"id":parsed.get("id"),"status":"execution_error","error":format!("incomplete adapter outcome: {side}"),"actual":a,"reference":r,"input":parsed});
     }
     let na = normalize(&a);
     let nr = normalize(&r);
@@ -346,7 +407,12 @@ mod tests {
             &mut Worker::start("/bin/cat").unwrap(),
         );
         assert_eq!(out["status"], "execution_error");
-        assert!(out["error"].as_str().unwrap().contains("omitted required"));
+        assert!(
+            out["error"]
+                .as_str()
+                .unwrap()
+                .contains("incomplete adapter outcome")
+        );
     }
     #[test]
     fn normalized_load_result_compares_acceptance_not_adapter_count() {
@@ -394,16 +460,17 @@ mod tests {
         // including duplicate/order-sensitive data and phase probes, stay exact.
         let candidate = json!({
             "engine":"candidate","version":"x", "accepted": true, "load_result": 0, "rejection_reason": "",
-            "transactions": [{"index":0,"returns":[1,1],"intervention":null,
-                "logs":[],"probes":[{"TX:k":["one","two"]},{"TX:k":["two"]}]}]
+            "transactions": [{"index":0,"returns":[1,1,1,1,1,1,1],"intervention":null,
+                "logs":[],"probes":[{"TX:k":["one","two"]},{"TX:k":["two"]},{"TX:k":[]},{"TX:k":[]},{"TX:k":[]},{"TX:k":[]}]}]
         });
         let reference = json!({
             "engine":"reference","version":"y", "accepted": true, "load_result": 2, "rejection_reason": "",
-            "transactions": [{"index":0,"returns":[1,1],"intervention":null,
-                "logs":[],"probes":[{"TX:k":["one","two"]},{"TX:k":["two"]}]}]
+            "transactions": [{"index":0,"returns":[1,1,1,1,1,1,1],"intervention":null,
+                "logs":[],"probes":[{"TX:k":["one","two"]},{"TX:k":["two"]},{"TX:k":[]},{"TX:k":[]},{"TX:k":[]},{"TX:k":[]}]}]
         });
-        assert!(outcome_complete(&candidate));
-        assert!(outcome_complete(&reference));
+        let input = json!({"transactions":[{}],"probes":["TX:k"]});
+        assert!(outcome_complete(&candidate, &input).is_ok());
+        assert!(outcome_complete(&reference, &input).is_ok());
         assert!(category(&normalize(&candidate), &normalize(&reference)).is_empty());
     }
 
@@ -422,7 +489,25 @@ mod tests {
 
     #[test]
     fn adapter_error_objects_cannot_be_equal() {
-        assert!(!outcome_complete(&json!({"error":"reference failed"})));
+        assert!(
+            outcome_complete(
+                &json!({"error":"reference failed"}),
+                &json!({"transactions":[]})
+            )
+            .is_err()
+        );
+    }
+
+    #[test]
+    fn sparse_and_unmatched_transaction_claims_fail_closed() {
+        let requested = json!({"transactions":[{},{}],"probes":["TX:flag"]});
+        let sparse = json!({"engine":"x","version":"x","accepted":true,"load_result":0,"rejection_reason":"","transactions":[]});
+        assert!(outcome_complete(&sparse, &requested).is_err());
+        let missing_probe = json!({"engine":"x","version":"x","accepted":true,"load_result":0,"rejection_reason":"","transactions":[
+            {"index":0,"returns":[1,1,1,1,1,1,1],"intervention":null,"logs":[],"probes":[{},{},{},{},{},{}]},
+            {"index":1,"returns":[1,1,1,1,1,1,1],"intervention":null,"logs":[],"probes":[{},{},{},{},{},{}]}
+        ]});
+        assert!(outcome_complete(&missing_probe, &requested).is_err());
     }
 
     #[test]
