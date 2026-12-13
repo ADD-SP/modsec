@@ -34,3 +34,9 @@ associate match records with returned token identities/categories or lexical
 diagnostics. It has not yet been built or subjected to pristine/instrumented
 semantic parity, and is not qualified for formal comparisons. Exact offsets
 also require testing scanner behavior on multibyte and discarded matches.
+
+## Increment 2 status (parser-call token events and byte decoding)
+
+`apply_parser_observer.py` fails closed unless the pinned generated parser has exactly one expected `yylex(driver)` call site. At that call site it binds the returned `symbol_type::kind()` through a const reference, emits the upstream symbol spelling and Bison range to `MODSEC_LEX_TOKEN_OBSERVATION_FILE`, and only then moves the symbol into parser lookahead. The event stream is separate from stdout/stderr. `decode_tokens.py` maps those one-based line/column ranges back to slices of the exact UTF-8 source bytes and emits half-open byte offsets plus base64 bytes; tests include multibyte characters and invalid ranges.
+
+This remains experimental. Bison source positions are assumed to count Flex input bytes and must be independently verified in the actual observer build. Token events have not yet been linked to the raw Flex match records, lexical diagnostics are not yet captured as structured records, and no observer binary or pristine/instrumented semantic transparency run has qualified any output. The token hook and decoder must not be treated as a formal oracle.
