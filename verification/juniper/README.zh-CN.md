@@ -16,6 +16,8 @@ cargo run --release -- --seed 17 --count 100 --mode mixed --offset 0
 
 使用已安装且未经修改的 ModSecurity `3.0.17` 公共 API（`pkg-config --modversion modsecurity`），临时 C++ 加载器调用 `modsecurity::msc_rules_add` 检查了 `grammar`、`combination`、`foundation` 三种模式各 250 条生成规则（`--seed 99`），750 条均返回非负加载结果。这仅是加载接受性的抽样，不证明执行等价、所有种子的有效性或变异拒绝质量。临时检查程序保留在仓库外，不是运行时依赖。
 
+扩展目标列表派生后，使用公开 `RulesSet::loadFromUri` 加载器抽样：`--seed 99 --count 100 --mode grammar` 生成的 **100/100** 用例均被接受。该本地诊断由临时 C++ 循环读取未改动的 `rules` 载荷完成，并非已提交的参考测试套件。它仅证明该种子/模式样本的加载接受性；未执行事务，且未覆盖组合、变异或其他种子。此前 750 条的证据来自前一版采样器，不能视为当前检查点的验证。
+
 以 seed 123 生成一百万条 foundation 用例后，对每条用例的 `rules` 与规范化的 `transactions`（排除 `id`）计算 SHA-256，得到一百万个不同载荷。这是生成器冒烟测量，并不证明差异验证有效或有效规则语义均不重复：此 profile 有意改变 query/path/body 主机输入，以支持功能检查。
 
 ## 开发

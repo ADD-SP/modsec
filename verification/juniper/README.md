@@ -16,6 +16,8 @@ Grammar-mode production anchors are the unmodified v3.0.17 `src/parser/seclang-p
 
 Against the installed, unmodified ModSecurity `3.0.17` public API (`pkg-config --modversion modsecurity`), a temporary C++ loader harness called `modsecurity::msc_rules_add` for 250 generated rules in each of `grammar`, `combination`, and `foundation` mode (`--seed 99`). All 750 returned nonnegative load results. This samples loader acceptance only; it does not establish execution equivalence, all-seed validity, or mutation rejection quality. The harness was kept outside the repository and is not a runtime dependency.
 
+After expanding target-list derivation, the generator was sampled via the public `RulesSet::loadFromUri` loader: `--seed 99 --count 100 --mode grammar` produced **100/100 accepted** cases. This was a local diagnostic using extracted unchanged `rules` payloads and a temporary C++ loop, not a committed reference test suite. It establishes only loader acceptance for that seed/profile; no transactions were executed, and combination, mutation, or other seeds were not covered. The earlier 750-case evidence is from a predecessor sampler and must not be treated as verification of the current checkpoint.
+
 Foundation growth was sampled with seed 123 and one million emitted cases. SHA-256 over each case's `rules` plus canonicalized `transactions` (excluding `id`) yielded 1,000,000 distinct payloads. This is a generator smoke measurement, not proof of differential-valid or distinct effective rule semantics: the profile deliberately varies query/path/body host input to support functional checks.
 
 ## Development
