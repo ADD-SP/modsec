@@ -122,7 +122,9 @@ impl Derivation<'_> {
         };
         let quoting = self.alternative("variables_pre_process", 3);
         let target = match quoting {
+            0 if variable.starts_with('"') || variable.starts_with('\'') => variable.clone(),
             0 => format!("\"{variable}\""),
+            1 if variable.starts_with('"') || variable.starts_with('\'') => variable.clone(),
             1 => format!("'{variable}'"),
             _ => variable.clone(),
         };
