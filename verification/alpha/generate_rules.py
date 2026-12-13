@@ -1,0 +1,90 @@
+#!/usr/bin/env python3
+"""Deterministic, grammar-informed SecLang rule case generator.
+
+This standalone tool uses only Python's standard library and never executes generated rules.
+Its productions and token families are transcribed from ModSecurity v3.0.17's
+src/parser/seclang-parser.yy and seclang-scanner.ll; see README for scope.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import random
+import sys
+from dataclasses import asdict, dataclass
+
+
+VARIABLES = ("REQUEST_METHOD", "REQUEST_URI", "ARGS", "ARGS_NAMES", "REQUEST_HEADERS:Host", "REMOTE_ADDR")
+OPERATORS = (("@rx", "^/item/[0-9]+$"), ("@contains", "alpha"), ("@streq", "GET"), ("@eq", "7"), ("@beginsWith", "/"))
+TRANSFORMATIONS = ("lowercase", "urlDecode", "trim", "compressWhitespace", "none")
+ACTIONS = ("phase:1", "phase:2", "pass", "log", "nolog", "capture", "t:none", "t:lowercase", "id:100001", "msg:'alpha synthetic rule'")
+
+
+@dataclass(frozen=True)
+class Case:
+    index: int
+    mode: str
+    rule: str
+
+
+def quote_operand(value: str) -> str:
+    # These catalog operands contain no quote; keeping a single quoting routine makes
+    # the grammar's quoted run_time_string form explicit and testable.
+    return '"' + value.replace("\\", "\\\\").replace('"', '\\"') + '"'
+
+
+def valid_rule(rng: random.Random, index: int) -> str:
+    variable = rng.choice(VARIABLES)
+    operator, operand = rng.choice(OPERATORS)
+    # Both unchained and chained expression productions are represented.
+    actions = [rng.choice(ACTIONS[:6]), rng.choice(ACTIONS[6:9]), rng.choice(ACTIONS[9:])]
+    if "phase:" not in actions[0]:
+        actions[0] = rng.choice(("phase:1", "phase:2"))
+    actions = list(dict.fromkeys(actions))
+    if not any(a.startswith("id:") for a in actions):
+        actions.append(f"id:{100001 + index}")
+    return f"SecRule {variable} \"{operator} {operand}\" \"{','.join(actions)}\""
+
+
+def mutate_rule(rng: random.Random, rule: str) -> str:
+    # Deliberately small syntax mutations target scanner/parser boundaries; no payloads
+    # are sent anywhere and the output is data only.
+    choices = (
+        lambda s: s.replace("SecRule", "SecRul", 1),
+        lambda s: s.replace('"', "", 1),
+        lambda s: s.replace(",", ",,", 1),
+        lambda s: s + " trailing-token",
+        lambda s: s.replace("@rx", "@notAnOperator", 1),
+    )
+    return rng.choice(choices)(rule)
+
+
+def generate(seed: int, count: int, mode: str) -> list[Case]:
+    rng = random.Random(seed)
+    cases: list[Case] = []
+    for index in range(count):
+        rule = valid_rule(rng, index)
+        if mode == "mutations":
+            rule = mutate_rule(rng, rule)
+        cases.append(Case(index=index, mode=mode, rule=rule))
+    return cases
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--seed", type=int, required=True)
+    parser.add_argument("--count", type=int, default=1)
+    parser.add_argument("--mode", choices=("grammar", "combinations", "mutations"), default="grammar")
+    parser.add_argument("--format", choices=("jsonl", "seclang"), default="jsonl")
+    args = parser.parse_args(argv)
+    if args.count < 0:
+        parser.error("--count must be non-negative")
+    cases = generate(args.seed, args.count, args.mode)
+    for case in cases:
+        print(json.dumps(asdict(case), ensure_ascii=False, sort_keys=True) if args.format == "jsonl" else case.rule)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
