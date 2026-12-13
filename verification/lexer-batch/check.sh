@@ -50,6 +50,21 @@ if [ "$status" -eq 0 ] || ! grep -q '^first[[:space:]]end-case$' "$tmp/stdout" |
     exit 1
 fi
 
+# On Linux, /dev/full deterministically fails writes with ENOSPC. Exercise the
+# actual executable (not only the writer helper) and require failure to escape
+# as a nonzero process status. Other platforms may not provide this device.
+if [ -c /dev/full ]; then
+    printf 'io-failure\t6162\n' > "$tmp/io-failure.tsv"
+    set +e
+    "$tmp/target/debug/lexer-batch" "$tmp/io-failure.tsv" > /dev/full 2> "$tmp/io-stderr"
+    status=$?
+    set -e
+    if [ "$status" -eq 0 ]; then
+        echo "executable reported success after stdout write failure" >&2
+        exit 1
+    fi
+fi
+
 # Verify the source pin also rejects modified, non-git staged content.
 tampered=$(mktemp -d)
 trap 'rm -rf "$tmp" "$tampered"' EXIT HUP INT TERM
