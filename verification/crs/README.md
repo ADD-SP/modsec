@@ -6,8 +6,9 @@ through without changing the fixture's input or assertions. Unsupported log
 assertions and malformed cases are identified in `unsupported`; records are
 never silently omitted. Fixture paths and test/rule identifiers remain attached.
 Malformed YAML/read errors are emitted as per-fixture unsupported records and
-do not stop later files from being processed. Symlinks are reported unsupported
-without being followed, and malformed non-mapping tests retain their raw value.
+do not stop later files from being processed. Symlinked YAML files and
+directories are reported unsupported without being followed, and malformed
+non-mapping tests retain their raw value.
 
 The tool performs no HTTP requests, starts no server, and makes no compatibility
 or differential judgment. It is an input/expectation transport only. Original
@@ -32,7 +33,7 @@ policy. Do not install dependencies or fetch fixtures during adapter execution.
 本工具不发送 HTTP 请求、不启动服务，也不作兼容性或差异判断；仅传递输入
 和预期。原始 fixture 必须保持不变。在隔离环境中使用 Python 3 和 PyYAML：
 YAML/读取错误会作为对应 fixture 的 unsupported 记录输出，不会阻止后续文件
-处理。符号链接会明确标记为不支持且不会跟随；格式错误的非 mapping 测试会保留
+处理。符号链接 YAML 文件和目录会明确标记为不支持且不会跟随；格式错误的非 mapping 测试会保留
 原始值。
 
 ```sh

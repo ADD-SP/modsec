@@ -68,6 +68,17 @@ class AdapterTests(unittest.TestCase):
         self.assertIn("parse/read error", result[0]["unsupported"][0])
         self.assertEqual(result[1]["test_id"], 2)
 
+    def test_symlinked_directories_are_reported_without_following(self):
+        with tempfile.TemporaryDirectory() as directory, tempfile.TemporaryDirectory() as outside:
+            root = Path(directory)
+            external = Path(outside)
+            (external / "hidden.yaml").write_text("tests: []", encoding="utf-8")
+            (root / "linked").symlink_to(external, target_is_directory=True)
+            result = list(adapter.records(root))
+        self.assertEqual(len(result), 1)
+        self.assertEqual(result[0]["fixture"], "linked")
+        self.assertEqual(result[0]["unsupported"], ["symlink fixture not read"])
+
     def test_cli_emits_all_records_as_json_lines(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

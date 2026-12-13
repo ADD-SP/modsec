@@ -55,10 +55,29 @@ def unsupported(test):
 
 
 def records(root):
-    for path in sorted(root.rglob("*.yaml")):
-        # Do not interpret symlinked files outside the supplied fixture tree.
-        if path.is_symlink():
-            yield {"fixture": path.relative_to(root).as_posix(), "unsupported": ["symlink fixture not read"]}
+    # Walk explicitly rather than using rglob: pathlib does not descend into
+    # symlinked directories, which would otherwise make their fixtures vanish
+    # without an unsupported record. Never follow links outside this tree.
+    paths = []
+    pending = [root]
+    while pending:
+        directory = pending.pop()
+        try:
+            entries = sorted(directory.iterdir(), key=lambda item: item.name)
+        except OSError as exc:
+            paths.append((directory, f"fixture directory read error: {exc}"))
+            continue
+        for path in entries:
+            if path.is_symlink():
+                if path.suffix == ".yaml" or path.is_dir():
+                    paths.append((path, "symlink fixture not read"))
+            elif path.is_dir():
+                pending.append(path)
+            elif path.suffix == ".yaml":
+                paths.append((path, None))
+    for path, path_error in sorted(paths, key=lambda item: item[0].relative_to(root).as_posix()):
+        if path_error:
+            yield {"fixture": path.relative_to(root).as_posix(), "unsupported": [path_error]}
             continue
         try:
             with path.open(encoding="utf-8") as stream:
