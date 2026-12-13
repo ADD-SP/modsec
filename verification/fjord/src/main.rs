@@ -77,7 +77,7 @@ fn recursive_parent(index: u64, id: u64) -> String {
     node.render()
 }
 fn mutate_parent(parent: &str, category: u64) -> String {
-    let changed = match category % 12 {
+    let changed = match category % 16 {
         0 => parent.replace("@streq GET", "@streq POST"),
         1 => parent.replace("phase:1", "phase:9"),
         2 => parent.replace("pass,log", "pass,not_an_action"),
@@ -89,7 +89,11 @@ fn mutate_parent(parent: &str, category: u64) -> String {
         8 => parent.replace("SecRule", "SecRule SecRule"),
         9 => parent.replace("\n ", " "),
         10 => parent.replace("\"", "\"unterminated"),
-        _ => parent.replace("SecRule", "SecAction"),
+        11 => parent.replace("SecRule", "SecAction"),
+        12 => parent.replace("phase:1", "phase:"),
+        13 => parent.replace("@contains", "@containsWord"),
+        14 => parent.replace("setvar:tx.fjord=+1", "setvar:tx.fjord"),
+        _ => parent.replace("\n", "\\\n"),
     };
     if changed == parent {
         // This edit acts on the actual parent line boundary and introduces an
@@ -250,10 +254,10 @@ fn generation(seed: u64, mode: &str, i: u64) -> (String, String, String) {
                 1 => recursive_parent(parent_index, id),
                 _ => grammar::derive(parent_index, id).render(),
             };
-            if i.is_multiple_of(12) {
+            if i.is_multiple_of(16) {
                 parent
             } else {
-                mutate_parent(&parent, (i - 1) % 12)
+                mutate_parent(&parent, (i - 1) % 16)
             }
         }
         "grammar" if i % 32 == 2 => {
@@ -475,7 +479,7 @@ mod tests {
 
     #[test]
     fn mutation_categories_never_degenerate_to_the_original_parent() {
-        for category in 0..12 {
+        for category in 0..16 {
             let parent = grammar::derive_rule(category, 930001);
             let mutant = mutate_parent(&parent, category);
             assert_ne!(mutant, parent, "mutation category {category} was a no-op");
