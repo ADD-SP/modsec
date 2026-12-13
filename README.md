@@ -25,7 +25,3 @@ cargo clippy --workspace --all-targets --locked -- -D warnings
 The initial workspace contains only an empty library scaffold. No engine functionality or compatibility verification is implemented yet. Review [CONTRIBUTING.md](CONTRIBUTING.md) for dependency and quality policy.
 
 当前工作区仅包含空库脚手架，尚未实现引擎功能或兼容性验证。依赖与质量规范见 [CONTRIBUTING.md](CONTRIBUTING.md)。
-
-### 当前状态
-
-本仓库目前仅完成基础设施引导。尚无引擎 API、解析器、规则执行、兼容性测试或覆盖率结果。不得将脚手架检查通过解读为已兼容 ModSecurity。
