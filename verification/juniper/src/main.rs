@@ -105,7 +105,7 @@ impl Derivation<'_> {
         }
     }
 
-    fn rule(&mut self) -> (String, &'static str, &'static str, &'static str) {
+    fn rule(&mut self) -> (String, &'static str, &'static str, String) {
         let variable = self.variables();
         let op = match self.alternative("op", 16) {
             0 => "@streq GET",
@@ -138,20 +138,26 @@ impl Derivation<'_> {
             5 => "t:compressWhitespace,t:lowercase",
             _ => "t:removeNulls,t:trimLeft",
         };
-        let action = match self.alternative("actions_may_quoted", 12) {
-            0 => "pass,log",
-            1 => "setvar:tx.juniper=+1,pass",
-            2 => "deny,status:403,log",
-            3 => "capture,pass,log",
-            4 => "pass,nolog",
-            5 => "setvar:tx.juniper=+1,expirevar:tx.juniper=60,pass",
-            6 => "setvar:tx.juniper=2,log,pass",
-            7 => "setvar:tx.juniper=+1,logdata:%{MATCHED_VAR},pass",
-            8 => "setvar:tx.juniper=1,msg:'juniper derived',log,pass",
-            9 => "deny,status:406,log",
-            10 => "setvar:tx.juniper=-1,pass",
-            _ => "pass,t:lowercase",
-        };
+        let prefix_len = self.alternative("actions_may_quoted_recursive", 3);
+        let mut action_nodes = Vec::with_capacity(prefix_len + 1);
+        for _ in 0..prefix_len {
+            action_nodes.push(match self.alternative("act_non_disruptive", 6) {
+                0 => "setvar:tx.juniper=+1",
+                1 => "setvar:tx.juniper=2",
+                2 => "expirevar:tx.juniper=60",
+                3 => "capture",
+                4 => "logdata:%{MATCHED_VAR}",
+                _ => "msg:'juniper derived'",
+            });
+        }
+        action_nodes.push(match self.alternative("act_tail", 5) {
+            0 => "pass",
+            1 => "pass,log",
+            2 => "pass,nolog",
+            3 => "deny,status:403,log",
+            _ => "deny,status:406,log",
+        });
+        let action = action_nodes.join(",");
         let quoting = self.alternative("variables_pre_process", 3);
         // SecLang's target-list delimiter is double quote. Keep selectors
         // (including colon keys) inside one quoted list rather than quoting
@@ -286,7 +292,7 @@ fn case(seed: u64, n: u64, mode: &str) -> String {
             rules.push_str(&format!("{directive} {value}\n"));
         }
     }
-    let (var, op, tr, act): (String, &str, &str, &str) = match mode {
+    let (var, op, tr, act): (String, &str, &str, String) = match mode {
         "combination" => {
             // Pair each target/operator with a value the synthetic transaction
             // below actually supplies. Remaining dimensions are independently
@@ -310,7 +316,8 @@ fn case(seed: u64, n: u64, mode: &str) -> String {
                     "setvar:tx.juniper=+1,pass",
                     "deny,status:403,log",
                     "setvar:tx.juniper=2,pass,log",
-                ][rng.pick(4)],
+                ][rng.pick(4)]
+                .to_string(),
             )
         }
         "foundation" => (
@@ -328,7 +335,8 @@ fn case(seed: u64, n: u64, mode: &str) -> String {
                 "setvar:tx.juniper=1,pass",
                 "deny,status:403,log",
                 "setvar:tx.juniper=+1,pass",
-            ][n as usize % 4],
+            ][n as usize % 4]
+                .to_string(),
         ),
         "grammar" => {
             let mut derivation = Derivation {
@@ -355,27 +363,27 @@ fn case(seed: u64, n: u64, mode: &str) -> String {
                 // use a syntactically recognized but invalid regex instead
                 // of assuming an unknown token is rejected.
                 0 => (v.to_string(), "@rx [", t, a),
-                1 => (v.to_string(), o, t, "invalidAction,pass"),
+                1 => (v.to_string(), o, t, "invalidAction,pass".into()),
                 // Valid mutations exercise nearby grammar forms as well as
                 // malformed-token rejection; retain a runnable host fixture.
                 2 => (
                     "REQUEST_METHOD|REQUEST_URI".to_string(),
                     "!@streq POST",
                     "t:lowercase",
-                    "setvar:tx.juniper=+2,pass",
+                    "setvar:tx.juniper=+2,pass".into(),
                 ),
                 3 => (
                     "ARGS:x".to_string(),
                     "@rx ^hit$",
                     "t:trim,t:removeNulls",
-                    "deny,status:406,log",
+                    "deny,status:406,log".into(),
                 ),
                 // Structural target-list edits exercise the real exclusion
                 // and count productions while retaining a runnable fixture.
                 4 => ("REQUEST_HEADERS|!REQUEST_HEADERS:Bad".into(), o, t, a),
                 5 => ("&REQUEST_HEADERS_NAMES".into(), o, t, a),
                 // Action-node mutations preserve required id/phase metadata.
-                6 => (v.to_string(), o, t, "setvar:tx.juniper=+3,log,pass"),
+                6 => (v.to_string(), o, t, "setvar:tx.juniper=+3,log,pass".into()),
                 _ => (v.to_string(), o, "t:lowercase,t:trim", a),
             }
         }
@@ -383,7 +391,7 @@ fn case(seed: u64, n: u64, mode: &str) -> String {
             vars[rng.pick(vars.len())].to_string(),
             ops[rng.pick(ops.len())],
             transforms[rng.pick(transforms.len())],
-            actions[rng.pick(actions.len())],
+            actions[rng.pick(actions.len())].to_string(),
         ),
     };
     let id = format!("j-{seed:016x}-{n:016x}");
@@ -602,7 +610,7 @@ mod tests {
         assert!(
             actions
                 .iter()
-                .any(|a| a.contains("setvar:") && a.contains(",log,"))
+                .any(|a| a.contains("setvar:") && a.contains("pass"))
         );
     }
 
