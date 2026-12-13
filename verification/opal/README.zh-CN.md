@@ -8,6 +8,12 @@ Opal 是隔离的验证工作区；生产 crate 不得依赖它。Rust 程序提
 
 程序从 stdin 读取 JSONL，并在输出中保留解析后的原始输入。字节值采用 UTF-8 字符串或整数数组。参考适配器通过 RUNPATH 链接 `/usr/local` 的 ModSecurity。使用 `ldd` 核对运行时链接，并通过 `whoAmI()` 核实身份；仅凭 `pkg-config` 不够。参考端通过公开 TX collection API 支持各阶段边界的 `TX:key` 观测。禁止插桩和网络目标。
 
+## 差异结果格式（v1）
+
+每行输入对应一个 JSON 对象。`status` 为 `equal`、`different`、`unsupported`、`invalid_input` 或 `execution_error`。只有两端均返回完整结果且结果相等时才是 `equal`。可执行的比较保留可重放的原始 `input`、`actual_raw`、`reference_raw`、`actual_normalized`、`reference_normalized` 和不同的 JSON Pointer 路径 `category`。若为 `different`，`minimized_input` 是缩减器生成的可重放候选；其他状态为 null。不支持的输入、格式错误或不完整的适配器响应、启动失败及执行失败均不得判为相同。`id` 仅回显为元数据，不用于去重。
+
+规范化比较 `accepted`、数值型 `load_result`、`rejection_reason`、有序 `transactions`，以及存在时的 `error`。适配器须在这些字段中表达生命周期返回值、干预、有序日志/事件、阶段边界探针及跨事务观测；工具不会推断被省略的副作用。引擎/版本标签不比较，但原始结果始终保留。批量运行或重放时，将 JSONL 输入管道传给 `opal-diff ACTUAL REFERENCE`，并分别保存 stdout JSONL 证据与 stderr。`tests/live-reference.sh` 只验证官方参考端与合成差异/缩减流程，不代表兼容性结论。
+
 ## 当前状态与已知缺口
 
 已实现：JSONL 驱动、失败关闭的传输校验、原始输入/结果、持久适配器、JSON 语义比较、保持相同差异路径的结构缩减、公开 API C++ 参考适配器、阶段边界 TX 集合探针和依赖输入的合成候选测试。真实候选端桥接、更丰富的规范化、证据归档/重放、生成流和测试语料仍未实现。在线测试仅证明参考行为及工具流程，不代表候选端兼容性。当前版本尚不能用于正式验证或审查签署。
