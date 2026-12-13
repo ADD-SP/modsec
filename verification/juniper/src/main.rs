@@ -11,45 +11,167 @@ impl Rng {
         z = (z ^ (z >> 27)).wrapping_mul(0x94d049bb133111eb);
         z ^ (z >> 31)
     }
-    fn pick(&mut self, n: usize) -> usize { (self.next() as usize) % n }
+    fn pick(&mut self, n: usize) -> usize {
+        (self.next() as usize) % n
+    }
 }
 
 fn esc(s: &str) -> String {
-    s.replace('\\', "\\\\").replace('"', "\\\"").replace('\n', "\\n")
+    s.replace('\\', "\\\\")
+        .replace('"', "\\\"")
+        .replace('\n', "\\n")
 }
 fn case(seed: u64, n: u64, mode: &str) -> String {
     let mut rng = Rng(seed ^ n.wrapping_mul(0xd6e8_feb8_6659_fd93));
-    let vars = ["REQUEST_METHOD", "REQUEST_URI", "ARGS", "REQUEST_HEADERS", "REQUEST_BODY", "REMOTE_ADDR", "RESPONSE_STATUS"];
-    let ops = ["@streq GET", "@contains needle", "@rx ^/", "@gt 99", "@unconditionalMatch"];
-    let transforms = ["t:none", "t:lowercase", "t:trim", "t:urlDecode", "t:compressWhitespace"];
-    let actions = ["pass,log", "deny,status:403,log", "setvar:tx.juniper=1,pass", "setvar:tx.juniper=+1,pass", "ctl:ruleEngine=Off,pass"];
+    let vars = [
+        "REQUEST_METHOD",
+        "REQUEST_URI",
+        "ARGS",
+        "ARGS_NAMES",
+        "REQUEST_HEADERS",
+        "REQUEST_HEADERS:User-Agent",
+        "REQUEST_BODY",
+        "REMOTE_ADDR",
+        "REQUEST_LINE",
+        "REQUEST_PROTOCOL",
+        "REQUEST_FILENAME",
+        "QUERY_STRING",
+        "RESPONSE_STATUS",
+        "RESPONSE_HEADERS",
+    ];
+    let ops = [
+        "@streq GET",
+        "@contains needle",
+        "@containsWord hit",
+        "@beginsWith /",
+        "@endsWith .txt",
+        "@rx ^/",
+        "@gt 99",
+        "@eq 200",
+        "@within GET POST",
+        "@validateByteRange 0-255",
+        "@unconditionalMatch",
+    ];
+    let transforms = [
+        "t:none",
+        "t:lowercase",
+        "t:uppercase",
+        "t:trim",
+        "t:trimLeft",
+        "t:trimRight",
+        "t:urlDecode",
+        "t:urlDecodeUni",
+        "t:compressWhitespace",
+        "t:removeNulls",
+        "t:hexEncode",
+        "t:htmlEntityDecode",
+    ];
+    let actions = [
+        "pass,log",
+        "deny,status:403,log",
+        "deny,log",
+        "setvar:tx.juniper=1,pass",
+        "setvar:tx.juniper=+1,pass",
+        "setvar:tx.juniper=0,pass",
+        "capture,pass,log",
+        "pass,nolog",
+        "ctl:ruleEngine=Off,pass",
+    ];
     let mut rules = String::from("SecRuleEngine On\nSecRequestBodyAccess On\n");
     let (var, op, tr, act) = match mode {
-        "combination" => (vars[rng.pick(vars.len())], ops[rng.pick(ops.len())], transforms[rng.pick(transforms.len())], actions[rng.pick(actions.len())]),
-        "foundation" => (["REQUEST_METHOD", "ARGS", "REQUEST_URI", "REQUEST_HEADERS"][n as usize % 4], ["@streq GET", "@contains hit", "@rx ^/", "@unconditionalMatch"][n as usize % 4], ["t:none", "t:lowercase", "t:trim", "t:none"][n as usize % 4], ["pass,log", "setvar:tx.juniper=1,pass", "deny,status:403,log", "setvar:tx.juniper=+1,pass"][n as usize % 4]),
-        _ => (vars[rng.pick(vars.len())], ops[rng.pick(ops.len())], transforms[rng.pick(transforms.len())], actions[rng.pick(actions.len())]),
+        "combination" => (
+            vars[rng.pick(vars.len())],
+            ops[rng.pick(ops.len())],
+            transforms[rng.pick(transforms.len())],
+            actions[rng.pick(actions.len())],
+        ),
+        "foundation" => (
+            ["REQUEST_METHOD", "ARGS", "REQUEST_URI", "REQUEST_HEADERS"][n as usize % 4],
+            [
+                "@streq GET",
+                "@contains hit",
+                "@rx ^/",
+                "@unconditionalMatch",
+            ][n as usize % 4],
+            ["t:none", "t:lowercase", "t:trim", "t:none"][n as usize % 4],
+            [
+                "pass,log",
+                "setvar:tx.juniper=1,pass",
+                "deny,status:403,log",
+                "setvar:tx.juniper=+1,pass",
+            ][n as usize % 4],
+        ),
+        _ => (
+            vars[rng.pick(vars.len())],
+            ops[rng.pick(ops.len())],
+            transforms[rng.pick(transforms.len())],
+            actions[rng.pick(actions.len())],
+        ),
     };
     let id = format!("j-{seed:016x}-{n:016x}");
     let transactions = if mode == "mutation" && n.is_multiple_of(7) {
-        rules.push_str("SecRule REQUEST_METHOD \"@streq GET\" \"id:broken,phase:1,pass\n");
+        let malformed = [
+            "SecRule REQUEST_METHOD \"@streq GET\" \"id:broken,phase:1,pass\n",
+            "SecRule REQUEST_METHOD \"@unknownOperator x\" \"id:100001,phase:1,pass\"\n",
+            "SecRule REQUEST_METHOD \"@streq GET\" \"id:100001,phase:9,pass\"\n",
+            "SecRule REQUEST_METHOD \"@streq GET\" \"id:100001,phase:1,deny,pass\"\n",
+        ];
+        rules.push_str(malformed[rng.pick(malformed.len())]);
         "[]".to_string()
     } else {
-        let target = if var == "ARGS" { "ARGS" } else if var == "REQUEST_HEADERS" { "REQUEST_HEADERS" } else { var };
-        rules.push_str(&format!("SecRule {target} \"{op}\" \"id:{},phase:1,{tr},{act}\"\n", 100000 + n % 800000));
-        if n.is_multiple_of(3) {
-            rules.push_str(&format!("SecRule TX.juniper \"@eq 1\" \"id:{},phase:1,pass,log\"\n", 900000 + n % 90000));
+        let target = if var == "ARGS" {
+            "ARGS"
+        } else if var == "REQUEST_HEADERS" {
+            "REQUEST_HEADERS"
+        } else {
+            var
+        };
+        let phase = if var.starts_with("RESPONSE") { 3 } else { 1 };
+        rules.push_str(&format!(
+            "SecRule {target} \"{op}\" \"id:{},phase:{phase},{tr},{act},msg:'juniper sample'\"\n",
+            100000 + n % 800000
+        ));
+        if n.is_multiple_of(4) {
+            rules.push_str(&format!("SecRule REQUEST_METHOD \"@streq GET\" \"id:{},phase:1,chain,pass,log\"\n SecRule REQUEST_URI \"@beginsWith /\" \"t:none\"\n", 810000 + n % 80000));
         }
-        let uri = if n.is_multiple_of(2) { "/needle" } else { "/" };
-        let headers = if var == "REQUEST_HEADERS" { "[[\"X-Juniper\",\"needle\"]]" } else { "[]" };
-        format!("[{{\"uri\":\"{uri}\",\"request_headers\":{headers},\"request_body\":[\"needle\"]}}]")
+        if n.is_multiple_of(3) {
+            rules.push_str(&format!(
+                "SecRule TX.juniper \"@eq 1\" \"id:{},phase:1,pass,log\"\n",
+                900000 + n % 90000
+            ));
+        }
+        let uri = if n.is_multiple_of(2) {
+            "/needle.txt?x=hit"
+        } else {
+            "/"
+        };
+        let headers = if var.contains("REQUEST_HEADERS") {
+            "[[\"User-Agent\",\"needle hit\"],[\"X-Juniper\",\"needle\"]]"
+        } else {
+            "[[\"X-Juniper\",\"needle\"]]"
+        };
+        let method = if op.contains("GET") { "GET" } else { "POST" };
+        format!(
+            "[{{\"method\":\"{method}\",\"uri\":\"{uri}\",\"request_headers\":{headers},\"request_body\":[\"needle hit\"],\"response_headers\":[[\"Content-Type\",\"text/plain\"]],\"status\":200}}]"
+        )
     };
-    format!("{{\"v\":1,\"id\":\"{}\",\"rules\":\"{}\",\"transactions\":{}}}", id, esc(&rules), transactions)
+    format!(
+        "{{\"v\":1,\"id\":\"{}\",\"rules\":\"{}\",\"transactions\":{}}}",
+        id,
+        esc(&rules),
+        transactions
+    )
 }
 fn run() -> Result<(), String> {
     let mut args = env::args().skip(1);
-    let mut seed = None; let mut count = None; let mut mode = None; let mut offset = 0u64;
+    let mut seed = None;
+    let mut count = None;
+    let mut mode = None;
+    let mut offset = 0u64;
     while let Some(a) = args.next() {
-        let val = args.next().ok_or_else(|| format!("missing value for {a}"))?;
+        let val = args
+            .next()
+            .ok_or_else(|| format!("missing value for {a}"))?;
         match a.as_str() {
             "--seed" => seed = Some(val.parse::<u64>().map_err(|e| e.to_string())?),
             "--count" => count = Some(val.parse::<u64>().map_err(|e| e.to_string())?),
@@ -58,21 +180,51 @@ fn run() -> Result<(), String> {
             _ => return Err(format!("unknown option {a}")),
         }
     }
-    let seed = seed.ok_or("--seed required")?; let count = count.ok_or("--count required")?; let mode = mode.ok_or("--mode required")?;
-    if !["grammar", "combination", "mutation", "mixed", "foundation"].contains(&mode.as_str()) { return Err("invalid mode".into()); }
-    let stdout = io::stdout(); let mut out = io::BufWriter::new(stdout.lock());
+    let seed = seed.ok_or("--seed required")?;
+    let count = count.ok_or("--count required")?;
+    let mode = mode.ok_or("--mode required")?;
+    if !["grammar", "combination", "mutation", "mixed", "foundation"].contains(&mode.as_str()) {
+        return Err("invalid mode".into());
+    }
+    let stdout = io::stdout();
+    let mut out = io::BufWriter::new(stdout.lock());
     for i in offset..offset.checked_add(count).ok_or("range overflow")? {
-        let submode = if mode == "mixed" { ["grammar", "combination", "mutation"][i as usize % 3] } else { mode.as_str() };
+        let submode = if mode == "mixed" {
+            ["grammar", "combination", "mutation"][i as usize % 3]
+        } else {
+            mode.as_str()
+        };
         writeln!(out, "{}", case(seed, i, submode)).map_err(|e| e.to_string())?;
     }
     Ok(())
 }
-fn main() { if let Err(e) = run() { eprintln!("juniper: {e}"); std::process::exit(2); } }
+fn main() {
+    if let Err(e) = run() {
+        eprintln!("juniper: {e}");
+        std::process::exit(2);
+    }
+}
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    #[test] fn deterministic_shards() { assert_eq!(case(8, 2, "grammar"), case(8, 2, "grammar")); assert_ne!(case(8, 2, "grammar"), case(8, 3, "grammar")); }
-    #[test] fn mutation_rejection_fixture_has_no_transactions() { let s=case(1,0,"mutation"); assert!(s.contains("\"transactions\":[]")); assert!(s.contains("id:broken")); }
-    #[test] fn all_modes_emit_transport_envelope() { for m in ["grammar","combination","mutation","foundation"] { let s=case(3,2,m); assert!(s.starts_with("{\"v\":1,")); assert!(s.contains("\"transactions\":")); } }
+    #[test]
+    fn deterministic_shards() {
+        assert_eq!(case(8, 2, "grammar"), case(8, 2, "grammar"));
+        assert_ne!(case(8, 2, "grammar"), case(8, 3, "grammar"));
+    }
+    #[test]
+    fn mutation_rejection_fixture_has_no_transactions() {
+        let s = case(1, 0, "mutation");
+        assert!(s.contains("\"transactions\":[]"));
+        assert!(s.contains("SecRule"));
+    }
+    #[test]
+    fn all_modes_emit_transport_envelope() {
+        for m in ["grammar", "combination", "mutation", "foundation"] {
+            let s = case(3, 2, m);
+            assert!(s.starts_with("{\"v\":1,"));
+            assert!(s.contains("\"transactions\":"));
+        }
+    }
 }
