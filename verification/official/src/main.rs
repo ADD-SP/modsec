@@ -244,6 +244,30 @@ fn convert_unit(path: &str, raw: &str) -> Result<Vec<Value>, String> {
 }
 fn main() {
     let mut args: Vec<String> = env::args().skip(1).collect();
+    if args.first().is_some_and(|x| x == "--ingest") {
+        for line in io::stdin().lock().lines().map_while(Result::ok) {
+            let result = (|| -> Result<Value, String> {
+                let mut record: Value = serde_json::from_str(&line).map_err(|e| e.to_string())?;
+                let side = record
+                    .get("side")
+                    .and_then(Value::as_str)
+                    .ok_or("missing side")?
+                    .to_owned();
+                let observation = record
+                    .get("observation")
+                    .cloned()
+                    .ok_or("missing observation")?;
+                let case = record.get_mut("case").ok_or("missing case")?;
+                ingest(case, &side, &observation)?;
+                Ok(case.clone())
+            })();
+            match result {
+                Ok(case) => println!("{case}"),
+                Err(e) => eprintln!("ingest: {e}"),
+            }
+        }
+        return;
+    }
     let unit = args.first().is_some_and(|x| x == "--unit");
     if unit {
         args.remove(0);
@@ -317,6 +341,65 @@ fn collect_json(root: &Path, out: &mut Vec<std::path::PathBuf>) {
     }
 }
 
+/// Apply one side's raw observations to an imported case without comparing sides.
+/// Input format: {"case":<case object>,"side":"reference|implementation",
+/// "observation":{"ret":bool,"output":[u8,...],"errors":[],"provenance":...}}.
+fn ingest(case: &mut Value, side: &str, observation: &Value) -> Result<(), String> {
+    if side != "reference" && side != "implementation" {
+        return Err("invalid side".into());
+    }
+    let ledger = case
+        .get_mut("ledger")
+        .and_then(Value::as_object_mut)
+        .ok_or("missing ledger")?;
+    let slot = ledger
+        .get_mut(side)
+        .and_then(Value::as_object_mut)
+        .ok_or("missing side ledger")?;
+    slot.insert("status".into(), json!("observed"));
+    for key in ["ret", "output", "errors", "provenance"] {
+        if let Some(value) = observation.get(key) {
+            slot.insert(key.into(), value.clone());
+        }
+    }
+    let assertions = ledger
+        .get_mut("assertions")
+        .and_then(Value::as_array_mut)
+        .ok_or("missing assertions")?;
+    for assertion in assertions {
+        let path = assertion.get("path").and_then(Value::as_str).unwrap_or("");
+        let expected = assertion.get("expected").cloned().unwrap_or(Value::Null);
+        let observed = match path {
+            "ret" => observation.get("ret").cloned(),
+            "output" => observation.get("output").cloned(),
+            _ => None,
+        };
+        let result = if let Some(value) = observed {
+            let matches = if path == "output" {
+                let exp = assertion
+                    .get("expected_bytes")
+                    .cloned()
+                    .unwrap_or(Value::Null);
+                value == exp
+            } else if path == "ret" {
+                value
+                    .as_bool()
+                    .map(|v| v == (expected.as_i64().unwrap_or(0) != 0))
+                    .unwrap_or(value == expected)
+            } else {
+                value == expected
+            };
+            json!({"observed":value,"assertion":if matches{"pass"}else{"fail"}})
+        } else {
+            json!({"observed":null,"assertion":"pending","reason":"observation_missing"})
+        };
+        if let Some(obj) = assertion.as_object_mut() {
+            obj.insert(side.into(), result);
+        }
+    }
+    Ok(())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -360,5 +443,18 @@ mod tests {
             json!([97, 0])
         );
         assert_eq!(rows[0]["ledger"]["assertions"].as_array().unwrap().len(), 3);
+    }
+    #[test]
+    fn per_side_ingestion_evaluates_assertions_without_cross_side_verdict() {
+        let raw = r#"[{"type":"tfn","name":"x","input":"A","ret":1,"output":"a"}]"#;
+        let mut case = convert_unit("u.json", raw).unwrap().remove(0);
+        ingest(&mut case, "reference", &json!({"ret":true,"output":[97]})).unwrap();
+        assert_eq!(case["ledger"]["reference"]["status"], "observed");
+        assert_eq!(
+            case["ledger"]["assertions"][0]["reference"]["assertion"],
+            "pass"
+        );
+        assert_eq!(case["ledger"]["implementation"]["status"], "pending");
+        assert_eq!(case["ledger"]["compatibility"], "pending");
     }
 }
