@@ -1,5 +1,6 @@
 use std::env;
 use std::io::{self, Write};
+mod grammar;
 
 #[derive(Clone, Copy)]
 struct Rng(u64);
@@ -275,13 +276,14 @@ fn generation(seed: u64, mode: &str, i: u64) -> (String, String, String) {
                 _ => parent.trim_end().to_owned(),
             }
         }
-        "grammar" => {
-            if i.is_multiple_of(3) {
-                recursive_parent(i, id)
-            } else {
-                grammar_rule(i, id)
-            }
+        "grammar" if i % 32 == 2 => {
+            format!("SecRule ARGS|!ARGS:password \"@streq GET\" \"id:{id},phase:1,pass,log\"")
         }
+        "grammar" => match i % 4 {
+            0 => recursive_parent(i, id),
+            1 => grammar_rule(i, id),
+            _ => grammar::derive(i, id).render(),
+        },
         _ => {
             // Combination mode walks a Cartesian cycle instead of randomly
             // resampling the same few lucky dimensions for a fixed seed.
