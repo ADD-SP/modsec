@@ -47,6 +47,8 @@ fn parse_case(doc: &Value, path: &str, test: &Value) -> Value {
         }));
         let output = stage.get("output").unwrap_or(&Value::Null);
         let log = output.get("log").unwrap_or(&Value::Null);
+        // Keep the complete unmodified expectation. FTW has multiple assertion
+        // dialects; unsupported keys must remain visible to the checker as pending.
         expects.push(json!({"stage":i,"log":log,"intercepted":output.get("intercepted"),"status":output.get("status"),"raw_output":output}));
     }
     json!({"case_id":format!("{}#{}",path,test.get("test_id").unwrap_or(&json!("?"))),"file":path,"raw_test":test,"transactions":txs,"assertions":expects,"rule_id":doc.get("rule_id").cloned()})
@@ -105,14 +107,19 @@ fn check(expected: &Value, observed: &Value) -> Value {
         let log_ok = wanted.get("log").is_none_or(|spec| {
             let ids=actual.get("logs").and_then(Value::as_array).map(|logs|logs.iter().filter_map(|v|v.get("id").or_else(||v.get("rule_id")).cloned()).collect::<Vec<_>>());
             let Some(ids)=ids else { return false };
-            spec.get("expect_ids").and_then(Value::as_array).is_none_or(|want|want.iter().all(|id|ids.contains(id)))
+            let want_ids=spec.get("expect_ids").and_then(Value::as_array).cloned().or_else(||spec.get("expect_id").map(|v|vec![v.clone()]));
+            want_ids.is_none_or(|want|want.iter().all(|id|ids.contains(id)))
                 && spec.get("no_expect_ids").and_then(Value::as_array).is_none_or(|want|want.iter().all(|id|!ids.contains(id)))
                 && ["msg","data","severity","accuracy","ver","rev","maturity","tags"].iter().all(|k| spec.get(k).is_none_or(|v|actual.get("logs").is_some_and(|a|contains_expectation(v,a))))
         });
+        let known_log = wanted.get("log").and_then(Value::as_object).is_none_or(|m| m.keys().all(|k| ["expect_id","expect_ids","no_expect_ids"].contains(&k.as_str())));
+        let known_output = wanted.as_object().is_some_and(|m| m.keys().all(|k| ["log","intercepted","status"].contains(&k.as_str())));
         let pass = ["intercepted","status"].iter().all(|k| wanted.get(k).is_none_or(|v| actual.get(k).is_some_and(|a|contains_expectation(v,a)))) && log_ok;
-        assertions.push(json!({"stage":index,"status":if pass {"passed"} else {"failed"},"expected":wanted,"observed":actual}));
+        let state = if !known_output || !known_log || actual.is_null() {"pending"} else if pass {"passed"} else {"failed"};
+        assertions.push(json!({"stage":index,"status":state,"expected":wanted,"observed":actual}));
     }
-    json!({"v":1,"status":if assertions.iter().all(|a|a["status"]=="passed") {"checked"} else {"pending"},"assertions":assertions})
+    let status = if assertions.iter().any(|a|a["status"]=="failed") {"failed"} else if assertions.iter().any(|a|a["status"]=="pending") {"pending"} else {"passed"};
+    json!({"v":1,"status":status,"assertions":assertions})
 }
 fn main() {
     let mut args = std::env::args().skip(1);
@@ -161,6 +168,14 @@ mod tests {
         assert_eq!(hit["assertions"][0]["status"],"passed");
         let miss=check(&exp,&json!({"transactions":[{"logs":[{"id":456}]}]}));
         assert_eq!(miss["assertions"][0]["status"],"failed");
+        assert_eq!(miss["status"],"failed");
+    }
+    #[test]
+    fn singular_id_is_checked_but_unknown_regex_is_pending() {
+        let exp=json!({"assertions":[{"raw_output":{"log":{"expect_id":12}}}]});
+        assert_eq!(check(&exp,&json!({"transactions":[{"logs":[{"id":12}]}]}))["status"],"passed");
+        let exp=json!({"assertions":[{"raw_output":{"log":{"match_regex":"x"}}}]});
+        assert_eq!(check(&exp,&json!({"transactions":[{"logs":[]}]}))["status"],"pending");
     }
     #[test]
     fn bytes_preserve_utf8_and_arbitrary_arrays() {
