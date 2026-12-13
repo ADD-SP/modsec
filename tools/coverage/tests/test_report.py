@@ -1,4 +1,5 @@
 import importlib.util
+import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -53,6 +54,17 @@ class ReportTests(unittest.TestCase):
             export = {"data": [{"files": [file_entry("crates/engine.rs", [1])]}]}
             result = reporter.report(export, root)
             self.assertEqual(result["missing_sources"], [])
+
+    def test_real_cargo_llvm_cov_export_line_summary(self):
+        fixture = Path(__file__).parent / "fixtures" / "cargo_llvm_cov_export.json"
+        document = json.loads(fixture.read_text())
+        exported = document["data"][0]
+        # Recorded with cargo-llvm-cov 0.9.2; cross-check the reporter's line
+        # totals against LLVM's own summary, not region totals.
+        lines = exported["totals"]["lines"]
+        result = reporter.report(document)["scopes"]["overall"]
+        self.assertEqual(result["total_lines"], lines["count"])
+        self.assertEqual(result["covered_lines"], lines["covered"])
 
 
 if __name__ == "__main__":
