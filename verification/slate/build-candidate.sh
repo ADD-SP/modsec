@@ -1,0 +1,18 @@
+#!/bin/sh
+set -eu
+: "${MODSEC_SOURCE:?set MODSEC_SOURCE to an independent engine checkout}"
+root=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+tmp=${SLATE_CANDIDATE_BUILD:-"${TMPDIR:-/tmp}/slate-candidate"}
+mkdir -p "$tmp/src"
+cp "$root/candidate.rs" "$tmp/src/main.rs"
+cat >"$tmp/Cargo.toml" <<EOF
+[package]
+name = "slate-candidate-adapter"
+version = "0.1.0"
+edition = "2024"
+[dependencies]
+modsec = { path = "$MODSEC_SOURCE/crates/modsec" }
+serde_json = "=1.0.140"
+EOF
+cargo build --manifest-path "$tmp/Cargo.toml"
+printf '%s\n' "$tmp/target/debug/slate-candidate-adapter"

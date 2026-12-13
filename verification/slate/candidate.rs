@@ -1,0 +1,43 @@
+//! Candidate adapter source compiled against an independently supplied engine checkout.
+use modsec::{Engine, compile::ir::Phase, input::{Header, RequestInput, ResponseInput, TransactionInput}};
+use serde_json::{Value, json};
+use std::io::{self, BufRead};
+
+fn bytes(v: Option<&Value>, default: &[u8]) -> Result<Vec<u8>, String> {
+    match v {
+        None => Ok(default.to_vec()),
+        Some(Value::String(s)) => Ok(s.as_bytes().to_vec()),
+        Some(Value::Array(a)) => a.iter().map(|x| x.as_u64().filter(|n| *n <= 255).map(|n| n as u8).ok_or("invalid byte array".to_owned())).collect(),
+        _ => Err("expected string or byte array".into()),
+    }
+}
+fn headers(t: &Value, key: &str) -> Result<Vec<Header<'static>>, String> {
+    t.get(key).and_then(Value::as_array).into_iter().flatten().map(|h| {
+        let p=h.as_array().ok_or("header must be pair")?;
+        if p.len()!=2 { return Err("header must have two values".to_owned()); }
+        Ok(Header::owned(bytes(p.first(), b"")?, bytes(p.get(1), b"")?))
+    }).collect()
+}
+fn run(c: &Value) -> Result<Value,String> {
+    let rules=bytes(c.get("rules"), b"")?;
+    let engine=match Engine::compile_source(1,&rules) {
+        Ok(e)=>e,
+        Err(e)=>return Ok(json!({"load":"reject","reason":e.to_string(),"transactions":[]})),
+    };
+    if c.get("probes").and_then(Value::as_array).is_some_and(|p| !p.is_empty()) { return Err("variable probes unavailable in candidate facade".into()); }
+    let mut outcomes=Vec::new();
+    for t in c.get("transactions").and_then(Value::as_array).ok_or("transactions must be array")? {
+        let method=bytes(t.get("method"),b"GET")?; let uri=bytes(t.get("uri"),b"/")?;
+        let req=RequestInput { method:method.into(), uri:uri.into(), protocol:bytes(t.get("protocol"),b"HTTP/1.1")?.into(), headers:headers(t,"request_headers")?, body: t.get("request_body").and_then(Value::as_array).into_iter().flatten().try_fold(Vec::new(),|mut a,x|{a.extend(bytes(Some(x),b"")?);Ok::<_,String>(a)})?.into() };
+        let status=t.get("status").and_then(Value::as_u64).unwrap_or(200).try_into().map_err(|_|"status out of range")?;
+        let response=ResponseInput { status:Some(status), protocol:bytes(t.get("protocol"),b"HTTP/1.1")?.into(), headers:headers(t,"response_headers")?, body:t.get("response_body").and_then(Value::as_array).into_iter().flatten().try_fold(Vec::new(),|mut a,x|{a.extend(bytes(Some(x),b"")?);Ok::<_,String>(a)})?.into() };
+        let input=TransactionInput{request:req,response}; let mut tx=engine.transaction(&input); let mut phases=Vec::new();
+        for phase in [Phase::Connection,Phase::Uri,Phase::RequestHeaders,Phase::RequestBody,Phase::ResponseHeaders,Phase::ResponseBody,Phase::Logging] {
+            match tx.process_phase(phase) { Ok(())=>phases.push(json!({"phase":format!("{phase:?}"),"result":"ok"})), Err(e)=>{phases.push(json!({"phase":format!("{phase:?}"),"error":e.to_string()}));break;} }
+            if tx.intervention().is_some(){break;}
+        }
+        let s=tx.state(); outcomes.push(json!({"phases":phases,"logs":s.logs.iter().map(|l|json!({"rule":l.rule,"message":String::from_utf8_lossy(&l.message)})).collect::<Vec<_>>(),"tx":s.tx.iter().map(|(k,v)|json!([String::from_utf8_lossy(k),String::from_utf8_lossy(v)])).collect::<Vec<_>>(),"status":s.status,"intervention":format!("{:?}",tx.intervention())}));
+    }
+    Ok(json!({"load":"accept","reason":"","transactions":outcomes}))
+}
+fn main(){ for line in io::stdin().lock().lines(){let result=line.map_err(|e|e.to_string()).and_then(|l|serde_json::from_str::<Value>(&l).map_err(|e|e.to_string())).and_then(|v|run(&v)); println!("{}",match result {Ok(v)=>v,Err(e)=>json!({"error":e})}); } }
