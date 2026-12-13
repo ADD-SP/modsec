@@ -191,7 +191,10 @@ fn case(seed: u64, n: u64, mode: &str) -> String {
             ][n as usize % 4],
         ),
         "grammar" => {
-            let mut derivation = Derivation { rng: &mut rng, visits: Vec::new() };
+            let mut derivation = Derivation {
+                rng: &mut rng,
+                visits: Vec::new(),
+            };
             derivation.rule()
         }
         "mutation" => {
