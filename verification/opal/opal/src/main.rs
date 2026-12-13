@@ -353,6 +353,39 @@ mod tests {
     }
 
     #[test]
+    fn equivalent_adapter_schemas_compare_equal_with_ordered_observations() {
+        // The public reference API reports the number of loaded rules while the
+        // candidate API reports zero on success. All behavioral observations,
+        // including duplicate/order-sensitive data and phase probes, stay exact.
+        let candidate = json!({
+            "engine":"candidate","version":"x", "accepted": true, "load_result": 0, "rejection_reason": "",
+            "transactions": [{"index":0,"returns":[1,1],"intervention":null,
+                "logs":[],"probes":[{"TX:k":["one","two"]},{"TX:k":["two"]}]}]
+        });
+        let reference = json!({
+            "engine":"reference","version":"y", "accepted": true, "load_result": 2, "rejection_reason": "",
+            "transactions": [{"index":0,"returns":[1,1],"intervention":null,
+                "logs":[],"probes":[{"TX:k":["one","two"]},{"TX:k":["two"]}]}]
+        });
+        assert!(outcome_complete(&candidate));
+        assert!(outcome_complete(&reference));
+        assert!(category(&normalize(&candidate), &normalize(&reference)).is_empty());
+    }
+
+    #[test]
+    fn semantic_log_differences_are_not_normalized_away() {
+        let a = normalize(
+            &json!({"accepted":true,"load_result":0,"rejection_reason":"",
+            "transactions":[{"logs":["matched rule 7"],"returns":[1]}]}),
+        );
+        let b = normalize(
+            &json!({"accepted":true,"load_result":1,"rejection_reason":"",
+            "transactions":[{"logs":[],"returns":[1]}]}),
+        );
+        assert_eq!(category(&a, &b), ["/transactions/0/logs/0"]);
+    }
+
+    #[test]
     fn adapter_error_objects_cannot_be_equal() {
         assert!(!outcome_complete(&json!({"error":"reference failed"})));
     }
