@@ -370,6 +370,15 @@ fn regex_assertion(spec: &Value, text: Option<&str>, positive: bool) -> Option<b
     let text = text?;
     Some((regex::Regex::new(pattern).ok()?).is_match(text) == positive)
 }
+fn error_observation(value: &Value) -> Option<bool> {
+    let value = value.get("error")?;
+    Some(match value {
+        Value::Bool(b) => *b,
+        Value::Null => false,
+        Value::String(s) => !s.is_empty(),
+        _ => true,
+    })
+}
 fn check(expected: &Value, observed: &Value) -> Value {
     let mut assertions = vec![];
     let stages = expected
@@ -455,17 +464,37 @@ fn check(expected: &Value, observed: &Value) -> Value {
                 })
             });
         let known_output = wanted.as_object().is_some_and(|m| {
-            m.keys()
-                .all(|k| ["log", "intercepted", "status"].contains(&k.as_str()))
+            m.keys().all(|k| {
+                ["log", "intercepted", "status", "retry_once", "expect_error"].contains(&k.as_str())
+            })
         });
         let missing_observations = ["status", "intercepted"]
             .iter()
             .any(|k| wanted.get(k).is_some_and(|_| actual.get(k).is_none()));
-        let pass = ["intercepted", "status"].iter().all(|k| {
+        let mut pass = ["intercepted", "status"].iter().all(|k| {
             wanted
                 .get(k)
                 .is_none_or(|v| actual.get(k).is_some_and(|a| contains_expectation(v, a)))
         }) && log_ok;
+        let expected_error = wanted.get("expect_error").and_then(Value::as_bool);
+        let observed_error = error_observation(actual);
+        if let Some(expected) = expected_error {
+            pass &= observed_error == Some(expected);
+        }
+        let retry = wanted.get("retry_once").and_then(Value::as_bool) == Some(true);
+        let retry_observation = observed
+            .get("retry")
+            .and_then(|v| v.get("transactions"))
+            .and_then(Value::as_array)
+            .and_then(|a| a.get(index));
+        let retry_pending = retry && !pass && retry_observation.is_none();
+        if retry && let Some(second) = retry_observation {
+            let second_result = check(
+                &json!({"assertions":[{"raw_output":wanted}]}),
+                &json!({"transactions":[second]}),
+            );
+            pass |= second_result["status"] == "passed";
+        }
         // A result object without a log observation cannot falsify an assertion
         // about logs: treat absent measurements as pending, not as a mismatch.
         let needs_logs = wanted.get("log").is_some_and(|v| !v.is_null());
@@ -485,6 +514,8 @@ fn check(expected: &Value, observed: &Value) -> Value {
                         })))
             || actual.is_null()
             || missing_observations
+            || retry_pending
+            || (expected_error.is_some() && observed_error.is_none())
             || logs_missing
         {
             "pending"
@@ -500,10 +531,10 @@ fn check(expected: &Value, observed: &Value) -> Value {
             );
         }
         if let Some(output) = wanted.as_object() {
-            for key in output
-                .keys()
-                .filter(|key| !["log", "intercepted", "status"].contains(&key.as_str()))
-            {
+            for key in output.keys().filter(|key| {
+                !["log", "intercepted", "status", "retry_once", "expect_error"]
+                    .contains(&key.as_str())
+            }) {
                 pending_fields.push(format!("output.{key} has no checker semantics"));
             }
         }
@@ -536,6 +567,22 @@ fn check(expected: &Value, observed: &Value) -> Value {
             {
                 pending_fields.push(format!("observation.{key} unavailable"));
             }
+        }
+        if retry_pending {
+            pending_fields.push(
+                "retry_once requires retry.transactions when the first attempt fails".to_owned(),
+            );
+        }
+        if expected_error.is_some() && observed_error.is_none() {
+            pending_fields.push("observation.error unavailable".to_owned());
+        }
+        if retry_pending {
+            pending_fields.push(
+                "retry_once requires retry.transactions when the first attempt fails".to_owned(),
+            );
+        }
+        if expected_error.is_some() && observed_error.is_none() {
+            pending_fields.push("observation.error unavailable".to_owned());
         }
         assertions.push(
             json!({"stage":index,"status":state,"expected":wanted,"observed":actual,
@@ -672,23 +719,57 @@ mod tests {
     }
     #[test]
     fn unsupported_and_missing_stage_fields_are_reported_pending() {
-        let expected = json!({"assertions":[{"raw_output":{"status":403,"retry_once":true,"expect_error":"bad config"}}]});
+        let expected = json!({"assertions":[{"raw_output":{"status":403,"retry_once":true,"expect_error":true}}]});
         let result = check(&expected, &json!({"transactions":[{}]}));
         assert_eq!(result["status"], "pending");
         let fields = result["assertions"][0]["pending_fields"]
             .as_array()
             .unwrap();
         assert!(
-            fields
+            !fields
                 .iter()
                 .any(|v| v == "output.retry_once has no checker semantics")
         );
         assert!(
-            fields
+            !fields
                 .iter()
                 .any(|v| v == "output.expect_error has no checker semantics")
         );
+        assert!(fields.iter().any(|v| v == "observation.error unavailable"));
         assert!(fields.iter().any(|v| v == "observation.status unavailable"));
+    }
+    #[test]
+    fn expect_error_requires_explicit_error_observation() {
+        let expected = json!({"assertions":[{"raw_output":{"expect_error":true}}]});
+        assert_eq!(
+            check(&expected, &json!({"transactions":[{}]}))["status"],
+            "pending"
+        );
+        assert_eq!(
+            check(
+                &expected,
+                &json!({"transactions":[{"error":"host failure"}]})
+            )["status"],
+            "passed"
+        );
+        assert_eq!(
+            check(&expected, &json!({"transactions":[{"error":false}]}))["status"],
+            "failed"
+        );
+    }
+    #[test]
+    fn retry_once_uses_second_attempt_only_when_provided() {
+        let expected = json!({"assertions":[{"raw_output":{"retry_once":true,"status":403}}]});
+        assert_eq!(
+            check(&expected, &json!({"transactions":[{"status":200}]}))["status"],
+            "pending"
+        );
+        let retried =
+            json!({"transactions":[{"status":200}],"retry":{"transactions":[{"status":403}]}});
+        assert_eq!(check(&expected, &retried)["status"], "passed");
+        let fails_twice =
+            json!({"transactions":[{"status":200}],"retry":{"transactions":[{"status":200}]}});
+        assert_eq!(check(&expected, &fails_twice)["status"], "failed");
     }
     #[test]
     fn explicit_header_pairs_keep_duplicates_and_source_order() {
