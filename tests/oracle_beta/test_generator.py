@@ -1,5 +1,7 @@
 import importlib.util
 import sys
+import json
+import subprocess
 import unittest
 from pathlib import Path
 
@@ -25,6 +27,32 @@ class GeneratorTests(unittest.TestCase):
     def test_negative_count_rejected(self):
         with self.assertRaises(ValueError):
             list(generator.generate(1, -1))
+
+    def test_targets_have_matching_synthetic_values(self):
+        seen = set()
+        for case in generator.generate(51, 500):
+            target = case.rule.split()[1]
+            key = {"ARGS:q": "ARGS:q", "ARGS_NAMES": "ARGS_NAMES"}.get(target, target)
+            self.assertIn(key, case.transaction, target)
+            operand = case.rule.split('"')[1].split(maxsplit=1)[1]
+            expected = case.transaction[key]
+            # Every predicate is reflexive for the selected benign value.
+            self.assertEqual(operand, expected, case.rule)
+            seen.add(target)
+        self.assertEqual(seen, {"REQUEST_METHOD", "REQUEST_URI", "QUERY_STRING", "ARGS:q", "ARGS_NAMES", "REQUEST_HEADERS:X-Test"})
+
+    def test_cli_jsonl_and_rules_and_invalid_count(self):
+        command = [sys.executable, str(MODULE), "--seed", "3", "--count", "2"]
+        result = subprocess.run(command, capture_output=True, text=True, check=False)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        records = [json.loads(line) for line in result.stdout.splitlines()]
+        self.assertEqual(len(records), 2)
+        rules = subprocess.run(command + ["--format", "rules"], capture_output=True, text=True, check=False)
+        self.assertEqual(rules.returncode, 0)
+        self.assertEqual(len(rules.stdout.splitlines()), 2)
+        invalid = subprocess.run([sys.executable, str(MODULE), "--seed", "3", "--count=-1"], capture_output=True, text=True, check=False)
+        self.assertEqual(invalid.returncode, 2)
+        self.assertIn("non-negative", invalid.stderr)
 
 
 if __name__ == "__main__":

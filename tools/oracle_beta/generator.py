@@ -13,7 +13,6 @@ import sys
 from dataclasses import asdict, dataclass
 
 
-VARIABLES = ("ARGS", "ARGS_NAMES", "REQUEST_HEADERS", "REQUEST_METHOD", "REQUEST_URI", "QUERY_STRING")
 OPERATORS = ("@beginsWith", "@contains", "@endsWith", "@streq", "@containsWord", "@rx")
 TRANSFORMS = ("lowercase", "trim", "compressWhitespace", "none")
 
@@ -28,15 +27,23 @@ class Case:
 
 
 def make_case(rng: random.Random, seed: int, ordinal: int) -> Case:
-    variable = rng.choice(VARIABLES)
+    # Select a target and its backing synthetic value together. This guarantees
+    # every generated rule has a concrete local input for its comparison.
+    target, variable, value = rng.choice((
+        ("REQUEST_METHOD", "REQUEST_METHOD", "GET"),
+        ("REQUEST_URI", "REQUEST_URI", "/local"),
+        ("QUERY_STRING", "QUERY_STRING", "q=alpha"),
+        ("ARGS:q", "ARGS", "alpha"),
+        ("ARGS_NAMES", "ARGS_NAMES", "q"),
+        ("REQUEST_HEADERS:X-Test", "REQUEST_HEADERS", "sample"),
+    ))
     operator = rng.choice(OPERATORS)
     transform = rng.choice(TRANSFORMS)
     # Keep payloads benign and local; regex metacharacters are intentionally absent.
-    value = rng.choice(("alpha", "beta", "GET", "/local", "sample value"))
-    target = variable if variable not in ("ARGS", "ARGS_NAMES", "REQUEST_HEADERS") else f"{variable}:{rng.choice(('q', 'x-test'))}"
     actions = f"id:{100000 + ordinal},phase:1,pass,nolog,t:{transform}"
     rule = f'SecRule {target} "{operator} {value}" "{actions}"'
-    tx = {"REQUEST_METHOD": "GET", "REQUEST_URI": "/local", "ARGS:q": value, "REQUEST_HEADERS:X-Test": "sample"}
+    tx = {"REQUEST_METHOD": "GET", "REQUEST_URI": "/local", "QUERY_STRING": "q=alpha",
+          "ARGS:q": "alpha", "ARGS_NAMES": "q", "REQUEST_HEADERS:X-Test": "sample"}
     return Case(seed, ordinal, rule, tx, (variable, operator, transform))
 
 
