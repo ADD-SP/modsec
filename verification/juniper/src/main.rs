@@ -56,24 +56,104 @@ impl Derivation<'_> {
         let header_key = ["User-Agent", "X-Juniper", "Accept-Language"][self.rng.pick(3)];
         let cookie_key = ["session", "theme", "pref"][self.rng.pick(3)];
         let selector_form = self.alternative("dict_element_or_regexp", 2);
-        let (name, key) = match self.alternative("var", 16) {
-            0 => ("REQUEST_METHOD", ""),
-            1 => ("REQUEST_URI", ""),
-            2 => ("ARGS", ":x"),
-            3 => ("ARGS_GET", ""),
-            4 => ("REQUEST_HEADERS", ""),
-            5 => ("REQUEST_COOKIES", ""),
-            6 => ("TX", ":juniper"),
-            7 => ("ARGS_POST", ":x"),
-            8 => ("ARGS_GET", ""),
-            9 => ("REQUEST_COOKIES_NAMES", ""),
-            10 => ("REQUEST_HEADERS_NAMES", ""),
-            11 => ("REQUEST_BODY", ""),
-            12 => ("REQUEST_LINE", ""),
-            13 => ("QUERY_STRING", ""),
-            14 => ("REMOTE_ADDR", ""),
-            _ => ("REQUEST_URI_RAW", ""),
-        };
+        // Terminals listed by the reference scanner's VARIABLE_* tokens;
+        // dictionary-bearing variables receive attribute-appropriate keys.
+        let variables = [
+            ("ARGS", ":x"),
+            ("ARGS_COMBINED_SIZE", ""),
+            ("ARGS_GET", ""),
+            ("ARGS_GET_NAMES", ""),
+            ("ARGS_NAMES", ""),
+            ("ARGS_POST", ":x"),
+            ("ARGS_POST_NAMES", ""),
+            ("AUTH_TYPE", ""),
+            ("FILES", ":juniper"),
+            ("FILES_COMBINED_SIZE", ""),
+            ("FILES_NAMES", ""),
+            ("FILES_SIZES", ":juniper"),
+            ("FILES_TMP_CONTENT", ":juniper"),
+            ("FILES_TMPNAMES", ""),
+            ("FULL_REQUEST", ""),
+            ("FULL_REQUEST_LENGTH", ""),
+            ("GEO", ":juniper"),
+            ("GLOBAL", ":juniper"),
+            ("INBOUND_DATA_ERROR", ""),
+            ("IP", ""),
+            ("MATCHED_VAR", ""),
+            ("MATCHED_VARS", ""),
+            ("MATCHED_VARS_NAMES", ""),
+            ("MATCHED_VAR_NAME", ""),
+            ("MSC_PCRE_ERROR", ""),
+            ("MSC_PCRE_LIMITS_EXCEEDED", ""),
+            ("MULTIPART_BOUNDARY_QUOTED", ""),
+            ("MULTIPART_BOUNDARY_WHITESPACE", ""),
+            ("MULTIPART_CRLF_LF_LINES", ""),
+            ("MULTIPART_DATA_AFTER", ""),
+            ("MULTIPART_DATA_BEFORE", ""),
+            ("MULTIPART_DUPLICATE_PART_HEADER", ""),
+            ("MULTIPART_FILENAME", ""),
+            ("MULTIPART_FILENAME_CHARSET", ""),
+            ("MULTIPART_FILENAME_LANGUAGE", ""),
+            ("MULTIPART_FILE_LIMIT_EXCEEDED", ""),
+            ("MULTIPART_HEADER_FOLDING", ""),
+            ("MULTIPART_INVALID_HEADER_FOLDING", ""),
+            ("MULTIPART_INVALID_PART", ""),
+            ("MULTIPART_INVALID_QUOTING", ""),
+            ("MULTIPART_LF_LINE", ""),
+            ("MULTIPART_MISSING_SEMICOLON", ""),
+            ("MULTIPART_NAME", ""),
+            ("MULTIPART_PART_HEADERS", ":Content-Type"),
+            ("MULTIPART_SEMICOLON_MISSING", ""),
+            ("MULTIPART_STRICT_ERROR", ""),
+            ("MULTIPART_UNMATCHED_BOUNDARY", ""),
+            ("OUTBOUND_DATA_ERROR", ""),
+            ("PATH_INFO", ""),
+            ("QUERY_STRING", ""),
+            ("REMOTE_ADDR", ""),
+            ("REMOTE_HOST", ""),
+            ("REMOTE_PORT", ""),
+            ("REQBODY_ERROR", ""),
+            ("REQBODY_ERROR_MSG", ""),
+            ("REQBODY_PROCESSOR", ""),
+            ("REQBODY_PROCESSOR_ERROR", ""),
+            ("REQBODY_PROCESSOR_ERROR_MSG", ""),
+            ("REQUEST_BASENAME", ""),
+            ("REQUEST_BODY", ""),
+            ("REQUEST_BODY_LENGTH", ""),
+            ("REQUEST_COOKIES", ""),
+            ("REQUEST_COOKIES_NAMES", ""),
+            ("REQUEST_FILENAME", ""),
+            ("REQUEST_HEADERS", ""),
+            ("REQUEST_HEADERS_NAMES", ""),
+            ("REQUEST_LINE", ""),
+            ("REQUEST_METHOD", ""),
+            ("REQUEST_PROTOCOL", ""),
+            ("REQUEST_URI", ""),
+            ("REQUEST_URI_RAW", ""),
+            ("RESOURCE", ""),
+            ("RESPONSE_BODY", ""),
+            ("RESPONSE_CONTENT_LENGTH", ""),
+            ("RESPONSE_CONTENT_TYPE", ""),
+            ("RESPONSE_HEADERS", ""),
+            ("RESPONSE_HEADERS_NAMES", ""),
+            ("RESPONSE_PROTOCOL", ""),
+            ("RESPONSE_STATUS", ""),
+            ("SERVER_ADDR", ""),
+            ("SERVER_NAME", ""),
+            ("SERVER_PORT", ""),
+            ("SESSION", ":juniper"),
+            ("SESSIONID", ""),
+            ("STATUS", ""),
+            ("STATUS_LINE", ""),
+            ("TX", ":juniper"),
+            ("UNIQUE_ID", ""),
+            ("URLENCODED_ERROR", ""),
+            ("USER", ""),
+            ("USERID", ""),
+            ("WEBAPPID", ""),
+            ("RULE", ""),
+        ];
+        let (name, key) = variables[self.alternative("var", variables.len())];
         let generated_key = match name {
             "ARGS_GET" if selector_form == 1 => ":'/(x|q|token|mode|case)/'".to_string(),
             "ARGS_GET" => format!(":{arg_key}"),
@@ -97,13 +177,14 @@ impl Derivation<'_> {
         for index in 0..length {
             self.visits.push("target_list_member");
             let variable = self.variable();
+            let modifier_count_allowed = Self::is_collection_variable(&variable);
             let modifier = self.alternative(
                 if index == 0 {
                     "variables_may_be_quoted_initial_modifier"
                 } else {
                     "variables_may_be_quoted_pipe_modifier"
                 },
-                3,
+                if modifier_count_allowed { 3 } else { 2 },
             );
             self.visits.push(match modifier {
                 0 => "target_modifier:plain",
@@ -117,6 +198,40 @@ impl Derivation<'_> {
             });
         }
         entries.join("|")
+    }
+
+    fn is_collection_variable(variable: &str) -> bool {
+        let root = variable
+            .trim_start_matches(['!', '&'])
+            .split(':')
+            .next()
+            .unwrap_or(variable);
+        matches!(
+            root,
+            "ARGS"
+                | "ARGS_GET"
+                | "ARGS_POST"
+                | "ARGS_NAMES"
+                | "ARGS_GET_NAMES"
+                | "ARGS_POST_NAMES"
+                | "FILES"
+                | "FILES_NAMES"
+                | "FILES_SIZES"
+                | "FILES_TMPNAMES"
+                | "GEO"
+                | "GLOBAL"
+                | "MATCHED_VARS"
+                | "MATCHED_VARS_NAMES"
+                | "MULTIPART_PART_HEADERS"
+                | "REQUEST_COOKIES"
+                | "REQUEST_COOKIES_NAMES"
+                | "REQUEST_HEADERS"
+                | "REQUEST_HEADERS_NAMES"
+                | "RESPONSE_HEADERS"
+                | "RESPONSE_HEADERS_NAMES"
+                | "SESSION"
+                | "TX"
+        )
     }
 
     fn rule(&mut self) -> (String, &'static str, String, String) {
@@ -770,6 +885,40 @@ mod tests {
         for index in (0..120).step_by(12) {
             let output = case(17, index, "grammar");
             assert!(output.contains("SecAction"));
+        }
+    }
+
+    #[test]
+    fn variable_terminal_sampler_covers_broad_reference_families() {
+        let mut seen = std::collections::BTreeSet::new();
+        for seed in 0..20_000 {
+            let mut rng = Rng(seed);
+            let mut derivation = Derivation {
+                rng: &mut rng,
+                visits: Vec::new(),
+            };
+            seen.insert(derivation.variable());
+        }
+        assert!(
+            seen.len() >= 80,
+            "sampled only {} variable terminals",
+            seen.len()
+        );
+        for required in [
+            "ARGS_POST:x",
+            "FILES_NAMES",
+            "MULTIPART_PART_HEADERS:Content-Type",
+            "REQUEST_BODY",
+            "REQBODY_ERROR",
+            "RESPONSE_STATUS",
+            "SESSION:juniper",
+            "TX:juniper",
+            "WEBAPPID",
+        ] {
+            assert!(
+                seen.contains(required),
+                "unreached variable terminal: {required}"
+            );
         }
     }
 
