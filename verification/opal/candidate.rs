@@ -58,7 +58,7 @@ fn run(v: &Value) -> Value {
         let mut samples=Vec::new();
         for (index,phase) in [Phase::Connection,Phase::Uri,Phase::RequestHeaders,Phase::RequestBody,Phase::ResponseHeaders,Phase::ResponseBody,Phase::Logging].into_iter().enumerate() {
             match t.process_phase(phase) { Ok(())=>returns.push(1), Err(e)=>{error=Some(e.to_string());returns.push(-1);break;} }
-            if [0,1,2,3,4,6].contains(&index) {
+            if [0,1,2,3,4,5].contains(&index) {
                 let state=t.state();
                 let mut sample=serde_json::Map::new();
                 for probe in &probes {
