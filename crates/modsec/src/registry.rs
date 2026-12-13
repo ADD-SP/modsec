@@ -84,7 +84,7 @@ impl RegistryBuilder {
         name: impl Into<String>,
         factory: impl TransformationFactory + 'static,
     ) -> Result<&mut Self, RegistryError> {
-        let name = name.into();
+        let name = name.into().to_ascii_lowercase();
         Self::validate(&self.transformations, ExtensionKind::Transformation, &name)?;
         self.transformations.insert(name, Arc::new(factory));
         Ok(self)
@@ -147,9 +147,11 @@ impl Registry {
     pub fn operator(&self, name: &str) -> Option<&dyn OperatorFactory> {
         self.operators.get(name).map(Arc::as_ref)
     }
-    /// Finds a transformation factory by exact registered name.
+    /// Finds a transformation using the case-insensitive SecLang spelling.
     pub fn transformation(&self, name: &str) -> Option<&dyn TransformationFactory> {
-        self.transformations.get(name).map(Arc::as_ref)
+        self.transformations
+            .get(&name.to_ascii_lowercase())
+            .map(Arc::as_ref)
     }
     /// Finds an action factory by exact registered name.
     pub fn action(&self, name: &str) -> Option<&dyn ActionFactory> {
@@ -162,6 +164,9 @@ impl Registry {
     /// Finds an observer by exact registered name.
     pub fn observer(&self, name: &str) -> Option<&dyn Observer> {
         self.observers.get(name).map(Arc::as_ref)
+    }
+    pub(crate) fn observers(&self) -> impl Iterator<Item = &dyn Observer> {
+        self.observers.values().map(Arc::as_ref)
     }
     /// Returns the number of registered items in a category.
     pub fn count(&self, kind: ExtensionKind) -> usize {

@@ -76,7 +76,25 @@ pub trait Rule {
 /// while full-chain actions are invoked only after the entire suffix matches.
 pub trait Runtime<R: Rule> {
     /// Resolve all included target values in their semantic enumeration order.
-    fn candidates(&mut self, rule: &R) -> Vec<Candidate>;
+    fn candidates(&mut self, rule: &R) -> crate::error::Result<Vec<Candidate>>;
+    /// Transform with the current transaction context, propagating extension errors.
+    fn transform(
+        &mut self,
+        rule: &R,
+        index: usize,
+        value: &mut Vec<u8>,
+    ) -> crate::error::Result<()> {
+        rule.transform(index, value);
+        Ok(())
+    }
+    /// Evaluate a candidate using transaction-local data.
+    fn evaluate(&mut self, rule: &R, value: &[u8]) -> crate::error::Result<MatchResult> {
+        Ok(rule.evaluate(value))
+    }
+    /// Consume an action-requested skip before the next entry.
+    fn take_skip(&mut self) -> usize {
+        0
+    }
     /// Execute an action scheduled before any target/operator attempt.
     fn before_attempt(&mut self, rule: &R);
     /// Record a matching candidate, including captures and per-candidate actions.
@@ -88,7 +106,7 @@ pub trait Runtime<R: Rule> {
         result: MatchResult,
     );
     /// Execute full-match actions for one chain link during suffix unwind.
-    fn link_matched(&mut self, rule: &R);
+    fn link_matched(&mut self, rule: &R) -> crate::error::Result<()>;
     /// Apply effects visible as soon as this chain link matches.
     fn parent_matched(&mut self, _rule: &R) {}
     /// Notify observers of a rule result.
@@ -136,48 +154,75 @@ pub fn execute_phase<R: Rule, C: Runtime<R>>(
     plan: PhasePlan<'_, R>,
     runtime: &mut C,
     cursor: &mut Cursor,
-) {
-    let mut skip_until: Option<Vec<u8>> = None;
+) -> crate::error::Result<()> {
+    // A marker points *between* rules. Ordinals in other phases may
+    // intervene between it and the next executable rule in this phase.
+    let mut resume_at = 0;
     for &index in plan.entries {
+        if index < resume_at {
+            continue;
+        }
         let Some(rule) = plan.rules.get(index) else {
             continue;
         };
-        if let Some(marker) = skip_until.as_deref() {
-            if plan
-                .markers
-                .iter()
-                .any(|(name, rule_index)| name.as_slice() == marker && *rule_index == index)
-            {
-                skip_until = None;
-            }
-            continue;
-        }
-        if plan
-            .markers
-            .iter()
-            .any(|(_, rule_index)| *rule_index == index)
-        {
-            continue;
-        }
         if cursor.remaining_skip > 0 {
             cursor.remaining_skip -= 1;
             continue;
         }
-        let matched = evaluate_chain(index, plan.rules, runtime);
+        let matched = evaluate_chain(index, plan.rules, runtime)?;
         runtime.observed(rule.identity(), matched);
-        if matched && let Some(marker) = runtime.take_skip_after(rule) {
-            skip_until = Some(marker);
+        if matched {
+            cursor.skip(runtime.take_skip());
+            if let Some(marker) = runtime.take_skip_after(rule) {
+                resume_at = plan
+                    .markers
+                    .iter()
+                    .find(|(name, position)| *position > index && *name == marker)
+                    .map_or(usize::MAX, |(_, position)| *position);
+            }
         }
         if runtime.should_stop() {
             break;
         }
     }
+    Ok(())
 }
 
-fn evaluate_chain<R: Rule, C: Runtime<R>>(index: usize, rules: &[R], runtime: &mut C) -> bool {
-    let Some(rule) = rules.get(index) else {
-        return false;
-    };
+fn evaluate_chain<R: Rule, C: Runtime<R>>(
+    index: usize,
+    rules: &[R],
+    runtime: &mut C,
+) -> crate::error::Result<bool> {
+    // Only forward edges are valid. Keep the unwind stack on the heap so
+    // the length of an externally supplied rule chain is not a stack bound.
+    let mut stack = vec![(index, false)];
+    while let Some((i, unwind)) = stack.pop() {
+        let Some(rule) = rules.get(i) else {
+            return Ok(false);
+        };
+        if unwind {
+            runtime.link_matched(rule)?;
+            continue;
+        }
+        if !evaluate_link(rule, runtime)? {
+            return Ok(false);
+        }
+        runtime.parent_matched(rule);
+        if rule.expects_chain() && rule.children().is_empty() {
+            return Ok(false);
+        }
+        stack.push((i, true));
+        for child in rule.children().iter().rev() {
+            if *child <= i {
+                return Ok(false);
+            }
+            stack.push((*child, false));
+        }
+    }
+    Ok(true)
+}
+
+fn evaluate_link<R: Rule, C: Runtime<R>>(rule: &R, runtime: &mut C) -> crate::error::Result<bool> {
     runtime.before_attempt(rule);
     let mut matched = rule.always();
     if rule.always() {
@@ -195,22 +240,22 @@ fn evaluate_chain<R: Rule, C: Runtime<R>>(index: usize, rules: &[R], runtime: &m
             },
         );
     }
-    for candidate in runtime.candidates(rule) {
+    for candidate in runtime.candidates(rule)? {
         let mut value = candidate.value.clone();
         let mut results = Vec::new();
         let original = value.clone();
         for transform_index in 0..rule.transform_count() {
             let old = value.clone();
-            rule.transform(transform_index, &mut value);
+            runtime.transform(rule, transform_index, &mut value)?;
             if rule.multi_match() && old != value {
                 if results.is_empty() {
-                    results.push((original.clone(), rule.evaluate(&original)));
+                    results.push((original.clone(), runtime.evaluate(rule, &original)?));
                 }
-                results.push((value.clone(), rule.evaluate(&value)));
+                results.push((value.clone(), runtime.evaluate(rule, &value)?));
             }
         }
         if !rule.multi_match() || results.is_empty() {
-            results.push((value.clone(), rule.evaluate(&value)));
+            results.push((value.clone(), runtime.evaluate(rule, &value)?));
         }
         for (tested, result) in results {
             let accepted = result.matched != rule.negated();
@@ -220,20 +265,7 @@ fn evaluate_chain<R: Rule, C: Runtime<R>>(index: usize, rules: &[R], runtime: &m
             }
         }
     }
-    if !matched {
-        return false;
-    }
-    runtime.parent_matched(rule);
-    if rule.expects_chain() && rule.children().is_empty() {
-        return false;
-    }
-    for &child in rule.children() {
-        if !evaluate_chain(child, rules, runtime) {
-            return false;
-        }
-    }
-    runtime.link_matched(rule);
-    true
+    Ok(matched)
 }
 
 #[cfg(test)]
@@ -288,8 +320,8 @@ mod tests {
         observed: Vec<(u64, bool)>,
     }
     impl Runtime<TestRule> for State {
-        fn candidates(&mut self, _: &TestRule) -> Vec<Candidate> {
-            self.candidates.clone()
+        fn candidates(&mut self, _: &TestRule) -> crate::error::Result<Vec<Candidate>> {
+            Ok(self.candidates.clone())
         }
         fn before_attempt(&mut self, rule: &TestRule) {
             self.effects.push(rule.id * 10);
@@ -297,8 +329,9 @@ mod tests {
         fn candidate_matched(&mut self, rule: &TestRule, _: &Candidate, _: &[u8], _: MatchResult) {
             self.effects.push(rule.id * 10 + 1);
         }
-        fn link_matched(&mut self, rule: &TestRule) {
+        fn link_matched(&mut self, rule: &TestRule) -> crate::error::Result<()> {
             self.effects.push(rule.id * 10 + 2);
+            Ok(())
         }
         fn observed(&mut self, id: u64, matched: bool) {
             self.observed.push((id, matched));
@@ -338,7 +371,7 @@ mod tests {
             ],
             ..State::default()
         };
-        assert!(!evaluate_chain(0, &rules, &mut state));
+        assert!(!evaluate_chain(0, &rules, &mut state).unwrap());
         assert_eq!(state.effects, [10, 11, 11, 20]);
     }
 
@@ -352,7 +385,7 @@ mod tests {
             }],
             ..State::default()
         };
-        assert!(evaluate_chain(0, &rules, &mut state));
+        assert!(evaluate_chain(0, &rules, &mut state).unwrap());
         assert_eq!(state.effects, [10, 11, 20, 21, 22, 12]);
     }
 
@@ -367,7 +400,7 @@ mod tests {
             }],
             ..State::default()
         };
-        assert!(evaluate_chain(0, &[negated], &mut state));
+        assert!(evaluate_chain(0, &[negated], &mut state).unwrap());
     }
 
     #[test]
@@ -381,7 +414,7 @@ mod tests {
             }],
             ..State::default()
         };
-        assert!(!evaluate_chain(0, &[chained], &mut state));
+        assert!(!evaluate_chain(0, &[chained], &mut state).unwrap());
         assert_eq!(state.effects, [70, 71]);
     }
 
@@ -411,8 +444,9 @@ mod tests {
             },
             &mut state,
             &mut cursor,
-        );
-        assert_eq!(state.observed, [(3, true)]);
+        )
+        .unwrap();
+        assert_eq!(state.observed, [(2, true), (3, true)]);
         assert_eq!(cursor.remaining(), 0);
     }
 }
