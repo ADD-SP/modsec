@@ -468,7 +468,7 @@ mod tests {
             seen.insert(action.to_string());
         }
         for required in [
-            "\"REQUEST_METHOD\"",
+            "REQUEST_METHOD",
             "@streq GET",
             "@rx ^/",
             "@contains hit",
@@ -478,7 +478,7 @@ mod tests {
             "t:lowercase",
             "t:urlDecode",
             "t:trim",
-            "pass",
+            "pass,log",
         ] {
             assert!(seen.contains(required), "unreached derivation: {required}");
         }
