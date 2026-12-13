@@ -30,7 +30,15 @@ impl<'de> Deserialize<'de> for YamlNode {
 impl YamlNode {
     fn as_seq(&self)->Option<&[YamlNode]> { if let Self::Sequence(a)=self {Some(a)} else {None} }
     fn get(&self, key:&str)->Option<&YamlNode> { match self { Self::Mapping(items)=>items.iter().find_map(|(k,v)| match k {Self::Scalar(Value::String(s)) if s==key=>Some(v),_=>None}), _=>None } }
-    fn value(&self)->Value { match self {Self::Scalar(v)=>v.clone(),Self::Sequence(a)=>Value::Array(a.iter().map(Self::value).collect()),Self::Mapping(m)=>{let mut out=serde_json::Map::new();for(k,v)in m {if let Self::Scalar(Value::String(k))=k {out.insert(k.clone(),v.value());}}Value::Object(out)}} }
+    fn value(&self)->Value { self.value_for(None) }
+    // Header maps are protocol lists, not JSON objects: preserve every entry
+    // and its source order before projecting the rest of YAML to JSON.
+    fn value_for(&self, field: Option<&str>)->Value { match self {
+        Self::Scalar(v)=>v.clone(),
+        Self::Sequence(a)=>Value::Array(a.iter().map(|v|v.value_for(None)).collect()),
+        Self::Mapping(m) if matches!(field,Some("headers"|"response_headers")) => Value::Array(m.iter().map(|(k,v)|json!([k.value(),v.value()])).collect()),
+        Self::Mapping(m)=>{let mut out=serde_json::Map::new();for(k,v)in m {if let Self::Scalar(Value::String(k))=k {out.insert(k.clone(),v.value_for(Some(k)));}}Value::Object(out)}
+    } }
 }
 
 fn bytes(v: &Value) -> Value {
@@ -366,6 +374,17 @@ mod tests {
         let names:Vec<_>=pairs.iter().filter_map(|(k,_)|if let YamlNode::Scalar(Value::String(s))=k{Some(s.as_str())}else{None}).collect();
         assert_eq!(names, ["User-Agent","Host","Accept"]);
         assert_eq!(pairs.len(), 3);
+    }
+    #[test]
+    fn yaml_header_conversion_preserves_duplicate_names_and_order() {
+        let yaml = "tests:\n  - stages:\n      - input:\n          headers:\n            X-Test: first\n            x-test: second\n";
+        let doc: YamlNode = YamlNode::deserialize(serde_yaml::Deserializer::from_str(yaml)).unwrap();
+        let converted = doc.value();
+        let headers = converted["tests"][0]["stages"][0]["input"]["headers"].clone();
+        assert_eq!(headers, json!([["X-Test", "first"], ["x-test", "second"]]));
+        assert_eq!(ordered_pairs(Some(&headers)).len(), 2);
+        assert_eq!(ordered_pairs(Some(&headers))[0][0], bytes(&json!("X-Test")));
+        assert_eq!(ordered_pairs(Some(&headers))[1][0], bytes(&json!("x-test")));
     }
     #[test]
     fn bytes_preserve_utf8_and_arbitrary_arrays() {
