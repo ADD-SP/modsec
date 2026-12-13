@@ -145,6 +145,8 @@ pub enum Phase {
     ResponseHeaders,
     /// Awaiting response body.
     ResponseBody,
+    /// Response body was supplied; ready to finalize.
+    ResponseBodySubmitted,
     /// Transaction has been finalized.
     Finished,
 }
@@ -265,16 +267,27 @@ impl<'input> Transaction<'input> {
         Ok(StageOutcome::Continue)
     }
 
-    /// Supplies response body bytes.
+    /// Supplies response body bytes once. Omitting this phase via [`Self::finish`]
+    /// represents an absent response body; an empty body is a submitted zero-byte body.
     pub fn response_body(&mut self, body: Body<'input>) -> Result<StageOutcome, TransactionError> {
         self.require(Phase::ResponseBody)?;
         self.response_body = Some(body);
+        self.phase = Phase::ResponseBodySubmitted;
         Ok(StageOutcome::Continue)
     }
 
-    /// Finalizes a transaction after all currently modeled input phases.
+    /// Finalizes after response headers, with an optional response body.
+    /// A response body may be omitted or submitted exactly once.
     pub fn finish(&mut self) -> Result<StageOutcome, TransactionError> {
-        self.require(Phase::ResponseBody)?;
+        if !matches!(
+            self.phase,
+            Phase::ResponseBody | Phase::ResponseBodySubmitted
+        ) {
+            return Err(TransactionError::InvalidTransition {
+                expected: Phase::ResponseBody,
+                actual: self.phase,
+            });
+        }
         self.phase = Phase::Finished;
         Ok(StageOutcome::Complete)
     }
@@ -354,6 +367,38 @@ mod tests {
             })
         );
         assert_eq!(transaction.phase(), Phase::Connection);
+    }
+
+    #[test]
+    fn response_body_is_optional_but_can_be_submitted_only_once() {
+        let mut absent = Transaction::new(Arc::new(RuleSet::new()), Metadata::default());
+        absent.connection(b"/").unwrap();
+        absent.request_headers(Headers::default()).unwrap();
+        absent.request_body(Body::borrowed(b"")).unwrap();
+        absent.response_headers(Headers::default()).unwrap();
+        assert_eq!(absent.finish(), Ok(StageOutcome::Complete));
+        assert_eq!(
+            absent.response_body(Body::borrowed(b"late")),
+            Err(TransactionError::InvalidTransition {
+                expected: Phase::ResponseBody,
+                actual: Phase::Finished,
+            })
+        );
+
+        let mut submitted = Transaction::new(Arc::new(RuleSet::new()), Metadata::default());
+        submitted.connection(b"/").unwrap();
+        submitted.request_headers(Headers::default()).unwrap();
+        submitted.request_body(Body::borrowed(b"")).unwrap();
+        submitted.response_headers(Headers::default()).unwrap();
+        submitted.response_body(Body::borrowed(b"first")).unwrap();
+        assert_eq!(
+            submitted.response_body(Body::borrowed(b"second")),
+            Err(TransactionError::InvalidTransition {
+                expected: Phase::ResponseBody,
+                actual: Phase::ResponseBodySubmitted,
+            })
+        );
+        assert_eq!(submitted.finish(), Ok(StageOutcome::Complete));
     }
 
     #[test]
