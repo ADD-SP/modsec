@@ -1,0 +1,44 @@
+import importlib.util
+import tempfile
+import unittest
+from pathlib import Path
+
+MODULE = Path(__file__).parents[1] / "report.py"
+spec = importlib.util.spec_from_file_location("coverage_report", MODULE)
+reporter = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(reporter)
+
+
+def file_entry(name, counts):
+    return {"filename": name, "segments": [[line, 1, count, True, True] for line, count in enumerate(counts, 1)]}
+
+
+class ReportTests(unittest.TestCase):
+    def test_aggregates_scopes_and_keeps_empty_unavailable(self):
+        fixture = {"data": [{"files": [
+            file_entry("/repo/crates/engine/src/engine.rs", [1, 0]),
+            file_entry("/repo/crates/parser/src/parser.rs", [2]),
+            file_entry("/repo/tools/verify/src/main.rs", [0, 0]),
+            file_entry("/repo/crates/ffi/src/lib.rs", [1]),
+            file_entry("/repo/unknown/src/lib.rs", [1]),
+        ]}]}
+        result = reporter.report(fixture)
+        scopes = result["scopes"]
+        self.assertEqual(scopes["core_rule_engine"]["percentage"], 50)
+        self.assertEqual(scopes["lexer_parser"]["percentage"], 100)
+        self.assertEqual(scopes["verification_tools"]["percentage"], 0)
+        self.assertEqual(scopes["operators_transformations_actions"]["status"], "unavailable")
+        self.assertEqual(scopes["overall"]["total_lines"], 6)
+        self.assertEqual(result["unclassified_sources"], ["/repo/unknown/src/lib.rs"])
+
+    def test_detects_sources_missing_from_export(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            (root / "present.rs").write_text("")
+            (root / "missing.rs").write_text("")
+            result = reporter.report({"data": [{"files": [file_entry(str(root / "present.rs"), [1])]}]}, root)
+            self.assertEqual(result["missing_sources"], [str(root / "missing.rs")])
+
+
+if __name__ == "__main__":
+    unittest.main()
