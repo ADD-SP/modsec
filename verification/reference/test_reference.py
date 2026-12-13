@@ -1,5 +1,6 @@
 import json
 import pathlib
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -73,6 +74,34 @@ while True:
             self.assertEqual(records[1]["diagnostic"], "bad rule")
             self.assertTrue(records[2]["timed_out"])
             self.assertEqual(records[3]["returncode"], 0)
+
+    def test_compiled_worker_continues_after_malformed_batch_record(self):
+        compiler = shutil.which("g++")
+        pkg_config = shutil.which("pkg-config")
+        if not compiler or not pkg_config:
+            self.skipTest("g++ and pkg-config are required for native worker test")
+        flags = subprocess.run([pkg_config, "--cflags", "--libs", "modsecurity"],
+                               capture_output=True, text=True)
+        if flags.returncode:
+            self.skipTest("libmodsecurity development package is unavailable")
+        with tempfile.TemporaryDirectory() as td:
+            binary = pathlib.Path(td) / "worker"
+            built = subprocess.run([compiler, "-std=c++17", str(HERE / "persistent_load.cpp"),
+                                   "-o", str(binary), *flags.stdout.split()],
+                                  capture_output=True, text=True)
+            self.assertEqual(built.returncode, 0, built.stderr)
+            cases = [
+                {"id": "before", "rules": "SecRuleEngine On"},
+                {"id": "malformed"},
+                {"id": "after", "rules": "SecRuleEngine On"},
+            ]
+            p = subprocess.run([sys.executable, str(HERE / "batch_load.py"), "--worker", str(binary)],
+                               input="".join(json.dumps(x) + "\n" for x in cases),
+                               capture_output=True, text=True, check=True)
+            records = [json.loads(line) for line in p.stdout.splitlines()]
+            self.assertEqual([r.get("id") for r in records], ["before", None, "after"])
+            self.assertIn("adapter_error", records[1])
+            self.assertEqual([records[0]["returncode"], records[2]["returncode"]], [0, 0])
 
     def test_environment_archive_fingerprint(self):
         import environment

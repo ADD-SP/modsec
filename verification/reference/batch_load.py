@@ -84,12 +84,17 @@ class PersistentWorker:
                     "timed_out": True, "timeout_seconds": timeout}
 
 
-def run_case(case, executable, timeout=DEFAULT_TIMEOUT_SECONDS):
+def validate_case(case):
+    """Validate a single input record before either adapter receives it."""
     if not isinstance(case, dict) or not isinstance(case.get("id"), str) or not case["id"]:
         raise ValueError("each JSONL record requires a nonempty string id")
-    rules = case.get("rules")
-    if not isinstance(rules, str):
+    if not isinstance(case.get("rules"), str):
         raise ValueError("each JSONL record requires rules as a string")
+
+
+def run_case(case, executable, timeout=DEFAULT_TIMEOUT_SECONDS):
+    validate_case(case)
+    rules = case["rules"]
     # Never accept caller-selected paths, arguments, or configurations.
     with tempfile.TemporaryDirectory(prefix="modsec-reference-case-") as temp:
         rule_file = pathlib.Path(temp) / "fixture.conf"
@@ -127,6 +132,7 @@ def main():
             continue
         try:
             case = json.loads(line)
+            validate_case(case)
             result = worker.run(case, args.timeout) if worker else run_case(case, args.executable, args.timeout)
         except (json.JSONDecodeError, ValueError) as error:
             result = {"id": None, "input_line": line_number, "adapter_error": str(error)}
