@@ -33,7 +33,18 @@ pub enum TokenKind {
     Quoted,
     Whitespace,
     Newline,
+    /// Backslash followed by LF or CRLF; unlike `Newline`, this does not end a logical line.
+    Continuation,
     Comment,
+}
+
+/// Logical scanner context associated with a token.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum LexContext {
+    /// The next atom, if any, is a directive name.
+    Directive,
+    /// The directive name has been consumed; subsequent atoms are arguments.
+    Arguments,
 }
 
 /// One borrowed token and its exact byte span.
@@ -45,6 +56,8 @@ pub struct Token<'a> {
     pub bytes: &'a [u8],
     /// Half-open byte range of `bytes` in the original source.
     pub span: Span,
+    /// Logical context at the start of this token, including trivia.
+    pub context: LexContext,
 }
 
 /// Structured lexical error.
@@ -56,7 +69,9 @@ pub enum LexErrorKind {
 /// Error with source location; input is never decoded as UTF-8.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct LexError {
+    /// Classification of the lexical failure.
     pub kind: LexErrorKind,
+    /// Half-open source range consumed before the failure was detected.
     pub span: Span,
 }
 
@@ -76,6 +91,7 @@ pub struct Lexer<'a> {
     input: &'a [u8],
     cursor: usize,
     first_word: bool,
+    context: LexContext,
 }
 
 impl<'a> Lexer<'a> {
@@ -85,6 +101,7 @@ impl<'a> Lexer<'a> {
             input,
             cursor: 0,
             first_word: true,
+            context: LexContext::Directive,
         }
     }
     fn token(&self, start: usize, end: usize, kind: TokenKind) -> Token<'a> {
@@ -92,6 +109,7 @@ impl<'a> Lexer<'a> {
             kind,
             bytes: &self.input[start..end],
             span: Span { start, end },
+            context: self.context,
         }
     }
 }
@@ -107,7 +125,16 @@ impl<'a> Iterator for Lexer<'a> {
                 self.cursor += 1;
             }
             self.first_word = true;
+            self.context = LexContext::Directive;
             return Some(Ok(self.token(start, self.cursor, TokenKind::Newline)));
+        }
+        if b == b'\\' && matches!(self.input.get(start + 1), Some(b'\n')) {
+            self.cursor += 2;
+            return Some(Ok(self.token(start, self.cursor, TokenKind::Continuation)));
+        }
+        if b == b'\\' && self.input.get(start + 1..start + 3) == Some(b"\r\n") {
+            self.cursor += 3;
+            return Some(Ok(self.token(start, self.cursor, TokenKind::Continuation)));
         }
         if b == b' ' || b == b'\t' {
             while matches!(self.input.get(self.cursor), Some(b' ' | b'\t')) {
@@ -156,14 +183,6 @@ impl<'a> Iterator for Lexer<'a> {
             }));
         }
         while let Some(&c) = self.input.get(self.cursor) {
-            if c == b'\\' && matches!(self.input.get(self.cursor + 1), Some(b'\n')) {
-                self.cursor += 2;
-                continue;
-            }
-            if c == b'\\' && self.input.get(self.cursor + 1..self.cursor + 3) == Some(b"\r\n") {
-                self.cursor += 3;
-                continue;
-            }
             if matches!(c, b' ' | b'\t' | b'\r' | b'\n' | b'"' | b'#') {
                 break;
             }
@@ -179,7 +198,11 @@ impl<'a> Iterator for Lexer<'a> {
         } else {
             TokenKind::Word
         };
-        Some(Ok(self.token(start, self.cursor, kind)))
+        let token = self.token(start, self.cursor, kind);
+        if kind == TokenKind::Directive {
+            self.context = LexContext::Arguments;
+        }
+        Some(Ok(token))
     }
 }
 
@@ -243,5 +266,25 @@ mod tests {
             .collect::<Result<Vec<_>, _>>()
             .unwrap();
         assert_eq!(even_slashes[0].bytes, b"\"a\\\\\"");
+    }
+
+    #[test]
+    fn continuation_and_physical_newline_have_distinct_context_transitions() {
+        let tokens: Vec<_> = Lexer::new(b"SecRule  \\\r\nARGS x\nSecAction")
+            .collect::<Result<_, _>>()
+            .unwrap();
+        assert_eq!(tokens[0].kind, TokenKind::Directive);
+        assert_eq!(tokens[0].context, LexContext::Directive);
+        assert_eq!(tokens[1].context, LexContext::Arguments);
+        assert_eq!(tokens[2].kind, TokenKind::Continuation);
+        assert_eq!(tokens[2].bytes, b"\\\r\n");
+        assert_eq!(tokens[2].context, LexContext::Arguments);
+        assert!(tokens.iter().any(|token| token.kind == TokenKind::Newline));
+        let next = tokens
+            .iter()
+            .find(|token| token.bytes == b"SecAction")
+            .unwrap();
+        assert_eq!(next.kind, TokenKind::Directive);
+        assert_eq!(next.context, LexContext::Directive);
     }
 }
