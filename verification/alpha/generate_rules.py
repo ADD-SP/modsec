@@ -13,6 +13,7 @@ import json
 import random
 import sys
 from dataclasses import asdict, dataclass
+from collections.abc import Iterator
 
 
 VARIABLES = ("REQUEST_METHOD", "REQUEST_URI", "ARGS", "ARGS_NAMES", "REQUEST_HEADERS:Host", "REMOTE_ADDR")
@@ -76,15 +77,19 @@ def mutate_rule(rng: random.Random, rule: str) -> str:
     return rng.choice(choices)(rule)
 
 
-def generate(seed: int, count: int, mode: str) -> list[Case]:
+def iter_cases(seed: int, count: int, mode: str) -> Iterator[Case]:
+    """Yield a deterministic batch one case at a time with constant batch memory."""
     rng = random.Random(seed)
-    cases: list[Case] = []
     for index in range(count):
         rule = combination_rule(index) if mode == "combinations" else valid_rule(rng, index)
         if mode == "mutations":
             rule = mutate_rule(rng, rule)
-        cases.append(Case(index=index, mode=mode, rule=rule))
-    return cases
+        yield Case(index=index, mode=mode, rule=rule)
+
+
+def generate(seed: int, count: int, mode: str) -> list[Case]:
+    """Materialize a batch for small programmatic use; CLI output is streamed."""
+    return list(iter_cases(seed, count, mode))
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -96,8 +101,7 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     if args.count < 0:
         parser.error("--count must be non-negative")
-    cases = generate(args.seed, args.count, args.mode)
-    for case in cases:
+    for case in iter_cases(args.seed, args.count, args.mode):
         print(json.dumps(asdict(case), ensure_ascii=False, sort_keys=True) if args.format == "jsonl" else case.rule)
     return 0
 
