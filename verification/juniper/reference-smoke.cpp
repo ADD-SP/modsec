@@ -18,7 +18,7 @@ int main() {
     assert(rules.loadFromUri(path.c_str()) >= 0);
     modsecurity::Transaction tx(&engine, &rules, nullptr);
     assert(tx.processConnection("127.0.0.1", 12345, "127.0.0.1", 80) == 1);
-    assert(tx.processURI("/", "HTTP/1.1", "1.1") == 1);
+    assert(tx.processURI("/", "GET", "1.1") == 1);
     assert(tx.addRequestHeader("Host", "localhost") == 1);
     assert(tx.processRequestHeaders() == 1);
     modsecurity::ModSecurityIntervention intervention{};
@@ -28,8 +28,7 @@ int main() {
     modsecurity::RulesSet rejected;
     {
         std::ofstream out(path);
-        out << "SecRule REQUEST_METHOD \"@notARealOperator x\" "
-            << "\"id:190002,phase:1,pass,log\"\n";
+        out << "SecDefinitelyNotARealDirective On\n";
     }
     assert(rejected.loadFromUri(path.c_str()) < 0);
 }
