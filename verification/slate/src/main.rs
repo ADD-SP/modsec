@@ -104,6 +104,25 @@ fn canonical_probe_value(value: Option<&Value>) -> Value {
     }
 }
 
+/// ModSecurity's public log callback embeds its unique transaction ID in a
+/// prose message, while the candidate exposes the rule message itself. Keep
+/// the semantic rule message when the public callback supplies `[msg "…"]`;
+/// retain the full raw callback separately in evidence.
+fn semantic_log_message(value: Option<&Value>) -> Value {
+    let Some(Value::String(message)) = value else {
+        return value.cloned().unwrap_or(Value::Null);
+    };
+    let marker = "[msg \"";
+    let Some(start) = message.rfind(marker).map(|i| i + marker.len()) else {
+        return Value::String(message.clone());
+    };
+    let tail = &message[start..];
+    let Some(end) = tail.find("\"]") else {
+        return Value::String(message.clone());
+    };
+    Value::String(tail[..end].to_owned())
+}
+
 /// Project the two adapter wire schemas onto their currently shared semantic
 /// observations. Phase return codes are retained on the reference side only in
 /// raw evidence; the candidate API exposes success/error rather than integers.
@@ -166,7 +185,7 @@ fn comparable_view(value: &Value) -> Value {
                     // evidence; this projection is intentionally incomplete.
                     json!({
                         "rule": log.get("rule_id").or_else(|| log.get("rule")),
-                        "message": log.get("message")
+                        "message": semantic_log_message(log.get("message"))
                     })
                 })
                 .collect();
@@ -683,6 +702,15 @@ mod tests {
         assert!(rule.contains("/logs/0/message"));
         assert!(rule.contains("class="));
         assert_ne!(phase, rule);
+    }
+
+    #[test]
+    fn projects_reference_log_message_without_transaction_id_chatter() {
+        let reference = json!({"load":"accept","reason":"","transactions":[{"logs":[{"rule_id":7,"message":"ModSecurity: Warning [id \"7\"] [msg \"blocked\"] [unique_id \"tx-a\"]"}]}]});
+        let reference_again = json!({"load":"accept","reason":"","transactions":[{"logs":[{"rule_id":7,"message":"ModSecurity: Warning [id \"7\"] [msg \"blocked\"] [unique_id \"tx-b\"]"}]}]});
+        assert_eq!(comparable_view(&reference), comparable_view(&reference_again));
+        let changed = json!({"load":"accept","reason":"","transactions":[{"logs":[{"rule_id":7,"message":"ModSecurity: Warning [id \"7\"] [msg \"denied\"] [unique_id \"tx-b\"]"}]}]});
+        assert_ne!(comparable_view(&reference), comparable_view(&changed));
     }
 
     #[test]
