@@ -298,8 +298,6 @@ fn case(seed: u64, n: u64, mode: &str) -> String {
                 3 => format!("{target}|REQUEST_METHOD"),
                 _ => target.to_string(),
             }
-        } else if mode == "grammar" {
-            var.clone()
         } else {
             target.to_string()
         };
