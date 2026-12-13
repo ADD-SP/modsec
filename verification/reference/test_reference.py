@@ -40,7 +40,7 @@ class ReferenceAdapterTests(unittest.TestCase):
                                 "--executable", str(fake)], input=data, capture_output=True,
                                text=True, check=True)
             records = [json.loads(line) for line in p.stdout.splitlines()]
-            self.assertTrue(records[0]["timed_out"])
+            self.assertTrue(records[0].get("timed_out"), records[0])
             self.assertEqual(records[0]["stdout"], "hang\n")
             self.assertEqual(records[1]["stdout"], "ok\n")
             self.assertEqual(len(records), 2)
@@ -54,7 +54,7 @@ delay=0
 def field():
  n=int(sys.stdin.buffer.readline()); return sys.stdin.buffer.read(n)
 def out(value):
- b=value.encode(); sys.stdout.buffer.write(str(len(b)).encode()+b'\\n'+b); sys.stdout.buffer.flush()
+ b=value.encode(); sys.stdout.buffer.write(str(len(b)).encode()+b'\n'+b); sys.stdout.buffer.flush()
 while True:
  try: ident=field(); rules=field()
  except Exception: break
@@ -84,7 +84,7 @@ import sys
 def field():
  n=int(sys.stdin.buffer.readline()); return sys.stdin.buffer.read(n)
 def out(value):
- b=value.encode(); sys.stdout.buffer.write(str(len(b)).encode()+b'\\n'+b); sys.stdout.buffer.flush()
+ b=value.encode(); sys.stdout.buffer.write(str(len(b)).encode()+b'\n'+b); sys.stdout.buffer.flush()
 while True:
  try: ident=field(); rules=field()
  except Exception: break
@@ -107,7 +107,7 @@ import sys
 def field():
  n=int(sys.stdin.buffer.readline()); return sys.stdin.buffer.read(n)
 def out(value):
- b=value.encode(); sys.stdout.buffer.write(str(len(b)).encode()+b'\\n'+b); sys.stdout.buffer.flush()
+ b=value.encode(); sys.stdout.buffer.write(str(len(b)).encode()+b'\n'+b); sys.stdout.buffer.flush()
 while True:
  try: ident=field(); rules=field()
  except Exception: break
@@ -130,7 +130,7 @@ import sys,time
 def field():
  n=int(sys.stdin.buffer.readline()); return sys.stdin.buffer.read(n)
 def out(value):
- b=value.encode(); sys.stdout.buffer.write(str(len(b)).encode()+b'\\n'+b); sys.stdout.buffer.flush(); time.sleep(delay)
+ b=value.encode(); sys.stdout.buffer.write(str(len(b)).encode()+b'\n'+b); sys.stdout.buffer.flush(); time.sleep(delay)
 while True:
  try: ident=field(); rules=field()
  except Exception: break
@@ -144,7 +144,7 @@ while True:
                                input="".join(json.dumps(x) + "\n" for x in cases),
                                capture_output=True, text=True, timeout=5, check=True)
             records = [json.loads(line) for line in p.stdout.splitlines()]
-            self.assertTrue(records[0]["timed_out"])
+            self.assertTrue(records[0].get("timed_out"), records[0])
             self.assertEqual(records[1]["returncode"], 0)
 
     def test_persistent_worker_blocked_request_write_times_out_and_recovers(self):
@@ -175,7 +175,7 @@ while True:
                                capture_output=True, text=True, timeout=5, check=True)
             records = [json.loads(line) for line in p.stdout.splitlines()]
             self.assertEqual(len(records), 2)
-            self.assertTrue(records[0]["timed_out"])
+            self.assertTrue(records[0].get("timed_out"), records[0])
             self.assertEqual(records[1]["returncode"], 0)
 
     def test_compiled_worker_continues_after_malformed_batch_record(self):
