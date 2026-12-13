@@ -80,24 +80,35 @@ impl RuleNode {
     fn render(&self) -> String {
         match self {
             Self::Leaf(s) => s.clone(),
-            Self::Chain(head, child) => format!("{head},chain\n {}", child.render()),
+            Self::Chain(head, child) => {
+                let chained = head.rfind('"').map_or_else(
+                    || format!("{head},chain"),
+                    |end| format!("{},chain{}", &head[..end], &head[end..]),
+                );
+                format!("{chained}\n {}", child.render())
+            }
             Self::Sequence(a, b) => format!("{}\n{}", a.render(), b.render()),
         }
     }
 }
 fn recursive_parent(index: u64, id: u64) -> String {
     let levels = 1 + (index % 4) as usize;
-    let mut node = RuleNode::Leaf(format!(
-        "SecRule REQUEST_METHOD \"@streq GET\" \"id:{id},phase:1,pass,log\""
-    ));
+    let mut node = RuleNode::Leaf(
+        "SecRule REQUEST_URI \"@contains fjord\" \"t:none,setvar:tx.depth=+1\"".to_owned(),
+    );
     for level in 0..levels {
-        let child = RuleNode::Leaf(
-            "SecRule REQUEST_URI \"@contains fjord\" \"t:none,setvar:tx.depth=+1\"".to_owned(),
-        );
         node = if (index >> level) & 1 == 0 {
-            RuleNode::Chain(node.render(), Box::new(child))
+            RuleNode::Chain(
+                format!("SecRule REQUEST_METHOD \"@streq GET\" \"id:{id},phase:1,pass,log\""),
+                Box::new(node),
+            )
         } else {
-            RuleNode::Sequence(Box::new(node), Box::new(child))
+            RuleNode::Sequence(
+                Box::new(RuleNode::Leaf(format!(
+                    "SecRule REQUEST_METHOD \"@streq GET\" \"id:{id},phase:1,pass,log\""
+                ))),
+                Box::new(node),
+            )
         };
     }
     node.render()
