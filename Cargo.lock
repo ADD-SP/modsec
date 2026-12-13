@@ -3,5 +3,9 @@
 version = 4
 
 [[package]]
+name = "modsec-core"
+version = "0.1.0"
+
+[[package]]
 name = "modsec-syntax"
 version = "0.1.0"

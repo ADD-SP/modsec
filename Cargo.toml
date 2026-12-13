@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["crates/modsec-syntax"]
+members = ["crates/modsec-syntax", "crates/modsec-core"]
 exclude = ["verification", "tools"]
 
 [workspace.package]
