@@ -38,6 +38,13 @@ fn case(seed: u64, n: u64, mode: &str) -> String {
         "QUERY_STRING",
         "RESPONSE_STATUS",
         "RESPONSE_HEADERS",
+        "REQUEST_COOKIES",
+        "REQUEST_COOKIES_NAMES",
+        "FILES_NAMES",
+        "ARGS_GET",
+        "ARGS_POST",
+        "TIME",
+        "TX:juniper",
     ];
     let ops = [
         "@streq GET",
@@ -51,6 +58,10 @@ fn case(seed: u64, n: u64, mode: &str) -> String {
         "@within GET POST",
         "@validateByteRange 0-255",
         "@unconditionalMatch",
+        "@pm hit needle",
+        "@streq POST",
+        "@containsWord needle",
+        "@within GET POST HEAD",
     ];
     let transforms = [
         "t:none",
@@ -65,6 +76,10 @@ fn case(seed: u64, n: u64, mode: &str) -> String {
         "t:removeNulls",
         "t:hexEncode",
         "t:htmlEntityDecode",
+        "t:base64Decode",
+        "t:base64Encode",
+        "t:sha256",
+        "t:replaceNulls",
     ];
     let actions = [
         "pass,log",
@@ -76,6 +91,10 @@ fn case(seed: u64, n: u64, mode: &str) -> String {
         "capture,pass,log",
         "pass,nolog",
         "ctl:ruleEngine=Off,pass",
+        "setvar:tx.juniper=+1,setenv:juniper=hit,pass",
+        "expirevar:tx.juniper=60,pass,log",
+        "allow,log",
+        "redirect:/juniper,log",
     ];
     let mut rules = String::from("SecRuleEngine On\nSecRequestBodyAccess On\n");
     let (var, op, tr, act) = match mode {
@@ -100,6 +119,38 @@ fn case(seed: u64, n: u64, mode: &str) -> String {
                 "deny,status:403,log",
                 "setvar:tx.juniper=+1,pass",
             ][n as usize % 4],
+        ),
+        "grammar" => (
+            [
+                "REQUEST_METHOD",
+                "REQUEST_URI",
+                "ARGS",
+                "REQUEST_HEADERS:User-Agent",
+                "REQUEST_COOKIES",
+                "REQUEST_BODY",
+                "RESPONSE_STATUS",
+            ][rng.pick(7)],
+            [
+                "@streq GET",
+                "@rx ^/",
+                "@contains hit",
+                "@eq 200",
+                "@within GET POST",
+                "@unconditionalMatch",
+            ][rng.pick(6)],
+            [
+                "t:none",
+                "t:lowercase",
+                "t:urlDecode",
+                "t:trim",
+                "t:removeNulls",
+            ][rng.pick(5)],
+            [
+                "pass,log",
+                "setvar:tx.juniper=+1,pass",
+                "deny,status:403,log",
+                "capture,pass,log",
+            ][rng.pick(4)],
         ),
         _ => (
             vars[rng.pick(vars.len())],
