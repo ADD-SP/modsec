@@ -120,38 +120,81 @@ fn case(seed: u64, n: u64, mode: &str) -> String {
                 "setvar:tx.juniper=+1,pass",
             ][n as usize % 4],
         ),
-        "grammar" => (
-            [
-                "REQUEST_METHOD",
-                "REQUEST_URI",
-                "ARGS",
-                "REQUEST_HEADERS:User-Agent",
-                "REQUEST_COOKIES",
-                "REQUEST_BODY",
-                "RESPONSE_STATUS",
-            ][rng.pick(7)],
-            [
-                "@streq GET",
-                "@rx ^/",
-                "@contains hit",
-                "@eq 200",
-                "@within GET POST",
-                "@unconditionalMatch",
-            ][rng.pick(6)],
-            [
-                "t:none",
-                "t:lowercase",
-                "t:urlDecode",
-                "t:trim",
-                "t:removeNulls",
-            ][rng.pick(5)],
-            [
-                "pass,log",
-                "setvar:tx.juniper=+1,pass",
-                "deny,status:403,log",
-                "capture,pass,log",
-            ][rng.pick(4)],
-        ),
+        "grammar" => {
+            // Cycle through syntactic production families before randomizing
+            // choices within each family: cardinality and coverage don't
+            // depend on a lucky seed.
+            match n % 6 {
+                0 => (
+                    [
+                        "REQUEST_METHOD",
+                        "REQUEST_URI",
+                        "ARGS",
+                        "REQUEST_HEADERS:User-Agent",
+                        "REQUEST_COOKIES",
+                        "REQUEST_BODY",
+                        "RESPONSE_STATUS",
+                    ][rng.pick(7)],
+                    ["@streq GET", "@rx ^/", "@contains hit"][rng.pick(3)],
+                    ["t:none", "t:lowercase", "t:urlDecode"][rng.pick(3)],
+                    ["pass,log", "deny,status:403,log"][rng.pick(2)],
+                ),
+                1 => (
+                    "REQUEST_METHOD",
+                    "@within GET POST HEAD",
+                    "t:none",
+                    "pass,log",
+                ),
+                2 => (
+                    "ARGS",
+                    "@contains hit",
+                    "t:trim",
+                    "setvar:tx.juniper=+1,pass",
+                ),
+                3 => (
+                    "REQUEST_URI",
+                    "@beginsWith /",
+                    "t:lowercase",
+                    "capture,pass,log",
+                ),
+                4 => (
+                    "REQUEST_HEADERS:User-Agent",
+                    "@streq Juniper",
+                    "t:none",
+                    "pass,nolog",
+                ),
+                _ => (
+                    "REQUEST_BODY",
+                    "@contains needle",
+                    "t:removeNulls",
+                    "deny,status:403,log",
+                ),
+            }
+        }
+        "mutation" => {
+            // Start with a valid parent rule, then mutate one grammar token.
+            let (v, o, t, a) = (
+                [
+                    "REQUEST_METHOD",
+                    "REQUEST_URI",
+                    "ARGS",
+                    "REQUEST_HEADERS:User-Agent",
+                ][rng.pick(4)],
+                ["@streq GET", "@contains hit", "@rx ^/"][rng.pick(3)],
+                ["t:none", "t:lowercase", "t:trim"][rng.pick(3)],
+                [
+                    "pass,log",
+                    "setvar:tx.juniper=+1,pass",
+                    "deny,status:403,log",
+                ][rng.pick(3)],
+            );
+            match n % 4 {
+                0 => (v, "@notAnOperator hit", t, a),
+                1 => (v, o, t, "invalidAction,pass"),
+                2 => ("REQUEST_METHOD\"BROKEN", o, t, a),
+                _ => (v, o, "t:notATransform", a),
+            }
+        }
         _ => (
             vars[rng.pick(vars.len())],
             ops[rng.pick(ops.len())],
@@ -160,14 +203,11 @@ fn case(seed: u64, n: u64, mode: &str) -> String {
         ),
     };
     let id = format!("j-{seed:016x}-{n:016x}");
-    let transactions = if mode == "mutation" && n.is_multiple_of(7) {
-        let malformed = [
-            "SecRule REQUEST_METHOD \"@streq GET\" \"id:broken,phase:1,pass\n",
-            "SecRule REQUEST_METHOD \"@unknownOperator x\" \"id:100001,phase:1,pass\"\n",
-            "SecRule REQUEST_METHOD \"@streq GET\" \"id:100001,phase:9,pass\"\n",
-            "SecRule REQUEST_METHOD \"@streq GET\" \"id:100001,phase:1,deny,pass\"\n",
-        ];
-        rules.push_str(malformed[rng.pick(malformed.len())]);
+    let transactions = if mode == "mutation" {
+        rules.push_str(&format!(
+            "SecRule {var} \"{op}\" \"id:{},phase:1,{tr},{act}\"\n",
+            100000 + n % 800000
+        ));
         "[]".to_string()
     } else {
         let target = if var == "ARGS" {
