@@ -49,6 +49,18 @@ impl Expr {
 /// Construct alternatives across expression, directive/configuration, variable,
 /// operator, action-list, and recursive line families using bounded choices.
 pub fn derive(index: u64, id: u64) -> Expr {
+    // Configuration/directive alternatives are explicitly composed with rule
+    // trees; the choice affects parser context and runtime semantics, not IDs.
+    let prefix = match (index / 5120) % 8 {
+        0 => None,
+        1 => Some("SecRuleEngine On"),
+        2 => Some("SecRequestBodyAccess On"),
+        3 => Some("SecResponseBodyAccess On"),
+        4 => Some("SecDefaultAction \"phase:1,pass,log\""),
+        5 => Some("SecRequestBodyLimit 1048576"),
+        6 => Some("SecAuditEngine RelevantOnly"),
+        _ => Some("SecAction \"phase:1,pass\""),
+    };
     // Each dimension advances on a distinct mixed-radix axis; combining them
     // yields structural grammar coverage rather than identifier-only entropy.
     let target = [
@@ -89,7 +101,7 @@ pub fn derive(index: u64, id: u64) -> Expr {
         operator: op.into(),
         actions: format!("\"id:{id},phase:1,{act}\""),
     };
-    match style {
+    let body = match style {
         0 => rule,
         1 => Expr::Action(format!("\"id:{id},phase:1,pass,setvar:tx.count=+1\"")),
         2 => Expr::Marker(format!("fjord-{id}")),
@@ -140,6 +152,10 @@ pub fn derive(index: u64, id: u64) -> Expr {
                 ]),
             }
         }
+    };
+    match prefix {
+        Some(line) => Expr::Sequence(vec![Expr::Directive(line.to_owned()), body]),
+        None => body,
     }
 }
 
