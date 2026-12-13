@@ -31,6 +31,12 @@ pub struct Engine {
 }
 
 impl Engine {
+    /// Parses and compiles an in-memory SecLang byte source.
+    pub fn compile_source(source_id: source::SourceId, bytes: &[u8]) -> Result<Self> {
+        let ast = seclang::parse(source_id, bytes)?;
+        Self::compile(&ast)
+    }
+
     /// Compile a parsed ruleset with the built-in extension registry.
     pub fn compile(ast: &RuleSetAst) -> Result<Self> {
         Self::compile_with(ast, RegistryBuilder::new().build())
@@ -108,11 +114,10 @@ mod integration_tests {
 
     #[test]
     fn public_facade_compiles_and_processes_borrowed_inputs() {
-        let ast = seclang::parse(
+        let engine = Engine::compile_source(
             1,
             b"SecRule REQUEST_METHOD \"@streq POST\" \"id:1,phase:1,deny,status:403,msg:'blocked'\"\n",
         ).unwrap();
-        let engine = Engine::compile(&ast).unwrap();
         let request = input::RequestInput::borrowed(b"POST", b"/", b"");
         let input = input::TransactionInput {
             request,
