@@ -22,53 +22,6 @@ fn cycle<'a>(items: &'a [&'a str], index: u64) -> &'a str {
 // Expand selected official SecLang productions using mixed-radix traversal.
 // variables_may_be_quoted -> var / exclusion / count / PIPE var; op ->
 // op_before_init / negated op / runtime regex; actions_may_quoted -> act / list.
-fn grammar_rule(index: u64, id: u64) -> String {
-    let vars = [
-        "REQUEST_METHOD",
-        "ARGS",
-        "ARGS:alpha",
-        "ARGS:/^a.*/",
-        "!ARGS:password",
-        "&ARGS",
-        "REQUEST_METHOD|REQUEST_URI",
-        "ARGS|!ARGS:password",
-    ];
-    let ops = [
-        "@streq GET",
-        "@contains fjord",
-        "@eq 7",
-        "@rx ^(GET|POST)$",
-        "!@streq TRACE",
-        "!@contains forbidden",
-        "^GET$",
-        "!^TRACE$",
-    ];
-    let acts = [
-        "pass",
-        "pass,log",
-        "pass,t:lowercase",
-        "pass,setvar:tx.fjord=+1",
-        "pass,log,msg:'fjord grammar'",
-        "deny,status:403,log",
-    ];
-    let v = vars[(index % vars.len() as u64) as usize];
-    let op = ops[((index / vars.len() as u64) % ops.len() as u64) as usize];
-    let digit = index / (vars.len() * ops.len()) as u64;
-    let act = acts[(digit % acts.len() as u64) as usize];
-    // SecRule's operator and action-list arguments must be quoted in this
-    // grammar subset. Vary valid forms through production choices instead.
-    let q = "\"";
-    match (digit / acts.len() as u64) % 4 {
-        0 => format!("SecRule {v} {q}{op}{q} {q}id:{id},phase:1,{act}{q}"),
-        1 => format!(
-            "SecRule {v} {q}{op}{q} {q}id:{id},phase:1,chain,pass{q}\n SecRule REQUEST_METHOD {q}@streq GET{q} t:none"
-        ),
-        2 => format!("SecAction {q}id:{id},phase:1,{act}{q}"),
-        _ => format!(
-            "SecRule {v} {q}{op}{q} {q}id:{id},phase:1,{act}{q}\nSecMarker fjord-marker-{id}"
-        ),
-    }
-}
 // A bounded recursive SecLang tree. Depth and sibling count are chosen from
 // the case index, so every seed traverses actual structural (not ID-only) growth.
 #[derive(Clone)]
@@ -267,7 +220,7 @@ fn generation(seed: u64, mode: &str, i: u64) -> (String, String, String) {
             // it is not identifier-only entropy. Keep the paired transaction
             // regardless of whether the changed rule is accepted.
             let parent = match (i / 12) % 3 {
-                0 => grammar_rule(i / 12, id),
+                0 => grammar::derive_rule(i / 12, id),
                 1 => recursive_parent(i / 12, id),
                 _ => grammar::derive(i / 12, id).render(),
             };
@@ -291,7 +244,7 @@ fn generation(seed: u64, mode: &str, i: u64) -> (String, String, String) {
         }
         "grammar" => match i % 4 {
             0 => recursive_parent(i, id),
-            1 => grammar_rule(i, id),
+            1 => grammar::derive_rule(i, id),
             _ => grammar::derive(i, id).render(),
         },
         _ => {

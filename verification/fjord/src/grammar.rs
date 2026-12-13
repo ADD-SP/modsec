@@ -18,6 +18,64 @@ pub enum Expr {
     },
 }
 
+/// Derive a rule through the selected official production path:
+/// `expression -> SecRule -> variables_may_be_quoted op actions_may_quoted`.
+/// The path is a typed tree, with bounded recursion for variable lists and
+/// chain expressions; terminals are chosen from context-compatible witnesses.
+pub fn derive_rule(index: u64, id: u64) -> String {
+    let vars = [
+        "REQUEST_METHOD",
+        "REQUEST_URI",
+        "ARGS:alpha",
+        "!ARGS:password",
+        "&ARGS",
+        "REQUEST_HEADERS:X-Fjord",
+        "ARGS|!ARGS:password",
+        "REQUEST_METHOD|REQUEST_URI",
+        "ARGS:/^a.*/",
+        "REQUEST_HEADERS_NAMES",
+    ];
+    let ops = [
+        "@streq GET",
+        "@contains fjord",
+        "@rx ^(GET|POST)$",
+        "!@streq TRACE",
+        "@eq 7",
+        "@pm alpha beta",
+        "@beginsWith /",
+        "@validateByteRange 0-255",
+    ];
+    let actions = [
+        "pass,log",
+        "pass,t:lowercase",
+        "pass,setvar:tx.fjord=+1",
+        "deny,status:403,log",
+        "pass,log,msg:'fjord grammar'",
+        "pass,capture",
+        "pass,phase:1",
+        "pass,setvar:tx.fjord=%{MATCHED_VAR}",
+    ];
+    let v = vars[(index % vars.len() as u64) as usize];
+    let op = ops[((index / vars.len() as u64) % ops.len() as u64) as usize];
+    let action =
+        actions[((index / (vars.len() * ops.len()) as u64) % actions.len() as u64) as usize];
+    let form = index % 5;
+    let target = if form == 1 {
+        format!("{v}|REQUEST_METHOD")
+    } else {
+        v.to_owned()
+    };
+    let line = format!("SecRule {target} \"{op}\" \"id:{id},phase:1,{action}\"");
+    match form {
+        2 => format!("{line}\nSecMarker fjord-{id}"),
+        3 => format!("SecDefaultAction \"phase:1,pass,log\"\n{line}"),
+        4 => format!(
+            "SecRule REQUEST_METHOD \"@streq GET\" \"id:{id},phase:1,chain,pass,log\"\n SecRule {target} \"{op}\" \"t:none\""
+        ),
+        _ => line,
+    }
+}
+
 impl Expr {
     pub fn render(&self) -> String {
         match self {
