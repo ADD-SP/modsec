@@ -2,8 +2,9 @@
 //!
 //! This lexer preserves source bytes (including invalid UTF-8) and reports
 //! half-open byte spans. It implements the common rule-line scanner forms;
-//! configuration directives and the complete flex start-condition grammar
-//! remain future work.
+//! The parser currently provides a structural, byte-preserving subset: one
+//! directive name followed by whitespace-separated words or quoted arguments
+//! per logical line. It does not interpret SecLang argument semantics.
 //!
 //! ```
 //! use modsec_syntax::{Lexer, TokenKind};
@@ -11,7 +12,9 @@
 //!     .collect::<Result<_, _>>()?;
 //! assert_eq!(tokens[0].kind, TokenKind::Directive);
 //! assert_eq!(&b"SecRule ARGS \"@rx foo\" \"id:1,deny\""[tokens[0].span.start..tokens[0].span.end], b"SecRule");
-//! # Ok::<(), modsec_syntax::LexError>(())
+//! let rules = modsec_syntax::parse(b"SecRule ARGS \"@rx foo\"\n")?;
+//! assert_eq!(rules[0].arguments[1].bytes, b"\"@rx foo\"");
+//! # Ok::<(), Box<dyn std::error::Error>>(())
 //! ```
 
 use std::fmt;
@@ -85,6 +88,103 @@ impl fmt::Display for LexError {
     }
 }
 impl std::error::Error for LexError {}
+
+/// A parsed directive with borrowed name and argument slices.
+///
+/// Spans refer to the original source. Quotes are retained in `arguments`;
+/// this structural parser intentionally does not unescape or interpret them.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Directive<'a> {
+    /// Directive name bytes, borrowed from the source.
+    pub name: &'a [u8],
+    /// Half-open span of the directive name.
+    pub name_span: Span,
+    /// Arguments in source order, excluding whitespace and comments.
+    pub arguments: Vec<Argument<'a>>,
+    /// Span from the directive name through its final argument (or name alone).
+    pub span: Span,
+}
+
+/// A borrowed directive argument.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Argument<'a> {
+    /// Exact source bytes, including quote delimiters when quoted.
+    pub bytes: &'a [u8],
+    /// Half-open byte span in the original input.
+    pub span: Span,
+    /// Whether this argument was enclosed in double quotes.
+    pub quoted: bool,
+}
+
+/// Parser error retaining structured lexical failures or malformed structure.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ParseError {
+    /// A lexical error, including its original byte location.
+    Lex(LexError),
+    /// A non-argument token appeared where a directive name was expected.
+    MissingDirective { span: Span },
+}
+
+impl fmt::Display for ParseError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::Lex(error) => write!(f, "{error}"),
+            Self::MissingDirective { span } => {
+                write!(f, "missing directive at bytes {}..{}", span.start, span.end)
+            }
+        }
+    }
+}
+impl std::error::Error for ParseError {}
+
+/// Parses SecLang structural directives from bytes without UTF-8 conversion.
+///
+/// The supported subset is one directive token followed by zero or more
+/// whitespace-separated word/quoted tokens. Blank lines and comments are
+/// ignored; backslash-newline continuations join logical lines. This does not
+/// validate directive names, argument counts, chains, or action syntax.
+/// Returned names and arguments borrow `source`.
+pub fn parse(source: &[u8]) -> Result<Vec<Directive<'_>>, ParseError> {
+    let mut result = Vec::new();
+    let mut current: Option<Directive<'_>> = None;
+    for item in Lexer::new(source) {
+        let token = item.map_err(ParseError::Lex)?;
+        match token.kind {
+            TokenKind::Whitespace | TokenKind::Continuation | TokenKind::Comment => continue,
+            TokenKind::Newline => {
+                if let Some(directive) = current.take() {
+                    result.push(directive);
+                }
+            }
+            TokenKind::Directive => {
+                if let Some(directive) = current.take() {
+                    result.push(directive);
+                }
+                current = Some(Directive {
+                    name: token.bytes,
+                    name_span: token.span,
+                    span: token.span,
+                    arguments: Vec::new(),
+                });
+            }
+            TokenKind::Word | TokenKind::Quoted => {
+                let Some(directive) = current.as_mut() else {
+                    return Err(ParseError::MissingDirective { span: token.span });
+                };
+                directive.span.end = token.span.end;
+                directive.arguments.push(Argument {
+                    bytes: token.bytes,
+                    span: token.span,
+                    quoted: token.kind == TokenKind::Quoted,
+                });
+            }
+        }
+    }
+    if let Some(directive) = current {
+        result.push(directive);
+    }
+    Ok(result)
+}
 
 /// Stateful iterator over SecLang source bytes.
 pub struct Lexer<'a> {
@@ -286,5 +386,35 @@ mod tests {
             .unwrap();
         assert_eq!(next.kind, TokenKind::Directive);
         assert_eq!(next.context, LexContext::Directive);
+    }
+
+    #[test]
+    fn parser_borrows_arguments_and_joins_continuations() {
+        let source = b"SecRule ARGS \\\n \"@rx a b\" # note\nSecAction \"id:1,deny\"";
+        let parsed = parse(source).unwrap();
+        assert_eq!(parsed.len(), 2);
+        assert_eq!(parsed[0].name, b"SecRule");
+        assert_eq!(parsed[0].arguments.len(), 2);
+        assert_eq!(parsed[0].arguments[1].bytes, b"\"@rx a b\"");
+        assert!(parsed[0].arguments[1].quoted);
+        assert_eq!(
+            parsed[0].arguments[1].bytes.as_ptr(),
+            source[parsed[0].arguments[1].span.start..].as_ptr()
+        );
+        assert_eq!(parsed[1].name, b"SecAction");
+    }
+
+    #[test]
+    fn parser_preserves_binary_and_reports_lexical_error() {
+        let parsed = parse(b"SecRule \xff").unwrap();
+        assert_eq!(parsed[0].arguments[0].bytes, b"\xff");
+        let error = parse(b"SecRule \"unfinished").unwrap_err();
+        assert!(matches!(
+            error,
+            ParseError::Lex(LexError {
+                kind: LexErrorKind::UnterminatedQuote,
+                ..
+            })
+        ));
     }
 }
