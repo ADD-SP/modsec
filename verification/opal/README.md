@@ -8,6 +8,12 @@ Run `opal-diff ACTUAL_ADAPTER REFERENCE_ADAPTER`. Both commands are started once
 
 The harness accepts JSONL from stdin, retaining the parsed input in each output. Inputs are specified in the task transport contract; byte values are either UTF-8 strings or arrays of integers. The reference adapter links `/usr/local` ModSecurity with RUNPATH. Verify runtime linkage with `ldd` and identity with `whoAmI()`; `pkg-config` alone is insufficient. The reference supports per-phase `TX:key` collection observations via the public TX collection API. Do not use instrumentation or network targets.
 
+## Differential output (v1)
+
+Each input line produces one JSON object. `status` is `equal`, `different`, `unsupported`, `invalid_input`, or `execution_error`; only `equal` means both adapters returned complete outcomes that compare equal. Executable comparisons retain `input` (replayable original), `actual_raw`, `reference_raw`, `actual_normalized`, `reference_normalized`, and `category` (differing JSON-pointer paths). `minimized_input` is a replayable reducer candidate for `different`, otherwise null. Unsupported input, malformed/incomplete adapter replies, startup failures, and adapter failures never count as equality. `id` is echoed metadata, never a distinctness key.
+
+Normalization compares `accepted`, numeric `load_result`, `rejection_reason`, ordered `transactions`, and `error` when present. Adapters must represent lifecycle returns, interventions, ordered logs/events, phase-boundary probes, and cross-transaction observations in those fields; the harness cannot infer omitted effects. Engine/version labels are excluded, while raw values are retained for audit. To run a corpus or replay a saved case, pipe its JSONL to `opal-diff ACTUAL REFERENCE`; save stdout as JSONL evidence and stderr separately. `tests/live-reference.sh` exercises the official reference plus synthetic discrepancy/reduction plumbing, not compatibility.
+
 ## Current status and known gaps
 
 Implemented: JSONL driver, fail-closed transport checks, raw inputs/results, persistent adapters, semantic JSON comparison, structural reduction retaining the same discrepancy paths, C++ public-API reference adapter, phase-boundary TX collection probes, and an input-dependent synthetic candidate test. A real candidate bridge, richer normalization, evidence archive/replay, generated streams and corpus remain absent. The live test confirms reference behavior and harness plumbing only, never candidate compatibility. This is not ready for formal verification or review signoff.

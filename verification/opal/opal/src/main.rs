@@ -133,7 +133,9 @@ fn valid_case(v: &Value) -> Result<(), String> {
         for probe in probes {
             let name = probe.as_str().ok_or("probes must be strings")?;
             let Some(key) = name.strip_prefix("TX:") else {
-                return Err(format!("unsupported variable probe {name:?}; only TX:key is supported"));
+                return Err(format!(
+                    "unsupported variable probe {name:?}; only TX:key is supported"
+                ));
             };
             if key.is_empty() || key.contains(':') {
                 return Err(format!("unsupported TX probe key {key:?}"));
