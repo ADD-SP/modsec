@@ -56,31 +56,70 @@ fn normalize(v: &Value) -> Value {
 }
 
 fn bytes(v: &Value) -> bool {
-    v.is_string() || v.as_array().is_some_and(|a| a.iter().all(|x| x.as_u64().is_some_and(|n| n <= 255)))
+    v.is_string()
+        || v.as_array()
+            .is_some_and(|a| a.iter().all(|x| x.as_u64().is_some_and(|n| n <= 255)))
 }
 
 fn valid_case(v: &Value) -> Result<(), String> {
-    if v.get("v").and_then(Value::as_u64) != Some(1) { return Err("v must be 1".into()); }
-    if !bytes(&v["rules"]) { return Err("rules must be a UTF-8 string or byte array".into()); }
-    let txs = v["transactions"].as_array().ok_or("transactions must be an array")?;
+    if v.get("v").and_then(Value::as_u64) != Some(1) {
+        return Err("v must be 1".into());
+    }
+    if !bytes(&v["rules"]) {
+        return Err("rules must be a UTF-8 string or byte array".into());
+    }
+    let txs = v["transactions"]
+        .as_array()
+        .ok_or("transactions must be an array")?;
     if let Some(probes) = v.get("probes")
-        && !probes.as_array().is_some_and(|a| a.iter().all(Value::is_string)) {
+        && !probes
+            .as_array()
+            .is_some_and(|a| a.iter().all(Value::is_string))
+    {
         return Err("probes must be strings".into());
     }
     for (i, tx) in txs.iter().enumerate() {
-        let obj = tx.as_object().ok_or_else(|| format!("transaction {i} must be an object"))?;
-        for key in ["client_ip", "server_ip", "method", "uri", "version", "protocol"] {
-            if obj.get(key).is_some_and(|x| !bytes(x)) { return Err(format!("transaction {i}.{key} must be bytes")); }
+        let obj = tx
+            .as_object()
+            .ok_or_else(|| format!("transaction {i} must be an object"))?;
+        for key in [
+            "client_ip",
+            "server_ip",
+            "method",
+            "uri",
+            "version",
+            "protocol",
+        ] {
+            if obj.get(key).is_some_and(|x| !bytes(x)) {
+                return Err(format!("transaction {i}.{key} must be bytes"));
+            }
         }
         for key in ["client_port", "server_port", "status", "wait_ms"] {
-            if obj.get(key).is_some_and(|x| x.as_u64().is_none()) { return Err(format!("transaction {i}.{key} must be a nonnegative integer")); }
+            if obj.get(key).is_some_and(|x| x.as_u64().is_none()) {
+                return Err(format!(
+                    "transaction {i}.{key} must be a nonnegative integer"
+                ));
+            }
         }
         for key in ["request_body", "response_body"] {
-            if obj.get(key).is_some_and(|x| !x.as_array().is_some_and(|a| a.iter().all(bytes))) { return Err(format!("transaction {i}.{key} must be an array of byte chunks")); }
+            if obj
+                .get(key)
+                .is_some_and(|x| !x.as_array().is_some_and(|a| a.iter().all(bytes)))
+            {
+                return Err(format!(
+                    "transaction {i}.{key} must be an array of byte chunks"
+                ));
+            }
         }
         for key in ["request_headers", "response_headers"] {
             if let Some(h) = obj.get(key)
-                && !h.as_array().is_some_and(|a| a.iter().all(|pair| pair.as_array().is_some_and(|p| p.len()==2 && bytes(&p[0]) && bytes(&p[1])))) {
+                && !h.as_array().is_some_and(|a| {
+                    a.iter().all(|pair| {
+                        pair.as_array()
+                            .is_some_and(|p| p.len() == 2 && bytes(&p[0]) && bytes(&p[1]))
+                    })
+                })
+            {
                 return Err(format!("transaction {i}.{key} must contain byte pairs"));
             }
         }
