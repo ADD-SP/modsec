@@ -28,7 +28,7 @@ class ReportTests(unittest.TestCase):
         self.assertEqual(scopes["lexer_parser"]["percentage"], 100)
         self.assertEqual(scopes["verification_tools"]["percentage"], 0)
         self.assertEqual(scopes["operators_transformations_actions"]["status"], "unavailable")
-        self.assertEqual(scopes["overall"]["total_lines"], 6)
+        self.assertEqual(scopes["overall"]["total_lines"], 7)
         self.assertEqual(result["unclassified_sources"], ["/repo/unknown/src/lib.rs"])
 
     def test_detects_sources_missing_from_export(self):

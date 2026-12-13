@@ -10,7 +10,7 @@ python3 tools/coverage/report.py /tmp/coverage.json --source-root .
 python3 -m unittest discover -s tools/coverage/tests -v
 ```
 
-文件名可用 `-` 替代，以从标准输入读取 JSON。输出为 JSON，包含各范围的已覆盖/可执行行数及百分比。若某范围没有已分类的可执行行，其 `status` 为 `unavailable`，百分比为 null；不会将其报告为 0。`--source-root` 还会列出未出现在导出数据中的 Rust 文件。未匹配已知范围的导出源文件列在 `unclassified_sources` 中，不计入分项百分比；整体百分比包含所有已分类源文件。只有解决这些列表中的问题后，才应将报告视为完整。
+文件名可用 `-` 替代，以从标准输入读取 JSON。输出为 JSON，包含各范围的已覆盖/可执行行数及百分比。若某范围没有已分类的可执行行，其 `status` 为 `unavailable`，百分比为 null；不会将其报告为 0。`--source-root` 还会列出未出现在导出数据中的 Rust 文件。未匹配已知范围的导出源文件列在 `unclassified_sources` 中，不计入分项百分比；整体百分比包含所有导出源文件，包括未分类文件。只有解决这些列表中的问题后，才应将报告视为完整。
 
 ## 范围映射
 

@@ -53,12 +53,15 @@ def report(document, source_root=None):
     unclassified = []
     for filename, lines in sorted(files.items()):
         scopes = classify(filename)
+        covered_lines, total_lines = sum(lines.values()), len(lines)
+        covered, total = totals["overall"]
+        totals["overall"] = [covered + covered_lines, total + total_lines]
         if not scopes:
             unclassified.append(filename)
             continue
-        for scope in scopes | {"overall"}:
+        for scope in scopes:
             covered, total = totals[scope]
-            totals[scope] = [covered + sum(lines.values()), total + len(lines)]
+            totals[scope] = [covered + covered_lines, total + total_lines]
     missing = []
     if source_root:
         root = Path(source_root)
