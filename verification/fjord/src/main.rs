@@ -230,8 +230,9 @@ mod tests {
     use super::*;
     #[test]
     fn shard_reproduces() {
-        assert_eq!(case(9, "mixed", 11), case(9, "mixed", 11));
-        assert_eq!(case(9, "mixed", 11), case(9, "mixed", 11));
+        let whole = (8..15).map(|i| case(9, "mixed", i)).collect::<Vec<_>>();
+        let shard = (10..13).map(|i| case(9, "mixed", i)).collect::<Vec<_>>();
+        assert_eq!(shard, whole[2..5]);
     }
     #[test]
     fn modes_have_substantive_variants() {
@@ -240,6 +241,16 @@ mod tests {
             assert!(a.contains("\"rules\""));
             assert!(a.contains("\"transactions\""));
         }
+    }
+    #[test]
+    fn rejection_mutations_omit_transactions_and_controls_keep_them() {
+        assert!(case(7, "mutation", 1).contains("\"transactions\":[]"));
+        assert!(case(7, "mutation", 0).contains("\"transactions\":[{"));
+    }
+    #[test]
+    fn independent_parameters_change_case_content() {
+        assert_ne!(case(1, "grammar", 2), case(2, "grammar", 2));
+        assert_ne!(case(1, "grammar", 2), case(1, "combination", 2));
     }
     #[test]
     fn json_escapes() {
