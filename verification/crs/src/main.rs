@@ -1,24 +1,68 @@
 //! Offline converter and per-implementation assertion checker for CRS FTW regression cases.
+use serde::de::{Deserialize, Deserializer, MapAccess, Visitor};
 use serde_json::{Value, json};
+use std::fmt;
 use std::io::{self, BufRead, Write};
 
 fn bytes(v: &Value) -> Value {
     match v {
         Value::String(s) => json!(s.as_bytes().to_vec()),
-        Value::Array(a) => json!(a.iter().filter_map(Value::as_u64).filter(|n| *n <= 255).map(|n| n as u8).collect::<Vec<_>>()),
+        Value::Array(a) => json!(
+            a.iter()
+                .filter_map(Value::as_u64)
+                .filter(|n| *n <= 255)
+                .map(|n| n as u8)
+                .collect::<Vec<_>>()
+        ),
         _ => Value::Null,
     }
 }
 fn field_bytes(input: &Value, key: &str, fallback: &str) -> Value {
     bytes(input.get(key).unwrap_or(&json!(fallback)))
 }
-fn pairs(value: &Value) -> Vec<Value> {
-    match value {
-        Value::Object(m) => m.iter().map(|(k,v)| json!([k.as_bytes(), v.as_str().map(str::as_bytes).unwrap_or(&[])] )).collect(),
-        Value::Array(a) => a.iter().filter_map(|x| {
-            let p=x.as_array()?; Some(json!([bytes(p.first()?), bytes(p.get(1)?)]))
-        }).collect(),
-        _ => vec![],
+// Deserialize YAML mappings as ordered pairs: converting to serde_json::Value
+// first loses source order and collapses duplicate keys.
+#[derive(Debug)]
+struct OrderedPairs(Vec<(String, Value)>);
+impl<'de> Deserialize<'de> for OrderedPairs {
+    fn deserialize<D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        struct PairVisitor;
+        impl<'de> Visitor<'de> for PairVisitor {
+            type Value = OrderedPairs;
+            fn expecting(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+                f.write_str("a header mapping")
+            }
+            fn visit_map<A: MapAccess<'de>>(self, mut map: A) -> Result<Self::Value, A::Error> {
+                let mut out = Vec::new();
+                while let Some(pair) = map.next_entry::<String, Value>()? {
+                    out.push(pair);
+                }
+                Ok(OrderedPairs(out))
+            }
+        }
+        deserializer.deserialize_map(PairVisitor)
+    }
+}
+fn ordered_pairs(value: Option<&Value>) -> Vec<Value> {
+    let Some(value) = value else { return vec![] };
+    let parsed: Result<OrderedPairs, _> = serde_json::from_value(value.clone());
+    match parsed {
+        Ok(pairs) => pairs
+            .0
+            .into_iter()
+            .map(|(k, v)| json!([k.as_bytes(), v.as_str().map(str::as_bytes).unwrap_or(&[])]))
+            .collect(),
+        Err(_) => value
+            .as_array()
+            .map(|a| {
+                a.iter()
+                    .filter_map(|pair| {
+                        let pair = pair.as_array()?;
+                        Some(json!([bytes(pair.first()?), bytes(pair.get(1)?)]))
+                    })
+                    .collect()
+            })
+            .unwrap_or_default(),
     }
 }
 fn int(v: &Value, default: u64) -> Value {
@@ -34,10 +78,20 @@ fn parse_case(doc: &Value, path: &str, test: &Value) -> Value {
     let mut expects = vec![];
     for (i, stage) in stages.iter().enumerate() {
         let input = stage.get("input").unwrap_or(&Value::Null);
-        let headers = pairs(input.get("headers").unwrap_or(&Value::Null));
-        let body = input.get("data").map(bytes).filter(|v| !v.is_null()).map(|v| json!([v])).unwrap_or(json!([]));
-        let response_headers = pairs(input.get("response_headers").unwrap_or(&Value::Null));
-        let response_body = input.get("response_body").map(bytes).filter(|v| !v.is_null()).map(|v| json!([v])).unwrap_or(json!([]));
+        let headers = ordered_pairs(input.get("headers"));
+        let body = input
+            .get("data")
+            .map(bytes)
+            .filter(|v| !v.is_null())
+            .map(|v| json!([v]))
+            .unwrap_or(json!([]));
+        let response_headers = ordered_pairs(input.get("response_headers"));
+        let response_body = input
+            .get("response_body")
+            .map(bytes)
+            .filter(|v| !v.is_null())
+            .map(|v| json!([v]))
+            .unwrap_or(json!([]));
         txs.push(json!({
             "client_ip":field_bytes(input,"source_addr","127.0.0.1"), "client_port":int(&input.get("source_port").cloned().unwrap_or(Value::Null),12345),
             "server_ip":field_bytes(input,"dest_addr","127.0.0.1"), "server_port":int(&input.get("port").cloned().unwrap_or(Value::Null),80),
@@ -74,7 +128,10 @@ fn convert(root: &str, crs: &str) -> Result<(), String> {
             serde_yaml::from_str(&text).map_err(|e| format!("{}: {e}", p.display()))?;
         let rel = p.strip_prefix(root).unwrap_or(&p).display().to_string();
         let Some(tests) = doc.get("tests").and_then(Value::as_array) else {
-            eprintln!("MANIFEST {}", json!({"v":1,"file":rel,"status":"pending","reason":"YAML document has no FTW tests array; source preserved verbatim","raw_yaml":text}));
+            eprintln!(
+                "MANIFEST {}",
+                json!({"v":1,"file":rel,"status":"pending","reason":"YAML document has no FTW tests array; source preserved verbatim","raw_yaml":text})
+            );
             continue;
         };
         let rules = format!(
@@ -82,7 +139,10 @@ fn convert(root: &str, crs: &str) -> Result<(), String> {
         );
         for test in tests {
             let case = parse_case(&doc, &rel, test);
-            println!("{}", json!({"v":1,"id":case["case_id"],"rules":rules,"transactions":case["transactions"],"probes":[]}));
+            println!(
+                "{}",
+                json!({"v":1,"id":case["case_id"],"rules":rules,"transactions":case["transactions"],"probes":[]})
+            );
             eprintln!("MANIFEST {}", json!({"v":1,"case":case,"raw_yaml":text}));
         }
     }
@@ -91,34 +151,97 @@ fn convert(root: &str, crs: &str) -> Result<(), String> {
 
 fn contains_expectation(expected: &Value, observed: &Value) -> bool {
     match expected {
-        Value::Object(e) => e.iter().all(|(k,v)| observed.get(k).is_some_and(|o| contains_expectation(v,o))),
-        Value::Array(e) => e.iter().all(|v| observed.as_array().is_some_and(|a| a.contains(v))),
+        Value::Object(e) => e
+            .iter()
+            .all(|(k, v)| observed.get(k).is_some_and(|o| contains_expectation(v, o))),
+        Value::Array(e) => e
+            .iter()
+            .all(|v| observed.as_array().is_some_and(|a| a.contains(v))),
         Value::String(s) => observed.as_str().is_some_and(|o| o.contains(s)),
         _ => expected == observed,
     }
 }
 fn check(expected: &Value, observed: &Value) -> Value {
     let mut assertions = vec![];
-    let stages = expected.get("assertions").and_then(Value::as_array).cloned().unwrap_or_default();
+    let stages = expected
+        .get("assertions")
+        .and_then(Value::as_array)
+        .cloned()
+        .unwrap_or_default();
     for (index, stage) in stages.iter().enumerate() {
         let wanted = stage.get("raw_output").unwrap_or(&Value::Null);
-        if wanted.is_null() { assertions.push(json!({"stage":index,"status":"pending","reason":"no source output assertions"})); continue; }
-        let actual = observed.get("transactions").and_then(Value::as_array).and_then(|a|a.get(index)).unwrap_or(&Value::Null);
+        if wanted.is_null() {
+            assertions.push(
+                json!({"stage":index,"status":"pending","reason":"no source output assertions"}),
+            );
+            continue;
+        }
+        let actual = observed
+            .get("transactions")
+            .and_then(Value::as_array)
+            .and_then(|a| a.get(index))
+            .unwrap_or(&Value::Null);
         let log_ok = wanted.get("log").is_none_or(|spec| {
-            let ids=actual.get("logs").and_then(Value::as_array).map(|logs|logs.iter().filter_map(|v|v.get("id").or_else(||v.get("rule_id")).cloned()).collect::<Vec<_>>());
-            let Some(ids)=ids else { return false };
-            let want_ids=spec.get("expect_ids").and_then(Value::as_array).cloned().or_else(||spec.get("expect_id").map(|v|vec![v.clone()]));
-            want_ids.is_none_or(|want|want.iter().all(|id|ids.contains(id)))
-                && spec.get("no_expect_ids").and_then(Value::as_array).is_none_or(|want|want.iter().all(|id|!ids.contains(id)))
-                && ["msg","data","severity","accuracy","ver","rev","maturity","tags"].iter().all(|k| spec.get(k).is_none_or(|v|actual.get("logs").is_some_and(|a|contains_expectation(v,a))))
+            let ids = actual.get("logs").and_then(Value::as_array).map(|logs| {
+                logs.iter()
+                    .filter_map(|v| v.get("id").or_else(|| v.get("rule_id")).cloned())
+                    .collect::<Vec<_>>()
+            });
+            let Some(ids) = ids else { return false };
+            let want_ids = spec
+                .get("expect_ids")
+                .and_then(Value::as_array)
+                .cloned()
+                .or_else(|| spec.get("expect_id").map(|v| vec![v.clone()]));
+            want_ids.is_none_or(|want| want.iter().all(|id| ids.contains(id)))
+                && spec
+                    .get("no_expect_ids")
+                    .and_then(Value::as_array)
+                    .is_none_or(|want| want.iter().all(|id| !ids.contains(id)))
+                && [
+                    "msg", "data", "severity", "accuracy", "ver", "rev", "maturity", "tags",
+                ]
+                .iter()
+                .all(|k| {
+                    spec.get(k).is_none_or(|v| {
+                        actual
+                            .get("logs")
+                            .is_some_and(|a| contains_expectation(v, a))
+                    })
+                })
         });
-        let known_log = wanted.get("log").and_then(Value::as_object).is_none_or(|m| m.keys().all(|k| ["expect_id","expect_ids","no_expect_ids"].contains(&k.as_str())));
-        let known_output = wanted.as_object().is_some_and(|m| m.keys().all(|k| ["log","intercepted","status"].contains(&k.as_str())));
-        let pass = ["intercepted","status"].iter().all(|k| wanted.get(k).is_none_or(|v| actual.get(k).is_some_and(|a|contains_expectation(v,a)))) && log_ok;
-        let state = if !known_output || !known_log || actual.is_null() {"pending"} else if pass {"passed"} else {"failed"};
+        let known_log = wanted
+            .get("log")
+            .and_then(Value::as_object)
+            .is_none_or(|m| {
+                m.keys()
+                    .all(|k| ["expect_id", "expect_ids", "no_expect_ids"].contains(&k.as_str()))
+            });
+        let known_output = wanted.as_object().is_some_and(|m| {
+            m.keys()
+                .all(|k| ["log", "intercepted", "status"].contains(&k.as_str()))
+        });
+        let pass = ["intercepted", "status"].iter().all(|k| {
+            wanted
+                .get(k)
+                .is_none_or(|v| actual.get(k).is_some_and(|a| contains_expectation(v, a)))
+        }) && log_ok;
+        let state = if !known_output || !known_log || actual.is_null() {
+            "pending"
+        } else if pass {
+            "passed"
+        } else {
+            "failed"
+        };
         assertions.push(json!({"stage":index,"status":state,"expected":wanted,"observed":actual}));
     }
-    let status = if assertions.iter().any(|a|a["status"]=="failed") {"failed"} else if assertions.iter().any(|a|a["status"]=="pending") {"pending"} else {"passed"};
+    let status = if assertions.iter().any(|a| a["status"] == "failed") {
+        "failed"
+    } else if assertions.iter().any(|a| a["status"] == "pending") {
+        "pending"
+    } else {
+        "passed"
+    };
     json!({"v":1,"status":status,"assertions":assertions})
 }
 fn main() {
@@ -138,9 +261,16 @@ fn main() {
             }
         }
         Some("check") => {
-            let stdin=io::stdin();
+            let stdin = io::stdin();
             for line in stdin.lock().lines().map_while(Result::ok) {
-                let out=serde_json::from_str::<Value>(&line).map(|v|check(v.get("expected").unwrap_or(&Value::Null),v.get("observed").unwrap_or(&Value::Null))).unwrap_or_else(|e|json!({"v":1,"status":"invalid","error":e.to_string()}));
+                let out = serde_json::from_str::<Value>(&line)
+                    .map(|v| {
+                        check(
+                            v.get("expected").unwrap_or(&Value::Null),
+                            v.get("observed").unwrap_or(&Value::Null),
+                        )
+                    })
+                    .unwrap_or_else(|e| json!({"v":1,"status":"invalid","error":e.to_string()}));
                 println!("{out}");
             }
         }
@@ -161,25 +291,31 @@ mod tests {
     use super::*;
     #[test]
     fn assertions_report_missing_evidence_pending_and_detect_ids() {
-        let exp=json!({"assertions":[{"raw_output":{"log":{"expect_ids":[123]}}}]});
-        let missing=check(&exp,&json!({}));
-        assert_eq!(missing["status"],"pending");
-        let hit=check(&exp,&json!({"transactions":[{"logs":[{"id":123}]}]}));
-        assert_eq!(hit["assertions"][0]["status"],"passed");
-        let miss=check(&exp,&json!({"transactions":[{"logs":[{"id":456}]}]}));
-        assert_eq!(miss["assertions"][0]["status"],"failed");
-        assert_eq!(miss["status"],"failed");
+        let exp = json!({"assertions":[{"raw_output":{"log":{"expect_ids":[123]}}}]});
+        let missing = check(&exp, &json!({}));
+        assert_eq!(missing["status"], "pending");
+        let hit = check(&exp, &json!({"transactions":[{"logs":[{"id":123}]}]}));
+        assert_eq!(hit["assertions"][0]["status"], "passed");
+        let miss = check(&exp, &json!({"transactions":[{"logs":[{"id":456}]}]}));
+        assert_eq!(miss["assertions"][0]["status"], "failed");
+        assert_eq!(miss["status"], "failed");
     }
     #[test]
     fn singular_id_is_checked_but_unknown_regex_is_pending() {
-        let exp=json!({"assertions":[{"raw_output":{"log":{"expect_id":12}}}]});
-        assert_eq!(check(&exp,&json!({"transactions":[{"logs":[{"id":12}]}]}))["status"],"passed");
-        let exp=json!({"assertions":[{"raw_output":{"log":{"match_regex":"x"}}}]});
-        assert_eq!(check(&exp,&json!({"transactions":[{"logs":[]}]}))["status"],"pending");
+        let exp = json!({"assertions":[{"raw_output":{"log":{"expect_id":12}}}]});
+        assert_eq!(
+            check(&exp, &json!({"transactions":[{"logs":[{"id":12}]}]}))["status"],
+            "passed"
+        );
+        let exp = json!({"assertions":[{"raw_output":{"log":{"match_regex":"x"}}}]});
+        assert_eq!(
+            check(&exp, &json!({"transactions":[{"logs":[]}]}))["status"],
+            "pending"
+        );
     }
     #[test]
     fn bytes_preserve_utf8_and_arbitrary_arrays() {
-        assert_eq!(bytes(&json!("é")),json!([195,169]));
-        assert_eq!(bytes(&json!([0,255])),json!([0,255]));
+        assert_eq!(bytes(&json!("é")), json!([195, 169]));
+        assert_eq!(bytes(&json!([0, 255])), json!([0, 255]));
     }
 }
