@@ -44,7 +44,8 @@ def harness_bytes(value):
                    lambda m: chr(int(m.group(1), 16)), value)
     value = re.sub(r'\\\\u([0-9a-fA-F]{4})',
                    lambda m: chr(int(m.group(1), 16)), value)
-    return value.encode('utf-8')
+    # json2bin writes the decoded escape as a single byte, not UTF-8.
+    return value.encode('latin-1')
 
 
 def case_line(rules, test):
@@ -170,6 +171,7 @@ def main():
     (args.out / 'cases.case-v1').write_text(''.join(x+'\n' for x in records), encoding='ascii')
     (args.out / 'metadata.jsonl').write_text(''.join(json.dumps(x, ensure_ascii=False)+'\n' for x in metadata), encoding='utf-8')
     print(f'preserved {len(metadata)} source cases; emitted {len(records)} regression transactions')
+
 
 if __name__ == '__main__':
     main()
