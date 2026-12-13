@@ -40,12 +40,16 @@ def split_lines(v):
 def harness_bytes(value):
     """Apply unit_test.cc json2bin substitutions after JSON decoding."""
     value = str(value)
-    value = re.sub(r'\\\\x([0-9a-fA-F]{2})',
-                   lambda m: chr(int(m.group(1), 16)), value)
-    value = re.sub(r'\\\\u([0-9a-fA-F]{4})',
-                   lambda m: chr(int(m.group(1), 16)), value)
-    # json2bin writes the decoded escape as a single byte, not UTF-8.
-    return value.encode('latin-1')
+    pattern = re.compile(r'\\\\x([0-9a-fA-F]{2})|\\\\u([0-9a-fA-F]{4})')
+    output, offset = bytearray(), 0
+    for match in pattern.finditer(value):
+        output.extend(value[offset:match.start()].encode('utf-8'))
+        # The C++ harness replaces each escape with one char in std::string.
+        digits = match.group(1) or match.group(2)
+        output.append(int(digits, 16) & 0xff)
+        offset = match.end()
+    output.extend(value[offset:].encode('utf-8'))
+    return bytes(output)
 
 
 def case_line(rules, test):
