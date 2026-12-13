@@ -21,7 +21,7 @@ def byte_offset(source: bytes, line: int, column: int) -> int:
     return offset
 
 
-def decode(source: bytes, token_records: list[dict]) -> list[dict]:
+def decode(source: bytes, token_records: list[dict], scanner_records: list[dict] = ()) -> list[dict]:
     records = []
     for token in token_records:
         if token.get("kind") != "token":
@@ -31,8 +31,15 @@ def decode(source: bytes, token_records: list[dict]) -> list[dict]:
         if end < start:
             raise ValueError("reversed token span")
         raw = source[start:end]
+        correlated = []
+        for match in scanner_records:
+            if match.get("kind") != "raw_match":
+                raise ValueError("unexpected scanner observation record kind")
+            if match["start"] < end and start < match["end"]:
+                correlated.append(match)
         records.append({**token, "start": start, "end": end,
-                        "matched_bytes_b64": base64.b64encode(raw).decode("ascii")})
+                        "matched_bytes_b64": base64.b64encode(raw).decode("ascii"),
+                        "scanner_matches": correlated})
     return records
 
 
@@ -40,11 +47,14 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--source", required=True, type=Path)
     parser.add_argument("--tokens", required=True, type=Path)
+    parser.add_argument("--matches", type=Path, help="raw Flex match JSONL stream")
     parser.add_argument("--output", required=True, type=Path)
     args = parser.parse_args()
     source = args.source.read_bytes()
     records = [json.loads(line) for line in args.tokens.read_text(encoding="utf-8").splitlines()]
-    decoded = decode(source, records)
+    matches = ([json.loads(line) for line in args.matches.read_text(encoding="utf-8").splitlines()]
+               if args.matches else [])
+    decoded = decode(source, records, matches)
     args.output.write_text("".join(json.dumps(record, ensure_ascii=True) + "\n" for record in decoded), encoding="utf-8")
 
 

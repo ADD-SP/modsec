@@ -13,9 +13,14 @@ class ExactByteSpanTests(unittest.TestCase):
             {"kind": "token", "symbol": "IDENT", "line": 2, "column": 1,
              "end_line": 2, "end_column": 3},
         ]
-        first, second = decode(source, events)
+        matches = [
+            {"kind": "raw_match", "start": 0, "end": 2, "hex": "c3a9"},
+            {"kind": "raw_match", "start": 3, "end": 5, "hex": "6964"},
+        ]
+        first, second = decode(source, events, matches)
         self.assertEqual((first["start"], first["end"]), (3, 5))
         self.assertEqual(base64.b64decode(first["matched_bytes_b64"]), b"id")
+        self.assertEqual(first["scanner_matches"], [matches[1]])
         self.assertEqual(base64.b64decode(second["matched_bytes_b64"]), "β".encode())
 
     def test_rejects_out_of_source_location(self):

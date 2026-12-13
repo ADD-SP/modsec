@@ -72,9 +72,11 @@ On an isolated instrumentable checkout, apply the fail-closed hook to the pinned
 
 ```sh
 python3 verification/reference-lexer/apply_parser_observer.py /path/to/isolated/src/parser/seclang-parser.cc
+MODSEC_LEX_OBSERVATION_FILE=/tmp/raw-matches.jsonl \
 MODSEC_LEX_TOKEN_OBSERVATION_FILE=/tmp/tokens.jsonl /path/to/observer < synthetic-rule.txt
 python3 verification/reference-lexer/decode_tokens.py --source synthetic-rule.txt \
-  --tokens /tmp/tokens.jsonl --output /tmp/tokens-with-byte-spans.jsonl
+  --tokens /tmp/tokens.jsonl --matches /tmp/raw-matches.jsonl \
+  --output /tmp/tokens-with-byte-spans.jsonl
 ```
 
-The parser hook records the Bison token symbol and source range before lookahead movement. The decoder obtains exact byte slices from the original input, including UTF-8 multibyte content. This prototype is not yet joined to Flex raw-match records, does not emit structured lexical diagnostics, and has not passed an actual observer build or §5.1 pristine/instrumented semantic parity. It is experimental and cannot support formal compatibility judgments.
+The parser hook records the Bison token symbol and source range before lookahead movement. The decoder obtains exact byte slices from the original input, including UTF-8 multibyte content. The decoder can associate overlapping Flex raw-match records by source span, but this relationship is not yet confirmed against a running observer. The prototype does not emit structured lexical diagnostics, and has not passed an actual observer build or §5.1 pristine/instrumented semantic parity. It is experimental and cannot support formal compatibility judgments.
