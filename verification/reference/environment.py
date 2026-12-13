@@ -52,7 +52,7 @@ def record():
     # Query the loaded library through its public runtime interface, not the
     # header macro alone. Build only a temporary local probe.
     runner = runtime_probe()
-    # Source digest is a deterministic digest of tracked source-file paths and bytes,
+    # Source digest is a deterministic digest of eligible filesystem-tree paths and bytes,
     # excluding generated build outputs. This supplements, not replaces, archive hash.
     source_hash = hashlib.sha256()
     if source.is_dir():
