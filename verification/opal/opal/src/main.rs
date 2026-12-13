@@ -194,6 +194,10 @@ fn outcome_complete(v: &Value) -> bool {
         && v.get("transactions").is_some_and(Value::is_array)
 }
 
+fn rejection_is_inconclusive(actual: &Value, reference: &Value) -> bool {
+    actual["accepted"] == false && reference["accepted"] == false
+}
+
 fn process(line: &str, actual: &mut Worker, reference: &mut Worker) -> Value {
     let parsed: Value = match serde_json::from_str(line) {
         Ok(v) => v,
@@ -218,8 +222,9 @@ fn process(line: &str, actual: &mut Worker, reference: &mut Worker) -> Value {
     // the raw outcomes, but are not a semantic rejection classifier. Without a
     // shared structured cause from both public APIs, differing rejections are
     // explicitly inconclusive rather than a false mismatch/equivalence claim.
-    let both_rejected = a["accepted"] == false && r["accepted"] == false;
-    let inconclusive_rejections = both_rejected && a["rejection_reason"] != r["rejection_reason"];
+    // This harness currently has no structured, cross-engine rejection-cause
+    // taxonomy. Even identical prose cannot certify semantic cause equivalence.
+    let inconclusive_rejections = rejection_is_inconclusive(&a, &r);
     let minimized = if paths.is_empty() || inconclusive_rejections {
         None
     } else {
@@ -365,6 +370,14 @@ mod tests {
             json!({"accepted":false,"rejection_reason":"line 1: unexpected token"}),
             json!({"accepted":false,"rejection_reason":"syntax error at byte 0"})
         ); // Raw diagnostic retention is tested independently from semantic normalization.
+    }
+
+    #[test]
+    fn rejected_cases_without_cause_taxonomy_are_inconclusive_even_if_text_matches() {
+        assert!(rejection_is_inconclusive(
+            &json!({"accepted":false,"rejection_reason":"same diagnostic"}),
+            &json!({"accepted":false,"rejection_reason":"same diagnostic"})
+        ));
     }
 
     #[test]
