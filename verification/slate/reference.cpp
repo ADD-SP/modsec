@@ -74,7 +74,7 @@ static void process(yajl_val c) {
         int conn=tx.processConnection(str(t,"client_ip","127.0.0.1").c_str(),number(t,"client_port",12345),str(t,"server_ip","127.0.0.1").c_str(),number(t,"server_port",80));
         auto uriText=bytes(get(t,"uri"),"/"); auto method=bytes(get(t,"method"),"GET"); auto version=bytes(get(t,"version"),"1.1");
         if(uriText.find('\0')!=std::string::npos||method.find('\0')!=std::string::npos||version.find('\0')!=std::string::npos) throw std::runtime_error("NUL in URI/method/version unsupported by public API");
-        int uri=tx.processURI(uriText.c_str(),method.c_str(),version.c_str());
+        int uri=tx.processURI(uriText.c_str(),version.c_str(),method.c_str());
         auto add_headers=[&](const char *key, bool request){auto headers=get(t,key); if(!headers)return; if(!YAJL_IS_ARRAY(headers)) throw std::runtime_error("headers must be arrays"); for(size_t h=0;h<headers->u.array.len;h++){auto pair=headers->u.array.values[h];if(!YAJL_IS_ARRAY(pair)||pair->u.array.len!=2) throw std::runtime_error("header must be [name,value]"); auto k=bytes(pair->u.array.values[0],""); auto v=bytes(pair->u.array.values[1],""); if(request)tx.addRequestHeader(k,v);else tx.addResponseHeader(k,v);}};
         add_headers("request_headers",true);
         int rh=tx.processRequestHeaders(); auto body=get(t,"request_body"); if(body){if(!YAJL_IS_ARRAY(body))throw std::runtime_error("request_body must be chunks array");for(size_t b=0;b<body->u.array.len;b++){auto chunk=body->u.array.values[b];auto s=bytes(chunk,"");tx.appendRequestBody((const unsigned char*)s.data(),s.size());}}
