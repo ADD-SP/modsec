@@ -194,7 +194,11 @@ pub fn derive_rule(index: u64, id: u64) -> String {
     let op = ops[((index / vars.len() as u64) % ops.len() as u64) as usize];
     let action =
         actions[((index / (vars.len() * ops.len()) as u64) % actions.len() as u64) as usize];
-    let form = index % 5;
+    // Syntax spelling is an independent tree-production axis: quote a target,
+    // place a runtime macro in an action argument, exercise escaped delimiters,
+    // and use a scanner continuation. These are concrete renderings, not
+    // arbitrary string mutations; their load status remains reference-tested.
+    let form = index % 9;
     let target = if form == 1 {
         format!("{v}|REQUEST_METHOD")
     } else {
@@ -207,6 +211,16 @@ pub fn derive_rule(index: u64, id: u64) -> String {
         4 => format!(
             "SecRule REQUEST_METHOD \"@streq GET\" \"id:{id},phase:1,chain,pass,log\"\n SecRule {target} \"{op}\" \"t:none\""
         ),
+        5 => format!(
+            "SecRule \"{target}\" \"{op}\" \"id:{id},phase:1,pass,logdata:%{{MATCHED_VAR}}\""
+        ),
+        6 => format!(
+            "SecRule {target} \"{op}\" \"id:{id},phase:1,pass,log,msg:'fjord \\\"quoted\\\"'\""
+        ),
+        7 => format!("SecRule {target} \\\n+ \"{op}\" \"id:{id},phase:1,pass,log\""),
+        8 => {
+            format!("SecRule {target} \"@streq %{{REQUEST_METHOD}}\" \"id:{id},phase:1,pass,log\"")
+        }
         _ => line,
     }
 }
@@ -402,5 +416,18 @@ mod tests {
         }
         assert_eq!(reached.len(), 459);
         assert!(inventory_alternative(459).is_none());
+    }
+
+    #[test]
+    fn rule_renderer_cycles_concrete_quote_macro_escape_and_line_spellings() {
+        let rendered = [14, 6, 7, 8]
+            .into_iter()
+            .map(|index| derive_rule(index, 700_000 + index))
+            .collect::<Vec<_>>();
+        assert!(rendered[0].contains("\"&ARGS\""));
+        assert!(rendered[0].contains("%{MATCHED_VAR}"));
+        assert!(rendered[1].contains("\\\"quoted\\\""));
+        assert!(rendered[2].contains("\\\n+ "));
+        assert!(rendered[3].contains("%{REQUEST_METHOD}"));
     }
 }
