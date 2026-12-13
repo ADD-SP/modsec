@@ -23,3 +23,14 @@ The batch adapter accepts JSONL source records and captures exact input record, 
 5. Keep known parity gaps explicit. Until independent review and §5.1 transparency checks pass, label output experimental and not a formal oracle.
 
 Current status: process-level parity helper and transport tests exist; token/span/diagnostic observer and semantic transparency checks are absent. No instrumented observation is qualified.
+
+## Increment 1 status (raw match capture)
+
+A patch prototype is provided in `patches/0001-raw-matched-bytes.patch`. It
+captures each Flex match's original bytes as hex with half-open byte offsets
+in a JSONL file selected by `MODSEC_LEX_OBSERVATION_FILE`; stdout and stderr
+are untouched. This is deliberately only a raw-match primitive: it does not
+associate match records with returned token identities/categories or lexical
+diagnostics. It has not yet been built or subjected to pristine/instrumented
+semantic parity, and is not qualified for formal comparisons. Exact offsets
+also require testing scanner behavior on multibyte and discarded matches.

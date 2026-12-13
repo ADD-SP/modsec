@@ -1,0 +1,55 @@
+From: modsec reference lexer observer
+Subject: [PATCH] Capture raw Flex match bytes in separate JSONL stream
+
+Experimental first increment: records every scanner match (including ignored
+matches/whitespace) as hex and byte offsets. No token labels/diagnostics.
+Apply only to the isolated instrumented copy. Set
+MODSEC_LEX_OBSERVATION_FILE to a fresh file. Not formally qualified.
+
+--- a/src/parser/seclang-scanner.ll
++++ b/src/parser/seclang-scanner.ll
+@@ -2,6 +2,9 @@
+ #include <cerrno>
+ #include <climits>
+ #include <cstdlib>
++#include <cstdio>
++#include <cstdint>
++#include <inttypes.h>
+ #include <string>
+ 
+ #include "src/parser/driver.h"
+@@ -76,6 +79,25 @@
+ 
+ #define BEGIN_PREVIOUS() { BEGIN(YY_PREVIOUS_STATE.top()); YY_PREVIOUS_STATE.pop(); }
+ 
++// Observation-only raw byte capture; not token classification.
++static uint64_t observed_offset = 0;
++static void observe_match(const char *bytes, int length) {
++    static FILE *stream = nullptr;
++    static bool initialized = false;
++    if (!initialized) {
++        initialized = true;
++        const char *path = std::getenv("MODSEC_LEX_OBSERVATION_FILE");
++        if (path && *path) stream = std::fopen(path, "wb");
++    }
++    if (stream) {
++        std::fprintf(stream, "{\"kind\":\"raw_match\",\"start\":%" PRIu64 ",\"end\":%" PRIu64 ",\"hex\":\"", observed_offset, observed_offset + static_cast<uint64_t>(length));
++        for (int i = 0; i < length; ++i) std::fprintf(stream, "%02x", static_cast<unsigned char>(bytes[i]));
++        std::fputs("\"}\n", stream);
++        std::fflush(stream);
++    }
++    observed_offset += static_cast<uint64_t>(length);
++}
++
+ // The location of the current token.
+ %}
+ %option noyywrap nounput batch debug noinput nounistd never-interactive
+@@ -518,7 +540,7 @@
+ 
+ %{
+   // Code run each time a pattern is matched.
+-  # define YY_USER_ACTION  driver.loc.back()->columns (yyleng);
++  # define YY_USER_ACTION  { observe_match(yytext, yyleng); driver.loc.back()->columns (yyleng); }
+ 
+ %}
+ 
