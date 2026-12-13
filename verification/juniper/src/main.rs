@@ -93,6 +93,8 @@ fn case(seed: u64, n: u64, mode: &str) -> String {
         );
         return input;
     }
+    // Coverage is intentionally partitioned by variable family; the selected
+    // item is paired below with a host fixture that can actually populate it.
     let vars = [
         "REQUEST_METHOD",
         "REQUEST_URI",
@@ -115,6 +117,13 @@ fn case(seed: u64, n: u64, mode: &str) -> String {
         "ARGS_POST",
         "TIME",
         "TX:juniper",
+        "REQUEST_HEADERS_NAMES",
+        "RESPONSE_CONTENT_TYPE",
+        "REQUEST_BASENAME",
+        "REQUEST_URI_RAW",
+        "REQUEST_METHOD",
+        "ARGS_GET_NAMES",
+        "MATCHED_VAR",
     ];
     let ops = [
         "@streq GET",
@@ -132,6 +141,11 @@ fn case(seed: u64, n: u64, mode: &str) -> String {
         "@streq POST",
         "@containsWord needle",
         "@within GET POST HEAD",
+        "@beginsWith needle",
+        "@endsWith hit",
+        "@streq 200",
+        "@validateByteRange 0-255",
+        "!@contains absent",
     ];
     let transforms = [
         "t:none",
@@ -150,6 +164,11 @@ fn case(seed: u64, n: u64, mode: &str) -> String {
         "t:base64Encode",
         "t:sha256",
         "t:replaceNulls",
+        "t:removeWhitespace",
+        "t:normalizePath",
+        "t:normalizePathWin",
+        "t:md5",
+        "t:hexDecode",
     ];
     let actions = [
         "pass,log",
@@ -165,6 +184,12 @@ fn case(seed: u64, n: u64, mode: &str) -> String {
         "expirevar:tx.juniper=60,pass,log",
         "allow,log",
         "redirect:/juniper,log",
+        "setvar:tx.juniper=2,pass,log",
+        "setvar:tx.juniper=-1,pass",
+        "setvar:tx.juniper=+1,expirevar:tx.juniper=60,pass",
+        "status:403,pass,log",
+        "skip:1,pass,log",
+        "skipAfter:juniper-end,pass,log",
     ];
     let mut rules = String::from("SecRuleEngine On\nSecRequestBodyAccess On\n");
     let (var, op, tr, act) = match mode {
