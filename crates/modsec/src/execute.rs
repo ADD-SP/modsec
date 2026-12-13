@@ -48,6 +48,10 @@ pub struct MatchResult {
 pub trait Rule {
     /// Stable identity used for diagnostics and observers.
     fn identity(&self) -> u64;
+    /// Whether this rule succeeds without inspecting a target (SecAction).
+    fn always(&self) -> bool {
+        false
+    }
     /// Whether to negate the operator result.
     fn negated(&self) -> bool;
     /// Whether every matching transformation candidate is evaluated.
@@ -56,6 +60,10 @@ pub trait Rule {
     fn transform_count(&self) -> usize;
     /// Rules chained after this link, in source order.
     fn children(&self) -> &[usize];
+    /// Whether this rule explicitly requires at least one chained child.
+    fn expects_chain(&self) -> bool {
+        false
+    }
     /// Apply a named transformation to a candidate value in place.
     fn transform(&self, index: usize, value: &mut Vec<u8>);
     /// Run the operator against a transformed value.
@@ -81,6 +89,8 @@ pub trait Runtime<R: Rule> {
     );
     /// Execute full-match actions for one chain link during suffix unwind.
     fn link_matched(&mut self, rule: &R);
+    /// Apply effects visible as soon as this chain link matches.
+    fn parent_matched(&mut self, _rule: &R) {}
     /// Notify observers of a rule result.
     fn observed(&mut self, identity: u64, matched: bool);
     /// Return and consume a skip-after marker requested by the evaluated rule.
@@ -169,7 +179,22 @@ fn evaluate_chain<R: Rule, C: Runtime<R>>(index: usize, rules: &[R], runtime: &m
         return false;
     };
     runtime.before_attempt(rule);
-    let mut matched = false;
+    let mut matched = rule.always();
+    if rule.always() {
+        runtime.candidate_matched(
+            rule,
+            &Candidate {
+                name: Vec::new(),
+                value: Vec::new(),
+            },
+            &[],
+            MatchResult {
+                matched: true,
+                offset: None,
+                length: None,
+            },
+        );
+    }
     for candidate in runtime.candidates(rule) {
         let mut value = candidate.value.clone();
         let mut results = Vec::new();
@@ -198,6 +223,10 @@ fn evaluate_chain<R: Rule, C: Runtime<R>>(index: usize, rules: &[R], runtime: &m
     if !matched {
         return false;
     }
+    runtime.parent_matched(rule);
+    if rule.expects_chain() && rule.children().is_empty() {
+        return false;
+    }
     for &child in rule.children() {
         if !evaluate_chain(child, rules, runtime) {
             return false;
@@ -215,6 +244,7 @@ mod tests {
         id: u64,
         negated: bool,
         children: Vec<usize>,
+        expects_chain: bool,
         transforms: Vec<u8>,
         needle: u8,
         multi: bool,
@@ -234,6 +264,9 @@ mod tests {
         }
         fn children(&self) -> &[usize] {
             &self.children
+        }
+        fn expects_chain(&self) -> bool {
+            self.expects_chain
         }
         fn transform(&self, index: usize, value: &mut Vec<u8>) {
             if self.transforms[index] == 1 {
@@ -282,6 +315,7 @@ mod tests {
             id,
             negated: false,
             children,
+            expects_chain: false,
             transforms: vec![],
             needle,
             multi: false,
@@ -334,6 +368,21 @@ mod tests {
             ..State::default()
         };
         assert!(evaluate_chain(0, &[negated], &mut state));
+    }
+
+    #[test]
+    fn explicit_chain_without_a_child_does_not_complete() {
+        let mut chained = rule(7, vec![], b'x');
+        chained.expects_chain = true;
+        let mut state = State {
+            candidates: vec![Candidate {
+                name: b"TX:0".to_vec(),
+                value: b"x".to_vec(),
+            }],
+            ..State::default()
+        };
+        assert!(!evaluate_chain(0, &[chained], &mut state));
+        assert_eq!(state.effects, [70, 71]);
     }
 
     #[test]

@@ -4,7 +4,7 @@
 
 use std::borrow::Cow;
 
-use crate::input::{Bytes, RequestInput, ResponseInput};
+use crate::input::{Bytes, RequestInput};
 
 /// One resolved collection value. Names and values are bytes, not assumed UTF-8.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -82,28 +82,24 @@ pub enum BuiltinVariable {
     RequestMethod,
     RequestBody,
     RequestHeaders,
-    /// Request header names.
-    RequestHeadersNames,
-    /// Cookie values parsed from the Cookie request header.
+    /// Request cookies parsed from Cookie headers.
     RequestCookies,
-    /// Cookie names parsed from the Cookie request header.
-    RequestCookiesNames,
-    /// Request path without query bytes.
+    /// Request URI path without query or fragment.
     RequestFilename,
-    /// Basename of the request path.
+    /// Final path component of the request URI.
     RequestBasename,
-    /// Request body byte length as decimal.
-    RequestBodyLength,
-    /// Request protocol bytes.
+    /// Byte length of the supplied request body.
+    RequestLength,
+    /// Request protocol token supplied by the host.
     RequestProtocol,
-    /// Response headers.
+    /// Response headers in original order.
     ResponseHeaders,
-    /// Response header names.
-    ResponseHeadersNames,
-    /// Response body bytes.
-    ResponseBody,
-    /// Response status as decimal.
-    ResponseStatus,
+    /// Response cookies parsed from Set-Cookie headers.
+    ResponseCookies,
+    /// Response body length.
+    ResponseLength,
+    /// Response protocol token supplied by the host.
+    ResponseProtocol,
 }
 
 /// Target selection controls, matching SecRule target exclusions and limits.
@@ -128,11 +124,11 @@ pub fn resolve<'a>(
         | BuiltinVariable::ArgsGet
         | BuiltinVariable::ArgsNames
         | BuiltinVariable::ArgsGetNames => {
-            let mut args = request.query().map(decode_pairs).unwrap_or_default();
             let get_only = matches!(
                 variable,
                 BuiltinVariable::ArgsGet | BuiltinVariable::ArgsGetNames
             );
+            let mut args = request.query().map(decode_pairs).unwrap_or_default();
             if !get_only {
                 args.extend(decode_pairs(&request.body));
             }
@@ -141,6 +137,7 @@ pub fn resolve<'a>(
                 BuiltinVariable::ArgsNames | BuiltinVariable::ArgsGetNames
             );
             args.into_iter()
+                .filter(|(k, _)| !get_only || k.first() != Some(&b'!'))
                 .map(|(k, v)| VariableValue {
                     name: Cow::Owned(k.clone()),
                     value: Cow::Owned(if names_only { k } else { v }),
@@ -176,55 +173,21 @@ pub fn resolve<'a>(
                 value: Cow::Borrowed(&h.value),
             })
             .collect(),
-        BuiltinVariable::RequestHeadersNames => request
-            .headers
-            .iter()
-            .map(|h| VariableValue {
-                name: Cow::Borrowed(&h.name),
-                value: Cow::Borrowed(&h.name),
-            })
-            .collect(),
-        BuiltinVariable::RequestCookies | BuiltinVariable::RequestCookiesNames => {
-            let names = variable == BuiltinVariable::RequestCookiesNames;
+        BuiltinVariable::RequestCookies => parse_cookies(&request.headers, b"cookie"),
+        BuiltinVariable::RequestFilename => scalar(request.path()),
+        BuiltinVariable::RequestBasename => scalar(
             request
-                .headers
-                .iter()
-                .filter(|h| h.name.eq_ignore_ascii_case(b"cookie"))
-                .flat_map(|h| {
-                    h.value.split(|b| *b == b';').filter_map(|part| {
-                        let part = part.strip_prefix(b" ").unwrap_or(part);
-                        if part.is_empty() {
-                            return None;
-                        }
-                        let at = part.iter().position(|b| *b == b'=').unwrap_or(part.len());
-                        let key = part[..at].to_vec();
-                        let val = part
-                            .get(at.saturating_add(usize::from(at < part.len()))..)
-                            .unwrap_or_default()
-                            .to_vec();
-                        Some(VariableValue {
-                            name: Cow::Owned(key.clone()),
-                            value: Cow::Owned(if names { key } else { val }),
-                        })
-                    })
-                })
-                .collect()
-        }
-        BuiltinVariable::RequestFilename => scalar(request.path().to_vec()),
-        BuiltinVariable::RequestBasename => scalar(request.filename().to_vec()),
-        BuiltinVariable::RequestBodyLength => scalar(request.body.len().to_string().into_bytes()),
-        BuiltinVariable::RequestProtocol => {
-            if request.protocol.is_empty() {
-                Vec::new()
-            } else {
-                scalar(request.protocol.to_vec())
-            }
-        }
-        // Response values are resolved by `resolve_response`.
+                .path()
+                .rsplit(|b| *b == b'/')
+                .next()
+                .unwrap_or_default(),
+        ),
+        BuiltinVariable::RequestLength => scalar(request.body.len().to_string().as_bytes()),
+        BuiltinVariable::RequestProtocol => optional_scalar(&request.protocol),
         BuiltinVariable::ResponseHeaders
-        | BuiltinVariable::ResponseHeadersNames
-        | BuiltinVariable::ResponseBody
-        | BuiltinVariable::ResponseStatus => Vec::new(),
+        | BuiltinVariable::ResponseCookies
+        | BuiltinVariable::ResponseLength
+        | BuiltinVariable::ResponseProtocol => Vec::new(),
     };
     values.retain(|v| {
         !selection
@@ -242,20 +205,48 @@ pub fn resolve<'a>(
     values
 }
 
-fn scalar(value: Vec<u8>) -> Vec<VariableValue<'static>> {
+fn scalar(value: &[u8]) -> Vec<VariableValue<'static>> {
     vec![VariableValue {
-        name: Cow::Borrowed(b""),
-        value: Cow::Owned(value),
+        name: Cow::Owned(Vec::new()),
+        value: Cow::Owned(value.to_vec()),
     }]
 }
 
-/// Resolves response variables, applying the same ordered target selection as [`resolve`].
+fn optional_scalar(value: &[u8]) -> Vec<VariableValue<'static>> {
+    if value.is_empty() {
+        Vec::new()
+    } else {
+        scalar(value)
+    }
+}
+
+fn parse_cookies(
+    headers: &[crate::input::Header<'_>],
+    header_name: &[u8],
+) -> Vec<VariableValue<'static>> {
+    headers
+        .iter()
+        .filter(|h| h.name.eq_ignore_ascii_case(header_name))
+        .flat_map(|h| {
+            h.value.split(|b| *b == b';').filter_map(|part| {
+                let part = part.strip_prefix(b" ").unwrap_or(part);
+                let at = part.iter().position(|b| *b == b'=')?;
+                Some(VariableValue {
+                    name: Cow::Owned(part[..at].to_vec()),
+                    value: Cow::Owned(part[at + 1..].to_vec()),
+                })
+            })
+        })
+        .collect()
+}
+
+/// Resolve response-side variables with the same selection semantics as [`resolve`].
 pub fn resolve_response<'a>(
     variable: BuiltinVariable,
-    response: &'a ResponseInput<'a>,
+    response: &'a crate::input::ResponseInput<'a>,
     selection: &TargetSelection,
 ) -> Vec<VariableValue<'a>> {
-    let values = match variable {
+    let mut values = match variable {
         BuiltinVariable::ResponseHeaders => response
             .headers
             .iter()
@@ -264,28 +255,11 @@ pub fn resolve_response<'a>(
                 value: Cow::Borrowed(&h.value),
             })
             .collect(),
-        BuiltinVariable::ResponseHeadersNames => response
-            .headers
-            .iter()
-            .map(|h| VariableValue {
-                name: Cow::Borrowed(&h.name),
-                value: Cow::Borrowed(&h.name),
-            })
-            .collect(),
-        BuiltinVariable::ResponseBody => scalar(response.body.to_vec()),
-        BuiltinVariable::ResponseStatus => response
-            .status
-            .map(|s| scalar(s.to_string().into_bytes()))
-            .unwrap_or_default(),
+        BuiltinVariable::ResponseCookies => parse_cookies(&response.headers, b"set-cookie"),
+        BuiltinVariable::ResponseLength => scalar(response.body.len().to_string().as_bytes()),
+        BuiltinVariable::ResponseProtocol => optional_scalar(&response.protocol),
         _ => Vec::new(),
     };
-    select(values, selection)
-}
-
-fn select<'a>(
-    mut values: Vec<VariableValue<'a>>,
-    selection: &TargetSelection,
-) -> Vec<VariableValue<'a>> {
     values.retain(|v| {
         !selection
             .excluded_names
@@ -343,39 +317,95 @@ mod tests {
     }
 
     #[test]
-    fn get_arguments_exclude_body_and_keep_bang_names() {
-        let request = RequestInput::borrowed(b"POST", b"/x?!key=query", b"body=posted");
-        let selection = TargetSelection::default();
-        let get = resolve(BuiltinVariable::ArgsGet, &request, &selection);
-        assert_eq!(get.len(), 1);
-        assert_eq!(get[0].name.as_ref(), b"!key");
-        let all = resolve(BuiltinVariable::Args, &request, &selection);
+    fn args_get_never_includes_body_but_filters_bang_names() {
+        let request = RequestInput::borrowed(b"POST", b"/?a=one&!secret=x", b"body=yes");
+        let result = resolve(
+            BuiltinVariable::ArgsGet,
+            &request,
+            &TargetSelection::default(),
+        );
+        assert_eq!(result.len(), 1);
+        assert_eq!(result[0].name.as_ref(), b"a");
+        assert_eq!(result[0].value.as_ref(), b"one");
+    }
+
+    #[test]
+    fn resolves_protocol_lengths_and_missing_scalars() {
+        let mut request = RequestInput::borrowed(b"GET", b"/dir/file?q=1", b"abc");
+        request.protocol = Cow::Borrowed(b"HTTP/1.1");
         assert_eq!(
-            all.iter().map(|v| v.name.as_ref()).collect::<Vec<_>>(),
-            [b"!key".as_slice(), b"body"]
+            resolve(
+                BuiltinVariable::RequestBasename,
+                &request,
+                &TargetSelection::default()
+            )[0]
+            .value
+            .as_ref(),
+            b"file"
+        );
+        assert_eq!(
+            resolve(
+                BuiltinVariable::RequestLength,
+                &request,
+                &TargetSelection::default()
+            )[0]
+            .value
+            .as_ref(),
+            b"3"
+        );
+        assert_eq!(
+            resolve(
+                BuiltinVariable::RequestProtocol,
+                &request,
+                &TargetSelection::default()
+            )[0]
+            .value
+            .as_ref(),
+            b"HTTP/1.1"
+        );
+        let empty = RequestInput::default();
+        assert!(
+            resolve(
+                BuiltinVariable::RequestProtocol,
+                &empty,
+                &TargetSelection::default()
+            )
+            .is_empty()
         );
     }
 
     #[test]
-    fn cookies_are_case_insensitive_and_response_missing_is_typed_empty() {
-        use crate::input::{Header, ResponseInput};
-        let mut request = RequestInput::borrowed(b"GET", b"/", b"");
+    fn cookies_are_case_insensitive_and_response_length_is_available() {
+        let mut request = RequestInput::default();
         request
             .headers
-            .push(Header::borrowed(b"cOoKiE", b"a=1; b=two"));
+            .push(crate::input::Header::borrowed(b"cOoKiE", b"a=1; b=two"));
         let cookies = resolve(
             BuiltinVariable::RequestCookies,
             &request,
             &TargetSelection::default(),
         );
         assert_eq!(
-            cookies.iter().map(|v| v.value.as_ref()).collect::<Vec<_>>(),
-            [b"1".as_slice(), b"two"]
+            cookies.iter().map(|v| v.name.as_ref()).collect::<Vec<_>>(),
+            [b"a".as_slice(), b"b"]
         );
-        let response = ResponseInput::default();
+        let response = crate::input::ResponseInput {
+            body: Cow::Borrowed(b"data"),
+            ..crate::input::ResponseInput::default()
+        };
+        assert_eq!(
+            resolve_response(
+                BuiltinVariable::ResponseLength,
+                &response,
+                &TargetSelection::default()
+            )[0]
+            .value
+            .as_ref(),
+            b"4"
+        );
         assert!(
             resolve_response(
-                BuiltinVariable::ResponseStatus,
+                BuiltinVariable::ResponseCookies,
                 &response,
                 &TargetSelection::default()
             )

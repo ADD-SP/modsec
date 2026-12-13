@@ -54,6 +54,8 @@ pub struct RequestInput<'a> {
 pub struct ResponseInput<'a> {
     /// Response status code, when known.
     pub status: Option<u16>,
+    /// Protocol bytes, if supplied by the host.
+    pub protocol: Bytes<'a>,
     /// Ordered response headers, including repeated fields.
     pub headers: Vec<Header<'a>>,
     /// Complete response body bytes available to the engine.
@@ -93,13 +95,6 @@ impl<'a> RequestInput<'a> {
     /// Returns the target path without the query portion.
     pub fn path(&self) -> &[u8] {
         self.uri.split(|b| *b == b'?').next().unwrap_or_default()
-    }
-
-    /// Returns the final path component, excluding the query portion.
-    pub fn filename(&self) -> &[u8] {
-        let path = self.path();
-        let start = path.iter().rposition(|b| *b == b'/').map_or(0, |i| i + 1);
-        &path[start..]
     }
 
     /// Returns the query bytes, excluding `?`, or `None` when there is no query.

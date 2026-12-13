@@ -84,6 +84,9 @@ impl State {
             mode: rules.engine_mode,
         };
         execute::execute_phase(plan, &mut adapter, &mut cursor);
+        if adapter.state.cursor.remaining() > 0 {
+            cursor.skip(adapter.state.cursor.remaining());
+        }
         adapter.state.cursor = cursor;
         Ok(())
     }
@@ -98,13 +101,20 @@ struct Adapter<'s, 'i> {
 impl MacroResolver for State {
     fn resolve_macro(&self, name: &[u8]) -> Option<Vec<u8>> {
         name.strip_prefix(b"TX.")
-            .and_then(|key| self.tx.get(key))
+            .or_else(|| name.strip_prefix(b"TX:"))
+            .and_then(|key| {
+                self.tx
+                    .iter()
+                    .find(|(k, _)| k.eq_ignore_ascii_case(key))
+                    .map(|(_, v)| v)
+            })
             .map(<[u8]>::to_vec)
     }
 }
 impl ActionContext for State {
     fn set_transaction(&mut self, key: &[u8], value: Vec<u8>) {
-        self.tx.set(key.to_vec(), value);
+        let normalized: Vec<u8> = key.iter().map(u8::to_ascii_lowercase).collect();
+        self.tx.set(normalized, value);
     }
     fn unset_transaction(&mut self, key: &[u8]) {
         self.tx.unset(key);
@@ -135,6 +145,9 @@ impl execute::Rule for Rule {
     fn identity(&self) -> u64 {
         self.ordinal as u64
     }
+    fn always(&self) -> bool {
+        self.operator.name.eq_ignore_ascii_case(b"always")
+    }
     fn negated(&self) -> bool {
         self.operator.negated
     }
@@ -146,6 +159,9 @@ impl execute::Rule for Rule {
     }
     fn children(&self) -> &[usize] {
         self.next_in_chain.as_slice()
+    }
+    fn expects_chain(&self) -> bool {
+        self.actions.contains(&Action::Chain)
     }
     fn transform(&self, index: usize, value: &mut Vec<u8>) {
         if let Some(name) = self.transformations.get(index)
@@ -254,6 +270,9 @@ impl Runtime<Rule> for Adapter<'_, '_> {
             && let Some(end) = start.checked_add(len).filter(|end| *end <= value.len())
         {
             self.state.captures.push(value[start..end].to_vec());
+            if let Some(capture) = self.state.captures.last() {
+                self.state.tx.set(b"0".to_vec(), capture.clone());
+            }
         }
     }
     fn link_matched(&mut self, rule: &Rule) {
@@ -276,6 +295,14 @@ impl Runtime<Rule> for Adapter<'_, '_> {
                     rule: rule.ordinal,
                     message,
                 });
+            }
+        }
+    }
+    fn parent_matched(&mut self, rule: &Rule) {
+        for item in &rule.actions {
+            if let Action::SetTransaction { key, value } = item {
+                action::apply_action(item, self.state);
+                let _ = (key, value);
             }
         }
     }
