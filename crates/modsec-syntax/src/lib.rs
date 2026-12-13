@@ -257,7 +257,7 @@ mod tests {
 
     #[test]
     fn only_escaped_quote_is_kept_inside_quote_and_continuation_preserves_line() {
-        let source = b"SecRule x \"a\\\"b\" \\\n+SecRule y z";
+        let source = b"SecRule x \"a\\\"b\" \\\nSecRule y z";
         let tokens: Vec<_> = Lexer::new(source).collect::<Result<_, _>>().unwrap();
         assert!(
             tokens
@@ -271,6 +271,17 @@ mod tests {
                 .count(),
             1
         );
+        assert!(
+            tokens
+                .iter()
+                .any(|token| token.kind == TokenKind::Continuation && token.bytes == b"\\\n")
+        );
+        let continued_name = tokens
+            .iter()
+            .find(|token| token.bytes == b"SecRule" && token.span.start > 0)
+            .unwrap();
+        assert_eq!(continued_name.kind, TokenKind::Word);
+        assert_eq!(continued_name.context, LexContext::Arguments);
         let even_slashes = Lexer::new(b"\"a\\\\\"")
             .collect::<Result<Vec<_>, _>>()
             .unwrap();
