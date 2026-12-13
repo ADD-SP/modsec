@@ -246,7 +246,8 @@ fn generation(seed: u64, mode: &str, i: u64) -> (String, String, String) {
             0 => recursive_parent(i, id),
             1 => grammar::derive_rule(i, id),
             2 => grammar::derive(i, id).render(),
-            _ => grammar::derive_production(i / 5, id),
+            _ => grammar::derive_alternative(((i / 5) % 459) as usize, id)
+                .unwrap_or_else(|| grammar::derive_production(i / 5, id)),
         },
         _ => {
             // Combination mode walks a Cartesian cycle instead of randomly

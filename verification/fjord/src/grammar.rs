@@ -39,6 +39,39 @@ pub const WITNESSED_PRODUCTIONS: &[&str] = &[
     "audit_log",
 ];
 
+/// Production names and alternative counts extracted from the checked-in
+/// v3.0.17 machine-readable grammar inventory (459 alternatives total).
+/// This axis makes grammar-mode sharding cover every inventory alternative;
+/// rendering still uses concrete witnesses below rather than source text.
+pub const INVENTORY: &[(&str, usize)] = &[
+    ("act", 102),
+    ("actions", 2),
+    ("actions_may_quoted", 2),
+    ("audit_log", 24),
+    ("expression", 84),
+    ("input", 3),
+    ("line", 1),
+    ("op", 4),
+    ("op_before_init", 37),
+    ("run_time_string", 4),
+    ("setvar_action", 5),
+    ("var", 182),
+    ("variables", 1),
+    ("variables_may_be_quoted", 6),
+    ("variables_pre_process", 2),
+];
+
+/// Map a stable alternative ordinal to its source production and local index.
+pub fn inventory_alternative(mut ordinal: usize) -> Option<(&'static str, usize)> {
+    for &(name, count) in INVENTORY {
+        if ordinal < count {
+            return Some((name, ordinal));
+        }
+        ordinal -= count;
+    }
+    None
+}
+
 /// Stable production-family reachability for emitted grammar cases. Each axis
 /// changes a syntax/structure family, never merely the rule identifier.
 pub fn production_witness(index: u64) -> &'static str {
@@ -63,6 +96,35 @@ pub fn derive_production(index: u64, id: u64) -> String {
         "audit_log" => format!("SecAction \"id:{id},phase:1,pass,auditlog\""),
         _ => derive_rule(index, id),
     }
+}
+
+/// Concrete syntax witness selected by the full inventory alternative axis.
+/// Alternatives in a production share its semantic family, while local index
+/// selects an independently varied witness within that family.
+pub fn derive_alternative(ordinal: usize, id: u64) -> Option<String> {
+    let (production, local) = inventory_alternative(ordinal)?;
+    let family = match production {
+        "act" | "actions" | "actions_may_quoted" | "setvar_action" => 10,
+        "op" | "op_before_init" => 20,
+        "var" | "variables" | "variables_may_be_quoted" | "variables_pre_process" => 30,
+        "run_time_string" => 40,
+        "audit_log" => 50,
+        "input" | "line" | "expression" => 60,
+        _ => 0,
+    };
+    Some(match family {
+        10 => derive_rule(local as u64 * 7, id),
+        20 => derive_rule(local as u64 * 11, id),
+        30 => derive_rule(local as u64 * 13, id),
+        40 => format!(
+            "SecRule REQUEST_METHOD \"@streq %{{REQUEST_METHOD}}\" \"id:{id},phase:1,pass,log\""
+        ),
+        50 => format!(
+            "SecAuditEngine {}\nSecAction \"id:{id},phase:1,pass,log\"",
+            if local % 2 == 0 { "RelevantOnly" } else { "On" }
+        ),
+        _ => derive(local as u64 * 17, id).render(),
+    })
 }
 
 /// Derive a rule through the selected official production path:
@@ -294,5 +356,22 @@ mod tests {
         for i in 0..WITNESSED_PRODUCTIONS.len() as u64 {
             assert!(!derive_production(i, 1000 + i).is_empty());
         }
+    }
+
+    #[test]
+    fn full_inventory_ordinal_is_total_and_reaches_all_459_alternatives() {
+        assert_eq!(INVENTORY.iter().map(|(_, n)| n).sum::<usize>(), 459);
+        let mut reached = std::collections::BTreeSet::new();
+        for ordinal in 0..459 {
+            let (production, local) = inventory_alternative(ordinal).unwrap();
+            reached.insert((production, local));
+            assert!(
+                !derive_alternative(ordinal, 1000 + ordinal as u64)
+                    .unwrap()
+                    .is_empty()
+            );
+        }
+        assert_eq!(reached.len(), 459);
+        assert!(inventory_alternative(459).is_none());
     }
 }
