@@ -41,3 +41,5 @@ cargo run --release -- --seed 17 --count 100 --mode mixed --offset 0
 递归组合转换节点后，seed 3344 生成每种模式 256 条并使用未修改的已安装参考加载器检查：grammar 256/256 接受，combination 256/256，foundation 256/256，mutation 172 接受/84 拒绝。此项仅采样加载初始化，不评估转换结果。
 
 递归目标列表增长及修饰符传播使用 seed 4162 与未修改的 v3.0.17 公开加载器采样（每种模式 256 条）：grammar、combination、foundation 均 256/256 加载成功；mutation 接受 172 条、拒绝 84 条。单元可达性测试另行确认深度 1–4 和全部三类修饰符；加载证据不等于运行时目标语义验证。
+
+已提交的 C++ 公开 API 冒烟程序也可验证生成的 TX 写入/读取宿主效果。seed 7 的 foundation 索引 1 生成 `ARGS @contains hit` 与 `setvar:tx.juniper=1`，随后读取 `TX.juniper @streq 1` 并 deny。提取该用例规则后运行 `/tmp/juniper-reference-smoke /tmp/generated.rules 418 '/?x=hit&case=1' POST`；ModSecurity 3.0.17 产生预期宿主干预状态 **418**。该测试执行生成的事务夹具；它仍是单个有界参考效果检查，并非差异验证。

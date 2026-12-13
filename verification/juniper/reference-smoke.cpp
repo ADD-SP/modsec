@@ -9,6 +9,8 @@ int main(int argc, char **argv) {
     const std::string path = "/tmp/juniper-reference.rules";
     const bool external_rules = argc >= 2;
     const int expected_status = argc >= 3 ? std::stoi(argv[2]) : 403;
+    const std::string uri = argc >= 4 ? argv[3] : "/";
+    const std::string method = argc >= 5 ? argv[4] : "GET";
     if (!external_rules) {
         std::ofstream out(path);
         out << "SecRuleEngine On\n"
@@ -21,7 +23,7 @@ int main(int argc, char **argv) {
     assert(rules.loadFromUri(rule_path) >= 0);
     modsecurity::Transaction tx(&engine, &rules, nullptr);
     assert(tx.processConnection("127.0.0.1", 12345, "127.0.0.1", 80) == 1);
-    assert(tx.processURI("/", "GET", "1.1") == 1);
+    assert(tx.processURI(uri.c_str(), method.c_str(), "1.1") == 1);
     assert(tx.addRequestHeader("Host", "localhost") == 1);
     assert(tx.processRequestHeaders() == 1);
     modsecurity::ModSecurityIntervention intervention{};

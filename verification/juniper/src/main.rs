@@ -518,6 +518,12 @@ fn case(seed: u64, n: u64, mode: &str) -> String {
                 900000 + n % 90000
             ));
         }
+        if mode == "foundation" && n % 4 == 1 {
+            rules.push_str(&format!(
+                "SecRule TX.juniper \"@streq 1\" \"id:{},phase:1,deny,status:418,log\"\n",
+                960000 + n % 30000
+            ));
+        }
         // Keep the core probe values stable while varying an actual query value
         // and path. This gives foundation shards meaningful host-input growth,
         // rather than relying on the opaque case ID for uniqueness.
@@ -708,6 +714,8 @@ mod tests {
         assert!(next.contains("case=1"));
         assert!(first.contains("needle hit 0"));
         assert!(next.contains("needle hit 1"));
+        assert!(next.contains("TX.juniper \\\"@streq 1\\\""));
+        assert!(next.contains("deny,status:418"));
     }
 
     #[test]
