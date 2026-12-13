@@ -178,6 +178,15 @@ fn valid_case(v: &Value) -> Result<(), String> {
     Ok(())
 }
 
+fn outcome_complete(v: &Value) -> bool {
+    v.get("engine").is_some_and(Value::is_string)
+        && v.get("version").is_some_and(Value::is_string)
+        && v.get("accepted").is_some_and(Value::is_boolean)
+        && v.get("load_result").is_some_and(Value::is_number)
+        && v.get("rejection_reason").is_some_and(Value::is_string)
+        && v.get("transactions").is_some_and(Value::is_array)
+}
+
 fn process(line: &str, actual: &mut Worker, reference: &mut Worker) -> Value {
     let parsed: Value = match serde_json::from_str(line) {
         Ok(v) => v,
@@ -192,6 +201,9 @@ fn process(line: &str, actual: &mut Worker, reference: &mut Worker) -> Value {
             return json!({"id":parsed.get("id"),"status":"execution_error","actual":a.err(),"reference":r.err(),"input":parsed});
         }
     };
+    if !outcome_complete(&a) || !outcome_complete(&r) {
+        return json!({"id":parsed.get("id"),"status":"execution_error","error":"adapter outcome omitted required loading or transaction fields","actual":a,"reference":r,"input":parsed});
+    }
     let na = normalize(&a);
     let nr = normalize(&r);
     let paths = category(&na, &nr);
@@ -302,15 +314,20 @@ fn main() {
 mod tests {
     use super::*;
     #[test]
-    fn adapters_are_reused_as_line_oriented_workers() {
+    fn incomplete_adapters_fail_closed() {
         let out = process(
             r#"{"v":1,"id":"x","rules":"","transactions":[]}"#,
             &mut Worker::start("/bin/cat").unwrap(),
             &mut Worker::start("/bin/cat").unwrap(),
         );
-        assert_eq!(out["status"], "equal");
-        assert_eq!(out["actual_raw"]["transactions"], json!([]));
+        assert_eq!(out["status"], "execution_error");
+        assert!(out["error"].as_str().unwrap().contains("omitted required"));
     }
+    #[test]
+    fn adapter_error_objects_cannot_be_equal() {
+        assert!(!outcome_complete(&json!({"error":"reference failed"})));
+    }
+
     #[test]
     fn rejects_unsupported_version() {
         let out = process(

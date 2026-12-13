@@ -9,6 +9,8 @@
 #include <iostream>
 #include <sstream>
 #include <string>
+#include <thread>
+#include <chrono>
 #include <vector>
 
 static yajl_val get(yajl_val v, const char *k) {
@@ -54,6 +56,8 @@ static std::string run(yajl_val root) {
     yajl_val txs=get(root,"transactions"); if(!YAJL_IS_ARRAY(txs)) throw std::runtime_error("transactions must be an array");
     if(loaded>=0) for(size_t i=0;i<YAJL_GET_ARRAY(txs)->len;i++) {
         yajl_val tx=YAJL_GET_ARRAY(txs)->values[i]; Outcome obs;
+        const long wait_ms = number(get(tx,"wait_ms"),0);
+        if (wait_ms > 0) std::this_thread::sleep_for(std::chrono::milliseconds(wait_ms));
         modsecurity::Transaction t(ms,rs,&obs);
         auto field=[&](const char*k,const char*d){return str(get(tx,k),d);};
         long cp=number(get(tx,"client_port"),12345), sp=number(get(tx,"server_port"),80);
@@ -64,6 +68,8 @@ static std::string run(yajl_val root) {
         int headers=t.processRequestHeaders();
         yajl_val body=get(tx,"request_body"); if(body&&YAJL_IS_ARRAY(body)) for(size_t j=0;j<YAJL_GET_ARRAY(body)->len;j++){std::string b=str(YAJL_GET_ARRAY(body)->values[j],""); t.appendRequestBody(reinterpret_cast<const unsigned char*>(b.data()),b.size());}
         int rb=t.processRequestBody();
+        yajl_val rhs=get(tx,"response_headers");
+        if(rhs && YAJL_IS_ARRAY(rhs)) for(size_t j=0;j<YAJL_GET_ARRAY(rhs)->len;j++){auto p=YAJL_GET_ARRAY(rhs)->values[j]; if(!YAJL_IS_ARRAY(p)||YAJL_GET_ARRAY(p)->len!=2) throw std::runtime_error("header must be pair"); auto a=YAJL_GET_ARRAY(p); t.addResponseHeader(str(a->values[0],"").c_str(),str(a->values[1],"").c_str());}
         int rh=t.processResponseHeaders((int)number(get(tx,"status"),200),field("protocol","HTTP/1.1"));
         yajl_val rbody=get(tx,"response_body"); if(rbody&&YAJL_IS_ARRAY(rbody)) for(size_t j=0;j<YAJL_GET_ARRAY(rbody)->len;j++){std::string b=str(YAJL_GET_ARRAY(rbody)->values[j],""); t.appendResponseBody(reinterpret_cast<const unsigned char*>(b.data()),b.size());}
         int rbb=t.processResponseBody(); modsecurity::ModSecurityIntervention it; bool intervened=t.intervention(&it); int log=t.processLogging();
