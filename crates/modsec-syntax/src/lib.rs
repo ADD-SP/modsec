@@ -39,8 +39,11 @@ pub enum TokenKind {
 /// One borrowed token and its exact byte span.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Token<'a> {
+    /// Semantic scanner category.
     pub kind: TokenKind,
+    /// Borrowed source bytes; this is exactly `input[span.start..span.end]`.
     pub bytes: &'a [u8],
+    /// Half-open byte range of `bytes` in the original source.
     pub span: Span,
 }
 
@@ -48,7 +51,6 @@ pub struct Token<'a> {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum LexErrorKind {
     UnterminatedQuote,
-    InvalidByte,
 }
 
 /// Error with source location; input is never decoded as UTF-8.
@@ -122,14 +124,28 @@ impl<'a> Iterator for Lexer<'a> {
         if b == b'"' {
             self.cursor += 1;
             while let Some(&c) = self.input.get(self.cursor) {
-                if c == b'\\' {
-                    self.cursor = (self.cursor + 2).min(self.input.len());
-                    continue;
+                if c == b'\r' || c == b'\n' {
+                    return Some(Err(LexError {
+                        kind: LexErrorKind::UnterminatedQuote,
+                        span: Span {
+                            start,
+                            end: self.cursor,
+                        },
+                    }));
+                }
+                if c == b'"' {
+                    let mut slashes = 0;
+                    let mut at = self.cursor;
+                    while at > start && self.input[at - 1] == b'\\' {
+                        slashes += 1;
+                        at -= 1;
+                    }
+                    if slashes % 2 == 0 {
+                        self.cursor += 1;
+                        return Some(Ok(self.token(start, self.cursor, TokenKind::Quoted)));
+                    }
                 }
                 self.cursor += 1;
-                if c == b'"' {
-                    return Some(Ok(self.token(start, self.cursor, TokenKind::Quoted)));
-                }
             }
             return Some(Err(LexError {
                 kind: LexErrorKind::UnterminatedQuote,
@@ -140,6 +156,14 @@ impl<'a> Iterator for Lexer<'a> {
             }));
         }
         while let Some(&c) = self.input.get(self.cursor) {
+            if c == b'\\' && matches!(self.input.get(self.cursor + 1), Some(b'\n')) {
+                self.cursor += 2;
+                continue;
+            }
+            if c == b'\\' && self.input.get(self.cursor + 1..self.cursor + 3) == Some(b"\r\n") {
+                self.cursor += 3;
+                continue;
+            }
             if matches!(c, b' ' | b'\t' | b'\r' | b'\n' | b'"' | b'#') {
                 break;
             }
@@ -179,5 +203,45 @@ mod tests {
         let err = Lexer::new(b"\"open").next().unwrap().unwrap_err();
         assert_eq!(err.kind, LexErrorKind::UnterminatedQuote);
         assert_eq!(err.span, Span { start: 0, end: 5 });
+    }
+
+    #[test]
+    fn quote_error_stops_at_physical_line_and_recovers() {
+        let source = b"SecRule ARGS \"open\nSecRule ARGS2 x";
+        let mut lexer = Lexer::new(source);
+        let mut error = None;
+        for item in lexer.by_ref() {
+            if let Err(err) = item {
+                error = Some(err);
+                break;
+            }
+        }
+        let err = error.unwrap();
+        assert_eq!(err.kind, LexErrorKind::UnterminatedQuote);
+        assert_eq!(err.span, Span { start: 13, end: 18 });
+        assert_eq!(lexer.next().unwrap().unwrap().kind, TokenKind::Newline);
+        assert_eq!(lexer.next().unwrap().unwrap().kind, TokenKind::Directive);
+    }
+
+    #[test]
+    fn only_escaped_quote_is_kept_inside_quote_and_continuation_preserves_line() {
+        let source = b"SecRule x \"a\\\"b\" \\\n+SecRule y z";
+        let tokens: Vec<_> = Lexer::new(source).collect::<Result<_, _>>().unwrap();
+        assert!(
+            tokens
+                .iter()
+                .any(|token| token.kind == TokenKind::Quoted && token.bytes == b"\"a\\\"b\"")
+        );
+        assert_eq!(
+            tokens
+                .iter()
+                .filter(|token| token.kind == TokenKind::Directive)
+                .count(),
+            1
+        );
+        let even_slashes = Lexer::new(b"\"a\\\\\"")
+            .collect::<Result<Vec<_>, _>>()
+            .unwrap();
+        assert_eq!(even_slashes[0].bytes, b"\"a\\\\\"");
     }
 }
