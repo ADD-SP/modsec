@@ -26,6 +26,15 @@ key (the values are the complete observed key set):
 | expect_ids | 4,176 |
 | no_expect_ids | 1,088 |
 | no_match_regex | 38 |
+
+The exact observed YAML value types are exhaustive for this snapshot:
+`output.log` is a mapping in all 5,313 occurrences; `expect_ids` and
+`no_expect_ids` are integer sequences, and `match_regex` and `no_match_regex`
+are strings. `output.status` is an integer (29), while `retry_once` (5) and
+`expect_error` (1) are booleans. The 15 non-log output assertions occur
+alongside log assertions; no additional assertion metadata keys were present
+in this corpus. This is corpus evidence, not a claim that FTW cannot express
+other assertion forms.
 | match_regex | 12 |
 
 The checker supports positive/negative regex checks against an explicitly
