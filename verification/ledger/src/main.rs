@@ -172,7 +172,20 @@ fn run() -> Result<(), String> {
 /// the in-memory index is bounded by the number of distinct cases and suited to shards.
 fn run_ledger() -> Result<(), String> {
     let stdin = io::stdin();
-    let mut cases: BTreeMap<String, Vec<Value>> = BTreeMap::new();
+    // Stream canonical records to a scratch file, then use the platform's
+    // external merge-sort. This bounds resident memory independently of the
+    // number of cases (sort may use TMPDIR for merge runs).
+    let nonce = format!(
+        "{}-{}",
+        std::process::id(),
+        std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map_err(|e| e.to_string())?
+            .as_nanos()
+    );
+    let unsorted = std::env::temp_dir().join(format!("case-ledger-{nonce}.jsonl"));
+    let sorted = std::env::temp_dir().join(format!("case-ledger-{nonce}.sorted"));
+    let mut input = std::fs::File::create(&unsorted).map_err(|e| e.to_string())?;
     for (line_no, line) in stdin.lock().lines().enumerate() {
         let line = line.map_err(|e| e.to_string())?;
         if line.trim().is_empty() {
@@ -233,10 +246,35 @@ fn run_ledger() -> Result<(), String> {
                 return Err("verdict.outcome must be a nonempty string".into());
             }
         }
-        let row = serde_json::json!({"generator":generator,"seed":seed,"shard":o.get("shard"),"input_ref":input_ref,"verdicts":verdicts});
-        cases.entry(identity).or_default().push(row);
-        let _ = case;
+        let row = serde_json::json!({"identity":identity,"generator":generator,"seed":seed,"shard":o.get("shard"),"input_ref":input_ref,"verdicts":verdicts});
+        writeln!(input, "{row}").map_err(|e| e.to_string())?;
     }
+    drop(input);
+    let status = std::process::Command::new("sort")
+        .arg("-k1,1")
+        .arg(&unsorted)
+        .arg("-o")
+        .arg(&sorted)
+        .status()
+        .map_err(|e| format!("cannot run external sort: {e}"))?;
+    let _ = std::fs::remove_file(&unsorted);
+    if !status.success() {
+        let _ = std::fs::remove_file(&sorted);
+        return Err("external sort failed".into());
+    }
+    let sorted_file = std::fs::File::open(&sorted).map_err(|e| e.to_string())?;
+    let mut groups = BTreeMap::<String, Vec<Value>>::new();
+    for line in io::BufReader::new(sorted_file).lines() {
+        let row: Value =
+            serde_json::from_str(&line.map_err(|e| e.to_string())?).map_err(|e| e.to_string())?;
+        let key = row["identity"]
+            .as_str()
+            .ok_or("sorted row lacks identity")?
+            .to_owned();
+        groups.entry(key).or_default().push(row);
+    }
+    let _ = std::fs::remove_file(&sorted);
+    let cases = groups;
     let total = cases.len();
     let mut eligible = 0usize;
     let mut mismatches = Vec::new();
