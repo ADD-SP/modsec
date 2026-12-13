@@ -71,52 +71,58 @@ static void process(yajl_val c) {
         std::this_thread::sleep_for(std::chrono::milliseconds(wait));
       if(accepted) {
         Transaction tx(&ms,&rs,nullptr);
+        std::vector<std::string> probe_snapshots;
+        auto snapshot = [&](const char *phase) {
+          for(size_t p=0; probes && YAJL_IS_ARRAY(probes) && p<probes->u.array.len; ++p) {
+            auto name=probes->u.array.values[p];
+            if(!YAJL_IS_STRING(name)) throw std::runtime_error("probe names must be strings");
+            std::string full=name->u.string, key=full;
+            if(key.rfind("TX:",0)==0 || key.rfind("TX.",0)==0) key.erase(0,3);
+            auto value=tx.m_collections.m_tx_collection
+              ? tx.m_collections.m_tx_collection->resolveFirst(key) : nullptr;
+            probe_snapshots.push_back(std::string("{\"phase\":")+quote(phase)+
+              ",\"values\":[{\"name\":"+quote(full)+",\"available\":"+
+              (value?"true":"false")+(value?",\"value\":"+quote(*value):"")+"}]}");
+          }
+        };
         int conn=tx.processConnection(str(t,"client_ip","127.0.0.1").c_str(),number(t,"client_port",12345),str(t,"server_ip","127.0.0.1").c_str(),number(t,"server_port",80));
+        snapshot("Connection");
         auto uriText=bytes(get(t,"uri"),"/"); auto method=bytes(get(t,"method"),"GET"); auto version=bytes(get(t,"version"),"1.1");
         if(uriText.find('\0')!=std::string::npos||method.find('\0')!=std::string::npos||version.find('\0')!=std::string::npos) throw std::runtime_error("NUL in URI/method/version unsupported by public API");
         int uri=tx.processURI(uriText.c_str(),method.c_str(),version.c_str());
+        snapshot("Uri");
         auto add_headers=[&](const char *key, bool request){auto headers=get(t,key); if(!headers)return; if(!YAJL_IS_ARRAY(headers)) throw std::runtime_error("headers must be arrays"); for(size_t h=0;h<headers->u.array.len;h++){auto pair=headers->u.array.values[h];if(!YAJL_IS_ARRAY(pair)||pair->u.array.len!=2) throw std::runtime_error("header must be [name,value]"); auto k=bytes(pair->u.array.values[0],""); auto v=bytes(pair->u.array.values[1],""); if(request)tx.addRequestHeader(k,v);else tx.addResponseHeader(k,v);}};
         add_headers("request_headers",true);
-        int rh=tx.processRequestHeaders(); auto body=get(t,"request_body"); if(body){if(!YAJL_IS_ARRAY(body))throw std::runtime_error("request_body must be chunks array");for(size_t b=0;b<body->u.array.len;b++){auto chunk=body->u.array.values[b];auto s=bytes(chunk,"");tx.appendRequestBody((const unsigned char*)s.data(),s.size());}}
+        int rh=tx.processRequestHeaders(); snapshot("RequestHeaders"); auto body=get(t,"request_body"); if(body){if(!YAJL_IS_ARRAY(body))throw std::runtime_error("request_body must be chunks array");for(size_t b=0;b<body->u.array.len;b++){auto chunk=body->u.array.values[b];auto s=bytes(chunk,"");tx.appendRequestBody((const unsigned char*)s.data(),s.size());}}
         int rb=tx.processRequestBody();
+        snapshot("RequestBody");
         auto protocol=bytes(get(t,"protocol"),"HTTP/1.1"); add_headers("response_headers",false);
-        int sh=tx.processResponseHeaders(number(t,"status",200),protocol); auto response=get(t,"response_body"); if(response){if(!YAJL_IS_ARRAY(response))throw std::runtime_error("response_body must be chunks array");for(size_t b=0;b<response->u.array.len;b++){auto chunk=response->u.array.values[b];auto s=bytes(chunk,"");tx.appendResponseBody((const unsigned char*)s.data(),s.size());}}
-        int sb=tx.processResponseBody(); int lg=tx.processLogging();
+        int sh=tx.processResponseHeaders(number(t,"status",200),protocol); snapshot("ResponseHeaders"); auto response=get(t,"response_body"); if(response){if(!YAJL_IS_ARRAY(response))throw std::runtime_error("response_body must be chunks array");for(size_t b=0;b<response->u.array.len;b++){auto chunk=response->u.array.values[b];auto s=bytes(chunk,"");tx.appendResponseBody((const unsigned char*)s.data(),s.size());}}
+        int sb=tx.processResponseBody(); snapshot("ResponseBody"); int lg=tx.processLogging(); snapshot("Logging");
         yajl_gen_string(txg,(const unsigned char*)"returns",7); yajl_gen_array_open(txg); for(int v:{conn,uri,rh,rb,sh,sb,lg}) yajl_gen_integer(txg,v); yajl_gen_array_close(txg);
         // The public C++ API exposes the TX collection and its public
         // resolveFirst method. Probe names are metadata, never rule input.
         // Emit one snapshot at each completed phase boundary so ordered TX
         // mutations are observable without injecting rules.
-        auto probe_values = [&](const char *phase) {
+        yajl_gen_string(txg,(const unsigned char*)"probes",6); yajl_gen_array_open(txg);
+        for (const auto &snapshot_json : probe_snapshots) {
+          yajl_val parsed=yajl_tree_parse(snapshot_json.c_str(),nullptr,0);
+          if (!parsed) throw std::runtime_error("internal probe snapshot JSON error");
           yajl_gen_map_open(txg);
           yajl_gen_string(txg,(const unsigned char*)"phase",5);
-          yajl_gen_string(txg,(const unsigned char*)phase,strlen(phase));
-          yajl_gen_string(txg,(const unsigned char*)"values",6);
-          yajl_gen_array_open(txg);
-          if(probes && YAJL_IS_ARRAY(probes)) for(size_t p=0;p<probes->u.array.len;p++) {
-            auto name=probes->u.array.values[p];
-            if(!YAJL_IS_STRING(name)) throw std::runtime_error("probe names must be strings");
-            std::string full=name->u.string;
-            std::string key=full;
-            if(key.rfind("TX:",0)==0 || key.rfind("TX.",0)==0) key.erase(0,3);
-            auto value=tx.m_collections.m_tx_collection
-              ? tx.m_collections.m_tx_collection->resolveFirst(key) : nullptr;
-            yajl_gen_map_open(txg);
-            yajl_gen_string(txg,(const unsigned char*)"name",4);
-            yajl_gen_string(txg,(const unsigned char*)full.data(),full.size());
-            yajl_gen_string(txg,(const unsigned char*)"available",9);
-            yajl_gen_bool(txg,value!=nullptr);
-            if(value) { yajl_gen_string(txg,(const unsigned char*)"value",5);
-              yajl_gen_string(txg,(const unsigned char*)value->data(),value->size()); }
+          auto phase_value=get(parsed,"phase");
+          yajl_gen_string(txg,(const unsigned char*)phase_value->u.string,strlen(phase_value->u.string));
+          yajl_gen_string(txg,(const unsigned char*)"values",6); yajl_gen_array_open(txg);
+          auto vals=get(parsed,"values");
+          for(size_t n=0;n<vals->u.array.len;n++) {
+            auto v=vals->u.array.values[n]; yajl_gen_map_open(txg);
+            auto name=get(v,"name"); yajl_gen_string(txg,(const unsigned char*)"name",4); yajl_gen_string(txg,(const unsigned char*)name->u.string,strlen(name->u.string));
+            auto available=get(v,"available"); yajl_gen_string(txg,(const unsigned char*)"available",9); yajl_gen_bool(txg,YAJL_IS_TRUE(available));
+            auto value=get(v,"value"); if(value){yajl_gen_string(txg,(const unsigned char*)"value",5);yajl_gen_string(txg,(const unsigned char*)value->u.string,strlen(value->u.string));}
             yajl_gen_map_close(txg);
           }
-          yajl_gen_array_close(txg); yajl_gen_map_close(txg);
-        };
-        yajl_gen_string(txg,(const unsigned char*)"probes",6); yajl_gen_array_open(txg);
-        probe_values("Connection"); probe_values("Uri");
-        probe_values("RequestHeaders"); probe_values("RequestBody");
-        probe_values("ResponseHeaders"); probe_values("ResponseBody");
-        probe_values("Logging");
+          yajl_gen_array_close(txg); yajl_gen_map_close(txg); yajl_tree_free(parsed);
+        }
         yajl_gen_array_close(txg);
         yajl_gen_string(txg,(const unsigned char*)"logs",4); yajl_gen_array_open(txg);
         for(const auto &entry: logs) { yajl_gen_map_open(txg); yajl_gen_string(txg,(const unsigned char*)"rule_id",7); yajl_gen_integer(txg,static_cast<long long>(entry.rule_id)); yajl_gen_string(txg,(const unsigned char*)"phase",5); yajl_gen_integer(txg,entry.phase); yajl_gen_string(txg,(const unsigned char*)"disruptive",10); yajl_gen_bool(txg,entry.disruptive); emit(txg,"message",entry.message); yajl_gen_map_close(txg); }
