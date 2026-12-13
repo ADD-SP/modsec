@@ -326,17 +326,14 @@ fn generation(seed: u64, mode: &str, i: u64) -> (String, String, String) {
                 r.pick(&vars)
             };
             let op = if mode == "combination" {
-                cycle(
-                    &[
-                        "@streq GET",
-                        "@contains fjord",
-                        "@rx ^(GET|POST)$",
-                        "@eq 7",
-                        "@beginsWith /",
-                        "@gt 3",
-                    ],
-                    i / 7,
-                )
+                match var {
+                    "REQUEST_METHOD" => "@streq GET",
+                    "REQUEST_URI" => "@beginsWith /fjord",
+                    "REQUEST_HEADERS:X-Fjord" | "ARGS" | "REQUEST_BODY" => "@contains alpha",
+                    "RESPONSE_STATUS" => "@eq 418",
+                    "TX:fjord" => "@eq 7",
+                    _ => "@streq GET",
+                }
             } else {
                 r.pick(&ops)
             };
@@ -468,11 +465,19 @@ fn generation(seed: u64, mode: &str, i: u64) -> (String, String, String) {
         r.pick(&["alpha=1", "q=fjord", "", "x=GET"])
     };
     let tx = format!(
-        "{{\"method\":{},\"uri\":{},\"request_headers\":[[\"X-Fjord\",{}],[\"X-Fjord\",\"beta\"],[\"Content-Type\",\"application/x-www-form-urlencoded\"]],\"request_body\":[{}],\"response_body\":[\"synthetic response\"]}}",
+        "{{\"method\":{},\"uri\":{},\"request_headers\":[[\"X-Fjord\",{}],[\"X-Fjord\",\"beta\"],[\"Content-Type\",\"application/x-www-form-urlencoded\"]],\"request_body\":[{}],\"status\":{},\"response_body\":[\"synthetic response\"]}}",
         quoted(method),
         quoted(uri),
         quoted(fjord_header),
-        quoted(body)
+        quoted(body),
+        if mode == "combination"
+            && combo_target == Some("RESPONSE_STATUS")
+            && matches!(sample, MatchSample::Hit)
+        {
+            418
+        } else {
+            200
+        }
     );
     let config = if mode == "combination" && combo_target == Some("TX:fjord") {
         "SecRuleEngine On\nSecRequestBodyAccess On\nSecResponseBodyAccess On\nSecAction \"id:929999,phase:1,pass,setvar:tx.fjord=7\"\n"
