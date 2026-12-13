@@ -1,18 +1,23 @@
 use serde_json::{Value, json};
 use std::io::{self, BufRead, Write};
-use std::process::{Child, ChildStdin, Command, Stdio};
-use std::sync::mpsc::{self, Receiver};
+use std::process::{Child, Command, Stdio};
+use std::sync::mpsc::{self, Receiver, SyncSender};
 use std::time::Duration;
 
 /// A line-oriented persistent adapter process. One process is reused for all cases.
 struct Worker {
     child: Child,
-    input: io::BufWriter<ChildStdin>,
+    input: SyncSender<(Vec<u8>, SyncSender<Result<(), String>>)>,
     lines: Receiver<io::Result<String>>,
     name: String,
 }
 
 impl Worker {
+    fn deadline() -> Duration {
+        std::env::var("OPAL_LINE_DEADLINE_MS").ok().and_then(|s| s.parse::<u64>().ok())
+            .filter(|n| *n > 0).map(Duration::from_millis).unwrap_or(Duration::from_secs(5))
+    }
+
     fn start(exe: &str) -> Result<Self, String> {
         let mut child = Command::new(exe)
             .stdin(Stdio::piped())
@@ -20,38 +25,54 @@ impl Worker {
             .stderr(Stdio::inherit())
             .spawn()
             .map_err(|e| format!("cannot start {exe}: {e}"))?;
-        let input = child.stdin.take().ok_or("missing child stdin")?;
+        let mut input = child.stdin.take().ok_or("missing child stdin")?;
+        let (sender, commands) = mpsc::sync_channel::<(Vec<u8>, SyncSender<Result<(), String>>)>(1);
+        std::thread::spawn(move || {
+            while let Ok((line, done)) = commands.recv() {
+                let result = input.write_all(&line).and_then(|()| input.write_all(b"\n")).and_then(|()| input.flush()).map_err(|e| e.to_string());
+                if done.send(result).is_err() { break; }
+            }
+        });
         let output = child.stdout.take().ok_or("missing child stdout")?;
-        let (sender, lines) = mpsc::channel();
+        let (stdout_sender, lines) = mpsc::channel();
         std::thread::spawn(move || {
             let mut output = io::BufReader::new(output);
             loop {
                 let mut line = String::new();
                 match output.read_line(&mut line) {
                     Ok(0) => break,
-                    Ok(_) => if sender.send(Ok(line)).is_err() { break; },
-                    Err(error) => { let _ = sender.send(Err(error)); break; }
+                    Ok(_) => if stdout_sender.send(Ok(line)).is_err() { break; },
+                    Err(error) => { let _ = stdout_sender.send(Err(error)); break; }
                 }
             }
         });
         Ok(Self {
             child,
-            input: io::BufWriter::new(input),
+            input: sender,
             lines,
             name: exe.into(),
         })
     }
 
     fn request(&mut self, input: &Value) -> Result<Value, String> {
-        serde_json::to_writer(&mut self.input, input).map_err(|e| e.to_string())?;
-        self.input
-            .write_all(b"\n")
-            .and_then(|_| self.input.flush())
-            .map_err(|e| format!("{} stdin: {e}", self.name))?;
-        let line = match self.lines.recv_timeout(Duration::from_secs(5)) {
+        self.request_with_timeout(input, Self::deadline())
+    }
+
+    fn request_with_timeout(&mut self, input: &Value, deadline: Duration) -> Result<Value, String> {
+        let mut bytes = serde_json::to_vec(input).map_err(|e| e.to_string())?;
+        bytes.push(b'\n');
+        let (done, completion) = mpsc::sync_channel(1);
+        self.input.send((bytes, done)).map_err(|e| format!("{} stdin writer stopped: {e}", self.name))?;
+        match completion.recv_timeout(deadline) {
+            Ok(Ok(())) => {},
+            Ok(Err(e)) => return Err(format!("{} stdin: {e}", self.name)),
+            Err(mpsc::RecvTimeoutError::Timeout) => return Err(format!("{} stdin write deadline exceeded", self.name)),
+            Err(mpsc::RecvTimeoutError::Disconnected) => return Err(format!("{} stdin writer exited", self.name)),
+        }
+        let line = match self.lines.recv_timeout(deadline) {
             Ok(Ok(line)) => line,
             Ok(Err(e)) => return Err(format!("{} stdout: {e}", self.name)),
-            Err(mpsc::RecvTimeoutError::Timeout) => return Err(format!("{} response deadline exceeded", self.name)),
+            Err(mpsc::RecvTimeoutError::Timeout) => return Err(format!("{} stdout response deadline exceeded", self.name)),
             Err(mpsc::RecvTimeoutError::Disconnected) => return Err(format!("{} exited before replying (status {:?})", self.name, self.child.try_wait().ok().flatten())),
         };
         serde_json::from_str(&line).map_err(|e| format!("{} returned invalid JSON: {e}", self.name))
@@ -428,6 +449,22 @@ mod tests {
                 .unwrap()
                 .contains("incomplete adapter outcome")
         );
+    }
+
+    #[test]
+    fn short_deadline_reports_hung_child_and_drop_reaps_it() {
+        let path = std::env::temp_dir().join(format!("opal-hang-{}", std::process::id()));
+        std::fs::write(&path, "#!/bin/sh\nsleep 10\n").unwrap();
+        let mut permissions = std::fs::metadata(&path).unwrap().permissions();
+        #[cfg(unix)] { use std::os::unix::fs::PermissionsExt; permissions.set_mode(0o700); }
+        std::fs::set_permissions(&path, permissions).unwrap();
+        let mut worker = Worker::start(path.to_str().unwrap()).unwrap();
+        let error = worker.request_with_timeout(&json!({}), Duration::from_millis(25)).unwrap_err();
+        assert!(error.contains("stdout response deadline exceeded"), "{error}");
+        let pid = worker.child.id();
+        drop(worker);
+        std::fs::remove_file(path).unwrap();
+        assert!(Command::new("kill").arg("-0").arg(pid.to_string()).status().unwrap().success() == false);
     }
     #[test]
     fn normalized_load_result_compares_acceptance_not_adapter_count() {
