@@ -1,0 +1,17 @@
+# Juniper 基于语法的用例生成器
+
+Juniper 输出 v1 批处理传输格式，每行一个紧凑 JSON 用例。它是独立工具，不依赖或链接被测引擎。规则使用 ModSecurity SecLang 指令，事务为合成且仅限本地的输入。
+
+```sh
+cargo run --release -- --seed 17 --count 100 --mode mixed --offset 0
+```
+
+模式：`grammar`、`combination`、`mutation`、`mixed` 和 `foundation`。必须提供 `--seed` 与 `--count`；`--offset` 默认为零。全局用例索引决定模式选择，因此相同种子的相邻分片可重现未分片序列。Mutation 模式包含语法拒绝用例（`transactions: []`）；可执行用例会配对合成请求。Foundation 是聚焦子集：方法/URI/ARGS/请求头条件、基本转换、TX 更新与读取、pass/log 和 deny/status 动作。该模式用于早期检查接受/拒绝及可观察效果，不代表广泛兼容性。
+
+覆盖维度包括请求变量、响应状态、标量与集合操作符、转换选择、阻断与非阻断动作、TX 算术/回读、语法拒绝，以及请求头/请求体/URI 输入。随机性会改变有意义的规则选择和输入，而不只是标识符。ID 不透明，不能作为用例唯一性的证据。
+
+当前实现是精简的初始生成器，不能替代完整官方语法实现。官方源码参考为 `/opt/modsecurity-3.0.17`；SecLang 目标语法、动作参数转义、链式规则、宏展开、阶段交互及配置指令尚未得到全面建模。生成语料须在两种引擎上执行后，才可计入差异验证。
+
+## 开发
+
+运行 `cargo test`、`cargo clippy --all-targets -- -D warnings`、`cargo +nightly fmt --all -- --check`。当前没有第三方 crate，因此没有需核验发布时间的直接或传递 crate。Cargo.lock 记录无依赖工作区。
