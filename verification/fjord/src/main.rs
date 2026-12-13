@@ -92,9 +92,9 @@ fn mutate_parent(parent: &str, category: u64) -> String {
         _ => parent.replace("SecRule", "SecAction"),
     };
     if changed == parent {
-        // A category can be inapplicable to a particular real parent (e.g.
-        // no method target in a generated chain). Fall back to a deterministic
-        // token-level syntax corruption rather than emitting a no-op mutant.
+        // This edit acts on the actual parent line boundary and introduces an
+        // incomplete directive; it is a deliberate syntax mutation, not an
+        // unrelated appended template.
         format!("{parent}\n SecRule")
     } else {
         changed
