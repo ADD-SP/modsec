@@ -80,13 +80,38 @@ class PersistentWorker:
         del self.buffer[:length]
         return value
 
+    def write_all(self, data, deadline):
+        """Write a complete request without blocking past its case deadline."""
+        fd = self.proc.stdin.fileno()
+        os.set_blocking(fd, False)
+        offset = 0
+        ready = selectors.DefaultSelector()
+        try:
+            ready.register(fd, selectors.EVENT_WRITE)
+            while offset < len(data):
+                remaining = deadline - time.monotonic()
+                if remaining <= 0 or not ready.select(remaining):
+                    raise TimeoutError
+                try:
+                    offset += os.write(fd, data[offset:])
+                except BlockingIOError:
+                    continue
+        finally:
+            ready.close()
+
     def run(self, case, timeout):
         deadline = time.monotonic() + timeout
         try:
             fields = (case["id"].encode(), case["rules"].encode())
-            for value in fields:
-                self.proc.stdin.write(str(len(value)).encode() + b"\n" + value)
-            self.proc.stdin.flush()
+            request = b"".join(str(len(value)).encode() + b"\n" + value
+                               for value in fields)
+            self.write_all(request, deadline)
+        except TimeoutError:
+            stderr = self.stderr_since_request()
+            self.stop()
+            self.start()
+            return {"id": case["id"], "returncode": None, "diagnostic": "",
+                    "timed_out": True, "timeout_seconds": timeout, "worker_stderr": stderr}
         except (OSError, ValueError, BrokenPipeError) as error:
             diagnostic = self.stderr_since_request()
             self.stop()

@@ -54,7 +54,7 @@ delay=0
 def field():
  n=int(sys.stdin.buffer.readline()); return sys.stdin.buffer.read(n)
 def out(value):
- b=value.encode(); sys.stdout.buffer.write(str(len(b)).encode()+b'\n'+b); sys.stdout.buffer.flush()
+ b=value.encode(); sys.stdout.buffer.write(str(len(b)).encode()+b'\\n'+b); sys.stdout.buffer.flush()
 while True:
  try: ident=field(); rules=field()
  except Exception: break
@@ -84,7 +84,7 @@ import sys
 def field():
  n=int(sys.stdin.buffer.readline()); return sys.stdin.buffer.read(n)
 def out(value):
- b=value.encode(); sys.stdout.buffer.write(str(len(b)).encode()+b'\n'+b); sys.stdout.buffer.flush()
+ b=value.encode(); sys.stdout.buffer.write(str(len(b)).encode()+b'\\n'+b); sys.stdout.buffer.flush()
 while True:
  try: ident=field(); rules=field()
  except Exception: break
@@ -107,7 +107,7 @@ import sys
 def field():
  n=int(sys.stdin.buffer.readline()); return sys.stdin.buffer.read(n)
 def out(value):
- b=value.encode(); sys.stdout.buffer.write(str(len(b)).encode()+b'\n'+b); sys.stdout.buffer.flush()
+ b=value.encode(); sys.stdout.buffer.write(str(len(b)).encode()+b'\\n'+b); sys.stdout.buffer.flush()
 while True:
  try: ident=field(); rules=field()
  except Exception: break
@@ -130,7 +130,7 @@ import sys,time
 def field():
  n=int(sys.stdin.buffer.readline()); return sys.stdin.buffer.read(n)
 def out(value):
- b=value.encode(); sys.stdout.buffer.write(str(len(b)).encode()+b'\n'+b); sys.stdout.buffer.flush(); time.sleep(delay)
+ b=value.encode(); sys.stdout.buffer.write(str(len(b)).encode()+b'\\n'+b); sys.stdout.buffer.flush(); time.sleep(delay)
 while True:
  try: ident=field(); rules=field()
  except Exception: break
@@ -144,6 +144,37 @@ while True:
                                input="".join(json.dumps(x) + "\n" for x in cases),
                                capture_output=True, text=True, timeout=5, check=True)
             records = [json.loads(line) for line in p.stdout.splitlines()]
+            self.assertTrue(records[0]["timed_out"])
+            self.assertEqual(records[1]["returncode"], 0)
+
+    def test_persistent_worker_blocked_request_write_times_out_and_recovers(self):
+        with tempfile.TemporaryDirectory() as td:
+            worker = pathlib.Path(td) / "worker"
+            marker = pathlib.Path(td) / "started"
+            worker.write_text(f'''#!/usr/bin/env python3
+import pathlib,sys,time
+marker=pathlib.Path({str(marker)!r})
+if not marker.exists():
+ marker.touch()
+ time.sleep(10)
+def field():
+ n=int(sys.stdin.buffer.readline()); return sys.stdin.buffer.read(n)
+def out(value):
+ b=value.encode(); sys.stdout.buffer.write(str(len(b)).encode()+b'\\n'+b); sys.stdout.buffer.flush()
+while True:
+ try: ident=field(); rules=field()
+ except Exception: break
+ out(ident.decode()); out('0'); out('')
+''')
+            worker.chmod(0o755)
+            cases = [{"id": "blocked", "rules": "x" * 2_000_000},
+                     {"id": "after", "rules": "ok"}]
+            p = subprocess.run([sys.executable, str(HERE / "batch_load.py"), "--worker",
+                                str(worker), "--timeout", "0.2"],
+                               input="".join(json.dumps(x) + "\n" for x in cases),
+                               capture_output=True, text=True, timeout=5, check=True)
+            records = [json.loads(line) for line in p.stdout.splitlines()]
+            self.assertEqual(len(records), 2)
             self.assertTrue(records[0]["timed_out"])
             self.assertEqual(records[1]["returncode"], 0)
 
