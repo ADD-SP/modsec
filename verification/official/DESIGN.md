@@ -15,3 +15,9 @@ The current crate is the format/model foundation, not yet a complete JSON ingest
 ## Interoperability / 互操作
 
 `case_v1` emits one ASCII-compatible tab-separated line without trailing newline; callers append LF per stream record. Rules and every HTTP byte field use lowercase hex with `-` only for empty fields. Metadata must be persisted separately and never enter the case line. `/opt/modsecurity-3.0.17` source inspected locally; no external access or formal suite run performed.
+
+## Batch ingestion / 批量导入
+
+`tools/ingest.py /opt/modsecurity-3.0.17 --out OUT` uses only Python's standard library and local source files. It emits regression HTTP transactions as LF-terminated `cases.case-v1` and one metadata JSON object per original fixture case. The metadata stores the fixture path, index, identifier, complete source file bytes and raw parsed case bytes as hex, original expectation, and assessment. Unit cases remain explicitly unassessable for case-v1 because they invoke native components; the adapter does not invent an HTTP interpretation. JSON objects are parsed as ordered pair sequences, retaining duplicate header keys. No remote fixtures are downloaded and no official tests are executed.
+
+`tools/ingest.py` 使用 Python 标准库读取本地源码；回归 HTTP 事务写入以 LF 结尾的 `cases.case-v1`，每个原始用例另存一条元数据。元数据保留夹具路径、索引、标识、完整源文件及原始用例字节（hex）、原始预期和评估状态。单元用例调用原生组件，因此明确标记为不适用于 case-v1，不伪造 HTTP 输入。JSON 对象按有序键值对解析，保留重复请求/响应头。不会下载远程夹具，也不会运行官方测试。

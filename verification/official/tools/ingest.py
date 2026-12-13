@@ -1,0 +1,96 @@
+#!/usr/bin/env python3
+"""Ingest official v3.0.17 JSON fixtures; emit case-v1 and separate source metadata."""
+import argparse
+import json
+from pathlib import Path
+
+
+def pairs_object(pairs):
+    # Preserve duplicate keys as ordered pair lists; accessors below never collapse headers.
+    return pairs
+
+
+def get(obj, key, default=None):
+    for k, v in obj:
+        if k == key:
+            return v
+    return default
+
+
+def hx(value):
+    data = value if isinstance(value, bytes) else str(value).encode('utf-8')
+    return data.hex() or '-'
+
+
+def headers(value):
+    if value is None:
+        return []
+    if isinstance(value, list):
+        return [(str(k), str(v)) for k, v in value]
+    return [(k, v) for k, v in value]
+
+
+def split_lines(v):
+    if isinstance(v, list):
+        return '\n'.join(str(x) for x in v)
+    return '' if v is None else str(v)
+
+
+def case_line(rules, test):
+    fields = ['v1', hx(rules), '1']
+    cli, srv = get(test, 'client', []), get(test, 'server', [])
+    req, resp = get(test, 'request', []), get(test, 'response', [])
+    fields += [hx(get(cli, 'ip', '127.0.0.1')), str(get(cli, 'port', 12345)), hx(get(srv, 'ip', '127.0.0.1')), str(get(srv, 'port', 80))]
+    fields += [hx(get(req, 'method', 'GET')), hx(get(req, 'uri', '/')), hx(get(req, 'http_version', '1.1')), str(len(headers(get(req, 'headers'))))]
+    for k, v in headers(get(req, 'headers')):
+        fields += [hx(k), hx(v)]
+    fields += [hx(split_lines(get(req, 'body'))), str(get(get(test, 'expected', []), 'http_code', 200)), hx(get(resp, 'protocol', 'HTTP/1.1')), str(len(headers(get(resp, 'headers'))))]
+    for k, v in headers(get(resp, 'headers')):
+        fields += [hx(k), hx(v)]
+    fields += [hx(split_lines(get(resp, 'body')))]
+    return '\t'.join(fields)
+
+
+def walk(root, category):
+    base = root / 'test/test-cases' / category
+    if not base.exists():
+        return
+    for path in sorted(base.rglob('*.json')):
+        raw = path.read_bytes()
+        docs = json.loads(raw, object_pairs_hook=pairs_object)
+        if isinstance(docs, list):
+            for index, doc in enumerate(docs):
+                yield path, raw, index, doc
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('source', type=Path, help='local ModSecurity source tree')
+    ap.add_argument('--out', type=Path, required=True, help='output directory')
+    args = ap.parse_args()
+    records, metadata = [], []
+    for category in ('regression', 'unit'):
+        for path, raw, index, doc in walk(args.source, category):
+            ident = get(doc, 'name', get(doc, 'title', f'{path.stem}[{index}]'))
+            if category == 'regression':
+                rule_value = get(doc, 'rules', [])
+                rules = '\n'.join(map(str, rule_value)).encode()
+                line = case_line(rules, doc)
+                assessment = 'case-v1'
+            else:
+                # Unit cases target raw native components; they are retained but not fabricated as HTTP.
+                rules, line, assessment = b'', None, 'unassessable: raw component invocation required'
+            metadata.append({'fixture': path.relative_to(args.source).as_posix(), 'index': index,
+                'id': ident, 'category': category, 'raw_fixture_hex': raw.hex(),
+                'raw_case_hex': json.dumps(doc, ensure_ascii=False, separators=(',', ':')).encode().hex(),
+                'expectation': get(doc, 'expected', {k: v for k, v in doc if k in ('ret','output','capture')}),
+                'assessment': assessment})
+            if line is not None:
+                records.append(line)
+    args.out.mkdir(parents=True, exist_ok=True)
+    (args.out / 'cases.case-v1').write_text(''.join(x+'\n' for x in records), encoding='ascii')
+    (args.out / 'metadata.jsonl').write_text(''.join(json.dumps(x, ensure_ascii=False)+'\n' for x in metadata), encoding='utf-8')
+    print(f'preserved {len(metadata)} source cases; emitted {len(records)} regression transactions')
+
+if __name__ == '__main__':
+    main()
