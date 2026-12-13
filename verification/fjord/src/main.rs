@@ -261,15 +261,32 @@ fn generation(seed: u64, mode: &str, i: u64) -> (String, String, String) {
     let uri = if mode == "foundation" && i % 8 == 1 {
         // This fixture must satisfy its first rule so the TX read and effect execute.
         "/fjord/alpha"
+    } else if mode == "foundation" && i % 8 == 6 {
+        "/fjord/block"
     } else {
         r.pick(&["/", "/fjord/alpha", "/fjord/block?q=7", "/items?id=7"])
     };
+    let method = match (mode, i % 8) {
+        ("foundation", 0 | 7) => "GET",
+        ("foundation", 5) => "POST",
+        _ => r.pick(&["GET", "POST", "PUT", "HEAD"]),
+    };
+    let fjord_header = if mode == "foundation" && i % 8 == 4 {
+        "alpha"
+    } else {
+        r.pick(&["alpha", "beta", "FJORD"])
+    };
+    let body = if mode == "foundation" && i % 8 == 5 {
+        "alpha=1"
+    } else {
+        r.pick(&["alpha=1", "q=fjord", "", "x=GET"])
+    };
     let tx = format!(
         "{{\"method\":{},\"uri\":{},\"request_headers\":[[\"X-Fjord\",{}],[\"X-Fjord\",\"beta\"],[\"Content-Type\",\"application/x-www-form-urlencoded\"]],\"request_body\":[{}],\"response_body\":[\"synthetic response\"]}}",
-        quoted(r.pick(&["GET", "POST", "PUT", "HEAD"])),
+        quoted(method),
         quoted(uri),
-        quoted(r.pick(&["alpha", "beta", "FJORD"])),
-        quoted(r.pick(&["alpha=1", "q=fjord", "", "x=GET"]))
+        quoted(fjord_header),
+        quoted(body)
     );
     let config = "SecRuleEngine On\nSecRequestBodyAccess On\nSecResponseBodyAccess On\n";
     (
@@ -372,6 +389,18 @@ mod tests {
         assert!(rules.contains("deny,status:403"));
         assert!(generated.contains("\"transactions\":[{"));
         assert!(generated.contains("\"uri\":\"/fjord/alpha\""));
+    }
+    #[test]
+    fn foundation_inputs_trigger_their_condition_families() {
+        let method = case(5, "foundation", 0);
+        let chain = case(5, "foundation", 5);
+        let uri = case(5, "foundation", 6);
+        let header = case(5, "foundation", 4);
+        assert!(method.contains("\"method\":\"GET\""));
+        assert!(chain.contains("\"method\":\"POST\""));
+        assert!(chain.contains("alpha=1"));
+        assert!(uri.contains("/fjord/block"));
+        assert!(header.contains("\"X-Fjord\",\"alpha\""));
     }
     #[test]
     fn mutation_cases_are_single_deltas_from_a_valid_shaped_parent() {

@@ -14,8 +14,8 @@ Required flags: `--seed <u64>`, `--count <n>`, and `--mode grammar|combination|m
 
 ## Modes and limits
 
-- `grammar`: structured SecRule, SecAction, chains, variable lists, transformations, phases and actions; generated forms are intended as grammar-valid candidates, not asserted valid by this generator.
-- `combination`: seeded combinations of variables, operators, transformations, and actions, including paired condition/action and chain cases.
+- `grammar`: cycles distinct official-source-derived forms: explicit and implicit operators, negation, quoted/unquoted variable lists, chains, SecAction, SecMarker, target exclusions, quoted/unquoted action syntax and transformation/action lists. The shipped pattern set is finite and not the complete grammar.
+- `combination`: systematically walks variable, operator, transformation and action dimensions in a reproducible Cartesian cycle, including paired condition/action and chain cases.
 - `mutation`: deliberate lexical, directive, operator, action, phase, quote and truncation mutations. Rejection-oriented cases use no transaction; valid-looking controls include one.
 - `mixed`: deterministic interleaving of grammar, combination, and mutation.
 - `foundation`: functional early-engine subset: condition match/nonmatch, TX writes and subsequent reads, action/deny/status, chained conditions, duplicate headers, body, response host input. It does not claim broad grammar coverage.
