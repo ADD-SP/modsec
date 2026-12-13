@@ -21,3 +21,7 @@ RUSTFLAGS=-Dwarnings cargo doc --workspace --no-deps --locked
 cargo clippy --workspace --all-targets --locked -- -D warnings
 cargo +nightly fmt --all -- --check
 ```
+
+Dependency-policy checks use `cargo deny check advisories licenses sources`.
+Line coverage is currently not applicable: the bootstrap library contains no
+executable logic or tests. Coverage will be tracked as implementation is added.

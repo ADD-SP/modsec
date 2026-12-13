@@ -21,3 +21,6 @@ RUSTFLAGS=-Dwarnings cargo doc --workspace --no-deps --locked
 cargo clippy --workspace --all-targets --locked -- -D warnings
 cargo +nightly fmt --all -- --check
 ```
+
+依赖策略检查使用 `cargo deny check advisories licenses sources`。目前行覆盖率
+不适用：引导阶段的库没有可执行逻辑或测试。随着实现加入，将开始跟踪覆盖率。
