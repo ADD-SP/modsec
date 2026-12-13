@@ -12,7 +12,7 @@ Each token record includes its original token identity, semantic category, exact
 
 ## Batch and parity harness
 
-The batch adapter accepts JSONL source records and captures exact input record, observer stream, stdout, stderr, and exit status for every case. It refuses evidence-directory reuse and continues after per-case observer failure. A parity command runs identical cases/configuration against pristine and instrumented isolated builds, retaining both raw result sets and producing a machine-readable per-case equality summary for upstream behavior: exit status, stdout, stderr, and parser-visible effects. Observation output itself is expected to differ and is excluded from that equality. A mismatch or missing coverage means the affected observations are not qualified for formal compatibility judgments.
+The batch adapter accepts JSONL source records and captures exact input record, observer stream, stdout, stderr, and exit status for every case. It refuses evidence-directory reuse and continues after per-case observer failure. A parity command can run identical cases/configuration against pristine and instrumented isolated builds, retaining both raw process result sets and producing a machine-readable per-case equality summary for exit status, stdout, and stderr. Observation output itself is expected to differ and must be excluded. This process-only check does not compare parser-visible effects and is insufficient alone to qualify observations. A mismatch or missing coverage means the affected observations are not qualified for formal compatibility judgments.
 
 ## Acceptance criteria
 
@@ -22,4 +22,4 @@ The batch adapter accepts JSONL source records and captures exact input record, 
 4. For every instrumented path under test, run pristine/instrumented builds with identical build conditions and inputs; preserve raw evidence and report all differences, including failures.
 5. Keep known parity gaps explicit. Until independent review and §5.1 transparency checks pass, label output experimental and not a formal oracle.
 
-Current status: design only; no instrumented observation is qualified.
+Current status: process-level parity helper and transport tests exist; token/span/diagnostic observer and semantic transparency checks are absent. No instrumented observation is qualified.
