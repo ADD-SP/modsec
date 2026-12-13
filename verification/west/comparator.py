@@ -53,7 +53,7 @@ def compare(pair: Any) -> dict[str, Any]:
             report["reason"] = f"{label} transactions must be an ordered list (use [] when none)"
             return report
         for i, txn in enumerate(side["transactions"]):
-            if not isinstance(txn, dict) or not isinstance(txn.get("transaction_id"), str) or not isinstance(txn.get("observations"), dict):
+            if not isinstance(txn, dict) or not isinstance(txn.get("transaction_id"), str) or not isinstance(txn.get("observations"), dict) or not txn["observations"]:
                 report["reason"] = f"{label} transaction {i} requires transaction_id and observations"
                 return report
     diffs: list[dict[str, Any]] = report["differences"]

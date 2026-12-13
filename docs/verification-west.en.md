@@ -1,0 +1,36 @@
+# West batch observation comparator
+
+`verification/west/comparator.py` is a standard-library-only, offline comparator for adapters that capture observations from two local implementations. It does not load rules, invoke either engine, create traffic, or claim reference correctness. Use only benign synthetic fixtures unless operating under an approved local test harness.
+
+## Input contract (schema version 1)
+
+Input is one UTF-8 JSON object (or JSON Lines with `--jsonl`):
+
+```json
+{
+  "schema_version": 1,
+  "case_id": "fixture-001",
+  "reference": {
+    "load": {"accepted": false, "rejection_reasons": [{"category": "syntax"}]},
+    "transactions": []
+  },
+  "candidate": {
+    "load": {"accepted": false, "rejection_reasons": [{"category": "syntax"}]},
+    "transactions": []
+  }
+}
+```
+
+Each side must contain `load.accepted` (boolean), `transactions` (ordered array; use `[]` to explicitly report none). A rejected load must include `rejection_reasons`, an array of stable semantic categories/codes rather than engine-specific prose. Each transaction has a stable `transaction_id` and a non-empty `observations` object. Adapters should place all relevant host-visible data there: stage results/errors/termination, rule and chain outcomes/captures, variables, ordered effects/actions, interventions, logs, and persistent state observations. Keep transaction order and effect arrays in execution order. Omit nothing merely because outcomes seem equal.
+
+The tool compares provided values exactly, recursively; array order matters. It does not normalize time, random IDs, or addresses. An adapter that needs normalization must retain original records and perform documented, semantics-preserving normalization before invoking this tool; never merge transaction identities or erase time intervals/order. The report always embeds the unmodified input under `raw`. Status is `compatible`, `different`, or `inconclusive`; absent or malformed required data is inconclusive, never a pass. `different` paths identify the differing observation. JSON parsing errors are surfaced as CLI errors.
+
+## Run
+
+```sh
+python3 verification/west/comparator.py paired.json
+python3 verification/west/comparator.py --jsonl batches.jsonl -o report.jsonl
+python3 -m unittest discover -s verification/west -v
+```
+
+This is a standalone first comparator, not an independently reviewed/approved formal verification tool. It does not generate rules, shrink counterexamples, invoke ModSecurity, or satisfy §§5.5–5.7 randomized validation requirements. Adapters, normalization policy, full capture coverage, cross-transaction state lifecycle, and independent tool review remain future work.
