@@ -99,13 +99,17 @@ fn recursive_parent(index: u64, id: u64) -> String {
     for level in 0..levels {
         node = if (index >> level) & 1 == 0 {
             RuleNode::Chain(
-                format!("SecRule REQUEST_METHOD \"@streq GET\" \"id:{id},phase:1,pass,log\""),
+                format!(
+                    "SecRule REQUEST_METHOD \"@streq GET\" \"id:{},phase:1,pass,log\"",
+                    id + level as u64
+                ),
                 Box::new(node),
             )
         } else {
             RuleNode::Sequence(
                 Box::new(RuleNode::Leaf(format!(
-                    "SecRule REQUEST_METHOD \"@streq GET\" \"id:{id},phase:1,pass,log\""
+                    "SecRule REQUEST_METHOD \"@streq GET\" \"id:{},phase:1,pass,log\"",
+                    id + level as u64
                 ))),
                 Box::new(node),
             )
