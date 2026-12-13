@@ -18,6 +18,12 @@ def main():
                for p in inventory["productions"].values())
     if GRAMMAR.exists():
         with tempfile.NamedTemporaryFile() as output:
+            with tempfile.NamedTemporaryFile() as rust:
+                subprocess.run(["python3", str(ROOT / "tools/grammar_inventory.py"),
+                                str(GRAMMAR), "--rust-output", rust.name,
+                                "--output", output.name], check=True)
+                assert Path(rust.name).read_text() == (ROOT / "src/generated_inventory.rs").read_text(), \
+                    "checked-in Rust alternative catalog differs from pinned source"
             subprocess.run(["python3", str(ROOT / "tools/grammar_inventory.py"),
                             str(GRAMMAR), "--output", output.name], check=True)
             fresh = json.loads(Path(output.name).read_text())
