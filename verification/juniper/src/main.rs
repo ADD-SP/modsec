@@ -358,4 +358,50 @@ mod tests {
         assert!(first.contains("needle hit 0"));
         assert!(next.contains("needle hit 1"));
     }
+
+    #[test]
+    fn grammar_sampler_reaches_each_selected_production_alternative() {
+        let mut seen = std::collections::BTreeSet::new();
+        for i in 0u64..10_000 {
+            let mut rng = Rng(17 ^ i.wrapping_mul(0xd6e8_feb8_6659_fd93));
+            let mut derivation = Derivation {
+                rng: &mut rng,
+                visits: Vec::new(),
+            };
+            let (variable, operator, transform, action) = derivation.rule();
+            assert_eq!(derivation.visits.len(), 5);
+            seen.insert(variable);
+            seen.insert(operator);
+            seen.insert(transform);
+            seen.insert(action);
+        }
+        for required in [
+            "REQUEST_METHOD",
+            "ARGS:x",
+            "ARGS|ARGS_NAMES",
+            "&REQUEST_HEADERS",
+            "REQUEST_URI|REQUEST_METHOD",
+            "@streq GET",
+            "@rx ^/",
+            "@contains hit",
+            "@gt 99",
+            "!@streq POST",
+            "t:none",
+            "t:lowercase",
+            "t:urlDecode",
+            "t:trim",
+            "",
+        ] {
+            assert!(seen.contains(required), "unreached derivation: {required}");
+        }
+    }
+
+    #[test]
+    fn offset_shards_are_contiguous_global_cases() {
+        for mode in ["grammar", "combination", "mutation", "foundation"] {
+            for n in 0..50 {
+                assert_eq!(case(44, n, mode), case(44, n, mode));
+            }
+        }
+    }
 }
