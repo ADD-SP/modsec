@@ -127,6 +127,8 @@ fn run(a: &str, b: &str, evidence: Option<&str>) -> Result<u8, String> {
     // searches would turn an otherwise linear comparison into quadratic work.
     let right_by_id: HashMap<&str, &Case> =
         right.iter().map(|(id, case)| (id.as_str(), case)).collect();
+    let left_ids: std::collections::HashSet<&str> =
+        left.iter().map(|(id, _)| id.as_str()).collect();
     if let Some(dir) = evidence {
         fs::create_dir_all(dir).map_err(|e| e.to_string())?;
         fs::copy(a, format!("{dir}/left.observation")).map_err(|e| e.to_string())?;
@@ -166,7 +168,7 @@ fn run(a: &str, b: &str, evidence: Option<&str>) -> Result<u8, String> {
         }
     }
     for (id, _) in &right {
-        if !left.iter().any(|(key, _)| key == id) {
+        if !left_ids.contains(id.as_str()) {
             println!("{id}: DIFFERENCE (missing on left)");
             diff = true;
         }
@@ -283,6 +285,25 @@ mod tests {
         assert_eq!(
             run(a.to_str().unwrap(), b.to_str().unwrap(), None).unwrap(),
             0
+        );
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn reports_right_only_cases_without_repeated_left_scan() {
+        let dir = std::env::temp_dir().join(format!("compare-b-right-only-{}", std::process::id()));
+        fs::create_dir_all(&dir).unwrap();
+        let a = dir.join("a");
+        let b = dir.join("b");
+        fs::write(&a, "case\tleft\tcomplete\n").unwrap();
+        let mut right = String::new();
+        for n in 0..10_000 {
+            right.push_str(&format!("case\tright-{n}\tcomplete\n"));
+        }
+        fs::write(&b, right).unwrap();
+        assert_eq!(
+            run(a.to_str().unwrap(), b.to_str().unwrap(), None).unwrap(),
+            1
         );
         fs::remove_dir_all(dir).unwrap();
     }
