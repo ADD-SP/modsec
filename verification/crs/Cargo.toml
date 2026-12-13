@@ -12,3 +12,4 @@ publish = false
 serde = { version = "=1.0.228", features = ["derive"] }
 serde_json = "=1.0.28"
 serde_yaml = "0.9"
+yaml-rust2 = "=0.10.4"
