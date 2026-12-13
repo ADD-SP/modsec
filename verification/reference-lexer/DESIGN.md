@@ -1,0 +1,25 @@
+# Reference lexer observer design and acceptance criteria
+
+## Scope and isolation
+
+The v3.0.17 reference is the unmodified upstream source archive identified in Appendix A. Build an isolated writable copy for observer instrumentation; never patch or use the installed `/usr/local` library as the source of instrumented behavior. The observer is diagnostic-only and emits a separate machine-readable stream. It must not alter tokenization, parser inputs, error handling, logs, or reference return values. No production Rust engine is linked or invoked.
+
+Use only local synthetic rule snippets. Preserve upstream source and patch provenance, archive SHA-256, compiler/dependency versions, build flags, relevant environment, command lines, and test inputs with evidence. No external targets or live traffic.
+
+## Observation record
+
+Each token record includes its original token identity, semantic category, exact matched bytes (base64), and half-open byte offsets `[start,end)` into the exact UTF-8 source bytes. Diagnostics are separate records carrying diagnostic kind/message and byte location/range when the upstream path exposes it. Do not infer byte positions from display columns or re-encode token text. Preserve stderr and process status independently from the observation stream. The observation channel must not be mixed into upstream stdout/stderr.
+
+## Batch and parity harness
+
+The batch adapter accepts JSONL source records and captures exact input record, observer stream, stdout, stderr, and exit status for every case. It refuses evidence-directory reuse and continues after per-case observer failure. A parity command runs identical cases/configuration against pristine and instrumented isolated builds, retaining both raw result sets and producing a machine-readable per-case equality summary for upstream behavior: exit status, stdout, stderr, and parser-visible effects. Observation output itself is expected to differ and is excluded from that equality. A mismatch or missing coverage means the affected observations are not qualified for formal compatibility judgments.
+
+## Acceptance criteria
+
+1. Verify pristine source archive identity and document isolated-copy provenance.
+2. Demonstrate observation-only output for tokens, exact byte spans including multibyte input, and lexical diagnostics without contaminating upstream streams.
+3. Exercise batch success, malformed input, observer failure, and evidence retention using benign synthetic fixtures.
+4. For every instrumented path under test, run pristine/instrumented builds with identical build conditions and inputs; preserve raw evidence and report all differences, including failures.
+5. Keep known parity gaps explicit. Until independent review and §5.1 transparency checks pass, label output experimental and not a formal oracle.
+
+Current status: design only; no instrumented observation is qualified.
