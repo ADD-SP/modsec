@@ -225,9 +225,12 @@ impl<'input> Transaction<'input> {
     }
 
     /// Supplies connection URI bytes before request headers.
-    pub fn connection(&mut self, uri: &'input [u8]) -> Result<StageOutcome, TransactionError> {
+    pub fn connection(
+        &mut self,
+        uri: impl Into<Cow<'input, [u8]>>,
+    ) -> Result<StageOutcome, TransactionError> {
         self.require(Phase::Connection)?;
-        self.uri = Some(Cow::Borrowed(uri));
+        self.uri = Some(uri.into());
         self.phase = Phase::RequestHeaders;
         Ok(StageOutcome::Continue)
     }
@@ -297,5 +300,59 @@ impl<'input> Transaction<'input> {
                 actual: self.phase,
             })
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn assert_send<T: Send>() {}
+    fn assert_sync<T: Sync>() {}
+
+    #[test]
+    fn shared_snapshot_and_transaction_thread_contracts_are_satisfied() {
+        assert_send::<RuleSet>();
+        assert_sync::<RuleSet>();
+        assert_send::<Transaction<'_>>();
+    }
+
+    #[test]
+    fn scoped_thread_can_move_transaction_with_non_static_input() {
+        let uri = Vec::from(&b"/scoped"[..]);
+        let mut transaction = Transaction::new(Arc::new(RuleSet::new()), Metadata::default());
+        transaction.connection(&uri).unwrap();
+        std::thread::scope(|scope| {
+            scope
+                .spawn(move || assert_eq!(transaction.uri(), Some(&b"/scoped"[..])))
+                .join()
+                .unwrap();
+        });
+    }
+
+    #[test]
+    fn owned_body_allows_caller_to_reuse_source_buffer() {
+        let mut source = Vec::from(&b"first"[..]);
+        let owned = Body::new(Cow::Owned(source.clone()));
+        source.clear();
+        let mut transaction = Transaction::new(Arc::new(RuleSet::new()), Metadata::default());
+        transaction.connection(b"/").unwrap();
+        transaction.request_headers(Headers::default()).unwrap();
+        transaction.request_body(owned).unwrap();
+        assert_eq!(transaction.request_body_bytes(), Some(&b"first"[..]));
+        assert!(source.is_empty());
+    }
+
+    #[test]
+    fn invalid_transition_returns_structured_error_without_mutation() {
+        let mut transaction = Transaction::new(Arc::new(RuleSet::new()), Metadata::default());
+        assert_eq!(
+            transaction.request_body(Body::borrowed(b"body")),
+            Err(TransactionError::InvalidTransition {
+                expected: Phase::RequestBody,
+                actual: Phase::Connection,
+            })
+        );
+        assert_eq!(transaction.phase(), Phase::Connection);
     }
 }
