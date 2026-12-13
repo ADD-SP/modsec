@@ -1,0 +1,79 @@
+// Directive, action-list, target-list and operator grammars.
+use crate::ast::*;
+use crate::source::Span;
+use crate::seclang::{Field, Token};
+use crate::error::EngineError;
+
+grammar(source: u32);
+
+extern {
+    type Location = usize;
+    type Error = EngineError;
+    enum Token {
+        "end" => Token::End,
+        "field" => Token::Field(<Field>),
+        "directive" => Token::Directive(<Vec<u8>>),
+        "SecRule" => Token::Rule,
+        "SecAction" => Token::Action,
+        "SecDefaultAction" => Token::Default,
+        "SecMarker" => Token::Marker,
+        "SecRuleUpdateActionById" => Token::ChangeActions,
+        "SecRuleUpdateTargetById" => Token::ChangeTargets,
+        "," => Token::Comma,
+        "|" => Token::Pipe,
+        "!" => Token::Not,
+        "&" => Token::Count,
+        "name" => Token::Name(<Vec<u8>>),
+        "value" => Token::Value(<Vec<u8>>),
+        "@name" => Token::Named(<Vec<u8>>),
+        "pattern" => Token::Pattern(<Vec<u8>>),
+    }
+}
+
+pub Rules: RuleSetAst = <lines:Line*> => RuleSetAst { directives: lines.into_iter().flatten().collect() };
+
+Line: Option<Directive> = {
+    <l:@L> <kind:Kind> <r:@R> "end" => Some(Directive{kind,span: Span::new(source,l,r)}),
+    "end" => None,
+};
+
+Kind: DirectiveKind = {
+    "SecRule" <targets:TargetField> <operator:OpField> <a:ActionField?> <r:@R> => {
+        let actions = a.unwrap_or_else(|| ActionList{actions:Vec::new(),span:Span::new(source,r,r)});
+        let chain=actions.actions.iter().any(|a| a.name.eq_ignore_ascii_case(b"chain"));
+        DirectiveKind::SecRule(Rule{targets, operator,actions,chain})
+    },
+    "SecAction" <a:ActionField> => DirectiveKind::SecAction(a),
+    "SecDefaultAction" <a:ActionField> => DirectiveKind::SecDefaultAction(a),
+    "SecMarker" <m:"field"> => DirectiveKind::SecMarker(m.cooked()),
+    "SecRuleUpdateActionById" <id:"field"> <actions:ActionField> =>
+        DirectiveKind::SecRuleUpdateActionById{rule_ids:vec![id.cooked()],actions},
+    "SecRuleUpdateTargetById" <id:"field"> <targets:TargetField> =>
+        DirectiveKind::SecRuleUpdateTargetById{rule_ids:vec![id.cooked()], remove:false,targets},
+    <name:"directive"> <args:"field"*> => DirectiveKind::Generic{name,arguments:args.into_iter().map(Field::argument).collect()},
+};
+
+ActionField: ActionList = <field:"field"> =>? Ok(field.actions()?);
+TargetField: Vec<Target> = <field:"field"> =>? Ok(field.targets()?);
+OpField: Operator = <field:"field"> =>? Ok(field.operator()?);
+
+pub Actions: Vec<Action> = <first:Act> <tail:("," <Act>)*> => {
+    let mut result=vec![first]; result.extend(tail); result
+};
+Act: Action = <l:@L> <name:"name"> <value:"value"?> <r:@R> => Action{name,value,span:Span::new(source,l,r)};
+
+pub Targets: Vec<Target> = <first:Var> <tail:("|" <Var>)*> => {
+    let mut result=vec![first]; result.extend(tail); result
+};
+Modifier: u8 = {"!" => b'!', "&" => b'&'};
+Var: Target = <l:@L> <m:Modifier?> <name:"name"> <selector:"value"?> <r:@R> => {
+    let mut variable=name; if m==Some(b'&') {variable.insert(0,b'&');}
+    Target{negated:m==Some(b'!'),variable,selector,span:Span::new(source,l,r)}
+};
+
+pub Predicate: Operator = {
+    <l:@L> <neg:"!"?> <name:"@name"> <argument:"value"?> <r:@R> =>
+        Operator{negated:neg.is_some(),name,argument,span:Span::new(source,l,r)},
+    <l:@L> <neg:"!"?> <pattern:"pattern"> <r:@R> =>
+        Operator{negated:neg.is_some(),name:b"rx".to_vec(),argument:Some(pattern),span:Span::new(source,l,r)},
+};

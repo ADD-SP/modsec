@@ -1,4 +1,11 @@
-//! Native Rust rule engine project.
-//!
-//! This crate is currently an infrastructure bootstrap. Its public API and
-//! engine implementation have not yet been established.
+//! Synchronous byte-oriented rule loading and transaction processing.
+pub mod ast;
+pub mod builtins;
+pub mod compile;
+pub mod error;
+pub mod execute;
+pub mod extension;
+pub mod input;
+pub mod registry;
+pub mod seclang;
+pub mod source;
