@@ -171,6 +171,24 @@ fn generation(seed: u64, mode: &str, i: u64) -> (String, String, String) {
                 _ => parent.trim_end().to_owned(),
             }
         }
+        "grammar" => match i % 8 {
+            0 => format!("SecRule REQUEST_METHOD \"@streq GET\" \"id:{id},phase:1,pass,log\""),
+            1 => format!(
+                "SecRule REQUEST_METHOD|REQUEST_URI \"@rx ^(GET|/)\" \"id:{id},phase:1,pass\""
+            ),
+            2 => format!("SecRule REQUEST_METHOD \"!@streq TRACE\" \"id:{id},phase:1,pass\""),
+            3 => format!(
+                "SecRule REQUEST_URI \"@contains fjord\" \"id:{id},phase:1,chain,pass\"\n SecRule REQUEST_METHOD \"@streq GET\" \"t:none\""
+            ),
+            4 => format!("SecAction \"id:{id},phase:1,pass,setvar:tx.fjord=+1\""),
+            5 => format!("SecMarker fjord-marker-{id}"),
+            6 => {
+                format!("SecRule ARGS|!ARGS:password \"@contains fjord\" \"id:{id},phase:2,pass\"")
+            }
+            _ => format!(
+                "SecRule REQUEST_HEADERS:X-Fjord \"@rx ^(alpha|beta)$\" \"id:{id},phase:1,pass,t:lowercase\""
+            ),
+        },
         _ => {
             // Combination mode walks a Cartesian cycle instead of randomly
             // resampling the same few lucky dimensions for a fixed seed.
