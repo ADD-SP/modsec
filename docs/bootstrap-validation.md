@@ -5,7 +5,7 @@ This record tracks checks deferred under mission section 7.4 for bootstrap infra
 ## Change under record
 
 - PR: pending creation
-- Commit SHA: pending checkpoint
+- Commit SHA: `0e8f3f85a6dfd6cdaf0885f01fe527b89f159631` (infrastructure snapshot; this record update is a later commit)
 - Original validation level: comprehensive (the verification tool infrastructure is not yet available)
 - Reason: the independent differential harnesses and syntax-based generators required for random compatibility verification have not been implemented or independently reviewed. No such checks were run or marked as passed here.
 
@@ -13,9 +13,12 @@ This record tracks checks deferred under mission section 7.4 for bootstrap infra
 
 | Check | Result | Evidence |
 | --- | --- | --- |
-| `cargo check --workspace --locked` | Pending | Run before PR publication. |
-| `cargo test --workspace --locked` | Pending | Run before PR publication. |
-| Bilingual documentation link/content review | Pending | Verify both guides communicate equivalent bootstrap requirements and commands. |
+| `cargo check --workspace --locked` | Passed | Completed on the recorded snapshot with stable Rust 1.100.1 / Cargo 1.100.1. |
+| `cargo test --workspace --locked` | Passed | Completed on the recorded snapshot; there are currently no tests. |
+| `cargo +nightly fmt --all -- --check` | Passed | Completed on the recorded snapshot. |
+| `cargo clippy --workspace --all-targets --locked -- -D warnings` | Passed | Completed on the recorded snapshot. |
+| `cargo metadata --no-deps --locked --format-version 1` | Passed | Completed on the recorded snapshot. |
+| Bilingual documentation link/content review | Passed | Manually checked equivalent setup/build instructions and reciprocal language links. |
 
 ## Deferred checks
 
