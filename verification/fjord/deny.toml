@@ -1,0 +1,5 @@
+[licenses]
+allow = []
+
+[licenses.private]
+ignore = true
