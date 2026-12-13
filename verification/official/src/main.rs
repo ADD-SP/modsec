@@ -44,8 +44,38 @@ fn case(file:&str,n:usize,t:&Ordered,raw:&str)->Value {
  let tx=json!({"client_ip":field(client,"ip",json!("127.0.0.1")),"client_port":field(client,"port",json!(12345)),"server_ip":field(server,"ip",json!("127.0.0.1")),"server_port":field(server,"port",json!(80)),"method":field(req,"method",json!("GET")),"uri":field(req,"uri",json!("/")),"version":field(req,"http_version",json!("1.1")),"request_headers":req.get("headers").map(Ordered::headers).unwrap_or_default(),"request_body":req.get("body").map(Ordered::strings).unwrap_or_default(),"status":field(resp,"status",json!(200)),"protocol":field(resp,"protocol",json!("HTTP/1.1")),"response_headers":resp.get("headers").map(Ordered::headers).unwrap_or_default(),"response_body":resp.get("body").map(Ordered::strings).unwrap_or_default(),"wait_ms":0});
  json!({"v":1,"id":format!("{file}#{n}"),"rules":cfg,"transactions":[tx],"original":{"test":t.json(),"source_file":file,"source_bytes":raw,"assertions":assertions},"ledger":{"reference":"pending","implementation":"pending","assertions":assertions,"note":"No engine execution is performed by this adapter; observations remain pending."}})
 }
+// The upstream unit harness invokes Operator::evaluate or Transformation::transform
+// directly; putting either behind a SecRule would change the tested contract.
+fn decode_unit_bytes(s:&str)->Vec<u8>{
+ let b=s.as_bytes(); let mut out=Vec::with_capacity(b.len()); let mut i=0;
+ while i<b.len(){
+  if i+2<b.len() && b[i]==b'\\' && (b[i+1]==b'x'||b[i+1]==b'u') {
+   let n=if b[i+1]==b'x'{2}else{4};
+   if i+2+n<=b.len() && b[i+2..i+2+n].iter().all(u8::is_ascii_hexdigit){
+    if let Ok(v)=u32::from_str_radix(&s[i+2..i+2+n],16){
+     // The upstream C++ implementation replaces \xHH/\uHHHH with one char,
+     // retaining only its low byte; mirror this rather than Unicode decoding.
+     out.push((v&255) as u8); i+=2+n; continue
+    }
+   }
+  }
+  let c=s[i..].chars().next().unwrap_or('\0'); let mut buf=[0;4];out.extend_from_slice(c.encode_utf8(&mut buf).as_bytes());i+=c.len_utf8();
+ }
+ out
+}
+fn unit_case(file:&str,n:usize,t:&Ordered,raw:&str)->Value{
+ let get=|k:&str|t.get(k);
+ let typ=get("type").and_then(Ordered::str).unwrap_or("");
+ let name=get("name").and_then(Ordered::str).unwrap_or("");
+ let input=get("input").and_then(Ordered::str).unwrap_or("");
+ let expected_output=get("output").and_then(Ordered::str).unwrap_or("");
+ let decoded_input=decode_unit_bytes(input); let decoded_output=decode_unit_bytes(expected_output);
+ let assertions=vec![json!({"path":"ret","expected":get("ret").map(Ordered::json),"reference":{"observed":null,"assertion":"pending"},"implementation":{"observed":null,"assertion":"pending"},"scope":"observable","compatibility":"pending"}),json!({"path":"output","expected_bytes":decoded_output,"reference":{"observed":null,"assertion":"pending"},"implementation":{"observed":null,"assertion":"pending"},"scope":"observable","compatibility":"pending"}),json!({"path":"capture","expected":get("capture").map(Ordered::json),"reference":{"observed":null,"assertion":"pending"},"implementation":{"observed":null,"assertion":"pending"},"scope":"observable","compatibility":"pending"})];
+ json!({"v":1,"id":format!("{file}#{n}"),"rules":"","transactions":[],"unit":{"mode":if typ=="op"{"operator"}else if typ=="tfn"{"transformation"}else{"unsupported"},"name":name,"param":get("param").and_then(Ordered::str).unwrap_or(""),"input_bytes":decoded_input,"resource":get("resource").and_then(Ordered::str),"capture":get("capture").map(Ordered::json),"libinjection_override":get("libinjection_override").and_then(Ordered::str),"original_type":typ},"original":{"test":t.json(),"source_file":file,"source_bytes":raw,"decoded_expected_output":decoded_output,"decoded_input":decoded_input},"ledger":{"reference":"pending","implementation":"pending","assertions":assertions,"note":"Direct operator/transformation unit invocation required; no observations performed."}})
+}
 fn convert(path:&str, raw:&str)->Result<Vec<Value>,String>{let roots:Vec<Ordered>=serde_json::from_str(raw).map_err(|e|e.to_string())?;Ok(roots.iter().enumerate().map(|(i,t)|case(path,i,t,raw)).collect())}
-fn main(){let args:Vec<String>=env::args().skip(1).collect();if !args.is_empty(){for name in args {match fs::read_to_string(&name).map_err(|e|e.to_string()).and_then(|s|convert(&name,&s)){Ok(cases)=>for c in cases{println!("{c}")},Err(e)=>eprintln!("{name}: {e}")}}}else{for line in io::stdin().lock().lines().map_while(Result::ok){let out=serde_json::from_str::<Value>(&line).ok().and_then(|v|v.get("file").and_then(Value::as_str).map(str::to_owned));if let Some(path)=out{match fs::read_to_string(&path).map_err(|e|e.to_string()).and_then(|s|convert(Path::new(&path).to_string_lossy().as_ref(),&s)){Ok(xs)=>for x in xs{println!("{x}")},Err(e)=>eprintln!("{path}: {e}")}}else{eprintln!("input line must be {{\"file\": path}}")}}}}
+fn convert_unit(path:&str,raw:&str)->Result<Vec<Value>,String>{let roots:Vec<Ordered>=serde_json::from_str(raw).map_err(|e|e.to_string())?;Ok(roots.iter().enumerate().map(|(i,t)|unit_case(path,i,t,raw)).collect())}
+fn main(){let mut args:Vec<String>=env::args().skip(1).collect();let unit=args.first().is_some_and(|x|x=="--unit");if unit{args.remove(0);}if !args.is_empty(){for name in args {match fs::read_to_string(&name).map_err(|e|e.to_string()).and_then(|s|if unit{convert_unit(&name,&s)}else{convert(&name,&s)}){Ok(cases)=>for c in cases{println!("{c}")},Err(e)=>eprintln!("{name}: {e}")}}}else{for line in io::stdin().lock().lines().map_while(Result::ok){let out=serde_json::from_str::<Value>(&line).ok().and_then(|v|v.get("file").and_then(Value::as_str).map(str::to_owned));if let Some(path)=out{match fs::read_to_string(&path).map_err(|e|e.to_string()).and_then(|s|convert(Path::new(&path).to_string_lossy().as_ref(),&s)){Ok(xs)=>for x in xs{println!("{x}")},Err(e)=>eprintln!("{path}: {e}")}}else{eprintln!("input line must be {{\"file\": path}}")}}}}
 
 #[cfg(test)]
 mod tests {
@@ -70,4 +100,15 @@ mod tests {
         assert!(cases.iter().all(|c|c["ledger"]["reference"]=="pending"));
         assert_eq!(cases[0]["original"]["source_bytes"],raw);
     }
+    #[test]
+    fn unit_protocol_preserves_byte_expectations() {
+        assert_eq!(decode_unit_bytes("A\\x00\\u00e9"), [b'A', 0, 0xe9]);
+        let raw = r#"[{"type":"tfn","name":"lowercase","input":"A\\x00","ret":1,"output":"a\\x00"}]"#;
+        let rows = convert_unit("unit.json", raw).expect("valid unit fixture");
+        assert_eq!(rows[0]["unit"]["mode"], "transformation");
+        assert_eq!(rows[0]["unit"]["input_bytes"], json!([65, 0]));
+        assert_eq!(rows[0]["original"]["decoded_expected_output"], json!([97, 0]));
+        assert_eq!(rows[0]["ledger"]["assertions"].as_array().unwrap().len(), 3);
+    }
+
 }
