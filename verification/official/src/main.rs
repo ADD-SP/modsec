@@ -409,10 +409,11 @@ fn run_reference_unit(executable: &str, line: &str) -> Result<Value, String> {
         return Err(String::from_utf8_lossy(&output.stderr).into_owned());
     }
     let observation = if fields[0] == "error" {
-        json!({"errors":[String::from_utf8_lossy(&unhex(fields[2])).to_string()]})
+        let error_bytes = unhex(fields[2]);
+        json!({"errors":[{"bytes":error_bytes,"display":String::from_utf8_lossy(&unhex(fields[2])).to_string()}],"provenance":{"executor":"unit_reference","exit_code":output.status.code()}})
     } else {
         let output_bytes = unhex(fields[1]);
-        json!({"ret":fields[0]=="1","output":output_bytes,"errors":[]})
+        json!({"ret":fields[0]=="1","output":output_bytes,"errors":[],"provenance":{"executor":"unit_reference","exit_code":output.status.code()}})
     };
     ingest(&mut record, "reference", &observation)?;
     Ok(record)
@@ -430,7 +431,8 @@ fn hex(bytes: &[u8]) -> String {
 fn unhex(value: &str) -> Vec<u8> {
     value
         .as_bytes()
-        .chunks_exact(2)
+        .chunks(2)
+        .filter(|p| p.len() == 2)
         .filter_map(|p| {
             let digit = |c: u8| {
                 Some(match c {
