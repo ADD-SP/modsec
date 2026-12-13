@@ -247,10 +247,14 @@ fn run_ledger() -> Result<(), String> {
             }
         }
         let row = serde_json::json!({"identity":identity,"generator":generator,"seed":seed,"shard":o.get("shard"),"input_ref":input_ref,"verdicts":verdicts});
-        writeln!(input, "{row}").map_err(|e| e.to_string())?;
+        // Prefix with the complete canonical identity. JSON escaping guarantees
+        // the separator cannot occur in the key; sort compares this key only.
+        writeln!(input, "{identity}\t{row}").map_err(|e| e.to_string())?;
     }
     drop(input);
     let status = std::process::Command::new("sort")
+        .arg("-t")
+        .arg("\t")
         .arg("-k1,1")
         .arg(&unsorted)
         .arg("-o")
@@ -262,24 +266,41 @@ fn run_ledger() -> Result<(), String> {
         let _ = std::fs::remove_file(&sorted);
         return Err("external sort failed".into());
     }
-    let sorted_file = std::fs::File::open(&sorted).map_err(|e| e.to_string())?;
-    let mut groups = BTreeMap::<String, Vec<Value>>::new();
-    for line in io::BufReader::new(sorted_file).lines() {
-        let row: Value =
-            serde_json::from_str(&line.map_err(|e| e.to_string())?).map_err(|e| e.to_string())?;
-        let key = row["identity"]
-            .as_str()
-            .ok_or("sorted row lacks identity")?
-            .to_owned();
-        groups.entry(key).or_default().push(row);
+    let mut total = 0usize;
+    let mut eligible = 0usize;
+    let mut out = io::BufWriter::new(io::stdout().lock());
+    write!(out, "{{\"schema\":\"case-ledger-report-v1\",\"distinct_inputs\":").map_err(|e| e.to_string())?;
+    // A second streaming pass emits provenance directly, keeping only one
+    // canonical-input group in memory, regardless of ledger size.
+    let sorted_file = io::BufReader::new(std::fs::File::open(&sorted).map_err(|e| e.to_string())?);
+    let mut current: Option<String> = None;
+    let mut rows = Vec::<Value>::new();
+    let mut mismatches = Vec::<Value>::new();
+    let mut provenance = Vec::<Value>::new();
+    for line in sorted_file.lines() {
+        let line = line.map_err(|e| e.to_string())?;
+        let (key, json) = line.split_once('\t').ok_or("malformed sorted record")?;
+        if current.as_deref().is_some_and(|c| c != key) {
+            let identity = current.take().ok_or("missing group key")?;
+            aggregate_group(&identity, &rows, &mut total, &mut eligible, &mut mismatches, &mut provenance)?;
+            rows.clear();
+            // Keep the output structure assembled after scan; group state is bounded.
+        }
+        current = Some(key.to_owned());
+        rows.push(serde_json::from_str(json).map_err(|e| e.to_string())?);
+    }
+    if let Some(identity) = current {
+        aggregate_group(&identity, &rows, &mut total, &mut eligible, &mut mismatches, &mut provenance)?;
     }
     let _ = std::fs::remove_file(&sorted);
-    let cases = groups;
-    let total = cases.len();
-    let mut eligible = 0usize;
-    let mut mismatches = Vec::new();
-    let mut provenance = Vec::new();
-    for (identity, rows) in &cases {
+    let report = serde_json::json!({"schema":"case-ledger-report-v1","distinct_inputs":total,"eligible_distinct_inputs":eligible,"mismatch_count":mismatches.len(),"mismatches":mismatches,"provenance":provenance});
+    writeln!(out, "{report}").map_err(|e| e.to_string())?;
+    out.flush().map_err(|e| e.to_string())?;
+    Ok(())
+}
+
+fn aggregate_group(identity: &str, rows: &[Value], total: &mut usize, eligible: &mut usize, mismatches: &mut Vec<Value>, provenance: &mut Vec<Value>) -> Result<(), String> {
+        *total += 1;
         let mut tool_outcomes = BTreeMap::<String, String>::new();
         for row in rows {
             provenance.push(serde_json::json!({"case":identity,"generator":row["generator"],"seed":row["seed"],"shard":row["shard"],"input_ref":row["input_ref"],"verdicts":row["verdicts"]}));
@@ -309,7 +330,7 @@ fn run_ledger() -> Result<(), String> {
         // A comparison is only complete when at least two independent tools
         // supplied a complete, applicable result for the same canonical input.
         if tool_outcomes.len() >= 2 {
-            eligible += 1;
+            *eligible += 1;
         }
         if tool_outcomes
             .values()
@@ -319,9 +340,6 @@ fn run_ledger() -> Result<(), String> {
         {
             mismatches.push(serde_json::json!({"case":identity,"outcomes":tool_outcomes}));
         }
-    }
-    let report = serde_json::json!({"schema":"case-ledger-report-v1","distinct_inputs":total,"eligible_distinct_inputs":eligible,"mismatch_count":mismatches.len(),"mismatches":mismatches,"provenance":provenance});
-    writeln!(io::stdout().lock(), "{report}").map_err(|e| e.to_string())?;
     Ok(())
 }
 
