@@ -1,0 +1,15 @@
+[package]
+name = "modsec-seclang"
+version = "0.1.0"
+description = "Generated SecLang frontend foundation for modsec."
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+build = "build.rs"
+
+[dependencies]
+logos = "=0.16.1"
+lalrpop-util = "=0.23.2"
+
+[build-dependencies]
+lalrpop = "=0.23.2"

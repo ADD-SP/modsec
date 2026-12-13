@@ -1,0 +1,14 @@
+grammar<'a>;
+extern {
+    type Location = usize;
+    type Error = ();
+    enum crate::Token<'a> {
+        "rule" => crate::Token::Rule,
+        "word" => crate::Token::Word(<&'a [u8]>),
+        "quoted" => crate::Token::Quoted(<&'a [u8]>),
+        "nl" => crate::Token::Newline,
+    }
+}
+pub Rules: Vec<crate::Directive<'a>> = <Rule*>;
+Rule: crate::Directive<'a> = <start:@L> "rule" <a:Field> <b:Field> <c:Field> "nl" <end:@R> => crate::Directive { span: start..end, fields: [a,b,c] };
+Field: &'a [u8] = { "word", "quoted" };

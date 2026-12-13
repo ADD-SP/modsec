@@ -1,0 +1,360 @@
+{
+  "checked_at": "2026-12-13T16:52:52.936464+00:00",
+  "packages": [
+    {
+      "name": "aho-corasick",
+      "version": "1.1.5",
+      "created_at": "2026-08-03T11:44:11.111398Z",
+      "age_hours": 3173.1449514072224
+    },
+    {
+      "name": "ascii-canvas",
+      "version": "4.0.0",
+      "created_at": "2024-09-30T16:34:10.453811Z",
+      "age_hours": 19296.311800736945
+    },
+    {
+      "name": "bit-set",
+      "version": "0.11.1",
+      "created_at": "2026-07-10T12:48:28.097356Z",
+      "age_hours": 3748.0735664188887
+    },
+    {
+      "name": "bit-vec",
+      "version": "0.10.2",
+      "created_at": "2026-11-10T16:28:16.722444Z",
+      "age_hours": 792.41005945
+    },
+    {
+      "name": "bitflags",
+      "version": "2.13.2",
+      "created_at": "2026-09-10T01:11:38.500809Z",
+      "age_hours": 2271.6873432375
+    },
+    {
+      "name": "cfg-if",
+      "version": "1.0.5",
+      "created_at": "2026-09-16T17:36:11.27842Z",
+      "age_hours": 2111.2782383455556
+    },
+    {
+      "name": "cpufeatures",
+      "version": "0.3.1",
+      "created_at": "2026-08-26T18:39:59.636708Z",
+      "age_hours": 2614.2148054877775
+    },
+    {
+      "name": "crypto-common",
+      "version": "0.2.2",
+      "created_at": "2026-05-19T16:01:22.304187Z",
+      "age_hours": 4992.858508965834
+    },
+    {
+      "name": "digest",
+      "version": "0.11.3",
+      "created_at": "2026-05-03T12:54:48.023505Z",
+      "age_hours": 5379.9680313775
+    },
+    {
+      "name": "either",
+      "version": "1.19.0",
+      "created_at": "2026-10-06T18:29:04.213219Z",
+      "age_hours": 1630.3968675680553
+    },
+    {
+      "name": "ena",
+      "version": "0.14.4",
+      "created_at": "2026-02-10T23:17:07.042876Z",
+      "age_hours": 7337.596081552222
+    },
+    {
+      "name": "equivalent",
+      "version": "1.0.3",
+      "created_at": "2026-10-13T23:06:49.442503Z",
+      "age_hours": 1457.7676372113888
+    },
+    {
+      "name": "fixedbitset",
+      "version": "0.5.9",
+      "created_at": "2026-11-08T19:38:22.885868Z",
+      "age_hours": 837.2416807211112
+    },
+    {
+      "name": "fnv",
+      "version": "1.0.7",
+      "created_at": "2020-05-14T16:06:29.223002Z",
+      "age_hours": 57696.77325373944
+    },
+    {
+      "name": "foldhash",
+      "version": "0.1.5",
+      "created_at": "2025-03-15T20:10:19.156505Z",
+      "age_hours": 15308.709383321944
+    },
+    {
+      "name": "hashbrown",
+      "version": "0.15.5",
+      "created_at": "2025-08-07T23:58:32.116553Z",
+      "age_hours": 11824.905783308612
+    },
+    {
+      "name": "hashbrown",
+      "version": "0.17.2",
+      "created_at": "2026-11-22T01:08:02.018306Z",
+      "age_hours": 519.7474772661111
+    },
+    {
+      "name": "hybrid-array",
+      "version": "0.4.15",
+      "created_at": "2026-09-08T18:21:39.61846Z",
+      "age_hours": 2302.5203661122223
+    },
+    {
+      "name": "indexmap",
+      "version": "2.14.2",
+      "created_at": "2026-09-05T01:53:48.019655Z",
+      "age_hours": 2390.984699113611
+    },
+    {
+      "name": "itertools",
+      "version": "0.15.0",
+      "created_at": "2026-06-16T15:09:28.880416Z",
+      "age_hours": 4321.723348902222
+    },
+    {
+      "name": "keccak",
+      "version": "0.2.2",
+      "created_at": "2026-08-21T12:55:13.62879Z",
+      "age_hours": 2739.9609187983333
+    },
+    {
+      "name": "lalrpop",
+      "version": "0.23.2",
+      "created_at": "2026-10-19T17:29:28.623705Z",
+      "age_hours": 1319.3900868775
+    },
+    {
+      "name": "lalrpop-util",
+      "version": "0.23.2",
+      "created_at": "2026-10-19T17:28:29.126841Z",
+      "age_hours": 1319.4066137841667
+    },
+    {
+      "name": "libc",
+      "version": "0.2.191",
+      "created_at": "2026-10-16T22:56:46.04166Z",
+      "age_hours": 1385.9352485566667
+    },
+    {
+      "name": "lock_api",
+      "version": "0.4.14",
+      "created_at": "2025-10-03T23:33:12.850087Z",
+      "age_hours": 10457.32780177139
+    },
+    {
+      "name": "log",
+      "version": "0.4.35",
+      "created_at": "2026-10-30T21:36:19.74836Z",
+      "age_hours": 1051.2758855844445
+    },
+    {
+      "name": "logos",
+      "version": "0.16.1",
+      "created_at": "2026-01-30T13:55:20.724734Z",
+      "age_hours": 7610.958947702778
+    },
+    {
+      "name": "logos-codegen",
+      "version": "0.16.1",
+      "created_at": "2026-01-30T13:54:34.120231Z",
+      "age_hours": 7610.971893398056
+    },
+    {
+      "name": "logos-derive",
+      "version": "0.16.1",
+      "created_at": "2026-01-30T13:54:49.372011Z",
+      "age_hours": 7610.9676567925
+    },
+    {
+      "name": "memchr",
+      "version": "2.8.3",
+      "created_at": "2026-07-08T00:49:54.408285Z",
+      "age_hours": 3808.049591160833
+    },
+    {
+      "name": "new_debug_unreachable",
+      "version": "1.0.6",
+      "created_at": "2024-03-15T17:26:05.782555Z",
+      "age_hours": 24071.446431641387
+    },
+    {
+      "name": "parking_lot",
+      "version": "0.12.5",
+      "created_at": "2025-10-03T23:34:14.078935Z",
+      "age_hours": 10457.310793758055
+    },
+    {
+      "name": "parking_lot_core",
+      "version": "0.9.12",
+      "created_at": "2025-10-03T23:33:43.164426Z",
+      "age_hours": 10457.319381121666
+    },
+    {
+      "name": "petgraph",
+      "version": "0.8.3",
+      "created_at": "2025-09-30T13:16:04.011947Z",
+      "age_hours": 10539.61359014361
+    },
+    {
+      "name": "phf_shared",
+      "version": "0.14.0",
+      "created_at": "2026-06-21T00:37:12.234879Z",
+      "age_hours": 4216.261305995833
+    },
+    {
+      "name": "pico-args",
+      "version": "0.5.0",
+      "created_at": "2022-06-04T12:11:35.198777Z",
+      "age_hours": 39676.68826046861
+    },
+    {
+      "name": "precomputed-hash",
+      "version": "0.1.1",
+      "created_at": "2017-09-29T20:25:54.097804Z",
+      "age_hours": 80684.44967740556
+    },
+    {
+      "name": "proc-macro2",
+      "version": "1.0.107",
+      "created_at": "2026-07-19T00:18:25.189787Z",
+      "age_hours": 3544.5743740769444
+    },
+    {
+      "name": "quote",
+      "version": "1.0.47",
+      "created_at": "2026-07-19T00:16:57.083778Z",
+      "age_hours": 3544.5988479683333
+    },
+    {
+      "name": "redox_syscall",
+      "version": "0.5.18",
+      "created_at": "2025-10-04T14:57:04.747959Z",
+      "age_hours": 10441.9300523625
+    },
+    {
+      "name": "regex",
+      "version": "1.13.2",
+      "created_at": "2026-11-18T02:53:15.314583Z",
+      "age_hours": 613.9937838558334
+    },
+    {
+      "name": "regex-automata",
+      "version": "0.4.19",
+      "created_at": "2026-11-18T02:53:07.296344Z",
+      "age_hours": 613.9960111444444
+    },
+    {
+      "name": "regex-syntax",
+      "version": "0.8.12",
+      "created_at": "2026-11-18T02:52:58.698549Z",
+      "age_hours": 613.9983994208333
+    },
+    {
+      "name": "same-file",
+      "version": "1.0.6",
+      "created_at": "2020-01-11T17:02:30.960838Z",
+      "age_hours": 60671.83943767389
+    },
+    {
+      "name": "scopeguard",
+      "version": "1.2.0",
+      "created_at": "2023-07-17T13:47:53.232324Z",
+      "age_hours": 29883.083251149998
+    },
+    {
+      "name": "sha3",
+      "version": "0.12.0",
+      "created_at": "2026-05-15T18:32:15.852781Z",
+      "age_hours": 5086.343634356389
+    },
+    {
+      "name": "siphasher",
+      "version": "1.0.4",
+      "created_at": "2026-09-25T08:51:05.944322Z",
+      "age_hours": 1904.0297200394446
+    },
+    {
+      "name": "smallvec",
+      "version": "1.16.6",
+      "created_at": "2026-11-18T08:09:40.352001Z",
+      "age_hours": 608.7201623508333
+    },
+    {
+      "name": "sponge-cursor",
+      "version": "0.1.0",
+      "created_at": "2026-05-08T18:45:52.325458Z",
+      "age_hours": 5254.116836390555
+    },
+    {
+      "name": "string_cache",
+      "version": "0.11.0",
+      "created_at": "2026-08-21T19:28:20.892252Z",
+      "age_hours": 2733.4089011700003
+    },
+    {
+      "name": "syn",
+      "version": "2.0.119",
+      "created_at": "2026-07-15T00:23:48.828241Z",
+      "age_hours": 3640.4844745063892
+    },
+    {
+      "name": "term",
+      "version": "1.2.1",
+      "created_at": "2025-12-06T16:40:14.525516Z",
+      "age_hours": 8928.210669707778
+    },
+    {
+      "name": "typenum",
+      "version": "1.20.1",
+      "created_at": "2026-05-29T16:00:41.793255Z",
+      "age_hours": 4752.8697620025
+    },
+    {
+      "name": "unicode-ident",
+      "version": "1.0.27",
+      "created_at": "2026-10-12T04:20:27.796258Z",
+      "age_hours": 1500.5403167238887
+    },
+    {
+      "name": "unicode-xid",
+      "version": "0.2.6",
+      "created_at": "2024-09-19T15:55:24.420864Z",
+      "age_hours": 19560.957920999997
+    },
+    {
+      "name": "walkdir",
+      "version": "2.5.1",
+      "created_at": "2026-11-21T03:06:27.622382Z",
+      "age_hours": 541.7736983561111
+    },
+    {
+      "name": "winapi-util",
+      "version": "0.1.11",
+      "created_at": "2025-09-07T12:24:31.232695Z",
+      "age_hours": 11092.472695491388
+    },
+    {
+      "name": "windows-link",
+      "version": "0.2.1",
+      "created_at": "2025-10-06T17:35:08.351469Z",
+      "age_hours": 10391.295718054167
+    },
+    {
+      "name": "windows-sys",
+      "version": "0.61.2",
+      "created_at": "2025-10-06T19:18:30.163595Z",
+      "age_hours": 10389.57299246361
+    }
+  ],
+  "unresolved": []
+}
