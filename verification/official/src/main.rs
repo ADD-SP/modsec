@@ -148,8 +148,34 @@ fn case(file: &str, n: usize, t: &Ordered, raw: &str) -> Value {
         "parser_error",
     ];
     let assertions=match expected {Ordered::Obj(xs)=>xs.iter().map(|(key,v)|json!({"path":format!("expected.{key}"),"expected":v.json(),"reference":{"observed":null,"assertion":"pending"},"implementation":{"observed":null,"assertion":"pending"},"scope":if supported.contains(&key.as_str()){"observable"}else{"unsupported_expected_member"},"compatibility":"pending"})).collect::<Vec<_>>(),_=>vec![]};
-    let tx = json!({"client_ip":field(client,"ip",json!("127.0.0.1")),"client_port":field(client,"port",json!(12345)),"server_ip":field(server,"ip",json!("127.0.0.1")),"server_port":field(server,"port",json!(80)),"method":field(req,"method",json!("GET")),"uri":field(req,"uri",json!("/")),"version":field(req,"http_version",json!("1.1")),"request_headers":req.get("headers").map(Ordered::headers).unwrap_or_default(),"request_body":req.get("body").map(Ordered::strings).unwrap_or_default(),"status":field(resp,"status",json!(200)),"protocol":field(resp,"protocol",json!("HTTP/1.1")),"response_headers":resp.get("headers").map(Ordered::headers).unwrap_or_default(),"response_body":resp.get("body").map(Ordered::strings).unwrap_or_default(),"wait_ms":0});
-    json!({"v":1,"id":format!("{file}#{n}"),"rules":cfg,"transactions":[tx],"original":{"test":t.json(),"source_file":file,"source_ref":file,"source_utf8":raw,"source_byte_len":raw.len(),"assertions":assertions},"ledger":{"reference":"pending","implementation":"pending","assertions":assertions,"note":"No engine execution is performed by this adapter; observations remain pending."}})
+    let req_body = req.get("body").map(Ordered::strings).unwrap_or_default();
+    let resp_body = resp.get("body").map(Ordered::strings).unwrap_or_default();
+    // The official regression harness rewrites every Content-Length to the
+    // joined body length, or appends one when absent (unless chunked).
+    let req_headers = harness_headers(req.get("headers"), &req_body);
+    let resp_headers = harness_headers(resp.get("headers"), &resp_body);
+    let tx = json!({"client_ip":field(client,"ip",json!("127.0.0.1")),"client_port":field(client,"port",json!(12345)),"server_ip":field(server,"ip",json!("127.0.0.1")),"server_port":field(server,"port",json!(80)),"method":field(req,"method",json!("GET")),"uri":field(req,"uri",json!("/")),"version":field(req,"http_version",json!("1.1")),"request_headers":req_headers,"request_body":req_body,"status":field(resp,"status",json!(200)),"protocol":field(resp,"protocol",json!("HTTP/1.1")),"response_headers":resp_headers,"response_body":resp_body,"wait_ms":0});
+    json!({"v":1,"id":format!("{file}#{n}"),"rules":cfg,"transactions":[tx],"original":{"test":t.json(),"source_file":file,"source_ref":file,"source_utf8":raw,"source_byte_len":raw.len(),"applicability":{"enabled":field(t,"enabled",json!(1)),"version_min":field(t,"version_min",json!(0)),"version_max":field(t,"version_max",json!(u64::MAX))},"assertions":assertions},"ledger":{"reference":"pending","implementation":"pending","assertions":assertions,"note":"No engine execution is performed by this adapter; observations remain pending."}})
+}
+fn harness_headers(headers: Option<&Ordered>, body: &[String]) -> Vec<[String; 2]> {
+    let mut headers = headers.map(Ordered::headers).unwrap_or_default();
+    let chunked = headers.iter().any(|[k, v]| {
+        k.eq_ignore_ascii_case("transfer-encoding") && v.eq_ignore_ascii_case("chunked")
+    });
+    if !chunked {
+        let length = body.iter().map(String::len).sum::<usize>().to_string();
+        let mut found = false;
+        for [key, value] in &mut headers {
+            if key.eq_ignore_ascii_case("content-length") {
+                *value = length.clone();
+                found = true;
+            }
+        }
+        if !found {
+            headers.push(["Content-Length".into(), length]);
+        }
+    }
+    headers
 }
 // The upstream unit harness invokes Operator::evaluate or Transformation::transform
 // directly; putting either behind a SecRule would change the tested contract.
@@ -294,9 +320,10 @@ mod tests {
         let headers = cases[0]["transactions"][0]["request_headers"]
             .as_array()
             .expect("headers");
-        assert_eq!(headers.len(), 2);
+        assert_eq!(headers.len(), 3);
         assert_eq!(headers[0][1], "first");
         assert_eq!(headers[1][1], "second");
+        assert_eq!(headers[2], json!(["Content-Length", "0"]));
         let expected = cases[0]["ledger"]["assertions"].as_array().expect("ledger");
         assert_eq!(expected.len(), 2);
     }
