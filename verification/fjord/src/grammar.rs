@@ -61,7 +61,9 @@ pub const INVENTORY: &[(&str, usize)] = &[
     ("variables_pre_process", 2),
 ];
 
-/// Map a stable alternative ordinal to its source production and local index.
+/// Map a stable source alternative ordinal to its production and local index.
+/// This is inventory accounting only; it is not a claim that each source
+/// alternative has a distinct derivation in the generator.
 pub fn inventory_alternative(mut ordinal: usize) -> Option<(&'static str, usize)> {
     for &(name, count) in INVENTORY {
         if ordinal < count {
@@ -98,9 +100,11 @@ pub fn derive_production(index: u64, id: u64) -> String {
     }
 }
 
-/// Concrete syntax witness selected by the full inventory alternative axis.
-/// Alternatives in a production share its semantic family, while local index
-/// selects an independently varied witness within that family.
+/// Representative syntax witness for a source production alternative.
+/// This legacy helper intentionally makes no reachability claim: alternatives
+/// in a production collapse to a representative witness. Callers should use
+/// `derive_rule`/`derive` for generated grammar coverage, not count this as
+/// alternative-level reachability.
 pub fn derive_alternative(ordinal: usize, id: u64) -> Option<String> {
     let (production, local) = inventory_alternative(ordinal)?;
     let family = match production {
