@@ -24,30 +24,39 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     } else {
         return Err(format!("unknown feature family: {family}").into());
     };
-    let mut rng = Rng(seed);
+    let mut rng = Rng::new(seed);
     let stdout = io::stdout();
     let mut out = BufWriter::new(stdout.lock());
-    let mut coverage = [0_u64; 5];
+    let mut seen = std::collections::BTreeSet::new();
+    let mut features = std::collections::BTreeSet::new();
+    let mut rejected = 0u64;
     for index in 0..count {
         let f = &choices[(rng.next() as usize) % choices.len()];
+        let style = (rng.next() % 3) as usize;
         let reject = rng.next().is_multiple_of(7);
         let id = 1_000_000_u64.saturating_add(index);
+        let (operator, predicate) = match style {
+            0 => (f.operator, f.predicate),
+            1 if f.variable == "REQUEST_URI" => ("@containsWord", f.predicate),
+            1 => (f.operator, f.predicate),
+            _ => (f.operator, f.predicate),
+        };
+        let phase = format!("phase:{}", f.phase);
+        let transform = if style == 2 { "t:none" } else { f.transform };
         let mut rule = format!(
-            "SecRule {} \"{} {}\" \"id:{id},phase:{},{},t:{}\"",
-            f.variable, f.operator, f.predicate, f.phase, f.action, f.transform
+            "SecRule {} \"{} {}\" \"id:{id},{phase},{},{},t:{}\"",
+            f.variable, operator, predicate, f.action, "nolog", transform
         );
         if reject {
-            // The official grammar requires every action to be a recognized
-            // action token; this unknown action exercises semantic rejection.
-            rule.push_str(",willowUnknownAction");
+            rule.pop();
+            rule.push_str(",willowUnknownAction\"");
+            rejected += 1;
         }
-        coverage[0] += 1;
-        coverage[1] += 1;
-        coverage[2] += 1;
-        coverage[3] += 1;
-        coverage[4] += u64::from(reject);
+        features.insert(f.name);
         let (tx_count, tx_fields) = transactions(f, index);
-        writeln!(out, "v1\t{}\t{tx_count}{tx_fields}", hex(rule.as_bytes()))?;
+        let line = format!("v1\t{}\t{tx_count}{tx_fields}", hex(rule.as_bytes()));
+        seen.insert(line.clone());
+        writeln!(out, "{line}")?;
         eprintln!(
             "{{\"index\":{index},\"seed\":{seed},\"expected\":\"{}\",\"family\":\"{family}\",\"feature\":\"{}\"}}",
             if reject { "reject" } else { "accept" },
@@ -56,8 +65,14 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     }
     out.flush()?;
     eprintln!(
-        "{{\"coverage\":{{\"cases\":{},\"features\":{},\"mutations_reject\":{}}}}}",
-        coverage[0], coverage[1], coverage[4]
+        "{{\"coverage\":{{\"cases\":{count},\"unique_inputs\":{},\"distinct_features\":{},\"features\":[{}],\"mutations_reject\":{rejected}}}}}",
+        seen.len(),
+        features.len(),
+        features
+            .iter()
+            .map(|x| format!("\"{x}\""))
+            .collect::<Vec<_>>()
+            .join(",")
     );
     Ok(())
 }
@@ -162,28 +177,71 @@ const BROAD: [Feature; 8] = [
 fn transactions(f: &Feature, index: u64) -> (u8, String) {
     let mut tx = String::new();
     for n in 0..2 {
-        let value = if n == 0 { f.value } else { b"other" };
-        let (method, uri, body) = if f.variable == "REQUEST_METHOD" {
-            (value, b"/".as_slice(), b"".as_slice())
-        } else if f.variable == "REQUEST_BODY" {
-            (b"GET".as_slice(), b"/".as_slice(), value)
-        } else {
-            (b"GET".as_slice(), value, b"".as_slice())
+        let good = n == 0;
+        let input = if good { f.value } else { b"other" };
+        let (method, uri, body, headers, status) = match f.variable {
+            "REQUEST_METHOD" => (
+                input,
+                b"/".as_slice(),
+                b"".as_slice(),
+                vec![(b"host".as_slice(), b"localhost".as_slice())],
+                200,
+            ),
+            "REQUEST_BODY" => (
+                b"POST".as_slice(),
+                b"/".as_slice(),
+                input,
+                vec![(b"host".as_slice(), b"localhost".as_slice())],
+                200,
+            ),
+            "ARGS" => (
+                b"GET".as_slice(),
+                if good {
+                    b"/?a=willow".as_slice()
+                } else {
+                    b"/?a=other".as_slice()
+                },
+                b"".as_slice(),
+                vec![],
+                200,
+            ),
+            "REQUEST_HEADERS:host" => (
+                b"GET".as_slice(),
+                b"/".as_slice(),
+                b"".as_slice(),
+                vec![(b"host".as_slice(), input)],
+                200,
+            ),
+            "RESPONSE_STATUS" => (
+                b"GET".as_slice(),
+                b"/".as_slice(),
+                b"".as_slice(),
+                vec![],
+                if good { 404 } else { 200 },
+            ),
+            _ => (b"GET".as_slice(), input, b"".as_slice(), vec![], 200),
         };
         tx.push_str(&format!(
-            "\t{}\t{}\t{}\t80\t{}\t{}\t1.1\t1\thost\tlocalhost\t{}\t200\tHTTP/1.1\t0\t-",
+            "\t{}\t{}\t{}\t80\t{}\t{}\t1.1\t{}",
             hex(b"127.0.0.1"),
             12000 + ((index + n as u64) % 40000),
             hex(b"127.0.0.1"),
             hex(method),
             hex(uri),
-            hex(body)
+            headers.len()
         ));
+        for (name, value) in headers {
+            tx.push_str(&format!("\t{}\t{}", hex(name), hex(value)));
+        }
+        tx.push_str(&format!("\t{}\t{status}\tHTTP/1.1\t0\t-", hex(body)));
     }
     (2, tx)
 }
 struct Rng(u64);
 impl Rng {
+    fn new(seed: u64) -> Self {
+        Self(if seed == 0 { 0x9e3779b97f4a7c15 } else { seed })
+    }
     fn next(&mut self) -> u64 {
         self.0 ^= self.0 << 13;
         self.0 ^= self.0 >> 7;
@@ -191,6 +249,7 @@ impl Rng {
         self.0
     }
 }
+
 fn hex(bytes: &[u8]) -> String {
     if bytes.is_empty() {
         return "-".into();
@@ -227,7 +286,7 @@ mod tests {
     fn transactions_are_complete_and_have_two_series_members() {
         let (n, s) = transactions(&BROAD[0], 7);
         assert_eq!(n, 2);
-        assert_eq!(s.matches("\t").count(), 30);
+        assert_eq!(s.matches("\t").count(), 26);
         assert!(s.contains("\t200\tHTTP/1.1\t0\t-"));
     }
     #[test]
@@ -236,5 +295,46 @@ mod tests {
         let bad = good.replace("pass\"", "pass,willowUnknownAction\"");
         assert!(bad.starts_with(good.trim_end_matches('"')));
         assert!(bad.contains(",willowUnknownAction\""));
+    }
+    #[test]
+    fn seed_zero_is_diverse_and_reproducible() {
+        let mut a = Rng::new(0);
+        let mut b = Rng::new(0);
+        let aa: Vec<_> = (0..64).map(|_| a.next()).collect();
+        let bb: Vec<_> = (0..64).map(|_| b.next()).collect();
+        assert_eq!(aa, bb);
+        assert!(aa.iter().any(|x| *x != aa[0]));
+    }
+    #[test]
+    fn case_fields_are_lower_hex_and_feature_inputs_match() {
+        for f in BROAD {
+            let (_, fields) = transactions(&f, 3);
+            let fields: Vec<_> = fields.split('\t').skip(1).collect();
+            let expected = if f.variable == "REQUEST_HEADERS:host" {
+                30
+            } else {
+                26
+            };
+            assert_eq!(fields.len(), expected, "{}", f.name);
+            for (i, v) in fields.iter().enumerate() {
+                if [1, 3, 7, 11, 12].contains(&(i % 13)) {
+                    continue;
+                }
+                assert!(
+                    *v == "-"
+                        || (v.len() % 2 == 0
+                            && v.bytes()
+                                .all(|c| c.is_ascii_digit() || (b'a'..=b'f').contains(&c))),
+                    "{}: {v}",
+                    f.name
+                );
+            }
+            match f.variable {
+                "ARGS" => assert!(fields[5].contains("613d77696c6c6f77")),
+                "REQUEST_HEADERS:host" => assert_eq!(fields[8], "686f7374"),
+                "RESPONSE_STATUS" => assert_eq!(fields[11], "404"),
+                _ => {}
+            }
+        }
     }
 }
