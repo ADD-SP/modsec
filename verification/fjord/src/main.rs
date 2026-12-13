@@ -144,7 +144,7 @@ fn generation(seed: u64, mode: &str, i: u64) -> (String, String, String) {
         "@detectSQLi",
         "@detectXSS",
         "@rx (?i)fjord",
-        "@pmFromFile fjord-wordlist.txt",
+        "@pm alpha beta",
     ];
     let txvars = ["tx.fjord", "tx.count", "tx.flag", "tx.score"];
     let transforms = [
