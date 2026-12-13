@@ -34,7 +34,7 @@ fn number(s: &str, line: usize) -> Result<u64, String> {
         .map_err(|_| format!("line {line}: invalid integer {s:?}"))
 }
 fn bytes(s: &str, line: usize) -> Result<Vec<u8>, String> {
-    if s.len() % 2 != 0 {
+    if !s.is_ascii() || s.len() % 2 != 0 {
         return Err(format!("line {line}: hex byte field must have even length"));
     }
     (0..s.len())
@@ -141,7 +141,7 @@ fn parse(input: &str) -> Result<std::collections::BTreeMap<String, Case>, String
     Ok(cases)
 }
 
-fn run() -> Result<bool, String> {
+fn run() -> Result<(bool, bool), String> {
     let args: Vec<String> = env::args().collect();
     if args.len() != 4 {
         return Err(format!(
@@ -163,29 +163,70 @@ fn run() -> Result<bool, String> {
     report.push('\n');
     let ids: std::collections::BTreeSet<_> = left.keys().chain(right.keys()).cloned().collect();
     let mut differences = false;
+    let mut unavailable = false;
     for id in ids {
         match (left.get(&id), right.get(&id)) {
-            (None, _) => { differences = true; report.push_str(&format!("CASE {id}: missing reference observation\n")); }
-            (_, None) => { differences = true; report.push_str(&format!("CASE {id}: missing candidate observation\n")); }
-            (Some(a), Some(b)) => match (&a.state, &b.state) {
-                (State::Fault(x), State::Fault(y)) => report.push_str(&format!("CASE {id}: FAULT on both sides (reference={x:?}, candidate={y:?}); not compared\n")),
-                (State::Fault(x), _) => report.push_str(&format!("CASE {id}: FAULT reference ({x:?}); semantic result unavailable\n")),
-                (_, State::Fault(y)) => report.push_str(&format!("CASE {id}: FAULT candidate ({y:?}); semantic result unavailable\n")),
-                (State::Incomplete, State::Incomplete) => report.push_str(&format!("CASE {id}: INCOMPLETE on both sides; not a semantic pass\n")),
-                (State::Incomplete, _) => report.push_str(&format!("CASE {id}: INCOMPLETE reference; semantic comparison unavailable\n")),
-                (_, State::Incomplete) => report.push_str(&format!("CASE {id}: INCOMPLETE candidate; semantic comparison unavailable\n")),
-                _ if a == b => report.push_str(&format!("CASE {id}: EQUAL\n")),
-                _ => { differences = true; report.push_str(&format!("CASE {id}: DIFFERENT\n  reference={a:?}\n  candidate={b:?}\n")); }
+            (None, _) => {
+                differences = true;
+                report.push_str(&format!("CASE {id}: missing reference observation\n"));
             }
+            (_, None) => {
+                differences = true;
+                report.push_str(&format!("CASE {id}: missing candidate observation\n"));
+            }
+            (Some(a), Some(b)) => match (&a.state, &b.state) {
+                (State::Fault(x), State::Fault(y)) => {
+                    unavailable = true;
+                    report.push_str(&format!("CASE {id}: FAULT on both sides (reference={x:?}, candidate={y:?}); not compared\n"))
+                }
+                (State::Fault(x), _) => {
+                    unavailable = true;
+                    report.push_str(&format!(
+                        "CASE {id}: FAULT reference ({x:?}); semantic result unavailable\n"
+                    ))
+                }
+                (_, State::Fault(y)) => {
+                    unavailable = true;
+                    report.push_str(&format!(
+                        "CASE {id}: FAULT candidate ({y:?}); semantic result unavailable\n"
+                    ))
+                }
+                (State::Incomplete, State::Incomplete) => {
+                    unavailable = true;
+                    report.push_str(&format!(
+                        "CASE {id}: INCOMPLETE on both sides; not a semantic pass\n"
+                    ))
+                }
+                (State::Incomplete, _) => {
+                    unavailable = true;
+                    report.push_str(&format!(
+                        "CASE {id}: INCOMPLETE reference; semantic comparison unavailable\n"
+                    ))
+                }
+                (_, State::Incomplete) => {
+                    unavailable = true;
+                    report.push_str(&format!(
+                        "CASE {id}: INCOMPLETE candidate; semantic comparison unavailable\n"
+                    ))
+                }
+                _ if a == b => report.push_str(&format!("CASE {id}: EQUAL\n")),
+                _ => {
+                    differences = true;
+                    report.push_str(&format!(
+                        "CASE {id}: DIFFERENT\n  reference={a:?}\n  candidate={b:?}\n"
+                    ));
+                }
+            },
         }
     }
     fs::write(&args[3], report).map_err(|e| format!("write {}: {e}", args[3]))?;
-    Ok(differences)
+    Ok((differences, unavailable))
 }
 fn main() -> ExitCode {
     match run() {
-        Ok(true) => ExitCode::from(1),
-        Ok(false) => ExitCode::SUCCESS,
+        Ok((_, true)) => ExitCode::from(3),
+        Ok((true, false)) => ExitCode::from(1),
+        Ok((false, false)) => ExitCode::SUCCESS,
         Err(e) => {
             eprintln!("compare-a: {e}");
             ExitCode::from(2)
@@ -229,5 +270,6 @@ mod tests {
     #[test]
     fn rejects_malformed_observation() {
         assert!(parse("token\tx\tword\t0\t0\t1\t1\t1\n").is_err());
+        assert!(parse("case\tx\tcomplete\ntoken\tx\tword\taéa\t0\t1\t1\t1\n").is_err());
     }
 }
