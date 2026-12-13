@@ -18,6 +18,8 @@ except ImportError as exc:
 
 def unsupported(test):
     """Identify unsupported/malformed structures without dropping assertions."""
+    if not isinstance(test, dict):
+        return ["test is not a mapping"]
     issues = []
     if not isinstance(test.get("stages"), list) or not test["stages"]:
         issues.append("missing or invalid stages list")
@@ -36,8 +38,9 @@ def unsupported(test):
             continue
         if isinstance(log, dict):
             known = {"expect_ids", "no_expect_ids", "match_regex", "no_match_regex"}
-            for key in log.keys() - known:
-                issues.append(f"stage {index}: unsupported log assertion {key}")
+            for key in log:
+                if key not in known:
+                    issues.append(f"stage {index}: unsupported log assertion {key}")
     return issues
 
 
@@ -45,17 +48,26 @@ def records(root):
     for path in sorted(root.rglob("*.yaml")):
         # Do not interpret symlinked files outside the supplied fixture tree.
         if path.is_symlink():
+            yield {"fixture": path.relative_to(root).as_posix(), "unsupported": ["symlink fixture not read"]}
             continue
-        with path.open(encoding="utf-8") as stream:
-            document = yaml.safe_load(stream)
+        try:
+            with path.open(encoding="utf-8") as stream:
+                document = yaml.safe_load(stream)
+        except (OSError, UnicodeError, yaml.YAMLError) as exc:
+            yield {"fixture": path.relative_to(root).as_posix(), "unsupported": [f"fixture parse/read error: {exc}"], "raw": None}
+            continue
         if not isinstance(document, dict) or not isinstance(document.get("tests"), list):
             yield {"fixture": path.relative_to(root).as_posix(), "unsupported": ["fixture lacks tests list"], "raw": document}
             continue
         for test in document["tests"]:
-            test = test if isinstance(test, dict) else {"raw": test}
+            if not isinstance(test, dict):
+                yield {"fixture": path.relative_to(root).as_posix(), "rule_id": None, "test_id": None,
+                       "description": None, "stages": None, "unsupported": unsupported(test), "raw": test}
+                continue
+            meta = document.get("meta")
             yield {
                 "fixture": path.relative_to(root).as_posix(),
-                "rule_id": document.get("meta", {}).get("rule_id"),
+                "rule_id": meta.get("rule_id") if isinstance(meta, dict) else None,
                 "test_id": test.get("test_id"),
                 "description": test.get("desc"),
                 "stages": test.get("stages"),

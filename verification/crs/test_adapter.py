@@ -4,6 +4,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 import adapter
@@ -31,6 +32,32 @@ class AdapterTests(unittest.TestCase):
 
     def test_reports_malformed_case(self):
         self.assertEqual(adapter.unsupported({"stages": []}), ["missing or invalid stages list"])
+
+    def test_malformed_meta_and_test_are_explicit_and_raw_is_preserved(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            path = root / "case.yaml"
+            path.write_text("ignored", encoding="utf-8")
+            with patch.object(adapter.yaml, "safe_load", return_value={"meta": "bad", "tests": ["raw test"]}):
+                record = next(adapter.records(root))
+        self.assertIsNone(record["rule_id"])
+        self.assertEqual(record["raw"], "raw test")
+        self.assertEqual(record["unsupported"], ["test is not a mapping"])
+
+    def test_parse_error_is_recorded_and_batch_continues(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "a.yaml").write_text("bad", encoding="utf-8")
+            (root / "b.yaml").write_text("good", encoding="utf-8")
+            def safe_load(stream):
+                if stream.read() == "bad":
+                    raise adapter.yaml.YAMLError("invalid YAML")
+                return {"meta": {}, "tests": [{"test_id": 2, "stages": [{"input": {}}]}]}
+            with patch.object(adapter.yaml, "safe_load", side_effect=safe_load):
+                result = list(adapter.records(root))
+        self.assertEqual(len(result), 2)
+        self.assertIn("parse/read error", result[0]["unsupported"][0])
+        self.assertEqual(result[1]["test_id"], 2)
 
     def test_cli_emits_all_records_as_json_lines(self):
         with tempfile.TemporaryDirectory() as directory:
