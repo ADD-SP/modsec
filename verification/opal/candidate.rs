@@ -17,11 +17,8 @@ fn headers(v: Option<&Value>) -> Vec<Header<'static>> {
     }).collect()
 }
 fn run(v: &Value) -> Value {
-    // The current public API has no host-address, clock, or phase-probe inputs.
+    // The current public API has no host-address or clock inputs.
     // Refuse such cases instead of silently comparing a different scenario.
-    if v.get("probes").and_then(Value::as_array).is_some_and(|p| !p.is_empty()) {
-        return json!({"error":"candidate API cannot yet expose phase-boundary probes"});
-    }
     if let Some(txs) = v.get("transactions").and_then(Value::as_array) {
         for (i, tx) in txs.iter().enumerate() {
             for (key, default) in [("client_ip", "127.0.0.1"), ("server_ip", "127.0.0.1")] {
@@ -57,13 +54,25 @@ fn run(v: &Value) -> Value {
             response: ResponseInput { status:tx.get("status").and_then(Value::as_u64).and_then(|n|u16::try_from(n).ok()), protocol:bytes(tx.get("protocol"),b"HTTP/1.1").into(), headers:headers(tx.get("response_headers")), body:resbody.into() },
         };
         let mut t=engine.transaction(&input); let mut returns=Vec::new(); let mut error=None;
-        for phase in [Phase::Connection,Phase::Uri,Phase::RequestHeaders,Phase::RequestBody,Phase::ResponseHeaders,Phase::ResponseBody,Phase::Logging] {
+        let probes: Vec<String> = v.get("probes").and_then(Value::as_array).into_iter().flatten().filter_map(Value::as_str).map(str::to_owned).collect();
+        let mut samples=Vec::new();
+        for (index,phase) in [Phase::Connection,Phase::Uri,Phase::RequestHeaders,Phase::RequestBody,Phase::ResponseHeaders,Phase::ResponseBody,Phase::Logging].into_iter().enumerate() {
             match t.process_phase(phase) { Ok(())=>returns.push(0), Err(e)=>{error=Some(e.to_string());returns.push(-1);break;} }
+            if [0,1,2,3,4,6].contains(&index) {
+                let state=t.state();
+                let mut sample=serde_json::Map::new();
+                for probe in &probes {
+                    let key=probe.strip_prefix("TX:").unwrap_or("").as_bytes();
+                    let value=state.tx.get(key).map(|x|json!([String::from_utf8_lossy(x)])).unwrap_or_else(||json!([]));
+                    sample.insert(probe.clone(),value);
+                }
+                samples.push(Value::Object(sample));
+            }
         }
         let state=t.state();
         let logs:Vec<_>=state.logs.iter().map(|l|json!({"rule":l.rule,"message":String::from_utf8_lossy(&l.message)})).collect();
         let intervention=match t.intervention() {Some(modsec::runtime::Intervention::Deny(s))=>json!({"kind":"deny","status":s}),Some(modsec::runtime::Intervention::Redirect(u))=>json!({"kind":"redirect","url":String::from_utf8_lossy(u)}),None=>Value::Null};
-        outcomes.push(json!({"index":i,"returns":returns,"error":error,"intervention":intervention,"logs":logs,"status":state.status,"tx":state.tx.iter().map(|(k,v)|(String::from_utf8_lossy(k).to_string(),String::from_utf8_lossy(v).to_string())).collect::<Vec<_>>()}));
+        outcomes.push(json!({"index":i,"returns":returns,"error":error,"intervention":intervention,"logs":logs,"status":state.status,"probes":samples}));
     }
     json!({"engine":"modsec-candidate","version":"0.1","accepted":true,"load_result":0,"rejection_reason":"","transactions":outcomes})
 }
