@@ -389,9 +389,16 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 json!({"v":1,"id":case.id,"status":"difference","verdict":"incomplete","evidence":path})
             );
         } else {
+            // Retain both raw adapter outputs and the exact input even when
+            // they compare equal; a verdict alone is not reproducible evidence.
+            let path = format!("{evidence}/case-{index:08}.json");
+            let value = json!({"protocol":1,"case":case,"actual_raw":a,"reference_raw":r,
+                "actual_normalized":normalize(&a),"reference_normalized":normalize(&r),
+                "verdict":"incomplete","compared":["load","reason","per-phase outcomes","logs","intervention"]});
+            std::fs::write(&path, serde_json::to_vec_pretty(&value)?)?;
             println!(
                 "{}",
-                json!({"v":1,"id":case.id,"status":"equal","verdict":"incomplete","compared":["load","reason","per-phase outcomes","logs","intervention"]})
+                json!({"v":1,"id":case.id,"status":"equal","verdict":"incomplete","evidence":path,"compared":["load","reason","per-phase outcomes","logs","intervention"]})
             );
         }
     }
