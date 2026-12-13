@@ -43,3 +43,25 @@ python3 verification/reference-lexer/parity.py --cases fixtures.jsonl \
 ```
 
 这仅比较进程输出流，不能比较解析器可见状态，也不能证明插桩没有干扰；输出相同只是必要而非充分证据。目前尚未提供观察器补丁/构建或合格的官方实现对照，因此不得使用该工具作正式兼容性结论。Token/跨度/诊断观察协议也尚未实现；现有适配器仅传输字节。
+
+## Pinned source copies
+
+Prepare two isolated source trees from the Appendix A release archive with `prepare_reference.py`. It verifies the published SHA-256 before extracting both copies and writes an explicit manifest. The `instrumented` copy remains pristine until a reviewed observer patch is applied; do not interpret it as instrumented merely because of its directory name.
+
+```sh
+python3 verification/reference-lexer/prepare_reference.py \
+  --archive /opt/modsecurity-v3.0.17.tar.gz --output /tmp/modsecurity-reference
+```
+
+The archive must hash to `f283b33d5c21130fd3a15c84a93a1abe12bd1949edaf44288b12af571b671a50`.
+
+## 固定版本源码副本
+
+使用 `prepare_reference.py` 从附录 A 发布包准备两个隔离源码树。脚本在解压两个副本前验证已知 SHA-256，并写入明确的清单。应用经过审查的观察补丁之前，`instrumented` 副本仍是未修改源码；不能仅因目录名而将其视为已插桩。
+
+```sh
+python3 verification/reference-lexer/prepare_reference.py \
+  --archive /opt/modsecurity-v3.0.17.tar.gz --output /tmp/modsecurity-reference
+```
+
+归档文件的哈希必须为 `f283b33d5c21130fd3a15c84a93a1abe12bd1949edaf44288b12af571b671a50`。
