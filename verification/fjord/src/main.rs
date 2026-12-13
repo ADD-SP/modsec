@@ -270,6 +270,17 @@ mod tests {
         assert!(generated.contains("\"transactions\":[{"));
     }
     #[test]
+    fn mutation_cases_are_single_deltas_from_a_valid_shaped_parent() {
+        let (parent, _, _) = generation(17, "mutation", 0);
+        let (operator, _, _) = generation(17, "mutation", 1);
+        let (phase, _, _) = generation(17, "mutation", 2);
+        assert!(parent.contains("@streq GET"));
+        assert!(operator.contains("@streq POST"));
+        assert!(phase.contains("phase:9"));
+        assert!(operator.contains("phase:1,pass,log"));
+        assert!(phase.contains("@streq GET"));
+    }
+    #[test]
     fn independent_parameters_change_case_content() {
         assert_ne!(case(1, "grammar", 2), case(2, "grammar", 2));
         assert_ne!(case(1, "grammar", 2), case(1, "combination", 2));
