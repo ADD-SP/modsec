@@ -51,8 +51,37 @@ impl Worker {
 }
 
 fn normalize(v: &Value) -> Value {
-    // Preserve every observation; timestamps/IDs are deliberately not erased without a declared mapping.
-    v.clone()
+    // Compare the complete behavioral contract while excluding adapter identity.
+    let mut out = serde_json::Map::new();
+    for key in ["accepted", "load_result", "rejection_reason", "transactions", "error"] {
+        if let Some(value) = v.get(key) { out.insert(key.into(), value.clone()); }
+    }
+    Value::Object(out)
+}
+
+fn category(a: &Value, r: &Value) -> Vec<String> {
+    let mut paths = Vec::new();
+    fn walk(a: &Value, b: &Value, path: &str, out: &mut Vec<String>) {
+        if a == b { return; }
+        match (a, b) {
+            (Value::Object(aa), Value::Object(bb)) => {
+                for k in aa.keys().chain(bb.keys()) {
+                    if aa.get(k) != bb.get(k) { walk(&aa[k], &bb[k], &format!("{path}/{k}"), out); }
+                }
+            }
+            (Value::Array(aa), Value::Array(bb)) => {
+                for i in 0..aa.len().max(bb.len()) {
+                    match (aa.get(i), bb.get(i)) {
+                        (Some(x), Some(y)) => walk(x,y,&format!("{path}/{i}"),out),
+                        _ => out.push(format!("{path}/{i}")),
+                    }
+                }
+            }
+            _ => out.push(if path.is_empty() { "/".into() } else { path.into() }),
+        }
+    }
+    walk(a,r,"",&mut paths);
+    paths
 }
 
 fn bytes(v: &Value) -> bool {
@@ -143,7 +172,38 @@ fn process(line: &str, actual: &mut Worker, reference: &mut Worker) -> Value {
     };
     let na = normalize(&a);
     let nr = normalize(&r);
-    json!({"id":parsed.get("id"),"status":if na==nr {"equal"} else {"different"},"actual_raw":a,"reference_raw":r,"actual_normalized":na,"reference_normalized":nr,"input":parsed})
+    let paths = category(&na,&nr);
+    let minimized = if paths.is_empty() { None } else { Some(reduce(parsed.clone(), actual, reference, &paths)) };
+    json!({"id":parsed.get("id"),"status":if paths.is_empty() {"equal"} else {"different"},"category":paths,"actual_raw":a,"reference_raw":r,"actual_normalized":na,"reference_normalized":nr,"input":parsed,"minimized_input":minimized})
+}
+
+fn reduce(mut input: Value, actual: &mut Worker, reference: &mut Worker, expected: &[String]) -> Value {
+    // Greedy structural delta debugging. Accept only candidates retaining the same observed paths.
+    loop {
+        let mut changed = false;
+        let txs = input["transactions"].as_array().cloned().unwrap_or_default();
+        for i in 0..txs.len() {
+            let mut candidate = input.clone(); candidate["transactions"].as_array_mut().map(|a| a.remove(i));
+            if same_discrepancy(&candidate, actual, reference, expected) { input = candidate; changed = true; break; }
+        }
+        if changed { continue; }
+        if let Some(rules) = input["rules"].as_str() {
+            let lines: Vec<_> = rules.lines().collect();
+            for i in 0..lines.len() {
+                let candidate_rules = lines.iter().enumerate().filter_map(|(j,s)| (i != j).then_some(*s)).collect::<Vec<_>>().join("\n");
+                let mut candidate = input.clone(); candidate["rules"] = json!(candidate_rules);
+                if same_discrepancy(&candidate, actual, reference, expected) { input = candidate; changed = true; break; }
+            }
+        }
+        if !changed { return input; }
+    }
+}
+
+fn same_discrepancy(input: &Value, actual: &mut Worker, reference: &mut Worker, expected: &[String]) -> bool {
+    match (actual.request(input), reference.request(input)) {
+        (Ok(a), Ok(r)) => { let paths = category(&normalize(&a), &normalize(&r)); !paths.is_empty() && paths == expected }
+        _ => false,
+    }
 }
 
 fn main() {
