@@ -237,9 +237,18 @@ fn convert(root: &str, crs: &str) -> Result<(), String> {
         // FTW permits multiple YAML documents in one scenario file. Visit every
         // document independently so no official test is lost to first-doc parsing.
         let mut docs = 0usize;
-        for parsed in serde_yaml::Deserializer::from_str(&text) {
-            let source =
-                YamlNode::deserialize(parsed).map_err(|e| format!("{}: {e}", p.display()))?;
+        for (doc_index, parsed) in serde_yaml::Deserializer::from_str(&text).enumerate() {
+            let source = match YamlNode::deserialize(parsed) {
+                Ok(source) => source,
+                Err(error) => {
+                    eprintln!(
+                        "MANIFEST {}",
+                        json!({"v":1,"file":rel,"document":doc_index+1,"status":"pending","reason":"YAML root deserialization failed; original fixture retained","error":error.to_string(),"raw_yaml":text})
+                    );
+                    docs += 1;
+                    continue;
+                }
+            };
             let doc = source.value();
             docs += 1;
             let Some(tests) = doc.get("tests").and_then(Value::as_array) else {
