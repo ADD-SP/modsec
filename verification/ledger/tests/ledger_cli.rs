@@ -128,3 +128,42 @@ fn malformed_verdict_is_rejected_without_completion_summary() {
             .contains("\"type\":\"summary\"")
     );
 }
+
+#[test]
+fn missing_generator_parameters_and_duplicate_tool_verdicts_fail_closed() {
+    let mut missing_params = record("x", "gen/1", "tool/1", "accept", true);
+    missing_params
+        .as_object_mut()
+        .unwrap()
+        .remove("generator_params");
+    let output = run_ledger(&[missing_params]);
+    assert!(!output.status.success());
+    assert!(
+        !String::from_utf8(output.stdout)
+            .unwrap()
+            .contains("\"type\":\"summary\"")
+    );
+
+    let mut duplicate = record("y", "gen/1", "tool/1", "accept", true);
+    let verdict = duplicate["verdicts"][0].clone();
+    duplicate["verdicts"].as_array_mut().unwrap().push(verdict);
+    let output = run_ledger(&[duplicate]);
+    assert!(!output.status.success());
+    assert!(
+        !String::from_utf8(output.stdout)
+            .unwrap()
+            .contains("\"type\":\"summary\"")
+    );
+}
+
+#[test]
+fn invalid_verdict_flags_and_empty_outcome_are_rejected() {
+    let mut invalid_flag = record("flags", "gen/1", "tool/1", "accept", true);
+    invalid_flag["verdicts"][0]["compared"] = serde_json::Value::String("yes".into());
+    let output = run_ledger(&[invalid_flag]);
+    assert!(!output.status.success());
+
+    let empty_outcome = record("outcome", "gen/1", "tool/1", "", true);
+    let output = run_ledger(&[empty_outcome]);
+    assert!(!output.status.success());
+}
