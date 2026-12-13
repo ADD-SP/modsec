@@ -67,8 +67,12 @@ fn normalize(value: &Value) -> Value {
         Value::Object(map) => Value::Object(
             map.iter()
                 .filter(|(k, _)| {
-                    !["timestamp", "time_stamp", "memory_address"].contains(&k.as_str())
-                        && !k.starts_with("volatile_")
+                    // Only timestamps are normalized here. Memory addresses and
+                    // caller-defined `volatile_*` fields are not inherently
+                    // non-semantic; silently deleting them could hide a real
+                    // host-visible discrepancy. Timestamp order/associations
+                    // remain represented by the surrounding array structure.
+                    !["timestamp", "time_stamp"].contains(&k.as_str())
                 })
                 .map(|(k, v)| (k.clone(), normalize(v)))
                 .collect(),
@@ -333,6 +337,14 @@ mod tests {
         assert!(!differs(
             &json!({"timestamp":12,"event":"x"}),
             &json!({"timestamp":99,"event":"x"})
+        ));
+        assert!(differs(
+            &json!({"volatile_status":200}),
+            &json!({"volatile_status":403})
+        ));
+        assert!(differs(
+            &json!({"memory_address":"0x1"}),
+            &json!({"memory_address":"0x2"})
         ));
         assert!(!differs(
             &json!({"audit":"{\"transaction\":{\"timestamp\":\"a\",\"id\":1},\"messages\":[{\"details\":\"same\"}]}"}),

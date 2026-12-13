@@ -4,7 +4,7 @@ Slate is a verification-only JSONL batch comparator. It launches one persistent 
 
 The command is `slate-diff ACTUAL_COMMAND REFERENCE_COMMAND [EVIDENCE_DIR]`; stdin is a stream of v1 cases. The adapter transport is deliberately external so the production engine has no dependency on Slate. `reference.cpp` provides a persistent public-API reference executable; compile it explicitly against `/usr/local/lib/libmodsecurity.so.3`, with `/usr/local/lib` runtime path. The binary checks the header version. At present it is a scaffold and its observable transaction coverage is incomplete; do not treat it as a complete reference adapter or claim end-to-end verification until this is remedied and a real candidate adapter exists.
 
-Normalization currently removes only object keys named `timestamp`, `memory_address`, or prefixed `volatile_`; preserve raw output for audit. Expand exclusions only with documented semantic justification. Transaction reduction replays the same case against both persistent adapters, requires the same first differing path and leaf values, and never reduces a nonempty stream to zero transactions. Unsupported input must be rejected by adapters, never silently treated as a pass.
+Normalization currently removes only object keys named `timestamp` or `time_stamp`; ordered arrays and all other values remain significant. Raw output is preserved for audit. Timestamp removal does not collapse events or their ordering. Transaction reduction replays the same case against both persistent adapters, requires the same first differing path and leaf values, and never reduces a nonempty stream to zero transactions. Unsupported input must be rejected by adapters, never silently treated as a pass.
 
 ## Development
 
@@ -16,7 +16,7 @@ Slate 是仅用于验证的 JSONL 批量差异比较器。它启动一个持久�
 
 命令为 `slate-diff ACTUAL_COMMAND REFERENCE_COMMAND [EVIDENCE_DIR]`，标准输入为 v1 用例流。适配器接口独立于生产引擎，生产引擎不得依赖 Slate。官方参考适配器必须明确链接 `/usr/local/lib/libmodsecurity.so.3`（而非系统版本），启动时校验 `MODSECURITY_VERSION == 3.0.17`，且仅使用公开 API。每个用例须隔离状态，并支持同一用例内按序执行多个事务。目前尚未包含参考适配器，这是明确的引导阶段缺口；在提供真实候选适配器与参考适配器并完成端到端测试之前，不得宣称兼容性验证已完成。
 
-当前规范化仅移除名为 `timestamp`、`memory_address` 或以 `volatile_` 开头的对象键，并保留原始输出供审计。仅在有语义依据并记录后才可扩展排除项。目前尚未实现缩减器；在该组件完成前，差异证据按原样保存。适配器必须拒绝不支持的输入，不得将其静默视为通过。
+当前规范化仅移除名为 `timestamp` 或 `time_stamp` 的对象键；数组顺序及其他所有值均保持显著性，并保留原始输出供审计。移除时间戳不会合并事件或改变其顺序。目前尚未实现缩减器；在该组件完成前，差异证据按原样保存。适配器必须拒绝不支持的输入，不得将其静默视为通过。
 
 ## Dependency provenance / 依赖来源
 
