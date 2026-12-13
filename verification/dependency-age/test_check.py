@@ -40,6 +40,20 @@ class AgeCheckerTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             check.utc("2026-12-15T12:00:00")
 
+    def test_custom_registry_rejected_even_with_crates_io_record(self):
+        self.lock.write_text('''version = 4\n[[package]]\nname = "serde"\nversion = "1.0.0"\nsource = "registry+https://registry.example/index"\n''')
+        self.evidence_for("2026-12-01T11:59:59Z")
+        with self.assertRaisesRegex(ValueError, "unsupported Cargo.lock package source"):
+            check.check(self.lock, self.evidence, "2026-12-15T12:00:00Z")
+
+    def test_malformed_or_empty_lock_rejected(self):
+        self.evidence.write_text("{}")
+        for content in ("garbage", "version = 4\n"):
+            with self.subTest(content=content):
+                self.lock.write_text(content)
+                with self.assertRaises(ValueError):
+                    check.check(self.lock, self.evidence, "2026-12-15T12:00:00Z")
+
 
 if __name__ == "__main__":
     unittest.main()

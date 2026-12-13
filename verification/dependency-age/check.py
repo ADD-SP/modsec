@@ -3,29 +3,30 @@
 import argparse
 import datetime as dt
 import json
-import re
 import sys
+import tomllib
 from pathlib import Path
 
 
 def parse_lock(path):
     """Return (name, version) pairs for registry packages in Cargo.lock."""
-    text = Path(path).read_text(encoding="utf-8")
-    packages, current, in_package = [], {}, False
-    for line in text.splitlines():
-        if line == "[[package]]":
-            if in_package:
-                if current.get("source", "").startswith("registry+"):
-                    packages.append((current.get("name"), current.get("version")))
-            current, in_package = {}, True
-        elif in_package:
-            m = re.match(r'^(name|version|source)\s*=\s*"([^"]*)"\s*$', line)
-            if m:
-                current[m.group(1)] = m.group(2)
-    if in_package and current.get("source", "").startswith("registry+"):
-        packages.append((current.get("name"), current.get("version")))
-    if any(not n or not v for n, v in packages):
-        raise ValueError("Cargo.lock contains a registry package without name/version")
+    try:
+        document = tomllib.loads(Path(path).read_text(encoding="utf-8"))
+    except (tomllib.TOMLDecodeError, UnicodeDecodeError) as exc:
+        raise ValueError(f"invalid Cargo.lock TOML: {exc}") from exc
+    entries = document.get("package")
+    if not isinstance(entries, list) or not entries:
+        raise ValueError("Cargo.lock has no valid [[package]] entries")
+    packages = []
+    for entry in entries:
+        if not isinstance(entry, dict) or not isinstance(entry.get("name"), str) or not isinstance(entry.get("version"), str):
+            raise ValueError("Cargo.lock contains a package without string name/version")
+        source = entry.get("source")
+        if source is None:
+            continue
+        if source != "registry+https://github.com/rust-lang/crates.io-index":
+            raise ValueError(f"unsupported Cargo.lock package source (cannot verify publication age): {source}")
+        packages.append((entry["name"], entry["version"]))
     return sorted(set(packages))
 
 

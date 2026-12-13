@@ -1,8 +1,8 @@
 # Cargo dependency age checker / Cargo 依赖发布时间检查器
 
-This standalone, offline-capable Python tool checks registry package versions in a `Cargo.lock` against a locally captured set of crates.io release publication timestamps. It has no third-party dependencies. The introduction instant is supplied explicitly in UTC; the gate requires an age **strictly greater than 336 hours**. Missing or malformed evidence fails closed.
+This standalone, offline-capable Python tool checks crates.io registry package versions in a `Cargo.lock` against locally captured crates.io release publication timestamps. It has no third-party dependencies. The introduction instant is supplied explicitly in UTC; the gate requires an age **strictly greater than 336 hours**. Missing or malformed evidence fails closed. Custom registries and other sourced packages fail closed because crates.io records cannot establish their publication age.
 
-这是一个独立、可离线运行的 Python 工具，用本地保存的 crates.io 发布记录检查 `Cargo.lock` 中的 registry 依赖版本。无第三方依赖。引入时间必须显式指定为 UTC；依赖年龄必须**严格大于 336 小时**。证据缺失或格式错误时检查失败。
+这是一个独立、可离线运行的 Python 工具，用本地保存的 crates.io 发布记录检查 `Cargo.lock` 中的 crates.io registry 依赖版本。无第三方依赖。引入时间必须显式指定为 UTC；依赖年龄必须**严格大于 336 小时**。证据缺失或格式错误时检查失败。自定义 registry 和其他带来源的软件包会导致检查失败，因为 crates.io 记录无法证明其发布时间。
 
 ## Evidence format / 证据格式
 
@@ -29,6 +29,6 @@ python3 verification/dependency-age/check.py \
 python3 verification/dependency-age/test_check.py
 ```
 
-Exit status: `0` means all registry versions pass, `1` means age/evidence failures, and `2` means invalid input or an unreadable file. Git and non-registry packages are excluded; registry crates are checked by exact locked name and version.
+Exit status: `0` means all eligible versions pass, `1` means age/evidence failures, and `2` means invalid input, unsupported package source, or an unreadable file. Local packages without a source are excluded; only the canonical crates.io registry is supported, with packages checked by exact locked name and version. Cargo.lock must be valid TOML with package entries.
 
-退出码：`0` 表示所有 registry 依赖通过，`1` 表示年龄或证据检查失败，`2` 表示输入无效或文件不可读。Git 与非 registry 包不纳入检查；registry crate 按 lock 中精确的名称和版本核验。
+退出码：`0` 表示所有受支持的依赖通过，`1` 表示年龄或证据检查失败，`2` 表示输入无效、软件包来源不受支持或文件不可读。无 source 的本地 package 不纳入检查；仅支持规范 crates.io registry，并按 lock 中精确的名称和版本核验。Cargo.lock 必须是有效 TOML 且包含 package 条目。
