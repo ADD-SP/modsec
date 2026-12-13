@@ -139,9 +139,17 @@ fn case(file: &str, n: usize, t: &Ordered, raw: &str) -> Value {
         cfg.push('\n')
     }
     let expected = t.get("expected").unwrap_or(&Ordered::Null);
-    let assertions=match expected {Ordered::Obj(xs)=>xs.iter().map(|(key,v)|json!({"path":format!("expected.{key}"),"expected":v.json(),"reference":{"observed":null,"assertion":"pending"},"implementation":{"observed":null,"assertion":"pending"},"scope":if matches!(key.as_str(),"debug_log"|"error_log"|"audit_log"|"parser_error"){"internal_only"}else{"observable"},"compatibility":"pending"})).collect::<Vec<_>>(),_=>vec![]};
+    let supported = [
+        "audit_log",
+        "debug_log",
+        "error_log",
+        "http_code",
+        "redirect_url",
+        "parser_error",
+    ];
+    let assertions=match expected {Ordered::Obj(xs)=>xs.iter().map(|(key,v)|json!({"path":format!("expected.{key}"),"expected":v.json(),"reference":{"observed":null,"assertion":"pending"},"implementation":{"observed":null,"assertion":"pending"},"scope":if supported.contains(&key.as_str()){"observable"}else{"unsupported_expected_member"},"compatibility":"pending"})).collect::<Vec<_>>(),_=>vec![]};
     let tx = json!({"client_ip":field(client,"ip",json!("127.0.0.1")),"client_port":field(client,"port",json!(12345)),"server_ip":field(server,"ip",json!("127.0.0.1")),"server_port":field(server,"port",json!(80)),"method":field(req,"method",json!("GET")),"uri":field(req,"uri",json!("/")),"version":field(req,"http_version",json!("1.1")),"request_headers":req.get("headers").map(Ordered::headers).unwrap_or_default(),"request_body":req.get("body").map(Ordered::strings).unwrap_or_default(),"status":field(resp,"status",json!(200)),"protocol":field(resp,"protocol",json!("HTTP/1.1")),"response_headers":resp.get("headers").map(Ordered::headers).unwrap_or_default(),"response_body":resp.get("body").map(Ordered::strings).unwrap_or_default(),"wait_ms":0});
-    json!({"v":1,"id":format!("{file}#{n}"),"rules":cfg,"transactions":[tx],"original":{"test":t.json(),"source_file":file,"source_ref":file,"source_byte_len":raw.len(),"assertions":assertions},"ledger":{"reference":"pending","implementation":"pending","assertions":assertions,"note":"No engine execution is performed by this adapter; observations remain pending."}})
+    json!({"v":1,"id":format!("{file}#{n}"),"rules":cfg,"transactions":[tx],"original":{"test":t.json(),"source_file":file,"source_ref":file,"source_utf8":raw,"source_byte_len":raw.len(),"assertions":assertions},"ledger":{"reference":"pending","implementation":"pending","assertions":assertions,"note":"No engine execution is performed by this adapter; observations remain pending."}})
 }
 // The upstream unit harness invokes Operator::evaluate or Transformation::transform
 // directly; putting either behind a SecRule would change the tested contract.
