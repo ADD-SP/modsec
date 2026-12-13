@@ -32,7 +32,7 @@ static void observe_json_string (FILE *stream, const std::string& value)
       if (byte == 34 || byte == 92)
         std::fputc (92, stream);
       if (byte < 0x20)
-        std::fprintf (stream, "\\u%04x", byte);
+        std::fprintf (stream, "\\\\u%04x", byte);
       else
         std::fputc (byte, stream);
     }
