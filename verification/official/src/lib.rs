@@ -109,6 +109,42 @@ pub struct PairedResult<T> {
     pub assertion: AssertionResult,
 }
 
+/// Identity and verbatim source material kept outside case-v1 input records.
+///
+/// The official harness parses JSON before constructing tests. Store the source
+/// bytes here so a report can retain the exact fixture and its unmodified
+/// expectation even when a field cannot be represented by case-v1.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct SourceCase {
+    /// Stable suite-relative fixture path.
+    pub fixture: String,
+    /// Original test identifier/name as supplied by the suite.
+    pub id: String,
+    /// Original JSON object bytes, without normalization.
+    pub raw_input: Vec<u8>,
+    /// Original expected/assertion object bytes, without normalization.
+    pub raw_expectation: Vec<u8>,
+}
+
+/// Compare an available observation with an original expected value.
+///
+/// This only evaluates the stated assertion; it does not compare engines.
+pub fn check_assertion<T: Eq + std::fmt::Debug>(
+    expected: Option<&T>,
+    actual: Option<&T>,
+    unavailable_reason: &str,
+) -> AssertionResult {
+    match (expected, actual) {
+        (Some(expected), Some(actual)) if expected == actual => AssertionResult::Passed,
+        (Some(expected), Some(actual)) => AssertionResult::Failed {
+            detail: format!("expected {expected:?}, got {actual:?}"),
+        },
+        _ => AssertionResult::Unassessable {
+            reason: unavailable_reason.to_owned(),
+        },
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -164,5 +200,40 @@ mod tests {
             result.assertion,
             AssertionResult::Unassessable { .. }
         ));
+    }
+
+    #[test]
+    fn assertion_checker_preserves_pass_failure_and_unavailable() {
+        assert_eq!(
+            check_assertion(Some(&7), Some(&7), "missing"),
+            AssertionResult::Passed
+        );
+        assert!(matches!(
+            check_assertion(Some(&7), Some(&8), "missing"),
+            AssertionResult::Failed { .. }
+        ));
+        assert_eq!(
+            check_assertion::<u8>(Some(&7), None, "internal assertion"),
+            AssertionResult::Unassessable {
+                reason: "internal assertion".into()
+            }
+        );
+        assert!(matches!(
+            check_assertion::<u8>(None, Some(&7), "expectation absent"),
+            AssertionResult::Unassessable { .. }
+        ));
+    }
+
+    #[test]
+    fn source_case_keeps_raw_fixture_and_expectation() {
+        let source = SourceCase {
+            fixture: "unit/x.json".into(),
+            id: "case-1".into(),
+            raw_input: br#"{"input":"x"}"#.to_vec(),
+            raw_expectation: br#"{"ret":1}"#.to_vec(),
+        };
+        assert_eq!(source.raw_input, br#"{"input":"x"}"#);
+        assert_eq!(source.raw_expectation, br#"{"ret":1}"#);
+        assert_eq!(source.id, "case-1");
     }
 }
