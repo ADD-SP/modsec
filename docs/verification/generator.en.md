@@ -8,7 +8,7 @@ python3 tools/oracle_beta/generator.py --seed 42 --count 10 --format rules
 python3 -m unittest discover -s tests/oracle_beta
 ```
 
-The current subset combines finite request-target/operator/transformation choices with phase 1 `pass,nolog` actions. Each target is selected together with a matching synthetic transaction field, and the comparison operand is that field's value; this makes the pair's fixture intent explicit, but does not establish official parser acceptance or execution semantics. It is not a complete transcription of the v3.0.17 grammar and generated rules are not certified valid by this generator; the official implementation remains the oracle. Generation is reproducible for a given Python runtime, seed, and version. The ordinal-derived IDs are run-local.
+The current subset combines finite request-target/operator/transformation choices with phase 1 `pass,nolog` actions. Each target is selected together with a matching synthetic transaction value, and the comparison operand is that value after the selected transformation. Collection fixtures retain collection shape: `ARGS` is an object keyed by argument name, `ARGS_NAMES` is a list of names, and `REQUEST_HEADERS` is an object keyed by header name. This makes the pair's fixture intent explicit, but does not establish official parser acceptance or execution semantics. It is not a complete transcription of the v3.0.17 grammar and generated rules are not certified valid by this generator; the official implementation remains the oracle. Generation is reproducible for a given Python runtime, seed, and version. The ordinal-derived IDs are run-local.
 
 ## Integration needs
 

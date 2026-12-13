@@ -22,7 +22,7 @@ class Case:
     seed: int
     ordinal: int
     rule: str
-    transaction: dict[str, str]
+    transaction: dict[str, object]
     features: tuple[str, ...]
 
 
@@ -45,8 +45,17 @@ def make_case(rng: random.Random, seed: int, ordinal: int) -> Case:
     # Keep payloads benign and local; regex metacharacters are intentionally absent.
     actions = f"id:{100000 + ordinal},phase:1,pass,nolog,t:{transform}"
     rule = f'SecRule {target} "{operator} {operand}" "{actions}"'
-    tx = {"REQUEST_METHOD": "GET", "REQUEST_URI": "/local", "QUERY_STRING": "q=alpha",
-          "ARGS:q": "alpha", "ARGS_NAMES": "q", "REQUEST_HEADERS:X-Test": "sample"}
+    # Model collections as collections rather than flattening them into fake
+    # scalar variable names: ARGS_NAMES is the set of argument names, while
+    # ARGS maps those names to their values.
+    tx: dict[str, object] = {
+        "REQUEST_METHOD": "GET",
+        "REQUEST_URI": "/local",
+        "QUERY_STRING": "q=alpha",
+        "ARGS": {"q": "alpha"},
+        "ARGS_NAMES": ["q"],
+        "REQUEST_HEADERS": {"X-Test": "sample"},
+    }
     return Case(seed, ordinal, rule, tx, (variable, operator, transform))
 
 

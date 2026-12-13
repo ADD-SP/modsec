@@ -32,10 +32,19 @@ class GeneratorTests(unittest.TestCase):
         seen = set()
         for case in generator.generate(51, 500):
             target = case.rule.split()[1]
-            key = {"ARGS:q": "ARGS:q", "ARGS_NAMES": "ARGS_NAMES"}.get(target, target)
+            if target == "ARGS:q":
+                key, expected = "ARGS", case.transaction.get("ARGS", {}).get("q")
+            elif target == "ARGS_NAMES":
+                key, names = "ARGS_NAMES", case.transaction.get("ARGS_NAMES")
+                self.assertIsInstance(names, list)
+                self.assertIn("q", names)
+                expected = "q"
+            elif target == "REQUEST_HEADERS:X-Test":
+                key, expected = "REQUEST_HEADERS", case.transaction.get("REQUEST_HEADERS", {}).get("X-Test")
+            else:
+                key, expected = target, case.transaction.get(target)
             self.assertIn(key, case.transaction, target)
             operand = case.rule.split('"')[1].split(maxsplit=1)[1]
-            expected = case.transaction[key]
             # Compare against the value after the generated transformation.
             transform = case.features[2]
             transformed = expected.lower() if transform == "lowercase" else expected
