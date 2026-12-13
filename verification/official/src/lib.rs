@@ -1,0 +1,168 @@
+#![forbid(unsafe_code)]
+
+//! Lossless primitives for adapting official ModSecurity fixtures.
+
+/// A byte-preserving HTTP transaction suitable for the case-v1 interchange format.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct Transaction {
+    /// Client address bytes.
+    pub client_ip: Vec<u8>,
+    /// Client port.
+    pub client_port: u16,
+    /// Server address bytes.
+    pub server_ip: Vec<u8>,
+    /// Server port.
+    pub server_port: u16,
+    /// HTTP method bytes.
+    pub method: Vec<u8>,
+    /// Request URI bytes.
+    pub uri: Vec<u8>,
+    /// Request HTTP version bytes, without the `HTTP/` prefix.
+    pub http_version: Vec<u8>,
+    /// Request headers in original order; duplicate names are retained.
+    pub request_headers: Vec<(Vec<u8>, Vec<u8>)>,
+    /// Request body bytes.
+    pub request_body: Vec<u8>,
+    /// Expected/actual status code.
+    pub status: u16,
+    /// Response protocol bytes.
+    pub response_protocol: Vec<u8>,
+    /// Response headers in original order; duplicate names are retained.
+    pub response_headers: Vec<(Vec<u8>, Vec<u8>)>,
+    /// Response body bytes.
+    pub response_body: Vec<u8>,
+}
+
+/// Encode bytes as lowercase hexadecimal, using `-` for empty values.
+pub fn hex_field(bytes: &[u8]) -> String {
+    if bytes.is_empty() {
+        return "-".to_owned();
+    }
+    const DIGITS: &[u8; 16] = b"0123456789abcdef";
+    let mut out = String::with_capacity(bytes.len() * 2);
+    for &byte in bytes {
+        out.push(char::from(DIGITS[usize::from(byte >> 4)]));
+        out.push(char::from(DIGITS[usize::from(byte & 15)]));
+    }
+    out
+}
+
+/// Serialize one complete case-v1 line. Rule bytes are preserved exactly.
+pub fn case_v1(rules: &[u8], transactions: &[Transaction]) -> Result<String, &'static str> {
+    if transactions.is_empty() {
+        return Err("accepted cases require at least one transaction");
+    }
+    let mut fields = vec![
+        "v1".to_owned(),
+        hex_field(rules),
+        transactions.len().to_string(),
+    ];
+    for t in transactions {
+        fields.extend([
+            hex_field(&t.client_ip),
+            t.client_port.to_string(),
+            hex_field(&t.server_ip),
+            t.server_port.to_string(),
+            hex_field(&t.method),
+            hex_field(&t.uri),
+            hex_field(&t.http_version),
+            t.request_headers.len().to_string(),
+        ]);
+        for (name, value) in &t.request_headers {
+            fields.push(hex_field(name));
+            fields.push(hex_field(value));
+        }
+        fields.push(hex_field(&t.request_body));
+        fields.extend([
+            t.status.to_string(),
+            hex_field(&t.response_protocol),
+            t.response_headers.len().to_string(),
+        ]);
+        for (name, value) in &t.response_headers {
+            fields.push(hex_field(name));
+            fields.push(hex_field(value));
+        }
+        fields.push(hex_field(&t.response_body));
+    }
+    Ok(fields.join("\t"))
+}
+
+/// Result of evaluating an original assertion; unassessable is not a pass.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub enum AssertionResult {
+    /// Assertion evaluated and passed.
+    Passed,
+    /// Assertion evaluated and failed.
+    Failed { detail: String },
+    /// Assertion cannot be assessed by an external observable adapter.
+    Unassessable { reason: String },
+}
+
+/// Paired reference and candidate observations, with explicit assertion outcome.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct PairedResult<T> {
+    /// Observation from the unmodified reference implementation.
+    pub reference: Option<T>,
+    /// Observation from the implementation under test.
+    pub candidate: Option<T>,
+    /// Original test assertion outcome, independent of cross-engine comparison.
+    pub assertion: AssertionResult,
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn tx() -> Transaction {
+        Transaction {
+            client_ip: b"127.0.0.1".to_vec(),
+            client_port: 1,
+            server_ip: b"127.0.0.1".to_vec(),
+            server_port: 80,
+            method: b"GET".to_vec(),
+            uri: b"/".to_vec(),
+            http_version: b"1.1".to_vec(),
+            request_headers: vec![
+                (b"X".to_vec(), b"a".to_vec()),
+                (b"X".to_vec(), b"b".to_vec()),
+            ],
+            request_body: vec![],
+            status: 200,
+            response_protocol: b"HTTP/1.1".to_vec(),
+            response_headers: vec![],
+            response_body: vec![],
+        }
+    }
+    #[test]
+    fn hexadecimal_is_byte_exact_and_canonical() {
+        assert_eq!(hex_field(&[0, 10, 255]), "000aff");
+        assert_eq!(hex_field(&[]), "-");
+    }
+    #[test]
+    fn serializes_duplicate_headers_in_input_order() {
+        let line = case_v1(b"SecRule x", &[tx()]).expect("transaction present");
+        assert!(line.ends_with("\t2\t58\t61\t58\t62\t-\t200\t485454502f312e31\t0\t-"));
+        assert!(!line.contains('\n'));
+    }
+    #[test]
+    fn empty_accepted_batch_is_rejected() {
+        assert_eq!(
+            case_v1(b"", &[]),
+            Err("accepted cases require at least one transaction")
+        );
+    }
+    #[test]
+    fn unassessable_is_not_success() {
+        let result: PairedResult<()> = PairedResult {
+            reference: None,
+            candidate: None,
+            assertion: AssertionResult::Unassessable {
+                reason: "internal state".into(),
+            },
+        };
+        assert!(matches!(
+            result.assertion,
+            AssertionResult::Unassessable { .. }
+        ));
+    }
+}
