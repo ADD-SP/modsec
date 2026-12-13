@@ -69,6 +69,9 @@ def records(root):
     # Walk explicitly rather than using rglob: pathlib does not descend into
     # symlinked directories, which would otherwise make their fixtures vanish
     # without an unsupported record. Never follow links outside this tree.
+    if root.is_symlink():
+        yield {"fixture": ".", "unsupported": ["suite root is a symlink; refusing to follow it"]}
+        return
     paths = []
     pending = [root]
     while pending:
@@ -119,6 +122,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("suite", type=Path, help="CRS tests/regression/tests directory")
     args = parser.parse_args()
+    if args.suite.is_symlink():
+        parser.error(f"suite root must not be a symlink: {args.suite}")
     if not args.suite.is_dir():
         parser.error(f"not a directory: {args.suite}")
     for record in records(args.suite):

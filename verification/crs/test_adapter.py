@@ -90,6 +90,27 @@ class AdapterTests(unittest.TestCase):
         self.assertEqual(result[0]["fixture"], "linked")
         self.assertEqual(result[0]["unsupported"], ["symlink fixture not read"])
 
+    def test_symlink_suite_root_is_rejected_by_api_and_cli(self):
+        with tempfile.TemporaryDirectory() as directory, tempfile.TemporaryDirectory() as outside:
+            parent = Path(directory)
+            external = Path(outside)
+            (external / "visible.yaml").write_text("tests: []", encoding="utf-8")
+            link = parent / "suite-link"
+            link.symlink_to(external, target_is_directory=True)
+
+            self.assertEqual(list(adapter.records(link)), [{
+                "fixture": ".",
+                "unsupported": ["suite root is a symlink; refusing to follow it"],
+            }])
+            result = subprocess.run(
+                [sys.executable, str(Path(adapter.__file__)), str(link)],
+                capture_output=True,
+                text=True,
+            )
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("suite root must not be a symlink", result.stderr)
+        self.assertEqual(result.stdout, "")
+
     def test_cli_emits_all_records_as_json_lines(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

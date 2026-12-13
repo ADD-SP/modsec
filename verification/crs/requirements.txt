@@ -1,0 +1,2 @@
+# PyYAML 6.0.2 was released in August 2024, well beyond the 14-day minimum age.
+PyYAML==6.0.2

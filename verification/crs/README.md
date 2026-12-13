@@ -7,16 +7,27 @@ assertions and malformed cases are identified in `unsupported`; records are
 never silently omitted. Fixture paths and test/rule identifiers remain attached.
 Malformed YAML/read errors are emitted as per-fixture unsupported records and
 do not stop later files from being processed. Symlinked YAML files and
-directories are reported unsupported without being followed, and malformed
-non-mapping tests retain their raw value.
+directories are reported unsupported without being followed; a symlinked suite
+root is rejected by the CLI and represented as unsupported by the reader API.
+Malformed non-mapping tests retain their raw value.
 
 The tool performs no HTTP requests, starts no server, and makes no compatibility
 or differential judgment. It is an input/expectation transport only. Original
-fixtures must remain unmodified. Run in an isolated environment with Python 3
-and PyYAML available:
+fixtures must remain unmodified. Prepare an isolated environment with Python 3
+and the pinned, age-checked PyYAML prerequisite (environment setup may access a
+package index; adapter execution itself does not install or access the network):
 
 ```sh
+. .venv-crs/bin/activate
 python3 verification/crs/adapter.py /opt/owasp-crs-4.31.0/tests/regression/tests > crs.jsonl
+```
+
+Create that environment from the repository root with:
+
+```sh
+python3 -m venv .venv-crs
+. .venv-crs/bin/activate
+python -m pip install -r verification/crs/requirements.txt
 ```
 
 PyYAML is an environment prerequisite, not a project runtime dependency. Use a
@@ -33,11 +44,20 @@ policy. Do not install dependencies or fetch fixtures during adapter execution.
 本工具不发送 HTTP 请求、不启动服务，也不作兼容性或差异判断；仅传递输入
 和预期。原始 fixture 必须保持不变。在隔离环境中使用 Python 3 和 PyYAML：
 YAML/读取错误会作为对应 fixture 的 unsupported 记录输出，不会阻止后续文件
-处理。符号链接 YAML 文件和目录会明确标记为不支持且不会跟随；格式错误的非 mapping 测试会保留
-原始值。
+处理。符号链接 YAML 文件和目录会明确标记为不支持且不会跟随；符号链接 suite
+根目录会被 CLI 拒绝，并由 reader API 标记为不支持。格式错误的非 mapping 测试会保留原始值。
 
 ```sh
+. .venv-crs/bin/activate
 python3 verification/crs/adapter.py /opt/owasp-crs-4.31.0/tests/regression/tests > crs.jsonl
+```
+
+在仓库根目录创建隔离环境并安装固定版本依赖：
+
+```sh
+python3 -m venv .venv-crs
+. .venv-crs/bin/activate
+python -m pip install -r verification/crs/requirements.txt
 ```
 
 PyYAML 是环境前置条件，不是项目运行时依赖。依赖版本须满足仓库规定的发布
