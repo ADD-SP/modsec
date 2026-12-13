@@ -39,9 +39,12 @@ def make_case(rng: random.Random, seed: int, ordinal: int) -> Case:
     ))
     operator = rng.choice(OPERATORS)
     transform = rng.choice(TRANSFORMS)
+    # The rule operand is chosen in the post-transformation domain so paired
+    # cases remain reflexive (e.g. lowercase(GET) compares against get).
+    operand = value.lower() if transform == "lowercase" else value
     # Keep payloads benign and local; regex metacharacters are intentionally absent.
     actions = f"id:{100000 + ordinal},phase:1,pass,nolog,t:{transform}"
-    rule = f'SecRule {target} "{operator} {value}" "{actions}"'
+    rule = f'SecRule {target} "{operator} {operand}" "{actions}"'
     tx = {"REQUEST_METHOD": "GET", "REQUEST_URI": "/local", "QUERY_STRING": "q=alpha",
           "ARGS:q": "alpha", "ARGS_NAMES": "q", "REQUEST_HEADERS:X-Test": "sample"}
     return Case(seed, ordinal, rule, tx, (variable, operator, transform))

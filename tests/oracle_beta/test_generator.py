@@ -36,8 +36,10 @@ class GeneratorTests(unittest.TestCase):
             self.assertIn(key, case.transaction, target)
             operand = case.rule.split('"')[1].split(maxsplit=1)[1]
             expected = case.transaction[key]
-            # Every predicate is reflexive for the selected benign value.
-            self.assertEqual(operand, expected, case.rule)
+            # Compare against the value after the generated transformation.
+            transform = case.features[2]
+            transformed = expected.lower() if transform == "lowercase" else expected
+            self.assertEqual(operand, transformed, case.rule)
             seen.add(target)
         self.assertEqual(seen, {"REQUEST_METHOD", "REQUEST_URI", "QUERY_STRING", "ARGS:q", "ARGS_NAMES", "REQUEST_HEADERS:X-Test"})
 
