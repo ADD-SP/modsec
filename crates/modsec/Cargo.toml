@@ -1,0 +1,10 @@
+[package]
+name = "modsec"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+description = "A native Rust rule engine aiming for ModSecurity compatibility"
+license = "MIT OR Apache-2.0"
+
+[lib]
+path = "src/lib.rs"
