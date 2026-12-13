@@ -80,7 +80,8 @@ fn generation(seed: u64, mode: &str, i: u64) -> (String, String, String) {
         "foundation" => match i % 8 {
             0 => format!("SecRule REQUEST_METHOD \"@streq GET\" \"id:{id},phase:1,pass,log\""),
             1 => format!(
-                "SecRule REQUEST_URI \"@contains fjord\" \"id:{id},phase:1,pass,setvar:tx.fjord=1\""
+                "SecRule REQUEST_URI \"@contains fjord\" \"id:{id},phase:1,pass,setvar:tx.fjord=1\"\nSecRule TX:fjord \"@streq 1\" \"id:{},phase:1,deny,status:403\"",
+                id + 1
             ),
             2 => format!("SecRule TX:fjord \"@streq 1\" \"id:{id},phase:1,deny,status:403\""),
             3 => format!("SecAction \"id:{id},phase:1,pass,setvar:tx.count=+1\""),
@@ -246,6 +247,19 @@ mod tests {
     fn rejection_mutations_omit_transactions_and_controls_keep_them() {
         assert!(case(7, "mutation", 1).contains("\"transactions\":[]"));
         assert!(case(7, "mutation", 0).contains("\"transactions\":[{"));
+    }
+    #[test]
+    fn foundation_pairs_tx_writer_reader_and_effect_in_one_case() {
+        let generated = case(7, "foundation", 1);
+        let rules = generated
+            .split("\"transactions\"")
+            .next()
+            .unwrap_or_default();
+        assert!(rules.contains("setvar:tx.fjord=1"));
+        assert!(rules.contains("TX:fjord"));
+        assert!(rules.contains("@streq 1"));
+        assert!(rules.contains("deny,status:403"));
+        assert!(generated.contains("\"transactions\":[{"));
     }
     #[test]
     fn independent_parameters_change_case_content() {
