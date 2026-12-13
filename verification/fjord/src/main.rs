@@ -94,10 +94,15 @@ impl RuleNode {
 fn recursive_parent(index: u64, id: u64) -> String {
     let levels = 1 + (index % 4) as usize;
     let mut node = RuleNode::Leaf(
-        "SecRule REQUEST_URI \"@contains fjord\" \"t:none,setvar:tx.depth=+1\"".to_owned(),
+        // Chain members in ModSecurity 3.0.17 are deliberately non-disruptive
+        // and do not carry rule-level actions. The chain starter owns effects.
+        format!(
+            "SecRule REQUEST_URI \"@contains fjord\" \"id:{},phase:1,t:none\"",
+            id + 10
+        ),
     );
     for level in 0..levels {
-        node = if (index >> level) & 1 == 0 {
+        node = if (index >> level) & 1 == 0 && matches!(node, RuleNode::Leaf(_)) {
             RuleNode::Chain(
                 format!(
                     "SecRule REQUEST_METHOD \"@streq GET\" \"id:{},phase:1,pass,log\"",
@@ -513,6 +518,16 @@ mod tests {
     fn sequence_has_more_than_cosmetic_variation() {
         assert_ne!(case(1, "grammar", 1), case(1, "grammar", 2));
     }
+    #[test]
+    fn recursive_chain_members_obey_v317_disruptive_action_rules() {
+        let rules = generation(4, "grammar", 0).0;
+        let chain_member = rules.lines().nth(4).unwrap_or_default();
+        assert!(chain_member.contains("id:"));
+        assert!(chain_member.contains("phase:1"));
+        assert!(!chain_member.contains(",pass"));
+        assert!(!chain_member.contains(",deny"));
+    }
+
     #[test]
     fn grammar_expands_nested_production_families_and_cycles_them() {
         let cases = (0..1600)
