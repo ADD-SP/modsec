@@ -99,26 +99,34 @@ fn generation(seed: u64, mode: &str, i: u64) -> (String, String, String) {
                 id + 1
             ),
         },
-        "mutation" => match i % 7 {
-            0 => r#"SecRule REQUEST_METHOD "@streq GET" "id:bad,phase:1,pass""#.to_string(),
-            1 => format!("SecRule REQUEST_METHOD \"@notARealOperator x\" \"id:{id},phase:1,pass\""),
-            2 => format!("SecRule REQUEST_METHOD \"@streq GET\" \"id:{id},phase:9,pass\""),
-            3 => format!("SecRule REQUEST_METHOD \"@streq GET\" \"id:{id},phase:1,not_an_action\""),
-            4 => format!("SecRule REQUEST_METHOD \"@streq GET\" \"id:{id},phase:1,pass"),
-            5 => format!(
-                "SecRule REQUEST_METHOD \"@streq GET\" \"id:{id},phase:1,pass\"\nSecRuleEngine Maybe"
-            ),
-            _ => format!(
-                "SecRule REQUEST_METHOD \"@streq GET\" \"id:{id},phase:1,pass\"\nSecRule REQUEST_METHOD"
-            ),
-        },
+        "mutation" => {
+            let parent = format!(
+                "SecRule REQUEST_METHOD \"@streq GET\" \"id:{id},phase:1,pass,log,msg:'fjord parent'\"\n"
+            );
+            match i % 8 {
+                0 => parent,
+                1 => parent.replace("@streq GET", "@streq POST"),
+                2 => parent.replace("phase:1", "phase:9"),
+                3 => parent.replace("pass,log", "pass,not_an_action"),
+                4 => parent.replace("id:", "id:bad"),
+                5 => parent.replace("REQUEST_METHOD", "UNKNOWN_VARIABLE"),
+                6 => parent.replace("@streq", "@notARealOperator"),
+                _ => parent.trim_end().to_owned(),
+            }
+        }
         _ => {
             let var = r.pick(&vars);
             let op = r.pick(&ops);
             let trans = r.pick(&transforms);
             let act = r.pick(&actions);
             if mode == "combination" {
-                format!("SecRule {var} \"{op}\" \"id:{id},phase:{phase},{trans},{act}\"")
+                let action = r.pick(&[
+                    "pass,log",
+                    "pass,setvar:tx.fjord=1",
+                    "deny,status:403",
+                    "pass,capture",
+                ]);
+                format!("SecRule {var} \"{op}\" \"id:{id},phase:{phase},{trans},{action}\"")
             } else {
                 match i % 6 {
                     0 => format!(
@@ -169,7 +177,7 @@ fn generation(seed: u64, mode: &str, i: u64) -> (String, String, String) {
 }
 fn case(seed: u64, mode: &str, i: u64) -> String {
     let (rules, tx, id) = generation(seed, mode, i);
-    let txs = if mode == "mutation" && !i.is_multiple_of(7) {
+    let txs = if mode == "mutation" && !i.is_multiple_of(8) {
         "[]".to_owned()
     } else {
         format!("[{tx}]")
