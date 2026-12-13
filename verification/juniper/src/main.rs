@@ -52,20 +52,29 @@ impl Derivation<'_> {
     }
 
     fn variable(&mut self) -> String {
-        let (name, key) = match self.alternative("var", 7) {
+        let (name, key) = match self.alternative("var", 16) {
             0 => ("REQUEST_METHOD", ""),
             1 => ("REQUEST_URI", ""),
             2 => ("ARGS", ":x"),
             3 => ("ARGS_GET", ":x"),
             4 => ("REQUEST_HEADERS", ":User-Agent"),
             5 => ("REQUEST_COOKIES", ":session"),
-            _ => ("TX", ":juniper"),
+            6 => ("TX", ":juniper"),
+            7 => ("ARGS_POST", ":x"),
+            8 => ("ARGS_GET", ":x"),
+            9 => ("REQUEST_COOKIES_NAMES", ""),
+            10 => ("REQUEST_HEADERS_NAMES", ""),
+            11 => ("REQUEST_BODY", ""),
+            12 => ("REQUEST_LINE", ""),
+            13 => ("QUERY_STRING", ""),
+            14 => ("REMOTE_ADDR", ""),
+            _ => ("REQUEST_URI_RAW", ""),
         };
         format!("{name}{key}")
     }
 
     fn variables(&mut self) -> String {
-        let shape = self.alternative("variables_may_be_quoted", 6);
+        let shape = self.alternative("variables_may_be_quoted", 8);
         let root = self.variable();
         match shape {
             0 => root,
@@ -73,20 +82,25 @@ impl Derivation<'_> {
             2 => format!("{root}|!{}", self.variable()),
             3 => format!("{root}|&{}", self.variable()),
             4 => format!("!{root}"),
-            _ => format!("&{root}"),
+            5 => format!("&{root}"),
+            6 => format!("{root}|!REQUEST_HEADERS:Bad"),
+            _ => format!("{root}|&ARGS"),
         }
     }
 
     fn rule(&mut self) -> (String, &'static str, &'static str, &'static str) {
-        let _expression = self.alternative("expression", 2);
+        let _expression = self.alternative("expression", 3);
         let variable = self.variables();
-        let op = match self.alternative("op", 6) {
+        let op = match self.alternative("op", 9) {
             0 => "@streq GET",
             1 => "@rx ^/",
             2 => "@contains hit",
             3 => "@gt 99",
             4 => "@unconditionalMatch",
-            _ => "!@streq POST",
+            5 => "!@streq POST",
+            6 => "@beginsWith /",
+            7 => "@endsWith hit",
+            _ => "@eq 200",
         };
         let transform = match self.alternative("act/transformation", 4) {
             0 => "t:none",
@@ -94,23 +108,31 @@ impl Derivation<'_> {
             2 => "t:urlDecode",
             _ => "t:trim",
         };
-        let action = match self.alternative("actions_may_quoted", 6) {
+        let action = match self.alternative("actions_may_quoted", 8) {
             0 => "pass,log",
             1 => "setvar:tx.juniper=+1,pass",
             2 => "deny,status:403,log",
             3 => "capture,pass,log",
             4 => "pass,nolog",
-            _ => "pass,t:lowercase",
+            5 => "pass,t:lowercase",
+            6 => "setvar:tx.juniper=+1,expirevar:tx.juniper=60,pass",
+            _ => "deny,status:406,log",
         };
         let quoting = self.alternative("variables_pre_process", 3);
         let target = match quoting {
             0 => format!("\"{variable}\""),
             1 => format!("'{variable}'"),
-            _ => variable,
+            _ => variable.clone(),
         };
         // Transformations are actual nested action nodes in the grammar, not a
         // separately appended rule field.
         let _nested_transformation_node = transform;
+        let target = match self.alternative("variables_pre_process", 4) {
+            0 => target,
+            1 => format!("'{variable}'"),
+            2 => format!("{variable}|REQUEST_METHOD"),
+            _ => format!("{variable}|!REQUEST_HEADERS:Bad"),
+        };
         (target, op, transform, action)
     }
 }
@@ -229,6 +251,20 @@ fn case(seed: u64, n: u64, mode: &str) -> String {
         "skipAfter:juniper-end,pass,log",
     ];
     let mut rules = String::from("SecRuleEngine On\nSecRequestBodyAccess On\n");
+    if mode == "grammar" {
+        // Configuration productions are part of a complete input, not hidden
+        // engine defaults. Keep each directive in the source grammar's own
+        // spelling and feed every rule from a fresh, deterministic fixture.
+        let (directive, value) = match n % 4 {
+            0 => ("SecResponseBodyAccess", "On"),
+            1 => ("SecRequestBodyLimit", "131072"),
+            2 => ("SecRequestBodyLimitAction", "Reject"),
+            _ => ("SecUnicodeMapFile", "unicode.mapping 20127"),
+        };
+        if directive != "SecUnicodeMapFile" {
+            rules.push_str(&format!("{directive} {value}\n"));
+        }
+    }
     let (var, op, tr, act): (String, &str, &str, &str) = match mode {
         "combination" => (
             vars[rng.pick(vars.len())].to_string(),
@@ -327,10 +363,28 @@ fn case(seed: u64, n: u64, mode: &str) -> String {
         } else {
             target.to_string()
         };
-        rules.push_str(&format!(
-            "SecRule {target_text} \"{op}\" \"id:{},phase:{phase},{tr},{act},msg:'juniper sample'\"\n",
-            100000 + n % 800000
-        ));
+        let rule_id = 100000 + n % 700000;
+        let expression = if mode == "grammar" && n.is_multiple_of(3) {
+            // The grammar permits an action-less SecRule expression. Use a
+            // subsequent SecAction to make the complete fixture effectful.
+            format!("SecRule {target_text} \"{op}\"\n")
+        } else {
+            format!(
+                "SecRule {target_text} \"{op}\" \"id:{rule_id},phase:{phase},{tr},{act},msg:'juniper sample'\"\n"
+            )
+        };
+        rules.push_str(&expression);
+        if mode == "grammar" && n.is_multiple_of(3) {
+            rules.push_str(&format!(
+                "SecAction \"id:{},phase:5,pass,log,setvar:tx.juniper=+1\"\n",
+                rule_id + 1
+            ));
+        }
+        if mode == "grammar" && n.is_multiple_of(5) {
+            // A quoted macro in an action value exercises run_time_string
+            // without relying on network or filesystem side effects.
+            rules.push_str(&format!("SecRule TX.juniper \"@streq %{{TX.juniper}}\" \"id:{},phase:5,pass,log,msg:'value %%{{TX.juniper}}'\"\n", rule_id + 2));
+        }
         if n.is_multiple_of(4) {
             rules.push_str(&format!("SecRule REQUEST_METHOD \"@streq GET\" \"id:{},phase:1,chain,pass,log\"\n SecRule REQUEST_URI \"@beginsWith /\" \"t:none\"\n", 810000 + n % 80000));
         }
