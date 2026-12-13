@@ -15,6 +15,9 @@ impl Rng {
         xs[(self.next() % xs.len() as u64) as usize]
     }
 }
+fn cycle<'a>(items: &'a [&'a str], index: u64) -> &'a str {
+    items[(index % items.len() as u64) as usize]
+}
 fn quoted(s: &str) -> String {
     let mut o = String::from("\"");
     for c in s.chars() {
@@ -169,17 +172,39 @@ fn generation(seed: u64, mode: &str, i: u64) -> (String, String, String) {
             }
         }
         _ => {
-            let var = r.pick(&vars);
-            let op = r.pick(&ops);
-            let trans = r.pick(&transforms);
-            let act = r.pick(&actions);
+            // Combination mode walks a Cartesian cycle instead of randomly
+            // resampling the same few lucky dimensions for a fixed seed.
+            let var = if mode == "combination" {
+                cycle(&vars, i)
+            } else {
+                r.pick(&vars)
+            };
+            let op = if mode == "combination" {
+                cycle(&ops, i / vars.len() as u64)
+            } else {
+                r.pick(&ops)
+            };
+            let trans = if mode == "combination" {
+                cycle(&transforms, i / (vars.len() * ops.len()) as u64)
+            } else {
+                r.pick(&transforms)
+            };
+            let act = if mode == "combination" {
+                cycle(
+                    &actions,
+                    i / (vars.len() * ops.len() * transforms.len()) as u64,
+                )
+            } else {
+                r.pick(&actions)
+            };
             if mode == "combination" {
-                let action = r.pick(&[
+                let action_pool = [
                     "pass,log",
                     "pass,setvar:tx.fjord=1",
                     "deny,status:403",
                     "pass,capture",
-                ]);
+                ];
+                let action = cycle(&action_pool, i / (vars.len() * ops.len()) as u64);
                 format!("SecRule {var} \"{op}\" \"id:{id},phase:{phase},{trans},{action}\"")
             } else {
                 match i % 6 {
@@ -353,5 +378,14 @@ mod tests {
     #[test]
     fn sequence_has_more_than_cosmetic_variation() {
         assert_ne!(case(1, "grammar", 1), case(1, "grammar", 2));
+    }
+    #[test]
+    fn combination_walks_dimensions_systematically() {
+        let at_start = generation(1, "combination", 0).0;
+        let next_variable = generation(1, "combination", 1).0;
+        let next_operator_block = generation(1, "combination", 41).0;
+        assert!(at_start.contains("SecRule REQUEST_METHOD"));
+        assert!(next_variable.contains("SecRule REQUEST_URI"));
+        assert_ne!(at_start, next_operator_block);
     }
 }
