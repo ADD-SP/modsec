@@ -76,6 +76,30 @@ fn recursive_parent(index: u64, id: u64) -> String {
     }
     node.render()
 }
+fn mutate_parent(parent: &str, category: u64) -> String {
+    let changed = match category % 12 {
+        0 => parent.replace("@streq GET", "@streq POST"),
+        1 => parent.replace("phase:1", "phase:9"),
+        2 => parent.replace("pass,log", "pass,not_an_action"),
+        3 => parent.replace("id:", "id:bad"),
+        4 => parent.replace("REQUEST_METHOD", "UNKNOWN_VARIABLE"),
+        5 => parent.replace("@streq", "@notARealOperator"),
+        6 => parent.replace('"', ""),
+        7 => parent.replace(',', ""),
+        8 => parent.replace("SecRule", "SecRule SecRule"),
+        9 => parent.replace("\n ", " "),
+        10 => parent.replace("\"", "\"unterminated"),
+        _ => parent.replace("SecRule", "SecAction"),
+    };
+    if changed == parent {
+        // A category can be inapplicable to a particular real parent (e.g.
+        // no method target in a generated chain). Fall back to a deterministic
+        // token-level syntax corruption rather than emitting a no-op mutant.
+        format!("{parent}\n SecRule")
+    } else {
+        changed
+    }
+}
 fn quoted(s: &str) -> String {
     let mut o = String::from("\"");
     for c in s.chars() {
@@ -224,19 +248,10 @@ fn generation(seed: u64, mode: &str, i: u64) -> (String, String, String) {
                 1 => recursive_parent(i / 12, id),
                 _ => grammar::derive(i / 12, id).render(),
             };
-            match i % 12 {
-                0 => parent,
-                1 => parent.replace("@streq GET", "@streq POST"),
-                2 => parent.replace("phase:1", "phase:9"),
-                3 => parent.replace("pass,log", "pass,not_an_action"),
-                4 => parent.replace("id:", "id:bad"),
-                5 => parent.replace("REQUEST_METHOD", "UNKNOWN_VARIABLE"),
-                6 => parent.replace("@streq", "@notARealOperator"),
-                7 => parent.replace("\"", ""),
-                8 => parent.replace(",", ""),
-                9 => parent.replace("SecRule", "SecRule SecRule"),
-                10 => parent.replace("\n ", " "),
-                _ => parent.replace("\"", "\"unterminated"),
+            if i.is_multiple_of(12) {
+                parent
+            } else {
+                mutate_parent(&parent, (i - 1) % 12)
             }
         }
         "grammar" if i % 32 == 2 => {
@@ -450,6 +465,15 @@ mod tests {
     fn every_mutation_retains_its_paired_synthetic_transaction() {
         for i in 0..32 {
             assert!(case(7, "mutation", i).contains("\"transactions\":[{"));
+        }
+    }
+
+    #[test]
+    fn mutation_categories_never_degenerate_to_the_original_parent() {
+        for category in 0..12 {
+            let parent = grammar::derive_rule(category, 930001);
+            let mutant = mutate_parent(&parent, category);
+            assert_ne!(mutant, parent, "mutation category {category} was a no-op");
         }
     }
     #[test]
