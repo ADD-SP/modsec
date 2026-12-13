@@ -402,6 +402,8 @@ CRS 列：仅统计 `rules/*.conf` 和 `crs-setup.conf.example` 中不区分大�
 
 清单规定可观察义务，不规定 C/C++ API/ABI 或内部表示。Architecture 负责 crate/API 边界与生成器选型；兼容性工作提供逐项夹具和参考结果。核心保持同步且可独立使用；不可变规则集与 Engine 为 Send + Sync，事务为 Send 并可保留非 static 的字节借用。公开扩展点覆盖 Operator、Transformation、Action、Variable 和 Observer。生产代码不得依赖 libmodsecurity 或验证工具。新增/变更 unsafe 边界须独立逐项验证；本文档没有引入此类对象。
 
+架构协调已确认识别与运行时行为的区别，无须修正清单。所有权与模块边界见[架构契约](https://github.com/ADD-SP/modsec/blob/d585453dad5b5c0f3782c7b83d046cbcb29e72b9/docs/design/architecture.zh-CN.md)（PR #26；预期本地路径为 `../design/architecture.zh-CN.md`）。Logos 加外部 token LALRPOP 仍是等待实现试验的暂定生成器方案，不代表兼容性支持声明。可选集成仍属于最终范围。
+
 本次未增加依赖或 Cargo.lock。后续引入/升级依赖须按发布时间核对**每个新锁定的直接/传递/构建/开发 crate 版本**：引入时严格超过 336 小时，并在 PR 留存证据；同时执行 cargo audit/deny。可选原生集成须记录版本、构建步骤、线程安全及生命周期契约。
 
 清单提取方法：按词法规则前扫描器定义行的 `CONFIG_`/`CONGIG_`/`DIRECTIVE`、`VARIABLE_`/`RUN_TIME_VAR_`、`OPERATOR_`、`ACTION_TRANSFORMATION_` 以及其余 `ACTION_`（排除严重级别值）分组。公开拼写去重，保留别名；动作参数值归入动作名称。数量：**83 个指令、109 个变量、39 个操作符拼写、38 个转换函数拼写、56 个动作/ctl 名称**。逐个拼写按 `(?<![A-Za-z0-9_])` + 转义拼写 + `(?![A-Za-z0-9_])` 不区分大小写匹配所选 CRS 文件，统计不同文件数。优先级扫描不含 tests/regression 文件或插件目录；它们在适用时仍属于里程碑验证范围。
