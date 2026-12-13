@@ -13,6 +13,10 @@ from pathlib import Path
 
 def run(executable: str, cases: Path, evidence: Path) -> int:
     evidence.mkdir(parents=True, exist_ok=True)
+    if any(evidence.iterdir()):
+        print("evidence directory must be empty", file=sys.stderr)
+        return 2
+    batch_status = 0
     with cases.open("rb") as source:
         for number, raw in enumerate(source, 1):
             if not raw.strip():
@@ -35,8 +39,8 @@ def run(executable: str, cases: Path, evidence: Path) -> int:
             (evidence / f"{stem}.status").write_text(str(result.returncode) + "\n", encoding="ascii")
             if result.returncode:
                 print(f"observer failed on line {number} (status {result.returncode}); evidence retained", file=sys.stderr)
-                return result.returncode
-    return 0
+                batch_status = batch_status or result.returncode
+    return batch_status
 
 
 def main() -> int:

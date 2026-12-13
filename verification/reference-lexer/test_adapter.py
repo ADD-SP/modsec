@@ -33,6 +33,34 @@ class AdapterTests(unittest.TestCase):
             cases.write_text('{"other":1}\n', encoding="utf-8")
             self.assertEqual(adapter.run("unused", cases, root / "evidence"), 2)
 
+    def test_rejects_nonempty_evidence_directory(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            observer = root / "observer"
+            observer.write_text("#!/bin/sh\ncat\n", encoding="utf-8")
+            observer.chmod(0o755)
+            cases = root / "cases.jsonl"
+            cases.write_text('{"source":"one"}\n', encoding="utf-8")
+            evidence = root / "evidence"
+            self.assertEqual(adapter.run(str(observer), cases, evidence), 0)
+            cases.write_text('{"source":"two"}\n', encoding="utf-8")
+            self.assertEqual(adapter.run(str(observer), cases, evidence), 2)
+            self.assertEqual((evidence / "case-00000001.input").read_text(), '{"source":"one"}\n')
+
+    def test_continues_after_observer_failure(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            observer = root / "observer"
+            # The source is stdin, so fail on a specific payload while still recording both cases.
+            observer.write_text("#!/bin/sh\ninput=$(cat); printf '%s' \"$input\"; if [ \"$input\" = fail ]; then exit 7; fi\n", encoding="utf-8")
+            observer.chmod(0o755)
+            cases = root / "cases.jsonl"
+            cases.write_text('{"source":"fail"}\n{"source":"ok"}\n', encoding="utf-8")
+            evidence = root / "evidence"
+            self.assertEqual(adapter.run(str(observer), cases, evidence), 7)
+            self.assertTrue((evidence / "case-00000002.status").exists())
+            self.assertEqual((evidence / "case-00000002.status").read_text(), "0\n")
+
 
 if __name__ == "__main__":
     unittest.main()

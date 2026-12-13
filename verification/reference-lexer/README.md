@@ -7,7 +7,7 @@ python3 verification/reference-lexer/adapter.py --observer /path/to/reference-le
   --cases fixtures.jsonl --evidence evidence/run-001
 ```
 
-Each JSONL record has a string `source`; use local synthetic fixtures only. Keep the evidence directory with the exact reference source revision, observer patch, build flags/dependencies, environment, and command. Compare instrumented and pristine reference behavior separately under §5.1 before relying on observations. This transport does not implement that transparency check and is not suitable as a formal oracle until the observer and checks have independent review. It never invokes or links the Rust engine.
+Each JSONL record has a string `source`; use local synthetic fixtures only. The evidence path must be empty (or new); reuse is rejected to prevent stale artifacts. Nonzero observer exits are retained and the batch continues through later valid cases, then returns a nonzero aggregate status. Malformed input stops processing immediately. Keep the evidence directory with the exact reference source revision, observer patch, build flags/dependencies, environment, and command. Compare instrumented and pristine reference behavior separately under §5.1 before relying on observations. This transport does not implement that transparency check and is not suitable as a formal oracle until the observer and checks have independent review. It never invokes or links the Rust engine.
 
 ## 离线参考 Lexer 批处理传输
 
@@ -18,4 +18,4 @@ python3 verification/reference-lexer/adapter.py --observer /path/to/reference-le
   --cases fixtures.jsonl --evidence evidence/run-001
 ```
 
-每条 JSONL 记录包含字符串字段 `source`；仅使用本地合成夹具。证据目录应连同参考源码版本、插桩补丁、构建参数/依赖、环境及命令一并保存。依照 §5.1，须另行对照插桩版与未插桩版，确认透明性后才能依赖观测结果。本传输本身不实现透明性验证，且在观察器及检查通过独立审查前不得用于正式判定。它不会调用或链接 Rust 引擎。
+每条 JSONL 记录包含字符串字段 `source`；仅使用本地合成夹具。证据路径必须为空（或为新建路径）；拒绝复用以避免遗留记录。观察器非零退出会被保存，批处理仍继续执行后续有效用例，最后返回非零汇总状态。输入格式错误则立即停止。证据目录应连同参考源码版本、插桩补丁、构建参数/依赖、环境及命令一并保存。依照 §5.1，须另行对照插桩版与未插桩版，确认透明性后才能依赖观测结果。本传输本身不实现透明性验证，且在观察器及检查通过独立审查前不得用于正式判定。它不会调用或链接 Rust 引擎。
