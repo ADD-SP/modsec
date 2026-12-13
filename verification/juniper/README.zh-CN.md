@@ -8,7 +8,7 @@ cargo run --release -- --seed 17 --count 100 --mode mixed --offset 0
 
 模式：`grammar`、`combination`、`mutation`、`mixed` 和 `foundation`。必须提供 `--seed` 与 `--count`；`--offset` 默认为零。全局用例索引决定模式选择，因此相同种子的相邻分片可重现未分片序列。Mutation 模式即使面对畸形候选也保留合成事务，以便参考实现若接受时可执行，拒绝时仍具备输入上下文。Foundation 是聚焦子集：方法/URI/ARGS/请求头条件、基本转换、TX 更新与读取、pass/log 和 deny/status 动作。该模式用于早期检查接受/拒绝及可观察效果，不代表广泛兼容性。
 
-覆盖维度包括请求变量、响应状态、标量与集合操作符、转换选择、阻断与非阻断动作、TX 算术/回读、语法拒绝，以及请求头/请求体/URI 输入。随机性会改变有意义的规则选择和输入，而不只是标识符。ID 不透明，不能作为用例唯一性的证据。
+覆盖维度包括请求变量、响应状态、标量与集合操作符、转换选择、阻断与非阻断动作、TX 算术/回读、语法拒绝，以及请求头/请求体/URI 输入。Combination 模式将八种目标/操作符组合约束为与合成方法、URI/query、请求头/cookie、请求体或客户端 IP 相匹配；转换限定为保持测试值可用的形式，动作限定为 pass/log、TX 更新和 deny/status。Grammar/mixed 配置仍更宽泛，可能包含不匹配的组合。随机性会改变有意义的规则选择和输入，而不只是标识符。ID 不透明，不能作为用例唯一性的证据。
 
 语法模式的产生式依据是 v3.0.17 原版 `src/parser/seclang-parser.yy` 中 `expression: DIRECTIVE variables op actions`、`variables_pre_process`、`variables_may_be_quoted`、`actions_may_quoted`，以及 `src/parser/seclang-scanner.ll` 的词法规则。派生 trace 会进入目标列表、变量、操作符、转换、动作和目标预处理选择。属性约束要求选择器或列表修饰符使用双引号；其他情况允许有效的不带引号目标。目标替代形式包括管道变量、排除和计数。转换按动作列表节点顺序输出。变异修改派生字段且保留可用事务。这仍是有限的语法生成，不覆盖完整语法。配置/指令族、动作参数转义、规则链、宏展开和阶段交互覆盖均有限。组合尚未穷尽验证其执行意义。生成语料须在两种引擎上执行后，才可计入差异验证。
 

@@ -267,12 +267,32 @@ fn case(seed: u64, n: u64, mode: &str) -> String {
         }
     }
     let (var, op, tr, act): (String, &str, &str, &str) = match mode {
-        "combination" => (
-            vars[rng.pick(vars.len())].to_string(),
-            ops[rng.pick(ops.len())],
-            transforms[rng.pick(transforms.len())],
-            actions[rng.pick(actions.len())],
-        ),
+        "combination" => {
+            // Pair each target/operator with a value the synthetic transaction
+            // below actually supplies. Remaining dimensions are independently
+            // selected but do not invalidate the target's host-data binding.
+            let (v, o) = match rng.pick(8) {
+                0 => ("REQUEST_METHOD", "@streq GET"),
+                1 => ("REQUEST_URI", "@beginsWith /needle"),
+                2 => ("ARGS_GET:x", "@contains hit"),
+                3 => ("ARGS_NAMES", "@contains x"),
+                4 => ("REQUEST_HEADERS:User-Agent", "@contains needle"),
+                5 => ("REQUEST_COOKIES:session", "@streq abc123"),
+                6 => ("REQUEST_BODY", "@contains needle"),
+                _ => ("REMOTE_ADDR", "@streq 127.0.0.1"),
+            };
+            (
+                v.to_string(),
+                o,
+                ["t:none", "t:lowercase", "t:trim"][rng.pick(3)],
+                [
+                    "pass,log",
+                    "setvar:tx.juniper=+1,pass",
+                    "deny,status:403,log",
+                    "setvar:tx.juniper=2,pass,log",
+                ][rng.pick(4)],
+            )
+        }
         "foundation" => (
             ["REQUEST_METHOD", "ARGS", "REQUEST_URI", "REQUEST_HEADERS"][n as usize % 4]
                 .to_string(),
@@ -381,15 +401,15 @@ fn case(seed: u64, n: u64, mode: &str) -> String {
         // Keep the core probe values stable while varying an actual query value
         // and path. This gives foundation shards meaningful host-input growth,
         // rather than relying on the opaque case ID for uniqueness.
-        let uri = if n.is_multiple_of(2) {
+        let uri = if mode == "combination" || n.is_multiple_of(2) {
             format!("/needle.txt?x=hit&case={n}")
         } else {
             format!("/?x=hit&case={n}")
         };
-        let headers = if var.contains("REQUEST_HEADERS") {
-            "[[\"User-Agent\",\"needle hit\"],[\"X-Juniper\",\"needle\"]]"
+        let headers = if var.contains("REQUEST_COOKIES") {
+            "[[\"User-Agent\",\"needle hit\"],[\"Cookie\",\"session=abc123\"],[\"X-Juniper\",\"needle\"]]"
         } else {
-            "[[\"X-Juniper\",\"needle\"]]"
+            "[[\"User-Agent\",\"needle hit\"],[\"X-Juniper\",\"needle\"]]"
         };
         let method = if op.contains("GET") { "GET" } else { "POST" };
         format!(
@@ -566,7 +586,32 @@ mod tests {
             assert!(output.contains("request_headers"));
             assert!(output.contains("request_body"));
             assert!(output.contains("response_headers"));
+            assert!(output.contains("User-Agent"));
+            assert!(output.contains("needle.txt?x=hit"));
         }
+    }
+
+    #[test]
+    fn combination_sampler_reaches_each_semantically_paired_variable() {
+        let mut seen = std::collections::BTreeSet::new();
+        for n in 0..500 {
+            let output = case(55, n, "combination");
+            for variable in [
+                "REQUEST_METHOD",
+                "REQUEST_URI",
+                "ARGS_GET:x",
+                "ARGS_NAMES",
+                "REQUEST_HEADERS:User-Agent",
+                "REQUEST_COOKIES:session",
+                "REQUEST_BODY",
+                "REMOTE_ADDR",
+            ] {
+                if output.contains(variable) {
+                    seen.insert(variable);
+                }
+            }
+        }
+        assert_eq!(seen.len(), 8);
     }
 
     #[test]
