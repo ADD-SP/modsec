@@ -17,6 +17,9 @@ pub enum Transform {
     Uppercase,
     ParityEven,
     ParityOdd,
+    ParityEven7bit,
+    ParityOdd7bit,
+    ParityZero7bit,
     Trim,
     TrimLeft,
     TrimRight,
@@ -49,7 +52,14 @@ pub enum Transform {
 impl Transform {
     /// Resolve a transformation name (with or without the `t:` prefix).
     pub fn parse(name: &[u8]) -> Option<Self> {
-        let n = name.strip_prefix(b"t:").unwrap_or(name);
+        let n = if name
+            .get(..2)
+            .is_some_and(|prefix| prefix.eq_ignore_ascii_case(b"t:"))
+        {
+            &name[2..]
+        } else {
+            name
+        };
         Some(match n.to_ascii_lowercase().as_slice() {
             b"none" => Self::None,
             b"cmdline" => Self::CmdLine,
@@ -59,6 +69,9 @@ impl Transform {
             b"uppercase" => Self::Uppercase,
             b"parityeven" => Self::ParityEven,
             b"parityodd" => Self::ParityOdd,
+            b"parityeven7bit" => Self::ParityEven7bit,
+            b"parityodd7bit" => Self::ParityOdd7bit,
+            b"parityzero7bit" => Self::ParityZero7bit,
             b"trim" => Self::Trim,
             b"trimleft" => Self::TrimLeft,
             b"trimright" => Self::TrimRight,
@@ -120,6 +133,9 @@ impl Transform {
             Self::ParityEven | Self::ParityOdd => {
                 parity(value, self == Self::ParityEven, unicode_map)
             }
+            Self::ParityEven7bit => parity_7bit(value, true),
+            Self::ParityOdd7bit => parity_7bit(value, false),
+            Self::ParityZero7bit => value.iter_mut().for_each(|b| *b &= 0x7f),
             Self::UrlDecodeUni => {
                 escapes::url_decode_uni(value, unicode_map);
             }
@@ -248,6 +264,17 @@ fn comments(v: &mut Vec<u8>, mode: Transform) {
     }
     *v = out;
 }
+fn parity_7bit(v: &mut [u8], even: bool) {
+    for b in v {
+        let low = *b & 0x7f;
+        let ones = low.count_ones();
+        *b = if even {
+            low | ((ones % 2) as u8) << 7
+        } else {
+            low | (((ones + 1) % 2) as u8) << 7
+        };
+    }
+}
 fn parity(v: &mut [u8], even: bool, map: Option<&[i32]>) {
     for b in v {
         let cp = map
@@ -335,5 +362,22 @@ mod tests {
         let mut v = [1, 2, 255].to_vec();
         Transform::ParityEven.apply(&mut v, None);
         assert_eq!(v, b" \x02 ");
+        assert_eq!(
+            Transform::parse(b"T:PARITYEVEN7BIT"),
+            Some(Transform::ParityEven7bit)
+        );
+        assert_eq!(
+            Transform::parse(b"parityOdd7bit"),
+            Some(Transform::ParityOdd7bit)
+        );
+        assert_eq!(
+            Transform::parse(b"parityZero7bit"),
+            Some(Transform::ParityZero7bit)
+        );
+        let mut v = [0x41, 0xff].to_vec();
+        Transform::ParityEven7bit.apply(&mut v, None);
+        assert_eq!(v, [0x41, 0xff]);
+        Transform::ParityZero7bit.apply(&mut v, None);
+        assert_eq!(v, [0x41, 0x7f]);
     }
 }

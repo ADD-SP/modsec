@@ -4,7 +4,7 @@
 
 use std::borrow::Cow;
 
-use crate::input::{Bytes, RequestInput};
+use crate::input::{Bytes, RequestInput, ResponseInput};
 
 /// One resolved collection value. Names and values are bytes, not assumed UTF-8.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -82,6 +82,28 @@ pub enum BuiltinVariable {
     RequestMethod,
     RequestBody,
     RequestHeaders,
+    /// Request header names.
+    RequestHeadersNames,
+    /// Cookie values parsed from the Cookie request header.
+    RequestCookies,
+    /// Cookie names parsed from the Cookie request header.
+    RequestCookiesNames,
+    /// Request path without query bytes.
+    RequestFilename,
+    /// Basename of the request path.
+    RequestBasename,
+    /// Request body byte length as decimal.
+    RequestBodyLength,
+    /// Request protocol bytes.
+    RequestProtocol,
+    /// Response headers.
+    ResponseHeaders,
+    /// Response header names.
+    ResponseHeadersNames,
+    /// Response body bytes.
+    ResponseBody,
+    /// Response status as decimal.
+    ResponseStatus,
 }
 
 /// Target selection controls, matching SecRule target exclusions and limits.
@@ -107,17 +129,18 @@ pub fn resolve<'a>(
         | BuiltinVariable::ArgsNames
         | BuiltinVariable::ArgsGetNames => {
             let mut args = request.query().map(decode_pairs).unwrap_or_default();
-            args.extend(decode_pairs(&request.body));
-            let names_only = matches!(
-                variable,
-                BuiltinVariable::ArgsNames | BuiltinVariable::ArgsGetNames
-            );
             let get_only = matches!(
                 variable,
                 BuiltinVariable::ArgsGet | BuiltinVariable::ArgsGetNames
             );
+            if !get_only {
+                args.extend(decode_pairs(&request.body));
+            }
+            let names_only = matches!(
+                variable,
+                BuiltinVariable::ArgsNames | BuiltinVariable::ArgsGetNames
+            );
             args.into_iter()
-                .filter(|(k, _)| !get_only || k.first() != Some(&b'!'))
                 .map(|(k, v)| VariableValue {
                     name: Cow::Owned(k.clone()),
                     value: Cow::Owned(if names_only { k } else { v }),
@@ -153,7 +176,116 @@ pub fn resolve<'a>(
                 value: Cow::Borrowed(&h.value),
             })
             .collect(),
+        BuiltinVariable::RequestHeadersNames => request
+            .headers
+            .iter()
+            .map(|h| VariableValue {
+                name: Cow::Borrowed(&h.name),
+                value: Cow::Borrowed(&h.name),
+            })
+            .collect(),
+        BuiltinVariable::RequestCookies | BuiltinVariable::RequestCookiesNames => {
+            let names = variable == BuiltinVariable::RequestCookiesNames;
+            request
+                .headers
+                .iter()
+                .filter(|h| h.name.eq_ignore_ascii_case(b"cookie"))
+                .flat_map(|h| {
+                    h.value.split(|b| *b == b';').filter_map(|part| {
+                        let part = part.strip_prefix(b" ").unwrap_or(part);
+                        if part.is_empty() {
+                            return None;
+                        }
+                        let at = part.iter().position(|b| *b == b'=').unwrap_or(part.len());
+                        let key = part[..at].to_vec();
+                        let val = part
+                            .get(at.saturating_add(usize::from(at < part.len()))..)
+                            .unwrap_or_default()
+                            .to_vec();
+                        Some(VariableValue {
+                            name: Cow::Owned(key.clone()),
+                            value: Cow::Owned(if names { key } else { val }),
+                        })
+                    })
+                })
+                .collect()
+        }
+        BuiltinVariable::RequestFilename => scalar(request.path().to_vec()),
+        BuiltinVariable::RequestBasename => scalar(request.filename().to_vec()),
+        BuiltinVariable::RequestBodyLength => scalar(request.body.len().to_string().into_bytes()),
+        BuiltinVariable::RequestProtocol => {
+            if request.protocol.is_empty() {
+                Vec::new()
+            } else {
+                scalar(request.protocol.to_vec())
+            }
+        }
+        // Response values are resolved by `resolve_response`.
+        BuiltinVariable::ResponseHeaders
+        | BuiltinVariable::ResponseHeadersNames
+        | BuiltinVariable::ResponseBody
+        | BuiltinVariable::ResponseStatus => Vec::new(),
     };
+    values.retain(|v| {
+        !selection
+            .excluded_names
+            .iter()
+            .any(|n| n == v.name.as_ref())
+            && !selection
+                .excluded_pairs
+                .iter()
+                .any(|(n, x)| n == v.name.as_ref() && x == v.value.as_ref())
+    });
+    if let Some(count) = selection.count {
+        values.truncate(count);
+    }
+    values
+}
+
+fn scalar(value: Vec<u8>) -> Vec<VariableValue<'static>> {
+    vec![VariableValue {
+        name: Cow::Borrowed(b""),
+        value: Cow::Owned(value),
+    }]
+}
+
+/// Resolves response variables, applying the same ordered target selection as [`resolve`].
+pub fn resolve_response<'a>(
+    variable: BuiltinVariable,
+    response: &'a ResponseInput<'a>,
+    selection: &TargetSelection,
+) -> Vec<VariableValue<'a>> {
+    let values = match variable {
+        BuiltinVariable::ResponseHeaders => response
+            .headers
+            .iter()
+            .map(|h| VariableValue {
+                name: Cow::Borrowed(&h.name),
+                value: Cow::Borrowed(&h.value),
+            })
+            .collect(),
+        BuiltinVariable::ResponseHeadersNames => response
+            .headers
+            .iter()
+            .map(|h| VariableValue {
+                name: Cow::Borrowed(&h.name),
+                value: Cow::Borrowed(&h.name),
+            })
+            .collect(),
+        BuiltinVariable::ResponseBody => scalar(response.body.to_vec()),
+        BuiltinVariable::ResponseStatus => response
+            .status
+            .map(|s| scalar(s.to_string().into_bytes()))
+            .unwrap_or_default(),
+        _ => Vec::new(),
+    };
+    select(values, selection)
+}
+
+fn select<'a>(
+    mut values: Vec<VariableValue<'a>>,
+    selection: &TargetSelection,
+) -> Vec<VariableValue<'a>> {
     values.retain(|v| {
         !selection
             .excluded_names
@@ -207,6 +339,47 @@ mod tests {
             .value
             .as_ref(),
             b"k=%ff"
+        );
+    }
+
+    #[test]
+    fn get_arguments_exclude_body_and_keep_bang_names() {
+        let request = RequestInput::borrowed(b"POST", b"/x?!key=query", b"body=posted");
+        let selection = TargetSelection::default();
+        let get = resolve(BuiltinVariable::ArgsGet, &request, &selection);
+        assert_eq!(get.len(), 1);
+        assert_eq!(get[0].name.as_ref(), b"!key");
+        let all = resolve(BuiltinVariable::Args, &request, &selection);
+        assert_eq!(
+            all.iter().map(|v| v.name.as_ref()).collect::<Vec<_>>(),
+            [b"!key".as_slice(), b"body"]
+        );
+    }
+
+    #[test]
+    fn cookies_are_case_insensitive_and_response_missing_is_typed_empty() {
+        use crate::input::{Header, ResponseInput};
+        let mut request = RequestInput::borrowed(b"GET", b"/", b"");
+        request
+            .headers
+            .push(Header::borrowed(b"cOoKiE", b"a=1; b=two"));
+        let cookies = resolve(
+            BuiltinVariable::RequestCookies,
+            &request,
+            &TargetSelection::default(),
+        );
+        assert_eq!(
+            cookies.iter().map(|v| v.value.as_ref()).collect::<Vec<_>>(),
+            [b"1".as_slice(), b"two"]
+        );
+        let response = ResponseInput::default();
+        assert!(
+            resolve_response(
+                BuiltinVariable::ResponseStatus,
+                &response,
+                &TargetSelection::default()
+            )
+            .is_empty()
         );
     }
 }

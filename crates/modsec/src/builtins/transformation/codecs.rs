@@ -128,14 +128,7 @@ fn hex_encode(value: &mut Vec<u8>) {
 }
 
 fn digest<D: md5::Digest>(value: &mut Vec<u8>) {
-    let result = D::digest(&*value);
-    const HEX: &[u8; 16] = b"0123456789abcdef";
-    let mut output = Vec::with_capacity(result.len() * 2);
-    for byte in result {
-        output.push(HEX[(byte >> 4) as usize]);
-        output.push(HEX[(byte & 15) as usize]);
-    }
-    *value = output;
+    *value = D::digest(&*value).to_vec();
 }
 
 fn url_decode(value: &mut Vec<u8>) {
@@ -196,10 +189,19 @@ mod tests {
 
     #[test]
     fn digest_outputs_reference_vectors() {
-        assert_eq!(run(b"md5", b"abc"), b"900150983cd24fb0d6963f7d28e17f72");
+        assert_eq!(
+            run(b"md5", b"abc"),
+            [
+                0x90, 0x01, 0x50, 0x98, 0x3c, 0xd2, 0x4f, 0xb0, 0xd6, 0x96, 0x3f, 0x7d, 0x28, 0xe1,
+                0x7f, 0x72
+            ]
+        );
         assert_eq!(
             run(b"sha1", b"abc"),
-            b"a9993e364706816aba3e25717850c26c9cd0d89d"
+            [
+                0xa9, 0x99, 0x3e, 0x36, 0x47, 0x06, 0x81, 0x6a, 0xba, 0x3e, 0x25, 0x71, 0x78, 0x50,
+                0xc2, 0x6c, 0x9c, 0xd0, 0xd8, 0x9d
+            ]
         );
     }
 
