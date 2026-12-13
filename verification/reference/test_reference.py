@@ -75,6 +75,52 @@ while True:
             self.assertTrue(records[2]["timed_out"])
             self.assertEqual(records[3]["returncode"], 0)
 
+    def test_persistent_worker_stderr_cannot_backpressure_protocol(self):
+        with tempfile.TemporaryDirectory() as td:
+            worker = pathlib.Path(td) / "worker"
+            worker.write_text(r'''#!/usr/bin/env python3
+import sys
+def field():
+ n=int(sys.stdin.buffer.readline()); return sys.stdin.buffer.read(n)
+def out(value):
+ b=value.encode(); sys.stdout.buffer.write(str(len(b)).encode()+b'\n'+b); sys.stdout.buffer.flush()
+while True:
+ try: ident=field(); rules=field()
+ except Exception: break
+ sys.stderr.write('x' * 200000); sys.stderr.flush()
+ out(ident.decode()); out('0'); out('')
+''')
+            worker.chmod(0o755)
+            data = json.dumps({"id": "large-stderr", "rules": "ok"}) + "\n"
+            p = subprocess.run([sys.executable, str(HERE / "batch_load.py"), "--worker", str(worker)],
+                               input=data, capture_output=True, text=True, timeout=5, check=True)
+            record = json.loads(p.stdout)
+            self.assertEqual(record["returncode"], 0)
+            self.assertEqual(record["worker_stderr"], "x" * 200000)
+
+    def test_persistent_worker_bad_protocol_response_isolated(self):
+        with tempfile.TemporaryDirectory() as td:
+            worker = pathlib.Path(td) / "worker"
+            worker.write_text(r'''#!/usr/bin/env python3
+import sys
+def field():
+ n=int(sys.stdin.buffer.readline()); return sys.stdin.buffer.read(n)
+def out(value):
+ b=value.encode(); sys.stdout.buffer.write(str(len(b)).encode()+b'\n'+b); sys.stdout.buffer.flush()
+while True:
+ try: ident=field(); rules=field()
+ except Exception: break
+ out(ident.decode()); out('not-an-int' if rules == b'bad' else '0'); out('')
+''')
+            worker.chmod(0o755)
+            cases = [{"id": "bad", "rules": "bad"}, {"id": "next", "rules": "ok"}]
+            p = subprocess.run([sys.executable, str(HERE / "batch_load.py"), "--worker", str(worker)],
+                               input="".join(json.dumps(x) + "\n" for x in cases),
+                               capture_output=True, text=True, check=True)
+            records = [json.loads(line) for line in p.stdout.splitlines()]
+            self.assertIn("worker protocol failed", records[0]["worker_error"])
+            self.assertEqual(records[1]["returncode"], 0)
+
     def test_compiled_worker_continues_after_malformed_batch_record(self):
         compiler = shutil.which("g++")
         pkg_config = shutil.which("pkg-config")

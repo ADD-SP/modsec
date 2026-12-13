@@ -8,6 +8,7 @@ import subprocess
 import sys
 import tempfile
 import selectors
+import time
 
 
 DEFAULT_TIMEOUT_SECONDS = 30.0
@@ -20,20 +21,32 @@ class PersistentWorker:
         self.start()
 
     def start(self):
+        # A file-backed stderr sink cannot fill a pipe and stall the protocol
+        # worker. Keep the bytes so failures remain diagnosable.
+        self.stderr_file = tempfile.TemporaryFile()
         self.proc = subprocess.Popen([self.executable], stdin=subprocess.PIPE,
-                                     stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                                     stdout=subprocess.PIPE, stderr=self.stderr_file,
                                      bufsize=0)
         self.buffer = bytearray()
+        self.stderr_offset = 0
+
+    def stderr_since_request(self):
+        self.stderr_file.flush()
+        self.stderr_file.seek(self.stderr_offset)
+        data = self.stderr_file.read()
+        self.stderr_offset += len(data)
+        return data.decode("utf-8", errors="replace")
 
     def stop(self):
         if self.proc.poll() is None:
             self.proc.kill()
         self.proc.communicate()
+        self.stderr_file.close()
 
     def field(self, timeout):
-        deadline = __import__("time").monotonic() + timeout
+        deadline = time.monotonic() + timeout
         while b"\n" not in self.buffer:
-            remaining = deadline - __import__("time").monotonic()
+            remaining = deadline - time.monotonic()
             if remaining <= 0:
                 raise TimeoutError
             ready = selectors.DefaultSelector()
@@ -50,7 +63,7 @@ class PersistentWorker:
         length = int(self.buffer[:end])
         del self.buffer[:end + 1]
         while len(self.buffer) < length:
-            remaining = deadline - __import__("time").monotonic()
+            remaining = deadline - time.monotonic()
             if remaining <= 0:
                 raise TimeoutError
             ready = selectors.DefaultSelector()
@@ -68,20 +81,39 @@ class PersistentWorker:
         return value
 
     def run(self, case, timeout):
-        fields = (case["id"].encode(), case["rules"].encode())
-        for value in fields:
-            self.proc.stdin.write(str(len(value)).encode() + b"\n" + value)
-        self.proc.stdin.flush()
+        try:
+            fields = (case["id"].encode(), case["rules"].encode())
+            for value in fields:
+                self.proc.stdin.write(str(len(value)).encode() + b"\n" + value)
+            self.proc.stdin.flush()
+        except (OSError, ValueError, BrokenPipeError) as error:
+            diagnostic = self.stderr_since_request()
+            self.stop()
+            self.start()
+            return {"id": case["id"], "returncode": None, "diagnostic": "",
+                    "worker_error": f"worker write failed: {error}", "worker_stderr": diagnostic}
         try:
             case_id = self.field(timeout).decode(errors="replace")
             rc = self.field(timeout).decode(errors="replace")
             diagnostic = self.field(timeout).decode(errors="replace")
-            return {"id": case_id, "returncode": int(rc), "diagnostic": diagnostic}
+            try:
+                returncode = int(rc)
+            except ValueError as error:
+                raise ValueError(f"invalid worker return code: {rc!r}") from error
+            return {"id": case_id, "returncode": returncode, "diagnostic": diagnostic,
+                    "worker_stderr": self.stderr_since_request()}
         except TimeoutError:
+            stderr = self.stderr_since_request()
             self.stop()
             self.start()
             return {"id": case["id"], "returncode": None, "diagnostic": "",
-                    "timed_out": True, "timeout_seconds": timeout}
+                    "timed_out": True, "timeout_seconds": timeout, "worker_stderr": stderr}
+        except (EOFError, OSError, ValueError) as error:
+            stderr = self.stderr_since_request()
+            self.stop()
+            self.start()
+            return {"id": case["id"], "returncode": None, "diagnostic": "",
+                    "worker_error": f"worker protocol failed: {error}", "worker_stderr": stderr}
 
 
 def validate_case(case):
