@@ -140,10 +140,13 @@ fn case(seed: u64, n: u64, mode: &str) -> String {
                 900000 + n % 90000
             ));
         }
+        // Keep the core probe values stable while varying an actual query value
+        // and path. This gives foundation shards meaningful host-input growth,
+        // rather than relying on the opaque case ID for uniqueness.
         let uri = if n.is_multiple_of(2) {
-            "/needle.txt?x=hit"
+            format!("/needle.txt?x=hit&case={n}")
         } else {
-            "/"
+            format!("/?x=hit&case={n}")
         };
         let headers = if var.contains("REQUEST_HEADERS") {
             "[[\"User-Agent\",\"needle hit\"],[\"X-Juniper\",\"needle\"]]"
@@ -152,7 +155,7 @@ fn case(seed: u64, n: u64, mode: &str) -> String {
         };
         let method = if op.contains("GET") { "GET" } else { "POST" };
         format!(
-            "[{{\"method\":\"{method}\",\"uri\":\"{uri}\",\"request_headers\":{headers},\"request_body\":[\"needle hit\"],\"response_headers\":[[\"Content-Type\",\"text/plain\"]],\"status\":200}}]"
+            "[{{\"method\":\"{method}\",\"uri\":\"{uri}\",\"request_headers\":{headers},\"request_body\":[\"needle hit {n}\"],\"response_headers\":[[\"Content-Type\",\"text/plain\"]],\"status\":200}}]"
         )
     };
     format!(
@@ -226,5 +229,16 @@ mod tests {
             assert!(s.starts_with("{\"v\":1,"));
             assert!(s.contains("\"transactions\":"));
         }
+    }
+
+    #[test]
+    fn foundation_varies_synthetic_inputs_not_only_case_ids() {
+        let first = case(123, 0, "foundation");
+        let next = case(123, 1, "foundation");
+        assert_ne!(first, next);
+        assert!(first.contains("case=0"));
+        assert!(next.contains("case=1"));
+        assert!(first.contains("needle hit 0"));
+        assert!(next.contains("needle hit 1"));
     }
 }

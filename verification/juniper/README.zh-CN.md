@@ -12,6 +12,12 @@ cargo run --release -- --seed 17 --count 100 --mode mixed --offset 0
 
 当前实现是精简的初始生成器，不能替代完整官方语法实现。官方源码参考为 `/opt/modsecurity-3.0.17`；SecLang 目标语法、动作参数转义、链式规则、宏展开、阶段交互及配置指令尚未得到全面建模。生成语料须在两种引擎上执行后，才可计入差异验证。
 
+## 本地参考实现冒烟检查（开发证据）
+
+使用已安装且未经修改的 ModSecurity `3.0.17` 公共 API（`pkg-config --modversion modsecurity`），临时 C++ 加载器调用 `modsecurity::msc_rules_add` 检查了 `grammar`、`combination`、`foundation` 三种模式各 250 条生成规则（`--seed 99`），750 条均返回非负加载结果。这仅是加载接受性的抽样，不证明执行等价、所有种子的有效性或变异拒绝质量。临时检查程序保留在仓库外，不是运行时依赖。
+
+以 seed 123 生成一百万条 foundation 用例后，对每条用例的 `rules` 与规范化的 `transactions`（排除 `id`）计算 SHA-256，得到一百万个不同载荷。这是生成器冒烟测量，并不证明差异验证有效或有效规则语义均不重复：此 profile 有意改变 query/path/body 主机输入，以支持功能检查。
+
 ## 开发
 
 运行 `cargo test`、`cargo clippy --all-targets -- -D warnings`、`cargo +nightly fmt --all -- --check`。当前没有第三方 crate，因此没有需核验发布时间的直接或传递 crate。Cargo.lock 记录无依赖工作区。

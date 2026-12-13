@@ -12,6 +12,12 @@ Coverage dimensions include request variables, response status, scalar and colle
 
 The current implementation is an initial compact generator, not a substitute for a complete official grammar implementation. The official source reference is `/opt/modsecurity-3.0.17`; notably SecLang target syntax, action argument escaping, chaining, macro expansion, phase interactions, and configuration directives are not comprehensively modeled yet. The generated corpus requires execution against both engines before counting as differential validation.
 
+## Local reference smoke check (development evidence)
+
+Against the installed, unmodified ModSecurity `3.0.17` public API (`pkg-config --modversion modsecurity`), a temporary C++ loader harness called `modsecurity::msc_rules_add` for 250 generated rules in each of `grammar`, `combination`, and `foundation` mode (`--seed 99`). All 750 returned nonnegative load results. This samples loader acceptance only; it does not establish execution equivalence, all-seed validity, or mutation rejection quality. The harness was kept outside the repository and is not a runtime dependency.
+
+Foundation growth was sampled with seed 123 and one million emitted cases. SHA-256 over each case's `rules` plus canonicalized `transactions` (excluding `id`) yielded 1,000,000 distinct payloads. This is a generator smoke measurement, not proof of differential-valid or distinct effective rule semantics: the profile deliberately varies query/path/body host input to support functional checks.
+
 ## Development
 
 `cargo test`, `cargo clippy --all-targets -- -D warnings`, `cargo +nightly fmt --all -- --check`. No third-party crates are currently used, therefore there are no direct or transitive crate versions to age-check. Cargo.lock records the dependency-free workspace.
