@@ -21,7 +21,14 @@ struct Adapter {
 
 impl Adapter {
     fn start(command: &str) -> io::Result<Self> {
-        let mut child = Command::new(command)
+        // Commands are argv-like: executable followed by literal arguments.
+        // Deliberately avoid shell parsing and its associated injection risks.
+        let mut words = command.split_whitespace();
+        let executable = words
+            .next()
+            .ok_or_else(|| io::Error::other("empty adapter command"))?;
+        let mut child = Command::new(executable)
+            .args(words)
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
             .stderr(Stdio::inherit())
@@ -198,6 +205,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             println!("{}", json!({"v":1,"id":case.id,"status":"equal"}));
         }
     }
+    // Closing stdin is required for persistent adapters to observe EOF and exit.
+    drop(actual.input);
+    drop(reference.input);
     let a = actual.child.wait()?;
     let r = reference.child.wait()?;
     if !a.success() || !r.success() || failed {
