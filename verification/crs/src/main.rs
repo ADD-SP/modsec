@@ -379,6 +379,52 @@ fn error_observation(value: &Value) -> Option<bool> {
         _ => true,
     })
 }
+
+fn log_assertion_passes(spec: &Value, actual: &Value) -> bool {
+    let logs = actual.get("logs").and_then(Value::as_array);
+    let ids = logs.map(|events| {
+        events
+            .iter()
+            .filter_map(|e| e.get("id").or_else(|| e.get("rule_id")).cloned())
+            .collect::<Vec<_>>()
+    });
+    spec.get("expect_ids")
+        .and_then(Value::as_array)
+        .is_none_or(|want| {
+            ids.as_ref()
+                .is_some_and(|got| want.iter().all(|id| got.contains(id)))
+        })
+        && spec
+            .get("expect_id")
+            .is_none_or(|want| ids.as_ref().is_some_and(|got| got.contains(want)))
+        && spec
+            .get("no_expect_ids")
+            .and_then(Value::as_array)
+            .is_none_or(|want| {
+                ids.as_ref()
+                    .is_some_and(|got| want.iter().all(|id| !got.contains(id)))
+            })
+        && [
+            "msg", "data", "severity", "accuracy", "ver", "rev", "maturity", "tags",
+        ]
+        .iter()
+        .all(|key| {
+            spec.get(*key).is_none_or(|want| {
+                actual
+                    .get("logs")
+                    .is_some_and(|got| contains_expectation(want, got))
+            })
+        })
+        && ["match_regex", "no_match_regex"].iter().all(|key| {
+            spec.get(*key).is_none_or(|pattern| {
+                regex_assertion(
+                    pattern,
+                    actual.get("log_text").and_then(Value::as_str),
+                    *key == "match_regex",
+                ) == Some(true)
+            })
+        })
+}
 fn check(expected: &Value, observed: &Value) -> Value {
     let mut assertions = vec![];
     let stages = expected
@@ -644,7 +690,35 @@ fn check(expected: &Value, observed: &Value) -> Value {
                         } else {
                             "failed"
                         };
-                        (result, actual.get("logs").cloned().unwrap_or(Value::Null))
+                        // Log is a container in FTW: retain a separate verdict for
+                        // every nested source assertion instead of collapsing a
+                        // mixed pass/fail/pending set into one opaque result.
+                        let per_assertion = value.as_object().map(|spec| {
+                            spec.iter().map(|(assertion, wanted_value)| {
+                                let evidence = match assertion.as_str() {
+                                    "expect_ids" | "expect_id" | "no_expect_ids" => actual
+                                        .get("logs").cloned().unwrap_or(Value::Null),
+                                    "match_regex" | "no_match_regex" => actual
+                                        .get("log_text").cloned().unwrap_or(Value::Null),
+                                    _ => actual.get("logs").cloned().unwrap_or(Value::Null),
+                                };
+                                let verdict = if evidence.is_null() || !known_log {
+                                    "pending"
+                                } else {
+                                    let one = json!({"log":{assertion:wanted_value}});
+                                    if log_assertion_passes(&one["log"], actual) {
+                                        "passed"
+                                    } else if matches!(assertion.as_str(), "match_regex" | "no_match_regex") && log_text.is_none() {
+                                        "pending"
+                                    } else { "failed" }
+                                };
+                                json!({"assertion":assertion,"status":verdict,"expected":wanted_value,"observed":evidence})
+                            }).collect::<Vec<_>>()
+                        }).unwrap_or_default();
+                        (
+                            result,
+                            json!({"events":actual.get("logs").cloned().unwrap_or(Value::Null),"assertions":per_assertion}),
+                        )
                     }
                     _ => ("pending", Value::Null),
                 };
@@ -748,6 +822,28 @@ mod tests {
         assert_eq!(field("intercepted")["status"], "passed");
         assert_eq!(field("expect_error")["status"], "failed");
         assert_eq!(result["status"], "failed");
+    }
+    #[test]
+    fn log_container_reports_each_source_assertion_independently() {
+        let expected = json!({"assertions":[{"raw_output":{"log":{
+            "expect_ids":[42],"no_expect_ids":[99],"match_regex":"blocked"
+        }}}]});
+        let result = check(
+            &expected,
+            &json!({"transactions":[{
+                "logs":[{"id":42}],"log_text":"request blocked"
+            }]}),
+        );
+        let fields = result["assertions"][0]["field_results"][0]["observed"]["assertions"]
+            .as_array()
+            .unwrap();
+        assert_eq!(fields.len(), 3);
+        assert!(fields.iter().all(|field| field["status"] == "passed"));
+        let absent = check(&expected, &json!({"transactions":[{}]}));
+        let fields = absent["assertions"][0]["field_results"][0]["observed"]["assertions"]
+            .as_array()
+            .unwrap();
+        assert!(fields.iter().all(|field| field["status"] == "pending"));
     }
     #[test]
     fn singular_id_is_checked_but_unknown_regex_is_pending() {
