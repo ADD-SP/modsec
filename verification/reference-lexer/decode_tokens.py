@@ -30,16 +30,34 @@ def decode(source: bytes, token_records: list[dict], scanner_records: list[dict]
         end = byte_offset(source, token["end_line"], token["end_column"])
         if end < start:
             raise ValueError("reversed token span")
-        raw = source[start:end]
+        location_raw = source[start:end]
         correlated = []
         for match in scanner_records:
             if match.get("kind") != "raw_match":
                 raise ValueError("unexpected scanner observation record kind")
+            scanner_raw = bytes.fromhex(match["hex"])
+            if match["end"] - match["start"] != len(scanner_raw):
+                raise ValueError("scanner match range does not match its byte payload")
             if match["start"] < end and start < match["end"]:
                 correlated.append(match)
+        exact_matches = [match for match in correlated if match["end"] == end]
+        exact = exact_matches[-1] if exact_matches else None
+        if scanner_records and exact is None and token["symbol"] != "end of file":
+            raise ValueError("no scanner match ends at parser token boundary")
+        if exact is not None:
+            start = exact["start"]
+            raw = source[start:end]
+            if raw != bytes.fromhex(exact["hex"]):
+                raise ValueError("selected scanner token bytes do not match source at reported range")
+        elif token["symbol"] == "end of file":
+            start = end
+            raw = b""
+        else:
+            raw = location_raw
         records.append({**token, "start": start, "end": end,
                         "matched_bytes_b64": base64.b64encode(raw).decode("ascii"),
-                        "scanner_matches": correlated})
+                        "scanner_matches": correlated,
+                        "exact_scanner_match": exact})
     return records
 
 

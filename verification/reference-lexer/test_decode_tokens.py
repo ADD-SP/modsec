@@ -16,12 +16,26 @@ class ExactByteSpanTests(unittest.TestCase):
         matches = [
             {"kind": "raw_match", "start": 0, "end": 2, "hex": "c3a9"},
             {"kind": "raw_match", "start": 3, "end": 5, "hex": "6964"},
+            {"kind": "raw_match", "start": 6, "end": 8, "hex": "ceb2"},
         ]
         first, second = decode(source, events, matches)
         self.assertEqual((first["start"], first["end"]), (3, 5))
         self.assertEqual(base64.b64decode(first["matched_bytes_b64"]), b"id")
         self.assertEqual(first["scanner_matches"], [matches[1]])
         self.assertEqual(base64.b64decode(second["matched_bytes_b64"]), "β".encode())
+
+    def test_uses_final_raw_scanner_match_not_leading_ignored_whitespace(self):
+        source = b" ARGS"
+        event = {"kind": "token", "symbol": "VARIABLE_ARGS", "line": 1,
+                 "column": 1, "end_line": 1, "end_column": 6}
+        matches = [
+            {"kind": "raw_match", "start": 0, "end": 1, "hex": "20"},
+            {"kind": "raw_match", "start": 1, "end": 5, "hex": "41524753"},
+        ]
+        decoded = decode(source, [event], matches)[0]
+        self.assertEqual((decoded["start"], decoded["end"]), (1, 5))
+        self.assertEqual(base64.b64decode(decoded["matched_bytes_b64"]), b"ARGS")
+        self.assertEqual(decoded["exact_scanner_match"], matches[1])
 
     def test_rejects_out_of_source_location(self):
         with self.assertRaises(ValueError):
