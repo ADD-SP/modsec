@@ -50,6 +50,7 @@ class ReferenceAdapterTests(unittest.TestCase):
             worker = pathlib.Path(td) / "worker"
             worker.write_text(r'''#!/usr/bin/env python3
 import sys,time
+delay=0
 def field():
  n=int(sys.stdin.buffer.readline()); return sys.stdin.buffer.read(n)
 def out(value):
@@ -119,6 +120,31 @@ while True:
                                capture_output=True, text=True, check=True)
             records = [json.loads(line) for line in p.stdout.splitlines()]
             self.assertIn("worker protocol failed", records[0]["worker_error"])
+            self.assertEqual(records[1]["returncode"], 0)
+
+    def test_persistent_worker_timeout_is_one_case_budget(self):
+        with tempfile.TemporaryDirectory() as td:
+            worker = pathlib.Path(td) / "worker"
+            worker.write_text(r'''#!/usr/bin/env python3
+import sys,time
+def field():
+ n=int(sys.stdin.buffer.readline()); return sys.stdin.buffer.read(n)
+def out(value):
+ b=value.encode(); sys.stdout.buffer.write(str(len(b)).encode()+b'\n'+b); sys.stdout.buffer.flush(); time.sleep(delay)
+while True:
+ try: ident=field(); rules=field()
+ except Exception: break
+ delay=.06 if rules == b'slow' else 0
+ out(ident.decode()); out('0'); out('')
+''')
+            worker.chmod(0o755)
+            cases = [{"id": "slow-fields", "rules": "slow"}, {"id": "next", "rules": "ok"}]
+            p = subprocess.run([sys.executable, str(HERE / "batch_load.py"), "--worker", str(worker),
+                                "--timeout", "0.1"],
+                               input="".join(json.dumps(x) + "\n" for x in cases),
+                               capture_output=True, text=True, timeout=5, check=True)
+            records = [json.loads(line) for line in p.stdout.splitlines()]
+            self.assertTrue(records[0]["timed_out"])
             self.assertEqual(records[1]["returncode"], 0)
 
     def test_compiled_worker_continues_after_malformed_batch_record(self):

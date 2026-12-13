@@ -81,6 +81,7 @@ class PersistentWorker:
         return value
 
     def run(self, case, timeout):
+        deadline = time.monotonic() + timeout
         try:
             fields = (case["id"].encode(), case["rules"].encode())
             for value in fields:
@@ -93,9 +94,14 @@ class PersistentWorker:
             return {"id": case["id"], "returncode": None, "diagnostic": "",
                     "worker_error": f"worker write failed: {error}", "worker_stderr": diagnostic}
         try:
-            case_id = self.field(timeout).decode(errors="replace")
-            rc = self.field(timeout).decode(errors="replace")
-            diagnostic = self.field(timeout).decode(errors="replace")
+            def remaining():
+                budget = deadline - time.monotonic()
+                if budget <= 0:
+                    raise TimeoutError
+                return budget
+            case_id = self.field(remaining()).decode(errors="replace")
+            rc = self.field(remaining()).decode(errors="replace")
+            diagnostic = self.field(remaining()).decode(errors="replace")
             try:
                 returncode = int(rc)
             except ValueError as error:
