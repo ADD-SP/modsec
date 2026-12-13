@@ -80,3 +80,5 @@ python3 verification/reference-lexer/decode_tokens.py --source synthetic-rule.tx
 ```
 
 The parser hook records the Bison token symbol and source range before lookahead movement. The decoder obtains exact byte slices from the original input, including UTF-8 multibyte content. The decoder can associate overlapping Flex raw-match records by source span, but this relationship is not yet confirmed against a running observer. The prototype does not emit structured lexical diagnostics, and has not passed an actual observer build or §5.1 pristine/instrumented semantic parity. It is experimental and cannot support formal compatibility judgments.
+
+The pinned instrumented source copy now builds successfully and its upstream `make check` completes with 5,123/5,123 passing; the pristine copy independently has the same aggregate result. Build/test artifacts are listed in `DESIGN.md`. This is only an aggregate smoke comparison: no per-case output equality, parser-visible state comparison, or observed token stream has been qualified, so §5.1 formal use remains blocked.
