@@ -173,7 +173,10 @@ fn discrepancy_signature(actual: &Value, reference: &Value) -> Option<String> {
                 }
                 Some(path.to_owned())
             }
-            _ => Some(path.to_owned()),
+            // Anchor a reduction to the differing values as well as the path.
+            // Otherwise an unrelated discrepancy at the same location can
+            // replace the original one while ddmin is removing transactions.
+            _ => Some(format!("{path}\u{1f}{a}\u{1f}{b}")),
         }
     }
     let a = normalize(actual);
@@ -187,7 +190,15 @@ fn minimize_transactions(
     actual: &mut Adapter,
     reference: &mut Adapter,
 ) -> Vec<Value> {
+    // Never claim a transaction discrepancy was reduced to a transactionless
+    // case: that would no longer exercise the behavior under investigation.
+    if case.transactions.len() <= 1 {
+        return case.transactions.clone();
+    }
     reduce_array(&case.transactions, |transactions| {
+        if transactions.is_empty() {
+            return false;
+        }
         let mut candidate = case.clone();
         candidate.transactions = transactions.to_vec();
         match (actual.run(&candidate), reference.run(&candidate)) {
@@ -316,5 +327,27 @@ mod tests {
             xs.iter().any(|x| x == "keep-a") && xs.iter().any(|x| x == "keep-b")
         });
         assert_eq!(result, vec![json!("keep-a"), json!("keep-b")]);
+    }
+
+    #[test]
+    fn discrepancy_signature_anchors_values_not_only_location() {
+        let original = discrepancy_signature(&json!({"result":"a"}), &json!({"result":"b"}));
+        let replacement = discrepancy_signature(&json!({"result":"c"}), &json!({"result":"d"}));
+        assert_ne!(original, replacement);
+    }
+
+    #[test]
+    fn transaction_minimizer_never_erases_last_transaction() {
+        let case = decode_case(r#"{"v":1,"id":"x","rules":"","transactions":[{},{}]}"#).unwrap();
+        let mut a = Adapter::start("/bin/cat").unwrap();
+        let mut r = Adapter::start("/bin/cat").unwrap();
+        // Different output that is independent of the supplied stream used
+        // to trigger a false zero-transaction reduction in earlier versions.
+        let reduced = minimize_transactions(&case, "/", &mut a, &mut r);
+        assert!(!reduced.is_empty());
+        drop(a.input);
+        drop(r.input);
+        let _ = a.child.wait();
+        let _ = r.child.wait();
     }
 }
