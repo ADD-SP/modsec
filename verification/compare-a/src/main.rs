@@ -113,6 +113,9 @@ fn parse(input: &str) -> Result<std::collections::BTreeMap<String, Case>, String
                 if t.start > t.end {
                     return Err(format!("line {n}: token start exceeds end"));
                 }
+                if t.line == 0 || t.column == 0 {
+                    return Err(format!("line {n}: token line and column must be positive"));
+                }
                 cases
                     .get_mut(*id)
                     .ok_or_else(|| format!("line {n}: token before/without case {id}"))?
@@ -274,5 +277,17 @@ mod tests {
     fn rejects_malformed_observation() {
         assert!(parse("token\tx\tword\t0\t0\t1\t1\t1\n").is_err());
         assert!(parse("case\tx\tcomplete\ntoken\tx\tword\taéa\t0\t1\t1\t1\n").is_err());
+    }
+
+    #[test]
+    fn rejects_zero_token_source_coordinates() {
+        for (line, column) in [(0, 1), (1, 0), (0, 0)] {
+            let input = format!("case\tx\tcomplete\ntoken\tx\tword\t61\t0\t1\t{line}\t{column}\n");
+            assert!(
+                parse(&input).is_err(),
+                "accepted coordinates {line}:{column}"
+            );
+        }
+        assert!(parse("case\tx\tcomplete\ntoken\tx\tword\t61\t0\t1\t1\t1\n").is_ok());
     }
 }

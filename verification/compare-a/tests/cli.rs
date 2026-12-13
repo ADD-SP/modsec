@@ -78,3 +78,17 @@ fn rejects_empty_batches_and_keeps_nonempty_positive_control() {
     }
     assert_eq!(invoke(complete, complete), 0);
 }
+
+#[test]
+fn rejects_zero_line_or_column_coordinates_instead_of_accepting_equality() {
+    let valid = "case\tx\tcomplete\ntoken\tx\tword\t61\t0\t1\t1\t1\n";
+    for malformed in [
+        "case\tx\tcomplete\ntoken\tx\tword\t61\t0\t1\t0\t1\n",
+        "case\tx\tcomplete\ntoken\tx\tword\t61\t0\t1\t1\t0\n",
+        "case\tx\tcomplete\ntoken\tx\tword\t61\t0\t1\t0\t0\n",
+    ] {
+        assert_eq!(invoke(malformed, valid), 2, "malformed: {malformed:?}");
+        assert_eq!(invoke(valid, malformed), 2, "malformed: {malformed:?}");
+    }
+    assert_eq!(invoke(valid, valid), 0);
+}
