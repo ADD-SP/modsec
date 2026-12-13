@@ -42,6 +42,17 @@ class AdapterTests(unittest.TestCase):
     def test_reports_malformed_case(self):
         self.assertEqual(adapter.unsupported({"stages": []}), ["missing or invalid stages list"])
 
+    def test_reports_malformed_input_and_assertion_value_shapes(self):
+        test = {"stages": [{"input": "GET /", "output": {
+            "status": "403", "log": {"expect_ids": "123", "match_regex": ["valid", 1]}
+        }}]}
+        self.assertEqual(adapter.unsupported(test), [
+            "stage 0: input is not a mapping",
+            "stage 0: status expectation is not an integer",
+            "stage 0: expect_ids expectation is not a list",
+            "stage 0: match_regex expectation is not a string or string list",
+        ])
+
     def test_malformed_meta_and_test_are_explicit_and_raw_is_preserved(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

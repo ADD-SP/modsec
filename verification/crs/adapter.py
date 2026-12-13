@@ -32,6 +32,8 @@ def unsupported(test):
         if not isinstance(stage, dict) or "input" not in stage:
             issues.append(f"stage {index}: missing input")
             continue
+        if not isinstance(stage["input"], dict):
+            issues.append(f"stage {index}: input is not a mapping")
         for key in stage:
             if key not in {"input", "output"}:
                 issues.append(f"stage {index}: unsupported stage assertion/field {key}")
@@ -42,6 +44,8 @@ def unsupported(test):
         for key in output:
             if key not in {"status", "log"}:
                 issues.append(f"stage {index}: unsupported output assertion/field {key}")
+        if "status" in output and type(output["status"]) is not int:
+            issues.append(f"stage {index}: status expectation is not an integer")
         log = output.get("log", {})
         if log and not isinstance(log, dict):
             issues.append(f"stage {index}: log expectation is not a mapping")
@@ -51,6 +55,13 @@ def unsupported(test):
             for key in log:
                 if key not in known:
                     issues.append(f"stage {index}: unsupported log assertion {key}")
+                elif key in {"expect_ids", "no_expect_ids"} and not isinstance(log[key], list):
+                    issues.append(f"stage {index}: {key} expectation is not a list")
+                elif key in {"match_regex", "no_match_regex"} and not (
+                    isinstance(log[key], str)
+                    or isinstance(log[key], list) and all(isinstance(item, str) for item in log[key])
+                ):
+                    issues.append(f"stage {index}: {key} expectation is not a string or string list")
     return issues
 
 
