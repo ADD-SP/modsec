@@ -6,7 +6,8 @@ import sys
 from pathlib import Path
 
 cases = [json.loads(line) for line in sys.stdin if line.strip()]
-data = b"".join(case["rules"].encode("utf-8") + b"\0" for case in cases)
+documents = [case["rules"].encode("utf-8") for case in cases]
+data = b"".join(len(document).to_bytes(8, "big") + document for document in documents)
 loader = Path(__file__).resolve().with_name("load_batch")
 proc = subprocess.run([str(loader)], input=data, stdout=subprocess.PIPE, check=True)
 results = proc.stdout.decode("ascii").splitlines()
