@@ -92,6 +92,18 @@ fn differs(actual: &Value, reference: &Value) -> bool {
     comparable_view(actual) != comparable_view(reference)
 }
 
+// The public ModSecurity collection returns byte strings while the Rust
+// candidate exposes TX values as byte arrays. Compare their exact bytes,
+// without UTF-8 decoding or lossily normalizing arbitrary values.
+fn canonical_probe_value(value: Option<&Value>) -> Value {
+    match value {
+        Some(Value::String(text)) => json!(text.as_bytes()),
+        Some(Value::Array(bytes)) => Value::Array(bytes.clone()),
+        Some(other) => other.clone(),
+        None => Value::Null,
+    }
+}
+
 /// Project the two adapter wire schemas onto their currently shared semantic
 /// observations. Phase return codes are retained on the reference side only in
 /// raw evidence; the candidate API exposes success/error rather than integers.
@@ -170,13 +182,21 @@ fn comparable_view(value: &Value) -> Value {
             // collection after completion; this must not be mistaken for a
             // per-phase history (see the explicit incomplete limitation).
             let probes: Vec<Value> = if let Some(samples) = tx.get("probes").and_then(Value::as_array) {
-                samples.clone()
+                samples.iter().flat_map(|sample| {
+                    let phase = sample.get("phase").cloned().unwrap_or(Value::Null);
+                    sample.get("values").and_then(Value::as_array).into_iter().flatten().map(move |probe| json!({
+                        "phase":phase,
+                        "name":probe.get("name"), "available":probe.get("available"),
+                        "value":canonical_probe_value(probe.get("value"))
+                    }))
+                }).collect()
             } else {
                 tx.get("phases").and_then(Value::as_array).into_iter().flatten()
-                    .flat_map(|phase| phase.get("probes").and_then(Value::as_array).into_iter().flatten())
-                    .map(|probe| json!({
+                    .flat_map(|phase| phase.get("probes").and_then(Value::as_array).into_iter().flatten().map(move |probe| (phase, probe)))
+                    .map(|(phase, probe)| json!({
+                        "phase":phase.get("phase"),
                         "name":probe.get("name"), "available":probe.get("available"),
-                        "value":probe.get("value")
+                        "value":canonical_probe_value(probe.get("value"))
                     })).collect()
             };
             json!({"phases":phases,"logs":logs,"intervention":intervention,"probes":probes})
