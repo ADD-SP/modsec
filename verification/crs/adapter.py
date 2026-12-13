@@ -1,0 +1,77 @@
+#!/usr/bin/env python3
+"""Offline reader for the unmodified CRS 4.31.0 regression fixtures.
+
+This adapter only turns YAML fixtures into JSON records. It never sends requests
+or judges engine behavior. The suite's input maps and output assertions are kept
+verbatim in each record.
+"""
+import argparse
+import json
+from pathlib import Path
+import sys
+
+try:
+    import yaml
+except ImportError as exc:
+    raise SystemExit("PyYAML is required to read CRS YAML fixtures; install it in the isolated verification environment") from exc
+
+
+def unsupported(test):
+    """Identify unsupported/malformed structures without dropping assertions."""
+    issues = []
+    if not isinstance(test.get("stages"), list) or not test["stages"]:
+        issues.append("missing or invalid stages list")
+        return issues
+    for index, stage in enumerate(test["stages"]):
+        if not isinstance(stage, dict) or "input" not in stage:
+            issues.append(f"stage {index}: missing input")
+            continue
+        output = stage.get("output", {})
+        if not isinstance(output, dict):
+            issues.append(f"stage {index}: output is not a mapping")
+            continue
+        log = output.get("log", {})
+        if log and not isinstance(log, dict):
+            issues.append(f"stage {index}: log expectation is not a mapping")
+            continue
+        if isinstance(log, dict):
+            known = {"expect_ids", "no_expect_ids", "match_regex", "no_match_regex"}
+            for key in log.keys() - known:
+                issues.append(f"stage {index}: unsupported log assertion {key}")
+    return issues
+
+
+def records(root):
+    for path in sorted(root.rglob("*.yaml")):
+        # Do not interpret symlinked files outside the supplied fixture tree.
+        if path.is_symlink():
+            continue
+        with path.open(encoding="utf-8") as stream:
+            document = yaml.safe_load(stream)
+        if not isinstance(document, dict) or not isinstance(document.get("tests"), list):
+            yield {"fixture": path.relative_to(root).as_posix(), "unsupported": ["fixture lacks tests list"], "raw": document}
+            continue
+        for test in document["tests"]:
+            test = test if isinstance(test, dict) else {"raw": test}
+            yield {
+                "fixture": path.relative_to(root).as_posix(),
+                "rule_id": document.get("meta", {}).get("rule_id"),
+                "test_id": test.get("test_id"),
+                "description": test.get("desc"),
+                "stages": test.get("stages"),
+                "unsupported": unsupported(test),
+            }
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("suite", type=Path, help="CRS tests/regression/tests directory")
+    args = parser.parse_args()
+    if not args.suite.is_dir():
+        parser.error(f"not a directory: {args.suite}")
+    for record in records(args.suite):
+        print(json.dumps(record, ensure_ascii=False, separators=(",", ":")))
+
+
+if __name__ == "__main__":
+    main()

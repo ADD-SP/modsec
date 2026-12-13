@@ -1,0 +1,37 @@
+# CRS 4.31.0 offline fixture adapter
+
+This adapter reads the official `tests/regression/tests` YAML tree and emits
+one JSON object per test. `stages[].input` and `stages[].output` are passed
+through without changing the fixture's input or assertions. Unsupported log
+assertions and malformed cases are identified in `unsupported`; records are
+never silently omitted. Fixture paths and test/rule identifiers remain attached.
+
+The tool performs no HTTP requests, starts no server, and makes no compatibility
+or differential judgment. It is an input/expectation transport only. Original
+fixtures must remain unmodified. Run in an isolated environment with Python 3
+and PyYAML available:
+
+```sh
+python3 verification/crs/adapter.py /opt/owasp-crs-4.31.0/tests/regression/tests > crs.jsonl
+```
+
+PyYAML is an environment prerequisite, not a project runtime dependency. Use a
+version already released for more than 14 days per the repository dependency
+policy. Do not install dependencies or fetch fixtures during adapter execution.
+
+## 中文
+
+此适配器读取官方 `tests/regression/tests` YAML 目录，并为每个测试输出一
+条 JSON。`stages[].input` 和 `stages[].output` 原样传递，不修改测试输入或
+断言。`unsupported` 字段明确列出不支持的日志断言及格式错误用例；不会静默
+丢弃记录。输出保留原始 fixture 路径以及测试/规则标识。
+
+本工具不发送 HTTP 请求、不启动服务，也不作兼容性或差异判断；仅传递输入
+和预期。原始 fixture 必须保持不变。在隔离环境中使用 Python 3 和 PyYAML：
+
+```sh
+python3 verification/crs/adapter.py /opt/owasp-crs-4.31.0/tests/regression/tests > crs.jsonl
+```
+
+PyYAML 是环境前置条件，不是项目运行时依赖。依赖版本须满足仓库规定的发布
+超过 14 天要求。适配器运行时不得安装依赖或联网获取 fixture。
