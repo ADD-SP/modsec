@@ -1,0 +1,21 @@
+# Reference lexer batch transport
+
+This isolated adapter transports synthetic source strings to an observer built from a separate, unmodified checkout copy of ModSecurity v3.0.17 plus a reviewed observation-only scanner patch. It stores the exact input record, observer stdout/stderr bytes, and exit status for each case. It does not classify, normalize, compare, shrink, or make compatibility verdicts. The observer protocol is one source on stdin and raw token/diagnostic observation on stdout; semantic category, matched bytes, byte spans, and lexical diagnostics belong to that observer implementation.
+
+```sh
+python3 verification/reference-lexer/adapter.py --observer /path/to/reference-lexer-observer \
+  --cases fixtures.jsonl --evidence evidence/run-001
+```
+
+Each JSONL record has a string `source`; use local synthetic fixtures only. Keep the evidence directory with the exact reference source revision, observer patch, build flags/dependencies, environment, and command. Compare instrumented and pristine reference behavior separately under §5.1 before relying on observations. This transport does not implement that transparency check and is not suitable as a formal oracle until the observer and checks have independent review. It never invokes or links the Rust engine.
+
+## 离线参考 Lexer 批处理传输
+
+此隔离适配器将合成源文本发送到由 ModSecurity v3.0.17 独立源码副本及仅观测插桩补丁构建的观察器。它逐例保存原始输入记录、观察器标准输出/错误字节及退出状态。它不分类、规范化、比较、缩减或作出兼容性结论。观察器协议为标准输入接收一份源文本、标准输出给出原始词法记录；语义类别、匹配字节、字节跨度和词法诊断由观察器实现负责。
+
+```sh
+python3 verification/reference-lexer/adapter.py --observer /path/to/reference-lexer-observer \
+  --cases fixtures.jsonl --evidence evidence/run-001
+```
+
+每条 JSONL 记录包含字符串字段 `source`；仅使用本地合成夹具。证据目录应连同参考源码版本、插桩补丁、构建参数/依赖、环境及命令一并保存。依照 §5.1，须另行对照插桩版与未插桩版，确认透明性后才能依赖观测结果。本传输本身不实现透明性验证，且在观察器及检查通过独立审查前不得用于正式判定。它不会调用或链接 Rust 引擎。
