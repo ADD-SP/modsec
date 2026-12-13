@@ -225,8 +225,12 @@ fn run_ledger() -> Result<(), String> {
                     return Err(format!("verdict.{field} required"));
                 }
             }
-            if v.get("outcome").and_then(Value::as_str).is_none() {
-                return Err("verdict.outcome required".into());
+            if !v
+                .get("outcome")
+                .and_then(Value::as_str)
+                .is_some_and(|s| !s.is_empty())
+            {
+                return Err("verdict.outcome must be a nonempty string".into());
             }
         }
         let row = serde_json::json!({"generator":generator,"seed":seed,"shard":o.get("shard"),"input_ref":input_ref,"verdicts":verdicts});
@@ -238,7 +242,7 @@ fn run_ledger() -> Result<(), String> {
     let mut mismatches = Vec::new();
     let mut provenance = Vec::new();
     for (identity, rows) in &cases {
-        let mut eligible_tools = std::collections::BTreeSet::new();
+        let mut tool_outcomes = BTreeMap::<String, String>::new();
         for row in rows {
             provenance.push(serde_json::json!({"case":identity,"generator":row["generator"],"seed":row["seed"],"shard":row["shard"],"input_ref":row["input_ref"],"verdicts":row["verdicts"]}));
             for verdict in row["verdicts"].as_array().into_iter().flatten() {
@@ -246,40 +250,36 @@ fn run_ledger() -> Result<(), String> {
                     && verdict["compared"] == true
                     && verdict["complete"] == true;
                 if valid {
-                    eligible_tools.insert(verdict["tool"].as_str().unwrap_or_default().to_owned());
+                    let tool = verdict["tool"]
+                        .as_str()
+                        .ok_or("validated verdict missing tool")?;
+                    let outcome = verdict["outcome"]
+                        .as_str()
+                        .ok_or("validated verdict missing outcome")?;
+                    if let Some(previous) = tool_outcomes.get(tool) {
+                        if previous != outcome {
+                            return Err(format!(
+                                "conflicting complete outcomes for tool {tool} on one canonical case"
+                            ));
+                        }
+                    } else {
+                        tool_outcomes.insert(tool.to_owned(), outcome.to_owned());
+                    }
                 }
             }
         }
         // A comparison is only complete when at least two independent tools
         // supplied a complete, applicable result for the same canonical input.
-        if eligible_tools.len() >= 2 {
+        if tool_outcomes.len() >= 2 {
             eligible += 1;
         }
-        if eligible_tools.len() > 1 {
-            let outcomes: BTreeMap<_, _> = rows
-                .iter()
-                .flat_map(|r| r["verdicts"].as_array().into_iter().flatten())
-                .filter(|v| {
-                    eligible_tools.contains(v["tool"].as_str().unwrap_or_default())
-                        && v["applicable"] == true
-                        && v["compared"] == true
-                        && v["complete"] == true
-                })
-                .map(|v| {
-                    (
-                        v["tool"].as_str().unwrap_or_default(),
-                        v["outcome"].as_str().unwrap_or_default(),
-                    )
-                })
-                .collect();
-            if outcomes
-                .values()
-                .collect::<std::collections::BTreeSet<_>>()
-                .len()
-                > 1
-            {
-                mismatches.push(serde_json::json!({"case":identity,"outcomes":outcomes}));
-            }
+        if tool_outcomes
+            .values()
+            .collect::<std::collections::BTreeSet<_>>()
+            .len()
+            > 1
+        {
+            mismatches.push(serde_json::json!({"case":identity,"outcomes":tool_outcomes}));
         }
     }
     let report = serde_json::json!({"schema":"case-ledger-report-v1","distinct_inputs":total,"eligible_distinct_inputs":eligible,"mismatch_count":mismatches.len(),"mismatches":mismatches,"provenance":provenance});
