@@ -12,6 +12,10 @@ if [ -d "$checkout/.git" ] || [ -f "$checkout/.git" ]; then
         exit 1
     fi
 fi
+if find "$checkout/crates/modsec-syntax" -type l -print -quit | grep -q .; then
+    echo "T-006 staged source must not contain symlinks" >&2
+    exit 1
+fi
 actual_tree=$(cd "$checkout" && find crates/modsec-syntax -type f -print | LC_ALL=C sort | while IFS= read -r file; do sha256sum "$file"; done | sha256sum | cut -d ' ' -f 1)
 if [ "$actual_tree" != "$expected_tree" ]; then
     echo "T-006 staged source mismatch: expected $expected_tree, got $actual_tree" >&2

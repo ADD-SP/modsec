@@ -12,6 +12,10 @@ if [ -d "$checkout/.git" ] || [ -f "$checkout/.git" ]; then
         exit 1
     fi
 fi
+if find "$checkout/crates/modsec-syntax" -type l -print -quit | grep -q .; then
+    echo "T-006 staged source must not contain symlinks" >&2
+    exit 1
+fi
 actual_tree=$(cd "$checkout" && find crates/modsec-syntax -type f -print | LC_ALL=C sort | while IFS= read -r file; do sha256sum "$file"; done | sha256sum | cut -d ' ' -f 1)
 if [ "$actual_tree" != "$expected_tree" ]; then
     echo "T-006 staged source mismatch: expected $expected_tree, got $actual_tree" >&2
@@ -33,6 +37,19 @@ cargo test --manifest-path "$tmp/Cargo.toml"
 cargo fmt --manifest-path "$tmp/Cargo.toml" -- --check
 cargo clippy --manifest-path "$tmp/Cargo.toml" -- -D warnings
 
+# Executable-level regression: a malformed second record exits nonzero but
+# retains the first record's already-written observation on stdout.
+cargo build --manifest-path "$tmp/Cargo.toml"
+printf 'first\t6162\nsecond\tgg\n' > "$tmp/malformed.tsv"
+set +e
+"$tmp/target/debug/lexer-batch" "$tmp/malformed.tsv" > "$tmp/stdout" 2> "$tmp/stderr"
+status=$?
+set -e
+if [ "$status" -eq 0 ] || ! grep -q '^first[[:space:]]end-case$' "$tmp/stdout" || grep -q '^second[[:space:]]' "$tmp/stdout"; then
+    echo "malformed second record executable behavior was unexpected (status $status)" >&2
+    exit 1
+fi
+
 # Verify the source pin also rejects modified, non-git staged content.
 tampered=$(mktemp -d)
 trap 'rm -rf "$tmp" "$tampered"' EXIT HUP INT TERM
@@ -45,5 +62,14 @@ fi
 printf 'empty\t\n' > "$tampered/cases.tsv"
 if "$script_dir/build.sh" "$tampered" "$tampered/cases.tsv" >/dev/null 2>&1; then
     echo "build accepted changed staged T-006 source" >&2
+    exit 1
+fi
+ln -s src/lib.rs "$tampered/crates/modsec-syntax/symlink.rs"
+if "$script_dir/check.sh" "$tampered" >/dev/null 2>&1; then
+    echo "symlinked staged T-006 source was accepted by check" >&2
+    exit 1
+fi
+if "$script_dir/build.sh" "$tampered" "$tampered/cases.tsv" >/dev/null 2>&1; then
+    echo "symlinked staged T-006 source was accepted by build" >&2
     exit 1
 fi
