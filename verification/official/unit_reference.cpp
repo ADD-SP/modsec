@@ -15,9 +15,19 @@
 #include "src/operators/operator.h"
 #include "src/actions/capture.h"
 #include "src/actions/transformations/transformation.h"
+#include "src/operators/libinjection_adapter.h"
 
 using modsecurity::actions::transformations::Transformation;
 using modsecurity::operators::Operator;
+
+namespace {
+injection_result_t forced_sqli_error(const char *, size_t, char *) {
+    return LIBINJECTION_RESULT_ERROR;
+}
+injection_result_t forced_xss_error(const char *, size_t) {
+    return LIBINJECTION_RESULT_ERROR;
+}
+}
 
 static std::string unhex(const std::string &s) {
     if (s == "-") return {};
@@ -53,13 +63,19 @@ int main() {
         try {
             const std::string mode=f[0], name=f[1], param=unhex(f[2]), input=unhex(f[3]);
             const bool capture=f[4]=="1";
+            modsecurity::operators::clearLibinjectionOverridesForTesting();
+            if (f[5] == "error") {
+                if (name == "detectSQLi") modsecurity::operators::setLibinjectionSQLiOverrideForTesting(forced_sqli_error);
+                if (name == "detectXSS") modsecurity::operators::setLibinjectionXSSOverrideForTesting(forced_xss_error);
+            }
             modsecurity::Transaction tx(&ms, &rules, nullptr);
             std::string output;
             int ret=0;
             if (mode == "operator") {
                 std::unique_ptr<Operator> op(Operator::instantiate(name, param));
                 if (!op) throw std::runtime_error("operator instantiation returned null");
-                std::string error; op->init("unit", &error);
+                std::string error;
+                if (!op->init("unit", &error)) throw std::runtime_error(error);
                 modsecurity::Actions *actions = nullptr;
                 if (capture) { actions = new modsecurity::Actions(); actions->push_back(new modsecurity::actions::Capture("capture")); }
                 modsecurity::RuleWithActions rule(actions, nullptr, "dummy.conf", -1);

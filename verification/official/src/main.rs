@@ -384,6 +384,11 @@ fn run_reference_unit(executable: &str, line: &str) -> Result<Value, String> {
         })
         .collect::<Result<Vec<_>, _>>()?;
     let capture = unit.get("capture").and_then(Value::as_i64).unwrap_or(0) != 0;
+    let override_value = unit
+        .get("flags")
+        .and_then(|v| v.get("libinjection_override"))
+        .and_then(Value::as_str)
+        .unwrap_or("");
     let encoded_param = if param.is_empty() {
         "-".to_owned()
     } else {
@@ -395,12 +400,13 @@ fn run_reference_unit(executable: &str, line: &str) -> Result<Value, String> {
         hex(&bytes)
     };
     let row = format!(
-        "{}\t{}\t{}\t{}\t{}\n",
+        "{}\t{}\t{}\t{}\t{}\t{}\n",
         mode,
         name,
         encoded_param,
         encoded_input,
-        usize::from(capture)
+        usize::from(capture),
+        override_value
     );
     let mut child = Command::new(executable)
         .stdin(Stdio::piped())
