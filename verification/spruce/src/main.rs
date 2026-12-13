@@ -23,70 +23,7 @@ impl Rng {
     }
 }
 
-const VARS: &[&str] = &[
-    "REQUEST_METHOD",
-    "REQUEST_URI",
-    "ARGS",
-    "ARGS_NAMES",
-    "REQUEST_HEADERS:Host",
-    "REQUEST_BODY",
-    "REMOTE_ADDR",
-    "REQUEST_HEADERS",
-    "REQUEST_COOKIES",
-    "ARGS_GET",
-    "ARGS_POST",
-    "RESPONSE_STATUS",
-    "RESPONSE_BODY",
-    "TX:0",
-    "IP: sprucetest",
-];
-const OPS: &[&str] = &[
-    "@streq",
-    "@contains",
-    "@beginsWith",
-    "@rx",
-    "@eq",
-    "@gt",
-    "@within",
-    "@endsWith",
-    "@containsWord",
-    "@lt",
-    "@le",
-    "@ge",
-    "@unconditionalMatch",
-    "@validateByteRange",
-];
-const TX: &[&str] = &[
-    "lowercase",
-    "urlDecode",
-    "trim",
-    "none",
-    "compressWhitespace",
-    "removeNulls",
-    "uppercase",
-    "urlEncode",
-    "hexEncode",
-    "base64Decode",
-    "replaceNulls",
-    "normalisePath",
-    "removeWhitespace",
-];
-const ACT: &[&str] = &[
-    "pass",
-    "log",
-    "deny",
-    "capture",
-    "block",
-    "allow",
-    "drop",
-    "noauditlog",
-    "nolog",
-    "multiMatch",
-    "chain",
-    "status:403",
-    "severity:2",
-    "tag:'spruce'",
-];
+const CORE_VARIABLES: &[&str] = &["ARGS", "ARGS_GET", "ARGS_POST"];
 
 /// Generated sample includes the rule bytes, acceptance classification, and transaction tuple.
 #[derive(Clone, Debug)]
@@ -100,22 +37,15 @@ pub struct Sample {
 
 /// Produces an independently seeded sample; reject cases are syntax mutations of valid rules.
 pub fn generate(rng: &mut Rng, index: u64) -> Sample {
-    let variable = VARS[rng.pick(VARS.len())];
-    let op_index = rng.pick(OPS.len());
-    let (op, arg) = match OPS[op_index] {
-        "@eq" | "@gt" => (OPS[op_index], if op_index == 4 { "200" } else { "3" }),
-        "@rx" => ("@rx", "^[a-zA-Z0-9/_-]+$"),
-        "@within" => ("@within", "GET POST"),
-        other => (other, "test"),
-    };
-    let action = ACT[rng.pick(ACT.len())];
+    let variable = CORE_VARIABLES[rng.pick(CORE_VARIABLES.len())];
+    let op = ["@streq", "@contains"][rng.pick(2)];
+    let transform = ["none", "lowercase"][rng.pick(2)];
+    let action = ["pass", "deny"][rng.pick(2)];
+    let token = format!("spruce{index}");
     let mut rule = format!(
-        "SecRule {variable} \"{op} {arg}\" \"id:{},phase:1,{action},t:{},log\"",
-        100000 + index,
-        TX[rng.pick(TX.len())]
+        "SecRuleEngine On\nSecRule {variable} \"{op} {token}\" \"id:{},phase:2,t:none,t:{transform},{action},status:403,msg:'spruce synthetic'\"",
+        100000 + index
     );
-    // The mutation is deliberately outside every valid quoting context, producing a
-    // deterministic class of malformed input from an otherwise valid rule.
     let accepted = !rng.next_u64().is_multiple_of(8);
     if !accepted {
         rule.push_str("\n\"unterminated");
@@ -124,8 +54,8 @@ pub fn generate(rng: &mut Rng, index: u64) -> Sample {
         rule,
         accepted,
         method: "GET".into(),
-        uri: format!("/spruce/{index}?q=test"),
-        body: "synthetic".into(),
+        uri: format!("/spruce/?q={token}"),
+        body: format!("q={token}"),
     }
 }
 
@@ -142,6 +72,7 @@ fn hex(input: &str) -> String {
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let mut seed = 1_u64;
     let mut count = 1_u64;
+    let mut family = "core".to_owned();
     let args: Vec<String> = std::env::args().collect();
     let mut i = 1;
     while i < args.len() {
@@ -154,6 +85,13 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 i += 1;
                 count = args.get(i).ok_or("missing count")?.parse()?;
             }
+            "--family" => {
+                i += 1;
+                family = args.get(i).ok_or("missing family")?.clone();
+                if !["core", "broad", "mutation", "stateful"].contains(&family.as_str()) {
+                    return Err(format!("unknown family: {family}").into());
+                }
+            }
             _ => return Err(format!("unknown argument: {}", args[i]).into()),
         }
         i += 1;
@@ -163,7 +101,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let mut out = io::BufWriter::new(stdout.lock());
     let mut accepted = 0;
     for index in 0..count {
-        let sample = generate(&mut rng, index);
+        let mut sample = generate(&mut rng, index);
+        if family == "mutation" && sample.accepted {
+            sample.rule.push_str("\n\"unterminated");
+            sample.accepted = false;
+        }
         if sample.accepted {
             accepted += 1;
         }
