@@ -1,4 +1,4 @@
-use std::{env, fs, process::ExitCode};
+use std::{collections::HashMap, env, fs, process::ExitCode};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 struct Token {
@@ -123,6 +123,10 @@ fn parse(path: &str) -> Result<Vec<(String, Case)>, String> {
 fn run(a: &str, b: &str, evidence: Option<&str>) -> Result<u8, String> {
     let left = parse(a)?;
     let right = parse(b)?;
+    // Index once: batches may contain millions of cases, so repeated linear
+    // searches would turn an otherwise linear comparison into quadratic work.
+    let right_by_id: HashMap<&str, &Case> =
+        right.iter().map(|(id, case)| (id.as_str(), case)).collect();
     if let Some(dir) = evidence {
         fs::create_dir_all(dir).map_err(|e| e.to_string())?;
         fs::copy(a, format!("{dir}/left.observation")).map_err(|e| e.to_string())?;
@@ -131,7 +135,7 @@ fn run(a: &str, b: &str, evidence: Option<&str>) -> Result<u8, String> {
     let mut diff = false;
     let mut indeterminate = false;
     for (id, l) in &left {
-        let Some((_, r)) = right.iter().find(|(key, _)| key == id) else {
+        let Some(r) = right_by_id.get(id.as_str()) else {
             println!("{id}: DIFFERENCE (missing on right)");
             diff = true;
             continue;
@@ -261,6 +265,24 @@ mod tests {
         assert_eq!(
             run(a.to_str().unwrap(), b.to_str().unwrap(), None).unwrap(),
             1
+        );
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn compares_ten_thousand_cases_by_id() {
+        let dir = std::env::temp_dir().join(format!("compare-b-many-{}", std::process::id()));
+        fs::create_dir_all(&dir).unwrap();
+        let a = dir.join("a");
+        let b = dir.join("b");
+        let batch: String = (0..10_000)
+            .map(|i| format!("case\tc{i}\tcomplete\n"))
+            .collect();
+        fs::write(&a, &batch).unwrap();
+        fs::write(&b, batch).unwrap();
+        assert_eq!(
+            run(a.to_str().unwrap(), b.to_str().unwrap(), None).unwrap(),
+            0
         );
         fs::remove_dir_all(dir).unwrap();
     }
