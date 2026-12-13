@@ -55,8 +55,10 @@ impl Adapter {
         if self.output.read_line(&mut line)? == 0 {
             return Err(io::Error::other("adapter exited without per-case result"));
         }
-        serde_json::from_str(&line)
-            .map_err(|e| io::Error::other(format!("invalid adapter JSON: {e}")))
+        let value: Value = serde_json::from_str(&line)
+            .map_err(|e| io::Error::other(format!("invalid adapter JSON: {e}")))?;
+        validate_observation(&value).map_err(io::Error::other)?;
+        Ok(value)
     }
 }
 
@@ -65,7 +67,7 @@ fn normalize(value: &Value) -> Value {
         Value::Object(map) => Value::Object(
             map.iter()
                 .filter(|(k, _)| {
-                    !["timestamp", "memory_address"].contains(&k.as_str())
+                    !["timestamp", "time_stamp", "memory_address"].contains(&k.as_str())
                         && !k.starts_with("volatile_")
                 })
                 .map(|(k, v)| (k.clone(), normalize(v)))
@@ -84,6 +86,28 @@ fn normalize(value: &Value) -> Value {
 
 fn differs(actual: &Value, reference: &Value) -> bool {
     normalize(actual) != normalize(reference)
+}
+
+fn validate_observation(value: &Value) -> Result<(), String> {
+    if value.get("error").is_some() {
+        return Err(format!(
+            "adapter reported unsupported/error result: {}",
+            value["error"]
+        ));
+    }
+    if !matches!(
+        value.get("load").and_then(Value::as_str),
+        Some("accept" | "reject")
+    ) {
+        return Err("observation has no valid load outcome".into());
+    }
+    if !value.get("reason").is_some_and(Value::is_string) {
+        return Err("observation has no string load reason".into());
+    }
+    if !value.get("transactions").is_some_and(Value::is_array) {
+        return Err("observation has no transaction outcomes array".into());
+    }
+    Ok(())
 }
 
 fn decode_case(line: &str) -> Result<Case, String> {
@@ -318,6 +342,15 @@ mod tests {
             &json!({"audit":"{\"messages\":[{\"message\":\"blocked\"}]}"}),
             &json!({"audit":"{\"messages\":[{\"message\":\"allowed\"}]}"})
         ));
+    }
+    #[test]
+    fn adapter_errors_and_incomplete_results_fail_closed() {
+        assert!(validate_observation(&json!({"error":"unsupported probes"})).is_err());
+        assert!(validate_observation(&json!({"load":"accept","reason":""})).is_err());
+        assert!(
+            validate_observation(&json!({"load":"reject","reason":"syntax","transactions":[]}))
+                .is_ok()
+        );
     }
     #[test]
     fn only_v1_and_metadata_id_are_required() {
