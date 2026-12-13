@@ -16,6 +16,8 @@ python3 -m unittest discover -s tools/coverage/tests -v
 
 ## 范围映射
 
-按路径进行不区分大小写的分类。路径任一部分包含以下词语即可匹配：`core`、`engine`、`transaction` 或 `rule` 对应核心规则引擎；`lexer`、`parser` 或 `syntax` 对应 Lexer/Parser；`operator`、`transformation` 或 `action` 对应操作符/转换/动作；`ffi` 对应 FFI；`tools`、`verification` 或 `coverage` 对应验证工具。一个文件路径可能匹配多个组，因此计入多个分项；整体范围中每个已分类源文件只计一次。未知源文件不会被静默归入任何范围。
+分类使用明确的仓库路径根（不区分大小写），而非关键词启发式。`crates/engine` 对应核心规则引擎；`crates/lexer` 和 `crates/parser` 对应 Lexer/Parser；`crates/operator(s)`、`crates/transformation(s)` 和 `crates/action(s)` 对应操作符/转换/动作；`crates/ffi` 对应 FFI；`tools/verification`、`tools/verify` 和 `tools/coverage` 对应验证工具。路径根按连续且完整的路径部分匹配（因此 `score_engineering` 和 `my_actionable.rs` 不会误匹配）。若同一源文件匹配多个映射根，则作为歧义拒绝。未知源文件不会被静默归类。若仓库 crate 布局变化，请显式更新映射。
+
+格式错误的导出结构和重复的规范化源路径都会导致错误，而不是生成不完整报告。这也包括 `a/../file.rs` 这样的路径别名以及跨数据 bundle 的重复；工具拒绝重复路径，而不会重复计数或覆盖数据。
 
 此工具不强制覆盖率门槛。尤其是，低覆盖率文件仍保留在所有适用范围的分母中。

@@ -16,6 +16,8 @@ The installed cargo-llvm-cov 0.9.2 exposes JSON export through `--json` (also av
 
 ## Scope mapping
 
-Classification is path-based and case-insensitive. A recognized term may occur in any path component: `core`, `engine`, `transaction`, or `rule` maps to core rule engine; `lexer`, `parser`, or `syntax` maps to Lexer/Parser; `operator`, `transformation`, or `action` maps to operators/transformations/actions; `ffi` maps to FFI; `tools`, `verification`, or `coverage` maps to verification tools. A file can contribute to multiple scopes when its path matches multiple groups. The overall scope counts each classified source file once. Unknown sources are never silently assigned to a scope.
+Classification uses explicit, case-insensitive repository path roots, not keyword heuristics. `crates/engine` maps to core rule engine; `crates/lexer` and `crates/parser` map to Lexer/Parser; `crates/operator(s)`, `crates/transformation(s)`, and `crates/action(s)` map to operators/transformations/actions; `crates/ffi` maps to FFI; and `tools/verification`, `tools/verify`, and `tools/coverage` map to verification tools. Roots are matched as exact consecutive path components (so `score_engineering` and `my_actionable.rs` do not match). A source matching more than one mapped root is rejected as ambiguous. Unknown sources are never silently assigned to a scope. Update this mapping explicitly if the repository's crate layout changes.
+
+Malformed export structures and repeated canonical source paths are errors rather than partial reports. This includes aliases such as `a/../file.rs` and duplicates across data bundles; a repeated path is rejected instead of double-counted or overwritten.
 
 No coverage threshold is enforced by this utility. In particular, low-coverage files are retained in every applicable denominator.

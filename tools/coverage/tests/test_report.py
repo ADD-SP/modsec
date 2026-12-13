@@ -45,6 +45,38 @@ class ReportTests(unittest.TestCase):
         self.assertEqual(reporter.classify("/repo/crates/operator/src/action.rs"),
                          {"operators_transformations_actions"})
 
+    def test_explicit_mapping_rejects_overlapping_scope_paths(self):
+        fixture = {"data": [{"files": [file_entry(
+            "/repo/crates/engine/vendor/crates/parser/src/lib.rs", [1]
+        )]}]}
+        with self.assertRaisesRegex(ValueError, "multiple explicit scopes"):
+            reporter.report(fixture)
+
+    def test_duplicate_canonical_path_across_bundles_fails_closed(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            canonical = root / "crates" / "engine" / "src" / "lib.rs"
+            alias = root / "crates" / "engine" / "src" / "nested" / ".." / "lib.rs"
+            fixture = {"data": [
+                {"files": [file_entry(str(canonical), [1])]},
+                {"files": [file_entry(str(alias), [1, 0])]},
+            ]}
+            with self.assertRaisesRegex(ValueError, "duplicate canonical source path"):
+                reporter.report(fixture)
+
+    def test_malformed_llvm_export_fails_closed(self):
+        for fixture in ({}, {"data": [{}]}, {"data": [{"files": [{"filename": "x.rs"}]}]}):
+            with self.subTest(fixture=fixture), self.assertRaises(ValueError):
+                reporter.report(fixture)
+
+    def test_duplicate_paths_with_distinct_real_files_are_not_confused(self):
+        fixture = {"data": [
+            {"files": [file_entry("/repo/crates/engine/src/a.rs", [1])]},
+            {"files": [file_entry("/repo/crates/parser/src/a.rs", [0])]},
+        ]}
+        result = reporter.report(fixture)
+        self.assertEqual(result["scopes"]["overall"]["total_lines"], 2)
+
     def test_source_root_resolves_relative_export_paths(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
