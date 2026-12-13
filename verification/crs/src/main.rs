@@ -1,69 +1,83 @@
 #![forbid(unsafe_code)]
-//! Offline adapter for OWASP CRS regression YAML fixtures.
+//! Offline adapter for the official OWASP CRS regression fixtures.
 use std::{
     env, fs,
     io::{self, Write},
     path::{Path, PathBuf},
     process::Command,
 };
+
 fn fixtures(root: &Path) -> io::Result<Vec<PathBuf>> {
-    fn walk(d: &Path, o: &mut Vec<PathBuf>) -> io::Result<()> {
-        for e in fs::read_dir(d)? {
-            let p = e?.path();
+    fn walk(d: &Path, out: &mut Vec<PathBuf>) -> io::Result<()> {
+        for entry in fs::read_dir(d)? {
+            let p = entry?.path();
             if p.is_dir() {
-                walk(&p, o)?
+                walk(&p, out)?
             } else if matches!(p.extension().and_then(|s| s.to_str()), Some("yaml" | "yml")) {
-                o.push(p)
+                out.push(p)
             }
         }
         Ok(())
     }
-    let mut o = vec![];
-    walk(root, &mut o)?;
-    o.sort();
-    Ok(o)
-}
-fn hex(b: &[u8]) -> String {
-    if b.is_empty() {
-        return "-".into();
-    }
-    b.iter().map(|v| format!("{v:02x}")).collect()
+    let mut out = Vec::new();
+    walk(root, &mut out)?;
+    out.sort();
+    Ok(out)
 }
 fn run() -> io::Result<()> {
     let root = env::args()
         .nth(1)
         .unwrap_or_else(|| "/opt/owasp-crs-4.31.0/tests/regression/tests".into());
     let paths = fixtures(Path::new(&root))?;
-    let helper = r#"import yaml,json,sys
-p=sys.argv[1]
-with open(p,encoding='utf-8') as f: x=yaml.safe_load(f)
-print(json.dumps(x,ensure_ascii=False,separators=(',',':')))
+    let adapter = r#"import json,sys,yaml
+root=sys.argv[1]
+def b(x): return str(x if x is not None else '').encode('utf-8')
+def hx(x):
+ z=b(x); return z.hex() if z else '-'
+def pairs(x):
+ if not isinstance(x,dict): return []
+ return [(str(k),str(v)) for k,v in x.items()]
+for idx,path in enumerate(sys.argv[2:]):
+ try:
+  with open(path,encoding='utf-8') as f: doc=yaml.safe_load(f)
+ except Exception as e:
+  print(json.dumps({'index':idx,'path':path,'assessment':'unassessable: YAML parse failed','error':str(e)})); continue
+ if not isinstance(doc,dict): doc={}
+ for test in doc.get('tests',[]) or []:
+  stages=test.get('stages',[]) or []; cases=[]; stage_meta=[]; issue=None
+  for stage in stages:
+   inp=stage.get('input',{}) or {}; out=stage.get('output',{}) or {}; response=out.get('response',{}) or {}
+   headers=pairs(inp.get('headers')); rh=pairs(response.get('headers'))
+   tx=['-','0',hx(inp.get('dest_addr','127.0.0.1')),str(inp.get('port',80)),hx(inp.get('method','GET')),hx(inp.get('uri','/')),hx(str(inp.get('version','HTTP/1.1')).removeprefix('HTTP/')),str(len(headers))]
+   for k,v in headers: tx += [hx(k),hx(v)]
+   tx += [hx(inp.get('data','')),str(response.get('status',200)),hx(response.get('protocol','HTTP/1.1')),str(len(rh))]
+   for k,v in rh: tx += [hx(k),hx(v)]
+   tx += [hx(response.get('body',''))]
+   cases.append(tx); stage_meta.append({'input':inp,'output':out})
+  ids=[]
+  for s in stages:
+   ids += list((((s.get('output') or {}).get('log') or {}).get('expect_ids') or []))
+  meta={'path':path,'test_id':test.get('test_id'),'desc':test.get('desc'),'rule_id':doc.get('rule_id'),'expected_ids':ids,'stages':stage_meta,'expectation': [s.get('output',{}) for s in stages]}
+  if not cases: issue='no transaction stage; rejection-only classification not established'
+  # CRS configuration is retained separately as source fixture; rule payload requires caller configuration.
+  meta['assessment']='unassessable: fixture expectations recorded; rules/config not yet joined and no engine actuals'
+  wire=['v1','-',str(len(cases))]
+  for c in cases: wire += c
+  print(json.dumps({'case_v1':'\t'.join(wire) if cases else None,'metadata':meta,'assessment':issue or meta['assessment']},ensure_ascii=False,separators=(',',':')))
 "#;
-    let mut out = io::BufWriter::new(io::stdout().lock());
-    for (index, path) in paths.iter().enumerate() {
-        let rel = path.strip_prefix(&root).unwrap_or(path).to_string_lossy();
-        let parsed = Command::new("python3")
-            .args(["-c", helper, path.to_str().unwrap_or("")])
-            .output()?;
-        if !parsed.status.success() {
-            writeln!(
-                out,
-                "{{\"index\":{index},\"path\":{:?},\"assessment\":\"unassessable: YAML parse failed\",\"error\":{:?}}}",
-                rel,
-                String::from_utf8_lossy(&parsed.stderr)
-            )?;
-            continue;
-        }
-        let semantic = String::from_utf8_lossy(&parsed.stdout);
-        let raw = fs::read(path)?;
-        writeln!(
-            out,
-            "{{\"index\":{index},\"path\":{:?},\"source_hex\":\"{}\",\"semantic_json\":{},\"assessment\":\"unassessable: adapter does not yet map HTTP fields to case-v1\"}}",
-            rel,
-            hex(&raw),
-            semantic.trim()
-        )?;
+    let mut cmd = Command::new("python3");
+    cmd.args(["-c", adapter, &root]);
+    for p in &paths {
+        cmd.arg(p);
     }
+    let parsed = cmd.output()?;
+    if !parsed.status.success() {
+        return Err(io::Error::other(
+            String::from_utf8_lossy(&parsed.stderr).to_string(),
+        ));
+    }
+    let mut out = io::BufWriter::new(io::stdout().lock());
+    out.write_all(&parsed.stdout)?;
     out.flush()
 }
 fn main() {
@@ -72,21 +86,17 @@ fn main() {
         std::process::exit(1)
     }
 }
+
 #[cfg(test)]
 mod tests {
     use super::*;
     #[test]
-    fn hex_empty_and_bytes() {
-        assert_eq!(hex(b""), "-");
-        assert_eq!(hex(b"A\0z"), "41007a");
-    }
-    #[test]
-    fn fixture_inventory_sorted() {
-        let d = env::temp_dir().join(format!("fixtures-{}", std::process::id()));
+    fn inventories_sorted_yaml_files() {
+        let d = env::temp_dir().join(format!("crs-fixtures-{}", std::process::id()));
         fs::create_dir_all(d.join("b")).unwrap();
         fs::write(d.join("b/x.yml"), b"").unwrap();
         fs::write(d.join("a.yaml"), b"").unwrap();
-        fs::write(d.join("n.txt"), b"").unwrap();
+        fs::write(d.join("skip.txt"), b"").unwrap();
         let f = fixtures(&d).unwrap();
         assert_eq!(f.len(), 2);
         assert!(f[0] < f[1]);
