@@ -141,7 +141,7 @@ fn case(file: &str, n: usize, t: &Ordered, raw: &str) -> Value {
     let expected = t.get("expected").unwrap_or(&Ordered::Null);
     let assertions=match expected {Ordered::Obj(xs)=>xs.iter().map(|(key,v)|json!({"path":format!("expected.{key}"),"expected":v.json(),"reference":{"observed":null,"assertion":"pending"},"implementation":{"observed":null,"assertion":"pending"},"scope":if matches!(key.as_str(),"debug_log"|"error_log"|"audit_log"|"parser_error"){"internal_only"}else{"observable"},"compatibility":"pending"})).collect::<Vec<_>>(),_=>vec![]};
     let tx = json!({"client_ip":field(client,"ip",json!("127.0.0.1")),"client_port":field(client,"port",json!(12345)),"server_ip":field(server,"ip",json!("127.0.0.1")),"server_port":field(server,"port",json!(80)),"method":field(req,"method",json!("GET")),"uri":field(req,"uri",json!("/")),"version":field(req,"http_version",json!("1.1")),"request_headers":req.get("headers").map(Ordered::headers).unwrap_or_default(),"request_body":req.get("body").map(Ordered::strings).unwrap_or_default(),"status":field(resp,"status",json!(200)),"protocol":field(resp,"protocol",json!("HTTP/1.1")),"response_headers":resp.get("headers").map(Ordered::headers).unwrap_or_default(),"response_body":resp.get("body").map(Ordered::strings).unwrap_or_default(),"wait_ms":0});
-    json!({"v":1,"id":format!("{file}#{n}"),"rules":cfg,"transactions":[tx],"original":{"test":t.json(),"source_file":file,"source_bytes":raw,"assertions":assertions},"ledger":{"reference":"pending","implementation":"pending","assertions":assertions,"note":"No engine execution is performed by this adapter; observations remain pending."}})
+    json!({"v":1,"id":format!("{file}#{n}"),"rules":cfg,"transactions":[tx],"original":{"test":t.json(),"source_file":file,"source_ref":file,"source_byte_len":raw.len(),"assertions":assertions},"ledger":{"reference":"pending","implementation":"pending","assertions":assertions,"note":"No engine execution is performed by this adapter; observations remain pending."}})
 }
 // The upstream unit harness invokes Operator::evaluate or Transformation::transform
 // directly; putting either behind a SecRule would change the tested contract.
@@ -183,7 +183,7 @@ fn unit_case(file: &str, n: usize, t: &Ordered, raw: &str) -> Value {
         json!({"path":"output","expected_bytes":decoded_output,"reference":{"observed":null,"assertion":"pending"},"implementation":{"observed":null,"assertion":"pending"},"scope":"observable","compatibility":"pending"}),
         json!({"path":"capture","expected":get("capture").map(Ordered::json),"reference":{"observed":null,"assertion":"pending"},"implementation":{"observed":null,"assertion":"pending"},"scope":"observable","compatibility":"pending"}),
     ];
-    json!({"v":1,"id":format!("{file}#{n}"),"rules":"","transactions":[],"unit":{"mode":if typ=="op"{"operator"}else if typ=="tfn"{"transformation"}else{"unsupported"},"name":name,"param":get("param").and_then(Ordered::str).unwrap_or(""),"input_bytes":decoded_input,"resource":get("resource").and_then(Ordered::str),"capture":get("capture").map(Ordered::json),"libinjection_override":get("libinjection_override").and_then(Ordered::str),"original_type":typ},"original":{"test":t.json(),"source_file":file,"source_bytes":raw,"decoded_expected_output":decoded_output,"decoded_input":decoded_input},"ledger":{"reference":"pending","implementation":"pending","assertions":assertions,"note":"Direct operator/transformation unit invocation required; no observations performed."}})
+    json!({"v":1,"id":format!("{file}#{n}"),"rules":"","transactions":[],"unit":{"mode":if typ=="op"{"operator"}else if typ=="tfn"{"transformation"}else{"unsupported"},"name":name,"param":get("param").and_then(Ordered::str).unwrap_or(""),"input_bytes":decoded_input,"resource":get("resource").and_then(Ordered::str),"capture":get("capture").map(Ordered::json),"libinjection_override":get("libinjection_override").and_then(Ordered::str),"original_type":typ},"original":{"test":t.json(),"source_file":file,"source_ref":file,"source_byte_len":raw.len(),"decoded_expected_output":decoded_output,"decoded_input":decoded_input},"ledger":{"reference":"pending","implementation":"pending","assertions":assertions,"note":"Direct operator/transformation unit invocation required; no observations performed."}})
 }
 fn convert(path: &str, raw: &str) -> Result<Vec<Value>, String> {
     let roots: Vec<Ordered> = serde_json::from_str(raw).map_err(|e| e.to_string())?;
@@ -299,7 +299,7 @@ mod tests {
         let cases = convert(path, &raw).expect("official fixture parses");
         assert_eq!(cases.len(), 3);
         assert!(cases.iter().all(|c| c["ledger"]["reference"] == "pending"));
-        assert_eq!(cases[0]["original"]["source_bytes"], raw);
+        assert_eq!(cases[0]["original"]["source_byte_len"], raw.len());
     }
     #[test]
     fn unit_protocol_preserves_byte_expectations() {
