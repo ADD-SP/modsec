@@ -30,16 +30,16 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let mut coverage = [0_u64; 5];
     for index in 0..count {
         let f = &choices[(rng.next() as usize) % choices.len()];
-        let reject = rng.next() % 7 == 0;
+        let reject = rng.next().is_multiple_of(7);
         let id = 1_000_000_u64.saturating_add(index);
         let mut rule = format!(
             "SecRule {} \"{} {}\" \"id:{id},phase:{},{},t:{}\"",
             f.variable, f.operator, f.predicate, f.phase, f.action, f.transform
         );
         if reject {
-            // Deliberately invalid action syntax, based on the official action
-            // grammar: a numeric phase must be in the documented range.
-            rule = rule.replace(&format!("phase:{}", f.phase), "phase:99");
+            // The official grammar requires every action to be a recognized
+            // action token; this unknown action exercises semantic rejection.
+            rule.push_str(",willowUnknownAction");
         }
         coverage[0] += 1;
         coverage[1] += 1;
@@ -47,7 +47,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         coverage[3] += 1;
         coverage[4] += u64::from(reject);
         let (tx_count, tx_fields) = transactions(f, index);
-        write!(out, "v1\t{}\t{tx_count}{tx_fields}\n", hex(rule.as_bytes()))?;
+        writeln!(out, "v1\t{}\t{tx_count}{tx_fields}", hex(rule.as_bytes()))?;
         eprintln!(
             "{{\"index\":{index},\"seed\":{seed},\"expected\":\"{}\",\"family\":\"{family}\",\"feature\":\"{}\"}}",
             if reject { "reject" } else { "accept" },
