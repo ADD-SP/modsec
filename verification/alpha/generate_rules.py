@@ -37,7 +37,7 @@ def quote_operand(value: str) -> str:
 def valid_rule(rng: random.Random, index: int) -> str:
     variable = rng.choice(VARIABLES)
     operator, operand = rng.choice(OPERATORS)
-    # Both unchained and chained expression productions are represented.
+    # This bounded generator currently emits standalone SecRule expressions.
     actions = [rng.choice(ACTIONS[:6]), rng.choice(ACTIONS[6:9]), rng.choice(ACTIONS[9:])]
     if "phase:" not in actions[0]:
         actions[0] = rng.choice(("phase:1", "phase:2"))
