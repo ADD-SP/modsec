@@ -80,11 +80,32 @@ def main():
             else:
                 # Unit cases target raw native components; they are retained but not fabricated as HTTP.
                 rules, line, assessment = b'', None, 'unassessable: raw component invocation required'
+            expected = get(doc, 'expected', {k: v for k, v in doc if k in ('ret','output','capture')})
+            if category == 'regression':
+                # Keep each harness gate and assertion explicit; never treat disabled or
+                # environment-gated cases as successful. External resources are not fetched.
+                includes = [str(rule).split(None, 1)[1] for rule in get(doc, 'rules', [])
+                            if str(rule).lstrip().lower().startswith('include ')]
+                gates = {key: get(doc, key) for key in
+                         ('enabled', 'version_min', 'version_max', 'config', 'resource')
+                         if get(doc, key) is not None}
+                assertion = {'expected': expected,
+                    'checks': sorted(k for k, _ in expected) if isinstance(expected, list) and
+                              all(isinstance(x, (list, tuple)) and len(x) == 2 for x in expected) else [],
+                    'status': 'pending reference and candidate observations'}
+                if get(doc, 'enabled', 1) == 0:
+                    assertion['status'] = 'unassessable: disabled by official harness'
+                elif includes:
+                    assertion['status'] = 'unassessable: local include/resource materialization required'
+            else:
+                includes, gates, assertion = [], {}, {
+                    'expected': expected,
+                    'status': 'unassessable: native component invocation required'}
             metadata.append({'fixture': path.relative_to(args.source).as_posix(), 'index': index,
                 'id': ident, 'category': category, 'raw_fixture_hex': raw.hex(),
                 'raw_case_hex': json.dumps(doc, ensure_ascii=False, separators=(',', ':')).encode().hex(),
-                'expectation': get(doc, 'expected', {k: v for k, v in doc if k in ('ret','output','capture')}),
-                'assessment': assessment})
+                'expectation': expected, 'harness_gates': gates, 'local_includes': includes,
+                'assertion': assertion, 'assessment': assessment})
             if line is not None:
                 records.append(line)
     args.out.mkdir(parents=True, exist_ok=True)
