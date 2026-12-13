@@ -631,6 +631,31 @@ mod tests {
     }
 
     #[test]
+    fn ordered_cross_transaction_state_observations_are_not_collapsed() {
+        let reference = json!({"load":"accept","reason":"","transactions":[
+            {"returns":[1],"logs":[],"probes":[{"phase":"RequestHeaders","values":[
+                {"name":"TX:key","available":true,"value":"first"}]}]},
+            {"returns":[1],"logs":[],"probes":[{"phase":"RequestHeaders","values":[
+                {"name":"TX:key","available":true,"value":"second"}]}]}
+        ]});
+        let candidate = json!({"load":"accept","reason":"","transactions":[
+            {"phases":[{"phase":"RequestHeaders","result":"ok","probes":[
+                {"name":"TX:key","available":true,"value":[102,105,114,115,116]}]}],"logs":[]},
+            {"phases":[{"phase":"RequestHeaders","result":"ok","probes":[
+                {"name":"TX:key","available":true,"value":[115,101,99,111,110,100]}]}],"logs":[]}
+        ]});
+        assert!(!differs(&candidate, &reference));
+
+        let reversed = json!({"load":"accept","reason":"","transactions":[
+            {"returns":[1],"logs":[],"probes":[{"phase":"RequestHeaders","values":[
+                {"name":"TX:key","available":true,"value":"second"}]}]},
+            {"returns":[1],"logs":[],"probes":[{"phase":"RequestHeaders","values":[
+                {"name":"TX:key","available":true,"value":"first"}]}]}
+        ]});
+        assert!(differs(&candidate, &reversed));
+    }
+
+    #[test]
     fn rejected_load_ignores_adapter_only_transaction_placeholders() {
         let candidate = json!({"load":"reject","reason":"unknown action",
             "transactions":[]});
