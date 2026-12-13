@@ -85,8 +85,8 @@ impl Derivation<'_> {
             3 => format!("{root}|&ARGS"),
             4 => format!("!{root}"),
             5 => format!("&{root}"),
-            6 => format!("\"{root}|{}\"", self.variable()),
-            _ => format!("'{root}'"),
+            6 => format!("{root}|{}", self.variable()),
+            _ => format!("{root}|{}", self.variable()),
         }
     }
 
@@ -121,13 +121,11 @@ impl Derivation<'_> {
             _ => "deny,status:406,log",
         };
         let quoting = self.alternative("variables_pre_process", 3);
-        let target = match quoting {
-            0 if variable.starts_with('"') || variable.starts_with('\'') => variable.clone(),
-            0 => format!("\"{variable}\""),
-            1 if variable.starts_with('"') || variable.starts_with('\'') => variable.clone(),
-            1 => format!("'{variable}'"),
-            _ => variable.clone(),
-        };
+        // SecLang's target-list delimiter is double quote. Keep selectors
+        // (including colon keys) inside one quoted list rather than quoting
+        // individual nodes or emitting a single-quoted shell-like form.
+        let _quoting_production = quoting;
+        let target = variable;
         // Transformations are actual nested action nodes in the grammar, not a
         // separately appended rule field.
         let _nested_transformation_node = transform;
@@ -354,28 +352,20 @@ fn case(seed: u64, n: u64, mode: &str) -> String {
         let phase = fixture_phase(&var);
         // Derive target surface form from a node, rather than selecting a
         // preassembled rule: each variant has an explicit semantic fixture.
-        let target_text = target.to_string();
-        let rule_id = 100000 + n % 700000;
-        let expression = if mode == "grammar" && n.is_multiple_of(3) {
-            // The grammar permits an action-less SecRule expression. Use a
-            // subsequent SecAction to make the complete fixture effectful.
-            format!("SecRule {target_text} \"{op}\"\n")
+        let target_text = if mode == "grammar" {
+            format!("\"{target}\"")
         } else {
-            format!(
-                "SecRule {target_text} \"{op}\" \"id:{rule_id},phase:{phase},{tr},{act},msg:'juniper sample'\"\n"
-            )
+            target.to_string()
         };
+        let rule_id = 100000 + n % 700000;
+        let expression = format!(
+            "SecRule {target_text} \"{op}\" \"id:{rule_id},phase:{phase},{tr},{act},msg:'juniper sample'\"\n"
+        );
         rules.push_str(&expression);
-        if mode == "grammar" && n.is_multiple_of(3) {
-            rules.push_str(&format!(
-                "SecAction \"id:{},phase:5,pass,log,setvar:tx.juniper=+1\"\n",
-                rule_id + 1
-            ));
-        }
         if mode == "grammar" && n.is_multiple_of(5) {
             // A quoted macro in an action value exercises run_time_string
             // without relying on network or filesystem side effects.
-            rules.push_str(&format!("SecRule TX.juniper \"@streq %{{TX.juniper}}\" \"id:{},phase:5,pass,log,msg:'value %%{{TX.juniper}}'\"\n", rule_id + 2));
+            rules.push_str(&format!("SecRule TX.juniper \"@streq %{{TX.juniper}}\" \"id:{},phase:5,pass,log,msg:'value %{{TX.juniper}}'\"\n", rule_id + 2));
         }
         if n.is_multiple_of(4) {
             rules.push_str(&format!("SecRule REQUEST_METHOD \"@streq GET\" \"id:{},phase:1,chain,pass,log\"\n SecRule REQUEST_URI \"@beginsWith /\" \"t:none\"\n", 810000 + n % 80000));
@@ -556,11 +546,10 @@ mod tests {
             let (target, _, _, _) = derivation.rule();
             forms.insert(target);
         }
-        assert!(forms.iter().any(|s| s.starts_with('"')));
-        assert!(forms.iter().any(|s| s.starts_with('\'')));
         assert!(forms.iter().any(|s| s.contains('|')));
         assert!(forms.iter().any(|s| s.contains("|!")));
         assert!(forms.iter().any(|s| s.contains("|&")));
+        assert!((0..200).any(|seed| case(seed, seed, "grammar").contains("SecRule \\\"")));
     }
 
     #[test]
