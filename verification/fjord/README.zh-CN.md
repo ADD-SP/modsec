@@ -24,7 +24,7 @@ cargo run --release -- --seed 42 --count 1000 --mode foundation > foundation.jso
 
 ## 版本与覆盖记录
 
-生成器版本：0.1.0。Schema：v1。基准语法源为 ModSecurity 3.0.17 `/opt/modsecurity-3.0.17/src/parser/seclang-parser.yy`，检查清单由 `tools/grammar_inventory.py` 提取（15 个非终结符、459 个分支），另参考扫描器 `seclang-scanner.ll` 和官方 SecLang 源码。当前有界派生覆盖 SecRule 目标、选定的操作符/动作形式、目标列表、链行、标记和默认动作。其他模式扩展请求/响应/事务/时间/文件/集合变量、字符串/正则/数值/校验操作符、转换、TX 修改、干扰性/非干扰性动作、动作/ID/阶段/变量/操作符错误变异、请求/响应体、重复请求头和配对 TX 探针。参数为 seed、mode、count、offset。清单仅用于产生式计数，不证明每一分支均可达或渲染正确。
+生成器版本：0.1.0。Schema：v1。基准语法源为 ModSecurity 3.0.17 `/opt/modsecurity-3.0.17/src/parser/seclang-parser.yy`，检查清单由 `tools/grammar_inventory.py` 提取（15 个非终结符、459 个分支），另参考扫描器 `seclang-scanner.ll` 和官方 SecLang 源码。grammar 模式对 15 个官方非终结符使用确定性见证轴；适用的宏、setvar 和 audit-log 族提供专门见证，其他族暂共享代表性规则/指令见证。该见证轴不表示已实现或可达全部 459 个分支。其他模式扩展请求/响应/事务/时间/文件/集合变量、字符串/正则/数值/校验操作符、转换、TX 修改、干扰性/非干扰性动作、动作/ID/阶段/变量/操作符错误变异、请求/响应体、重复请求头和配对 TX 探针。参数为 seed、mode、count、offset。清单仅用于产生式计数，不证明每一分支均可达或渲染正确。
 
 **范围限制：**这是确定性的结构化、受产生式启发的生成和组合采样，不是完整 `.yy` 文法的解析器，也不是穷举器。只有独立运行的公开加载器探测可以判定样例在 v3.0.17 中的加载结果；它不验证事务行为或引擎兼容性。没有经审查的工具实际执行参考实现和 Rust 实现并对实际用例去重时，任何生成数都不构成 §5.5 有效差异对照数量。
 
