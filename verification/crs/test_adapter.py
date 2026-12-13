@@ -30,6 +30,15 @@ class AdapterTests(unittest.TestCase):
         test = {"stages": [{"input": {}, "output": {"log": {"contains": ["x"]}}}]}
         self.assertEqual(adapter.unsupported(test), ["stage 0: unsupported log assertion contains"])
 
+    def test_reports_unknown_assertion_fields_at_each_level(self):
+        test = {"mystery_test": True, "stages": [{"input": {}, "extra_stage": 1,
+                "output": {"status": 403, "extra_output": "kept"}}]}
+        self.assertEqual(adapter.unsupported(test), [
+            "unsupported test assertion/field mystery_test",
+            "stage 0: unsupported stage assertion/field extra_stage",
+            "stage 0: unsupported output assertion/field extra_output",
+        ])
+
     def test_reports_malformed_case(self):
         self.assertEqual(adapter.unsupported({"stages": []}), ["missing or invalid stages list"])
 

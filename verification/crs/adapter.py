@@ -21,6 +21,10 @@ def unsupported(test):
     if not isinstance(test, dict):
         return ["test is not a mapping"]
     issues = []
+    known_test_keys = {"test_id", "desc", "stages"}
+    for key in test:
+        if key not in known_test_keys:
+            issues.append(f"unsupported test assertion/field {key}")
     if not isinstance(test.get("stages"), list) or not test["stages"]:
         issues.append("missing or invalid stages list")
         return issues
@@ -28,10 +32,16 @@ def unsupported(test):
         if not isinstance(stage, dict) or "input" not in stage:
             issues.append(f"stage {index}: missing input")
             continue
+        for key in stage:
+            if key not in {"input", "output"}:
+                issues.append(f"stage {index}: unsupported stage assertion/field {key}")
         output = stage.get("output", {})
         if not isinstance(output, dict):
             issues.append(f"stage {index}: output is not a mapping")
             continue
+        for key in output:
+            if key not in {"status", "log"}:
+                issues.append(f"stage {index}: unsupported output assertion/field {key}")
         log = output.get("log", {})
         if log and not isinstance(log, dict):
             issues.append(f"stage {index}: log expectation is not a mapping")
