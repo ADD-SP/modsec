@@ -117,11 +117,22 @@ fn canonical(v: &Value, top_level: bool) -> Value {
 
 fn canonical_case(v: &Value) -> Result<Value, String> {
     let obj = v.as_object().ok_or("case must be an object")?;
+    for key in obj.keys() {
+        if !["v", "id", "rules", "transactions", "probes"].contains(&key.as_str()) {
+            return Err(format!("unknown case field {key}"));
+        }
+    }
     if obj.get("v") != Some(&Value::from(1)) {
         return Err("v must be integer 1".into());
     }
     if obj.get("id").is_some_and(|x| !x.is_string()) {
         return Err("id must be a string".into());
+    }
+    if let Some(probes) = obj.get("probes") {
+        let probes = probes.as_array().ok_or("probes must be an array")?;
+        if probes.iter().any(|probe| !probe.is_string()) {
+            return Err("each probe must be a string".into());
+        }
     }
     let rules = obj.get("rules").ok_or("rules is required")?;
     let rules = canonical_bytes(rules).map_err(|e| format!("rules: {e}"))?;
@@ -267,6 +278,21 @@ fn run_ledger() -> Result<(), String> {
         let o = rec
             .as_object()
             .ok_or_else(|| format!("line {}: record must be object", line_no + 1))?;
+        for key in o.keys() {
+            if ![
+                "case",
+                "generator",
+                "generator_params",
+                "seed",
+                "shard",
+                "input_ref",
+                "verdicts",
+            ]
+            .contains(&key.as_str())
+            {
+                return Err(format!("line {}: unknown record field {key}", line_no + 1));
+            }
+        }
         let case = canonical_case(o.get("case").ok_or("record.case is required")?)?;
         let identity = case.to_string();
         let generator = o
@@ -291,6 +317,21 @@ fn run_ledger() -> Result<(), String> {
         let mut seen_tools = std::collections::BTreeSet::new();
         for v in verdicts {
             let v = v.as_object().ok_or("verdict must be object")?;
+            for key in v.keys() {
+                if ![
+                    "tool",
+                    "applicable",
+                    "compared",
+                    "complete",
+                    "input_ref",
+                    "output_ref",
+                    "outcome",
+                ]
+                .contains(&key.as_str())
+                {
+                    return Err(format!("unknown verdict field {key}"));
+                }
+            }
             let tool = v
                 .get("tool")
                 .and_then(Value::as_str)
@@ -476,6 +517,30 @@ mod tests {
         assert!(canonical_bytes(&serde_json::json!([256])).is_err());
         assert!(canonical_tx(&serde_json::json!({"surprise":1})).is_err());
         assert!(canonical_tx(&serde_json::json!({"wait_ms":-1})).is_err());
+    }
+
+    #[test]
+    fn rejects_unknown_case_fields_and_malformed_probes() {
+        let unknown = serde_json::json!({"v":1,"rules":"x","transactions":[],"extra":true});
+        assert!(
+            canonical_case(&unknown)
+                .unwrap_err()
+                .contains("unknown case field")
+        );
+        let probes = serde_json::json!({"v":1,"rules":"x","transactions":[],"probes":["ARGS",7]});
+        assert!(canonical_case(&probes).unwrap_err().contains("each probe"));
+        let probes = serde_json::json!({"v":1,"rules":"x","transactions":[],"probes":{}});
+        assert!(
+            canonical_case(&probes)
+                .unwrap_err()
+                .contains("probes must be an array")
+        );
+        let nested = serde_json::json!({"v":1,"rules":"x","transactions":[{"headers":[]}]});
+        assert!(
+            canonical_case(&nested)
+                .unwrap_err()
+                .contains("unknown transaction field")
+        );
     }
 
     #[test]
