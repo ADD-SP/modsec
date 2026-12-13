@@ -31,13 +31,16 @@ fn run() -> io::Result<()> {
     let paths = fixtures(Path::new(&root))?;
     let adapter = r#"import json,sys,yaml
 root=sys.argv[1]
+actuals={}
+if len(sys.argv)>2 and sys.argv[2] != '-':
+ with open(sys.argv[2],encoding='utf-8') as f: actuals=json.load(f)
 def b(x): return str(x if x is not None else '').encode('utf-8')
 def hx(x):
  z=b(x); return z.hex() if z else '-'
 def pairs(x):
  if not isinstance(x,dict): return []
  return [(str(k),str(v)) for k,v in x.items()]
-for idx,path in enumerate(sys.argv[2:]):
+for idx,path in enumerate(sys.argv[3:] if len(sys.argv)>2 else sys.argv[2:]):
  try:
   with open(path,encoding='utf-8') as f: doc=yaml.safe_load(f)
  except Exception as e:
@@ -57,7 +60,18 @@ for idx,path in enumerate(sys.argv[2:]):
   ids=[]
   for s in stages:
    ids += list((((s.get('output') or {}).get('log') or {}).get('expect_ids') or []))
-  meta={'path':path,'test_id':test.get('test_id'),'desc':test.get('desc'),'rule_id':doc.get('rule_id'),'expected_ids':ids,'stages':stage_meta,'expectation': [s.get('output',{}) for s in stages]}
+  key=path+'#'+str(test.get('test_id'))
+  actual=actuals.get(key)
+  assertions=[]
+  for i,s in enumerate(stages):
+   expected=(s.get('output') or {}).get('log') or {}
+   observed=(actual[i] if actual is not None and i<len(actual) else None)
+   if observed is None: result='unassessable: actual stage result not supplied'
+   else:
+    found=set(observed.get('ids',[])); yes=set(expected.get('expect_ids',[]) or []); no=set(expected.get('no_expect_ids',[]) or [])
+    result=bool(yes <= found and not (no & found))
+   assertions.append({'stage':i,'result':result,'expected':expected,'actual':observed})
+  meta={'path':path,'test_id':test.get('test_id'),'desc':test.get('desc'),'rule_id':doc.get('rule_id'),'expected_ids':ids,'stages':stage_meta,'expectation': [s.get('output',{}) for s in stages], 'assertion_results':assertions,'actual_join_key':key,'rules_fixture':None,'configuration_fixture':'tests/regression/config.ini and local override files must be joined by harness'}
   if not cases: issue='no transaction stage; rejection-only classification not established'
   # CRS configuration is retained separately as source fixture; rule payload requires caller configuration.
   meta['assessment']='unassessable: fixture expectations recorded; rules/config not yet joined and no engine actuals'
@@ -67,6 +81,7 @@ for idx,path in enumerate(sys.argv[2:]):
 "#;
     let mut cmd = Command::new("python3");
     cmd.args(["-c", adapter, &root]);
+    cmd.arg("-");
     for p in &paths {
         cmd.arg(p);
     }
