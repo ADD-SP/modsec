@@ -373,7 +373,12 @@ fn ingest(case: &mut Value, side: &str, observation: &Value) -> Result<(), Strin
             "ret" => observation.get("ret").cloned(),
             "output" => observation.get("output").cloned(),
             "capture" => observation.get("capture").cloned(),
-            _ => None,
+            _ => path.strip_prefix("expected.").and_then(|name| {
+                observation
+                    .get("assertions")
+                    .and_then(|v| v.get(name))
+                    .cloned()
+            }),
         };
         let result = if let Some(value) = observed {
             let matches = if assertion
