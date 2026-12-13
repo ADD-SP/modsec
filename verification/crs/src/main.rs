@@ -27,8 +27,8 @@ fn scalar(text: String, style: TScalarStyle) -> YamlNode {
 }
 
 fn yaml_documents(text: &str) -> Result<Vec<YamlNode>, String> {
-    fn node(p: &mut Parser<std::str::Chars<'_>>, anchors: &mut std::collections::HashMap<usize, YamlNode>) -> Result<YamlNode, String> {
-        let (event, _) = p.next_token().map_err(|e| e.to_string())?;
+    fn node(p: &mut Parser<std::str::Chars<'_>>, anchors: &mut std::collections::HashMap<usize, YamlNode>, first: Option<Event>) -> Result<YamlNode, String> {
+        let event = match first { Some(event) => event, None => p.next_token().map_err(|e| e.to_string())?.0 };
         match event {
             Event::Scalar(s, style, anchor, tag) => {
                 if let Some(t) = tag { return Err(format!("unsupported YAML tag {}{}", t.handle, t.suffix)); }
@@ -37,23 +37,20 @@ fn yaml_documents(text: &str) -> Result<Vec<YamlNode>, String> {
             Event::Alias(id) => anchors.get(&id).cloned().ok_or_else(|| format!("unknown or recursive alias {id}")),
             Event::SequenceStart(id, tag) => {
                 if tag.is_some() { return Err("tagged sequence unsupported".into()); }
-                let mut v = Vec::new(); loop { let (e, _) = p.peek().map_err(|e| e.to_string())?.clone(); if e == Event::SequenceEnd { p.next_token().map_err(|e| e.to_string())?; break; } v.push(node(p, anchors)?); }
+                let mut v = Vec::new(); loop { let (e, _) = p.peek().map_err(|e| e.to_string())?.clone(); if e == Event::SequenceEnd { p.next_token().map_err(|e| e.to_string())?; break; } v.push(node(p, anchors, None)?); }
                 let n = YamlNode::Sequence(v); if id != 0 { anchors.insert(id, n.clone()); } Ok(n)
             }
             Event::MappingStart(id, tag) => {
                 if tag.is_some() { return Err("tagged mapping unsupported".into()); }
-                let mut v = Vec::new(); loop { let (e, _) = p.peek().map_err(|e| e.to_string())?.clone(); if e == Event::MappingEnd { p.next_token().map_err(|e| e.to_string())?; break; } let k = node(p, anchors)?; let val = node(p, anchors)?; v.push((k,val)); }
+                let mut v = Vec::new(); loop { let (e, _) = p.peek().map_err(|e| e.to_string())?.clone(); if e == Event::MappingEnd { p.next_token().map_err(|e| e.to_string())?; break; } let k = node(p, anchors, None)?; let val = node(p, anchors, None)?; v.push((k,val)); }
                 let n = YamlNode::Mapping(v); if id != 0 { anchors.insert(id, n.clone()); } Ok(n)
             }
             e => Err(format!("unsupported YAML event {e:?}")),
         }
     }
     let mut p = Parser::new_from_str(text); let mut docs=Vec::new(); let mut anchors=std::collections::HashMap::new();
-    loop { let (e, _) = p.next_token().map_err(|e|e.to_string())?; match e { Event::StreamStart | Event::DocumentStart => {}, Event::DocumentEnd => anchors.clear(), Event::StreamEnd => break, _ => { docs.push(node_from_event(e, &mut p, &mut anchors)?); } } }
+    loop { let (e, _) = p.next_token().map_err(|e|e.to_string())?; match e { Event::StreamStart | Event::DocumentStart => {}, Event::DocumentEnd => anchors.clear(), Event::StreamEnd => break, _ => { docs.push(node(&mut p, &mut anchors, Some(e))?); } } }
     Ok(docs)
-}
-fn node_from_event(event: Event, p: &mut Parser<std::str::Chars<'_>>, anchors: &mut std::collections::HashMap<usize,YamlNode>) -> Result<YamlNode,String> {
-    match event { Event::Scalar(s,style,id,tag) => { if tag.is_some(){return Err("tagged scalar unsupported".into())} let n=scalar(s,style);if id!=0{anchors.insert(id,n.clone());}Ok(n) }, other => { let mut prefixed=vec![other]; let (e,_)=p.next_token().map_err(|e|e.to_string())?; prefixed.push(e); Err("unexpected root event".into()) } }
 }
 impl YamlNode {
     #[cfg(test)]
