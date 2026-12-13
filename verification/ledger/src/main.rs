@@ -1,5 +1,6 @@
 //! Canonicalize v1 case records for downstream, independent verdict accounting.
 use serde_json::{Map, Value};
+use std::collections::BTreeMap;
 use std::io::{self, BufRead, Write};
 
 fn bytes(value: &Value, label: &str) -> Result<Vec<u8>, String> {
@@ -147,6 +148,9 @@ fn canonical_tx(tx: &Value) -> Result<Value, String> {
 }
 
 fn run() -> Result<(), String> {
+    if std::env::args().nth(1).as_deref() == Some("ledger") {
+        return run_ledger();
+    }
     let stdin = io::stdin();
     let mut out = io::BufWriter::new(io::stdout().lock());
     for (line_no, line) in stdin.lock().lines().enumerate() {
@@ -160,6 +164,124 @@ fn run() -> Result<(), String> {
         writeln!(out, "{value}").map_err(|e| e.to_string())?;
     }
     out.flush().map_err(|e| e.to_string())?;
+    Ok(())
+}
+
+/// Consume independent batch records and emit a fail-closed distinct-input report.
+/// This first implementation keeps identities on disk only through the input stream;
+/// the in-memory index is bounded by the number of distinct cases and suited to shards.
+fn run_ledger() -> Result<(), String> {
+    let stdin = io::stdin();
+    let mut cases: BTreeMap<String, Vec<Value>> = BTreeMap::new();
+    for (line_no, line) in stdin.lock().lines().enumerate() {
+        let line = line.map_err(|e| e.to_string())?;
+        if line.trim().is_empty() {
+            continue;
+        }
+        let rec: Value =
+            serde_json::from_str(&line).map_err(|e| format!("line {}: {e}", line_no + 1))?;
+        let o = rec
+            .as_object()
+            .ok_or_else(|| format!("line {}: record must be object", line_no + 1))?;
+        let case = canonical_case(o.get("case").ok_or("record.case is required")?)?;
+        let identity = case.to_string();
+        let generator = o
+            .get("generator")
+            .and_then(Value::as_str)
+            .filter(|s| !s.is_empty())
+            .ok_or("generator required")?;
+        let seed = o.get("seed").ok_or("seed required")?;
+        let input_ref = o
+            .get("input_ref")
+            .and_then(Value::as_str)
+            .filter(|s| !s.is_empty())
+            .ok_or("input_ref required")?;
+        let verdicts = o
+            .get("verdicts")
+            .and_then(Value::as_array)
+            .ok_or("verdicts must be array")?;
+        let mut seen_tools = std::collections::BTreeSet::new();
+        for v in verdicts {
+            let v = v.as_object().ok_or("verdict must be object")?;
+            let tool = v
+                .get("tool")
+                .and_then(Value::as_str)
+                .filter(|s| !s.is_empty())
+                .ok_or("verdict.tool required")?;
+            if !seen_tools.insert(tool) {
+                return Err(format!("duplicate tool verdict {tool}"));
+            }
+            for field in ["applicable", "compared", "complete"] {
+                if !v.get(field).is_some_and(Value::is_boolean) {
+                    return Err(format!("verdict.{field} must be boolean"));
+                }
+            }
+            for field in ["input_ref", "output_ref"] {
+                if !v
+                    .get(field)
+                    .and_then(Value::as_str)
+                    .is_some_and(|s| !s.is_empty())
+                {
+                    return Err(format!("verdict.{field} required"));
+                }
+            }
+            if v.get("outcome").and_then(Value::as_str).is_none() {
+                return Err("verdict.outcome required".into());
+            }
+        }
+        let row = serde_json::json!({"generator":generator,"seed":seed,"shard":o.get("shard"),"input_ref":input_ref,"verdicts":verdicts});
+        cases.entry(identity).or_default().push(row);
+        let _ = case;
+    }
+    let total = cases.len();
+    let mut eligible = 0usize;
+    let mut mismatches = Vec::new();
+    let mut provenance = Vec::new();
+    for (identity, rows) in &cases {
+        let mut eligible_tools = std::collections::BTreeSet::new();
+        for row in rows {
+            provenance.push(serde_json::json!({"case":identity,"generator":row["generator"],"seed":row["seed"],"shard":row["shard"],"input_ref":row["input_ref"],"verdicts":row["verdicts"]}));
+            for verdict in row["verdicts"].as_array().into_iter().flatten() {
+                let valid = verdict["applicable"] == true
+                    && verdict["compared"] == true
+                    && verdict["complete"] == true;
+                if valid {
+                    eligible_tools.insert(verdict["tool"].as_str().unwrap_or_default().to_owned());
+                }
+            }
+        }
+        if !eligible_tools.is_empty() {
+            eligible += 1;
+        }
+        if eligible_tools.len() > 1 {
+            let outcomes: BTreeMap<_, _> = rows
+                .iter()
+                .flat_map(|r| r["verdicts"].as_array().into_iter().flatten())
+                .filter(|v| {
+                    eligible_tools.contains(v["tool"].as_str().unwrap_or_default())
+                        && v["applicable"] == true
+                        && v["compared"] == true
+                        && v["complete"] == true
+                })
+                .map(|v| {
+                    (
+                        v["tool"].as_str().unwrap_or_default(),
+                        v["outcome"].as_str().unwrap_or_default(),
+                    )
+                })
+                .collect();
+            if outcomes
+                .values()
+                .collect::<std::collections::BTreeSet<_>>()
+                .len()
+                > 1
+            {
+                mismatches.push(serde_json::json!({"case":identity,"outcomes":outcomes}));
+            }
+        }
+    }
+    let report = serde_json::json!({"schema":"case-ledger-report-v1","distinct_inputs":total,"eligible_distinct_inputs":eligible,"mismatch_count":mismatches.len(),"mismatches":mismatches,"provenance":provenance});
+    writeln!(io::stdout().lock(), "{report}").map_err(|e| e.to_string())?;
     Ok(())
 }
 
