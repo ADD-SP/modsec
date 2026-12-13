@@ -9,6 +9,8 @@
 #include <cstring>
 #include <stdexcept>
 #include <vector>
+#include <thread>
+#include <chrono>
 
 using namespace modsecurity;
 static void log_cb(void *, const void *) {}
@@ -21,6 +23,11 @@ static std::string str(yajl_val v, const char *key, const char *fallback) {
 static long number(yajl_val v,const char *key,long d) {
     auto x=get(v,key); return x && YAJL_IS_INTEGER(x) ? x->u.number.i : d;
 }
+static std::string bytes(yajl_val v, const std::string &fallback) {
+    if (!v) return fallback;
+    if (YAJL_IS_STRING(v)) return v->u.string;
+    throw std::runtime_error("byte value must be a UTF-8 JSON string");
+}
 static std::string dump(yajl_gen g) {
     const unsigned char *p=nullptr; size_t n=0; yajl_gen_get_buf(g,&p,&n); return std::string((const char*)p,n);
 }
@@ -32,22 +39,38 @@ static void process(yajl_val c) {
     if (rules && YAJL_IS_STRING(rules)) ruleText=rules->u.string;
     else if (rules && YAJL_IS_ARRAY(rules)) { for(size_t i=0;i<rules->u.array.len;i++){auto b=rules->u.array.values[i]; if(!YAJL_IS_INTEGER(b)||b->u.number.i<0||b->u.number.i>255) throw std::runtime_error("invalid rules byte array"); ruleText.push_back((char)b->u.number.i);} }
     else throw std::runtime_error("rules must be string or byte array");
+    if (ruleText.find('\0') != std::string::npos) throw std::runtime_error("NUL in rule input is unsupported by public API");
+    auto probes=get(c,"probes");
+    if (probes && (!YAJL_IS_ARRAY(probes) || probes->u.array.len != 0))
+        throw std::runtime_error("variable probes are not supported by this adapter");
     ModSecurity ms; ms.setConnectorInformation("Slate/1"); ms.setServerLogCb(log_cb);
+    if (ms.whoAmI().find("ModSecurity v3.0.17 ") != 0)
+        throw std::runtime_error("runtime library is not ModSecurity v3.0.17: " + ms.whoAmI());
     RulesSet rs; int loaded=rs.load(ruleText.c_str());
     yajl_gen_string(g,(const unsigned char*)"load",4); yajl_gen_string(g,(const unsigned char*)(loaded==1?"accept":"reject"),loaded==1?6:6);
     emit(g,"reason",loaded==1?"":rs.getParserError());
     out = "{\"load\":" + quote(loaded==1?"accept":"reject") + ",\"reason\":" + quote(loaded==1?"":rs.getParserError()) + ",\"transactions\":[";
     auto txs=get(c,"transactions");
     if(txs && YAJL_IS_ARRAY(txs)) for(size_t i=0;i<txs->u.array.len;i++) {
-      auto t=txs->u.array.values[i]; auto txg=yajl_gen_alloc(nullptr); yajl_gen_map_open(txg);
+        auto t=txs->u.array.values[i]; auto txg=yajl_gen_alloc(nullptr); yajl_gen_map_open(txg);
+        if (!YAJL_IS_OBJECT(t)) throw std::runtime_error("transaction must be an object");
+        auto wait=number(t,"wait_ms",0); if(wait<0) throw std::runtime_error("wait_ms must be nonnegative");
+        std::this_thread::sleep_for(std::chrono::milliseconds(wait));
       if(loaded==1) {
         Transaction tx(&ms,&rs,nullptr);
         int conn=tx.processConnection(str(t,"client_ip","127.0.0.1").c_str(),number(t,"client_port",12345),str(t,"server_ip","127.0.0.1").c_str(),number(t,"server_port",80));
-        int uri=tx.processURI(str(t,"uri","/").c_str(),str(t,"method","GET").c_str(),str(t,"version","1.1").c_str());
-        auto headers=get(t,"request_headers"); if(headers&&YAJL_IS_ARRAY(headers)) for(size_t h=0;h<headers->u.array.len;h++){auto pair=headers->u.array.values[h];if(!YAJL_IS_ARRAY(pair)||pair->u.array.len!=2) throw std::runtime_error("unsupported header");tx.addRequestHeader(pair->u.array.values[0]->u.string,pair->u.array.values[1]->u.string);}
-        int rh=tx.processRequestHeaders(); int rb=tx.processRequestBody(); int sh=tx.processResponseHeaders(number(t,"status",200),str(t,"protocol","HTTP/1.1")); int sb=tx.processResponseBody(); int lg=tx.processLogging();
+        auto uriText=bytes(get(t,"uri"),"/"); auto method=bytes(get(t,"method"),"GET"); auto version=bytes(get(t,"version"),"1.1");
+        if(uriText.find('\0')!=std::string::npos||method.find('\0')!=std::string::npos||version.find('\0')!=std::string::npos) throw std::runtime_error("NUL in URI/method/version unsupported by public API");
+        int uri=tx.processURI(uriText.c_str(),method.c_str(),version.c_str());
+        auto add_headers=[&](const char *key, bool request){auto headers=get(t,key); if(!headers)return; if(!YAJL_IS_ARRAY(headers)) throw std::runtime_error("headers must be arrays"); for(size_t h=0;h<headers->u.array.len;h++){auto pair=headers->u.array.values[h];if(!YAJL_IS_ARRAY(pair)||pair->u.array.len!=2||!YAJL_IS_STRING(pair->u.array.values[0])||!YAJL_IS_STRING(pair->u.array.values[1])) throw std::runtime_error("header must be [string,string]"); auto k=pair->u.array.values[0]->u.string; auto v=pair->u.array.values[1]->u.string; if(request)tx.addRequestHeader(k,v);else tx.addResponseHeader(k,v);}};
+        add_headers("request_headers",true);
+        int rh=tx.processRequestHeaders(); auto body=get(t,"request_body"); if(body){if(!YAJL_IS_ARRAY(body))throw std::runtime_error("request_body must be chunks array");for(size_t b=0;b<body->u.array.len;b++){auto chunk=body->u.array.values[b];if(!YAJL_IS_STRING(chunk))throw std::runtime_error("body chunks must be strings");auto s=std::string(chunk->u.string);tx.appendRequestBody((const unsigned char*)s.data(),s.size());}}
+        int rb=tx.processRequestBody();
+        auto protocol=bytes(get(t,"protocol"),"HTTP/1.1"); add_headers("response_headers",false);
+        int sh=tx.processResponseHeaders(number(t,"status",200),protocol); auto response=get(t,"response_body"); if(response){if(!YAJL_IS_ARRAY(response))throw std::runtime_error("response_body must be chunks array");for(size_t b=0;b<response->u.array.len;b++){auto chunk=response->u.array.values[b];if(!YAJL_IS_STRING(chunk))throw std::runtime_error("body chunks must be strings");auto s=std::string(chunk->u.string);tx.appendResponseBody((const unsigned char*)s.data(),s.size());}}
+        int sb=tx.processResponseBody(); int lg=tx.processLogging();
         yajl_gen_string(txg,(const unsigned char*)"returns",7); yajl_gen_array_open(txg); for(int v:{conn,uri,rh,rb,sh,sb,lg}) yajl_gen_integer(txg,v); yajl_gen_array_close(txg);
-        emit(txg,"audit",tx.toJSON(0));
+        emit(txg,"audit",tx.toJSON(0)); ModSecurityIntervention intervention{}; if(tx.intervention(&intervention)){ yajl_gen_string(txg,(const unsigned char*)"intervention",11); yajl_gen_map_open(txg); yajl_gen_string(txg,(const unsigned char*)"status",6); yajl_gen_integer(txg,intervention.status); yajl_gen_string(txg,(const unsigned char*)"disruptive",10); yajl_gen_bool(txg,intervention.disruptive); if(intervention.url){yajl_gen_string(txg,(const unsigned char*)"url",3); yajl_gen_string(txg,(const unsigned char*)intervention.url,strlen(intervention.url));} if(intervention.log){yajl_gen_string(txg,(const unsigned char*)"log",3); yajl_gen_string(txg,(const unsigned char*)intervention.log,strlen(intervention.log));} yajl_gen_map_close(txg); modsecurity::intervention::free(&intervention); }
       } else emit(txg,"error",rs.getParserError());
       yajl_gen_map_close(txg); if(i) out+=","; out+=dump(txg); yajl_gen_clear(txg); yajl_gen_free(txg);
     }
