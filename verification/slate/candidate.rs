@@ -24,7 +24,9 @@ fn run(c: &Value) -> Result<Value,String> {
         Ok(e)=>e,
         Err(e)=>return Ok(json!({"load":"reject","reason":e.to_string(),"transactions":[]})),
     };
-    if c.get("probes").and_then(Value::as_array).is_some_and(|p| !p.is_empty()) { return Err("variable probes unavailable in candidate facade".into()); }
+    let probes: Vec<String> = c.get("probes").and_then(Value::as_array).into_iter().flatten()
+        .map(|p| p.as_str().map(str::to_owned).ok_or_else(|| "probe names must be strings".to_owned()))
+        .collect::<Result<_,_>>()?;
     let mut outcomes=Vec::new();
     for t in c.get("transactions").and_then(Value::as_array).ok_or("transactions must be array")? {
         let method=bytes(t.get("method"),b"GET")?; let uri=bytes(t.get("uri"),b"/")?;
@@ -33,7 +35,17 @@ fn run(c: &Value) -> Result<Value,String> {
         let response=ResponseInput { status:Some(status), protocol:bytes(t.get("protocol"),b"HTTP/1.1")?.into(), headers:headers(t,"response_headers")?, body:t.get("response_body").and_then(Value::as_array).into_iter().flatten().try_fold(Vec::new(),|mut a,x|{a.extend(bytes(Some(x),b"")?);Ok::<_,String>(a)})?.into() };
         let input=TransactionInput{request:req,response}; let mut tx=engine.transaction(&input); let mut phases=Vec::new();
         for phase in [Phase::Connection,Phase::Uri,Phase::RequestHeaders,Phase::RequestBody,Phase::ResponseHeaders,Phase::ResponseBody,Phase::Logging] {
-            match tx.process_phase(phase) { Ok(())=>phases.push(json!({"phase":format!("{phase:?}"),"result":"ok"})), Err(e)=>{phases.push(json!({"phase":format!("{phase:?}"),"error":e.to_string()}));break;} }
+            match tx.process_phase(phase) {
+                Ok(()) => {
+                    let observed: Vec<Value> = probes.iter().map(|name| {
+                        let key = name.strip_prefix("TX.").or_else(|| name.strip_prefix("TX:")).unwrap_or(name);
+                        let value = tx.state().tx.iter().find(|(k, _)| k.eq_ignore_ascii_case(key.as_bytes())).map(|(_,v)| v);
+                        json!({"name":name,"available":name.starts_with("TX.") || name.starts_with("TX:"),"value":value.map(|v| json!(v))})
+                    }).collect();
+                    phases.push(json!({"phase":format!("{phase:?}"),"result":"ok","probes":observed}));
+                },
+                Err(e)=>{phases.push(json!({"phase":format!("{phase:?}"),"error":e.to_string(),"probes":[]}));break;}
+            }
             if tx.intervention().is_some(){break;}
         }
         let s=tx.state(); outcomes.push(json!({"phases":phases,"logs":s.logs.iter().map(|l|json!({"rule":l.rule,"message":String::from_utf8_lossy(&l.message)})).collect::<Vec<_>>(),"tx":s.tx.iter().map(|(k,v)|json!([String::from_utf8_lossy(k),String::from_utf8_lossy(v)])).collect::<Vec<_>>(),"status":s.status,"intervention":format!("{:?}",tx.intervention())}));
