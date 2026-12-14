@@ -1,6 +1,8 @@
 import importlib.util
 import unittest
+from types import SimpleNamespace
 from pathlib import Path
+from unittest.mock import patch
 
 SPEC = importlib.util.spec_from_file_location("replay", Path(__file__).with_name("replay.py"))
 replay = importlib.util.module_from_spec(SPEC)
@@ -18,14 +20,44 @@ class ExpectationTests(unittest.TestCase):
                 self.assertEqual(replay.decode_expectation(raw), (None, "invalid_data_expectation"))
 
     def test_stream_response_requires_exact_record(self):
-        self.assertEqual(replay.parse_stream_response("observed\t0"),
+        self.assertEqual(replay.parse_stream_response(b"observed\t0\n"),
                          {"observation": False, "adapter_error": None})
-        self.assertEqual(replay.parse_stream_response("observed\t1"),
+        self.assertEqual(replay.parse_stream_response(b"observed\t1\n"),
                          {"observation": True, "adapter_error": None})
-        for malformed in ("observed\tgarbage1", "observed\t10", "observed\t1\textra", "observed\t1\nextra"):
+        for malformed in (b"observed\tgarbage1\n", b"observed\t10\n", b"observed\t1\textra\n",
+                          b"observed\t1", b"observed\t1\n\n", b" observed\t1\n",
+                          b"observed\t1 \n", b"observed\t1\r\n"):
             with self.subTest(output=malformed):
                 self.assertEqual(replay.parse_stream_response(malformed),
                                  {"observation": None, "adapter_error": "malformed_adapter_output"})
+
+    def test_batch_wire_framing_and_cardinality(self):
+        self.assertEqual(replay.parse_batch_response(b"observed\t0\nnot_supported_operator\n", 2), [
+            {"observation": False, "adapter_error": None},
+            {"observation": None, "adapter_error": "not_supported_operator"},
+        ])
+        for raw, count in ((b"observed\t0\n\n", 1), (b"observed\t0", 1),
+                           (b"observed\t0\nextra\n", 1), (b"", 1), (b"\n", 0)):
+            with self.subTest(raw=raw, count=count), self.assertRaises(RuntimeError):
+                replay.parse_batch_response(raw, count)
+        for raw in (b" observed\t0\n", b"observed\t0 \n"):
+            self.assertEqual(replay.parse_batch_response(raw, 1)[0]["adapter_error"],
+                             "malformed_adapter_output")
+
+    def test_stream_call_path_rejects_extra_record(self):
+        # Exercise the actual stream invocation and result assignment, not only
+        # the response parser helper.
+        with patch.object(replay, "rows", return_value=iter([
+                ({"category": "operators", "source": "x", "ordinal": 1},
+                 {"name": "contains", "input": "a", "param": "a", "ret": 1})])), \
+             patch.object(replay.subprocess, "run", return_value=SimpleNamespace(
+                 stdout=b"observed\t1\n\n", stderr=b"", returncode=0)), \
+             patch("sys.argv", ["replay.py", "--mode", "stream", "--output", "/tmp/unit-replay-kat.jsonl"]):
+            replay.main()
+        import json
+        result = json.loads(Path("/tmp/unit-replay-kat.jsonl").read_text())
+        self.assertIsNone(result["observation"])
+        self.assertEqual(result["adapter_error"], "malformed_adapter_output")
 
 
 if __name__ == "__main__":
