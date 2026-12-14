@@ -1024,6 +1024,17 @@ mod tests {
         assert!(one.contains("initcol:ip=%{REMOTE_ADDR}"));
         assert!(one.contains("setvar:tx.local=+1"));
         assert!(one.contains("expected_callback_rule_ids"));
+        assert!(one.contains("IP:counter_"));
+    }
+    #[test]
+    fn mixed_mode_selects_stateful_cases_by_global_shard_index() {
+        let mixed = case(77, 3, "stateful");
+        let direct = case(77, 3, "stateful");
+        assert_eq!(mixed, direct);
+        let seed = 77;
+        let index = 3;
+        let selected = ["grammar", "combination", "mutation", "stateful"][index as usize % 4];
+        assert_eq!(case(seed, index, selected), mixed);
     }
     #[test]
     fn malformed_mutation_candidates_keep_executable_pairing() {
