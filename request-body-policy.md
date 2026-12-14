@@ -14,6 +14,8 @@ cargo +nightly fmt --all -- --check
 
 A benign synthetic plain-text probe against unmodified ModSecurity v3.0.17's public API observed append/process success for body sizes 2 and 3 at limit 3; size 4 under Reject produced intervention status 403. The unchanged recommended config `/opt/modsecurity-3.0.17/modsecurity.conf-recommended` (11,379 bytes) was attempted without trimming or modification but fails loading at line 62 on invalid or unsupported directive syntax. Consequently, a before/after load measurement could not be made; no live requests were sent.
 
+The intact-file diagnostic is reproduced by `cargo test -p modsec --test recommended_config_syntax --locked public_loader_reports_first_diagnostic_for_intact_recommended_config -- --ignored --nocapture`. It validates the file length (11,379 bytes), then calls public `Engine.load_file` directly. Output: `/opt/modsecurity-3.0.17/modsecurity.conf-recommended: line 62: invalid or unsupported directive syntax`. The test makes no truncated copy and opens no CRS transactions.
+
 A phase-two rule can now target scalar `REQUEST_BODY`: with limit 6 and `ProcessPartial`, a rule matching `needle` denies when it occurs in the inspected prefix, but does not match when those bytes occur only after the first six bytes. This makes prefix visibility observable without adding URLENCODED parsing. URLENCODED argument parsing, multipart/file limits, processors, transaction control, and force-body are explicitly out of scope. No new dependencies or unsafe code were added.
 
 ## `SecRequestBodyNoFilesLimit` (current slice)
