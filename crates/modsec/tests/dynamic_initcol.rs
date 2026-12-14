@@ -129,3 +129,27 @@ SecRule IP:marker "@streq green" "id:912052,phase:1,deny,status:422,nolog"
     let mut other = rules.transaction(Request::new("GET").with_remote_addr(b"192.0.2.83"));
     assert_eq!(other.process_request_headers().unwrap(), Outcome::Continue);
 }
+
+#[test]
+fn dynamic_initcol_on_chain_terminal_binds_only_after_full_match() {
+    let rules = Engine
+        .load(
+            r#"SecRuleEngine On
+SecRule REQUEST_METHOD "@streq POST" "id:912060,phase:1,initcol:ip=%{REMOTE_ADDR},pass,chain"
+SecRule TX:READY "@streq yes" "nolog"
+"#,
+        )
+        .unwrap();
+
+    let mut miss = rules.transaction(Request::new("POST").with_remote_addr(b"192.0.2.91"));
+    assert_eq!(miss.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(miss.ip_collection_key(), None);
+
+    let mut matched = rules.transaction(Request::new("POST").with_remote_addr(b"192.0.2.92"));
+    matched.tx_set("READY", b"yes").unwrap();
+    assert_eq!(
+        matched.process_request_headers().unwrap(),
+        Outcome::Continue
+    );
+    assert_eq!(matched.ip_collection_key(), Some("192.0.2.92"));
+}

@@ -912,21 +912,33 @@ pub(super) fn compile(
                     } else if action == "capture" {
                         compiled_actions.push(RuleAction::Capture);
                     } else if action == "initcol" {
-                        let Some(key) = value.unwrap_or("").strip_prefix("ip=") else {
+                        let value = value.unwrap_or("");
+                        if let Some(key) = value.strip_prefix("ip=") {
+                            if key.is_empty() {
+                                return Err(LoadError::new(
+                                    line,
+                                    "initcol IP key must be a nonempty value",
+                                ));
+                            }
+                            compiled_actions.push(RuleAction::InitIp {
+                                key: key.as_bytes().to_vec(),
+                            });
+                        } else if let Some(key) = value.strip_prefix("global=") {
+                            if key.is_empty() || key.contains('%') {
+                                return Err(LoadError::new(
+                                    line,
+                                    "initcol GLOBAL key must be a nonempty literal",
+                                ));
+                            }
+                            compiled_actions.push(RuleAction::InitGlobal {
+                                key: key.to_owned(),
+                            });
+                        } else {
                             return Err(LoadError::new(
                                 line,
-                                "only literal initcol:ip=... is supported",
-                            ));
-                        };
-                        if key.is_empty() {
-                            return Err(LoadError::new(
-                                line,
-                                "initcol IP key must be a nonempty literal",
+                                "only initcol:ip=... and literal initcol:global=... are supported",
                             ));
                         }
-                        compiled_actions.push(RuleAction::InitIp {
-                            key: key.as_bytes().to_vec(),
-                        });
                     } else {
                         return Err(LoadError::new(
                             line,
