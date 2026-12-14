@@ -18,6 +18,14 @@ pub struct RuleSet {
     rules: Vec<Rule>,
 }
 
+struct ParsedRule {
+    method: String,
+    id: String,
+    id_start: usize,
+    status: String,
+    status_start: usize,
+}
+
 /// Category of a ruleset loading failure.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum LoadErrorKind {
@@ -162,38 +170,48 @@ impl RuleSet {
         })?;
         let rules = parsed
             .into_iter()
-            .map(|(method, id, id_offset, status, status_offset)| {
-                let id = id.parse::<u64>().map_err(|_| LoadError {
-                    kind: LoadErrorKind::NumericRange,
-                    line: Some(source[..id_offset].bytes().filter(|b| *b == b'\n').count() + 1),
-                    column: Some(
-                        source[..id_offset]
-                            .rsplit('\n')
-                            .next()
-                            .map_or(1, |s| s.chars().count() + 1),
-                    ),
-                    message: "rule id exceeds u64".into(),
-                    cause: id.parse::<u64>().err(),
-                })?;
-                let status = status.parse::<u32>().map_err(|_| LoadError {
+            .map(|parsed| {
+                let id = parsed.id.parse::<u64>().map_err(|_| LoadError {
                     kind: LoadErrorKind::NumericRange,
                     line: Some(
-                        source[..status_offset]
+                        source[..parsed.id_start]
                             .bytes()
                             .filter(|b| *b == b'\n')
                             .count()
                             + 1,
                     ),
                     column: Some(
-                        source[..status_offset]
+                        source[..parsed.id_start]
+                            .rsplit('\n')
+                            .next()
+                            .map_or(1, |s| s.chars().count() + 1),
+                    ),
+                    message: "rule id exceeds u64".into(),
+                    cause: parsed.id.parse::<u64>().err(),
+                })?;
+                let status = parsed.status.parse::<u32>().map_err(|_| LoadError {
+                    kind: LoadErrorKind::NumericRange,
+                    line: Some(
+                        source[..parsed.status_start]
+                            .bytes()
+                            .filter(|b| *b == b'\n')
+                            .count()
+                            + 1,
+                    ),
+                    column: Some(
+                        source[..parsed.status_start]
                             .rsplit('\n')
                             .next()
                             .map_or(1, |s| s.chars().count() + 1),
                     ),
                     message: "status exceeds u32".into(),
-                    cause: status.parse::<u32>().err(),
+                    cause: parsed.status.parse::<u32>().err(),
                 })?;
-                Ok(Rule { method, id, status })
+                Ok(Rule {
+                    method: parsed.method,
+                    id,
+                    status,
+                })
             })
             .collect::<Result<Vec<_>, LoadError>>()?;
         Ok(Self { rules })

@@ -1,11 +1,13 @@
 grammar;
 
-pub Ruleset: Vec<(String, String, usize, String, usize)> = {
+use crate::ParsedRule;
+
+pub Ruleset: Vec<ParsedRule> = {
     "SecRuleEngine" "On" <rules:Rule*> => rules,
 };
 
-Rule: (String, String, usize, String, usize) = {
-    "SecRule" "REQUEST_METHOD" "\"@streq" <method:Upper> "\"" "\"id:" <id_start:@L> <id:UInt> ",phase:1,deny,status:" <status_start:@L> <status:UInt> "\"" => (method, id, id_start, status, status_start),
+Rule: ParsedRule = {
+    "SecRule" "REQUEST_METHOD" "\"@streq" <method:Upper> "\"" "\"id:" <id_start:@L> <id:UInt> ",phase:1,deny,status:" <status_start:@L> <status:UInt> "\"" => ParsedRule { method, id, id_start, status, status_start },
 };
 
 Upper: String = <s:r"[A-Z]+"> => s.to_owned();
