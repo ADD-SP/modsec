@@ -2,7 +2,8 @@
 
 use crate::{
     MethodOperator, Outcome, Rule, RuleAction, RuleCondition, TransactionError,
-    state::TransactionState,
+    collections::{Collection, CollectionStore},
+    state::{StateError, TransactionState},
 };
 
 /// Evaluate phase-one rules in source order; each matching rule runs until deny.
@@ -11,6 +12,8 @@ pub(super) fn request_headers(
     rules: &[Rule],
     method: &[u8],
     state: &mut TransactionState,
+    ip_collection_key: &mut Option<String>,
+    collections: &CollectionStore,
 ) -> Result<(Outcome, Vec<crate::RuleMessage>), TransactionError> {
     if !enabled {
         return Ok((Outcome::Continue, Vec::new()));
@@ -47,6 +50,13 @@ pub(super) fn request_headers(
                 let matched = match operator {
                     MethodOperator::String(op) => op.evaluate(method, parameter.as_bytes()),
                     MethodOperator::Numeric(op) => op.evaluate(method, parameter.as_bytes()),
+                    MethodOperator::ValidateByteRange(range) => range.matches(method),
+                    MethodOperator::ValidateUrlEncoding => {
+                        crate::validation::invalid_url_encoding(method)
+                    }
+                    MethodOperator::ValidateUtf8Encoding => {
+                        crate::validation::invalid_utf8_encoding(method)
+                    }
                     MethodOperator::Regex { regex, negated } => {
                         if !negated {
                             captures = regex.captures(method)?;
@@ -73,20 +83,70 @@ pub(super) fn request_headers(
             } => {
                 let value = state.get_bytes(name)?;
                 let rhs = state.expand_bytes(parameter.as_bytes())?;
-                let matched = match value {
-                    None => false,
-                    Some(value) => match operator {
-                        MethodOperator::String(op) => op.evaluate(value, &rhs),
-                        MethodOperator::Numeric(op) => op.evaluate(value, &rhs),
-                        MethodOperator::Regex { regex, .. } => {
-                            captures = regex.captures(value)?;
-                            if captures.is_some() {
-                                capture_subject = Some(value.to_vec());
+                let (present, matched) = match value {
+                    None => (false, false),
+                    Some(value) => {
+                        let matched = match operator {
+                            MethodOperator::String(op) => op.evaluate(value, &rhs),
+                            MethodOperator::Numeric(op) => op.evaluate(value, &rhs),
+                            MethodOperator::ValidateByteRange(range) => range.matches(value),
+                            MethodOperator::ValidateUrlEncoding => {
+                                crate::validation::invalid_url_encoding(value)
                             }
-                            captures.is_some()
-                        }
-                    },
+                            MethodOperator::ValidateUtf8Encoding => {
+                                crate::validation::invalid_utf8_encoding(value)
+                            }
+                            MethodOperator::Regex {
+                                regex,
+                                negated: op_negated,
+                            } => {
+                                if !op_negated {
+                                    captures = regex.captures(value)?;
+                                    if captures.is_some() {
+                                        capture_subject = Some(value.to_vec());
+                                    }
+                                    captures.is_some()
+                                } else {
+                                    crate::operators::negate(regex.is_match(value)?, *op_negated)
+                                }
+                            }
+                        };
+                        (true, matched)
+                    }
                 };
+                if !present {
+                    false
+                } else if matches!(operator, MethodOperator::Regex { .. }) {
+                    matched
+                } else {
+                    crate::operators::negate(matched, *negated)
+                }
+            }
+            RuleCondition::TxRegex {
+                regex,
+                operator,
+                parameter,
+                negated,
+            } => {
+                let rhs = state.expand_bytes(parameter.as_bytes())?;
+                let mut matched = false;
+                for (name, value) in state.entries() {
+                    if regex.is_match(name.as_bytes())? {
+                        let current = match operator {
+                            MethodOperator::String(op) => op.evaluate(value, &rhs),
+                            MethodOperator::Numeric(op) => op.evaluate(value, &rhs),
+                            MethodOperator::ValidateByteRange(range) => range.matches(value),
+                            MethodOperator::ValidateUrlEncoding => {
+                                crate::validation::invalid_url_encoding(value)
+                            }
+                            MethodOperator::ValidateUtf8Encoding => {
+                                crate::validation::invalid_utf8_encoding(value)
+                            }
+                            MethodOperator::Regex { regex, .. } => regex.is_match(value)?,
+                        };
+                        matched |= current;
+                    }
+                }
                 crate::operators::negate(matched, *negated)
             }
             RuleCondition::TxCount {
@@ -99,6 +159,39 @@ pub(super) fn request_headers(
                 let count = state.lookup(reference)?.count.to_string();
                 operator.evaluate(count.as_bytes(), parameter.as_bytes())
             }
+            RuleCondition::IpValue {
+                name,
+                operator,
+                parameter,
+                negated,
+            } => {
+                let value = if let Some(key) = ip_collection_key.as_deref() {
+                    collections
+                        .get(
+                            Collection::Ip,
+                            &format!("{key}:{}", name.to_ascii_lowercase()),
+                        )
+                        .map_err(StateError::from)?
+                } else {
+                    None
+                };
+                let matched = match value.as_deref() {
+                    None => false,
+                    Some(value) => match operator {
+                        MethodOperator::String(op) => op.evaluate(value, parameter.as_bytes()),
+                        MethodOperator::Numeric(op) => op.evaluate(value, parameter.as_bytes()),
+                        MethodOperator::ValidateByteRange(range) => range.matches(value),
+                        MethodOperator::ValidateUrlEncoding => {
+                            crate::validation::invalid_url_encoding(value)
+                        }
+                        MethodOperator::ValidateUtf8Encoding => {
+                            crate::validation::invalid_utf8_encoding(value)
+                        }
+                        MethodOperator::Regex { regex, .. } => regex.is_match(value)?,
+                    },
+                };
+                crate::operators::negate(matched, *negated)
+            }
         };
         if !matches {
             continue;
@@ -108,6 +201,10 @@ pub(super) fn request_headers(
                 rule_id: rule.id,
                 message: rule.message.clone(),
                 logdata: rule.logdata.clone(),
+                tags: rule.tags.clone(),
+                version: rule.version.clone(),
+                severity: rule.severity.clone(),
+                audit_logging: rule.audit_logging,
             });
         }
         for action in &rule.actions {
@@ -115,20 +212,71 @@ pub(super) fn request_headers(
                 RuleAction::Pass => {}
                 RuleAction::Skip { count } => skip_remaining = *count,
                 RuleAction::SkipAfter { marker } => skip_to_marker = Some(marker),
-                RuleAction::SetVar { expression } => state.apply_setvar_bytes(expression)?,
+                RuleAction::SetVar { expression } => {
+                    if let Some(key) = ip_collection_key.as_deref() {
+                        if let Some(rest) = expression
+                            .get(..7)
+                            .filter(|p| p.eq_ignore_ascii_case(b"setvar:"))
+                            .map(|_| &expression[7..])
+                        {
+                            if rest
+                                .get(..3)
+                                .is_some_and(|p| p.eq_ignore_ascii_case(b"IP."))
+                            {
+                                let tail = &rest[3..];
+                                let separator =
+                                    tail.iter().position(|b| *b == b'=').ok_or_else(|| {
+                                        StateError::InvalidSetVar(
+                                            String::from_utf8_lossy(expression).into_owned(),
+                                        )
+                                    })?;
+                                let (name, value) = (&tail[..separator], &tail[separator + 1..]);
+                                let name = std::str::from_utf8(name).map_err(|_| {
+                                    StateError::InvalidSetVar(
+                                        String::from_utf8_lossy(expression).into_owned(),
+                                    )
+                                })?;
+                                if name.is_empty()
+                                    || !name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_')
+                                {
+                                    return Err(StateError::InvalidSetVar(
+                                        String::from_utf8_lossy(expression).into_owned(),
+                                    )
+                                    .into());
+                                }
+                                let expanded = state.expand_bytes(value)?;
+                                collections
+                                    .store_or_update(
+                                        Collection::Ip,
+                                        format!("{key}:{}", name.to_ascii_lowercase()),
+                                        expanded,
+                                    )
+                                    .map_err(StateError::from)?;
+                            } else {
+                                state.apply_setvar_bytes(expression)?;
+                            }
+                        } else {
+                            state.apply_setvar_bytes(expression)?;
+                        }
+                    } else {
+                        state.apply_setvar_bytes(expression)?;
+                    }
+                }
                 RuleAction::Capture => {
                     if let Some(captures) = &captures {
                         for (index, range) in captures.iter().enumerate() {
-                            let name = index.to_string();
-                            if let Some(range) = range {
-                                let Some(subject) = capture_subject.as_deref() else {
-                                    continue;
-                                };
-                                state.set_bytes(&name, subject[range.clone()].to_vec())?;
+                            if let (Some(range), Some(subject)) =
+                                (range, capture_subject.as_deref())
+                            {
+                                state.set_bytes(
+                                    &index.to_string(),
+                                    subject[range.clone()].to_vec(),
+                                )?;
                             }
                         }
                     }
                 }
+                RuleAction::InitIp { key } => *ip_collection_key = Some(key.clone()),
                 RuleAction::Deny { status } => {
                     return Ok((
                         Outcome::Deny {
@@ -149,6 +297,10 @@ mod tests {
     use super::*;
     use crate::state::StateError;
 
+    fn empty_store() -> CollectionStore {
+        CollectionStore::default()
+    }
+
     #[test]
     fn source_order_and_decline_are_preserved() {
         let rules = [
@@ -164,6 +316,10 @@ mod tests {
                 log: true,
                 message: None,
                 logdata: None,
+                tags: Vec::new(),
+                version: None,
+                severity: None,
+                audit_logging: None,
             },
             Rule {
                 condition: RuleCondition::MethodOperator {
@@ -177,6 +333,10 @@ mod tests {
                 log: true,
                 message: None,
                 logdata: None,
+                tags: Vec::new(),
+                version: None,
+                severity: None,
+                audit_logging: None,
             },
             Rule {
                 condition: RuleCondition::MethodOperator {
@@ -190,27 +350,52 @@ mod tests {
                 log: true,
                 message: None,
                 logdata: None,
+                tags: Vec::new(),
+                version: None,
+                severity: None,
+                audit_logging: None,
             },
         ];
         assert_eq!(
-            request_headers(true, &rules, b"POST", &mut TransactionState::default())
-                .unwrap()
-                .0,
+            request_headers(
+                true,
+                &rules,
+                b"POST",
+                &mut TransactionState::default(),
+                &mut None,
+                &empty_store()
+            )
+            .unwrap()
+            .0,
             Outcome::Deny {
                 status: 402,
                 rule_id: 2
             }
         );
         assert_eq!(
-            request_headers(true, &rules, b"GET", &mut TransactionState::default())
-                .unwrap()
-                .0,
+            request_headers(
+                true,
+                &rules,
+                b"GET",
+                &mut TransactionState::default(),
+                &mut None,
+                &empty_store()
+            )
+            .unwrap()
+            .0,
             Outcome::Continue
         );
         assert_eq!(
-            request_headers(false, &rules, b"POST", &mut TransactionState::default())
-                .unwrap()
-                .0,
+            request_headers(
+                false,
+                &rules,
+                b"POST",
+                &mut TransactionState::default(),
+                &mut None,
+                &empty_store()
+            )
+            .unwrap()
+            .0,
             Outcome::Continue
         );
     }
@@ -229,6 +414,10 @@ mod tests {
             log: true,
             message: None,
             logdata: None,
+            tags: Vec::new(),
+            version: None,
+            severity: None,
+            audit_logging: None,
         };
         let rules = [
             make(
@@ -255,7 +444,7 @@ mod tests {
         ];
         let mut state = TransactionState::default();
         assert_eq!(
-            request_headers(true, &rules, b"POST", &mut state).unwrap(),
+            request_headers(true, &rules, b"POST", &mut state, &mut None, &empty_store()).unwrap(),
             (
                 Outcome::Deny {
                     status: 403,
@@ -265,12 +454,20 @@ mod tests {
                     crate::RuleMessage {
                         rule_id: 1,
                         message: None,
-                        logdata: None
+                        logdata: None,
+                        tags: Vec::new(),
+                        version: None,
+                        severity: None,
+                        audit_logging: None,
                     },
                     crate::RuleMessage {
                         rule_id: 2,
                         message: None,
-                        logdata: None
+                        logdata: None,
+                        tags: Vec::new(),
+                        version: None,
+                        severity: None,
+                        audit_logging: None,
                     },
                 ]
             )
@@ -284,7 +481,7 @@ mod tests {
             }],
         )];
         assert!(matches!(
-            request_headers(true, &bad, b"POST", &mut state),
+            request_headers(true, &bad, b"POST", &mut state, &mut None, &empty_store()),
             Err(TransactionError::State(StateError::MissingVariable(_)))
         ));
         assert_eq!(state.get("x").unwrap(), None);
