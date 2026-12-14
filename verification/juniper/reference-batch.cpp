@@ -56,6 +56,28 @@ static bool ids(yajl_val v,std::vector<int64_t>& out) {
   if(!YAJL_IS_ARRAY(v))return false;
   for(size_t i=0;i<YAJL_GET_ARRAY(v)->len;++i){auto x=YAJL_GET_ARRAY(v)->values[i];if(!YAJL_IS_NUMBER(x))return false;out.push_back(YAJL_GET_INTEGER(x));}return true;
 }
+// Extract only structured ruleId fields from the transaction audit schema.
+// Text and message wording are deliberately never inspected.
+static std::vector<int64_t> audit_rule_ids(yajl_val audit) {
+  std::vector<int64_t> out;
+  auto txs=field(audit,"transactions"); if(!is_array(txs)) return out;
+  for(size_t i=0;i<YAJL_GET_ARRAY(txs)->len;++i) {
+    auto tx=YAJL_GET_ARRAY(txs)->values[i], a=field(tx,"audit");
+    auto messages=field(a,"messages"); if(!is_array(messages)) continue;
+    for(size_t j=0;j<YAJL_GET_ARRAY(messages)->len;++j) {
+      auto details=field(YAJL_GET_ARRAY(messages)->values[j],"details");
+      auto id=field(details,"ruleId"); if(!id) continue;
+      if(YAJL_IS_NUMBER(id)) out.push_back(YAJL_GET_INTEGER(id));
+      else if(YAJL_IS_STRING(id)) {
+        const char *s=YAJL_GET_STRING(id); int64_t value=0;
+        if(!s || !*s) continue;
+        bool valid=true; for(const char *p=s;*p;++p) { if(*p<'0'||*p>'9'){valid=false;break;} int digit=*p-'0'; if(value>(INT64_MAX-digit)/10){valid=false;break;} value=value*10+digit; }
+        if(valid) out.push_back(value);
+      }
+    }
+  }
+  return out;
+}
 int main(int argc,char **argv) {
   if(argc!=2){std::cerr<<"usage: reference-batch cases.jsonl\n";return 2;}
   std::ifstream in(argv[1]); if(!in){std::cerr<<"cannot open input\n";return 2;}
@@ -129,7 +151,9 @@ int main(int argc,char **argv) {
       auto exact=field(t,"expected_rule_ids"); if(exact){has=true;if(!ids(exact,want)){yajl_tree_free(root);fail("expected_rule_ids must be integer array");return 2;}if(want.size()!=obs.size())good=false;else for(size_t i=0;i<want.size();++i)if(want[i]!=obs[i].id)good=false;}
       for(const char *key:{"expected_contains_rule_ids","expected_absent_rule_ids"}){auto v=field(t,key);if(v){has=true;std::vector<int64_t> expected;if(!ids(v,expected)){yajl_tree_free(root);fail(std::string(key)+" must be integer array");return 2;}for(auto x:expected){bool found=std::any_of(obs.begin(),obs.end(),[&](auto o){return o.id==x;});if((key[9]=='c'&&!found)||(key[9]=='a'&&found))good=false;}}}
       auto es=field(t,"expected_intervention_status");if(es){has=true;if(!YAJL_IS_NUMBER(es)){yajl_tree_free(root);fail("expected_intervention_status must be numeric");return 2;}if((intervention_seen?observed_status:0)!=YAJL_GET_INTEGER(es))good=false;}
-      result<<",\"expectation\":\""<<(has?(good?"checked-pass":"checked-fail"):"observed-only, no expected field")<<"\",\"audit\":"<<audit_json<<"}";
+      result<<",\"expectation\":\""<<(has?(good?"checked-pass":"checked-fail"):"observed-only, no expected field")<<"\",\"audit_rule_ids\":[";
+      auto audit_ids=audit_rule_ids(audit); for(size_t ai=0;ai<audit_ids.size();++ai){if(ai)result<<',';result<<audit_ids[ai];}
+      result<<"],\"audit\":"<<audit_json<<"}";
       yajl_tree_free(audit);
       if(!has)++observed_only;else if(good){++checked;case_checked=true;}else{++rejected;std::cerr<<id<<" tx"<<ti<<" expectation mismatch\n";}
     }

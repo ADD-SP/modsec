@@ -104,6 +104,30 @@ for tx in row["transactions"]:
     assert isinstance(tx["audit"], dict)
     assert "transaction" in tx["audit"]
 PY
+# The separate audit ID output must include a disruptive rule actually
+# represented in the structured audit messages, not a callback-only witness.
+"$TMP/batch" "$TMP/foundation.jsonl" >"$TMP/foundation-observed.jsonl" 2>/dev/null || test "$?" -eq 1
+python3 - "$TMP/foundation-observed.jsonl" <<'PY'
+import json, sys
+rows=[json.loads(line) for line in open(sys.argv[1])]
+found=False
+for row in rows:
+  for tx in row["transactions"]:
+    intervention=tx.get("intervention") or {}
+    ids=tx["audit_rule_ids"]
+    messages=tx["audit"].get("transactions",[])
+    structured=[]
+    for audit_tx in messages:
+      for message in audit_tx.get("audit",{}).get("messages",[]):
+        rid=message.get("details",{}).get("ruleId")
+        if isinstance(rid,int) or (isinstance(rid,str) and rid.isdecimal()):
+          structured.append(int(rid))
+    assert ids == structured
+    if intervention.get("status") == 418 and intervention.get("disruptive"):
+      assert 1100001 in ids, "418 deny absent from audit rule IDs"
+      found=True
+assert found, "no disruptive rule ID observed in structured H JSON audit messages"
+PY
 # Missing expectations are explicitly observed-only (never a pass), malformed
 # assertions are rejected, and a validly typed mismatch increments failures.
 printf '%s\n' '{"v":1,"id":"missing","rules":"SecRule REQUEST_METHOD \"@streq GET\" \"id:720001,phase:1,pass,log\"","transactions":[{}]}' >"$TMP/missing.jsonl"
