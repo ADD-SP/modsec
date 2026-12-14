@@ -385,8 +385,9 @@ fn normalize_for(v: &Value, reference: bool) -> Value {
         && let Some(cause) = rejection_cause(v, reference)
     {
         normalized["rejection_cause"] = json!(match cause {
-            RejectionCause::UnknownDirective => "unknown_directive",
             RejectionCause::Syntax => "syntax",
+            RejectionCause::Configuration => "configuration",
+            RejectionCause::Compilation => "compilation",
         });
     }
     normalized
@@ -394,6 +395,32 @@ fn normalize_for(v: &Value, reference: bool) -> Value {
 
 fn category(a: &Value, r: &Value) -> Vec<String> {
     let mut paths = Vec::new();
+    // byte_hex is an intentionally unsupported transport tag. Never let it
+    // compare as an ordinary string (or silently accept identical unknown
+    // encodings); report the path so callers fail closed pending a decoder.
+    fn tagged(v: &Value, path: &str, out: &mut Vec<String>) {
+        match v {
+            Value::Object(m) if m.contains_key("byte_hex") => out.push(path.to_owned()),
+            Value::Object(m) => {
+                for (k, x) in m {
+                    tagged(x, &format!("{path}/{k}"), out);
+                }
+            }
+            Value::Array(a) => {
+                for (i, x) in a.iter().enumerate() {
+                    tagged(x, &format!("{path}/{i}"), out);
+                }
+            }
+            _ => {}
+        }
+    }
+    tagged(a, "", &mut paths);
+    tagged(r, "", &mut paths);
+    if !paths.is_empty() {
+        paths.sort();
+        paths.dedup();
+        return paths;
+    }
     fn walk(a: &Value, b: &Value, path: &str, out: &mut Vec<String>) {
         if a == b {
             return;
@@ -651,8 +678,9 @@ fn outcome_complete(v: &Value, input: &Value) -> Result<(), String> {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum RejectionCause {
-    UnknownDirective,
     Syntax,
+    Configuration,
+    Compilation,
 }
 
 /// Classify only public diagnostics that identify a broad load-failure class.
@@ -661,15 +689,21 @@ enum RejectionCause {
 fn rejection_cause(outcome: &Value, reference: bool) -> Option<RejectionCause> {
     let message = outcome.get("rejection_reason")?.as_str()?;
     if reference {
-        if message.contains("Invalid input:") {
-            return Some(RejectionCause::UnknownDirective);
+        if message.starts_with("Configuration error:") {
+            return Some(RejectionCause::Configuration);
+        }
+        if message.starts_with("Compilation error:") {
+            return Some(RejectionCause::Compilation);
         }
         if message.contains("Syntax error") || message.contains("syntax error") {
             return Some(RejectionCause::Syntax);
         }
     } else {
-        if message.starts_with("Compile: Directive") {
-            return Some(RejectionCause::UnknownDirective);
+        if message.starts_with("Compile: Config") {
+            return Some(RejectionCause::Configuration);
+        }
+        if message.starts_with("Compile: Error") {
+            return Some(RejectionCause::Compilation);
         }
         if message.starts_with("Compile: Syntax") {
             return Some(RejectionCause::Syntax);
@@ -871,6 +905,23 @@ mod tests {
         assert_ne!(invalid, other);
     }
     #[test]
+    fn byte_hex_representation_roundtrips_and_nested_logs_compare_exactly() {
+        let bytes = [0x61, 0xff, 0x00, 0xc3];
+        let wire = json!({"byte_hex":"61ff00c3"});
+        let encoded = wire["byte_hex"].as_str().unwrap();
+        let decoded = encoded
+            .as_bytes()
+            .as_chunks::<2>()
+            .0
+            .iter()
+            .map(|pair| u8::from_str_radix(std::str::from_utf8(pair).unwrap(), 16).unwrap())
+            .collect::<Vec<_>>();
+        assert_eq!(decoded, bytes);
+        let a = json!({"logs":[{"rule":{"byte_hex":"ff"},"message":{"byte_hex":"6100"}}]});
+        let b = json!({"logs":[{"rule":{"byte_hex":"fe"},"message":{"byte_hex":"6100"}}]});
+        assert_eq!(category(&a, &b), ["/logs/0/message", "/logs/0/rule"]);
+    }
+    #[test]
     fn incomplete_adapters_fail_closed() {
         let out = process(
             r#"{"v":1,"id":"x","rules":"","transactions":[]}"#,
@@ -961,15 +1012,19 @@ mod tests {
 
     #[test]
     fn rejected_cases_without_cause_taxonomy_are_inconclusive_even_if_text_matches() {
+        let ambiguous =
+            json!({"accepted":false,"rejection_reason":"Invalid input: malformed operator"});
         assert!(rejection_is_inconclusive(
             &json!({"accepted":false,"rejection_reason":"Compile: Directive"}),
             &json!({"accepted":false,"rejection_reason":"unrecognized diagnostic"})
         ));
-        assert!(!rejection_is_inconclusive(
+        assert!(rejection_is_inconclusive(
             &json!({"accepted":false,"rejection_reason":"Compile: Directive"}),
             &json!({"accepted":false,"rejection_reason":"Invalid input: NotADirective"})
         ));
-        assert!(!rejection_is_inconclusive(
+        assert!(rejection_is_inconclusive(&ambiguous, &ambiguous));
+        assert_eq!(normalize_for(&ambiguous, true).get("rejection_cause"), None);
+        assert!(rejection_is_inconclusive(
             &json!({"accepted":false,"rejection_reason":"Compile: Directive"}),
             &json!({"accepted":false,"rejection_reason":"Syntax error near token"})
         ));
@@ -986,10 +1041,9 @@ mod tests {
         let reference = json!({"accepted":false,"rejection_reason":"Invalid input: Mystery"});
         let ca = normalize_for(&candidate, false);
         let rb = normalize_for(&reference, true);
-        assert_eq!(ca["rejection_cause"], "unknown_directive");
-        assert_eq!(rb["rejection_cause"], "unknown_directive");
-        assert!(category(&ca, &rb).is_empty());
-        assert!(!rejection_is_inconclusive(&candidate, &reference));
+        assert_eq!(ca.get("rejection_cause"), None);
+        assert_eq!(rb.get("rejection_cause"), None);
+        assert!(rejection_is_inconclusive(&candidate, &reference));
 
         let syntax = json!({"accepted":false,"rejection_reason":"Syntax error near token"});
         let candidate_syntax =
@@ -1006,20 +1060,50 @@ mod tests {
             )
             .is_empty()
         );
+        assert!(!rejection_is_inconclusive(
+            &json!({"accepted":false,"rejection_reason":"Compile: Config invalid"}),
+            &json!({"accepted":false,"rejection_reason":"Configuration error: invalid"})
+        ));
     }
 
     #[test]
     fn known_different_rejection_categories_are_different() {
         let directive = json!({"accepted":false,"rejection_reason":"Compile: Directive"});
         let syntax = json!({"accepted":false,"rejection_reason":"Syntax error"});
+        assert!(rejection_is_inconclusive(&directive, &syntax));
+    }
+
+    #[test]
+    fn config_and_compilation_rejections_are_distinct_from_rule_failures() {
+        let config = json!({"accepted":false,"rejection_reason":"Compile: Config invalid"});
+        let compiled = json!({"accepted":false,"rejection_reason":"Compile: Error backend"});
+        assert_eq!(
+            normalize_for(&config, false)["rejection_cause"],
+            "configuration"
+        );
+        assert_eq!(
+            normalize_for(&compiled, false)["rejection_cause"],
+            "compilation"
+        );
         assert_eq!(
             category(
-                &normalize_for(&directive, false),
-                &normalize_for(&syntax, true)
+                &normalize_for(&compiled, false),
+                &normalize_for(&config, false)
             ),
             ["/rejection_cause"]
         );
-        assert!(!rejection_is_inconclusive(&directive, &syntax));
+    }
+
+    #[test]
+    fn unknown_or_different_failure_taxonomies_never_claim_equality() {
+        let unknown_a = json!({"accepted":false,"rejection_reason":"opaque A"});
+        let unknown_b = json!({"accepted":false,"rejection_reason":"opaque B"});
+        assert!(rejection_is_inconclusive(&unknown_a, &unknown_b));
+        assert_ne!(unknown_a["rejection_reason"], unknown_b["rejection_reason"]);
+        let cfg_a = json!({"accepted":false,"rejection_reason":"Compile: Config A"});
+        let cfg_b = json!({"accepted":false,"rejection_reason":"Configuration error: B"});
+        assert!(!rejection_is_inconclusive(&cfg_a, &cfg_b));
+        assert!(category(&normalize_for(&cfg_a, false), &normalize_for(&cfg_b, true)).is_empty());
     }
 
     #[test]
@@ -1254,5 +1338,15 @@ mod tests {
         assert!(valid_case(&unknown).is_err());
         let empty = json!({"v":1,"rules":"","transactions":[],"probes":[]});
         assert!(valid_case(&empty).is_ok());
+    }
+
+    #[test]
+    fn unsupported_byte_hex_never_compares_equal() {
+        let tagged = json!({"accepted":true,"value":{"byte_hex":"ff"}});
+        assert_eq!(category(&tagged, &tagged), vec!["/value"]);
+        assert_eq!(
+            category(&tagged, &json!({"accepted":true,"value":"ÿ"})),
+            vec!["/value"]
+        );
     }
 }
