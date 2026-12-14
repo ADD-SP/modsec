@@ -334,6 +334,7 @@ pub(super) fn compile(
                 let mut audit_logging = None;
                 let (mut tags, mut version, mut severity) = (Vec::new(), None, None);
                 let mut compiled_actions = Vec::new();
+                let mut chain = false;
                 for entry in parsed {
                     let action = entry.name;
                     let raw_value = entry.argument;
@@ -452,6 +453,8 @@ pub(super) fn compile(
                         compiled_actions.push(RuleAction::SetVar {
                             expression: normalized.into_bytes(),
                         });
+                    } else if action == "chain" {
+                        chain = true;
                     } else if action == "capture" {
                         compiled_actions.push(RuleAction::Capture);
                     } else {
@@ -664,7 +667,7 @@ pub(super) fn compile(
                 }
                 rules.push(Rule {
                     condition,
-                    chain: false,
+                    chain,
                     actions: if inherited.is_none() && compiled_actions.is_empty() && pass {
                         vec![RuleAction::Pass, RuleAction::Deny { status }]
                     } else {
