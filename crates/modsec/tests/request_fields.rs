@@ -1,4 +1,4 @@
-use modsec::{Argument, Header, Request};
+use modsec::{Argument, Engine, Header, Outcome, Request};
 
 #[test]
 fn request_fields_borrow_bytes_and_preserve_duplicates() {
@@ -295,6 +295,41 @@ fn phase_two_urlencoded_arguments_are_visible_to_rules() {
             rule_id: 7210
         }
     );
+}
+
+#[test]
+fn low_no_files_urlencoded_limit_is_transaction_local_and_prevents_phase_two_match() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRequestBodyAccess On\n",
+            "SecRequestBodyLimit 100\n",
+            "SecRequestBodyLimitAction Reject\n",
+            "SecRequestBodyNoFilesLimit 4\n",
+            "SecRule ARGS:fruit \"@streq pear\" \"id:98110,phase:2,deny,status:418\"\n",
+        ))
+        .unwrap();
+    let headers = [
+        Header {
+            name: b"Content-Type",
+            value: b"application/x-www-form-urlencoded",
+        },
+        Header {
+            name: b"Content-Length",
+            value: b"10",
+        },
+    ];
+    for _ in 0..2 {
+        let mut tx = rules.transaction(
+            Request::new("POST")
+                .with_headers(&headers)
+                .with_request_body(b"fruit=pear"),
+        );
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+        assert!(tx.messages().is_empty());
+        assert!(tx.request_body_decision().unwrap().exceeds_limit());
+    }
 }
 
 #[test]
