@@ -693,6 +693,27 @@ mod tests {
     }
 
     #[test]
+    fn live_setvar_fixture_proves_reference_probe_and_candidate_bytes_align() {
+        // Captured from independent processes: ModSecurity exposes TX values
+        // as strings while the candidate exposes byte vectors, and the
+        // adapters attach those values to different phase-boundary schemas.
+        let evidence: Value =
+            serde_json::from_str(include_str!("../evidence/tx-setvar-schema-live.json")).unwrap();
+        let actual = &evidence["actual_raw"];
+        let reference = &evidence["reference_raw"];
+        assert_eq!(comparable_view(actual), comparable_view(reference));
+        let view = comparable_view(actual);
+        let probes = view["transactions"][0]["probes"].as_array().unwrap();
+        let setvar_phase = probes
+            .iter()
+            .find(|probe| probe["phase"] == "RequestHeaders")
+            .unwrap();
+        assert_eq!(setvar_phase["name"], "TX:key");
+        assert_eq!(setvar_phase["available"], true);
+        assert_eq!(setvar_phase["value"], json!([118, 97, 108, 117, 101]));
+    }
+
+    #[test]
     fn observed_probe_and_rejection_differences_are_not_downgraded() {
         let reference = json!({"load":"accept","reason":"","transactions":[{
             "returns":[1],"logs":[],"probes":[{"phase":"Uri","values":[
