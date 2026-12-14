@@ -297,6 +297,7 @@ pub struct RuleSet {
     response_body_access: bool,
     response_body_mime_types: Vec<String>,
     response_body_mime_filter_enabled: bool,
+    request_body_policy: request_body::BodyPolicy,
 }
 impl RuleSet {
     /// Return effective `SecComponentSignature` values in source order.
@@ -370,6 +371,9 @@ impl Engine {
         let mut response_body_access = false;
         let mut response_body_mime_types = Vec::new();
         let mut response_body_mime_filter_enabled = false;
+        let mut request_body_access = request_body::BodyAccess::On;
+        let mut request_body_limit = 13_107_200usize;
+        let mut request_body_action = request_body::BodyLimitAction::Reject;
         for logical in source_map.logical_lines() {
             let original_text = logical.text();
             let normalized_text;
@@ -401,6 +405,38 @@ impl Engine {
             }
             if let Ok(directive) = statement::parse_directive(text) {
                 match directive.name {
+                    "SecRequestBodyAccess" => {
+                        request_body_access = match directive.body.trim() {
+                            "On" => request_body::BodyAccess::On,
+                            "Off" => request_body::BodyAccess::Off,
+                            _ => {
+                                return Err(LoadError::new(
+                                    line,
+                                    "invalid SecRequestBodyAccess value",
+                                ));
+                            }
+                        };
+                        continue;
+                    }
+                    "SecRequestBodyLimit" => {
+                        request_body_limit = directive.body.trim().parse().map_err(|_| {
+                            LoadError::new(line, "invalid SecRequestBodyLimit value")
+                        })?;
+                        continue;
+                    }
+                    "SecRequestBodyLimitAction" => {
+                        request_body_action = match directive.body.trim() {
+                            "Reject" => request_body::BodyLimitAction::Reject,
+                            "ProcessPartial" => request_body::BodyLimitAction::ProcessPartial,
+                            _ => {
+                                return Err(LoadError::new(
+                                    line,
+                                    "unsupported SecRequestBodyLimitAction value",
+                                ));
+                            }
+                        };
+                        continue;
+                    }
                     "SecResponseBodyAccess" => {
                         response_body_access = match directive.body.trim() {
                             "On" => true,
@@ -514,6 +550,11 @@ impl Engine {
         }
 
         let (mode, rules, component_signatures) = compile::compile(statements)?;
+        let body_mode = match mode {
+            RuleEngineMode::On => request_body::EngineMode::On,
+            RuleEngineMode::Off => request_body::EngineMode::Off,
+            RuleEngineMode::DetectionOnly => request_body::EngineMode::DetectionOnly,
+        };
         Ok(RuleSet {
             mode,
             rules,
@@ -522,6 +563,12 @@ impl Engine {
             response_body_access,
             response_body_mime_types,
             response_body_mime_filter_enabled,
+            request_body_policy: request_body::BodyPolicy {
+                access: request_body_access,
+                limit: request_body_limit,
+                action: request_body_action,
+                engine: body_mode,
+            },
         })
     }
 
@@ -730,6 +777,14 @@ impl<'s, 'r> Transaction<'s, 'r> {
 
     /// Evaluate request-body phase rules once. Request data remains borrowed.
     pub fn process_request_body(&mut self) -> Result<Outcome, TransactionError> {
+        let decision = self
+            .ruleset
+            .request_body_policy
+            .inspect(self.request.request_body().unwrap_or_default());
+        if !decision.inspection_enabled() || decision.rejected() {
+            self.body_processed = true;
+            return Ok(Outcome::Continue);
+        }
         self.process_phase_once(2)
     }
 
