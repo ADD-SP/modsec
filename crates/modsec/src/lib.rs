@@ -286,6 +286,9 @@ impl RuleSet {
             request,
             processed: false,
             body_processed: false,
+            response_headers_processed: false,
+            response_body_processed: false,
+            logging_processed: false,
             processing_failed: false,
             ip_collection_key: None,
             state: state::TransactionState::default(),
@@ -441,6 +444,9 @@ pub struct Transaction<'s, 'r> {
     request: Request<'r>,
     processed: bool,
     body_processed: bool,
+    response_headers_processed: bool,
+    response_body_processed: bool,
+    logging_processed: bool,
     processing_failed: bool,
     ip_collection_key: Option<String>,
     /// Mutable TX variables owned by this transaction, never shared by rulesets.
@@ -606,7 +612,9 @@ impl<'s, 'r> Transaction<'s, 'r> {
     /// Evaluate phase-two rules once using the borrowed request data.
     pub fn process_request_body(&mut self) -> Result<Outcome, TransactionError> {
         if self.processing_failed {
-            return Err(TransactionError::State(state::StateError::PreviousExecutionFailed));
+            return Err(TransactionError::State(
+                state::StateError::PreviousExecutionFailed,
+            ));
         }
         if self.body_processed {
             return Ok(Outcome::Continue);
@@ -614,6 +622,57 @@ impl<'s, 'r> Transaction<'s, 'r> {
         self.body_processed = true;
         let evaluated = evaluate::request_headers(
             2,
+            self.ruleset.enabled,
+            &self.ruleset.rules,
+            self.request.method(),
+            &mut self.state,
+            &mut self.ip_collection_key,
+            &self.collections,
+        );
+        match evaluated {
+            Ok((outcome, messages)) => {
+                self.messages.extend(messages);
+                Ok(outcome)
+            }
+            Err(error) => {
+                self.processing_failed = true;
+                Err(error)
+            }
+        }
+    }
+
+    /// Evaluate phase-three response-header rules once.
+    pub fn process_response_headers(&mut self) -> Result<Outcome, TransactionError> {
+        self.process_phase_once(3)
+    }
+
+    /// Evaluate phase-four response-body rules once when response-body access is enabled.
+    pub fn process_response_body(&mut self) -> Result<Outcome, TransactionError> {
+        self.process_phase_once(4)
+    }
+
+    /// Evaluate phase-five logging rules once.
+    pub fn process_logging(&mut self) -> Result<Outcome, TransactionError> {
+        self.process_phase_once(5)
+    }
+
+    fn process_phase_once(&mut self, phase: u8) -> Result<Outcome, TransactionError> {
+        if self.processing_failed {
+            return Err(TransactionError::State(
+                state::StateError::PreviousExecutionFailed,
+            ));
+        }
+        let processed = match phase {
+            3 => &mut self.response_headers_processed,
+            4 => &mut self.response_body_processed,
+            _ => &mut self.logging_processed,
+        };
+        if *processed {
+            return Ok(Outcome::Continue);
+        }
+        *processed = true;
+        let evaluated = evaluate::request_headers(
+            phase,
             self.ruleset.enabled,
             &self.ruleset.rules,
             self.request.method(),
