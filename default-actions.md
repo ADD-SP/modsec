@@ -83,7 +83,7 @@ transform list at its position. Repeated `phase` actions are rejected.
 `log`/`nolog`、`auditlog`/`noauditlog` 以及按顺序排列的 `t:` 转换函数。
 语义降低会保留 `auditlog` 和 `noauditlog`，但规则消息会继承该审计决策并通过 `RuleMessage::audit_logging` 暴露；这只是审计决策，不会写入审计日志接收端。
 第二个带引号的参数可提供附加动作。默认中断选择不会隐式应用于每个匹配规则；无中断动作的规则可匹配并继续。显式规则级 `block` 才会采用适用默认值，继承 `pass` 不拒绝，继承 `deny` 使用默认状态码拒绝。这不代表实现了 ModSecurity 可配置的阻断评估器。窄范围 validator 与 block 的 oracle 证据及未决范围记录于 `verification/gaps/ACT-001.md`（待集成复验）。`SecDefaultAction` 中的 `block` 仍明确拒绝。遇到不支持的动作或格式错误时返回结构化错误。
-默认中断动作不会隐式应用于每个匹配规则：没有中断动作的规则可匹配并继续。显式规则级 `block` 才会采用适用默认值；继承的 `pass` 不拒绝，继承的 `deny` 使用默认状态码拒绝。显式规则级 `pass` 或 `deny` 保持覆盖语义。阶段 1 顶层规则编译器仍继承状态码、常规日志和审计决策；其他阶段尚未实现，
+显式规则级 `pass` 或 `deny` 保持覆盖语义；阶段 1 顶层规则编译器继承状态码、常规日志和审计决策。其他阶段尚未实现，
 阶段 2–5 默认值会被执行编译器明确拒绝。执行器尚不支持转换函数，故带继承转换的默认值也会明确拒绝，
 不会静默忽略。
 
