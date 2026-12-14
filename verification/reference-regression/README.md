@@ -151,14 +151,17 @@ JSON bytes are not represented as SecLang. It also records the upstream
 per-case config source `SecDebugLogLevel 9\n`, but does **not** apply it to the
 Rust engine. It does not reproduce fixture skip gates or other configuration.
 It executes only the supported method/URI/request-header phase-1 subset.
-Per-case expected assertions remain unevaluated; outcomes are not fixture
-matches or semantic coverage.
+Per-case expected assertions are retained individually. Only `expected.http_code`
+with a Rust `Outcome::Deny { status, .. }` is evaluated; that mapping records
+expected and actual status and a matched/mismatched disposition. All other
+assertions remain unevaluated; outcomes are not otherwise fixture matches or
+semantic coverage.
 
-Each expected assertion is emitted separately with `disposition`, an explicit
-`mapping` (currently `null`), and provenance for the original JSON expectation
-and the available public Rust observation. No assertion key is silently treated
-as mapped to a similarly named phase result. A non-object expectation is marked
-`not_comparable`. This is a mapping-gap inventory, not an assertion pass/fail.
+Each expected assertion is emitted separately with its disposition, explicit
+mapping, and provenance for the original JSON expectation and available public
+Rust observation. No assertion key is silently treated as mapped to a similarly
+named phase result. A non-object expectation is marked `not_comparable`. This is
+not full assertion coverage or native-runner parity.
 # Assertion comparison boundary
 
 For the narrow observable mapping currently supported, a fixture `expected.http_code` is compared only when the Rust public API reports `Outcome::Deny { status, .. }`; the row records expected and actual status and `matched`/`mismatched`. `Continue` does not imply HTTP 200: the public API has not supplied a response status, so that assertion remains `not_evaluated`. Debug/audit-log assertions and all other unmapped fields remain not evaluated. This is not native-runner parity or full fixture execution.
