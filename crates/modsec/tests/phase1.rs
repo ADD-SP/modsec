@@ -332,3 +332,22 @@ fn public_engine_preserves_empty_and_missing_tx_distinction_for_lookup() {
     assert_eq!(tx.tx_get("empty").unwrap(), Some(b"".as_slice()));
     assert_eq!(tx.tx_get("missing").unwrap(), None);
 }
+
+#[test]
+fn public_engine_numeric_operator_accepts_leading_vertical_tab() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            r#"SecRule REQUEST_METHOD "@gt 1" "id:3004,phase:1,deny""#,
+            "\n"
+        ))
+        .unwrap();
+    let mut tx = rules.transaction(Request::with_uri(b"\x0b2", b"/"));
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 3004
+        }
+    );
+}
