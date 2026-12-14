@@ -407,7 +407,10 @@ fn native_audit_sections(text: &str) -> std::collections::BTreeMap<char, String>
 /// raw evidence; the candidate API exposes success/error rather than integers.
 /// Logs and interventions are compared when present on both sides.
 fn comparable_view(value: &Value) -> Result<Value, String> {
-    let explicit_phase_schema = value.get("phase_schema").and_then(Value::as_u64) == Some(2);
+    // Preserve protocol identity in the semantic view as well as validating it
+    // at ingress. Never let an unknown schema silently take the legacy path.
+    let phase_schema = value.get("phase_schema");
+    let explicit_phase_schema = phase_schema.and_then(Value::as_u64) == Some(2);
     // Neither adapter executes transactions after rule rejection: the C++
     // adapter reports an error placeholder for every supplied transaction,
     // whereas the Rust adapter returns an empty list. Those placeholders are
@@ -586,12 +589,16 @@ fn comparable_view(value: &Value) -> Result<Value, String> {
                 "audit_error":if audit_enabled {tx.get("audit_error").cloned().unwrap_or(Value::Null)} else {Value::Null}}))
         })
         .collect::<Result<Vec<_>, _>>()?;
-    Ok(json!({
+    let mut projected = json!({
         "load": value.get("load"),
         "reason": value.get("reason"),
         "audit_enabled": value.get("audit_enabled"),
         "transactions": transactions,
-    }))
+    });
+    if let Some(schema) = phase_schema {
+        projected["phase_schema"] = schema.clone();
+    }
+    Ok(projected)
 }
 
 fn validate_probe_values(values: &[Value], expected: &[&str], path: &str) -> Result<(), String> {
@@ -646,6 +653,9 @@ fn validate_observation(value: &Value, case: &Case) -> Result<(), String> {
     }
     if !value.get("reason").is_some_and(Value::is_string) {
         return Err("observation has no string load reason".into());
+    }
+    if value.get("phase_schema").and_then(Value::as_u64) != Some(2) {
+        return Err("observation has unsupported or missing phase_schema (expected 2)".into());
     }
     if !value.get("transactions").is_some_and(Value::is_array) {
         return Err("observation has no transaction outcomes array".into());
@@ -707,17 +717,24 @@ fn validate_observation(value: &Value, case: &Case) -> Result<(), String> {
                         "transactions[{i}].phases[{j}] has invalid result/error"
                     ));
                 }
-                let samples = phase
-                    .get("probes")
-                    .and_then(Value::as_array)
-                    .ok_or_else(|| {
-                        format!("transactions[{i}].phases[{j}].probes must be an array")
-                    })?;
-                validate_probe_values(
-                    samples,
-                    &expected_probes,
-                    &format!("transactions[{i}].phases[{j}].probes"),
-                )?;
+                match phase.get("probes") {
+                    Some(Value::Array(samples)) => validate_probe_values(
+                        samples,
+                        &expected_probes,
+                        &format!("transactions[{i}].phases[{j}].probes"),
+                    )?,
+                    Some(_) => {
+                        return Err(format!(
+                            "transactions[{i}].phases[{j}].probes must be an array"
+                        ));
+                    }
+                    None if ok => {
+                        return Err(format!(
+                            "transactions[{i}].phases[{j}].probes must be an array on success"
+                        ));
+                    }
+                    None => (),
+                }
             }
             phases
                 .iter()
@@ -747,32 +764,37 @@ fn validate_observation(value: &Value, case: &Case) -> Result<(), String> {
                 }
                 names.push(phase_names[j].to_owned());
             }
-            let samples = tx
-                .get("probes")
-                .and_then(Value::as_array)
-                .ok_or_else(|| format!("transactions[{i}].probes must be an array"))?;
-            if samples.len() != names.len() {
-                return Err(format!(
-                    "transactions[{i}].probes must cover every returned phase"
-                ));
-            }
-            for (j, sample) in samples.iter().enumerate() {
-                if sample.get("phase").and_then(Value::as_str) != Some(names[j].as_str()) {
+            if let Some(samples) = tx.get("probes").and_then(Value::as_array) {
+                if samples.len() != names.len() {
                     return Err(format!(
-                        "transactions[{i}].probes[{j}] phase identity mismatch"
+                        "transactions[{i}].probes must cover every returned phase"
                     ));
                 }
-                let values = sample
-                    .get("values")
-                    .and_then(Value::as_array)
-                    .ok_or_else(|| {
-                        format!("transactions[{i}].probes[{j}].values must be an array")
-                    })?;
-                validate_probe_values(
-                    values,
-                    &expected_probes,
-                    &format!("transactions[{i}].probes[{j}].values"),
-                )?;
+                for (j, sample) in samples.iter().enumerate() {
+                    if sample.get("phase").and_then(Value::as_str) != Some(names[j].as_str()) {
+                        return Err(format!(
+                            "transactions[{i}].probes[{j}] phase identity mismatch"
+                        ));
+                    }
+                    let values =
+                        sample
+                            .get("values")
+                            .and_then(Value::as_array)
+                            .ok_or_else(|| {
+                                format!("transactions[{i}].probes[{j}].values must be an array")
+                            })?;
+                    validate_probe_values(
+                        values,
+                        &expected_probes,
+                        &format!("transactions[{i}].probes[{j}].values"),
+                    )?;
+                }
+            } else if tx.get("probes").is_some() {
+                return Err(format!("transactions[{i}].probes must be an array"));
+            } else if returns.iter().any(|ret| ret.as_i64() == Some(1)) {
+                return Err(format!(
+                    "transactions[{i}].probes must be an array for successful phases"
+                ));
             }
             names
         };
@@ -790,6 +812,20 @@ fn validate_observation(value: &Value, case: &Case) -> Result<(), String> {
             ));
         }
         for (j, log) in tx["logs"].as_array().unwrap().iter().enumerate() {
+            // Candidate callback schema supplies rule/message/disruptive;
+            // reference callback schema supplies rule_id/message/phase/disruptive.
+            // Required metadata cannot disappear into null during projection.
+            let rule_key = if candidate_schema { "rule" } else { "rule_id" };
+            if !log
+                .get(rule_key)
+                .is_some_and(|v| v.is_string() || v.as_i64().is_some())
+                || !log.get("disruptive").is_some_and(Value::is_boolean)
+                || (!candidate_schema && !log.get("phase").is_some_and(|v| v.as_i64().is_some()))
+            {
+                return Err(format!(
+                    "transactions[{i}].logs[{j}] is missing required {rule_key}/phase/disruptive metadata"
+                ));
+            }
             for field in ["rule_id", "rule"] {
                 if let Some(v) = log.get(field)
                     && !(v.is_string() || v.as_i64().is_some())
@@ -1827,6 +1863,68 @@ mod tests {
     }
 
     #[test]
+    fn phase_schema_and_log_metadata_are_mandatory_and_error_phases_are_runtime_results() {
+        let case = decode_case(
+            r#"{"v":1,"id":"contract","rules":"","transactions":[{}],"probes":["TX:x"]}"#,
+        )
+        .unwrap();
+        let base = json!({"load":"accept","reason":"","phase_schema":2,"audit_enabled":false,
+            "transactions":[{"transaction_id":"slate-tx-0","phases":[
+                {"phase":"Connection","result":"ok","probes":[{"name":"TX:x","available":false,"value":null}]}
+            ],"logs":[],"intervention":null,"audit":null,"audit_error":"disabled"}]});
+        assert!(validate_observation(&base, &case).is_ok());
+        for schema in [None, Some(json!(1)), Some(json!("2"))] {
+            let mut malformed = base.clone();
+            if let Some(schema) = schema {
+                malformed["phase_schema"] = schema;
+            } else {
+                malformed.as_object_mut().unwrap().remove("phase_schema");
+            }
+            assert!(validate_observation(&malformed, &case).is_err());
+        }
+
+        let mut no_rule = base.clone();
+        no_rule["transactions"][0]["logs"] = json!([{"message":"m","disruptive":false}]);
+        assert!(validate_observation(&no_rule, &case).is_err());
+        let mut no_disruptive = base.clone();
+        no_disruptive["transactions"][0]["logs"] = json!([{"rule":"7","message":"m"}]);
+        assert!(validate_observation(&no_disruptive, &case).is_err());
+
+        // A phase execution error is a valid runtime observation even when no
+        // probes could be sampled; success still requires the requested probe.
+        let mut runtime_error = base.clone();
+        runtime_error["transactions"][0]["phases"] = json!([
+            {"phase":"Connection","error":"synthetic processing failure"}
+        ]);
+        assert!(validate_observation(&runtime_error, &case).is_ok());
+        let view = comparable_view(&runtime_error).unwrap();
+        assert_eq!(view["transactions"][0]["phases"][0]["result"], "error");
+        assert!(
+            view["transactions"][0]["probes"]
+                .as_array()
+                .unwrap()
+                .is_empty()
+        );
+        runtime_error["transactions"][0]["phases"][0]["probes"] = json!("malformed");
+        assert!(validate_observation(&runtime_error, &case).is_err());
+        let mut successful_missing_probe = base;
+        successful_missing_probe["transactions"][0]["phases"][0]
+            .as_object_mut()
+            .unwrap()
+            .remove("probes");
+        assert!(validate_observation(&successful_missing_probe, &case).is_err());
+
+        let reference_runtime_error = json!({"load":"accept","reason":"","phase_schema":2,"audit_enabled":false,
+            "transactions":[{"transaction_id":"slate-tx-0","returns":[-1],"phase_ids":["Connection"],
+                "logs":[],"intervention":null,"audit":null}]});
+        assert!(validate_observation(&reference_runtime_error, &case).is_ok());
+        let reference_success_missing_probe = json!({"load":"accept","reason":"","phase_schema":2,"audit_enabled":false,
+            "transactions":[{"transaction_id":"slate-tx-0","returns":[1],"phase_ids":["Connection"],
+                "logs":[],"intervention":null,"audit":null}]});
+        assert!(validate_observation(&reference_success_missing_probe, &case).is_err());
+    }
+
+    #[test]
     fn transaction_identity_is_required_and_bound_to_input_order() {
         let case = decode_case(r#"{"v":1,"id":"ids","rules":"","transactions":[{},{}]}"#).unwrap();
         let observation = |ids: [&str; 2]| {
@@ -2214,7 +2312,7 @@ for line in sys.stdin:
  e=json.loads(line); case=e['case']
  if cached is None: cached=e['dispatch_id']
  # Both responses are valid rejection observations with identical cardinality.
- out={'dispatch_id':cached,'load':'reject','reason':'synthetic rejection','audit_enabled':False,'transactions':[]}
+ out={'dispatch_id':cached,'load':'reject','reason':'synthetic rejection','phase_schema':2,'audit_enabled':False,'transactions':[]}
  print(json.dumps(out),flush=True)
 "#;
         let mut adapter = Adapter::start(&["python3".into(), "-c".into(), script.into()]).unwrap();
