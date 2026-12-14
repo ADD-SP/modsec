@@ -106,3 +106,72 @@ fn whole_request_count_target_interacts_with_live_tx_numeric_operand() {
         }
     );
 }
+
+#[test]
+fn query_only_request_count_expands_live_tx_threshold() {
+    let rules = Engine
+        .load(
+            "SecRuleEngine On\nSecAction \"id:913040,phase:1,setvar:TX.limit=2,pass,nolog\"\nSecRule &ARGS \"@eq %{TX.limit}\" \"id:913041,phase:1,deny,status:451\"\n",
+        )
+        .unwrap();
+
+    let mut positive = rules.transaction(Request::with_uri(b"GET", b"/x?fruit=pear&color=blue"));
+    assert_eq!(
+        positive.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 451,
+            rule_id: 913041
+        }
+    );
+    let mut negative = rules.transaction(Request::with_uri(b"GET", b"/x?fruit=pear"));
+    assert_eq!(
+        negative.process_request_headers().unwrap(),
+        Outcome::Continue
+    );
+
+    let negative_rule = Engine
+        .load(
+            "SecRuleEngine On\nSecAction \"id:913045,phase:1,setvar:TX.limit=2,pass,nolog\"\nSecRule &ARGS \"!@eq %{TX.limit}\" \"id:913046,phase:1,deny,status:454\"\n",
+        )
+        .unwrap();
+    let mut negated_positive =
+        negative_rule.transaction(Request::with_uri(b"GET", b"/x?fruit=pear"));
+    assert_eq!(
+        negated_positive.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 454,
+            rule_id: 913046
+        }
+    );
+    let mut negated_negative =
+        negative_rule.transaction(Request::with_uri(b"GET", b"/x?fruit=pear&color=blue"));
+    assert_eq!(
+        negated_negative.process_request_headers().unwrap(),
+        Outcome::Continue
+    );
+
+    // Static numeric and TX-value controls exercise the same query input and
+    // prove the initialization action is visible independently of count RHS.
+    let control = Engine
+        .load(
+            "SecRuleEngine On\nSecAction \"id:913042,phase:1,setvar:TX.limit=2,pass,nolog\"\nSecRule &ARGS \"@eq 2\" \"id:913043,phase:1,deny,status:452\"\nSecRule TX:limit \"@streq 2\" \"id:913044,phase:1,deny,status:453\"\n",
+        )
+        .unwrap();
+    let mut static_count =
+        control.transaction(Request::with_uri(b"GET", b"/x?fruit=pear&color=blue"));
+    assert_eq!(
+        static_count.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 452,
+            rule_id: 913043
+        }
+    );
+    let mut initialized = control.transaction(Request::with_uri(b"GET", b"/x?fruit=pear"));
+    assert_eq!(
+        initialized.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 453,
+            rule_id: 913044
+        }
+    );
+}
