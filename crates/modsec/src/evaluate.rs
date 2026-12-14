@@ -31,6 +31,7 @@ pub(super) fn request_headers(
     removed_rule_tags: &mut Vec<String>,
     removed_rule_ids: &mut Vec<crate::RuleIdRemoval>,
     ip_collection_key: &mut Option<String>,
+    request_body_processor: &mut String,
     collections: &CollectionStore,
 ) -> Result<(Outcome, Vec<crate::RuleMessage>), TransactionError> {
     let EvaluationStage { phase, mode } = stage;
