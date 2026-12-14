@@ -51,6 +51,9 @@ fn run(v: &Value) -> Value {
         let mut samples=Vec::new();
         let mut phase_ids=Vec::new();
         let mut interrupted=false;
+        // Keep host-delivered interventions: take_intervention clears the pending
+        // slot but records delivery for the audit's is_interrupted field.
+        let mut delivered_intervention: Option<modsec::runtime::Intervention> = None;
         for (index,phase) in [Phase::Connection,Phase::Uri,Phase::RequestHeaders,Phase::RequestBody,Phase::ResponseHeaders,Phase::ResponseBody,Phase::Logging].into_iter().enumerate() {
             // Logging is the host's final lifecycle callback even after a
             // disruptive result; no other later phase is invoked.
@@ -69,11 +72,14 @@ fn run(v: &Value) -> Value {
             }
             // A connector observes the intervention after each phase and must not
             // invoke later phases once the host has been told to stop.
-            if t.intervention().is_some() && phase != Phase::Logging { interrupted=true; }
+            if let Some(proposal) = t.take_intervention() {
+                delivered_intervention = Some(proposal);
+                interrupted = true;
+            }
         }
         let state=t.state();
         let logs:Vec<_>=state.logs.iter().map(|l|json!({"rule":l.id.as_deref().map(String::from_utf8_lossy).map(|s|s.into_owned()),"message":String::from_utf8_lossy(&l.message),"data":l.data.as_deref().map(String::from_utf8_lossy).map(|s|s.into_owned()),"tags":l.tags.iter().map(|x|String::from_utf8_lossy(x).into_owned()).collect::<Vec<_>>()})).collect();
-        let raw_intervention=match t.intervention() {Some(modsec::runtime::Intervention::Deny(s))=>json!({"kind":"deny","status":s}),Some(modsec::runtime::Intervention::Redirect(u))=>json!({"kind":"redirect","url":String::from_utf8_lossy(u)}),None=>Value::Null};
+        let raw_intervention=match delivered_intervention.as_ref().or_else(|| t.intervention()) {Some(modsec::runtime::Intervention::Deny(s))=>json!({"kind":"deny","status":s}),Some(modsec::runtime::Intervention::Redirect(u))=>json!({"kind":"redirect","url":String::from_utf8_lossy(u)}),None=>Value::Null};
         let intervention=state.status.map(|status|json!({"kind":raw_intervention["kind"],"status":status,"raw":raw_intervention})).unwrap_or(raw_intervention);
         let mut outcome=json!({"index":i,"returns":returns,"phase_ids":phase_ids,"intervention":intervention,"logs":logs,"probes":samples});
         // Preserve the engine's raw audit rendering separately from errors in
