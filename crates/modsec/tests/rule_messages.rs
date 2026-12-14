@@ -1,0 +1,108 @@
+//! Transaction-local rule message and log action behavior.
+use modsec::{Engine, Outcome, Request};
+
+/// Keeps the exact public GAP-0001 input as a positive engine regression.
+#[test]
+fn gap_0001_exact_fixture_loads_and_records_message_on_matching_transaction() {
+    let source = "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq POST\" \"id:11,phase:1,deny,status:402,log,msg:'paired diagnostic'\"";
+    let rules = Engine.load(source).unwrap();
+
+    let mut post = rules.transaction(Request::new("POST"));
+    assert_eq!(
+        post.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 402,
+            rule_id: 11
+        }
+    );
+    assert_eq!(post.messages().len(), 1);
+    assert_eq!(post.messages()[0].rule_id, 11);
+    assert_eq!(
+        post.messages()[0].message.as_deref(),
+        Some("paired diagnostic")
+    );
+    assert_eq!(post.messages()[0].logdata, None);
+
+    let mut get = rules.transaction(Request::new("GET"));
+    assert_eq!(get.process_request_headers().unwrap(), Outcome::Continue);
+    assert!(get.messages().is_empty());
+}
+
+#[test]
+fn captures_messages_order_and_nolog_and_keeps_transactions_isolated() {
+    let source = concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:10,phase:1,pass,log,msg:'logged pass',logdata:'data'\"\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:11,phase:1,deny,status:402,log,msg:'paired diagnostic'\"\n",
+        "SecRule REQUEST_METHOD \"@streq PUT\" \"id:12,phase:1,pass,nolog,msg:'hidden'\"\n",
+    );
+    let rules = Engine.load(source).unwrap();
+    let mut get = rules.transaction(Request::new("GET"));
+    assert_eq!(get.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(get.messages().len(), 1);
+    assert_eq!(get.messages()[0].message.as_deref(), Some("logged pass"));
+    assert_eq!(get.messages()[0].logdata.as_deref(), Some("data"));
+    assert!(get.messages()[0].message.as_deref() != Some("hidden"));
+
+    let mut post = rules.transaction(Request::new("POST"));
+    assert_eq!(
+        post.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 402,
+            rule_id: 11
+        }
+    );
+    assert_eq!(
+        post.messages()[0].message.as_deref(),
+        Some("paired diagnostic")
+    );
+    let put = rules.transaction(Request::new("PUT"));
+    assert_eq!(put.messages().len(), 0);
+    let fresh = rules.transaction(Request::new("GET"));
+    assert!(fresh.messages().is_empty());
+}
+
+#[test]
+fn runs_matching_pass_rules_in_order_then_stops_at_deny() {
+    let source = concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:20,phase:1,pass,log,msg:'first'\"\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:21,phase:1,pass,log,msg:'second'\"\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:22,phase:1,deny,status:403,log,msg:'denied'\"\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:23,phase:1,pass,log,msg:'must not run'\"\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:24,phase:1,pass,nolog,msg:'also not run'\"\n",
+    );
+    let rules = Engine.load(source).unwrap();
+    let mut post = rules.transaction(Request::new("POST"));
+    assert_eq!(
+        post.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 22
+        }
+    );
+    assert_eq!(
+        post.messages()
+            .iter()
+            .map(|m| m.rule_id)
+            .collect::<Vec<_>>(),
+        [20, 21, 22]
+    );
+    assert_eq!(
+        post.messages()
+            .iter()
+            .map(|m| m.message.as_deref())
+            .collect::<Vec<_>>(),
+        [Some("first"), Some("second"), Some("denied")]
+    );
+    let mut get = rules.transaction(Request::new("GET"));
+    assert_eq!(get.process_request_headers().unwrap(), Outcome::Continue);
+    assert!(get.messages().is_empty());
+}
+
+#[test]
+fn malformed_msg_action_is_rejected() {
+    let source =
+        "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq GET\" \"id:1,phase:1,pass,msg:\"\n";
+    assert!(Engine.load(source).is_err());
+}

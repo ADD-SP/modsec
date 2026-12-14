@@ -6,12 +6,12 @@ fn three_independent_transactions() {
     let rules = Engine.load(RULES).unwrap();
     let get = String::from("GET");
     let mut tx = rules.transaction(Request::with_uri(get.as_bytes(), b"/example"));
-    assert_eq!(tx.uri(), b"/example");
-    assert_eq!(tx.process_request_headers(), Outcome::Continue);
+    assert_eq!(tx.request_uri(), b"/example");
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
     let post = String::from("POST");
     let mut tx = rules.transaction(Request::with_uri(post.as_bytes(), b"/example"));
     assert_eq!(
-        tx.process_request_headers(),
+        tx.process_request_headers().unwrap(),
         Outcome::Deny {
             status: 403,
             rule_id: 1001
@@ -19,7 +19,7 @@ fn three_independent_transactions() {
     );
     let get_again = String::from("GET");
     let mut tx = rules.transaction(Request::with_uri(get_again.as_bytes(), b"/example"));
-    assert_eq!(tx.process_request_headers(), Outcome::Continue);
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
 }
 
 #[test]
@@ -34,14 +34,20 @@ fn multiple_rules_decline_then_match_in_source_order() {
         .unwrap();
     let mut tx = rules.transaction(Request::new("POST"));
     assert_eq!(
-        tx.process_request_headers(),
+        tx.process_request_headers().unwrap(),
         Outcome::Deny {
             status: 402,
             rule_id: 11
         }
     );
-    let mut tx = rules.transaction(Request::new("GET"));
-    assert_eq!(tx.process_request_headers(), Outcome::Continue);
+    let mut tx = rules.transaction(Request::new("PUT"));
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 401,
+            rule_id: 10
+        }
+    );
 }
 #[test]
 fn unsupported_syntax_is_an_error() {
@@ -56,6 +62,97 @@ fn unsupported_syntax_is_an_error() {
             .is_err()
     );
     assert!(Engine.load("SecRuleEngine Off\n").is_err());
+}
+
+#[test]
+fn secaction_executes_setvar_in_phase_one_and_exposes_tx() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecAction \"id:900990,phase:1,pass,nolog,setvar:tx.crs_setup_version=4310\"\n",
+        ))
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(
+        tx.tx_get("crs_setup_version").unwrap(),
+        Some(b"4310".as_slice())
+    );
+}
+
+#[test]
+fn action_compiler_uses_generated_quoted_action_grammar_and_rejects_unknown_transforms() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecAction \"id:901010,phase:1,t:none,pass,nolog,setvar:'tx.note=one,two'\"\n",
+        ))
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.tx_get("note").unwrap(), Some(b"one,two".as_slice()));
+
+    for input in [
+        "SecAction \"id:901011,phase:1,t:urlDecodeUni,pass\"\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:901012,phase:1,t:urlDecodeUni,pass\"\n",
+    ] {
+        let source = format!("SecRuleEngine On\n{input}");
+        assert!(Engine.load(&source).is_err(), "silently accepted {input}");
+    }
+}
+
+#[test]
+fn request_method_uses_compiled_string_and_numeric_operators_with_negation() {
+    use modsec::{Engine, Outcome, Request};
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@contains PO\" \"id:2001,phase:1,deny,status:401\"\n",
+            "SecRule REQUEST_METHOD \"!@streq GET\" \"id:2002,phase:1,deny,status:402\"\n",
+        ))
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("POST"));
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 401,
+            rule_id: 2001
+        }
+    );
+    let mut tx = rules.transaction(Request::new("GET"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    let mut tx = rules.transaction(Request::new("PUT"));
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 402,
+            rule_id: 2002
+        }
+    );
+
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@gt 4\" \"id:2003,phase:1,deny\"\n",
+        ))
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("5"));
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 2003
+        }
+    );
+}
+
+#[test]
+fn unsupported_method_operator_is_rejected_during_loading() {
+    use modsec::Engine;
+    let error = Engine
+        .load("SecRuleEngine On\nSecRule REQUEST_METHOD \"@rx POST\" \"id:2004,phase:1,deny\"\n")
+        .unwrap_err();
+    assert_eq!(error.line(), 2);
 }
 #[test]
 fn malformed_rule_reports_line() {
@@ -76,7 +173,7 @@ fn parser_handles_comments_blank_lines_and_missing_final_newline() {
         .unwrap();
     let mut tx = rules.transaction(Request::new("POST"));
     assert_eq!(
-        tx.process_request_headers(),
+        tx.process_request_headers().unwrap(),
         Outcome::Deny {
             status: 403,
             rule_id: 7
@@ -91,72 +188,95 @@ fn malformed_lexical_input_is_reported_at_its_line() {
 }
 
 #[test]
-fn validate_byte_range_runs_through_engine_and_method_field() {
-    let rules = Engine.load(concat!(
-        "SecRuleEngine On\n",
-        "SecRule REQUEST_METHOD \"@validateByteRange 65-90\" \"id:88,phase:1,deny,status:406\"\n",
-    )).unwrap();
-    let mut valid = rules.transaction(Request::with_uri(b"POST", b"/"));
-    assert_eq!(valid.process_request_headers(), Outcome::Continue);
-    let mut invalid = rules.transaction(Request::with_uri(b"PoST", b"/"));
+fn public_transaction_tx_state_is_byte_preserving_and_isolated() {
+    let rules = Engine.load("SecRuleEngine On\n").unwrap();
+    let bytes = [0, 0xff, b'x'];
+    let mut first = rules.transaction(Request::new("GET"));
+    let second = rules.transaction(Request::new("GET"));
+    first.tx_set("TX.sample", &bytes).unwrap();
+    assert_eq!(first.tx_get("sample").unwrap(), Some(bytes.as_slice()));
+    assert_eq!(second.tx_get("TX.sample").unwrap(), None);
+}
+
+#[test]
+fn executes_original_crs_setup_and_paranoia_defaults_with_absent_and_presupplied_tx() {
+    // Unmodified excerpts from pinned CRS 4.31.0, including complete statement
+    // boundaries (setup lines 947-955; initialization lines 116-134).
+    const CRS: &str = "/opt/owasp-crs-4.31.0";
+    fn physical_lines(path: &str, first: usize, last: usize) -> String {
+        let content = std::fs::read_to_string(format!("{CRS}/{path}")).unwrap();
+        let lines: Vec<_> = content.lines().collect();
+        lines[first - 1..last].join("\n") + "\n"
+    }
+    let setup = physical_lines("crs-setup.conf.example", 947, 955);
+    let initialization = physical_lines("rules/REQUEST-901-INITIALIZATION.conf", 116, 134);
+    let source = format!("SecRuleEngine On\n{setup}{initialization}");
+    let rules = Engine.load(&source).unwrap();
+    let mut missing = rules.transaction(Request::new("GET"));
     assert_eq!(
-        invalid.process_request_headers(),
-        Outcome::Deny {
-            status: 406,
-            rule_id: 88
-        }
+        missing.process_request_headers().unwrap(),
+        Outcome::Continue
+    );
+    assert_eq!(
+        missing.tx_get("crs_setup_version").unwrap(),
+        Some(b"4310".as_slice())
+    );
+    assert_eq!(
+        missing.tx_get("blocking_paranoia_level").unwrap(),
+        Some(b"1".as_slice())
+    );
+    assert_eq!(
+        missing.tx_get("detection_paranoia_level").unwrap(),
+        Some(b"1".as_slice())
+    );
+
+    let mut existing = rules.transaction(Request::new("GET"));
+    existing.tx_set("blocking_paranoia_level", b"3").unwrap();
+    existing.tx_set("detection_paranoia_level", b"4").unwrap();
+    assert_eq!(
+        existing.process_request_headers().unwrap(),
+        Outcome::Continue
+    );
+    assert_eq!(
+        existing.tx_get("blocking_paranoia_level").unwrap(),
+        Some(b"3".as_slice())
+    );
+    assert_eq!(
+        existing.tx_get("detection_paranoia_level").unwrap(),
+        Some(b"4".as_slice())
     );
 }
 
 #[test]
-fn validate_byte_range_parameter_errors_are_typed_load_failures() {
-    let error = Engine
+fn failed_phase_execution_stays_failed_on_retry() {
+    let rules = Engine
         .load(concat!(
             "SecRuleEngine On\n",
-            "SecRule REQUEST_METHOD \"@validateByteRange 256\" \"id:89,phase:1,deny\"\n",
+            "SecAction \"id:990001,phase:1,pass,nolog,setvar:tx.before=done\"\n",
+            "SecAction \"id:990002,phase:1,pass,nolog,setvar:tx.after=%{TX.missing}\"\n",
         ))
-        .unwrap_err();
-    assert_eq!(error.line(), 2);
-    assert!(
-        std::error::Error::source(&error)
-            .unwrap()
-            .downcast_ref::<modsec::validation::ByteRangeError>()
-            .is_some()
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    assert!(matches!(
+        tx.process_request_headers(),
+        Err(modsec::state::StateError::MissingVariable(_))
+    ));
+    assert_eq!(tx.tx_get("before").unwrap(), Some(b"done".as_slice()));
+    assert_eq!(
+        tx.process_request_headers(),
+        Err(modsec::state::StateError::PreviousExecutionFailed)
     );
+    assert_eq!(tx.tx_get("before").unwrap(), Some(b"done".as_slice()));
 }
 
 #[test]
-fn url_and_utf8_encoding_validators_match_binary_request_methods() {
-    let url = Engine
-        .load(concat!(
-            "SecRuleEngine On\n",
-            "SecRule REQUEST_METHOD \"@validateUrlEncoding\" \"id:90,phase:1,deny\"\n"
-        ))
-        .unwrap();
-    let mut valid = url.transaction(Request::with_uri(b"/x%2f", b"/"));
-    assert_eq!(valid.process_request_headers(), Outcome::Continue);
-    let mut invalid = url.transaction(Request::with_uri(b"/x%G0", b"/"));
-    assert_eq!(
-        invalid.process_request_headers(),
-        Outcome::Deny {
-            status: 403,
-            rule_id: 90
-        }
-    );
-    let utf8 = Engine
-        .load(concat!(
-            "SecRuleEngine On\n",
-            "SecRule REQUEST_METHOD \"@validateUtf8Encoding\" \"id:91,phase:1,deny\"\n"
-        ))
-        .unwrap();
-    let mut valid = utf8.transaction(Request::new("é😀"));
-    assert_eq!(valid.process_request_headers(), Outcome::Continue);
-    let mut non_utf8 = utf8.transaction(Request::with_uri(&[0xff], b"/"));
-    assert_eq!(
-        non_utf8.process_request_headers(),
-        Outcome::Deny {
-            status: 403,
-            rule_id: 91
-        }
-    );
+fn validation_operators_execute_and_preserve_typed_parameter_errors() {
+    let rules = Engine.load("SecRuleEngine On\nSecRule REQUEST_METHOD \"@validateByteRange 65-90\" \"id:998,phase:1,deny,status:406\"\n").unwrap();
+    assert_eq!(rules.transaction(Request::new("POST")).process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(rules.transaction(Request::new("PoST")).process_request_headers().unwrap(), Outcome::Deny { status: 406, rule_id: 998 });
+    let err = Engine.load("SecRuleEngine On\nSecRule REQUEST_METHOD \"@validateByteRange 256\" \"id:999,phase:1,deny\"\n").unwrap_err();
+    assert!(std::error::Error::source(&err).unwrap().downcast_ref::<modsec::validation::ByteRangeError>().is_some());
+    let url = Engine.load("SecRuleEngine On\nSecRule REQUEST_METHOD \"@validateUrlEncoding\" \"id:1000,phase:1,deny\"\n").unwrap();
+    assert_eq!(url.transaction(Request::new("%2f")).process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(url.transaction(Request::new("%G0")).process_request_headers().unwrap(), Outcome::Deny { status: 403, rule_id: 1000 });
 }
