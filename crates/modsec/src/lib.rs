@@ -103,6 +103,9 @@ pub enum RuleEngineMode {
 #[derive(Debug, Clone)]
 enum RuleCondition {
     Always,
+    Marker {
+        name: String,
+    },
     /// Apply a supported byte or numeric operator to the request method.
     MethodOperator {
         operator: MethodOperator,
@@ -114,6 +117,13 @@ enum RuleCondition {
         name: String,
         operator: NumericOperator,
         parameter: String,
+    },
+    /// Apply a byte or numeric operator to a present TX variable value.
+    TxValue {
+        name: String,
+        operator: MethodOperator,
+        parameter: String,
+        negated: bool,
     },
 }
 #[derive(Debug, Clone, Copy)]
@@ -128,9 +138,19 @@ enum RuleAction {
     /// Continue to the next action and rule.
     Pass,
     /// Stop request processing with the configured status.
-    Deny { status: u16 },
+    Deny {
+        status: u16,
+    },
     /// Apply a compiled TX setvar expression after a rule matches.
-    SetVar { expression: Vec<u8> },
+    SetVar {
+        expression: Vec<u8>,
+    },
+    Skip {
+        count: usize,
+    },
+    SkipAfter {
+        marker: String,
+    },
 }
 
 /// One immutable executable rule, retaining metadata and ordered semantics.
@@ -211,6 +231,26 @@ impl Engine {
                     .to_owned();
                 statements.push(compile::Statement::Engine { value, line });
                 continue;
+            }
+            if let Ok(directive) = statement::parse_directive(text) {
+                if directive.name.eq_ignore_ascii_case("SecMarker") {
+                    statements.push(compile::Statement::Marker {
+                        name: directive.body.trim().trim_matches(['"', '\'']).to_owned(),
+                        line,
+                    });
+                    continue;
+                }
+                if directive.name.eq_ignore_ascii_case("SecRuleEngine") {
+                    let value = directive
+                        .body
+                        .split('#')
+                        .next()
+                        .unwrap_or("")
+                        .trim()
+                        .to_owned();
+                    statements.push(compile::Statement::Engine { value, line });
+                    continue;
+                }
             }
             if let Ok(action) = statement::parse_action(text) {
                 statements.push(compile::Statement::Action {
