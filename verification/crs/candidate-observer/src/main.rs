@@ -18,6 +18,33 @@ fn octets(v: &Value) -> Option<Vec<u8>> {
             .collect::<Option<Vec<_>>>()?,
     )
 }
+/// Validate the complete public v1 transaction shape before the engine is called.
+fn validate_transaction(t: &Value, index: usize) -> Result<(), String> {
+    let fail = |field: &str| format!("transaction {index}: invalid or unsupported {field}");
+    if !t.is_object() { return Err(fail("object")); }
+    for key in ["client_ip", "server_ip", "method", "uri", "version", "protocol"] {
+        if t[key].as_str().is_none_or(str::is_empty) { return Err(fail(key)); }
+    }
+    if t["version"].as_str() != Some("1.1") || t["protocol"].as_str() != Some("http") {
+        return Err(fail("version/protocol"));
+    }
+    for key in ["request_body", "response_body"] {
+        if octets(&t[key]).is_none() { return Err(fail(key)); }
+    }
+    for key in ["request_headers", "response_headers"] {
+        let Some(headers) = t[key].as_array() else { return Err(fail(key)); };
+        for pair in headers {
+            let Some(pair) = pair.as_array() else { return Err(fail(key)); };
+            if pair.len() != 2 || octets(&pair[0]).is_none() || octets(&pair[1]).is_none() { return Err(fail(key)); }
+        }
+    }
+    for key in ["client_port", "server_port"] {
+        if t[key].as_u64().and_then(|n| u16::try_from(n).ok()).is_none() { return Err(fail(key)); }
+    }
+    if t["status"].as_u64().and_then(|n| u16::try_from(n).ok()).is_none() { return Err(fail("status")); }
+    if t["wait_ms"].as_u64().is_none() { return Err(fail("wait_ms")); }
+    Ok(())
+}
 fn run(v: Value, trusted: &str) -> Value {
     let id = v.get("id").cloned().unwrap_or(Value::Null);
     let result = (|| -> Result<Value, String> {
@@ -30,6 +57,9 @@ fn run(v: Value, trusted: &str) -> Value {
         let ts = v["transactions"].as_array().ok_or("transactions missing")?;
         if ts.is_empty() {
             return Err("empty transactions unsupported".into());
+        }
+        for (index, transaction) in ts.iter().enumerate() {
+            validate_transaction(transaction, index)?;
         }
         let engine =
             Engine::compile_source(0, trusted.as_bytes()).map_err(|e| format!("rejected: {e}"))?;
@@ -121,18 +151,14 @@ fn run(v: Value, trusted: &str) -> Value {
 fn main() -> ExitCode {
     let mut a = env::args_os().skip(1);
     let Some(path) = a.next() else {
-        eprintln!("usage: candidate-observer ENGINE_WORKSPACE TRUSTED_RULE_FILE");
+        eprintln!("usage: candidate-observer TRUSTED_RULE_FILE");
         return ExitCode::FAILURE;
     };
-    let Some(rules) = a.next() else {
-        eprintln!("trusted rule file required");
-        return ExitCode::FAILURE;
-    };
+    let rules = path;
     if a.next().is_some() {
+        eprintln!("unexpected argument");
         return ExitCode::FAILURE;
     }
-    let root = path;
-    let _ = root;
     let s = match fs::read_to_string(rules) {
         Ok(s) => s,
         Err(e) => {
@@ -160,5 +186,19 @@ mod tests {
         t.process_phase(Phase::RequestHeaders).unwrap();
         t.process_phase(Phase::Logging).unwrap();
         assert_eq!(t.state().server_logs().count(), 1);
+    }
+    #[test]
+    fn rejects_bad_required_fields_and_octet_ranges_before_execution() {
+        let good = json!({"client_ip":"127.0.0.1","server_ip":"127.0.0.1","method":"GET","uri":"/","version":"1.1","protocol":"http","request_body":[],"response_body":[],"request_headers":[],"response_headers":[],"client_port":80,"server_port":80,"status":200,"wait_ms":0});
+        assert!(validate_transaction(&good, 0).is_ok());
+        let mut bad = good.clone();
+        bad["status"] = json!(70000);
+        assert!(validate_transaction(&bad, 1).unwrap_err().contains("status"));
+        let mut bad = good.clone();
+        bad["request_body"] = json!([256]);
+        assert!(validate_transaction(&bad, 2).unwrap_err().contains("request_body"));
+        let mut bad = good;
+        bad["wait_ms"] = json!(-1);
+        assert!(validate_transaction(&bad, 3).unwrap_err().contains("wait_ms"));
     }
 }
