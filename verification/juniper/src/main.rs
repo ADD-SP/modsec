@@ -325,27 +325,33 @@ impl Derivation<'_> {
                 .join(",")
         };
         let prefix_len = self.alternative("actions_may_quoted_recursive", 3);
-        let mut action_nodes = Vec::with_capacity(prefix_len + 1);
+        let mut action_nodes = Vec::<String>::with_capacity(prefix_len + 1);
         for _ in 0..prefix_len {
-            action_nodes.push(match self.alternative("act_non_disruptive", 10) {
-                0 => "setvar:tx.juniper=+1",
-                1 => "setvar:tx.juniper=2",
-                2 => "expirevar:tx.juniper=60",
-                3 => "capture",
-                4 => "logdata:%{MATCHED_VAR}",
-                5 => "msg:'juniper derived'",
-                6 => "tag:'juniper-generated'",
-                7 => "severity:5",
-                8 => "log",
-                _ => "nolog",
+            action_nodes.push(match self.alternative("act_non_disruptive", 16) {
+                0 => format!("setvar:tx.juniper=+{}", self.rng.pick(9) + 1),
+                1 => "setvar:tx.juniper=2".to_string(),
+                2 => "expirevar:tx.juniper=60".to_string(),
+                3 => "capture".to_string(),
+                4 => "logdata:%{MATCHED_VAR}".to_string(),
+                5 => format!("msg:'juniper-{:08x}'", self.rng.next() as u32),
+                6 => "tag:'juniper-generated'".to_string(),
+                7 => "severity:5".to_string(),
+                8 => "log".to_string(),
+                9 => "nolog".to_string(),
+                10 => format!("rev:'r{}'", self.rng.pick(100) + 1),
+                11 => "ver:'3.0.17'".to_string(),
+                12 => format!("accuracy:'{}'", self.rng.pick(10) + 1),
+                13 => format!("maturity:'{}'", self.rng.pick(10) + 1),
+                14 => format!("setvar:tx.juniper=-{}", self.rng.pick(9) + 1),
+                _ => "setenv:juniper=synthetic".to_string(),
             });
         }
         action_nodes.push(match self.alternative("act_tail", 5) {
-            0 => "pass",
-            1 => "pass,log",
-            2 => "pass,nolog",
-            3 => "deny,status:403,log",
-            _ => "deny,status:406,log",
+            0 => "pass".to_string(),
+            1 => "pass,log".to_string(),
+            2 => "pass,nolog".to_string(),
+            3 => "deny,status:403,log".to_string(),
+            _ => "deny,status:406,log".to_string(),
         });
         let action = action_nodes.join(",");
         let quoting = self.alternative("variables_pre_process", 3);
@@ -854,7 +860,16 @@ mod tests {
                 .iter()
                 .any(|a| a.contains("setvar:") && a.contains("pass"))
         );
-        for required in ["tag:'juniper-generated'", "severity:5", "nolog"] {
+        for required in [
+            "tag:'juniper-generated'",
+            "severity:5",
+            "nolog",
+            "rev:'r",
+            "ver:'3.0.17'",
+            "accuracy:'",
+            "maturity:'",
+            "setenv:juniper=synthetic",
+        ] {
             assert!(
                 actions.iter().any(|a| a.contains(required)),
                 "unreached action node: {required}"

@@ -42,7 +42,7 @@ Combination 模式的 query 字面量包含每个用例独立生成的 64 位种
 
 针对新增字面量/正则 `DICT_ELEMENT` 选择器派生的专项检查使用 seed 7171、512 条 grammar 用例和未修改的 v3.0.17 公开加载器，512 条全部加载成功。选择器正则均与其匹配的主机输入键配对。此项仍仅是加载器证据。
 
-将动作序列改为由独立派生的动作节点组合后，seed 5522 在未修改的已安装 v3.0.17 RulesSet API 上得到：grammar、combination、foundation 各 256/256 接受；mutation 172 接受/84 拒绝。此结果仅检查加载解析/初始化，不代表动作效果验证。
+动作节点覆盖 TX 修改（算术值随用例变化）、过期时间、捕获、消息/logdata、tag/severity、log/nolog、rev/ver/accuracy/maturity 元数据及合成 setenv。递归派生保留动作顺序并以一个 pass/deny 动作收尾。可达性测试断言这些类别；当前 mutation/reference 样本由可复现脚本验证加载。尚未全面观察元数据/log/setenv 的宿主效果。
 
 递归组合转换节点后，seed 3344 生成每种模式 256 条并使用未修改的已安装参考加载器检查：grammar 256/256 接受，combination 256/256，foundation 256/256，mutation 172 接受/84 拒绝。此项仅采样加载初始化，不评估转换结果。
 
