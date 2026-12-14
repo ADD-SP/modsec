@@ -147,3 +147,36 @@ fn starter_setvar_precedes_terminal_setvar_only_after_full_match() {
         Some(b"starter-terminal".as_slice())
     );
 }
+
+#[test]
+fn multiple_chain_members_keep_starter_identity_and_ordered_actions() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:7013,phase:1,pass,setvar:TX.order=starter,chain\"\n",
+        "SecRule TX:MIDDLE \"@streq yes\" \"setvar:TX.order=%{TX.order}-middle,chain\"\n",
+        "SecRule TX:READY \"@streq yes\" \"setvar:TX.order=%{TX.order}-terminal,deny,status:455\"\n"
+    )).unwrap();
+
+    let mut partial = rules.transaction(Request::new("POST"));
+    partial.tx_set("MIDDLE", b"yes").unwrap();
+    assert_eq!(
+        partial.process_request_headers().unwrap(),
+        Outcome::Continue
+    );
+    assert_eq!(partial.tx_get("order").unwrap(), None);
+
+    let mut complete = rules.transaction(Request::new("POST"));
+    complete.tx_set("MIDDLE", b"yes").unwrap();
+    complete.tx_set("READY", b"yes").unwrap();
+    assert_eq!(
+        complete.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 455,
+            rule_id: 7013
+        }
+    );
+    assert_eq!(
+        complete.tx_get("order").unwrap(),
+        Some(b"starter-middle-terminal".as_slice())
+    );
+}

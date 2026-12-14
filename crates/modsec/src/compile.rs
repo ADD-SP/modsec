@@ -211,6 +211,19 @@ pub(super) fn compile(
                     }
                 }
                 if chain {
+                    // A later `chain` member extends the original group; its
+                    // metadata and identity remain those of the first member.
+                    if pending_chain_id.is_some() {
+                        if deny || pass {
+                            return Err(LoadError::new(
+                                line,
+                                "disruptive actions are only valid on a chain starter",
+                            ));
+                        }
+                        pending_chain.push(condition);
+                        pending_chain_actions.append(&mut compiled_actions);
+                        continue;
+                    }
                     let starter_id = id.ok_or_else(|| LoadError::new(line, "missing id"))?;
                     if starter_id == 0 || !ids.insert(starter_id) {
                         return Err(LoadError::new(line, "invalid or duplicate rule id"));
