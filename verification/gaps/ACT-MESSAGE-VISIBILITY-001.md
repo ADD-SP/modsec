@@ -1,37 +1,52 @@
 # ACT-MESSAGE-VISIBILITY-001 — SecAction tags without `msg`
 
-- **Class/status:** semantic difference; implementation corrected, permanent regression present; independent confirmation pending.
-- **Scope:** host-visible transaction `RuleMessage` records for matching SecActions; this is not a claim about backend logging output.
-- **First observed:** Rust SHA `2b2721a6f70a06dc3c16d9ffc634994ce9eb57a6` (paired public report in PR #133 discussion comment [7709846685](https://github.com/ADD-SP/modsec/pull/133#issuecomment-7709846685)); diagnosis used the report's three independent synthetic fruit-tag transactions.
+- **Class/status:** semantic difference; corrected in PR #141; permanent regression present; independent confirmation of the fix pending.
+- **Scope:** host-visible transaction message records for unconditional SecActions. Does not assert parity for backend logger callbacks/stderr.
+- **First observed:** Rust SHA `2b2721a6f70a06dc3c16d9ffc634994ce9eb57a6`; public #133 observation [comment 7709846685](https://github.com/ADD-SP/modsec/pull/133#issuecomment-7709846685), original paired report artifact `9eb316b0-1286-4682-9e39-3cabde65d1c7` (SHA-256 `c5c228fad09ba4557b1cce50f9ef9f66d4f88151fc30bd3ba554d9d7891740aa`).
 
-## Paired observation
+## Original reproducer and paired observations
 
-The report states local, unmodified ModSecurity v3.0.17 was queried through its public C++ API. Each transaction used `GET /` and a tag-only SecAction (id 9003, default fruit tag). Native `Transaction::m_rulesMessages` contained no record; Rust `Transaction::messages()` contained one (`msg=None`, default tag). The other two rules in each transaction, explicit `log` + message and explicit `nolog` + message, agreed: explicit-log message visible, nolog message omitted; rule with message and default logging visible. Both returned Continue. Counts were native 2 versus Rust 3. This distinguishes public transaction records from diagnostic stderr: stderr is not evidence of a host-visible record.
+The report's complete shared rules were:
 
-The report gives the following native replay command, using installed pkg-config ModSecurity 3.0.17 and no source/library patch, custom sink, or external traffic:
-
-```sh
-c++ -std=c++17 /tmp/secaction.cpp $(pkg-config --cflags --libs modsecurity) -o /tmp/secaction && /tmp/secaction
+```apache
+SecRuleEngine On
+SecAction "id:9001,phase:1,pass,log,msg:'logged label',tag:'alpha',tag:'beta'"
+SecAction "id:9002,phase:1,pass,nolog,msg:'hidden label',tag:'hidden'"
+SecAction "id:9003,phase:1,pass,tag:'default tag'"
+SecAction "id:9004,phase:1,pass,msg:'default string label'"
 ```
 
-Original harness and raw output were reported as artifacts `9eb316b0-1286-4682-9e39-3cabde65d1c7` (T-147 report). They are not currently accessible from this task's artifact store; exact original rule text and raw transcript therefore cannot be independently transcribed here. Preserve that limitation rather than infer them from stderr. Original reported scope is three synthetic independent transactions only, not general compatibility.
+Each side loaded these rules once, reused the ruleset for three independent transactions in order `GET /probe`, `POST /probe`, `GET /probe`, and processed request headers. Native used `Transaction::processURI("/probe", method, "1.1")` then `processRequestHeaders()`; Rust used `RuleSet::transaction(Request::with_uri(...))` then `process_request_headers()`. All six transactions continued. Native `RulesSet::load` returned 4. On **each** transaction native `m_rulesMessages` was exactly two ordered records (9001, 9004); Rust `Transaction::messages()` was three ordered records (9001, 9003, 9004). Native's 9001 record had message `logged label`, tags `alpha,beta`; its 9004 record had `default string label`, no tags. Rust exposed matching message/tag values plus the extra 9003 record (`msg=None`, tag `default tag`). Both omitted 9002 (`nolog`). Therefore tags alone, not default/explicit logging or general tag visibility, caused the extra host-visible Rust record. Empty `msg` was not part of this original case.
 
-## Minimal distinguishing case and correction
+Recorded invocations (from the report):
+
+```sh
+# Rust consumer, from /tmp/study/rust
+cargo run --locked --offline
+# C++ consumer, linked against installed pkg-config ModSecurity
+g++ -std=c++17 $(pkg-config --cflags modsecurity) /tmp/study/cpp_consumer.cpp -o /tmp/study/cpp_consumer $(pkg-config --libs modsecurity) && /tmp/study/cpp_consumer
+```
+
+Environment: pkg-config ModSecurity 3.0.17; official source archive SHA-256 `f283b33d5c21130fd3a15c84a93a1abe12bd1949edaf44288b12af571b671a50`; Rust checkout SHA above. The report states no library/source patch, custom sink, or external request. The raw output records per-transaction counts `Rust=3`, `C++=2`, outcomes `Continue`/header return 1, and ordered records as above. Native stderr separately contained “Server log callback is not set” plus warnings for its two actual records; that stderr is **not** used to infer the transaction list. Native `m_rulesMessages` is the public observation used by the report. Nondeterministic unique IDs and stderr warnings were not compared. The report's source/output artifacts were `9eb316b0-1286-4682-9e39-3cabde65d1c7` and `7c16417b-a07f-4cd1-ba07-1071e8410239`; exact source artifact is no longer accessible here, so the recorded commands and observations are preserved as reported rather than claimed as a fresh replay.
+
+## Minimal distinction and fix
 
 ```apache
 SecRuleEngine On
 SecAction "id:9003,phase:1,pass,tag:'fruit:red'"
 ```
 
-Expected on the public transaction-message API: Continue and no message records (native report); tag metadata alone does not create a host-visible message. Rust now omits SecAction-derived records when the effective `msg` action is absent. An explicitly present empty `msg` remains distinct and yields a record with `message=Some("")`; an explicit non-empty message remains visible subject to existing `log`/`nolog` behavior. SecRule behavior and metadata/action processing are not suppressed. Permanent Rust regression `message_list_excludes_tag_only_and_empty_message_records_but_keeps_later_messages` covers tag-only, explicit empty msg, and later non-empty msg in order; `unconditional_actions_publish_metadata_and_respect_nolog_in_source_order` covers explicit/default logging and nolog.
+The reported native public transaction list has no record for this case; old Rust emitted one with `msg=None`. The correction gates **record creation only** on presence of the `msg` action for unconditional (`RuleCondition::Always`) actions. It preserves action execution, tag metadata on records that do exist, `rule.log`, explicit empty `msg` as `Some("")`, and conditional SecRule handling. In particular, an empty-but-explicit message still produces a record; absence of `msg` does not. Explicit `log` and implicit/default logging with nonempty `msg` remain visible, while `nolog` suppresses the message record.
 
-## Reproduction and limits
-
-Rust regression command:
+Permanent regression: `crates/modsec/tests/rule_messages.rs`, `message_list_excludes_tag_only_and_empty_message_records_but_keeps_later_messages` and `unconditional_actions_publish_metadata_and_respect_nolog_in_source_order`. Commands:
 
 ```sh
 cargo test --locked -p modsec --test rule_messages message_list_excludes_tag_only_and_empty_message_records_but_keeps_later_messages
 cargo test --locked -p modsec --test rule_messages unconditional_actions_publish_metadata_and_respect_nolog_in_source_order
 ```
 
-The historical paired native result is at original SHA above, not a fresh run at this fix. No claim is made about logging backend callbacks, stderr, empty-message native behavior, other SecAction action combinations, or other transaction phases. The current fix has not been independently replayed against native in this record. Root cause: unconditional SecAction evaluation built a `RuleMessage` from action metadata even when no `msg` action existed; the host API thereby exposed tags as an unsolicited message record. Correction gates only record creation on `msg` presence while preserving empty `msg` and existing action semantics.
+The focused regression distinguishes tag-only from explicit empty `msg`, preserves a later message's order, and checks logging controls. Full PR checks are reported on PR #141. The original 4-action / 3-transaction evidence is retained separately above; the minimal case does not replace it.
+
+## Limits / remaining evidence
+
+Historical paired observations were on the original Rust SHA, not a fresh pair at the fix head. The current correction has not yet been independently replayed against native. The original paired report did not test empty-message native semantics; Rust regression proves its implementation distinction, not native parity for empty `msg`. No compatibility claim is made about logger callbacks, arbitrary actions, other phases, or beyond these synthetic transactions. The raw native and Rust output is captured verbatim in the cited paired-report artifact and summarized here; exact native source artifact was inaccessible when this record was updated.
