@@ -668,6 +668,7 @@ pub(super) fn compile(
                         "RESPONSE_HEADERS",
                         "REQUEST_COOKIES",
                         "FILES",
+                        "FILES_NAMES",
                     ]
                     .iter()
                     .any(|supported| family.eq_ignore_ascii_case(supported))
