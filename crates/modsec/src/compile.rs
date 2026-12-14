@@ -80,6 +80,23 @@ fn ctl_remove_ids(control: &str) -> Option<crate::RuleIdRemoval> {
     }
 }
 
+fn ctl_remove_target_by_tag(control: &str) -> Option<(String, String)> {
+    let (name, value) = control.split_once('=')?;
+    if !name.eq_ignore_ascii_case("ruleRemoveTargetByTag") {
+        return None;
+    }
+    let (tag, target) = value.split_once(';')?;
+    let valid = |s: &str| {
+        !s.is_empty()
+            && s.bytes()
+                .all(|b| b.is_ascii_alphanumeric() || b"_-.*/:;$@=()[]'".contains(&b))
+    };
+    if !valid(tag) || !valid(target) || target.contains(';') || target.contains('|') {
+        return None;
+    }
+    Some((tag.to_owned(), target.to_owned()))
+}
+
 fn ctl_request_body_processor(control: &str) -> Option<RuleAction> {
     let (name, processor) = control.split_once('=')?;
     if !name.eq_ignore_ascii_case("requestBodyProcessor") {
@@ -126,12 +143,16 @@ pub(super) fn compile(
     let mut phase_defaults: [Option<crate::defaults::DefaultAction>; 5] =
         std::array::from_fn(|_| None);
     let mut component_signatures = Vec::new();
+    // Only an immediately following SecRule can continue an explicit chain.
+    let mut continuation: Option<(u32, u8)> = None;
     for statement in statements.into_iter().chain(target_updates) {
         match statement {
             Statement::ComponentSignature { value } => {
+                continuation = None;
                 component_signatures.push(value);
             }
             Statement::DefaultAction { body, line } => {
+                continuation = None;
                 let default = crate::defaults::lower(&body)
                     .map_err(|e| LoadError::new(line, e.to_string()))?;
                 if !default.transformations.is_empty() {
@@ -153,15 +174,19 @@ pub(super) fn compile(
                 phase_defaults[phase_index] = Some(default);
             }
             Statement::Marker { name, line } => {
+                continuation = None;
                 if name.is_empty() || name.chars().any(char::is_whitespace) {
                     return Err(LoadError::new(line, "invalid SecMarker name"));
                 }
                 rules.push(Rule {
                     condition: RuleCondition::Marker { name },
                     actions: Vec::new(),
+                    chain: false,
+                    continuation_member: false,
                     id: 0,
                     phase: 1,
                     transformations: Vec::new(),
+                    multi_match: false,
                     log: false,
                     message: None,
                     logdata: None,
@@ -359,6 +384,7 @@ pub(super) fn compile(
                 }
             }
             Statement::Action { actions, line } => {
+                continuation = None;
                 let mut id = None;
                 let mut phase = None;
                 let (mut log, mut message, mut logdata) = (true, None, None);
@@ -446,6 +472,8 @@ pub(super) fn compile(
                         };
                         if let Some((ids, ranges)) = ctl_remove_ids(control) {
                             compiled.push(RuleAction::RemoveById { ids, ranges });
+                        } else if let Some((tag, target)) = ctl_remove_target_by_tag(control) {
+                            compiled.push(RuleAction::RemoveTargetByTag { tag, target });
                         } else if let Some(tag) = ctl_remove_tag(control) {
                             compiled.push(RuleAction::RemoveByTag {
                                 tag: tag.to_owned(),
@@ -527,9 +555,12 @@ pub(super) fn compile(
                 rules.push(Rule {
                     condition: RuleCondition::Always,
                     actions: compiled,
+                    chain: false,
+                    continuation_member: false,
                     id,
                     phase,
                     transformations: Vec::new(),
+                    multi_match: false,
                     log,
                     message,
                     logdata,
@@ -540,6 +571,7 @@ pub(super) fn compile(
                 });
             }
             Statement::Engine { value, line } => {
+                continuation = None;
                 mode = Some(match value.to_ascii_lowercase().as_str() {
                     "on" => RuleEngineMode::On,
                     "off" => RuleEngineMode::Off,
@@ -554,9 +586,17 @@ pub(super) fn compile(
                 line,
                 source_path,
             } => {
-                let requested_phase = crate::action_list::parse(&actions)
-                    .ok()
-                    .and_then(|items| items.into_iter().find(|a| a.name == "phase"))
+                let parent = continuation.take();
+                let actionless = actions.trim().is_empty();
+                let parsed_actions = if actionless {
+                    Vec::new()
+                } else {
+                    crate::action_list::parse(&actions)
+                        .map_err(|_| LoadError::new(line, "invalid action list"))?
+                };
+                let requested_phase = parsed_actions
+                    .iter()
+                    .find(|a| a.name == "phase")
                     .and_then(|a| a.argument)
                     .and_then(|v| v.trim_matches(['\'', '"']).parse::<usize>().ok())
                     .filter(|p| (1..=5).contains(p));
@@ -674,8 +714,7 @@ pub(super) fn compile(
                     "@le" => MethodOperator::Numeric(NumericOperator::Le),
                     _ => return Err(LoadError::new(line, "unsupported operator")),
                 };
-                let parsed = crate::action_list::parse(&actions)
-                    .map_err(|_| LoadError::new(line, "invalid action list"))?;
+                let parsed = parsed_actions;
                 let (
                     mut id,
                     mut status,
@@ -688,13 +727,19 @@ pub(super) fn compile(
                 ) = (None, None, None, false, false, false, None, None);
                 let (mut log, mut message, mut logdata) = (true, None, None);
                 let mut explicit_log = false;
+                let mut chain = false;
                 let mut audit_logging = None;
                 let (mut tags, mut version, mut severity) = (Vec::new(), None, None);
                 let mut compiled_actions = Vec::new();
                 let mut transformations = Vec::new();
+                let mut multi_match = false;
                 for entry in parsed {
                     let action = entry.name;
                     let raw_value = entry.argument;
+                    if action.eq_ignore_ascii_case("chain") {
+                        chain = true;
+                        continue;
+                    }
                     let value = entry.argument.map(|v| v.trim_matches(['\'', '"']));
                     if action == "id" {
                         let v = value.unwrap_or("");
@@ -780,6 +825,7 @@ pub(super) fn compile(
                                 "base64Decode" => crate::Transformation::Base64Decode,
                                 "length" => crate::Transformation::Length,
                                 "compressWhitespace" => crate::Transformation::CompressWhitespace,
+                                "cmdLine" => crate::Transformation::CmdLine,
                                 "replaceComments" => crate::Transformation::ReplaceComments,
                                 "removeCommentsChar" => crate::Transformation::RemoveCommentsChar,
                                 _ => {
@@ -790,6 +836,11 @@ pub(super) fn compile(
                                 }
                             }),
                         }
+                    } else if action == "multiMatch" {
+                        if value.is_some() {
+                            return Err(LoadError::new(line, "multiMatch takes no argument"));
+                        }
+                        multi_match = true;
                     } else if action == "tag" {
                         let tag = value.filter(|v| !v.is_empty()).ok_or_else(|| {
                             LoadError::new(line, "tag requires a non-empty value")
@@ -824,6 +875,8 @@ pub(super) fn compile(
                         };
                         if let Some((ids, ranges)) = ctl_remove_ids(control) {
                             compiled_actions.push(RuleAction::RemoveById { ids, ranges });
+                        } else if let Some((tag, target)) = ctl_remove_target_by_tag(control) {
+                            compiled_actions.push(RuleAction::RemoveTargetByTag { tag, target });
                         } else if let Some(tag) = ctl_remove_tag(control) {
                             compiled_actions.push(RuleAction::RemoveByTag {
                                 tag: tag.to_owned(),
@@ -881,9 +934,17 @@ pub(super) fn compile(
                         ));
                     }
                 }
-                let id = id.ok_or_else(|| LoadError::new(line, "missing id"))?;
+                let explicit_id = id.is_some();
+                let id = match id {
+                    Some(id) => id,
+                    None if let Some((parent_id, _)) = parent => parent_id,
+                    None if actionless => 0,
+                    None => return Err(LoadError::new(line, "missing id")),
+                };
                 let phase = phase
+                    .or_else(|| parent.map(|(_, parent_phase)| parent_phase))
                     .or_else(|| phase_defaults[0].as_ref().map(|d| d.phase as u8))
+                    .or_else(|| actionless.then_some(1))
                     .ok_or_else(|| LoadError::new(line, "missing phase"))?;
                 // SecDefaultAction's disruptive action is consumed by an
                 // explicit rule-level block; it is not an implicit action
@@ -900,8 +961,16 @@ pub(super) fn compile(
                         && inherited.as_ref().is_some_and(|d| {
                             d.disruptive == crate::defaults::DisruptiveAction::Pass
                         }));
+                if parent.is_some() && (deny || pass || block) {
+                    return Err(LoadError::new(
+                        line,
+                        "disruptive action is not allowed on a chain continuation",
+                    ));
+                }
                 if !(1..=5).contains(&phase)
-                    || (!effective_deny
+                    || (parent.is_none() && actionless)
+                    || (parent.is_none()
+                        && !effective_deny
                         && !effective_pass
                         && compiled_actions.is_empty()
                         && inherited.is_none()
@@ -916,8 +985,11 @@ pub(super) fn compile(
                 if id == 0 {
                     return Err(LoadError::new(line, "id must be nonzero"));
                 }
-                if !ids.insert(id) {
+                if explicit_id && !ids.insert(id) {
                     return Err(LoadError::new(line, "duplicate rule id"));
+                }
+                if chain {
+                    continuation = Some((id, phase));
                 }
                 let status = status
                     .or_else(|| inherited.as_ref().map(|d| d.status))
@@ -941,6 +1013,7 @@ pub(super) fn compile(
                         selector: family.to_owned(),
                         operator: numeric,
                         parameter: parameter.to_owned(),
+                        negated,
                     }
                 } else if variable.starts_with('&') && tx_count.is_none() {
                     return Err(LoadError::new(line, "unsupported count target"));
@@ -969,6 +1042,7 @@ pub(super) fn compile(
                         name: name.to_owned(),
                         operator: numeric,
                         parameter: parameter.to_owned(),
+                        negated,
                     }
                 } else if let Some(pattern) = tx_regex {
                     if matches!(operator, MethodOperator::Numeric(_)) {
@@ -1055,50 +1129,53 @@ pub(super) fn compile(
                             |s| format!("{}:{s}", target.variable),
                         );
                         let family = target.variable.to_ascii_uppercase();
-                        let supported = family.strip_prefix("GLOBAL.").is_some_and(|name| {
-                            !name.is_empty()
-                                && name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_')
-                        }) || matches!(
-                            family.as_str(),
-                            "REQUEST_METHOD"
-                                | "REQUEST_PROTOCOL"
-                                | "REQUEST_LINE"
-                                | "REQBODY_PROCESSOR"
-                                | "RESPONSE_STATUS"
-                                | "RESPONSE_BODY"
-                                | "RESPONSE_HEADERS"
-                                | "RESPONSE_HEADERS_NAMES"
-                                | "RESPONSE_HEADERS_COUNT"
-                                | "UNIQUE_ID"
-                                | "REMOTE_ADDR"
-                                | "REMOTE_PORT"
-                                | "SERVER_ADDR"
-                                | "SERVER_PORT"
-                                | "REQUEST_URI"
-                                | "REQUEST_URI_RAW"
-                                | "REQUEST_URI_PATH"
-                                | "REQUEST_FILENAME"
-                                | "REQUEST_BASENAME"
-                                | "QUERY_STRING"
-                                | "REQUEST_HEADERS"
-                                | "REQUEST_BODY"
-                                | "REQUEST_BODY_LENGTH"
-                                | "REQUEST_HEADERS_NAMES"
-                                | "REQUEST_HEADERS_COUNT"
-                                | "REQUEST_COOKIES"
-                                | "REQUEST_COOKIES_NAMES"
-                                | "REQUEST_COOKIES_COUNT"
-                                | "ARGS"
-                                | "ARGS_GET"
-                                | "ARGS_POST"
-                                | "ARGS_NAMES"
-                                | "ARGS_COUNT"
-                                | "ARGS_GET_NAMES"
-                                | "ARGS_POST_NAMES"
-                                | "ARGS_GET_COUNT"
-                                | "ARGS_POST_COUNT"
-                                | "ARGS_COMBINED_SIZE"
-                        ) && target.selector.is_none()
+                        let supported = (family == "GLOBAL"
+                            && target.selector.is_some_and(|name| !name.is_empty()))
+                            || family.strip_prefix("GLOBAL.").is_some_and(|name| {
+                                !name.is_empty()
+                                    && name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_')
+                            })
+                            || matches!(
+                                family.as_str(),
+                                "REQUEST_METHOD"
+                                    | "REQUEST_PROTOCOL"
+                                    | "REQUEST_LINE"
+                                    | "REQBODY_PROCESSOR"
+                                    | "RESPONSE_STATUS"
+                                    | "RESPONSE_BODY"
+                                    | "RESPONSE_HEADERS"
+                                    | "RESPONSE_HEADERS_NAMES"
+                                    | "RESPONSE_HEADERS_COUNT"
+                                    | "UNIQUE_ID"
+                                    | "REMOTE_ADDR"
+                                    | "REMOTE_PORT"
+                                    | "SERVER_ADDR"
+                                    | "SERVER_PORT"
+                                    | "REQUEST_URI"
+                                    | "REQUEST_URI_RAW"
+                                    | "REQUEST_URI_PATH"
+                                    | "REQUEST_FILENAME"
+                                    | "REQUEST_BASENAME"
+                                    | "QUERY_STRING"
+                                    | "REQUEST_HEADERS"
+                                    | "REQUEST_BODY"
+                                    | "REQUEST_BODY_LENGTH"
+                                    | "REQUEST_HEADERS_NAMES"
+                                    | "REQUEST_HEADERS_COUNT"
+                                    | "REQUEST_COOKIES"
+                                    | "REQUEST_COOKIES_NAMES"
+                                    | "REQUEST_COOKIES_COUNT"
+                                    | "ARGS"
+                                    | "ARGS_GET"
+                                    | "ARGS_POST"
+                                    | "ARGS_NAMES"
+                                    | "ARGS_COUNT"
+                                    | "ARGS_GET_NAMES"
+                                    | "ARGS_POST_NAMES"
+                                    | "ARGS_GET_COUNT"
+                                    | "ARGS_POST_COUNT"
+                                    | "ARGS_COMBINED_SIZE"
+                            ) && target.selector.is_none()
                             || (selector.contains(':')
                                 && matches!(
                                     family.as_str(),
@@ -1184,6 +1261,16 @@ pub(super) fn compile(
                         negated,
                     }
                 };
+                // multiMatch is implemented for request-variable candidates only.
+                // Other condition families (TX/IP collections and unconditional
+                // conditions) do not pass through the transform-round evaluator;
+                // reject them rather than silently ignoring the action.
+                if multi_match && !matches!(condition, RuleCondition::RequestVariables { .. }) {
+                    return Err(LoadError::new(
+                        line,
+                        "multiMatch is supported only for request-variable conditions",
+                    ));
+                }
                 if effective_deny {
                     compiled_actions.push(RuleAction::Deny { status });
                 } else if inherited.is_none() && pass && compiled_actions.is_empty() {
@@ -1202,9 +1289,12 @@ pub(super) fn compile(
                     } else {
                         compiled_actions
                     },
+                    chain,
+                    continuation_member: parent.is_some(),
                     id,
                     phase,
                     transformations,
+                    multi_match,
                     log: inherited.as_ref().map_or(log, |d| d.log),
                     message,
                     logdata,
@@ -1235,9 +1325,41 @@ pub(super) fn compile(
     if marker_names.len() != marker_count {
         return Err(LoadError::new(1, "duplicate SecMarker name"));
     }
+    // Lower source chain members into one executable rule so predicates gate
+    // all starter and continuation actions together.
+    let mut grouped = Vec::with_capacity(rules.len());
+    let mut index = 0;
+    while index < rules.len() {
+        let mut starter = rules[index].clone();
+        index += 1;
+        if starter.chain {
+            let mut conditions = vec![starter.condition.clone()];
+            if !rules
+                .get(index)
+                .is_some_and(|member| member.continuation_member)
+            {
+                return Err(LoadError::new(1, "unterminated rule chain"));
+            }
+            while let Some(member) = rules.get(index).filter(|member| member.continuation_member) {
+                conditions.push(member.condition.clone());
+                let continues = member.chain;
+                starter.actions.extend(member.actions.iter().cloned());
+                index += 1;
+                if !continues {
+                    break;
+                }
+                if index == rules.len() {
+                    return Err(LoadError::new(1, "unterminated rule chain"));
+                }
+            }
+            starter.condition = RuleCondition::All(conditions);
+            starter.chain = false;
+        }
+        grouped.push(starter);
+    }
     Ok((
         mode.unwrap_or(RuleEngineMode::On),
-        rules,
+        grouped,
         component_signatures,
     ))
 }
