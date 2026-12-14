@@ -36,6 +36,8 @@ Opal 是隔离的验证工作区；生产 crate 不得依赖它。Rust 程序提
 
 `candidate.rs` 是外部适配器，通过显式提供的源码检出构建：`OPAL_ENGINE_SOURCE=/path/to/checkout ./build-candidate.sh`，不属于生产 crate。每个用例编译一个引擎，并在同一引擎上按顺序运行事务；适配器保留客户端/服务器端点元数据和有界等待。除阶段边界 TX 探针外，持久集合行为通过真实规则触发的服务器日志事件观测（不读取私有存储内部）。`tests/ip-views-sequence.sh` 在两端覆盖创建、递增、后续读取并匹配累积值、删除和删除后不存在。`tests/ip-expiry-sequence.sh` 在两端检查过期前存在、过期后不存在，以及不设过期时间的对照值仍保留。原始事件保留在适配器结果中，并由比较器与规范化观测并列保存。上述合成测试仅证明这些特定序列的适配器覆盖可用，不构成正式兼容性验证。`evidence/persistent-state-gap.jsonl` 是较早候选版本的历史证据，不代表当前构建。请求/响应体分块会合并为 API 的完整 body 输入。
 
+对于 v1 候选输入，未提供 body 字段表示空 body；若提供该字段，则必须是字节分块数组（显式空值使用 `[]`），`null` 或其他结构均返回 `invalid_input`。其他有类型约束的字段也会拒绝格式错误的显式值，不会静默地当作未提供。`build-candidate.sh` 使用 Rust Edition 2024 编译；独立检查源码请运行 `rustfmt +nightly --edition 2024 --check candidate.rs`（不带 edition 参数的 rustfmt 默认旧版，导入排序规则不同）。
+
 
 
 

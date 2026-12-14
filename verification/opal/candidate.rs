@@ -12,14 +12,40 @@ use std::io::{self, BufRead, Write};
 enum InputError {
     InvalidBytes(String),
     InvalidHeaders(String),
+    InvalidField(String),
 }
 impl std::fmt::Display for InputError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
             Self::InvalidBytes(path) => write!(f, "invalid byte value at {path}"),
             Self::InvalidHeaders(path) => write!(f, "invalid header pair at {path}"),
+            Self::InvalidField(path) => write!(f, "invalid field at {path}"),
         }
     }
+}
+fn body(v: Option<&Value>, path: &str) -> Result<Vec<u8>, InputError> {
+    let Some(value) = v else {
+        return Ok(Vec::new());
+    };
+    let Some(chunks) = value.as_array() else {
+        return Err(InputError::InvalidField(path.to_owned()));
+    };
+    chunks
+        .iter()
+        .enumerate()
+        .map(|(i, chunk)| bytes(Some(chunk), b"", &format!("{path}[{i}]")))
+        .collect::<Result<Vec<_>, _>>()
+        .map(|chunks| chunks.into_iter().flatten().collect())
+}
+fn optional_u16(v: Option<&Value>, path: &str) -> Result<Option<u16>, InputError> {
+    let Some(value) = v else {
+        return Ok(None);
+    };
+    value
+        .as_u64()
+        .and_then(|n| u16::try_from(n).ok())
+        .map(Some)
+        .ok_or_else(|| InputError::InvalidField(path.to_owned()))
 }
 fn bytes(v: Option<&Value>, default: &[u8], path: &str) -> Result<Vec<u8>, InputError> {
     match v {
@@ -74,19 +100,35 @@ fn headers(v: Option<&Value>, path: &str) -> Result<Vec<Header<'static>>, InputE
         .collect()
 }
 fn run(v: &Value) -> Result<Value, InputError> {
+    let Some(object) = v.as_object() else {
+        return Err(InputError::InvalidField("case".to_owned()));
+    };
+    let txs = match object.get("transactions") {
+        None => &[][..],
+        Some(Value::Array(txs)) => txs.as_slice(),
+        Some(_) => return Err(InputError::InvalidField("transactions".to_owned())),
+    };
+    if let Some(probes) = object.get("probes") {
+        if !probes
+            .as_array()
+            .is_some_and(|items| items.iter().all(Value::is_string))
+        {
+            return Err(InputError::InvalidField("probes".to_owned()));
+        }
+    }
     // The public runtime uses wall-clock seconds for persistent collection expiry.
-    if let Some(txs) = v.get("transactions").and_then(Value::as_array) {
-        for (i, tx) in txs.iter().enumerate() {
-            for key in ["client_port", "server_port", "status"] {
-                if tx
-                    .get(key)
-                    .and_then(Value::as_u64)
-                    .is_some_and(|n| n > u16::MAX as u64)
-                {
-                    return Ok(
-                        json!({"error":format!("transaction {i}.{key} exceeds candidate API range")}),
-                    );
-                }
+    for (i, tx) in txs.iter().enumerate() {
+        let Some(tx) = tx.as_object() else {
+            return Err(InputError::InvalidField(format!("transactions[{i}]")));
+        };
+        for key in ["client_port", "server_port", "status"] {
+            optional_u16(tx.get(key), &format!("transactions[{i}].{key}"))?;
+        }
+        if let Some(wait) = tx.get("wait_ms") {
+            if wait.as_u64().is_none() {
+                return Err(InputError::InvalidField(format!(
+                    "transactions[{i}].wait_ms"
+                )));
             }
         }
     }
@@ -100,12 +142,7 @@ fn run(v: &Value) -> Result<Value, InputError> {
         }
     };
     let mut outcomes = Vec::new();
-    for (i, tx) in v["transactions"]
-        .as_array()
-        .into_iter()
-        .flatten()
-        .enumerate()
-    {
+    for (i, tx) in txs.iter().enumerate() {
         let wait_ms = tx.get("wait_ms").and_then(Value::as_u64).unwrap_or(0);
         if wait_ms > 0 {
             std::thread::sleep(std::time::Duration::from_millis(wait_ms));
@@ -116,40 +153,14 @@ fn run(v: &Value) -> Result<Value, InputError> {
             &format!("transactions[{i}].method"),
         )?;
         let uri = bytes(tx.get("uri"), b"/", &format!("transactions[{i}].uri"))?;
-        let reqbody: Vec<u8> = tx
-            .get("request_body")
-            .and_then(Value::as_array)
-            .into_iter()
-            .flatten()
-            .enumerate()
-            .map(|(j, x)| {
-                bytes(
-                    Some(x),
-                    b"",
-                    &format!("transactions[{i}].request_body[{j}]"),
-                )
-            })
-            .collect::<Result<Vec<_>, _>>()?
-            .into_iter()
-            .flatten()
-            .collect();
-        let resbody: Vec<u8> = tx
-            .get("response_body")
-            .and_then(Value::as_array)
-            .into_iter()
-            .flatten()
-            .enumerate()
-            .map(|(j, x)| {
-                bytes(
-                    Some(x),
-                    b"",
-                    &format!("transactions[{i}].response_body[{j}]"),
-                )
-            })
-            .collect::<Result<Vec<_>, _>>()?
-            .into_iter()
-            .flatten()
-            .collect();
+        let reqbody = body(
+            tx.get("request_body"),
+            &format!("transactions[{i}].request_body"),
+        )?;
+        let resbody = body(
+            tx.get("response_body"),
+            &format!("transactions[{i}].response_body"),
+        )?;
         let input = TransactionInput {
             request: RequestInput {
                 method: method.into(),
@@ -171,26 +182,23 @@ fn run(v: &Value) -> Result<Value, InputError> {
                     &format!("transactions[{i}].client_ip"),
                 )?
                 .into(),
-                remote_port: tx
-                    .get("client_port")
-                    .and_then(Value::as_u64)
-                    .and_then(|n| u16::try_from(n).ok()),
+                remote_port: optional_u16(
+                    tx.get("client_port"),
+                    &format!("transactions[{i}].client_port"),
+                )?,
                 server_addr: bytes(
                     tx.get("server_ip"),
                     b"127.0.0.1",
                     &format!("transactions[{i}].server_ip"),
                 )?
                 .into(),
-                server_port: tx
-                    .get("server_port")
-                    .and_then(Value::as_u64)
-                    .and_then(|n| u16::try_from(n).ok()),
+                server_port: optional_u16(
+                    tx.get("server_port"),
+                    &format!("transactions[{i}].server_port"),
+                )?,
             },
             response: ResponseInput {
-                status: tx
-                    .get("status")
-                    .and_then(Value::as_u64)
-                    .and_then(|n| u16::try_from(n).ok()),
+                status: optional_u16(tx.get("status"), &format!("transactions[{i}].status"))?,
                 protocol: bytes(
                     tx.get("protocol"),
                     b"HTTP/1.1",
@@ -357,8 +365,8 @@ fn main() {
 
 #[cfg(test)]
 mod tests {
-    use super::{InputError, bytes, bytes_value, headers};
-    use serde_json::json;
+    use super::{InputError, body, bytes, bytes_value, headers, optional_u16, run};
+    use serde_json::{Value, json};
 
     #[test]
     fn byte_values_preserve_unicode_and_tag_invalid_utf8() {
@@ -403,8 +411,45 @@ mod tests {
             assert!(headers(Some(&bad), "headers").is_err());
         }
         assert_eq!(
-            headers(Some(&json!([[[0, 255], [255, 0]]])), "headers").unwrap()[0].name,
+            headers(Some(&json!([[[0, 255], [255, 0]]])), "headers").unwrap()[0]
+                .name
+                .as_ref(),
             [0, 255]
         );
+    }
+
+    #[test]
+    fn body_container_distinguishes_absent_from_malformed() {
+        assert_eq!(body(None, "body").unwrap(), b"");
+        assert_eq!(body(Some(&json!([])), "body").unwrap(), b"");
+        assert_eq!(
+            body(Some(&json!(["a", [0, 255]])), "body").unwrap(),
+            [b'a', 0, 255]
+        );
+        for bad in [Value::Null, json!("body"), json!(17), json!({})] {
+            assert!(matches!(
+                body(Some(&bad), "body"),
+                Err(InputError::InvalidField(_))
+            ));
+        }
+    }
+
+    #[test]
+    fn malformed_present_scalar_fields_are_not_treated_as_absent() {
+        for bad in [Value::Null, json!("80"), json!(-1), json!(65536)] {
+            assert!(optional_u16(Some(&bad), "port").is_err());
+        }
+        for malformed in [
+            json!({"rules":"", "transactions":"not-an-array"}),
+            json!({"rules":"", "transactions":[17]}),
+            json!({"rules":"", "transactions":[{"request_body":"not-an-array"}]}),
+            json!({"rules":"", "transactions":[{"response_body":17}]}),
+            json!({"rules":"", "transactions":[{"client_port":"80"}]}),
+            json!({"rules":"", "probes":"REQUEST_URI"}),
+        ] {
+            assert!(matches!(run(&malformed), Err(InputError::InvalidField(_))));
+        }
+        assert!(run(&json!({"rules":""})).is_ok());
+        assert!(run(&json!({"rules":"", "transactions":[{}]})).is_ok());
     }
 }
