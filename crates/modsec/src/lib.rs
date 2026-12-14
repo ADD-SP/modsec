@@ -33,6 +33,7 @@ pub use fields::{
     parse_form,
 };
 pub mod action_list;
+pub mod collections;
 mod compile;
 mod evaluate;
 pub mod lexer;
@@ -155,6 +156,13 @@ enum RuleCondition {
         parameter: String,
         negated: bool,
     },
+    /// Compare an IP persistent collection scalar selected by `initcol`.
+    IpValue {
+        name: String,
+        operator: MethodOperator,
+        parameter: String,
+        negated: bool,
+    },
     /// Apply an operator to values whose TX key matches a compiled regex.
     TxRegex {
         regex: regex::Regex,
@@ -183,6 +191,9 @@ enum RuleAction {
     /// Apply a compiled TX setvar expression after a rule matches.
     SetVar {
         expression: Vec<u8>,
+    },
+    InitIp {
+        key: String,
     },
     Skip {
         count: usize,
@@ -225,6 +236,7 @@ pub enum Severity {
 pub struct RuleSet {
     enabled: bool,
     rules: Vec<Rule>,
+    collections: collections::CollectionStore,
     component_signatures: Vec<String>,
 }
 impl RuleSet {
@@ -250,9 +262,18 @@ impl RuleSet {
             request,
             processed: false,
             processing_failed: false,
+            ip_collection_key: None,
             state: state::TransactionState::default(),
             messages: Vec::new(),
+            collections: self.collections.clone(),
         }
+    }
+
+    /// Access persistent collection state owned by this ruleset instance.
+    /// Transactions created from cloned rulesets share this store; independently
+    /// loaded rulesets do not. Rule actions do not yet initialize collections.
+    pub fn collections(&self) -> &collections::CollectionStore {
+        &self.collections
     }
 }
 
@@ -362,6 +383,7 @@ impl Engine {
         Ok(RuleSet {
             enabled,
             rules,
+            collections: collections::CollectionStore::default(),
             component_signatures,
         })
     }
@@ -397,9 +419,11 @@ pub struct Transaction<'s, 'r> {
     request: Request<'r>,
     processed: bool,
     processing_failed: bool,
+    ip_collection_key: Option<String>,
     /// Mutable TX variables owned by this transaction, never shared by rulesets.
     state: state::TransactionState,
     messages: Vec<RuleMessage>,
+    collections: collections::CollectionStore,
 }
 /// A rule-associated message recorded by one transaction.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -421,7 +445,18 @@ pub struct RuleMessage {
     /// decision only; this engine does not write an audit sink.
     pub audit_logging: Option<bool>,
 }
+
 impl<'s, 'r> Transaction<'s, 'r> {
+    /// Access this transaction's shared persistent collection store.
+    /// The store is shared across transactions from this ruleset, but not
+    /// across separately loaded rulesets; TX variables remain transaction-local.
+    pub fn collections(&self) -> &collections::CollectionStore {
+        &self.collections
+    }
+    /// The transaction-local IP collection key selected by `initcol:ip=...`.
+    pub fn ip_collection_key(&self) -> Option<&str> {
+        self.ip_collection_key.as_deref()
+    }
     /// Return the ordered rule-message records produced by this transaction.
     pub fn messages(&self) -> &[RuleMessage] {
         &self.messages
@@ -530,6 +565,8 @@ impl<'s, 'r> Transaction<'s, 'r> {
             &self.ruleset.rules,
             self.request.method(),
             &mut self.state,
+            &mut self.ip_collection_key,
+            &self.collections,
         );
         let (outcome, messages) = match evaluated {
             Ok(result) => result,
@@ -540,5 +577,135 @@ impl<'s, 'r> Transaction<'s, 'r> {
         };
         self.messages.extend(messages);
         Ok(outcome)
+    }
+}
+
+#[cfg(test)]
+mod persistent_collection_integration_tests {
+    use super::{
+        Engine, Request,
+        collections::{Collection, CollectionStore},
+    };
+
+    #[test]
+    fn secaction_initcol_ip_binds_a_transaction_local_literal_key() {
+        let rules = Engine.load("SecRuleEngine On\nSecAction \"id:900001,phase:1,initcol:ip=192.0.2.7,pass,nolog\"\n").unwrap();
+        let mut first = rules.transaction(Request::new("GET"));
+        let second = rules.transaction(Request::new("GET"));
+        first.process_request_headers().unwrap();
+        assert_eq!(first.ip_collection_key(), Some("192.0.2.7"));
+        assert_eq!(second.ip_collection_key(), None);
+    }
+
+    #[test]
+    fn ip_setvar_mutates_shared_store_and_isolates_keys() {
+        let rules = Engine.load("SecRuleEngine On\nSecAction \"id:900002,phase:1,initcol:ip=192.0.2.7,setvar:IP.count=1,pass,nolog\"\n").unwrap();
+        let mut first = rules.transaction(Request::new("GET"));
+        first.process_request_headers().unwrap();
+        assert_eq!(
+            rules
+                .collections()
+                .get(Collection::Ip, "192.0.2.7:count")
+                .unwrap(),
+            Some(b"1".to_vec())
+        );
+        assert_eq!(
+            rules
+                .collections()
+                .get(Collection::Ip, "192.0.2.8:count")
+                .unwrap(),
+            None
+        );
+    }
+
+    #[test]
+    fn engine_ip_selector_reads_shared_value_across_transactions() {
+        let rules = Engine
+            .load(
+                r#"SecRuleEngine On
+SecAction "id:900010,phase:1,initcol:ip=192.0.2.7,setvar:IP.count=1,pass,nolog"
+SecRule IP:count "@streq 1" "id:900011,phase:1,deny,status:403"
+"#,
+            )
+            .unwrap();
+        let mut writer = rules.transaction(Request::new("GET"));
+        assert_eq!(
+            writer.process_request_headers().unwrap(),
+            super::Outcome::Deny {
+                status: 403,
+                rule_id: 900011
+            }
+        );
+        let mut reader = rules.transaction(Request::new("GET"));
+        assert_eq!(
+            reader.process_request_headers().unwrap(),
+            super::Outcome::Deny {
+                status: 403,
+                rule_id: 900011
+            }
+        );
+
+        let isolated = Engine
+            .load(
+                r#"SecRuleEngine On
+SecRule IP:count "@streq 1" "id:900012,phase:1,deny,status:403"
+"#,
+            )
+            .unwrap();
+        let mut other = isolated.transaction(Request::new("GET"));
+        assert_eq!(
+            other.process_request_headers().unwrap(),
+            super::Outcome::Continue
+        );
+    }
+
+    #[test]
+    fn ip_selector_works_with_positive_and_negative_regex_operators() {
+        let rules = Engine
+            .load(
+                r#"SecRuleEngine On
+SecAction "id:900020,phase:1,initcol:ip=192.0.2.9,setvar:IP.name=alpha,pass,nolog"
+SecRule IP:name "@rx ^alpha$" "id:900021,phase:1,deny,status:403"
+SecRule IP:name "!@rx ^beta$" "id:900022,phase:1,deny,status:418"
+"#,
+            )
+            .unwrap();
+        let mut transaction = rules.transaction(Request::new("GET"));
+        assert_eq!(
+            transaction.process_request_headers().unwrap(),
+            super::Outcome::Deny {
+                status: 403,
+                rule_id: 900021
+            }
+        );
+    }
+
+    #[test]
+    fn transactions_share_ruleset_store_but_not_other_rulesets_or_tx_state() {
+        let engine = Engine;
+        let rules = engine.load("SecRuleEngine On\n").unwrap();
+        let independent = engine.load("SecRuleEngine On\n").unwrap();
+        let first = rules.transaction(Request::new("GET"));
+        let second = rules.transaction(Request::new("POST"));
+        first
+            .collections()
+            .store(Collection::Ip, "192.0.2.10", b"seen".as_slice())
+            .unwrap();
+        assert_eq!(
+            second
+                .collections()
+                .get(Collection::Ip, "192.0.2.10")
+                .unwrap(),
+            Some(b"seen".to_vec())
+        );
+        assert_eq!(
+            independent
+                .collections()
+                .get(Collection::Ip, "192.0.2.10")
+                .unwrap(),
+            None
+        );
+        let separate = CollectionStore::default();
+        assert_eq!(separate.get(Collection::Ip, "192.0.2.10").unwrap(), None);
     }
 }

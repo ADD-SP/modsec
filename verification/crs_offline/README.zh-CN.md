@@ -13,7 +13,7 @@ python3 -m unittest discover -s verification/crs_offline -p 'test_*.py'
 
 PyYAML 6.0.2 是成熟版本（发布于 2024-09-29），采用 MIT 许可；选择它是因为缩进正则无法忠实恢复 YAML 语义。适配器使用 `yaml.safe_load`，不启用任意 Python 对象构造器。该依赖不是 Rust/运行时依赖。可复现环境应使用上述精确版本，并在运行记录中保留常规包管理器来源及哈希。
 
-`adapter.py` 按原顺序物化每个用例和阶段，保留来源/测试/规则标识、完整解码后的 FTW `input` 映射及原始 `output` 谓词映射。文本请求/响应值提供 UTF-8 字节视图；缺失字段保持缺失，任意嵌套值仍可从 `input` 读取。`dest_addr` 和 `port` 仅作为惰性夹具数据保留，绝不作为目标地址。`evaluate_log_ids` 只评估显式日志规则 ID 谓词；其余谓词原样保留，调用方必须评估或报告为不支持。函数只返回失败，不会伪造观测成功。错误包含来源/用例/阶段上下文。夹具字节串按 YAML 标量解码规则处理；原始夹具文件也应保留并计算哈希以便字节级溯源。
+`adapter.py` 按原顺序物化每个用例和阶段，保留来源/测试/规则标识、完整解码后的 FTW `input` 映射及原始 `output` 谓词映射。文本请求/响应值提供 UTF-8 字节视图；缺失字段保持缺失，任意嵌套值仍可从 `input` 读取。须保留并哈希原始夹具以提供字节级证据，解码后的 YAML 不能替代源字节。v3.0.17 的 `processURI` 只接受数字版本（`1.0`、`1.1`、`2.0`）：其实现会自行拼接 `HTTP/` 生成 `REQUEST_PROTOCOL`。离线测试 runner 将 FTW 的 `HTTP/1.1` 明确映射为 `1.1`，数字版本保持原样；拒绝格式错误或其他 token。这样观察值是 `HTTP/1.1`，而非错误的 `HTTP/HTTP/1.1`。该映射仅用于测试适配器。连接映射及本地环回默认值不变。
 
 ## 来源与清单
 
@@ -27,7 +27,7 @@ python3 verification/crs_offline/inventory.py /opt/owasp-crs-4.31.0/tests/regres
 
 ## 本地回放契约
 
-每个 YAML `tests[]` 条目是一个用例；其 `stages[]` 按顺序属于同一用例。必须保留所有阶段，包括响应输入。通过引擎进程内事务 API 处理每阶段的 `input`。禁止使用 `dest_addr`、`port`、HTTP 客户端、子进程、Docker 或夹具定义的外部目标。method、URI、协议版本、headers、body/data 和任何响应字段均须按引擎 API 接受的字节/值保留。缺失字段保持缺失；不得擅自填入普通框架默认值；若引擎契约要求默认值，须记录差异。
+每个 YAML `tests[]` 条目是一个用例；其 `stages[]` 按顺序属于同一用例。必须保留所有阶段，包括响应输入。通过引擎进程内事务 API 处理每阶段的 `input`。禁止使用 `dest_addr`、`port`、HTTP 客户端、子进程、Docker 或夹具定义的外部目标。method、URI、协议版本、headers、body/data 和任何响应字段均须按引擎 API 接受的字节/值保留。缺少 method 或 uri 时拒绝重放。公开 API 要求 version 参数，故缺失时显式映射为 `1.1`，报告用 `version_synthesized: true` 标出。缺少 headers/body 时 API 收到空值，并在报告中标明字段是否提供。缺少 response_status 的响应正文会被拒绝。dest_addr/port 是传给 processConnection 的连接元数据（缺省值明确记录），不是网络目标；不会建立连接。
 
 对相应阶段的进程内观测记录评估 `output` 谓词。尤其是 `output.log.expect_ids`/`expect_id` 和 `no_expect_ids`/`no_expect_id`，断言该阶段事务日志中规则 ID 的存在或缺失；`output.status` 等其他输出字段是独立谓词，不可替代日志谓词。保留测试/用例/阶段标识；不支持的谓词须报告为不支持，不能判通过。即使引擎尚不能实现某谓词或输入字段，也须运行完整夹具清单。
 
@@ -43,3 +43,22 @@ python3 verification/crs_offline/inventory.py /opt/owasp-crs-4.31.0/tests/regres
 - `tests/regression/tests/REQUEST-911-METHOD-ENFORCEMENT/911100.yaml`：每个 `test_id` 含有序阶段和显式 `expect_ids`/`no_expect_ids` 断言。
 
 以上观察来自所提供的夹具副本；本地缺少 `.git` 元数据是来源验证限制。
+
+## 固定原生参考配置（实验性）
+
+`profile.py` 按官方数字顺序生成明确配置：先包含 CRS 官方 setup 示例，再包含全部 27 个 request/response 规则文件。缺少文件时失败，不修改 CRS 内容。运行示例见英文版 README。该配置是仅供测试的参考配置，并非 FTW 的 DetectionOnly 服务器配置。当前 runner 仅演示加载配置并执行一个合成 GET；请求建模不完整可能触发 CRS 规则，因此输出只是观测，不代表干净请求兼容。当前环境加载成功（27 个规则文件；返回值 854）。不声称已完整运行 CRS 测试。
+
+runner 另通过公开的 `ModSecurity::setServerLogCb` 文本回调输出实际诊断消息，与 `m_rulesMessages` 分开；这是正常宿主日志回调，不是引擎插桩。合成请求使用 `GET`、版本 `1.1` 和 Host 头。应检查实际输出，不能预设不产生日志。
+
+`test_native_runner.py` 将适配器编译并链接到已安装、未经修改的 v3.0.17 公开 API，测试合成 POST 匹配/GET 不匹配、精确规则 ID、`nolog` 以及无效规则加载失败。正向规则日志动作通过 `Transaction::m_rulesMessages` 暴露；服务器诊断回调并非审计日志回调，不应期待其收到规则审计事件。这些是适配器已知答案测试，不构成 CRS 兼容性证据。
+
+`test_replay.py` 使用本机 CRS 配置回放真实 FTW 用例 `944140.yaml` 的 test 16。单阶段预期规则 944140 不出现；原生公开 API 未观测到日志 ID，断言通过。判别性控制分别验证“应出现但缺失”会失败，以及“不得出现但实际出现”会失败。这只是有限的日志 ID 检查，并非完整阶段兼容性。请求头映射按顺序作为名称/值对传给 `Transaction::addRequestHeader`，不会替换或补入 Host。FTW YAML 对象模型无法保留重复的相同映射键；适配器目前只接受字符串到字符串的请求头映射。基于 argv 的探针无法表示含 NUL 的头值；此类输入应归类为输入保真失败，而非引擎断言结果。不会使用夹具中的目标地址。按英文 README 创建 `/tmp/crs.conf` 与 `/tmp/nrunner`，并在固定 PyYAML 虚拟环境中运行 `python3 -m unittest discover -s verification/crs_offline -p 'test_*.py'` 可复现。
+
+
+## 事务存储观测与缺失字段
+
+原生事务 `m_rulesMessages` 是有序的规则消息存储通道。服务器回调记录属于不同的宿主回调通道：事务已存储消息时回调仍可能为空，反之亦然；必须分开保留和报告。夹具字段缺失不等于显式空值，也不等于 FTW 框架默认值。报告须区分不支持的输入/谓词、不可用观测、已观测到的空值和断言失败；仅当通道观测得到确认后才评估相应断言。
+
+## 选定多阶段观测（非兼容性结论）
+
+范围受限的离线序列运行使用生成的 27 文件配置和原生 v3.0.17 runner，覆盖两个选定多阶段用例（共 8 项预期日志 ID 断言）。8 项预期 ID 断言全部失败。这仅记录所选夹具的观测断言结果，**不**证明 CRS 兼容性、官方行为差异或完整测试套件结果。原因和归因仍待调查。复现时保留原始运行报告及夹具清单；不能仅据此推断引擎缺陷。适配器/配置/原生已知答案控制在本地测试中通过，但仅能证明传输与观测行为，不能证明夹具兼容性。

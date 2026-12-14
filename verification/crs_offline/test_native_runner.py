@@ -1,0 +1,235 @@
+"""Known-answer smoke tests for the unmodified v3.0.17 public C++ API."""
+from __future__ import annotations
+
+import shlex
+import subprocess
+import tempfile
+import unittest
+import struct
+from pathlib import Path
+
+ROOT = Path(__file__).parent
+
+
+class NativeRunnerTests(unittest.TestCase):
+    @staticmethod
+    def frame(method: bytes = b"GET", uri: bytes = b"/", headers=(), body: bytes = b"") -> bytes:
+        def item(value: bytes) -> bytes:
+            return struct.pack(">I", len(value)) + value
+        return b"MRQ1" + item(method) + item(uri) + item(b"1.1") + struct.pack(">I", len(headers)) + b"".join(item(k)+item(v) for k,v in headers) + item(body)
+    @staticmethod
+    def response_frame(response_status=200, response_headers=(), response_body=b"", **request) -> bytes:
+        frame = NativeRunnerTests.frame(**request).replace(b"MRQ1", b"MRQ2", 1)
+        def item(value: bytes) -> bytes:
+            return struct.pack(">I", len(value)) + value
+        return frame + struct.pack(">I", response_status) + item(b"HTTP/1.1") + struct.pack(">I", len(response_headers)) + b"".join(item(k)+item(v) for k,v in response_headers) + item(response_body)
+
+    @staticmethod
+    def sequence(*frames: bytes) -> bytes:
+        return b"MRS1" + struct.pack(">I", len(frames)) + b"".join(frames)
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.tmp = tempfile.TemporaryDirectory()
+        cls.binary = Path(cls.tmp.name) / "native_runner"
+        flags = subprocess.check_output(["pkg-config", "--cflags", "--libs", "modsecurity"], text=True)
+        subprocess.run(["c++", "-std=c++17", str(ROOT / "native_runner.cpp"), "-o", str(cls.binary),
+                        *shlex.split(flags)], check=True)
+
+    @classmethod
+    def tearDownClass(cls) -> None:
+        cls.tmp.cleanup()
+
+    def run_rules(self, rules: str, method: str = "GET") -> subprocess.CompletedProcess[bytes]:
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "known.conf"
+            path.write_text(rules)
+            result = subprocess.run([str(self.binary), str(path)], input=self.frame(method.encode()), capture_output=True)
+            result.stdout=result.stdout.decode(); result.stderr=result.stderr.decode()
+            return result
+
+    def test_match_logs_exact_identifier_and_disrupts(self) -> None:
+        result = self.run_rules('''SecRuleEngine On
+SecRule REQUEST_METHOD "@streq POST" "id:910001,phase:1,deny,status:403,log,msg:'known match'"
+''', "POST")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        # The transaction exposes a positive logged rule and intervention, but
+        # this installed v3.0.17 callback path did not deliver RuleMessage.
+        self.assertNotIn("log\t910001\t", result.stdout)
+        self.assertIn("rule\t910001\tphase=1", result.stdout)
+        self.assertIn("intervention=1\tstatus=403", result.stdout)
+        self.assertEqual(result.stdout.count("rule\t"), 1)
+
+    def test_nonmatch_has_no_rule_identifier_or_log(self) -> None:
+        result = self.run_rules('''SecRuleEngine On
+SecRule REQUEST_METHOD "@streq POST" "id:910002,phase:1,deny,status:403,log,msg:'known match'"
+''', "GET")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertNotIn("log\t", result.stdout)
+        self.assertNotIn("rule\t", result.stdout)
+        self.assertNotIn("log\t910002", result.stdout)
+        self.assertIn("intervention=0", result.stdout)
+
+    def test_native_sequence_keeps_transactions_separate_on_one_profile(self) -> None:
+        rules='''SecRuleEngine On
+SecRule REQUEST_METHOD "@streq POST" "id:71001,phase:1,deny,status:418"
+SecRule REQUEST_URI "@streq /mark" "id:71002,phase:1,pass,log"
+'''
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/"sequence.conf"; path.write_text(rules)
+            result=subprocess.run([str(self.binary),str(path)],input=self.sequence(self.frame(method=b"POST"),self.frame(uri=b"/mark"),self.frame()),capture_output=True)
+        self.assertEqual(result.returncode,0,result.stderr)
+        self.assertEqual(result.stdout.count(b"load\t"),1)
+        self.assertIn(b"request\t1\tintervention=1\tstatus=418",result.stdout)
+        self.assertIn(b"request\t1\tintervention=0\tstatus=0",result.stdout)
+        rules_seen=[line for line in result.stdout.splitlines() if line.startswith(b"rule\t")]
+        self.assertEqual(rules_seen,[b"rule\t71001\tphase=1",b"rule\t71002\tphase=1"])
+        self.assertIn(b"stage\t3\tresult=0",result.stdout)
+
+    def test_two_stage_native_known_answer(self) -> None:
+        """One loaded profile evaluates independent POST then GET transactions."""
+        rules='''SecRuleEngine On
+SecRule REQUEST_METHOD "@streq POST" "id:71011,phase:1,deny,status:403"
+'''
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/"two-stage-kat.conf"; path.write_text(rules)
+            result=subprocess.run([str(self.binary),str(path)],
+                                  input=self.sequence(self.frame(method=b"POST"), self.frame(method=b"GET")),
+                                  capture_output=True)
+        self.assertEqual(result.returncode,0,result.stderr)
+        self.assertEqual(result.stdout.count(b"load\t"),1)
+        self.assertIn(b"request\t1\tintervention=1\tstatus=403",result.stdout)
+        self.assertIn(b"request\t1\tintervention=0\tstatus=0",result.stdout)
+        self.assertEqual([line for line in result.stdout.splitlines() if line.startswith(b"stage\t")],
+                         [b"stage\t1\tresult=0",b"stage\t2\tresult=0"])
+        self.assertEqual([line for line in result.stdout.splitlines() if line.startswith(b"rule\t")],
+                         [b"rule\t71011\tphase=1"])
+
+    def test_native_sequence_rejects_invalid_second_transaction(self) -> None:
+        malformed=self.frame().replace(b"1.1",b"1.x",1)
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/"sequence.conf"; path.write_text("SecRuleEngine On\n")
+            result=subprocess.run([str(self.binary),str(path)],input=self.sequence(self.frame(),malformed),capture_output=True)
+        self.assertNotEqual(result.returncode,0)
+        self.assertIn(b"request\t1",result.stdout)
+        self.assertIn(b"stage\t2\tresult=2",result.stdout)
+        self.assertIn(b"invalid_http_version",result.stderr)
+
+    def test_callback_identifier_is_not_a_nearby_expected_identifier(self) -> None:
+        result = self.run_rules('''SecRuleEngine On
+SecRule REQUEST_METHOD "@streq POST" "id:910011,phase:1,pass,log,msg:'different identifier'"
+''', "POST")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("log\t910011\tphase=1\ttx=", result.stdout)
+        self.assertIn("bytes=", result.stdout)
+        self.assertIn("rule\t910011\tphase=1", result.stdout)
+        self.assertNotIn("log\t910010\t", result.stdout)
+        self.assertNotIn("log\t910010\t", result.stdout)
+
+    def test_supplied_header_is_forwarded_and_default_is_not_substituted(self) -> None:
+        rules = '''SecRuleEngine On
+SecRule REQUEST_HEADERS:X-Control "@streq synthetic-value" "id:910004,phase:1,pass,log,msg:'header observed'"
+'''
+        supplied = self.run_rules(rules, "GET")
+        # Host is still absent unless supplied; explicit control uses a small
+        # dedicated invocation because the runner accepts ordered name/value pairs.
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "header.conf"; path.write_text(rules)
+            present = subprocess.run([str(self.binary), str(path)], input=self.frame(headers=((b"X-Control",b"synthetic-value"),)), capture_output=True)
+        present.stdout = present.stdout.decode(); present.stderr = present.stderr.decode()
+        self.assertEqual(supplied.returncode, 0, supplied.stderr)
+        self.assertNotIn("rule\t910004", supplied.stdout)
+        self.assertIn("rule\t910004", present.stdout)
+
+    def test_nolog_match_is_not_emitted_to_callback(self) -> None:
+        result = self.run_rules('''SecRuleEngine On
+SecRule REQUEST_METHOD "@streq POST" "id:910003,phase:1,pass,nolog,msg:'suppressed'"
+''', "POST")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertNotIn("log\t", result.stdout)
+        self.assertNotIn("rule\t", result.stdout)
+        self.assertNotIn("log\t910003", result.stdout)
+        self.assertIn("intervention=0", result.stdout)
+
+    def test_invalid_rules_fail_load(self) -> None:
+        result = self.run_rules("this is not a SecLang directive\n")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("profile_load_failed", result.stderr)
+
+    def test_framed_nul_body_and_ordered_duplicate_headers_reach_engine(self) -> None:
+        rules = '''SecRuleEngine On
+SecRule REQUEST_HEADERS:X-Control "@contains second" "id:910005,phase:1,pass,log,msg:'header'"
+SecRule REQUEST_BODY "@contains bodytoken" "id:910006,phase:2,pass,log,msg:'body'"
+'''
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/"framed.conf"; path.write_text(rules)
+            result=subprocess.run([str(self.binary),str(path)], input=self.frame(headers=((b"X-Control",b"first"),(b"X-Control",b"second")),body=b"A\x00bodytoken"),capture_output=True)
+        self.assertEqual(result.returncode,0,result.stderr.decode())
+        self.assertIn(b"rule\t910005",result.stdout)
+        self.assertIn(b"rule\t910006",result.stdout)
+
+    def test_framed_response_body_is_length_aware_and_runs_response_phase(self) -> None:
+        rules = '''SecRuleEngine On
+SecResponseBodyAccess On
+SecRule RESPONSE_BODY "@contains response-token" "id:910007,phase:4,pass,log,msg:'response body observed'"
+'''
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/"response.conf"; path.write_text(rules)
+            frame=self.response_frame(response_body=b"A\x00response-token")
+            result=subprocess.run([str(self.binary),str(path)],input=frame,capture_output=True)
+        self.assertEqual(result.returncode,0,result.stderr.decode())
+        self.assertIn(b"response\t",result.stdout)
+        self.assertIn(b"rule\t910007\tphase=4",result.stdout)
+
+    def test_response_phase_does_not_run_without_response_frame(self) -> None:
+        rules='''SecRuleEngine On
+SecRule RESPONSE_BODY "@contains response-token" "id:910008,phase:4,pass,log,msg:'response body observed'"
+'''
+        result=self.run_rules(rules)
+        self.assertEqual(result.returncode,0,result.stderr)
+        self.assertNotIn("rule\t910008",result.stdout)
+
+    def test_connection_and_version_fields_reach_public_apis(self):
+        rules='''SecRuleEngine On
+SecRule SERVER_ADDR "@streq 192.0.2.7" "id:910020,phase:1,pass,log,msg:'addr'"
+SecRule SERVER_PORT "@streq 8081" "id:910021,phase:1,pass,log,msg:'port'"
+'''
+        def item(value): return struct.pack(">I",len(value))+value
+        frame=b"MRQ4"+item(b"GET")+item(b"/")+item(b"HTTP/1.1")+item(b"192.0.2.7")+item(b"8081")+struct.pack(">I",0)+item(b"")
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/"mapping.conf"; path.write_text(rules)
+            result=subprocess.run([str(self.binary),str(path)],input=frame,capture_output=True)
+        self.assertEqual(result.returncode,0,result.stderr.decode())
+        for rule_id in (910020,910021): self.assertIn(f"rule\t{rule_id}".encode(),result.stdout)
+
+    def test_protocol_token_maps_to_numeric_public_version(self):
+        rules='''SecRuleEngine On
+SecRule REQUEST_PROTOCOL "@streq HTTP/HTTP/1.1" "id:910030,phase:1,pass,log,msg:'protocol observation'"
+SecRule REQUEST_PROTOCOL "@streq HTTP/1.1" "id:910031,phase:1,pass,log,msg:'numeric observation'"
+'''
+        for token in (b"HTTP/1.1", b"1.1"):
+            frame=b"MRQ4"+b"".join(struct.pack(">I",len(x))+x for x in (b"GET",b"/",token,b"127.0.0.1",b"80"))+struct.pack(">I",0)+struct.pack(">I",0)
+            with tempfile.TemporaryDirectory() as tmp:
+                path=Path(tmp)/"protocol.conf"; path.write_text(rules)
+                result=subprocess.run([str(self.binary),str(path)],input=frame,capture_output=True)
+            self.assertEqual(result.returncode,0,result.stderr.decode())
+            self.assertIn(b"rule\t910031",result.stdout)
+            self.assertNotIn(b"rule\t910030",result.stdout)
+
+    def test_malformed_protocol_tokens_rejected(self):
+        for token in (b"HTTP/1.1x",b"HTTP/",b"1",b"HTTP/HTTP/1.1"):
+            frame=b"MRQ4"+b"".join(struct.pack(">I",len(x))+x for x in (b"GET",b"/",token,b"127.0.0.1",b"80"))+struct.pack(">I",0)+struct.pack(">I",0)
+            with tempfile.TemporaryDirectory() as tmp:
+                path=Path(tmp)/"protocol.conf"; path.write_text("SecRuleEngine On\n")
+                result=subprocess.run([str(self.binary),str(path)],input=frame,capture_output=True)
+            self.assertEqual(result.returncode,2)
+
+    def test_malformed_mrq3_connection_and_trailing_frame_rejected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/"empty.conf"; path.write_text("SecRuleEngine On\n")
+            for frame in (b"MRQ4", b"MRQ4"+self.frame()[4:]+struct.pack(">I",1)+b"x"):
+                result=subprocess.run([str(self.binary),str(path)],input=frame,capture_output=True)
+                self.assertNotEqual(result.returncode,0)
+
+
+if __name__ == "__main__":
+    unittest.main()

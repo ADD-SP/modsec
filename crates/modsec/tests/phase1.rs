@@ -426,14 +426,16 @@ SecRule TX:number "@ge %{TX.expected}" "id:74,phase:1,deny,status:409"
 SecRule REQUEST_METHOD "@streq POST" "id:81,phase:1,pass,setvar:TX.empty="
 SecRule TX:empty "@streq " "id:82,phase:1,deny,status:410"
 "#;
-    let rules = engine.load(source).unwrap();
-    let mut tx = rules.transaction(Request::new("POST"));
-    assert_eq!(
-        tx.process_request_headers().unwrap(),
-        Outcome::Deny {
-            status: 410,
-            rule_id: 82
-        }
+    // Native v3.0.17 rejects this exact SecLang assignment during loading;
+    // present-empty values remain available via the public transaction API.
+    assert!(engine.load(source).is_err());
+
+    // SecAction uses the same assignment grammar and must reject the same
+    // empty RHS rather than creating a present-empty TX variable.
+    assert!(
+        engine
+            .load("SecRuleEngine On\nSecAction \"id:83,phase:1,pass,setvar:TX.empty=\"\n")
+            .is_err()
     );
 
     let source = r#"SecRuleEngine On
@@ -448,11 +450,29 @@ SecRule TX:missing "!@streq x" "id:91,phase:1,deny,status:411"
 "#;
     let rules = engine.load(source).unwrap();
     let mut tx = rules.transaction(Request::new("GET"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+}
+
+#[test]
+fn tx_regex_negation_preserves_present_values_and_does_not_match_absence() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule TX:missing \"!@rx x\" \"id:3010,phase:1,deny,status:425\"\n",
+            "SecRule TX:present \"!@rx x\" \"id:3011,phase:1,deny,status:426\"\n",
+        ))
+        .unwrap();
+
+    let mut absent = rules.transaction(Request::new("GET"));
+    assert_eq!(absent.process_request_headers().unwrap(), Outcome::Continue);
+
+    let mut present = rules.transaction(Request::new("GET"));
+    present.tx_set("present", b"y").unwrap();
     assert_eq!(
-        tx.process_request_headers().unwrap(),
+        present.process_request_headers().unwrap(),
         Outcome::Deny {
-            status: 411,
-            rule_id: 91
+            status: 426,
+            rule_id: 3011,
         }
     );
 }
@@ -495,6 +515,29 @@ fn public_engine_applies_operator_negation_to_tx_values() {
         Outcome::Deny {
             status: 403,
             rule_id: 3003
+        }
+    );
+}
+
+#[test]
+fn public_engine_does_not_negate_a_missing_tx_target() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule TX:missing \"!@streq x\" \"id:3005,phase:1,deny,status:423\"\n",
+            "SecRule TX:present \"!@streq x\" \"id:3006,phase:1,deny,status:424\"\n",
+        ))
+        .unwrap();
+    let mut absent = rules.transaction(Request::new("GET"));
+    assert_eq!(absent.process_request_headers().unwrap(), Outcome::Continue);
+
+    let mut present = rules.transaction(Request::new("GET"));
+    present.tx_set("present", b"y").unwrap();
+    assert_eq!(
+        present.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 424,
+            rule_id: 3006
         }
     );
 }
@@ -678,13 +721,9 @@ fn tx_regex_positive_negative_and_missing_values() {
         .load("SecRuleEngine On\nSecRule TX:missing \"!@rx ^hit$\" \"id:34,phase:1,deny,status:433\"\n")
         .unwrap();
     let mut tx = missing.transaction(Request::new("GET"));
-    assert_eq!(
-        tx.process_request_headers().unwrap(),
-        Outcome::Deny {
-            status: 433,
-            rule_id: 34
-        }
-    );
+    // A missing target cannot match even when its operator is negated. This
+    // agrees with the local unmodified v3.0.17 probe recorded in TX-001.
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
 }
 
 #[test]
@@ -771,11 +810,11 @@ fn tx_regex_selects_keys_then_matches_their_byte_values() {
 fn tx_regex_negative_and_absent_values_are_distinct_and_invalid_selectors_fail() {
     let source = concat!(
         "SecRuleEngine On\n",
-        "SecAction \"id:9911,phase:1,pass,nolog,setvar:TX.plugin_allowed_methods_1=\"\n",
         "SecRule TX:/^plugin_allowed_methods_[0-9]+$/ \"!@rx \\S\" \"id:9912,phase:1,deny,status:419\"\n",
     );
     let rules = Engine.load(source).unwrap();
     let mut tx = rules.transaction(Request::new("GET"));
+    tx.tx_set("TX.plugin_allowed_methods_1", b"").unwrap();
     assert_eq!(
         tx.process_request_headers().unwrap(),
         Outcome::Deny {
