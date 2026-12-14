@@ -43,6 +43,17 @@ static std::string dump(yajl_gen g) {
 }
 static std::string quote(const std::string &s) { auto g=yajl_gen_alloc(nullptr); yajl_gen_string(g,(const unsigned char*)s.data(),s.size()); auto r=dump(g); yajl_gen_free(g); return r; }
 static void emit(yajl_gen g,const char *k,const std::string &s) { yajl_gen_string(g,(const unsigned char*)k,strlen(k)); yajl_gen_string(g,(const unsigned char*)s.data(),s.size()); }
+// intervention() transfers ownership of its string fields to the caller.
+// Capture the complete public result before freeing it; the phase callback
+// is the only point at which a disruptive intervention is still available.
+static std::string intervention_json(const ModSecurityIntervention &i) {
+    auto g=yajl_gen_alloc(nullptr); yajl_gen_map_open(g);
+    yajl_gen_string(g,(const unsigned char*)"status",6); yajl_gen_integer(g,i.status);
+    yajl_gen_string(g,(const unsigned char*)"disruptive",10); yajl_gen_bool(g,i.disruptive);
+    if(i.url) { yajl_gen_string(g,(const unsigned char*)"url",3); yajl_gen_string(g,(const unsigned char*)i.url,strlen(i.url)); }
+    if(i.log) { yajl_gen_string(g,(const unsigned char*)"log",3); yajl_gen_string(g,(const unsigned char*)i.log,strlen(i.log)); }
+    yajl_gen_map_close(g); auto result=dump(g); yajl_gen_free(g); return result;
+}
 static std::string process(yajl_val c) {
     std::string out; auto g=yajl_gen_alloc(nullptr); yajl_gen_map_open(g);
     auto rules=get(c,"rules"); std::string ruleText;
@@ -95,11 +106,12 @@ static std::string process(yajl_val c) {
         };
         std::vector<int> returns;
         std::vector<std::string> phase_ids;
+        std::string captured_intervention;
         auto completed = [&](const char *phase, int result) {
           returns.push_back(result); phase_ids.emplace_back(phase); snapshot(phase);
           ModSecurityIntervention pending{};
           const bool interrupted=tx.intervention(&pending);
-          if (interrupted) modsecurity::intervention::free(&pending);
+          if (interrupted) { captured_intervention=intervention_json(pending); modsecurity::intervention::free(&pending); }
           return interrupted;
         };
         int conn=tx.processConnection(str(t,"client_ip","127.0.0.1").c_str(),number(t,"client_port",12345),str(t,"server_ip","127.0.0.1").c_str(),number(t,"server_port",80));
@@ -150,7 +162,7 @@ static std::string process(yajl_val c) {
         yajl_gen_string(txg,(const unsigned char*)"logs",4); yajl_gen_array_open(txg);
         for(const auto &entry: logs) { yajl_gen_map_open(txg); yajl_gen_string(txg,(const unsigned char*)"rule_id",7); yajl_gen_integer(txg,static_cast<long long>(entry.rule_id)); yajl_gen_string(txg,(const unsigned char*)"phase",5); yajl_gen_integer(txg,entry.phase); yajl_gen_string(txg,(const unsigned char*)"disruptive",10); yajl_gen_bool(txg,entry.disruptive); emit(txg,"message",entry.message); yajl_gen_map_close(txg); }
         yajl_gen_array_close(txg); logs.clear();
-        emit(txg,"audit",tx.toJSON(0)); ModSecurityIntervention intervention{}; if(tx.intervention(&intervention)){ yajl_gen_string(txg,(const unsigned char*)"intervention",12); yajl_gen_map_open(txg); yajl_gen_string(txg,(const unsigned char*)"status",6); yajl_gen_integer(txg,intervention.status); yajl_gen_string(txg,(const unsigned char*)"disruptive",10); yajl_gen_bool(txg,intervention.disruptive); if(intervention.url){yajl_gen_string(txg,(const unsigned char*)"url",3); yajl_gen_string(txg,(const unsigned char*)intervention.url,strlen(intervention.url));} if(intervention.log){yajl_gen_string(txg,(const unsigned char*)"log",3); yajl_gen_string(txg,(const unsigned char*)intervention.log,strlen(intervention.log));} yajl_gen_map_close(txg); modsecurity::intervention::free(&intervention); }
+        emit(txg,"audit",tx.toJSON(0)); if(!captured_intervention.empty()){ yajl_gen_string(txg,(const unsigned char*)"intervention",12); yajl_val saved=yajl_tree_parse(captured_intervention.c_str(),nullptr,0); if(!saved) throw std::runtime_error("internal intervention JSON error"); yajl_gen_map_open(txg); auto status=get(saved,"status"); auto disruptive=get(saved,"disruptive"); yajl_gen_string(txg,(const unsigned char*)"status",6); yajl_gen_integer(txg,status->u.number.i); yajl_gen_string(txg,(const unsigned char*)"disruptive",10); yajl_gen_bool(txg,YAJL_IS_TRUE(disruptive)); auto url=get(saved,"url"); if(url){yajl_gen_string(txg,(const unsigned char*)"url",3);yajl_gen_string(txg,(const unsigned char*)url->u.string,strlen(url->u.string));} auto log=get(saved,"log"); if(log){yajl_gen_string(txg,(const unsigned char*)"log",3);yajl_gen_string(txg,(const unsigned char*)log->u.string,strlen(log->u.string));} yajl_gen_map_close(txg); yajl_tree_free(saved); }
       } else emit(txg,"error",rs.getParserError());
       yajl_gen_map_close(txg); if(i) out+=","; out+=dump(txg); yajl_gen_clear(txg); yajl_gen_free(txg);
     }
