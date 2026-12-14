@@ -457,6 +457,9 @@ pub(super) fn request_headers(
                 RuleAction::RequestBodyProcessorUrlEncoded => {
                     *request_body_processor = "URLENCODED".to_owned();
                 }
+                RuleAction::RequestBodyProcessorJson => {
+                    *request_body_processor = "JSON".to_owned();
+                }
                 RuleAction::Skip { count } => skip_remaining = *count,
                 RuleAction::SkipAfter { marker } => skip_to_marker = Some(marker),
                 RuleAction::RemoveByTag { tag } => removed_rule_tags.push(tag.clone()),
