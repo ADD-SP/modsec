@@ -25,6 +25,10 @@ pub(super) fn request_headers(
     let mut messages = Vec::new();
     let mut skip_remaining = 0usize;
     let mut skip_to_marker: Option<&str> = None;
+    // The native engine resolves IP variables from the transaction's
+    // collection view: writes made during this phase become visible to the
+    // next transaction, not to later rules in the current phase.
+    let mut pending_ip_writes = Vec::<(String, Vec<u8>)>::new();
     for rule in rules.iter().filter(|rule| rule.phase == 1) {
         if let RuleCondition::Marker { name } = &rule.condition {
             if skip_to_marker == Some(name.as_str()) {
@@ -354,13 +358,10 @@ pub(super) fn request_headers(
                                         .map(|(value, name)| (value.as_slice(), name.as_slice())),
                                     Some(request.method()),
                                 )?;
-                                collections
-                                    .store_or_update(
-                                        Collection::Ip,
-                                        format!("{key}:{}", name.to_ascii_lowercase()),
-                                        expanded,
-                                    )
-                                    .map_err(StateError::from)?;
+                                pending_ip_writes.push((
+                                    format!("{key}:{}", name.to_ascii_lowercase()),
+                                    expanded,
+                                ));
                             } else {
                                 state.apply_setvar_bytes_with_context(
                                     expression,
@@ -409,6 +410,11 @@ pub(super) fn request_headers(
                 RuleAction::InitIp { key } => pending_ip_key = Some(key.clone()),
                 RuleAction::Deny { status } => {
                     if mode == RuleEngineMode::On {
+                        for (key, value) in pending_ip_writes {
+                            collections
+                                .store_or_update(Collection::Ip, key, value)
+                                .map_err(StateError::from)?;
+                        }
                         return Ok((
                             Outcome::Deny {
                                 status: *status,
@@ -423,6 +429,11 @@ pub(super) fn request_headers(
         if let Some(key) = pending_ip_key {
             *ip_collection_key = Some(key);
         }
+    }
+    for (key, value) in pending_ip_writes {
+        collections
+            .store_or_update(Collection::Ip, key, value)
+            .map_err(StateError::from)?;
     }
     Ok((Outcome::Continue, messages))
 }

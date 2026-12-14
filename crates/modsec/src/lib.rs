@@ -716,6 +716,7 @@ SecRule IP:count "@streq 1" "id:900031,phase:1,deny,status:403"
     fn conditional_initcol_effect_is_visible_to_later_transaction_not_same_rule_chain() {
         let rules = Engine.load(r#"SecRuleEngine On
 SecRule REQUEST_METHOD "@streq POST" "id:91001,phase:1,initcol:ip=198.51.100.81,setvar:IP.marker=green,pass,nolog"
+SecAction "id:91003,phase:1,initcol:ip=198.51.100.81,pass,nolog"
 SecRule IP:marker "@streq green" "id:91002,phase:1,deny,status:420,nolog"
 "#).unwrap();
 
