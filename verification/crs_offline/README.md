@@ -58,7 +58,7 @@ g++ -std=c++17 verification/crs_offline/native_runner.cpp -o /tmp/native_runner 
 
 This is a test-only reference profile, not the FTW harness's DetectionOnly server configuration. Runner currently demonstrates profile load and one benign synthetic GET; incomplete request modeling can cause CRS matches, so output is an observation and not a clean-request compatibility result. The profile itself loads in the supplied environment (27 rules files; load return 854). No claim of complete CRS test execution is made.
 
-The runner registers the documented public `ModSecurity::setServerLogCb` callback with `RuleMessageLogProperty`. It emits callback observations separately from `m_rulesMessages`, retaining callback message bytes as hex and attaching rule ID, phase, and transaction ID. `log	` records represent callback data; absence of such records means an observed empty channel only when the callback was registered and output includes `log_observation	available`.
+The runner registers the documented public `ModSecurity::setServerLogCb` callback with `RuleMessageLogProperty`. It emits callback observations separately from `m_rulesMessages`, retaining callback message bytes as hex and attaching rule ID, phase, and transaction ID. `log	` records represent callback data only. They are not the transaction's stored ordered `m_rulesMessages` channel. The runner must emit those stored messages separately, preserving order, duplicates, rule ID, and phase; replay log-ID predicates use that stored channel. Callback absence or emptiness must not be treated as stored-channel emptiness. Missing native records remain unavailable, not an empty observation. Likewise, omitted FTW fields remain missing: do not synthesize method, URI, headers, body, or response values; surface fields the runner cannot model as unsupported/missing observations.
 
 `test_native_runner.py` compiles the adapter against the installed unmodified
 v3.0.17 public API and tests synthetic POST-match/GET-nonmatch outcomes,
@@ -93,3 +93,8 @@ fixture compatibility. No fixture destination is used. Reproduce after
 creating `/tmp/crs.conf` and `/tmp/nrunner` as above with
 `python3 -m unittest discover -s verification/crs_offline -p 'test_*.py'` in
 the pinned PyYAML virtual environment.
+
+
+### Stored transaction observations and missing fields
+
+The native transaction `m_rulesMessages` collection is the ordered stored rule-message channel. Server callback records are a distinct host callback channel and may be empty even when transaction messages were stored (or vice versa); retain and report them separately. A missing field in a fixture is not equivalent to an explicit empty value or the FTW harness default. Reports must distinguish unsupported input/predicate, unavailable observation, observed empty value, and failed assertion; only evaluate a predicate against a channel with a confirmed observation.
