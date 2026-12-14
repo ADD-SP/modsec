@@ -56,6 +56,71 @@ fn unimplemented_transformation_is_an_explicit_load_error() {
 }
 
 #[test]
+fn css_decode_is_available_through_public_rule_pipeline() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_URI_RAW \"@streq /fruit/pear\" \"id:253,phase:1,deny,t:cssDecode\"\n",
+            "SecRule REQUEST_URI_RAW \"@streq /color/red\" \"id:254,phase:1,deny,t:cssDecode\"\n",
+        ))
+        .unwrap();
+    let mut fruit = rules.transaction(Request::with_uri(b"GET", br"/fruit/pe\61 r"));
+    assert_eq!(
+        fruit.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 253
+        }
+    );
+    let mut color = rules.transaction(Request::with_uri(b"GET", br"/color/\72 ed"));
+    assert_eq!(
+        color.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 254
+        }
+    );
+    assert!(Engine.load("SecRuleEngine On\nSecRule REQUEST_URI \"@streq /\" \"id:255,phase:1,pass,t:cssDecod\"\n").is_err());
+}
+
+#[test]
+fn utf8_to_unicode_runs_through_public_rule_pipeline() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_URI_RAW \"@streq /fruit/%u00e9%u1f350\" \"id:250,phase:1,deny,t:utf8toUnicode\"\n",
+        "SecRule REQUEST_URI_RAW \"@streq /plain/pear\" \"id:251,phase:1,deny,t:utf8toUnicode\"\n",
+    )).unwrap();
+    let mut unicode = rules.transaction(Request::with_uri(b"GET", "/fruit/é🍐".as_bytes()));
+    assert_eq!(
+        unicode.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 250
+        }
+    );
+    let mut ascii = rules.transaction(Request::with_uri(b"GET", b"/plain/pear"));
+    assert_eq!(
+        ascii.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 251
+        }
+    );
+    let reset = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_URI_RAW \"@streq /fruit/é🍐\" \"id:252,phase:1,deny,t:utf8toUnicode,t:none\"\n",
+    )).unwrap();
+    let mut reset = reset.transaction(Request::with_uri(b"GET", "/fruit/é🍐".as_bytes()));
+    assert_eq!(
+        reset.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 252
+        }
+    );
+}
+
+#[test]
 fn base64_decode_is_loaded_and_evaluated_by_public_engine_api() {
     let rules = Engine
         .load(concat!(
@@ -111,6 +176,65 @@ fn path_transforms_are_exercised_through_public_rules() {
     );
 
     assert!(Engine.load("SecRuleEngine On\nSecRule REQUEST_URI \"@streq /\" \"id:243,phase:1,pass,t:normalizePathTypo\"\n").is_err());
+}
+
+#[test]
+fn compress_whitespace_loads_and_matches_benign_label_text_through_public_api() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@streq post user\" \"id:242,phase:1,deny,t:compressWhitespace,t:lowercase\"\n",
+        ))
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("POST  \tUSER"));
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 242
+        }
+    );
+
+    let reset_rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@streq POST  USER\" \"id:243,phase:1,deny,t:compressWhitespace,t:none\"\n",
+        ))
+        .unwrap();
+    let mut reset = reset_rules.transaction(Request::new("POST  USER"));
+    assert_eq!(
+        reset.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 243
+        }
+    );
+    let malformed = Engine.load("SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq POST\" \"id:244,phase:1,deny,t:compressWhiteSpace\"\n");
+    assert!(
+        malformed.is_err(),
+        "incorrect transform spelling must fail loading"
+    );
+}
+
+#[test]
+fn base64_decode_preserves_unpadded_input_and_decodes_padded_input() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_METHOD \"@streq apple\" \"id:9201,phase:1,deny,status:403,t:base64Decode\"\n",
+    )).unwrap();
+    let mut unpadded = rules.transaction(Request::new("YXBwbGU"));
+    assert_eq!(
+        unpadded.process_request_headers().unwrap(),
+        Outcome::Continue
+    );
+    let mut padded = rules.transaction(Request::new("YXBwbGU="));
+    assert_eq!(
+        padded.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 9201
+        }
+    );
 }
 
 #[test]
@@ -1643,24 +1767,4 @@ fn length_transform_matches_decimal_byte_length_through_engine() {
     );
     let bad = Engine.load("SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq x\" \"id:241,phase:1,deny,t:length,t:nope\"\n");
     assert!(bad.is_err());
-}
-#[test]
-fn base64_decode_preserves_unpadded_input_and_decodes_padded_input() {
-    let rules = Engine.load(concat!(
-        "SecRuleEngine On\n",
-        "SecRule REQUEST_METHOD \"@streq apple\" \"id:9201,phase:1,deny,status:403,t:base64Decode\"\n",
-    )).unwrap();
-    let mut unpadded = rules.transaction(Request::new("YXBwbGU"));
-    assert_eq!(
-        unpadded.process_request_headers().unwrap(),
-        Outcome::Continue
-    );
-    let mut padded = rules.transaction(Request::new("YXBwbGU="));
-    assert_eq!(
-        padded.process_request_headers().unwrap(),
-        Outcome::Deny {
-            status: 403,
-            rule_id: 9201
-        }
-    );
 }
