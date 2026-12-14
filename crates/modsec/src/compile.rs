@@ -861,6 +861,7 @@ pub(super) fn compile(
                                 | "REQUEST_FILENAME"
                                 | "QUERY_STRING"
                                 | "REQUEST_HEADERS"
+                                | "REQUEST_BODY"
                                 | "REQUEST_HEADERS_NAMES"
                                 | "REQUEST_HEADERS_COUNT"
                                 | "REQUEST_COOKIES"
