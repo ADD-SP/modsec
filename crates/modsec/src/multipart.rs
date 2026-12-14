@@ -1,0 +1,186 @@
+//! Minimal borrowed multipart/form-data text-field extraction.
+use crate::fields::{ArgumentBytes, OwnedArgument};
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum MultipartError {
+    MissingBoundary,
+    InvalidBoundary,
+    MalformedPart,
+    TooManyFields,
+}
+
+pub(crate) fn parse<'a>(
+    body: &'a [u8],
+    content_type: &[u8],
+) -> Result<Vec<OwnedArgument<'a>>, MultipartError> {
+    let boundary = parameter(content_type, b"boundary").ok_or(MultipartError::MissingBoundary)?;
+    let boundary = match boundary.strip_prefix(b"\"") {
+        Some(quoted) => quoted
+            .strip_suffix(b"\"")
+            .filter(|inner| !inner.contains(&b'\"'))
+            .ok_or(MultipartError::InvalidBoundary)?,
+        None if boundary.contains(&b'\"') => return Err(MultipartError::InvalidBoundary),
+        None => boundary,
+    };
+    if boundary.is_empty()
+        || boundary
+            .iter()
+            .any(|b| *b < 0x20 || *b > 0x7e || *b == b'"')
+    {
+        return Err(MultipartError::InvalidBoundary);
+    }
+    let mut delimiter = b"--".to_vec();
+    delimiter.extend_from_slice(boundary);
+    let mut data = body
+        .strip_prefix(delimiter.as_slice())
+        .ok_or(MultipartError::MalformedPart)?;
+    let mut result = Vec::new();
+    if data.starts_with(b"--") {
+        return if trim(data[2..].strip_prefix(b"\r\n").unwrap_or(&data[2..])).is_empty() {
+            Ok(result)
+        } else {
+            Err(MultipartError::MalformedPart)
+        };
+    }
+    data = data
+        .strip_prefix(b"\r\n")
+        .ok_or(MultipartError::MalformedPart)?;
+    loop {
+        let split = data
+            .windows(4)
+            .position(|w| w == b"\r\n\r\n")
+            .ok_or(MultipartError::MalformedPart)?;
+        let headers = &data[..split];
+        let value_start = split + 4;
+        let marker = {
+            let mut m = b"\r\n--".to_vec();
+            m.extend_from_slice(boundary);
+            m
+        };
+        let end = data[value_start..]
+            .windows(marker.len())
+            .position(|w| w == marker)
+            .ok_or(MultipartError::MalformedPart)?
+            + value_start;
+        let name = disposition_name(headers).ok_or(MultipartError::MalformedPart)?;
+        // Uploaded-file parts are intentionally not exposed as ordinary ARGS.
+        if !headers.lines_contains(b"filename=") {
+            if result.len() == 10_000 {
+                return Err(MultipartError::TooManyFields);
+            }
+            result.push(OwnedArgument {
+                name: ArgumentBytes::Borrowed(name),
+                value: ArgumentBytes::Borrowed(&data[value_start..end]),
+            });
+        }
+        let after = &data[end + marker.len()..];
+        if let Some(tail) = after.strip_prefix(b"--") {
+            let tail = tail.strip_prefix(b"\r\n").unwrap_or(tail);
+            if !tail.is_empty() {
+                return Err(MultipartError::MalformedPart);
+            }
+            return Ok(result);
+        }
+        data = after
+            .strip_prefix(b"\r\n")
+            .ok_or(MultipartError::MalformedPart)?;
+    }
+}
+
+// Parse parameters without treating semicolons inside quoted values as delimiters.
+fn parameter<'a>(header: &'a [u8], wanted: &[u8]) -> Option<&'a [u8]> {
+    let mut quoted = false;
+    let mut start = 0;
+    for end in 0..=header.len() {
+        let byte = header.get(end).copied();
+        if byte == Some(b'"') {
+            quoted = !quoted;
+        }
+        if (byte == Some(b';') && !quoted) || byte.is_none() {
+            let part = trim(&header[start..end]);
+            if let Some((key, value)) = part.split_once_byte(b'=')
+                && key.trim_ascii().eq_ignore_ascii_case(wanted)
+            {
+                return Some(trim(value));
+            }
+            start = end + 1;
+        }
+    }
+    None
+}
+
+fn disposition_name(headers: &[u8]) -> Option<&[u8]> {
+    for line in headers.split(|b| *b == b'\n') {
+        let line = line.strip_suffix(b"\r").unwrap_or(line);
+        let (key, value) = line.split_once_byte(b':')?;
+        if key.eq_ignore_ascii_case(b"content-disposition") {
+            for param in value.split(|b| *b == b';').skip(1) {
+                let Some((k, v)) = param.split_once_byte(b'=') else {
+                    continue;
+                };
+                let v = trim(v);
+                if k.trim_ascii().eq_ignore_ascii_case(b"name") {
+                    let unquoted = v.strip_prefix(b"\"")?.strip_suffix(b"\"")?;
+                    return (!unquoted.is_empty()).then_some(unquoted);
+                }
+            }
+        }
+    }
+    None
+}
+trait ByteSplit {
+    fn split_once_byte(&self, byte: u8) -> Option<(&[u8], &[u8])>;
+}
+impl ByteSplit for [u8] {
+    fn split_once_byte(&self, byte: u8) -> Option<(&[u8], &[u8])> {
+        let n = self.iter().position(|b| *b == byte)?;
+        Some((&self[..n], &self[n + 1..]))
+    }
+}
+trait HeaderLines {
+    fn lines_contains(&self, needle: &[u8]) -> bool;
+}
+impl HeaderLines for [u8] {
+    fn lines_contains(&self, needle: &[u8]) -> bool {
+        self.split(|b| *b == b'\n').any(|line| {
+            line.windows(needle.len())
+                .any(|w| w.eq_ignore_ascii_case(needle))
+        })
+    }
+}
+fn trim(s: &[u8]) -> &[u8] {
+    s.trim_ascii()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn parses_plain_duplicate_and_empty_fields_without_copying() {
+        let body = b"--xyz\r\nContent-Disposition: form-data; name=\"fruit\"\r\n\r\napple\r\n--xyz\r\nContent-Disposition: form-data; name=\"fruit\"\r\n\r\n\r\n--xyz--\r\n";
+        let fields = parse(body, b"multipart/form-data; boundary=xyz").unwrap();
+        assert_eq!(fields.len(), 2);
+        assert_eq!(fields[0].name.as_bytes(), b"fruit");
+        assert_eq!(fields[0].value.as_bytes(), b"apple");
+        assert_eq!(fields[1].value.as_bytes(), b"");
+        assert!(matches!(fields[0].value, ArgumentBytes::Borrowed(_)));
+    }
+    #[test]
+    fn reports_missing_boundary_and_malformed_body() {
+        assert_eq!(
+            parse(b"", b"multipart/form-data"),
+            Err(MultipartError::MissingBoundary)
+        );
+        assert_eq!(
+            parse(b"ordinary", b"multipart/form-data; boundary=x"),
+            Err(MultipartError::MalformedPart)
+        );
+    }
+    #[test]
+    fn accepts_quoted_boundary_containing_semicolon() {
+        let body =
+            b"--a;b\r\nContent-Disposition: form-data; name=\"color\"\r\n\r\nblue\r\n--a;b--\r\n";
+        let fields = parse(body, b"multipart/form-data; boundary=\"a;b\"").unwrap();
+        assert_eq!(fields[0].value.as_bytes(), b"blue");
+    }
+}

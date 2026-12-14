@@ -226,50 +226,73 @@ pub(super) fn request_headers(
                         if let Some(values) = candidate_values {
                             for value in values {
                                 has_candidate = true;
-                                let transformed = crate::apply_transformations(
-                                    &value.bytes,
-                                    &rule.transformations,
-                                );
-                                let candidate = transformed.as_ref();
-                                let matched = match operator {
-                                    MethodOperator::UnconditionalMatch => true,
-                                    MethodOperator::String(op) => {
-                                        op.evaluate(candidate, operator_parameter)
-                                    }
-                                    MethodOperator::Numeric(op) => {
-                                        op.evaluate(candidate, operator_parameter)
-                                    }
-                                    MethodOperator::Phrase(matcher) => matcher.is_match(candidate),
-                                    MethodOperator::ValidateByteRange(range) => {
-                                        range.matches(candidate)
-                                    }
-                                    MethodOperator::ValidateUrlEncoding => {
-                                        crate::validation::invalid_url_encoding(candidate)
-                                    }
-                                    MethodOperator::ValidateUtf8Encoding => {
-                                        crate::validation::invalid_utf8_encoding(candidate)
-                                    }
-                                    MethodOperator::IpMatch(matcher) => matcher.evaluate(candidate),
-                                    MethodOperator::Regex { regex, .. } => {
-                                        let found = regex.captures(candidate)?;
-                                        let matched = found.is_some();
-                                        if matched && captures.is_none() {
-                                            captures = found;
-                                            capture_subject = Some(candidate.to_vec());
-                                        }
-                                        matched
-                                    }
-                                };
-                                if matched && matched_context.is_none() {
-                                    matched_context =
-                                        Some((candidate.to_vec(), selector.as_bytes().to_vec()));
-                                }
-                                // ModSecurity applies regex negation to each candidate
-                                // before reducing a collection with OR.
-                                if !matches!(operator, MethodOperator::Phrase(_)) {
-                                    any |= crate::operators::negate(matched, *negated);
+                                let candidates: Vec<Vec<u8>> = if rule.multi_match {
+                                    crate::transformations::transformation_rounds(
+                                        &value.bytes,
+                                        &rule.transformations,
+                                    )
                                 } else {
-                                    any |= matched;
+                                    vec![
+                                        crate::apply_transformations(
+                                            &value.bytes,
+                                            &rule.transformations,
+                                        )
+                                        .into_owned(),
+                                    ]
+                                };
+                                for candidate in &candidates {
+                                    let matched = match operator {
+                                        MethodOperator::UnconditionalMatch => true,
+                                        MethodOperator::String(op) => {
+                                            op.evaluate(candidate, operator_parameter)
+                                        }
+                                        MethodOperator::Numeric(op) => {
+                                            op.evaluate(candidate, operator_parameter)
+                                        }
+                                        MethodOperator::Phrase(matcher) => {
+                                            matcher.is_match(candidate)
+                                        }
+                                        MethodOperator::ValidateByteRange(range) => {
+                                            range.matches(candidate)
+                                        }
+                                        MethodOperator::ValidateUrlEncoding => {
+                                            crate::validation::invalid_url_encoding(candidate)
+                                        }
+                                        MethodOperator::ValidateUtf8Encoding => {
+                                            crate::validation::invalid_utf8_encoding(candidate)
+                                        }
+                                        MethodOperator::IpMatch(matcher) => {
+                                            matcher.evaluate(candidate)
+                                        }
+                                        MethodOperator::Regex { regex, .. } => {
+                                            let found = regex.captures(candidate)?;
+                                            let matched = found.is_some();
+                                            if matched && captures.is_none() {
+                                                captures = found;
+                                                capture_subject = Some(candidate.to_vec());
+                                            }
+                                            matched
+                                        }
+                                    };
+                                    let effective_match =
+                                        if matches!(operator, MethodOperator::Phrase(_)) {
+                                            matched
+                                        } else {
+                                            crate::operators::negate(matched, *negated)
+                                        };
+                                    if effective_match && matched_context.is_none() {
+                                        matched_context = Some((
+                                            candidate.to_vec(),
+                                            selector.as_bytes().to_vec(),
+                                        ));
+                                    }
+                                    // ModSecurity applies regex negation to each candidate
+                                    // before reducing a collection with OR.
+                                    if !matches!(operator, MethodOperator::Phrase(_)) {
+                                        any |= crate::operators::negate(matched, *negated);
+                                    } else {
+                                        any |= matched;
+                                    }
                                 }
                             }
                         }
@@ -739,6 +762,7 @@ mod tests {
                 id: 1,
                 phase: 1,
                 transformations: vec![],
+                multi_match: false,
                 log: true,
                 message: None,
                 logdata: None,
@@ -761,6 +785,7 @@ mod tests {
                 id: 2,
                 phase: 1,
                 transformations: vec![],
+                multi_match: false,
                 log: true,
                 message: None,
                 logdata: None,
@@ -783,6 +808,7 @@ mod tests {
                 id: 3,
                 phase: 1,
                 transformations: vec![],
+                multi_match: false,
                 log: true,
                 message: None,
                 logdata: None,
@@ -879,6 +905,7 @@ mod tests {
             id,
             phase: 1,
             transformations: vec![],
+            multi_match: false,
             log: true,
             message: None,
             logdata: None,

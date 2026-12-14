@@ -26,6 +26,7 @@ use operators::{NumericOperator, StringOperator};
 mod transformations;
 use std::{error::Error, fmt};
 pub use transformations::{Transformation, apply_transformations};
+pub use transformations::{UnicodeMap, UnicodeMapError, apply_transformations_with_map};
 
 mod variables;
 pub use variables::{RequestVariables, Value as VariableValue};
@@ -33,6 +34,7 @@ mod sources;
 pub use sources::SourceError;
 pub mod cookies;
 mod fields;
+mod multipart;
 pub use cookies::{Cookie, CookieHeaders, CookieIter};
 pub use fields::{
     Argument, ArgumentBytes, ArgumentView, FormError, FormLimits, Header, OwnedArgument, Request,
@@ -119,6 +121,8 @@ pub enum TransactionError {
     Regex(regex::RegexError),
     /// An invalid TX key selector was accepted by the reference loader but cannot be evaluated safely.
     InvalidTxSelector(String),
+    /// A supported request-body processor could not parse the supplied body.
+    RequestBodyProcessing(String),
 }
 impl fmt::Display for TransactionError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
@@ -126,6 +130,9 @@ impl fmt::Display for TransactionError {
             Self::State(error) => error.fmt(f),
             Self::Regex(error) => error.fmt(f),
             Self::InvalidTxSelector(pattern) => write!(f, "invalid TX target regex `{pattern}`"),
+            Self::RequestBodyProcessing(message) => {
+                write!(f, "request body processing failed: {message}")
+            }
         }
     }
 }
@@ -135,6 +142,7 @@ impl Error for TransactionError {
             Self::State(error) => Some(error),
             Self::Regex(error) => Some(error),
             Self::InvalidTxSelector(_) => None,
+            Self::RequestBodyProcessing(_) => None,
         }
     }
 }
@@ -310,6 +318,7 @@ struct Rule {
     id: u32,
     phase: u8,
     transformations: Vec<Transformation>,
+    multi_match: bool,
     log: bool,
     message: Option<String>,
     logdata: Option<String>,
@@ -401,6 +410,21 @@ impl RuleSet {
                 })
                 .filter(|v| v.eq_ignore_ascii_case(b"application/x-www-form-urlencoded"))
                 .map(|_| "URLENCODED".to_owned())
+                .or_else(|| {
+                    request
+                        .headers()
+                        .iter()
+                        .find(|h| h.name.eq_ignore_ascii_case(b"Content-Type"))
+                        .map(|h| {
+                            h.value
+                                .split(|b| *b == b';')
+                                .next()
+                                .unwrap_or_default()
+                                .trim_ascii()
+                        })
+                        .filter(|v| v.eq_ignore_ascii_case(b"multipart/form-data"))
+                        .map(|_| "MULTIPART".to_owned())
+                })
                 .unwrap_or_default(),
             request_body_supports_no_files_limit: request
                 .headers()
@@ -1058,17 +1082,34 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 .map_err(|_| TransactionError::State(state::StateError::PreviousExecutionFailed))?,
             );
         }
+        if !self.body_processed
+            && self.request_body_processor == "MULTIPART"
+            && self.request.request_body().is_some()
+        {
+            let content_type = self
+                .request
+                .headers()
+                .iter()
+                .find(|h| h.name.eq_ignore_ascii_case(b"Content-Type"))
+                .map(|h| h.value)
+                .unwrap_or_default();
+            self.request_body_arguments = Some(
+                multipart::parse(decision.inspected_body(), content_type).map_err(|error| {
+                    TransactionError::RequestBodyProcessing(format!("multipart: {error:?}"))
+                })?,
+            );
+        }
         let request = if self.request.request_body().is_some() {
             self.request.with_request_body(decision.inspected_body())
         } else {
             self.request
         };
-        let owned_json_arguments = self
+        let parsed_arguments = self
             .request_body_arguments
             .as_deref()
-            .filter(|_| self.request_body_processor == "JSON")
+            .filter(|_| matches!(self.request_body_processor.as_str(), "JSON" | "MULTIPART"))
             .map(<[_]>::to_vec);
-        let json_arguments = owned_json_arguments.as_deref().map(|args| {
+        let body_arguments = parsed_arguments.as_deref().map(|args| {
             args.iter()
                 .map(|arg| Argument {
                     name: arg.name.as_bytes(),
@@ -1076,7 +1117,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 })
                 .collect::<Vec<_>>()
         });
-        let request = if let Some(arguments) = json_arguments.as_deref() {
+        let request = if let Some(arguments) = body_arguments.as_deref() {
             request.with_argument_sources(self.request.query_arguments(), Some(arguments))
         } else {
             request
