@@ -49,6 +49,8 @@ The two JSONL files under `evidence/phase-stop-{reference,candidate}.jsonl` are 
 
 For v1 candidate inputs, an absent body field means an empty body; a present body must be an array of byte chunks (including `[]` for explicitly empty), and `null` or any other shape is `invalid_input`. Other typed fields likewise reject malformed present values rather than silently treating them as absent. `build-candidate.sh` compiles as Rust Edition 2024; check the standalone source with `rustfmt +nightly --edition 2024 --check candidate.rs` (unqualified rustfmt defaults to an older edition and reports different import ordering).
 
+The executable case schema is closed: `v` must be integer `1`, `rules` and `transactions` are required, and only `id` is accepted as inert metadata (string when present). Unknown top-level and transaction keys, explicit nulls, and wrong field shapes are invalid input; omitted transaction fields use the defaults specified by the adapter protocol. Validation happens before rule compilation so malformed cases cannot be reported as rule-load rejection. Both adapters use this policy.
+
 ### Runtime JSON dependency
 
 The verifier pins `serde_json` to `=1.0.28`. RustSec advisories RUSTSEC-2026-0650, -0649, and -0659 list this version in their unaffected ranges (`<1.0.29`, `<1.0.131`, and `<1.0.105`). The exact release was published on crates.io on 2018-09-19 05:03:12 UTC, so it meets the 14-day age rule without a waiver. The fixed release 1.0.157 was published 2026-12-07 03:08:15 UTC; reassess upgrading after 2026-12-21 03:08:15 UTC. `cargo audit` must still check all advisories; none are ignored. Run `cargo deny check` for license and source policy. The lockfile pins this dependency graph.

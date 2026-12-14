@@ -103,8 +103,25 @@ fn run(v: &Value) -> Result<Value, InputError> {
     let Some(object) = v.as_object() else {
         return Err(InputError::InvalidField("case".to_owned()));
     };
+    const TOP_KEYS: &[&str] = &["v", "id", "rules", "transactions", "probes"];
+    if object.keys().any(|key| !TOP_KEYS.contains(&key.as_str())) {
+        return Err(InputError::InvalidField("unknown top-level key".to_owned()));
+    }
+    match object.get("v") {
+        Some(Value::Number(n)) if n.as_u64() == Some(1) => {}
+        _ => return Err(InputError::InvalidField("v".to_owned())),
+    }
+    if let Some(id) = object.get("id") {
+        if !id.is_string() {
+            return Err(InputError::InvalidField("id".to_owned()));
+        }
+    }
+    let rules_value = object
+        .get("rules")
+        .ok_or_else(|| InputError::InvalidField("rules".to_owned()))?;
+    bytes(Some(rules_value), b"", "rules")?;
     let txs = match object.get("transactions") {
-        None => &[][..],
+        None => return Err(InputError::InvalidField("transactions".to_owned())),
         Some(Value::Array(txs)) => txs.as_slice(),
         Some(_) => return Err(InputError::InvalidField("transactions".to_owned())),
     };
@@ -121,6 +138,43 @@ fn run(v: &Value) -> Result<Value, InputError> {
         let Some(tx) = tx.as_object() else {
             return Err(InputError::InvalidField(format!("transactions[{i}]")));
         };
+        const TX_KEYS: &[&str] = &[
+            "client_ip",
+            "client_port",
+            "server_ip",
+            "server_port",
+            "method",
+            "uri",
+            "version",
+            "request_headers",
+            "request_body",
+            "status",
+            "protocol",
+            "response_headers",
+            "response_body",
+            "wait_ms",
+        ];
+        if tx.keys().any(|key| !TX_KEYS.contains(&key.as_str())) {
+            return Err(InputError::InvalidField(format!(
+                "transactions[{i}].unknown_key"
+            )));
+        }
+        for (key, default) in [
+            ("client_ip", b"127.0.0.1".as_slice()),
+            ("server_ip", b"127.0.0.1"),
+            ("method", b"GET"),
+            ("uri", b"/"),
+            ("version", b"1.1"),
+            ("protocol", b"HTTP/1.1"),
+        ] {
+            bytes(tx.get(key), default, &format!("transactions[{i}].{key}"))?;
+        }
+        for key in ["request_body", "response_body"] {
+            body(tx.get(key), &format!("transactions[{i}].{key}"))?;
+        }
+        for key in ["request_headers", "response_headers"] {
+            headers(tx.get(key), &format!("transactions[{i}].{key}"))?;
+        }
         for key in ["client_port", "server_port", "status"] {
             optional_u16(tx.get(key), &format!("transactions[{i}].{key}"))?;
         }
@@ -132,7 +186,7 @@ fn run(v: &Value) -> Result<Value, InputError> {
             }
         }
     }
-    let rules = bytes(v.get("rules"), b"", "rules")?;
+    let rules = bytes(Some(rules_value), b"", "rules")?;
     let engine = match Engine::compile_source(1 as SourceId, &rules) {
         Ok(e) => e,
         Err(e) => {
@@ -446,10 +500,15 @@ mod tests {
             json!({"rules":"", "transactions":[{"response_body":17}]}),
             json!({"rules":"", "transactions":[{"client_port":"80"}]}),
             json!({"rules":"", "probes":"REQUEST_URI"}),
+            json!({"v":1,"rules":"","transactions":[{}],"extra":null}),
+            json!({"v":1,"rules":"","transactions":[{"extra":null}]}),
+            json!({"v":1,"rules":null,"transactions":[]}),
+            json!({"v":1,"rules":"","transactions":[{"method":null}]}),
+            json!({"v":1,"rules":"","transactions":[{"wait_ms":null}]}),
         ] {
             assert!(matches!(run(&malformed), Err(InputError::InvalidField(_))));
         }
-        assert!(run(&json!({"rules":""})).is_ok());
-        assert!(run(&json!({"rules":"", "transactions":[{}]})).is_ok());
+        assert!(run(&json!({"v":1,"rules":"", "transactions":[]})).is_ok());
+        assert!(run(&json!({"v":1,"rules":"", "transactions":[{}]})).is_ok());
     }
 }
