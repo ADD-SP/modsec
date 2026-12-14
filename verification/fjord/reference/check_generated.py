@@ -30,20 +30,26 @@ def field(value):
     value = value.encode("utf-8")
     return len(value).to_bytes(8, "big") + value
 
-data = b"".join(field(case["rules"]) + field(case["transactions"][0]["method"])
+data = b"".join(field(case["id"]) + field(case["rules"]) + field(case["transactions"][0]["method"])
                 + field(case["transactions"][0]["uri"]) for case in cases)
 loader = Path(__file__).resolve().with_name("load_batch")
-proc = subprocess.run([str(loader)], input=data, stdout=subprocess.PIPE, check=True)
+diagnostics = Path("/tmp/fjord-reference-stderr.log")
+proc = subprocess.run([str(loader)], input=data, stdout=subprocess.PIPE,
+                      stderr=diagnostics.open("wb"), check=True)
 results = proc.stdout.decode("ascii").splitlines()
 if len(results) != len(cases):
     raise SystemExit(f"expected {len(cases)} results, got {len(results)}")
 for number, (case, result) in enumerate(zip(cases, results), 1):
     fields = result.split("\t")
-    if len(fields) != 3 or fields[0] not in {"ACCEPT", "REJECT"}:
+    if len(fields) != 4 or fields[0] not in {"ACCEPT", "REJECT"}:
         raise SystemExit(f"malformed loader TSV row {number}")
-    load, ids, status = fields
-    if not status.isdecimal() or int(status) > 999:
+    load, ticket, ids, status = fields
+    if ticket != case["id"]:
+        raise SystemExit(f"loader ticket mismatch at row {number}")
+    if (not status.isdecimal() or (int(status) != 0 and not 100 <= int(status) <= 599)
+            or (load == "REJECT" and status != "0")):
         raise SystemExit(f"invalid status in loader TSV row {number}")
-    if any(not rule_id.isdecimal() for rule_id in filter(None, ids.split(","))):
+    segments = ids.split(",") if ids else []
+    if any(not segment or not segment.isdecimal() for segment in segments):
         raise SystemExit(f"invalid rule ID in loader TSV row {number}")
-    print(f"{load}\t{case['id']}\t{ids}\t{status}")
+    print(f"{load}\t{ticket}\t{ids}\t{status}")

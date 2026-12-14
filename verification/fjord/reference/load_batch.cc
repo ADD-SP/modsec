@@ -1,4 +1,4 @@
-// Batch public-API rule and transaction probe. Each record is three
+// Batch public-API rule and transaction probe. Each record is four
 // big-endian length-prefixed UTF-8 strings: SecLang, method, URI.
 #include <cstdint>
 #include <cstdlib>
@@ -43,8 +43,9 @@ int main() {
     modsecurity::ModSecurity engine;
     engine.setServerLogCb(server_log, modsecurity::RuleMessageLogProperty);
     for (;;) {
-        std::string source, method, uri;
-        if (!field(source)) break;
+        std::string ticket, source, method, uri;
+        if (!field(ticket)) break;
+        if (!field(source)) return 2;
         if (!field(method) || !field(uri)) return 2;
         modsecurity::RulesSet rules;
         int errors=rules.load(source.c_str());
@@ -62,6 +63,8 @@ int main() {
             tx->processLogging();
         }
         std::string frame = errors >= 0 ? "ACCEPT\t" : "REJECT\t";
+        frame += ticket;
+        frame += '\t';
         for (std::size_t i = 0; i < logged.size(); ++i) {
             if (i) frame += ',';
             frame += logged[i];
