@@ -154,13 +154,15 @@ fn action_compiler_uses_generated_quoted_action_grammar_and_rejects_unknown_tran
     let mut transformed = uni_rules.transaction(Request::new("%uff21"));
     assert_eq!(
         transformed.process_request_headers().unwrap(),
-        Outcome::Deny { status: 403, rule_id: 901011 }
+        Outcome::Deny {
+            status: 403,
+            rule_id: 901011
+        }
     );
     let unknown = Engine.load(
         "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq GET\" \"id:901012,phase:1,t:unknownTransform,pass\"\n",
     );
     assert!(unknown.is_err(), "unsupported transformation was accepted");
-
 }
 
 #[test]
