@@ -241,3 +241,33 @@ SecRule &TX:detection_paranoia_level "@eq 0" \
         Some(b"4".as_slice())
     );
 }
+
+#[test]
+fn phase_one_compares_tx_values_in_order_with_string_numeric_and_dynamic_rhs() {
+    use modsec::{Engine, Outcome, Request};
+    let engine = Engine;
+    let source = r#"SecRuleEngine On
+SecRule REQUEST_METHOD "@streq POST" "id:71,phase:1,pass,setvar:TX.name=ready"
+SecRule TX:name "@streq ready" "id:72,phase:1,pass,setvar:TX.number=12"
+SecRule TX:number "@eq 12" "id:73,phase:1,pass,setvar:TX.expected=12"
+SecRule TX:number "@ge %{TX.expected}" "id:74,phase:1,deny,status:409"
+"#;
+    let rules = engine.load(source).unwrap();
+    let mut tx = rules.transaction(Request::new("POST"));
+    assert_eq!(tx.process_request_headers(), Ok(Outcome::Deny { status: 409, rule_id: 74 }));
+
+    let source = r#"SecRuleEngine On
+SecRule REQUEST_METHOD "@streq POST" "id:81,phase:1,pass,setvar:TX.empty="
+SecRule TX:empty "@streq " "id:82,phase:1,deny,status:410"
+"#;
+    let rules = engine.load(source).unwrap();
+    let mut tx = rules.transaction(Request::new("POST"));
+    assert_eq!(tx.process_request_headers(), Ok(Outcome::Deny { status: 410, rule_id: 82 }));
+
+    let source = r#"SecRuleEngine On
+SecRule TX:missing "!@streq x" "id:91,phase:1,deny,status:411"
+"#;
+    let rules = engine.load(source).unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    assert_eq!(tx.process_request_headers(), Ok(Outcome::Deny { status: 411, rule_id: 91 }));
+}

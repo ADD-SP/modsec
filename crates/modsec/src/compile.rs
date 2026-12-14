@@ -92,6 +92,9 @@ pub(super) fn compile(
                 let tx_count = variable
                     .strip_prefix("&TX:")
                     .or_else(|| variable.strip_prefix("&tx:"));
+                let tx_value = variable
+                    .strip_prefix("TX:")
+                    .or_else(|| variable.strip_prefix("tx:"));
                 let (operator, negated) = operator
                     .strip_prefix('!')
                     .map_or((operator.as_str(), false), |s| (s, true));
@@ -181,6 +184,10 @@ pub(super) fn compile(
                         operator: numeric,
                         parameter: parameter.to_owned(),
                     }
+                } else if let Some(name) = tx_value {
+                    crate::state::TxReference::parse(&format!("TX:{name}"))
+                        .map_err(|_| LoadError::new(line, "invalid TX variable"))?;
+                    RuleCondition::TxValue { name: name.to_owned(), operator, parameter: parameter.to_owned(), negated }
                 } else {
                     if variable != "REQUEST_METHOD" {
                         return Err(LoadError::new(line, "unsupported variable"));
