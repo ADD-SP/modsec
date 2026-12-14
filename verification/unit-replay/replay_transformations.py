@@ -27,6 +27,11 @@ def byte_string(value):
 INVENTORY = ROOT / "verification/unit-inventory/cases.jsonl"
 SUPPORTED = {"none", "lowercase", "utf8toUnicode", "trim", "compressWhitespace", "cmdLine", "removeWhitespace", "removeNulls", "urlDecode", "urlDecodeUni", "hexEncode", "sha1", "htmlEntityDecode", "jsDecode", "escapeSeqDecode", "cssDecode", "normalizePath", "normalizePathWin", "base64Decode", "length", "replaceComments", "removeCommentsChar"}
 
+# Official fixtures retain their upstream names. Resolve only aliases whose
+# implementations are already present; do not rewrite source metadata.
+ALIASES = {"cmd_line": "cmdLine", "normalisePath": "normalizePath",
+           "normalisePathWin": "normalizePathWin"}
+
 def main():
     entries = [json.loads(line) for line in INVENTORY.read_text(encoding="utf-8").split("\n") if line]
     entries = [row for row in entries if row["category"] == "transformations"]
@@ -35,14 +40,15 @@ def main():
         case = row["case"]
         name, value = case.get("name"), case.get("input")
         observation = error = None
-        if name not in SUPPORTED:
+        dispatch_name = ALIASES.get(name, name)
+        if dispatch_name not in SUPPORTED:
             error = "unsupported_transformation"
         elif not isinstance(value, str):
             error = "invalid_fixture_input"
         elif has_indeterminate(value):
             error = "indeterminate_upstream_json2bin"
         else:
-            request = f"transform-{name}\t{byte_string(value).hex()}\n".encode()
+            request = f"transform-{dispatch_name}\t{byte_string(value).hex()}\n".encode()
             proc = subprocess.run(["cargo", "run", "--locked", "--quiet", "-p", "modsec-unit-replay"], cwd=ROOT, input=request, capture_output=True)
             raw = proc.stdout
             if proc.returncode or not raw.endswith(b"\n") or raw.count(b"\n") != 1:

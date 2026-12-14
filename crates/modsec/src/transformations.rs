@@ -141,11 +141,17 @@ pub enum Transformation {
     None,
     /// Convert ASCII uppercase bytes to lowercase.
     Lowercase,
+    /// Convert ASCII lowercase bytes to uppercase.
+    Uppercase,
     /// Represent valid non-ASCII UTF-8 code points as lowercase `%uXXXX` text.
     /// Invalid UTF-8 bytes and ASCII bytes are preserved unchanged.
     Utf8ToUnicode,
     /// Remove ASCII whitespace from both ends.
     Trim,
+    /// Remove ASCII whitespace from the beginning only.
+    TrimLeft,
+    /// Remove ASCII whitespace from the end only.
+    TrimRight,
     /// Replace each run of ASCII whitespace with a single space byte.
     CompressWhitespace,
     /// Lowercase ordinary bytes, remove selected quote/escape bytes, and
@@ -157,6 +163,8 @@ pub enum Transformation {
     RemoveWhitespace,
     /// Remove NUL bytes.
     RemoveNulls,
+    /// Replace every NUL byte with an ASCII space.
+    ReplaceNulls,
     /// Decode valid `%HH` escapes; malformed escapes are preserved verbatim.
     UrlDecode,
     /// Decode percent escapes, `+`, and `%uXXXX` using the default US-ASCII
@@ -235,12 +243,18 @@ pub(crate) fn apply_transformations_with_unicode_map<'a>(
         value = match transformation {
             Transformation::None => value,
             Transformation::Lowercase => map_if_changed(value, |byte| byte.to_ascii_lowercase()),
+            Transformation::Uppercase => map_if_changed(value, |byte| byte.to_ascii_uppercase()),
             Transformation::Utf8ToUnicode => utf8_to_unicode(value),
             Transformation::Trim => trim(value),
+            Transformation::TrimLeft => trim_left(value),
+            Transformation::TrimRight => trim_right(value),
             Transformation::CompressWhitespace => compress_whitespace(value),
             Transformation::CmdLine => cmd_line(value),
             Transformation::RemoveWhitespace => remove_whitespace(value),
             Transformation::RemoveNulls => remove_nulls(value),
+            Transformation::ReplaceNulls => {
+                map_if_changed(value, |byte| if byte == 0 { b' ' } else { byte })
+            }
             Transformation::UrlDecode => url_decode(value),
             Transformation::UrlDecodeUni => url_decode_uni(value, unicode_map),
             Transformation::HexEncode => hex_encode(value),
@@ -722,6 +736,30 @@ fn trim(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
     }
 }
 
+fn trim_left(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
+    let start = value
+        .iter()
+        .position(|byte| !byte.is_ascii_whitespace())
+        .unwrap_or(value.len());
+    if start == 0 {
+        value
+    } else {
+        Cow::Owned(value[start..].to_vec())
+    }
+}
+
+fn trim_right(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
+    let end = value
+        .iter()
+        .rposition(|byte| !byte.is_ascii_whitespace())
+        .map_or(0, |index| index + 1);
+    if end == value.len() {
+        value
+    } else {
+        Cow::Owned(value[..end].to_vec())
+    }
+}
+
 fn remove_nulls(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
     if !value.contains(&0) {
         value
@@ -896,6 +934,50 @@ fn cmd_line(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn uppercase_directional_trim_and_replace_nulls_are_byte_oriented() {
+        assert_eq!(
+            apply_transformations(b"Fuji APPLE", &[Transformation::Uppercase]).as_ref(),
+            b"FUJI APPLE"
+        );
+        assert_eq!(
+            apply_transformations(b" \tpear\t ", &[Transformation::TrimLeft]).as_ref(),
+            b"pear\t "
+        );
+        assert_eq!(
+            apply_transformations(b" \tpear\t ", &[Transformation::TrimRight]).as_ref(),
+            b" \tpear"
+        );
+        assert_eq!(
+            apply_transformations(b" \t", &[Transformation::TrimLeft]).as_ref(),
+            b""
+        );
+        assert_eq!(
+            apply_transformations(b" \t", &[Transformation::TrimRight]).as_ref(),
+            b""
+        );
+        assert_eq!(
+            apply_transformations(b"a\0\0b", &[Transformation::ReplaceNulls]).as_ref(),
+            b"a  b"
+        );
+        assert_eq!(
+            apply_transformations(
+                b"\0",
+                &[Transformation::RemoveNulls, Transformation::ReplaceNulls]
+            )
+            .as_ref(),
+            b""
+        );
+        assert_eq!(
+            apply_transformations(
+                b"\0",
+                &[Transformation::ReplaceNulls, Transformation::RemoveNulls]
+            )
+            .as_ref(),
+            b" "
+        );
+    }
 
     #[test]
     fn cmd_line_matches_label_byte_normalization() {

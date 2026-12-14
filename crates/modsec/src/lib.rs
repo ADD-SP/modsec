@@ -381,7 +381,7 @@ enum RuleAction {
     /// Export regex match groups into transaction TX variables.
     Capture,
     InitIp {
-        key: String,
+        key: Vec<u8>,
     },
     /// Bind the transaction to the GLOBAL namespace after this rule's actions.
     InitGlobal {
@@ -1389,6 +1389,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             &mut self.ip_collection_key,
             &mut self.request_body_processor,
             self.request_body_error,
+            self.request_body_error_message.as_deref(),
             &mut self.audit_override,
             &self.collections,
             &self.global_binding,
@@ -1527,6 +1528,20 @@ impl<'s, 'r> Transaction<'s, 'r> {
         });
         let request = if let Some(arguments) = body_arguments.as_deref() {
             request.with_argument_sources(self.request.query_arguments(), Some(arguments))
+        } else {
+            request
+        };
+        let multipart_arguments = (self.request_body_processor == "MULTIPART")
+            .then(|| self.request_body_arguments.as_deref().map(<[_]>::to_vec))
+            .flatten();
+        let request = if let Some(args) = multipart_arguments.as_deref() {
+            request.with_multipart_arguments(args)
+        } else {
+            request
+        };
+        let part_headers = self.request_body_part_headers.as_deref().map(<[_]>::to_vec);
+        let request = if let Some(headers) = part_headers.as_deref() {
+            request.with_multipart_part_headers(headers)
         } else {
             request
         };
@@ -1675,6 +1690,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             &mut self.ip_collection_key,
             &mut self.request_body_processor,
             self.request_body_error,
+            self.request_body_error_message.as_deref(),
             &mut self.audit_override,
             &self.collections,
             &self.global_binding,

@@ -97,6 +97,174 @@ fn multipart_text_fields_are_parsed_in_phase_two_and_exposed_as_args() {
 }
 
 #[test]
+fn multipart_header_keyed_counts_are_evaluated_by_public_rules() {
+    let rules = modsec::Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule &MULTIPART_PART_HEADERS:a \"@eq 1\" \"id:209920,phase:2,deny,status:403\"\n"
+        ))
+        .unwrap();
+    let headers = [Header {
+        name: b"Content-Type",
+        value: b"multipart/form-data; boundary=b",
+    }];
+    let body = b"--b\r\nContent-Disposition: form-data; name=\"a\"\r\nX-Color: red\r\nX-Color: blue\r\n\r\none\r\n--b\r\nContent-Disposition: form-data; name=\"b\"\r\nX-Other: green\r\n\r\ntwo\r\n--b--\r\n";
+    let mut tx = rules.transaction(
+        Request::new("POST")
+            .with_headers(&headers)
+            .with_request_body(body),
+    );
+    tx.process_request_headers().unwrap();
+    assert_eq!(
+        tx.process_request_body().unwrap(),
+        modsec::Outcome::Deny {
+            status: 403,
+            rule_id: 209920
+        }
+    );
+
+    let missing_rules = modsec::Engine.load(
+        "SecRule &MULTIPART_PART_HEADERS:missing \"@eq 0\" \"id:209921,phase:2,deny,status:403\"\n"
+    ).unwrap();
+    let mut missing = missing_rules.transaction(
+        Request::new("POST")
+            .with_headers(&headers)
+            .with_request_body(body),
+    );
+    missing.process_request_headers().unwrap();
+    assert_eq!(
+        missing.process_request_body().unwrap(),
+        modsec::Outcome::Deny {
+            status: 403,
+            rule_id: 209921
+        }
+    );
+    assert!(
+        modsec::Engine
+            .load(
+                "SecRule &MULTIPART_PART_HEADERS: \"@eq 0\" \"id:209922,phase:2,deny,status:403\"\n"
+            )
+            .is_err()
+    );
+}
+
+#[test]
+fn multipart_header_keyed_count_is_absent_before_body_and_in_fresh_transactions() {
+    let rules = Engine
+        .load("SecRule &MULTIPART_PART_HEADERS:a \"@eq 1\" \"id:209929,phase:2,deny,status:403\"\n")
+        .unwrap();
+    let headers = [Header {
+        name: b"Content-Type",
+        value: b"multipart/form-data; boundary=b",
+    }];
+    let body = b"--b\r\nContent-Disposition: form-data; name=\"a\"\r\nX-Tag: text\r\n\r\nvalue\r\n--b--\r\n";
+
+    let mut first = rules.transaction(
+        Request::new("POST")
+            .with_headers(&headers)
+            .with_request_body(body),
+    );
+    assert_eq!(first.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(
+        first.process_request_body().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 209929
+        }
+    );
+
+    let mut fresh = rules.transaction(Request::new("POST").with_headers(&headers));
+    assert_eq!(fresh.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(fresh.process_request_body().unwrap(), Outcome::Continue);
+}
+
+#[test]
+fn multipart_header_keyed_count_is_zero_for_nonmultipart_body() {
+    let rules = Engine
+        .load("SecRule &MULTIPART_PART_HEADERS:a \"@eq 0\" \"id:209930,phase:2,deny,status:403\"\n")
+        .unwrap();
+    let headers = [Header {
+        name: b"Content-Type",
+        value: b"text/plain",
+    }];
+    let mut tx = rules.transaction(
+        Request::new("POST")
+            .with_headers(&headers)
+            .with_request_body(b"ordinary text"),
+    );
+    tx.process_request_headers().unwrap();
+    assert_eq!(
+        tx.process_request_body().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 209930
+        }
+    );
+}
+
+#[test]
+fn multipart_part_header_selector_uses_field_key_not_raw_header_name() {
+    let request_headers = [Header {
+        name: b"Content-Type",
+        value: b"multipart/form-data; boundary=b",
+    }];
+    let body = b"--b\r\nContent-Disposition: form-data; name=\"fruit\"\r\nX-Label: persimmon\r\nX-Note: ripe\r\nX-Label: quince\r\n\r\none\r\n--b\r\nContent-Disposition: form-data; name=\"shade\"\r\nX-Label: amber\r\n\r\ntwo\r\n--b--\r\n";
+    let probe = |selector: &str, operator: &str, id: u32| {
+        modsec::Engine
+            .load(&format!(
+                "SecRule {selector} \"{operator}\" \"id:{id},phase:2,deny,status:418\"\n"
+            ))
+            .unwrap()
+    };
+    let run = |selector: &str, operator: &str, id: u32| {
+        let rules = probe(selector, operator, id);
+        let mut tx = rules.transaction(
+            Request::new("POST")
+                .with_headers(&request_headers)
+                .with_request_body(body),
+        );
+        tx.process_request_headers().unwrap();
+        tx.process_request_body().unwrap()
+    };
+    assert_eq!(
+        run("MULTIPART_PART_HEADERS:fruit", "@streq persimmon", 209923),
+        modsec::Outcome::Deny {
+            status: 418,
+            rule_id: 209923
+        }
+    );
+    // v3.0.17's keyed selector exposes the first occurrence of a repeated header name.
+    assert_ne!(
+        run("MULTIPART_PART_HEADERS:fruit", "@streq quince", 209924),
+        modsec::Outcome::Deny {
+            status: 418,
+            rule_id: 209924
+        }
+    );
+    assert_eq!(
+        run("MULTIPART_PART_HEADERS:shade", "@streq amber", 209925),
+        modsec::Outcome::Deny {
+            status: 418,
+            rule_id: 209925
+        }
+    );
+    assert_eq!(
+        run("&MULTIPART_PART_HEADERS:fruit", "@eq 2", 209927),
+        modsec::Outcome::Deny {
+            status: 418,
+            rule_id: 209927
+        }
+    );
+    assert_ne!(
+        run("MULTIPART_PART_HEADERS:X-Label", "@streq persimmon", 209926),
+        modsec::Outcome::Deny {
+            status: 418,
+            rule_id: 209926
+        }
+    );
+}
+
+#[test]
 fn multipart_rejects_malformed_quoted_boundary() {
     let rules = modsec::Engine.load("SecRuleEngine On\n").unwrap();
     let headers = [Header {
@@ -1380,6 +1548,152 @@ fn argument_policy_changes_phase_rule_visibility_at_boundaries() {
 }
 
 #[test]
+fn request_body_error_message_is_a_rule_variable_and_is_transaction_local() {
+    let rules = modsec::Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@streq POST\" \"id:7107,phase:1,pass,ctl:requestBodyProcessor=JSON\"\n",
+            "SecRule REQBODY_ERROR \"@eq 1\" \"id:7109,phase:2,pass,log,msg:'error-flag'\"\n",
+            "SecRule REQBODY_ERROR \"@eq 0\" \"id:7110,phase:2,pass,log,msg:'no-error-flag'\"\n",
+            "SecRule REQBODY_ERROR_MSG \"@streq\" \"id:7111,phase:2,pass,log,msg:'empty-diagnostic'\"\n",
+            "SecRule REQBODY_ERROR_MSG \"@rx .+\" \"id:7108,phase:2,deny,status:409,log,msg:'diag %{REQBODY_ERROR_MSG}'\"\n",
+        ))
+        .unwrap();
+    let headers = [Header {
+        name: b"Content-Type",
+        value: b"application/json",
+    }];
+    let mut malformed = rules.transaction(
+        Request::new("POST")
+            .with_headers(&headers)
+            .with_request_body(b"abcdef"),
+    );
+    malformed.process_request_headers().unwrap();
+    malformed.process_request_body().unwrap();
+    assert!(malformed.request_body_error());
+    let message = malformed
+        .request_body_error_message()
+        .expect("JSON parser diagnostic");
+    assert!(!message.is_empty());
+    assert_eq!(
+        malformed
+            .messages()
+            .iter()
+            .find(|m| m.rule_id == 7108)
+            .map(|m| m.rule_id),
+        Some(7108)
+    );
+    let visible = malformed
+        .messages()
+        .iter()
+        .find(|m| m.rule_id == 7108)
+        .unwrap();
+    assert!(visible.message.as_deref().unwrap().contains(message));
+    assert!(
+        malformed
+            .messages()
+            .iter()
+            .any(|m| m.message.as_deref() == Some("error-flag"))
+    );
+    assert!(
+        malformed
+            .messages()
+            .iter()
+            .all(|m| m.message.as_deref() != Some("no-error-flag"))
+    );
+    assert!(
+        malformed
+            .messages()
+            .iter()
+            .all(|m| m.message.as_deref() != Some("empty-diagnostic"))
+    );
+
+    let mut valid = rules.transaction(
+        Request::new("POST")
+            .with_headers(&headers)
+            .with_request_body(br#"{"fruit":"pear"}"#),
+    );
+    valid.process_request_headers().unwrap();
+    valid.process_request_body().unwrap();
+    assert!(!valid.request_body_error());
+    assert!(valid.request_body_error_message().is_none());
+    assert!(valid.messages().iter().all(|m| m.rule_id != 7108));
+    assert!(
+        valid
+            .messages()
+            .iter()
+            .any(|m| m.message.as_deref() == Some("no-error-flag"))
+    );
+    assert!(
+        valid
+            .messages()
+            .iter()
+            .any(|m| m.message.as_deref() == Some("empty-diagnostic"))
+    );
+
+    // Explicit JSON activation is controlled by the flat fruit argument, not
+    // by incidental decoding of a body with no selected processor.
+    let mut flat = rules.transaction(
+        Request::new("POST")
+            .with_headers(&headers)
+            .with_request_body(b"fruit=pear"),
+    );
+    flat.process_request_headers().unwrap();
+    flat.process_request_body().unwrap();
+    assert!(
+        flat.messages()
+            .iter()
+            .any(|m| m.message.as_deref() == Some("error-flag"))
+    );
+
+    // The same harmless body is not parsed as JSON without the phase-1 ctl.
+    let no_ctl_rules = modsec::Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQBODY_ERROR \"@eq 1\" \"id:7112,phase:2,pass,log,msg:'error-flag'\"\n",
+            "SecRule REQBODY_ERROR_MSG \"@rx .+\" \"id:7113,phase:2,pass,log,msg:'message-present'\"\n",
+        ))
+        .unwrap();
+    let mut no_ctl = no_ctl_rules.transaction(
+        Request::new("POST")
+            .with_headers(&headers)
+            .with_request_body(b"abcdef"),
+    );
+    no_ctl.process_request_headers().unwrap();
+    no_ctl.process_request_body().unwrap();
+    assert!(!no_ctl.request_body_error());
+    assert!(no_ctl.request_body_error_message().is_none());
+    assert!(no_ctl.messages().is_empty());
+
+    // An absent body and an explicitly empty body have no processor diagnostic.
+    let mut absent = rules.transaction(Request::new("POST").with_headers(&headers));
+    absent.process_request_headers().unwrap();
+    absent.process_request_body().unwrap();
+    assert!(!absent.request_body_error());
+    assert!(absent.request_body_error_message().is_none());
+    assert!(
+        absent
+            .messages()
+            .iter()
+            .any(|m| m.message.as_deref() == Some("no-error-flag"))
+    );
+
+    let mut empty = rules.transaction(
+        Request::new("POST")
+            .with_headers(&headers)
+            .with_request_body(b""),
+    );
+    empty.process_request_headers().unwrap();
+    empty.process_request_body().unwrap();
+    assert!(empty.request_body_error());
+    assert!(
+        empty
+            .request_body_error_message()
+            .is_some_and(|message| !message.is_empty())
+    );
+}
+
+#[test]
 fn owned_argument_original_struct_literal_remains_compatible() {
     let argument = modsec::OwnedArgument {
         name: modsec::ArgumentBytes::Borrowed(b"field"),
@@ -1387,4 +1701,49 @@ fn owned_argument_original_struct_literal_remains_compatible() {
     };
     assert_eq!(argument.name.as_bytes(), b"field");
     assert_eq!(argument.value.as_bytes(), b"value");
+}
+
+#[test]
+fn named_argument_names_select_names_without_changing_aggregate_or_values() {
+    let rules = Engine.load("SecRuleEngine On\nSecRule ARGS_NAMES:fruit \"@streq fruit\" \"id:209950,phase:1,deny,status:403\"\n").unwrap();
+    let args = [
+        Argument {
+            name: b"fruit",
+            value: b"pear",
+        },
+        Argument {
+            name: b"fruit",
+            value: b"plum",
+        },
+        Argument {
+            name: b"color",
+            value: b"fruit",
+        },
+    ];
+    let mut tx = rules.transaction(Request::new("GET").with_arguments(&args));
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 209950
+        }
+    );
+
+    let absent_rules = Engine.load("SecRuleEngine On\nSecRule ARGS_NAMES:missing \"@streq missing\" \"id:209951,phase:1,deny,status:403\"\n").unwrap();
+    let mut absent = absent_rules.transaction(Request::new("GET").with_arguments(&args));
+    assert_eq!(absent.process_request_headers().unwrap(), Outcome::Continue);
+
+    let empty_rules = Engine.load("SecRuleEngine On\nSecRule ARGS_NAMES:empty \"@streq empty\" \"id:209952,phase:1,deny,status:403\"\n").unwrap();
+    let empty_args = [Argument {
+        name: b"empty",
+        value: b"",
+    }];
+    let mut empty = empty_rules.transaction(Request::new("GET").with_arguments(&empty_args));
+    assert_eq!(
+        empty.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 209952
+        }
+    );
 }
