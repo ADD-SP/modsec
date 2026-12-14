@@ -68,9 +68,11 @@ impl<'a> Request<'a> {
 
     /// Attach host-provided upload labels; no file data is read or retained.
     ///
-    /// This is an explicit host integration input, not multipart parsing. Its
-    /// availability follows the host's request construction and does not imply
-    /// ModSecurity's multipart processor phase timing.
+    /// This is an explicit host integration input, not multipart parsing. Since
+    /// it is attached to the request, rules can observe it from the first
+    /// processing phase. This host-defined availability is not equivalent to
+    /// ModSecurity's multipart processor phase timing; native populated-data
+    /// phase parity has not been established.
     pub fn with_upload_metadata(mut self, uploads: &'a [UploadMetadata<'a>]) -> Self {
         self.upload_metadata = Some(uploads);
         self
