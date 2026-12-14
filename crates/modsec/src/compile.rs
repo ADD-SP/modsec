@@ -345,6 +345,8 @@ pub(super) fn compile(
                         compiled_actions.push(RuleAction::SetVar {
                             expression: normalized.into_bytes(),
                         });
+                    } else if action == "capture" {
+                        compiled_actions.push(RuleAction::Capture);
                     } else {
                         return Err(LoadError::new(
                             line,

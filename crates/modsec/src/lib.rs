@@ -210,6 +210,8 @@ enum RuleAction {
     SetVar {
         expression: Vec<u8>,
     },
+    /// Export regex match groups into transaction TX variables.
+    Capture,
     InitIp {
         key: String,
     },
