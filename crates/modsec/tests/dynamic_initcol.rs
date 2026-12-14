@@ -1,7 +1,7 @@
 use modsec::{Engine, Outcome, Request};
 
 #[test]
-fn matched_dynamic_initcol_binds_expanded_remote_address_and_persists_by_key() {
+fn matched_dynamic_initcol_expands_actual_key_and_isolates_transactions() {
     let rules = Engine
         .load(
             r#"SecRuleEngine On
@@ -18,16 +18,42 @@ SecRule REQUEST_METHOD "@streq POST" "id:912001,phase:1,initcol:ip=%{REMOTE_ADDR
     assert_eq!(first.process_request_headers().unwrap(), Outcome::Continue);
     assert_eq!(first.ip_collection_key(), Some("192.0.2.71"));
 
-    let mut separate = rules.transaction(Request::new("GET").with_remote_addr(b"192.0.2.72"));
+    // A second matching request binds a distinct expanded key. The key is
+    // produced by the public transaction macro context, not literal text.
+    let mut separate = rules.transaction(Request::new("POST").with_remote_addr(b"192.0.2.72"));
     assert_eq!(
         separate.process_request_headers().unwrap(),
-        Outcome::Continue
+        Outcome::Continue,
     );
-    assert_eq!(separate.ip_collection_key(), None);
+    assert_eq!(separate.ip_collection_key(), Some("192.0.2.72"));
 
-    let mut later = rules.transaction(Request::new("GET").with_remote_addr(b"192.0.2.71"));
+    // A later transaction must resolve its own key; binding in `first` did
+    // not leak into it.
+    let mut later = rules.transaction(Request::new("POST").with_remote_addr(b"192.0.2.71"));
     assert_eq!(later.process_request_headers().unwrap(), Outcome::Continue);
-    assert_eq!(later.ip_collection_key(), None);
+    assert_eq!(later.ip_collection_key(), Some("192.0.2.71"));
+}
+
+#[test]
+fn dynamic_initcol_missing_input_does_not_bind_and_malformed_keys_reject() {
+    let rules = Engine
+        .load("SecRuleEngine On\nSecAction \"id:912020,phase:1,initcol:ip=%{REMOTE_ADDR},pass,nolog\"\n")
+        .unwrap();
+    let mut missing = rules.transaction(Request::new("GET"));
+    assert!(missing.process_request_headers().is_err());
+    assert_eq!(missing.ip_collection_key(), None);
+
+    for invalid in [""] {
+        let source = format!(
+            "SecRuleEngine On\nSecAction \"id:912021,phase:1,initcol:ip={invalid},pass,nolog\"\n"
+        );
+        assert!(Engine.load(&source).is_err(), "accepted key: {invalid:?}");
+    }
+    assert!(
+        Engine
+            .load("SecRuleEngine On\nSecAction \"id:912022,phase:1,initcol:ip=,pass,nolog\"\n")
+            .is_err()
+    );
 }
 
 #[test]
