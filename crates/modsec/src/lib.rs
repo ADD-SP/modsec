@@ -94,6 +94,7 @@ struct Rule {
     id: u32,
     status: u16,
     phase: u8,
+    transformations: Vec<Transformation>,
 }
 /// Immutable, shareable compiled ruleset.
 #[derive(Debug, Clone)]

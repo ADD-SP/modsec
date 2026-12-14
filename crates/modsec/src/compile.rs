@@ -1,6 +1,6 @@
 //! Semantic validation and lowering into the immutable executable rule IR.
 
-use crate::{LoadError, Rule};
+use crate::{LoadError, Rule, Transformation, action_list};
 
 /// Syntax values emitted by the generated PEG frontend.
 pub(super) enum Statement {
@@ -41,8 +41,20 @@ pub(super) fn compile(
                 let method = operator
                     .strip_prefix("@streq ")
                     .ok_or_else(|| LoadError::new(line, "unsupported operator"))?;
+                let method = method.trim_matches(|c| c == '\'' || c == '"');
+                let entries = action_list::parse(&actions)
+                    .map_err(|_| LoadError::new(line, "invalid action list"))?;
                 let (mut id, mut status, mut phase, mut deny) = (None, None, None, false);
-                for action in actions.split(',').map(str::trim) {
+                let mut transformations = Vec::new();
+                for entry in entries {
+                    let action = match entry.argument {
+                        Some(arg) => format!(
+                            "{}:{}",
+                            entry.name,
+                            arg.trim_matches(|c| c == '\'' || c == '"')
+                        ),
+                        None => entry.name.to_owned(),
+                    };
                     if let Some(v) = action.strip_prefix("id:") {
                         id = Some(
                             v.parse::<u32>()
@@ -60,6 +72,27 @@ pub(super) fn compile(
                         );
                     } else if action == "deny" {
                         deny = true;
+                    } else if action == "t:none" {
+                        transformations.push(Transformation::None);
+                    } else if let Some(t) = action.strip_prefix("t:") {
+                        transformations.push(match t {
+                            "lowercase" => Transformation::Lowercase,
+                            "trim" => Transformation::Trim,
+                            "removeWhitespace" => Transformation::RemoveWhitespace,
+                            "removeNulls" => Transformation::RemoveNulls,
+                            "urlDecode" => Transformation::UrlDecode,
+                            "urlDecodeUni" => Transformation::UrlDecodeUni,
+                            "hexEncode" => Transformation::HexEncode,
+                            "sha1" => Transformation::Sha1,
+                            "htmlEntityDecode" => Transformation::HtmlEntityDecode,
+                            "jsDecode" => Transformation::JsDecode,
+                            _ => {
+                                return Err(LoadError::new(
+                                    line,
+                                    format!("unsupported transformation `{t}`"),
+                                ));
+                            }
+                        });
                     } else {
                         return Err(LoadError::new(
                             line,
@@ -87,6 +120,7 @@ pub(super) fn compile(
                     id,
                     status,
                     phase,
+                    transformations,
                 });
             }
         }

@@ -1,6 +1,53 @@
 use modsec::{Engine, Outcome, Request};
 
 const RULES: &str = "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq POST\" \"id:1001,phase:1,deny,status:403\"\n";
+
+#[test]
+fn engine_applies_transform_order_and_t_none_reset_per_rule_and_transaction() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_METHOD \"@streq post\" \"id:20,phase:1,deny,t:urlDecode,t:lowercase\"\n",
+        "SecRule REQUEST_METHOD \"@streq post\" \"id:21,phase:1,deny,t:lowercase,t:urlDecode\"\n",
+    )).unwrap();
+    let mut ordered = rules.transaction(Request::with_uri(b"%50OST", b"/same"));
+    assert_eq!(
+        ordered.process_request_headers(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 20
+        }
+    );
+    assert_eq!(ordered.request_uri(), b"/same");
+    let reverse_rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_METHOD \"@streq post\" \"id:21,phase:1,deny,t:lowercase,t:urlDecode\"\n",
+    )).unwrap();
+    let mut reversed = reverse_rules.transaction(Request::new("%50OST"));
+    assert_eq!(reversed.process_request_headers(), Outcome::Continue);
+
+    let reset = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@streq POST\" \"id:22,phase:1,deny,t:lowercase,t:none\"\n",
+        ))
+        .unwrap();
+    let mut untouched = reset.transaction(Request::new("post"));
+    assert_eq!(untouched.process_request_headers(), Outcome::Continue);
+    let mut matches_next_tx = reset.transaction(Request::new("POST"));
+    assert_eq!(
+        matches_next_tx.process_request_headers(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 22
+        }
+    );
+}
+
+#[test]
+fn unimplemented_transformation_is_an_explicit_load_error() {
+    let error = Engine.load("SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq POST\" \"id:23,phase:1,deny,t:unknownTransform\"\n").unwrap_err();
+    assert!(error.to_string().contains("unsupported transformation"));
+}
 #[test]
 fn three_independent_transactions() {
     let rules = Engine.load(RULES).unwrap();

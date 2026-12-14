@@ -9,7 +9,11 @@ pub(super) fn request_headers(enabled: bool, rules: &[Rule], method: &[u8]) -> O
     }
     rules
         .iter()
-        .find(|rule| rule.phase == 1 && method == rule.method.as_bytes())
+        .find(|rule| {
+            rule.phase == 1
+                && crate::apply_transformations(method, &rule.transformations).as_ref()
+                    == rule.method.as_bytes()
+        })
         .map_or(Outcome::Continue, |rule| Outcome::Deny {
             status: rule.status,
             rule_id: rule.id,
@@ -28,18 +32,21 @@ mod tests {
                 id: 1,
                 status: 401,
                 phase: 1,
+                transformations: vec![],
             },
             Rule {
                 method: "POST".into(),
                 id: 2,
                 status: 402,
                 phase: 1,
+                transformations: vec![],
             },
             Rule {
                 method: "POST".into(),
                 id: 3,
                 status: 403,
                 phase: 1,
+                transformations: vec![],
             },
         ];
         assert_eq!(
