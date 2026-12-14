@@ -327,7 +327,10 @@ pub(super) fn request_headers(
         if !matches {
             continue;
         }
-        if rule.log {
+        // SecAction metadata without `msg` is not a host-visible RuleMessage;
+        // keep the established SecRule behavior unchanged.
+        if rule.log && (rule.message.is_some() || !matches!(rule.condition, RuleCondition::Always))
+        {
             messages.push(crate::RuleMessage {
                 rule_id: rule.id,
                 message: rule.message.clone(),

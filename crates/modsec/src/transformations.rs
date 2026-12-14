@@ -43,6 +43,8 @@ pub enum Transformation {
     NormalizePathWin,
     /// Decode standard Base64; malformed input is preserved unchanged.
     Base64Decode,
+    /// Replace the input with its decimal byte length in ASCII.
+    Length,
 }
 
 /// Apply a transformation list to bytes, preserving an input borrow when possible.
@@ -82,6 +84,7 @@ pub fn apply_transformations<'a>(
             Transformation::NormalizePath => normalize_path(value, false),
             Transformation::NormalizePathWin => normalize_path(value, true),
             Transformation::Base64Decode => base64_decode(value),
+            Transformation::Length => Cow::Owned(value.len().to_string().into_bytes()),
         };
     }
     value
@@ -142,6 +145,10 @@ fn normalize_path(value: Cow<'_, [u8]>, win: bool) -> Cow<'_, [u8]> {
 fn base64_decode(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
     let input = value.as_ref();
     if input.is_empty() {
+        return value;
+    }
+    // v3.0.17 rejects an incomplete unpadded quartet.
+    if !input.contains(&b'=') && input.len() % 4 != 0 {
         return value;
     }
     let mut output = Vec::with_capacity(input.len() * 3 / 4);

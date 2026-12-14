@@ -615,6 +615,7 @@ pub(super) fn compile(
                                 "normalizePath" => crate::Transformation::NormalizePath,
                                 "normalizePathWin" => crate::Transformation::NormalizePathWin,
                                 "base64Decode" => crate::Transformation::Base64Decode,
+                                "length" => crate::Transformation::Length,
                                 _ => {
                                     return Err(LoadError::new(
                                         line,
