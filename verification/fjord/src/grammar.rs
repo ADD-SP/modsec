@@ -355,7 +355,10 @@ pub fn derive_rule(index: u64, id: u64) -> String {
         6 => format!(
             "SecRule {target} \"{op}\" \"id:{id},phase:1,pass,log,msg:'fjord \\\"quoted\\\"'\""
         ),
-        7 => format!("SecRule {target} \\\n+ \"{op}\" \"id:{id},phase:1,pass,log\""),
+        // The scanner's continuation consumes the backslash and newline;
+        // an extra literal '+' is a token, not indentation, and makes the
+        // resulting rule invalid in the public 3.0.17 loader.
+        7 => format!("SecRule {target} \\\n \"{op}\" \"id:{id},phase:1,pass,log\""),
         8 => {
             format!("SecRule {target} \"@streq %{{REQUEST_METHOD}}\" \"id:{id},phase:1,pass,log\"")
         }
@@ -565,7 +568,7 @@ mod tests {
         assert!(rendered[0].contains("\"&ARGS\""));
         assert!(rendered[0].contains("%{MATCHED_VAR}"));
         assert!(rendered[1].contains("\\\"quoted\\\""));
-        assert!(rendered[2].contains("\\\n+ "));
+        assert!(rendered[2].contains("\\\n "));
         assert!(rendered[3].contains("%{REQUEST_METHOD}"));
     }
 }
