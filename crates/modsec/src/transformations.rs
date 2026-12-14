@@ -21,6 +21,10 @@ pub enum Transformation {
     Trim,
     /// Replace each run of ASCII whitespace with a single space byte.
     CompressWhitespace,
+    /// Lowercase ordinary bytes, remove selected quote/escape bytes, and
+    /// collapse the transform's selected separators. This is purely a byte
+    /// normalization; it does not interpret or execute the resulting text.
+    CmdLine,
     /// Remove ASCII whitespace and the two byte values used by ModSecurity's
     /// byte-oriented non-breaking-space filter (0xA0 and 0xC2).
     RemoveWhitespace,
@@ -89,6 +93,7 @@ pub fn apply_transformations<'a>(
             Transformation::Utf8ToUnicode => utf8_to_unicode(value),
             Transformation::Trim => trim(value),
             Transformation::CompressWhitespace => compress_whitespace(value),
+            Transformation::CmdLine => cmd_line(value),
             Transformation::RemoveWhitespace => remove_whitespace(value),
             Transformation::RemoveNulls => remove_nulls(value),
             Transformation::UrlDecode => url_decode(value),
@@ -683,9 +688,76 @@ fn compress_whitespace(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
     if out == bytes { value } else { Cow::Owned(out) }
 }
 
+fn cmd_line(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
+    let bytes = value.as_ref();
+    let mut out = Vec::with_capacity(bytes.len());
+    let mut separator = false;
+    for &byte in bytes {
+        match byte {
+            b'"' | b'\'' | b'\\' | b'^' => {}
+            b' ' | b',' | b';' | b'\t' | b'\r' | b'\n' => {
+                if !separator {
+                    out.push(b' ');
+                }
+                separator = true;
+            }
+            b'/' | b'(' => {
+                if separator {
+                    out.pop();
+                }
+                separator = false;
+                out.push(byte);
+            }
+            _ => {
+                separator = false;
+                out.push(byte.to_ascii_lowercase());
+            }
+        }
+    }
+    if out == bytes { value } else { Cow::Owned(out) }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn cmd_line_matches_label_byte_normalization() {
+        assert_eq!(
+            apply_transformations(b"Green-apple!  Red", &[Transformation::CmdLine]).as_ref(),
+            b"green-apple! red"
+        );
+        assert!(matches!(
+            apply_transformations(b"green-apple!", &[Transformation::CmdLine]),
+            Cow::Borrowed(_)
+        ));
+        assert_eq!(
+            apply_transformations(b"", &[Transformation::CmdLine]).as_ref(),
+            b""
+        );
+        assert_eq!(
+            apply_transformations(&[b'a', b'-', 0xff], &[Transformation::CmdLine]).as_ref(),
+            &[b'a', b'-', 0xff]
+        );
+        assert_eq!(
+            apply_transformations(b"Green,;\t apple /(Red", &[Transformation::CmdLine]).as_ref(),
+            b"green apple/(red"
+        );
+    }
+
+    #[test]
+    fn cmd_line_composes_in_transformation_order() {
+        let forward = apply_transformations(
+            b"%41pple",
+            &[Transformation::UrlDecode, Transformation::CmdLine],
+        );
+        let reversed = apply_transformations(
+            b"%41pple",
+            &[Transformation::CmdLine, Transformation::UrlDecode],
+        );
+        assert_eq!(forward.as_ref(), b"apple");
+        assert_eq!(reversed.as_ref(), b"Apple");
+    }
 
     #[test]
     fn compress_whitespace_collapses_ascii_runs_and_preserves_bytes() {

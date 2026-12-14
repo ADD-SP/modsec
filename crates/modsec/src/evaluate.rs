@@ -30,6 +30,7 @@ pub(super) fn request_headers(
     state: &mut TransactionState,
     removed_rule_tags: &mut Vec<String>,
     removed_rule_ids: &mut Vec<crate::RuleIdRemoval>,
+    removed_targets_by_tag: &mut Vec<(String, String)>,
     ip_collection_key: &mut Option<String>,
     request_body_processor: &mut String,
     audit_override: &mut Option<crate::AuditEngineMode>,
@@ -126,7 +127,10 @@ pub(super) fn request_headers(
                             _ => TransactionError::InvalidTxSelector(error.to_string()),
                         })?;
                     for (selector_index, selector) in selectors.iter().enumerate() {
-                        if let Some(name) = selector.strip_prefix("GLOBAL.") {
+                        if let Some(name) = selector
+                            .strip_prefix("GLOBAL.")
+                            .or_else(|| selector.strip_prefix("GLOBAL:"))
+                        {
                             if let Some(value) = global_binding
                                 .get_for(
                                     global_key.as_deref().unwrap_or(""),
@@ -173,6 +177,12 @@ pub(super) fn request_headers(
                                         Some((candidate.to_vec(), selector.as_bytes().to_vec()));
                                 }
                             }
+                            continue;
+                        }
+                        if removed_targets_by_tag.iter().any(|(tag, target)| {
+                            rule.tags.iter().any(|rule_tag| rule_tag == tag)
+                                && selector.eq_ignore_ascii_case(target)
+                        }) {
                             continue;
                         }
                         if selector.is_empty() {
@@ -501,6 +511,9 @@ pub(super) fn request_headers(
                 RuleAction::Skip { count } => skip_remaining = *count,
                 RuleAction::SkipAfter { marker } => skip_to_marker = Some(marker),
                 RuleAction::RemoveByTag { tag } => removed_rule_tags.push(tag.clone()),
+                RuleAction::RemoveTargetByTag { tag, target } => {
+                    removed_targets_by_tag.push((tag.clone(), target.clone()))
+                }
                 RuleAction::SetAuditEngine(mode) => *audit_override = Some(*mode),
                 RuleAction::RemoveById { ids, ranges } => {
                     removed_rule_ids.push((ids.clone(), ranges.clone()))
