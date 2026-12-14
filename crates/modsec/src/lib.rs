@@ -193,6 +193,8 @@ pub enum AuditEngineMode {
 #[derive(Debug, Clone)]
 enum RuleCondition {
     Always,
+    /// Every member of an explicit chain must match before its actions run.
+    All(Vec<RuleCondition>),
     /// Apply an operator to every value resolved from request selectors.
     RequestVariables {
         selectors: Vec<String>,
@@ -311,6 +313,10 @@ pub(crate) type RuleIdRemoval = (Vec<u32>, Vec<(u32, u32)>);
 struct Rule {
     condition: RuleCondition,
     actions: Vec<RuleAction>,
+    /// Whether this source rule explicitly continues a chain.
+    chain: bool,
+    /// This source rule was parsed immediately after an explicit chain starter/member.
+    continuation_member: bool,
     id: u32,
     phase: u8,
     transformations: Vec<Transformation>,
