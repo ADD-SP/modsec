@@ -137,14 +137,22 @@ fn multipart_header_keyed_counts_are_evaluated_by_public_rules() {
             rule_id: 209921
         }
     );
-    let empty_key = modsec::Engine.load(
-        "SecRule &MULTIPART_PART_HEADERS: \"@eq 0\" \"id:209922,phase:2,deny,status:403\"\n",
-    ).unwrap();
+    let empty_key = modsec::Engine
+        .load("SecRule &MULTIPART_PART_HEADERS: \"@eq 0\" \"id:209922,phase:2,deny,status:403\"\n")
+        .unwrap();
     let mut empty_key_tx = empty_key.transaction(
-        Request::new("POST").with_headers(&headers).with_request_body(body),
+        Request::new("POST")
+            .with_headers(&headers)
+            .with_request_body(body),
     );
     empty_key_tx.process_request_headers().unwrap();
-    assert_eq!(empty_key_tx.process_request_body().unwrap(), modsec::Outcome::Deny { status: 403, rule_id: 209922 });
+    assert_eq!(
+        empty_key_tx.process_request_body().unwrap(),
+        modsec::Outcome::Deny {
+            status: 403,
+            rule_id: 209922
+        }
+    );
 }
 
 #[test]

@@ -637,12 +637,20 @@ pub(super) fn compile(
                 let tx_count = variable
                     .strip_prefix("&TX:")
                     .or_else(|| variable.strip_prefix("&tx:"));
-// Preserve keyed selectors for the shared resolver, including multipart headers.
+                // Preserve keyed selectors for the shared resolver, including multipart headers.
                 let request_count = variable.strip_prefix('&').filter(|selector| {
                     let family = selector.split(':').next().unwrap_or("");
-                    ["ARGS", "ARGS_GET", "ARGS_POST", "REQUEST_HEADERS", "RESPONSE_HEADERS",
-                     "REQUEST_COOKIES", "MULTIPART_PART_HEADERS"]
-                        .iter().any(|supported| family.eq_ignore_ascii_case(supported))
+                    [
+                        "ARGS",
+                        "ARGS_GET",
+                        "ARGS_POST",
+                        "REQUEST_HEADERS",
+                        "RESPONSE_HEADERS",
+                        "REQUEST_COOKIES",
+                        "MULTIPART_PART_HEADERS",
+                    ]
+                    .iter()
+                    .any(|supported| family.eq_ignore_ascii_case(supported))
                 });
                 let tx_value = variable
                     .strip_prefix("TX:")
