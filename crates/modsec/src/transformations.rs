@@ -7,6 +7,113 @@
 
 use std::borrow::Cow;
 
+/// Parsed, immutable Unicode code-page mapping table.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct UnicodeMap {
+    code_page: u32,
+    table: [u8; 65536],
+    mapped: [bool; 65536],
+}
+
+impl UnicodeMap {
+    /// Load a Unicode mapping text file for `code_page`.
+    ///
+    /// Sections start with a decimal code page; following `XXXX:YY` entries
+    /// map Unicode code points to bytes until the next section.
+    pub fn load(
+        path: impl AsRef<std::path::Path>,
+        code_page: u32,
+    ) -> Result<Self, UnicodeMapError> {
+        let text = std::fs::read_to_string(path).map_err(UnicodeMapError::Io)?;
+        Self::parse(&text, code_page)
+    }
+
+    /// Parse a Unicode mapping text file for `code_page`.
+    pub fn parse(text: &str, code_page: u32) -> Result<Self, UnicodeMapError> {
+        let mut table = [b'?'; 65536];
+        let mut mapped = [false; 65536];
+        for (code, byte) in [
+            (0x3002, b'.'),
+            (0xff61, b'.'),
+            (0xff0e, b'.'),
+            (0x002e, b'.'),
+        ] {
+            table[code] = byte;
+            mapped[code] = true;
+        }
+        let mut current = None;
+        for token in text.split_ascii_whitespace() {
+            if let Some((left, right)) = token.split_once(':') {
+                if current != Some(code_page) {
+                    continue;
+                }
+                // The reference format uses exactly four hex digits for a code
+                // point and two for its mapped byte. Reject bad entries instead
+                // of silently producing a partially initialized table.
+                if left.len() != 4 || right.len() != 2 {
+                    return Err(UnicodeMapError::Malformed(token.to_owned()));
+                }
+                let cp = u16::from_str_radix(left, 16)
+                    .map_err(|_| UnicodeMapError::Malformed(token.to_owned()))?;
+                let value = u8::from_str_radix(right, 16)
+                    .map_err(|_| UnicodeMapError::Malformed(token.to_owned()))?;
+                table[usize::from(cp)] = value;
+                mapped[usize::from(cp)] = true;
+            } else if let Ok(page) = token.parse::<u32>() {
+                if current == Some(code_page) {
+                    break;
+                }
+                current = Some(page);
+            }
+        }
+        if current != Some(code_page) {
+            return Err(UnicodeMapError::CodePageNotFound(code_page));
+        }
+        Ok(Self {
+            code_page,
+            table,
+            mapped,
+        })
+    }
+
+    /// Code page represented by this table.
+    pub fn code_page(&self) -> u32 {
+        self.code_page
+    }
+    pub(crate) fn table(&self) -> (&[u8; 65536], &[bool; 65536]) {
+        (&self.table, &self.mapped)
+    }
+}
+
+/// Unicode mapping input or file error.
+#[derive(Debug)]
+pub enum UnicodeMapError {
+    /// File could not be read.
+    Io(std::io::Error),
+    /// A token was not a valid page or hexadecimal mapping.
+    Malformed(String),
+    /// Requested page has no section in the file.
+    CodePageNotFound(u32),
+}
+impl std::fmt::Display for UnicodeMapError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::Io(e) => write!(f, "cannot read Unicode map: {e}"),
+            Self::Malformed(t) => write!(f, "malformed Unicode map token `{t}`"),
+            Self::CodePageNotFound(p) => write!(f, "Unicode map has no code page {p}"),
+        }
+    }
+}
+impl std::error::Error for UnicodeMapError {
+    fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
+        if let Self::Io(e) = self {
+            Some(e)
+        } else {
+            None
+        }
+    }
+}
+
 /// A supported byte transformation.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Transformation {
@@ -21,6 +128,10 @@ pub enum Transformation {
     Trim,
     /// Replace each run of ASCII whitespace with a single space byte.
     CompressWhitespace,
+    /// Lowercase ordinary bytes, remove selected quote/escape bytes, and
+    /// collapse the transform's selected separators. This is purely a byte
+    /// normalization; it does not interpret or execute the resulting text.
+    CmdLine,
     /// Remove ASCII whitespace and the two byte values used by ModSecurity's
     /// byte-oriented non-breaking-space filter (0xA0 and 0xC2).
     RemoveWhitespace,
@@ -42,6 +153,8 @@ pub enum Transformation {
     HtmlEntityDecode,
     /// Decode JavaScript backslash escapes, preserving malformed sequences.
     JsDecode,
+    /// Decode ANSI-C-style escaped bytes (`\\n`, `\\xHH`, and octal escapes).
+    EscapeSeqDecode,
     /// Decode CSS hexadecimal and single-character backslash escapes.
     CssDecode,
     /// Collapse ordinary dot segments and repeated separators in a path.
@@ -52,6 +165,11 @@ pub enum Transformation {
     Base64Decode,
     /// Replace the input with its decimal byte length in ASCII.
     Length,
+    /// Replace each `/* ... */` comment with one space; unterminated comments
+    /// consume the rest of the input and are also replaced with one space.
+    ReplaceComments,
+    /// Remove comment delimiter bytes (`/*`, `*/`, `<!--`, `-->`, `--`, `#`).
+    RemoveCommentsChar,
 }
 
 /// Apply a transformation list to bytes, preserving an input borrow when possible.
@@ -70,6 +188,24 @@ pub fn apply_transformations<'a>(
     input: &'a [u8],
     transformations: &[Transformation],
 ) -> Cow<'a, [u8]> {
+    apply_transformations_with_unicode_map(input, transformations, None)
+}
+
+/// Apply transformations using an explicit Unicode map for `urlDecodeUni`.
+/// Other transformations and standalone defaults are unchanged.
+pub fn apply_transformations_with_map<'a>(
+    input: &'a [u8],
+    transformations: &[Transformation],
+    unicode_map: &UnicodeMap,
+) -> Cow<'a, [u8]> {
+    apply_transformations_with_unicode_map(input, transformations, Some(unicode_map.table()))
+}
+
+pub(crate) fn apply_transformations_with_unicode_map<'a>(
+    input: &'a [u8],
+    transformations: &[Transformation],
+    unicode_map: Option<(&[u8; 65536], &[bool; 65536])>,
+) -> Cow<'a, [u8]> {
     let start = transformations
         .iter()
         .rposition(|item| *item == Transformation::None)
@@ -82,22 +218,100 @@ pub fn apply_transformations<'a>(
             Transformation::Utf8ToUnicode => utf8_to_unicode(value),
             Transformation::Trim => trim(value),
             Transformation::CompressWhitespace => compress_whitespace(value),
+            Transformation::CmdLine => cmd_line(value),
             Transformation::RemoveWhitespace => remove_whitespace(value),
             Transformation::RemoveNulls => remove_nulls(value),
             Transformation::UrlDecode => url_decode(value),
-            Transformation::UrlDecodeUni => url_decode_uni(value),
+            Transformation::UrlDecodeUni => url_decode_uni(value, unicode_map),
             Transformation::HexEncode => hex_encode(value),
             Transformation::Sha1 => sha1(value),
             Transformation::HtmlEntityDecode => html_entity_decode(value),
             Transformation::JsDecode => js_decode(value),
+            Transformation::EscapeSeqDecode => escape_seq_decode(value),
             Transformation::CssDecode => css_decode(value),
             Transformation::NormalizePath => normalize_path(value, false),
             Transformation::NormalizePathWin => normalize_path(value, true),
             Transformation::Base64Decode => base64_decode(value),
             Transformation::Length => Cow::Owned(value.len().to_string().into_bytes()),
+            Transformation::ReplaceComments => replace_comments(value),
+            Transformation::RemoveCommentsChar => remove_comments_char(value),
         };
     }
     value
+}
+
+pub(crate) fn transformation_rounds(
+    input: &[u8],
+    transformations: &[Transformation],
+) -> Vec<Vec<u8>> {
+    let mut rounds = Vec::with_capacity(transformations.len() + 1);
+    let mut current = input.to_vec();
+    rounds.push(current.clone());
+    for transformation in transformations {
+        current = if *transformation == Transformation::None {
+            input.to_vec()
+        } else {
+            apply_transformations(&current, std::slice::from_ref(transformation)).into_owned()
+        };
+        rounds.push(current.clone());
+    }
+    rounds
+}
+
+fn replace_comments(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
+    let input = value.as_ref();
+    let mut out = Vec::with_capacity(input.len());
+    let mut i = 0;
+    let mut in_comment = false;
+    let mut changed = false;
+    while i < input.len() {
+        if in_comment {
+            if input.get(i..i + 2) == Some(b"*/") {
+                in_comment = false;
+                out.push(b' ');
+                i += 2;
+            } else {
+                i += 1;
+            }
+        } else if input.get(i..i + 2) == Some(b"/*") {
+            changed = true;
+            in_comment = true;
+            i += 2;
+        } else {
+            out.push(input[i]);
+            i += 1;
+        }
+    }
+    if in_comment {
+        out.push(b' ');
+    }
+    if changed { Cow::Owned(out) } else { value }
+}
+
+fn remove_comments_char(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
+    let input = value.as_ref();
+    let mut out = Vec::with_capacity(input.len());
+    let mut i = 0;
+    while i < input.len() {
+        let skip = if input.get(i..i + 4) == Some(b"<!--") {
+            4
+        } else if input.get(i..i + 3) == Some(b"-->") {
+            3
+        } else if input.get(i..i + 2) == Some(b"/*")
+            || input.get(i..i + 2) == Some(b"*/")
+            || input.get(i..i + 2) == Some(b"--")
+        {
+            2
+        } else if input[i] == b'#' {
+            1
+        } else {
+            out.push(input[i]);
+            i += 1;
+            continue;
+        };
+        i += skip;
+    }
+    if out == input { value } else { Cow::Owned(out) }
 }
 
 fn utf8_to_unicode(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
@@ -308,6 +522,59 @@ fn html_entity_decode(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
     if out == bytes { value } else { Cow::Owned(out) }
 }
 
+fn escape_seq_decode(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
+    let input = value.as_ref();
+    let mut out = Vec::with_capacity(input.len());
+    let mut i = 0;
+    let mut changed = false;
+    while i < input.len() {
+        if input[i] != b'\\' || i + 1 == input.len() {
+            out.push(input[i]);
+            i += 1;
+            continue;
+        }
+        changed = true;
+        let escaped = input[i + 1];
+        let simple = match escaped {
+            b'a' => Some(7),
+            b'b' => Some(8),
+            b'f' => Some(12),
+            b'n' => Some(b'\n'),
+            b'r' => Some(b'\r'),
+            b't' => Some(b'\t'),
+            b'v' => Some(11),
+            b'\\' => Some(b'\\'),
+            b'?' => Some(b'?'),
+            b'\'' => Some(b'\''),
+            b'"' => Some(b'"'),
+            _ => None,
+        };
+        if let Some(byte) = simple {
+            out.push(byte);
+            i += 2;
+        } else if matches!(escaped, b'x' | b'X')
+            && input.get(i + 2).is_some_and(u8::is_ascii_hexdigit)
+            && input.get(i + 3).is_some_and(u8::is_ascii_hexdigit)
+        {
+            out.push((hex_digit(input[i + 2]) << 4) | hex_digit(input[i + 3]));
+            i += 4;
+        } else if (b'0'..=b'7').contains(&escaped) {
+            let mut end = i + 1;
+            let mut byte = 0u8;
+            while end < input.len() && end < i + 4 && (b'0'..=b'7').contains(&input[end]) {
+                byte = byte.wrapping_mul(8).wrapping_add(input[end] - b'0');
+                end += 1;
+            }
+            out.push(byte);
+            i = end;
+        } else {
+            out.push(escaped);
+            i += 2;
+        }
+    }
+    if changed { Cow::Owned(out) } else { value }
+}
+
 fn css_decode(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
     let input = value.as_ref();
     let mut out = Vec::with_capacity(input.len());
@@ -489,7 +756,10 @@ fn hex_encode(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
     Cow::Owned(result)
 }
 
-fn url_decode_uni(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
+fn url_decode_uni<'a>(
+    value: Cow<'a, [u8]>,
+    unicode_map: Option<(&[u8; 65536], &[bool; 65536])>,
+) -> Cow<'a, [u8]> {
     let bytes = value.as_ref();
     let mut out = Vec::with_capacity(bytes.len());
     let mut i = 0;
@@ -512,7 +782,13 @@ fn url_decode_uni(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
             let cp = (a as u16) << 12 | (b as u16) << 8 | (c as u16) << 4 | d as u16;
             // Default 20127 mapping is byte identity for U+0000..U+00FF,
             // plus the full-width ASCII block (U+FF01..U+FF5E).
-            if cp <= 0xff {
+            if let Some((map, mapped)) = unicode_map {
+                if mapped[cp as usize] {
+                    out.push(map[cp as usize]);
+                } else {
+                    out.extend_from_slice(&bytes[i..i + 6]);
+                }
+            } else if cp <= 0xff {
                 out.push(cp as u8);
             } else if (0xff01..=0xff5e).contains(&cp) {
                 out.push((cp - 0xfee0) as u8);
@@ -564,9 +840,76 @@ fn compress_whitespace(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
     if out == bytes { value } else { Cow::Owned(out) }
 }
 
+fn cmd_line(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
+    let bytes = value.as_ref();
+    let mut out = Vec::with_capacity(bytes.len());
+    let mut separator = false;
+    for &byte in bytes {
+        match byte {
+            b'"' | b'\'' | b'\\' | b'^' => {}
+            b' ' | b',' | b';' | b'\t' | b'\r' | b'\n' => {
+                if !separator {
+                    out.push(b' ');
+                }
+                separator = true;
+            }
+            b'/' | b'(' => {
+                if separator {
+                    out.pop();
+                }
+                separator = false;
+                out.push(byte);
+            }
+            _ => {
+                separator = false;
+                out.push(byte.to_ascii_lowercase());
+            }
+        }
+    }
+    if out == bytes { value } else { Cow::Owned(out) }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn cmd_line_matches_label_byte_normalization() {
+        assert_eq!(
+            apply_transformations(b"Green-apple!  Red", &[Transformation::CmdLine]).as_ref(),
+            b"green-apple! red"
+        );
+        assert!(matches!(
+            apply_transformations(b"green-apple!", &[Transformation::CmdLine]),
+            Cow::Borrowed(_)
+        ));
+        assert_eq!(
+            apply_transformations(b"", &[Transformation::CmdLine]).as_ref(),
+            b""
+        );
+        assert_eq!(
+            apply_transformations(&[b'a', b'-', 0xff], &[Transformation::CmdLine]).as_ref(),
+            &[b'a', b'-', 0xff]
+        );
+        assert_eq!(
+            apply_transformations(b"Green,;\t apple /(Red", &[Transformation::CmdLine]).as_ref(),
+            b"green apple/(red"
+        );
+    }
+
+    #[test]
+    fn cmd_line_composes_in_transformation_order() {
+        let forward = apply_transformations(
+            b"%41pple",
+            &[Transformation::UrlDecode, Transformation::CmdLine],
+        );
+        let reversed = apply_transformations(
+            b"%41pple",
+            &[Transformation::CmdLine, Transformation::UrlDecode],
+        );
+        assert_eq!(forward.as_ref(), b"apple");
+        assert_eq!(reversed.as_ref(), b"Apple");
+    }
 
     #[test]
     fn compress_whitespace_collapses_ascii_runs_and_preserves_bytes() {
@@ -1015,5 +1358,104 @@ mod tests {
             .as_ref(),
             b"&amp;"
         );
+    }
+
+    #[test]
+    fn escape_seq_decode_covers_escapes_malformed_bytes_and_borrowing() {
+        assert_eq!(
+            apply_transformations(
+                br##"\a\b\f\n\r\t\v\?\'\"\\\x41\101"##,
+                &[Transformation::EscapeSeqDecode]
+            )
+            .as_ref(),
+            &[
+                7, 8, 12, 10, 13, 9, 11, b'?', b'\'', b'"', b'\\', b'A', b'A'
+            ]
+        );
+        assert_eq!(
+            apply_transformations(
+                br##"label-\8-\x-\xg-\q\"##,
+                &[Transformation::EscapeSeqDecode]
+            )
+            .as_ref(),
+            br##"label-8-x-xg-q\"##
+        );
+        assert_eq!(
+            apply_transformations(
+                &[b'\\', b'x', b'F', b'F', 0xff],
+                &[Transformation::EscapeSeqDecode]
+            )
+            .as_ref(),
+            &[0xff, 0xff]
+        );
+        assert!(matches!(
+            apply_transformations(b"ordinary label text", &[Transformation::EscapeSeqDecode]),
+            Cow::Borrowed(_)
+        ));
+        assert_eq!(
+            apply_transformations(
+                br"\x41",
+                &[
+                    Transformation::EscapeSeqDecode,
+                    Transformation::HexEncode,
+                    Transformation::None
+                ]
+            )
+            .as_ref(),
+            br"\x41"
+        );
+        assert_eq!(
+            apply_transformations(
+                br"\x41",
+                &[Transformation::EscapeSeqDecode, Transformation::HexEncode]
+            )
+            .as_ref(),
+            b"41"
+        );
+        assert_eq!(
+            apply_transformations(
+                br"\x41",
+                &[Transformation::HexEncode, Transformation::EscapeSeqDecode]
+            )
+            .as_ref(),
+            b"5c783431"
+        );
+    }
+}
+
+#[cfg(test)]
+mod unicode_map_loader_tests {
+    use super::*;
+
+    #[test]
+    fn parses_selected_code_page_and_rejects_bad_inputs() {
+        let map = UnicodeMap::parse("1252\n00e9:65\n20127\n00e9:3f\n", 1252).unwrap();
+        assert_eq!(map.code_page(), 1252);
+        assert_eq!(map.table().0[0x00e9], b'e');
+        assert!(matches!(
+            UnicodeMap::parse("1252\n00e9:xyz", 1252),
+            Err(UnicodeMapError::Malformed(_))
+        ));
+        assert!(matches!(
+            UnicodeMap::parse("1252\n00e9:65", 65001),
+            Err(UnicodeMapError::CodePageNotFound(65001))
+        ));
+    }
+
+    #[test]
+    fn loads_supplied_reference_map() {
+        let map = UnicodeMap::load("/opt/modsecurity-3.0.17/unicode.mapping", 20127).unwrap();
+        assert_eq!(map.table().0[0xff45], b'e');
+    }
+
+    #[test]
+    fn configured_decode_distinguishes_unmapped_nul_and_punctuation() {
+        let map = UnicodeMap::parse("1252\n0000:00\n00e9:2e\n", 1252).unwrap();
+        let decoded = apply_transformations_with_map(
+            b"%u0000%u00e9%u1234",
+            &[Transformation::UrlDecodeUni],
+            &map,
+        );
+        assert_eq!(decoded.as_ref(), b"\0.%u1234");
     }
 }

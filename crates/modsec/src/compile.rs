@@ -80,14 +80,49 @@ fn ctl_remove_ids(control: &str) -> Option<crate::RuleIdRemoval> {
     }
 }
 
+fn ctl_remove_target_by_tag(control: &str) -> Option<(String, String)> {
+    let (name, value) = control.split_once('=')?;
+    if !name.eq_ignore_ascii_case("ruleRemoveTargetByTag") {
+        return None;
+    }
+    let (tag, target) = value.split_once(';')?;
+    let valid = |s: &str| {
+        !s.is_empty()
+            && s.bytes()
+                .all(|b| b.is_ascii_alphanumeric() || b"_-.*/:;$@=()[]'".contains(&b))
+    };
+    if !valid(tag) || !valid(target) || target.contains(';') || target.contains('|') {
+        return None;
+    }
+    Some((tag.to_owned(), target.to_owned()))
+}
+
 fn ctl_request_body_processor(control: &str) -> Option<RuleAction> {
     let (name, processor) = control.split_once('=')?;
     if !name.eq_ignore_ascii_case("requestBodyProcessor") {
         return None;
     }
-    processor
-        .eq_ignore_ascii_case("URLENCODED")
-        .then_some(RuleAction::RequestBodyProcessorUrlEncoded)
+    if processor.eq_ignore_ascii_case("URLENCODED") {
+        Some(RuleAction::RequestBodyProcessorUrlEncoded)
+    } else if processor.eq_ignore_ascii_case("JSON") {
+        Some(RuleAction::RequestBodyProcessorJson)
+    } else {
+        None
+    }
+}
+
+fn ctl_audit_engine(control: &str) -> Option<RuleAction> {
+    let (name, value) = control.split_once('=')?;
+    if !name.eq_ignore_ascii_case("auditEngine") {
+        return None;
+    }
+    let mode = match value.to_ascii_lowercase().as_str() {
+        "on" => crate::AuditEngineMode::On,
+        "off" => crate::AuditEngineMode::Off,
+        "relevantonly" => crate::AuditEngineMode::RelevantOnly,
+        _ => return None,
+    };
+    Some(RuleAction::SetAuditEngine(mode))
 }
 
 /// Validate parsed statements and compile their supported semantics.
@@ -144,6 +179,7 @@ pub(super) fn compile(
                     id: 0,
                     phase: 1,
                     transformations: Vec::new(),
+                    multi_match: false,
                     log: false,
                     message: None,
                     logdata: None,
@@ -166,12 +202,6 @@ pub(super) fn compile(
                     .map_err(|_| LoadError::new(line, "invalid target update list"))?;
                 let mut additions = Vec::new();
                 for target in parsed {
-                    if target.excluded {
-                        return Err(LoadError::new(
-                            line,
-                            "negative SecRuleUpdateTargetById targets are not supported yet",
-                        ));
-                    }
                     let family = target.variable.to_ascii_uppercase();
                     let selector = target.selector;
                     let scalar_supported = matches!(
@@ -225,9 +255,10 @@ pub(super) fn compile(
                             "unsupported variable in target update",
                         ));
                     }
+                    let exclusion = if target.excluded { "!" } else { "" };
                     additions.push(selector.map_or_else(
-                        || target.variable.to_owned(),
-                        |s| format!("{}:{s}", target.variable),
+                        || format!("{exclusion}{}", target.variable),
+                        |s| format!("{exclusion}{}:{s}", target.variable),
                     ));
                 }
                 if let Some(index) = index {
@@ -237,6 +268,48 @@ pub(super) fn compile(
                             compiled_targets,
                             ..
                         } => {
+                            if compiled_targets.is_none() {
+                                let collection_targets = selectors
+                                    .iter()
+                                    .filter(|target| {
+                                        matches!(
+                                            target
+                                                .split(':')
+                                                .next()
+                                                .unwrap_or("")
+                                                .to_ascii_uppercase()
+                                                .as_str(),
+                                            "REQUEST_HEADERS" | "ARGS" | "REQUEST_COOKIES"
+                                        )
+                                    })
+                                    .cloned()
+                                    .collect::<Vec<_>>();
+                                let positions = selectors
+                                    .iter()
+                                    .enumerate()
+                                    .filter_map(|(position, target)| {
+                                        matches!(
+                                            target
+                                                .split(':')
+                                                .next()
+                                                .unwrap_or("")
+                                                .to_ascii_uppercase()
+                                                .as_str(),
+                                            "REQUEST_HEADERS" | "ARGS" | "REQUEST_COOKIES"
+                                        )
+                                        .then_some(position)
+                                    })
+                                    .collect::<Vec<_>>();
+                                if !collection_targets.is_empty() {
+                                    *compiled_targets = Some(
+                                        crate::target_list::Compiled::new_positioned(
+                                            &collection_targets.join("|"),
+                                            &positions,
+                                        )
+                                        .map_err(|e| LoadError::new(line, e.to_string()))?,
+                                    );
+                                }
+                            }
                             if let Some(compiled) = compiled_targets {
                                 let mut collection_targets = Vec::new();
                                 let mut positions = Vec::new();
@@ -246,7 +319,7 @@ pub(super) fn compile(
                                     for item in parsed {
                                         if matches!(
                                             item.variable.to_ascii_uppercase().as_str(),
-                                            "REQUEST_HEADERS" | "ARGS"
+                                            "REQUEST_HEADERS" | "ARGS" | "REQUEST_COOKIES"
                                         ) {
                                             collection_targets.push(target.to_owned());
                                             positions.push(selectors.len() + offset);
@@ -262,7 +335,37 @@ pub(super) fn compile(
                                         .map_err(|e| LoadError::new(line, e.to_string()))?;
                                 }
                             }
-                            selectors.extend(additions)
+                            selectors.extend(additions);
+                            // A scalar-only rule has no compiled collection IR yet. Build
+                            // it from the post-update selector list so exclusions can
+                            // suppress newly added candidates just like exclusions on
+                            // rules that originally targeted a collection.
+                            if compiled_targets.is_none() {
+                                let mut collection_targets = Vec::new();
+                                let mut positions = Vec::new();
+                                for (position, target) in selectors.iter().enumerate() {
+                                    let parsed = crate::target_list::parse(target)
+                                        .map_err(|e| LoadError::new(line, e.to_string()))?;
+                                    if parsed.iter().any(|item| {
+                                        matches!(
+                                            item.variable.to_ascii_uppercase().as_str(),
+                                            "REQUEST_HEADERS" | "ARGS" | "REQUEST_COOKIES"
+                                        )
+                                    }) {
+                                        collection_targets.push(target.as_str());
+                                        positions.push(position);
+                                    }
+                                }
+                                if !collection_targets.is_empty() {
+                                    *compiled_targets = Some(
+                                        crate::target_list::Compiled::new_positioned(
+                                            &collection_targets.join("|"),
+                                            &positions,
+                                        )
+                                        .map_err(|e| LoadError::new(line, e.to_string()))?,
+                                    );
+                                }
+                            }
                         }
                         _ => {
                             return Err(LoadError::new(
@@ -361,12 +464,21 @@ pub(super) fn compile(
                         };
                         if let Some((ids, ranges)) = ctl_remove_ids(control) {
                             compiled.push(RuleAction::RemoveById { ids, ranges });
+                        } else if let Some((tag, target)) = ctl_remove_target_by_tag(control) {
+                            compiled.push(RuleAction::RemoveTargetByTag { tag, target });
                         } else if let Some(tag) = ctl_remove_tag(control) {
                             compiled.push(RuleAction::RemoveByTag {
                                 tag: tag.to_owned(),
                             });
                         } else if let Some(processor) = ctl_request_body_processor(control) {
                             compiled.push(processor);
+                        } else if let Some(policy) = ctl_audit_engine(control) {
+                            compiled.push(policy);
+                        } else if control
+                            .split_once('=')
+                            .is_some_and(|(name, _)| name.eq_ignore_ascii_case("auditEngine"))
+                        {
+                            return Err(LoadError::new(line, "invalid ctl auditEngine value"));
                         } else if control.split_once('=').is_some_and(|(name, _)| {
                             name.eq_ignore_ascii_case("requestBodyProcessor")
                         }) {
@@ -438,6 +550,7 @@ pub(super) fn compile(
                     id,
                     phase,
                     transformations: Vec::new(),
+                    multi_match: false,
                     log,
                     message,
                     logdata,
@@ -600,6 +713,7 @@ pub(super) fn compile(
                 let (mut tags, mut version, mut severity) = (Vec::new(), None, None);
                 let mut compiled_actions = Vec::new();
                 let mut transformations = Vec::new();
+                let mut multi_match = false;
                 for entry in parsed {
                     let action = entry.name;
                     let raw_value = entry.argument;
@@ -681,12 +795,16 @@ pub(super) fn compile(
                                 "sha1" => crate::Transformation::Sha1,
                                 "htmlEntityDecode" => crate::Transformation::HtmlEntityDecode,
                                 "jsDecode" => crate::Transformation::JsDecode,
+                                "escapeSeqDecode" => crate::Transformation::EscapeSeqDecode,
                                 "cssDecode" => crate::Transformation::CssDecode,
                                 "normalizePath" => crate::Transformation::NormalizePath,
                                 "normalizePathWin" => crate::Transformation::NormalizePathWin,
                                 "base64Decode" => crate::Transformation::Base64Decode,
                                 "length" => crate::Transformation::Length,
                                 "compressWhitespace" => crate::Transformation::CompressWhitespace,
+                                "cmdLine" => crate::Transformation::CmdLine,
+                                "replaceComments" => crate::Transformation::ReplaceComments,
+                                "removeCommentsChar" => crate::Transformation::RemoveCommentsChar,
                                 _ => {
                                     return Err(LoadError::new(
                                         line,
@@ -695,6 +813,11 @@ pub(super) fn compile(
                                 }
                             }),
                         }
+                    } else if action == "multiMatch" {
+                        if value.is_some() {
+                            return Err(LoadError::new(line, "multiMatch takes no argument"));
+                        }
+                        multi_match = true;
                     } else if action == "tag" {
                         let tag = value.filter(|v| !v.is_empty()).ok_or_else(|| {
                             LoadError::new(line, "tag requires a non-empty value")
@@ -729,12 +852,21 @@ pub(super) fn compile(
                         };
                         if let Some((ids, ranges)) = ctl_remove_ids(control) {
                             compiled_actions.push(RuleAction::RemoveById { ids, ranges });
+                        } else if let Some((tag, target)) = ctl_remove_target_by_tag(control) {
+                            compiled_actions.push(RuleAction::RemoveTargetByTag { tag, target });
                         } else if let Some(tag) = ctl_remove_tag(control) {
                             compiled_actions.push(RuleAction::RemoveByTag {
                                 tag: tag.to_owned(),
                             });
                         } else if let Some(processor) = ctl_request_body_processor(control) {
                             compiled_actions.push(processor);
+                        } else if let Some(policy) = ctl_audit_engine(control) {
+                            compiled_actions.push(policy);
+                        } else if control
+                            .split_once('=')
+                            .is_some_and(|(name, _)| name.eq_ignore_ascii_case("auditEngine"))
+                        {
+                            return Err(LoadError::new(line, "invalid ctl auditEngine value"));
                         } else if control.split_once('=').is_some_and(|(name, _)| {
                             name.eq_ignore_ascii_case("requestBodyProcessor")
                         }) {
@@ -953,49 +1085,53 @@ pub(super) fn compile(
                             |s| format!("{}:{s}", target.variable),
                         );
                         let family = target.variable.to_ascii_uppercase();
-                        let supported = family.strip_prefix("GLOBAL.").is_some_and(|name| {
-                            !name.is_empty()
-                                && name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_')
-                        }) || matches!(
-                            family.as_str(),
-                            "REQUEST_METHOD"
-                                | "REQUEST_PROTOCOL"
-                                | "REQUEST_LINE"
-                                | "REQBODY_PROCESSOR"
-                                | "RESPONSE_STATUS"
-                                | "RESPONSE_BODY"
-                                | "RESPONSE_HEADERS"
-                                | "RESPONSE_HEADERS_NAMES"
-                                | "RESPONSE_HEADERS_COUNT"
-                                | "UNIQUE_ID"
-                                | "REMOTE_ADDR"
-                                | "REMOTE_PORT"
-                                | "SERVER_ADDR"
-                                | "SERVER_PORT"
-                                | "REQUEST_URI"
-                                | "REQUEST_URI_RAW"
-                                | "REQUEST_URI_PATH"
-                                | "REQUEST_FILENAME"
-                                | "REQUEST_BASENAME"
-                                | "QUERY_STRING"
-                                | "REQUEST_HEADERS"
-                                | "REQUEST_BODY"
-                                | "REQUEST_HEADERS_NAMES"
-                                | "REQUEST_HEADERS_COUNT"
-                                | "REQUEST_COOKIES"
-                                | "REQUEST_COOKIES_NAMES"
-                                | "REQUEST_COOKIES_COUNT"
-                                | "ARGS"
-                                | "ARGS_GET"
-                                | "ARGS_POST"
-                                | "ARGS_NAMES"
-                                | "ARGS_COUNT"
-                                | "ARGS_GET_NAMES"
-                                | "ARGS_POST_NAMES"
-                                | "ARGS_GET_COUNT"
-                                | "ARGS_POST_COUNT"
-                                | "ARGS_COMBINED_SIZE"
-                        ) && target.selector.is_none()
+                        let supported = (family == "GLOBAL"
+                            && target.selector.is_some_and(|name| !name.is_empty()))
+                            || family.strip_prefix("GLOBAL.").is_some_and(|name| {
+                                !name.is_empty()
+                                    && name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_')
+                            })
+                            || matches!(
+                                family.as_str(),
+                                "REQUEST_METHOD"
+                                    | "REQUEST_PROTOCOL"
+                                    | "REQUEST_LINE"
+                                    | "REQBODY_PROCESSOR"
+                                    | "RESPONSE_STATUS"
+                                    | "RESPONSE_BODY"
+                                    | "RESPONSE_HEADERS"
+                                    | "RESPONSE_HEADERS_NAMES"
+                                    | "RESPONSE_HEADERS_COUNT"
+                                    | "UNIQUE_ID"
+                                    | "REMOTE_ADDR"
+                                    | "REMOTE_PORT"
+                                    | "SERVER_ADDR"
+                                    | "SERVER_PORT"
+                                    | "REQUEST_URI"
+                                    | "REQUEST_URI_RAW"
+                                    | "REQUEST_URI_PATH"
+                                    | "REQUEST_FILENAME"
+                                    | "REQUEST_BASENAME"
+                                    | "QUERY_STRING"
+                                    | "REQUEST_HEADERS"
+                                    | "REQUEST_BODY"
+                                    | "REQUEST_BODY_LENGTH"
+                                    | "REQUEST_HEADERS_NAMES"
+                                    | "REQUEST_HEADERS_COUNT"
+                                    | "REQUEST_COOKIES"
+                                    | "REQUEST_COOKIES_NAMES"
+                                    | "REQUEST_COOKIES_COUNT"
+                                    | "ARGS"
+                                    | "ARGS_GET"
+                                    | "ARGS_POST"
+                                    | "ARGS_NAMES"
+                                    | "ARGS_COUNT"
+                                    | "ARGS_GET_NAMES"
+                                    | "ARGS_POST_NAMES"
+                                    | "ARGS_GET_COUNT"
+                                    | "ARGS_POST_COUNT"
+                                    | "ARGS_COMBINED_SIZE"
+                            ) && target.selector.is_none()
                             || (selector.contains(':')
                                 && matches!(
                                     family.as_str(),
@@ -1020,7 +1156,7 @@ pub(super) fn compile(
                                 // continue to correspond to the original target order.
                                 if !matches!(
                                     t.variable.to_ascii_uppercase().as_str(),
-                                    "REQUEST_HEADERS" | "ARGS"
+                                    "REQUEST_HEADERS" | "ARGS" | "REQUEST_COOKIES"
                                 ) && targets.iter().any(|excluded| {
                                     excluded.excluded
                                         && excluded.variable.eq_ignore_ascii_case(t.variable)
@@ -1044,7 +1180,7 @@ pub(super) fn compile(
                                     .filter(|(_, target)| {
                                         matches!(
                                             target.variable.to_ascii_uppercase().as_str(),
-                                            "REQUEST_HEADERS" | "ARGS"
+                                            "REQUEST_HEADERS" | "ARGS" | "REQUEST_COOKIES"
                                         )
                                     })
                                     .map(|(_, target)| {
@@ -1063,7 +1199,7 @@ pub(super) fn compile(
                                     .filter(|(_, target)| {
                                         matches!(
                                             target.variable.to_ascii_uppercase().as_str(),
-                                            "REQUEST_HEADERS" | "ARGS"
+                                            "REQUEST_HEADERS" | "ARGS" | "REQUEST_COOKIES"
                                         )
                                     })
                                     .map(|(position, _)| position)
@@ -1081,6 +1217,16 @@ pub(super) fn compile(
                         negated,
                     }
                 };
+                // multiMatch is implemented for request-variable candidates only.
+                // Other condition families (TX/IP collections and unconditional
+                // conditions) do not pass through the transform-round evaluator;
+                // reject them rather than silently ignoring the action.
+                if multi_match && !matches!(condition, RuleCondition::RequestVariables { .. }) {
+                    return Err(LoadError::new(
+                        line,
+                        "multiMatch is supported only for request-variable conditions",
+                    ));
+                }
                 if effective_deny {
                     compiled_actions.push(RuleAction::Deny { status });
                 } else if inherited.is_none() && pass && compiled_actions.is_empty() {
@@ -1102,6 +1248,7 @@ pub(super) fn compile(
                     id,
                     phase,
                     transformations,
+                    multi_match,
                     log: inherited.as_ref().map_or(log, |d| d.log),
                     message,
                     logdata,

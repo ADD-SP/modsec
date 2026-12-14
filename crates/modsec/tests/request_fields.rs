@@ -34,8 +34,10 @@ fn request_fields_borrow_bytes_and_preserve_duplicates() {
 }
 
 #[test]
-fn body_processor_default_is_content_type_derived_and_transaction_local() {
-    let rules = modsec::Engine.load("SecRuleEngine On\n").unwrap();
+fn body_processor_default_is_urlencoded_only_and_transaction_local() {
+    let rules = modsec::Engine
+        .load("SecRuleEngine On\nSecRule ARGS:fruit \"@streq pear\" \"id:209901,phase:2,deny,status:403\"\n")
+        .unwrap();
     let form_headers = [Header {
         name: b"Content-Type",
         value: b"Application/X-Www-Form-Urlencoded; charset=utf-8",
@@ -48,6 +50,130 @@ fn body_processor_default_is_content_type_derived_and_transaction_local() {
     let json = rules.transaction(Request::new("POST").with_headers(&json_headers));
     assert_eq!(form.request_body_processor(), "URLENCODED");
     assert_eq!(json.request_body_processor(), "");
+}
+
+#[test]
+fn multipart_text_fields_are_parsed_in_phase_two_and_exposed_as_args() {
+    let rules = modsec::Engine.load(
+        "SecRuleEngine On\nSecRule ARGS:fruit \"@streq pear\" \"id:209902,phase:2,deny,status:403\"\n",
+    ).unwrap();
+    let headers = [Header {
+        name: b"Content-Type",
+        value: b"multipart/form-data; boundary=\"fruit-boundary\"",
+    }];
+    let body = b"--fruit-boundary\r\nContent-Disposition: form-data; name=\"fruit\"\r\n\r\npear\r\n--fruit-boundary\r\nContent-Disposition: form-data; name=\"color\"\r\n\r\ngreen\r\n--fruit-boundary--\r\n";
+    let mut tx = rules.transaction(
+        Request::new("POST")
+            .with_headers(&headers)
+            .with_request_body(body),
+    );
+    assert_eq!(tx.request_body_processor(), "MULTIPART");
+    tx.process_request_headers().unwrap();
+    assert_eq!(
+        tx.process_request_body().unwrap(),
+        modsec::Outcome::Deny {
+            status: 403,
+            rule_id: 209902
+        }
+    );
+    let fields = tx.request_body_arguments().unwrap();
+    assert_eq!(fields.len(), 2);
+    assert_eq!(fields[0].value.as_bytes(), b"pear");
+    assert!(matches!(
+        fields[0].value,
+        modsec::ArgumentBytes::Borrowed(_)
+    ));
+}
+
+#[test]
+fn multipart_rejects_malformed_quoted_boundary() {
+    let rules = modsec::Engine.load("SecRuleEngine On\n").unwrap();
+    let headers = [Header {
+        name: b"Content-Type",
+        value: b"multipart/form-data; boundary=\"fruit-boundary",
+    }];
+    let mut tx = rules.transaction(
+        Request::new("POST")
+            .with_headers(&headers)
+            .with_request_body(b"--fruit-boundary--\r\n"),
+    );
+    tx.process_request_headers().unwrap();
+    assert!(tx.process_request_body().is_err());
+}
+
+#[test]
+fn json_body_arguments_are_extracted_and_errors_are_observable() {
+    let rules = modsec::Engine
+        .load("SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq POST\" \"id:209900,phase:1,pass,ctl:requestBodyProcessor=JSON\"\nSecRule ARGS:fruit \"@streq pear\" \"id:209901,phase:2,deny,status:403\"\n")
+        .unwrap();
+    let headers = [Header {
+        name: b"Content-Type",
+        value: b"application/json",
+    }];
+    let body = br#"{"fruit":"pear","color":"green","count":2}"#;
+    let mut tx = rules.transaction(
+        Request::new("POST")
+            .with_headers(&headers)
+            .with_request_body(body),
+    );
+    tx.process_request_headers().unwrap();
+    assert_eq!(
+        tx.process_request_body().unwrap(),
+        modsec::Outcome::Deny {
+            status: 403,
+            rule_id: 209901
+        }
+    );
+    let args = tx.request_body_arguments().unwrap();
+    assert_eq!(
+        args.iter()
+            .map(|a| (a.name.as_bytes(), a.value.as_bytes()))
+            .collect::<Vec<_>>(),
+        vec![
+            (b"fruit".as_slice(), b"pear".as_slice()),
+            (b"color", b"green"),
+            (b"count", b"2")
+        ]
+    );
+
+    let malformed = b"{bad";
+    let mut tx = rules.transaction(
+        Request::new("POST")
+            .with_headers(&headers)
+            .with_request_body(malformed),
+    );
+    tx.process_request_headers().unwrap();
+    assert!(tx.process_request_body().is_err());
+}
+
+#[test]
+fn json_depth_limit_directive_controls_the_request_processor() {
+    let headers = [Header {
+        name: b"Content-Type",
+        value: b"application/json",
+    }];
+    let body = br#"{"fruit":"pear"}"#;
+    let run = |config: &str| {
+        let rules = modsec::Engine
+            .load(&format!(
+                "{config}SecAction \"id:209902,phase:1,pass,ctl:requestBodyProcessor=JSON\"\n"
+            ))
+            .unwrap();
+        let mut tx = rules.transaction(
+            Request::new("POST")
+                .with_headers(&headers)
+                .with_request_body(body),
+        );
+        tx.process_request_headers().unwrap();
+        tx.process_request_body()
+    };
+    assert!(run("SecRuleEngine On\nSecRequestBodyJsonDepthLimit 0\n").is_err());
+    assert!(run("SecRuleEngine On\nSecRequestBodyJsonDepthLimit 4\n").is_ok());
+    assert!(
+        modsec::Engine
+            .load("SecRequestBodyJsonDepthLimit nope\n")
+            .is_err()
+    );
 }
 
 #[test]
@@ -77,6 +203,103 @@ fn phase_two_parses_and_exposes_urlencoded_body_per_transaction() {
     no_body.process_request_body().unwrap();
     assert!(no_body.request_body_arguments().is_none());
     assert!(tx.request_body_arguments().is_some());
+}
+
+#[test]
+fn compiled_body_selectors_match_only_in_body_phase_and_are_transaction_local() {
+    let rules = modsec::Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_BODY \"@contains fruit\" \"id:7110,phase:2,deny,status:418\"\n",
+            "SecRule REQUEST_BODY_LENGTH \"@eq 0\" \"id:7111,phase:2,deny,status:419\"\n",
+        ))
+        .unwrap();
+    let mut body = rules.transaction(Request::new("POST").with_request_body(b"fruit"));
+    assert_eq!(
+        body.process_request_headers().unwrap(),
+        modsec::Outcome::Continue
+    );
+    assert_eq!(
+        body.process_request_body().unwrap(),
+        modsec::Outcome::Deny {
+            status: 418,
+            rule_id: 7110
+        }
+    );
+    let mut empty = rules.transaction(Request::new("POST").with_request_body(b""));
+    assert_eq!(
+        empty.process_request_body().unwrap(),
+        modsec::Outcome::Deny {
+            status: 419,
+            rule_id: 7111
+        }
+    );
+    let mut absent = rules.transaction(Request::new("POST"));
+    assert_eq!(
+        absent.process_request_body().unwrap(),
+        modsec::Outcome::Deny {
+            status: 419,
+            rule_id: 7111
+        }
+    );
+}
+
+#[test]
+fn concurrent_phase_two_body_lengths_keep_outcomes_transaction_local() {
+    let rules = modsec::Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_BODY_LENGTH \"@eq 4\" \"id:7112,phase:2,deny,status:420\"\n",
+            "SecRule REQUEST_BODY_LENGTH \"@eq 6\" \"id:7113,phase:2,deny,status:421\"\n",
+        ))
+        .unwrap();
+    std::thread::scope(|scope| {
+        let rules = &rules;
+        let short = scope.spawn(move || {
+            rules
+                .transaction(Request::new("POST").with_request_body(b"pear"))
+                .process_request_body()
+                .unwrap()
+        });
+        let long = scope.spawn(move || {
+            rules
+                .transaction(Request::new("POST").with_request_body(b"papaya"))
+                .process_request_body()
+                .unwrap()
+        });
+        let other = scope.spawn(move || {
+            rules
+                .transaction(Request::new("POST").with_request_body(b"melon"))
+                .process_request_body()
+                .unwrap()
+        });
+        assert_eq!(
+            short.join().unwrap(),
+            modsec::Outcome::Deny {
+                status: 420,
+                rule_id: 7112
+            }
+        );
+        assert_eq!(
+            long.join().unwrap(),
+            modsec::Outcome::Deny {
+                status: 421,
+                rule_id: 7113
+            }
+        );
+        assert_eq!(other.join().unwrap(), modsec::Outcome::Continue);
+    });
+}
+
+#[test]
+fn misspelled_request_body_length_selector_is_rejected() {
+    let error = modsec::Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_BODY_LENGHT \"@eq 4\" \"id:7114,phase:2,deny\"\n",
+        ))
+        .expect_err("a misspelled selector must not be silently accepted");
+    assert!(error.to_string().contains("unsupported variable"));
 }
 
 #[test]
@@ -117,7 +340,7 @@ fn unsupported_request_body_processor_is_a_load_error() {
     let error = modsec::Engine
         .load(concat!(
             "SecRuleEngine On\n",
-            "SecRule REQUEST_METHOD \"@streq POST\" \"id:7102,phase:1,pass,ctl:requestBodyProcessor=JSON\"\n",
+            "SecRule REQUEST_METHOD \"@streq POST\" \"id:7102,phase:1,pass,ctl:requestBodyProcessor=XML\"\n",
         ))
         .expect_err("unsupported processors must not be accepted inertly");
     assert!(
@@ -125,6 +348,46 @@ fn unsupported_request_body_processor_is_a_load_error() {
             .to_string()
             .contains("unsupported request body processor")
     );
+}
+
+#[test]
+fn phase_one_ctl_selects_json_processor_but_json_mime_alone_does_not() {
+    let rules = modsec::Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@streq POST\" \"id:7106,phase:1,pass,ctl:requestBodyProcessor=JSON\"\n",
+        ))
+        .unwrap();
+    let headers = [modsec::Header {
+        name: b"Content-Type",
+        value: b"application/json",
+    }];
+    let body = br#"{"fruit":"pear"}"#;
+    let mut selected = rules.transaction(
+        Request::new("POST")
+            .with_headers(&headers)
+            .with_request_body(body),
+    );
+    assert_eq!(selected.request_body_processor(), "");
+    selected.process_request_headers().unwrap();
+    assert_eq!(selected.request_body_processor(), "JSON");
+    selected.process_request_body().unwrap();
+    assert_eq!(
+        selected.request_body_arguments().unwrap()[0]
+            .value
+            .as_bytes(),
+        b"pear"
+    );
+
+    let mut implicit = rules.transaction(
+        Request::new("GET")
+            .with_headers(&headers)
+            .with_request_body(b"abcdef"),
+    );
+    implicit.process_request_headers().unwrap();
+    assert_eq!(implicit.request_body_processor(), "");
+    implicit.process_request_body().unwrap();
+    assert!(implicit.request_body_arguments().is_none());
 }
 
 #[test]
@@ -467,4 +730,23 @@ fn form_parser_decodes_bytes_preserves_order_duplicates_and_empty_values() {
         ),
         Err(FormError::TooManyFields)
     );
+}
+
+#[test]
+fn query_parser_distinguishes_absence_and_empty_and_decodes_bytes() {
+    use modsec::{FormLimits, parse_query};
+    let limits = FormLimits {
+        max_bytes: 128,
+        max_fields: 8,
+    };
+    assert!(parse_query(b"/fruit", limits).unwrap().is_none());
+    assert_eq!(parse_query(b"/fruit?", limits).unwrap().unwrap().len(), 0);
+    let args = parse_query(b"/fruit?label=pear+tree&label=%ff&blank", limits)
+        .unwrap()
+        .unwrap();
+    assert_eq!(args.len(), 3);
+    assert_eq!(args[0].name.as_bytes(), b"label");
+    assert_eq!(args[0].value.as_bytes(), b"pear tree");
+    assert_eq!(args[1].value.as_bytes(), b"\xff");
+    assert_eq!(args[2].value.as_bytes(), b"");
 }

@@ -84,6 +84,39 @@ fn css_decode_is_available_through_public_rule_pipeline() {
 }
 
 #[test]
+fn escape_seq_decode_runs_through_public_rules_and_rejects_unknown_spelling() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@streq POST\" \"id:256,phase:1,deny,t:escapeSeqDecode\"\n",
+        ))
+        .unwrap();
+    let mut decoded = rules.transaction(Request::new(r"\120OST"));
+    assert_eq!(
+        decoded.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 256
+        }
+    );
+
+    let reset = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@streq POST\" \"id:257,phase:1,deny,t:escapeSeqDecode,t:none\"\n",
+        ))
+        .unwrap();
+    let mut untransformed = reset.transaction(Request::new(r"\120OST"));
+    assert_eq!(
+        untransformed.process_request_headers().unwrap(),
+        Outcome::Continue
+    );
+    assert!(Engine
+        .load("SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq POST\" \"id:258,phase:1,pass,t:escapeSeqDecod\"\n")
+        .is_err());
+}
+
+#[test]
 fn utf8_to_unicode_runs_through_public_rule_pipeline() {
     let rules = Engine.load(concat!(
         "SecRuleEngine On\n",
@@ -214,6 +247,39 @@ fn compress_whitespace_loads_and_matches_benign_label_text_through_public_api() 
         malformed.is_err(),
         "incorrect transform spelling must fail loading"
     );
+}
+
+#[test]
+fn cmd_line_transform_is_available_through_public_engine_for_labels() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+        "SecRule REQUEST_METHOD \"@streq green-apple! red\" \"id:245,phase:1,deny,t:cmdLine\"\n",
+        ))
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("Green-apple!  red"));
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 245
+        }
+    );
+
+    let reset = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_METHOD \"@streq Green-apple!  red\" \"id:246,phase:1,deny,t:cmdLine,t:none\"\n",
+    )).unwrap();
+    let mut tx = reset.transaction(Request::new("Green-apple!  red"));
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 246
+        }
+    );
+
+    assert!(Engine.load("SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq Green\" \"id:247,phase:1,pass,t:cmdline\"\n").is_err());
 }
 
 #[test]
@@ -1768,6 +1834,62 @@ fn length_transform_matches_decimal_byte_length_through_engine() {
     let bad = Engine.load("SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq x\" \"id:241,phase:1,deny,t:length,t:nope\"\n");
     assert!(bad.is_err());
 }
+
+#[test]
+fn ctl_rule_remove_target_by_tag_excludes_scalar_only_in_transaction() {
+    let rules = Engine.load(r#"SecRuleEngine On
+SecRule TX:control "@streq remove" "id:7020,phase:1,pass,ctl:ruleRemoveTargetByTag=fruit-label;REQUEST_FILENAME"
+SecRule REQUEST_FILENAME "@streq apple" "id:7021,phase:1,pass,log,msg:'targeted',tag:fruit-label"
+SecRule REQUEST_METHOD "@streq POST" "id:7022,phase:1,pass,log,msg:'sibling'"
+"#).unwrap();
+    let mut tx = rules.transaction(Request::with_uri(b"POST", b"apple"));
+    tx.tx_set("control", b"remove").unwrap();
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(
+        tx.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>(),
+        [7020, 7022]
+    );
+    let mut fresh = rules.transaction(Request::with_uri(b"POST", b"apple"));
+    assert_eq!(fresh.process_request_headers().unwrap(), Outcome::Continue);
+    assert!(fresh.messages().iter().any(|m| m.rule_id == 7021));
+}
+
+#[test]
+fn ctl_remove_target_by_tag_miss_ordering_and_invalid_syntax() {
+    // A non-matching control rule must not install a control. When two matching
+    // controls target the same later rule, retaining the exclusion is idempotent.
+    let missed = Engine.load(r#"SecRuleEngine On
+SecRule TX:control "@streq remove" "id:7030,phase:1,pass,ctl:ruleRemoveTargetByTag=fruit-label;REQUEST_FILENAME"
+SecRule REQUEST_FILENAME "@streq apple" "id:7031,phase:1,pass,log,msg:'targeted',tag:fruit-label"
+"#).unwrap();
+    let mut tx = missed.transaction(Request::with_uri(b"GET", b"apple"));
+    tx.tx_set("control", b"keep").unwrap();
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert!(tx.messages().iter().any(|m| m.rule_id == 7031));
+
+    let ordered = Engine.load(r#"SecRuleEngine On
+SecRule TX:control "@streq remove" "id:7040,phase:1,pass,ctl:ruleRemoveTargetByTag=fruit-label;REQUEST_FILENAME"
+SecRule TX:control "@streq remove" "id:7041,phase:1,pass,ctl:ruleRemoveTargetByTag=fruit-label;REQUEST_FILENAME"
+SecRule REQUEST_FILENAME "@streq apple" "id:7042,phase:1,pass,log,msg:'targeted',tag:fruit-label"
+"#).unwrap();
+    let mut tx = ordered.transaction(Request::with_uri(b"GET", b"apple"));
+    tx.tx_set("control", b"remove").unwrap();
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert!(!tx.messages().iter().any(|m| m.rule_id == 7042));
+
+    for ctl in [
+        "ruleRemoveTargetByTag=;REQUEST_FILENAME",
+        "ruleRemoveTargetByTag=fruit-label;",
+        "ruleRemoveTargetByTag=fruit-label;REQUEST_FILENAME;ARGS",
+        "ruleRemoveTargetByTag=fruit-label|other;REQUEST_FILENAME",
+    ] {
+        let source = format!(
+            "SecRuleEngine On\nSecRule TX:control \"@streq x\" \"id:7050,phase:1,pass,ctl:{ctl}\"\n"
+        );
+        assert!(Engine.load(&source).is_err(), "accepted invalid ctl: {ctl}");
+    }
+}
+
 #[test]
 fn global_init_set_and_read_is_shared_across_transactions() {
     let rules = Engine.load(concat!(
