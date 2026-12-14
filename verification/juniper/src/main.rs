@@ -550,9 +550,8 @@ fn case(seed: u64, n: u64, mode: &str) -> String {
             "127.0.0.2"
         };
         let method = if n.is_multiple_of(3) { "POST" } else { "GET" };
-        let data_dir = format!("/tmp/juniper-state-{seed}-{n}");
         let rules = format!(
-            "SecRuleEngine On\nSecCollectionTimeout 600\nSecDataDir {data_dir}\nSecRule REMOTE_ADDR \"@streq {client_ip}\" \"id:{},phase:1,initcol:ip=%{{REMOTE_ADDR}},pass,log\"\nSecRule REQUEST_METHOD \"@streq {method}\" \"id:{},phase:1,setvar:ip.{key}=+1,setvar:tx.local=+1,pass,log\"\nSecRule IP:{key} \"@gt 1\" \"id:{},phase:1,pass,log\"\nSecRule TX.local \"@streq 1\" \"id:{},phase:1,pass,log\"\n",
+            "SecRuleEngine On\nSecCollectionTimeout 600\nSecRule REMOTE_ADDR \"@streq {client_ip}\" \"id:{},phase:1,initcol:ip=%{{REMOTE_ADDR}},pass,log\"\nSecRule REQUEST_METHOD \"@streq {method}\" \"id:{},phase:1,setvar:ip.{key}=+1,setvar:tx.local=+1,pass,log\"\nSecRule IP:{key} \"@gt 1\" \"id:{},phase:1,pass,log\"\nSecRule TX.local \"@streq 1\" \"id:{},phase:1,pass,log\"\n",
             1_300_000 + n % 100_000,
             1_350_000 + n % 100_000,
             1_400_000 + n % 100_000,

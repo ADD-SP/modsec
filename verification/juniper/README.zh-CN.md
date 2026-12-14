@@ -6,6 +6,12 @@ Juniper 输出 v1 批处理传输格式，每行一个紧凑 JSON 用例。它�
 cargo run --release -- --seed 17 --count 100 --mode mixed --offset 0
 ```
 
+模式为 `grammar`、`combination`、`mutation`、`mixed`、`foundation` 和 `stateful`。`--seed` 与 `--count` 必填，offset 默认为零；全局用例索引决定选择，因此相同 seed 的相邻分片可复现未分片序列。Mutation 即使生成畸形候选仍保留合成事务，以便参考实现接受时可执行，拒绝时也保留输入上下文。Foundation 聚焦 method/URI/ARGS/header 条件、基础转换、TX 写入/回读、pass/log 和 deny/status。Stateful 使用同一规则集生成两个有序请求，覆盖每事务 TX 写入/回读及持久 IP 集合更新/读取。参考自测通过未修改的 v3.0.17 公共 API 检查生成用例；持久集合后端行为须依据观测结果解释，不预设生成器期望为事实。
+
+```sh
+cargo run --release -- --seed 17 --count 100 --mode mixed --offset 0
+```
+
 模式：`grammar`、`combination`、`mutation`、`mixed` 和 `foundation`。必须提供 `--seed` 与 `--count`；`--offset` 默认为零。全局用例索引决定模式选择，因此相同种子的相邻分片可重现未分片序列。Mutation 模式即使面对畸形候选也保留合成事务，以便参考实现若接受时可执行，拒绝时仍具备输入上下文。Foundation 是聚焦子集：方法/URI/ARGS/请求头条件、基本转换、TX 更新与读取、pass/log 和 deny/status 动作。该模式用于早期检查接受/拒绝及可观察效果，不代表广泛兼容性。
 
 生成器包版本：`0.1.0`；传输版本：`v:1`。规则来源基线为 ModSecurity v3.0.17，归档 `/opt/modsecurity-v3.0.17.tar.gz` 的 SHA-256 为 `f283b33d5c21130fd3a15c84a93a1abe12bd1949edaf44288b12af571b671a50`；公开参考库报告版本 `3.0.17`。随机数使用按全局用例索引播种的 SplitMix64 流。已提交 Cargo 工作区无依赖。

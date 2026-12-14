@@ -2,16 +2,15 @@
 set -eu
 
 ROOT=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
-TMP=${TMPDIR:-/tmp}/juniper-reference-check.$$
+TMP=$(mktemp -d "${TMPDIR:-/tmp}/juniper-reference-check.XXXXXXXX")
 REPORT_DIR=${JUNIPER_REPORT_DIR:-${TMPDIR:-/tmp}/juniper-reference-report}
 VERSION=$(pkg-config --modversion modsecurity)
 [ "$VERSION" = "3.0.17" ] || {
     echo "expected ModSecurity 3.0.17, found $VERSION" >&2
     exit 2
 }
-mkdir -p "$TMP"
 mkdir -p "$REPORT_DIR"
-trap 'rm -rf "$TMP"' EXIT HUP INT TERM
+trap 'rm -rf -- "$TMP"' EXIT HUP INT TERM
 
 cd "$ROOT"
 cargo run --quiet --locked -- --seed 7 --count 4 --mode foundation >"$TMP/foundation.jsonl"
@@ -66,15 +65,13 @@ for seed in 73191 84203; do
     cargo run --quiet --locked -- --seed "$seed" --count 12 --mode stateful >"$TMP/stateful-$seed.jsonl"
 done
 python3 - "$TMP" <<'PYSTATE'
-import json, pathlib, re, shutil, sys
+import json, pathlib, re, sys
 p=pathlib.Path(sys.argv[1]); signatures=[]
 for seed in (73191,84203):
     rows=[json.loads(x) for x in open(p/f"stateful-{seed}.jsonl")]
     assert len(rows)==12 and all(len(c['transactions'])==2 for c in rows)
     assert all(all('expected_callback_rule_ids' in t for t in c['transactions']) for c in rows)
     for c in rows:
-        match=re.search(r'^SecDataDir (.+)$',c['rules'],re.M); assert match
-        shutil.rmtree(match.group(1),ignore_errors=True)
         rule_lines=[x for x in c['rules'].splitlines() if x.startswith('SecRule ')]
         # Semantic signature deliberately excludes IDs, URI salt and case ID.
         signatures.append((rule_lines[0].split('"')[1],rule_lines[1].split('"')[1],
@@ -82,7 +79,7 @@ for seed in (73191,84203):
 assert len(set(signatures)) >= 4, 'stateful semantic conditions did not vary'
 PYSTATE
 cat "$TMP"/stateful-*.jsonl >"$TMP/stateful.jsonl"
-"$TMP/batch" "$TMP/stateful.jsonl" >"$TMP/stateful-observed.jsonl" 2>"$TMP/stateful-summary" || test "$?" -eq 1
+"$TMP/batch" "$TMP/stateful.jsonl" >"$TMP/stateful-observed.jsonl" 2>"$TMP/stateful-summary"
 python3 - "$TMP/stateful-observed.jsonl" <<'PYEXPECT'
 import json,sys
 rows=[json.loads(x) for x in open(sys.argv[1])]
