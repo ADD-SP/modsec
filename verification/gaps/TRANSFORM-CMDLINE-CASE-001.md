@@ -1,0 +1,11 @@
+# TRANSFORM-CMDLINE-CASE-001
+
+- Category: compatibility behavior; status: partially verified, no confirmed remaining mismatch.
+- Scope: built-in `cmdLine` transform spelling dispatch, ordinary ASCII fruit labels, and underscore negative control.
+- Discovery SHA: `3f3a1898f5ed4b5bf34bdfd1f34f193e8c380978`; correction PR: #236, head `96c48345a0438ffc36f22273339c1a51bb80b1f2`.
+- Original report (#227 comments 7717092507 and 7717248634) compared different selected targets for the `CMDLINE` case; therefore that particular runtime comparison was not a valid same-target differential. The prior Rust expectation rejecting lowercase `cmdline` was incorrect.
+- Source evidence: v3.0.17 `/opt/modsecurity-3.0.17/src/parser/seclang-scanner.ll` recognizes `t:cmdLine` case-insensitively; `/opt/modsecurity-3.0.17/src/actions/transformations/cmd_line.cc` implements the transform. Compiler change dispatches only this builtin case-insensitively; `cmd_line` is not an alias. Custom transformation registry remains separate.
+- Rust public Engine regression loads and executes the same `REQUEST_METHOD` target and identical `Green-apple!  red` value with `cmdLine`, `CmdLine`, `CMDLINE`, and `cmdline`, expecting transformed `green-apple! red`; it retains `cmd_line` load rejection. This is a Rust regression, not itself a native comparison.
+- Native public API probe on installed v3.0.17 (`pkg-config --modversion modsecurity` => `3.0.17`) used identical rule/action with target `REQUEST_URI_RAW`, URI `Green-apple!  red`, GET, and the four spellings. Native loaded each (return 1); `cmd_line` returned -1. The current probe did not establish the native runtime intervention effect (no intervention observed); do not infer runtime equivalence from load acceptance alone. Same-target native/Rust runtime comparison remains a limitation for independent follow-up.
+- Reproduction: compile local temporary C++ public API probe with `g++ -std=c++17 /tmp/cmdline_native.cpp $(pkg-config --cflags --libs modsecurity)` and run; Rust command `cargo test --workspace --locked official_transformation_spellings_are_exact_and_byte_preserving`.
+- Inputs are synthetic ordinary ASCII labels only; no shell commands or corpus inputs served as behavioral stimulus.

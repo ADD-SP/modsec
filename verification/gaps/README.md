@@ -18,3 +18,4 @@ engine behavior from verification-adapter faults.
 - [VERIF-UTF8-FIXTURE-001](VERIF-UTF8-FIXTURE-001.md): five official
   `validateUtf8Encoding` fixture assertion discrepancies on #127; unresolved
   fixture/adapter/reference cause, not an established engine difference.
+- [TRANSFORM-CMDLINE-CASE-001](TRANSFORM-CMDLINE-CASE-001.md) — case-insensitive built-in spelling correction; original compared targets differed and native runtime effect remains unconfirmed.
