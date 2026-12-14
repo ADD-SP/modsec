@@ -510,3 +510,45 @@ fn response_status_dispatches_phase_three_and_five_once() {
     );
     assert_eq!(nonmatching.process_logging().unwrap(), Outcome::Continue);
 }
+
+#[test]
+fn response_body_phase_requires_explicit_access_and_borrows_operand() {
+    use modsec::{Engine, Outcome, Request};
+    let source = "SecRuleEngine On\nSecResponseBodyAccess On\nSecRule RESPONSE_BODY \"@contains marker\" \"id:8301,phase:4,deny,status:454\"\n";
+    let rules = Engine.load(source).unwrap();
+    let body = b"prefix marker suffix";
+    let mut tx = rules.transaction(Request::new("GET").with_response_body(body));
+    assert_eq!(tx.response_body().unwrap().as_ptr(), body.as_ptr());
+    assert_eq!(
+        tx.process_response_body().unwrap(),
+        Outcome::Deny {
+            status: 454,
+            rule_id: 8301
+        }
+    );
+    assert_eq!(tx.process_response_body().unwrap(), Outcome::Continue);
+
+    let no_match = Engine.load(source).unwrap();
+    let mut tx = no_match.transaction(Request::new("GET").with_response_body(b"other"));
+    assert_eq!(tx.process_response_body().unwrap(), Outcome::Continue);
+
+    let off = Engine
+        .load(&source.replace("SecResponseBodyAccess On", "SecResponseBodyAccess Off"))
+        .unwrap();
+    let mut tx = off.transaction(Request::new("GET").with_response_body(body));
+    assert_eq!(tx.process_response_body().unwrap(), Outcome::Continue);
+}
+
+#[test]
+fn response_body_access_defaults_off_and_invalid_values_are_rejected() {
+    use modsec::{Engine, Outcome, Request};
+    let rule = "SecRuleEngine On\nSecRule RESPONSE_BODY \"@contains x\" \"id:8302,phase:4,deny\"\n";
+    let rules = Engine.load(rule).unwrap();
+    let mut tx = rules.transaction(Request::new("GET").with_response_body(b"x"));
+    assert_eq!(tx.process_response_body().unwrap(), Outcome::Continue);
+    assert!(
+        Engine
+            .load(&format!("SecResponseBodyAccess Maybe\n{rule}"))
+            .is_err()
+    );
+}

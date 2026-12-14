@@ -12,6 +12,8 @@ pub(super) fn phase(
     rules: &[Rule],
     method: &[u8],
     response_status: Option<u16>,
+    response_body: Option<&[u8]>,
+    response_body_access: bool,
     state: &mut TransactionState,
 ) -> Result<(Outcome, Vec<crate::RuleMessage>), StateError> {
     if !enabled {
@@ -60,6 +62,18 @@ pub(super) fn phase(
                         op.evaluate(value.as_bytes(), parameter.as_bytes())
                     }
                 });
+                crate::operators::negate(matched, *negated)
+            }
+            RuleCondition::ResponseBody {
+                operator,
+                parameter,
+                negated,
+            } => {
+                let matched = response_body_access
+                    && response_body.is_some_and(|value| match operator {
+                        MethodOperator::String(op) => op.evaluate(value, parameter.as_bytes()),
+                        MethodOperator::Numeric(op) => op.evaluate(value, parameter.as_bytes()),
+                    });
                 crate::operators::negate(matched, *negated)
             }
             RuleCondition::TxCount {
@@ -156,6 +170,8 @@ mod tests {
                 &rules,
                 b"POST",
                 None,
+                None,
+                false,
                 &mut TransactionState::default()
             )
             .unwrap()
@@ -172,6 +188,8 @@ mod tests {
                 &rules,
                 b"GET",
                 None,
+                None,
+                false,
                 &mut TransactionState::default()
             )
             .unwrap()
@@ -185,6 +203,8 @@ mod tests {
                 &rules,
                 b"POST",
                 None,
+                None,
+                false,
                 &mut TransactionState::default()
             )
             .unwrap()
@@ -233,7 +253,7 @@ mod tests {
         ];
         let mut state = TransactionState::default();
         assert_eq!(
-            phase(1, true, &rules, b"POST", None, &mut state),
+            phase(1, true, &rules, b"POST", None, None, false, &mut state),
             Ok((
                 Outcome::Deny {
                     status: 403,
@@ -262,7 +282,7 @@ mod tests {
             }],
         )];
         assert!(matches!(
-            phase(1, true, &bad, b"POST", None, &mut state),
+            phase(1, true, &bad, b"POST", None, None, false, &mut state),
             Err(StateError::MissingVariable(_))
         ));
         assert_eq!(state.get("x").unwrap(), None);

@@ -48,6 +48,7 @@ peg::parser! {
         rule quoted() -> &'src str = [l if l.token == lexer::Token::Quoted] { l.text }
         rule eol() = is(lexer::Token::Newline)*
         pub rule engine() = is(lexer::Token::SecRuleEngine) is(lexer::Token::Word) eol()
+        pub rule response_body_access() = is(lexer::Token::SecResponseBodyAccess) is(lexer::Token::Word) eol()
         pub rule action_line() -> &'src str = is(lexer::Token::SecAction) a:quoted() eol() { a }
         pub rule rule_line() -> (&'src str, &'src str, &'src str) =
             is(lexer::Token::SecRule) v:word() op:quoted() actions:quoted() eol() { (v, op, actions) }
@@ -117,6 +118,11 @@ enum RuleCondition {
         parameter: String,
         negated: bool,
     },
+    ResponseBody {
+        operator: MethodOperator,
+        parameter: String,
+        negated: bool,
+    },
 }
 #[derive(Debug, Clone, Copy)]
 enum MethodOperator {
@@ -150,6 +156,7 @@ struct Rule {
 #[derive(Debug, Clone)]
 pub struct RuleSet {
     enabled: bool,
+    response_body_access: bool,
     rules: Vec<Rule>,
 }
 impl RuleSet {
@@ -215,6 +222,15 @@ impl Engine {
                 statements.push(compile::Statement::Engine { value, line });
                 continue;
             }
+            if text.starts_with("SecResponseBodyAccess") {
+                let value = text
+                    .split_ascii_whitespace()
+                    .nth(1)
+                    .unwrap_or("")
+                    .to_owned();
+                statements.push(compile::Statement::ResponseBodyAccess { value, line });
+                continue;
+            }
             if let Ok(action) = statement::parse_action(text) {
                 statements.push(compile::Statement::Action {
                     actions: action.actions.trim_matches('"').to_owned(),
@@ -242,8 +258,12 @@ impl Engine {
             });
         }
 
-        let (enabled, rules) = compile::compile(statements)?;
-        Ok(RuleSet { enabled, rules })
+        let (enabled, response_body_access, rules) = compile::compile(statements)?;
+        Ok(RuleSet {
+            enabled,
+            response_body_access,
+            rules,
+        })
     }
 }
 
@@ -360,6 +380,8 @@ impl<'s, 'r> Transaction<'s, 'r> {
             &self.ruleset.rules,
             self.request.method(),
             self.request.response_status(),
+            self.request.response_body(),
+            self.ruleset.response_body_access,
             &mut self.state,
         );
         let (outcome, messages) = match evaluated {
@@ -388,6 +410,8 @@ impl<'s, 'r> Transaction<'s, 'r> {
             &self.ruleset.rules,
             self.request.method(),
             self.request.response_status(),
+            self.request.response_body(),
+            self.ruleset.response_body_access,
             &mut self.state,
         );
         let (outcome, messages) = match evaluated {
@@ -404,6 +428,11 @@ impl<'s, 'r> Transaction<'s, 'r> {
     /// Evaluate response-header phase-three rules exactly once.
     pub fn process_response_headers(&mut self) -> Result<Outcome, state::StateError> {
         self.process_later_phase(3, false)
+    }
+
+    /// Evaluate response-body phase-four rules exactly once when access is enabled.
+    pub fn process_response_body(&mut self) -> Result<Outcome, state::StateError> {
+        self.process_later_phase(4, false)
     }
 
     /// Evaluate logging phase-five rules exactly once.
@@ -434,6 +463,8 @@ impl<'s, 'r> Transaction<'s, 'r> {
             &self.ruleset.rules,
             self.request.method(),
             self.request.response_status(),
+            self.request.response_body(),
+            self.ruleset.response_body_access,
             &mut self.state,
         ) {
             Ok((outcome, messages)) => {

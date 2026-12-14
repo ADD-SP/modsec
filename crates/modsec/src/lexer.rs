@@ -7,6 +7,8 @@ use logos::Logos;
 #[logos(skip r"[ \t\r]+")]
 #[logos(skip r"#[^\n]*")]
 pub enum Token {
+    #[token("SecResponseBodyAccess")]
+    SecResponseBodyAccess,
     /// The `SecRuleEngine` directive keyword.
     #[token("SecRuleEngine")]
     SecRuleEngine,

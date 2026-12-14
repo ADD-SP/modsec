@@ -6,6 +6,10 @@ use crate::{
 
 /// Syntax values emitted by the generated PEG frontend.
 pub(super) enum Statement {
+    ResponseBodyAccess {
+        value: String,
+        line: usize,
+    },
     Engine {
         value: String,
         line: usize,
@@ -25,12 +29,23 @@ pub(super) enum Statement {
 /// Validate parsed statements and compile their supported semantics.
 pub(super) fn compile(
     statements: impl IntoIterator<Item = Statement>,
-) -> Result<(bool, Vec<Rule>), LoadError> {
+) -> Result<(bool, bool, Vec<Rule>), LoadError> {
     let mut enabled = false;
+    let mut response_body_access = false;
     let mut rules = Vec::new();
     let mut ids = std::collections::HashSet::new();
     for statement in statements {
         match statement {
+            Statement::ResponseBodyAccess { value, line } => match value.as_str() {
+                "On" => response_body_access = true,
+                "Off" => response_body_access = false,
+                _ => {
+                    return Err(LoadError::new(
+                        line,
+                        "SecResponseBodyAccess expects On or Off",
+                    ));
+                }
+            },
             Statement::Action { actions, line } => {
                 let mut id = None;
                 let mut phase = None;
@@ -173,7 +188,7 @@ pub(super) fn compile(
                 }
                 let id = id.ok_or_else(|| LoadError::new(line, "missing id"))?;
                 let phase = phase.ok_or_else(|| LoadError::new(line, "missing phase"))?;
-                if !matches!(phase, 1 | 2 | 3 | 5)
+                if !matches!(phase, 1 | 2 | 3 | 4 | 5)
                     || (!deny && !pass && compiled_actions.is_empty())
                 {
                     return Err(LoadError::new(
@@ -210,6 +225,12 @@ pub(super) fn compile(
                         .map_err(|_| LoadError::new(line, "invalid TX variable"))?;
                     RuleCondition::TxValue {
                         name: name.to_owned(),
+                        operator,
+                        parameter: parameter.to_owned(),
+                        negated,
+                    }
+                } else if variable == "RESPONSE_BODY" {
+                    RuleCondition::ResponseBody {
                         operator,
                         parameter: parameter.to_owned(),
                         negated,
@@ -254,5 +275,5 @@ pub(super) fn compile(
     if !enabled {
         return Err(LoadError::new(1, "missing `SecRuleEngine On`"));
     }
-    Ok((enabled, rules))
+    Ok((enabled, response_body_access, rules))
 }
