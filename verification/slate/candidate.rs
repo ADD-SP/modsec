@@ -47,6 +47,7 @@ fn run(c: &Value) -> Result<Value,String> {
         let response=ResponseInput { status:Some(status), protocol:bytes(t.get("protocol"),b"HTTP/1.1")?.into(), headers:headers(t,"response_headers")?, body:t.get("response_body").and_then(Value::as_array).into_iter().flatten().try_fold(Vec::new(),|mut a,x|{a.extend(bytes(Some(x),b"")?);Ok::<_,String>(a)})?.into() };
         let input=TransactionInput{request:req,response}; let mut tx=engine.transaction(&input); let mut phases=Vec::new();
         let mut intervention = None;
+        let mut intervention_status = None;
         for phase in [Phase::Connection,Phase::Uri,Phase::RequestHeaders,Phase::RequestBody,Phase::ResponseHeaders,Phase::ResponseBody,Phase::Logging] {
             match tx.process_phase(phase) {
                 Ok(()) => {
@@ -59,14 +60,22 @@ fn run(c: &Value) -> Result<Value,String> {
                 },
                 Err(e)=>{phases.push(json!({"phase":format!("{phase:?}"),"error":e.to_string(),"probes":[]}));break;}
             }
-            if tx.intervention().is_some(){ intervention=tx.take_intervention(); break; }
+            if tx.intervention().is_some(){
+                // Capture the status while the proposal is pending. The HTTP
+                // response input is independent and must not supply redirect status.
+                intervention_status = tx.state().status;
+                intervention=tx.take_intervention();
+                // Delivery may update transaction state in future adapters; the
+                // explicitly observed pending status remains authoritative.
+                break;
+            }
         }
         let s=tx.state();
         let interrupted = intervention.is_some();
         let intervention = match intervention.as_ref() {
             None => Value::Null,
             Some(Intervention::Deny(status)) => json!({"type":"deny","status":status.or(s.status)}),
-            Some(Intervention::Redirect(url)) => json!({"type":"redirect","url":url}),
+            Some(Intervention::Redirect(url)) => json!({"type":"redirect","url":url,"status":intervention_status}),
         };
         // Fixed identity makes audit output reproducible; timestamp fields are
         // still preserved in raw observations and only normalized by comparator.
