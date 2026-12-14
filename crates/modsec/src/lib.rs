@@ -322,6 +322,7 @@ impl RuleSet {
             request,
             processed: false,
             body_processed: false,
+            request_body_decision: None,
             response_headers_processed: false,
             response_body_processed: false,
             logging_processed: false,
@@ -603,6 +604,7 @@ pub struct Transaction<'s, 'r> {
     request: Request<'r>,
     processed: bool,
     body_processed: bool,
+    request_body_decision: Option<request_body::BodyDecision<'r>>,
     response_headers_processed: bool,
     response_body_processed: bool,
     logging_processed: bool,
@@ -676,6 +678,13 @@ impl<'s, 'r> Transaction<'s, 'r> {
     /// Borrow the transaction's request body, if attached.
     pub fn request_body(&self) -> Option<&'r [u8]> {
         self.request.request_body()
+    }
+
+    /// Return the body-policy result after request-body processing has begun.
+    /// The result borrows the original request bytes and reports inspected bytes,
+    /// size errors, and any host rejection decision without copying the body.
+    pub fn request_body_decision(&self) -> Option<request_body::BodyDecision<'r>> {
+        self.request_body_decision
     }
 
     /// Borrow the transaction's response headers, if attached.
@@ -781,6 +790,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             .ruleset
             .request_body_policy
             .inspect(self.request.request_body().unwrap_or_default());
+        self.request_body_decision = Some(decision);
         if !decision.inspection_enabled() || decision.rejected() {
             self.body_processed = true;
             return Ok(Outcome::Continue);

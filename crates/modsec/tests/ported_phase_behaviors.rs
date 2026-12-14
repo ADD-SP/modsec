@@ -35,6 +35,27 @@ fn method_rule_runs_only_in_phase_two_and_is_transaction_local() {
 }
 
 #[test]
+fn request_body_policy_effects_are_exposed_after_the_body_phase() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRequestBodyAccess On\n",
+            "SecRequestBodyLimit 2\n",
+            "SecRequestBodyLimitAction ProcessPartial\n",
+        ))
+        .unwrap();
+    let body = b"abcd";
+    let mut tx = rules.transaction(Request::new("POST").with_request_body(body));
+    assert!(tx.request_body_decision().is_none());
+    assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+    let decision = tx.request_body_decision().unwrap();
+    assert_eq!(decision.original_body(), body);
+    assert_eq!(decision.inspected_body(), b"ab");
+    assert!(decision.inbound_data_error());
+    assert!(!decision.rejected());
+}
+
+#[test]
 fn unsupported_phase_is_rejected() {
     assert!(
         Engine
