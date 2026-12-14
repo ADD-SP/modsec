@@ -1,0 +1,13 @@
+Reconstructed transcript from public reference report #7713695950; not the original terminal capture.
+Reference: unmodified installed ModSecurity v3.0.17; pkg-config --modversion modsecurity => 3.0.17
+Compile/run reported: g++ -std=c++17 /tmp/probe.cpp $(pkg-config --cflags --libs modsecurity) -o /tmp/probe && /tmp/probe
+API sequence per report: fresh transaction; processConnection; processURI("/", "GET", "1.1"); add X-Fruit and Host; processRequestHeaders; inspect intervention.
+
+Direct control ruleset: loaded, 1 rule, empty parser errors.
+  X-Fruit=pear => deny=1/status=451
+  X-Fruit=apple => deny=0/status=0
+Subsequent MATCHED_VAR ruleset: loaded, 2 rules, empty parser errors.
+  X-Fruit=pear => deny=0/status=0
+  X-Fruit=apple => deny=0/status=0
+
+Exact rules are in the parent MATCHED-VAR-TARGET-001.md. The original /tmp/probe.cpp and raw stdout were ephemeral and are unavailable. This transcript is preserved reported output, not independently re-run raw output; do not claim source-level reproducibility. Full report: https://github.com/ADD-SP/modsec/pull/183#issuecomment-7713695950

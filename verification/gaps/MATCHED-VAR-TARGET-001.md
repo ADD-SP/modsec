@@ -6,7 +6,7 @@
 - Discovery SHA: `4695215caae6fabe34993119af138ef222ff4b3d`
 - Expected/reference: unmodified installed ModSecurity v3.0.17; direct source-header control matches, while the subsequent `MATCHED_VAR` target does not trigger.
 - Rust before fix: the equivalent two-rule `MATCHED_VAR` case triggered the later rule. Rust now leaves `MATCHED_VAR` unresolved as a rule target, while retaining its separate action-macro context behavior. Regression tests cover absent context, repeated ordinary matches, phase change, empty values, and transaction isolation, but those lifecycle expectations are implementation tests, not reference compatibility claims.
-- Reference evidence: PR #183 public discussion comment #7713695950. Environment reports `pkg-config --modversion modsecurity` = `3.0.17`; g++ 14.2.0; compile/run: `g++ -std=c++17 /tmp/probe.cpp $(pkg-config --cflags --libs modsecurity) -o /tmp/probe && /tmp/probe`. Rules and observed outcomes are reproduced below. Raw source and output are retained in artifact `59ad92e0-c7e1-4743-927f-2f63917c22cd` (earlier probe corrected by #7713695950); corrected public-API harness output is recorded in #7713695950.
+- Reference evidence: PR #183 public discussion comment #7713695950 and `verification/gaps/matched-var-reference/`. The latter retains the reported outcome transcript; original ephemeral source/raw terminal capture was not preserved, so source-level reproduction remains unavailable. Environment reported `pkg-config --modversion modsecurity` = `3.0.17`; g++ 14.2.0; command: `g++ -std=c++17 probe.cpp $(pkg-config --cflags --libs modsecurity) -o probe && ./probe`.
 
 ```apache
 # direct control
