@@ -354,6 +354,7 @@ pub struct RuleSet {
     request_body_json_depth_limit: usize,
     response_body_mime_types_cleared: bool,
     cookie_format: u8,
+    unicode_map: Option<UnicodeMap>,
 }
 impl RuleSet {
     /// Return the effective SecCookieFormat value (0 by default).
@@ -489,6 +490,7 @@ impl Engine {
         let mut request_body_json_depth_limit = 512usize;
         let mut response_body_mime_types_cleared = false;
         let mut cookie_format = 0u8;
+        let mut unicode_map = None;
         let mut audit_engine = AuditEngineMode::Off;
         for logical in source_map.logical_lines() {
             let original_text = logical.text();
@@ -522,6 +524,43 @@ impl Engine {
             }
             if let Ok(directive) = statement::parse_directive(text) {
                 match directive.name {
+                    "SecUnicodeMapFile" => {
+                        let mut fields = directive.body.split_ascii_whitespace();
+                        let path = fields.next().ok_or_else(|| {
+                            LoadError::new(line, "SecUnicodeMapFile requires a path and code page")
+                        })?;
+                        let page = fields
+                            .next()
+                            .ok_or_else(|| {
+                                LoadError::new(
+                                    line,
+                                    "SecUnicodeMapFile requires a path and code page",
+                                )
+                            })?
+                            .parse::<u32>()
+                            .map_err(|_| {
+                                LoadError::new(line, "invalid SecUnicodeMapFile code page")
+                            })?;
+                        if fields.next().is_some() {
+                            return Err(LoadError::new(line, "invalid SecUnicodeMapFile syntax"));
+                        }
+                        unicode_map = Some(
+                            UnicodeMap::load_relative_to(
+                                path,
+                                source_path.as_deref().ok_or_else(|| {
+                                    LoadError::new(
+                                        line,
+                                        "SecUnicodeMapFile requires a local configuration source",
+                                    )
+                                })?,
+                                page,
+                            )
+                            .map_err(|error| {
+                                LoadError::new(line, format!("invalid SecUnicodeMapFile: {error}"))
+                            })?,
+                        );
+                        continue;
+                    }
                     "SecCookieFormat" => {
                         cookie_format = directive
                             .body
@@ -754,6 +793,7 @@ impl Engine {
             request_body_json_depth_limit,
             response_body_mime_types_cleared,
             cookie_format,
+            unicode_map,
         })
     }
 
@@ -1021,6 +1061,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             &mut self.audit_override,
             &self.collections,
             &self.global_binding,
+            self.ruleset.unicode_map.as_ref(),
         );
         let (outcome, messages) = match evaluated {
             Ok(result) => result,
@@ -1241,6 +1282,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             &mut self.audit_override,
             &self.collections,
             &self.global_binding,
+            self.ruleset.unicode_map.as_ref(),
         );
         match evaluated {
             Ok((outcome, messages)) => {

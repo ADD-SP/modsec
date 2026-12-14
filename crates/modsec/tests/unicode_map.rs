@@ -1,0 +1,56 @@
+use modsec::{Engine, Outcome, Request};
+
+#[test]
+fn configured_maps_are_relative_and_ruleset_local_including_multi_match() {
+    let root = std::env::temp_dir().join(format!("modsec-map-engine-{}", std::process::id()));
+    std::fs::create_dir_all(&root).unwrap();
+    std::fs::write(root.join("first.map"), "1252\n00e9:65\n").unwrap();
+    std::fs::write(root.join("second.map"), "1252\n00e9:61\n").unwrap();
+    let first = root.join("first.conf");
+    let second = root.join("second.conf");
+    std::fs::write(
+        &first,
+        concat!(
+            "SecRuleEngine On\nSecUnicodeMapFile first.map 1252\n",
+            "SecRule REQUEST_URI \"@streq /efruit\" \"id:1,phase:1,deny,t:urlDecodeUni\"\n",
+        ),
+    )
+    .unwrap();
+    std::fs::write(&second, concat!(
+        "SecRuleEngine On\nSecUnicodeMapFile second.map 1252\n",
+        "SecRule REQUEST_URI \"@streq /afruit\" \"id:2,phase:1,deny,multiMatch,t:urlDecodeUni\"\n",
+    )).unwrap();
+    let engine = Engine;
+    let first = engine.load_file(&first).unwrap();
+    let second = engine.load_file(&second).unwrap();
+    let mut tx = first.transaction(Request::with_uri(b"GET", b"/%u00e9fruit"));
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 1
+        }
+    );
+    let mut tx = second.transaction(Request::with_uri(b"GET", b"/%u00e9fruit"));
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 2
+        }
+    );
+    std::fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
+fn invalid_and_missing_configured_maps_fail_loading() {
+    let root = std::env::temp_dir().join(format!("modsec-map-errors-{}", std::process::id()));
+    std::fs::create_dir_all(&root).unwrap();
+    std::fs::write(root.join("bad.map"), "1252\n00e9:xyz\n").unwrap();
+    for body in ["missing.map 1252", "bad.map 1252", "bad.map 65001"] {
+        let config = format!("SecUnicodeMapFile {body}\nSecRuleEngine On\n");
+        std::fs::write(root.join("test.conf"), config).unwrap();
+        assert!(Engine.load_file(root.join("test.conf")).is_err(), "{body}");
+    }
+    std::fs::remove_dir_all(root).unwrap();
+}

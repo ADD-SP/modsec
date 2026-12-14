@@ -27,6 +27,7 @@ pub(super) fn request_headers(
     audit_override: &mut Option<crate::AuditEngineMode>,
     collections: &CollectionStore,
     global_binding: &crate::collections::GlobalBinding,
+    unicode_map: Option<&crate::UnicodeMap>,
 ) -> Result<(Outcome, Vec<crate::RuleMessage>), TransactionError> {
     let EvaluationStage { phase, mode } = stage;
     if mode == RuleEngineMode::Off {
@@ -128,8 +129,15 @@ pub(super) fn request_headers(
                             .map_err(StateError::from)?
                         {
                             has_candidate = true;
-                            let transformed =
-                                crate::apply_transformations(&value, &rule.transformations);
+                            let transformed = if let Some(map) = unicode_map {
+                                crate::apply_transformations_with_map(
+                                    &value,
+                                    &rule.transformations,
+                                    map,
+                                )
+                            } else {
+                                crate::apply_transformations(&value, &rule.transformations)
+                            };
                             let candidate = transformed.as_ref();
                             let matched = match operator {
                                 MethodOperator::UnconditionalMatch => true,
@@ -214,18 +222,26 @@ pub(super) fn request_headers(
                             has_candidate = true;
 
                             let candidates: Vec<Vec<u8>> = if rule.multi_match {
-                                crate::transformations::transformation_rounds(
+                                crate::transformations::transformation_rounds_with_map(
                                     &value.bytes,
                                     &rule.transformations,
+                                    unicode_map,
                                 )
                             } else {
-                                vec![
+                                vec![if let Some(map) = unicode_map {
+                                    crate::apply_transformations_with_map(
+                                        &value.bytes,
+                                        &rule.transformations,
+                                        map,
+                                    )
+                                    .into_owned()
+                                } else {
                                     crate::apply_transformations(
                                         &value.bytes,
                                         &rule.transformations,
                                     )
-                                    .into_owned(),
-                                ]
+                                    .into_owned()
+                                }]
                             };
                             let mut candidate_matched = false;
                             for candidate in &candidates {
