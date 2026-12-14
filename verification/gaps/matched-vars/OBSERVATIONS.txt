@@ -1,0 +1,24 @@
+Public native C++17 v3.0.17 MATCHED_VARS probe
+
+Environment: installed public headers/library via pkg-config modsecurity (-I/usr/local/include -lmodsecurity); compiled with g++ 14.2.0. Probe source: probe.cpp. No traffic; only synthetic X-Fruit header values.
+
+Command:
+g++ -std=c++17 -O2 verification/gaps/matched-vars/probe.cpp -o /tmp/matched-vars-probe $(pkg-config --cflags --libs modsecurity) && /tmp/matched-vars-probe
+
+Raw stdout:
+direct fruit=pear load=1 parser_errors=
+direct headers=1 intervention=1 status=451
+direct fruit=apple load=1 parser_errors=
+direct headers=1 intervention=0 status=0
+chain fruit=pear load=1 parser_errors=
+chain headers=1 intervention=1 status=452
+chain fruit=apple load=1 parser_errors=
+chain headers=1 intervention=0 status=0
+
+Direct control uses REQUEST_HEADERS:X-Fruit @streq pear and deny 451. Chain starter uses same positive predicate and deny 452; child targets MATCHED_VARS @streq pear. This establishes public load acceptance and chain-positive behavior for this one value. It does not establish collection cardinality, key names/order, missing-collection behavior, repeated-header semantics, or independent-rule reset. Those require added controls before implementation.
+
+An initial probe attempt placed a disruptive action on the chain child and was rejected with “Disruptive actions can only be specified by chain starter rules.” The source was corrected so deny/status:452 is on the starter; the raw successful observations above are from the corrected source.
+
+Follow-up public native controls: source `probe.cpp` also tries a chain over two distinct headers (`X-First: pear`, `X-Second: pear`) and child tests for `&MATCHED_VARS @eq 2`, `MATCHED_VARS:X-First`, `MATCHED_VARS:X-Second`, and a missing key. All four load successfully but do not trigger starter intervention (status 0). This is not enough to infer semantics: the tested key spelling might be wrong, and the count probe may not be a sound observation of collection cardinality. No plural Rust behavior is claimed from these controls. Source inspection confirms each successful candidate calls `updateMatchedVars(key,value)`, which sets the singular value/name and calls dictionary `set(key,value,offset)` for MATCHED_VARS and key/key for MATCHED_VARS_NAMES (`src/rule_with_operator.cc` around 82-89 and 305); `RulesSet::cleanMatchedVars` unsets all four after the complete top-level rule. Need further focused native controls that establish target key spelling and observable cardinality before implementing plural semantics.
+
+Follow-up command: `g++ -std=c++17 -O2 verification/gaps/matched-vars/probe.cpp -o /tmp/matched-vars-probe $(pkg-config --cflags --libs modsecurity) && /tmp/matched-vars-probe`; full stdout is reproducible from source. No external traffic used.

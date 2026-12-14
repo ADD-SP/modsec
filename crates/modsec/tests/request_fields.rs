@@ -1702,3 +1702,48 @@ fn owned_argument_original_struct_literal_remains_compatible() {
     assert_eq!(argument.name.as_bytes(), b"field");
     assert_eq!(argument.value.as_bytes(), b"value");
 }
+
+#[test]
+fn named_argument_names_select_names_without_changing_aggregate_or_values() {
+    let rules = Engine.load("SecRuleEngine On\nSecRule ARGS_NAMES:fruit \"@streq fruit\" \"id:209950,phase:1,deny,status:403\"\n").unwrap();
+    let args = [
+        Argument {
+            name: b"fruit",
+            value: b"pear",
+        },
+        Argument {
+            name: b"fruit",
+            value: b"plum",
+        },
+        Argument {
+            name: b"color",
+            value: b"fruit",
+        },
+    ];
+    let mut tx = rules.transaction(Request::new("GET").with_arguments(&args));
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 209950
+        }
+    );
+
+    let absent_rules = Engine.load("SecRuleEngine On\nSecRule ARGS_NAMES:missing \"@streq missing\" \"id:209951,phase:1,deny,status:403\"\n").unwrap();
+    let mut absent = absent_rules.transaction(Request::new("GET").with_arguments(&args));
+    assert_eq!(absent.process_request_headers().unwrap(), Outcome::Continue);
+
+    let empty_rules = Engine.load("SecRuleEngine On\nSecRule ARGS_NAMES:empty \"@streq empty\" \"id:209952,phase:1,deny,status:403\"\n").unwrap();
+    let empty_args = [Argument {
+        name: b"empty",
+        value: b"",
+    }];
+    let mut empty = empty_rules.transaction(Request::new("GET").with_arguments(&empty_args));
+    assert_eq!(
+        empty.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 209952
+        }
+    );
+}
