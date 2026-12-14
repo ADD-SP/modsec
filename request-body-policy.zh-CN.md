@@ -23,3 +23,5 @@ phase-two 规则现在可以将标量 `REQUEST_BODY` 作为目标：限额 6 且
 原生 v3.0.17 源码（`src/transaction.cc` 请求正文阶段）对 URLENCODED、JSON、XML 使用缓冲正文总字节数检查该上限；多部分则使用单独计算的非文件字节数。因此原生实现不会在普通/默认正文路径应用该指令，Rust 当前范围对普通文本有意不同；多部分原生计算也未建模。原生比较使用严格 `>`，并设置 `REQBODY_ERROR`/`INBOUND_DATA_ERROR`；超限时跳过 URLENCODED/JSON/XML 解析。本引擎切片通过既有公开 API 暴露正文决策/错误及宿主拒绝，不实现原生变量或日志消息。未发送任何实时流量。
 
 将未经修改的上游推荐配置（SHA-256：`3c48278f2746593bb98ba342cc0c9eeb0ee447829c1f74bad8756770afd8533a`）直接交给 `Engine::load_file`。本次指令支持前首次拒绝第 46 行（`SecRequestBodyNoFilesLimit`）；支持后首个拒绝推进到第 58 行（`invalid or unsupported directive syntax`）。原生 `modsec-rules-check` 接受同一文件并报告加载 7 条规则。此记录只表示进展，不代表完整推荐配置兼容。
+
+原生 `modsec-rules-check` 配置阶段探测：在 Engine On、请求正文上限 1,048,576 时，`SecRequestBodyNoFilesLimit` 取 `0`、`1`、`131072`、`999999999` 均成功加载（规则数为零）；`Off`、`-1`、`nope` 均配置加载失败。这仅验证配置加载，不是原生事务/正文阶段对照。Rust 加载测试拒绝负数和非数字；`Off` 不作为数值接受。
