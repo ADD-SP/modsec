@@ -860,13 +860,13 @@ SecRule IP:count "@streq 1" "id:900031,phase:1,deny,status:403"
         let mut get = rules.transaction(Request::new("GET"));
         assert_eq!(
             get.process_request_headers().unwrap(),
-            super::Outcome::Continue
+            super::Outcome::Deny { status: 403, rule_id: 900031 }
         );
         assert_eq!(get.ip_collection_key(), None);
         assert_eq!(
             rules
                 .collections()
-                .get(Collection::Ip, "192.0.2.30:count")
+                .get(Collection::Ip, ":count")
                 .unwrap(),
             Some(b"1".to_vec())
         );
@@ -964,7 +964,7 @@ SecRule IP:marker "@streq green" "id:73302,phase:1,initcol:ip=198.51.100.92,deny
                 rule_id: 73302
             }
         );
-        assert_eq!(get.ip_collection_key(), None);
+        assert_eq!(get.ip_collection_key(), Some("198.51.100.92"));
     }
 
     #[test]

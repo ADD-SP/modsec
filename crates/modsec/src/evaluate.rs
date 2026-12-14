@@ -276,16 +276,14 @@ pub(super) fn request_headers(
                 parameter,
                 negated,
             } => {
-                let value = if let Some(key) = ip_collection_key.as_deref() {
-                    collections
-                        .get(
-                            Collection::Ip,
-                            &format!("{key}:{}", name.to_ascii_lowercase()),
-                        )
-                        .map_err(StateError::from)?
-                } else {
-                    None
-                };
+                // An unbound IP collection uses the native empty-key namespace.
+                let key = ip_collection_key.as_deref().unwrap_or("");
+                let value = collections
+                    .get(
+                        Collection::Ip,
+                        &format!("{key}:{}", name.to_ascii_lowercase()),
+                    )
+                    .map_err(StateError::from)?;
                 let matched = match value.as_deref() {
                     None => false,
                     Some(value) => match operator {
@@ -349,8 +347,8 @@ pub(super) fn request_headers(
                 RuleAction::SetVar { expression } => {
                     if !tx_regex_matches.is_empty() {
                         for (matched_value, matched_name) in &tx_regex_matches {
-                            if let Some(key) = ip_collection_key.as_deref()
-                                && let Some(rest) = expression
+                            let key = ip_collection_key.as_deref().unwrap_or("");
+                            if let Some(rest) = expression
                                     .get(..7)
                                     .filter(|p| p.eq_ignore_ascii_case(b"setvar:"))
                                     .map(|_| &expression[7..])
@@ -402,7 +400,8 @@ pub(super) fn request_headers(
                         }
                         continue;
                     }
-                    if let Some(key) = ip_collection_key.as_deref() {
+                    {
+                        let key = ip_collection_key.as_deref().unwrap_or("");
                         if let Some(rest) = expression
                             .get(..7)
                             .filter(|p| p.eq_ignore_ascii_case(b"setvar:"))
@@ -465,17 +464,6 @@ pub(super) fn request_headers(
                                 Some(request.method()),
                             )?;
                         }
-                    } else if !expression
-                        .get(..10)
-                        .is_some_and(|prefix| prefix.eq_ignore_ascii_case(b"setvar:IP."))
-                    {
-                        state.apply_setvar_bytes_with_context(
-                            expression,
-                            matched
-                                .as_ref()
-                                .map(|(value, name)| (value.as_slice(), name.as_slice())),
-                            Some(request.method()),
-                        )?;
                     }
                 }
                 RuleAction::Capture => {
@@ -495,6 +483,9 @@ pub(super) fn request_headers(
                 RuleAction::InitIp { key } => pending_ip_key = Some(key.clone()),
                 RuleAction::Deny { status } => {
                     if mode == RuleEngineMode::On {
+                        if let Some(key) = pending_ip_key.take() {
+                            *ip_collection_key = Some(key);
+                        }
                         return Ok((
                             Outcome::Deny {
                                 status: *status,
