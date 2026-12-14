@@ -19,6 +19,30 @@ impl Rng {
 fn cycle<'a>(items: &'a [&'a str], index: u64) -> &'a str {
     items[(index % items.len() as u64) as usize]
 }
+// These rows are executable target/operator pairs rather than an unconstrained
+// Cartesian product (which would generate many meaningless combinations).
+const COMBINATION_PAIRS: &[(&str, &str)] = &[
+    ("REQUEST_METHOD", "@streq GET"),
+    ("REQUEST_METHOD", "@within GET POST"),
+    ("REQUEST_METHOD", "@rx ^(GET|POST)$"),
+    ("REQUEST_METHOD", "!@streq TRACE"),
+    ("REQUEST_URI", "@beginsWith /fjord"),
+    ("REQUEST_URI", "@contains fjord"),
+    ("REQUEST_URI", "@endsWith alpha"),
+    ("REQUEST_URI", "@rx ^/fjord/"),
+    ("REQUEST_HEADERS:X-Fjord", "@contains alpha"),
+    ("REQUEST_HEADERS:X-Fjord", "@rx ^(alpha|beta)$"),
+    ("REQUEST_HEADERS:X-Fjord", "@streq alpha"),
+    ("ARGS", "@contains alpha"),
+    ("ARGS", "@rx ^alpha"),
+    ("ARGS", "@pm alpha beta"),
+    ("REQUEST_BODY", "@contains alpha"),
+    ("REQUEST_BODY", "@rx alpha"),
+    ("RESPONSE_STATUS", "@eq 418"),
+    ("RESPONSE_STATUS", "@gt 400"),
+    ("TX:fjord", "@eq 7"),
+    ("TX:fjord", "@streq 7"),
+];
 #[derive(Clone, Copy)]
 enum MatchSample {
     Hit,
@@ -309,33 +333,10 @@ fn generation(seed: u64, mode: &str, i: u64) -> (String, String, String) {
         _ => {
             // Combination mode walks a Cartesian cycle instead of randomly
             // resampling the same few lucky dimensions for a fixed seed.
-            let var = if mode == "combination" {
-                cycle(
-                    &[
-                        "REQUEST_METHOD",
-                        "REQUEST_URI",
-                        "REQUEST_HEADERS:X-Fjord",
-                        "ARGS",
-                        "REQUEST_BODY",
-                        "RESPONSE_STATUS",
-                        "TX:fjord",
-                    ],
-                    i,
-                )
+            let (var, op) = if mode == "combination" {
+                COMBINATION_PAIRS[(i as usize) % COMBINATION_PAIRS.len()]
             } else {
-                r.pick(&vars)
-            };
-            let op = if mode == "combination" {
-                match var {
-                    "REQUEST_METHOD" => "@streq GET",
-                    "REQUEST_URI" => "@beginsWith /fjord",
-                    "REQUEST_HEADERS:X-Fjord" | "ARGS" | "REQUEST_BODY" => "@contains alpha",
-                    "RESPONSE_STATUS" => "@eq 418",
-                    "TX:fjord" => "@eq 7",
-                    _ => "@streq GET",
-                }
-            } else {
-                r.pick(&ops)
+                (r.pick(&vars), r.pick(&ops))
             };
             let trans = if mode == "combination" {
                 cycle(&transforms, i / (vars.len() * ops.len()) as u64)
@@ -411,18 +412,7 @@ fn generation(seed: u64, mode: &str, i: u64) -> (String, String, String) {
         }
     };
     let combo_target = if mode == "combination" {
-        Some(cycle(
-            &[
-                "REQUEST_METHOD",
-                "REQUEST_URI",
-                "REQUEST_HEADERS:X-Fjord",
-                "ARGS",
-                "REQUEST_BODY",
-                "RESPONSE_STATUS",
-                "TX:fjord",
-            ],
-            i,
-        ))
+        Some(COMBINATION_PAIRS[(i as usize) % COMBINATION_PAIRS.len()].0)
     } else {
         None
     };
@@ -660,8 +650,8 @@ mod tests {
     #[test]
     fn combination_walks_dimensions_systematically() {
         let at_start = generation(1, "combination", 0).0;
-        let next_variable = generation(1, "combination", 1).0;
-        let next_operator_block = generation(1, "combination", 41).0;
+        let next_variable = generation(1, "combination", 4).0;
+        let next_operator_block = generation(1, "combination", 20).0;
         assert!(at_start.contains("SecRule REQUEST_METHOD"));
         assert!(next_variable.contains("SecRule REQUEST_URI"));
         assert_ne!(at_start, next_operator_block);
@@ -670,11 +660,11 @@ mod tests {
     #[test]
     fn combination_uses_phase_compatible_target_families() {
         let request = generation(1, "combination", 0).0;
-        let body = generation(1, "combination", 3).0;
-        let response = generation(1, "combination", 5).0;
+        let body = generation(1, "combination", 11).0;
+        let response = generation(1, "combination", 16).0;
         assert!(request.contains("REQUEST_METHOD") && request.contains("phase:1"));
         assert!(body.contains("ARGS") && body.contains("phase:1"));
-        let request_body = generation(1, "combination", 4).0;
+        let request_body = generation(1, "combination", 14).0;
         assert!(request_body.contains("REQUEST_BODY") && request_body.contains("phase:2"));
         assert!(response.contains("RESPONSE_STATUS") && response.contains("phase:3"));
     }
