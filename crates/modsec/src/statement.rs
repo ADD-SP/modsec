@@ -152,6 +152,12 @@ pub fn parse_directive(source: &str) -> Result<Directive<'_>, ParseError> {
             return Err(ParseError { offset: body });
         }
     }
+    if name.eq_ignore_ascii_case("SecStatusEngine") {
+        let value = source[body..end].split('#').next().unwrap_or("").trim();
+        if !matches!(value.to_ascii_lowercase().as_str(), "on" | "off") {
+            return Err(ParseError { offset: body });
+        }
+    }
     Ok(Directive {
         name,
         body: &source[body..end],

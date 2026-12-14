@@ -636,6 +636,18 @@ impl Engine {
                         };
                         continue;
                     }
+                    name if name.eq_ignore_ascii_case("SecTmpDir")
+                        || name.eq_ignore_ascii_case("SecDataDir") =>
+                    {
+                        // v3.0.17 accepts these inert configuration values at
+                        // load time; this engine deliberately performs no filesystem work.
+                        continue;
+                    }
+                    name if name.eq_ignore_ascii_case("SecStatusEngine") => {
+                        // The v3.0.17 setting controls optional status telemetry.
+                        // This engine does not emit that telemetry.
+                        continue;
+                    }
                     name if name.eq_ignore_ascii_case("SecAuditLogRelevantStatus") => {
                         // This directive takes a quoted regular expression in
                         // configuration syntax. Compile its operand, not the
