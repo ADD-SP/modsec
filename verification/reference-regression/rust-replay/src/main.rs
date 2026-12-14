@@ -82,7 +82,7 @@ fn process(line: &str) -> String {
                 Err(error) => return Err(format!("{name}_error:{error}")),
             }
         }
-        let accepted = !stages.iter().any(|stage| stage.contains("=deny,"));
+        let accepted = !stages.iter().any(|stage| stage.contains("=deny("));
         Ok(format!("accepted={accepted};stages={}", stages.join("|")))
     })();
     match result {

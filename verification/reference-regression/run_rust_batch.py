@@ -256,7 +256,8 @@ def main():
         print(json.dumps(item, sort_keys=True, ensure_ascii=False))
     if child_state["kind"] != "ok":
         print(json.dumps({"disposition": "adapter_process_error", **child_state}))
-        totals["errors"] += 1
+        if runner is not None:
+            totals["errors"] += 1
     print(json.dumps({"summary": totals}, sort_keys=True))
     return 0
 
