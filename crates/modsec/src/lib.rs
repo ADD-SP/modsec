@@ -695,6 +695,9 @@ SecRule REQUEST_METHOD "@streq POST" "id:900030,phase:1,initcol:ip=192.0.2.30,se
 SecRule IP:count "@streq 1" "id:900031,phase:1,deny,status:403"
 "#).unwrap();
         let mut post = rules.transaction(Request::new("POST"));
+        // The reader is an independently gated rule: its IP condition is
+        // evaluated before its own initcol action, and the writer's key is
+        // not available to it in this request.
         assert_eq!(post.process_request_headers().unwrap(), super::Outcome::Continue);
         assert_eq!(post.ip_collection_key(), Some("192.0.2.30"));
         let mut get = rules.transaction(Request::new("GET"));
@@ -703,13 +706,7 @@ SecRule IP:count "@streq 1" "id:900031,phase:1,deny,status:403"
             super::Outcome::Continue
         );
         assert_eq!(get.ip_collection_key(), None);
-        assert_eq!(
-            rules
-                .collections()
-                .get(Collection::Ip, "192.0.2.30:count")
-                .unwrap(),
-            Some(b"1".to_vec())
-        );
+        assert_eq!(rules.collections().get(Collection::Ip, "192.0.2.30:count").unwrap(), Some(b"1".to_vec()));
     }
 
     #[test]
@@ -725,6 +722,8 @@ SecRule IP:marker "@streq green" "id:91002,phase:1,deny,status:420,nolog"
         let mut writer = rules.transaction(Request::new("POST"));
         assert_eq!(writer.process_request_headers().unwrap(), super::Outcome::Continue);
         assert_eq!(writer.ip_collection_key(), Some("198.51.100.81"));
+        // The native rule's reader control is this matching POST. It does
+        // not deny until a fresh transaction evaluates the reader rule.
 
         let mut reader = rules.transaction(Request::new("GET"));
         assert_eq!(
