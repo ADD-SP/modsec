@@ -627,6 +627,20 @@ mod tests {
     }
 
     #[test]
+    fn cmd_line_composes_in_transformation_order() {
+        let forward = apply_transformations(
+            b"%41pple",
+            &[Transformation::UrlDecode, Transformation::CmdLine],
+        );
+        let reversed = apply_transformations(
+            b"%41pple",
+            &[Transformation::CmdLine, Transformation::UrlDecode],
+        );
+        assert_eq!(forward.as_ref(), b"apple");
+        assert_eq!(reversed.as_ref(), b"Apple");
+    }
+
+    #[test]
     fn compress_whitespace_collapses_ascii_runs_and_preserves_bytes() {
         assert_eq!(
             apply_transformations(
