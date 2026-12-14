@@ -102,6 +102,12 @@ pub enum AlternativeClass {
 /// Conservatively classify a Bison alternative from its production and RHS.
 pub fn classify_alternative(ordinal: usize) -> Option<AlternativeClass> {
     let (production, rhs) = source_alternative(ordinal)?;
+    // SecRuleScript requires a caller-provided script file. The v1 case
+    // transport intentionally has no filesystem fixture channel, and creating
+    // or executing a script would violate the synthetic-only boundary.
+    if production == "expression" && rhs.contains("DIRECTIVE_SECRULESCRIPT") {
+        return Some(AlternativeClass::NeedsResource);
+    }
     let witnessed = match production {
         "var" => variable_witness(rhs).is_some(),
         "op" | "op_before_init" => operator_witness(rhs).is_some(),
@@ -207,13 +213,6 @@ pub fn derive_alternative(ordinal: usize, id: u64) -> Option<String> {
                 Some(format!(
                     "SecAction \"id:{id},phase:1,pass,setvar:tx.fjord=+1\""
                 ))
-            } else if rhs.contains("DIRECTIVE_SECRULESCRIPT") {
-                // Never execute script files; this input intentionally has a
-                // missing local path and probes the reference loader's error.
-                Some(
-                    "SecRuleScript /fjord/nonexistent.lua \"id:{id},phase:1,pass\""
-                        .replace("{id}", &id.to_string()),
-                )
             } else if rhs.contains("DIRECTIVE") && rhs.contains("variables") {
                 Some(derive_rule(local as u64, id))
             } else if rhs.contains("DIRECTIVE") && rhs.contains("op") {
@@ -744,6 +743,21 @@ mod tests {
         );
         assert!(emitted.iter().any(|s| s.starts_with("SecDefaultAction ")));
         assert!(emitted.iter().any(|s| s.starts_with("SecRule ")));
+    }
+
+    #[test]
+    fn script_directive_is_resource_classified_not_emitted_as_missing_path() {
+        let ordinal = official::SOURCE_ALTERNATIVES
+            .iter()
+            .position(|(production, rhs)| {
+                *production == "expression" && rhs.contains("DIRECTIVE_SECRULESCRIPT")
+            })
+            .expect("official inventory has the script directive");
+        assert_eq!(
+            classify_alternative(ordinal),
+            Some(AlternativeClass::NeedsResource)
+        );
+        assert!(derive_source_alternative(ordinal, 7).is_none());
     }
 
     #[test]
