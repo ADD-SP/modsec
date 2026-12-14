@@ -85,6 +85,4 @@ python3 verification/crs_offline/engine_stage.py fixture.yaml rules.conf TEST_ID
   --runner target/debug/modsec-unit-replay
 ```
 
-当前仅支持 method 输入的请求头阶段。其他输入字段会明确列为不支持；夹具断言
-不会被评估，而是明确列出未评估。Rust 输出报告实际加载结果和阶段结果/消息 ID。
-这不是断言评估器，也不构成 CRS 兼容性结论。现有通用 FTW 适配器和原生参照运行器不变。
+支持 method、URI、version、有序请求头和文本请求体 data/body。请求头 pair 列表保留重复名称和空值；普通 YAML 映射受 YAML 重复键模型限制。输入按 UTF-8 编码为字节并以十六进制分帧，不做规范化。头部和请求体阶段使用 Rust 公共 Request/Transaction API。未支持字段及未执行预测会明确列出；Rust 输出包含实际加载诊断、头/体阶段结果和消息 ID。证据仅限选定本地良性夹具与已知答案，不代表完整 FTW 或 CRS 兼容性；不会执行语料事务。通用 FTW 适配器和原生参照运行器不变。
