@@ -42,6 +42,7 @@ mod evaluate;
 pub mod lexer;
 pub mod operators;
 pub mod regex;
+pub mod request_body;
 pub mod source_map;
 pub mod state;
 pub mod statement;
