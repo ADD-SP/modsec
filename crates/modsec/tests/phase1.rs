@@ -86,13 +86,16 @@ fn official_transformation_spellings_are_exact_and_byte_preserving() {
         let result = Engine.load(&source);
         let set = result.unwrap_or_else(|error| panic!("{spelling}: {error}"));
         let mut tx = set.transaction(Request::new("Green-apple!  red"));
-        assert!(matches!(
-            tx.process_request_headers().unwrap(),
-            Outcome::Deny { .. }
-        ), "builtin spelling did not dispatch: {spelling}");
+        assert!(
+            matches!(tx.process_request_headers().unwrap(), Outcome::Deny { .. }),
+            "builtin spelling did not dispatch: {spelling}"
+        );
     }
     let invalid = Engine.load("SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq green-apple! red\" \"id:271,phase:1,deny,t:cmd_line\"\n");
-    assert!(invalid.is_err(), "underscore spelling is not a built-in alias");
+    assert!(
+        invalid.is_err(),
+        "underscore spelling is not a built-in alias"
+    );
 }
 
 #[test]
