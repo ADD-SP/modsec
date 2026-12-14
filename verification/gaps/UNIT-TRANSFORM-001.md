@@ -1,14 +1,14 @@
 # UNIT-TRANSFORM-001: transformation fixture output observations differ
 
-- Historical count invalidation: the earlier 31-difference tally from replaying fixture escape spellings as literal UTF-8 is invalid and superseded. Do not cite it as fixture discrepancies. This entry tracks only the 18 per-case observations from corrected replay commit `d76b5458ec64675daf0d88ed6965d9b98b04acea`.
+- Historical count invalidation: the earlier 31-difference tally from replaying fixture escape spellings as literal UTF-8 is invalid and superseded. Do not cite it as fixture discrepancies. This entry tracks only the historical 18 per-case observations from corrected replay commit `d76b5458ec64675daf0d88ed6965d9b98b04acea`; they are superseded as a current index by the 20 rows below.
 
 - Category/status: verification discrepancy; uninvestigated.
 - Scope: adapter observations versus expected bytes in unchanged v3.0.17 transformation unit fixtures. These are **not confirmed upstream engine incompatibilities**; independent upstream replay remains outstanding.
 - Discovered at: `d76b5458ec64675daf0d88ed6965d9b98b04acea`.
 - Reproducer: `python3 verification/unit-replay/replay_transformations.py`; inspect `verification/unit-replay/results/transformations.jsonl`.
 - Inventory SHA-256: `595873d91d7419fa09f2ba1c8f7e5366ae0a389e1ab864d635234796319962db`.
-- Results SHA-256: `3a3358532e02a712029603bc4f5d82fa8e57cf7594da8d25e633ca7c887cf838`.
-- Rerun totals: 381 rows; 89 exact output matches, 18 differing byte observations, 274 unsupported transformation names. Fixture `ret` assertions remain separate.
+- Results SHA-256: `47c4d9fe0cf330a15b7a3f3bb9c31f560a834a9af646e984dae0923ce12f098f`.
+- Rerun totals: 381 rows partitioned into 172 matching output comparisons, 20 differing output comparisons, 188 unsupported transformation names, and 1 indeterminate upstream `json2bin` decoding row. The latter is not a pass. Fixture `ret` assertions remain separate; 189 rows have `not_asserted` (188 unsupported plus the indeterminate row).
 - Root cause: not investigated; retain both expected and actual bytes in the results artifact.
 
 | Fixture ID | Expected bytes (hex) | Adapter bytes (hex) |
@@ -35,3 +35,31 @@
 ## Incremental bridge extension (current workspace)
 
 The adapter now reaches 22 public enum variants through `apply_transformations`; offline replay currently yields 381 rows: 172 output matches, 20 differing byte observations, 188 unsupported transformation names, and remaining rows without output assertion / determinable observation. The detailed current row evidence is `verification/unit-replay/results/transformations.jsonl`. The table above is the historical 18-row snapshot, not a current complete discrepancy register; current entries must not be declared resolved. No independent upstream comparison has been performed.
+
+
+### Current discrepancy index (replay head)
+
+The 20 current differing byte comparisons are indexed below. For every indexed row, the exact `expected_output_hex` and `actual_output_hex`, source case fields, and independent `assertion` disposition are in the JSONL artifact; they are not inferred upstream incompatibilities. Artifact SHA-256: `47c4d9fe0cf330a15b7a3f3bb9c31f560a834a9af646e984dae0923ce12f098f`. Historical 18-row table above is a snapshot only, not the current set.
+
+| Fixture ID |
+|---|
+| `transformations:transformations/base64Decode.json#5` |
+| `transformations:transformations/cssDecode.json#3` |
+| `transformations:transformations/htmlEntityDecode.json#3` |
+| `transformations:transformations/htmlEntityDecode.json#4` |
+| `transformations:transformations/htmlEntityDecode.json#5` |
+| `transformations:transformations/htmlEntityDecode.json#6` |
+| `transformations:transformations/jsDecode.json#3` |
+| `transformations:transformations/jsDecode.json#5` |
+| `transformations:transformations/jsDecode.json#6` |
+| `transformations:transformations/jsDecode.json#7` |
+| `transformations:transformations/jsDecode.json#8` |
+| `transformations:transformations/jsDecode.json#9` |
+| `transformations:transformations/jsDecode.json#10` |
+| `transformations:transformations/jsDecode.json#11` |
+| `transformations:transformations/jsDecode.json#12` |
+| `transformations:transformations/urlDecode.json#3` |
+| `transformations:transformations/urlDecode.json#4` |
+| `transformations:transformations/urlDecode.json#5` |
+| `transformations:transformations/urlDecodeUni.json#6` |
+| `transformations:transformations/urlDecodeUni.json#8` |
