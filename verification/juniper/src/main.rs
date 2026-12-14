@@ -646,6 +646,7 @@ fn case(seed: u64, n: u64, mode: &str) -> String {
     let id = format!("j-{seed:016x}-{n:016x}");
     let mut chain_method = None;
     let mut chain_uri = None;
+    let mut chain_rule_id = None;
     let transactions = {
         let target = if mode == "grammar" {
             var.as_str()
@@ -733,8 +734,24 @@ fn case(seed: u64, n: u64, mode: &str) -> String {
                     "/chain/b",
                 ),
             };
+            // Preserve the independently generated primary rule's constraint
+            // when it shares a field with this chain. Select a compatible
+            // witness where possible; otherwise relocate the chain condition
+            // to a different request field instead of clobbering the primary.
+            let (parent, child, method, uri) = if var == "REQUEST_URI"
+                || var == "REQUEST_METHOD"
+                || var.starts_with("REQUEST_HEADERS")
+                || var.starts_with("REQUEST_COOKIES")
+            {
+                // Separate header fields avoid overwriting the primary URI,
+                // method, header, or cookie constraint.
+                (("REQUEST_HEADERS:X-Juniper", "@contains needle"), ("REQUEST_HEADERS:Accept-Language", "@contains needle"), "GET", "/needle.txt")
+            } else {
+                (parent, child, method, uri)
+            };
             chain_method = Some(method);
             chain_uri = Some(uri);
+            chain_rule_id = Some(810000 + n % 80000);
             rules.push_str(&format!(
                 "SecRule {} \"{}\" \"id:{},phase:1,chain,pass,log\"\n SecRule {} \"{}\" \"t:none\"\n",
                 parent.0,
@@ -807,7 +824,11 @@ fn case(seed: u64, n: u64, mode: &str) -> String {
         let expected = if mode == "combination"
             && !(var == "REQUEST_METHOD" && tr == "t:lowercase")
         {
-            format!(",\"expected_contains_rule_ids\":[{rule_id}]")
+            let mut ids = vec![rule_id];
+            if let Some(chain_id) = chain_rule_id {
+                ids.push(chain_id);
+            }
+            format!(",\"expected_contains_rule_ids\":{ids:?}")
         } else {
             String::new()
         };
