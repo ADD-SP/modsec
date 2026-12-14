@@ -12,6 +12,7 @@ use std::borrow::Cow;
 pub struct UnicodeMap {
     code_page: u32,
     table: [u8; 65536],
+    mapped: [bool; 65536],
 }
 
 impl UnicodeMap {
@@ -30,6 +31,7 @@ impl UnicodeMap {
     /// Parse a Unicode mapping text file for `code_page`.
     pub fn parse(text: &str, code_page: u32) -> Result<Self, UnicodeMapError> {
         let mut table = [b'?'; 65536];
+        let mut mapped = [false; 65536];
         for (code, byte) in [
             (0x3002, b'.'),
             (0xff61, b'.'),
@@ -37,6 +39,7 @@ impl UnicodeMap {
             (0x002e, b'.'),
         ] {
             table[code] = byte;
+            mapped[code] = true;
         }
         let mut current = None;
         for token in text.split_ascii_whitespace() {
@@ -55,6 +58,7 @@ impl UnicodeMap {
                 let value = u8::from_str_radix(right, 16)
                     .map_err(|_| UnicodeMapError::Malformed(token.to_owned()))?;
                 table[usize::from(cp)] = value;
+                mapped[usize::from(cp)] = true;
             } else if let Ok(page) = token.parse::<u32>() {
                 if current == Some(code_page) {
                     break;
@@ -65,15 +69,15 @@ impl UnicodeMap {
         if current != Some(code_page) {
             return Err(UnicodeMapError::CodePageNotFound(code_page));
         }
-        Ok(Self { code_page, table })
+        Ok(Self { code_page, table, mapped })
     }
 
     /// Code page represented by this table.
     pub fn code_page(&self) -> u32 {
         self.code_page
     }
-    pub(crate) fn table(&self) -> &[u8; 65536] {
-        &self.table
+    pub(crate) fn table(&self) -> (&[u8; 65536], &[bool; 65536]) {
+        (&self.table, &self.mapped)
     }
 }
 
@@ -192,7 +196,7 @@ pub fn apply_transformations_with_map<'a>(
 pub(crate) fn apply_transformations_with_unicode_map<'a>(
     input: &'a [u8],
     transformations: &[Transformation],
-    unicode_map: Option<&[u8; 65536]>,
+    unicode_map: Option<(&[u8; 65536], &[bool; 65536])>,
 ) -> Cow<'a, [u8]> {
     let start = transformations
         .iter()
@@ -725,7 +729,7 @@ fn hex_encode(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
     Cow::Owned(result)
 }
 
-fn url_decode_uni<'a>(value: Cow<'a, [u8]>, unicode_map: Option<&[u8; 65536]>) -> Cow<'a, [u8]> {
+fn url_decode_uni<'a>(value: Cow<'a, [u8]>, unicode_map: Option<(&[u8; 65536], &[bool; 65536])>) -> Cow<'a, [u8]> {
     let bytes = value.as_ref();
     let mut out = Vec::with_capacity(bytes.len());
     let mut i = 0;
@@ -748,8 +752,8 @@ fn url_decode_uni<'a>(value: Cow<'a, [u8]>, unicode_map: Option<&[u8; 65536]>) -
             let cp = (a as u16) << 12 | (b as u16) << 8 | (c as u16) << 4 | d as u16;
             // Default 20127 mapping is byte identity for U+0000..U+00FF,
             // plus the full-width ASCII block (U+FF01..U+FF5E).
-            if let Some(map) = unicode_map {
-                if map[cp as usize] != 0 {
+            if let Some((map, mapped)) = unicode_map {
+                if mapped[cp as usize] {
                     out.push(map[cp as usize]);
                 } else {
                     out.extend_from_slice(&bytes[i..i + 6]);
@@ -1330,7 +1334,7 @@ mod unicode_map_loader_tests {
     fn parses_selected_code_page_and_rejects_bad_inputs() {
         let map = UnicodeMap::parse("1252\n00e9:65\n20127\n00e9:3f\n", 1252).unwrap();
         assert_eq!(map.code_page(), 1252);
-        assert_eq!(map.table()[0x00e9], b'e');
+        assert_eq!(map.table().0[0x00e9], b'e');
         assert!(matches!(
             UnicodeMap::parse("1252\n00e9:xyz", 1252),
             Err(UnicodeMapError::Malformed(_))
@@ -1344,6 +1348,17 @@ mod unicode_map_loader_tests {
     #[test]
     fn loads_supplied_reference_map() {
         let map = UnicodeMap::load("/opt/modsecurity-3.0.17/unicode.mapping", 20127).unwrap();
-        assert_eq!(map.table()[0xff45], b'e');
+        assert_eq!(map.table().0[0xff45], b'e');
+    }
+
+    #[test]
+    fn configured_decode_distinguishes_unmapped_nul_and_punctuation() {
+        let map = UnicodeMap::parse("1252\n0000:00\n00e9:2e\n", 1252).unwrap();
+        let decoded = apply_transformations_with_map(
+            b"%u0000%u00e9%u1234",
+            &[Transformation::UrlDecodeUni],
+            &map,
+        );
+        assert_eq!(decoded.as_ref(), b"\0.%u1234");
     }
 }
