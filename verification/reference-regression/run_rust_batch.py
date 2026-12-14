@@ -15,6 +15,26 @@ CRATE = pathlib.Path(__file__).with_name("rust-replay")
 # (regression.cc:189). Preserve it explicitly; do not imply the Rust adapter
 # applies it, since its support is not established here.
 UPSTREAM_PER_CASE_CONFIG = "SecDebugLogLevel 9\n"
+CHILD_TIMEOUT_SECONDS = 30
+
+
+def finish_child(child, timeout=CHILD_TIMEOUT_SECONDS):
+    """Bound child shutdown and drain every remaining output byte/line."""
+    try:
+        remainder, stderr = child.communicate(timeout=timeout)
+    except subprocess.TimeoutExpired:
+        child.kill()
+        remainder, stderr = child.communicate()
+        return {"kind": "timeout", "stdout": remainder, "stderr": stderr}
+    except (OSError, ValueError) as error:
+        return {"kind": "wait_error", "detail": str(error)}
+    extras = remainder.splitlines()
+    if child.returncode:
+        return {"kind": "abnormal_exit", "returncode": child.returncode, "stderr": stderr,
+                "extra_lines": extras}
+    if extras:
+        return {"kind": "extra_output", "extra_lines": extras, "stderr": stderr}
+    return {"kind": "ok", "stderr": stderr}
 
 
 def hx(value):
@@ -164,14 +184,9 @@ def main():
             print(json.dumps({"disposition": "adapter_close_error", "reason": str(error)}))
             totals["errors"] += 1
         try:
-            returncode = runner.wait()
-            extra = runner.stdout.readline()
-            if extra:
-                print(json.dumps({"disposition": "adapter_cardinality_error", "unexpected_stdout": extra.rstrip("\n")}))
-                totals["errors"] += 1
-            if returncode:
-                print(json.dumps({"disposition": "adapter_process_error", "returncode": returncode,
-                                  "stderr": runner.stderr.read()}))
+            state = finish_child(runner)
+            if state["kind"] != "ok":
+                print(json.dumps({"disposition": "adapter_process_error", **state}))
                 totals["errors"] += 1
         except (OSError, ValueError) as error:
             print(json.dumps({"disposition": "adapter_wait_error", "reason": str(error)}))

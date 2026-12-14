@@ -40,6 +40,35 @@ if __name__ == "__main__":
     unittest.main()
 
 class RustStreamingBridgeTests(unittest.TestCase):
+    def test_child_lifecycle_fault_classification_drains_all_extra_lines(self):
+        class Child:
+            def __init__(self, output, code=0):
+                self.output, self.returncode = output, code
+            def communicate(self, timeout=None):
+                return self.output, "synthetic stderr"
+        short = MODULE.finish_child(Child(""))
+        self.assertEqual(short["kind"], "ok")  # caller accounts missing per-case replies
+        extra = MODULE.finish_child(Child("stray-one\nstray-two\n"))
+        self.assertEqual(extra["kind"], "extra_output")
+        self.assertEqual(extra["extra_lines"], ["stray-one", "stray-two"])
+        abnormal = MODULE.finish_child(Child("", code=23))
+        self.assertEqual((abnormal["kind"], abnormal["returncode"]), ("abnormal_exit", 23))
+
+    def test_child_timeout_is_bounded_and_killed(self):
+        class Child:
+            returncode = None
+            killed = False
+            def communicate(self, timeout=None):
+                if not self.killed:
+                    raise MODULE.subprocess.TimeoutExpired("child", timeout)
+                self.returncode = -9
+                return "", "killed"
+            def kill(self):
+                self.killed = True
+        child = Child()
+        self.assertEqual(MODULE.finish_child(child, timeout=0.01)["kind"], "timeout")
+        self.assertTrue(child.killed)
+
     @classmethod
     def setUpClass(cls):
         import subprocess
