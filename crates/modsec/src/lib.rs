@@ -190,6 +190,13 @@ enum RuleCondition {
         operator: NumericOperator,
         parameter: String,
     },
+    /// Compare the number of members in a whole request collection (`&ARGS` or
+    /// `&REQUEST_HEADERS`) without changing ordinary collection evaluation.
+    RequestCount {
+        selector: String,
+        operator: NumericOperator,
+        parameter: String,
+    },
     /// Apply a byte or numeric operator to a present TX variable value.
     TxValue {
         name: String,
