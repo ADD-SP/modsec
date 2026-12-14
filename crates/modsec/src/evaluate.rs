@@ -71,6 +71,7 @@ pub(super) fn request_headers(
             RuleCondition::Marker { .. } => (false, None),
             RuleCondition::RequestVariables {
                 selectors,
+                compiled_targets,
                 operator,
                 parameter,
                 negated,
@@ -93,12 +94,53 @@ pub(super) fn request_headers(
                 let mut matched_context = None;
                 let mut any = false;
                 let mut has_candidate = false;
-                for selector in selectors {
-                    if let Some(values) = crate::RequestVariables::resolve_with_processor(
-                        request,
-                        selector.as_bytes(),
-                        request_body_processor,
-                    ) {
+                let selected = compiled_targets
+                    .as_ref()
+                    .map(|targets| targets.select(request))
+                    .transpose()
+                    .map_err(|error| match error {
+                        crate::target_list::SelectionError::Regex(error) => {
+                            TransactionError::Regex(error)
+                        }
+                        _ => TransactionError::InvalidTxSelector(error.to_string()),
+                    })?;
+                for (selector_index, selector) in selectors.iter().enumerate() {
+                    if selector.is_empty() {
+                        continue;
+                    }
+                    let candidate_values = if let Some(selected) = &selected {
+                        let family = selector
+                            .split(':')
+                            .next()
+                            .unwrap_or("")
+                            .to_ascii_uppercase();
+                        if family == "ARGS" || family == "REQUEST_HEADERS" {
+                            let mut values = Vec::new();
+                            for candidate in selected
+                                .iter()
+                                .filter(|candidate| candidate.position == selector_index)
+                            {
+                                values.push(crate::variables::Value {
+                                    key: Some(candidate.name),
+                                    bytes: std::borrow::Cow::Borrowed(candidate.value),
+                                });
+                            }
+                            Some(values)
+                        } else {
+                            crate::RequestVariables::resolve_with_processor(
+                                request,
+                                selector.as_bytes(),
+                                request_body_processor,
+                            )
+                        }
+                    } else {
+                        crate::RequestVariables::resolve_with_processor(
+                            request,
+                            selector.as_bytes(),
+                            request_body_processor,
+                        )
+                    };
+                    if let Some(values) = candidate_values {
                         for value in values {
                             has_candidate = true;
                             let transformed =
@@ -558,6 +600,7 @@ mod tests {
             Rule {
                 condition: RuleCondition::RequestVariables {
                     selectors: vec!["REQUEST_METHOD".into()],
+                    compiled_targets: None,
                     operator: MethodOperator::String(crate::operators::StringOperator::Streq),
                     parameter: "PUT".into(),
                     negated: false,
@@ -577,6 +620,7 @@ mod tests {
             Rule {
                 condition: RuleCondition::RequestVariables {
                     selectors: vec!["REQUEST_METHOD".into()],
+                    compiled_targets: None,
                     operator: MethodOperator::String(crate::operators::StringOperator::Streq),
                     parameter: "POST".into(),
                     negated: false,
@@ -596,6 +640,7 @@ mod tests {
             Rule {
                 condition: RuleCondition::RequestVariables {
                     selectors: vec!["REQUEST_METHOD".into()],
+                    compiled_targets: None,
                     operator: MethodOperator::String(crate::operators::StringOperator::Streq),
                     parameter: "POST".into(),
                     negated: false,
@@ -680,6 +725,7 @@ mod tests {
         let make = |id, actions| Rule {
             condition: RuleCondition::RequestVariables {
                 selectors: vec!["REQUEST_METHOD".into()],
+                compiled_targets: None,
                 operator: MethodOperator::String(crate::operators::StringOperator::Streq),
                 parameter: "POST".into(),
                 negated: false,

@@ -1,4 +1,4 @@
-use modsec::{Engine, Header, Outcome, Request};
+use modsec::{Argument, Engine, Header, Outcome, Request};
 
 fn run(rule: &str, req: Request<'_>) -> Outcome {
     let source = format!("SecRuleEngine On\n{rule}\n");
@@ -151,6 +151,219 @@ fn target_lists_match_either_target_and_reject_unsupported_members() {
     );
     assert_eq!(run(rule, Request::new("POST")), Outcome::Continue);
     assert!(Engine.load("SecRuleEngine On\nSecRule REQUEST_METHOD|UNKNOWN_SELECTOR \"@streq GET\" \"id:78,phase:1,deny\"\n").is_err());
+}
+
+#[test]
+fn public_engine_applies_compiled_collection_exclusions() {
+    let headers = [
+        Header {
+            name: b"X-Skip",
+            value: b"match",
+        },
+        Header {
+            name: b"X-Keep",
+            value: b"match",
+        },
+        Header {
+            name: b"x-keep",
+            value: b"match",
+        },
+    ];
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        r#"SecRule REQUEST_HEADERS|!REQUEST_HEADERS:X-Skip "@streq match" "id:780,phase:1,deny,status:418""#,
+        "\n",
+    )).unwrap();
+    let mut tx = rules.transaction(Request::new("GET").with_headers(&headers));
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 418,
+            rule_id: 780
+        }
+    );
+
+    // A scalar family accepted by the legacy target resolver remains active
+    // when the same rule also carries a compiled collection exclusion.
+    let mixed = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        r#"SecRule REQUEST_METHOD|REQUEST_HEADERS|!REQUEST_HEADERS:X-Skip "@streq GET" "id:782,phase:1,deny""#,
+        "\n",
+    )).unwrap();
+    assert_eq!(
+        mixed
+            .transaction(Request::new("GET").with_headers(&headers))
+            .process_request_headers()
+            .unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 782
+        }
+    );
+
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        r#"SecRule REQUEST_HEADERS|!REQUEST_HEADERS:/^X-Keep$/ "@streq match" "id:781,phase:1,deny""#,
+        "\n",
+    )).unwrap();
+    let mut tx = rules.transaction(Request::new("GET").with_headers(&headers));
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 781
+        }
+    );
+}
+
+#[test]
+fn excluded_scalar_is_not_reintroduced_as_a_positive_mixed_target() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        r#"SecRule REQUEST_METHOD|ARGS|!REQUEST_METHOD "@streq POST" "id:783,phase:1,deny,status:403""#,
+        "\n",
+    )).unwrap();
+    // POST is the only present candidate matching the operator, and it is
+    // excluded. The positive ARGS selector remains available independently.
+    let mut tx = rules.transaction(Request::new("POST"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+
+    let arguments = [Argument {
+        name: b"q",
+        value: b"POST",
+    }];
+    let mut tx = rules.transaction(Request::new("POST").with_arguments(&arguments));
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 783
+        }
+    );
+}
+
+#[test]
+fn public_engine_exclusion_only_never_selects_and_mixed_names_preserve_inclusions() {
+    let headers = [
+        Header {
+            name: b"X-Excluded",
+            value: b"hit",
+        },
+        Header {
+            name: b"X-Included",
+            value: b"hit",
+        },
+    ];
+    let only_excluded = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        r#"SecRule REQUEST_HEADERS:Missing|!REQUEST_HEADERS:X-Excluded "@streq hit" "id:783,phase:1,deny""#,
+        "\n",
+    )).unwrap();
+    assert_eq!(
+        only_excluded
+            .transaction(Request::new("GET").with_headers(&headers))
+            .process_request_headers()
+            .unwrap(),
+        Outcome::Continue
+    );
+
+    let mixed = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        r#"SecRule REQUEST_HEADERS:Missing|REQUEST_HEADERS:X-Included|!REQUEST_HEADERS:X-Excluded "@streq hit" "id:784,phase:1,deny""#,
+        "\n",
+    )).unwrap();
+    assert_eq!(
+        mixed
+            .transaction(Request::new("GET").with_headers(&headers))
+            .process_request_headers()
+            .unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 784
+        }
+    );
+}
+
+#[test]
+fn compiled_exact_names_are_ascii_case_insensitive_and_related_families_fall_back() {
+    let headers = [Header {
+        name: b"X-Skip",
+        value: b"hit",
+    }];
+    let args = [Argument {
+        name: b"q",
+        value: b"hit",
+    }];
+
+    // Exact positives and exclusions use the same ASCII-insensitive lookup as
+    // the established public variable resolver.
+    let header_rule = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        r#"SecRule REQUEST_HEADERS:x-skip|!REQUEST_HEADERS:X-SKIP "@streq hit" "id:785,phase:1,deny""#,
+        "\n",
+    )).unwrap();
+    assert_eq!(
+        header_rule
+            .transaction(Request::new("GET").with_headers(&headers))
+            .process_request_headers()
+            .unwrap(),
+        Outcome::Continue
+    );
+
+    let arg_rule = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        r#"SecRule ARGS:Q|!ARGS:q|REQUEST_HEADERS|!REQUEST_HEADERS:X-None "@streq hit" "id:786,phase:1,deny""#,
+        "\n",
+    )).unwrap();
+    assert_eq!(
+        arg_rule
+            .transaction(Request::new("GET").with_arguments(&args))
+            .process_request_headers()
+            .unwrap(),
+        Outcome::Continue
+    );
+
+    // Prefix-sharing variable families are not compiled collection selectors;
+    // exclusions in another family must not suppress their legacy resolution.
+    let args_get = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        r#"SecRule ARGS_GET|REQUEST_HEADERS|!REQUEST_HEADERS:X-Skip "@streq hit" "id:787,phase:1,deny""#,
+        "\n",
+    )).unwrap();
+    assert_eq!(
+        args_get
+            .transaction(Request::new("GET").with_argument_sources(Some(&args), None))
+            .process_request_headers()
+            .unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 787
+        }
+    );
+
+    let related = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        r#"SecRule ARGS_POST|ARGS_NAMES|REQUEST_HEADERS_NAMES|REQUEST_HEADERS_COUNT|REQUEST_HEADERS|!REQUEST_HEADERS:X-None "@streq hit" "id:788,phase:1,deny""#,
+        "\n",
+    )).unwrap();
+    let post_args = [Argument {
+        name: b"q",
+        value: b"hit",
+    }];
+    assert_eq!(
+        related
+            .transaction(
+                Request::new("POST")
+                    .with_argument_sources(None, Some(&post_args))
+                    .with_headers(&headers)
+            )
+            .process_request_headers()
+            .unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 788
+        }
+    );
 }
 
 #[test]
