@@ -249,7 +249,7 @@ pub(super) fn compile(
                     );
                     let collection = matches!(
                         family.as_str(),
-                        "REQUEST_HEADERS" | "REQUEST_COOKIES" | "ARGS" | "ARGS_GET" | "ARGS_POST"
+                        "REQUEST_HEADERS" | "REQUEST_COOKIES" | "ARGS" | "ARGS_GET" | "ARGS_POST" | "MULTIPART_PART_HEADERS"
                     );
                     let supported = if selector.is_some() {
                         collection
@@ -612,7 +612,7 @@ pub(super) fn compile(
                 let tx_count = variable
                     .strip_prefix("&TX:")
                     .or_else(|| variable.strip_prefix("&tx:"));
-                let request_count = ["ARGS", "REQUEST_HEADERS"]
+                let request_count = ["ARGS", "REQUEST_HEADERS", "MULTIPART_PART_HEADERS"]
                     .into_iter()
                     .find(|family| variable.eq_ignore_ascii_case(&format!("&{family}")));
                 let tx_value = variable
