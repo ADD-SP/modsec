@@ -25,7 +25,7 @@ int main(int argc, char **argv) {
     if (argc != 2) { std::cerr << "usage: native_runner RULES_FILE (binary request on stdin)\n"; return 2; }
     modsecurity::ModSecurity engine; engine.setConnectorInformation("crs-offline-verification/0.2");
     engine.setServerLogCb(logCallback, modsecurity::RuleMessageLogProperty);
-    std::cout << "log_observation\tavailable\n";
+    std::cout << "log_callback\tregistered\n";
     modsecurity::RulesSet rules; int loaded=rules.loadFromUri(argv[1]); std::cout << "load\t" << loaded << "\n";
     if (loaded < 0) { std::cerr << "profile_load_failed\t" << rules.m_parserError.str() << "\n"; return 1; }
     char magic[4]; std::string method,uri,version;

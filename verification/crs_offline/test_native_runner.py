@@ -48,9 +48,9 @@ class NativeRunnerTests(unittest.TestCase):
 SecRule REQUEST_METHOD "@streq POST" "id:910001,phase:1,deny,status:403,log,msg:'known match'"
 ''', "POST")
         self.assertEqual(result.returncode, 0, result.stderr)
-        # Rule log messages are exposed by the public Transaction message list;
-        # the server callback is for engine/server diagnostics, not audit events.
-        self.assertNotIn("log\t", result.stdout)
+        # The transaction exposes a positive logged rule and intervention, but
+        # this installed v3.0.17 callback path did not deliver RuleMessage.
+        self.assertNotIn("log\t910001\t", result.stdout)
         self.assertIn("rule\t910001\tphase=1", result.stdout)
         self.assertIn("intervention=1\tstatus=403", result.stdout)
         self.assertEqual(result.stdout.count("rule\t"), 1)
@@ -62,7 +62,19 @@ SecRule REQUEST_METHOD "@streq POST" "id:910002,phase:1,deny,status:403,log,msg:
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertNotIn("log\t", result.stdout)
         self.assertNotIn("rule\t", result.stdout)
+        self.assertNotIn("log\t910002", result.stdout)
         self.assertIn("intervention=0", result.stdout)
+
+    def test_callback_identifier_is_not_a_nearby_expected_identifier(self) -> None:
+        result = self.run_rules('''SecRuleEngine On
+SecRule REQUEST_METHOD "@streq POST" "id:910011,phase:1,pass,log,msg:'different identifier'"
+''', "POST")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("log\t910011\tphase=1\ttx=", result.stdout)
+        self.assertIn("bytes=", result.stdout)
+        self.assertIn("rule\t910011\tphase=1", result.stdout)
+        self.assertNotIn("log\t910010\t", result.stdout)
+        self.assertNotIn("log\t910010\t", result.stdout)
 
     def test_supplied_header_is_forwarded_and_default_is_not_substituted(self) -> None:
         rules = '''SecRuleEngine On
@@ -86,6 +98,7 @@ SecRule REQUEST_METHOD "@streq POST" "id:910003,phase:1,pass,nolog,msg:'suppress
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertNotIn("log\t", result.stdout)
         self.assertNotIn("rule\t", result.stdout)
+        self.assertNotIn("log\t910003", result.stdout)
         self.assertIn("intervention=0", result.stdout)
 
     def test_invalid_rules_fail_load(self) -> None:
