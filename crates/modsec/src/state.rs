@@ -14,10 +14,6 @@ pub struct TransactionState {
 }
 
 impl TransactionState {
-    pub(crate) fn matched_value(&self) -> Option<&[u8]> {
-        self.matched_value.as_deref()
-    }
-
     pub(crate) fn set_matched(&mut self, value: Vec<u8>, name: Vec<u8>) {
         self.matched_value = Some(value);
         self.matched_name = Some(name);

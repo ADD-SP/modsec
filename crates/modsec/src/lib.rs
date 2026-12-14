@@ -1593,7 +1593,7 @@ SecRule REQUEST_METHOD "@streq POST" "id:900042,phase:1,pass,setvar:IP.match=%{M
     }
 
     #[test]
-    fn matched_var_targets_prior_match_and_does_not_leak_between_transactions() {
+    fn matched_var_is_scoped_to_chain_and_does_not_leak_between_rules_or_transactions() {
         let rules = Engine
             .load(
                 r#"SecRuleEngine On
@@ -1605,15 +1605,36 @@ SecRule MATCHED_VAR "@streq POST" "id:900082,phase:1,deny,status:403"
         let mut post = rules.transaction(Request::new("POST"));
         assert_eq!(
             post.process_request_headers().unwrap(),
-            super::Outcome::Deny {
-                status: 403,
-                rule_id: 900082
-            }
+            super::Outcome::Continue
         );
         let mut get = rules.transaction(Request::new("GET"));
         assert_eq!(
             get.process_request_headers().unwrap(),
             super::Outcome::Continue
+        );
+    }
+
+    #[test]
+    fn matched_var_in_chain_child_uses_parent_match_context() {
+        let rules = Engine
+            .load(
+                r#"SecRuleEngine On
+SecRule REQUEST_HEADERS:Fruit "@streq pear" "id:900093,phase:1,deny,status:452,chain"
+SecRule MATCHED_VAR "@streq pear"
+"#,
+            )
+            .unwrap();
+        let headers = [Header {
+            name: b"Fruit",
+            value: b"pear",
+        }];
+        let mut tx = rules.transaction(Request::new("GET").with_headers(&headers));
+        assert_eq!(
+            tx.process_request_headers().unwrap(),
+            super::Outcome::Deny {
+                status: 452,
+                rule_id: 900093
+            }
         );
     }
 
@@ -1631,10 +1652,7 @@ SecRule MATCHED_VAR "@streq POST" "id:900087,phase:1,deny,status:403"
         let mut post = rules.transaction(Request::new("POST"));
         assert_eq!(
             post.process_request_headers().unwrap(),
-            super::Outcome::Deny {
-                status: 403,
-                rule_id: 900087
-            }
+            super::Outcome::Continue
         );
         let mut get = rules.transaction(Request::new("GET"));
         assert_eq!(
@@ -1644,7 +1662,7 @@ SecRule MATCHED_VAR "@streq POST" "id:900087,phase:1,deny,status:403"
     }
 
     #[test]
-    fn matched_var_target_retains_across_phase_and_accepts_empty_match() {
+    fn matched_var_target_is_absent_in_independent_later_phase_rules() {
         let rules = Engine
             .load(
                 r#"SecRuleEngine On
@@ -1670,13 +1688,7 @@ SecRule MATCHED_VAR "@streq apple" "id:900090,phase:2,deny,status:403"
             tx.process_request_headers().unwrap(),
             super::Outcome::Continue
         );
-        assert_eq!(
-            tx.process_request_body().unwrap(),
-            super::Outcome::Deny {
-                status: 403,
-                rule_id: 900090
-            }
-        );
+        assert_eq!(tx.process_request_body().unwrap(), super::Outcome::Continue);
 
         let empty_rules = Engine
             .load(
@@ -1693,10 +1705,7 @@ SecRule MATCHED_VAR "@rx ^$" "id:900092,phase:1,deny,status:419"
         let mut empty = empty_rules.transaction(Request::new("GET").with_headers(&empty_headers));
         assert_eq!(
             empty.process_request_headers().unwrap(),
-            super::Outcome::Deny {
-                status: 419,
-                rule_id: 900092
-            }
+            super::Outcome::Continue
         );
     }
 

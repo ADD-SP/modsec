@@ -80,7 +80,7 @@ pub(super) fn request_headers(
         let mut capture_subject: Option<Vec<u8>> = None;
         let mut tx_regex_matches = Vec::new();
         let mut rule_matches = true;
-        let mut matched = None;
+        let mut matched: Option<(Vec<u8>, Vec<u8>)> = None;
         for condition in conditions(&rule.condition) {
             let (leaf_matches, leaf_matched) = match condition {
                 // `conditions` recursively flattens groups, so reaching this arm
@@ -114,6 +114,7 @@ pub(super) fn request_headers(
                         .as_deref()
                         .unwrap_or(parameter.as_bytes());
                     let mut matched_context = None;
+                    let prior_match_context = matched.clone();
                     let mut any = false;
                     let mut has_candidate = false;
                     let selected = compiled_targets
@@ -128,7 +129,12 @@ pub(super) fn request_headers(
                         })?;
                     for (selector_index, selector) in selectors.iter().enumerate() {
                         if selector.eq_ignore_ascii_case("MATCHED_VAR") {
-                            if let Some(value) = state.matched_value() {
+                            // MATCHED_VAR is scoped to the current rule evaluation.
+                            // In a chain, `matched` carries the preceding member's
+                            // successful context; an independent rule starts with
+                            // no context even though macros retain transaction state.
+                            if let Some((value, name)) = prior_match_context.as_ref() {
+                                let context_name = name.clone();
                                 has_candidate = true;
                                 let transformed =
                                     crate::apply_transformations(value, &rule.transformations);
@@ -164,8 +170,7 @@ pub(super) fn request_headers(
                                 };
                                 any |= crate::operators::negate(matched, *negated);
                                 if matched {
-                                    matched_context =
-                                        Some((candidate.to_vec(), selector.as_bytes().to_vec()));
+                                    matched_context = Some((candidate.to_vec(), context_name));
                                 }
                             }
                             continue;
