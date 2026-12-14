@@ -26,7 +26,12 @@ impl Worker {
     }
 
     fn start(exe: &str) -> Result<Self, String> {
+        Self::start_command(exe, &[])
+    }
+
+    fn start_command(exe: &str, args: &[&str]) -> Result<Self, String> {
         let mut command = Command::new(exe);
+        command.args(args);
         #[cfg(unix)]
         {
             use std::os::unix::process::CommandExt;
@@ -839,6 +844,11 @@ fn main() {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn fixture_worker(name: &str) -> Worker {
+        let path = format!("{}/tests/fixtures/{name}", env!("CARGO_MANIFEST_DIR"));
+        Worker::start_command("/bin/sh", &[&path]).unwrap()
+    }
     #[test]
     fn audit_records_compare_semantically_while_preserving_raw_values() {
         let a = json!({"audit_raw":"--A--\nmetadata\n{\"transaction_id\":\"a\",\"timestamp\":\"12:00\",\"messages\":[{\"id\":\"9\",\"message\":\"blocked\"}]}"});
@@ -878,25 +888,9 @@ mod tests {
 
     #[test]
     fn short_deadline_reports_hung_child_and_drop_reaps_it() {
-        let path = std::env::temp_dir().join(format!(
-            "opal-hang-{}-{}",
-            std::process::id(),
-            std::time::SystemTime::now()
-                .duration_since(std::time::UNIX_EPOCH)
-                .map(|duration| duration.as_nanos())
-                .unwrap_or_default()
-        ));
-        std::fs::write(&path, "#!/bin/sh\nsleep 10\n").unwrap();
-        let mut permissions = std::fs::metadata(&path).unwrap().permissions();
-        #[cfg(unix)]
-        {
-            use std::os::unix::fs::PermissionsExt;
-            permissions.set_mode(0o700);
-        }
-        std::fs::set_permissions(&path, permissions).unwrap();
-        let mut worker = Worker::start(path.to_str().unwrap()).unwrap();
+        let mut worker = fixture_worker("hang.sh");
         let error = worker
-            .request_with_timeout(&json!({}), Duration::from_millis(25))
+            .request_with_timeout(&json!({}), Duration::from_secs(2))
             .unwrap_err();
         assert!(
             error.contains("stdout response deadline exceeded"),
@@ -904,7 +898,6 @@ mod tests {
         );
         let pid = worker.child.id();
         drop(worker);
-        std::fs::remove_file(path).unwrap();
         assert!(
             !Command::new("kill")
                 .arg("-0")
@@ -916,21 +909,7 @@ mod tests {
     }
     #[test]
     fn partial_line_timeout_is_bounded_reaped_and_restarted() {
-        let nonce = std::time::SystemTime::now()
-            .duration_since(std::time::UNIX_EPOCH)
-            .map(|duration| duration.as_nanos())
-            .unwrap_or_default();
-        let path =
-            std::env::temp_dir().join(format!("opal-partial-{}-{nonce}", std::process::id()));
-        std::fs::write(&path, "#!/bin/sh\nprintf '{partial'\nsleep 10\n").unwrap();
-        let mut permissions = std::fs::metadata(&path).unwrap().permissions();
-        #[cfg(unix)]
-        {
-            use std::os::unix::fs::PermissionsExt;
-            permissions.set_mode(0o700);
-        }
-        std::fs::set_permissions(&path, permissions).unwrap();
-        let mut worker = Worker::start(path.to_str().unwrap()).unwrap();
+        let mut worker = fixture_worker("partial.sh");
         let first_pid = worker.child.id();
         let error = worker
             .request_recovering(&json!({}), Duration::from_millis(30))
@@ -945,37 +924,16 @@ mod tests {
             "timed-out worker was not replaced"
         );
         drop(worker);
-        std::fs::remove_file(path).unwrap();
     }
 
     #[test]
     fn invalid_reply_is_execution_failure_not_a_comparison() {
-        let path = std::env::temp_dir().join(format!(
-            "opal-invalid-{}-{:?}",
-            std::process::id(),
-            std::thread::current().id()
-        ));
-        std::fs::write(
-            &path,
-            "#!/bin/sh\nIFS= read -r request || exit 2\nprintf 'not-json\\n'\n",
-        )
-        .unwrap();
-        let mut permissions = std::fs::metadata(&path).unwrap().permissions();
-        #[cfg(unix)]
-        {
-            use std::os::unix::fs::PermissionsExt;
-            permissions.set_mode(0o700);
-        }
-        std::fs::set_permissions(&path, permissions).unwrap();
-        let mut worker = Worker::start(path.to_str().unwrap()).unwrap();
+        let mut worker = fixture_worker("invalid.sh");
         let error = worker
             .request_with_timeout(&json!({}), Duration::from_secs(1))
             .unwrap_err();
         assert!(error.contains("invalid JSON"), "{error}");
         drop(worker);
-        // Drop synchronously terminates and waits for the child before this
-        // test removes its script or proceeds to another error category.
-        std::fs::remove_file(path).unwrap();
     }
     #[test]
     fn normalized_load_result_compares_acceptance_not_adapter_count() {
