@@ -372,6 +372,7 @@ pub struct RuleSet {
     arguments_limit: usize,
     argument_separator: u8,
     cookie_format: u8,
+    unicode_map: Option<UnicodeMap>,
 }
 impl RuleSet {
     /// Return the effective SecCookieFormat value (0 by default).
@@ -520,6 +521,7 @@ impl Engine {
         let mut argument_separator = b'&';
         let mut response_body_mime_types_cleared = false;
         let mut cookie_format = 0u8;
+        let mut unicode_map = None;
         let mut audit_engine = AuditEngineMode::Off;
         let mut audit_relevant_status = regex::Regex::new("^(?:5\\d\\d|4\\d\\d)$")
             .map_err(|error| {
@@ -558,6 +560,31 @@ impl Engine {
             }
             if let Ok(directive) = statement::parse_directive(text) {
                 match directive.name {
+                    "SecUnicodeMapFile" => {
+                        let mut fields = directive.body.split_ascii_whitespace();
+                        let path = fields.next().filter(|s| !s.is_empty()).ok_or_else(|| {
+                            LoadError::new(line, "invalid SecUnicodeMapFile value")
+                        })?;
+                        let code_page = fields
+                            .next()
+                            .and_then(|s| s.parse::<u32>().ok())
+                            .filter(|_| fields.next().is_none())
+                            .ok_or_else(|| {
+                                LoadError::new(line, "invalid SecUnicodeMapFile code page")
+                            })?;
+                        let source = source_path.as_deref().ok_or_else(|| {
+                            LoadError::new(
+                                line,
+                                "SecUnicodeMapFile requires a file-backed configuration",
+                            )
+                        })?;
+                        unicode_map = Some(
+                            UnicodeMap::load_relative_to(path, source, code_page).map_err(|e| {
+                                LoadError::new(line, format!("invalid SecUnicodeMapFile: {e}"))
+                            })?,
+                        );
+                        continue;
+                    }
                     "SecArgumentSeparator" => {
                         let bytes = directive.body.trim().as_bytes();
                         if bytes.len() != 1 || !bytes[0].is_ascii() {
@@ -847,6 +874,7 @@ impl Engine {
             arguments_limit,
             argument_separator,
             cookie_format,
+            unicode_map,
         })
     }
 
@@ -1140,6 +1168,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             &mut self.audit_override,
             &self.collections,
             &self.global_binding,
+            self.ruleset.unicode_map.as_ref(),
         );
         let (outcome, messages) = match evaluated {
             Ok(result) => result,
@@ -1386,6 +1415,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             &mut self.audit_override,
             &self.collections,
             &self.global_binding,
+            self.ruleset.unicode_map.as_ref(),
         );
         match evaluated {
             Ok((outcome, messages)) => {
