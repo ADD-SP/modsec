@@ -773,6 +773,24 @@ fn regression_reference_record(
         record["reference"] = json!({"status":"unsupported","errors":[{"display":"exactly one transaction is representable"}]});
         return Ok(json!({"id":id,"record":record,"raw_jsonl":line,"status":"unsupported"}));
     }
+    // Reject malformed top-level/transaction members instead of silently dropping them.
+    if record.as_object().is_none_or(|o| {
+        o.keys().any(|k| {
+            ![
+                "v",
+                "id",
+                "rules",
+                "transactions",
+                "original",
+                "ledger",
+                "reference",
+            ]
+            .contains(&k.as_str())
+        })
+    }) {
+        record["reference"] = json!({"status":"unsupported","errors":[{"display":"record contains unrepresentable fields"}]});
+        return Ok(json!({"id":id,"record":record,"raw_jsonl":line,"status":"unsupported"}));
+    }
     let tx = &txs[0];
     let Some(tx) = tx.as_object() else {
         return Err((
@@ -783,6 +801,34 @@ fn regression_reference_record(
     let allowed = ["uri", "method", "version", "request_headers"];
     if tx.keys().any(|k| !allowed.contains(&k.as_str())) {
         record["reference"] = json!({"status":"unsupported","errors":[{"display":"transaction contains unrepresentable fields"}]});
+        return Ok(json!({"id":id,"record":record,"raw_jsonl":line,"status":"unsupported"}));
+    }
+    // This TSV header runner can only execute phase 1 and a narrow SecRule subset.
+    let unsupported_rule = rules.lines().any(|line| {
+        let s = line.trim();
+        if s.is_empty() || s.starts_with('#') || s == "SecRuleEngine On" {
+            return false;
+        }
+        if !s.starts_with("SecRule ") {
+            return true;
+        }
+        let lower = s.to_ascii_lowercase();
+        !lower.contains("phase:1")
+            || [
+                "@pmfromfile",
+                "@ipmatchfromfile",
+                "@rsub",
+                "@detectsqli",
+                "@detectxss",
+                "exec",
+                "lua",
+                "ctl:",
+            ]
+            .iter()
+            .any(|bad| lower.contains(bad))
+    });
+    if unsupported_rule {
+        record["reference"] = json!({"status":"unsupported","errors":[{"display":"rule grammar or execution phase is outside the header runner subset"}]});
         return Ok(json!({"id":id,"record":record,"raw_jsonl":line,"status":"unsupported"}));
     }
     for key in ["uri", "method", "version"] {
