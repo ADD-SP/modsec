@@ -519,6 +519,7 @@ pub(super) fn compile(
                     ));
                 }
                 if phase != 1
+                    || (parent.is_none() && actionless)
                     || (!effective_deny
                         && !effective_pass
                         && compiled_actions.is_empty()
