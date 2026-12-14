@@ -15,8 +15,11 @@ cases = [
     {"v": 1, "id": "smoke-disrupt", "rules": 'SecRuleEngine On\nSecRule REQUEST_URI "@streq /x" "id:81002,phase:1,deny,status:403,msg:blocked"', "transactions": [{"uri": "/x"}]},
     {"v": 1, "id": "smoke-reject", "rules": "SecRuleEngine On\nSecRule REQUEST_URI", "transactions": [{}, {"uri": "/second"}]},
     {"v": 1, "id": "smoke-empty", "rules": "SecRuleEngine On", "transactions": []},
+    {"v": 1, "id": "smoke-redirect-307", "rules": 'SecRuleEngine On\nSecRule REQUEST_URI "@streq /start" "id:81003,phase:1,redirect:/next,status:307,log,msg:redirect307"', "transactions": [{"method": "GET", "uri": "/start"}]},
+    {"v": 1, "id": "smoke-redirect-302", "rules": 'SecRuleEngine On\nSecRule REQUEST_URI "@streq /start" "id:81004,phase:1,redirect:/next,status:302,log,msg:redirect302"', "transactions": [{"method": "GET", "uri": "/start"}]},
+    {"v": 1, "id": "smoke-deny-control", "rules": 'SecRuleEngine On\nSecRule REQUEST_URI "@streq /start" "id:81005,phase:1,deny,status:403,log,msg:deny-control"', "transactions": [{"method": "GET", "uri": "/start"}]},
 ]
-dispatches = ["smoke-dispatch-null", "smoke-dispatch-disrupt", "smoke-dispatch-reject", "smoke-dispatch-empty"]
+dispatches = ["smoke-dispatch-null", "smoke-dispatch-disrupt", "smoke-dispatch-reject", "smoke-dispatch-empty", "smoke-dispatch-307", "smoke-dispatch-302", "smoke-dispatch-deny"]
 
 with tempfile.TemporaryDirectory(prefix="slate-intervention-") as tmp:
     tmp = pathlib.Path(tmp)
@@ -45,7 +48,7 @@ with tempfile.TemporaryDirectory(prefix="slate-intervention-") as tmp:
             assert row.get("dispatch_id") == wanted, (name, wanted, row)
             assert "error" not in row, (name, row)
             assert "error" not in row, (name, row)
-        assert all(rows[i].get("load") == "accept" and len(rows[i]["transactions"]) == 1 for i in (0, 1)), (name, rows)
+        assert all(rows[i].get("load") == "accept" and len(rows[i]["transactions"]) == 1 for i in (0, 1, 4, 5, 6)), (name, rows)
         assert rows[2].get("load") == "reject" and len(rows[2].get("transactions", [])) == 2, (name, rows[2])
         assert [tx.get("transaction_id") for tx in rows[2]["transactions"]] == ["slate-tx-0", "slate-tx-1"], (name, rows[2])
         assert all(isinstance(tx.get("error"), str) for tx in rows[2]["transactions"]), (name, rows[2])
@@ -59,9 +62,12 @@ with tempfile.TemporaryDirectory(prefix="slate-intervention-") as tmp:
             assert isinstance(interventions[1]["log"], str) and '[id "81002"]' in interventions[1]["log"]
         else:
             assert interventions[1].get("type") == "deny", (name, "deny expected", interventions[1])
-        observations[name] = rows
+        assert all(rows[i]["transactions"][0].get("transaction_id") == "slate-tx-0" for i in (4, 5, 6)), (name, rows)
+        observations[name] = {"command": argv, "returncode": run.returncode, "stdout_raw": run.stdout,
+                              "stderr_raw": run.stderr, "rows": rows}
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps({"verdict": "smoke-only-not-parity", "dispatch_ids": dispatches,
+                               "commands": {"reference": ["c++", "-std=c++17", "-Wall", "-Wextra", "-Werror", str(ROOT / "reference.cpp"), "-o", "<temporary-reference>", "-I/usr/local/include", "-L/usr/local/lib", "-Wl,-rpath,/usr/local/lib", "-lmodsecurity", "-lfuzzy", "-lpcre2-8", "-lyajl", "-lxml2", "-lmaxminddb"], "candidate_build": ["./build-candidate.sh"], "candidate_env_MODSEC_SOURCE": str(ENGINE)},
                                "reference": observations["reference"], "candidate": observations["candidate"]},
                               indent=2, sort_keys=True) + "\n")
-    print(f"PASS: four dispatches per adapter, null/object shapes; evidence: {OUT}")
+    print(f"PASS: seven dispatches per adapter, null/object shapes; evidence: {OUT}")
