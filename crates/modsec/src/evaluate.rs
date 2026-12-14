@@ -84,15 +84,15 @@ pub(super) fn request_headers(
                 // SecRule operator operands for request variables may contain
                 // transaction macros just like TX-target operands. Expand at
                 // evaluation time so preceding rules' setvar actions are visible.
-                let expanded_parameter = if matches!(operator, MethodOperator::String(_)) {
-                    Some(state.expand_bytes_with_context(
-                        parameter.as_bytes(),
-                        None,
-                        Some(request.method()),
-                    )?)
-                } else {
-                    None
-                };
+                let expanded_parameter =
+                    if matches!(operator, MethodOperator::String(_)) {
+                        Some(state.expand_operator_operand(
+                            parameter.as_bytes(),
+                            Some(request.method()),
+                        )?)
+                    } else {
+                        None
+                    };
                 let operator_parameter = expanded_parameter
                     .as_deref()
                     .unwrap_or(parameter.as_bytes());

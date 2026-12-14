@@ -1315,7 +1315,7 @@ fn ctl_rule_remove_by_tag_rejects_malformed_and_unimplemented_controls() {
 fn ctl_rule_remove_by_id_is_ordered_and_transaction_local() {
     let rules = Engine.load(concat!(
         "SecRuleEngine On\n",
-        "SecRule TX:control \"@streq remove\" \"id:7000,phase:1,pass,ctl:ruleRemoveById=7001 7003-7004\"\n",
+        "SecRule TX:control \"@streq remove\" \"id:7000,phase:1,pass,ctl:ruleRemoveById=7001\"\n",
         "SecRule REQUEST_METHOD \"@streq POST\" \"id:7001,phase:1,deny,status:403,msg:removed\"\n",
         "SecRule REQUEST_METHOD \"@streq POST\" \"id:7002,phase:1,deny,status:404,msg:kept\"\n",
         "SecRule REQUEST_METHOD \"@streq POST\" \"id:7004,phase:1,deny,status:405\"\n",
@@ -1347,10 +1347,12 @@ fn ctl_rule_remove_by_id_is_ordered_and_transaction_local() {
 fn secaction_ctl_rule_remove_by_id_runs_at_runtime() {
     let rules = Engine.load(concat!(
         "SecRuleEngine On\n",
-        "SecAction \"id:7010,phase:1,pass,nolog,ctl:ruleRemoveById=7011 7013-7014\"\n",
+        "SecAction \"id:7010,phase:1,pass,nolog,ctl:ruleRemoveById=7011\"\n",
+        "SecAction \"id:7015,phase:1,pass,nolog,ctl:ruleRemoveById=7013-7014\"\n",
         "SecRule REQUEST_METHOD \"@streq POST\" \"id:7011,phase:1,deny,status:403,msg:removed\"\n",
         "SecRule REQUEST_METHOD \"@streq POST\" \"id:7012,phase:1,deny,status:404,msg:kept\"\n",
-        "SecRule REQUEST_METHOD \"@streq POST\" \"id:7014,phase:1,deny,status:405,msg:ranged\"\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:7013,phase:1,deny,status:405,msg:range-start\"\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:7014,phase:1,deny,status:406,msg:range-end\"\n",
     )).unwrap();
     let mut tx = rules.transaction(Request::new("POST"));
     assert_eq!(
@@ -1395,6 +1397,10 @@ fn ctl_rule_remove_by_id_rejects_bad_ids() {
         "1-",
         "1-2-3",
         "999999999999999999999",
+        "8101 8103-8104",
+        "8101 nope",
+        "'8101 8103-8104'",
+        "\"8101 8103-8104\"",
     ] {
         let source =
             format!("SecRuleEngine On\nSecAction \"id:7000,phase:1,ctl:ruleRemoveById={value}\"\n");
