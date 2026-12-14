@@ -173,7 +173,9 @@ pub(super) fn compile(
                 }
                 let id = id.ok_or_else(|| LoadError::new(line, "missing id"))?;
                 let phase = phase.ok_or_else(|| LoadError::new(line, "missing phase"))?;
-                if !matches!(phase, 1 | 2) || (!deny && !pass && compiled_actions.is_empty()) {
+                if !matches!(phase, 1 | 2 | 3 | 5)
+                    || (!deny && !pass && compiled_actions.is_empty())
+                {
                     return Err(LoadError::new(
                         line,
                         "rule requires phase:1 or phase:2 and pass or deny",
@@ -208,6 +210,12 @@ pub(super) fn compile(
                         .map_err(|_| LoadError::new(line, "invalid TX variable"))?;
                     RuleCondition::TxValue {
                         name: name.to_owned(),
+                        operator,
+                        parameter: parameter.to_owned(),
+                        negated,
+                    }
+                } else if variable == "RESPONSE_STATUS" {
+                    RuleCondition::ResponseStatus {
                         operator,
                         parameter: parameter.to_owned(),
                         negated,

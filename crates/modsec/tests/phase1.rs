@@ -472,3 +472,41 @@ fn phase_two_dispatches_in_order_after_phase_one_state() {
     assert_eq!(other.process_request_headers().unwrap(), Outcome::Continue);
     assert_eq!(other.process_request_body().unwrap(), Outcome::Continue);
 }
+
+#[test]
+fn response_status_dispatches_phase_three_and_five_once() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule RESPONSE_STATUS \"@eq 201\" \"id:8201,phase:3,deny,status:451\"\n",
+            "SecRule RESPONSE_STATUS \"@eq 201\" \"id:8202,phase:5,deny,status:452\"\n",
+        ))
+        .unwrap();
+    let mut matching = rules.transaction(Request::new("GET").with_response_status(201));
+    assert_eq!(
+        matching.process_response_headers().unwrap(),
+        Outcome::Deny {
+            status: 451,
+            rule_id: 8201
+        }
+    );
+    assert_eq!(
+        matching.process_response_headers().unwrap(),
+        Outcome::Continue
+    );
+    assert_eq!(
+        matching.process_logging().unwrap(),
+        Outcome::Deny {
+            status: 452,
+            rule_id: 8202
+        }
+    );
+    assert_eq!(matching.process_logging().unwrap(), Outcome::Continue);
+
+    let mut nonmatching = rules.transaction(Request::new("GET").with_response_status(202));
+    assert_eq!(
+        nonmatching.process_response_headers().unwrap(),
+        Outcome::Continue
+    );
+    assert_eq!(nonmatching.process_logging().unwrap(), Outcome::Continue);
+}

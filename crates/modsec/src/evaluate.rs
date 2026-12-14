@@ -11,6 +11,7 @@ pub(super) fn phase(
     enabled: bool,
     rules: &[Rule],
     method: &[u8],
+    response_status: Option<u16>,
     state: &mut TransactionState,
 ) -> Result<(Outcome, Vec<crate::RuleMessage>), StateError> {
     if !enabled {
@@ -42,6 +43,22 @@ pub(super) fn phase(
                 let matched = value.is_some_and(|value| match operator {
                     MethodOperator::String(op) => op.evaluate(value, &rhs),
                     MethodOperator::Numeric(op) => op.evaluate(value, &rhs),
+                });
+                crate::operators::negate(matched, *negated)
+            }
+            RuleCondition::ResponseStatus {
+                operator,
+                parameter,
+                negated,
+            } => {
+                let value = response_status.map(|v| v.to_string());
+                let matched = value.as_deref().is_some_and(|value| match operator {
+                    MethodOperator::String(op) => {
+                        op.evaluate(value.as_bytes(), parameter.as_bytes())
+                    }
+                    MethodOperator::Numeric(op) => {
+                        op.evaluate(value.as_bytes(), parameter.as_bytes())
+                    }
                 });
                 crate::operators::negate(matched, *negated)
             }
@@ -133,24 +150,45 @@ mod tests {
             },
         ];
         assert_eq!(
-            phase(1, true, &rules, b"POST", &mut TransactionState::default())
-                .unwrap()
-                .0,
+            phase(
+                1,
+                true,
+                &rules,
+                b"POST",
+                None,
+                &mut TransactionState::default()
+            )
+            .unwrap()
+            .0,
             Outcome::Deny {
                 status: 402,
                 rule_id: 2
             }
         );
         assert_eq!(
-            phase(1, true, &rules, b"GET", &mut TransactionState::default())
-                .unwrap()
-                .0,
+            phase(
+                1,
+                true,
+                &rules,
+                b"GET",
+                None,
+                &mut TransactionState::default()
+            )
+            .unwrap()
+            .0,
             Outcome::Continue
         );
         assert_eq!(
-            phase(1, false, &rules, b"POST", &mut TransactionState::default())
-                .unwrap()
-                .0,
+            phase(
+                1,
+                false,
+                &rules,
+                b"POST",
+                None,
+                &mut TransactionState::default()
+            )
+            .unwrap()
+            .0,
             Outcome::Continue
         );
     }
@@ -195,7 +233,7 @@ mod tests {
         ];
         let mut state = TransactionState::default();
         assert_eq!(
-            phase(1, true, &rules, b"POST", &mut state),
+            phase(1, true, &rules, b"POST", None, &mut state),
             Ok((
                 Outcome::Deny {
                     status: 403,
@@ -224,7 +262,7 @@ mod tests {
             }],
         )];
         assert!(matches!(
-            phase(1, true, &bad, b"POST", &mut state),
+            phase(1, true, &bad, b"POST", None, &mut state),
             Err(StateError::MissingVariable(_))
         ));
         assert_eq!(state.get("x").unwrap(), None);

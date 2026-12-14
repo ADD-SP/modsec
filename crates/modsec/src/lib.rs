@@ -111,6 +111,12 @@ enum RuleCondition {
         parameter: String,
         negated: bool,
     },
+    /// Compare the host-provided response status.
+    ResponseStatus {
+        operator: MethodOperator,
+        parameter: String,
+        negated: bool,
+    },
 }
 #[derive(Debug, Clone, Copy)]
 enum MethodOperator {
@@ -162,6 +168,8 @@ impl RuleSet {
             request,
             processed: false,
             processed_body: false,
+            processed_response: false,
+            processed_logging: false,
             processing_failed: false,
             state: state::TransactionState::default(),
             messages: Vec::new(),
@@ -248,6 +256,8 @@ pub struct Transaction<'s, 'r> {
     request: Request<'r>,
     processed: bool,
     processed_body: bool,
+    processed_response: bool,
+    processed_logging: bool,
     processing_failed: bool,
     /// Mutable TX variables owned by this transaction, never shared by rulesets.
     state: state::TransactionState,
@@ -349,6 +359,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             self.ruleset.enabled,
             &self.ruleset.rules,
             self.request.method(),
+            self.request.response_status(),
             &mut self.state,
         );
         let (outcome, messages) = match evaluated {
@@ -376,6 +387,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             self.ruleset.enabled,
             &self.ruleset.rules,
             self.request.method(),
+            self.request.response_status(),
             &mut self.state,
         );
         let (outcome, messages) = match evaluated {
@@ -387,5 +399,51 @@ impl<'s, 'r> Transaction<'s, 'r> {
         };
         self.messages.extend(messages);
         Ok(outcome)
+    }
+
+    /// Evaluate response-header phase-three rules exactly once.
+    pub fn process_response_headers(&mut self) -> Result<Outcome, state::StateError> {
+        self.process_later_phase(3, false)
+    }
+
+    /// Evaluate logging phase-five rules exactly once.
+    pub fn process_logging(&mut self) -> Result<Outcome, state::StateError> {
+        self.process_later_phase(5, true)
+    }
+
+    fn process_later_phase(
+        &mut self,
+        phase: u8,
+        logging: bool,
+    ) -> Result<Outcome, state::StateError> {
+        if self.processing_failed {
+            return Err(state::StateError::PreviousExecutionFailed);
+        }
+        let processed = if logging {
+            &mut self.processed_logging
+        } else {
+            &mut self.processed_response
+        };
+        if *processed {
+            return Ok(Outcome::Continue);
+        }
+        *processed = true;
+        match evaluate::phase(
+            phase,
+            self.ruleset.enabled,
+            &self.ruleset.rules,
+            self.request.method(),
+            self.request.response_status(),
+            &mut self.state,
+        ) {
+            Ok((outcome, messages)) => {
+                self.messages.extend(messages);
+                Ok(outcome)
+            }
+            Err(error) => {
+                self.processing_failed = true;
+                Err(error)
+            }
+        }
     }
 }
