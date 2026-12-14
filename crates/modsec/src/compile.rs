@@ -43,6 +43,42 @@ fn ctl_remove_tag(control: &str) -> Option<&str> {
         .then_some(tag)
 }
 
+fn ctl_remove_ids(control: &str) -> Option<crate::RuleIdRemoval> {
+    let (name, values) = control.split_once('=')?;
+    if !name.eq_ignore_ascii_case("ruleRemoveById") || values.is_empty() {
+        return None;
+    }
+    let mut ids = Vec::new();
+    let mut ranges = Vec::new();
+    // ModSecurity's action scanner ends an unquoted action value at ASCII
+    // whitespace; a following token is parsed as another action, not an ID.
+    // Keep the public loader aligned instead of accepting a Rust-only list.
+    if values.bytes().any(|byte| byte.is_ascii_whitespace()) {
+        return None;
+    }
+    {
+        let value = values;
+        if let Some((left, right)) = value.split_once('-') {
+            if right.contains('-') {
+                return None;
+            }
+            let start = left.parse::<u32>().ok()?;
+            let end = right.parse::<u32>().ok()?;
+            if start > end {
+                return None;
+            }
+            ranges.push((start, end));
+        } else {
+            ids.push(value.parse::<u32>().ok()?);
+        }
+    }
+    if ids.is_empty() && ranges.is_empty() {
+        None
+    } else {
+        Some((ids, ranges))
+    }
+}
+
 /// Validate parsed statements and compile their supported semantics.
 pub(super) fn compile(
     statements: impl IntoIterator<Item = Statement>,
@@ -50,43 +86,45 @@ pub(super) fn compile(
     let mut mode = None;
     let mut rules = Vec::new();
     let mut ids = std::collections::HashSet::new();
-    let mut phase1_default: Option<crate::defaults::DefaultAction> = None;
+    let mut phase_defaults: [Option<crate::defaults::DefaultAction>; 5] =
+        std::array::from_fn(|_| None);
     let mut component_signatures = Vec::new();
-    // An immediately following SecRule is a chain continuation only while
-    // the preceding rule ended in `chain`. Its metadata defaults to the
-    // starter's id/phase, but an explicitly supplied id remains validated.
-    let mut continuation: Option<(u32, u8)> = None;
     for statement in statements {
         match statement {
             Statement::ComponentSignature { value } => {
-                continuation = None;
                 component_signatures.push(value);
             }
             Statement::DefaultAction { body, line } => {
-                continuation = None;
                 let default = crate::defaults::lower(&body)
                     .map_err(|e| LoadError::new(line, e.to_string()))?;
-                if default.phase != crate::defaults::Phase::RequestHeaders
-                    || !default.transformations.is_empty()
-                {
+                if !default.transformations.is_empty() {
                     return Err(LoadError::new(
                         line,
-                        "only phase-1 defaults without transformations are supported",
+                        "default-action transformations are not supported",
                     ));
                 }
-                phase1_default = Some(default);
+                let phase_index = default.phase as usize - 1;
+                if phase_defaults[phase_index].is_some() {
+                    return Err(LoadError::new(
+                        line,
+                        format!(
+                            "SecDefaultAction can only be placed once per phase; phase {} was informed already",
+                            phase_index + 1
+                        ),
+                    ));
+                }
+                phase_defaults[phase_index] = Some(default);
             }
             Statement::Marker { name, line } => {
-                continuation = None;
                 if name.is_empty() || name.chars().any(char::is_whitespace) {
                     return Err(LoadError::new(line, "invalid SecMarker name"));
                 }
                 rules.push(Rule {
                     condition: RuleCondition::Marker { name },
                     actions: Vec::new(),
-                    chain: false,
                     id: 0,
                     phase: 1,
+                    transformations: Vec::new(),
                     log: false,
                     message: None,
                     logdata: None,
@@ -97,9 +135,10 @@ pub(super) fn compile(
                 });
             }
             Statement::Action { actions, line } => {
-                continuation = None;
                 let mut id = None;
                 let mut phase = None;
+                let (mut log, mut message, mut logdata) = (true, None, None);
+                let (mut tags, mut version, mut severity) = (Vec::new(), None, None);
                 let mut compiled = Vec::new();
                 let parsed = crate::action_list::parse(&actions)
                     .map_err(|_| LoadError::new(line, "invalid action list"))?;
@@ -118,30 +157,63 @@ pub(super) fn compile(
                             v.parse::<u8>()
                                 .map_err(|_| LoadError::new(line, "invalid phase"))?,
                         );
-                    } else if action == "pass"
-                        || action == "nolog"
-                        || (action == "t" && argument == Some("none"))
+                    } else if action == "pass" || action == "log" {
+                        // `log` is the default for unconditional actions, but
+                        // retain it explicitly as the same host-visible intent
+                        // used by SecRule.
+                    } else if action == "nolog" {
+                        log = false;
+                    } else if action == "msg" {
+                        message = argument.map(str::to_owned);
+                    } else if action == "logdata" {
+                        logdata = argument.map(str::to_owned);
+                    } else if action == "tag" {
+                        let tag = argument.filter(|v| !v.is_empty()).ok_or_else(|| {
+                            LoadError::new(line, "tag requires a non-empty value")
+                        })?;
+                        tags.push(tag.to_owned());
+                    } else if action == "ver" {
+                        let ver = argument.filter(|v| !v.is_empty()).ok_or_else(|| {
+                            LoadError::new(line, "ver requires a non-empty value")
+                        })?;
+                        version = Some(ver.to_owned());
+                    } else if action == "severity" {
+                        let v = argument
+                            .filter(|v| !v.is_empty())
+                            .ok_or_else(|| LoadError::new(line, "severity requires a value"))?;
+                        severity = Some(match v.to_ascii_lowercase().as_str() {
+                            "emergency" => crate::Severity::Emergency,
+                            "alert" => crate::Severity::Alert,
+                            "critical" => crate::Severity::Critical,
+                            "error" => crate::Severity::Error,
+                            "warning" => crate::Severity::Warning,
+                            "notice" => crate::Severity::Notice,
+                            "info" => crate::Severity::Info,
+                            "debug" => crate::Severity::Debug,
+                            _ => crate::Severity::Numeric(
+                                v.parse::<i32>()
+                                    .map_err(|_| LoadError::new(line, "invalid severity"))?,
+                            ),
+                        });
+                    } else if (action == "t" && argument == Some("none"))
                         || action.starts_with("t:")
-                        || action == "tag"
-                        || action == "ver"
-                        || action == "severity"
-                        || action.starts_with("tag:")
-                        || action.starts_with("ver:")
-                        || action.starts_with("severity:")
                     {
                     } else if action.eq_ignore_ascii_case("ctl") {
                         let Some(control) = argument else {
                             return Err(LoadError::new(line, "malformed ctl action"));
                         };
-                        let Some(tag) = ctl_remove_tag(control) else {
+                        if let Some((ids, ranges)) = ctl_remove_ids(control) {
+                            compiled.push(RuleAction::RemoveById { ids, ranges });
+                        } else if let Some(tag) = ctl_remove_tag(control) {
+                            compiled.push(RuleAction::RemoveByTag {
+                                tag: tag.to_owned(),
+                            });
+                        } else {
                             return Err(LoadError::new(
                                 line,
                                 "unsupported or malformed ctl action",
                             ));
-                        };
-                        compiled.push(RuleAction::RemoveByTag {
-                            tag: tag.to_owned(),
-                        });
+                        }
                     } else if action == "setvar" || action.starts_with("setvar:") {
                         let normalized = if action == "setvar" {
                             format!("setvar:{}", argument.unwrap_or(""))
@@ -183,21 +255,21 @@ pub(super) fn compile(
                 }
                 let id = id.ok_or_else(|| LoadError::new(line, "missing id"))?;
                 let phase = phase.ok_or_else(|| LoadError::new(line, "missing phase"))?;
-                if id == 0 || phase != 1 || !ids.insert(id) {
+                if id == 0 || !(1..=5).contains(&phase) || !ids.insert(id) {
                     return Err(LoadError::new(line, "invalid SecAction id or phase"));
                 }
                 rules.push(Rule {
                     condition: RuleCondition::Always,
                     actions: compiled,
-                    chain: false,
                     id,
                     phase,
-                    log: false,
-                    message: None,
-                    logdata: None,
-                    tags: Vec::new(),
-                    version: None,
-                    severity: None,
+                    transformations: Vec::new(),
+                    log,
+                    message,
+                    logdata,
+                    tags,
+                    version,
+                    severity,
                     audit_logging: None,
                 });
             }
@@ -216,19 +288,16 @@ pub(super) fn compile(
                 line,
                 source_path,
             } => {
-                let parent = continuation.take();
-                // A rule with no action-list is the native SecLang spelling
-                // for a chain continuation. It inherits the chain's phase
-                // and has no rule-local actions.
-                let actionless = actions.trim().is_empty();
-                let parsed_actions = if actionless {
-                    Vec::new()
-                } else {
-                    crate::action_list::parse(&actions)
-                        .map_err(|_| LoadError::new(line, "invalid action list"))?
-                };
-                let inherited = phase1_default
-                    .as_ref()
+                let requested_phase = crate::action_list::parse(&actions)
+                    .ok()
+                    .and_then(|items| items.into_iter().find(|a| a.name == "phase"))
+                    .and_then(|a| a.argument)
+                    .and_then(|v| v.trim_matches(['\'', '"']).parse::<usize>().ok())
+                    .filter(|p| (1..=5).contains(p));
+                let inherited_default = requested_phase
+                    .and_then(|phase| phase_defaults[phase - 1].as_ref())
+                    .or_else(|| phase_defaults[0].as_ref());
+                let inherited = inherited_default
                     .map(|d| {
                         crate::defaults::inherit(d, actions.trim_matches('"'))
                             .map_err(|e| LoadError::new(line, e.to_string()))
@@ -336,7 +405,8 @@ pub(super) fn compile(
                     "@le" => MethodOperator::Numeric(NumericOperator::Le),
                     _ => return Err(LoadError::new(line, "unsupported operator")),
                 };
-                let parsed = parsed_actions;
+                let parsed = crate::action_list::parse(&actions)
+                    .map_err(|_| LoadError::new(line, "invalid action list"))?;
                 let (
                     mut id,
                     mut status,
@@ -352,7 +422,7 @@ pub(super) fn compile(
                 let mut audit_logging = None;
                 let (mut tags, mut version, mut severity) = (Vec::new(), None, None);
                 let mut compiled_actions = Vec::new();
-                let mut chain = false;
+                let mut transformations = Vec::new();
                 for entry in parsed {
                     let action = entry.name;
                     let raw_value = entry.argument;
@@ -419,6 +489,28 @@ pub(super) fn compile(
                         message = value.map(str::to_owned);
                     } else if action == "logdata" {
                         logdata = value.map(str::to_owned);
+                    } else if action == "t" {
+                        match value.unwrap_or("") {
+                            "none" => transformations.clear(),
+                            t => transformations.push(match t {
+                                "lowercase" => crate::Transformation::Lowercase,
+                                "trim" => crate::Transformation::Trim,
+                                "removeWhitespace" => crate::Transformation::RemoveWhitespace,
+                                "removeNulls" => crate::Transformation::RemoveNulls,
+                                "urlDecode" => crate::Transformation::UrlDecode,
+                                "urlDecodeUni" => crate::Transformation::UrlDecodeUni,
+                                "hexEncode" => crate::Transformation::HexEncode,
+                                "sha1" => crate::Transformation::Sha1,
+                                "htmlEntityDecode" => crate::Transformation::HtmlEntityDecode,
+                                "jsDecode" => crate::Transformation::JsDecode,
+                                _ => {
+                                    return Err(LoadError::new(
+                                        line,
+                                        format!("unsupported transformation `{t}`"),
+                                    ));
+                                }
+                            }),
+                        }
                     } else if action == "tag" {
                         let tag = value.filter(|v| !v.is_empty()).ok_or_else(|| {
                             LoadError::new(line, "tag requires a non-empty value")
@@ -447,21 +539,22 @@ pub(super) fn compile(
                                     .map_err(|_| LoadError::new(line, "invalid severity"))?,
                             ),
                         });
-                    } else if action == "t" && value == Some("none") {
-                        // No transformations are compiled; t:none is identity.
                     } else if action.eq_ignore_ascii_case("ctl") {
                         let Some(control) = value else {
                             return Err(LoadError::new(line, "malformed ctl action"));
                         };
-                        let Some(tag) = ctl_remove_tag(control) else {
+                        if let Some((ids, ranges)) = ctl_remove_ids(control) {
+                            compiled_actions.push(RuleAction::RemoveById { ids, ranges });
+                        } else if let Some(tag) = ctl_remove_tag(control) {
+                            compiled_actions.push(RuleAction::RemoveByTag {
+                                tag: tag.to_owned(),
+                            });
+                        } else {
                             return Err(LoadError::new(
                                 line,
                                 "unsupported or malformed ctl action",
                             ));
-                        };
-                        compiled_actions.push(RuleAction::RemoveByTag {
-                            tag: tag.to_owned(),
-                        });
+                        }
                     } else if action == "setvar" {
                         let expression = value.unwrap_or("").trim_matches(['\'', '"']);
                         if expression.ends_with('=') {
@@ -471,8 +564,6 @@ pub(super) fn compile(
                         compiled_actions.push(RuleAction::SetVar {
                             expression: normalized.into_bytes(),
                         });
-                    } else if action == "chain" {
-                        chain = true;
                     } else if action == "capture" {
                         compiled_actions.push(RuleAction::Capture);
                     } else {
@@ -482,17 +573,9 @@ pub(super) fn compile(
                         ));
                     }
                 }
-                let explicit_id = id.is_some();
-                let id = match id {
-                    Some(id) => id,
-                    None if let Some((parent_id, _)) = parent => parent_id,
-                    None if actionless => 0,
-                    None => return Err(LoadError::new(line, "missing id")),
-                };
+                let id = id.ok_or_else(|| LoadError::new(line, "missing id"))?;
                 let phase = phase
-                    .or_else(|| parent.map(|(_, parent_phase)| parent_phase))
-                    .or_else(|| phase1_default.as_ref().map(|d| d.phase as u8))
-                    .or_else(|| actionless.then_some(1))
+                    .or_else(|| phase_defaults[0].as_ref().map(|d| d.phase as u8))
                     .ok_or_else(|| LoadError::new(line, "missing phase"))?;
                 // SecDefaultAction's disruptive action is consumed by an
                 // explicit rule-level block; it is not an implicit action
@@ -509,19 +592,8 @@ pub(super) fn compile(
                         && inherited.as_ref().is_some_and(|d| {
                             d.disruptive == crate::defaults::DisruptiveAction::Pass
                         }));
-                // ModSecurity permits disruptive actions only on the first
-                // rule in a chain; later members may contribute non-disruptive
-                // actions, but cannot change the chain's intervention.
-                if parent.is_some() && (deny || pass || block) {
-                    return Err(LoadError::new(
-                        line,
-                        "disruptive action is not allowed on a chain continuation",
-                    ));
-                }
-                if phase != 1
-                    || (parent.is_none() && actionless)
-                    || (parent.is_none()
-                        && !effective_deny
+                if !(1..=5).contains(&phase)
+                    || (!effective_deny
                         && !effective_pass
                         && compiled_actions.is_empty()
                         && inherited.is_none()
@@ -536,11 +608,8 @@ pub(super) fn compile(
                 if id == 0 {
                     return Err(LoadError::new(line, "id must be nonzero"));
                 }
-                if explicit_id && !ids.insert(id) {
+                if !ids.insert(id) {
                     return Err(LoadError::new(line, "duplicate rule id"));
-                }
-                if chain {
-                    continuation = Some((id, phase));
                 }
                 let status = status
                     .or_else(|| inherited.as_ref().map(|d| d.status))
@@ -623,10 +692,11 @@ pub(super) fn compile(
                                 | "ARGS_POST"
                         ) && !matches!(
                             operator,
-                            MethodOperator::String(StringOperator::Streq)
-                                | MethodOperator::Regex { .. }
+                            MethodOperator::String(_)
+                                | MethodOperator::IpMatch(_)
                                 | MethodOperator::UnconditionalMatch
                                 | MethodOperator::Phrase(_)
+                                | MethodOperator::Regex { .. }
                         ) {
                             return Err(LoadError::new(
                                 line,
@@ -641,6 +711,11 @@ pub(super) fn compile(
                         let supported = matches!(
                             family.as_str(),
                             "REQUEST_METHOD"
+                                | "RESPONSE_STATUS"
+                                | "RESPONSE_BODY"
+                                | "RESPONSE_HEADERS"
+                                | "RESPONSE_HEADERS_NAMES"
+                                | "RESPONSE_HEADERS_COUNT"
                                 | "UNIQUE_ID"
                                 | "REMOTE_ADDR"
                                 | "REMOTE_PORT"
@@ -707,7 +782,6 @@ pub(super) fn compile(
                 }
                 rules.push(Rule {
                     condition,
-                    chain,
                     actions: if inherited.is_none() && compiled_actions.is_empty() && pass {
                         vec![RuleAction::Pass, RuleAction::Deny { status }]
                     } else {
@@ -715,6 +789,7 @@ pub(super) fn compile(
                     },
                     id,
                     phase,
+                    transformations,
                     log: inherited.as_ref().map_or(log, |d| d.log),
                     message,
                     logdata,
@@ -731,37 +806,6 @@ pub(super) fn compile(
             }
         }
     }
-    // Lower source chains to one executable rule. Keep the starter's identity
-    // and metadata; actions retain source order and are gated by every member.
-    let mut grouped = Vec::with_capacity(rules.len());
-    let mut index = 0;
-    while index < rules.len() {
-        let start = index;
-        let mut conditions = Vec::new();
-        loop {
-            let member = &rules[index];
-            conditions.push(member.condition.clone());
-            let continues = member.chain;
-            index += 1;
-            if !continues {
-                break;
-            }
-            if index == rules.len() {
-                return Err(LoadError::new(1, "unterminated rule chain"));
-            }
-        }
-        let mut starter = rules[start].clone();
-        if conditions.len() > 1 {
-            starter.condition = RuleCondition::All(conditions);
-            starter.actions = rules[start..index]
-                .iter()
-                .flat_map(|member| member.actions.iter().cloned())
-                .collect();
-            starter.chain = false;
-        }
-        grouped.push(starter);
-    }
-    let rules = grouped;
     let marker_count = rules
         .iter()
         .filter(|r| matches!(r.condition, RuleCondition::Marker { .. }))

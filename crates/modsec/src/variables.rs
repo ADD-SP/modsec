@@ -84,6 +84,12 @@ impl RequestVariables {
         };
         match name {
             b"REQUEST_METHOD" => one(request.method()),
+            b"RESPONSE_STATUS" => request.response_status().map(|status| {
+                vec![Value {
+                    key: None,
+                    bytes: Cow::Owned(status.to_string().into_bytes()),
+                }]
+            }),
             b"UNIQUE_ID" => request.unique_id().and_then(one),
             b"REMOTE_ADDR" => request.remote_addr().and_then(one),
             b"REMOTE_PORT" => request.remote_port().and_then(one),

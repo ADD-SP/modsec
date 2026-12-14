@@ -23,7 +23,9 @@
 //! ```
 
 use operators::{NumericOperator, StringOperator};
+mod transformations;
 use std::{error::Error, fmt};
+pub use transformations::{Transformation, apply_transformations};
 
 mod variables;
 pub use variables::{RequestVariables, Value as VariableValue};
@@ -253,7 +255,13 @@ enum RuleAction {
     RemoveByTag {
         tag: String,
     },
+    /// Exclude later rules by identifier, inclusive ranges supported.
+    RemoveById {
+        ids: Vec<u32>,
+        ranges: Vec<(u32, u32)>,
+    },
 }
+pub(crate) type RuleIdRemoval = (Vec<u32>, Vec<(u32, u32)>);
 
 /// One immutable executable rule, retaining metadata and ordered semantics.
 #[derive(Debug, Clone)]
@@ -264,6 +272,7 @@ struct Rule {
     chain: bool,
     id: u32,
     phase: u8,
+    transformations: Vec<Transformation>,
     log: bool,
     message: Option<String>,
     logdata: Option<String>,
@@ -292,6 +301,9 @@ pub struct RuleSet {
     rules: Vec<Rule>,
     collections: collections::CollectionStore,
     component_signatures: Vec<String>,
+    response_body_access: bool,
+    response_body_mime_types: Vec<String>,
+    response_body_mime_filter_enabled: bool,
 }
 impl RuleSet {
     /// Return effective `SecComponentSignature` values in source order.
@@ -315,11 +327,16 @@ impl RuleSet {
             ruleset: self,
             request,
             processed: false,
+            body_processed: false,
+            response_headers_processed: false,
+            response_body_processed: false,
+            logging_processed: false,
             processing_failed: false,
             ip_collection_key: None,
             state: state::TransactionState::default(),
             messages: Vec::new(),
             removed_rule_tags: Vec::new(),
+            removed_rule_ids: Vec::new(),
             collections: self.collections.clone(),
         }
     }
@@ -357,6 +374,9 @@ impl Engine {
         // same generated SecLang statement grammar, regardless of physical layout.
         let source_map = source_map::SourceMap::new(source);
         let mut statements = Vec::new();
+        let mut response_body_access = false;
+        let mut response_body_mime_types = Vec::new();
+        let mut response_body_mime_filter_enabled = false;
         for logical in source_map.logical_lines() {
             let original_text = logical.text();
             let normalized_text;
@@ -380,6 +400,44 @@ impl Engine {
                 .map(|item| item.path.clone());
             if text.trim().is_empty() || text.trim_start().starts_with('#') {
                 continue;
+            }
+            if text.trim() == "SecResponseBodyMimeTypesClear" {
+                response_body_mime_types.clear();
+                response_body_mime_filter_enabled = true;
+                continue;
+            }
+            if let Ok(directive) = statement::parse_directive(text) {
+                match directive.name {
+                    "SecResponseBodyAccess" => {
+                        response_body_access = match directive.body.trim() {
+                            "On" => true,
+                            "Off" => false,
+                            _ => {
+                                return Err(LoadError::new(
+                                    line,
+                                    "invalid SecResponseBodyAccess value",
+                                ));
+                            }
+                        };
+                        continue;
+                    }
+                    "SecResponseBodyMimeTypesClear" => {
+                        response_body_mime_types.clear();
+                        response_body_mime_filter_enabled = false;
+                        continue;
+                    }
+                    "SecResponseBodyMimeType" => {
+                        let value = directive.body.trim().trim_matches(['\'', '"']);
+                        if value.is_empty() {
+                            return Err(LoadError::new(line, "empty response MIME type list"));
+                        }
+                        response_body_mime_types
+                            .extend(value.split_ascii_whitespace().map(str::to_owned));
+                        response_body_mime_filter_enabled = true;
+                        continue;
+                    }
+                    _ => {}
+                }
             }
             if let Ok(directive) = statement::parse_directive(text)
                 && directive.name == "SecMarker"
@@ -405,6 +463,12 @@ impl Engine {
                     value: value.to_owned(),
                 });
                 continue;
+            }
+            if statement::parse_target_update(text).is_ok() {
+                return Err(LoadError::new(
+                    line,
+                    "SecRuleUpdateTargetById syntax is recognized but target updates are not implemented",
+                ));
             }
             if let Ok(directive) = statement::parse_directive(text)
                 && directive.name.eq_ignore_ascii_case("SecRuleEngine")
@@ -462,6 +526,9 @@ impl Engine {
             rules,
             collections: collections::CollectionStore::default(),
             component_signatures,
+            response_body_access,
+            response_body_mime_types,
+            response_body_mime_filter_enabled,
         })
     }
 
@@ -495,6 +562,10 @@ pub struct Transaction<'s, 'r> {
     ruleset: &'s RuleSet,
     request: Request<'r>,
     processed: bool,
+    body_processed: bool,
+    response_headers_processed: bool,
+    response_body_processed: bool,
+    logging_processed: bool,
     processing_failed: bool,
     ip_collection_key: Option<String>,
     /// Mutable TX variables owned by this transaction, never shared by rulesets.
@@ -502,6 +573,7 @@ pub struct Transaction<'s, 'r> {
     messages: Vec<RuleMessage>,
     /// Transaction-local dynamic rule exclusions, in action order.
     removed_rule_tags: Vec<String>,
+    removed_rule_ids: Vec<RuleIdRemoval>,
     collections: collections::CollectionStore,
 }
 /// A rule-associated message recorded by one transaction.
@@ -640,11 +712,15 @@ impl<'s, 'r> Transaction<'s, 'r> {
             return Ok(Outcome::Continue);
         }
         let evaluated = evaluate::request_headers(
-            self.ruleset.mode,
+            evaluate::EvaluationStage {
+                phase: 1,
+                mode: self.ruleset.mode,
+            },
             &self.ruleset.rules,
             &self.request,
             &mut self.state,
             &mut self.removed_rule_tags,
+            &mut self.removed_rule_ids,
             &mut self.ip_collection_key,
             &self.collections,
         );
@@ -657,6 +733,100 @@ impl<'s, 'r> Transaction<'s, 'r> {
         };
         self.messages.extend(messages);
         Ok(outcome)
+    }
+
+    /// Evaluate request-body phase rules once. Request data remains borrowed.
+    pub fn process_request_body(&mut self) -> Result<Outcome, TransactionError> {
+        self.process_phase_once(2)
+    }
+
+    /// Evaluate response-header phase rules once.
+    pub fn process_response_headers(&mut self) -> Result<Outcome, TransactionError> {
+        self.process_phase_once(3)
+    }
+
+    /// Evaluate response-body phase rules once.
+    pub fn process_response_body(&mut self) -> Result<Outcome, TransactionError> {
+        if self.processing_failed {
+            return Err(TransactionError::State(
+                state::StateError::PreviousExecutionFailed,
+            ));
+        }
+        if !self.ruleset.response_body_access {
+            return Ok(Outcome::Continue);
+        }
+        if self.ruleset.response_body_mime_filter_enabled {
+            let content_type = self
+                .request
+                .response_headers()
+                .unwrap_or_default()
+                .iter()
+                .find(|header| header.name.eq_ignore_ascii_case(b"Content-Type"))
+                .map(|header| {
+                    header
+                        .value
+                        .split(|byte| *byte == b';')
+                        .next()
+                        .unwrap_or_default()
+                        .trim_ascii()
+                });
+            let allowed = content_type.is_some_and(|value| {
+                self.ruleset
+                    .response_body_mime_types
+                    .iter()
+                    .any(|mime| mime.as_bytes().eq_ignore_ascii_case(value))
+            });
+            if !allowed {
+                return Ok(Outcome::Continue);
+            }
+        }
+        self.process_phase_once(4)
+    }
+
+    /// Evaluate logging phase rules once.
+    pub fn process_logging(&mut self) -> Result<Outcome, TransactionError> {
+        self.process_phase_once(5)
+    }
+
+    fn process_phase_once(&mut self, phase: u8) -> Result<Outcome, TransactionError> {
+        if self.processing_failed {
+            return Err(TransactionError::State(
+                state::StateError::PreviousExecutionFailed,
+            ));
+        }
+        let processed = match phase {
+            2 => &mut self.body_processed,
+            3 => &mut self.response_headers_processed,
+            4 => &mut self.response_body_processed,
+            _ => &mut self.logging_processed,
+        };
+        if *processed {
+            return Ok(Outcome::Continue);
+        }
+        *processed = true;
+        let evaluated = evaluate::request_headers(
+            evaluate::EvaluationStage {
+                phase,
+                mode: self.ruleset.mode,
+            },
+            &self.ruleset.rules,
+            &self.request,
+            &mut self.state,
+            &mut self.removed_rule_tags,
+            &mut self.removed_rule_ids,
+            &mut self.ip_collection_key,
+            &self.collections,
+        );
+        match evaluated {
+            Ok((outcome, messages)) => {
+                self.messages.extend(messages);
+                Ok(outcome)
+            }
+            Err(error) => {
+                self.processing_failed = true;
+                Err(error)
+            }
+        }
     }
 }
 
@@ -679,7 +849,7 @@ mod persistent_collection_integration_tests {
 
     #[test]
     fn ip_setvar_mutates_shared_store_and_isolates_keys() {
-        let rules = Engine.load("SecRuleEngine On\nSecAction \"id:900002,phase:1,initcol:ip=192.0.2.7,setvar:IP.count=1,pass,nolog\"\n").unwrap();
+        let rules = Engine.load("SecRuleEngine On\nSecAction \"id:900002,phase:1,initcol:ip=192.0.2.7,pass,nolog\"\nSecAction \"id:900003,phase:1,setvar:IP.count=1,pass,nolog\"\n").unwrap();
         let mut first = rules.transaction(Request::new("GET"));
         first.process_request_headers().unwrap();
         assert_eq!(
@@ -699,11 +869,110 @@ mod persistent_collection_integration_tests {
     }
 
     #[test]
+    fn same_rule_initcol_is_not_visible_to_setvar_until_the_next_rule() {
+        let rules = Engine.load(
+            "SecRuleEngine On\nSecAction \"id:900004,phase:1,initcol:ip=192.0.2.7,setvar:IP.count=1,pass,nolog\"\nSecRule IP:count \"@streq 1\" \"id:900005,phase:1,deny,status:403\"\n",
+        ).unwrap();
+        let mut transaction = rules.transaction(Request::new("GET"));
+        assert_eq!(
+            transaction.process_request_headers().unwrap(),
+            super::Outcome::Continue
+        );
+        assert_eq!(
+            rules
+                .collections()
+                .get(Collection::Ip, "192.0.2.7:count")
+                .unwrap(),
+            None
+        );
+    }
+
+    #[test]
+    fn later_initcol_does_not_discard_ip_write_to_previously_active_key() {
+        let rules = Engine.load(
+            "SecRuleEngine On\nSecAction \"id:900031,phase:1,initcol:ip=192.0.2.7,pass,nolog\"\nSecAction \"id:900032,phase:1,initcol:ip=192.0.2.8,setvar:IP.count=1,pass,nolog\"\nSecAction \"id:900033,phase:1,initcol:ip=192.0.2.7,pass,nolog\"\nSecRule IP:count \"@streq 1\" \"id:900034,phase:1,deny,status:419\"\n",
+        )
+        .unwrap();
+        let mut transaction = rules.transaction(Request::new("GET"));
+        assert_eq!(
+            transaction.process_request_headers().unwrap(),
+            super::Outcome::Deny {
+                status: 419,
+                rule_id: 900034
+            }
+        );
+        assert_eq!(
+            rules
+                .collections()
+                .get(Collection::Ip, "192.0.2.7:count")
+                .unwrap(),
+            Some(b"1".to_vec())
+        );
+        assert_eq!(
+            rules
+                .collections()
+                .get(Collection::Ip, "192.0.2.8:count")
+                .unwrap(),
+            None
+        );
+    }
+
+    #[test]
+    fn ip_setvar_expands_match_and_request_context_but_preserves_literals() {
+        let rules = Engine.load(
+            r#"SecRuleEngine On
+SecAction "id:900041,phase:1,initcol:ip=192.0.2.41,pass,nolog"
+SecRule REQUEST_METHOD "@streq POST" "id:900042,phase:1,pass,setvar:IP.match=%{MATCHED_VAR},setvar:IP.method=%{REQUEST_METHOD},setvar:IP.literal=literal-value"
+"#,
+        ).unwrap();
+        let mut tx = rules.transaction(Request::new("POST"));
+        assert_eq!(
+            tx.process_request_headers().unwrap(),
+            super::Outcome::Continue
+        );
+        let store = rules.collections();
+        assert_eq!(
+            store.get(Collection::Ip, "192.0.2.41:match").unwrap(),
+            Some(b"POST".to_vec())
+        );
+        assert_eq!(
+            store.get(Collection::Ip, "192.0.2.41:method").unwrap(),
+            Some(b"POST".to_vec())
+        );
+        assert_eq!(
+            store.get(Collection::Ip, "192.0.2.41:literal").unwrap(),
+            Some(b"literal-value".to_vec())
+        );
+    }
+
+    #[test]
+    fn ip_setvar_missing_match_context_is_an_error_not_a_literal_or_empty_value() {
+        let rules = Engine
+            .load(
+                r#"SecRuleEngine On
+SecAction "id:900043,phase:1,initcol:ip=192.0.2.43,pass,nolog"
+SecAction "id:900044,phase:1,setvar:IP.value=%{MATCHED_VAR},pass,nolog"
+"#,
+            )
+            .unwrap();
+        let mut tx = rules.transaction(Request::new("GET"));
+        assert!(tx.process_request_headers().is_err());
+        assert_eq!(
+            rules
+                .collections()
+                .get(Collection::Ip, "192.0.2.43:value")
+                .unwrap(),
+            None
+        );
+    }
+
+    #[test]
     fn engine_ip_selector_reads_shared_value_across_transactions() {
         let rules = Engine
             .load(
                 r#"SecRuleEngine On
-SecAction "id:900010,phase:1,initcol:ip=192.0.2.7,setvar:IP.count=1,pass,nolog"
+SecAction "id:900010,phase:1,initcol:ip=192.0.2.7,pass,nolog"
+SecAction "id:900013,phase:1,setvar:IP.count=1,pass,nolog"
 SecRule IP:count "@streq 1" "id:900011,phase:1,deny,status:403"
 "#,
             )
@@ -744,7 +1013,8 @@ SecRule IP:count "@streq 1" "id:900012,phase:1,deny,status:403"
         let rules = Engine
             .load(
                 r#"SecRuleEngine On
-SecAction "id:900020,phase:1,initcol:ip=192.0.2.9,setvar:IP.name=alpha,pass,nolog"
+SecAction "id:900020,phase:1,initcol:ip=192.0.2.9,pass,nolog"
+SecAction "id:900023,phase:1,setvar:IP.name=alpha,pass,nolog"
 SecRule IP:name "@rx ^alpha$" "id:900021,phase:1,deny,status:403"
 SecRule IP:name "!@rx ^beta$" "id:900022,phase:1,deny,status:418"
 "#,
