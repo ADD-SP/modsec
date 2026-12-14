@@ -204,3 +204,42 @@ fn unsupported_variable_and_operator_are_errors() {
             .is_err()
     );
 }
+
+#[test]
+fn phrase_operator_matches_selected_headers_and_applies_negation() {
+    let matching = [
+        Header {
+            name: b"X-Test",
+            value: b"ordinary",
+        },
+        Header {
+            name: b"X-Test",
+            value: b"the malicious phrase",
+        },
+    ];
+    let rule = r#"SecRule REQUEST_HEADERS:X-Test "@pm malicious phrase" "id:79,phase:1,deny""#;
+    assert_eq!(
+        run(rule, Request::new("GET").with_headers(&matching)),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 79
+        }
+    );
+
+    let clean = [Header {
+        name: b"X-Test",
+        value: b"ordinary",
+    }];
+    let negated = r#"SecRule REQUEST_HEADERS:X-Test "!@pm malicious phrase" "id:80,phase:1,deny""#;
+    assert_eq!(
+        run(negated, Request::new("GET").with_headers(&clean)),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 80
+        }
+    );
+    assert_eq!(
+        run(negated, Request::new("GET").with_headers(&matching)),
+        Outcome::Continue
+    );
+}

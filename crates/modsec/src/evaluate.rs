@@ -13,6 +13,7 @@ pub(super) fn request_headers(
     rules: &[Rule],
     request: &Request<'_>,
     state: &mut TransactionState,
+    removed_rule_tags: &mut Vec<String>,
     ip_collection_key: &mut Option<String>,
     collections: &CollectionStore,
 ) -> Result<(Outcome, Vec<crate::RuleMessage>), TransactionError> {
@@ -34,6 +35,13 @@ pub(super) fn request_headers(
         }
         if skip_remaining > 0 {
             skip_remaining -= 1;
+            continue;
+        }
+        if rule
+            .tags
+            .iter()
+            .any(|tag| removed_rule_tags.iter().any(|excluded| excluded == tag))
+        {
             continue;
         }
         let mut captures = None;
@@ -63,6 +71,7 @@ pub(super) fn request_headers(
                                 MethodOperator::Numeric(op) => {
                                     op.evaluate(candidate, parameter.as_bytes())
                                 }
+                                MethodOperator::Phrase(matcher) => matcher.is_match(candidate),
                                 MethodOperator::ValidateByteRange(range) => {
                                     range.matches(candidate)
                                 }
@@ -73,8 +82,11 @@ pub(super) fn request_headers(
                                     crate::validation::invalid_utf8_encoding(candidate)
                                 }
                                 MethodOperator::IpMatch(matcher) => matcher.evaluate(candidate),
-                                MethodOperator::Regex { regex, negated } => {
-                                    if !negated {
+                                MethodOperator::Regex {
+                                    regex,
+                                    negated: op_negated,
+                                } => {
+                                    if !op_negated {
                                         let found = regex.captures(candidate)?;
                                         if found.is_some() && captures.is_none() {
                                             captures = found;
@@ -90,9 +102,13 @@ pub(super) fn request_headers(
                         }
                     }
                 }
-                if matches!(operator, MethodOperator::Regex { .. }) {
-                    if let MethodOperator::Regex { negated, .. } = operator {
-                        crate::operators::negate(any, *negated)
+                if let MethodOperator::Regex {
+                    negated: op_negated,
+                    ..
+                } = operator
+                {
+                    if *op_negated {
+                        crate::operators::negate(any, *op_negated)
                     } else {
                         any
                     }
@@ -114,6 +130,7 @@ pub(super) fn request_headers(
                         let matched = match operator {
                             MethodOperator::String(op) => op.evaluate(value, &rhs),
                             MethodOperator::Numeric(op) => op.evaluate(value, &rhs),
+                            MethodOperator::Phrase(matcher) => matcher.is_match(value),
                             MethodOperator::ValidateByteRange(range) => range.matches(value),
                             MethodOperator::ValidateUrlEncoding => {
                                 crate::validation::invalid_url_encoding(value)
@@ -164,6 +181,7 @@ pub(super) fn request_headers(
                         let current = match operator {
                             MethodOperator::String(op) => op.evaluate(value, &rhs),
                             MethodOperator::Numeric(op) => op.evaluate(value, &rhs),
+                            MethodOperator::Phrase(matcher) => matcher.is_match(value),
                             MethodOperator::ValidateByteRange(range) => range.matches(value),
                             MethodOperator::ValidateUrlEncoding => {
                                 crate::validation::invalid_url_encoding(value)
@@ -210,6 +228,7 @@ pub(super) fn request_headers(
                     Some(value) => match operator {
                         MethodOperator::String(op) => op.evaluate(value, parameter.as_bytes()),
                         MethodOperator::Numeric(op) => op.evaluate(value, parameter.as_bytes()),
+                        MethodOperator::Phrase(matcher) => matcher.is_match(value),
                         MethodOperator::ValidateByteRange(range) => range.matches(value),
                         MethodOperator::ValidateUrlEncoding => {
                             crate::validation::invalid_url_encoding(value)
@@ -243,6 +262,7 @@ pub(super) fn request_headers(
                 RuleAction::Pass => {}
                 RuleAction::Skip { count } => skip_remaining = *count,
                 RuleAction::SkipAfter { marker } => skip_to_marker = Some(marker),
+                RuleAction::RemoveByTag { tag } => removed_rule_tags.push(tag.clone()),
                 RuleAction::SetVar { expression } => {
                     if let Some(key) = ip_collection_key.as_deref() {
                         if let Some(rest) = expression
@@ -398,6 +418,7 @@ mod tests {
                 &rules,
                 &Request::new("POST"),
                 &mut TransactionState::default(),
+                &mut Vec::new(),
                 &mut None,
                 &empty_store()
             )
@@ -414,6 +435,7 @@ mod tests {
                 &rules,
                 &Request::new("GET"),
                 &mut TransactionState::default(),
+                &mut Vec::new(),
                 &mut None,
                 &empty_store()
             )
@@ -427,6 +449,7 @@ mod tests {
                 &rules,
                 &Request::new("POST"),
                 &mut TransactionState::default(),
+                &mut Vec::new(),
                 &mut None,
                 &empty_store()
             )
@@ -486,6 +509,7 @@ mod tests {
                 &rules,
                 &Request::new("POST"),
                 &mut state,
+                &mut Vec::new(),
                 &mut None,
                 &empty_store()
             )
@@ -531,6 +555,7 @@ mod tests {
                 &bad,
                 &Request::new("POST"),
                 &mut state,
+                &mut Vec::new(),
                 &mut None,
                 &empty_store()
             ),

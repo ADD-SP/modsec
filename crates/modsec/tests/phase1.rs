@@ -868,6 +868,46 @@ fn regex_runtime_errors_are_typed_and_sticky() {
 }
 
 #[test]
+fn included_rule_resolves_phrase_file_from_declaring_child_file() {
+    use std::{fs, time::SystemTime};
+
+    let nonce = SystemTime::now()
+        .duration_since(SystemTime::UNIX_EPOCH)
+        .unwrap()
+        .as_nanos();
+    let root = std::env::temp_dir().join(format!("modsec-phrase-origin-{nonce}"));
+    let child_dir = root.join("child");
+    fs::create_dir_all(&child_dir).unwrap();
+    fs::write(
+        root.join("main.conf"),
+        "SecRuleEngine On\nInclude child/rules.conf\n",
+    )
+    .unwrap();
+    fs::write(root.join("phrases.txt"), "POST\n").unwrap();
+    fs::write(child_dir.join("phrases.txt"), "GET\n").unwrap();
+    fs::write(
+        child_dir.join("rules.conf"),
+        "SecRule REQUEST_METHOD \"@pmFromFile phrases.txt\" \"id:17701,phase:1,deny,status:403\"\n",
+    )
+    .unwrap();
+
+    {
+        let rules = Engine.load_file(root.join("main.conf")).unwrap();
+        let mut tx = rules.transaction(Request::new("GET"));
+        assert_eq!(
+            tx.process_request_headers().unwrap(),
+            Outcome::Deny {
+                status: 403,
+                rule_id: 17701,
+            }
+        );
+        let mut tx = rules.transaction(Request::new("POST"));
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    }
+    fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
 fn tx_regex_selects_keys_then_matches_their_byte_values() {
     let rules = Engine.load(concat!(
         "SecRuleEngine On\n",
@@ -908,6 +948,68 @@ fn tx_regex_negative_and_absent_values_are_distinct_and_invalid_selector_is_reta
     );
 }
 
+#[test]
+fn ctl_rule_remove_by_tag_is_ordered_transaction_local_and_preserves_ruleset() {
+    let rules = Engine
+        .load(
+            r#"SecRuleEngine On
+SecRule TX:control "@streq remove" "id:7001,phase:1,pass,ctl:ruleRemoveByTag=OWASP_CRS/CRS"
+SecRule REQUEST_METHOD "@streq POST" "id:7002,phase:1,deny,status:403,tag:OWASP_CRS/CRS"
+"#,
+        )
+        .unwrap();
+
+    let mut controlled = rules.transaction(Request::new("POST"));
+    controlled.tx_set("control", b"remove").unwrap();
+    assert_eq!(
+        controlled.process_request_headers().unwrap(),
+        Outcome::Continue
+    );
+    assert_eq!(
+        controlled
+            .messages()
+            .iter()
+            .map(|message| message.rule_id)
+            .collect::<Vec<_>>(),
+        [7001]
+    );
+
+    // The control's TX condition is independent of the tagged rule's method
+    // condition: a fresh POST would match rule 7002 absent the exclusion.
+    let mut fresh = rules.transaction(Request::new("POST"));
+    assert_eq!(
+        fresh.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 7002
+        }
+    );
+    assert_eq!(fresh.messages()[0].rule_id, 7002);
+
+    let mut nonmatching = rules.transaction(Request::new("POST"));
+    nonmatching.tx_set("control", b"keep").unwrap();
+    assert_eq!(
+        nonmatching.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 7002
+        }
+    );
+}
+
+#[test]
+fn ctl_rule_remove_by_tag_rejects_malformed_and_unimplemented_controls() {
+    for action in [
+        "ctl",
+        "ctl:ruleRemoveByTag",
+        "ctl:ruleRemoveByTag=",
+        "ctl:ruleRemoveByTag=bad?tag",
+        "ctl:ruleRemoveById=7002",
+    ] {
+        let source = format!("SecRuleEngine On\nSecAction \"id:7001,phase:1,pass,{action}\"\n");
+        assert!(Engine.load(&source).is_err(), "accepted {action}");
+    }
+}
 #[test]
 fn malformed_tx_regex_selector_is_accepted_but_not_silently_ignored() {
     let source = concat!(

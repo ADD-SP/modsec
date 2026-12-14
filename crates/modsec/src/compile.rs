@@ -19,6 +19,7 @@ pub(super) enum Statement {
         operator: String,
         actions: String,
         line: usize,
+        source_path: Option<std::path::PathBuf>,
     },
     Action {
         actions: String,
@@ -32,6 +33,14 @@ pub(super) enum Statement {
         name: String,
         line: usize,
     },
+}
+
+/// Parse the control token's tag using the v3.0.17 scanner's REMOVE_RULE_BY alphabet.
+fn ctl_remove_tag(control: &str) -> Option<&str> {
+    let (name, tag) = control.split_once('=')?;
+    let allowed = |byte: u8| byte.is_ascii_alphanumeric() || b"_-.*/:;$@=()[]'".contains(&byte);
+    (name.eq_ignore_ascii_case("ruleRemoveByTag") && !tag.is_empty() && tag.bytes().all(allowed))
+        .then_some(tag)
 }
 
 /// Validate parsed statements and compile their supported semantics.
@@ -117,6 +126,19 @@ pub(super) fn compile(
                         || action.starts_with("ver:")
                         || action.starts_with("severity:")
                     {
+                    } else if action.eq_ignore_ascii_case("ctl") {
+                        let Some(control) = argument else {
+                            return Err(LoadError::new(line, "malformed ctl action"));
+                        };
+                        let Some(tag) = ctl_remove_tag(control) else {
+                            return Err(LoadError::new(
+                                line,
+                                "unsupported or malformed ctl action",
+                            ));
+                        };
+                        compiled.push(RuleAction::RemoveByTag {
+                            tag: tag.to_owned(),
+                        });
                     } else if action == "setvar" || action.starts_with("setvar:") {
                         let normalized = if action == "setvar" {
                             format!("setvar:{}", argument.unwrap_or(""))
@@ -188,6 +210,7 @@ pub(super) fn compile(
                 operator,
                 actions,
                 line,
+                source_path,
             } => {
                 let inherited = phase1_default
                     .as_ref()
@@ -214,7 +237,32 @@ pub(super) fn compile(
                     .strip_prefix('!')
                     .map_or((operator.as_str(), false), |s| (s, true));
                 let (name, parameter) = operator.split_once(' ').unwrap_or((operator, ""));
+                let phrase_matcher = if matches!(name, "@pm") {
+                    Some(
+                        crate::phrase::PhraseMatcher::compile(parameter)
+                            .map_err(|_| LoadError::new(line, "invalid phrase operand"))?,
+                    )
+                } else if matches!(name, "@pmFromFile" | "@pmf") {
+                    let path = parameter.trim_matches(['\'', '"']);
+                    let source = source_path.as_deref().ok_or_else(|| {
+                        LoadError::new(line, "@pmFromFile requires a local rule source")
+                    })?;
+                    Some(
+                        crate::phrase::PhraseMatcher::from_file_relative_to(path, source)
+                            .map_err(|_| LoadError::new(line, "cannot load phrase file"))?,
+                    )
+                } else {
+                    None
+                };
                 let operator = match name {
+                    "@pm" => MethodOperator::Phrase(
+                        phrase_matcher
+                            .ok_or_else(|| LoadError::new(line, "invalid phrase operand"))?,
+                    ),
+                    "@pmFromFile" | "@pmf" => MethodOperator::Phrase(
+                        phrase_matcher
+                            .ok_or_else(|| LoadError::new(line, "invalid phrase file"))?,
+                    ),
                     "@rx" => MethodOperator::Regex {
                         regex: crate::regex::Regex::new(parameter)
                             .map_err(|_| LoadError::new(line, "invalid regex pattern"))?,
@@ -345,6 +393,19 @@ pub(super) fn compile(
                         });
                     } else if action == "t" && value == Some("none") {
                         // No transformations are compiled; t:none is identity.
+                    } else if action.eq_ignore_ascii_case("ctl") {
+                        let Some(control) = value else {
+                            return Err(LoadError::new(line, "malformed ctl action"));
+                        };
+                        let Some(tag) = ctl_remove_tag(control) else {
+                            return Err(LoadError::new(
+                                line,
+                                "unsupported or malformed ctl action",
+                            ));
+                        };
+                        compiled_actions.push(RuleAction::RemoveByTag {
+                            tag: tag.to_owned(),
+                        });
                     } else if action == "setvar" {
                         let expression = value.unwrap_or("").trim_matches(['\'', '"']);
                         if expression.ends_with('=') {
@@ -470,8 +531,11 @@ pub(super) fn compile(
                                 | "ARGS"
                                 | "ARGS_GET"
                                 | "ARGS_POST"
-                        ) && !matches!(operator, MethodOperator::String(StringOperator::Streq))
-                        {
+                        ) && !matches!(
+                            operator,
+                            MethodOperator::String(StringOperator::Streq)
+                                | MethodOperator::Phrase(_)
+                        ) {
                             return Err(LoadError::new(
                                 line,
                                 "unsupported operator for collection variable",
@@ -485,6 +549,11 @@ pub(super) fn compile(
                         let supported = matches!(
                             family.as_str(),
                             "REQUEST_METHOD"
+                                | "UNIQUE_ID"
+                                | "REMOTE_ADDR"
+                                | "REMOTE_PORT"
+                                | "SERVER_ADDR"
+                                | "SERVER_PORT"
                                 | "REQUEST_URI"
                                 | "REQUEST_URI_RAW"
                                 | "REQUEST_URI_PATH"
