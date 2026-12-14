@@ -1230,6 +1230,7 @@ pub(super) fn compile(
                                         | "RESPONSE_HEADERS"
                                         | "REQUEST_COOKIES"
                                         | "ARGS"
+                                        | "ARGS_NAMES"
                                         | "ARGS_GET"
                                         | "ARGS_POST"
                                         | "FILES"

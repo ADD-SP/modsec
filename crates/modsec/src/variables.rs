@@ -75,6 +75,19 @@ impl RequestVariables {
             if family.eq_ignore_ascii_case(b"ARGS") {
                 return Some(Self::argument(request, key));
             }
+            if family.eq_ignore_ascii_case(b"ARGS_NAMES") {
+                return Some(
+                    argument_slices(request.argument_view())
+                        .into_iter()
+                        .flat_map(|args| args.iter())
+                        .filter(|argument| argument.name.eq_ignore_ascii_case(key))
+                        .map(|argument| Value {
+                            key: None,
+                            bytes: Cow::Borrowed(argument.name),
+                        })
+                        .collect(),
+                );
+            }
             if family.eq_ignore_ascii_case(b"ARGS_GET") {
                 return Some(Self::source_argument(request, key, true));
             }
