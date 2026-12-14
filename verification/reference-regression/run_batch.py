@@ -2,7 +2,8 @@
 """Replay original local regression JSON records and retain a source index."""
 import json
 import pathlib
-import re
+import os
+import tempfile
 import subprocess
 import sys
 
@@ -19,6 +20,28 @@ def failure_category(reason):
     return "adapter_or_unclassified_error"
 
 SINGLE = pathlib.Path(__file__).with_name("run_fixture.py")
+PCRE_HELPER = pathlib.Path(__file__).with_name("pcre_match.cpp")
+_pcre_binary = None
+
+
+def pcre_search(pattern, subject):
+    """Use the local reference runner's PCRE2 8-bit regex flavor."""
+    global _pcre_binary
+    if _pcre_binary is None:
+        _pcre_binary = pathlib.Path(tempfile.gettempdir()) / "modsec-reference-pcre-match"
+        if not _pcre_binary.exists():
+            flags = subprocess.check_output(["pkg-config", "--cflags", "--libs", "libpcre2-8"], text=True).split()
+            subprocess.run(["g++", "-std=c++17", str(PCRE_HELPER), *flags, "-o", str(_pcre_binary)], check=True)
+    encode = lambda value: value.hex()
+    result = subprocess.run([str(_pcre_binary)], input=encode(pattern) + "\n" + encode(subject) + "\n",
+                            text=True, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
+    if result.returncode == 2:
+        raise ValueError("invalid PCRE2 pattern")
+    if result.returncode == 3:
+        raise ValueError("invalid byte framing")
+    if result.returncode not in (0, 1):
+        raise RuntimeError(f"PCRE2 matching failed: {result.returncode}")
+    return result.returncode == 0
 
 
 def compare_redirect_url(expected, stages):
@@ -38,8 +61,8 @@ def compare_log_predicate(expected, raw_base64):
     try:
         actual = __import__("base64").b64decode(raw_base64, validate=True)
         pattern = expected.encode("utf-8")
-        matched = re.search(pattern, actual) is not None
-    except (ValueError, UnicodeError, re.error) as error:
+        matched = pcre_search(pattern, actual)
+    except (ValueError, UnicodeError, subprocess.SubprocessError, OSError) as error:
         return {"expected": expected, "assertion": "malformed_input", "reason": str(error)}
     return {"expected": expected, "assertion": "matched" if matched else "mismatch"}
 
@@ -146,8 +169,8 @@ def main():
                         if isinstance(parser_error, str) and parser_error:
                             item["expected_parser_error_regex"] = parser_error
                             try:
-                                matched = re.search(parser_error, actual) is not None
-                            except re.error as error:
+                                matched = pcre_search(parser_error.encode("utf-8"), actual.encode("utf-8"))
+                            except (ValueError, subprocess.SubprocessError, OSError) as error:
                                 matched = None
                                 item["assertion_error"] = f"invalid upstream regex: {error}"
                             item["assertion"] = ("matched" if matched else "mismatch" if matched is False

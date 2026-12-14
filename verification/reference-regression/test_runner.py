@@ -10,6 +10,7 @@ import shutil
 import sys
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 from run_batch import compare_redirect_url, compare_log_predicate
+from run_batch import pcre_search
 
 HERE = pathlib.Path(__file__).parent
 FIXTURE = pathlib.Path("/opt/modsecurity-3.0.17/test/test-cases/regression/action-block.json")
@@ -38,6 +39,11 @@ class MessageComparisonTests(unittest.TestCase):
         self.assertEqual(compare_log_predicate("[", encoded)["assertion"], "malformed_input")
         self.assertEqual(compare_log_predicate("x", None)["assertion"], "unavailable_evidence")
         self.assertEqual(compare_log_predicate("x", "!!!")["assertion"], "malformed_input")
+        # PCRE2's \K resets the reported match start; Python re rejects it.
+        self.assertTrue(pcre_search(b"marker\\Ktail", b"prefix markertail"))
+        self.assertFalse(pcre_search(b"marker\\Kmissing", b"prefix markertail"))
+        with self.assertRaises(ValueError):
+            pcre_search(b"[", b"anything")
     def test_missing_expected_unexpected_and_repetition_are_distinct(self):
         same = {"rule_id": 1, "phase": 1, "disruptive": False, "message": "repeat"}
         other = {"rule_id": 2, "phase": 1, "disruptive": False, "message": "extra"}

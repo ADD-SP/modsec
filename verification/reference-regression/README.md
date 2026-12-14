@@ -82,17 +82,22 @@ after implementing byte-oriented regex predicates: 780 cases, 661 observed,
 119 failures and 0 unhandled. Failures comprise 43 debug-log regex mismatches,
 59 error/server-log regex mismatches, 9 parser-error regex mismatches and 8 HTTP
 mismatches. Of observed rows, 15 retain unobservable non-HTTP assertion evidence
-and 26 parser-error predicates matched. Raw JSONL includes source records, raw
-base64 observations and each predicate outcome; rerun the command above to
-reproduce. These counts are not pass claims. Audit logs remain unobservable
+and 26 parser-error predicates matched. Raw JSONL artifact
+`07a99dc7-1ffd-47c7-a9dd-4a67492e07c1` (SHA-256
+`c5606a31da11e4659ce07c5289f5f63d14e16de07e030ecd7948a9471a95cf32`)
+includes source records, raw base64 observations and each predicate outcome;
+rerun the command above to reproduce. These counts are not pass claims. Audit logs remain unobservable
 through this public API. A disruptive-rule control confirms that the server-log callback
 produces no message for the deny rule, while the public transaction channel
 reports its HTTP 418 intervention. The runner defaults to the upstream server-log callback and retains exact log
 bytes in base64 fields (`server_log_raw_base64`, `debug_log_raw_base64`), distinct
 from structured RuleMessage records. Set `MODSEC_REFERENCE_LOG_MODE=rule_message`
-to exercise that mode. Expected error/debug regexes are evaluated directly
-against bytes using Python's standard-library bytes regex engine (fixture
-expressions are UTF-8 encoded; log bytes are never decoded). Empty regex is a
+to exercise that mode. Expected error/debug regexes use a local C++ adapter
+linked to system `libpcre2-8`, matching v3.0.17's `modsecurity::Utils::Regex`
+PCRE2 8-bit flavor. The helper is compiled on first use with the system compiler
+and pkg-config; it adds no project dependency and uses no unsafe code. Fixture
+expressions are UTF-8 encoded; log bytes are never decoded. A `\\K` known answer
+distinguishes PCRE2 from Python `re`. Empty regex is a
 valid match; malformed regex is a distinct failure; empty log bytes are
 available evidence and can mismatch. Audit predicates remain
 `unavailable_evidence` because audit bytes are not exposed. Synthetic tests cover
