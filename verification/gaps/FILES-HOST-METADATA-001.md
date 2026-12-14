@@ -38,6 +38,51 @@ tests.
 
 ## Follow-up: public selectors and integration boundary
 
+### Revised #188 finding: absent-count selector comparison
+
+The requested native check was performed against the installed
+`pkg-config` ModSecurity 3.0.17 library. It used one rule at a time and an
+ordinary synthetic `GET /` with HTTP/1.1, no request headers, and no body:
+
+```apache
+SecRuleEngine On
+SecRule &FILES_NAMES "@eq 0" "id:9310,phase:1,deny,status:403"
+```
+
+and the same rule with `@eq 1` and ID 9311. The runner was the existing
+public-API `verification/reference-regression/smoke.cpp`, compiled with:
+
+```sh
+g++ -std=c++17 verification/reference-regression/smoke.cpp \
+  $(pkg-config --cflags --libs modsecurity) -o /tmp/ms-reference-runner
+```
+
+The framed input supplied those rules and request values, zero header and body
+chunk counts, response status 200, and zero response headers/body chunks. The
+runner's documented hex-line frame format was used; no network listener or
+target was involved. For `@eq 0`, public output was
+`request_headers 1 1 403` (phase returned 1, intervention present, status 403);
+the public debug log reported target value `"0"` and `Rule returned 1`. For
+`@eq 1`, output was `request_headers 1 0 0`, and debug reported target value
+`"0"` and `Rule returned 0`. Native v3.0.17 therefore accepts this count
+selector, counts zero when metadata is absent, and distinguishes zero from a
+nonzero comparison. This revises #188's earlier statement that only `&FILES`
+count works. It says nothing about populated native metadata or multipart.
+
+Rust public regression command:
+
+```sh
+cargo test --locked -p modsec --test upload_metadata \
+  files_names_count_supports_absent_and_duplicate_host_metadata -- --exact
+```
+
+Result: 1 passed. That test loads `&FILES_NAMES "@eq 2"` and observes
+`Continue` for absent labels on GET, then `Deny { status: 403, rule_id: 9115 }`
+for two duplicate host-supplied labels. It is a host metadata integration
+test, not a native populated-metadata comparison. The existing Rust test does
+not cover the native `@eq 0`/`@eq 1` pair; that pair above is native-only
+evidence. No upload, multipart, file, or live traffic was used.
+
 The Rust implementation intentionally exposes only borrowed labels supplied by
 its caller. `FILES` resolves client filenames keyed by field name;
 `FILES_NAMES` resolves field names. `&FILES` / `&FILES_NAMES` count selector
