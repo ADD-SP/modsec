@@ -133,6 +133,26 @@ fn reqbody_error_rule_observes_selected_json_failure_in_phase_two() {
 }
 
 #[test]
+fn reqbody_error_stays_clear_without_accessible_body() {
+    let rules = modsec::Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRequestBodyAccess Off\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:209912,phase:1,pass,ctl:requestBodyProcessor=JSON\"\n",
+        "SecRule REQBODY_ERROR \"!@eq 0\" \"id:209913,phase:2,deny,status:400\"\n",
+    )).unwrap();
+    let mut no_body = rules.transaction(Request::new("POST"));
+    assert!(!no_body.request_body_error());
+    no_body.process_request_headers().unwrap();
+    assert_eq!(no_body.process_request_body().unwrap(), modsec::Outcome::Continue);
+    assert!(!no_body.request_body_error());
+    let mut disabled = rules.transaction(Request::new("POST").with_request_body(b"abcdef"));
+    assert!(!disabled.request_body_error());
+    disabled.process_request_headers().unwrap();
+    assert_eq!(disabled.process_request_body().unwrap(), modsec::Outcome::Continue);
+    assert!(!disabled.request_body_error());
+}
+
+#[test]
 fn json_depth_limit_directive_controls_the_request_processor() {
     let headers = [Header {
         name: b"Content-Type",
