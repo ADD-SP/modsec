@@ -1526,7 +1526,7 @@ fn request_body_error_message_is_a_rule_variable_and_is_transaction_local() {
 }
 
 #[test]
-fn owned_argument_original_struct_literal_original_struct_literal_remains_compatible() {
+fn owned_argument_original_struct_literal_remains_compatible() {
     let argument = modsec::OwnedArgument {
         name: modsec::ArgumentBytes::Borrowed(b"field"),
         value: modsec::ArgumentBytes::Borrowed(b"value"),
@@ -1534,4 +1534,3 @@ fn owned_argument_original_struct_literal_original_struct_literal_remains_compat
     assert_eq!(argument.name.as_bytes(), b"field");
     assert_eq!(argument.value.as_bytes(), b"value");
 }
-
