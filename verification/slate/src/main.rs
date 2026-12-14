@@ -270,7 +270,8 @@ fn comparable_view(value: &Value) -> Value {
                 // The C API reports redirects as a disruptive intervention
                 // with a URL; the candidate uses a typed `redirect` variant.
                 // Do not collapse this host-visible effect into a deny.
-                json!({"kind":"redirect","url":raw_intervention.get("url")})
+                json!({"kind":"redirect","url":raw_intervention.get("url"),
+                    "status":raw_intervention.get("status").or_else(|| tx.get("status"))})
             } else if raw_intervention.get("type").and_then(Value::as_str) == Some("deny")
                 || raw_intervention.get("disruptive").and_then(Value::as_bool) == Some(true)
             {
@@ -792,13 +793,22 @@ mod tests {
             "returns":[1],"logs":[],"intervention":{"status":302,"disruptive":true,"url":"/login"}
         }]});
         let candidate = json!({"load":"accept","reason":"","transactions":[{
-            "phases":[{"result":"ok"}],"logs":[],"intervention":{"type":"redirect","url":"/login"}
+            "phases":[{"result":"ok"}],"logs":[],"status":302,
+            "intervention":{"type":"redirect","url":"/login"}
         }]});
         assert!(!differs(&candidate, &reference));
         let wrong_target = json!({"load":"accept","reason":"","transactions":[{
             "phases":[{"result":"ok"}],"logs":[],"intervention":{"type":"redirect","url":"/elsewhere"}
         }]});
         assert!(differs(&wrong_target, &reference));
+        let candidate_wrong_status = json!({"load":"accept","reason":"","transactions":[{
+            "phases":[{"result":"ok"}],"logs":[],"status":307,
+            "intervention":{"type":"redirect","url":"/login"}
+        }]});
+        assert!(
+            differs(&candidate_wrong_status, &reference),
+            "redirect status is host-visible and must remain compared"
+        );
     }
 
     #[test]
