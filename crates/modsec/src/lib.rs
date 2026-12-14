@@ -37,7 +37,7 @@ mod multipart;
 pub use cookies::{Cookie, CookieHeaders, CookieIter};
 pub use fields::{
     Argument, ArgumentBytes, ArgumentView, FormError, FormLimits, Header, OwnedArgument, Request,
-    parse_form,
+    parse_form, parse_query,
 };
 pub mod action_list;
 pub mod collections;
@@ -288,6 +288,8 @@ enum RuleAction {
     SetAuditEngine(AuditEngineMode),
     /// Select the URL-encoded request body processor for later phases.
     RequestBodyProcessorUrlEncoded,
+    /// Select the JSON request body processor for later phases.
+    RequestBodyProcessorJson,
     /// Exclude later rules by identifier, inclusive ranges supported.
     RemoveById {
         ids: Vec<u32>,
@@ -434,6 +436,7 @@ impl RuleSet {
                     mime.eq_ignore_ascii_case(b"application/x-www-form-urlencoded")
                 }),
             request_body_arguments: None,
+            query_arguments: None,
             collections: self.collections.clone(),
             audit_decision: None,
             audit_override: None,
@@ -783,6 +786,8 @@ pub struct Transaction<'s, 'r> {
     request_body_processor: String,
     request_body_supports_no_files_limit: bool,
     request_body_arguments: Option<Vec<OwnedArgument<'r>>>,
+    /// URI query arguments parsed once for this transaction; decoded bytes are owned.
+    query_arguments: Option<Vec<OwnedArgument<'r>>>,
     collections: collections::CollectionStore,
     audit_decision: Option<bool>,
     audit_override: Option<AuditEngineMode>,
@@ -950,13 +955,45 @@ impl<'s, 'r> Transaction<'s, 'r> {
         if self.ruleset.mode == RuleEngineMode::Off {
             return Ok(Outcome::Continue);
         }
+        // URI-derived arguments are transaction-local: decoded bytes are owned
+        // only for this evaluation, while unchanged components stay borrowed.
+        // Explicit host-provided source/legacy arguments take precedence.
+        if self.request.query_arguments().is_none()
+            && !self.request.has_legacy_arguments()
+            && self.query_arguments.is_none()
+        {
+            self.query_arguments = parse_query(
+                self.request.uri(),
+                FormLimits {
+                    max_bytes: 1_048_576,
+                    max_fields: 10_000,
+                },
+            )
+            .map_err(|_| TransactionError::State(state::StateError::PreviousExecutionFailed))?;
+        }
+        let query_arguments: Vec<Argument<'_>> = self
+            .query_arguments
+            .as_deref()
+            .unwrap_or_default()
+            .iter()
+            .map(|argument| Argument {
+                name: argument.name.as_bytes(),
+                value: argument.value.as_bytes(),
+            })
+            .collect();
+        let evaluation_request = if self.query_arguments.is_some() {
+            self.request
+                .with_argument_sources(Some(&query_arguments), self.request.form_arguments())
+        } else {
+            self.request
+        };
         let evaluated = evaluate::request_headers(
             evaluate::EvaluationStage {
                 phase: 1,
                 mode: self.ruleset.mode,
             },
             &self.ruleset.rules,
-            &self.request,
+            &evaluation_request,
             &mut self.state,
             &mut self.removed_rule_tags,
             &mut self.removed_rule_ids,
