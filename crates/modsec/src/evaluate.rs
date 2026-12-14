@@ -335,10 +335,6 @@ pub(super) fn request_headers(
                 audit_logging: rule.audit_logging,
             });
         }
-        // v3.0.17 executes collection initialization after variable actions in
-        // the same rule. Keep it deferred so a same-rule IP SetVar cannot see
-        // an initcol that has not yet taken effect; later rules see the key.
-        let mut pending_ip_key = None;
         for action in &rule.actions {
             match action {
                 RuleAction::Pass => {}
@@ -494,7 +490,9 @@ pub(super) fn request_headers(
                         }
                     }
                 }
-                RuleAction::InitIp { key } => pending_ip_key = Some(key.clone()),
+                // Conditional actions execute in source order; initcol only
+                // affects later actions in this matched rule.
+                RuleAction::InitIp { key } => *ip_collection_key = Some(key.clone()),
                 RuleAction::Deny { status } => {
                     if mode == RuleEngineMode::On {
                         return Ok((
@@ -507,9 +505,6 @@ pub(super) fn request_headers(
                     }
                 }
             }
-        }
-        if let Some(key) = pending_ip_key {
-            *ip_collection_key = Some(key);
         }
     }
     Ok((Outcome::Continue, messages))
