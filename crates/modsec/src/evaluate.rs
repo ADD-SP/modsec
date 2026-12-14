@@ -186,7 +186,7 @@ mod tests {
         let mut state = TransactionState::default();
         state.apply_setvar_bytes(b"setvar:TX.flag=yes").unwrap();
         assert!(matches!(
-            request_headers(true, &[rule.clone()], b"POST", &mut state)
+            request_headers(true, std::slice::from_ref(&rule), b"POST", &mut state)
                 .unwrap()
                 .0,
             Outcome::Deny { rule_id: 42, .. }
