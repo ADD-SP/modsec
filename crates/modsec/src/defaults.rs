@@ -97,7 +97,11 @@ pub fn lower(body: &str) -> Result<DefaultAction, Error> {
     let mut audit_log = false;
     for a in actions {
         match (a.name, a.argument) {
-            ("phase", Some(v)) => phase = Phase::parse(v),
+            ("phase", Some(v)) => {
+                phase = Some(Phase::parse(v).ok_or_else(|| {
+                    err(a.span.start, "phase must be an integer from 1 through 5")
+                })?);
+            }
             ("pass", None) => disruptive = Some(DisruptiveAction::Pass),
             ("deny", None) => disruptive = Some(DisruptiveAction::Deny),
             ("block", None) => disruptive = Some(DisruptiveAction::Block),
@@ -219,6 +223,7 @@ mod tests {
         for s in [
             "phase:1,pass",
             r#""phase:6,pass""#,
+            r#""phase:6,phase:1,pass""#,
             r#""phase:1,chain,pass""#,
             r#""phase:1,pass"" "t:none" trailing"#,
         ] {
