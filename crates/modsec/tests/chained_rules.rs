@@ -147,10 +147,7 @@ fn target_update_between_chain_members_does_not_break_chain() {
         .unwrap();
     let mut tx = rules.transaction(Request::new("POST"));
     tx.tx_set("READY", b"yes").unwrap();
-    assert_eq!(
-        tx.process_request_headers().unwrap(),
-        Outcome::Continue
-    );
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
     assert_eq!(tx.tx_get("chain").unwrap(), Some(b"matched".as_slice()));
 }
 
