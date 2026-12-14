@@ -79,3 +79,30 @@ fn numeric_comparison_can_use_a_length_transformed_candidate() {
         }
     );
 }
+
+#[test]
+fn whole_request_count_target_interacts_with_live_tx_numeric_operand() {
+    let rules = Engine
+        .load(
+            "SecRuleEngine On\nSecAction \"id:913030,phase:1,setvar:TX.minimum=1,pass,nolog\"\nSecRule &ARGS \"@gt %{TX.minimum}\" \"id:913031,phase:1,deny,status:408\"\n",
+        )
+        .unwrap();
+    let args = [
+        modsec::Argument {
+            name: b"k",
+            value: b"v",
+        },
+        modsec::Argument {
+            name: b"j",
+            value: b"w",
+        },
+    ];
+    let mut tx = rules.transaction(Request::new("GET").with_arguments(&args));
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 408,
+            rule_id: 913031
+        }
+    );
+}
