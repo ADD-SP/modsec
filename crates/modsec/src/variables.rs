@@ -215,4 +215,44 @@ mod tests {
         assert_eq!(value[0].bytes.as_ref(), &[0xff]);
         assert_eq!(RequestVariables::resolve(&req, b"QUERY_STRING"), None);
     }
+
+    #[test]
+    fn keyed_collections_preserve_all_matching_occurrences() {
+        let headers = [
+            Header {
+                name: b"X-Key",
+                value: &[0xff],
+            },
+            Header {
+                name: b"x-key",
+                value: b"second",
+            },
+        ];
+        let args = [
+            Argument {
+                name: b"item",
+                value: b"a",
+            },
+            Argument {
+                name: b"ITEM",
+                value: b"b",
+            },
+        ];
+        let request = Request::with_uri(b"GET", b"/")
+            .with_headers(&headers)
+            .with_arguments(&args);
+        let header_values = RequestVariables::resolve(&request, b"request_headers:X-KEY").unwrap();
+        assert_eq!(header_values.len(), 2);
+        assert_eq!(header_values[0].bytes.as_ref(), &[0xff]);
+        assert_eq!(header_values[1].bytes.as_ref(), b"second");
+        assert!(matches!(header_values[0].bytes, Cow::Borrowed(_)));
+        let argument_values = RequestVariables::resolve(&request, b"ARGS:item").unwrap();
+        assert_eq!(argument_values.len(), 2);
+        assert_eq!(argument_values[0].bytes.as_ref(), b"a");
+        assert_eq!(argument_values[1].bytes.as_ref(), b"b");
+        assert_eq!(
+            RequestVariables::resolve(&request, b"ARGS_MISSING:item"),
+            None
+        );
+    }
 }
