@@ -184,11 +184,7 @@ impl Engine {
                 .and_then(|s| s.strip_suffix('"'))
                 .ok_or_else(|| LoadError::new(line, "invalid actions"))?;
             statements.push(compile::Statement::Rule {
-                variables: target_list::parse(variable).map_err(|_| LoadError::new(line, "invalid target list"))?
-                    .into_iter().map(|target| match target.selector {
-                        Some(selector) => format!("{}:{selector}", target.variable),
-                        None => target.variable.to_owned(),
-                    }).collect(),
+                variables: (*variable).to_owned(),
                 operator: operator.to_owned(),
                 actions: actions.to_owned(),
                 line,
