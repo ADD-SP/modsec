@@ -70,7 +70,7 @@ pub(super) fn request_headers(
             RuleCondition::Marker { .. } => (false, None),
             RuleCondition::RequestVariables {
                 selectors,
-                compiled_targets: _,
+                compiled_targets,
                 operator,
                 parameter,
                 negated,
@@ -93,10 +93,38 @@ pub(super) fn request_headers(
                 let mut matched_context = None;
                 let mut any = false;
                 let mut has_candidate = false;
-                for selector in selectors {
-                    if let Some(values) =
+                let selected = compiled_targets
+                    .as_ref()
+                    .map(|targets| targets.select(request))
+                    .transpose()
+                    .map_err(|error| match error {
+                        crate::target_list::SelectionError::Regex(error) => TransactionError::Regex(error),
+                        _ => TransactionError::InvalidTxSelector(error.to_string()),
+                    })?;
+                for (selector_index, selector) in selectors.iter().enumerate() {
+                    let candidate_values = if let Some(selected) = &selected {
+                        let collection = selector.to_ascii_uppercase().starts_with("ARGS")
+                            || selector.to_ascii_uppercase().starts_with("REQUEST_HEADERS");
+                        if collection {
+                            let family = selector.split(':').next().unwrap_or("");
+                            let family = family.to_ascii_uppercase();
+                            let mut values = Vec::new();
+                            for candidate in selected.iter().filter(|candidate| candidate.position == selector_index) {
+                                if family == "REQUEST_HEADERS" || family == "ARGS" {
+                                    values.push(crate::variables::Value {
+                                        key: Some(candidate.name),
+                                        bytes: std::borrow::Cow::Borrowed(candidate.value),
+                                    });
+                                }
+                            }
+                            Some(values)
+                        } else {
+                            crate::RequestVariables::resolve(request, selector.as_bytes())
+                        }
+                    } else {
                         crate::RequestVariables::resolve(request, selector.as_bytes())
-                    {
+                    };
+                    if let Some(values) = candidate_values {
                         for value in values {
                             has_candidate = true;
                             let transformed =
