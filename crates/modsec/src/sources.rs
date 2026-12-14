@@ -451,6 +451,30 @@ mod tests {
     }
 
     #[test]
+    fn public_load_file_accepts_indented_rule_and_preserves_error_line() {
+        let dir = directory();
+        fs::create_dir_all(&dir).unwrap();
+        fs::write(
+            dir.join("main.conf"),
+            "SecRuleEngine On\n  SecRule REQUEST_METHOD \"@streq POST\" \"id:1001,phase:1,deny,status:403\"\n",
+        )
+        .unwrap();
+        let loaded = super::super::Engine.load_file(dir.join("main.conf"));
+        assert!(loaded.is_ok(), "indented valid SecRule must load: {loaded:?}");
+
+        fs::write(
+            dir.join("main.conf"),
+            "SecRuleEngine On\n  SecRule REQUEST_METHOD \"@streq POST\" \"id:1001,phase:1,deny,status:403\"\n  BadDirective\n",
+        )
+        .unwrap();
+        assert!(matches!(
+            super::super::Engine.load_file(dir.join("main.conf")),
+            Err(SourceError::RuleAt { path, source }) if path.ends_with("main.conf") && source.line() == 3
+        ));
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
     fn public_errors_after_include_keep_parent_and_child_physical_locations() {
         let dir = directory();
         fs::create_dir_all(&dir).unwrap();
