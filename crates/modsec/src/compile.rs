@@ -261,8 +261,12 @@ pub(super) fn compile(
                     "@le" => MethodOperator::Numeric(NumericOperator::Le),
                     _ => return Err(LoadError::new(line, "unsupported operator")),
                 };
-                let parsed = crate::action_list::parse(&actions)
-                    .map_err(|_| LoadError::new(line, "invalid action list"))?;
+                let parsed = if actions.trim().is_empty() {
+                    Vec::new()
+                } else {
+                    crate::action_list::parse(&actions)
+                        .map_err(|_| LoadError::new(line, "invalid action list"))?
+                };
                 let (mut id, mut status, mut phase, mut deny, mut pass, mut skip, mut skip_after) =
                     (None, None, None, false, false, None, None);
                 let mut chain = false;
@@ -402,6 +406,12 @@ pub(super) fn compile(
                     }
                 }
                 let continuation = rules.last().is_some_and(|previous| previous.chain);
+                if continuation && (deny || pass) {
+                    return Err(LoadError::new(
+                        line,
+                        "chain continuation cannot define a disruptive action",
+                    ));
+                }
                 let id = match id {
                     Some(id) => id,
                     None if continuation => 0,
