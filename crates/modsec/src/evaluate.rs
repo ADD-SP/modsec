@@ -98,7 +98,9 @@ pub(super) fn request_headers(
                     .map(|targets| targets.select(request))
                     .transpose()
                     .map_err(|error| match error {
-                        crate::target_list::SelectionError::Regex(error) => TransactionError::Regex(error),
+                        crate::target_list::SelectionError::Regex(error) => {
+                            TransactionError::Regex(error)
+                        }
                         _ => TransactionError::InvalidTxSelector(error.to_string()),
                     })?;
                 for (selector_index, selector) in selectors.iter().enumerate() {
@@ -109,7 +111,10 @@ pub(super) fn request_headers(
                             let family = selector.split(':').next().unwrap_or("");
                             let family = family.to_ascii_uppercase();
                             let mut values = Vec::new();
-                            for candidate in selected.iter().filter(|candidate| candidate.position == selector_index) {
+                            for candidate in selected
+                                .iter()
+                                .filter(|candidate| candidate.position == selector_index)
+                            {
                                 if family == "REQUEST_HEADERS" || family == "ARGS" {
                                     values.push(crate::variables::Value {
                                         key: Some(candidate.name),

@@ -217,6 +217,48 @@ fn public_engine_applies_compiled_collection_exclusions() {
 }
 
 #[test]
+fn public_engine_exclusion_only_never_selects_and_mixed_names_preserve_inclusions() {
+    let headers = [
+        Header {
+            name: b"X-Excluded",
+            value: b"hit",
+        },
+        Header {
+            name: b"X-Included",
+            value: b"hit",
+        },
+    ];
+    let only_excluded = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        r#"SecRule REQUEST_HEADERS:Missing|!REQUEST_HEADERS:X-Excluded "@streq hit" "id:783,phase:1,deny""#,
+        "\n",
+    )).unwrap();
+    assert_eq!(
+        only_excluded
+            .transaction(Request::new("GET").with_headers(&headers))
+            .process_request_headers()
+            .unwrap(),
+        Outcome::Continue
+    );
+
+    let mixed = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        r#"SecRule REQUEST_HEADERS:Missing|REQUEST_HEADERS:X-Included|!REQUEST_HEADERS:X-Excluded "@streq hit" "id:784,phase:1,deny""#,
+        "\n",
+    )).unwrap();
+    assert_eq!(
+        mixed
+            .transaction(Request::new("GET").with_headers(&headers))
+            .process_request_headers()
+            .unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 784
+        }
+    );
+}
+
+#[test]
 fn ipmatch_compiles_and_executes_request_tx_negative_and_cidr_rules() {
     let rules = Engine.load(concat!(
         "SecRuleEngine On\n",
