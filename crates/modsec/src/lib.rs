@@ -745,7 +745,7 @@ impl Engine {
                             }
                             operand.to_owned()
                         };
-                        if path.is_empty() || path.contains(' ') {
+                        if path.is_empty() || path.contains('\0') {
                             return Err(LoadError::new(line, "invalid SecAuditLog destination"));
                         }
                         audit_log_path = Some(path);
