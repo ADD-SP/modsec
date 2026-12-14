@@ -927,26 +927,55 @@ mod tests {
         // reports integer return codes and UTF-8 strings. Assert actual
         // phase-boundary data as well as completion, including unavailable
         // values, rather than accepting a schema-only empty transaction.
-        let reference = json!({"load":"accept","reason":"","transactions":[{
-            "returns":[1,1,1,1,1,1,1],"logs":[],"probes":[
-                {"phase":"Connection","values":[{"name":"TX:key","available":false}]},
-                {"phase":"RequestHeaders","values":[{"name":"TX:key","available":true,"value":"alpha"}]}
-            ],"audit":"{}"
+        let phase_names = [
+            "Connection",
+            "Uri",
+            "RequestHeaders",
+            "RequestBody",
+            "ResponseHeaders",
+            "ResponseBody",
+            "Logging",
+        ];
+        let reference_probes: Vec<Value> = phase_names
+            .iter()
+            .map(|phase| {
+                json!({
+                    "phase":phase,
+                    "values":[if *phase == "Connection" {
+                        json!({"name":"TX:key","available":false})
+                    } else {
+                        json!({"name":"TX:key","available":true,"value":"alpha"})
+                    }]
+                })
+            })
+            .collect();
+        let reference = json!({"load":"accept","reason":"","phase_schema":2,"transactions":[{
+            "returns":[1,1,1,1,1,1,1],"phase_ids":phase_names,"logs":[],"probes":reference_probes,"audit":"{}"
         }]});
-        let candidate = json!({"load":"accept","reason":"","transactions":[{
-            "phases":[
-                {"phase":"Connection","result":"ok","probes":[{"name":"TX:key","available":false,"value":null}]},
-                {"phase":"Uri","result":"ok","probes":[]},
-                {"phase":"RequestHeaders","result":"ok","probes":[{"name":"TX:key","available":true,"value":[97,108,112,104,97]}]},
-                {"phase":"RequestBody","result":"ok","probes":[]},
-                {"phase":"ResponseHeaders","result":"ok","probes":[]},
-                {"phase":"ResponseBody","result":"ok","probes":[]},
-                {"phase":"Logging","result":"ok","probes":[]}
-            ],
+        let candidate_phases: Vec<Value> = phase_names
+            .iter()
+            .map(|phase| {
+                json!({
+                    "phase":phase,"result":"ok","probes":[if *phase == "Connection" {
+                        json!({"name":"TX:key","available":false,"value":null})
+                    } else {
+                        json!({"name":"TX:key","available":true,"value":[97,108,112,104,97]})
+                    }]
+                })
+            })
+            .collect();
+        let candidate = json!({"load":"accept","reason":"","phase_schema":2,"transactions":[{
+            "phases":candidate_phases,
             "logs":[],"tx":[],"status":200,"intervention":"None"
         }]});
         assert!(!differs(&candidate, &reference));
         assert_eq!(discrepancy_signature(&candidate, &reference), None);
+        let mut wrong_phase_value = candidate.clone();
+        wrong_phase_value["transactions"][0]["phases"][3]["probes"][0]["value"] = json!([98]);
+        assert!(
+            differs(&wrong_phase_value, &reference),
+            "a probe value mismatch at one boundary must remain visible"
+        );
         let stopped = json!({"load":"accept","reason":"","transactions":[{
             "returns":[1,1,1,1,1,1,0],"logs":[]
         }]});

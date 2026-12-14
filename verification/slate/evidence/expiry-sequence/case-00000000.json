@@ -798,11 +798,11 @@
     "reason": "",
     "transactions": [
       {
-        "audit": "{\"transaction\":{\"client_ip\":\"192.0.2.51\",\"client_port\":12345,\"host_ip\":\"127.0.0.1\",\"host_port\":80,\"is_interrupted\":false,\"request\":{\"hostname\":\"127.0.0.1\",\"http_version\":\"1.1\",\"method\":\"GET\",\"uri\":\"/seed\"},\"response\":{\"http_code\":200},\"server_id\":\"a092ed09feaf5b6ed450f137a1f0dccbbe0424db\",\"unique_id\":\"179721491441.91827\"}}",
+        "audit": "{\"transaction\":{\"client_ip\":\"192.0.2.51\",\"client_port\":12345,\"host_ip\":\"127.0.0.1\",\"host_port\":80,\"is_interrupted\":false,\"request\":{\"hostname\":\"127.0.0.1\",\"http_version\":\"1.1\",\"method\":\"GET\",\"uri\":\"/seed\"},\"response\":{\"http_code\":200},\"server_id\":\"198df6aef7ca9b1622553e52784218d1f7638f78\",\"unique_id\":\"179721547160.62143\"}}",
         "logs": [
           {
             "disruptive": false,
-            "message": "ModSecurity: Warning. Matched \"Operator `StrEq' with parameter `alive' against variable `IP:192.0.2.51::::views' (Value: `alive' ) [file \"<<reference missing or not informed>>\"] [line \"4\"] [id \"103\"] [rev \"\"] [msg \"before present\"] [data \"\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"127.0.0.1\"] [uri \"/seed\"] [unique_id \"179721491441.918267\"] [ref \"\"]",
+            "message": "ModSecurity: Warning. Matched \"Operator `StrEq' with parameter `alive' against variable `IP:192.0.2.51::::views' (Value: `alive' ) [file \"<<reference missing or not informed>>\"] [line \"4\"] [id \"103\"] [rev \"\"] [msg \"before present\"] [data \"\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"127.0.0.1\"] [uri \"/seed\"] [unique_id \"179721547160.621430\"] [ref \"\"]",
             "phase": 1,
             "rule_id": 103
           }
@@ -892,11 +892,11 @@
         ]
       },
       {
-        "audit": "{\"transaction\":{\"client_ip\":\"192.0.2.51\",\"client_port\":12345,\"host_ip\":\"127.0.0.1\",\"host_port\":80,\"is_interrupted\":false,\"request\":{\"hostname\":\"127.0.0.1\",\"http_version\":\"1.1\",\"method\":\"GET\",\"uri\":\"/arm\"},\"response\":{\"http_code\":200},\"server_id\":\"a092ed09feaf5b6ed450f137a1f0dccbbe0424db\",\"unique_id\":\"179721491467.53992\"}}",
+        "audit": "{\"transaction\":{\"client_ip\":\"192.0.2.51\",\"client_port\":12345,\"host_ip\":\"127.0.0.1\",\"host_port\":80,\"is_interrupted\":false,\"request\":{\"hostname\":\"127.0.0.1\",\"http_version\":\"1.1\",\"method\":\"GET\",\"uri\":\"/arm\"},\"response\":{\"http_code\":200},\"server_id\":\"198df6aef7ca9b1622553e52784218d1f7638f78\",\"unique_id\":\"179721547170.7116\"}}",
         "logs": [
           {
             "disruptive": false,
-            "message": "ModSecurity: Warning. Matched \"Operator `StrEq' with parameter `alive' against variable `IP:192.0.2.51::::views' (Value: `alive' ) [file \"<<reference missing or not informed>>\"] [line \"4\"] [id \"103\"] [rev \"\"] [msg \"before present\"] [data \"\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"127.0.0.1\"] [uri \"/arm\"] [unique_id \"179721491467.539916\"] [ref \"\"]",
+            "message": "ModSecurity: Warning. Matched \"Operator `StrEq' with parameter `alive' against variable `IP:192.0.2.51::::views' (Value: `alive' ) [file \"<<reference missing or not informed>>\"] [line \"4\"] [id \"103\"] [rev \"\"] [msg \"before present\"] [data \"\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"127.0.0.1\"] [uri \"/arm\"] [unique_id \"179721547170.711619\"] [ref \"\"]",
             "phase": 1,
             "rule_id": 103
           }
@@ -986,11 +986,11 @@
         ]
       },
       {
-        "audit": "{\"transaction\":{\"client_ip\":\"192.0.2.51\",\"client_port\":12345,\"host_ip\":\"127.0.0.1\",\"host_port\":80,\"is_interrupted\":false,\"request\":{\"hostname\":\"127.0.0.1\",\"http_version\":\"1.1\",\"method\":\"GET\",\"uri\":\"/before\"},\"response\":{\"http_code\":200},\"server_id\":\"a092ed09feaf5b6ed450f137a1f0dccbbe0424db\",\"unique_id\":\"179721491490.70535\"}}",
+        "audit": "{\"transaction\":{\"client_ip\":\"192.0.2.51\",\"client_port\":12345,\"host_ip\":\"127.0.0.1\",\"host_port\":80,\"is_interrupted\":false,\"request\":{\"hostname\":\"127.0.0.1\",\"http_version\":\"1.1\",\"method\":\"GET\",\"uri\":\"/before\"},\"response\":{\"http_code\":200},\"server_id\":\"198df6aef7ca9b1622553e52784218d1f7638f78\",\"unique_id\":\"179721547158.63876\"}}",
         "logs": [
           {
             "disruptive": false,
-            "message": "ModSecurity: Warning. Matched \"Operator `StrEq' with parameter `alive' against variable `IP:192.0.2.51::::views' (Value: `alive' ) [file \"<<reference missing or not informed>>\"] [line \"4\"] [id \"103\"] [rev \"\"] [msg \"before present\"] [data \"\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"127.0.0.1\"] [uri \"/before\"] [unique_id \"179721491490.705352\"] [ref \"\"]",
+            "message": "ModSecurity: Warning. Matched \"Operator `StrEq' with parameter `alive' against variable `IP:192.0.2.51::::views' (Value: `alive' ) [file \"<<reference missing or not informed>>\"] [line \"4\"] [id \"103\"] [rev \"\"] [msg \"before present\"] [data \"\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"127.0.0.1\"] [uri \"/before\"] [unique_id \"179721547158.638740\"] [ref \"\"]",
             "phase": 1,
             "rule_id": 103
           }
@@ -1080,11 +1080,11 @@
         ]
       },
       {
-        "audit": "{\"transaction\":{\"client_ip\":\"192.0.2.51\",\"client_port\":12345,\"host_ip\":\"127.0.0.1\",\"host_port\":80,\"is_interrupted\":false,\"request\":{\"hostname\":\"127.0.0.1\",\"http_version\":\"1.1\",\"method\":\"GET\",\"uri\":\"/after\"},\"response\":{\"http_code\":200},\"server_id\":\"a092ed09feaf5b6ed450f137a1f0dccbbe0424db\",\"unique_id\":\"179721491650.63266\"}}",
+        "audit": "{\"transaction\":{\"client_ip\":\"192.0.2.51\",\"client_port\":12345,\"host_ip\":\"127.0.0.1\",\"host_port\":80,\"is_interrupted\":false,\"request\":{\"hostname\":\"127.0.0.1\",\"http_version\":\"1.1\",\"method\":\"GET\",\"uri\":\"/after\"},\"response\":{\"http_code\":200},\"server_id\":\"198df6aef7ca9b1622553e52784218d1f7638f78\",\"unique_id\":\"179721547464.9397\"}}",
         "logs": [
           {
             "disruptive": false,
-            "message": "ModSecurity: Warning. Matched \"Operator `Eq' with parameter `0' against variable `IP:views' (Value: `0' ) [file \"<<reference missing or not informed>>\"] [line \"5\"] [id \"104\"] [rev \"\"] [msg \"after absent\"] [data \"\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"127.0.0.1\"] [uri \"/after\"] [unique_id \"179721491650.632678\"] [ref \"v4,6\"]",
+            "message": "ModSecurity: Warning. Matched \"Operator `Eq' with parameter `0' against variable `IP:views' (Value: `0' ) [file \"<<reference missing or not informed>>\"] [line \"5\"] [id \"104\"] [rev \"\"] [msg \"after absent\"] [data \"\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"127.0.0.1\"] [uri \"/after\"] [unique_id \"179721547464.939720\"] [ref \"v4,6\"]",
             "phase": 1,
             "rule_id": 104
           }
@@ -1181,11 +1181,11 @@
     "reason": "",
     "transactions": [
       {
-        "audit": "{\"transaction\":{\"client_ip\":\"192.0.2.51\",\"time_stamp\":\"Mon Dec 14 02:21:54 2026\",\"server_id\":\"a092ed09feaf5b6ed450f137a1f0dccbbe0424db\",\"client_port\":12345,\"host_ip\":\"127.0.0.1\",\"host_port\":80,\"unique_id\":\"179721491441.918267\",\"is_interrupted\":false,\"request\":{\"method\":\"GET\",\"http_version\":\"1.1\",\"hostname\":\"127.0.0.1\",\"uri\":\"/seed\"},\"response\":{\"http_code\":200}}}\n",
+        "audit": "{\"transaction\":{\"client_ip\":\"192.0.2.51\",\"time_stamp\":\"Mon Dec 14 02:31:11 2026\",\"server_id\":\"198df6aef7ca9b1622553e52784218d1f7638f78\",\"client_port\":12345,\"host_ip\":\"127.0.0.1\",\"host_port\":80,\"unique_id\":\"179721547160.621430\",\"is_interrupted\":false,\"request\":{\"method\":\"GET\",\"http_version\":\"1.1\",\"hostname\":\"127.0.0.1\",\"uri\":\"/seed\"},\"response\":{\"http_code\":200}}}\n",
         "logs": [
           {
             "disruptive": false,
-            "message": "ModSecurity: Warning. Matched \"Operator `StrEq' with parameter `alive' against variable `IP:192.0.2.51::::views' (Value: `alive' ) [file \"<<reference missing or not informed>>\"] [line \"4\"] [id \"103\"] [rev \"\"] [msg \"before present\"] [data \"\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"127.0.0.1\"] [uri \"/seed\"] [unique_id \"179721491441.918267\"] [ref \"\"]",
+            "message": "ModSecurity: Warning. Matched \"Operator `StrEq' with parameter `alive' against variable `IP:192.0.2.51::::views' (Value: `alive' ) [file \"<<reference missing or not informed>>\"] [line \"4\"] [id \"103\"] [rev \"\"] [msg \"before present\"] [data \"\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"127.0.0.1\"] [uri \"/seed\"] [unique_id \"179721547160.621430\"] [ref \"\"]",
             "phase": 1,
             "rule_id": 103
           }
@@ -1275,11 +1275,11 @@
         ]
       },
       {
-        "audit": "{\"transaction\":{\"client_ip\":\"192.0.2.51\",\"time_stamp\":\"Mon Dec 14 02:21:54 2026\",\"server_id\":\"a092ed09feaf5b6ed450f137a1f0dccbbe0424db\",\"client_port\":12345,\"host_ip\":\"127.0.0.1\",\"host_port\":80,\"unique_id\":\"179721491467.539916\",\"is_interrupted\":false,\"request\":{\"method\":\"GET\",\"http_version\":\"1.1\",\"hostname\":\"127.0.0.1\",\"uri\":\"/arm\"},\"response\":{\"http_code\":200}}}\n",
+        "audit": "{\"transaction\":{\"client_ip\":\"192.0.2.51\",\"time_stamp\":\"Mon Dec 14 02:31:11 2026\",\"server_id\":\"198df6aef7ca9b1622553e52784218d1f7638f78\",\"client_port\":12345,\"host_ip\":\"127.0.0.1\",\"host_port\":80,\"unique_id\":\"179721547170.711619\",\"is_interrupted\":false,\"request\":{\"method\":\"GET\",\"http_version\":\"1.1\",\"hostname\":\"127.0.0.1\",\"uri\":\"/arm\"},\"response\":{\"http_code\":200}}}\n",
         "logs": [
           {
             "disruptive": false,
-            "message": "ModSecurity: Warning. Matched \"Operator `StrEq' with parameter `alive' against variable `IP:192.0.2.51::::views' (Value: `alive' ) [file \"<<reference missing or not informed>>\"] [line \"4\"] [id \"103\"] [rev \"\"] [msg \"before present\"] [data \"\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"127.0.0.1\"] [uri \"/arm\"] [unique_id \"179721491467.539916\"] [ref \"\"]",
+            "message": "ModSecurity: Warning. Matched \"Operator `StrEq' with parameter `alive' against variable `IP:192.0.2.51::::views' (Value: `alive' ) [file \"<<reference missing or not informed>>\"] [line \"4\"] [id \"103\"] [rev \"\"] [msg \"before present\"] [data \"\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"127.0.0.1\"] [uri \"/arm\"] [unique_id \"179721547170.711619\"] [ref \"\"]",
             "phase": 1,
             "rule_id": 103
           }
@@ -1369,11 +1369,11 @@
         ]
       },
       {
-        "audit": "{\"transaction\":{\"client_ip\":\"192.0.2.51\",\"time_stamp\":\"Mon Dec 14 02:21:54 2026\",\"server_id\":\"a092ed09feaf5b6ed450f137a1f0dccbbe0424db\",\"client_port\":12345,\"host_ip\":\"127.0.0.1\",\"host_port\":80,\"unique_id\":\"179721491490.705352\",\"is_interrupted\":false,\"request\":{\"method\":\"GET\",\"http_version\":\"1.1\",\"hostname\":\"127.0.0.1\",\"uri\":\"/before\"},\"response\":{\"http_code\":200}}}\n",
+        "audit": "{\"transaction\":{\"client_ip\":\"192.0.2.51\",\"time_stamp\":\"Mon Dec 14 02:31:11 2026\",\"server_id\":\"198df6aef7ca9b1622553e52784218d1f7638f78\",\"client_port\":12345,\"host_ip\":\"127.0.0.1\",\"host_port\":80,\"unique_id\":\"179721547158.638740\",\"is_interrupted\":false,\"request\":{\"method\":\"GET\",\"http_version\":\"1.1\",\"hostname\":\"127.0.0.1\",\"uri\":\"/before\"},\"response\":{\"http_code\":200}}}\n",
         "logs": [
           {
             "disruptive": false,
-            "message": "ModSecurity: Warning. Matched \"Operator `StrEq' with parameter `alive' against variable `IP:192.0.2.51::::views' (Value: `alive' ) [file \"<<reference missing or not informed>>\"] [line \"4\"] [id \"103\"] [rev \"\"] [msg \"before present\"] [data \"\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"127.0.0.1\"] [uri \"/before\"] [unique_id \"179721491490.705352\"] [ref \"\"]",
+            "message": "ModSecurity: Warning. Matched \"Operator `StrEq' with parameter `alive' against variable `IP:192.0.2.51::::views' (Value: `alive' ) [file \"<<reference missing or not informed>>\"] [line \"4\"] [id \"103\"] [rev \"\"] [msg \"before present\"] [data \"\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"127.0.0.1\"] [uri \"/before\"] [unique_id \"179721547158.638740\"] [ref \"\"]",
             "phase": 1,
             "rule_id": 103
           }
@@ -1463,11 +1463,11 @@
         ]
       },
       {
-        "audit": "{\"transaction\":{\"client_ip\":\"192.0.2.51\",\"time_stamp\":\"Mon Dec 14 02:21:56 2026\",\"server_id\":\"a092ed09feaf5b6ed450f137a1f0dccbbe0424db\",\"client_port\":12345,\"host_ip\":\"127.0.0.1\",\"host_port\":80,\"unique_id\":\"179721491650.632678\",\"is_interrupted\":false,\"request\":{\"method\":\"GET\",\"http_version\":\"1.1\",\"hostname\":\"127.0.0.1\",\"uri\":\"/after\"},\"response\":{\"http_code\":200}}}\n",
+        "audit": "{\"transaction\":{\"client_ip\":\"192.0.2.51\",\"time_stamp\":\"Mon Dec 14 02:31:14 2026\",\"server_id\":\"198df6aef7ca9b1622553e52784218d1f7638f78\",\"client_port\":12345,\"host_ip\":\"127.0.0.1\",\"host_port\":80,\"unique_id\":\"179721547464.939720\",\"is_interrupted\":false,\"request\":{\"method\":\"GET\",\"http_version\":\"1.1\",\"hostname\":\"127.0.0.1\",\"uri\":\"/after\"},\"response\":{\"http_code\":200}}}\n",
         "logs": [
           {
             "disruptive": false,
-            "message": "ModSecurity: Warning. Matched \"Operator `Eq' with parameter `0' against variable `IP:views' (Value: `0' ) [file \"<<reference missing or not informed>>\"] [line \"5\"] [id \"104\"] [rev \"\"] [msg \"after absent\"] [data \"\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"127.0.0.1\"] [uri \"/after\"] [unique_id \"179721491650.632678\"] [ref \"v4,6\"]",
+            "message": "ModSecurity: Warning. Matched \"Operator `Eq' with parameter `0' against variable `IP:views' (Value: `0' ) [file \"<<reference missing or not informed>>\"] [line \"5\"] [id \"104\"] [rev \"\"] [msg \"after absent\"] [data \"\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"127.0.0.1\"] [uri \"/after\"] [unique_id \"179721547464.939720\"] [ref \"v4,6\"]",
             "phase": 1,
             "rule_id": 104
           }
