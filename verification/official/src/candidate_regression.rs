@@ -4,6 +4,7 @@ use modsec::{
     Engine,
     compile::ir::Phase,
     input::{Header, RequestInput, ResponseInput, TransactionInput},
+    runtime::Intervention,
 };
 use serde_json::{Value, json};
 use std::io::{self, BufRead};
@@ -107,7 +108,16 @@ fn run_transaction(
         transaction
             .process_phase(phase)
             .map_err(|error| error.to_string())?;
-        let intervention = transaction.take_intervention().is_some();
+        let intervention = transaction
+            .take_intervention()
+            .map(|intervention| match intervention {
+                Intervention::Deny(status) => json!({"type":"deny","status":status}),
+                Intervention::Redirect(target) => json!({
+                    "type":"redirect",
+                    "target_bytes":target,
+                    "target_display":String::from_utf8_lossy(&target)
+                }),
+            });
         let all_logs: Vec<Value> = transaction
             .state()
             .server_logs()
@@ -124,9 +134,10 @@ fn run_transaction(
         stages.push(json!({
             "stage": format!("{phase:?}"),
             "intervention": intervention,
+            "status": transaction.state().status,
             "server_logs": server_logs
         }));
-        if intervention {
+        if intervention.is_some() {
             break;
         }
     }
