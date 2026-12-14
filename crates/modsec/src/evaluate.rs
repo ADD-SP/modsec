@@ -117,16 +117,6 @@ pub(super) fn request_headers(
                 }
                 if matches!(operator, MethodOperator::Phrase(_)) {
                     crate::operators::negate(any, *negated)
-                } else if let MethodOperator::Regex {
-                    negated: op_negated,
-                    ..
-                } = operator
-                {
-                    if *op_negated {
-                        crate::operators::negate(any, *op_negated)
-                    } else {
-                        any
-                    }
                 } else if matches!(operator, MethodOperator::UnconditionalMatch) && !has_candidate {
                     false
                 } else {
