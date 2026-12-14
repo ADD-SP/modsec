@@ -78,15 +78,22 @@ pub struct Namespace {
     pub uri: String,
 }
 
-/// An owned parsed XML body. It can be moved between threads but is not shared.
+/// An owned parsed XML body, confined to the thread where it was created.
+///
+/// Independent bodies may be parsed, queried, and dropped concurrently on
+/// separate threads. A body itself must not be transferred between threads:
+/// libxml2 does not provide a documented guarantee that parsed documents can
+/// be migrated safely between threads.
+///
+/// ```compile_fail
+/// use modsec::xml_body::XmlBody;
+/// let body = XmlBody::parse(b"<root/>").unwrap();
+/// std::thread::spawn(move || drop(body));
+/// ```
 pub struct XmlBody {
     doc: NonNull<XmlDoc>,
     _not_sync: PhantomData<std::cell::Cell<()>>,
 }
-
-// SAFETY: A document is exclusively owned, never concurrently accessed, and
-// libxml2 documents may be transferred between threads after construction.
-unsafe impl Send for XmlBody {}
 
 impl XmlBody {
     /// Parse arbitrary XML body bytes without network or filesystem entity access.
@@ -260,11 +267,18 @@ mod tests {
     }
 
     #[test]
-    fn document_can_transfer_between_threads() {
-        let doc = XmlBody::parse(b"<root><v>threaded</v></root>").unwrap();
-        let values = std::thread::spawn(move || doc.select("//v", &[]).unwrap())
-            .join()
-            .unwrap();
-        assert_eq!(values, ["threaded"]);
+    fn independent_documents_can_be_used_concurrently() {
+        let workers: Vec<_> = (0..4)
+            .map(|index| {
+                std::thread::spawn(move || {
+                    let xml = format!("<root><v>{index}</v></root>");
+                    let doc = XmlBody::parse(xml.as_bytes()).unwrap();
+                    doc.select("//v", &[]).unwrap()
+                })
+            })
+            .collect();
+        for (index, worker) in workers.into_iter().enumerate() {
+            assert_eq!(worker.join().unwrap(), [index.to_string()]);
+        }
     }
 }

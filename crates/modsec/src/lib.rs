@@ -160,6 +160,15 @@ mod integration_tests {
     use super::*;
 
     #[test]
+    fn public_core_types_keep_the_documented_thread_contract() {
+        fn send_sync<T: Send + Sync>() {}
+        fn send<T: Send>() {}
+        send_sync::<Engine>();
+        send_sync::<compile::ir::Ruleset>();
+        send::<Transaction<'static, 'static>>();
+    }
+
+    #[test]
     fn public_compile_rejects_unknown_symbols_before_lowering() {
         let error = match Engine::compile_source(
             7,
