@@ -36,8 +36,7 @@ its token-slice interface and inline semantic actions keep this deliberately
 small bootstrap parser compact and avoid a separate parser build script.
 LALRPOP remains viable if ambiguity or diagnostics justify migration; no
 performance superiority is claimed. Neither generator implies broad SecLang
-support. No project-written unsafe or FFI is used. The upstream `sha1` crate may
-use unsafe Rust internally; this project calls only its safe Rust API.
+support. No project-written unsafe or FFI is used.
 
 ## Dependencies and verification
 
@@ -61,12 +60,28 @@ Verification commands: `cargo test --workspace --locked`,
 
 ## Current limitations
 
-The public byte-transformation component is independently callable, not yet wired into SecLang rule parsing/evaluation. It currently supports `t:none`,
-`lowercase`, `trim`, `removeWhitespace`, `removeNulls`, `urlDecode`,
-`urlDecodeUni` (default US-ASCII mapping), `hexEncode`, a selected set of
-HTML named/numeric entities, and common JavaScript escapes. It applies
-transforms in order, preserves malformed escapes, and borrows unchanged input. Inputs and outputs are bytes, not necessarily UTF-8. `hexEncode` returns exact lowercase hexadecimal ASCII bytes without a prefix. `t:sha1` produces only the raw 20-byte digest; apply `hexEncode` separately for textual hex. The `sha1` crate is a production dependency solely to reproduce this legacy ModSecurity transformation, not a recommendation for security-sensitive cryptography. The rule parser/evaluator does not yet execute transformations.
-No URI/header/body variables, chains, general operators, actions, persistence, audit logging, or later phases are implemented. The
+### Borrowed HTTP fields / 借用的 HTTP 字段
+
+`Request` accepts request method/target, protocol bytes, headers and body by
+borrow. Optional response protocol, status, headers and body are attached
+separately with `with_response_*`; the transaction exposes corresponding
+read-only accessors. Supplied byte slices and header order are retained without
+UTF-8 decoding or copying. `None` means a value was not supplied; an empty
+slice is a supplied empty value. The API does not parse HTTP messages, infer
+protocol/status, or validate status codes/header syntax: the host supplies
+already-separated fields. Transactions are `Send` and may carry non-`'static`
+borrows to a scoped worker thread, provided those borrows remain valid.
+
+`Request` 以借用方式接收请求方法、目标、协议字节、请求头和请求体。
+响应协议、状态码、响应头及响应体通过独立的 `with_response_*` 方法设置，
+事务提供对应的只读访问器。字节切片和请求头顺序保持原样，不进行 UTF-8
+解码或复制。`None` 表示未提供，空切片表示已提供的空值。此 API 不解析
+HTTP 报文、不推断协议或状态码，也不校验状态码或请求头语法；宿主须提供
+已分离的字段。`Transaction` 可安全地发送到作用域线程，并可携带非 `'static`
+借用，前提是被借用数据在事务使用期间持续有效。
+
+No URI/header/body variables, chains, transformations, general operators,
+actions, persistence, audit logging, or later phases are implemented. The
 parser handles this narrow subset and reports unsupported syntax with a line
 number. No ModSecurity compatibility claim beyond the tested subset is made.
 
@@ -94,8 +109,7 @@ b"/example"))` 在事务生命周期内借用请求字节；`process_request_hea
 选择 Logos 是因为它可在编译期生成 lexer 并保留借用的源码跨度。与 LALRPOP 0.23.2
 相比，PEG 的 token-slice 接口及内嵌语义动作更适合当前刻意保持精简的引导解析器，
 无需额外 parser 构建脚本。若歧义或诊断需求证明有必要，仍可重新评估 LALRPOP；不声称
-性能优越。生成器不代表支持完整 SecLang。项目未自写 unsafe 或 FFI。上游
-`sha1` crate 内部可能使用 unsafe Rust；本项目仅调用其安全 Rust API。
+性能优越。生成器不代表支持完整 SecLang。项目未自写 unsafe 或 FFI。
 
 ### 依赖与验证
 
@@ -114,14 +128,6 @@ Apache-2.0、MIT、Unicode-3.0，拒绝重复版本及通配符依赖，并仅�
 
 ### 当前限制
 
-公开字节转换组件可独立调用，尚未接入 SecLang 规则解析/求值。目前支持
-`t:none`、`lowercase`、`trim`、`removeWhitespace`、
-`removeNulls`、`urlDecode`、默认 US-ASCII 映射的 `urlDecodeUni`、`hexEncode`、
-部分 HTML 命名/数字实体及常见 JavaScript 转义。转换按顺序执行，保留格式错误的转义，
-且输入未改变时借用原字节。输入输出是字节序列，不保证 UTF-8；`hexEncode`
-返回不带前缀的小写十六进制 ASCII 字节。`t:sha1` 仅输出原始 20 字节摘要，需文本
-十六进制时另行应用 `hexEncode`。`sha1` crate 是仅为兼容这一 ModSecurity 遗留转换而
-引入的生产依赖，并非安全敏感密码学用途的建议。SecLang 规则解析器/求值器尚不执行转换。
-尚未实现 URI/请求头/请求体变量、规则链、通用操作符、其他动作、持久化、
+尚未实现 URI/请求头/请求体变量、规则链、转换、通用操作符、其他动作、持久化、
 审计日志或后续阶段。解析器仅覆盖上述子集，遇到不支持语法会报告行号。除已测试
 子集外，不声称兼容 ModSecurity。
