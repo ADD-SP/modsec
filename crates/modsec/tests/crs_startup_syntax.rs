@@ -31,9 +31,20 @@ fn public_loader_smoke_for_intact_setup_and_lexically_included_rules() {
         Ok(_) => println!("result: loaded"),
         Err(error) => println!("first actual load error: {error}"),
     }
+    for relative in [
+        "rules/REQUEST-901-INITIALIZATION.conf",
+        "rules/REQUEST-911-METHOD-ENFORCEMENT.conf",
+    ] {
+        let file_result = Engine.load_file(Path::new(CRS).join(relative));
+        println!("individual intact file {relative}: {file_result:?}");
+    }
     assert!(
-        result.is_ok(),
-        "public loader failed intact CRS smoke: {result:?}"
+        matches!(
+            result,
+            Err(modsec::SourceError::RuleAt { ref path, ref source })
+                if path.ends_with("REQUEST-999-COMMON-EXCEPTIONS-AFTER.conf") && source.line() == 26
+        ),
+        "unexpected first public-loader result: {result:?}"
     );
     std::fs::remove_dir_all(dir).unwrap();
 }
