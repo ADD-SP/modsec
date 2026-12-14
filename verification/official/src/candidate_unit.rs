@@ -41,8 +41,9 @@ fn run(row: &Value) -> Value {
         Some("operator") => match predicate::parse(name, param) {
             Ok(Some(predicate)) => {
                 let result = predicate::evaluate(&predicate, &bytes);
-                let captured = result.offset.zip(result.length).map(|(start, len)| bytes[start..start + len].to_vec());
-                (Some(result.matched), captured, Vec::<String>::new(), result.offset.is_some())
+                let captured = result.offset.zip(result.length).and_then(|(start, len)| bytes.get(start..start.checked_add(len)?).map(<[u8]>::to_vec));
+                let capture_supported = result.offset.is_some() && captured.is_some();
+                (Some(result.matched), captured, Vec::<String>::new(), capture_supported)
             }
             Ok(None) => (None, None, vec!["operator not implemented by candidate unit API".into()], false),
             Err(error) => (None, None, vec![error.to_string()], false),
