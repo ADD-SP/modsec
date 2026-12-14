@@ -37,6 +37,14 @@ pub enum Transformation {
     HtmlEntityDecode,
     /// Decode JavaScript backslash escapes, preserving malformed sequences.
     JsDecode,
+    /// Collapse ordinary dot segments and repeated separators in a path.
+    NormalizePath,
+    /// As `NormalizePath`, also treating backslashes as Windows separators.
+    NormalizePathWin,
+    /// Decode standard Base64; malformed input is preserved unchanged.
+    Base64Decode,
+    /// Replace the input with its decimal byte length in ASCII.
+    Length,
 }
 
 /// Apply a transformation list to bytes, preserving an input borrow when possible.
@@ -73,9 +81,112 @@ pub fn apply_transformations<'a>(
             Transformation::Sha1 => sha1(value),
             Transformation::HtmlEntityDecode => html_entity_decode(value),
             Transformation::JsDecode => js_decode(value),
+            Transformation::NormalizePath => normalize_path(value, false),
+            Transformation::NormalizePathWin => normalize_path(value, true),
+            Transformation::Base64Decode => base64_decode(value),
+            Transformation::Length => Cow::Owned(value.len().to_string().into_bytes()),
         };
     }
     value
+}
+
+fn normalize_path(value: Cow<'_, [u8]>, win: bool) -> Cow<'_, [u8]> {
+    let input = value.as_ref();
+    if input.is_empty() {
+        return value;
+    }
+    let separator = |b: u8| b == b'/' || (win && b == b'\\');
+    let absolute = separator(input[0]);
+    let trailing = separator(*input.last().unwrap_or(&0));
+    let mut segments: Vec<&[u8]> = Vec::new();
+    let mut hit_root = false;
+    let mut start = 0;
+    for i in 0..=input.len() {
+        if i == input.len() || separator(input[i]) {
+            let part = &input[start..i];
+            if part == b"." {
+            } else if part == b".." {
+                if absolute {
+                    if !segments.is_empty() {
+                        segments.pop();
+                    }
+                } else if !hit_root && segments.last().is_some_and(|s| *s != b"..") {
+                    segments.pop();
+                    if segments.is_empty() {
+                        hit_root = true;
+                    }
+                } else {
+                    hit_root = true;
+                    segments.push(part);
+                }
+            } else if !part.is_empty() {
+                segments.push(part);
+                hit_root = false;
+            }
+            start = i + 1;
+        }
+    }
+    let mut out = Vec::with_capacity(input.len());
+    if absolute {
+        out.push(b'/');
+    }
+    for (n, part) in segments.iter().enumerate() {
+        if n > 0 {
+            out.push(b'/');
+        }
+        out.extend_from_slice(part);
+    }
+    if trailing && !out.is_empty() && out.last() != Some(&b'/') {
+        out.push(b'/');
+    }
+    if out == input { value } else { Cow::Owned(out) }
+}
+
+fn base64_decode(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
+    let input = value.as_ref();
+    if input.is_empty() {
+        return value;
+    }
+    // v3.0.17 rejects an incomplete unpadded quartet.
+    if !input.contains(&b'=') && input.len() % 4 != 0 {
+        return value;
+    }
+    let mut output = Vec::with_capacity(input.len() * 3 / 4);
+    let mut accumulator = 0_u32;
+    let mut bits = 0_u8;
+    for (index, &byte) in input.iter().enumerate() {
+        if byte == b'=' {
+            let remaining = &input[index..];
+            if remaining.len() > 2
+                || remaining.iter().any(|b| *b != b'=')
+                || !matches!(bits, 2 | 4)
+                || (bits == 4 && remaining.len() != 2)
+                || (bits == 2 && remaining.len() != 1)
+            {
+                return value;
+            }
+            break;
+        }
+        let digit = match byte {
+            b'A'..=b'Z' => byte - b'A',
+            b'a'..=b'z' => byte - b'a' + 26,
+            b'0'..=b'9' => byte - b'0' + 52,
+            b'+' => 62,
+            b'/' => 63,
+            _ => return value,
+        };
+        accumulator = (accumulator << 6) | u32::from(digit);
+        bits += 6;
+        if bits >= 8 {
+            bits -= 8;
+            output.push((accumulator >> bits) as u8);
+            accumulator &= (1 << bits) - 1;
+        }
+    }
+    if bits == 6 || accumulator != 0 {
+        return value;
+    }
+    Cow::Owned(output)
 }
 
 fn sha1(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
@@ -323,6 +434,47 @@ fn hex(byte: u8) -> Option<u8> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn path_normalization_edge_and_platform_cases() {
+        assert_eq!(
+            apply_transformations(b"", &[Transformation::NormalizePath]).as_ref(),
+            b""
+        );
+        assert_eq!(
+            apply_transformations(b"/fruit/pear/", &[Transformation::NormalizePath]).as_ref(),
+            b"/fruit/pear/"
+        );
+        assert_eq!(
+            apply_transformations(b"fruit//apple/../pear/.", &[Transformation::NormalizePath])
+                .as_ref(),
+            b"fruit/pear"
+        );
+        assert_eq!(
+            apply_transformations(
+                b"C:\\fruit\\apple\\..\\pear\\",
+                &[Transformation::NormalizePath]
+            )
+            .as_ref(),
+            b"C:\\fruit\\apple\\..\\pear\\"
+        );
+        assert_eq!(
+            apply_transformations(
+                b"C:\\fruit\\apple\\..\\pear\\",
+                &[Transformation::NormalizePathWin]
+            )
+            .as_ref(),
+            b"C:/fruit/pear/"
+        );
+        assert_eq!(
+            apply_transformations(
+                b"/fruit/./pear/",
+                &[Transformation::NormalizePath, Transformation::None]
+            )
+            .as_ref(),
+            b"/fruit/./pear/"
+        );
+    }
 
     #[test]
     fn compose_transforms_in_order_and_process_arbitrary_bytes() {

@@ -20,11 +20,15 @@ spellings are `%{REQUEST_HEADERS.<name>}`, `%{REQUEST_HEADERS:<name>}`, and
   last matching borrowed header. This is macro-specific; general
   `RequestVariables` multi-value ordering/representation is unchanged.
 - `REMOTE_ADDR` resolves from active connection context.
-- Missing header lookup and malformed/unsupported macros remain errors; they
-  are not silently changed to empty text or passed through.
-- A present empty header is an input to expansion. The native selector in the
-  evidence did not distinguish that result from missing, so no equivalence
-  claim is made.
+- An absent request header reference expands to zero bytes, including between
+  adjacent literal bytes. A present empty header also contributes zero bytes.
+  This is specific to a syntactically valid request-header reference; unknown
+  references and malformed references remain errors.
+- A present empty header is an input to expansion. In the marked-value fixture
+  recorded for #131 comment 7710402771, native v3.0.17 selected `leftright`
+  for both a missing header and a present-empty header. The corrected Engine
+  regression asserts that same observable result; this claim is limited to
+  that fixture and does not imply a blanket missing-variable fallback.
 
 Borrowing the existing context avoids duplicate request state. The
 macro-specific duplicate behavior reflects the tested pinned v3.0.17
@@ -36,10 +40,12 @@ public-API outcomes, without changing collection lookup.
 environment, synthetic public-API inputs, raw outcomes, limitations, code
 change, and regression names. Five probes cover missing, present-empty,
 alternate-case name, and duplicate values in both orders. They show later-value
-selection for tested duplicate cases and no intervention for the tested
-missing/empty selectors. They do not establish exhaustive native behavior or
-prove missing and empty expansions equal. The native harness was temporary and
-is not committed; no claim beyond these limited observations is intended.
+selection for tested duplicate cases. The initial standalone missing/empty
+selectors did not intervene, but did not test their expanded bytes. The marked-
+value #131 follow-up separately tested missing and present-empty in the same
+fixture and both selected `leftright`. Neither set of probes establishes
+exhaustive native behavior. The native harness was temporary and is not
+committed; no claim beyond these limited observations is intended.
 
 Public Engine regressions exercise SecAction/SecRule expansion, successive
 transactions, documentation-range IPv4/IPv6 addresses, case-insensitive names,

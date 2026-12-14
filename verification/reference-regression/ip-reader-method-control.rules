@@ -1,0 +1,2 @@
+SecRuleEngine On
+SecRule REQUEST_METHOD "@streq POST" "id:74201,phase:1,deny,status:421,nolog"

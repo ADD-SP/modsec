@@ -10,6 +10,7 @@ pub struct Request<'a> {
     method: &'a [u8],
     uri: &'a [u8],
     protocol: Option<&'a [u8]>,
+    request_line: Option<&'a [u8]>,
     headers: &'a [Header<'a>],
     arguments: &'a [Argument<'a>],
     query_arguments: Option<&'a [Argument<'a>]>,
@@ -32,6 +33,7 @@ impl<'a> Request<'a> {
             method,
             uri,
             protocol: None,
+            request_line: None,
             headers: &[],
             arguments: &[],
             query_arguments: None,
@@ -63,6 +65,13 @@ impl<'a> Request<'a> {
     /// Attach request protocol/version bytes without text conversion.
     pub fn with_protocol(mut self, protocol: &'a [u8]) -> Self {
         self.protocol = Some(protocol);
+        self
+    }
+
+    /// Attach the complete host-supplied request line without parsing or copying it.
+    /// Otherwise `REQUEST_LINE` is composed only when protocol is supplied.
+    pub fn with_request_line(mut self, request_line: &'a [u8]) -> Self {
+        self.request_line = Some(request_line);
         self
     }
 
@@ -204,6 +213,11 @@ impl<'a> Request<'a> {
     /// Request protocol/version bytes, or None when omitted.
     pub fn protocol(&self) -> Option<&'a [u8]> {
         self.protocol
+    }
+
+    /// The complete request line supplied by the host, if any.
+    pub fn request_line(&self) -> Option<&'a [u8]> {
+        self.request_line
     }
 
     /// Headers in caller-provided order, including duplicates.

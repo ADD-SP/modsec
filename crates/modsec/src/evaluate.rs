@@ -22,6 +22,7 @@ pub(super) fn request_headers(
     removed_rule_tags: &mut Vec<String>,
     removed_rule_ids: &mut Vec<crate::RuleIdRemoval>,
     ip_collection_key: &mut Option<String>,
+    request_body_processor: &mut String,
     collections: &CollectionStore,
 ) -> Result<(Outcome, Vec<crate::RuleMessage>), TransactionError> {
     let EvaluationStage { phase, mode } = stage;
@@ -70,6 +71,7 @@ pub(super) fn request_headers(
             RuleCondition::Marker { .. } => (false, None),
             RuleCondition::RequestVariables {
                 selectors,
+                compiled_targets,
                 operator,
                 parameter,
                 negated,
@@ -77,25 +79,68 @@ pub(super) fn request_headers(
                 // SecRule operator operands for request variables may contain
                 // transaction macros just like TX-target operands. Expand at
                 // evaluation time so preceding rules' setvar actions are visible.
-                let expanded_parameter =
-                    if matches!(operator, MethodOperator::String(_)) {
-                        Some(state.expand_operator_operand(
-                            parameter.as_bytes(),
-                            Some(request.method()),
-                        )?)
-                    } else {
-                        None
-                    };
+                let expanded_parameter = if matches!(operator, MethodOperator::String(_)) {
+                    Some(state.expand_operator_operand_with_request(
+                        parameter.as_bytes(),
+                        Some(request.method()),
+                        request,
+                    )?)
+                } else {
+                    None
+                };
                 let operator_parameter = expanded_parameter
                     .as_deref()
                     .unwrap_or(parameter.as_bytes());
                 let mut matched_context = None;
                 let mut any = false;
                 let mut has_candidate = false;
-                for selector in selectors {
-                    if let Some(values) =
-                        crate::RequestVariables::resolve(request, selector.as_bytes())
-                    {
+                let selected = compiled_targets
+                    .as_ref()
+                    .map(|targets| targets.select(request))
+                    .transpose()
+                    .map_err(|error| match error {
+                        crate::target_list::SelectionError::Regex(error) => {
+                            TransactionError::Regex(error)
+                        }
+                        _ => TransactionError::InvalidTxSelector(error.to_string()),
+                    })?;
+                for (selector_index, selector) in selectors.iter().enumerate() {
+                    if selector.is_empty() {
+                        continue;
+                    }
+                    let candidate_values = if let Some(selected) = &selected {
+                        let family = selector
+                            .split(':')
+                            .next()
+                            .unwrap_or("")
+                            .to_ascii_uppercase();
+                        if family == "ARGS" || family == "REQUEST_HEADERS" {
+                            let mut values = Vec::new();
+                            for candidate in selected
+                                .iter()
+                                .filter(|candidate| candidate.position == selector_index)
+                            {
+                                values.push(crate::variables::Value {
+                                    key: Some(candidate.name),
+                                    bytes: std::borrow::Cow::Borrowed(candidate.value),
+                                });
+                            }
+                            Some(values)
+                        } else {
+                            crate::RequestVariables::resolve_with_processor(
+                                request,
+                                selector.as_bytes(),
+                                request_body_processor,
+                            )
+                        }
+                    } else {
+                        crate::RequestVariables::resolve_with_processor(
+                            request,
+                            selector.as_bytes(),
+                            request_body_processor,
+                        )
+                    };
+                    if let Some(values) = candidate_values {
                         for value in values {
                             has_candidate = true;
                             let transformed =
@@ -160,11 +205,10 @@ pub(super) fn request_headers(
                 negated,
             } => {
                 let value = state.get_bytes(name)?;
-                let rhs = state.expand_bytes_with_request(
+                let rhs = state.expand_operator_operand_with_request(
                     parameter.as_bytes(),
-                    None,
                     Some(request.method()),
-                    Some(request),
+                    request,
                 )?;
                 match value {
                     None => (false, None),
@@ -271,22 +315,35 @@ pub(super) fn request_headers(
                 let yes = operator.evaluate(&matched.0, parameter.as_bytes());
                 (yes, Some(matched))
             }
+            RuleCondition::RequestCount {
+                selector,
+                operator,
+                parameter,
+            } => {
+                let count = crate::RequestVariables::resolve_with_processor(
+                    request,
+                    selector.as_bytes(),
+                    request_body_processor,
+                )
+                .map_or(0, |values| values.len());
+                let bytes = count.to_string().into_bytes();
+                let yes = operator.evaluate(&bytes, parameter.as_bytes());
+                (yes, Some((bytes, selector.as_bytes().to_vec())))
+            }
             RuleCondition::IpValue {
                 name,
                 operator,
                 parameter,
                 negated,
             } => {
-                let value = if let Some(key) = ip_collection_key.as_deref() {
-                    collections
-                        .get(
-                            Collection::Ip,
-                            &format!("{key}:{}", name.to_ascii_lowercase()),
-                        )
-                        .map_err(StateError::from)?
-                } else {
-                    None
-                };
+                // An unbound IP collection uses the native empty-key namespace.
+                let key = ip_collection_key.as_deref().unwrap_or("");
+                let value = collections
+                    .get(
+                        Collection::Ip,
+                        &format!("{key}:{}", name.to_ascii_lowercase()),
+                    )
+                    .map_err(StateError::from)?;
                 let matched = match value.as_deref() {
                     None => false,
                     Some(value) => match operator {
@@ -325,7 +382,10 @@ pub(super) fn request_headers(
         if !matches {
             continue;
         }
-        if rule.log {
+        // SecAction metadata without `msg` is not a host-visible RuleMessage;
+        // keep the established SecRule behavior unchanged.
+        if rule.log && (rule.message.is_some() || !matches!(rule.condition, RuleCondition::Always))
+        {
             messages.push(crate::RuleMessage {
                 rule_id: rule.id,
                 message: rule.message.clone(),
@@ -336,13 +396,14 @@ pub(super) fn request_headers(
                 audit_logging: rule.audit_logging,
             });
         }
-        // v3.0.17 executes collection initialization after variable actions in
-        // the same rule. Keep it deferred so a same-rule IP SetVar cannot see
-        // an initcol that has not yet taken effect; later rules see the key.
+        // Keep initcol deferred until the matched rule's action list finishes.
         let mut pending_ip_key = None;
         for action in &rule.actions {
             match action {
                 RuleAction::Pass => {}
+                RuleAction::RequestBodyProcessorUrlEncoded => {
+                    *request_body_processor = "URLENCODED".to_owned();
+                }
                 RuleAction::Skip { count } => skip_remaining = *count,
                 RuleAction::SkipAfter { marker } => skip_to_marker = Some(marker),
                 RuleAction::RemoveByTag { tag } => removed_rule_tags.push(tag.clone()),
@@ -352,11 +413,11 @@ pub(super) fn request_headers(
                 RuleAction::SetVar { expression } => {
                     if !tx_regex_matches.is_empty() {
                         for (matched_value, matched_name) in &tx_regex_matches {
-                            if let Some(key) = ip_collection_key.as_deref()
-                                && let Some(rest) = expression
-                                    .get(..7)
-                                    .filter(|p| p.eq_ignore_ascii_case(b"setvar:"))
-                                    .map(|_| &expression[7..])
+                            let key = ip_collection_key.as_deref().unwrap_or("");
+                            if let Some(rest) = expression
+                                .get(..7)
+                                .filter(|p| p.eq_ignore_ascii_case(b"setvar:"))
+                                .map(|_| &expression[7..])
                                 && rest
                                     .get(..3)
                                     .is_some_and(|p| p.eq_ignore_ascii_case(b"IP."))
@@ -405,62 +466,52 @@ pub(super) fn request_headers(
                             )?;
                         }
                         continue;
-                    }
-                    if let Some(key) = ip_collection_key.as_deref() {
-                        if let Some(rest) = expression
+                    } else {
+                        let key = ip_collection_key.as_deref().unwrap_or("");
+                        let ip_setvar = expression
                             .get(..7)
                             .filter(|p| p.eq_ignore_ascii_case(b"setvar:"))
                             .map(|_| &expression[7..])
-                        {
-                            if rest
-                                .get(..3)
-                                .is_some_and(|p| p.eq_ignore_ascii_case(b"IP."))
-                            {
-                                let tail = &rest[3..];
-                                let separator =
-                                    tail.iter().position(|b| *b == b'=').ok_or_else(|| {
-                                        StateError::InvalidSetVar(
-                                            String::from_utf8_lossy(expression).into_owned(),
-                                        )
-                                    })?;
-                                let (name, value) = (&tail[..separator], &tail[separator + 1..]);
-                                let name = std::str::from_utf8(name).map_err(|_| {
+                            .filter(|rest| {
+                                rest.get(..3)
+                                    .is_some_and(|p| p.eq_ignore_ascii_case(b"IP."))
+                            });
+                        if let Some(rest) = ip_setvar {
+                            let tail = &rest[3..];
+                            let separator =
+                                tail.iter().position(|b| *b == b'=').ok_or_else(|| {
                                     StateError::InvalidSetVar(
                                         String::from_utf8_lossy(expression).into_owned(),
                                     )
                                 })?;
-                                if name.is_empty()
-                                    || !name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_')
-                                {
-                                    return Err(StateError::InvalidSetVar(
-                                        String::from_utf8_lossy(expression).into_owned(),
-                                    )
-                                    .into());
-                                }
-                                let expanded = state.expand_bytes_with_context(
-                                    value,
-                                    matched
-                                        .as_ref()
-                                        .map(|(value, name)| (value.as_slice(), name.as_slice())),
-                                    Some(request.method()),
-                                )?;
-                                collections
-                                    .store_or_update(
-                                        Collection::Ip,
-                                        format!("{key}:{}", name.to_ascii_lowercase()),
-                                        expanded,
-                                    )
-                                    .map_err(StateError::from)?;
-                            } else {
-                                state.apply_setvar_bytes_with_request(
-                                    expression,
-                                    matched
-                                        .as_ref()
-                                        .map(|(value, name)| (value.as_slice(), name.as_slice())),
-                                    Some(request.method()),
-                                    Some(request),
-                                )?;
+                            let (name, operand) = (&tail[..separator], &tail[separator + 1..]);
+                            let name = std::str::from_utf8(name).map_err(|_| {
+                                StateError::InvalidSetVar(
+                                    String::from_utf8_lossy(expression).into_owned(),
+                                )
+                            })?;
+                            if name.is_empty()
+                                || !name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_')
+                            {
+                                return Err(StateError::InvalidSetVar(
+                                    String::from_utf8_lossy(expression).into_owned(),
+                                )
+                                .into());
                             }
+                            let expanded = state.expand_bytes_with_context(
+                                operand,
+                                matched
+                                    .as_ref()
+                                    .map(|(value, name)| (value.as_slice(), name.as_slice())),
+                                Some(request.method()),
+                            )?;
+                            collections
+                                .store_or_update(
+                                    Collection::Ip,
+                                    format!("{key}:{}", name.to_ascii_lowercase()),
+                                    expanded,
+                                )
+                                .map_err(StateError::from)?;
                         } else {
                             state.apply_setvar_bytes_with_request(
                                 expression,
@@ -471,18 +522,6 @@ pub(super) fn request_headers(
                                 Some(request),
                             )?;
                         }
-                    } else if !expression
-                        .get(..10)
-                        .is_some_and(|prefix| prefix.eq_ignore_ascii_case(b"setvar:IP."))
-                    {
-                        state.apply_setvar_bytes_with_request(
-                            expression,
-                            matched
-                                .as_ref()
-                                .map(|(value, name)| (value.as_slice(), name.as_slice())),
-                            Some(request.method()),
-                            Some(request),
-                        )?;
                     }
                 }
                 RuleAction::Capture => {
@@ -502,6 +541,9 @@ pub(super) fn request_headers(
                 RuleAction::InitIp { key } => pending_ip_key = Some(key.clone()),
                 RuleAction::Deny { status } => {
                     if mode == RuleEngineMode::On {
+                        if let Some(key) = pending_ip_key.take() {
+                            *ip_collection_key = Some(key);
+                        }
                         return Ok((
                             Outcome::Deny {
                                 status: *status,
@@ -535,6 +577,7 @@ mod tests {
             Rule {
                 condition: RuleCondition::RequestVariables {
                     selectors: vec!["REQUEST_METHOD".into()],
+                    compiled_targets: None,
                     operator: MethodOperator::String(crate::operators::StringOperator::Streq),
                     parameter: "PUT".into(),
                     negated: false,
@@ -554,6 +597,7 @@ mod tests {
             Rule {
                 condition: RuleCondition::RequestVariables {
                     selectors: vec!["REQUEST_METHOD".into()],
+                    compiled_targets: None,
                     operator: MethodOperator::String(crate::operators::StringOperator::Streq),
                     parameter: "POST".into(),
                     negated: false,
@@ -573,6 +617,7 @@ mod tests {
             Rule {
                 condition: RuleCondition::RequestVariables {
                     selectors: vec!["REQUEST_METHOD".into()],
+                    compiled_targets: None,
                     operator: MethodOperator::String(crate::operators::StringOperator::Streq),
                     parameter: "POST".into(),
                     negated: false,
@@ -602,6 +647,7 @@ mod tests {
                 &mut Vec::new(),
                 &mut Vec::new(),
                 &mut None,
+                &mut String::new(),
                 &empty_store()
             )
             .unwrap()
@@ -623,6 +669,7 @@ mod tests {
                 &mut Vec::new(),
                 &mut Vec::new(),
                 &mut None,
+                &mut String::new(),
                 &empty_store()
             )
             .unwrap()
@@ -641,6 +688,7 @@ mod tests {
                 &mut Vec::new(),
                 &mut Vec::new(),
                 &mut None,
+                &mut String::new(),
                 &empty_store()
             )
             .unwrap()
@@ -654,6 +702,7 @@ mod tests {
         let make = |id, actions| Rule {
             condition: RuleCondition::RequestVariables {
                 selectors: vec!["REQUEST_METHOD".into()],
+                compiled_targets: None,
                 operator: MethodOperator::String(crate::operators::StringOperator::Streq),
                 parameter: "POST".into(),
                 negated: false,
@@ -706,6 +755,7 @@ mod tests {
                 &mut Vec::new(),
                 &mut Vec::new(),
                 &mut None,
+                &mut String::new(),
                 &empty_store()
             )
             .unwrap(),
@@ -756,6 +806,7 @@ mod tests {
                 &mut Vec::new(),
                 &mut Vec::new(),
                 &mut None,
+                &mut String::new(),
                 &empty_store()
             ),
             Err(TransactionError::State(StateError::MissingVariable(_)))

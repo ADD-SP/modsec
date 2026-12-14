@@ -33,6 +33,11 @@ pub(super) enum Statement {
         name: String,
         line: usize,
     },
+    TargetUpdate {
+        rule_id: u32,
+        targets: String,
+        line: usize,
+    },
 }
 
 /// Parse the control token's tag using the v3.0.17 scanner's REMOVE_RULE_BY alphabet.
@@ -48,16 +53,12 @@ fn ctl_remove_ids(control: &str) -> Option<crate::RuleIdRemoval> {
     if !name.eq_ignore_ascii_case("ruleRemoveById") || values.is_empty() {
         return None;
     }
-    let mut ids = Vec::new();
-    let mut ranges = Vec::new();
-    // ModSecurity's action scanner ends an unquoted action value at ASCII
-    // whitespace; a following token is parsed as another action, not an ID.
-    // Keep the public loader aligned instead of accepting a Rust-only list.
-    if values.bytes().any(|byte| byte.is_ascii_whitespace()) {
+    if values.split_ascii_whitespace().count() != 1 {
         return None;
     }
-    {
-        let value = values;
+    let mut ids = Vec::new();
+    let mut ranges = Vec::new();
+    for value in values.split_ascii_whitespace() {
         if let Some((left, right)) = value.split_once('-') {
             if right.contains('-') {
                 return None;
@@ -79,17 +80,35 @@ fn ctl_remove_ids(control: &str) -> Option<crate::RuleIdRemoval> {
     }
 }
 
+fn ctl_request_body_processor(control: &str) -> Option<RuleAction> {
+    let (name, processor) = control.split_once('=')?;
+    if !name.eq_ignore_ascii_case("requestBodyProcessor") {
+        return None;
+    }
+    processor
+        .eq_ignore_ascii_case("URLENCODED")
+        .then_some(RuleAction::RequestBodyProcessorUrlEncoded)
+}
+
 /// Validate parsed statements and compile their supported semantics.
 pub(super) fn compile(
     statements: impl IntoIterator<Item = Statement>,
 ) -> Result<(RuleEngineMode, Vec<Rule>, Vec<String>), LoadError> {
+    // Target updates are configuration directives over rules, not executable
+    // statements. Resolve them only after all rule definitions have been
+    // compiled so a positive update can refer forward as well as backward.
+    // Keep their original order (and line) for deterministic application and
+    // source-attributed diagnostics.
+    let (statements, target_updates): (Vec<_>, Vec<_>) = statements
+        .into_iter()
+        .partition(|statement| !matches!(statement, Statement::TargetUpdate { .. }));
     let mut mode = None;
     let mut rules = Vec::new();
     let mut ids = std::collections::HashSet::new();
     let mut phase_defaults: [Option<crate::defaults::DefaultAction>; 5] =
         std::array::from_fn(|_| None);
     let mut component_signatures = Vec::new();
-    for statement in statements {
+    for statement in statements.into_iter().chain(target_updates) {
         match statement {
             Statement::ComponentSignature { value } => {
                 component_signatures.push(value);
@@ -133,6 +152,125 @@ pub(super) fn compile(
                     severity: None,
                     audit_logging: None,
                 });
+            }
+            Statement::TargetUpdate {
+                rule_id,
+                targets,
+                line,
+            } => {
+                let index = rules
+                    .iter()
+                    .position(|rule| rule.id == rule_id)
+                    .ok_or_else(|| {
+                        LoadError::new(
+                            line,
+                            format!("SecRuleUpdateTargetById references unknown rule id {rule_id}"),
+                        )
+                    })?;
+                let parsed = crate::target_list::parse(&targets)
+                    .map_err(|_| LoadError::new(line, "invalid target update list"))?;
+                let mut additions = Vec::new();
+                for target in parsed {
+                    if target.excluded {
+                        return Err(LoadError::new(
+                            line,
+                            "negative SecRuleUpdateTargetById targets are not supported yet",
+                        ));
+                    }
+                    let family = target.variable.to_ascii_uppercase();
+                    let selector = target.selector;
+                    let scalar_supported = matches!(
+                        family.as_str(),
+                        "REQUEST_METHOD"
+                            | "RESPONSE_STATUS"
+                            | "RESPONSE_BODY"
+                            | "RESPONSE_HEADERS"
+                            | "RESPONSE_HEADERS_NAMES"
+                            | "RESPONSE_HEADERS_COUNT"
+                            | "UNIQUE_ID"
+                            | "REMOTE_ADDR"
+                            | "REMOTE_PORT"
+                            | "SERVER_ADDR"
+                            | "SERVER_PORT"
+                            | "REQUEST_URI"
+                            | "REQUEST_URI_RAW"
+                            | "REQUEST_URI_PATH"
+                            | "REQUEST_FILENAME"
+                            | "REQUEST_BASENAME"
+                            | "QUERY_STRING"
+                            | "REQUEST_HEADERS"
+                            | "REQUEST_HEADERS_NAMES"
+                            | "REQUEST_HEADERS_COUNT"
+                            | "REQUEST_COOKIES"
+                            | "REQUEST_COOKIES_NAMES"
+                            | "REQUEST_COOKIES_COUNT"
+                            | "ARGS"
+                            | "ARGS_GET"
+                            | "ARGS_POST"
+                            | "ARGS_NAMES"
+                            | "ARGS_COUNT"
+                            | "ARGS_GET_NAMES"
+                            | "ARGS_POST_NAMES"
+                            | "ARGS_GET_COUNT"
+                            | "ARGS_POST_COUNT"
+                    );
+                    let collection = matches!(
+                        family.as_str(),
+                        "REQUEST_HEADERS" | "REQUEST_COOKIES" | "ARGS" | "ARGS_GET" | "ARGS_POST"
+                    );
+                    let supported = if selector.is_some() {
+                        collection
+                    } else {
+                        scalar_supported
+                    };
+                    if !supported {
+                        return Err(LoadError::new(
+                            line,
+                            "unsupported variable in target update",
+                        ));
+                    }
+                    additions.push(selector.map_or_else(
+                        || target.variable.to_owned(),
+                        |s| format!("{}:{s}", target.variable),
+                    ));
+                }
+                match &mut rules[index].condition {
+                    RuleCondition::RequestVariables {
+                        selectors,
+                        compiled_targets,
+                        ..
+                    } => {
+                        if let Some(compiled) = compiled_targets {
+                            let mut collection_targets = Vec::new();
+                            let mut positions = Vec::new();
+                            for (offset, target) in additions.iter().enumerate() {
+                                let parsed = crate::target_list::parse(target)
+                                    .map_err(|e| LoadError::new(line, e.to_string()))?;
+                                for item in parsed {
+                                    if matches!(
+                                        item.variable.to_ascii_uppercase().as_str(),
+                                        "REQUEST_HEADERS" | "ARGS"
+                                    ) {
+                                        collection_targets.push(target.to_owned());
+                                        positions.push(selectors.len() + offset);
+                                    }
+                                }
+                            }
+                            if !collection_targets.is_empty() {
+                                compiled
+                                    .append_positioned(&collection_targets.join("|"), &positions)
+                                    .map_err(|e| LoadError::new(line, e.to_string()))?;
+                            }
+                        }
+                        selectors.extend(additions)
+                    }
+                    _ => {
+                        return Err(LoadError::new(
+                            line,
+                            "target update requires a request-variable rule",
+                        ));
+                    }
+                }
             }
             Statement::Action { actions, line } => {
                 let mut id = None;
@@ -179,6 +317,9 @@ pub(super) fn compile(
                         log = false;
                         audit_logging = Some(false);
                     } else if action == "msg" {
+                        if argument == Some("") {
+                            return Err(LoadError::new(line, "msg requires a non-empty value"));
+                        }
                         message = argument.map(str::to_owned);
                     } else if action == "logdata" {
                         logdata = argument.map(str::to_owned);
@@ -223,6 +364,12 @@ pub(super) fn compile(
                             compiled.push(RuleAction::RemoveByTag {
                                 tag: tag.to_owned(),
                             });
+                        } else if let Some(processor) = ctl_request_body_processor(control) {
+                            compiled.push(processor);
+                        } else if control.split_once('=').is_some_and(|(name, _)| {
+                            name.eq_ignore_ascii_case("requestBodyProcessor")
+                        }) {
+                            return Err(LoadError::new(line, "unsupported request body processor"));
                         } else {
                             return Err(LoadError::new(
                                 line,
@@ -321,6 +468,9 @@ pub(super) fn compile(
                 let tx_count = variable
                     .strip_prefix("&TX:")
                     .or_else(|| variable.strip_prefix("&tx:"));
+                let request_count = ["ARGS", "REQUEST_HEADERS"]
+                    .into_iter()
+                    .find(|family| variable.eq_ignore_ascii_case(&format!("&{family}")));
                 let tx_value = variable
                     .strip_prefix("TX:")
                     .or_else(|| variable.strip_prefix("tx:"));
@@ -518,6 +668,10 @@ pub(super) fn compile(
                                 "sha1" => crate::Transformation::Sha1,
                                 "htmlEntityDecode" => crate::Transformation::HtmlEntityDecode,
                                 "jsDecode" => crate::Transformation::JsDecode,
+                                "normalizePath" => crate::Transformation::NormalizePath,
+                                "normalizePathWin" => crate::Transformation::NormalizePathWin,
+                                "base64Decode" => crate::Transformation::Base64Decode,
+                                "length" => crate::Transformation::Length,
                                 _ => {
                                     return Err(LoadError::new(
                                         line,
@@ -564,6 +718,12 @@ pub(super) fn compile(
                             compiled_actions.push(RuleAction::RemoveByTag {
                                 tag: tag.to_owned(),
                             });
+                        } else if let Some(processor) = ctl_request_body_processor(control) {
+                            compiled_actions.push(processor);
+                        } else if control.split_once('=').is_some_and(|(name, _)| {
+                            name.eq_ignore_ascii_case("requestBodyProcessor")
+                        }) {
+                            return Err(LoadError::new(line, "unsupported request body processor"));
                         } else {
                             return Err(LoadError::new(
                                 line,
@@ -581,6 +741,22 @@ pub(super) fn compile(
                         });
                     } else if action == "capture" {
                         compiled_actions.push(RuleAction::Capture);
+                    } else if action == "initcol" {
+                        let Some(key) = value.unwrap_or("").strip_prefix("ip=") else {
+                            return Err(LoadError::new(
+                                line,
+                                "only literal initcol:ip=... is supported",
+                            ));
+                        };
+                        if key.is_empty() || key.contains('%') {
+                            return Err(LoadError::new(
+                                line,
+                                "initcol IP key must be a nonempty literal",
+                            ));
+                        }
+                        compiled_actions.push(RuleAction::InitIp {
+                            key: key.to_owned(),
+                        });
                     } else {
                         return Err(LoadError::new(
                             line,
@@ -637,7 +813,21 @@ pub(super) fn compile(
                 if !(100..=599).contains(&status) {
                     return Err(LoadError::new(line, "status must be between 100 and 599"));
                 }
-                let condition = if let Some(name) = ip_value {
+                let condition = if let Some(family) = request_count {
+                    let MethodOperator::Numeric(numeric) = operator else {
+                        return Err(LoadError::new(
+                            line,
+                            "request collection count requires numeric operator",
+                        ));
+                    };
+                    RuleCondition::RequestCount {
+                        selector: family.to_owned(),
+                        operator: numeric,
+                        parameter: parameter.to_owned(),
+                    }
+                } else if variable.starts_with('&') && tx_count.is_none() {
+                    return Err(LoadError::new(line, "unsupported count target"));
+                } else if let Some(name) = ip_value {
                     if name.is_empty()
                         || !name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_')
                     {
@@ -694,13 +884,12 @@ pub(super) fn compile(
                 } else {
                     let targets = crate::target_list::parse(&variable)
                         .map_err(|_| LoadError::new(line, "invalid variable target list"))?;
-                    if targets.iter().any(|target| target.excluded) {
-                        return Err(LoadError::new(line, "target exclusions are unsupported"));
-                    }
+                    let has_exclusions = targets.iter().any(|t| t.excluded);
                     for target in &targets {
                         if matches!(
                             target.variable.to_ascii_uppercase().as_str(),
                             "REQUEST_HEADERS"
+                                | "RESPONSE_HEADERS"
                                 | "REQUEST_COOKIES"
                                 | "ARGS"
                                 | "ARGS_GET"
@@ -726,6 +915,9 @@ pub(super) fn compile(
                         let supported = matches!(
                             family.as_str(),
                             "REQUEST_METHOD"
+                                | "REQUEST_PROTOCOL"
+                                | "REQUEST_LINE"
+                                | "REQBODY_PROCESSOR"
                                 | "RESPONSE_STATUS"
                                 | "RESPONSE_BODY"
                                 | "RESPONSE_HEADERS"
@@ -740,8 +932,10 @@ pub(super) fn compile(
                                 | "REQUEST_URI_RAW"
                                 | "REQUEST_URI_PATH"
                                 | "REQUEST_FILENAME"
+                                | "REQUEST_BASENAME"
                                 | "QUERY_STRING"
                                 | "REQUEST_HEADERS"
+                                | "REQUEST_BODY"
                                 | "REQUEST_HEADERS_NAMES"
                                 | "REQUEST_HEADERS_COUNT"
                                 | "REQUEST_COOKIES"
@@ -760,6 +954,7 @@ pub(super) fn compile(
                             && matches!(
                                 family.as_str(),
                                 "REQUEST_HEADERS"
+                                    | "RESPONSE_HEADERS"
                                     | "REQUEST_COOKIES"
                                     | "ARGS"
                                     | "ARGS_GET"
@@ -771,14 +966,70 @@ pub(super) fn compile(
                     }
                     RuleCondition::RequestVariables {
                         selectors: targets
-                            .into_iter()
+                            .iter()
                             .map(|t| {
-                                t.selector.map_or_else(
-                                    || t.variable.to_owned(),
-                                    |s| format!("{}:{s}", t.variable),
-                                )
+                                // Exclusions for noncompiled scalar families must
+                                // not be treated as positive legacy selectors.
+                                // Keep an empty slot so compiled candidate positions
+                                // continue to correspond to the original target order.
+                                if !matches!(
+                                    t.variable.to_ascii_uppercase().as_str(),
+                                    "REQUEST_HEADERS" | "ARGS"
+                                ) && targets.iter().any(|excluded| {
+                                    excluded.excluded
+                                        && excluded.variable.eq_ignore_ascii_case(t.variable)
+                                }) {
+                                    String::new()
+                                } else {
+                                    t.selector.map_or_else(
+                                        || t.variable.to_owned(),
+                                        |s| format!("{}:{s}", t.variable),
+                                    )
+                                }
                             })
                             .collect(),
+                        compiled_targets: has_exclusions
+                            .then(|| {
+                                // The compiled selector operates on collection members;
+                                // retain scalar targets in the legacy resolver.
+                                let collection_targets = targets
+                                    .iter()
+                                    .enumerate()
+                                    .filter(|(_, target)| {
+                                        matches!(
+                                            target.variable.to_ascii_uppercase().as_str(),
+                                            "REQUEST_HEADERS" | "ARGS"
+                                        )
+                                    })
+                                    .map(|(_, target)| {
+                                        let prefix = if target.excluded { "!" } else { "" };
+                                        match target.selector {
+                                            Some(selector) => {
+                                                format!("{prefix}{}:{selector}", target.variable)
+                                            }
+                                            None => format!("{prefix}{}", target.variable),
+                                        }
+                                    })
+                                    .collect::<Vec<_>>();
+                                let collection_positions = targets
+                                    .iter()
+                                    .enumerate()
+                                    .filter(|(_, target)| {
+                                        matches!(
+                                            target.variable.to_ascii_uppercase().as_str(),
+                                            "REQUEST_HEADERS" | "ARGS"
+                                        )
+                                    })
+                                    .map(|(position, _)| position)
+                                    .collect::<Vec<_>>();
+                                let collection_targets = collection_targets.join("|");
+                                crate::target_list::Compiled::new_positioned(
+                                    &collection_targets,
+                                    &collection_positions,
+                                )
+                                .map_err(|e| LoadError::new(line, e.to_string()))
+                            })
+                            .transpose()?,
                         operator,
                         parameter: parameter.to_owned(),
                         negated,
