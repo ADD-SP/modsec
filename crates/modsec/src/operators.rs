@@ -51,18 +51,16 @@ pub enum NumericOperator {
 }
 
 impl NumericOperator {
-    /// Compare operands using the pinned reference's `std::stoi` behavior:
-    /// leading ASCII whitespace and a numeric prefix are accepted; failed or
-    /// out-of-range conversions become zero.
+    /// Compare using the pinned reference conversion: `@eq` uses `std::stoi`
+    /// (failed or out-of-range conversion becomes zero), while ordering
+    /// operators use `atoll` (failed conversion becomes zero).
     pub fn evaluate(self, input: &[u8], parameter: &[u8]) -> bool {
-        let left = parse_decimal(input);
-        let right = parse_decimal(parameter);
         match self {
-            Self::Eq => left == right,
-            Self::Gt => left > right,
-            Self::Ge => left >= right,
-            Self::Lt => left < right,
-            Self::Le => left <= right,
+            Self::Eq => parse_i32(input) == parse_i32(parameter),
+            Self::Gt => parse_i64(input) > parse_i64(parameter),
+            Self::Ge => parse_i64(input) >= parse_i64(parameter),
+            Self::Lt => parse_i64(input) < parse_i64(parameter),
+            Self::Le => parse_i64(input) <= parse_i64(parameter),
         }
     }
 }
@@ -72,7 +70,7 @@ pub fn negate(result: bool, negated: bool) -> bool {
     result ^ negated
 }
 
-fn parse_decimal(bytes: &[u8]) -> i32 {
+fn numeric_prefix(bytes: &[u8]) -> Option<&str> {
     let start = bytes
         .iter()
         .position(|byte| !byte.is_ascii_whitespace())
@@ -84,12 +82,26 @@ fn parse_decimal(bytes: &[u8]) -> i32 {
         .position(|byte| !byte.is_ascii_digit())
         .map_or(trimmed.len(), |offset| digit_start + offset);
     if end_digits == digit_start {
-        return 0;
+        return None;
     }
-    std::str::from_utf8(&trimmed[..end_digits])
-        .ok()
+    std::str::from_utf8(&trimmed[..end_digits]).ok()
+}
+
+fn parse_i32(bytes: &[u8]) -> i32 {
+    numeric_prefix(bytes)
         .and_then(|text| text.parse().ok())
         .unwrap_or(0)
+}
+
+fn parse_i64(bytes: &[u8]) -> i64 {
+    let Some(text) = numeric_prefix(bytes) else {
+        return 0;
+    };
+    match text.parse() {
+        Ok(number) => number,
+        Err(_) if text.starts_with('-') => i64::MIN,
+        Err(_) => i64::MAX,
+    }
 }
 
 #[cfg(test)]
@@ -128,6 +140,7 @@ mod tests {
         assert_eq!(NumericOperator::Eq.evaluate(b"n/a", b"0"), true);
         assert_eq!(NumericOperator::Eq.evaluate(b"  +1tail", b"1"), true);
         assert_eq!(NumericOperator::Eq.evaluate(b"2147483648", b"0"), true);
+        assert!(NumericOperator::Gt.evaluate(b"2147483648", b"0"));
         assert_eq!(NumericOperator::Eq.evaluate(b"1.0", b"1"), true);
     }
 }
