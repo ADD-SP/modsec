@@ -15,7 +15,7 @@ pub enum StringOperator {
     BeginsWith,
     /// Test a byte suffix (`@endsWith`).
     EndsWith,
-    /// Test membership in a whitespace-separated list (`@within`).
+    /// Search for a byte subsequence (`@within`).
     Within,
 }
 impl StringOperator {
@@ -119,7 +119,7 @@ mod tests {
     }
 
     #[test]
-    fn within_uses_whitespace_delimited_exact_members() {
+    fn within_uses_substring_semantics() {
         assert!(StringOperator::Within.evaluate(b"POST", b"GET POST\tPUT"));
         assert!(StringOperator::Within.evaluate(b"POS", b"POST"));
         assert!(StringOperator::Within.evaluate(b"", b"anything"));
@@ -127,20 +127,20 @@ mod tests {
 
     #[test]
     fn numeric_comparison_and_negation() {
-        assert_eq!(NumericOperator::Gt.evaluate(b"-2", b"-10"), true);
-        assert_eq!(NumericOperator::Eq.evaluate(b"01", b"1"), true);
-        assert_eq!(NumericOperator::Le.evaluate(b"3", b"2"), false);
+        assert!(NumericOperator::Gt.evaluate(b"-2", b"-10"));
+        assert!(NumericOperator::Eq.evaluate(b"01", b"1"));
+        assert!(!NumericOperator::Le.evaluate(b"3", b"2"));
         assert!(!negate(true, true));
         assert!(negate(false, true));
         assert!(negate(true, false));
     }
 
     #[test]
-    fn invalid_numeric_inputs_are_errors() {
-        assert_eq!(NumericOperator::Eq.evaluate(b"n/a", b"0"), true);
-        assert_eq!(NumericOperator::Eq.evaluate(b"  +1tail", b"1"), true);
-        assert_eq!(NumericOperator::Eq.evaluate(b"2147483648", b"0"), true);
+    fn numeric_conversion_uses_reference_fallbacks() {
+        assert!(NumericOperator::Eq.evaluate(b"n/a", b"0"));
+        assert!(NumericOperator::Eq.evaluate(b"  +1tail", b"1"));
+        assert!(NumericOperator::Eq.evaluate(b"2147483648", b"0"));
         assert!(NumericOperator::Gt.evaluate(b"2147483648", b"0"));
-        assert_eq!(NumericOperator::Eq.evaluate(b"1.0", b"1"), true);
+        assert!(NumericOperator::Eq.evaluate(b"1.0", b"1"));
     }
 }
