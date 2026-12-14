@@ -79,9 +79,9 @@ fn public_loader_smoke_for_intact_setup_and_lexically_included_rules() {
         matches!(
             result,
             Err(modsec::SourceError::RuleAt { ref path, ref source })
-                if path.ends_with("REQUEST-901-INITIALIZATION.conf")
-                    && source.line() == 463
-                    && source.to_string().contains("unsupported or malformed ctl action")
+                if path.ends_with("REQUEST-920-PROTOCOL-ENFORCEMENT.conf")
+                    && source.line() == 432
+                    && source.to_string().contains("unsupported operator for collection variable")
         ),
         "unexpected first public-loader result: {result:?}"
     );
