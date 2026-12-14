@@ -39,31 +39,30 @@ impl UnicodeMap {
             table[code] = byte;
         }
         let mut current = None;
-        let mut found = false;
         for token in text.split_ascii_whitespace() {
             if let Some((left, right)) = token.split_once(':') {
-                if current.is_none() || current != Some(code_page) {
+                if current != Some(code_page) {
                     continue;
+                }
+                // The reference format uses exactly four hex digits for a code
+                // point and two for its mapped byte. Reject bad entries instead
+                // of silently producing a partially initialized table.
+                if left.len() != 4 || right.len() != 2 {
+                    return Err(UnicodeMapError::Malformed(token.to_owned()));
                 }
                 let cp = u16::from_str_radix(left, 16)
                     .map_err(|_| UnicodeMapError::Malformed(token.to_owned()))?;
                 let value = u8::from_str_radix(right, 16)
                     .map_err(|_| UnicodeMapError::Malformed(token.to_owned()))?;
-                if current == Some(code_page) {
-                    table[usize::from(cp)] = value;
-                    found = true;
-                }
-            } else {
-                let Ok(page) = token.parse::<u32>() else {
-                    continue;
-                };
+                table[usize::from(cp)] = value;
+            } else if let Ok(page) = token.parse::<u32>() {
                 if current == Some(code_page) {
                     break;
                 }
                 current = Some(page);
             }
         }
-        if current != Some(code_page) && !found {
+        if current != Some(code_page) {
             return Err(UnicodeMapError::CodePageNotFound(code_page));
         }
         Ok(Self { code_page, table })
