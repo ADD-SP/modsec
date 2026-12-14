@@ -8,7 +8,7 @@ test "$(pkg-config --modversion modsecurity)" = 3.0.17
 test "$(ldd /tmp/opal-ref | awk '/libmodsecurity.so/{print $3}')" = /usr/local/lib/libmodsecurity.so.3
 python3 - <<'PY' | /tmp/opal-ref > /tmp/opal-phase-stop.jsonl
 import json
-base='SecRuleEngine On\nSecRule REQUEST_URI "@streq /deny" "id:990001,phase:{phase},deny,status:403,log"'
+base='SecRuleEngine On\nSecAuditEngine On\nSecAuditLogFormat JSON\nSecRule REQUEST_URI "@streq /deny" "id:990001,phase:{phase},deny,status:403,log,msg:\'blocked\'"'
 print(json.dumps({'rules':base.format(phase=1),'transactions':[{'uri':'/deny'}]}))
 print(json.dumps({'rules':base.format(phase=3),'transactions':[{'uri':'/deny'}]}))
 PY
@@ -30,7 +30,7 @@ PY
 OPAL_ENGINE_SOURCE=${OPAL_ENGINE_SOURCE:-/tmp/engine} ./build-candidate.sh /tmp/opal-candidate
 python3 - <<'PY' | /tmp/opal-candidate > /tmp/opal-phase-candidate.jsonl
 import json
-base='SecRuleEngine On\nSecRule REQUEST_URI "@streq /deny" "id:990001,phase:{phase},deny,status:403,log"'
+base='SecRuleEngine On\nSecAuditEngine On\nSecAuditLogFormat JSON\nSecRule REQUEST_URI "@streq /deny" "id:990001,phase:{phase},deny,status:403,log,msg:\'blocked\'"'
 for phase in (1,3): print(json.dumps({'rules':base.format(phase=phase),'transactions':[{'uri':'/deny'}]}))
 PY
 python3 - <<'PY'

@@ -72,8 +72,9 @@ fn run(v: &Value) -> Value {
             if t.intervention().is_some() && phase != Phase::Logging { interrupted=true; }
         }
         let state=t.state();
-        let logs:Vec<_>=state.logs.iter().map(|l|json!({"rule":l.rule,"message":String::from_utf8_lossy(&l.message)})).collect();
-        let intervention=match t.intervention() {Some(modsec::runtime::Intervention::Deny(s))=>json!({"kind":"deny","status":s}),Some(modsec::runtime::Intervention::Redirect(u))=>json!({"kind":"redirect","url":String::from_utf8_lossy(u)}),None=>Value::Null};
+        let logs:Vec<_>=state.logs.iter().map(|l|json!({"rule":l.id.as_deref().map(String::from_utf8_lossy).map(|s|s.into_owned()),"message":String::from_utf8_lossy(&l.message),"data":l.data.as_deref().map(String::from_utf8_lossy).map(|s|s.into_owned()),"tags":l.tags.iter().map(|x|String::from_utf8_lossy(x).into_owned()).collect::<Vec<_>>()})).collect();
+        let raw_intervention=match t.intervention() {Some(modsec::runtime::Intervention::Deny(s))=>json!({"kind":"deny","status":s}),Some(modsec::runtime::Intervention::Redirect(u))=>json!({"kind":"redirect","url":String::from_utf8_lossy(u)}),None=>Value::Null};
+        let intervention=state.status.map(|status|json!({"kind":raw_intervention["kind"],"status":status,"raw":raw_intervention})).unwrap_or(raw_intervention);
         let mut outcome=json!({"index":i,"returns":returns,"phase_ids":phase_ids,"intervention":intervention,"logs":logs,"probes":samples});
         // Preserve the engine's raw audit rendering separately from errors in
         // the audit API, so a missing/failed audit is observable independently.
