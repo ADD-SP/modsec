@@ -189,9 +189,9 @@ fn args_combined_size_matches_native_v317_uri_probe_with_host_decoded_arguments(
         for (size, rule_id) in [(7, 101), (0, 102), (3, 103)] {
             let result = run(
                 &format!("SecRule ARGS_COMBINED_SIZE \"@eq {size}\" \"id:{rule_id},phase:1,deny\""),
-                request.clone(),
+                request,
             );
-            let should_match = expected_size.map_or(false, |expected| expected == size);
+            let should_match = expected_size.is_some_and(|expected| expected == size);
             assert_eq!(
                 result,
                 if should_match {
