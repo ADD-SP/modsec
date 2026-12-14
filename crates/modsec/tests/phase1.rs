@@ -56,6 +56,34 @@ fn unimplemented_transformation_is_an_explicit_load_error() {
 }
 
 #[test]
+fn css_decode_is_available_through_public_rule_pipeline() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_URI_RAW \"@streq /fruit/pear\" \"id:253,phase:1,deny,t:cssDecode\"\n",
+            "SecRule REQUEST_URI_RAW \"@streq /color/red\" \"id:254,phase:1,deny,t:cssDecode\"\n",
+        ))
+        .unwrap();
+    let mut fruit = rules.transaction(Request::with_uri(b"GET", br"/fruit/pe\61 r"));
+    assert_eq!(
+        fruit.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 253
+        }
+    );
+    let mut color = rules.transaction(Request::with_uri(b"GET", br"/color/\72 ed"));
+    assert_eq!(
+        color.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 254
+        }
+    );
+    assert!(Engine.load("SecRuleEngine On\nSecRule REQUEST_URI \"@streq /\" \"id:255,phase:1,pass,t:cssDecod\"\n").is_err());
+}
+
+#[test]
 fn utf8_to_unicode_runs_through_public_rule_pipeline() {
     let rules = Engine.load(concat!(
         "SecRuleEngine On\n",

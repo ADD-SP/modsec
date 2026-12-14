@@ -40,6 +40,8 @@ pub enum Transformation {
     HtmlEntityDecode,
     /// Decode JavaScript backslash escapes, preserving malformed sequences.
     JsDecode,
+    /// Decode CSS hexadecimal and single-character backslash escapes.
+    CssDecode,
     /// Collapse ordinary dot segments and repeated separators in a path.
     NormalizePath,
     /// As `NormalizePath`, also treating backslashes as Windows separators.
@@ -85,6 +87,7 @@ pub fn apply_transformations<'a>(
             Transformation::Sha1 => sha1(value),
             Transformation::HtmlEntityDecode => html_entity_decode(value),
             Transformation::JsDecode => js_decode(value),
+            Transformation::CssDecode => css_decode(value),
             Transformation::NormalizePath => normalize_path(value, false),
             Transformation::NormalizePathWin => normalize_path(value, true),
             Transformation::Base64Decode => base64_decode(value),
@@ -300,6 +303,68 @@ fn html_entity_decode(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
         i += 1;
     }
     if out == bytes { value } else { Cow::Owned(out) }
+}
+
+fn css_decode(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
+    let input = value.as_ref();
+    let mut out = Vec::with_capacity(input.len());
+    let mut i = 0;
+    while i < input.len() {
+        if input[i] != b'\\' {
+            out.push(input[i]);
+            i += 1;
+            continue;
+        }
+        i += 1;
+        if i == input.len() {
+            break;
+        }
+        let start = i;
+        while i < input.len() && i - start < 6 && input[i].is_ascii_hexdigit() {
+            i += 1;
+        }
+        let count = i - start;
+        if count > 0 {
+            let byte = if count == 1 {
+                hex_digit(input[start])
+            } else {
+                (hex_digit(input[i - 2]) << 4) | hex_digit(input[i - 1])
+            };
+            let full_width = match count {
+                4 => true,
+                5 => input[start] == b'0',
+                6 => input[start] == b'0' && input[start + 1] == b'0',
+                _ => false,
+            };
+            if full_width
+                && (1..0x5f).contains(&byte)
+                && input[i - 3].eq_ignore_ascii_case(&b'f')
+                && input[i - 4].eq_ignore_ascii_case(&b'f')
+            {
+                out.push(byte + 0x20);
+            } else {
+                out.push(byte);
+            }
+            if input.get(i).is_some_and(u8::is_ascii_whitespace) {
+                i += 1;
+            }
+        } else if input[i] == b'\n' {
+            i += 1;
+        } else {
+            out.push(input[i]);
+            i += 1;
+        }
+    }
+    if out == input { value } else { Cow::Owned(out) }
+}
+
+fn hex_digit(byte: u8) -> u8 {
+    match byte {
+        b'0'..=b'9' => byte - b'0',
+        b'a'..=b'f' => byte - b'a' + 10,
+        b'A'..=b'F' => byte - b'A' + 10,
+        _ => 0,
+    }
 }
 
 fn js_decode(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
@@ -739,6 +804,59 @@ mod tests {
         assert_eq!(
             apply_transformations(b"%2521", &[Transformation::UrlDecodeUni]).as_ref(),
             b"%21"
+        );
+    }
+
+    #[test]
+    fn css_decode_handles_escapes_bytes_and_borrowing() {
+        assert_eq!(
+            apply_transformations(b"pear", &[Transformation::CssDecode]).as_ref(),
+            b"pear"
+        );
+        assert!(matches!(
+            apply_transformations(b"pear", &[Transformation::CssDecode]),
+            Cow::Borrowed(_)
+        ));
+        assert_eq!(
+            apply_transformations(br#"\a\b\f\n\r\t\v\?\'\""#, &[Transformation::CssDecode])
+                .as_ref(),
+            &[b'\n', 0x0b, 0x0f, b'n', b'r', b't', b'v', b'?', b'\'', b'"']
+        );
+        assert_eq!(
+            apply_transformations(
+                br"\1A\1 A\1234567\123456 7\1x\1 x",
+                &[Transformation::CssDecode]
+            )
+            .as_ref(),
+            b"\x1a\x01AV7V7\x01x\x01x"
+        );
+        assert_eq!(
+            apply_transformations(b"\\", &[Transformation::CssDecode]).as_ref(),
+            b""
+        );
+        assert_eq!(
+            apply_transformations(
+                &[b'\\', b'0', b'0', b'f', b'f', b'2', b'1', 0xff],
+                &[Transformation::CssDecode]
+            )
+            .as_ref(),
+            &[b'A', 0xff]
+        );
+        assert_eq!(
+            apply_transformations(
+                br"\41 Pear",
+                &[Transformation::CssDecode, Transformation::Lowercase]
+            )
+            .as_ref(),
+            b"apear"
+        );
+        assert_eq!(
+            apply_transformations(
+                br"\41 Pear",
+                &[Transformation::CssDecode, Transformation::None]
+            )
+            .as_ref(),
+            br"\41 Pear"
         );
     }
 
