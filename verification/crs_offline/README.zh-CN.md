@@ -1,5 +1,16 @@
 # 离线 CRS 回归适配器
 
+## Rust 公开 API 生命周期控制（部分）
+
+`cargo test -p modsec-unit-replay --locked` 包含通过公开 `Engine`、
+`RuleSet::transaction` 和 `process_request_headers` 执行的无害已知答案控制。
+测试只加载一次合成标签规则，按 GET/POST/GET 顺序创建事务，并断言各事务
+的结果及存储消息 ID；另有畸形规则控制，断言引擎返回带行号的加载诊断。
+这仅验证调用线路，不执行 CRS 规则，也不代表支持所提供的 CRS 配置。
+现有 Python/native fixture 适配器保持不变。fixture 到 Rust 的有序阶段桥接、
+完整可观察记录对齐，以及原样 setup 加 27 个文件的 Rust 加载配置仍未实现；
+不得将其记为通过，也不得据此推断规则接受情况。
+
 本目录定义对所提供 OWASP CRS 回归夹具的离线适配边界。不会修改夹具，也不会运行上游 FTW 客户端/服务器测试框架。`tests/regression/CRS_Tests.py` 会发送 HTTP 请求、发现 Docker 并检查服务器日志，这些机制不符合本项目禁止联网的验证约束。
 
 ## 本地阶段适配器

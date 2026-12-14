@@ -19,6 +19,8 @@ pub enum Transformation {
     Utf8ToUnicode,
     /// Remove ASCII whitespace from both ends.
     Trim,
+    /// Replace each run of ASCII whitespace with a single space byte.
+    CompressWhitespace,
     /// Remove ASCII whitespace and the two byte values used by ModSecurity's
     /// byte-oriented non-breaking-space filter (0xA0 and 0xC2).
     RemoveWhitespace,
@@ -40,6 +42,10 @@ pub enum Transformation {
     HtmlEntityDecode,
     /// Decode JavaScript backslash escapes, preserving malformed sequences.
     JsDecode,
+    /// Decode ANSI-C-style escaped bytes (`\\n`, `\\xHH`, and octal escapes).
+    EscapeSeqDecode,
+    /// Decode CSS hexadecimal and single-character backslash escapes.
+    CssDecode,
     /// Collapse ordinary dot segments and repeated separators in a path.
     NormalizePath,
     /// As `NormalizePath`, also treating backslashes as Windows separators.
@@ -48,6 +54,11 @@ pub enum Transformation {
     Base64Decode,
     /// Replace the input with its decimal byte length in ASCII.
     Length,
+    /// Replace each `/* ... */` comment with one space; unterminated comments
+    /// consume the rest of the input and are also replaced with one space.
+    ReplaceComments,
+    /// Remove comment delimiter bytes (`/*`, `*/`, `<!--`, `-->`, `--`, `#`).
+    RemoveCommentsChar,
 }
 
 /// Apply a transformation list to bytes, preserving an input borrow when possible.
@@ -77,6 +88,7 @@ pub fn apply_transformations<'a>(
             Transformation::Lowercase => map_if_changed(value, |byte| byte.to_ascii_lowercase()),
             Transformation::Utf8ToUnicode => utf8_to_unicode(value),
             Transformation::Trim => trim(value),
+            Transformation::CompressWhitespace => compress_whitespace(value),
             Transformation::RemoveWhitespace => remove_whitespace(value),
             Transformation::RemoveNulls => remove_nulls(value),
             Transformation::UrlDecode => url_decode(value),
@@ -85,13 +97,73 @@ pub fn apply_transformations<'a>(
             Transformation::Sha1 => sha1(value),
             Transformation::HtmlEntityDecode => html_entity_decode(value),
             Transformation::JsDecode => js_decode(value),
+            Transformation::EscapeSeqDecode => escape_seq_decode(value),
+            Transformation::CssDecode => css_decode(value),
             Transformation::NormalizePath => normalize_path(value, false),
             Transformation::NormalizePathWin => normalize_path(value, true),
             Transformation::Base64Decode => base64_decode(value),
             Transformation::Length => Cow::Owned(value.len().to_string().into_bytes()),
+            Transformation::ReplaceComments => replace_comments(value),
+            Transformation::RemoveCommentsChar => remove_comments_char(value),
         };
     }
     value
+}
+
+fn replace_comments(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
+    let input = value.as_ref();
+    let mut out = Vec::with_capacity(input.len());
+    let mut i = 0;
+    let mut in_comment = false;
+    let mut changed = false;
+    while i < input.len() {
+        if in_comment {
+            if input.get(i..i + 2) == Some(b"*/") {
+                in_comment = false;
+                out.push(b' ');
+                i += 2;
+            } else {
+                i += 1;
+            }
+        } else if input.get(i..i + 2) == Some(b"/*") {
+            changed = true;
+            in_comment = true;
+            i += 2;
+        } else {
+            out.push(input[i]);
+            i += 1;
+        }
+    }
+    if in_comment {
+        out.push(b' ');
+    }
+    if changed { Cow::Owned(out) } else { value }
+}
+
+fn remove_comments_char(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
+    let input = value.as_ref();
+    let mut out = Vec::with_capacity(input.len());
+    let mut i = 0;
+    while i < input.len() {
+        let skip = if input.get(i..i + 4) == Some(b"<!--") {
+            4
+        } else if input.get(i..i + 3) == Some(b"-->") {
+            3
+        } else if input.get(i..i + 2) == Some(b"/*")
+            || input.get(i..i + 2) == Some(b"*/")
+            || input.get(i..i + 2) == Some(b"--")
+        {
+            2
+        } else if input[i] == b'#' {
+            1
+        } else {
+            out.push(input[i]);
+            i += 1;
+            continue;
+        };
+        i += skip;
+    }
+    if out == input { value } else { Cow::Owned(out) }
 }
 
 fn utf8_to_unicode(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
@@ -302,6 +374,121 @@ fn html_entity_decode(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
     if out == bytes { value } else { Cow::Owned(out) }
 }
 
+fn escape_seq_decode(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
+    let input = value.as_ref();
+    let mut out = Vec::with_capacity(input.len());
+    let mut i = 0;
+    let mut changed = false;
+    while i < input.len() {
+        if input[i] != b'\\' || i + 1 == input.len() {
+            out.push(input[i]);
+            i += 1;
+            continue;
+        }
+        changed = true;
+        let escaped = input[i + 1];
+        let simple = match escaped {
+            b'a' => Some(7),
+            b'b' => Some(8),
+            b'f' => Some(12),
+            b'n' => Some(b'\n'),
+            b'r' => Some(b'\r'),
+            b't' => Some(b'\t'),
+            b'v' => Some(11),
+            b'\\' => Some(b'\\'),
+            b'?' => Some(b'?'),
+            b'\'' => Some(b'\''),
+            b'"' => Some(b'"'),
+            _ => None,
+        };
+        if let Some(byte) = simple {
+            out.push(byte);
+            i += 2;
+        } else if matches!(escaped, b'x' | b'X')
+            && input.get(i + 2).is_some_and(u8::is_ascii_hexdigit)
+            && input.get(i + 3).is_some_and(u8::is_ascii_hexdigit)
+        {
+            out.push((hex_digit(input[i + 2]) << 4) | hex_digit(input[i + 3]));
+            i += 4;
+        } else if (b'0'..=b'7').contains(&escaped) {
+            let mut end = i + 1;
+            let mut byte = 0u8;
+            while end < input.len() && end < i + 4 && (b'0'..=b'7').contains(&input[end]) {
+                byte = byte.wrapping_mul(8).wrapping_add(input[end] - b'0');
+                end += 1;
+            }
+            out.push(byte);
+            i = end;
+        } else {
+            out.push(escaped);
+            i += 2;
+        }
+    }
+    if changed { Cow::Owned(out) } else { value }
+}
+
+fn css_decode(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
+    let input = value.as_ref();
+    let mut out = Vec::with_capacity(input.len());
+    let mut i = 0;
+    while i < input.len() {
+        if input[i] != b'\\' {
+            out.push(input[i]);
+            i += 1;
+            continue;
+        }
+        i += 1;
+        if i == input.len() {
+            break;
+        }
+        let start = i;
+        while i < input.len() && i - start < 6 && input[i].is_ascii_hexdigit() {
+            i += 1;
+        }
+        let count = i - start;
+        if count > 0 {
+            let byte = if count == 1 {
+                hex_digit(input[start])
+            } else {
+                (hex_digit(input[i - 2]) << 4) | hex_digit(input[i - 1])
+            };
+            let full_width = match count {
+                4 => true,
+                5 => input[start] == b'0',
+                6 => input[start] == b'0' && input[start + 1] == b'0',
+                _ => false,
+            };
+            if full_width
+                && (1..0x5f).contains(&byte)
+                && input[i - 3].eq_ignore_ascii_case(&b'f')
+                && input[i - 4].eq_ignore_ascii_case(&b'f')
+            {
+                out.push(byte + 0x20);
+            } else {
+                out.push(byte);
+            }
+            if input.get(i).is_some_and(u8::is_ascii_whitespace) {
+                i += 1;
+            }
+        } else if input[i] == b'\n' {
+            i += 1;
+        } else {
+            out.push(input[i]);
+            i += 1;
+        }
+    }
+    if out == input { value } else { Cow::Owned(out) }
+}
+
+fn hex_digit(byte: u8) -> u8 {
+    match byte {
+        b'0'..=b'9' => byte - b'0',
+        b'a'..=b'f' => byte - b'a' + 10,
+        b'A'..=b'F' => byte - b'A' + 10,
+        _ => 0,
+    }
+}
+
 fn js_decode(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
     let bytes = value.as_ref();
     let mut out = Vec::with_capacity(bytes.len());
@@ -477,9 +664,123 @@ fn hex(byte: u8) -> Option<u8> {
     }
 }
 
+fn compress_whitespace(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
+    let bytes = value.as_ref();
+    let mut out = Vec::with_capacity(bytes.len());
+    let mut in_whitespace = false;
+    for &byte in bytes {
+        // Match C `isspace` for byte inputs in the reference's default C locale.
+        if matches!(byte, b' ' | b'\t'..=b'\r') {
+            if !in_whitespace {
+                out.push(b' ');
+            }
+            in_whitespace = true;
+        } else {
+            out.push(byte);
+            in_whitespace = false;
+        }
+    }
+    if out == bytes { value } else { Cow::Owned(out) }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn compress_whitespace_collapses_ascii_runs_and_preserves_bytes() {
+        assert_eq!(
+            apply_transformations(
+                b" \tA\r\n\0\xff  B\n",
+                &[Transformation::CompressWhitespace]
+            )
+            .as_ref(),
+            b" A \0\xff B "
+        );
+        assert_eq!(
+            apply_transformations(b"plain", &[Transformation::CompressWhitespace]).as_ref(),
+            b"plain"
+        );
+        assert!(matches!(
+            apply_transformations(b"plain", &[Transformation::CompressWhitespace]),
+            Cow::Borrowed(_)
+        ));
+        assert_eq!(
+            apply_transformations(
+                b"a  b",
+                &[
+                    Transformation::CompressWhitespace,
+                    Transformation::CompressWhitespace
+                ]
+            )
+            .as_ref(),
+            b"a b"
+        );
+        assert_eq!(
+            apply_transformations(
+                b"a  b",
+                &[Transformation::CompressWhitespace, Transformation::None]
+            )
+            .as_ref(),
+            b"a  b"
+        );
+    }
+
+    #[test]
+    fn compress_whitespace_replays_official_v3017_language_fixture() {
+        // Cases from test/test-cases/secrules-language-tests/transformations/
+        // compressWhitespace.json in the supplied, unmodified v3.0.17 source.
+        let cases: &[(&[u8], &[u8])] = &[
+            (b"", b""),
+            (b"TestCase", b"TestCase"),
+            (b"Test\0Case", b"Test\0Case"),
+            (b"Test Case", b"Test Case"),
+            (b"  Test  \t   Case  ", b" Test Case "),
+            (
+                b"This is a   test case with a tab \t, vtab \x0b, newline \n, return \r, formfeed \x0c, and a NUL\0 in it with a CRLF at the end.\r\n",
+                b"This is a test case with a tab , vtab , newline , return , formfeed , and a NUL\0 in it with a CRLF at the end. ",
+            ),
+        ];
+        for (input, expected) in cases {
+            assert_eq!(
+                apply_transformations(input, &[Transformation::CompressWhitespace]).as_ref(),
+                *expected
+            );
+        }
+    }
+
+    #[test]
+    fn length_counts_bytes_and_observes_pipeline_order_and_reset() {
+        assert_eq!(
+            apply_transformations(b"", &[Transformation::Length]).as_ref(),
+            b"0"
+        );
+        assert_eq!(
+            apply_transformations("é".as_bytes(), &[Transformation::Length]).as_ref(),
+            b"2"
+        );
+        assert_eq!(
+            apply_transformations(b"Test\0Case", &[Transformation::Length]).as_ref(),
+            b"9"
+        );
+        assert_eq!(
+            apply_transformations(&[b'a'; 17], &[Transformation::Length]).as_ref(),
+            b"17"
+        );
+        assert_eq!(
+            apply_transformations(b"abc", &[Transformation::Length, Transformation::Lowercase])
+                .as_ref(),
+            b"3"
+        );
+        assert_eq!(
+            apply_transformations(b"abc", &[Transformation::Length, Transformation::None]).as_ref(),
+            b"abc"
+        );
+        assert!(matches!(
+            apply_transformations(b"abc", &[]),
+            Cow::Borrowed(_)
+        ));
+    }
 
     #[test]
     fn utf8_to_unicode_converts_codepoints_and_preserves_invalid_bytes() {
@@ -743,6 +1044,59 @@ mod tests {
     }
 
     #[test]
+    fn css_decode_handles_escapes_bytes_and_borrowing() {
+        assert_eq!(
+            apply_transformations(b"pear", &[Transformation::CssDecode]).as_ref(),
+            b"pear"
+        );
+        assert!(matches!(
+            apply_transformations(b"pear", &[Transformation::CssDecode]),
+            Cow::Borrowed(_)
+        ));
+        assert_eq!(
+            apply_transformations(br#"\a\b\f\n\r\t\v\?\'\""#, &[Transformation::CssDecode])
+                .as_ref(),
+            &[b'\n', 0x0b, 0x0f, b'n', b'r', b't', b'v', b'?', b'\'', b'"']
+        );
+        assert_eq!(
+            apply_transformations(
+                br"\1A\1 A\1234567\123456 7\1x\1 x",
+                &[Transformation::CssDecode]
+            )
+            .as_ref(),
+            b"\x1a\x01AV7V7\x01x\x01x"
+        );
+        assert_eq!(
+            apply_transformations(b"\\", &[Transformation::CssDecode]).as_ref(),
+            b""
+        );
+        assert_eq!(
+            apply_transformations(
+                &[b'\\', b'0', b'0', b'f', b'f', b'2', b'1', 0xff],
+                &[Transformation::CssDecode]
+            )
+            .as_ref(),
+            &[b'A', 0xff]
+        );
+        assert_eq!(
+            apply_transformations(
+                br"\41 Pear",
+                &[Transformation::CssDecode, Transformation::Lowercase]
+            )
+            .as_ref(),
+            b"apear"
+        );
+        assert_eq!(
+            apply_transformations(
+                br"\41 Pear",
+                &[Transformation::CssDecode, Transformation::None]
+            )
+            .as_ref(),
+            br"\41 Pear"
+        );
+    }
+
+    #[test]
     fn html_entity_and_js_decode_support_common_vectors_and_preserve_invalid_input() {
         assert_eq!(
             apply_transformations(
@@ -779,6 +1133,68 @@ mod tests {
             )
             .as_ref(),
             b"&amp;"
+        );
+    }
+
+    #[test]
+    fn escape_seq_decode_covers_escapes_malformed_bytes_and_borrowing() {
+        assert_eq!(
+            apply_transformations(
+                br##"\a\b\f\n\r\t\v\?\'\"\\\x41\101"##,
+                &[Transformation::EscapeSeqDecode]
+            )
+            .as_ref(),
+            &[
+                7, 8, 12, 10, 13, 9, 11, b'?', b'\'', b'"', b'\\', b'A', b'A'
+            ]
+        );
+        assert_eq!(
+            apply_transformations(
+                br##"label-\8-\x-\xg-\q\"##,
+                &[Transformation::EscapeSeqDecode]
+            )
+            .as_ref(),
+            br##"label-8-x-xg-q\"##
+        );
+        assert_eq!(
+            apply_transformations(
+                &[b'\\', b'x', b'F', b'F', 0xff],
+                &[Transformation::EscapeSeqDecode]
+            )
+            .as_ref(),
+            &[0xff, 0xff]
+        );
+        assert!(matches!(
+            apply_transformations(b"ordinary label text", &[Transformation::EscapeSeqDecode]),
+            Cow::Borrowed(_)
+        ));
+        assert_eq!(
+            apply_transformations(
+                br"\x41",
+                &[
+                    Transformation::EscapeSeqDecode,
+                    Transformation::HexEncode,
+                    Transformation::None
+                ]
+            )
+            .as_ref(),
+            br"\x41"
+        );
+        assert_eq!(
+            apply_transformations(
+                br"\x41",
+                &[Transformation::EscapeSeqDecode, Transformation::HexEncode]
+            )
+            .as_ref(),
+            b"41"
+        );
+        assert_eq!(
+            apply_transformations(
+                br"\x41",
+                &[Transformation::HexEncode, Transformation::EscapeSeqDecode]
+            )
+            .as_ref(),
+            b"5c783431"
         );
     }
 }

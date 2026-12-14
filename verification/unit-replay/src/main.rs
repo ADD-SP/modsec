@@ -105,6 +105,49 @@ fn main() {
 #[cfg(test)]
 mod tests {
     use super::process_line;
+    use modsec::{Engine, Outcome, Request};
+
+    // Public-API lifecycle smoke test used by the offline CRS adapter.  The
+    // ruleset is loaded exactly once and transactions are deliberately ordered.
+    #[test]
+    fn public_engine_reuses_rules_across_ordered_transactions() {
+        let source = "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq POST\" \"id:73001,phase:1,deny,status:403\"\n";
+        let rules = Engine.load(source).unwrap();
+        for (method, expected) in [
+            ("GET", Outcome::Continue),
+            (
+                "POST",
+                Outcome::Deny {
+                    status: 403,
+                    rule_id: 73001,
+                },
+            ),
+            ("GET", Outcome::Continue),
+        ] {
+            let mut transaction = rules.transaction(Request::new(method));
+            assert_eq!(transaction.process_request_headers().unwrap(), expected);
+            assert_eq!(
+                transaction
+                    .messages()
+                    .iter()
+                    .map(|m| m.rule_id)
+                    .collect::<Vec<_>>(),
+                if method == "POST" {
+                    vec![73001]
+                } else {
+                    vec![]
+                }
+            );
+        }
+    }
+
+    #[test]
+    fn public_engine_load_diagnostics_are_not_adapter_errors() {
+        let error = Engine
+            .load("SecRuleEngine On\nSecRule REQUEST_METHOD \"@unknown x\" \"id:73002,phase:1\"\n")
+            .unwrap_err();
+        assert_eq!(error.line(), 2);
+    }
     #[test]
     fn ip_match_known_answers_and_invalid_parameters() {
         assert_eq!(

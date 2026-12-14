@@ -51,7 +51,7 @@ fn public_loader_smoke_for_intact_setup_and_lexically_included_rules() {
         matches!(
             result,
             Err(modsec::SourceError::RuleAt { ref path, ref source })
-                if path.ends_with("REQUEST-999-COMMON-EXCEPTIONS-AFTER.conf") && source.line() == 26
+                if path.ends_with("REQUEST-901-INITIALIZATION.conf") && source.line() == 440
         ),
         "unexpected first public-loader result: {result:?}"
     );

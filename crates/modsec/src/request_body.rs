@@ -6,12 +6,84 @@
 //!
 //! ```
 //! use modsec::request_body::{BodyLimitAction, BodyPolicy, BodyAccess, EngineMode};
-//! let policy = BodyPolicy { access: BodyAccess::On, limit: 3,
+//! let policy = BodyPolicy { access: BodyAccess::On, limit: 3, no_files_limit: 0,
 //!     action: BodyLimitAction::ProcessPartial, engine: EngineMode::On };
 //! let d = policy.inspect(b"abcd");
 //! assert_eq!(d.inspected_body(), b"abc");
 //! assert!(d.inbound_data_error());
 //! ```
+
+use json_event_parser::{JsonEvent, LowLevelJsonParser};
+use std::borrow::Cow;
+
+/// Parse the supported flat object subset of a JSON request body.
+///
+/// Top-level string, number, boolean and null members become request arguments;
+/// nested containers and top-level non-objects are deliberately rejected.
+/// The parser validates the entire document and enforces the configured
+/// container depth. Keys and strings borrow from the input when unescaped.
+pub(crate) fn parse_json_arguments(
+    body: &[u8],
+    max_depth: usize,
+) -> Result<Vec<crate::OwnedArgument<'_>>, String> {
+    let mut parser = LowLevelJsonParser::new().with_max_stack_size(max_depth);
+    let mut rest = body;
+    let mut arguments = Vec::new();
+    let mut root = false;
+    let mut root_done = false;
+    let mut key: Option<Cow<'_, str>> = None;
+    loop {
+        let result = parser.parse_next(rest, true);
+        rest = &rest[result.consumed_bytes..];
+        let Some(event) = result.event else { break };
+        let event = event.map_err(|e| e.to_string())?;
+        match event {
+            JsonEvent::StartObject if !root && !root_done => root = true,
+            JsonEvent::EndObject if root => {
+                root = false;
+                root_done = true;
+            }
+            JsonEvent::ObjectKey(k) if root => key = Some(k),
+            JsonEvent::String(v) if root => push_json_arg(&mut arguments, key.take(), v)?,
+            JsonEvent::Number(v) if root => push_json_arg(&mut arguments, key.take(), v)?,
+            JsonEvent::Boolean(v) if root => {
+                push_json_arg(&mut arguments, key.take(), Cow::Owned(v.to_string()))?
+            }
+            JsonEvent::Null if root => {
+                push_json_arg(&mut arguments, key.take(), Cow::Borrowed(""))?
+            }
+            JsonEvent::StartArray | JsonEvent::StartObject => {
+                return Err("nested JSON containers are unsupported".into());
+            }
+            JsonEvent::EndArray => return Err("JSON array root is unsupported".into()),
+            _ => return Err("JSON value must be a top-level object".into()),
+        }
+    }
+    if !root_done || !rest.iter().all(u8::is_ascii_whitespace) {
+        return Err("incomplete JSON object or trailing data".into());
+    }
+    Ok(arguments)
+}
+
+fn push_json_arg<'a>(
+    out: &mut Vec<crate::OwnedArgument<'a>>,
+    key: Option<Cow<'a, str>>,
+    value: Cow<'a, str>,
+) -> Result<(), String> {
+    let key = key.ok_or_else(|| "JSON object value has no key".to_owned())?;
+    out.push(crate::OwnedArgument {
+        name: cow_bytes(key),
+        value: cow_bytes(value),
+    });
+    Ok(())
+}
+
+fn cow_bytes<'a>(s: Cow<'a, str>) -> crate::ArgumentBytes<'a> {
+    match s {
+        Cow::Borrowed(s) => crate::ArgumentBytes::Borrowed(s.as_bytes()),
+        Cow::Owned(s) => crate::ArgumentBytes::Decoded(s.into_bytes()),
+    }
+}
 
 /// Whether request-body inspection is enabled.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -39,6 +111,8 @@ pub struct BodyPolicy {
     pub access: BodyAccess,
     /// Maximum inspected bytes; zero means unlimited, like the engine default.
     pub limit: usize,
+    /// Maximum inspected bytes for supported non-file bodies. Zero disables this additional cap.
+    pub no_files_limit: usize,
     /// Behavior when the byte count exceeds a nonzero limit.
     pub action: BodyLimitAction,
     /// Engine mode; reject intervention only occurs in `On` mode.
@@ -83,19 +157,39 @@ impl<'a> BodyDecision<'a> {
 impl BodyPolicy {
     /// Evaluate a complete plain body without taking ownership or copying.
     pub fn inspect<'a>(&self, body: &'a [u8]) -> BodyDecision<'a> {
+        self.inspect_with_no_files_limit(body, true)
+    }
+
+    /// Evaluate a body, optionally applying the non-file cap when the caller has
+    /// identified a supported non-file processor. The ordinary body limit always applies.
+    pub fn inspect_with_no_files_limit<'a>(
+        &self,
+        body: &'a [u8],
+        apply_no_files_limit: bool,
+    ) -> BodyDecision<'a> {
         // ModSecurity enforces the configured byte limit even when body
         // inspection is disabled. Access controls visibility to rules, not
         // whether an oversized request is rejected.
         let engine_enabled = self.engine != EngineMode::Off;
         let enabled = self.access == BodyAccess::On && engine_enabled;
-        let exceeds = engine_enabled && self.limit > 0 && body.len() > self.limit;
+        let no_files_limit = if apply_no_files_limit {
+            self.no_files_limit
+        } else {
+            0
+        };
+        let effective_limit = match (self.limit, no_files_limit) {
+            (0, n) => n,
+            (n, 0) => n,
+            (n, m) => n.min(m),
+        };
+        let exceeds = engine_enabled && effective_limit > 0 && body.len() > effective_limit;
         let partial = exceeds && self.action == BodyLimitAction::ProcessPartial;
         BodyDecision {
             original: body,
             inspected: if !enabled || (exceeds && !partial) {
                 &body[..0]
             } else if partial {
-                &body[..self.limit]
+                &body[..effective_limit]
             } else {
                 body
             },
@@ -112,6 +206,20 @@ impl BodyPolicy {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn json_parser_extracts_flat_object_scalars_and_checks_depth() {
+        let args =
+            parse_json_arguments(br#"{"fruit":"pear","count":3,"ripe":true,"empty":null}"#, 4)
+                .unwrap();
+        assert_eq!(args.len(), 4);
+        assert_eq!(args[0].name.as_bytes(), b"fruit");
+        assert_eq!(args[0].value.as_bytes(), b"pear");
+        assert_eq!(args[1].value.as_bytes(), b"3");
+        assert_eq!(args[2].value.as_bytes(), b"true");
+        assert_eq!(args[3].value.as_bytes(), b"");
+        assert!(parse_json_arguments(br#"{"nested":{"color":"blue"}}"#, 4).is_err());
+        assert!(parse_json_arguments(br#"{"broken":}"#, 4).is_err());
+    }
     fn policy(
         access: BodyAccess,
         limit: usize,
@@ -121,6 +229,7 @@ mod tests {
         BodyPolicy {
             access,
             limit,
+            no_files_limit: 0,
             action,
             engine,
         }

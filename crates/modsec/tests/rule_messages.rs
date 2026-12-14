@@ -289,6 +289,72 @@ fn audit_actions_reject_arguments_and_are_not_confused_with_log() {
 }
 
 #[test]
+fn sec_audit_engine_exposes_transaction_end_selection_without_sink_side_effects() {
+    for (setting, expected) in [
+        ("On", Some(true)),
+        ("Off", Some(false)),
+        ("RelevantOnly", Some(true)),
+    ] {
+        let source = format!(
+            "SecRuleEngine On\nSecAuditEngine {setting}\nSecAction \"id:440,phase:1,auditlog,msg:'red apple',pass\"\n"
+        );
+        let rules = Engine.load(&source).unwrap();
+        let mut tx = rules.transaction(Request::new("GET"));
+        assert_eq!(tx.audit_decision(), None);
+        tx.process_request_headers().unwrap();
+        assert_eq!(tx.messages().len(), 1);
+        tx.process_logging().unwrap();
+        assert_eq!(tx.audit_decision(), expected);
+        assert_eq!(
+            rules.transaction(Request::new("GET")).audit_decision(),
+            None
+        );
+    }
+}
+
+#[test]
+fn sec_audit_engine_rejects_malformed_values_and_defaults_off() {
+    let rules = Engine.load("SecRuleEngine On\n").unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    tx.process_logging().unwrap();
+    assert_eq!(tx.audit_decision(), Some(false));
+    for value in ["Maybe", "Relevant", "", "On Extra"] {
+        assert!(
+            Engine
+                .load(&format!("SecRuleEngine On\nSecAuditEngine {value}\n"))
+                .is_err()
+        );
+    }
+}
+
+#[test]
+fn ctl_audit_engine_overrides_policy_only_for_matching_transaction() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\nSecAuditEngine Off\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:441,phase:1,pass,ctl:auditEngine=On\"\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:442,phase:1,pass,ctl:auditEngine=RelevantOnly\"\n",
+    )).unwrap();
+    let mut post = rules.transaction(Request::new("POST"));
+    post.process_request_headers().unwrap();
+    post.process_logging().unwrap();
+    assert_eq!(post.audit_decision(), Some(true));
+    let mut unmatched = rules.transaction(Request::new("PUT"));
+    unmatched.process_request_headers().unwrap();
+    unmatched.process_logging().unwrap();
+    assert_eq!(unmatched.audit_decision(), Some(false));
+    let mut get = rules.transaction(Request::new("GET"));
+    get.process_request_headers().unwrap();
+    get.process_logging().unwrap();
+    assert_eq!(get.audit_decision(), Some(false));
+    for value in ["yes", "on extra", ""] {
+        let source = format!(
+            "SecRuleEngine On\nSecAction \"id:443,phase:1,pass,ctl:auditEngine={value}\"\n"
+        );
+        assert!(Engine.load(&source).is_err(), "accepted {value:?}");
+    }
+}
+
+#[test]
 fn secaction_audit_policy_controls_message_retention_in_action_order() {
     let rules = Engine
         .load(concat!(
