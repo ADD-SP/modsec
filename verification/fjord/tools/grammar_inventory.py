@@ -2,6 +2,7 @@
 """Extract alternative counts from the official Bison grammar reproducibly."""
 import argparse
 import json
+import hashlib
 import re
 from pathlib import Path
 
@@ -61,10 +62,20 @@ def extract(path):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("grammar", nargs="?", default="/opt/modsecurity-3.0.17/src/parser/seclang-parser.yy")
+    parser.add_argument("--scanner", default="/opt/modsecurity-3.0.17/src/parser/seclang-scanner.ll")
     parser.add_argument("--output", default="-")
     parser.add_argument("--rust-output", help="also emit a Rust source-alternative catalog")
     args = parser.parse_args()
     rules = extract(args.grammar)
+    scanner_text = Path(args.scanner).read_text(encoding="utf-8")
+    # Flex named definitions feed the scanner's token rules. Preserve their
+    # names/patterns as inventory; the generator does not execute Flex.
+    scanner_definitions = {}
+    section = scanner_text.split("%%", 1)[0]
+    for line in section.splitlines():
+        match = re.match(r"^([A-Z][A-Z0-9_]*)\s+(.+?)\s*$", line)
+        if match:
+            scanner_definitions[match.group(1)] = match.group(2)
     if args.rust_output:
         # Preserve official alternatives as data instead of copying a count
         # table into Rust; downstream ordinal coverage uses this catalog.
@@ -76,7 +87,11 @@ def main():
                 rows.append(f"    ({json.dumps(name)}, {json.dumps(alternative)}),\n")
         rows.append("];\n")
         Path(args.rust_output).write_text("".join(rows), encoding="utf-8")
-    report = {"source": str(Path(args.grammar)), "production_count": len(rules),
+    report = {"source": str(Path(args.grammar)), "source_sha256": hashlib.sha256(Path(args.grammar).read_bytes()).hexdigest(),
+              "scanner_source": str(Path(args.scanner)),
+              "scanner_sha256": hashlib.sha256(Path(args.scanner).read_bytes()).hexdigest(),
+              "scanner_definition_count": len(scanner_definitions), "scanner_definitions": scanner_definitions,
+              "production_count": len(rules),
               "alternative_count": sum(map(len, rules.values())),
               "productions": {name: {"alternatives": len(items), "generator_mapping": "production-witness-subset" if name in WITNESSED else None,
                                       "coverage_class": CLASS.get(name, "UNCLASSIFIED"),
