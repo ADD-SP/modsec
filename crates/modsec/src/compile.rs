@@ -633,7 +633,7 @@ pub(super) fn compile(
                     }
                     RuleCondition::RequestVariables {
                         selectors: targets
-                            .into_iter()
+                            .iter()
                             .map(|t| {
                                 t.selector.map_or_else(
                                     || t.variable.to_owned(),
@@ -643,7 +643,19 @@ pub(super) fn compile(
                             .collect(),
                         compiled_targets: has_exclusions
                             .then(|| {
-                                crate::target_list::Compiled::new(&variable)
+                                // The compiled selector operates on collection members;
+                                // retain scalar targets in the legacy resolver.
+                                let collection_targets = targets.iter()
+                                    .filter(|target| matches!(target.variable.to_ascii_uppercase().as_str(), "REQUEST_HEADERS" | "ARGS"))
+                                    .map(|target| {
+                                        let prefix = if target.excluded { "!" } else { "" };
+                                        match target.selector {
+                                            Some(selector) => format!("{prefix}{}:{selector}", target.variable),
+                                            None => format!("{prefix}{}", target.variable),
+                                        }
+                                    })
+                                    .collect::<Vec<_>>().join("|");
+                                crate::target_list::Compiled::new(&collection_targets)
                                     .map_err(|e| LoadError::new(line, e.to_string()))
                             })
                             .transpose()?,
