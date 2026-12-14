@@ -14,10 +14,10 @@ The inventory tool uses only Python's standard library and does not execute fixt
 
 ## Local stage adapter
 
-Install the pinned parser in the verification environment (not the production engine):
+Install the pinned parser from the committed requirements file in the verification environment (not the production engine):
 
 ```sh
-python3 -m pip install 'PyYAML==6.0.2'
+python3 -m pip install -r verification/crs_offline/requirements.txt
 python3 -m unittest discover -s verification/crs_offline -p 'test_*.py'
 ```
 

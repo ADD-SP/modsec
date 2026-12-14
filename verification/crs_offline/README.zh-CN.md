@@ -7,7 +7,7 @@
 在验证环境安装固定版本解析器（不属于生产引擎）：
 
 ```sh
-python3 -m pip install 'PyYAML==6.0.2'
+python3 -m pip install -r verification/crs_offline/requirements.txt
 python3 -m unittest discover -s verification/crs_offline -p 'test_*.py'
 ```
 
