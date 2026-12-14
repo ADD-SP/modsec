@@ -16,6 +16,8 @@ for number, line in enumerate(sys.stdin, 1):
     if (not isinstance(case, dict) or not {"v", "id", "rules", "transactions"} <= case.keys()
             or case["v"] != 1 or isinstance(case["v"], bool)
             or not isinstance(case["id"], str) or not case["id"]
+            or not case["id"].isascii() or not case["id"].isdecimal()
+            or case["id"].startswith("0")
             or not isinstance(case["rules"], str) or not isinstance(case["transactions"], list)
             or not case["transactions"]):
         raise SystemExit(f"invalid case shape at line {number}")
@@ -50,6 +52,14 @@ for number, (case, result) in enumerate(zip(cases, results), 1):
             or (load == "REJECT" and status != "0")):
         raise SystemExit(f"invalid status in loader TSV row {number}")
     segments = ids.split(",") if ids else []
-    if any(not segment or not segment.isdecimal() for segment in segments):
+    if any(not segment or not segment.isascii() or not segment.isdecimal()
+           or segment.startswith("0") or int(segment) <= 0 or int(segment) > 2**32 - 1
+           for segment in segments):
         raise SystemExit(f"invalid rule ID in loader TSV row {number}")
-    print(f"{load}\t{ticket}\t{ids}\t{status}")
+    if load == "REJECT" and ids:
+        raise SystemExit(f"rejected load contains rule IDs at row {number}")
+    cases[number - 1]["_output"] = f"{load}\t{ticket}\t{ids}\t{status}"
+for case in cases:
+    print(case["_output"])
+
+# print(f"{load}\t{ticket}\t{ids}\t{status}")
