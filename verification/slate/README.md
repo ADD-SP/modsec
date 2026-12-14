@@ -117,3 +117,31 @@ from Cargo's sparse-index cache, were checked on 2026-12-14. All are more than
 | serde_json | 1.0.28 | 2018-09-19T05:03:12Z |
 | syn | 2.0.119 | 2026-07-15T00:23:48Z |
 | unicode-ident | 1.0.27 | 2026-10-12T04:20:27Z |
+
+### Two-dispatch intervention smoke
+
+Run `python3 tests/intervention_dispatch_smoke.py` from this directory with the
+independent Rust checkout at `/tmp/engine` (or set `MODSEC_SOURCE`). It builds
+the public-API C++ reference with `-Wall -Wextra -Werror`, builds the Rust
+candidate adapter, and sends two envelopes through each persistent process.
+The smoke requires exact dispatch-ID echoes, no protocol errors, `null` for the
+non-disruptive intervention, and an intervention object for the deny case. It
+checks the reference object's exact keys (`status`, `disruptive`, `log`) and
+retains the candidate's typed `deny` shape separately: those projections are
+different and this smoke does not claim parity. Raw paired observations are
+written outside the repository to `/tmp/slate-intervention-smoke.json` (or
+`SLATE_SMOKE_EVIDENCE`); the script leaves no binaries or generated files in
+the source tree. This is adapter regression evidence only, not compatibility
+validation.
+
+### 两次分发干预冒烟测试
+
+在本目录运行 `python3 tests/intervention_dispatch_smoke.py`，并确保独立的
+Rust checkout 位于 `/tmp/engine`（或设置 `MODSEC_SOURCE`）。脚本以
+`-Wall -Wextra -Werror` 构建公开 API C++ 参考适配器，构建 Rust 候选适配器，
+并向各自的持久进程发送两个封套请求。测试要求精确回显分发 ID、无协议错误、
+非干预结果为 `null`，拒绝结果为干预对象。脚本检查参考对象的精确键
+（`status`、`disruptive`、`log`），并分别保留候选端的类型化 `deny` 结构；
+两者投影不同，本测试不宣称行为兼容。原始配对观测写入仓库外的
+`/tmp/slate-intervention-smoke.json`（或 `SLATE_SMOKE_EVIDENCE`），不会在源码树
+留下二进制或生成文件。此结果仅为适配器回归证据，不是兼容性验证。
