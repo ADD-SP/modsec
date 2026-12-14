@@ -642,8 +642,16 @@ fn ingest(case: &mut Value, side: &str, observation: &Value) -> Result<(), Strin
         .get_mut(side)
         .and_then(Value::as_object_mut)
         .ok_or("missing side ledger")?;
-    slot.insert("status".into(), json!("observed"));
-    for key in ["ret", "output", "capture", "errors", "provenance"] {
+    let status = observation.get("status").and_then(Value::as_str).unwrap_or("observed");
+    slot.insert("status".into(), json!(status));
+    // Keep the complete observation (including raw logs and adapter-specific
+    // outcome metadata); dropping unknown fields made imported evidence lossy.
+    if let Some(raw) = slot.get_mut("raw_observation") {
+        *raw = observation.clone();
+    } else {
+        slot.insert("raw_observation".into(), observation.clone());
+    }
+    for key in ["ret", "output", "capture", "errors", "provenance", "logs"] {
         if let Some(value) = observation.get(key) {
             slot.insert(key.into(), value.clone());
         }
@@ -666,7 +674,9 @@ fn ingest(case: &mut Value, side: &str, observation: &Value) -> Result<(), Strin
                     .cloned()
             }),
         };
-        let result = if let Some(value) = observed {
+        let result = if status == "unsupported" {
+            json!({"observed":null,"assertion":"unsupported","reason":observation.get("errors").cloned().unwrap_or(json!([]))})
+        } else if let Some(value) = observed {
             let matches = if assertion
                 .get("scope")
                 .and_then(Value::as_str)
@@ -706,7 +716,7 @@ fn ingest(case: &mut Value, side: &str, observation: &Value) -> Result<(), Strin
         .get("assertions")
         .and_then(Value::as_array)
         .ok_or("missing assertions")?;
-    let mut counts = [0usize; 5]; // total, pass, fail, pending, not_applicable
+    let mut counts = [0usize; 6]; // total, pass, fail, pending, not_applicable, unsupported
     for assertion in assertions {
         counts[0] += 1;
         let state = assertion
@@ -718,12 +728,13 @@ fn ingest(case: &mut Value, side: &str, observation: &Value) -> Result<(), Strin
             "pass" => counts[1] += 1,
             "fail" => counts[2] += 1,
             "not_applicable" => counts[4] += 1,
+            "unsupported" => counts[5] += 1,
             _ => counts[3] += 1,
         }
     }
     ledger.get_mut(side).ok_or("missing side ledger")?.as_object_mut().ok_or("invalid side ledger")?.insert(
         "assertion_counts".into(),
-        json!({"total":counts[0],"pass":counts[1],"fail":counts[2],"pending":counts[3],"not_applicable":counts[4]}),
+        json!({"total":counts[0],"pass":counts[1],"fail":counts[2],"pending":counts[3],"not_applicable":counts[4],"unsupported":counts[5]}),
     );
     Ok(())
 }
@@ -873,5 +884,23 @@ mod tests {
             "pending"
         );
         assert_eq!(case["ledger"]["compatibility"], "pending");
+    }
+
+    #[test]
+    fn unsupported_partial_observation_is_not_counted_as_observed() {
+        let raw = r#"[{"type":"op","name":"contains","input":"x","param":"x","ret":1,"capture":1,"output":"x"}]"#;
+        let mut case = convert_unit("u.json", raw).unwrap().remove(0);
+        let observation = json!({"status":"unsupported","errors":[{"display":"capture unsupported"}],"provenance":{"capture_supported":false},"logs":["raw engine log"]});
+        ingest(&mut case, "implementation", &observation).unwrap();
+        let side = &case["ledger"]["implementation"];
+        assert_eq!(side["status"], "unsupported");
+        assert_eq!(side["assertion_counts"]["total"], 2);
+        assert_eq!(side["assertion_counts"]["unsupported"], 2);
+        assert_eq!(side["assertion_counts"]["pending"], 0);
+        assert_eq!(side["raw_observation"], observation);
+        assert_eq!(side["logs"][0], "raw engine log");
+        for assertion in case["ledger"]["assertions"].as_array().unwrap() {
+            assert_eq!(assertion["implementation"]["assertion"], "unsupported");
+        }
     }
 }
