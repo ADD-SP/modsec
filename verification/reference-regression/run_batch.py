@@ -79,10 +79,7 @@ def main():
                     assertions = {}
                     for key in ("debug_log", "error_log", "audit_log"):
                         if key in expected:
-                            # The native probe currently exposes only the public
-                            # server-log callback. Never substitute it for a
-                            # debug log; an explicit captured debug_log field
-                            # (e.g. supplied by a future native probe) is needed.
+                            # Keep debug output distinct from server/error log evidence.
                             observed_field = ("server_log" if key == "error_log" else key)
                             if observed_field in observation:
                                 try:

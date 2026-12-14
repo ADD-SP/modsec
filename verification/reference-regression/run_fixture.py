@@ -91,9 +91,13 @@ def main():
         observations = []
         logs = []
         server_logs = []
+        debug_logs = []
         for line in result.stdout.decode("utf-8").splitlines():
             if line.startswith("server_log\t"):
                 server_logs.append(bytes.fromhex(line.split("\t", 1)[1]).decode("utf-8"))
+                continue
+            if line.startswith("debug_log\t"):
+                debug_logs.append(bytes.fromhex(line.split("\t", 1)[1]).decode("utf-8"))
                 continue
             if line.startswith("log\t"):
                 _, rule_id, phase, disruptive, message = line.split("\t", 4)
@@ -118,11 +122,13 @@ def main():
             fail(f"{case.get('title')}: expected HTTP {expected}, observed {observed}; stages={observations}")
         print(json.dumps({"title": case.get("title"), "expected_http_code": expected,
                           "observed_http_code": observed, "stages": observations,
-                          "rule_messages": logs, "server_log": "".join(server_logs)}, sort_keys=True))
+                          "rule_messages": logs, "server_log": "".join(server_logs),
+                          "debug_log": "".join(debug_logs)}, sort_keys=True))
     else:
         print(json.dumps({"title": case.get("title"), "expected_http_code": None,
                           "observed_http_code": None, "stages": observations,
-                          "rule_messages": logs, "server_log": "".join(server_logs)}, sort_keys=True))
+                          "rule_messages": logs, "server_log": "".join(server_logs),
+                          "debug_log": "".join(debug_logs)}, sort_keys=True))
     return 0
 
 

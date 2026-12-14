@@ -9,6 +9,9 @@
 #include <sstream>
 #include <unistd.h>
 #include <modsecurity/rule_message.h>
+#include <modsecurity/debug_log.h>
+#include <unistd.h>
+#include <cerrno>
 
 static void log_message(void *data, const void *message) {
     if (!message) return;
@@ -31,6 +34,21 @@ static void rule_message(void *, const void *message) {
     std::cout << "log\t" << rule->m_rule.m_ruleId << '\t' << rule->getPhase()
               << '\t' << (rule->m_isDisruptive ? 1 : 0) << '\t' << encoded << '\n';
 }
+
+// Keep debug output distinct from the connector/server log. v3.0.17 exposes
+// this synchronous callback through the public DebugLog interface.
+class CapturedDebugLog final : public modsecurity::debug_log::DebugLog {
+ public:
+    CapturedDebugLog() { setDebugLogLevel(9); }
+    void write(int level, const std::string& message) override {
+        output += "[" + std::to_string(level) + "] " + message + "\n";
+    }
+    void write(int level, const std::string& id, const std::string& uri,
+               const std::string& message) override {
+        output += "[" + id + "] [" + uri + "] [" + std::to_string(level) + "] " + message + "\n";
+    }
+    std::string output;
+};
 
 static std::string hex_decode(const std::string& s) {
     if (s.size() % 2) throw std::runtime_error("odd hex field");
@@ -60,8 +78,14 @@ int main() try {
     // Includes are resolved relative to the loaded configuration file, not
     // the process working directory. Keep this transient adapter file beside
     // the source fixture so original relative Include paths retain meaning.
-    const std::string path=".modsec-reference-rules-"+std::to_string(getpid())+".conf";
-    { std::ofstream f(path,std::ios::binary); f.write(rules_text.data(),rules_text.size()); if(!f) throw std::runtime_error("rules write failed"); }
+    std::string path_template=".modsec-reference-rules-XXXXXX";
+    std::vector<char> path_buffer(path_template.begin(),path_template.end());
+    path_buffer.push_back('\0');
+    int path_fd=mkstemp(path_buffer.data());
+    if(path_fd<0) throw std::runtime_error("rules temporary file creation failed");
+    const std::string path(path_buffer.data());
+    if(close(path_fd)<0) { std::remove(path.c_str()); throw std::runtime_error("rules temporary file close failed"); }
+    { std::ofstream f(path,std::ios::binary|std::ios::trunc); f.write(rules_text.data(),rules_text.size()); f.close(); if(!f) { std::remove(path.c_str()); throw std::runtime_error("rules write failed"); } }
     modsecurity::ModSecurity engine; engine.setConnectorInformation("modsec-reference-regression/0.2");
     std::string transaction_log;
     const char *mode = std::getenv("MODSEC_REFERENCE_LOG_MODE");
@@ -69,7 +93,8 @@ int main() try {
         engine.setServerLogCb(rule_message, modsecurity::RuleMessageLogProperty);
     else
         engine.setServerLogCb(log_message);
-    modsecurity::RulesSet rules; int load_result=rules.loadFromUri(path.c_str());
+    auto *debug_log = new CapturedDebugLog();
+    modsecurity::RulesSet rules(debug_log); int load_result=rules.loadFromUri(path.c_str());
     std::remove(path.c_str());
     if(load_result<0) {
         // RulesSet exposes the parser's actual diagnostic through its public API.
@@ -95,5 +120,8 @@ int main() try {
     static const char hex[] = "0123456789abcdef";
     std::string encoded; for (unsigned char byte : transaction_log) { encoded.push_back(hex[byte >> 4]); encoded.push_back(hex[byte & 15]); }
     std::cout << "server_log\t" << encoded << '\n';
+    encoded.clear();
+    for (unsigned char byte : debug_log->output) { encoded.push_back(hex[byte >> 4]); encoded.push_back(hex[byte & 15]); }
+    std::cout << "debug_log\t" << encoded << '\n';
     return 0;
 } catch(const std::exception& e) { std::cerr << e.what() << "\n"; return 2; }
