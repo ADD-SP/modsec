@@ -57,6 +57,7 @@ pub(super) fn compile(
                     tags: Vec::new(),
                     version: None,
                     severity: None,
+                    audit_logging: None,
                 });
             }
             Statement::Action { actions, line } => {
@@ -123,6 +124,7 @@ pub(super) fn compile(
                     tags: Vec::new(),
                     version: None,
                     severity: None,
+                    audit_logging: None,
                 });
             }
             Statement::Engine { value, line: _ } if value == "On" => enabled = true,
@@ -163,6 +165,7 @@ pub(super) fn compile(
                 let (mut id, mut status, mut phase, mut deny, mut pass, mut skip, mut skip_after) =
                     (None, None, None, false, false, None, None);
                 let (mut log, mut message, mut logdata) = (true, None, None);
+                let mut audit_logging = None;
                 let (mut tags, mut version, mut severity) = (Vec::new(), None, None);
                 let mut compiled_actions = Vec::new();
                 for entry in parsed {
@@ -213,6 +216,12 @@ pub(super) fn compile(
                         log = true;
                     } else if action == "nolog" {
                         log = false;
+                    } else if action == "auditlog" {
+                        if raw_value.is_some() { return Err(LoadError::new(line, "auditlog takes no argument")); }
+                        audit_logging = Some(true);
+                    } else if action == "noauditlog" {
+                        if raw_value.is_some() { return Err(LoadError::new(line, "noauditlog takes no argument")); }
+                        audit_logging = Some(false);
                     } else if action == "msg" {
                         message = value.map(str::to_owned);
                     } else if action == "logdata" {
@@ -343,6 +352,7 @@ pub(super) fn compile(
                     tags,
                     version,
                     severity,
+                    audit_logging,
                 });
             }
         }

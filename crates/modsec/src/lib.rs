@@ -155,6 +155,7 @@ struct Rule {
     tags: Vec<String>,
     version: Option<String>,
     severity: Option<Severity>,
+    audit_logging: Option<bool>,
 }
 /// Rule severity, either a supported textual name or its numeric CRS level.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -332,6 +333,10 @@ pub struct RuleMessage {
     pub version: Option<String>,
     /// Optional rule severity (textual name or numeric level).
     pub severity: Option<Severity>,
+    /// Rule-level audit-log override (`true` for `auditlog`, `false` for
+    /// `noauditlog`, `None` when neither action was present). This is a
+    /// decision only; this engine does not write an audit sink.
+    pub audit_logging: Option<bool>,
 }
 impl<'s, 'r> Transaction<'s, 'r> {
     /// Return the ordered rule-message records produced by this transaction.

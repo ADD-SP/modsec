@@ -159,3 +159,28 @@ fn severity_textual_and_numeric_operands_are_retained_and_validated() {
         assert!(Engine.load(&src).is_err(), "accepted {bad:?}");
     }
 }
+
+/// Audit directives are distinct metadata from normal log/nolog and do not
+/// imply that an audit sink exists.
+#[test]
+fn records_last_rule_audit_override_without_changing_rule_messages() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:41,phase:1,pass,log,auditlog,noauditlog,auditlog\"\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:42,phase:1,pass,nolog,noauditlog\"\n",
+    )).unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    tx.process_request_headers().unwrap();
+    assert_eq!(tx.messages()[0].audit_logging, Some(true));
+    let mut tx = rules.transaction(Request::new("POST"));
+    tx.process_request_headers().unwrap();
+    assert!(tx.messages().is_empty());
+}
+
+#[test]
+fn audit_actions_reject_arguments_and_are_not_confused_with_log() {
+    for action in ["auditlog:true", "noauditlog:false"] {
+        let source = format!("SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq GET\" \"id:43,phase:1,pass,{action}\"");
+        assert!(Engine.load(&source).is_err(), "accepted {action}");
+    }
+}
