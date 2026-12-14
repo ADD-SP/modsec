@@ -62,9 +62,14 @@ now projects `State::server_logs()` (host callback-visible events), and
 messages that are not callback events. Unmodified paired development runs are
 retained in `evidence/phase-stop-live/`; deny and redirect exercise the actual
 host intervention calls on the reference side and `take_intervention` on the
-candidate side before audit rendering. The two disruptive cases currently
-report differences, while clean cases compare equal semantically; all verdicts
-remain explicitly incomplete and are not formal compatibility results.
+candidate side before audit rendering. In the current five-case actual-CLI
+run, deny and both redirects, plus clean-with-audit, report differences at
+`audit.messages`; the clean unconfigured case compares equal. This records
+adapter-output/projection differences, not proof that engine semantics differ.
+Raw reference audit messages contain rule details absent from the candidate
+projection. The 302/307 status and exact URL bytes agree in this run; raw
+intervention shapes remain distinct. Verdicts remain explicitly incomplete
+and are not formal compatibility results.
 
 ### Observation schema validation / 观测结构验证
 
@@ -91,10 +96,13 @@ the actual Slate CLI on this checked-in JSONL. It checks zero/multiple probes,
 one reference snapshot per completed phase, ordered probe values and redirect
 raw/canonical URL representations. Current retained paired evidence includes
 307 redirect observations; earlier records that stated no paired 307 run are
-historical and superseded. The observed deny and redirect intervention records
-still differ structurally/semantically in the retained raw observations; these
-differences are not normalized away. Clean cases compare within the selected
-projection. Neither the smoke nor these limited observations establishes
+historical and superseded. Raw deny/redirect intervention structures differ,
+but their comparable status and URL bytes agree. The current CLI differences
+are in audit-message projections (candidate absence versus reference message
+details), an adapter-observation discrepancy whose engine-level semantic
+interpretation is unresolved. Clean-with-audit also differs on audit-message
+presence; the unconfigured clean case compares equal. These findings are
+preserved, not normalized away. Neither the smoke nor these limited observations establishes
 complete logging, audit, response, rejection, or persistent-store behavior.
 Adapter errors remain failures, not equality. This remains incomplete
 bootstrap tooling, with no formal compatibility or release claim.
@@ -102,9 +110,11 @@ bootstrap tooling, with no formal compatibility or release claim.
 `tests/phase_probe_cli_smoke.py` 会构建两种适配器，并使用本文件中的 JSONL
 运行真实 Slate CLI。该回归覆盖零个/多个探针、参考端每个已完成阶段恰好一个快照、
 有序探针值，以及重定向 URL 原始/规范化表示。当前保留的配对证据已包含 307
-重定向观测；先前声称没有配对 307 运行的记录属于历史状态，现已过时。保留的原始
-观测中 deny 和 redirect 干预记录仍存在结构/语义差异，不会被规范化抹除。clean
-用例仅在选定投影范围内比较。此冒烟及有限观测均不能证明完整日志、审计、响应、
+重定向观测；先前声称没有配对 307 运行的记录属于历史状态，现已过时。deny/redirect
+干预原始结构不同，但可比较状态码和 URL 字节一致。本轮 CLI 差异位于审计消息投影
+（候选端缺失，参考端包含消息细节），这是适配器观测差异，其引擎层语义尚未确定。
+启用审计的 clean 用例也在审计消息是否存在方面不同；未配置审计的 clean 用例相等。
+这些发现被保留，不会被规范化抹除。此冒烟及有限观测均不能证明完整日志、审计、响应、
 拒绝或持久化集合行为。适配器错误仍是失败，绝不视为相等。该工具仍处于不完整
 引导阶段，不作正式兼容性或发布声明。
 # Slate
