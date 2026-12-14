@@ -97,15 +97,7 @@ pub fn lower(body: &str) -> Result<DefaultAction, Error> {
     let mut audit_log = false;
     for a in actions {
         match (a.name, a.argument) {
-            ("phase", Some(v)) => {
-                phase = Phase::parse(v)
-                    .or_else(|| Some(Phase::RequestHeaders))
-                    .filter(|_| matches!(v, "1" | "2" | "3" | "4" | "5"))
-                    .or_else(|| {
-                        phase = None;
-                        None
-                    })
-            }
+            ("phase", Some(v)) => phase = Phase::parse(v),
             ("pass", None) => disruptive = Some(DisruptiveAction::Pass),
             ("deny", None) => disruptive = Some(DisruptiveAction::Deny),
             ("block", None) => disruptive = Some(DisruptiveAction::Block),
