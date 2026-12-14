@@ -276,7 +276,7 @@ def main():
                             "source_to_engine_rule_conversion": "fixture JSON strings decoded and each followed by LF; matches upstream regression_test.cc update_rules_from_yajl_node; engine_rule_source_utf8_hex is exact Engine::load input, not original JSON bytes",
                             "upstream_per_case_config_utf8_hex": hx(UPSTREAM_PER_CASE_CONFIG),
                             "rust_config_applied": False,
-                            "field_disposition": {"rules": "decoded fixture strings; concatenation matches upstream regression_test.cc; original JSON bytes and byte range retained", "config": "upstream regression.cc loads SecDebugLogLevel 9 before each case; preserved above but not applied by this Rust adapter", "request.method": "supplied", "request.uri": "supplied", "request.headers": "supplied", "request.body": "not supplied to phase-1 adapter", "response": "not supplied", "client_server_metadata": "not supplied", "expected": "retained; not evaluated", "later_phases": "not evaluated"}}
+                            "field_disposition": fixture_field_dispositions(case)}
                     totals["replayed"] += 1
             totals["cases"] += 1
             pending.append((item, source_id, wire if 'wire' in locals() else None))
