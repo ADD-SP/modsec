@@ -346,7 +346,9 @@ fn canonical_redirect_url(value: &Value, path: &str) -> Result<Value, String> {
             .collect::<Result<Vec<_>, _>>()?,
         _ => return Err(format!("{path} must be a UTF-8 string or byte array")),
     };
-    Ok(Value::Array(bytes.into_iter().map(|byte| json!(byte)).collect()))
+    Ok(Value::Array(
+        bytes.into_iter().map(|byte| json!(byte)).collect(),
+    ))
 }
 
 /// ModSecurity's public log callback embeds its unique transaction ID in a
@@ -1866,7 +1868,10 @@ mod tests {
         assert!(!differs(&actual_state_status, &reference));
         let mut byte_url = actual_state_status.clone();
         byte_url["transactions"][0]["intervention"]["url"] = json!([47, 108, 111, 103, 105, 110]);
-        assert!(!differs(&byte_url, &reference), "UTF-8 string and exact URL bytes compare equally");
+        assert!(
+            !differs(&byte_url, &reference),
+            "UTF-8 string and exact URL bytes compare equally"
+        );
         let case = decode_case(r#"{"v":1,"id":"bad-url","rules":"","transactions":[{}]}"#).unwrap();
         let valid = json!({"load":"accept","reason":"","phase_schema":2,"audit_enabled":false,
             "transactions":[{"transaction_id":"slate-tx-0","phases":[{"phase":"Connection","result":"ok","probes":[]}],
@@ -1874,7 +1879,10 @@ mod tests {
         for invalid in [json!([256]), json!([-1]), json!(["47"]), json!(false)] {
             let mut malformed = valid.clone();
             malformed["transactions"][0]["intervention"]["url"] = invalid;
-            assert!(differs(&malformed, &reference), "invalid URL must not be normalized");
+            assert!(
+                differs(&malformed, &reference),
+                "invalid URL must not be normalized"
+            );
             let message = validate_observation(&malformed, &case).unwrap_err();
             assert!(message.contains("intervention.url"), "{message}");
         }
