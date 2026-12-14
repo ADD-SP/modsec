@@ -89,6 +89,10 @@ fn base64_decode(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
     if input.is_empty() {
         return value;
     }
+    // v3.0.17 rejects input ending in an incomplete, unpadded quartet.
+    if !input.contains(&b'=') && input.len() % 4 != 0 {
+        return value;
+    }
     let mut output = Vec::with_capacity(input.len() * 3 / 4);
     let mut accumulator = 0_u32;
     let mut bits = 0_u8;
@@ -641,6 +645,22 @@ mod tests {
         assert_eq!(
             apply_transformations(b"VGVzdENhc2Ux", &[Transformation::Base64Decode]).as_ref(),
             b"TestCase1"
+        );
+        assert_eq!(
+            apply_transformations(b"YXBwbGU", &[Transformation::Base64Decode]),
+            Cow::Borrowed(&b"YXBwbGU"[..])
+        );
+        assert_eq!(
+            apply_transformations(b"YXBwb", &[Transformation::Base64Decode]),
+            Cow::Borrowed(&b"YXBwb"[..])
+        );
+        assert_eq!(
+            apply_transformations(b"YXBwbGU=", &[Transformation::Base64Decode]).as_ref(),
+            b"apple"
+        );
+        assert_eq!(
+            apply_transformations(b"YWJj", &[Transformation::Base64Decode]).as_ref(),
+            b"abc"
         );
         assert_eq!(
             apply_transformations(b"", &[Transformation::Base64Decode]),
