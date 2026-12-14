@@ -1098,6 +1098,7 @@ pub(super) fn compile(
                                 | MethodOperator::UnconditionalMatch
                                 | MethodOperator::Phrase(_)
                                 | MethodOperator::Regex { .. }
+                                | MethodOperator::Custom(_)
                         ) {
                             return Err(LoadError::new(
                                 line,

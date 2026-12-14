@@ -203,4 +203,86 @@ mod compiler_lookup_tests {
             Err(crate::TransactionError::Operator(_))
         ));
     }
+
+    #[test]
+    fn header_values_borrow_scoped_data_and_operator_registries_are_isolated() {
+        #[derive(Debug)]
+        struct Equals;
+        impl Operator for Equals {
+            fn evaluate(&self, value: &[u8], parameter: &[u8]) -> Result<bool, OperatorError> {
+                Ok(value == parameter)
+            }
+        }
+        let mut registry = OperatorRegistry::new();
+        registry.register("fruit", Equals).unwrap();
+        let source = r#"SecRuleEngine On
+SecRule REQUEST_HEADERS:X "@fruit ripe" "id:21,phase:1,deny,status:419""#;
+        let rules = crate::Engine
+            .load_with_operators(source, &registry)
+            .unwrap();
+        let headers = [
+            crate::Header {
+                name: b"X",
+                value: b"green",
+            },
+            crate::Header {
+                name: b"X",
+                value: b"ripe",
+            },
+        ];
+        std::thread::scope(|scope| {
+            scope
+                .spawn(|| {
+                    let mut tx =
+                        rules.transaction(crate::Request::new("GET").with_headers(&headers));
+                    assert_eq!(
+                        tx.process_request_headers().unwrap(),
+                        crate::Outcome::Deny {
+                            status: 419,
+                            rule_id: 21
+                        }
+                    );
+                })
+                .join()
+                .unwrap();
+        });
+
+        // Loading the same spelling without this registry fails; another configured
+        // ruleset can independently bind that spelling to different behavior.
+        assert!(crate::Engine.load(source).is_err());
+        #[derive(Debug)]
+        struct Never;
+        impl Operator for Never {
+            fn evaluate(&self, _: &[u8], _: &[u8]) -> Result<bool, OperatorError> {
+                Ok(false)
+            }
+        }
+        let mut other = OperatorRegistry::new();
+        other.register("fruit", Never).unwrap();
+        let other_rules = crate::Engine.load_with_operators(source, &other).unwrap();
+        let first = rules.clone();
+        let second = other_rules.clone();
+        std::thread::scope(|scope| {
+            scope.spawn(|| {
+                for _ in 0..16 {
+                    let mut tx =
+                        first.transaction(crate::Request::new("GET").with_headers(&headers));
+                    assert!(matches!(
+                        tx.process_request_headers().unwrap(),
+                        crate::Outcome::Deny { rule_id: 21, .. }
+                    ));
+                }
+            });
+            scope.spawn(|| {
+                for _ in 0..16 {
+                    let mut tx =
+                        second.transaction(crate::Request::new("GET").with_headers(&headers));
+                    assert_eq!(
+                        tx.process_request_headers().unwrap(),
+                        crate::Outcome::Continue
+                    );
+                }
+            });
+        });
+    }
 }
