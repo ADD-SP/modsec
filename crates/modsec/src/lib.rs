@@ -21,10 +21,28 @@
 //! assert_eq!(transaction.request_body(), Some(body.as_slice()));
 //! assert_eq!(transaction.response_headers().unwrap()[0].value, b"application/octet-stream");
 //! ```
+//!
+//! # Stateful phase observation
+//!
+//! ```
+//! use modsec::{Engine, Observer, PhaseEvent, Request};
+//! use std::sync::{Arc, Mutex};
+//! #[derive(Clone, Debug)]
+//! struct Events(Arc<Mutex<Vec<PhaseEvent>>>);
+//! impl Observer for Events {
+//!     fn on_phase(&self, event: PhaseEvent) { self.0.lock().unwrap().push(event); }
+//! }
+//! let events = Events(Arc::new(Mutex::new(Vec::new())));
+//! let rules = Engine.load("SecRuleEngine On").unwrap().with_phase_observer(events.clone());
+//! let borrowed_method = String::from("GET");
+//! let mut transaction = rules.transaction(Request::new(&borrowed_method));
+//! transaction.process_request_headers().unwrap();
+//! assert_eq!(events.0.lock().unwrap().len(), 2);
+//! ```
 
 use operators::{NumericOperator, StringOperator};
 mod transformations;
-use std::{error::Error, fmt};
+use std::{error::Error, fmt, sync::Arc};
 pub use transformations::{Transformation, apply_transformations};
 pub use transformations::{UnicodeMap, UnicodeMapError, apply_transformations_with_map};
 
@@ -187,6 +205,13 @@ pub struct PhaseEvent {
     pub boundary: PhaseBoundary,
     /// Final transaction decision, or error marker on completion.
     pub result: Option<PhaseResult>,
+}
+
+/// Synchronous, read-only recipient of transaction phase events.
+/// Implementations are shared across transactions and must support concurrent calls.
+pub trait Observer: Send + Sync + fmt::Debug {
+    /// Observe a request phase boundary. Events contain summaries, not request data.
+    fn on_phase(&self, event: PhaseEvent);
 }
 
 /// Boundary state.
@@ -381,7 +406,7 @@ pub enum Severity {
 /// Immutable, shareable compiled ruleset.
 #[derive(Debug, Clone)]
 pub struct RuleSet {
-    phase_observer: Option<fn(PhaseEvent)>,
+    phase_observer: Option<Arc<dyn Observer>>,
     mode: RuleEngineMode,
     audit_engine: AuditEngineMode,
     audit_relevant_status: Result<regex::Regex, String>,
@@ -402,10 +427,11 @@ pub struct RuleSet {
     cookie_format: u8,
 }
 impl RuleSet {
-    /// Register a synchronous callback for request-header phase boundaries.
-    /// The callback is shared by transactions from this ruleset and must be thread-safe by construction (function pointers capture no state).
-    pub fn with_phase_observer(mut self, observer: fn(PhaseEvent)) -> Self {
-        self.phase_observer = Some(observer);
+    /// Register a synchronous, stateful observer for request-header boundaries.
+    /// The observer is shared only by transactions using this ruleset; use interior
+    /// synchronization for captured state. It receives no request contents.
+    pub fn with_phase_observer<O: Observer + 'static>(mut self, observer: O) -> Self {
+        self.phase_observer = Some(Arc::new(observer));
         self
     }
     /// Return the effective SecCookieFormat value (0 by default).
@@ -1172,8 +1198,8 @@ impl<'s, 'r> Transaction<'s, 'r> {
     }
 
     fn observe_phase(&self, boundary: PhaseBoundary, result: Option<PhaseResult>) {
-        if let Some(observer) = self.ruleset.phase_observer {
-            observer(PhaseEvent {
+        if let Some(observer) = &self.ruleset.phase_observer {
+            observer.on_phase(PhaseEvent {
                 phase: 1,
                 boundary,
                 result,
@@ -1432,7 +1458,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
 #[cfg(test)]
 mod persistent_collection_integration_tests {
     use super::{
-        Engine, Outcome, PhaseBoundary, PhaseEvent, PhaseResult, Request,
+        Engine, Observer, Outcome, PhaseBoundary, PhaseEvent, PhaseResult, Request,
         collections::{Collection, CollectionStore},
     };
 
@@ -1841,55 +1867,54 @@ SecRule IP:name "!@rx ^beta$" "id:900022,phase:1,deny,status:418"
         assert_eq!(separate.get(Collection::Ip, "192.0.2.10").unwrap(), None);
     }
 
-    static PHASE_EVENTS: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
-    static ERROR_PHASE_EVENTS: std::sync::atomic::AtomicUsize =
-        std::sync::atomic::AtomicUsize::new(0);
-    fn record_phase(event: PhaseEvent) {
-        let bit = match (event.boundary, event.result) {
-            (PhaseBoundary::Started, None) => 1,
-            (PhaseBoundary::Finished, Some(PhaseResult::Continue)) => 2,
-            (PhaseBoundary::Finished, Some(PhaseResult::Intervene)) => 4,
-            (PhaseBoundary::Finished, Some(PhaseResult::Error)) => 8,
-            _ => 16,
-        };
-        PHASE_EVENTS.fetch_or(bit, std::sync::atomic::Ordering::SeqCst);
-    }
-    fn record_error_phase(event: PhaseEvent) {
-        let bit = if event.boundary == PhaseBoundary::Started {
-            1
-        } else if event.result == Some(PhaseResult::Error) {
-            8
-        } else {
-            16
-        };
-        ERROR_PHASE_EVENTS.fetch_or(bit, std::sync::atomic::Ordering::SeqCst);
+    #[derive(Clone, Debug, Default)]
+    struct RecordingObserver(std::sync::Arc<std::sync::Mutex<Vec<PhaseEvent>>>);
+    impl Observer for RecordingObserver {
+        fn on_phase(&self, event: PhaseEvent) {
+            self.0.lock().unwrap().push(event);
+        }
     }
 
     #[test]
     fn request_header_observer_reports_ordered_success_and_intervention() {
-        use std::sync::atomic::Ordering;
-        ERROR_PHASE_EVENTS.store(0, Ordering::SeqCst);
-        let rules = Engine.load("SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq POST\" \"id:991,phase:1,deny,status:403\"\n").unwrap().with_phase_observer(record_phase);
+        let observer = RecordingObserver::default();
+        let rules = Engine.load("SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq POST\" \"id:991,phase:1,deny,status:403\"\n").unwrap().with_phase_observer(observer.clone());
         let mut tx = rules.transaction(Request::new("POST"));
         assert!(matches!(
             tx.process_request_headers().unwrap(),
             Outcome::Deny { status: 403, .. }
         ));
-        assert_eq!(PHASE_EVENTS.load(Ordering::SeqCst), 1 | 4);
+        assert_eq!(
+            *observer.0.lock().unwrap(),
+            vec![
+                PhaseEvent {
+                    phase: 1,
+                    boundary: PhaseBoundary::Started,
+                    result: None
+                },
+                PhaseEvent {
+                    phase: 1,
+                    boundary: PhaseBoundary::Finished,
+                    result: Some(PhaseResult::Intervene)
+                },
+            ]
+        );
     }
 
     #[test]
     fn request_header_observer_reports_evaluation_error() {
-        use std::sync::atomic::Ordering;
-        PHASE_EVENTS.store(0, Ordering::SeqCst);
+        let observer = RecordingObserver::default();
         let rules = Engine
             .load(
                 "SecRuleEngine On\nSecAction \"id:990,phase:1,pass,setvar:TX.value=%{UNKNOWN}\"\n",
             )
             .unwrap()
-            .with_phase_observer(record_error_phase);
+            .with_phase_observer(observer.clone());
         let mut tx = rules.transaction(Request::new("GET"));
         assert!(tx.process_request_headers().is_err());
-        assert_eq!(ERROR_PHASE_EVENTS.load(Ordering::SeqCst), 1 | 8);
+        assert_eq!(
+            observer.0.lock().unwrap()[1].result,
+            Some(PhaseResult::Error)
+        );
     }
 }
