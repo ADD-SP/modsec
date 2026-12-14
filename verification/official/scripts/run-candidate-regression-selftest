@@ -21,6 +21,7 @@ EOF2
 cp "$repo/candidate-regression.Cargo.lock" "$tmp/Cargo.lock"
 rustfmt +nightly --edition 2024 "$tmp/src/main.rs"
 cargo clippy --locked --all-targets --manifest-path "$tmp/Cargo.toml" -- -D warnings
+cargo test --locked --manifest-path "$tmp/Cargo.toml"
 cargo build --locked --manifest-path "$engine/Cargo.toml" -p modsec
 cargo build --locked --manifest-path "$tmp/Cargo.toml"
 cargo build --locked --manifest-path "$repo/Cargo.toml"
@@ -30,10 +31,16 @@ cat > "$tmp/input.jsonl" <<'JSON'
 {"id":"two","rules":"SecRuleEngine On\nSecRule UNIQUE_ID \"@streq tx-one\" \"id:20,phase:1,pass,log,msg:'first id'\"\nSecRule REQUEST_URI \"@streq /one\" \"id:21,phase:1,pass,log,msg:'first request'\"\nSecRule REMOTE_ADDR \"@streq 203.0.113.21\" \"id:22,phase:1,pass,log,msg:'first endpoint'\"\nSecRule REMOTE_PORT \"@streq 41001\" \"id:32,phase:1,pass,log,msg:'first client port'\"\nSecRule SERVER_ADDR \"@streq 198.51.100.21\" \"id:33,phase:1,pass,log,msg:'first server address'\"\nSecRule SERVER_PORT \"@streq 8441\" \"id:34,phase:1,pass,log,msg:'first server port'\"\nSecRule UNIQUE_ID \"@streq tx-two\" \"id:23,phase:1,pass,log,msg:'second id'\"\nSecRule REQUEST_URI \"@streq /two\" \"id:24,phase:1,pass,log,msg:'second request'\"\nSecRule REMOTE_ADDR \"@streq 203.0.113.22\" \"id:25,phase:1,pass,log,msg:'second endpoint'\"\nSecRule REMOTE_PORT \"@streq 41002\" \"id:35,phase:1,pass,log,msg:'second client port'\"\nSecRule SERVER_ADDR \"@streq 198.51.100.22\" \"id:36,phase:1,pass,log,msg:'second server address'\"\nSecRule SERVER_PORT \"@streq 8442\" \"id:37,phase:1,pass,log,msg:'second server port'\"\nSecRule RESPONSE_STATUS \"@streq 418\" \"id:26,phase:3,pass,log,msg:'first response status'\"\nSecRule RESPONSE_STATUS \"@streq 451\" \"id:27,phase:3,pass,log,msg:'second response status'\"\nSecRule RESPONSE_PROTOCOL \"@streq HTTP/2\" \"id:28,phase:3,pass,log,msg:'first response protocol'\"\nSecRule RESPONSE_PROTOCOL \"@streq HTTP/3\" \"id:29,phase:3,pass,log,msg:'second response protocol'\"","transactions":[{"id":"tx-one","method":"GET","uri":"/one","version":"1.1","request_headers":[],"request_body":"","response_body":"answer-one","status":418,"protocol":"HTTP/2","client_ip":"203.0.113.21","client_port":41001,"server_ip":"198.51.100.21","server_port":8441,"response_headers":[]},{"id":"tx-two","method":"POST","uri":"/two","version":"2","request_headers":[],"request_body":"","response_body":"answer-two","status":451,"protocol":"HTTP/3","client_ip":"203.0.113.22","client_port":41002,"server_ip":"198.51.100.22","server_port":8442,"response_headers":[]}]}
 {"id":"missing-protocol","rules":"SecRuleEngine On","transactions":[{"method":"GET","uri":"/","request_headers":[],"request_body":"","response_body":"","response_headers":[],"status":200,"protocol":"HTTP/1.1","client_ip":"127.0.0.1","client_port":12345,"server_ip":"127.0.0.1","server_port":80}]}
 JSON
-"$tmp/target/debug/candidate-regression-runner" < "$tmp/input.jsonl" > "$tmp/raw.jsonl"
+{ printf 'malformed-json\n\n'; cat "$tmp/input.jsonl"; } > "$tmp/input-with-failures.jsonl"
+"$tmp/target/debug/candidate-regression-runner" < "$tmp/input-with-failures.jsonl" > "$tmp/raw.jsonl"
 python3 - "$tmp/raw.jsonl" "$tmp/ingest.jsonl" <<'PY'
 import json,sys
 rows=[json.loads(x) for x in open(sys.argv[1])]
+assert len(rows)==6, rows
+assert rows[0]['observation']['status']=='execution_error' and 'line[0]' in rows[0]['observation']['errors'][0]['display'], rows[0]
+assert rows[1]['observation']['status']=='execution_error' and 'line[1]' in rows[1]['observation']['errors'][0]['display'], rows[1]
+assert rows[2]['observation']['status']=='observed', rows[2]
+rows=rows[2:]
 for row in rows:
  row['ledger']={'implementation':{'status':'pending','errors':[],'provenance':None},'assertions':[]}
  with open(sys.argv[2],'a') as f: f.write(json.dumps({'case':row,'side':'implementation','observation':row['observation']})+'\n')

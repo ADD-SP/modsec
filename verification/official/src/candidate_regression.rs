@@ -7,7 +7,7 @@ use modsec::{
     runtime::Intervention,
 };
 use serde_json::{Value, json};
-use std::io::{self, BufRead};
+use std::io::{self, BufRead, Write};
 
 fn required_bytes<'a>(value: &'a Value, key: &str) -> Result<&'a [u8], String> {
     value
@@ -197,10 +197,113 @@ fn run(row: &Value) -> Value {
     }
 }
 
+fn failure(index: usize, message: impl std::fmt::Display) -> Value {
+    json!({"observation":{"status":"execution_error","errors":[{"display":format!("JSONL line[{index}]: {message}")}]}})
+}
+
+fn run_reader<R: BufRead, W: Write>(reader: R, mut output: W) -> io::Result<()> {
+    let mut lines = reader.lines();
+    let mut index = 0;
+    loop {
+        let line = match lines.next() {
+            None => return Ok(()),
+            Some(Ok(line)) => line,
+            Some(Err(error)) => {
+                writeln!(output, "{}", failure(index, format!("read error: {error}")))?;
+                return Err(error);
+            }
+        };
+        let result =
+            std::panic::catch_unwind(|| serde_json::from_str::<Value>(&line).map(|row| run(&row)));
+        let out = match result {
+            Ok(Ok(out)) => out,
+            Ok(Err(error)) => failure(index, format!("invalid JSON: {error}")),
+            Err(_) => failure(index, "runner panic"),
+        };
+        writeln!(output, "{out}")?;
+        index += 1;
+    }
+}
+
 fn main() {
-    for line in io::stdin().lock().lines().map_while(Result::ok) {
-        let out = std::panic::catch_unwind(|| run(&serde_json::from_str::<Value>(&line).unwrap_or(Value::Null)))
-            .unwrap_or_else(|_| json!({"observation":{"status":"execution_error","errors":[{"display":"runner panic"}]}}));
-        println!("{}", out);
+    if let Err(error) = run_reader(io::stdin().lock(), io::stdout().lock()) {
+        eprintln!("candidate regression JSONL input failed: {error}");
+        std::process::exit(1);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::io::Read;
+
+    struct BrokenReader {
+        sent: bool,
+    }
+    impl Read for BrokenReader {
+        fn read(&mut self, buf: &mut [u8]) -> io::Result<usize> {
+            if self.sent {
+                Err(io::Error::other("injected failure"))
+            } else {
+                self.sent = true;
+                buf[0] = b' ';
+                Ok(1)
+            }
+        }
+    }
+    impl BufRead for BrokenReader {
+        fn fill_buf(&mut self) -> io::Result<&[u8]> {
+            if self.sent {
+                Err(io::Error::other("injected failure"))
+            } else {
+                self.sent = true;
+                Ok(b"\n")
+            }
+        }
+        fn consume(&mut self, _: usize) {}
+    }
+
+    #[test]
+    fn accounts_for_invalid_and_empty_lines_then_processes_valid_line() {
+        let mut output = Vec::new();
+        let valid = r#"{"id":"synthetic-valid","rules":"SecRuleEngine On","transactions":[{"method":"GET","uri":"/","version":"1.1","request_body":"","response_body":"","client_ip":"127.0.0.1","server_ip":"127.0.0.1","protocol":"HTTP/1.1","status":200,"client_port":1234,"server_port":80,"request_headers":[],"response_headers":[]}]}"#;
+        let input = format!("not-json\n\n{valid}\n");
+        run_reader(input.as_bytes(), &mut output).unwrap();
+        let rows: Vec<Value> = String::from_utf8(output)
+            .unwrap()
+            .lines()
+            .map(|line| serde_json::from_str(line).unwrap())
+            .collect();
+        assert_eq!(rows.len(), 3);
+        for (index, row) in rows[..2].iter().enumerate() {
+            assert_eq!(row["observation"]["status"], "execution_error");
+            assert!(
+                row["observation"]["errors"][0]["display"]
+                    .as_str()
+                    .unwrap()
+                    .contains(&format!("line[{index}]"))
+            );
+        }
+        assert_eq!(rows[2]["id"], "synthetic-valid");
+        assert_eq!(rows[2]["observation"]["status"], "observed");
+    }
+
+    #[test]
+    fn reports_injected_read_error_instead_of_treating_it_as_eof() {
+        let mut output = Vec::new();
+        let result = run_reader(BrokenReader { sent: false }, &mut output);
+        assert!(result.is_err());
+        let rows: Vec<Value> = String::from_utf8(output)
+            .unwrap()
+            .lines()
+            .map(|line| serde_json::from_str(line).unwrap())
+            .collect();
+        let row = rows.last().unwrap();
+        assert!(
+            row["observation"]["errors"][0]["display"]
+                .as_str()
+                .unwrap()
+                .contains("read error")
+        );
     }
 }
