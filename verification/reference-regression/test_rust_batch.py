@@ -131,6 +131,15 @@ class RustStreamingBridgeTests(unittest.TestCase):
         self.assertEqual(set(result), {"http_code", "audit_log"})
         self.assertTrue(all(item["disposition"] == "not_evaluated" for item in result.values()))
 
+    def test_http_code_assertion_only_compares_observed_deny_status(self):
+        denied = {"kind": "rejection", "stages": [{"stage": "request_headers", "result": "deny", "status": 418}]}
+        result = MODULE.assertion_dispositions({"http_code": 418, "debug_log": "opaque"}, denied)
+        self.assertEqual((result["http_code"]["disposition"], result["http_code"]["actual"]), ("matched", 418))
+        self.assertEqual(result["http_code"]["mapping"], "public phase outcome Deny.status")
+        self.assertEqual(result["debug_log"]["disposition"], "not_evaluated")
+        continued = MODULE.assertion_dispositions({"http_code": 200}, {"kind": "acceptance", "stages": []})
+        self.assertEqual(continued["http_code"]["disposition"], "not_evaluated")
+
     def test_bridge_start_failure_is_reported_per_source_record(self):
         import contextlib, io, json, tempfile
         from unittest.mock import patch

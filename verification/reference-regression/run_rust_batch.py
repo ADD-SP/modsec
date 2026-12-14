@@ -63,7 +63,7 @@ def engine_rule_source(rules):
     return "".join(rule + "\n" for rule in rules)
 
 
-def assertion_dispositions(expected):
+def assertion_dispositions(expected, actual=None):
     """Never infer assertion success from a partial Rust observation."""
     provenance = {
         "source": "fixture expected object retained from original JSON record",
@@ -75,10 +75,20 @@ def assertion_dispositions(expected):
                          "reason": "expected value is not a per-assertion object"}}
     # Deliberately define the missing mapping per key, rather than treating a
     # similarly named phase result as evidence for a fixture assertion.
-    return {str(key): {"expected": value, "disposition": "not_evaluated",
+    result = {str(key): {"expected": value, "disposition": "not_evaluated",
                        "mapping": None, "provenance": provenance,
                        "reason": "no verified assertion-to-public-observation mapping"}
             for key, value in expected.items()}
+    # A deny outcome carries a host-visible status. This narrow mapping does
+    # not infer a successful HTTP status from Continue (the adapter does not
+    # expose one), nor does it interpret debug/audit log assertions.
+    if "http_code" in result and isinstance(actual, dict) and actual.get("kind") == "rejection":
+        denial = next((s for s in actual.get("stages", []) if s.get("result") == "deny"), None)
+        if denial is not None:
+            result["http_code"] = {"expected": expected["http_code"], "actual": denial["status"],
+                                   "disposition": "matched" if expected["http_code"] == denial["status"] else "mismatched",
+                                   "mapping": "public phase outcome Deny.status", "provenance": provenance}
+    return result
 
 
 def fixture_field_dispositions(case):
@@ -266,7 +276,7 @@ def main():
                         actual = parse_observation(observation)
                         disposition = "phase1_only_incomplete"
                     item = {"source": source_id, "source_file_sha256": hashlib.sha256(raw).hexdigest(), "source_record_byte_range": [raw_start, raw_end], "source_record_utf8_hex": raw_record.hex(), "original_record": case, "disposition": disposition,
-                            "observation": observation, "actual": actual, "expected": case.get("expected"), "assertions": assertion_dispositions(case.get("expected")),
+                            "observation": observation, "actual": actual, "expected": case.get("expected"), "assertions": assertion_dispositions(case.get("expected"), actual),
                             "fixture_rule_strings_utf8_hex": [hx(rule) for rule in case["rules"]],
                             # regression_test.cc appends every JSON rule string
                             # followed by LF; retain the precise source bytes

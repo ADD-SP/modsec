@@ -159,3 +159,6 @@ Each expected assertion is emitted separately with `disposition`, an explicit
 and the available public Rust observation. No assertion key is silently treated
 as mapped to a similarly named phase result. A non-object expectation is marked
 `not_comparable`. This is a mapping-gap inventory, not an assertion pass/fail.
+# Assertion comparison boundary
+
+For the narrow observable mapping currently supported, a fixture `expected.http_code` is compared only when the Rust public API reports `Outcome::Deny { status, .. }`; the row records expected and actual status and `matched`/`mismatched`. `Continue` does not imply HTTP 200: the public API has not supplied a response status, so that assertion remains `not_evaluated`. Debug/audit-log assertions and all other unmapped fields remain not evaluated. This is not native-runner parity or full fixture execution.
