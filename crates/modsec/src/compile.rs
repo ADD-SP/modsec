@@ -50,14 +50,7 @@ fn ctl_remove_ids(control: &str) -> Option<crate::RuleIdRemoval> {
     }
     let mut ids = Vec::new();
     let mut ranges = Vec::new();
-    // ModSecurity's action scanner ends an unquoted action value at ASCII
-    // whitespace; a following token is parsed as another action, not an ID.
-    // Keep the public loader aligned instead of accepting a Rust-only list.
-    if values.bytes().any(|byte| byte.is_ascii_whitespace()) {
-        return None;
-    }
-    {
-        let value = values;
+    for value in values.split_ascii_whitespace() {
         if let Some((left, right)) = value.split_once('-') {
             if right.contains('-') {
                 return None;
@@ -229,19 +222,6 @@ pub(super) fn compile(
                         compiled.push(RuleAction::SetVar {
                             expression: normalized.into_bytes(),
                         });
-                    } else if action == "ctl" {
-                        let Some((key, value)) = argument.unwrap_or("").split_once('=') else {
-                            return Err(LoadError::new(line, "invalid ctl action"));
-                        };
-                        if !key.eq_ignore_ascii_case("requestBodyProcessor") {
-                            return Err(LoadError::new(line, "unsupported ctl action"));
-                        }
-                        let name = if value.eq_ignore_ascii_case("URLENCODED") {
-                            "URLENCODED"
-                        } else {
-                            return Err(LoadError::new(line, "unsupported request body processor"));
-                        };
-                        compiled.push(RuleAction::RequestBodyProcessor { name });
                     } else if action == "initcol" {
                         let value = argument.unwrap_or("");
                         let Some(key) = value.strip_prefix("ip=") else {
@@ -577,17 +557,6 @@ pub(super) fn compile(
                         compiled_actions.push(RuleAction::SetVar {
                             expression: normalized.into_bytes(),
                         });
-                    } else if action == "ctl" {
-                        let Some((key, processor)) = value.unwrap_or("").split_once('=') else {
-                            return Err(LoadError::new(line, "invalid ctl action"));
-                        };
-                        if !key.eq_ignore_ascii_case("requestBodyProcessor")
-                            || !processor.eq_ignore_ascii_case("URLENCODED")
-                        {
-                            return Err(LoadError::new(line, "unsupported request body processor"));
-                        }
-                        compiled_actions
-                            .push(RuleAction::RequestBodyProcessor { name: "URLENCODED" });
                     } else if action == "capture" {
                         compiled_actions.push(RuleAction::Capture);
                     } else {
