@@ -222,6 +222,23 @@ mod tests {
     }
 
     #[test]
+    fn composes_common_crs_url_decode_null_removal_and_case_normalization() {
+        // CRS rules commonly normalize request data with this transform chain.
+        assert_eq!(
+            apply_transformations(
+                b"%41%00BC",
+                &[
+                    Transformation::UrlDecodeUni,
+                    Transformation::RemoveNulls,
+                    Transformation::Lowercase,
+                ],
+            )
+            .as_ref(),
+            b"abc"
+        );
+    }
+
+    #[test]
     fn unchanged_and_empty_inputs_remain_borrowed() {
         let input = b"already lowercase";
         let result = apply_transformations(input, &[Transformation::Lowercase]);
