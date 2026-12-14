@@ -315,6 +315,63 @@ mod tests {
             tx.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>(),
             vec![73011, 73012, 73013]
         );
+
+        // Color without the fruit URI or request body must not inherit another transaction.
+        let mut isolated = rules.transaction(Request::with_uri(b"GET", b"/plain").with_headers(&[
+            modsec::Header {
+                name: b"X-Label",
+                value: b"color",
+            },
+        ]));
+        assert_eq!(
+            isolated.process_request_headers().unwrap(),
+            Outcome::Continue
+        );
+        assert_eq!(
+            isolated
+                .messages()
+                .iter()
+                .map(|m| m.rule_id)
+                .collect::<Vec<_>>(),
+            vec![73012]
+        );
+        assert_eq!(isolated.process_request_body().unwrap(), Outcome::Continue);
+        assert_eq!(
+            isolated
+                .messages()
+                .iter()
+                .map(|m| m.rule_id)
+                .collect::<Vec<_>>(),
+            vec![73012]
+        );
+
+        // Negative and incomplete requests are real observations with no matching IDs.
+        let mut negative = rules.transaction(
+            Request::with_uri(b"GET", b"/vegetable")
+                .with_headers(&[modsec::Header {
+                    name: b"X-Label",
+                    value: b"fruit",
+                }])
+                .with_request_body(b"apple"),
+        );
+        assert_eq!(
+            negative.process_request_headers().unwrap(),
+            Outcome::Continue
+        );
+        assert!(negative.messages().is_empty());
+        assert_eq!(negative.process_request_body().unwrap(), Outcome::Continue);
+        assert!(negative.messages().is_empty());
+        let mut incomplete = rules.transaction(Request::new("GET"));
+        assert_eq!(
+            incomplete.process_request_headers().unwrap(),
+            Outcome::Continue
+        );
+        assert!(incomplete.messages().is_empty());
+        assert_eq!(
+            incomplete.process_request_body().unwrap(),
+            Outcome::Continue
+        );
+        assert!(incomplete.messages().is_empty());
     }
     #[test]
     fn ip_match_known_answers_and_invalid_parameters() {
