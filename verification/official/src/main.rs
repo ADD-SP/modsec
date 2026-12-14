@@ -285,7 +285,8 @@ fn main() {
             eprintln!("--reference-unit requires the compiled unit_reference executable");
             return;
         };
-        let mut executor = match ReferenceExecutor::spawn(executable) {
+        let working_directory = args.get(1).map(String::as_str);
+        let mut executor = match ReferenceExecutor::spawn(executable, working_directory) {
             Ok(executor) => executor,
             Err(error) => {
                 eprintln!("reference unit: {error}");
@@ -319,7 +320,7 @@ fn main() {
                     if is_transport_failure(&failure.status) && restarts < MAX_REFERENCE_RESTARTS {
                         restarts += 1;
                         executor.stop();
-                        match ReferenceExecutor::spawn(executable) {
+                        match ReferenceExecutor::spawn(executable, working_directory) {
                             Ok(next) => executor = next,
                             Err(error) => {
                                 eprintln!("reference unit: restart failed: {error}");
@@ -437,8 +438,12 @@ fn protocol_fields(response: &str) -> Vec<&str> {
     line.split('\t').collect()
 }
 impl ReferenceExecutor {
-    fn spawn(executable: &str) -> Result<Self, String> {
-        let mut child = Command::new(executable)
+    fn spawn(executable: &str, working_directory: Option<&str>) -> Result<Self, String> {
+        let mut command = Command::new(executable);
+        if let Some(directory) = working_directory {
+            command.current_dir(directory);
+        }
+        let mut child = command
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
             .stderr(Stdio::inherit())
