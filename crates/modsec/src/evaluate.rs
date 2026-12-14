@@ -23,6 +23,7 @@ pub(super) fn request_headers(
     removed_rule_ids: &mut Vec<crate::RuleIdRemoval>,
     ip_collection_key: &mut Option<String>,
     request_body_processor: &mut String,
+    audit_override: &mut Option<crate::AuditEngineMode>,
     collections: &CollectionStore,
     global_binding: &crate::collections::GlobalBinding,
 ) -> Result<(Outcome, Vec<crate::RuleMessage>), TransactionError> {
@@ -459,6 +460,7 @@ pub(super) fn request_headers(
                 RuleAction::Skip { count } => skip_remaining = *count,
                 RuleAction::SkipAfter { marker } => skip_to_marker = Some(marker),
                 RuleAction::RemoveByTag { tag } => removed_rule_tags.push(tag.clone()),
+                RuleAction::SetAuditEngine(mode) => *audit_override = Some(*mode),
                 RuleAction::RemoveById { ids, ranges } => {
                     removed_rule_ids.push((ids.clone(), ranges.clone()))
                 }
@@ -743,6 +745,7 @@ mod tests {
                 &mut Vec::new(),
                 &mut None,
                 &mut String::new(),
+                &mut None,
                 &empty_store(),
                 &crate::collections::GlobalCollection::new().bind()
             )
@@ -766,6 +769,7 @@ mod tests {
                 &mut Vec::new(),
                 &mut None,
                 &mut String::new(),
+                &mut None,
                 &empty_store(),
                 &crate::collections::GlobalCollection::new().bind()
             )
@@ -786,6 +790,7 @@ mod tests {
                 &mut Vec::new(),
                 &mut None,
                 &mut String::new(),
+                &mut None,
                 &empty_store(),
                 &crate::collections::GlobalCollection::new().bind()
             )
@@ -854,6 +859,7 @@ mod tests {
                 &mut Vec::new(),
                 &mut None,
                 &mut String::new(),
+                &mut None,
                 &empty_store(),
                 &crate::collections::GlobalCollection::new().bind()
             )
@@ -906,6 +912,7 @@ mod tests {
                 &mut Vec::new(),
                 &mut None,
                 &mut String::new(),
+                &mut None,
                 &empty_store(),
                 &crate::collections::GlobalCollection::new().bind()
             ),
