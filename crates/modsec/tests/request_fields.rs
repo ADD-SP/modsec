@@ -1,0 +1,317 @@
+use modsec::{Argument, Header, Request};
+
+#[test]
+fn request_fields_borrow_bytes_and_preserve_duplicates() {
+    let uri = b"/p%2Fq?x=1&x=2";
+    let headers = [
+        Header {
+            name: b"X-A",
+            value: b"\xff",
+        },
+        Header {
+            name: b"X-A",
+            value: b"two",
+        },
+    ];
+    let args = [
+        Argument {
+            name: b"x",
+            value: b"1",
+        },
+        Argument {
+            name: b"x",
+            value: b"2",
+        },
+    ];
+    let request = Request::with_uri(b"GET", uri)
+        .with_headers(&headers)
+        .with_arguments(&args);
+    assert_eq!(request.uri(), &uri[..]);
+    assert_eq!(request.uri_path(), Some(&b"/p%2Fq"[..]));
+    assert_eq!(request.uri_query(), Some(&b"x=1&x=2"[..]));
+    assert_eq!(request.headers(), &headers);
+    assert_eq!(request.arguments(), &args);
+}
+
+#[test]
+fn request_uri_without_query_and_empty_query_are_distinct() {
+    assert_eq!(Request::with_uri(b"GET", b"/path").uri_query(), None);
+    assert_eq!(
+        Request::with_uri(b"GET", b"/path?").uri_query(),
+        Some(&b""[..])
+    );
+}
+
+#[test]
+fn request_is_send() {
+    fn assert_send<T: Send>() {}
+    assert_send::<Request<'static>>();
+}
+
+#[test]
+fn query_and_form_sources_preserve_order_duplicates_and_empty_presence() {
+    use modsec::{Argument, ArgumentView};
+    let query = [
+        Argument {
+            name: b"x",
+            value: b"query",
+        },
+        Argument {
+            name: b"dup",
+            value: b"q",
+        },
+    ];
+    let form = [
+        Argument {
+            name: b"dup",
+            value: b"f",
+        },
+        Argument {
+            name: b"empty",
+            value: b"",
+        },
+    ];
+    let request =
+        Request::with_uri(b"POST", b"/?x=query").with_argument_sources(Some(&query), Some(&form));
+    assert_eq!(request.query_arguments(), Some(query.as_slice()));
+    assert_eq!(request.form_arguments(), Some(form.as_slice()));
+    // A flat slice cannot hold two separately borrowed sources: the legacy accessor
+    // must not silently drop the form source. The source-aware view contains both.
+    assert!(request.arguments().is_empty());
+    assert_eq!(
+        request.argument_view(),
+        ArgumentView::Combined {
+            query: &query,
+            form: &form
+        }
+    );
+
+    let empty = Request::with_uri(b"GET", b"/").with_argument_sources(Some(&[]), None);
+    assert_eq!(empty.query_arguments(), Some(&[][..]));
+    assert_eq!(empty.form_arguments(), None);
+    let absent = Request::with_uri(b"GET", b"/");
+    assert_eq!(absent.query_arguments(), None);
+    assert_eq!(absent.form_arguments(), None);
+}
+
+#[test]
+fn uri_splits_only_at_first_question_mark_and_preserves_bytes() {
+    let uri = b"/p?x=1?y=%ff";
+    let request = Request::with_uri(b"GET", uri);
+    assert_eq!(request.uri_path(), Some(&b"/p"[..]));
+    assert_eq!(request.uri_query(), Some(&b"x=1?y=%ff"[..]));
+    assert_eq!(request.uri(), uri.as_slice());
+}
+
+#[test]
+fn empty_uri_and_non_utf8_argument_values_are_borrowed() {
+    let uri: &[u8] = b"";
+    let args = [Argument {
+        name: b"k",
+        value: &[0xff, 0x00],
+    }];
+    let request = Request::with_uri(b"GET", uri).with_arguments(&args);
+    assert_eq!(request.uri_path(), Some(&b""[..]));
+    assert_eq!(request.uri_query(), None);
+    assert_eq!(request.arguments()[0].value, &[0xff, 0]);
+    assert_eq!(
+        request.arguments()[0].value.as_ptr(),
+        args[0].value.as_ptr()
+    );
+}
+
+#[test]
+fn method_bytes_are_borrowed_without_utf8_conversion() {
+    let method = [0xff, b'X'];
+    let request = Request::with_uri(&method, b"/example");
+    assert_eq!(request.method(), &method);
+    assert_eq!(request.method().as_ptr(), method.as_ptr());
+}
+
+#[test]
+fn request_and_response_bodies_and_headers_stay_borrowed_in_transaction() {
+    let rules = modsec::Engine.load("SecRuleEngine On").unwrap();
+    let request_body = [0xff, 0, b'x'];
+    let response_body = [0, 0xfe];
+    let response_headers = [
+        Header {
+            name: b"Set-Cookie",
+            value: b"a=1",
+        },
+        Header {
+            name: b"Set-Cookie",
+            value: b"b=2",
+        },
+    ];
+    let txn = rules.transaction(
+        Request::with_uri(b"GET", b"/")
+            .with_request_body(&request_body)
+            .with_response_headers(&response_headers)
+            .with_response_body(&response_body),
+    );
+    assert_eq!(txn.request_body(), Some(request_body.as_slice()));
+    assert_eq!(txn.request_body().unwrap().as_ptr(), request_body.as_ptr());
+    assert_eq!(txn.response_body(), Some(response_body.as_slice()));
+    assert_eq!(
+        txn.response_body().unwrap().as_ptr(),
+        response_body.as_ptr()
+    );
+    let got = txn.response_headers().unwrap();
+    assert_eq!(got, &response_headers);
+    assert_eq!(got.as_ptr(), response_headers.as_ptr());
+    assert_eq!(got[0].value.as_ptr(), response_headers[0].value.as_ptr());
+}
+
+#[test]
+fn request_response_heads_and_bodies_are_distinct_and_borrowed_across_thread() {
+    let rules = modsec::Engine.load("SecRuleEngine On").unwrap();
+    let req_protocol = *b"HTTP/1.1";
+    let res_protocol = *b"HTTP/2";
+    let request_body = vec![0xff, 0];
+    let response_body = vec![0, 0xfe];
+    let req_headers = [Header {
+        name: b"Host",
+        value: b"local",
+    }];
+    let res_headers = [Header {
+        name: b"Content-Type",
+        value: b"x/test",
+    }];
+    let mut tx = rules.transaction(
+        Request::with_uri(b"GET", b"/")
+            .with_protocol(&req_protocol)
+            .with_headers(&req_headers)
+            .with_request_body(&request_body)
+            .with_response_protocol(&res_protocol)
+            .with_response_status(201)
+            .with_response_headers(&res_headers)
+            .with_response_body(&response_body),
+    );
+    assert_eq!(tx.protocol(), Some(&req_protocol[..]));
+    assert_eq!(tx.response_protocol(), Some(&res_protocol[..]));
+    assert_eq!(tx.response_status(), Some(201));
+    assert_eq!(tx.request_body(), Some(request_body.as_slice()));
+    assert_eq!(tx.response_body(), Some(response_body.as_slice()));
+    assert_eq!(tx.process_request_headers(), modsec::Outcome::Continue);
+    std::thread::scope(|scope| {
+        scope
+            .spawn(move || {
+                assert_eq!(tx.response_status(), Some(201));
+                assert_eq!(tx.request_body(), Some(&[0xff, 0][..]));
+                assert_eq!(tx.response_body(), Some(&[0, 0xfe][..]));
+                assert_eq!(tx.response_headers().unwrap()[0].name, b"Content-Type");
+            })
+            .join()
+            .unwrap();
+    });
+}
+
+#[test]
+fn transaction_keeps_non_static_borrows_readable_after_processing() {
+    fn make_transaction<'s, 'a>(
+        rules: &'s modsec::RuleSet,
+        request_body: &'a [u8],
+        response_headers: &'a [Header<'a>],
+        response_body: &'a [u8],
+    ) -> modsec::Transaction<'s, 'a> {
+        rules.transaction(
+            Request::with_uri(b"POST", b"/borrowed")
+                .with_request_body(request_body)
+                .with_response_headers(response_headers)
+                .with_response_body(response_body),
+        )
+    }
+
+    let rules = modsec::Engine.load("SecRuleEngine On").unwrap();
+    let request_body = vec![0xff, 0, b'r'];
+    let response_body = vec![0, 0xfe, b's'];
+    let response_headers = [Header {
+        name: b"X-Data",
+        value: b"one",
+    }];
+    let mut transaction =
+        make_transaction(&rules, &request_body, &response_headers, &response_body);
+    assert_eq!(
+        transaction.process_request_headers(),
+        modsec::Outcome::Continue
+    );
+    assert_eq!(transaction.request_body(), Some(request_body.as_slice()));
+    assert_eq!(transaction.response_body(), Some(response_body.as_slice()));
+    assert_eq!(
+        transaction.response_headers(),
+        Some(response_headers.as_slice())
+    );
+    assert_eq!(
+        transaction.request_body().unwrap().as_ptr(),
+        request_body.as_ptr()
+    );
+    assert_eq!(
+        transaction.response_body().unwrap().as_ptr(),
+        response_body.as_ptr()
+    );
+}
+
+#[test]
+fn absent_and_empty_inputs_are_distinguishable_and_transactions_isolate() {
+    let rules = modsec::Engine.load("SecRuleEngine On").unwrap();
+    let absent = rules.transaction(Request::with_uri(b"GET", b"/"));
+    assert_eq!(absent.request_body(), None);
+    assert_eq!(absent.response_headers(), None);
+    assert_eq!(absent.response_body(), None);
+    let empty: &[u8] = b"";
+    let empty_headers: &[Header<'_>] = &[];
+    let present = rules.transaction(
+        Request::with_uri(b"GET", b"/")
+            .with_request_body(empty)
+            .with_response_headers(empty_headers)
+            .with_response_body(empty),
+    );
+    assert_eq!(present.request_body(), Some(&[][..]));
+    assert_eq!(present.response_headers(), Some(&[][..]));
+    assert_eq!(present.response_body(), Some(&[][..]));
+    fn assert_send<T: Send>(_: T) {}
+    assert_send(present);
+}
+
+#[test]
+fn form_parser_decodes_bytes_preserves_order_duplicates_and_empty_values() {
+    use modsec::{ArgumentBytes, FormError, FormLimits, parse_form};
+    let body = b"x=one&x=two+words&raw=%ff%00&empty&=blank&bad=%Q1%";
+    let args = parse_form(
+        body,
+        FormLimits {
+            max_bytes: 100,
+            max_fields: 6,
+        },
+    )
+    .unwrap();
+    assert_eq!(args.len(), 6);
+    assert_eq!(args[0].name.as_bytes(), b"x");
+    assert_eq!(args[1].value.as_bytes(), b"two words");
+    assert_eq!(args[2].value.as_bytes(), &[0xff, 0]);
+    assert_eq!(args[3].value.as_bytes(), b"");
+    assert_eq!(args[4].name.as_bytes(), b"");
+    assert_eq!(args[5].value.as_bytes(), b"%Q1%");
+    assert!(matches!(args[0].name, ArgumentBytes::Borrowed(_)));
+    assert!(matches!(args[1].value, ArgumentBytes::Decoded(_)));
+    assert_eq!(
+        parse_form(
+            b"a=1",
+            FormLimits {
+                max_bytes: 2,
+                max_fields: 9
+            }
+        ),
+        Err(FormError::BodyTooLarge)
+    );
+    assert_eq!(
+        parse_form(
+            b"a=1&b=2",
+            FormLimits {
+                max_bytes: 20,
+                max_fields: 1
+            }
+        ),
+        Err(FormError::TooManyFields)
+    );
+}
