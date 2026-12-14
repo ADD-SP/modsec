@@ -785,12 +785,15 @@ fn case(seed: u64, n: u64, mode: &str) -> String {
             );
             rules.insert_str(chain_offset, &chain_rules);
         }
-        if n.is_multiple_of(3) {
+        let tx_rule_id = if n.is_multiple_of(3) {
+            let id = 900000 + n % 90000;
             rules.push_str(&format!(
-                "SecRule TX.juniper \"@eq 1\" \"id:{},phase:1,pass,log\"\n",
-                900000 + n % 90000
+                "SecRule TX.juniper \"@eq 1\" \"id:{id},phase:1,pass,log\"\n",
             ));
-        }
+            Some(id)
+        } else {
+            None
+        };
         if mode == "foundation" && n % 4 == 1 {
             rules.push_str(&format!(
                 "SecRule TX.juniper \"@streq 1\" \"id:{},phase:1,deny,status:418,log\"\n",
@@ -853,31 +856,47 @@ fn case(seed: u64, n: u64, mode: &str) -> String {
         // comparator; do not assert a positive match for that derivation.
         let expected = if mode == "combination" {
             let denying = act.starts_with("deny,");
-            let mut ids = if method_lowercase_near_miss {
-                Vec::new()
-            } else {
-                vec![rule_id]
-            };
-            if !denying && let Some(chain_id) = chain_rule_id {
-                ids.push(chain_id);
+            // The baseline chain is emitted before the target rule and its
+            // generated method/URI witness makes it match independently.
+            // Keep callback expectations in execution order; a disruptive
+            // action suppresses only that rule's callback.
+            let mut callback_ids = Vec::new();
+            if let Some(chain_id) = chain_rule_id {
+                callback_ids.push(chain_id);
             }
+            if let Some(id) = tx_rule_id {
+                callback_ids.push(id);
+            }
+            if !method_lowercase_near_miss && !denying {
+                callback_ids.push(rule_id);
+            }
+            let mut audit_ids = Vec::new();
+            if let Some(chain_id) = chain_rule_id {
+                audit_ids.push(chain_id);
+            }
+            if let Some(id) = tx_rule_id {
+                audit_ids.push(id);
+            }
+            if !method_lowercase_near_miss {
+                audit_ids.push(rule_id);
+            }
+            let callback = format!(",\"expected_callback_rule_ids\":{callback_ids:?}");
+            let audit = format!(",\"expected_audit_rule_ids\":{audit_ids:?}");
             if denying {
                 if method_lowercase_near_miss {
                     format!(
-                        ",\"expected_absent_rule_ids\":[{rule_id}],\"expected_intervention_status\":0,\"expected_contains_rule_ids\":{ids:?}"
+                        ",\"expected_absent_rule_ids\":[{rule_id}],\"expected_intervention_status\":0{callback}{audit}"
                     )
                 } else {
-                    format!(
-                        ",\"expected_intervention_status\":403,\"expected_contains_rule_ids\":{ids:?}"
-                    )
+                    format!(",\"expected_intervention_status\":403{callback}{audit}")
                 }
             } else {
                 if method_lowercase_near_miss {
                     format!(
-                        ",\"expected_absent_rule_ids\":[{rule_id}],\"expected_intervention_status\":0,\"expected_contains_rule_ids\":{ids:?}"
+                        ",\"expected_absent_rule_ids\":[{rule_id}],\"expected_intervention_status\":0{callback}{audit}"
                     )
                 } else {
-                    format!(",\"expected_contains_rule_ids\":{ids:?}")
+                    format!("{callback}{audit}")
                 }
             }
         } else {
