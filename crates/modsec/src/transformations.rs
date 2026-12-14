@@ -182,7 +182,6 @@ fn base64_decode(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
     Cow::Owned(output)
 }
 
-
 fn sha1(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
     use sha1::Digest;
     let digest = sha1::Sha1::digest(value.as_ref());
