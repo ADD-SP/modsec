@@ -47,7 +47,7 @@ impl OperatorRegistry {
     pub fn new() -> Self {
         Self::default()
     }
-    pub(super) fn get(&self, name: &str) -> Option<Arc<dyn Operator>> {
+    pub fn get(&self, name: &str) -> Option<Arc<dyn Operator>> {
         self.operators.get(name).cloned()
     }
     /// Register an operator under a SecLang name without the leading `@`.
@@ -108,57 +108,105 @@ pub struct ActionContext<'a> {
     labels: &'a mut Vec<String>,
 }
 impl<'a> ActionContext<'a> {
-    pub(crate) fn new(rule_id: u32, labels: &'a mut Vec<String>) -> Self { Self { rule_id, labels } }
+    pub fn new(rule_id: u32, labels: &'a mut Vec<String>) -> Self {
+        Self { rule_id, labels }
+    }
     /// ID of the rule that matched.
-    pub fn rule_id(&self) -> u32 { self.rule_id }
+    pub fn rule_id(&self) -> u32 {
+        self.rule_id
+    }
     /// Add a transaction-local label.
-    pub fn add_label(&mut self, label: impl Into<String>) { self.labels.push(label.into()); }
+    pub fn add_label(&mut self, label: impl Into<String>) {
+        self.labels.push(label.into());
+    }
 }
 
 /// Typed custom action failure.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ActionError(pub String);
-impl fmt::Display for ActionError { fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result { f.write_str(&self.0) } }
+impl fmt::Display for ActionError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(&self.0)
+    }
+}
 impl Error for ActionError {}
 
 /// Per-loader collection of custom action implementations.
 #[derive(Clone, Default)]
-pub struct ActionRegistry { actions: BTreeMap<String, Arc<dyn Action>> }
+pub struct ActionRegistry {
+    actions: BTreeMap<String, Arc<dyn Action>>,
+}
 impl ActionRegistry {
     /// Create an empty registry.
-    pub fn new() -> Self { Self::default() }
-    pub(super) fn get(&self, name: &str) -> Option<Arc<dyn Action>> { self.actions.get(name).cloned() }
+    pub fn new() -> Self {
+        Self::default()
+    }
+    pub fn get(&self, name: &str) -> Option<Arc<dyn Action>> {
+        self.actions.get(name).cloned()
+    }
     /// Register an action by its ASCII SecLang name.
-    pub fn register<A: Action + 'static>(&mut self, name: impl Into<String>, action: A) -> Result<(), ActionRegistrationError> {
+    pub fn register<A: Action + 'static>(
+        &mut self,
+        name: impl Into<String>,
+        action: A,
+    ) -> Result<(), ActionRegistrationError> {
         self.register_arc(name, Arc::new(action))
     }
     /// Register a shared action implementation.
-    pub fn register_arc(&mut self, name: impl Into<String>, action: Arc<dyn Action>) -> Result<(), ActionRegistrationError> {
+    pub fn register_arc(
+        &mut self,
+        name: impl Into<String>,
+        action: Arc<dyn Action>,
+    ) -> Result<(), ActionRegistrationError> {
         let name = name.into();
-        if name.is_empty() || !name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_') { return Err(ActionRegistrationError::InvalidName(name)); }
-        if self.actions.contains_key(&name) { return Err(ActionRegistrationError::Duplicate(name)); }
-        self.actions.insert(name, action); Ok(())
+        if name.is_empty() || !name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_') {
+            return Err(ActionRegistrationError::InvalidName(name));
+        }
+        if self.actions.contains_key(&name) {
+            return Err(ActionRegistrationError::Duplicate(name));
+        }
+        self.actions.insert(name, action);
+        Ok(())
     }
 }
 
 /// Invalid or duplicate action registration.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub enum ActionRegistrationError { InvalidName(String), Duplicate(String) }
+pub enum ActionRegistrationError {
+    InvalidName(String),
+    Duplicate(String),
+}
 impl fmt::Display for ActionRegistrationError {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result { match self { Self::InvalidName(n) => write!(f, "invalid action name: {n}"), Self::Duplicate(n) => write!(f, "action already registered: {n}") } }
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::InvalidName(n) => write!(f, "invalid action name: {n}"),
+            Self::Duplicate(n) => write!(f, "action already registered: {n}"),
+        }
+    }
 }
 impl Error for ActionRegistrationError {}
 
 #[cfg(test)]
 mod action_registration_tests {
     use super::*;
-    #[derive(Debug)] struct Label;
-    impl Action for Label { fn execute(&self, c: &mut ActionContext<'_>) -> Result<(), ActionError> { c.add_label("fruit"); Ok(()) } }
-    #[test] fn validates_action_registration_and_duplicate_names() {
+    #[derive(Debug)]
+    struct Label;
+    impl Action for Label {
+        fn execute(&self, c: &mut ActionContext<'_>) -> Result<(), ActionError> {
+            c.add_label("fruit");
+            Ok(())
+        }
+    }
+    #[test]
+    fn validates_action_registration_and_duplicate_names() {
         let mut registry = ActionRegistry::new();
         registry.register("label", Label).unwrap();
-        assert!(matches!(registry.register("label", Label), Err(ActionRegistrationError::Duplicate(n)) if n == "label"));
-        assert!(matches!(registry.register("bad-name", Label), Err(ActionRegistrationError::InvalidName(n)) if n == "bad-name"));
+        assert!(
+            matches!(registry.register("label", Label), Err(ActionRegistrationError::Duplicate(n)) if n == "label")
+        );
+        assert!(
+            matches!(registry.register("bad-name", Label), Err(ActionRegistrationError::InvalidName(n)) if n == "bad-name")
+        );
         let mut labels = Vec::new();
         let mut ctx = ActionContext::new(9, &mut labels);
         registry.get("label").unwrap().execute(&mut ctx).unwrap();
