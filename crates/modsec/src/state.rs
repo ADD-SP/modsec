@@ -1,8 +1,6 @@
 //! Safe, per-transaction storage and basic SecLang TX macro expansion.
 //!
-//! This component deliberately handles only `TX` names and `%{TX.name}`
-//! references. It does not claim to implement collection selectors, arithmetic
-//! expressions, defaults, or macro escaping.
+//! This component handles transaction-local `TX` names and references.
 
 use std::collections::BTreeMap;
 
@@ -66,7 +64,11 @@ impl TransactionState {
                 return Err(StateError::InvalidMacro(remaining[start..].to_owned()));
             };
             let reference = &after[..end];
-            let Some(name) = reference.strip_prefix("TX.") else {
+            let Some(name) = reference
+                .get(..3)
+                .filter(|prefix| prefix.eq_ignore_ascii_case("TX."))
+                .map(|_| &reference[3..])
+            else {
                 return Err(StateError::InvalidMacro(reference.to_owned()));
             };
             let value = self
@@ -82,7 +84,11 @@ impl TransactionState {
     /// Apply the supported `setvar:TX.name=value` or `setvar:!TX.name` action.
     /// The right-hand side is expanded before assignment.
     pub fn apply_setvar(&mut self, action: &str) -> Result<(), StateError> {
-        let Some(expression) = action.strip_prefix("setvar:") else {
+        let Some(expression) = action
+            .get(..7)
+            .filter(|prefix| prefix.eq_ignore_ascii_case("setvar:"))
+            .map(|_| &action[7..])
+        else {
             return Err(StateError::InvalidSetVar(action.to_owned()));
         };
         if let Some(name) = expression.strip_prefix('!') {
@@ -91,13 +97,39 @@ impl TransactionState {
         let Some((name, value)) = expression.split_once('=') else {
             return Err(StateError::InvalidSetVar(action.to_owned()));
         };
-        let expanded = self.expand(value)?;
-        self.set(name, expanded)
+        let (operator, operand) = match value.as_bytes().first() {
+            Some(b'+') => (Some(1_i64), &value[1..]),
+            Some(b'-') => (Some(-1_i64), &value[1..]),
+            _ => (None, value),
+        };
+        let expanded = self.expand(operand)?;
+        if let Some(sign) = operator {
+            let amount = expanded
+                .parse::<i64>()
+                .map_err(|_| StateError::InvalidSetVar(action.to_owned()))?;
+            let current = self
+                .get(name)?
+                .unwrap_or("0")
+                .parse::<i64>()
+                .map_err(|_| StateError::InvalidSetVar(action.to_owned()))?;
+            let value = if sign == 1 {
+                current.checked_add(amount)
+            } else {
+                current.checked_sub(amount)
+            }
+            .ok_or_else(|| StateError::InvalidSetVar(action.to_owned()))?;
+            self.set(name, value.to_string())
+        } else {
+            self.set(name, expanded)
+        }
     }
 }
 
 fn normalize_name(name: &str) -> Result<String, StateError> {
-    let name = name.strip_prefix("TX.").unwrap_or(name);
+    let name = name
+        .get(..3)
+        .filter(|prefix| prefix.eq_ignore_ascii_case("TX."))
+        .map_or(name, |_| &name[3..]);
     if name.is_empty() || !name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_') {
         return Err(StateError::InvalidName(name.to_owned()));
     }
@@ -139,5 +171,31 @@ mod tests {
             state.set("bad-name", "x"),
             Err(StateError::InvalidName(_))
         ));
+    }
+
+    #[test]
+    fn mixed_case_prefixes_and_names_are_case_insensitive() {
+        let mut state = TransactionState::default();
+        state.set("tX.Score", "5").unwrap();
+        state.apply_setvar("SETVAR:Tx.Copy=%{tX.sCoRe}").unwrap();
+        assert_eq!(state.get("TX.COPY").unwrap(), Some("5"));
+        assert_eq!(state.expand("%{tx.COPY}").unwrap(), "5");
+    }
+
+    #[test]
+    fn relative_setvar_expands_macro_and_checks_errors() {
+        let mut state = TransactionState::default();
+        state.set("critical_anomaly_score", "5").unwrap();
+        state
+            .apply_setvar("setvar:tx.score=+%{TX.CRITICAL_ANOMALY_SCORE}")
+            .unwrap();
+        state.apply_setvar("setvar:TX.score=-2").unwrap();
+        assert_eq!(state.get("score").unwrap(), Some("3"));
+        state.apply_setvar("setvar:TX.new=+2").unwrap();
+        assert_eq!(state.get("new").unwrap(), Some("2"));
+        assert!(state.apply_setvar("setvar:TX.score=+not-a-number").is_err());
+        assert!(state.apply_setvar("setvar:TX.score=+1").is_ok());
+        state.set("large", i64::MAX.to_string()).unwrap();
+        assert!(state.apply_setvar("setvar:TX.large=+1").is_err());
     }
 }
