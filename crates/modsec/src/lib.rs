@@ -31,15 +31,26 @@ impl fmt::Display for LoadError {
 }
 impl Error for LoadError {}
 
-/// A request's method, borrowed for its transaction's lifetime.
+/// Request method and URI bytes borrowed for the transaction's lifetime.
 #[derive(Debug, Clone, Copy)]
 pub struct Request<'a> {
-    method: &'a str,
+    method: &'a [u8],
+    uri: &'a [u8],
 }
 impl<'a> Request<'a> {
-    /// Construct a request from its method.
+    /// Construct a request from its UTF-8 method; URI defaults to empty.
     pub fn new(method: &'a str) -> Self {
-        Self { method }
+        Self::with_uri(method.as_bytes(), b"")
+    }
+
+    /// Construct a request borrowing method and URI as bytes.
+    pub fn with_uri(method: &'a [u8], uri: &'a [u8]) -> Self {
+        Self { method, uri }
+    }
+
+    /// Return the borrowed request URI bytes.
+    pub fn uri(&self) -> &'a [u8] {
+        self.uri
     }
 }
 
@@ -182,6 +193,11 @@ pub struct Transaction<'s, 'r> {
     processed: bool,
 }
 impl Transaction<'_, '_> {
+    /// Return the URI bytes borrowed from the request.
+    pub fn request_uri(&self) -> &[u8] {
+        self.request.uri
+    }
+
     /// Evaluate request-header rules once and return the observable decision.
     pub fn process_request_headers(&mut self) -> Outcome {
         if self.processed {
@@ -194,7 +210,7 @@ impl Transaction<'_, '_> {
         self.ruleset
             .rules
             .iter()
-            .find(|rule| self.request.method == rule.method)
+            .find(|rule| self.request.method == rule.method.as_bytes())
             .map_or(Outcome::Continue, |rule| Outcome::Deny {
                 status: rule.status,
                 rule_id: rule.id,

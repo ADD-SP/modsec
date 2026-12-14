@@ -14,8 +14,9 @@ cargo run -p modsec --example three_transactions
 ```
 
 `Engine::load` produces an immutable shareable `RuleSet`. Each
-`RuleSet::transaction(Request::new(method))` borrows the method for the
-transaction lifetime. Calling `process_request_headers` evaluates the rules
+`RuleSet::transaction(Request::with_uri(method.as_bytes(), b"/example"))`
+borrows request bytes for the transaction lifetime. Calling
+`process_request_headers` evaluates the rules
 and yields `Continue` or `Deny { status, rule_id }`. The example exercises
 GET, POST, GET with one compiled ruleset and independent transactions.
 
@@ -23,15 +24,13 @@ GET, POST, GET with one compiled ruleset and independent transactions.
 
 The initial boundary is `Engine -> RuleSet -> Transaction`; loading and
 execution are synchronous. Request data is borrowed, while compiled rule data
-is owned by the immutable ruleset. The supported directive subset is parsed
-directly without dependencies. A generator is not used in this bootstrap:
-the local Cargo registry was inspected and contains no lexer/parser generator
-candidates, and no generator dependency was added without locally available
-release-age evidence required by the project policy. This is a temporary,
-explicitly limited parser, not a claim that a handwritten parser satisfies the
-long-term generated Lexer and Parser requirement. Evaluate available Rust
-ecosystem lexer and parser generators separately and migrate when compliant
-versions can be sourced and verified. No project-written unsafe or FFI is used.
+is owned by the immutable ruleset. The parser in this bootstrap supports only
+the explicitly documented directive subset. Generator evaluation selected
+Logos 0.16.1 for lexing and LALRPOP 0.23.2 for parsing; both releases predate
+this work by more than 336 hours (release dates 2026-01-30 and 2026-10-19).
+Generator integration and complete transitive dependency age/audit checks are
+not yet complete, so this bootstrap parser does not yet satisfy the generated
+Lexer and Parser requirement. No project-written unsafe or FFI is used.
 
 ## Current limitations
 
@@ -49,19 +48,20 @@ number. No ModSecurity compatibility claim beyond the tested subset is made.
 
 运行 `cargo test --workspace --locked` 和
 `cargo run -p modsec --example three_transactions`。`Engine::load` 生成不可变、
-可共享的 `RuleSet`。每个 `RuleSet::transaction(Request::new(method))` 在事务
-生命周期内借用方法；`process_request_headers` 返回 `Continue` 或
+可共享的 `RuleSet`。每个 `RuleSet::transaction(Request::with_uri(method.as_bytes(),
+b"/example"))` 在事务生命周期内借用请求字节；`process_request_headers` 返回 `Continue` 或
 `Deny { status, rule_id }`。示例使用同一规则集依次处理 GET、POST、GET，验证
 事务相互独立。
 
 ### 引导版本设计与生成器评估
 
 初始接口边界为 `Engine -> RuleSet -> Transaction`；加载和执行均为同步操作。
-请求数据采用借用，已编译规则由不可变规则集持有。本引导版本不使用生成器：
-检查本地 Cargo registry 后未发现 Lexer/Parser 生成器候选；同时未添加无法取得
-发布时长证据的依赖。此解析器只是明确受限的临时实现，并不表示满足长期使用生成
-式 Lexer 和 Parser 的要求。后续应独立评估 Rust 生态生成器，在可取得且符合依赖
-政策的版本后迁移。未使用项目自写 unsafe 或 FFI。
+请求数据采用借用，已编译规则由不可变规则集持有。本引导版本解析器仅支持上述
+明确列出的指令子集。生成器评估已选择 Logos 0.16.1（词法分析）和 LALRPOP
+0.23.2（语法解析）；其发布时间分别为 2026-01-30 和 2026-10-19，均早于本次
+工作超过 336 小时。生成器集成以及全部传递依赖的发布时间和审计检查尚未完成，
+因此当前引导解析器尚不满足生成式 Lexer/Parser 要求。未使用项目自写 unsafe 或
+FFI。
 
 ### 当前限制
 
