@@ -1,0 +1,93 @@
+//! Generated parser for the comma-separated action-list payload in a SecRule.
+//!
+//! This module deliberately parses syntax only: it neither validates action
+//! names nor applies their semantics. Spans are UTF-8 byte ranges in `source`.
+
+/// One syntactic action, retaining its original trimmed spelling and span.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Entry<'a> {
+    /// Action name, or the complete bare action for an action without `:`.
+    pub name: &'a str,
+    /// Optional argument after the first colon, with surrounding whitespace removed.
+    pub argument: Option<&'a str>,
+    /// Source byte range covering the trimmed entry.
+    pub span: std::ops::Range<usize>,
+}
+
+/// Syntax error with byte offset in the action-list payload.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ParseError {
+    /// Byte offset at which parsing could not continue.
+    pub offset: usize,
+}
+impl std::fmt::Display for ParseError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "invalid action list at byte {}", self.offset)
+    }
+}
+impl std::error::Error for ParseError {}
+
+peg::parser! {
+    grammar actions() for str {
+        rule ws() = quiet!{[' ' | '\t' | '\r' | '\n']*}
+        rule quoted() = ("\"" (!"\"" [_] / "\\" [_])* "\"") / ("'" (!"'" [_] / "\\" [_])* "'")
+        rule atom() = quoted() / (!("," / "\"") [_])+
+        rule item() -> (usize, usize) = ws() start:position!() atom() (":" atom())? end:position!() ws() { (start,end) }
+        pub rule list() -> Vec<(usize, usize)> = ws() v:(item() ** ",") ws() ![_] { v }
+    }
+}
+
+/// Parse ordered, repeated actions. Commas inside quoted arguments are data.
+pub fn parse(source: &str) -> Result<Vec<Entry<'_>>, ParseError> {
+    let spans = actions::list(source).map_err(|e| {
+        let offset = source.split_inclusive('\n').take(e.location.line.saturating_sub(1)).map(str::len).sum::<usize>() + e.location.column.saturating_sub(1);
+        ParseError { offset }
+    })?;
+    spans.into_iter().map(|(start, end)| {
+        let raw = &source[start..end];
+        let trim = raw.trim();
+        let lead = raw.len() - raw.trim_start().len();
+        let begin = start + lead;
+        let finish = begin + trim.len();
+        let (name, argument) = match trim.find(':') {
+            Some(colon) => (trim[..colon].trim(), Some(trim[colon + 1..].trim())),
+            None => (trim, None),
+        };
+        if name.is_empty() || argument.is_some_and(str::is_empty) {
+            return Err(ParseError { offset: begin });
+        }
+        Ok(Entry { name, argument, span: begin..finish })
+    }).collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn parses_order_repeats_colons_and_quoted_commas() {
+        let input = r#"id:900990, phase:2, setvar:'tx.foo=one,two', msg:'a:b "quoted" value', log, id:901120"#;
+        let parsed = parse(input).unwrap();
+        assert_eq!(parsed.iter().map(|e| e.name).collect::<Vec<_>>(), ["id", "phase", "setvar", "msg", "log", "id"]);
+        assert_eq!(parsed[2].argument, Some("'tx.foo=one,two'"));
+        assert_eq!(parsed[4].argument, None);
+        assert_eq!(&input[parsed[5].span.clone()], "id:901120");
+    }
+
+    #[test]
+    fn malformed_lists_have_error_offsets() {
+        for input in [",id:1", "id:1,", "id:1,,phase:2", "name:", "id:'broken"] {
+            let error = parse(input).unwrap_err();
+            assert!(error.offset <= input.len(), "{input}: {error:?}");
+        }
+        assert_eq!(parse("").unwrap_err().offset, 0);
+    }
+
+    #[test]
+    fn handles_action_boundaries_and_multiline_whitespace() {
+        let parsed = parse("\n id:901125,\n phase:2 \n").unwrap();
+        assert_eq!(parsed.len(), 2);
+        assert_eq!(parsed[0].name, "id");
+        assert_eq!(parsed[1].argument, Some("2"));
+    }
+}

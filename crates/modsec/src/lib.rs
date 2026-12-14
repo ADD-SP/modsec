@@ -7,6 +7,7 @@
 use std::{error::Error, fmt};
 
 pub mod source_map;
+pub mod action_list;
 
 /// Errors returned while loading the currently supported SecLang subset.
 #[derive(Debug, Clone, PartialEq, Eq)]
