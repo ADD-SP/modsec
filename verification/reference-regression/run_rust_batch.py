@@ -316,6 +316,12 @@ def main():
                     # A stage execution failure is not a completed replay. Keep
                     # its source row and diagnostic, but account it as an error.
                     if status == "execution_error":
+                        # Preserve the engine's stage error as an observation,
+                        # while marking each original assertion unevaluated.
+                        # An execution error is neither a pass nor a fixture
+                        # adapter failure and must not erase per-key expectations.
+                        item["disposition"] = "stage_execution_error"
+                        item["assertions"] = assertion_dispositions(case.get("expected"), actual)
                         totals["errors"] += 1
                     else:
                         totals["replayed"] += 1

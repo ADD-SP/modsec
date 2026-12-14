@@ -29,6 +29,30 @@ class RustBatchFrameTests(unittest.TestCase):
                                 "request": {"method": "GET", "uri": "/", "headers": {},
                                             "http_version": record["http_version"]}}).split("\t")[-1],
                          "+312e3130")
+
+    def test_known_answer_fruit_status_and_unmapped_expectation(self):
+        expected = {"fruit": "plum", "http_code": 421}
+        actual = {"kind": "rejection", "stages": [{"stage": "request_headers", "result": "deny", "status": 421, "rule_id": 7}]}
+        result = MODULE.assertion_dispositions(expected, actual)
+        self.assertEqual(result["http_code"]["disposition"], "matched")
+        self.assertEqual(result["fruit"]["disposition"], "not_evaluated")
+        self.assertEqual(result["fruit"]["expected"], "plum")
+
+    def test_missing_and_mismatched_observations_are_not_passes(self):
+        expected = {"fruit": "plum", "http_code": 421}
+        missing = MODULE.assertion_dispositions(expected, None)
+        mismatch = MODULE.assertion_dispositions(expected, {"kind": "rejection", "stages": [{"stage": "request_headers", "result": "deny", "status": 418, "rule_id": 7}]})
+        self.assertEqual(missing["http_code"]["disposition"], "not_evaluated")
+        self.assertEqual(mismatch["http_code"]["disposition"], "mismatched")
+        self.assertEqual(mismatch["fruit"]["disposition"], "not_evaluated")
+
+    def test_stage_error_retains_expectations_without_claiming_evaluation(self):
+        expected = {"fruit": "plum", "http_code": 421}
+        error = {"kind": "stage_execution_error", "diagnostic": "ordinary engine error"}
+        result = MODULE.assertion_dispositions(expected, error)
+        self.assertEqual({key: value["expected"] for key, value in result.items()}, expected)
+        self.assertTrue(all(value["disposition"] == "not_evaluated" for value in result.values()))
+
     def test_field_dispositions_preserve_unavailable_and_unsupported_input(self):
         case = {"rules": ["exact"], "request": {"body": "opaque"}, "response": {"body": ["x"]},
                 "client": {"ip": "127.0.0.1"}, "expected": {"http_code": 200}}
@@ -231,10 +255,10 @@ class RustStreamingBridgeTests(unittest.TestCase):
                 self.assertEqual(MODULE.main(), 0)
         rows = [json.loads(line) for line in output.getvalue().splitlines()]
         case = next(row for row in rows if row.get("source", "").endswith("cases.json:0"))
-        self.assertEqual(case["disposition"], "adapter_error")
+        self.assertEqual(case["disposition"], "stage_execution_error")
         self.assertEqual(case["actual"], {"kind": "stage_execution_error", "diagnostic": "request_body: invalid state"})
         self.assertTrue(all(value["disposition"] == "not_evaluated" for value in case["assertions"].values()))
-        self.assertEqual(rows[-1]["summary"], {"cases": 1, "replayed": 0, "unsupported": 0, "errors": 1, "dispositions": {"adapter_error": 1}})
+        self.assertEqual(rows[-1]["summary"], {"cases": 1, "replayed": 0, "unsupported": 0, "errors": 1, "dispositions": {"stage_execution_error": 1}})
 
     def test_output_disposition_partition_excludes_stage_errors_from_replayed(self):
         import contextlib, io, json, tempfile
@@ -264,11 +288,11 @@ class RustStreamingBridgeTests(unittest.TestCase):
         rows = [json.loads(line) for line in output.getvalue().splitlines()]
         records = [row for row in rows if "source" in row]
         self.assertEqual([row["disposition"] for row in records],
-                         ["adapter_error", "phase1_only_incomplete"])
+                         ["stage_execution_error", "phase1_only_incomplete"])
         self.assertEqual(records[0]["actual"]["kind"], "stage_execution_error")
         self.assertEqual(rows[-1]["summary"],
                          {"cases": 2, "replayed": 1, "unsupported": 0, "errors": 1,
-                          "dispositions": {"adapter_error": 1, "phase1_only_incomplete": 1}})
+                          "dispositions": {"stage_execution_error": 1, "phase1_only_incomplete": 1}})
 
 class RustObservationTests(unittest.TestCase):
     def test_error_categories_are_not_conflated_with_rejection(self):
