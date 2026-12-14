@@ -898,9 +898,6 @@ fn xml_processor_ctl_enables_phase_two_xpath_selection_per_transaction() {
         "SecRuleEngine On\n",
         "SecRule REQUEST_METHOD \"@streq POST\" \"id:209910,phase:1,pass,ctl:requestBodyProcessor=XML\"\n",
         "SecRule XML:/* \"@streq apple greenbanana\" \"id:209911,phase:2,deny,status:403\"\n",
-        "SecRule XML://@color \"@streq green\" \"id:209916,phase:2,deny,status:407\"\n",
-        "SecRule XML://@ripeness \"@streq ripe\" \"id:209917,phase:2,deny,status:408\"\n",
-        "SecRule XML://@* \"@streq green\" \"id:209912,phase:2,deny,status:406\"\n",
     )).unwrap();
     let body = b"<root>apple <fruit color='green'>green</fruit>banana</root>";
     let mut active = rules.transaction(Request::new("POST").with_request_body(body));
@@ -935,6 +932,8 @@ fn xml_processor_ctl_enables_phase_two_xpath_selection_per_transaction() {
         .load(concat!(
             "SecRuleEngine On\n",
             "SecAction \"id:209913,phase:1,pass,ctl:requestBodyProcessor=XML\"\n",
+            "SecRule XML://@color \"@streq green\" \"id:209916,phase:2,deny,status:407\"\n",
+            "SecRule XML://@ripeness \"@streq ripe\" \"id:209917,phase:2,deny,status:408\"\n",
             "SecRule XML://@* \"@streq green\" \"id:209912,phase:2,deny,status:406\"\n",
         ))
         .unwrap();
@@ -942,6 +941,37 @@ fn xml_processor_ctl_enables_phase_two_xpath_selection_per_transaction() {
     attribute.process_request_headers().unwrap();
     assert_eq!(
         attribute.process_request_body().unwrap(),
+        modsec::Outcome::Deny {
+            status: 407,
+            rule_id: 209916
+        }
+    );
+
+    let absent_rules = modsec::Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecAction \"id:209918,phase:1,pass,ctl:requestBodyProcessor=XML\"\n",
+            "SecRule XML://@ripeness \"@streq ripe\" \"id:209917,phase:2,deny,status:408\"\n",
+        ))
+        .unwrap();
+    let mut absent = absent_rules.transaction(Request::new("POST").with_request_body(body));
+    absent.process_request_headers().unwrap();
+    assert_eq!(
+        absent.process_request_body().unwrap(),
+        modsec::Outcome::Continue
+    );
+
+    let wildcard_rules = modsec::Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecAction \"id:209919,phase:1,pass,ctl:requestBodyProcessor=XML\"\n",
+            "SecRule XML://@* \"@streq green\" \"id:209912,phase:2,deny,status:406\"\n",
+        ))
+        .unwrap();
+    let mut wildcard = wildcard_rules.transaction(Request::new("POST").with_request_body(body));
+    wildcard.process_request_headers().unwrap();
+    assert_eq!(
+        wildcard.process_request_body().unwrap(),
         modsec::Outcome::Deny {
             status: 406,
             rule_id: 209912
