@@ -76,7 +76,11 @@ pub(super) fn request_headers(
                         }
                     },
                 };
-                let yes = crate::operators::negate(matched, *negated);
+                let yes = if matches!(operator, MethodOperator::Regex { .. }) {
+                    matched
+                } else {
+                    crate::operators::negate(matched, *negated)
+                };
                 (
                     yes,
                     yes.then(|| {
