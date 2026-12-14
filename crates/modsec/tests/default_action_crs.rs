@@ -252,3 +252,14 @@ fn duplicate_default_for_same_phase_is_rejected() {
         .unwrap_err();
     assert!(error.to_string().contains("once per phase"));
 }
+
+/// Compile the entire unchanged setup file through the public engine API.
+#[test]
+#[ignore = "requires the pinned §A CRS checkout"]
+fn public_engine_loads_unmodified_setup_without_trimming() {
+    let setup = std::fs::read_to_string("/opt/owasp-crs-4.31.0/crs-setup.conf.example")
+        .expect("pinned CRS setup file");
+    modsec::Engine
+        .load(&setup)
+        .expect("unmodified CRS setup should compile through Engine");
+}
