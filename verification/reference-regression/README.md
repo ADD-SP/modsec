@@ -128,3 +128,10 @@ and fixture expectations are preserved in `original` but are not yet consumed
 by this phase-1 adapter. Run the command without piping/truncating output when
 retaining the inventory. This report does not claim full fixture semantic
 coverage.
+
+
+### Replay fidelity and scope (Rust adapter)
+
+The upstream v3.0.17 JSON regression runner is `test/regression/regression.cc` and `regression_test.cc`. It parses the `rules` JSON string array, concatenates its entries into one SecLang source (`update_rules_from_yajl_node`), loads a per-test rules object after loading `SecDebugLogLevel 9`, and skips disabled/resource-incompatible cases. It then provides client/server connection metadata, URI/method/version, request headers/body and response inputs through transaction phases. The Rust adapter currently does **not** reproduce that configuration or setup/skip logic: its `Engine.load` receives only the fixture's decoded `rules` entries joined with newline separators, then creates a narrow method/URI/headers request. This conversion is necessary because fixture JSON contains an array, not a literal source file; source record bytes and SHA are retained, but these are not claimed to be identical to the SecLang bytes loaded. No absent setting is invented.
+
+Every returned Rust observation is labelled `phase1_only_incomplete`; expected assertions are retained and explicitly `not_evaluated`. Unsupported request/rules shapes are `unsupported_input`; load/adapter failures are not matches. Thus there are currently no fixture assertion matches, and the Rust output is not a semantic coverage count. Body, connection metadata, enabled/version/resource gates, response inputs, runner's `SecDebugLogLevel 9` setup and non-phase-1 assertions remain unsupported.

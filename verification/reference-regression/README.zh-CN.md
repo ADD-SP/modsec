@@ -31,3 +31,10 @@ verification/reference-regression/rust-replay/Cargo.toml` 运行现有控制用�
 ### Rust 公共 Engine 批量回放
 
 运行 `python3 verification/reference-regression/run_rust_batch.py /opt/modsecurity-3.0.17/test/test-cases/regression`，通过独立 Rust 适配器回放未修改的本地 JSON 回归记录。每条结果保留源路径/索引及原始记录。Rust 加载拒绝与 phase-1 观测分别报告，均不等同于与原生实现断言兼容。请求/响应正文和 fixture 预期保留在 `original` 中，但该 phase-1 适配器尚未消费这些字段。本工具不宣称完整 fixture 语义覆盖。
+
+
+### Rust 适配器的回放忠实度与范围
+
+v3.0.17 上游 JSON 回归运行器位于 `test/regression/regression.cc` 和 `regression_test.cc`。它解析 `rules` 字符串数组，将条目拼接为 SecLang 源码（`update_rules_from_yajl_node`）；每项测试加载规则前还加载 `SecDebugLogLevel 9`，并按 enabled/resource 条件跳过测试。随后通过事务阶段传入客户端/服务器连接元数据、URI/方法/版本、请求头/正文和响应输入。Rust 适配器目前**未**复现这些配置、设置或跳过逻辑：`Engine.load` 仅收到从 fixture 解码的 `rules` 条目，并以换行连接；随后执行有限的方法/URI/请求头请求。fixture JSON 保存的是数组而非字面规则源文件，因此转换不可避免；原始 JSON 记录字节和 SHA 会保留，但不宣称与实际加载的 SecLang 字节相同。不会虚构缺少的设置。
+
+每条 Rust 观测均标记为 `phase1_only_incomplete`；保留预期断言并标记为 `not_evaluated`。不支持的请求/规则形状标记 `unsupported_input`；加载或适配器错误绝非匹配。因此当前没有 fixture 断言匹配，Rust 输出也不是语义覆盖数。正文、连接元数据、enabled/version/resource 门控、响应输入、运行器的 `SecDebugLogLevel 9` 设置及非 phase-1 断言仍不支持。
