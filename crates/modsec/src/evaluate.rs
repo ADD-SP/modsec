@@ -34,6 +34,7 @@ pub(super) fn request_headers(
     ip_collection_key: &mut Option<String>,
     request_body_processor: &mut String,
     request_body_error: bool,
+    request_body_error_message: Option<&str>,
     audit_override: &mut Option<crate::AuditEngineMode>,
     collections: &CollectionStore,
     global_binding: &crate::collections::GlobalBinding,
@@ -307,6 +308,7 @@ pub(super) fn request_headers(
                                     selector.as_bytes(),
                                     request_body_processor,
                                     request_body_error,
+                                    request_body_error_message,
                                 )
                             }
                         } else {
@@ -315,6 +317,7 @@ pub(super) fn request_headers(
                                 selector.as_bytes(),
                                 request_body_processor,
                                 request_body_error,
+                                request_body_error_message,
                             )
                         };
                         if let Some(values) = candidate_values {
@@ -551,6 +554,7 @@ pub(super) fn request_headers(
                         selector.as_bytes(),
                         request_body_processor,
                         request_body_error,
+                        request_body_error_message,
                     )
                     .map_or(0, |values| values.len());
                     let bytes = count.to_string().into_bytes();
@@ -633,10 +637,18 @@ pub(super) fn request_headers(
         // keep the established SecRule behavior unchanged.
         if rule.log && (rule.message.is_some() || !matches!(rule.condition, RuleCondition::Always))
         {
+            let expand_body_error_macro = |text: &Option<String>| {
+                text.as_ref().map(|text| {
+                    text.replace(
+                        "%{REQBODY_ERROR_MSG}",
+                        request_body_error_message.unwrap_or(""),
+                    )
+                })
+            };
             messages.push(crate::RuleMessage {
                 rule_id: rule.id,
-                message: rule.message.clone(),
-                logdata: rule.logdata.clone(),
+                message: expand_body_error_macro(&rule.message),
+                logdata: expand_body_error_macro(&rule.logdata),
                 tags: rule.tags.clone(),
                 version: rule.version.clone(),
                 severity: rule.severity.clone(),
@@ -843,7 +855,27 @@ pub(super) fn request_headers(
                         }
                     }
                 }
-                RuleAction::InitIp { key } => pending_ip_key = Some(key.clone()),
+                RuleAction::InitIp { key } => {
+                    let expanded = match state.expand_bytes_with_request(
+                        key,
+                        None,
+                        Some(request.method()),
+                        Some(request),
+                    ) {
+                        Ok(expanded) => expanded,
+                        Err(StateError::MissingVariable(_)) => continue,
+                        Err(error) => return Err(TransactionError::State(error)),
+                    };
+                    // Native v3.0.17 leaves the current binding unchanged
+                    // when a macro source is absent (empty expansion).
+                    if expanded.is_empty() {
+                        continue;
+                    }
+                    pending_ip_key = Some(
+                        String::from_utf8(expanded)
+                            .map_err(|_| StateError::InvalidCollectionKey)?,
+                    );
+                }
                 RuleAction::InitGlobal { key } => pending_global_key = Some(key.clone()),
                 RuleAction::Deny { status } => {
                     if mode == RuleEngineMode::On {
@@ -968,6 +1000,7 @@ mod tests {
                 &mut None,
                 &mut String::new(),
                 false,
+                None,
                 &mut None,
                 &empty_store(),
                 &crate::collections::GlobalCollection::new().bind(),
@@ -995,6 +1028,7 @@ mod tests {
                 &mut None,
                 &mut String::new(),
                 false,
+                None,
                 &mut None,
                 &empty_store(),
                 &crate::collections::GlobalCollection::new().bind(),
@@ -1019,6 +1053,7 @@ mod tests {
                 &mut None,
                 &mut String::new(),
                 false,
+                None,
                 &mut None,
                 &empty_store(),
                 &crate::collections::GlobalCollection::new().bind(),
@@ -1094,6 +1129,7 @@ mod tests {
                 &mut None,
                 &mut String::new(),
                 false,
+                None,
                 &mut None,
                 &empty_store(),
                 &crate::collections::GlobalCollection::new().bind(),
@@ -1150,6 +1186,7 @@ mod tests {
                 &mut None,
                 &mut String::new(),
                 false,
+                None,
                 &mut None,
                 &empty_store(),
                 &crate::collections::GlobalCollection::new().bind(),
