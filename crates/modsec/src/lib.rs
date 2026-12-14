@@ -1452,6 +1452,33 @@ SecRule MATCHED_VAR "@streq POST" "id:900082,phase:1,deny,status:403"
     }
 
     #[test]
+    fn matched_var_absence_and_nonmatching_rules_do_not_invent_or_clear_context() {
+        let rules = Engine
+            .load(
+                r#"SecRuleEngine On
+SecRule MATCHED_VAR "@streq POST" "id:900084,phase:1,pass,nolog"
+SecRule REQUEST_METHOD "@streq POST" "id:900085,phase:1,pass,nolog"
+SecRule REQUEST_METHOD "@streq GET" "id:900086,phase:1,pass,nolog"
+SecRule MATCHED_VAR "@streq POST" "id:900087,phase:1,deny,status:403"
+"#,
+            )
+            .unwrap();
+        let mut post = rules.transaction(Request::new("POST"));
+        assert_eq!(
+            post.process_request_headers().unwrap(),
+            super::Outcome::Deny {
+                status: 403,
+                rule_id: 900087
+            }
+        );
+        let mut get = rules.transaction(Request::new("GET"));
+        assert_eq!(
+            get.process_request_headers().unwrap(),
+            super::Outcome::Continue
+        );
+    }
+
+    #[test]
     fn matched_vars_is_rejected_until_plural_semantics_are_supported() {
         assert!(Engine
             .load("SecRuleEngine On\nSecRule MATCHED_VARS \"@streq x\" \"id:900083,phase:1,deny\"\n")
