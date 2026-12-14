@@ -174,7 +174,13 @@ fn multipart_header_keyed_count_is_absent_before_body_and_in_fresh_transactions(
             .with_request_body(body),
     );
     assert_eq!(first.process_request_headers().unwrap(), Outcome::Continue);
-    assert_eq!(first.process_request_body().unwrap(), Outcome::Deny { status: 403, rule_id: 209929 });
+    assert_eq!(
+        first.process_request_body().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 209929
+        }
+    );
 
     let mut fresh = rules.transaction(Request::new("POST").with_headers(&headers));
     assert_eq!(fresh.process_request_headers().unwrap(), Outcome::Continue);
@@ -183,15 +189,26 @@ fn multipart_header_keyed_count_is_absent_before_body_and_in_fresh_transactions(
 
 #[test]
 fn multipart_header_keyed_count_is_zero_for_nonmultipart_body() {
-    let rules = Engine.load(
-        "SecRule &MULTIPART_PART_HEADERS:a \"@eq 0\" \"id:209930,phase:2,deny,status:403\"\n",
-    ).unwrap();
-    let headers = [Header { name: b"Content-Type", value: b"text/plain" }];
+    let rules = Engine
+        .load("SecRule &MULTIPART_PART_HEADERS:a \"@eq 0\" \"id:209930,phase:2,deny,status:403\"\n")
+        .unwrap();
+    let headers = [Header {
+        name: b"Content-Type",
+        value: b"text/plain",
+    }];
     let mut tx = rules.transaction(
-        Request::new("POST").with_headers(&headers).with_request_body(b"ordinary text"),
+        Request::new("POST")
+            .with_headers(&headers)
+            .with_request_body(b"ordinary text"),
     );
     tx.process_request_headers().unwrap();
-    assert_eq!(tx.process_request_body().unwrap(), Outcome::Deny { status: 403, rule_id: 209930 });
+    assert_eq!(
+        tx.process_request_body().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 209930
+        }
+    );
 }
 
 #[test]
