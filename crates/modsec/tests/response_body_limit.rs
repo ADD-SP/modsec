@@ -1,11 +1,11 @@
 use modsec::{Engine, Outcome, Request};
 
 fn rules(action: &str) -> modsec::RuleSet {
-    Engine.load(&format!("SecRuleEngine On\nSecResponseBodyAccess On\nSecResponseBodyMimeType text/plain\nSecResponseBodyLimit 3\nSecResponseBodyLimitAction {action}\nSecRule RESPONSE_BODY \"@contains c\" \"id:99001,phase:4,deny,status:418\"\n")).unwrap()
+    Engine.load(&format!("SecRuleEngine On\nSecResponseBodyAccess On\nSecResponseBodyMimeType text/plain\nSecResponseBodyLimit 3\nSecResponseBodyLimitAction {action}\nSecRule RESPONSE_BODY \"@contains d\" \"id:99001,phase:4,deny,status:418\"\n")).unwrap()
 }
 
 #[test]
-fn partial_inspects_limited_bytes_and_transactions_are_independent() {
+fn partial_inspects_only_limited_prefix_and_transactions_are_independent() {
     let rules = rules("ProcessPartial");
     let mut limited = rules.transaction(
         Request::new("GET")
@@ -15,23 +15,17 @@ fn partial_inspects_limited_bytes_and_transactions_are_independent() {
             }])
             .with_response_body(b"abcd"),
     );
-    assert_eq!(
-        limited.process_response_body().unwrap(),
-        Outcome::Deny {
-            status: 418,
-            rule_id: 99001
-        }
-    );
-    let mut full = rules.transaction(
+    assert_eq!(limited.process_response_body().unwrap(), Outcome::Continue);
+    let mut independent = rules.transaction(
         Request::new("GET")
             .with_response_headers(&[modsec::Header {
                 name: b"Content-Type",
                 value: b"text/plain",
             }])
-            .with_response_body(b"abcd"),
+            .with_response_body(b"dabc"),
     );
     assert_eq!(
-        full.process_response_body().unwrap(),
+        independent.process_response_body().unwrap(),
         Outcome::Deny {
             status: 418,
             rule_id: 99001
@@ -62,13 +56,7 @@ fn reject_boundary_and_media_gating() {
             }])
             .with_response_body(b"abc"),
     );
-    assert_eq!(
-        boundary.process_response_body().unwrap(),
-        Outcome::Deny {
-            status: 418,
-            rule_id: 99001
-        }
-    );
+    assert_eq!(boundary.process_response_body().unwrap(), Outcome::Continue);
     let mut other = rules.transaction(
         Request::new("GET")
             .with_response_headers(&[modsec::Header {
