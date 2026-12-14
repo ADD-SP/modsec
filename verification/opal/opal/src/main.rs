@@ -124,10 +124,55 @@ fn normalize(v: &Value) -> Value {
     let mut out = serde_json::Map::new();
     for key in ["accepted", "transactions", "error"] {
         if let Some(value) = v.get(key) {
-            out.insert(key.into(), value.clone());
+            let mut value = value.clone();
+            if key == "transactions" {
+                if let Some(txs) = value.as_array_mut() {
+                    for tx in txs {
+                        if let Some(logs) = tx.get("logs").and_then(Value::as_array).cloned() {
+                            // Keep the exact source observations alongside the semantic view.
+                            tx["raw_logs"] = Value::Array(logs.clone());
+                            tx["logs"] = Value::Array(logs.iter().map(normalize_rule_log).collect());
+                        }
+                    }
+                }
+            }
+            out.insert(key.into(), value);
         }
     }
     Value::Object(out)
+}
+
+/// Ignore only engine-generated lead-in wording on recognized RULE records.
+/// All structured fields, event order, unknown records and original bytes remain observable.
+fn normalize_rule_log(value: &Value) -> Value {
+    let Some(line) = value.as_str() else { return value.clone() };
+    let Some(marker) = line.find(" [") else { return value.clone() };
+    let prefix = &line[..marker];
+    if !prefix.contains("RULE") && !prefix.contains("Warning") && !prefix.contains("Access denied") {
+        return value.clone();
+    }
+    let mut fields = serde_json::Map::new();
+    let bytes = line.as_bytes();
+    let mut i = marker + 1;
+    while i < bytes.len() {
+        if bytes[i] != b'[' { i += 1; continue; }
+        let start = i + 1;
+        let Some(end_rel) = line[start..].find(']') else { break };
+        let end = start + end_rel;
+        let item = &line[start..end];
+        if let Some((key, raw)) = item.trim().split_once(' ') {
+            if let Some(raw) = raw.trim().strip_prefix('"').and_then(|s| s.strip_suffix('"')) {
+                fields.entry(key.to_owned()).or_insert_with(|| json!(raw));
+            }
+        }
+        i = end + 1;
+    }
+    // Only normalize a record whose rule identity and message data can be retained.
+    if fields.contains_key("id") || fields.contains_key("msg") {
+        json!({"kind":"rule_log","fields":fields})
+    } else {
+        value.clone()
+    }
 }
 
 fn normalize_for(v: &Value, reference: bool) -> Value {
@@ -152,6 +197,7 @@ fn category(a: &Value, r: &Value) -> Vec<String> {
         match (a, b) {
             (Value::Object(aa), Value::Object(bb)) => {
                 for k in aa.keys().chain(bb.keys()) {
+                    if k == "raw_logs" { continue; }
                     if aa.get(k) != bb.get(k) {
                         if let (Some(x), Some(y)) = (aa.get(k), bb.get(k)) {
                             walk(x, y, &format!("{path}/{k}"), out);
@@ -753,6 +799,35 @@ mod tests {
             "transactions":[{"logs":[],"returns":[1]}]}),
         );
         assert_eq!(category(&a, &b), ["/transactions/0/logs/0"]);
+    }
+
+    #[test]
+    fn rule_log_preamble_wording_normalizes_but_fields_order_and_raw_survive() {
+        let a = json!({"accepted":true,"transactions":[{"logs":[
+            "ModSecurity: Warning. Matched phrase alpha [id \"101\" ] [msg \"blocked\" ] [severity \"2\" ] [data \"ARGS:x\" ]"
+        ]}]});
+        let b = json!({"accepted":true,"transactions":[{"logs":[
+            "RULE: phrase matched [id \"101\" ] [msg \"blocked\" ] [severity \"2\" ] [data \"ARGS:x\" ]"
+        ]}]});
+        let na = normalize(&a);
+        let nb = normalize(&b);
+        assert!(category(&na, &nb).is_empty());
+        assert_eq!(na["transactions"][0]["raw_logs"], a["transactions"][0]["logs"]);
+        let changed = json!({"accepted":true,"transactions":[{"logs":[
+            "RULE: phrase matched [id \"101\" ] [msg \"blocked\" ] [severity \"3\" ] [data \"ARGS:x\" ]"
+        ]}]});
+        assert!(category(&na, &normalize(&changed)).iter().any(|p| p.contains("severity")));
+        let reordered = json!({"accepted":true,"transactions":[{"logs":[
+            "RULE: phrase matched [id \"101\" ] [msg \"blocked\" ] [severity \"2\" ] [data \"OTHER\" ]"
+        ]}]});
+        assert!(category(&na, &normalize(&reordered)).iter().any(|p| p.contains("data")));
+    }
+
+    #[test]
+    fn unknown_and_non_rule_logs_are_never_erased() {
+        let x = json!({"accepted":true,"transactions":[{"logs":["opaque wording A"]}]});
+        let y = json!({"accepted":true,"transactions":[{"logs":["opaque wording B"]}]});
+        assert!(!category(&normalize(&x), &normalize(&y)).is_empty());
     }
 
     #[test]
