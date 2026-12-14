@@ -1100,6 +1100,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             &mut self.audit_override,
             &self.collections,
             &self.global_binding,
+            self.ruleset.unicode_map.as_ref(),
         );
         let (outcome, messages) = match evaluated {
             Ok(result) => result,
@@ -1325,6 +1326,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             &mut self.audit_override,
             &self.collections,
             &self.global_binding,
+            self.ruleset.unicode_map.as_ref(),
         );
         match evaluated {
             Ok((outcome, messages)) => {

@@ -36,6 +36,7 @@ pub(super) fn request_headers(
     audit_override: &mut Option<crate::AuditEngineMode>,
     collections: &CollectionStore,
     global_binding: &crate::collections::GlobalBinding,
+    unicode_map: Option<&crate::UnicodeMap>,
 ) -> Result<(Outcome, Vec<crate::RuleMessage>), TransactionError> {
     let EvaluationStage { phase, mode } = stage;
     if mode == RuleEngineMode::Off {
@@ -140,7 +141,11 @@ pub(super) fn request_headers(
                             {
                                 has_candidate = true;
                                 let transformed =
-                                    crate::apply_transformations(&value, &rule.transformations);
+                                    crate::transformations::apply_transformations_with_unicode_map(
+                                        &value,
+                                        &rule.transformations,
+                                        unicode_map.map(crate::UnicodeMap::table),
+                                    );
                                 let candidate = transformed.as_ref();
                                 let matched = match operator {
                                     MethodOperator::UnconditionalMatch => true,
@@ -261,13 +266,13 @@ pub(super) fn request_headers(
                                     crate::transformations::transformation_rounds_with_map(
                                         &value.bytes,
                                         &rule.transformations,
-                                        None,
+                                        unicode_map,
                                     )
                                 } else {
                                     vec![
-                                        crate::apply_transformations(
-                                            &value.bytes,
-                                            &rule.transformations,
+                                        crate::transformations::apply_transformations_with_unicode_map(
+                                            &value.bytes, &rule.transformations,
+                                            unicode_map.map(crate::UnicodeMap::table),
                                         )
                                         .into_owned(),
                                     ]
