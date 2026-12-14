@@ -8,12 +8,14 @@ use crate::{
 };
 
 /// Evaluate phase-one rules in source order; each matching rule runs until deny.
+#[allow(clippy::too_many_arguments)]
 pub(super) fn request_headers(
     mode: RuleEngineMode,
     rules: &[Rule],
     request: &Request<'_>,
     state: &mut TransactionState,
     removed_rule_tags: &mut Vec<String>,
+    removed_rule_ids: &mut Vec<crate::RuleIdRemoval>,
     ip_collection_key: &mut Option<String>,
     collections: &CollectionStore,
 ) -> Result<(Outcome, Vec<crate::RuleMessage>), TransactionError> {
@@ -42,6 +44,14 @@ pub(super) fn request_headers(
             .iter()
             .any(|tag| removed_rule_tags.iter().any(|excluded| excluded == tag))
         {
+            continue;
+        }
+        if removed_rule_ids.iter().any(|(ids, ranges)| {
+            ids.contains(&rule.id)
+                || ranges
+                    .iter()
+                    .any(|(start, end)| (*start..=*end).contains(&rule.id))
+        }) {
             continue;
         }
         let mut captures = None;
@@ -290,6 +300,9 @@ pub(super) fn request_headers(
                 RuleAction::Skip { count } => skip_remaining = *count,
                 RuleAction::SkipAfter { marker } => skip_to_marker = Some(marker),
                 RuleAction::RemoveByTag { tag } => removed_rule_tags.push(tag.clone()),
+                RuleAction::RemoveById { ids, ranges } => {
+                    removed_rule_ids.push((ids.clone(), ranges.clone()))
+                }
                 RuleAction::SetVar { expression } => {
                     if let Some(key) = ip_collection_key.as_deref() {
                         if let Some(rest) = expression
@@ -464,6 +477,7 @@ mod tests {
                 &Request::new("POST"),
                 &mut TransactionState::default(),
                 &mut Vec::new(),
+                &mut Vec::new(),
                 &mut None,
                 &empty_store()
             )
@@ -481,6 +495,7 @@ mod tests {
                 &Request::new("GET"),
                 &mut TransactionState::default(),
                 &mut Vec::new(),
+                &mut Vec::new(),
                 &mut None,
                 &empty_store()
             )
@@ -494,6 +509,7 @@ mod tests {
                 &rules,
                 &Request::new("POST"),
                 &mut TransactionState::default(),
+                &mut Vec::new(),
                 &mut Vec::new(),
                 &mut None,
                 &empty_store()
@@ -555,6 +571,7 @@ mod tests {
                 &Request::new("POST"),
                 &mut state,
                 &mut Vec::new(),
+                &mut Vec::new(),
                 &mut None,
                 &empty_store()
             )
@@ -600,6 +617,7 @@ mod tests {
                 &bad,
                 &Request::new("POST"),
                 &mut state,
+                &mut Vec::new(),
                 &mut Vec::new(),
                 &mut None,
                 &empty_store()

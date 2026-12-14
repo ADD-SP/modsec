@@ -43,6 +43,35 @@ fn ctl_remove_tag(control: &str) -> Option<&str> {
         .then_some(tag)
 }
 
+fn ctl_remove_ids(control: &str) -> Option<crate::RuleIdRemoval> {
+    let (name, values) = control.split_once('=')?;
+    if !name.eq_ignore_ascii_case("ruleRemoveById") || values.is_empty() {
+        return None;
+    }
+    let mut ids = Vec::new();
+    let mut ranges = Vec::new();
+    for value in values.split_ascii_whitespace() {
+        if let Some((left, right)) = value.split_once('-') {
+            if right.contains('-') {
+                return None;
+            }
+            let start = left.parse::<u32>().ok()?;
+            let end = right.parse::<u32>().ok()?;
+            if start > end {
+                return None;
+            }
+            ranges.push((start, end));
+        } else {
+            ids.push(value.parse::<u32>().ok()?);
+        }
+    }
+    if ids.is_empty() && ranges.is_empty() {
+        None
+    } else {
+        Some((ids, ranges))
+    }
+}
+
 /// Validate parsed statements and compile their supported semantics.
 pub(super) fn compile(
     statements: impl IntoIterator<Item = Statement>,
@@ -124,15 +153,18 @@ pub(super) fn compile(
                         let Some(control) = argument else {
                             return Err(LoadError::new(line, "malformed ctl action"));
                         };
-                        let Some(tag) = ctl_remove_tag(control) else {
+                        if let Some((ids, ranges)) = ctl_remove_ids(control) {
+                            compiled.push(RuleAction::RemoveById { ids, ranges });
+                        } else if let Some(tag) = ctl_remove_tag(control) {
+                            compiled.push(RuleAction::RemoveByTag {
+                                tag: tag.to_owned(),
+                            });
+                        } else {
                             return Err(LoadError::new(
                                 line,
                                 "unsupported or malformed ctl action",
                             ));
-                        };
-                        compiled.push(RuleAction::RemoveByTag {
-                            tag: tag.to_owned(),
-                        });
+                        }
                     } else if action == "setvar" || action.starts_with("setvar:") {
                         let normalized = if action == "setvar" {
                             format!("setvar:{}", argument.unwrap_or(""))
@@ -432,15 +464,18 @@ pub(super) fn compile(
                         let Some(control) = value else {
                             return Err(LoadError::new(line, "malformed ctl action"));
                         };
-                        let Some(tag) = ctl_remove_tag(control) else {
+                        if let Some((ids, ranges)) = ctl_remove_ids(control) {
+                            compiled_actions.push(RuleAction::RemoveById { ids, ranges });
+                        } else if let Some(tag) = ctl_remove_tag(control) {
+                            compiled_actions.push(RuleAction::RemoveByTag {
+                                tag: tag.to_owned(),
+                            });
+                        } else {
                             return Err(LoadError::new(
                                 line,
                                 "unsupported or malformed ctl action",
                             ));
-                        };
-                        compiled_actions.push(RuleAction::RemoveByTag {
-                            tag: tag.to_owned(),
-                        });
+                        }
                     } else if action == "setvar" {
                         let expression = value.unwrap_or("").trim_matches(['\'', '"']);
                         if expression.ends_with('=') {
