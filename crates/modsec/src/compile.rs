@@ -23,6 +23,10 @@ pub(super) enum Statement {
         actions: String,
         line: usize,
     },
+    DefaultAction {
+        body: String,
+        line: usize,
+    },
     Marker {
         name: String,
         line: usize,
@@ -36,25 +40,31 @@ pub(super) fn compile(
     let mut enabled = false;
     let mut rules = Vec::new();
     let mut ids = std::collections::HashSet::new();
-    // A SecRule without an action list is a chain continuation. Keep its
-    // predicate until the terminal member supplies the chain's metadata/actions.
-    let mut pending_chain = Vec::new();
-    // Rule identity belongs to the chain starter, not its terminal predicate.
-    let mut pending_chain_id = None;
-    let mut pending_chain_phase = None;
-    let mut pending_chain_actions = Vec::new();
+    let mut phase1_default: Option<crate::defaults::DefaultAction> = None;
     let mut component_signatures = Vec::new();
-    let mut pending_chain_metadata = None;
     for statement in statements {
-        if !pending_chain.is_empty() && !matches!(&statement, Statement::Rule { .. }) {
-            return Err(LoadError::new(
-                1,
-                "chain was interrupted before its terminal rule",
-            ));
-        }
         match statement {
             Statement::ComponentSignature { value } => {
                 component_signatures.push(value);
+            }
+            Statement::DefaultAction { body, line } => {
+                let default = crate::defaults::lower(&body)
+                    .map_err(|e| LoadError::new(line, e.to_string()))?;
+                if default.phase != crate::defaults::Phase::RequestHeaders
+                    || !default.transformations.is_empty()
+                {
+                    return Err(LoadError::new(
+                        line,
+                        "only phase-1 defaults without transformations are supported",
+                    ));
+                }
+                if default.audit_log_explicit {
+                    return Err(LoadError::new(
+                        line,
+                        "auditlog/noauditlog defaults are not executable by this engine",
+                    ));
+                }
+                phase1_default = Some(default);
             }
             Statement::Marker { name, line } => {
                 if name.is_empty() || name.chars().any(char::is_whitespace) {
@@ -122,7 +132,8 @@ pub(super) fn compile(
                             expression: normalized.into_bytes(),
                         });
                     } else if action == "initcol" {
-                        let Some(key) = argument.unwrap_or("").strip_prefix("ip=") else {
+                        let value = argument.unwrap_or("");
+                        let Some(key) = value.strip_prefix("ip=") else {
                             return Err(LoadError::new(
                                 line,
                                 "only literal initcol:ip=... is supported",
@@ -173,49 +184,61 @@ pub(super) fn compile(
                 actions,
                 line,
             } => {
-                let condition = compile_condition(&variable, &operator, line)?;
-                if actions.is_empty() {
-                    pending_chain.push(condition);
-                    // An actionless member can terminate an explicitly started chain.
-                    if let Some(id) = pending_chain_id.take() {
-                        let phase = pending_chain_phase.take().ok_or_else(|| {
-                            LoadError::new(line, "chain starter is missing phase")
-                        })?;
-                        let (log, message, logdata, tags, version, severity, audit_logging) =
-                            pending_chain_metadata.take().unwrap_or((
-                                true,
-                                None,
-                                None,
-                                Vec::new(),
-                                None,
-                                None,
-                                None,
-                            ));
-                        rules.push(Rule {
-                            condition: RuleCondition::Group(std::mem::take(&mut pending_chain)),
-                            actions: std::mem::take(&mut pending_chain_actions),
-                            id,
-                            phase,
-                            log,
-                            message,
-                            logdata,
-                            tags,
-                            version,
-                            severity,
-                            audit_logging,
-                        });
-                    }
-                    continue;
-                }
-                let mut predicates = std::mem::take(&mut pending_chain);
-                predicates.push(condition);
-                let condition = RuleCondition::Group(predicates);
+                let inherited = phase1_default
+                    .as_ref()
+                    .map(|d| {
+                        crate::defaults::inherit(d, actions.trim_matches('"'))
+                            .map_err(|e| LoadError::new(line, e.to_string()))
+                    })
+                    .transpose()?;
+                let tx_count = variable
+                    .strip_prefix("&TX:")
+                    .or_else(|| variable.strip_prefix("&tx:"));
+                let tx_value = variable
+                    .strip_prefix("TX:")
+                    .or_else(|| variable.strip_prefix("tx:"));
+                let ip_value = variable
+                    .strip_prefix("IP:")
+                    .or_else(|| variable.strip_prefix("ip:"));
+                let tx_regex = variable
+                    .get(..3)
+                    .filter(|prefix| prefix.eq_ignore_ascii_case("TX:"))
+                    .and_then(|_| variable.get(3..))
+                    .and_then(|tail| tail.strip_prefix('/').and_then(|s| s.strip_suffix('/')));
+                let (operator, negated) = operator
+                    .strip_prefix('!')
+                    .map_or((operator.as_str(), false), |s| (s, true));
+                let (name, parameter) = operator.split_once(' ').unwrap_or((operator, ""));
+                let operator = match name {
+                    "@rx" => MethodOperator::Regex {
+                        regex: crate::regex::Regex::new(parameter)
+                            .map_err(|_| LoadError::new(line, "invalid regex pattern"))?,
+                        negated,
+                    },
+                    "@streq" => MethodOperator::String(StringOperator::Streq),
+                    "@validateByteRange" => MethodOperator::ValidateByteRange(
+                        crate::validation::ByteRange::parse(parameter.as_bytes())
+                            .map_err(|e| LoadError::with_byte_range(line, e))?,
+                    ),
+                    "@validateUrlEncoding" => MethodOperator::ValidateUrlEncoding,
+                    "@validateUtf8Encoding" => MethodOperator::ValidateUtf8Encoding,
+                    "@contains" => MethodOperator::String(StringOperator::Contains),
+                    "@beginsWith" => MethodOperator::String(StringOperator::BeginsWith),
+                    "@endsWith" => MethodOperator::String(StringOperator::EndsWith),
+                    "@within" => MethodOperator::String(StringOperator::Within),
+                    "@eq" => MethodOperator::Numeric(NumericOperator::Eq),
+                    "@gt" => MethodOperator::Numeric(NumericOperator::Gt),
+                    "@ge" => MethodOperator::Numeric(NumericOperator::Ge),
+                    "@lt" => MethodOperator::Numeric(NumericOperator::Lt),
+                    "@le" => MethodOperator::Numeric(NumericOperator::Le),
+                    _ => return Err(LoadError::new(line, "unsupported operator")),
+                };
                 let parsed = crate::action_list::parse(&actions)
                     .map_err(|_| LoadError::new(line, "invalid action list"))?;
                 let (mut id, mut status, mut phase, mut deny, mut pass, mut skip, mut skip_after) =
                     (None, None, None, false, false, None, None);
-                let mut chain = false;
                 let (mut log, mut message, mut logdata) = (true, None, None);
+                let mut explicit_log = false;
                 let mut audit_logging = None;
                 let (mut tags, mut version, mut severity) = (Vec::new(), None, None);
                 let mut compiled_actions = Vec::new();
@@ -263,12 +286,12 @@ pub(super) fn compile(
                             return Err(LoadError::new(line, "invalid skipAfter marker"));
                         }
                         skip_after = Some(marker.to_owned());
-                    } else if action == "chain" {
-                        chain = true;
                     } else if action == "log" {
                         log = true;
+                        explicit_log = true;
                     } else if action == "nolog" {
                         log = false;
+                        explicit_log = true;
                     } else if action == "auditlog" {
                         if raw_value.is_some() {
                             return Err(LoadError::new(line, "auditlog takes no argument"));
@@ -314,30 +337,16 @@ pub(super) fn compile(
                     } else if action == "t" && value == Some("none") {
                         // No transformations are compiled; t:none is identity.
                     } else if action == "setvar" {
-                        let normalized =
-                            format!("setvar:{}", value.unwrap_or("").trim_matches(['\'', '"']));
-                        if normalized.ends_with('=') {
+                        let expression = value.unwrap_or("").trim_matches(['\'', '"']);
+                        if expression.ends_with('=') {
                             return Err(LoadError::new(line, "empty setvar assignment value"));
                         }
+                        let normalized = format!("setvar:{expression}");
                         compiled_actions.push(RuleAction::SetVar {
                             expression: normalized.into_bytes(),
                         });
-                    } else if action == "initcol" {
-                        let Some(key) = value.unwrap_or("").strip_prefix("ip=") else {
-                            return Err(LoadError::new(
-                                line,
-                                "only literal initcol:ip=... is supported",
-                            ));
-                        };
-                        if key.is_empty() || key.contains('%') {
-                            return Err(LoadError::new(
-                                line,
-                                "initcol IP key must be a nonempty literal",
-                            ));
-                        }
-                        compiled_actions.push(RuleAction::InitIp {
-                            key: key.to_owned(),
-                        });
+                    } else if action == "capture" {
+                        compiled_actions.push(RuleAction::Capture);
                     } else {
                         return Err(LoadError::new(
                             line,
@@ -345,77 +354,19 @@ pub(super) fn compile(
                         ));
                     }
                 }
-                if pending_chain_id.is_some()
-                    && id.is_none()
-                    && status.is_none()
-                    && message.is_none()
-                    && (deny || pass)
-                {
-                    return Err(LoadError::new(
-                        line,
-                        "disruptive actions are only valid on a chain starter",
-                    ));
-                }
-                if chain {
-                    // A later `chain` member extends the original group; its
-                    // metadata and identity remain those of the first member.
-                    if pending_chain_id.is_some() {
-                        if deny || pass {
-                            return Err(LoadError::new(
-                                line,
-                                "disruptive actions are only valid on a chain starter",
-                            ));
-                        }
-                        pending_chain.push(condition);
-                        pending_chain_actions.append(&mut compiled_actions);
-                        continue;
-                    }
-                    let starter_id = id.ok_or_else(|| LoadError::new(line, "missing id"))?;
-                    if starter_id == 0 || !ids.insert(starter_id) {
-                        return Err(LoadError::new(line, "invalid or duplicate rule id"));
-                    }
-                    pending_chain_id = Some(starter_id);
-                    pending_chain_phase = phase;
-                    let starter_status = status.unwrap_or(403);
-                    if !(100..=599).contains(&starter_status) {
-                        return Err(LoadError::new(line, "status must be between 100 and 599"));
-                    }
-                    if deny {
-                        compiled_actions.push(RuleAction::Deny {
-                            status: starter_status,
-                        });
-                    } else if pass && compiled_actions.is_empty() {
-                        compiled_actions.push(RuleAction::Pass);
-                    }
-                    if let Some(count) = skip {
-                        compiled_actions.push(RuleAction::Skip { count });
-                    }
-                    if let Some(marker) = skip_after {
-                        compiled_actions.push(RuleAction::SkipAfter { marker });
-                    }
-                    pending_chain_actions = compiled_actions;
-                    pending_chain_metadata = Some((
-                        log,
-                        message,
-                        logdata,
-                        tags,
-                        version,
-                        severity,
-                        audit_logging,
-                    ));
-                    pending_chain.push(condition);
-                    continue;
-                }
-                let inherited_starter_id = id.is_none() && pending_chain_id.is_some();
-                let id = id
-                    .or(pending_chain_id.take())
-                    .ok_or_else(|| LoadError::new(line, "missing id"))?;
+                let id = id.ok_or_else(|| LoadError::new(line, "missing id"))?;
                 let phase = phase
-                    .or(pending_chain_phase.take())
+                    .or_else(|| phase1_default.as_ref().map(|d| d.phase as u8))
                     .ok_or_else(|| LoadError::new(line, "missing phase"))?;
+                let effective_deny = inherited.as_ref().map_or(deny, |d| {
+                    d.disruptive == crate::defaults::DisruptiveAction::Deny
+                });
+                let effective_pass = inherited.as_ref().map_or(pass, |d| {
+                    d.disruptive == crate::defaults::DisruptiveAction::Pass
+                });
                 if phase != 1
-                    || (!deny
-                        && !pass
+                    || (!effective_deny
+                        && !effective_pass
                         && compiled_actions.is_empty()
                         && skip.is_none()
                         && skip_after.is_none())
@@ -428,16 +379,154 @@ pub(super) fn compile(
                 if id == 0 {
                     return Err(LoadError::new(line, "id must be nonzero"));
                 }
-                if !inherited_starter_id && !ids.insert(id) {
+                if !ids.insert(id) {
                     return Err(LoadError::new(line, "duplicate rule id"));
                 }
-                let status = status.unwrap_or(403);
+                let status = inherited
+                    .as_ref()
+                    .map_or(status.unwrap_or(403), |d| d.status);
+                if let Some(default) = inherited.as_ref()
+                    && !explicit_log
+                {
+                    log = default.log;
+                }
                 if !(100..=599).contains(&status) {
                     return Err(LoadError::new(line, "status must be between 100 and 599"));
                 }
-                if deny {
+                let condition = if let Some(name) = ip_value {
+                    if name.is_empty()
+                        || !name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_')
+                    {
+                        return Err(LoadError::new(line, "invalid IP selector"));
+                    }
+                    RuleCondition::IpValue {
+                        name: name.to_owned(),
+                        operator,
+                        parameter: parameter.to_owned(),
+                        negated,
+                    }
+                } else if let Some(name) = tx_count {
+                    if !matches!(operator, MethodOperator::Numeric(_)) {
+                        return Err(LoadError::new(line, "TX count requires numeric operator"));
+                    }
+                    crate::state::TxReference::parse(&format!("TX:{name}"))
+                        .map_err(|_| LoadError::new(line, "invalid TX count variable"))?;
+                    let MethodOperator::Numeric(numeric) = operator else {
+                        return Err(LoadError::new(line, "TX count requires numeric operator"));
+                    };
+                    RuleCondition::TxCount {
+                        name: name.to_owned(),
+                        operator: numeric,
+                        parameter: parameter.to_owned(),
+                    }
+                } else if let Some(pattern) = tx_regex {
+                    if matches!(operator, MethodOperator::Numeric(_)) {
+                        return Err(LoadError::new(
+                            line,
+                            "TX regex target requires value operator",
+                        ));
+                    }
+                    RuleCondition::TxRegex {
+                        regex: crate::regex::Regex::new(pattern).map_err(|error| error.to_string()),
+                        operator,
+                        parameter: parameter.to_owned(),
+                        negated,
+                    }
+                } else if variable
+                    .get(..3)
+                    .is_some_and(|p| p.eq_ignore_ascii_case("TX:"))
+                    && variable[3..].starts_with('/')
+                {
+                    return Err(LoadError::new(line, "invalid TX regex target"));
+                } else if let Some(name) = tx_value {
+                    crate::state::TxReference::parse(&format!("TX:{name}"))
+                        .map_err(|_| LoadError::new(line, "invalid TX variable"))?;
+                    RuleCondition::TxValue {
+                        name: name.to_owned(),
+                        operator,
+                        parameter: parameter.to_owned(),
+                        negated,
+                    }
+                } else {
+                    let targets = crate::target_list::parse(&variable)
+                        .map_err(|_| LoadError::new(line, "invalid variable target list"))?;
+                    if targets.iter().any(|target| target.excluded) {
+                        return Err(LoadError::new(line, "target exclusions are unsupported"));
+                    }
+                    for target in &targets {
+                        if matches!(
+                            target.variable.to_ascii_uppercase().as_str(),
+                            "REQUEST_HEADERS"
+                                | "REQUEST_COOKIES"
+                                | "ARGS"
+                                | "ARGS_GET"
+                                | "ARGS_POST"
+                        ) && !matches!(operator, MethodOperator::String(StringOperator::Streq))
+                        {
+                            return Err(LoadError::new(
+                                line,
+                                "unsupported operator for collection variable",
+                            ));
+                        }
+                        let selector = target.selector.map_or_else(
+                            || target.variable.to_owned(),
+                            |s| format!("{}:{s}", target.variable),
+                        );
+                        let family = target.variable.to_ascii_uppercase();
+                        let supported = matches!(
+                            family.as_str(),
+                            "REQUEST_METHOD"
+                                | "REQUEST_URI"
+                                | "REQUEST_URI_RAW"
+                                | "REQUEST_URI_PATH"
+                                | "REQUEST_FILENAME"
+                                | "QUERY_STRING"
+                                | "REQUEST_HEADERS"
+                                | "REQUEST_HEADERS_NAMES"
+                                | "REQUEST_HEADERS_COUNT"
+                                | "REQUEST_COOKIES"
+                                | "REQUEST_COOKIES_NAMES"
+                                | "REQUEST_COOKIES_COUNT"
+                                | "ARGS"
+                                | "ARGS_GET"
+                                | "ARGS_POST"
+                                | "ARGS_NAMES"
+                                | "ARGS_COUNT"
+                                | "ARGS_GET_NAMES"
+                                | "ARGS_POST_NAMES"
+                                | "ARGS_GET_COUNT"
+                                | "ARGS_POST_COUNT"
+                        ) || (selector.contains(':')
+                            && matches!(
+                                family.as_str(),
+                                "REQUEST_HEADERS"
+                                    | "REQUEST_COOKIES"
+                                    | "ARGS"
+                                    | "ARGS_GET"
+                                    | "ARGS_POST"
+                            ));
+                        if !supported {
+                            return Err(LoadError::new(line, "unsupported variable"));
+                        }
+                    }
+                    RuleCondition::RequestVariables {
+                        selectors: targets
+                            .into_iter()
+                            .map(|t| {
+                                t.selector.map_or_else(
+                                    || t.variable.to_owned(),
+                                    |s| format!("{}:{s}", t.variable),
+                                )
+                            })
+                            .collect(),
+                        operator,
+                        parameter: parameter.to_owned(),
+                        negated,
+                    }
+                };
+                if effective_deny {
                     compiled_actions.push(RuleAction::Deny { status });
-                } else if pass && compiled_actions.is_empty() {
+                } else if inherited.is_none() && pass && compiled_actions.is_empty() {
                     compiled_actions.push(RuleAction::Pass);
                 }
                 if let Some(count) = skip {
@@ -446,46 +535,25 @@ pub(super) fn compile(
                 if let Some(marker) = skip_after {
                     compiled_actions.push(RuleAction::SkipAfter { marker });
                 }
-                compiled_actions.splice(0..0, std::mem::take(&mut pending_chain_actions));
-                let (
-                    starter_log,
-                    starter_message,
-                    starter_logdata,
-                    starter_tags,
-                    starter_version,
-                    starter_severity,
-                    starter_audit_logging,
-                ) = pending_chain_metadata.take().unwrap_or((
-                    log,
-                    message.clone(),
-                    logdata.clone(),
-                    tags,
-                    version,
-                    severity,
-                    audit_logging,
-                ));
                 rules.push(Rule {
                     condition,
-                    actions: if compiled_actions.is_empty() && pass {
+                    actions: if inherited.is_none() && compiled_actions.is_empty() && pass {
                         vec![RuleAction::Pass, RuleAction::Deny { status }]
                     } else {
                         compiled_actions
                     },
                     id,
                     phase,
-                    log: starter_log,
-                    message: starter_message.or(message),
-                    logdata: starter_logdata.or(logdata),
-                    tags: starter_tags,
-                    version: starter_version,
-                    severity: starter_severity,
-                    audit_logging: starter_audit_logging,
+                    log: inherited.as_ref().map_or(log, |d| d.log),
+                    message,
+                    logdata,
+                    tags,
+                    version,
+                    severity,
+                    audit_logging,
                 });
             }
         }
-    }
-    if !pending_chain.is_empty() {
-        return Err(LoadError::new(1, "chain is missing a terminal rule"));
     }
     if !enabled {
         return Err(LoadError::new(1, "missing `SecRuleEngine On`"));
@@ -505,111 +573,4 @@ pub(super) fn compile(
         return Err(LoadError::new(1, "duplicate SecMarker name"));
     }
     Ok((enabled, rules, component_signatures))
-}
-
-/// Lower a rule predicate independently of its enclosing rule's phase and actions.
-fn compile_condition(
-    variable: &str,
-    source_operator: &str,
-    line: usize,
-) -> Result<RuleCondition, LoadError> {
-    let tx_count = variable
-        .strip_prefix("&TX:")
-        .or_else(|| variable.strip_prefix("&tx:"));
-    let tx_value = variable
-        .strip_prefix("TX:")
-        .or_else(|| variable.strip_prefix("tx:"));
-    let ip_value = variable
-        .strip_prefix("IP:")
-        .or_else(|| variable.strip_prefix("ip:"));
-    let tx_regex = variable
-        .get(..3)
-        .filter(|prefix| prefix.eq_ignore_ascii_case("TX:"))
-        .and_then(|_| variable.get(3..))
-        .and_then(|tail| tail.strip_prefix('/').and_then(|s| s.strip_suffix('/')));
-    let (operator, negated) = source_operator
-        .strip_prefix('!')
-        .map_or((source_operator, false), |s| (s, true));
-    let (name, parameter) = operator.split_once(' ').unwrap_or((operator, ""));
-    let operator = match name {
-        "@rx" => MethodOperator::Regex {
-            regex: crate::regex::Regex::new(parameter)
-                .map_err(|_| LoadError::new(line, "invalid regex pattern"))?,
-            negated,
-        },
-        "@streq" => MethodOperator::String(StringOperator::Streq),
-        "@contains" => MethodOperator::String(StringOperator::Contains),
-        "@beginsWith" => MethodOperator::String(StringOperator::BeginsWith),
-        "@endsWith" => MethodOperator::String(StringOperator::EndsWith),
-        "@within" => MethodOperator::String(StringOperator::Within),
-        "@eq" => MethodOperator::Numeric(NumericOperator::Eq),
-        "@gt" => MethodOperator::Numeric(NumericOperator::Gt),
-        "@ge" => MethodOperator::Numeric(NumericOperator::Ge),
-        "@lt" => MethodOperator::Numeric(NumericOperator::Lt),
-        "@le" => MethodOperator::Numeric(NumericOperator::Le),
-        _ => return Err(LoadError::new(line, "unsupported operator")),
-    };
-    if let Some(name) = tx_count {
-        if !matches!(operator, MethodOperator::Numeric(_)) {
-            return Err(LoadError::new(line, "TX count requires numeric operator"));
-        }
-        crate::state::TxReference::parse(&format!("TX:{name}"))
-            .map_err(|_| LoadError::new(line, "invalid TX count variable"))?;
-        let MethodOperator::Numeric(numeric) = operator else {
-            return Err(LoadError::new(line, "TX count requires numeric operator"));
-        };
-        Ok(RuleCondition::TxCount {
-            name: name.to_owned(),
-            operator: numeric,
-            parameter: parameter.to_owned(),
-        })
-    } else if let Some(pattern) = tx_regex {
-        if matches!(operator, MethodOperator::Numeric(_)) {
-            return Err(LoadError::new(
-                line,
-                "TX regex target requires value operator",
-            ));
-        }
-        Ok(RuleCondition::TxRegex {
-            regex: crate::regex::Regex::new(pattern)
-                .map_err(|_| LoadError::new(line, "invalid TX target regex"))?,
-            operator,
-            parameter: parameter.to_owned(),
-            negated,
-        })
-    } else if variable
-        .get(..3)
-        .is_some_and(|p| p.eq_ignore_ascii_case("TX:"))
-        && variable[3..].starts_with('/')
-    {
-        Err(LoadError::new(line, "invalid TX regex target"))
-    } else if let Some(name) = ip_value {
-        if name.is_empty() || !name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_') {
-            return Err(LoadError::new(line, "invalid IP selector"));
-        }
-        Ok(RuleCondition::IpValue {
-            name: name.to_owned(),
-            operator,
-            parameter: parameter.to_owned(),
-            negated,
-        })
-    } else if let Some(name) = tx_value {
-        crate::state::TxReference::parse(&format!("TX:{name}"))
-            .map_err(|_| LoadError::new(line, "invalid TX variable"))?;
-        Ok(RuleCondition::TxValue {
-            name: name.to_owned(),
-            operator,
-            parameter: parameter.to_owned(),
-            negated,
-        })
-    } else {
-        if variable != "REQUEST_METHOD" {
-            return Err(LoadError::new(line, "unsupported variable"));
-        }
-        Ok(RuleCondition::MethodOperator {
-            operator,
-            parameter: parameter.to_owned(),
-            negated,
-        })
-    }
 }

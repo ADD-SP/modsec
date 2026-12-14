@@ -58,7 +58,7 @@ fn unsupported_syntax_is_an_error() {
     );
     assert!(
         Engine
-            .load("SecRuleEngine On\nSecRule REQUEST_URI \"@streq /\" \"id:1,phase:1,deny\"\n")
+            .load("SecRuleEngine On\nSecRule UNKNOWN_SELECTOR \"@streq /\" \"id:1,phase:1,deny\"\n")
             .is_err()
     );
     assert!(Engine.load("SecRuleEngine Off\n").is_err());
@@ -650,6 +650,51 @@ fn failed_phase_execution_stays_failed_on_retry() {
 }
 
 #[test]
+fn validation_operators_execute_and_preserve_typed_parameter_errors() {
+    let rules = Engine.load("SecRuleEngine On\nSecRule REQUEST_METHOD \"@validateByteRange 65-90\" \"id:998,phase:1,deny,status:406\"\n").unwrap();
+    assert_eq!(
+        rules
+            .transaction(Request::new("POST"))
+            .process_request_headers()
+            .unwrap(),
+        Outcome::Continue
+    );
+    assert_eq!(
+        rules
+            .transaction(Request::new("PoST"))
+            .process_request_headers()
+            .unwrap(),
+        Outcome::Deny {
+            status: 406,
+            rule_id: 998
+        }
+    );
+    let err = Engine.load("SecRuleEngine On\nSecRule REQUEST_METHOD \"@validateByteRange 256\" \"id:999,phase:1,deny\"\n").unwrap_err();
+    assert!(
+        std::error::Error::source(&err)
+            .unwrap()
+            .downcast_ref::<modsec::validation::ByteRangeError>()
+            .is_some()
+    );
+    let url = Engine.load("SecRuleEngine On\nSecRule REQUEST_METHOD \"@validateUrlEncoding\" \"id:1000,phase:1,deny\"\n").unwrap();
+    assert_eq!(
+        url.transaction(Request::new("%2f"))
+            .process_request_headers()
+            .unwrap(),
+        Outcome::Continue
+    );
+    assert_eq!(
+        url.transaction(Request::new("%G0"))
+            .process_request_headers()
+            .unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 1000
+        }
+    );
+}
+
+#[test]
 fn static_regex_positive_negative_and_invalid() {
     let rules = Engine
         .load(concat!(
@@ -767,7 +812,7 @@ fn tx_regex_selects_keys_then_matches_their_byte_values() {
 }
 
 #[test]
-fn tx_regex_negative_and_absent_values_are_distinct_and_invalid_selectors_fail() {
+fn tx_regex_negative_and_absent_values_are_distinct_and_invalid_selector_is_retained() {
     let source = concat!(
         "SecRuleEngine On\n",
         "SecRule TX:/^plugin_allowed_methods_[0-9]+$/ \"!@rx \\S\" \"id:9912,phase:1,deny,status:419\"\n",
@@ -785,6 +830,30 @@ fn tx_regex_negative_and_absent_values_are_distinct_and_invalid_selectors_fail()
     assert!(
         Engine
             .load("SecRuleEngine On\nSecRule TX:/[/ \"@rx x\" \"id:9920,phase:1,deny\"\n")
-            .is_err()
+            .is_ok()
     );
+}
+
+#[test]
+fn malformed_tx_regex_selector_is_accepted_but_not_silently_ignored() {
+    let source = concat!(
+        "SecRuleEngine On\n",
+        "SecRule TX:/[/ \"@streq wanted\" \"id:9930,phase:1,deny,status:420\"\n",
+    );
+    let rules = Engine.load(source).unwrap();
+    let mut empty = rules.transaction(Request::new("GET"));
+    assert_eq!(empty.process_request_headers().unwrap(), Outcome::Continue);
+
+    let with_candidate = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecAction \"id:9931,phase:1,pass,nolog,setvar:TX.gate=wanted\"\n",
+            "SecRule TX:/[/ \"@streq wanted\" \"id:9932,phase:1,deny,status:420\"\n",
+        ))
+        .unwrap();
+    let mut tx = with_candidate.transaction(Request::new("GET"));
+    assert!(matches!(
+        tx.process_request_headers(),
+        Err(modsec::TransactionError::InvalidTxSelector(_))
+    ));
 }
