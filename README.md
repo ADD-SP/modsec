@@ -88,6 +88,14 @@ protocol/status, or validate status codes/header syntax: the host supplies
 already-separated fields. Transactions are `Send` and may carry non-`'static`
 borrows to a scoped worker thread, provided those borrows remain valid.
 
+`target_list::Compiled` provides a standalone selector over borrowed request
+headers and arguments. Compile a target list once, then call `select` on each
+`Request`; positive targets are unioned and exclusions are applied to that
+union. Exact names and `/PCRE2/` name patterns are supported. The result keeps
+original order, duplicate members, names, values and arbitrary bytes. Invalid
+patterns are returned as typed errors. This component is not connected to rule
+evaluation; other target families and update-by-ID controls are outside scope.
+
 `Request` 以借用方式接收请求方法、目标、协议字节、请求头和请求体。
 响应协议、状态码、响应头及响应体通过独立的 `with_response_*` 方法设置，
 事务提供对应的只读访问器。字节切片和请求头顺序保持原样，不进行 UTF-8
@@ -95,6 +103,12 @@ borrows to a scoped worker thread, provided those borrows remain valid.
 HTTP 报文、不推断协议或状态码，也不校验状态码或请求头语法；宿主须提供
 已分离的字段。`Transaction` 可安全地发送到作用域线程，并可携带非 `'static`
 借用，前提是被借用数据在事务使用期间持续有效。
+
+`target_list::Compiled` 提供独立的借用请求头和参数选择器。可预编译目标列表，
+并对每个 `Request` 调用 `select`；正向目标取并集，再统一应用排除项。支持精确
+名称和 `/PCRE2/` 名称模式。结果保留原始顺序、重复项、名称、值及任意字节。
+无效模式会作为强类型错误返回。此组件尚未接入规则求值；其他目标族和按 ID
+更新配置不在本次范围内。
 
 No chains, transformations, persistence, audit logging, or later phases are implemented.
 Only `ctl:ruleRemoveByTag=TAG` is supported among ctl controls. The
