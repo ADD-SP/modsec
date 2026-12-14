@@ -95,7 +95,12 @@ pub struct GlobalBinding {
 impl GlobalBinding {
     /// Read a GLOBAL variable as bytes.
     pub fn get(&self, name: &str) -> Result<Option<Vec<u8>>, CollectionError> {
-        self.store.get(Collection::Global, name)
+        self.get_for("", name)
+    }
+
+    /// Read a variable in the literal initcol key namespace.
+    pub fn get_for(&self, scope: &str, name: &str) -> Result<Option<Vec<u8>>, CollectionError> {
+        self.store.get(Collection::Global, &format!("{scope}\0{name}"))
     }
 
     /// Create a variable only if it is absent.
@@ -114,11 +119,12 @@ impl GlobalBinding {
 
     /// Insert or replace a variable.
     pub fn set(
-        &self,
-        name: impl Into<String>,
-        value: impl Into<Vec<u8>>,
-    ) -> Result<(), CollectionError> {
-        self.store.store_or_update(Collection::Global, name, value)
+        &self, name: impl Into<String>, value: impl Into<Vec<u8>>,
+    ) -> Result<(), CollectionError> { self.set_for("", name, value) }
+
+    /// Set a variable in the literal initcol key namespace.
+    pub fn set_for(&self, scope: &str, name: impl Into<String>, value: impl Into<Vec<u8>>) -> Result<(), CollectionError> {
+        self.store.store_or_update(Collection::Global, format!("{scope}\0{}", name.into()), value)
     }
 
     /// Delete a variable and return its previous value, if any.

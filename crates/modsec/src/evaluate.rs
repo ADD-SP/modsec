@@ -30,6 +30,7 @@ pub(super) fn request_headers(
         return Ok((Outcome::Continue, Vec::new()));
     }
     let mut messages = Vec::new();
+    let mut global_key: Option<String> = None;
     let mut skip_remaining = 0usize;
     let mut skip_to_marker: Option<&str> = None;
     for rule in rules.iter().filter(|rule| {
@@ -97,7 +98,7 @@ pub(super) fn request_headers(
                     if let Some(name) = selector.strip_prefix("GLOBAL.") {
                         {
                             if let Some(value) = global_binding
-                                .get(&name.to_ascii_lowercase())
+                                .get_for(global_key.as_deref().unwrap_or(""), &name.to_ascii_lowercase())
                                 .map_err(StateError::from)?
                             {
                                 has_candidate = true;
@@ -388,6 +389,7 @@ pub(super) fn request_headers(
         // the same rule. Keep it deferred so a same-rule IP SetVar cannot see
         // an initcol that has not yet taken effect; later rules see the key.
         let mut pending_ip_key = None;
+        let mut pending_global_key = None;
         for action in &rule.actions {
             match action {
                 RuleAction::Pass => {}
@@ -579,12 +581,7 @@ pub(super) fn request_headers(
                     }
                 }
                 RuleAction::InitIp { key } => pending_ip_key = Some(key.clone()),
-                RuleAction::InitGlobal { key } => {
-                    // GLOBAL storage is currently one explicit namespace per ruleset;
-                    // retain the compiled literal here until keyed GLOBAL namespaces
-                    // are implemented rather than silently accepting dynamic keys.
-                    let _literal_initializer_key = key;
-                }
+                RuleAction::InitGlobal { key } => pending_global_key = Some(key.clone()),
                 RuleAction::Deny { status } => {
                     if mode == RuleEngineMode::On {
                         return Ok((
@@ -598,9 +595,8 @@ pub(super) fn request_headers(
                 }
             }
         }
-        if let Some(key) = pending_ip_key {
-            *ip_collection_key = Some(key);
-        }
+        if let Some(key) = pending_ip_key { *ip_collection_key = Some(key); }
+        if let Some(key) = pending_global_key { global_key = Some(key); }
     }
     Ok((Outcome::Continue, messages))
 }
