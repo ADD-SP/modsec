@@ -1,0 +1,149 @@
+#!/usr/bin/env python3
+"""Replay tracked operator inventory through the Rust byte/numeric adapter."""
+import argparse
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+INVENTORY = ROOT / "verification/unit-inventory/cases.jsonl"
+SUPPORTED = {"beginsWith", "contains", "endsWith", "within", "streq", "eq", "gt", "ge", "lt", "le"}
+ADAPTER_ERRORS = {"invalid_hex_length", "invalid_hex", "adapter_field_count", "not_supported_operator"}
+
+
+def encode(value):
+    if not isinstance(value, str):
+        return None
+    return value.encode("utf-8").hex()
+
+
+def rows():
+    # Split only on JSONL's LF delimiter; str.splitlines also splits Unicode
+    # NEL/line-separator characters that may occur inside JSON string data.
+    for line in INVENTORY.read_text(encoding="utf-8").split("\n"):
+        if not line:
+            continue
+        item = json.loads(line)
+        if item["category"] != "operators":
+            continue
+        case = item["case"]
+        yield item, case
+
+
+def decode_expectation(raw):
+    # The upstream fixtures encode booleans as JSON integers 0/1. Reject
+    # Python's bool-as-int subclassing and all other JSON values explicitly.
+    if type(raw) is int and raw in (0, 1):
+        return bool(raw), None
+    return None, "invalid_data_expectation"
+
+
+def parse_stream_response(raw, returncode=0):
+    """Parse one complete wire record, including its required LF terminator."""
+    if returncode or not raw:
+        return {"observation": None, "adapter_error": "adapter_process_error"}
+    if isinstance(raw, str):
+        raw = raw.encode("utf-8")
+    if not raw.endswith(b"\n") or raw.count(b"\n") != 1 or raw.endswith(b"\r\n"):
+        return {"observation": None, "adapter_error": "malformed_adapter_output"}
+    record = raw[:-1]
+    if record in (b"observed\t0", b"observed\t1"):
+        return {"observation": record.endswith(b"1"), "adapter_error": None}
+    if record.startswith(b"observed\t"):
+        return {"observation": None, "adapter_error": "malformed_adapter_output"}
+    try:
+        candidate = record.decode("ascii")
+    except UnicodeDecodeError:
+        candidate = ""
+    error = candidate if candidate in ADAPTER_ERRORS else "malformed_adapter_output"
+    return {"observation": None, "adapter_error": error}
+
+
+def parse_batch_response(raw, expected_count, returncode=0):
+    if returncode:
+        raise RuntimeError("adapter failed")
+    if isinstance(raw, str):
+        raw = raw.encode("utf-8")
+    if expected_count == 0:
+        if raw:
+            raise RuntimeError("adapter output cardinality/framing mismatch")
+        return []
+    if not raw.endswith(b"\n") or raw.count(b"\n") != expected_count or b"\r" in raw:
+        raise RuntimeError("adapter output cardinality/framing mismatch")
+    parsed = []
+    for record in raw[:-1].split(b"\n"):
+        if record in (b"observed\t0", b"observed\t1"):
+            parsed.append({"observation": record.endswith(b"1"), "adapter_error": None})
+        elif record.startswith(b"observed\t"):
+            parsed.append({"observation": None, "adapter_error": "malformed_adapter_output"})
+        else:
+            try:
+                candidate = record.decode("ascii")
+            except UnicodeDecodeError:
+                candidate = ""
+            error = candidate if candidate in ADAPTER_ERRORS else "malformed_adapter_output"
+            parsed.append({"observation": None, "adapter_error": error})
+    return parsed
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--output", required=True, type=Path)
+    parser.add_argument("--mode", choices=("stream", "batch"), default="batch")
+    args = parser.parse_args()
+    entries = list(rows())
+    requests, results = [], {}
+    for index, (meta, case) in enumerate(entries):
+        op, inp, param = case.get("name"), encode(case.get("input")), encode(case.get("param"))
+        if op not in SUPPORTED:
+            results[index] = {"observation": None, "adapter_error": "unsupported_operator"}
+        elif inp is None or param is None:
+            results[index] = {"observation": None, "adapter_error": "invalid_data_non_string_input_or_parameter"}
+        else:
+            requests.append((index, f"{op}\t{inp}\t{param}\n"))
+    binary = ["cargo", "run", "--locked", "--quiet", "-p", "modsec-unit-replay"]
+    if args.mode == "batch":
+        proc = subprocess.run(binary, cwd=ROOT, input="".join(x[1] for x in requests).encode(), capture_output=True)
+        if proc.returncode:
+            raise RuntimeError(f"adapter failed ({proc.returncode}): {proc.stderr}")
+        outputs = parse_batch_response(proc.stdout, len(requests), proc.returncode)
+        for (index, _), output in zip(requests, outputs):
+            results[index] = output
+    else:
+        for index, request in requests:
+            proc = subprocess.run(binary, cwd=ROOT, input=request.encode(), capture_output=True)
+            results[index] = parse_stream_response(proc.stdout, proc.returncode)
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    counts = {"total": len(entries), "supported": 0, "unsupported": 0, "invalid_data": 0,
+              "observed": 0, "assertion_pass": 0, "assertion_fail": 0, "missing": 0}
+    with args.output.open("w", encoding="utf-8") as out:
+        for index, (meta, case) in enumerate(entries):
+            result = results.get(index, {"observation": None, "adapter_error": "missing_adapter_result"})
+            observation = result["observation"]
+            error = result["adapter_error"]
+            expected_raw = case.get("ret")
+            expected, expectation_error = decode_expectation(expected_raw)
+            if expectation_error:
+                error = expectation_error if error is None else f"{error};{expectation_error}"
+                verdict = "invalid_expectation"
+            else:
+                verdict = ("pass" if observation == expected else "fail") if observation is not None else "not_asserted"
+            counts["supported" if case.get("name") in SUPPORTED else "unsupported"] += 1
+            if error and error.startswith("invalid_data"): counts["invalid_data"] += 1
+            counts["observed"] += observation is not None
+            counts["missing"] += error == "missing_adapter_result"
+            counts["assertion_pass"] += verdict == "pass"
+            counts["assertion_fail"] += verdict == "fail"
+            out.write(json.dumps({"id": f"{meta['category']}:{meta['source']}#{meta['ordinal']}",
+                "category": meta["category"], "source": meta["source"], "ordinal": meta["ordinal"],
+                "case": case, "input": case.get("input"), "param": case.get("param"), "expected_raw": expected_raw,
+                "expected": expected, "observation": observation, "assertion": verdict,
+                "adapter_error": error}, ensure_ascii=True) + "\n")
+    print(json.dumps({"mode": args.mode, **counts, "artifact": str(args.output)}, sort_keys=True))
+
+if __name__ == "__main__":
+    try: main()
+    except (OSError, ValueError, RuntimeError) as exc:
+        print(f"unit replay failed: {exc}", file=sys.stderr)
+        sys.exit(2)

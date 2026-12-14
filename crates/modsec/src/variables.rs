@@ -3,8 +3,35 @@
 //! Results borrow directly from the request. A missing collection is `None`;
 //! a present collection with no members is `Some` containing an empty slice.
 
-use crate::{Argument, ArgumentView, Header, Request};
+use crate::{Argument, ArgumentView, CookieHeaders, Header, Request};
 use std::borrow::Cow;
+
+fn decode_uri(uri: &[u8]) -> Vec<u8> {
+    let mut decoded = Vec::with_capacity(uri.len());
+    let mut i = 0;
+    while i < uri.len() {
+        if uri[i] == b'%'
+            && i + 2 < uri.len()
+            && let (Some(high), Some(low)) = (hex(uri[i + 1]), hex(uri[i + 2]))
+        {
+            decoded.push((high << 4) | low);
+            i += 3;
+            continue;
+        }
+        decoded.push(uri[i]);
+        i += 1;
+    }
+    decoded
+}
+
+fn hex(byte: u8) -> Option<u8> {
+    match byte {
+        b'0'..=b'9' => Some(byte - b'0'),
+        b'a'..=b'f' => Some(byte - b'a' + 10),
+        b'A'..=b'F' => Some(byte - b'A' + 10),
+        _ => None,
+    }
+}
 
 /// A resolved variable instance. Values are byte strings and may not be UTF-8.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -62,7 +89,13 @@ impl RequestVariables {
             b"REMOTE_PORT" => request.remote_port().and_then(one),
             b"SERVER_ADDR" => request.server_addr().and_then(one),
             b"SERVER_PORT" => request.server_port().and_then(one),
-            b"REQUEST_URI" | b"REQUEST_URI_RAW" => one(request.uri()),
+            // ModSecurity's REQUEST_URI is URI-decoded and retains the query;
+            // RAW remains the caller-supplied request target byte-for-byte.
+            b"REQUEST_URI" => Some(vec![Value {
+                key: None,
+                bytes: Cow::Owned(decode_uri(request.uri())),
+            }]),
+            b"REQUEST_URI_RAW" => one(request.uri()),
             b"REQUEST_URI_PATH" | b"REQUEST_FILENAME" => request.uri_path().and_then(one),
             b"QUERY_STRING" => request.uri_query().and_then(one),
             b"REQUEST_HEADERS" => Some(headers(request.headers())),
@@ -209,43 +242,17 @@ fn argument_names<'a>(args: &[Argument<'a>]) -> Vec<Value<'a>> {
         .collect()
 }
 fn cookie_count(request: &Request<'_>) -> usize {
-    request
-        .headers()
-        .iter()
-        .filter(|h| h.name.eq_ignore_ascii_case(b"Cookie"))
-        .map(|h| {
-            h.value
-                .split(|b| *b == b';')
-                .filter(|part| !trim_cookie(part).is_empty())
-                .count()
-        })
-        .sum()
+    CookieHeaders::new(request.headers()).iter().count()
 }
 fn cookie_values<'a>(request: &'a Request<'_>, wanted: Option<&[u8]>) -> Vec<Value<'a>> {
-    let mut result = Vec::new();
-    for header in request
-        .headers()
+    CookieHeaders::new(request.headers())
         .iter()
-        .filter(|h| h.name.eq_ignore_ascii_case(b"Cookie"))
-    {
-        for part in header.value.split(|b| *b == b';') {
-            let part = trim_cookie(part);
-            if part.is_empty() {
-                continue;
-            }
-            let (name, value) = match part.iter().position(|b| *b == b'=') {
-                Some(i) => (trim_cookie(&part[..i]), trim_cookie(&part[i + 1..])),
-                None => (part, &[][..]),
-            };
-            if wanted.is_none_or(|key| key == name) {
-                result.push(Value {
-                    key: Some(name),
-                    bytes: Cow::Borrowed(value),
-                });
-            }
-        }
-    }
-    result
+        .filter(|cookie| wanted.is_none_or(|key| key.eq_ignore_ascii_case(cookie.name)))
+        .map(|cookie| Value {
+            key: Some(cookie.name),
+            bytes: Cow::Borrowed(cookie.value),
+        })
+        .collect()
 }
 fn cookie_names<'a>(request: &'a Request<'_>) -> Vec<Value<'a>> {
     cookie_values(request, None)
@@ -255,15 +262,6 @@ fn cookie_names<'a>(request: &'a Request<'_>) -> Vec<Value<'a>> {
             bytes: Cow::Borrowed(v.key.unwrap_or_default()),
         })
         .collect()
-}
-fn trim_cookie(mut bytes: &[u8]) -> &[u8] {
-    while bytes.first().is_some_and(|b| matches!(b, b' ' | b'\t')) {
-        bytes = &bytes[1..];
-    }
-    while bytes.last().is_some_and(|b| matches!(b, b' ' | b'\t')) {
-        bytes = &bytes[..bytes.len() - 1];
-    }
-    bytes
 }
 fn count_value(count: usize) -> Value<'static> {
     Value {

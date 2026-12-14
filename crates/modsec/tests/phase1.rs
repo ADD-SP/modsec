@@ -1,6 +1,43 @@
-use modsec::{Engine, Outcome, Request};
+use modsec::{Engine, Header, Outcome, Request};
 
 const RULES: &str = "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq POST\" \"id:1001,phase:1,deny,status:403\"\n";
+
+#[test]
+fn negated_regex_aggregates_repeated_request_header_candidates() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_HEADERS:X-Probe \"!@rx hit\" \"id:8104,phase:1,pass,setvar:TX.expected=1\"\n",
+        ))
+        .unwrap();
+    let headers = [
+        Header {
+            name: b"X-Probe",
+            value: b"hit",
+        },
+        Header {
+            name: b"X-Probe",
+            value: b"miss",
+        },
+    ];
+    let mut tx = rules.transaction(Request::with_uri(b"GET", b"/").with_headers(&headers));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.tx_get("expected").unwrap(), None);
+
+    let no_positive = [
+        Header {
+            name: b"X-Probe",
+            value: b"miss",
+        },
+        Header {
+            name: b"X-Probe",
+            value: b"still-miss",
+        },
+    ];
+    let mut tx = rules.transaction(Request::with_uri(b"GET", b"/").with_headers(&no_positive));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.tx_get("expected").unwrap(), Some(b"1".as_slice()));
+}
 #[test]
 fn three_independent_transactions() {
     let rules = Engine.load(RULES).unwrap();
@@ -20,6 +57,168 @@ fn three_independent_transactions() {
     let get_again = String::from("GET");
     let mut tx = rules.transaction(Request::with_uri(get_again.as_bytes(), b"/example"));
     assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+}
+
+#[test]
+fn matched_method_macros_are_available_to_ordered_setvar_actions_only_on_match() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:7701,phase:1,pass,setvar:TX.method=%{MATCHED_VAR},setvar:TX.name=%{MATCHED_VAR_NAME}\"\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:7702,phase:1,pass,setvar:TX.prior=%{TX.method}\"\n",
+    )).unwrap();
+    let mut post = rules.transaction(Request::new("POST"));
+    assert_eq!(post.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(post.tx_get("method").unwrap(), Some(b"POST".as_slice()));
+    assert_eq!(
+        post.tx_get("name").unwrap(),
+        Some(b"REQUEST_METHOD".as_slice())
+    );
+    assert_eq!(post.tx_get("prior").unwrap(), Some(b"POST".as_slice()));
+
+    let mut get = rules.transaction(Request::new("GET"));
+    assert_eq!(get.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(get.tx_get("method").unwrap(), None);
+    assert_eq!(get.tx_get("name").unwrap(), None);
+    assert_eq!(get.tx_get("prior").unwrap(), None);
+}
+
+#[test]
+fn request_method_macro_expands_in_setvar_and_dynamic_rhs_for_both_transactions() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_METHOD \"@streq PUT\" \"id:56001,phase:1,pass,setvar:TX.probe=%{REQUEST_METHOD}\"\n",
+        "SecRule TX:probe \"@streq %{REQUEST_METHOD}\" \"id:56002,phase:1,deny,status:418,msg:'dynamic RHS matched'\"\n",
+    )).unwrap();
+
+    let mut put = rules.transaction(Request::new("PUT"));
+    assert_eq!(
+        put.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 418,
+            rule_id: 56002
+        }
+    );
+    assert_eq!(put.tx_get("probe").unwrap(), Some(b"PUT".as_slice()));
+
+    let mut get = rules.transaction(Request::new("GET"));
+    assert_eq!(get.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(get.tx_get("probe").unwrap(), None);
+}
+
+#[test]
+fn tx_count_match_macros_bind_count_and_tx_name_for_absent_and_preset_keys() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:7710,phase:1,pass,setvar:TX.probe=1\"\n",
+        "SecRule &TX:probe \"@eq 0\" \"id:7711,phase:1,pass,setvar:TX.absent=%{MATCHED_VAR}|%{MATCHED_VAR_NAME}\"\n",
+        "SecRule &TX:probe \"@eq 1\" \"id:7712,phase:1,pass,setvar:TX.preset=%{MATCHED_VAR}|%{MATCHED_VAR_NAME}\"\n",
+    )).unwrap();
+
+    let mut absent = rules.transaction(Request::new("GET"));
+    assert_eq!(absent.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(
+        absent.tx_get("absent").unwrap(),
+        Some(b"0|TX:probe".as_slice())
+    );
+    assert_eq!(absent.tx_get("preset").unwrap(), None);
+
+    let mut preset = rules.transaction(Request::new("POST"));
+    assert_eq!(preset.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(preset.tx_get("absent").unwrap(), None);
+    assert_eq!(
+        preset.tx_get("preset").unwrap(),
+        Some(b"1|TX:probe".as_slice())
+    );
+}
+
+#[test]
+fn implicit_regex_operator_supports_match_negation_and_invalid_pattern() {
+    // This is the raw SecLang spelling used by recommended configurations:
+    // absent an explicit @operator prefix, the quoted operand is a regex.
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            r#"SecRule REQUEST_METHOD "^P[OA]ST$" "id:8101,phase:1,deny,status:403""#,
+            "\n",
+            r#"SecRule REQUEST_METHOD "!^GET$" "id:8102,phase:1,deny,status:404""#,
+            "\n",
+        ))
+        .unwrap();
+    for (method, expected) in [
+        (
+            b"POST".as_slice(),
+            Outcome::Deny {
+                status: 403,
+                rule_id: 8101,
+            },
+        ),
+        (
+            b"PAST".as_slice(),
+            Outcome::Deny {
+                status: 403,
+                rule_id: 8101,
+            },
+        ),
+        (b"GET".as_slice(), Outcome::Continue),
+    ] {
+        let mut tx = rules.transaction(Request::with_uri(method, b"/"));
+        assert_eq!(tx.process_request_headers().unwrap(), expected);
+    }
+    let mut tx = rules.transaction(Request::with_uri(b"PUT", b"/"));
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 404,
+            rule_id: 8102
+        }
+    );
+
+    let invalid = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        r#"SecRule REQUEST_METHOD "(" "id:8103,phase:1,pass""#,
+        "\n"
+    ));
+    assert!(invalid.is_err());
+}
+
+#[test]
+fn implicit_regex_preserves_whitespace_and_matches_tx_values() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecAction \"id:8110,phase:1,pass,setvar:TX.method=GET POST\"\n",
+            r#"SecRule TX:method "^GET POST$" "id:8111,phase:1,deny,status:405""#,
+            "\n",
+            r#"SecRule TX:method "!^GET POST$" "id:8112,phase:1,deny,status:406""#,
+            "\n",
+        ))
+        .unwrap();
+    let mut tx = rules.transaction(Request::with_uri(b"GET", b"/"));
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 405,
+            rule_id: 8111
+        }
+    );
+    // Test the negated whitespace-bearing pattern independently so the
+    // preceding positive rule cannot deny before the negated rule is reached.
+    let negated = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecAction \"id:8113,phase:1,pass,setvar:TX.method=GET\"\n",
+            r#"SecRule TX:method "!^GET POST$" "id:8114,phase:1,deny,status:406""#,
+            "\n",
+        ))
+        .unwrap();
+    let mut tx = negated.transaction(Request::with_uri(b"GET", b"/"));
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 406,
+            rule_id: 8114
+        }
+    );
 }
 
 #[test]
@@ -868,6 +1067,46 @@ fn regex_runtime_errors_are_typed_and_sticky() {
 }
 
 #[test]
+fn included_rule_resolves_phrase_file_from_declaring_child_file() {
+    use std::{fs, time::SystemTime};
+
+    let nonce = SystemTime::now()
+        .duration_since(SystemTime::UNIX_EPOCH)
+        .unwrap()
+        .as_nanos();
+    let root = std::env::temp_dir().join(format!("modsec-phrase-origin-{nonce}"));
+    let child_dir = root.join("child");
+    fs::create_dir_all(&child_dir).unwrap();
+    fs::write(
+        root.join("main.conf"),
+        "SecRuleEngine On\nInclude child/rules.conf\n",
+    )
+    .unwrap();
+    fs::write(root.join("phrases.txt"), "POST\n").unwrap();
+    fs::write(child_dir.join("phrases.txt"), "GET\n").unwrap();
+    fs::write(
+        child_dir.join("rules.conf"),
+        "SecRule REQUEST_METHOD \"@pmFromFile phrases.txt\" \"id:17701,phase:1,deny,status:403\"\n",
+    )
+    .unwrap();
+
+    {
+        let rules = Engine.load_file(root.join("main.conf")).unwrap();
+        let mut tx = rules.transaction(Request::new("GET"));
+        assert_eq!(
+            tx.process_request_headers().unwrap(),
+            Outcome::Deny {
+                status: 403,
+                rule_id: 17701,
+            }
+        );
+        let mut tx = rules.transaction(Request::new("POST"));
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    }
+    fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
 fn tx_regex_selects_keys_then_matches_their_byte_values() {
     let rules = Engine.load(concat!(
         "SecRuleEngine On\n",
@@ -992,4 +1231,44 @@ fn malformed_tx_regex_selector_is_accepted_but_not_silently_ignored() {
         tx.process_request_headers(),
         Err(modsec::TransactionError::InvalidTxSelector(_))
     ));
+}
+
+#[test]
+fn ip_match_from_file_is_loaded_relative_to_rule_source_and_snapshotted() {
+    use std::{
+        fs,
+        path::PathBuf,
+        sync::atomic::{AtomicUsize, Ordering},
+    };
+    static NEXT: AtomicUsize = AtomicUsize::new(0);
+    let dir: PathBuf = std::env::temp_dir().join(format!(
+        "modsec-ip-list-{}-{}",
+        std::process::id(),
+        NEXT.fetch_add(1, Ordering::Relaxed)
+    ));
+    fs::create_dir_all(dir.join("nested")).unwrap();
+    fs::write(
+        dir.join("nested/allow.txt"),
+        "# docs range\n192.0.2.0/24\n\n",
+    )
+    .unwrap();
+    fs::write(dir.join("nested/rules.conf"), concat!(
+        "SecRuleEngine On\n",
+        "SecRule REMOTE_ADDR \"@ipMatchFromFile allow.txt\" \"id:9901,phase:1,deny,status:403\"\n"
+    )).unwrap();
+    let rules = Engine.load_file(dir.join("nested/rules.conf")).unwrap();
+    fs::remove_file(dir.join("nested/allow.txt")).unwrap();
+    let mut hit = rules.transaction(Request::new("GET").with_remote_addr(b"192.0.2.8"));
+    assert_eq!(
+        hit.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 9901
+        }
+    );
+    let mut miss = rules.transaction(Request::new("GET").with_remote_addr(b"198.51.100.2"));
+    assert_eq!(miss.process_request_headers().unwrap(), Outcome::Continue);
+    let missing = Engine.load_file(dir.join("nested/rules.conf"));
+    assert!(missing.is_err());
+    fs::remove_dir_all(dir).unwrap();
 }

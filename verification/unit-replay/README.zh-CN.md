@@ -1,10 +1,36 @@
-# Rust 单元夹具回放（增量实现）
+# Rust 单元夹具回放
 
-此仅测试工作区二进制通过 `modsec::operators` 公共字节操作符 API 执行输入，
-stdin 使用十六进制字节字段。不修改引擎，也不声称已运行上游测试。当前切片
-明确将 `rx` 标记为不支持；正则须通过公开规则 API 验证。
+此测试专用工作区程序通过 `modsec::operators` 公共字节及数值操作符 API 执行
+测试。`replay.py` 将跟踪的 v3.0.17 全部 operator 清单逐行或批量送入适配器，
+并将对齐结果写入 `results/operators.jsonl`。每条记录保留清单 ID（类别/源文件/
+序号）、原始输入、参数、原始预期、实际观察、断言结果及适配器错误。明确记录
+不支持及无效数据；没有观察值的记录不会被算作通过，也不声称其行为兼容。
 
-输入行为 `operator<TAB>input-hex<TAB>parameter-hex`，输出为
-`observed<TAB>0|1` 或分类后的适配器/不支持结果。Rust 不接收预期值，绝不以预期值
-伪造实际结果。使用 `cargo run --locked -p modsec-unit-replay` 构建。
-`../unit-inventory` 中原始清单保持不变。
+复现命令：
+
+```sh
+python3 verification/unit-replay/replay.py --mode batch \
+  --output verification/unit-replay/results/operators.jsonl
+python3 verification/unit-replay/replay.py --mode stream \
+  --output /tmp/operators-stream.jsonl
+```
+
+输入协议为 `operator<TAB>input-hex<TAB>parameter-hex`。Rust 不接收预期值，不能
+用预期伪造观察结果；原始清单 `../unit-inventory` 不作修改。本工具不声称运行了
+上游 C++ 测试。超出已实现接口的操作符会逐条标记不支持。
+
+## 线协议修复后续（T-104）
+
+因审查意见 #113 / 6335963935 指出流式调用端 `.strip()` 会在校验前删除多余记录
+及空白，先前 #113 的回放观察已作废。现两种模式均读取原始字节，并要求精确的
+LF 终止记录：流式模式必须恰有一条输出记录；批量模式每个请求必须恰有一条记录。
+CRLF、缺少 LF、额外空白/数据记录及数量不匹配均不能产生布尔观察。仅已知适配器
+错误（含 `not_supported_operator`）保留原分类；未知或被空白改变的记录标记为
+`malformed_adapter_output`。
+
+干净重跑（上述流式命令及对应 `--mode batch`）两种模式各得到 3,955 行：98 条观察/
+断言通过、3,857 条不支持，断言失败、无效数据及缺失结果均为零。两份 JSONL 按字节
+一致（SHA-256：`fe356b6c513b73a2f037b497b2a2eaeef2f566f9a2bb1216f660c0e70db1ed16`）。
+原始输出作为工件保留：`c0adfd47-84a2-49dd-a96b-003e7cb37573`（流式）及
+`f73a8054-47c8-4495-b30c-e52bd90b080a`（批量）。旧流式/批量观察已被取代，不再作为
+兼容性证据。不对不支持用例声称兼容，仍待独立确认。

@@ -9,7 +9,8 @@ import unittest
 import shutil
 import sys
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
-from run_batch import compare_redirect_url
+from run_batch import compare_redirect_url, compare_log_predicate
+from run_batch import pcre_search
 
 HERE = pathlib.Path(__file__).parent
 FIXTURE = pathlib.Path("/opt/modsecurity-3.0.17/test/test-cases/regression/action-block.json")
@@ -31,6 +32,18 @@ def compare_messages(expected, actual):
 
 
 class MessageComparisonTests(unittest.TestCase):
+    def test_log_predicates_match_mismatch_malformed_and_bytes(self):
+        encoded = base64.b64encode(b"prefix \xff marker\n").decode("ascii")
+        self.assertEqual(compare_log_predicate("marker", encoded)["assertion"], "matched")
+        self.assertEqual(compare_log_predicate("absent", encoded)["assertion"], "mismatch")
+        self.assertEqual(compare_log_predicate("[", encoded)["assertion"], "malformed_input")
+        self.assertEqual(compare_log_predicate("x", None)["assertion"], "unavailable_evidence")
+        self.assertEqual(compare_log_predicate("x", "!!!")["assertion"], "malformed_input")
+        # PCRE2's \K resets the reported match start; Python re rejects it.
+        self.assertTrue(pcre_search(b"marker\\Ktail", b"prefix markertail"))
+        self.assertFalse(pcre_search(b"marker\\Kmissing", b"prefix markertail"))
+        with self.assertRaises(ValueError):
+            pcre_search(b"[", b"anything")
     def test_missing_expected_unexpected_and_repetition_are_distinct(self):
         same = {"rule_id": 1, "phase": 1, "disruptive": False, "message": "repeat"}
         other = {"rule_id": 2, "phase": 1, "disruptive": False, "message": "extra"}
@@ -159,7 +172,7 @@ class NativeMessageTests(unittest.TestCase):
 
 @unittest.skipUnless(FIXTURE.exists(), "official local fixture corpus is unavailable")
 class RunnerTests(unittest.TestCase):
-    def test_server_log_regex_is_retained_as_missing_evidence(self):
+    def test_server_log_regex_is_evaluated_against_retained_bytes(self):
         record = {"title": "benign server log regex KAT", "rules": ["SecRuleEngine On",
                   'SecRule REQUEST_URI "@streq /" "id:987657,phase:1,pass,log,msg:\'benign marker\'"'],
                   "request": {"method": "GET", "uri": "/", "headers": {}}}
@@ -172,14 +185,15 @@ class RunnerTests(unittest.TestCase):
                                         text=True, capture_output=True)
             self.assertEqual(result.returncode, 0, result.stderr)
             row = json.loads(result.stdout.splitlines()[0])
-            self.assertEqual(row["status"], "observed")
+            expected_assertion = {"benign marker": "matched", "never present": "mismatch", "": "matched"}[expression]
+            self.assertEqual(row["status"], "failure" if expected_assertion == "mismatch" else "observed")
             raw = base64.b64decode(row["observation"]["server_log_raw_base64"])
             self.assertIn(b"benign marker", raw)
-            self.assertEqual(row["expected_assertions"]["error_log"]["assertion"],
-                             "unavailable_evidence")
+            self.assertEqual(row["assertions"]["error_log"]["assertion"], expected_assertion)
             summary = json.loads(result.stdout.splitlines()[-1])["summary"]
             self.assertEqual((summary["cases"], summary["observed"], summary["failures"],
-                              summary["unhandled"]), (1, 1, 0, 0))
+                              summary["unhandled"]), (1, int(expected_assertion != "mismatch"),
+                                                       int(expected_assertion == "mismatch"), 0))
             self.assertEqual(sum(summary["categories"].values()), summary["cases"])
 
     def test_redirect_url_missing_stage_evidence_is_not_negative(self):
@@ -204,12 +218,12 @@ class RunnerTests(unittest.TestCase):
         self.assertEqual(observed["status"], "observed")
         debug_bytes = base64.b64decode(observed["observation"]["debug_log_raw_base64"])
         self.assertIn(b"Executing operator", debug_bytes)
-        self.assertEqual(observed["expected_assertions"]["debug_log"]["assertion"], "unavailable_evidence")
+        self.assertEqual(observed["assertions"]["debug_log"]["assertion"], "matched")
         self.assertEqual(observed["assertions"]["redirect_url"],
                          {"expected": "", "actual": "", "assertion": "matched"})
         self.assertEqual(rows[-1]["summary"]["observed"], 1)
 
-    def test_debug_log_negative_regex_remains_missing_evidence(self):
+    def test_debug_log_negative_regex_is_a_predicate_mismatch(self):
         record = {"title": "debug log negative KAT", "rules": ["SecRuleEngine On",
                   'SecRule REQUEST_URI "@streq /" "id:987653,phase:1,pass"'],
                   "request": {"method": "GET", "uri": "/", "headers": {}},
@@ -217,8 +231,8 @@ class RunnerTests(unittest.TestCase):
         result = self.run_batch_record(record)
         self.assertEqual(result.returncode, 0, result.stderr)
         rows = [json.loads(line) for line in result.stdout.splitlines()]
-        self.assertEqual(rows[0]["status"], "observed")
-        self.assertEqual(rows[0]["expected_assertions"]["debug_log"]["assertion"], "unavailable_evidence")
+        self.assertEqual(rows[0]["status"], "failure")
+        self.assertEqual(rows[0]["assertions"]["debug_log"]["assertion"], "mismatch")
 
     def test_redirect_url_positive_and_negative_known_answers(self):
         base = {"title": "benign redirect URL predicate", "rules": ["SecRuleEngine On",

@@ -3,7 +3,9 @@
 //! These tests deliberately exercise syntax only; they do not claim that the
 //! engine executes or semantically lowers these rules.
 
-use modsec::{action_list, lexer, source_map::SourceMap, statement, target_list};
+use modsec::{
+    action_list, lexer, phrase::PhraseMatcher, source_map::SourceMap, statement, target_list,
+};
 use std::path::Path;
 
 const CRS: &str = "/opt/owasp-crs-4.31.0";
@@ -227,4 +229,73 @@ fn reports_full_pinned_crs_syntax_coverage() {
         rejected.is_empty(),
         "unexpected syntax rejections: {rejected:?}"
     );
+}
+
+/// Compile actual pinned CRS phrase operators through the generated statement
+/// parser and the phrase matcher, resolving data paths from each rule file.
+#[test]
+#[ignore = "requires /opt/owasp-crs-4.31.0; run cargo test -p modsec --test crs_startup_syntax -- --ignored --nocapture"]
+fn compiles_pinned_crs_phrase_sources_with_rule_file_context() {
+    let root = Path::new(CRS);
+    let mut files: Vec<_> = std::fs::read_dir(root.join("rules"))
+        .unwrap()
+        .map(|entry| entry.unwrap().path())
+        .filter(|path| path.extension().is_some_and(|ext| ext == "conf"))
+        .collect();
+    files.sort();
+    let mut operators = 0usize;
+    let mut inline_operators = 0usize;
+    let mut total_patterns = 0usize;
+    let mut unique_data_files = std::collections::BTreeSet::new();
+    for path in &files {
+        let text = std::fs::read_to_string(path).unwrap();
+        let map = SourceMap::new(&text);
+        for logical in map.logical_lines() {
+            let line = logical.text().trim();
+            if !line.starts_with("SecRule ") {
+                continue;
+            }
+            let Ok(rule) = statement::parse(line) else {
+                continue;
+            };
+            let quoted = rule.operator;
+            let Some(inner) = quoted.strip_prefix('"').and_then(|s| s.strip_suffix('"')) else {
+                continue;
+            };
+            // Negation is a SecRule operator prefix, not a different phrase
+            // source. Count and compile the underlying source for both forms.
+            let inner = inner.strip_prefix('!').unwrap_or(inner);
+            if let Some(operand) = inner.strip_prefix("@pm ") {
+                let matcher = PhraseMatcher::compile(operand)
+                    .unwrap_or_else(|error| panic!("{}: {operand}: {error}", path.display()));
+                assert!(matcher.is_match(operand.as_bytes()));
+                inline_operators += 1;
+                continue;
+            }
+            let Some(operand) = inner
+                .strip_prefix("@pmFromFile ")
+                .or_else(|| inner.strip_prefix("@pmf "))
+            else {
+                continue;
+            };
+            let operand = operand.trim();
+            let matcher = PhraseMatcher::from_file_relative_to(operand, path)
+                .unwrap_or_else(|error| panic!("{}: {operand}: {error}", path.display()));
+            assert!(!matcher.is_empty());
+            total_patterns += matcher.len();
+            unique_data_files.insert(path.parent().unwrap().join(operand));
+            operators += 1;
+        }
+    }
+    eprintln!(
+        "Pinned CRS phrase conformance: rules={} inline_operators={} file_operators={} data_files={} patterns_compiled={}",
+        files.len(),
+        inline_operators,
+        operators,
+        unique_data_files.len(),
+        total_patterns
+    );
+    assert!(operators > 0);
+    assert!(inline_operators > 0);
+    assert!(total_patterns >= operators);
 }
