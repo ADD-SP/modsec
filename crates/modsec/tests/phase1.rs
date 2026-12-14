@@ -56,7 +56,7 @@ fn unimplemented_transformation_is_an_explicit_load_error() {
 }
 
 #[test]
-fn negated_regex_aggregates_repeated_request_header_candidates() {
+fn negated_regex_matches_each_repeated_request_header_candidate() {
     let rules = Engine
         .load(concat!(
             "SecRuleEngine On\n",
@@ -74,6 +74,20 @@ fn negated_regex_aggregates_repeated_request_header_candidates() {
         },
     ];
     let mut tx = rules.transaction(Request::with_uri(b"GET", b"/").with_headers(&headers));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.tx_get("expected").unwrap(), Some(b"1".as_slice()));
+
+    let all_positive = [
+        Header {
+            name: b"X-Probe",
+            value: b"hit",
+        },
+        Header {
+            name: b"X-Probe",
+            value: b"hit again",
+        },
+    ];
+    let mut tx = rules.transaction(Request::with_uri(b"GET", b"/").with_headers(&all_positive));
     assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
     assert_eq!(tx.tx_get("expected").unwrap(), None);
 

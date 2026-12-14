@@ -105,6 +105,21 @@ fn negated_collection_operators_match_any_nonmatching_candidate() {
             },
             "all present candidates satisfy {operator}"
         );
+        let all_hit = [
+            Header {
+                name: b"X",
+                value: b"foo",
+            },
+            Header {
+                name: b"X",
+                value: b"food",
+            },
+        ];
+        assert_eq!(
+            run(&rule, Request::new("GET").with_headers(&all_hit)),
+            Outcome::Continue,
+            "no candidate satisfies {operator} when every value matches positively"
+        );
         assert_eq!(
             run(&rule, Request::new("GET")),
             Outcome::Continue,

@@ -57,7 +57,6 @@ pub(super) fn request_headers(
             } => {
                 let mut matched_context = None;
                 let mut any = false;
-                let mut positive_match = false;
                 let mut has_candidate = false;
                 for selector in selectors {
                     if let Some(values) =
@@ -97,18 +96,12 @@ pub(super) fn request_headers(
                                     matched
                                 }
                             };
-                            positive_match |= matched;
                             if matched && matched_context.is_none() {
                                 matched_context =
                                     Some((candidate.to_vec(), selector.as_bytes().to_vec()));
                             }
-                            // Negated regex evaluates the whole collection: every
-                            // candidate must fail the positive expression.
-                            if matches!(operator, MethodOperator::Regex { negated: true, .. }) {
-                                continue;
-                            }
-                            // Phrase matching also negates after collection reduction;
-                            // other operators negate each candidate before OR reduction.
+                            // ModSecurity applies regex negation to each candidate
+                            // before reducing a collection with OR.
                             if !matches!(operator, MethodOperator::Phrase(_)) {
                                 any |= crate::operators::negate(matched, *negated);
                             } else {
@@ -117,9 +110,7 @@ pub(super) fn request_headers(
                         }
                     }
                 }
-                let yes = if matches!(operator, MethodOperator::Regex { negated: true, .. }) {
-                    has_candidate && !positive_match
-                } else if matches!(operator, MethodOperator::Phrase(_)) {
+                let yes = if matches!(operator, MethodOperator::Phrase(_)) {
                     crate::operators::negate(any, *negated)
                 } else if matches!(operator, MethodOperator::UnconditionalMatch) && !has_candidate {
                     false
