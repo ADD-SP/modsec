@@ -1,0 +1,491 @@
+//! Local ordered rule-file loading and relative include expansion.
+use std::{
+    error::Error,
+    fmt, fs,
+    path::{Path, PathBuf},
+};
+
+/// Failure to read or expand a local rule source.
+#[derive(Debug)]
+pub enum SourceError {
+    /// An operating-system file error, including the path that failed.
+    Io {
+        path: PathBuf,
+        source: std::io::Error,
+    },
+    /// An include cycle was encountered.
+    IncludeCycle(PathBuf),
+    /// The inline rule syntax could not be loaded.
+    Rule(super::LoadError),
+    /// A rule syntax error associated with its originating included file.
+    RuleAt {
+        path: PathBuf,
+        source: super::LoadError,
+    },
+}
+
+impl fmt::Display for SourceError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::Io { path, source } => write!(f, "{}: {source}", path.display()),
+            Self::IncludeCycle(path) => write!(f, "include cycle at {}", path.display()),
+            Self::Rule(error) => error.fmt(f),
+            Self::RuleAt { path, source } => write!(f, "{}: {source}", path.display()),
+        }
+    }
+}
+
+impl Error for SourceError {
+    fn source(&self) -> Option<&(dyn Error + 'static)> {
+        match self {
+            Self::Io { source, .. } => Some(source),
+            Self::Rule(error) => Some(error),
+            Self::RuleAt { source, .. } => Some(source),
+            Self::IncludeCycle(_) => None,
+        }
+    }
+}
+
+/// One expanded source line and the file/line it originated from.
+#[derive(Debug, Clone)]
+pub(super) struct SourceLine {
+    pub(super) text: String,
+    pub(super) path: PathBuf,
+    pub(super) line: usize,
+}
+
+pub(super) fn load(path: &Path) -> Result<Vec<SourceLine>, SourceError> {
+    let mut stack = Vec::new();
+    let mut output = Vec::new();
+    expand(path, &mut stack, &mut output)?;
+    Ok(output)
+}
+
+fn expand(
+    path: &Path,
+    stack: &mut Vec<PathBuf>,
+    output: &mut Vec<SourceLine>,
+) -> Result<(), SourceError> {
+    let canonical = fs::canonicalize(path).map_err(|source| SourceError::Io {
+        path: path.to_owned(),
+        source,
+    })?;
+    if stack.contains(&canonical) {
+        return Err(SourceError::IncludeCycle(canonical));
+    }
+    let text = fs::read_to_string(&canonical).map_err(|source| SourceError::Io {
+        path: canonical.clone(),
+        source,
+    })?;
+    stack.push(canonical.clone());
+    for (index, line) in text.lines().enumerate() {
+        let trimmed = line.trim();
+        if trimmed == "Include"
+            || trimmed.starts_with("Include ")
+            || trimmed.starts_with("Include\t")
+        {
+            // Keep one expanded-source line for the directive so parser line
+            // numbers continue to index the source-origin table.
+            output.push(SourceLine {
+                text: String::new(),
+                path: canonical.clone(),
+                line: index + 1,
+            });
+            let tokens = super::lexer::lex(line).ok();
+            let include = tokens.as_ref().and_then(|tokens| {
+                let borrowed: Vec<_> = tokens.iter().collect();
+                super::sec_lang::include_line(&borrowed).ok()
+            });
+            let Some(include) = include.map(|value| value.trim_matches('"')) else {
+                stack.pop();
+                return Err(SourceError::RuleAt {
+                    path: canonical.clone(),
+                    source: super::LoadError::new(index + 1, "invalid Include directive syntax"),
+                });
+            };
+            if include.is_empty()
+                || include.contains('[')
+                || include.contains(']')
+                || include.contains('{')
+                || include.contains('}')
+            {
+                stack.pop();
+                return Err(SourceError::RuleAt {
+                    path: canonical.clone(),
+                    source: super::LoadError::new(
+                        index + 1,
+                        "Include supports local paths and filename * or ? only (no classes, braces, or shell expansion)",
+                    ),
+                });
+            }
+            let base = canonical.parent().unwrap_or_else(|| Path::new("."));
+            if include.contains('*') || include.contains('?') {
+                let pattern = Path::new(include);
+                let name = pattern.file_name().and_then(|v| v.to_str()).unwrap_or("");
+                let parent = pattern
+                    .parent()
+                    .filter(|p| !p.as_os_str().is_empty())
+                    .unwrap_or(Path::new("."));
+                if name.is_empty() || parent.to_string_lossy().contains(['*', '?']) {
+                    stack.pop();
+                    return Err(SourceError::RuleAt {
+                        path: canonical.clone(),
+                        source: super::LoadError::new(
+                            index + 1,
+                            "wildcards are supported only in a single filename component",
+                        ),
+                    });
+                }
+                let dir = base.join(parent);
+                let mut matches = Vec::new();
+                let entries = fs::read_dir(&dir).map_err(|source| SourceError::Io {
+                    path: dir.clone(),
+                    source,
+                })?;
+                for entry in entries {
+                    let entry = entry.map_err(|source| SourceError::Io {
+                        path: dir.clone(),
+                        source,
+                    })?;
+                    let file = entry.file_name();
+                    if file.to_str().is_some_and(|candidate| {
+                        wildcard_match(name.as_bytes(), candidate.as_bytes())
+                    }) {
+                        matches.push(entry.path());
+                    }
+                }
+                matches.sort();
+                if matches.is_empty() {
+                    stack.pop();
+                    return Err(SourceError::RuleAt {
+                        path: canonical.clone(),
+                        source: super::LoadError::new(
+                            index + 1,
+                            "Include pattern matched no files",
+                        ),
+                    });
+                }
+                for target in matches {
+                    expand(&target, stack, output)?;
+                }
+            } else {
+                expand(&base.join(include), stack, output)?;
+            }
+        } else {
+            output.push(SourceLine {
+                text: line.to_owned(),
+                path: canonical.clone(),
+                line: index + 1,
+            });
+        }
+    }
+    stack.pop();
+    Ok(())
+}
+
+// Byte-oriented filename matcher: `?` matches one byte and `*` any sequence.
+fn wildcard_match(pattern: &[u8], text: &[u8]) -> bool {
+    let (mut p, mut t, mut star, mut retry) = (0, 0, None, 0);
+    while t < text.len() {
+        if p < pattern.len() && (pattern[p] == b'?' || pattern[p] == text[t]) {
+            p += 1;
+            t += 1;
+        } else if p < pattern.len() && pattern[p] == b'*' {
+            star = Some(p);
+            p += 1;
+            retry = t;
+        } else if let Some(s) = star {
+            retry += 1;
+            t = retry;
+            p = s + 1;
+        } else {
+            return false;
+        }
+    }
+    while p < pattern.len() && pattern[p] == b'*' {
+        p += 1;
+    }
+    p == pattern.len()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::time::{SystemTime, UNIX_EPOCH};
+
+    fn directory() -> PathBuf {
+        let nonce = SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .map_or(0, |duration| duration.as_nanos());
+        std::env::temp_dir().join(format!("modsec-sources-{}-{nonce}", std::process::id()))
+    }
+
+    #[test]
+    fn expands_relative_include_at_its_position() {
+        let dir = directory();
+        fs::create_dir_all(dir.join("nested")).unwrap();
+        fs::write(
+            dir.join("main.conf"),
+            "SecRuleEngine On\nInclude nested/rules.conf\n",
+        )
+        .unwrap();
+        fs::write(
+            dir.join("nested/rules.conf"),
+            "SecRule REQUEST_METHOD \"@streq POST\" \"id:9,phase:1,deny\"\n",
+        )
+        .unwrap();
+        let rules = super::super::Engine
+            .load_file(dir.join("main.conf"))
+            .unwrap();
+        let mut tx = rules.transaction(super::super::Request::new("POST"));
+        assert_eq!(
+            tx.process_request_headers().unwrap(),
+            super::super::Outcome::Deny {
+                status: 403,
+                rule_id: 9
+            }
+        );
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn public_load_file_executes_relative_absolute_and_digit_paths() {
+        let dir = directory();
+        fs::create_dir_all(dir.join("sub")).unwrap();
+        fs::write(
+            dir.join("rules.conf"),
+            "SecRuleEngine On\nInclude ./sub/child.conf\n",
+        )
+        .unwrap();
+        fs::write(
+            dir.join("sub/child.conf"),
+            "SecRule REQUEST_METHOD \"@streq POST\" \"id:31,phase:1,deny,status:409\"\n",
+        )
+        .unwrap();
+        let rules = super::super::Engine
+            .load_file(dir.join("rules.conf"))
+            .unwrap();
+        let mut tx = rules.transaction(super::super::Request::new("POST"));
+        assert_eq!(
+            tx.process_request_headers().unwrap(),
+            super::super::Outcome::Deny {
+                status: 409,
+                rule_id: 31
+            }
+        );
+
+        fs::write(dir.join("sub/cycle.conf"), "Include ../sub/cycle.conf\n").unwrap();
+        assert!(matches!(
+            super::super::Engine.load_file(dir.join("sub/cycle.conf")),
+            Err(SourceError::IncludeCycle(_))
+        ));
+        fs::write(dir.join("rules.conf"), "Include 123.conf\n").unwrap();
+        fs::write(dir.join("123.conf"), "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq POST\" \"id:32,phase:1,deny,status:410\"\n").unwrap();
+        let rules = super::super::Engine
+            .load_file(dir.join("rules.conf"))
+            .unwrap();
+        let mut tx = rules.transaction(super::super::Request::new("POST"));
+        assert_eq!(
+            tx.process_request_headers().unwrap(),
+            super::super::Outcome::Deny {
+                status: 410,
+                rule_id: 32
+            }
+        );
+        fs::write(
+            dir.join("rules.conf"),
+            format!("Include {}\n", dir.join("123.conf").display()),
+        )
+        .unwrap();
+        fs::write(dir.join("123.conf"), "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq POST\" \"id:33,phase:1,deny,status:411\"\n").unwrap();
+        let rules = super::super::Engine
+            .load_file(dir.join("rules.conf"))
+            .unwrap();
+        let mut tx = rules.transaction(super::super::Request::new("POST"));
+        assert_eq!(
+            tx.process_request_headers().unwrap(),
+            super::super::Outcome::Deny {
+                status: 411,
+                rule_id: 33
+            }
+        );
+        fs::write(dir.join("with space.conf"), "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq POST\" \"id:34,phase:1,deny,status:412\"\n").unwrap();
+        fs::write(dir.join("rules.conf"), "Include \"with space.conf\"\n").unwrap();
+        let rules = super::super::Engine
+            .load_file(dir.join("rules.conf"))
+            .unwrap();
+        let mut tx = rules.transaction(super::super::Request::new("POST"));
+        assert_eq!(
+            tx.process_request_headers().unwrap(),
+            super::super::Outcome::Deny {
+                status: 412,
+                rule_id: 34
+            }
+        );
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn unsupported_include_prefix_is_not_treated_as_include() {
+        let dir = directory();
+        fs::create_dir_all(&dir).unwrap();
+        fs::write(
+            dir.join("rules.conf"),
+            "SecRuleEngine On\nIncludeFoo value\n",
+        )
+        .unwrap();
+        assert!(
+            matches!(super::super::Engine.load_file(dir.join("rules.conf")), Err(SourceError::RuleAt { source, .. }) if source.line() == 2)
+        );
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn reports_missing_files_and_cycles() {
+        let dir = directory();
+        fs::create_dir_all(&dir).unwrap();
+        fs::write(dir.join("a.conf"), "Include b.conf\n").unwrap();
+        fs::write(dir.join("b.conf"), "Include a.conf\n").unwrap();
+        assert!(matches!(
+            load(&dir.join("a.conf")),
+            Err(SourceError::IncludeCycle(_))
+        ));
+        assert!(matches!(
+            load(&dir.join("absent.conf")),
+            Err(SourceError::Io { .. })
+        ));
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn nested_expansion_retains_each_origin_and_line() {
+        let dir = directory();
+        fs::create_dir_all(dir.join("a")).unwrap();
+        fs::write(dir.join("main.conf"), "# root\nInclude a/child.conf\n").unwrap();
+        fs::write(
+            dir.join("a/child.conf"),
+            "SecRuleEngine On\nInclude grand.conf\n",
+        )
+        .unwrap();
+        fs::write(
+            dir.join("a/grand.conf"),
+            "SecRule REQUEST_METHOD \"@streq POST\" \"id:1,phase:1,deny\"\n",
+        )
+        .unwrap();
+        let got = load(&dir.join("main.conf")).unwrap();
+        assert_eq!(
+            got[2].path,
+            fs::canonicalize(dir.join("a/child.conf")).unwrap()
+        );
+        assert_eq!(got[2].line, 1);
+        assert_eq!(
+            got[4].path,
+            fs::canonicalize(dir.join("a/grand.conf")).unwrap()
+        );
+        assert_eq!(got[2].line, 1);
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn malformed_nested_include_reports_its_origin_and_line() {
+        let dir = directory();
+        fs::create_dir_all(dir.join("nested")).unwrap();
+        fs::write(dir.join("main.conf"), "Include nested/child.conf\n").unwrap();
+        fs::write(dir.join("nested/child.conf"), "# comment\nInclude *.conf\n").unwrap();
+
+        assert!(matches!(
+            load(&dir.join("main.conf")),
+            Err(SourceError::RuleAt { path, source })
+                if path.ends_with("nested/child.conf") && source.line() == 2
+        ));
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn expands_local_filename_globs_in_sorted_order() {
+        let dir = directory();
+        fs::create_dir_all(&dir).unwrap();
+        fs::write(dir.join("main.conf"), "Include rule?.conf\n").unwrap();
+        fs::write(dir.join("ruleb.conf"), "SecRuleEngine On\n").unwrap();
+        fs::write(dir.join("rulea.conf"), "SecRuleEngine Off\n").unwrap();
+        let lines = load(&dir.join("main.conf")).unwrap();
+        assert_eq!(
+            lines
+                .iter()
+                .map(|line| line.text.as_str())
+                .collect::<Vec<_>>(),
+            ["", "SecRuleEngine Off", "SecRuleEngine On"]
+        );
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn unmatched_glob_and_shell_forms_fail_at_include_source() {
+        let dir = directory();
+        fs::create_dir_all(&dir).unwrap();
+        fs::write(dir.join("main.conf"), "Include missing*.conf\n").unwrap();
+        assert!(
+            matches!(load(&dir.join("main.conf")), Err(SourceError::RuleAt { source, .. }) if source.line() == 1)
+        );
+        fs::write(dir.join("main.conf"), "Include $(touch nope)\n").unwrap();
+        assert!(load(&dir.join("main.conf")).is_err());
+        assert!(!dir.join("nope").exists());
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn nested_rule_errors_report_included_file_line() {
+        let dir = directory();
+        fs::create_dir_all(&dir).unwrap();
+        fs::write(
+            dir.join("main.conf"),
+            "SecRuleEngine On\nInclude child.conf\n",
+        )
+        .unwrap();
+        fs::write(dir.join("child.conf"), "# comment\nBadDirective\n").unwrap();
+        assert!(matches!(
+            super::super::Engine.load_file(dir.join("main.conf")),
+            Err(SourceError::RuleAt { path, source }) if path.ends_with("child.conf") && source.line() == 2
+        ));
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn public_errors_after_include_keep_parent_and_child_physical_locations() {
+        let dir = directory();
+        fs::create_dir_all(&dir).unwrap();
+        fs::write(
+            dir.join("main.conf"),
+            "Include child.conf\n\nBadDirective\n",
+        )
+        .unwrap();
+        fs::write(dir.join("child.conf"), "# first\n\nBadDirective\n").unwrap();
+        assert!(matches!(
+            super::super::Engine.load_file(dir.join("main.conf")),
+            Err(SourceError::RuleAt { path, source }) if path.ends_with("child.conf") && source.line() == 3
+        ));
+        fs::write(dir.join("main.conf"), "Include child.conf\nBadDirective\n").unwrap();
+        fs::write(dir.join("child.conf"), "SecRuleEngine On\n").unwrap();
+        assert!(matches!(
+            super::super::Engine.load_file(dir.join("main.conf")),
+            Err(SourceError::RuleAt { path, source }) if path.ends_with("main.conf") && source.line() == 2
+        ));
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn continuation_error_maps_to_original_physical_line() {
+        let dir = directory();
+        fs::create_dir_all(&dir).unwrap();
+        fs::write(
+            dir.join("main.conf"),
+            "SecRuleEngine On\n\\\nBadDirective\n",
+        )
+        .unwrap();
+        assert!(matches!(
+            super::super::Engine.load_file(dir.join("main.conf")),
+            Err(SourceError::RuleAt { path, source }) if path.ends_with("main.conf") && source.line() == 2
+        ));
+        fs::remove_dir_all(dir).unwrap();
+    }
+}
