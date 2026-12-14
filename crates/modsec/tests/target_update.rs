@@ -52,3 +52,11 @@ fn target_update_rejects_unsupported_variable_families() {
         .unwrap_err();
     assert!(err.to_string().contains("unsupported variable"));
 }
+
+#[test]
+fn target_update_rejects_selectors_on_scalar_variables() {
+    let err = Engine
+        .load("SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq POST\" \"id:19006,phase:1,deny\"\nSecRuleUpdateTargetById 19006 \"REQUEST_METHOD:fruit\"\n")
+        .unwrap_err();
+    assert!(err.to_string().contains("unsupported variable"));
+}

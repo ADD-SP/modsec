@@ -165,7 +165,7 @@ pub(super) fn compile(
                     }
                     let family = target.variable.to_ascii_uppercase();
                     let selector = target.selector;
-                    let supported = matches!(
+                    let scalar_supported = matches!(
                         family.as_str(),
                         "REQUEST_METHOD"
                             | "RESPONSE_STATUS"
@@ -198,15 +198,16 @@ pub(super) fn compile(
                             | "ARGS_POST_NAMES"
                             | "ARGS_GET_COUNT"
                             | "ARGS_POST_COUNT"
-                    ) || (selector.is_some()
-                        && matches!(
-                            family.as_str(),
-                            "REQUEST_HEADERS"
-                                | "REQUEST_COOKIES"
-                                | "ARGS"
-                                | "ARGS_GET"
-                                | "ARGS_POST"
-                        ));
+                    );
+                    let collection = matches!(
+                        family.as_str(),
+                        "REQUEST_HEADERS" | "REQUEST_COOKIES" | "ARGS" | "ARGS_GET" | "ARGS_POST"
+                    );
+                    let supported = if selector.is_some() {
+                        collection
+                    } else {
+                        scalar_supported
+                    };
                     if !supported {
                         return Err(LoadError::new(
                             line,
