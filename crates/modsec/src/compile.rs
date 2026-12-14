@@ -1,6 +1,18 @@
 //! Semantic validation and lowering into the immutable executable rule IR.
 
 use crate::{LoadError, Rule};
+use crate::{operators::StringOperator, validation::ByteRange};
+
+#[derive(Debug, Clone)]
+pub(super) enum Condition { Streq(String), ValidateByteRange(ByteRange) }
+impl Condition {
+    pub(super) fn evaluate(&self, bytes: &[u8]) -> bool {
+        match self {
+            Self::Streq(value) => StringOperator::Streq.evaluate(bytes, value.as_bytes()),
+            Self::ValidateByteRange(range) => range.matches(bytes),
+        }
+    }
+}
 
 /// Syntax values emitted by the generated PEG frontend.
 pub(super) enum Statement {
@@ -38,9 +50,12 @@ pub(super) fn compile(
                 if variable != "REQUEST_METHOD" {
                     return Err(LoadError::new(line, "unsupported variable"));
                 }
-                let method = operator
-                    .strip_prefix("@streq ")
-                    .ok_or_else(|| LoadError::new(line, "unsupported operator"))?;
+                let condition = if let Some(method) = operator.strip_prefix("@streq ") {
+                    Condition::Streq(method.to_owned())
+                } else if let Some(parameter) = operator.strip_prefix("@validateByteRange ") {
+                    Condition::ValidateByteRange(ByteRange::parse(parameter.as_bytes())
+                        .map_err(|e| LoadError::new(line, format!("invalid byte range: {e}")))?)
+                } else { return Err(LoadError::new(line, "unsupported operator")); };
                 let (mut id, mut status, mut phase, mut deny) = (None, None, None, false);
                 for action in actions.split(',').map(str::trim) {
                     if let Some(v) = action.strip_prefix("id:") {
@@ -83,7 +98,7 @@ pub(super) fn compile(
                     return Err(LoadError::new(line, "status must be between 100 and 599"));
                 }
                 rules.push(Rule {
-                    method: method.to_owned(),
+                    condition,
                     id,
                     status,
                     phase,

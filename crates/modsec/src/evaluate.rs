@@ -9,7 +9,7 @@ pub(super) fn request_headers(enabled: bool, rules: &[Rule], method: &[u8]) -> O
     }
     rules
         .iter()
-        .find(|rule| rule.phase == 1 && method == rule.method.as_bytes())
+        .find(|rule| rule.phase == 1 && rule.condition.evaluate(method))
         .map_or(Outcome::Continue, |rule| Outcome::Deny {
             status: rule.status,
             rule_id: rule.id,
@@ -24,19 +24,19 @@ mod tests {
     fn source_order_and_decline_are_preserved() {
         let rules = [
             Rule {
-                method: "PUT".into(),
+                condition: super::super::compile::Condition::Streq("PUT".into()),
                 id: 1,
                 status: 401,
                 phase: 1,
             },
             Rule {
-                method: "POST".into(),
+                condition: super::super::compile::Condition::Streq("POST".into()),
                 id: 2,
                 status: 402,
                 phase: 1,
             },
             Rule {
-                method: "POST".into(),
+                condition: super::super::compile::Condition::Streq("POST".into()),
                 id: 3,
                 status: 403,
                 phase: 1,

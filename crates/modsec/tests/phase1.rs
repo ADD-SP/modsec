@@ -89,3 +89,24 @@ fn malformed_lexical_input_is_reported_at_its_line() {
     let error = Engine.load("SecRuleEngine On\nSecRule §\n").unwrap_err();
     assert_eq!(error.line(), 2);
 }
+
+#[test]
+fn validate_byte_range_runs_through_engine_and_method_field() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_METHOD \"@validateByteRange 65-90\" \"id:88,phase:1,deny,status:406\"\n",
+    )).unwrap();
+    let mut valid = rules.transaction(Request::with_uri(b"POST", b"/"));
+    assert_eq!(valid.process_request_headers(), Outcome::Continue);
+    let mut invalid = rules.transaction(Request::with_uri(b"PoST", b"/"));
+    assert_eq!(invalid.process_request_headers(), Outcome::Deny { status: 406, rule_id: 88 });
+}
+
+#[test]
+fn validate_byte_range_parameter_errors_are_typed_load_failures() {
+    let error = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_METHOD \"@validateByteRange 256\" \"id:89,phase:1,deny\"\n",
+    )).unwrap_err();
+    assert_eq!(error.line(), 2);
+}

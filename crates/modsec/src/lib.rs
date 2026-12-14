@@ -89,7 +89,7 @@ pub enum Outcome {
 
 #[derive(Debug, Clone)]
 struct Rule {
-    method: String,
+    condition: compile::Condition,
     id: u32,
     status: u16,
     phase: u8,
