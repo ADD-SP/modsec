@@ -80,6 +80,42 @@ fn phase_two_parses_and_exposes_urlencoded_body_per_transaction() {
 }
 
 #[test]
+fn compiled_body_selectors_match_only_in_body_phase_and_are_transaction_local() {
+    let rules = modsec::Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_BODY \"@contains fruit\" \"id:7110,phase:2,deny,status:418\"\n",
+            "SecRule REQUEST_BODY_LENGTH \"@eq 0\" \"id:7111,phase:2,deny,status:419\"\n",
+        ))
+        .unwrap();
+    let mut body = rules.transaction(Request::new("POST").with_request_body(b"fruit"));
+    assert_eq!(
+        body.process_request_headers().unwrap(),
+        modsec::Outcome::Continue
+    );
+    assert_eq!(
+        body.process_request_body().unwrap(),
+        modsec::Outcome::Deny {
+            status: 418,
+            rule_id: 7110
+        }
+    );
+    let mut empty = rules.transaction(Request::new("POST").with_request_body(b""));
+    assert_eq!(
+        empty.process_request_body().unwrap(),
+        modsec::Outcome::Deny {
+            status: 419,
+            rule_id: 7111
+        }
+    );
+    let mut absent = rules.transaction(Request::new("POST"));
+    assert_eq!(
+        absent.process_request_body().unwrap(),
+        modsec::Outcome::Continue
+    );
+}
+
+#[test]
 fn phase_one_ctl_selects_urlencoded_processor_for_later_phase_two_only() {
     let rules = modsec::Engine
         .load(concat!(
