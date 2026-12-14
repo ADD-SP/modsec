@@ -66,9 +66,7 @@ pub(super) fn request_headers(
                     Some(value) => match operator {
                         MethodOperator::String(op) => op.evaluate(value, &rhs),
                         MethodOperator::Numeric(op) => op.evaluate(value, &rhs),
-                        MethodOperator::Regex { regex, negated } => {
-                            crate::operators::negate(regex.is_match(value)?, *negated)
-                        }
+                        MethodOperator::Regex { regex, .. } => regex.is_match(value)?,
                     },
                 };
                 crate::operators::negate(matched, *negated)

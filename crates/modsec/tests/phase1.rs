@@ -641,6 +641,35 @@ fn static_regex_positive_negative_and_invalid() {
 }
 
 #[test]
+fn tx_regex_positive_negative_and_missing_values() {
+    let positive = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecAction \"id:30,phase:1,pass,nolog,setvar:TX.x=hit\"\n",
+            "SecRule TX:x \"@rx ^hit$\" \"id:31,phase:1,deny,status:431\"\n",
+        ))
+        .unwrap();
+    let mut tx = positive.transaction(Request::new("GET"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Deny { status: 431, rule_id: 31 });
+
+    let negative = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecAction \"id:32,phase:1,pass,nolog,setvar:TX.x=miss\"\n",
+            "SecRule TX:x \"!@rx ^hit$\" \"id:33,phase:1,deny,status:432\"\n",
+        ))
+        .unwrap();
+    let mut tx = negative.transaction(Request::new("GET"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Deny { status: 432, rule_id: 33 });
+
+    let missing = Engine
+        .load("SecRuleEngine On\nSecRule TX:missing \"!@rx ^hit$\" \"id:34,phase:1,deny,status:433\"\n")
+        .unwrap();
+    let mut tx = missing.transaction(Request::new("GET"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Deny { status: 433, rule_id: 34 });
+}
+
+#[test]
 fn regex_runtime_errors_are_typed_and_sticky() {
     let rules = Engine
         .load(concat!(
