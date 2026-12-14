@@ -159,6 +159,7 @@ struct Rule {
 pub struct RuleSet {
     enabled: bool,
     rules: Vec<Rule>,
+    collections: collections::CollectionStore,
 }
 impl RuleSet {
     /// Create an independent transaction borrowing the request.
@@ -178,7 +179,15 @@ impl RuleSet {
             processing_failed: false,
             state: state::TransactionState::default(),
             messages: Vec::new(),
+            collections: self.collections.clone(),
         }
+    }
+
+    /// Access persistent collection state owned by this ruleset instance.
+    /// Transactions created from cloned rulesets share this store; independently
+    /// loaded rulesets do not. Rule actions do not yet initialize collections.
+    pub fn collections(&self) -> &collections::CollectionStore {
+        &self.collections
     }
 }
 
@@ -256,7 +265,11 @@ impl Engine {
         }
 
         let (enabled, rules) = compile::compile(statements)?;
-        Ok(RuleSet { enabled, rules })
+        Ok(RuleSet {
+            enabled,
+            rules,
+            collections: collections::CollectionStore::default(),
+        })
     }
 }
 
@@ -272,6 +285,7 @@ pub struct Transaction<'s, 'r> {
     /// Mutable TX variables owned by this transaction, never shared by rulesets.
     state: state::TransactionState,
     messages: Vec<RuleMessage>,
+    collections: collections::CollectionStore,
 }
 /// A rule-associated message recorded by one transaction.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -283,7 +297,51 @@ pub struct RuleMessage {
     /// Optional `logdata` action argument.
     pub logdata: Option<String>,
 }
+
+#[cfg(test)]
+mod persistent_collection_integration_tests {
+    use super::{
+        Engine, Request,
+        collections::{Collection, CollectionStore},
+    };
+
+    #[test]
+    fn transactions_share_ruleset_store_but_not_other_rulesets_or_tx_state() {
+        let engine = Engine;
+        let rules = engine.load("SecRuleEngine On\n").unwrap();
+        let independent = engine.load("SecRuleEngine On\n").unwrap();
+        let first = rules.transaction(Request::new("GET"));
+        let second = rules.transaction(Request::new("POST"));
+        first
+            .collections()
+            .store(Collection::Ip, "192.0.2.10", b"seen".as_slice())
+            .unwrap();
+        assert_eq!(
+            second
+                .collections()
+                .get(Collection::Ip, "192.0.2.10")
+                .unwrap(),
+            Some(b"seen".to_vec())
+        );
+        assert_eq!(
+            independent
+                .collections()
+                .get(Collection::Ip, "192.0.2.10")
+                .unwrap(),
+            None
+        );
+        let separate = CollectionStore::default();
+        assert_eq!(separate.get(Collection::Ip, "192.0.2.10").unwrap(), None);
+    }
+}
+
 impl<'s, 'r> Transaction<'s, 'r> {
+    /// Access this transaction's shared persistent collection store.
+    /// The store is shared across transactions from this ruleset, but not
+    /// across separately loaded rulesets; TX variables remain transaction-local.
+    pub fn collections(&self) -> &collections::CollectionStore {
+        &self.collections
+    }
     /// Return the ordered rule-message records produced by this transaction.
     pub fn messages(&self) -> &[RuleMessage] {
         &self.messages
