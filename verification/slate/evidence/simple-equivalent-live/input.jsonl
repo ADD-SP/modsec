@@ -1,0 +1,1 @@
+{"v":1,"id":"simple-equivalent-header-body","rules":"SecRule REQUEST_URI \"@streq /\" \"id:1,phase:1,pass,setvar:tx:key=alpha,nolog\"","probes":["TX:key"],"transactions":[{"request_headers":[["X-A","1"],["X-A","2"]],"request_body":["a","b"]}]}

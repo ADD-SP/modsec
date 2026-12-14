@@ -1001,6 +1001,28 @@ mod tests {
     }
 
     #[test]
+    fn live_simple_batch_preserves_equal_outcome_and_marks_scope_incomplete() {
+        let evidence: Value =
+            serde_json::from_str(include_str!("../evidence/simple-equivalent-live/case.json"))
+                .unwrap();
+        assert_eq!(evidence["verdict"], "incomplete");
+        assert!(
+            !differs(&evidence["actual_raw"], &evidence["reference_raw"]),
+            "live public-API and candidate adapters should agree on this simple rule"
+        );
+        let input: Value = serde_json::from_str(include_str!(
+            "../evidence/simple-equivalent-live/input.jsonl"
+        ))
+        .unwrap();
+        assert_eq!(input["transactions"][0]["request_headers"][0][0], "X-A");
+        assert_eq!(input["transactions"][0]["request_headers"][1][1], "2");
+        assert_eq!(input["transactions"][0]["request_body"], json!(["a", "b"]));
+        assert_eq!(input["rules"], evidence["case"]["rules"]);
+        assert_eq!(input["transactions"], evidence["case"]["transactions"]);
+        assert_eq!(input["probes"], evidence["case"]["probes"]);
+    }
+
+    #[test]
     fn observed_probe_and_rejection_differences_are_not_downgraded() {
         let reference = json!({"load":"accept","reason":"","transactions":[{
             "returns":[1],"logs":[],"probes":[{"phase":"Uri","values":[

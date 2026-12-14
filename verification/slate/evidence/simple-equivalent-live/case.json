@@ -1,0 +1,521 @@
+{
+  "actual_normalized": {
+    "load": "accept",
+    "phase_schema": 2,
+    "reason": "",
+    "transactions": [
+      {
+        "audit": null,
+        "audit_error": "render_audit returned no audit record",
+        "intervention": null,
+        "logs": [],
+        "phases": [
+          {
+            "phase": "Connection",
+            "probes": [
+              {
+                "available": false,
+                "name": "TX:key",
+                "value": null
+              }
+            ],
+            "result": "ok"
+          },
+          {
+            "phase": "Uri",
+            "probes": [
+              {
+                "available": false,
+                "name": "TX:key",
+                "value": null
+              }
+            ],
+            "result": "ok"
+          },
+          {
+            "phase": "RequestHeaders",
+            "probes": [
+              {
+                "available": true,
+                "name": "TX:key",
+                "value": [
+                  97,
+                  108,
+                  112,
+                  104,
+                  97
+                ]
+              }
+            ],
+            "result": "ok"
+          },
+          {
+            "phase": "RequestBody",
+            "probes": [
+              {
+                "available": true,
+                "name": "TX:key",
+                "value": [
+                  97,
+                  108,
+                  112,
+                  104,
+                  97
+                ]
+              }
+            ],
+            "result": "ok"
+          },
+          {
+            "phase": "ResponseHeaders",
+            "probes": [
+              {
+                "available": true,
+                "name": "TX:key",
+                "value": [
+                  97,
+                  108,
+                  112,
+                  104,
+                  97
+                ]
+              }
+            ],
+            "result": "ok"
+          },
+          {
+            "phase": "ResponseBody",
+            "probes": [
+              {
+                "available": true,
+                "name": "TX:key",
+                "value": [
+                  97,
+                  108,
+                  112,
+                  104,
+                  97
+                ]
+              }
+            ],
+            "result": "ok"
+          },
+          {
+            "phase": "Logging",
+            "probes": [
+              {
+                "available": true,
+                "name": "TX:key",
+                "value": [
+                  97,
+                  108,
+                  112,
+                  104,
+                  97
+                ]
+              }
+            ],
+            "result": "ok"
+          }
+        ],
+        "status": null,
+        "tx": [
+          [
+            [
+              107,
+              101,
+              121
+            ],
+            [
+              97,
+              108,
+              112,
+              104,
+              97
+            ]
+          ]
+        ]
+      }
+    ]
+  },
+  "actual_raw": {
+    "load": "accept",
+    "phase_schema": 2,
+    "reason": "",
+    "transactions": [
+      {
+        "audit": null,
+        "audit_error": "render_audit returned no audit record",
+        "intervention": null,
+        "logs": [],
+        "phases": [
+          {
+            "phase": "Connection",
+            "probes": [
+              {
+                "available": false,
+                "name": "TX:key",
+                "value": null
+              }
+            ],
+            "result": "ok"
+          },
+          {
+            "phase": "Uri",
+            "probes": [
+              {
+                "available": false,
+                "name": "TX:key",
+                "value": null
+              }
+            ],
+            "result": "ok"
+          },
+          {
+            "phase": "RequestHeaders",
+            "probes": [
+              {
+                "available": true,
+                "name": "TX:key",
+                "value": [
+                  97,
+                  108,
+                  112,
+                  104,
+                  97
+                ]
+              }
+            ],
+            "result": "ok"
+          },
+          {
+            "phase": "RequestBody",
+            "probes": [
+              {
+                "available": true,
+                "name": "TX:key",
+                "value": [
+                  97,
+                  108,
+                  112,
+                  104,
+                  97
+                ]
+              }
+            ],
+            "result": "ok"
+          },
+          {
+            "phase": "ResponseHeaders",
+            "probes": [
+              {
+                "available": true,
+                "name": "TX:key",
+                "value": [
+                  97,
+                  108,
+                  112,
+                  104,
+                  97
+                ]
+              }
+            ],
+            "result": "ok"
+          },
+          {
+            "phase": "ResponseBody",
+            "probes": [
+              {
+                "available": true,
+                "name": "TX:key",
+                "value": [
+                  97,
+                  108,
+                  112,
+                  104,
+                  97
+                ]
+              }
+            ],
+            "result": "ok"
+          },
+          {
+            "phase": "Logging",
+            "probes": [
+              {
+                "available": true,
+                "name": "TX:key",
+                "value": [
+                  97,
+                  108,
+                  112,
+                  104,
+                  97
+                ]
+              }
+            ],
+            "result": "ok"
+          }
+        ],
+        "status": null,
+        "tx": [
+          [
+            [
+              107,
+              101,
+              121
+            ],
+            [
+              97,
+              108,
+              112,
+              104,
+              97
+            ]
+          ]
+        ]
+      }
+    ]
+  },
+  "case": {
+    "id": "simple",
+    "probes": [
+      "TX:key"
+    ],
+    "rules": "SecRule REQUEST_URI \"@streq /\" \"id:1,phase:1,pass,setvar:tx:key=alpha,nolog\"",
+    "transactions": [
+      {
+        "request_body": [
+          "a",
+          "b"
+        ],
+        "request_headers": [
+          [
+            "X-A",
+            "1"
+          ],
+          [
+            "X-A",
+            "2"
+          ]
+        ]
+      }
+    ],
+    "v": 1
+  },
+  "compared": [
+    "load",
+    "reason",
+    "per-phase outcomes",
+    "TX probes",
+    "rule/message logs",
+    "intervention",
+    "common audit metadata"
+  ],
+  "incomplete_reasons": [
+    "candidate bridge has no direct persistent-store snapshot; cross-transaction rule effects are observable only through subsequent transaction behavior",
+    "only common audit transaction metadata is projected; full headers, bodies, and all host-visible effects remain incomplete",
+    "candidate bridge cannot faithfully report every rule-loading rejection detail",
+    "candidate bridge has no mapping for the reference response protocol input"
+  ],
+  "protocol": 1,
+  "reference_normalized": {
+    "load": "accept",
+    "phase_schema": 2,
+    "reason": "",
+    "transactions": [
+      {
+        "audit": "{\"transaction\":{\"client_ip\":\"127.0.0.1\",\"client_port\":12345,\"host_ip\":\"127.0.0.1\",\"host_port\":80,\"is_interrupted\":false,\"request\":{\"hostname\":\"127.0.0.1\",\"http_version\":\"1.1\",\"method\":\"GET\",\"uri\":\"/\"},\"response\":{\"http_code\":200},\"server_id\":\"83098d9cc658a41e00d835b17534eaebf7f4aea1\",\"unique_id\":\"179721462744.20657\"}}",
+        "logs": [],
+        "phase_ids": [
+          "Connection",
+          "Uri",
+          "RequestHeaders",
+          "RequestBody",
+          "ResponseHeaders",
+          "ResponseBody",
+          "Logging"
+        ],
+        "probes": [
+          {
+            "phase": "Connection",
+            "values": [
+              {
+                "available": false,
+                "name": "TX:key"
+              }
+            ]
+          },
+          {
+            "phase": "Uri",
+            "values": [
+              {
+                "available": false,
+                "name": "TX:key"
+              }
+            ]
+          },
+          {
+            "phase": "RequestHeaders",
+            "values": [
+              {
+                "available": true,
+                "name": "TX:key",
+                "value": "alpha"
+              }
+            ]
+          },
+          {
+            "phase": "RequestBody",
+            "values": [
+              {
+                "available": true,
+                "name": "TX:key",
+                "value": "alpha"
+              }
+            ]
+          },
+          {
+            "phase": "ResponseHeaders",
+            "values": [
+              {
+                "available": true,
+                "name": "TX:key",
+                "value": "alpha"
+              }
+            ]
+          },
+          {
+            "phase": "ResponseBody",
+            "values": [
+              {
+                "available": true,
+                "name": "TX:key",
+                "value": "alpha"
+              }
+            ]
+          },
+          {
+            "phase": "Logging",
+            "values": [
+              {
+                "available": true,
+                "name": "TX:key",
+                "value": "alpha"
+              }
+            ]
+          }
+        ],
+        "returns": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      }
+    ]
+  },
+  "reference_raw": {
+    "load": "accept",
+    "phase_schema": 2,
+    "reason": "",
+    "transactions": [
+      {
+        "audit": "{\"transaction\":{\"client_ip\":\"127.0.0.1\",\"time_stamp\":\"Mon Dec 14 02:17:07 2026\",\"server_id\":\"83098d9cc658a41e00d835b17534eaebf7f4aea1\",\"client_port\":12345,\"host_ip\":\"127.0.0.1\",\"host_port\":80,\"unique_id\":\"179721462744.206565\",\"is_interrupted\":false,\"request\":{\"method\":\"GET\",\"http_version\":\"1.1\",\"hostname\":\"127.0.0.1\",\"uri\":\"/\"},\"response\":{\"http_code\":200}}}\n",
+        "logs": [],
+        "phase_ids": [
+          "Connection",
+          "Uri",
+          "RequestHeaders",
+          "RequestBody",
+          "ResponseHeaders",
+          "ResponseBody",
+          "Logging"
+        ],
+        "probes": [
+          {
+            "phase": "Connection",
+            "values": [
+              {
+                "available": false,
+                "name": "TX:key"
+              }
+            ]
+          },
+          {
+            "phase": "Uri",
+            "values": [
+              {
+                "available": false,
+                "name": "TX:key"
+              }
+            ]
+          },
+          {
+            "phase": "RequestHeaders",
+            "values": [
+              {
+                "available": true,
+                "name": "TX:key",
+                "value": "alpha"
+              }
+            ]
+          },
+          {
+            "phase": "RequestBody",
+            "values": [
+              {
+                "available": true,
+                "name": "TX:key",
+                "value": "alpha"
+              }
+            ]
+          },
+          {
+            "phase": "ResponseHeaders",
+            "values": [
+              {
+                "available": true,
+                "name": "TX:key",
+                "value": "alpha"
+              }
+            ]
+          },
+          {
+            "phase": "ResponseBody",
+            "values": [
+              {
+                "available": true,
+                "name": "TX:key",
+                "value": "alpha"
+              }
+            ]
+          },
+          {
+            "phase": "Logging",
+            "values": [
+              {
+                "available": true,
+                "name": "TX:key",
+                "value": "alpha"
+              }
+            ]
+          }
+        ],
+        "returns": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      }
+    ]
+  },
+  "verdict": "incomplete"
+}
