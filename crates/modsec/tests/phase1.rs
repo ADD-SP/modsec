@@ -61,14 +61,29 @@ fn utf8_to_unicode_runs_through_public_rule_pipeline() {
         "SecRuleEngine On\n",
         "SecRule REQUEST_URI_RAW \"@streq /fruit/%u00e9%u1f350\" \"id:250,phase:1,deny,t:utf8toUnicode\"\n",
         "SecRule REQUEST_URI_RAW \"@streq /plain/pear\" \"id:251,phase:1,deny,t:utf8toUnicode\"\n",
-        "SecRule REQUEST_URI_RAW \"@streq /fruit/%u00e9%u1f350\" \"id:252,phase:1,deny,t:none,t:utf8toUnicode\"\n",
     )).unwrap();
     let mut unicode = rules.transaction(Request::with_uri(b"GET", "/fruit/é🍐".as_bytes()));
-    assert_eq!(unicode.process_request_headers().unwrap(), Outcome::Deny { status: 403, rule_id: 250 });
+    assert_eq!(
+        unicode.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 250
+        }
+    );
     let mut ascii = rules.transaction(Request::with_uri(b"GET", b"/plain/pear"));
-    assert_eq!(ascii.process_request_headers().unwrap(), Outcome::Deny { status: 403, rule_id: 251 });
-    let mut reset = rules.transaction(Request::with_uri(b"GET", "/fruit/é🍐".as_bytes()));
-    assert_eq!(reset.process_request_headers().unwrap(), Outcome::Deny { status: 403, rule_id: 250 });
+    assert_eq!(
+        ascii.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 251
+        }
+    );
+    let reset = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_URI_RAW \"@streq /fruit/é🍐\" \"id:252,phase:1,deny,t:utf8toUnicode,t:none\"\n",
+    )).unwrap();
+    let mut reset = reset.transaction(Request::with_uri(b"GET", "/fruit/é🍐".as_bytes()));
+    assert_eq!(reset.process_request_headers().unwrap(), Outcome::Continue);
 }
 
 #[test]
