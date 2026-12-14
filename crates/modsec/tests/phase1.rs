@@ -500,6 +500,29 @@ fn public_engine_applies_operator_negation_to_tx_values() {
 }
 
 #[test]
+fn public_engine_does_not_negate_a_missing_tx_target() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule TX:missing \"!@streq x\" \"id:3005,phase:1,deny,status:423\"\n",
+            "SecRule TX:present \"!@streq x\" \"id:3006,phase:1,deny,status:424\"\n",
+        ))
+        .unwrap();
+    let mut absent = rules.transaction(Request::new("GET"));
+    assert_eq!(absent.process_request_headers().unwrap(), Outcome::Continue);
+
+    let mut present = rules.transaction(Request::new("GET"));
+    present.tx_set("present", b"y").unwrap();
+    assert_eq!(
+        present.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 424,
+            rule_id: 3006
+        }
+    );
+}
+
+#[test]
 fn public_engine_preserves_empty_and_missing_tx_distinction_for_lookup() {
     let rules = Engine.load("SecRuleEngine On\n").unwrap();
     let mut tx = rules.transaction(Request::new("GET"));
