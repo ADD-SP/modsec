@@ -715,7 +715,7 @@ SecRule IP:count "@streq 1" "id:900031,phase:1,deny,status:403"
     #[test]
     fn conditional_initcol_effect_is_visible_to_later_transaction_not_same_rule_chain() {
         let rules = Engine.load(r#"SecRuleEngine On
-SecRule REQUEST_METHOD "@streq POST" "id:91001,phase:1,initcol:ip=198.51.100.81,setvar:IP.marker=green,pass,nolog"
+SecRule REQUEST_METHOD "@streq POST" "id:91001,phase:1,initcol:ip=198.51.100.91,setvar:IP.marker=green,pass,nolog"
 SecRule IP:marker "@streq green" "id:91002,phase:1,deny,status:420,nolog"
 "#).unwrap();
 
@@ -724,7 +724,7 @@ SecRule IP:marker "@streq green" "id:91002,phase:1,deny,status:420,nolog"
 
         let mut writer = rules.transaction(Request::new("POST"));
         assert_eq!(writer.process_request_headers().unwrap(), super::Outcome::Continue);
-        assert_eq!(writer.ip_collection_key(), Some("198.51.100.81"));
+        assert_eq!(writer.ip_collection_key(), Some("198.51.100.91"));
         // Native POST absence alone cannot prove the IP reader evaluated:
         // its own predicate could be skipped or see a different collection
         // view. Keep this Rust result separate from the native observation;
@@ -757,12 +757,12 @@ SecRule REQUEST_METHOD "@streq POST" "id:91004,phase:1,deny,status:421,nolog"
     #[test]
     fn gap_0002_sec_rule_literal_initcol_historical_fixture_loads_and_runs() {
         let rules = Engine.load(r#"SecRuleEngine On
-SecRule REQUEST_METHOD "@streq POST" "id:73301,phase:1,initcol:ip=198.51.100.81,setvar:IP.marker=green,pass,nolog"
-SecRule IP:marker "@streq green" "id:73302,phase:1,initcol:ip=198.51.100.81,deny,status:420"
+SecRule REQUEST_METHOD "@streq POST" "id:73301,phase:1,initcol:ip=198.51.100.92,setvar:IP.marker=green,pass,nolog"
+SecRule IP:marker "@streq green" "id:73302,phase:1,initcol:ip=198.51.100.92,deny,status:420"
 "#).unwrap();
         let mut post = rules.transaction(Request::new("POST"));
         assert_eq!(post.process_request_headers().unwrap(), super::Outcome::Continue);
-        assert_eq!(post.ip_collection_key(), Some("198.51.100.81"));
+        assert_eq!(post.ip_collection_key(), Some("198.51.100.92"));
         let mut get = rules.transaction(Request::new("GET"));
         assert_eq!(
             get.process_request_headers().unwrap(),
