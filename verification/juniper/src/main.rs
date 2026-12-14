@@ -515,6 +515,18 @@ fn case(seed: u64, n: u64, mode: &str) -> String {
             ("SecDebugLogLevel", "0"),
             ("SecResponseBodyLimit", "131072"),
             ("SecResponseBodyLimitAction", "ProcessPartial"),
+            ("SecArgumentsLimit", "1000"),
+            ("SecRequestBodyJsonDepthLimit", "64"),
+            ("SecPcreMatchLimit", "100000"),
+            ("SecPcreMatchLimitRecursion", "1000"),
+            ("SecXmlExternalEntity", "Off"),
+            ("SecParseXmlIntoArgs", "OnlyArgs"),
+            ("SecArgumentSeparator", "&"),
+            ("SecCookieFormat", "0"),
+            ("SecStatusEngine", "Off"),
+            ("SecResponseBodyMimeType", "text/plain application/json"),
+            ("SecResponseBodyMimeTypesClear", ""),
+            ("SecCollectionTimeout", "600"),
         ];
         let (directive, value) = directives[rng.pick(directives.len())];
         rules.push_str(&format!("{directive} {value}\n"));
@@ -1092,6 +1104,18 @@ mod tests {
             "SecDebugLogLevel 0",
             "SecResponseBodyLimit 131072",
             "SecResponseBodyLimitAction ProcessPartial",
+            "SecArgumentsLimit 1000",
+            "SecRequestBodyJsonDepthLimit 64",
+            "SecPcreMatchLimit 100000",
+            "SecPcreMatchLimitRecursion 1000",
+            "SecXmlExternalEntity Off",
+            "SecParseXmlIntoArgs OnlyArgs",
+            "SecArgumentSeparator &",
+            "SecCookieFormat 0",
+            "SecStatusEngine Off",
+            "SecResponseBodyMimeType text/plain application/json",
+            "SecResponseBodyMimeTypesClear",
+            "SecCollectionTimeout 600",
         ];
         let mut reached = std::collections::BTreeSet::new();
         for index in 0..2_000 {
