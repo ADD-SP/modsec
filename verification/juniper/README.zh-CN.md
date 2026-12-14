@@ -30,13 +30,13 @@ Combination 模式的 query 字面量包含每个用例独立生成的 64 位种
 
 ## 开发
 
-在此目录运行 `cargo test --locked`、`cargo clippy --locked --all-targets -- -D warnings`、`cargo +nightly fmt --all -- --check`、`cargo llvm-cov --summary-only`、`cargo audit` 和 `cargo deny check advisories bans sources licenses`。当前工作区没有第三方 crate，因此没有需满足 336 小时发布时间要求的直接或传递依赖；`Cargo.lock` 仅包含工作区自身。最近检查：22 项测试通过，Clippy/fmt 通过，LLVM 行覆盖率 94.92%，audit 无问题，deny 的 advisories/bans/licenses/sources 检查通过。
+在此目录运行 `cargo test --locked`、`cargo clippy --locked --all-targets -- -D warnings`、`cargo +nightly fmt --all -- --check`、`cargo llvm-cov --summary-only`、`cargo audit` 和 `cargo deny check advisories bans sources licenses`。当前工作区没有第三方 crate，因此没有需满足 336 小时发布时间要求的直接或传递依赖；`Cargo.lock` 仅包含工作区自身。最近检查：23 项测试通过，Clippy/fmt 通过，LLVM 行覆盖率 95.21%，audit 无问题，deny 的 advisories/bans/licenses/sources 检查通过。
 
 最近一次有界官方加载器检查（未修改的已安装 v3.0.17，公开 `RulesSet::loadFromUri`，seed 20261213，每种模式 128 条）：grammar 128/128 接受，combination 128/128 接受，foundation 128/128 接受，mutation 96 接受/32 拒绝。拒绝的是畸形正则和未知动作分支；有效变异分支均成功加载。规则从单条生成的 v1 JSON 行中提取，并交给临时公开 API 加载循环。这只是有界加载证据，不代表执行或差异验证。`reference-smoke.cpp` 还确认了前文所述 foundation 用例的宿主干预结果。此处不声称所有生成规则或事务都已通过参考实现加载/效果检查。
 
 `reference-loader-check.cpp` 是公开 API 批量加载检查器，可检查接受/拒绝候选。使用 `g++ -std=c++17 -Wall -Wextra -Werror verification/juniper/reference-loader-check.cpp $(pkg-config --cflags --libs modsecurity) -o /tmp/juniper-reference-loader` 编译，然后将提取的规则文件作为参数传入；它输出逐文件结果和总计。seed 991737、512 条 mutation 样本在未修改的 ModSecurity 3.0.17 上得到 342 接受 / 170 拒绝。这只是有界加载证据，不证明每种变异或事务行为。
 
-从仓库根目录运行 `verification/juniper/reference-check.sh` 可复现 512 条语义配对 combination 加载样本、固定变异加载样本及两项 foundation 宿主效果断言。需要本地安装的 ModSecurity 3.0.17 开发包、`pkg-config`、C++17 编译器、Python 3 和 Cargo。脚本只在 `/tmp` 使用临时文件，不联网，仅使用合成事务。加载数量是特定版本/构建的冒烟预期，不是通用 API 保证。
+从仓库根目录运行 `verification/juniper/reference-check.sh` 可复现各 512 条 grammar 与语义配对 combination 加载样本、固定变异加载样本及两项 foundation 宿主效果断言。需要本地安装的 ModSecurity 3.0.17 开发包、`pkg-config`、C++17 编译器、Python 3 和 Cargo。脚本只在 `/tmp` 使用临时文件，不联网，仅使用合成事务。加载数量是特定版本/构建的冒烟预期，不是通用 API 保证。
 
 扩展 `op` 替代项和链式规则夹具派生后，使用新 seed 99123 生成 512 条 grammar 用例，并通过未修改的已安装 ModSecurity 3.0.17 公开 RulesSet API 全部加载成功（512/512）。该样本涉及当前采样的链形式，但不代表完整语法均可接受或事务行为等价。
 

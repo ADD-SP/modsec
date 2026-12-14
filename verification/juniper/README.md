@@ -41,8 +41,9 @@ bounded loader evidence only, not an assertion about every mutation or
 transaction behavior.
 
 Run `verification/juniper/reference-check.sh` from the repository root to
-reproduce a 512-case semantically paired combination loader sample, the pinned
-mutation loader sample, and two foundation host-effect assertions. It requires the locally installed
+reproduce 512-case grammar and semantically paired combination loader samples,
+the pinned mutation loader sample, and two foundation host-effect assertions.
+It requires the locally installed
 ModSecurity 3.0.17 development package, `pkg-config`, a C++17 compiler, Python 3,
 and Cargo. It uses temporary files under `/tmp`, no network, and synthetic
 transactions only. The mutation count is a version/build-specific smoke
@@ -54,7 +55,7 @@ Foundation growth was sampled with seed 123 and one million emitted cases. SHA-2
 
 ## Development
 
-Run `cargo test --locked`, `cargo clippy --locked --all-targets -- -D warnings`, `cargo +nightly fmt --all -- --check`, `cargo llvm-cov --summary-only`, `cargo audit`, and `cargo deny check advisories bans sources licenses` from this directory. The workspace currently has no third-party crates, so there are no direct/transitive crate versions requiring the 336-hour pubtime check; `Cargo.lock` contains only the workspace package. Latest local checks: 22 tests passed, Clippy/fmt passed, LLVM coverage 94.92% lines, audit clean, deny advisories/bans/licenses/sources clean.
+Run `cargo test --locked`, `cargo clippy --locked --all-targets -- -D warnings`, `cargo +nightly fmt --all -- --check`, `cargo llvm-cov --summary-only`, `cargo audit`, and `cargo deny check advisories bans sources licenses` from this directory. The workspace currently has no third-party crates, so there are no direct/transitive crate versions requiring the 336-hour pubtime check; `Cargo.lock` contains only the workspace package. Latest local checks: 23 tests passed, Clippy/fmt passed, LLVM coverage 95.21% lines, audit clean, deny advisories/bans/licenses/sources clean.
 
 Additional reference check on the current source: seed 7 foundation cases 0–3
 all loaded and completed a synthetic GET transaction through the unmodified

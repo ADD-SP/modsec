@@ -17,13 +17,15 @@ cargo run --quiet --manifest-path "$ROOT/Cargo.toml" -- \
     --seed 991737 --count 512 --mode mutation >"$TMP/mutation.jsonl"
 cargo run --quiet --manifest-path "$ROOT/Cargo.toml" -- \
     --seed 24301 --count 512 --mode combination >"$TMP/combination.jsonl"
+cargo run --quiet --manifest-path "$ROOT/Cargo.toml" -- \
+    --seed 62912 --count 512 --mode grammar >"$TMP/grammar.jsonl"
 python3 - "$TMP" <<'PY'
 import json
 import pathlib
 import sys
 
 directory = pathlib.Path(sys.argv[1])
-for profile in ("foundation", "mutation", "combination"):
+for profile in ("foundation", "mutation", "combination", "grammar"):
     for index, line in enumerate((directory / f"{profile}.jsonl").open()):
         case = json.loads(line)
         assert case["v"] == 1
@@ -48,5 +50,7 @@ cat "$TMP/mutation.summary"
 grep -qx 'accepted=342 rejected=170 total=512' "$TMP/mutation.summary"
 "$TMP/loader" "$TMP"/combination-*.rules >"$TMP/combination.tsv" 2>"$TMP/combination.summary"
 grep -qx 'accepted=512 rejected=0 total=512' "$TMP/combination.summary"
+"$TMP/loader" "$TMP"/grammar-*.rules >"$TMP/grammar.tsv" 2>"$TMP/grammar.summary"
+grep -qx 'accepted=512 rejected=0 total=512' "$TMP/grammar.summary"
 "$TMP/smoke" "$TMP/foundation-1.rules" 418 '/?x=hit&case=1' POST
 "$TMP/smoke" "$TMP/foundation-2.rules" 403 '/needle.txt?x=hit&case=2' POST
