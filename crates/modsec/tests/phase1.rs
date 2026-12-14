@@ -72,6 +72,45 @@ fn malformed_response_mime_list_is_rejected() {
 }
 
 #[test]
+fn response_mime_types_clear_removes_defaults_before_custom_types() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecResponseBodyAccess On\n",
+            "SecResponseBodyMimeTypesClear\n",
+            "SecResponseBodyMimeType application/json\n",
+            "SecRule RESPONSE_BODY \"@contains marker\" \"id:9002,phase:4,deny,status:403\"\n",
+        ))
+        .unwrap();
+    for (content_type, body, expected) in [
+        (
+            b"application/json".as_slice(),
+            b"marker".as_slice(),
+            Outcome::Deny {
+                status: 403,
+                rule_id: 9002,
+            },
+        ),
+        (
+            b"text/plain".as_slice(),
+            b"marker".as_slice(),
+            Outcome::Continue,
+        ),
+    ] {
+        let headers = [modsec::Header {
+            name: b"Content-Type",
+            value: content_type,
+        }];
+        let mut tx = rules.transaction(
+            Request::new("GET")
+                .with_response_headers(&headers)
+                .with_response_body(body),
+        );
+        assert_eq!(tx.process_response_body().unwrap(), expected);
+    }
+}
+
+#[test]
 fn multiple_rules_decline_then_match_in_source_order() {
     let rules = Engine
         .load(concat!(

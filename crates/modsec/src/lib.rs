@@ -49,6 +49,7 @@ peg::parser! {
         rule eol() = is(lexer::Token::Newline)*
         pub rule engine() = is(lexer::Token::SecRuleEngine) is(lexer::Token::Word) eol()
         pub rule response_body_access() = is(lexer::Token::SecResponseBodyAccess) is(lexer::Token::Word) eol()
+        pub rule response_body_mime_types_clear() = is(lexer::Token::SecResponseBodyMimeTypesClear) eol()
         rule mime_words() = [l if l.token == lexer::Token::Word || l.token == lexer::Token::Other] +
         pub rule response_body_mime_type() = is(lexer::Token::SecResponseBodyMimeType) (is(lexer::Token::Quoted) / mime_words()) eol()
         pub rule action_line() -> &'src str = is(lexer::Token::SecAction) a:quoted() eol() { a }
@@ -236,6 +237,14 @@ impl Engine {
                 continue;
             }
             let mime_type_tokens = lexer::lex(text).ok();
+            if let Some(tokens) = mime_type_tokens
+                .as_ref()
+                .map(|tokens| tokens.iter().collect::<Vec<_>>())
+                && sec_lang::response_body_mime_types_clear(&tokens).is_ok()
+            {
+                statements.push(compile::Statement::ResponseBodyMimeTypesClear);
+                continue;
+            }
             if let Some(tokens) = mime_type_tokens
                 .as_ref()
                 .map(|tokens| tokens.iter().collect::<Vec<_>>())

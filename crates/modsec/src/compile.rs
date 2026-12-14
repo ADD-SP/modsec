@@ -6,6 +6,7 @@ use crate::{
 
 /// Syntax values emitted by the generated PEG frontend.
 pub(super) enum Statement {
+    ResponseBodyMimeTypesClear,
     ResponseBodyAccess {
         value: String,
         line: usize,
@@ -45,6 +46,9 @@ pub(super) fn compile(
     let mut ids = std::collections::HashSet::new();
     for statement in statements {
         match statement {
+            Statement::ResponseBodyMimeTypesClear => {
+                response_body_mime_types.clear();
+            }
             Statement::ResponseBodyMimeType { value, line } => {
                 let value = value.trim_matches('"');
                 let parsed: Vec<String> =
