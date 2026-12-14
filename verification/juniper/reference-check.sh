@@ -44,6 +44,9 @@ g++ -std=c++17 -Wall -Wextra -Werror \
 g++ -std=c++17 -Wall -Wextra -Werror \
     "$ROOT/reference-smoke.cpp" $(pkg-config --cflags --libs modsecurity) \
     -o "$TMP/smoke"
+g++ -std=c++17 -Wall -Wextra -Werror \
+    "$ROOT/reference-batch.cpp" $(pkg-config --cflags --libs modsecurity yajl) \
+    -o "$TMP/batch"
 
 "$TMP/loader" "$TMP"/mutation-*.rules >"$TMP/mutation.tsv" 2>"$TMP/mutation.summary"
 cat "$TMP/mutation.summary"
@@ -70,5 +73,6 @@ PY
 grep -qx 'accepted=512 rejected=0 total=512' "$TMP/combination.summary"
 "$TMP/loader" "$TMP"/grammar-*.rules >"$TMP/grammar.tsv" 2>"$TMP/grammar.summary"
 grep -qx 'accepted=512 rejected=0 total=512' "$TMP/grammar.summary"
-"$TMP/smoke" "$TMP/foundation-1.rules" 418 '/?x=hit&case=1' POST
-"$TMP/smoke" "$TMP/foundation-2.rules" 403 '/needle.txt?x=hit&case=2' POST
+"$TMP/batch" "$TMP/combination.jsonl" >"$TMP/combination-observed.tsv"
+test "$(wc -l <"$TMP/combination-observed.tsv")" -eq 512
+grep -q 'load=accepted.*tx0=' "$TMP/combination-observed.tsv"
