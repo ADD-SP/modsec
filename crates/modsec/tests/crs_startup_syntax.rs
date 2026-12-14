@@ -30,7 +30,11 @@ fn public_loader_smoke_for_intact_setup_and_lexically_included_rules() {
     println!("scope: intact setup plus lexical rules/*.conf expansion");
     println!(
         "intact RESPONSE-980-CORRELATION.conf: {}",
-        if response_980.is_ok() { "loaded" } else { "rejected" }
+        if response_980.is_ok() {
+            "loaded"
+        } else {
+            "rejected"
+        }
     );
     match &result {
         Ok(_) => println!("result: loaded"),
