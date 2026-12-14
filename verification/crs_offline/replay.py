@@ -160,6 +160,11 @@ def replay(fixture: Path, rules: Path, runner: Path, test_id: str) -> dict:
     # optional server callback did not deliver. Preserve duplicates and order.
     observed_ids = {item["id"] for item in observed_ordered}
     failures = evaluate_log_ids(stage.predictions, observed_ids if observed_ordered or callback_state == "registered" else None)
+    if len(case.stages) > 1:
+        failures = []
+        for index, records in enumerate(stage_records):
+            ids = {record["id"] for record in records} if records is not None else None
+            failures.extend(f"stage {index + 1}: {failure}" for failure in evaluate_log_ids(case.stages[index].predictions, ids))
     status_assertion = evaluate_status(stage.predictions, None)
     supported_predicates = {"log", "status"}
     output = pred if isinstance(pred, dict) else {}
