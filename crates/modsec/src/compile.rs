@@ -185,14 +185,24 @@ pub(super) fn compile(
                         let value = argument.unwrap_or("");
                         if let Some(key) = value.strip_prefix("ip=") {
                             if key.is_empty() || key.contains('%') {
-                                return Err(LoadError::new(line, "initcol IP key must be a nonempty literal"));
+                                return Err(LoadError::new(
+                                    line,
+                                    "initcol IP key must be a nonempty literal",
+                                ));
                             }
-                            compiled.push(RuleAction::InitIp { key: key.to_owned() });
+                            compiled.push(RuleAction::InitIp {
+                                key: key.to_owned(),
+                            });
                         } else if let Some(key) = value.strip_prefix("global=") {
                             if key.is_empty() || key.contains('%') {
-                                return Err(LoadError::new(line, "initcol GLOBAL key must be a nonempty literal"));
+                                return Err(LoadError::new(
+                                    line,
+                                    "initcol GLOBAL key must be a nonempty literal",
+                                ));
                             }
-                            compiled.push(RuleAction::InitGlobal { key: key.to_owned() });
+                            compiled.push(RuleAction::InitGlobal {
+                                key: key.to_owned(),
+                            });
                         } else {
                             return Err(LoadError::new(
                                 line,
@@ -653,7 +663,10 @@ pub(super) fn compile(
                             |s| format!("{}:{s}", target.variable),
                         );
                         let family = target.variable.to_ascii_uppercase();
-                        let supported = matches!(
+                        let supported = family.strip_prefix("GLOBAL.").is_some_and(|name| {
+                            !name.is_empty()
+                                && name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_')
+                        }) || matches!(
                             family.as_str(),
                             "REQUEST_METHOD"
                                 | "RESPONSE_STATUS"

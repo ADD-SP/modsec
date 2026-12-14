@@ -1483,3 +1483,29 @@ fn tx_regex_setvar_runs_for_each_operator_matching_candidate_in_order() {
         }
     );
 }
+
+#[test]
+fn global_init_set_and_read_is_shared_across_transactions() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecAction \"id:9960,phase:1,initcol:global=fruit,pass,nolog\"\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:9962,phase:1,pass,nolog,setvar:GLOBAL.color=red\"\n",
+        "SecRule GLOBAL.color \"@streq red\" \"id:9961,phase:1,deny,status:418\"\n",
+    )).unwrap();
+    let mut first = rules.transaction(Request::new("POST"));
+    assert_eq!(
+        first.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 418,
+            rule_id: 9961
+        }
+    );
+    let mut second = rules.transaction(Request::new("GET"));
+    assert_eq!(
+        second.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 418,
+            rule_id: 9961
+        }
+    );
+}
