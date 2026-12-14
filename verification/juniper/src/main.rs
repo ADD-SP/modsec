@@ -481,7 +481,8 @@ fn case(seed: u64, n: u64, mode: &str) -> String {
             rules.push_str(&format!("{directive} {value}\n"));
         }
     }
-    let (var, op, tr, act): (String, &str, String, String) = match mode {
+    let mut combination_token = None;
+    let (var, op, tr, act): (String, String, String, String) = match mode {
         "combination" => {
             // Pair each target/operator with a value the synthetic transaction
             // below actually supplies. Remaining dimensions are independently
@@ -496,9 +497,16 @@ fn case(seed: u64, n: u64, mode: &str) -> String {
                 6 => ("REQUEST_BODY", "@contains needle"),
                 _ => ("REMOTE_ADDR", "@streq 127.0.0.1"),
             };
+            let op = if v == "ARGS_GET:x" {
+                let token = format!("token-{:016x}", rng.next());
+                combination_token = Some(token.clone());
+                format!("@contains {token}")
+            } else {
+                o.to_string()
+            };
             (
                 v.to_string(),
-                o,
+                op,
                 ["t:none", "t:lowercase", "t:trim"][rng.pick(3)].to_string(),
                 [
                     "pass,log",
@@ -517,7 +525,8 @@ fn case(seed: u64, n: u64, mode: &str) -> String {
                 "@contains hit",
                 "@rx ^/",
                 "@unconditionalMatch",
-            ][n as usize % 4],
+            ][n as usize % 4]
+                .to_string(),
             ["t:none", "t:lowercase", "t:trim,t:removeNulls", "t:none"][n as usize % 4].to_string(),
             [
                 "pass,log",
@@ -532,7 +541,10 @@ fn case(seed: u64, n: u64, mode: &str) -> String {
                 rng: &mut rng,
                 visits: Vec::new(),
             };
-            derivation.rule()
+            {
+                let (target, operator, transform, action) = derivation.rule();
+                (target, operator.to_string(), transform, action)
+            }
         }
         "mutation" => {
             // Derive a valid parent through the same grammar walker as grammar
@@ -551,34 +563,44 @@ fn case(seed: u64, n: u64, mode: &str) -> String {
                 // A runtime-string operator is parsed as regex by SecLang;
                 // use a syntactically recognized but invalid regex instead
                 // of assuming an unknown token is rejected.
-                0 => (v.to_string(), "@rx [", t, a),
-                1 => (v.to_string(), o, t, "invalidAction,pass".into()),
+                0 => (v.to_string(), "@rx [".into(), t, a),
+                1 => (v.to_string(), o.to_string(), t, "invalidAction,pass".into()),
                 // Valid mutations exercise nearby grammar forms as well as
                 // malformed-token rejection; retain a runnable host fixture.
                 2 => (
                     "REQUEST_METHOD|REQUEST_URI".to_string(),
-                    "!@streq POST",
+                    "!@streq POST".into(),
                     "t:lowercase".into(),
                     "setvar:tx.juniper=+2,pass".into(),
                 ),
                 3 => (
                     "ARGS:x".to_string(),
-                    "@rx ^hit$",
+                    "@rx ^hit$".into(),
                     "t:trim,t:removeNulls".into(),
                     "deny,status:406,log".into(),
                 ),
                 // Structural target-list edits exercise the real exclusion
                 // and count productions while retaining a runnable fixture.
-                4 => ("REQUEST_HEADERS|!REQUEST_HEADERS:Bad".into(), o, t, a),
-                5 => ("&REQUEST_HEADERS_NAMES".into(), o, t, a),
+                4 => (
+                    "REQUEST_HEADERS|!REQUEST_HEADERS:Bad".into(),
+                    o.to_string(),
+                    t,
+                    a,
+                ),
+                5 => ("&REQUEST_HEADERS_NAMES".into(), o.to_string(), t, a),
                 // Action-node mutations preserve required id/phase metadata.
-                6 => (v.to_string(), o, t, "setvar:tx.juniper=+3,log,pass".into()),
-                _ => (v.to_string(), o, "t:lowercase,t:trim".into(), a),
+                6 => (
+                    v.to_string(),
+                    o.to_string(),
+                    t,
+                    "setvar:tx.juniper=+3,log,pass".into(),
+                ),
+                _ => (v.to_string(), o.to_string(), "t:lowercase,t:trim".into(), a),
             }
         }
         _ => (
             vars[rng.pick(vars.len())].to_string(),
-            ops[rng.pick(ops.len())],
+            ops[rng.pick(ops.len())].to_string(),
             transforms[rng.pick(transforms.len())].to_string(),
             actions[rng.pick(actions.len())].to_string(),
         ),
@@ -703,7 +725,8 @@ fn case(seed: u64, n: u64, mode: &str) -> String {
                 .and_then(|(_, tail)| tail.split(['|', '"', '\'']).next())
                 .filter(|key| !key.is_empty())
                 .unwrap_or("x");
-            format!("{key}=hit&x=hit&case={n}")
+            let value = combination_token.as_deref().unwrap_or("hit");
+            format!("{key}={value}&x=hit&case={n}")
         } else {
             format!("x=hit&case={n}")
         };
@@ -1179,6 +1202,23 @@ mod tests {
             }
         }
         assert_eq!(seen.len(), 8);
+    }
+
+    #[test]
+    fn combination_random_literals_are_present_in_the_matching_host_input() {
+        let mut found = false;
+        for index in 0..2_000 {
+            let generated = case(0x5eed, index, "combination");
+            let Some((_, suffix)) = generated.split_once("@contains token-") else {
+                continue;
+            };
+            let token = suffix.split(['\\', '"']).next().unwrap_or_default();
+            assert!(!token.is_empty());
+            assert!(generated.contains(&format!("=token-{token}&")));
+            found = true;
+            break;
+        }
+        assert!(found, "ARGS_GET token combination was not sampled");
     }
 
     #[test]

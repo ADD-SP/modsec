@@ -10,6 +10,8 @@ cargo run --release -- --seed 17 --count 100 --mode mixed --offset 0
 
 覆盖维度包括请求变量、响应状态、标量与集合操作符、转换选择、阻断与非阻断动作、TX 算术/回读、语法拒绝，以及请求头/请求体/URI 输入。Combination 模式将八种目标/操作符组合约束为与合成方法、URI/query、请求头/cookie、请求体或客户端 IP 相匹配；转换限定为保持测试值可用的形式，动作限定为 pass/log、TX 更新和 deny/status。Grammar/mixed 配置仍更宽泛，可能包含不匹配的组合。随机性会改变有意义的规则选择和输入，而不只是标识符。ID 不透明，不能作为用例唯一性的证据。
 
+Combination 模式的 query 字面量包含每个用例独立生成的 64 位种子 token，并将同一 token 同时置入 `ARGS_GET:x` 操作符参数和匹配的 query 值。可执行测试验证规则/输入的对应关系，而不是把 ID 或无关夹具变化当作有效熵。
+
 语法模式的产生式依据是 v3.0.17 原版 `src/parser/seclang-parser.yy` 中 `expression: DIRECTIVE variables op actions`、`SecAction actions`、`variables_pre_process`、`variables_may_be_quoted`、`actions_may_quoted`，以及 `src/parser/seclang-scanner.ll` 的词法规则。派生 trace 会进入递归目标列表（普通/排除/计数成员）、变量、操作符、转换、递归动作序列和目标预处理选择。动作序列由零到两个非干预 `act` 节点和一个末尾 pass/deny 节点组成，保持有效顺序并组合出多种语义动作。转换列表同样由一到三个不重复的 `t` 节点构造，或单独选择 `t:none`，而非从固定序列表中选择。每 12 个 grammar 索引会从派生动作列表构造 `SecAction`；运行时字符串宏从 TX、MATCHED_VAR、REQUEST_METHOD 变量节点中派生，并一致用于操作符/消息字段。属性约束要求选择器或列表修饰符使用双引号；其他情况允许有效的不带引号目标。目标替代形式包括管道变量、排除和计数。终结符采样器包含 93 个已实现的扫描器变量拼写（包括 `REQBODY_*`），并排除 v3.0.17 解析器明确报告不支持的 `WEBSERVER_ERROR_LOG`。计数修饰符按属性仅用于集合变量；标量目标只允许普通或排除形式。字面量与正则字典选择器依据官方 `var -> VARIABLE_* DICT_ELEMENT | DICT_ELEMENT_REGEXP` 族派生；query/header/cookie 键会变化，正则选择器匹配合成主机输入中的键。生成的 query/header/cookie 输入包含全部候选值。转换按动作列表节点顺序输出。动作列表覆盖带引号的递归序列，以及已验证的不带引号独立 ID 形式；尝试的不带引号逗号分隔动作列表被 v3.0.17 加载器拒绝，因此未用于生成。变异从派生父项循环执行九类修改：畸形正则、未知动作、可执行的目标/操作符与 ARGS 变化、排除/计数目标列表、setvar 节点变化和转换序列变化，以及移除 actions 节点的结构性拒绝变异；均保留合成事务。链式规则现在从四种父/子目标与操作符组合中选择，并配套构造方法和 URI。下方加载器证据仅为冒烟检查。这仍是有限的语法生成，不覆盖完整语法。配置/指令族、动作参数转义、链结构、宏展开和阶段交互覆盖仍有限。生成语料须在两种引擎上执行后，才可计入差异验证。
 
 ## 本地参考实现冒烟检查（开发证据）
@@ -32,7 +34,7 @@ cargo run --release -- --seed 17 --count 100 --mode mixed --offset 0
 
 `reference-loader-check.cpp` 是公开 API 批量加载检查器，可检查接受/拒绝候选。使用 `g++ -std=c++17 -Wall -Wextra -Werror verification/juniper/reference-loader-check.cpp $(pkg-config --cflags --libs modsecurity) -o /tmp/juniper-reference-loader` 编译，然后将提取的规则文件作为参数传入；它输出逐文件结果和总计。seed 991737、512 条 mutation 样本在未修改的 ModSecurity 3.0.17 上得到 342 接受 / 170 拒绝。这只是有界加载证据，不证明每种变异或事务行为。
 
-从仓库根目录运行 `verification/juniper/reference-check.sh` 可复现当前固定变异加载器样本及两项 foundation 宿主效果断言。需要本地安装的 ModSecurity 3.0.17 开发包、`pkg-config`、C++17 编译器、Python 3 和 Cargo。脚本只在 `/tmp` 使用临时文件，不联网，仅使用合成事务。变异数量是特定版本/构建的冒烟预期，不是通用 API 保证。
+从仓库根目录运行 `verification/juniper/reference-check.sh` 可复现 512 条语义配对 combination 加载样本、固定变异加载样本及两项 foundation 宿主效果断言。需要本地安装的 ModSecurity 3.0.17 开发包、`pkg-config`、C++17 编译器、Python 3 和 Cargo。脚本只在 `/tmp` 使用临时文件，不联网，仅使用合成事务。加载数量是特定版本/构建的冒烟预期，不是通用 API 保证。
 
 扩展 `op` 替代项和链式规则夹具派生后，使用新 seed 99123 生成 512 条 grammar 用例，并通过未修改的已安装 ModSecurity 3.0.17 公开 RulesSet API 全部加载成功（512/512）。该样本涉及当前采样的链形式，但不代表完整语法均可接受或事务行为等价。
 
