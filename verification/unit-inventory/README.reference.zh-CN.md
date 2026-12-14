@@ -8,4 +8,44 @@
 
 官方回归测试可在 `/opt/modsecurity-3.0.17` 运行 `make check`。fixture 清单用 `python3 verification/unit-inventory/extract.py` 查看。仅使用本地合成输入，不向网络发送流量；适配器不修改或插桩官方安装。
 
-当前固定 v3.0.17 fixture 全量回放执行 4,336 条：4,261 条比较通过，75 条尚未验证为兼容。其中 65 条转换用例因 Python JSON 期望字符串未按上游 harness 的转义语义解码而比较不同，标记为 `unresolved-not-validated`，不宣称为引擎差异。另有 10 条操作符用例与 fixture 期望不符（`pmFromFile` 五条、`validateByteRange` 一条、`validateUtf8Encoding` 四条），明确保留为失败待调查。JSONL 输出逐条保存 fixture、期望字段和实际结果；运行脚本并捕获 stdout 可复现。这不是官方 `make check`。
+回放器在 JSON 解码后，对 fixture `input` 和 `output` 按上游 `unit_test.cc::json2bin` 语义转换：先转文本 `\xHH`，再转 `\uHHHH`，后者取低字节，字符匹配沿用上游 ASCII 字母数字规则。fixture 原文件及用例标识保持不变。畸形匹配中没有十六进制前缀时，上游 `sscanf` 的目标值未初始化，结果不确定；适配器保留原文本而不伪造答案。
+
+当前固定 v3.0.17 fixture 全量回放执行 4,336 条：4,322 条比较通过，14 条与 fixture 预期不符，其中 13 条转换（`phpArgsNames` 11 条、`cssDecode` 1 条、`escapeSeqDecode` 1 条）及 1 条 `validateByteRange` 操作符。它们并非解码器未决用例：每条上游 `sscanf` 转换均有十六进制前缀，适配器复现上游低字节结果。JSONL 保留未修改的 fixture 预期和参考实现实际字节。这是观测到的参考实现与 fixture 预期差异，不以预期值替代实际值。`pmFromFile` 的四条不符源于适配器工作目录错误：上游从 `/opt/modsecurity-3.0.17/test` 解析相对资源。现已在该目录运行原生 runner，并增加资源存在、不存在及空格分隔匹配的已知答案断言。`validateByteRange` 差异为 `operators/validateByteRange.json` ordinal 3 输入 NUL、参数 `xxx`，fixture 期望 false，而 v3.0.17 实测为 true，作为真实参考差异保留。JSONL 输出逐条保存 fixture、期望字段和实际结果；运行脚本并捕获 stdout 可复现。这不是官方 `make check`。
+
+## 上游测试运行（工作目录敏感）
+
+此前称从项目根目录运行 `make check` 即为权威结果，并不足以判定 fixture
+runner 的结果：独立的 `test/unit_tests` 必须在
+`/opt/modsecurity-3.0.17/test` 运行，该目录下才有相对路径
+`test-cases/...`。上游 `test/Makefile.am` 显示 `unit_tests` 由
+`unit/unit.cc`、`unit/unit_test.cc`、`common/custom_debug_log.cc` 构建并链接
+`-lmodsecurity`；`unit/unit_test.cc` 加载这些相对路径。通过
+`pkg-config --modversion modsecurity` 确认安装参考版本为 3.0.17（应使用
+`modsecurity`，不是 `libmodsecurity`）。
+
+命令：`(cd /opt/modsecurity-3.0.17/test && ./unit_tests)`。共执行 4,336 项，
+退出码 11，报告 11 项失败，全部位于
+`test-cases/secrules-language-tests/transformations/phpArgsNames.json`。
+因此此前在根目录得到的零测试结果不能作为上游证据。下方逐行对照将
+harness 的 11 个 `phpArgsNames` 失败精确对应到回放 ordinal 2–12；另三条
+回放差异（`cssDecode` ordinal 3、`escapeSeqDecode` ordinal 5、`validateByteRange`
+ordinal 3）不在这 11 项内。此结论仅逐例覆盖所报告的 14 项，不证明更广泛的
+上游一致性。可用上述命令复现完整输出。
+
+## 逐行差异对照
+
+完整回放输出应重定向到文件，并从 JSONL 中筛选非 `pass` 行，避免终端截断（运行器本身仍成功退出）：
+
+```sh
+python3 verification/unit-inventory/run_reference.py > /tmp/reference.jsonl
+python3 - <<'PY'
+import json
+for line in open('/tmp/reference.jsonl'):
+    try: row = json.loads(line)
+    except json.JSONDecodeError: continue
+    if row.get('status') != 'pass':
+        print(row['source'], row['ordinal'], row.get('actual'))
+PY
+```
+
+14 条回放差异为 `phpArgsNames.json` ordinal 2–12（11 条）、`cssDecode.json` ordinal 3、`escapeSeqDecode.json` ordinal 5，以及 `validateByteRange.json` ordinal 3。从 `/opt/modsecurity-3.0.17/test` 运行原始 harness 得到的 11 个失败全部来自 `phpArgsNames.json`，其 fixture ordinal 集合恰为 2–12，与这 11 条回放记录完全相同。因此这 11 条 PHP 名称差异不是回放器额外引入的偏差。其余三条是回放与 fixture 预期不一致，未包含在 harness 的 11 个失败内。原生回放实际值、fixture 预期及原 harness 输出分别保留；未修改 fixture 或预期。此对照不支持修改运行器：PHP 名称行与上游 harness 失败集合一致；其余三条为原生结果与 fixture 预期的观测差异，不应通过替换预期“修复”。
