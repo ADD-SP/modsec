@@ -1,6 +1,6 @@
 # Compatibility gaps
 
-- [MATCHED-VAR-TARGET-001](MATCHED-VAR-TARGET-001.md) — native v3.0.17 does not match a subsequent `MATCHED_VAR` target in the measured ordinary-rule case; Rust currently does (open).
+- [MATCHED-VAR-TARGET-001](MATCHED-VAR-TARGET-001.md) — native v3.0.17 and Rust do not match a subsequent `MATCHED_VAR` target in the measured ordinary-rule case; broader lifecycle semantics remain open.
 
 This directory records reproducible behavior differences by stable identifier.
 Evidence artifacts retain full raw inputs and results; this index distinguishes

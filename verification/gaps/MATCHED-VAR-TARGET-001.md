@@ -1,11 +1,11 @@
 # MATCHED-VAR-TARGET-001: Subsequent MATCHED_VAR target differs from v3.0.17
 
 - Category: semantic difference
-- Status: open; Rust now follows the measured behavior for ordinary rule targets; broader lifecycle behavior remains unverified against the reference
+- Status: open; Rust follows the measured no-match behavior for the ordinary target case; broader lifecycle behavior and the target's intended selector semantics remain unverified against the reference
 - Scope: one ordinary phase-1, unchained source rule targeting `REQUEST_HEADERS:X-Fruit`, then one ordinary phase-1 `MATCHED_VAR` target, with benign `X-Fruit: pear`. Does not establish absence, empty, multiple-candidate, update, phase-retention, or cross-transaction semantics.
 - Discovery SHA: `4695215caae6fabe34993119af138ef222ff4b3d`
 - Expected/reference: unmodified installed ModSecurity v3.0.17; direct source-header control matches, while the subsequent `MATCHED_VAR` target does not trigger.
-- Rust before fix: the equivalent two-rule `MATCHED_VAR` case triggered the later rule. Rust now leaves `MATCHED_VAR` unresolved as a rule target, while retaining its separate action-macro context behavior. Regression tests cover absent context, repeated ordinary matches, phase change, empty values, and transaction isolation, but those lifecycle expectations are implementation tests, not reference compatibility claims.
+- Rust before fix: the equivalent two-rule `MATCHED_VAR` case triggered the later rule. Rust now leaves `MATCHED_VAR` unresolved as a rule target, while retaining its separate action-macro context behavior. The lifecycle regressions assert observable deny-versus-continue outcomes for absence, intervening nonmatches, phase changes, empty values, and transaction isolation. These lock down the current Rust behavior; except for the retained pear/apple reference case, they are not reference compatibility claims.
 - Reference evidence: PR #183 comments #7713695950 and #7714213813, plus `verification/gaps/matched-var-reference/probe.cpp` and `RAW-OBSERVATIONS.txt`. The committed harness directly re-runs the benign pear/apple controls against the installed, unmodified ModSecurity v3.0.17 via public `ModSecurity`, `RulesSet` and `Transaction` APIs. `OUTCOMES.txt` records the API sequence and bounded interpretation. Command and exact output are retained beside the source; this does not establish absence, empty, multiple-candidate, update, phase-retention, or cross-transaction semantics.
 
 ```apache
