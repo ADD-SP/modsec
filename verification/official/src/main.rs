@@ -485,17 +485,12 @@ fn main() {
     }
     if args.first().is_some_and(|x| x == "--candidate-regression") {
         args.remove(0);
-        let Some(executable) = args.first() else {
+        let Some(_executable) = args.first() else {
             eprintln!("--candidate-regression requires the candidate header executable path");
             std::process::exit(2);
         };
-        let mut child = match ReferenceExecutor::spawn(executable, None) {
-            Ok(child) => child,
-            Err(error) => {
-                eprintln!("candidate regression: {error}");
-                std::process::exit(1);
-            }
-        };
+        // The candidate runner consumes JSONL, while ReferenceExecutor speaks
+        // the reference header runner's TSV protocol. Never cross these wires.
         for (line_index, line_result) in io::stdin().lock().lines().enumerate() {
             let line = match line_result {
                 Ok(line) => line,
@@ -504,27 +499,12 @@ fn main() {
                     break;
                 }
             };
-            match regression_reference_record(&mut child, &line) {
-                Ok(mut record) => {
-                    let observation = record
-                        .get("record")
-                        .and_then(|r| r.get("reference"))
-                        .cloned()
-                        .unwrap_or(Value::Null);
-                    if let Some(case) = record.get_mut("record")
-                        && ingest(case, "implementation", &observation).is_err()
-                    {
-                        record["status"] = json!("protocol_error");
-                    }
-                    println!("{record}");
-                }
-                Err((record, error)) => {
-                    eprintln!("candidate regression: {error}");
-                    println!("{record}");
-                }
-            }
+            let raw: Value = serde_json::from_str(&line).unwrap_or(Value::Null);
+            println!(
+                "{}",
+                json!({"id":raw.get("id"),"record":raw,"raw_jsonl":line,"status":"unsupported_transport","error":"candidate regression requires a JSONL candidate runner; TSV reference transport is not valid"})
+            );
         }
-        child.stop();
         return;
     }
     if args.first().is_some_and(|x| x == "--ingest") {
@@ -774,7 +754,58 @@ fn regression_reference_record(
         )
     })?;
     let id = record.get("id").cloned().unwrap_or(Value::Null);
-    let rules = record.get("rules").and_then(Value::as_str).unwrap_or("");
+    let rules = record.get("rules").and_then(Value::as_str).ok_or_else(|| {
+        (
+            json!({"id":id,"raw_jsonl":line,"status":"invalid_case"}),
+            "rules must be a string".to_string(),
+        )
+    })?;
+    let txs = record
+        .get("transactions")
+        .and_then(Value::as_array)
+        .ok_or_else(|| {
+            (
+                json!({"id":id,"raw_jsonl":line,"status":"invalid_case"}),
+                "transactions must be an array".to_string(),
+            )
+        })?;
+    if txs.len() != 1 {
+        record["reference"] = json!({"status":"unsupported","errors":[{"display":"exactly one transaction is representable"}]});
+        return Ok(json!({"id":id,"record":record,"raw_jsonl":line,"status":"unsupported"}));
+    }
+    let tx = &txs[0];
+    let Some(tx) = tx.as_object() else {
+        return Err((
+            json!({"id":id,"raw_jsonl":line,"status":"invalid_case"}),
+            "transaction must be an object".into(),
+        ));
+    };
+    let allowed = ["uri", "method", "version", "request_headers"];
+    if tx.keys().any(|k| !allowed.contains(&k.as_str())) {
+        record["reference"] = json!({"status":"unsupported","errors":[{"display":"transaction contains unrepresentable fields"}]});
+        return Ok(json!({"id":id,"record":record,"raw_jsonl":line,"status":"unsupported"}));
+    }
+    for key in ["uri", "method", "version"] {
+        if tx.get(key).is_some_and(|v| !v.is_string()) {
+            return Err((
+                json!({"id":id,"raw_jsonl":line,"status":"invalid_case"}),
+                format!("{key} must be a string"),
+            ));
+        }
+    }
+    if tx.get("request_headers").is_some_and(|v| {
+        !v.as_array().is_some_and(|a| {
+            a.iter().all(|p| {
+                p.as_array()
+                    .is_some_and(|p| p.len() == 2 && p.iter().all(Value::is_string))
+            })
+        })
+    }) {
+        return Err((
+            json!({"id":id,"raw_jsonl":line,"status":"invalid_case"}),
+            "request_headers must be pairs of strings".into(),
+        ));
+    }
     // No includes, external operators, scripts, outbound actions, or side effects.
     let safe = rules.lines().all(|line| {
         let s = line.trim();
