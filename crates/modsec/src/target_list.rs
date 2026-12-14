@@ -86,6 +86,8 @@ pub struct Candidate<'a> {
     pub name: &'a [u8],
     /// Original member value bytes.
     pub value: &'a [u8],
+    /// Source position of the matching positive selector.
+    pub position: usize,
 }
 
 /// Failure while compiling or applying a target list.
@@ -171,7 +173,8 @@ impl Compiled {
     pub fn new(source: &str) -> Result<Self, SelectionError> {
         let parsed = parse(source).map_err(SelectionError::Parse)?;
         let rules = parsed
-            .iter().cloned()
+            .iter()
+            .cloned()
             .enumerate()
             .map(|(position, target)| {
                 let family = target.variable.to_ascii_uppercase();
@@ -186,15 +189,24 @@ impl Compiled {
                 })
             })
             .collect::<Result<Vec<_>, _>>()?;
-        let targets = parsed.iter().enumerate().map(|(position, target)| TargetDescriptor {
-            position,
-            collection: matches!(target.variable.to_ascii_uppercase().as_str(), "REQUEST_HEADERS" | "ARGS"),
-        }).collect();
+        let targets = parsed
+            .iter()
+            .enumerate()
+            .map(|(position, target)| TargetDescriptor {
+                position,
+                collection: matches!(
+                    target.variable.to_ascii_uppercase().as_str(),
+                    "REQUEST_HEADERS" | "ARGS"
+                ),
+            })
+            .collect();
         Ok(Self { rules, targets })
     }
 
     /// Target positions retained by compilation, including scalar targets.
-    pub fn targets(&self) -> &[TargetDescriptor] { &self.targets }
+    pub fn targets(&self) -> &[TargetDescriptor] {
+        &self.targets
+    }
 
     /// Select candidates from the public borrowed request inputs, preserving
     /// original order, duplicate members, names, values and arbitrary bytes.
@@ -212,26 +224,34 @@ impl Compiled {
                     .map(|h| Candidate {
                         name: h.name,
                         value: h.value,
+                        position: 0,
                     })
                     .collect::<Vec<_>>(),
             ),
             ("ARGS", argument_candidates(request.argument_view())),
         ] {
             for item in items {
-                let mut included = false;
+                let mut included_at = None;
                 let mut excluded = false;
-                for rule in self.rules.iter().filter(|r| r.family == family).collect::<Vec<_>>() {
+                for rule in self
+                    .rules
+                    .iter()
+                    .filter(|r| r.family == family)
+                    .collect::<Vec<_>>()
+                {
                     let _position = rule.position;
                     if rule.name.matches(item.name)? {
                         if rule.excluded {
                             excluded = true;
                         } else {
-                            included = true;
+                            included_at = Some(
+                                included_at.map_or(rule.position, |p: usize| p.min(rule.position)),
+                            );
                         }
                     }
                 }
-                if included && !excluded {
-                    out.push(item);
+                if let Some(position) = included_at.filter(|_| !excluded) {
+                    out.push(Candidate { position, ..item });
                 }
             }
         }
@@ -245,6 +265,7 @@ fn argument_candidates<'a>(view: ArgumentView<'a>) -> Vec<Candidate<'a>> {
             .map(|a| Candidate {
                 name: a.name,
                 value: a.value,
+                position: 0,
             })
             .collect()
     }
