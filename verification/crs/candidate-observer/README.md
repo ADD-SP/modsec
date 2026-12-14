@@ -16,6 +16,15 @@ rows through one stdin pipe):
 verification/crs/candidate-observer/selftest.sh /path/to/engine
 ```
 
+The build also runs standalone Clippy on both the executable and test harness
+with the same `--edition=2024`, `-D warnings`, `--extern`, and dependency search
+flags as `rustc`. To run the formatter check independently, install nightly and
+run:
+
+```sh
+rustfmt +nightly --check --edition=2024 verification/crs/candidate-observer/src/main.rs
+```
+
 It asserts valid/malformed/valid row accounting, identities, derived stage IDs,
 JSON syntax-error metadata, no transactions for malformed input, and fresh
 scenario isolation. This is a synthetic smoke test only.

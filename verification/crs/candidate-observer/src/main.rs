@@ -1,23 +1,21 @@
 //! Runs bounded v1 synthetic records against a source-built engine.
+use modsec::error::EngineError;
 use modsec::{
     Engine,
     compile::ir::Phase,
     input::{Header, RequestInput, ResponseInput, TransactionInput},
 };
 use serde_json::{Value, json};
-use modsec::error::EngineError;
 use std::{
     env, fs,
     io::{self, BufRead},
     process::ExitCode,
 };
 fn octets(v: &Value) -> Option<Vec<u8>> {
-    Some(
-        v.as_array()?
-            .iter()
-            .map(|x| u8::try_from(x.as_u64()?).ok())
-            .collect::<Option<Vec<_>>>()?,
-    )
+    v.as_array()?
+        .iter()
+        .map(|x| u8::try_from(x.as_u64()?).ok())
+        .collect::<Option<Vec<_>>>()
 }
 /// Validate the complete public v1 transaction shape before the engine is called.
 fn validate_transaction(t: &Value, index: usize) -> Result<(), String> {
@@ -79,9 +77,20 @@ fn validate_transaction(t: &Value, index: usize) -> Result<(), String> {
     }
     Ok(())
 }
-enum Failure { Load(EngineError), Other(String) }
-impl From<String> for Failure { fn from(value: String) -> Self { Self::Other(value) } }
-impl From<&str> for Failure { fn from(value: &str) -> Self { Self::Other(value.to_owned()) } }
+enum Failure {
+    Load(EngineError),
+    Other(String),
+}
+impl From<String> for Failure {
+    fn from(value: String) -> Self {
+        Self::Other(value)
+    }
+}
+impl From<&str> for Failure {
+    fn from(value: &str) -> Self {
+        Self::Other(value.to_owned())
+    }
+}
 fn run(v: Value, trusted: &str) -> Value {
     let id = v.get("id").cloned().unwrap_or(Value::Null);
     let result = (|| -> Result<Value, Failure> {
@@ -226,18 +235,38 @@ mod tests {
         let mut first = synthetic("POST");
         let mut second_tx = first["transactions"][0].clone();
         second_tx["method"] = json!("GET");
-        first["transactions"].as_array_mut().unwrap().push(second_tx);
+        first["transactions"]
+            .as_array_mut()
+            .unwrap()
+            .push(second_tx);
         let first_out = run(first, rules);
         assert_eq!(first_out["load"]["status"], "accepted");
         assert_eq!(first_out["transactions"].as_array().unwrap().len(), 2);
-        assert_eq!(first_out["transactions"][0]["server_logs"].as_array().unwrap().len(), 1);
-        assert!(first_out["transactions"][1]["server_logs"].as_array().unwrap().is_empty());
+        assert_eq!(
+            first_out["transactions"][0]["server_logs"]
+                .as_array()
+                .unwrap()
+                .len(),
+            1
+        );
+        assert!(
+            first_out["transactions"][1]["server_logs"]
+                .as_array()
+                .unwrap()
+                .is_empty()
+        );
         let mut malformed = synthetic("POST");
         malformed["transactions"][0]["request_body"] = json!([256]);
         assert_eq!(run(malformed, rules)["load"]["status"], "unsupported");
         let fresh = run(synthetic("POST"), rules);
         assert_eq!(fresh["load"]["status"], "accepted");
-        assert_eq!(fresh["transactions"][0]["server_logs"].as_array().unwrap().len(), 1);
+        assert_eq!(
+            fresh["transactions"][0]["server_logs"]
+                .as_array()
+                .unwrap()
+                .len(),
+            1
+        );
     }
     #[test]
     fn source_engine_runs_headers_and_logging() {

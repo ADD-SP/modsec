@@ -13,6 +13,14 @@ verification/crs/candidate-observer/build.sh /path/to/engine /tmp/candidate-obse
 verification/crs/candidate-observer/selftest.sh /path/to/engine
 ```
 
+构建脚本还会对可执行程序和测试 harness 分别运行独立 Clippy，使用与
+`rustc` 相同的 `--edition=2024`、`-D warnings`、`--extern` 和依赖搜索参数。
+如需单独运行格式检查，请安装 nightly 并执行：
+
+```sh
+rustfmt +nightly --check --edition=2024 verification/crs/candidate-observer/src/main.rs
+```
+
 该测试断言有效/格式错误/有效行的结果数量、身份、派生 stage ID、JSON 语法错误元数据、格式错误行没有事务执行结果，以及新场景状态隔离。此测试仅为合成冒烟测试。
 
 构建会对两个源码树执行 `cargo build --locked`，并用源构建引擎的 `rustc --extern modsec` 链接。规则文件必须可信、普通、无 include。本实现仅支持简单请求及 request/response header/body/logging 生命周期；不证明引擎/适配器等价、FTW stage 身份、审计一致性或任意规则支持。不运行语料。
