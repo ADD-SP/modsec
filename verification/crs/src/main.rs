@@ -257,6 +257,11 @@ fn ordered_pairs(value: Option<&Value>) -> Vec<Value> {
 fn int(v: &Value, default: u64) -> Value {
     json!(v.as_u64().unwrap_or(default))
 }
+fn malformed_optional_integer(input: &Value, field: &str) -> bool {
+    input
+        .get(field)
+        .is_some_and(|value| value.as_u64().is_none())
+}
 type RawRequestParts = (Vec<u8>, Vec<Value>, Vec<u8>);
 fn split_raw_request(raw: &[u8]) -> Result<RawRequestParts, String> {
     let boundary = raw
@@ -434,6 +439,12 @@ fn parse_case(doc: &Value, path: &str, test: &Value) -> Value {
             }
         }
         let missing_input = !input.is_object();
+        let malformed_integer = ["source_port", "port", "status"]
+            .into_iter()
+            .filter(|field| malformed_optional_integer(input, field))
+            .map(|field| format!("{field} must be a non-negative integer no greater than u64::MAX"))
+            .collect::<Vec<_>>();
+        projection_reasons.extend(malformed_integer.iter().cloned());
         txs.push(json!({
             "client_ip":field_bytes(input,"source_addr","127.0.0.1"), "client_port":int(&input.get("source_port").cloned().unwrap_or(Value::Null),12345),
             "server_ip":field_bytes(input,"dest_addr","localhost"), "server_port":int(&input.get("port").cloned().unwrap_or(Value::Null),80),
@@ -457,7 +468,7 @@ fn parse_case(doc: &Value, path: &str, test: &Value) -> Value {
                     .map(Value::to_string)
                     .unwrap_or_else(|| "?".to_owned())
             });
-        expects.push(json!({"stage":i,"stage_id":format!("{}#{}:input", test_identity, i),"assertion_id":format!("{}#{}:output", test_identity, i),"source_order":i,"raw_input":stage.get("input"),"log":log,"intercepted":output.get("intercepted"),"status":output.get("status"),"raw_output":output,"projection_status":if missing_input||malformed_projection||mismatch||body_error.is_some(){"pending"}else{"representable"},"projection_reason":if projection_reasons.is_empty(){Value::Null}else{json!(projection_reasons)}}));
+        expects.push(json!({"stage":i,"stage_id":format!("{}#{}:input", test_identity, i),"assertion_id":format!("{}#{}:output", test_identity, i),"source_order":i,"raw_input":stage.get("input"),"log":log,"intercepted":output.get("intercepted"),"status":output.get("status"),"raw_output":output,"projection_status":if missing_input||malformed_projection||mismatch||body_error.is_some()||!malformed_integer.is_empty(){"pending"}else{"representable"},"projection_reason":if projection_reasons.is_empty(){Value::Null}else{json!(projection_reasons)}}));
     }
     json!({"case_id":format!("{}#{}",path,test.get("test_id").unwrap_or(&json!("?"))),"file":path,"raw_test":test,"transactions":txs,"assertions":expects,"rule_id":doc.get("rule_id").cloned()})
 }
@@ -1141,6 +1152,36 @@ fn main() {
 mod tests {
     use super::*;
 
+    #[test]
+    fn optional_integer_defaults_only_when_absent_and_fails_closed_when_malformed() {
+        let make = |value: Option<Value>| {
+            let mut input = serde_json::Map::new();
+            if let Some(value) = value {
+                input.insert("source_port".to_owned(), value);
+            }
+            let test =
+                json!({"test_id":"integer","stages":[{"input":Value::Object(input),"output":{}}]});
+            parse_case(&json!({}), "synthetic.yaml", &test)
+        };
+        let absent = make(None);
+        assert_eq!(absent["transactions"][0]["client_port"], 12345);
+        assert_eq!(
+            absent["assertions"][0]["projection_status"],
+            "representable"
+        );
+        let too_big: Value = serde_json::from_str("18446744073709551616").unwrap();
+        for malformed in [json!("123"), Value::Null, json!(-1), too_big] {
+            let case = make(Some(malformed));
+            assert_eq!(case["transactions"][0]["client_port"], 12345);
+            assert_eq!(case["assertions"][0]["projection_status"], "pending");
+            assert!(
+                case["assertions"][0]["projection_reason"][0]
+                    .as_str()
+                    .is_some_and(|reason| reason.contains("source_port"))
+            );
+        }
+    }
+
     // Legacy unit fixtures model valid paired observations. Keep identity explicit
     // without bypassing the production checker; fault tests call `check` directly.
     fn check_valid_pair(expected: &Value, observed: &Value) -> Value {
@@ -1504,36 +1545,51 @@ mod tests {
             {"stage_id":"a","raw_output":{"status":200}},
             {"stage_id":"b","raw_output":{"status":201}}
         ]});
-        let wrong_same_size = check(&expected, &json!({"transactions":[
-            {"stage_id":"a","status":200},{"stage_id":"mystery","status":201}
-        ]}));
+        let wrong_same_size = check(
+            &expected,
+            &json!({"transactions":[
+                {"stage_id":"a","status":200},{"stage_id":"mystery","status":201}
+            ]}),
+        );
         assert_eq!(wrong_same_size["status"], "pending");
         assert_eq!(wrong_same_size["accounting"]["surplus_observations"], 0);
         assert_eq!(wrong_same_size["accounting"]["unmatched_observations"], 1);
         assert_eq!(wrong_same_size["accounting"]["unknown_stage_id_count"], 1);
         assert_eq!(wrong_same_size["accounting"]["missing_stage_id_count"], 1);
-        assert_eq!(wrong_same_size["accounting"]["unmatched_stage_positions"], 1);
+        assert_eq!(
+            wrong_same_size["accounting"]["unmatched_stage_positions"],
+            1
+        );
 
-        let swapped = check(&expected, &json!({"transactions":[
-            {"stage_id":"b","status":200},{"stage_id":"a","status":201}
-        ]}));
+        let swapped = check(
+            &expected,
+            &json!({"transactions":[
+                {"stage_id":"b","status":200},{"stage_id":"a","status":201}
+            ]}),
+        );
         assert_eq!(swapped["status"], "pending");
         assert_eq!(swapped["accounting"]["unknown_stage_id_count"], 0);
         assert_eq!(swapped["accounting"]["missing_stage_id_count"], 0);
         assert_eq!(swapped["accounting"]["unmatched_observations"], 0);
         assert_eq!(swapped["accounting"]["unmatched_stage_positions"], 2);
 
-        let absent_id = check(&expected, &json!({"transactions":[
-            {"stage_id":"a","status":200},{"status":201}
-        ]}));
+        let absent_id = check(
+            &expected,
+            &json!({"transactions":[
+                {"stage_id":"a","status":200},{"status":201}
+            ]}),
+        );
         assert_eq!(absent_id["accounting"]["observations_without_stage_id"], 1);
         assert_eq!(absent_id["accounting"]["unmatched_observations"], 1);
         assert_eq!(absent_id["accounting"]["missing_stage_id_count"], 1);
 
-        let surplus = check(&expected, &json!({"transactions":[
-            {"stage_id":"a","status":200},{"stage_id":"b","status":201},
-            {"stage_id":"extra","status":202}
-        ]}));
+        let surplus = check(
+            &expected,
+            &json!({"transactions":[
+                {"stage_id":"a","status":200},{"stage_id":"b","status":201},
+                {"stage_id":"extra","status":202}
+            ]}),
+        );
         assert_eq!(surplus["accounting"]["surplus_observations"], 1);
         assert_eq!(surplus["accounting"]["unmatched_observations"], 1);
         assert_eq!(surplus["accounting"]["unknown_stage_id_count"], 1);
@@ -1545,15 +1601,21 @@ mod tests {
             {"stage_id":"a","raw_output":{"retry_once":true,"status":200}},
             {"stage_id":"b","raw_output":{"status":201}}
         ]});
-        let duplicate_retry = check(&expected, &json!({"transactions":[
+        let duplicate_retry = check(
+            &expected,
+            &json!({"transactions":[
             {"stage_id":"a","status":500},{"stage_id":"b","status":201}
-        ],"retry":{"transactions":[{"stage_id":"a","status":200},{"stage_id":"a","status":200}]}}));
+        ],"retry":{"transactions":[{"stage_id":"a","status":200},{"stage_id":"a","status":200}]}}),
+        );
         assert_eq!(duplicate_retry["status"], "pending");
         assert_eq!(duplicate_retry["accounting"]["duplicate_retries"], true);
 
-        let surplus_retry = check(&expected, &json!({"transactions":[
+        let surplus_retry = check(
+            &expected,
+            &json!({"transactions":[
             {"stage_id":"a","status":500},{"stage_id":"b","status":201}
-        ],"retry":{"transactions":[{"stage_id":"a","status":200},{"stage_id":"unknown","status":200},{"stage_id":"extra","status":200}]}}));
+        ],"retry":{"transactions":[{"stage_id":"a","status":200},{"stage_id":"unknown","status":200},{"stage_id":"extra","status":200}]}}),
+        );
         assert_eq!(surplus_retry["status"], "pending");
         assert_eq!(surplus_retry["accounting"]["duplicate_retries"], false);
         assert_eq!(surplus_retry["accounting"]["surplus_retries"], 1);
