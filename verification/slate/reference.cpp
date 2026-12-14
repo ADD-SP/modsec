@@ -165,6 +165,11 @@ static std::string process(yajl_val c) {
         for(const auto &entry: logs) { yajl_gen_map_open(txg); yajl_gen_string(txg,(const unsigned char*)"rule_id",7); yajl_gen_integer(txg,static_cast<long long>(entry.rule_id)); yajl_gen_string(txg,(const unsigned char*)"phase",5); yajl_gen_integer(txg,entry.phase); yajl_gen_string(txg,(const unsigned char*)"disruptive",10); yajl_gen_bool(txg,entry.disruptive); emit(txg,"message",entry.message); yajl_gen_map_close(txg); }
         yajl_gen_array_close(txg); logs.clear();
         emit(txg,"audit",tx.toJSON(0));
+        yajl_gen_string(txg,(const unsigned char*)"http_response",13); yajl_gen_map_open(txg);
+        yajl_gen_string(txg,(const unsigned char*)"status",6); yajl_gen_map_open(txg);
+        yajl_gen_string(txg,(const unsigned char*)"available",9); yajl_gen_bool(txg,true);
+        yajl_gen_string(txg,(const unsigned char*)"value",5); yajl_gen_integer(txg,number(t,"status",200));
+        yajl_gen_map_close(txg); yajl_gen_map_close(txg);
         yajl_gen_string(txg,(const unsigned char*)"intervention",12);
         if(!captured_intervention.empty()){ yajl_val saved=yajl_tree_parse(captured_intervention.c_str(),nullptr,0); if(!saved) throw std::runtime_error("internal intervention JSON error"); yajl_gen_map_open(txg); auto status=get(saved,"status"); auto disruptive=get(saved,"disruptive"); yajl_gen_string(txg,(const unsigned char*)"status",6); yajl_gen_integer(txg,status->u.number.i); yajl_gen_string(txg,(const unsigned char*)"disruptive",10); yajl_gen_bool(txg,YAJL_IS_TRUE(disruptive)); auto url=get(saved,"url"); if(url){yajl_gen_string(txg,(const unsigned char*)"url",3);yajl_gen_string(txg,(const unsigned char*)url->u.string,strlen(url->u.string));} auto log=get(saved,"log"); if(log){yajl_gen_string(txg,(const unsigned char*)"log",3);yajl_gen_string(txg,(const unsigned char*)log->u.string,strlen(log->u.string));} yajl_gen_map_close(txg); yajl_tree_free(saved); }
         else yajl_gen_null(txg);

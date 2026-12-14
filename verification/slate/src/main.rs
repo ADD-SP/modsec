@@ -586,7 +586,12 @@ fn comparable_view(value: &Value) -> Result<Value, String> {
                 .get("audit_enabled")
                 .and_then(Value::as_bool)
                 .unwrap_or(false);
+            // Host response status is distinct from the engine's pending
+            // intervention (and from candidate STATE.STATUS). Preserve both
+            // availability and numeric value; never infer one from another.
+            let http_response = tx.get("http_response").cloned().unwrap_or(Value::Null);
             Ok(json!({"phases":phases,"logs":logs,"intervention":intervention,"probes":probes,
+                "http_response":http_response,
                 "audit":if audit_enabled && tx.get("audit").is_some_and(|audit| !audit.is_null()) { semantic_audit(tx).map_err(|e| format!("audit transport error: {e}"))? } else { Value::Null },
                 "audit_error":if audit_enabled {tx.get("audit_error").cloned().unwrap_or(Value::Null)} else {Value::Null}}))
         })
@@ -1713,6 +1718,25 @@ mod tests {
         let mut actual_state_status = candidate.clone();
         actual_state_status["transactions"][0]["intervention"]["status"] = json!(302);
         assert!(!differs(&actual_state_status, &reference));
+    }
+
+    #[test]
+    fn response_status_is_distinct_from_intervention_and_availability_is_significant() {
+        let reference = json!({"load":"accept","reason":"","transactions":[{
+            "returns":[],"logs":[],"http_response":{"status":{"available":true,"value":200}},
+            "intervention":{"status":302,"disruptive":true,"url":"/login"}
+        }]});
+        let candidate = json!({"load":"accept","reason":"","transactions":[{
+            "phases":[],"logs":[],"http_response":{"status":{"available":true,"value":200}},
+            "intervention":{"type":"redirect","status":302,"url":"/login"}
+        }]});
+        assert!(!differs(&candidate, &reference));
+        let mut wrong_response = candidate.clone();
+        wrong_response["transactions"][0]["http_response"]["status"]["value"] = json!(302);
+        assert!(differs(&wrong_response, &reference));
+        let mut unavailable = candidate;
+        unavailable["transactions"][0]["http_response"]["status"]["available"] = json!(false);
+        assert!(differs(&unavailable, &reference));
     }
 
     #[test]

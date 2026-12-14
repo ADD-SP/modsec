@@ -10,16 +10,22 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 ENGINE = pathlib.Path(os.environ.get("MODSEC_SOURCE", "/tmp/engine"))
 OUT = pathlib.Path(os.environ.get("SLATE_SMOKE_EVIDENCE", "/tmp/slate-intervention-smoke.json"))
 
+def configured(rules, audit=True):
+    # Synthetic fixtures explicitly pin engine and audit settings on each side.
+    prefix = "SecRuleEngine On\n" + ("SecAuditEngine On\nSecAuditLogFormat JSON\n" if audit else "SecAuditEngine Off\n")
+    return prefix + rules
+
 cases = [
-    {"v": 1, "id": "smoke-null", "rules": 'SecRuleEngine On\nSecRule REQUEST_URI "@streq /x" "id:81001,phase:1,pass,log,msg:marker"', "transactions": [{"uri": "/x"}]},
-    {"v": 1, "id": "smoke-disrupt", "rules": 'SecRuleEngine On\nSecRule REQUEST_URI "@streq /x" "id:81002,phase:1,deny,status:403,msg:blocked"', "transactions": [{"uri": "/x"}]},
-    {"v": 1, "id": "smoke-reject", "rules": "SecRuleEngine On\nSecRule REQUEST_URI", "transactions": [{}, {"uri": "/second"}]},
-    {"v": 1, "id": "smoke-empty", "rules": "SecRuleEngine On", "transactions": []},
-    {"v": 1, "id": "smoke-redirect-307", "rules": 'SecRuleEngine On\nSecRule REQUEST_URI "@streq /start" "id:81003,phase:1,redirect:/next,status:307,log,msg:redirect307"', "transactions": [{"method": "GET", "uri": "/start"}]},
-    {"v": 1, "id": "smoke-redirect-302", "rules": 'SecRuleEngine On\nSecRule REQUEST_URI "@streq /start" "id:81004,phase:1,redirect:/next,status:302,log,msg:redirect302"', "transactions": [{"method": "GET", "uri": "/start"}]},
-    {"v": 1, "id": "smoke-deny-control", "rules": 'SecRuleEngine On\nSecRule REQUEST_URI "@streq /start" "id:81005,phase:1,deny,status:403,log,msg:deny-control"', "transactions": [{"method": "GET", "uri": "/start"}]},
+    {"v": 1, "id": "smoke-null", "rules": configured('SecRule REQUEST_URI "@streq /x" "id:81001,phase:1,pass,log,msg:marker"'), "transactions": [{"uri": "/x"}]},
+    {"v": 1, "id": "smoke-disrupt", "rules": configured('SecRule REQUEST_URI "@streq /x" "id:81002,phase:1,deny,status:403,msg:blocked"'), "transactions": [{"uri": "/x"}]},
+    {"v": 1, "id": "smoke-reject", "rules": configured("SecRule REQUEST_URI"), "transactions": [{}, {"uri": "/second"}]},
+    {"v": 1, "id": "smoke-empty", "rules": configured(""), "transactions": []},
+    {"v": 1, "id": "smoke-redirect-307", "rules": configured('SecRule REQUEST_URI "@streq /start" "id:81003,phase:1,redirect:/next,status:307,log,msg:redirect307"'), "transactions": [{"method": "GET", "uri": "/start", "status": 200}]},
+    {"v": 1, "id": "smoke-redirect-302", "rules": configured('SecRule REQUEST_URI "@streq /start" "id:81004,phase:1,redirect:/next,status:302,log,msg:redirect302"'), "transactions": [{"method": "GET", "uri": "/start", "status": 201}]},
+    {"v": 1, "id": "smoke-deny-control", "rules": configured('SecRule REQUEST_URI "@streq /start" "id:81005,phase:1,deny,status:403,log,msg:deny-control"'), "transactions": [{"method": "GET", "uri": "/start", "status": 202}]},
+    {"v": 1, "id": "smoke-audit-off", "rules": configured('SecRule REQUEST_URI "@streq /x" "id:81006,phase:1,pass,log,msg:off-control"', audit=False), "transactions": [{"uri": "/x"}]},
 ]
-dispatches = ["smoke-dispatch-null", "smoke-dispatch-disrupt", "smoke-dispatch-reject", "smoke-dispatch-empty", "smoke-dispatch-307", "smoke-dispatch-302", "smoke-dispatch-deny"]
+dispatches = ["smoke-dispatch-null", "smoke-dispatch-disrupt", "smoke-dispatch-reject", "smoke-dispatch-empty", "smoke-dispatch-307", "smoke-dispatch-302", "smoke-dispatch-deny", "smoke-dispatch-off"]
 
 with tempfile.TemporaryDirectory(prefix="slate-intervention-") as tmp:
     tmp = pathlib.Path(tmp)
@@ -48,7 +54,7 @@ with tempfile.TemporaryDirectory(prefix="slate-intervention-") as tmp:
             assert row.get("dispatch_id") == wanted, (name, wanted, row)
             assert "error" not in row, (name, row)
             assert "error" not in row, (name, row)
-        assert all(rows[i].get("load") == "accept" and len(rows[i]["transactions"]) == 1 for i in (0, 1, 4, 5, 6)), (name, rows)
+        assert all(rows[i].get("load") == "accept" and len(rows[i]["transactions"]) == 1 for i in (0, 1, 4, 5, 6, 7)), (name, rows)
         assert rows[2].get("load") == "reject" and len(rows[2].get("transactions", [])) == 2, (name, rows[2])
         assert [tx.get("transaction_id") for tx in rows[2]["transactions"]] == ["slate-tx-0", "slate-tx-1"], (name, rows[2])
         assert all(isinstance(tx.get("error"), str) for tx in rows[2]["transactions"]), (name, rows[2])
@@ -63,6 +69,15 @@ with tempfile.TemporaryDirectory(prefix="slate-intervention-") as tmp:
         else:
             assert interventions[1].get("type") == "deny", (name, "deny expected", interventions[1])
         assert all(rows[i]["transactions"][0].get("transaction_id") == "slate-tx-0" for i in (4, 5, 6)), (name, rows)
+        assert rows[4]["transactions"][0]["http_response"]["status"] == {"available": True, "value": 200}, (name, rows[4])
+        assert rows[5]["transactions"][0]["http_response"]["status"] == {"available": True, "value": 201}, (name, rows[5])
+        assert rows[6]["transactions"][0]["http_response"]["status"] == {"available": True, "value": 202}, (name, rows[6])
+        assert rows[4]["audit_enabled"] and rows[4]["transactions"][0].get("audit"), (name, rows[4])
+        assert rows[7]["audit_enabled"] is False, (name, rows[7])
+        # Reference Transaction::toJSON produces diagnostic audit text even
+        # with SecAuditEngine Off; the comparator must use config metadata.
+        if name == "candidate":
+            assert rows[7]["transactions"][0].get("audit") is None, (name, rows[7])
         observations[name] = {"command": argv, "returncode": run.returncode, "stdout_raw": run.stdout,
                               "stderr_raw": run.stderr, "rows": rows}
     OUT.parent.mkdir(parents=True, exist_ok=True)

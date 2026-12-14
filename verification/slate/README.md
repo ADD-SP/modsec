@@ -127,7 +127,7 @@ from Cargo's sparse-index cache, were checked on 2026-12-14. All are more than
 Run `python3 tests/intervention_dispatch_smoke.py` from this directory with the
 independent Rust checkout at `/tmp/engine` (or set `MODSEC_SOURCE`). It builds
 the public-API C++ reference with `-Wall -Wextra -Werror`, builds the Rust
-candidate adapter, and sends two envelopes through each persistent process.
+candidate adapter, and sends eight envelopes through each persistent process.
 The smoke requires exact dispatch-ID echoes, no protocol errors, `null` for the
 non-disruptive intervention, and an intervention object for the deny case. It
 checks the reference object's exact keys (`status`, `disruptive`, `log`) and
@@ -137,6 +137,14 @@ written outside the repository to `/tmp/slate-intervention-smoke.json` (or
 `SLATE_SMOKE_EVIDENCE`); the script leaves no binaries or generated files in
 the source tree. This is adapter regression evidence only, not compatibility
 validation.
+
+The synthetic fixtures explicitly set `SecRuleEngine On`; audit-on fixtures
+also set `SecAuditEngine On` and `SecAuditLogFormat JSON` on both adapters, with
+a separate explicit-Off control. The smoke distinguishes actual host HTTP
+response status (including availability) from intervention status and the
+candidate engine's `STATUS`. The reference public API's `Transaction::toJSON(0)`
+returns diagnostic JSON even with audit Off, so config metadata determines
+whether that output is an audit observation.
 
 ### 两次分发干预冒烟测试
 

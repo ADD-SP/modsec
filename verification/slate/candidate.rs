@@ -117,7 +117,10 @@ fn run(envelope: &Value) -> Result<Value,String> {
             "message":String::from_utf8_lossy(&l.message),
             "disruptive":l.disruptive,
         })).collect();
-        outcomes.push(json!({"transaction_id":transaction_id,"phases":phases,"logs":server_logs,"audit_logs":audit_logs,"tx":s.tx.iter().map(|(k,v)|json!([k,v])).collect::<Vec<_>>(),"status":s.status,"intervention":intervention,"audit":audit,"audit_error":audit_error}));
+        // STATUS is an engine state variable; keep it distinct from the
+        // response status supplied by the host and from a pending intervention.
+        let response_status = t.get("status").and_then(Value::as_u64);
+        outcomes.push(json!({"transaction_id":transaction_id,"phases":phases,"logs":server_logs,"audit_logs":audit_logs,"tx":s.tx.iter().map(|(k,v)|json!([k,v])).collect::<Vec<_>>(),"status":{"available":s.status.is_some(),"value":s.status},"http_response":{"status":{"available":response_status.is_some(),"value":response_status}},"intervention":intervention,"audit":audit,"audit_error":audit_error}));
     }
     let mut result=json!({"load":"accept","reason":"","phase_schema":2,"audit_enabled":audit_enabled,"transactions":outcomes});
     result["dispatch_id"] = json!(dispatch_id);
