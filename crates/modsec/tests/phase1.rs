@@ -7,11 +7,11 @@ fn three_independent_transactions() {
     let get = String::from("GET");
     let mut tx = rules.transaction(Request::with_uri(get.as_bytes(), b"/example"));
     assert_eq!(tx.request_uri(), b"/example");
-    assert_eq!(tx.process_request_headers(), Outcome::Continue);
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
     let post = String::from("POST");
     let mut tx = rules.transaction(Request::with_uri(post.as_bytes(), b"/example"));
     assert_eq!(
-        tx.process_request_headers(),
+        tx.process_request_headers().unwrap(),
         Outcome::Deny {
             status: 403,
             rule_id: 1001
@@ -19,7 +19,7 @@ fn three_independent_transactions() {
     );
     let get_again = String::from("GET");
     let mut tx = rules.transaction(Request::with_uri(get_again.as_bytes(), b"/example"));
-    assert_eq!(tx.process_request_headers(), Outcome::Continue);
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
 }
 
 #[test]
@@ -34,14 +34,14 @@ fn multiple_rules_decline_then_match_in_source_order() {
         .unwrap();
     let mut tx = rules.transaction(Request::new("POST"));
     assert_eq!(
-        tx.process_request_headers(),
+        tx.process_request_headers().unwrap(),
         Outcome::Deny {
             status: 402,
             rule_id: 11
         }
     );
     let mut tx = rules.transaction(Request::new("GET"));
-    assert_eq!(tx.process_request_headers(), Outcome::Continue);
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
 }
 #[test]
 fn unsupported_syntax_is_an_error() {
@@ -76,7 +76,7 @@ fn parser_handles_comments_blank_lines_and_missing_final_newline() {
         .unwrap();
     let mut tx = rules.transaction(Request::new("POST"));
     assert_eq!(
-        tx.process_request_headers(),
+        tx.process_request_headers().unwrap(),
         Outcome::Deny {
             status: 403,
             rule_id: 7
@@ -88,4 +88,38 @@ fn parser_handles_comments_blank_lines_and_missing_final_newline() {
 fn malformed_lexical_input_is_reported_at_its_line() {
     let error = Engine.load("SecRuleEngine On\nSecRule §\n").unwrap_err();
     assert_eq!(error.line(), 2);
+}
+
+#[test]
+fn static_regex_positive_negative_invalid_and_reused_transaction() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@rx ^P[OA]ST$\" \"id:20,phase:1,deny\"\n",
+            "SecRule REQUEST_METHOD \"!@rx ^GET$\" \"id:21,phase:1,deny,status:401\"\n",
+        ))
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("POST"));
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 20
+        }
+    );
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    let mut tx = rules.transaction(Request::new("GET"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    let mut tx = rules.transaction(Request::new("PUT"));
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 401,
+            rule_id: 21
+        }
+    );
+    let err = Engine
+        .load("SecRuleEngine On\nSecRule REQUEST_METHOD \"@rx (\" \"id:1,phase:1,deny\"\n")
+        .unwrap_err();
+    assert_eq!(err.line(), 2);
 }

@@ -55,6 +55,20 @@ impl fmt::Display for LoadError {
 }
 impl Error for LoadError {}
 
+/// Error while evaluating a transaction (including PCRE execution limits).
+#[derive(Debug)]
+pub struct RuntimeError(regex::RegexError);
+impl fmt::Display for RuntimeError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        self.0.fmt(f)
+    }
+}
+impl Error for RuntimeError {
+    fn source(&self) -> Option<&(dyn Error + 'static)> {
+        Some(&self.0)
+    }
+}
+
 /// Request method and URI bytes borrowed for the transaction's lifetime.
 #[derive(Debug, Clone, Copy)]
 pub struct Request<'a> {
@@ -90,6 +104,8 @@ pub enum Outcome {
 #[derive(Debug, Clone)]
 struct Rule {
     method: String,
+    regex: Option<regex::Regex>,
+    negated: bool,
     id: u32,
     status: u16,
     phase: u8,
@@ -107,8 +123,8 @@ impl RuleSet {
     /// use modsec::{Engine, Outcome, Request};
     /// let rules = Engine.load("SecRuleEngine On\n")?;
     /// let mut tx = rules.transaction(Request::new("GET"));
-    /// assert_eq!(tx.process_request_headers(), Outcome::Continue);
-    /// # Ok::<(), modsec::LoadError>(())
+    /// assert_eq!(tx.process_request_headers()?, Outcome::Continue);
+    /// # Ok::<(), Box<dyn std::error::Error>>(())
     /// ```
     pub fn transaction<'r>(&self, request: Request<'r>) -> Transaction<'_, 'r> {
         Transaction {
@@ -125,7 +141,7 @@ impl RuleSet {
 /// use modsec::Engine;
 /// let rules = Engine.load("SecRuleEngine On\n")?;
 /// # let _ = rules;
-/// # Ok::<(), modsec::LoadError>(())
+/// # Ok::<(), Box<dyn std::error::Error>>(())
 /// ```
 #[derive(Debug, Default, Clone, Copy)]
 pub struct Engine;
@@ -204,18 +220,19 @@ impl Transaction<'_, '_> {
     }
 
     /// Evaluate request-header rules once and return the observable decision.
-    pub fn process_request_headers(&mut self) -> Outcome {
+    pub fn process_request_headers(&mut self) -> Result<Outcome, RuntimeError> {
         if self.processed {
-            return Outcome::Continue;
+            return Ok(Outcome::Continue);
         }
         self.processed = true;
         if !self.ruleset.enabled {
-            return Outcome::Continue;
+            return Ok(Outcome::Continue);
         }
         evaluate::request_headers(
             self.ruleset.enabled,
             &self.ruleset.rules,
             self.request.method,
         )
+        .map_err(RuntimeError)
     }
 }

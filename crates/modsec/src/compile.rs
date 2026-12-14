@@ -38,9 +38,28 @@ pub(super) fn compile(
                 if variable != "REQUEST_METHOD" {
                     return Err(LoadError::new(line, "unsupported variable"));
                 }
-                let method = operator
-                    .strip_prefix("@streq ")
-                    .ok_or_else(|| LoadError::new(line, "unsupported operator"))?;
+                let (regex, negated, method) =
+                    if let Some(pattern) = operator.strip_prefix("@rx ") {
+                        (
+                            Some(crate::regex::Regex::new(pattern).map_err(|e| {
+                                LoadError::new(line, format!("invalid regex: {e}"))
+                            })?),
+                            false,
+                            String::new(),
+                        )
+                    } else if let Some(pattern) = operator.strip_prefix("!@rx ") {
+                        (
+                            Some(crate::regex::Regex::new(pattern).map_err(|e| {
+                                LoadError::new(line, format!("invalid regex: {e}"))
+                            })?),
+                            true,
+                            String::new(),
+                        )
+                    } else if let Some(method) = operator.strip_prefix("@streq ") {
+                        (None, false, method.to_owned())
+                    } else {
+                        return Err(LoadError::new(line, "unsupported operator"));
+                    };
                 let (mut id, mut status, mut phase, mut deny) = (None, None, None, false);
                 for action in actions.split(',').map(str::trim) {
                     if let Some(v) = action.strip_prefix("id:") {
@@ -83,7 +102,9 @@ pub(super) fn compile(
                     return Err(LoadError::new(line, "status must be between 100 and 599"));
                 }
                 rules.push(Rule {
-                    method: method.to_owned(),
+                    method,
+                    regex,
+                    negated,
                     id,
                     status,
                     phase,
