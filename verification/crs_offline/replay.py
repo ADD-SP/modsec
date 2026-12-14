@@ -1,0 +1,215 @@
+#!/usr/bin/env python3
+"""Replay one explicitly selected FTW case through the local native adapter.
+
+Method, URI and ordered request headers are mapped to the public transaction
+API. Other fixture fields/predicates are surfaced as unsupported.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import subprocess
+import struct
+from pathlib import Path
+
+from adapter import evaluate_log_ids, evaluate_status, parse_fixture
+
+def api_version_for_evidence(token: str) -> str:
+    import re
+    match = re.fullmatch(r"HTTP/([0-9]+\.[0-9]+)", token)
+    if match: return match.group(1)
+    if re.fullmatch(r"[0-9]+\.[0-9]+", token): return token
+    raise ValueError("invalid HTTP version token")
+
+
+def replay(fixture: Path, rules: Path, runner: Path, test_id: str) -> dict:
+    cases = parse_fixture(fixture.read_bytes(), fixture.name)
+    case = next((c for c in cases if str(c.test_id) == test_id), None)
+    if case is None:
+        raise ValueError(f"test_id {test_id!r} not found in {fixture}")
+    if not case.stages:
+        raise ValueError("replay requires at least one stage")
+    if any(stage.index != index for index, stage in enumerate(case.stages)):
+        raise ValueError("malformed stage ordering")
+    stage = case.stages[0]
+    fields = stage.input
+    required = {"method", "uri"}
+    for item in case.stages:
+        missing = sorted(required - set(item.input))
+        if missing:
+            raise ValueError(f"stage {item.index}: cannot replay with absent required API inputs: {', '.join(missing)}")
+        values = item.input
+        if any(key in values for key in ("response_body", "response_data")) and "response_status" not in values:
+            raise ValueError(f"stage {item.index}: response body without response_status cannot be represented by this API")
+    headers = fields.get("headers", {})
+    if not isinstance(headers, dict) or not all(isinstance(k, str) and isinstance(v, str) for k, v in headers.items()):
+        raise ValueError("request headers must be a string-to-string mapping")
+    body = fields.get("data", fields.get("body", ""))
+    if not isinstance(body, str):
+        raise ValueError("request body must be decoded text")
+    unsupported_fields = sorted(set(fields) - {"method", "uri", "version", "headers", "data", "body", "dest_addr", "port"})
+    expected_ids = []
+    unexpected_ids = []
+    pred = stage.predictions or {}
+    if isinstance(pred, dict) and isinstance(pred.get("log"), dict):
+        log = pred["log"]
+        for key in ("expect_ids", "expect_id", "no_expect_ids", "no_expect_id"):
+            if key in log:
+                values = log[key] if isinstance(log[key], list) else [log[key]]
+                target = unexpected_ids if key.startswith("no_") else expected_ids
+                target.extend(int(value) for value in values)
+    method = fields["method"]
+    uri = fields["uri"]
+    if not isinstance(method, str) or not isinstance(uri, str):
+        raise ValueError("method and uri must be text")
+    version = fields.get("version", "1.1")
+    # processConnection requires connection metadata; these are explicit adapter
+    # defaults when FTW omits them, not request fields or network destinations.
+    dest_addr = fields.get("dest_addr", "127.0.0.1")
+    port = fields.get("port", 80)
+    if not all(isinstance(value, str) for value in (version, dest_addr)):
+        raise ValueError("version and dest_addr must be text")
+    api_version_for_evidence(version)
+    if isinstance(port, bool) or not isinstance(port, (int, str)) or (isinstance(port, str) and not port.isdecimal()):
+        raise ValueError("port must be an integer or decimal text")
+    port_number = int(port)
+    if not 0 <= port_number <= 65535:
+        raise ValueError("port must be between 0 and 65535")
+    def field(value: bytes) -> bytes:
+        return struct.pack(">I", len(value)) + value
+    response_status = fields.get("response_status")
+    response_body = fields.get("response_body", fields.get("response_data", ""))
+    if response_status is not None and not isinstance(response_status, str):
+        raise ValueError("response_status must be text")
+    if not isinstance(response_body, str):
+        raise ValueError("response body must be decoded text")
+    response_code = 200
+    if response_status:
+        try:
+            response_code = int(response_status.split(None, 1)[0])
+        except (ValueError, IndexError) as exc:
+            raise ValueError("response_status must begin with an HTTP status code") from exc
+        if not 100 <= response_code <= 599:
+            raise ValueError("response_status code must be between 100 and 599")
+    response_supplied = response_status is not None or "response_body" in fields or "response_data" in fields
+    def encode_stage(current):
+        values = current.input
+        h = values.get("headers", {})
+        if not isinstance(h, dict) or not all(isinstance(k, str) and isinstance(v, str) for k, v in h.items()):
+            raise ValueError("request headers must be a string-to-string mapping")
+        b = values.get("data", values.get("body", ""))
+        if not isinstance(b, str): raise ValueError("request body must be decoded text")
+        m, u = values["method"], values["uri"]
+        v, d, pnum = values.get("version", "1.1"), values.get("dest_addr", "127.0.0.1"), values.get("port", 80)
+        if not all(isinstance(x, str) for x in (m, u, v, d)): raise ValueError("method, uri, version and dest_addr must be text")
+        api_version_for_evidence(v)
+        if isinstance(pnum, bool) or not isinstance(pnum, (int, str)) or (isinstance(pnum, str) and not pnum.isdecimal()): raise ValueError("port must be an integer or decimal text")
+        pnum = int(pnum)
+        if not 0 <= pnum <= 65535: raise ValueError("port must be between 0 and 65535")
+        rs = values.get("response_status")
+        rb = values.get("response_body", values.get("response_data", ""))
+        if rs is not None and not isinstance(rs, str): raise ValueError("response_status must be text")
+        if not isinstance(rb, str): raise ValueError("response body must be decoded text")
+        code = 200
+        if rs:
+            try: code = int(rs.split(None, 1)[0])
+            except (ValueError, IndexError) as exc: raise ValueError("response_status must begin with an HTTP status code") from exc
+            if not 100 <= code <= 599: raise ValueError("response_status code must be between 100 and 599")
+        supplied = rs is not None
+        frame = (b"MRQ3" if supplied else b"MRQ4") + field(m.encode()) + field(u.encode()) + field(v.encode()) + field(d.encode()) + field(str(pnum).encode())
+        frame += struct.pack(">I", len(h))
+        for name, value in h.items(): frame += field(name.encode()) + field(value.encode())
+        frame += field(b.encode())
+        if supplied: frame += struct.pack(">I", code) + field(b"HTTP/1.1") + struct.pack(">I", 0) + field(rb.encode())
+        return frame
+    frames = [encode_stage(item) for item in case.stages]
+    wire = frames[0] if len(frames) == 1 else b"MRS1" + struct.pack(">I", len(frames)) + b"".join(frames)
+    result = subprocess.run([str(runner), str(rules)], input=wire,
+                            check=False, capture_output=True)
+    # Keep callback delivery distinct from the transaction's stored native
+    # RuleMessage list. The callback can be unavailable/empty even when the
+    # transaction itself has logged messages; treating that as an empty log
+    # would incorrectly pass negative predicates (or miss positive ones).
+    observed_ordered = []
+    callback_ordered = []
+    callback_state = "missing"
+    stdout = result.stdout.decode("utf-8", errors="replace")
+    for line in stdout.splitlines():
+        parts = line.split("\t")
+        if parts[0] == "log_callback" and len(parts) > 1:
+            callback_state = parts[1]
+        elif parts[0] == "rule" and len(parts) >= 2:
+            rule_id = int(parts[1])
+            phase = next((p.split("=", 1)[1] for p in parts[2:] if p.startswith("phase=")), None)
+            observed_ordered.append({"id": rule_id, "phase": phase, "source": "transaction"})
+        elif parts[0] == "log" and len(parts) >= 2 and parts[1].isdigit():
+            record = {"id": int(parts[1]), "phase": next((p.split("=", 1)[1] for p in parts[2:] if p.startswith("phase=")), None),
+                      "transaction": next((p.split("=", 1)[1] for p in parts[2:] if p.startswith("tx=")), None),
+                      "source": "callback"}
+            callback_ordered.append(record)
+    stage_records = []
+    if len(case.stages) == 1:
+        stage_records = [observed_ordered]
+    else:
+        # The native runner emits each transaction's rule records before its
+        # stage marker. Preserve order and duplicates, including empty stages.
+        pending = []
+        for line in stdout.splitlines():
+            parts = line.split("\t")
+            if parts[0] == "rule" and len(parts) >= 2:
+                pending.append({"id": int(parts[1]), "phase": next((p.split("=", 1)[1] for p in parts[2:] if p.startswith("phase=")), None), "source": "transaction"})
+            elif parts[0] == "stage" and len(parts) >= 3:
+                number = int(parts[1])
+                if number != len(stage_records) + 1: raise ValueError("malformed native stage ordering")
+                stage_records.append(pending); pending = []
+        if pending:
+            raise ValueError("malformed native sequence output: records without stage boundary")
+        while len(stage_records) < len(case.stages):
+            stage_records.append(None)
+    # Transaction records provide the native stage observation even when the
+    # optional server callback did not deliver. Preserve duplicates and order.
+    observed_ids = {item["id"] for item in observed_ordered}
+    failures = evaluate_log_ids(stage.predictions, observed_ids if observed_ordered or callback_state == "registered" else None)
+    if len(case.stages) > 1:
+        failures = []
+        for index, records in enumerate(stage_records):
+            ids = {record["id"] for record in records} if records is not None else None
+            failures.extend(f"stage {index + 1}: {failure}" for failure in evaluate_log_ids(case.stages[index].predictions, ids))
+    status_assertion = evaluate_status(stage.predictions, None)
+    supported_predicates = {"log", "status"}
+    output = pred if isinstance(pred, dict) else {}
+    unsupported_predicates = sorted(set(output) - supported_predicates)
+    return {"fixture": fixture.name, "rule_id": case.rule_id, "test_id": case.test_id,
+            "stage": stage.index, "mapped_input": {"method": method, "uri": uri, "version": version, "version_synthesized": "version" not in fields, "version_original_utf8_hex": version.encode("utf-8").hex(), "version_api_numeric": api_version_for_evidence(version), "dest_addr": dest_addr, "port": port_number, "connection_metadata_synthesized": sorted(set(("dest_addr", "port")) - set(fields)), "headers": list(headers.items()), "headers_supplied": "headers" in fields, "body_supplied": "data" in fields or "body" in fields},
+            "response_status_synthesized": False,
+            "unsupported_input_fields": sorted(set(unsupported_fields) - {"response_status", "response_body", "response_data"}),
+            "expected_log_ids": expected_ids, "unexpected_log_ids": unexpected_ids,
+            "observed_log_ids": [item["id"] for item in observed_ordered],
+            "observed_log_records": observed_ordered,
+            "callback_log_records": callback_ordered,
+            "callback_observation": callback_state,
+            "log_assertion_failures": failures,
+            "status_assertion": status_assertion,
+            "missing_observations": (["host_response_status"] if status_assertion and status_assertion["result"] == "missing_observation" else []),
+            "unsupported_predicates": unsupported_predicates,
+            "stage_observations": [{"stage": i + 1, "observed_log_records": records,
+                                    "observed_log_ids": [r["id"] for r in records] if records is not None else None,
+                                    "log_assertion_failures": evaluate_log_ids(case.stages[i].predictions, {r["id"] for r in records} if records is not None else None),
+                                    "status_assertion": evaluate_status(case.stages[i].predictions, None),
+                                    "native_result": next((line.split("result=", 1)[1] for line in stdout.splitlines() if line.startswith(f"stage\t{i+1}\t")), None)}
+                                   for i, records in enumerate(stage_records)],
+            "native_returncode": getattr(result, "returncode", 0),
+            "native_failure": getattr(result, "stderr", b"").decode("utf-8", errors="replace") if getattr(result, "returncode", 0) else None,
+            "native_output": stdout}
+
+
+def main() -> None:
+    p = argparse.ArgumentParser()
+    p.add_argument("fixture", type=Path); p.add_argument("rules", type=Path)
+    p.add_argument("runner", type=Path); p.add_argument("test_id")
+    a = p.parse_args()
+    print(json.dumps(replay(a.fixture, a.rules, a.runner, a.test_id), indent=2))
+
+
+if __name__ == "__main__":
+    main()
