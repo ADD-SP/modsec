@@ -1,7 +1,7 @@
 //! Ordered evaluation of compiled rules, independent of the source frontend.
 
 use crate::{
-    MethodOperator, Outcome, Rule, RuleAction, RuleCondition,
+    MethodOperator, Outcome, Request, Rule, RuleAction, RuleCondition,
     state::{StateError, TransactionState},
 };
 
@@ -9,7 +9,7 @@ use crate::{
 pub(super) fn request_headers(
     enabled: bool,
     rules: &[Rule],
-    method: &[u8],
+    request: &Request<'_>,
     state: &mut TransactionState,
 ) -> Result<(Outcome, Vec<crate::RuleMessage>), StateError> {
     if !enabled {
@@ -25,8 +25,8 @@ pub(super) fn request_headers(
                 negated,
             } => {
                 let matched = match operator {
-                    MethodOperator::String(op) => op.evaluate(method, parameter.as_bytes()),
-                    MethodOperator::Numeric(op) => op.evaluate(method, parameter.as_bytes()),
+                    MethodOperator::String(op) => op.evaluate(request.method(), parameter.as_bytes()),
+                    MethodOperator::Numeric(op) => op.evaluate(request.method(), parameter.as_bytes()),
                 };
                 crate::operators::negate(matched, *negated)
             }
@@ -132,7 +132,7 @@ mod tests {
             },
         ];
         assert_eq!(
-            request_headers(true, &rules, b"POST", &mut TransactionState::default())
+            request_headers(true, &rules, &Request::new("POST"), &mut TransactionState::default())
                 .unwrap()
                 .0,
             Outcome::Deny {
@@ -141,13 +141,13 @@ mod tests {
             }
         );
         assert_eq!(
-            request_headers(true, &rules, b"GET", &mut TransactionState::default())
+            request_headers(true, &rules, &Request::new("GET"), &mut TransactionState::default())
                 .unwrap()
                 .0,
             Outcome::Continue
         );
         assert_eq!(
-            request_headers(false, &rules, b"POST", &mut TransactionState::default())
+            request_headers(false, &rules, &Request::new("POST"), &mut TransactionState::default())
                 .unwrap()
                 .0,
             Outcome::Continue
@@ -194,7 +194,7 @@ mod tests {
         ];
         let mut state = TransactionState::default();
         assert_eq!(
-            request_headers(true, &rules, b"POST", &mut state),
+            request_headers(true, &rules, &Request::new("POST"), &mut state),
             Ok((
                 Outcome::Deny {
                     status: 403,
@@ -223,7 +223,7 @@ mod tests {
             }],
         )];
         assert!(matches!(
-            request_headers(true, &bad, b"POST", &mut state),
+            request_headers(true, &bad, &Request::new("POST"), &mut state),
             Err(StateError::MissingVariable(_))
         ));
         assert_eq!(state.get("x").unwrap(), None);

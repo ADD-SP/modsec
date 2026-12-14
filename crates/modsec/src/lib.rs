@@ -347,7 +347,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
         let evaluated = evaluate::request_headers(
             self.ruleset.enabled,
             &self.ruleset.rules,
-            self.request.method(),
+            &self.request,
             &mut self.state,
         );
         let (outcome, messages) = match evaluated {

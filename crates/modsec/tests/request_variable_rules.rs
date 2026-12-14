@@ -3,7 +3,7 @@ use modsec::{Engine, Header, Outcome, Request};
 fn run(rule: &str, req: Request<'_>) -> Outcome {
     let source = format!("SecRuleEngine On\n{rule}\n");
     let rules = Engine.load(&source).unwrap();
-    rules.transaction(req).process_request_headers()
+    rules.transaction(req).process_request_headers().unwrap()
 }
 
 #[test]
