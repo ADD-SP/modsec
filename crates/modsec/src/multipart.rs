@@ -9,10 +9,20 @@ pub(crate) enum MultipartError {
     TooManyFields,
 }
 
+#[cfg(test)]
 pub(crate) fn parse<'a>(
     body: &'a [u8],
     content_type: &[u8],
 ) -> Result<Vec<OwnedArgument<'a>>, MultipartError> {
+    parse_with_headers(body, content_type).map(|(arguments, _)| arguments)
+}
+
+type ParsedMultipart<'a> = (Vec<OwnedArgument<'a>>, Vec<Option<&'a [u8]>>);
+
+pub(crate) fn parse_with_headers<'a>(
+    body: &'a [u8],
+    content_type: &[u8],
+) -> Result<ParsedMultipart<'a>, MultipartError> {
     let boundary = parameter(content_type, b"boundary").ok_or(MultipartError::MissingBoundary)?;
     let boundary = match boundary.strip_prefix(b"\"") {
         Some(quoted) => quoted
@@ -35,9 +45,10 @@ pub(crate) fn parse<'a>(
         .strip_prefix(delimiter.as_slice())
         .ok_or(MultipartError::MalformedPart)?;
     let mut result = Vec::new();
+    let mut part_headers = Vec::new();
     if data.starts_with(b"--") {
         return if trim(data[2..].strip_prefix(b"\r\n").unwrap_or(&data[2..])).is_empty() {
-            Ok(result)
+            Ok((result, part_headers))
         } else {
             Err(MultipartError::MalformedPart)
         };
@@ -72,6 +83,7 @@ pub(crate) fn parse<'a>(
                 name: ArgumentBytes::Borrowed(name),
                 value: ArgumentBytes::Borrowed(&data[value_start..end]),
             });
+            part_headers.push(Some(headers));
         }
         let after = &data[end + marker.len()..];
         if let Some(tail) = after.strip_prefix(b"--") {
@@ -79,7 +91,7 @@ pub(crate) fn parse<'a>(
             if !tail.is_empty() {
                 return Err(MultipartError::MalformedPart);
             }
-            return Ok(result);
+            return Ok((result, part_headers));
         }
         data = after
             .strip_prefix(b"\r\n")

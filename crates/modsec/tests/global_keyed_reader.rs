@@ -55,3 +55,26 @@ fn global_dotted_and_colon_readers_share_engine_collection_across_transactions()
         }
     );
 }
+
+#[test]
+fn global_colon_setvar_matches_modsecurity_colon_conf_across_transactions() {
+    // Exact rule text from the independent #142 reproduction fixture.
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecAction \"id:215000,phase:1,initcol:global=demo,pass,nolog\"\n",
+            "SecRule REQUEST_METHOD \"@streq POST\" \"id:215001,phase:1,setvar:GLOBAL:name=apple,pass,nolog\"\n",
+            "SecRule GLOBAL:name \"@streq apple\" \"id:215002,phase:1,deny,status:403,msg:'GLOBAL colon matched'\"\n",
+        ))
+        .unwrap();
+    for method in ["POST", "GET"] {
+        let mut tx = rules.transaction(Request::new(method));
+        assert_eq!(
+            tx.process_request_headers().unwrap(),
+            Outcome::Deny {
+                status: 403,
+                rule_id: 215002
+            }
+        );
+    }
+}

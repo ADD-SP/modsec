@@ -102,13 +102,27 @@ fn ctl_request_body_processor(control: &str) -> Option<RuleAction> {
     if !name.eq_ignore_ascii_case("requestBodyProcessor") {
         return None;
     }
-    if processor.eq_ignore_ascii_case("URLENCODED") {
-        Some(RuleAction::RequestBodyProcessorUrlEncoded)
-    } else if processor.eq_ignore_ascii_case("JSON") {
-        Some(RuleAction::RequestBodyProcessorJson)
-    } else {
-        None
-    }
+    processor
+        .eq_ignore_ascii_case("URLENCODED")
+        .then_some(RuleAction::RequestBodyProcessorUrlEncoded)
+        .or_else(|| {
+            processor
+                .eq_ignore_ascii_case("XML")
+                .then_some(RuleAction::RequestBodyProcessorXml)
+        })
+        .or_else(|| {
+            processor
+                .eq_ignore_ascii_case("JSON")
+                .then_some(RuleAction::RequestBodyProcessorJson)
+        })
+}
+
+/// v3.0.17 parses this control as a generic Action, with no execution override.
+fn ctl_force_request_body_variable(control: &str) -> Option<RuleAction> {
+    let (name, value) = control.split_once('=')?;
+    (name.eq_ignore_ascii_case("forceRequestBodyVariable")
+        && (value.eq_ignore_ascii_case("on") || value.eq_ignore_ascii_case("off")))
+    .then_some(RuleAction::ForceRequestBodyVariable)
 }
 
 fn ctl_audit_engine(control: &str) -> Option<RuleAction> {
@@ -128,6 +142,8 @@ fn ctl_audit_engine(control: &str) -> Option<RuleAction> {
 /// Validate parsed statements and compile their supported semantics.
 pub(super) fn compile(
     statements: impl IntoIterator<Item = Statement>,
+    operators: &crate::OperatorRegistry,
+    pcre_match_limit: u32,
 ) -> Result<(RuleEngineMode, Vec<Rule>, Vec<String>), LoadError> {
     // Target updates are configuration directives over rules, not executable
     // statements. Resolve them only after all rule definitions have been
@@ -213,7 +229,8 @@ pub(super) fn compile(
                     let selector = target.selector;
                     let scalar_supported = matches!(
                         family.as_str(),
-                        "REQUEST_METHOD"
+                        "MATCHED_VAR"
+                            | "REQUEST_METHOD"
                             | "RESPONSE_STATUS"
                             | "RESPONSE_BODY"
                             | "RESPONSE_HEADERS"
@@ -249,7 +266,12 @@ pub(super) fn compile(
                     );
                     let collection = matches!(
                         family.as_str(),
-                        "REQUEST_HEADERS" | "REQUEST_COOKIES" | "ARGS" | "ARGS_GET" | "ARGS_POST"
+                        "REQUEST_HEADERS"
+                            | "REQUEST_COOKIES"
+                            | "ARGS"
+                            | "ARGS_GET"
+                            | "ARGS_POST"
+                            | "ARGS_NAMES"
                     );
                     let supported = if selector.is_some() {
                         collection
@@ -286,7 +308,10 @@ pub(super) fn compile(
                                                 .unwrap_or("")
                                                 .to_ascii_uppercase()
                                                 .as_str(),
-                                            "REQUEST_HEADERS" | "ARGS" | "REQUEST_COOKIES"
+                                            "REQUEST_HEADERS"
+                                                | "ARGS"
+                                                | "ARGS_NAMES"
+                                                | "REQUEST_COOKIES"
                                         )
                                     })
                                     .cloned()
@@ -302,7 +327,10 @@ pub(super) fn compile(
                                                 .unwrap_or("")
                                                 .to_ascii_uppercase()
                                                 .as_str(),
-                                            "REQUEST_HEADERS" | "ARGS" | "REQUEST_COOKIES"
+                                            "REQUEST_HEADERS"
+                                                | "ARGS"
+                                                | "ARGS_NAMES"
+                                                | "REQUEST_COOKIES"
                                         )
                                         .then_some(position)
                                     })
@@ -326,7 +354,10 @@ pub(super) fn compile(
                                     for item in parsed {
                                         if matches!(
                                             item.variable.to_ascii_uppercase().as_str(),
-                                            "REQUEST_HEADERS" | "ARGS" | "REQUEST_COOKIES"
+                                            "REQUEST_HEADERS"
+                                                | "ARGS"
+                                                | "ARGS_NAMES"
+                                                | "REQUEST_COOKIES"
                                         ) {
                                             collection_targets.push(target.to_owned());
                                             positions.push(selectors.len() + offset);
@@ -356,7 +387,10 @@ pub(super) fn compile(
                                     if parsed.iter().any(|item| {
                                         matches!(
                                             item.variable.to_ascii_uppercase().as_str(),
-                                            "REQUEST_HEADERS" | "ARGS" | "REQUEST_COOKIES"
+                                            "REQUEST_HEADERS"
+                                                | "ARGS"
+                                                | "ARGS_NAMES"
+                                                | "REQUEST_COOKIES"
                                         )
                                     }) {
                                         collection_targets.push(target.as_str());
@@ -480,6 +514,8 @@ pub(super) fn compile(
                             });
                         } else if let Some(processor) = ctl_request_body_processor(control) {
                             compiled.push(processor);
+                        } else if let Some(force) = ctl_force_request_body_variable(control) {
+                            compiled.push(force);
                         } else if let Some(policy) = ctl_audit_engine(control) {
                             compiled.push(policy);
                         } else if control
@@ -491,6 +527,13 @@ pub(super) fn compile(
                             name.eq_ignore_ascii_case("requestBodyProcessor")
                         }) {
                             return Err(LoadError::new(line, "unsupported request body processor"));
+                        } else if control.split_once('=').is_some_and(|(name, _)| {
+                            name.eq_ignore_ascii_case("forceRequestBodyVariable")
+                        }) {
+                            return Err(LoadError::new(
+                                line,
+                                "invalid forceRequestBodyVariable value",
+                            ));
                         } else {
                             return Err(LoadError::new(
                                 line,
@@ -612,9 +655,24 @@ pub(super) fn compile(
                 let tx_count = variable
                     .strip_prefix("&TX:")
                     .or_else(|| variable.strip_prefix("&tx:"));
-                let request_count = ["ARGS", "REQUEST_HEADERS"]
-                    .into_iter()
-                    .find(|family| variable.eq_ignore_ascii_case(&format!("&{family}")));
+                // Collection counts may be scoped to a key (for example
+                // `&REQUEST_HEADERS:Transfer-Encoding`). Keep the spelling
+                // intact for the normal variable resolver, which owns key
+                // matching and duplicate semantics.
+                let request_count = variable.strip_prefix('&').filter(|selector| {
+                    let family = selector.split(':').next().unwrap_or("");
+                    [
+                        "ARGS",
+                        "ARGS_GET",
+                        "ARGS_POST",
+                        "REQUEST_HEADERS",
+                        "RESPONSE_HEADERS",
+                        "REQUEST_COOKIES",
+                        "FILES",
+                    ]
+                    .iter()
+                    .any(|supported| family.eq_ignore_ascii_case(supported))
+                });
                 let tx_value = variable
                     .strip_prefix("TX:")
                     .or_else(|| variable.strip_prefix("tx:"));
@@ -668,8 +726,11 @@ pub(super) fn compile(
                             .ok_or_else(|| LoadError::new(line, "invalid phrase file"))?,
                     ),
                     "@rx" => MethodOperator::Regex {
-                        regex: crate::regex::Regex::new(parameter)
-                            .map_err(|_| LoadError::new(line, "invalid regex pattern"))?,
+                        regex: crate::regex::Regex::new_with_match_limit(
+                            parameter,
+                            pcre_match_limit,
+                        )
+                        .map_err(|_| LoadError::new(line, "invalid regex pattern"))?,
                         negated,
                     },
                     "@streq" => MethodOperator::String(StringOperator::Streq),
@@ -712,6 +773,10 @@ pub(super) fn compile(
                     "@ge" => MethodOperator::Numeric(NumericOperator::Ge),
                     "@lt" => MethodOperator::Numeric(NumericOperator::Lt),
                     "@le" => MethodOperator::Numeric(NumericOperator::Le),
+                    _ if name.starts_with('@') => operators
+                        .get(&name[1..])
+                        .map(MethodOperator::Custom)
+                        .ok_or_else(|| LoadError::new(line, "unsupported operator"))?,
                     _ => return Err(LoadError::new(line, "unsupported operator")),
                 };
                 let parsed = parsed_actions;
@@ -883,6 +948,8 @@ pub(super) fn compile(
                             });
                         } else if let Some(processor) = ctl_request_body_processor(control) {
                             compiled_actions.push(processor);
+                        } else if let Some(force) = ctl_force_request_body_variable(control) {
+                            compiled_actions.push(force);
                         } else if let Some(policy) = ctl_audit_engine(control) {
                             compiled_actions.push(policy);
                         } else if control
@@ -894,6 +961,13 @@ pub(super) fn compile(
                             name.eq_ignore_ascii_case("requestBodyProcessor")
                         }) {
                             return Err(LoadError::new(line, "unsupported request body processor"));
+                        } else if control.split_once('=').is_some_and(|(name, _)| {
+                            name.eq_ignore_ascii_case("forceRequestBodyVariable")
+                        }) {
+                            return Err(LoadError::new(
+                                line,
+                                "invalid forceRequestBodyVariable value",
+                            ));
                         } else {
                             return Err(LoadError::new(
                                 line,
@@ -1057,14 +1131,9 @@ pub(super) fn compile(
                         negated,
                     }
                 } else if let Some(pattern) = tx_regex {
-                    if matches!(operator, MethodOperator::Numeric(_)) {
-                        return Err(LoadError::new(
-                            line,
-                            "TX regex target requires value operator",
-                        ));
-                    }
                     RuleCondition::TxRegex {
-                        regex: crate::regex::Regex::new(pattern).map_err(|error| error.to_string()),
+                        regex: crate::regex::Regex::new_with_match_limit(pattern, pcre_match_limit)
+                            .map_err(|error| error.to_string()),
                         operator,
                         parameter: parameter.to_owned(),
                         negated,
@@ -1105,6 +1174,7 @@ pub(super) fn compile(
                                 | MethodOperator::UnconditionalMatch
                                 | MethodOperator::Phrase(_)
                                 | MethodOperator::Regex { .. }
+                                | MethodOperator::Custom(_)
                         ) {
                             return Err(LoadError::new(
                                 line,
@@ -1149,10 +1219,12 @@ pub(super) fn compile(
                             })
                             || matches!(
                                 family.as_str(),
-                                "REQUEST_METHOD"
+                                "MATCHED_VAR"
+                                    | "REQUEST_METHOD"
                                     | "REQUEST_PROTOCOL"
                                     | "REQUEST_LINE"
                                     | "REQBODY_PROCESSOR"
+                                    | "REQBODY_ERROR"
                                     | "RESPONSE_STATUS"
                                     | "RESPONSE_BODY"
                                     | "RESPONSE_HEADERS"
@@ -1177,6 +1249,8 @@ pub(super) fn compile(
                                     | "REQUEST_COOKIES"
                                     | "REQUEST_COOKIES_NAMES"
                                     | "REQUEST_COOKIES_COUNT"
+                                    | "FILES"
+                                    | "FILES_NAMES"
                                     | "ARGS"
                                     | "ARGS_GET"
                                     | "ARGS_POST"
@@ -1187,6 +1261,7 @@ pub(super) fn compile(
                                     | "ARGS_GET_COUNT"
                                     | "ARGS_POST_COUNT"
                                     | "ARGS_COMBINED_SIZE"
+                                    | "XML"
                             ) && target.selector.is_none()
                             || (selector.contains(':')
                                 && matches!(
@@ -1197,6 +1272,8 @@ pub(super) fn compile(
                                         | "ARGS"
                                         | "ARGS_GET"
                                         | "ARGS_POST"
+                                        | "FILES"
+                                        | "XML"
                                 ));
                         if !supported {
                             return Err(LoadError::new(line, "unsupported variable"));
@@ -1212,7 +1289,7 @@ pub(super) fn compile(
                                 // continue to correspond to the original target order.
                                 if !matches!(
                                     t.variable.to_ascii_uppercase().as_str(),
-                                    "REQUEST_HEADERS" | "ARGS" | "REQUEST_COOKIES"
+                                    "REQUEST_HEADERS" | "ARGS" | "ARGS_NAMES" | "REQUEST_COOKIES"
                                 ) && targets.iter().any(|excluded| {
                                     excluded.excluded
                                         && excluded.variable.eq_ignore_ascii_case(t.variable)
@@ -1236,7 +1313,10 @@ pub(super) fn compile(
                                     .filter(|(_, target)| {
                                         matches!(
                                             target.variable.to_ascii_uppercase().as_str(),
-                                            "REQUEST_HEADERS" | "ARGS" | "REQUEST_COOKIES"
+                                            "REQUEST_HEADERS"
+                                                | "ARGS"
+                                                | "ARGS_NAMES"
+                                                | "REQUEST_COOKIES"
                                         )
                                     })
                                     .map(|(_, target)| {
@@ -1255,7 +1335,10 @@ pub(super) fn compile(
                                     .filter(|(_, target)| {
                                         matches!(
                                             target.variable.to_ascii_uppercase().as_str(),
-                                            "REQUEST_HEADERS" | "ARGS" | "REQUEST_COOKIES"
+                                            "REQUEST_HEADERS"
+                                                | "ARGS"
+                                                | "ARGS_NAMES"
+                                                | "REQUEST_COOKIES"
                                         )
                                     })
                                     .map(|(position, _)| position)
