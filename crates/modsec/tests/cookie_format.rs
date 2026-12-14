@@ -44,6 +44,39 @@ fn accepted_formats_resolve_the_same_borrowed_cookie_collection() {
 }
 
 #[test]
+fn sequential_transactions_on_one_ruleset_do_not_leak_cookie_values() {
+    let source = "SecCookieFormat 2\nSecRuleEngine On\nSecRule REQUEST_COOKIES:color \"@streq green\" \"id:4,phase:1,deny\"";
+    let engine = Engine.load(source).unwrap();
+
+    let green = [Header {
+        name: b"Cookie",
+        value: b"color=green",
+    }];
+    assert_eq!(
+        engine
+            .transaction(Request::new("GET").with_headers(&green))
+            .process_request_headers()
+            .unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 4
+        }
+    );
+
+    let blue = [Header {
+        name: b"Cookie",
+        value: b"color=blue",
+    }];
+    assert_eq!(
+        engine
+            .transaction(Request::new("GET").with_headers(&blue))
+            .process_request_headers()
+            .unwrap(),
+        Outcome::Continue
+    );
+}
+
+#[test]
 fn malformed_and_unsupported_values_are_load_errors() {
     for format in ["1", "-1", "invalid"] {
         assert!(
