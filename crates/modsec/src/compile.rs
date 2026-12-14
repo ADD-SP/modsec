@@ -10,6 +10,9 @@ pub(super) enum Statement {
         value: String,
         line: usize,
     },
+    ComponentSignature {
+        value: String,
+    },
     Rule {
         variable: String,
         operator: String,
@@ -25,12 +28,16 @@ pub(super) enum Statement {
 /// Validate parsed statements and compile their supported semantics.
 pub(super) fn compile(
     statements: impl IntoIterator<Item = Statement>,
-) -> Result<(bool, Vec<Rule>), LoadError> {
+) -> Result<(bool, Vec<Rule>, Vec<String>), LoadError> {
     let mut enabled = false;
     let mut rules = Vec::new();
     let mut ids = std::collections::HashSet::new();
+    let mut component_signatures = Vec::new();
     for statement in statements {
         match statement {
+            Statement::ComponentSignature { value } => {
+                component_signatures.push(value);
+            }
             Statement::Action { actions, line } => {
                 let mut id = None;
                 let mut phase = None;
@@ -231,5 +238,5 @@ pub(super) fn compile(
     if !enabled {
         return Err(LoadError::new(1, "missing `SecRuleEngine On`"));
     }
-    Ok((enabled, rules))
+    Ok((enabled, rules, component_signatures))
 }

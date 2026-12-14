@@ -138,8 +138,16 @@ struct Rule {
 pub struct RuleSet {
     enabled: bool,
     rules: Vec<Rule>,
+    component_signatures: Vec<String>,
 }
 impl RuleSet {
+    /// Return effective `SecComponentSignature` values in source order.
+    ///
+    /// Repeated declarations are retained rather than collapsed, so callers
+    /// can observe the complete effective ordered configuration.
+    pub fn component_signatures(&self) -> &[String] {
+        &self.component_signatures
+    }
     /// Create an independent transaction borrowing the request.
     ///
     /// ```
@@ -185,6 +193,22 @@ impl Engine {
             if text.trim().is_empty() || text.trim_start().starts_with('#') {
                 continue;
             }
+            if statement::parse_directive(text)
+                .is_ok_and(|directive| directive.name == "SecComponentSignature")
+            {
+                let value = statement::parse_component_signature(text)
+                    .map_err(|_| LoadError::new(line, "invalid SecComponentSignature syntax"))?;
+                if value.is_empty() {
+                    return Err(LoadError::new(
+                        line,
+                        "SecComponentSignature must not be empty",
+                    ));
+                }
+                statements.push(compile::Statement::ComponentSignature {
+                    value: value.to_owned(),
+                });
+                continue;
+            }
             if let Ok(directive) = statement::parse_directive(text)
                 && directive.name == "SecRuleEngine"
             {
@@ -225,8 +249,12 @@ impl Engine {
             });
         }
 
-        let (enabled, rules) = compile::compile(statements)?;
-        Ok(RuleSet { enabled, rules })
+        let (enabled, rules, component_signatures) = compile::compile(statements)?;
+        Ok(RuleSet {
+            enabled,
+            rules,
+            component_signatures,
+        })
     }
 }
 
