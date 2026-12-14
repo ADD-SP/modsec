@@ -452,9 +452,10 @@ impl Engine {
                         continue;
                     }
                     "SecRequestBodyNoFilesLimit" => {
-                        request_body_no_files_limit = directive.body.trim().parse().map_err(|_| {
-                            LoadError::new(line, "invalid SecRequestBodyNoFilesLimit value")
-                        })?;
+                        request_body_no_files_limit =
+                            directive.body.trim().parse().map_err(|_| {
+                                LoadError::new(line, "invalid SecRequestBodyNoFilesLimit value")
+                            })?;
                         continue;
                     }
                     "SecRequestBodyLimitAction" => {
