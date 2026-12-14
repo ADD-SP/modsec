@@ -95,7 +95,8 @@ fn dynamic_key_selects_persistent_ip_state_across_transactions() {
     let rules = Engine
         .load(
             r#"SecRuleEngine On
-SecRule REQUEST_METHOD "@streq POST" "id:912050,phase:1,initcol:ip=%{REMOTE_ADDR},setvar:IP.marker=green,pass,nolog"
+SecRule REQUEST_METHOD "@streq POST" "id:912050,phase:1,initcol:ip=%{REMOTE_ADDR},pass,nolog"
+SecRule REQUEST_METHOD "@streq POST" "id:912053,phase:1,setvar:IP.marker=green,pass,nolog"
 SecAction "id:912051,phase:1,initcol:ip=%{REMOTE_ADDR},pass,nolog"
 SecRule IP:marker "@streq green" "id:912052,phase:1,deny,status:422,nolog"
 "#,
