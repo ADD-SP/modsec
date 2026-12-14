@@ -322,8 +322,9 @@ fn unit_case(file: &str, n: usize, t: &Ordered, raw: &str) -> Value {
     let expected_output = get("output").and_then(Ordered::str).unwrap_or("");
     let decoded_input = decode_unit_bytes(input);
     let decoded_output = decode_unit_bytes(expected_output);
+    let expected_ret = get("ret").map(Ordered::json).or_else(|| (typ == "op").then_some(json!(0)));
     let mut assertions = vec![
-        json!({"path":"ret","expected":get("ret").map(Ordered::json),"reference":{"observed":null,"assertion":"pending"},"implementation":{"observed":null,"assertion":"pending"},"scope":"observable","compatibility":"pending"}),
+        json!({"path":"ret","expected":expected_ret,"reference":{"observed":null,"assertion":"pending"},"implementation":{"observed":null,"assertion":"pending"},"scope":if typ == "tfn" {"pending_unasserted_transformation_return"} else {"observable"},"compatibility":"pending"}),
     ];
     // Upstream checks operator output only when capture is enabled or an
     // expected output is non-empty. Transformations always compare output.
@@ -1337,6 +1338,8 @@ fn ingest(case: &mut Value, side: &str, observation: &Value) -> Result<(), Strin
             json!({"observed":observed,"assertion":"unsupported","reason":reason})
         } else if !success_status {
             json!({"observed":observed,"assertion":"pending","reason":format!("observation_status_{status}")})
+        } else if case.get("unit").and_then(|u| u.get("mode")).and_then(Value::as_str) == Some("transformation") && path == "ret" {
+            json!({"observed":observed,"assertion":"not_applicable","reason":"upstream does not assert transformation return values"})
         } else if let Some(value) = observed {
             let matches = if assertion
                 .get("scope")
@@ -1639,7 +1642,7 @@ mod tests {
     }
     #[test]
     fn per_side_ingestion_evaluates_assertions_without_cross_side_verdict() {
-        let raw = r#"[{"type":"tfn","name":"x","input":"A","ret":1,"output":"a"}]"#;
+        let raw = r#"[{"type":"op","name":"x","input":"A","ret":1,"output":"a"}]"#;
         let mut case = convert_unit("u.json", raw).unwrap().remove(0);
         ingest(
             &mut case,
@@ -1688,7 +1691,7 @@ mod tests {
     }
     #[test]
     fn per_side_ingestion_records_failures_and_missing_values() {
-        let raw = r#"[{"type":"tfn","name":"x","input":"A","ret":1,"output":"a"}]"#;
+        let raw = r#"[{"type":"op","name":"x","input":"A","ret":1,"output":"a"}]"#;
         let mut case = convert_unit("u.json", raw).unwrap().remove(0);
         ingest(
             &mut case,
@@ -1717,7 +1720,7 @@ mod tests {
 
     #[test]
     fn failed_status_and_invalid_expectations_never_pass_and_raw_is_retained() {
-        let raw = r#"[{"type":"tfn","name":"x","input":"A","ret":1,"output":"a"}]"#;
+        let raw = r#"[{"type":"op","name":"x","input":"A","ret":1,"output":"a"}]"#;
         let mut case = convert_unit("u.json", raw).unwrap().remove(0);
         let failed = json!({"status":"execution_error","ret":true,"output":[97],"errors":[{"display":"failed"}]});
         ingest(&mut case, "reference", &failed).unwrap();
@@ -1749,6 +1752,30 @@ mod tests {
     }
 
     #[test]
+    fn transformation_return_is_not_asserted_but_output_remains_asserted() {
+        let raw = r#"[{"type":"tfn","name":"x","input":"A","ret":1,"output":"a"}]"#;
+        for (output, expected) in [([97], "pass"), ([120], "fail")] {
+            let mut case = convert_unit("u.json", raw).unwrap().remove(0);
+            for side in ["reference", "implementation"] {
+                let obs = json!({"status":"observed","ret":false,"output":output});
+                ingest(&mut case, side, &obs).unwrap();
+                let ret = &case["ledger"]["assertions"][0][side];
+                assert_eq!(ret["assertion"], "not_applicable");
+                assert_eq!(ret["reason"], "upstream does not assert transformation return values");
+                assert_eq!(ret["observed"], false);
+                assert_eq!(case["ledger"]["assertions"][1][side]["assertion"], expected);
+            }
+            let failed = json!({"status":"execution_error","ret":false,"output":output});
+            ingest(&mut case, "reference", &failed).unwrap();
+            assert_eq!(case["ledger"]["assertions"][0]["reference"]["assertion"], "pending");
+        }
+        let absent = convert_unit("u.json", r#"[{"type":"op","name":"x","input":"A"}]"#).unwrap().remove(0);
+        assert_eq!(absent["ledger"]["assertions"][0]["expected"], 0);
+        let malformed = convert_unit("u.json", r#"[{"type":"op","name":"x","input":"A","ret":"bad"}]"#).unwrap().remove(0);
+        assert_eq!(malformed["ledger"]["assertions"][0]["expected"], "bad");
+    }
+
+    #[test]
     fn bool_return_matches_only_valid_integer_contract_on_both_sides() {
         let raw = r#"[{"type":"op","name":"contains","input":"x","param":"x","ret":1}]"#;
         let mut case = convert_unit("u.json", raw).unwrap().remove(0);
@@ -1762,7 +1789,7 @@ mod tests {
     fn malformed_status_and_output_shapes_are_pending_on_each_side() {
         let mut case = convert_unit(
             "u.json",
-            r#"[{"type":"tfn","name":"x","input":"A","ret":1,"output":"a"}]"#,
+            r#"[{"type":"op","name":"x","input":"A","ret":1,"output":"a"}]"#,
         )
         .unwrap()
         .remove(0);
