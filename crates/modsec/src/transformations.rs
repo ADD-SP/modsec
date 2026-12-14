@@ -20,6 +20,11 @@ pub enum Transformation {
     RemoveNulls,
     /// Decode valid `%HH` escapes; malformed escapes are preserved verbatim.
     UrlDecode,
+    /// Decode percent escapes, `+`, and `%uXXXX` using the default US-ASCII
+    /// Unicode mapping (including full-width ASCII). Other mappings are not configurable yet.
+    UrlDecodeUni,
+    /// Encode each byte as two lowercase hexadecimal ASCII digits.
+    HexEncode,
 }
 
 /// Apply a transformation list to bytes, preserving an input borrow when possible.
@@ -50,6 +55,8 @@ pub fn apply_transformations<'a>(
             Transformation::Trim => trim(value),
             Transformation::RemoveNulls => remove_nulls(value),
             Transformation::UrlDecode => url_decode(value),
+            Transformation::UrlDecodeUni => url_decode_uni(value),
+            Transformation::HexEncode => hex_encode(value),
         };
     }
     value
@@ -107,6 +114,63 @@ fn url_decode(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
     } else {
         Cow::Owned(decoded)
     }
+}
+
+fn hex_encode(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
+    const HEX: &[u8; 16] = b"0123456789abcdef";
+    let mut result = Vec::with_capacity(value.len().saturating_mul(2));
+    for &byte in value.iter() {
+        result.push(HEX[(byte >> 4) as usize]);
+        result.push(HEX[(byte & 0x0f) as usize]);
+    }
+    Cow::Owned(result)
+}
+
+fn url_decode_uni(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
+    let bytes = value.as_ref();
+    let mut out = Vec::with_capacity(bytes.len());
+    let mut i = 0;
+    while i < bytes.len() {
+        if bytes[i] == b'+' {
+            out.push(b' ');
+            i += 1;
+            continue;
+        }
+        if bytes[i] == b'%'
+            && i + 5 < bytes.len()
+            && bytes[i + 1].eq_ignore_ascii_case(&b'u')
+            && let (Some(a), Some(b), Some(c), Some(d)) = (
+                hex(bytes[i + 2]),
+                hex(bytes[i + 3]),
+                hex(bytes[i + 4]),
+                hex(bytes[i + 5]),
+            )
+        {
+            let cp = (a as u16) << 12 | (b as u16) << 8 | (c as u16) << 4 | d as u16;
+            // Default 20127 mapping is byte identity for U+0000..U+00FF,
+            // plus the full-width ASCII block (U+FF01..U+FF5E).
+            if cp <= 0xff {
+                out.push(cp as u8);
+            } else if (0xff01..=0xff5e).contains(&cp) {
+                out.push((cp - 0xfee0) as u8);
+            } else {
+                out.extend_from_slice(&bytes[i..i + 6]);
+            }
+            i += 6;
+            continue;
+        }
+        if bytes[i] == b'%'
+            && i + 2 < bytes.len()
+            && let (Some(a), Some(b)) = (hex(bytes[i + 1]), hex(bytes[i + 2]))
+        {
+            out.push((a << 4) | b);
+            i += 3;
+            continue;
+        }
+        out.push(bytes[i]);
+        i += 1;
+    }
+    if out == bytes { value } else { Cow::Owned(out) }
 }
 
 fn hex(byte: u8) -> Option<u8> {
@@ -172,6 +236,46 @@ mod tests {
         assert_eq!(
             apply_transformations(b"%2520", &[Transformation::UrlDecode]).as_ref(),
             b"%20"
+        );
+    }
+
+    #[test]
+    fn hex_encode_and_unicode_decode_match_reference_vectors_and_compose_in_order() {
+        assert_eq!(
+            apply_transformations(b"Test\0Case", &[Transformation::HexEncode]).as_ref(),
+            b"546573740043617365"
+        );
+        assert_eq!(
+            apply_transformations(&[0, 0x80, 0xff], &[Transformation::HexEncode]).as_ref(),
+            b"0080ff"
+        );
+        assert_eq!(
+            apply_transformations(
+                b"+%u0000%u00ff%uff21%uff5e%uff00%u1100%Q1%",
+                &[Transformation::UrlDecodeUni]
+            )
+            .as_ref(),
+            b" \0\xffA~%uff00%u1100%Q1%"
+        );
+        assert_eq!(
+            apply_transformations(
+                b"%uff21",
+                &[Transformation::UrlDecodeUni, Transformation::Lowercase]
+            )
+            .as_ref(),
+            b"a"
+        );
+        assert_eq!(
+            apply_transformations(
+                b"%uff21",
+                &[Transformation::Lowercase, Transformation::UrlDecodeUni]
+            )
+            .as_ref(),
+            b"A"
+        );
+        assert_eq!(
+            apply_transformations(b"%2521", &[Transformation::UrlDecodeUni]).as_ref(),
+            b"%21"
         );
     }
 }
