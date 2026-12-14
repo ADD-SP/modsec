@@ -289,6 +289,25 @@ fn omitted_and_repeated_default_phases_resolve_like_v3() {
     );
 }
 
+#[test]
+fn explicit_block_without_default_action_keeps_rule_status() {
+    use modsec::{Engine, Outcome, Request};
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@streq POST\" \"id:7095,phase:1,block,status:409\"\n",
+        ))
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("POST"));
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 409,
+            rule_id: 7095
+        }
+    );
+}
+
 /// Compile the entire unchanged setup file through the public engine API.
 #[test]
 #[ignore = "requires the pinned §A CRS checkout"]

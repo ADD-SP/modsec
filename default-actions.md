@@ -67,17 +67,21 @@ transform list at its position.
   this task. Fixture expected logs are preserved verbatim above; semantics of
   independent earlier-vs-later transforms beyond these cases remain open.
 
-### DEFAULTS-002 — duplicate phase actions
+### DEFAULTS-002 — phase selection defaults and ordering
 
-- Category/status: malformed declaration handling; local check added, reference
-  comparison open. The lowering previously silently replaced an earlier phase
-  with a later one. Duplicate `phase` is now rejected rather than silently
-  accepted. No pinned reference fixture or raw reference observation yet;
-  report is a compatibility question, not a confirmed v3 discrepancy.
-- Regression input and command: `"phase:1,phase:2,pass"`; exercised by
-  `cargo test -p modsec --locked`.
-- Limit: independently confirm v3.0.17's load result before classifying as a
-  confirmed gap.
+- Category/status: load-semantics gap fixed locally; integrated test pending.
+  Native v3.0.17 accepts `SecDefaultAction "deny"`, using phase 1, and accepts
+  `SecDefaultAction "phase:1,phase:2,deny"`, selecting phase 2. Two separate
+  declarations resolving to the same phase are still rejected.
+- Evidence: with `/usr/local/bin/modsec-rules-check` linked to the pinned
+  v3.0.17 installation, synthetic configurations for omitted phase and
+  repeated phase both report `Test ok`; `phase:8` reports `Unknown phase: 8`;
+  duplicate phase directives report `SecDefaultActions can only be placed
+  once per phase and configuration context`.
+- Regression: Rust lowering tests exercise omitted and repeated phase; the
+  public-engine regression checks inherited block behavior and chosen status.
+  Run `cargo test -p modsec --locked` once the unrelated inherited T316 build
+  failure is resolved.
 
 ## 中文
 
@@ -92,4 +96,7 @@ transform list at its position.
 
 `inherit` 将规则级中断、日志和转换覆盖应用于默认策略；它不会编译任意规则动作。
 转换按源顺序处理；`t:none` 在其所在位置清除已累积转换。重复的 `phase`
-动作由最后一个有效 phase 选择。兼容性证据与待确认范围见上文英文记录。
+动作由最后一个有效 phase 选择。省略默认动作 phase 时使用 phase 1。原生
+v3.0.17 对省略 phase 和同一声明中的重复 phase 均加载成功；无效 phase
+仍会报错，且多个独立声明不能重复占用同一 phase。对应合成规则对照与回归
+记录见上文 DEFAULTS-002；完整引擎回归因无关 T316 编译失败暂待运行。
