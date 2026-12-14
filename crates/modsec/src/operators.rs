@@ -5,21 +5,35 @@
 //! rule-level `!` modifier without changing parse/error behavior.
 
 /// Supported byte-oriented matching operators.
+///
+/// All comparisons are case-sensitive and operate on raw bytes, including
+/// non-UTF-8 bytes and embedded NUL bytes. No conversion or normalization occurs.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum StringOperator {
-    /// Exact byte equality (`@streq`).
+    /// Exact byte equality (`@streq`); lengths and every byte must match.
     Streq,
-    /// Search for a byte subsequence (`@contains`).
+    /// Search for `parameter` as a byte subsequence of `input` (`@contains`).
     Contains,
-    /// Test a byte prefix (`@beginsWith`).
+    /// Test whether `input` starts with `parameter` (`@beginsWith`).
     BeginsWith,
-    /// Test a byte suffix (`@endsWith`).
+    /// Test whether `input` ends with `parameter` (`@endsWith`).
     EndsWith,
-    /// Search for a byte subsequence (`@within`).
+    /// Search for `input` as a byte subsequence of `parameter` (`@within`).
     Within,
 }
 impl StringOperator {
     /// Match `input` against `parameter` without interpreting either as text.
+    ///
+    /// Empty subsequences match, following the byte-slice search semantics:
+    /// an empty `parameter` matches `Contains`, and an empty `input` matches
+    /// `Within`. An empty prefix or suffix also matches.
+    ///
+    /// # Examples
+    /// ```
+    /// # use modsec::operators::StringOperator;
+    /// assert!(StringOperator::Streq.evaluate(b"\xff", b"\xff"));
+    /// assert!(StringOperator::Within.evaluate(b"POST", b"GET POST"));
+    /// ```
     pub fn evaluate(self, input: &[u8], parameter: &[u8]) -> bool {
         match self {
             Self::Streq => input == parameter,
@@ -35,25 +49,41 @@ impl StringOperator {
     }
 }
 
-/// Supported integer comparison operators (the pinned reference uses C++ `std::stoi`).
+/// Supported integer comparison operators.
+///
+/// Equality follows the pinned reference's `std::stoi` conversion; ordering
+/// follows its `atoll` conversion. See [`NumericOperator::evaluate`] for the
+/// non-error fallback and prefix parsing contracts.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum NumericOperator {
-    /// Numeric equality (`@eq`).
+    /// Integer equality (`@eq`), converting each operand as a signed 32-bit integer.
     Eq,
-    /// Greater than (`@gt`).
+    /// Signed 64-bit greater-than comparison (`@gt`).
     Gt,
-    /// Greater than or equal (`@ge`).
+    /// Signed 64-bit greater-than-or-equal comparison (`@ge`).
     Ge,
-    /// Less than (`@lt`).
+    /// Signed 64-bit less-than comparison (`@lt`).
     Lt,
-    /// Less than or equal (`@le`).
+    /// Signed 64-bit less-than-or-equal comparison (`@le`).
     Le,
 }
 
 impl NumericOperator {
     /// Compare using the pinned reference conversion: `@eq` uses `std::stoi`
     /// (failed or out-of-range conversion becomes zero), while ordering
-    /// operators use `atoll` (failed conversion becomes zero).
+    /// operators use `atoll` (failed conversion becomes zero). Both conversions
+    /// accept leading ASCII whitespace, an optional sign, and a decimal digit
+    /// prefix; trailing bytes are ignored. For ordering operations, values
+    /// outside the `i64` range saturate to its minimum or maximum. Inputs are
+    /// bytes and need not be UTF-8. Conversion failure is not returned as an
+    /// error: it yields zero, matching the reference operator contract.
+    ///
+    /// # Examples
+    /// ```
+    /// # use modsec::operators::NumericOperator;
+    /// assert!(NumericOperator::Eq.evaluate(b"  +1tail", b"1"));
+    /// assert!(NumericOperator::Gt.evaluate(b"2147483648", b"0"));
+    /// ```
     pub fn evaluate(self, input: &[u8], parameter: &[u8]) -> bool {
         match self {
             Self::Eq => parse_i32(input) == parse_i32(parameter),
@@ -66,6 +96,9 @@ impl NumericOperator {
 }
 
 /// Apply a rule's negation after evaluating its operator.
+///
+/// Returns `result` unchanged when `negated` is false and its logical
+/// complement when true. This is an infallible boolean operation.
 pub fn negate(result: bool, negated: bool) -> bool {
     result ^ negated
 }
@@ -126,6 +159,14 @@ mod tests {
     }
 
     #[test]
+    fn raw_strings_preserve_nul_bytes() {
+        assert!(StringOperator::Streq.evaluate(b"a\0b", b"a\0b"));
+        assert!(!StringOperator::Streq.evaluate(b"a\0b", b"a"));
+        assert!(StringOperator::Within.evaluate(b"\0b", b"a\0b\0c"));
+        assert!(StringOperator::Within.evaluate(b"", b"\0"));
+    }
+
+    #[test]
     fn numeric_comparison_and_negation() {
         assert!(NumericOperator::Gt.evaluate(b"-2", b"-10"));
         assert!(NumericOperator::Eq.evaluate(b"01", b"1"));
@@ -142,5 +183,16 @@ mod tests {
         assert!(NumericOperator::Eq.evaluate(b"2147483648", b"0"));
         assert!(NumericOperator::Gt.evaluate(b"2147483648", b"0"));
         assert!(NumericOperator::Eq.evaluate(b"1.0", b"1"));
+    }
+
+    #[test]
+    fn numeric_conversion_handles_invalid_and_nul_bytes() {
+        assert!(NumericOperator::Eq.evaluate(b"invalid", b"\xff"));
+        assert!(NumericOperator::Eq.evaluate(b"\0ignored", b"0"));
+        assert!(NumericOperator::Eq.evaluate(b"12\0ignored", b"12"));
+        assert!(NumericOperator::Gt.evaluate(b"12\0ignored", b"11"));
+        assert!(NumericOperator::Eq.evaluate(b"-2147483649", b"invalid"));
+        assert!(NumericOperator::Gt.evaluate(b"999999999999999999999999", b"0"));
+        assert!(NumericOperator::Lt.evaluate(b"-999999999999999999999999", b"0"));
     }
 }
