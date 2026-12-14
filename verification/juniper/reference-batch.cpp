@@ -12,6 +12,7 @@
 #include <fstream>
 #include <iostream>
 #include <string>
+#include <cctype>
 #include <vector>
 
 static std::vector<int64_t> matched_rule_ids;
@@ -19,6 +20,22 @@ static void log_cb(void *, const void *message) {
   if (!message) return;
   const auto *rule_message = static_cast<const modsecurity::RuleMessage *>(message);
   matched_rule_ids.push_back(rule_message->m_rule.m_ruleId);
+}
+// ModSecurity's public intervention log is a textual diagnostic containing
+// the rule metadata. Extract its explicit id field; never infer it from order.
+static bool logged_rule_id(const char *log, int64_t &id) {
+  if (!log) return false;
+  std::string text(log);
+  auto key = text.find("id");
+  while (key != std::string::npos) {
+    auto p = key + 2;
+    while (p < text.size() && !std::isdigit(static_cast<unsigned char>(text[p]))) ++p;
+    if (p < text.size()) {
+      try { id = std::stoll(text.substr(p)); return true; } catch (...) { return false; }
+    }
+    key = text.find("id", key + 2);
+  }
+  return false;
 }
 static yajl_val field(yajl_val v, const char *key) { const char *path[]={key,nullptr}; return yajl_tree_get(v,path,yajl_t_any); }
 static std::string str(yajl_val v, const char *key, const char *fallback="") {
@@ -46,7 +63,7 @@ int main(int argc,char **argv) {
         tx.processURI(uri.c_str(),method.c_str(),"HTTP/1.1");
         auto headers=field(t,"request_headers");
         if(headers&&YAJL_IS_ARRAY(headers)) for(size_t h=0;h<YAJL_GET_ARRAY(headers)->len;++h){auto pair=YAJL_GET_ARRAY(headers)->values[h]; if(YAJL_IS_ARRAY(pair)&&YAJL_GET_ARRAY(pair)->len==2) tx.addRequestHeader(YAJL_GET_STRING(YAJL_GET_ARRAY(pair)->values[0]),YAJL_GET_STRING(YAJL_GET_ARRAY(pair)->values[1]));}
-        auto observe=[&](const char *stage) { modsecurity::ModSecurityIntervention it{}; bool hit=tx.intervention(&it); if(hit) { std::cout<<"\t"<<stage<<"_intervention="<<it.status<<",rule="<<(it.log?it.log:"(no log)"); modsecurity::intervention::free(&it); } };
+        auto observe=[&](const char *stage) { modsecurity::ModSecurityIntervention it{}; bool hit=tx.intervention(&it); if(hit) { std::cout<<"\t"<<stage<<"_intervention="<<it.status<<",rule="<<(it.log?it.log:"(no log)"); int64_t rid=0; if(logged_rule_id(it.log,rid)) std::cout<<",id="<<rid; else { std::cerr<<id<<" "<<stage<<" intervention has no parseable id field\n"; std::exit(1); } modsecurity::intervention::free(&it); } };
         observe("connection");
         tx.processRequestHeaders(); observe("request_headers");
         auto bodies=field(t,"request_body"); if(bodies&&YAJL_IS_ARRAY(bodies)) for(size_t b=0;b<YAJL_GET_ARRAY(bodies)->len;++b){auto s=YAJL_GET_STRING(YAJL_GET_ARRAY(bodies)->values[b]);tx.appendRequestBody(reinterpret_cast<const unsigned char*>(s),strlen(s));}
