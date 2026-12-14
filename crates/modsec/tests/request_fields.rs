@@ -349,6 +349,47 @@ fn low_no_files_urlencoded_limit_is_transaction_local_and_prevents_phase_two_mat
 }
 
 #[test]
+fn no_files_limit_exposes_processor_error_to_phase_two_rule() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRequestBodyAccess On\n",
+            "SecRequestBodyLimit 100\n",
+            "SecRequestBodyNoFilesLimit 9\n",
+            "SecRule REQBODY_ERROR \"@streq 1\" \"id:98111,phase:2,deny,status:409\"\n",
+            "SecRule ARGS:fruit \"@streq pear\" \"id:98112,phase:2,deny,status:418\"\n",
+        ))
+        .unwrap();
+    let headers = [
+        Header {
+            name: b"Content-Type",
+            value: b"application/x-www-form-urlencoded",
+        },
+        Header {
+            name: b"Content-Length",
+            value: b"10",
+        },
+    ];
+    for _ in 0..2 {
+        let mut tx = rules.transaction(
+            Request::new("POST")
+                .with_headers(&headers)
+                .with_request_body(b"fruit=pear"),
+        );
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        assert_eq!(
+            tx.process_request_body().unwrap(),
+            Outcome::Deny {
+                status: 409,
+                rule_id: 98111
+            }
+        );
+        assert!(tx.request_body_error());
+        assert_eq!(tx.messages().last().map(|m| m.rule_id), Some(98111));
+    }
+}
+
+#[test]
 fn compiled_body_selectors_match_only_in_body_phase_and_are_transaction_local() {
     let rules = modsec::Engine
         .load(concat!(
