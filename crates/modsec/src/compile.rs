@@ -90,6 +90,20 @@ fn ctl_request_body_processor(control: &str) -> Option<RuleAction> {
         .then_some(RuleAction::RequestBodyProcessorUrlEncoded)
 }
 
+fn ctl_audit_engine(control: &str) -> Option<RuleAction> {
+    let (name, value) = control.split_once('=')?;
+    if !name.eq_ignore_ascii_case("auditEngine") {
+        return None;
+    }
+    let mode = match value.to_ascii_lowercase().as_str() {
+        "on" => crate::AuditEngineMode::On,
+        "off" => crate::AuditEngineMode::Off,
+        "relevantonly" => crate::AuditEngineMode::RelevantOnly,
+        _ => return None,
+    };
+    Some(RuleAction::SetAuditEngine(mode))
+}
+
 /// Validate parsed statements and compile their supported semantics.
 pub(super) fn compile(
     statements: impl IntoIterator<Item = Statement>,
@@ -167,12 +181,6 @@ pub(super) fn compile(
                     .map_err(|_| LoadError::new(line, "invalid target update list"))?;
                 let mut additions = Vec::new();
                 for target in parsed {
-                    if target.excluded {
-                        return Err(LoadError::new(
-                            line,
-                            "negative SecRuleUpdateTargetById targets are not supported yet",
-                        ));
-                    }
                     let family = target.variable.to_ascii_uppercase();
                     let selector = target.selector;
                     let scalar_supported = matches!(
@@ -226,9 +234,10 @@ pub(super) fn compile(
                             "unsupported variable in target update",
                         ));
                     }
+                    let exclusion = if target.excluded { "!" } else { "" };
                     additions.push(selector.map_or_else(
-                        || target.variable.to_owned(),
-                        |s| format!("{}:{s}", target.variable),
+                        || format!("{exclusion}{}", target.variable),
+                        |s| format!("{exclusion}{}:{s}", target.variable),
                     ));
                 }
                 if let Some(index) = index {
@@ -238,6 +247,48 @@ pub(super) fn compile(
                             compiled_targets,
                             ..
                         } => {
+                            if compiled_targets.is_none() {
+                                let collection_targets = selectors
+                                    .iter()
+                                    .filter(|target| {
+                                        matches!(
+                                            target
+                                                .split(':')
+                                                .next()
+                                                .unwrap_or("")
+                                                .to_ascii_uppercase()
+                                                .as_str(),
+                                            "REQUEST_HEADERS" | "ARGS" | "REQUEST_COOKIES"
+                                        )
+                                    })
+                                    .cloned()
+                                    .collect::<Vec<_>>();
+                                let positions = selectors
+                                    .iter()
+                                    .enumerate()
+                                    .filter_map(|(position, target)| {
+                                        matches!(
+                                            target
+                                                .split(':')
+                                                .next()
+                                                .unwrap_or("")
+                                                .to_ascii_uppercase()
+                                                .as_str(),
+                                            "REQUEST_HEADERS" | "ARGS" | "REQUEST_COOKIES"
+                                        )
+                                        .then_some(position)
+                                    })
+                                    .collect::<Vec<_>>();
+                                if !collection_targets.is_empty() {
+                                    *compiled_targets = Some(
+                                        crate::target_list::Compiled::new_positioned(
+                                            &collection_targets.join("|"),
+                                            &positions,
+                                        )
+                                        .map_err(|e| LoadError::new(line, e.to_string()))?,
+                                    );
+                                }
+                            }
                             if let Some(compiled) = compiled_targets {
                                 let mut collection_targets = Vec::new();
                                 let mut positions = Vec::new();
@@ -247,7 +298,7 @@ pub(super) fn compile(
                                     for item in parsed {
                                         if matches!(
                                             item.variable.to_ascii_uppercase().as_str(),
-                                            "REQUEST_HEADERS" | "ARGS"
+                                            "REQUEST_HEADERS" | "ARGS" | "REQUEST_COOKIES"
                                         ) {
                                             collection_targets.push(target.to_owned());
                                             positions.push(selectors.len() + offset);
@@ -263,7 +314,37 @@ pub(super) fn compile(
                                         .map_err(|e| LoadError::new(line, e.to_string()))?;
                                 }
                             }
-                            selectors.extend(additions)
+                            selectors.extend(additions);
+                            // A scalar-only rule has no compiled collection IR yet. Build
+                            // it from the post-update selector list so exclusions can
+                            // suppress newly added candidates just like exclusions on
+                            // rules that originally targeted a collection.
+                            if compiled_targets.is_none() {
+                                let mut collection_targets = Vec::new();
+                                let mut positions = Vec::new();
+                                for (position, target) in selectors.iter().enumerate() {
+                                    let parsed = crate::target_list::parse(target)
+                                        .map_err(|e| LoadError::new(line, e.to_string()))?;
+                                    if parsed.iter().any(|item| {
+                                        matches!(
+                                            item.variable.to_ascii_uppercase().as_str(),
+                                            "REQUEST_HEADERS" | "ARGS" | "REQUEST_COOKIES"
+                                        )
+                                    }) {
+                                        collection_targets.push(target.as_str());
+                                        positions.push(position);
+                                    }
+                                }
+                                if !collection_targets.is_empty() {
+                                    *compiled_targets = Some(
+                                        crate::target_list::Compiled::new_positioned(
+                                            &collection_targets.join("|"),
+                                            &positions,
+                                        )
+                                        .map_err(|e| LoadError::new(line, e.to_string()))?,
+                                    );
+                                }
+                            }
                         }
                         _ => {
                             return Err(LoadError::new(
@@ -368,6 +449,13 @@ pub(super) fn compile(
                             });
                         } else if let Some(processor) = ctl_request_body_processor(control) {
                             compiled.push(processor);
+                        } else if let Some(policy) = ctl_audit_engine(control) {
+                            compiled.push(policy);
+                        } else if control
+                            .split_once('=')
+                            .is_some_and(|(name, _)| name.eq_ignore_ascii_case("auditEngine"))
+                        {
+                            return Err(LoadError::new(line, "invalid ctl auditEngine value"));
                         } else if control.split_once('=').is_some_and(|(name, _)| {
                             name.eq_ignore_ascii_case("requestBodyProcessor")
                         }) {
@@ -684,12 +772,15 @@ pub(super) fn compile(
                                 "sha1" => crate::Transformation::Sha1,
                                 "htmlEntityDecode" => crate::Transformation::HtmlEntityDecode,
                                 "jsDecode" => crate::Transformation::JsDecode,
+                                "escapeSeqDecode" => crate::Transformation::EscapeSeqDecode,
                                 "cssDecode" => crate::Transformation::CssDecode,
                                 "normalizePath" => crate::Transformation::NormalizePath,
                                 "normalizePathWin" => crate::Transformation::NormalizePathWin,
                                 "base64Decode" => crate::Transformation::Base64Decode,
                                 "length" => crate::Transformation::Length,
                                 "compressWhitespace" => crate::Transformation::CompressWhitespace,
+                                "replaceComments" => crate::Transformation::ReplaceComments,
+                                "removeCommentsChar" => crate::Transformation::RemoveCommentsChar,
                                 _ => {
                                     return Err(LoadError::new(
                                         line,
@@ -743,6 +834,13 @@ pub(super) fn compile(
                             });
                         } else if let Some(processor) = ctl_request_body_processor(control) {
                             compiled_actions.push(processor);
+                        } else if let Some(policy) = ctl_audit_engine(control) {
+                            compiled_actions.push(policy);
+                        } else if control
+                            .split_once('=')
+                            .is_some_and(|(name, _)| name.eq_ignore_ascii_case("auditEngine"))
+                        {
+                            return Err(LoadError::new(line, "invalid ctl auditEngine value"));
                         } else if control.split_once('=').is_some_and(|(name, _)| {
                             name.eq_ignore_ascii_case("requestBodyProcessor")
                         }) {
@@ -1028,7 +1126,7 @@ pub(super) fn compile(
                                 // continue to correspond to the original target order.
                                 if !matches!(
                                     t.variable.to_ascii_uppercase().as_str(),
-                                    "REQUEST_HEADERS" | "ARGS"
+                                    "REQUEST_HEADERS" | "ARGS" | "REQUEST_COOKIES"
                                 ) && targets.iter().any(|excluded| {
                                     excluded.excluded
                                         && excluded.variable.eq_ignore_ascii_case(t.variable)
@@ -1052,7 +1150,7 @@ pub(super) fn compile(
                                     .filter(|(_, target)| {
                                         matches!(
                                             target.variable.to_ascii_uppercase().as_str(),
-                                            "REQUEST_HEADERS" | "ARGS"
+                                            "REQUEST_HEADERS" | "ARGS" | "REQUEST_COOKIES"
                                         )
                                     })
                                     .map(|(_, target)| {
@@ -1071,7 +1169,7 @@ pub(super) fn compile(
                                     .filter(|(_, target)| {
                                         matches!(
                                             target.variable.to_ascii_uppercase().as_str(),
-                                            "REQUEST_HEADERS" | "ARGS"
+                                            "REQUEST_HEADERS" | "ARGS" | "REQUEST_COOKIES"
                                         )
                                     })
                                     .map(|(position, _)| position)
