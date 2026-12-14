@@ -30,6 +30,15 @@ reported as an error; this does not promise recovery from process-wide OOM or
 guarantee diagnostic text. Previously emitted arguments remain available when
 parsing fails. The parser must not be used after completion.
 
+Callback panics are caught and mark the current session failed; subsequent
+callbacks fail closed, and the owner is restored when the session ends. The
+original panic payload is dropped inside a second `catch_unwind`, so ordinary
+payloads are reclaimed without allowing a hostile destructor panic to cross
+the C boundary. If that destructor panics too, only the resulting second
+panic payload is forgotten: invoking another untrusted destructor would risk
+a third unwind at the FFI boundary. This exceptional case intentionally
+prefers containment over reclaiming that payload.
+
 YAJL 2.1's public allocator callback contract consists of malloc/realloc/free
 callbacks plus an opaque context. This wrapper supplies matching libc callbacks:
 Rust's `std::alloc::realloc` cannot be used because YAJL does not provide the

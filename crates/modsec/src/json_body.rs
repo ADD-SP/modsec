@@ -293,9 +293,14 @@ fn with_state(f: impl FnOnce(&mut State) -> c_int) -> c_int {
                 Ok(_) => 0,
                 Err(payload) => {
                     slot.failed.set(true);
-                    // A panic payload can itself panic on Drop. Never run such a
-                    // destructor on the callback side of the C ABI boundary.
-                    std::mem::forget(payload);
+                    // Ordinary payloads (including String and &'static str)
+                    // must be reclaimed. A hostile payload destructor may
+                    // panic, so contain that panic too; its payload is the
+                    // only value intentionally forgotten because invoking a
+                    // third untrusted destructor could cross the FFI boundary.
+                    if let Err(second_payload) = catch_unwind(AssertUnwindSafe(|| drop(payload))) {
+                        std::mem::forget(second_payload);
+                    }
                     0
                 }
             }
@@ -770,6 +775,69 @@ mod tests {
             1
         );
         assert_eq!(fresh.args[0].value, b"fresh");
+    }
+
+    #[test]
+    fn panic_payloads_are_dropped_safely_and_sessions_remain_reusable() {
+        use std::sync::atomic::{AtomicUsize, Ordering};
+
+        static DROPS: AtomicUsize = AtomicUsize::new(0);
+        struct ObservableDrop;
+        impl Drop for ObservableDrop {
+            fn drop(&mut self) {
+                DROPS.fetch_add(1, Ordering::SeqCst);
+            }
+        }
+        struct PanicOnDrop;
+        impl Drop for PanicOnDrop {
+            fn drop(&mut self) {
+                // Use a zero-sized second panic payload so leak-enabled ASan
+                // can verify the containment path without masking ordinary
+                // payload leaks with this deliberately forgotten value.
+                std::panic::panic_any(());
+            }
+        }
+
+        DROPS.store(0, Ordering::SeqCst);
+        for make_panic in [0, 1] {
+            let mut state = State::default();
+            let result = session(&mut state, || {
+                with_state(|_| match make_panic {
+                    0 => std::panic::panic_any(ObservableDrop),
+                    _ => std::panic::panic_any(PanicOnDrop),
+                });
+                assert_eq!(with_state(|_| 1), 0);
+                1
+            });
+            assert_eq!(result.unwrap_err().kind, JsonErrorKind::CallbackFailure);
+            assert!(state.callback_failed);
+            assert_eq!(DROPS.load(Ordering::SeqCst), 1);
+        }
+
+        // Standard payloads also take the ordinary, reclaiming path.
+        for payload in [
+            Box::new(String::from("owned panic")) as Box<dyn std::any::Any + Send>,
+            Box::new("static panic") as Box<dyn std::any::Any + Send>,
+        ] {
+            let mut state = State::default();
+            let result = session(&mut state, || {
+                with_state(|_| std::panic::resume_unwind(payload));
+                1
+            });
+            assert_eq!(result.unwrap_err().kind, JsonErrorKind::CallbackFailure);
+            assert!(state.callback_failed);
+        }
+
+        let mut fresh = State::default();
+        assert_eq!(
+            session(&mut fresh, || with_state(|s| {
+                s.emit(b"reused");
+                1
+            }))
+            .unwrap(),
+            1
+        );
+        assert_eq!(fresh.args[0].value, b"reused");
     }
 
     #[test]
