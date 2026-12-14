@@ -372,6 +372,8 @@ pub(super) fn compile(
                         compiled_actions.push(RuleAction::SetVar {
                             expression: normalized.into_bytes(),
                         });
+                    } else if action == "capture" {
+                        compiled_actions.push(RuleAction::Capture);
                     } else {
                         return Err(LoadError::new(
                             line,
@@ -452,8 +454,7 @@ pub(super) fn compile(
                         ));
                     }
                     RuleCondition::TxRegex {
-                        regex: crate::regex::Regex::new(pattern)
-                            .map_err(|_| LoadError::new(line, "invalid TX target regex"))?,
+                        regex: crate::regex::Regex::new(pattern).map_err(|error| error.to_string()),
                         operator,
                         parameter: parameter.to_owned(),
                         negated,
