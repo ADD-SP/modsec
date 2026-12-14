@@ -54,3 +54,21 @@ fn missing_header_and_malformed_macro_are_errors_not_silent_expansions() {
     let mut malformed_tx = malformed.transaction(Request::new("GET"));
     assert!(malformed_tx.process_request_headers().is_err());
 }
+
+#[test]
+fn duplicate_header_macro_uses_first_value_in_borrowed_header_order() {
+    let rules = Engine.load("SecRuleEngine On\nSecAction \"id:91205,phase:1,pass,setvar:TX.value=%{REQUEST_HEADERS.X-Fruit}\"\n").unwrap();
+    let headers = [
+        Header {
+            name: b"X-Fruit",
+            value: b"pear",
+        },
+        Header {
+            name: b"x-fruit",
+            value: b"plum",
+        },
+    ];
+    let mut tx = rules.transaction(Request::with_uri(b"GET", b"/").with_headers(&headers));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.tx_get("value").unwrap(), Some(b"pear".as_slice()));
+}
