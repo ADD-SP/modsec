@@ -53,6 +53,55 @@ fn body_processor_default_is_urlencoded_only_and_transaction_local() {
 }
 
 #[test]
+fn multipart_text_fields_are_parsed_in_phase_two_and_exposed_as_args() {
+    let rules = modsec::Engine.load(
+        "SecRuleEngine On\nSecRule ARGS:fruit \"@streq pear\" \"id:209902,phase:2,deny,status:403\"\n",
+    ).unwrap();
+    let headers = [Header {
+        name: b"Content-Type",
+        value: b"multipart/form-data; boundary=\"fruit-boundary\"",
+    }];
+    let body = b"--fruit-boundary\r\nContent-Disposition: form-data; name=\"fruit\"\r\n\r\npear\r\n--fruit-boundary\r\nContent-Disposition: form-data; name=\"color\"\r\n\r\ngreen\r\n--fruit-boundary--\r\n";
+    let mut tx = rules.transaction(
+        Request::new("POST")
+            .with_headers(&headers)
+            .with_request_body(body),
+    );
+    assert_eq!(tx.request_body_processor(), "MULTIPART");
+    tx.process_request_headers().unwrap();
+    assert_eq!(
+        tx.process_request_body().unwrap(),
+        modsec::Outcome::Deny {
+            status: 403,
+            rule_id: 209902
+        }
+    );
+    let fields = tx.request_body_arguments().unwrap();
+    assert_eq!(fields.len(), 2);
+    assert_eq!(fields[0].value.as_bytes(), b"pear");
+    assert!(matches!(
+        fields[0].value,
+        modsec::ArgumentBytes::Borrowed(_)
+    ));
+}
+
+#[test]
+fn multipart_rejects_malformed_quoted_boundary() {
+    let rules = modsec::Engine.load("SecRuleEngine On\n").unwrap();
+    let headers = [Header {
+        name: b"Content-Type",
+        value: b"multipart/form-data; boundary=\"fruit-boundary",
+    }];
+    let mut tx = rules.transaction(
+        Request::new("POST")
+            .with_headers(&headers)
+            .with_request_body(b"--fruit-boundary--\r\n"),
+    );
+    tx.process_request_headers().unwrap();
+    assert!(tx.process_request_body().is_err());
+}
+
+#[test]
 fn json_body_arguments_are_extracted_and_errors_are_observable() {
     let rules = modsec::Engine
         .load("SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq POST\" \"id:209900,phase:1,pass,ctl:requestBodyProcessor=JSON\"\nSecRule ARGS:fruit \"@streq pear\" \"id:209901,phase:2,deny,status:403\"\n")
