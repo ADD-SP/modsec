@@ -83,6 +83,53 @@ pub fn source_alternative(ordinal: usize) -> Option<(&'static str, &'static str)
     official::SOURCE_ALTERNATIVES.get(ordinal).copied()
 }
 
+/// Classify source alternatives without confusing inventory with reachability.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum AlternativeClass {
+    ConcreteWitness,
+    NeedsResource,
+    Unsupported,
+}
+
+/// Conservatively classify a Bison alternative from its production and RHS.
+pub fn classify_alternative(ordinal: usize) -> Option<AlternativeClass> {
+    let (production, rhs) = source_alternative(ordinal)?;
+    let witnessed = match production {
+        "var" => variable_witness(rhs).is_some(),
+        "op" | "op_before_init" => operator_witness(rhs).is_some(),
+        "act" => action_witness(rhs).is_some(),
+        "audit_log" => rhs.split_whitespace().any(|t| t.starts_with("AUDIT_")),
+        "run_time_string" => rhs.contains("MACRO"),
+        "input"
+        | "line"
+        | "expression"
+        | "variables"
+        | "variables_may_be_quoted"
+        | "variables_pre_process"
+        | "actions"
+        | "actions_may_quoted"
+        | "setvar_action" => true,
+        _ => false,
+    };
+    if witnessed {
+        Some(AlternativeClass::ConcreteWitness)
+    } else if rhs.contains("FROM_FILE") || rhs.contains("FILE") || rhs.contains("GEO:") {
+        Some(AlternativeClass::NeedsResource)
+    } else {
+        Some(AlternativeClass::Unsupported)
+    }
+}
+
+/// Derive a case only when the selected alternative has a concrete witness.
+/// Unsupported/resource-dependent alternatives are reported as None, not
+/// silently folded into a different production family.
+pub fn derive_source_alternative(ordinal: usize, id: u64) -> Option<String> {
+    if classify_alternative(ordinal)? != AlternativeClass::ConcreteWitness {
+        return None;
+    }
+    derive_alternative(ordinal, id)
+}
+
 /// Stable production-family reachability for emitted grammar cases. Each axis
 /// changes a syntax/structure family, never merely the rule identifier.
 pub fn production_witness(index: u64) -> &'static str {

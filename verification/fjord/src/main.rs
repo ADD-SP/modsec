@@ -302,7 +302,7 @@ fn generation(seed: u64, mode: &str, i: u64) -> (String, String, String) {
             2 => grammar::derive(i.wrapping_add(r.next()), id).render(),
             _ => {
                 let alternative = ((i / 5).wrapping_add(r.next()) % 459) as usize;
-                grammar::derive_alternative(alternative, id)
+                grammar::derive_source_alternative(alternative, id)
                     .unwrap_or_else(|| grammar::derive_production(alternative as u64, id))
             }
         },
@@ -697,5 +697,25 @@ mod tests {
                 "unreachable expansion marker {marker}"
             );
         }
+    }
+
+    #[test]
+    fn source_alternative_ledger_is_total_and_does_not_overclaim_fallbacks() {
+        use grammar::AlternativeClass::{ConcreteWitness, NeedsResource, Unsupported};
+        let mut counts = [0usize; 3];
+        for ordinal in 0..grammar::INVENTORY.iter().map(|(_, n)| n).sum::<usize>() {
+            let class = grammar::classify_alternative(ordinal)
+                .expect("each extracted source alternative is classified");
+            counts[match class {
+                ConcreteWitness => 0,
+                NeedsResource => 1,
+                Unsupported => 2,
+            }] += 1;
+            if class != ConcreteWitness {
+                assert!(grammar::derive_source_alternative(ordinal, 930001).is_none());
+            }
+        }
+        assert!(counts[0] > 0 && counts[2] > 0);
+        assert_eq!(counts.iter().sum::<usize>(), 459);
     }
 }
