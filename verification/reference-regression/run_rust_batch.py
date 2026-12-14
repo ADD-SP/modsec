@@ -191,7 +191,7 @@ def main():
     except (OSError, ValueError) as error:
         runner = None
         runner_error = f"bridge_start_error:{error}"
-    totals = {"cases": 0, "replayed": 0, "unsupported": 0, "errors": 0}
+    totals = {"cases": 0, "replayed": 0, "unsupported": 0, "errors": 0, "dispositions": {}}
     bridge_failed = False
     pending = []
     for path in sorted(root.rglob("*.json")):
@@ -307,12 +307,16 @@ def main():
                 item["assertions"] = "not_evaluated"
                 totals["replayed"] -= 1
                 totals["errors"] += 1
+    disposition_counts = {}
     for item, _source, _wire in pending:
+        disposition = item["disposition"]
+        disposition_counts[disposition] = disposition_counts.get(disposition, 0) + 1
         print(json.dumps(item, sort_keys=True, ensure_ascii=False))
     if child_state["kind"] != "ok":
         print(json.dumps({"disposition": "adapter_process_error", **child_state}))
         if runner is not None:
             totals["errors"] += 1
+    totals["dispositions"] = disposition_counts
     print(json.dumps({"summary": totals}, sort_keys=True))
     return 0
 
