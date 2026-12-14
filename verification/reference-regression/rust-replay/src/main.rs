@@ -79,6 +79,9 @@ fn process(line: &str) -> String {
                 Outcome::Deny { status, rule_id } => {
                     format!("deny(status={status};rule_id={rule_id})")
                 }
+                Outcome::RequestBodyRejected { status } => {
+                    format!("request_body_rejected(status={status})")
+                }
             }
         }
         let mut stages = Vec::new();
