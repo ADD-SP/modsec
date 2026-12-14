@@ -434,8 +434,13 @@ fn auxiliary_metadata(case_id: &Value, test: &Value) -> Vec<Value> {
         let input = stage.get("input").unwrap_or(&Value::Null);
         let decoded = input.get("encoded_request").and_then(Value::as_str)
             .and_then(|s| base64::engine::general_purpose::STANDARD.decode(s.replace(['\n', '\r'], "").as_bytes()).ok());
+        let projection = parse_case(&Value::Null, "", &json!({"stages":[stage]}));
+        let projected_transaction = projection.get("transactions").and_then(Value::as_array).and_then(|v| v.first()).cloned();
+        let retry_once = stage.get("output").and_then(|o| o.get("retry_once")).cloned();
         json!({"stage_id":format!("{}#{}:input", case_id.as_str().unwrap_or("?"), index), "source_fields":input,
             "decoded_encoded_request_base64":decoded.map(|b| base64::engine::general_purpose::STANDARD.encode(b)),
+            "projected_transaction":projected_transaction,
+            "stage_output":{"retry_once":retry_once,"retry_attempt_projection":"not inferred from adjacent stages; raw stage output retained"},
             "mapping":{"target":"v1 T","wire_octets":"unchanged in parsed byte fields","provenance":"adapter mapping; FTW host semantics unverified"}})
     }).collect()).unwrap_or_default()
 }
@@ -1322,6 +1327,46 @@ mod tests {
                 .as_str()
                 .unwrap()
                 .contains("unverified")
+        );
+        assert_eq!(
+            sidecar[0]["projected_transaction"]["uri"],
+            bytes(&json!("/wire"))
+        );
+    }
+    #[test]
+    fn auxiliary_projection_keeps_ordered_raw_and_generated_stage_views() {
+        let test = json!({"stages":[
+            {"input":{"method":"POST","uri":"/one","data":"é","headers":{"X-A":"1","X-B":"2"},"autocomplete_headers":true},"output":{"retry_once":true}},
+            {"input":{"method":"GET","uri":"/two","headers":{"X-A":"3"},"autocomplete_headers":false},"output":{}}
+        ]});
+        let sidecar = auxiliary_metadata(&json!("ordered"), &test);
+        assert_eq!(sidecar.len(), 2);
+        assert_eq!(sidecar[0]["stage_id"], "ordered#0:input");
+        assert_eq!(sidecar[1]["stage_id"], "ordered#1:input");
+        assert_eq!(
+            sidecar[0]["projected_transaction"]["request_headers"]
+                .as_array()
+                .unwrap()
+                .len(),
+            4
+        );
+        assert_eq!(
+            sidecar[0]["projected_transaction"]["request_body"],
+            json!([[195, 169]])
+        );
+        assert_eq!(sidecar[0]["stage_output"]["retry_once"], true);
+        assert!(
+            sidecar[0]["stage_output"]["retry_attempt_projection"]
+                .as_str()
+                .unwrap()
+                .contains("not inferred")
+        );
+        assert_eq!(
+            sidecar[1]["projected_transaction"]["request_headers"]
+                .as_array()
+                .unwrap()
+                .len(),
+            1
         );
     }
     #[test]
