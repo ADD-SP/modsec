@@ -393,11 +393,15 @@ fn main() {
         for line in io::stdin().lock().lines().map_while(Result::ok) {
             match regression_reference_record(&mut child, &line) {
                 Ok(mut record) => {
-                    let observation = record.get("record").and_then(|r| r.get("reference")).cloned().unwrap_or(Value::Null);
-                    if let Some(case) = record.get_mut("record") {
-                        if ingest(case, "implementation", &observation).is_err() {
-                            record["status"] = json!("protocol_error");
-                        }
+                    let observation = record
+                        .get("record")
+                        .and_then(|r| r.get("reference"))
+                        .cloned()
+                        .unwrap_or(Value::Null);
+                    if let Some(case) = record.get_mut("record")
+                        && ingest(case, "implementation", &observation).is_err()
+                    {
+                        record["status"] = json!("protocol_error");
                     }
                     println!("{record}");
                 }
