@@ -74,6 +74,7 @@ pub(super) fn request_headers(
                                 MethodOperator::Numeric(op) => {
                                     op.evaluate(candidate, parameter.as_bytes())
                                 }
+                                MethodOperator::Phrase(matcher) => matcher.is_match(candidate),
                                 MethodOperator::ValidateByteRange(range) => {
                                     range.matches(candidate)
                                 }
@@ -83,8 +84,12 @@ pub(super) fn request_headers(
                                 MethodOperator::ValidateUtf8Encoding => {
                                     crate::validation::invalid_utf8_encoding(candidate)
                                 }
-                                MethodOperator::Regex { regex, negated } => {
-                                    if !negated {
+                                MethodOperator::IpMatch(matcher) => matcher.evaluate(candidate),
+                                MethodOperator::Regex {
+                                    regex,
+                                    negated: op_negated,
+                                } => {
+                                    if !op_negated {
                                         let found = regex.captures(candidate)?;
                                         if found.is_some() && captures.is_none() {
                                             captures = found;
@@ -100,9 +105,13 @@ pub(super) fn request_headers(
                         }
                     }
                 }
-                if matches!(operator, MethodOperator::Regex { .. }) {
-                    if let MethodOperator::Regex { negated, .. } = operator {
-                        crate::operators::negate(any, *negated)
+                if let MethodOperator::Regex {
+                    negated: op_negated,
+                    ..
+                } = operator
+                {
+                    if *op_negated {
+                        crate::operators::negate(any, *op_negated)
                     } else {
                         any
                     }
@@ -129,6 +138,7 @@ pub(super) fn request_headers(
                             MethodOperator::UnconditionalMatch => true,
                             MethodOperator::String(op) => op.evaluate(value, &rhs),
                             MethodOperator::Numeric(op) => op.evaluate(value, &rhs),
+                            MethodOperator::Phrase(matcher) => matcher.is_match(value),
                             MethodOperator::ValidateByteRange(range) => range.matches(value),
                             MethodOperator::ValidateUrlEncoding => {
                                 crate::validation::invalid_url_encoding(value)
@@ -136,6 +146,7 @@ pub(super) fn request_headers(
                             MethodOperator::ValidateUtf8Encoding => {
                                 crate::validation::invalid_utf8_encoding(value)
                             }
+                            MethodOperator::IpMatch(matcher) => matcher.evaluate(value),
                             MethodOperator::Regex {
                                 regex,
                                 negated: op_negated,
@@ -181,6 +192,7 @@ pub(super) fn request_headers(
                             MethodOperator::UnconditionalMatch => true,
                             MethodOperator::String(op) => op.evaluate(value, &rhs),
                             MethodOperator::Numeric(op) => op.evaluate(value, &rhs),
+                            MethodOperator::Phrase(matcher) => matcher.is_match(value),
                             MethodOperator::ValidateByteRange(range) => range.matches(value),
                             MethodOperator::ValidateUrlEncoding => {
                                 crate::validation::invalid_url_encoding(value)
@@ -188,6 +200,7 @@ pub(super) fn request_headers(
                             MethodOperator::ValidateUtf8Encoding => {
                                 crate::validation::invalid_utf8_encoding(value)
                             }
+                            MethodOperator::IpMatch(matcher) => matcher.evaluate(value),
                             MethodOperator::Regex { regex, .. } => regex.is_match(value)?,
                         };
                         matched |= current;
@@ -231,6 +244,7 @@ pub(super) fn request_headers(
                         MethodOperator::UnconditionalMatch => true,
                         MethodOperator::String(op) => op.evaluate(value, parameter.as_bytes()),
                         MethodOperator::Numeric(op) => op.evaluate(value, parameter.as_bytes()),
+                        MethodOperator::Phrase(matcher) => matcher.is_match(value),
                         MethodOperator::ValidateByteRange(range) => range.matches(value),
                         MethodOperator::ValidateUrlEncoding => {
                             crate::validation::invalid_url_encoding(value)
@@ -238,6 +252,7 @@ pub(super) fn request_headers(
                         MethodOperator::ValidateUtf8Encoding => {
                             crate::validation::invalid_utf8_encoding(value)
                         }
+                        MethodOperator::IpMatch(matcher) => matcher.evaluate(value),
                         MethodOperator::Regex { regex, .. } => regex.is_match(value)?,
                     },
                 };
