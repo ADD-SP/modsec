@@ -164,12 +164,26 @@ mod global_binding_tests {
         let store = GlobalCollection::new();
         let binding = store.bind();
         binding.set_for("fruit", "color", b"red".to_vec()).unwrap();
-        binding.set_for("vehicle", "color", b"blue".to_vec()).unwrap();
+        binding
+            .set_for("vehicle", "color", b"blue".to_vec())
+            .unwrap();
 
-        assert_eq!(binding.get_for("fruit", "color").unwrap(), Some(b"red".to_vec()));
-        assert_eq!(binding.get_for("vehicle", "color").unwrap(), Some(b"blue".to_vec()));
+        assert_eq!(
+            binding.get_for("fruit", "color").unwrap(),
+            Some(b"red".to_vec())
+        );
+        assert_eq!(
+            binding.get_for("vehicle", "color").unwrap(),
+            Some(b"blue".to_vec())
+        );
         assert_eq!(binding.get_for("other", "color").unwrap(), None);
-        assert_eq!(GlobalCollection::new().bind().get_for("fruit", "color").unwrap(), None);
+        assert_eq!(
+            GlobalCollection::new()
+                .bind()
+                .get_for("fruit", "color")
+                .unwrap(),
+            None
+        );
     }
 }
 
