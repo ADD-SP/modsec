@@ -674,8 +674,10 @@ fn ingest(case: &mut Value, side: &str, observation: &Value) -> Result<(), Strin
                     .cloned()
             }),
         };
-        let result = if status == "unsupported" {
-            json!({"observed":null,"assertion":"unsupported","reason":observation.get("errors").cloned().unwrap_or(json!([]))})
+        let field_name = if path == "output" { "output" } else { path };
+        let unsupported_field = observation.get("unsupported_fields").and_then(Value::as_array).is_some_and(|fields| fields.iter().any(|field| field.as_str() == Some(field_name)));
+        let result = if status == "unsupported" || unsupported_field {
+            json!({"observed":observed,"assertion":"unsupported","reason":observation.get("errors").cloned().unwrap_or(json!([]))})
         } else if let Some(value) = observed {
             let matches = if assertion
                 .get("scope")

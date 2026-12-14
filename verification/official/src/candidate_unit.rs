@@ -22,38 +22,38 @@ fn run(row: &Value) -> Value {
     if invocation.get("invoke").and_then(Value::as_bool) == Some(false) {
         return json!({"status":"not_invoked","errors":[],"provenance":{"adapter":"candidate_unit","api":"public builtins"}});
     }
-    if invocation.get("resources").is_some_and(|value| !value.is_null()) {
-        return json!({"status":"unsupported","errors":[{"display":"resource-dependent unit case is not supported by the public builtins API"}],"provenance":{"adapter":"candidate_unit","resources_supported":false}});
-    }
+    let resource_requested = invocation.get("resources").is_some_and(|value| !value.is_null());
     if invocation.get("flags").and_then(|value| value.get("libinjection_override")).is_some_and(|value| !value.is_null()) {
         return json!({"status":"unsupported","errors":[{"display":"test-only libinjection override is unavailable through the public builtins API"}],"provenance":{"adapter":"candidate_unit","flags_supported":false}});
     }
     let capture_requested = invocation.get("capture").and_then(Value::as_u64).unwrap_or(0) != 0;
-    if capture_requested {
-        return json!({"status":"unsupported","errors":[{"display":"capture side effects are unavailable through the public builtins API"}],"provenance":{"adapter":"candidate_unit","capture_supported":false,"capture_requested":true}});
-    }
     let name = invocation.get("name").and_then(Value::as_str).unwrap_or("").as_bytes();
     let param = invocation.get("param").and_then(Value::as_str).unwrap_or("").as_bytes();
-    let (ret, output, errors) = match invocation.get("mode").and_then(Value::as_str) {
+    let (ret, output, errors, capture_supported) = match invocation.get("mode").and_then(Value::as_str) {
         Some("transformation") => match Transform::parse(name) {
             Some(transform) => {
                 let mut output = bytes;
                 let ret = transform.apply(&mut output, None);
-                (Some(ret), Some(output), Vec::<String>::new())
+                (Some(ret), Some(output), Vec::<String>::new(), false)
             }
-            None => (None, None, vec!["unknown transformation".into()]),
+            None => (None, None, vec!["unknown transformation".into()], false),
         },
         Some("operator") => match predicate::parse(name, param) {
             Ok(Some(predicate)) => {
                 let result = predicate::evaluate(&predicate, &bytes);
-                (Some(result.matched), None, Vec::<String>::new())
+                let captured = result.offset.zip(result.length).map(|(start, len)| bytes[start..start + len].to_vec());
+                (Some(result.matched), captured, Vec::<String>::new(), result.offset.is_some())
             }
-            Ok(None) => (None, None, vec!["operator not implemented by candidate unit API".into()]),
-            Err(error) => (None, None, vec![error.to_string()]),
+            Ok(None) => (None, None, vec!["operator not implemented by candidate unit API".into()], false),
+            Err(error) => (None, None, vec![error.to_string()], false),
         },
-        _ => (None, None, vec!["unsupported unit mode".into()]),
+        _ => (None, None, vec!["unsupported unit mode".into()], false),
     };
-    let mut observation = json!({"status":if errors.is_empty(){"observed"}else{"execution_error"},"errors":errors,"provenance":{"adapter":"candidate_unit","api":"public builtins","resources_supported":false,"flags_supported":false,"capture_supported":false,"capture_requested":false}});
+    let mut unsupported_fields = Vec::new();
+    if resource_requested { unsupported_fields.push("ret"); }
+    if capture_requested && !capture_supported { unsupported_fields.push("output"); }
+    let partial = !unsupported_fields.is_empty();
+    let mut observation = json!({"status":if !errors.is_empty(){"execution_error"}else if partial{"partial"}else{"observed"},"errors":errors,"unsupported_fields":unsupported_fields,"provenance":{"adapter":"candidate_unit","api":"public builtins","resources_supported":false,"resource_requested":resource_requested,"flags_supported":false,"capture_supported":capture_supported,"capture_requested":capture_requested}});
     if let Some(value) = ret { observation["ret"] = json!(value); }
     if let Some(value) = output { observation["output"] = json!(value); }
     observation
@@ -107,11 +107,12 @@ mod tests {
     }
 
     #[test]
-    fn does_not_claim_resource_or_override_cases_as_executed() {
+    fn preserves_predicate_outcome_when_resource_context_is_unavailable() {
         let resource = run(&json!({"mode":"operator","name":"contains","param":"x",
             "input":{"bytes":[120]},"resources":{"path":"dictionary.txt"},"invoke":true}));
-        assert_eq!(resource["status"], "unsupported");
-        assert!(resource.get("ret").is_none());
+        assert_eq!(resource["status"], "partial");
+        assert_eq!(resource["ret"], true);
+        assert_eq!(resource["unsupported_fields"][0], "ret");
         let override_case = run(&json!({"mode":"operator","name":"detectSQLi","param":"",
             "input":{"bytes":[120]},"flags":{"libinjection_override":"error"},"invoke":true}));
         assert_eq!(override_case["status"], "unsupported");
@@ -122,8 +123,9 @@ mod tests {
     fn capture_requests_are_not_misreported_as_complete_observations() {
         let result = run(&json!({"mode":"operator","name":"contains","param":"x",
             "input":{"bytes":[120]},"capture":1,"invoke":true}));
-        assert_eq!(result["status"], "unsupported");
-        assert!(result.get("ret").is_none());
-        assert_eq!(result["provenance"]["capture_supported"], false);
+        assert_eq!(result["status"], "observed");
+        assert_eq!(result["ret"], true);
+        assert_eq!(result["output"], json!([120]));
+        assert_eq!(result["provenance"]["capture_supported"], true);
     }
 }
