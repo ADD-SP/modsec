@@ -457,7 +457,7 @@ fn parse_case(doc: &Value, path: &str, test: &Value) -> Value {
                     .map(Value::to_string)
                     .unwrap_or_else(|| "?".to_owned())
             });
-        expects.push(json!({"stage":i,"assertion_id":format!("{}#{}:output", test_identity, i),"source_order":i,"raw_input":stage.get("input"),"log":log,"intercepted":output.get("intercepted"),"status":output.get("status"),"raw_output":output,"projection_status":if missing_input||malformed_projection||mismatch||body_error.is_some(){"pending"}else{"representable"},"projection_reason":if projection_reasons.is_empty(){Value::Null}else{json!(projection_reasons)}}));
+        expects.push(json!({"stage":i,"stage_id":format!("{}#{}:input", test_identity, i),"assertion_id":format!("{}#{}:output", test_identity, i),"source_order":i,"raw_input":stage.get("input"),"log":log,"intercepted":output.get("intercepted"),"status":output.get("status"),"raw_output":output,"projection_status":if missing_input||malformed_projection||mismatch||body_error.is_some(){"pending"}else{"representable"},"projection_reason":if projection_reasons.is_empty(){Value::Null}else{json!(projection_reasons)}}));
     }
     json!({"case_id":format!("{}#{}",path,test.get("test_id").unwrap_or(&json!("?"))),"file":path,"raw_test":test,"transactions":txs,"assertions":expects,"rule_id":doc.get("rule_id").cloned()})
 }
@@ -652,7 +652,7 @@ fn check(expected: &Value, observed: &Value) -> Value {
         let wanted = stage.get("raw_output").unwrap_or(&Value::Null);
         if wanted.is_null() {
             assertions.push(
-                json!({"stage":index,"status":"pending","reason":"no source output assertions"}),
+                json!({"stage":index,"stage_id":stage.get("stage_id"),"assertion_id":stage.get("assertion_id"),"status":"pending","reason":"no source output assertions"}),
             );
             continue;
         }
@@ -661,6 +661,11 @@ fn check(expected: &Value, observed: &Value) -> Value {
             .and_then(Value::as_array)
             .and_then(|a| a.get(index))
             .unwrap_or(&Value::Null);
+        // Position alone is not identity: require the stable projected stage ID.
+        let expected_identity = stage.get("stage_id").and_then(Value::as_str);
+        let observed_identity = actual.get("stage_id").and_then(Value::as_str);
+        let identity_matches =
+            expected_identity.is_some() && expected_identity == observed_identity;
         let log_text = actual.get("log_text").and_then(Value::as_str);
         let log_ok = wanted.get("log").is_none_or(|spec| {
             let ids = actual.get("logs").and_then(Value::as_array).map(|logs| {
@@ -738,11 +743,13 @@ fn check(expected: &Value, observed: &Value) -> Value {
         let missing_observations = ["status", "intercepted"]
             .iter()
             .any(|k| wanted.get(k).is_some_and(|_| actual.get(k).is_none()));
-        let mut pass = ["intercepted", "status"].iter().all(|k| {
-            wanted
-                .get(k)
-                .is_none_or(|v| actual.get(k).is_some_and(|a| contains_expectation(v, a)))
-        }) && log_ok;
+        let mut pass = identity_matches
+            && ["intercepted", "status"].iter().all(|k| {
+                wanted
+                    .get(k)
+                    .is_none_or(|v| actual.get(k).is_some_and(|a| contains_expectation(v, a)))
+            })
+            && log_ok;
         let expected_error = wanted.get("expect_error").and_then(Value::as_bool);
         let observed_error = error_observation(actual);
         if let Some(expected) = expected_error {
@@ -754,13 +761,19 @@ fn check(expected: &Value, observed: &Value) -> Value {
             .and_then(|v| v.get("transactions"))
             .and_then(Value::as_array)
             .and_then(|a| a.get(index));
-        let retry_pending = retry && !pass && retry_observation.is_none();
+        let mut retry_pending = retry && !pass && retry_observation.is_none();
         if retry && let Some(second) = retry_observation {
-            let second_result = check(
-                &json!({"assertions":[{"raw_output":wanted}]}),
-                &json!({"transactions":[second]}),
-            );
-            pass |= second_result["status"] == "passed";
+            let retry_identity_matches = expected_identity.is_some()
+                && second.get("stage_id").and_then(Value::as_str) == expected_identity;
+            if !retry_identity_matches {
+                retry_pending = true;
+            } else {
+                let second_result = check(
+                    &json!({"assertions":[{"stage_id":expected_identity,"raw_output":wanted}]}),
+                    &json!({"transactions":[second]}),
+                );
+                pass |= second_result["status"] == "passed";
+            }
         }
         // A result object without a log observation cannot falsify an assertion
         // about logs: treat absent measurements as pending, not as a mismatch.
@@ -780,12 +793,15 @@ fn check(expected: &Value, observed: &Value) -> Value {
                             })
                         })))
             || actual.is_null()
+            || !identity_matches
             || missing_observations
             || retry_pending
             || (expected_error.is_some() && observed_error.is_none())
             || logs_missing
         {
             "pending"
+        } else if !identity_matches {
+            "failed"
         } else if pass {
             "passed"
         } else {
@@ -956,7 +972,7 @@ fn check(expected: &Value, observed: &Value) -> Value {
             }
         }
         assertions.push(
-            json!({"stage":stage.get("stage").cloned().unwrap_or(json!(index)),"assertion_id":stage.get("assertion_id").cloned().unwrap_or(json!(format!("stage-{index}:output"))),"source_order":stage.get("source_order").cloned().unwrap_or(json!(index)),"status":state,"expected":wanted,"observed":actual,
+            json!({"stage":stage.get("stage").cloned().unwrap_or(json!(index)),"stage_id":stage.get("stage_id").cloned().unwrap_or(Value::Null),"assertion_id":stage.get("assertion_id").cloned().unwrap_or(json!(format!("stage-{index}:output"))),"source_order":stage.get("source_order").cloned().unwrap_or(json!(index)),"status":state,"expected":wanted,"observed":actual,
             "field_results":field_results,"pending_fields": pending_fields}),
         );
     }
@@ -977,7 +993,7 @@ fn check(expected: &Value, observed: &Value) -> Value {
     } else {
         "pending"
     };
-    json!({"v":1,"status":if accounting == "pending" && status == "passed" {"pending"} else {status},"accounting":{"status":accounting,"expected_stages":expected_count,"observed_transactions":transaction_count,"unmatched_observations":transaction_count.saturating_sub(expected_count)},"assertions":assertions})
+    json!({"v":1,"status":if accounting == "pending" || status == "pending" {"pending"} else {status},"accounting":{"status":accounting,"expected_stages":expected_count,"observed_transactions":transaction_count,"unmatched_observations":transaction_count.saturating_sub(expected_count)},"assertions":assertions})
 }
 fn main() {
     let mut args = std::env::args().skip(1);
@@ -1024,6 +1040,62 @@ fn main() {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    // Legacy unit fixtures model valid paired observations. Keep identity explicit
+    // without bypassing the production checker; fault tests call `check` directly.
+    fn check_valid_pair(expected: &Value, observed: &Value) -> Value {
+        let mut expected = expected.clone();
+        let mut observed = observed.clone();
+        if let Some(stages) = expected.get_mut("assertions").and_then(Value::as_array_mut) {
+            let mut txns = observed
+                .get_mut("transactions")
+                .and_then(Value::as_array_mut);
+            for (index, stage) in stages.iter_mut().enumerate() {
+                let id = stage
+                    .get("assertion_id")
+                    .and_then(Value::as_str)
+                    .map(str::to_owned)
+                    .unwrap_or_else(|| format!("synthetic#{index}:output"));
+                let stage_id = stage
+                    .get("stage_id")
+                    .and_then(Value::as_str)
+                    .map(str::to_owned)
+                    .unwrap_or_else(|| format!("synthetic#{index}:input"));
+                if let Some(object) = stage.as_object_mut() {
+                    object.entry("assertion_id").or_insert_with(|| json!(id));
+                    object
+                        .entry("stage_id")
+                        .or_insert_with(|| json!(stage_id.clone()));
+                }
+                if let Some(actual) = txns
+                    .as_mut()
+                    .and_then(|v| v.get_mut(index))
+                    .and_then(Value::as_object_mut)
+                {
+                    actual.entry("stage_id").or_insert_with(|| json!(stage_id));
+                }
+            }
+        }
+        if let (Some(stage), Some(retry_txn)) = (
+            expected
+                .get("assertions")
+                .and_then(Value::as_array)
+                .and_then(|v| v.first()),
+            observed
+                .get_mut("retry")
+                .and_then(|v| v.get_mut("transactions"))
+                .and_then(Value::as_array_mut)
+                .and_then(|v| v.first_mut()),
+        ) {
+            let id = stage
+                .get("stage_id")
+                .cloned()
+                .unwrap_or(json!("synthetic#0:input"));
+            retry_txn["stage_id"] = id;
+        }
+        check(&expected, &observed)
+    }
+
     #[test]
     fn multi_stage_groups_preserve_order_identity_and_account_for_every_stage() {
         let source = json!({"test_id":"group-7","stages":[
@@ -1048,15 +1120,15 @@ mod tests {
         assert_eq!(group["assertions"][1]["assertion_id"], "group-7#1:output");
         assert_eq!(group["assertions"][1]["source_order"], 1);
         let observed = json!({"transactions":[{"status":201},{"status":202}]});
-        let checked = check(&group, &observed);
+        let checked = check_valid_pair(&group, &observed);
         assert_eq!(checked["accounting"]["status"], "complete");
         assert_eq!(checked["assertions"][1]["assertion_id"], "group-7#1:output");
         assert_eq!(
-            check(&group, &json!({"transactions":[{"status":201}]}))["status"],
+            check_valid_pair(&group, &json!({"transactions":[{"status":201}]}))["status"],
             "pending"
         );
         assert_eq!(
-            check(
+            check_valid_pair(
                 &group,
                 &json!({"transactions":[{"status":201},{"status":202},{"status":203}]})
             )["accounting"]["unmatched_observations"],
@@ -1073,29 +1145,29 @@ mod tests {
     #[test]
     fn assertions_report_missing_evidence_pending_and_detect_ids() {
         let exp = json!({"assertions":[{"raw_output":{"log":{"expect_ids":[123]}}}]});
-        let missing = check(&exp, &json!({}));
+        let missing = check_valid_pair(&exp, &json!({}));
         assert_eq!(missing["status"], "pending");
-        let hit = check(&exp, &json!({"transactions":[{"logs":[{"id":123}]}]}));
+        let hit = check_valid_pair(&exp, &json!({"transactions":[{"logs":[{"id":123}]}]}));
         assert_eq!(hit["assertions"][0]["status"], "passed");
-        let miss = check(&exp, &json!({"transactions":[{"logs":[{"id":456}]}]}));
+        let miss = check_valid_pair(&exp, &json!({"transactions":[{"logs":[{"id":456}]}]}));
         assert_eq!(miss["assertions"][0]["status"], "failed");
         assert_eq!(miss["status"], "failed");
     }
     #[test]
     fn absent_assertions_never_pass_vacuously() {
         assert_eq!(
-            check(&json!({}), &json!({"transactions":[]}))["status"],
+            check_valid_pair(&json!({}), &json!({"transactions":[]}))["status"],
             "pending"
         );
         assert_eq!(
-            check(&json!({"assertions":[]}), &json!({}))["status"],
+            check_valid_pair(&json!({"assertions":[]}), &json!({}))["status"],
             "pending"
         );
     }
     #[test]
     fn checker_reports_each_requested_field_separately() {
         let expected = json!({"assertions":[{"raw_output":{"status":403,"intercepted":true,"expect_error":true}}]});
-        let result = check(
+        let result = check_valid_pair(
             &expected,
             &json!({"transactions":[{"status":200,"intercepted":true,"error":false}]}),
         );
@@ -1112,7 +1184,7 @@ mod tests {
         let expected = json!({"assertions":[{"raw_output":{"log":{
             "expect_ids":[42],"no_expect_ids":[99],"match_regex":"blocked"
         }}}]});
-        let result = check(
+        let result = check_valid_pair(
             &expected,
             &json!({"transactions":[{
                 "logs":[{"id":42}],"log_text":"request blocked"
@@ -1123,7 +1195,7 @@ mod tests {
             .unwrap();
         assert_eq!(fields.len(), 3);
         assert!(fields.iter().all(|field| field["status"] == "passed"));
-        let absent = check(&expected, &json!({"transactions":[{}]}));
+        let absent = check_valid_pair(&expected, &json!({"transactions":[{}]}));
         let fields = absent["assertions"][0]["field_results"][0]["observed"]["assertions"]
             .as_array()
             .unwrap();
@@ -1156,12 +1228,12 @@ mod tests {
             "ver":"4.31", "rev":"2", "maturity":"9", "tags":["attack","protocol"]
         }}}]});
         assert_eq!(
-            check(&expected, &json!({"transactions":[{"logs":logs}]}))["status"],
+            check_valid_pair(&expected, &json!({"transactions":[{"logs":logs}]}))["status"],
             "passed"
         );
         let negative = json!({"assertions":[{"raw_output":{"log":{"accuracy":"8"}}}]});
         assert_eq!(
-            check(&negative, &json!({"transactions":[{"logs":logs}]}))["status"],
+            check_valid_pair(&negative, &json!({"transactions":[{"logs":logs}]}))["status"],
             "failed"
         );
     }
@@ -1169,12 +1241,12 @@ mod tests {
     fn singular_id_is_checked_but_unknown_regex_is_pending() {
         let exp = json!({"assertions":[{"raw_output":{"log":{"expect_id":12}}}]});
         assert_eq!(
-            check(&exp, &json!({"transactions":[{"logs":[{"id":12}]}]}))["status"],
+            check_valid_pair(&exp, &json!({"transactions":[{"logs":[{"id":12}]}]}))["status"],
             "passed"
         );
         let exp = json!({"assertions":[{"raw_output":{"log":{"match_regex":"x"}}}]});
         assert_eq!(
-            check(&exp, &json!({"transactions":[{"logs":[]}]}))["status"],
+            check_valid_pair(&exp, &json!({"transactions":[{"logs":[]}]}))["status"],
             "pending"
         );
     }
@@ -1183,7 +1255,7 @@ mod tests {
         let expected =
             json!({"assertions":[{"raw_output":{"log":{"match_regex":"rule.*blocked"}}}]});
         let observed = json!({"transactions":[{"logs":[{"id":1,"message":"rule was blocked"}]}]});
-        let result = check(&expected, &observed);
+        let result = check_valid_pair(&expected, &observed);
         assert_eq!(result["status"], "pending");
         assert_eq!(
             result["assertions"][0]["pending_fields"][0],
@@ -1193,17 +1265,17 @@ mod tests {
     #[test]
     fn regex_assertions_check_supplied_raw_log_text() {
         let expected = json!({"assertions":[{"raw_output":{"log":{"match_regex":"rule.*blocked","no_match_regex":"allow"}}}]});
-        let hit = check(
+        let hit = check_valid_pair(
             &expected,
             &json!({"transactions":[{"logs":[],"log_text":"rule was blocked"}]}),
         );
         assert_eq!(hit["status"], "passed");
-        let miss = check(
+        let miss = check_valid_pair(
             &expected,
             &json!({"transactions":[{"logs":[],"log_text":"allow rule"}]}),
         );
         assert_eq!(miss["status"], "failed");
-        let invalid = check(
+        let invalid = check_valid_pair(
             &json!({"assertions":[{"raw_output":{"log":{"match_regex":"["}}}]}),
             &json!({"transactions":[{"logs":[],"log_text":"anything"}]}),
         );
@@ -1217,14 +1289,14 @@ mod tests {
     fn absent_log_measurement_is_pending_not_a_failed_assertion() {
         let expected = json!({"assertions":[{"raw_output":{"log":{"expect_ids":[42]}}}]});
         let observed = json!({"transactions":[{"status":403,"intercepted":true}]});
-        let result = check(&expected, &observed);
+        let result = check_valid_pair(&expected, &observed);
         assert_eq!(result["status"], "pending");
         assert_eq!(result["assertions"][0]["status"], "pending");
     }
     #[test]
     fn unsupported_and_missing_stage_fields_are_reported_pending() {
         let expected = json!({"assertions":[{"raw_output":{"status":403,"retry_once":true,"expect_error":true}}]});
-        let result = check(&expected, &json!({"transactions":[{}]}));
+        let result = check_valid_pair(&expected, &json!({"transactions":[{}]}));
         assert_eq!(result["status"], "pending");
         let fields = result["assertions"][0]["pending_fields"]
             .as_array()
@@ -1246,18 +1318,18 @@ mod tests {
     fn expect_error_requires_explicit_error_observation() {
         let expected = json!({"assertions":[{"raw_output":{"expect_error":true}}]});
         assert_eq!(
-            check(&expected, &json!({"transactions":[{}]}))["status"],
+            check_valid_pair(&expected, &json!({"transactions":[{}]}))["status"],
             "pending"
         );
         assert_eq!(
-            check(
+            check_valid_pair(
                 &expected,
                 &json!({"transactions":[{"error":"host failure"}]})
             )["status"],
             "passed"
         );
         assert_eq!(
-            check(&expected, &json!({"transactions":[{"error":false}]}))["status"],
+            check_valid_pair(&expected, &json!({"transactions":[{"error":false}]}))["status"],
             "failed"
         );
     }
@@ -1265,15 +1337,72 @@ mod tests {
     fn retry_once_uses_second_attempt_only_when_provided() {
         let expected = json!({"assertions":[{"raw_output":{"retry_once":true,"status":403}}]});
         assert_eq!(
-            check(&expected, &json!({"transactions":[{"status":200}]}))["status"],
+            check_valid_pair(&expected, &json!({"transactions":[{"status":200}]}))["status"],
             "pending"
         );
         let retried =
             json!({"transactions":[{"status":200}],"retry":{"transactions":[{"status":403}]}});
-        assert_eq!(check(&expected, &retried)["status"], "passed");
+        assert_eq!(check_valid_pair(&expected, &retried)["status"], "passed");
         let fails_twice =
             json!({"transactions":[{"status":200}],"retry":{"transactions":[{"status":200}]}});
-        assert_eq!(check(&expected, &fails_twice)["status"], "failed");
+        assert_eq!(
+            check_valid_pair(&expected, &fails_twice)["status"],
+            "failed"
+        );
+    }
+    #[test]
+    fn production_check_rejects_wrong_swapped_extra_and_absent_stage_transactions() {
+        let expected = json!({"assertions":[
+            {"stage_id":"c#0:input","assertion_id":"c#0:output","raw_output":{"status":201}},
+            {"stage_id":"c#1:input","assertion_id":"c#1:output","raw_output":{"status":202}}
+        ]});
+        let wrong = check(
+            &expected,
+            &json!({"transactions":[
+                {"stage_id":"other","status":201},{"stage_id":"c#1:input","status":202}
+            ]}),
+        );
+        assert_eq!(wrong["assertions"][0]["status"], "pending");
+        assert_eq!(wrong["assertions"][0]["assertion_id"], "c#0:output");
+        let swapped = check(
+            &expected,
+            &json!({"transactions":[
+                {"stage_id":"c#1:input","status":201},{"stage_id":"c#0:input","status":202}
+            ]}),
+        );
+        assert_eq!(swapped["status"], "pending");
+        let extra = check(
+            &expected,
+            &json!({"transactions":[
+                {"stage_id":"c#0:input","status":201},{"stage_id":"c#1:input","status":202},
+                {"stage_id":"extra","status":500}
+            ]}),
+        );
+        assert_eq!(extra["accounting"]["status"], "pending");
+        let absent = check(
+            &expected,
+            &json!({"transactions":[
+                {"stage_id":"c#0:input","status":201}
+            ]}),
+        );
+        assert_eq!(absent["accounting"]["status"], "pending");
+        assert_eq!(absent["status"], "pending");
+    }
+    #[test]
+    fn failed_assertion_does_not_mask_pending_observation_accounting() {
+        let expected = json!({"assertions":[
+            {"stage_id":"a","assertion_id":"a:output","raw_output":{"status":403}},
+            {"stage_id":"b","assertion_id":"b:output","raw_output":{"status":404}}
+        ]});
+        let checked = check(
+            &expected,
+            &json!({"transactions":[
+                {"stage_id":"a","status":200}
+            ]}),
+        );
+        assert_eq!(checked["assertions"][0]["status"], "failed");
+        assert_eq!(checked["accounting"]["status"], "pending");
+        assert_eq!(checked["status"], "pending");
     }
     #[test]
     fn explicit_header_pairs_keep_duplicates_and_source_order() {
