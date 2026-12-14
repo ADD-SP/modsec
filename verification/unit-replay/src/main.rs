@@ -95,7 +95,9 @@ fn process_line(line: &str) -> String {
 
 fn main() {
     if std::env::args().any(|arg| arg == "--stage") {
-        run_stage_stream();
+        if !run_stage_stream() {
+            std::process::exit(2);
+        }
         return;
     }
     for line in io::stdin().lock().lines() {
@@ -118,15 +120,27 @@ struct StageFrame {
     body: Option<Vec<u8>>,
 }
 
-fn run_stage_stream() {
+fn run_stage_stream() -> bool {
     use modsec::{Engine, Header, Request};
     let stdin = io::stdin();
     let mut rules = None;
     let mut stages: Vec<StageFrame> = Vec::new();
+    let mut framing_failed = false;
+    let mut rules_seen = false;
     for line in stdin.lock().lines() {
-        let Ok(line) = line else { break };
+        let Ok(line) = line else {
+            println!("FRAME\terror\tstdin_read_error");
+            framing_failed = true;
+            break;
+        };
         let fields: Vec<_> = line.split('\t').collect();
         if fields.len() == 2 && fields[0] == "RULES" {
+            if rules_seen {
+                println!("FRAME\terror\tduplicate_rules_frame");
+                framing_failed = true;
+                continue;
+            }
+            rules_seen = true;
             rules = match decode(fields[1]) {
                 Ok(bytes) => match std::str::from_utf8(&bytes) {
                     Ok(source) => match Engine.load(source) {
@@ -136,16 +150,19 @@ fn run_stage_stream() {
                         }
                         Err(error) => {
                             println!("LOAD\terror\t{}", error);
+                            framing_failed = true;
                             None
                         }
                     },
                     Err(_) => {
                         println!("LOAD\terror\tinvalid_rules_utf8");
+                        framing_failed = true;
                         None
                     }
                 },
                 Err(error) => {
                     println!("LOAD\terror\t{error}");
+                    framing_failed = true;
                     None
                 }
             };
@@ -154,6 +171,7 @@ fn run_stage_stream() {
                 (decode(fields[2]), decode(fields[3]), decode(fields[4]))
             else {
                 println!("STAGE\t{}\terror\tinvalid_hex", fields[1]);
+                framing_failed = true;
                 continue;
             };
             stages.push(StageFrame {
@@ -167,24 +185,42 @@ fn run_stage_stream() {
         } else if fields.len() == 4 && fields[0] == "HEADER" {
             let Some(stage) = stages.last_mut().filter(|s| s.id == fields[1]) else {
                 println!("FRAME\terror\theader_without_stage");
+                framing_failed = true;
                 continue;
             };
             match (decode(fields[2]), decode(fields[3])) {
                 (Ok(n), Ok(v)) => stage.headers.push((n, v)),
-                _ => println!("FRAME\terror\tinvalid_header_hex"),
+                _ => {
+                    println!("FRAME\terror\tinvalid_header_hex");
+                    framing_failed = true;
+                }
             }
         } else if fields.len() == 3 && fields[0] == "BODY" {
             let Some(stage) = stages.last_mut().filter(|s| s.id == fields[1]) else {
                 println!("FRAME\terror\tbody_without_stage");
+                framing_failed = true;
                 continue;
             };
             match decode(fields[2]) {
                 Ok(b) => stage.body = Some(b),
-                Err(e) => println!("FRAME\terror\t{e}"),
+                Err(e) => {
+                    println!("FRAME\terror\t{e}");
+                    framing_failed = true;
+                }
             }
         } else {
             println!("FRAME\terror\tmalformed_or_unsupported");
+            framing_failed = true;
         }
+    }
+    if !rules_seen {
+        println!("LOAD\terror\trules_frame_missing");
+        framing_failed = true;
+    }
+    // A bad/incomplete frame invalidates this whole replay. Do not run valid
+    // queued stages and let their output resemble a successful partial replay.
+    if framing_failed {
+        return false;
     }
     for stage in stages {
         let StageFrame {
@@ -197,7 +233,7 @@ fn run_stage_stream() {
         } = stage;
         let Some(set) = rules.as_ref() else {
             println!("STAGE\t{id}\terror\trules_unavailable");
-            continue;
+            return false;
         };
         let headers: Vec<_> = raw_headers
             .iter()
@@ -238,6 +274,7 @@ fn run_stage_stream() {
             }
         }
     }
+    true
 }
 
 #[cfg(test)]
