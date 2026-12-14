@@ -31,7 +31,29 @@ corpus. It does not yet normalize/assert every observable, include response
 status from fixture data, or assert full logs/captures/collections. No live
 target is contacted.
 
+For a source-indexed corpus replay, run `python3
+verification/reference-regression/run_batch.py /opt/modsecurity-3.0.17/test/test-cases/regression`.
+It emits one JSONL record per source case plus a final denominator summary.
+Each record retains the decoded original case and successful native
+observations. Unsupported adapter shapes are `unhandled`; rejected rules,
+runner errors and expectation mismatches are `failure`. Relative rule includes
+resolve with the source fixture directory as process working directory. The
+summary is a replay count, not a pass rate: only the `observed` count completed
+the currently implemented HTTP-code observation, and expectations beyond that
+assertion remain unverified. On the pinned local corpus, this slice replayed
+780 cases: 664 observed, 116 failures, 0 unhandled. Failure categories are
+retained per-case in the output; do not infer engine incompatibility without
+examining the record and reason.
+
 ## 中文说明
+
+可通过 `python3 verification/reference-regression/run_batch.py
+/opt/modsecurity-3.0.17/test/test-cases/regression` 按来源索引批量回放。每条
+JSONL 记录保留解析后的原始用例及成功的原生观测，末尾给出总数。适配器不支持的形状标记
+`unhandled`；规则拒绝、运行器错误和预期不符标记 `failure`。相对规则包含路径以源夹具目录
+为工作目录解析。本次固定本地语料回放 780 条：664 条完成观测、116 条失败、0 条未处理。
+这是回放分母而非通过率；当前仅验证 HTTP 状态码观测，其他预期仍未验证。逐例原因保留在
+输出中，不能不检查原因便认定为引擎不兼容。
 
 适配器将请求及响应头、夹具中的响应状态码（缺省时才使用 200）及字符串数组正文分块传入原生公开 API。在请求头、（如有）请求正文、响应头和响应正文阶段后，记录每阶段返回码及结构化干预字段（是否存在/是否中断、状态码和 URL）。夹具的 `http_code` 与最后一次观测到的干预比较；没有干预时按 200 处理。阶段观测用于诊断。遇到不支持的数据形状或格式错误的运行器输出时明确失败。第一个回归记录是解析错误，因此使用 `action-block.json` 的第二条记录。
 

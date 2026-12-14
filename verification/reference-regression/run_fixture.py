@@ -67,8 +67,11 @@ def main():
         fail(f"native reference runner not found: {runner}; compile it first with: "
              "g++ -std=c++17 verification/reference-regression/smoke.cpp "
              "$(pkg-config --cflags --libs modsecurity) -o /tmp/ms-reference-runner")
+    # ModSecurity resolves relative Include paths against the process working
+    # directory; use the fixture's directory, never the caller's directory.
     result = subprocess.run([str(runner)], input=frame.encode("ascii"),
-                            stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=False)
+                            stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=False,
+                            cwd=pathlib.Path(sys.argv[1]).resolve().parent)
     if result.returncode:
         sys.stderr.buffer.write(result.stderr)
         return result.returncode
