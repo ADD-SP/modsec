@@ -494,20 +494,26 @@ mod tests {
             assert!(optional_u16(Some(&bad), "port").is_err());
         }
         for malformed in [
-            json!({"rules":"", "transactions":"not-an-array"}),
-            json!({"rules":"", "transactions":[17]}),
-            json!({"rules":"", "transactions":[{"request_body":"not-an-array"}]}),
-            json!({"rules":"", "transactions":[{"response_body":17}]}),
-            json!({"rules":"", "transactions":[{"client_port":"80"}]}),
-            json!({"rules":"", "probes":"REQUEST_URI"}),
+            json!({"v":1,"rules":"", "transactions":"not-an-array"}),
+            json!({"v":1,"rules":"", "transactions":[17]}),
+            json!({"v":1,"rules":"", "transactions":[{"request_body":"not-an-array"}]}),
+            json!({"v":1,"rules":"", "transactions":[{"response_body":17}]}),
+            json!({"v":1,"rules":"", "transactions":[{"client_port":"80"}]}),
+            json!({"v":1,"rules":"", "probes":"REQUEST_URI"}),
             json!({"v":1,"rules":"","transactions":[{}],"extra":null}),
             json!({"v":1,"rules":"","transactions":[{"extra":null}]}),
-            json!({"v":1,"rules":null,"transactions":[]}),
-            json!({"v":1,"rules":"","transactions":[{"method":null}]}),
             json!({"v":1,"rules":"","transactions":[{"wait_ms":null}]}),
         ] {
-            assert!(matches!(run(&malformed), Err(InputError::InvalidField(_))));
+            assert!(matches!(run(&malformed), Err(InputError::InvalidField(_))), "{malformed}: {:?}", run(&malformed));
         }
+        assert!(matches!(
+            run(&json!({"v":1,"rules":null,"transactions":[]})),
+            Err(InputError::InvalidBytes(path)) if path == "rules"
+        ));
+        assert!(matches!(
+            run(&json!({"v":1,"rules":"","transactions":[{"method":null}]})),
+            Err(InputError::InvalidBytes(path)) if path == "transactions[0].method"
+        ));
         assert!(run(&json!({"v":1,"rules":"", "transactions":[]})).is_ok());
         assert!(run(&json!({"v":1,"rules":"", "transactions":[{}]})).is_ok());
     }

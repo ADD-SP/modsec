@@ -41,6 +41,7 @@ assert rows[3]['transactions'][0]['intervention']['url']=='/blocked',rows[3]
 print('reference phase-stop intervention checks passed')
 PY
 OPAL_ENGINE_SOURCE=${OPAL_ENGINE_SOURCE:-/tmp/engine} ./build-candidate.sh /tmp/opal-candidate
+OPAL_ENGINE_SOURCE=${OPAL_ENGINE_SOURCE:-/tmp/engine} ./tests/candidate-unit-tests.sh
 python3 - <<'PY' | /tmp/opal-candidate > /tmp/opal-phase-candidate.jsonl
 import json
 base='SecRuleEngine On\nSecAuditEngine On\nSecAuditLogFormat JSON\nSecRule REQUEST_URI "@streq /deny" "id:990001,phase:{phase},{action},log,msg:\'blocked\'"'
