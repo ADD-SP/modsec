@@ -3,7 +3,7 @@ use modsec::{
     Engine,
     audit::Identity,
     compile::ir::Phase,
-    input::{Header, RequestInput, ResponseInput, TransactionInput},
+    input::{Header, RequestInput, ResponseInput},
     runtime::Intervention,
 };
 use serde_json::{Value, json};
@@ -148,11 +148,7 @@ fn run(envelope: &Value) -> Result<Value, String> {
                 })?
                 .into(),
         };
-        let input = TransactionInput {
-            request: req,
-            response,
-        };
-        let mut tx = engine.transaction_with_id(&input, transaction_id.as_bytes());
+        let mut tx = engine.begin_with_id(transaction_id.as_bytes());
         let mut phases = Vec::new();
         let mut intervention = None;
         let mut intervention_status = None;
@@ -165,6 +161,35 @@ fn run(envelope: &Value) -> Result<Value, String> {
             Phase::ResponseBody,
             Phase::Logging,
         ] {
+            match phase {
+                Phase::Connection => tx.set_endpoints(
+                    &req.remote_addr,
+                    req.remote_port.ok_or("missing port")?,
+                    &req.server_addr,
+                    req.server_port.ok_or("missing port")?,
+                ),
+                Phase::Uri => tx.set_request(&req.method, &req.uri, &req.protocol),
+                Phase::RequestHeaders => {
+                    for h in &req.headers {
+                        tx.add_request_header(&h.name, &h.value);
+                    }
+                }
+                Phase::RequestBody => {
+                    tx.append_configured_request_body(&req.body);
+                    tx.finish_request_body();
+                }
+                Phase::ResponseHeaders => {
+                    tx.set_response(status, &response.protocol);
+                    for h in &response.headers {
+                        tx.add_response_header(&h.name, &h.value);
+                    }
+                }
+                Phase::ResponseBody => {
+                    tx.append_configured_response_body(&response.body);
+                    tx.finish_response_body();
+                }
+                Phase::Logging => {}
+            }
             match tx.process_phase(phase) {
                 Ok(()) => {
                     let observed: Vec<Value> = probes.iter().map(|name| {
@@ -183,7 +208,7 @@ fn run(envelope: &Value) -> Result<Value, String> {
                     break;
                 }
             }
-            if tx.intervention().is_some() {
+                    if tx.state().pending.is_some() {
                 // Capture the status while the proposal is pending. The HTTP
                 // response input is independent and must not supply redirect status.
                 intervention_status = tx.state().status;
