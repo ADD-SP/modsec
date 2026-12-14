@@ -90,6 +90,43 @@ fn engine_modes_control_disruptive_actions_and_repeated_mode_uses_last_value() {
         }
     );
 }
+
+#[test]
+fn engine_mode_case_and_duplicate_directives_match_effective_behavior() {
+    let rule = "SecRule REQUEST_METHOD \"@streq POST\" \"id:18,phase:1,deny,status:419\"\n";
+    for (source, expected, label) in [
+        (
+            format!("secruleengine OFF\n{rule}"),
+            Outcome::Continue,
+            "lowercase directive and uppercase OFF",
+        ),
+        (
+            format!("SecRuleEngine detectiononly\n{rule}"),
+            Outcome::Continue,
+            "lowercase detectiononly",
+        ),
+        (
+            format!("SecRuleEngine On\nSecRuleEngine Off\n{rule}"),
+            Outcome::Continue,
+            "On followed by Off",
+        ),
+        (
+            format!("SecRuleEngine Off\nSecRuleEngine On\n{rule}"),
+            Outcome::Deny {
+                status: 419,
+                rule_id: 18,
+            },
+            "Off followed by On",
+        ),
+    ] {
+        let rules = Engine
+            .load(&source)
+            .unwrap_or_else(|e| panic!("{label}: {e}"));
+        let mut tx = rules.transaction(Request::new("POST"));
+        assert_eq!(tx.process_request_headers(), expected, "{label}");
+    }
+    assert!(Engine.load("SecRuleEngine bogus\n").is_err());
+}
 #[test]
 fn malformed_rule_reports_line() {
     let error = Engine

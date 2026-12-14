@@ -26,10 +26,10 @@ pub(super) fn compile(
     for statement in statements {
         match statement {
             Statement::Engine { value, line } => {
-                mode = Some(match value.as_str() {
-                    "On" => RuleEngineMode::On,
-                    "Off" => RuleEngineMode::Off,
-                    "DetectionOnly" => RuleEngineMode::DetectionOnly,
+                mode = Some(match value.to_ascii_lowercase().as_str() {
+                    "on" => RuleEngineMode::On,
+                    "off" => RuleEngineMode::Off,
+                    "detectiononly" => RuleEngineMode::DetectionOnly,
                     _ => return Err(LoadError::new(line, "invalid SecRuleEngine mode")),
                 });
             }

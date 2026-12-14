@@ -8,7 +8,7 @@ use logos::Logos;
 #[logos(skip r"#[^\n]*")]
 pub enum Token {
     /// The `SecRuleEngine` directive keyword.
-    #[token("SecRuleEngine")]
+    #[regex(r"(?i:SecRuleEngine)")]
     SecRuleEngine,
     /// A `SecRule` directive keyword.
     #[token("SecRule")]
