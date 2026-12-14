@@ -351,16 +351,23 @@ impl RuleSet {
                         .unwrap_or_default()
                         .trim_ascii()
                 })
-                .map(|value| {
-                    if value.eq_ignore_ascii_case(b"application/x-www-form-urlencoded") {
-                        "URLENCODED".to_owned()
-                    } else if value.eq_ignore_ascii_case(b"text/plain") {
-                        String::new()
-                    } else {
-                        "UNSUPPORTED".to_owned()
-                    }
-                })
+                .filter(|v| v.eq_ignore_ascii_case(b"application/x-www-form-urlencoded"))
+                .map(|_| "URLENCODED".to_owned())
                 .unwrap_or_default(),
+            request_body_supports_no_files_limit: request
+                .headers()
+                .iter()
+                .find(|h| h.name.eq_ignore_ascii_case(b"Content-Type"))
+                .is_none_or(|h| {
+                    let mime = h
+                        .value
+                        .split(|b| *b == b';')
+                        .next()
+                        .unwrap_or_default()
+                        .trim_ascii();
+                    mime.eq_ignore_ascii_case(b"text/plain")
+                        || mime.eq_ignore_ascii_case(b"application/x-www-form-urlencoded")
+                }),
             request_body_arguments: None,
             collections: self.collections.clone(),
         }
@@ -662,6 +669,7 @@ pub struct Transaction<'s, 'r> {
     removed_rule_tags: Vec<String>,
     removed_rule_ids: Vec<RuleIdRemoval>,
     request_body_processor: String,
+    request_body_supports_no_files_limit: bool,
     request_body_arguments: Option<Vec<OwnedArgument<'r>>>,
     collections: collections::CollectionStore,
 }
@@ -853,8 +861,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             .request_body_policy
             .inspect_with_no_files_limit(
                 self.request.request_body().unwrap_or_default(),
-                self.request_body_processor.is_empty()
-                    || self.request_body_processor == "URLENCODED",
+                self.request_body_supports_no_files_limit,
             );
         self.request_body_decision = Some(decision);
         if decision.rejected() {

@@ -63,7 +63,10 @@ fn non_file_limit_caps_urlencoded_and_plain_bodies_but_not_other_processors() {
     let body = b"abcdef";
     let mut plain = rules.transaction(Request::new("POST").with_request_body(body));
     plain.process_request_body().unwrap();
-    assert_eq!(plain.request_body_decision().unwrap().inspected_body(), b"abc");
+    assert_eq!(
+        plain.request_body_decision().unwrap().inspected_body(),
+        b"abc"
+    );
     let headers = [modsec::Header {
         name: b"Content-Type",
         value: b"application/x-www-form-urlencoded",
@@ -74,21 +77,80 @@ fn non_file_limit_caps_urlencoded_and_plain_bodies_but_not_other_processors() {
             .with_request_body(body),
     );
     form.process_request_body().unwrap();
-    assert_eq!(form.request_body_decision().unwrap().inspected_body(), b"abc");
-    let json = [modsec::Header { name: b"Content-Type", value: b"application/json" }];
+    assert_eq!(
+        form.request_body_decision().unwrap().inspected_body(),
+        b"abc"
+    );
+    let json = [modsec::Header {
+        name: b"Content-Type",
+        value: b"application/json",
+    }];
     let mut other = rules.transaction(
-        Request::new("POST").with_headers(&json).with_request_body(body),
+        Request::new("POST")
+            .with_headers(&json)
+            .with_request_body(body),
     );
     other.process_request_body().unwrap();
-    assert_eq!(other.request_body_decision().unwrap().inspected_body(), body);
+    assert_eq!(
+        other.request_body_decision().unwrap().inspected_body(),
+        body
+    );
 }
 
 #[test]
 fn no_files_limit_zero_disables_only_the_additional_cap() {
-    let rules = Engine.load("SecRuleEngine On\nSecRequestBodyLimit 8\nSecRequestBodyNoFilesLimit 0\n").unwrap();
+    let rules = Engine
+        .load("SecRuleEngine On\nSecRequestBodyLimit 8\nSecRequestBodyNoFilesLimit 0\n")
+        .unwrap();
     let mut tx = rules.transaction(Request::new("POST").with_request_body(b"abcdef"));
     tx.process_request_body().unwrap();
-    assert_eq!(tx.request_body_decision().unwrap().inspected_body(), b"abcdef");
+    assert_eq!(
+        tx.request_body_decision().unwrap().inspected_body(),
+        b"abcdef"
+    );
+}
+
+#[test]
+fn no_files_limit_uses_strict_boundary_and_respects_engine_modes() {
+    for (body, over) in [(b"ab".as_slice(), false), (b"abc", false), (b"abcd", true)] {
+        let rules = Engine.load("SecRuleEngine On\nSecRequestBodyLimit 9\nSecRequestBodyNoFilesLimit 3\nSecRequestBodyLimitAction ProcessPartial\n").unwrap();
+        let mut tx = rules.transaction(Request::new("POST").with_request_body(body));
+        tx.process_request_body().unwrap();
+        let decision = tx.request_body_decision().unwrap();
+        assert_eq!(decision.exceeds_limit(), over);
+        assert_eq!(
+            decision.inspected_body().len(),
+            if over { 3 } else { body.len() }
+        );
+    }
+    for (mode, rejected) in [("On", true), ("DetectionOnly", false), ("Off", false)] {
+        let rules = Engine
+            .load(&format!(
+                "SecRuleEngine {mode}\nSecRequestBodyLimit 9\nSecRequestBodyNoFilesLimit 3\n"
+            ))
+            .unwrap();
+        let mut tx = rules.transaction(Request::new("POST").with_request_body(b"abcd"));
+        let outcome = tx.process_request_body().unwrap();
+        assert_eq!(
+            outcome,
+            if rejected {
+                Outcome::RequestBodyRejected { status: 403 }
+            } else {
+                Outcome::Continue
+            }
+        );
+    }
+}
+
+#[test]
+fn invalid_no_files_limit_values_fail_loading() {
+    for value in ["-1", "nope", "1k"] {
+        assert!(
+            Engine
+                .load(&format!("SecRequestBodyNoFilesLimit {value}\n"))
+                .is_err()
+        );
+    }
 }
 
 #[test]
