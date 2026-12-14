@@ -65,6 +65,60 @@ fn missing_key_declines_and_method_remains_supported() {
 }
 
 #[test]
+fn request_basename_matches_path_component_without_query_and_is_transaction_local() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_BASENAME \"@streq login.php\" \"id:90,phase:1,deny\"\n",
+        ))
+        .unwrap();
+    let mut tx = rules.transaction(Request::with_uri(b"GET", b"/one/two/login.php?k=v"));
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 90
+        }
+    );
+
+    for uri in [b"/one/two/".as_slice(), b"/", b"?only=query", b""] {
+        let mut tx = rules.transaction(Request::with_uri(b"GET", uri));
+        assert_eq!(
+            tx.process_request_headers().unwrap(),
+            Outcome::Continue,
+            "{uri:?}"
+        );
+    }
+    let mut tx = rules.transaction(Request::with_uri(
+        b"GET",
+        b"/elsewhere/file.txt?q=login.php",
+    ));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+}
+
+#[test]
+fn request_basename_handles_empty_root_extension_and_trailing_separator() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_BASENAME \"@streq archive.tar\" \"id:91,phase:1,deny\"\n",
+        ))
+        .unwrap();
+    let mut tx = rules.transaction(Request::with_uri(b"GET", b"archive.tar?x=1"));
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 91
+        }
+    );
+    for uri in [b"/folder/".as_slice(), b"/", b""] {
+        let mut tx = rules.transaction(Request::with_uri(b"GET", uri));
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    }
+}
+
+#[test]
 fn negated_collection_operators_match_any_nonmatching_candidate() {
     for operator in ["!@contains foo", "!@rx foo"] {
         let rule = format!("SecRule REQUEST_HEADERS:X \"{operator}\" \"id:79,phase:1,deny\"");
