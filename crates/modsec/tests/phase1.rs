@@ -1,0 +1,27 @@
+use modsec::{Engine, Outcome, Request};
+
+const RULES: &str = "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq POST\" \"id:1001,phase:1,deny,status:403\"\n";
+#[test]
+fn three_independent_transactions() {
+    let rules = Engine.load(RULES).unwrap();
+    let get = String::from("GET");
+    let mut tx = rules.transaction(Request::new(&get));
+    assert_eq!(tx.process_request_headers(), Outcome::Continue);
+    let post = String::from("POST");
+    let mut tx = rules.transaction(Request::new(&post));
+    assert_eq!(tx.process_request_headers(), Outcome::Deny { status: 403, rule_id: 1001 });
+    let get_again = String::from("GET");
+    let mut tx = rules.transaction(Request::new(&get_again));
+    assert_eq!(tx.process_request_headers(), Outcome::Continue);
+}
+#[test]
+fn unsupported_syntax_is_an_error() {
+    assert!(Engine.load("SecRuleEngine On\nSecAction \"id:1\"\n").is_err());
+    assert!(Engine.load("SecRuleEngine On\nSecRule REQUEST_URI \"@streq /\" \"id:1,phase:1,deny\"\n").is_err());
+    assert!(Engine.load("SecRuleEngine Off\n").is_err());
+}
+#[test]
+fn malformed_rule_reports_line() {
+    let error = Engine.load("SecRuleEngine On\nSecRule broken\n").unwrap_err();
+    assert_eq!(error.line(), 2);
+}
