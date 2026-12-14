@@ -45,6 +45,11 @@ assert upstream_json2bin(r"\u0100") == "\0"
 assert upstream_json2bin(r"\x80").encode("utf-8", "surrogateescape") == b"\x80"
 assert upstream_json2bin(r"\xG1") == r"\xG1"  # upstream sscanf has no defined value here
 
+def has_indeterminate_json2bin_token(value):
+    """Whether upstream json2bin calls sscanf with no hexadecimal prefix."""
+    return any(re.match(r"[0-9a-fA-F]+", m.group(1)) is None
+               for m in re.finditer(r"\\[xu]([a-z0-9A-Z]{2}|[a-z0-9A-Z]{4})", value))
+
 rows = (encode_row(("tfn", "lowercase", "", "HeLLo", "0"))
         + encode_row(("op", "contains", "ell", "Hello", "0"))
         + encode_row(("op", "contains", "ell", "Hello", "1"))
@@ -111,7 +116,9 @@ for category, folder in (("transformations", "transformations"), ("operators", "
                         else:
                             expected_output = upstream_json2bin(entry.get("expected_output", ""))
                             entry["verdict"] = ((verdict == "MATCH") == bool(ret)) if category == "operators" else payload == expected_output.encode("utf-8", "surrogateescape").hex()
+                            indeterminate = (has_indeterminate_json2bin_token(case.get("input", "")) or
+                                             has_indeterminate_json2bin_token(case.get("output", "")))
                             entry["status"] = ("pass" if entry["verdict"] else
-                                                "unresolved-not-validated" if category == "transformations" else "fail")
+                                                "unresolved-not-validated" if indeterminate else "fail")
         for entry in selected:
             print(json.dumps(entry, ensure_ascii=True, sort_keys=True))
