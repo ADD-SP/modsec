@@ -65,6 +65,70 @@ fn missing_key_declines_and_method_remains_supported() {
 }
 
 #[test]
+fn negated_collection_operators_match_any_nonmatching_candidate() {
+    for operator in ["!@contains foo", "!@rx foo"] {
+        let rule = format!("SecRule REQUEST_HEADERS:X \"{operator}\" \"id:79,phase:1,deny\"");
+        let mixed = [
+            Header {
+                name: b"X",
+                value: b"foo",
+            },
+            Header {
+                name: b"X",
+                value: b"bar",
+            },
+        ];
+        assert_eq!(
+            run(&rule, Request::new("GET").with_headers(&mixed)),
+            Outcome::Deny {
+                status: 403,
+                rule_id: 79
+            },
+            "one nonmatching candidate satisfies {operator}"
+        );
+
+        let all_miss = [
+            Header {
+                name: b"X",
+                value: b"bar",
+            },
+            Header {
+                name: b"X",
+                value: b"baz",
+            },
+        ];
+        assert_eq!(
+            run(&rule, Request::new("GET").with_headers(&all_miss)),
+            Outcome::Deny {
+                status: 403,
+                rule_id: 79
+            },
+            "all present candidates satisfy {operator}"
+        );
+        let all_hit = [
+            Header {
+                name: b"X",
+                value: b"foo",
+            },
+            Header {
+                name: b"X",
+                value: b"food",
+            },
+        ];
+        assert_eq!(
+            run(&rule, Request::new("GET").with_headers(&all_hit)),
+            Outcome::Continue,
+            "no candidate satisfies {operator} when every value matches positively"
+        );
+        assert_eq!(
+            run(&rule, Request::new("GET")),
+            Outcome::Continue,
+            "absence does not satisfy negated operator {operator}"
+        );
+    }
+}
+
+#[test]
 fn target_lists_match_either_target_and_reject_unsupported_members() {
     let rule = r#"SecRule REQUEST_METHOD|REQUEST_HEADERS:X "@streq GET" "id:77,phase:1,deny""#;
     assert_eq!(
@@ -141,6 +205,70 @@ fn ipmatch_compiles_and_executes_request_tx_negative_and_cidr_rules() {
             .load("SecRule REQUEST_METHOD \"@ipMatch @/etc/passwd\" \"id:86,phase:1,deny\"\n")
             .is_err()
     );
+}
+
+#[test]
+fn ipmatch_named_header_selector_uses_compiled_matcher_for_each_value() {
+    let source = concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_HEADERS:X-Synthetic-Address \"@ipMatch 192.0.2.0/24\" \"id:901,phase:1,deny\"\n",
+    );
+    let rules = Engine.load(source).expect("header ipMatch loads");
+    for value in [b"192.0.2.44".as_slice(), b"192.0.2.45"] {
+        let headers = [Header {
+            name: b"X-Synthetic-Address",
+            value,
+        }];
+        assert_eq!(
+            rules
+                .transaction(Request::new("GET").with_headers(&headers))
+                .process_request_headers()
+                .unwrap(),
+            Outcome::Deny {
+                status: 403,
+                rule_id: 901
+            }
+        );
+    }
+    let miss = [Header {
+        name: b"X-Synthetic-Address",
+        value: b"198.51.100.8",
+    }];
+    assert_eq!(
+        rules
+            .transaction(Request::new("GET").with_headers(&miss))
+            .process_request_headers()
+            .unwrap(),
+        Outcome::Continue
+    );
+    assert_eq!(
+        rules
+            .transaction(Request::new("GET"))
+            .process_request_headers()
+            .unwrap(),
+        Outcome::Continue
+    );
+    let multi = [
+        Header {
+            name: b"X-Synthetic-Address",
+            value: b"198.51.100.8",
+        },
+        Header {
+            name: b"X-Synthetic-Address",
+            value: b"192.0.2.45",
+        },
+    ];
+    assert_eq!(
+        rules
+            .transaction(Request::new("GET").with_headers(&multi))
+            .process_request_headers()
+            .unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 901
+        }
+    );
+    assert!(Engine.load("SecRuleEngine On\nSecRule REQUEST_HEADERS:X-Synthetic-Address \"@ipMatch 192.0.2.256\" \"id:902,phase:1,deny\"\n").is_err());
 }
 
 #[test]
@@ -353,9 +481,7 @@ fn unsupported_variable_and_operator_are_errors() {
     );
     assert!(
         Engine
-            .load(
-                "SecRuleEngine On\nSecRule REQUEST_HEADERS \"@contains x\" \"id:1,phase:1,deny\"\n"
-            )
+            .load("SecRuleEngine On\nSecRule REQUEST_HEADERS \"@gt 1\" \"id:1,phase:1,deny\"\n")
             .is_err()
     );
 }

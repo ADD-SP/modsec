@@ -180,6 +180,17 @@ impl TransactionState {
         self.expand_bytes_with_request(input, matched, request_method, None)
     }
 
+    /// Expand an operator's dynamic string operand. ModSecurity treats an
+    /// absent TX macro as an empty byte string in operator operands; the
+    /// presence-aware state APIs and other macro contexts retain strict lookup.
+    pub(crate) fn expand_operator_operand(
+        &self,
+        input: &[u8],
+        request_method: Option<&[u8]>,
+    ) -> Result<Vec<u8>, StateError> {
+        self.expand_bytes_with_context_inner(input, None, request_method, None, true)
+    }
+
     /// Expand macros using borrowed request fields in addition to transaction state.
     pub fn expand_bytes_with_request(
         &self,
@@ -187,6 +198,17 @@ impl TransactionState {
         matched: Option<(&[u8], &[u8])>,
         request_method: Option<&[u8]>,
         request: Option<&crate::Request<'_>>,
+    ) -> Result<Vec<u8>, StateError> {
+        self.expand_bytes_with_context_inner(input, matched, request_method, request, false)
+    }
+
+    fn expand_bytes_with_context_inner(
+        &self,
+        input: &[u8],
+        matched: Option<(&[u8], &[u8])>,
+        request_method: Option<&[u8]>,
+        request: Option<&crate::Request<'_>>,
+        missing_tx_is_empty: bool,
     ) -> Result<Vec<u8>, StateError> {
         let mut output = Vec::with_capacity(input.len());
         let mut remaining = input;
@@ -258,10 +280,11 @@ impl TransactionState {
             else {
                 return Err(StateError::InvalidMacro(reference.to_owned()));
             };
-            let value = self
-                .get(name)?
-                .ok_or_else(|| StateError::MissingVariable(name.to_owned()))?;
-            output.extend_from_slice(value);
+            match self.get(name)? {
+                Some(value) => output.extend_from_slice(value),
+                None if missing_tx_is_empty => {}
+                None => return Err(StateError::MissingVariable(name.to_owned())),
+            }
             remaining = &after[end + 1..];
         }
         output.extend_from_slice(remaining);

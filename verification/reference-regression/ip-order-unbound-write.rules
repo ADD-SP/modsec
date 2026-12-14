@@ -1,0 +1,4 @@
+SecRuleEngine On
+SecAction "id:74001,phase:1,setvar:IP.marker=blue,pass,nolog"
+SecAction "id:74002,phase:1,initcol:ip=198.51.100.71,pass,nolog"
+SecRule IP:marker "@streq blue" "id:74003,phase:1,deny,status:419"

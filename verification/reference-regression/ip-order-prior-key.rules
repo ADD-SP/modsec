@@ -1,0 +1,5 @@
+SecRuleEngine On
+SecAction "id:74101,phase:1,initcol:ip=198.51.100.71,pass,nolog"
+SecAction "id:74102,phase:1,initcol:ip=203.0.113.9,setvar:IP.count=1,pass,nolog"
+SecAction "id:74103,phase:1,initcol:ip=198.51.100.71,pass,nolog"
+SecRule IP:count "@streq 1" "id:74104,phase:1,deny,status:419"
