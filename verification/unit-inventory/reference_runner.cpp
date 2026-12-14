@@ -1,5 +1,5 @@
 // Test-only caller of ModSecurity's operator and transformation APIs.
-// Input: four tab-separated hex-encoded byte strings. Expected values never enter.
+// Input: five tab-separated hex fields: kind, name, parameter, value, capture flag.
 #include <iostream>
 #include <memory>
 #include <string>
@@ -36,12 +36,13 @@ int main() {
         const auto a = line.find('\t');
         const auto b = a == std::string::npos ? a : line.find('\t', a + 1);
         const auto c = b == std::string::npos ? b : line.find('\t', b + 1);
-        if (a == std::string::npos || b == std::string::npos || c == std::string::npos) {
+        const auto d = c == std::string::npos ? c : line.find('\t', c + 1);
+        if (a == std::string::npos || b == std::string::npos || c == std::string::npos || d == std::string::npos) {
             std::cerr << "invalid input row\n"; return 2;
         }
-        std::string kind, name, arg, value;
+        std::string kind, name, arg, value, capture;
         try { kind=unhex(line.substr(0,a)); name=unhex(line.substr(a+1,b-a-1));
-              arg=unhex(line.substr(b+1,c-b-1)); value=unhex(line.substr(c+1)); }
+              arg=unhex(line.substr(b+1,c-b-1)); value=unhex(line.substr(c+1,d-c-1)); capture=unhex(line.substr(d+1)); }
         catch (const std::exception&) { std::cerr << "invalid hex input row\n"; return 2; }
         // Match the upstream unit harness: each individual case gets its own
         // context and a real transaction, never a null transaction pointer.
@@ -56,25 +57,21 @@ int main() {
             t->transform(value, &transaction);
             std::cout << "OK\t" << hex(value) << '\n';
         } else if (kind == "op") {
+            std::unique_ptr<modsecurity::Actions> actions;
+            if (capture == "1") {
+                actions = std::make_unique<modsecurity::Actions>();
+                actions->push_back(new modsecurity::actions::Capture("capture"));
+            }
             std::unique_ptr<modsecurity::operators::Operator> op(
                 modsecurity::operators::Operator::instantiate(name, arg));
             if (!op) { std::cout << "ERROR\tunknown operator\n"; continue; }
             std::string error;
             op->init("", &error);
-            modsecurity::Actions *actions = nullptr;
-            if (name.rfind("capture:", 0) == 0) {
-                actions = new modsecurity::Actions();
-                actions->push_back(new modsecurity::actions::Capture("capture"));
-                name.erase(0, 8);
-                op.reset(modsecurity::operators::Operator::instantiate(name, arg));
-                if (!op) { std::cout << "ERROR\tunknown operator\n"; continue; }
-                op->init("", &error);
-            }
-            modsecurity::RuleWithActions rule{actions, nullptr, "dummy.conf", -1};
+            modsecurity::RuleWithActions rule{actions.release(), nullptr, "dummy.conf", -1};
             modsecurity::RuleMessage message{rule, transaction};
             const bool matched = op->evaluate(&transaction, &rule, value, message);
             std::string captured = value;
-            if (actions != nullptr) {
+            if (capture == "1") {
                 captured.clear();
                 auto tx0 = transaction.m_collections.m_tx_collection->resolveFirst("0");
                 if (tx0 != nullptr) captured = *tx0;

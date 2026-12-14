@@ -17,17 +17,17 @@ subprocess.run([
 def encode_row(fields):
     return "\t".join(x.encode("utf-8", "surrogateescape").hex() for x in fields) + "\n"
 
-rows = encode_row(("tfn", "lowercase", "", "HeLLo")) + encode_row(("op", "contains", "ell", "Hello"))
+rows = encode_row(("tfn", "lowercase", "", "HeLLo", "0")) + encode_row(("op", "contains", "ell", "Hello", "0")) + encode_row(("op", "contains", "ell", "Hello", "1")) + encode_row(("op", "contains", "zzz", "Hello", "1"))
 actual = subprocess.run([str(BINARY)], input=rows.encode("ascii"),
                         capture_output=True, check=True).stdout.decode("ascii")
-expected = "OK\t68656c6c6f\nMATCH\t48656c6c6f\n"
+expected = "OK\t68656c6c6f\nMATCH\t48656c6c6f\nMATCH\t\nNO_MATCH\t\n"
 if actual != expected:
     raise SystemExit(f"reference known-answer mismatch: actual={actual!r}")
 # Discriminating assertion: a deliberately wrong expected verdict must fail.
 if actual.splitlines()[1].split("\t", 1)[0] == "NO_MATCH":
     raise SystemExit("known-answer verdict was not discriminating")
 # Hex protocol transports tabs, newlines, NUL and empty fields without ambiguity.
-control = encode_row(("tfn", "lowercase", "", "A\tB\n\x00Z"))
+control = encode_row(("tfn", "lowercase", "", "A\tB\n\x00Z", "0"))
 control_out = subprocess.run([str(BINARY)], input=control.encode("ascii"), capture_output=True, check=True).stdout
 if control_out != b"OK\t6109620a007a\n":
     raise SystemExit(f"control-byte round trip failed: {control_out!r}")
@@ -48,7 +48,7 @@ for category, folder in (("transformations", "transformations"), ("operators", "
             value = case.get("input", "")
             arg = case.get("param", "")
             kind = "tfn" if category == "transformations" else "op"
-            rows.append(encode_row((kind, name, arg, value)))
+            rows.append(encode_row((kind, name, arg, value, "1" if case.get("capture", False) else "0")))
             selected.append({"source": str(path.relative_to(FIXTURES)), "ordinal": ordinal,
                              "status": "pending", "expected": case.get("ret"), "expected_output": case.get("output", "")})
         if rows:
