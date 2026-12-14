@@ -70,7 +70,7 @@ pub(super) fn compile(
                 }
                 let id = id.ok_or_else(|| LoadError::new(line, "missing id"))?;
                 let phase = phase.ok_or_else(|| LoadError::new(line, "missing phase"))?;
-                if id == 0 || phase != 1 || !ids.insert(id) {
+                if id == 0 || !matches!(phase, 1 | 2) || !ids.insert(id) {
                     return Err(LoadError::new(line, "invalid SecAction id or phase"));
                 }
                 rules.push(Rule {
@@ -173,10 +173,10 @@ pub(super) fn compile(
                 }
                 let id = id.ok_or_else(|| LoadError::new(line, "missing id"))?;
                 let phase = phase.ok_or_else(|| LoadError::new(line, "missing phase"))?;
-                if phase != 1 || (!deny && !pass && compiled_actions.is_empty()) {
+                if !matches!(phase, 1 | 2) || (!deny && !pass && compiled_actions.is_empty()) {
                     return Err(LoadError::new(
                         line,
-                        "rule requires phase:1 and pass or deny",
+                        "rule requires phase:1 or phase:2 and pass or deny",
                     ));
                 }
                 if id == 0 {

@@ -446,3 +446,29 @@ fn failed_phase_execution_stays_failed_on_retry() {
     );
     assert_eq!(tx.tx_get("before").unwrap(), Some(b"done".as_slice()));
 }
+
+#[test]
+fn phase_two_dispatches_in_order_after_phase_one_state() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecAction \"id:8101,phase:1,pass,setvar:tx.stage=ready\"\n",
+            "SecRule REQUEST_METHOD \"@streq POST\" \"id:8102,phase:2,deny,status:409\"\n",
+        ))
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("POST"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(
+        tx.process_request_body().unwrap(),
+        Outcome::Deny {
+            status: 409,
+            rule_id: 8102
+        }
+    );
+    assert_eq!(tx.tx_get("stage").unwrap(), Some(b"ready".as_slice()));
+    assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+
+    let mut other = rules.transaction(Request::new("GET"));
+    assert_eq!(other.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(other.process_request_body().unwrap(), Outcome::Continue);
+}

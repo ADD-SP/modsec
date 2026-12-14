@@ -6,7 +6,8 @@ use crate::{
 };
 
 /// Evaluate phase-one rules in source order; each matching rule runs until deny.
-pub(super) fn request_headers(
+pub(super) fn phase(
+    phase: u8,
     enabled: bool,
     rules: &[Rule],
     method: &[u8],
@@ -16,7 +17,7 @@ pub(super) fn request_headers(
         return Ok((Outcome::Continue, Vec::new()));
     }
     let mut messages = Vec::new();
-    for rule in rules.iter().filter(|rule| rule.phase == 1) {
+    for rule in rules.iter().filter(|rule| rule.phase == phase) {
         let matches = match &rule.condition {
             RuleCondition::Always => true,
             RuleCondition::MethodOperator {
@@ -132,7 +133,7 @@ mod tests {
             },
         ];
         assert_eq!(
-            request_headers(true, &rules, b"POST", &mut TransactionState::default())
+            phase(1, true, &rules, b"POST", &mut TransactionState::default())
                 .unwrap()
                 .0,
             Outcome::Deny {
@@ -141,13 +142,13 @@ mod tests {
             }
         );
         assert_eq!(
-            request_headers(true, &rules, b"GET", &mut TransactionState::default())
+            phase(1, true, &rules, b"GET", &mut TransactionState::default())
                 .unwrap()
                 .0,
             Outcome::Continue
         );
         assert_eq!(
-            request_headers(false, &rules, b"POST", &mut TransactionState::default())
+            phase(1, false, &rules, b"POST", &mut TransactionState::default())
                 .unwrap()
                 .0,
             Outcome::Continue
@@ -194,7 +195,7 @@ mod tests {
         ];
         let mut state = TransactionState::default();
         assert_eq!(
-            request_headers(true, &rules, b"POST", &mut state),
+            phase(1, true, &rules, b"POST", &mut state),
             Ok((
                 Outcome::Deny {
                     status: 403,
@@ -223,7 +224,7 @@ mod tests {
             }],
         )];
         assert!(matches!(
-            request_headers(true, &bad, b"POST", &mut state),
+            phase(1, true, &bad, b"POST", &mut state),
             Err(StateError::MissingVariable(_))
         ));
         assert_eq!(state.get("x").unwrap(), None);

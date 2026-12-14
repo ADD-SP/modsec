@@ -161,6 +161,7 @@ impl RuleSet {
             ruleset: self,
             request,
             processed: false,
+            processed_body: false,
             processing_failed: false,
             state: state::TransactionState::default(),
             messages: Vec::new(),
@@ -246,6 +247,7 @@ pub struct Transaction<'s, 'r> {
     ruleset: &'s RuleSet,
     request: Request<'r>,
     processed: bool,
+    processed_body: bool,
     processing_failed: bool,
     /// Mutable TX variables owned by this transaction, never shared by rulesets.
     state: state::TransactionState,
@@ -342,7 +344,35 @@ impl<'s, 'r> Transaction<'s, 'r> {
         if !self.ruleset.enabled {
             return Ok(Outcome::Continue);
         }
-        let evaluated = evaluate::request_headers(
+        let evaluated = evaluate::phase(
+            1,
+            self.ruleset.enabled,
+            &self.ruleset.rules,
+            self.request.method(),
+            &mut self.state,
+        );
+        let (outcome, messages) = match evaluated {
+            Ok(result) => result,
+            Err(error) => {
+                self.processing_failed = true;
+                return Err(error);
+            }
+        };
+        self.messages.extend(messages);
+        Ok(outcome)
+    }
+
+    /// Evaluate phase-two rules in source order after the request body is available.
+    pub fn process_request_body(&mut self) -> Result<Outcome, state::StateError> {
+        if self.processing_failed {
+            return Err(state::StateError::PreviousExecutionFailed);
+        }
+        if self.processed_body {
+            return Ok(Outcome::Continue);
+        }
+        self.processed_body = true;
+        let evaluated = evaluate::phase(
+            2,
             self.ruleset.enabled,
             &self.ruleset.rules,
             self.request.method(),
