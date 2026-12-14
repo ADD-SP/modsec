@@ -72,7 +72,9 @@ impl<'a> Request<'a> {
 /// A decision made at request-header phase.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Outcome {
+    /// No supported rule denied this request at the request-header phase.
     Continue,
+    /// A matching `deny` rule stopped processing with this status and rule ID.
     Deny { status: u16, rule_id: u32 },
 }
 

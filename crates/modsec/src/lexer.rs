@@ -7,33 +7,47 @@ use logos::Logos;
 #[logos(skip r"[ \t\r]+")]
 #[logos(skip r"#[^\n]*")]
 pub enum Token {
+    /// The `SecRuleEngine` directive keyword.
     #[token("SecRuleEngine")]
     SecRuleEngine,
+    /// A `SecRule` directive keyword.
     #[token("SecRule")]
     SecRule,
+    /// A quoted string, including its surrounding quote characters.
     #[regex(r#""([^"\\]|\\.)*""#)]
     Quoted,
+    /// An identifier-like word accepted by the current lexer.
     #[regex(r"[A-Za-z_][A-Za-z0-9_./-]*")]
     Word,
+    /// A run of decimal digits.
     #[regex(r"[0-9]+")]
     Number,
+    /// A colon punctuation token.
     #[token(":")]
     Colon,
+    /// A comma punctuation token.
     #[token(",")]
     Comma,
+    /// A line-feed token terminating a directive line.
     #[token("\n")]
     Newline,
 }
 
+/// One token with source text and its byte-offset range in the input.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Lexeme<'a> {
+    /// The token category.
     pub token: Token,
+    /// The exact source slice represented by this token.
     pub text: &'a str,
+    /// Half-open byte range in the original source.
     pub span: std::ops::Range<usize>,
 }
 
+/// Lexical error location in the source, as a half-open byte range.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct LexError {
+    /// Half-open byte range of the unrecognized input.
     pub span: std::ops::Range<usize>,
 }
 
