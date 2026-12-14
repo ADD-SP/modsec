@@ -16,12 +16,12 @@ pub struct Case {
 
 /// Parse lowercase hex only.
 pub fn decode_hex(s: &str) -> Result<Vec<u8>, String> {
-    if s.len() % 2 != 0 {
+    if !s.len().is_multiple_of(2) {
         return Err("hex field has odd length".into());
     }
     let b = s.as_bytes();
     let mut out = Vec::with_capacity(b.len() / 2);
-    for pair in b.chunks_exact(2) {
+    for pair in b.as_chunks::<2>().0 {
         let n = |x: u8| match x {
             b'0'..=b'9' => Some(x - b'0'),
             b'a'..=b'f' => Some(x - b'a' + 10),
@@ -116,6 +116,85 @@ pub fn run_adapter(program: &str, batch: &[u8]) -> Result<String, String> {
     }
     Ok(text)
 }
+
+/// Return the stable mismatch class for a single record, or `None` when equal.
+/// Adapter failures are errors, never interpreted as behavioral discrepancies.
+pub fn mismatch_class(left: &str, right: &str) -> Option<String> {
+    if left == right {
+        return None;
+    }
+    let a = left.trim_end_matches('\n').split(';').collect::<Vec<_>>();
+    let b = right.trim_end_matches('\n').split(';').collect::<Vec<_>>();
+    let count = a.len().max(b.len());
+    for i in 0..count {
+        let x = a.get(i).copied().unwrap_or("<missing>");
+        let y = b.get(i).copied().unwrap_or("<missing>");
+        if x != y {
+            let key = x.split('=').next().unwrap_or("record");
+            return Some(format!(
+                "{key}:{}!= {}",
+                x.split('=').nth(1).unwrap_or("<missing>"),
+                y.split('=').nth(1).unwrap_or("<missing>")
+            ));
+        }
+    }
+    Some("observation".into())
+}
+
+fn discrepancy(reference: &str, candidate: &str, case: &Case, class: &str) -> Result<bool, String> {
+    let batch = encode_case(case);
+    let a = run_adapter(reference, batch.as_bytes())?;
+    let b = run_adapter(candidate, batch.as_bytes())?;
+    Ok(mismatch_class(&a, &b).as_deref() == Some(class))
+}
+
+/// Stable, class-preserving delta reduction of rule bytes and method list.
+/// Every trial runs both adapters as process batches and adapter faults abort reduction.
+pub fn reduce_case(
+    reference: &str,
+    candidate: &str,
+    mut case: Case,
+    class: &str,
+) -> Result<Case, String> {
+    let mut granularity = 2usize;
+    loop {
+        let len = case.rule.len();
+        if len < 2 {
+            break;
+        }
+        let chunk = len.div_ceil(granularity);
+        let mut reduced = false;
+        for start in (0..len).step_by(chunk) {
+            let end = (start + chunk).min(len);
+            let mut trial = case.clone();
+            trial.rule.drain(start..end);
+            if !trial.rule.is_empty() && discrepancy(reference, candidate, &trial, class)? {
+                case = trial;
+                granularity = granularity.saturating_sub(1).max(2);
+                reduced = true;
+                break;
+            }
+        }
+        if reduced {
+            continue;
+        }
+        if granularity >= len {
+            break;
+        }
+        granularity = (granularity * 2).min(len);
+    }
+    let mut index = 0;
+    while index < case.methods.len() {
+        let mut trial = case.clone();
+        trial.methods.remove(index);
+        if discrepancy(reference, candidate, &trial, class)? {
+            case = trial;
+        } else {
+            index += 1;
+        }
+    }
+    Ok(case)
+}
 /// Canonical wire encoding for a case (used by reducers and retained evidence).
 pub fn encode_case(c: &Case) -> String {
     format!(
@@ -145,6 +224,23 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     fs::write(format!("{}/reference.out", args[3]), &left)?;
     fs::write(format!("{}/candidate.out", args[3]), &right)?;
     if left != right {
+        let left_lines = left.lines().collect::<Vec<_>>();
+        let right_lines = right.lines().collect::<Vec<_>>();
+        for (index, case) in cases.iter().enumerate() {
+            let (Some(a), Some(b)) = (left_lines.get(index), right_lines.get(index)) else {
+                continue;
+            };
+            let Some(class) = mismatch_class(a, b) else {
+                continue;
+            };
+            let minimized =
+                reduce_case(&args[1], &args[2], case.clone(), &class).map_err(io::Error::other)?;
+            fs::write(
+                format!("{}/{index}.reduced.m1", args[3]),
+                encode_case(&minimized),
+            )?;
+            fs::write(format!("{}/{index}.class", args[3]), class)?;
+        }
         eprintln!(
             "behavior discrepancy; raw and normalized outputs retained in {}",
             args[3]
@@ -185,5 +281,17 @@ mod tests {
         assert!(parse_batch(b"abcd\t\nzz\n").is_err());
         assert!(parse_batch(b"abcd\t474554\textra\n").is_err());
         assert!(parse_batch(b"ABCD\t474554\n").is_err());
+    }
+    #[test]
+    fn class_tracks_first_different_observable_field() {
+        assert_eq!(
+            mismatch_class("load=1;error=;tx=0,0,0,0,0", "load=1;error=;tx=0,0,0,1,0").as_deref(),
+            Some("tx:0,0,0,0,0!= 0,0,0,1,0")
+        );
+        assert_eq!(
+            mismatch_class("load=0;error=61", "load=1;error=").as_deref(),
+            Some("load:0!= 1")
+        );
+        assert_eq!(mismatch_class("x", "x"), None);
     }
 }
