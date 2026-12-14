@@ -300,6 +300,7 @@ pub struct RuleSet {
     response_body_access: bool,
     response_body_mime_types: Vec<String>,
     response_body_mime_filter_enabled: bool,
+    response_body_mime_types_cleared: bool,
 }
 impl RuleSet {
     /// Return effective `SecComponentSignature` values in source order.
@@ -373,6 +374,7 @@ impl Engine {
         let mut response_body_access = false;
         let mut response_body_mime_types = Vec::new();
         let mut response_body_mime_filter_enabled = false;
+        let mut response_body_mime_types_cleared = false;
         for logical in source_map.logical_lines() {
             let original_text = logical.text();
             let normalized_text;
@@ -400,6 +402,7 @@ impl Engine {
             if text.trim() == "SecResponseBodyMimeTypesClear" {
                 response_body_mime_types.clear();
                 response_body_mime_filter_enabled = true;
+                response_body_mime_types_cleared = true;
                 continue;
             }
             if let Ok(directive) = statement::parse_directive(text) {
@@ -420,6 +423,7 @@ impl Engine {
                     "SecResponseBodyMimeTypesClear" => {
                         response_body_mime_types.clear();
                         response_body_mime_filter_enabled = false;
+                        response_body_mime_types_cleared = true;
                         continue;
                     }
                     "SecResponseBodyMimeType" => {
@@ -525,6 +529,7 @@ impl Engine {
             response_body_access,
             response_body_mime_types,
             response_body_mime_filter_enabled,
+            response_body_mime_types_cleared,
         })
     }
 
@@ -748,7 +753,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 state::StateError::PreviousExecutionFailed,
             ));
         }
-        if !self.ruleset.response_body_access {
+        if !self.ruleset.response_body_access || self.ruleset.response_body_mime_types_cleared {
             return Ok(Outcome::Continue);
         }
         if self.ruleset.response_body_mime_filter_enabled {
