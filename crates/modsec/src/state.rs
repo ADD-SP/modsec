@@ -1,0 +1,446 @@
+//! Safe, per-transaction byte storage and basic SecLang TX macro expansion.
+//!
+//! This component handles transaction-local `TX` names and references.
+
+use std::collections::BTreeMap;
+
+/// Mutable transaction-local byte variables. Create one per request; values
+/// never share storage with another transaction. Names remain ASCII identifiers.
+#[derive(Debug, Default, Clone, PartialEq, Eq)]
+pub struct TransactionState {
+    values: BTreeMap<String, Vec<u8>>,
+}
+
+/// A parsed reference to a transaction variable. `&TX:key` requests the
+/// variable's cardinality, while `TX:key` requests its byte-compatible value.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct TxReference<'a> {
+    name: &'a str,
+    count: bool,
+}
+
+impl<'a> TxReference<'a> {
+    /// Parse `TX:key` or `&TX:key`; collection and key matching are
+    /// case-insensitive, while the original key spelling is retained.
+    pub fn parse(reference: &'a str) -> Result<Self, StateError> {
+        let (reference, count) = reference
+            .strip_prefix('&')
+            .map_or((reference, false), |s| (s, true));
+        let Some(name) = reference
+            .get(..3)
+            .filter(|prefix| prefix.eq_ignore_ascii_case("TX:"))
+            .map(|_| &reference[3..])
+        else {
+            return Err(StateError::InvalidName(reference.to_owned()));
+        };
+        normalize_name(name)?;
+        Ok(Self { name, count })
+    }
+
+    /// Whether the source reference used the count operator (`&`).
+    pub const fn is_count(&self) -> bool {
+        self.count
+    }
+}
+
+/// Result of resolving a TX reference. `Present("")` differs from missing;
+/// count references expose 0 or 1 for these scalar TX variables.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct TxLookup<'a> {
+    /// Key spelling from the reference.
+    pub name: String,
+    /// Resolved scalar value; an empty string is still present.
+    pub value: TxValue<'a>,
+    /// Scalar collection cardinality (0 when missing, otherwise 1).
+    pub count: usize,
+}
+
+/// Presence-aware value from a TX lookup.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum TxValue<'a> {
+    Missing,
+    Present(&'a [u8]),
+}
+
+/// Failures in supported TX reference or action syntax.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum StateError {
+    InvalidName(String),
+    InvalidMacro(String),
+    MissingVariable(String),
+    InvalidSetVar(String),
+    PreviousExecutionFailed,
+}
+
+impl std::fmt::Display for StateError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::InvalidName(name) => write!(f, "invalid TX variable name `{name}`"),
+            Self::InvalidMacro(macro_text) => write!(f, "invalid macro `{macro_text}`"),
+            Self::MissingVariable(name) => write!(f, "missing TX variable `{name}`"),
+            Self::InvalidSetVar(action) => write!(f, "invalid setvar action `{action}`"),
+            Self::PreviousExecutionFailed => {
+                f.write_str("request-header execution previously failed")
+            }
+        }
+    }
+}
+impl std::error::Error for StateError {}
+
+impl TransactionState {
+    /// Resolve a parsed TX key or count reference without conflating missing
+    /// variables with assigned empty values.
+    pub fn lookup<'a>(&'a self, reference: TxReference<'_>) -> Result<TxLookup<'a>, StateError> {
+        let value = match self.get(reference.name)? {
+            Some(value) => TxValue::Present(value),
+            None => TxValue::Missing,
+        };
+        let count = usize::from(matches!(value, TxValue::Present(_)));
+        Ok(TxLookup {
+            name: reference.name.to_owned(),
+            value,
+            count,
+        })
+    }
+    /// Read a TX value by its case-insensitive name.
+    pub fn get(&self, name: &str) -> Result<Option<&[u8]>, StateError> {
+        let key = normalize_name(name)?;
+        Ok(self.values.get(&key).map(Vec::as_slice))
+    }
+
+    /// Assign a value to a TX variable.
+    pub fn set(&mut self, name: &str, value: impl Into<String>) -> Result<(), StateError> {
+        let key = normalize_name(name)?;
+        self.values.insert(key, value.into().into_bytes());
+        Ok(())
+    }
+
+    /// Assign arbitrary bytes to a TX variable without UTF-8 conversion.
+    pub fn set_bytes(&mut self, name: &str, value: impl Into<Vec<u8>>) -> Result<(), StateError> {
+        let key = normalize_name(name)?;
+        self.values.insert(key, value.into());
+        Ok(())
+    }
+
+    /// Read arbitrary bytes by case-insensitive name, borrowing stored memory.
+    pub fn get_bytes(&self, name: &str) -> Result<Option<&[u8]>, StateError> {
+        self.get(name)
+    }
+
+    /// Iterate distinct normalized TX keys and their byte values in stable order.
+    pub(crate) fn entries(&self) -> impl Iterator<Item = (&str, &[u8])> {
+        self.values
+            .iter()
+            .map(|(name, value)| (name.as_str(), value.as_slice()))
+    }
+
+    /// Remove a TX variable, returning its former value if present.
+    pub fn remove(&mut self, name: &str) -> Result<Option<Vec<u8>>, StateError> {
+        let key = normalize_name(name)?;
+        Ok(self.values.remove(&key))
+    }
+
+    /// Expand literals and `%{TX.name}` references using this transaction.
+    /// Unclosed or unsupported references are explicit errors.
+    pub fn expand(&self, input: &str) -> Result<String, StateError> {
+        let bytes = self.expand_bytes(input.as_bytes())?;
+        String::from_utf8(bytes)
+            .map_err(|_| StateError::InvalidMacro("expanded value is not UTF-8".to_owned()))
+    }
+
+    /// Expand `%{TX.name}` references in arbitrary bytes, preserving bytes exactly.
+    pub fn expand_bytes(&self, input: &[u8]) -> Result<Vec<u8>, StateError> {
+        let mut output = Vec::with_capacity(input.len());
+        let mut remaining = input;
+        while let Some(start) = remaining.windows(2).position(|w| w == b"%{") {
+            output.extend_from_slice(&remaining[..start]);
+            let after = &remaining[start + 2..];
+            let Some(end) = after.iter().position(|b| *b == b'}') else {
+                return Err(StateError::InvalidMacro(
+                    String::from_utf8_lossy(&remaining[start..]).into_owned(),
+                ));
+            };
+            let reference = std::str::from_utf8(&after[..end])
+                .map_err(|_| StateError::InvalidMacro("non-UTF-8 reference".to_owned()))?;
+            let Some(name) = reference
+                .get(..3)
+                .filter(|prefix| prefix.eq_ignore_ascii_case("TX."))
+                .map(|_| &reference[3..])
+            else {
+                return Err(StateError::InvalidMacro(reference.to_owned()));
+            };
+            let value = self
+                .get(name)?
+                .ok_or_else(|| StateError::MissingVariable(name.to_owned()))?;
+            output.extend_from_slice(value);
+            remaining = &after[end + 1..];
+        }
+        output.extend_from_slice(remaining);
+        Ok(output)
+    }
+
+    /// Apply the supported `setvar:TX.name=value` or `setvar:!TX.name` action.
+    /// The right-hand side is expanded before assignment.
+    pub fn apply_setvar(&mut self, action: &str) -> Result<(), StateError> {
+        self.apply_setvar_bytes(action.as_bytes())
+    }
+
+    /// Apply a setvar action whose expression may contain arbitrary bytes.
+    /// The action syntax and variable name remain ASCII; assigned values and
+    /// macro expansions are byte-preserving.
+    pub fn apply_setvar_bytes(&mut self, action: &[u8]) -> Result<(), StateError> {
+        let display_action = || String::from_utf8_lossy(action).into_owned();
+        let Some(expression) = action
+            .get(..7)
+            .filter(|prefix| prefix.eq_ignore_ascii_case(b"setvar:"))
+            .map(|_| &action[7..])
+        else {
+            return Err(StateError::InvalidSetVar(display_action()));
+        };
+        if let Some(name) = expression.strip_prefix(b"!") {
+            let name =
+                std::str::from_utf8(name).map_err(|_| StateError::InvalidName(display_action()))?;
+            return self.remove(name).map(|_| ());
+        }
+        let Some(separator) = expression.iter().position(|byte| *byte == b'=') else {
+            return Err(StateError::InvalidSetVar(display_action()));
+        };
+        let name = std::str::from_utf8(&expression[..separator])
+            .map_err(|_| StateError::InvalidName(display_action()))?;
+        let value = &expression[separator + 1..];
+        let (operator, operand) = match value.first() {
+            Some(b'+') => (Some(1_i64), &value[1..]),
+            Some(b'-') => (Some(-1_i64), &value[1..]),
+            _ => (None, value),
+        };
+        let expanded = self.expand_bytes(operand)?;
+        if let Some(sign) = operator {
+            let amount = parse_integer(&expanded)
+                .ok_or_else(|| StateError::InvalidSetVar(display_action()))?;
+            let current = parse_integer(self.get(name)?.unwrap_or(b"0"))
+                .ok_or_else(|| StateError::InvalidSetVar(display_action()))?;
+            let value = if sign == 1 {
+                current.checked_add(amount)
+            } else {
+                current.checked_sub(amount)
+            }
+            .ok_or_else(|| StateError::InvalidSetVar(display_action()))?;
+            self.set(name, value.to_string())
+        } else {
+            self.set_bytes(name, expanded)
+        }
+    }
+}
+
+fn parse_integer(bytes: &[u8]) -> Option<i64> {
+    std::str::from_utf8(bytes).ok()?.parse().ok()
+}
+
+fn normalize_name(name: &str) -> Result<String, StateError> {
+    let name = name
+        .get(..3)
+        .filter(|prefix| prefix.eq_ignore_ascii_case("TX."))
+        .map_or(name, |_| &name[3..]);
+    if name.is_empty() || !name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_') {
+        return Err(StateError::InvalidName(name.to_owned()));
+    }
+    Ok(name.to_ascii_lowercase())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn typed_lookup_distinguishes_missing_empty_and_present_and_retains_name() {
+        let mut state = TransactionState::default();
+        let missing = TxReference::parse("&TX:Missing").unwrap();
+        assert!(missing.is_count());
+        let result = state.lookup(missing).unwrap();
+        assert_eq!(result.name, "Missing");
+        assert_eq!(result.value, TxValue::Missing);
+        assert_eq!(result.count, 0);
+
+        state.set("tx.Empty", "").unwrap();
+        let empty = state
+            .lookup(TxReference::parse("TX:Empty").unwrap())
+            .unwrap();
+        assert_eq!(empty.value, TxValue::Present(b""));
+        assert_eq!(empty.count, 1);
+        let pre_set = state
+            .lookup(TxReference::parse("&tX:eMpTy").unwrap())
+            .unwrap();
+        assert_eq!(pre_set.value, TxValue::Present(b""));
+        assert_eq!(pre_set.count, 1);
+        assert_eq!(pre_set.name, "eMpTy");
+    }
+
+    #[test]
+    fn lookup_observes_assignment_order_and_macro_assignment() {
+        let mut state = TransactionState::default();
+        let reference = TxReference::parse("TX:blocking_paranoia_level").unwrap();
+        assert_eq!(state.lookup(reference).unwrap().value, TxValue::Missing);
+        state.set("TX.blocking_paranoia_level", "1").unwrap();
+        state
+            .apply_setvar("setvar:TX.detection_paranoia_level=%{TX.blocking_paranoia_level}")
+            .unwrap();
+        assert_eq!(
+            state.lookup(reference).unwrap().value,
+            TxValue::Present(b"1")
+        );
+        assert_eq!(
+            state.get("detection_paranoia_level").unwrap(),
+            Some(b"1".as_slice())
+        );
+    }
+
+    #[test]
+    fn assignment_macro_and_removal_are_transaction_local() {
+        let mut first = TransactionState::default();
+        let second = TransactionState::default();
+        first.set("TX.score", "5").unwrap();
+        first.apply_setvar("setvar:TX.copy=%{TX.SCORE}").unwrap();
+        assert_eq!(first.expand("score=%{TX.copy}").unwrap(), "score=5");
+        assert_eq!(second.get("score").unwrap(), None);
+        first.apply_setvar("setvar:!TX.copy").unwrap();
+        assert_eq!(first.get("copy").unwrap(), None);
+    }
+
+    #[test]
+    fn rejects_unknown_macros_and_malformed_actions() {
+        let mut state = TransactionState::default();
+        assert!(matches!(
+            state.expand("%{REQUEST_METHOD}"),
+            Err(StateError::InvalidMacro(_))
+        ));
+        assert!(matches!(
+            state.expand("%{TX.absent}"),
+            Err(StateError::MissingVariable(_))
+        ));
+        assert!(matches!(
+            state.apply_setvar("setvar:TX.x"),
+            Err(StateError::InvalidSetVar(_))
+        ));
+        assert!(matches!(
+            state.set("bad-name", "x"),
+            Err(StateError::InvalidName(_))
+        ));
+    }
+
+    #[test]
+    fn mixed_case_prefixes_and_names_are_case_insensitive() {
+        let mut state = TransactionState::default();
+        state.set("tX.Score", "5").unwrap();
+        state.apply_setvar("SETVAR:Tx.Copy=%{tX.sCoRe}").unwrap();
+        assert_eq!(state.get("TX.COPY").unwrap(), Some(b"5".as_slice()));
+        assert_eq!(state.expand("%{tx.COPY}").unwrap(), "5");
+    }
+
+    #[test]
+    fn relative_setvar_expands_macro_and_checks_errors() {
+        let mut state = TransactionState::default();
+        state.set("critical_anomaly_score", "5").unwrap();
+        state
+            .apply_setvar("setvar:tx.score=+%{TX.CRITICAL_ANOMALY_SCORE}")
+            .unwrap();
+        state.apply_setvar("setvar:TX.score=-2").unwrap();
+        assert_eq!(state.get("score").unwrap(), Some(b"3".as_slice()));
+        state.apply_setvar("setvar:TX.new=+2").unwrap();
+        assert_eq!(state.get("new").unwrap(), Some(b"2".as_slice()));
+        assert!(state.apply_setvar("setvar:TX.score=+not-a-number").is_err());
+        assert!(state.apply_setvar("setvar:TX.score=+1").is_ok());
+        state.set("large", i64::MAX.to_string()).unwrap();
+        assert!(state.apply_setvar("setvar:TX.large=+1").is_err());
+    }
+
+    #[test]
+    fn arbitrary_bytes_round_trip_through_lookup_and_macro_expansion() {
+        let mut first = TransactionState::default();
+        let second = TransactionState::default();
+        let value = [0, 0xff, b'a', 0x80];
+        first.set_bytes("TX.binary", value).unwrap();
+        let borrowed = first.get_bytes("binary").unwrap().unwrap();
+        assert_eq!(borrowed, value);
+        let lookup = first
+            .lookup(TxReference::parse("TX:binary").unwrap())
+            .unwrap();
+        assert_eq!(lookup.value, TxValue::Present(value.as_slice()));
+        let mut expected = b"x".to_vec();
+        expected.extend_from_slice(&value);
+        expected.extend_from_slice(b"\0y");
+        assert_eq!(first.expand_bytes(b"x%{TX.BINARY}\0y").unwrap(), expected);
+        first.apply_setvar("setvar:TX.copy=%{TX.binary}").unwrap();
+        assert_eq!(first.get_bytes("copy").unwrap(), Some(value.as_slice()));
+        assert_eq!(second.get_bytes("binary").unwrap(), None);
+        assert!(matches!(
+            first.expand("%{TX.binary}"),
+            Err(StateError::InvalidMacro(_))
+        ));
+        assert!(matches!(
+            first.expand_bytes(b"%{TX.absent}"),
+            Err(StateError::MissingVariable(_))
+        ));
+    }
+
+    #[test]
+    fn byte_setvar_expands_arbitrary_byte_values_and_preserves_empty() {
+        let mut state = TransactionState::default();
+        let value = [0, 0xff, 0x80];
+        state.set_bytes("source", value).unwrap();
+        let mut action = b"setvar:TX.copy=%{TX.source}".to_vec();
+        state.apply_setvar_bytes(&action).unwrap();
+        assert_eq!(state.get_bytes("copy").unwrap(), Some(value.as_slice()));
+        action = b"setvar:TX.empty=".to_vec();
+        state.apply_setvar_bytes(&action).unwrap();
+        assert_eq!(state.get_bytes("empty").unwrap(), Some(b"".as_slice()));
+        assert!(state.apply_setvar_bytes(b"setvar:TX.x=+oops\xff").is_err());
+        assert!(matches!(
+            state.apply_setvar_bytes(b"bad\xff"),
+            Err(StateError::InvalidSetVar(_))
+        ));
+    }
+
+    /// Exercises the actual TX setvar forms used by CRS 901 initialization.
+    /// The assignments are copied verbatim from REQUEST-901-INITIALIZATION.conf.
+    #[test]
+    fn crs_901_initialization_sequence_is_ordered_present_aware_and_local() {
+        let mut transaction = TransactionState::default();
+        let isolated = TransactionState::default();
+
+        // CRS assigns lowercase tx.* destinations, then reads the assigned
+        // value back through an uppercase TX macro in the next operation.
+        transaction
+            .apply_setvar("setvar:tx.blocking_paranoia_level=1")
+            .unwrap();
+        transaction
+            .apply_setvar("setvar:tx.detection_paranoia_level=%{TX.blocking_paranoia_level}")
+            .unwrap();
+        assert_eq!(
+            transaction.get("TX.DETECTION_PARANOIA_LEVEL").unwrap(),
+            Some(b"1".as_slice())
+        );
+
+        // A missing TX key and a CRS-style explicit empty assignment remain
+        // distinguishable; reassignment takes effect for later macros.
+        assert_eq!(transaction.get("tx.not_initialized").unwrap(), None);
+        transaction
+            .apply_setvar("setvar:tx.restricted_extensions=")
+            .unwrap();
+        assert_eq!(
+            transaction.get("tx.restricted_extensions").unwrap(),
+            Some(b"".as_slice())
+        );
+        transaction
+            .apply_setvar("setvar:tx.restricted_extensions=|.example/|")
+            .unwrap();
+        transaction
+            .apply_setvar("setvar:tx.restricted_copy=%{TX.RESTRICTED_EXTENSIONS}")
+            .unwrap();
+        assert_eq!(
+            transaction.get("tx.restricted_copy").unwrap(),
+            Some(b"|.example/|".as_slice())
+        );
+        assert_eq!(isolated.get("tx.restricted_copy").unwrap(), None);
+        assert_eq!(isolated.get("tx.blocking_paranoia_level").unwrap(), None);
+    }
+}

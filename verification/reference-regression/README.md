@@ -7,7 +7,7 @@ UTF-8 byte sequences (including tabs/newlines) without shell interpolation.
 The runner loads the record's actual rules and executes its request locally;
 there is no listener or network traffic.
 
-The adapter passes request and response headers, the fixture response status (default 200 only when absent), and string-array body chunks to
+The adapter frames the request as method, URI, and HTTP version (`1.1`); the native call follows `processURI(uri, method, version)`. This order is checked with compiled public-API predicates for POST versus GET and the protocol version. The upstream v3.0.17 implementation confirms that signature and stores the second argument as `REQUEST_METHOD`. The adapter passes request and response headers, the fixture response status (default 200 only when absent), and string-array body chunks to
 the native public API. It records the return code and intervention (presence,
 status, and URL) after request headers, request body when supplied, response
 headers, and response body. Fixture `http_code` is compared with the last
@@ -31,8 +31,64 @@ corpus. It does not yet normalize/assert every observable, include response
 status from fixture data, or assert full logs/captures/collections. No live
 target is contacted.
 
+For a source-indexed corpus replay, run `python3
+verification/reference-regression/run_batch.py /opt/modsecurity-3.0.17/test/test-cases/regression`.
+It emits one JSONL record per source case plus a final denominator summary.
+Each record retains the decoded original case and successful native
+observations. Unsupported adapter shapes are `unhandled`; rejected rules,
+runner errors and expectation mismatches are `failure`. Relative rule includes
+resolve with the source fixture directory as process working directory. The
+summary is a replay count, not a pass rate: only the `observed` count completed
+the implemented predicates. Every source row contributes exactly once to
+`observed`, `failures`, or `unhandled`; category totals also sum to `cases`.
+`observed` means an implemented predicate matched (including a matching parser-
+rejection regex), or no supported predicate was requested. It does not mean
+every expected field was checked. Missing evidence is recorded in
+`expected_assertions` and categorized `missing_assertion_evidence`, distinct from
+adapter errors. Assertion mismatches (including error-log regex) are failures
+and never also observed. Runner/setup/output failures are adapter errors unless
+classified as native rule-load rejection; matching rejection predicates are
+observed, while missing/mismatched expectations are failures. `categories` is
+mutually exclusive. This adapter does not verify all fixture semantics or
+establish compatibility.
+
 ## 中文说明
+
+可通过 `python3 verification/reference-regression/run_batch.py
+/opt/modsecurity-3.0.17/test/test-cases/regression` 按来源索引批量回放。每条
+JSONL 记录保留解析后的原始用例及成功的原生观测，末尾给出总数。适配器不支持的形状标记
+`unhandled`；规则拒绝、运行器错误和预期不符标记 `failure`。相对规则包含路径以源夹具目录
+为工作目录解析。每条源记录仅计入 `observed`、`failures` 或 `unhandled` 之一，类别计数
+之和等于 `cases`。`observed` 表示已实现断言匹配（包括匹配的解析拒绝正则），或没有请求
+受支持断言；不表示全部预期字段均已验证。缺失证据记录在 `expected_assertions` 并归类为
+`missing_assertion_evidence`，与适配器错误区分。断言不匹配（含错误日志正则）只算失败。
+运行器、设置或输出故障属于适配器错误，已分类的原生规则加载拒绝除外；匹配的拒绝谓词算
+已观测，缺失或不匹配的预期算失败。`categories` 为互斥计数。适配器未验证全部夹具语义，
+不能据此证明兼容性。
 
 适配器将请求及响应头、夹具中的响应状态码（缺省时才使用 200）及字符串数组正文分块传入原生公开 API。在请求头、（如有）请求正文、响应头和响应正文阶段后，记录每阶段返回码及结构化干预字段（是否存在/是否中断、状态码和 URL）。夹具的 `http_code` 与最后一次观测到的干预比较；没有干预时按 200 处理。阶段观测用于诊断。遇到不支持的数据形状或格式错误的运行器输出时明确失败。第一个回归记录是解析错误，因此使用 `action-block.json` 的第二条记录。
 
 预期输出为 `HTTP 400 matches fixture expectation`，并附真实阶段轨迹。可运行 `python3 -m unittest verification/reference-regression/test_runner.py` 执行已知答案、区分性状态码不匹配及格式错误输入测试。这只是本地夹具执行工具，并未覆盖完整回归集；尚未规范化或断言所有可观察结果，也未断言完整日志、捕获值或集合。不会访问任何在线目标。
+
+The adapter's source-indexed batch records classify failed replays as
+`reference_load_rejection`, `http_assertion_mismatch`, or an adapter transaction,
+runner, or unclassified error. A failed HTTP assertion retains actual stage
+observations in its reason; a reference load rejection has no transaction
+observations and is not treated as an engine mismatch. Re-run the same command
+to retain a JSONL index of each source file and record ordinal. The earlier
+780-case result (664 observed, 116 failures) is superseded and invalidated:
+its log predicates were evaluated after lossy decoding and its accounting must
+not be reused. Corrected replay against the same pinned local corpus: 780 cases,
+763 observed, 17 failures (9 parser-error predicate mismatches, 8 HTTP assertion
+mismatches), and 0 unhandled. Of observed rows, 576 retain missing non-HTTP
+assertion evidence; 161 are native observations without such missing predicates,
+and 26 parser-error predicates matched. These are replay categories, not pass
+claims; observations beyond the individually implemented predicates remain
+missing. A disruptive-rule control confirms that the server-log callback
+produces no message for the deny rule, while the public transaction channel
+reports its HTTP 418 intervention. The runner defaults to the upstream server-log callback and retains exact log
+bytes in base64 fields (`server_log_raw_base64`, `debug_log_raw_base64`), distinct
+from structured RuleMessage records. Set `MODSEC_REFERENCE_LOG_MODE=rule_message`
+to exercise that mode. Expected error/debug/audit log predicates are classified as
+`unavailable_evidence`; no lossy text decoding feeds assertions. Synthetic tests
+verify raw-byte retention and preserve missing-evidence status.
