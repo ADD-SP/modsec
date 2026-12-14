@@ -59,7 +59,7 @@ fn multipart_text_fields_are_parsed_in_phase_two_and_exposed_as_args() {
     ).unwrap();
     let headers = [Header {
         name: b"Content-Type",
-        value: b"multipart/form-data; boundary=fruit-boundary",
+        value: b"multipart/form-data; boundary=\"fruit-boundary\"",
     }];
     let body = b"--fruit-boundary\r\nContent-Disposition: form-data; name=\"fruit\"\r\n\r\npear\r\n--fruit-boundary\r\nContent-Disposition: form-data; name=\"color\"\r\n\r\ngreen\r\n--fruit-boundary--\r\n";
     let mut tx = rules.transaction(
@@ -83,6 +83,22 @@ fn multipart_text_fields_are_parsed_in_phase_two_and_exposed_as_args() {
         fields[0].value,
         modsec::ArgumentBytes::Borrowed(_)
     ));
+}
+
+#[test]
+fn multipart_rejects_malformed_quoted_boundary() {
+    let rules = modsec::Engine.load("SecRuleEngine On\n").unwrap();
+    let headers = [Header {
+        name: b"Content-Type",
+        value: b"multipart/form-data; boundary=\"fruit-boundary",
+    }];
+    let mut tx = rules.transaction(
+        Request::new("POST")
+            .with_headers(&headers)
+            .with_request_body(b"--fruit-boundary--\r\n"),
+    );
+    tx.process_request_headers().unwrap();
+    assert!(tx.process_request_body().is_err());
 }
 
 #[test]

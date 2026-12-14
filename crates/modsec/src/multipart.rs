@@ -22,6 +22,14 @@ pub(crate) fn parse<'a>(
             key.eq_ignore_ascii_case(b"boundary").then(|| trim(value))
         })
         .ok_or(MultipartError::MissingBoundary)?;
+    let boundary = match boundary.strip_prefix(b"\"") {
+        Some(quoted) => quoted
+            .strip_suffix(b"\"")
+            .filter(|inner| !inner.contains(&b'\"'))
+            .ok_or(MultipartError::InvalidBoundary)?,
+        None if boundary.contains(&b'\"') => return Err(MultipartError::InvalidBoundary),
+        None => boundary,
+    };
     if boundary.is_empty()
         || boundary
             .iter()
