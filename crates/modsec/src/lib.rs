@@ -91,7 +91,7 @@ pub enum Outcome {
 
 #[derive(Debug, Clone)]
 struct Rule {
-    variable: String,
+    variables: Vec<String>,
     expected: Vec<u8>,
     id: u32,
     status: u16,
@@ -184,7 +184,11 @@ impl Engine {
                 .and_then(|s| s.strip_suffix('"'))
                 .ok_or_else(|| LoadError::new(line, "invalid actions"))?;
             statements.push(compile::Statement::Rule {
-                variable: (*variable).to_owned(),
+                variables: target_list::parse(variable).map_err(|_| LoadError::new(line, "invalid target list"))?
+                    .into_iter().map(|target| match target.selector {
+                        Some(selector) => format!("{}:{selector}", target.variable),
+                        None => target.variable.to_owned(),
+                    }).collect(),
                 operator: operator.to_owned(),
                 actions: actions.to_owned(),
                 line,

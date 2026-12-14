@@ -9,7 +9,7 @@ pub(super) enum Statement {
         line: usize,
     },
     Rule {
-        variable: String,
+        variables: String,
         operator: String,
         actions: String,
         line: usize,
@@ -30,14 +30,16 @@ pub(super) fn compile(
                 return Err(LoadError::new(line, "only `SecRuleEngine On` is supported"));
             }
             Statement::Rule {
-                variable,
+                variables,
                 operator,
                 actions,
                 line,
             } => {
-                let (family, selector) = variable
-                    .split_once(':')
-                    .map_or((variable.as_str(), None), |(f, s)| (f, Some(s)));
+                let targets = crate::target_list::parse(&variables)
+                    .map_err(|_| LoadError::new(line, "invalid target list"))?;
+                for target in &targets {
+                    let family = target.variable;
+                    let selector = target.selector;
                 let scalar = matches!(family,
                     "REQUEST_METHOD" | "REQUEST_URI" | "REQUEST_URI_RAW" |
                     "REQUEST_URI_PATH" | "REQUEST_FILENAME" | "QUERY_STRING" |
@@ -51,6 +53,7 @@ pub(super) fn compile(
                     "REQUEST_HEADERS" | "REQUEST_COOKIES" | "ARGS" | "ARGS_GET" | "ARGS_POST");
                 if (selector.is_none() && !scalar) || (selector.is_some() && !keyed) {
                     return Err(LoadError::new(line, "unsupported variable"));
+                }
                 }
                 let expected = operator
                     .strip_prefix("@streq ")
@@ -97,7 +100,10 @@ pub(super) fn compile(
                     return Err(LoadError::new(line, "status must be between 100 and 599"));
                 }
                 rules.push(Rule {
-                    variable,
+                    variables: targets.iter().map(|target| match target.selector {
+                        Some(selector) => format!("{}:{selector}", target.variable),
+                        None => target.variable.to_owned(),
+                    }).collect(),
                     expected: expected.as_bytes().to_vec(),
                     id,
                     status,

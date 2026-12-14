@@ -11,8 +11,10 @@ pub(super) fn request_headers(enabled: bool, rules: &[Rule], request: &Request<'
         .iter()
         .find(|rule| {
             rule.phase == 1
-                && RequestVariables::resolve(request, rule.variable.as_bytes())
-                    .is_some_and(|values| values.iter().any(|v| v.bytes.as_ref() == rule.expected))
+                && rule.variables.iter().any(|variable| {
+                    RequestVariables::resolve(request, variable.as_bytes())
+                        .is_some_and(|values| values.iter().any(|v| v.bytes.as_ref() == rule.expected))
+                })
         })
         .map_or(Outcome::Continue, |rule| Outcome::Deny {
             status: rule.status,
@@ -28,21 +30,21 @@ mod tests {
     fn source_order_and_decline_are_preserved() {
         let rules = [
             Rule {
-                variable: "REQUEST_METHOD".into(),
+                variables: vec!["REQUEST_METHOD".into()],
                 expected: b"PUT".to_vec(),
                 id: 1,
                 status: 401,
                 phase: 1,
             },
             Rule {
-                variable: "REQUEST_METHOD".into(),
+                variables: vec!["REQUEST_METHOD".into()],
                 expected: b"POST".to_vec(),
                 id: 2,
                 status: 402,
                 phase: 1,
             },
             Rule {
-                variable: "REQUEST_METHOD".into(),
+                variables: vec!["REQUEST_METHOD".into()],
                 expected: b"POST".to_vec(),
                 id: 3,
                 status: 403,
