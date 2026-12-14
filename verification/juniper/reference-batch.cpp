@@ -5,6 +5,7 @@
 #include <modsecurity/rules_set.h>
 #include <modsecurity/transaction.h>
 #include <modsecurity/rule_message.h>
+#include <set>
 #include <yajl/yajl_tree.h>
 #include <cstdio>
 #include <fstream>
@@ -12,9 +13,11 @@
 #include <string>
 #include <vector>
 
-static std::vector<std::string> logs;
+static std::vector<int64_t> matched_rule_ids;
 static void log_cb(void *, const void *message) {
-  logs.emplace_back(message ? "server-log" : "empty-log");
+  if (!message) return;
+  const auto *rule_message = static_cast<const modsecurity::RuleMessage *>(message);
+  matched_rule_ids.push_back(rule_message->m_rule.m_ruleId);
 }
 static yajl_val field(yajl_val v, const char *key) { const char *path[]={key,nullptr}; return yajl_tree_get(v,path,yajl_t_any); }
 static std::string str(yajl_val v, const char *key, const char *fallback="") {
@@ -30,13 +33,14 @@ int main(int argc,char **argv) {
     const auto id=str(root,"id");
     const auto path="/tmp/juniper-batch-"+std::to_string(n)+".rules";
     {std::ofstream f(path); f<<rules_text;}
-    modsecurity::ModSecurity engine; engine.setServerLogCb(log_cb);
+    modsecurity::ModSecurity engine;
+    engine.setServerLogCb(log_cb, modsecurity::RuleMessageLogProperty);
     modsecurity::RulesSet rules; const int loaded=rules.loadFromUri(path.c_str());
     std::cout<<id<<"\tload="<<(loaded>=0?"accepted":"rejected");
     if(loaded>=0) {
       auto txs=field(root,"transactions");
       for(size_t ti=0;txs&&YAJL_IS_ARRAY(txs)&&ti<YAJL_GET_ARRAY(txs)->len;++ti) {
-        auto t=YAJL_GET_ARRAY(txs)->values[ti]; logs.clear();
+        auto t=YAJL_GET_ARRAY(txs)->values[ti]; matched_rule_ids.clear();
         modsecurity::Transaction tx(&engine,&rules,nullptr);
         tx.processConnection("127.0.0.1",12345,"127.0.0.1",80);
         auto uri=str(t,"uri","/"); auto method=str(t,"method","GET");
@@ -47,12 +51,32 @@ int main(int argc,char **argv) {
         auto bodies=field(t,"request_body"); if(bodies&&YAJL_IS_ARRAY(bodies)) for(size_t b=0;b<YAJL_GET_ARRAY(bodies)->len;++b){auto s=YAJL_GET_STRING(YAJL_GET_ARRAY(bodies)->values[b]);tx.appendRequestBody(reinterpret_cast<const unsigned char*>(s),strlen(s));}
         tx.processRequestBody();
         auto status=field(t,"status"); int code=status&&YAJL_IS_NUMBER(status)?YAJL_GET_INTEGER(status):200;
-        tx.processResponseHeaders(code,"HTTP/1.1");
         auto rh=field(t,"response_headers"); if(rh&&YAJL_IS_ARRAY(rh)) for(size_t h=0;h<YAJL_GET_ARRAY(rh)->len;++h){auto p=YAJL_GET_ARRAY(rh)->values[h];if(YAJL_IS_ARRAY(p)&&YAJL_GET_ARRAY(p)->len==2) tx.addResponseHeader(YAJL_GET_STRING(YAJL_GET_ARRAY(p)->values[0]),YAJL_GET_STRING(YAJL_GET_ARRAY(p)->values[1]));}
+        tx.processResponseHeaders(code,"HTTP/1.1");
         tx.processResponseBody(); modsecurity::ModSecurityIntervention it{}; bool intervened=tx.intervention(&it); tx.processLogging();
-        std::cout<<"\ttx"<<ti<<"="<<(intervened?it.status:0)<<" logs="<<logs.size();
+        std::cout<<"\ttx"<<ti<<"="<<(intervened?it.status:0)<<" matched=";
+        for (size_t i=0; i<matched_rule_ids.size(); ++i) {
+          if (i) std::cout << ',';
+          std::cout << matched_rule_ids[i];
+        }
+        auto expected=field(t,"expected_rule_ids");
+        if (expected && YAJL_IS_ARRAY(expected)) {
+          std::set<int64_t> got(matched_rule_ids.begin(), matched_rule_ids.end());
+          std::set<int64_t> want;
+          for(size_t i=0;i<YAJL_GET_ARRAY(expected)->len;++i) {
+            auto value=YAJL_GET_ARRAY(expected)->values[i];
+            if(!YAJL_IS_NUMBER(value)) { std::cerr<<"expected_rule_ids must be numeric\n"; return 2; }
+            want.insert(YAJL_GET_INTEGER(value));
+          }
+          if(got != want) {
+            std::cerr<<id<<" tx"<<ti<<" expected rule IDs differ; got=";
+            for(auto rule_id:got) std::cerr<<rule_id<<',';
+            std::cerr<<" expected=";
+            for(auto rule_id:want) std::cerr<<rule_id<<',';
+            std::cerr<<'\n'; return 1;
+          }
+        }
         if(intervened) modsecurity::intervention::clean(&it);
-        for(const auto &entry:logs) std::cout<<" log{"<<entry<<"}";
       }
     }
     std::cout<<"\n"; yajl_tree_free(root); ++n;

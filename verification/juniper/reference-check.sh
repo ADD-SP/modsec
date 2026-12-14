@@ -75,4 +75,12 @@ grep -qx 'accepted=512 rejected=0 total=512' "$TMP/combination.summary"
 grep -qx 'accepted=512 rejected=0 total=512' "$TMP/grammar.summary"
 "$TMP/batch" "$TMP/combination.jsonl" >"$TMP/combination-observed.tsv"
 test "$(wc -l <"$TMP/combination-observed.tsv")" -eq 512
-grep -q 'load=accepted.*tx0=' "$TMP/combination-observed.tsv"
+grep -q 'load=accepted.*matched=' "$TMP/combination-observed.tsv"
+# Exercise the documented RuleMessage callback with exact positive/near-miss
+# expectations across request/response collections and ordered transactions.
+cat >"$TMP/assertions.jsonl" <<'JSONL'
+{"v":1,"id":"assertion-profile","rules":"SecRuleEngine On\nSecResponseBodyAccess On\nSecRule REQUEST_COOKIES:session \"@streq abc123\" \"id:710001,phase:1,pass,log\"\nSecRule ARGS_GET:x \"@streq hit\" \"id:710002,phase:1,pass,log\"\nSecRule REQUEST_HEADERS:X-Probe \"@streq yes\" \"id:710003,phase:1,pass,log\"\nSecRule REQUEST_BODY \"@contains body-hit\" \"id:710004,phase:2,pass,log\"\nSecRule RESPONSE_HEADERS:Content-Type \"@contains text/plain\" \"id:710005,phase:3,pass,log\"\nSecRule TX.juniper \"@streq kept\" \"id:710006,phase:1,pass,log\"\nSecRule TX.juniper \"@streq kept\" \"id:710007,phase:1,pass,nolog,setvar:tx.juniper=done\"\n","transactions":[{"method":"GET","uri":"/p?x=hit","request_headers":[["Cookie","session=abc123"],["X-Probe","yes"]],"request_body":["body-hit"],"response_headers":[["Content-Type","text/plain"]],"status":200,"expected_rule_ids":[710001,710002,710003,710004,710005]},{"method":"GET","uri":"/p?x=miss","request_headers":[["Cookie","session=wrong"],["X-Probe","no"]],"request_body":["no"],"response_headers":[["Content-Type","application/json"]],"status":200,"expected_rule_ids":[]}]}
+JSONL
+"$TMP/batch" "$TMP/assertions.jsonl" >"$TMP/assertions.tsv"
+grep -q 'tx0=0 matched=710001,710002,710003,710004,710005' "$TMP/assertions.tsv"
+grep -q 'tx1=0 matched=$' "$TMP/assertions.tsv"
