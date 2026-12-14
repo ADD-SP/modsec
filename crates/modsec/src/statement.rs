@@ -66,11 +66,11 @@ peg::parser! {
         rule ws() = [' ' | '\t' | '\r' | '\n']+
         rule quoted() = "\"" (!"\"" "\\" [_] / !"\"" [_])* "\""
         pub rule sec_rule() -> (usize, usize, usize, usize, usize, usize) =
-            ws0:position!() "SecRule" ws() t0:position!()
+            start:position!() ws0() "SecRule" ws() t0:position!()
             (!ws() [_])+ t1:position!() ws() o0:position!() quoted() o1:position!()
             actions:(ws() a0:position!() quoted() a1:position!() { (a0, a1) })?
             ws0:position!() ![_]
-            { let (a0, a1) = actions.unwrap_or((ws0, ws0)); (t0, t1, o0, o1, a0, a1) }
+            { let (a0, a1) = actions.unwrap_or((start, start)); (t0, t1, o0, o1, a0, a1) }
         pub rule sec_action() -> (usize, usize) =
             ws0() "SecAction" ws() a0:position!() quoted() a1:position!() ws0() ![_]
             { (a0, a1) }
