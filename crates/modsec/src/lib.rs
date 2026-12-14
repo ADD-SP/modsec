@@ -358,15 +358,14 @@ impl RuleSet {
                 .headers()
                 .iter()
                 .find(|h| h.name.eq_ignore_ascii_case(b"Content-Type"))
-                .is_none_or(|h| {
+                .is_some_and(|h| {
                     let mime = h
                         .value
                         .split(|b| *b == b';')
                         .next()
                         .unwrap_or_default()
                         .trim_ascii();
-                    mime.eq_ignore_ascii_case(b"text/plain")
-                        || mime.eq_ignore_ascii_case(b"application/x-www-form-urlencoded")
+                    mime.eq_ignore_ascii_case(b"application/x-www-form-urlencoded")
                 }),
             request_body_arguments: None,
             collections: self.collections.clone(),
