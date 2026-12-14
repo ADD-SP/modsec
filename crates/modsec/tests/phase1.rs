@@ -1133,6 +1133,48 @@ fn ctl_rule_remove_by_id_is_ordered_and_transaction_local() {
 }
 
 #[test]
+fn secaction_ctl_rule_remove_by_id_runs_at_runtime() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecAction \"id:7010,phase:1,pass,nolog,ctl:ruleRemoveById=7011 7013-7014\"\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:7011,phase:1,deny,status:403,msg:removed\"\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:7012,phase:1,deny,status:404,msg:kept\"\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:7014,phase:1,deny,status:405,msg:ranged\"\n",
+    )).unwrap();
+    let mut tx = rules.transaction(Request::new("POST"));
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 404,
+            rule_id: 7012
+        }
+    );
+    assert_eq!(
+        tx.messages()
+            .iter()
+            .map(|message| message.rule_id)
+            .collect::<Vec<_>>(),
+        [7012]
+    );
+    let mut fresh = rules.transaction(Request::new("POST"));
+    assert_eq!(
+        fresh.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 404,
+            rule_id: 7012
+        }
+    );
+    assert_eq!(
+        fresh
+            .messages()
+            .iter()
+            .map(|message| message.rule_id)
+            .collect::<Vec<_>>(),
+        [7012]
+    );
+}
+
+#[test]
 fn ctl_rule_remove_by_id_rejects_bad_ids() {
     for value in [
         "",
