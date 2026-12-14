@@ -1,0 +1,747 @@
+{
+  "actual_normalized": {
+    "audit_enabled": true,
+    "load": "accept",
+    "phase_schema": 2,
+    "reason": "",
+    "transactions": [
+      {
+        "audit": {
+          "transaction": {
+            "client_ip": "127.0.0.1",
+            "client_port": 12345,
+            "host_ip": "127.0.0.1",
+            "host_port": 80,
+            "is_interrupted": true,
+            "messages": [
+              {
+                "details": {
+                  "accuracy": "0",
+                  "data": "",
+                  "file": "<<reference missing or not informed>>",
+                  "lineNumber": "4",
+                  "match": "",
+                  "maturity": "0",
+                  "reference": "",
+                  "rev": "",
+                  "ruleId": "711",
+                  "severity": "0",
+                  "tags": [],
+                  "ver": ""
+                },
+                "message": ""
+              }
+            ],
+            "producer": {
+              "components": [],
+              "modsecurity": "modsec",
+              "secrules_engine": "Enabled"
+            },
+            "request": {
+              "headers": {},
+              "hostname": "",
+              "http_version": "1.1",
+              "method": "GET",
+              "uri": "/redirect"
+            },
+            "response": {
+              "headers": {},
+              "http_code": 200
+            },
+            "server_id": "slate",
+            "unique_id": "slate-tx"
+          }
+        },
+        "audit_error": null,
+        "audit_logs": [
+          {
+            "disruptive": true,
+            "message": "",
+            "rule": "711"
+          }
+        ],
+        "intervention": {
+          "type": "redirect",
+          "url": [
+            47,
+            108,
+            111,
+            103,
+            105,
+            110
+          ]
+        },
+        "logs": [],
+        "phases": [
+          {
+            "phase": "Connection",
+            "probes": [],
+            "result": "ok"
+          },
+          {
+            "phase": "Uri",
+            "probes": [],
+            "result": "ok"
+          },
+          {
+            "phase": "RequestHeaders",
+            "probes": [],
+            "result": "ok"
+          }
+        ],
+        "status": 302,
+        "tx": []
+      }
+    ]
+  },
+  "actual_raw": {
+    "audit_enabled": true,
+    "load": "accept",
+    "phase_schema": 2,
+    "reason": "",
+    "transactions": [
+      {
+        "audit": {
+          "transaction": {
+            "client_ip": "127.0.0.1",
+            "client_port": 12345,
+            "host_ip": "127.0.0.1",
+            "host_port": 80,
+            "is_interrupted": true,
+            "messages": [
+              {
+                "details": {
+                  "accuracy": "0",
+                  "data": "",
+                  "file": "<<reference missing or not informed>>",
+                  "lineNumber": "4",
+                  "match": "",
+                  "maturity": "0",
+                  "reference": "",
+                  "rev": "",
+                  "ruleId": "711",
+                  "severity": "0",
+                  "tags": [],
+                  "ver": ""
+                },
+                "message": ""
+              }
+            ],
+            "producer": {
+              "components": [],
+              "modsecurity": "modsec",
+              "secrules_engine": "Enabled"
+            },
+            "request": {
+              "headers": {},
+              "hostname": "",
+              "http_version": "1.1",
+              "method": "GET",
+              "uri": "/redirect"
+            },
+            "response": {
+              "headers": {},
+              "http_code": 200
+            },
+            "server_id": "slate",
+            "time_stamp": "2000-01-01T00:00:00Z",
+            "unique_id": "slate-tx"
+          }
+        },
+        "audit_error": null,
+        "audit_logs": [
+          {
+            "disruptive": true,
+            "message": "",
+            "rule": "711"
+          }
+        ],
+        "intervention": {
+          "type": "redirect",
+          "url": [
+            47,
+            108,
+            111,
+            103,
+            105,
+            110
+          ]
+        },
+        "logs": [],
+        "phases": [
+          {
+            "phase": "Connection",
+            "probes": [],
+            "result": "ok"
+          },
+          {
+            "phase": "Uri",
+            "probes": [],
+            "result": "ok"
+          },
+          {
+            "phase": "RequestHeaders",
+            "probes": [],
+            "result": "ok"
+          }
+        ],
+        "status": 302,
+        "tx": []
+      }
+    ]
+  },
+  "case": {
+    "id": "redirect-audit-phase-stop",
+    "probes": [],
+    "rules": "SecRuleEngine On\nSecAuditEngine On\nSecAuditLogFormat JSON\nSecRule REQUEST_URI \"@streq /redirect\" \"id:711,phase:1,redirect:/login,status:302\"\nSecRule REQUEST_URI \"@streq /redirect\" \"id:712,phase:1,log,msg:'must-not-run'\"",
+    "transactions": [
+      {
+        "uri": "/redirect"
+      }
+    ],
+    "v": 1
+  },
+  "minimized_actual_raw": {
+    "audit_enabled": true,
+    "load": "accept",
+    "phase_schema": 2,
+    "reason": "",
+    "transactions": [
+      {
+        "audit": {
+          "transaction": {
+            "client_ip": "127.0.0.1",
+            "client_port": 12345,
+            "host_ip": "127.0.0.1",
+            "host_port": 80,
+            "is_interrupted": true,
+            "messages": [
+              {
+                "details": {
+                  "accuracy": "0",
+                  "data": "",
+                  "file": "<<reference missing or not informed>>",
+                  "lineNumber": "4",
+                  "match": "",
+                  "maturity": "0",
+                  "reference": "",
+                  "rev": "",
+                  "ruleId": "7",
+                  "severity": "0",
+                  "tags": [],
+                  "ver": ""
+                },
+                "message": ""
+              }
+            ],
+            "producer": {
+              "components": [],
+              "modsecurity": "modsec",
+              "secrules_engine": "Enabled"
+            },
+            "request": {
+              "headers": {},
+              "hostname": "",
+              "http_version": "1.1",
+              "method": "GET",
+              "uri": "/redirect"
+            },
+            "response": {
+              "headers": {},
+              "http_code": 200
+            },
+            "server_id": "slate",
+            "time_stamp": "2000-01-01T00:00:00Z",
+            "unique_id": "slate-tx"
+          }
+        },
+        "audit_error": null,
+        "audit_logs": [
+          {
+            "disruptive": true,
+            "message": "",
+            "rule": "7"
+          }
+        ],
+        "intervention": {
+          "type": "redirect",
+          "url": [
+            47,
+            108,
+            111,
+            103,
+            105,
+            110
+          ]
+        },
+        "logs": [],
+        "phases": [
+          {
+            "phase": "Connection",
+            "probes": [],
+            "result": "ok"
+          },
+          {
+            "phase": "Uri",
+            "probes": [],
+            "result": "ok"
+          },
+          {
+            "phase": "RequestHeaders",
+            "probes": [],
+            "result": "ok"
+          }
+        ],
+        "status": 302,
+        "tx": []
+      }
+    ]
+  },
+  "minimized_case": {
+    "id": "redirect-audit-phase-stop",
+    "probes": [],
+    "rules": [
+      83,
+      101,
+      99,
+      82,
+      117,
+      108,
+      101,
+      69,
+      110,
+      103,
+      105,
+      110,
+      101,
+      32,
+      79,
+      110,
+      10,
+      83,
+      101,
+      99,
+      65,
+      117,
+      100,
+      105,
+      116,
+      69,
+      110,
+      103,
+      105,
+      110,
+      101,
+      32,
+      79,
+      110,
+      10,
+      83,
+      101,
+      99,
+      65,
+      117,
+      100,
+      105,
+      116,
+      76,
+      111,
+      103,
+      70,
+      111,
+      114,
+      109,
+      97,
+      116,
+      32,
+      74,
+      83,
+      79,
+      78,
+      10,
+      83,
+      101,
+      99,
+      82,
+      117,
+      108,
+      101,
+      32,
+      82,
+      69,
+      81,
+      85,
+      69,
+      83,
+      84,
+      95,
+      85,
+      82,
+      73,
+      32,
+      34,
+      64,
+      115,
+      116,
+      114,
+      101,
+      113,
+      32,
+      47,
+      114,
+      101,
+      100,
+      105,
+      114,
+      101,
+      99,
+      116,
+      34,
+      34,
+      105,
+      100,
+      58,
+      55,
+      44,
+      112,
+      104,
+      97,
+      115,
+      101,
+      58,
+      49,
+      44,
+      114,
+      101,
+      100,
+      105,
+      114,
+      101,
+      99,
+      116,
+      58,
+      47,
+      108,
+      111,
+      103,
+      105,
+      110,
+      44,
+      115,
+      116,
+      97,
+      116,
+      117,
+      115,
+      58,
+      50,
+      34,
+      10,
+      83,
+      101,
+      99,
+      82,
+      117,
+      108,
+      101,
+      32,
+      82,
+      69,
+      81,
+      85,
+      69,
+      83,
+      84,
+      95,
+      85,
+      82,
+      73,
+      32,
+      34,
+      116,
+      34,
+      34,
+      105,
+      100,
+      58,
+      50,
+      44,
+      112,
+      104,
+      97,
+      115,
+      101,
+      58,
+      49,
+      44,
+      109,
+      115,
+      103,
+      58,
+      39,
+      109,
+      39,
+      34
+    ],
+    "transactions": [
+      {
+        "uri": "/redirect"
+      }
+    ],
+    "v": 1
+  },
+  "minimized_reference_raw": {
+    "audit_enabled": true,
+    "load": "accept",
+    "phase_schema": 2,
+    "reason": "",
+    "transactions": [
+      {
+        "audit": "{\"transaction\":{\"client_ip\":\"127.0.0.1\",\"time_stamp\":\"Mon Dec 14 03:29:35 2026\",\"server_id\":\"d1e2fdbc6565418dd6a87c100b774e4516534dce\",\"client_port\":12345,\"host_ip\":\"127.0.0.1\",\"host_port\":80,\"unique_id\":\"179721897599.465787\",\"is_interrupted\":true,\"request\":{\"method\":\"GET\",\"http_version\":\"1.1\",\"hostname\":\"127.0.0.1\",\"uri\":\"/redirect\"},\"response\":{\"http_code\":200}}}\n",
+        "logs": [],
+        "phase_ids": [
+          "Connection",
+          "Uri",
+          "RequestHeaders"
+        ],
+        "probes": [],
+        "returns": [
+          1,
+          1,
+          1
+        ]
+      }
+    ]
+  },
+  "minimized_rules_bytes": [
+    83,
+    101,
+    99,
+    82,
+    117,
+    108,
+    101,
+    69,
+    110,
+    103,
+    105,
+    110,
+    101,
+    32,
+    79,
+    110,
+    10,
+    83,
+    101,
+    99,
+    65,
+    117,
+    100,
+    105,
+    116,
+    69,
+    110,
+    103,
+    105,
+    110,
+    101,
+    32,
+    79,
+    110,
+    10,
+    83,
+    101,
+    99,
+    65,
+    117,
+    100,
+    105,
+    116,
+    76,
+    111,
+    103,
+    70,
+    111,
+    114,
+    109,
+    97,
+    116,
+    32,
+    74,
+    83,
+    79,
+    78,
+    10,
+    83,
+    101,
+    99,
+    82,
+    117,
+    108,
+    101,
+    32,
+    82,
+    69,
+    81,
+    85,
+    69,
+    83,
+    84,
+    95,
+    85,
+    82,
+    73,
+    32,
+    34,
+    64,
+    115,
+    116,
+    114,
+    101,
+    113,
+    32,
+    47,
+    114,
+    101,
+    100,
+    105,
+    114,
+    101,
+    99,
+    116,
+    34,
+    34,
+    105,
+    100,
+    58,
+    55,
+    44,
+    112,
+    104,
+    97,
+    115,
+    101,
+    58,
+    49,
+    44,
+    114,
+    101,
+    100,
+    105,
+    114,
+    101,
+    99,
+    116,
+    58,
+    47,
+    108,
+    111,
+    103,
+    105,
+    110,
+    44,
+    115,
+    116,
+    97,
+    116,
+    117,
+    115,
+    58,
+    50,
+    34,
+    10,
+    83,
+    101,
+    99,
+    82,
+    117,
+    108,
+    101,
+    32,
+    82,
+    69,
+    81,
+    85,
+    69,
+    83,
+    84,
+    95,
+    85,
+    82,
+    73,
+    32,
+    34,
+    116,
+    34,
+    34,
+    105,
+    100,
+    58,
+    50,
+    44,
+    112,
+    104,
+    97,
+    115,
+    101,
+    58,
+    49,
+    44,
+    109,
+    115,
+    103,
+    58,
+    39,
+    109,
+    39,
+    34
+  ],
+  "protocol": 1,
+  "reference_normalized": {
+    "audit_enabled": true,
+    "load": "accept",
+    "phase_schema": 2,
+    "reason": "",
+    "transactions": [
+      {
+        "audit": "{\"transaction\":{\"client_ip\":\"127.0.0.1\",\"client_port\":12345,\"host_ip\":\"127.0.0.1\",\"host_port\":80,\"is_interrupted\":true,\"request\":{\"hostname\":\"127.0.0.1\",\"http_version\":\"1.1\",\"method\":\"GET\",\"uri\":\"/redirect\"},\"response\":{\"http_code\":200},\"server_id\":\"d1e2fdbc6565418dd6a87c100b774e4516534dce\",\"unique_id\":\"179721897324.78378\"}}",
+        "logs": [],
+        "phase_ids": [
+          "Connection",
+          "Uri",
+          "RequestHeaders"
+        ],
+        "probes": [],
+        "returns": [
+          1,
+          1,
+          1
+        ]
+      }
+    ]
+  },
+  "reference_raw": {
+    "audit_enabled": true,
+    "load": "accept",
+    "phase_schema": 2,
+    "reason": "",
+    "transactions": [
+      {
+        "audit": "{\"transaction\":{\"client_ip\":\"127.0.0.1\",\"time_stamp\":\"Mon Dec 14 03:29:33 2026\",\"server_id\":\"d1e2fdbc6565418dd6a87c100b774e4516534dce\",\"client_port\":12345,\"host_ip\":\"127.0.0.1\",\"host_port\":80,\"unique_id\":\"179721897324.783780\",\"is_interrupted\":true,\"request\":{\"method\":\"GET\",\"http_version\":\"1.1\",\"hostname\":\"127.0.0.1\",\"uri\":\"/redirect\"},\"response\":{\"http_code\":200}}}\n",
+        "logs": [],
+        "phase_ids": [
+          "Connection",
+          "Uri",
+          "RequestHeaders"
+        ],
+        "probes": [],
+        "returns": [
+          1,
+          1,
+          1
+        ]
+      }
+    ]
+  },
+  "signature": "class=/transactions/0/intervention\u001f{\"disruptive\":true,\"kind\":\"redirect\",\"status\":302,\"url\":[47,108,111,103,105,110]}\u001fnull"
+}

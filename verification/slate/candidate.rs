@@ -88,7 +88,19 @@ fn run(c: &Value) -> Result<Value,String> {
             },
             None => (None, Some("render_audit returned no audit record".to_owned())),
         };
-        outcomes.push(json!({"phases":phases,"logs":s.logs.iter().map(|l|json!({"rule":l.id.as_ref().map(|v|String::from_utf8_lossy(v)),"message":String::from_utf8_lossy(&l.message)})).collect::<Vec<_>>(),"tx":s.tx.iter().map(|(k,v)|json!([k,v])).collect::<Vec<_>>(),"status":s.status,"intervention":intervention,"audit":audit,"audit_error":audit_error}));
+        // `server_logs` is the host callback projection. Disruptive events
+        // remain separately available in State::logs for audit provenance.
+        let server_logs: Vec<Value> = s.server_logs().map(|l| json!({
+            "rule":l.id.as_ref().map(|v|String::from_utf8_lossy(v)),
+            "message":String::from_utf8_lossy(&l.message),
+            "disruptive":l.disruptive,
+        })).collect();
+        let audit_logs: Vec<Value> = s.logs.iter().map(|l| json!({
+            "rule":l.id.as_ref().map(|v|String::from_utf8_lossy(v)),
+            "message":String::from_utf8_lossy(&l.message),
+            "disruptive":l.disruptive,
+        })).collect();
+        outcomes.push(json!({"phases":phases,"logs":server_logs,"audit_logs":audit_logs,"tx":s.tx.iter().map(|(k,v)|json!([k,v])).collect::<Vec<_>>(),"status":s.status,"intervention":intervention,"audit":audit,"audit_error":audit_error}));
     }
     Ok(json!({"load":"accept","reason":"","phase_schema":2,"audit_enabled":audit_enabled,"transactions":outcomes}))
 }

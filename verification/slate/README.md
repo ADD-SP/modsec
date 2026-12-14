@@ -35,10 +35,19 @@ The expiry sequence under `evidence/expiry-sequence/` exercises `initcol`, a sto
 ### Paired audit/phase-stop probes
 
 `evidence/phase-stop-audit-probes.jsonl` contains offline synthetic deny,
-redirect, and clean transactions with auditing explicitly enabled. Feed it to
+redirect, clean-with-audit, and clean-with-audit-unconfigured transactions.
+Every synthetic rule fixture explicitly sets `SecRuleEngine On`, so deny and
+redirect do not rely on the reference engine's unset default. Feed it to
 `slate-diff` with the candidate and reference adapter commands; raw adapter
 observations retain audit JSON and intervention data, while the comparator
 compares audit metadata (including `is_interrupted`) only when both configs
 explicitly enable auditing. Audit enablement itself is compared so equal HTTP
-status/intervention cannot mask a configuration mismatch. These probes are
-fixtures, not formal compatibility results.
+status/intervention cannot mask a configuration mismatch. Candidate `logs`
+now projects `State::server_logs()` (host callback-visible events), and
+`audit_logs` separately retains every raw state log, including disruptive
+messages that are not callback events. Unmodified paired development runs are
+retained in `evidence/phase-stop-live/`; deny and redirect exercise the actual
+host intervention calls on the reference side and `take_intervention` on the
+candidate side before audit rendering. The two disruptive cases currently
+report differences, while clean cases compare equal semantically; all verdicts
+remain explicitly incomplete and are not formal compatibility results.
