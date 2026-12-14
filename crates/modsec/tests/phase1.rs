@@ -289,3 +289,46 @@ SecRule TX:missing "!@streq x" "id:91,phase:1,deny,status:411"
         })
     );
 }
+
+#[test]
+fn public_engine_compares_tx_values_with_dynamic_rhs_and_negation() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule TX:mode \"@streq %{TX.expected}\" \"id:3001,phase:1,deny,status:401\"\n",
+            "SecRule TX:score \"@ge %{TX.threshold}\" \"id:3002,phase:1,deny,status:402\"\n",
+        ))
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    tx.tx_set("TX.mode", b"block").unwrap();
+    tx.tx_set("TX.expected", b"block").unwrap();
+    tx.tx_set("TX.score", b"7tail").unwrap();
+    tx.tx_set("TX.threshold", b"7").unwrap();
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 401,
+            rule_id: 3001
+        }
+    );
+}
+
+#[test]
+fn public_engine_applies_operator_negation_to_tx_values() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule TX:mode \"!@streq other\" \"id:3003,phase:1,deny,status:403\"\n",
+    )).unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    tx.tx_set("mode", b"block").unwrap();
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Deny { status: 403, rule_id: 3003 });
+}
+
+#[test]
+fn public_engine_preserves_empty_and_missing_tx_distinction_for_lookup() {
+    let rules = Engine.load("SecRuleEngine On\n").unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    tx.tx_set("TX.empty", b"").unwrap();
+    assert_eq!(tx.tx_get("empty").unwrap(), Some(b"".as_slice()));
+    assert_eq!(tx.tx_get("missing").unwrap(), None);
+}
