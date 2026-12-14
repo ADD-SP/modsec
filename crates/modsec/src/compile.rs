@@ -1087,12 +1087,6 @@ pub(super) fn compile(
                         negated,
                     }
                 } else if let Some(pattern) = tx_regex {
-                    if matches!(operator, MethodOperator::Numeric(_)) {
-                        return Err(LoadError::new(
-                            line,
-                            "TX regex target requires value operator",
-                        ));
-                    }
                     RuleCondition::TxRegex {
                         regex: crate::regex::Regex::new_with_match_limit(pattern, pcre_match_limit)
                             .map_err(|error| error.to_string()),
