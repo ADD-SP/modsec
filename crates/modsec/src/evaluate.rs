@@ -53,55 +53,106 @@ pub(super) fn request_headers(
             RuleCondition::Marker { .. } => false,
             RuleCondition::RequestVariables {
                 selectors,
+                compiled_targets,
                 operator,
                 parameter,
                 negated,
             } => {
                 let mut any = false;
                 let mut has_candidate = false;
-                for selector in selectors {
-                    if let Some(values) =
-                        crate::RequestVariables::resolve(request, selector.as_bytes())
-                    {
-                        for value in values {
-                            has_candidate = true;
-                            let candidate = &value.bytes;
-                            let matched = match operator {
-                                MethodOperator::UnconditionalMatch => true,
-                                MethodOperator::String(op) => {
-                                    op.evaluate(candidate, parameter.as_bytes())
-                                }
-                                MethodOperator::Numeric(op) => {
-                                    op.evaluate(candidate, parameter.as_bytes())
-                                }
-                                MethodOperator::Phrase(matcher) => matcher.is_match(candidate),
-                                MethodOperator::ValidateByteRange(range) => {
-                                    range.matches(candidate)
-                                }
-                                MethodOperator::ValidateUrlEncoding => {
-                                    crate::validation::invalid_url_encoding(candidate)
-                                }
-                                MethodOperator::ValidateUtf8Encoding => {
-                                    crate::validation::invalid_utf8_encoding(candidate)
-                                }
-                                MethodOperator::IpMatch(matcher) => matcher.evaluate(candidate),
-                                MethodOperator::Regex {
-                                    regex,
-                                    negated: op_negated,
-                                } => {
-                                    if !op_negated {
-                                        let found = regex.captures(candidate)?;
-                                        if found.is_some() && captures.is_none() {
-                                            captures = found;
-                                            capture_subject = Some(candidate.to_vec());
-                                        }
-                                        captures.is_some()
-                                    } else {
-                                        regex.is_match(candidate)?
+                let selected = compiled_targets
+                    .as_ref()
+                    .map(|compiled| compiled.select(request))
+                    .transpose()
+                    .map_err(|error| match error {
+                        crate::target_list::SelectionError::Regex(error) => {
+                            TransactionError::Regex(error)
+                        }
+                        _ => TransactionError::InvalidTxSelector(error.to_string()),
+                    })?;
+                if let Some(candidates) = selected {
+                    for value in candidates {
+                        has_candidate = true;
+                        let matched = match operator {
+                            MethodOperator::UnconditionalMatch => true,
+                            MethodOperator::String(op) => {
+                                op.evaluate(value.value, parameter.as_bytes())
+                            }
+                            MethodOperator::Numeric(op) => {
+                                op.evaluate(value.value, parameter.as_bytes())
+                            }
+                            MethodOperator::Phrase(matcher) => matcher.is_match(value.value),
+                            MethodOperator::ValidateByteRange(range) => range.matches(value.value),
+                            MethodOperator::ValidateUrlEncoding => {
+                                crate::validation::invalid_url_encoding(value.value)
+                            }
+                            MethodOperator::ValidateUtf8Encoding => {
+                                crate::validation::invalid_utf8_encoding(value.value)
+                            }
+                            MethodOperator::IpMatch(matcher) => matcher.evaluate(value.value),
+                            MethodOperator::Regex {
+                                regex,
+                                negated: op_negated,
+                            } => {
+                                if !op_negated {
+                                    let found = regex.captures(value.value)?;
+                                    if found.is_some() && captures.is_none() {
+                                        captures = found;
+                                        capture_subject = Some(value.value.to_vec());
                                     }
+                                    captures.is_some()
+                                } else {
+                                    regex.is_match(value.value)?
                                 }
-                            };
-                            any |= matched;
+                            }
+                        };
+                        any |= matched;
+                    }
+                } else {
+                    for selector in selectors {
+                        if let Some(values) =
+                            crate::RequestVariables::resolve(request, selector.as_bytes())
+                        {
+                            for value in values {
+                                has_candidate = true;
+                                let candidate = &value.bytes;
+                                let matched = match operator {
+                                    MethodOperator::UnconditionalMatch => true,
+                                    MethodOperator::String(op) => {
+                                        op.evaluate(candidate, parameter.as_bytes())
+                                    }
+                                    MethodOperator::Numeric(op) => {
+                                        op.evaluate(candidate, parameter.as_bytes())
+                                    }
+                                    MethodOperator::Phrase(matcher) => matcher.is_match(candidate),
+                                    MethodOperator::ValidateByteRange(range) => {
+                                        range.matches(candidate)
+                                    }
+                                    MethodOperator::ValidateUrlEncoding => {
+                                        crate::validation::invalid_url_encoding(candidate)
+                                    }
+                                    MethodOperator::ValidateUtf8Encoding => {
+                                        crate::validation::invalid_utf8_encoding(candidate)
+                                    }
+                                    MethodOperator::IpMatch(matcher) => matcher.evaluate(candidate),
+                                    MethodOperator::Regex {
+                                        regex,
+                                        negated: op_negated,
+                                    } => {
+                                        if !op_negated {
+                                            let found = regex.captures(candidate)?;
+                                            if found.is_some() && captures.is_none() {
+                                                captures = found;
+                                                capture_subject = Some(candidate.to_vec());
+                                            }
+                                            captures.is_some()
+                                        } else {
+                                            regex.is_match(candidate)?
+                                        }
+                                    }
+                                };
+                                any |= matched;
+                            }
                         }
                     }
                 }
@@ -380,6 +431,7 @@ mod tests {
             Rule {
                 condition: RuleCondition::RequestVariables {
                     selectors: vec!["REQUEST_METHOD".into()],
+                    compiled_targets: None,
                     operator: MethodOperator::String(crate::operators::StringOperator::Streq),
                     parameter: "PUT".into(),
                     negated: false,
@@ -398,6 +450,7 @@ mod tests {
             Rule {
                 condition: RuleCondition::RequestVariables {
                     selectors: vec!["REQUEST_METHOD".into()],
+                    compiled_targets: None,
                     operator: MethodOperator::String(crate::operators::StringOperator::Streq),
                     parameter: "POST".into(),
                     negated: false,
@@ -416,6 +469,7 @@ mod tests {
             Rule {
                 condition: RuleCondition::RequestVariables {
                     selectors: vec!["REQUEST_METHOD".into()],
+                    compiled_targets: None,
                     operator: MethodOperator::String(crate::operators::StringOperator::Streq),
                     parameter: "POST".into(),
                     negated: false,
@@ -484,6 +538,7 @@ mod tests {
         let make = |id, actions| Rule {
             condition: RuleCondition::RequestVariables {
                 selectors: vec!["REQUEST_METHOD".into()],
+                compiled_targets: None,
                 operator: MethodOperator::String(crate::operators::StringOperator::Streq),
                 parameter: "POST".into(),
                 negated: false,

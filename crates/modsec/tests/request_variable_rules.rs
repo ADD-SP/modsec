@@ -90,6 +90,51 @@ fn target_lists_match_either_target_and_reject_unsupported_members() {
 }
 
 #[test]
+fn public_engine_applies_compiled_collection_exclusions() {
+    let headers = [
+        Header {
+            name: b"X-Skip",
+            value: b"match",
+        },
+        Header {
+            name: b"X-Keep",
+            value: b"match",
+        },
+        Header {
+            name: b"x-keep",
+            value: b"match",
+        },
+    ];
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        r#"SecRule REQUEST_HEADERS|!REQUEST_HEADERS:X-Skip "@streq match" "id:780,phase:1,deny,status:418""#,
+        "\n",
+    )).unwrap();
+    let mut tx = rules.transaction(Request::new("GET").with_headers(&headers));
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 418,
+            rule_id: 780
+        }
+    );
+
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        r#"SecRule REQUEST_HEADERS|!REQUEST_HEADERS:/^X-Keep$/ "@streq match" "id:781,phase:1,deny""#,
+        "\n",
+    )).unwrap();
+    let mut tx = rules.transaction(Request::new("GET").with_headers(&headers));
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 781
+        }
+    );
+}
+
+#[test]
 fn ipmatch_compiles_and_executes_request_tx_negative_and_cidr_rules() {
     let rules = Engine.load(concat!(
         "SecRuleEngine On\n",

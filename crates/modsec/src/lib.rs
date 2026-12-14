@@ -174,6 +174,7 @@ enum RuleCondition {
     /// Apply an operator to every value resolved from request selectors.
     RequestVariables {
         selectors: Vec<String>,
+        compiled_targets: Option<target_list::Compiled>,
         operator: MethodOperator,
         parameter: String,
         negated: bool,

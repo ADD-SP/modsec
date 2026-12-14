@@ -565,9 +565,7 @@ pub(super) fn compile(
                 } else {
                     let targets = crate::target_list::parse(&variable)
                         .map_err(|_| LoadError::new(line, "invalid variable target list"))?;
-                    if targets.iter().any(|target| target.excluded) {
-                        return Err(LoadError::new(line, "target exclusions are unsupported"));
-                    }
+                    let has_exclusions = targets.iter().any(|t| t.excluded);
                     for target in &targets {
                         if matches!(
                             target.variable.to_ascii_uppercase().as_str(),
@@ -643,6 +641,12 @@ pub(super) fn compile(
                                 )
                             })
                             .collect(),
+                        compiled_targets: has_exclusions
+                            .then(|| {
+                                crate::target_list::Compiled::new(&variable)
+                                    .map_err(|e| LoadError::new(line, e.to_string()))
+                            })
+                            .transpose()?,
                         operator,
                         parameter: parameter.to_owned(),
                         negated,
