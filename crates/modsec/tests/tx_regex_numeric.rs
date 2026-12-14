@@ -51,6 +51,23 @@ fn numeric_operator_compares_each_regex_selected_tx_value() {
 }
 
 #[test]
+fn benign_fruit_labels_use_numeric_zero_fallback_for_regex_targets() {
+    let prefix = "SecRuleEngine On\nSecAction \"id:9221,phase:1,pass,nolog,setvar:TX.fruit_apple=apple,setvar:TX.fruit_pear=pear\"\n";
+    assert_eq!(
+        outcome(&format!(
+            "{prefix}SecRule TX:/^fruit_/ \"@eq 0\" \"id:9222,phase:1,deny,status:403\"\n"
+        )),
+        Outcome::Deny { status: 403, rule_id: 9222 }
+    );
+    assert_eq!(
+        outcome(&format!(
+            "{prefix}SecRule TX:/^fruit_/ \"@gt 0\" \"id:9223,phase:1,deny,status:403\"\n"
+        )),
+        Outcome::Continue
+    );
+}
+
+#[test]
 fn regex_numeric_state_is_transaction_local_and_ordinary_tx_numeric_still_works() {
     let rules = Engine.load("SecRuleEngine On\nSecAction \"id:9211,phase:1,pass,nolog,setvar:TX.score=2\"\nSecRule TX:/^score$/ \"@gt 99\" \"id:9212,phase:1,deny,status:403\"\nSecRule TX:score \"@gt 1\" \"id:9213,phase:1,deny,status:404\"\n").unwrap();
     for expected in [
