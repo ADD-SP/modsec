@@ -228,3 +228,34 @@ fn target_update_rejects_selectors_on_scalar_variables() {
         .unwrap_err();
     assert!(err.to_string().contains("unsupported variable"));
 }
+
+#[test]
+fn args_names_update_selects_argument_names_not_values() {
+    let rules = Engine.load("SecRuleEngine On\nSecRule REQUEST_METHOD|ARGS_NAMES \"@streq fruit\" \"id:20801,phase:1,deny,status:403\"\nSecRuleUpdateTargetById 20801 \"ARGS_NAMES:fruit\"\n").unwrap();
+    let args = [
+        Argument {
+            name: b"fruit",
+            value: b"pear",
+        },
+        Argument {
+            name: b"label",
+            value: b"fruit",
+        },
+    ];
+    let mut tx = rules.transaction(Request::new("GET").with_arguments(&args));
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 20801
+        }
+    );
+
+    let rules = Engine.load("SecRuleEngine On\nSecRule ARGS_NAMES \"@streq fruit\" \"id:20802,phase:1,deny,status:403\"\nSecRuleUpdateTargetById 20802 \"ARGS_NAMES:fruit\"\n").unwrap();
+    let args = [Argument {
+        name: b"label",
+        value: b"fruit",
+    }];
+    let mut tx = rules.transaction(Request::new("GET").with_arguments(&args));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+}

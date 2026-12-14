@@ -249,7 +249,12 @@ pub(super) fn compile(
                     );
                     let collection = matches!(
                         family.as_str(),
-                        "REQUEST_HEADERS" | "REQUEST_COOKIES" | "ARGS" | "ARGS_GET" | "ARGS_POST"
+                        "REQUEST_HEADERS"
+                            | "REQUEST_COOKIES"
+                            | "ARGS"
+                            | "ARGS_GET"
+                            | "ARGS_POST"
+                            | "ARGS_NAMES"
                     );
                     let supported = if selector.is_some() {
                         collection
@@ -286,7 +291,10 @@ pub(super) fn compile(
                                                 .unwrap_or("")
                                                 .to_ascii_uppercase()
                                                 .as_str(),
-                                            "REQUEST_HEADERS" | "ARGS" | "REQUEST_COOKIES"
+                                            "REQUEST_HEADERS"
+                                                | "ARGS"
+                                                | "ARGS_NAMES"
+                                                | "REQUEST_COOKIES"
                                         )
                                     })
                                     .cloned()
@@ -302,7 +310,10 @@ pub(super) fn compile(
                                                 .unwrap_or("")
                                                 .to_ascii_uppercase()
                                                 .as_str(),
-                                            "REQUEST_HEADERS" | "ARGS" | "REQUEST_COOKIES"
+                                            "REQUEST_HEADERS"
+                                                | "ARGS"
+                                                | "ARGS_NAMES"
+                                                | "REQUEST_COOKIES"
                                         )
                                         .then_some(position)
                                     })
@@ -326,7 +337,10 @@ pub(super) fn compile(
                                     for item in parsed {
                                         if matches!(
                                             item.variable.to_ascii_uppercase().as_str(),
-                                            "REQUEST_HEADERS" | "ARGS" | "REQUEST_COOKIES"
+                                            "REQUEST_HEADERS"
+                                                | "ARGS"
+                                                | "ARGS_NAMES"
+                                                | "REQUEST_COOKIES"
                                         ) {
                                             collection_targets.push(target.to_owned());
                                             positions.push(selectors.len() + offset);
@@ -356,7 +370,10 @@ pub(super) fn compile(
                                     if parsed.iter().any(|item| {
                                         matches!(
                                             item.variable.to_ascii_uppercase().as_str(),
-                                            "REQUEST_HEADERS" | "ARGS" | "REQUEST_COOKIES"
+                                            "REQUEST_HEADERS"
+                                                | "ARGS"
+                                                | "ARGS_NAMES"
+                                                | "REQUEST_COOKIES"
                                         )
                                     }) {
                                         collection_targets.push(target.as_str());
@@ -1200,7 +1217,7 @@ pub(super) fn compile(
                                 // continue to correspond to the original target order.
                                 if !matches!(
                                     t.variable.to_ascii_uppercase().as_str(),
-                                    "REQUEST_HEADERS" | "ARGS" | "REQUEST_COOKIES"
+                                    "REQUEST_HEADERS" | "ARGS" | "ARGS_NAMES" | "REQUEST_COOKIES"
                                 ) && targets.iter().any(|excluded| {
                                     excluded.excluded
                                         && excluded.variable.eq_ignore_ascii_case(t.variable)
@@ -1224,7 +1241,10 @@ pub(super) fn compile(
                                     .filter(|(_, target)| {
                                         matches!(
                                             target.variable.to_ascii_uppercase().as_str(),
-                                            "REQUEST_HEADERS" | "ARGS" | "REQUEST_COOKIES"
+                                            "REQUEST_HEADERS"
+                                                | "ARGS"
+                                                | "ARGS_NAMES"
+                                                | "REQUEST_COOKIES"
                                         )
                                     })
                                     .map(|(_, target)| {
@@ -1243,7 +1263,10 @@ pub(super) fn compile(
                                     .filter(|(_, target)| {
                                         matches!(
                                             target.variable.to_ascii_uppercase().as_str(),
-                                            "REQUEST_HEADERS" | "ARGS" | "REQUEST_COOKIES"
+                                            "REQUEST_HEADERS"
+                                                | "ARGS"
+                                                | "ARGS_NAMES"
+                                                | "REQUEST_COOKIES"
                                         )
                                     })
                                     .map(|(position, _)| position)
