@@ -401,9 +401,15 @@ pub(super) fn compile(
                         ));
                     }
                 }
-                let id = id.ok_or_else(|| LoadError::new(line, "missing id"))?;
+                let continuation = rules.last().is_some_and(|previous| previous.chain);
+                let id = match id {
+                    Some(id) => id,
+                    None if continuation => 0,
+                    None => return Err(LoadError::new(line, "missing id")),
+                };
                 let phase = phase
                     .or_else(|| phase1_default.as_ref().map(|d| d.phase as u8))
+                    .or_else(|| continuation.then(|| rules.last().map_or(1, |r| r.phase)))
                     .ok_or_else(|| LoadError::new(line, "missing phase"))?;
                 let effective_deny = inherited.as_ref().map_or(deny, |d| {
                     d.disruptive == crate::defaults::DisruptiveAction::Deny
@@ -416,17 +422,18 @@ pub(super) fn compile(
                         && !effective_pass
                         && compiled_actions.is_empty()
                         && skip.is_none()
-                        && skip_after.is_none())
+                        && skip_after.is_none()
+                        && !continuation)
                 {
                     return Err(LoadError::new(
                         line,
                         "rule requires phase:1 and pass or deny",
                     ));
                 }
-                if id == 0 {
+                if id == 0 && !continuation {
                     return Err(LoadError::new(line, "id must be nonzero"));
                 }
-                if !ids.insert(id) {
+                if id != 0 && !ids.insert(id) {
                     return Err(LoadError::new(line, "duplicate rule id"));
                 }
                 let status = inherited
