@@ -685,6 +685,11 @@ impl<'s, 'r> Transaction<'s, 'r> {
         self.request.protocol()
     }
 
+    /// Borrow the complete host-supplied request line, when available.
+    pub fn request_line(&self) -> Option<&'r [u8]> {
+        self.request.request_line()
+    }
+
     /// Response status supplied by the host, if available.
     pub fn response_status(&self) -> Option<u16> {
         self.request.response_status()
