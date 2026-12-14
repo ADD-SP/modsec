@@ -906,4 +906,21 @@ mod tests {
             assert_eq!(assertion["implementation"]["assertion"], "unsupported");
         }
     }
+
+    #[test]
+    fn partial_rows_count_available_and_unsupported_capture_independently() {
+        let raw = r#"[{"type":"op","name":"contains","input":"needle","param":"needle","ret":1,"capture":1,"output":"needle"}]"#;
+        let mut case = convert_unit("u.json", raw).unwrap().remove(0);
+        let observation = json!({"status":"partial","ret":true,"unsupported_fields":["output"],"unsupported_reasons":{"output":"capture result unavailable"},"provenance":{"capture_supported":false},"logs":["unmodified raw log"]});
+        ingest(&mut case, "implementation", &observation).unwrap();
+        let counts = &case["ledger"]["implementation"]["assertion_counts"];
+        assert_eq!(counts["total"], 2);
+        assert_eq!(counts["pass"], 1);
+        assert_eq!(counts["unsupported"], 1);
+        assert_eq!(counts["pending"], 0);
+        assert_eq!(case["ledger"]["assertions"][0]["implementation"]["observed"], true);
+        assert_eq!(case["ledger"]["assertions"][1]["implementation"]["assertion"], "unsupported");
+        assert_eq!(case["ledger"]["assertions"][1]["implementation"]["reason"], "capture result unavailable");
+        assert_eq!(case["ledger"]["implementation"]["raw_observation"]["logs"][0], "unmodified raw log");
+    }
 }
