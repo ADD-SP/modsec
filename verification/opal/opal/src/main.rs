@@ -214,6 +214,49 @@ fn audit_observation(tx: &Value) -> Value {
     }
 }
 
+// Recognize the reference adapter's quoted diagnostic transport without
+// treating it as a parsed audit record. The original transport remains evidence.
+fn is_reference_diagnostic_transport(raw: &Value) -> bool {
+    let text = match raw {
+        Value::String(text) => text.clone(),
+        Value::Object(object) if object.len() == 1 => {
+            let Some(Value::String(hex)) = object.get("byte_hex") else {
+                return false;
+            };
+            if hex.len() % 2 != 0 || !hex.bytes().all(|b| b.is_ascii_hexdigit()) {
+                return false;
+            }
+            let bytes: Vec<u8> = hex
+                .as_bytes()
+                .chunks(2)
+                .map(|pair| {
+                    let digit = |b: u8| match b {
+                        b'0'..=b'9' => b - b'0',
+                        b'a'..=b'f' => b - b'a' + 10,
+                        b'A'..=b'F' => b - b'A' + 10,
+                        _ => 0,
+                    };
+                    digit(pair[0]) * 16 + digit(pair[1])
+                })
+                .collect();
+            String::from_utf8_lossy(&bytes).into_owned()
+        }
+        _ => return false,
+    };
+    let Ok(value) = serde_json::from_str::<Value>(&text) else {
+        return false;
+    };
+    value.as_object().is_some_and(|_| {
+        value
+            .get("transaction")
+            .and_then(Value::as_object)
+            .is_some_and(|tx| {
+                tx.get("request").is_some_and(Value::is_object)
+                    && tx.get("response").is_some_and(Value::is_object)
+            })
+    })
+}
+
 // Prove only the small configuration-only subset where audit is necessarily
 // disabled. Any syntax outside this allowlist deliberately declines inference.
 fn audit_provably_disabled(rules: Option<&str>) -> bool {
@@ -426,11 +469,10 @@ fn normalize_for(v: &Value, reference: bool, audit_disabled: bool) -> Value {
                 source.is_some_and(|x| x.get("audit_raw").is_some_and(|r| !r.is_null()));
             let logs_valid =
                 source.is_some_and(|x| x.get("audit_logs").is_some_and(Value::is_array));
-            if reference
-                && raw_present
-                && logs_valid
-                && tx["audit_observation"]["status"] == "valid"
-            {
+            let diagnostic_valid = source
+                .and_then(|x| x.get("audit_raw"))
+                .is_some_and(is_reference_diagnostic_transport);
+            if reference && raw_present && logs_valid && diagnostic_valid {
                 tx["audit_observation"]["status"] = json!("diagnostic_disabled");
             } else if !reference
                 && !raw_present
@@ -1124,6 +1166,28 @@ mod tests {
             "disabled"
         );
         assert!(!category(&normalized_reference, &normalized_candidate).is_empty());
+    }
+
+    #[test]
+    fn diagnostic_transport_accepts_strict_byte_hex_and_rejects_bad_shape_or_encoding() {
+        let bytes = br#"{"transaction":{"request":{},"response":{}}}"#;
+        let encoded = bytes
+            .iter()
+            .map(|byte| format!("{byte:02x}"))
+            .collect::<String>();
+        assert!(is_reference_diagnostic_transport(
+            &json!({"byte_hex":encoded})
+        ));
+        assert!(!is_reference_diagnostic_transport(
+            &json!({"byte_hex":"7bff"})
+        ));
+        assert!(!is_reference_diagnostic_transport(
+            &json!({"byte_hex":"7b" , "extra":true})
+        ));
+        assert!(!is_reference_diagnostic_transport(&json!({"byte_hex":"0"})));
+        assert!(!is_reference_diagnostic_transport(&json!(
+            "{\"transaction\":{\"request\":{},\"response\":[]}}"
+        )));
     }
 
     #[test]
