@@ -48,3 +48,13 @@ Go-FTW v2.3.0 固定于提交 `7dfb95a878ab6eb74707315fe744e7bedaa1dcc1`。其 `
 运行命令：`cargo run -- convert /opt/owasp-crs-4.31.0/tests/regression/tests /opt/owasp-crs-4.31.0 >cases.jsonl 2>manifest.jsonl`；不要将 stderr 混入 case 流。此适配器仍不完整，不能用于正式 §5.2 验证。
 
 已移除废弃的 `serde_yaml` / `unsafe-libyaml` 依赖。YAML 由 yaml-rust2 事件流解析为有序语法树；别名展开，显式拒绝不支持标签及未解析/递归别名，并在投影前保留映射序列。`serde_json` 固定为明确不受影响的 1.0.28，serde 为 1.0.228。2026-12-13 UTC 核对锁文件中每个 registry crate 的 crates.io 发布时间，均超过 336 小时；时间戳和计算年龄见 `DEPENDENCY-AGE.md`。`cargo audit` 未报告 advisory，`cargo deny check` 通过 advisory、bans、license 和 source 检查。私有未发布的适配器仅自身豁免 license 声明，第三方许可证检查仍启用。
+
+## Stage-planning corpus limits
+
+See `ASSERTION-CENSUS.md` for the current offline measurement: 5,334 stages,
+2,962 `data` bodies, 11 encoded requests, 19 explicit autocomplete settings,
+and five retry assertions. The projection does not establish Go-FTW runtime
+semantics. Missing response/client/protocol/status values are projected
+surrogates; unsupported or unobserved assertions must remain pending. The
+local corpus has no `encoded_data` or `follow_redirect` keys; absence is not a
+compatibility result.
