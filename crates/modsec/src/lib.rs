@@ -253,6 +253,10 @@ enum RuleAction {
     InitIp {
         key: String,
     },
+    /// Bind the transaction to the GLOBAL namespace after this rule's actions.
+    InitGlobal {
+        key: String,
+    },
     Skip {
         count: usize,
     },
@@ -308,6 +312,7 @@ pub struct RuleSet {
     mode: RuleEngineMode,
     rules: Vec<Rule>,
     collections: collections::CollectionStore,
+    global_collection: collections::GlobalCollection,
     component_signatures: Vec<String>,
     response_body_access: bool,
     response_body_mime_types: Vec<String>,
@@ -362,8 +367,22 @@ impl RuleSet {
                 .filter(|v| v.eq_ignore_ascii_case(b"application/x-www-form-urlencoded"))
                 .map(|_| "URLENCODED".to_owned())
                 .unwrap_or_default(),
+            request_body_supports_no_files_limit: request
+                .headers()
+                .iter()
+                .find(|h| h.name.eq_ignore_ascii_case(b"Content-Type"))
+                .is_some_and(|h| {
+                    let mime = h
+                        .value
+                        .split(|b| *b == b';')
+                        .next()
+                        .unwrap_or_default()
+                        .trim_ascii();
+                    mime.eq_ignore_ascii_case(b"application/x-www-form-urlencoded")
+                }),
             request_body_arguments: None,
             collections: self.collections.clone(),
+            global_binding: self.global_collection.bind(),
         }
     }
 
@@ -405,6 +424,7 @@ impl Engine {
         let mut response_body_mime_filter_enabled = false;
         let mut request_body_access = request_body::BodyAccess::On;
         let mut request_body_limit = 13_107_200usize;
+        let mut request_body_no_files_limit = 131_072usize;
         let mut request_body_action = request_body::BodyLimitAction::Reject;
         let mut response_body_mime_types_cleared = false;
         for logical in source_map.logical_lines() {
@@ -456,6 +476,13 @@ impl Engine {
                         request_body_limit = directive.body.trim().parse().map_err(|_| {
                             LoadError::new(line, "invalid SecRequestBodyLimit value")
                         })?;
+                        continue;
+                    }
+                    "SecRequestBodyNoFilesLimit" => {
+                        request_body_no_files_limit =
+                            directive.body.trim().parse().map_err(|_| {
+                                LoadError::new(line, "invalid SecRequestBodyNoFilesLimit value")
+                            })?;
                         continue;
                     }
                     "SecRequestBodyLimitAction" => {
@@ -596,6 +623,7 @@ impl Engine {
             mode,
             rules,
             collections: collections::CollectionStore::default(),
+            global_collection: collections::GlobalCollection::new(),
             component_signatures,
             response_body_access,
             response_body_mime_types,
@@ -603,6 +631,7 @@ impl Engine {
             request_body_policy: request_body::BodyPolicy {
                 access: request_body_access,
                 limit: request_body_limit,
+                no_files_limit: request_body_no_files_limit,
                 action: request_body_action,
                 engine: body_mode,
             },
@@ -654,8 +683,10 @@ pub struct Transaction<'s, 'r> {
     removed_rule_tags: Vec<String>,
     removed_rule_ids: Vec<RuleIdRemoval>,
     request_body_processor: String,
+    request_body_supports_no_files_limit: bool,
     request_body_arguments: Option<Vec<OwnedArgument<'r>>>,
     collections: collections::CollectionStore,
+    global_binding: collections::GlobalBinding,
 }
 /// A rule-associated message recorded by one transaction.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -826,6 +857,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             &mut self.ip_collection_key,
             &mut self.request_body_processor,
             &self.collections,
+            &self.global_binding,
         );
         let (outcome, messages) = match evaluated {
             Ok(result) => result,
@@ -843,7 +875,10 @@ impl<'s, 'r> Transaction<'s, 'r> {
         let decision = self
             .ruleset
             .request_body_policy
-            .inspect(self.request.request_body().unwrap_or_default());
+            .inspect_with_no_files_limit(
+                self.request.request_body().unwrap_or_default(),
+                self.request_body_supports_no_files_limit,
+            );
         self.request_body_decision = Some(decision);
         if decision.rejected() {
             self.body_processed = true;
@@ -961,6 +996,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             &mut self.ip_collection_key,
             &mut self.request_body_processor,
             &self.collections,
+            &self.global_binding,
         );
         match evaluated {
             Ok((outcome, messages)) => {
