@@ -13,8 +13,14 @@ repo=$(cd "$(dirname "$0")/.." && pwd)
 [[ -f "$engine/Cargo.lock" && -f "$engine/Cargo.toml" ]] || { echo "invalid engine workspace" >&2; exit 2; }
 [[ -d "$tests/secrules-language-tests" ]] || { echo "missing official language tests" >&2; exit 2; }
 
-tmp=$(mktemp -d)
-trap 'rm -rf "$tmp"' EXIT
+if [[ -n ${OUTPUT_DIRECTORY:-} ]]; then
+  tmp=$(mkdir -p "$OUTPUT_DIRECTORY" && realpath "$OUTPUT_DIRECTORY")
+  cleanup_output=0
+else
+  tmp=$(mktemp -d)
+  cleanup_output=1
+fi
+if [[ $cleanup_output == 1 ]]; then trap 'rm -rf "$tmp"' EXIT; fi
 mkdir -p "$tmp/src"
 cp "$repo/src/candidate_unit.rs" "$tmp/src/main.rs"
 cat > "$tmp/Cargo.toml" <<EOF
@@ -54,7 +60,14 @@ source, observed, ingested = map(rows, sys.argv[1:])
 assert len(source) == len(observed) == len(ingested), (len(source), len(observed), len(ingested))
 assert [r["id"] for r in source] == [r["case"]["id"] for r in observed]
 counts = {}
+assertions = {}
 for item in ingested:
-    counts[item["ledger"]["implementation"]["status"]] = counts.get(item["ledger"]["implementation"]["status"], 0) + 1
+    side = item["ledger"]["implementation"]
+    counts[side["status"]] = counts.get(side["status"], 0) + 1
+    for assertion in item.get("ledger", {}).get("assertions", []):
+        outcome = assertion.get("implementation", {})
+        key = (outcome.get("assertion", "pending"), outcome.get("reason", ""))
+        assertions[key] = assertions.get(key, 0) + 1
 print(f"official unit records={len(source)}; candidate observations={len(observed)}; ingested={len(ingested)}; statuses={counts}")
+print("candidate assertion census=" + str(dict(sorted((f"{state}:{reason or '-'}", n) for (state, reason), n in assertions.items()))))
 PY

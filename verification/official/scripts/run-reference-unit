@@ -7,8 +7,14 @@ repo=$(realpath "$1")
 tests=/opt/modsecurity-3.0.17/test/test-cases/secrules-language-tests
 test_root=/opt/modsecurity-3.0.17/test
 [[ -d "$tests" ]] || { echo "missing official corpus: $tests" >&2; exit 2; }
-tmp=$(mktemp -d)
-trap 'rm -rf "$tmp"' EXIT
+if [[ -n ${OUTPUT_DIRECTORY:-} ]]; then
+  tmp=$(mkdir -p "$OUTPUT_DIRECTORY" && realpath "$OUTPUT_DIRECTORY")
+  cleanup_output=0
+else
+  tmp=$(mktemp -d)
+  cleanup_output=1
+fi
+if [[ $cleanup_output == 1 ]]; then trap 'rm -rf "$tmp"' EXIT; fi
 
 g++ -std=c++17 -I/opt/modsecurity-3.0.17 -I/opt/modsecurity-3.0.17/others \
   -I/usr/local/include "$repo/verification/official/unit_reference.cpp" \
@@ -32,4 +38,6 @@ reasons = collections.Counter(error.get("display", "") for row in observed
     for error in row["ledger"]["reference"].get("errors", []))
 print(f"reference unit cases={len(observed)}; statuses={dict(sorted(counts.items()))}")
 print(f"reference error reasons={dict(sorted(reasons.items()))}")
+assertions = collections.Counter((a.get("reference", {}).get("assertion", "pending"), a.get("reference", {}).get("reason", "")) for r in observed for a in r.get("ledger", {}).get("assertions", []))
+print("reference assertion census=" + str(dict(sorted((f"{state}:{reason or '-'}", n) for (state, reason), n in assertions.items()))))
 PY
