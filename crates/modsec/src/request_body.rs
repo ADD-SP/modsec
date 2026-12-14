@@ -263,6 +263,9 @@ mod tests {
         let malformed_nested = parse_json_arguments(br#"{"orchard":{"plum":}}"#, 4)
             .expect_err("malformed nested JSON must fail at the parser boundary");
         assert!(!malformed_nested.is_empty());
+        let over_depth = parse_json_arguments(br#"{"grove":{"plum":"ripe"}}"#, 1)
+            .expect_err("configured JSON object depth must fail at the parser boundary");
+        assert!(over_depth.contains("depth limit"));
     }
     fn policy(
         access: BodyAccess,
