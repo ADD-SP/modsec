@@ -19,7 +19,10 @@ impl UnicodeMap {
     ///
     /// Sections start with a decimal code page; following `XXXX:YY` entries
     /// map Unicode code points to bytes until the next section.
-    pub fn load(path: impl AsRef<std::path::Path>, code_page: u32) -> Result<Self, UnicodeMapError> {
+    pub fn load(
+        path: impl AsRef<std::path::Path>,
+        code_page: u32,
+    ) -> Result<Self, UnicodeMapError> {
         let text = std::fs::read_to_string(path).map_err(UnicodeMapError::Io)?;
         Self::parse(&text, code_page)
     }
@@ -27,30 +30,52 @@ impl UnicodeMap {
     /// Parse a Unicode mapping text file for `code_page`.
     pub fn parse(text: &str, code_page: u32) -> Result<Self, UnicodeMapError> {
         let mut table = [b'?'; 65536];
-        for (code, byte) in [(0x3002, b'.'), (0xff61, b'.'), (0xff0e, b'.'), (0x002e, b'.')] {
+        for (code, byte) in [
+            (0x3002, b'.'),
+            (0xff61, b'.'),
+            (0xff0e, b'.'),
+            (0x002e, b'.'),
+        ] {
             table[code] = byte;
         }
         let mut current = None;
         let mut found = false;
         for token in text.split_ascii_whitespace() {
             if let Some((left, right)) = token.split_once(':') {
-                if current.is_none() || current != Some(code_page) { continue; }
-                let cp = u16::from_str_radix(left, 16).map_err(|_| UnicodeMapError::Malformed(token.to_owned()))?;
-                let value = u8::from_str_radix(right, 16).map_err(|_| UnicodeMapError::Malformed(token.to_owned()))?;
-                if current == Some(code_page) { table[usize::from(cp)] = value; found = true; }
+                if current.is_none() || current != Some(code_page) {
+                    continue;
+                }
+                let cp = u16::from_str_radix(left, 16)
+                    .map_err(|_| UnicodeMapError::Malformed(token.to_owned()))?;
+                let value = u8::from_str_radix(right, 16)
+                    .map_err(|_| UnicodeMapError::Malformed(token.to_owned()))?;
+                if current == Some(code_page) {
+                    table[usize::from(cp)] = value;
+                    found = true;
+                }
             } else {
-                let Ok(page) = token.parse::<u32>() else { continue; };
-                if current == Some(code_page) { break; }
+                let Ok(page) = token.parse::<u32>() else {
+                    continue;
+                };
+                if current == Some(code_page) {
+                    break;
+                }
                 current = Some(page);
             }
         }
-        if current != Some(code_page) && !found { return Err(UnicodeMapError::CodePageNotFound(code_page)); }
+        if current != Some(code_page) && !found {
+            return Err(UnicodeMapError::CodePageNotFound(code_page));
+        }
         Ok(Self { code_page, table })
     }
 
     /// Code page represented by this table.
-    pub fn code_page(&self) -> u32 { self.code_page }
-    pub(crate) fn table(&self) -> &[u8; 65536] { &self.table }
+    pub fn code_page(&self) -> u32 {
+        self.code_page
+    }
+    pub(crate) fn table(&self) -> &[u8; 65536] {
+        &self.table
+    }
 }
 
 /// Unicode mapping input or file error.
@@ -65,11 +90,21 @@ pub enum UnicodeMapError {
 }
 impl std::fmt::Display for UnicodeMapError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        match self { Self::Io(e) => write!(f, "cannot read Unicode map: {e}"), Self::Malformed(t) => write!(f, "malformed Unicode map token `{t}`"), Self::CodePageNotFound(p) => write!(f, "Unicode map has no code page {p}") }
+        match self {
+            Self::Io(e) => write!(f, "cannot read Unicode map: {e}"),
+            Self::Malformed(t) => write!(f, "malformed Unicode map token `{t}`"),
+            Self::CodePageNotFound(p) => write!(f, "Unicode map has no code page {p}"),
+        }
     }
 }
 impl std::error::Error for UnicodeMapError {
-    fn source(&self) -> Option<&(dyn std::error::Error + 'static)> { if let Self::Io(e) = self { Some(e) } else { None } }
+    fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
+        if let Self::Io(e) = self {
+            Some(e)
+        } else {
+            None
+        }
+    }
 }
 
 /// A supported byte transformation.
@@ -705,8 +740,11 @@ fn url_decode_uni<'a>(value: Cow<'a, [u8]>, unicode_map: Option<&[u8; 65536]>) -
             // Default 20127 mapping is byte identity for U+0000..U+00FF,
             // plus the full-width ASCII block (U+FF01..U+FF5E).
             if let Some(map) = unicode_map {
-                if map[cp as usize] != 0 { out.push(map[cp as usize]); }
-                else { out.extend_from_slice(&bytes[i..i + 6]); }
+                if map[cp as usize] != 0 {
+                    out.push(map[cp as usize]);
+                } else {
+                    out.extend_from_slice(&bytes[i..i + 6]);
+                }
             } else if cp <= 0xff {
                 out.push(cp as u8);
             } else if (0xff01..=0xff5e).contains(&cp) {
@@ -1284,8 +1322,14 @@ mod unicode_map_loader_tests {
         let map = UnicodeMap::parse("1252\n00e9:65\n20127\n00e9:3f\n", 1252).unwrap();
         assert_eq!(map.code_page(), 1252);
         assert_eq!(map.table()[0x00e9], b'e');
-        assert!(matches!(UnicodeMap::parse("1252\n00e9:xyz", 1252), Err(UnicodeMapError::Malformed(_))));
-        assert!(matches!(UnicodeMap::parse("1252\n00e9:65", 65001), Err(UnicodeMapError::CodePageNotFound(65001))));
+        assert!(matches!(
+            UnicodeMap::parse("1252\n00e9:xyz", 1252),
+            Err(UnicodeMapError::Malformed(_))
+        ));
+        assert!(matches!(
+            UnicodeMap::parse("1252\n00e9:65", 65001),
+            Err(UnicodeMapError::CodePageNotFound(65001))
+        ));
     }
 
     #[test]
