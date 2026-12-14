@@ -153,3 +153,9 @@ Rust engine. It does not reproduce fixture skip gates or other configuration.
 It executes only the supported method/URI/request-header phase-1 subset.
 Per-case expected assertions remain unevaluated; outcomes are not fixture
 matches or semantic coverage.
+
+Each expected assertion is emitted separately with `disposition`, an explicit
+`mapping` (currently `null`), and provenance for the original JSON expectation
+and the available public Rust observation. No assertion key is silently treated
+as mapped to a similarly named phase result. A non-object expectation is marked
+`not_comparable`. This is a mapping-gap inventory, not an assertion pass/fail.

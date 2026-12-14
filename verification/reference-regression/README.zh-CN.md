@@ -38,3 +38,5 @@ verification/reference-regression/rust-replay/Cargo.toml` 运行现有控制用�
 v3.0.17 上游 JSON 回归运行器位于 `test/regression/regression.cc` 和 `regression_test.cc`。它解析 `rules` 字符串数组，将每个条目及 LF 拼接为 SecLang 源码（`update_rules_from_yajl_node`）；每项测试加载规则前还加载 `SecDebugLogLevel 9`，并按 enabled/resource 条件跳过测试。随后通过事务阶段传入客户端/服务器连接元数据、URI/方法/版本、请求头/正文和响应输入。Rust 适配器保存完整原始 JSON 文件 SHA-256、每条记录在文件中的 UTF-8 字节范围及原始 JSON 编码字节；另保存解码规则条目及 `Engine::load` 收到的精确 UTF-8 字节（条目后跟 LF）。原始 JSON 字节不是 SecLang 源码，二者明确区分。上游配置源 `SecDebugLogLevel 9\n` 也逐例记录，但**没有**传给 Rust 引擎；适配器不声称复现它、enabled/resource 跳过逻辑或其他夹具配置。随后仅执行有限的方法/URI/请求头请求，不会虚构缺少的设置。
 
 每条 Rust 观测均标记为 `phase1_only_incomplete`；保留预期断言并标记为 `not_evaluated`。实际观测另以结构化字段区分 acceptance、rejection 和 diagnostic。780 条记录中有 79 条接受观测、5 条拒绝观测和 696 条加载诊断；没有 fixture 断言被评估。不支持的请求/规则形状标记 `unsupported_input`；加载或适配器错误绝非匹配。因此 Rust 输出也不是语义覆盖数。正文、连接元数据、enabled/version/resource 门控、响应输入、运行器的 `SecDebugLogLevel 9` 设置及非 phase-1 断言仍不支持。
+
+每个预期断言均单独输出 `disposition`、显式 `mapping`（当前为 `null`），以及原始 JSON 预期和现有 Rust 公共观测的来源说明。不会因断言名称与阶段结果相似就暗中建立映射。非对象形式的预期标记为 `not_comparable`。此处记录的是映射缺口，不是断言通过/失败结果。
