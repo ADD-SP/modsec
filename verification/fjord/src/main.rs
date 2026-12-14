@@ -338,7 +338,10 @@ fn generation(seed: u64, mode: &str, i: u64) -> (String, String, String) {
             1 => grammar::derive_rule(i.wrapping_add(r.next()), id),
             2 => grammar::derive(i.wrapping_add(r.next()), id).render(),
             _ => {
-                let alternative = ((i / 5).wrapping_add(r.next()) % 459) as usize;
+                // Rotate through the exact extracted source inventory instead
+                // of randomly sampling it, so long runs and shards have
+                // predictable alternative-level reachability.
+                let alternative = grammar::source_ordinal(i / 5, seed);
                 grammar::derive_source_alternative(alternative, id)
                     .unwrap_or_else(|| grammar::derive_production(alternative as u64, id))
             }

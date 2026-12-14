@@ -83,6 +83,14 @@ pub fn source_alternative(ordinal: usize) -> Option<(&'static str, &'static str)
     official::SOURCE_ALTERNATIVES.get(ordinal).copied()
 }
 
+/// Select a stable source alternative in a seed-rotated complete cycle.
+/// Every block of 459 source ordinals visits the whole extracted inventory;
+/// the seed changes the starting point without introducing random omissions.
+pub fn source_ordinal(index: u64, seed: u64) -> usize {
+    let total = official::SOURCE_ALTERNATIVES.len() as u64;
+    ((index.wrapping_add(seed % total)) % total) as usize
+}
+
 /// Classify source alternatives without confusing inventory with reachability.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum AlternativeClass {
@@ -580,6 +588,17 @@ mod tests {
         }
         assert_eq!(reached.len(), 459);
         assert!(inventory_alternative(459).is_none());
+    }
+
+    #[test]
+    fn seeded_source_ordinal_visits_every_alternative_once_per_cycle() {
+        let ordinals = (0..official::SOURCE_ALTERNATIVES.len() as u64)
+            .map(|i| source_ordinal(i, 91))
+            .collect::<std::collections::HashSet<_>>();
+        assert_eq!(ordinals.len(), official::SOURCE_ALTERNATIVES.len());
+        assert_eq!(source_ordinal(0, 91), 91);
+        assert_eq!(source_ordinal(1, 91), 92);
+        assert_ne!(source_ordinal(0, 92), source_ordinal(0, 91));
     }
 
     #[test]
