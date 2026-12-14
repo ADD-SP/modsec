@@ -229,7 +229,8 @@ pub(super) fn compile(
                     let selector = target.selector;
                     let scalar_supported = matches!(
                         family.as_str(),
-                        "REQUEST_METHOD"
+                        "MATCHED_VAR"
+                            | "REQUEST_METHOD"
                             | "RESPONSE_STATUS"
                             | "RESPONSE_BODY"
                             | "RESPONSE_HEADERS"
@@ -1212,7 +1213,8 @@ pub(super) fn compile(
                             })
                             || matches!(
                                 family.as_str(),
-                                "REQUEST_METHOD"
+                                "MATCHED_VAR"
+                                    | "REQUEST_METHOD"
                                     | "REQUEST_PROTOCOL"
                                     | "REQUEST_LINE"
                                     | "REQBODY_PROCESSOR"
