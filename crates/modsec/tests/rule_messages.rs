@@ -360,7 +360,11 @@ fn relevant_status_selects_response_status_without_changing_retained_messages() 
         "SecRule REQUEST_METHOD \"@streq GET\" \"id:446,phase:1,pass\"\n",
     );
     let error = Engine.load(malformed_with_rule).unwrap_err();
-    assert!(error.to_string().contains("invalid SecAuditLogRelevantStatus regex"));
+    assert!(
+        error
+            .to_string()
+            .contains("invalid SecAuditLogRelevantStatus regex")
+    );
 }
 
 #[test]
