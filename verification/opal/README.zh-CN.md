@@ -16,7 +16,7 @@ Opal 是隔离的验证工作区；生产 crate 不得依赖它。Rust 程序提
 
 ## 当前状态与已知缺口
 
-已实现：JSONL 驱动、失败关闭的传输校验、原始输入/结果、持久适配器、JSON 语义比较、保持相同差异路径的结构缩减、公开 API C++ 参考适配器、阶段边界 TX 集合探针、依赖输入的合成候选测试及源码构建的 Rust 候选桥接器。`tests/live-reference.sh` 仍仅验证流程。`tests/live-candidate-paired.sh` 会构建并运行两端真实适配器，执行三个固定合成用例；`evidence/live-candidate-paired.jsonl` 保存文档所述开发检出版本上的比较原始结果。观测到的状态（different、inconclusive、different）如实保留，不强制相等。此为范围有限的作者烟测，不是正式兼容性验证或审查签署。更丰富的规范化、生成流及语料仍未实现。候选集成仍是外置持久 JSONL 适配器；公开 API 无法提供的生命周期、审计日志或持久集合观测不得伪造。`evidence/persistent-state-gap.jsonl` 是较早候选版本上的历史证据，不能视为当前版本证据。引擎确切版本会影响结论；当前实时配对运行使用提供的 T-114 fixture，提交 `edfec3149582e12c5ab9503230057354a101f379`。
+已实现：JSONL 驱动、失败关闭的传输校验、原始输入/结果、持久适配器、JSON 语义比较、保持相同差异路径的结构缩减、公开 API C++ 参考适配器、阶段边界 TX 集合探针、依赖输入的合成候选测试及源码构建的 Rust 候选桥接器。`tests/live-reference.sh` 仍仅验证流程。`tests/live-candidate-paired.sh` 会构建并运行两端真实适配器，执行四个固定合成用例（颜色/路径、真实语法拒绝、状态码与 TX 标记、阶段 1 提前 deny 与 TX 标记）。`evidence/live-candidate-paired.jsonl` 保存比较原始结果。观测状态（different、inconclusive、different、different）如实保留，不强制相等。提前 deny 断言两端生命周期 ID 为 `[1,2,3,7]`、探针阶段为 `[1,2,3]`，且均已交付 403 状态。`evidence/phase1-early-deny-legacy-reconstruction.json` 根据保留的原始观测重构旧验证器的 `execution_error`；它不是原先丢弃的输入或执行记录。上述均为范围有限的作者烟测，不是正式兼容性验证或审查签署。更丰富的规范化、生成流及语料仍未实现。候选集成仍是外置持久 JSONL 适配器；公开 API 无法提供的生命周期、审计日志或持久集合观测不得伪造。`evidence/persistent-state-gap.jsonl` 是较早候选版本上的历史证据，不能视为当前版本证据。引擎确切版本会影响结论；当前实时配对运行使用提供的 T-114 fixture，提交 `edfec3149582e12c5ab9503230057354a101f379`。
 
 ## 开发
 

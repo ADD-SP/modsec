@@ -1,0 +1,131 @@
+{
+  "id": "phase1-early-deny",
+  "status": "execution_error",
+  "error": "incomplete adapter outcome: transaction 0 must report six phase-boundary samples",
+  "actual": {
+    "accepted": true,
+    "engine": "modsec-candidate",
+    "load_result": 0,
+    "rejection_reason": "",
+    "transactions": [
+      {
+        "audit_error": "audit unavailable",
+        "audit_logs": [
+          {
+            "data": null,
+            "disruptive": true,
+            "message": "early stop",
+            "phase": 3,
+            "rule": "9104",
+            "tags": []
+          }
+        ],
+        "index": 0,
+        "intervention": {
+          "kind": "deny",
+          "raw": {
+            "kind": "deny",
+            "status": null
+          },
+          "status": 403
+        },
+        "logs": [],
+        "phase_ids": [
+          1,
+          2,
+          3,
+          7
+        ],
+        "probe_phase_ids": [
+          1,
+          2,
+          3
+        ],
+        "probes": [
+          {
+            "TX:marker": []
+          },
+          {
+            "TX:marker": []
+          },
+          {
+            "TX:marker": [
+              "denied"
+            ]
+          }
+        ],
+        "returns": [
+          1,
+          1,
+          1,
+          1
+        ]
+      }
+    ],
+    "version": "0.1"
+  },
+  "reference": {
+    "accepted": true,
+    "engine": "libmodsecurity",
+    "load_result": 1,
+    "rejection_reason": "",
+    "transactions": [
+      {
+        "audit_raw": "{\"transaction\":{\"client_ip\":\"127.0.0.1\",\"time_stamp\":\"Mon Dec 14 08:56:53 2026\",\"server_id\":\"ee0492ee6277f667013494c6f34c998b00163064\",\"client_port\":12345,\"host_ip\":\"127.0.0.1\",\"host_port\":80,\"unique_id\":\"179723861325.113865\",\"is_interrupted\":true,\"request\":{\"method\":\"GET\",\"http_version\":\"1.1\",\"hostname\":\"127.0.0.1\",\"uri\":\"/stop\",\"body\":\"\",\"headers\":{}},\"response\":{\"body\":\"\",\"http_code\":200,\"headers\":{}},\"producer\":{\"modsecurity\":\"ModSecurity v3.0.17 (Linux)\",\"connector\":\"opal-reference-v1\",\"secrules_engine\":\"Enabled\",\"components\":[]},\"messages\":[{\"message\":\"early stop\",\"details\":{\"match\":\"Matched \\\"Operator `StrEq' with parameter `/stop' against variable `REQUEST_URI' (Value: `/stop' )\",\"reference\":\"v4,5\",\"ruleId\":\"9104\",\"file\":\"<<reference missing or not informed>>\",\"lineNumber\":\"2\",\"data\":\"\",\"severity\":\"0\",\"ver\":\"\",\"rev\":\"\",\"tags\":[],\"maturity\":\"0\",\"accuracy\":\"0\"}}]}}\n",
+        "index": 0,
+        "intervention": {
+          "disruptive": true,
+          "log": "[client 127.0.0.1] ModSecurity: Access denied with code 403 (phase 1). Matched \"Operator `StrEq' with parameter `/stop' against variable `REQUEST_URI' (Value: `/stop' ) [file \"<<reference missing or not informed>>\"] [line \"2\"] [id \"9104\"] [rev \"\"] [msg \"early stop\"] [data \"\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"127.0.0.1\"] [uri \"/stop\"] [unique_id \"179723861325.113865\"] [ref \"v4,5\"]",
+          "status": 403,
+          "url": ""
+        },
+        "logs": [],
+        "phase_ids": [
+          1,
+          2,
+          3,
+          7
+        ],
+        "probe_phase_ids": [
+          1,
+          2,
+          3
+        ],
+        "probes": [
+          {
+            "TX:marker": []
+          },
+          {
+            "TX:marker": []
+          },
+          {
+            "TX:marker": [
+              "denied"
+            ]
+          }
+        ],
+        "returns": [
+          1,
+          1,
+          1,
+          1
+        ]
+      }
+    ],
+    "version": "ModSecurity v3.0.17 (Linux)"
+  },
+  "input": {
+    "id": "phase1-early-deny",
+    "probes": [
+      "TX:marker"
+    ],
+    "rules": "SecRuleEngine On\nSecRule REQUEST_URI \"@streq /stop\" \"id:9104,phase:1,deny,status:403,setvar:tx.marker=denied,log,msg:'early stop'\"",
+    "transactions": [
+      {
+        "uri": "/stop"
+      }
+    ],
+    "v": 1
+  },
+  "reconstruction_note": "Reconstructed by applying the validator from archived commit 62ccd2d8 to retained raw outcomes; not the original discarded test input or execution record."
+}
