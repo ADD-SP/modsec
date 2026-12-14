@@ -45,7 +45,10 @@ pub(super) fn request_headers(
                     MethodOperator::Numeric(op) => op.evaluate(method, parameter.as_bytes()),
                 };
                 let yes = crate::operators::negate(matched, *negated);
-                (yes, yes.then(|| (method.to_vec(), b"REQUEST_METHOD".to_vec())))
+                (
+                    yes,
+                    yes.then(|| (method.to_vec(), b"REQUEST_METHOD".to_vec())),
+                )
             }
             RuleCondition::TxValue {
                 name,
@@ -60,7 +63,15 @@ pub(super) fn request_headers(
                     MethodOperator::Numeric(op) => op.evaluate(value, &rhs),
                 });
                 let yes = crate::operators::negate(matched, *negated);
-                (yes, yes.then(|| (value.unwrap_or_default().to_vec(), format!("TX:{name}").into_bytes())))
+                (
+                    yes,
+                    yes.then(|| {
+                        (
+                            value.unwrap_or_default().to_vec(),
+                            format!("TX:{name}").into_bytes(),
+                        )
+                    }),
+                )
             }
             RuleCondition::TxCount {
                 name,
@@ -92,7 +103,9 @@ pub(super) fn request_headers(
                 RuleAction::SkipAfter { marker } => skip_to_marker = Some(marker),
                 RuleAction::SetVar { expression } => state.apply_setvar_bytes_with_match(
                     expression,
-                    matched.as_ref().map(|(value, name)| (value.as_slice(), name.as_slice())),
+                    matched
+                        .as_ref()
+                        .map(|(value, name)| (value.as_slice(), name.as_slice())),
                 )?,
                 RuleAction::Deny { status } => {
                     return Ok((
