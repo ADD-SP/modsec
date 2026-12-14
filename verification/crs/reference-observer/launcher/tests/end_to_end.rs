@@ -1,0 +1,86 @@
+use std::{
+    fs,
+    io::Write,
+    process::{Command, Stdio},
+    time::{SystemTime, UNIX_EPOCH},
+};
+
+fn run(config_text: &str, input: &str) -> String {
+    let nonce = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .expect("clock")
+        .as_nanos();
+    let path = std::env::temp_dir().join(format!("observer-{}-{nonce}.conf", std::process::id()));
+    fs::write(&path, config_text).expect("write inert test config");
+    let mut child = Command::new(env!("OBSERVER_BIN"))
+        .arg(&path)
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .expect("start source-built observer");
+    child
+        .stdin
+        .take()
+        .expect("stdin")
+        .write_all(input.as_bytes())
+        .expect("write cases");
+    let output = child.wait_with_output().expect("wait for observer");
+    let _ = fs::remove_file(path);
+    assert!(
+        output.status.success(),
+        "observer status {:?}, stdout: {}, stderr: {}",
+        output.status,
+        String::from_utf8_lossy(&output.stdout),
+        String::from_utf8_lossy(&output.stderr)
+    );
+    String::from_utf8(output.stdout).expect("observer JSON output")
+}
+
+const RULES: &str = "SecRule REQUEST_HEADERS:X-Flag \"@streq yes\" \"id:12345,phase:1,pass,log,msg:'matched yes'\"\n";
+fn tx(id: &str, headers: &str) -> String {
+    format!(
+        r#"{{"stage_id":"{id}","method":[71,69,84],"uri":[47],"version":[49,46,49],"request_headers":{headers},"request_body":[],"response_headers":[],"response_body":[]}}"#
+    )
+}
+
+#[test]
+fn ordered_group_preserves_stage_identity_and_distinct_log_outcomes() {
+    let input = format!(
+        "{{\"id\":\"case-A\",\"transactions\":[{},{}]}}\n",
+        tx(
+            "case-A#stage-7",
+            "[[[88,45,70,108,97,103],[110,111]],[ [88,45,70,108,97,103],[121,101,115] ] ]"
+        ),
+        tx("case-A#stage-8", "[[[88,45,70,108,97,103],[110,111]]]")
+    );
+    let out = run(RULES, &input);
+    assert!(out.contains("\"stage_id\":\"case-A#stage-7\""), "{out}");
+    assert!(out.contains("\"stage_id\":\"case-A#stage-8\""), "{out}");
+    let first = out.find("\"index\":0").unwrap();
+    let second = out.find("\"index\":1").unwrap();
+    assert!(first < second, "stage order changed: {out}");
+    let logged = out
+        .find("matched yes")
+        .expect("the positive duplicate header should match");
+    assert!(
+        logged < second,
+        "positive result associated with wrong stage: {out}"
+    );
+}
+
+#[test]
+fn malformed_fields_and_untrusted_config_are_not_silent_successes() {
+    let malformed = run(RULES, "{\"transactions\":[{}]}\n");
+    assert!(
+        malformed.contains("missing transaction field"),
+        "{malformed}"
+    );
+    let mismatch = run(
+        RULES,
+        "{\"id\":\"bad\",\"rules\":\"SecAction id:9\",\"transactions\":[]}\n",
+    );
+    assert!(mismatch.contains("unsupported_config"), "{mismatch}");
+    let bad_header = format!("{{\"transactions\":[{}]}}\n", tx("s", "[[[88],[300]] ]"));
+    assert!(run(RULES, &bad_header).contains("non-u8"));
+}

@@ -48,6 +48,37 @@ std::string field(yajl_val object, const char *key, const char *fallback) {
     const char *path[] = {key, nullptr};
     return string_value(yajl_tree_get(object, path, yajl_t_string), fallback);
 }
+std::string required_field(yajl_val object, const char *key) {
+    const char *path[] = {key, nullptr};
+    yajl_val value = yajl_tree_get(object, path, yajl_t_any);
+    if (value == nullptr) throw std::runtime_error(std::string("missing transaction field: ") + key);
+    return bytes(value);
+}
+void add_headers(modsecurity::Transaction& tx, yajl_val input, const char *key, bool response) {
+    const char *path[] = {key, nullptr};
+    yajl_val headers = yajl_tree_get(input, path, yajl_t_array);
+    if (!headers) throw std::runtime_error(std::string(key) + " must be an array of byte pairs");
+    auto* array = YAJL_GET_ARRAY(headers);
+    for (size_t i = 0; i < array->len; ++i) {
+        yajl_val pair = array->values[i];
+        if (!YAJL_IS_ARRAY(pair) || YAJL_GET_ARRAY(pair)->len != 2)
+            throw std::runtime_error(std::string(key) + " entries must be pairs");
+        auto* values = YAJL_GET_ARRAY(pair);
+        std::string name = bytes(values->values[0]), value = bytes(values->values[1]);
+        int rc = response ? tx.addResponseHeader(reinterpret_cast<const unsigned char*>(name.data()), name.size(), reinterpret_cast<const unsigned char*>(value.data()), value.size())
+                          : tx.addRequestHeader(reinterpret_cast<const unsigned char*>(name.data()), name.size(), reinterpret_cast<const unsigned char*>(value.data()), value.size());
+        if (rc < 0) throw std::runtime_error(std::string("reference rejected ") + key);
+    }
+}
+std::string body_bytes(yajl_val input, const char *key) {
+    const char *path[] = {key, nullptr};
+    yajl_val value = yajl_tree_get(input, path, yajl_t_any);
+    if (!YAJL_IS_ARRAY(value)) throw std::runtime_error(std::string(key) + " must be an array of byte arrays");
+    std::string result;
+    auto* segments = YAJL_GET_ARRAY(value);
+    for (size_t i = 0; i < segments->len; ++i) result += bytes(segments->values[i]);
+    return result;
+}
 }
 
 int main(int argc, char **argv) {
@@ -86,23 +117,32 @@ int main(int argc, char **argv) {
             for (size_t ti = 0; ti < YAJL_GET_ARRAY(txs)->len; ++ti) {
                 if (ti) std::cout << ',';
                 Events events;
-                modsecurity::Transaction tx(&engine, &rules, nullptr);
+                modsecurity::Transaction tx(&engine, &rules, &events);
                 yajl_val in = YAJL_GET_ARRAY(txs)->values[ti];
+                if (!YAJL_IS_OBJECT(in)) throw std::runtime_error("transaction must be an object");
                 auto get = [&](const char *k, const char *d) { return field(in, k, d); };
+                const std::string stage_id = required_field(in, "stage_id");
                 const std::string client = get("client_ip", "127.0.0.1"), server = get("server_ip", "127.0.0.1");
-                const std::string method = get("method", "GET"), uri = get("uri", "/");
-                const std::string version = get("version", "1.1"), protocol = get("protocol", "HTTP/1.1");
-                (void)tx.processConnection(client.c_str(), 12345, server.c_str(), 80);
-                (void)tx.processURI(uri.c_str(), method.c_str(), version.c_str());
-                (void)tx.processRequestHeaders();
-                (void)tx.processRequestBody();
-                (void)tx.processResponseHeaders(200, protocol);
-                (void)tx.processResponseBody();
+                const std::string method = required_field(in, "method"), uri = required_field(in, "uri");
+                const std::string version = required_field(in, "version"), protocol = get("protocol", "HTTP/1.1");
+                const std::string request_body = body_bytes(in, "request_body");
+                const std::string response_body = body_bytes(in, "response_body");
+                auto checked = [](int rc, const char *phase) { if (rc < 0) throw std::runtime_error(std::string("reference failed phase: ") + phase); };
+                checked(tx.processConnection(client.c_str(), 12345, server.c_str(), 80), "connection");
+                checked(tx.processURI(uri.c_str(), method.c_str(), version.c_str()), "uri");
+                add_headers(tx, in, "request_headers", false);
+                checked(tx.processRequestHeaders(), "request_headers");
+                if (!request_body.empty()) checked(tx.appendRequestBody(reinterpret_cast<const unsigned char*>(request_body.data()), request_body.size()), "append_request_body");
+                checked(tx.processRequestBody(), "request_body");
+                checked(tx.processResponseHeaders(200, protocol), "response_headers");
+                add_headers(tx, in, "response_headers", true);
+                if (!response_body.empty()) checked(tx.appendResponseBody(reinterpret_cast<const unsigned char*>(response_body.data()), response_body.size()), "append_response_body");
+                checked(tx.processResponseBody(), "response_body");
                 modsecurity::ModSecurityIntervention intervention{};
                 modsecurity::intervention::reset(&intervention);
                 const bool interrupted = tx.intervention(&intervention);
-                (void)tx.processLogging();
-                std::cout << "{\"index\":" << ti << ",\"lifecycle\":[\"connection\",\"uri\",\"request_headers\",\"request_body\",\"response_headers\",\"response_body\",\"logging\"],\"intervention\":{\"present\":" << (interrupted ? "true" : "false") << ",\"status\":" << intervention.status << ",\"disruptive\":" << (intervention.disruptive ? "true" : "false") << "},\"logs\":[";
+                checked(tx.processLogging(), "logging");
+                std::cout << "{\"index\":" << ti << ",\"stage_id\":"; json_string(stage_id); std::cout << ",\"lifecycle\":[\"connection\",\"uri\",\"request_headers\",\"request_body\",\"response_headers\",\"response_body\",\"logging\"],\"intervention\":{\"present\":" << (interrupted ? "true" : "false") << ",\"status\":" << intervention.status << ",\"disruptive\":" << (intervention.disruptive ? "true" : "false") << "},\"logs\":[";
                 for (size_t i = 0; i < events.logs.size(); ++i) { if (i) std::cout << ','; json_string(events.logs[i]); }
                 std::cout << "]}";
                 modsecurity::intervention::clean(&intervention);
