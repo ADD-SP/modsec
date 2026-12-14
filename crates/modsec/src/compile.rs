@@ -267,6 +267,9 @@ pub(super) fn compile(
                     } else if action == "nolog" {
                         log = false;
                     } else if action == "msg" {
+                        if argument == Some("") {
+                            return Err(LoadError::new(line, "msg requires a non-empty value"));
+                        }
                         message = argument.map(str::to_owned);
                     } else if action == "logdata" {
                         logdata = argument.map(str::to_owned);
