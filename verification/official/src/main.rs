@@ -170,7 +170,7 @@ fn case(file: &str, n: usize, t: &Ordered, raw: &str) -> Value {
         "redirect_url",
         "parser_error",
     ];
-    let assertions=match expected {Ordered::Obj(xs)=>xs.iter().map(|(key,v)|json!({"path":format!("expected.{key}"),"expected":v.json(),"reference":{"observed":null,"assertion":"pending"},"implementation":{"observed":null,"assertion":"pending"},"scope":if supported.contains(&key.as_str()){"observable"}else{"unsupported_expected_member"},"compatibility":"pending"})).collect::<Vec<_>>(),_=>vec![]};
+    let assertions=match expected {Ordered::Obj(xs)=>xs.iter().map(|(key,v)|json!({"path":format!("expected.{key}"),"expected":v.json(),"reference":{"observed":null,"assertion":"pending"},"implementation":{"observed":null,"assertion":"pending"},"scope":if supported.contains(&key.as_str()){"observable"}else{"pending_unsupported_expected_member"},"compatibility":"pending"})).collect::<Vec<_>>(),_=>vec![]};
     let req_body = req.get("body").map(Ordered::strings).unwrap_or_default();
     let resp_body = resp.get("body").map(Ordered::strings).unwrap_or_default();
     // The official regression harness rewrites every Content-Length to the
@@ -671,7 +671,7 @@ fn ingest(case: &mut Value, side: &str, observation: &Value) -> Result<(), Strin
                 .get("scope")
                 .and_then(Value::as_str)
                 .is_some_and(|s| {
-                    s.starts_with("internal_only") || s == "unsupported_expected_member"
+                    s.starts_with("internal_only")
                 }) {
                 false
             } else if path == "output" {
@@ -688,7 +688,11 @@ fn ingest(case: &mut Value, side: &str, observation: &Value) -> Result<(), Strin
             } else {
                 value == expected
             };
-            json!({"observed":value,"assertion":if assertion.get("scope").and_then(Value::as_str).is_some_and(|s| s.starts_with("internal_only") || s == "unsupported_expected_member"){"not_applicable"}else if matches{"pass"}else{"fail"}})
+            if assertion.get("scope").and_then(Value::as_str).is_some_and(|s| s.starts_with("pending_")) {
+                json!({"observed":value,"assertion":"pending","reason":"unsupported_assertion"})
+            } else {
+                json!({"observed":value,"assertion":if assertion.get("scope").and_then(Value::as_str).is_some_and(|s| s.starts_with("internal_only")){"not_applicable"}else if matches{"pass"}else{"fail"}})
+            }
         } else {
             json!({"observed":null,"assertion":"pending","reason":"observation_missing"})
         };
@@ -821,7 +825,7 @@ mod tests {
         assert_eq!(case["ledger"]["compatibility"], "pending");
     }
     #[test]
-    fn regression_expected_assertions_are_evaluated_independently_and_unknowns_are_not_counted() {
+    fn regression_expected_assertions_remain_pending_when_unknown() {
         let raw = r#"[{"rules":[],"expected":{"http_code":403,"future_internal_field":7}}]"#;
         let mut case = convert("regression.json", raw).unwrap().remove(0);
         let observation = json!({"assertions":{"http_code":403,"future_internal_field":7}});
@@ -832,11 +836,12 @@ mod tests {
         );
         assert_eq!(
             case["ledger"]["assertions"][1]["reference"]["assertion"],
-            "not_applicable"
+            "pending"
         );
+        assert_eq!(case["ledger"]["assertions"][1]["reference"]["reason"], "unsupported_assertion");
         assert_eq!(case["ledger"]["reference"]["assertion_counts"]["pass"], 1);
         assert_eq!(
-            case["ledger"]["reference"]["assertion_counts"]["not_applicable"],
+            case["ledger"]["reference"]["assertion_counts"]["pending"],
             1
         );
         assert_eq!(case["ledger"]["implementation"]["status"], "pending");
