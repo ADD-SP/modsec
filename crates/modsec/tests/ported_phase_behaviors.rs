@@ -72,6 +72,61 @@ fn keyed_response_headers_match_only_in_response_phase_and_are_transaction_local
 }
 
 #[test]
+fn keyed_response_header_empty_duplicate_and_unrelated_values() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule RESPONSE_HEADERS:fruit \"@streq apple\" \"id:202,phase:3,deny,status:419\"\n",
+        ))
+        .unwrap();
+    let empty = [modsec::Header {
+        name: b"Fruit",
+        value: b"",
+    }];
+    let duplicates = [
+        modsec::Header {
+            name: b"Fruit",
+            value: b"pear",
+        },
+        modsec::Header {
+            name: b"fruit",
+            value: b"apple",
+        },
+    ];
+    let unrelated_request = [modsec::Header {
+        name: b"Fruit",
+        value: b"apple",
+    }];
+    let cases = [
+        (
+            Request::new("GET").with_response_headers(&empty),
+            Outcome::Continue,
+        ),
+        (
+            Request::new("GET").with_response_headers(&duplicates),
+            Outcome::Deny {
+                status: 419,
+                rule_id: 202,
+            },
+        ),
+        (
+            Request::new("GET").with_headers(&unrelated_request),
+            Outcome::Continue,
+        ),
+        (
+            Request::new("GET").with_response_headers(&[]),
+            Outcome::Continue,
+        ),
+    ];
+    for (request, expected) in cases {
+        let mut tx = rules.transaction(request);
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        assert_eq!(tx.process_response_headers().unwrap(), expected);
+        assert_eq!(tx.process_response_headers().unwrap(), Outcome::Continue);
+    }
+}
+
+#[test]
 fn unsupported_phase_is_rejected() {
     assert!(
         Engine
