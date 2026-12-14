@@ -79,7 +79,8 @@ pub(super) fn compile(
     let mut mode = None;
     let mut rules = Vec::new();
     let mut ids = std::collections::HashSet::new();
-    let mut phase1_default: Option<crate::defaults::DefaultAction> = None;
+    let mut phase_defaults: [Option<crate::defaults::DefaultAction>; 5] =
+        std::array::from_fn(|_| None);
     let mut component_signatures = Vec::new();
     for statement in statements {
         match statement {
@@ -89,15 +90,23 @@ pub(super) fn compile(
             Statement::DefaultAction { body, line } => {
                 let default = crate::defaults::lower(&body)
                     .map_err(|e| LoadError::new(line, e.to_string()))?;
-                if default.phase != crate::defaults::Phase::RequestHeaders
-                    || !default.transformations.is_empty()
-                {
+                if !default.transformations.is_empty() {
                     return Err(LoadError::new(
                         line,
-                        "only phase-1 defaults without transformations are supported",
+                        "default-action transformations are not supported",
                     ));
                 }
-                phase1_default = Some(default);
+                let phase_index = default.phase as usize - 1;
+                if phase_defaults[phase_index].is_some() {
+                    return Err(LoadError::new(
+                        line,
+                        format!(
+                            "SecDefaultAction can only be placed once per phase; phase {} was informed already",
+                            phase_index + 1
+                        ),
+                    ));
+                }
+                phase_defaults[phase_index] = Some(default);
             }
             Statement::Marker { name, line } => {
                 if name.is_empty() || name.chars().any(char::is_whitespace) {
@@ -272,8 +281,16 @@ pub(super) fn compile(
                 line,
                 source_path,
             } => {
-                let inherited = phase1_default
-                    .as_ref()
+                let requested_phase = crate::action_list::parse(&actions)
+                    .ok()
+                    .and_then(|items| items.into_iter().find(|a| a.name == "phase"))
+                    .and_then(|a| a.argument)
+                    .and_then(|v| v.trim_matches(['\'', '"']).parse::<usize>().ok())
+                    .filter(|p| (1..=5).contains(p));
+                let inherited_default = requested_phase
+                    .and_then(|phase| phase_defaults[phase - 1].as_ref())
+                    .or_else(|| phase_defaults[0].as_ref());
+                let inherited = inherited_default
                     .map(|d| {
                         crate::defaults::inherit(d, actions.trim_matches('"'))
                             .map_err(|e| LoadError::new(line, e.to_string()))
@@ -551,7 +568,7 @@ pub(super) fn compile(
                 }
                 let id = id.ok_or_else(|| LoadError::new(line, "missing id"))?;
                 let phase = phase
-                    .or_else(|| phase1_default.as_ref().map(|d| d.phase as u8))
+                    .or_else(|| phase_defaults[0].as_ref().map(|d| d.phase as u8))
                     .ok_or_else(|| LoadError::new(line, "missing phase"))?;
                 // SecDefaultAction's disruptive action is consumed by an
                 // explicit rule-level block; it is not an implicit action
