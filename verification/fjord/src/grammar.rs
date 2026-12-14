@@ -110,13 +110,13 @@ pub fn classify_alternative(ordinal: usize) -> Option<AlternativeClass> {
         "run_time_string" => rhs.contains("MACRO"),
         "input"
         | "line"
-        | "expression"
         | "variables"
         | "variables_may_be_quoted"
         | "variables_pre_process"
         | "actions"
         | "actions_may_quoted"
         | "setvar_action" => true,
+        "expression" => expression_witness(rhs),
         _ => false,
     };
     if witnessed {
@@ -126,6 +126,26 @@ pub fn classify_alternative(ordinal: usize) -> Option<AlternativeClass> {
     } else {
         Some(AlternativeClass::Unsupported)
     }
+}
+
+/// Keep expression-alternative accounting honest: only source alternatives
+/// whose terminal family has an explicit local rendering are considered
+/// witnessed. Unknown directives are not counted via a generic SecRule fallback.
+fn expression_witness(rhs: &str) -> bool {
+    [
+        "CONFIG_DIR_SEC_ACTION",
+        "DIRECTIVE_SECRULESCRIPT",
+        "DIRECTIVE",
+        "CONFIG_DIR_SEC_DEFAULT_ACTION",
+        "CONFIG_DIR_SEC_MARKER",
+        "CONFIG_DIR_RULE_ENG",
+        "CONFIG_DIR_REQ_BODY",
+        "CONFIG_DIR_RES_BODY",
+        "CONFIG_",
+        "audit_log",
+    ]
+    .iter()
+    .any(|token| rhs.contains(token))
 }
 
 /// Derive a case only when the selected alternative has a concrete witness.
