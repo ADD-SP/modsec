@@ -32,3 +32,21 @@ runner 的结果：独立的 `test/unit_tests` 必须在
 1 个 `validateByteRange` 差异仍只是原生 fixture 回放的逐行观测；其上游 harness
 状态在本次工作中未确认。不得据此推断更广泛的上游一致性。可用上述命令复现
 完整输出。
+
+## 逐行差异对照
+
+完整回放输出应重定向到文件，并从 JSONL 中筛选非 `pass` 行，避免终端截断（运行器本身仍成功退出）：
+
+```sh
+python3 verification/unit-inventory/run_reference.py > /tmp/reference.jsonl
+python3 - <<'PY'
+import json
+for line in open('/tmp/reference.jsonl'):
+    try: row = json.loads(line)
+    except json.JSONDecodeError: continue
+    if row.get('status') != 'pass':
+        print(row['source'], row['ordinal'], row.get('actual'))
+PY
+```
+
+14 条回放差异为 `phpArgsNames.json` ordinal 2–12（11 条）、`cssDecode.json` ordinal 3、`escapeSeqDecode.json` ordinal 5，以及 `validateByteRange.json` ordinal 3。从 `/opt/modsecurity-3.0.17/test` 运行原始 harness 得到的 11 个失败全部来自 `phpArgsNames.json`，其 fixture ordinal 集合恰为 2–12，与这 11 条回放记录完全相同。因此这 11 条 PHP 名称差异不是回放器额外引入的偏差。其余三条是回放与 fixture 预期不一致，未包含在 harness 的 11 个失败内。原生回放实际值、fixture 预期及原 harness 输出分别保留；未修改 fixture 或预期。此对照不支持修改运行器：PHP 名称行与上游 harness 失败集合一致；其余三条为原生结果与 fixture 预期的观测差异，不应通过替换预期“修复”。

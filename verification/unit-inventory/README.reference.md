@@ -86,3 +86,21 @@ this task, and the test totals are not a direct case-by-case comparison. The
 remain per-row observations from the native fixture replay; their upstream
 harness status is not established here. No conclusion about broader upstream
 agreement follows. Full stdout/stderr can be reproduced with the command above.
+
+## Row-level mismatch comparison
+
+For a complete, untruncated replay report, redirect stdout to a file and filter JSONL rows whose status is not `pass` (the runner itself exits successfully):
+
+```sh
+python3 verification/unit-inventory/run_reference.py > /tmp/reference.jsonl
+python3 - <<'PY'
+import json
+for line in open('/tmp/reference.jsonl'):
+    try: row = json.loads(line)
+    except json.JSONDecodeError: continue
+    if row.get('status') != 'pass':
+        print(row['source'], row['ordinal'], row.get('actual'))
+PY
+```
+
+The 14 replay mismatches consist of `phpArgsNames.json` ordinals 2–12 (11 rows), `cssDecode.json` ordinal 3, `escapeSeqDecode.json` ordinal 5, and `validateByteRange.json` ordinal 3. Running the original harness from `/opt/modsecurity-3.0.17/test` yields 11 failures, all in `phpArgsNames.json`; their set of fixture ordinals is exactly 2–12, matching those 11 replay rows. Thus the 11 PHP-name mismatches are not additional deviations introduced by replay. The remaining three rows are replay-vs-fixture disagreements not represented among the harness's 11 failures. The native replay actual values, fixture expectations, and original harness output are preserved separately; no fixture or expectation is modified. No runner correction is justified by this comparison: the runner's 11 PHP-name observations agree with the upstream harness failure set, while the other three are observed native-vs-fixture differences and must not be “fixed” by substituting expectations.
