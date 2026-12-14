@@ -99,7 +99,8 @@ def main():
                             "observation": observation, "expected": case.get("expected"), "assertions": "not_evaluated",
                             "fixture_rule_strings_utf8_hex": [hx(rule) for rule in case["rules"]],
                             "phase1_request": {"method": case["request"]["method"], "uri": case["request"]["uri"], "headers": case["request"]["headers"]},
-                            "source_to_engine_rule_conversion": "fixture JSON rule string array decoded, then newline joined by adapter; not literal source bytes"}
+                            "source_to_engine_rule_conversion": "fixture JSON rule string array decoded, then newline joined by adapter; matches upstream regression_test.cc update_rules_from_yajl_node semantics, but is not literal JSON/source bytes",
+                            "field_disposition": {"rules": "decoded fixture strings; upstream-equivalent concatenation; source byte identity unavailable", "config": "unavailable; upstream separately loads SecDebugLogLevel 9, intentionally not fabricated", "request.method": "supplied", "request.uri": "supplied", "request.headers": "supplied", "request.body": "not supplied to phase-1 adapter", "response": "not supplied", "client_server_metadata": "not supplied", "expected": "retained; not evaluated", "later_phases": "not evaluated"}}
                     totals["replayed"] += 1
             totals["cases"] += 1
             print(json.dumps(item, sort_keys=True, ensure_ascii=False))
