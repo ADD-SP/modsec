@@ -11,6 +11,14 @@ engine_rule_source = MODULE.engine_rule_source
 
 
 class RustBatchFrameTests(unittest.TestCase):
+    def test_field_dispositions_preserve_unavailable_and_unsupported_input(self):
+        case = {"rules": ["exact"], "request": {"body": "opaque"}, "expected": {"http_code": 200}}
+        fields = MODULE.fixture_field_dispositions(case)
+        self.assertEqual(fields["rules"], "supplied_and_preserved_in_original_record")
+        self.assertEqual(fields["request.body"], "supplied_but_not_consumed")
+        self.assertEqual(fields["request.method"], "not_supplied")
+        self.assertEqual(fields["expected"], "retained; assertions not evaluated")
+
     def test_multiline_rules_are_individually_exact_utf8_fields(self):
         case = {"rules": ["SecRuleEngine On", 'SecRule X "@streq café" "id:1,phase:1,pass"'],
                 "request": {"method": "GET", "uri": "/", "headers": {}}}

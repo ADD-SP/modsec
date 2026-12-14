@@ -81,6 +81,23 @@ def assertion_dispositions(expected):
             for key, value in expected.items()}
 
 
+def fixture_field_dispositions(case):
+    """Describe presence/handling even when a case cannot be framed or replayed."""
+    if not isinstance(case, dict):
+        return {"record": "not_an_object; original source bytes retained"}
+    result = {}
+    for field in ("rules", "config", "request", "response", "expected", "client", "server"):
+        result[field] = "supplied_and_preserved_in_original_record" if field in case else "not_supplied"
+    request = case.get("request")
+    for field in ("method", "uri", "headers", "body"):
+        result[f"request.{field}"] = (
+            "supplied_to_phase1_adapter" if isinstance(request, dict) and field in request and field != "body"
+            else "supplied_but_not_consumed" if isinstance(request, dict) and field in request
+            else "not_supplied")
+    result["expected"] = "retained; assertions not evaluated"
+    return result
+
+
 def frame(case):
     if not isinstance(case, dict):
         raise ValueError("case_not_object")
@@ -178,7 +195,7 @@ def main():
             try:
                 wire = frame(case)
             except (ValueError, TypeError) as e:
-                item = {"source": source_id, "source_file_sha256": hashlib.sha256(raw).hexdigest(), "source_record_byte_range": [raw_start, raw_end], "source_record_utf8_hex": raw_record.hex(), "upstream_per_case_config_utf8_hex": hx(UPSTREAM_PER_CASE_CONFIG), "rust_config_applied": False, "disposition": "unsupported_input", "reason": str(e), "expected": case.get("expected") if isinstance(case, dict) else None, "assertions": assertion_dispositions(case.get("expected") if isinstance(case, dict) else None)}
+                item = {"source": source_id, "source_file_sha256": hashlib.sha256(raw).hexdigest(), "source_record_byte_range": [raw_start, raw_end], "source_record_utf8_hex": raw_record.hex(), "upstream_per_case_config_utf8_hex": hx(UPSTREAM_PER_CASE_CONFIG), "rust_config_applied": False, "disposition": "unsupported_input", "reason": str(e), "expected": case.get("expected") if isinstance(case, dict) else None, "assertions": assertion_dispositions(case.get("expected") if isinstance(case, dict) else None), "field_disposition": fixture_field_dispositions(case)}
                 totals["unsupported"] += 1
             else:
                 line = ""
@@ -204,7 +221,7 @@ def main():
                         bridge_failed = True
                 if bridge_error or not line.startswith(("observed\t", "error\t")):
                     item = {"source": source_id, "source_file_sha256": hashlib.sha256(raw).hexdigest(), "source_record_byte_range": [raw_start, raw_end], "source_record_utf8_hex": raw_record.hex(), "upstream_per_case_config_utf8_hex": hx(UPSTREAM_PER_CASE_CONFIG), "rust_config_applied": False, "disposition": "adapter_error",
-                            "stdout": line, "reason": bridge_error, "expected": case.get("expected"), "assertions": "not_evaluated"}
+                            "stdout": line, "reason": bridge_error, "expected": case.get("expected"), "assertions": "not_evaluated", "field_disposition": fixture_field_dispositions(case)}
                     totals["errors"] += 1
                 else:
                     status, _, observation = line.partition("\t")
