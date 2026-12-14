@@ -251,7 +251,13 @@ enum RuleAction {
     RemoveByTag {
         tag: String,
     },
+    /// Exclude later rules by identifier, inclusive ranges supported.
+    RemoveById {
+        ids: Vec<u32>,
+        ranges: Vec<(u32, u32)>,
+    },
 }
+pub(crate) type RuleIdRemoval = (Vec<u32>, Vec<(u32, u32)>);
 
 /// One immutable executable rule, retaining metadata and ordered semantics.
 #[derive(Debug, Clone)]
@@ -316,6 +322,7 @@ impl RuleSet {
             state: state::TransactionState::default(),
             messages: Vec::new(),
             removed_rule_tags: Vec::new(),
+            removed_rule_ids: Vec::new(),
             collections: self.collections.clone(),
         }
     }
@@ -498,6 +505,7 @@ pub struct Transaction<'s, 'r> {
     messages: Vec<RuleMessage>,
     /// Transaction-local dynamic rule exclusions, in action order.
     removed_rule_tags: Vec<String>,
+    removed_rule_ids: Vec<RuleIdRemoval>,
     collections: collections::CollectionStore,
 }
 /// A rule-associated message recorded by one transaction.
@@ -641,6 +649,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             &self.request,
             &mut self.state,
             &mut self.removed_rule_tags,
+            &mut self.removed_rule_ids,
             &mut self.ip_collection_key,
             &self.collections,
         );
@@ -675,7 +684,7 @@ mod persistent_collection_integration_tests {
 
     #[test]
     fn ip_setvar_mutates_shared_store_and_isolates_keys() {
-        let rules = Engine.load("SecRuleEngine On\nSecAction \"id:900002,phase:1,initcol:ip=192.0.2.7,setvar:IP.count=1,pass,nolog\"\n").unwrap();
+        let rules = Engine.load("SecRuleEngine On\nSecAction \"id:900002,phase:1,initcol:ip=192.0.2.7,pass,nolog\"\nSecAction \"id:900003,phase:1,setvar:IP.count=1,pass,nolog\"\n").unwrap();
         let mut first = rules.transaction(Request::new("GET"));
         first.process_request_headers().unwrap();
         assert_eq!(
@@ -695,11 +704,110 @@ mod persistent_collection_integration_tests {
     }
 
     #[test]
+    fn same_rule_initcol_is_not_visible_to_setvar_until_the_next_rule() {
+        let rules = Engine.load(
+            "SecRuleEngine On\nSecAction \"id:900004,phase:1,initcol:ip=192.0.2.7,setvar:IP.count=1,pass,nolog\"\nSecRule IP:count \"@streq 1\" \"id:900005,phase:1,deny,status:403\"\n",
+        ).unwrap();
+        let mut transaction = rules.transaction(Request::new("GET"));
+        assert_eq!(
+            transaction.process_request_headers().unwrap(),
+            super::Outcome::Continue
+        );
+        assert_eq!(
+            rules
+                .collections()
+                .get(Collection::Ip, "192.0.2.7:count")
+                .unwrap(),
+            None
+        );
+    }
+
+    #[test]
+    fn later_initcol_does_not_discard_ip_write_to_previously_active_key() {
+        let rules = Engine.load(
+            "SecRuleEngine On\nSecAction \"id:900031,phase:1,initcol:ip=192.0.2.7,pass,nolog\"\nSecAction \"id:900032,phase:1,initcol:ip=192.0.2.8,setvar:IP.count=1,pass,nolog\"\nSecAction \"id:900033,phase:1,initcol:ip=192.0.2.7,pass,nolog\"\nSecRule IP:count \"@streq 1\" \"id:900034,phase:1,deny,status:419\"\n",
+        )
+        .unwrap();
+        let mut transaction = rules.transaction(Request::new("GET"));
+        assert_eq!(
+            transaction.process_request_headers().unwrap(),
+            super::Outcome::Deny {
+                status: 419,
+                rule_id: 900034
+            }
+        );
+        assert_eq!(
+            rules
+                .collections()
+                .get(Collection::Ip, "192.0.2.7:count")
+                .unwrap(),
+            Some(b"1".to_vec())
+        );
+        assert_eq!(
+            rules
+                .collections()
+                .get(Collection::Ip, "192.0.2.8:count")
+                .unwrap(),
+            None
+        );
+    }
+
+    #[test]
+    fn ip_setvar_expands_match_and_request_context_but_preserves_literals() {
+        let rules = Engine.load(
+            r#"SecRuleEngine On
+SecAction "id:900041,phase:1,initcol:ip=192.0.2.41,pass,nolog"
+SecRule REQUEST_METHOD "@streq POST" "id:900042,phase:1,pass,setvar:IP.match=%{MATCHED_VAR},setvar:IP.method=%{REQUEST_METHOD},setvar:IP.literal=literal-value"
+"#,
+        ).unwrap();
+        let mut tx = rules.transaction(Request::new("POST"));
+        assert_eq!(
+            tx.process_request_headers().unwrap(),
+            super::Outcome::Continue
+        );
+        let store = rules.collections();
+        assert_eq!(
+            store.get(Collection::Ip, "192.0.2.41:match").unwrap(),
+            Some(b"POST".to_vec())
+        );
+        assert_eq!(
+            store.get(Collection::Ip, "192.0.2.41:method").unwrap(),
+            Some(b"POST".to_vec())
+        );
+        assert_eq!(
+            store.get(Collection::Ip, "192.0.2.41:literal").unwrap(),
+            Some(b"literal-value".to_vec())
+        );
+    }
+
+    #[test]
+    fn ip_setvar_missing_match_context_is_an_error_not_a_literal_or_empty_value() {
+        let rules = Engine
+            .load(
+                r#"SecRuleEngine On
+SecAction "id:900043,phase:1,initcol:ip=192.0.2.43,pass,nolog"
+SecAction "id:900044,phase:1,setvar:IP.value=%{MATCHED_VAR},pass,nolog"
+"#,
+            )
+            .unwrap();
+        let mut tx = rules.transaction(Request::new("GET"));
+        assert!(tx.process_request_headers().is_err());
+        assert_eq!(
+            rules
+                .collections()
+                .get(Collection::Ip, "192.0.2.43:value")
+                .unwrap(),
+            None
+        );
+    }
+
+    #[test]
     fn engine_ip_selector_reads_shared_value_across_transactions() {
         let rules = Engine
             .load(
                 r#"SecRuleEngine On
-SecAction "id:900010,phase:1,initcol:ip=192.0.2.7,setvar:IP.count=1,pass,nolog"
+SecAction "id:900010,phase:1,initcol:ip=192.0.2.7,pass,nolog"
+SecAction "id:900013,phase:1,setvar:IP.count=1,pass,nolog"
 SecRule IP:count "@streq 1" "id:900011,phase:1,deny,status:403"
 "#,
             )
@@ -740,7 +848,8 @@ SecRule IP:count "@streq 1" "id:900012,phase:1,deny,status:403"
         let rules = Engine
             .load(
                 r#"SecRuleEngine On
-SecAction "id:900020,phase:1,initcol:ip=192.0.2.9,setvar:IP.name=alpha,pass,nolog"
+SecAction "id:900020,phase:1,initcol:ip=192.0.2.9,pass,nolog"
+SecAction "id:900023,phase:1,setvar:IP.name=alpha,pass,nolog"
 SecRule IP:name "@rx ^alpha$" "id:900021,phase:1,deny,status:403"
 SecRule IP:name "!@rx ^beta$" "id:900022,phase:1,deny,status:418"
 "#,

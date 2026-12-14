@@ -144,6 +144,70 @@ fn ipmatch_compiles_and_executes_request_tx_negative_and_cidr_rules() {
 }
 
 #[test]
+fn ipmatch_named_header_selector_uses_compiled_matcher_for_each_value() {
+    let source = concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_HEADERS:X-Synthetic-Address \"@ipMatch 192.0.2.0/24\" \"id:901,phase:1,deny\"\n",
+    );
+    let rules = Engine.load(source).expect("header ipMatch loads");
+    for value in [b"192.0.2.44".as_slice(), b"192.0.2.45"] {
+        let headers = [Header {
+            name: b"X-Synthetic-Address",
+            value,
+        }];
+        assert_eq!(
+            rules
+                .transaction(Request::new("GET").with_headers(&headers))
+                .process_request_headers()
+                .unwrap(),
+            Outcome::Deny {
+                status: 403,
+                rule_id: 901
+            }
+        );
+    }
+    let miss = [Header {
+        name: b"X-Synthetic-Address",
+        value: b"198.51.100.8",
+    }];
+    assert_eq!(
+        rules
+            .transaction(Request::new("GET").with_headers(&miss))
+            .process_request_headers()
+            .unwrap(),
+        Outcome::Continue
+    );
+    assert_eq!(
+        rules
+            .transaction(Request::new("GET"))
+            .process_request_headers()
+            .unwrap(),
+        Outcome::Continue
+    );
+    let multi = [
+        Header {
+            name: b"X-Synthetic-Address",
+            value: b"198.51.100.8",
+        },
+        Header {
+            name: b"X-Synthetic-Address",
+            value: b"192.0.2.45",
+        },
+    ];
+    assert_eq!(
+        rules
+            .transaction(Request::new("GET").with_headers(&multi))
+            .process_request_headers()
+            .unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 901
+        }
+    );
+    assert!(Engine.load("SecRuleEngine On\nSecRule REQUEST_HEADERS:X-Synthetic-Address \"@ipMatch 192.0.2.256\" \"id:902,phase:1,deny\"\n").is_err());
+}
+
+#[test]
 fn uri_query_and_cookie_selectors_execute_via_engine() {
     let headers = [Header {
         name: b"Cookie",
@@ -187,6 +251,74 @@ fn uri_query_and_cookie_selectors_execute_via_engine() {
             .load("SecRuleEngine On\nSecRule ARGS: \"@streq x\" \"id:6,phase:1,deny\"\n")
             .is_err()
     );
+}
+
+#[test]
+fn request_uri_is_decoded_and_retains_query_while_raw_is_borrowed() {
+    type UriCase<'a> = (&'a [u8], &'a [u8], &'a [u8], &'a [u8]);
+    let cases: &[UriCase<'_>] = &[
+        (
+            b"/raw/%2f?x=1+2",
+            b"/raw//?x=1+2",
+            b"x=1+2",
+            b"/raw/%2f?x=1+2",
+        ),
+        (b"/Case?Q=Yes", b"/Case?Q=Yes", b"Q=Yes", b"/Case?Q=Yes"),
+        (b"/no-query", b"/no-query", b"", b"/no-query"),
+        (b"?", b"?", b"", b"?"),
+        (b"/p?x=%2f+z", b"/p?x=/+z", b"x=%2f+z", b"/p?x=%2f+z"),
+    ];
+    for &(raw, decoded, query, raw_target) in cases {
+        assert_eq!(
+            Request::with_uri(b"GET", raw).uri(),
+            raw,
+            "request input remains borrowed and unchanged"
+        );
+        assert_eq!(
+            run(
+                &format!(
+                    r#"SecRule REQUEST_URI "@streq {}" "id:31,phase:1,deny""#,
+                    String::from_utf8_lossy(decoded)
+                ),
+                Request::with_uri(b"GET", raw),
+            ),
+            Outcome::Deny {
+                status: 403,
+                rule_id: 31
+            },
+            "REQUEST_URI decoding/query for {raw:?}"
+        );
+        assert_eq!(
+            run(
+                &format!(
+                    r#"SecRule REQUEST_URI_RAW "@streq {}" "id:32,phase:1,deny""#,
+                    String::from_utf8_lossy(raw_target)
+                ),
+                Request::with_uri(b"GET", raw),
+            ),
+            Outcome::Deny {
+                status: 403,
+                rule_id: 32
+            },
+            "REQUEST_URI_RAW retains {raw:?}"
+        );
+        if raw.contains(&b'?') {
+            assert_eq!(
+                run(
+                    &format!(
+                        r#"SecRule QUERY_STRING "@streq {}" "id:33,phase:1,deny""#,
+                        String::from_utf8_lossy(query)
+                    ),
+                    Request::with_uri(b"GET", raw),
+                ),
+                Outcome::Deny {
+                    status: 403,
+                    rule_id: 33
+                },
+                "query bytes for {raw:?}"
+            );
+        }
+    }
 }
 
 #[test]
