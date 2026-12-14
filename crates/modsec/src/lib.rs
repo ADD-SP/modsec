@@ -8,6 +8,19 @@ use std::{error::Error, fmt};
 
 pub mod lexer;
 
+peg::parser! {
+    grammar sec_lang<'tok, 'src>() for [&'tok lexer::Lexeme<'src>] {
+        rule is(t: lexer::Token) = [l if l.token == t]
+        rule word() -> &'src str = [l if l.token == lexer::Token::Word] { l.text }
+        rule number() -> &'src str = [l if l.token == lexer::Token::Number] { l.text }
+        rule quoted() -> &'src str = [l if l.token == lexer::Token::Quoted] { l.text }
+        rule eol() = is(lexer::Token::Newline)*
+        pub rule engine() = is(lexer::Token::SecRuleEngine) is(lexer::Token::Word) eol()
+        pub rule rule_line() -> (&'src str, &'src str, &'src str) =
+            is(lexer::Token::SecRule) v:word() op:quoted() actions:quoted() eol() { (v, op, actions) }
+    }
+}
+
 /// Errors returned while loading the currently supported SecLang subset.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct LoadError {
@@ -92,26 +105,31 @@ pub struct Engine;
 impl Engine {
     /// Load supported directives; any unknown directive or option is an error.
     pub fn load(&self, source: &str) -> Result<RuleSet, LoadError> {
+        let tokens = lexer::lex(source).map_err(|e| LoadError::new(
+            source[..e.span.start].bytes().filter(|b| *b == b'\n').count() + 1,
+            "invalid token",
+        ))?;
         let mut enabled = false;
         let mut rules = Vec::new();
-        for (index, raw) in source.lines().enumerate() {
-            let line = index + 1;
-            let text = raw.trim();
-            if text.is_empty() || text.starts_with('#') {
-                continue;
-            }
-            if text == "SecRuleEngine On" {
+        let mut start = 0;
+        for end in 0..=tokens.len() {
+            if end != tokens.len() && tokens[end].token != lexer::Token::Newline { continue; }
+            let line_tokens = &tokens[start..end];
+            let line = line_tokens.first().map_or(1, |t| source[..t.span.start].bytes().filter(|b| *b == b'\n').count() + 1);
+            start = end + 1;
+            if line_tokens.is_empty() { continue; }
+            let borrowed: Vec<_> = line_tokens.iter().collect();
+            if sec_lang::engine(&borrowed).is_ok() {
+                if line_tokens.get(1).map(|t| t.text) != Some("On") { return Err(LoadError::new(line, "only `SecRuleEngine On` is supported")); }
                 enabled = true;
                 continue;
             }
-            if text.starts_with("SecRuleEngine ") {
-                return Err(LoadError::new(line, "only `SecRuleEngine On` is supported"));
-            }
-            if !text.starts_with("SecRule ") {
-                return Err(LoadError::new(line, "unsupported directive"));
-            }
-            let rule = parse_rule(text, line)?;
-            rules.push(rule);
+            let (variable, operator, actions) = sec_lang::rule_line(&borrowed).map_err(|_| LoadError::new(line, "invalid or unsupported directive syntax"))?;
+            if variable != "REQUEST_METHOD" { return Err(LoadError::new(line, "unsupported variable")); }
+            let operator = operator.strip_prefix('"').and_then(|s| s.strip_suffix('"')).ok_or_else(|| LoadError::new(line, "invalid operator"))?;
+            let method = operator.strip_prefix("@streq ").ok_or_else(|| LoadError::new(line, "unsupported operator"))?;
+            let actions = actions.strip_prefix('"').and_then(|s| s.strip_suffix('"')).ok_or_else(|| LoadError::new(line, "invalid actions"))?;
+            rules.push(parse_actions(method, actions, line)?);
         }
         if !enabled {
             return Err(LoadError::new(1, "missing `SecRuleEngine On`"));
@@ -119,33 +137,7 @@ impl Engine {
         Ok(RuleSet { enabled, rules })
     }
 }
-fn parse_rule(text: &str, line: usize) -> Result<Rule, LoadError> {
-    let rest = text
-        .strip_prefix("SecRule ")
-        .ok_or_else(|| LoadError::new(line, "invalid rule"))?;
-    let (variable, rest) = rest
-        .split_once(' ')
-        .ok_or_else(|| LoadError::new(line, "expected variable"))?;
-    if variable != "REQUEST_METHOD" {
-        return Err(LoadError::new(line, "unsupported variable"));
-    }
-    let rest = rest.trim_start();
-    if !rest.starts_with('"') {
-        return Err(LoadError::new(line, "expected quoted operator"));
-    }
-    let end = rest[1..]
-        .find('"')
-        .map(|n| n + 1)
-        .ok_or_else(|| LoadError::new(line, "unterminated operator"))?;
-    let operator = &rest[1..end];
-    let method = operator
-        .strip_prefix("@streq ")
-        .ok_or_else(|| LoadError::new(line, "unsupported operator"))?;
-    let actions = rest[end + 1..].trim();
-    let actions = actions
-        .strip_prefix('"')
-        .and_then(|s| s.strip_suffix('"'))
-        .ok_or_else(|| LoadError::new(line, "expected quoted actions"))?;
+fn parse_actions(method: &str, actions: &str, line: usize) -> Result<Rule, LoadError> {
     let mut id = None;
     let mut deny = false;
     let mut status = None;
