@@ -181,7 +181,29 @@ fn parse_audit_json(raw: &str) -> Result<Value, serde_json::Error> {
         return Ok(Value::Object(sections));
     }
     let start = raw.find('{').unwrap_or(0);
-    serde_json::from_str(&raw[start..])
+    let parsed: Value = serde_json::from_str(&raw[start..])?;
+    Ok(audit_json_sections(parsed.clone()).unwrap_or_else(|| normalize_audit_record(parsed)))
+}
+
+fn audit_json_sections(value: Value) -> Option<Value> {
+    let tx = value.get("transaction")?;
+    let request = tx.get("request")?;
+    let response = tx.get("response")?;
+    let method = request.get("method").and_then(Value::as_str).unwrap_or("");
+    let uri = request.get("uri").and_then(Value::as_str).unwrap_or("");
+    let version = request.get("http_version").and_then(Value::as_str).unwrap_or("");
+    let protocol = response.get("protocol").and_then(Value::as_str).unwrap_or("HTTP/1.1");
+    let status = response.get("http_code").map_or("".into(), Value::to_string);
+    let messages = tx.get("messages").and_then(Value::as_array).cloned().unwrap_or_default();
+    let headers = messages.iter().map(|m| {
+        let msg = m.get("message").and_then(Value::as_str).unwrap_or("").replace("\\\"", "\"");
+        let details = m.get("details").cloned().unwrap_or(Value::Null);
+        let id = details.get("ruleId").and_then(Value::as_str).unwrap_or("");
+        let severity = details.get("severity").and_then(Value::as_str).unwrap_or("0");
+        format!("{msg} [id \"{id}\"] [status \"{severity}\"]")
+    }).collect::<Vec<_>>().join("\n");
+    Some(json!({"A":"   0  0", "B":format!("{method} {uri} HTTP/{version}"),
+        "F":format!("{protocol} {status}"), "H":headers, "Z":""}))
 }
 
 fn parse_audit_sections(raw: &str) -> serde_json::Map<String, Value> {
