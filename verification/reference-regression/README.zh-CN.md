@@ -15,3 +15,31 @@ python3 verification/reference-regression/run_batch.py /opt/modsecurity-3.0.17/t
 采用 PCRE2 重跑原始 780 条本地夹具，结果为 661 条已观测、119 条失败、0 条未处理。失败包括 43 条调试日志谓词不匹配、59 条错误/服务器日志谓词不匹配、9 条解析错误谓词不匹配及 8 条 HTTP 断言不匹配。15 条已观测记录仍有不可观测的非 HTTP 证据；26 条解析错误谓词匹配。原始 JSONL artifact `07a99dc7-1ffd-47c7-a9dd-4a67492e07c1`，SHA-256 `c5606a31da11e4659ce07c5289f5f63d14e16de07e030ecd7948a9471a95cf32`。这些统计并非通过率或兼容性证明。审计日志仍不可观测。
 
 历史 664/116 结果已被此回放取代，不应作为当前证据。此适配器只在隔离的官方/合成本地夹具上执行，不访问在线目标；须分别报告原生规则拒绝、实际谓词不匹配、格式错误和缺失证据。
+# Rust 公共 API 回放（增量）
+
+`rust-replay` 是独立的逐行适配器，通过生产 `modsec` 公共 API 执行。
+其十六进制帧 stdin 每行表示一个独立用例；每行输出对应的加载/phase-1
+结果，保持输入顺序，并避免事务状态泄漏。使用
+`cargo build --locked --manifest-path verification/reference-regression/rust-replay/Cargo.toml`
+构建，并使用 `cargo test --locked --manifest-path
+verification/reference-regression/rust-replay/Cargo.toml` 运行现有控制用例。
+
+本增量仅为传输和 API 冒烟工具，不是完整 CRS 回放。它尚未声称支持夹具
+中的规则/配置或断言。原回归清单仍由 `run_batch.py` 单独处理；不得把不支持
+或不可用的输入视为通过。
+
+### Rust 公共 Engine 批量回放
+
+运行 `python3 verification/reference-regression/run_rust_batch.py /opt/modsecurity-3.0.17/test/test-cases/regression`，通过独立 Rust 适配器回放未修改的本地 JSON 回归记录。每条结果保留源路径/索引及完整原始记录（`original_record`）。Rust 加载拒绝与各阶段观测分别报告，均不等同于与原生实现断言兼容。请求/响应正文和 fixture 预期被保留，但适配器尚未消费这些字段。本工具不宣称完整 fixture 语义覆盖。
+
+
+### Rust 适配器的回放忠实度与范围
+
+v3.0.17 上游 JSON 回归运行器位于 `test/regression/regression.cc` 和 `regression_test.cc`。它解析 `rules` 字符串数组，将每个条目及 LF 拼接为 SecLang 源码（`update_rules_from_yajl_node`）；每项测试加载规则前还加载 `SecDebugLogLevel 9`，并按 enabled/resource 条件跳过测试。随后通过事务阶段传入客户端/服务器连接元数据、URI/方法/版本、请求头/正文和响应输入。Rust 适配器保存完整原始 JSON 文件 SHA-256、每条记录在文件中的 UTF-8 字节范围及原始 JSON 编码字节；另保存解码规则条目及 `Engine::load` 收到的精确 UTF-8 字节（条目后跟 LF）。原始 JSON 字节不是 SecLang 源码，二者明确区分。上游配置源 `SecDebugLogLevel 9\n` 也逐例记录，但**没有**传给 Rust 引擎；适配器不声称复现它、enabled/resource 跳过逻辑或其他夹具配置。随后仅执行有限的方法/URI/请求头请求，不会虚构缺少的设置。
+
+成功的 Rust 观测标记为 `phase1_only_incomplete`；预期断言逐项保留并标记为 `not_evaluated`。实际观测以结构化字段区分 acceptance、rejection 和 diagnostic；frame 错误、规则加载拒绝、阶段执行错误采用不同协议标签，不混为规则拒绝。未修改本地清单的 780 条记录最终处置为：139 条 `phase1_only_incomplete`（134 条接受阶段观测、5 条拒绝阶段观测）、639 条 `rust_rejected` 加载拒绝、2 条 `adapter_error` 阶段执行错误；因此 `replayed: 778`、`errors: 2`、`unsupported: 0`。两条错误均为 `request_headers:invalid TX variable name SESSION.score`，不会计为成功回放。汇总现包含最终处置直方图。没有 fixture 断言被评估。不支持的请求/规则形状标记 `unsupported_input`。这只是记录回放覆盖，不是语义断言覆盖。正文、连接元数据、enabled/version/resource 门控、响应输入、运行器的 `SecDebugLogLevel 9` 设置及非 phase-1 断言仍不可用。
+
+每个预期断言均单独输出 `disposition`、显式 `mapping`（当前为 `null`），以及原始 JSON 预期和现有 Rust 公共观测的来源说明。不会因断言名称与阶段结果相似就暗中建立映射。非对象形式的预期标记为 `not_comparable`。此处记录的是映射缺口，不是断言通过/失败结果。
+# 断言比较边界
+
+当前仅支持一种有限的可观察映射：只有 Rust 公共 API 报告 `Outcome::Deny { status, .. }` 时，才将夹具的 `expected.http_code` 与拒绝状态码比较，并记录期望值、实际值及 `matched`/`mismatched`。`Continue` 不代表 HTTP 200；公共 API 未提供响应状态时，该断言仍为 `not_evaluated`。调试/审计日志及其他未映射字段均不评估。这不代表与原生运行器等价，也不代表完整执行夹具。

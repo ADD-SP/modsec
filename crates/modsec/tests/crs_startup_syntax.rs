@@ -45,13 +45,19 @@ fn public_loader_smoke_for_intact_setup_and_lexically_included_rules() {
         "rules/REQUEST-911-METHOD-ENFORCEMENT.conf",
     ] {
         let file_result = Engine.load_file(Path::new(CRS).join(relative));
-        println!("individual intact file {relative}: {file_result:?}");
+        println!(
+            "individual intact file {relative}: {}",
+            match &file_result {
+                Ok(_) => "loaded".to_owned(),
+                Err(error) => format!("{error}"),
+            }
+        );
     }
     assert!(
         matches!(
             result,
             Err(modsec::SourceError::RuleAt { ref path, ref source })
-                if path.ends_with("REQUEST-901-INITIALIZATION.conf") && source.line() == 440
+                if path.ends_with("REQUEST-901-INITIALIZATION.conf") && source.line() == 451
         ),
         "unexpected first public-loader result: {result:?}"
     );

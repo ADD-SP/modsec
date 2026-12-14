@@ -1,0 +1,56 @@
+# GLOBAL keyed reader compatibility (GLOBAL-KEYED-READ-001)
+
+- Category: feature gap / compatibility regression coverage
+- Status: implemented locally; integration comparison and independent verification pending (do not close)
+- Affected baseline SHA: `880f381d7363646ce7dea71518d67c8429716ecf`
+- Scope: keyed GLOBAL readers in SecRule targets. Does not cover other persistent collections, stores, namespaces, expiry, or external persistence.
+- Origin: public report/reference #7712663774; suspected distinction between compared action lists was not established by this record. No attribution to the upstream engine or report author is implied.
+
+## Inputs
+
+The checked-in synthetic regression uses:
+
+```apache
+SecRuleEngine On
+SecAction "id:9980,phase:1,initcol:global=fruit,pass,nolog"
+SecRule REQUEST_METHOD "@streq POST" "id:9981,phase:1,pass,nolog,setvar:GLOBAL.color=red"
+SecRule GLOBAL.color "@streq red" "id:9982,phase:1,deny,status:418"
+SecRule GLOBAL:color "@streq red" "id:9983,phase:1,deny,status:419"
+```
+
+POST then GET run against one compiled ruleset and its GLOBAL binding. `crates/modsec/tests/global_keyed_reader.rs` asserts both requests deny with rule 9982/status 418. This exercises dotted spelling precedence and compilation/evaluation of the colon spelling in the same ruleset. A second ruleset independently exercises colon spelling as decisive reader (rule 9986/status 419) across POST then GET.
+
+## Observations and reproduction
+
+- Local Rust Engine API: `cargo test --locked -p modsec --test global_keyed_reader` passes (1 test).
+- Unmodified installed ModSecurity API v3.0.17: public C++ `RulesSet::load()` probe on dotted-reader list returned 3 with empty parser error; on colon-reader list returned 3 with empty parser error. Both lists use the same `SecRuleEngine`, `SecAction`, writer, action metadata (IDs, phase, pass/nolog, setvar) and read operator/action metadata; only reader target and reader rule ID/status necessarily differ. The initial compiler-only probe also passed all four directives in the combined regression ruleset.
+- Public API transaction probe with one `RulesSet` per input, then POST followed by GET, observed dotted list: POST phase 1 intervention/status 418, GET phase 1 intervention/status 418; colon list: POST phase 1 intervention/status 419, GET phase 1 intervention/status 419. This demonstrates successful write and keyed read, including following transaction, on the reference implementation for both spellings. Probe built from `/tmp/probe.cpp` with `g++ -std=c++17 /tmp/probe.cpp $(pkg-config --cflags --libs modsecurity) -o /tmp/probe`; invoked as `/tmp/probe $'SecRuleEngine On\nSecAction "id:9980,phase:1,initcol:global=fruit,pass,nolog"\nSecRule REQUEST_METHOD "@streq POST" "id:9981,phase:1,pass,nolog,setvar:GLOBAL.color=red"\nSecRule GLOBAL.color "@streq red" "id:9982,phase:1,deny,status:418"'` and likewise replacing target/status/id with `GLOBAL:color`/419/9983. Public package reports v3.0.17 (`pkg-config --modversion modsecurity`).
+- Both implementations therefore accept and execute these matching benign tests. The report's purported rejection was not reproduced in this matched probe; prior original rules/action lists are unavailable here, so a difference in their metadata or actions remains a possible explanation, not a conclusion. Full public report reproduction is limited by absence of its exact inputs.
+
+## Implementation and limits
+
+The change adds compiler acceptance of `GLOBAL:<nonempty selector>` and resolves it to the active GLOBAL binding in evaluator, alongside legacy `GLOBAL.<name>`. Existing dotted `setvar:GLOBAL.color=red` writer is unchanged. Regression covers write, read and subsequent transaction with one ruleset, but does not establish full v3.0.17 compatibility or concurrent transaction isolation. No unrelated store or namespace changed.
+
+Reproduce Rust case: `cargo test --locked -p modsec --test global_keyed_reader`.
+Reference execution can be reproduced with the command and two exact inputs above. Reference probe was temporary and is not shipped as project production code; its binary/source lived under `/tmp`.
+
+## Supplemental colon writer counterexample (#142 / #190 follow-up)
+
+- Category: confirmed semantic difference / regression
+- Status: locally fixed; subsequent independent main confirmation pending (do not close)
+- Discovery evidence: PR #190 comments 7713947286 (reproduction) and 7713823289 (control); exact raw bundle artifact `b7054d2c-be46-4981-a08d-27be144f5846`, detailed report artifact `45766d22-6c56-41f4-8205-8e243ef85410`.
+- Reproduction baseline: fixed main `8b7e0aeb3bd74d0720d0832fbec40b98c6555533`; #190 head `cbc8e118741c93e3649897e4735a3b18fb863381`.
+
+The unmodified `colon.conf` is exactly:
+
+```apache
+SecRuleEngine On
+SecAction "id:215000,phase:1,initcol:global=demo,pass,nolog"
+SecRule REQUEST_METHOD "@streq POST" "id:215001,phase:1,setvar:GLOBAL:name=apple,pass,nolog"
+SecRule GLOBAL:name "@streq apple" "id:215002,phase:1,deny,status:403,msg:'GLOBAL colon matched'"
+```
+
+The paired `dot.conf` changes only the writer and reader to `GLOBAL.name`. Independent comparison reports native v3.0.17 accepts both; POST and fresh GET deny 403 for each. Rust accepts both; dotted behavior matches, while colon POST returned `Err(State(InvalidName("GLOBAL:name")))` and later GET continued. The regression in `crates/modsec/tests/global_keyed_reader.rs` keeps the exact colon rule text, executes POST then GET on the same compiled ruleset, and asserts both deny 403. General fix: evaluator recognizes both GLOBAL setvar separators and sends the suffix to the same binding path; no rule-ID/name-specific behavior. Existing dotted and GLOBAL-keyed reader tests remain.
+
+Reproduce with `cargo test --locked -p modsec --test global_keyed_reader`. The recorded comparator was the independent public API probe described in comment 7713947286; this implementation has not independently repeated the native comparison after the fix. Preserve that as pending independent confirmation; do not close the record until confirmed on subsequent main.
+

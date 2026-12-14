@@ -1,5 +1,5 @@
 [workspace]
-members = ["crates/modsec", "verification/unit-replay"]
+members = ["crates/modsec", "verification/unit-replay", "verification/reference-regression/rust-replay"]
 resolver = "3"
 
 [workspace.package]
