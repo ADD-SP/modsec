@@ -260,6 +260,9 @@ mod tests {
             b"nested.color"
         );
         assert!(parse_json_arguments(br#"{"broken":}"#, 4).is_err());
+        let malformed_nested = parse_json_arguments(br#"{"orchard":{"plum":}}"#, 4)
+            .expect_err("malformed nested JSON must fail at the parser boundary");
+        assert!(!malformed_nested.is_empty());
     }
     fn policy(
         access: BodyAccess,

@@ -293,6 +293,7 @@ fn nested_json_objects_expose_native_argument_paths_per_request() {
             r#"SecRuleEngine On
 SecAction "id:209903,phase:1,pass,ctl:requestBodyProcessor=JSON"
 SecRule ARGS:orchard.plum "@streq yellow" "id:209904,phase:2,deny,status:403"
+SecRule REQBODY_ERROR "!@eq 0" "id:209905,phase:2,deny,status:421"
 "#,
         )
         .unwrap();
@@ -343,9 +344,27 @@ SecRule ARGS:orchard.plum "@streq yellow" "id:209904,phase:2,deny,status:403"
         b"purple"
     );
     let mut malformed = make!(br#"{"orchard":{"plum":}}"#);
-    assert!(malformed.process_request_body().is_err());
+    assert_eq!(
+        malformed.process_request_body().unwrap(),
+        modsec::Outcome::Deny {
+            status: 421,
+            rule_id: 209905
+        }
+    );
+    assert!(malformed.request_body_error());
+    assert!(malformed.request_body_error_message().is_some());
+    assert!(malformed.request_body_arguments().is_none());
     let mut array = make!(br#"{"orchard":["plum"]}"#);
-    assert!(array.process_request_body().is_err());
+    assert_eq!(
+        array.process_request_body().unwrap(),
+        modsec::Outcome::Deny {
+            status: 421,
+            rule_id: 209905
+        }
+    );
+    assert!(array.request_body_error());
+    assert!(array.request_body_error_message().is_some());
+    assert!(array.request_body_arguments().is_none());
 }
 
 #[test]
