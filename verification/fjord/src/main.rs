@@ -173,6 +173,26 @@ fn mutate_parent(parent: &str, category: u64) -> String {
         _ => parent.replace("\n", "\\\n"),
     }
 }
+/// Stable names for the systematic mutation axis. The control is emitted at
+/// index 0 of each 17-case block; indices 1..=16 select these categories.
+const MUTATION_CATEGORIES: [&str; 16] = [
+    "target_value",
+    "invalid_phase",
+    "unknown_action",
+    "malformed_id",
+    "unknown_variable",
+    "unknown_operator",
+    "quote_removal",
+    "separator_removal",
+    "directive_arity",
+    "line_boundary",
+    "unterminated_quote",
+    "directive_swap",
+    "empty_phase",
+    "operator_spelling",
+    "unknown_action_duplicate",
+    "continuation",
+];
 fn quoted(s: &str) -> String {
     let mut o = String::from("\"");
     for c in s.chars() {
@@ -330,7 +350,7 @@ fn generation(seed: u64, mode: &str, i: u64) -> (String, String, String) {
             if i.is_multiple_of(17) {
                 parent
             } else {
-                mutate_parent(&parent, (i - 1) % 16)
+                mutate_parent(&parent, (i - 1) % MUTATION_CATEGORIES.len() as u64)
             }
         }
         "grammar" if i % 32 == 2 => {
@@ -622,6 +642,14 @@ mod tests {
 
     #[test]
     fn mutation_categories_never_degenerate_to_the_original_parent() {
+        assert_eq!(MUTATION_CATEGORIES.len(), 16);
+        assert_eq!(
+            MUTATION_CATEGORIES
+                .iter()
+                .collect::<std::collections::HashSet<_>>()
+                .len(),
+            16
+        );
         for category in 0..16 {
             let parent = recursive_parent(category, 930001);
             let mutant = mutate_parent(&parent, category);
