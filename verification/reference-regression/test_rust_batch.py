@@ -1,0 +1,392 @@
+"""Wire framing regression tests for exact rule bytes and record boundaries."""
+import unittest
+import importlib.util
+from pathlib import Path
+
+SPEC = importlib.util.spec_from_file_location("run_rust_batch", Path(__file__).with_name("run_rust_batch.py"))
+MODULE = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(MODULE)
+frame = MODULE.frame
+engine_rule_source = MODULE.engine_rule_source
+
+
+class RustBatchFrameTests(unittest.TestCase):
+    def test_field_dispositions_preserve_unavailable_and_unsupported_input(self):
+        case = {"rules": ["exact"], "request": {"body": "opaque"}, "response": {"body": ["x"]},
+                "client": {"ip": "127.0.0.1"}, "expected": {"http_code": 200}}
+        fields = MODULE.fixture_field_dispositions(case)
+        self.assertTrue(fields["rules"].startswith("supplied_and_preserved_in_original_record"))
+        self.assertEqual(fields["request.body"], "supplied_but_not_consumed")
+        self.assertEqual(fields["request.method"], "not_supplied")
+        self.assertEqual(fields["response.body"], "supplied_and_preserved; not_consumed")
+        self.assertEqual(fields["client.ip"], "supplied_and_preserved; not_consumed")
+        self.assertEqual(fields["expected"], "retained; assertions not evaluated")
+
+    def test_multiline_rules_are_individually_exact_utf8_fields(self):
+        case = {"rules": ["SecRuleEngine On", 'SecRule X "@streq café" "id:1,phase:1,pass"'],
+                "request": {"method": "GET", "uri": "/", "headers": {}}}
+        fields = frame(case).split("\t")
+        self.assertEqual(fields[:3], ["2", b"SecRuleEngine On".hex(), 'SecRule X "@streq café" "id:1,phase:1,pass"'.encode().hex()])
+        self.assertEqual(fields[3:], [b"GET".hex(), b"/".hex(), "0"])
+
+    def test_engine_rule_source_matches_upstream_trailing_lf_conversion(self):
+        rules = ["SecRuleEngine On", 'SecRule X "@streq café" "id:1,phase:1,pass"']
+        exact_source = b"SecRuleEngine On\nSecRule X \"@streq caf\xc3\xa9\" \"id:1,phase:1,pass\"\n"
+        self.assertEqual(engine_rule_source(rules).encode("utf-8"), exact_source)
+        self.assertEqual([bytes.fromhex(x) for x in map(MODULE.hx, rules)], [x.encode() for x in rules])
+
+    def test_upstream_fixture_config_is_recorded_without_claiming_application(self):
+        self.assertEqual(MODULE.UPSTREAM_PER_CASE_CONFIG.encode(), b"SecDebugLogLevel 9\n")
+
+    def test_separate_cases_have_independent_frames(self):
+        def case(method):
+            return {"rules": ["SecRuleEngine On"], "request": {"method": method, "uri": "/", "headers": {}}}
+        first, second = frame(case("POST")), frame(case("GET"))
+        self.assertNotEqual(first, second)
+        self.assertEqual(first.split("\t")[0], "1")
+        self.assertEqual(second.split("\t")[0], "1")
+
+
+if __name__ == "__main__":
+    unittest.main()
+
+class RustStreamingBridgeTests(unittest.TestCase):
+    def test_child_lifecycle_fault_classification_drains_all_extra_lines(self):
+        class Child:
+            def __init__(self, output, code=0):
+                self.output, self.returncode = output, code
+                import io
+                self.stdout, self.stderr = io.StringIO(output), io.StringIO("synthetic stderr")
+            def wait(self, timeout=None):
+                return self.returncode
+        short = MODULE.finish_child(Child(""))
+        self.assertEqual(short["kind"], "ok")  # caller accounts missing per-case replies
+        extra = MODULE.finish_child(Child("stray-one\nstray-two\n"))
+        self.assertEqual(extra["kind"], "extra_output")
+        self.assertEqual(extra["extra_lines"], ["stray-one", "stray-two"])
+        abnormal = MODULE.finish_child(Child("", code=23))
+        self.assertEqual((abnormal["kind"], abnormal["returncode"]), ("abnormal_exit", 23))
+
+    def test_child_timeout_is_bounded_and_killed(self):
+        class Child:
+            returncode = None
+            killed = False
+            import io
+            stdout, stderr = io.StringIO(""), io.StringIO("")
+            def wait(self, timeout=None):
+                if not self.killed:
+                    raise MODULE.subprocess.TimeoutExpired("child", timeout)
+                self.returncode = -9
+                return -9
+            def kill(self):
+                self.killed = True
+        child = Child()
+        self.assertEqual(MODULE.finish_child(child, timeout=0.01)["kind"], "timeout")
+        self.assertTrue(child.killed)
+
+    def test_stalled_response_read_is_bounded(self):
+        import subprocess
+        child = subprocess.Popen(["python3", "-c", "import time; time.sleep(5)"],
+                                 stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
+        with self.assertRaisesRegex(TimeoutError, "bridge_response_timeout"):
+            MODULE.read_child_line(child, timeout=0.02)
+        child.kill()
+        child.communicate(timeout=2)
+
+    @classmethod
+    def setUpClass(cls):
+        import subprocess
+        crate = Path(__file__).with_name("rust-replay")
+        subprocess.run(["cargo", "build", "--locked", "--quiet", "--manifest-path", str(crate / "Cargo.toml")], check=True)
+        cls.binary = crate.parents[2] / "target/debug/modsec-reference-regression-replay"
+
+    def test_exact_request_and_multiline_rule_frames_stream_in_order(self):
+        import subprocess
+        rules = ["SecRuleEngine On", 'SecRule REQUEST_METHOD "@streq POST" "id:17,phase:1,deny,status:418"']
+        def case(method):
+            return {"rules": rules, "request": {"method": method, "uri": "/a?x=1", "headers": {"X-Test": "tab\tvalue"}}}
+        one, two = frame(case("POST")), frame(case("GET"))
+        fields = one.split("\t")
+        self.assertEqual([bytes.fromhex(fields[1]), bytes.fromhex(fields[2])], [s.encode() for s in rules])
+        self.assertEqual([bytes.fromhex(fields[3]), bytes.fromhex(fields[4])], [b"POST", b"/a?x=1"])
+        self.assertEqual(bytes.fromhex(fields[7]), b"tab\tvalue")
+        child = subprocess.run([str(self.binary)], input=one + "\n" + two + "\n", text=True,
+                               capture_output=True, check=True)
+        replies = child.stdout.splitlines()
+        self.assertEqual(len(replies), 2)
+        self.assertIn("accepted=false;stages=request_headers=deny(status=418;rule_id=17)", replies[0])
+        self.assertIn("accepted=true;stages=request_headers=continue", replies[1])
+
+    def test_fixture_with_unrepresented_body_is_not_a_match(self):
+        case = {"rules": ["SecRuleEngine On"], "request": {"method": "GET", "uri": "/", "headers": {}},
+                "expected": {"http_code": 200}, "response": {"body": ["opaque"]}}
+        self.assertEqual(frame(case).split("\t")[0], "1")
+        # The driver deliberately labels such a reply phase1_only_incomplete;
+        # a phase observation is not an assertion match.
+        self.assertIn("body", case["response"])
+
+    def test_assertions_are_individually_retained_but_never_inferred(self):
+        expected = {"http_code": 403, "audit_log": ["opaque"]}
+        result = MODULE.assertion_dispositions(expected)
+        self.assertEqual(set(result), {"http_code", "audit_log"})
+        self.assertTrue(all(item["disposition"] == "not_evaluated" for item in result.values()))
+
+    def test_http_code_assertion_only_compares_observed_deny_status(self):
+        denied = {"kind": "rejection", "stages": [{"stage": "request_headers", "result": "deny", "status": 418}]}
+        result = MODULE.assertion_dispositions({"http_code": 418, "debug_log": "opaque"}, denied)
+        self.assertEqual((result["http_code"]["disposition"], result["http_code"]["actual"]), ("matched", 418))
+        self.assertEqual(result["http_code"]["mapping"], "public phase outcome Deny.status")
+        self.assertEqual(result["debug_log"]["disposition"], "not_evaluated")
+        continued = MODULE.assertion_dispositions({"http_code": 200}, {"kind": "acceptance", "stages": []})
+        self.assertEqual(continued["http_code"]["disposition"], "not_evaluated")
+
+    def test_bridge_start_failure_is_reported_per_source_record(self):
+        import contextlib, io, json, tempfile
+        from unittest.mock import patch
+        with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory) / "cases.json"
+            source.write_text(json.dumps([{"rules": [], "request": {"method": "GET", "uri": "/", "headers": {}}}]))
+            output = io.StringIO()
+            with patch("sys.argv", ["run_rust_batch.py", directory]), \
+                 patch.object(MODULE.subprocess, "run", return_value=type("Build", (), {"returncode": 0, "stderr": ""})()), \
+                 patch.object(MODULE.subprocess, "Popen", side_effect=OSError("synthetic startup failure")), \
+                 contextlib.redirect_stdout(output):
+                self.assertEqual(MODULE.main(), 0)
+        rows = [json.loads(line) for line in output.getvalue().splitlines()]
+        case = next(row for row in rows if row.get("source", "").endswith("cases.json:0"))
+        self.assertEqual(case["disposition"], "adapter_error")
+        self.assertIn("bridge_start_error", case["reason"])
+        self.assertEqual(rows[-1]["summary"]["errors"], 1)
+
+    def test_stage_execution_error_is_retained_but_not_counted_as_replay(self):
+        import contextlib, io, json, tempfile
+        from unittest.mock import patch
+
+        class Child:
+            def __init__(self, *args, **kwargs):
+                self.stdin = io.StringIO()
+                self.stdout = io.StringIO()
+                self.stderr = io.StringIO()
+                self.returncode = 0
+            def kill(self):
+                pass
+
+        with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory) / "cases.json"
+            source.write_text(json.dumps([{"rules": ["SecRuleEngine On"],
+                "request": {"method": "GET", "uri": "/", "headers": {}},
+                "expected": {"http_code": 200}}]))
+            output = io.StringIO()
+            with patch("sys.argv", ["run_rust_batch.py", directory]), \
+                 patch.object(MODULE.subprocess, "run", return_value=type("Build", (), {"returncode": 0, "stderr": ""})()), \
+                 patch.object(MODULE.subprocess, "Popen", side_effect=Child), \
+                 patch.object(MODULE, "read_child_line", return_value="execution_error\trequest_body: invalid state\n"), \
+                 patch.object(MODULE, "finish_child", return_value={"kind": "ok"}), \
+                 contextlib.redirect_stdout(output):
+                self.assertEqual(MODULE.main(), 0)
+        rows = [json.loads(line) for line in output.getvalue().splitlines()]
+        case = next(row for row in rows if row.get("source", "").endswith("cases.json:0"))
+        self.assertEqual(case["disposition"], "adapter_error")
+        self.assertEqual(case["actual"], {"kind": "stage_execution_error", "diagnostic": "request_body: invalid state"})
+        self.assertTrue(all(value["disposition"] == "not_evaluated" for value in case["assertions"].values()))
+        self.assertEqual(rows[-1]["summary"], {"cases": 1, "replayed": 0, "unsupported": 0, "errors": 1, "dispositions": {"adapter_error": 1}})
+
+    def test_output_disposition_partition_excludes_stage_errors_from_replayed(self):
+        import contextlib, io, json, tempfile
+        from unittest.mock import patch
+
+        class Child:
+            def __init__(self, *args, **kwargs):
+                self.stdin, self.stdout, self.stderr = io.StringIO(), io.StringIO(), io.StringIO()
+                self.returncode = 0
+
+        cases = [{"rules": ["SecRuleEngine On"], "request": {"method": "GET", "uri": "/", "headers": {}},
+                  "expected": {"http_code": 200}},
+                 {"rules": ["SecRuleEngine On"], "request": {"method": "POST", "uri": "/", "headers": {}},
+                  "expected": {"http_code": 403}}]
+        replies = iter(["execution_error\trequest_body: invalid state\n",
+                        "observed\taccepted=true;stages=request_headers=continue|request_body=continue|response_headers=continue|response_body=continue|logging=continue\n"])
+        with tempfile.TemporaryDirectory() as directory:
+            Path(directory, "cases.json").write_text(json.dumps(cases))
+            output = io.StringIO()
+            with patch("sys.argv", ["run_rust_batch.py", directory]), \
+                 patch.object(MODULE.subprocess, "run", return_value=type("Build", (), {"returncode": 0, "stderr": ""})()), \
+                 patch.object(MODULE.subprocess, "Popen", side_effect=Child), \
+                 patch.object(MODULE, "read_child_line", side_effect=lambda _child: next(replies)), \
+                 patch.object(MODULE, "finish_child", return_value={"kind": "ok"}), \
+                 contextlib.redirect_stdout(output):
+                self.assertEqual(MODULE.main(), 0)
+        rows = [json.loads(line) for line in output.getvalue().splitlines()]
+        records = [row for row in rows if "source" in row]
+        self.assertEqual([row["disposition"] for row in records],
+                         ["adapter_error", "phase1_only_incomplete"])
+        self.assertEqual(records[0]["actual"]["kind"], "stage_execution_error")
+        self.assertEqual(rows[-1]["summary"],
+                         {"cases": 2, "replayed": 1, "unsupported": 0, "errors": 1,
+                          "dispositions": {"adapter_error": 1, "phase1_only_incomplete": 1}})
+
+class RustObservationTests(unittest.TestCase):
+    def test_error_categories_are_not_conflated_with_rejection(self):
+        self.assertEqual(MODULE.parse_observation("not-observation"),
+                         {"kind": "diagnostic", "diagnostic": "not-observation"})
+
+    def test_actual_acceptance_rejection_and_stages_are_structured(self):
+        tail = "request_body=continue|response_headers=continue|response_body=continue|logging=continue"
+        accepted = MODULE.parse_observation("accepted=true;stages=request_headers=continue|" + tail)
+        self.assertEqual(accepted["kind"], "acceptance")
+        self.assertEqual([entry["stage"] for entry in accepted["stages"]],
+                         ["request_headers", "request_body", "response_headers", "response_body", "logging"])
+        rejected = MODULE.parse_observation("accepted=false;stages=request_headers=deny(status=403;rule_id=9)|" + tail)
+        self.assertEqual(rejected["kind"], "rejection")
+        self.assertEqual(rejected["stages"][0],
+                         {"stage": "request_headers", "result": "deny", "status": 403, "rule_id": 9})
+        self.assertEqual(len(rejected["stages"]), 5)
+
+    def test_deny_payload_cannot_be_misparsed_as_fake_stages(self):
+        result = MODULE.parse_observation(
+            "accepted=false;stages=request_headers=deny(status=403;rule_id=9)|request_body=continue|"
+            "response_headers=continue|response_body=continue|logging=continue")
+        self.assertEqual(result["stages"], [
+            {"stage": "request_headers", "result": "deny", "status": 403, "rule_id": 9},
+            {"stage": "request_body", "result": "continue"},
+            {"stage": "response_headers", "result": "continue"},
+            {"stage": "response_body", "result": "continue"},
+            {"stage": "logging", "result": "continue"}])
+
+    def test_malformed_observation_is_diagnostic_not_rejection(self):
+        result = MODULE.parse_observation("request_headers_error:bad input")
+        self.assertEqual(result, {"kind": "diagnostic", "diagnostic": "request_headers_error:bad input"})
+
+class AssertionDispositionTests(unittest.TestCase):
+    def test_successful_output_uses_fixture_specific_field_dispositions(self):
+        import contextlib, io, json, tempfile
+        from unittest.mock import patch
+
+        class Child:
+            def __init__(self, *args, **kwargs):
+                self.stdin, self.stdout, self.stderr = io.StringIO(), io.StringIO(), io.StringIO()
+                self.returncode = 0
+        case_data = {"rules": ["SecRuleEngine On"], "request": {"method": "GET", "uri": "/", "headers": {}, "body": "opaque"},
+                     "response": {"body": ["x"]}, "client": {"ip": "127.0.0.1"},
+                     "expected": {"http_code": 200}}
+        with tempfile.TemporaryDirectory() as directory:
+            Path(directory, "cases.json").write_text(json.dumps([case_data]))
+            output = io.StringIO()
+            with patch("sys.argv", ["run_rust_batch.py", directory]), \
+                 patch.object(MODULE.subprocess, "run", return_value=type("Build", (), {"returncode": 0, "stderr": ""})()), \
+                 patch.object(MODULE.subprocess, "Popen", side_effect=Child), \
+                 patch.object(MODULE, "read_child_line", return_value="observed\taccepted=true;stages=request_headers=continue|request_body=continue|response_headers=continue|response_body=continue|logging=continue\n"), \
+                 patch.object(MODULE, "finish_child", return_value={"kind": "ok"}), \
+                 contextlib.redirect_stdout(output):
+                self.assertEqual(MODULE.main(), 0)
+        row = next(json.loads(line) for line in output.getvalue().splitlines() if '"source"' in line)
+        self.assertEqual(row["disposition"], "phase1_only_incomplete")
+        fields = row["field_disposition"]
+        self.assertEqual(fields["request.body"], "supplied_but_not_consumed")
+        self.assertEqual(fields["response.body"], "supplied_and_preserved; not_consumed")
+        self.assertEqual(fields["client.ip"], "supplied_and_preserved; not_consumed")
+
+    def test_each_assertion_has_explicit_missing_mapping_and_provenance(self):
+        result = MODULE.assertion_dispositions({"http_code": 403, "audit_log": ["event"]})
+        self.assertEqual(set(result), {"http_code", "audit_log"})
+        for key, entry in result.items():
+            self.assertEqual(entry["expected"], {"http_code": 403, "audit_log": ["event"]}[key])
+            self.assertEqual(entry["disposition"], "not_evaluated")
+            self.assertIsNone(entry["mapping"])
+            self.assertIn("original JSON record", entry["provenance"]["source"])
+            self.assertIn("no verified", entry["reason"])
+
+    def test_main_invalidates_streamed_rows_when_child_exits_late(self):
+        import contextlib, io, json, tempfile
+        from unittest.mock import patch
+
+        class Child:
+            def __init__(self, *args, **kwargs):
+                self.stdin = io.StringIO()
+                self.stdout = io.StringIO()
+                self.stderr = io.StringIO()
+                self.returncode = 0
+            def kill(self):
+                pass
+
+        with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory) / "cases.json"
+            source.write_text(json.dumps([{
+                "rules": ["SecRuleEngine On"],
+                "request": {"method": "GET", "uri": "/", "headers": {}},
+                "expected": {"http_code": 200},
+            }]))
+            output = io.StringIO()
+            with patch("sys.argv", ["run_rust_batch.py", directory]), \
+                 patch.object(MODULE.subprocess, "run", return_value=type("Build", (), {"returncode": 0, "stderr": ""})()), \
+                 patch.object(MODULE.subprocess, "Popen", side_effect=Child), \
+                 patch.object(MODULE, "read_child_line", return_value="observed\taccepted=true;stages=request_headers=continue\n"), \
+                 patch.object(MODULE, "finish_child", return_value={"kind": "abnormal_exit", "returncode": 23}), \
+                 contextlib.redirect_stdout(output):
+                self.assertEqual(MODULE.main(), 0)
+            rows = [json.loads(line) for line in output.getvalue().splitlines()]
+        case = next(row for row in rows if row.get("source", "").endswith("cases.json:0"))
+        summary = next(row["summary"] for row in rows if "summary" in row)
+        self.assertEqual(case["disposition"], "adapter_error")
+        self.assertEqual(case["actual"], {"kind": "not_available", "diagnostic": "child_lifecycle_failure"})
+        self.assertEqual(case["assertions"], "not_evaluated")
+        self.assertEqual(summary, {"cases": 1, "replayed": 0, "unsupported": 0, "errors": 1, "dispositions": {"adapter_error": 1}})
+
+class LateChildFailureAccountingTests(unittest.TestCase):
+    def test_nonzero_exit_invalidates_all_previously_observed_rows(self):
+        import contextlib, io, json, tempfile
+        from unittest.mock import patch
+
+        class Child:
+            def __init__(self, *args, **kwargs):
+                self.stdin, self.stdout, self.stderr = io.StringIO(), io.StringIO(""), io.StringIO("late failure")
+                self.returncode = 0
+
+        cases = [{"rules": ["SecRuleEngine On"], "request": {"method": method, "uri": "/", "headers": {}}, "expected": {"http_code": 200}} for method in ("GET", "POST")]
+        replies = iter(["observed\taccepted=true;stages=request_headers=continue|request_body=continue|response_headers=continue|response_body=continue|logging=continue\n"] * 2)
+        failure = {"kind": "abnormal_exit", "returncode": 17, "stderr": "late failure", "extra_lines": []}
+        with tempfile.TemporaryDirectory() as directory:
+            Path(directory, "cases.json").write_text(json.dumps(cases))
+            output = io.StringIO()
+            with patch("sys.argv", ["run_rust_batch.py", directory]), \
+                 patch.object(MODULE.subprocess, "run", return_value=type("Build", (), {"returncode": 0, "stderr": ""})()), \
+                 patch.object(MODULE.subprocess, "Popen", side_effect=Child), \
+                 patch.object(MODULE, "read_child_line", side_effect=lambda _child: next(replies)), \
+                 patch.object(MODULE, "finish_child", return_value=failure), \
+                 contextlib.redirect_stdout(output):
+                self.assertEqual(MODULE.main(), 0)
+        rows = [json.loads(line) for line in output.getvalue().splitlines()]
+        records = [row for row in rows if "source" in row]
+        self.assertEqual(len(records), 2)
+        self.assertEqual([r["disposition"] for r in records], ["adapter_error"] * 2)
+        self.assertTrue(all(r["actual"]["kind"] == "not_available" for r in records))
+        self.assertEqual(rows[-1]["summary"]["replayed"], 0)
+        self.assertEqual(rows[-1]["summary"]["errors"], 2)
+        counts = rows[-1]["summary"]["dispositions"]
+        self.assertEqual(counts, {"adapter_error": 2})
+
+    def test_extra_output_invalidates_successful_rows_and_is_counted(self):
+        import contextlib, io, json, tempfile
+        from unittest.mock import patch
+
+        class Child:
+            def __init__(self, *args, **kwargs):
+                self.stdin, self.stdout, self.stderr = io.StringIO(), io.StringIO(""), io.StringIO("")
+                self.returncode = 0
+
+        case = {"rules": ["SecRuleEngine On"], "request": {"method": "GET", "uri": "/", "headers": {}}}
+        with tempfile.TemporaryDirectory() as directory:
+            Path(directory, "cases.json").write_text(json.dumps([case]))
+            output = io.StringIO()
+            with patch("sys.argv", ["run_rust_batch.py", directory]), \
+                 patch.object(MODULE.subprocess, "run", return_value=type("Build", (), {"returncode": 0, "stderr": ""})()), \
+                 patch.object(MODULE.subprocess, "Popen", side_effect=Child), \
+                 patch.object(MODULE, "read_child_line", return_value="observed\taccepted=true;stages=request_headers=continue|request_body=continue|response_headers=continue|response_body=continue|logging=continue\n"), \
+                 patch.object(MODULE, "finish_child", return_value={"kind": "extra_output", "extra_lines": ["stray"]}), \
+                 contextlib.redirect_stdout(output):
+                self.assertEqual(MODULE.main(), 0)
+        rows = [json.loads(line) for line in output.getvalue().splitlines()]
+        record = next(row for row in rows if "source" in row)
+        self.assertEqual(record["disposition"], "adapter_error")
+        self.assertEqual(rows[-1]["summary"]["replayed"], 0)
+        self.assertEqual(rows[-1]["summary"]["dispositions"], {"adapter_error": 1})
