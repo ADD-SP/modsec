@@ -12,8 +12,8 @@ engine_rule_source = MODULE.engine_rule_source
 
 class RustBatchFrameTests(unittest.TestCase):
     def test_optional_connection_fields_preserve_numeric_text_and_absence(self):
-        case = {"rules": [], "client": {"address": "192.0.2.7", "port": 0},
-                "server": {"address": "2001:db8::1", "port": "00443"},
+        case = {"rules": [], "client": {"ip": "192.0.2.7", "port": 0},
+                "server": {"ip": "2001:db8::1", "port": "00443"},
                 "request": {"method": "GET", "uri": "/", "headers": {}, "http_version": "1.10"}}
         self.assertEqual(frame(case).split("\t")[-5:], ["+" + b"192.0.2.7".hex(), "+30",
                        "+" + b"2001:db8::1".hex(), "+3030343433", "+312e3130"])
@@ -21,6 +21,14 @@ class RustBatchFrameTests(unittest.TestCase):
             case[key] = {}
         case["request"].pop("http_version")
         self.assertEqual(frame(case).split("\t")[-5:], ["-", "-", "-", "-", "-"])
+
+    def test_json_numeric_version_token_keeps_trailing_zeroes(self):
+        import json
+        record = json.loads('{"http_version": 1.10}', parse_float=str)
+        self.assertEqual(frame({"rules": [], "client": {}, "server": {},
+                                "request": {"method": "GET", "uri": "/", "headers": {},
+                                            "http_version": record["http_version"]}}).split("\t")[-1],
+                         "+312e3130")
     def test_field_dispositions_preserve_unavailable_and_unsupported_input(self):
         case = {"rules": ["exact"], "request": {"body": "opaque"}, "response": {"body": ["x"]},
                 "client": {"ip": "127.0.0.1"}, "expected": {"http_code": 200}}
@@ -29,7 +37,7 @@ class RustBatchFrameTests(unittest.TestCase):
         self.assertEqual(fields["request.body"], "supplied_but_not_consumed")
         self.assertEqual(fields["request.method"], "not_supplied")
         self.assertEqual(fields["response.body"], "supplied_and_preserved; not_consumed")
-        self.assertEqual(fields["client.ip"], "supplied_and_preserved; not_consumed")
+        self.assertEqual(fields["client.ip"], "supplied_to_engine_as_remote_addr_bytes")
         self.assertEqual(fields["expected"], "retained; assertions not evaluated")
 
     def test_multiline_rules_are_individually_exact_utf8_fields(self):
@@ -136,8 +144,8 @@ class RustStreamingBridgeTests(unittest.TestCase):
                  'SecRule SERVER_ADDR "@streq 2001:db8::1" "id:33,phase:1,deny,status:433"',
                  'SecRule SERVER_PORT "@streq 00443" "id:34,phase:1,deny,status:434"',
                  'SecRule REQUEST_PROTOCOL "@streq HTTP/1.10" "id:35,phase:1,deny,status:435"']
-        case = {"rules": rules, "client": {"address": "192.0.2.7", "port": "00080"},
-                "server": {"address": "2001:db8::1", "port": "00443"},
+        case = {"rules": rules, "client": {"ip": "192.0.2.7", "port": "00080"},
+                "server": {"ip": "2001:db8::1", "port": "00443"},
                 "request": {"method": "GET", "uri": "/", "headers": {}, "http_version": "1.10"}}
         output = subprocess.run([str(self.binary)], input=frame(case) + "\n", text=True,
                                 capture_output=True, check=True).stdout
@@ -317,7 +325,7 @@ class AssertionDispositionTests(unittest.TestCase):
         fields = row["field_disposition"]
         self.assertEqual(fields["request.body"], "supplied_but_not_consumed")
         self.assertEqual(fields["response.body"], "supplied_and_preserved; not_consumed")
-        self.assertEqual(fields["client.ip"], "supplied_and_preserved; not_consumed")
+        self.assertEqual(fields["client.ip"], "supplied_to_engine_as_remote_addr_bytes")
 
     def test_each_assertion_has_explicit_missing_mapping_and_provenance(self):
         result = MODULE.assertion_dispositions({"http_code": 403, "audit_log": ["event"]})

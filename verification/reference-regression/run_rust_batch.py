@@ -118,8 +118,8 @@ def fixture_field_dispositions(case):
                 result["request.http_version"] = "supplied_to_engine_as_protocol_bytes" if isinstance(request[field], str) else "supplied_but_not_consumed"
             elif field not in ("method", "uri", "headers"):
                 result[f"request.{field}"] = "supplied_but_not_consumed"
-    for section, engine_fields in (("client", {"address": "remote_addr", "port": "remote_port"}),
-                                   ("server", {"address": "server_addr", "port": "server_port"})):
+    for section, engine_fields in (("client", {"ip": "remote_addr", "port": "remote_port"}),
+                                   ("server", {"ip": "server_addr", "port": "server_port"})):
         values = case.get(section)
         if isinstance(values, dict):
             for source_field, engine_field in engine_fields.items():
@@ -164,7 +164,7 @@ def frame(case):
         if isinstance(value, (str, int)) and not isinstance(value, bool):
             return "+" + hx(str(value))
         raise ValueError("unsupported_connection_field")
-    for obj, keys in ((client, ("address", "port")), (server, ("address", "port"))):
+    for obj, keys in ((client, ("ip", "port")), (server, ("ip", "port"))):
         if not isinstance(obj, dict):
             raise ValueError("unsupported_connection_object")
         for key in keys:
@@ -233,9 +233,9 @@ def main():
     for path in sorted(root.rglob("*.json")):
         try:
             raw = path.read_bytes()
-            decoder = json.JSONDecoder()
+            decoder = json.JSONDecoder(parse_float=str)
             source_text = raw.decode("utf-8")
-            records = json.loads(source_text)
+            records = json.loads(source_text, parse_float=str)
         except (OSError, UnicodeError, json.JSONDecodeError) as e:
             print(json.dumps({"source": str(path), "disposition": "invalid_fixture", "reason": str(e)}))
             totals["errors"] += 1

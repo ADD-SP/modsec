@@ -165,13 +165,13 @@ not full assertion coverage or native-runner parity.
 
 ### Connection metadata extension
 
-The Rust batch frame now carries optional client `address`/`port`, server
-`address`/`port`, and `request.http_version` to `Request` via the public
+The Rust batch frame now carries optional client `ip`/`port`, server
+`ip`/`port`, and `request.http_version` to `Request` via the public
 `Engine` transaction API. Optional values are encoded as `-` (absent) or `+`
 followed by hexadecimal UTF-8 bytes (present, including empty); numeric-looking
 values remain strings, so ports such as `00443` and versions such as `1.10`
 are not normalized. The adapter does not fill defaults. Tests exercise actual
-Engine predicates with documentation-only addresses and absent version.
+Engine predicates with documentation-only addresses and absent version. JSON fractional numeric tokens are parsed as their original token text (for example `1.10`), not as a normalized floating-point value. Source inspection of the unmodified v3.0.17 `test/regression/regression_test.cc` confirms client/server fields are `ip` and `port`, and `request.http_version` is loaded as a number; `regression.cc` passes all four connection values and the version to transaction setup.
 Upstream connection objects with other shapes/field names are preserved in the
 record but marked unsupported by the frame; response/configuration behavior,
 skip gates and non-mapped assertions remain out of scope. This is harness
