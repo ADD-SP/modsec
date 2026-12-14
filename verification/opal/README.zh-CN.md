@@ -67,4 +67,4 @@ OPAL_ENGINE_SOURCE=/tmp/engine ./tests/live-candidate-paired.sh
 
 ## Audit comparison
 
-格式错误或不支持的审计观测（包括 byte_hex 对象）会标记为 inconclusive，绝不会判为 equal；诊断会指出受影响的事务索引，并保留双方完整原始适配器结果。
+格式错误或不支持的审计观测（包括 byte_hex 对象）会标记为 inconclusive，绝不会判为 equal；即使双方原始错误字节相同也如此。严格的禁用审计证明不会绕过逐事务规范化审计状态。JSON 审计 section 必须为对象，扁平记录必须包含非空 transaction_id。带标签字节路径和其他独立差异路径都会报告。诊断会指出受影响的事务索引，并保留双方完整原始适配器结果。

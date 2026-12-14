@@ -75,4 +75,4 @@ For accepted cases, audit normalization marks an observation `disabled` only whe
 
 ## Audit comparison
 
-Malformed or unsupported audit observations (including byte_hex objects) are inconclusive, never equal; the diagnostic names affected transaction indexes and both raw adapter outcomes remain available.
+Malformed or unsupported audit observations (including byte_hex objects) are inconclusive, never equal, even when both sides have identical malformed bytes; strict disabled-audit proof does not bypass per-transaction normalized audit status. JSON audit sections must be objects, and flat records require a nonempty transaction_id. Tagged byte paths and unrelated differing paths are both reported. The diagnostic names affected transaction indexes and both raw adapter outcomes remain available.

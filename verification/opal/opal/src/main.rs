@@ -312,7 +312,11 @@ fn parse_audit_json(raw: &str) -> Result<Value, String> {
     if let Some(sections) = audit_json_sections(parsed.clone()) {
         return Ok(sections);
     }
-    if parsed.get("transaction_id").is_some() {
+    if parsed.get("transaction_id").is_some_and(|v| match v {
+        Value::String(s) => !s.is_empty(),
+        Value::Number(_) => true,
+        _ => false,
+    }) {
         return Ok(normalize_audit_record(parsed));
     }
     Err("unsupported JSON audit record shape".to_owned())
@@ -320,8 +324,14 @@ fn parse_audit_json(raw: &str) -> Result<Value, String> {
 
 fn audit_json_sections(value: Value) -> Option<Value> {
     let tx = value.get("transaction")?;
+    if !tx.is_object() {
+        return None;
+    }
     let request = tx.get("request")?;
     let response = tx.get("response")?;
+    if !request.is_object() || !response.is_object() {
+        return None;
+    }
     let method = request.get("method").and_then(Value::as_str).unwrap_or("");
     let uri = request.get("uri").and_then(Value::as_str).unwrap_or("");
     let version = request
@@ -541,11 +551,6 @@ fn category(a: &Value, r: &Value) -> Vec<String> {
     }
     tagged(a, "", &mut paths);
     tagged(r, "", &mut paths);
-    if !paths.is_empty() {
-        paths.sort();
-        paths.dedup();
-        return paths;
-    }
     fn walk(a: &Value, b: &Value, path: &str, out: &mut Vec<String>) {
         if a == b {
             return;
@@ -918,10 +923,11 @@ fn process(line: &str, actual: &mut Worker, reference: &mut Worker) -> Value {
     let na = normalize_for(&a, false, disabled);
     let nr = normalize_for(&r, true, disabled);
     let paths = category(&na, &nr);
-    let audit_indexes = if disabled {
+    let audit_indexes = audit_uncomparable(&na, &nr);
+    let audit_indexes = if disabled && audit_indexes.is_empty() {
         Vec::new()
     } else {
-        audit_uncomparable(&a, &r)
+        audit_indexes
     };
     let fingerprint = discrepancy_fingerprint(&parsed, &paths, &na, &nr);
     // Preserve diagnostics in raw outcomes; compare only the conservative
@@ -1015,11 +1021,7 @@ fn same_discrepancy(
             let na = normalize_for(&a, false, disabled);
             let nr = normalize_for(&r, true, disabled);
             let paths = category(&na, &nr);
-            let audit_indexes = if disabled {
-                Vec::new()
-            } else {
-                audit_uncomparable(&a, &r)
-            };
+            let audit_indexes = audit_uncomparable(&na, &nr);
             !paths.is_empty()
                 && !rejection_is_inconclusive(&a, &r)
                 && audit_indexes.is_empty()
@@ -1131,7 +1133,10 @@ mod tests {
         assert_eq!(decoded, bytes);
         let a = json!({"logs":[{"rule":{"byte_hex":"ff"},"message":{"byte_hex":"6100"}}]});
         let b = json!({"logs":[{"rule":{"byte_hex":"fe"},"message":{"byte_hex":"6100"}}]});
-        assert_eq!(category(&a, &b), ["/logs/0/message", "/logs/0/rule"]);
+        assert_eq!(
+            category(&a, &b),
+            ["/logs/0/message", "/logs/0/rule", "/logs/0/rule/byte_hex"]
+        );
     }
     #[test]
     fn incomplete_adapters_fail_closed() {
@@ -1723,5 +1728,26 @@ mod tests {
             category(&tagged, &json!({"accepted":true,"value":"ÿ"})),
             vec!["/value"]
         );
+    }
+
+    #[test]
+    fn audit_json_requires_object_sections_and_flat_identity() {
+        assert!(parse_audit_json(r#"{"transaction":{"request":null,"response":null}}"#).is_err());
+        assert!(parse_audit_json(r#"{"transaction":null}"#).is_err());
+        assert!(parse_audit_json(r#"{"messages":[]}"#).is_err());
+        assert!(parse_audit_json(r#"{"transaction_id":"tx-1","messages":[]}"#).is_ok());
+    }
+
+    #[test]
+    fn tagged_category_retains_other_independent_differences() {
+        let a = json!({"audit_observation":{"status":"invalid","raw":{"byte_hex":"00"}},"returns":[1,1,0]});
+        let b = json!({"audit_observation":{"status":"invalid","raw":{"byte_hex":"00"}},"returns":[1,1,1]});
+        let paths = category(&a, &b);
+        assert!(
+            paths
+                .iter()
+                .any(|path| path.contains("audit_observation/raw"))
+        );
+        assert!(paths.iter().any(|path| path == "/returns/2"));
     }
 }
