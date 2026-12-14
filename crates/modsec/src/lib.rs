@@ -11,6 +11,7 @@ mod compile;
 mod evaluate;
 pub mod lexer;
 pub mod operators;
+pub mod state;
 
 peg::parser! {
     grammar sec_lang<'tok, 'src>() for [&'tok lexer::Lexeme<'src>] {
