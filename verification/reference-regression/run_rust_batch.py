@@ -144,6 +144,30 @@ def frame(case):
     fields.extend((hx(method), hx(uri), str(len(headers))))
     for name, value in headers.items():
         fields.extend((hx(name), hx(value)))
+    # Append-only response extension: -1 means no status was supplied; zero
+    # counts distinguish absent collections from explicitly empty ones.
+    response = case.get("response")
+    if response is None:
+        fields.extend(("-1", "-1", "-1"))
+    else:
+        if not isinstance(response, dict):
+            raise ValueError("unsupported_response")
+        status = response.get("status", 200)
+        response_headers = response.get("headers")
+        response_body = response.get("body")
+        if not isinstance(status, int) or isinstance(status, bool) or not 100 <= status <= 999:
+            raise ValueError("unsupported_response_status")
+        if response_headers is not None and (not isinstance(response_headers, dict) or not all(isinstance(k, str) and isinstance(v, str) for k, v in response_headers.items())):
+            raise ValueError("unsupported_response_headers")
+        if response_body is not None and (not isinstance(response_body, list) or not all(isinstance(part, str) for part in response_body)):
+            raise ValueError("unsupported_response_body")
+        fields.extend((str(status), str(len(response_headers) if response_headers is not None else -1)))
+        if response_headers is not None:
+            for name, value in response_headers.items():
+                fields.extend((hx(name), hx(value)))
+        fields.append(str(len(response_body) if response_body is not None else -1))
+        if response_body is not None:
+            fields.extend(hx(part) for part in response_body)
     return "\t".join(fields)
 
 

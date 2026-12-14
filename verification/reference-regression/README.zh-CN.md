@@ -24,9 +24,12 @@ python3 verification/reference-regression/run_batch.py /opt/modsecurity-3.0.17/t
 构建，并使用 `cargo test --locked --manifest-path
 verification/reference-regression/rust-replay/Cargo.toml` 运行现有控制用例。
 
-本增量仅为传输和 API 冒烟工具，不是完整 CRS 回放。它尚未声称支持夹具
-中的规则/配置或断言。原回归清单仍由 `run_batch.py` 单独处理；不得把不支持
-或不可用的输入视为通过。
+本增量仅为传输和 API 冒烟工具，不是完整 CRS 回放。响应帧采用追加字段：
+状态码、按序响应头和正文分块；`-1` 表示组件缺失，`0` 表示显式空集合，
+不会虚构缺失状态码。阶段按请求头、请求体、响应头、响应体、日志顺序执行，
+响应变量在相应阶段消费。帧保留分块边界，但引擎当前只接受连续借用正文，
+因此消费前会拼接。观测拒绝状态来自阶段 `Outcome`，绝不读取夹具预期值。
+这些是本地合成控制测试，并非实际清单回放；不支持或不可用的输入绝不视为通过。
 
 ### Rust 公共 Engine 批量回放
 

@@ -58,6 +58,33 @@ fn process(line: &str) -> String {
             names.push(read_bytes(&mut it).map_err(|e| ReplayError::Frame(e.to_owned()))?);
             values.push(read_bytes(&mut it).map_err(|e| ReplayError::Frame(e.to_owned()))?);
         }
+        let status = parse_count(it.next(), "response_status")?;
+        let response_headers_count = parse_count(it.next(), "response_header_count")?;
+        let mut response_names = Vec::new();
+        let mut response_values = Vec::new();
+        if let Some(count) = response_headers_count {
+            for _ in 0..count {
+                response_names
+                    .push(read_bytes(&mut it).map_err(|e| ReplayError::Frame(e.to_owned()))?);
+                response_values
+                    .push(read_bytes(&mut it).map_err(|e| ReplayError::Frame(e.to_owned()))?);
+            }
+        }
+        let response_body_count = parse_count(it.next(), "response_body_count")?;
+        let mut response_chunks = Vec::new();
+        if let Some(count) = response_body_count {
+            for _ in 0..count {
+                response_chunks
+                    .push(read_bytes(&mut it).map_err(|e| ReplayError::Frame(e.to_owned()))?);
+            }
+        }
+        if status.is_none() != response_headers_count.is_none()
+            || status.is_none() != response_body_count.is_none()
+        {
+            return Err(ReplayError::Frame(
+                "inconsistent_response_presence".to_owned(),
+            ));
+        }
         if it.next().is_some() {
             return Err(ReplayError::Frame("trailing_frame_data".to_owned()));
         }
@@ -66,10 +93,30 @@ fn process(line: &str) -> String {
             .zip(&values)
             .map(|(name, value)| Header { name, value })
             .collect();
+        let response_headers: Vec<Header<'_>> = response_names
+            .iter()
+            .zip(&response_values)
+            .map(|(name, value)| Header { name, value })
+            .collect();
+        let response_body: Vec<u8> = response_chunks.into_iter().flatten().collect();
         let ruleset = Engine
             .load(&rules)
             .map_err(|e| ReplayError::Load(e.to_string()))?;
-        let request = Request::with_uri(&method, &uri).with_headers(&headers);
+        let mut request = Request::with_uri(&method, &uri).with_headers(&headers);
+        if let Some(status) = status {
+            if !(100..=999).contains(&status) {
+                return Err(ReplayError::Frame("invalid_response_status".to_owned()));
+            }
+            request = request
+                .with_response_status(status as u16)
+                .with_response_protocol(b"HTTP/1.1");
+            if response_headers_count.is_some() {
+                request = request.with_response_headers(&response_headers);
+            }
+            if response_body_count.is_some() {
+                request = request.with_response_body(&response_body);
+            }
+        }
         let mut tx = ruleset.transaction(request);
         fn describe(outcome: Outcome) -> String {
             match outcome {
@@ -111,6 +158,22 @@ fn process(line: &str) -> String {
     }
 }
 
+fn parse_count(value: Option<&str>, field: &str) -> Result<Option<usize>, ReplayError> {
+    let value = value.ok_or_else(|| ReplayError::Frame(format!("missing_{field}")))?;
+    let signed: i64 = value
+        .parse()
+        .map_err(|_| ReplayError::Frame(format!("invalid_{field}")))?;
+    if signed == -1 {
+        Ok(None)
+    } else if signed < 0 {
+        Err(ReplayError::Frame(format!("invalid_{field}")))
+    } else {
+        usize::try_from(signed)
+            .map(Some)
+            .map_err(|_| ReplayError::Frame(format!("invalid_{field}")))
+    }
+}
+
 /// Replay a line-oriented batch without sharing transaction state. Each input line
 /// is one independent case; output order and cardinality equal input order.
 fn main() {
@@ -126,7 +189,7 @@ mod tests {
     use super::process;
     fn frame(r: &str, m: &str) -> String {
         format!(
-            "1\t{}\t{}\t{}\t0",
+            "1\t{}\t{}\t{}\t0\t-1\t-1\t-1",
             r.as_bytes()
                 .iter()
                 .map(|b| format!("{b:02x}"))
@@ -156,9 +219,10 @@ mod tests {
     fn malformed_and_bad_frame_are_errors() {
         assert!(process("1\tzz\t47\t2f\t0").starts_with("frame_error\tinvalid_hex"));
         assert!(
-            process("1\t53656352756c65456e67696e65204f6e\t47\t2f\t0").starts_with("observed\t")
+            process("1\t53656352756c65456e67696e65204f6e\t47\t2f\t0\t-1\t-1\t-1")
+                .starts_with("observed\t")
         );
-        assert!(process("1\t00\t47\t2f\t0").starts_with("load_error\t"));
+        assert!(process("1\t00\t47\t2f\t0\t-1\t-1\t-1").starts_with("load_error\t"));
     }
     #[test]
     fn multiline_rules_and_separate_records_keep_framing() {
@@ -169,5 +233,40 @@ mod tests {
             first.contains("accepted=false;stages=request_headers=deny(status=403;rule_id=1001)")
         );
         assert!(second.contains("accepted=true;stages=request_headers=continue"));
+    }
+
+    #[test]
+    fn synthetic_response_status_is_consumed_in_phase_three_and_result_is_effective() {
+        let rules = "SecRuleEngine On\nSecRule RESPONSE_STATUS \"@streq 201\" \"id:77,phase:3,deny,status:418\"";
+        let input = frame(rules, "GET")
+            .split('\t')
+            .take(5)
+            .collect::<Vec<_>>()
+            .join("\t");
+        let mut input = input;
+        input.push_str("\t201\t1\t582d436f6e74726f6c\t796573\t2\t61\t62");
+        let output = process(&input);
+        assert!(
+            output.contains("response_headers=deny(status=418;rule_id=77)"),
+            "{output}"
+        );
+        assert!(output.contains("response_body=continue"), "{output}");
+        assert!(output.contains("accepted=false"), "{output}");
+    }
+
+    #[test]
+    fn inconsistent_and_truncated_response_frames_are_rejected() {
+        let base = frame("SecRuleEngine On", "GET")
+            .split('\t')
+            .take(5)
+            .collect::<Vec<_>>()
+            .join("\t");
+        assert!(
+            process(&format!("{base}\t200\t-1\t-1"))
+                .starts_with("frame_error\tinconsistent_response_presence")
+        );
+        assert!(
+            process(&format!("{base}\t200\t0\t1")).starts_with("frame_error\tmissing_frame_field")
+        );
     }
 }
