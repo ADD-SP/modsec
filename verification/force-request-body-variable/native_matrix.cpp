@@ -1,0 +1,44 @@
+// Public-API control matrix for ModSecurity v3.0.17. See README.md for command.
+#include <iostream>
+#include <string>
+#include "modsecurity/modsecurity.h"
+#include "modsecurity/rules_set.h"
+#include "modsecurity/transaction.h"
+
+static void run(modsecurity::ModSecurity& ms, const std::string& label,
+                const std::string& control,
+                const std::string& body) {
+  modsecurity::RulesSet rules;
+  std::string source = "SecRuleEngine On\n" + control +
+      "SecRule REQUEST_BODY \"@contains apple\" \"id:3,phase:2,deny,status:418\"\n";
+  const int loaded = rules.load(source.c_str());
+  std::cout << label << " load=" << loaded;
+  if (loaded < 0) { std::cout << " error=" << rules.getParserError() << "\n"; return; }
+  modsecurity::Transaction tx(&ms, &rules, nullptr);
+  tx.processConnection("127.0.0.1", 12345, "127.0.0.1", 80);
+  tx.processURI("/fruit", "POST", "1.1");
+  tx.addRequestHeader("Host", "localhost");
+  tx.addRequestHeader("Content-Type", "text/plain");
+  const int phase1 = tx.processRequestHeaders();
+  std::cout << " phase1=" << phase1;
+  tx.appendRequestBody(reinterpret_cast<const unsigned char*>(body.data()), body.size());
+  const int phase2 = tx.processRequestBody();
+  modsecurity::ModSecurityIntervention intervention{};
+  const bool intervened = tx.intervention(&intervention);
+  std::cout << " phase2=" << phase2 << " intervention=" << intervened;
+  if (intervened) std::cout << " status=" << intervention.status;
+  std::cout << "\n";
+  modsecurity::msc_intervention_cleanup(&intervention);
+}
+
+int main() {
+  modsecurity::ModSecurity ms;
+  ms.setConnectorInformation("local harmless control matrix");
+  run(ms, "on+apple", "SecAction \"id:1,phase:1,pass,ctl:forceRequestBodyVariable=on\"\n", "red apple");
+  run(ms, "off+apple", "SecRule REQUEST_METHOD \"@streq POST\" \"id:2,phase:1,pass,ctl:forceRequestBodyVariable=off\"\n", "red apple");
+  run(ms, "omitted+apple", "", "red apple");
+  run(ms, "ordinary-label", "", "red pear");
+  modsecurity::RulesSet invalid;
+  std::cout << "invalid-load=" << invalid.load("SecRuleEngine On\nSecAction \"id:9,phase:1,pass,ctl:forceRequestBodyVariable=perhaps\"\n") << "\n";
+  return 0;
+}

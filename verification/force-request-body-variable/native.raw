@@ -1,0 +1,6 @@
+on+apple load=2 phase1=1 phase2=1 intervention=1 status=418
+off+apple load=2Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `POST' against variable `REQUEST_METHOD' (Value: `POST' ) [file "<<reference missing or not informed>>"] [line "2"] [id "2"] [rev ""] [msg ""] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179728574320.390381"] [ref "v0,4"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179728574320.390381"]
+ phase1=1 phase2=1 intervention=1 status=418
+omitted+apple load=1 phase1=1 phase2=1 intervention=1 status=418
+ordinary-label load=1 phase1=1 phase2=1 intervention=0
+invalid-load=-1

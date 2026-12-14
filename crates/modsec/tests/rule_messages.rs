@@ -381,6 +381,52 @@ fn force_request_body_variable_ctl_loads_for_secaction_and_secrule() {
 }
 
 #[test]
+fn force_request_body_variable_ctl_has_native_no_effect_in_phase_two() {
+    for control in [
+        "SecAction \"id:9450,phase:1,pass,ctl:forceRequestBodyVariable=on\"",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:9451,phase:1,pass,ctl:forceRequestBodyVariable=off\"",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:9452,phase:1,pass,ctl:forceRequestBodyVariable=off\"",
+        "",
+    ] {
+        let source = format!(
+            "SecRuleEngine On\n{control}\nSecRule REQUEST_BODY \"@contains apple\" \"id:9453,phase:2,deny,status:418\"\n"
+        );
+        let rules = Engine.load(&source).unwrap();
+        let body = b"red apple";
+        let request = Request::new("POST").with_request_body(body);
+        let mut tx = rules.transaction(request);
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        assert_eq!(
+            tx.process_request_body().unwrap(),
+            Outcome::Deny {
+                status: 418,
+                rule_id: 9453
+            }
+        );
+    }
+    // A new transaction remains independently executable after a matched control.
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecAction \"id:9454,phase:1,pass,ctl:forceRequestBodyVariable=on\"\n",
+            "SecRule REQUEST_BODY \"@contains apple\" \"id:9455,phase:2,deny,status:418\"\n",
+        ))
+        .unwrap();
+    let mut prior = rules.transaction(Request::new("POST").with_request_body(b"red apple"));
+    prior.process_request_headers().unwrap();
+    assert_eq!(
+        prior.process_request_body().unwrap(),
+        Outcome::Deny {
+            status: 418,
+            rule_id: 9455
+        }
+    );
+    let mut fresh = rules.transaction(Request::new("POST").with_request_body(b"green pear"));
+    fresh.process_request_headers().unwrap();
+    assert_eq!(fresh.process_request_body().unwrap(), Outcome::Continue);
+}
+
+#[test]
 fn secaction_audit_policy_controls_message_retention_in_action_order() {
     let rules = Engine
         .load(concat!(
