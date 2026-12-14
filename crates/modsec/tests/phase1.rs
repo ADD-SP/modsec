@@ -5,10 +5,11 @@ const RULES: &str = "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq POST\" \"
 fn three_independent_transactions() {
     let rules = Engine.load(RULES).unwrap();
     let get = String::from("GET");
-    let mut tx = rules.transaction(Request::new(&get));
+    let mut tx = rules.transaction(Request::with_uri(get.as_bytes(), b"/example"));
+    assert_eq!(tx.request_uri(), b"/example");
     assert_eq!(tx.process_request_headers(), Outcome::Continue);
     let post = String::from("POST");
-    let mut tx = rules.transaction(Request::new(&post));
+    let mut tx = rules.transaction(Request::with_uri(post.as_bytes(), b"/example"));
     assert_eq!(
         tx.process_request_headers(),
         Outcome::Deny {
@@ -17,7 +18,7 @@ fn three_independent_transactions() {
         }
     );
     let get_again = String::from("GET");
-    let mut tx = rules.transaction(Request::new(&get_again));
+    let mut tx = rules.transaction(Request::with_uri(get_again.as_bytes(), b"/example"));
     assert_eq!(tx.process_request_headers(), Outcome::Continue);
 }
 #[test]
@@ -39,5 +40,30 @@ fn malformed_rule_reports_line() {
     let error = Engine
         .load("SecRuleEngine On\nSecRule broken\n")
         .unwrap_err();
+    assert_eq!(error.line(), 2);
+}
+
+#[test]
+fn parser_handles_comments_blank_lines_and_missing_final_newline() {
+    let _rules = Engine
+        .load("# supported comment\n\nSecRuleEngine On # comment\n")
+        .unwrap();
+
+    let rules = Engine
+        .load("# heading\n\nSecRuleEngine On\nSecRule REQUEST_METHOD \"@streq POST\" \"id:7,phase:1,deny\"")
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("POST"));
+    assert_eq!(
+        tx.process_request_headers(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 7
+        }
+    );
+}
+
+#[test]
+fn malformed_lexical_input_is_reported_at_its_line() {
+    let error = Engine.load("SecRuleEngine On\nSecRule §\n").unwrap_err();
     assert_eq!(error.line(), 2);
 }

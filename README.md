@@ -14,8 +14,9 @@ cargo run -p modsec --example three_transactions
 ```
 
 `Engine::load` produces an immutable shareable `RuleSet`. Each
-`RuleSet::transaction(Request::new(method))` borrows the method for the
-transaction lifetime. Calling `process_request_headers` evaluates the rules
+`RuleSet::transaction(Request::with_uri(method.as_bytes(), b"/example"))`
+borrows request bytes for the transaction lifetime. Calling
+`process_request_headers` evaluates the rules
 and yields `Continue` or `Deny { status, rule_id }`. The example exercises
 GET, POST, GET with one compiled ruleset and independent transactions.
 
@@ -23,15 +24,39 @@ GET, POST, GET with one compiled ruleset and independent transactions.
 
 The initial boundary is `Engine -> RuleSet -> Transaction`; loading and
 execution are synchronous. Request data is borrowed, while compiled rule data
-is owned by the immutable ruleset. The supported directive subset is parsed
-directly without dependencies. A generator is not used in this bootstrap:
-the local Cargo registry was inspected and contains no lexer/parser generator
-candidates, and no generator dependency was added without locally available
-release-age evidence required by the project policy. This is a temporary,
-explicitly limited parser, not a claim that a handwritten parser satisfies the
-long-term generated Lexer and Parser requirement. Evaluate available Rust
-ecosystem lexer and parser generators separately and migrate when compliant
-versions can be sourced and verified. No project-written unsafe or FFI is used.
+is owned by the immutable ruleset. Logos 0.14.4 generates the lexer and `peg`
+0.8.4 generates the parser. The Logos lexer emits spanned tokens; the PEG
+grammar consumes those tokens and accepts complete directive lines. There is no
+handwritten syntax-parser fallback. Semantic checks compile the accepted
+subset into the ruleset.
+
+Logos is preferred for compile-time lexer generation and borrowed source
+spans. PEG was selected over the credible LALRPOP 0.23.2 alternative because
+its token-slice interface and inline semantic actions keep this deliberately
+small bootstrap parser compact and avoid a separate parser build script.
+LALRPOP remains viable if ambiguity or diagnostics justify migration; no
+performance superiority is claimed. Neither generator implies broad SecLang
+support. No project-written unsafe or FFI is used.
+
+## Dependencies and verification
+
+Logos and `peg` are direct library dependencies; their helper/code-generation
+crates are locked transitively in `Cargo.lock`. There are no separate project
+build- or dev-dependencies. The dependency-age evidence checked every locked
+registry crate against crates.io `created_at` metadata and archive checksums;
+all direct and transitive versions exceed 336 hours. The report and raw
+metadata are retained as this PR's dependency evidence. `deny.toml` intentionally
+allows Apache-2.0, MIT, and Unicode-3.0 only, rejects duplicate versions and
+wildcard requirements, and allows only crates.io sources. `cargo audit` found
+no known advisories at the recorded database revision. These are point-in-time
+checks, not a guarantee of future security.
+
+Verification commands: `cargo test --workspace --locked`,
+`cargo run --locked -p modsec --example three_transactions`,
+`RUSTFLAGS=-Dwarnings cargo build --workspace --locked`,
+`cargo clippy --workspace --all-targets --locked -- -D warnings`,
+`cargo +nightly fmt --all -- --check`, `cargo audit`, and
+`cargo deny --locked check`.
 
 ## Current limitations
 
@@ -49,19 +74,37 @@ number. No ModSecurity compatibility claim beyond the tested subset is made.
 
 运行 `cargo test --workspace --locked` 和
 `cargo run -p modsec --example three_transactions`。`Engine::load` 生成不可变、
-可共享的 `RuleSet`。每个 `RuleSet::transaction(Request::new(method))` 在事务
-生命周期内借用方法；`process_request_headers` 返回 `Continue` 或
+可共享的 `RuleSet`。每个 `RuleSet::transaction(Request::with_uri(method.as_bytes(),
+b"/example"))` 在事务生命周期内借用请求字节；`process_request_headers` 返回 `Continue` 或
 `Deny { status, rule_id }`。示例使用同一规则集依次处理 GET、POST、GET，验证
 事务相互独立。
 
 ### 引导版本设计与生成器评估
 
 初始接口边界为 `Engine -> RuleSet -> Transaction`；加载和执行均为同步操作。
-请求数据采用借用，已编译规则由不可变规则集持有。本引导版本不使用生成器：
-检查本地 Cargo registry 后未发现 Lexer/Parser 生成器候选；同时未添加无法取得
-发布时长证据的依赖。此解析器只是明确受限的临时实现，并不表示满足长期使用生成
-式 Lexer 和 Parser 的要求。后续应独立评估 Rust 生态生成器，在可取得且符合依赖
-政策的版本后迁移。未使用项目自写 unsafe 或 FFI。
+请求数据采用借用，已编译规则由不可变规则集持有。Logos 0.14.4 生成词法分析器，
+`peg` 0.8.4 生成语法解析器：前者输出带跨度的 token，后者消费该 token 切片并识别
+完整指令行，不存在手写语法解析回退。语义检查将支持子集编译到规则集。
+
+选择 Logos 是因为它可在编译期生成 lexer 并保留借用的源码跨度。与 LALRPOP 0.23.2
+相比，PEG 的 token-slice 接口及内嵌语义动作更适合当前刻意保持精简的引导解析器，
+无需额外 parser 构建脚本。若歧义或诊断需求证明有必要，仍可重新评估 LALRPOP；不声称
+性能优越。生成器不代表支持完整 SecLang。项目未自写 unsafe 或 FFI。
+
+### 依赖与验证
+
+Logos 0.14.4 与 `peg` 0.8.4 是库的直接依赖；相关辅助/代码生成 crate 由
+`Cargo.lock` 固定。本切片没有额外项目构建或开发依赖。依赖年龄证据逐一检查锁文件内
+所有注册表 crate 的 crates.io `created_at` 元数据和归档校验和，直接及传递版本均超过
+336 小时；报告及原始元数据作为本 PR 的依赖证据保存。`deny.toml` 有意仅允许
+Apache-2.0、MIT、Unicode-3.0，拒绝重复版本及通配符依赖，并仅允许 crates.io 来源。
+记录的 RustSec 数据库版本未发现已知公告。这是特定时间的检查，不保证未来安全。
+
+验证命令：`cargo test --workspace --locked`、
+`cargo run --locked -p modsec --example three_transactions`、
+`RUSTFLAGS=-Dwarnings cargo build --workspace --locked`、
+`cargo clippy --workspace --all-targets --locked -- -D warnings`、
+`cargo +nightly fmt --all -- --check`、`cargo audit`、`cargo deny --locked check`。
 
 ### 当前限制
 

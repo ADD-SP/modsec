@@ -1,0 +1,56 @@
+#include <modsecurity/modsecurity.h>
+#include <modsecurity/rules_set.h>
+#include <modsecurity/transaction.h>
+#include <iostream>
+#include <fstream>
+#include <string>
+#include <vector>
+#include <cstdlib>
+#include <sstream>
+
+static std::string hex_decode(const std::string& s) {
+    if (s.size() % 2) throw std::runtime_error("odd hex field");
+    std::string out; out.reserve(s.size());
+    for (size_t i=0;i<s.size();i+=2) {
+        auto digit=[](char c)->int { if(c>='0'&&c<='9')return c-'0'; if(c>='a'&&c<='f')return c-'a'+10; if(c>='A'&&c<='F')return c-'A'+10; return -1; };
+        int a=digit(s[i]), b=digit(s[i+1]); if(a<0||b<0) throw std::runtime_error("invalid hex field");
+        out.push_back(static_cast<char>((a<<4)|b));
+    }
+    return out;
+}
+static std::string field() { std::string s; if(!std::getline(std::cin,s)) throw std::runtime_error("truncated frame"); return hex_decode(s); }
+int main() try {
+    // Frame: rule count, rules, method, URI, protocol, header count, header name/value pairs.
+    std::string count; if(!std::getline(std::cin,count)) throw std::runtime_error("missing rule count"); size_t nr=std::stoul(count); std::string rules_text;
+    for(size_t i=0;i<nr;i++) rules_text += field()+"\n";
+    std::string method=field(), uri=field(), protocol=field(); if(!std::getline(std::cin,count)) throw std::runtime_error("missing header count"); size_t nh=std::stoul(count);
+    std::vector<std::pair<std::string,std::string>> headers;
+    for(size_t i=0;i<nh;i++) { auto name=field(); auto value=field(); headers.emplace_back(std::move(name),std::move(value)); }
+    if(!std::getline(std::cin,count)) throw std::runtime_error("missing body chunk count"); size_t nb=std::stoul(count);
+    std::vector<std::string> body; for(size_t i=0;i<nb;i++) body.push_back(field());
+    if(!std::getline(std::cin,count)) throw std::runtime_error("missing response status"); int response_status=std::stoi(count); if(response_status<100 || response_status>999) throw std::runtime_error("invalid response status"); if(!std::getline(std::cin,count)) throw std::runtime_error("missing response header count"); size_t nrh=std::stoul(count);
+    std::vector<std::pair<std::string,std::string>> response_headers;
+    for(size_t i=0;i<nrh;i++) { auto name=field(); auto value=field(); response_headers.emplace_back(std::move(name),std::move(value)); }
+    if(!std::getline(std::cin,count)) throw std::runtime_error("missing response body chunk count"); size_t nrb=std::stoul(count);
+    std::vector<std::string> response_body; for(size_t i=0;i<nrb;i++) response_body.push_back(field());
+    const char *path="/tmp/modsec-reference-rules.conf";
+    { std::ofstream f(path,std::ios::binary); f.write(rules_text.data(),rules_text.size()); if(!f) throw std::runtime_error("rules write failed"); }
+    modsecurity::ModSecurity engine; engine.setConnectorInformation("modsec-reference-regression/0.2");
+    modsecurity::RulesSet rules; if(rules.loadFromUri(path)<0) throw std::runtime_error("reference rejected fixture rules");
+    modsecurity::Transaction tx(&engine,&rules,nullptr);
+    if(tx.processConnection("127.0.0.1",12345,"127.0.0.1",80)<0 || tx.processURI(uri.c_str(),protocol.c_str(),method.c_str())<0) throw std::runtime_error("request setup failed");
+    for(const auto& h:headers) if(tx.addRequestHeader(h.first,h.second)<0) throw std::runtime_error("request header rejected");
+    auto observe=[&](const char *stage, int rc) {
+        modsecurity::ModSecurityIntervention in{}; bool has=tx.intervention(&in);
+        std::cout << stage << '\t' << rc << '\t' << (has ? 1 : 0) << '\t'
+                  << (has ? in.status : 0) << '\t' << (has && in.url ? in.url : "") << '\n';
+    };
+    int qh=tx.processRequestHeaders(); observe("request_headers", qh);
+    for(const auto& chunk:body) if(tx.appendRequestBody(reinterpret_cast<const unsigned char*>(chunk.data()),chunk.size())<0) throw std::runtime_error("request body append failed");
+    if(!body.empty()) { int qb=tx.processRequestBody(); observe("request_body",qb); }
+    for(const auto& h:response_headers) if(tx.addResponseHeader(h.first,h.second)<0) throw std::runtime_error("response header rejected");
+    int rh=tx.processResponseHeaders(response_status,"HTTP/1.1"); observe("response_headers",rh);
+    for(const auto& chunk:response_body) if(tx.appendResponseBody(reinterpret_cast<const unsigned char*>(chunk.data()),chunk.size())<0) throw std::runtime_error("response body append failed");
+    int rb=tx.processResponseBody(); observe("response_body",rb);
+    tx.processLogging(); return 0;
+} catch(const std::exception& e) { std::cerr << e.what() << "\n"; return 2; }
