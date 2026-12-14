@@ -9,4 +9,4 @@ name = "modsec-reference-regression-replay"
 path = "src/main.rs"
 
 [dependencies]
-modsec = { path = "../../../crates/modsec" }
+modsec = { version = "0.1.0", path = "../../../crates/modsec" }

@@ -5,7 +5,7 @@
 `cargo test -p modsec-unit-replay --locked` 包含通过公开 `Engine`、
 `RuleSet::transaction` 和 `process_request_headers` 执行的无害已知答案控制。
 测试只加载一次合成标签规则，按 GET/POST/GET 顺序创建事务，并断言各事务
-的结果及存储消息 ID；另有畸形规则控制，断言引擎返回带行号的加载诊断。
+的结果及存储消息 ID；另有畸形规则控制，断言引擎返回带行号的加载诊断。阶段可执行桥接现支持 `RESPONSE_STATUS`、按顺序传递的 `RESPONSE_HEADER`（含重复/空值）及 `RESPONSE_BODY`，并通过公开 API 调用响应头和响应体阶段。响应字段必须提供状态码；无效状态/十六进制及孤立帧均为终止错误。可执行已知答案测试使用规则 ID 73101–73103 验证 phase 3/4 正向结果、负向、无效及缺失响应控制。该窄范围桥接测试不代表夹具断言已评估。Python 夹具编码器接受文本 `response_status`、`response_headers`、`response_body`；其他无关字段及未评估断言仍明确报告为不支持。本环境缺少可选 PyYAML（`ModuleNotFoundError: yaml`），故 Python 编码器测试无法运行；Rust 阶段可执行测试独立运行。
 这仅验证调用线路，不执行 CRS 规则，也不代表支持所提供的 CRS 配置。
 现有 Python/native fixture 适配器保持不变。fixture 到 Rust 的有序阶段桥接、
 完整可观察记录对齐，以及原样 setup 加 27 个文件的 Rust 加载配置仍未实现；

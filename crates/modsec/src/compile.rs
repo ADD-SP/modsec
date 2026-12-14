@@ -117,6 +117,14 @@ fn ctl_request_body_processor(control: &str) -> Option<RuleAction> {
         })
 }
 
+/// v3.0.17 parses this control as a generic Action, with no execution override.
+fn ctl_force_request_body_variable(control: &str) -> Option<RuleAction> {
+    let (name, value) = control.split_once('=')?;
+    (name.eq_ignore_ascii_case("forceRequestBodyVariable")
+        && (value.eq_ignore_ascii_case("on") || value.eq_ignore_ascii_case("off")))
+    .then_some(RuleAction::ForceRequestBodyVariable)
+}
+
 fn ctl_audit_engine(control: &str) -> Option<RuleAction> {
     let (name, value) = control.split_once('=')?;
     if !name.eq_ignore_ascii_case("auditEngine") {
@@ -221,7 +229,8 @@ pub(super) fn compile(
                     let selector = target.selector;
                     let scalar_supported = matches!(
                         family.as_str(),
-                        "REQUEST_METHOD"
+                        "MATCHED_VAR"
+                            | "REQUEST_METHOD"
                             | "RESPONSE_STATUS"
                             | "RESPONSE_BODY"
                             | "RESPONSE_HEADERS"
@@ -505,6 +514,8 @@ pub(super) fn compile(
                             });
                         } else if let Some(processor) = ctl_request_body_processor(control) {
                             compiled.push(processor);
+                        } else if let Some(force) = ctl_force_request_body_variable(control) {
+                            compiled.push(force);
                         } else if let Some(policy) = ctl_audit_engine(control) {
                             compiled.push(policy);
                         } else if control
@@ -516,6 +527,13 @@ pub(super) fn compile(
                             name.eq_ignore_ascii_case("requestBodyProcessor")
                         }) {
                             return Err(LoadError::new(line, "unsupported request body processor"));
+                        } else if control.split_once('=').is_some_and(|(name, _)| {
+                            name.eq_ignore_ascii_case("forceRequestBodyVariable")
+                        }) {
+                            return Err(LoadError::new(
+                                line,
+                                "invalid forceRequestBodyVariable value",
+                            ));
                         } else {
                             return Err(LoadError::new(
                                 line,
@@ -930,6 +948,8 @@ pub(super) fn compile(
                             });
                         } else if let Some(processor) = ctl_request_body_processor(control) {
                             compiled_actions.push(processor);
+                        } else if let Some(force) = ctl_force_request_body_variable(control) {
+                            compiled_actions.push(force);
                         } else if let Some(policy) = ctl_audit_engine(control) {
                             compiled_actions.push(policy);
                         } else if control
@@ -941,6 +961,13 @@ pub(super) fn compile(
                             name.eq_ignore_ascii_case("requestBodyProcessor")
                         }) {
                             return Err(LoadError::new(line, "unsupported request body processor"));
+                        } else if control.split_once('=').is_some_and(|(name, _)| {
+                            name.eq_ignore_ascii_case("forceRequestBodyVariable")
+                        }) {
+                            return Err(LoadError::new(
+                                line,
+                                "invalid forceRequestBodyVariable value",
+                            ));
                         } else {
                             return Err(LoadError::new(
                                 line,
@@ -1092,12 +1119,6 @@ pub(super) fn compile(
                         negated,
                     }
                 } else if let Some(pattern) = tx_regex {
-                    if matches!(operator, MethodOperator::Numeric(_)) {
-                        return Err(LoadError::new(
-                            line,
-                            "TX regex target requires value operator",
-                        ));
-                    }
                     RuleCondition::TxRegex {
                         regex: crate::regex::Regex::new_with_match_limit(pattern, pcre_match_limit)
                             .map_err(|error| error.to_string()),
@@ -1186,7 +1207,8 @@ pub(super) fn compile(
                             })
                             || matches!(
                                 family.as_str(),
-                                "REQUEST_METHOD"
+                                "MATCHED_VAR"
+                                    | "REQUEST_METHOD"
                                     | "REQUEST_PROTOCOL"
                                     | "REQUEST_LINE"
                                     | "REQBODY_PROCESSOR"
