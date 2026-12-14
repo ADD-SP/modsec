@@ -1,0 +1,14 @@
+Unmodified ModSecurity v3.0.17 public C++ API observation
+
+Environment: pkg-config --modversion modsecurity => 3.0.17
+Build: c++ -std=c++17 verification/gaps/native_probe/reqbody_error_msg.cpp $(pkg-config --cflags --libs modsecurity) -o /tmp/reqbody-probe
+Run: /tmp/reqbody-probe sequence
+
+This reuses one accepted RulesSet (load return 3) for two distinct Transaction instances. Both set Content-Type: application/json and run request headers/body. Rule 1 explicitly selects JSON. A phase-2 REQBODY_ERROR rule emits ERR:%{REQBODY_ERROR_MSG} when true; another emits RESET:%{REQBODY_ERROR_MSG} when false.
+
+Raw stdout:
+LOAD_RETURN=3 PARSER_ERROR=
+SEQUENCE_INDEX=0 BODY=abcdef process_body=1 intervention=1 status=424 log=[client 127.0.0.1] ModSecurity: Access denied with code 424 (phase 2). Matched "Operator `Gt' with parameter `0' against variable `REQBODY_ERROR' (Value: `1' ) [file "<<reference missing or not informed>>"] [line "3"] [id "5"] [rev ""] [msg "ERR:JSON parsing error: lexical error: invalid char in json text.\x0a"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/"] [unique_id "179728687795.011177"] [ref "v67,1"]
+SEQUENCE_INDEX=1 BODY={"fruit":"apple"} process_body=1 intervention=1 status=425 log=[client 127.0.0.1] ModSecurity: Access denied with code 425 (phase 2). Matched "Operator `Eq' with parameter `0' against variable `REQBODY_ERROR' (Value: `0' ) [file "<<reference missing or not informed>>"] [line "4"] [id "6"] [rev ""] [msg "RESET:"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/"] [unique_id "179728687714.541841"] [ref "v67,1"]
+
+Observable result: malformed abcdef has REQBODY_ERROR=1 and expanded diagnostic in the public intervention log message. The following valid JSON transaction on the same ruleset has REQBODY_ERROR=0 and expands the diagnostic macro to empty text. IDs and parser wording are retained as raw output, not used as compatibility assertions.
