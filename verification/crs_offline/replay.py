@@ -33,6 +33,14 @@ def replay(fixture: Path, rules: Path, runner: Path, test_id: str) -> dict:
         raise ValueError("malformed stage ordering")
     stage = case.stages[0]
     fields = stage.input
+    required = {"method", "uri"}
+    for item in case.stages:
+        missing = sorted(required - set(item.input))
+        if missing:
+            raise ValueError(f"stage {item.index}: cannot replay with absent required API inputs: {', '.join(missing)}")
+        values = item.input
+        if any(key in values for key in ("response_body", "response_data")) and "response_status" not in values:
+            raise ValueError(f"stage {item.index}: response body without response_status cannot be represented by this API")
     headers = fields.get("headers", {})
     if not isinstance(headers, dict) or not all(isinstance(k, str) and isinstance(v, str) for k, v in headers.items()):
         raise ValueError("request headers must be a string-to-string mapping")
@@ -50,11 +58,13 @@ def replay(fixture: Path, rules: Path, runner: Path, test_id: str) -> dict:
                 values = log[key] if isinstance(log[key], list) else [log[key]]
                 target = unexpected_ids if key.startswith("no_") else expected_ids
                 target.extend(int(value) for value in values)
-    method = fields.get("method", "")
-    uri = fields.get("uri", "")
+    method = fields["method"]
+    uri = fields["uri"]
     if not isinstance(method, str) or not isinstance(uri, str):
         raise ValueError("method and uri must be text")
     version = fields.get("version", "1.1")
+    # processConnection requires connection metadata; these are explicit adapter
+    # defaults when FTW omits them, not request fields or network destinations.
     dest_addr = fields.get("dest_addr", "127.0.0.1")
     port = fields.get("port", 80)
     if not all(isinstance(value, str) for value in (version, dest_addr)):
@@ -89,7 +99,7 @@ def replay(fixture: Path, rules: Path, runner: Path, test_id: str) -> dict:
             raise ValueError("request headers must be a string-to-string mapping")
         b = values.get("data", values.get("body", ""))
         if not isinstance(b, str): raise ValueError("request body must be decoded text")
-        m, u = values.get("method", ""), values.get("uri", "")
+        m, u = values["method"], values["uri"]
         v, d, pnum = values.get("version", "1.1"), values.get("dest_addr", "127.0.0.1"), values.get("port", 80)
         if not all(isinstance(x, str) for x in (m, u, v, d)): raise ValueError("method, uri, version and dest_addr must be text")
         api_version_for_evidence(v)
@@ -105,7 +115,7 @@ def replay(fixture: Path, rules: Path, runner: Path, test_id: str) -> dict:
             try: code = int(rs.split(None, 1)[0])
             except (ValueError, IndexError) as exc: raise ValueError("response_status must begin with an HTTP status code") from exc
             if not 100 <= code <= 599: raise ValueError("response_status code must be between 100 and 599")
-        supplied = rs is not None or "response_body" in values or "response_data" in values
+        supplied = rs is not None
         frame = (b"MRQ3" if supplied else b"MRQ4") + field(m.encode()) + field(u.encode()) + field(v.encode()) + field(d.encode()) + field(str(pnum).encode())
         frame += struct.pack(">I", len(h))
         for name, value in h.items(): frame += field(name.encode()) + field(value.encode())
@@ -170,7 +180,8 @@ def replay(fixture: Path, rules: Path, runner: Path, test_id: str) -> dict:
     output = pred if isinstance(pred, dict) else {}
     unsupported_predicates = sorted(set(output) - supported_predicates)
     return {"fixture": fixture.name, "rule_id": case.rule_id, "test_id": case.test_id,
-            "stage": stage.index, "mapped_input": {"method": method, "uri": uri, "version": version, "version_original_utf8_hex": version.encode("utf-8").hex(), "version_api_numeric": api_version_for_evidence(version), "dest_addr": dest_addr, "port": port_number, "headers": list(headers.items())},
+            "stage": stage.index, "mapped_input": {"method": method, "uri": uri, "version": version, "version_synthesized": "version" not in fields, "version_original_utf8_hex": version.encode("utf-8").hex(), "version_api_numeric": api_version_for_evidence(version), "dest_addr": dest_addr, "port": port_number, "connection_metadata_synthesized": sorted(set(("dest_addr", "port")) - set(fields)), "headers": list(headers.items()), "headers_supplied": "headers" in fields, "body_supplied": "data" in fields or "body" in fields},
+            "response_status_synthesized": False,
             "unsupported_input_fields": sorted(set(unsupported_fields) - {"response_status", "response_body", "response_data"}),
             "expected_log_ids": expected_ids, "unexpected_log_ids": unexpected_ids,
             "observed_log_ids": [item["id"] for item in observed_ordered],

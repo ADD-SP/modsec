@@ -23,7 +23,7 @@ python3 -m unittest discover -s verification/crs_offline -p 'test_*.py'
 
 PyYAML 6.0.2 is an established release (published 2024-09-29), MIT licensed; it is used because YAML semantics cannot be faithfully recovered with indentation regexes. The fixture adapter uses `yaml.safe_load`, not constructors for arbitrary Python objects. The dependency is not a Rust/runtime dependency. For reproducible environments install exactly the pin above; retain normal package-manager provenance and hash output in the run record.
 
-`adapter.py` materializes each case and ordered stage with source/test/rule identity, the full decoded FTW `input` mapping and the original `output` predicate mapping. Textual request/response values have UTF-8 byte views; absent fields remain absent, and arbitrary nested values remain available in `input`. Preserve and hash original fixture files for byte-exact evidence; decoded YAML is not a substitute. v3.0.17 `processURI` expects only a numeric version (`1.0`, `1.1`, `2.0`): its implementation constructs `HTTP/` + version for `REQUEST_PROTOCOL`. The offline test runner explicitly maps FTW `HTTP/1.1` to `1.1`, and accepts numeric forms unchanged; malformed or other tokens are rejected. Thus `REQUEST_PROTOCOL` remains `HTTP/1.1`, rather than spuriously becoming `HTTP/HTTP/1.1`. This mapping is test-adapter-only. Connection mapping and local loopback defaults are unchanged.
+`adapter.py` materializes each case and ordered stage with source/test/rule identity, the full decoded FTW `input` mapping and the original `output` predicate mapping. Textual request/response values have UTF-8 byte views; absent fields remain absent, and arbitrary nested values remain available in `input`. Preserve and hash original fixture files for byte-exact evidence; decoded YAML is not a substitute. v3.0.17 `processURI` expects only a numeric version (`1.0`, `1.1`, `2.0`): its implementation constructs `HTTP/` + version for `REQUEST_PROTOCOL`. The offline test runner explicitly maps FTW `HTTP/1.1` to `1.1`, and accepts numeric forms unchanged; malformed or other tokens are rejected. Because the public API requires a version argument, absent fixture versions use the explicit API-required mapping `1.1`; each report marks `version_synthesized: true`. Thus `REQUEST_PROTOCOL` remains `HTTP/1.1`, rather than spuriously becoming `HTTP/HTTP/1.1`. This mapping is test-adapter-only. Absent method, URI, or version makes a stage unreplayable and is rejected rather than filled in. Absent headers/body are sent as empty API values, with supplied-presence flags in the report. Response body without response_status is rejected; a supplied response status is required to invoke response APIs. FTW dest_addr/port are connection metadata passed to processConnection, not contacted destinations; omitted values use explicitly reported local API-required metadata defaults.
 
 ## Faithful local playback contract
 
@@ -79,7 +79,7 @@ URI and HTTP version, an ordered count and length-prefixed header name/value
 pairs, then a length-prefixed request body. This preserves embedded NUL bytes
 and repeated header names without argv or YAML-map key loss at the native
 boundary. The replay helper encodes these frames and includes data/body when
-decoded as text. The native runner processes request headers, appends the full
+ decoded as text. The native runner processes request headers, appends the full
 body byte range and runs request-body processing when nonempty. `MRQ2` adds a
 numeric response status, protocol, ordered response headers, and length-prefixed
 response body; the runner forwards those via public response transaction methods
@@ -89,7 +89,7 @@ Arbitrary response-header encodings and byte-valued YAML scalars remain
 unsupported. A discriminating response-phase KAT passes a NUL-bearing body alongside a
 body token, and two ordered duplicate headers whose later value is observed.
 This proves transport fidelity at the adapter boundary, not end-to-end CRS
-fixture compatibility. No fixture destination is used. Reproduce after
+fixture compatibility. Fixture dest_addr/port are passed only as transaction connection metadata to processConnection; no network destination is contacted. Reproduce after
 creating `/tmp/crs.conf` and `/tmp/nrunner` as above with
 `python3 -m unittest discover -s verification/crs_offline -p 'test_*.py'` in
 the pinned PyYAML virtual environment.

@@ -12,7 +12,7 @@ from adapter import evaluate_log_ids, parse_fixture
 class NativeReplayTests(unittest.TestCase):
     def test_sequence_uses_one_framed_invocation_and_keeps_stage_judgements_distinct(self):
         import tempfile, struct
-        fixture_text = b'''rule_id: 1\ntests:\n- test_id: seq\n  stages:\n  - input: {method: GET, uri: /one}\n    output: {log: {no_expect_id: 8}}\n  - input: {method: POST, uri: /two}\n    output: {log: {expect_id: 8}}\n'''
+        fixture_text = b'''rule_id: 1\ntests:\n- test_id: seq\n  stages:\n  - input: {method: GET, uri: /one, version: '1.1'}\n    output: {log: {no_expect_id: 8}}\n  - input: {method: POST, uri: /two, version: '1.1'}\n    output: {log: {expect_id: 8}}\n'''
         native = b"log_callback\tregistered\nload\t1\nrule\t8\tphase=1\nstage\t1\tresult=0\nrequest\t0\tintervention=1\tstatus=403\nrule\t8\tphase=2\nstage\t2\tresult=0\n"
         with tempfile.TemporaryDirectory() as directory:
             fixture = Path(directory) / "fixture.yaml"
@@ -28,7 +28,7 @@ class NativeReplayTests(unittest.TestCase):
 
     def test_sequence_failure_is_reported_not_discarded(self):
         import tempfile
-        fixture_text = b'tests:\n- test_id: seq\n  stages:\n  - input: {method: GET, uri: /}\n  - input: {method: GET, uri: /}\n'
+        fixture_text = b"tests:\n- test_id: seq\n  stages:\n  - input: {method: GET, uri: /, version: '1.1'}\n  - input: {method: GET, uri: /, version: '1.1'}\n"
         with tempfile.TemporaryDirectory() as directory:
             fixture = Path(directory) / "fixture.yaml"; fixture.write_bytes(fixture_text)
             with patch("replay.subprocess.run", return_value=SimpleNamespace(stdout=b"log_callback\tregistered\nstage\t1\tresult=0\n", stderr=b"invalid_sequence_frame\n", returncode=2)):
@@ -39,7 +39,7 @@ class NativeReplayTests(unittest.TestCase):
     def test_transaction_records_survive_missing_callback_and_keep_order_duplicates(self):
         import tempfile
         from pathlib import Path
-        fixture_text = b'''rule_id: 1\ntests:\n- test_id: x\n  stages:\n  - input: {method: GET, uri: /}\n    output: {log: {expect_ids: [7, 7]}}\n'''
+        fixture_text = b'''rule_id: 1\ntests:\n- test_id: x\n  stages:\n  - input: {method: GET, uri: /, version: '1.1'}\n    output: {log: {expect_ids: [7, 7]}}\n'''
         native = b"log_callback\tregistered\nload\t1\nrule\t7\tphase=1\nrule\t7\tphase=2\nrequest\t0\tintervention=1\tstatus=403\n"
         with tempfile.TemporaryDirectory() as directory:
             fixture = Path(directory) / "fixture.yaml"

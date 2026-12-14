@@ -27,7 +27,7 @@ python3 verification/crs_offline/inventory.py /opt/owasp-crs-4.31.0/tests/regres
 
 ## 本地回放契约
 
-每个 YAML `tests[]` 条目是一个用例；其 `stages[]` 按顺序属于同一用例。必须保留所有阶段，包括响应输入。通过引擎进程内事务 API 处理每阶段的 `input`。禁止使用 `dest_addr`、`port`、HTTP 客户端、子进程、Docker 或夹具定义的外部目标。method、URI、协议版本、headers、body/data 和任何响应字段均须按引擎 API 接受的字节/值保留。缺失字段保持缺失；不得擅自填入普通框架默认值；若引擎契约要求默认值，须记录差异。
+每个 YAML `tests[]` 条目是一个用例；其 `stages[]` 按顺序属于同一用例。必须保留所有阶段，包括响应输入。通过引擎进程内事务 API 处理每阶段的 `input`。禁止使用 `dest_addr`、`port`、HTTP 客户端、子进程、Docker 或夹具定义的外部目标。method、URI、协议版本、headers、body/data 和任何响应字段均须按引擎 API 接受的字节/值保留。缺少 method 或 uri 时拒绝重放。公开 API 要求 version 参数，故缺失时显式映射为 `1.1`，报告用 `version_synthesized: true` 标出。缺少 headers/body 时 API 收到空值，并在报告中标明字段是否提供。缺少 response_status 的响应正文会被拒绝。dest_addr/port 是传给 processConnection 的连接元数据（缺省值明确记录），不是网络目标；不会建立连接。
 
 对相应阶段的进程内观测记录评估 `output` 谓词。尤其是 `output.log.expect_ids`/`expect_id` 和 `no_expect_ids`/`no_expect_id`，断言该阶段事务日志中规则 ID 的存在或缺失；`output.status` 等其他输出字段是独立谓词，不可替代日志谓词。保留测试/用例/阶段标识；不支持的谓词须报告为不支持，不能判通过。即使引擎尚不能实现某谓词或输入字段，也须运行完整夹具清单。
 
