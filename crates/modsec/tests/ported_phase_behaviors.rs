@@ -285,5 +285,8 @@ fn response_status_and_borrowed_body_are_operands_in_their_gated_phases() {
             .with_response_headers(&other_type)
             .with_response_body(b"payload"),
     );
-    assert_eq!(mime_blocked.process_response_body().unwrap(), Outcome::Continue);
+    assert_eq!(
+        mime_blocked.process_response_body().unwrap(),
+        Outcome::Continue
+    );
 }

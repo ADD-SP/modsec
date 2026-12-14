@@ -412,7 +412,13 @@ fn skip_after_state_is_phase_local_across_public_transaction_phases() {
     let mut tx = rules.transaction(Request::new("POST").with_response_status(201));
     assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
     assert_eq!(tx.tx_get("early").unwrap(), Some(b"seen".as_slice()));
-    assert_eq!(tx.process_response_headers().unwrap(), Outcome::Deny { status: 461, rule_id: 8604 });
+    assert_eq!(
+        tx.process_response_headers().unwrap(),
+        Outcome::Deny {
+            status: 461,
+            rule_id: 8604
+        }
+    );
 }
 
 #[test]

@@ -501,7 +501,8 @@ impl<'s, 'r> Transaction<'s, 'r> {
             return Ok(Outcome::Continue);
         }
         *processed = true;
-        if phase == 4 && (!self.ruleset.response_body_access || !self.response_mime_type_allowed()) {
+        if phase == 4 && (!self.ruleset.response_body_access || !self.response_mime_type_allowed())
+        {
             return Ok(Outcome::Continue);
         }
         match evaluate::phase(
