@@ -91,7 +91,9 @@ pub enum Outcome {
 
 #[derive(Debug, Clone)]
 struct Rule {
-    method: String,
+    method: Option<String>,
+    phrases: Option<phrase::PhraseMatcher>,
+    negated: bool,
     id: u32,
     status: u16,
     phase: u8,

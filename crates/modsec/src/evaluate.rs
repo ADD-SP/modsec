@@ -9,7 +9,20 @@ pub(super) fn request_headers(enabled: bool, rules: &[Rule], method: &[u8]) -> O
     }
     rules
         .iter()
-        .find(|rule| rule.phase == 1 && method == rule.method.as_bytes())
+        .find(|rule| {
+            if rule.phase != 1 {
+                return false;
+            }
+            let matched = rule
+                .method
+                .as_ref()
+                .is_some_and(|value| method == value.as_bytes())
+                || rule
+                    .phrases
+                    .as_ref()
+                    .is_some_and(|phrases| phrases.is_match(method));
+            matched ^ rule.negated
+        })
         .map_or(Outcome::Continue, |rule| Outcome::Deny {
             status: rule.status,
             rule_id: rule.id,
@@ -24,19 +37,25 @@ mod tests {
     fn source_order_and_decline_are_preserved() {
         let rules = [
             Rule {
-                method: "PUT".into(),
+                method: Some("PUT".into()),
+                phrases: None,
+                negated: false,
                 id: 1,
                 status: 401,
                 phase: 1,
             },
             Rule {
-                method: "POST".into(),
+                method: Some("POST".into()),
+                phrases: None,
+                negated: false,
                 id: 2,
                 status: 402,
                 phase: 1,
             },
             Rule {
-                method: "POST".into(),
+                method: Some("POST".into()),
+                phrases: None,
+                negated: false,
                 id: 3,
                 status: 403,
                 phase: 1,
