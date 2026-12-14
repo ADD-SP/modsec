@@ -136,7 +136,9 @@ class NativeMessageTests(unittest.TestCase):
         def observe(uri):
             record = {"title": "benign transaction log callback isolation", "rules": rules,
                       "request": {"method": "GET", "uri": uri, "headers": {}}}
-            result = self.run_record(record)
+            # Exercise the public fixture adapter directly; this test lives in
+            # NativeMessageTests, whose class owns run_record.
+            result = NativeMessageTests().run_record(record)
             self.assertEqual(result.returncode, 0, result.stderr)
             return json.loads(result.stdout)["server_log"]
 
