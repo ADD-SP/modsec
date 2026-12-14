@@ -29,3 +29,5 @@ rustfmt +nightly --check --edition=2024 verification/crs/candidate-observer/src/
 可执行程序对每一行 stdin JSONL 恰好输出一条 JSON 结果，包括格式错误的 JSON（`id: null`、`input_line`、`not_processed`）。有效行保留输入场景 `id`；输出按序提供事务观测、数量、序号，以及由场景 ID 和从零开始的事务索引推导出的 `stage_id`。传输输入没有 `stage_id`，因此这是明确标注的推导关联，不是身份证明。预检失败时不输出任何事务观测（不处理部分输入）。`load.status` 区分可信规则源已接受、带原始引擎诊断的强类型解析拒绝（`rejected`）及不支持/预检结果。引擎执行错误标记为未完成，绝不伪装成断言失败。
 
 每个 status 都是输入响应状态，不是宿主未来生成的响应状态。每个已处理阶段后立即获取 intervention；发生破坏性干预后停止后续阶段，并不声称已处理 logging。Audit 观测仍为 pending/unsupported。合成测试覆盖 phase-1 拒绝及非破坏性控制；仅为实现冒烟测试。
+
+预检要求 `id` 为非空字符串，拒绝未知的 envelope/transaction 字段，并在执行该场景的任一事务前拒绝非零 `wait_ms`。仅接受 version `1.1` 与 protocol scheme `http`；传给引擎的请求 protocol 为 `1.1`，响应 protocol 为 `HTTP/1.1`。观测包含 Connection 与 Uri 阶段。日志 message/data 同时保留 UTF-8 有损显示和精确字节数组。这些只是投影观测，尚未独立证明与宿主预期一致。

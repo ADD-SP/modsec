@@ -2,6 +2,8 @@
 
 This narrow observer executes only locally supplied v1 JSON records with one trusted, fixed SecLang source. It is not a comparator, CRS runner, or readiness certificate. Inputs whose rule source differs, whose envelope is unsupported, or whose types/byte values are invalid fail closed. Engine load errors are reported as `rejected`; envelope and unsupported cases are `unsupported`. The transaction output derives `stage_id` as `<scenario id>#<index>:derived`; it is not a manifest identity match. Engine stages and public server logs are returned. Audit messages are pending because the current slice does not render audit output. Status reflects supplied host response status. State is isolated per scenario; transactions share one compiled engine but use independent transaction states.
 
+Preflight requires a nonempty string `id`, rejects unknown envelope/transaction keys, and rejects any `wait_ms` other than zero before running any transaction in that scenario. Inputs accept only version `1.1` and protocol scheme `http`; the engine request protocol is `1.1`, while response protocol is supplied as `HTTP/1.1`. Connection and Uri stages are included. Log message/data have both UTF-8-lossy display values and exact byte arrays. These are projected observations only; protocol behavior has not been independently established against host expectations.
+
 Build against the supplied engine source tree (must have Cargo.lock):
 
 ```sh

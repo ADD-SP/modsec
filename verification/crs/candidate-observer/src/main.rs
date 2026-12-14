@@ -23,6 +23,27 @@ fn validate_transaction(t: &Value, index: usize) -> Result<(), String> {
     if !t.is_object() {
         return Err(fail("object"));
     }
+    let allowed = [
+        "client_ip",
+        "server_ip",
+        "method",
+        "uri",
+        "version",
+        "protocol",
+        "request_body",
+        "response_body",
+        "request_headers",
+        "response_headers",
+        "client_port",
+        "server_port",
+        "status",
+        "wait_ms",
+    ];
+    if t.as_object()
+        .is_some_and(|o| o.keys().any(|k| !allowed.contains(&k.as_str())))
+    {
+        return Err(fail("unknown field"));
+    }
     for key in [
         "client_ip",
         "server_ip",
@@ -94,6 +115,17 @@ impl From<&str> for Failure {
 fn run(v: Value, trusted: &str) -> Value {
     let id = v.get("id").cloned().unwrap_or(Value::Null);
     let result = (|| -> Result<Value, Failure> {
+        if !v.is_object()
+            || v.as_object().is_some_and(|o| {
+                o.keys()
+                    .any(|k| !["v", "id", "rules", "probes", "transactions"].contains(&k.as_str()))
+            })
+        {
+            return Err("unknown envelope field".into());
+        }
+        if v["id"].as_str().is_none_or(str::is_empty) {
+            return Err("id must be a nonempty string".into());
+        }
         if v["v"].as_u64() != Some(1)
             || v["rules"].as_str() != Some(trusted)
             || v["probes"].as_array().is_none_or(|a| !a.is_empty())
@@ -106,6 +138,9 @@ fn run(v: Value, trusted: &str) -> Value {
         }
         for (index, transaction) in ts.iter().enumerate() {
             validate_transaction(transaction, index)?;
+            if transaction["wait_ms"].as_u64() != Some(0) {
+                return Err(format!("transaction {index}: nonzero wait_ms unsupported").into());
+            }
         }
         let engine = Engine::compile_source(0, trusted.as_bytes()).map_err(Failure::Load)?;
         let mut outs = Vec::new();
@@ -141,7 +176,7 @@ fn run(v: Value, trusted: &str) -> Value {
                     .collect()
             };
             let mut req = RequestInput::owned(method.to_vec(), uri.to_vec(), rb);
-            req.protocol = std::borrow::Cow::Owned(proto.to_vec());
+            req.protocol = std::borrow::Cow::Borrowed(b"1.1");
             req.headers = howned("request_headers")?;
             let ci = field("client_ip")?.as_bytes().to_vec();
             let si = field("server_ip")?.as_bytes().to_vec();
@@ -162,7 +197,7 @@ fn run(v: Value, trusted: &str) -> Value {
                     u16::try_from(t["status"].as_u64().ok_or("status invalid")?)
                         .map_err(|_| "status range")?,
                 ),
-                protocol: std::borrow::Cow::Owned(proto.to_vec()),
+                protocol: std::borrow::Cow::Borrowed(b"HTTP/1.1"),
                 headers: howned("response_headers")?,
                 body: std::borrow::Cow::Owned(sb),
             };
@@ -170,6 +205,8 @@ fn run(v: Value, trusted: &str) -> Value {
             let mut stages = Vec::new();
             let mut intercepted = false;
             for (phase, name) in [
+                (Phase::Connection, "connection"),
+                (Phase::Uri, "uri"),
                 (Phase::RequestHeaders, "request_headers"),
                 (Phase::RequestBody, "request_body"),
                 (Phase::ResponseHeaders, "response_headers"),
@@ -184,7 +221,7 @@ fn run(v: Value, trusted: &str) -> Value {
                     break;
                 }
             }
-            let logs:Vec<_>=tx.state().server_logs().map(|l|json!({"id":l.id,"message":String::from_utf8_lossy(&l.message),"disruptive":l.disruptive,"audit_log":l.audit_log,"data":l.data.as_ref().map(|x|String::from_utf8_lossy(x).to_string()),"severity":l.severity,"tags":l.tags})).collect();
+            let logs:Vec<_>=tx.state().server_logs().map(|l|json!({"id":l.id,"message":String::from_utf8_lossy(&l.message),"message_bytes":l.message,"disruptive":l.disruptive,"audit_log":l.audit_log,"data":l.data.as_ref().map(|x|String::from_utf8_lossy(x).to_string()),"data_bytes":l.data,"severity":l.severity,"tags":l.tags})).collect();
             outs.push(json!({"stage_id":format!("{}#{i}:derived",id.as_str().unwrap_or("scenario")),"stage_id_provenance":"derived from scenario id and transaction index; input has no stage_id","ordinal":i,"status":inp.response.status,"status_provenance":"input response status; not host response status","intercepted":intercepted,"stages":stages,"server_logs":logs,"audit_messages":[],"audit_messages_status":"pending"}));
         }
         Ok(
@@ -330,5 +367,24 @@ mod tests {
                 .unwrap_err()
                 .contains("wait_ms")
         );
+    }
+
+    #[test]
+    fn preflights_id_unknown_fields_and_wait_before_any_execution() {
+        let rules = "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq POST\" \"id:41,phase:1,pass,log,msg:'post'\"";
+        let mut no_id = synthetic("POST");
+        no_id.as_object_mut().unwrap().remove("id");
+        assert_eq!(run(no_id, rules)["load"]["status"], "unsupported");
+        let mut unknown = synthetic("POST");
+        unknown["transactions"][0]["surprise"] = json!(true);
+        assert_eq!(run(unknown, rules)["load"]["status"], "unsupported");
+        let mut delayed = synthetic("POST");
+        let second = delayed["transactions"][0].clone();
+        delayed["transactions"].as_array_mut().unwrap().push(second);
+        delayed["transactions"][1]["wait_ms"] = json!(1);
+        delayed["transactions"][0]["method"] = json!("GET");
+        let result = run(delayed, rules);
+        assert_eq!(result["load"]["status"], "unsupported");
+        assert_eq!(result["transaction_count"], 0);
     }
 }
