@@ -91,26 +91,37 @@ impl ByteRange {
 }
 
 fn parse_endpoint(bytes: &[u8], offset: usize) -> Result<i32, ByteRangeError> {
-    let s = std::str::from_utf8(bytes).map_err(|_| ByteRangeError {
-        offset,
-        kind: ByteRangeErrorKind::InvalidInteger,
-    })?;
     // Match std::stoi: skip C-locale whitespace, consume one optional sign and
-    // the maximal decimal prefix; trailing characters are deliberately ignored.
-    let s = s.trim_start_matches([' ', '\t', '\n', '\r', '\u{0b}', '\u{0c}']);
-    let bytes = s.as_bytes();
-    let sign_len = usize::from(matches!(bytes.first(), Some(b'+' | b'-')));
-    let digits = bytes[sign_len..]
+    // the maximal decimal prefix; even non-UTF-8 trailing bytes are ignored.
+    let start = bytes
         .iter()
-        .take_while(|b| b.is_ascii_digit())
-        .count();
-    let value = (digits > 0)
-        .then(|| s[..sign_len + digits].parse::<i32>().ok())
-        .flatten();
-    let value = value.ok_or(ByteRangeError {
-        offset,
-        kind: ByteRangeErrorKind::InvalidInteger,
-    })?;
+        .position(|b| !matches!(b, b' ' | b'\t' | b'\n' | b'\r' | 0x0b | 0x0c))
+        .unwrap_or(bytes.len());
+    let input = &bytes[start..];
+    let negative = input.first() == Some(&b'-');
+    let digit_start = usize::from(matches!(input.first(), Some(b'+' | b'-')));
+    let digits = input[digit_start..]
+        .iter()
+        .take_while(|b| b.is_ascii_digit());
+    let mut saw_digit = false;
+    let mut magnitude = 0i64;
+    for digit in digits {
+        saw_digit = true;
+        magnitude = magnitude * 10 + i64::from(*digit - b'0');
+        if magnitude > i64::from(i32::MAX) + i64::from(negative) {
+            return Err(ByteRangeError {
+                offset,
+                kind: ByteRangeErrorKind::InvalidInteger,
+            });
+        }
+    }
+    if !saw_digit {
+        return Err(ByteRangeError {
+            offset,
+            kind: ByteRangeErrorKind::InvalidInteger,
+        });
+    }
+    let value = if negative { -magnitude } else { magnitude } as i32;
     if !(0..=255).contains(&value) {
         return Err(ByteRangeError {
             offset,
@@ -205,6 +216,9 @@ mod tests {
         // ignoring bytes after the parsed decimal prefix.
         assert!(!ByteRange::parse(b"\t+65junk").unwrap().matches(b"A"));
         assert!(!ByteRange::parse(b"65-66tail").unwrap().matches(b"AB"));
+        // std::stoi stops at the first non-digit byte without decoding the
+        // ignored suffix as UTF-8.
+        assert!(!ByteRange::parse(b"65\xff").unwrap().matches(b"A"));
         assert!(ByteRange::parse(b"256tail").is_err());
     }
     #[test]
