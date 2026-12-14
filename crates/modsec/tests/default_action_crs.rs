@@ -107,3 +107,15 @@ fn executable_compiler_rejects_block_default_without_silent_loss() {
         assert!(error.to_string().contains("block"));
     }
 }
+
+#[test]
+fn executable_compiler_rejects_unimplemented_audit_log_defaults() {
+    use modsec::Engine;
+    for audit_action in ["auditlog", "noauditlog"] {
+        let config = format!(
+            "SecRuleEngine On\nSecDefaultAction \"phase:1,pass,{audit_action}\"\nSecRule REQUEST_METHOD \"@streq POST\" \"id:7031\"\n"
+        );
+        let error = Engine.load(&config).unwrap_err();
+        assert!(error.to_string().contains("auditlog/noauditlog"));
+    }
+}

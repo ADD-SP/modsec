@@ -54,6 +54,8 @@ pub struct DefaultAction {
     pub log: bool,
     /// Whether audit logging is enabled.
     pub audit_log: bool,
+    /// Whether `auditlog` or `noauditlog` was explicitly specified.
+    pub audit_log_explicit: bool,
     /// HTTP status inherited by a disruptive action, defaulting to 403.
     pub status: u16,
 }
@@ -95,6 +97,7 @@ pub fn lower(body: &str) -> Result<DefaultAction, Error> {
     let mut transformations = Vec::new();
     let mut log = true;
     let mut audit_log = false;
+    let mut audit_log_explicit = false;
     let mut status = None;
     for a in actions {
         match (a.name, a.argument) {
@@ -116,8 +119,14 @@ pub fn lower(body: &str) -> Result<DefaultAction, Error> {
             }
             ("log", None) => log = true,
             ("nolog", None) => log = false,
-            ("auditlog", None) => audit_log = true,
-            ("noauditlog", None) => audit_log = false,
+            ("auditlog", None) => {
+                audit_log = true;
+                audit_log_explicit = true;
+            }
+            ("noauditlog", None) => {
+                audit_log = false;
+                audit_log_explicit = true;
+            }
             ("status", Some(v)) => {
                 status = Some(
                     v.parse::<u16>()
@@ -146,6 +155,7 @@ pub fn lower(body: &str) -> Result<DefaultAction, Error> {
         disruptive,
         log,
         audit_log,
+        audit_log_explicit,
         status: status.unwrap_or(403),
     })
 }
@@ -175,8 +185,14 @@ pub fn inherit(default: &DefaultAction, rule_actions: &str) -> Result<DefaultAct
             }
             ("log", None) => result.log = true,
             ("nolog", None) => result.log = false,
-            ("auditlog", None) => result.audit_log = true,
-            ("noauditlog", None) => result.audit_log = false,
+            ("auditlog", None) => {
+                result.audit_log = true;
+                result.audit_log_explicit = true;
+            }
+            ("noauditlog", None) => {
+                result.audit_log = false;
+                result.audit_log_explicit = true;
+            }
             ("status", Some(v)) => {
                 result.status = v.parse().map_err(|_| err(a.span.start, "invalid status"))?
             }

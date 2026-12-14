@@ -51,6 +51,12 @@ pub(super) fn compile(
                         "only phase-1 defaults without transformations are supported",
                     ));
                 }
+                if default.audit_log_explicit {
+                    return Err(LoadError::new(
+                        line,
+                        "auditlog/noauditlog defaults are not executable by this engine",
+                    ));
+                }
                 phase1_default = Some(default);
             }
             Statement::Marker { name, line } => {
