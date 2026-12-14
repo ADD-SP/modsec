@@ -105,9 +105,15 @@ pub(super) fn compile(
                     "@le" => MethodOperator::Numeric(NumericOperator::Le),
                     _ => return Err(LoadError::new(line, "unsupported operator")),
                 };
-                let (mut id, mut status, mut phase, mut deny, mut pass) =
-                    (None, None, None, false, false);
-                for action in actions.split(',').map(str::trim) {
+                let (mut id, mut status, mut phase, mut deny, mut pass, mut skip) =
+                    (None, None, None, false, false, None);
+                let entries = crate::action_list::parse(&actions)
+                    .map_err(|_| LoadError::new(line, "invalid action list"))?;
+                for entry in entries {
+                    let action = match entry.argument {
+                        Some(arg) => format!("{}:{arg}", entry.name),
+                        None => entry.name.to_owned(),
+                    };
                     if let Some(v) = action.strip_prefix("id:") {
                         id = Some(
                             v.parse::<u32>()
@@ -127,6 +133,14 @@ pub(super) fn compile(
                         deny = true;
                     } else if action == "pass" {
                         pass = true;
+                    } else if let Some(v) = action.strip_prefix("skip:") {
+                        let count = v
+                            .parse::<usize>()
+                            .map_err(|_| LoadError::new(line, "invalid skip argument"))?;
+                        if count == 0 {
+                            return Err(LoadError::new(line, "invalid skip argument"));
+                        }
+                        skip = Some(count);
                     } else {
                         return Err(LoadError::new(
                             line,
@@ -136,8 +150,11 @@ pub(super) fn compile(
                 }
                 let id = id.ok_or_else(|| LoadError::new(line, "missing id"))?;
                 let phase = phase.ok_or_else(|| LoadError::new(line, "missing phase"))?;
-                if phase != 1 || !deny {
-                    return Err(LoadError::new(line, "rule requires phase:1 and deny"));
+                if phase != 1 || (!deny && !pass && skip.is_none()) {
+                    return Err(LoadError::new(
+                        line,
+                        "rule requires phase:1 and an execution action",
+                    ));
                 }
                 if id == 0 {
                     return Err(LoadError::new(line, "id must be nonzero"));
@@ -149,17 +166,23 @@ pub(super) fn compile(
                 if !(100..=599).contains(&status) {
                     return Err(LoadError::new(line, "status must be between 100 and 599"));
                 }
+                let mut executable = Vec::new();
+                if pass {
+                    executable.push(RuleAction::Pass);
+                }
+                if let Some(count) = skip {
+                    executable.push(RuleAction::Skip { count });
+                }
+                if deny {
+                    executable.push(RuleAction::Deny { status });
+                }
                 rules.push(Rule {
                     condition: RuleCondition::MethodOperator {
                         operator,
                         parameter: parameter.to_owned(),
                         negated,
                     },
-                    actions: if pass {
-                        vec![RuleAction::Pass, RuleAction::Deny { status }]
-                    } else {
-                        vec![RuleAction::Deny { status }]
-                    },
+                    actions: executable,
                     id,
                     phase,
                 });

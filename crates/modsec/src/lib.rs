@@ -115,6 +115,8 @@ enum RuleAction {
     /// Apply a compiled TX setvar expression after a rule matches.
     #[allow(dead_code)] // Constructed by the generated-PEG lowering change.
     SetVar { expression: Vec<u8> },
+    /// Skip the next number of rules after this matching rule.
+    Skip { count: usize },
 }
 
 /// One immutable executable rule, retaining metadata and ordered semantics.

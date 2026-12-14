@@ -133,6 +133,65 @@ fn unsupported_method_operator_is_rejected_during_loading() {
         .unwrap_err();
     assert_eq!(error.line(), 2);
 }
+
+#[test]
+fn phase_one_skip_counts_following_rules_only_after_a_match() {
+    let skipped = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@streq POST\" \"id:31,phase:1,pass,skip:1\"\n",
+            "SecRule REQUEST_METHOD \"@streq POST\" \"id:32,phase:1,deny,status:402\"\n",
+            "SecRule REQUEST_METHOD \"@streq POST\" \"id:33,phase:1,deny,status:403\"\n",
+        ))
+        .unwrap();
+    let mut tx = skipped.transaction(Request::new("POST"));
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 33
+        }
+    );
+
+    let unskipped = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@streq POST\" \"id:41,phase:1,pass\"\n",
+            "SecRule REQUEST_METHOD \"@streq POST\" \"id:42,phase:1,deny,status:402\"\n",
+        ))
+        .unwrap();
+    let mut tx = unskipped.transaction(Request::new("POST"));
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 402,
+            rule_id: 42
+        }
+    );
+
+    let skip_last = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@streq POST\" \"id:51,phase:1,pass,skip:3\"\n",
+            "SecRule REQUEST_METHOD \"@streq POST\" \"id:52,phase:1,deny\"\n",
+        ))
+        .unwrap();
+    let mut tx = skip_last.transaction(Request::new("POST"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+
+    let mut tx = skipped.transaction(Request::new("GET"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+}
+
+#[test]
+fn malformed_skip_argument_is_rejected_during_loading() {
+    for argument in ["", "nope", "-1", "'1'"] {
+        let source = format!(
+            "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq POST\" \"id:61,phase:1,pass,skip:{argument}\"\n"
+        );
+        assert!(Engine.load(&source).is_err(), "accepted skip:{argument}");
+    }
+}
 #[test]
 fn malformed_rule_reports_line() {
     let error = Engine

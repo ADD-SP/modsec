@@ -15,7 +15,13 @@ pub(super) fn request_headers(
     if !enabled {
         return Ok(Outcome::Continue);
     }
-    for rule in rules.iter().filter(|rule| rule.phase == 1) {
+    let phase_rules: Vec<_> = rules.iter().filter(|rule| rule.phase == 1).collect();
+    let mut skip_remaining = 0usize;
+    for rule in phase_rules {
+        if skip_remaining > 0 {
+            skip_remaining -= 1;
+            continue;
+        }
         let matches = match &rule.condition {
             RuleCondition::Always => true,
             RuleCondition::MethodOperator {
@@ -36,6 +42,7 @@ pub(super) fn request_headers(
         for action in &rule.actions {
             match action {
                 RuleAction::Pass => {}
+                RuleAction::Skip { count } => skip_remaining = *count,
                 RuleAction::SetVar { expression } => state.apply_setvar_bytes(expression)?,
                 RuleAction::Deny { status } => {
                     return Ok(Outcome::Deny {
