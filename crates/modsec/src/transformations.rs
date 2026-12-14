@@ -16,6 +16,8 @@ pub enum Transformation {
     Lowercase,
     /// Remove ASCII whitespace from both ends.
     Trim,
+    /// Replace each run of ASCII whitespace with a single space byte.
+    CompressWhitespace,
     /// Remove ASCII whitespace and the two byte values used by ModSecurity's
     /// byte-oriented non-breaking-space filter (0xA0 and 0xC2).
     RemoveWhitespace,
@@ -69,6 +71,7 @@ pub fn apply_transformations<'a>(
             Transformation::None => value,
             Transformation::Lowercase => map_if_changed(value, |byte| byte.to_ascii_lowercase()),
             Transformation::Trim => trim(value),
+            Transformation::CompressWhitespace => compress_whitespace(value),
             Transformation::RemoveWhitespace => remove_whitespace(value),
             Transformation::RemoveNulls => remove_nulls(value),
             Transformation::UrlDecode => url_decode(value),
@@ -369,9 +372,66 @@ fn hex(byte: u8) -> Option<u8> {
     }
 }
 
+fn compress_whitespace(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
+    let bytes = value.as_ref();
+    let mut out = Vec::with_capacity(bytes.len());
+    let mut in_whitespace = false;
+    for &byte in bytes {
+        if byte.is_ascii_whitespace() {
+            if !in_whitespace {
+                out.push(b' ');
+            }
+            in_whitespace = true;
+        } else {
+            out.push(byte);
+            in_whitespace = false;
+        }
+    }
+    if out == bytes { value } else { Cow::Owned(out) }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn compress_whitespace_collapses_ascii_runs_and_preserves_bytes() {
+        assert_eq!(
+            apply_transformations(
+                b" \tA\r\n\0\xff  B\n",
+                &[Transformation::CompressWhitespace]
+            )
+            .as_ref(),
+            b" A \0\xff B "
+        );
+        assert_eq!(
+            apply_transformations(b"plain", &[Transformation::CompressWhitespace]).as_ref(),
+            b"plain"
+        );
+        assert!(matches!(
+            apply_transformations(b"plain", &[Transformation::CompressWhitespace]),
+            Cow::Borrowed(_)
+        ));
+        assert_eq!(
+            apply_transformations(
+                b"a  b",
+                &[
+                    Transformation::CompressWhitespace,
+                    Transformation::CompressWhitespace
+                ]
+            )
+            .as_ref(),
+            b"a b"
+        );
+        assert_eq!(
+            apply_transformations(
+                b"a  b",
+                &[Transformation::CompressWhitespace, Transformation::None]
+            )
+            .as_ref(),
+            b"a  b"
+        );
+    }
 
     #[test]
     fn length_counts_bytes_and_observes_pipeline_order_and_reset() {

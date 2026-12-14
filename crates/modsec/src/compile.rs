@@ -614,6 +614,7 @@ pub(super) fn compile(
                                 "jsDecode" => crate::Transformation::JsDecode,
                                 "base64Decode" => crate::Transformation::Base64Decode,
                                 "length" => crate::Transformation::Length,
+                                "compressWhitespace" => crate::Transformation::CompressWhitespace,
                                 _ => {
                                     return Err(LoadError::new(
                                         line,
