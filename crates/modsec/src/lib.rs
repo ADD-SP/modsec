@@ -156,6 +156,8 @@ pub enum Outcome {
     Continue,
     /// A matching `deny` rule stopped processing with this status and rule ID.
     Deny { status: u16, rule_id: u32 },
+    /// The configured request-body limit rejected the request before phase-two rules.
+    RequestBodyRejected { status: u16 },
 }
 
 /// Rule engine behavior selected by SecRuleEngine.
@@ -176,6 +178,7 @@ enum RuleCondition {
     /// Apply an operator to every value resolved from request selectors.
     RequestVariables {
         selectors: Vec<String>,
+        compiled_targets: Option<target_list::Compiled>,
         operator: MethodOperator,
         parameter: String,
         negated: bool,
@@ -187,6 +190,13 @@ enum RuleCondition {
     /// Compare the scalar TX collection cardinality using a numeric operator.
     TxCount {
         name: String,
+        operator: NumericOperator,
+        parameter: String,
+    },
+    /// Compare the number of members in a whole request collection (`&ARGS` or
+    /// `&REQUEST_HEADERS`) without changing ordinary collection evaluation.
+    RequestCount {
+        selector: String,
         operator: NumericOperator,
         parameter: String,
     },
@@ -307,6 +317,7 @@ pub struct RuleSet {
     response_body_access: bool,
     response_body_mime_types: Vec<String>,
     response_body_mime_filter_enabled: bool,
+    request_body_policy: request_body::BodyPolicy,
     response_body_mime_types_cleared: bool,
 }
 impl RuleSet {
@@ -332,6 +343,7 @@ impl RuleSet {
             request,
             processed: false,
             body_processed: false,
+            request_body_decision: None,
             response_headers_processed: false,
             response_body_processed: false,
             logging_processed: false,
@@ -397,6 +409,9 @@ impl Engine {
         let mut response_body_access = false;
         let mut response_body_mime_types = Vec::new();
         let mut response_body_mime_filter_enabled = false;
+        let mut request_body_access = request_body::BodyAccess::On;
+        let mut request_body_limit = 13_107_200usize;
+        let mut request_body_action = request_body::BodyLimitAction::Reject;
         let mut response_body_mime_types_cleared = false;
         for logical in source_map.logical_lines() {
             let original_text = logical.text();
@@ -430,6 +445,38 @@ impl Engine {
             }
             if let Ok(directive) = statement::parse_directive(text) {
                 match directive.name {
+                    "SecRequestBodyAccess" => {
+                        request_body_access = match directive.body.trim() {
+                            "On" => request_body::BodyAccess::On,
+                            "Off" => request_body::BodyAccess::Off,
+                            _ => {
+                                return Err(LoadError::new(
+                                    line,
+                                    "invalid SecRequestBodyAccess value",
+                                ));
+                            }
+                        };
+                        continue;
+                    }
+                    "SecRequestBodyLimit" => {
+                        request_body_limit = directive.body.trim().parse().map_err(|_| {
+                            LoadError::new(line, "invalid SecRequestBodyLimit value")
+                        })?;
+                        continue;
+                    }
+                    "SecRequestBodyLimitAction" => {
+                        request_body_action = match directive.body.trim() {
+                            "Reject" => request_body::BodyLimitAction::Reject,
+                            "ProcessPartial" => request_body::BodyLimitAction::ProcessPartial,
+                            _ => {
+                                return Err(LoadError::new(
+                                    line,
+                                    "unsupported SecRequestBodyLimitAction value",
+                                ));
+                            }
+                        };
+                        continue;
+                    }
                     "SecResponseBodyAccess" => {
                         response_body_access = match directive.body.trim() {
                             "On" => true,
@@ -546,6 +593,11 @@ impl Engine {
         }
 
         let (mode, rules, component_signatures) = compile::compile(statements)?;
+        let body_mode = match mode {
+            RuleEngineMode::On => request_body::EngineMode::On,
+            RuleEngineMode::Off => request_body::EngineMode::Off,
+            RuleEngineMode::DetectionOnly => request_body::EngineMode::DetectionOnly,
+        };
         Ok(RuleSet {
             mode,
             rules,
@@ -555,6 +607,12 @@ impl Engine {
             response_body_access,
             response_body_mime_types,
             response_body_mime_filter_enabled,
+            request_body_policy: request_body::BodyPolicy {
+                access: request_body_access,
+                limit: request_body_limit,
+                action: request_body_action,
+                engine: body_mode,
+            },
             response_body_mime_types_cleared,
         })
     }
@@ -590,6 +648,7 @@ pub struct Transaction<'s, 'r> {
     request: Request<'r>,
     processed: bool,
     body_processed: bool,
+    request_body_decision: Option<request_body::BodyDecision<'r>>,
     response_headers_processed: bool,
     response_body_processed: bool,
     logging_processed: bool,
@@ -675,6 +734,13 @@ impl<'s, 'r> Transaction<'s, 'r> {
     /// Borrow the transaction's request body, if attached.
     pub fn request_body(&self) -> Option<&'r [u8]> {
         self.request.request_body()
+    }
+
+    /// Return the body-policy result after request-body processing has begun.
+    /// The result borrows the original request bytes and reports inspected bytes,
+    /// size errors, and any host rejection decision without copying the body.
+    pub fn request_body_decision(&self) -> Option<request_body::BodyDecision<'r>> {
+        self.request_body_decision
     }
 
     /// Borrow the transaction's response headers, if attached.
@@ -783,13 +849,26 @@ impl<'s, 'r> Transaction<'s, 'r> {
 
     /// Evaluate request-body phase rules once. Request data remains borrowed.
     pub fn process_request_body(&mut self) -> Result<Outcome, TransactionError> {
+        let decision = self
+            .ruleset
+            .request_body_policy
+            .inspect(self.request.request_body().unwrap_or_default());
+        self.request_body_decision = Some(decision);
+        if decision.rejected() {
+            self.body_processed = true;
+            return Ok(Outcome::RequestBodyRejected { status: 403 });
+        }
+        if !decision.inspection_enabled() {
+            self.body_processed = true;
+            return Ok(Outcome::Continue);
+        }
         if !self.body_processed
             && self.request_body_processor == "URLENCODED"
-            && let Some(body) = self.request.request_body()
+            && self.request.request_body().is_some()
         {
             self.request_body_arguments = Some(
                 parse_form(
-                    body,
+                    decision.inspected_body(),
                     FormLimits {
                         max_bytes: 1_048_576,
                         max_fields: 10_000,
@@ -798,7 +877,12 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 .map_err(|_| TransactionError::State(state::StateError::PreviousExecutionFailed))?,
             );
         }
-        self.process_phase_once(2)
+        let request = if self.request.request_body().is_some() {
+            self.request.with_request_body(decision.inspected_body())
+        } else {
+            self.request
+        };
+        self.process_phase_once_with_request(2, request)
     }
 
     /// Evaluate response-header phase rules once.
@@ -850,6 +934,14 @@ impl<'s, 'r> Transaction<'s, 'r> {
     }
 
     fn process_phase_once(&mut self, phase: u8) -> Result<Outcome, TransactionError> {
+        self.process_phase_once_with_request(phase, self.request)
+    }
+
+    fn process_phase_once_with_request(
+        &mut self,
+        phase: u8,
+        request: Request<'r>,
+    ) -> Result<Outcome, TransactionError> {
         if self.processing_failed {
             return Err(TransactionError::State(
                 state::StateError::PreviousExecutionFailed,
@@ -871,7 +963,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 mode: self.ruleset.mode,
             },
             &self.ruleset.rules,
-            &self.request,
+            &request,
             &mut self.state,
             &mut self.removed_rule_tags,
             &mut self.removed_rule_ids,

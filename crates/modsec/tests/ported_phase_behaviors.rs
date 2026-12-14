@@ -35,6 +35,42 @@ fn method_rule_runs_only_in_phase_two_and_is_transaction_local() {
 }
 
 #[test]
+fn request_body_policy_effects_are_exposed_after_the_body_phase() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRequestBodyAccess On\n",
+            "SecRequestBodyLimit 2\n",
+            "SecRequestBodyLimitAction ProcessPartial\n",
+        ))
+        .unwrap();
+    let body = b"abcd";
+    let mut tx = rules.transaction(Request::new("POST").with_request_body(body));
+    assert!(tx.request_body_decision().is_none());
+    assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+    let decision = tx.request_body_decision().unwrap();
+    assert_eq!(decision.original_body(), body);
+    assert_eq!(decision.inspected_body(), b"ab");
+    assert!(decision.inbound_data_error());
+    assert!(!decision.rejected());
+}
+
+#[test]
+fn request_body_limit_reject_is_a_host_visible_403_in_intervening_mode() {
+    let rules = Engine
+        .load("SecRuleEngine On\nSecRequestBodyLimit 2\nSecRequestBodyLimitAction Reject\n")
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("POST").with_request_body(b"abc"));
+    assert_eq!(
+        tx.process_request_body().unwrap(),
+        Outcome::RequestBodyRejected { status: 403 }
+    );
+    let decision = tx.request_body_decision().unwrap();
+    assert!(decision.inbound_data_error());
+    assert!(decision.rejected());
+}
+
+#[test]
 fn keyed_response_headers_match_only_in_response_phase_and_are_transaction_local() {
     let rules = Engine
         .load(concat!(
@@ -468,4 +504,99 @@ fn response_status_and_borrowed_body_are_operands_in_their_gated_phases() {
         mime_blocked.process_response_body().unwrap(),
         Outcome::Continue
     );
+}
+
+#[test]
+fn configured_body_access_off_suppresses_inspection_but_limit_rejects() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRequestBodyAccess Off\n",
+            "SecRequestBodyLimit 1\n",
+            "SecRequestBodyLimitAction Reject\n",
+        ))
+        .unwrap();
+    let body = b"oversized";
+    let mut tx = rules.transaction(Request::new("POST").with_request_body(body));
+    assert_eq!(
+        tx.process_request_body().unwrap(),
+        Outcome::RequestBodyRejected { status: 403 }
+    );
+    let decision = tx.request_body_decision().unwrap();
+    assert_eq!(decision.original_body(), body);
+    assert!(decision.inspected_body().is_empty());
+    assert!(!decision.inspection_enabled());
+    assert!(decision.exceeds_limit());
+    assert!(decision.inbound_data_error());
+    assert!(decision.rejected());
+}
+
+#[test]
+fn configured_zero_and_exact_limits_are_unbounded_and_inclusive() {
+    for (limit, body, over) in [
+        ("0", b"long".as_slice(), false),
+        ("3", b"abc", false),
+        ("3", b"abcd", true),
+    ] {
+        let config = format!(
+            "SecRuleEngine On\nSecRequestBodyLimit {limit}\nSecRequestBodyLimitAction ProcessPartial\n"
+        );
+        let rules = Engine.load(&config).unwrap();
+        let mut tx = rules.transaction(Request::new("POST").with_request_body(body));
+        assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+        let decision = tx.request_body_decision().unwrap();
+        assert_eq!(decision.exceeds_limit(), over);
+        assert_eq!(decision.inbound_data_error(), over);
+        assert_eq!(
+            decision.inspected_body(),
+            if over { b"abc".as_slice() } else { body }
+        );
+    }
+}
+
+#[test]
+fn detection_only_reject_policy_records_error_without_host_rejection() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine DetectionOnly\n",
+            "SecRequestBodyLimit 2\n",
+            "SecRequestBodyLimitAction Reject\n",
+        ))
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("POST").with_request_body(b"abc"));
+    assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+    let decision = tx.request_body_decision().unwrap();
+    assert!(decision.exceeds_limit());
+    assert!(decision.inbound_data_error());
+    assert!(!decision.rejected());
+    assert!(decision.inspected_body().is_empty());
+}
+
+#[test]
+fn invalid_request_body_configuration_is_rejected_during_load() {
+    for config in [
+        "SecRequestBodyAccess Maybe\n",
+        "SecRequestBodyLimit nope\n",
+        "SecRequestBodyLimitAction Ignore\n",
+    ] {
+        assert!(Engine.load(config).is_err(), "accepted {config:?}");
+    }
+}
+
+#[test]
+fn phase_two_rules_can_match_the_inspected_plain_request_body() {
+    let rules = Engine
+        .load("SecRuleEngine On\nSecRequestBodyLimit 6\nSecRequestBodyLimitAction ProcessPartial\nSecRule REQUEST_BODY \"@contains needle\" \"id:9991,phase:2,deny,status:418\"\n")
+        .unwrap();
+    let body = b"needle-hidden";
+    let mut tx = rules.transaction(Request::new("POST").with_request_body(body));
+    assert_eq!(
+        tx.process_request_body().unwrap(),
+        Outcome::Deny {
+            status: 418,
+            rule_id: 9991
+        }
+    );
+    let mut tx = rules.transaction(Request::new("POST").with_request_body(b"xxxxxxneedle"));
+    assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
 }
