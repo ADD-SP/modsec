@@ -726,6 +726,22 @@ pub(super) fn compile(
                         });
                     } else if action == "capture" {
                         compiled_actions.push(RuleAction::Capture);
+                    } else if action == "initcol" {
+                        let Some(key) = value.unwrap_or("").strip_prefix("ip=") else {
+                            return Err(LoadError::new(
+                                line,
+                                "only literal initcol:ip=... is supported",
+                            ));
+                        };
+                        if key.is_empty() || key.contains('%') {
+                            return Err(LoadError::new(
+                                line,
+                                "initcol IP key must be a nonempty literal",
+                            ));
+                        }
+                        compiled_actions.push(RuleAction::InitIp {
+                            key: key.to_owned(),
+                        });
                     } else {
                         return Err(LoadError::new(
                             line,
