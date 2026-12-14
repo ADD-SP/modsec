@@ -594,10 +594,10 @@ fn render_case(generated: &Generated) -> String {
     // mutations remain loadable, and must still be runnable by batch clients.
     let probes = "[\"TX:fjord\",\"TX:count\",\"TX:flag\",\"TX:score\",\"INBOUND_DATA_ERROR\"]";
     format!(
-        "{{\"v\":1,\"id\":{},\"rules\":{},\"transactions\":{},\"probes\":{}}}",
+        "{{\"v\":1,\"id\":{},\"rules\":{},\"transactions\":[{}],\"probes\":{}}}",
         quoted(&generated.id),
         quoted(&generated.rules),
-        format!("[{}]", generated.tx),
+        generated.tx,
         probes
     )
 }
@@ -666,7 +666,7 @@ fn run() -> Result<(), String> {
                 generated
                     .derivation
                     .as_ref()
-                    .map(|node| trace_node_json(node))
+                    .map(trace_node_json)
                     .unwrap_or_else(|| "null".to_owned())
             )
             .map_err(|e| e.to_string())?;
