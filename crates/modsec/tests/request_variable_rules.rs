@@ -65,6 +65,44 @@ fn missing_key_declines_and_method_remains_supported() {
 }
 
 #[test]
+fn args_combined_size_is_a_numeric_public_rule_variable() {
+    use modsec::Argument;
+    let query = [
+        Argument {
+            name: b"a",
+            value: b"xy",
+        },
+        Argument {
+            name: b"a",
+            value: b"",
+        },
+    ];
+    let form = [Argument {
+        name: b"bc",
+        value: b"z",
+    }];
+    let req = Request::new("POST").with_argument_sources(Some(&query), Some(&form));
+    assert_eq!(
+        run(
+            r#"SecRule ARGS_COMBINED_SIZE "@eq 7" "id:81,phase:1,deny""#,
+            req
+        ),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 81
+        }
+    );
+    let req = Request::new("POST").with_argument_sources(Some(&query), Some(&form));
+    assert_eq!(
+        run(
+            r#"SecRule ARGS_COMBINED_SIZE "@eq 6" "id:82,phase:1,deny""#,
+            req
+        ),
+        Outcome::Continue
+    );
+}
+
+#[test]
 fn negated_collection_operators_match_any_nonmatching_candidate() {
     for operator in ["!@contains foo", "!@rx foo"] {
         let rule = format!("SecRule REQUEST_HEADERS:X \"{operator}\" \"id:79,phase:1,deny\"");

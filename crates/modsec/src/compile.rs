@@ -204,6 +204,7 @@ pub(super) fn compile(
                             | "ARGS_POST_NAMES"
                             | "ARGS_GET_COUNT"
                             | "ARGS_POST_COUNT"
+                            | "ARGS_COMBINED_SIZE"
                     );
                     let collection = matches!(
                         family.as_str(),
@@ -858,6 +859,7 @@ pub(super) fn compile(
                                 | "ARGS_POST_NAMES"
                                 | "ARGS_GET_COUNT"
                                 | "ARGS_POST_COUNT"
+                                | "ARGS_COMBINED_SIZE"
                         ) || (selector.contains(':')
                             && matches!(
                                 family.as_str(),

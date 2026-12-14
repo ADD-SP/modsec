@@ -158,6 +158,15 @@ impl RequestVariables {
             b"ARGS_POST_COUNT" => Some(vec![count_value(
                 request.form_arguments().unwrap_or(&[]).len(),
             )]),
+            // ModSecurity exposes this as one numeric, byte-oriented scalar:
+            // sum the decoded name and value lengths for every request arg.
+            b"ARGS_COMBINED_SIZE" => Some(vec![count_value(
+                argument_slices(request.argument_view())
+                    .iter()
+                    .flat_map(|args| args.iter())
+                    .map(|argument| argument.name.len() + argument.value.len())
+                    .sum(),
+            )]),
             b"REQUEST_BODY" => request.request_body().and_then(one),
             b"RESPONSE_BODY" => request.response_body().and_then(one),
             b"RESPONSE_HEADERS" => request.response_headers().map(headers),
