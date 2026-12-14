@@ -577,6 +577,12 @@ fn case(seed: u64, mode: &str, i: u64) -> String {
 fn run() -> Result<(), String> {
     let (mut seed, mut count, mut offset, mut mode) = (None, None, 0u64, None);
     let mut a = env::args().skip(1);
+    if env::args().nth(1).as_deref() == Some("--help") {
+        println!(
+            "fjord-generator --seed <u64> --count <n> --mode grammar|combination|mutation|mixed|foundation [--offset <n>]"
+        );
+        return Ok(());
+    }
     while let Some(k) = a.next() {
         let v = a.next().ok_or_else(|| format!("missing value for {k}"))?;
         match k.as_str() {
