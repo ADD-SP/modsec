@@ -4,7 +4,7 @@
 
 `pcre2::bytes::Regex` 编译可复用的字节模式。私有 matcher 接受字节切片，传播编译/搜索错误（包括引擎限制），并返回相对于原始 subject 的可选捕获字节范围；未匹配组为 `None`。调用方使用范围时必须保证 subject 仍有效。编译代码由封装对象持有，并在 Rust 生命周期结束时释放。封装编译表达式可用于共享规则集；每次匹配状态由依赖内部管理。不要直接添加原生句柄，也不要声称超出封装 API 文档的线程保证。匹配错误必须作为错误传播，不能当作未匹配处理。
 
-封装使用其文档规定的默认选项：当前项目不提供逐模式 PCRE2 选项/配置 API，也不转换 ModSecurity 专用正则标志。编译和匹配均可能失败；无效模式、原生编译失败以及 PCRE2 匹配/深度/资源限制都可能返回错误。subject 使用字节 API，无需 UTF-8 转换；但当前 Rust API 接收的模式声明为 UTF-8 `str`。捕获范围是数值范围，调用方必须确保它们仅用于原 subject，且不得用于更短的 subject。本文不声称所有 ModSecurity PCRE2 设置或限制均与 v3.0.17 相同。
+规则集携带不可变 PCRE 限制。`SecPcreMatchLimit` 默认 1000，并在编译静态表达式时通过 PCRE2 `(*LIMIT_MATCH=...)` 模式选项生效。零、格式错误以及超过 10,000,000 的值会被拒绝；后者无法由此后端执行。`SecPcreMatchLimitRecursion` 会验证正整数，但不影响运行时：原生 v3.0.17 验证此设置后忽略它。此后端未暴露应用于动态编译表达式或提高限制所需的 PCRE2 match-context setter。不要将此行为视为完全兼容 ModSecurity 限制。捕获、编译错误和匹配错误仍经安全封装传递。
 
 ## 可选 CRS 编译自测
 
@@ -12,7 +12,7 @@
 
 ## 许可证义务
 
-封装 crate 和 sys crate 声明 MIT 或 Apache-2.0 双许可证；锁定图中的传递依赖也声明宽松的 MIT/Apache-2.0 或 ISC 条款（应针对实际锁文件逐项核实 registry 元数据）。`OR` 表示使用者可选择其中任一许可证，并遵守该许可证的通知及条款。分发时保留上游声明并附带适用许可证文本。本清单不是法律意见。发布前应运行仓库批准的 `cargo-deny` 策略，审查所有解析到的包及来源。#64 正在协调根目录策略，因此本组件不引入冲突的根目录 cargo-deny 配置。
+精确注册表清单中 `pcre2` 0.2.11 和 `pcre2-sys` 0.2.10 声明 `Unlicense OR MIT`（根据锁定 Cargo 注册表缓存中解包的 crates.io 源码核实）。这是 SPDX OR 表达式，可选择其一并遵守条款；应保留上游通知和适用许可文本。此处未审计全部传递依赖；完整依赖图检查应使用项目许可政策。
 
 ## 可复现的来源发布时间审计
 
@@ -23,3 +23,7 @@ curl -fsSL https://crates.io/api/v1/crates/pcre2/0.2.11 | jq -r '.version.create
 ```
 
 审计时间为 2026-12-14 UTC。对锁文件中的每个 registry 包/版本查询 crates.io 精确版本 API，发布时间均超过 336 小时，API checksum 与锁文件一致。英文版列出完整包、版本、时间和 checksum 清单。原有问题通过 `cc 1.2.40`、`find-msvc-tools 0.1.5` 和 `jobserver 0.1.32` 解决；旧 jobserver 依赖图不再包含 `getrandom`。`cargo test --workspace --locked` 通过（8 项）。锁文件变化后须重新审计。
+
+## 推荐配置仅加载检查
+
+完整固定版 `crates/modsec/tests/data/modsecurity.conf-recommended` 样本可完成词法分析，并解析全部 31 条活动语句（`cargo test -p modsec --test recommended_config_syntax --locked -- --ignored --nocapture`）。另行进行的仅加载探测调用 `Engine.load(include_str!(...))`，在第 62 行返回 `LoadError`（`invalid or unsupported directive syntax`）。这记录已知加载范围限制，不代表完整推荐配置加载成功；未执行事务。

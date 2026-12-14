@@ -5,6 +5,7 @@ Evidence artifacts retain full raw inputs and results; this index distinguishes
 engine behavior from verification-adapter faults.
 
 - [IP-001](IP-001.md) — SecAction IP write visible to later IP reader (open).
+- [PCRE-LIMIT-001](PCRE-LIMIT-001.md) — PCRE match-limit directives: backend enforcement boundary (open).
 - [ACT-MESSAGE-VISIBILITY-001](ACT-MESSAGE-VISIBILITY-001.md) — SecAction tags without `msg` create no host-visible transaction message.
 - [VERIF-UNIT-REPLAY-FRAMING](VERIF-UNIT-REPLAY-FRAMING.md): replay wire framing
   fault identified on merged #113; corrected follow-up is awaiting independent confirmation.
