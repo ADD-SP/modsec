@@ -62,7 +62,7 @@ static void process(yajl_val c) {
     const bool accepted = loaded >= 0;
     yajl_gen_string(g,(const unsigned char*)"load",4); yajl_gen_string(g,(const unsigned char*)(accepted?"accept":"reject"),6);
     emit(g,"reason",accepted?"":rs.getParserError());
-    out = "{\"load\":" + quote(accepted?"accept":"reject") + ",\"reason\":" + quote(accepted?"":rs.getParserError()) + ",\"transactions\":[";
+    out = "{\"load\":" + quote(accepted?"accept":"reject") + ",\"reason\":" + quote(accepted?"":rs.getParserError()) + ",\"phase_schema\":2,\"transactions\":[";
     auto txs=get(c,"transactions");
     if(txs && YAJL_IS_ARRAY(txs)) for(size_t i=0;i<txs->u.array.len;i++) {
         auto t=txs->u.array.values[i]; auto txg=yajl_gen_alloc(nullptr); yajl_gen_map_open(txg);
@@ -86,8 +86,9 @@ static void process(yajl_val c) {
           }
         };
         std::vector<int> returns;
+        std::vector<std::string> phase_ids;
         auto completed = [&](const char *phase, int result) {
-          returns.push_back(result); snapshot(phase);
+          returns.push_back(result); phase_ids.emplace_back(phase); snapshot(phase);
           ModSecurityIntervention pending{};
           const bool interrupted=tx.intervention(&pending);
           if (interrupted) modsecurity::intervention::free(&pending);
@@ -109,6 +110,11 @@ static void process(yajl_val c) {
         if(!stopped){if(response){if(!YAJL_IS_ARRAY(response))throw std::runtime_error("response_body must be chunks array");for(size_t b=0;b<response->u.array.len;b++){auto chunk=response->u.array.values[b];auto s=bytes(chunk,"");tx.appendResponseBody((const unsigned char*)s.data(),s.size());}}sb=tx.processResponseBody();stopped=completed("ResponseBody",sb);}
         if(!stopped){lg=tx.processLogging();completed("Logging",lg);}
         yajl_gen_string(txg,(const unsigned char*)"returns",7); yajl_gen_array_open(txg); for(int v:returns) yajl_gen_integer(txg,v); yajl_gen_array_close(txg);
+        // Keep the phase association explicit: sparse/legacy return arrays
+        // must never be aligned to guessed phase indices.
+        yajl_gen_string(txg,(const unsigned char*)"phase_ids",9); yajl_gen_array_open(txg);
+        for (const auto &phase : phase_ids) yajl_gen_string(txg,(const unsigned char*)phase.data(),phase.size());
+        yajl_gen_array_close(txg);
         // The public C++ API exposes the TX collection and its public
         // resolveFirst method. Probe names are metadata, never rule input.
         // Emit one snapshot at each completed phase boundary so ordered TX

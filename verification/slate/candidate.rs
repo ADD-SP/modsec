@@ -83,6 +83,6 @@ fn run(c: &Value) -> Result<Value,String> {
         };
         outcomes.push(json!({"phases":phases,"logs":s.logs.iter().map(|l|json!({"rule":l.id.as_ref().map(|v|String::from_utf8_lossy(v)),"message":String::from_utf8_lossy(&l.message)})).collect::<Vec<_>>(),"tx":s.tx.iter().map(|(k,v)|json!([k,v])).collect::<Vec<_>>(),"status":s.status,"intervention":intervention,"audit":audit,"audit_error":audit_error}));
     }
-    Ok(json!({"load":"accept","reason":"","transactions":outcomes}))
+    Ok(json!({"load":"accept","reason":"","phase_schema":2,"transactions":outcomes}))
 }
 fn main(){ for line in io::stdin().lock().lines(){let result=line.map_err(|e|e.to_string()).and_then(|l|serde_json::from_str::<Value>(&l).map_err(|e|e.to_string())).and_then(|v|run(&v)); println!("{}",match result {Ok(v)=>v,Err(e)=>json!({"error":e})}); } }

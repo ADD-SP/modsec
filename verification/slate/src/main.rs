@@ -303,6 +303,7 @@ fn native_audit_sections(text: &str) -> std::collections::BTreeMap<char, String>
 /// raw evidence; the candidate API exposes success/error rather than integers.
 /// Logs and interventions are compared when present on both sides.
 fn comparable_view(value: &Value) -> Value {
+    let explicit_phase_schema = value.get("phase_schema").and_then(Value::as_u64) == Some(2);
     // Neither adapter executes transactions after rule rejection: the C++
     // adapter reports an error placeholder for every supplied transaction,
     // whereas the Rust adapter returns an empty list. Those placeholders are
@@ -324,24 +325,30 @@ fn comparable_view(value: &Value) -> Value {
                 items
                     .iter()
                     .map(|phase| {
+                        let phase_id = explicit_phase_schema.then(|| phase.get("phase")).flatten();
                         if phase.get("error").is_some() {
-                            json!({"result":"error","error":phase.get("error")})
+                            json!({"phase":phase_id,"result":"error","error":phase.get("error")})
                         } else {
-                            json!({"result":phase.get("result")})
+                            json!({"phase":phase_id,"result":phase.get("result")})
                         }
                     })
                     .collect::<Vec<_>>()
             } else {
+                let phase_ids = tx.get("phase_ids").and_then(Value::as_array);
                 tx.get("returns")
                     .and_then(Value::as_array)
                     .into_iter()
                     .flatten()
-                    .map(|code| {
+                    .enumerate()
+                    .map(|(index, code)| {
+                        let phase_id = explicit_phase_schema
+                            .then(|| phase_ids.and_then(|ids| ids.get(index)))
+                            .flatten();
                         // Public libmodsecurity returns 1 for a completed phase.
                         if code.as_i64() == Some(1) {
-                            json!({"result":"ok"})
+                            json!({"phase":phase_id,"result":"ok"})
                         } else {
-                            json!({"result":"return","code":code})
+                            json!({"phase":phase_id,"result":"return","code":code})
                         }
                     })
                     .collect()
@@ -826,14 +833,20 @@ mod tests {
         let line = include_str!("../evidence/persistent-ip-counter-transitions.jsonl");
         let case = decode_case(line).expect("persistent fixture follows v1 transport");
         assert_eq!(case.transactions.len(), 4);
-        let rules = case.rules.as_str().expect("fixture rules are readable UTF-8");
+        let rules = case
+            .rules
+            .as_str()
+            .expect("fixture rules are readable UTF-8");
         assert!(rules.contains("setvar:ip.count=+1"));
         assert!(rules.contains("setvar:ip.count=+2"));
         assert!(rules.contains("setvar:!ip.count"));
         assert!(!rules.contains("setvar:ip.count=0"));
         assert!(rules.contains("SecRule IP:count \"@eq 3\""));
         assert!(rules.contains("SecRule IP:count \"@eq 0\""));
-        assert_eq!(case.transactions[0]["client_ip"], case.transactions[3]["client_ip"]);
+        assert_eq!(
+            case.transactions[0]["client_ip"],
+            case.transactions[3]["client_ip"]
+        );
     }
     #[test]
     fn meaningful_observations_are_compared() {
@@ -899,6 +912,26 @@ mod tests {
             differs(&candidate, &stopped),
             "phase return outcomes must not collapse to a count"
         );
+    }
+
+    #[test]
+    fn explicit_phase_schema_compares_named_boundaries_without_guessing_legacy_slots() {
+        let reference = json!({"load":"accept","reason":"","phase_schema":2,"transactions":[{
+            "returns":[1,1],"phase_ids":["Connection","RequestHeaders"],"logs":[]
+        }]});
+        let candidate = json!({"load":"accept","reason":"","phase_schema":2,"transactions":[{
+            "phases":[{"phase":"Connection","result":"ok"},{"phase":"RequestHeaders","result":"ok"}],"logs":[]
+        }]});
+        assert!(!differs(&candidate, &reference));
+        let misassociated = json!({"load":"accept","reason":"","phase_schema":2,"transactions":[{
+            "returns":[1,1],"phase_ids":["Connection","RequestBody"],"logs":[]
+        }]});
+        assert!(differs(&candidate, &misassociated));
+        let sparse_legacy = json!({"load":"accept","reason":"","transactions":[{
+            "returns":[1,1],"logs":[]
+        }]});
+        // Without explicit phase IDs, do not fabricate associations from array indices.
+        assert!(differs(&candidate, &sparse_legacy));
     }
 
     #[test]

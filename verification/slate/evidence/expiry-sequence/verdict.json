@@ -1,0 +1,11 @@
+{
+  "verdict": "incomplete",
+  "scope": "tool developer test only; not formal compatibility evidence",
+  "reference": "unmodified ModSecurity v3.0.17 from /usr/local/lib/libmodsecurity.so.3",
+  "observed": {
+    "reference": {"load": "accept", "before_present_logs": ["103"], "after_expiry_logs": ["104"]},
+    "candidate": {"load": "accept", "before_present_logs": [], "after_expiry_logs": ["104"]}
+  },
+  "interpretation": "The expected public reference end-to-end expiry behavior is visible. Candidate lacks the IP persistent collection effect needed for this fixture (no rule 103 observations), so this is an observed candidate discrepancy, not an adapter schema equality. Probe TX:key is absent at every phase on both sides and is not evidence about IP:views.",
+  "normalization": "None; retained raw adapter outputs. Explicit wait_ms=2200 was applied before the final transaction by both adapters."
+}
