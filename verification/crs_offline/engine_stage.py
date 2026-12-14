@@ -12,9 +12,12 @@ from adapter import parse_fixture
 
 def encode(rules: bytes, fixture: Path, test_id: str) -> tuple[bytes, list[str]]:
     cases = parse_fixture(fixture.read_bytes(), fixture.name)
-    case = next((item for item in cases if str(item.test_id) == test_id), None)
-    if case is None:
+    matches = [item for item in cases if str(item.test_id) == test_id]
+    if not matches:
         raise ValueError(f"test_id {test_id!r} not found")
+    if len(matches) != 1:
+        raise ValueError(f"test_id {test_id!r} is ambiguous ({len(matches)} cases)")
+    case = matches[0]
     if not case.stages:
         raise ValueError("fixture has no stages")
     lines = ["RULES\t" + rules.hex()]
