@@ -615,6 +615,7 @@ impl RuleSet {
             request_body_error: false,
             request_body_error_message: None,
             request_body_part_headers: None,
+            request_body_multipart_boundary_quoted: None,
             query_arguments: None,
             collections: self.collections.clone(),
             audit_decision: None,
@@ -1196,6 +1197,7 @@ pub struct Transaction<'s, 'r> {
     /// Multipart part headers are kept separately to preserve OwnedArgument's
     /// public struct-literal layout.
     request_body_part_headers: Option<Vec<Option<&'r [u8]>>>,
+    request_body_multipart_boundary_quoted: Option<bool>,
     /// URI query arguments parsed once for this transaction; decoded bytes are owned.
     query_arguments: Option<Vec<OwnedArgument<'r>>>,
     collections: collections::CollectionStore,
@@ -1614,7 +1616,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 .find(|h| h.name.eq_ignore_ascii_case(b"Content-Type"))
                 .map(|h| h.value)
                 .unwrap_or_default();
-            let (arguments, headers) =
+            let (arguments, headers, quoted_boundary) =
                 multipart::parse_with_headers(decision.inspected_body(), content_type).map_err(
                     |error| {
                         TransactionError::RequestBodyProcessing(format!("multipart: {error:?}"))
@@ -1622,6 +1624,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 )?;
             self.request_body_arguments = Some(arguments);
             self.request_body_part_headers = Some(headers);
+            self.request_body_multipart_boundary_quoted = Some(quoted_boundary);
         }
         let request = if self.request.request_body().is_some() {
             self.request.with_request_body(decision.inspected_body())
@@ -1665,6 +1668,8 @@ impl<'s, 'r> Transaction<'s, 'r> {
         } else {
             request
         };
+        let request = self.request_body_multipart_boundary_quoted
+            .map(|quoted| request.with_multipart_boundary_quoted(quoted)).unwrap_or(request);
         self.process_phase_once_with_request(2, request)
     }
 
