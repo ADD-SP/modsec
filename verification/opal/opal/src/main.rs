@@ -523,7 +523,7 @@ fn process(line: &str, actual: &mut Worker, reference: &mut Worker) -> Value {
     let (a, r) = match (actual.request(&parsed), reference.request(&parsed)) {
         (Ok(a), Ok(r)) => (a, r),
         (a, r) => {
-            return json!({"id":parsed.get("id"),"status":"execution_error","actual":a.err(),"reference":r.err(),"input":parsed});
+            return execution_error(&parsed, a, r);
         }
     };
     if let Err(side) = outcome_complete(&a, &parsed)
@@ -551,6 +551,16 @@ fn process(line: &str, actual: &mut Worker, reference: &mut Worker) -> Value {
         "different"
     };
     json!({"id":parsed.get("id"),"status":status,"category":paths,"fingerprint":fingerprint,"actual_raw":a,"reference_raw":r,"actual_normalized":na,"reference_normalized":nr,"input":parsed,"minimized_input":minimized,"note":if inconclusive_rejections {Some("both implementations rejected the rules but public diagnostics do not establish a shared semantic cause" )} else {None}})
+}
+
+fn execution_error(
+    input: &Value,
+    actual: Result<Value, String>,
+    reference: Result<Value, String>,
+) -> Value {
+    json!({"id":input.get("id"),"status":"execution_error",
+        "actual_error":actual.as_ref().err(),"reference_error":reference.as_ref().err(),
+        "actual_raw":actual.ok(),"reference_raw":reference.ok(),"input":input})
 }
 
 fn reduce(
@@ -932,6 +942,19 @@ mod tests {
             )
             .is_err()
         );
+    }
+    #[test]
+    fn timeout_error_keeps_peer_raw_observation() {
+        let input = json!({"id":"case-1"});
+        let good = json!({"accepted":true,"transactions":[]});
+        let result = execution_error(
+            &input,
+            Ok(good.clone()),
+            Err("response deadline exceeded".into()),
+        );
+        assert_eq!(result["actual_raw"], good);
+        assert_eq!(result["reference_error"], "response deadline exceeded");
+        assert_eq!(result["input"], input);
     }
 
     #[test]
