@@ -93,21 +93,74 @@ fn expand(
                     source: super::LoadError::new(index + 1, "invalid Include directive syntax"),
                 });
             };
-            if include.is_empty() || include.contains('*') || include.contains('?') {
+            if include.is_empty()
+                || include.contains('[')
+                || include.contains(']')
+                || include.contains('{')
+                || include.contains('}')
+            {
                 stack.pop();
                 return Err(SourceError::RuleAt {
                     path: canonical.clone(),
                     source: super::LoadError::new(
                         index + 1,
-                        "Include requires one literal local path",
+                        "Include supports local paths and filename * or ? only (no classes, braces, or shell expansion)",
                     ),
                 });
             }
-            let target = canonical
-                .parent()
-                .unwrap_or_else(|| Path::new("."))
-                .join(include);
-            expand(&target, stack, output)?;
+            let base = canonical.parent().unwrap_or_else(|| Path::new("."));
+            if include.contains('*') || include.contains('?') {
+                let pattern = Path::new(include);
+                let name = pattern.file_name().and_then(|v| v.to_str()).unwrap_or("");
+                let parent = pattern
+                    .parent()
+                    .filter(|p| !p.as_os_str().is_empty())
+                    .unwrap_or(Path::new("."));
+                if name.is_empty() || parent.to_string_lossy().contains(['*', '?']) {
+                    stack.pop();
+                    return Err(SourceError::RuleAt {
+                        path: canonical.clone(),
+                        source: super::LoadError::new(
+                            index + 1,
+                            "wildcards are supported only in a single filename component",
+                        ),
+                    });
+                }
+                let dir = base.join(parent);
+                let mut matches = Vec::new();
+                let entries = fs::read_dir(&dir).map_err(|source| SourceError::Io {
+                    path: dir.clone(),
+                    source,
+                })?;
+                for entry in entries {
+                    let entry = entry.map_err(|source| SourceError::Io {
+                        path: dir.clone(),
+                        source,
+                    })?;
+                    let file = entry.file_name();
+                    if file.to_str().is_some_and(|candidate| {
+                        wildcard_match(name.as_bytes(), candidate.as_bytes())
+                    }) {
+                        matches.push(entry.path());
+                    }
+                }
+                matches.sort();
+                if matches.is_empty() {
+                    stack.pop();
+                    return Err(SourceError::RuleAt {
+                        path: canonical.clone(),
+                        source: super::LoadError::new(
+                            index + 1,
+                            "Include pattern matched no files",
+                        ),
+                    });
+                }
+                for target in matches {
+                    expand(&target, stack, output)?;
+                }
+            } else {
+                expand(&base.join(include), stack, output)?;
+            }
         } else {
             output.push(SourceLine {
                 text: line.to_owned(),
@@ -118,6 +171,31 @@ fn expand(
     }
     stack.pop();
     Ok(())
+}
+
+// Byte-oriented filename matcher: `?` matches one byte and `*` any sequence.
+fn wildcard_match(pattern: &[u8], text: &[u8]) -> bool {
+    let (mut p, mut t, mut star, mut retry) = (0, 0, None, 0);
+    while t < text.len() {
+        if p < pattern.len() && (pattern[p] == b'?' || pattern[p] == text[t]) {
+            p += 1;
+            t += 1;
+        } else if p < pattern.len() && pattern[p] == b'*' {
+            star = Some(p);
+            p += 1;
+            retry = t;
+        } else if let Some(s) = star {
+            retry += 1;
+            t = retry;
+            p = s + 1;
+        } else {
+            return false;
+        }
+    }
+    while p < pattern.len() && pattern[p] == b'*' {
+        p += 1;
+    }
+    p == pattern.len()
 }
 
 #[cfg(test)]
@@ -218,6 +296,38 @@ mod tests {
             Err(SourceError::RuleAt { path, source })
                 if path.ends_with("nested/child.conf") && source.line() == 2
         ));
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn expands_local_filename_globs_in_sorted_order() {
+        let dir = directory();
+        fs::create_dir_all(&dir).unwrap();
+        fs::write(dir.join("main.conf"), "Include rule?.conf\n").unwrap();
+        fs::write(dir.join("ruleb.conf"), "SecRuleEngine On\n").unwrap();
+        fs::write(dir.join("rulea.conf"), "SecRuleEngine Off\n").unwrap();
+        let lines = load(&dir.join("main.conf")).unwrap();
+        assert_eq!(
+            lines
+                .iter()
+                .map(|line| line.text.as_str())
+                .collect::<Vec<_>>(),
+            ["SecRuleEngine Off", "SecRuleEngine On"]
+        );
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn unmatched_glob_and_shell_forms_fail_at_include_source() {
+        let dir = directory();
+        fs::create_dir_all(&dir).unwrap();
+        fs::write(dir.join("main.conf"), "Include missing*.conf\n").unwrap();
+        assert!(
+            matches!(load(&dir.join("main.conf")), Err(SourceError::RuleAt { source, .. }) if source.line() == 1)
+        );
+        fs::write(dir.join("main.conf"), "Include $(touch nope)\n").unwrap();
+        assert!(load(&dir.join("main.conf")).is_err());
+        assert!(!dir.join("nope").exists());
         fs::remove_dir_all(dir).unwrap();
     }
 
