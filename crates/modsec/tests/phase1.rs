@@ -1855,6 +1855,8 @@ SecRule REQUEST_FILENAME "@streq apple" "id:7042,phase:1,pass,log,msg:'targeted'
         );
         assert!(Engine.load(&source).is_err(), "accepted invalid ctl: {ctl}");
     }
+}
+
 #[test]
 fn global_init_set_and_read_is_shared_across_transactions() {
     let rules = Engine.load(concat!(
