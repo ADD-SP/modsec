@@ -24,6 +24,9 @@
 
 use std::{error::Error, fmt};
 
+mod variables;
+pub use variables::{RequestVariables, Value as VariableValue};
+
 /// Errors returned while loading the currently supported SecLang subset.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct LoadError {
