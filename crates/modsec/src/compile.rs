@@ -643,8 +643,21 @@ pub(super) fn compile(
                     .and_then(|a| a.argument)
                     .and_then(|v| v.trim_matches(['\'', '"']).parse::<usize>().ok())
                     .filter(|p| (1..=5).contains(p));
-                let inherited_default = requested_phase
-                    .and_then(|phase| phase_defaults[phase - 1].as_ref())
+                // Resolve the same effective phase used below before selecting
+                // phase-scoped defaults. An omitted rule phase follows the most
+                // recently declared default phase (not always phase 1).
+                let effective_phase = requested_phase
+                    .map(|phase| phase as u8)
+                    .or_else(|| parent.map(|(_, parent_phase)| parent_phase))
+                    .or_else(|| {
+                        phase_defaults
+                            .iter()
+                            .rev()
+                            .position(Option::is_some)
+                            .map(|offset| (5 - offset) as u8)
+                    });
+                let inherited_default = effective_phase
+                    .and_then(|phase| phase_defaults[phase as usize - 1].as_ref())
                     .or_else(|| phase_defaults[0].as_ref());
                 let inherited = inherited_default
                     .map(|d| {
@@ -1034,7 +1047,7 @@ pub(super) fn compile(
                 // action, even when the default is deny.
                 let effective_deny = deny
                     || (block
-                        && inherited.as_ref().is_some_and(|d| {
+                        && inherited.as_ref().is_none_or(|d| {
                             d.disruptive == crate::defaults::DisruptiveAction::Deny
                         }));
                 let effective_pass = pass
