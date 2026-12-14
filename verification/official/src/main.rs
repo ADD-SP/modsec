@@ -322,7 +322,9 @@ fn unit_case(file: &str, n: usize, t: &Ordered, raw: &str) -> Value {
     let expected_output = get("output").and_then(Ordered::str).unwrap_or("");
     let decoded_input = decode_unit_bytes(input);
     let decoded_output = decode_unit_bytes(expected_output);
-    let expected_ret = get("ret").map(Ordered::json).or_else(|| (typ == "op").then_some(json!(0)));
+    let expected_ret = get("ret")
+        .map(Ordered::json)
+        .or_else(|| (typ == "op").then_some(json!(0)));
     let mut assertions = vec![
         json!({"path":"ret","expected":expected_ret,"reference":{"observed":null,"assertion":"pending"},"implementation":{"observed":null,"assertion":"pending"},"scope":if typ == "tfn" {"pending_unasserted_transformation_return"} else {"observable"},"compatibility":"pending"}),
     ];
@@ -1264,7 +1266,10 @@ fn ingest(case: &mut Value, side: &str, observation: &Value) -> Result<(), Strin
     if side != "reference" && side != "implementation" {
         return Err("invalid side".into());
     }
-    let is_transformation = case.get("unit").and_then(|u| u.get("mode")).and_then(Value::as_str)
+    let is_transformation = case
+        .get("unit")
+        .and_then(|u| u.get("mode"))
+        .and_then(Value::as_str)
         == Some("transformation");
     let ledger = case
         .get_mut("ledger")
@@ -1763,17 +1768,30 @@ mod tests {
                 ingest(&mut case, side, &obs).unwrap();
                 let ret = &case["ledger"]["assertions"][0][side];
                 assert_eq!(ret["assertion"], "not_applicable");
-                assert_eq!(ret["reason"], "upstream does not assert transformation return values");
+                assert_eq!(
+                    ret["reason"],
+                    "upstream does not assert transformation return values"
+                );
                 assert_eq!(ret["observed"], false);
                 assert_eq!(case["ledger"]["assertions"][1][side]["assertion"], expected);
             }
             let failed = json!({"status":"execution_error","ret":false,"output":output});
             ingest(&mut case, "reference", &failed).unwrap();
-            assert_eq!(case["ledger"]["assertions"][0]["reference"]["assertion"], "pending");
+            assert_eq!(
+                case["ledger"]["assertions"][0]["reference"]["assertion"],
+                "pending"
+            );
         }
-        let absent = convert_unit("u.json", r#"[{"type":"op","name":"x","input":"A"}]"#).unwrap().remove(0);
+        let absent = convert_unit("u.json", r#"[{"type":"op","name":"x","input":"A"}]"#)
+            .unwrap()
+            .remove(0);
         assert_eq!(absent["ledger"]["assertions"][0]["expected"], 0);
-        let malformed = convert_unit("u.json", r#"[{"type":"op","name":"x","input":"A","ret":"bad"}]"#).unwrap().remove(0);
+        let malformed = convert_unit(
+            "u.json",
+            r#"[{"type":"op","name":"x","input":"A","ret":"bad"}]"#,
+        )
+        .unwrap()
+        .remove(0);
         assert_eq!(malformed["ledger"]["assertions"][0]["expected"], "bad");
     }
 
