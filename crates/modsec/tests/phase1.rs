@@ -58,7 +58,7 @@ fn unsupported_syntax_is_an_error() {
     );
     assert!(
         Engine
-            .load("SecRuleEngine On\nSecRule REQUEST_URI \"@streq /\" \"id:1,phase:1,deny\"\n")
+            .load("SecRuleEngine On\nSecRule UNKNOWN_SELECTOR \"@streq /\" \"id:1,phase:1,deny\"\n")
             .is_err()
     );
     assert!(Engine.load("SecRuleEngine Off\n").is_err());
