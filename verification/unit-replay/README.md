@@ -45,3 +45,15 @@ outputs are retained as artifacts `c0adfd47-84a2-49dd-a96b-003e7cb37573`
 (stream) and `f73a8054-47c8-4495-b30c-e52bd90b080a` (batch). The previous
 stream/batch observations are superseded, not parity evidence. No parity claim
 is made for unsupported cases; independent confirmation remains open.
+
+
+## Validation-operator extension (T-122)
+
+The supported public-API set now also replays `validateByteRange`,
+`validateUrlEncoding`, and `validateUtf8Encoding` from the unchanged official
+inventory. The prior distribution was 3,955 total cases, 98 observed and 3,857
+unsupported. This adds the 54 official validation rows (8 + 14 + 32); the
+remaining unsupported count is 3,803, with 149 boolean observations and 3 ordinary invalid-parameter results.
+Byte-range parameter compilation errors are retained as an ordinary classified
+operator error, not relabeled unsupported or an engine mismatch. Adapter uses
+hex framing for byte inputs; no text escaping is performed.

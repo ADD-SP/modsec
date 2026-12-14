@@ -1,4 +1,5 @@
 use modsec::operators::{NumericOperator, StringOperator};
+use modsec::validation::{ByteRange, invalid_url_encoding, invalid_utf8_encoding};
 use std::io::{self, BufRead};
 
 fn decode(hex: &str) -> Result<Vec<u8>, &'static str> {
@@ -27,6 +28,11 @@ fn process_line(line: &str) -> String {
         let input = decode(fields[1])?;
         let param = decode(fields[2])?;
         Ok(match fields[0] {
+            "validateByteRange" => ByteRange::parse(&param)
+                .map_err(|_| "invalid_byte_range_parameter")?
+                .matches(&input),
+            "validateUrlEncoding" => invalid_url_encoding(&input),
+            "validateUtf8Encoding" => invalid_utf8_encoding(&input),
             "beginsWith" => StringOperator::BeginsWith.evaluate(&input, &param),
             "contains" => StringOperator::Contains.evaluate(&input, &param),
             "endsWith" => StringOperator::EndsWith.evaluate(&input, &param),
@@ -69,6 +75,13 @@ mod tests {
     #[test]
     fn unsupported_is_distinct() {
         assert_eq!(process_line("rx\t00\t00"), "not_supported_operator");
+        assert_eq!(process_line("validateUrlEncoding\t2547\t"), "observed\t1");
+        assert_eq!(process_line("validateUtf8Encoding\t80\t"), "observed\t1");
+        assert_eq!(process_line("validateByteRange\t41\t3635"), "observed\t0");
+        assert_eq!(
+            process_line("validateByteRange\t41\t393939"),
+            "invalid_byte_range_parameter"
+        );
     }
     #[test]
     fn missing_fields_is_an_error() {
