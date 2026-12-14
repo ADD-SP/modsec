@@ -132,21 +132,45 @@ pub(super) fn compile(
                     audit_logging: None,
                 });
             }
-            Statement::TargetUpdate { rule_id, targets, line } => {
-                let index = rules.iter().position(|rule| rule.id == rule_id)
-                    .ok_or_else(|| LoadError::new(line, format!("SecRuleUpdateTargetById references unknown rule id {rule_id}")))?;
+            Statement::TargetUpdate {
+                rule_id,
+                targets,
+                line,
+            } => {
+                let index = rules
+                    .iter()
+                    .position(|rule| rule.id == rule_id)
+                    .ok_or_else(|| {
+                        LoadError::new(
+                            line,
+                            format!("SecRuleUpdateTargetById references unknown rule id {rule_id}"),
+                        )
+                    })?;
                 let parsed = crate::target_list::parse(&targets)
                     .map_err(|_| LoadError::new(line, "invalid target update list"))?;
                 let mut additions = Vec::new();
                 for target in parsed {
                     if target.excluded {
-                        return Err(LoadError::new(line, "negative SecRuleUpdateTargetById targets are not supported yet"));
+                        return Err(LoadError::new(
+                            line,
+                            "negative SecRuleUpdateTargetById targets are not supported yet",
+                        ));
                     }
-                    additions.push(target.selector.map_or_else(|| target.variable.to_owned(), |s| format!("{}:{s}", target.variable)));
+                    additions.push(target.selector.map_or_else(
+                        || target.variable.to_owned(),
+                        |s| format!("{}:{s}", target.variable),
+                    ));
                 }
                 match &mut rules[index].condition {
-                    RuleCondition::RequestVariables { selectors, .. } => selectors.extend(additions),
-                    _ => return Err(LoadError::new(line, "target update requires a request-variable rule")),
+                    RuleCondition::RequestVariables { selectors, .. } => {
+                        selectors.extend(additions)
+                    }
+                    _ => {
+                        return Err(LoadError::new(
+                            line,
+                            "target update requires a request-variable rule",
+                        ));
+                    }
                 }
             }
             Statement::Action { actions, line } => {

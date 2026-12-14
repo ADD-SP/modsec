@@ -7,22 +7,29 @@ fn target_update_adds_an_effective_target_to_an_earlier_rule() {
             "SecRuleEngine On\nSecRule ARGS:color \"@streq blue\" \"id:19001,phase:1,deny,status:403\"\nSecRuleUpdateTargetById 19001 \"ARGS:fruit\"\n",
         )
         .unwrap();
-    let arguments = [Argument { name: b"fruit", value: b"blue" }];
-    let mut transaction = rules
-        .transaction(Request::new("GET").with_arguments(&arguments));
+    let arguments = [Argument {
+        name: b"fruit",
+        value: b"blue",
+    }];
+    let mut transaction = rules.transaction(Request::new("GET").with_arguments(&arguments));
     assert_eq!(
         transaction.process_request_headers().unwrap(),
-        Outcome::Deny { status: 403, rule_id: 19001 }
+        Outcome::Deny {
+            status: 403,
+            rule_id: 19001
+        }
     );
 }
 
 #[test]
 fn target_update_reports_malformed_and_missing_targets() {
-    assert!(Engine
-        .load("SecRuleEngine On\nSecRuleUpdateTargetById 19002 \"ARGS:fruit\"\n")
-        .unwrap_err()
-        .to_string()
-        .contains("unknown rule id 19002"));
+    assert!(
+        Engine
+            .load("SecRuleEngine On\nSecRuleUpdateTargetById 19002 \"ARGS:fruit\"\n")
+            .unwrap_err()
+            .to_string()
+            .contains("unknown rule id 19002")
+    );
     assert!(Engine
         .load("SecRuleEngine On\nSecRule ARGS:color \"@streq blue\" \"id:19003,phase:1,deny\"\nSecRuleUpdateTargetById 19003 \"!ARGS:fruit\"\n")
         .unwrap_err()
