@@ -263,6 +263,11 @@ enum RuleAction {
     RemoveByTag {
         tag: String,
     },
+    /// Exclude one scalar target from later rules carrying an exact tag.
+    RemoveTargetByTag {
+        tag: String,
+        target: String,
+    },
     /// Select the URL-encoded request body processor for later phases.
     RequestBodyProcessorUrlEncoded,
     /// Exclude later rules by identifier, inclusive ranges supported.
@@ -348,6 +353,7 @@ impl RuleSet {
             messages: Vec::new(),
             removed_rule_tags: Vec::new(),
             removed_rule_ids: Vec::new(),
+            removed_targets_by_tag: Vec::new(),
             request_body_processor: request
                 .headers()
                 .iter()
@@ -653,6 +659,7 @@ pub struct Transaction<'s, 'r> {
     /// Transaction-local dynamic rule exclusions, in action order.
     removed_rule_tags: Vec<String>,
     removed_rule_ids: Vec<RuleIdRemoval>,
+    removed_targets_by_tag: Vec<(String, String)>,
     request_body_processor: String,
     request_body_arguments: Option<Vec<OwnedArgument<'r>>>,
     collections: collections::CollectionStore,
@@ -823,6 +830,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             &mut self.state,
             &mut self.removed_rule_tags,
             &mut self.removed_rule_ids,
+            &mut self.removed_targets_by_tag,
             &mut self.ip_collection_key,
             &mut self.request_body_processor,
             &self.collections,
@@ -958,6 +966,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             &mut self.state,
             &mut self.removed_rule_tags,
             &mut self.removed_rule_ids,
+            &mut self.removed_targets_by_tag,
             &mut self.ip_collection_key,
             &mut self.request_body_processor,
             &self.collections,

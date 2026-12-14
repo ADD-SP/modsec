@@ -21,6 +21,7 @@ pub(super) fn request_headers(
     state: &mut TransactionState,
     removed_rule_tags: &mut Vec<String>,
     removed_rule_ids: &mut Vec<crate::RuleIdRemoval>,
+    removed_targets_by_tag: &mut Vec<(String, String)>,
     ip_collection_key: &mut Option<String>,
     request_body_processor: &mut String,
     collections: &CollectionStore,
@@ -109,6 +110,12 @@ pub(super) fn request_headers(
                     })?;
                 for (selector_index, selector) in selectors.iter().enumerate() {
                     if selector.is_empty() {
+                        continue;
+                    }
+                    if removed_targets_by_tag.iter().any(|(tag, target)| {
+                        rule.tags.iter().any(|rule_tag| rule_tag == tag)
+                            && selector.eq_ignore_ascii_case(target)
+                    }) {
                         continue;
                     }
                     let candidate_values = if let Some(selected) = &selected {
@@ -410,6 +417,9 @@ pub(super) fn request_headers(
                 RuleAction::Skip { count } => skip_remaining = *count,
                 RuleAction::SkipAfter { marker } => skip_to_marker = Some(marker),
                 RuleAction::RemoveByTag { tag } => removed_rule_tags.push(tag.clone()),
+                RuleAction::RemoveTargetByTag { tag, target } => {
+                    removed_targets_by_tag.push((tag.clone(), target.clone()))
+                }
                 RuleAction::RemoveById { ids, ranges } => {
                     removed_rule_ids.push((ids.clone(), ranges.clone()))
                 }
@@ -649,6 +659,7 @@ mod tests {
                 &mut TransactionState::default(),
                 &mut Vec::new(),
                 &mut Vec::new(),
+                &mut Vec::new(),
                 &mut None,
                 &mut String::new(),
                 &empty_store()
@@ -671,6 +682,7 @@ mod tests {
                 &mut TransactionState::default(),
                 &mut Vec::new(),
                 &mut Vec::new(),
+                &mut Vec::new(),
                 &mut None,
                 &mut String::new(),
                 &empty_store()
@@ -688,6 +700,7 @@ mod tests {
                 &rules,
                 &Request::new("POST"),
                 &mut TransactionState::default(),
+                &mut Vec::new(),
                 &mut Vec::new(),
                 &mut Vec::new(),
                 &mut None,
@@ -757,6 +770,7 @@ mod tests {
                 &mut state,
                 &mut Vec::new(),
                 &mut Vec::new(),
+                &mut Vec::new(),
                 &mut None,
                 &mut String::new(),
                 &empty_store()
@@ -806,6 +820,7 @@ mod tests {
                 &bad,
                 &Request::new("POST"),
                 &mut state,
+                &mut Vec::new(),
                 &mut Vec::new(),
                 &mut Vec::new(),
                 &mut None,

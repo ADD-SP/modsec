@@ -1768,3 +1768,22 @@ fn length_transform_matches_decimal_byte_length_through_engine() {
     let bad = Engine.load("SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq x\" \"id:241,phase:1,deny,t:length,t:nope\"\n");
     assert!(bad.is_err());
 }
+
+#[test]
+fn ctl_rule_remove_target_by_tag_excludes_scalar_only_in_transaction() {
+    let rules = Engine.load(r#"SecRuleEngine On
+SecRule TX:control "@streq remove" "id:7020,phase:1,pass,ctl:ruleRemoveTargetByTag=fruit-label;REQUEST_FILENAME"
+SecRule REQUEST_FILENAME "@streq apple" "id:7021,phase:1,pass,log,msg:'targeted',tag:fruit-label"
+SecRule REQUEST_METHOD "@streq POST" "id:7022,phase:1,pass,log,msg:'sibling'"
+"#).unwrap();
+    let mut tx = rules.transaction(Request::with_uri(b"POST", b"apple"));
+    tx.tx_set("control", b"remove").unwrap();
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(
+        tx.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>(),
+        [7020, 7022]
+    );
+    let mut fresh = rules.transaction(Request::with_uri(b"POST", b"apple"));
+    assert_eq!(fresh.process_request_headers().unwrap(), Outcome::Continue);
+    assert!(fresh.messages().iter().any(|m| m.rule_id == 7021));
+}
