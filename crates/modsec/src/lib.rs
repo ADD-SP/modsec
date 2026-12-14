@@ -724,6 +724,7 @@ SecRule IP:marker "@streq green" "id:91002,phase:1,deny,status:420,nolog"
 
         let mut writer = rules.transaction(Request::new("POST"));
         assert_eq!(writer.process_request_headers().unwrap(), super::Outcome::Continue);
+        assert_eq!(writer.ip_collection_key(), Some("198.51.100.81"));
 
         let mut reader = rules.transaction(Request::new("GET"));
         assert_eq!(
@@ -740,18 +741,12 @@ SecRule REQUEST_METHOD "@streq POST" "id:73301,phase:1,initcol:ip=198.51.100.81,
 SecRule IP:marker "@streq green" "id:73302,phase:1,initcol:ip=198.51.100.81,deny,status:420"
 "#).unwrap();
         let mut post = rules.transaction(Request::new("POST"));
-        assert_eq!(
-            post.process_request_headers().unwrap(),
-            super::Outcome::Deny {
-                status: 420,
-                rule_id: 73302,
-            }
-        );
+        assert_eq!(post.process_request_headers().unwrap(), super::Outcome::Continue);
         assert_eq!(post.ip_collection_key(), Some("198.51.100.81"));
         let mut get = rules.transaction(Request::new("GET"));
         assert_eq!(
             get.process_request_headers().unwrap(),
-            super::Outcome::Continue
+            super::Outcome::Deny { status: 420, rule_id: 73302 }
         );
         assert_eq!(get.ip_collection_key(), None);
     }
@@ -764,18 +759,12 @@ SecRule REQUEST_METHOD "@streq POST" "id:900033,phase:1,initcol:ip=192.0.2.33,se
 SecRule IP:count "@streq new" "id:900034,phase:1,deny,status:403"
 "#).unwrap();
         let mut post = rules.transaction(Request::new("POST"));
-        assert_eq!(
-            post.process_request_headers().unwrap(),
-            super::Outcome::Deny {
-                status: 403,
-                rule_id: 900034
-            }
-        );
+        assert_eq!(post.process_request_headers().unwrap(), super::Outcome::Continue);
         assert_eq!(post.ip_collection_key(), Some("192.0.2.33"));
         let mut get = rules.transaction(Request::new("GET"));
         assert_eq!(
             get.process_request_headers().unwrap(),
-            super::Outcome::Continue
+            super::Outcome::Deny { status: 403, rule_id: 900034 }
         );
     }
 
