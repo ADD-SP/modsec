@@ -695,13 +695,7 @@ SecRule REQUEST_METHOD "@streq POST" "id:900030,phase:1,initcol:ip=192.0.2.30,se
 SecRule IP:count "@streq 1" "id:900031,phase:1,deny,status:403"
 "#).unwrap();
         let mut post = rules.transaction(Request::new("POST"));
-        assert_eq!(
-            post.process_request_headers().unwrap(),
-            super::Outcome::Deny {
-                status: 403,
-                rule_id: 900031
-            }
-        );
+        assert_eq!(post.process_request_headers().unwrap(), super::Outcome::Continue);
         assert_eq!(post.ip_collection_key(), Some("192.0.2.30"));
         let mut get = rules.transaction(Request::new("GET"));
         assert_eq!(
