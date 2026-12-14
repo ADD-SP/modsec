@@ -164,64 +164,58 @@ pub struct Engine;
 impl Engine {
     /// Load supported directives; any unknown directive or option is an error.
     pub fn load(&self, source: &str) -> Result<RuleSet, LoadError> {
-        let tokens = lexer::lex(source).map_err(|e| {
-            LoadError::new(
-                source[..e.span.start]
-                    .bytes()
-                    .filter(|b| *b == b'\n')
-                    .count()
-                    + 1,
-                "invalid token",
-            )
-        })?;
+        // Continuations are joined before parsing so every directive follows the
+        // same generated SecLang statement grammar, regardless of physical layout.
+        let source_map = source_map::SourceMap::new(source);
         let mut statements = Vec::new();
-        let mut start = 0;
-        for end in 0..=tokens.len() {
-            if end != tokens.len() && tokens[end].token != lexer::Token::Newline {
+        for logical in source_map.logical_lines() {
+            let text = logical.text();
+            let line = source_map
+                .position(logical.start_byte())
+                .map_or(1, |position| position.line);
+            if text.trim().is_empty() || text.trim_start().starts_with('#') {
                 continue;
             }
-            let line_tokens = &tokens[start..end];
-            let line = line_tokens.first().map_or(1, |t| {
-                source[..t.span.start]
-                    .bytes()
-                    .filter(|b| *b == b'\n')
-                    .count()
-                    + 1
-            });
-            start = end + 1;
-            if line_tokens.is_empty() {
-                continue;
+            if let Ok(directive) = statement::parse_directive(text) {
+                if directive.name == "SecRuleEngine" {
+                    let value = directive
+                        .body
+                        .split('#')
+                        .next()
+                        .unwrap_or("")
+                        .trim()
+                        .to_owned();
+                    statements.push(compile::Statement::Engine { value, line });
+                    continue;
+                }
             }
-            let borrowed: Vec<_> = line_tokens.iter().collect();
-            if sec_lang::engine(&borrowed).is_ok() {
-                let value = line_tokens.get(1).map_or("", |t| t.text).to_owned();
-                statements.push(compile::Statement::Engine { value, line });
-                continue;
-            }
-            if let Ok(actions) = sec_lang::action_line(&borrowed) {
+            if let Ok(action) = statement::parse_action(text) {
                 statements.push(compile::Statement::Action {
-                    actions: actions.trim_matches('"').to_owned(),
+                    actions: action.actions.trim_matches('"').to_owned(),
                     line,
                 });
                 continue;
             }
-            let (variable, operator, actions) = sec_lang::rule_line(&borrowed)
+            let parsed = statement::parse(text)
                 .map_err(|_| LoadError::new(line, "invalid or unsupported directive syntax"))?;
+            let operator = parsed.operator;
             let operator = operator
                 .strip_prefix('"')
                 .and_then(|s| s.strip_suffix('"'))
                 .ok_or_else(|| LoadError::new(line, "invalid operator"))?;
-            let actions = actions
+            let actions = parsed
+                .actions
                 .strip_prefix('"')
                 .and_then(|s| s.strip_suffix('"'))
-                .ok_or_else(|| LoadError::new(line, "invalid actions"))?;
+                .unwrap_or("");
             statements.push(compile::Statement::Rule {
-                variable: variable.to_owned(),
+                variable: parsed.targets.to_owned(),
                 operator: operator.to_owned(),
                 actions: actions.to_owned(),
                 line,
             });
         }
+
         let (enabled, rules) = compile::compile(statements)?;
         Ok(RuleSet { enabled, rules })
     }
