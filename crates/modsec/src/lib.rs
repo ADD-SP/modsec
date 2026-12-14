@@ -18,10 +18,35 @@ pub struct RuleSet {
     rules: Vec<Rule>,
 }
 
+/// Category of a ruleset loading failure.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum LoadErrorKind {
+    /// The input is malformed or uses unsupported SecLang syntax.
+    Syntax,
+    /// A numeric rule field is outside its supported range.
+    NumericRange,
+}
+
 /// Failure to parse or validate a supported ruleset.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct LoadError {
+    /// Structured error category.
+    pub kind: LoadErrorKind,
+    /// One-based source line, when available.
+    pub line: Option<usize>,
+    /// One-based source column, when available.
+    pub column: Option<usize>,
     message: String,
+}
+impl LoadError {
+    /// Return the structured failure category.
+    pub fn kind(&self) -> LoadErrorKind {
+        self.kind
+    }
+    /// Return the one-based source location, if applicable.
+    pub fn location(&self) -> Option<(usize, usize)> {
+        Some((self.line?, self.column?))
+    }
 }
 impl fmt::Display for LoadError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
@@ -101,18 +126,45 @@ lalrpop_util::lalrpop_mod!(grammar);
 impl RuleSet {
     /// Parse the supported SecLang subset. Unsupported syntax is rejected.
     pub fn parse(source: &str) -> Result<Self, LoadError> {
-        let parsed = grammar::RulesetParser::new()
-            .parse(source)
-            .map_err(|e| LoadError {
+        let parsed = grammar::RulesetParser::new().parse(source).map_err(|e| {
+            let offset = match &e {
+                lalrpop_util::ParseError::InvalidToken { location }
+                | lalrpop_util::ParseError::UnrecognizedEof { location, .. }
+                | lalrpop_util::ParseError::UnrecognizedToken {
+                    token: (location, _, _),
+                    ..
+                }
+                | lalrpop_util::ParseError::ExtraToken {
+                    token: (location, _, _),
+                } => *location,
+                lalrpop_util::ParseError::User { .. } => 0,
+            };
+            let prefix = &source[..offset.min(source.len())];
+            let line = prefix.bytes().filter(|b| *b == b'\n').count() + 1;
+            let column = prefix
+                .rsplit('\n')
+                .next()
+                .map_or(1, |s| s.chars().count() + 1);
+            LoadError {
+                kind: LoadErrorKind::Syntax,
+                line: Some(line),
+                column: Some(column),
                 message: format!("invalid or unsupported ruleset: {e}"),
-            })?;
+            }
+        })?;
         let rules = parsed
             .into_iter()
             .map(|(method, id, status)| {
                 let id = id.parse::<u32>().map_err(|_| LoadError {
+                    kind: LoadErrorKind::NumericRange,
+                    line: None,
+                    column: None,
                     message: "rule id exceeds u32".into(),
                 })?;
                 let status = status.parse::<u16>().map_err(|_| LoadError {
+                    kind: LoadErrorKind::NumericRange,
+                    line: None,
+                    column: None,
                     message: "status exceeds u16".into(),
                 })?;
                 Ok(Rule { method, id, status })
