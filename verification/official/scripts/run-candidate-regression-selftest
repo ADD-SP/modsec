@@ -23,7 +23,7 @@ cargo build --locked --manifest-path "$engine/Cargo.toml" -p modsec
 cargo build --locked --manifest-path "$tmp/Cargo.toml"
 cargo build --locked --manifest-path "$repo/Cargo.toml"
 cat > "$tmp/input.jsonl" <<'JSON'
-{"id":"accept","rules":"SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq GET\" \"id:1,phase:1,pass,log,msg:'synthetic accept'\"","transactions":[{"method":"GET","uri":"/","version":"1.1","request_headers":[]}]}
+{"id":"accept","rules":"SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq GET\" \"id:1,phase:1,pass,log,msg:'synthetic accept'\"\nSecRule REQUEST_BODY \"@streq payload\" \"id:3,phase:2,pass,log,msg:'request body phase'\"\nSecRule RESPONSE_BODY \"@streq answer\" \"id:4,phase:4,pass,log,msg:'response body phase'\"","transactions":[{"method":"GET","uri":"/","version":"1.1","request_headers":[],"request_body":"payload","response_body":"answer"}]}
 {"id":"reject","rules":"SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq GET\" \"id:2,phase:1,deny,status:403,log,msg:'synthetic reject'\"","transactions":[{"method":"GET","uri":"/","version":"1.1","request_headers":[]}]}
 JSON
 "$tmp/target/debug/candidate-regression-runner" < "$tmp/input.jsonl" > "$tmp/raw.jsonl"
@@ -41,10 +41,14 @@ rows=[json.loads(x) for x in open(sys.argv[1])]
 assert len(rows)==2, rows
 accept,reject=rows
 assert accept['id']=='accept' and accept['ledger']['implementation']['status']=='observed', accept
-assert accept['ledger']['implementation']['raw_observation']['intervention'] is None, accept
+assert accept['ledger']['implementation']['raw_observation']['interventions']==[], accept
+assert accept['ledger']['implementation']['raw_observation']['phases']==['RequestHeaders','RequestBody','ResponseHeaders','ResponseBody'], accept
+logged_messages={log['message'] for log in accept['ledger']['implementation']['raw_observation']['server_logs']}
+assert {'synthetic accept','request body phase'} <= logged_messages, accept
 assert reject['id']=='reject' and reject['ledger']['implementation']['status']=='observed', reject
-assert reject['ledger']['implementation']['raw_observation']['intervention']=={'present':True}, reject
+assert reject['ledger']['implementation']['raw_observation']['interventions']==[{'present':True,'phase':'RequestHeaders'}], reject
 for row in rows:
- assert row['ledger']['implementation']['raw_observation']['provenance']=={'executor':'candidate-regression-runner','transport':'jsonl-stdin-stdout','phase':'request_headers'}, row
-print('synthetic candidate integration: stored accept/reject semantics and provenance passed')
+ assert row['ledger']['implementation']['raw_observation']['provenance']['executor']=='candidate-regression-runner', row
+ assert row['ledger']['implementation']['raw_observation']['provenance']['transport']=='jsonl-stdin-stdout', row
+print('synthetic candidate integration: lifecycle, intervention, logs and provenance passed')
 PY
