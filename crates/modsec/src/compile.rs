@@ -579,6 +579,7 @@ pub(super) fn compile(
                         ) && !matches!(
                             operator,
                             MethodOperator::String(StringOperator::Streq)
+                                | MethodOperator::IpMatch(_)
                                 | MethodOperator::UnconditionalMatch
                                 | MethodOperator::Phrase(_)
                         ) {
