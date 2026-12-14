@@ -713,12 +713,10 @@ pub(super) fn compile(
                     "@ge" => MethodOperator::Numeric(NumericOperator::Ge),
                     "@lt" => MethodOperator::Numeric(NumericOperator::Lt),
                     "@le" => MethodOperator::Numeric(NumericOperator::Le),
-                    _ if name.starts_with('@') && operators.get(&name[1..]).is_some() => {
-                        return Err(LoadError::new(
-                            line,
-                            "registered operator execution is not supported yet",
-                        ));
-                    }
+                    _ if name.starts_with('@') => operators
+                        .get(&name[1..])
+                        .map(MethodOperator::Custom)
+                        .ok_or_else(|| LoadError::new(line, "unsupported operator"))?,
                     _ => return Err(LoadError::new(line, "unsupported operator")),
                 };
                 let parsed = parsed_actions;

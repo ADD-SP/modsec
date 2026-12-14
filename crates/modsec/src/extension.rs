@@ -79,6 +79,7 @@ impl Error for OperatorRegistrationError {}
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[derive(Debug)]
     struct Always;
     impl Operator for Always {
         fn evaluate(&self, _: &[u8], _: &[u8]) -> Result<bool, OperatorError> {
@@ -103,6 +104,7 @@ mod tests {
 #[cfg(test)]
 mod compiler_lookup_tests {
     use super::*;
+    #[derive(Debug)]
     struct Always;
     impl Operator for Always {
         fn evaluate(&self, _: &[u8], _: &[u8]) -> Result<bool, OperatorError> {
