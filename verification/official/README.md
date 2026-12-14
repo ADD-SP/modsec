@@ -45,6 +45,8 @@ verification/official/scripts/run-candidate-unit /tmp/engine /opt/modsecurity-3.
 
 Do not point these tools at external services or send traffic. The reference runner accepts local JSONL/stdin only. Never edit the upstream test inputs or expectations. The candidate adapter's unsupported/resource-dependent operations and unobservable assertion fields remain `pending`; an emitted observation means only that an adapter returned data. Regression execution and reference/candidate comparison are not implied by importing. Synthetic fixtures are explicitly separate from official cases.
 
+Run the standalone offline reference-unit adapter smoke test with `python3 verification/official/tests/test_reference_unit_synthetic.py` from the repository root. It builds the adapter, compiles the local reference fixture, and checks valid/malformed/valid synthetic JSONL row cardinality and identities; it does not execute the official corpus.
+
 ## Limits and status
 
 The adapter preserves raw source references, ordered JSON members, byte-decoded unit values, expected assertions and provenance. Assertion outcomes are per-side and per-assertion; they are not collapsed to a case pass. Internal-only, unsupported, missing, or unobserved facts must remain pending or explicitly classified. It does not yet provide complete regression execution, an independent reviewed differential verdict, CRS coverage, randomized grammar testing, or final compatibility evidence. The detailed source inventory, known unsupported observations, dependency evidence, and reproduction notes are in [`verification/official/docs/harness-inventory.md`](verification/official/docs/harness-inventory.md).
