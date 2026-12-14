@@ -26,6 +26,7 @@ use operators::{NumericOperator, StringOperator};
 mod transformations;
 use std::{error::Error, fmt};
 pub use transformations::{Transformation, apply_transformations};
+pub use transformations::{UnicodeMap, UnicodeMapError};
 
 mod variables;
 pub use variables::{RequestVariables, Value as VariableValue};
