@@ -177,6 +177,138 @@ pub struct Argument<'a> {
     pub value: &'a [u8],
 }
 
+/// Selects which sources contribute to a request argument view.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ArgumentView<'a> {
+    /// Arguments parsed from the URI query string.
+    Query(&'a [Argument<'a>]),
+    /// Arguments parsed from an URL-encoded request body.
+    Form(&'a [Argument<'a>]),
+    /// Query arguments followed by form arguments.
+    Combined {
+        query: &'a [Argument<'a>],
+        form: &'a [Argument<'a>],
+    },
+}
+
+/// Parsing limits for an `application/x-www-form-urlencoded` byte sequence.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct FormLimits {
+    /// Maximum input bytes accepted.
+    pub max_bytes: usize,
+    /// Maximum number of fields accepted.
+    pub max_fields: usize,
+}
+
+/// Errors from parsing a URL-encoded form body.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum FormError {
+    BodyTooLarge,
+    TooManyFields,
+}
+impl fmt::Display for FormError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::BodyTooLarge => f.write_str("form body exceeds byte limit"),
+            Self::TooManyFields => f.write_str("form body exceeds field limit"),
+        }
+    }
+}
+impl Error for FormError {}
+
+/// Parse form fields without UTF-8 conversion. Unchanged components borrow the input;
+/// components requiring percent or plus decoding are stored in the returned owned buffers.
+pub fn parse_form(body: &[u8], limits: FormLimits) -> Result<Vec<OwnedArgument<'_>>, FormError> {
+    if body.len() > limits.max_bytes {
+        return Err(FormError::BodyTooLarge);
+    }
+    let mut fields = Vec::new();
+    if body.is_empty() {
+        return Ok(fields);
+    }
+    for field in body.split(|b| *b == b'&') {
+        if fields.len() == limits.max_fields {
+            return Err(FormError::TooManyFields);
+        }
+        let (name, value) = match field.iter().position(|b| *b == b'=') {
+            Some(i) => (&field[..i], &field[i + 1..]),
+            None => (field, &field[0..0]),
+        };
+        fields.push(OwnedArgument {
+            name: decode_component(name),
+            value: decode_component(value),
+        });
+    }
+    Ok(fields)
+}
+
+/// An argument component that borrows unchanged bytes and owns decoded bytes when needed.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum ArgumentBytes<'a> {
+    Borrowed(&'a [u8]),
+    Decoded(Vec<u8>),
+}
+impl ArgumentBytes<'_> {
+    /// Bytes represented by this component.
+    pub fn as_bytes(&self) -> &[u8] {
+        match self {
+            Self::Borrowed(b) => b,
+            Self::Decoded(b) => b,
+        }
+    }
+}
+/// One form argument with byte-preserving name and value.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct OwnedArgument<'a> {
+    /// Argument name.
+    pub name: ArgumentBytes<'a>,
+    /// Argument value (empty when `=` is absent).
+    pub value: ArgumentBytes<'a>,
+}
+
+fn decode_component(input: &[u8]) -> ArgumentBytes<'_> {
+    if !input.iter().any(|b| *b == b'%' || *b == b'+') {
+        return ArgumentBytes::Borrowed(input);
+    }
+    let mut out = Vec::with_capacity(input.len());
+    let mut i = 0;
+    while i < input.len() {
+        match input[i] {
+            b'+' => {
+                out.push(b' ');
+                i += 1;
+            }
+            b'%' if i + 2 < input.len() => match (hex(input[i + 1]), hex(input[i + 2])) {
+                (Some(a), Some(b)) => {
+                    out.push(a * 16 + b);
+                    i += 3;
+                }
+                _ => {
+                    out.push(b'%');
+                    i += 1;
+                }
+            },
+            b'%' => {
+                out.push(b'%');
+                i += 1;
+            }
+            b => {
+                out.push(b);
+                i += 1;
+            }
+        }
+    }
+    ArgumentBytes::Decoded(out)
+}
+fn hex(b: u8) -> Option<u8> {
+    match b {
+        b'0'..=b'9' => Some(b - b'0'),
+        b'a'..=b'f' => Some(b - b'a' + 10),
+        b'A'..=b'F' => Some(b - b'A' + 10),
+        _ => None,
+    }
+}
+
 /// A decision made at request-header phase.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Outcome {

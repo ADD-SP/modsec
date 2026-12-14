@@ -137,3 +137,46 @@ fn absent_and_empty_inputs_are_distinguishable_and_transactions_isolate() {
     fn assert_send<T: Send>(_: T) {}
     assert_send(present);
 }
+
+#[test]
+fn form_parser_decodes_bytes_preserves_order_duplicates_and_empty_values() {
+    use modsec::{ArgumentBytes, FormError, FormLimits, parse_form};
+    let body = b"x=one&x=two+words&raw=%ff%00&empty&=blank&bad=%Q1%";
+    let args = parse_form(
+        body,
+        FormLimits {
+            max_bytes: 100,
+            max_fields: 6,
+        },
+    )
+    .unwrap();
+    assert_eq!(args.len(), 6);
+    assert_eq!(args[0].name.as_bytes(), b"x");
+    assert_eq!(args[1].value.as_bytes(), b"two words");
+    assert_eq!(args[2].value.as_bytes(), &[0xff, 0]);
+    assert_eq!(args[3].value.as_bytes(), b"");
+    assert_eq!(args[4].name.as_bytes(), b"");
+    assert_eq!(args[5].value.as_bytes(), b"%Q1%");
+    assert!(matches!(args[0].name, ArgumentBytes::Borrowed(_)));
+    assert!(matches!(args[1].value, ArgumentBytes::Decoded(_)));
+    assert_eq!(
+        parse_form(
+            b"a=1",
+            FormLimits {
+                max_bytes: 2,
+                max_fields: 9
+            }
+        ),
+        Err(FormError::BodyTooLarge)
+    );
+    assert_eq!(
+        parse_form(
+            b"a=1&b=2",
+            FormLimits {
+                max_bytes: 20,
+                max_fields: 1
+            }
+        ),
+        Err(FormError::TooManyFields)
+    );
+}
