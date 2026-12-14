@@ -16,6 +16,7 @@ fn synthetic_metadata_inventory_is_deterministic_and_payload_free() {
     fs::write(cases.join("b.yaml"), content).unwrap();
     fs::write(cases.join("a.yaml"), "# comment-only file\n").unwrap();
     fs::write(cases.join("c.yaml"), "metadata: true\n").unwrap();
+    fs::write(cases.join("d.yaml"), "rule_id: 70\ntests:\n  - test_id: first\n    stages: []\n---\nrule_id: 71\ntests:\n  - test_id: second\n    stages: []\n").unwrap();
     let result = Command::new(std::env::var("CARGO_BIN_EXE_crs-index").unwrap())
         .arg(&cases)
         .output()
@@ -26,6 +27,8 @@ fn synthetic_metadata_inventory_is_deterministic_and_payload_free() {
     assert!(output.contains("case_file") && output.contains("non_case"));
     assert!(output.contains("input_fields") && output.contains("output_fields"));
     assert!(output.contains("rule_id") && output.contains("case-A"));
+    assert!(output.contains("document_ordinal\":0") && output.contains("document_ordinal\":1"));
+    assert!(output.contains("first") && output.contains("second"));
     assert!(!output.contains("PRIVATE_PAYLOAD") && !output.contains("private description"));
     fs::remove_dir_all(root).unwrap();
 }

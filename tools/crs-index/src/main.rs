@@ -122,28 +122,30 @@ fn main() {
                 ("empty", Vec::<String>::new(), None, None)
             }
             Ok(ds) => {
-                let doc = &ds[0];
-                let ts = match field(doc, "tests") {
-                    Yaml::Sequence(seq) => seq.iter().collect::<Vec<_>>(),
-                    _ => Vec::new(),
-                };
-                if ts.is_empty() {
-                    (
-                        "non_case",
-                        Vec::<String>::new(),
-                        None,
-                        text(field(doc, "rule_id")),
-                    )
-                } else {
-                    let rendered = ts.iter().enumerate().map(|(ti,t)| {
+                let mut rendered = Vec::new();
+                let mut first_rule_id = None;
+                for (di, doc) in ds.iter().enumerate() {
+                    let rule_id = text(field(doc, "rule_id"));
+                    if first_rule_id.is_none() {
+                        first_rule_id = rule_id;
+                    }
+                    let ts = match field(doc, "tests") {
+                        Yaml::Sequence(seq) => seq.iter().collect::<Vec<_>>(),
+                        _ => Vec::new(),
+                    };
+                    for (ti, t) in ts.iter().enumerate() {
                         let stages = match field(t,"stages") { Yaml::Sequence(s) => s.iter().enumerate().map(|(si,st)| {
                             let input = field(st,"input"); let output = field(st,"output");
                             format!("{{\"ordinal\":{si},\"input_present\":{},\"output_present\":{},\"input_fields\":{{\"headers\":{},\"method\":{},\"uri\":{},\"data\":{},\"version\":{},\"status\":{}}},\"output_fields\":{{\"status\":{},\"log\":{}}}}}", flag(st,"input"), flag(st,"output"), flag(input,"headers"),flag(input,"method"),flag(input,"uri"),flag(input,"data"),flag(input,"version"),flag(input,"status"),flag(output,"status"),flag(output,"log"))
                         }).collect::<Vec<_>>(), _ => Vec::new() };
-                        let id = text(field(t,"test_id")).unwrap_or_else(|| ti.to_string());
-                        format!("{{\"ordinal\":{ti},\"id\":{},\"description_present\":{},\"stages\":[{}]}}",quote(&id),flag(t,"desc"),stages.join(","))
-                    }).collect();
-                    ("case_file", rendered, None, text(field(doc, "rule_id")))
+                        let id = text(field(t, "test_id")).unwrap_or_else(|| ti.to_string());
+                        rendered.push(format!("{{\"document_ordinal\":{di},\"ordinal\":{ti},\"id\":{},\"description_present\":{},\"stages\":[{}]}}",quote(&id),flag(t,"desc"),stages.join(",")));
+                    }
+                }
+                if rendered.is_empty() {
+                    ("non_case", Vec::<String>::new(), None, first_rule_id)
+                } else {
+                    ("case_file", rendered, None, first_rule_id)
                 }
             }
         };
