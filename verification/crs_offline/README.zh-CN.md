@@ -73,3 +73,18 @@ runner 另通过公开的 `ModSecurity::setServerLogCb` 文本回调输出实际
 ## 选定多阶段观测（非兼容性结论）
 
 范围受限的离线序列运行使用生成的 27 文件配置和原生 v3.0.17 runner，覆盖两个选定多阶段用例（共 8 项预期日志 ID 断言）。8 项预期 ID 断言全部失败。这仅记录所选夹具的观测断言结果，**不**证明 CRS 兼容性、官方行为差异或完整测试套件结果。原因和归因仍待调查。复现时保留原始运行报告及夹具清单；不能仅据此推断引擎缺陷。适配器/配置/原生已知答案控制在本地测试中通过，但仅能证明传输与观测行为，不能证明夹具兼容性。
+# Rust Engine 阶段桥接（有限已知答案路径）
+
+`engine_stage.py` 使用离线适配器解析阶段记录，并向 Rust `modsec-unit-replay
+--stage` 程序发送 UTF-8 安全的十六进制帧。规则仅发送一次，阶段保持顺序；Rust
+消费者加载一份不可变规则集，并为每阶段创建事务。仅对本地提供的良性夹具运行：
+
+```sh
+cargo build --locked -p modsec-unit-replay
+python3 verification/crs_offline/engine_stage.py fixture.yaml rules.conf TEST_ID \
+  --runner target/debug/modsec-unit-replay
+```
+
+当前仅支持 method 输入的请求头阶段。其他输入字段会明确列为不支持；夹具断言
+不会被评估，而是明确列出未评估。Rust 输出报告实际加载结果和阶段结果/消息 ID。
+这不是断言评估器，也不构成 CRS 兼容性结论。现有通用 FTW 适配器和原生参照运行器不变。
