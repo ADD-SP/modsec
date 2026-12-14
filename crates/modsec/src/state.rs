@@ -261,15 +261,19 @@ impl TransactionState {
             {
                 let header = std::str::from_utf8(&header[16..])
                     .map_err(|_| StateError::InvalidMacro(reference.to_owned()))?;
+                if header.is_empty() {
+                    return Err(StateError::InvalidMacro(reference.to_owned()));
+                }
                 let req =
                     request.ok_or_else(|| StateError::MissingVariable(reference.to_owned()))?;
-                let value = req
+                if let Some(value) = req
                     .headers()
                     .iter()
                     .rev()
                     .find(|field| field.name.eq_ignore_ascii_case(header.as_bytes()))
-                    .ok_or_else(|| StateError::MissingVariable(reference.to_owned()))?;
-                output.extend_from_slice(value.value);
+                {
+                    output.extend_from_slice(value.value);
+                }
                 remaining = &after[end + 1..];
                 continue;
             }

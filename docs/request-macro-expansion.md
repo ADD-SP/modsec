@@ -20,8 +20,10 @@ spellings are `%{REQUEST_HEADERS.<name>}`, `%{REQUEST_HEADERS:<name>}`, and
   last matching borrowed header. This is macro-specific; general
   `RequestVariables` multi-value ordering/representation is unchanged.
 - `REMOTE_ADDR` resolves from active connection context.
-- Missing header lookup and malformed/unsupported macros remain errors; they
-  are not silently changed to empty text or passed through.
+- An absent request header reference expands to zero bytes, including between
+  adjacent literal bytes. A present empty header also contributes zero bytes.
+  This is specific to a syntactically valid request-header reference; unknown
+  references and malformed references remain errors.
 - A present empty header is an input to expansion. The native selector in the
   evidence did not distinguish that result from missing, so no equivalence
   claim is made.

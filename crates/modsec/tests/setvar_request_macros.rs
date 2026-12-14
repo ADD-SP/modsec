@@ -46,13 +46,26 @@ fn setvar_request_header_and_remote_address_macros_use_each_borrowed_transaction
 }
 
 #[test]
-fn missing_header_and_malformed_macro_are_errors_not_silent_expansions() {
-    let rules = Engine.load("SecRuleEngine On\nSecAction \"id:91203,phase:1,pass,setvar:TX.value=%{REQUEST_HEADERS.X-Fruit}\"\n").unwrap();
+fn absent_header_expands_empty_between_literals_but_malformed_macros_error() {
+    let rules = Engine.load("SecRuleEngine On\nSecAction \"id:91203,phase:1,pass,setvar:TX.value=left%{REQUEST_HEADERS.X-Fruit}right\"\n").unwrap();
     let mut tx = rules.transaction(Request::new("GET"));
-    assert!(tx.process_request_headers().is_err());
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.tx_get("value").unwrap(), Some(b"leftright".as_slice()));
+
+    let empty = [Header {
+        name: b"X-Fruit",
+        value: b"",
+    }];
+    let mut tx = rules.transaction(Request::new("GET").with_headers(&empty));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.tx_get("value").unwrap(), Some(b"leftright".as_slice()));
+
     let malformed = Engine.load("SecRuleEngine On\nSecAction \"id:91204,phase:1,pass,setvar:TX.value=%{REQUEST_HEADERS.}\"\n").unwrap();
     let mut malformed_tx = malformed.transaction(Request::new("GET"));
     assert!(malformed_tx.process_request_headers().is_err());
+    let unknown = Engine.load("SecRuleEngine On\nSecAction \"id:91208,phase:1,pass,setvar:TX.value=left%{UNKNOWN}right\"\n").unwrap();
+    let mut unknown_tx = unknown.transaction(Request::new("GET"));
+    assert!(unknown_tx.process_request_headers().is_err());
 }
 
 #[test]
