@@ -331,6 +331,24 @@ fn canonical_probe_value(value: Option<&Value>) -> Value {
     }
 }
 
+fn canonical_redirect_url(value: &Value, path: &str) -> Result<Value, String> {
+    let bytes = match value {
+        Value::String(text) => text.as_bytes().to_vec(),
+        Value::Array(bytes) => bytes
+            .iter()
+            .enumerate()
+            .map(|(index, byte)| {
+                byte.as_u64()
+                    .filter(|value| *value <= u8::MAX as u64)
+                    .map(|value| value as u8)
+                    .ok_or_else(|| format!("{path}[{index}] must be an integer byte in 0..=255"))
+            })
+            .collect::<Result<Vec<_>, _>>()?,
+        _ => return Err(format!("{path} must be a UTF-8 string or byte array")),
+    };
+    Ok(Value::Array(bytes.into_iter().map(|byte| json!(byte)).collect()))
+}
+
 /// ModSecurity's public log callback embeds its unique transaction ID in a
 /// prose message, while the candidate exposes the rule message itself. Keep
 /// the semantic rule message when the public callback supplies `[msg "…"]`;
@@ -594,7 +612,10 @@ fn comparable_view(value: &Value) -> Result<Value, String> {
                 // Only the status carried by the actual Rust intervention
                 // state is evidence of redirect status. The response status
                 // (`tx.status`) is independent and must never be substituted.
-                let mut projected = json!({"kind":"redirect","url":raw_intervention.get("url"),
+                let url = raw_intervention.get("url")
+                    .ok_or_else(|| "redirect intervention is missing url".to_string())?;
+                let url = canonical_redirect_url(url, "intervention.url")?;
+                let mut projected = json!({"kind":"redirect","url":url,
                     "status":raw_intervention.get("status")});
                 // A typed candidate intervention is inherently disruptive;
                 // the reference host schema spells that fact explicitly.
@@ -975,13 +996,18 @@ fn validate_observation(value: &Value, case: &Case) -> Result<(), String> {
                 || intervention
                     .get("disruptive")
                     .is_some_and(|v| !v.is_boolean())
-                || intervention.get("url").is_some_and(|v| !v.is_string())
+                || intervention.get("url").is_some_and(|v| {
+                    !v.is_string() && !v.is_array()
+                })
                 || intervention.get("log").is_some_and(|v| !v.is_string())
                 || intervention
                     .get("type")
                     .is_some_and(|v| !matches!(v.as_str(), Some("deny" | "redirect")))
             {
                 return Err(format!("transactions[{i}].intervention has invalid fields"));
+            }
+            if let Some(url) = intervention.get("url") {
+                canonical_redirect_url(url, &format!("transactions[{i}].intervention.url"))?;
             }
             if intervention.get("type").is_none()
                 && (!intervention
@@ -1841,6 +1867,17 @@ mod tests {
         let mut actual_state_status = candidate.clone();
         actual_state_status["transactions"][0]["intervention"]["status"] = json!(302);
         assert!(!differs(&actual_state_status, &reference));
+        let mut byte_url = actual_state_status.clone();
+        byte_url["transactions"][0]["intervention"]["url"] = json!([47, 108, 111, 103, 105, 110]);
+        assert!(!differs(&byte_url, &reference), "UTF-8 string and exact URL bytes compare equally");
+        for invalid in [json!([256]), json!([-1]), json!(["47"]), json!(false)] {
+            let mut malformed = byte_url.clone();
+            malformed["transactions"][0]["intervention"]["url"] = invalid;
+            assert!(differs(&malformed, &reference), "invalid URL must not be normalized");
+            let case = decode_case(r#"{"v":1,"id":"bad-url","rules":"","transactions":[{}]}"#).unwrap();
+            let message = validate_observation(&malformed, &case).unwrap_err();
+            assert!(message.contains("intervention.url"), "{message}");
+        }
     }
 
     #[test]

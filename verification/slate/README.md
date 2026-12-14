@@ -44,6 +44,12 @@ The expiry sequence under `evidence/expiry-sequence/` exercises `initcol`, a sto
 
 `evidence/phase-stop-audit-probes.jsonl` contains offline synthetic deny,
 redirect, clean-with-audit, and clean-with-audit-unconfigured transactions.
+It includes zero-probe and multiple-probe cases. The reference bridge emits one
+snapshot per completed phase (including an empty `values` list), with all
+requested probes in order; the candidate's redirect URL byte vector and the
+reference UTF-8 URL are compared as exact bytes. Raw observations retain their
+original string/array forms; malformed byte types or values outside `0..=255`
+are rejected, not coerced.
 Every synthetic rule fixture explicitly sets `SecRuleEngine On`, so deny and
 redirect do not rely on the reference engine's unset default. Feed it to
 `slate-diff` with the candidate and reference adapter commands; raw adapter
@@ -74,29 +80,33 @@ CLI 在比较前拒绝审计已启用但事务未提供审计记录或错误的�
 
 ### Redirect status projection / 重定向状态投影
 
-The reference's live redirect observation contains `status: 302` on its host intervention. The Rust candidate adapter serializes its typed `Intervention::Redirect(url)` as `{type, url}`; it does not currently expose `TransactionState::STATUS` in that intervention observation. The transaction's top-level `status` is the supplied HTTP response status, not evidence of the rule's redirect status. The comparator therefore retains raw status separately and compares redirect status only when explicitly present on the intervention; absent and null are distinct from a known 302. This is an observability gap, not an inferred match.
+The candidate serializes redirect URLs as byte arrays; the reference serializes UTF-8 strings. The comparator maps both representations to exact URL bytes for comparison, while preserving the raw observations. It strictly rejects non-byte array elements, out-of-range values, and unsupported URL types. This does not equate absent or null URLs with a real URL, nor infer missing status.
 
-参考端的实际重定向观测在宿主干预中包含 `status: 302`。Rust 候选适配器将其类型化的 `Intervention::Redirect(url)` 序列化为 `{type, url}`；当前未在该干预观测中暴露 `TransactionState::STATUS`。事务顶层的 `status` 是输入的 HTTP 响应状态，不能证明规则重定向状态。比较器因此单独保留原始状态，仅当干预对象明确提供状态时才比较重定向状态；缺失或 null 均不等同于已知的 302。这是可观测性缺口，不得推断为匹配。
+候选端将重定向 URL 序列化为字节数组，参考端则为 UTF-8 字符串。比较器将两种表示映射为精确 URL 字节进行比较，同时保留原始观测。非字节数组元素、超出范围的值和不支持的 URL 类型均会严格拒绝。此处理不会把缺失或 null URL 等同于实际 URL，也不会推断缺失状态码。
 
 ### Live paired probes and tool failure handling (2026-12-14)
 
-This turn rebuilt the separately supplied candidate engine from the authorized
-fixture using `cargo build --locked` in `/tmp/engine`; it completed successfully
-(dev profile, 9.64s). This verifies the fixture builds, not the Slate candidate
-adapter or engine compatibility. The previously retained live paired probes
-show deny and 302 redirect differ in intervention observations; clean and
-clean-with-audit cases compare semantically equal. These remain mismatches or
-limited observations, not results to normalize away. The 307 redirect
-regression added in commit `32ae6ac` verifies the reference intervention
-status is 307; it is not included in the captured live paired probe set, so no
-live candidate/reference 307 comparison is claimed. The supplied evidence
-does not establish complete logging, audit, response, rejection, or persistent
-store observability. Adapter error handling is exercised by
-`tests/cli_reduction.rs` (assertion at line 107 requires `adapter_error`), so
-an adapter failure is not silently classified as equality. The tool remains
-an incomplete bootstrap implementation: no approved verifier, independent
-tool review, formal compatibility credit, or complete official/randomized
-validation is claimed.
+The `tests/phase_probe_cli_smoke.py` regression builds both adapters and runs
+the actual Slate CLI on this checked-in JSONL. It checks zero/multiple probes,
+one reference snapshot per completed phase, ordered probe values and redirect
+raw/canonical URL representations. Current retained paired evidence includes
+307 redirect observations; earlier records that stated no paired 307 run are
+historical and superseded. The observed deny and redirect intervention records
+still differ structurally/semantically in the retained raw observations; these
+differences are not normalized away. Clean cases compare within the selected
+projection. Neither the smoke nor these limited observations establishes
+complete logging, audit, response, rejection, or persistent-store behavior.
+Adapter errors remain failures, not equality. This remains incomplete
+bootstrap tooling, with no formal compatibility or release claim.
+
+`tests/phase_probe_cli_smoke.py` 会构建两种适配器，并使用本文件中的 JSONL
+运行真实 Slate CLI。该回归覆盖零个/多个探针、参考端每个已完成阶段恰好一个快照、
+有序探针值，以及重定向 URL 原始/规范化表示。当前保留的配对证据已包含 307
+重定向观测；先前声称没有配对 307 运行的记录属于历史状态，现已过时。保留的原始
+观测中 deny 和 redirect 干预记录仍存在结构/语义差异，不会被规范化抹除。clean
+用例仅在选定投影范围内比较。此冒烟及有限观测均不能证明完整日志、审计、响应、
+拒绝或持久化集合行为。适配器错误仍是失败，绝不视为相等。该工具仍处于不完整
+引导阶段，不作正式兼容性或发布声明。
 # Slate
 
 Slate is a batch differential harness for comparing ModSecurity-compatible
