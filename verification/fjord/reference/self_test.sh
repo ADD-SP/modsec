@@ -36,35 +36,40 @@ python3 "$tmpdir/check_generated.py" "$tmpdir/mutation-diagnostics.log" < "$tmpd
 test -f "$tmpdir/mutation-diagnostics.log"
 awk -F '\t' '$1 == "ACCEPT" { accepted++ } $1 == "REJECT" { rejected++ } END { exit !(accepted && rejected) }' "$tmpdir/mutation-load.tsv"
 "$tmpdir/transaction_smoke" 2>"$tmpdir/transaction-smoke.stderr.log"
-# Portable profile: emitted 64-bit REQUEST_URI/operator pairs must load and
-# produce both actual matches and non-matches over several independent seeds.
+# Portable profile: exercise the CLI's portable grammar, combination, and
+# mutation modes separately over each required seed, using the public loader.
+# Count both accepted and rejected inputs; every accepted fixture's public
+# transaction result must show the marker exactly when its URI matches.
+for mode in grammar combination mutation; do
 for seed in 11 42 987654321; do
-  "$root/target/debug/fjord-generator" --seed "$seed" --count 96 --mode combination --profile portable > "$tmpdir/portable-$seed.jsonl"
-  python3 "$tmpdir/check_generated.py" "$tmpdir/portable-$seed-diagnostics.log" < "$tmpdir/portable-$seed.jsonl" > "$tmpdir/portable-$seed-load.tsv"
-  test -f "$tmpdir/portable-$seed-diagnostics.log"
-done
-# Assert public-v3.0.17 effects for every accepted portable fixture over
-# multiple seeds. Rejection is tallied separately and is not a test failure.
-for seed in 11 42 987654321; do
-python3 - "$tmpdir/portable-$seed.jsonl" "$tmpdir/portable-$seed-load.tsv" "$seed" <<'PY'
+  stem="portable-${mode}-${seed}"
+  "$root/target/debug/fjord-generator" --seed "$seed" --count 96 --mode "$mode" --profile portable > "$tmpdir/$stem.jsonl"
+  python3 "$tmpdir/check_generated.py" "$tmpdir/$stem-diagnostics.log" < "$tmpdir/$stem.jsonl" > "$tmpdir/$stem-load.tsv"
+  test -f "$tmpdir/$stem-diagnostics.log"
+python3 - "$tmpdir/$stem.jsonl" "$tmpdir/$stem-load.tsv" "$mode" "$seed" <<'PY'
 import json, sys
 cases = [json.loads(line) for line in open(sys.argv[1])]
 results = [line.rstrip("\n").split("\t") for line in open(sys.argv[2])]
-assert len(cases) == len(results) == 96, sys.argv[3]
-hits = misses = 0
+mode, seed = sys.argv[3:5]
+assert len(cases) == len(results) == 96, (mode, seed)
+hits = misses = accepted = rejected = 0
 for case, row in zip(cases, results):
     if row[0] == "REJECT":
+        rejected += 1
         continue
     assert row[0] == "ACCEPT", (case["id"], row)
+    accepted += 1
     uri = case["transactions"][0]["uri"]
     match = "/fjord-token-" in uri
     hits += int(match)
     misses += int(not match)
     observed = set(filter(None, row[2].split(",")))
     assert ("900000" in observed) == match, (case["id"], uri, observed, match)
-assert hits and misses, (sys.argv[3], hits, misses)
-print(f"portable seed {sys.argv[3]}: {hits} hits, {misses} misses, {sum(r[0] == 'REJECT' for r in results)} rejected")
+assert accepted + rejected == 96 and accepted > 0, (mode, seed, accepted, rejected)
+assert hits and misses, (mode, seed, hits, misses)
+print(f"portable {mode} seed {seed}: accepted={accepted} rejected={rejected} marker_hits={hits} marker_misses={misses}")
 PY
+done
 done
 # Execute generated rules in one persistent reference process. Assert limited
 # accepted-case outputs; these are not specific chain hit/miss assertions.
