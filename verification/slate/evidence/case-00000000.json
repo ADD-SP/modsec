@@ -1,0 +1,218 @@
+{
+  "actual_normalized": {
+    "load": "accept",
+    "reason": "",
+    "transactions": [
+      {
+        "audit": null,
+        "intervention": {
+          "status": null,
+          "type": "deny"
+        },
+        "logs": [
+          {
+            "message": "blocked",
+            "rule": "1"
+          }
+        ],
+        "phases": [
+          {
+            "phase": "Connection",
+            "probes": [],
+            "result": "ok"
+          },
+          {
+            "phase": "Uri",
+            "probes": [],
+            "result": "ok"
+          },
+          {
+            "phase": "RequestHeaders",
+            "probes": [],
+            "result": "ok"
+          }
+        ],
+        "status": 403,
+        "tx": []
+      }
+    ]
+  },
+  "actual_raw": {
+    "load": "accept",
+    "reason": "",
+    "transactions": [
+      {
+        "audit": null,
+        "intervention": {
+          "status": null,
+          "type": "deny"
+        },
+        "logs": [
+          {
+            "message": "blocked",
+            "rule": "1"
+          }
+        ],
+        "phases": [
+          {
+            "phase": "Connection",
+            "probes": [],
+            "result": "ok"
+          },
+          {
+            "phase": "Uri",
+            "probes": [],
+            "result": "ok"
+          },
+          {
+            "phase": "RequestHeaders",
+            "probes": [],
+            "result": "ok"
+          }
+        ],
+        "status": 403,
+        "tx": []
+      }
+    ]
+  },
+  "case": {
+    "id": "deny-live",
+    "probes": [],
+    "rules": "SecRuleEngine On\nSecRule REQUEST_URI \"@streq /blocked\" \"id:1,phase:1,deny,status:403,log,msg:'blocked'\"",
+    "transactions": [
+      {
+        "client_ip": "192.0.2.1",
+        "uri": "/blocked"
+      }
+    ],
+    "v": 1
+  },
+  "minimized_actual_raw": {
+    "load": "accept",
+    "reason": "",
+    "transactions": [
+      {
+        "audit": null,
+        "intervention": {
+          "status": null,
+          "type": "deny"
+        },
+        "logs": [
+          {
+            "message": "blocked",
+            "rule": "1"
+          }
+        ],
+        "phases": [
+          {
+            "phase": "Connection",
+            "probes": [],
+            "result": "ok"
+          },
+          {
+            "phase": "Uri",
+            "probes": [],
+            "result": "ok"
+          },
+          {
+            "phase": "RequestHeaders",
+            "probes": [],
+            "result": "ok"
+          }
+        ],
+        "status": 403,
+        "tx": []
+      }
+    ]
+  },
+  "minimized_case": {
+    "id": "deny-live",
+    "probes": [],
+    "rules": "SecRuleEngine On\nSecRule REQUEST_URI \"@streq /blocked\" \"id:1,phase:1,deny,status:403,log,msg:'blocked'\"",
+    "transactions": [
+      {
+        "client_ip": "192.0.2.1",
+        "uri": "/blocked"
+      }
+    ],
+    "v": 1
+  },
+  "minimized_reference_raw": {
+    "load": "accept",
+    "reason": "",
+    "transactions": [
+      {
+        "audit": "{\"transaction\":{\"client_ip\":\"192.0.2.1\",\"time_stamp\":\"Mon Dec 14 01:14:15 2026\",\"server_id\":\"b42e99f1ab316c863dfd05a23b6b48770f282d89\",\"client_port\":12345,\"host_ip\":\"127.0.0.1\",\"host_port\":80,\"unique_id\":\"179721085575.947219\",\"is_interrupted\":false,\"request\":{\"method\":\"GET\",\"http_version\":\"1.1\",\"hostname\":\"127.0.0.1\",\"uri\":\"/blocked\"},\"response\":{\"http_code\":200}}}\n",
+        "intervention": {
+          "disruptive": true,
+          "log": "[client 192.0.2.1] ModSecurity: Access denied with code 403 (phase 1). Matched \"Operator `StrEq' with parameter `/blocked' against variable `REQUEST_URI' (Value: `/blocked' ) [file \"<<reference missing or not informed>>\"] [line \"2\"] [id \"1\"] [rev \"\"] [msg \"blocked\"] [data \"\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"127.0.0.1\"] [uri \"/blocked\"] [unique_id \"179721085575.947219\"] [ref \"v4,8\"]",
+          "status": 403
+        },
+        "logs": [],
+        "probes": [],
+        "returns": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      }
+    ]
+  },
+  "minimized_rules_bytes": [],
+  "protocol": 1,
+  "reference_normalized": {
+    "load": "accept",
+    "reason": "",
+    "transactions": [
+      {
+        "audit": "{\"transaction\":{\"client_ip\":\"192.0.2.1\",\"client_port\":12345,\"host_ip\":\"127.0.0.1\",\"host_port\":80,\"is_interrupted\":false,\"request\":{\"hostname\":\"127.0.0.1\",\"http_version\":\"1.1\",\"method\":\"GET\",\"uri\":\"/blocked\"},\"response\":{\"http_code\":200},\"server_id\":\"b42e99f1ab316c863dfd05a23b6b48770f282d89\",\"unique_id\":\"179721085517.36908\"}}",
+        "intervention": {
+          "disruptive": true,
+          "log": "[client 192.0.2.1] ModSecurity: Access denied with code 403 (phase 1). Matched \"Operator `StrEq' with parameter `/blocked' against variable `REQUEST_URI' (Value: `/blocked' ) [file \"<<reference missing or not informed>>\"] [line \"2\"] [id \"1\"] [rev \"\"] [msg \"blocked\"] [data \"\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"127.0.0.1\"] [uri \"/blocked\"] [unique_id \"179721085517.369097\"] [ref \"v4,8\"]",
+          "status": 403
+        },
+        "logs": [],
+        "probes": [],
+        "returns": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      }
+    ]
+  },
+  "reference_raw": {
+    "load": "accept",
+    "reason": "",
+    "transactions": [
+      {
+        "audit": "{\"transaction\":{\"client_ip\":\"192.0.2.1\",\"time_stamp\":\"Mon Dec 14 01:14:15 2026\",\"server_id\":\"b42e99f1ab316c863dfd05a23b6b48770f282d89\",\"client_port\":12345,\"host_ip\":\"127.0.0.1\",\"host_port\":80,\"unique_id\":\"179721085517.369097\",\"is_interrupted\":false,\"request\":{\"method\":\"GET\",\"http_version\":\"1.1\",\"hostname\":\"127.0.0.1\",\"uri\":\"/blocked\"},\"response\":{\"http_code\":200}}}\n",
+        "intervention": {
+          "disruptive": true,
+          "log": "[client 192.0.2.1] ModSecurity: Access denied with code 403 (phase 1). Matched \"Operator `StrEq' with parameter `/blocked' against variable `REQUEST_URI' (Value: `/blocked' ) [file \"<<reference missing or not informed>>\"] [line \"2\"] [id \"1\"] [rev \"\"] [msg \"blocked\"] [data \"\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"127.0.0.1\"] [uri \"/blocked\"] [unique_id \"179721085517.369097\"] [ref \"v4,8\"]",
+          "status": 403
+        },
+        "logs": [],
+        "probes": [],
+        "returns": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      }
+    ]
+  },
+  "signature": "class=/transactions/0/audit\u001fnull\u001f{\"client_ip\":\"192.0.2.1\",\"client_port\":12345,\"interrupted\":false,\"method\":\"GET\",\"server_ip\":\"127.0.0.1\",\"server_port\":80,\"status\":200,\"uri\":\"/blocked\",\"version\":\"1.1\"}"
+}

@@ -247,7 +247,8 @@
             "key",
             "value"
           ]
-        ]
+        ],
+        "audit": "{\"transaction\":{\"client_ip\":\"127.0.0.1\",\"client_port\":12345,\"host_ip\":\"127.0.0.1\",\"host_port\":80,\"is_interrupted\":false,\"request\":{\"method\":\"GET\",\"http_version\":\"1.1\",\"uri\":\"/\"},\"response\":{\"http_code\":200}}}"
       }
     ]
   },

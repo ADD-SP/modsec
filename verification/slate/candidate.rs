@@ -53,14 +53,16 @@ fn run(c: &Value) -> Result<Value,String> {
         let s=tx.state();
         let intervention = match tx.intervention() {
             None => Value::Null,
-            Some(Intervention::Deny(status)) => json!({"type":"deny","status":status}),
+            Some(Intervention::Deny(status)) => json!({"type":"deny","status":status.or(s.status)}),
             Some(Intervention::Redirect(url)) => json!({"type":"redirect","url":url}),
         };
         // Fixed identity makes audit output reproducible; timestamp fields are
         // still preserved in raw observations and only normalized by comparator.
         let audit=tx.render_audit(Identity {
-            transaction_id:b"slate-tx", client_ip:b"127.0.0.1", client_port:12345,
-            server_ip:b"127.0.0.1", server_port:80, server_id:b"slate",
+            // Match host-supplied endpoint metadata rather than silently
+            // hard-coding the default fixture into the candidate audit.
+            transaction_id:b"slate-tx", client_ip:t.get("client_ip").and_then(Value::as_str).unwrap_or("127.0.0.1").as_bytes(), client_port:t.get("client_port").and_then(Value::as_u64).unwrap_or(12345) as u16,
+            server_ip:t.get("server_ip").and_then(Value::as_str).unwrap_or("127.0.0.1").as_bytes(), server_port:t.get("server_port").and_then(Value::as_u64).unwrap_or(80) as u16, server_id:b"slate",
             timestamp_native:b"[01/Jan/2000:00:00:00 +0000]", timestamp_json:b"2000-01-01T00:00:00Z",
             interrupted:tx.intervention().is_some(),
         }).and_then(|v|serde_json::from_slice::<Value>(&v).ok());

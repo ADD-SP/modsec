@@ -134,6 +134,32 @@ fn semantic_log_message(value: Option<&Value>) -> Value {
     Value::String(tail[..end].to_owned())
 }
 
+// Audit renderers have different wire formats and host metadata. Compare
+// common transaction/request/response semantics, retaining all other data in
+// raw evidence rather than equating opaque serialized strings.
+fn semantic_audit(tx: &Value) -> Value {
+    let Some(Value::String(raw)) = tx.get("audit") else {
+        return Value::Null;
+    };
+    let Ok(value) = serde_json::from_str::<Value>(raw) else {
+        return Value::Null;
+    };
+    let Some(transaction) = value.get("transaction") else {
+        return Value::Null;
+    };
+    let request = transaction.get("request").unwrap_or(&Value::Null);
+    let response = transaction.get("response").unwrap_or(&Value::Null);
+    json!({
+        "client_ip": transaction.get("client_ip"),
+        "client_port": transaction.get("client_port"),
+        "server_ip": transaction.get("host_ip"),
+        "server_port": transaction.get("host_port"),
+        "interrupted": transaction.get("is_interrupted"),
+        "method": request.get("method"), "version": request.get("http_version"),
+        "uri": request.get("uri"), "status": response.get("http_code")
+    })
+}
+
 /// Project the two adapter wire schemas onto their currently shared semantic
 /// observations. Phase return codes are retained on the reference side only in
 /// raw evidence; the candidate API exposes success/error rather than integers.
@@ -206,11 +232,15 @@ fn comparable_view(value: &Value) -> Value {
                     })
                 })
                 .collect();
-            let intervention = tx.get("intervention").cloned().unwrap_or(Value::Null);
-            let intervention = if intervention == json!("None") {
+            let raw_intervention = tx.get("intervention").cloned().unwrap_or(Value::Null);
+            let intervention = if raw_intervention == json!("None") || raw_intervention.is_null() {
                 Value::Null
+            } else if raw_intervention.get("type").and_then(Value::as_str) == Some("deny")
+                || raw_intervention.get("disruptive").and_then(Value::as_bool) == Some(true)
+            {
+                json!({"kind":"deny", "status":raw_intervention.get("status")})
             } else {
-                intervention
+                raw_intervention
             };
             // Probe samples are a first-class observation. Preserve phase,
             // requested variable name, availability and bytes on both sides.
@@ -259,7 +289,8 @@ fn comparable_view(value: &Value) -> Value {
                         })
                         .collect()
                 };
-            json!({"phases":phases,"logs":logs,"intervention":intervention,"probes":probes})
+            json!({"phases":phases,"logs":logs,"intervention":intervention,"probes":probes,
+                "audit":semantic_audit(tx)})
         })
         .collect();
     json!({
@@ -696,6 +727,27 @@ mod tests {
             differs(&candidate, &stopped),
             "phase return outcomes must not collapse to a count"
         );
+    }
+
+    #[test]
+    fn audit_schema_projection_and_host_interventions_compare_semantics() {
+        let reference = json!({"load":"accept","reason":"","transactions":[{
+            "returns":[1],"logs":[],
+            "audit":"{\"transaction\":{\"client_ip\":\"192.0.2.1\",\"client_port\":42,\"host_ip\":\"198.51.100.2\",\"host_port\":8080,\"is_interrupted\":true,\"request\":{\"method\":\"GET\",\"http_version\":\"1.1\",\"uri\":\"/blocked\"},\"response\":{\"http_code\":403},\"unique_id\":\"nondeterministic\"}}",
+            "intervention":{"status":403,"disruptive":true}
+        }]});
+        let candidate = json!({"load":"accept","reason":"","transactions":[{
+            "phases":[{"result":"ok"}],"logs":[],
+            "audit":"{\"transaction\":{\"client_ip\":\"192.0.2.1\",\"client_port\":42,\"host_ip\":\"198.51.100.2\",\"host_port\":8080,\"is_interrupted\":true,\"request\":{\"method\":\"GET\",\"http_version\":\"1.1\",\"uri\":\"/blocked\"},\"response\":{\"http_code\":403},\"unique_id\":\"slate-tx\"}}",
+            "intervention":{"type":"deny","status":403}
+        }]});
+        assert!(!differs(&candidate, &reference));
+        let mismatch = json!({"load":"accept","reason":"","transactions":[{
+            "phases":[{"result":"ok"}],"logs":[],
+            "audit":"{\"transaction\":{\"client_ip\":\"192.0.2.1\",\"client_port\":42,\"host_ip\":\"198.51.100.2\",\"host_port\":8080,\"is_interrupted\":true,\"request\":{\"method\":\"GET\",\"http_version\":\"1.1\",\"uri\":\"/other\"},\"response\":{\"http_code\":403}}}",
+            "intervention":{"type":"deny","status":403}
+        }]});
+        assert!(differs(&mismatch, &reference));
     }
 
     #[test]
