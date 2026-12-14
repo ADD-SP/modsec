@@ -1,0 +1,11 @@
+[package]
+name = "modsec"
+version = "0.1.0"
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+lalrpop-util.workspace = true
+
+[build-dependencies]
+lalrpop.workspace = true
