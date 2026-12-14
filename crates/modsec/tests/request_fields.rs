@@ -177,6 +177,68 @@ fn json_depth_limit_directive_controls_the_request_processor() {
 }
 
 #[test]
+fn nested_json_objects_expose_native_argument_paths_per_request() {
+    let rules = modsec::Engine
+        .load(
+            r#"SecRuleEngine On
+SecAction "id:209903,phase:1,pass,ctl:requestBodyProcessor=JSON"
+SecRule ARGS:orchard.plum "@streq yellow" "id:209904,phase:2,deny,status:403"
+"#,
+        )
+        .unwrap();
+    let headers = [Header {
+        name: b"Content-Type",
+        value: b"application/json",
+    }];
+    macro_rules! make {
+        ($body:expr) => {{
+            let mut tx = rules.transaction(
+                Request::new("POST")
+                    .with_headers(&headers)
+                    .with_request_body($body),
+            );
+            tx.process_request_headers().unwrap();
+            tx
+        }};
+    }
+    let mut tx = make!(br#"{"orchard":{"plum":"yellow","empty":""},"bare":null,"count":3}"#);
+    assert_eq!(
+        tx.process_request_body().unwrap(),
+        modsec::Outcome::Deny {
+            status: 403,
+            rule_id: 209904
+        }
+    );
+    let args = tx.request_body_arguments().unwrap();
+    assert_eq!(
+        args.iter()
+            .map(|a| (a.name.as_bytes(), a.value.as_bytes()))
+            .collect::<Vec<_>>(),
+        vec![
+            (b"orchard.plum".as_slice(), b"yellow".as_slice()),
+            (b"orchard.empty", b""),
+            (b"bare", b""),
+            (b"count", b"3")
+        ]
+    );
+    let mut independent = make!(br#"{"orchard":{"plum":"purple"}}"#);
+    assert_eq!(
+        independent.process_request_body().unwrap(),
+        modsec::Outcome::Continue
+    );
+    assert_eq!(
+        independent.request_body_arguments().unwrap()[0]
+            .value
+            .as_bytes(),
+        b"purple"
+    );
+    let mut malformed = make!(br#"{"orchard":{"plum":}}"#);
+    assert!(malformed.process_request_body().is_err());
+    let mut array = make!(br#"{"orchard":["plum"]}"#);
+    assert!(array.process_request_body().is_err());
+}
+
+#[test]
 fn phase_two_parses_and_exposes_urlencoded_body_per_transaction() {
     let rules = modsec::Engine.load("SecRuleEngine On\n").unwrap();
     let headers = [Header {
