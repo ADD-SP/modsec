@@ -31,7 +31,7 @@ fn gap_0001_exact_fixture_loads_and_records_message_on_matching_transaction() {
 #[test]
 fn unconditional_actions_publish_metadata_and_respect_nolog_in_source_order() {
     let source = concat!(
-        "SecRuleEngine On\n",
+        "SecRuleEngine On\nSecAuditEngine RelevantOnly\n",
         "SecAction \"id:801,phase:1,msg:'red apple',tag:'fruit:red',tag:'color:red',ver:'local-1',severity:CRITICAL,logdata:'orchard',pass\"\n",
         "SecAction \"id:802,phase:1,nolog,msg:'hidden banana',tag:'fruit:yellow',pass\"\n",
         "SecAction \"id:803,phase:1,log,msg:'green pear',severity:4,pass\"\n",
@@ -60,7 +60,7 @@ fn unconditional_actions_publish_metadata_and_respect_nolog_in_source_order() {
 fn message_list_excludes_tag_only_and_keeps_later_messages() {
     let rules = Engine
         .load(concat!(
-            "SecRuleEngine On\n",
+            "SecRuleEngine On\nSecAuditEngine RelevantOnly\n",
             "SecAction \"id:820,phase:1,log,tag:'fruit:red',pass\"\n",
             "SecAction \"id:821,phase:1,log,tag:'fruit:empty',pass\"\n",
             "SecAction \"id:822,phase:1,tag:'fruit:ripe',msg:'visible',pass\"\n",
@@ -82,7 +82,7 @@ fn secaction_empty_message_is_rejected_but_whitespace_and_nonempty_are_preserved
     );
     let rules = Engine
         .load(concat!(
-            "SecRuleEngine On\n",
+            "SecRuleEngine On\nSecAuditEngine RelevantOnly\n",
             "SecAction \"id:821,phase:1,pass,msg:' ',tag:'space'\"\n",
             "SecAction \"id:822,phase:1,pass,msg:'visible'\"\n",
         ))
@@ -99,7 +99,7 @@ fn secaction_empty_message_is_rejected_but_whitespace_and_nonempty_are_preserved
 fn act_message_visibility_original_four_action_case() {
     let rules = Engine
         .load(concat!(
-            "SecRuleEngine On\n",
+            "SecRuleEngine On\nSecAuditEngine RelevantOnly\n",
             "SecAction \"id:9001,phase:1,pass,log,msg:'logged label',tag:'alpha',tag:'beta'\"\n",
             "SecAction \"id:9002,phase:1,pass,nolog,msg:'hidden label',tag:'hidden'\"\n",
             "SecAction \"id:9003,phase:1,pass,tag:'default tag'\"\n",
@@ -132,7 +132,7 @@ fn unconditional_message_metadata_rejects_malformed_values() {
 #[test]
 fn captures_messages_order_and_nolog_and_keeps_transactions_isolated() {
     let source = concat!(
-        "SecRuleEngine On\n",
+        "SecRuleEngine On\nSecAuditEngine RelevantOnly\n",
         "SecRule REQUEST_METHOD \"@streq GET\" \"id:10,phase:1,pass,log,msg:'logged pass',logdata:'data'\"\n",
         "SecRule REQUEST_METHOD \"@streq POST\" \"id:11,phase:1,deny,status:402,log,msg:'paired diagnostic'\"\n",
         "SecRule REQUEST_METHOD \"@streq PUT\" \"id:12,phase:1,pass,nolog,msg:'hidden'\"\n",
@@ -166,7 +166,7 @@ fn captures_messages_order_and_nolog_and_keeps_transactions_isolated() {
 #[test]
 fn runs_matching_pass_rules_in_order_then_stops_at_deny() {
     let source = concat!(
-        "SecRuleEngine On\n",
+        "SecRuleEngine On\nSecAuditEngine RelevantOnly\n",
         "SecRule REQUEST_METHOD \"@streq POST\" \"id:20,phase:1,pass,log,msg:'first'\"\n",
         "SecRule REQUEST_METHOD \"@streq POST\" \"id:21,phase:1,pass,log,msg:'second'\"\n",
         "SecRule REQUEST_METHOD \"@streq POST\" \"id:22,phase:1,deny,status:403,log,msg:'denied'\"\n",
@@ -211,7 +211,7 @@ fn malformed_msg_action_is_rejected() {
 #[test]
 fn reflects_ordered_duplicate_tags_and_version_only_for_matching_logged_rules() {
     let rules = Engine.load(concat!(
-        "SecRuleEngine On\n",
+        "SecRuleEngine On\nSecAuditEngine RelevantOnly\n",
         "SecRule REQUEST_METHOD \"@streq POST\" \"id:51,phase:1,pass,log,tag:'first:Ä',tag:'first:Ä',ver:'CRS-4.31'\"\n",
     )).unwrap();
     let mut post = rules.transaction(Request::new("POST"));
@@ -236,7 +236,7 @@ fn malformed_tag_and_ver_actions_are_rejected() {
 #[test]
 fn severity_textual_and_numeric_operands_are_retained_and_validated() {
     use modsec::Severity;
-    let rules = Engine.load(concat!("SecRuleEngine On\n",
+    let rules = Engine.load(concat!("SecRuleEngine On\nSecAuditEngine RelevantOnly\n",
         "SecRule REQUEST_METHOD \"@streq POST\" \"id:71,phase:1,pass,tag:x,ver:v,severity:CRITICAL\"\n",
         "SecRule REQUEST_METHOD \"@streq POST\" \"id:72,phase:1,pass,severity:4\"\n",
         "SecRule REQUEST_METHOD \"@streq POST\" \"id:73,phase:1,pass,severity:0\"\n",
@@ -266,7 +266,7 @@ fn severity_textual_and_numeric_operands_are_retained_and_validated() {
 #[test]
 fn records_last_rule_audit_override_without_changing_rule_messages() {
     let rules = Engine.load(concat!(
-        "SecRuleEngine On\n",
+        "SecRuleEngine On\nSecAuditEngine RelevantOnly\n",
         "SecRule REQUEST_METHOD \"@streq GET\" \"id:41,phase:1,pass,log,auditlog,noauditlog,auditlog\"\n",
         "SecRule REQUEST_METHOD \"@streq POST\" \"id:42,phase:1,pass,nolog,noauditlog\"\n",
     )).unwrap();
@@ -355,11 +355,13 @@ fn relevant_status_selects_response_status_without_changing_retained_messages() 
     // alongside an ordinary rule; this implementation deliberately returns a
     // safe explicit load error rather than claiming malformed-input parity.
     let malformed_with_rule = concat!(
-        "SecRuleEngine On\n",
+        "SecRuleEngine On\nSecAuditEngine RelevantOnly\n",
         "SecAuditLogRelevantStatus \"(\"\n",
         "SecRule REQUEST_METHOD \"@streq GET\" \"id:446,phase:1,pass\"\n",
     );
-    let error = Engine.load(malformed_with_rule).unwrap_err();
+    let rules = Engine.load(malformed_with_rule).unwrap();
+    let mut tx = rules.transaction(Request::new("GET").with_response_status(418));
+    let error = tx.process_logging().unwrap_err();
     assert!(
         error
             .to_string()
@@ -411,7 +413,7 @@ fn ctl_audit_engine_overrides_policy_only_for_matching_transaction() {
 fn secaction_audit_policy_controls_message_retention_in_action_order() {
     let rules = Engine
         .load(concat!(
-            "SecRuleEngine On\n",
+            "SecRuleEngine On\nSecAuditEngine RelevantOnly\n",
             r#"SecAction "id:804,phase:1,auditlog,msg:'red apple',pass""#,
             "\n",
             r#"SecAction "id:805,phase:1,noauditlog,msg:'green pear',pass""#,
@@ -476,7 +478,7 @@ fn secaction_audit_argument_is_a_load_error() {
     // Valid bare forms on neighboring real lines prove the parser reaches
     // action argument validation rather than rejecting the ruleset framing.
     let controls = concat!(
-        "SecRuleEngine On\n",
+        "SecRuleEngine On\nSecAuditEngine RelevantOnly\n",
         "SecAction \"id:808,phase:1,auditlog,pass\"\n",
         "SecAction \"id:809,phase:1,noauditlog,pass\"\n",
     );

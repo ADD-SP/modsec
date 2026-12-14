@@ -119,6 +119,8 @@ pub enum TransactionError {
     Regex(regex::RegexError),
     /// An invalid TX key selector was accepted by the reference loader but cannot be evaluated safely.
     InvalidTxSelector(String),
+    /// A malformed audit-status pattern was accepted at load time and failed when used.
+    InvalidAuditRelevantStatus(String),
 }
 impl fmt::Display for TransactionError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
@@ -126,6 +128,9 @@ impl fmt::Display for TransactionError {
             Self::State(error) => error.fmt(f),
             Self::Regex(error) => error.fmt(f),
             Self::InvalidTxSelector(pattern) => write!(f, "invalid TX target regex `{pattern}`"),
+            Self::InvalidAuditRelevantStatus(error) => {
+                write!(f, "invalid SecAuditLogRelevantStatus regex: {error}")
+            }
         }
     }
 }
@@ -135,6 +140,7 @@ impl Error for TransactionError {
             Self::State(error) => Some(error),
             Self::Regex(error) => Some(error),
             Self::InvalidTxSelector(_) => None,
+            Self::InvalidAuditRelevantStatus(_) => None,
         }
     }
 }
@@ -325,7 +331,7 @@ pub enum Severity {
 pub struct RuleSet {
     mode: RuleEngineMode,
     audit_engine: AuditEngineMode,
-    audit_relevant_status: regex::Regex,
+    audit_relevant_status: Result<regex::Regex, String>,
     rules: Vec<Rule>,
     collections: collections::CollectionStore,
     global_collection: collections::GlobalCollection,
@@ -453,10 +459,11 @@ impl Engine {
         let mut request_body_json_depth_limit = 512usize;
         let mut response_body_mime_types_cleared = false;
         let mut audit_engine = AuditEngineMode::Off;
-        let mut audit_relevant_status =
-            regex::Regex::new("^(?:5\\d\\d|4\\d\\d)$").map_err(|error| {
+        let mut audit_relevant_status = regex::Regex::new("^(?:5\\d\\d|4\\d\\d)$")
+            .map_err(|error| {
                 LoadError::new(1, format!("invalid default audit status regex: {error}"))
-            })?;
+            })
+            .map(Ok)?;
         for logical in source_map.logical_lines() {
             let original_text = logical.text();
             let normalized_text;
@@ -520,12 +527,8 @@ impl Engine {
                             .strip_prefix('"')
                             .and_then(|value| value.strip_suffix('"'))
                             .unwrap_or(operand);
-                        audit_relevant_status = regex::Regex::new(pattern).map_err(|error| {
-                            LoadError::new(
-                                line,
-                                format!("invalid SecAuditLogRelevantStatus regex: {error}"),
-                            )
-                        })?;
+                        audit_relevant_status =
+                            regex::Regex::new(pattern).map_err(|error| error.to_string());
                         continue;
                     }
                     "SecRequestBodyLimit" => {
@@ -1143,12 +1146,20 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 AuditEngineMode::Off => false,
                 AuditEngineMode::On => true,
                 AuditEngineMode::RelevantOnly => {
-                    self.request.response_status().is_some_and(|status| {
-                        self.ruleset
-                            .audit_relevant_status
+                    if let Some(status) = self.request.response_status() {
+                        let regex =
+                            self.ruleset
+                                .audit_relevant_status
+                                .as_ref()
+                                .map_err(|error| {
+                                    TransactionError::InvalidAuditRelevantStatus(error.clone())
+                                })?;
+                        regex
                             .is_match(status.to_string().as_bytes())
                             .unwrap_or(false)
-                    })
+                    } else {
+                        false
+                    }
                 }
             },
         );
