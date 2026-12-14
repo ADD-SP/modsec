@@ -151,6 +151,10 @@ impl<'a> Request<'a> {
         self.multipart_part_headers
     }
 
+    pub(crate) fn multipart_arguments(&self) -> Option<&'a [OwnedArgument<'a>]> {
+        self.multipart_arguments
+    }
+
     /// Attach response headers in caller order, preserving duplicate fields.
     pub fn with_response_headers(mut self, headers: &'a [Header<'a>]) -> Self {
         self.response_headers = Some(headers);

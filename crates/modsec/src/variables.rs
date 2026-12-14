@@ -321,15 +321,34 @@ fn multipart_header_values<'a>(request: &'a Request<'_>, wanted: Option<&[u8]>) 
     let Some(headers) = request.multipart_part_headers() else {
         return values;
     };
-    for raw in headers.iter().flatten() {
-        let raw = *raw;
+    let arguments = request.multipart_arguments();
+    let mut seen_names: Vec<&[u8]> = Vec::new();
+    for (index, raw) in headers.iter().enumerate() {
+        if let Some(key) = wanted {
+            let Some(argument) = arguments.and_then(|args| args.get(index)) else {
+                continue;
+            };
+            if !argument.name.as_bytes().eq_ignore_ascii_case(key) {
+                continue;
+            }
+        }
+        let Some(raw) = raw else { continue };
         for line in raw.split(|byte| *byte == b'\n') {
             let line = line.strip_suffix(b"\r").unwrap_or(line);
             let Some(colon) = line.iter().position(|byte| *byte == b':') else {
                 continue;
             };
             let name = &line[..colon];
-            if wanted.is_some_and(|key| !name.eq_ignore_ascii_case(key)) {
+            // Content-Disposition identifies the form argument; it is not an
+            // exposed part-header value in ModSecurity's keyed collection.
+            if name.eq_ignore_ascii_case(b"Content-Disposition") {
+                continue;
+            }
+            if wanted.is_some()
+                && seen_names
+                    .iter()
+                    .any(|seen| seen.eq_ignore_ascii_case(name))
+            {
                 continue;
             }
             let value = line[colon + 1..]
@@ -339,6 +358,9 @@ fn multipart_header_values<'a>(request: &'a Request<'_>, wanted: Option<&[u8]>) 
                 key: Some(name),
                 bytes: Cow::Borrowed(value),
             });
+            if wanted.is_some() {
+                seen_names.push(name);
+            }
         }
     }
     values

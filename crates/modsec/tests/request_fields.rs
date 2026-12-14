@@ -98,10 +98,12 @@ fn multipart_text_fields_are_parsed_in_phase_two_and_exposed_as_args() {
 
 #[test]
 fn multipart_header_keyed_counts_are_evaluated_by_public_rules() {
-    let rules = modsec::Engine.load(concat!(
-        "SecRuleEngine On\n",
-        "SecRule &MULTIPART_PART_HEADERS:X-Color \"@eq 2\" \"id:209920,phase:2,deny,status:403\"\n"
-    )).unwrap();
+    let rules = modsec::Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule &MULTIPART_PART_HEADERS:a \"@eq 1\" \"id:209920,phase:2,deny,status:403\"\n"
+        ))
+        .unwrap();
     let headers = [Header {
         name: b"Content-Type",
         value: b"multipart/form-data; boundary=b",
@@ -122,7 +124,7 @@ fn multipart_header_keyed_counts_are_evaluated_by_public_rules() {
     );
 
     let missing_rules = modsec::Engine.load(
-        "SecRule &MULTIPART_PART_HEADERS:X-Missing \"@eq 0\" \"id:209921,phase:2,deny,status:403\"\n"
+        "SecRule &MULTIPART_PART_HEADERS:missing \"@eq 0\" \"id:209921,phase:2,deny,status:403\"\n"
     ).unwrap();
     let mut missing = missing_rules.transaction(
         Request::new("POST")
@@ -151,6 +153,61 @@ fn multipart_header_keyed_counts_are_evaluated_by_public_rules() {
         modsec::Outcome::Deny {
             status: 403,
             rule_id: 209922
+        }
+    );
+}
+
+#[test]
+fn multipart_part_header_selector_uses_field_key_not_raw_header_name() {
+    let request_headers = [Header {
+        name: b"Content-Type",
+        value: b"multipart/form-data; boundary=b",
+    }];
+    let body = b"--b\r\nContent-Disposition: form-data; name=\"fruit\"\r\nX-Label: persimmon\r\nX-Note: ripe\r\nX-Label: quince\r\n\r\none\r\n--b\r\nContent-Disposition: form-data; name=\"shade\"\r\nX-Label: amber\r\n\r\ntwo\r\n--b--\r\n";
+    let probe = |selector: &str, operator: &str, id: u32| {
+        modsec::Engine
+            .load(&format!(
+                "SecRule {selector} \"{operator}\" \"id:{id},phase:2,deny,status:418\"\n"
+            ))
+            .unwrap()
+    };
+    let run = |selector: &str, operator: &str, id: u32| {
+        let rules = probe(selector, operator, id);
+        let mut tx = rules.transaction(
+            Request::new("POST")
+                .with_headers(&request_headers)
+                .with_request_body(body),
+        );
+        tx.process_request_headers().unwrap();
+        tx.process_request_body().unwrap()
+    };
+    assert_eq!(
+        run("MULTIPART_PART_HEADERS:fruit", "@streq persimmon", 209923),
+        modsec::Outcome::Deny {
+            status: 418,
+            rule_id: 209923
+        }
+    );
+    // v3.0.17's keyed selector exposes the first occurrence of a repeated header name.
+    assert_ne!(
+        run("MULTIPART_PART_HEADERS:fruit", "@streq quince", 209924),
+        modsec::Outcome::Deny {
+            status: 418,
+            rule_id: 209924
+        }
+    );
+    assert_eq!(
+        run("MULTIPART_PART_HEADERS:shade", "@streq amber", 209925),
+        modsec::Outcome::Deny {
+            status: 418,
+            rule_id: 209925
+        }
+    );
+    assert_ne!(
+        run("MULTIPART_PART_HEADERS:X-Label", "@streq persimmon", 209926),
+        modsec::Outcome::Deny {
+            status: 418,
+            rule_id: 209926
         }
     );
 }
