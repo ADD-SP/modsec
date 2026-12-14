@@ -82,6 +82,9 @@ fn process(line: &str) -> String {
                 Outcome::RequestBodyRejected { status } => {
                     format!("request_body_rejected(status={status})")
                 }
+                Outcome::ResponseBodyRejected { status } => {
+                    format!("response_body_rejected(status={status})")
+                }
             }
         }
         let mut stages = Vec::new();
