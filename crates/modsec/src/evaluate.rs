@@ -58,11 +58,13 @@ pub(super) fn request_headers(
                 negated,
             } => {
                 let mut any = false;
+                let mut has_candidate = false;
                 for selector in selectors {
                     if let Some(values) =
                         crate::RequestVariables::resolve(request, selector.as_bytes())
                     {
                         for value in values {
+                            has_candidate = true;
                             let candidate = &value.bytes;
                             let matched = match operator {
                                 MethodOperator::UnconditionalMatch => true,
@@ -105,7 +107,11 @@ pub(super) fn request_headers(
                         any
                     }
                 } else {
-                    crate::operators::negate(any, *negated)
+                    if matches!(operator, MethodOperator::UnconditionalMatch) && !has_candidate {
+                        false
+                    } else {
+                        crate::operators::negate(any, *negated)
+                    }
                 }
             }
             RuleCondition::TxValue {
@@ -164,11 +170,13 @@ pub(super) fn request_headers(
             } => {
                 let rhs = state.expand_bytes(parameter.as_bytes())?;
                 let mut matched = false;
+                let mut has_candidate = false;
                 for (name, value) in state.entries() {
                     let selector = regex
                         .as_ref()
                         .map_err(|pattern| TransactionError::InvalidTxSelector(pattern.clone()))?;
                     if selector.is_match(name.as_bytes())? {
+                        has_candidate = true;
                         let current = match operator {
                             MethodOperator::UnconditionalMatch => true,
                             MethodOperator::String(op) => op.evaluate(value, &rhs),
@@ -185,7 +193,11 @@ pub(super) fn request_headers(
                         matched |= current;
                     }
                 }
-                crate::operators::negate(matched, *negated)
+                if matches!(operator, MethodOperator::UnconditionalMatch) && !has_candidate {
+                    false
+                } else {
+                    crate::operators::negate(matched, *negated)
+                }
             }
             RuleCondition::TxCount {
                 name,
@@ -229,7 +241,11 @@ pub(super) fn request_headers(
                         MethodOperator::Regex { regex, .. } => regex.is_match(value)?,
                     },
                 };
-                crate::operators::negate(matched, *negated)
+                if matches!(operator, MethodOperator::UnconditionalMatch) && value.is_none() {
+                    false
+                } else {
+                    crate::operators::negate(matched, *negated)
+                }
             }
         };
         if !matches {
