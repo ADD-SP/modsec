@@ -17,10 +17,10 @@ SecRule TX:color "@streq blue" "id:2,phase:1,deny,status:423"
 SecRule TX:color "@streq red" "id:3,phase:1,deny,status:424"
 ```
 
-Add `X-Color: blue`, then `x-color: red`; `load=3`, intervention status `424`. Reversing the values/order selects blue (status 423). Same-case duplicate spelling likewise selects the later field. A lone present-empty field is distinct from missing: it expands to empty; a missing field produces no value/error per native setup. Case-insensitive name matching was checked with `X-Color`/`x-color`. The native probe and full public API invocation details are recorded in PR #131 comment 7709084738; native version: `pkg-config --modversion modsecurity` = `3.0.17`. Probe uses only synthetic color headers and no network.
+Add `X-Color: blue`, then `x-color: red`; `load=3`, intervention status `424`. This demonstrates later-value selection for this alternate-case duplicate setup only. The cited native probe did not establish same-case duplicates, reversed order, missing versus present-empty, or case-insensitive name matching as a separate lookup property; those native semantics remain unestablished. See PR #131 comment 7709084738 for the full probe details and explicit limitations. Native version: `pkg-config --modversion modsecurity` = `3.0.17`. The probe uses synthetic color headers and no network.
 
 The Rust permanent regression is `duplicate_header_macro_uses_last_case_insensitive_value_without_changing_collection_rules` in `crates/modsec/tests/setvar_request_macros.rs`, with same-case, alternate-case and reversed ordering, and `sec_rule_setvar_header_macro_uses_same_last_duplicate_lookup` covers SecRule. It asserts last-match macro behavior on fresh transactions. Existing multivalue behavior remains tested by `borrowed_header_collection_and_keyed_selector_match_duplicates_and_bytes`.
 
 ## Fix / verification
 
-Macro-only lookup now scans borrowed request headers in reverse order using ASCII-case-insensitive name matching. It does not alter general `RequestVariables` multivalue semantics. Fix revision: pending checkpoint. `cargo test --workspace --locked` passed including §2.1 and macro regressions.
+Macro-only lookup now scans borrowed request headers in reverse order using ASCII-case-insensitive name matching. It does not alter general `RequestVariables` multivalue semantics. Fix revision: `94b282bdc3803e847bbe257e6c68e2b9ba5265e3`. Independent re-verification of this fix remains pending. `cargo test --workspace --locked`, Clippy with warnings denied, and nightly fmt passed on that fix revision.
