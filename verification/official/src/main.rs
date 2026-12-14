@@ -895,19 +895,39 @@ impl ReferenceExecutor {
             status: "invalid_case".into(),
         })?;
 
-        let unit = record.get("unit").ok_or_else(|| TransportFailure {
-            reason: "missing unit invocation".into(),
-            status: "invalid_case".into(),
-        })?;
-        let mode = unit.get("mode").and_then(Value::as_str).unwrap_or("");
+        let unit = record
+            .get("unit")
+            .and_then(Value::as_object)
+            .ok_or_else(|| TransportFailure {
+                reason: "missing unit invocation".into(),
+                status: "invalid_case".into(),
+            })?;
+        let optional_string = |object: &serde_json::Map<String, Value>, key: &str| {
+            object.get(key).map_or(Ok(String::new()), |value| {
+                value
+                    .as_str()
+                    .map(str::to_owned)
+                    .ok_or_else(|| TransportFailure {
+                        reason: format!("unit.{key} must be a string when present"),
+                        status: "invalid_case".into(),
+                    })
+            })
+        };
+        let mode = unit
+            .get("mode")
+            .and_then(Value::as_str)
+            .ok_or_else(|| TransportFailure {
+                reason: "unit.mode must be a string".into(),
+                status: "invalid_case".into(),
+            })?;
         if mode != "operator" && mode != "transformation" {
             return Err(TransportFailure {
                 reason: format!("unsupported unit mode: {mode}"),
                 status: "unsupported".into(),
             });
         }
-        let name = unit.get("name").and_then(Value::as_str).unwrap_or("");
-        let param = unit.get("param").and_then(Value::as_str).unwrap_or("");
+        let name = optional_string(unit, "name")?;
+        let param = optional_string(unit, "param")?;
         let input = unit
             .get("input")
             .and_then(|v| v.get("bytes"))
@@ -927,12 +947,25 @@ impl ReferenceExecutor {
                     })
             })
             .collect::<Result<Vec<_>, _>>()?;
-        let capture = unit.get("capture").and_then(Value::as_i64).unwrap_or(0) != 0;
-        let override_value = unit
-            .get("flags")
-            .and_then(|v| v.get("libinjection_override"))
-            .and_then(Value::as_str)
-            .unwrap_or("");
+        let capture = unit.get("capture").map_or(Ok(false), |value| {
+            value
+                .as_i64()
+                .map(|n| n != 0)
+                .ok_or_else(|| TransportFailure {
+                    reason: "unit.capture must be an integer when present".into(),
+                    status: "invalid_case".into(),
+                })
+        })?;
+        let override_value = match unit.get("flags") {
+            None => String::new(),
+            Some(value) => {
+                let flags = value.as_object().ok_or_else(|| TransportFailure {
+                    reason: "unit.flags must be an object when present".into(),
+                    status: "invalid_case".into(),
+                })?;
+                optional_string(flags, "libinjection_override")?
+            }
+        };
         let row = format!(
             "{}\t{}\t{}\t{}\t{}\t{}\n",
             mode,
