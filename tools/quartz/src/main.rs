@@ -46,7 +46,10 @@ fn valid_rule(rng: &mut Rng, id: u32) -> (Vec<u8>, Vec<u8>, Vec<u8>) {
 }
 
 fn invalid_rule(rng: &mut Rng, id: u32) -> Vec<u8> {
-    let status = [399, 600, 99][rng.pick(3)];
+    // v3.0.17 accepts numeric status values outside the normal HTTP range
+    // (including 399, 600, and 99); use nonnumeric and signed values that
+    // the installed reference checker rejects instead.
+    let status = ["abc", "-1"][rng.pick(2)];
     format!("SecRule REQUEST_METHOD \"@streq GET\" \"id:{id},phase:1,deny,status:{status}\"")
         .into_bytes()
 }
@@ -153,12 +156,13 @@ mod tests {
     }
     #[test]
     fn invalid_mutation_is_status_boundary() {
-        let r = invalid_rule(&mut Rng(9), 12);
-        assert!(
-            String::from_utf8(r).unwrap().contains("status:399")
-                || String::from_utf8(invalid_rule(&mut Rng(0), 12))
-                    .unwrap()
-                    .contains("status:")
-        );
+        let a = String::from_utf8(invalid_rule(&mut Rng(9), 12)).unwrap();
+        let b = String::from_utf8(invalid_rule(&mut Rng(10), 12)).unwrap();
+        assert!(a.contains("status:abc") || a.contains("status:-1"), "{a}");
+        assert!(b.contains("status:abc") || b.contains("status:-1"), "{b}");
+        assert_ne!(a, b, "fixture seeds should exercise both invalid spellings");
+        assert!(!a.contains("status:399"));
+        assert!(!a.contains("status:600"));
+        assert!(!a.contains("status:99"));
     }
 }
