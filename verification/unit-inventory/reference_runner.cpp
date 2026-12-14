@@ -25,6 +25,9 @@ static std::string hex(const std::string& s) {
 }
 #include "src/operators/operator.h"
 #include "src/actions/transformations/transformation.h"
+#include "modsecurity/actions/action.h"
+#include "src/actions/capture.h"
+#include "modsecurity/rule_with_actions.h"
 #include "test/common/modsecurity_test_context.h"
 
 int main() {
@@ -58,8 +61,25 @@ int main() {
             if (!op) { std::cout << "ERROR\tunknown operator\n"; continue; }
             std::string error;
             op->init("", &error);
-            const bool matched = op->evaluate(&transaction, value);
-            std::cout << (matched ? "MATCH" : "NO_MATCH") << '\t' << hex(value) << '\n';
+            modsecurity::Actions *actions = nullptr;
+            if (name.rfind("capture:", 0) == 0) {
+                actions = new modsecurity::Actions();
+                actions->push_back(new modsecurity::actions::Capture("capture"));
+                name.erase(0, 8);
+                op.reset(modsecurity::operators::Operator::instantiate(name, arg));
+                if (!op) { std::cout << "ERROR\tunknown operator\n"; continue; }
+                op->init("", &error);
+            }
+            modsecurity::RuleWithActions rule{actions, nullptr, "dummy.conf", -1};
+            modsecurity::RuleMessage message{rule, transaction};
+            const bool matched = op->evaluate(&transaction, &rule, value, message);
+            std::string captured = value;
+            if (actions != nullptr) {
+                captured.clear();
+                auto tx0 = transaction.m_collections.m_tx_collection->resolveFirst("0");
+                if (tx0 != nullptr) captured = *tx0;
+            }
+            std::cout << (matched ? "MATCH" : "NO_MATCH") << '\t' << hex(captured) << '\n';
         } else { std::cerr << "invalid kind\n"; return 2; }
     }
 }
