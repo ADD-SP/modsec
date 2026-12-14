@@ -1,6 +1,10 @@
 //! Candidate-side runner for the explicitly supported regression subset.
 //! Unsupported official fields remain in the source record and are not asserted.
-use modsec::{Engine, compile::ir::Phase, input::{Header, RequestInput, ResponseInput, TransactionInput}};
+use modsec::{
+    Engine,
+    compile::ir::Phase,
+    input::{Header, RequestInput, ResponseInput, TransactionInput},
+};
 use serde_json::{Value, json};
 use std::io::{self, BufRead};
 
@@ -29,7 +33,10 @@ fn run(row: &Value) -> Value {
         let version = bytes("version", "1.1");
         let request_body = bytes("request_body", "");
         let response_body = bytes("response_body", "");
-        let response_status = tx.get("response_status").and_then(Value::as_u64).unwrap_or(200) as u16;
+        let response_status = tx
+            .get("response_status")
+            .and_then(Value::as_u64)
+            .unwrap_or(200) as u16;
         let response_version = bytes("response_version", "HTTP/1.1");
         let headers = tx
             .get("request_headers")
@@ -54,20 +61,52 @@ fn run(row: &Value) -> Value {
                 owned.push((name, value));
             }
         }
-        let req_headers: Vec<_> = owned.iter().map(|(n,v)| Header::borrowed(n,v)).collect();
-        let response_headers: Vec<_> = tx.get("response_headers").and_then(Value::as_array).into_iter().flatten().filter_map(|h| {
-            let p=h.as_array()?; let n=p.first()?.as_str()?.as_bytes(); let v=p.get(1)?.as_str()?.as_bytes(); Some(Header::borrowed(n,v))
-        }).collect();
+        let req_headers: Vec<_> = owned.iter().map(|(n, v)| Header::borrowed(n, v)).collect();
+        let response_headers: Vec<_> = tx
+            .get("response_headers")
+            .and_then(Value::as_array)
+            .into_iter()
+            .flatten()
+            .filter_map(|h| {
+                let p = h.as_array()?;
+                let n = p.first()?.as_str()?.as_bytes();
+                let v = p.get(1)?.as_str()?.as_bytes();
+                Some(Header::borrowed(n, v))
+            })
+            .collect();
         let input = TransactionInput {
-            request: RequestInput { method: std::borrow::Cow::Owned(method), uri: std::borrow::Cow::Owned(uri), protocol: std::borrow::Cow::Owned(version), headers:req_headers, body:std::borrow::Cow::Owned(request_body), ..Default::default() },
-            response: ResponseInput { status:Some(response_status), protocol:std::borrow::Cow::Owned(response_version), headers:response_headers, body:std::borrow::Cow::Owned(response_body) },
+            request: RequestInput {
+                method: std::borrow::Cow::Owned(method),
+                uri: std::borrow::Cow::Owned(uri),
+                protocol: std::borrow::Cow::Owned(version),
+                headers: req_headers,
+                body: std::borrow::Cow::Owned(request_body),
+                ..Default::default()
+            },
+            response: ResponseInput {
+                status: Some(response_status),
+                protocol: std::borrow::Cow::Owned(response_version),
+                headers: response_headers,
+                body: std::borrow::Cow::Owned(response_body),
+            },
         };
         let mut transaction = engine.transaction_with_id(&input, id.as_bytes());
-        let mut phases=Vec::new(); let mut interventions=Vec::new();
-        for phase in [Phase::RequestHeaders,Phase::RequestBody,Phase::ResponseHeaders,Phase::ResponseBody] {
-            transaction.process_phase(phase).map_err(|e|e.to_string())?;
+        let mut phases = Vec::new();
+        let mut interventions = Vec::new();
+        for phase in [
+            Phase::RequestHeaders,
+            Phase::RequestBody,
+            Phase::ResponseHeaders,
+            Phase::ResponseBody,
+        ] {
+            transaction
+                .process_phase(phase)
+                .map_err(|e| e.to_string())?;
             phases.push(format!("{phase:?}"));
-            if transaction.take_intervention().is_some() { interventions.push(json!({"present":true,"phase":format!("{phase:?}")})); break; }
+            if transaction.take_intervention().is_some() {
+                interventions.push(json!({"present":true,"phase":format!("{phase:?}")}));
+                break;
+            }
         }
         let logs:Vec<Value>=transaction.state().server_logs().map(|log| json!({
             "message": String::from_utf8_lossy(&log.message), "rule_id": log.id, "disruptive": log.disruptive

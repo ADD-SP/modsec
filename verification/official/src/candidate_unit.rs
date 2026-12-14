@@ -223,8 +223,8 @@ fn run(row: &Value) -> Value {
     // Classification follows the public API's dispatch catalogue, never the
     // parser's error text: a recognized operator with a bad parameter is an
     // execution error, while an unrecognized operator was not executed.
-    let unsupported_operator = invocation.get("mode").and_then(Value::as_str) == Some("operator")
-        && !known_operator(name);
+    let unsupported_operator =
+        invocation.get("mode").and_then(Value::as_str) == Some("operator") && !known_operator(name);
     let mut observation = json!({"status":if unsupported_operator {"unsupported"} else if !errors.is_empty(){"execution_error"}else if partial{"partial"}else{"observed"},"errors":errors,"unsupported_fields":unsupported_fields,"unsupported_reasons":unsupported_reasons,"provenance":{"adapter":"candidate_unit","api":"public builtins","resources_supported":false,"resource_requested":resource_requested,"flags_supported":false,"capture_supported":capture_supported,"capture_requested":capture_requested}});
     if let Some(value) = ret {
         observation["ret"] = json!(value);
@@ -237,15 +237,48 @@ fn run(row: &Value) -> Value {
 
 fn known_operator(name: &[u8]) -> bool {
     [
-        b"eq".as_slice(), b"gt", b"ge", b"lt", b"le", b"contains", b"beginswith",
-        b"endswith", b"containsword", b"within", b"strmatch", b"streq",
-        b"validatebyterange", b"validateurlencoding", b"validateutf8encoding",
-        b"unconditionalmatch", b"nomatch", b"detectsqli", b"detectxss",
-        b"rx", b"rxglobal", b"@rx", b"@rxglobal", b"pm", b"@pm",
-        b"ipmatch", b"@ipmatch", b"pmfromfile", b"@pmfromfile", b"pmf",
-        b"@pmf", b"ipmatchfromfile", b"@ipmatchfromfile", b"ipmatchf",
-        b"@ipmatchf", b"verifycc", b"verifyssn", b"verifycpf", b"verifysvnr",
-    ].iter().any(|candidate| name.eq_ignore_ascii_case(candidate))
+        b"eq".as_slice(),
+        b"gt",
+        b"ge",
+        b"lt",
+        b"le",
+        b"contains",
+        b"beginswith",
+        b"endswith",
+        b"containsword",
+        b"within",
+        b"strmatch",
+        b"streq",
+        b"validatebyterange",
+        b"validateurlencoding",
+        b"validateutf8encoding",
+        b"unconditionalmatch",
+        b"nomatch",
+        b"detectsqli",
+        b"detectxss",
+        b"rx",
+        b"rxglobal",
+        b"@rx",
+        b"@rxglobal",
+        b"pm",
+        b"@pm",
+        b"ipmatch",
+        b"@ipmatch",
+        b"pmfromfile",
+        b"@pmfromfile",
+        b"pmf",
+        b"@pmf",
+        b"ipmatchfromfile",
+        b"@ipmatchfromfile",
+        b"ipmatchf",
+        b"@ipmatchf",
+        b"verifycc",
+        b"verifyssn",
+        b"verifycpf",
+        b"verifysvnr",
+    ]
+    .iter()
+    .any(|candidate| name.eq_ignore_ascii_case(candidate))
 }
 
 fn resolve_local_list(parameter: &[u8]) -> Result<Lists, String> {
@@ -343,13 +376,17 @@ mod tests {
         assert_eq!(success["status"], "observed");
         assert_eq!(success["ret"], true);
 
-        let malformed = run(&json!({"mode":"operator","name":"validateByteRange","param":"bad",
-            "input":{"bytes":[120]},"invoke":true}));
+        let malformed = run(
+            &json!({"mode":"operator","name":"validateByteRange","param":"bad",
+            "input":{"bytes":[120]},"invoke":true}),
+        );
         assert_eq!(malformed["status"], "execution_error");
         assert!(!malformed["errors"].as_array().unwrap().is_empty());
 
-        let unknown = run(&json!({"mode":"operator","name":"notAnOperator","param":"x",
-            "input":{"bytes":[120]},"invoke":true}));
+        let unknown = run(
+            &json!({"mode":"operator","name":"notAnOperator","param":"x",
+            "input":{"bytes":[120]},"invoke":true}),
+        );
         assert_eq!(unknown["status"], "unsupported");
         assert!(unknown.get("ret").is_none());
     }
