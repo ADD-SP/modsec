@@ -34,6 +34,23 @@ fn request_fields_borrow_bytes_and_preserve_duplicates() {
 }
 
 #[test]
+fn body_processor_default_is_content_type_derived_and_transaction_local() {
+    let rules = modsec::Engine.load("SecRuleEngine On\n").unwrap();
+    let form_headers = [Header {
+        name: b"Content-Type",
+        value: b"Application/X-Www-Form-Urlencoded; charset=utf-8",
+    }];
+    let json_headers = [Header {
+        name: b"content-type",
+        value: b"application/json",
+    }];
+    let form = rules.transaction(Request::new("POST").with_headers(&form_headers));
+    let json = rules.transaction(Request::new("POST").with_headers(&json_headers));
+    assert_eq!(form.request_body_processor(), "URLENCODED");
+    assert_eq!(json.request_body_processor(), "");
+}
+
+#[test]
 fn request_uri_without_query_and_empty_query_are_distinct() {
     assert_eq!(Request::with_uri(b"GET", b"/path").uri_query(), None);
     assert_eq!(

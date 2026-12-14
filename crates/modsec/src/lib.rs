@@ -187,6 +187,7 @@ impl RuleSet {
     /// # Ok::<(), modsec::LoadError>(())
     /// ```
     pub fn transaction<'r>(&self, request: Request<'r>) -> Transaction<'_, 'r> {
+        let request_body_processor = initial_body_processor(&request);
         Transaction {
             ruleset: self,
             request,
@@ -197,6 +198,7 @@ impl RuleSet {
             processing_failed: false,
             state: state::TransactionState::default(),
             messages: Vec::new(),
+            request_body_processor,
         }
     }
 }
@@ -332,6 +334,24 @@ pub struct Transaction<'s, 'r> {
     /// Mutable TX variables owned by this transaction, never shared by rulesets.
     state: state::TransactionState,
     messages: Vec<RuleMessage>,
+    request_body_processor: &'static str,
+}
+
+fn initial_body_processor(request: &Request<'_>) -> &'static str {
+    for header in request.headers() {
+        if header.name.eq_ignore_ascii_case(b"content-type") {
+            let value = header
+                .value
+                .split(|byte| *byte == b';')
+                .next()
+                .unwrap_or(b"")
+                .trim_ascii();
+            if value.eq_ignore_ascii_case(b"application/x-www-form-urlencoded") {
+                return "URLENCODED";
+            }
+        }
+    }
+    ""
 }
 /// A rule-associated message recorded by one transaction.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -344,6 +364,13 @@ pub struct RuleMessage {
     pub logdata: Option<String>,
 }
 impl<'s, 'r> Transaction<'s, 'r> {
+    /// Return the effective request-body processor name selected for this transaction.
+    ///
+    /// The value is initialized from the first `Content-Type` header. This slice
+    /// currently recognizes URL-encoded content only; it does not claim body parsing.
+    pub fn request_body_processor(&self) -> &'static str {
+        self.request_body_processor
+    }
     /// Return the ordered rule-message records produced by this transaction.
     pub fn messages(&self) -> &[RuleMessage] {
         &self.messages
