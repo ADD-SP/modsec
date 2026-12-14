@@ -61,8 +61,8 @@ class RustStreamingBridgeTests(unittest.TestCase):
                                capture_output=True, check=True)
         replies = child.stdout.splitlines()
         self.assertEqual(len(replies), 2)
-        self.assertIn("accepted=false;intervention=418;rule_id=17", replies[0])
-        self.assertIn("accepted=true;intervention=none", replies[1])
+        self.assertIn("accepted=false;stages=request_headers=deny,status=418,rule_id=17", replies[0])
+        self.assertIn("accepted=true;stages=request_headers=continue", replies[1])
 
     def test_fixture_with_unrepresented_body_is_not_a_match(self):
         case = {"rules": ["SecRuleEngine On"], "request": {"method": "GET", "uri": "/", "headers": {}},
@@ -71,6 +71,12 @@ class RustStreamingBridgeTests(unittest.TestCase):
         # The driver deliberately labels such a reply phase1_only_incomplete;
         # a phase observation is not an assertion match.
         self.assertIn("body", case["response"])
+
+    def test_assertions_are_individually_retained_but_never_inferred(self):
+        expected = {"http_code": 403, "audit_log": ["opaque"]}
+        result = MODULE.assertion_dispositions(expected)
+        self.assertEqual(set(result), {"http_code", "audit_log"})
+        self.assertTrue(all(item["disposition"] == "not_evaluated" for item in result.values()))
 
     def test_bridge_start_failure_is_reported_per_source_record(self):
         import contextlib, io, json, tempfile

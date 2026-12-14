@@ -26,6 +26,15 @@ def engine_rule_source(rules):
     return "".join(rule + "\n" for rule in rules)
 
 
+def assertion_dispositions(expected):
+    """Never infer assertion success from a partial Rust observation."""
+    if not isinstance(expected, dict):
+        return {"case": {"expected": expected, "disposition": "not_comparable"}}
+    return {str(key): {"expected": value, "disposition": "not_evaluated",
+                       "reason": "public replay does not expose a proven mapping for this assertion"}
+            for key, value in expected.items()}
+
+
 def frame(case):
     if not isinstance(case, dict):
         raise ValueError("case_not_object")
@@ -107,7 +116,7 @@ def main():
             try:
                 wire = frame(case)
             except (ValueError, TypeError) as e:
-                item = {"source": source_id, "source_file_sha256": hashlib.sha256(raw).hexdigest(), "source_record_byte_range": [raw_start, raw_end], "source_record_utf8_hex": raw_record.hex(), "upstream_per_case_config_utf8_hex": hx(UPSTREAM_PER_CASE_CONFIG), "rust_config_applied": False, "disposition": "unsupported_input", "reason": str(e), "expected": case.get("expected") if isinstance(case, dict) else None, "assertions": "not_evaluated"}
+                item = {"source": source_id, "source_file_sha256": hashlib.sha256(raw).hexdigest(), "source_record_byte_range": [raw_start, raw_end], "source_record_utf8_hex": raw_record.hex(), "upstream_per_case_config_utf8_hex": hx(UPSTREAM_PER_CASE_CONFIG), "rust_config_applied": False, "disposition": "unsupported_input", "reason": str(e), "expected": case.get("expected") if isinstance(case, dict) else None, "assertions": assertion_dispositions(case.get("expected") if isinstance(case, dict) else None)}
                 totals["unsupported"] += 1
             else:
                 line = ""
@@ -134,7 +143,7 @@ def main():
                 else:
                     status, _, observation = line.partition("\t")
                     item = {"source": source_id, "source_file_sha256": hashlib.sha256(raw).hexdigest(), "source_record_byte_range": [raw_start, raw_end], "source_record_utf8_hex": raw_record.hex(), "disposition": "phase1_only_incomplete" if status == "observed" else "rust_rejected",
-                            "observation": observation, "expected": case.get("expected"), "assertions": "not_evaluated",
+                            "observation": observation, "expected": case.get("expected"), "assertions": assertion_dispositions(case.get("expected")),
                             "fixture_rule_strings_utf8_hex": [hx(rule) for rule in case["rules"]],
                             # regression_test.cc appends every JSON rule string
                             # followed by LF; retain the precise source bytes
