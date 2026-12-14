@@ -61,7 +61,81 @@ fn unsupported_syntax_is_an_error() {
             .load("SecRuleEngine On\nSecRule UNKNOWN_SELECTOR \"@streq /\" \"id:1,phase:1,deny\"\n")
             .is_err()
     );
-    assert!(Engine.load("SecRuleEngine Off\n").is_err());
+    assert!(Engine.load("SecRuleEngine Invalid\n").is_err());
+}
+
+#[test]
+fn engine_modes_control_disruptive_actions_and_repeated_mode_uses_last_value() {
+    let rule = "SecRule REQUEST_METHOD \"@streq POST\" \"id:8,phase:1,deny,status:418\"\n";
+    for (mode, expected) in [
+        (
+            "On",
+            Outcome::Deny {
+                status: 418,
+                rule_id: 8,
+            },
+        ),
+        ("Off", Outcome::Continue),
+        ("DetectionOnly", Outcome::Continue),
+    ] {
+        let source = format!("SecRuleEngine {mode}\n{rule}");
+        let rules = Engine.load(&source).unwrap();
+        let mut tx = rules.transaction(Request::new("POST"));
+        assert_eq!(
+            tx.process_request_headers().unwrap(),
+            expected,
+            "mode {mode}"
+        );
+    }
+
+    let rules = Engine
+        .load(&format!("SecRuleEngine Off\nSecRuleEngine On\n{rule}"))
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("POST"));
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 418,
+            rule_id: 8
+        }
+    );
+}
+
+#[test]
+fn engine_mode_case_and_duplicate_directives_match_effective_behavior() {
+    let rule = "SecRule REQUEST_METHOD \"@streq POST\" \"id:18,phase:1,deny,status:419\"\n";
+    for (source, expected, label) in [
+        (
+            format!("secruleengine OFF\n{rule}"),
+            Outcome::Continue,
+            "lowercase directive and uppercase OFF",
+        ),
+        (
+            format!("SecRuleEngine detectiononly\n{rule}"),
+            Outcome::Continue,
+            "lowercase detectiononly",
+        ),
+        (
+            format!("SecRuleEngine On\nSecRuleEngine Off\n{rule}"),
+            Outcome::Continue,
+            "On followed by Off",
+        ),
+        (
+            format!("SecRuleEngine Off\nSecRuleEngine On\n{rule}"),
+            Outcome::Deny {
+                status: 419,
+                rule_id: 18,
+            },
+            "Off followed by On",
+        ),
+    ] {
+        let rules = Engine
+            .load(&source)
+            .unwrap_or_else(|e| panic!("{label}: {e}"));
+        let mut tx = rules.transaction(Request::new("POST"));
+        assert_eq!(tx.process_request_headers().unwrap(), expected, "{label}");
+    }
+    assert!(Engine.load("SecRuleEngine bogus\n").is_err());
 }
 
 #[test]
@@ -834,6 +908,68 @@ fn tx_regex_negative_and_absent_values_are_distinct_and_invalid_selector_is_reta
     );
 }
 
+#[test]
+fn ctl_rule_remove_by_tag_is_ordered_transaction_local_and_preserves_ruleset() {
+    let rules = Engine
+        .load(
+            r#"SecRuleEngine On
+SecRule TX:control "@streq remove" "id:7001,phase:1,pass,ctl:ruleRemoveByTag=OWASP_CRS/CRS"
+SecRule REQUEST_METHOD "@streq POST" "id:7002,phase:1,deny,status:403,tag:OWASP_CRS/CRS"
+"#,
+        )
+        .unwrap();
+
+    let mut controlled = rules.transaction(Request::new("POST"));
+    controlled.tx_set("control", b"remove").unwrap();
+    assert_eq!(
+        controlled.process_request_headers().unwrap(),
+        Outcome::Continue
+    );
+    assert_eq!(
+        controlled
+            .messages()
+            .iter()
+            .map(|message| message.rule_id)
+            .collect::<Vec<_>>(),
+        [7001]
+    );
+
+    // The control's TX condition is independent of the tagged rule's method
+    // condition: a fresh POST would match rule 7002 absent the exclusion.
+    let mut fresh = rules.transaction(Request::new("POST"));
+    assert_eq!(
+        fresh.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 7002
+        }
+    );
+    assert_eq!(fresh.messages()[0].rule_id, 7002);
+
+    let mut nonmatching = rules.transaction(Request::new("POST"));
+    nonmatching.tx_set("control", b"keep").unwrap();
+    assert_eq!(
+        nonmatching.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 7002
+        }
+    );
+}
+
+#[test]
+fn ctl_rule_remove_by_tag_rejects_malformed_and_unimplemented_controls() {
+    for action in [
+        "ctl",
+        "ctl:ruleRemoveByTag",
+        "ctl:ruleRemoveByTag=",
+        "ctl:ruleRemoveByTag=bad?tag",
+        "ctl:ruleRemoveById=7002",
+    ] {
+        let source = format!("SecRuleEngine On\nSecAction \"id:7001,phase:1,pass,{action}\"\n");
+        assert!(Engine.load(&source).is_err(), "accepted {action}");
+    }
+}
 #[test]
 fn malformed_tx_regex_selector_is_accepted_but_not_silently_ignored() {
     let source = concat!(

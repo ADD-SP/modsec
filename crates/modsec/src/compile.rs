@@ -1,7 +1,8 @@
 //! Semantic validation and lowering into the immutable executable rule IR.
 
 use crate::{
-    LoadError, MethodOperator, NumericOperator, Rule, RuleAction, RuleCondition, StringOperator,
+    LoadError, MethodOperator, NumericOperator, Rule, RuleAction, RuleCondition, RuleEngineMode,
+    StringOperator,
 };
 
 /// Syntax values emitted by the generated PEG frontend.
@@ -33,11 +34,19 @@ pub(super) enum Statement {
     },
 }
 
+/// Parse the control token's tag using the v3.0.17 scanner's REMOVE_RULE_BY alphabet.
+fn ctl_remove_tag(control: &str) -> Option<&str> {
+    let (name, tag) = control.split_once('=')?;
+    let allowed = |byte: u8| byte.is_ascii_alphanumeric() || b"_-.*/:;$@=()[]'".contains(&byte);
+    (name.eq_ignore_ascii_case("ruleRemoveByTag") && !tag.is_empty() && tag.bytes().all(allowed))
+        .then_some(tag)
+}
+
 /// Validate parsed statements and compile their supported semantics.
 pub(super) fn compile(
     statements: impl IntoIterator<Item = Statement>,
-) -> Result<(bool, Vec<Rule>, Vec<String>), LoadError> {
-    let mut enabled = false;
+) -> Result<(RuleEngineMode, Vec<Rule>, Vec<String>), LoadError> {
+    let mut mode = None;
     let mut rules = Vec::new();
     let mut ids = std::collections::HashSet::new();
     let mut phase1_default: Option<crate::defaults::DefaultAction> = None;
@@ -117,6 +126,19 @@ pub(super) fn compile(
                         || action.starts_with("ver:")
                         || action.starts_with("severity:")
                     {
+                    } else if action.eq_ignore_ascii_case("ctl") {
+                        let Some(control) = argument else {
+                            return Err(LoadError::new(line, "malformed ctl action"));
+                        };
+                        let Some(tag) = ctl_remove_tag(control) else {
+                            return Err(LoadError::new(
+                                line,
+                                "unsupported or malformed ctl action",
+                            ));
+                        };
+                        compiled.push(RuleAction::RemoveByTag {
+                            tag: tag.to_owned(),
+                        });
                     } else if action == "setvar" || action.starts_with("setvar:") {
                         let normalized = if action == "setvar" {
                             format!("setvar:{}", argument.unwrap_or(""))
@@ -176,9 +198,13 @@ pub(super) fn compile(
                     audit_logging: None,
                 });
             }
-            Statement::Engine { value, line: _ } if value == "On" => enabled = true,
-            Statement::Engine { line, .. } => {
-                return Err(LoadError::new(line, "only `SecRuleEngine On` is supported"));
+            Statement::Engine { value, line } => {
+                mode = Some(match value.to_ascii_lowercase().as_str() {
+                    "on" => RuleEngineMode::On,
+                    "off" => RuleEngineMode::Off,
+                    "detectiononly" => RuleEngineMode::DetectionOnly,
+                    _ => return Err(LoadError::new(line, "invalid SecRuleEngine mode")),
+                });
             }
             Statement::Rule {
                 variable,
@@ -344,6 +370,19 @@ pub(super) fn compile(
                         });
                     } else if action == "t" && value == Some("none") {
                         // No transformations are compiled; t:none is identity.
+                    } else if action.eq_ignore_ascii_case("ctl") {
+                        let Some(control) = value else {
+                            return Err(LoadError::new(line, "malformed ctl action"));
+                        };
+                        let Some(tag) = ctl_remove_tag(control) else {
+                            return Err(LoadError::new(
+                                line,
+                                "unsupported or malformed ctl action",
+                            ));
+                        };
+                        compiled_actions.push(RuleAction::RemoveByTag {
+                            tag: tag.to_owned(),
+                        });
                     } else if action == "setvar" {
                         let expression = value.unwrap_or("").trim_matches(['\'', '"']);
                         if expression.ends_with('=') {
@@ -484,6 +523,11 @@ pub(super) fn compile(
                         let supported = matches!(
                             family.as_str(),
                             "REQUEST_METHOD"
+                                | "UNIQUE_ID"
+                                | "REMOTE_ADDR"
+                                | "REMOTE_PORT"
+                                | "SERVER_ADDR"
+                                | "SERVER_PORT"
                                 | "REQUEST_URI"
                                 | "REQUEST_URI_RAW"
                                 | "REQUEST_URI_PATH"
@@ -564,9 +608,6 @@ pub(super) fn compile(
             }
         }
     }
-    if !enabled {
-        return Err(LoadError::new(1, "missing `SecRuleEngine On`"));
-    }
     let marker_count = rules
         .iter()
         .filter(|r| matches!(r.condition, RuleCondition::Marker { .. }))
@@ -581,5 +622,9 @@ pub(super) fn compile(
     if marker_names.len() != marker_count {
         return Err(LoadError::new(1, "duplicate SecMarker name"));
     }
-    Ok((enabled, rules, component_signatures))
+    Ok((
+        mode.unwrap_or(RuleEngineMode::On),
+        rules,
+        component_signatures,
+    ))
 }
