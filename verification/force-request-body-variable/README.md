@@ -1,6 +1,6 @@
 # `forceRequestBodyVariable` native evidence
 
-This is a harmless local C++17 public-API probe against the installed ModSecurity v3.0.17. It uses only synthetic `red apple` / `red pear` bodies. No CRS or external traffic is involved. `loadFromString`/`RulesSet::load` reports successful rule count (nonnegative is success).
+This is a harmless local C++17 public-API probe against the installed ModSecurity v3.0.17. It uses only synthetic `red apple` / `red pear` bodies. No CRS or external traffic is involved. `RulesSet::load` reports successful rule count (nonnegative is success).
 
 Environment: `pkg-config --modversion modsecurity` => `3.0.17`.
 
