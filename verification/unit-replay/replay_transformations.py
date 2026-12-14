@@ -25,7 +25,7 @@ def has_indeterminate(value):
 def byte_string(value):
     return upstream_json2bin(value).encode("utf-8", "surrogateescape")
 INVENTORY = ROOT / "verification/unit-inventory/cases.jsonl"
-SUPPORTED = {"lowercase", "trim", "removeWhitespace", "removeNulls", "urlDecode", "urlDecodeUni", "hexEncode", "sha1", "htmlEntityDecode", "jsDecode"}
+SUPPORTED = {"none", "lowercase", "utf8toUnicode", "trim", "compressWhitespace", "cmdLine", "removeWhitespace", "removeNulls", "urlDecode", "urlDecodeUni", "hexEncode", "sha1", "htmlEntityDecode", "jsDecode", "escapeSeqDecode", "cssDecode", "normalizePath", "normalizePathWin", "base64Decode", "length", "replaceComments", "removeCommentsChar"}
 
 def main():
     entries = [json.loads(line) for line in INVENTORY.read_text(encoding="utf-8").split("\n") if line]
