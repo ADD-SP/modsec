@@ -448,7 +448,16 @@ fn parse_case(doc: &Value, path: &str, test: &Value) -> Value {
         if missing_input {
             projection_reasons.push("stage.input is missing or is not a mapping".to_owned());
         }
-        expects.push(json!({"stage":i,"raw_input":stage.get("input"),"log":log,"intercepted":output.get("intercepted"),"status":output.get("status"),"raw_output":output,"projection_status":if missing_input||malformed_projection||mismatch||body_error.is_some(){"pending"}else{"representable"},"projection_reason":if projection_reasons.is_empty(){Value::Null}else{json!(projection_reasons)}}));
+        let test_identity = test
+            .get("test_id")
+            .and_then(Value::as_str)
+            .map(str::to_owned)
+            .unwrap_or_else(|| {
+                test.get("test_id")
+                    .map(Value::to_string)
+                    .unwrap_or_else(|| "?".to_owned())
+            });
+        expects.push(json!({"stage":i,"assertion_id":format!("{}#{}:output", test_identity, i),"source_order":i,"raw_input":stage.get("input"),"log":log,"intercepted":output.get("intercepted"),"status":output.get("status"),"raw_output":output,"projection_status":if missing_input||malformed_projection||mismatch||body_error.is_some(){"pending"}else{"representable"},"projection_reason":if projection_reasons.is_empty(){Value::Null}else{json!(projection_reasons)}}));
     }
     json!({"case_id":format!("{}#{}",path,test.get("test_id").unwrap_or(&json!("?"))),"file":path,"raw_test":test,"transactions":txs,"assertions":expects,"rule_id":doc.get("rule_id").cloned()})
 }
@@ -947,7 +956,7 @@ fn check(expected: &Value, observed: &Value) -> Value {
             }
         }
         assertions.push(
-            json!({"stage":index,"status":state,"expected":wanted,"observed":actual,
+            json!({"stage":stage.get("stage").cloned().unwrap_or(json!(index)),"assertion_id":stage.get("assertion_id").cloned().unwrap_or(json!(format!("stage-{index}:output"))),"source_order":stage.get("source_order").cloned().unwrap_or(json!(index)),"status":state,"expected":wanted,"observed":actual,
             "field_results":field_results,"pending_fields": pending_fields}),
         );
     }
@@ -958,7 +967,17 @@ fn check(expected: &Value, observed: &Value) -> Value {
     } else {
         "passed"
     };
-    json!({"v":1,"status":status,"assertions":assertions})
+    let transaction_count = observed
+        .get("transactions")
+        .and_then(Value::as_array)
+        .map_or(0, Vec::len);
+    let expected_count = stages.len();
+    let accounting = if transaction_count == expected_count {
+        "complete"
+    } else {
+        "pending"
+    };
+    json!({"v":1,"status":if accounting == "pending" && status == "passed" {"pending"} else {status},"accounting":{"status":accounting,"expected_stages":expected_count,"observed_transactions":transaction_count,"unmatched_observations":transaction_count.saturating_sub(expected_count)},"assertions":assertions})
 }
 fn main() {
     let mut args = std::env::args().skip(1);
@@ -1005,6 +1024,52 @@ fn main() {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn multi_stage_groups_preserve_order_identity_and_account_for_every_stage() {
+        let source = json!({"test_id":"group-7","stages":[
+            {"input":{"headers":[["X-Order","one"],["x-order","two"]],"data":[0,255]},"output":{"status":201}},
+            {"input":{"headers":[["Z","last"],["A","after"]],"data":"body"},"output":{"status":202}}
+        ]});
+        let group = parse_case(&json!({}), "synthetic.yaml", &source);
+        assert_eq!(group["transactions"].as_array().unwrap().len(), 2);
+        assert_eq!(group["transactions"][0]["request_body"], json!([[0, 255]]));
+        assert_eq!(
+            group["transactions"][0]["request_headers"][0][0],
+            bytes(&json!("X-Order"))
+        );
+        assert_eq!(
+            group["transactions"][0]["request_headers"][1][0],
+            bytes(&json!("x-order"))
+        );
+        assert_eq!(
+            group["transactions"][1]["request_headers"][0][0],
+            bytes(&json!("Z"))
+        );
+        assert_eq!(group["assertions"][1]["assertion_id"], "group-7#1:output");
+        assert_eq!(group["assertions"][1]["source_order"], 1);
+        let observed = json!({"transactions":[{"status":201},{"status":202}]});
+        let checked = check(&group, &observed);
+        assert_eq!(checked["accounting"]["status"], "complete");
+        assert_eq!(checked["assertions"][1]["assertion_id"], "group-7#1:output");
+        assert_eq!(
+            check(&group, &json!({"transactions":[{"status":201}]}))["status"],
+            "pending"
+        );
+        assert_eq!(
+            check(
+                &group,
+                &json!({"transactions":[{"status":201},{"status":202},{"status":203}]})
+            )["accounting"]["unmatched_observations"],
+            1
+        );
+        let malformed = parse_case(
+            &json!({}),
+            "synthetic.yaml",
+            &json!({"stages":[{"input":{"encoded_data":"%%%"},"output":{"status":200}}]}),
+        );
+        assert_eq!(malformed["assertions"][0]["projection_status"], "pending");
+        assert!(!malformed["assertions"][0]["projection_reason"].is_null());
+    }
     #[test]
     fn assertions_report_missing_evidence_pending_and_detect_ids() {
         let exp = json!({"assertions":[{"raw_output":{"log":{"expect_ids":[123]}}}]});
@@ -1304,12 +1369,19 @@ mod tests {
         }
         let empty = json!({"stages":[{"input":{"encoded_data":""},"output":{}}]});
         let empty = parse_case(&json!({}), "body.yaml", &empty);
-        assert_eq!(empty["transactions"][0]["request_body"], json!([[ ] ]));
+        assert_eq!(empty["transactions"][0]["request_body"], json!([[]]));
         assert_eq!(empty["assertions"][0]["projection_status"], "representable");
-        let conflict = json!({"stages":[{"input":{"data":"plain","encoded_data":"AQ=="},"output":{}}]});
+        let conflict =
+            json!({"stages":[{"input":{"data":"plain","encoded_data":"AQ=="},"output":{}}]});
         let conflict = parse_case(&json!({}), "body.yaml", &conflict);
-        assert_eq!(conflict["transactions"][0]["request_body"], json!([[112,108,97,105,110]]));
-        assert_eq!(conflict["assertions"][0]["projection_status"], "representable");
+        assert_eq!(
+            conflict["transactions"][0]["request_body"],
+            json!([[112, 108, 97, 105, 110]])
+        );
+        assert_eq!(
+            conflict["assertions"][0]["projection_status"],
+            "representable"
+        );
     }
     #[test]
     fn encoded_request_base64_accepts_go_compatible_crlf_wrapping() {
