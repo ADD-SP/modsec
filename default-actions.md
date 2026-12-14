@@ -4,8 +4,10 @@
 
 `modsec::defaults::lower` lowers a quoted `SecDefaultAction` body into a typed,
 phase-specific policy. The initial semantic slice supports phases 1–5,
-`pass`/`deny`/`block`, `log`/`nolog`, `auditlog`/`noauditlog`, and ordered `t:`
+`pass`/`deny`, `log`/`nolog`, `auditlog`/`noauditlog`, and ordered `t:`
 transformations. A second quoted argument may supply additional actions.
+The `block` default is explicitly rejected because the executable engine does
+not implement its configured blocking policy yet.
 Unsupported actions and malformed arguments return a structured error. Phase-1
 defaults are wired into the top-level rule compiler for disruptive-action,
 status, and logging inheritance. Defaults in phases 2–5 are currently rejected
@@ -67,9 +69,9 @@ transform list at its position. Repeated `phase` actions are rejected.
 ## 中文
 
 `modsec::defaults::lower` 将带引号的 `SecDefaultAction` 内容降低为带类型的
-分阶段策略。当前语义切片支持阶段 1–5、`pass`/`deny`/`block`、
+分阶段策略。当前语义切片支持阶段 1–5、`pass`/`deny`、
 `log`/`nolog`、`auditlog`/`noauditlog` 以及按顺序排列的 `t:` 转换函数。
-第二个带引号的参数可提供附加动作。遇到不支持的动作或格式错误时返回结构化错误。
+第二个带引号的参数可提供附加动作。`block` 默认动作因执行引擎尚未实现其配置阻断策略而明确拒绝。遇到不支持的动作或格式错误时返回结构化错误。
 顶层规则编译器已接入阶段 1 的中断动作、状态码和日志继承；由于其他阶段尚未实现，
 阶段 2–5 默认值会被执行编译器明确拒绝。执行器尚不支持转换函数，故带继承转换的默认值也会明确拒绝，
 不会静默忽略。

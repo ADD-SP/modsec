@@ -40,8 +40,6 @@ pub enum DisruptiveAction {
     Pass,
     /// Deny the transaction.
     Deny,
-    /// Apply configured blocking policy.
-    Block,
 }
 /// Lowered defaults for one phase.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -110,7 +108,12 @@ pub fn lower(body: &str) -> Result<DefaultAction, Error> {
             }
             ("pass", None) => disruptive = Some(DisruptiveAction::Pass),
             ("deny", None) => disruptive = Some(DisruptiveAction::Deny),
-            ("block", None) => disruptive = Some(DisruptiveAction::Block),
+            ("block", None) => {
+                return Err(err(
+                    a.span.start,
+                    "`block` default is not executable by this engine",
+                ));
+            }
             ("log", None) => log = true,
             ("nolog", None) => log = false,
             ("auditlog", None) => audit_log = true,
@@ -164,7 +167,12 @@ pub fn inherit(default: &DefaultAction, rule_actions: &str) -> Result<DefaultAct
             }
             ("pass", None) => result.disruptive = DisruptiveAction::Pass,
             ("deny", None) => result.disruptive = DisruptiveAction::Deny,
-            ("block", None) => result.disruptive = DisruptiveAction::Block,
+            ("block", None) => {
+                return Err(err(
+                    a.span.start,
+                    "`block` default is not executable by this engine",
+                ));
+            }
             ("log", None) => result.log = true,
             ("nolog", None) => result.log = false,
             ("auditlog", None) => result.audit_log = true,

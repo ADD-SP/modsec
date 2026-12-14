@@ -95,3 +95,15 @@ fn default_logging_is_inherited_and_explicit_rule_action_overrides_it() {
     assert_eq!(post.messages().len(), 1);
     assert_eq!(post.messages()[0].message.as_deref(), Some("visible"));
 }
+
+#[test]
+fn executable_compiler_rejects_block_default_without_silent_loss() {
+    use modsec::Engine;
+    for rule_actions in ["id:7021", "id:7022,msg:'present'"] {
+        let config = format!(
+            "SecRuleEngine On\nSecDefaultAction \"phase:1,block\"\nSecRule REQUEST_METHOD \"@streq POST\" \"{rule_actions}\"\n"
+        );
+        let error = Engine.load(&config).unwrap_err();
+        assert!(error.to_string().contains("block"));
+    }
+}
