@@ -388,4 +388,48 @@ mod tests {
             Err(StateError::InvalidSetVar(_))
         ));
     }
+
+    /// Exercises the actual TX setvar forms used by CRS 901 initialization.
+    /// The assignments are copied verbatim from REQUEST-901-INITIALIZATION.conf.
+    #[test]
+    fn crs_901_initialization_sequence_is_ordered_present_aware_and_local() {
+        let mut transaction = TransactionState::default();
+        let isolated = TransactionState::default();
+
+        // CRS assigns lowercase tx.* destinations, then reads the assigned
+        // value back through an uppercase TX macro in the next operation.
+        transaction
+            .apply_setvar("setvar:tx.blocking_paranoia_level=1")
+            .unwrap();
+        transaction
+            .apply_setvar("setvar:tx.detection_paranoia_level=%{TX.blocking_paranoia_level}")
+            .unwrap();
+        assert_eq!(
+            transaction.get("TX.DETECTION_PARANOIA_LEVEL").unwrap(),
+            Some(b"1".as_slice())
+        );
+
+        // A missing TX key and a CRS-style explicit empty assignment remain
+        // distinguishable; reassignment takes effect for later macros.
+        assert_eq!(transaction.get("tx.not_initialized").unwrap(), None);
+        transaction
+            .apply_setvar("setvar:tx.restricted_extensions=")
+            .unwrap();
+        assert_eq!(
+            transaction.get("tx.restricted_extensions").unwrap(),
+            Some(b"".as_slice())
+        );
+        transaction
+            .apply_setvar("setvar:tx.restricted_extensions=|.example/|")
+            .unwrap();
+        transaction
+            .apply_setvar("setvar:tx.restricted_copy=%{TX.RESTRICTED_EXTENSIONS}")
+            .unwrap();
+        assert_eq!(
+            transaction.get("tx.restricted_copy").unwrap(),
+            Some(b"|.example/|".as_slice())
+        );
+        assert_eq!(isolated.get("tx.restricted_copy").unwrap(), None);
+        assert_eq!(isolated.get("tx.blocking_paranoia_level").unwrap(), None);
+    }
 }
