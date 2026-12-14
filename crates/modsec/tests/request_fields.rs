@@ -61,7 +61,7 @@ fn multipart_text_fields_are_parsed_in_phase_two_and_exposed_as_args() {
         name: b"Content-Type",
         value: b"multipart/form-data; boundary=\"fruit-boundary\"",
     }];
-    let body = b"--fruit-boundary\r\nContent-Disposition: form-data; name=\"fruit\"\r\n\r\npear\r\n--fruit-boundary\r\nContent-Disposition: form-data; name=\"color\"\r\n\r\ngreen\r\n--fruit-boundary--\r\n";
+    let body = b"--fruit-boundary\r\nContent-Disposition: form-data; name=\"fruit\"\r\nX-Color: yellow\r\nX-Color: \xff\r\n\r\npear\r\n--fruit-boundary\r\nContent-Disposition: form-data; name=\"color\"\r\n\r\ngreen\r\n--fruit-boundary--\r\n";
     let mut tx = rules.transaction(
         Request::new("POST")
             .with_headers(&headers)
@@ -79,6 +79,17 @@ fn multipart_text_fields_are_parsed_in_phase_two_and_exposed_as_args() {
     let fields = tx.request_body_arguments().unwrap();
     assert_eq!(fields.len(), 2);
     assert_eq!(fields[0].value.as_bytes(), b"pear");
+    assert_eq!(
+        tx.request_body_argument_part_headers(0),
+        Some(
+            b"Content-Disposition: form-data; name=\"fruit\"\r\nX-Color: yellow\r\nX-Color: \xff"
+                .as_slice()
+        )
+    );
+    assert_eq!(
+        tx.request_body_argument_part_headers(1),
+        Some(b"Content-Disposition: form-data; name=\"color\"".as_slice())
+    );
     assert!(matches!(
         fields[0].value,
         modsec::ArgumentBytes::Borrowed(_)
@@ -266,6 +277,11 @@ fn phase_two_parses_and_exposes_urlencoded_body_per_transaction() {
     assert_eq!(args[1].value.as_bytes(), b"\xff");
     assert_eq!(args[2].name.as_bytes(), b"empty");
     assert_eq!(args[2].value.as_bytes(), b"");
+    assert!(
+        args.iter()
+            .enumerate()
+            .all(|(index, _)| { tx.request_body_argument_part_headers(index).is_none() })
+    );
 
     let mut no_body = rules.transaction(Request::new("POST").with_headers(&headers));
     no_body.process_request_body().unwrap();
@@ -1162,4 +1178,14 @@ fn argument_policy_changes_phase_rule_visibility_at_boundaries() {
         Outcome::Continue
     );
     assert_eq!(check("", "@eq 1", b"/?fruit=pear", Some(&host_args)), deny);
+}
+
+#[test]
+fn owned_argument_original_struct_literal_remains_compatible() {
+    let argument = modsec::OwnedArgument {
+        name: modsec::ArgumentBytes::Borrowed(b"field"),
+        value: modsec::ArgumentBytes::Borrowed(b"value"),
+    };
+    assert_eq!(argument.name.as_bytes(), b"field");
+    assert_eq!(argument.value.as_bytes(), b"value");
 }

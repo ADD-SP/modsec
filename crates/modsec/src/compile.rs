@@ -134,6 +134,7 @@ fn ctl_audit_engine(control: &str) -> Option<RuleAction> {
 /// Validate parsed statements and compile their supported semantics.
 pub(super) fn compile(
     statements: impl IntoIterator<Item = Statement>,
+    pcre_match_limit: u32,
 ) -> Result<(RuleEngineMode, Vec<Rule>, Vec<String>), LoadError> {
     // Target updates are configuration directives over rules, not executable
     // statements. Resolve them only after all rule definitions have been
@@ -635,9 +636,24 @@ pub(super) fn compile(
                 let tx_count = variable
                     .strip_prefix("&TX:")
                     .or_else(|| variable.strip_prefix("&tx:"));
-                let request_count = ["ARGS", "REQUEST_HEADERS", "FILES"]
-                    .into_iter()
-                    .find(|family| variable.eq_ignore_ascii_case(&format!("&{family}")));
+                // Collection counts may be scoped to a key (for example
+                // `&REQUEST_HEADERS:Transfer-Encoding`). Keep the spelling
+                // intact for the normal variable resolver, which owns key
+                // matching and duplicate semantics.
+                let request_count = variable.strip_prefix('&').filter(|selector| {
+                    let family = selector.split(':').next().unwrap_or("");
+                    [
+                        "ARGS",
+                        "ARGS_GET",
+                        "ARGS_POST",
+                        "REQUEST_HEADERS",
+                        "RESPONSE_HEADERS",
+                        "REQUEST_COOKIES",
+                        "FILES",
+                    ]
+                    .iter()
+                    .any(|supported| family.eq_ignore_ascii_case(supported))
+                });
                 let tx_value = variable
                     .strip_prefix("TX:")
                     .or_else(|| variable.strip_prefix("tx:"));
@@ -691,8 +707,11 @@ pub(super) fn compile(
                             .ok_or_else(|| LoadError::new(line, "invalid phrase file"))?,
                     ),
                     "@rx" => MethodOperator::Regex {
-                        regex: crate::regex::Regex::new(parameter)
-                            .map_err(|_| LoadError::new(line, "invalid regex pattern"))?,
+                        regex: crate::regex::Regex::new_with_match_limit(
+                            parameter,
+                            pcre_match_limit,
+                        )
+                        .map_err(|_| LoadError::new(line, "invalid regex pattern"))?,
                         negated,
                     },
                     "@streq" => MethodOperator::String(StringOperator::Streq),
@@ -1075,7 +1094,8 @@ pub(super) fn compile(
                         ));
                     }
                     RuleCondition::TxRegex {
-                        regex: crate::regex::Regex::new(pattern).map_err(|error| error.to_string()),
+                        regex: crate::regex::Regex::new_with_match_limit(pattern, pcre_match_limit)
+                            .map_err(|error| error.to_string()),
                         operator,
                         parameter: parameter.to_owned(),
                         negated,
