@@ -884,7 +884,10 @@ pub(super) fn compile(
                             "none" => transformations.clear(),
                             t => transformations.push(
                                 crate::transformations::resolve_builtin(t).ok_or_else(|| {
-                                    LoadError::new(line, format!("unsupported transformation `{t}`"))
+                                    LoadError::new(
+                                        line,
+                                        format!("unsupported transformation `{t}`"),
+                                    )
                                 })?,
                             ),
                         }
