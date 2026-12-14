@@ -16,6 +16,9 @@ pub enum Transformation {
     Lowercase,
     /// Remove ASCII whitespace from both ends.
     Trim,
+    /// Remove ASCII whitespace and the two byte values used by ModSecurity's
+    /// byte-oriented non-breaking-space filter (0xA0 and 0xC2).
+    RemoveWhitespace,
     /// Remove NUL bytes.
     RemoveNulls,
     /// Decode valid `%HH` escapes; malformed escapes are preserved verbatim.
@@ -53,6 +56,7 @@ pub fn apply_transformations<'a>(
             Transformation::None => value,
             Transformation::Lowercase => map_if_changed(value, |byte| byte.to_ascii_lowercase()),
             Transformation::Trim => trim(value),
+            Transformation::RemoveWhitespace => remove_whitespace(value),
             Transformation::RemoveNulls => remove_nulls(value),
             Transformation::UrlDecode => url_decode(value),
             Transformation::UrlDecodeUni => url_decode_uni(value),
@@ -91,6 +95,23 @@ fn remove_nulls(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
     } else {
         Cow::Owned(value.iter().copied().filter(|byte| *byte != 0).collect())
     }
+}
+
+fn remove_whitespace(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
+    if !value.iter().any(|byte| is_modsec_whitespace(*byte)) {
+        return value;
+    }
+    Cow::Owned(
+        value
+            .iter()
+            .copied()
+            .filter(|byte| !is_modsec_whitespace(*byte))
+            .collect(),
+    )
+}
+
+fn is_modsec_whitespace(byte: u8) -> bool {
+    matches!(byte, b' ' | b'\t'..=b'\r' | 0xa0 | 0xc2)
 }
 
 fn url_decode(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
@@ -236,6 +257,51 @@ mod tests {
         assert_eq!(
             apply_transformations(b"%2520", &[Transformation::UrlDecode]).as_ref(),
             b"%20"
+        );
+    }
+
+    #[test]
+    fn remove_whitespace_matches_reference_vectors_and_composes_in_order() {
+        assert_eq!(
+            apply_transformations(b"", &[Transformation::RemoveWhitespace]).as_ref(),
+            b""
+        );
+        assert_eq!(
+            apply_transformations(b"TestCase", &[Transformation::RemoveWhitespace]).as_ref(),
+            b"TestCase"
+        );
+        assert_eq!(
+            apply_transformations(b"Test\0Case", &[Transformation::RemoveWhitespace]).as_ref(),
+            b"Test\0Case"
+        );
+        assert_eq!(
+            apply_transformations(b"  Test  \t   Case  ", &[Transformation::RemoveWhitespace])
+                .as_ref(),
+            b"TestCase"
+        );
+        assert_eq!(
+            apply_transformations(
+                b"a\x0b\n\r\x0cb\xc2\xa0c",
+                &[Transformation::RemoveWhitespace]
+            )
+            .as_ref(),
+            b"abc"
+        );
+        assert_eq!(
+            apply_transformations(
+                b"%20A",
+                &[Transformation::UrlDecode, Transformation::RemoveWhitespace]
+            )
+            .as_ref(),
+            b"A"
+        );
+        assert_eq!(
+            apply_transformations(
+                b"%20A",
+                &[Transformation::RemoveWhitespace, Transformation::UrlDecode]
+            )
+            .as_ref(),
+            b" A"
         );
     }
 
