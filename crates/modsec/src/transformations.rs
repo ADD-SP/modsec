@@ -15,6 +15,22 @@ pub(crate) enum PreparedTransformation {
     Custom(Arc<dyn crate::extension::Transformation>),
 }
 
+/// Resolve a SecLang transformation name against the built-in vocabulary and
+/// one loader's custom registry. Custom registrations intentionally take
+/// precedence only for names that are not built-ins.
+pub(crate) fn prepare(
+    name: &str,
+    registry: &crate::TransformationRegistry,
+) -> Result<PreparedTransformation, String> {
+    if let Some(builtin) = resolve_builtin(name) {
+        return Ok(PreparedTransformation::BuiltIn(builtin));
+    }
+    registry
+        .get(name)
+        .map(PreparedTransformation::Custom)
+        .ok_or_else(|| format!("unsupported transformation `{name}`"))
+}
+
 impl std::fmt::Debug for PreparedTransformation {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
