@@ -537,6 +537,7 @@ mod tests {
     fn source_order_and_decline_are_preserved() {
         let rules = [
             Rule {
+                chain: false,
                 condition: RuleCondition::RequestVariables {
                     selectors: vec!["REQUEST_METHOD".into()],
                     operator: MethodOperator::String(crate::operators::StringOperator::Streq),
@@ -556,6 +557,7 @@ mod tests {
                 audit_logging: None,
             },
             Rule {
+                chain: false,
                 condition: RuleCondition::RequestVariables {
                     selectors: vec!["REQUEST_METHOD".into()],
                     operator: MethodOperator::String(crate::operators::StringOperator::Streq),
@@ -575,6 +577,7 @@ mod tests {
                 audit_logging: None,
             },
             Rule {
+                chain: false,
                 condition: RuleCondition::RequestVariables {
                     selectors: vec!["REQUEST_METHOD".into()],
                     operator: MethodOperator::String(crate::operators::StringOperator::Streq),
@@ -656,6 +659,7 @@ mod tests {
     #[test]
     fn matching_rules_run_setvar_in_action_and_source_order_and_propagate_errors() {
         let make = |id, actions| Rule {
+            chain: false,
             condition: RuleCondition::RequestVariables {
                 selectors: vec!["REQUEST_METHOD".into()],
                 operator: MethodOperator::String(crate::operators::StringOperator::Streq),
