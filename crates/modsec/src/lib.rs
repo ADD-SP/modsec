@@ -1141,6 +1141,7 @@ impl Engine {
 #[derive(Clone, Default)]
 pub struct EngineConfig {
     operators: OperatorRegistry,
+    transformations: TransformationRegistry,
 }
 
 impl EngineConfig {
@@ -1154,9 +1155,25 @@ impl EngineConfig {
         &mut self.operators
     }
 
+    /// Access transformation registrations for APIs that support compiling and
+    /// executing custom transformations. Registration alone does not enable
+    /// transformation syntax in the current Engine loader.
+    pub fn transformations_mut(&mut self) -> &mut TransformationRegistry {
+        &mut self.transformations
+    }
+
     /// Replace custom operator registrations.
     pub fn with_operators(mut self, operators: OperatorRegistry) -> Self {
         self.operators = operators;
+        self
+    }
+
+    /// Replace the custom transformation registry.
+    ///
+    /// This stores registrations but does not make unsupported transformation
+    /// syntax executable by the current Engine loader.
+    pub fn with_transformations(mut self, transformations: TransformationRegistry) -> Self {
+        self.transformations = transformations;
         self
     }
 }
