@@ -7,6 +7,7 @@
 #include <vector>
 #include <cstdlib>
 #include <sstream>
+#include <unistd.h>
 #include <modsecurity/rule_message.h>
 
 static void log_message(void *, const void *message) {
@@ -49,11 +50,16 @@ int main() try {
     for(size_t i=0;i<nrh;i++) { auto name=field(); auto value=field(); response_headers.emplace_back(std::move(name),std::move(value)); }
     if(!std::getline(std::cin,count)) throw std::runtime_error("missing response body chunk count"); size_t nrb=std::stoul(count);
     std::vector<std::string> response_body; for(size_t i=0;i<nrb;i++) response_body.push_back(field());
-    const char *path="/tmp/modsec-reference-rules.conf";
+    // Includes are resolved relative to the loaded configuration file, not
+    // the process working directory. Keep this transient adapter file beside
+    // the source fixture so original relative Include paths retain meaning.
+    const std::string path=".modsec-reference-rules-"+std::to_string(getpid())+".conf";
     { std::ofstream f(path,std::ios::binary); f.write(rules_text.data(),rules_text.size()); if(!f) throw std::runtime_error("rules write failed"); }
     modsecurity::ModSecurity engine; engine.setConnectorInformation("modsec-reference-regression/0.2");
     engine.setServerLogCb(log_message, modsecurity::RuleMessageLogProperty);
-    modsecurity::RulesSet rules; if(rules.loadFromUri(path)<0) throw std::runtime_error("reference rejected fixture rules");
+    modsecurity::RulesSet rules; int load_result=rules.loadFromUri(path.c_str());
+    std::remove(path.c_str());
+    if(load_result<0) throw std::runtime_error("reference rejected fixture rules");
     modsecurity::Transaction tx(&engine,&rules,nullptr);
     if(tx.processConnection("127.0.0.1",12345,"127.0.0.1",80)<0 || tx.processURI(uri.c_str(),protocol.c_str(),method.c_str())<0) throw std::runtime_error("request setup failed");
     for(const auto& h:headers) if(tx.addRequestHeader(h.first,h.second)<0) throw std::runtime_error("request header rejected");
