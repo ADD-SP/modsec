@@ -46,6 +46,37 @@ fn unsupported_phase_is_rejected() {
 }
 
 #[test]
+fn skip_and_skip_after_are_local_to_the_selected_phase() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\nSecResponseBodyAccess On\n",
+            "SecRule REQUEST_METHOD \"@streq GET\" \"id:80,phase:2,skip:1,pass\"\n",
+            "SecRule REQUEST_METHOD \"@streq GET\" \"id:81,phase:2,deny,status:481\"\n",
+            "SecRule REQUEST_METHOD \"@streq GET\" \"id:82,phase:2,skipAfter:done,pass\"\n",
+            "SecRule REQUEST_METHOD \"@streq GET\" \"id:83,phase:2,deny,status:483\"\n",
+            "SecMarker done\n",
+            "SecRule REQUEST_METHOD \"@streq GET\" \"id:84,phase:2,deny,status:484\"\n",
+            "SecRule REQUEST_METHOD \"@streq GET\" \"id:85,phase:1,deny,status:485\"\n",
+        ))
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    assert_eq!(
+        tx.process_request_body().unwrap(),
+        Outcome::Deny {
+            status: 484,
+            rule_id: 84
+        }
+    );
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 485,
+            rule_id: 85
+        }
+    );
+}
+
+#[test]
 fn response_body_access_off_does_not_mask_sticky_phase_failure() {
     let rules = Engine
         .load(concat!(

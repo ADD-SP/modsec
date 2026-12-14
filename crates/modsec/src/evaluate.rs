@@ -7,10 +7,14 @@ use crate::{
     state::{StateError, TransactionState},
 };
 
+pub(super) struct EvaluationStage {
+    pub phase: u8,
+    pub mode: RuleEngineMode,
+}
+
 /// Evaluate phase-one rules in source order; each matching rule runs until deny.
 pub(super) fn request_headers(
-    phase: u8,
-    mode: RuleEngineMode,
+    stage: EvaluationStage,
     rules: &[Rule],
     request: &Request<'_>,
     state: &mut TransactionState,
@@ -18,13 +22,16 @@ pub(super) fn request_headers(
     ip_collection_key: &mut Option<String>,
     collections: &CollectionStore,
 ) -> Result<(Outcome, Vec<crate::RuleMessage>), TransactionError> {
+    let EvaluationStage { phase, mode } = stage;
     if mode == RuleEngineMode::Off {
         return Ok((Outcome::Continue, Vec::new()));
     }
     let mut messages = Vec::new();
     let mut skip_remaining = 0usize;
     let mut skip_to_marker: Option<&str> = None;
-    for rule in rules.iter().filter(|rule| rule.phase == phase) {
+    for rule in rules.iter().filter(|rule| {
+        rule.phase == phase || matches!(rule.condition, RuleCondition::Marker { .. })
+    }) {
         if let RuleCondition::Marker { name } = &rule.condition {
             if skip_to_marker == Some(name.as_str()) {
                 skip_to_marker = None;
@@ -460,8 +467,10 @@ mod tests {
         ];
         assert_eq!(
             request_headers(
-                1,
-                RuleEngineMode::On,
+                EvaluationStage {
+                    phase: 1,
+                    mode: RuleEngineMode::On
+                },
                 &rules,
                 &Request::new("POST"),
                 &mut TransactionState::default(),
@@ -478,8 +487,10 @@ mod tests {
         );
         assert_eq!(
             request_headers(
-                1,
-                RuleEngineMode::On,
+                EvaluationStage {
+                    phase: 1,
+                    mode: RuleEngineMode::On
+                },
                 &rules,
                 &Request::new("GET"),
                 &mut TransactionState::default(),
@@ -493,8 +504,10 @@ mod tests {
         );
         assert_eq!(
             request_headers(
-                1,
-                RuleEngineMode::Off,
+                EvaluationStage {
+                    phase: 1,
+                    mode: RuleEngineMode::Off
+                },
                 &rules,
                 &Request::new("POST"),
                 &mut TransactionState::default(),
@@ -554,8 +567,10 @@ mod tests {
         let mut state = TransactionState::default();
         assert_eq!(
             request_headers(
-                1,
-                RuleEngineMode::On,
+                EvaluationStage {
+                    phase: 1,
+                    mode: RuleEngineMode::On
+                },
                 &rules,
                 &Request::new("POST"),
                 &mut state,
@@ -601,8 +616,10 @@ mod tests {
         )];
         assert!(matches!(
             request_headers(
-                1,
-                RuleEngineMode::On,
+                EvaluationStage {
+                    phase: 1,
+                    mode: RuleEngineMode::On
+                },
                 &bad,
                 &Request::new("POST"),
                 &mut state,

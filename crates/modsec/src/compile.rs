@@ -596,6 +596,11 @@ pub(super) fn compile(
                         let supported = matches!(
                             family.as_str(),
                             "REQUEST_METHOD"
+                                | "RESPONSE_STATUS"
+                                | "RESPONSE_BODY"
+                                | "RESPONSE_HEADERS"
+                                | "RESPONSE_HEADERS_NAMES"
+                                | "RESPONSE_HEADERS_COUNT"
                                 | "UNIQUE_ID"
                                 | "REMOTE_ADDR"
                                 | "REMOTE_PORT"

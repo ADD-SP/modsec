@@ -288,6 +288,9 @@ pub struct RuleSet {
     rules: Vec<Rule>,
     collections: collections::CollectionStore,
     component_signatures: Vec<String>,
+    response_body_access: bool,
+    response_body_mime_types: Vec<String>,
+    response_body_mime_filter_enabled: bool,
 }
 impl RuleSet {
     /// Return effective `SecComponentSignature` values in source order.
@@ -357,6 +360,9 @@ impl Engine {
         // same generated SecLang statement grammar, regardless of physical layout.
         let source_map = source_map::SourceMap::new(source);
         let mut statements = Vec::new();
+        let mut response_body_access = false;
+        let mut response_body_mime_types = Vec::new();
+        let mut response_body_mime_filter_enabled = false;
         for logical in source_map.logical_lines() {
             let original_text = logical.text();
             let normalized_text;
@@ -380,6 +386,44 @@ impl Engine {
                 .map(|item| item.path.clone());
             if text.trim().is_empty() || text.trim_start().starts_with('#') {
                 continue;
+            }
+            if text.trim() == "SecResponseBodyMimeTypesClear" {
+                response_body_mime_types.clear();
+                response_body_mime_filter_enabled = true;
+                continue;
+            }
+            if let Ok(directive) = statement::parse_directive(text) {
+                match directive.name {
+                    "SecResponseBodyAccess" => {
+                        response_body_access = match directive.body.trim() {
+                            "On" => true,
+                            "Off" => false,
+                            _ => {
+                                return Err(LoadError::new(
+                                    line,
+                                    "invalid SecResponseBodyAccess value",
+                                ));
+                            }
+                        };
+                        continue;
+                    }
+                    "SecResponseBodyMimeTypesClear" => {
+                        response_body_mime_types.clear();
+                        response_body_mime_filter_enabled = false;
+                        continue;
+                    }
+                    "SecResponseBodyMimeType" => {
+                        let value = directive.body.trim().trim_matches(['\'', '"']);
+                        if value.is_empty() {
+                            return Err(LoadError::new(line, "empty response MIME type list"));
+                        }
+                        response_body_mime_types
+                            .extend(value.split_ascii_whitespace().map(str::to_owned));
+                        response_body_mime_filter_enabled = true;
+                        continue;
+                    }
+                    _ => {}
+                }
             }
             if let Ok(directive) = statement::parse_directive(text)
                 && directive.name == "SecMarker"
@@ -462,6 +506,9 @@ impl Engine {
             rules,
             collections: collections::CollectionStore::default(),
             component_signatures,
+            response_body_access,
+            response_body_mime_types,
+            response_body_mime_filter_enabled,
         })
     }
 
@@ -644,8 +691,10 @@ impl<'s, 'r> Transaction<'s, 'r> {
             return Ok(Outcome::Continue);
         }
         let evaluated = evaluate::request_headers(
-            1,
-            self.ruleset.mode,
+            evaluate::EvaluationStage {
+                phase: 1,
+                mode: self.ruleset.mode,
+            },
             &self.ruleset.rules,
             &self.request,
             &mut self.state,
@@ -676,6 +725,39 @@ impl<'s, 'r> Transaction<'s, 'r> {
 
     /// Evaluate response-body phase rules once.
     pub fn process_response_body(&mut self) -> Result<Outcome, TransactionError> {
+        if self.processing_failed {
+            return Err(TransactionError::State(
+                state::StateError::PreviousExecutionFailed,
+            ));
+        }
+        if !self.ruleset.response_body_access {
+            return Ok(Outcome::Continue);
+        }
+        if self.ruleset.response_body_mime_filter_enabled {
+            let content_type = self
+                .request
+                .response_headers()
+                .unwrap_or_default()
+                .iter()
+                .find(|header| header.name.eq_ignore_ascii_case(b"Content-Type"))
+                .map(|header| {
+                    header
+                        .value
+                        .split(|byte| *byte == b';')
+                        .next()
+                        .unwrap_or_default()
+                        .trim_ascii()
+                });
+            let allowed = content_type.is_some_and(|value| {
+                self.ruleset
+                    .response_body_mime_types
+                    .iter()
+                    .any(|mime| mime.as_bytes().eq_ignore_ascii_case(value))
+            });
+            if !allowed {
+                return Ok(Outcome::Continue);
+            }
+        }
         self.process_phase_once(4)
     }
 
@@ -686,7 +768,9 @@ impl<'s, 'r> Transaction<'s, 'r> {
 
     fn process_phase_once(&mut self, phase: u8) -> Result<Outcome, TransactionError> {
         if self.processing_failed {
-            return Err(TransactionError::State(state::StateError::PreviousExecutionFailed));
+            return Err(TransactionError::State(
+                state::StateError::PreviousExecutionFailed,
+            ));
         }
         let processed = match phase {
             2 => &mut self.body_processed,
@@ -699,12 +783,26 @@ impl<'s, 'r> Transaction<'s, 'r> {
         }
         *processed = true;
         let evaluated = evaluate::request_headers(
-            phase, self.ruleset.mode, &self.ruleset.rules, &self.request, &mut self.state,
-            &mut self.removed_rule_tags, &mut self.ip_collection_key, &self.collections,
+            evaluate::EvaluationStage {
+                phase,
+                mode: self.ruleset.mode,
+            },
+            &self.ruleset.rules,
+            &self.request,
+            &mut self.state,
+            &mut self.removed_rule_tags,
+            &mut self.ip_collection_key,
+            &self.collections,
         );
         match evaluated {
-            Ok((outcome, messages)) => { self.messages.extend(messages); Ok(outcome) }
-            Err(error) => { self.processing_failed = true; Err(error) }
+            Ok((outcome, messages)) => {
+                self.messages.extend(messages);
+                Ok(outcome)
+            }
+            Err(error) => {
+                self.processing_failed = true;
+                Err(error)
+            }
         }
     }
 }
