@@ -261,6 +261,14 @@ fn is_reference_diagnostic_transport(raw: &Value) -> bool {
 // disabled. Any syntax outside this allowlist deliberately declines inference.
 fn audit_provably_disabled(rules: Option<&str>) -> bool {
     let Some(rules) = rules else { return false };
+    let bytes = rules.as_bytes();
+    if bytes.iter().enumerate().any(|(i, b)| {
+        (*b == b'\r' && bytes.get(i + 1) != Some(&b'\n'))
+            || (b.is_ascii_control() && !matches!(*b, b'\r' | b'\n' | b'\t'))
+    }) || rules.lines().any(|line| line.ends_with('\\'))
+    {
+        return false;
+    }
     rules.lines().all(|line| {
         let line = line.trim();
         if line.is_empty() || line.starts_with('#') {
@@ -465,20 +473,30 @@ fn normalize_for(v: &Value, reference: bool, audit_disabled: bool) -> Value {
                 .get("transactions")
                 .and_then(Value::as_array)
                 .and_then(|xs| xs.get(index));
-            let raw_present =
-                source.is_some_and(|x| x.get("audit_raw").is_some_and(|r| !r.is_null()));
+            let raw_absent = source.is_some_and(|x| x.get("audit_raw").is_none());
             let logs_valid =
                 source.is_some_and(|x| x.get("audit_logs").is_some_and(Value::is_array));
             let diagnostic_valid = source
                 .and_then(|x| x.get("audit_raw"))
                 .is_some_and(is_reference_diagnostic_transport);
-            if reference && raw_present && logs_valid && diagnostic_valid {
-                tx["audit_observation"]["status"] = json!("diagnostic_disabled");
-            } else if !reference
-                && !raw_present
-                && source.is_some_and(|x| x["audit_error"] == "audit unavailable")
-            {
+            let accepted = v.get("accepted") == Some(&Value::Bool(true));
+            let candidate_disabled = !reference
+                && accepted
+                && raw_absent
+                && logs_valid
+                && source
+                    .is_some_and(|x| x.get("audit_error") == Some(&json!("audit unavailable")));
+            let reference_disabled = reference
+                && accepted
+                && diagnostic_valid
+                && logs_valid
+                && source.is_some_and(|x| x.get("audit_error").is_none());
+            if reference_disabled || candidate_disabled {
                 tx["audit_observation"] = json!({"status":"disabled"});
+                if candidate_disabled {
+                    tx.as_object_mut()
+                        .map(|object| object.remove("audit_error"));
+                }
             }
         }
     }
@@ -1141,6 +1159,8 @@ mod tests {
             "Include rules.conf",
             "SecAuditEngine Off # trailing",
             "SecAuditEngine\tOff\n\0",
+            "# harmless\rambiguous",
+            "# continued \\\nSecAuditEngine Off",
         ] {
             assert!(!audit_provably_disabled(Some(rules)), "{rules:?}");
         }
@@ -1152,20 +1172,49 @@ mod tests {
         let record = r#"{"transaction":{"request":{"method":"GET","uri":"/"},"response":{}}}"#;
         let reference =
             json!({"accepted":true,"transactions":[{"audit_raw":record,"audit_logs":[]}]});
-        let candidate =
-            json!({"accepted":true,"transactions":[{"audit_error":"audit unavailable"}]});
+        let candidate = json!({"accepted":true,"transactions":[{"audit_error":"audit unavailable","audit_logs":[]}]});
         let normalized_reference = normalize_for(&reference, true, true);
         let normalized_candidate = normalize_for(&candidate, false, true);
         assert_eq!(reference["transactions"][0]["audit_raw"], record);
         assert_eq!(
-            normalized_reference["transactions"][0]["audit_observation"]["status"],
-            "diagnostic_disabled"
+            normalized_reference["transactions"][0]["audit_observation"],
+            json!({"status":"disabled"})
         );
         assert_eq!(
             normalized_candidate["transactions"][0]["audit_observation"]["status"],
             "disabled"
         );
-        assert!(!category(&normalized_reference, &normalized_candidate).is_empty());
+        assert_eq!(
+            category(&normalized_reference, &normalized_candidate),
+            Vec::<String>::new()
+        );
+        assert_eq!(
+            candidate["transactions"][0]["audit_error"],
+            "audit unavailable"
+        );
+    }
+
+    #[test]
+    fn diagnostic_disabled_string_and_hex_transports_match_candidate_marker() {
+        let bytes = br#"{"transaction":{"request":{},"response":{}}}"#;
+        let record = String::from_utf8(bytes.to_vec()).unwrap();
+        let hex = bytes
+            .iter()
+            .map(|byte| format!("{byte:02x}"))
+            .collect::<String>();
+        let candidate = json!({"accepted":true,"transactions":[{"audit_error":"audit unavailable","audit_logs":[]}]});
+        for transport in [json!(record), json!({"byte_hex":hex})] {
+            let reference =
+                json!({"accepted":true,"transactions":[{"audit_raw":transport,"audit_logs":[]}]});
+            let nr = normalize_for(&reference, true, true);
+            let nc = normalize_for(&candidate, false, true);
+            assert_eq!(
+                nr["transactions"][0]["audit_observation"],
+                json!({"status":"disabled"})
+            );
+            assert_eq!(category(&nr, &nc), Vec::<String>::new());
+            assert_eq!(reference["transactions"][0]["audit_raw"], transport);
+        }
     }
 
     #[test]
@@ -1203,7 +1252,7 @@ mod tests {
         let nm = normalize_for(&mismatched, true, true);
         assert_eq!(
             nr["transactions"][0]["audit_observation"]["status"],
-            "diagnostic_disabled"
+            "disabled"
         );
         assert_eq!(
             nc_raw["transactions"][0]["audit_observation"]["status"],
