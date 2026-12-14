@@ -533,6 +533,14 @@ pub fn derive(index: u64, id: u64) -> Expr {
         }
     };
     match prefix {
+        // A body production may already carry this configuration directive.
+        // ModSecurity accepts one default action per phase; duplicating the
+        // same directive is a load error, so retain its body occurrence.
+        Some(line)
+            if line == "SecDefaultAction \"phase:1,pass,log\"" && body.render().contains(line) =>
+        {
+            body
+        }
         Some(line) => Expr::Sequence(vec![Expr::Directive(line.to_owned()), body]),
         None => body,
     }
@@ -557,6 +565,18 @@ mod tests {
                 .iter()
                 .any(|s| s.contains("REQUEST_METHOD|REQUEST_URI"))
         );
+    }
+
+    #[test]
+    fn composition_does_not_duplicate_phase_default_action() {
+        for index in 0..20_000 {
+            let rendered = derive(index, 100_000 + index).render();
+            let defaults = rendered
+                .lines()
+                .filter(|line| line.starts_with("SecDefaultAction "))
+                .count();
+            assert!(defaults <= 1, "duplicate SecDefaultAction in {rendered}");
+        }
     }
 
     #[test]
