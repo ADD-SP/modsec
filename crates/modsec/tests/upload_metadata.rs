@@ -18,6 +18,19 @@ fn public_rules_observe_upload_field_and_client_filename_by_phase_and_transactio
             rule_id: 9101
         }
     );
+    let count_rule = Engine
+        .load(
+            "SecRuleEngine On\nSecRule FILES_COUNT \"@eq 1\" \"id:9104,phase:1,deny,status:403\"\n",
+        )
+        .unwrap();
+    let mut counted = count_rule.transaction(request);
+    assert_eq!(
+        counted.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 9104
+        }
+    );
     let mut absent = phase_one.transaction(Request::with_uri(b"POST", b"/"));
     assert_eq!(absent.process_request_headers().unwrap(), Outcome::Continue);
     let empty: [UploadMetadata<'_>; 0] = [];
