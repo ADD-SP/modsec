@@ -1,0 +1,446 @@
+//! A synchronous, safe-Rust ModSecurity rule engine prototype.
+//!
+//! The first slice supports `SecRuleEngine On` and one-line `SecRule`
+//! directives using `REQUEST_METHOD`, `@streq`, `id`, `phase:1`, `deny`, and
+//! `status`. Unsupported syntax is rejected rather than ignored.
+//!
+//! # Borrowed HTTP input
+//!
+//! ```
+//! use modsec::{Engine, Header, Request};
+//! let rules = Engine.load("SecRuleEngine On").unwrap();
+//! let request_headers = [Header { name: b"Host", value: b"example.test" }];
+//! let response_headers = [Header { name: b"Content-Type", value: b"application/octet-stream" }];
+//! let body = [0xff, 0x00];
+//! let request = Request::with_uri(b"POST", b"/upload")
+//!     .with_headers(&request_headers)
+//!     .with_request_body(&body)
+//!     .with_response_headers(&response_headers)
+//!     .with_response_body(&body);
+//! let transaction = rules.transaction(request);
+//! assert_eq!(transaction.request_body(), Some(body.as_slice()));
+//! assert_eq!(transaction.response_headers().unwrap()[0].value, b"application/octet-stream");
+//! ```
+
+use operators::{NumericOperator, StringOperator};
+use std::{error::Error, fmt};
+
+mod sources;
+pub use sources::SourceError;
+mod fields;
+pub use fields::{
+    Argument, ArgumentBytes, ArgumentView, FormError, FormLimits, Header, OwnedArgument, Request,
+    parse_form,
+};
+pub mod action_list;
+mod compile;
+mod evaluate;
+pub mod lexer;
+pub mod operators;
+pub mod regex;
+pub mod source_map;
+pub mod state;
+pub mod statement;
+pub mod target_list;
+
+peg::parser! {
+    grammar sec_lang<'tok, 'src>() for [&'tok lexer::Lexeme<'src>] {
+        rule is(t: lexer::Token) = [l if l.token == t]
+        rule word() -> &'src str = [l if l.token == lexer::Token::Word] { l.text }
+        rule number() -> &'src str = [l if l.token == lexer::Token::Number] { l.text }
+        rule quoted() -> &'src str = [l if l.token == lexer::Token::Quoted] { l.text }
+        rule path() -> &'src str = [l if l.token == lexer::Token::Path] { l.text }
+        rule eol() = is(lexer::Token::Newline)*
+        pub rule engine() = is(lexer::Token::SecRuleEngine) is(lexer::Token::Word) eol()
+        pub rule include_line() -> &'src str = is(lexer::Token::Include) p:(quoted() / path() / word()) eol() { p }
+        pub rule action_line() -> &'src str = is(lexer::Token::SecAction) a:quoted() eol() { a }
+        pub rule rule_line() -> (&'src str, &'src str, &'src str) =
+            is(lexer::Token::SecRule) v:word() op:quoted() actions:quoted() eol() { (v, op, actions) }
+    }
+}
+
+/// Errors returned while loading the currently supported SecLang subset.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct LoadError {
+    line: usize,
+    message: String,
+}
+impl LoadError {
+    fn new(line: usize, message: impl Into<String>) -> Self {
+        Self {
+            line,
+            message: message.into(),
+        }
+    }
+    /// One-based source line associated with the error.
+    pub fn line(&self) -> usize {
+        self.line
+    }
+}
+impl fmt::Display for LoadError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "line {}: {}", self.line, self.message)
+    }
+}
+impl Error for LoadError {}
+
+/// A transaction execution failure, preserving its typed underlying cause.
+#[derive(Debug)]
+pub enum TransactionError {
+    /// A transaction-state expression or lookup failed.
+    State(state::StateError),
+    /// A compiled regular expression failed during matching.
+    Regex(regex::RegexError),
+}
+impl fmt::Display for TransactionError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::State(error) => error.fmt(f),
+            Self::Regex(error) => error.fmt(f),
+        }
+    }
+}
+impl Error for TransactionError {
+    fn source(&self) -> Option<&(dyn Error + 'static)> {
+        match self {
+            Self::State(error) => Some(error),
+            Self::Regex(error) => Some(error),
+        }
+    }
+}
+impl From<state::StateError> for TransactionError {
+    fn from(error: state::StateError) -> Self {
+        Self::State(error)
+    }
+}
+impl From<regex::RegexError> for TransactionError {
+    fn from(error: regex::RegexError) -> Self {
+        Self::Regex(error)
+    }
+}
+
+/// A decision made at request-header phase.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Outcome {
+    /// No supported rule denied this request at the request-header phase.
+    Continue,
+    /// A matching `deny` rule stopped processing with this status and rule ID.
+    Deny { status: u16, rule_id: u32 },
+}
+
+/// Condition stored in the immutable executable rule representation.
+#[derive(Debug, Clone)]
+enum RuleCondition {
+    Always,
+    Marker {
+        name: String,
+    },
+    /// Apply a supported byte or numeric operator to the request method.
+    MethodOperator {
+        operator: MethodOperator,
+        parameter: String,
+        negated: bool,
+    },
+    /// Compare the scalar TX collection cardinality using a numeric operator.
+    TxCount {
+        name: String,
+        operator: NumericOperator,
+        parameter: String,
+    },
+    /// Apply a byte or numeric operator to a present TX variable value.
+    TxValue {
+        name: String,
+        operator: MethodOperator,
+        parameter: String,
+        negated: bool,
+    },
+}
+#[derive(Debug, Clone)]
+enum MethodOperator {
+    String(StringOperator),
+    Numeric(NumericOperator),
+    Regex { regex: regex::Regex, negated: bool },
+}
+
+/// Ordered executable action attached to a compiled rule.
+#[derive(Debug, Clone)]
+enum RuleAction {
+    /// Continue to the next action and rule.
+    Pass,
+    /// Stop request processing with the configured status.
+    Deny {
+        status: u16,
+    },
+    /// Apply a compiled TX setvar expression after a rule matches.
+    SetVar {
+        expression: Vec<u8>,
+    },
+    Skip {
+        count: usize,
+    },
+    SkipAfter {
+        marker: String,
+    },
+}
+
+/// One immutable executable rule, retaining metadata and ordered semantics.
+#[derive(Debug, Clone)]
+struct Rule {
+    condition: RuleCondition,
+    actions: Vec<RuleAction>,
+    id: u32,
+    phase: u8,
+    log: bool,
+    message: Option<String>,
+    logdata: Option<String>,
+}
+/// Immutable, shareable compiled ruleset.
+#[derive(Debug, Clone)]
+pub struct RuleSet {
+    enabled: bool,
+    rules: Vec<Rule>,
+}
+impl RuleSet {
+    /// Create an independent transaction borrowing the request.
+    ///
+    /// ```
+    /// use modsec::{Engine, Outcome, Request};
+    /// let rules = Engine.load("SecRuleEngine On\n")?;
+    /// let mut tx = rules.transaction(Request::new("GET"));
+    /// assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    /// # Ok::<(), modsec::LoadError>(())
+    /// ```
+    pub fn transaction<'r>(&self, request: Request<'r>) -> Transaction<'_, 'r> {
+        Transaction {
+            ruleset: self,
+            request,
+            processed: false,
+            processing_failed: false,
+            state: state::TransactionState::default(),
+            messages: Vec::new(),
+        }
+    }
+}
+
+/// Stateless loader for supported SecLang rules.
+///
+/// ```
+/// use modsec::Engine;
+/// let rules = Engine.load("SecRuleEngine On\n")?;
+/// # let _ = rules;
+/// # Ok::<(), modsec::LoadError>(())
+/// ```
+#[derive(Debug, Default, Clone, Copy)]
+pub struct Engine;
+impl Engine {
+    /// Load supported directives; any unknown directive or option is an error.
+    pub fn load(&self, source: &str) -> Result<RuleSet, LoadError> {
+        // Continuations are joined before parsing so every directive follows the
+        // same generated SecLang statement grammar, regardless of physical layout.
+        let source_map = source_map::SourceMap::new(source);
+        let mut statements = Vec::new();
+        for logical in source_map.logical_lines() {
+            let text = logical.text();
+            let line = source_map
+                .position(logical.start_byte())
+                .map_or(1, |position| position.line);
+            if text.trim().is_empty() || text.trim_start().starts_with('#') {
+                continue;
+            }
+            if let Ok(directive) = statement::parse_directive(text) {
+                if directive.name == "SecMarker" {
+                    statements.push(compile::Statement::Marker {
+                        name: directive.body.trim().trim_matches(['"', '\'']).to_owned(),
+                        line,
+                    });
+                    continue;
+                }
+                if directive.name != "SecRuleEngine" { /* Parse rule and action directives below. */
+                } else {
+                    let value = directive
+                        .body
+                        .split('#')
+                        .next()
+                        .unwrap_or("")
+                        .trim()
+                        .to_owned();
+                    statements.push(compile::Statement::Engine { value, line });
+                    continue;
+                }
+            }
+            if let Ok(action) = statement::parse_action(text) {
+                statements.push(compile::Statement::Action {
+                    actions: action.actions.trim_matches('"').to_owned(),
+                    line,
+                });
+                continue;
+            }
+            let parsed = statement::parse(text)
+                .map_err(|_| LoadError::new(line, "invalid or unsupported directive syntax"))?;
+            let operator = parsed.operator;
+            let operator = operator
+                .strip_prefix('"')
+                .and_then(|s| s.strip_suffix('"'))
+                .ok_or_else(|| LoadError::new(line, "invalid operator"))?;
+            let actions = parsed
+                .actions
+                .strip_prefix('"')
+                .and_then(|s| s.strip_suffix('"'))
+                .unwrap_or("");
+            statements.push(compile::Statement::Rule {
+                variable: parsed.targets.to_owned(),
+                operator: operator.to_owned(),
+                actions: actions.to_owned(),
+                line,
+            });
+        }
+
+        let (enabled, rules) = compile::compile(statements)?;
+        Ok(RuleSet { enabled, rules })
+    }
+
+    /// Load a local rule file, expanding `Include` directives in place.
+    /// Include paths are resolved relative to the file containing the directive.
+    pub fn load_file(&self, path: impl AsRef<std::path::Path>) -> Result<RuleSet, SourceError> {
+        let lines = sources::load(path.as_ref())?;
+        let source = lines
+            .iter()
+            .map(|line| line.text.as_str())
+            .collect::<Vec<_>>()
+            .join("\n");
+        self.load(&source).map_err(|error| {
+            let source_line = lines.get(error.line.saturating_sub(1));
+            match source_line {
+                Some(line) => SourceError::RuleAt {
+                    path: line.path.clone(),
+                    source: LoadError::new(line.line, error.message),
+                },
+                None => SourceError::Rule(error),
+            }
+        })
+    }
+}
+
+/// Per-request state; immutable rules are shared, request data remains borrowed.
+///
+/// Use [`RuleSet::transaction`] to construct one; each transaction processes
+/// request headers independently and at most once.
+pub struct Transaction<'s, 'r> {
+    ruleset: &'s RuleSet,
+    request: Request<'r>,
+    processed: bool,
+    processing_failed: bool,
+    /// Mutable TX variables owned by this transaction, never shared by rulesets.
+    state: state::TransactionState,
+    messages: Vec<RuleMessage>,
+}
+/// A rule-associated message recorded by one transaction.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct RuleMessage {
+    /// Identifier of the rule that emitted this record.
+    pub rule_id: u32,
+    /// Optional `msg` action argument.
+    pub message: Option<String>,
+    /// Optional `logdata` action argument.
+    pub logdata: Option<String>,
+}
+impl<'s, 'r> Transaction<'s, 'r> {
+    /// Return the ordered rule-message records produced by this transaction.
+    pub fn messages(&self) -> &[RuleMessage] {
+        &self.messages
+    }
+
+    /// Return the URI bytes borrowed from the request.
+    pub fn request_uri(&self) -> &'r [u8] {
+        self.request.uri()
+    }
+
+    /// Borrow the request method bytes.
+    pub fn method(&self) -> &'r [u8] {
+        self.request.method()
+    }
+
+    /// Borrow the original request-target bytes.
+    pub fn uri(&self) -> &'r [u8] {
+        self.request.uri()
+    }
+
+    /// Borrow request headers in caller order, preserving duplicates.
+    pub fn request_headers(&self) -> &'r [Header<'r>] {
+        self.request.headers()
+    }
+
+    /// Borrow the transaction's request body, if attached.
+    pub fn request_body(&self) -> Option<&'r [u8]> {
+        self.request.request_body()
+    }
+
+    /// Borrow the transaction's response headers, if attached.
+    pub fn response_headers(&self) -> Option<&'r [Header<'r>]> {
+        self.request.response_headers()
+    }
+
+    /// Borrow the transaction's response body, if attached.
+    pub fn response_body(&self) -> Option<&'r [u8]> {
+        self.request.response_body()
+    }
+
+    /// Borrow the request protocol/version bytes, if supplied.
+    pub fn protocol(&self) -> Option<&'r [u8]> {
+        self.request.protocol()
+    }
+
+    /// Response status supplied by the host, if available.
+    pub fn response_status(&self) -> Option<u16> {
+        self.request.response_status()
+    }
+
+    /// Borrow the response protocol/version bytes, if supplied.
+    pub fn response_protocol(&self) -> Option<&'r [u8]> {
+        self.request.response_protocol()
+    }
+
+    /// Read a transaction-local TX value as bytes.
+    ///
+    /// Names may be provided as `TX.name` or `name`, case-insensitively.
+    /// The returned slice is borrowed from this transaction.
+    pub fn tx_get(&self, name: &str) -> Result<Option<&[u8]>, state::StateError> {
+        self.state.get(name)
+    }
+
+    /// Set a transaction-local TX value without converting bytes to UTF-8.
+    pub fn tx_set(&mut self, name: &str, value: &[u8]) -> Result<(), state::StateError> {
+        self.state.set_bytes(name, value)
+    }
+
+    /// Evaluate request-header rules once and return the observable decision.
+    pub fn process_request_headers(&mut self) -> Result<Outcome, TransactionError> {
+        if self.processing_failed {
+            return Err(TransactionError::State(
+                state::StateError::PreviousExecutionFailed,
+            ));
+        }
+        if self.processed {
+            return Ok(Outcome::Continue);
+        }
+        self.processed = true;
+        if !self.ruleset.enabled {
+            return Ok(Outcome::Continue);
+        }
+        let evaluated = evaluate::request_headers(
+            self.ruleset.enabled,
+            &self.ruleset.rules,
+            self.request.method(),
+            &mut self.state,
+        );
+        let (outcome, messages) = match evaluated {
+            Ok(result) => result,
+            Err(error) => {
+                self.processing_failed = true;
+                return Err(error);
+            }
+        };
+        self.messages.extend(messages);
+        Ok(outcome)
+    }
+}

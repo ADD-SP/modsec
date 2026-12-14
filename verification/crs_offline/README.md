@@ -12,6 +12,19 @@ python3 verification/crs_offline/inventory.py /opt/owasp-crs-4.31.0/tests/regres
 
 The inventory tool uses only Python's standard library and does not execute fixture content. It reports every YAML file; it never filters cases based on support, result, or category.
 
+## Local stage adapter
+
+Install the pinned parser from the committed requirements file in the verification environment (not the production engine):
+
+```sh
+python3 -m pip install -r verification/crs_offline/requirements.txt
+python3 -m unittest discover -s verification/crs_offline -p 'test_*.py'
+```
+
+PyYAML 6.0.2 is an established release (published 2024-09-29), MIT licensed; it is used because YAML semantics cannot be faithfully recovered with indentation regexes. The fixture adapter uses `yaml.safe_load`, not constructors for arbitrary Python objects. The dependency is not a Rust/runtime dependency. For reproducible environments install exactly the pin above; retain normal package-manager provenance and hash output in the run record.
+
+`adapter.py` materializes each case and ordered stage with source/test/rule identity, the full decoded FTW `input` mapping and the original `output` predicate mapping. Textual request/response values have UTF-8 byte views; absent fields remain absent, and arbitrary nested values remain available in `input`. `dest_addr` and `port` are inert preserved fixture data, never destinations. `evaluate_log_ids` evaluates only explicit log ID predicates; all other predicates remain preserved and must be evaluated by a caller or reported unsupported. It returns failures and never fabricates successful observations. Errors include source/case/stage context. Fixture byte strings are interpreted according to YAML scalar decoding; the original fixture file should also be retained and hashed for byte-exact provenance.
+
 ## Faithful local playback contract
 
 Each YAML `tests[]` entry is one case, in source order. Its `stages[]` are sequential stages in the same case; preserve all stages, including response inputs. Feed each stage's `input` through the engine's in-process transaction API. Do not use `dest_addr`, `port`, HTTP clients, subprocesses, Docker, live services, or fixture-defined external destinations. Preserve method, URI, protocol version, headers, body/data, and any supplied response fields as bytes/values accepted by the engine API. Missing fields remain absent; do not inject ordinary harness defaults unless the engine contract itself requires them, and then record the distinction.
