@@ -294,9 +294,9 @@ pub(super) fn request_headers(
                 audit_logging: rule.audit_logging,
             });
         }
-        // v3.0.17 executes collection initialization after variable actions in
-        // the same rule. Keep it deferred so a same-rule IP SetVar cannot see
-        // an initcol that has not yet taken effect; later rules see the key.
+        // Keep key selection deferred until this action list completes. A
+        // matched SecRule's IP write uses its pending literal key, but later
+        // rules observe the selected key only after this rule finishes.
         let mut pending_ip_key = None;
         for action in &rule.actions {
             match action {
@@ -308,7 +308,15 @@ pub(super) fn request_headers(
                     removed_rule_ids.push((ids.clone(), ranges.clone()))
                 }
                 RuleAction::SetVar { expression } => {
-                    if let Some(key) = ip_collection_key.as_deref() {
+                    let pending_conditional_key =
+                        if !matches!(rule.condition, RuleCondition::Always) {
+                            pending_ip_key.as_deref()
+                        } else {
+                            None
+                        };
+                    if let Some(key) =
+                        ip_collection_key.as_deref().or(pending_conditional_key)
+                    {
                         if let Some(rest) = expression
                             .get(..7)
                             .filter(|p| p.eq_ignore_ascii_case(b"setvar:"))
