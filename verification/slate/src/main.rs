@@ -20,15 +20,13 @@ struct Adapter {
 }
 
 impl Adapter {
-    fn start(command: &str) -> io::Result<Self> {
-        // Commands are argv-like: executable followed by literal arguments.
-        // Deliberately avoid shell parsing and its associated injection risks.
-        let mut words = command.split_whitespace();
-        let executable = words
-            .next()
-            .ok_or_else(|| io::Error::other("empty adapter command"))?;
+    fn start(command: &[String]) -> io::Result<Self> {
+        // argv is supplied as a JSON array by the CLI; never tokenize or shell-evaluate it.
+        let (executable, args) = command
+            .split_first()
+            .ok_or_else(|| io::Error::other("empty adapter argv"))?;
         let mut child = Command::new(executable)
-            .args(words)
+            .args(args)
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
             .stderr(Stdio::inherit())
@@ -858,12 +856,17 @@ fn minimize_behavior_rules(
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let args: Vec<String> = std::env::args().collect();
     if args.len() < 3 {
-        return Err("usage: slate-diff ACTUAL_COMMAND REFERENCE_COMMAND [EVIDENCE_DIR]".into());
+        return Err("usage: slate-diff ACTUAL_ARGV_JSON REFERENCE_ARGV_JSON [EVIDENCE_DIR]".into());
     }
+    let actual_argv: Vec<String> = serde_json::from_str(&args[1])?;
+    let reference_argv: Vec<String> = serde_json::from_str(&args[2])?;
     let evidence = args.get(3).map(String::as_str).unwrap_or("slate-evidence");
+    if std::path::Path::new(evidence).exists() && std::fs::read_dir(evidence)?.next().is_some() {
+        return Err(format!("evidence directory is not empty: {evidence}").into());
+    }
     std::fs::create_dir_all(evidence)?;
-    let mut actual = Adapter::start(&args[1])?;
-    let mut reference = Adapter::start(&args[2])?;
+    let mut actual = Adapter::start(&actual_argv)?;
+    let mut reference = Adapter::start(&reference_argv)?;
     let mut failed = false;
     for (index, line) in io::stdin().lock().lines().enumerate() {
         let line = line?;
@@ -1589,8 +1592,8 @@ mod tests {
     #[test]
     fn transaction_minimizer_never_erases_last_transaction() {
         let case = decode_case(r#"{"v":1,"id":"x","rules":"","transactions":[{},{}]}"#).unwrap();
-        let mut a = Adapter::start("/bin/cat").unwrap();
-        let mut r = Adapter::start("/bin/cat").unwrap();
+        let mut a = Adapter::start(&["/bin/cat".to_owned()]).unwrap();
+        let mut r = Adapter::start(&["/bin/cat".to_owned()]).unwrap();
         // Different output that is independent of the supplied stream used
         // to trigger a false zero-transaction reduction in earlier versions.
         let reduced = minimize_transactions(&case, "/", &mut a, &mut r);

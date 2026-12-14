@@ -43,8 +43,8 @@ fn run_cli(input: &Value, fail_worker: bool) -> (Value, Value) {
     }
     let evidence = dir.join("evidence");
     let mut child = Command::new(std::env::var("CARGO_BIN_EXE_slate-diff").unwrap())
-        .arg(&a)
-        .arg(&r)
+        .arg(serde_json::to_string(&[a.to_string_lossy().into_owned()]).unwrap())
+        .arg(serde_json::to_string(&[r.to_string_lossy().into_owned()]).unwrap())
         .arg(&evidence)
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
@@ -141,8 +141,8 @@ for line in sys.stdin:
     let evidence_dir = dir.join("evidence");
     let input = json!({"v":1,"id":"reject","rules":"NOISE-KEEP-TAIL","transactions":[]});
     let mut child = Command::new(std::env::var("CARGO_BIN_EXE_slate-diff").unwrap())
-        .arg(&a)
-        .arg(&r)
+        .arg(serde_json::to_string(&[a.to_string_lossy().into_owned()]).unwrap())
+        .arg(serde_json::to_string(&[r.to_string_lossy().into_owned()]).unwrap())
         .arg(&evidence_dir)
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
