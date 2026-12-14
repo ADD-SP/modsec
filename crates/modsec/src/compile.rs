@@ -185,6 +185,12 @@ pub(super) fn compile(
                         negated,
                     },
                     "@streq" => MethodOperator::String(StringOperator::Streq),
+                    "@validateByteRange" => MethodOperator::ValidateByteRange(
+                        crate::validation::ByteRange::parse(parameter.as_bytes())
+                            .map_err(|e| LoadError::with_byte_range(line, e))?,
+                    ),
+                    "@validateUrlEncoding" => MethodOperator::ValidateUrlEncoding,
+                    "@validateUtf8Encoding" => MethodOperator::ValidateUtf8Encoding,
                     "@contains" => MethodOperator::String(StringOperator::Contains),
                     "@beginsWith" => MethodOperator::String(StringOperator::BeginsWith),
                     "@endsWith" => MethodOperator::String(StringOperator::EndsWith),

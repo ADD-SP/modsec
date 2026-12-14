@@ -46,6 +46,13 @@ pub(super) fn request_headers(
                 let matched = match operator {
                     MethodOperator::String(op) => op.evaluate(method, parameter.as_bytes()),
                     MethodOperator::Numeric(op) => op.evaluate(method, parameter.as_bytes()),
+                    MethodOperator::ValidateByteRange(range) => range.matches(method),
+                    MethodOperator::ValidateUrlEncoding => {
+                        crate::validation::invalid_url_encoding(method)
+                    }
+                    MethodOperator::ValidateUtf8Encoding => {
+                        crate::validation::invalid_utf8_encoding(method)
+                    }
                     MethodOperator::Regex { regex, negated } => {
                         crate::operators::negate(regex.is_match(method)?, *negated)
                     }
@@ -65,13 +72,19 @@ pub(super) fn request_headers(
                 let value = state.get_bytes(name)?;
                 let rhs = state.expand_bytes(parameter.as_bytes())?;
                 match value {
-                    // An absent target is not a value that can satisfy even a
-                    // negated operator. Keep it distinct from present-empty.
+                    // An absent target cannot satisfy a negated operator.
                     None => false,
                     Some(value) => {
                         let matched = match operator {
                             MethodOperator::String(op) => op.evaluate(value, &rhs),
                             MethodOperator::Numeric(op) => op.evaluate(value, &rhs),
+                            MethodOperator::ValidateByteRange(range) => range.matches(value),
+                            MethodOperator::ValidateUrlEncoding => {
+                                crate::validation::invalid_url_encoding(value)
+                            }
+                            MethodOperator::ValidateUtf8Encoding => {
+                                crate::validation::invalid_utf8_encoding(value)
+                            }
                             MethodOperator::Regex { regex, .. } => regex.is_match(value)?,
                         };
                         crate::operators::negate(matched, *negated)
@@ -91,6 +104,13 @@ pub(super) fn request_headers(
                         let current = match operator {
                             MethodOperator::String(op) => op.evaluate(value, &rhs),
                             MethodOperator::Numeric(op) => op.evaluate(value, &rhs),
+                            MethodOperator::ValidateByteRange(range) => range.matches(value),
+                            MethodOperator::ValidateUrlEncoding => {
+                                crate::validation::invalid_url_encoding(value)
+                            }
+                            MethodOperator::ValidateUtf8Encoding => {
+                                crate::validation::invalid_utf8_encoding(value)
+                            }
                             MethodOperator::Regex { regex, .. } => regex.is_match(value)?,
                         };
                         matched |= current;
