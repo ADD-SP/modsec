@@ -1,5 +1,6 @@
 """Offline regression checks for the public-API fixture adapter."""
 import json
+import base64
 import os
 import pathlib
 import subprocess
@@ -142,28 +143,27 @@ class NativeMessageTests(unittest.TestCase):
                 result = subprocess.run(["python3", str(SCRIPT), f.name, "0"],
                                         text=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
             self.assertEqual(result.returncode, 0, result.stderr)
-            return json.loads(result.stdout)["server_log"]
+            return base64.b64decode(json.loads(result.stdout)["server_log_raw_base64"])
 
         first = observe("/logged")
         # Two expected native callback records must be present, in order, and
         # separated by the newline appended by the native callback.
-        self.assertEqual(first.count("first marker"), 1)
-        self.assertEqual(first.count("second marker"), 1)
-        self.assertLess(first.index("first marker"), first.index("second marker"))
-        self.assertIn("\n", first[first.index("first marker"):first.index("second marker")])
+        self.assertEqual(first.count(b"first marker"), 1)
+        self.assertEqual(first.count(b"second marker"), 1)
+        self.assertLess(first.index(b"first marker"), first.index(b"second marker"))
+        self.assertIn(b"\n", first[first.index(b"first marker"):first.index(b"second marker")])
         # A distinct transaction with no matching rule must not inherit either
         # prior callback record (or a stale callback context).
-        self.assertEqual(observe("/quiet"), "")
+        self.assertEqual(observe("/quiet"), b"")
 
 
 @unittest.skipUnless(FIXTURE.exists(), "official local fixture corpus is unavailable")
 class RunnerTests(unittest.TestCase):
-    def test_server_log_callback_regex_known_answers(self):
+    def test_server_log_regex_is_retained_as_missing_evidence(self):
         record = {"title": "benign server log regex KAT", "rules": ["SecRuleEngine On",
                   'SecRule REQUEST_URI "@streq /" "id:987657,phase:1,pass,log,msg:\'benign marker\'"'],
                   "request": {"method": "GET", "uri": "/", "headers": {}}}
-        for expression, status in (("benign marker", "observed"), ("never present", "failure"),
-                                   ("", "observed")):
+        for expression in ("benign marker", "never present", ""):
             record["expected"] = {"error_log": expression}
             with tempfile.TemporaryDirectory() as directory:
                 root = pathlib.Path(directory)
@@ -172,21 +172,21 @@ class RunnerTests(unittest.TestCase):
                                         text=True, capture_output=True)
             self.assertEqual(result.returncode, 0, result.stderr)
             row = json.loads(result.stdout.splitlines()[0])
-            self.assertEqual(row["status"], status)
-            self.assertTrue(row["observation"]["server_log"])
-            self.assertEqual(row["assertions"]["error_log"]["assertion"],
-                             "mismatch" if status == "failure" else "matched")
+            self.assertEqual(row["status"], "observed")
+            raw = base64.b64decode(row["observation"]["server_log_raw_base64"])
+            self.assertIn(b"benign marker", raw)
+            self.assertEqual(row["expected_assertions"]["error_log"]["assertion"],
+                             "unavailable_evidence")
             summary = json.loads(result.stdout.splitlines()[-1])["summary"]
             self.assertEqual((summary["cases"], summary["observed"], summary["failures"],
-                              summary["unhandled"]), (1, int(status == "observed"),
-                                                       int(status == "failure"), 0))
+                              summary["unhandled"]), (1, 1, 0, 0))
             self.assertEqual(sum(summary["categories"].values()), summary["cases"])
 
     def test_redirect_url_missing_stage_evidence_is_not_negative(self):
         self.assertEqual(compare_redirect_url("https://example.invalid/", None),
                          {"expected": "https://example.invalid/", "assertion": "unavailable_evidence"})
 
-    def test_debug_log_assertion_uses_native_debug_channel(self):
+    def test_debug_log_assertion_is_missing_but_raw_debug_bytes_retained(self):
         record = {"title": "benign non-HTTP evidence assertion",
                   "rules": ["SecRuleEngine On", 'SecRule REQUEST_URI "@streq /" "id:987654,phase:1,pass"'],
                   "request": {"method": "GET", "uri": "/", "headers": {}},
@@ -202,13 +202,14 @@ class RunnerTests(unittest.TestCase):
         rows = [json.loads(line) for line in result.stdout.splitlines()]
         observed = rows[0]
         self.assertEqual(observed["status"], "observed")
-        self.assertIn("Executing operator", observed["observation"]["debug_log"])
-        self.assertEqual(observed["assertions"]["debug_log"]["assertion"], "matched")
+        debug_bytes = base64.b64decode(observed["observation"]["debug_log_raw_base64"])
+        self.assertIn(b"Executing operator", debug_bytes)
+        self.assertEqual(observed["expected_assertions"]["debug_log"]["assertion"], "unavailable_evidence")
         self.assertEqual(observed["assertions"]["redirect_url"],
                          {"expected": "", "actual": "", "assertion": "matched"})
         self.assertEqual(rows[-1]["summary"]["observed"], 1)
 
-    def test_debug_log_negative_regex_is_a_real_mismatch(self):
+    def test_debug_log_negative_regex_remains_missing_evidence(self):
         record = {"title": "debug log negative KAT", "rules": ["SecRuleEngine On",
                   'SecRule REQUEST_URI "@streq /" "id:987653,phase:1,pass"'],
                   "request": {"method": "GET", "uri": "/", "headers": {}},
@@ -216,8 +217,8 @@ class RunnerTests(unittest.TestCase):
         result = self.run_batch_record(record)
         self.assertEqual(result.returncode, 0, result.stderr)
         rows = [json.loads(line) for line in result.stdout.splitlines()]
-        self.assertEqual(rows[0]["status"], "failure")
-        self.assertEqual(rows[0]["assertions"]["debug_log"]["assertion"], "mismatch")
+        self.assertEqual(rows[0]["status"], "observed")
+        self.assertEqual(rows[0]["expected_assertions"]["debug_log"]["assertion"], "unavailable_evidence")
 
     def test_redirect_url_positive_and_negative_known_answers(self):
         base = {"title": "benign redirect URL predicate", "rules": ["SecRuleEngine On",

@@ -79,22 +79,11 @@ def main():
                     assertions = {}
                     for key in ("debug_log", "error_log", "audit_log"):
                         if key in expected:
-                            # Keep debug output distinct from server/error log evidence.
-                            observed_field = ("server_log" if key == "error_log" else key)
-                            if observed_field in observation:
-                                try:
-                                    matched = re.search(expected[key], observation[observed_field]) is not None
-                                except (TypeError, re.error) as error:
-                                    unavailable[key] = {"expected": expected[key], "assertion": "unvalidated",
-                                                        "error": str(error)}
-                                else:
-                                    assertions[key] = {"expected": expected[key], "assertion":
-                                                       "matched" if matched else "mismatch"}
-                                    if not matched:
-                                        item.update({"status": "failure", "category": f"{key}_assertion_mismatch"})
-                            else:
-                                unavailable[key] = {"expected": expected[key],
-                                                    "assertion": "unavailable_evidence"}
+                            # Logs are retained as raw base64 bytes. Do not make
+                            # a compatibility assertion using lossy text decoding.
+                            unavailable[key] = {"expected": expected[key],
+                                                "assertion": "unavailable_evidence",
+                                                "reason": "raw log bytes retained; byte-safe predicate not implemented"}
                     if "redirect_url" in expected:
                         # Upstream checks the URL attached to the transaction's
                         # disruptive intervention. Empty URL is observed negative

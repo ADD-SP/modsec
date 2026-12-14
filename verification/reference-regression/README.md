@@ -81,9 +81,9 @@ load rejections, 11 HTTP assertion mismatches), and 0 unhandled. These are
 replay categories, not pass claims; observations beyond HTTP status remain
 missing. A disruptive-rule control confirms that the server-log callback
 produces no message for the deny rule, while the public transaction channel
-reports its HTTP 418 intervention. The runner defaults to the upstream plain-
-text server-log callback and retains its text separately from RuleMessage
-records. Set `MODSEC_REFERENCE_LOG_MODE=rule_message` to exercise that separate
-mode. `expected.error_log` is checked as a regex search over captured callback
-text; debug and audit log assertions remain unavailable. Synthetic tests cover
-matching, nonmatching, and empty regex expectations.
+reports its HTTP 418 intervention. The runner defaults to the upstream server-log callback and retains exact log
+bytes in base64 fields (`server_log_raw_base64`, `debug_log_raw_base64`), distinct
+from structured RuleMessage records. Set `MODSEC_REFERENCE_LOG_MODE=rule_message`
+to exercise that mode. Expected error/debug/audit log predicates are classified as
+`unavailable_evidence`; no lossy text decoding feeds assertions. Synthetic tests
+verify raw-byte retention and preserve missing-evidence status.
