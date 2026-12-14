@@ -2,7 +2,7 @@ use modsec::{AuditLogPart, Engine, Header, Outcome, Request};
 
 #[test]
 fn audit_parts_select_ordered_host_visible_facts_only_when_audit_enabled() {
-    let rules = Engine.load("SecRuleEngine On\nSecAuditEngine On\nSecAuditLogParts BFI\nSecAction \"id:991,phase:1,auditlog,msg:'red apple',pass\"\n").unwrap();
+    let rules = Engine.load("SecRuleEngine On\nSecAuditEngine On\nSecAuditLogParts BFH\nSecAction \"id:991,phase:1,auditlog,msg:'red apple',pass\"\n").unwrap();
     let req_headers = [Header {
         name: b"Host",
         value: b"fruit.test",
@@ -25,7 +25,7 @@ fn audit_parts_select_ordered_host_visible_facts_only_when_audit_enabled() {
                 AuditLogPart::A,
                 AuditLogPart::B,
                 AuditLogPart::F,
-                AuditLogPart::I,
+                AuditLogPart::H,
                 AuditLogPart::Z
             ]
         );
@@ -102,9 +102,9 @@ fn audit_parts_reject_unknown_and_empty_values_and_distinguish_default_from_reco
 #[test]
 fn repeated_audit_parts_replace_selection_and_missing_facts_stay_empty() {
     // Directives are last-one-wins (not an accumulating union), as with the
-    // other scalar configuration settings. Keep only I from the second line.
+    // other scalar configuration settings. Keep only H from the second line.
     let rules = Engine
-        .load("SecRuleEngine On\nSecAuditEngine On\nSecAuditLogParts BF\nSecAuditLogParts I\n")
+        .load("SecRuleEngine On\nSecAuditEngine On\nSecAuditLogParts BF\nSecAuditLogParts H\n")
         .unwrap();
     for _ in 0..2 {
         let mut tx = rules.transaction(Request::new("GET"));
@@ -116,7 +116,7 @@ fn repeated_audit_parts_replace_selection_and_missing_facts_stay_empty() {
                 .iter()
                 .map(|section| section.part)
                 .collect::<Vec<_>>(),
-            [AuditLogPart::A, AuditLogPart::I, AuditLogPart::Z]
+            [AuditLogPart::A, AuditLogPart::H, AuditLogPart::Z]
         );
         assert_eq!(sections[1].messages, Some(&[][..]));
         assert!(sections[1].request_headers.is_none());

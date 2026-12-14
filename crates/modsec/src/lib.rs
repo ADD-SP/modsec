@@ -978,7 +978,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
 
     /// Return the selected audit section view after logging processing.
     /// Parts A and Z are mandatory. Only B (request headers), F (response
-    /// headers), and I (rule messages) currently expose facts; other selected
+    /// headers), and H (matched-rule messages) currently expose facts; other selected
     /// parts remain present with empty payloads. No audit sink is written.
     pub fn audit_sections(&self) -> Option<Vec<AuditLogSection<'_>>> {
         if self.audit_decision != Some(true) {
@@ -1015,7 +1015,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
                     response_headers: (part == AuditLogPart::F)
                         .then(|| self.request.response_headers())
                         .flatten(),
-                    messages: (part == AuditLogPart::I).then_some(self.messages()),
+                    messages: (part == AuditLogPart::H).then_some(self.messages()),
                 })
                 .collect(),
         )
