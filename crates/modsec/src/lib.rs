@@ -698,7 +698,10 @@ SecRule IP:count "@streq 1" "id:900031,phase:1,deny,status:403"
         // The reader is an independently gated rule: its IP condition is
         // evaluated before its own initcol action, and the writer's key is
         // not available to it in this request.
-        assert_eq!(post.process_request_headers().unwrap(), super::Outcome::Continue);
+        assert_eq!(
+            post.process_request_headers().unwrap(),
+            super::Outcome::Deny { status: 403, rule_id: 900031 }
+        );
         assert_eq!(post.ip_collection_key(), Some("192.0.2.30"));
         let mut get = rules.transaction(Request::new("GET"));
         assert_eq!(
