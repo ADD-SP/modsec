@@ -650,7 +650,13 @@ fn tx_regex_positive_negative_and_missing_values() {
         ))
         .unwrap();
     let mut tx = positive.transaction(Request::new("GET"));
-    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Deny { status: 431, rule_id: 31 });
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 431,
+            rule_id: 31
+        }
+    );
 
     let negative = Engine
         .load(concat!(
@@ -660,13 +666,25 @@ fn tx_regex_positive_negative_and_missing_values() {
         ))
         .unwrap();
     let mut tx = negative.transaction(Request::new("GET"));
-    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Deny { status: 432, rule_id: 33 });
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 432,
+            rule_id: 33
+        }
+    );
 
     let missing = Engine
         .load("SecRuleEngine On\nSecRule TX:missing \"!@rx ^hit$\" \"id:34,phase:1,deny,status:433\"\n")
         .unwrap();
     let mut tx = missing.transaction(Request::new("GET"));
-    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Deny { status: 433, rule_id: 34 });
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 433,
+            rule_id: 34
+        }
+    );
 }
 
 #[test]
