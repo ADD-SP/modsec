@@ -29,6 +29,14 @@ pub(super) enum Statement {
     },
 }
 
+/// Parse the control token's tag using the v3.0.17 scanner's REMOVE_RULE_BY alphabet.
+fn ctl_remove_tag(control: &str) -> Option<&str> {
+    let (name, tag) = control.split_once('=')?;
+    let allowed = |byte: u8| byte.is_ascii_alphanumeric() || b"_-.*/:;$@=()[]'".contains(&byte);
+    (name.eq_ignore_ascii_case("ruleRemoveByTag") && !tag.is_empty() && tag.bytes().all(allowed))
+        .then_some(tag)
+}
+
 /// Validate parsed statements and compile their supported semantics.
 pub(super) fn compile(
     statements: impl IntoIterator<Item = Statement>,
@@ -96,13 +104,7 @@ pub(super) fn compile(
                         let Some(control) = argument else {
                             return Err(LoadError::new(line, "malformed ctl action"));
                         };
-                        let Some(tag) = control
-                            .split_once('=')
-                            .filter(|(name, value)| {
-                                name.eq_ignore_ascii_case("ruleRemoveByTag") && !value.is_empty()
-                            })
-                            .map(|(_, value)| value)
-                        else {
+                        let Some(tag) = ctl_remove_tag(control) else {
                             return Err(LoadError::new(
                                 line,
                                 "unsupported or malformed ctl action",
@@ -296,13 +298,7 @@ pub(super) fn compile(
                         let Some(control) = value else {
                             return Err(LoadError::new(line, "malformed ctl action"));
                         };
-                        let Some(tag) = control
-                            .split_once('=')
-                            .filter(|(name, value)| {
-                                name.eq_ignore_ascii_case("ruleRemoveByTag") && !value.is_empty()
-                            })
-                            .map(|(_, value)| value)
-                        else {
+                        let Some(tag) = ctl_remove_tag(control) else {
                             return Err(LoadError::new(
                                 line,
                                 "unsupported or malformed ctl action",

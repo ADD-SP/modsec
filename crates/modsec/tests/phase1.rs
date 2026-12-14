@@ -805,6 +805,7 @@ fn ctl_rule_remove_by_tag_rejects_malformed_and_unimplemented_controls() {
         "ctl",
         "ctl:ruleRemoveByTag",
         "ctl:ruleRemoveByTag=",
+        "ctl:ruleRemoveByTag=bad?tag",
         "ctl:ruleRemoveById=7002",
     ] {
         let source = format!("SecRuleEngine On\nSecAction \"id:7001,phase:1,pass,{action}\"\n");
