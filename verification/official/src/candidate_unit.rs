@@ -69,7 +69,7 @@ fn run(row: &Value) -> Value {
                     let capture_supported = matches!(list, Lists::Pm(_));
                     (Some(matched), capture, Vec::<String>::new(), capture_supported)
                 }
-                Ok(None) if [b"verifyCC".as_slice(), b"verifySSN", b"verifyCPF"].iter().any(|n| name.eq_ignore_ascii_case(n)) => {
+                Ok(None) if [b"verifyCC".as_slice(), b"verifySSN", b"verifyCPF", b"verifySVNR"].iter().any(|n| name.eq_ignore_ascii_case(n)) => {
                     match identity::evaluate(name, param, &bytes) {
                         Ok(result) => (Some(result.matched), result.capture, Vec::<String>::new(), true),
                         Err(error) => (None, None, vec![error.to_string()], false),
@@ -197,6 +197,26 @@ mod tests {
             "input":{"bytes":[97]},"invoke":true}));
         assert_eq!(no_capture["ret"], true);
         assert!(no_capture.get("output").is_none());
+    }
+
+    #[test]
+    fn official_regex_aliases_and_global_flag_are_exercised() {
+        let rx = run(&json!({"mode":"operator","name":"@rx","param":"a",
+            "input":{"bytes":[97,120,97]},"capture":1,"invoke":true}));
+        let global = run(&json!({"mode":"operator","name":"@rxGlobal","param":"a",
+            "input":{"bytes":[97,120,97]},"capture":1,"invoke":true}));
+        assert_eq!(rx["ret"], true);
+        assert_eq!(global["ret"], true);
+        assert_eq!(rx["output"], json!([97]));
+        assert_eq!(global["output"], json!([97]));
+    }
+
+    #[test]
+    fn invokes_svnr_identity_operator_through_public_api() {
+        let result = run(&json!({"mode":"operator","name":"verifySVNR","param":"\\d+",
+            "input":{"bytes":b"12345678901".to_vec()},"invoke":true}));
+        assert_eq!(result["status"], "observed");
+        assert_eq!(result["ret"], true);
     }
 
     #[test]
