@@ -431,6 +431,16 @@ fn parse_case(doc: &Value, path: &str, test: &Value) -> Value {
     }
     json!({"case_id":format!("{}#{}",path,test.get("test_id").unwrap_or(&json!("?"))),"file":path,"raw_test":test,"transactions":txs,"assertions":expects,"rule_id":doc.get("rule_id").cloned()})
 }
+fn auxiliary_metadata(case_id: &Value, test: &Value) -> Vec<Value> {
+    test.get("stages").and_then(Value::as_array).map(|stages| stages.iter().enumerate().map(|(index, stage)| {
+        let input = stage.get("input").unwrap_or(&Value::Null);
+        let decoded = input.get("encoded_request").and_then(Value::as_str)
+            .and_then(|s| base64::engine::general_purpose::STANDARD.decode(s.replace(['\n', '\r'], "").as_bytes()).ok());
+        json!({"stage_id":format!("{}#{}:input", case_id.as_str().unwrap_or("?"), index), "source_fields":input,
+            "decoded_encoded_request_base64":decoded.map(|b| base64::engine::general_purpose::STANDARD.encode(b)),
+            "mapping":{"target":"v1 T","wire_octets":"unchanged in parsed byte fields","provenance":"adapter mapping; FTW host semantics unverified"}})
+    }).collect()).unwrap_or_default()
+}
 fn convert(root: &str, crs: &str) -> Result<(), String> {
     let mut paths = vec![];
     fn walk(p: &std::path::Path, out: &mut Vec<std::path::PathBuf>) -> io::Result<()> {
@@ -483,12 +493,20 @@ fn convert(root: &str, crs: &str) -> Result<(), String> {
                 continue;
             };
             for test in tests {
-                let case = parse_case(&doc, &rel, test);
+                let mut case = parse_case(&doc, &rel, test);
+                // Keep metadata that the v1 transaction schema cannot express
+                // outside the transport projection. The raw YAML below remains
+                // the byte-for-byte source of truth.
+                let auxiliary = auxiliary_metadata(&case["case_id"], test);
+                case["auxiliary_metadata"] = json!(auxiliary);
                 println!(
                     "{}",
                     json!({"v":1,"id":case["case_id"],"rules":rules,"transactions":case["transactions"],"probes":[]})
                 );
-                eprintln!("MANIFEST {}", json!({"v":1,"case":case,"raw_yaml":text}));
+                eprintln!(
+                    "MANIFEST {}",
+                    json!({"v":1,"case":case,"auxiliary_metadata":auxiliary,"raw_yaml":text})
+                );
             }
         }
         if docs == 0 {
@@ -1229,6 +1247,28 @@ mod tests {
         assert_eq!(
             parse_case(&json!({}), "x.yaml", &test)["assertions"][0]["projection_status"],
             "representable"
+        );
+    }
+    #[test]
+    fn auxiliary_sidecar_preserves_raw_metadata_and_decoded_wire_octets() {
+        use base64::Engine as _;
+        let wire = b"GET /wire HTTP/1.1\r\nX-A: \xff\r\n\r\n";
+        let encoded = base64::engine::general_purpose::STANDARD.encode(wire);
+        let test = json!({"stages":[{"input":{"encoded_request":encoded,"uri":"/metadata","version":"HTTP/0.9"}}]});
+        let sidecar = auxiliary_metadata(&json!("case-9"), &test);
+        assert_eq!(sidecar[0]["stage_id"], "case-9#0:input");
+        assert_eq!(sidecar[0]["source_fields"]["uri"], "/metadata");
+        assert_eq!(sidecar[0]["source_fields"]["version"], "HTTP/0.9");
+        assert_eq!(
+            sidecar[0]["decoded_encoded_request_base64"],
+            base64::engine::general_purpose::STANDARD.encode(wire)
+        );
+        assert_eq!(sidecar[0]["mapping"]["target"], "v1 T");
+        assert!(
+            sidecar[0]["mapping"]["provenance"]
+                .as_str()
+                .unwrap()
+                .contains("unverified")
         );
     }
     #[test]
