@@ -27,6 +27,8 @@ mod transformations;
 use std::{error::Error, fmt};
 pub use transformations::{Transformation, apply_transformations};
 
+mod sources;
+pub use sources::SourceError;
 mod fields;
 pub use fields::{
     Argument, ArgumentBytes, ArgumentView, FormError, FormLimits, Header, OwnedArgument, Request,
@@ -37,6 +39,7 @@ mod compile;
 mod evaluate;
 pub mod lexer;
 pub mod operators;
+pub mod regex;
 pub mod source_map;
 pub mod state;
 pub mod statement;
@@ -48,8 +51,10 @@ peg::parser! {
         rule word() -> &'src str = [l if l.token == lexer::Token::Word] { l.text }
         rule number() -> &'src str = [l if l.token == lexer::Token::Number] { l.text }
         rule quoted() -> &'src str = [l if l.token == lexer::Token::Quoted] { l.text }
+        rule path() -> &'src str = [l if l.token == lexer::Token::Path] { l.text }
         rule eol() = is(lexer::Token::Newline)*
         pub rule engine() = is(lexer::Token::SecRuleEngine) is(lexer::Token::Word) eol()
+        pub rule include_line() -> &'src str = is(lexer::Token::Include) p:(quoted() / path() / word()) eol() { p }
         pub rule action_line() -> &'src str = is(lexer::Token::SecAction) a:quoted() eol() { a }
         pub rule rule_line() -> (&'src str, &'src str, &'src str) =
             is(lexer::Token::SecRule) v:word() op:quoted() actions:quoted() eol() { (v, op, actions) }
@@ -80,6 +85,41 @@ impl fmt::Display for LoadError {
     }
 }
 impl Error for LoadError {}
+
+/// A transaction execution failure, preserving its typed underlying cause.
+#[derive(Debug)]
+pub enum TransactionError {
+    /// A transaction-state expression or lookup failed.
+    State(state::StateError),
+    /// A compiled regular expression failed during matching.
+    Regex(regex::RegexError),
+}
+impl fmt::Display for TransactionError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::State(error) => error.fmt(f),
+            Self::Regex(error) => error.fmt(f),
+        }
+    }
+}
+impl Error for TransactionError {
+    fn source(&self) -> Option<&(dyn Error + 'static)> {
+        match self {
+            Self::State(error) => Some(error),
+            Self::Regex(error) => Some(error),
+        }
+    }
+}
+impl From<state::StateError> for TransactionError {
+    fn from(error: state::StateError) -> Self {
+        Self::State(error)
+    }
+}
+impl From<regex::RegexError> for TransactionError {
+    fn from(error: regex::RegexError) -> Self {
+        Self::Regex(error)
+    }
+}
 
 /// A decision made at request-header phase.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -117,10 +157,11 @@ enum RuleCondition {
         negated: bool,
     },
 }
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone)]
 enum MethodOperator {
     String(StringOperator),
     Numeric(NumericOperator),
+    Regex { regex: regex::Regex, negated: bool },
 }
 
 /// Ordered executable action attached to a compiled rule.
@@ -260,6 +301,27 @@ impl Engine {
         let (enabled, rules) = compile::compile(statements)?;
         Ok(RuleSet { enabled, rules })
     }
+
+    /// Load a local rule file, expanding `Include` directives in place.
+    /// Include paths are resolved relative to the file containing the directive.
+    pub fn load_file(&self, path: impl AsRef<std::path::Path>) -> Result<RuleSet, SourceError> {
+        let lines = sources::load(path.as_ref())?;
+        let source = lines
+            .iter()
+            .map(|line| line.text.as_str())
+            .collect::<Vec<_>>()
+            .join("\n");
+        self.load(&source).map_err(|error| {
+            let source_line = lines.get(error.line.saturating_sub(1));
+            match source_line {
+                Some(line) => SourceError::RuleAt {
+                    path: line.path.clone(),
+                    source: LoadError::new(line.line, error.message),
+                },
+                None => SourceError::Rule(error),
+            }
+        })
+    }
 }
 
 /// Per-request state; immutable rules are shared, request data remains borrowed.
@@ -341,6 +403,27 @@ impl<'s, 'r> Transaction<'s, 'r> {
         self.request.response_protocol()
     }
 
+    /// Borrow the host-supplied client address, if available.
+    pub fn remote_addr(&self) -> Option<&'r [u8]> {
+        self.request.remote_addr()
+    }
+    /// Borrow the host-supplied client port, if available.
+    pub fn remote_port(&self) -> Option<&'r [u8]> {
+        self.request.remote_port()
+    }
+    /// Borrow the host-supplied server address, if available.
+    pub fn server_addr(&self) -> Option<&'r [u8]> {
+        self.request.server_addr()
+    }
+    /// Borrow the host-supplied server port, if available.
+    pub fn server_port(&self) -> Option<&'r [u8]> {
+        self.request.server_port()
+    }
+    /// Borrow the host-supplied per-transaction identity, if available.
+    pub fn unique_id(&self) -> Option<&'r [u8]> {
+        self.request.unique_id()
+    }
+
     /// Read a transaction-local TX value as bytes.
     ///
     /// Names may be provided as `TX.name` or `name`, case-insensitively.
@@ -355,9 +438,11 @@ impl<'s, 'r> Transaction<'s, 'r> {
     }
 
     /// Evaluate request-header rules once and return the observable decision.
-    pub fn process_request_headers(&mut self) -> Result<Outcome, state::StateError> {
+    pub fn process_request_headers(&mut self) -> Result<Outcome, TransactionError> {
         if self.processing_failed {
-            return Err(state::StateError::PreviousExecutionFailed);
+            return Err(TransactionError::State(
+                state::StateError::PreviousExecutionFailed,
+            ));
         }
         if self.processed {
             return Ok(Outcome::Continue);

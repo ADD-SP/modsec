@@ -1,0 +1,11 @@
+# 原生参考值运行器
+
+此适配器直接调用未修改的 ModSecurity 3.0.17 安装库，不调用本仓库的 Rust 实现，也不接收期望值字段。输入使用十六进制字节字段，输出为原生库计算的实际值和匹配结果。
+
+原生操作符工厂使用不带规则语法 `@` 前缀的名称：应为 `rx`，而不是 `@rx`。未知名称返回 `ERROR` 行，不会终止后续输入。运行 `python3 verification/unit-inventory/run_reference.py` 会检查转换、contains、rx 匹配与不匹配、无效 `@rx` 以及控制字节往返。期望值仅用于断言，绝不会替代运行器输出。
+
+回放器记录实际计算值，并分别比较操作符 `ret` 与实际 verdict、转换函数 `output` 与实际转换字节。原生调用器建立与上游相同类型的 context 和 transaction；操作符用 fixture 的 capture action 构造 `RuleWithActions`、`RuleMessage`，求值并读取 TX:0。但正向 capture 已知答案尚未确立：当前 `rx/(foo)(bar)/foobar` 探测返回 `MATCH`，读取结果却是未修改输入，而非已确认的 capture。因此 capture fixture 标记为 `unsupported-capture`，绝不算通过；本切片的 capture 保持不支持/未验证。官方 `make check` 与本适配器的实际值及比较结果是不同的 verdict。
+
+官方回归测试可在 `/opt/modsecurity-3.0.17` 运行 `make check`。fixture 清单用 `python3 verification/unit-inventory/extract.py` 查看。仅使用本地合成输入，不向网络发送流量；适配器不修改或插桩官方安装。
+
+当前固定 v3.0.17 fixture 全量回放执行 4,336 条：4,261 条比较通过，75 条尚未验证为兼容。其中 65 条转换用例因 Python JSON 期望字符串未按上游 harness 的转义语义解码而比较不同，标记为 `unresolved-not-validated`，不宣称为引擎差异。另有 10 条操作符用例与 fixture 期望不符（`pmFromFile` 五条、`validateByteRange` 一条、`validateUtf8Encoding` 四条），明确保留为失败待调查。JSONL 输出逐条保存 fixture、期望字段和实际结果；运行脚本并捕获 stdout 可复现。这不是官方 `make check`。
