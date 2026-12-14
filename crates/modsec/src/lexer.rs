@@ -23,8 +23,11 @@ pub enum Token {
     #[regex(r#""([^"\\]|\\.)*""#)]
     Quoted,
     /// An identifier-like word accepted by the current lexer.
-    #[regex(r"[A-Za-z_][A-Za-z0-9_./?*-]*")]
+    #[regex(r"[A-Za-z_][A-Za-z0-9_./?*-]*", priority = 2)]
     Word,
+    /// A local include path (including punctuation or digits at its start).
+    #[regex(r"[./0-9][A-Za-z0-9_./?*-]*", priority = 3)]
+    Path,
     /// A run of decimal digits.
     #[regex(r"[0-9]+")]
     Number,

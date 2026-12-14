@@ -242,6 +242,35 @@ mod tests {
     }
 
     #[test]
+    fn public_load_file_executes_relative_absolute_and_digit_paths() {
+        let dir = directory();
+        fs::create_dir_all(dir.join("sub")).unwrap();
+        fs::write(dir.join("rules.conf"), "SecRuleEngine On\nInclude ./sub/child.conf\n").unwrap();
+        fs::write(dir.join("sub/child.conf"), "SecRule REQUEST_METHOD \"@streq POST\" \"id:31,phase:1,deny,status:409\"\n").unwrap();
+        let rules = super::super::Engine.load_file(dir.join("rules.conf")).unwrap();
+        let mut tx = rules.transaction(super::super::Request::new("POST"));
+        assert_eq!(tx.process_request_headers().unwrap(), super::super::Outcome::Deny { status: 409, rule_id: 31 });
+
+        fs::write(dir.join("sub/cycle.conf"), "Include ../sub/cycle.conf\n").unwrap();
+        assert!(matches!(super::super::Engine.load_file(dir.join("sub/cycle.conf")), Err(SourceError::IncludeCycle(_))));
+        fs::write(dir.join("rules.conf"), "Include 123.conf\n").unwrap();
+        fs::write(dir.join("123.conf"), "SecRuleEngine On\n").unwrap();
+        assert!(super::super::Engine.load_file(dir.join("rules.conf")).is_ok());
+        fs::write(dir.join("rules.conf"), format!("Include {}\n", dir.join("123.conf").display())).unwrap();
+        assert!(super::super::Engine.load_file(dir.join("rules.conf")).is_ok());
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn unsupported_include_prefix_is_not_treated_as_include() {
+        let dir = directory();
+        fs::create_dir_all(&dir).unwrap();
+        fs::write(dir.join("rules.conf"), "SecRuleEngine On\nIncludeFoo value\n").unwrap();
+        assert!(matches!(super::super::Engine.load_file(dir.join("rules.conf")), Err(SourceError::RuleAt { source, .. }) if source.line() == 2));
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
     fn reports_missing_files_and_cycles() {
         let dir = directory();
         fs::create_dir_all(&dir).unwrap();
