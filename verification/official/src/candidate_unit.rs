@@ -51,10 +51,15 @@ fn run(row: &Value) -> Value {
         _ => (None, None, vec!["unsupported unit mode".into()], false),
     };
     let mut unsupported_fields = Vec::new();
-    if resource_requested { unsupported_fields.push("ret"); }
+    let mut unsupported_reasons = serde_json::Map::new();
+    if resource_requested {
+        unsupported_fields.push("ret");
+        unsupported_reasons.insert("ret".into(), json!("resource-dependent behavior is not exposed by the public predicate API"));
+    }
     if capture_requested && !capture_supported { unsupported_fields.push("output"); }
     let partial = !unsupported_fields.is_empty();
-    let mut observation = json!({"status":if !errors.is_empty(){"execution_error"}else if partial{"partial"}else{"observed"},"errors":errors,"unsupported_fields":unsupported_fields,"provenance":{"adapter":"candidate_unit","api":"public builtins","resources_supported":false,"resource_requested":resource_requested,"flags_supported":false,"capture_supported":capture_supported,"capture_requested":capture_requested}});
+    let unsupported_operator = errors.iter().any(|e| e == "operator not implemented by candidate unit API" || e == "unknown transformation");
+    let mut observation = json!({"status":if unsupported_operator {"unsupported"} else if !errors.is_empty(){"execution_error"}else if partial{"partial"}else{"observed"},"errors":errors,"unsupported_fields":unsupported_fields,"unsupported_reasons":unsupported_reasons,"provenance":{"adapter":"candidate_unit","api":"public builtins","resources_supported":false,"resource_requested":resource_requested,"flags_supported":false,"capture_supported":capture_supported,"capture_requested":capture_requested}});
     if let Some(value) = ret { observation["ret"] = json!(value); }
     if let Some(value) = output { observation["output"] = json!(value); }
     observation
