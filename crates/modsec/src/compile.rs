@@ -1175,6 +1175,9 @@ pub(super) fn compile(
                                 | MethodOperator::Phrase(_)
                                 | MethodOperator::Regex { .. }
                                 | MethodOperator::Custom(_)
+                                | MethodOperator::ValidateByteRange(_)
+                                | MethodOperator::ValidateUrlEncoding
+                                | MethodOperator::ValidateUtf8Encoding
                         ) {
                             return Err(LoadError::new(
                                 line,
