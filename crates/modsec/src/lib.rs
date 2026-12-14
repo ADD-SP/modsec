@@ -236,6 +236,8 @@ enum RuleAction {
 struct Rule {
     condition: RuleCondition,
     actions: Vec<RuleAction>,
+    /// Whether this source rule explicitly continues a chain.
+    chain: bool,
     id: u32,
     phase: u8,
     log: bool,

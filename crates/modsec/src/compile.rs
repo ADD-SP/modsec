@@ -73,6 +73,7 @@ pub(super) fn compile(
                 rules.push(Rule {
                     condition: RuleCondition::Marker { name },
                     actions: Vec::new(),
+                    chain: false,
                     id: 0,
                     phase: 1,
                     log: false,
@@ -163,6 +164,7 @@ pub(super) fn compile(
                 rules.push(Rule {
                     condition: RuleCondition::Always,
                     actions: compiled,
+                    chain: false,
                     id,
                     phase,
                     log: false,
@@ -237,6 +239,7 @@ pub(super) fn compile(
                     .map_err(|_| LoadError::new(line, "invalid action list"))?;
                 let (mut id, mut status, mut phase, mut deny, mut pass, mut skip, mut skip_after) =
                     (None, None, None, false, false, None, None);
+                let mut chain = false;
                 let (mut log, mut message, mut logdata) = (true, None, None);
                 let mut explicit_log = false;
                 let mut audit_logging = None;
@@ -286,6 +289,11 @@ pub(super) fn compile(
                             return Err(LoadError::new(line, "invalid skipAfter marker"));
                         }
                         skip_after = Some(marker.to_owned());
+                    } else if action == "chain" {
+                        if value.is_some() {
+                            return Err(LoadError::new(line, "chain takes no argument"));
+                        }
+                        chain = true;
                     } else if action == "log" {
                         log = true;
                         explicit_log = true;
@@ -542,6 +550,7 @@ pub(super) fn compile(
                     } else {
                         compiled_actions
                     },
+                    chain,
                     id,
                     phase,
                     log: inherited.as_ref().map_or(log, |d| d.log),
