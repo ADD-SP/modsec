@@ -8,8 +8,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 INVENTORY = ROOT / "verification/unit-inventory/cases.jsonl"
-SUPPORTED = {"beginsWith", "contains", "endsWith", "within", "streq", "eq", "gt", "ge", "lt", "le"}
-ADAPTER_ERRORS = {"invalid_hex_length", "invalid_hex", "adapter_field_count", "not_supported_operator"}
+SUPPORTED = {"ipMatch", "validateByteRange", "validateUrlEncoding", "validateUtf8Encoding", "beginsWith", "contains", "endsWith", "within", "streq", "eq", "gt", "ge", "lt", "le"}
+ADAPTER_ERRORS = {"invalid_hex_length", "invalid_hex", "adapter_field_count", "not_supported_operator", "invalid_byte_range_parameter", "invalid_ipmatch_parameter"}
 
 
 def encode(value):
