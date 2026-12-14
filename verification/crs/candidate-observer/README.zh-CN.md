@@ -8,3 +8,8 @@ verification/crs/candidate-observer/build.sh /path/to/engine /tmp/candidate-obse
 ```
 
 构建会对两个源码树执行 `cargo build --locked`，并用源构建引擎的 `rustc --extern modsec` 链接。规则文件必须可信、普通、无 include。本实现仅支持简单请求及 request/response header/body/logging 生命周期；不证明引擎/适配器等价、FTW stage 身份、审计一致性或任意规则支持。不运行语料。
+# 批处理观测结果核算
+
+可执行程序对每一行 stdin JSONL 恰好输出一条 JSON 结果，包括格式错误的 JSON（`id: null`、`input_line`、`not_processed`）。有效行保留输入场景 `id`；输出按序提供事务观测、数量、序号，以及由场景 ID 和从零开始的事务索引推导出的 `stage_id`。传输输入没有 `stage_id`，因此这是明确标注的推导关联，不是身份证明。预检失败时不输出任何事务观测（不处理部分输入）。`load.status` 区分可信规则源已接受、带原始引擎诊断的强类型解析拒绝（`rejected`）及不支持/预检结果。引擎执行错误标记为未完成，绝不伪装成断言失败。
+
+每个 status 都是输入响应状态，不是宿主未来生成的响应状态。每个已处理阶段后立即获取 intervention；发生破坏性干预后停止后续阶段，并不声称已处理 logging。Audit 观测仍为 pending/unsupported。合成测试覆盖 phase-1 拒绝及非破坏性控制；仅为实现冒烟测试。

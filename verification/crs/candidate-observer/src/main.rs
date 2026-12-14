@@ -21,28 +21,61 @@ fn octets(v: &Value) -> Option<Vec<u8>> {
 /// Validate the complete public v1 transaction shape before the engine is called.
 fn validate_transaction(t: &Value, index: usize) -> Result<(), String> {
     let fail = |field: &str| format!("transaction {index}: invalid or unsupported {field}");
-    if !t.is_object() { return Err(fail("object")); }
-    for key in ["client_ip", "server_ip", "method", "uri", "version", "protocol"] {
-        if t[key].as_str().is_none_or(str::is_empty) { return Err(fail(key)); }
+    if !t.is_object() {
+        return Err(fail("object"));
+    }
+    for key in [
+        "client_ip",
+        "server_ip",
+        "method",
+        "uri",
+        "version",
+        "protocol",
+    ] {
+        if t[key].as_str().is_none_or(str::is_empty) {
+            return Err(fail(key));
+        }
     }
     if t["version"].as_str() != Some("1.1") || t["protocol"].as_str() != Some("http") {
         return Err(fail("version/protocol"));
     }
     for key in ["request_body", "response_body"] {
-        if octets(&t[key]).is_none() { return Err(fail(key)); }
+        if octets(&t[key]).is_none() {
+            return Err(fail(key));
+        }
     }
     for key in ["request_headers", "response_headers"] {
-        let Some(headers) = t[key].as_array() else { return Err(fail(key)); };
+        let Some(headers) = t[key].as_array() else {
+            return Err(fail(key));
+        };
         for pair in headers {
-            let Some(pair) = pair.as_array() else { return Err(fail(key)); };
-            if pair.len() != 2 || octets(&pair[0]).is_none() || octets(&pair[1]).is_none() { return Err(fail(key)); }
+            let Some(pair) = pair.as_array() else {
+                return Err(fail(key));
+            };
+            if pair.len() != 2 || octets(&pair[0]).is_none() || octets(&pair[1]).is_none() {
+                return Err(fail(key));
+            }
         }
     }
     for key in ["client_port", "server_port"] {
-        if t[key].as_u64().and_then(|n| u16::try_from(n).ok()).is_none() { return Err(fail(key)); }
+        if t[key]
+            .as_u64()
+            .and_then(|n| u16::try_from(n).ok())
+            .is_none()
+        {
+            return Err(fail(key));
+        }
     }
-    if t["status"].as_u64().and_then(|n| u16::try_from(n).ok()).is_none() { return Err(fail("status")); }
-    if t["wait_ms"].as_u64().is_none() { return Err(fail("wait_ms")); }
+    if t["status"]
+        .as_u64()
+        .and_then(|n| u16::try_from(n).ok())
+        .is_none()
+    {
+        return Err(fail("status"));
+    }
+    if t["wait_ms"].as_u64().is_none() {
+        return Err(fail("wait_ms"));
+    }
     Ok(())
 }
 fn run(v: Value, trusted: &str) -> Value {
@@ -61,8 +94,8 @@ fn run(v: Value, trusted: &str) -> Value {
         for (index, transaction) in ts.iter().enumerate() {
             validate_transaction(transaction, index)?;
         }
-        let engine =
-            Engine::compile_source(0, trusted.as_bytes()).map_err(|e| format!("rejected: {e}"))?;
+        let engine = Engine::compile_source(0, trusted.as_bytes())
+            .map_err(|e| format!("trusted rules rejected: {e}"))?;
         let mut outs = Vec::new();
         for (i, t) in ts.iter().enumerate() {
             let field = |k: &str| {
@@ -140,13 +173,16 @@ fn run(v: Value, trusted: &str) -> Value {
                 }
             }
             let logs:Vec<_>=tx.state().server_logs().map(|l|json!({"id":l.id,"message":String::from_utf8_lossy(&l.message),"disruptive":l.disruptive,"audit_log":l.audit_log,"data":l.data.as_ref().map(|x|String::from_utf8_lossy(x).to_string()),"severity":l.severity,"tags":l.tags})).collect();
-            outs.push(json!({"stage_id":format!("{}#{i}:derived",id.as_str().unwrap_or("scenario")),"status":inp.response.status,"intercepted":intercepted,"stages":stages,"server_logs":logs,"audit_messages":[],"audit_messages_status":"pending"}));
+            outs.push(json!({"stage_id":format!("{}#{i}:derived",id.as_str().unwrap_or("scenario")),"stage_id_provenance":"derived from scenario id and transaction index; input has no stage_id","ordinal":i,"status":inp.response.status,"status_provenance":"input response status; not host response status","intercepted":intercepted,"stages":stages,"server_logs":logs,"audit_messages":[],"audit_messages_status":"pending"}));
         }
         Ok(
             json!({"id":id,"load":{"status":"accepted"},"transactions":outs,"observer_status":"partial_engine_execution"}),
         )
     })();
-    result.unwrap_or_else(|e|json!({"id":id,"load":{"status":"unsupported","reason":e},"transactions":[],"observer_status":"partial_engine_execution"}))
+    result.unwrap_or_else(|e| {
+        let rejected = e.starts_with("trusted rules rejected:");
+        json!({"id":id,"load":{"status":if rejected {"rejected"} else {"unsupported"},"outcome":"execution_or_preflight_not_completed","detail":e},"transactions":[],"observer_status":"partial_engine_execution"})
+    })
 }
 fn main() -> ExitCode {
     let mut a = env::args_os().skip(1);
@@ -166,8 +202,8 @@ fn main() -> ExitCode {
             return ExitCode::FAILURE;
         }
     };
-    for line in io::stdin().lock().lines() {
-        let out=line.ok().and_then(|x|serde_json::from_str(&x).ok()).map_or_else(||json!({"load":{"status":"unsupported","reason":"invalid JSON"},"transactions":[]}),|v|run(v,&s));
+    for (line_index, line) in io::stdin().lock().lines().enumerate() {
+        let out=line.ok().and_then(|x|serde_json::from_str::<Value>(&x).ok()).map_or_else(||json!({"id":null,"input_line":line_index+1,"load":{"status":"unsupported","outcome":"invalid_json","detail":"input row is not valid JSON"},"transactions":[],"observer_status":"not_processed"}),|mut v| { if let Some(o)=v.as_object_mut(){o.insert("_input_line".into(),json!(line_index+1));} run(v,&s)});
         println!("{out}")
     }
     ExitCode::SUCCESS
@@ -188,17 +224,54 @@ mod tests {
         assert_eq!(t.state().server_logs().count(), 1);
     }
     #[test]
+    fn disruptive_intervention_is_taken_before_logs_and_control_continues() {
+        let make = |action: &str| {
+            let source = format!(
+                "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq POST\" \"id:2,phase:1,{action},log,msg:'synthetic'\""
+            );
+            Engine::compile_source(0, source.as_bytes()).unwrap()
+        };
+        let denied = make("deny,status:403");
+        let input = TransactionInput {
+            request: RequestInput::borrowed(b"POST", b"/safe", b""),
+            ..Default::default()
+        };
+        let mut tx = denied.transaction(&input);
+        tx.process_phase(Phase::RequestHeaders).unwrap();
+        let intervention = tx.take_intervention();
+        assert!(intervention.is_some());
+        assert_eq!(tx.state().status, Some(403));
+        assert_eq!(tx.state().server_logs().count(), 0);
+        let control = make("pass");
+        let mut tx = control.transaction(&input);
+        tx.process_phase(Phase::RequestHeaders).unwrap();
+        assert!(tx.take_intervention().is_none());
+        assert_eq!(tx.state().server_logs().count(), 1);
+    }
+    #[test]
     fn rejects_bad_required_fields_and_octet_ranges_before_execution() {
         let good = json!({"client_ip":"127.0.0.1","server_ip":"127.0.0.1","method":"GET","uri":"/","version":"1.1","protocol":"http","request_body":[],"response_body":[],"request_headers":[],"response_headers":[],"client_port":80,"server_port":80,"status":200,"wait_ms":0});
         assert!(validate_transaction(&good, 0).is_ok());
         let mut bad = good.clone();
         bad["status"] = json!(70000);
-        assert!(validate_transaction(&bad, 1).unwrap_err().contains("status"));
+        assert!(
+            validate_transaction(&bad, 1)
+                .unwrap_err()
+                .contains("status")
+        );
         let mut bad = good.clone();
         bad["request_body"] = json!([256]);
-        assert!(validate_transaction(&bad, 2).unwrap_err().contains("request_body"));
+        assert!(
+            validate_transaction(&bad, 2)
+                .unwrap_err()
+                .contains("request_body")
+        );
         let mut bad = good;
         bad["wait_ms"] = json!(-1);
-        assert!(validate_transaction(&bad, 3).unwrap_err().contains("wait_ms"));
+        assert!(
+            validate_transaction(&bad, 3)
+                .unwrap_err()
+                .contains("wait_ms")
+        );
     }
 }

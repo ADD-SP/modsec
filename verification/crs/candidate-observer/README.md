@@ -10,3 +10,8 @@ verification/crs/candidate-observer/build.sh /path/to/engine /tmp/candidate-obse
 ```
 
 The build runs `cargo build --locked` for both source trees and uses `rustc --extern modsec` from the source-built engine. Rule files must be trusted, ordinary inert local rules without includes. This implementation supports simple requests and request/response header/body/logging lifecycle only. It does not establish engine/adapter equivalence, FTW stage identity, audit parity, or support for arbitrary rules. No corpus is run.
+# Batch observer result accounting
+
+The executable emits exactly one JSON result for each stdin JSONL row, including malformed JSON rows (`id: null`, `input_line`, and `not_processed`). Valid rows retain their supplied scenario `id`; outputs contain ordered transaction observations with count, ordinal, and `stage_id` derived from scenario ID plus zero-based transaction index. The transport has no input `stage_id`, so this is explicitly derived correlation, not identity proof. Preflight failure suppresses all transaction observations (no partial input is processed). The `load.status` distinguishes accepted trusted source, typed parser rejection (`rejected` with raw engine diagnostic), and unsupported/preflight outcome. Engine execution errors are reported as not-completed, never as assertion failures.
+
+Each status is the input response status, not a host-generated future response status. The observer takes intervention immediately after each processed phase, stops subsequent phases after disruptive intervention, and does not claim logging was processed in that case. Audit observations remain pending/unsupported. Synthetic tests cover a phase-1 denial and a non-disruptive control; they are implementation smoke tests only.
