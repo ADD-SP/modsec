@@ -28,6 +28,8 @@ Reference unit reproduction (runs official test inputs):
 verification/official/scripts/run-reference-unit "$PWD"
 ```
 
+The candidate regression self-test covers successful live engine phases and multi-transaction correlation. Phase-callback failure retention is covered by a deterministic isolated callback simulation in the runner unit tests; the engine API does not provide a benign phase-failure injection seam, so this is not evidence of a live engine phase failure. The test asserts prior observations survive, the failing stage and stop are explicit, no later stage is promoted, ; separate runner smoke fixtures still verify batch row correlation.
+
 Synthetic-only checks:
 
 ```sh

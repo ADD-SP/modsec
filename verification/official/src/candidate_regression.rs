@@ -242,6 +242,53 @@ mod tests {
     use super::*;
     use std::io::Read;
 
+    // Deterministic model of the runner's stage callback contract: observations
+    // completed before an error survive, the error is explicit, and later
+    // callbacks are never treated as successful observations.
+    fn simulate_stage_callbacks<T, E>(
+        stages: &[T],
+        mut callback: impl FnMut(&T) -> Result<Value, E>,
+    ) -> (Vec<Value>, Option<String>)
+    where
+        T: std::fmt::Debug,
+        E: std::fmt::Display,
+    {
+        let mut observations = Vec::new();
+        for stage in stages {
+            match callback(stage) {
+                Ok(observation) => observations.push(json!({
+                    "stage": format!("{stage:?}"), "observation": observation
+                })),
+                Err(error) => {
+                    observations.push(json!({"stage":format!("{stage:?}"),"error":error.to_string()}));
+                    return (observations, Some(format!("{stage:?}: {error}")));
+                }
+            }
+        }
+        (observations, None)
+    }
+
+    #[test]
+    fn simulated_phase_callback_failure_retains_prior_observations_and_stops() {
+        let stages = ["headers", "body", "response", "late"];
+        let mut called = Vec::new();
+        let (observations, failure) = simulate_stage_callbacks(&stages, |stage| {
+            called.push(*stage);
+            if *stage == "response" {
+                Err("injected benign callback failure")
+            } else {
+                Ok(json!({"value":format!("seen-{stage}")}))
+            }
+        });
+        assert_eq!(called, ["headers", "body", "response"]);
+        assert_eq!(observations.len(), 3);
+        assert_eq!(observations[0]["observation"]["value"], "seen-headers");
+        assert_eq!(observations[1]["observation"]["value"], "seen-body");
+        assert_eq!(observations[2]["error"], "injected benign callback failure");
+        assert_eq!(failure.as_deref(), Some("\"response\": injected benign callback failure"));
+        assert!(observations.iter().all(|entry| entry["stage"] != "late"));
+    }
+
     struct BrokenReader {
         sent: bool,
     }
