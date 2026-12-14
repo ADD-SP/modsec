@@ -485,3 +485,18 @@ fn invalid_request_body_configuration_is_rejected_during_load() {
         assert!(Engine.load(config).is_err(), "accepted {config:?}");
     }
 }
+
+#[test]
+fn phase_two_rules_can_match_the_inspected_plain_request_body() {
+    let rules = Engine
+        .load("SecRuleEngine On\nSecRequestBodyLimit 6\nSecRequestBodyLimitAction ProcessPartial\nSecRule REQUEST_BODY \"@contains needle\" \"id:9991,phase:2,deny,status:418\"\n")
+        .unwrap();
+    let body = b"needle-hidden";
+    let mut tx = rules.transaction(Request::new("POST").with_request_body(body));
+    assert_eq!(
+        tx.process_request_body().unwrap(),
+        Outcome::Deny { status: 418, rule_id: 9991 }
+    );
+    let mut tx = rules.transaction(Request::new("POST").with_request_body(b"xxxxxxneedle"));
+    assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+}
