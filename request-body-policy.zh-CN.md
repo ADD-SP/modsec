@@ -14,7 +14,7 @@ cargo +nightly fmt --all -- --check
 
 针对未修改的 ModSecurity v3.0.17 公共 API，以无害合成纯文本进行探测：限额 3 时，长度 2 和 3 的请求体 append/process 成功；Reject 模式下长度 4 产生 403 干预。未裁剪或修改的推荐配置 `/opt/modsecurity-3.0.17/modsecurity.conf-recommended`（11,379 字节）尝试加载后，在第 46 行因不支持的指令而失败。因此无法进行加载前后测量；未发送实时请求。
 
-phase-two 规则现在可以将标量 `REQUEST_BODY` 作为目标：限额 6 且采用 `ProcessPartial` 时，前缀中包含 `needle` 会触发规则；若该字节串仅出现在前六字节之后则不会匹配。因此无需增加 URLENCODED 解析，也能观察前缀可见性。URLENCODED 参数解析、multipart/文件限额、处理器、事务控制和 force-body 明确不在范围内。没有新增依赖或 unsafe 代码。
+phase-two 规则现在可以将标量 `REQUEST_BODY` 作为目标：限额 6 且采用 `ProcessPartial` 时，前缀中包含 `needle` 会触发规则；若该字节串仅出现在前六字节之后则不会匹配。因此无需增加 URLENCODED 解析，也能观察前缀可见性。URLENCODED 参数解析、multipart/文件限额和处理器仍不在范围内。`ctl:forceRequestBodyVariable=on|off` 可用于 `SecAction` 和 `SecRule`；使用水果文本的原生 v3.0.17 公共 API 对照显示，无论 on、off 还是省略，phase-two 的 `REQUEST_BODY` 匹配及干预均相同。因此实现将其视为已校验的无操作 ctl。复现程序及原始输出见 `verification/force-request-body-variable/`。没有新增依赖或 unsafe 代码。
 
 ## `SecRequestBodyNoFilesLimit`（当前范围）
 
