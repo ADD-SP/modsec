@@ -1,0 +1,77 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Build the candidate-side unit runner outside both source trees. The engine
+# checkout is supplied independently; this script never edits it.
+if [[ $# -ne 2 ]]; then
+  echo "usage: $0 ENGINE_WORKSPACE OFFICIAL_TEST_ROOT" >&2
+  exit 2
+fi
+engine=$(realpath "$1")
+tests=$(realpath "$2")
+repo=$(cd "$(dirname "$0")/.." && pwd)
+[[ -f "$engine/Cargo.lock" && -f "$engine/Cargo.toml" ]] || { echo "invalid engine workspace" >&2; exit 2; }
+[[ -d "$tests/secrules-language-tests" ]] || { echo "missing official language tests" >&2; exit 2; }
+
+if [[ -n ${OUTPUT_DIRECTORY:-} ]]; then
+  tmp=$(mkdir -p "$OUTPUT_DIRECTORY" && realpath "$OUTPUT_DIRECTORY")
+  cleanup_output=0
+else
+  tmp=$(mktemp -d)
+  cleanup_output=1
+fi
+if [[ $cleanup_output == 1 ]]; then trap 'rm -rf "$tmp"' EXIT; fi
+mkdir -p "$tmp/src"
+cp "$repo/src/candidate_unit.rs" "$tmp/src/main.rs"
+cat > "$tmp/Cargo.toml" <<EOF
+[package]
+name = "candidate-unit-runner"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+modsec = { path = "$engine/crates/modsec" }
+serde_json = "=1.0.28"
+modsec-pcre2 = { path = "$engine/crates/modsec-pcre2" }
+EOF
+
+# The candidate runner has its own checked-in lockfile. This keeps the
+# scratch path dependency reproducible without changing the candidate tree.
+cp "$repo/candidate-unit.Cargo.lock" "$tmp/Cargo.lock"
+cargo build --locked --manifest-path "$engine/Cargo.toml" -p modsec
+cargo build --locked --manifest-path "$tmp/Cargo.toml"
+
+adapter="$repo/target/debug/official-adapter"
+[[ -x "$adapter" ]] || cargo build --locked --manifest-path "$repo/Cargo.toml"
+runner="$tmp/target/debug/candidate-unit-runner"
+records="$tmp/imported.jsonl"
+observations="$tmp/observations.jsonl"
+joined="$tmp/joined.jsonl"
+"$adapter" --unit "$tests/secrules-language-tests" > "$records"
+CANDIDATE_UNIT_FIXTURE_ROOT="$(dirname "$tests")" "$runner" < "$records" > "$observations"
+"$adapter" --ingest < "$observations" > "$joined"
+
+python3 - "$records" "$observations" "$joined" <<'PY'
+import json, sys
+def rows(path):
+    with open(path, encoding="utf-8") as stream:
+        return [json.loads(line) for line in stream]
+source, observed, ingested = map(rows, sys.argv[1:])
+assert len(source) == len(observed) == len(ingested), (len(source), len(observed), len(ingested))
+assert [r["id"] for r in source] == [r["case"]["id"] for r in observed]
+counts = {}
+assertions = {}
+for item in ingested:
+    side = item["ledger"]["implementation"]
+    counts[side["status"]] = counts.get(side["status"], 0) + 1
+    for assertion in item.get("ledger", {}).get("assertions", []):
+        outcome = assertion.get("implementation", {})
+        reason = outcome.get("reason", "")
+        if not isinstance(reason, str):
+            reason = json.dumps(reason, sort_keys=True, separators=(",", ":"))
+        key = (outcome.get("assertion", "pending"), reason)
+        assertions[key] = assertions.get(key, 0) + 1
+print(f"official unit records={len(source)}; candidate observations={len(observed)}; ingested={len(ingested)}; statuses={counts}")
+print("candidate assertion census=" + str(dict(sorted((f"{state}:{reason or '-'}", n) for (state, reason), n in assertions.items()))))
+PY

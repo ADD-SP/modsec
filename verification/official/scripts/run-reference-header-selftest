@@ -1,0 +1,75 @@
+#!/usr/bin/env bash
+set -euo pipefail
+# Builds and exercises the offline, compiled reference runner. No network access.
+if [[ $# -ne 1 ]]; then echo "usage: $0 REPOSITORY_ROOT" >&2; exit 2; fi
+repo=$(realpath "$1")
+tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
+g++ -std=c++17 -I/opt/modsecurity-3.0.17 -I/usr/local/include \
+  "$repo/verification/official/src/header_reference.cpp" -L/usr/local/lib -lmodsecurity -o "$tmp/header_reference"
+python3 - "$tmp/header_reference" <<'PY'
+import json, subprocess, sys
+exe=sys.argv[1]
+def hx(x): return x.encode().hex() or '-'
+cases=[
+ {"id":"accept","rules":"SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq GET\" \"id:1,phase:1,pass,log,msg:'synthetic accept'\"","transactions":[{"method":"GET","uri":"/","version":"1.1","request_headers":[]}]},
+ {"id":"reject","rules":"SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq GET\" \"id:2,phase:1,deny,status:403,log,msg:'synthetic reject'\"","transactions":[{"method":"GET","uri":"/","version":"1.1","request_headers":[]}]},
+ {"id":"bad-rule","rules":"this is not a valid SecLang directive","transactions":[{"method":"GET","uri":"/","version":"1.1","request_headers":[]}]},
+]
+lines=[]
+for c in cases:
+ t=c['transactions'][0]; fields=[hx(c['rules']),hx(t['uri']),hx(t['method']),hx(t['version'])]
+ fields += [hx(k)+':'+hx(v) for k,v in t['request_headers']]
+ lines.append('\t'.join(fields))
+p=subprocess.run([exe],input='\n'.join(lines)+'\n',text=True,capture_output=True,check=True)
+out=[x.split('\t') for x in p.stdout.splitlines()]
+assert len(out)==3, p.stdout
+assert out[0][:2]==['ok','0'],out
+assert out[1][:3]==['ok','1','403'],out
+assert out[2][0]=='error',out
+print('synthetic reference self-test: accept passed; rejection/intervention passed; bad-rule loading rejected in same batch')
+for c,row in zip(cases,out): print(json.dumps({'id':c['id'],'status':row[0],'intervention':row[1:]},separators=(',',':')))
+PY
+
+# Exercise the JSONL adapter once with supported, unsupported, and malformed
+# records. Keep malformed rows in-band to prove later records still run.
+repo_adapter="$repo/verification/official"
+cargo build --locked --manifest-path "$repo_adapter/Cargo.toml"
+adapter="$repo_adapter/target/debug/official-adapter"
+python3 - "$tmp/header_reference" "$adapter" <<'PY'
+import json, subprocess, sys
+ref, adapter = sys.argv[1:]
+tx={"method":"GET","uri":"/","version":"1.1","request_headers":[]}
+rule="SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq GET\" \"id:1,phase:1,pass,log,msg:'smoke'\""
+deny="SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq GET\" \"id:2,phase:1,deny,log,status:403,msg:'deny'\""
+rows=[
+ {"id":"control","rules":rule,"transactions":[tx]},
+ {"id":"deny","rules":deny,"transactions":[tx]},
+ {"id":"multi","rules":rule,"transactions":[tx,tx]},
+ {"id":"endpoint","rules":rule,"transactions":[dict(tx,client_ip="127.0.0.1")]},
+ {"id":"body","rules":rule,"transactions":[dict(tx,request_body="x")]},
+ {"id":"response","rules":rule,"transactions":[dict(tx,response_body="x")]},
+ {"id":"later-phase","rules":rule+"\nSecRule REQUEST_METHOD \"@streq GET\" \"id:3,phase:2,pass\"","transactions":[tx]},
+ {"id":"wait","rules":"SecRuleEngine On\nSecAction \"id:4,phase:1,pass\"","transactions":[tx]},
+ {"id":"header-type","rules":rule,"transactions":[dict(tx,request_headers=[["X",3]])]},
+ {"id":"missing","rules":rule,"transactions":[{"uri":"/","method":"GET","request_headers":[]}]},
+ {"id":"bad-json"},
+ {"id":4,"rules":rule,"transactions":[tx]},
+ {"id":"tail","rules":rule,"transactions":[tx]},
+]
+data='\n'.join(json.dumps(r,separators=(',',':')) for r in rows[:10])+'\nnot-json\n'+json.dumps(rows[11],separators=(',',':'))+'\n'+json.dumps(rows[12],separators=(',',':'))+'\n'
+p=subprocess.run([adapter,'--reference-regression',ref],input=data,text=True,capture_output=True,check=True)
+out=[json.loads(x) for x in p.stdout.splitlines()]
+assert len(out)==13,(len(out),p.stdout,p.stderr)
+assert [x.get('id') for x in out]==[r['id'] for r in rows[:10]]+[None,4,'tail'],out
+assert out[0]['status']=='observed' and out[0]['record']['reference']['http_status']=='0',out[0]
+assert out[1]['status']=='observed' and out[1]['record']['reference']['http_status']=='403',out[1]
+assert all(out[i]['status']=='unsupported' and out[i]['record']['reference']['status']=='unsupported' for i in range(2,8)),out
+assert all(out[i]['status']=='invalid_case' for i in [8,9,11]),out
+assert out[10]['status']=='invalid_json' and out[12]['status']=='observed',out
+assert all(x['raw_jsonl'] for x in out),out
+q=subprocess.run([adapter,'--candidate-regression','not-a-runner'],input=data,text=True,capture_output=True,check=True)
+candidate=[json.loads(x) for x in q.stdout.splitlines()]
+assert len(candidate)==13 and all(x['status']=='unsupported_transport' for x in candidate),candidate
+assert json.loads(subprocess.run([adapter,'--reference-regression',ref],input=json.dumps(rows[0])+'\n',text=True,capture_output=True,check=True).stdout)['status']=='observed'
+print('synthetic reference CLI batch: IDs, accounting, observed/403, unsupported and malformed rows, recovery, candidate isolation passed')
+PY
