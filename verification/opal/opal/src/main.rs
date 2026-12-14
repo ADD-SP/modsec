@@ -530,8 +530,12 @@ fn same_discrepancy(
 ) -> bool {
     match (actual.request(input), reference.request(input)) {
         (Ok(a), Ok(r)) => {
-            let paths = category(&normalize(&a), &normalize(&r));
-            !paths.is_empty() && discrepancy_fingerprint(input, &paths) == expected
+            let na = normalize_for(&a, false);
+            let nr = normalize_for(&r, true);
+            let paths = category(&na, &nr);
+            !paths.is_empty()
+                && !rejection_is_inconclusive(&a, &r)
+                && discrepancy_fingerprint(input, &paths) == expected
         }
         _ => false,
     }
@@ -587,7 +591,14 @@ mod tests {
 
     #[test]
     fn short_deadline_reports_hung_child_and_drop_reaps_it() {
-        let path = std::env::temp_dir().join(format!("opal-hang-{}", std::process::id()));
+        let path = std::env::temp_dir().join(format!(
+            "opal-hang-{}-{}",
+            std::process::id(),
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .map(|duration| duration.as_nanos())
+                .unwrap_or_default()
+        ));
         std::fs::write(&path, "#!/bin/sh\nsleep 10\n").unwrap();
         let mut permissions = std::fs::metadata(&path).unwrap().permissions();
         #[cfg(unix)]
