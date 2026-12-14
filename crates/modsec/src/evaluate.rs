@@ -349,9 +349,9 @@ pub(super) fn request_headers(
                         for (matched_value, matched_name) in &tx_regex_matches {
                             let key = ip_collection_key.as_deref().unwrap_or("");
                             if let Some(rest) = expression
-                                    .get(..7)
-                                    .filter(|p| p.eq_ignore_ascii_case(b"setvar:"))
-                                    .map(|_| &expression[7..])
+                                .get(..7)
+                                .filter(|p| p.eq_ignore_ascii_case(b"setvar:"))
+                                .map(|_| &expression[7..])
                                 && rest
                                     .get(..3)
                                     .is_some_and(|p| p.eq_ignore_ascii_case(b"IP."))

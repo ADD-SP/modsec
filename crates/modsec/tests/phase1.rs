@@ -1472,7 +1472,6 @@ fn tx_regex_ip_setvar_uses_shared_ip_collection_and_match_context() {
     );
 }
 
-
 #[test]
 fn tx_regex_setvar_runs_for_each_operator_matching_candidate_in_order() {
     let rules = Engine.load(concat!(

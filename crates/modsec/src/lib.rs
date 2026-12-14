@@ -860,14 +860,14 @@ SecRule IP:count "@streq 1" "id:900031,phase:1,deny,status:403"
         let mut get = rules.transaction(Request::new("GET"));
         assert_eq!(
             get.process_request_headers().unwrap(),
-            super::Outcome::Deny { status: 403, rule_id: 900031 }
+            super::Outcome::Deny {
+                status: 403,
+                rule_id: 900031
+            }
         );
         assert_eq!(get.ip_collection_key(), None);
         assert_eq!(
-            rules
-                .collections()
-                .get(Collection::Ip, ":count")
-                .unwrap(),
+            rules.collections().get(Collection::Ip, ":count").unwrap(),
             Some(b"1".to_vec())
         );
         // The distinct later transaction does read the write, as it does in
