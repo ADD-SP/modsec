@@ -33,6 +33,7 @@ publish = false
 [dependencies]
 modsec = { path = "$engine/crates/modsec" }
 serde_json = "=1.0.28"
+modsec-pcre2 = { path = "$engine/crates/modsec-pcre2" }
 EOF
 
 # The candidate runner has its own checked-in lockfile. This keeps the

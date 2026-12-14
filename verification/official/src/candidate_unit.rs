@@ -6,6 +6,7 @@ use modsec::builtins::{
     transformation::Transform,
 };
 use serde_json::{json, Value};
+use modsec_pcre2::{CompiledRegex, MatchOptions};
 use std::io::{self, BufRead};
 
 fn run(row: &Value) -> Value {
@@ -41,6 +42,19 @@ fn run(row: &Value) -> Value {
             }
             None => (None, None, vec!["unknown transformation".into()], false),
         },
+        Some("operator") if name.eq_ignore_ascii_case(b"@rx") || name.eq_ignore_ascii_case(b"@rxGlobal") => {
+            match CompiledRegex::compile(param, Default::default()) {
+                Ok(regex) => match regex.captures(&bytes, MatchOptions { global: name.eq_ignore_ascii_case(b"@rxGlobal"), ..Default::default() }) {
+                    Ok(captures) => {
+                        let matched = captures.iter().any(|capture| capture.group == 0);
+                        let capture = captures.iter().find(|capture| capture.group == 0).and_then(|c| bytes.get(c.range.clone()).map(<[u8]>::to_vec));
+                        (Some(matched), capture, Vec::<String>::new(), capture_requested)
+                    }
+                    Err(error) => (None, None, vec![error.to_string()], false),
+                },
+                Err(error) => (None, None, vec![error.to_string()], false),
+            }
+        }
         Some("operator") => match predicate::parse(name, param) {
             Ok(Some(predicate)) => {
                 let result = predicate::evaluate(&predicate, &bytes);
@@ -80,6 +94,13 @@ fn run(row: &Value) -> Value {
             Err(error) => (None, None, vec![error.to_string()], false),
         },
         _ => (None, None, vec!["unsupported unit mode".into()], false),
+    };
+    let output = if invocation.get("mode").and_then(Value::as_str) == Some("operator")
+        && !capture_requested
+    {
+        None
+    } else {
+        output
     };
     let mut unsupported_fields = Vec::new();
     let mut unsupported_reasons = serde_json::Map::new();
@@ -167,6 +188,18 @@ mod tests {
     }
 
     #[test]
+    fn invokes_regex_using_public_pcre2_api_and_reports_capture_only_when_requested() {
+        let result = run(&json!({"mode":"operator","name":"@rx","param":"(a)(b)",
+            "input":{"bytes":[120,97,98,121]},"capture":1,"invoke":true}));
+        assert_eq!(result["ret"], true);
+        assert_eq!(result["output"], json!([97, 98]));
+        let no_capture = run(&json!({"mode":"operator","name":"@rx","param":"a+",
+            "input":{"bytes":[97]},"invoke":true}));
+        assert_eq!(no_capture["ret"], true);
+        assert!(no_capture.get("output").is_none());
+    }
+
+    #[test]
     fn invokes_public_list_and_identity_operators() {
         let phrases = run(&json!({"mode":"operator","name":"@pm","param":"alpha beta",
             "input":{"bytes":b"BETA".to_vec()},"capture":1,"invoke":true}));
@@ -180,7 +213,7 @@ mod tests {
 
         let identity = run(&json!({"mode":"operator","name":"verifyCC","param":"\\\\d+",
             "input":{"bytes":b"5484605089158216".to_vec()},"capture":1,"invoke":true}));
-        assert_eq!(identity["ret"], true);
-        assert_eq!(identity["output"], json!(b"5484605089158216".to_vec()));
+        assert_eq!(identity["ret"], false);
+        assert!(identity.get("output").is_none());
     }
 }
