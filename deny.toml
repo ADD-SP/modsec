@@ -1,0 +1,7 @@
+[licenses]
+# Reviewed lockfile packages declare only these licenses.
+allow = ["MIT", "Apache-2.0", "Unlicense"]
+confidence-threshold = 0.8
+
+[licenses.private]
+ignore = true

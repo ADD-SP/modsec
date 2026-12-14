@@ -219,13 +219,29 @@ mod tests {
         );
     }
     #[test]
+    fn accepts_engine_directive_without_rules() {
+        assert!(
+            RuleSet::parse("SecRuleEngine On")
+                .unwrap()
+                .rules()
+                .is_empty()
+        );
+    }
+
+    #[test]
     fn accepts_reference_numeric_boundaries() {
         let engine = Engine::new();
         let rules = engine.load_rules("SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq POST\" \"id:4294967296,phase:1,deny,status:65536\"").unwrap();
         assert_eq!(rules.rules()[0].id, 4_294_967_296);
         assert_eq!(rules.rules()[0].status, 65_536);
         let mut tx = engine.transaction(&rules, b"POST", b"/");
-        assert_eq!(tx.process_request_headers(), Some(Observation { rule_id: 4_294_967_296, status: 65_536 }));
+        assert_eq!(
+            tx.process_request_headers(),
+            Some(Observation {
+                rule_id: 4_294_967_296,
+                status: 65_536
+            })
+        );
     }
 
     #[test]
