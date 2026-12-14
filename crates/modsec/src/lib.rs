@@ -126,6 +126,8 @@ pub enum TransactionError {
     InvalidTxSelector(String),
     /// A supported request-body processor could not parse the supplied body.
     RequestBodyProcessing(String),
+    /// A registered custom operator failed while evaluating a request value.
+    Operator(extension::OperatorError),
 }
 impl fmt::Display for TransactionError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
@@ -136,6 +138,7 @@ impl fmt::Display for TransactionError {
             Self::RequestBodyProcessing(message) => {
                 write!(f, "request body processing failed: {message}")
             }
+            Self::Operator(error) => write!(f, "custom operator failed: {error}"),
         }
     }
 }
@@ -146,6 +149,7 @@ impl Error for TransactionError {
             Self::Regex(error) => Some(error),
             Self::InvalidTxSelector(_) => None,
             Self::RequestBodyProcessing(_) => None,
+            Self::Operator(error) => Some(error),
         }
     }
 }
@@ -249,6 +253,8 @@ enum RuleCondition {
 }
 #[derive(Debug, Clone)]
 enum MethodOperator {
+    /// A prepared operator and its shared compiled parameter-independent state.
+    Custom(std::sync::Arc<dyn extension::Operator>),
     UnconditionalMatch,
     String(StringOperator),
     Numeric(NumericOperator),
