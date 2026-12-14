@@ -100,7 +100,11 @@ impl BodyPolicy {
         // whether an oversized request is rejected.
         let engine_enabled = self.engine != EngineMode::Off;
         let enabled = self.access == BodyAccess::On && engine_enabled;
-        let no_files_limit = if apply_no_files_limit { self.no_files_limit } else { 0 };
+        let no_files_limit = if apply_no_files_limit {
+            self.no_files_limit
+        } else {
+            0
+        };
         let effective_limit = match (self.limit, no_files_limit) {
             (0, n) => n,
             (n, 0) => n,
