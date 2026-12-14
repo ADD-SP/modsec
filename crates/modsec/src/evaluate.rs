@@ -96,7 +96,7 @@ pub(super) fn request_headers(
                 let mut matched_context = None;
                 let mut any = false;
                 let mut has_candidate = false;
-let selected = compiled_targets
+                let selected = compiled_targets
                     .as_ref()
                     .map(|targets| targets.select(request))
                     .transpose()
@@ -116,44 +116,77 @@ let selected = compiled_targets
                             .map_err(StateError::from)?
                         {
                             has_candidate = true;
-                            let transformed = crate::apply_transformations(&value, &rule.transformations);
+                            let transformed =
+                                crate::apply_transformations(&value, &rule.transformations);
                             let candidate = transformed.as_ref();
                             let matched = match operator {
                                 MethodOperator::UnconditionalMatch => true,
-                                MethodOperator::String(op) => op.evaluate(candidate, operator_parameter),
-                                MethodOperator::Numeric(op) => op.evaluate(candidate, parameter.as_bytes()),
+                                MethodOperator::String(op) => {
+                                    op.evaluate(candidate, operator_parameter)
+                                }
+                                MethodOperator::Numeric(op) => {
+                                    op.evaluate(candidate, parameter.as_bytes())
+                                }
                                 MethodOperator::Phrase(matcher) => matcher.is_match(candidate),
-                                MethodOperator::ValidateByteRange(range) => range.matches(candidate),
-                                MethodOperator::ValidateUrlEncoding => crate::validation::invalid_url_encoding(candidate),
-                                MethodOperator::ValidateUtf8Encoding => crate::validation::invalid_utf8_encoding(candidate),
+                                MethodOperator::ValidateByteRange(range) => {
+                                    range.matches(candidate)
+                                }
+                                MethodOperator::ValidateUrlEncoding => {
+                                    crate::validation::invalid_url_encoding(candidate)
+                                }
+                                MethodOperator::ValidateUtf8Encoding => {
+                                    crate::validation::invalid_utf8_encoding(candidate)
+                                }
                                 MethodOperator::IpMatch(matcher) => matcher.evaluate(candidate),
                                 MethodOperator::Regex { regex, .. } => {
                                     let found = regex.captures(candidate)?;
                                     let matched = found.is_some();
-                                    if matched && captures.is_none() { captures = found; capture_subject = Some(candidate.to_vec()); }
+                                    if matched && captures.is_none() {
+                                        captures = found;
+                                        capture_subject = Some(candidate.to_vec());
+                                    }
                                     matched
                                 }
                             };
                             any |= crate::operators::negate(matched, *negated);
                             if matched && matched_context.is_none() {
-                                matched_context = Some((candidate.to_vec(), selector.as_bytes().to_vec()));
+                                matched_context =
+                                    Some((candidate.to_vec(), selector.as_bytes().to_vec()));
                             }
                         }
                         continue;
                     }
                     let candidate_values = if let Some(selected) = &selected {
-                        let family = selector.split(':').next().unwrap_or("").to_ascii_uppercase();
+                        let family = selector
+                            .split(':')
+                            .next()
+                            .unwrap_or("")
+                            .to_ascii_uppercase();
                         if family == "ARGS" || family == "REQUEST_HEADERS" {
                             let mut values = Vec::new();
-                            for candidate in selected.iter().filter(|candidate| candidate.position == selector_index) {
-                                values.push(crate::variables::Value { key: Some(candidate.name), bytes: std::borrow::Cow::Borrowed(candidate.value) });
+                            for candidate in selected
+                                .iter()
+                                .filter(|candidate| candidate.position == selector_index)
+                            {
+                                values.push(crate::variables::Value {
+                                    key: Some(candidate.name),
+                                    bytes: std::borrow::Cow::Borrowed(candidate.value),
+                                });
                             }
                             Some(values)
                         } else {
-                            crate::RequestVariables::resolve_with_processor(request, selector.as_bytes(), request_body_processor)
+                            crate::RequestVariables::resolve_with_processor(
+                                request,
+                                selector.as_bytes(),
+                                request_body_processor,
+                            )
                         }
                     } else {
-                        crate::RequestVariables::resolve_with_processor(request, selector.as_bytes(), request_body_processor)
+                        crate::RequestVariables::resolve_with_processor(
+                            request,
+                            selector.as_bytes(),
+                            request_body_processor,
+                        )
                     };
                     if let Some(values) = candidate_values {
                         for value in values {
