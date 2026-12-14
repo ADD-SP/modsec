@@ -422,8 +422,10 @@ fn comparable_view(value: &Value) -> Result<Value, String> {
         .and_then(Value::as_array)
         .into_iter()
         .flatten()
-        .filter(|_| !rejected)
         .map(|tx| -> Result<Value, String> {
+            if rejected {
+                return Ok(json!({"transaction_id":tx.get("transaction_id"),"rejected":true}));
+            }
             // Project phase outcomes rather than just their count. The candidate
             // API returns Result while ModSecurity returns an integer; zero is
             // the reference adapter's ordinary success value. Preserve nonzero
@@ -672,6 +674,22 @@ fn validate_observation(value: &Value, case: &Case) -> Result<(), String> {
     }
     if !value.get("audit_enabled").is_some_and(Value::is_boolean) {
         return Err("audit_enabled must be a boolean".into());
+    }
+    if value["load"] == "reject" {
+        for (i, tx) in transactions.iter().enumerate() {
+            let expected_id = format!("slate-tx-{i}");
+            if tx.get("transaction_id").and_then(Value::as_str) != Some(expected_id.as_str()) {
+                return Err(format!(
+                    "rejected transaction {i} has missing or incorrect transaction_id"
+                ));
+            }
+            if !tx.get("error").is_some_and(Value::is_string) {
+                return Err(format!(
+                    "rejected transaction {i} must carry an adapter transaction error placeholder"
+                ));
+            }
+        }
+        return Ok(());
     }
     let phase_names = [
         "Connection",
@@ -1817,15 +1835,17 @@ mod tests {
     }
 
     #[test]
-    fn rejected_load_ignores_adapter_only_transaction_placeholders() {
+    fn rejected_load_preserves_transaction_cardinality_and_identity() {
         let candidate = json!({"load":"reject","reason":"unknown action",
-            "transactions":[]});
+            "transactions":[{"transaction_id":"slate-tx-0","error":"unknown action"},
+                {"transaction_id":"slate-tx-1","error":"unknown action"}]});
         let reference = json!({"load":"reject","reason":"unknown action",
-            "transactions":[{"error":"unknown action"},{"error":"unknown action"}]});
+            "transactions":[{"transaction_id":"slate-tx-0","error":"other wording"},
+                {"transaction_id":"slate-tx-1","error":"other wording"}]});
         assert!(!differs(&candidate, &reference));
-        let different_reason = json!({"load":"reject","reason":"bad directive",
-            "transactions":[{"error":"bad directive"}]});
-        assert!(differs(&candidate, &different_reason));
+        let wrong_count = json!({"load":"reject","reason":"unknown action",
+            "transactions":[{"transaction_id":"slate-tx-0","error":"x"}]});
+        assert!(differs(&candidate, &wrong_count));
     }
     #[test]
     fn adapter_errors_and_incomplete_results_fail_closed() {
@@ -1946,6 +1966,31 @@ mod tests {
             {"phases":[],"logs":[],"intervention":null}
         ]});
         assert!(validate_observation(&missing, &case).is_err());
+    }
+
+    #[test]
+    fn rejected_rules_require_per_input_transaction_error_records() {
+        let case =
+            decode_case(r#"{"v":1,"id":"reject","rules":"bad","transactions":[{},{}]}"#).unwrap();
+        let valid = json!({"load":"reject","reason":"syntax error","phase_schema":2,"audit_enabled":false,"transactions":[
+            {"transaction_id":"slate-tx-0","error":"syntax error"},
+            {"transaction_id":"slate-tx-1","error":"syntax error"}
+        ]});
+        assert!(validate_observation(&valid, &case).is_ok());
+        assert!(comparable_view(&valid).unwrap()["transactions"][0]["rejected"] == true);
+        for malformed in [
+            json!({"load":"reject","reason":"x","phase_schema":2,"audit_enabled":false,"transactions":[]}),
+            json!({"load":"reject","reason":"x","phase_schema":2,"audit_enabled":false,"transactions":[{"transaction_id":"wrong","error":"x"},{"transaction_id":"slate-tx-1","error":"x"}]}),
+            json!({"load":"reject","reason":"x","phase_schema":2,"audit_enabled":false,"transactions":[{"transaction_id":"slate-tx-0","error":"x"},{"transaction_id":"slate-tx-1"}]}),
+            json!({"error":"protocol failure"}),
+        ] {
+            assert!(
+                validate_observation(&malformed, &case).is_err(),
+                "accepted {malformed}"
+            );
+        }
+        let zero = decode_case(r#"{"v":1,"id":"zero","rules":"bad","transactions":[]}"#).unwrap();
+        assert!(validate_observation(&json!({"load":"reject","reason":"x","phase_schema":2,"audit_enabled":false,"transactions":[]}), &zero).is_ok());
     }
 
     #[test]

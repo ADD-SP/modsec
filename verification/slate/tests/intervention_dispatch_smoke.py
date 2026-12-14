@@ -13,8 +13,10 @@ OUT = pathlib.Path(os.environ.get("SLATE_SMOKE_EVIDENCE", "/tmp/slate-interventi
 cases = [
     {"v": 1, "id": "smoke-null", "rules": 'SecRuleEngine On\nSecRule REQUEST_URI "@streq /x" "id:81001,phase:1,pass,log,msg:marker"', "transactions": [{"uri": "/x"}]},
     {"v": 1, "id": "smoke-disrupt", "rules": 'SecRuleEngine On\nSecRule REQUEST_URI "@streq /x" "id:81002,phase:1,deny,status:403,msg:blocked"', "transactions": [{"uri": "/x"}]},
+    {"v": 1, "id": "smoke-reject", "rules": "SecRuleEngine On\nSecRule REQUEST_URI", "transactions": [{}, {"uri": "/second"}]},
+    {"v": 1, "id": "smoke-empty", "rules": "SecRuleEngine On", "transactions": []},
 ]
-dispatches = ["smoke-dispatch-null", "smoke-dispatch-disrupt"]
+dispatches = ["smoke-dispatch-null", "smoke-dispatch-disrupt", "smoke-dispatch-reject", "smoke-dispatch-empty"]
 
 with tempfile.TemporaryDirectory(prefix="slate-intervention-") as tmp:
     tmp = pathlib.Path(tmp)
@@ -36,15 +38,19 @@ with tempfile.TemporaryDirectory(prefix="slate-intervention-") as tmp:
         if run.returncode:
             raise AssertionError(f"{name} exited {run.returncode}: {run.stderr}")
         lines = run.stdout.splitlines()
-        if len(lines) != 2:
-            raise AssertionError(f"{name}: expected two protocol records, got {len(lines)}; stderr={run.stderr}")
+        if len(lines) != len(cases):
+            raise AssertionError(f"{name}: expected {len(cases)} protocol records, got {len(lines)}; stderr={run.stderr}")
         rows = [json.loads(line) for line in lines]
         for wanted, row in zip(dispatches, rows):
             assert row.get("dispatch_id") == wanted, (name, wanted, row)
             assert "error" not in row, (name, row)
-            assert row.get("load") == "accept", (name, row)
-            assert len(row.get("transactions", [])) == 1, (name, row)
-        interventions = [row["transactions"][0].get("intervention", "MISSING") for row in rows]
+            assert "error" not in row, (name, row)
+        assert all(rows[i].get("load") == "accept" and len(rows[i]["transactions"]) == 1 for i in (0, 1)), (name, rows)
+        assert rows[2].get("load") == "reject" and len(rows[2].get("transactions", [])) == 2, (name, rows[2])
+        assert [tx.get("transaction_id") for tx in rows[2]["transactions"]] == ["slate-tx-0", "slate-tx-1"], (name, rows[2])
+        assert all(isinstance(tx.get("error"), str) for tx in rows[2]["transactions"]), (name, rows[2])
+        assert rows[3].get("load") == "accept" and rows[3].get("transactions") == [], (name, rows[3])
+        interventions = [rows[i]["transactions"][0].get("intervention", "MISSING") for i in (0, 1)]
         assert interventions[0] is None, (name, "null intervention expected", interventions[0])
         assert isinstance(interventions[1], dict), (name, "intervention object expected", interventions[1])
         if name == "reference":
@@ -53,7 +59,6 @@ with tempfile.TemporaryDirectory(prefix="slate-intervention-") as tmp:
             assert isinstance(interventions[1]["log"], str) and '[id "81002"]' in interventions[1]["log"]
         else:
             assert interventions[1].get("type") == "deny", (name, "deny expected", interventions[1])
-        assert all(row["transactions"][0]["transaction_id"] == "slate-tx-0" for row in rows)
         observations[name] = rows
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps({"verdict": "smoke-only-not-parity", "dispatch_ids": dispatches,

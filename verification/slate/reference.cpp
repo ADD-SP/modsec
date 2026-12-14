@@ -168,7 +168,7 @@ static std::string process(yajl_val c) {
         yajl_gen_string(txg,(const unsigned char*)"intervention",12);
         if(!captured_intervention.empty()){ yajl_val saved=yajl_tree_parse(captured_intervention.c_str(),nullptr,0); if(!saved) throw std::runtime_error("internal intervention JSON error"); yajl_gen_map_open(txg); auto status=get(saved,"status"); auto disruptive=get(saved,"disruptive"); yajl_gen_string(txg,(const unsigned char*)"status",6); yajl_gen_integer(txg,status->u.number.i); yajl_gen_string(txg,(const unsigned char*)"disruptive",10); yajl_gen_bool(txg,YAJL_IS_TRUE(disruptive)); auto url=get(saved,"url"); if(url){yajl_gen_string(txg,(const unsigned char*)"url",3);yajl_gen_string(txg,(const unsigned char*)url->u.string,strlen(url->u.string));} auto log=get(saved,"log"); if(log){yajl_gen_string(txg,(const unsigned char*)"log",3);yajl_gen_string(txg,(const unsigned char*)log->u.string,strlen(log->u.string));} yajl_gen_map_close(txg); yajl_tree_free(saved); }
         else yajl_gen_null(txg);
-      } else emit(txg,"error",rs.getParserError());
+      } else { emit(txg,"transaction_id","slate-tx-"+std::to_string(i)); emit(txg,"error",rs.getParserError()); }
       yajl_gen_map_close(txg); if(i) out+=","; out+=dump(txg); yajl_gen_clear(txg); yajl_gen_free(txg);
     }
     active_logs = nullptr;

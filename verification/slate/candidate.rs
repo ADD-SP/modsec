@@ -29,7 +29,12 @@ fn run(envelope: &Value) -> Result<Value,String> {
     });
     let engine=match Engine::compile_source(1,&rules) {
         Ok(e)=>e,
-        Err(e)=>return Ok(json!({"dispatch_id":dispatch_id,"load":"reject","reason":e.to_string(),"transactions":[]})),
+        Err(e)=>{
+            let reason=e.to_string();
+            let transactions=c.get("transactions").and_then(Value::as_array).ok_or("transactions must be array")?
+                .iter().enumerate().map(|(i,_)| json!({"transaction_id":format!("slate-tx-{i}"),"error":reason})).collect::<Vec<_>>();
+            return Ok(json!({"dispatch_id":dispatch_id,"load":"reject","reason":reason,"phase_schema":2,"audit_enabled":audit_enabled,"transactions":transactions}));
+        },
     };
     let probes: Vec<String> = c.get("probes").and_then(Value::as_array).into_iter().flatten()
         .map(|p| p.as_str().map(str::to_owned).ok_or_else(|| "probe names must be strings".to_owned()))
