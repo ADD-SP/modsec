@@ -27,6 +27,8 @@ use std::{error::Error, fmt};
 
 mod variables;
 pub use variables::{RequestVariables, Value as VariableValue};
+mod sources;
+pub use sources::SourceError;
 mod fields;
 pub use fields::{
     Argument, ArgumentBytes, ArgumentView, FormError, FormLimits, Header, OwnedArgument, Request,
@@ -48,8 +50,10 @@ peg::parser! {
         rule word() -> &'src str = [l if l.token == lexer::Token::Word] { l.text }
         rule number() -> &'src str = [l if l.token == lexer::Token::Number] { l.text }
         rule quoted() -> &'src str = [l if l.token == lexer::Token::Quoted] { l.text }
+        rule path() -> &'src str = [l if l.token == lexer::Token::Path] { l.text }
         rule eol() = is(lexer::Token::Newline)*
         pub rule engine() = is(lexer::Token::SecRuleEngine) is(lexer::Token::Word) eol()
+        pub rule include_line() -> &'src str = is(lexer::Token::Include) p:(quoted() / path() / word()) eol() { p }
         pub rule action_line() -> &'src str = is(lexer::Token::SecAction) a:quoted() eol() { a }
         pub rule rule_line() -> (&'src str, &'src str, &'src str) =
             is(lexer::Token::SecRule) v:word() op:quoted() actions:quoted() eol() { (v, op, actions) }
@@ -260,6 +264,27 @@ impl Engine {
 
         let (enabled, rules) = compile::compile(statements)?;
         Ok(RuleSet { enabled, rules })
+    }
+
+    /// Load a local rule file, expanding `Include` directives in place.
+    /// Include paths are resolved relative to the file containing the directive.
+    pub fn load_file(&self, path: impl AsRef<std::path::Path>) -> Result<RuleSet, SourceError> {
+        let lines = sources::load(path.as_ref())?;
+        let source = lines
+            .iter()
+            .map(|line| line.text.as_str())
+            .collect::<Vec<_>>()
+            .join("\n");
+        self.load(&source).map_err(|error| {
+            let source_line = lines.get(error.line.saturating_sub(1));
+            match source_line {
+                Some(line) => SourceError::RuleAt {
+                    path: line.path.clone(),
+                    source: LoadError::new(line.line, error.message),
+                },
+                None => SourceError::Rule(error),
+            }
+        })
     }
 }
 
