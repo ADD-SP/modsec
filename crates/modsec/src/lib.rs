@@ -400,6 +400,27 @@ impl<'s, 'r> Transaction<'s, 'r> {
         self.request.response_protocol()
     }
 
+    /// Borrow the host-supplied client address, if available.
+    pub fn remote_addr(&self) -> Option<&'r [u8]> {
+        self.request.remote_addr()
+    }
+    /// Borrow the host-supplied client port, if available.
+    pub fn remote_port(&self) -> Option<&'r [u8]> {
+        self.request.remote_port()
+    }
+    /// Borrow the host-supplied server address, if available.
+    pub fn server_addr(&self) -> Option<&'r [u8]> {
+        self.request.server_addr()
+    }
+    /// Borrow the host-supplied server port, if available.
+    pub fn server_port(&self) -> Option<&'r [u8]> {
+        self.request.server_port()
+    }
+    /// Borrow the host-supplied per-transaction identity, if available.
+    pub fn unique_id(&self) -> Option<&'r [u8]> {
+        self.request.unique_id()
+    }
+
     /// Read a transaction-local TX value as bytes.
     ///
     /// Names may be provided as `TX.name` or `name`, case-insensitively.
