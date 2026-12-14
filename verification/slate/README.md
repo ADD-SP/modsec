@@ -104,11 +104,11 @@ engines. Build and run it from this directory with `cargo test --locked`.
 
 ## Standalone candidate adapter
 
-`build-candidate.sh` copies the checked-in `candidate.Cargo.lock` into a freshly recreated `SLATE_CANDIDATE_BUILD` directory (default `/tmp/slate-candidate`), writes the temporary manifest, and uses `cargo build --locked`. It then runs all-target Clippy with `-D warnings` and checks `candidate.rs` with nightly rustfmt, Edition 2024. Set `MODSEC_SOURCE` to an independent engine checkout. `CARGO_TARGET_DIR` is intentionally unset by the verification recipe so artifacts stay isolated under the build directory. The lock is generated for the supplied standalone manifest and pins its complete transitive dependency graph.
+`build-candidate.sh` copies the checked-in `candidate.Cargo.lock` into a unique `mktemp -d` child of `SLATE_CANDIDATE_BUILD` (default parent `/tmp/slate-candidate`), writes the temporary manifest, and uses `cargo build --locked`. It then runs all-target Clippy with `-D warnings` and checks `candidate.rs` with nightly rustfmt, Edition 2024. Set `MODSEC_SOURCE` to an independent engine checkout. The script explicitly sets `--target-dir` inside that unique child and never deletes caller-owned paths. The lock is generated for the supplied standalone manifest and pins its complete transitive dependency graph.
 
 独立候选适配器
 
-`build-candidate.sh` 将已纳入版本控制的 `candidate.Cargo.lock` 复制到全新重建的 `SLATE_CANDIDATE_BUILD` 目录（默认 `/tmp/slate-candidate`），生成临时清单并使用 `cargo build --locked`。随后对所有目标运行带 `-D warnings` 的 Clippy，并以 nightly rustfmt 按 Edition 2024 检查 `candidate.rs`。将 `MODSEC_SOURCE` 设置为独立引擎检出目录。验证配方不设置 `CARGO_TARGET_DIR`，因此构建产物隔离在该构建目录中。此锁文件对应所提供的独立清单，并固定完整传递依赖图。
+`build-candidate.sh` 将已纳入版本控制的 `candidate.Cargo.lock` 复制到 `SLATE_CANDIDATE_BUILD` 下由 `mktemp -d` 创建的唯一子目录（默认父目录 `/tmp/slate-candidate`），生成临时清单并使用 `cargo build --locked`。随后对所有目标运行带 `-D warnings` 的 Clippy，并以 nightly rustfmt 按 Edition 2024 检查 `candidate.rs`。将 `MODSEC_SOURCE` 设置为独立引擎检出目录。脚本显式设置 `--target-dir` 到该唯一子目录内，且不会删除调用方拥有的路径。此锁文件对应所提供的独立清单，并固定完整传递依赖图。
 
 ## Dependency policy
 

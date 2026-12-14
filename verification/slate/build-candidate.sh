@@ -2,9 +2,9 @@
 set -eu
 : "${MODSEC_SOURCE:?set MODSEC_SOURCE to an independent engine checkout}"
 root=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
-tmp=${SLATE_CANDIDATE_BUILD:-"${TMPDIR:-/tmp}/slate-candidate"}
-# Keep generated artifacts inside the caller-selected isolated build directory.
-rm -rf "$tmp"
+parent=${SLATE_CANDIDATE_BUILD:-"${TMPDIR:-/tmp}/slate-candidate"}
+mkdir -p "$parent"
+tmp=$(mktemp -d "$parent/build.XXXXXXXX")
 mkdir -p "$tmp/src"
 cp "$root/candidate.Cargo.lock" "$tmp/Cargo.lock"
 cp "$root/candidate.rs" "$tmp/src/main.rs"
@@ -15,9 +15,9 @@ version = "0.1.0"
 edition = "2024"
 [dependencies]
 modsec = { path = "$MODSEC_SOURCE/crates/modsec" }
-serde_json = "=1.0.140"
+serde_json = "=1.0.28"
 EOF
-cargo build --locked --manifest-path "$tmp/Cargo.toml"
-cargo clippy --locked --manifest-path "$tmp/Cargo.toml" --all-targets -- -D warnings
+cargo build --locked --manifest-path "$tmp/Cargo.toml" --target-dir "$tmp/target"
+cargo clippy --locked --manifest-path "$tmp/Cargo.toml" --target-dir "$tmp/target" --all-targets -- -D warnings
 rustfmt +nightly --edition 2024 --check "$root/candidate.rs"
 printf '%s\n' "$tmp/target/debug/slate-candidate-adapter"
