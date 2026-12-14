@@ -23,7 +23,10 @@ fn parses_every_active_statement_without_lowering_configuration_semantics() {
     let statements = modsec::statement::parse_config(source).expect("complete config parses");
     assert_eq!(statements.len(), 31);
     assert_eq!(
-        statements.iter().filter(|s| matches!(s, modsec::statement::Statement::Rule(_))).count(),
+        statements
+            .iter()
+            .filter(|s| matches!(s, modsec::statement::Statement::Rule(_)))
+            .count(),
         7
     );
     assert!(statements.iter().any(|s| matches!(s,

@@ -156,14 +156,19 @@ pub fn parse_config(source: &str) -> Result<Vec<Statement>, ParseError> {
             Statement::Rule(text.to_owned())
         } else {
             let directive = parse_directive(text)?;
-            Statement::Directive { name: directive.name.to_owned(), body: directive.body.to_owned() }
+            Statement::Directive {
+                name: directive.name.to_owned(),
+                body: directive.body.to_owned(),
+            }
         };
         parsed.push(value);
         pending.clear();
         pending_start = None;
     }
     if !pending.trim().is_empty() {
-        return Err(ParseError { offset: source.len() });
+        return Err(ParseError {
+            offset: source.len(),
+        });
     }
     Ok(parsed)
 }
@@ -250,19 +255,32 @@ mod tests {
         for input in ["SecUnknown x", "SecMarker", "SecRuleEngine", "SecAuditLog"] {
             assert!(parse_directive(input).is_err(), "accepted {input:?}");
         }
-        assert_eq!(parse_directive("SecRuleEngine On").unwrap().name, "SecRuleEngine");
+        assert_eq!(
+            parse_directive("SecRuleEngine On").unwrap().name,
+            "SecRuleEngine"
+        );
     }
 
     #[test]
     fn directive_keyword_prefixes_are_disambiguated() {
-        for keyword in [
-            "SecAuditLog", "SecAuditLogParts", "SecAuditLogRelevantStatus",
-            "SecAuditLogType", "SecPcreMatchLimit", "SecPcreMatchLimitRecursion",
-            "SecRequestBodyLimit", "SecRequestBodyLimitAction",
-            "SecRequestBodyNoFilesLimit", "SecResponseBodyLimit",
-            "SecResponseBodyLimitAction", "SecRule", "SecRuleEngine",
+        // Keep the overlap checks meaningful without relying on a generic
+        // operand that is invalid for value-constrained directives.
+        for (keyword, operand) in [
+            ("SecAuditLog", "/var/log/modsec_audit.log"),
+            ("SecAuditLogParts", "ABIJDEFHZ"),
+            ("SecAuditLogRelevantStatus", r#""^(?:5|4(?!04))""#),
+            ("SecAuditLogType", "Serial"),
+            ("SecPcreMatchLimit", "1000"),
+            ("SecPcreMatchLimitRecursion", "1000"),
+            ("SecRequestBodyLimit", "13107200"),
+            ("SecRequestBodyLimitAction", "Reject"),
+            ("SecRequestBodyNoFilesLimit", "131072"),
+            ("SecResponseBodyLimit", "524288"),
+            ("SecResponseBodyLimitAction", "ProcessPartial"),
+            ("SecRule", r#"REQUEST_METHOD "@streq GET""#),
+            ("SecRuleEngine", "On"),
         ] {
-            let input = format!("{keyword} value");
+            let input = format!("{keyword} {operand}");
             assert_eq!(parse_directive(&input).unwrap().name, keyword);
         }
     }
