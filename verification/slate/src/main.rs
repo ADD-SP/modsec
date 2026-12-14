@@ -1205,8 +1205,26 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         }
     }
     // Closing stdin is required for persistent adapters to observe EOF and exit.
-    let a = actual.close()?;
-    let r = reference.close()?;
+    // A batch is not valid if either persistent worker fails to shut down
+    // cleanly, even when every per-case response was well-formed. Attempt to
+    // close both sides so the second child is reaped on the first-side error.
+    let a = actual.close();
+    let r = reference.close();
+    if a.is_err() || r.is_err() {
+        let actual_error = a.as_ref().err().map(ToString::to_string);
+        let reference_error = r.as_ref().err().map(ToString::to_string);
+        println!(
+            "{}",
+            json!({"v":1,"status":"batch_invalid","reason":"adapter_shutdown_failure",
+            "actual_error":actual_error,"reference_error":reference_error})
+        );
+        return Err(format!(
+            "adapter shutdown failure actual={actual_error:?}, reference={reference_error:?}"
+        )
+        .into());
+    }
+    let a = a?;
+    let r = r?;
     if !a.success() || !r.success() || failed {
         return Err(format!("adapter exit status actual={a}, reference={r}").into());
     }
