@@ -1415,14 +1415,23 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 AuditEngineMode::Off => false,
                 AuditEngineMode::On => true,
                 AuditEngineMode::RelevantOnly => {
-                    if let Some(status) = self.request.response_status() {
-                        let regex =
-                            self.ruleset
-                                .audit_relevant_status
-                                .as_ref()
-                                .map_err(|error| {
-                                    TransactionError::InvalidAuditRelevantStatus(error.clone())
-                                })?;
+                    // v3.0.17 saves a RelevantOnly transaction when either its
+                    // response status is selected or it has a rule message not
+                    // suppressed by `noauditlog`. This is independent of a
+                    // message's `audit_logging` policy annotation.
+                    let rule_event = self.messages.iter().any(|message| {
+                        message.audit_logging != Some(false)
+                    });
+                    if rule_event {
+                        true
+                    } else if let Some(status) = self.request.response_status() {
+                        let regex = self
+                            .ruleset
+                            .audit_relevant_status
+                            .as_ref()
+                            .map_err(|error| {
+                                TransactionError::InvalidAuditRelevantStatus(error.clone())
+                            })?;
                         regex
                             .is_match(status.to_string().as_bytes())
                             .map_err(|error| {
