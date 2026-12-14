@@ -219,16 +219,71 @@ pub(super) fn compile(
                         return Err(LoadError::new(line, "target exclusions are unsupported"));
                     }
                     for target in &targets {
-                        if matches!(target.variable.to_ascii_uppercase().as_str(), "REQUEST_HEADERS" | "REQUEST_COOKIES" | "ARGS" | "ARGS_GET" | "ARGS_POST") && !matches!(operator, MethodOperator::String(StringOperator::Streq)) {
-                            return Err(LoadError::new(line, "unsupported operator for collection variable"));
+                        if matches!(
+                            target.variable.to_ascii_uppercase().as_str(),
+                            "REQUEST_HEADERS"
+                                | "REQUEST_COOKIES"
+                                | "ARGS"
+                                | "ARGS_GET"
+                                | "ARGS_POST"
+                        ) && !matches!(operator, MethodOperator::String(StringOperator::Streq))
+                        {
+                            return Err(LoadError::new(
+                                line,
+                                "unsupported operator for collection variable",
+                            ));
                         }
-                        let selector = target.selector.map_or_else(|| target.variable.to_owned(), |s| format!("{}:{s}", target.variable));
+                        let selector = target.selector.map_or_else(
+                            || target.variable.to_owned(),
+                            |s| format!("{}:{s}", target.variable),
+                        );
                         let family = target.variable.to_ascii_uppercase();
-                        let supported = matches!(family.as_str(), "REQUEST_METHOD" | "REQUEST_URI" | "REQUEST_URI_RAW" | "REQUEST_URI_PATH" | "REQUEST_FILENAME" | "QUERY_STRING" | "REQUEST_HEADERS" | "REQUEST_HEADERS_NAMES" | "REQUEST_HEADERS_COUNT" | "REQUEST_COOKIES" | "REQUEST_COOKIES_NAMES" | "REQUEST_COOKIES_COUNT" | "ARGS" | "ARGS_GET" | "ARGS_POST" | "ARGS_NAMES" | "ARGS_COUNT" | "ARGS_GET_NAMES" | "ARGS_POST_NAMES" | "ARGS_GET_COUNT" | "ARGS_POST_COUNT") || (selector.contains(':') && matches!(family.as_str(), "REQUEST_HEADERS" | "REQUEST_COOKIES" | "ARGS" | "ARGS_GET" | "ARGS_POST"));
-                        if !supported { return Err(LoadError::new(line, "unsupported variable")); }
+                        let supported = matches!(
+                            family.as_str(),
+                            "REQUEST_METHOD"
+                                | "REQUEST_URI"
+                                | "REQUEST_URI_RAW"
+                                | "REQUEST_URI_PATH"
+                                | "REQUEST_FILENAME"
+                                | "QUERY_STRING"
+                                | "REQUEST_HEADERS"
+                                | "REQUEST_HEADERS_NAMES"
+                                | "REQUEST_HEADERS_COUNT"
+                                | "REQUEST_COOKIES"
+                                | "REQUEST_COOKIES_NAMES"
+                                | "REQUEST_COOKIES_COUNT"
+                                | "ARGS"
+                                | "ARGS_GET"
+                                | "ARGS_POST"
+                                | "ARGS_NAMES"
+                                | "ARGS_COUNT"
+                                | "ARGS_GET_NAMES"
+                                | "ARGS_POST_NAMES"
+                                | "ARGS_GET_COUNT"
+                                | "ARGS_POST_COUNT"
+                        ) || (selector.contains(':')
+                            && matches!(
+                                family.as_str(),
+                                "REQUEST_HEADERS"
+                                    | "REQUEST_COOKIES"
+                                    | "ARGS"
+                                    | "ARGS_GET"
+                                    | "ARGS_POST"
+                            ));
+                        if !supported {
+                            return Err(LoadError::new(line, "unsupported variable"));
+                        }
                     }
                     RuleCondition::RequestVariables {
-                        selectors: targets.into_iter().map(|t| t.selector.map_or_else(|| t.variable.to_owned(), |s| format!("{}:{s}", t.variable))).collect(),
+                        selectors: targets
+                            .into_iter()
+                            .map(|t| {
+                                t.selector.map_or_else(
+                                    || t.variable.to_owned(),
+                                    |s| format!("{}:{s}", t.variable),
+                                )
+                            })
+                            .collect(),
                         operator,
                         parameter: parameter.to_owned(),
                         negated,

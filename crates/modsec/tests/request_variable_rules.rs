@@ -67,23 +67,72 @@ fn missing_key_declines_and_method_remains_supported() {
 #[test]
 fn target_lists_match_either_target_and_reject_unsupported_members() {
     let rule = r#"SecRule REQUEST_METHOD|REQUEST_HEADERS:X "@streq GET" "id:77,phase:1,deny""#;
-    assert_eq!(run(rule, Request::new("GET")), Outcome::Deny { status: 403, rule_id: 77 });
-    let headers = [Header { name: b"X", value: b"GET" }];
-    assert_eq!(run(rule, Request::new("POST").with_headers(&headers)), Outcome::Deny { status: 403, rule_id: 77 });
+    assert_eq!(
+        run(rule, Request::new("GET")),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 77
+        }
+    );
+    let headers = [Header {
+        name: b"X",
+        value: b"GET",
+    }];
+    assert_eq!(
+        run(rule, Request::new("POST").with_headers(&headers)),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 77
+        }
+    );
     assert_eq!(run(rule, Request::new("POST")), Outcome::Continue);
     assert!(Engine.load("SecRuleEngine On\nSecRule REQUEST_METHOD|UNKNOWN_SELECTOR \"@streq GET\" \"id:78,phase:1,deny\"\n").is_err());
 }
 
 #[test]
 fn uri_query_and_cookie_selectors_execute_via_engine() {
-    let headers = [Header { name: b"Cookie", value: b"sid=abc; empty=" }];
+    let headers = [Header {
+        name: b"Cookie",
+        value: b"sid=abc; empty=",
+    }];
     let uri = Request::with_uri(b"GET", b"/path?q=yes");
-    assert_eq!(run(r#"SecRule REQUEST_URI "@streq /path?q=yes" "id:3,phase:1,deny""#, uri), Outcome::Deny { status: 403, rule_id: 3 });
+    assert_eq!(
+        run(
+            r#"SecRule REQUEST_URI "@streq /path?q=yes" "id:3,phase:1,deny""#,
+            uri
+        ),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 3
+        }
+    );
     let query = Request::with_uri(b"GET", b"/path?q=yes");
-    assert_eq!(run(r#"SecRule QUERY_STRING "@streq q=yes" "id:4,phase:1,deny""#, query), Outcome::Deny { status: 403, rule_id: 4 });
+    assert_eq!(
+        run(
+            r#"SecRule QUERY_STRING "@streq q=yes" "id:4,phase:1,deny""#,
+            query
+        ),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 4
+        }
+    );
     let cookie = Request::new("GET").with_headers(&headers);
-    assert_eq!(run(r#"SecRule REQUEST_COOKIES:sid "@streq abc" "id:5,phase:1,deny""#, cookie), Outcome::Deny { status: 403, rule_id: 5 });
-    assert!(Engine.load("SecRuleEngine On\nSecRule ARGS: \"@streq x\" \"id:6,phase:1,deny\"\n").is_err());
+    assert_eq!(
+        run(
+            r#"SecRule REQUEST_COOKIES:sid "@streq abc" "id:5,phase:1,deny""#,
+            cookie
+        ),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 5
+        }
+    );
+    assert!(
+        Engine
+            .load("SecRuleEngine On\nSecRule ARGS: \"@streq x\" \"id:6,phase:1,deny\"\n")
+            .is_err()
+    );
 }
 
 #[test]
