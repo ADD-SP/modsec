@@ -336,11 +336,43 @@ pub enum Severity {
     Debug,
     Numeric(i32),
 }
+
+/// Recognized audit log part identifiers. Body and sink-specific parts are
+/// recognized for configuration compatibility but are not materialized yet.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum AuditLogPart {
+    A,
+    B,
+    C,
+    D,
+    E,
+    F,
+    G,
+    H,
+    I,
+    J,
+    K,
+    Z,
+}
+
+/// Host-visible selected audit section backed by facts currently available.
+#[derive(Debug, Clone, Copy)]
+pub struct AuditLogSection<'a> {
+    /// Section identifier in configured order (mandatory A and Z included).
+    pub part: AuditLogPart,
+    /// Ordinary ordered request headers for supported section B.
+    pub request_headers: Option<&'a [Header<'a>]>,
+    /// Ordinary ordered response headers for supported section F.
+    pub response_headers: Option<&'a [Header<'a>]>,
+    /// Rule message metadata for supported section I.
+    pub messages: Option<&'a [RuleMessage]>,
+}
 /// Immutable, shareable compiled ruleset.
 #[derive(Debug, Clone)]
 pub struct RuleSet {
     mode: RuleEngineMode,
     audit_engine: AuditEngineMode,
+    audit_log_parts: Vec<AuditLogPart>,
     rules: Vec<Rule>,
     collections: collections::CollectionStore,
     global_collection: collections::GlobalCollection,
@@ -490,6 +522,13 @@ impl Engine {
         let mut response_body_mime_types_cleared = false;
         let mut cookie_format = 0u8;
         let mut audit_engine = AuditEngineMode::Off;
+        let mut audit_log_parts = vec![
+            AuditLogPart::A,
+            AuditLogPart::B,
+            AuditLogPart::F,
+            AuditLogPart::H,
+            AuditLogPart::Z,
+        ];
         for logical in source_map.logical_lines() {
             let original_text = logical.text();
             let normalized_text;
@@ -557,6 +596,39 @@ impl Engine {
                             "relevantonly" => AuditEngineMode::RelevantOnly,
                             _ => return Err(LoadError::new(line, "invalid SecAuditEngine value")),
                         };
+                        continue;
+                    }
+                    name if name.eq_ignore_ascii_case("SecAuditLogParts") => {
+                        let mut selected = Vec::new();
+                        for byte in directive.body.trim().bytes() {
+                            let part = match byte {
+                                b'A' => AuditLogPart::A,
+                                b'B' => AuditLogPart::B,
+                                b'C' => AuditLogPart::C,
+                                b'D' => AuditLogPart::D,
+                                b'E' => AuditLogPart::E,
+                                b'F' => AuditLogPart::F,
+                                b'G' => AuditLogPart::G,
+                                b'H' => AuditLogPart::H,
+                                b'I' => AuditLogPart::I,
+                                b'J' => AuditLogPart::J,
+                                b'K' => AuditLogPart::K,
+                                b'Z' => AuditLogPart::Z,
+                                _ => {
+                                    return Err(LoadError::new(
+                                        line,
+                                        "invalid SecAuditLogParts value",
+                                    ));
+                                }
+                            };
+                            if !selected.contains(&part) {
+                                selected.push(part);
+                            }
+                        }
+                        if selected.is_empty() {
+                            return Err(LoadError::new(line, "empty SecAuditLogParts value"));
+                        }
+                        audit_log_parts = selected;
                         continue;
                     }
                     "SecRequestBodyLimit" => {
@@ -735,6 +807,7 @@ impl Engine {
         Ok(RuleSet {
             mode,
             audit_engine,
+            audit_log_parts,
             rules,
             collections: collections::CollectionStore::default(),
             global_collection: collections::GlobalCollection::new(),
@@ -861,6 +934,42 @@ impl<'s, 'r> Transaction<'s, 'r> {
     /// does not write files or invoke an audit sink.
     pub fn audit_decision(&self) -> Option<bool> {
         self.audit_decision
+    }
+
+    /// Return the selected audit section view after logging processing.
+    /// Parts A and Z are mandatory. Only B (request headers), F (response
+    /// headers), and I (rule messages) currently expose facts; other selected
+    /// parts remain present with empty payloads. No audit sink is written.
+    pub fn audit_sections(&self) -> Option<Vec<AuditLogSection<'_>>> {
+        if self.audit_decision != Some(true) {
+            return None;
+        }
+        let mut parts = self.ruleset.audit_log_parts.clone();
+        for mandatory in [AuditLogPart::A, AuditLogPart::Z] {
+            if !parts.contains(&mandatory) {
+                parts.push(mandatory);
+            }
+        }
+        parts.retain(|part| *part != AuditLogPart::A && *part != AuditLogPart::Z);
+        parts.insert(0, AuditLogPart::A);
+        parts.push(AuditLogPart::Z);
+        let requested = self.ruleset.audit_log_parts.to_vec();
+        parts.retain(|part| {
+            *part == AuditLogPart::A || *part == AuditLogPart::Z || requested.contains(part)
+        });
+        Some(
+            parts
+                .into_iter()
+                .map(|part| AuditLogSection {
+                    part,
+                    request_headers: (part == AuditLogPart::B).then_some(self.request.headers()),
+                    response_headers: (part == AuditLogPart::F)
+                        .then(|| self.request.response_headers())
+                        .flatten(),
+                    messages: (part == AuditLogPart::I).then_some(self.messages()),
+                })
+                .collect(),
+        )
     }
 
     /// Return the URI bytes borrowed from the request.
