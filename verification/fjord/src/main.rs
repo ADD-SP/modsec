@@ -454,6 +454,15 @@ fn generation(seed: u64, mode: &str, i: u64) -> (String, String, String) {
     } else {
         r.pick(&["alpha=1", "q=fjord", "", "x=GET"])
     };
+    let tx_value = if mode == "combination" && combo_target == Some("TX:fjord") {
+        if matches!(sample, MatchSample::Hit) {
+            7
+        } else {
+            2
+        }
+    } else {
+        7
+    };
     let tx = format!(
         "{{\"method\":{},\"uri\":{},\"request_headers\":[[\"X-Fjord\",{}],[\"X-Fjord\",\"beta\"],[\"Content-Type\",\"application/x-www-form-urlencoded\"]],\"request_body\":[{}],\"status\":{},\"response_body\":[\"synthetic response\"]}}",
         quoted(method),
@@ -470,9 +479,11 @@ fn generation(seed: u64, mode: &str, i: u64) -> (String, String, String) {
         }
     );
     let config = if mode == "combination" && combo_target == Some("TX:fjord") {
-        "SecRuleEngine On\nSecRequestBodyAccess On\nSecResponseBodyAccess On\nSecAction \"id:929999,phase:1,pass,setvar:tx.fjord=7\"\n"
+        format!(
+            "SecRuleEngine On\nSecRequestBodyAccess On\nSecResponseBodyAccess On\nSecAction \"id:929999,phase:1,pass,setvar:tx.fjord={tx_value}\"\n"
+        )
     } else {
-        "SecRuleEngine On\nSecRequestBodyAccess On\nSecResponseBodyAccess On\n"
+        "SecRuleEngine On\nSecRequestBodyAccess On\nSecResponseBodyAccess On\n".to_owned()
     };
     (
         format!("{}{}\n", config, rule),
@@ -667,6 +678,18 @@ mod tests {
         let request_body = generation(1, "combination", 14).0;
         assert!(request_body.contains("REQUEST_BODY") && request_body.contains("phase:2"));
         assert!(response.contains("RESPONSE_STATUS") && response.contains("phase:3"));
+    }
+
+    #[test]
+    fn tx_combination_fixture_pairs_hit_and_miss_with_matching_seed_value() {
+        let (hit_rules, hit_tx, _) = generation(11, "combination", 18);
+        let (miss_rules, miss_tx, _) = generation(11, "combination", 19);
+        assert!(hit_rules.contains("setvar:tx.fjord=7"));
+        assert!(miss_rules.contains("setvar:tx.fjord=2"));
+        assert!(hit_rules.contains("@eq 7") || hit_rules.contains("@streq 7"));
+        assert!(miss_rules.contains("@eq 7") || miss_rules.contains("@streq 7"));
+        assert!(hit_tx.contains("\"status\":200"));
+        assert!(miss_tx.contains("\"status\":200"));
     }
 
     #[test]
