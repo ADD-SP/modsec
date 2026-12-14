@@ -5,10 +5,57 @@ import pathlib
 import subprocess
 import tempfile
 import unittest
+import shutil
 
 HERE = pathlib.Path(__file__).parent
 FIXTURE = pathlib.Path("/opt/modsecurity-3.0.17/test/test-cases/regression/action-block.json")
 SCRIPT = HERE / "run_fixture.py"
+RUNNER = pathlib.Path(os.environ.get("MODSEC_REFERENCE_RUNNER", "/tmp/ms-reference-runner"))
+
+
+def compare_messages(expected, actual):
+    """Compare ordered message records without collapsing repeats."""
+    remaining = list(actual)
+    missing = []
+    for item in expected:
+        try:
+            remaining.remove(item)
+        except ValueError:
+            missing.append(item)
+    return {"missing": missing, "unexpected": remaining,
+            "matches": not missing and not remaining}
+
+
+class MessageComparisonTests(unittest.TestCase):
+    def test_missing_expected_unexpected_and_repetition_are_distinct(self):
+        same = {"rule_id": 1, "phase": 1, "disruptive": False, "message": "repeat"}
+        other = {"rule_id": 2, "phase": 1, "disruptive": False, "message": "extra"}
+        result = compare_messages([same, same], [same, other])
+        self.assertEqual(result["missing"], [same])
+        self.assertEqual(result["unexpected"], [other])
+        self.assertFalse(result["matches"])
+        self.assertEqual(compare_messages([same, same], [same, same])["missing"], [])
+        self.assertEqual(compare_messages([same, same], [same])["missing"], [same])
+
+
+@unittest.skipUnless(RUNNER.is_file(), "compiled local reference runner is unavailable")
+class NativeMessageTests(unittest.TestCase):
+    def test_native_messages_retain_repeats_and_order(self):
+        record = {"title": "benign synthetic repeated messages",
+                  "rules": ["SecRuleEngine On",
+                            'SecRule REQUEST_URI "@streq /" "id:987651,phase:1,deny,status:403,log,msg:\'duplicate\'"',
+                            'SecRule REQUEST_URI "@streq /" "id:987652,phase:1,deny,status:403,log,msg:\'duplicate\'"'],
+                  "request": {"method": "GET", "uri": "/", "headers": {}},
+                  "expected": {"http_code": 403}}
+        with tempfile.NamedTemporaryFile("w", encoding="utf-8") as f:
+            json.dump([record], f)
+            f.flush()
+            result = subprocess.run(["python3", str(SCRIPT), f.name, "0"], text=True,
+                                    stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        messages = json.loads(result.stdout)["rule_messages"]
+        self.assertEqual([m["rule_id"] for m in messages], [987651, 987652])
+        self.assertEqual([m["message"] for m in messages], ["Message: duplicate", "Message: duplicate"])
 
 
 @unittest.skipUnless(FIXTURE.exists(), "official local fixture corpus is unavailable")
