@@ -769,7 +769,11 @@ fn check(expected: &Value, observed: &Value) -> Value {
                 retry_pending = true;
             } else {
                 let second_result = check(
-                    &json!({"assertions":[{"stage_id":expected_identity,"raw_output":wanted}]}),
+                    &json!({"assertions":[{
+                        "stage_id":expected_identity,
+                        "assertion_id":stage.get("assertion_id"),
+                        "raw_output":wanted
+                    }]}),
                     &json!({"transactions":[second]}),
                 );
                 pass |= second_result["status"] == "passed";
@@ -1349,6 +1353,25 @@ mod tests {
             check_valid_pair(&expected, &fails_twice)["status"],
             "failed"
         );
+    }
+    #[test]
+    fn retry_stage_identity_is_required_and_output_identity_is_retained() {
+        let expected = json!({"assertions":[{"stage_id":"c#0:input","assertion_id":"c#0:output","raw_output":{"retry_once":true,"status":403}}]});
+        let primary = json!({"transactions":[{"stage_id":"c#0:input","status":200}]});
+        assert_eq!(check(&expected, &primary)["status"], "pending");
+        for retry in [
+            json!({"status":403}),
+            json!({"stage_id":"wrong","status":403}),
+        ] {
+            let observed = json!({"transactions":[{"stage_id":"c#0:input","status":200}],"retry":{"transactions":[retry]}});
+            let result = check(&expected, &observed);
+            assert_eq!(result["status"], "pending");
+            assert_eq!(result["assertions"][0]["assertion_id"], "c#0:output");
+        }
+        let correct = json!({"transactions":[{"stage_id":"c#0:input","status":200}],"retry":{"transactions":[{"stage_id":"c#0:input","status":403}]}});
+        let result = check(&expected, &correct);
+        assert_eq!(result["status"], "passed");
+        assert_eq!(result["assertions"][0]["assertion_id"], "c#0:output");
     }
     #[test]
     fn production_check_rejects_wrong_swapped_extra_and_absent_stage_transactions() {
