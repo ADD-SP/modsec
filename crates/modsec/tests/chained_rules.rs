@@ -69,7 +69,7 @@ fn starter_disruption_and_metadata_are_conditional_on_complete_chain() {
 
 #[test]
 fn disruptive_actions_on_chain_children_are_rejected() {
-    for action in ["deny", "pass"] {
+    for action in ["deny", "pass", "block"] {
         let source = format!(
             "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq POST\" \"id:7011,phase:1,pass,chain\"\nSecRule TX:X \"@streq y\" \"{action}\"\n"
         );
