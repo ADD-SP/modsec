@@ -63,8 +63,10 @@ fn process(line: &str) -> String {
         fn describe(outcome: Outcome) -> String {
             match outcome {
                 Outcome::Continue => "continue".to_owned(),
+                // Keep an outcome atomic: commas are part of the deny payload,
+                // never delimiters between stage observations.
                 Outcome::Deny { status, rule_id } =>
-                    format!("deny,status={status},rule_id={rule_id}"),
+                    format!("deny(status={status};rule_id={rule_id})"),
             }
         }
         let mut stages = Vec::new();
@@ -81,7 +83,7 @@ fn process(line: &str) -> String {
             }
         }
         let accepted = !stages.iter().any(|stage| stage.contains("=deny,"));
-        Ok(format!("accepted={accepted};stages={}", stages.join(",")))
+        Ok(format!("accepted={accepted};stages={}", stages.join("|")))
     })();
     match result {
         Ok(s) => format!("observed\t{s}"),

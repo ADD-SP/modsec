@@ -113,7 +113,7 @@ def parse_observation(observation):
     if not separator or acceptance not in ("accepted=true", "accepted=false"):
         return {"kind": "diagnostic", "diagnostic": observation}
     parsed_stages = []
-    for stage in stages.split(","):
+    for stage in stages.split("|"):
         name, equals, result = stage.partition("=")
         if not equals:
             return {"kind": "diagnostic", "diagnostic": observation}
@@ -143,6 +143,7 @@ def main():
         runner_error = f"bridge_start_error:{error}"
     totals = {"cases": 0, "replayed": 0, "unsupported": 0, "errors": 0}
     bridge_failed = False
+    pending = []
     for path in sorted(root.rglob("*.json")):
         try:
             raw = path.read_bytes()
@@ -227,7 +228,8 @@ def main():
                             "field_disposition": {"rules": "decoded fixture strings; concatenation matches upstream regression_test.cc; original JSON bytes and byte range retained", "config": "upstream regression.cc loads SecDebugLogLevel 9 before each case; preserved above but not applied by this Rust adapter", "request.method": "supplied", "request.uri": "supplied", "request.headers": "supplied", "request.body": "not supplied to phase-1 adapter", "response": "not supplied", "client_server_metadata": "not supplied", "expected": "retained; not evaluated", "later_phases": "not evaluated"}}
                     totals["replayed"] += 1
             totals["cases"] += 1
-            print(json.dumps(item, sort_keys=True, ensure_ascii=False))
+            pending.append((item, source_id, wire if 'wire' in locals() else None))
+    child_state = {"kind": "start_error", "detail": runner_error} if runner is None else {"kind": "ok"}
     if runner is not None:
         try:
             runner.stdin.close()
@@ -235,13 +237,26 @@ def main():
             print(json.dumps({"disposition": "adapter_close_error", "reason": str(error)}))
             totals["errors"] += 1
         try:
-            state = finish_child(runner)
-            if state["kind"] != "ok":
-                print(json.dumps({"disposition": "adapter_process_error", **state}))
-                totals["errors"] += 1
+            child_state = finish_child(runner)
         except (OSError, ValueError) as error:
             print(json.dumps({"disposition": "adapter_wait_error", "reason": str(error)}))
             totals["errors"] += 1
+    if child_state["kind"] != "ok":
+        # Rows are provisional until EOF, process exit and trailing output are
+        # checked. A late failure invalidates every streamed observation.
+        for item, _source, _wire in pending:
+            if item.get("disposition") == "phase1_only_incomplete" or item.get("disposition") == "rust_rejected":
+                item["disposition"] = "adapter_error"
+                item["actual"] = {"kind": "not_available", "diagnostic": "child_lifecycle_failure"}
+                item["reason"] = child_state["kind"]
+                item["assertions"] = "not_evaluated"
+                totals["replayed"] -= 1
+                totals["errors"] += 1
+    for item, _source, _wire in pending:
+        print(json.dumps(item, sort_keys=True, ensure_ascii=False))
+    if child_state["kind"] != "ok":
+        print(json.dumps({"disposition": "adapter_process_error", **child_state}))
+        totals["errors"] += 1
     print(json.dumps({"summary": totals}, sort_keys=True))
     return 0
 
