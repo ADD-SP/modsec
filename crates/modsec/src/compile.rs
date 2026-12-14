@@ -669,6 +669,7 @@ pub(super) fn compile(
                                 "sha1" => crate::Transformation::Sha1,
                                 "htmlEntityDecode" => crate::Transformation::HtmlEntityDecode,
                                 "jsDecode" => crate::Transformation::JsDecode,
+                                "escapeSeqDecode" => crate::Transformation::EscapeSeqDecode,
                                 "normalizePath" => crate::Transformation::NormalizePath,
                                 "normalizePathWin" => crate::Transformation::NormalizePathWin,
                                 "base64Decode" => crate::Transformation::Base64Decode,

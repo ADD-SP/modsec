@@ -40,6 +40,8 @@ pub enum Transformation {
     HtmlEntityDecode,
     /// Decode JavaScript backslash escapes, preserving malformed sequences.
     JsDecode,
+    /// Decode ANSI-C-style escaped bytes (`\\n`, `\\xHH`, and octal escapes).
+    EscapeSeqDecode,
     /// Collapse ordinary dot segments and repeated separators in a path.
     NormalizePath,
     /// As `NormalizePath`, also treating backslashes as Windows separators.
@@ -85,6 +87,7 @@ pub fn apply_transformations<'a>(
             Transformation::Sha1 => sha1(value),
             Transformation::HtmlEntityDecode => html_entity_decode(value),
             Transformation::JsDecode => js_decode(value),
+            Transformation::EscapeSeqDecode => escape_seq_decode(value),
             Transformation::NormalizePath => normalize_path(value, false),
             Transformation::NormalizePathWin => normalize_path(value, true),
             Transformation::Base64Decode => base64_decode(value),
@@ -300,6 +303,69 @@ fn html_entity_decode(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
         i += 1;
     }
     if out == bytes { value } else { Cow::Owned(out) }
+}
+
+fn escape_seq_decode(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
+    let input = value.as_ref();
+    let mut out = Vec::with_capacity(input.len());
+    let mut i = 0;
+    let mut changed = false;
+    while i < input.len() {
+        if input[i] != b'\\' || i + 1 == input.len() {
+            out.push(input[i]);
+            i += 1;
+            continue;
+        }
+        changed = true;
+        let escaped = input[i + 1];
+        let simple = match escaped {
+            b'a' => Some(7),
+            b'b' => Some(8),
+            b'f' => Some(12),
+            b'n' => Some(b'\n'),
+            b'r' => Some(b'\r'),
+            b't' => Some(b'\t'),
+            b'v' => Some(11),
+            b'\\' => Some(b'\\'),
+            b'?' => Some(b'?'),
+            b'\'' => Some(b'\''),
+            b'"' => Some(b'"'),
+            _ => None,
+        };
+        if let Some(byte) = simple {
+            out.push(byte);
+            i += 2;
+        } else if matches!(escaped, b'x' | b'X')
+            && input.get(i + 2).is_some_and(u8::is_ascii_hexdigit)
+            && input.get(i + 3).is_some_and(u8::is_ascii_hexdigit)
+        {
+            out.push((hex_digit(input[i + 2]) << 4) | hex_digit(input[i + 3]));
+            i += 4;
+        } else if (b'0'..=b'7').contains(&escaped) {
+            let mut end = i + 1;
+            let mut byte = 0u8;
+            while end < input.len() && end < i + 4 && (b'0'..=b'7').contains(&input[end]) {
+                byte = byte.wrapping_mul(8).wrapping_add(input[end] - b'0');
+                end += 1;
+            }
+            out.push(byte);
+            i = end;
+        } else {
+            // The reference drops the slash for unknown or malformed escapes.
+            out.push(escaped);
+            i += 2;
+        }
+    }
+    if changed { Cow::Owned(out) } else { value }
+}
+
+fn hex_digit(byte: u8) -> u8 {
+    match byte {
+        b'0'..=b'9' => byte - b'0',
+        b'a'..=b'f' => byte - b'a' + 10,
+        b'A'..=b'F' => byte - b'A' + 10,
+        _ => 0,
+    }
 }
 
 fn js_decode(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
@@ -779,6 +845,55 @@ mod tests {
             )
             .as_ref(),
             b"&amp;"
+        );
+    }
+
+    #[test]
+    fn escape_sequence_decode_handles_byte_escapes_and_edges() {
+        assert_eq!(
+            apply_transformations(
+                br#"\a\b\f\n\r\t\v\?'"\\"#,
+                &[Transformation::EscapeSeqDecode]
+            )
+            .as_ref(),
+            &[7, 8, 12, 10, 13, 9, 11, b'?', b'\'', b'"', b'\\']
+        );
+        assert_eq!(
+            apply_transformations(br"\0\12\123\x00\xff", &[Transformation::EscapeSeqDecode])
+                .as_ref(),
+            &[0, 10, b'S', 0, 255]
+        );
+        assert_eq!(
+            apply_transformations(br"\xag\xga\8\9", &[Transformation::EscapeSeqDecode]).as_ref(),
+            b"xagxga89"
+        );
+        assert_eq!(
+            apply_transformations(b"plain label", &[Transformation::EscapeSeqDecode]),
+            Cow::Borrowed(&b"plain label"[..])
+        );
+        assert_eq!(
+            apply_transformations(
+                br"\n",
+                &[Transformation::EscapeSeqDecode, Transformation::None]
+            )
+            .as_ref(),
+            br"\n"
+        );
+        assert_eq!(
+            apply_transformations(
+                br"\x41",
+                &[Transformation::EscapeSeqDecode, Transformation::HexEncode]
+            )
+            .as_ref(),
+            b"41"
+        );
+        assert_eq!(
+            apply_transformations(
+                br"\x41",
+                &[Transformation::HexEncode, Transformation::EscapeSeqDecode]
+            )
+            .as_ref(),
+            b"5c783431"
         );
     }
 }
