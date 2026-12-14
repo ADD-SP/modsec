@@ -94,12 +94,6 @@ pub enum Outcome {
 #[derive(Debug, Clone)]
 enum RuleCondition {
     Always,
-    /// Apply a supported byte or numeric operator to the request method.
-    MethodOperator {
-        operator: MethodOperator,
-        parameter: String,
-        negated: bool,
-    },
     /// Apply an operator to every value resolved from request selectors.
     RequestVariables {
         selectors: Vec<String>,

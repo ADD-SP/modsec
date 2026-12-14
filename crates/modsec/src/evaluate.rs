@@ -19,21 +19,6 @@ pub(super) fn request_headers(
     for rule in rules.iter().filter(|rule| rule.phase == 1) {
         let matches = match &rule.condition {
             RuleCondition::Always => true,
-            RuleCondition::MethodOperator {
-                operator,
-                parameter,
-                negated,
-            } => {
-                let matched = match operator {
-                    MethodOperator::String(op) => {
-                        op.evaluate(request.method(), parameter.as_bytes())
-                    }
-                    MethodOperator::Numeric(op) => {
-                        op.evaluate(request.method(), parameter.as_bytes())
-                    }
-                };
-                crate::operators::negate(matched, *negated)
-            }
             RuleCondition::RequestVariables {
                 selectors,
                 operator,
