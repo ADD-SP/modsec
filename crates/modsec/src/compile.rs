@@ -138,8 +138,8 @@ pub(super) fn compile(
                 let mut id = None;
                 let mut phase = None;
                 let (mut log, mut message, mut logdata) = (true, None, None);
-                // Audit inclusion is an independent policy decision: it must
-                // not suppress the host-visible rule message (`nolog` does).
+                // Keep the explicitly requested audit policy as message
+                // metadata; audit actions also change message retention below.
                 let mut audit_logging = None;
                 let (mut tags, mut version, mut severity) = (Vec::new(), None, None);
                 let mut compiled = Vec::new();
