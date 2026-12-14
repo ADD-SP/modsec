@@ -33,6 +33,7 @@ pub(super) fn request_headers(
     removed_targets_by_tag: &mut Vec<(String, String)>,
     ip_collection_key: &mut Option<String>,
     request_body_processor: &mut String,
+    request_body_error: bool,
     audit_override: &mut Option<crate::AuditEngineMode>,
     collections: &CollectionStore,
     global_binding: &crate::collections::GlobalBinding,
@@ -245,6 +246,7 @@ pub(super) fn request_headers(
                                     request,
                                     selector.as_bytes(),
                                     request_body_processor,
+                                    request_body_error,
                                 )
                             }
                         } else {
@@ -252,6 +254,7 @@ pub(super) fn request_headers(
                                 request,
                                 selector.as_bytes(),
                                 request_body_processor,
+                                request_body_error,
                             )
                         };
                         if let Some(values) = candidate_values {
@@ -477,6 +480,7 @@ pub(super) fn request_headers(
                         request,
                         selector.as_bytes(),
                         request_body_processor,
+                        request_body_error,
                     )
                     .map_or(0, |values| values.len());
                     let bytes = count.to_string().into_bytes();
@@ -884,6 +888,7 @@ mod tests {
                 &mut Vec::new(),
                 &mut None,
                 &mut String::new(),
+                false,
                 &mut None,
                 &empty_store(),
                 &crate::collections::GlobalCollection::new().bind()
@@ -909,6 +914,7 @@ mod tests {
                 &mut Vec::new(),
                 &mut None,
                 &mut String::new(),
+                false,
                 &mut None,
                 &empty_store(),
                 &crate::collections::GlobalCollection::new().bind()
@@ -931,6 +937,7 @@ mod tests {
                 &mut Vec::new(),
                 &mut None,
                 &mut String::new(),
+                false,
                 &mut None,
                 &empty_store(),
                 &crate::collections::GlobalCollection::new().bind()
@@ -1004,6 +1011,7 @@ mod tests {
                 &mut Vec::new(),
                 &mut None,
                 &mut String::new(),
+                false,
                 &mut None,
                 &empty_store(),
                 &crate::collections::GlobalCollection::new().bind()
@@ -1058,6 +1066,7 @@ mod tests {
                 &mut Vec::new(),
                 &mut None,
                 &mut String::new(),
+                false,
                 &mut None,
                 &empty_store(),
                 &crate::collections::GlobalCollection::new().bind()

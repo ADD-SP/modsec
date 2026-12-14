@@ -143,7 +143,68 @@ fn json_body_arguments_are_extracted_and_errors_are_observable() {
             .with_request_body(malformed),
     );
     tx.process_request_headers().unwrap();
-    assert!(tx.process_request_body().is_err());
+    assert_eq!(
+        tx.process_request_body().unwrap(),
+        modsec::Outcome::Continue
+    );
+    assert!(tx.request_body_error());
+    assert!(tx.request_body_error_message().is_some());
+}
+
+#[test]
+fn reqbody_error_rule_observes_selected_json_failure_in_phase_two() {
+    let rules = modsec::Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@streq POST\" \"id:209910,phase:1,pass,ctl:requestBodyProcessor=JSON\"\n",
+            "SecRule REQBODY_ERROR \"!@eq 0\" \"id:209911,phase:2,deny,status:400\"\n",
+        ))
+        .unwrap();
+    let mut bad = rules.transaction(Request::new("POST").with_request_body(b"abcdef"));
+    bad.process_request_headers().unwrap();
+    assert_eq!(
+        bad.process_request_body().unwrap(),
+        modsec::Outcome::Deny {
+            status: 400,
+            rule_id: 209911
+        }
+    );
+    assert!(bad.request_body_error_message().is_some());
+    let mut good =
+        rules.transaction(Request::new("POST").with_request_body(br#"{"fruit":"pear"}"#));
+    good.process_request_headers().unwrap();
+    assert_eq!(
+        good.process_request_body().unwrap(),
+        modsec::Outcome::Continue
+    );
+    assert!(!good.request_body_error());
+    assert!(good.request_body_error_message().is_none());
+}
+
+#[test]
+fn reqbody_error_stays_clear_without_accessible_body() {
+    let rules = modsec::Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRequestBodyAccess Off\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:209912,phase:1,pass,ctl:requestBodyProcessor=JSON\"\n",
+        "SecRule REQBODY_ERROR \"!@eq 0\" \"id:209913,phase:2,deny,status:400\"\n",
+    )).unwrap();
+    let mut no_body = rules.transaction(Request::new("POST"));
+    assert!(!no_body.request_body_error());
+    no_body.process_request_headers().unwrap();
+    assert_eq!(
+        no_body.process_request_body().unwrap(),
+        modsec::Outcome::Continue
+    );
+    assert!(!no_body.request_body_error());
+    let mut disabled = rules.transaction(Request::new("POST").with_request_body(b"abcdef"));
+    assert!(!disabled.request_body_error());
+    disabled.process_request_headers().unwrap();
+    assert_eq!(
+        disabled.process_request_body().unwrap(),
+        modsec::Outcome::Continue
+    );
+    assert!(!disabled.request_body_error());
 }
 
 #[test]
@@ -165,10 +226,17 @@ fn json_depth_limit_directive_controls_the_request_processor() {
                 .with_request_body(body),
         );
         tx.process_request_headers().unwrap();
-        tx.process_request_body()
+        let outcome = tx.process_request_body()?;
+        Ok::<_, modsec::TransactionError>((outcome, tx.request_body_error()))
     };
-    assert!(run("SecRuleEngine On\nSecRequestBodyJsonDepthLimit 0\n").is_err());
-    assert!(run("SecRuleEngine On\nSecRequestBodyJsonDepthLimit 4\n").is_ok());
+    assert_eq!(
+        run("SecRuleEngine On\nSecRequestBodyJsonDepthLimit 0\n").unwrap(),
+        (modsec::Outcome::Continue, true)
+    );
+    assert_eq!(
+        run("SecRuleEngine On\nSecRequestBodyJsonDepthLimit 4\n").unwrap(),
+        (modsec::Outcome::Continue, false)
+    );
     assert!(
         modsec::Engine
             .load("SecRequestBodyJsonDepthLimit nope\n")
