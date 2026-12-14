@@ -106,6 +106,21 @@ fn phase_one_ctl_selects_urlencoded_processor_for_later_phase_two_only() {
 }
 
 #[test]
+fn unsupported_request_body_processor_is_a_load_error() {
+    let error = modsec::Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@streq POST\" \"id:7102,phase:1,pass,ctl:requestBodyProcessor=JSON\"\n",
+        ))
+        .expect_err("unsupported processors must not be accepted inertly");
+    assert!(
+        error
+            .to_string()
+            .contains("unsupported request body processor")
+    );
+}
+
+#[test]
 fn request_uri_without_query_and_empty_query_are_distinct() {
     assert_eq!(Request::with_uri(b"GET", b"/path").uri_query(), None);
     assert_eq!(
