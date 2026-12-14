@@ -35,6 +35,106 @@ fn method_rule_runs_only_in_phase_two_and_is_transaction_local() {
 }
 
 #[test]
+fn keyed_response_headers_match_only_in_response_phase_and_are_transaction_local() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule RESPONSE_HEADERS:fruit \"@streq apple\" \"id:201,phase:3,deny,status:418\"\n",
+        ))
+        .unwrap();
+    let response = [modsec::Header {
+        name: b"Fruit",
+        value: b"apple",
+    }];
+    let mut hit = rules.transaction(Request::new("GET").with_response_headers(&response));
+    assert_eq!(hit.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(
+        hit.process_response_headers().unwrap(),
+        Outcome::Deny {
+            status: 418,
+            rule_id: 201
+        }
+    );
+    let mut absent = rules.transaction(Request::new("GET"));
+    assert_eq!(
+        absent.process_response_headers().unwrap(),
+        Outcome::Continue
+    );
+    let other = [modsec::Header {
+        name: b"Color",
+        value: b"apple",
+    }];
+    let mut unrelated = rules.transaction(Request::new("GET").with_response_headers(&other));
+    assert_eq!(
+        unrelated.process_response_headers().unwrap(),
+        Outcome::Continue
+    );
+}
+
+#[test]
+fn keyed_response_header_empty_duplicate_and_unrelated_values() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule RESPONSE_HEADERS:fruit \"@streq apple\" \"id:202,phase:3,deny,status:419\"\n",
+        ))
+        .unwrap();
+    let empty = [modsec::Header {
+        name: b"Fruit",
+        value: b"",
+    }];
+    let duplicates = [
+        modsec::Header {
+            name: b"Fruit",
+            value: b"pear",
+        },
+        modsec::Header {
+            name: b"fruit",
+            value: b"apple",
+        },
+    ];
+    let unrelated_request = [modsec::Header {
+        name: b"Fruit",
+        value: b"apple",
+    }];
+    let malformed_name = [modsec::Header {
+        name: b"Fruit:",
+        value: b"apple",
+    }];
+    let cases = [
+        (
+            Request::new("GET").with_response_headers(&empty),
+            Outcome::Continue,
+        ),
+        (
+            Request::new("GET").with_response_headers(&duplicates),
+            Outcome::Deny {
+                status: 419,
+                rule_id: 202,
+            },
+        ),
+        (
+            Request::new("GET").with_headers(&unrelated_request),
+            Outcome::Continue,
+        ),
+        (
+            Request::new("GET").with_response_headers(&malformed_name),
+            Outcome::Continue,
+        ),
+        (
+            Request::new("GET").with_response_headers(&[]),
+            Outcome::Continue,
+        ),
+    ];
+    for (request, expected) in cases {
+        let mut tx = rules.transaction(request);
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        assert_eq!(tx.process_response_headers().unwrap(), expected);
+        assert_eq!(tx.process_response_headers().unwrap(), Outcome::Continue);
+    }
+}
+
+#[test]
 fn unsupported_phase_is_rejected() {
     assert!(
         Engine
