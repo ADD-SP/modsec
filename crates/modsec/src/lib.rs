@@ -106,6 +106,9 @@ enum RuleAction {
     Pass,
     /// Stop request processing with the configured status.
     Deny { status: u16 },
+    /// Apply a compiled TX setvar expression after a rule matches.
+    #[allow(dead_code)] // Constructed by the generated-PEG lowering change.
+    SetVar { expression: Vec<u8> },
 }
 
 /// One immutable executable rule, retaining metadata and ordered semantics.
@@ -129,7 +132,7 @@ impl RuleSet {
     /// use modsec::{Engine, Outcome, Request};
     /// let rules = Engine.load("SecRuleEngine On\n")?;
     /// let mut tx = rules.transaction(Request::new("GET"));
-    /// assert_eq!(tx.process_request_headers(), Outcome::Continue);
+    /// assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
     /// # Ok::<(), modsec::LoadError>(())
     /// ```
     pub fn transaction<'r>(&self, request: Request<'r>) -> Transaction<'_, 'r> {
@@ -242,18 +245,19 @@ impl Transaction<'_, '_> {
     }
 
     /// Evaluate request-header rules once and return the observable decision.
-    pub fn process_request_headers(&mut self) -> Outcome {
+    pub fn process_request_headers(&mut self) -> Result<Outcome, state::StateError> {
         if self.processed {
-            return Outcome::Continue;
+            return Ok(Outcome::Continue);
         }
         self.processed = true;
         if !self.ruleset.enabled {
-            return Outcome::Continue;
+            return Ok(Outcome::Continue);
         }
         evaluate::request_headers(
             self.ruleset.enabled,
             &self.ruleset.rules,
             self.request.method,
+            &mut self.state,
         )
     }
 }

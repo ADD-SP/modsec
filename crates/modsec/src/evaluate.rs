@@ -1,11 +1,19 @@
 //! Ordered evaluation of compiled rules, independent of the source frontend.
 
-use crate::{MethodOperator, Outcome, Rule, RuleAction, RuleCondition};
+use crate::{
+    MethodOperator, Outcome, Rule, RuleAction, RuleCondition,
+    state::{StateError, TransactionState},
+};
 
 /// Evaluate phase-one rules in source order; the first matching deny terminates.
-pub(super) fn request_headers(enabled: bool, rules: &[Rule], method: &[u8]) -> Outcome {
+pub(super) fn request_headers(
+    enabled: bool,
+    rules: &[Rule],
+    method: &[u8],
+    state: &mut TransactionState,
+) -> Result<Outcome, StateError> {
     if !enabled {
-        return Outcome::Continue;
+        return Ok(Outcome::Continue);
     }
     for rule in rules.iter().filter(|rule| rule.phase == 1) {
         let matches = match &rule.condition {
@@ -27,16 +35,17 @@ pub(super) fn request_headers(enabled: bool, rules: &[Rule], method: &[u8]) -> O
         for action in &rule.actions {
             match action {
                 RuleAction::Pass => {}
+                RuleAction::SetVar { expression } => state.apply_setvar_bytes(expression)?,
                 RuleAction::Deny { status } => {
-                    return Outcome::Deny {
+                    return Ok(Outcome::Deny {
                         status: *status,
                         rule_id: rule.id,
-                    };
+                    });
                 }
             }
         }
     }
-    Outcome::Continue
+    Ok(Outcome::Continue)
 }
 
 #[cfg(test)]
@@ -78,13 +87,77 @@ mod tests {
             },
         ];
         assert_eq!(
-            request_headers(true, &rules, b"POST"),
+            request_headers(true, &rules, b"POST", &mut TransactionState::default()).unwrap(),
             Outcome::Deny {
                 status: 402,
                 rule_id: 2
             }
         );
-        assert_eq!(request_headers(true, &rules, b"GET"), Outcome::Continue);
-        assert_eq!(request_headers(false, &rules, b"POST"), Outcome::Continue);
+        assert_eq!(
+            request_headers(true, &rules, b"GET", &mut TransactionState::default()).unwrap(),
+            Outcome::Continue
+        );
+        assert_eq!(
+            request_headers(false, &rules, b"POST", &mut TransactionState::default()).unwrap(),
+            Outcome::Continue
+        );
+    }
+
+    #[test]
+    fn matching_rules_run_setvar_in_action_and_source_order_and_propagate_errors() {
+        let make = |id, actions| Rule {
+            condition: RuleCondition::MethodOperator {
+                operator: MethodOperator::String(crate::operators::StringOperator::Streq),
+                parameter: "POST".into(),
+                negated: false,
+            },
+            actions,
+            id,
+            phase: 1,
+        };
+        let rules = [
+            make(
+                1,
+                vec![
+                    RuleAction::SetVar {
+                        expression: b"setvar:TX.a=first".to_vec(),
+                    },
+                    RuleAction::SetVar {
+                        expression: b"setvar:TX.a=%{TX.a}-second".to_vec(),
+                    },
+                    RuleAction::Pass,
+                ],
+            ),
+            make(
+                2,
+                vec![
+                    RuleAction::SetVar {
+                        expression: b"setvar:TX.b=%{TX.a}".to_vec(),
+                    },
+                    RuleAction::Deny { status: 403 },
+                ],
+            ),
+        ];
+        let mut state = TransactionState::default();
+        assert_eq!(
+            request_headers(true, &rules, b"POST", &mut state),
+            Ok(Outcome::Deny {
+                status: 403,
+                rule_id: 2
+            })
+        );
+        assert_eq!(state.get("a").unwrap(), Some(b"first-second".as_slice()));
+        assert_eq!(state.get("b").unwrap(), Some(b"first-second".as_slice()));
+        let bad = [make(
+            3,
+            vec![RuleAction::SetVar {
+                expression: b"setvar:TX.x=%{TX.absent}".to_vec(),
+            }],
+        )];
+        assert!(matches!(
+            request_headers(true, &bad, b"POST", &mut state),
+            Err(StateError::MissingVariable(_))
+        ));
+        assert_eq!(state.get("x").unwrap(), None);
     }
 }
