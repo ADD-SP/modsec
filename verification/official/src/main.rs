@@ -1221,10 +1221,9 @@ fn ingest(case: &mut Value, side: &str, observation: &Value) -> Result<(), Strin
         .get_mut(side)
         .and_then(Value::as_object_mut)
         .ok_or("missing side ledger")?;
-    let status = observation
-        .get("status")
-        .and_then(Value::as_str)
-        .unwrap_or("observed");
+    let status_value = observation.get("status");
+    let status = status_value.and_then(Value::as_str);
+    let status = status.unwrap_or("missing_or_malformed");
     slot.insert("status".into(), json!(status));
     // Keep the complete observation (including raw logs and adapter-specific
     // outcome metadata); dropping unknown fields made imported evidence lossy.
@@ -1265,7 +1264,8 @@ fn ingest(case: &mut Value, side: &str, observation: &Value) -> Result<(), Strin
                     .iter()
                     .any(|field| field.as_str() == Some(field_name))
             });
-        let success_status = matches!(status, "observed" | "partial");
+        let success_status =
+            status_value.is_some_and(Value::is_string) && matches!(status, "observed" | "partial");
         let result = if status == "unsupported" || unsupported_field {
             let reason = observation
                 .get("unsupported_reasons")
@@ -1294,22 +1294,40 @@ fn ingest(case: &mut Value, side: &str, observation: &Value) -> Result<(), Strin
             {
                 false
             } else if path == "output" {
-                let exp = assertion
-                    .get("expected_bytes")
-                    .cloned()
-                    .unwrap_or(Value::Null);
-                value == exp
+                let exp = assertion.get("expected_bytes");
+                match (value.as_array(), exp.and_then(Value::as_array)) {
+                    (Some(actual), Some(expected)) => {
+                        actual.iter().all(|b| b.as_u64().is_some_and(|n| n <= 255))
+                            && expected
+                                .iter()
+                                .all(|b| b.as_u64().is_some_and(|n| n <= 255))
+                            && exp == Some(&value)
+                    }
+                    _ => false,
+                }
             } else if path == "ret" {
                 match (value.as_bool(), expected.as_i64()) {
                     (Some(actual), Some(expected)) if expected == 0 || expected == 1 => {
                         actual == (expected == 1)
                     }
-                    _ => value == expected,
+                    _ => false,
                 }
             } else {
                 value == expected
             };
-            if expected.is_null() && path != "output" {
+            if (path == "output"
+                && (assertion
+                    .get("expected_bytes")
+                    .and_then(Value::as_array)
+                    .is_none()
+                    || value
+                        .as_array()
+                        .is_none_or(|a| !a.iter().all(|b| b.as_u64().is_some_and(|n| n <= 255)))))
+                || (path != "output" && expected.is_null())
+                || (path == "ret"
+                    && (value.as_bool().is_none()
+                        || expected.as_i64().is_none_or(|n| n != 0 && n != 1)))
+            {
                 json!({"observed":value,"assertion":"pending","reason":"expected_missing_or_invalid"})
             } else if assertion
                 .get("scope")
@@ -1572,7 +1590,12 @@ mod tests {
     fn per_side_ingestion_evaluates_assertions_without_cross_side_verdict() {
         let raw = r#"[{"type":"tfn","name":"x","input":"A","ret":1,"output":"a"}]"#;
         let mut case = convert_unit("u.json", raw).unwrap().remove(0);
-        ingest(&mut case, "reference", &json!({"ret":true,"output":[97]})).unwrap();
+        ingest(
+            &mut case,
+            "reference",
+            &json!({"status":"observed","ret":true,"output":[97]}),
+        )
+        .unwrap();
         assert_eq!(case["ledger"]["reference"]["status"], "observed");
         assert_eq!(
             case["ledger"]["assertions"][1]["reference"]["assertion"],
@@ -1590,7 +1613,8 @@ mod tests {
     fn regression_expected_assertions_remain_pending_when_unknown() {
         let raw = r#"[{"rules":[],"expected":{"http_code":403,"future_internal_field":7}}]"#;
         let mut case = convert("regression.json", raw).unwrap().remove(0);
-        let observation = json!({"assertions":{"http_code":403,"future_internal_field":7}});
+        let observation =
+            json!({"status":"observed","assertions":{"http_code":403,"future_internal_field":7}});
         ingest(&mut case, "reference", &observation).unwrap();
         assert_eq!(
             case["ledger"]["assertions"][0]["reference"]["assertion"],
@@ -1618,7 +1642,7 @@ mod tests {
         ingest(
             &mut case,
             "implementation",
-            &json!({"ret":false,"output":[120]}),
+            &json!({"status":"observed","ret":false,"output":[120]}),
         )
         .unwrap();
         assert_eq!(
@@ -1680,6 +1704,52 @@ mod tests {
         for side in ["reference", "implementation"] {
             ingest(&mut case, side, &json!({"status":"observed","ret":true})).unwrap();
             assert_eq!(case["ledger"]["assertions"][0][side]["assertion"], "pass");
+        }
+    }
+
+    #[test]
+    fn malformed_status_and_output_shapes_are_pending_on_each_side() {
+        let mut case = convert_unit(
+            "u.json",
+            r#"[{"type":"tfn","name":"x","input":"A","ret":1,"output":"a"}]"#,
+        )
+        .unwrap()
+        .remove(0);
+        for side in ["reference", "implementation"] {
+            for observation in [
+                json!({"ret":true,"output":[97]}),
+                json!({"status":7,"ret":true,"output":[97]}),
+                json!({"status":"observed","ret":true,"output":null}),
+                json!({"status":"observed","ret":true,"output":[256]}),
+                json!({"status":"observed","ret":"true","output":[97]}),
+            ] {
+                ingest(&mut case, side, &observation).unwrap();
+                let valid_status = observation
+                    .get("status")
+                    .and_then(Value::as_str)
+                    .is_some_and(|s| matches!(s, "observed" | "partial"));
+                let valid_ret = observation.get("ret").and_then(Value::as_bool).is_some();
+                assert_eq!(
+                    case["ledger"]["assertions"][0][side]["assertion"],
+                    if valid_status && valid_ret {
+                        "pass"
+                    } else {
+                        "pending"
+                    }
+                );
+                let valid_output = observation
+                    .get("output")
+                    .and_then(Value::as_array)
+                    .is_some_and(|a| a.iter().all(|b| b.as_u64().is_some_and(|n| n <= 255)));
+                assert_eq!(
+                    case["ledger"]["assertions"][1][side]["assertion"],
+                    if valid_status && valid_output {
+                        "pass"
+                    } else {
+                        "pending"
+                    }
+                );
+            }
         }
     }
 
