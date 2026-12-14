@@ -357,6 +357,19 @@ pub fn parse_form(body: &[u8], limits: FormLimits) -> Result<Vec<OwnedArgument<'
     Ok(fields)
 }
 
+/// Parse the query component of an origin-form request target as URL-encoded bytes.
+/// A target without `?` has no query source; a trailing `?` is a present empty source.
+pub fn parse_query(uri: &[u8], limits: FormLimits) -> Result<Option<Vec<OwnedArgument<'_>>>, FormError> {
+    let Some(question) = uri.iter().position(|byte| *byte == b'?') else {
+        return Ok(None);
+    };
+    let query = &uri[question + 1..];
+    // Fragments are not part of an HTTP request target, but treating a supplied
+    // fragment marker as the end of the query avoids exposing it as a parameter.
+    let query = &query[..query.iter().position(|byte| *byte == b'#').unwrap_or(query.len())];
+    parse_form(query, limits).map(Some)
+}
+
 /// An argument component that borrows unchanged bytes and owns decoded bytes when needed.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ArgumentBytes<'a> {
