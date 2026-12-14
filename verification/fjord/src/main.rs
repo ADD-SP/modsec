@@ -364,9 +364,10 @@ fn generation(seed: u64, mode: &str, i: u64) -> (String, String, String) {
                 // Rotate through the exact extracted source inventory instead
                 // of randomly sampling it, so long runs and shards have
                 // predictable alternative-level reachability.
-                let alternative = grammar::source_ordinal(i / 5, seed);
+                let alternative = grammar::witnessed_source_ordinal(i / 5, seed)
+                    .expect("the pinned grammar inventory has witnessed alternatives");
                 grammar::derive_source_alternative(alternative, id)
-                    .unwrap_or_else(|| grammar::derive_production(alternative as u64, id))
+                    .expect("the witnessed selector returns renderable alternatives")
             }
         },
         _ => {

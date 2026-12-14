@@ -25,6 +25,7 @@ pub enum Expr {
 /// Official grammar nonterminals for which this generator currently has a
 /// concrete terminal/structural witness. This is deliberately a witness map,
 /// not a claim that all 459 source alternatives are executable here.
+#[cfg(test)]
 pub const WITNESSED_PRODUCTIONS: &[&str] = &[
     "input",
     "line",
@@ -86,9 +87,33 @@ pub fn source_alternative(ordinal: usize) -> Option<(&'static str, &'static str)
 /// Select a stable source alternative in a seed-rotated complete cycle.
 /// Every block of 459 source ordinals visits the whole extracted inventory;
 /// the seed changes the starting point without introducing random omissions.
+#[cfg(test)]
 pub fn source_ordinal(index: u64, seed: u64) -> usize {
     let total = official::SOURCE_ALTERNATIVES.len() as u64;
     ((index.wrapping_add(seed % total)) % total) as usize
+}
+
+/// Select only alternatives with a source-specific concrete rendering. Unlike
+/// `source_ordinal`, this selector never substitutes a different production
+/// when an alternative lacks an executable witness. The unsupported surface
+/// remains visible through `classify_alternative` and the inventory ledger.
+pub fn witnessed_source_ordinal(index: u64, seed: u64) -> Option<usize> {
+    let count = (0..official::SOURCE_ALTERNATIVES.len())
+        .filter(|&ordinal| {
+            classify_alternative(ordinal) == Some(AlternativeClass::ConcreteWitness)
+                && derive_source_alternative(ordinal, 0).is_some()
+        })
+        .count();
+    if count == 0 {
+        return None;
+    }
+    let selected = (index.wrapping_add(seed) % count as u64) as usize;
+    (0..official::SOURCE_ALTERNATIVES.len())
+        .filter(|&ordinal| {
+            classify_alternative(ordinal) == Some(AlternativeClass::ConcreteWitness)
+                && derive_source_alternative(ordinal, 0).is_some()
+        })
+        .nth(selected)
 }
 
 /// Classify source alternatives without confusing inventory with reachability.
@@ -168,12 +193,14 @@ pub fn derive_source_alternative(ordinal: usize, id: u64) -> Option<String> {
 
 /// Stable production-family reachability for emitted grammar cases. Each axis
 /// changes a syntax/structure family, never merely the rule identifier.
+#[cfg(test)]
 pub fn production_witness(index: u64) -> &'static str {
     WITNESSED_PRODUCTIONS[(index as usize) % WITNESSED_PRODUCTIONS.len()]
 }
 
 /// Generate a syntax-bearing fixture selected for an official production.
 /// Some grammar families need configuration or a directive rather than a rule.
+#[cfg(test)]
 pub fn derive_production(index: u64, id: u64) -> String {
     match production_witness(index) {
         "input" | "line" => derive(index, id).render(),
@@ -813,6 +840,33 @@ mod tests {
         assert_eq!(source_ordinal(0, 91), 91);
         assert_eq!(source_ordinal(1, 91), 92);
         assert_ne!(source_ordinal(0, 92), source_ordinal(0, 91));
+    }
+
+    #[test]
+    fn witnessed_selector_cycles_only_source_derived_renderings() {
+        let selected = (0..2000)
+            .filter_map(|index| witnessed_source_ordinal(index, 19))
+            .collect::<Vec<_>>();
+        assert!(!selected.is_empty());
+        assert!(selected.iter().all(|&ordinal| {
+            classify_alternative(ordinal) == Some(AlternativeClass::ConcreteWitness)
+                && derive_source_alternative(ordinal, 19).is_some()
+        }));
+        let unique = selected
+            .iter()
+            .copied()
+            .collect::<std::collections::BTreeSet<_>>();
+        let expected = (0..official::SOURCE_ALTERNATIVES.len())
+            .filter(|&ordinal| {
+                classify_alternative(ordinal) == Some(AlternativeClass::ConcreteWitness)
+                    && derive_source_alternative(ordinal, 0).is_some()
+            })
+            .count();
+        assert_eq!(unique.len(), expected);
+        assert_ne!(
+            witnessed_source_ordinal(0, 19),
+            witnessed_source_ordinal(0, 20)
+        );
     }
 
     #[test]
