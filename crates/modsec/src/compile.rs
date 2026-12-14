@@ -79,6 +79,23 @@ pub(super) fn compile(
                         compiled.push(RuleAction::SetVar {
                             expression: normalized.into_bytes(),
                         });
+                    } else if action == "initcol" {
+                        let value = argument.unwrap_or("");
+                        let Some(key) = value.strip_prefix("ip=") else {
+                            return Err(LoadError::new(
+                                line,
+                                "only literal initcol:ip=... is supported",
+                            ));
+                        };
+                        if key.is_empty() || key.contains('%') {
+                            return Err(LoadError::new(
+                                line,
+                                "initcol IP key must be a nonempty literal",
+                            ));
+                        }
+                        compiled.push(RuleAction::InitIp {
+                            key: key.to_owned(),
+                        });
                     } else {
                         return Err(LoadError::new(
                             line,

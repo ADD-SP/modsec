@@ -135,6 +135,9 @@ enum RuleAction {
     SetVar {
         expression: Vec<u8>,
     },
+    InitIp {
+        key: String,
+    },
     Skip {
         count: usize,
     },
@@ -177,6 +180,7 @@ impl RuleSet {
             request,
             processed: false,
             processing_failed: false,
+            ip_collection_key: None,
             state: state::TransactionState::default(),
             messages: Vec::new(),
             collections: self.collections.clone(),
@@ -282,6 +286,7 @@ pub struct Transaction<'s, 'r> {
     request: Request<'r>,
     processed: bool,
     processing_failed: bool,
+    ip_collection_key: Option<String>,
     /// Mutable TX variables owned by this transaction, never shared by rulesets.
     state: state::TransactionState,
     messages: Vec<RuleMessage>,
@@ -304,6 +309,16 @@ mod persistent_collection_integration_tests {
         Engine, Request,
         collections::{Collection, CollectionStore},
     };
+
+    #[test]
+    fn secaction_initcol_ip_binds_a_transaction_local_literal_key() {
+        let rules = Engine.load("SecRuleEngine On\nSecAction \"id:900001,phase:1,initcol:ip=192.0.2.7,pass,nolog\"\n").unwrap();
+        let mut first = rules.transaction(Request::new("GET"));
+        let second = rules.transaction(Request::new("GET"));
+        first.process_request_headers().unwrap();
+        assert_eq!(first.ip_collection_key(), Some("192.0.2.7"));
+        assert_eq!(second.ip_collection_key(), None);
+    }
 
     #[test]
     fn transactions_share_ruleset_store_but_not_other_rulesets_or_tx_state() {
@@ -341,6 +356,10 @@ impl<'s, 'r> Transaction<'s, 'r> {
     /// across separately loaded rulesets; TX variables remain transaction-local.
     pub fn collections(&self) -> &collections::CollectionStore {
         &self.collections
+    }
+    /// The transaction-local IP collection key selected by `initcol:ip=...`.
+    pub fn ip_collection_key(&self) -> Option<&str> {
+        self.ip_collection_key.as_deref()
     }
     /// Return the ordered rule-message records produced by this transaction.
     pub fn messages(&self) -> &[RuleMessage] {
@@ -427,6 +446,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             &self.ruleset.rules,
             self.request.method(),
             &mut self.state,
+            &mut self.ip_collection_key,
         );
         let (outcome, messages) = match evaluated {
             Ok(result) => result,

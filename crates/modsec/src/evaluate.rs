@@ -11,6 +11,7 @@ pub(super) fn request_headers(
     rules: &[Rule],
     method: &[u8],
     state: &mut TransactionState,
+    ip_collection_key: &mut Option<String>,
 ) -> Result<(Outcome, Vec<crate::RuleMessage>), StateError> {
     if !enabled {
         return Ok((Outcome::Continue, Vec::new()));
@@ -87,6 +88,7 @@ pub(super) fn request_headers(
                 RuleAction::Skip { count } => skip_remaining = *count,
                 RuleAction::SkipAfter { marker } => skip_to_marker = Some(marker),
                 RuleAction::SetVar { expression } => state.apply_setvar_bytes(expression)?,
+                RuleAction::InitIp { key } => *ip_collection_key = Some(key.clone()),
                 RuleAction::Deny { status } => {
                     return Ok((
                         Outcome::Deny {
@@ -150,24 +152,42 @@ mod tests {
             },
         ];
         assert_eq!(
-            request_headers(true, &rules, b"POST", &mut TransactionState::default())
-                .unwrap()
-                .0,
+            request_headers(
+                true,
+                &rules,
+                b"POST",
+                &mut TransactionState::default(),
+                &mut None
+            )
+            .unwrap()
+            .0,
             Outcome::Deny {
                 status: 402,
                 rule_id: 2
             }
         );
         assert_eq!(
-            request_headers(true, &rules, b"GET", &mut TransactionState::default())
-                .unwrap()
-                .0,
+            request_headers(
+                true,
+                &rules,
+                b"GET",
+                &mut TransactionState::default(),
+                &mut None
+            )
+            .unwrap()
+            .0,
             Outcome::Continue
         );
         assert_eq!(
-            request_headers(false, &rules, b"POST", &mut TransactionState::default())
-                .unwrap()
-                .0,
+            request_headers(
+                false,
+                &rules,
+                b"POST",
+                &mut TransactionState::default(),
+                &mut None
+            )
+            .unwrap()
+            .0,
             Outcome::Continue
         );
     }
@@ -212,7 +232,7 @@ mod tests {
         ];
         let mut state = TransactionState::default();
         assert_eq!(
-            request_headers(true, &rules, b"POST", &mut state),
+            request_headers(true, &rules, b"POST", &mut state, &mut None),
             Ok((
                 Outcome::Deny {
                     status: 403,
@@ -241,7 +261,7 @@ mod tests {
             }],
         )];
         assert!(matches!(
-            request_headers(true, &bad, b"POST", &mut state),
+            request_headers(true, &bad, b"POST", &mut state, &mut None),
             Err(StateError::MissingVariable(_))
         ));
         assert_eq!(state.get("x").unwrap(), None);
