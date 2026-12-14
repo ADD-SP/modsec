@@ -221,7 +221,7 @@ fn cmd_line_transform_is_available_through_public_engine_for_labels() {
     let rules = Engine
         .load(concat!(
             "SecRuleEngine On\n",
-        "SecRule REQUEST_METHOD \"@streq Green apple  red\" \"id:245,phase:1,deny,t:cmdLine\"\n",
+        "SecRule REQUEST_METHOD \"@streq green-apple! red\" \"id:245,phase:1,deny,t:cmdLine\"\n",
         ))
         .unwrap();
     let mut tx = rules.transaction(Request::new("Green-apple!  red"));

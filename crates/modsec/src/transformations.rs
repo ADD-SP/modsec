@@ -21,9 +21,9 @@ pub enum Transformation {
     Trim,
     /// Replace each run of ASCII whitespace with a single space byte.
     CompressWhitespace,
-    /// Replace each run of ASCII whitespace with one space, and map punctuation
-    /// characters to spaces. This is a byte-only normalization; it does not
-    /// interpret or execute the resulting text.
+    /// Lowercase ordinary bytes, remove selected quote/escape bytes, and
+    /// collapse the transform's selected separators. This is purely a byte
+    /// normalization; it does not interpret or execute the resulting text.
     CmdLine,
     /// Remove ASCII whitespace and the two byte values used by ModSecurity's
     /// byte-oriented non-breaking-space filter (0xA0 and 0xC2).
@@ -572,20 +572,27 @@ fn compress_whitespace(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
 fn cmd_line(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
     let bytes = value.as_ref();
     let mut out = Vec::with_capacity(bytes.len());
-    let mut in_whitespace = false;
+    let mut separator = false;
     for &byte in bytes {
-        if matches!(byte, b' ' | b'\t'..=b'\r') {
-            if !in_whitespace {
-                out.push(b' ');
+        match byte {
+            b'"' | b'\'' | b'\\' | b'^' => {}
+            b' ' | b',' | b';' | b'\t' | b'\r' | b'\n' => {
+                if !separator {
+                    out.push(b' ');
+                }
+                separator = true;
             }
-            in_whitespace = true;
-        } else {
-            in_whitespace = false;
-            out.push(if byte.is_ascii_punctuation() {
-                b' '
-            } else {
-                byte
-            });
+            b'/' | b'(' => {
+                if separator {
+                    out.pop();
+                }
+                separator = false;
+                out.push(byte);
+            }
+            _ => {
+                separator = false;
+                out.push(byte.to_ascii_lowercase());
+            }
         }
     }
     if out == bytes { value } else { Cow::Owned(out) }
@@ -596,13 +603,13 @@ mod tests {
     use super::*;
 
     #[test]
-    fn cmd_line_maps_label_punctuation_and_whitespace_without_touching_other_bytes() {
+    fn cmd_line_matches_label_byte_normalization() {
         assert_eq!(
             apply_transformations(b"Green-apple!  Red", &[Transformation::CmdLine]).as_ref(),
-            b"Green apple  Red"
+            b"green-apple! red"
         );
         assert!(matches!(
-            apply_transformations(b"Green apple", &[Transformation::CmdLine]),
+            apply_transformations(b"green-apple!", &[Transformation::CmdLine]),
             Cow::Borrowed(_)
         ));
         assert_eq!(
@@ -611,7 +618,11 @@ mod tests {
         );
         assert_eq!(
             apply_transformations(&[b'a', b'-', 0xff], &[Transformation::CmdLine]).as_ref(),
-            &[b'a', b' ', 0xff]
+            &[b'a', b'-', 0xff]
+        );
+        assert_eq!(
+            apply_transformations(b"Green,;\t apple /(Red", &[Transformation::CmdLine]).as_ref(),
+            b"green apple/(red"
         );
     }
 
