@@ -17,6 +17,11 @@ def hx(value):
     return value.encode("utf-8").hex()
 
 
+def engine_rule_source(rules):
+    """Match regression_test.cc: append each decoded JSON rule and LF."""
+    return "".join(rule + "\n" for rule in rules)
+
+
 def frame(case):
     if not isinstance(case, dict):
         raise ValueError("case_not_object")
@@ -98,8 +103,12 @@ def main():
                     item = {"source": source_id, "source_file_sha256": hashlib.sha256(raw).hexdigest(), "source_record_utf8_hex": raw_record.hex(), "disposition": "phase1_only_incomplete" if status == "observed" else "rust_rejected",
                             "observation": observation, "expected": case.get("expected"), "assertions": "not_evaluated",
                             "fixture_rule_strings_utf8_hex": [hx(rule) for rule in case["rules"]],
+                            # regression_test.cc appends every JSON rule string
+                            # followed by LF; retain the precise source bytes
+                            # handed to Engine::load as well as each element.
+                            "engine_rule_source_utf8_hex": hx(engine_rule_source(case["rules"])),
                             "phase1_request": {"method": case["request"]["method"], "uri": case["request"]["uri"], "headers": case["request"]["headers"]},
-                            "source_to_engine_rule_conversion": "fixture JSON rule string array decoded, then newline joined by adapter; matches upstream regression_test.cc update_rules_from_yajl_node semantics, but is not literal JSON/source bytes",
+                            "source_to_engine_rule_conversion": "fixture JSON strings decoded and each followed by LF; matches upstream regression_test.cc update_rules_from_yajl_node; engine_rule_source_utf8_hex is exact Engine::load input, not original JSON bytes",
                             "field_disposition": {"rules": "decoded fixture strings; upstream-equivalent concatenation; source byte identity unavailable", "config": "unavailable; upstream separately loads SecDebugLogLevel 9, intentionally not fabricated", "request.method": "supplied", "request.uri": "supplied", "request.headers": "supplied", "request.body": "not supplied to phase-1 adapter", "response": "not supplied", "client_server_metadata": "not supplied", "expected": "retained; not evaluated", "later_phases": "not evaluated"}}
                     totals["replayed"] += 1
             totals["cases"] += 1

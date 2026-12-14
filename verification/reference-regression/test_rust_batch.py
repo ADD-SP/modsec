@@ -7,6 +7,7 @@ SPEC = importlib.util.spec_from_file_location("run_rust_batch", Path(__file__).w
 MODULE = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(MODULE)
 frame = MODULE.frame
+engine_rule_source = MODULE.engine_rule_source
 
 
 class RustBatchFrameTests(unittest.TestCase):
@@ -16,6 +17,12 @@ class RustBatchFrameTests(unittest.TestCase):
         fields = frame(case).split("\t")
         self.assertEqual(fields[:3], ["2", b"SecRuleEngine On".hex(), 'SecRule X "@streq café" "id:1,phase:1,pass"'.encode().hex()])
         self.assertEqual(fields[3:], [b"GET".hex(), b"/".hex(), "0"])
+
+    def test_engine_rule_source_matches_upstream_trailing_lf_conversion(self):
+        rules = ["SecRuleEngine On", 'SecRule X "@streq café" "id:1,phase:1,pass"']
+        exact_source = b"SecRuleEngine On\nSecRule X \"@streq caf\xc3\xa9\" \"id:1,phase:1,pass\"\n"
+        self.assertEqual(engine_rule_source(rules).encode("utf-8"), exact_source)
+        self.assertEqual([bytes.fromhex(x) for x in map(MODULE.hx, rules)], [x.encode() for x in rules])
 
     def test_separate_cases_have_independent_frames(self):
         def case(method):
