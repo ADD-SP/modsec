@@ -10,6 +10,32 @@ from adapter import evaluate_log_ids, parse_fixture
 
 
 class NativeReplayTests(unittest.TestCase):
+    def test_sequence_uses_one_framed_invocation_and_keeps_stage_judgements_distinct(self):
+        import tempfile, struct
+        fixture_text = b'''rule_id: 1\ntests:\n- test_id: seq\n  stages:\n  - input: {method: GET, uri: /one}\n    output: {log: {no_expect_id: 8}}\n  - input: {method: POST, uri: /two}\n    output: {log: {expect_id: 8}}\n'''
+        native = b"log_callback\tregistered\nload\t1\nrule\t8\tphase=1\nstage\t1\tresult=0\nrequest\t0\tintervention=1\tstatus=403\nrule\t8\tphase=2\nstage\t2\tresult=0\n"
+        with tempfile.TemporaryDirectory() as directory:
+            fixture = Path(directory) / "fixture.yaml"
+            fixture.write_bytes(fixture_text)
+            with patch("replay.subprocess.run", return_value=SimpleNamespace(stdout=native, stderr=b"", returncode=0)) as run:
+                result = replay(fixture, Path("rules"), Path("runner"), "seq")
+        wire = run.call_args.kwargs["input"]
+        self.assertEqual(wire[:4], b"MRS1")
+        self.assertEqual(struct.unpack(">I", wire[4:8])[0], 2)
+        self.assertEqual([s["stage"] for s in result["stage_observations"]], [1, 2])
+        self.assertEqual([s["observed_log_ids"] for s in result["stage_observations"]], [[8], [8]])
+        self.assertEqual([s["log_assertion_failures"] for s in result["stage_observations"]], [["no_expect_id 8: present"], []])
+
+    def test_sequence_failure_is_reported_not_discarded(self):
+        import tempfile
+        fixture_text = b'tests:\n- test_id: seq\n  stages:\n  - input: {method: GET, uri: /}\n  - input: {method: GET, uri: /}\n'
+        with tempfile.TemporaryDirectory() as directory:
+            fixture = Path(directory) / "fixture.yaml"; fixture.write_bytes(fixture_text)
+            with patch("replay.subprocess.run", return_value=SimpleNamespace(stdout=b"log_callback\tregistered\nstage\t1\tresult=0\n", stderr=b"invalid_sequence_frame\n", returncode=2)):
+                result = replay(fixture, Path("rules"), Path("runner"), "seq")
+        self.assertEqual(result["native_returncode"], 2)
+        self.assertIn("invalid_sequence_frame", result["native_failure"])
+        self.assertIsNone(result["stage_observations"][1]["observed_log_ids"])
     def test_transaction_records_survive_missing_callback_and_keep_order_duplicates(self):
         import tempfile
         from pathlib import Path

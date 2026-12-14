@@ -27,8 +27,10 @@ def replay(fixture: Path, rules: Path, runner: Path, test_id: str) -> dict:
     case = next((c for c in cases if str(c.test_id) == test_id), None)
     if case is None:
         raise ValueError(f"test_id {test_id!r} not found in {fixture}")
-    if len(case.stages) != 1:
-        raise ValueError("baseline replay requires exactly one stage")
+    if not case.stages:
+        raise ValueError("replay requires at least one stage")
+    if any(stage.index != index for index, stage in enumerate(case.stages)):
+        raise ValueError("malformed stage ordering")
     stage = case.stages[0]
     fields = stage.input
     headers = fields.get("headers", {})
@@ -80,15 +82,40 @@ def replay(fixture: Path, rules: Path, runner: Path, test_id: str) -> dict:
         if not 100 <= response_code <= 599:
             raise ValueError("response_status code must be between 100 and 599")
     response_supplied = response_status is not None or "response_body" in fields or "response_data" in fields
-    frame = (b"MRQ3" if response_supplied else b"MRQ4") + field(method.encode()) + field(uri.encode()) + field(version.encode()) + field(dest_addr.encode()) + field(str(port_number).encode())
-    frame += struct.pack(">I", len(headers))
-    for name, value in headers.items():
-        frame += field(name.encode()) + field(value.encode())
-    frame += field(body.encode())
-    if response_supplied:
-        frame += struct.pack(">I", response_code) + field(b"HTTP/1.1") + struct.pack(">I", 0) + field(response_body.encode())
-    result = subprocess.run([str(runner), str(rules)], input=frame,
-                            check=True, capture_output=True)
+    def encode_stage(current):
+        values = current.input
+        h = values.get("headers", {})
+        if not isinstance(h, dict) or not all(isinstance(k, str) and isinstance(v, str) for k, v in h.items()):
+            raise ValueError("request headers must be a string-to-string mapping")
+        b = values.get("data", values.get("body", ""))
+        if not isinstance(b, str): raise ValueError("request body must be decoded text")
+        m, u = values.get("method", ""), values.get("uri", "")
+        v, d, pnum = values.get("version", "1.1"), values.get("dest_addr", "127.0.0.1"), values.get("port", 80)
+        if not all(isinstance(x, str) for x in (m, u, v, d)): raise ValueError("method, uri, version and dest_addr must be text")
+        api_version_for_evidence(v)
+        if isinstance(pnum, bool) or not isinstance(pnum, (int, str)) or (isinstance(pnum, str) and not pnum.isdecimal()): raise ValueError("port must be an integer or decimal text")
+        pnum = int(pnum)
+        if not 0 <= pnum <= 65535: raise ValueError("port must be between 0 and 65535")
+        rs = values.get("response_status")
+        rb = values.get("response_body", values.get("response_data", ""))
+        if rs is not None and not isinstance(rs, str): raise ValueError("response_status must be text")
+        if not isinstance(rb, str): raise ValueError("response body must be decoded text")
+        code = 200
+        if rs:
+            try: code = int(rs.split(None, 1)[0])
+            except (ValueError, IndexError) as exc: raise ValueError("response_status must begin with an HTTP status code") from exc
+            if not 100 <= code <= 599: raise ValueError("response_status code must be between 100 and 599")
+        supplied = rs is not None or "response_body" in values or "response_data" in values
+        frame = (b"MRQ3" if supplied else b"MRQ4") + field(m.encode()) + field(u.encode()) + field(v.encode()) + field(d.encode()) + field(str(pnum).encode())
+        frame += struct.pack(">I", len(h))
+        for name, value in h.items(): frame += field(name.encode()) + field(value.encode())
+        frame += field(b.encode())
+        if supplied: frame += struct.pack(">I", code) + field(b"HTTP/1.1") + struct.pack(">I", 0) + field(rb.encode())
+        return frame
+    frames = [encode_stage(item) for item in case.stages]
+    wire = frames[0] if len(frames) == 1 else b"MRS1" + struct.pack(">I", len(frames)) + b"".join(frames)
+    result = subprocess.run([str(runner), str(rules)], input=wire,
+                            check=False, capture_output=True)
     # Keep callback delivery distinct from the transaction's stored native
     # RuleMessage list. The callback can be unavailable/empty even when the
     # transaction itself has logged messages; treating that as an empty log
@@ -110,6 +137,25 @@ def replay(fixture: Path, rules: Path, runner: Path, test_id: str) -> dict:
                       "transaction": next((p.split("=", 1)[1] for p in parts[2:] if p.startswith("tx=")), None),
                       "source": "callback"}
             callback_ordered.append(record)
+    stage_records = []
+    if len(case.stages) == 1:
+        stage_records = [observed_ordered]
+    else:
+        # The native runner emits each transaction's rule records before its
+        # stage marker. Preserve order and duplicates, including empty stages.
+        pending = []
+        for line in stdout.splitlines():
+            parts = line.split("\t")
+            if parts[0] == "rule" and len(parts) >= 2:
+                pending.append({"id": int(parts[1]), "phase": next((p.split("=", 1)[1] for p in parts[2:] if p.startswith("phase=")), None), "source": "transaction"})
+            elif parts[0] == "stage" and len(parts) >= 3:
+                number = int(parts[1])
+                if number != len(stage_records) + 1: raise ValueError("malformed native stage ordering")
+                stage_records.append(pending); pending = []
+        if pending:
+            raise ValueError("malformed native sequence output: records without stage boundary")
+        while len(stage_records) < len(case.stages):
+            stage_records.append(None)
     # Transaction records provide the native stage observation even when the
     # optional server callback did not deliver. Preserve duplicates and order.
     observed_ids = {item["id"] for item in observed_ordered}
@@ -130,6 +176,14 @@ def replay(fixture: Path, rules: Path, runner: Path, test_id: str) -> dict:
             "status_assertion": status_assertion,
             "missing_observations": (["host_response_status"] if status_assertion and status_assertion["result"] == "missing_observation" else []),
             "unsupported_predicates": unsupported_predicates,
+            "stage_observations": [{"stage": i + 1, "observed_log_records": records,
+                                    "observed_log_ids": [r["id"] for r in records] if records is not None else None,
+                                    "log_assertion_failures": evaluate_log_ids(case.stages[i].predictions, {r["id"] for r in records} if records is not None else None),
+                                    "status_assertion": evaluate_status(case.stages[i].predictions, None),
+                                    "native_result": next((line.split("result=", 1)[1] for line in stdout.splitlines() if line.startswith(f"stage\t{i+1}\t")), None)}
+                                   for i, records in enumerate(stage_records)],
+            "native_returncode": getattr(result, "returncode", 0),
+            "native_failure": getattr(result, "stderr", b"").decode("utf-8", errors="replace") if getattr(result, "returncode", 0) else None,
             "native_output": stdout}
 
 
