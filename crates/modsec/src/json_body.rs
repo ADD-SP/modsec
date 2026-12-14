@@ -9,6 +9,9 @@ use std::fmt;
 use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::ptr;
 
+// Native APIs may require a non-null address even when length is zero.
+static EMPTY_INPUT: u8 = 0;
+
 /// One ordered argument emitted by the ModSecurity JSON path convention.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct JsonArgument {
@@ -313,13 +316,14 @@ impl JsonBody {
         if self.finished {
             return Err(self.err(JsonErrorKind::AlreadyFinished, "parser already completed"));
         }
-        let ptr = if bytes.is_empty() {
-            ptr::null()
+        let input = if bytes.is_empty() {
+            &EMPTY_INPUT
         } else {
-            bytes.as_ptr()
+            // SAFETY: nonempty slice guarantees a valid first element.
+            unsafe { &*bytes.as_ptr() }
         };
         // SAFETY: handle and input slice are valid for this call; YAJL does not retain the input pointer.
-        let status = unsafe { yajl_parse(self.handle, ptr, bytes.len()) };
+        let status = unsafe { yajl_parse(self.handle, input, bytes.len()) };
         if status != 0 {
             return Err(self.native_error(bytes));
         }
@@ -361,7 +365,12 @@ impl JsonBody {
             JsonErrorKind::InvalidInput
         };
         // SAFETY: handle is valid; YAJL returns an owned NUL-terminated error buffer freed below.
-        let p = unsafe { yajl_get_error(self.handle, 0, input.as_ptr(), input.len()) };
+        let input_ptr = if input.is_empty() {
+            &EMPTY_INPUT
+        } else {
+            input.as_ptr()
+        };
+        let p = unsafe { yajl_get_error(self.handle, 0, input_ptr, input.len()) };
         let message = if p.is_null() {
             "YAJL parse failure".to_owned()
         } else {
@@ -430,6 +439,40 @@ mod tests {
         let e = deep.process_chunk(b"[[0]]").unwrap_err();
         assert_eq!(e.kind, JsonErrorKind::DepthLimit);
     }
+
+    #[test]
+    fn empty_chunks_keep_native_calls_safe_across_parser_lifetime() {
+        let mut p = JsonBody::new(10).unwrap();
+        p.process_chunk(b"").unwrap();
+        p.process_chunk(b"{\"a\":").unwrap();
+        p.process_chunk(&[]).unwrap();
+        p.process_chunk(b"1}").unwrap();
+        p.process_chunk(&[]).unwrap();
+        p.complete().unwrap();
+        assert_eq!(p.arguments()[0].value, b"1");
+        assert_eq!(
+            p.process_chunk(&[]).unwrap_err().kind,
+            JsonErrorKind::AlreadyFinished
+        );
+        drop(p);
+
+        let mut invalid = JsonBody::new(10).unwrap();
+        invalid.process_chunk(b"{").unwrap();
+        let first = invalid.complete().unwrap_err();
+        assert_eq!(first.kind, JsonErrorKind::InvalidInput);
+        // Error diagnostics and repeated completion/error paths remain valid.
+        assert_eq!(
+            invalid.complete().unwrap_err().kind,
+            JsonErrorKind::AlreadyFinished
+        );
+        drop(invalid);
+
+        let mut invalid = JsonBody::new(10).unwrap();
+        invalid.process_chunk(b"{").unwrap();
+        invalid.process_chunk(b"!").unwrap_err();
+        invalid.process_chunk(&[]).unwrap_err();
+        drop(invalid);
+    }
     #[test]
     fn reusable_independent_parsers() {
         std::thread::scope(|scope| {
@@ -453,10 +496,12 @@ mod tests {
         let parser = Box::new(parser);
         let moved = *parser;
         let mut parser = moved;
+        parser.process_chunk(&[]).unwrap();
         parser
             .process_chunk(br#"{"first":"one","nested":["two",{"x":3"#)
             .unwrap();
         parser.process_chunk(br#", "y":true}]}"#).unwrap();
+        parser.process_chunk(&[]).unwrap();
         parser.complete().unwrap();
         assert_eq!(
             parser
