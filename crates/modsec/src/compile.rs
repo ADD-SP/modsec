@@ -1013,6 +1013,7 @@ pub(super) fn compile(
                         selector: family.to_owned(),
                         operator: numeric,
                         parameter: parameter.to_owned(),
+                        negated,
                     }
                 } else if variable.starts_with('&') && tx_count.is_none() {
                     return Err(LoadError::new(line, "unsupported count target"));
@@ -1041,6 +1042,7 @@ pub(super) fn compile(
                         name: name.to_owned(),
                         operator: numeric,
                         parameter: parameter.to_owned(),
+                        negated,
                     }
                 } else if let Some(pattern) = tx_regex {
                     if matches!(operator, MethodOperator::Numeric(_)) {

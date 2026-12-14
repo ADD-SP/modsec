@@ -421,18 +421,26 @@ pub(super) fn request_headers(
                     name,
                     operator,
                     parameter,
+                    negated,
                 } => {
                     let reference_text = format!("&TX:{name}");
                     let reference = crate::state::TxReference::parse(&reference_text)?;
                     let count = state.lookup(reference)?.count.to_string();
                     let matched = (count.as_bytes().to_vec(), format!("TX:{name}").into_bytes());
-                    let yes = operator.evaluate(&matched.0, parameter.as_bytes());
+                    let rhs = state.expand_operator_operand_with_request(
+                        parameter.as_bytes(),
+                        Some(request.method()),
+                        request,
+                    )?;
+                    let yes =
+                        crate::operators::negate(operator.evaluate(&matched.0, &rhs), *negated);
                     (yes, Some(matched))
                 }
                 RuleCondition::RequestCount {
                     selector,
                     operator,
                     parameter,
+                    negated,
                 } => {
                     let count = crate::RequestVariables::resolve_with_processor(
                         request,
@@ -441,7 +449,12 @@ pub(super) fn request_headers(
                     )
                     .map_or(0, |values| values.len());
                     let bytes = count.to_string().into_bytes();
-                    let yes = operator.evaluate(&bytes, parameter.as_bytes());
+                    let rhs = state.expand_operator_operand_with_request(
+                        parameter.as_bytes(),
+                        Some(request.method()),
+                        request,
+                    )?;
+                    let yes = crate::operators::negate(operator.evaluate(&bytes, &rhs), *negated);
                     (yes, Some((bytes, selector.as_bytes().to_vec())))
                 }
                 RuleCondition::IpValue {

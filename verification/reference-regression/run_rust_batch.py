@@ -1,0 +1,333 @@
+#!/usr/bin/env python3
+"""Replay regression JSON records through the public Rust Engine adapter.
+
+This is independent of run_batch.py/native runner. Original source records are
+embedded verbatim in each indexed result; unsupported input is never a pass.
+"""
+import json
+import hashlib
+import pathlib
+import selectors
+import subprocess
+import sys
+
+CRATE = pathlib.Path(__file__).with_name("rust-replay")
+# The upstream v3.0.17 test runner loads this before each fixture's rules
+# (regression.cc:189). Preserve it explicitly; do not imply the Rust adapter
+# applies it, since its support is not established here.
+UPSTREAM_PER_CASE_CONFIG = "SecDebugLogLevel 9\n"
+CHILD_TIMEOUT_SECONDS = 30
+
+
+def finish_child(child, timeout=CHILD_TIMEOUT_SECONDS):
+    """Bound child shutdown and drain every remaining output byte/line."""
+    try:
+        child.wait(timeout=timeout)
+    except subprocess.TimeoutExpired:
+        child.kill()
+        child.wait()
+        remainder = child.stdout.read()
+        stderr = child.stderr.read()
+        return {"kind": "timeout", "stdout": remainder, "stderr": stderr}
+    except (OSError, ValueError) as error:
+        return {"kind": "wait_error", "detail": str(error)}
+    try:
+        remainder = child.stdout.read()
+        stderr = child.stderr.read()
+    except (OSError, ValueError) as error:
+        return {"kind": "drain_error", "detail": str(error)}
+    extras = remainder.splitlines()
+    if child.returncode:
+        return {"kind": "abnormal_exit", "returncode": child.returncode, "stderr": stderr,
+                "extra_lines": extras}
+    if extras:
+        return {"kind": "extra_output", "extra_lines": extras, "stderr": stderr}
+    return {"kind": "ok", "stderr": stderr}
+
+
+def read_child_line(child, timeout=CHILD_TIMEOUT_SECONDS):
+    """Read one complete response without allowing a wedged adapter to hang."""
+    with selectors.DefaultSelector() as selector:
+        selector.register(child.stdout, selectors.EVENT_READ)
+        if not selector.select(timeout):
+            raise TimeoutError("bridge_response_timeout")
+        return child.stdout.readline()
+
+
+def hx(value):
+    return value.encode("utf-8").hex()
+
+
+def engine_rule_source(rules):
+    """Match regression_test.cc: append each decoded JSON rule and LF."""
+    return "".join(rule + "\n" for rule in rules)
+
+
+def assertion_dispositions(expected, actual=None):
+    """Never infer assertion success from a partial Rust observation."""
+    provenance = {
+        "source": "fixture expected object retained from original JSON record",
+        "actual_source": "public Rust adapter observations only; no native assertion evaluator",
+    }
+    if not isinstance(expected, dict):
+        return {"case": {"expected": expected, "disposition": "not_comparable",
+                         "mapping": None, "provenance": provenance,
+                         "reason": "expected value is not a per-assertion object"}}
+    # Deliberately define the missing mapping per key, rather than treating a
+    # similarly named phase result as evidence for a fixture assertion.
+    result = {str(key): {"expected": value, "disposition": "not_evaluated",
+                       "mapping": None, "provenance": provenance,
+                       "reason": "no verified assertion-to-public-observation mapping"}
+            for key, value in expected.items()}
+    # A deny outcome carries a host-visible status. This narrow mapping does
+    # not infer a successful HTTP status from Continue (the adapter does not
+    # expose one), nor does it interpret debug/audit log assertions.
+    if "http_code" in result and isinstance(actual, dict) and actual.get("kind") == "rejection":
+        denial = next((s for s in actual.get("stages", []) if s.get("result") == "deny"), None)
+        if denial is not None:
+            result["http_code"] = {"expected": expected["http_code"], "actual": denial["status"],
+                                   "disposition": "matched" if expected["http_code"] == denial["status"] else "mismatched",
+                                   "mapping": "public phase outcome Deny.status", "provenance": provenance}
+    return result
+
+
+def fixture_field_dispositions(case):
+    """Describe presence/handling even when a case cannot be framed or replayed."""
+    if not isinstance(case, dict):
+        return {"record": "not_an_object; original source bytes retained"}
+    result = {}
+    # Report every supplied top-level key, including fixture metadata not
+    # interpreted by this adapter.  Preserve nested keys instead of asserting
+    # that e.g. response or client/server were absent in every fixture.
+    for field, value in case.items():
+        result[field] = "supplied_and_preserved; not_consumed"
+        if isinstance(value, dict):
+            for child in value:
+                result[f"{field}.{child}"] = "supplied_and_preserved; not_consumed"
+    if isinstance(case.get("rules"), list):
+        result["rules"] = "supplied_and_preserved_in_original_record; decoded strings and source conversion recorded"
+    request = case.get("request")
+    for field in ("method", "uri", "headers", "body"):
+        if not isinstance(request, dict) or field not in request:
+            result[f"request.{field}"] = "not_supplied"
+        else:
+            result[f"request.{field}"] = "supplied_to_phase1_adapter" if field in ("method", "uri", "headers") else "supplied_but_not_consumed"
+    if isinstance(request, dict):
+        for field in request:
+            if field not in ("method", "uri", "headers"):
+                result[f"request.{field}"] = "supplied_but_not_consumed"
+    if "expected" in case:
+        result["expected"] = "retained; assertions not evaluated"
+    return result
+
+
+def frame(case):
+    if not isinstance(case, dict):
+        raise ValueError("case_not_object")
+    request = case.get("request")
+    rules = case.get("rules")
+    if not isinstance(request, dict) or not isinstance(rules, list):
+        raise ValueError("missing_request_or_rules")
+    method, uri, headers = request.get("method"), request.get("uri"), request.get("headers")
+    if not isinstance(method, str) or not isinstance(uri, str) or not isinstance(headers, dict):
+        raise ValueError("unsupported_request_method_uri_or_headers")
+    if not all(isinstance(k, str) and isinstance(v, str) for k, v in headers.items()):
+        raise ValueError("unsupported_header_value")
+    if not all(isinstance(rule, str) for rule in rules):
+        raise ValueError("unsupported_rule_value")
+    # JSON fixtures encode rules as an array of strings, not as a SecLang
+    # source file. Preserve each decoded string exactly on the wire; the Rust
+    # adapter must join them to form the source accepted by Engine::load.
+    fields = [str(len(rules))]
+    for rule in rules:
+        fields.append(hx(rule))
+    fields.extend((hx(method), hx(uri), str(len(headers))))
+    for name, value in headers.items():
+        fields.extend((hx(name), hx(value)))
+    return "\t".join(fields)
+
+
+def parse_observation(observation):
+    """Expose actual adapter outcomes without treating them as fixture assertions."""
+    acceptance, separator, stages = observation.partition(";stages=")
+    if not separator or acceptance not in ("accepted=true", "accepted=false"):
+        return {"kind": "diagnostic", "diagnostic": observation}
+    parsed_stages = []
+    expected_order = ["request_headers", "request_body", "response_headers", "response_body", "logging"]
+    for stage in stages.split("|"):
+        name, equals, result = stage.partition("=")
+        if not equals or len(parsed_stages) >= len(expected_order) or name != expected_order[len(parsed_stages)]:
+            return {"kind": "diagnostic", "diagnostic": observation}
+        entry = {"stage": name}
+        if result == "continue":
+            entry["result"] = "continue"
+        elif result.startswith("deny(status=") and result.endswith(")"):
+            fields = result[len("deny(status="):-1].split(";rule_id=")
+            if len(fields) != 2 or not all(value.isdecimal() for value in fields):
+                return {"kind": "diagnostic", "diagnostic": observation}
+            entry.update({"result": "deny", "status": int(fields[0]), "rule_id": int(fields[1])})
+        elif result.startswith("request_body_rejected(status=") and result.endswith(")"):
+            value = result[len("request_body_rejected(status="):-1]
+            if not value.isdecimal():
+                return {"kind": "diagnostic", "diagnostic": observation}
+            entry.update({"result": "request_body_rejected", "status": int(value)})
+        else:
+            return {"kind": "diagnostic", "diagnostic": observation}
+        parsed_stages.append(entry)
+    if [entry["stage"] for entry in parsed_stages] != expected_order:
+        return {"kind": "diagnostic", "diagnostic": observation}
+    if (acceptance == "accepted=true") != all(entry["result"] != "deny" for entry in parsed_stages):
+        return {"kind": "diagnostic", "diagnostic": observation}
+    return {"kind": "acceptance" if acceptance.endswith("true") else "rejection",
+            "stages": parsed_stages}
+
+
+def main():
+    if len(sys.argv) != 2:
+        raise SystemExit("usage: run_rust_batch.py REGRESSION_DIRECTORY")
+    root = pathlib.Path(sys.argv[1]).resolve()
+    build = subprocess.run(["cargo", "build", "--quiet", "--manifest-path", str(CRATE / "Cargo.toml")],
+                           text=True, capture_output=True)
+    if build.returncode:
+        print(build.stderr, file=sys.stderr)
+        return build.returncode
+    binary = CRATE.parents[2] / "target/debug/modsec-reference-regression-replay"
+    # Keep one public-Engine process for the entire inventory. Each framed line
+    # still creates an independent transaction in the adapter.
+    runner_error = None
+    try:
+        runner = subprocess.Popen([str(binary)], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                                  stderr=subprocess.PIPE, text=True, bufsize=1)
+    except (OSError, ValueError) as error:
+        runner = None
+        runner_error = f"bridge_start_error:{error}"
+    totals = {"cases": 0, "replayed": 0, "unsupported": 0, "errors": 0, "dispositions": {}}
+    bridge_failed = False
+    pending = []
+    for path in sorted(root.rglob("*.json")):
+        try:
+            raw = path.read_bytes()
+            decoder = json.JSONDecoder()
+            source_text = raw.decode("utf-8")
+            records = json.loads(source_text)
+        except (OSError, UnicodeError, json.JSONDecodeError) as e:
+            print(json.dumps({"source": str(path), "disposition": "invalid_fixture", "reason": str(e)}))
+            totals["errors"] += 1
+            continue
+        if not isinstance(records, list):
+            print(json.dumps({"source": str(path), "disposition": "invalid_fixture_shape", "original": records}))
+            totals["errors"] += 1
+            continue
+        cursor = 0
+        while cursor < len(source_text) and source_text[cursor].isspace():
+            cursor += 1
+        if cursor >= len(source_text) or source_text[cursor] != "[":
+            print(json.dumps({"source": str(path), "disposition": "invalid_fixture_shape", "reason": "record array source not found"}))
+            totals["errors"] += 1
+            continue
+        cursor += 1
+        for index, case in enumerate(records):
+            source_id = f"{path}:{index}"
+            while cursor < len(source_text) and (source_text[cursor].isspace() or source_text[cursor] == ","):
+                cursor += 1
+            start = cursor
+            _, cursor = decoder.raw_decode(source_text, cursor)
+            raw_record = source_text[start:cursor].encode("utf-8")
+            raw_start = len(source_text[:start].encode("utf-8"))
+            raw_end = raw_start + len(raw_record)
+            try:
+                wire = frame(case)
+            except (ValueError, TypeError) as e:
+                item = {"source": source_id, "source_file_sha256": hashlib.sha256(raw).hexdigest(), "source_record_byte_range": [raw_start, raw_end], "source_record_utf8_hex": raw_record.hex(), "original_record": case, "upstream_per_case_config_utf8_hex": hx(UPSTREAM_PER_CASE_CONFIG), "rust_config_applied": False, "disposition": "unsupported_input", "reason": str(e), "expected": case.get("expected") if isinstance(case, dict) else None, "assertions": assertion_dispositions(case.get("expected") if isinstance(case, dict) else None), "field_disposition": fixture_field_dispositions(case)}
+                totals["unsupported"] += 1
+            else:
+                line = ""
+                bridge_error = None
+                if runner_error:
+                    bridge_error = runner_error
+                elif bridge_failed:
+                    bridge_error = "bridge_unavailable_after_prior_io_failure"
+                else:
+                    try:
+                        runner.stdin.write(wire + "\n")
+                        runner.stdin.flush()
+                        line = read_child_line(runner).rstrip("\n")
+                        if not line:
+                            bridge_error = "bridge_eof_before_response"
+                    except (BrokenPipeError, OSError, ValueError, TimeoutError) as error:
+                        bridge_error = f"bridge_io_error:{error}"
+                        try:
+                            runner.kill()
+                        except OSError:
+                            pass
+                    if bridge_error:
+                        bridge_failed = True
+                if bridge_error or not line.startswith(("observed\t", "frame_error\t", "load_error\t", "execution_error\t")):
+                    item = {"source": source_id, "source_file_sha256": hashlib.sha256(raw).hexdigest(), "source_record_byte_range": [raw_start, raw_end], "source_record_utf8_hex": raw_record.hex(), "original_record": case, "upstream_per_case_config_utf8_hex": hx(UPSTREAM_PER_CASE_CONFIG), "rust_config_applied": False, "disposition": "adapter_error",
+                            "stdout": line, "reason": bridge_error, "expected": case.get("expected"), "assertions": "not_evaluated", "field_disposition": fixture_field_dispositions(case)}
+                    totals["errors"] += 1
+                else:
+                    status, _, observation = line.partition("\t")
+                    if status != "observed":
+                        kinds = {"frame_error": "frame_error", "load_error": "load_rejection", "execution_error": "stage_execution_error"}
+                        actual = {"kind": kinds[status], "diagnostic": observation}
+                        disposition = "rust_rejected" if status == "load_error" else "adapter_error"
+                    else:
+                        actual = parse_observation(observation)
+                        disposition = "phase1_only_incomplete"
+                    item = {"source": source_id, "source_file_sha256": hashlib.sha256(raw).hexdigest(), "source_record_byte_range": [raw_start, raw_end], "source_record_utf8_hex": raw_record.hex(), "original_record": case, "disposition": disposition,
+                            "observation": observation, "actual": actual, "expected": case.get("expected"), "assertions": assertion_dispositions(case.get("expected"), actual),
+                            "fixture_rule_strings_utf8_hex": [hx(rule) for rule in case["rules"]],
+                            # regression_test.cc appends every JSON rule string
+                            # followed by LF; retain the precise source bytes
+                            # handed to Engine::load as well as each element.
+                            "engine_rule_source_utf8_hex": hx(engine_rule_source(case["rules"])),
+                            "phase1_request": {"method": case["request"]["method"], "uri": case["request"]["uri"], "headers": case["request"]["headers"]},
+                            "source_to_engine_rule_conversion": "fixture JSON strings decoded and each followed by LF; matches upstream regression_test.cc update_rules_from_yajl_node; engine_rule_source_utf8_hex is exact Engine::load input, not original JSON bytes",
+                            "upstream_per_case_config_utf8_hex": hx(UPSTREAM_PER_CASE_CONFIG),
+                            "rust_config_applied": False,
+                            "field_disposition": fixture_field_dispositions(case)}
+                    # A stage execution failure is not a completed replay. Keep
+                    # its source row and diagnostic, but account it as an error.
+                    if status == "execution_error":
+                        totals["errors"] += 1
+                    else:
+                        totals["replayed"] += 1
+            totals["cases"] += 1
+            pending.append((item, source_id, wire if 'wire' in locals() else None))
+    child_state = {"kind": "start_error", "detail": runner_error} if runner is None else {"kind": "ok"}
+    if runner is not None:
+        try:
+            runner.stdin.close()
+        except (OSError, ValueError) as error:
+            child_state = {"kind": "close_error", "detail": str(error)}
+        if child_state["kind"] == "ok":
+            try:
+                child_state = finish_child(runner)
+            except (OSError, ValueError) as error:
+                child_state = {"kind": "wait_error", "detail": str(error)}
+    if child_state["kind"] != "ok":
+        # Rows are provisional until EOF, process exit and trailing output are
+        # checked. A late failure invalidates every streamed observation.
+        for item, _source, _wire in pending:
+            if item.get("disposition") == "phase1_only_incomplete" or item.get("disposition") == "rust_rejected":
+                item["disposition"] = "adapter_error"
+                item["actual"] = {"kind": "not_available", "diagnostic": "child_lifecycle_failure"}
+                item["reason"] = child_state["kind"]
+                item["assertions"] = "not_evaluated"
+                totals["replayed"] -= 1
+                totals["errors"] += 1
+    disposition_counts = {}
+    for item, _source, _wire in pending:
+        disposition = item["disposition"]
+        disposition_counts[disposition] = disposition_counts.get(disposition, 0) + 1
+        print(json.dumps(item, sort_keys=True, ensure_ascii=False))
+    if child_state["kind"] != "ok":
+        print(json.dumps({"disposition": "adapter_process_error", **child_state}))
+    totals["dispositions"] = disposition_counts
+    print(json.dumps({"summary": totals}, sort_keys=True))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
