@@ -47,15 +47,39 @@ fn target_update_reports_malformed_and_missing_targets() {
     assert!(
         Engine
             .load("SecRuleEngine On\nSecRuleUpdateTargetById 19002 \"ARGS:fruit\"\n")
+            .is_ok()
+    );
+    assert!(
+        Engine
+            .load("SecRuleEngine On\nSecRuleUpdateTargetById 19002 \"BOGUS:fruit\"\n")
             .unwrap_err()
             .to_string()
-            .contains("unknown rule id 19002")
+            .contains("unsupported variable")
     );
     assert!(Engine
         .load("SecRuleEngine On\nSecRule ARGS:color \"@streq blue\" \"id:19003,phase:1,deny\"\nSecRuleUpdateTargetById 19003 \"!ARGS:fruit\"\n")
         .unwrap_err()
         .to_string()
         .contains("negative"));
+}
+
+#[test]
+fn unmatched_positive_update_is_ineffective_and_other_rules_still_run() {
+    let rules = Engine
+        .load("SecRuleEngine On\nSecRuleUpdateTargetById 19012 \"ARGS:fruit\"\nSecRule ARGS:fruit \"@streq blue\" \"id:19013,phase:1,deny,status:403\"\n")
+        .unwrap();
+    let arguments = [Argument {
+        name: b"fruit",
+        value: b"blue",
+    }];
+    let mut transaction = rules.transaction(Request::new("GET").with_arguments(&arguments));
+    assert_eq!(
+        transaction.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 19013
+        }
+    );
 }
 
 #[test]

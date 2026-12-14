@@ -151,6 +151,65 @@ fn path_transforms_are_exercised_through_public_rules() {
 }
 
 #[test]
+fn compress_whitespace_loads_and_matches_benign_label_text_through_public_api() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@streq post user\" \"id:242,phase:1,deny,t:compressWhitespace,t:lowercase\"\n",
+        ))
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("POST  \tUSER"));
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 242
+        }
+    );
+
+    let reset_rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@streq POST  USER\" \"id:243,phase:1,deny,t:compressWhitespace,t:none\"\n",
+        ))
+        .unwrap();
+    let mut reset = reset_rules.transaction(Request::new("POST  USER"));
+    assert_eq!(
+        reset.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 243
+        }
+    );
+    let malformed = Engine.load("SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq POST\" \"id:244,phase:1,deny,t:compressWhiteSpace\"\n");
+    assert!(
+        malformed.is_err(),
+        "incorrect transform spelling must fail loading"
+    );
+}
+
+#[test]
+fn base64_decode_preserves_unpadded_input_and_decodes_padded_input() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_METHOD \"@streq apple\" \"id:9201,phase:1,deny,status:403,t:base64Decode\"\n",
+    )).unwrap();
+    let mut unpadded = rules.transaction(Request::new("YXBwbGU"));
+    assert_eq!(
+        unpadded.process_request_headers().unwrap(),
+        Outcome::Continue
+    );
+    let mut padded = rules.transaction(Request::new("YXBwbGU="));
+    assert_eq!(
+        padded.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 9201
+        }
+    );
+}
+
+#[test]
 fn path_transform_public_rule_normal_edge_and_error_cases() {
     // Known answers below are also checked against unmodified ModSecurity 3.0.17;
     // normalisation preserves relative-vs-absolute form and only Win folds '\\'.
@@ -1680,24 +1739,4 @@ fn length_transform_matches_decimal_byte_length_through_engine() {
     );
     let bad = Engine.load("SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq x\" \"id:241,phase:1,deny,t:length,t:nope\"\n");
     assert!(bad.is_err());
-}
-#[test]
-fn base64_decode_preserves_unpadded_input_and_decodes_padded_input() {
-    let rules = Engine.load(concat!(
-        "SecRuleEngine On\n",
-        "SecRule REQUEST_METHOD \"@streq apple\" \"id:9201,phase:1,deny,status:403,t:base64Decode\"\n",
-    )).unwrap();
-    let mut unpadded = rules.transaction(Request::new("YXBwbGU"));
-    assert_eq!(
-        unpadded.process_request_headers().unwrap(),
-        Outcome::Continue
-    );
-    let mut padded = rules.transaction(Request::new("YXBwbGU="));
-    assert_eq!(
-        padded.process_request_headers().unwrap(),
-        Outcome::Deny {
-            status: 403,
-            rule_id: 9201
-        }
-    );
 }

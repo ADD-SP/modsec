@@ -25,3 +25,23 @@ Minimal Rust regression: same fixture with `Engine.load`, then one transaction c
 ## Regression and limits
 
 `crates/modsec/tests/target_update.rs::target_update_before_definition_adds_target_to_later_rule` is the synthetic positive forward-reference regression. The existing prior-definition addition, unsupported-family, scalar-selector, negative-target, malformed, and missing-ID tests remain. Full Rust API tests run after checkpoint. This is not evidence for arbitrary target families, negative updates, chains, or broader compatibility. Official comparison is isolated to local synthetic fixtures; no real defensive rules or attack/bypass examples are involved.
+
+## TARGET-UPDATE-UNMATCHED-002: positive update for an undefined ID
+
+- Category: semantic difference; status: fixed locally, independent re-verification pending.
+- Discovery: public issues #156 (comment 7711359456, report on `f60f05e7a1398861e263d8ab341e8f49787682a3`) and #140 (comment 7711034633).
+- Scope: acceptance and no-op semantics for positive `SecRuleUpdateTargetById` when its numeric ID has no corresponding rule. Negative selectors and other update features remain out of scope.
+
+Original ordinary configuration used for paired comparison:
+
+```apache
+SecRuleEngine On
+SecRuleUpdateTargetById 20001 "ARGS:fruit"
+SecRule ARGS:color "@streq blue" "id:20002,phase:1,deny,status:403"
+```
+
+Before fix, Rust `Engine.load` rejected this at line 2 with `unknown rule id 20001`, so the unrelated rule could not run. The unmodified local v3.0.17 executable accepted the exact file: `modsec-rules-check /tmp/unknown-update.conf` printed `Loaded 1 rules. Test ok.` and exited 0. Native implementation stores target updates independently keyed by ID and consults them while resolving a rule's effective targets; no matching ID means no rule is changed.
+
+After fix, Rust accepts the same config, keeps the independent ID 20002 rule effective, and the permanent public-API regression `unmatched_positive_update_is_ineffective_and_other_rules_still_run` verifies that a `blue` `ARGS:color` argument still produces `Deny { status: 403, rule_id: 20002 }`. Permanent controls preserve forward and backward positive additions (the forward fixture in this file and backward fixture in `target_update.rs`), reject malformed/unsupported target syntax even for an unmatched ID, reject negative updates, and preserve source-attributed malformed-file diagnostics. A public file-loader regression verifies unmatched updates load successfully. Thus native acceptance does not weaken syntax checks or silently discard unrelated rules.
+
+Command/evidence: local v3.0.17 `/usr/local/bin/modsec-rules-check /tmp/unknown-update.conf` (exit 0); Rust `cargo test --workspace --locked` (all tests passed after updating the old wrong expectation). Original behavior is recorded above; no traffic or external targets were used. Independent review/reverification remains pending.
