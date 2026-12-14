@@ -102,13 +102,27 @@ fn ctl_request_body_processor(control: &str) -> Option<RuleAction> {
     if !name.eq_ignore_ascii_case("requestBodyProcessor") {
         return None;
     }
-    if processor.eq_ignore_ascii_case("URLENCODED") {
-        Some(RuleAction::RequestBodyProcessorUrlEncoded)
-    } else if processor.eq_ignore_ascii_case("JSON") {
-        Some(RuleAction::RequestBodyProcessorJson)
-    } else {
-        None
-    }
+    processor
+        .eq_ignore_ascii_case("URLENCODED")
+        .then_some(RuleAction::RequestBodyProcessorUrlEncoded)
+        .or_else(|| {
+            processor
+                .eq_ignore_ascii_case("XML")
+                .then_some(RuleAction::RequestBodyProcessorXml)
+        })
+        .or_else(|| {
+            processor
+                .eq_ignore_ascii_case("JSON")
+                .then_some(RuleAction::RequestBodyProcessorJson)
+        })
+}
+
+/// v3.0.17 parses this control as a generic Action, with no execution override.
+fn ctl_force_request_body_variable(control: &str) -> Option<RuleAction> {
+    let (name, value) = control.split_once('=')?;
+    (name.eq_ignore_ascii_case("forceRequestBodyVariable")
+        && (value.eq_ignore_ascii_case("on") || value.eq_ignore_ascii_case("off")))
+    .then_some(RuleAction::ForceRequestBodyVariable)
 }
 
 fn ctl_audit_engine(control: &str) -> Option<RuleAction> {
@@ -128,6 +142,8 @@ fn ctl_audit_engine(control: &str) -> Option<RuleAction> {
 /// Validate parsed statements and compile their supported semantics.
 pub(super) fn compile(
     statements: impl IntoIterator<Item = Statement>,
+    operators: &crate::OperatorRegistry,
+    pcre_match_limit: u32,
 ) -> Result<(RuleEngineMode, Vec<Rule>, Vec<String>), LoadError> {
     // Target updates are configuration directives over rules, not executable
     // statements. Resolve them only after all rule definitions have been
@@ -250,7 +266,13 @@ pub(super) fn compile(
                     );
                     let collection = matches!(
                         family.as_str(),
-                        "REQUEST_HEADERS" | "REQUEST_COOKIES" | "ARGS" | "ARGS_GET" | "ARGS_POST"
+                        "REQUEST_HEADERS"
+                            | "REQUEST_COOKIES"
+                            | "ARGS"
+                            | "ARGS_GET"
+                            | "ARGS_POST"
+                            | "MULTIPART_PART_HEADERS"
+                            | "ARGS_NAMES"
                     );
                     let supported = if selector.is_some() {
                         collection
@@ -287,7 +309,10 @@ pub(super) fn compile(
                                                 .unwrap_or("")
                                                 .to_ascii_uppercase()
                                                 .as_str(),
-                                            "REQUEST_HEADERS" | "ARGS" | "REQUEST_COOKIES"
+                                            "REQUEST_HEADERS"
+                                                | "ARGS"
+                                                | "ARGS_NAMES"
+                                                | "REQUEST_COOKIES"
                                         )
                                     })
                                     .cloned()
@@ -303,7 +328,10 @@ pub(super) fn compile(
                                                 .unwrap_or("")
                                                 .to_ascii_uppercase()
                                                 .as_str(),
-                                            "REQUEST_HEADERS" | "ARGS" | "REQUEST_COOKIES"
+                                            "REQUEST_HEADERS"
+                                                | "ARGS"
+                                                | "ARGS_NAMES"
+                                                | "REQUEST_COOKIES"
                                         )
                                         .then_some(position)
                                     })
@@ -327,7 +355,10 @@ pub(super) fn compile(
                                     for item in parsed {
                                         if matches!(
                                             item.variable.to_ascii_uppercase().as_str(),
-                                            "REQUEST_HEADERS" | "ARGS" | "REQUEST_COOKIES"
+                                            "REQUEST_HEADERS"
+                                                | "ARGS"
+                                                | "ARGS_NAMES"
+                                                | "REQUEST_COOKIES"
                                         ) {
                                             collection_targets.push(target.to_owned());
                                             positions.push(selectors.len() + offset);
@@ -357,7 +388,10 @@ pub(super) fn compile(
                                     if parsed.iter().any(|item| {
                                         matches!(
                                             item.variable.to_ascii_uppercase().as_str(),
-                                            "REQUEST_HEADERS" | "ARGS" | "REQUEST_COOKIES"
+                                            "REQUEST_HEADERS"
+                                                | "ARGS"
+                                                | "ARGS_NAMES"
+                                                | "REQUEST_COOKIES"
                                         )
                                     }) {
                                         collection_targets.push(target.as_str());
@@ -481,6 +515,8 @@ pub(super) fn compile(
                             });
                         } else if let Some(processor) = ctl_request_body_processor(control) {
                             compiled.push(processor);
+                        } else if let Some(force) = ctl_force_request_body_variable(control) {
+                            compiled.push(force);
                         } else if let Some(policy) = ctl_audit_engine(control) {
                             compiled.push(policy);
                         } else if control
@@ -492,6 +528,13 @@ pub(super) fn compile(
                             name.eq_ignore_ascii_case("requestBodyProcessor")
                         }) {
                             return Err(LoadError::new(line, "unsupported request body processor"));
+                        } else if control.split_once('=').is_some_and(|(name, _)| {
+                            name.eq_ignore_ascii_case("forceRequestBodyVariable")
+                        }) {
+                            return Err(LoadError::new(
+                                line,
+                                "invalid forceRequestBodyVariable value",
+                            ));
                         } else {
                             return Err(LoadError::new(
                                 line,
@@ -516,14 +559,14 @@ pub(super) fn compile(
                     } else if action == "initcol" {
                         let value = argument.unwrap_or("");
                         if let Some(key) = value.strip_prefix("ip=") {
-                            if key.is_empty() || key.contains('%') {
+                            if key.is_empty() {
                                 return Err(LoadError::new(
                                     line,
                                     "initcol IP key must be a nonempty literal",
                                 ));
                             }
                             compiled.push(RuleAction::InitIp {
-                                key: key.to_owned(),
+                                key: key.as_bytes().to_vec(),
                             });
                         } else if let Some(key) = value.strip_prefix("global=") {
                             if key.is_empty() || key.contains('%') {
@@ -587,6 +630,17 @@ pub(super) fn compile(
                 line,
                 source_path,
             } => {
+                let raw_variable = variable.trim();
+                let variable_name = raw_variable.strip_prefix('&').unwrap_or(raw_variable);
+                if variable_name
+                    .split_once(':')
+                    .is_some_and(|(family, selector)| {
+                        family.eq_ignore_ascii_case("MULTIPART_PART_HEADERS")
+                            && selector.trim().is_empty()
+                    })
+                {
+                    return Err(LoadError::new(line, "empty multipart header selector"));
+                }
                 let parent = continuation.take();
                 let actionless = actions.trim().is_empty();
                 let parsed_actions = if actionless {
@@ -613,9 +667,23 @@ pub(super) fn compile(
                 let tx_count = variable
                     .strip_prefix("&TX:")
                     .or_else(|| variable.strip_prefix("&tx:"));
-                let request_count = ["ARGS", "REQUEST_HEADERS"]
-                    .into_iter()
-                    .find(|family| variable.eq_ignore_ascii_case(&format!("&{family}")));
+                // Preserve keyed selectors for the shared resolver, including multipart headers.
+                let request_count = variable.strip_prefix('&').filter(|selector| {
+                    let family = selector.split(':').next().unwrap_or("");
+                    [
+                        "ARGS",
+                        "ARGS_GET",
+                        "ARGS_POST",
+                        "REQUEST_HEADERS",
+                        "RESPONSE_HEADERS",
+                        "REQUEST_COOKIES",
+                        "MULTIPART_PART_HEADERS",
+                        "FILES",
+                        "FILES_NAMES",
+                    ]
+                    .iter()
+                    .any(|supported| family.eq_ignore_ascii_case(supported))
+                });
                 let tx_value = variable
                     .strip_prefix("TX:")
                     .or_else(|| variable.strip_prefix("tx:"));
@@ -669,8 +737,11 @@ pub(super) fn compile(
                             .ok_or_else(|| LoadError::new(line, "invalid phrase file"))?,
                     ),
                     "@rx" => MethodOperator::Regex {
-                        regex: crate::regex::Regex::new(parameter)
-                            .map_err(|_| LoadError::new(line, "invalid regex pattern"))?,
+                        regex: crate::regex::Regex::new_with_match_limit(
+                            parameter,
+                            pcre_match_limit,
+                        )
+                        .map_err(|_| LoadError::new(line, "invalid regex pattern"))?,
                         negated,
                     },
                     "@streq" => MethodOperator::String(StringOperator::Streq),
@@ -713,6 +784,10 @@ pub(super) fn compile(
                     "@ge" => MethodOperator::Numeric(NumericOperator::Ge),
                     "@lt" => MethodOperator::Numeric(NumericOperator::Lt),
                     "@le" => MethodOperator::Numeric(NumericOperator::Le),
+                    _ if name.starts_with('@') => operators
+                        .get(&name[1..])
+                        .map(MethodOperator::Custom)
+                        .ok_or_else(|| LoadError::new(line, "unsupported operator"))?,
                     _ => return Err(LoadError::new(line, "unsupported operator")),
                 };
                 let parsed = parsed_actions;
@@ -822,7 +897,9 @@ pub(super) fn compile(
                                 "escapeSeqDecode" => crate::Transformation::EscapeSeqDecode,
                                 "cssDecode" => crate::Transformation::CssDecode,
                                 "normalizePath" => crate::Transformation::NormalizePath,
+                                "normalisePath" => crate::Transformation::NormalizePath,
                                 "normalizePathWin" => crate::Transformation::NormalizePathWin,
+                                "normalisePathWin" => crate::Transformation::NormalizePathWin,
                                 "base64Decode" => crate::Transformation::Base64Decode,
                                 "length" => crate::Transformation::Length,
                                 "compressWhitespace" => crate::Transformation::CompressWhitespace,
@@ -884,6 +961,8 @@ pub(super) fn compile(
                             });
                         } else if let Some(processor) = ctl_request_body_processor(control) {
                             compiled_actions.push(processor);
+                        } else if let Some(force) = ctl_force_request_body_variable(control) {
+                            compiled_actions.push(force);
                         } else if let Some(policy) = ctl_audit_engine(control) {
                             compiled_actions.push(policy);
                         } else if control
@@ -895,6 +974,13 @@ pub(super) fn compile(
                             name.eq_ignore_ascii_case("requestBodyProcessor")
                         }) {
                             return Err(LoadError::new(line, "unsupported request body processor"));
+                        } else if control.split_once('=').is_some_and(|(name, _)| {
+                            name.eq_ignore_ascii_case("forceRequestBodyVariable")
+                        }) {
+                            return Err(LoadError::new(
+                                line,
+                                "invalid forceRequestBodyVariable value",
+                            ));
                         } else {
                             return Err(LoadError::new(
                                 line,
@@ -913,21 +999,33 @@ pub(super) fn compile(
                     } else if action == "capture" {
                         compiled_actions.push(RuleAction::Capture);
                     } else if action == "initcol" {
-                        let Some(key) = value.unwrap_or("").strip_prefix("ip=") else {
+                        let value = value.unwrap_or("");
+                        if let Some(key) = value.strip_prefix("ip=") {
+                            if key.is_empty() {
+                                return Err(LoadError::new(
+                                    line,
+                                    "initcol IP key must be a nonempty value",
+                                ));
+                            }
+                            compiled_actions.push(RuleAction::InitIp {
+                                key: key.as_bytes().to_vec(),
+                            });
+                        } else if let Some(key) = value.strip_prefix("global=") {
+                            if key.is_empty() || key.contains('%') {
+                                return Err(LoadError::new(
+                                    line,
+                                    "initcol GLOBAL key must be a nonempty literal",
+                                ));
+                            }
+                            compiled_actions.push(RuleAction::InitGlobal {
+                                key: key.to_owned(),
+                            });
+                        } else {
                             return Err(LoadError::new(
                                 line,
-                                "only literal initcol:ip=... is supported",
-                            ));
-                        };
-                        if key.is_empty() || key.contains('%') {
-                            return Err(LoadError::new(
-                                line,
-                                "initcol IP key must be a nonempty literal",
+                                "only initcol:ip=... and literal initcol:global=... are supported",
                             ));
                         }
-                        compiled_actions.push(RuleAction::InitIp {
-                            key: key.to_owned(),
-                        });
                     } else {
                         return Err(LoadError::new(
                             line,
@@ -1004,6 +1102,9 @@ pub(super) fn compile(
                     return Err(LoadError::new(line, "status must be between 100 and 599"));
                 }
                 let condition = if let Some(family) = request_count {
+                    if family.is_empty() {
+                        return Err(LoadError::new(line, "empty request collection selector"));
+                    }
                     let MethodOperator::Numeric(numeric) = operator else {
                         return Err(LoadError::new(
                             line,
@@ -1046,14 +1147,9 @@ pub(super) fn compile(
                         negated,
                     }
                 } else if let Some(pattern) = tx_regex {
-                    if matches!(operator, MethodOperator::Numeric(_)) {
-                        return Err(LoadError::new(
-                            line,
-                            "TX regex target requires value operator",
-                        ));
-                    }
                     RuleCondition::TxRegex {
-                        regex: crate::regex::Regex::new(pattern).map_err(|error| error.to_string()),
+                        regex: crate::regex::Regex::new_with_match_limit(pattern, pcre_match_limit)
+                            .map_err(|error| error.to_string()),
                         operator,
                         parameter: parameter.to_owned(),
                         negated,
@@ -1094,6 +1190,7 @@ pub(super) fn compile(
                                 | MethodOperator::UnconditionalMatch
                                 | MethodOperator::Phrase(_)
                                 | MethodOperator::Regex { .. }
+                                | MethodOperator::Custom(_)
                         ) {
                             return Err(LoadError::new(
                                 line,
@@ -1144,6 +1241,8 @@ pub(super) fn compile(
                                     | "REQUEST_PROTOCOL"
                                     | "REQUEST_LINE"
                                     | "REQBODY_PROCESSOR"
+                                    | "REQBODY_ERROR"
+                                    | "REQBODY_ERROR_MSG"
                                     | "RESPONSE_STATUS"
                                     | "RESPONSE_BODY"
                                     | "RESPONSE_HEADERS"
@@ -1168,6 +1267,8 @@ pub(super) fn compile(
                                     | "REQUEST_COOKIES"
                                     | "REQUEST_COOKIES_NAMES"
                                     | "REQUEST_COOKIES_COUNT"
+                                    | "FILES"
+                                    | "FILES_NAMES"
                                     | "ARGS"
                                     | "ARGS_GET"
                                     | "ARGS_POST"
@@ -1178,6 +1279,8 @@ pub(super) fn compile(
                                     | "ARGS_GET_COUNT"
                                     | "ARGS_POST_COUNT"
                                     | "ARGS_COMBINED_SIZE"
+                                    | "MULTIPART_PART_HEADERS"
+                                    | "XML"
                             ) && target.selector.is_none()
                             || (selector.contains(':')
                                 && matches!(
@@ -1188,6 +1291,9 @@ pub(super) fn compile(
                                         | "ARGS"
                                         | "ARGS_GET"
                                         | "ARGS_POST"
+                                        | "MULTIPART_PART_HEADERS"
+                                        | "FILES"
+                                        | "XML"
                                 ));
                         if !supported {
                             return Err(LoadError::new(line, "unsupported variable"));
@@ -1203,7 +1309,7 @@ pub(super) fn compile(
                                 // continue to correspond to the original target order.
                                 if !matches!(
                                     t.variable.to_ascii_uppercase().as_str(),
-                                    "REQUEST_HEADERS" | "ARGS" | "REQUEST_COOKIES"
+                                    "REQUEST_HEADERS" | "ARGS" | "ARGS_NAMES" | "REQUEST_COOKIES"
                                 ) && targets.iter().any(|excluded| {
                                     excluded.excluded
                                         && excluded.variable.eq_ignore_ascii_case(t.variable)
@@ -1227,7 +1333,10 @@ pub(super) fn compile(
                                     .filter(|(_, target)| {
                                         matches!(
                                             target.variable.to_ascii_uppercase().as_str(),
-                                            "REQUEST_HEADERS" | "ARGS" | "REQUEST_COOKIES"
+                                            "REQUEST_HEADERS"
+                                                | "ARGS"
+                                                | "ARGS_NAMES"
+                                                | "REQUEST_COOKIES"
                                         )
                                     })
                                     .map(|(_, target)| {
@@ -1246,7 +1355,10 @@ pub(super) fn compile(
                                     .filter(|(_, target)| {
                                         matches!(
                                             target.variable.to_ascii_uppercase().as_str(),
-                                            "REQUEST_HEADERS" | "ARGS" | "REQUEST_COOKIES"
+                                            "REQUEST_HEADERS"
+                                                | "ARGS"
+                                                | "ARGS_NAMES"
+                                                | "REQUEST_COOKIES"
                                         )
                                     })
                                     .map(|(position, _)| position)

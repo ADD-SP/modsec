@@ -14,13 +14,15 @@ cargo +nightly fmt --all -- --check
 
 针对未修改的 ModSecurity v3.0.17 公共 API，以无害合成纯文本进行探测：限额 3 时，长度 2 和 3 的请求体 append/process 成功；Reject 模式下长度 4 产生 403 干预。未裁剪或修改的推荐配置 `/opt/modsecurity-3.0.17/modsecurity.conf-recommended`（11,379 字节）尝试加载后，在第 46 行因不支持的指令而失败。因此无法进行加载前后测量；未发送实时请求。
 
-phase-two 规则现在可以将标量 `REQUEST_BODY` 作为目标：限额 6 且采用 `ProcessPartial` 时，前缀中包含 `needle` 会触发规则；若该字节串仅出现在前六字节之后则不会匹配。因此无需增加 URLENCODED 解析，也能观察前缀可见性。URLENCODED 参数解析、multipart/文件限额、处理器、事务控制和 force-body 明确不在范围内。没有新增依赖或 unsafe 代码。
+phase-two 规则现在可以将标量 `REQUEST_BODY` 作为目标：限额 6 且采用 `ProcessPartial` 时，前缀中包含 `needle` 会触发规则；若该字节串仅出现在前六字节之后则不会匹配。因此无需增加 URLENCODED 解析，也能观察前缀可见性。URLENCODED 参数解析、multipart/文件限额和处理器仍不在范围内。`ctl:forceRequestBodyVariable=on|off` 可用于 `SecAction` 和 `SecRule`。原生 v3.0.17 公共 API 证据比较 phase-1 on/off/未设置控制，以及 phase-2 的 `REQUEST_BODY` 与 `ARGS:fruit` 读取，涵盖 `text/plain`、URLENCODED 内容类型及请求体访问 On/Off。合成 `fruit=apple` 字节在所有情形下均由宿主公开访问器保留为 11 字节；访问 On 时，两种内容类型的规则均可读到 `REQUEST_BODY`，而 `ARGS:fruit` 仅在 URLENCODED 下匹配；访问 Off 时两者均不可见。控制指令未改变这些实测结果。此前的匹配/未匹配水果标签、phase-2 控制及空/缺失请求体同样未见差异，非法拼写加载失败。证据支持已测范围内的无效果实现，但不代表所有处理器/策略。原生解析器源码也仅对 on/off 构造通用 Action。精确编译和运行命令、源码与原始输出见 `verification/force-request-body-variable/`。没有新增依赖或 unsafe 代码。
 
 ## `SecRequestBodyNoFilesLimit`（当前范围）
 
 该指令解析为非负字节数（零表示关闭此附加上限）。事务会将其应用于普通/默认正文和 `application/x-www-form-urlencoded`；有效检查/拒绝边界为两个非零值中的较小值。仅严格大于上限才算超限，等于上限可通过。请求正文动作和引擎模式沿用 `SecRequestBodyLimit` 的既有处理。本范围不把其他显式 Content-Type 当作已支持的非文件处理器：JSON、XML、多部分及文件处理均未实现。
 
 原生 v3.0.17 源码（`src/transaction.cc` 请求正文阶段）对 URLENCODED、JSON、XML 使用缓冲正文总字节数检查该上限；多部分则使用单独计算的非文件字节数。因此原生实现不会在普通/默认正文路径应用该指令，Rust 当前范围对普通文本有意不同；多部分原生计算也未建模。原生比较使用严格 `>`，并设置 `REQBODY_ERROR`/`INBOUND_DATA_ERROR`；超限时跳过 URLENCODED/JSON/XML 解析。本引擎切片通过既有公开 API 暴露正文决策/错误及宿主拒绝，不实现原生变量或日志消息。未发送任何实时流量。
+
+使用命令 `cargo test -p modsec --test recommended_config_syntax --locked public_loader_reports_first_diagnostic_for_intact_recommended_config -- --ignored --nocapture` 对完整 `/opt/modsecurity-3.0.17/modsecurity.conf-recommended`（11,379 字节）直接调用公开 `Engine.load_file`。实际首条诊断为 `line 62: invalid or unsupported directive syntax`。测试校验文件字节数，不创建截断文件，也不执行 CRS 事务。
 
 将未经修改的上游推荐配置（SHA-256：`3c48278f2746593bb98ba342cc0c9eeb0ee447829c1f74bad8756770afd8533a`）直接交给 `Engine::load_file`。本次指令支持前首次拒绝第 46 行（`SecRequestBodyNoFilesLimit`）；支持后首个拒绝推进到第 58 行（`invalid or unsupported directive syntax`）。原生 `modsec-rules-check` 接受同一文件并报告加载 7 条规则。此记录只表示进展，不代表完整推荐配置兼容。
 

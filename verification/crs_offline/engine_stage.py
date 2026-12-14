@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Produce the byte-preserving method-only stage stream for modsec-unit-replay."""
+"""Encode supported request fields for the offline Rust Engine stage bridge."""
 from __future__ import annotations
 
 import argparse
@@ -31,8 +31,65 @@ def encode(rules: bytes, fixture: Path, test_id: str) -> tuple[bytes, list[str]]
         method = values["method"]
         if not isinstance(method, str):
             raise ValueError(f"stage {index}: method is not text")
-        unsupported.extend(f"stage_{index}:{field}" for field in sorted(set(values) - {"method"}))
-        lines.append(f"STAGE\t{index}\t{method.encode('utf-8').hex()}")
+        allowed = {"method", "uri", "version", "headers", "data", "body", "response_status", "response_headers", "response_body"}
+        unsupported.extend(f"stage_{index}:{field}" for field in sorted(set(values) - allowed))
+        uri = values.get("uri", "")
+        version = values.get("version", "")
+        if not isinstance(uri, str) or not isinstance(version, str):
+            raise ValueError(f"stage {index}: uri and version must be text")
+        lines.append(f"STAGE\t{index}\t{method.encode().hex()}\t{uri.encode().hex()}\t{version.encode().hex()}")
+        headers = values.get("headers", [])
+        if isinstance(headers, dict):
+            pairs = list(headers.items())
+        elif isinstance(headers, list):
+            pairs = headers
+        else:
+            raise ValueError(f"stage {index}: headers must be a mapping or ordered pair list")
+        for pair in pairs:
+            if isinstance(pair, dict) and set(pair) == {"name", "value"}:
+                name, value = pair["name"], pair["value"]
+            elif isinstance(pair, (list, tuple)) and len(pair) == 2:
+                name, value = pair
+            else:
+                raise ValueError(f"stage {index}: malformed header pair")
+            if not isinstance(name, str) or not isinstance(value, str):
+                raise ValueError(f"stage {index}: header names and values must be text")
+            lines.append(f"HEADER\t{index}\t{name.encode().hex()}\t{value.encode().hex()}")
+        if "data" in values and "body" in values:
+            raise ValueError(f"stage {index}: both data and body supplied")
+        body_field = "data" if "data" in values else "body" if "body" in values else None
+        if body_field is not None:
+            body = values[body_field]
+            if not isinstance(body, str):
+                raise ValueError(f"stage {index}: {body_field} must be text")
+            lines.append(f"BODY\t{index}\t{body.encode().hex()}")
+        response_status = values.get("response_status")
+        response_headers = values.get("response_headers", [])
+        response_body = values.get("response_body")
+        if response_status is not None:
+            if isinstance(response_status, bool) or not isinstance(response_status, int) or not 100 <= response_status <= 599:
+                raise ValueError(f"stage {index}: response_status must be an integer from 100 to 599")
+            lines.append(f"RESPONSE_STATUS\t{index}\t{response_status}")
+        if response_body is not None and response_status is None:
+            raise ValueError(f"stage {index}: response_body requires response_status")
+        if isinstance(response_headers, dict):
+            response_headers = list(response_headers.items())
+        if not isinstance(response_headers, list):
+            raise ValueError(f"stage {index}: response_headers must be a mapping or ordered pair list")
+        for pair in response_headers:
+            if isinstance(pair, dict) and set(pair) == {"name", "value"}:
+                name, value = pair["name"], pair["value"]
+            elif isinstance(pair, (list, tuple)) and len(pair) == 2:
+                name, value = pair
+            else:
+                raise ValueError(f"stage {index}: malformed response header pair")
+            if not isinstance(name, str) or not isinstance(value, str):
+                raise ValueError(f"stage {index}: response header names and values must be text")
+            lines.append(f"RESPONSE_HEADER\t{index}\t{name.encode().hex()}\t{value.encode().hex()}")
+        if response_body is not None:
+            if not isinstance(response_body, str):
+                raise ValueError(f"stage {index}: response_body must be text")
+            lines.append(f"RESPONSE_BODY\t{index}\t{response_body.encode().hex()}")
         predictions = stage.predictions or {}
         if predictions:
             unsupported.append(f"stage_{index}:assertions_not_evaluated")

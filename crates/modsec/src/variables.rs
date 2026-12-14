@@ -53,13 +53,15 @@ impl RequestVariables {
     /// Resolve a scalar or collection selector. `None` means unsupported or
     /// absent input; `Some(&[])` means a supported, present empty collection.
     pub fn resolve<'a>(request: &'a Request<'_>, selector: &[u8]) -> Option<Vec<Value<'a>>> {
-        Self::resolve_with_processor(request, selector, "")
+        Self::resolve_with_processor(request, selector, "", false, None)
     }
 
     pub(crate) fn resolve_with_processor<'a>(
         request: &'a Request<'_>,
         selector: &[u8],
         processor: &'a str,
+        request_body_error: bool,
+        request_body_error_message: Option<&'a str>,
     ) -> Option<Vec<Value<'a>>> {
         // ModSecurity dictionary variables accept a key after `:`. Keep the
         // key bytes untouched: only the variable family is case-insensitive.
@@ -83,6 +85,12 @@ impl RequestVariables {
             if family.eq_ignore_ascii_case(b"REQUEST_COOKIES") {
                 return Some(cookie_values(request, Some(key)));
             }
+            if family.eq_ignore_ascii_case(b"MULTIPART_PART_HEADERS") {
+                return Some(multipart_header_values(request, Some(key)));
+            }
+            if family.eq_ignore_ascii_case(b"FILES") {
+                return Some(file_values(request, Some(key)));
+            }
             return None;
         }
         let upper: Vec<u8> = selector.iter().map(u8::to_ascii_uppercase).collect();
@@ -94,10 +102,15 @@ impl RequestVariables {
             }])
         };
         match name {
+            b"REQBODY_ERROR" => one(if request_body_error { b"1" } else { b"0" }),
+            b"REQBODY_ERROR_MSG" => request_body_error_message
+                .map(|message| one(message.as_bytes()))
+                .unwrap_or_else(|| one(b"")),
             b"REQBODY_PROCESSOR" => Some(vec![Value {
                 key: None,
                 bytes: Cow::Borrowed(processor.as_bytes()),
             }]),
+            b"MULTIPART_PART_HEADERS" => Some(multipart_header_values(request, None)),
             b"REQUEST_METHOD" => one(request.method()),
             // v3.0.17 emits HTTP/ followed by the numeric version from processURI.
             // The host-facing protocol field is a version token, not that formatted value.
@@ -187,6 +200,16 @@ impl RequestVariables {
             b"REQUEST_COOKIES" => Some(cookie_values(request, None)),
             b"REQUEST_COOKIES_NAMES" => Some(cookie_names(request)),
             b"REQUEST_COOKIES_COUNT" => Some(vec![count_value(cookie_count(request))]),
+            b"FILES" => Some(file_values(request, None)),
+            b"FILES_NAMES" => Some(
+                file_values(request, None)
+                    .into_iter()
+                    .map(|v| Value {
+                        key: None,
+                        bytes: Cow::Borrowed(v.key.unwrap_or_default()),
+                    })
+                    .collect(),
+            ),
             b"ARGS" => Some(arguments_view(request.argument_view())),
             b"ARGS_GET" => Some(arguments(request.query_arguments().unwrap_or(&[]))),
             b"ARGS_POST" => Some(arguments(request.form_arguments().unwrap_or(&[]))),
@@ -308,6 +331,69 @@ impl RequestVariables {
             })
             .collect()
     }
+}
+
+fn multipart_header_values<'a>(request: &'a Request<'_>, wanted: Option<&[u8]>) -> Vec<Value<'a>> {
+    let mut values = Vec::new();
+    let Some(headers) = request.multipart_part_headers() else {
+        return values;
+    };
+    let arguments = request.multipart_arguments();
+    let mut seen_names: Vec<&[u8]> = Vec::new();
+    for (index, raw) in headers.iter().enumerate() {
+        if let Some(key) = wanted {
+            let Some(argument) = arguments.and_then(|args| args.get(index)) else {
+                continue;
+            };
+            if !argument.name.as_bytes().eq_ignore_ascii_case(key) {
+                continue;
+            }
+        }
+        let Some(raw) = raw else { continue };
+        for line in raw.split(|byte| *byte == b'\n') {
+            let line = line.strip_suffix(b"\r").unwrap_or(line);
+            let Some(colon) = line.iter().position(|byte| *byte == b':') else {
+                continue;
+            };
+            let name = &line[..colon];
+            // Content-Disposition identifies the form argument; it is not an
+            // exposed part-header value in ModSecurity's keyed collection.
+            if wanted.is_some() && name.eq_ignore_ascii_case(b"Content-Disposition") {
+                continue;
+            }
+            if wanted.is_some()
+                && seen_names
+                    .iter()
+                    .any(|seen| seen.eq_ignore_ascii_case(name))
+            {
+                continue;
+            }
+            let value = line[colon + 1..]
+                .strip_prefix(b" ")
+                .unwrap_or(&line[colon + 1..]);
+            values.push(Value {
+                key: Some(name),
+                bytes: Cow::Borrowed(value),
+            });
+            if wanted.is_some() {
+                seen_names.push(name);
+            }
+        }
+    }
+    values
+}
+
+fn file_values<'a>(request: &'a Request<'_>, wanted: Option<&[u8]>) -> Vec<Value<'a>> {
+    request
+        .upload_metadata()
+        .unwrap_or(&[])
+        .iter()
+        .filter(|upload| wanted.is_none_or(|name| name.eq_ignore_ascii_case(upload.field_name)))
+        .map(|upload| Value {
+            key: Some(upload.field_name),
+            bytes: Cow::Borrowed(upload.file_name),
+        })
+        .collect()
 }
 
 fn argument_slices<'a>(view: ArgumentView<'a>) -> Vec<&'a [Argument<'a>]> {
@@ -669,5 +755,51 @@ mod tests {
             b"3"
         );
         assert!(values.iter().all(|v| matches!(v.bytes, Cow::Borrowed(_))));
+    }
+
+    #[test]
+    fn uploaded_metadata_is_borrowed_ordered_and_distinguishes_field_from_filename() {
+        use crate::UploadMetadata;
+        let files = [
+            UploadMetadata {
+                field_name: b"upload",
+                file_name: b"client-a.txt",
+            },
+            UploadMetadata {
+                field_name: b"other",
+                file_name: &[0xff, b'x'],
+            },
+            UploadMetadata {
+                field_name: b"upload",
+                file_name: b"client-b.txt",
+            },
+        ];
+        let request = Request::with_uri(b"POST", b"/").with_upload_metadata(&files);
+        let values = RequestVariables::resolve(&request, b"FILES").unwrap();
+        assert_eq!(
+            values.iter().map(|v| v.bytes.as_ref()).collect::<Vec<_>>(),
+            [b"client-a.txt".as_slice(), &[0xff, b'x'], b"client-b.txt"]
+        );
+        assert_eq!(
+            values.iter().map(|v| v.key.unwrap()).collect::<Vec<_>>(),
+            [b"upload".as_slice(), b"other", b"upload"]
+        );
+        assert!(values.iter().all(|v| matches!(v.bytes, Cow::Borrowed(_))));
+        assert_eq!(
+            RequestVariables::resolve(&request, b"FILES:upload")
+                .unwrap()
+                .len(),
+            2
+        );
+        assert_eq!(
+            RequestVariables::resolve(&request, b"FILES_NAMES")
+                .unwrap()
+                .iter()
+                .map(|v| v.bytes.as_ref())
+                .collect::<Vec<_>>(),
+            [b"upload".as_slice(), b"other", b"upload"]
+        );
+        let absent = Request::with_uri(b"POST", b"/");
+        assert_eq!(RequestVariables::resolve(&absent, b"FILES"), Some(vec![]));
     }
 }
