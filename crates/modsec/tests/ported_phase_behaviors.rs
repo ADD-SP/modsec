@@ -68,6 +68,104 @@ fn request_body_limit_reject_is_a_host_visible_403_in_intervening_mode() {
     let decision = tx.request_body_decision().unwrap();
     assert!(decision.inbound_data_error());
     assert!(decision.rejected());
+
+fn keyed_response_headers_match_only_in_response_phase_and_are_transaction_local() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule RESPONSE_HEADERS:fruit \"@streq apple\" \"id:201,phase:3,deny,status:418\"\n",
+        ))
+        .unwrap();
+    let response = [modsec::Header {
+        name: b"Fruit",
+        value: b"apple",
+    }];
+    let mut hit = rules.transaction(Request::new("GET").with_response_headers(&response));
+    assert_eq!(hit.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(
+        hit.process_response_headers().unwrap(),
+        Outcome::Deny {
+            status: 418,
+            rule_id: 201
+        }
+    );
+    let mut absent = rules.transaction(Request::new("GET"));
+    assert_eq!(
+        absent.process_response_headers().unwrap(),
+        Outcome::Continue
+    );
+    let other = [modsec::Header {
+        name: b"Color",
+        value: b"apple",
+    }];
+    let mut unrelated = rules.transaction(Request::new("GET").with_response_headers(&other));
+    assert_eq!(
+        unrelated.process_response_headers().unwrap(),
+        Outcome::Continue
+    );
+}
+
+#[test]
+fn keyed_response_header_empty_duplicate_and_unrelated_values() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule RESPONSE_HEADERS:fruit \"@streq apple\" \"id:202,phase:3,deny,status:419\"\n",
+        ))
+        .unwrap();
+    let empty = [modsec::Header {
+        name: b"Fruit",
+        value: b"",
+    }];
+    let duplicates = [
+        modsec::Header {
+            name: b"Fruit",
+            value: b"pear",
+        },
+        modsec::Header {
+            name: b"fruit",
+            value: b"apple",
+        },
+    ];
+    let unrelated_request = [modsec::Header {
+        name: b"Fruit",
+        value: b"apple",
+    }];
+    let malformed_name = [modsec::Header {
+        name: b"Fruit:",
+        value: b"apple",
+    }];
+    let cases = [
+        (
+            Request::new("GET").with_response_headers(&empty),
+            Outcome::Continue,
+        ),
+        (
+            Request::new("GET").with_response_headers(&duplicates),
+            Outcome::Deny {
+                status: 419,
+                rule_id: 202,
+            },
+        ),
+        (
+            Request::new("GET").with_headers(&unrelated_request),
+            Outcome::Continue,
+        ),
+        (
+            Request::new("GET").with_response_headers(&malformed_name),
+            Outcome::Continue,
+        ),
+        (
+            Request::new("GET").with_response_headers(&[]),
+            Outcome::Continue,
+        ),
+    ];
+    for (request, expected) in cases {
+        let mut tx = rules.transaction(request);
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        assert_eq!(tx.process_response_headers().unwrap(), expected);
+        assert_eq!(tx.process_response_headers().unwrap(), Outcome::Continue);
+    }
 }
 
 #[test]
@@ -248,7 +346,7 @@ fn response_body_access_on_enables_phase_four() {
 fn response_mime_type_allow_list_selects_phase_four_content_type() {
     let rules = Engine
         .load(concat!(
-            "SecRuleEngine On\nSecResponseBodyAccess On\nSecResponseBodyMimeTypesClear\n",
+            "SecRuleEngine On\nSecResponseBodyAccess On\n",
             "SecResponseBodyMimeType \"application/json text/plain\"\n",
             "SecRule REQUEST_METHOD \"@streq GET\" \"id:64,phase:4,deny,status:464\"\n",
         ))
@@ -321,11 +419,11 @@ fn unquoted_mime_list_and_clear_directive_dispatch_phase_four() {
 }
 
 #[test]
-fn separate_response_mime_directives_accumulate_until_explicit_clear() {
+fn response_mime_clear_is_sticky_and_disables_phase_four_body_processing() {
     let prefix = concat!(
         "SecRuleEngine On\nSecResponseBodyAccess On\n",
-        "SecResponseBodyMimeTypesClear\n",
         "SecResponseBodyMimeType application/json\n",
+        "SecResponseBodyMimeTypesClear\n",
         "SecResponseBodyMimeType text/plain\n",
         "SecRule REQUEST_METHOD \"@streq GET\" \"id:66,phase:4,deny,status:466\"\n",
     );
@@ -341,13 +439,7 @@ fn separate_response_mime_directives_accumulate_until_explicit_clear() {
                 .with_response_headers(&headers)
                 .with_response_body(body),
         );
-        assert_eq!(
-            tx.process_response_body().unwrap(),
-            Outcome::Deny {
-                status: 466,
-                rule_id: 66
-            }
-        );
+        assert_eq!(tx.process_response_body().unwrap(), Outcome::Continue);
     }
 }
 
@@ -355,7 +447,7 @@ fn separate_response_mime_directives_accumulate_until_explicit_clear() {
 fn response_status_and_borrowed_body_are_operands_in_their_gated_phases() {
     let rules = Engine
         .load(concat!(
-            "SecRuleEngine On\nSecResponseBodyAccess On\nSecResponseBodyMimeTypesClear\n",
+            "SecRuleEngine On\nSecResponseBodyAccess On\n",
             "SecResponseBodyMimeType application/json\n",
             "SecRule RESPONSE_STATUS \"@streq 201\" \"id:70,phase:5,deny,status:470\"\n",
             "SecRule RESPONSE_BODY \"@streq payload\" \"id:71,phase:4,deny,status:471\"\n",

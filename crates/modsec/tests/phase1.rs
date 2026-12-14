@@ -3,7 +3,119 @@ use modsec::{Engine, Header, Outcome, Request};
 const RULES: &str = "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq POST\" \"id:1001,phase:1,deny,status:403\"\n";
 
 #[test]
-fn negated_regex_aggregates_repeated_request_header_candidates() {
+fn engine_applies_transform_order_and_t_none_reset_per_rule_and_transaction() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_METHOD \"@streq post\" \"id:20,phase:1,deny,t:urlDecode,t:lowercase\"\n",
+        "SecRule REQUEST_METHOD \"@streq post\" \"id:21,phase:1,deny,t:lowercase,t:urlDecode\"\n",
+    )).unwrap();
+    let mut ordered = rules.transaction(Request::with_uri(b"%50OST", b"/same"));
+    assert_eq!(
+        ordered.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 20
+        }
+    );
+    assert_eq!(ordered.request_uri(), b"/same");
+    let reverse_rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_METHOD \"@streq post\" \"id:21,phase:1,deny,t:lowercase,t:urlDecode\"\n",
+    )).unwrap();
+    let mut reversed = reverse_rules.transaction(Request::new("%50OST"));
+    assert_eq!(
+        reversed.process_request_headers().unwrap(),
+        Outcome::Continue
+    );
+
+    let reset = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@streq POST\" \"id:22,phase:1,deny,t:lowercase,t:none\"\n",
+        ))
+        .unwrap();
+    let mut untouched = reset.transaction(Request::new("post"));
+    assert_eq!(
+        untouched.process_request_headers().unwrap(),
+        Outcome::Continue
+    );
+    let mut matches_next_tx = reset.transaction(Request::new("POST"));
+    assert_eq!(
+        matches_next_tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 22
+        }
+    );
+}
+
+#[test]
+fn unimplemented_transformation_is_an_explicit_load_error() {
+    let error = Engine.load("SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq POST\" \"id:23,phase:1,deny,t:unknownTransform\"\n").unwrap_err();
+    assert!(error.to_string().contains("unsupported transformation"));
+}
+
+#[test]
+fn base64_decode_is_loaded_and_evaluated_by_public_engine_api() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@streq TestCase\" \"id:24,phase:1,deny,t:base64Decode\"\n",
+        ))
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("VGVzdENhc2U="));
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 24
+        }
+    );
+}
+
+#[test]
+fn length_transform_matches_decimal_byte_length_through_engine() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@streq 8\" \"id:240,phase:1,deny,t:length\"\n",
+        ))
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("TestCase"));
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 240
+        }
+    );
+    let bad = Engine.load("SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq x\" \"id:241,phase:1,deny,t:length,t:nope\"\n");
+    assert!(bad.is_err());
+}
+
+#[test]
+fn base64_decode_preserves_unpadded_input_and_decodes_padded_input() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_METHOD \"@streq apple\" \"id:9201,phase:1,deny,status:403,t:base64Decode\"\n",
+    )).unwrap();
+    let mut unpadded = rules.transaction(Request::new("YXBwbGU"));
+    assert_eq!(
+        unpadded.process_request_headers().unwrap(),
+        Outcome::Continue
+    );
+    let mut padded = rules.transaction(Request::new("YXBwbGU="));
+    assert_eq!(
+        padded.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 9201
+        }
+    );
+}
+
+#[test]
+fn negated_regex_matches_each_repeated_request_header_candidate() {
     let rules = Engine
         .load(concat!(
             "SecRuleEngine On\n",
@@ -21,6 +133,20 @@ fn negated_regex_aggregates_repeated_request_header_candidates() {
         },
     ];
     let mut tx = rules.transaction(Request::with_uri(b"GET", b"/").with_headers(&headers));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.tx_get("expected").unwrap(), Some(b"1".as_slice()));
+
+    let all_positive = [
+        Header {
+            name: b"X-Probe",
+            value: b"hit",
+        },
+        Header {
+            name: b"X-Probe",
+            value: b"hit again",
+        },
+    ];
+    let mut tx = rules.transaction(Request::with_uri(b"GET", b"/").with_headers(&all_positive));
     assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
     assert_eq!(tx.tx_get("expected").unwrap(), None);
 
@@ -365,13 +491,24 @@ fn action_compiler_uses_generated_quoted_action_grammar_and_rejects_unknown_tran
     assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
     assert_eq!(tx.tx_get("note").unwrap(), Some(b"one,two".as_slice()));
 
-    for input in [
-        "SecAction \"id:901011,phase:1,t:urlDecodeUni,pass\"\n",
-        "SecRule REQUEST_METHOD \"@streq GET\" \"id:901012,phase:1,t:urlDecodeUni,pass\"\n",
-    ] {
-        let source = format!("SecRuleEngine On\n{input}");
-        assert!(Engine.load(&source).is_err(), "silently accepted {input}");
-    }
+    let uni_rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@streq A\" \"id:901011,phase:1,deny,t:urlDecodeUni\"\n",
+        ))
+        .unwrap();
+    let mut transformed = uni_rules.transaction(Request::new("%uff21"));
+    assert_eq!(
+        transformed.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 901011
+        }
+    );
+    let unknown = Engine.load(
+        "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq GET\" \"id:901012,phase:1,t:unknownTransform,pass\"\n",
+    );
+    assert!(unknown.is_err(), "unsupported transformation was accepted");
 }
 
 #[test]
@@ -582,6 +719,30 @@ fn skip_after_repeated_matches_and_missing_marker() {
         }
     );
 }
+#[test]
+fn skip_after_state_is_phase_local_across_public_transaction_phases() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@streq POST\" \"id:8601,phase:1,pass,setvar:TX.early=seen\"\n",
+            "SecRule REQUEST_METHOD \"@streq POST\" \"id:8602,phase:1,pass,skipAfter:END\"\n",
+            "SecRule REQUEST_METHOD \"@streq POST\" \"id:8603,phase:1,deny,status:460\"\n",
+            "SecMarker END\n",
+            "SecRule RESPONSE_STATUS \"@eq 201\" \"id:8604,phase:3,deny,status:461\"\n",
+        ))
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("POST").with_response_status(201));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.tx_get("early").unwrap(), Some(b"seen".as_slice()));
+    assert_eq!(
+        tx.process_response_headers().unwrap(),
+        Outcome::Deny {
+            status: 461,
+            rule_id: 8604
+        }
+    );
+}
+
 #[test]
 fn malformed_rule_reports_line() {
     let error = Engine
@@ -1213,7 +1374,7 @@ fn ctl_rule_remove_by_tag_rejects_malformed_and_unimplemented_controls() {
 fn ctl_rule_remove_by_id_is_ordered_and_transaction_local() {
     let rules = Engine.load(concat!(
         "SecRuleEngine On\n",
-        "SecRule TX:control \"@streq remove\" \"id:7000,phase:1,pass,ctl:ruleRemoveById=7001 7003-7004\"\n",
+        "SecRule TX:control \"@streq remove\" \"id:7000,phase:1,pass,ctl:ruleRemoveById=7001\"\n",
         "SecRule REQUEST_METHOD \"@streq POST\" \"id:7001,phase:1,deny,status:403,msg:removed\"\n",
         "SecRule REQUEST_METHOD \"@streq POST\" \"id:7002,phase:1,deny,status:404,msg:kept\"\n",
         "SecRule REQUEST_METHOD \"@streq POST\" \"id:7004,phase:1,deny,status:405\"\n",
@@ -1245,10 +1406,12 @@ fn ctl_rule_remove_by_id_is_ordered_and_transaction_local() {
 fn secaction_ctl_rule_remove_by_id_runs_at_runtime() {
     let rules = Engine.load(concat!(
         "SecRuleEngine On\n",
-        "SecAction \"id:7010,phase:1,pass,nolog,ctl:ruleRemoveById=7011 7013-7014\"\n",
+        "SecAction \"id:7010,phase:1,pass,nolog,ctl:ruleRemoveById=7011\"\n",
+        "SecAction \"id:7015,phase:1,pass,nolog,ctl:ruleRemoveById=7013-7014\"\n",
         "SecRule REQUEST_METHOD \"@streq POST\" \"id:7011,phase:1,deny,status:403,msg:removed\"\n",
         "SecRule REQUEST_METHOD \"@streq POST\" \"id:7012,phase:1,deny,status:404,msg:kept\"\n",
-        "SecRule REQUEST_METHOD \"@streq POST\" \"id:7014,phase:1,deny,status:405,msg:ranged\"\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:7013,phase:1,deny,status:405,msg:range-start\"\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:7014,phase:1,deny,status:406,msg:range-end\"\n",
     )).unwrap();
     let mut tx = rules.transaction(Request::new("POST"));
     assert_eq!(
@@ -1293,6 +1456,10 @@ fn ctl_rule_remove_by_id_rejects_bad_ids() {
         "1-",
         "1-2-3",
         "999999999999999999999",
+        "8101 8103-8104",
+        "8101 nope",
+        "'8101 8103-8104'",
+        "\"8101 8103-8104\"",
     ] {
         let source =
             format!("SecRuleEngine On\nSecAction \"id:7000,phase:1,ctl:ruleRemoveById={value}\"\n");

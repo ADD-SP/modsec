@@ -53,12 +53,23 @@ impl RequestVariables {
     /// Resolve a scalar or collection selector. `None` means unsupported or
     /// absent input; `Some(&[])` means a supported, present empty collection.
     pub fn resolve<'a>(request: &'a Request<'_>, selector: &[u8]) -> Option<Vec<Value<'a>>> {
+        Self::resolve_with_processor(request, selector, "")
+    }
+
+    pub(crate) fn resolve_with_processor<'a>(
+        request: &'a Request<'_>,
+        selector: &[u8],
+        processor: &'a str,
+    ) -> Option<Vec<Value<'a>>> {
         // ModSecurity dictionary variables accept a key after `:`. Keep the
         // key bytes untouched: only the variable family is case-insensitive.
         if let Some(colon) = selector.iter().position(|byte| *byte == b':') {
             let (family, key) = (&selector[..colon], &selector[colon + 1..]);
             if family.eq_ignore_ascii_case(b"REQUEST_HEADERS") {
                 return Some(Self::request_header(request, key));
+            }
+            if family.eq_ignore_ascii_case(b"RESPONSE_HEADERS") {
+                return Some(Self::response_header(request, key));
             }
             if family.eq_ignore_ascii_case(b"ARGS") {
                 return Some(Self::argument(request, key));
@@ -83,7 +94,49 @@ impl RequestVariables {
             }])
         };
         match name {
+            b"REQBODY_PROCESSOR" => Some(vec![Value {
+                key: None,
+                bytes: Cow::Borrowed(processor.as_bytes()),
+            }]),
             b"REQUEST_METHOD" => one(request.method()),
+            // v3.0.17 emits HTTP/ followed by the numeric version from processURI.
+            // The host-facing protocol field is a version token, not that formatted value.
+            b"REQUEST_PROTOCOL" => request.protocol().map(|version| {
+                let mut value = Vec::with_capacity(version.len() + 5);
+                value.extend_from_slice(b"HTTP/");
+                value.extend_from_slice(version.strip_prefix(b"HTTP/").unwrap_or(version));
+                vec![Value {
+                    key: None,
+                    bytes: Cow::Owned(value),
+                }]
+            }),
+            // Preserve an explicit full line verbatim. Without one, do not invent
+            // the omitted protocol; if present, compose the v3 request-line form.
+            b"REQUEST_LINE" => request
+                .request_line()
+                .map(|line| {
+                    vec![Value {
+                        key: None,
+                        bytes: Cow::Borrowed(line),
+                    }]
+                })
+                .or_else(|| {
+                    request.protocol().map(|version| {
+                        let version = version.strip_prefix(b"HTTP/").unwrap_or(version);
+                        let mut line = Vec::with_capacity(
+                            request.method().len() + request.uri().len() + version.len() + 7,
+                        );
+                        line.extend_from_slice(request.method());
+                        line.push(b' ');
+                        line.extend_from_slice(request.uri());
+                        line.extend_from_slice(b" HTTP/");
+                        line.extend_from_slice(version);
+                        vec![Value {
+                            key: None,
+                            bytes: Cow::Owned(line),
+                        }]
+                    })
+                }),
             b"RESPONSE_STATUS" => request.response_status().map(|status| {
                 vec![Value {
                     key: None,
@@ -168,6 +221,20 @@ impl RequestVariables {
     pub fn request_header<'a>(request: &'a Request<'_>, wanted: &[u8]) -> Vec<Value<'a>> {
         request
             .headers()
+            .iter()
+            .filter(|h| h.name.eq_ignore_ascii_case(wanted))
+            .map(|h| Value {
+                key: Some(h.name),
+                bytes: Cow::Borrowed(h.value),
+            })
+            .collect()
+    }
+
+    /// Resolve every occurrence of a response header, preserving order and duplicates.
+    pub fn response_header<'a>(request: &'a Request<'_>, wanted: &[u8]) -> Vec<Value<'a>> {
+        request
+            .response_headers()
+            .unwrap_or(&[])
             .iter()
             .filter(|h| h.name.eq_ignore_ascii_case(wanted))
             .map(|h| Value {

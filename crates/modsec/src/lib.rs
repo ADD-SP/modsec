@@ -23,7 +23,9 @@
 //! ```
 
 use operators::{NumericOperator, StringOperator};
+mod transformations;
 use std::{error::Error, fmt};
+pub use transformations::{Transformation, apply_transformations};
 
 mod variables;
 pub use variables::{RequestVariables, Value as VariableValue};
@@ -253,6 +255,8 @@ enum RuleAction {
     RemoveByTag {
         tag: String,
     },
+    /// Select the URL-encoded request body processor for later phases.
+    RequestBodyProcessorUrlEncoded,
     /// Exclude later rules by identifier, inclusive ranges supported.
     RemoveById {
         ids: Vec<u32>,
@@ -268,6 +272,7 @@ struct Rule {
     actions: Vec<RuleAction>,
     id: u32,
     phase: u8,
+    transformations: Vec<Transformation>,
     log: bool,
     message: Option<String>,
     logdata: Option<String>,
@@ -300,6 +305,7 @@ pub struct RuleSet {
     response_body_mime_types: Vec<String>,
     response_body_mime_filter_enabled: bool,
     request_body_policy: request_body::BodyPolicy,
+    response_body_mime_types_cleared: bool,
 }
 impl RuleSet {
     /// Return effective `SecComponentSignature` values in source order.
@@ -334,6 +340,21 @@ impl RuleSet {
             messages: Vec::new(),
             removed_rule_tags: Vec::new(),
             removed_rule_ids: Vec::new(),
+            request_body_processor: request
+                .headers()
+                .iter()
+                .find(|h| h.name.eq_ignore_ascii_case(b"Content-Type"))
+                .map(|h| {
+                    h.value
+                        .split(|b| *b == b';')
+                        .next()
+                        .unwrap_or_default()
+                        .trim_ascii()
+                })
+                .filter(|v| v.eq_ignore_ascii_case(b"application/x-www-form-urlencoded"))
+                .map(|_| "URLENCODED".to_owned())
+                .unwrap_or_default(),
+            request_body_arguments: None,
             collections: self.collections.clone(),
         }
     }
@@ -377,6 +398,7 @@ impl Engine {
         let mut request_body_access = request_body::BodyAccess::On;
         let mut request_body_limit = 13_107_200usize;
         let mut request_body_action = request_body::BodyLimitAction::Reject;
+        let mut response_body_mime_types_cleared = false;
         for logical in source_map.logical_lines() {
             let original_text = logical.text();
             let normalized_text;
@@ -404,6 +426,7 @@ impl Engine {
             if text.trim() == "SecResponseBodyMimeTypesClear" {
                 response_body_mime_types.clear();
                 response_body_mime_filter_enabled = true;
+                response_body_mime_types_cleared = true;
                 continue;
             }
             if let Ok(directive) = statement::parse_directive(text) {
@@ -456,6 +479,7 @@ impl Engine {
                     "SecResponseBodyMimeTypesClear" => {
                         response_body_mime_types.clear();
                         response_body_mime_filter_enabled = false;
+                        response_body_mime_types_cleared = true;
                         continue;
                     }
                     "SecResponseBodyMimeType" => {
@@ -496,11 +520,13 @@ impl Engine {
                 });
                 continue;
             }
-            if statement::parse_target_update(text).is_ok() {
-                return Err(LoadError::new(
+            if let Ok(update) = statement::parse_target_update(text) {
+                statements.push(compile::Statement::TargetUpdate {
+                    rule_id: update.rule_id,
+                    targets: update.targets.trim_matches(['"', '\'']).to_owned(),
                     line,
-                    "SecRuleUpdateTargetById syntax is recognized but target updates are not implemented",
-                ));
+                });
+                continue;
             }
             if let Ok(directive) = statement::parse_directive(text)
                 && directive.name.eq_ignore_ascii_case("SecRuleEngine")
@@ -572,6 +598,7 @@ impl Engine {
                 action: request_body_action,
                 engine: body_mode,
             },
+            response_body_mime_types_cleared,
         })
     }
 
@@ -618,6 +645,8 @@ pub struct Transaction<'s, 'r> {
     /// Transaction-local dynamic rule exclusions, in action order.
     removed_rule_tags: Vec<String>,
     removed_rule_ids: Vec<RuleIdRemoval>,
+    request_body_processor: String,
+    request_body_arguments: Option<Vec<OwnedArgument<'r>>>,
     collections: collections::CollectionStore,
 }
 /// A rule-associated message recorded by one transaction.
@@ -642,6 +671,15 @@ pub struct RuleMessage {
 }
 
 impl<'s, 'r> Transaction<'s, 'r> {
+    /// Selected supported request body processor, or an empty string.
+    pub fn request_body_processor(&self) -> &str {
+        &self.request_body_processor
+    }
+
+    /// Parsed URL-encoded body arguments, available after request body processing.
+    pub fn request_body_arguments(&self) -> Option<&[OwnedArgument<'r>]> {
+        self.request_body_arguments.as_deref()
+    }
     /// Access this transaction's shared persistent collection store.
     /// The store is shared across transactions from this ruleset, but not
     /// across separately loaded rulesets; TX variables remain transaction-local.
@@ -702,6 +740,11 @@ impl<'s, 'r> Transaction<'s, 'r> {
     /// Borrow the request protocol/version bytes, if supplied.
     pub fn protocol(&self) -> Option<&'r [u8]> {
         self.request.protocol()
+    }
+
+    /// Borrow the complete host-supplied request line, when available.
+    pub fn request_line(&self) -> Option<&'r [u8]> {
+        self.request.request_line()
     }
 
     /// Response status supplied by the host, if available.
@@ -773,6 +816,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             &mut self.removed_rule_tags,
             &mut self.removed_rule_ids,
             &mut self.ip_collection_key,
+            &mut self.request_body_processor,
             &self.collections,
         );
         let (outcome, messages) = match evaluated {
@@ -801,6 +845,21 @@ impl<'s, 'r> Transaction<'s, 'r> {
             self.body_processed = true;
             return Ok(Outcome::Continue);
         }
+        if !self.body_processed
+            && self.request_body_processor == "URLENCODED"
+            && self.request.request_body().is_some()
+        {
+            self.request_body_arguments = Some(
+                parse_form(
+                    decision.inspected_body(),
+                    FormLimits {
+                        max_bytes: 1_048_576,
+                        max_fields: 10_000,
+                    },
+                )
+                .map_err(|_| TransactionError::State(state::StateError::PreviousExecutionFailed))?,
+            );
+        }
         let request = if self.request.request_body().is_some() {
             self.request.with_request_body(decision.inspected_body())
         } else {
@@ -821,7 +880,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 state::StateError::PreviousExecutionFailed,
             ));
         }
-        if !self.ruleset.response_body_access {
+        if !self.ruleset.response_body_access || self.ruleset.response_body_mime_types_cleared {
             return Ok(Outcome::Continue);
         }
         if self.ruleset.response_body_mime_filter_enabled {
@@ -892,6 +951,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             &mut self.removed_rule_tags,
             &mut self.removed_rule_ids,
             &mut self.ip_collection_key,
+            &mut self.request_body_processor,
             &self.collections,
         );
         match evaluated {
