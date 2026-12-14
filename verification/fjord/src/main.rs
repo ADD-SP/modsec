@@ -350,14 +350,16 @@ fn generation(seed: u64, mode: &str, i: u64) -> (String, String, String) {
                 (r.pick(&vars), r.pick(&ops))
             };
             let trans = if mode == "combination" {
-                cycle(&transforms, i / (vars.len() * ops.len()) as u64)
+                // Mixed-radix enumeration makes each pair cross every
+                // transformation before advancing the action dimension.
+                cycle(&transforms, i / COMBINATION_PAIRS.len() as u64)
             } else {
                 r.pick(&transforms)
             };
             let act = if mode == "combination" {
                 cycle(
                     &actions,
-                    i / (vars.len() * ops.len() * transforms.len()) as u64,
+                    i / (COMBINATION_PAIRS.len() * transforms.len()) as u64,
                 )
             } else {
                 r.pick(&actions)
@@ -368,7 +370,7 @@ fn generation(seed: u64, mode: &str, i: u64) -> (String, String, String) {
                 // action pool and consequently never exercised `act` here.
                 let action = cycle(
                     &actions,
-                    i / (vars.len() * ops.len() * transforms.len()) as u64,
+                    i / (COMBINATION_PAIRS.len() * transforms.len()) as u64,
                 );
                 // Respect v3 transaction phase availability for response and
                 // late-request variables instead of pairing them arbitrarily
@@ -695,6 +697,16 @@ mod tests {
         assert!(at_start.contains("SecRule REQUEST_METHOD"));
         assert!(next_variable.contains("SecRule REQUEST_URI"));
         assert_ne!(at_start, next_operator_block);
+    }
+
+    #[test]
+    fn combination_advances_transform_then_action_radices() {
+        let first = generation(1, "combination", 0).0;
+        let next_transform = generation(1, "combination", COMBINATION_PAIRS.len() as u64).0;
+        let next_action = generation(1, "combination", (COMBINATION_PAIRS.len() * 18 * 3) as u64).0;
+        assert!(first.contains("t:none"));
+        assert!(next_transform.contains("t:lowercase"));
+        assert!(next_action.contains("deny,status:403"));
     }
 
     #[test]
