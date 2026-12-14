@@ -743,6 +743,58 @@ struct TransportFailure {
 /// Runs a regression record only when its rules are a deliberately narrow,
 /// self-contained in-memory subset. Unsupported cases are retained as raw
 /// records with an explicit failure status rather than silently discarded.
+fn header_runner_rules_supported(rules: &str) -> bool {
+    rules.lines().all(|line| {
+        if line == "SecRuleEngine On" {
+            return true;
+        }
+        let Some(rest) = line.strip_prefix("SecRule REQUEST_METHOD \"@streq ") else {
+            return false;
+        };
+        let Some((method, tail)) = rest.split_once("\" \"") else {
+            return false;
+        };
+        if method.is_empty() || method.chars().any(|c| !c.is_ascii_alphabetic()) {
+            return false;
+        }
+        let Some(actions) = tail.strip_suffix('\"') else {
+            return false;
+        };
+        let mut parts = actions.split(',');
+        let Some(id) = parts.next().and_then(|x| x.strip_prefix("id:")) else {
+            return false;
+        };
+        if id.is_empty()
+            || !id.bytes().all(|b| b.is_ascii_digit())
+            || parts.next() != Some("phase:1")
+        {
+            return false;
+        }
+        let Some(disruptive) = parts.next() else {
+            return false;
+        };
+        if !matches!(disruptive, "pass" | "deny") || parts.next() != Some("log") {
+            return false;
+        }
+        for part in parts {
+            if disruptive == "deny" && part == "status:403" {
+                continue;
+            }
+            if part
+                .strip_prefix("msg:'")
+                .and_then(|x| x.strip_suffix('\''))
+                .is_some_and(|msg| {
+                    !msg.is_empty() && msg.bytes().all(|b| b.is_ascii_alphabetic() || b == b' ')
+                })
+            {
+                continue;
+            }
+            return false;
+        }
+        true
+    }) && !rules.as_bytes().contains(&0)
+}
+
 fn regression_reference_record(
     executor: &mut ReferenceExecutor,
     line: &str,
@@ -803,36 +855,15 @@ fn regression_reference_record(
         record["reference"] = json!({"status":"unsupported","errors":[{"display":"transaction contains unrepresentable fields"}]});
         return Ok(json!({"id":id,"record":record,"raw_jsonl":line,"status":"unsupported"}));
     }
-    // This TSV header runner can only execute phase 1 and a narrow SecRule subset.
-    let unsupported_rule = rules.lines().any(|line| {
-        let s = line.trim();
-        if s.is_empty() || s.starts_with('#') || s == "SecRuleEngine On" {
-            return false;
-        }
-        if !s.starts_with("SecRule ") {
-            return true;
-        }
-        let lower = s.to_ascii_lowercase();
-        !lower.contains("phase:1")
-            || [
-                "@pmfromfile",
-                "@ipmatchfromfile",
-                "@rsub",
-                "@detectsqli",
-                "@detectxss",
-                "exec",
-                "lua",
-                "ctl:",
-            ]
-            .iter()
-            .any(|bad| lower.contains(bad))
-    });
-    if unsupported_rule {
+    if !header_runner_rules_supported(rules) {
         record["reference"] = json!({"status":"unsupported","errors":[{"display":"rule grammar or execution phase is outside the header runner subset"}]});
         return Ok(json!({"id":id,"record":record,"raw_jsonl":line,"status":"unsupported"}));
     }
     for key in ["uri", "method", "version"] {
-        if tx.get(key).is_some_and(|v| !v.is_string()) {
+        if !tx
+            .get(key)
+            .is_some_and(|v| v.as_str().is_some_and(|s| !s.is_empty()))
+        {
             return Err((
                 json!({"id":id,"raw_jsonl":line,"status":"invalid_case"}),
                 format!("{key} must be a string"),
@@ -852,34 +883,11 @@ fn regression_reference_record(
             "request_headers must be pairs of strings".into(),
         ));
     }
-    // No includes, external operators, scripts, outbound actions, or side effects.
-    let safe = rules.lines().all(|line| {
-        let s = line.trim();
-        s.is_empty()
-            || s.starts_with('#')
-            || s == "SecRuleEngine On"
-            || (s.starts_with("SecRule ")
-                && ![
-                    "exec",
-                    "lua",
-                    "logdata",
-                    "sanitise",
-                    "ctl:",
-                    "@pmFromFile",
-                    "@ipMatchFromFile",
-                    "@rsub",
-                    "@detectSQLi",
-                    "@detectXSS",
-                ]
-                .iter()
-                .any(|bad| s.to_ascii_lowercase().contains(&bad.to_ascii_lowercase()))
-                && !s.contains("Include"))
-    });
-    if !safe {
-        record["reference"] = json!({"status":"unsupported_unsafe_configuration","errors":[{"display":"configuration is outside the safe in-memory regression subset"}]});
-        return Ok(
-            json!({"id":id,"record":record,"raw_jsonl":line,"status":"unsupported_unsafe_configuration"}),
-        );
+    if !tx.get("request_headers").is_some_and(Value::is_array) {
+        return Err((
+            json!({"id":id,"raw_jsonl":line,"status":"invalid_case"}),
+            "request_headers must be explicitly specified as an array".into(),
+        ));
     }
     let tx = record
         .get("transactions")
@@ -887,10 +895,15 @@ fn regression_reference_record(
         .and_then(|x| x.first())
         .cloned()
         .unwrap_or(json!({}));
-    let get = |k: &str, d: &str| tx.get(k).and_then(Value::as_str).unwrap_or(d).to_owned();
     let fields = std::iter::once(hex(rules.as_bytes()))
         .chain(
-            [get("uri", "/"), get("method", "GET"), get("version", "1.1")]
+            ["uri", "method", "version"]
+                .map(|k| {
+                    tx.get(k)
+                        .and_then(Value::as_str)
+                        .unwrap_or_default()
+                        .to_owned()
+                })
                 .iter()
                 .map(|s| hex(s.as_bytes())),
         )
