@@ -276,6 +276,9 @@ pub(super) fn compile(
                 let mut id = None;
                 let mut phase = None;
                 let (mut log, mut message, mut logdata) = (true, None, None);
+                // Keep the explicitly requested audit policy as message
+                // metadata; audit actions also change message retention below.
+                let mut audit_logging = None;
                 let (mut tags, mut version, mut severity) = (Vec::new(), None, None);
                 let mut compiled = Vec::new();
                 let parsed = crate::action_list::parse(&actions)
@@ -301,6 +304,18 @@ pub(super) fn compile(
                         // used by SecRule.
                     } else if action == "nolog" {
                         log = false;
+                    } else if action == "auditlog" {
+                        if entry.argument.is_some() {
+                            return Err(LoadError::new(line, "auditlog takes no argument"));
+                        }
+                        log = true;
+                        audit_logging = Some(true);
+                    } else if action == "noauditlog" {
+                        if entry.argument.is_some() {
+                            return Err(LoadError::new(line, "noauditlog takes no argument"));
+                        }
+                        log = false;
+                        audit_logging = Some(false);
                     } else if action == "msg" {
                         if argument == Some("") {
                             return Err(LoadError::new(line, "msg requires a non-empty value"));
@@ -417,7 +432,7 @@ pub(super) fn compile(
                     tags,
                     version,
                     severity,
-                    audit_logging: None,
+                    audit_logging,
                 });
             }
             Statement::Engine { value, line } => {

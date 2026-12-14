@@ -122,10 +122,12 @@ pub fn lower(body: &str) -> Result<DefaultAction, Error> {
             ("auditlog", None) => {
                 audit_log = true;
                 audit_log_explicit = true;
+                log = true;
             }
             ("noauditlog", None) => {
                 audit_log = false;
                 audit_log_explicit = true;
+                log = false;
             }
             ("status", Some(v)) => {
                 status = Some(
@@ -185,10 +187,12 @@ pub fn inherit(default: &DefaultAction, rule_actions: &str) -> Result<DefaultAct
             ("auditlog", None) => {
                 result.audit_log = true;
                 result.audit_log_explicit = true;
+                result.log = true;
             }
             ("noauditlog", None) => {
                 result.audit_log = false;
                 result.audit_log_explicit = true;
+                result.log = false;
             }
             ("status", Some(v)) => {
                 result.status = v.parse().map_err(|_| err(a.span.start, "invalid status"))?
