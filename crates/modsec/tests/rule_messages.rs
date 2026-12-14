@@ -76,6 +76,28 @@ fn message_list_excludes_tag_only_and_empty_message_records_but_keeps_later_mess
     assert_eq!(tx.messages()[1].tags, ["fruit:ripe"]);
 }
 
+/// Permanent paired-report case: message records are distinct from action tags.
+#[test]
+fn act_message_visibility_original_four_action_case() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecAction \"id:9001,phase:1,pass,log,msg:'logged label',tag:'alpha',tag:'beta'\"\n",
+        "SecAction \"id:9002,phase:1,pass,nolog,msg:'hidden label',tag:'hidden'\"\n",
+        "SecAction \"id:9003,phase:1,pass,tag:'default tag'\"\n",
+        "SecAction \"id:9004,phase:1,pass,msg:'default string label'\"\n",
+    )).unwrap();
+    for method in ["GET", "POST", "GET"] {
+        let mut tx = rules.transaction(Request::with_uri(method, "/probe"));
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        assert_eq!(tx.messages().len(), 2);
+        assert_eq!(tx.messages()[0].rule_id, 9001);
+        assert_eq!(tx.messages()[0].message.as_deref(), Some("logged label"));
+        assert_eq!(tx.messages()[0].tags, ["alpha", "beta"]);
+        assert_eq!(tx.messages()[1].rule_id, 9004);
+        assert_eq!(tx.messages()[1].message.as_deref(), Some("default string label"));
+    }
+}
+
 #[test]
 fn unconditional_message_metadata_rejects_malformed_values() {
     for action in ["tag:'',", "ver:'',", "severity:violet,"] {
