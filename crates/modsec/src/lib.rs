@@ -112,8 +112,40 @@ impl Engine {
     /// Load a local rule file, expanding `Include` directives in place.
     /// Include paths are resolved relative to the file containing the directive.
     pub fn load_file(&self, path: impl AsRef<std::path::Path>) -> Result<RuleSet, SourceError> {
-        let source = sources::load(path.as_ref())?;
-        self.load(&source).map_err(SourceError::Rule)
+        let lines = sources::load(path.as_ref())?;
+        let mut enabled = false;
+        let mut rules = Vec::new();
+        for item in lines {
+            let text = item.text.trim();
+            if text.is_empty() || text.starts_with('#') {
+                continue;
+            }
+            if text == "SecRuleEngine On" {
+                enabled = true;
+                continue;
+            }
+            let parsed = if text.starts_with("SecRuleEngine ") {
+                Err(LoadError::new(
+                    item.line,
+                    "only `SecRuleEngine On` is supported",
+                ))
+            } else if text.starts_with("SecRule ") {
+                parse_rule(text, item.line).map(|rule| rules.push(rule))
+            } else {
+                Err(LoadError::new(item.line, "unsupported directive"))
+            };
+            parsed.map_err(|source| SourceError::RuleAt {
+                path: item.path,
+                source,
+            })?;
+        }
+        if !enabled {
+            return Err(SourceError::Rule(LoadError::new(
+                1,
+                "missing `SecRuleEngine On`",
+            )));
+        }
+        Ok(RuleSet { enabled, rules })
     }
 }
 fn parse_rule(text: &str, line: usize) -> Result<Rule, LoadError> {
