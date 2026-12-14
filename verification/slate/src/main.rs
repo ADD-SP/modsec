@@ -1870,11 +1870,14 @@ mod tests {
         let mut byte_url = actual_state_status.clone();
         byte_url["transactions"][0]["intervention"]["url"] = json!([47, 108, 111, 103, 105, 110]);
         assert!(!differs(&byte_url, &reference), "UTF-8 string and exact URL bytes compare equally");
+        let case = decode_case(r#"{"v":1,"id":"bad-url","rules":"","transactions":[{}]}"#).unwrap();
+        let valid = json!({"load":"accept","reason":"","phase_schema":2,"audit_enabled":false,
+            "transactions":[{"transaction_id":"slate-tx-0","phases":[{"phase":"Connection","result":"ok","probes":[]}],
+                "logs":[],"intervention":{"type":"redirect","url":"/login"},"audit":null,"audit_error":"disabled"}]});
         for invalid in [json!([256]), json!([-1]), json!(["47"]), json!(false)] {
-            let mut malformed = byte_url.clone();
+            let mut malformed = valid.clone();
             malformed["transactions"][0]["intervention"]["url"] = invalid;
             assert!(differs(&malformed, &reference), "invalid URL must not be normalized");
-            let case = decode_case(r#"{"v":1,"id":"bad-url","rules":"","transactions":[{}]}"#).unwrap();
             let message = validate_observation(&malformed, &case).unwrap_err();
             assert!(message.contains("intervention.url"), "{message}");
         }
