@@ -43,3 +43,35 @@ fn phase_two_crs_default_inheritance_is_component_semantics() {
     assert!(!explicit.log);
     assert!(explicit.audit_log);
 }
+
+#[test]
+fn engine_compiles_phase_one_default_and_rule_overrides() {
+    use modsec::{Engine, Outcome, Request};
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecDefaultAction \"phase:1,deny,status:401,log\"\n",
+            "SecRule REQUEST_METHOD \"@streq POST\" \"id:7001\"\n",
+            "SecRule REQUEST_METHOD \"@streq PUT\" \"id:7002,pass\"\n",
+            "SecRule REQUEST_METHOD \"@streq PATCH\" \"id:7003,deny,status:418,nolog\"\n",
+        ))
+        .unwrap();
+    let mut post = rules.transaction(Request::new("POST"));
+    assert_eq!(
+        post.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 401,
+            rule_id: 7001
+        }
+    );
+    let mut put = rules.transaction(Request::new("PUT"));
+    assert_eq!(put.process_request_headers().unwrap(), Outcome::Continue);
+    let mut patch = rules.transaction(Request::new("PATCH"));
+    assert_eq!(
+        patch.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 418,
+            rule_id: 7003
+        }
+    );
+}

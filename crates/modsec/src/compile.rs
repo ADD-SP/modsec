@@ -20,6 +20,10 @@ pub(super) enum Statement {
         actions: String,
         line: usize,
     },
+    DefaultAction {
+        body: String,
+        line: usize,
+    },
 }
 
 /// Validate parsed statements and compile their supported semantics.
@@ -29,8 +33,22 @@ pub(super) fn compile(
     let mut enabled = false;
     let mut rules = Vec::new();
     let mut ids = std::collections::HashSet::new();
+    let mut phase1_default: Option<crate::defaults::DefaultAction> = None;
     for statement in statements {
         match statement {
+            Statement::DefaultAction { body, line } => {
+                let default = crate::defaults::lower(&body)
+                    .map_err(|e| LoadError::new(line, e.to_string()))?;
+                if default.phase != crate::defaults::Phase::RequestHeaders
+                    || !default.transformations.is_empty()
+                {
+                    return Err(LoadError::new(
+                        line,
+                        "only phase-1 defaults without transformations are supported",
+                    ));
+                }
+                phase1_default = Some(default);
+            }
             Statement::Action { actions, line } => {
                 let mut id = None;
                 let mut phase = None;
@@ -93,6 +111,13 @@ pub(super) fn compile(
                 actions,
                 line,
             } => {
+                let inherited = phase1_default
+                    .as_ref()
+                    .map(|d| {
+                        crate::defaults::inherit(d, actions.trim_matches('"'))
+                            .map_err(|e| LoadError::new(line, e.to_string()))
+                    })
+                    .transpose()?;
                 let tx_count = variable
                     .strip_prefix("&TX:")
                     .or_else(|| variable.strip_prefix("&tx:"));
@@ -169,8 +194,17 @@ pub(super) fn compile(
                     }
                 }
                 let id = id.ok_or_else(|| LoadError::new(line, "missing id"))?;
-                let phase = phase.ok_or_else(|| LoadError::new(line, "missing phase"))?;
-                if phase != 1 || (!deny && !pass && compiled_actions.is_empty()) {
+                let phase = phase
+                    .or_else(|| phase1_default.as_ref().map(|d| d.phase as u8))
+                    .ok_or_else(|| LoadError::new(line, "missing phase"))?;
+                let effective_deny = inherited.as_ref().map_or(deny, |d| {
+                    d.disruptive == crate::defaults::DisruptiveAction::Deny
+                });
+                let effective_pass = inherited.as_ref().map_or(pass, |d| {
+                    d.disruptive == crate::defaults::DisruptiveAction::Pass
+                });
+                if phase != 1 || (!effective_deny && !effective_pass && compiled_actions.is_empty())
+                {
                     return Err(LoadError::new(
                         line,
                         "rule requires phase:1 and pass or deny",
@@ -182,7 +216,9 @@ pub(super) fn compile(
                 if !ids.insert(id) {
                     return Err(LoadError::new(line, "duplicate rule id"));
                 }
-                let status = status.unwrap_or(403);
+                let status = inherited
+                    .as_ref()
+                    .map_or(status.unwrap_or(403), |d| d.status);
                 if !(100..=599).contains(&status) {
                     return Err(LoadError::new(line, "status must be between 100 and 599"));
                 }
@@ -210,21 +246,23 @@ pub(super) fn compile(
                         negated,
                     }
                 };
-                if deny {
+                if inherited.is_some() && effective_deny {
                     compiled_actions.push(RuleAction::Deny { status });
-                } else if pass && compiled_actions.is_empty() {
+                } else if inherited.is_none() && deny {
+                    compiled_actions.push(RuleAction::Deny { status });
+                } else if inherited.is_none() && pass && compiled_actions.is_empty() {
                     compiled_actions.push(RuleAction::Pass);
                 }
                 rules.push(Rule {
                     condition,
-                    actions: if compiled_actions.is_empty() && pass {
+                    actions: if inherited.is_none() && compiled_actions.is_empty() && pass {
                         vec![RuleAction::Pass, RuleAction::Deny { status }]
                     } else {
                         compiled_actions
                     },
                     id,
                     phase,
-                    log,
+                    log: inherited.as_ref().map_or(log, |d| d.log),
                     message,
                     logdata,
                 });
