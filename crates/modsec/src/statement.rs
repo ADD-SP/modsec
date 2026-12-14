@@ -1,4 +1,4 @@
-//! Generated syntax-only parser for `SecRule` statements.
+//! Generated syntax-only parser for SecLang startup statements.
 //!
 //! The returned fields borrow the logical statement. This layer recognizes
 //! statement boundaries only; semantic validation and rule compilation belong
@@ -13,6 +13,15 @@ pub struct SecRule<'a> {
     pub targets: &'a str,
     /// Quoted operator spelling, including its quote delimiters.
     pub operator: &'a str,
+    /// Quoted action-list spelling, including its quote delimiters.
+    pub actions: &'a str,
+    /// Byte range of the statement in the logical line.
+    pub span: Range<usize>,
+}
+
+/// A syntactically complete `SecAction` statement with its quoted actions.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SecAction<'a> {
     /// Quoted action-list spelling, including its quote delimiters.
     pub actions: &'a str,
     /// Byte range of the statement in the logical line.
@@ -41,8 +50,24 @@ peg::parser! {
             (!ws() [_])+ t1:position!() ws() o0:position!() quoted() o1:position!()
             ws() a0:position!() quoted() a1:position!() ws0:position!() ![_]
             { (t0, t1, o0, o1, a0, a1) }
+        pub rule sec_action() -> (usize, usize) =
+            ws0() "SecAction" ws() a0:position!() quoted() a1:position!() ws0() ![_]
+            { (a0, a1) }
         rule ws0() = [' ' | '\t' | '\r' | '\n']*
     }
+}
+
+/// Parse one generated-lexer logical line as a `SecAction` statement.
+pub fn parse_action(source: &str) -> Result<SecAction<'_>, ParseError> {
+    let (start, end) = statement::sec_action(source).map_err(|e| ParseError {
+        offset: source
+            .split_inclusive('\n')
+            .take(e.location.line.saturating_sub(1))
+            .map(str::len)
+            .sum::<usize>()
+            + e.location.column.saturating_sub(1),
+    })?;
+    Ok(SecAction { actions: &source[start..end], span: 0..source.len() })
 }
 
 /// Parse one generated-lexer logical line as a `SecRule` statement.
@@ -80,6 +105,15 @@ mod tests {
             assert!(parsed.operator.starts_with('"'));
             assert!(parsed.actions.contains("id:"));
         }
+    }
+
+    #[test]
+    fn parses_unmodified_secaction_startup_form() {
+        let input = r#"SecAction "id:900990,phase:1,pass,nolog""#;
+        let parsed = parse_action(input).unwrap();
+        assert_eq!(parsed.actions, r#""id:900990,phase:1,pass,nolog""#);
+        assert_eq!(&input[parsed.span], input);
+        assert!(parse(input).is_err());
     }
 
     #[test]
