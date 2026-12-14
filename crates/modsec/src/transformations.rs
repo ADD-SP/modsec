@@ -10,7 +10,7 @@ use std::sync::Arc;
 
 /// A transformation prepared for execution, including per-ruleset extensions.
 #[derive(Clone)]
-pub(crate) enum PreparedTransformation {
+pub enum PreparedTransformation {
     BuiltIn(Transformation),
     Custom(Arc<dyn crate::extension::Transformation>),
 }
@@ -31,6 +31,30 @@ pub(crate) fn prepare(
         .ok_or_else(|| format!("unsupported transformation `{name}`"))
 }
 
+/// Resolve a transformation name against this loader's built-ins and custom registry.
+/// This is a compilation-time operation; the returned immutable plan can be shared.
+pub fn prepare_registered(
+    name: &str,
+    registry: &crate::TransformationRegistry,
+) -> Result<PreparedTransformation, TransformationResolutionError> {
+    prepare(name, registry).map_err(|_| TransformationResolutionError::UnknownName(name.to_owned()))
+}
+
+/// A transformation name could not be resolved during compilation.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum TransformationResolutionError {
+    /// Neither a built-in nor this registry contains the requested name.
+    UnknownName(String),
+}
+impl std::fmt::Display for TransformationResolutionError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::UnknownName(name) => write!(f, "unsupported transformation `{name}`"),
+        }
+    }
+}
+impl std::error::Error for TransformationResolutionError {}
+
 impl std::fmt::Debug for PreparedTransformation {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
@@ -41,7 +65,7 @@ impl std::fmt::Debug for PreparedTransformation {
 }
 
 /// Apply one prepared extension or built-in transformation, retaining typed extension failures.
-pub(crate) fn apply_prepared(
+pub fn apply_prepared(
     input: &[u8],
     transformation: &PreparedTransformation,
 ) -> Result<Vec<u8>, crate::extension::TransformationError> {
@@ -83,6 +107,22 @@ mod prepared_extension_tests {
             apply_prepared(b"apple", &PreparedTransformation::Custom(Arc::new(Fail))),
             Err(TransformationError("failed".into()))
         );
+    }
+
+    #[test]
+    fn registry_prepares_custom_and_builtin_but_returns_typed_unknown_name() {
+        let mut registry = crate::TransformationRegistry::new();
+        registry.register("fruit", Prefix).unwrap();
+        let custom = registry.prepare("fruit").unwrap();
+        assert_eq!(apply_prepared(b"pear", &custom).unwrap(), b"fruit:pear");
+        let builtin = registry.prepare("lowercase").unwrap();
+        assert_eq!(apply_prepared(b"PEAR", &builtin).unwrap(), b"pear");
+        assert!(matches!(
+            registry.prepare("unknown"),
+            Err(TransformationResolutionError::UnknownName(name)) if name == "unknown"
+        ));
+        fn assert_send_sync<T: Send + Sync>() {}
+        assert_send_sync::<PreparedTransformation>();
     }
 }
 
