@@ -63,3 +63,28 @@ fn action_failure_is_typed_and_stops_action_chain() {
     let err = tx.process_request_headers().unwrap_err();
     assert!(matches!(err,modsec::TransactionError::Action(ref e) if e.0=="synthetic failure"));
 }
+
+#[test]
+fn shared_ruleset_runs_custom_actions_concurrently_without_transaction_leaks() {
+    let calls = Arc::new(AtomicUsize::new(0));
+    let actions = registry("shared", calls.clone());
+    let rules = Engine
+        .load_with_actions(
+            "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq POST\" \"id:8830,phase:1,pass,mark\"\n",
+            &actions,
+        )
+        .unwrap();
+
+    std::thread::scope(|scope| {
+        for _ in 0..8 {
+            let rules = &rules;
+            scope.spawn(move || {
+                let mut tx = rules.transaction(Request::new("POST"));
+                tx.process_request_headers().unwrap();
+                assert_eq!(tx.labels(), &["shared"]);
+            });
+        }
+    });
+
+    assert_eq!(calls.load(Ordering::SeqCst), 8);
+}
