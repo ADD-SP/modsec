@@ -92,8 +92,7 @@ mod tests {
     }
     #[test]
     fn element_value_includes_nested_descendant_text() {
-        let values = select("<root><fruit>red<b>gold</b> green</fruit></root>", "/*")
-            .unwrap();
+        let values = select("<root><fruit>red<b>gold</b> green</fruit></root>", "/*").unwrap();
         assert_eq!(values[0].value, "redgold green");
     }
 
