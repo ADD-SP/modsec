@@ -70,6 +70,7 @@ pub enum StateError {
     MissingVariable(String),
     InvalidSetVar(String),
     PreviousExecutionFailed,
+    Collection(String),
 }
 
 impl std::fmt::Display for StateError {
@@ -82,10 +83,17 @@ impl std::fmt::Display for StateError {
             Self::PreviousExecutionFailed => {
                 f.write_str("request-header execution previously failed")
             }
+            Self::Collection(error) => write!(f, "IP collection error: {error}"),
         }
     }
 }
 impl std::error::Error for StateError {}
+
+impl From<crate::collections::CollectionError> for StateError {
+    fn from(error: crate::collections::CollectionError) -> Self {
+        Self::Collection(error.to_string())
+    }
+}
 
 impl TransactionState {
     /// Resolve a parsed TX key or count reference without conflating missing
@@ -125,6 +133,13 @@ impl TransactionState {
     /// Read arbitrary bytes by case-insensitive name, borrowing stored memory.
     pub fn get_bytes(&self, name: &str) -> Result<Option<&[u8]>, StateError> {
         self.get(name)
+    }
+
+    /// Iterate distinct normalized TX keys and their byte values in stable order.
+    pub(crate) fn entries(&self) -> impl Iterator<Item = (&str, &[u8])> {
+        self.values
+            .iter()
+            .map(|(name, value)| (name.as_str(), value.as_slice()))
     }
 
     /// Remove a TX variable, returning its former value if present.
