@@ -22,7 +22,9 @@ pub(crate) fn parse_json_arguments(
     body: &[u8],
     max_depth: usize,
 ) -> Result<Vec<crate::OwnedArgument<'_>>, String> {
-    let mut parser = LowLevelJsonParser::new().with_max_stack_size(max_depth);
+    // The parser's stack also tracks lexical/token state; it is not the JSON
+    // object nesting depth configured by SecRequestBodyJsonDepthLimit.
+    let mut parser = LowLevelJsonParser::new();
     let mut rest = body;
     let mut arguments = Vec::new();
     let mut path: Vec<Cow<'_, str>> = Vec::new();
@@ -35,9 +37,15 @@ pub(crate) fn parse_json_arguments(
         let event = event.map_err(|e| e.to_string())?;
         match event {
             JsonEvent::StartObject if !root_done && path.is_empty() && key.is_none() => {
+                if max_depth == 0 {
+                    return Err("JSON object depth limit exceeded".to_owned());
+                }
                 path.push(Cow::Borrowed(""));
             }
             JsonEvent::StartObject if !root_done => {
+                if path.len() >= max_depth {
+                    return Err("JSON object depth limit exceeded".to_owned());
+                }
                 let child = key
                     .take()
                     .ok_or_else(|| "JSON object has no key".to_owned())?;
