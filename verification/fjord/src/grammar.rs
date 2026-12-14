@@ -177,6 +177,82 @@ pub fn derive_alternative(ordinal: usize, id: u64) -> Option<String> {
     // alternatives to the same rendering.  This small source-directed layer
     // makes the actual Bison terminal class select a domain-valid fixture.
     match production {
+        // Bison's `expression` alternatives name the directive terminal on
+        // their RHS. Preserve that terminal family in the generated input:
+        // choosing a generic rule for every ordinal understated both parser
+        // reachability and config-context coverage.
+        "expression" => {
+            let rhs = source.split('{').next().unwrap_or(source);
+            let directive = if rhs.contains("CONFIG_DIR_SEC_ACTION") {
+                Some(format!(
+                    "SecAction \"id:{id},phase:1,pass,setvar:tx.fjord=+1\""
+                ))
+            } else if rhs.contains("DIRECTIVE_SECRULESCRIPT") {
+                // Never execute script files; this input intentionally has a
+                // missing local path and probes the reference loader's error.
+                Some(
+                    "SecRuleScript /fjord/nonexistent.lua \"id:{id},phase:1,pass\""
+                        .replace("{id}", &id.to_string()),
+                )
+            } else if rhs.contains("DIRECTIVE") && rhs.contains("variables") {
+                Some(derive_rule(local as u64, id))
+            } else if rhs.contains("DIRECTIVE") && rhs.contains("op") {
+                Some(format!(
+                    "SecRule REQUEST_METHOD \"@streq GET\" \"id:{id},phase:1,pass,log\""
+                ))
+            } else if rhs.contains("CONFIG_DIR_SEC_DEFAULT_ACTION") {
+                Some(format!(
+                    "SecDefaultAction \"phase:1,deny,log\"\nSecRule REQUEST_METHOD \"@streq GET\" \"id:{id},phase:1,pass,log\""
+                ))
+            } else if rhs.contains("CONFIG_DIR_SEC_MARKER") {
+                Some(format!("SecMarker fjord-{id}"))
+            } else if rhs.contains("CONFIG_DIR_RULE_ENG") {
+                Some(format!(
+                    "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq GET\" \"id:{id},phase:1,pass,log\""
+                ))
+            } else if rhs.contains("CONFIG_DIR_REQ_BODY") {
+                Some(format!(
+                    "SecRequestBodyAccess On\nSecRule REQUEST_METHOD \"@streq GET\" \"id:{id},phase:1,pass,log\""
+                ))
+            } else if rhs.contains("CONFIG_DIR_RES_BODY") {
+                Some(format!(
+                    "SecResponseBodyAccess On\nSecRule REQUEST_METHOD \"@streq GET\" \"id:{id},phase:1,pass,log\""
+                ))
+            } else if rhs.contains("CONFIG_") {
+                // Parameter-bearing configuration spellings are dispatched
+                // from their actual grammar terminal family, with synthetic
+                // local values only (no files, network or scripts).
+                let config = if rhs.contains("ARGUMENT_SEPARATOR") {
+                    "SecArgumentSeparator &"
+                } else if rhs.contains("REQUEST_BODY_LIMIT") {
+                    "SecRequestBodyLimit 1048576"
+                } else if rhs.contains("RESPONSE_BODY_LIMIT") {
+                    "SecResponseBodyLimit 1048576"
+                } else if rhs.contains("AUDIT_ENGINE") {
+                    "SecAuditEngine RelevantOnly"
+                } else if rhs.contains("AUDIT_LOG_PARTS") {
+                    "SecAuditLogParts ABIJDEFHZ"
+                } else if rhs.contains("REQUEST_BODY_ACCESS") {
+                    "SecRequestBodyAccess On"
+                } else if rhs.contains("RESPONSE_BODY_ACCESS") {
+                    "SecResponseBodyAccess On"
+                } else {
+                    "SecRuleEngine On"
+                };
+                Some(format!(
+                    "{config}\nSecRule REQUEST_METHOD \"@streq GET\" \"id:{id},phase:1,pass,log\""
+                ))
+            } else if rhs.contains("audit_log") {
+                Some(format!(
+                    "SecAuditEngine RelevantOnly\nSecAction \"id:{id},phase:1,pass,log\""
+                ))
+            } else {
+                None
+            };
+            if directive.is_some() {
+                return directive;
+            }
+        }
         "var" => {
             if let Some(target) = variable_witness(source) {
                 return Some(format!(
@@ -608,6 +684,39 @@ mod tests {
         }
         assert_eq!(reached.len(), 459);
         assert!(inventory_alternative(459).is_none());
+    }
+
+    #[test]
+    fn expression_alternatives_dispatch_to_source_named_rule_and_config_families() {
+        let start = INVENTORY
+            .iter()
+            .take_while(|(name, _)| *name != "expression")
+            .map(|(_, count)| *count)
+            .sum::<usize>();
+        let expression_count = INVENTORY
+            .iter()
+            .find(|(name, _)| *name == "expression")
+            .map(|(_, count)| *count)
+            .unwrap();
+        let emitted = (start..start + expression_count)
+            .filter_map(|ordinal| derive_alternative(ordinal, 700_000 + ordinal as u64))
+            .collect::<Vec<_>>();
+        let unique = emitted.iter().collect::<std::collections::HashSet<_>>();
+        assert!(
+            unique.len() >= 20,
+            "expression witness diversity={}",
+            unique.len()
+        );
+        assert!(emitted.iter().any(|s| s.starts_with("SecAction ")));
+        assert!(emitted.iter().any(|s| s.starts_with("SecMarker ")));
+        assert!(emitted.iter().any(|s| s.starts_with("SecRuleEngine ")));
+        assert!(
+            emitted
+                .iter()
+                .any(|s| s.starts_with("SecRequestBodyAccess "))
+        );
+        assert!(emitted.iter().any(|s| s.starts_with("SecDefaultAction ")));
+        assert!(emitted.iter().any(|s| s.starts_with("SecRule ")));
     }
 
     #[test]
