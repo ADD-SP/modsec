@@ -501,8 +501,11 @@ pub(super) fn compile(
                                 | "ARGS"
                                 | "ARGS_GET"
                                 | "ARGS_POST"
-                        ) && !matches!(operator, MethodOperator::String(StringOperator::Streq) | MethodOperator::UnconditionalMatch)
-                        {
+                        ) && !matches!(
+                            operator,
+                            MethodOperator::String(StringOperator::Streq)
+                                | MethodOperator::UnconditionalMatch
+                        ) {
                             return Err(LoadError::new(
                                 line,
                                 "unsupported operator for collection variable",
