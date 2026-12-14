@@ -310,6 +310,12 @@ pub enum Transformation {
     NormalizePathWin,
     /// Decode standard Base64; malformed input is preserved unchanged.
     Base64Decode,
+    /// Encode input bytes as standard padded Base64.
+    Base64Encode,
+    /// Decode pairs of hexadecimal digits; invalid input is preserved unchanged.
+    HexDecode,
+    /// Percent-encode bytes using the v3 urlEncode safe set.
+    UrlEncode,
     /// Replace the input with its decimal byte length in ASCII.
     Length,
     /// Replace each `/* ... */` comment with one space; unterminated comments
@@ -343,6 +349,9 @@ pub(crate) fn resolve_builtin(name: &str) -> Option<Transformation> {
         "normalizePath" | "normalisePath" => Transformation::NormalizePath,
         "normalizePathWin" | "normalisePathWin" => Transformation::NormalizePathWin,
         "base64Decode" => Transformation::Base64Decode,
+        "base64Encode" => Transformation::Base64Encode,
+        "hexDecode" => Transformation::HexDecode,
+        "urlEncode" => Transformation::UrlEncode,
         "length" => Transformation::Length,
         "compressWhitespace" => Transformation::CompressWhitespace,
         "cmdLine" => Transformation::CmdLine,
@@ -418,6 +427,9 @@ pub(crate) fn apply_transformations_with_unicode_map<'a>(
             Transformation::NormalizePath => normalize_path(value, false),
             Transformation::NormalizePathWin => normalize_path(value, true),
             Transformation::Base64Decode => base64_decode(value),
+            Transformation::Base64Encode => base64_encode(value),
+            Transformation::HexDecode => hex_decode(value),
+            Transformation::UrlEncode => url_encode(value),
             Transformation::Length => Cow::Owned(value.len().to_string().into_bytes()),
             Transformation::ReplaceComments => replace_comments(value),
             Transformation::RemoveCommentsChar => remove_comments_char(value),
@@ -649,6 +661,61 @@ fn sha1(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
     use sha1::Digest;
     let digest = sha1::Sha1::digest(value.as_ref());
     Cow::Owned(digest.to_vec())
+}
+
+fn base64_encode(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
+    const TABLE: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+    let input = value.as_ref();
+    let mut output = Vec::with_capacity(input.len().div_ceil(3) * 4);
+    for chunk in input.chunks(3) {
+        let a = chunk[0];
+        let b = *chunk.get(1).unwrap_or(&0);
+        let c = *chunk.get(2).unwrap_or(&0);
+        output.extend_from_slice(&[
+            TABLE[(a >> 2) as usize],
+            TABLE[(((a & 3) << 4) | (b >> 4)) as usize],
+        ]);
+        output.push(if chunk.len() > 1 {
+            TABLE[(((b & 15) << 2) | (c >> 6)) as usize]
+        } else {
+            b'='
+        });
+        output.push(if chunk.len() > 2 {
+            TABLE[(c & 63) as usize]
+        } else {
+            b'='
+        });
+    }
+    Cow::Owned(output)
+}
+
+fn hex_decode(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
+    let input = value.as_ref();
+    if input.is_empty() {
+        return value;
+    }
+    let mut output = Vec::with_capacity(input.len() / 2);
+    for pair in input[..input.len() / 2 * 2].chunks(2) {
+        if let [high, low] = pair {
+            output.push((hex_digit(*high) << 4) | hex_digit(*low));
+        }
+    }
+    Cow::Owned(output)
+}
+
+fn url_encode(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
+    let mut output = Vec::with_capacity(value.len().saturating_mul(3));
+    const HEX: &[u8; 16] = b"0123456789ABCDEF";
+    for &byte in value.as_ref() {
+        if byte == b' ' {
+            output.push(b'+');
+        } else if byte == b'*' || byte.is_ascii_alphanumeric() {
+            output.push(byte);
+        } else {
+            output.extend_from_slice(&[b'%', HEX[(byte >> 4) as usize], HEX[(byte & 15) as usize]]);
+        }
+    }
+    Cow::Owned(output)
 }
 
 fn html_entity_decode(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
@@ -1086,6 +1153,47 @@ fn cmd_line(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn byte_conversion_transformations_cover_known_answers_and_invalid_hex() {
+        assert_eq!(
+            apply_transformations(b"", &[Transformation::Base64Encode]).as_ref(),
+            b""
+        );
+        assert_eq!(
+            apply_transformations(&[0, 255], &[Transformation::Base64Encode]).as_ref(),
+            b"AP8="
+        );
+        assert_eq!(
+            apply_transformations(b"4869", &[Transformation::HexDecode]).as_ref(),
+            b"Hi"
+        );
+        assert_eq!(
+            apply_transformations(b"4", &[Transformation::HexDecode]).as_ref(),
+            b""
+        );
+        assert_eq!(
+            apply_transformations(b"4x", &[Transformation::HexDecode]).as_ref(),
+            &[0x40]
+        );
+        assert_eq!(
+            apply_transformations(&[b'a', b' ', 0xff], &[Transformation::UrlEncode]).as_ref(),
+            b"a+%FF"
+        );
+        assert_eq!(
+            apply_transformations(b"*~", &[Transformation::UrlEncode]).as_ref(),
+            b"*%7E"
+        );
+        assert_eq!(
+            apply_transformations(b"fruit", &[Transformation::UrlEncode]).as_ref(),
+            b"fruit"
+        );
+        assert_eq!(
+            apply_transformations(b"fruit", &[Transformation::UrlEncode, Transformation::None])
+                .as_ref(),
+            b"fruit"
+        );
+    }
 
     #[test]
     fn uppercase_directional_trim_and_replace_nulls_are_byte_oriented() {
