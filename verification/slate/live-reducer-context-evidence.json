@@ -1,0 +1,405 @@
+{
+  "actual_normalized": {
+    "load": "accept",
+    "reason": "",
+    "transactions": [
+      {
+        "intervention": "None",
+        "logs": [
+          {
+            "message": "x",
+            "rule": 0
+          }
+        ],
+        "phases": [
+          {
+            "phase": "Connection",
+            "probes": [],
+            "result": "ok"
+          },
+          {
+            "phase": "Uri",
+            "probes": [],
+            "result": "ok"
+          },
+          {
+            "phase": "RequestHeaders",
+            "probes": [],
+            "result": "ok"
+          },
+          {
+            "phase": "RequestBody",
+            "probes": [],
+            "result": "ok"
+          },
+          {
+            "phase": "ResponseHeaders",
+            "probes": [],
+            "result": "ok"
+          },
+          {
+            "phase": "ResponseBody",
+            "probes": [],
+            "result": "ok"
+          },
+          {
+            "phase": "Logging",
+            "probes": [],
+            "result": "ok"
+          }
+        ],
+        "status": null,
+        "tx": []
+      },
+      {
+        "intervention": "None",
+        "logs": [
+          {
+            "message": "x",
+            "rule": 0
+          }
+        ],
+        "phases": [
+          {
+            "phase": "Connection",
+            "probes": [],
+            "result": "ok"
+          },
+          {
+            "phase": "Uri",
+            "probes": [],
+            "result": "ok"
+          },
+          {
+            "phase": "RequestHeaders",
+            "probes": [],
+            "result": "ok"
+          },
+          {
+            "phase": "RequestBody",
+            "probes": [],
+            "result": "ok"
+          },
+          {
+            "phase": "ResponseHeaders",
+            "probes": [],
+            "result": "ok"
+          },
+          {
+            "phase": "ResponseBody",
+            "probes": [],
+            "result": "ok"
+          },
+          {
+            "phase": "Logging",
+            "probes": [],
+            "result": "ok"
+          }
+        ],
+        "status": null,
+        "tx": []
+      }
+    ]
+  },
+  "actual_raw": {
+    "load": "accept",
+    "reason": "",
+    "transactions": [
+      {
+        "intervention": "None",
+        "logs": [
+          {
+            "message": "x",
+            "rule": 0
+          }
+        ],
+        "phases": [
+          {
+            "phase": "Connection",
+            "probes": [],
+            "result": "ok"
+          },
+          {
+            "phase": "Uri",
+            "probes": [],
+            "result": "ok"
+          },
+          {
+            "phase": "RequestHeaders",
+            "probes": [],
+            "result": "ok"
+          },
+          {
+            "phase": "RequestBody",
+            "probes": [],
+            "result": "ok"
+          },
+          {
+            "phase": "ResponseHeaders",
+            "probes": [],
+            "result": "ok"
+          },
+          {
+            "phase": "ResponseBody",
+            "probes": [],
+            "result": "ok"
+          },
+          {
+            "phase": "Logging",
+            "probes": [],
+            "result": "ok"
+          }
+        ],
+        "status": null,
+        "tx": []
+      },
+      {
+        "intervention": "None",
+        "logs": [
+          {
+            "message": "x",
+            "rule": 0
+          }
+        ],
+        "phases": [
+          {
+            "phase": "Connection",
+            "probes": [],
+            "result": "ok"
+          },
+          {
+            "phase": "Uri",
+            "probes": [],
+            "result": "ok"
+          },
+          {
+            "phase": "RequestHeaders",
+            "probes": [],
+            "result": "ok"
+          },
+          {
+            "phase": "RequestBody",
+            "probes": [],
+            "result": "ok"
+          },
+          {
+            "phase": "ResponseHeaders",
+            "probes": [],
+            "result": "ok"
+          },
+          {
+            "phase": "ResponseBody",
+            "probes": [],
+            "result": "ok"
+          },
+          {
+            "phase": "Logging",
+            "probes": [],
+            "result": "ok"
+          }
+        ],
+        "status": null,
+        "tx": []
+      }
+    ]
+  },
+  "case": {
+    "id": "reducer-context",
+    "probes": [],
+    "rules": "SecRule REQUEST_METHOD \"@streq GET\" \"id:1,phase:1,log,msg:'x'\"",
+    "transactions": [
+      {},
+      {}
+    ],
+    "v": 1
+  },
+  "minimized_actual_raw": {
+    "load": "accept",
+    "reason": "",
+    "transactions": [
+      {
+        "intervention": "None",
+        "logs": [
+          {
+            "message": "x",
+            "rule": 0
+          }
+        ],
+        "phases": [
+          {
+            "phase": "Connection",
+            "probes": [],
+            "result": "ok"
+          },
+          {
+            "phase": "Uri",
+            "probes": [],
+            "result": "ok"
+          },
+          {
+            "phase": "RequestHeaders",
+            "probes": [],
+            "result": "ok"
+          },
+          {
+            "phase": "RequestBody",
+            "probes": [],
+            "result": "ok"
+          },
+          {
+            "phase": "ResponseHeaders",
+            "probes": [],
+            "result": "ok"
+          },
+          {
+            "phase": "ResponseBody",
+            "probes": [],
+            "result": "ok"
+          },
+          {
+            "phase": "Logging",
+            "probes": [],
+            "result": "ok"
+          }
+        ],
+        "status": null,
+        "tx": []
+      }
+    ]
+  },
+  "minimized_case": {
+    "id": "reducer-context",
+    "probes": [],
+    "rules": "SecRule REQUEST_METHOD \"@streq GET\" \"id:1,phase:1,log,msg:'x'\"",
+    "transactions": [
+      {}
+    ],
+    "v": 1
+  },
+  "minimized_reference_raw": {
+    "load": "accept",
+    "reason": "",
+    "transactions": [
+      {
+        "audit": "{\"transaction\":{\"client_ip\":\"127.0.0.1\",\"time_stamp\":\"Mon Dec 14 00:48:59 2026\",\"server_id\":\"74249c966590ff01b5f992844b3886ce2e5c1981\",\"client_port\":12345,\"host_ip\":\"127.0.0.1\",\"host_port\":80,\"unique_id\":\"179720933963.240952\",\"is_interrupted\":false,\"request\":{\"method\":\"GET\",\"http_version\":\"1.1\",\"hostname\":\"127.0.0.1\",\"uri\":\"/\"},\"response\":{\"http_code\":200}}}\n",
+        "logs": [
+          {
+            "disruptive": false,
+            "message": "ModSecurity: Warning. Matched \"Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file \"<<reference missing or not informed>>\"] [line \"1\"] [id \"1\"] [rev \"\"] [msg \"x\"] [data \"\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"127.0.0.1\"] [uri \"/\"] [unique_id \"179720933963.240952\"] [ref \"v0,3\"]",
+            "phase": 1,
+            "rule_id": 1
+          }
+        ],
+        "probes": [],
+        "returns": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      }
+    ]
+  },
+  "minimized_rules_bytes": [],
+  "protocol": 1,
+  "reference_normalized": {
+    "load": "accept",
+    "reason": "",
+    "transactions": [
+      {
+        "audit": "{\"transaction\":{\"client_ip\":\"127.0.0.1\",\"client_port\":12345,\"host_ip\":\"127.0.0.1\",\"host_port\":80,\"is_interrupted\":false,\"request\":{\"hostname\":\"127.0.0.1\",\"http_version\":\"1.1\",\"method\":\"GET\",\"uri\":\"/\"},\"response\":{\"http_code\":200},\"server_id\":\"74249c966590ff01b5f992844b3886ce2e5c1981\",\"unique_id\":\"179720933923.6979\"}}",
+        "logs": [
+          {
+            "disruptive": false,
+            "message": "ModSecurity: Warning. Matched \"Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file \"<<reference missing or not informed>>\"] [line \"1\"] [id \"1\"] [rev \"\"] [msg \"x\"] [data \"\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"127.0.0.1\"] [uri \"/\"] [unique_id \"179720933923.697921\"] [ref \"v0,3\"]",
+            "phase": 1,
+            "rule_id": 1
+          }
+        ],
+        "probes": [],
+        "returns": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "audit": "{\"transaction\":{\"client_ip\":\"127.0.0.1\",\"client_port\":12345,\"host_ip\":\"127.0.0.1\",\"host_port\":80,\"is_interrupted\":false,\"request\":{\"hostname\":\"127.0.0.1\",\"http_version\":\"1.1\",\"method\":\"GET\",\"uri\":\"/\"},\"response\":{\"http_code\":200},\"server_id\":\"74249c966590ff01b5f992844b3886ce2e5c1981\",\"unique_id\":\"179720933930.04404\"}}",
+        "logs": [
+          {
+            "disruptive": false,
+            "message": "ModSecurity: Warning. Matched \"Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file \"<<reference missing or not informed>>\"] [line \"1\"] [id \"1\"] [rev \"\"] [msg \"x\"] [data \"\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"127.0.0.1\"] [uri \"/\"] [unique_id \"179720933930.044040\"] [ref \"v0,3\"]",
+            "phase": 1,
+            "rule_id": 1
+          }
+        ],
+        "probes": [],
+        "returns": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      }
+    ]
+  },
+  "reference_raw": {
+    "load": "accept",
+    "reason": "",
+    "transactions": [
+      {
+        "audit": "{\"transaction\":{\"client_ip\":\"127.0.0.1\",\"time_stamp\":\"Mon Dec 14 00:48:59 2026\",\"server_id\":\"74249c966590ff01b5f992844b3886ce2e5c1981\",\"client_port\":12345,\"host_ip\":\"127.0.0.1\",\"host_port\":80,\"unique_id\":\"179720933923.697921\",\"is_interrupted\":false,\"request\":{\"method\":\"GET\",\"http_version\":\"1.1\",\"hostname\":\"127.0.0.1\",\"uri\":\"/\"},\"response\":{\"http_code\":200}}}\n",
+        "logs": [
+          {
+            "disruptive": false,
+            "message": "ModSecurity: Warning. Matched \"Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file \"<<reference missing or not informed>>\"] [line \"1\"] [id \"1\"] [rev \"\"] [msg \"x\"] [data \"\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"127.0.0.1\"] [uri \"/\"] [unique_id \"179720933923.697921\"] [ref \"v0,3\"]",
+            "phase": 1,
+            "rule_id": 1
+          }
+        ],
+        "probes": [],
+        "returns": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "audit": "{\"transaction\":{\"client_ip\":\"127.0.0.1\",\"time_stamp\":\"Mon Dec 14 00:48:59 2026\",\"server_id\":\"74249c966590ff01b5f992844b3886ce2e5c1981\",\"client_port\":12345,\"host_ip\":\"127.0.0.1\",\"host_port\":80,\"unique_id\":\"179720933930.044040\",\"is_interrupted\":false,\"request\":{\"method\":\"GET\",\"http_version\":\"1.1\",\"hostname\":\"127.0.0.1\",\"uri\":\"/\"},\"response\":{\"http_code\":200}}}\n",
+        "logs": [
+          {
+            "disruptive": false,
+            "message": "ModSecurity: Warning. Matched \"Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file \"<<reference missing or not informed>>\"] [line \"1\"] [id \"1\"] [rev \"\"] [msg \"x\"] [data \"\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"127.0.0.1\"] [uri \"/\"] [unique_id \"179720933930.044040\"] [ref \"v0,3\"]",
+            "phase": 1,
+            "rule_id": 1
+          }
+        ],
+        "probes": [],
+        "returns": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      }
+    ]
+  },
+  "signature": "class=/transactions/0/logs/0/rule\u001f0\u001f1\u001econtext={\"phase\":null,\"rule\":0}"
+}

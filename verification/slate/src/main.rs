@@ -381,7 +381,46 @@ fn discrepancy_signature(actual: &Value, reference: &Value) -> Option<String> {
     }
     let a = comparable_view(&normalize(actual));
     let b = comparable_view(&normalize(reference));
-    walk(&a, &b, "")
+    let mut signature = walk(&a, &b, "")?;
+    // Keep the discrepancy tied to its observable execution context. Log
+    // records carry both rule and phase; phase snapshots carry their phase
+    // name. This prevents reduction from retaining a same-valued mismatch
+    // caused by a different rule or phase.
+    if let Some(rest) = signature.strip_prefix("class=") {
+        let path = rest.split('\u{1f}').next().unwrap_or("");
+        if let Some(index) = path.split('/').nth(2).and_then(|n| n.parse::<usize>().ok())
+            && let Some(tx) = a
+                .get("transactions")
+                .and_then(Value::as_array)
+                .and_then(|xs| xs.get(index))
+        {
+            let context = if path.contains("/logs/") {
+                let log_index = path
+                    .split("/logs/")
+                    .nth(1)
+                    .and_then(|s| s.split('/').next())
+                    .and_then(|n| n.parse::<usize>().ok());
+                log_index
+                    .and_then(|i| {
+                        tx.get("logs")
+                            .and_then(Value::as_array)
+                            .and_then(|xs| xs.get(i))
+                    })
+                    .map(|log| json!({"phase":log.get("phase"),"rule":log.get("rule")}))
+            } else if path.contains("/phases/") || path.contains("/probes/") {
+                tx.get("phases")
+                    .and_then(Value::as_array)
+                    .and_then(|xs| xs.first())
+                    .map(|phase| json!({"phase":phase.get("phase"),"rule":Value::Null}))
+            } else {
+                None
+            };
+            if let Some(context) = context {
+                signature.push_str(&format!("\u{1e}context={context}"));
+            }
+        }
+    }
+    Some(signature)
 }
 
 fn minimize_transactions(
@@ -755,6 +794,7 @@ mod tests {
         ).unwrap();
         assert!(rule.contains("/logs/0/message"));
         assert!(rule.contains("class="));
+        assert!(rule.contains("context={\"phase\":null,\"rule\":\"100\"}"));
         assert_ne!(phase, rule);
     }
 
