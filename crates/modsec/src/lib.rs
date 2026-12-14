@@ -625,6 +625,17 @@ impl Engine {
         self.load_impl(source, None, operators)
     }
 
+    /// Load with a reusable configuration. Registries are copied into the
+    /// compiled ruleset as immutable shared registrations; configuration is
+    /// scoped to this load and does not alter the stateless `Engine` value.
+    pub fn load_with_config(
+        &self,
+        source: &str,
+        config: &EngineConfig,
+    ) -> Result<RuleSet, LoadError> {
+        self.load_impl(source, None, &config.operators)
+    }
+
     fn load_impl(
         &self,
         source: &str,
@@ -1071,13 +1082,23 @@ impl Engine {
     /// Load a local rule file, expanding `Include` directives in place.
     /// Include paths are resolved relative to the file containing the directive.
     pub fn load_file(&self, path: impl AsRef<std::path::Path>) -> Result<RuleSet, SourceError> {
+        self.load_file_with_config(path, &EngineConfig::default())
+    }
+
+    /// Load a local rule file with an explicit configuration, preserving
+    /// include-relative paths and source origins in diagnostics.
+    pub fn load_file_with_config(
+        &self,
+        path: impl AsRef<std::path::Path>,
+        config: &EngineConfig,
+    ) -> Result<RuleSet, SourceError> {
         let lines = sources::load(path.as_ref())?;
         let source = lines
             .iter()
             .map(|line| line.text.as_str())
             .collect::<Vec<_>>()
             .join("\n");
-        self.load_impl(&source, Some(&lines), &OperatorRegistry::new())
+        self.load_impl(&source, Some(&lines), &config.operators)
             .map_err(|error| {
                 let source_line = lines.get(error.line.saturating_sub(1));
                 match source_line {
@@ -1088,6 +1109,72 @@ impl Engine {
                     None => SourceError::Rule(error),
                 }
             })
+    }
+}
+
+/// Registries and compile-time extension settings for one Engine load.
+///
+/// This configuration currently supports custom operators. It is the shared
+/// configuration boundary for subsequently supported extension registries;
+/// registering a transformation does not yet make it executable in rules.
+///
+/// ```
+/// use modsec::{Engine, EngineConfig, Operator, OperatorError, Outcome, Request};
+/// #[derive(Debug)] struct HasPrefix;
+/// impl Operator for HasPrefix {
+///     fn evaluate(&self, value: &[u8], parameter: &[u8]) -> Result<bool, OperatorError> {
+///         Ok(value.starts_with(parameter))
+///     }
+/// }
+/// let mut config = EngineConfig::new();
+/// config.operators_mut().register("prefix", HasPrefix)?;
+/// let rules = Engine.load_with_config(
+///     "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq POST\" \"id:1,phase:1,deny,status:403\"\nSecRule REQUEST_METHOD \"@prefix P\" \"id:2,phase:1,deny,status:401\"",
+///     &config,
+/// )?;
+/// let mut builtin = rules.transaction(Request::new("POST"));
+/// assert_eq!(builtin.process_request_headers()?, Outcome::Deny { status: 403, rule_id: 1 });
+/// let mut custom = rules.transaction(Request::new("PATCH"));
+/// assert_eq!(custom.process_request_headers()?, Outcome::Deny { status: 401, rule_id: 2 });
+/// # Ok::<(), Box<dyn std::error::Error>>(())
+/// ```
+#[derive(Clone, Default)]
+pub struct EngineConfig {
+    operators: OperatorRegistry,
+    transformations: TransformationRegistry,
+}
+
+impl EngineConfig {
+    /// Create an empty configuration.
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    /// Access the custom operator registry for registration.
+    pub fn operators_mut(&mut self) -> &mut OperatorRegistry {
+        &mut self.operators
+    }
+
+    /// Access transformation registrations for APIs that support compiling and
+    /// executing custom transformations. Registration alone does not enable
+    /// transformation syntax in the current Engine loader.
+    pub fn transformations_mut(&mut self) -> &mut TransformationRegistry {
+        &mut self.transformations
+    }
+
+    /// Replace custom operator registrations.
+    pub fn with_operators(mut self, operators: OperatorRegistry) -> Self {
+        self.operators = operators;
+        self
+    }
+
+    /// Replace the custom transformation registry.
+    ///
+    /// This stores registrations but does not make unsupported transformation
+    /// syntax executable by the current Engine loader.
+    pub fn with_transformations(mut self, transformations: TransformationRegistry) -> Self {
+        self.transformations = transformations;
+        self
     }
 }
 
