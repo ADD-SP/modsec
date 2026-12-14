@@ -122,6 +122,7 @@ pub(super) fn compile(
                 rules.push(Rule {
                     condition: RuleCondition::Marker { name },
                     actions: Vec::new(),
+                    chain: false,
                     id: 0,
                     phase: 1,
                     transformations: Vec::new(),
@@ -261,6 +262,7 @@ pub(super) fn compile(
                 rules.push(Rule {
                     condition: RuleCondition::Always,
                     actions: compiled,
+                    chain: false,
                     id,
                     phase,
                     transformations: Vec::new(),
@@ -787,6 +789,7 @@ pub(super) fn compile(
                     } else {
                         compiled_actions
                     },
+                    chain: false,
                     id,
                     phase,
                     transformations,
