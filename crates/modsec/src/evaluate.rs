@@ -111,7 +111,14 @@ pub(super) fn request_headers(
                         _ => TransactionError::InvalidTxSelector(error.to_string()),
                     })?;
                 for (selector_index, selector) in selectors.iter().enumerate() {
-                    if let Some(name) = selector.strip_prefix("GLOBAL.") {
+                    // GLOBAL members have both the legacy dotted spelling
+                    // (`GLOBAL.name`) and collection-selector spelling
+                    // (`GLOBAL:name`). Both address a member of the active
+                    // GLOBAL collection; the colon suffix is not a new key.
+                    let global_name = selector
+                        .strip_prefix("GLOBAL.")
+                        .or_else(|| selector.strip_prefix("GLOBAL:"));
+                    if let Some(name) = global_name {
                         if let Some(value) = global_binding
                             .get_for(
                                 global_key.as_deref().unwrap_or(""),
