@@ -65,6 +65,16 @@ fn whole_request_collection_count_is_numeric_and_preserves_multiplicity() {
     );
     assert_eq!(
         run(
+            r#"SecRule &ARGS "@eq 0" "id:106,phase:1,deny""#,
+            Request::new("GET").with_arguments(&[])
+        ),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 106
+        }
+    );
+    assert_eq!(
+        run(
             r#"SecRule &REQUEST_HEADERS "@eq 0" "id:104,phase:1,deny""#,
             Request::new("GET")
         ),
