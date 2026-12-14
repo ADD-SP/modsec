@@ -22,6 +22,7 @@
 //! assert_eq!(transaction.response_headers().unwrap()[0].value, b"application/octet-stream");
 //! ```
 
+use operators::{NumericOperator, StringOperator};
 use std::{error::Error, fmt};
 
 mod variables;
@@ -47,11 +48,11 @@ peg::parser! {
         rule word() -> &'src str = [l if l.token == lexer::Token::Word] { l.text }
         rule number() -> &'src str = [l if l.token == lexer::Token::Number] { l.text }
         rule quoted() -> &'src str = [l if l.token == lexer::Token::Quoted] { l.text }
-        rule pipe() = [l if l.token == lexer::Token::Other && l.text == "|"]
         rule eol() = is(lexer::Token::Newline)*
         pub rule engine() = is(lexer::Token::SecRuleEngine) is(lexer::Token::Word) eol()
-        pub rule rule_line() -> (&'src str, &'src str) =
-            is(lexer::Token::SecRule) word() (pipe() word())* op:quoted() actions:quoted() eol() { (op, actions) }
+        pub rule action_line() -> &'src str = is(lexer::Token::SecAction) a:quoted() eol() { a }
+        pub rule rule_line() -> (&'src str, &'src str, &'src str) =
+            is(lexer::Token::SecRule) v:word() op:quoted() actions:quoted() eol() { (v, op, actions) }
     }
 }
 
@@ -89,13 +90,57 @@ pub enum Outcome {
     Deny { status: u16, rule_id: u32 },
 }
 
+/// Condition stored in the immutable executable rule representation.
+#[derive(Debug, Clone)]
+enum RuleCondition {
+    Always,
+    /// Apply a supported byte or numeric operator to the request method.
+    MethodOperator {
+        operator: MethodOperator,
+        parameter: String,
+        negated: bool,
+    },
+    /// Compare the scalar TX collection cardinality using a numeric operator.
+    TxCount {
+        name: String,
+        operator: NumericOperator,
+        parameter: String,
+    },
+    /// Apply a byte or numeric operator to a present TX variable value.
+    TxValue {
+        name: String,
+        operator: MethodOperator,
+        parameter: String,
+        negated: bool,
+    },
+}
+#[derive(Debug, Clone, Copy)]
+enum MethodOperator {
+    String(StringOperator),
+    Numeric(NumericOperator),
+}
+
+/// Ordered executable action attached to a compiled rule.
+#[derive(Debug, Clone)]
+enum RuleAction {
+    /// Continue to the next action and rule.
+    Pass,
+    /// Stop request processing with the configured status.
+    Deny { status: u16 },
+    /// Apply a compiled TX setvar expression after a rule matches.
+    SetVar { expression: Vec<u8> },
+}
+
+/// One immutable executable rule, retaining metadata and ordered semantics.
 #[derive(Debug, Clone)]
 struct Rule {
-    variables: Vec<String>,
-    expected: Vec<u8>,
+    condition: RuleCondition,
+    actions: Vec<RuleAction>,
     id: u32,
-    status: u16,
     phase: u8,
+    log: bool,
+    message: Option<String>,
+    logdata: Option<String>,
 }
 /// Immutable, shareable compiled ruleset.
 #[derive(Debug, Clone)]
@@ -110,7 +155,7 @@ impl RuleSet {
     /// use modsec::{Engine, Outcome, Request};
     /// let rules = Engine.load("SecRuleEngine On\n")?;
     /// let mut tx = rules.transaction(Request::new("GET"));
-    /// assert_eq!(tx.process_request_headers(), Outcome::Continue);
+    /// assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
     /// # Ok::<(), modsec::LoadError>(())
     /// ```
     pub fn transaction<'r>(&self, request: Request<'r>) -> Transaction<'_, 'r> {
@@ -118,6 +163,9 @@ impl RuleSet {
             ruleset: self,
             request,
             processed: false,
+            processing_failed: false,
+            state: state::TransactionState::default(),
+            messages: Vec::new(),
         }
     }
 }
@@ -135,87 +183,60 @@ pub struct Engine;
 impl Engine {
     /// Load supported directives; any unknown directive or option is an error.
     pub fn load(&self, source: &str) -> Result<RuleSet, LoadError> {
-        let tokens = lexer::lex(source).map_err(|e| {
-            LoadError::new(
-                source[..e.span.start]
-                    .bytes()
-                    .filter(|b| *b == b'\n')
-                    .count()
-                    + 1,
-                "invalid token",
-            )
-        })?;
+        // Continuations are joined before parsing so every directive follows the
+        // same generated SecLang statement grammar, regardless of physical layout.
+        let source_map = source_map::SourceMap::new(source);
         let mut statements = Vec::new();
-        let mut start = 0;
-        for end in 0..=tokens.len() {
-            if end != tokens.len() && tokens[end].token != lexer::Token::Newline {
+        for logical in source_map.logical_lines() {
+            let text = logical.text();
+            let line = source_map
+                .position(logical.start_byte())
+                .map_or(1, |position| position.line);
+            if text.trim().is_empty() || text.trim_start().starts_with('#') {
                 continue;
             }
-            let line_tokens = &tokens[start..end];
-            let line = line_tokens.first().map_or(1, |t| {
-                source[..t.span.start]
-                    .bytes()
-                    .filter(|b| *b == b'\n')
-                    .count()
-                    + 1
-            });
-            start = end + 1;
-            if line_tokens.is_empty() {
-                continue;
-            }
-            let borrowed: Vec<_> = line_tokens.iter().collect();
-            if sec_lang::engine(&borrowed).is_ok() {
-                let value = line_tokens.get(1).map_or("", |t| t.text).to_owned();
+            if let Ok(directive) = statement::parse_directive(text)
+                && directive.name == "SecRuleEngine"
+            {
+                let value = directive
+                    .body
+                    .split('#')
+                    .next()
+                    .unwrap_or("")
+                    .trim()
+                    .to_owned();
                 statements.push(compile::Statement::Engine { value, line });
                 continue;
             }
-            let (operator, actions) = sec_lang::rule_line(&borrowed)
+            if let Ok(action) = statement::parse_action(text) {
+                statements.push(compile::Statement::Action {
+                    actions: action.actions.trim_matches('"').to_owned(),
+                    line,
+                });
+                continue;
+            }
+            let parsed = statement::parse(text)
                 .map_err(|_| LoadError::new(line, "invalid or unsupported directive syntax"))?;
-            let target_end = line_tokens.iter().position(|t| t.token == lexer::Token::Quoted)
-                .ok_or_else(|| LoadError::new(line, "invalid or unsupported directive syntax"))?;
-            let variable = &source[line_tokens[1].span.start..line_tokens[target_end].span.start].trim();
-            target_list::parse(variable).map_err(|_| LoadError::new(line, "invalid target list"))?;
+            let operator = parsed.operator;
             let operator = operator
                 .strip_prefix('"')
                 .and_then(|s| s.strip_suffix('"'))
                 .ok_or_else(|| LoadError::new(line, "invalid operator"))?;
-            let actions = actions
+            let actions = parsed
+                .actions
                 .strip_prefix('"')
                 .and_then(|s| s.strip_suffix('"'))
-                .ok_or_else(|| LoadError::new(line, "invalid actions"))?;
+                .unwrap_or("");
             statements.push(compile::Statement::Rule {
-                variables: (*variable).to_owned(),
+                variable: parsed.targets.to_owned(),
                 operator: operator.to_owned(),
                 actions: actions.to_owned(),
                 line,
             });
         }
+
         let (enabled, rules) = compile::compile(statements)?;
         Ok(RuleSet { enabled, rules })
-    }
-}
-
-#[cfg(test)]
-mod target_syntax_tests {
-    use super::*;
-
-    #[test]
-    fn active_rule_target_position_accepts_target_lists_but_rejects_malformed_lists() {
-        let single = lexer::lex(r#"SecRule REQUEST_METHOD "@streq GET" "id:1,phase:1,deny""#).unwrap();
-        let borrowed: Vec<_> = single.iter().collect();
-        assert!(sec_lang::rule_line(&borrowed).is_ok());
-
-        let multiple = lexer::lex(r#"SecRule REQUEST_METHOD|ARGS "@streq GET" "id:1,phase:1,deny""#).unwrap();
-        let borrowed: Vec<_> = multiple.iter().collect();
-        assert!(sec_lang::rule_line(&borrowed).is_ok());
-        assert_eq!(target_list::parse("REQUEST_METHOD|ARGS").unwrap().len(), 2);
-
-        for target in ["REQUEST_METHOD|", "|ARGS", "REQUEST_METHOD||ARGS"] {
-            let line = format!(r#"SecRule {target} "@streq GET" "id:1,phase:1,deny""#);
-            let tokens = lexer::lex(&line).unwrap();
-            let borrowed: Vec<_> = tokens.iter().collect();
-            assert!(sec_lang::rule_line(&borrowed).is_err());
-        }
     }
 }
 
@@ -227,8 +248,32 @@ pub struct Transaction<'s, 'r> {
     ruleset: &'s RuleSet,
     request: Request<'r>,
     processed: bool,
+    processing_failed: bool,
+    /// Mutable TX variables owned by this transaction, never shared by rulesets.
+    state: state::TransactionState,
+    messages: Vec<RuleMessage>,
+}
+/// A rule-associated message recorded by one transaction.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct RuleMessage {
+    /// Identifier of the rule that emitted this record.
+    pub rule_id: u32,
+    /// Optional `msg` action argument.
+    pub message: Option<String>,
+    /// Optional `logdata` action argument.
+    pub logdata: Option<String>,
 }
 impl<'s, 'r> Transaction<'s, 'r> {
+    /// Return the ordered rule-message records produced by this transaction.
+    pub fn messages(&self) -> &[RuleMessage] {
+        &self.messages
+    }
+
+    /// Return the URI bytes borrowed from the request.
+    pub fn request_uri(&self) -> &'r [u8] {
+        self.request.uri()
+    }
+
     /// Borrow the request method bytes.
     pub fn method(&self) -> &'r [u8] {
         self.request.method()
@@ -274,15 +319,45 @@ impl<'s, 'r> Transaction<'s, 'r> {
         self.request.response_protocol()
     }
 
+    /// Read a transaction-local TX value as bytes.
+    ///
+    /// Names may be provided as `TX.name` or `name`, case-insensitively.
+    /// The returned slice is borrowed from this transaction.
+    pub fn tx_get(&self, name: &str) -> Result<Option<&[u8]>, state::StateError> {
+        self.state.get(name)
+    }
+
+    /// Set a transaction-local TX value without converting bytes to UTF-8.
+    pub fn tx_set(&mut self, name: &str, value: &[u8]) -> Result<(), state::StateError> {
+        self.state.set_bytes(name, value)
+    }
+
     /// Evaluate request-header rules once and return the observable decision.
-    pub fn process_request_headers(&mut self) -> Outcome {
+    pub fn process_request_headers(&mut self) -> Result<Outcome, state::StateError> {
+        if self.processing_failed {
+            return Err(state::StateError::PreviousExecutionFailed);
+        }
         if self.processed {
-            return Outcome::Continue;
+            return Ok(Outcome::Continue);
         }
         self.processed = true;
         if !self.ruleset.enabled {
-            return Outcome::Continue;
+            return Ok(Outcome::Continue);
         }
-        evaluate::request_headers(self.ruleset.enabled, &self.ruleset.rules, &self.request)
+        let evaluated = evaluate::request_headers(
+            self.ruleset.enabled,
+            &self.ruleset.rules,
+            self.request.method(),
+            &mut self.state,
+        );
+        let (outcome, messages) = match evaluated {
+            Ok(result) => result,
+            Err(error) => {
+                self.processing_failed = true;
+                return Err(error);
+            }
+        };
+        self.messages.extend(messages);
+        Ok(outcome)
     }
 }

@@ -192,7 +192,10 @@ fn request_response_heads_and_bodies_are_distinct_and_borrowed_across_thread() {
     assert_eq!(tx.response_status(), Some(201));
     assert_eq!(tx.request_body(), Some(request_body.as_slice()));
     assert_eq!(tx.response_body(), Some(response_body.as_slice()));
-    assert_eq!(tx.process_request_headers(), modsec::Outcome::Continue);
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        modsec::Outcome::Continue
+    );
     std::thread::scope(|scope| {
         scope
             .spawn(move || {
@@ -232,7 +235,7 @@ fn transaction_keeps_non_static_borrows_readable_after_processing() {
     let mut transaction =
         make_transaction(&rules, &request_body, &response_headers, &response_body);
     assert_eq!(
-        transaction.process_request_headers(),
+        transaction.process_request_headers().unwrap(),
         modsec::Outcome::Continue
     );
     assert_eq!(transaction.request_body(), Some(request_body.as_slice()));
