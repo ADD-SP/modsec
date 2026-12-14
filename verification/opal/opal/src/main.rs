@@ -154,6 +154,7 @@ fn normalize(v: &Value) -> Value {
                     // parsed semantic view and make absent/malformed records explicit.
                     let audit = audit_observation(tx);
                     tx["audit_observation"] = audit;
+                    tx.as_object_mut().map(|object| object.remove("audit_raw"));
                 }
             }
             out.insert(key.into(), value);
@@ -167,7 +168,7 @@ fn audit_observation(tx: &Value) -> Value {
         None | Some(Value::Null) => json!({"status":"missing"}),
         Some(Value::String(raw)) => match parse_audit_json(raw) {
             Ok(record) => json!({"status":"valid","record":normalize_audit_record(record)}),
-            Err(error) => json!({"status":"invalid","error":error.to_string()}),
+            Err(_error) => json!({"status":"invalid"}),
         },
         Some(other) => json!({"status":"invalid","error":format!("audit_raw must be a JSON string, got {}", other_type(other))}),
     }
@@ -769,8 +770,7 @@ mod tests {
     fn audit_absence_and_malformed_record_are_explicit() {
         assert_eq!(audit_observation(&json!({})), json!({"status":"missing"}));
         let invalid = audit_observation(&json!({"audit_raw":"not json"}));
-        assert_eq!(invalid["status"], "invalid");
-        assert!(invalid["error"].as_str().is_some());
+        assert_eq!(invalid, json!({"status":"invalid"}));
     }
     #[test]
     fn incomplete_adapters_fail_closed() {
