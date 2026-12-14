@@ -850,13 +850,9 @@ SecRule REQUEST_METHOD "@streq POST" "id:900030,phase:1,initcol:ip=192.0.2.30,se
 SecRule IP:count "@streq 1" "id:900031,phase:1,deny,status:403"
 "#).unwrap();
         let mut post = rules.transaction(Request::new("POST"));
-        // The reader is an independently gated rule: its IP condition is
-        // evaluated before its own initcol action, and the writer's key is
-        // not available to it in this request.
-        assert_eq!(
-            post.process_request_headers().unwrap(),
-            super::Outcome::Deny { status: 403, rule_id: 900031 }
-        );
+        // Native v3.0.17 does not expose this first-bound writer value to
+        // the later reader in the same POST transaction (see TX-004).
+        assert_eq!(post.process_request_headers().unwrap(), super::Outcome::Continue);
         assert_eq!(post.ip_collection_key(), Some("192.0.2.30"));
         let mut get = rules.transaction(Request::new("GET"));
         assert_eq!(
@@ -865,6 +861,11 @@ SecRule IP:count "@streq 1" "id:900031,phase:1,deny,status:403"
         );
         assert_eq!(get.ip_collection_key(), None);
         assert_eq!(rules.collections().get(Collection::Ip, "192.0.2.30:count").unwrap(), Some(b"1".to_vec()));
+        // The distinct later transaction does read the write, as it does in
+        // native writer-reader.rules; this assertion is intentionally not a
+        // same-transaction reader-order assertion.
+        let mut later = rules.transaction(Request::new("GET"));
+        assert_eq!(later.process_request_headers().unwrap(), super::Outcome::Deny { status: 403, rule_id: 900031 });
     }
 
     #[test]
