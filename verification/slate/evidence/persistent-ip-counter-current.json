@@ -1563,11 +1563,12 @@
     "per-phase outcomes",
     "TX probes",
     "rule/message logs",
-    "intervention"
+    "intervention",
+    "common audit metadata"
   ],
   "incomplete_reasons": [
     "candidate bridge has no direct persistent-store snapshot; cross-transaction rule effects are observable only through subsequent transaction behavior",
-    "candidate bridge does not expose all host-visible effects or complete audit data",
+    "only common audit transaction metadata is projected; full headers, bodies, and all host-visible effects remain incomplete",
     "candidate bridge cannot faithfully report every rule-loading rejection detail",
     "candidate bridge has no mapping for the reference response protocol input"
   ],
@@ -1577,11 +1578,11 @@
     "reason": "",
     "transactions": [
       {
-        "audit": "{\"transaction\":{\"client_ip\":\"192.0.2.9\",\"client_port\":12345,\"host_ip\":\"127.0.0.1\",\"host_port\":80,\"is_interrupted\":false,\"request\":{\"hostname\":\"127.0.0.1\",\"http_version\":\"1.1\",\"method\":\"GET\",\"uri\":\"/one\"},\"response\":{\"http_code\":200},\"server_id\":\"d4ed1bd0a35a2dc33e34e75daf03a2988db378fb\",\"unique_id\":\"179721148017.6719\"}}",
+        "audit": "{\"transaction\":{\"client_ip\":\"192.0.2.9\",\"client_port\":12345,\"host_ip\":\"127.0.0.1\",\"host_port\":80,\"is_interrupted\":false,\"request\":{\"hostname\":\"127.0.0.1\",\"http_version\":\"1.1\",\"method\":\"GET\",\"uri\":\"/one\"},\"response\":{\"http_code\":200},\"server_id\":\"15e1006c87e781ee2112f0c11e76f566a4b78dd9\",\"unique_id\":\"179721249719.77896\"}}",
         "logs": [
           {
             "disruptive": false,
-            "message": "ModSecurity: Warning. Matched \"Operator `Eq' with parameter `1' against variable `IP:::::count' (Value: `1' ) [file \"<<reference missing or not informed>>\"] [line \"2\"] [id \"2\"] [rev \"\"] [msg \"persisted\"] [data \"\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"127.0.0.1\"] [uri \"/one\"] [unique_id \"179721148017.671919\"] [ref \"\"]",
+            "message": "ModSecurity: Warning. Matched \"Operator `Eq' with parameter `1' against variable `IP:::::count' (Value: `1' ) [file \"<<reference missing or not informed>>\"] [line \"2\"] [id \"2\"] [rev \"\"] [msg \"persisted\"] [data \"\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"127.0.0.1\"] [uri \"/one\"] [unique_id \"179721249719.778989\"] [ref \"\"]",
             "phase": 1,
             "rule_id": 2
           }
@@ -1662,11 +1663,11 @@
         ]
       },
       {
-        "audit": "{\"transaction\":{\"client_ip\":\"192.0.2.9\",\"client_port\":12345,\"host_ip\":\"127.0.0.1\",\"host_port\":80,\"is_interrupted\":false,\"request\":{\"hostname\":\"127.0.0.1\",\"http_version\":\"1.1\",\"method\":\"GET\",\"uri\":\"/two\"},\"response\":{\"http_code\":200},\"server_id\":\"d4ed1bd0a35a2dc33e34e75daf03a2988db378fb\",\"unique_id\":\"179721148034.53384\"}}",
+        "audit": "{\"transaction\":{\"client_ip\":\"192.0.2.9\",\"client_port\":12345,\"host_ip\":\"127.0.0.1\",\"host_port\":80,\"is_interrupted\":false,\"request\":{\"hostname\":\"127.0.0.1\",\"http_version\":\"1.1\",\"method\":\"GET\",\"uri\":\"/two\"},\"response\":{\"http_code\":200},\"server_id\":\"15e1006c87e781ee2112f0c11e76f566a4b78dd9\",\"unique_id\":\"17972124976.79736\"}}",
         "logs": [
           {
             "disruptive": false,
-            "message": "ModSecurity: Warning. Matched \"Operator `Eq' with parameter `1' against variable `IP:::::count' (Value: `1' ) [file \"<<reference missing or not informed>>\"] [line \"2\"] [id \"2\"] [rev \"\"] [msg \"persisted\"] [data \"\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"127.0.0.1\"] [uri \"/two\"] [unique_id \"179721148034.533860\"] [ref \"\"]",
+            "message": "ModSecurity: Warning. Matched \"Operator `Eq' with parameter `1' against variable `IP:::::count' (Value: `1' ) [file \"<<reference missing or not informed>>\"] [line \"2\"] [id \"2\"] [rev \"\"] [msg \"persisted\"] [data \"\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"127.0.0.1\"] [uri \"/two\"] [unique_id \"17972124976.797358\"] [ref \"\"]",
             "phase": 1,
             "rule_id": 2
           }
@@ -1753,11 +1754,11 @@
     "reason": "",
     "transactions": [
       {
-        "audit": "{\"transaction\":{\"client_ip\":\"192.0.2.9\",\"time_stamp\":\"Mon Dec 14 01:24:40 2026\",\"server_id\":\"d4ed1bd0a35a2dc33e34e75daf03a2988db378fb\",\"client_port\":12345,\"host_ip\":\"127.0.0.1\",\"host_port\":80,\"unique_id\":\"179721148017.671919\",\"is_interrupted\":false,\"request\":{\"method\":\"GET\",\"http_version\":\"1.1\",\"hostname\":\"127.0.0.1\",\"uri\":\"/one\"},\"response\":{\"http_code\":200}}}\n",
+        "audit": "{\"transaction\":{\"client_ip\":\"192.0.2.9\",\"time_stamp\":\"Mon Dec 14 01:41:37 2026\",\"server_id\":\"15e1006c87e781ee2112f0c11e76f566a4b78dd9\",\"client_port\":12345,\"host_ip\":\"127.0.0.1\",\"host_port\":80,\"unique_id\":\"179721249719.778989\",\"is_interrupted\":false,\"request\":{\"method\":\"GET\",\"http_version\":\"1.1\",\"hostname\":\"127.0.0.1\",\"uri\":\"/one\"},\"response\":{\"http_code\":200}}}\n",
         "logs": [
           {
             "disruptive": false,
-            "message": "ModSecurity: Warning. Matched \"Operator `Eq' with parameter `1' against variable `IP:::::count' (Value: `1' ) [file \"<<reference missing or not informed>>\"] [line \"2\"] [id \"2\"] [rev \"\"] [msg \"persisted\"] [data \"\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"127.0.0.1\"] [uri \"/one\"] [unique_id \"179721148017.671919\"] [ref \"\"]",
+            "message": "ModSecurity: Warning. Matched \"Operator `Eq' with parameter `1' against variable `IP:::::count' (Value: `1' ) [file \"<<reference missing or not informed>>\"] [line \"2\"] [id \"2\"] [rev \"\"] [msg \"persisted\"] [data \"\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"127.0.0.1\"] [uri \"/one\"] [unique_id \"179721249719.778989\"] [ref \"\"]",
             "phase": 1,
             "rule_id": 2
           }
@@ -1838,11 +1839,11 @@
         ]
       },
       {
-        "audit": "{\"transaction\":{\"client_ip\":\"192.0.2.9\",\"time_stamp\":\"Mon Dec 14 01:24:40 2026\",\"server_id\":\"d4ed1bd0a35a2dc33e34e75daf03a2988db378fb\",\"client_port\":12345,\"host_ip\":\"127.0.0.1\",\"host_port\":80,\"unique_id\":\"179721148034.533860\",\"is_interrupted\":false,\"request\":{\"method\":\"GET\",\"http_version\":\"1.1\",\"hostname\":\"127.0.0.1\",\"uri\":\"/two\"},\"response\":{\"http_code\":200}}}\n",
+        "audit": "{\"transaction\":{\"client_ip\":\"192.0.2.9\",\"time_stamp\":\"Mon Dec 14 01:41:37 2026\",\"server_id\":\"15e1006c87e781ee2112f0c11e76f566a4b78dd9\",\"client_port\":12345,\"host_ip\":\"127.0.0.1\",\"host_port\":80,\"unique_id\":\"17972124976.797358\",\"is_interrupted\":false,\"request\":{\"method\":\"GET\",\"http_version\":\"1.1\",\"hostname\":\"127.0.0.1\",\"uri\":\"/two\"},\"response\":{\"http_code\":200}}}\n",
         "logs": [
           {
             "disruptive": false,
-            "message": "ModSecurity: Warning. Matched \"Operator `Eq' with parameter `1' against variable `IP:::::count' (Value: `1' ) [file \"<<reference missing or not informed>>\"] [line \"2\"] [id \"2\"] [rev \"\"] [msg \"persisted\"] [data \"\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"127.0.0.1\"] [uri \"/two\"] [unique_id \"179721148034.533860\"] [ref \"\"]",
+            "message": "ModSecurity: Warning. Matched \"Operator `Eq' with parameter `1' against variable `IP:::::count' (Value: `1' ) [file \"<<reference missing or not informed>>\"] [line \"2\"] [id \"2\"] [rev \"\"] [msg \"persisted\"] [data \"\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"127.0.0.1\"] [uri \"/two\"] [unique_id \"17972124976.797358\"] [ref \"\"]",
             "phase": 1,
             "rule_id": 2
           }
