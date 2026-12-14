@@ -212,17 +212,12 @@ pub(super) fn compile(
                 let (operator, negated) = operand
                     .strip_prefix('!')
                     .map_or((operand, false), |s| (s, true));
-                let (name, parameter) = operator.split_once(' ').unwrap_or((operator, ""));
-                let implicit_pattern;
-                let (name, parameter) = if name.starts_with('@') {
-                    (name, parameter)
+                let (name, parameter) = if operator.starts_with('@') {
+                    operator.split_once(' ').unwrap_or((operator, ""))
                 } else {
-                    if negated {
-                        implicit_pattern = name;
-                    } else {
-                        implicit_pattern = operand;
-                    }
-                    ("@rx", implicit_pattern)
+                    // An implicit operand is the whole pattern, including
+                    // whitespace; only explicit operators split name/argument.
+                    ("@rx", operator)
                 };
                 let operator = match name {
                     "@rx" => MethodOperator::Regex {
