@@ -1127,6 +1127,29 @@ mod tests {
     }
 
     #[test]
+    fn audit_mismatches_and_candidate_raw_remain_differences_when_disabled() {
+        let raw = r#"{"transaction":{"request":{"method":"GET","uri":"/"},"response":{}}}"#;
+        let reference = json!({"accepted":true,"transactions":[{"audit_raw":raw,"audit_logs":[]}]});
+        let candidate_raw =
+            json!({"accepted":true,"transactions":[{"audit_raw":raw,"audit_logs":[]}]});
+        let mut mismatched = reference.clone();
+        mismatched["transactions"][0]["audit_logs"] = json!([{"rule_id":"77"}]);
+        let nr = normalize_for(&reference, true, true);
+        let nc_raw = normalize_for(&candidate_raw, false, true);
+        let nm = normalize_for(&mismatched, true, true);
+        assert_eq!(
+            nr["transactions"][0]["audit_observation"]["status"],
+            "diagnostic_disabled"
+        );
+        assert_eq!(
+            nc_raw["transactions"][0]["audit_observation"]["status"],
+            "valid"
+        );
+        assert!(!category(&nr, &nc_raw).is_empty());
+        assert!(!category(&nr, &nm).is_empty());
+    }
+
+    #[test]
     fn rejection_wording_is_not_a_semantic_difference() {
         let a = normalize(
             &json!({"accepted":false,"load_result":-1,"rejection_reason":"line 1: unexpected token"}),
