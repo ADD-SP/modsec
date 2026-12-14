@@ -126,7 +126,7 @@ fn reflects_ordered_duplicate_tags_and_version_only_for_matching_logged_rules() 
 fn malformed_tag_and_ver_actions_are_rejected() {
     for malformed in ["tag:", "tag", "ver:", "ver"] {
         let source = format!(
-            "SecRuleEngine On\\nSecRule REQUEST_METHOD \\\"@streq POST\\\" \\\"id:1,phase:1,pass,{malformed}\\\""
+            "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq POST\" \"id:1,phase:1,pass,{malformed}\""
         );
         assert!(Engine.load(&source).is_err(), "accepted {malformed}");
     }
