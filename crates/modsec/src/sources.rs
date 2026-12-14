@@ -80,10 +80,17 @@ fn expand(
     stack.push(canonical.clone());
     for (index, line) in text.lines().enumerate() {
         let trimmed = line.trim();
-        if trimmed == "Include" || trimmed.starts_with("Include ") || trimmed.starts_with("Include\t") {
+        if trimmed == "Include"
+            || trimmed.starts_with("Include ")
+            || trimmed.starts_with("Include\t")
+        {
             // Keep one expanded-source line for the directive so parser line
             // numbers continue to index the source-origin table.
-            output.push(SourceLine { text: String::new(), path: canonical.clone(), line: index + 1 });
+            output.push(SourceLine {
+                text: String::new(),
+                path: canonical.clone(),
+                line: index + 1,
+            });
             let tokens = super::lexer::lex(line).ok();
             let include = tokens.as_ref().and_then(|tokens| {
                 let borrowed: Vec<_> = tokens.iter().collect();
@@ -245,19 +252,57 @@ mod tests {
     fn public_load_file_executes_relative_absolute_and_digit_paths() {
         let dir = directory();
         fs::create_dir_all(dir.join("sub")).unwrap();
-        fs::write(dir.join("rules.conf"), "SecRuleEngine On\nInclude ./sub/child.conf\n").unwrap();
-        fs::write(dir.join("sub/child.conf"), "SecRule REQUEST_METHOD \"@streq POST\" \"id:31,phase:1,deny,status:409\"\n").unwrap();
-        let rules = super::super::Engine.load_file(dir.join("rules.conf")).unwrap();
+        fs::write(
+            dir.join("rules.conf"),
+            "SecRuleEngine On\nInclude ./sub/child.conf\n",
+        )
+        .unwrap();
+        fs::write(
+            dir.join("sub/child.conf"),
+            "SecRule REQUEST_METHOD \"@streq POST\" \"id:31,phase:1,deny,status:409\"\n",
+        )
+        .unwrap();
+        let rules = super::super::Engine
+            .load_file(dir.join("rules.conf"))
+            .unwrap();
         let mut tx = rules.transaction(super::super::Request::new("POST"));
-        assert_eq!(tx.process_request_headers().unwrap(), super::super::Outcome::Deny { status: 409, rule_id: 31 });
+        assert_eq!(
+            tx.process_request_headers().unwrap(),
+            super::super::Outcome::Deny {
+                status: 409,
+                rule_id: 31
+            }
+        );
 
         fs::write(dir.join("sub/cycle.conf"), "Include ../sub/cycle.conf\n").unwrap();
-        assert!(matches!(super::super::Engine.load_file(dir.join("sub/cycle.conf")), Err(SourceError::IncludeCycle(_))));
+        assert!(matches!(
+            super::super::Engine.load_file(dir.join("sub/cycle.conf")),
+            Err(SourceError::IncludeCycle(_))
+        ));
         fs::write(dir.join("rules.conf"), "Include 123.conf\n").unwrap();
         fs::write(dir.join("123.conf"), "SecRuleEngine On\n").unwrap();
-        assert!(super::super::Engine.load_file(dir.join("rules.conf")).is_ok());
-        fs::write(dir.join("rules.conf"), format!("Include {}\n", dir.join("123.conf").display())).unwrap();
-        assert!(super::super::Engine.load_file(dir.join("rules.conf")).is_ok());
+        assert!(
+            super::super::Engine
+                .load_file(dir.join("rules.conf"))
+                .is_ok()
+        );
+        fs::write(
+            dir.join("rules.conf"),
+            format!("Include {}\n", dir.join("123.conf").display()),
+        )
+        .unwrap();
+        assert!(
+            super::super::Engine
+                .load_file(dir.join("rules.conf"))
+                .is_ok()
+        );
+        fs::write(dir.join("with space.conf"), "SecRuleEngine On\n").unwrap();
+        fs::write(dir.join("rules.conf"), "Include \"with space.conf\"\n").unwrap();
+        assert!(
+            super::super::Engine
+                .load_file(dir.join("rules.conf"))
+                .is_ok()
+        );
         fs::remove_dir_all(dir).unwrap();
     }
 
@@ -265,8 +310,14 @@ mod tests {
     fn unsupported_include_prefix_is_not_treated_as_include() {
         let dir = directory();
         fs::create_dir_all(&dir).unwrap();
-        fs::write(dir.join("rules.conf"), "SecRuleEngine On\nIncludeFoo value\n").unwrap();
-        assert!(matches!(super::super::Engine.load_file(dir.join("rules.conf")), Err(SourceError::RuleAt { source, .. }) if source.line() == 2));
+        fs::write(
+            dir.join("rules.conf"),
+            "SecRuleEngine On\nIncludeFoo value\n",
+        )
+        .unwrap();
+        assert!(
+            matches!(super::super::Engine.load_file(dir.join("rules.conf")), Err(SourceError::RuleAt { source, .. }) if source.line() == 2)
+        );
         fs::remove_dir_all(dir).unwrap();
     }
 
@@ -376,6 +427,45 @@ mod tests {
         assert!(matches!(
             super::super::Engine.load_file(dir.join("main.conf")),
             Err(SourceError::RuleAt { path, source }) if path.ends_with("child.conf") && source.line() == 2
+        ));
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn public_errors_after_include_keep_parent_and_child_physical_locations() {
+        let dir = directory();
+        fs::create_dir_all(&dir).unwrap();
+        fs::write(
+            dir.join("main.conf"),
+            "Include child.conf\n\nBadDirective\n",
+        )
+        .unwrap();
+        fs::write(dir.join("child.conf"), "# first\n\nBadDirective\n").unwrap();
+        assert!(matches!(
+            super::super::Engine.load_file(dir.join("main.conf")),
+            Err(SourceError::RuleAt { path, source }) if path.ends_with("child.conf") && source.line() == 3
+        ));
+        fs::write(dir.join("main.conf"), "Include child.conf\nBadDirective\n").unwrap();
+        fs::write(dir.join("child.conf"), "SecRuleEngine On\n").unwrap();
+        assert!(matches!(
+            super::super::Engine.load_file(dir.join("main.conf")),
+            Err(SourceError::RuleAt { path, source }) if path.ends_with("main.conf") && source.line() == 2
+        ));
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn continuation_error_maps_to_original_physical_line() {
+        let dir = directory();
+        fs::create_dir_all(&dir).unwrap();
+        fs::write(
+            dir.join("main.conf"),
+            "SecRuleEngine On\n\\\nBadDirective\n",
+        )
+        .unwrap();
+        assert!(matches!(
+            super::super::Engine.load_file(dir.join("main.conf")),
+            Err(SourceError::RuleAt { path, source }) if path.ends_with("main.conf") && source.line() == 2
         ));
         fs::remove_dir_all(dir).unwrap();
     }
