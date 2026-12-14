@@ -22,6 +22,7 @@ pub(super) fn request_headers(
     removed_rule_tags: &mut Vec<String>,
     removed_rule_ids: &mut Vec<crate::RuleIdRemoval>,
     ip_collection_key: &mut Option<String>,
+    request_body_processor: &mut String,
     collections: &CollectionStore,
 ) -> Result<(Outcome, Vec<crate::RuleMessage>), TransactionError> {
     let EvaluationStage { phase, mode } = stage;
@@ -77,15 +78,15 @@ pub(super) fn request_headers(
                 // SecRule operator operands for request variables may contain
                 // transaction macros just like TX-target operands. Expand at
                 // evaluation time so preceding rules' setvar actions are visible.
-                let expanded_parameter =
-                    if matches!(operator, MethodOperator::String(_)) {
-                        Some(state.expand_operator_operand(
-                            parameter.as_bytes(),
-                            Some(request.method()),
-                        )?)
-                    } else {
-                        None
-                    };
+                let expanded_parameter = if matches!(operator, MethodOperator::String(_)) {
+                    Some(state.expand_operator_operand_with_request(
+                        parameter.as_bytes(),
+                        Some(request.method()),
+                        request,
+                    )?)
+                } else {
+                    None
+                };
                 let operator_parameter = expanded_parameter
                     .as_deref()
                     .unwrap_or(parameter.as_bytes());
@@ -93,9 +94,11 @@ pub(super) fn request_headers(
                 let mut any = false;
                 let mut has_candidate = false;
                 for selector in selectors {
-                    if let Some(values) =
-                        crate::RequestVariables::resolve(request, selector.as_bytes())
-                    {
+                    if let Some(values) = crate::RequestVariables::resolve_with_processor(
+                        request,
+                        selector.as_bytes(),
+                        request_body_processor,
+                    ) {
                         for value in values {
                             has_candidate = true;
                             let transformed =
@@ -160,10 +163,10 @@ pub(super) fn request_headers(
                 negated,
             } => {
                 let value = state.get_bytes(name)?;
-                let rhs = state.expand_bytes_with_context(
+                let rhs = state.expand_operator_operand_with_request(
                     parameter.as_bytes(),
-                    None,
                     Some(request.method()),
+                    request,
                 )?;
                 match value {
                     None => (false, None),
@@ -338,6 +341,9 @@ pub(super) fn request_headers(
         for action in &rule.actions {
             match action {
                 RuleAction::Pass => {}
+                RuleAction::RequestBodyProcessorUrlEncoded => {
+                    *request_body_processor = "URLENCODED".to_owned();
+                }
                 RuleAction::Skip { count } => skip_remaining = *count,
                 RuleAction::SkipAfter { marker } => skip_to_marker = Some(marker),
                 RuleAction::RemoveByTag { tag } => removed_rule_tags.push(tag.clone()),
@@ -392,10 +398,11 @@ pub(super) fn request_headers(
                                     .map_err(StateError::from)?;
                                 continue;
                             }
-                            state.apply_setvar_bytes_with_context(
+                            state.apply_setvar_bytes_with_request(
                                 expression,
                                 Some((matched_value.as_slice(), matched_name.as_slice())),
                                 Some(request.method()),
+                                Some(request),
                             )?;
                         }
                         continue;
@@ -447,23 +454,37 @@ pub(super) fn request_headers(
                                     )
                                     .map_err(StateError::from)?;
                             } else {
-                                state.apply_setvar_bytes_with_context(
+                                state.apply_setvar_bytes_with_request(
                                     expression,
                                     matched
                                         .as_ref()
                                         .map(|(value, name)| (value.as_slice(), name.as_slice())),
                                     Some(request.method()),
+                                    Some(request),
                                 )?;
                             }
                         } else {
-                            state.apply_setvar_bytes_with_context(
+                            state.apply_setvar_bytes_with_request(
                                 expression,
                                 matched
                                     .as_ref()
                                     .map(|(value, name)| (value.as_slice(), name.as_slice())),
                                 Some(request.method()),
+                                Some(request),
                             )?;
                         }
+                    } else if !expression
+                        .get(..10)
+                        .is_some_and(|prefix| prefix.eq_ignore_ascii_case(b"setvar:IP."))
+                    {
+                        state.apply_setvar_bytes_with_request(
+                            expression,
+                            matched
+                                .as_ref()
+                                .map(|(value, name)| (value.as_slice(), name.as_slice())),
+                            Some(request.method()),
+                            Some(request),
+                        )?;
                     }
                 }
                 RuleAction::Capture => {
@@ -586,6 +607,7 @@ mod tests {
                 &mut Vec::new(),
                 &mut Vec::new(),
                 &mut None,
+                &mut String::new(),
                 &empty_store()
             )
             .unwrap()
@@ -607,6 +629,7 @@ mod tests {
                 &mut Vec::new(),
                 &mut Vec::new(),
                 &mut None,
+                &mut String::new(),
                 &empty_store()
             )
             .unwrap()
@@ -625,6 +648,7 @@ mod tests {
                 &mut Vec::new(),
                 &mut Vec::new(),
                 &mut None,
+                &mut String::new(),
                 &empty_store()
             )
             .unwrap()
@@ -690,6 +714,7 @@ mod tests {
                 &mut Vec::new(),
                 &mut Vec::new(),
                 &mut None,
+                &mut String::new(),
                 &empty_store()
             )
             .unwrap(),
@@ -740,6 +765,7 @@ mod tests {
                 &mut Vec::new(),
                 &mut Vec::new(),
                 &mut None,
+                &mut String::new(),
                 &empty_store()
             ),
             Err(TransactionError::State(StateError::MissingVariable(_)))

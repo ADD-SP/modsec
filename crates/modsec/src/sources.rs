@@ -249,7 +249,7 @@ mod tests {
     }
 
     #[test]
-    fn target_update_is_recognized_but_rejected_semantically_with_source_location() {
+    fn target_update_reports_missing_rule_at_its_source_location() {
         let dir = directory();
         fs::create_dir_all(&dir).unwrap();
         fs::write(
@@ -262,7 +262,7 @@ mod tests {
             .unwrap_err();
         assert!(matches!(error, SourceError::RuleAt { source, .. }
             if source.line() == 2
-                && source.to_string().contains("target updates are not implemented")));
+                && source.to_string().contains("unknown rule id 942100")));
         fs::remove_dir_all(dir).unwrap();
     }
 
