@@ -144,6 +144,7 @@ impl NameMatch {
 }
 #[derive(Debug, Clone)]
 struct Rule {
+    position: usize,
     family: String,
     name: NameMatch,
     excluded: bool,
@@ -154,28 +155,47 @@ struct Rule {
 #[derive(Debug, Clone)]
 pub struct Compiled {
     rules: Vec<Rule>,
+    /// Source-ordered target descriptors, including non-collection scalars.
+    targets: Vec<TargetDescriptor>,
+}
+#[derive(Debug, Clone)]
+pub struct TargetDescriptor {
+    /// Original index in the pipe-separated target list.
+    pub position: usize,
+    /// Whether this is one of the compiled collection families.
+    pub collection: bool,
 }
 impl Compiled {
     /// Compile a parsed target-list source once for repeated requests.
     /// Currently candidate families are `REQUEST_HEADERS` and `ARGS`.
     pub fn new(source: &str) -> Result<Self, SelectionError> {
-        let rules = parse(source)
+        let parsed = parse(source)
             .map_err(SelectionError::Parse)?
             .into_iter()
-            .map(|target| {
+            .enumerate()
+            .map(|(position, target)| {
                 let family = target.variable.to_ascii_uppercase();
                 if family != "REQUEST_HEADERS" && family != "ARGS" {
                     return Err(SelectionError::UnsupportedFamily(family));
                 }
                 Ok(Rule {
+                    position,
                     family,
                     name: NameMatch::compile(target.selector)?,
                     excluded: target.excluded,
                 })
             })
-            .collect::<Result<_, _>>()?;
-        Ok(Self { rules })
+            .collect::<Result<Vec<_>, _>>()?;
+        let parsed = parse(source).map_err(SelectionError::Parse)?;
+        let targets = parsed.iter().enumerate().map(|(position, target)| TargetDescriptor {
+            position,
+            collection: matches!(target.variable.to_ascii_uppercase().as_str(), "REQUEST_HEADERS" | "ARGS"),
+        }).collect();
+        Ok(Self { rules, targets })
     }
+
+    /// Target positions retained by compilation, including scalar targets.
+    pub fn targets(&self) -> &[TargetDescriptor] { &self.targets }
 
     /// Select candidates from the public borrowed request inputs, preserving
     /// original order, duplicate members, names, values and arbitrary bytes.
@@ -201,7 +221,8 @@ impl Compiled {
             for item in items {
                 let mut included = false;
                 let mut excluded = false;
-                for rule in self.rules.iter().filter(|r| r.family == family) {
+                for rule in self.rules.iter().filter(|r| r.family == family).collect::<Vec<_>>() {
+                    let _position = rule.position;
                     if rule.name.matches(item.name)? {
                         if rule.excluded {
                             excluded = true;
