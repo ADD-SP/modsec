@@ -441,16 +441,15 @@ impl Engine {
             });
         }
 
-        let (enabled, rules, component_signatures, response_body_access, response_body_mime_types, response_body_mime_filter_enabled) =
-            compile::compile(statements)?;
+        let compiled = compile::compile(statements)?;
         Ok(RuleSet {
-            enabled,
-            rules,
+            enabled: compiled.enabled,
+            rules: compiled.rules,
             collections: collections::CollectionStore::default(),
-            component_signatures,
-            response_body_access,
-            response_body_mime_types,
-            response_body_mime_filter_enabled,
+            component_signatures: compiled.component_signatures,
+            response_body_access: compiled.response_body_access,
+            response_body_mime_types: compiled.response_body_mime_types,
+            response_body_mime_filter_enabled: compiled.response_body_mime_filter_enabled,
         })
     }
 

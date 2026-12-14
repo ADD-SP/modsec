@@ -39,10 +39,19 @@ pub(super) enum Statement {
     },
 }
 
+pub(super) struct CompiledRules {
+    pub enabled: bool,
+    pub rules: Vec<Rule>,
+    pub component_signatures: Vec<String>,
+    pub response_body_access: bool,
+    pub response_body_mime_types: Vec<String>,
+    pub response_body_mime_filter_enabled: bool,
+}
+
 /// Validate parsed statements and compile their supported semantics.
 pub(super) fn compile(
     statements: impl IntoIterator<Item = Statement>,
-) -> Result<(bool, Vec<Rule>, Vec<String>, bool, Vec<String>, bool), LoadError> {
+) -> Result<CompiledRules, LoadError> {
     let mut enabled = false;
     let mut rules = Vec::new();
     let mut ids = std::collections::HashSet::new();
@@ -545,5 +554,5 @@ pub(super) fn compile(
     if marker_names.len() != marker_count {
         return Err(LoadError::new(1, "duplicate SecMarker name"));
     }
-    Ok((enabled, rules, component_signatures, response_body_access, response_body_mime_types, response_body_mime_filter_enabled))
+    Ok(CompiledRules { enabled, rules, component_signatures, response_body_access, response_body_mime_types, response_body_mime_filter_enabled })
 }
