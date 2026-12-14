@@ -93,8 +93,16 @@ fn secaction_audit_policy_is_independent_of_message_visibility() {
 
 #[test]
 fn secaction_audit_argument_is_a_load_error() {
+    // Valid bare forms on neighboring real lines prove the parser reaches
+    // action argument validation rather than rejecting the ruleset framing.
+    let controls = concat!(
+        "SecRuleEngine On\n",
+        "SecAction \"id:808,phase:1,auditlog,pass\"\n",
+        "SecAction \"id:809,phase:1,noauditlog,pass\"\n",
+    );
+    Engine.load(controls).expect("bare audit actions are valid");
     for action in ["auditlog:true", "noauditlog:false"] {
-        let source = format!("SecRuleEngine On\nSecAction \"id:809,phase:1,{action},pass\"\n");
+        let source = format!("SecRuleEngine On\nSecAction \"id:810,phase:1,{action},pass\"\n");
         let error = Engine
             .load(&source)
             .expect_err(&format!("accepted {action}"));
