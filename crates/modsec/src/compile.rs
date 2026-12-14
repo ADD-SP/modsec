@@ -94,13 +94,21 @@ fn ctl_request_body_processor(control: &str) -> Option<RuleAction> {
 pub(super) fn compile(
     statements: impl IntoIterator<Item = Statement>,
 ) -> Result<(RuleEngineMode, Vec<Rule>, Vec<String>), LoadError> {
+    // Target updates are configuration directives over rules, not executable
+    // statements. Resolve them only after all rule definitions have been
+    // compiled so a positive update can refer forward as well as backward.
+    // Keep their original order (and line) for deterministic application and
+    // source-attributed diagnostics.
+    let (statements, target_updates): (Vec<_>, Vec<_>) = statements
+        .into_iter()
+        .partition(|statement| !matches!(statement, Statement::TargetUpdate { .. }));
     let mut mode = None;
     let mut rules = Vec::new();
     let mut ids = std::collections::HashSet::new();
     let mut phase_defaults: [Option<crate::defaults::DefaultAction>; 5] =
         std::array::from_fn(|_| None);
     let mut component_signatures = Vec::new();
-    for statement in statements {
+    for statement in statements.into_iter().chain(target_updates) {
         match statement {
             Statement::ComponentSignature { value } => {
                 component_signatures.push(value);
