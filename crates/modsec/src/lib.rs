@@ -38,7 +38,7 @@ mod multipart;
 pub use cookies::{Cookie, CookieHeaders, CookieIter};
 pub use fields::{
     Argument, ArgumentBytes, ArgumentView, FormError, FormLimits, Header, OwnedArgument, Request,
-    parse_form, parse_query, parse_query_with_separator,
+    UploadMetadata, parse_form, parse_query, parse_query_with_separator,
 };
 pub mod action_list;
 pub mod collections;
@@ -56,6 +56,9 @@ pub mod statement;
 pub mod target_list;
 pub mod validation;
 pub mod xml;
+
+mod extension;
+pub use extension::{Operator, OperatorError, OperatorRegistrationError, OperatorRegistry};
 
 peg::parser! {
     grammar sec_lang<'tok, 'src>() for [&'tok lexer::Lexeme<'src>] {
@@ -126,6 +129,8 @@ pub enum TransactionError {
     InvalidAuditRelevantStatus(String),
     /// A supported request-body processor could not parse the supplied body.
     RequestBodyProcessing(String),
+    /// A registered custom operator failed while evaluating a request value.
+    Operator(extension::OperatorError),
 }
 impl fmt::Display for TransactionError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
@@ -139,6 +144,7 @@ impl fmt::Display for TransactionError {
             Self::RequestBodyProcessing(message) => {
                 write!(f, "request body processing failed: {message}")
             }
+            Self::Operator(error) => write!(f, "custom operator failed: {error}"),
         }
     }
 }
@@ -150,6 +156,7 @@ impl Error for TransactionError {
             Self::InvalidTxSelector(_) => None,
             Self::InvalidAuditRelevantStatus(_) => None,
             Self::RequestBodyProcessing(_) => None,
+            Self::Operator(error) => Some(error),
         }
     }
 }
@@ -194,6 +201,29 @@ pub enum AuditEngineMode {
     On,
     Off,
     RelevantOnly,
+}
+
+/// Supported audit destination routing mode.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum AuditLogType {
+    Serial,
+}
+
+/// Immutable configured audit destination metadata. Paths are never opened by the engine.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct AuditDestination {
+    pub log_type: AuditLogType,
+    pub path: String,
+}
+
+/// Caller-controlled destination for an already-produced audit record.
+pub trait AuditSink {
+    type Error;
+    fn write_record(
+        &mut self,
+        destination: &AuditDestination,
+        record: &[u8],
+    ) -> Result<(), Self::Error>;
 }
 
 /// Condition stored in the immutable executable rule representation.
@@ -253,6 +283,8 @@ enum RuleCondition {
 }
 #[derive(Debug, Clone)]
 enum MethodOperator {
+    /// A prepared operator and its shared compiled parameter-independent state.
+    Custom(std::sync::Arc<dyn extension::Operator>),
     UnconditionalMatch,
     String(StringOperator),
     Numeric(NumericOperator),
@@ -261,7 +293,10 @@ enum MethodOperator {
     ValidateUrlEncoding,
     ValidateUtf8Encoding,
     IpMatch(crate::operators::IpMatch),
-    Regex { regex: regex::Regex, negated: bool },
+    Regex {
+        regex: regex::Regex,
+        negated: bool,
+    },
 }
 
 /// Ordered executable action attached to a compiled rule.
@@ -309,6 +344,8 @@ enum RuleAction {
     RequestBodyProcessorXml,
     /// Select the JSON request body processor for later phases.
     RequestBodyProcessorJson,
+    /// Native v3.0.17 recognizes this control but constructs a generic no-op action.
+    ForceRequestBodyVariable,
     /// Exclude later rules by identifier, inclusive ranges supported.
     RemoveById {
         ids: Vec<u32>,
@@ -356,6 +393,7 @@ pub enum Severity {
 pub struct RuleSet {
     mode: RuleEngineMode,
     audit_engine: AuditEngineMode,
+    audit_destination: Option<AuditDestination>,
     audit_relevant_status: Result<regex::Regex, String>,
     rules: Vec<Rule>,
     collections: collections::CollectionStore,
@@ -372,8 +410,14 @@ pub struct RuleSet {
     arguments_limit: usize,
     argument_separator: u8,
     cookie_format: u8,
+    unicode_map: Option<UnicodeMap>,
 }
 impl RuleSet {
+    /// Selected audit destination; metadata only, never opened by the engine.
+    pub fn audit_destination(&self) -> Option<&AuditDestination> {
+        self.audit_destination.as_ref()
+    }
+
     /// Return the effective SecCookieFormat value (0 by default).
     pub fn cookie_format(&self) -> u8 {
         self.cookie_format
@@ -464,6 +508,7 @@ impl RuleSet {
             request_body_arguments: None,
             request_body_error: false,
             request_body_error_message: None,
+            request_body_part_headers: None,
             query_arguments: None,
             collections: self.collections.clone(),
             audit_decision: None,
@@ -493,13 +538,24 @@ pub struct Engine;
 impl Engine {
     /// Load supported directives; any unknown directive or option is an error.
     pub fn load(&self, source: &str) -> Result<RuleSet, LoadError> {
-        self.load_impl(source, None)
+        self.load_impl(source, None, &OperatorRegistry::new())
+    }
+
+    /// Load using an explicitly configured operator registry. Registered operators
+    /// are resolved at compile time and invoked synchronously for each candidate.
+    pub fn load_with_operators(
+        &self,
+        source: &str,
+        operators: &OperatorRegistry,
+    ) -> Result<RuleSet, LoadError> {
+        self.load_impl(source, None, operators)
     }
 
     fn load_impl(
         &self,
         source: &str,
         origins: Option<&[sources::SourceLine]>,
+        operators: &OperatorRegistry,
     ) -> Result<RuleSet, LoadError> {
         // Continuations are joined before parsing so every directive follows the
         // same generated SecLang statement grammar, regardless of physical layout.
@@ -520,7 +576,10 @@ impl Engine {
         let mut argument_separator = b'&';
         let mut response_body_mime_types_cleared = false;
         let mut cookie_format = 0u8;
+        let mut unicode_map = None;
         let mut audit_engine = AuditEngineMode::Off;
+        let mut audit_log_type = AuditLogType::Serial;
+        let mut audit_log_path: Option<String> = None;
         let mut audit_relevant_status = regex::Regex::new("^(?:5\\d\\d|4\\d\\d)$")
             .map_err(|error| {
                 LoadError::new(1, format!("invalid default audit status regex: {error}"))
@@ -558,6 +617,31 @@ impl Engine {
             }
             if let Ok(directive) = statement::parse_directive(text) {
                 match directive.name {
+                    "SecUnicodeMapFile" => {
+                        let mut fields = directive.body.split_ascii_whitespace();
+                        let path = fields.next().filter(|s| !s.is_empty()).ok_or_else(|| {
+                            LoadError::new(line, "invalid SecUnicodeMapFile value")
+                        })?;
+                        let code_page = fields
+                            .next()
+                            .and_then(|s| s.parse::<u32>().ok())
+                            .filter(|_| fields.next().is_none())
+                            .ok_or_else(|| {
+                                LoadError::new(line, "invalid SecUnicodeMapFile code page")
+                            })?;
+                        let source = source_path.as_deref().ok_or_else(|| {
+                            LoadError::new(
+                                line,
+                                "SecUnicodeMapFile requires a file-backed configuration",
+                            )
+                        })?;
+                        unicode_map = Some(
+                            UnicodeMap::load_relative_to(path, source, code_page).map_err(|e| {
+                                LoadError::new(line, format!("invalid SecUnicodeMapFile: {e}"))
+                            })?,
+                        );
+                        continue;
+                    }
                     "SecArgumentSeparator" => {
                         let bytes = directive.body.trim().as_bytes();
                         if bytes.len() != 1 || !bytes[0].is_ascii() {
@@ -625,6 +709,46 @@ impl Engine {
                         directive.body.trim().parse::<u32>().map_err(|_| {
                             LoadError::new(line, "invalid SecPcreMatchLimitRecursion value")
                         })?;
+                        continue;
+                    }
+                    name if name.eq_ignore_ascii_case("SecAuditLogType") => {
+                        audit_log_type = match directive.body.trim().to_ascii_lowercase().as_str() {
+                            "serial" => AuditLogType::Serial,
+                            _ => {
+                                return Err(LoadError::new(
+                                    line,
+                                    "unsupported SecAuditLogType (supported: Serial)",
+                                ));
+                            }
+                        };
+                        continue;
+                    }
+                    name if name.eq_ignore_ascii_case("SecAuditLog") => {
+                        let operand = directive.body.trim();
+                        let path = if operand.starts_with('"')
+                            && operand.ends_with('"')
+                            && operand.len() >= 2
+                        {
+                            if operand[1..operand.len() - 1].contains('"') {
+                                return Err(LoadError::new(
+                                    line,
+                                    "invalid quoted SecAuditLog destination",
+                                ));
+                            }
+                            operand[1..operand.len() - 1].to_owned()
+                        } else {
+                            if operand.contains('"') {
+                                return Err(LoadError::new(
+                                    line,
+                                    "invalid quoted SecAuditLog destination",
+                                ));
+                            }
+                            operand.to_owned()
+                        };
+                        if path.is_empty() || path.contains(' ') {
+                            return Err(LoadError::new(line, "invalid SecAuditLog destination"));
+                        }
+                        audit_log_path = Some(path);
                         continue;
                     }
                     name if name.eq_ignore_ascii_case("SecAuditEngine") => {
@@ -828,15 +952,21 @@ impl Engine {
             });
         }
 
-        let (mode, rules, component_signatures) = compile::compile(statements, pcre_match_limit)?;
+        let (mode, rules, component_signatures) =
+            compile::compile(statements, operators, pcre_match_limit)?;
         let body_mode = match mode {
             RuleEngineMode::On => request_body::EngineMode::On,
             RuleEngineMode::Off => request_body::EngineMode::Off,
             RuleEngineMode::DetectionOnly => request_body::EngineMode::DetectionOnly,
         };
+        let audit_destination = audit_log_path.map(|path| AuditDestination {
+            log_type: audit_log_type,
+            path,
+        });
         Ok(RuleSet {
             mode,
             audit_engine,
+            audit_destination,
             audit_relevant_status,
             rules,
             collections: collections::CollectionStore::default(),
@@ -859,6 +989,7 @@ impl Engine {
             arguments_limit,
             argument_separator,
             cookie_format,
+            unicode_map,
         })
     }
 
@@ -871,16 +1002,17 @@ impl Engine {
             .map(|line| line.text.as_str())
             .collect::<Vec<_>>()
             .join("\n");
-        self.load_impl(&source, Some(&lines)).map_err(|error| {
-            let source_line = lines.get(error.line.saturating_sub(1));
-            match source_line {
-                Some(line) => SourceError::RuleAt {
-                    path: line.path.clone(),
-                    source: LoadError::new(line.line, error.message),
-                },
-                None => SourceError::Rule(error),
-            }
-        })
+        self.load_impl(&source, Some(&lines), &OperatorRegistry::new())
+            .map_err(|error| {
+                let source_line = lines.get(error.line.saturating_sub(1));
+                match source_line {
+                    Some(line) => SourceError::RuleAt {
+                        path: line.path.clone(),
+                        source: LoadError::new(line.line, error.message),
+                    },
+                    None => SourceError::Rule(error),
+                }
+            })
     }
 }
 
@@ -911,6 +1043,9 @@ pub struct Transaction<'s, 'r> {
     request_body_error_message: Option<String>,
     request_body_supports_no_files_limit: bool,
     request_body_arguments: Option<Vec<OwnedArgument<'r>>>,
+    /// Multipart part headers are kept separately to preserve OwnedArgument's
+    /// public struct-literal layout.
+    request_body_part_headers: Option<Vec<Option<&'r [u8]>>>,
     /// URI query arguments parsed once for this transaction; decoded bytes are owned.
     query_arguments: Option<Vec<OwnedArgument<'r>>>,
     collections: collections::CollectionStore,
@@ -959,6 +1094,17 @@ impl<'s, 'r> Transaction<'s, 'r> {
     pub fn request_body_arguments(&self) -> Option<&[OwnedArgument<'r>]> {
         self.request_body_arguments.as_deref()
     }
+
+    /// Raw headers for a parsed multipart text field at its argument index,
+    /// preserving bytes, order, and repeated lines. Returns None for other
+    /// body argument sources, fields without headers, or an invalid index.
+    pub fn request_body_argument_part_headers(&self, index: usize) -> Option<&'r [u8]> {
+        self.request_body_part_headers
+            .as_deref()?
+            .get(index)
+            .copied()
+            .flatten()
+    }
     /// Access this transaction's shared persistent collection store.
     /// The store is shared across transactions from this ruleset, but not
     /// across separately loaded rulesets; TX variables remain transaction-local.
@@ -978,6 +1124,22 @@ impl<'s, 'r> Transaction<'s, 'r> {
     /// does not write files or invoke an audit sink.
     pub fn audit_decision(&self) -> Option<bool> {
         self.audit_decision
+    }
+
+    /// Dispatch a caller-produced record when audit selection is eligible.
+    /// Serialization is deliberately caller-owned; no filesystem or network access occurs.
+    pub fn dispatch_audit_record<S: AuditSink>(
+        &self,
+        record: &[u8],
+        sink: &mut S,
+    ) -> Option<Result<(), S::Error>> {
+        if self.audit_decision != Some(true) {
+            return None;
+        }
+        self.ruleset
+            .audit_destination
+            .as_ref()
+            .map(|destination| sink.write_record(destination, record))
     }
 
     /// Return the URI bytes borrowed from the request.
@@ -1152,6 +1314,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             &mut self.audit_override,
             &self.collections,
             &self.global_binding,
+            self.ruleset.unicode_map.as_ref(),
         );
         let (outcome, messages) = match evaluated {
             Ok(result) => result,
@@ -1174,6 +1337,10 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 self.request_body_supports_no_files_limit,
             );
         self.request_body_decision = Some(decision);
+        if decision.inbound_data_error() {
+            self.request_body_error = true;
+            self.request_body_error_message = Some("request body exceeded configured limit".into());
+        }
         if decision.rejected() {
             self.body_processed = true;
             return Ok(Outcome::RequestBodyRejected { status: 403 });
@@ -1226,11 +1393,14 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 .find(|h| h.name.eq_ignore_ascii_case(b"Content-Type"))
                 .map(|h| h.value)
                 .unwrap_or_default();
-            self.request_body_arguments = Some(
-                multipart::parse(decision.inspected_body(), content_type).map_err(|error| {
-                    TransactionError::RequestBodyProcessing(format!("multipart: {error:?}"))
-                })?,
-            );
+            let (arguments, headers) =
+                multipart::parse_with_headers(decision.inspected_body(), content_type).map_err(
+                    |error| {
+                        TransactionError::RequestBodyProcessing(format!("multipart: {error:?}"))
+                    },
+                )?;
+            self.request_body_arguments = Some(arguments);
+            self.request_body_part_headers = Some(headers);
         }
         let request = if self.request.request_body().is_some() {
             self.request.with_request_body(decision.inspected_body())
@@ -1335,7 +1505,17 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 AuditEngineMode::Off => false,
                 AuditEngineMode::On => true,
                 AuditEngineMode::RelevantOnly => {
-                    if let Some(status) = self.request.response_status() {
+                    // v3.0.17 saves a RelevantOnly transaction when either its
+                    // response status is selected or it has a rule message not
+                    // suppressed by `noauditlog`. This is independent of a
+                    // message's `audit_logging` policy annotation.
+                    let rule_event = self
+                        .messages
+                        .iter()
+                        .any(|message| message.audit_logging != Some(false));
+                    if rule_event {
+                        true
+                    } else if let Some(status) = self.request.response_status() {
                         let regex =
                             self.ruleset
                                 .audit_relevant_status
@@ -1398,6 +1578,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             &mut self.audit_override,
             &self.collections,
             &self.global_binding,
+            self.ruleset.unicode_map.as_ref(),
         );
         match evaluated {
             Ok((outcome, messages)) => {

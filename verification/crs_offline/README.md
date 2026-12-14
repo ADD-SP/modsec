@@ -23,6 +23,8 @@ runs GET/POST/GET transactions in order and asserts both outcomes and each
 transaction's stored message IDs. A separate malformed-rule control asserts
 the engine's line-specific load diagnostic. This is a wiring regression only;
 it does not execute CRS rules or imply support for the supplied CRS setup.
+The executable stage bridge now accepts `RESPONSE_STATUS`, ordered `RESPONSE_HEADER` (including duplicate/empty values), and `RESPONSE_BODY` frames and invokes response-header/body phases via the public engine API. Response fields require an explicit status; invalid status/hex and orphan frames are terminal errors. Executable known-answer tests assert rule IDs 73101–73103 for positive phase-3/4 results, negative controls, invalid controls, and absent response controls. This narrow bridge check does not imply fixture assertions are evaluated. The Python fixture encoder accepts textual `response_status`, `response_headers`, and `response_body`; it reports unrelated fields and unevaluated assertions as unsupported. The Python encoder tests could not run in this environment because optional PyYAML is absent (`ModuleNotFoundError: yaml`); Rust stage executable tests run independently.
+
 The existing Python/native fixture adapter remains unchanged. An ordered
 fixture-to-Rust stage bridge, full observable record alignment, and the
 unchanged setup plus 27-file Rust-loader profile remain unavailable; do not

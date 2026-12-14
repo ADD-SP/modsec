@@ -1,0 +1,339 @@
+//! Per-loader registrations for user-defined rule extensions.
+use std::{collections::BTreeMap, error::Error, fmt, sync::Arc};
+
+/// Synchronous byte-oriented custom operator. Implementations must be thread-safe
+/// because prepared rulesets may be shared between request threads.
+///
+/// ```
+/// use modsec::{Engine, Operator, OperatorError, OperatorRegistry, Request, Outcome};
+/// #[derive(Debug)] struct Equals;
+/// impl Operator for Equals {
+///     fn evaluate(&self, value: &[u8], parameter: &[u8]) -> Result<bool, OperatorError> {
+///         Ok(value == parameter)
+///     }
+/// }
+/// let mut operators = OperatorRegistry::new();
+/// operators.register("equals", Equals)?;
+/// let rules = Engine.load_with_operators(
+///     "SecRuleEngine On\nSecRule REQUEST_METHOD \"@equals POST\" \"id:1,phase:1,deny,status:403\"",
+///     &operators,
+/// )?;
+/// let mut tx = rules.transaction(Request::new("POST"));
+/// assert_eq!(tx.process_request_headers()?, Outcome::Deny { status: 403, rule_id: 1 });
+/// # Ok::<(), Box<dyn std::error::Error>>(())
+/// ```
+pub trait Operator: Send + Sync + fmt::Debug {
+    /// Evaluate one candidate value against the compiled parameter.
+    fn evaluate(&self, value: &[u8], parameter: &[u8]) -> Result<bool, OperatorError>;
+}
+
+/// Structured failure raised while evaluating an extension.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct OperatorError(pub String);
+impl fmt::Display for OperatorError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(&self.0)
+    }
+}
+impl Error for OperatorError {}
+
+/// Owned, immutable operator registrations, isolated to one loader/ruleset.
+#[derive(Clone, Default)]
+pub struct OperatorRegistry {
+    operators: BTreeMap<String, Arc<dyn Operator>>,
+}
+impl OperatorRegistry {
+    /// Create an empty registry.
+    pub fn new() -> Self {
+        Self::default()
+    }
+    pub(super) fn get(&self, name: &str) -> Option<Arc<dyn Operator>> {
+        self.operators.get(name).cloned()
+    }
+    /// Register an operator under a SecLang name without the leading `@`.
+    pub fn register<O: Operator + 'static>(
+        &mut self,
+        name: impl Into<String>,
+        operator: O,
+    ) -> Result<(), OperatorRegistrationError> {
+        self.register_arc(name, Arc::new(operator))
+    }
+    /// Register a shared operator implementation.
+    pub fn register_arc(
+        &mut self,
+        name: impl Into<String>,
+        operator: Arc<dyn Operator>,
+    ) -> Result<(), OperatorRegistrationError> {
+        let name = name.into();
+        if name.is_empty()
+            || name.starts_with('@')
+            || !name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_')
+        {
+            return Err(OperatorRegistrationError::InvalidName(name));
+        }
+        if self.operators.contains_key(&name) {
+            return Err(OperatorRegistrationError::Duplicate(name));
+        }
+        self.operators.insert(name, operator);
+        Ok(())
+    }
+}
+
+/// Invalid or duplicate operator registration.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum OperatorRegistrationError {
+    InvalidName(String),
+    Duplicate(String),
+}
+impl fmt::Display for OperatorRegistrationError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::InvalidName(n) => write!(f, "invalid operator name: {n}"),
+            Self::Duplicate(n) => write!(f, "operator already registered: {n}"),
+        }
+    }
+}
+impl Error for OperatorRegistrationError {}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[derive(Debug)]
+    struct Always;
+    impl Operator for Always {
+        fn evaluate(&self, _: &[u8], _: &[u8]) -> Result<bool, OperatorError> {
+            Ok(true)
+        }
+    }
+    #[test]
+    fn registration_validates_and_is_per_registry() {
+        let mut a = OperatorRegistry::new();
+        a.register("fruit", Always).unwrap();
+        assert!(matches!(
+            a.register("fruit", Always),
+            Err(OperatorRegistrationError::Duplicate(_))
+        ));
+        assert!(matches!(
+            a.register("@bad", Always),
+            Err(OperatorRegistrationError::InvalidName(_))
+        ));
+    }
+}
+
+#[cfg(test)]
+mod compiler_lookup_tests {
+    use super::*;
+    #[test]
+    fn configured_loader_executes_registered_operator_and_unregistered_loader_rejects_it() {
+        #[derive(Debug)]
+        struct Equals;
+        impl Operator for Equals {
+            fn evaluate(&self, value: &[u8], parameter: &[u8]) -> Result<bool, OperatorError> {
+                Ok(value == parameter)
+            }
+        }
+        let mut registry = OperatorRegistry::new();
+        registry.register("fruit", Equals).unwrap();
+        let rules = crate::Engine
+            .load_with_operators(
+                "SecRuleEngine On\nSecRule REQUEST_METHOD \"@fruit GET\" \"id:9,phase:1,deny,status:403\"",
+                &registry,
+            )
+            .unwrap();
+        let mut tx = rules.transaction(crate::Request::new("GET"));
+        assert_eq!(
+            tx.process_request_headers().unwrap(),
+            crate::Outcome::Deny {
+                status: 403,
+                rule_id: 9
+            }
+        );
+        let error = crate::Engine
+            .load("SecRuleEngine On\nSecRule REQUEST_METHOD \"@fruit\" \"id:9,phase:1,pass\"")
+            .unwrap_err();
+        assert!(error.to_string().contains("unsupported operator"));
+    }
+
+    #[test]
+    fn custom_operator_nonmatch_and_runtime_error_are_observable() {
+        #[derive(Debug)]
+        struct Fail;
+        impl Operator for Fail {
+            fn evaluate(&self, _: &[u8], _: &[u8]) -> Result<bool, OperatorError> {
+                Err(OperatorError("fruit failure".into()))
+            }
+        }
+        let mut registry = OperatorRegistry::new();
+        #[derive(Debug)]
+        struct Equals;
+        impl Operator for Equals {
+            fn evaluate(&self, value: &[u8], parameter: &[u8]) -> Result<bool, OperatorError> {
+                Ok(value == parameter)
+            }
+        }
+        registry.register("fruit", Equals).unwrap();
+        let source = "SecRuleEngine On\nSecRule REQUEST_METHOD \"@fruit POST\" \"id:9,phase:1,deny,status:418\"";
+        let rules = crate::Engine
+            .load_with_operators(source, &registry)
+            .unwrap();
+        let mut yes = rules.transaction(crate::Request::new("POST"));
+        assert_eq!(
+            yes.process_request_headers().unwrap(),
+            crate::Outcome::Deny {
+                status: 418,
+                rule_id: 9
+            }
+        );
+        let mut no = rules.transaction(crate::Request::new("GET"));
+        assert_eq!(
+            no.process_request_headers().unwrap(),
+            crate::Outcome::Continue
+        );
+
+        registry.register("fail", Fail).unwrap();
+        let rules = crate::Engine
+            .load_with_operators(
+                "SecRuleEngine On\nSecRule REQUEST_METHOD \"@fail\" \"id:10,phase:1,pass\"",
+                &registry,
+            )
+            .unwrap();
+        let mut tx = rules.transaction(crate::Request::new("GET"));
+        assert!(matches!(
+            tx.process_request_headers(),
+            Err(crate::TransactionError::Operator(_))
+        ));
+    }
+
+    #[test]
+    fn header_values_borrow_scoped_data_and_operator_registries_are_isolated() {
+        #[derive(Debug)]
+        struct Equals;
+        impl Operator for Equals {
+            fn evaluate(&self, value: &[u8], parameter: &[u8]) -> Result<bool, OperatorError> {
+                Ok(value == parameter)
+            }
+        }
+        let mut registry = OperatorRegistry::new();
+        registry.register("fruit", Equals).unwrap();
+        let source = r#"SecRuleEngine On
+SecRule REQUEST_HEADERS:X "@fruit ripe" "id:21,phase:1,deny,status:419""#;
+        let rules = crate::Engine
+            .load_with_operators(source, &registry)
+            .unwrap();
+        let headers = [
+            crate::Header {
+                name: b"X",
+                value: b"green",
+            },
+            crate::Header {
+                name: b"X",
+                value: b"ripe",
+            },
+        ];
+        std::thread::scope(|scope| {
+            scope
+                .spawn(|| {
+                    let mut tx =
+                        rules.transaction(crate::Request::new("GET").with_headers(&headers));
+                    assert_eq!(
+                        tx.process_request_headers().unwrap(),
+                        crate::Outcome::Deny {
+                            status: 419,
+                            rule_id: 21
+                        }
+                    );
+                })
+                .join()
+                .unwrap();
+        });
+
+        // Loading the same spelling without this registry fails; another configured
+        // ruleset can independently bind that spelling to different behavior.
+        assert!(crate::Engine.load(source).is_err());
+        #[derive(Debug)]
+        struct Never;
+        impl Operator for Never {
+            fn evaluate(&self, _: &[u8], _: &[u8]) -> Result<bool, OperatorError> {
+                Ok(false)
+            }
+        }
+        let mut other = OperatorRegistry::new();
+        other.register("fruit", Never).unwrap();
+        let other_rules = crate::Engine.load_with_operators(source, &other).unwrap();
+        let first = rules.clone();
+        let second = other_rules.clone();
+        std::thread::scope(|scope| {
+            scope.spawn(|| {
+                for _ in 0..16 {
+                    let mut tx =
+                        first.transaction(crate::Request::new("GET").with_headers(&headers));
+                    assert!(matches!(
+                        tx.process_request_headers().unwrap(),
+                        crate::Outcome::Deny { rule_id: 21, .. }
+                    ));
+                }
+            });
+            scope.spawn(|| {
+                for _ in 0..16 {
+                    let mut tx =
+                        second.transaction(crate::Request::new("GET").with_headers(&headers));
+                    assert_eq!(
+                        tx.process_request_headers().unwrap(),
+                        crate::Outcome::Continue
+                    );
+                }
+            });
+        });
+    }
+
+    #[test]
+    fn custom_operator_preserves_chain_and_multi_match_behavior() {
+        #[derive(Debug)]
+        struct Equals;
+        impl Operator for Equals {
+            fn evaluate(&self, value: &[u8], parameter: &[u8]) -> Result<bool, OperatorError> {
+                Ok(value == parameter)
+            }
+        }
+        let mut registry = OperatorRegistry::new();
+        registry.register("fruit", Equals).unwrap();
+        let rules = crate::Engine.load_with_operators(
+            concat!(
+                "SecRuleEngine On\n",
+                "SecRule REQUEST_HEADERS:X \"@fruit ripe\" \"id:31,phase:1,deny,status:420,multiMatch,t:lowercase,chain\"\n",
+                "SecRule REQUEST_METHOD \"@streq POST\" \"msg:matched\"\n",
+            ),
+            &registry,
+        ).unwrap();
+        let matching_headers = [
+            crate::Header {
+                name: b"X",
+                value: b"green",
+            },
+            crate::Header {
+                name: b"X",
+                value: b"RIPE",
+            },
+        ];
+        let mut matching =
+            rules.transaction(crate::Request::new("POST").with_headers(&matching_headers));
+        assert_eq!(
+            matching.process_request_headers().unwrap(),
+            crate::Outcome::Deny {
+                status: 420,
+                rule_id: 31,
+            }
+        );
+
+        let nonmatching_headers = [crate::Header {
+            name: b"X",
+            value: b"green",
+        }];
+        let mut nonmatching =
+            rules.transaction(crate::Request::new("POST").with_headers(&nonmatching_headers));
+        assert_eq!(
+            nonmatching.process_request_headers().unwrap(),
+            crate::Outcome::Continue
+        );
+    }
+}
