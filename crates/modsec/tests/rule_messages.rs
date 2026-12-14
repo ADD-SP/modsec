@@ -372,7 +372,10 @@ fn force_request_body_variable_ctl_loads_for_secaction_and_secrule() {
             let source = format!(
                 "SecRuleEngine On\n{directive} \"id:9442,phase:1,pass,ctl:forceRequestBodyVariable={value}\"\n"
             );
-            assert!(Engine.load(&source).is_err(), "accepted {value:?} via {directive}");
+            assert!(
+                Engine.load(&source).is_err(),
+                "accepted {value:?} via {directive}"
+            );
         }
     }
 }

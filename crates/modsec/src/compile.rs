@@ -922,7 +922,10 @@ pub(super) fn compile(
                         } else if control.split_once('=').is_some_and(|(name, _)| {
                             name.eq_ignore_ascii_case("forceRequestBodyVariable")
                         }) {
-                            return Err(LoadError::new(line, "invalid forceRequestBodyVariable value"));
+                            return Err(LoadError::new(
+                                line,
+                                "invalid forceRequestBodyVariable value",
+                            ));
                         } else {
                             return Err(LoadError::new(
                                 line,
