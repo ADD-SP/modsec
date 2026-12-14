@@ -185,7 +185,7 @@ fn bytes(v: &Value) -> Value {
 }
 fn decode_base64(value: &Value, field: &str) -> Result<Option<Vec<u8>>, String> {
     match value {
-        Value::Null => Ok(None),
+        Value::Null => Err(format!("{field} must be a base64 string, not null")),
         // Go's encoding/base64 decoder ignores CR and LF, but not other
         // whitespace. Match that behavior without altering decoded octets.
         Value::String(s) => base64::engine::general_purpose::STANDARD
@@ -312,7 +312,7 @@ fn parse_case(doc: &Value, path: &str, test: &Value) -> Value {
         } else if let Some(encoded_data) = input.get("encoded_data") {
             match decode_base64(encoded_data, "encoded_data") {
                 Ok(Some(decoded)) => (json!([decoded]), None),
-                Ok(None) => (json!([]), None),
+                Ok(None) => unreachable!("decode_base64 returns Some for every string"),
                 Err(error) => (json!([]), Some(error)),
             }
         } else {
@@ -1288,6 +1288,28 @@ mod tests {
                 .unwrap()
                 .contains("invalid encoded_data base64")
         );
+        for invalid_input in [
+            json!({"encoded_data": null}),
+            json!({"encoded_data": 7}),
+            json!({"encoded_data": {"value": "AQ=="}}),
+            json!({"encoded_data": ["AQ=="]}),
+            json!({"encoded_data": "%%%"}),
+        ] {
+            let malformed = json!({"stages":[{"input":invalid_input,"output":{}}]});
+            let projected = parse_case(&json!({}), "body.yaml", &malformed);
+            assert_eq!(projected["transactions"].as_array().unwrap().len(), 1);
+            assert_eq!(projected["transactions"][0]["request_body"], json!([]));
+            assert_eq!(projected["assertions"][0]["projection_status"], "pending");
+            assert!(!projected["assertions"][0]["projection_reason"].is_null());
+        }
+        let empty = json!({"stages":[{"input":{"encoded_data":""},"output":{}}]});
+        let empty = parse_case(&json!({}), "body.yaml", &empty);
+        assert_eq!(empty["transactions"][0]["request_body"], json!([[ ] ]));
+        assert_eq!(empty["assertions"][0]["projection_status"], "representable");
+        let conflict = json!({"stages":[{"input":{"data":"plain","encoded_data":"AQ=="},"output":{}}]});
+        let conflict = parse_case(&json!({}), "body.yaml", &conflict);
+        assert_eq!(conflict["transactions"][0]["request_body"], json!([[112,108,97,105,110]]));
+        assert_eq!(conflict["assertions"][0]["projection_status"], "representable");
     }
     #[test]
     fn encoded_request_base64_accepts_go_compatible_crlf_wrapping() {
