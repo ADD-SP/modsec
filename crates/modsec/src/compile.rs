@@ -143,6 +143,7 @@ pub(super) fn compile(
                 let (mut id, mut status, mut phase, mut deny, mut pass) =
                     (None, None, None, false, false);
                 let (mut log, mut message, mut logdata) = (true, None, None);
+                let mut explicit_log = false;
                 let mut compiled_actions = Vec::new();
                 for entry in parsed {
                     let action = entry.name;
@@ -171,8 +172,10 @@ pub(super) fn compile(
                         pass = true;
                     } else if action == "log" {
                         log = true;
+                        explicit_log = true;
                     } else if action == "nolog" {
                         log = false;
+                        explicit_log = true;
                     } else if action == "msg" {
                         message = value.map(str::to_owned);
                     } else if action == "logdata" {
@@ -219,6 +222,11 @@ pub(super) fn compile(
                 let status = inherited
                     .as_ref()
                     .map_or(status.unwrap_or(403), |d| d.status);
+                if let Some(default) = inherited.as_ref()
+                    && !explicit_log
+                {
+                    log = default.log;
+                }
                 if !(100..=599).contains(&status) {
                     return Err(LoadError::new(line, "status must be between 100 and 599"));
                 }
@@ -246,9 +254,7 @@ pub(super) fn compile(
                         negated,
                     }
                 };
-                if inherited.is_some() && effective_deny {
-                    compiled_actions.push(RuleAction::Deny { status });
-                } else if inherited.is_none() && deny {
+                if effective_deny {
                     compiled_actions.push(RuleAction::Deny { status });
                 } else if inherited.is_none() && pass && compiled_actions.is_empty() {
                     compiled_actions.push(RuleAction::Pass);

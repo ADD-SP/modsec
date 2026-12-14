@@ -75,3 +75,23 @@ fn engine_compiles_phase_one_default_and_rule_overrides() {
         }
     );
 }
+
+#[test]
+fn default_logging_is_inherited_and_explicit_rule_action_overrides_it() {
+    use modsec::{Engine, Request};
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecDefaultAction \"phase:1,pass,nolog\"\n",
+            "SecRule REQUEST_METHOD \"@streq GET\" \"id:7011,msg:'hidden'\"\n",
+            "SecRule REQUEST_METHOD \"@streq POST\" \"id:7012,log,msg:'visible'\"\n",
+        ))
+        .unwrap();
+    let mut get = rules.transaction(Request::new("GET"));
+    get.process_request_headers().unwrap();
+    assert!(get.messages().is_empty());
+    let mut post = rules.transaction(Request::new("POST"));
+    post.process_request_headers().unwrap();
+    assert_eq!(post.messages().len(), 1);
+    assert_eq!(post.messages()[0].message.as_deref(), Some("visible"));
+}
