@@ -304,13 +304,16 @@ fn main() {
                         "write_error" | "read_error" | "child_died" | "protocol_error" | "timeout"
                     ) {
                         executor.stop();
-                        executor = match ReferenceExecutor::spawn(executable) {
-                            Ok(next) => next,
+                        match ReferenceExecutor::spawn(executable) {
+                            Ok(next) => executor = next,
                             Err(error) => {
                                 eprintln!("reference unit: restart failed: {error}");
-                                break;
+                                // Keep consuming input: each remaining row must
+                                // receive its own transport-failure ledger entry.
+                                // The next exchange detects the unavailable child
+                                // and retries without discarding later cases.
                             }
-                        };
+                        }
                     }
                 }
             }
