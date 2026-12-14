@@ -45,12 +45,27 @@ fn malformed_rule_reports_line() {
 #[test]
 fn regex_rules_compile_and_match_substrings() {
     let rules = Engine.load("SecRuleEngine On\nSecRule REQUEST_METHOD \"@rx ^(POST|PUT)\" \"id:2001,phase:1,deny,status:451\"").unwrap();
-    assert_eq!(rules.transaction(Request::new("POST")).process_request_headers(), Outcome::Deny { status: 451, rule_id: 2001 });
-    assert_eq!(rules.transaction(Request::new("GET")).process_request_headers(), Outcome::Continue);
+    assert_eq!(
+        rules
+            .transaction(Request::new("POST"))
+            .process_request_headers(),
+        Outcome::Deny {
+            status: 451,
+            rule_id: 2001
+        }
+    );
+    assert_eq!(
+        rules
+            .transaction(Request::new("GET"))
+            .process_request_headers(),
+        Outcome::Continue
+    );
 }
 
 #[test]
 fn invalid_regex_is_a_load_error() {
-    let error = Engine.load("SecRuleEngine On\nSecRule REQUEST_METHOD \"@rx (\" \"id:2002,phase:1,deny\"").unwrap_err();
+    let error = Engine
+        .load("SecRuleEngine On\nSecRule REQUEST_METHOD \"@rx (\" \"id:2002,phase:1,deny\"")
+        .unwrap_err();
     assert_eq!(error.line(), 2);
 }
