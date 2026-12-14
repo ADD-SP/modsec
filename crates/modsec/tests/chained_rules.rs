@@ -130,11 +130,20 @@ fn starter_setvar_precedes_terminal_setvar_only_after_full_match() {
     )).unwrap();
 
     let mut partial = rules.transaction(Request::new("POST"));
-    assert_eq!(partial.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(
+        partial.process_request_headers().unwrap(),
+        Outcome::Continue
+    );
     assert_eq!(partial.tx_get("order").unwrap(), None);
 
     let mut complete = rules.transaction(Request::new("POST"));
     complete.tx_set("READY", b"yes").unwrap();
-    assert_eq!(complete.process_request_headers().unwrap(), Outcome::Continue);
-    assert_eq!(complete.tx_get("order").unwrap(), Some(b"starter-terminal".as_slice()));
+    assert_eq!(
+        complete.process_request_headers().unwrap(),
+        Outcome::Continue
+    );
+    assert_eq!(
+        complete.tx_get("order").unwrap(),
+        Some(b"starter-terminal".as_slice())
+    );
 }
