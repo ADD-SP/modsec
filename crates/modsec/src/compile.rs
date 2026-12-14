@@ -108,6 +108,7 @@ pub(super) fn compile(
                     actions: Vec::new(),
                     id: 0,
                     phase: 1,
+                    transformations: Vec::new(),
                     log: false,
                     message: None,
                     logdata: None,
@@ -214,6 +215,7 @@ pub(super) fn compile(
                     actions: compiled,
                     id,
                     phase,
+                    transformations: Vec::new(),
                     log: false,
                     message: None,
                     logdata: None,
@@ -372,6 +374,7 @@ pub(super) fn compile(
                 let mut audit_logging = None;
                 let (mut tags, mut version, mut severity) = (Vec::new(), None, None);
                 let mut compiled_actions = Vec::new();
+                let mut transformations = Vec::new();
                 for entry in parsed {
                     let action = entry.name;
                     let raw_value = entry.argument;
@@ -438,6 +441,28 @@ pub(super) fn compile(
                         message = value.map(str::to_owned);
                     } else if action == "logdata" {
                         logdata = value.map(str::to_owned);
+                    } else if action == "t" {
+                        match value.unwrap_or("") {
+                            "none" => transformations.clear(),
+                            t => transformations.push(match t {
+                                "lowercase" => crate::Transformation::Lowercase,
+                                "trim" => crate::Transformation::Trim,
+                                "removeWhitespace" => crate::Transformation::RemoveWhitespace,
+                                "removeNulls" => crate::Transformation::RemoveNulls,
+                                "urlDecode" => crate::Transformation::UrlDecode,
+                                "urlDecodeUni" => crate::Transformation::UrlDecodeUni,
+                                "hexEncode" => crate::Transformation::HexEncode,
+                                "sha1" => crate::Transformation::Sha1,
+                                "htmlEntityDecode" => crate::Transformation::HtmlEntityDecode,
+                                "jsDecode" => crate::Transformation::JsDecode,
+                                _ => {
+                                    return Err(LoadError::new(
+                                        line,
+                                        format!("unsupported transformation `{t}`"),
+                                    ));
+                                }
+                            }),
+                        }
                     } else if action == "tag" {
                         let tag = value.filter(|v| !v.is_empty()).ok_or_else(|| {
                             LoadError::new(line, "tag requires a non-empty value")
@@ -466,8 +491,6 @@ pub(super) fn compile(
                                     .map_err(|_| LoadError::new(line, "invalid severity"))?,
                             ),
                         });
-                    } else if action == "t" && value == Some("none") {
-                        // No transformations are compiled; t:none is identity.
                     } else if action.eq_ignore_ascii_case("ctl") {
                         let Some(control) = value else {
                             return Err(LoadError::new(line, "malformed ctl action"));
@@ -621,11 +644,11 @@ pub(super) fn compile(
                                 | "ARGS_POST"
                         ) && !matches!(
                             operator,
-                            MethodOperator::String(StringOperator::Streq)
+                            MethodOperator::String(_)
                                 | MethodOperator::IpMatch(_)
-                                | MethodOperator::Regex { .. }
                                 | MethodOperator::UnconditionalMatch
                                 | MethodOperator::Phrase(_)
+                                | MethodOperator::Regex { .. }
                         ) {
                             return Err(LoadError::new(
                                 line,
@@ -718,6 +741,7 @@ pub(super) fn compile(
                     },
                     id,
                     phase,
+                    transformations,
                     log: inherited.as_ref().map_or(log, |d| d.log),
                     message,
                     logdata,
