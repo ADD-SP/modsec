@@ -51,3 +51,9 @@ host intervention calls on the reference side and `take_intervention` on the
 candidate side before audit rendering. The two disruptive cases currently
 report differences, while clean cases compare equal semantically; all verdicts
 remain explicitly incomplete and are not formal compatibility results.
+
+### Redirect status projection / 重定向状态投影
+
+The reference's live redirect observation contains `status: 302` on its host intervention. The Rust candidate adapter serializes its typed `Intervention::Redirect(url)` as `{type, url}`; it does not currently expose `TransactionState::STATUS` in that intervention observation. The transaction's top-level `status` is the supplied HTTP response status, not evidence of the rule's redirect status. The comparator therefore retains raw status separately and compares redirect status only when explicitly present on the intervention; absent and null are distinct from a known 302. This is an observability gap, not an inferred match.
+
+参考端的实际重定向观测在宿主干预中包含 `status: 302`。Rust 候选适配器将其类型化的 `Intervention::Redirect(url)` 序列化为 `{type, url}`；当前未在该干预观测中暴露 `TransactionState::STATUS`。事务顶层的 `status` 是输入的 HTTP 响应状态，不能证明规则重定向状态。比较器因此单独保留原始状态，仅当干预对象明确提供状态时才比较重定向状态；缺失或 null 均不等同于已知的 302。这是可观测性缺口，不得推断为匹配。

@@ -405,8 +405,11 @@ fn comparable_view(value: &Value) -> Value {
                 // The C API reports redirects as a disruptive intervention
                 // with a URL; the candidate uses a typed `redirect` variant.
                 // Do not collapse this host-visible effect into a deny.
+                // Only the status carried by the actual Rust intervention
+                // state is evidence of redirect status. The response status
+                // (`tx.status`) is independent and must never be substituted.
                 let mut projected = json!({"kind":"redirect","url":raw_intervention.get("url"),
-                    "status":raw_intervention.get("status").or_else(|| tx.get("status"))});
+                    "status":raw_intervention.get("status")});
                 // A typed candidate intervention is inherently disruptive;
                 // the reference host schema spells that fact explicitly.
                 if raw_intervention.get("type").and_then(Value::as_str) == Some("redirect") {
@@ -1204,7 +1207,9 @@ mod tests {
             "phases":[{"result":"ok"}],"logs":[],"status":302,
             "intervention":{"type":"redirect","url":"/login"}
         }]});
-        assert!(!differs(&candidate, &reference));
+        // A response status does not attest to the Rust intervention's
+        // STATE.STATUS; absent intervention status remains unknown.
+        assert!(differs(&candidate, &reference));
         let wrong_target = json!({"load":"accept","reason":"","transactions":[{
             "phases":[{"result":"ok"}],"logs":[],"intervention":{"type":"redirect","url":"/elsewhere"}
         }]});
@@ -1217,6 +1222,12 @@ mod tests {
             differs(&candidate_wrong_status, &reference),
             "redirect status is host-visible and must remain compared"
         );
+        let mut null_state_status = candidate.clone();
+        null_state_status["transactions"][0]["intervention"]["status"] = Value::Null;
+        assert!(differs(&null_state_status, &reference));
+        let mut actual_state_status = candidate.clone();
+        actual_state_status["transactions"][0]["intervention"]["status"] = json!(302);
+        assert!(!differs(&actual_state_status, &reference));
     }
 
     #[test]
