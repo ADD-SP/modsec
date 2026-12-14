@@ -84,6 +84,11 @@ pub fn source_alternative(ordinal: usize) -> Option<(&'static str, &'static str)
     official::SOURCE_ALTERNATIVES.get(ordinal).copied()
 }
 
+/// Number of alternatives in the pinned source grammar.
+pub fn source_alternative_count() -> usize {
+    official::SOURCE_ALTERNATIVES.len()
+}
+
 /// Select a stable source alternative in a seed-rotated complete cycle.
 /// Every block of 459 source ordinals visits the whole extracted inventory;
 /// the seed changes the starting point without introducing random omissions.

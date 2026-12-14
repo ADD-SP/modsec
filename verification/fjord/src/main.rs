@@ -153,6 +153,57 @@ fn recursive_parent(index: u64, id: u64) -> String {
     }
     node.render()
 }
+
+/// Compose a source-traced official SecRule chain whose head owns rule-level
+/// metadata/actions and whose child uses only chain-legal transformations.
+fn official_chain(index: u64, id: u64) -> Option<grammar::DerivationNode> {
+    let find = |prod: &str, token: &str| {
+        (0..grammar::source_alternative_count()).find(|&n| {
+            grammar::source_alternative(n).is_some_and(|(p, rhs)| p == prod && rhs.contains(token))
+                && grammar::classify_alternative(n)
+                    == Some(grammar::AlternativeClass::ConcreteWitness)
+        })
+    };
+    let head_alt = find("expression", "DIRECTIVE")?;
+    let action_alt = find("act", "ACTION_PASS")?;
+    let child_alt = find("variables_may_be_quoted", "var")?;
+    let child_var_alt = (0..grammar::source_alternative_count()).find(|&n| {
+        grammar::source_alternative(n).is_some_and(|(p, _)| p == "var")
+            && grammar::classify_alternative(n) == Some(grammar::AlternativeClass::ConcreteWitness)
+    })?;
+    let negative = !index.is_multiple_of(2);
+    let op = if negative {
+        "@streq POST"
+    } else {
+        "@streq GET"
+    };
+    let head = format!("SecRule REQUEST_METHOD \"@streq GET\" \"id:{id},phase:1,chain,pass,log\"");
+    let child = format!("SecRule REQUEST_URI \"{op}\" \"t:none\"");
+    Some(grammar::DerivationNode {
+        production: "expression",
+        alternative: head_alt,
+        emitted: format!("{head}\n {child}"),
+        children: vec![
+            grammar::DerivationNode {
+                production: "act",
+                alternative: action_alt,
+                emitted: "pass,log".into(),
+                children: vec![],
+            },
+            grammar::DerivationNode {
+                production: "variables_may_be_quoted",
+                alternative: child_alt,
+                emitted: child,
+                children: vec![grammar::DerivationNode {
+                    production: "var",
+                    alternative: child_var_alt,
+                    emitted: "REQUEST_URI".into(),
+                    children: vec![],
+                }],
+            },
+        ],
+    })
+}
 fn mutate_parent(parent: &str, category: u64) -> String {
     match category % 16 {
         0 => parent.replace("@streq GET", "@streq POST"),
@@ -366,6 +417,12 @@ fn generation(seed: u64, mode: &str, i: u64) -> Generated {
         }
         "grammar" if i % 32 == 2 => {
             format!("SecRule ARGS|!ARGS:password \"@streq GET\" \"id:{id},phase:1,pass,log\"")
+        }
+        "grammar" if i % 5 == 3 => {
+            let node = official_chain(i, id).expect("pinned SecRule chain alternatives exist");
+            let emitted = node.emitted.clone();
+            derivation = Some(node);
+            emitted
         }
         "grammar" => match i % 5 {
             0 => recursive_parent(i.wrapping_add(r.next()), id),
@@ -712,6 +769,19 @@ mod tests {
         let node = grammar::derive_composed(8, 1_000_008, 3).unwrap();
         assert_eq!(trace_node_json(&node), trace_node_json(&node));
         assert!(trace_node_json(&node).contains("\"alternative\""));
+    }
+    #[test]
+    fn official_chain_trace_links_head_actions_child_and_negative_variation() {
+        let positive = official_chain(0, 930001).unwrap();
+        let negative = official_chain(1, 930001).unwrap();
+        assert_ne!(positive.emitted, negative.emitted);
+        assert_eq!(positive.children[0].production, "act");
+        assert_eq!(positive.children[1].production, "variables_may_be_quoted");
+        for node in [&positive, &negative] {
+            assert!(node.emitted.contains("id:930001,phase:1,chain,pass,log"));
+            assert!(node.emitted.contains("\n SecRule REQUEST_URI"));
+            assert!(!node.emitted.lines().nth(1).unwrap().contains("id:"));
+        }
     }
     #[test]
     fn generated_derivation_is_a_path_into_the_same_rendered_case() {
