@@ -141,15 +141,14 @@ fn normalize(v: &Value) -> Value {
     for key in ["accepted", "transactions", "error"] {
         if let Some(value) = v.get(key) {
             let mut value = value.clone();
-            if key == "transactions" {
-                if let Some(txs) = value.as_array_mut() {
-                    for tx in txs {
-                        if let Some(logs) = tx.get("logs").and_then(Value::as_array).cloned() {
-                            // Keep the exact source observations alongside the semantic view.
-                            tx["raw_logs"] = Value::Array(logs.clone());
-                            tx["logs"] =
-                                Value::Array(logs.iter().map(normalize_rule_log).collect());
-                        }
+            if key == "transactions"
+                && let Some(txs) = value.as_array_mut()
+            {
+                for tx in txs {
+                    if let Some(logs) = tx.get("logs").and_then(Value::as_array).cloned() {
+                        // Keep the exact source observations alongside the semantic view.
+                        tx["raw_logs"] = Value::Array(logs.clone());
+                        tx["logs"] = Value::Array(logs.iter().map(normalize_rule_log).collect());
                     }
                 }
             }
@@ -187,14 +186,13 @@ fn normalize_rule_log(value: &Value) -> Value {
         };
         let end = start + end_rel;
         let item = &line[start..end];
-        if let Some((key, raw)) = item.trim().split_once(' ') {
-            if let Some(raw) = raw
+        if let Some((key, raw)) = item.trim().split_once(' ')
+            && let Some(raw) = raw
                 .trim()
                 .strip_prefix('"')
                 .and_then(|s| s.strip_suffix('"'))
-            {
-                fields.entry(key.to_owned()).or_insert_with(|| json!(raw));
-            }
+        {
+            fields.entry(key.to_owned()).or_insert_with(|| json!(raw));
         }
         i = end + 1;
     }
@@ -264,7 +262,12 @@ fn category(a: &Value, r: &Value) -> Vec<String> {
 /// Stable semantic identity for reduction: the JSON location is only one part
 /// of the key; phase and rule/action/variable context prevent substitution by
 /// an unrelated difference at the same location.
-fn discrepancy_fingerprint(input: &Value, paths: &[String], actual: &Value, reference: &Value) -> Vec<String> {
+fn discrepancy_fingerprint(
+    input: &Value,
+    paths: &[String],
+    actual: &Value,
+    reference: &Value,
+) -> Vec<String> {
     // Bind each path to its actual observations and source transaction, rather
     // than guessing a rule from the first SecRule in the file. This prevents
     // delta debugging from substituting an unrelated transaction at the same
@@ -274,13 +277,31 @@ fn discrepancy_fingerprint(input: &Value, paths: &[String], actual: &Value, refe
         let parts: Vec<_> = path.trim_start_matches('/').split('/').collect();
         let tx_index = if parts.first() == Some(&"transactions") {
             parts.get(1).and_then(|s| s.parse::<usize>().ok())
-        } else { None };
+        } else {
+            None
+        };
         let source = tx_index.and_then(|i| input["transactions"].get(i));
         let a = lookup_pointer(actual, path);
         let r = lookup_pointer(reference, path);
-        identities.push(format!("{path}|source:{}|actual:{}|reference:{}", source.map_or("null".into(), Value::to_string), a.map_or("null".into(), Value::to_string), r.map_or("null".into(), Value::to_string)));
+        let location = if tx_index.is_some() && parts.len() >= 3 {
+            // Transaction array positions are unstable under deletion. Replace
+            // the ordinal with the complete source transaction identity, while
+            // retaining the field suffix and observed values.
+            format!(
+                "/transactions/@source:{}",
+                source.map_or("null".into(), Value::to_string)
+            ) + &format!("/{}", parts[2..].join("/"))
+        } else {
+            path.to_owned()
+        };
+        identities.push(format!(
+            "{location}|actual:{}|reference:{}",
+            a.map_or("null".into(), Value::to_string),
+            r.map_or("null".into(), Value::to_string)
+        ));
     }
-    identities.sort(); identities
+    identities.sort();
+    identities
 }
 
 fn lookup_pointer<'a>(value: &'a Value, path: &str) -> Option<&'a Value> {
@@ -693,13 +714,26 @@ mod tests {
         let path = std::env::temp_dir().join(format!("opal-partial-{}", std::process::id()));
         std::fs::write(&path, "#!/bin/sh\nprintf '{partial'\nsleep 10\n").unwrap();
         let mut permissions = std::fs::metadata(&path).unwrap().permissions();
-        #[cfg(unix)] { use std::os::unix::fs::PermissionsExt; permissions.set_mode(0o700); }
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            permissions.set_mode(0o700);
+        }
         std::fs::set_permissions(&path, permissions).unwrap();
         let mut worker = Worker::start(path.to_str().unwrap()).unwrap();
         let first_pid = worker.child.id();
-        let error = worker.request_recovering(&json!({}), Duration::from_millis(30)).unwrap_err();
-        assert!(error.contains("stdout response deadline exceeded"), "{error}");
-        assert_ne!(worker.child.id(), first_pid, "timed-out worker was not replaced");
+        let error = worker
+            .request_recovering(&json!({}), Duration::from_millis(30))
+            .unwrap_err();
+        assert!(
+            error.contains("stdout response deadline exceeded"),
+            "{error}"
+        );
+        assert_ne!(
+            worker.child.id(),
+            first_pid,
+            "timed-out worker was not replaced"
+        );
         drop(worker);
         std::fs::remove_file(path).unwrap();
     }
@@ -883,7 +917,10 @@ mod tests {
             discrepancy_fingerprint(&original, &paths, &a, &r),
             discrepancy_fingerprint(&unrelated, &paths, &a, &r)
         );
-        assert_ne!(discrepancy_fingerprint(&original, &paths, &a, &r), discrepancy_fingerprint(&original, &paths, &a, &changed_r));
+        assert_ne!(
+            discrepancy_fingerprint(&original, &paths, &a, &r),
+            discrepancy_fingerprint(&original, &paths, &a, &changed_r)
+        );
     }
 
     #[test]
