@@ -1,0 +1,27 @@
+# 请求体策略：实现与验证
+
+本文档是 PR #137 中请求体策略支持的规范性、当前说明，并取代 PR 描述中任何过时陈述。
+
+事务借用并保留请求字节，并公开计算后的请求体决策，包括原始及检查字节数、访问状态、超限、入站数据错误和拒绝状态。`ProcessPartial` 仅将允许范围内的借用前缀传入 phase-two 求值；事务访问器仍可读取原始请求体。禁用请求体访问时不检查字节，但引擎 On 仍执行超限 Reject：原版 v3.0.17 公共 API 证据确认 Access Off + Engine On + Reject 会产生 403 干预。零限额表示不限制；请求体恰好等于限额时不算超限。DetectionOnly 配合 Reject 会记录入站数据错误，但不会拒绝宿主请求。引擎 On 时，Reject 通过 `Outcome::RequestBodyRejected { status: 403 }` 对宿主可见。
+
+集成测试通过实际配置加载并处理事务，覆盖访问 Off（超限时仍拒绝且检查视图为空）、DetectionOnly 加 Reject、零限额及等于/超过限额边界、partial 与 reject 结果，以及无效访问/限额/动作设置。以下检查曾在提交 `80b034866a2a706a9e6e8a3d4ea5ea8b2164b5ae` 上通过；本次修复的重测结果见 PR 更新：
+
+```text
+cargo test --workspace --locked
+cargo clippy --workspace --all-targets --locked -- -D warnings
+cargo +nightly fmt --all -- --check
+```
+
+针对未修改的 ModSecurity v3.0.17 公共 API，以无害合成纯文本进行探测：限额 3 时，长度 2 和 3 的请求体 append/process 成功；Reject 模式下长度 4 产生 403 干预。未裁剪或修改的推荐配置 `/opt/modsecurity-3.0.17/modsecurity.conf-recommended`（11,379 字节）尝试加载后，在第 46 行因不支持的指令而失败。因此无法进行加载前后测量；未发送实时请求。
+
+phase-two 规则现在可以将标量 `REQUEST_BODY` 作为目标：限额 6 且采用 `ProcessPartial` 时，前缀中包含 `needle` 会触发规则；若该字节串仅出现在前六字节之后则不会匹配。因此无需增加 URLENCODED 解析，也能观察前缀可见性。URLENCODED 参数解析、multipart/文件限额、处理器、事务控制和 force-body 明确不在范围内。没有新增依赖或 unsafe 代码。
+
+## `SecRequestBodyNoFilesLimit`（当前范围）
+
+该指令解析为非负字节数（零表示关闭此附加上限）。事务会将其应用于普通/默认正文和 `application/x-www-form-urlencoded`；有效检查/拒绝边界为两个非零值中的较小值。仅严格大于上限才算超限，等于上限可通过。请求正文动作和引擎模式沿用 `SecRequestBodyLimit` 的既有处理。本范围不把其他显式 Content-Type 当作已支持的非文件处理器：JSON、XML、多部分及文件处理均未实现。
+
+原生 v3.0.17 源码（`src/transaction.cc` 请求正文阶段）对 URLENCODED、JSON、XML 使用缓冲正文总字节数检查该上限；多部分则使用单独计算的非文件字节数。因此原生实现不会在普通/默认正文路径应用该指令，Rust 当前范围对普通文本有意不同；多部分原生计算也未建模。原生比较使用严格 `>`，并设置 `REQBODY_ERROR`/`INBOUND_DATA_ERROR`；超限时跳过 URLENCODED/JSON/XML 解析。本引擎切片通过既有公开 API 暴露正文决策/错误及宿主拒绝，不实现原生变量或日志消息。未发送任何实时流量。
+
+将未经修改的上游推荐配置（SHA-256：`3c48278f2746593bb98ba342cc0c9eeb0ee447829c1f74bad8756770afd8533a`）直接交给 `Engine::load_file`。本次指令支持前首次拒绝第 46 行（`SecRequestBodyNoFilesLimit`）；支持后首个拒绝推进到第 58 行（`invalid or unsupported directive syntax`）。原生 `modsec-rules-check` 接受同一文件并报告加载 7 条规则。此记录只表示进展，不代表完整推荐配置兼容。
+
+原生 `modsec-rules-check` 配置阶段探测：在 Engine On、请求正文上限 1,048,576 时，`SecRequestBodyNoFilesLimit` 取 `0`、`1`、`131072`、`999999999` 均成功加载（规则数为零）；`Off`、`-1`、`nope` 均配置加载失败。这仅验证配置加载，不是原生事务/正文阶段对照。Rust 加载测试拒绝负数和非数字；`Off` 不作为数值接受。

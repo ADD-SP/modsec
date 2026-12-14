@@ -1,0 +1,4 @@
+SecRuleEngine On
+SecAction "id:900032,phase:1,initcol:ip=192.0.2.32,setvar:IP.count=old,pass,nolog"
+SecRule REQUEST_METHOD "@streq POST" "id:900033,phase:1,initcol:ip=192.0.2.33,setvar:IP.count=new,pass,nolog"
+SecRule IP:count "@streq new" "id:900034,phase:1,deny,status:403"

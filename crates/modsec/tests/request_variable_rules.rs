@@ -1,4 +1,4 @@
-use modsec::{Engine, Header, Outcome, Request};
+use modsec::{Argument, Engine, Header, Outcome, Request};
 
 fn run(rule: &str, req: Request<'_>) -> Outcome {
     let source = format!("SecRuleEngine On\n{rule}\n");
@@ -62,6 +62,280 @@ fn missing_key_declines_and_method_remains_supported() {
             rule_id: 2
         }
     );
+}
+
+#[test]
+fn args_combined_size_is_a_numeric_public_rule_variable() {
+    use modsec::Argument;
+    let query = [
+        Argument {
+            name: b"a",
+            value: b"xy",
+        },
+        Argument {
+            name: b"a",
+            value: b"",
+        },
+    ];
+    let form = [Argument {
+        name: b"bc",
+        value: b"z",
+    }];
+    let req = Request::new("POST").with_argument_sources(Some(&query), Some(&form));
+    assert_eq!(
+        run(
+            r#"SecRule ARGS_COMBINED_SIZE "@eq 7" "id:81,phase:1,deny""#,
+            req
+        ),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 81
+        }
+    );
+    let req = Request::new("POST").with_argument_sources(Some(&query), Some(&form));
+    assert_eq!(
+        run(
+            r#"SecRule ARGS_COMBINED_SIZE "@eq 6" "id:82,phase:1,deny""#,
+            req
+        ),
+        Outcome::Continue
+    );
+}
+
+#[test]
+fn args_combined_size_matches_native_v317_uri_probe_with_host_decoded_arguments() {
+    use modsec::Argument;
+
+    // These byte slices model the argument view after host URI decoding; this
+    // test does not parse URI text. Native v3.0.17 directly matched the
+    // corresponding URI inputs against literal sizes 7, 0, and 3.
+    let cases: &[(&[Argument<'_>], Option<u64>)] = &[
+        (
+            &[
+                Argument {
+                    name: b"a",
+                    value: b"xy",
+                },
+                Argument {
+                    name: b"a",
+                    value: b"",
+                },
+                Argument {
+                    name: b"bc",
+                    value: b"z",
+                },
+            ],
+            Some(7),
+        ),
+        (&[], Some(0)),
+        (
+            &[Argument {
+                name: b"a",
+                value: b"xy",
+            }],
+            Some(3),
+        ), // /?a=x%79
+        (
+            &[Argument {
+                name: b"a",
+                value: b"xy",
+            }],
+            Some(3),
+        ), // /?%61=xy
+        (
+            &[Argument {
+                name: b"x",
+                value: b"yz",
+            }],
+            Some(3),
+        ), // /?x=yz
+        (
+            &[
+                Argument {
+                    name: b"a",
+                    value: b"xy",
+                },
+                Argument {
+                    name: b"a",
+                    value: b"",
+                },
+            ],
+            None,
+        ), // /?a=xy&a=: not 7, 0, or 3
+        (
+            &[
+                Argument {
+                    name: b"a",
+                    value: b"xy",
+                },
+                Argument {
+                    name: b"a",
+                    value: b"",
+                },
+                Argument {
+                    name: b"bc",
+                    value: b"z",
+                },
+                Argument {
+                    name: b"extra",
+                    value: b"1",
+                },
+            ],
+            None,
+        ), // additional URI argument: not 7, 0, or 3
+    ];
+    for (index, (arguments, expected_size)) in cases.iter().enumerate() {
+        let request = Request::new("GET").with_arguments(arguments);
+        for (size, rule_id) in [(7, 101), (0, 102), (3, 103)] {
+            let result = run(
+                &format!("SecRule ARGS_COMBINED_SIZE \"@eq {size}\" \"id:{rule_id},phase:1,deny\""),
+                request,
+            );
+            let should_match = expected_size.is_some_and(|expected| expected == size);
+            assert_eq!(
+                result,
+                if should_match {
+                    Outcome::Deny {
+                        status: 403,
+                        rule_id,
+                    }
+                } else {
+                    Outcome::Continue
+                },
+                "case {index}, literal {size}"
+            );
+        }
+    }
+}
+
+#[test]
+fn args_combined_size_empty_absent_and_transactions_are_isolated() {
+    use modsec::Argument;
+
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule ARGS_COMBINED_SIZE \"@eq 0\" \"id:91,phase:1,deny\"\n",
+            "SecRule ARGS_COMBINED_SIZE \"@eq 3\" \"id:92,phase:1,deny\"\n",
+        ))
+        .unwrap();
+    let empty: [Argument<'_>; 0] = [];
+    for req in [
+        Request::new("GET"),
+        Request::new("GET").with_argument_sources(Some(&empty), None),
+        Request::new("GET").with_argument_sources(None, Some(&empty)),
+    ] {
+        assert_eq!(
+            rules.transaction(req).process_request_headers().unwrap(),
+            Outcome::Deny {
+                status: 403,
+                rule_id: 91
+            }
+        );
+    }
+    let populated = [Argument {
+        name: b"x",
+        value: b"yz",
+    }];
+    assert_eq!(
+        rules
+            .transaction(Request::new("GET").with_arguments(&populated))
+            .process_request_headers()
+            .unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 92
+        }
+    );
+    assert_eq!(
+        rules
+            .transaction(Request::new("GET"))
+            .process_request_headers()
+            .unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 91
+        }
+    );
+}
+
+#[test]
+fn args_combined_size_decoded_bytes_and_malformed_target_classification() {
+    use modsec::Argument;
+
+    // The host supplies already-decoded argument bytes. Three UTF-8 bytes for
+    // the name plus three for the value produce a combined size of six.
+    let arguments = [Argument {
+        name: "진".as_bytes(),
+        value: "마".as_bytes(),
+    }];
+    assert_eq!(
+        run(
+            r#"SecRule ARGS_COMBINED_SIZE "@eq 6" "id:93,phase:1,deny""#,
+            Request::new("GET").with_arguments(&arguments)
+        ),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 93
+        }
+    );
+    assert!(Engine
+        .load("SecRuleEngine On\nSecRule ARGS_COMBINED_SIZE:bad \"@eq 0\" \"id:94,phase:1,deny\"\n")
+        .is_err());
+}
+
+#[test]
+fn request_basename_matches_path_component_without_query_and_is_transaction_local() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_BASENAME \"@streq login.php\" \"id:90,phase:1,deny\"\n",
+        ))
+        .unwrap();
+    let mut tx = rules.transaction(Request::with_uri(b"GET", b"/one/two/login.php?k=v"));
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 90
+        }
+    );
+
+    for uri in [b"/one/two/".as_slice(), b"/", b"?only=query", b""] {
+        let mut tx = rules.transaction(Request::with_uri(b"GET", uri));
+        assert_eq!(
+            tx.process_request_headers().unwrap(),
+            Outcome::Continue,
+            "{uri:?}"
+        );
+    }
+    let mut tx = rules.transaction(Request::with_uri(
+        b"GET",
+        b"/elsewhere/file.txt?q=login.php",
+    ));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+}
+
+#[test]
+fn request_basename_handles_empty_root_extension_and_trailing_separator() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_BASENAME \"@streq archive.tar\" \"id:91,phase:1,deny\"\n",
+        ))
+        .unwrap();
+    let mut tx = rules.transaction(Request::with_uri(b"GET", b"/archive.tar?x=1"));
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 91
+        }
+    );
+    for uri in [b"archive.tar?x=1".as_slice(), b"/folder/", b"/", b""] {
+        let mut tx = rules.transaction(Request::with_uri(b"GET", uri));
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    }
 }
 
 #[test]
@@ -151,6 +425,219 @@ fn target_lists_match_either_target_and_reject_unsupported_members() {
     );
     assert_eq!(run(rule, Request::new("POST")), Outcome::Continue);
     assert!(Engine.load("SecRuleEngine On\nSecRule REQUEST_METHOD|UNKNOWN_SELECTOR \"@streq GET\" \"id:78,phase:1,deny\"\n").is_err());
+}
+
+#[test]
+fn public_engine_applies_compiled_collection_exclusions() {
+    let headers = [
+        Header {
+            name: b"X-Skip",
+            value: b"match",
+        },
+        Header {
+            name: b"X-Keep",
+            value: b"match",
+        },
+        Header {
+            name: b"x-keep",
+            value: b"match",
+        },
+    ];
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        r#"SecRule REQUEST_HEADERS|!REQUEST_HEADERS:X-Skip "@streq match" "id:780,phase:1,deny,status:418""#,
+        "\n",
+    )).unwrap();
+    let mut tx = rules.transaction(Request::new("GET").with_headers(&headers));
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 418,
+            rule_id: 780
+        }
+    );
+
+    // A scalar family accepted by the legacy target resolver remains active
+    // when the same rule also carries a compiled collection exclusion.
+    let mixed = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        r#"SecRule REQUEST_METHOD|REQUEST_HEADERS|!REQUEST_HEADERS:X-Skip "@streq GET" "id:782,phase:1,deny""#,
+        "\n",
+    )).unwrap();
+    assert_eq!(
+        mixed
+            .transaction(Request::new("GET").with_headers(&headers))
+            .process_request_headers()
+            .unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 782
+        }
+    );
+
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        r#"SecRule REQUEST_HEADERS|!REQUEST_HEADERS:/^X-Keep$/ "@streq match" "id:781,phase:1,deny""#,
+        "\n",
+    )).unwrap();
+    let mut tx = rules.transaction(Request::new("GET").with_headers(&headers));
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 781
+        }
+    );
+}
+
+#[test]
+fn excluded_scalar_is_not_reintroduced_as_a_positive_mixed_target() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        r#"SecRule REQUEST_METHOD|ARGS|!REQUEST_METHOD "@streq POST" "id:783,phase:1,deny,status:403""#,
+        "\n",
+    )).unwrap();
+    // POST is the only present candidate matching the operator, and it is
+    // excluded. The positive ARGS selector remains available independently.
+    let mut tx = rules.transaction(Request::new("POST"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+
+    let arguments = [Argument {
+        name: b"q",
+        value: b"POST",
+    }];
+    let mut tx = rules.transaction(Request::new("POST").with_arguments(&arguments));
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 783
+        }
+    );
+}
+
+#[test]
+fn public_engine_exclusion_only_never_selects_and_mixed_names_preserve_inclusions() {
+    let headers = [
+        Header {
+            name: b"X-Excluded",
+            value: b"hit",
+        },
+        Header {
+            name: b"X-Included",
+            value: b"hit",
+        },
+    ];
+    let only_excluded = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        r#"SecRule REQUEST_HEADERS:Missing|!REQUEST_HEADERS:X-Excluded "@streq hit" "id:783,phase:1,deny""#,
+        "\n",
+    )).unwrap();
+    assert_eq!(
+        only_excluded
+            .transaction(Request::new("GET").with_headers(&headers))
+            .process_request_headers()
+            .unwrap(),
+        Outcome::Continue
+    );
+
+    let mixed = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        r#"SecRule REQUEST_HEADERS:Missing|REQUEST_HEADERS:X-Included|!REQUEST_HEADERS:X-Excluded "@streq hit" "id:784,phase:1,deny""#,
+        "\n",
+    )).unwrap();
+    assert_eq!(
+        mixed
+            .transaction(Request::new("GET").with_headers(&headers))
+            .process_request_headers()
+            .unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 784
+        }
+    );
+}
+
+#[test]
+fn compiled_exact_names_are_ascii_case_insensitive_and_related_families_fall_back() {
+    let headers = [Header {
+        name: b"X-Skip",
+        value: b"hit",
+    }];
+    let args = [Argument {
+        name: b"q",
+        value: b"hit",
+    }];
+
+    // Exact positives and exclusions use the same ASCII-insensitive lookup as
+    // the established public variable resolver.
+    let header_rule = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        r#"SecRule REQUEST_HEADERS:x-skip|!REQUEST_HEADERS:X-SKIP "@streq hit" "id:785,phase:1,deny""#,
+        "\n",
+    )).unwrap();
+    assert_eq!(
+        header_rule
+            .transaction(Request::new("GET").with_headers(&headers))
+            .process_request_headers()
+            .unwrap(),
+        Outcome::Continue
+    );
+
+    let arg_rule = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        r#"SecRule ARGS:Q|!ARGS:q|REQUEST_HEADERS|!REQUEST_HEADERS:X-None "@streq hit" "id:786,phase:1,deny""#,
+        "\n",
+    )).unwrap();
+    assert_eq!(
+        arg_rule
+            .transaction(Request::new("GET").with_arguments(&args))
+            .process_request_headers()
+            .unwrap(),
+        Outcome::Continue
+    );
+
+    // Prefix-sharing variable families are not compiled collection selectors;
+    // exclusions in another family must not suppress their legacy resolution.
+    let args_get = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        r#"SecRule ARGS_GET|REQUEST_HEADERS|!REQUEST_HEADERS:X-Skip "@streq hit" "id:787,phase:1,deny""#,
+        "\n",
+    )).unwrap();
+    assert_eq!(
+        args_get
+            .transaction(Request::new("GET").with_argument_sources(Some(&args), None))
+            .process_request_headers()
+            .unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 787
+        }
+    );
+
+    let related = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        r#"SecRule ARGS_POST|ARGS_NAMES|REQUEST_HEADERS_NAMES|REQUEST_HEADERS_COUNT|REQUEST_HEADERS|!REQUEST_HEADERS:X-None "@streq hit" "id:788,phase:1,deny""#,
+        "\n",
+    )).unwrap();
+    let post_args = [Argument {
+        name: b"q",
+        value: b"hit",
+    }];
+    assert_eq!(
+        related
+            .transaction(
+                Request::new("POST")
+                    .with_argument_sources(None, Some(&post_args))
+                    .with_headers(&headers)
+            )
+            .process_request_headers()
+            .unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 788
+        }
+    );
 }
 
 #[test]

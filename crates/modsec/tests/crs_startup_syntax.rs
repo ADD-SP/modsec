@@ -25,8 +25,17 @@ fn public_loader_smoke_for_intact_setup_and_lexically_included_rules() {
     )
     .unwrap();
     let result = Engine.load_file(&config);
+    let response_980 = Engine.load_file(Path::new(CRS).join("rules/RESPONSE-980-CORRELATION.conf"));
     println!("public Engine::load_file config: {}", config.display());
     println!("scope: intact setup plus lexical rules/*.conf expansion");
+    println!(
+        "intact RESPONSE-980-CORRELATION.conf: {}",
+        if response_980.is_ok() {
+            "loaded"
+        } else {
+            "rejected"
+        }
+    );
     match &result {
         Ok(_) => println!("result: loaded"),
         Err(error) => println!("first actual load error: {error}"),
@@ -42,10 +51,11 @@ fn public_loader_smoke_for_intact_setup_and_lexically_included_rules() {
         matches!(
             result,
             Err(modsec::SourceError::RuleAt { ref path, ref source })
-                if path.ends_with("REQUEST-999-COMMON-EXCEPTIONS-AFTER.conf") && source.line() == 26
+                if path.ends_with("REQUEST-901-INITIALIZATION.conf") && source.line() == 440
         ),
         "unexpected first public-loader result: {result:?}"
     );
+    assert!(response_980.is_ok(), "intact RESPONSE-980 did not load");
     std::fs::remove_dir_all(dir).unwrap();
 }
 

@@ -92,10 +92,24 @@ pub struct GlobalBinding {
     store: CollectionStore,
 }
 
+fn global_storage_key(scope: &str, name: &str) -> String {
+    if scope.is_empty() {
+        name.to_owned()
+    } else {
+        format!("{scope}\0{name}")
+    }
+}
+
 impl GlobalBinding {
     /// Read a GLOBAL variable as bytes.
     pub fn get(&self, name: &str) -> Result<Option<Vec<u8>>, CollectionError> {
-        self.store.get(Collection::Global, name)
+        self.get_for("", name)
+    }
+
+    /// Read a variable in the literal initcol key namespace.
+    pub fn get_for(&self, scope: &str, name: &str) -> Result<Option<Vec<u8>>, CollectionError> {
+        self.store
+            .get(Collection::Global, &global_storage_key(scope, name))
     }
 
     /// Create a variable only if it is absent.
@@ -118,12 +132,58 @@ impl GlobalBinding {
         name: impl Into<String>,
         value: impl Into<Vec<u8>>,
     ) -> Result<(), CollectionError> {
-        self.store.store_or_update(Collection::Global, name, value)
+        self.set_for("", name, value)
+    }
+
+    /// Set a variable in the literal initcol key namespace.
+    pub fn set_for(
+        &self,
+        scope: &str,
+        name: impl Into<String>,
+        value: impl Into<Vec<u8>>,
+    ) -> Result<(), CollectionError> {
+        self.store.store_or_update(
+            Collection::Global,
+            global_storage_key(scope, &name.into()),
+            value,
+        )
     }
 
     /// Delete a variable and return its previous value, if any.
     pub fn delete(&self, name: &str) -> Result<Option<Vec<u8>>, CollectionError> {
         self.store.delete(Collection::Global, name)
+    }
+}
+
+#[cfg(test)]
+mod global_binding_tests {
+    use super::GlobalCollection;
+
+    #[test]
+    fn literal_scopes_isolate_the_same_variable_in_one_runtime_store() {
+        let store = GlobalCollection::new();
+        let binding = store.bind();
+        binding.set_for("fruit", "color", b"red".to_vec()).unwrap();
+        binding
+            .set_for("vehicle", "color", b"blue".to_vec())
+            .unwrap();
+
+        assert_eq!(
+            binding.get_for("fruit", "color").unwrap(),
+            Some(b"red".to_vec())
+        );
+        assert_eq!(
+            binding.get_for("vehicle", "color").unwrap(),
+            Some(b"blue".to_vec())
+        );
+        assert_eq!(binding.get_for("other", "color").unwrap(), None);
+        assert_eq!(
+            GlobalCollection::new()
+                .bind()
+                .get_for("fruit", "color")
+                .unwrap(),
+            None
+        );
     }
 }
 

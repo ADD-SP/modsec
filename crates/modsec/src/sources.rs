@@ -249,7 +249,7 @@ mod tests {
     }
 
     #[test]
-    fn target_update_is_recognized_but_rejected_semantically_with_source_location() {
+    fn target_update_for_missing_rule_is_accepted_by_public_loader() {
         let dir = directory();
         fs::create_dir_all(&dir).unwrap();
         fs::write(
@@ -257,12 +257,10 @@ mod tests {
             "SecRuleEngine On\nSecRuleUpdateTargetById 942100 \"ARGS:password\"\n",
         )
         .unwrap();
-        let error = super::super::Engine
+        let rules = super::super::Engine
             .load_file(dir.join("main.conf"))
-            .unwrap_err();
-        assert!(matches!(error, SourceError::RuleAt { source, .. }
-            if source.line() == 2
-                && source.to_string().contains("target updates are not implemented")));
+            .unwrap();
+        assert!(rules.rules.is_empty());
         fs::remove_dir_all(dir).unwrap();
     }
 
