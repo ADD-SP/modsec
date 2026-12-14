@@ -105,30 +105,59 @@ pub struct Engine;
 impl Engine {
     /// Load supported directives; any unknown directive or option is an error.
     pub fn load(&self, source: &str) -> Result<RuleSet, LoadError> {
-        let tokens = lexer::lex(source).map_err(|e| LoadError::new(
-            source[..e.span.start].bytes().filter(|b| *b == b'\n').count() + 1,
-            "invalid token",
-        ))?;
+        let tokens = lexer::lex(source).map_err(|e| {
+            LoadError::new(
+                source[..e.span.start]
+                    .bytes()
+                    .filter(|b| *b == b'\n')
+                    .count()
+                    + 1,
+                "invalid token",
+            )
+        })?;
         let mut enabled = false;
         let mut rules = Vec::new();
         let mut start = 0;
         for end in 0..=tokens.len() {
-            if end != tokens.len() && tokens[end].token != lexer::Token::Newline { continue; }
+            if end != tokens.len() && tokens[end].token != lexer::Token::Newline {
+                continue;
+            }
             let line_tokens = &tokens[start..end];
-            let line = line_tokens.first().map_or(1, |t| source[..t.span.start].bytes().filter(|b| *b == b'\n').count() + 1);
+            let line = line_tokens.first().map_or(1, |t| {
+                source[..t.span.start]
+                    .bytes()
+                    .filter(|b| *b == b'\n')
+                    .count()
+                    + 1
+            });
             start = end + 1;
-            if line_tokens.is_empty() { continue; }
+            if line_tokens.is_empty() {
+                continue;
+            }
             let borrowed: Vec<_> = line_tokens.iter().collect();
             if sec_lang::engine(&borrowed).is_ok() {
-                if line_tokens.get(1).map(|t| t.text) != Some("On") { return Err(LoadError::new(line, "only `SecRuleEngine On` is supported")); }
+                if line_tokens.get(1).map(|t| t.text) != Some("On") {
+                    return Err(LoadError::new(line, "only `SecRuleEngine On` is supported"));
+                }
                 enabled = true;
                 continue;
             }
-            let (variable, operator, actions) = sec_lang::rule_line(&borrowed).map_err(|_| LoadError::new(line, "invalid or unsupported directive syntax"))?;
-            if variable != "REQUEST_METHOD" { return Err(LoadError::new(line, "unsupported variable")); }
-            let operator = operator.strip_prefix('"').and_then(|s| s.strip_suffix('"')).ok_or_else(|| LoadError::new(line, "invalid operator"))?;
-            let method = operator.strip_prefix("@streq ").ok_or_else(|| LoadError::new(line, "unsupported operator"))?;
-            let actions = actions.strip_prefix('"').and_then(|s| s.strip_suffix('"')).ok_or_else(|| LoadError::new(line, "invalid actions"))?;
+            let (variable, operator, actions) = sec_lang::rule_line(&borrowed)
+                .map_err(|_| LoadError::new(line, "invalid or unsupported directive syntax"))?;
+            if variable != "REQUEST_METHOD" {
+                return Err(LoadError::new(line, "unsupported variable"));
+            }
+            let operator = operator
+                .strip_prefix('"')
+                .and_then(|s| s.strip_suffix('"'))
+                .ok_or_else(|| LoadError::new(line, "invalid operator"))?;
+            let method = operator
+                .strip_prefix("@streq ")
+                .ok_or_else(|| LoadError::new(line, "unsupported operator"))?;
+            let actions = actions
+                .strip_prefix('"')
+                .and_then(|s| s.strip_suffix('"'))
+                .ok_or_else(|| LoadError::new(line, "invalid actions"))?;
             rules.push(parse_actions(method, actions, line)?);
         }
         if !enabled {

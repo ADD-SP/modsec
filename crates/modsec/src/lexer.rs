@@ -44,7 +44,11 @@ pub fn lex(source: &str) -> Result<Vec<Lexeme<'_>>, LexError> {
     while let Some(result) = lexer.next() {
         let span = lexer.span();
         let token = result.map_err(|_| LexError { span: span.clone() })?;
-        tokens.push(Lexeme { token, text: &source[span.clone()], span });
+        tokens.push(Lexeme {
+            token,
+            text: &source[span.clone()],
+            span,
+        });
     }
     Ok(tokens)
 }
