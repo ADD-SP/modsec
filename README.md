@@ -16,7 +16,9 @@ cargo run -p modsec --example three_transactions
 `Engine::load` produces an immutable shareable `RuleSet`. Each
 `RuleSet::transaction(Request::new(method))` borrows the method for the
 transaction lifetime. Calling `process_request_headers` evaluates the rules
-and yields `Continue` or `Deny { status, rule_id }`. The example exercises
+and returns `Result<Outcome, RuntimeError>`; regex execution failures are
+returned with the failing rule ID and underlying PCRE2 error rather than being
+treated as a non-match. The example exercises
 GET, POST, GET with one compiled ruleset and independent transactions.
 
 ## Bootstrap design and parser-generator evaluation
@@ -50,8 +52,9 @@ number. No ModSecurity compatibility claim beyond the tested subset is made.
 运行 `cargo test --workspace --locked` 和
 `cargo run -p modsec --example three_transactions`。`Engine::load` 生成不可变、
 可共享的 `RuleSet`。每个 `RuleSet::transaction(Request::new(method))` 在事务
-生命周期内借用方法；`process_request_headers` 返回 `Continue` 或
-`Deny { status, rule_id }`。示例使用同一规则集依次处理 GET、POST、GET，验证
+生命周期内借用方法；`process_request_headers` 返回
+`Result<Outcome, RuntimeError>`。正则执行错误会连同失败规则 ID 和底层 PCRE2
+错误返回宿主，不会被当作不匹配。示例使用同一规则集依次处理 GET、POST、GET，验证
 事务相互独立。
 
 ### 引导版本设计与生成器评估

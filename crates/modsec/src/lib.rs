@@ -31,6 +31,33 @@ impl fmt::Display for LoadError {
 }
 impl Error for LoadError {}
 
+/// Runtime evaluation error returned to the transaction host.
+#[derive(Debug)]
+pub struct RuntimeError {
+    rule_id: u32,
+    source: pcre2::Error,
+}
+impl RuntimeError {
+    /// ID of the rule whose operator failed.
+    pub fn rule_id(&self) -> u32 {
+        self.rule_id
+    }
+}
+impl fmt::Display for RuntimeError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(
+            f,
+            "regex evaluation failed in rule {}: {}",
+            self.rule_id, self.source
+        )
+    }
+}
+impl Error for RuntimeError {
+    fn source(&self) -> Option<&(dyn Error + 'static)> {
+        Some(&self.source)
+    }
+}
+
 /// A request's method, borrowed for its transaction's lifetime.
 #[derive(Debug, Clone, Copy)]
 pub struct Request<'a> {
@@ -62,10 +89,10 @@ enum Matcher {
     Regex(pcre2::bytes::Regex),
 }
 impl Matcher {
-    fn matches(&self, subject: &[u8]) -> bool {
+    fn matches(&self, subject: &[u8]) -> Result<bool, pcre2::Error> {
         match self {
-            Self::Equal(value) => subject == value.as_bytes(),
-            Self::Regex(regex) => regex.is_match(subject).unwrap_or(false),
+            Self::Equal(value) => Ok(subject == value.as_bytes()),
+            Self::Regex(regex) => regex.is_match(subject),
         }
     }
 }
@@ -202,21 +229,29 @@ pub struct Transaction<'s, 'r> {
 }
 impl Transaction<'_, '_> {
     /// Evaluate request-header rules once and return the observable decision.
-    pub fn process_request_headers(&mut self) -> Outcome {
+    pub fn process_request_headers(&mut self) -> Result<Outcome, RuntimeError> {
         if self.processed {
-            return Outcome::Continue;
+            return Ok(Outcome::Continue);
         }
         self.processed = true;
         if !self.ruleset.enabled {
-            return Outcome::Continue;
+            return Ok(Outcome::Continue);
         }
-        self.ruleset
-            .rules
-            .iter()
-            .find(|rule| rule.matcher.matches(self.request.method.as_bytes()))
-            .map_or(Outcome::Continue, |rule| Outcome::Deny {
-                status: rule.status,
-                rule_id: rule.id,
-            })
+        for rule in &self.ruleset.rules {
+            let matched = rule
+                .matcher
+                .matches(self.request.method.as_bytes())
+                .map_err(|source| RuntimeError {
+                    rule_id: rule.id,
+                    source,
+                })?;
+            if matched {
+                return Ok(Outcome::Deny {
+                    status: rule.status,
+                    rule_id: rule.id,
+                });
+            }
+        }
+        Ok(Outcome::Continue)
     }
 }
