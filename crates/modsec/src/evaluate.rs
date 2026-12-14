@@ -16,9 +16,25 @@ pub(super) fn request_headers(
         return Ok((Outcome::Continue, Vec::new()));
     }
     let mut messages = Vec::new();
+    let mut skip_remaining = 0usize;
+    let mut skip_to_marker: Option<&str> = None;
     for rule in rules.iter().filter(|rule| rule.phase == 1) {
+        if let RuleCondition::Marker { name } = &rule.condition {
+            if skip_to_marker == Some(name.as_str()) {
+                skip_to_marker = None;
+            }
+            continue;
+        }
+        if skip_to_marker.is_some() {
+            continue;
+        }
+        if skip_remaining > 0 {
+            skip_remaining -= 1;
+            continue;
+        }
         let matches = match &rule.condition {
             RuleCondition::Always => true,
+            RuleCondition::Marker { .. } => false,
             RuleCondition::MethodOperator {
                 operator,
                 parameter,
@@ -36,6 +52,20 @@ pub(super) fn request_headers(
                 } else {
                     crate::operators::negate(matched, *negated)
                 }
+            }
+            RuleCondition::TxValue {
+                name,
+                operator,
+                parameter,
+                negated,
+            } => {
+                let value = state.get_bytes(name)?;
+                let rhs = state.expand_bytes(parameter.as_bytes())?;
+                let matched = value.is_some_and(|value| match operator {
+                    MethodOperator::String(op) => op.evaluate(value, &rhs),
+                    MethodOperator::Numeric(op) => op.evaluate(value, &rhs),
+                });
+                crate::operators::negate(matched, *negated)
             }
             RuleCondition::TxCount {
                 name,
@@ -61,6 +91,8 @@ pub(super) fn request_headers(
         for action in &rule.actions {
             match action {
                 RuleAction::Pass => {}
+                RuleAction::Skip { count } => skip_remaining = *count,
+                RuleAction::SkipAfter { marker } => skip_to_marker = Some(marker),
                 RuleAction::SetVar { expression } => state.apply_setvar_bytes(expression)?,
                 RuleAction::Deny { status } => {
                     return Ok((
