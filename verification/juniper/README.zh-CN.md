@@ -30,6 +30,8 @@ cargo run --release -- --seed 17 --count 100 --mode mixed --offset 0
 
 最近一次有界官方加载器检查（未修改的已安装 v3.0.17，公开 `RulesSet::loadFromUri`，seed 20261213，每种模式 128 条）：grammar 128/128 接受，combination 128/128 接受，foundation 128/128 接受，mutation 96 接受/32 拒绝。拒绝的是畸形正则和未知动作分支；有效变异分支均成功加载。规则从单条生成的 v1 JSON 行中提取，并交给临时公开 API 加载循环。这只是有界加载证据，不代表执行或差异验证。`reference-smoke.cpp` 还确认了前文所述 foundation 用例的宿主干预结果。此处不声称所有生成规则或事务都已通过参考实现加载/效果检查。
 
+`reference-loader-check.cpp` 是公开 API 批量加载检查器，可检查接受/拒绝候选。使用 `g++ -std=c++17 -Wall -Wextra -Werror verification/juniper/reference-loader-check.cpp $(pkg-config --cflags --libs modsecurity) -o /tmp/juniper-reference-loader` 编译，然后将提取的规则文件作为参数传入；它输出逐文件结果和总计。seed 991737、512 条 mutation 样本在未修改的 ModSecurity 3.0.17 上得到 342 接受 / 170 拒绝。这只是有界加载证据，不证明每种变异或事务行为。
+
 扩展 `op` 替代项和链式规则夹具派生后，使用新 seed 99123 生成 512 条 grammar 用例，并通过未修改的已安装 ModSecurity 3.0.17 公开 RulesSet API 全部加载成功（512/512）。该样本涉及当前采样的链形式，但不代表完整语法均可接受或事务行为等价。
 
 最近一次变异/配置加载器采样（未修改的 v3.0.17 公开 API，seed 8123，每类 512 条）：grammar 512 条接受；combination 512 条接受；foundation 512 条接受；mutation 342 条接受、170 条拒绝。该样本包含有效节点变异和拒绝候选，包括移除动作节点。上文早期 100 条变异样本早于结构变异，不能与此结果混为一谈。这里只记录加载结果，不代表差异行为验证。
