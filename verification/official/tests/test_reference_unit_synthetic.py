@@ -65,22 +65,72 @@ def main():
             bad = json.loads(json.dumps(good))
             bad["unit"]["flags"] = {"libinjection_override": wrong}
             bad_cases.append(bad)
-        cases = [good, *bad_cases, absent_optional, good]
-        payload = "\n".join(json.dumps(case, separators=(",", ":")) for case in cases) + "\n"
+        missing_mode = json.loads(json.dumps(good))
+        missing_mode["unit"].pop("mode")
+        missing_input = json.loads(json.dumps(good))
+        missing_input["unit"].pop("input")
+        malformed_bytes = json.loads(json.dumps(good))
+        malformed_bytes["unit"]["input"] = {"other": [65]}
+        cases = [good, *bad_cases, missing_mode, missing_input, malformed_bytes, absent_optional, good]
+        # Keep malformed JSON between valid JSON rows to verify line-local failure.
+        payload_lines = [json.dumps(case, separators=(",", ":")) for case in cases[:1 + len(bad_cases)]]
+        payload_lines += [malformed] + [json.dumps(case, separators=(",", ":")) for case in cases[1 + len(bad_cases):]]
+        payload = "\n".join(payload_lines) + "\n"
         run = subprocess.run(
             [str(adapter), "--reference-unit", str(reference), str(tmp)],
             input=payload, text=True, capture_output=True, check=True,
         )
         rows = [json.loads(line) for line in run.stdout.splitlines()]
-        assert len(rows) == len(cases), f"expected {len(cases)} output rows, got {len(rows)}"
+        assert len(rows) == len(cases) + 1, f"expected {len(cases) + 1} output rows, got {len(rows)}"
         assert rows[0]["id"] == valid["id"]
         assert rows[0]["ledger"]["reference"]["status"] != "invalid_case"
-        for index, row in enumerate(rows):
-            assert row["id"] == cases[index]["id"], row
+        # The malformed row carries its physical input line, diagnostic, and no executor provenance.
+        malformed_row_index = 1 + len(bad_cases)
+        malformed_row = rows[malformed_row_index]
+        assert malformed_row["id"] == f"reference-unit-line-{malformed_row_index + 1}", malformed_row
+        assert malformed_row["original"]["source_line"] == malformed_row_index + 1, malformed_row
+        assert malformed_row["ledger"]["reference"]["status"] == "invalid_case", malformed_row
+        assert malformed_row["ledger"]["reference"]["errors"][0]["display"], malformed_row
+        assert malformed_row["ledger"]["reference"]["provenance"]["input_parse_error"] is True, malformed_row
+        after_malformed = rows[malformed_row_index + 1:]
+        after_cases = cases[1 + len(bad_cases):]
+        for row, case in zip(after_malformed, after_cases):
+            assert row["id"] == case["id"], row
         for row in rows[1:1 + len(bad_cases)]:
             assert row["ledger"]["reference"]["status"] == "invalid_case", row
+        for row, diagnostic in zip(rows[1 + len(bad_cases) + 1:1 + len(bad_cases) + 4],
+                                   ("unit.mode must be a string", "missing input bytes", "missing input bytes")):
+            assert row["ledger"]["reference"]["status"] == "invalid_case", row
+            assert row["ledger"]["reference"]["errors"][0]["display"] == diagnostic, row
         assert rows[-2]["ledger"]["reference"]["status"] != "invalid_case"
         assert rows[-1]["ledger"]["reference"]["status"] != "invalid_case"
+        # A separate inert executor verifies invalid shapes are rejected before
+        # dispatch. It is not the ModSecurity reference implementation.
+        fake = tmp / "fake-executor"
+        received = tmp / "received.tsv"
+        fake.write_text(
+            "#!/bin/sh\n"
+            "while IFS= read -r line; do\n"
+            f"  printf '%s\\n' \"$line\" >> {received}\n"
+            "  printf '1\\t-\\t-\\n'\n"
+            "done\n",
+            encoding="utf-8",
+        )
+        fake.chmod(0o755)
+        dispatch_cases = [good, missing_mode, missing_input, malformed_bytes, good]
+        dispatch_payload = "\n".join(
+            json.dumps(case, separators=(",", ":")) for case in dispatch_cases
+        ) + "\n"
+        dispatched = subprocess.run(
+            [str(adapter), "--reference-unit", str(fake), str(tmp)],
+            input=dispatch_payload, text=True, capture_output=True, check=True,
+        )
+        dispatch_rows = [json.loads(line) for line in dispatched.stdout.splitlines()]
+        assert len(dispatch_rows) == len(dispatch_cases), dispatch_rows
+        assert [row["ledger"]["reference"]["status"] for row in dispatch_rows] == [
+            "observed", "invalid_case", "invalid_case", "invalid_case", "observed"
+        ], dispatch_rows
+        assert len(received.read_text(encoding="utf-8").splitlines()) == 2
         print("reference-unit synthetic rows: typed malformed fields rejected; absent optional fields and valid neighbors preserved")
 
 
