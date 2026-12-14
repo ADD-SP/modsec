@@ -95,17 +95,18 @@ fn parse_endpoint(bytes: &[u8], offset: usize) -> Result<i32, ByteRangeError> {
         offset,
         kind: ByteRangeErrorKind::InvalidInteger,
     })?;
-    let s = s.trim_start_matches(char::is_whitespace);
-    let end = s
-        .find(|c: char| !c.is_ascii_digit() && c != '+' && c != '-')
-        .unwrap_or(s.len());
-    let prefix = &s[..end];
-    let digits = prefix.strip_prefix(['+', '-']).unwrap_or(prefix);
-    let value = if digits.is_empty() {
-        None
-    } else {
-        prefix.parse::<i32>().ok()
-    };
+    // Match std::stoi: skip C-locale whitespace, consume one optional sign and
+    // the maximal decimal prefix; trailing characters are deliberately ignored.
+    let s = s.trim_start_matches([' ', '\t', '\n', '\r', '\u{0b}', '\u{0c}']);
+    let bytes = s.as_bytes();
+    let sign_len = usize::from(matches!(bytes.first(), Some(b'+' | b'-')));
+    let digits = bytes[sign_len..]
+        .iter()
+        .take_while(|b| b.is_ascii_digit())
+        .count();
+    let value = (digits > 0)
+        .then(|| s[..sign_len + digits].parse::<i32>().ok())
+        .flatten();
     let value = value.ok_or(ByteRangeError {
         offset,
         kind: ByteRangeErrorKind::InvalidInteger,
@@ -200,6 +201,11 @@ mod tests {
             ByteRangeErrorKind::DescendingRange
         );
         assert!(ByteRange::parse(b"x").is_err());
+        // v3.0.17 uses std::stoi, accepting leading C whitespace/sign and
+        // ignoring bytes after the parsed decimal prefix.
+        assert!(!ByteRange::parse(b"\t+65junk").unwrap().matches(b"A"));
+        assert!(!ByteRange::parse(b"65-66tail").unwrap().matches(b"AB"));
+        assert!(ByteRange::parse(b"256tail").is_err());
     }
     #[test]
     fn url_encoding_checks_empty_valid_and_malformed() {
