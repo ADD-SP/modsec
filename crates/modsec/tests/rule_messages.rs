@@ -95,10 +95,17 @@ fn secaction_audit_policy_is_independent_of_message_visibility() {
 fn secaction_audit_argument_is_a_load_error() {
     for action in ["auditlog:true", "noauditlog:false"] {
         let source = format!("SecRuleEngine On\nSecAction \"id:809,phase:1,{action},pass\"\n");
-        let error = Engine.load(&source).expect_err(&format!("accepted {action}"));
+        let error = Engine
+            .load(&source)
+            .expect_err(&format!("accepted {action}"));
         let diagnostic = error.to_string().to_ascii_lowercase();
         assert!(diagnostic.contains("audit"), "{action}: {error}");
-        assert!(diagnostic.contains("argument") || diagnostic.contains("value") || diagnostic.contains("invalid"), "{action}: {error}");
+        assert!(
+            diagnostic.contains("argument")
+                || diagnostic.contains("value")
+                || diagnostic.contains("invalid"),
+            "{action}: {error}"
+        );
     }
 }
 
