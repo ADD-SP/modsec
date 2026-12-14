@@ -53,6 +53,21 @@ fn dynamic_initcol_missing_input_does_not_bind_and_malformed_keys_reject() {
 }
 
 #[test]
+fn secaction_dynamic_initcol_executes_macro_expansion() {
+    let rules = Engine
+        .load(
+            "SecRuleEngine On\nSecAction \"id:912030,phase:1,initcol:ip=%{REMOTE_ADDR},pass,nolog\"\n",
+        )
+        .unwrap();
+    let mut transaction = rules.transaction(Request::new("GET").with_remote_addr(b"203.0.113.30"));
+    assert_eq!(
+        transaction.process_request_headers().unwrap(),
+        Outcome::Continue
+    );
+    assert_eq!(transaction.ip_collection_key(), Some("203.0.113.30"));
+}
+
+#[test]
 fn dynamic_initcol_rejects_empty_macro_input_at_load_but_accepts_macro() {
     assert!(Engine.load(
         "SecRuleEngine On\nSecAction \"id:912010,phase:1,initcol:ip=%{REMOTE_ADDR},pass,nolog\"\n"
