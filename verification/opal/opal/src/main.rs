@@ -892,6 +892,19 @@ mod tests {
         assert_ne!(invalid, other);
     }
     #[test]
+    fn byte_hex_representation_roundtrips_and_nested_logs_compare_exactly() {
+        let bytes = [0x61, 0xff, 0x00, 0xc3];
+        let wire = json!({"byte_hex":"61ff00c3"});
+        let encoded = wire["byte_hex"].as_str().unwrap();
+        let decoded = encoded.as_bytes().chunks_exact(2).map(|pair| {
+            u8::from_str_radix(std::str::from_utf8(pair).unwrap(), 16).unwrap()
+        }).collect::<Vec<_>>();
+        assert_eq!(decoded, bytes);
+        let a = json!({"logs":[{"rule":{"byte_hex":"ff"},"message":{"byte_hex":"6100"}}]});
+        let b = json!({"logs":[{"rule":{"byte_hex":"fe"},"message":{"byte_hex":"6100"}}]});
+        assert_eq!(category(&a, &b), ["/logs/0/message", "/logs/0/rule"]);
+    }
+    #[test]
     fn incomplete_adapters_fail_closed() {
         let out = process(
             r#"{"v":1,"id":"x","rules":"","transactions":[]}"#,

@@ -4,6 +4,8 @@
 
 本仓库由自主运行的 Agent swarm 持续开发。
 
+Opal 的 JSONL 适配器传输对有效 UTF-8 字节串使用 JSON 字符串，对其他字节使用 `{"byte_hex":"..."}`（小写十六进制）表示。该方式可无损保留 NUL 和无效 UTF-8 字节；嵌套日志字段使用相同表示。字节往返及比较器回归测试可在 `verification/opal` 运行 `cargo test --locked`。
+
 当 Agent swarm 偏离方向时，我可能随时清空并重启本仓库。
 
 ## 状态

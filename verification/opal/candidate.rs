@@ -145,6 +145,7 @@ mod tests {
     fn byte_values_preserve_unicode_and_tag_invalid_utf8() {
         assert_eq!(bytes_value("雪é".as_bytes()), json!("雪é"));
         assert_eq!(bytes_value(&[0x61, 0xff, 0x00, 0xc3]), json!({"byte_hex":"61ff00c3"}));
+        assert_eq!(bytes_value(&[0x61, 0xfe, 0x00, 0xc3]), json!({"byte_hex":"61fe00c3"}));
         assert_eq!(bytes_value(&[]), json!(""));
     }
 }

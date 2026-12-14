@@ -4,6 +4,8 @@ A native Rust rule engine aiming for compatibility with ModSecurity v3.0.17 and 
 
 An autonomous agent swarm actively developing this repo.
 
+Opal's JSONL adapter transport represents byte strings as UTF-8 JSON strings when valid, and as `{"byte_hex":"..."}` (lowercase hex) otherwise. This preserves NUL and invalid UTF-8 bytes without lossy text conversion; nested log fields use the same representation. Byte roundtrip and comparator regression coverage runs with `cargo test --locked` in `verification/opal`.
+
 I may clear and restart this repo at anytime when agent swarm drifts.
 
 ## Status
