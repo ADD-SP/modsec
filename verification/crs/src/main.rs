@@ -183,6 +183,18 @@ fn bytes(v: &Value) -> Value {
         _ => Value::Null,
     }
 }
+fn decode_base64(value: &Value, field: &str) -> Result<Option<Vec<u8>>, String> {
+    match value {
+        Value::Null => Err(format!("{field} must be a base64 string, not null")),
+        // Go's encoding/base64 decoder ignores CR and LF, but not other
+        // whitespace. Match that behavior without altering decoded octets.
+        Value::String(s) => base64::engine::general_purpose::STANDARD
+            .decode(s.replace(['\r', '\n'], "").as_bytes())
+            .map(Some)
+            .map_err(|e| format!("invalid {field} base64: {e}")),
+        _ => Err(format!("{field} must be a base64 string")),
+    }
+}
 fn field_bytes(input: &Value, key: &str, fallback: &str) -> Value {
     bytes(input.get(key).unwrap_or(&json!(fallback)))
 }
@@ -295,12 +307,17 @@ fn parse_case(doc: &Value, path: &str, test: &Value) -> Value {
     for (i, stage) in stages.iter().enumerate() {
         let input = stage.get("input").unwrap_or(&Value::Null);
         let headers = ordered_pairs(input.get("headers"));
-        let body = input
-            .get("data")
-            .map(bytes)
-            .filter(|v| !v.is_null())
-            .map(|v| json!([v]))
-            .unwrap_or(json!([]));
+        let (body, body_error) = if let Some(data) = input.get("data") {
+            (json!([bytes(data)]), None)
+        } else if let Some(encoded_data) = input.get("encoded_data") {
+            match decode_base64(encoded_data, "encoded_data") {
+                Ok(Some(decoded)) => (json!([decoded]), None),
+                Ok(None) => unreachable!("decode_base64 returns Some for every string"),
+                Err(error) => (json!([]), Some(error)),
+            }
+        } else {
+            (json!([]), None)
+        };
         let response_headers = ordered_pairs(input.get("response_headers"));
         let response_body = input
             .get("response_body")
@@ -308,13 +325,10 @@ fn parse_case(doc: &Value, path: &str, test: &Value) -> Value {
             .filter(|v| !v.is_null())
             .map(|v| json!([v]))
             .unwrap_or(json!([]));
-        let encoded = input
-            .get("encoded_request")
-            .and_then(Value::as_str)
-            .map(|s| {
-                base64::engine::general_purpose::STANDARD
-                    .decode(s.replace(['\n', '\r'], "").as_bytes())
-            });
+        let encoded = input.get("encoded_request").map(|v| {
+            decode_base64(v, "encoded_request")
+                .and_then(|v| v.ok_or_else(|| "encoded_request must not be null".to_owned()))
+        });
         let (request_line, raw_headers, raw_body, raw_error) = match encoded {
             None => (None, None, None, None),
             Some(Ok(raw)) => match split_raw_request(&raw) {
@@ -359,9 +373,18 @@ fn parse_case(doc: &Value, path: &str, test: &Value) -> Value {
         } else {
             body
         };
-        let autocomplete = input.get("autocomplete_headers").and_then(Value::as_bool);
+        // Go-FTW postLoadInput defaults autocomplete_headers to true unless
+        // explicitly disabled (or inverted by stop_magic).
+        let autocomplete = input
+            .get("autocomplete_headers")
+            .and_then(Value::as_bool)
+            .or_else(|| input.get("stop_magic").and_then(Value::as_bool).map(|v| !v))
+            .unwrap_or(true);
         let mut effective_headers = effective_headers;
         let mut projection_reasons = Vec::new();
+        if let Some(error) = &body_error {
+            projection_reasons.push(error.clone());
+        }
         if malformed_projection {
             projection_reasons.push(
                 raw_error
@@ -373,7 +396,7 @@ fn parse_case(doc: &Value, path: &str, test: &Value) -> Value {
             projection_reasons
                 .push("encoded_request conflicts with separate request fields".to_owned());
         }
-        if autocomplete == Some(true) && request_line.is_none() {
+        if autocomplete && request_line.is_none() {
             let mut names: Vec<Vec<u8>> = effective_headers
                 .iter()
                 .filter_map(|h| {
@@ -413,10 +436,10 @@ fn parse_case(doc: &Value, path: &str, test: &Value) -> Value {
         let missing_input = !input.is_object();
         txs.push(json!({
             "client_ip":field_bytes(input,"source_addr","127.0.0.1"), "client_port":int(&input.get("source_port").cloned().unwrap_or(Value::Null),12345),
-            "server_ip":field_bytes(input,"dest_addr","127.0.0.1"), "server_port":int(&input.get("port").cloned().unwrap_or(Value::Null),80),
+            "server_ip":field_bytes(input,"dest_addr","localhost"), "server_port":int(&input.get("port").cloned().unwrap_or(Value::Null),80),
             "method":method, "uri":uri, "version":version,
             "request_headers":effective_headers,"request_body":effective_body,"status":int(&input.get("status").cloned().unwrap_or(Value::Null),200),
-            "protocol":field_bytes(input,"protocol","HTTP/1.1"),"response_headers":response_headers,"response_body":response_body,"wait_ms":0
+            "protocol":field_bytes(input,"protocol","http"),"response_headers":response_headers,"response_body":response_body,"wait_ms":0
         }));
         let output = stage.get("output").unwrap_or(&Value::Null);
         let log = output.get("log").unwrap_or(&Value::Null);
@@ -425,17 +448,23 @@ fn parse_case(doc: &Value, path: &str, test: &Value) -> Value {
         if missing_input {
             projection_reasons.push("stage.input is missing or is not a mapping".to_owned());
         }
-        expects.push(json!({"stage":i,"raw_input":stage.get("input"),"log":log,"intercepted":output.get("intercepted"),"status":output.get("status"),"raw_output":output,"projection_status":if missing_input||malformed_projection||mismatch{"pending"}else{"representable"},"projection_reason":if projection_reasons.is_empty(){Value::Null}else{json!(projection_reasons)}}));
+        expects.push(json!({"stage":i,"raw_input":stage.get("input"),"log":log,"intercepted":output.get("intercepted"),"status":output.get("status"),"raw_output":output,"projection_status":if missing_input||malformed_projection||mismatch||body_error.is_some(){"pending"}else{"representable"},"projection_reason":if projection_reasons.is_empty(){Value::Null}else{json!(projection_reasons)}}));
     }
     json!({"case_id":format!("{}#{}",path,test.get("test_id").unwrap_or(&json!("?"))),"file":path,"raw_test":test,"transactions":txs,"assertions":expects,"rule_id":doc.get("rule_id").cloned()})
 }
 fn auxiliary_metadata(case_id: &Value, test: &Value) -> Vec<Value> {
     test.get("stages").and_then(Value::as_array).map(|stages| stages.iter().enumerate().map(|(index, stage)| {
         let input = stage.get("input").unwrap_or(&Value::Null);
-        let decoded = input.get("encoded_request").and_then(Value::as_str)
-            .and_then(|s| base64::engine::general_purpose::STANDARD.decode(s.replace(['\n', '\r'], "").as_bytes()).ok());
+        let decoded = input.get("encoded_request").and_then(|v| decode_base64(v, "encoded_request").ok().flatten());
+        let decoded_body = input.get("encoded_data").and_then(|v| decode_base64(v, "encoded_data").ok().flatten());
+        let projection = parse_case(&Value::Null, "", &json!({"stages":[stage]}));
+        let projected_transaction = projection.get("transactions").and_then(Value::as_array).and_then(|v| v.first()).cloned();
+        let retry_once = stage.get("output").and_then(|o| o.get("retry_once")).cloned();
         json!({"stage_id":format!("{}#{}:input", case_id.as_str().unwrap_or("?"), index), "source_fields":input,
             "decoded_encoded_request_base64":decoded.map(|b| base64::engine::general_purpose::STANDARD.encode(b)),
+            "decoded_encoded_data_base64":decoded_body.map(|b| base64::engine::general_purpose::STANDARD.encode(b)),
+            "projected_transaction":projected_transaction,
+            "stage_output":{"retry_once":retry_once,"retry_attempt_projection":"not inferred from adjacent stages; raw stage output retained"},
             "mapping":{"target":"v1 T","wire_octets":"unchanged in parsed byte fields","provenance":"adapter mapping; FTW host semantics unverified"}})
     }).collect()).unwrap_or_default()
 }
@@ -1239,6 +1268,56 @@ mod tests {
         assert_eq!(bytes(&json!([0, 255])), json!([0, 255]));
     }
     #[test]
+    fn encoded_data_decodes_exact_body_octets_and_invalid_base64_is_pending() {
+        use base64::Engine as _;
+        let encoded = base64::engine::general_purpose::STANDARD.encode([0, 255, 13, 10]);
+        let test = json!({"stages":[{"input":{"encoded_data":encoded},"output":{}}]});
+        let case = parse_case(&json!({}), "body.yaml", &test);
+        assert_eq!(
+            case["transactions"][0]["request_body"],
+            json!([[0, 255, 13, 10]])
+        );
+        assert_eq!(case["assertions"][0]["projection_status"], "representable");
+        let invalid = json!({"stages":[{"input":{"encoded_data":"%%%"},"output":{}}]});
+        let pending = parse_case(&json!({}), "body.yaml", &invalid);
+        assert_eq!(pending["transactions"][0]["request_body"], json!([]));
+        assert_eq!(pending["assertions"][0]["projection_status"], "pending");
+        assert!(
+            pending["assertions"][0]["projection_reason"][0]
+                .as_str()
+                .unwrap()
+                .contains("invalid encoded_data base64")
+        );
+        for invalid_input in [
+            json!({"encoded_data": null}),
+            json!({"encoded_data": 7}),
+            json!({"encoded_data": {"value": "AQ=="}}),
+            json!({"encoded_data": ["AQ=="]}),
+            json!({"encoded_data": "%%%"}),
+        ] {
+            let malformed = json!({"stages":[{"input":invalid_input,"output":{}}]});
+            let projected = parse_case(&json!({}), "body.yaml", &malformed);
+            assert_eq!(projected["transactions"].as_array().unwrap().len(), 1);
+            assert_eq!(projected["transactions"][0]["request_body"], json!([]));
+            assert_eq!(projected["assertions"][0]["projection_status"], "pending");
+            assert!(!projected["assertions"][0]["projection_reason"].is_null());
+        }
+        let empty = json!({"stages":[{"input":{"encoded_data":""},"output":{}}]});
+        let empty = parse_case(&json!({}), "body.yaml", &empty);
+        assert_eq!(empty["transactions"][0]["request_body"], json!([[ ] ]));
+        assert_eq!(empty["assertions"][0]["projection_status"], "representable");
+        let conflict = json!({"stages":[{"input":{"data":"plain","encoded_data":"AQ=="},"output":{}}]});
+        let conflict = parse_case(&json!({}), "body.yaml", &conflict);
+        assert_eq!(conflict["transactions"][0]["request_body"], json!([[112,108,97,105,110]]));
+        assert_eq!(conflict["assertions"][0]["projection_status"], "representable");
+    }
+    #[test]
+    fn encoded_request_base64_accepts_go_compatible_crlf_wrapping() {
+        let test = json!({"stages":[{"input":{"encoded_request":"R0VUIC8gSFRUUC8xLjENCg0K\n"},"output":{}}]});
+        let case = parse_case(&json!({}), "request.yaml", &test);
+        assert_eq!(case["assertions"][0]["projection_status"], "representable");
+    }
+    #[test]
     fn ftw_version_prefix_is_removed_only_for_transport_fixture() {
         assert_eq!(
             version_bytes(&json!({"version":"HTTP/1.1"})),
@@ -1274,7 +1353,8 @@ mod tests {
         assert_eq!(tx["method"], bytes(&json!("GET")));
         assert_eq!(tx["uri"], bytes(&json!("/")));
         assert_eq!(tx["version"], bytes(&json!("1.1")));
-        assert_eq!(tx["protocol"], bytes(&json!("HTTP/1.1")));
+        assert_eq!(tx["protocol"], bytes(&json!("http")));
+        assert_eq!(tx["server_ip"], bytes(&json!("localhost")));
         assert_eq!(tx["wait_ms"], 0);
         assert_eq!(case["assertions"][0]["status"], 403);
     }
@@ -1322,6 +1402,46 @@ mod tests {
                 .as_str()
                 .unwrap()
                 .contains("unverified")
+        );
+        assert_eq!(
+            sidecar[0]["projected_transaction"]["uri"],
+            bytes(&json!("/wire"))
+        );
+    }
+    #[test]
+    fn auxiliary_projection_keeps_ordered_raw_and_generated_stage_views() {
+        let test = json!({"stages":[
+            {"input":{"method":"POST","uri":"/one","data":"é","headers":{"X-A":"1","X-B":"2"},"autocomplete_headers":true},"output":{"retry_once":true}},
+            {"input":{"method":"GET","uri":"/two","headers":{"X-A":"3"},"autocomplete_headers":false},"output":{}}
+        ]});
+        let sidecar = auxiliary_metadata(&json!("ordered"), &test);
+        assert_eq!(sidecar.len(), 2);
+        assert_eq!(sidecar[0]["stage_id"], "ordered#0:input");
+        assert_eq!(sidecar[1]["stage_id"], "ordered#1:input");
+        assert_eq!(
+            sidecar[0]["projected_transaction"]["request_headers"]
+                .as_array()
+                .unwrap()
+                .len(),
+            4
+        );
+        assert_eq!(
+            sidecar[0]["projected_transaction"]["request_body"],
+            json!([[195, 169]])
+        );
+        assert_eq!(sidecar[0]["stage_output"]["retry_once"], true);
+        assert!(
+            sidecar[0]["stage_output"]["retry_attempt_projection"]
+                .as_str()
+                .unwrap()
+                .contains("not inferred")
+        );
+        assert_eq!(
+            sidecar[1]["projected_transaction"]["request_headers"]
+                .as_array()
+                .unwrap()
+                .len(),
+            1
         );
     }
     #[test]
@@ -1391,6 +1511,31 @@ mod tests {
         assert_eq!(
             headers[2][1],
             bytes(&json!("application/x-www-form-urlencoded"))
+        );
+    }
+
+    #[test]
+    fn ftw_autocomplete_defaults_true_and_stop_magic_is_its_inverse() {
+        let project = |input| {
+            let test = json!({"stages":[{"input":input,"output":{}}]});
+            parse_case(&json!({}), "fixture.yaml", &test)["transactions"][0]["request_headers"]
+                .clone()
+        };
+        let defaults = project(json!({"method":"POST", "data":"abc"}));
+        assert_eq!(defaults.as_array().map(Vec::len), Some(2));
+        assert_eq!(defaults[0][0], bytes(&json!("Content-Length")));
+        assert_eq!(defaults[1][0], bytes(&json!("Content-Type")));
+        assert!(
+            project(json!({"method":"POST", "data":"abc", "stop_magic":true}))
+                .as_array()
+                .unwrap()
+                .is_empty()
+        );
+        assert_eq!(
+            project(json!({"method":"POST", "data":"abc", "stop_magic":false}))
+                .as_array()
+                .map(Vec::len),
+            Some(2)
         );
     }
 }
