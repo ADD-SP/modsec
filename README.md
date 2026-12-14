@@ -24,13 +24,39 @@ GET, POST, GET with one compiled ruleset and independent transactions.
 
 The initial boundary is `Engine -> RuleSet -> Transaction`; loading and
 execution are synchronous. Request data is borrowed, while compiled rule data
-is owned by the immutable ruleset. The parser in this bootstrap supports only
-the explicitly documented directive subset. Generator evaluation selected
-Logos 0.16.1 for lexing and LALRPOP 0.23.2 for parsing; both releases predate
-this work by more than 336 hours (release dates 2026-01-30 and 2026-10-19).
-Generator integration and complete transitive dependency age/audit checks are
-not yet complete, so this bootstrap parser does not yet satisfy the generated
-Lexer and Parser requirement. No project-written unsafe or FFI is used.
+is owned by the immutable ruleset. Logos 0.14.4 generates the lexer and `peg`
+0.8.4 generates the parser. The Logos lexer emits spanned tokens; the PEG
+grammar consumes those tokens and accepts complete directive lines. There is no
+handwritten syntax-parser fallback. Semantic checks compile the accepted
+subset into the ruleset.
+
+Logos is preferred for compile-time lexer generation and borrowed source
+spans. PEG was selected over the credible LALRPOP 0.23.2 alternative because
+its token-slice interface and inline semantic actions keep this deliberately
+small bootstrap parser compact and avoid a separate parser build script.
+LALRPOP remains viable if ambiguity or diagnostics justify migration; no
+performance superiority is claimed. Neither generator implies broad SecLang
+support. No project-written unsafe or FFI is used.
+
+## Dependencies and verification
+
+Logos and `peg` are direct library dependencies; their helper/code-generation
+crates are locked transitively in `Cargo.lock`. There are no separate project
+build- or dev-dependencies. The dependency-age evidence checked every locked
+registry crate against crates.io `created_at` metadata and archive checksums;
+all direct and transitive versions exceed 336 hours. The report and raw
+metadata are retained as this PR's dependency evidence. `deny.toml` intentionally
+allows Apache-2.0, MIT, and Unicode-3.0 only, rejects duplicate versions and
+wildcard requirements, and allows only crates.io sources. `cargo audit` found
+no known advisories at the recorded database revision. These are point-in-time
+checks, not a guarantee of future security.
+
+Verification commands: `cargo test --workspace --locked`,
+`cargo run --locked -p modsec --example three_transactions`,
+`RUSTFLAGS=-Dwarnings cargo build --workspace --locked`,
+`cargo clippy --workspace --all-targets --locked -- -D warnings`,
+`cargo +nightly fmt --all -- --check`, `cargo audit`, and
+`cargo deny --locked check`.
 
 ## Current limitations
 
@@ -56,12 +82,29 @@ b"/example"))` 在事务生命周期内借用请求字节；`process_request_hea
 ### 引导版本设计与生成器评估
 
 初始接口边界为 `Engine -> RuleSet -> Transaction`；加载和执行均为同步操作。
-请求数据采用借用，已编译规则由不可变规则集持有。本引导版本解析器仅支持上述
-明确列出的指令子集。生成器评估已选择 Logos 0.16.1（词法分析）和 LALRPOP
-0.23.2（语法解析）；其发布时间分别为 2026-01-30 和 2026-10-19，均早于本次
-工作超过 336 小时。生成器集成以及全部传递依赖的发布时间和审计检查尚未完成，
-因此当前引导解析器尚不满足生成式 Lexer/Parser 要求。未使用项目自写 unsafe 或
-FFI。
+请求数据采用借用，已编译规则由不可变规则集持有。Logos 0.14.4 生成词法分析器，
+`peg` 0.8.4 生成语法解析器：前者输出带跨度的 token，后者消费该 token 切片并识别
+完整指令行，不存在手写语法解析回退。语义检查将支持子集编译到规则集。
+
+选择 Logos 是因为它可在编译期生成 lexer 并保留借用的源码跨度。与 LALRPOP 0.23.2
+相比，PEG 的 token-slice 接口及内嵌语义动作更适合当前刻意保持精简的引导解析器，
+无需额外 parser 构建脚本。若歧义或诊断需求证明有必要，仍可重新评估 LALRPOP；不声称
+性能优越。生成器不代表支持完整 SecLang。项目未自写 unsafe 或 FFI。
+
+### 依赖与验证
+
+Logos 0.14.4 与 `peg` 0.8.4 是库的直接依赖；相关辅助/代码生成 crate 由
+`Cargo.lock` 固定。本切片没有额外项目构建或开发依赖。依赖年龄证据逐一检查锁文件内
+所有注册表 crate 的 crates.io `created_at` 元数据和归档校验和，直接及传递版本均超过
+336 小时；报告及原始元数据作为本 PR 的依赖证据保存。`deny.toml` 有意仅允许
+Apache-2.0、MIT、Unicode-3.0，拒绝重复版本及通配符依赖，并仅允许 crates.io 来源。
+记录的 RustSec 数据库版本未发现已知公告。这是特定时间的检查，不保证未来安全。
+
+验证命令：`cargo test --workspace --locked`、
+`cargo run --locked -p modsec --example three_transactions`、
+`RUSTFLAGS=-Dwarnings cargo build --workspace --locked`、
+`cargo clippy --workspace --all-targets --locked -- -D warnings`、
+`cargo +nightly fmt --all -- --check`、`cargo audit`、`cargo deny --locked check`。
 
 ### 当前限制
 
