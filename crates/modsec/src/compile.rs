@@ -33,6 +33,11 @@ pub(super) enum Statement {
         name: String,
         line: usize,
     },
+    TargetUpdate {
+        rule_id: u32,
+        targets: String,
+        line: usize,
+    },
 }
 
 /// Parse the control token's tag using the v3.0.17 scanner's REMOVE_RULE_BY alphabet.
@@ -48,16 +53,12 @@ fn ctl_remove_ids(control: &str) -> Option<crate::RuleIdRemoval> {
     if !name.eq_ignore_ascii_case("ruleRemoveById") || values.is_empty() {
         return None;
     }
-    let mut ids = Vec::new();
-    let mut ranges = Vec::new();
-    // ModSecurity's action scanner ends an unquoted action value at ASCII
-    // whitespace; a following token is parsed as another action, not an ID.
-    // Keep the public loader aligned instead of accepting a Rust-only list.
-    if values.bytes().any(|byte| byte.is_ascii_whitespace()) {
+    if values.split_ascii_whitespace().count() != 1 {
         return None;
     }
-    {
-        let value = values;
+    let mut ids = Vec::new();
+    let mut ranges = Vec::new();
+    for value in values.split_ascii_whitespace() {
         if let Some((left, right)) = value.split_once('-') {
             if right.contains('-') {
                 return None;
@@ -77,6 +78,16 @@ fn ctl_remove_ids(control: &str) -> Option<crate::RuleIdRemoval> {
     } else {
         Some((ids, ranges))
     }
+}
+
+fn ctl_request_body_processor(control: &str) -> Option<RuleAction> {
+    let (name, processor) = control.split_once('=')?;
+    if !name.eq_ignore_ascii_case("requestBodyProcessor") {
+        return None;
+    }
+    processor
+        .eq_ignore_ascii_case("URLENCODED")
+        .then_some(RuleAction::RequestBodyProcessorUrlEncoded)
 }
 
 /// Validate parsed statements and compile their supported semantics.
@@ -133,6 +144,98 @@ pub(super) fn compile(
                     severity: None,
                     audit_logging: None,
                 });
+            }
+            Statement::TargetUpdate {
+                rule_id,
+                targets,
+                line,
+            } => {
+                let index = rules
+                    .iter()
+                    .position(|rule| rule.id == rule_id)
+                    .ok_or_else(|| {
+                        LoadError::new(
+                            line,
+                            format!("SecRuleUpdateTargetById references unknown rule id {rule_id}"),
+                        )
+                    })?;
+                let parsed = crate::target_list::parse(&targets)
+                    .map_err(|_| LoadError::new(line, "invalid target update list"))?;
+                let mut additions = Vec::new();
+                for target in parsed {
+                    if target.excluded {
+                        return Err(LoadError::new(
+                            line,
+                            "negative SecRuleUpdateTargetById targets are not supported yet",
+                        ));
+                    }
+                    let family = target.variable.to_ascii_uppercase();
+                    let selector = target.selector;
+                    let scalar_supported = matches!(
+                        family.as_str(),
+                        "REQUEST_METHOD"
+                            | "RESPONSE_STATUS"
+                            | "RESPONSE_BODY"
+                            | "RESPONSE_HEADERS"
+                            | "RESPONSE_HEADERS_NAMES"
+                            | "RESPONSE_HEADERS_COUNT"
+                            | "UNIQUE_ID"
+                            | "REMOTE_ADDR"
+                            | "REMOTE_PORT"
+                            | "SERVER_ADDR"
+                            | "SERVER_PORT"
+                            | "REQUEST_URI"
+                            | "REQUEST_URI_RAW"
+                            | "REQUEST_URI_PATH"
+                            | "REQUEST_FILENAME"
+                            | "QUERY_STRING"
+                            | "REQUEST_HEADERS"
+                            | "REQUEST_HEADERS_NAMES"
+                            | "REQUEST_HEADERS_COUNT"
+                            | "REQUEST_COOKIES"
+                            | "REQUEST_COOKIES_NAMES"
+                            | "REQUEST_COOKIES_COUNT"
+                            | "ARGS"
+                            | "ARGS_GET"
+                            | "ARGS_POST"
+                            | "ARGS_NAMES"
+                            | "ARGS_COUNT"
+                            | "ARGS_GET_NAMES"
+                            | "ARGS_POST_NAMES"
+                            | "ARGS_GET_COUNT"
+                            | "ARGS_POST_COUNT"
+                    );
+                    let collection = matches!(
+                        family.as_str(),
+                        "REQUEST_HEADERS" | "REQUEST_COOKIES" | "ARGS" | "ARGS_GET" | "ARGS_POST"
+                    );
+                    let supported = if selector.is_some() {
+                        collection
+                    } else {
+                        scalar_supported
+                    };
+                    if !supported {
+                        return Err(LoadError::new(
+                            line,
+                            "unsupported variable in target update",
+                        ));
+                    }
+                    additions.push(selector.map_or_else(
+                        || target.variable.to_owned(),
+                        |s| format!("{}:{s}", target.variable),
+                    ));
+                }
+                match &mut rules[index].condition {
+                    RuleCondition::RequestVariables { selectors, .. } => {
+                        selectors.extend(additions)
+                    }
+                    _ => {
+                        return Err(LoadError::new(
+                            line,
+                            "target update requires a request-variable rule",
+                        ));
+                    }
+                }
             }
             Statement::Action { actions, line } => {
                 let mut id = None;
@@ -208,6 +311,12 @@ pub(super) fn compile(
                             compiled.push(RuleAction::RemoveByTag {
                                 tag: tag.to_owned(),
                             });
+                        } else if let Some(processor) = ctl_request_body_processor(control) {
+                            compiled.push(processor);
+                        } else if control.split_once('=').is_some_and(|(name, _)| {
+                            name.eq_ignore_ascii_case("requestBodyProcessor")
+                        }) {
+                            return Err(LoadError::new(line, "unsupported request body processor"));
                         } else {
                             return Err(LoadError::new(
                                 line,
@@ -550,6 +659,12 @@ pub(super) fn compile(
                             compiled_actions.push(RuleAction::RemoveByTag {
                                 tag: tag.to_owned(),
                             });
+                        } else if let Some(processor) = ctl_request_body_processor(control) {
+                            compiled_actions.push(processor);
+                        } else if control.split_once('=').is_some_and(|(name, _)| {
+                            name.eq_ignore_ascii_case("requestBodyProcessor")
+                        }) {
+                            return Err(LoadError::new(line, "unsupported request body processor"));
                         } else {
                             return Err(LoadError::new(
                                 line,
@@ -710,6 +825,7 @@ pub(super) fn compile(
                         let supported = matches!(
                             family.as_str(),
                             "REQUEST_METHOD"
+                                | "REQBODY_PROCESSOR"
                                 | "RESPONSE_STATUS"
                                 | "RESPONSE_BODY"
                                 | "RESPONSE_HEADERS"
