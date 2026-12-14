@@ -853,35 +853,11 @@ pub(super) fn compile(
                     } else if action == "t" {
                         match value.unwrap_or("") {
                             "none" => transformations.clear(),
-                            t => transformations.push(match t {
-                                "lowercase" => crate::Transformation::Lowercase,
-                                "utf8toUnicode" => crate::Transformation::Utf8ToUnicode,
-                                "trim" => crate::Transformation::Trim,
-                                "removeWhitespace" => crate::Transformation::RemoveWhitespace,
-                                "removeNulls" => crate::Transformation::RemoveNulls,
-                                "urlDecode" => crate::Transformation::UrlDecode,
-                                "urlDecodeUni" => crate::Transformation::UrlDecodeUni,
-                                "hexEncode" => crate::Transformation::HexEncode,
-                                "sha1" => crate::Transformation::Sha1,
-                                "htmlEntityDecode" => crate::Transformation::HtmlEntityDecode,
-                                "jsDecode" => crate::Transformation::JsDecode,
-                                "escapeSeqDecode" => crate::Transformation::EscapeSeqDecode,
-                                "cssDecode" => crate::Transformation::CssDecode,
-                                "normalizePath" => crate::Transformation::NormalizePath,
-                                "normalizePathWin" => crate::Transformation::NormalizePathWin,
-                                "base64Decode" => crate::Transformation::Base64Decode,
-                                "length" => crate::Transformation::Length,
-                                "compressWhitespace" => crate::Transformation::CompressWhitespace,
-                                "cmdLine" => crate::Transformation::CmdLine,
-                                "replaceComments" => crate::Transformation::ReplaceComments,
-                                "removeCommentsChar" => crate::Transformation::RemoveCommentsChar,
-                                _ => {
-                                    return Err(LoadError::new(
-                                        line,
-                                        format!("unsupported transformation `{t}`"),
-                                    ));
-                                }
-                            }),
+                            t => transformations.push(
+                                crate::transformations::resolve_builtin(t).ok_or_else(|| {
+                                    LoadError::new(line, format!("unsupported transformation `{t}`"))
+                                })?,
+                            ),
                         }
                     } else if action == "multiMatch" {
                         if value.is_some() {

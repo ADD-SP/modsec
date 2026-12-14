@@ -255,6 +255,35 @@ pub enum Transformation {
     RemoveCommentsChar,
 }
 
+/// Resolve a SecLang transformation name to its built-in implementation.
+/// Names are matched case-sensitively, as in rule action parsing.
+pub(crate) fn resolve_builtin(name: &str) -> Option<Transformation> {
+    Some(match name {
+        "lowercase" => Transformation::Lowercase,
+        "utf8toUnicode" => Transformation::Utf8ToUnicode,
+        "trim" => Transformation::Trim,
+        "removeWhitespace" => Transformation::RemoveWhitespace,
+        "removeNulls" => Transformation::RemoveNulls,
+        "urlDecode" => Transformation::UrlDecode,
+        "urlDecodeUni" => Transformation::UrlDecodeUni,
+        "hexEncode" => Transformation::HexEncode,
+        "sha1" => Transformation::Sha1,
+        "htmlEntityDecode" => Transformation::HtmlEntityDecode,
+        "jsDecode" => Transformation::JsDecode,
+        "escapeSeqDecode" => Transformation::EscapeSeqDecode,
+        "cssDecode" => Transformation::CssDecode,
+        "normalizePath" => Transformation::NormalizePath,
+        "normalizePathWin" => Transformation::NormalizePathWin,
+        "base64Decode" => Transformation::Base64Decode,
+        "length" => Transformation::Length,
+        "compressWhitespace" => Transformation::CompressWhitespace,
+        "cmdLine" => Transformation::CmdLine,
+        "replaceComments" => Transformation::ReplaceComments,
+        "removeCommentsChar" => Transformation::RemoveCommentsChar,
+        _ => return None,
+    })
+}
+
 /// Apply a transformation list to bytes, preserving an input borrow when possible.
 ///
 /// A `None` entry resets the pending list, matching its role as a transform-list
