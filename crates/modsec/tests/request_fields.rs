@@ -302,6 +302,23 @@ fn phase_one_ctl_selects_urlencoded_processor_for_later_phase_two_only() {
         first.request_body_arguments().unwrap()[0].value.as_bytes(),
         b"value"
     );
+    let argument_rule = modsec::Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@streq POST\" \"id:7120,phase:1,pass,ctl:requestBodyProcessor=URLENCODED\"\n",
+            "SecRule ARGS:fruit \"@streq pear\" \"id:7121,phase:2,deny,status:422\"\n",
+        ))
+        .unwrap();
+    let mut fruit = argument_rule
+        .transaction(Request::new("POST").with_request_body(b"fruit=pear"));
+    fruit.process_request_headers().unwrap();
+    assert_eq!(
+        fruit.process_request_body().unwrap(),
+        modsec::Outcome::Deny {
+            status: 422,
+            rule_id: 7121
+        }
+    );
 
     let mut isolated = rules.transaction(Request::new("GET").with_request_body(body));
     isolated.process_request_headers().unwrap();
