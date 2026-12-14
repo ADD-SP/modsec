@@ -243,6 +243,10 @@ enum RuleAction {
     InitIp {
         key: String,
     },
+    /// Bind the transaction to the GLOBAL namespace after this rule's actions.
+    InitGlobal {
+        key: String,
+    },
     Skip {
         count: usize,
     },

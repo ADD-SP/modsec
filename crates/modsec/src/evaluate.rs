@@ -495,6 +495,12 @@ pub(super) fn request_headers(
                     }
                 }
                 RuleAction::InitIp { key } => pending_ip_key = Some(key.clone()),
+                RuleAction::InitGlobal { .. } => {
+                    return Err(StateError::InvalidSetVar(
+                        "GLOBAL binding is not wired into transaction evaluation".to_owned(),
+                    )
+                    .into());
+                }
                 RuleAction::Deny { status } => {
                     if mode == RuleEngineMode::On {
                         return Ok((
