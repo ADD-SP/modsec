@@ -53,6 +53,7 @@ pub mod state;
 pub mod statement;
 pub mod target_list;
 pub mod validation;
+pub mod xml;
 
 peg::parser! {
     grammar sec_lang<'tok, 'src>() for [&'tok lexer::Lexeme<'src>] {
