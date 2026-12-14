@@ -30,7 +30,7 @@ def replay(fixture: Path, rules: Path, runner: Path, test_id: str) -> dict:
     body = fields.get("data", fields.get("body", ""))
     if not isinstance(body, str):
         raise ValueError("request body must be decoded text")
-    unsupported_fields = sorted(set(fields) - {"method", "uri", "headers", "data", "body"})
+    unsupported_fields = sorted(set(fields) - {"method", "uri", "version", "headers", "data", "body", "dest_addr", "port"})
     expected_ids = []
     unexpected_ids = []
     pred = stage.predictions or {}
@@ -41,12 +41,20 @@ def replay(fixture: Path, rules: Path, runner: Path, test_id: str) -> dict:
                 values = log[key] if isinstance(log[key], list) else [log[key]]
                 target = unexpected_ids if key.startswith("no_") else expected_ids
                 target.extend(int(value) for value in values)
-    if "method" not in fields or "uri" not in fields:
-        raise ValueError("baseline stage must explicitly supply method and uri")
-    method = fields["method"]
-    uri = fields["uri"]
+    method = fields.get("method", "")
+    uri = fields.get("uri", "")
     if not isinstance(method, str) or not isinstance(uri, str):
         raise ValueError("method and uri must be text")
+    version = fields.get("version", "1.1")
+    dest_addr = fields.get("dest_addr", "127.0.0.1")
+    port = fields.get("port", 80)
+    if not all(isinstance(value, str) for value in (version, dest_addr)):
+        raise ValueError("version and dest_addr must be text")
+    if isinstance(port, bool) or not isinstance(port, (int, str)) or (isinstance(port, str) and not port.isdecimal()):
+        raise ValueError("port must be an integer or decimal text")
+    port_number = int(port)
+    if not 0 <= port_number <= 65535:
+        raise ValueError("port must be between 0 and 65535")
     def field(value: bytes) -> bytes:
         return struct.pack(">I", len(value)) + value
     response_status = fields.get("response_status")
@@ -64,7 +72,7 @@ def replay(fixture: Path, rules: Path, runner: Path, test_id: str) -> dict:
         if not 100 <= response_code <= 599:
             raise ValueError("response_status code must be between 100 and 599")
     response_supplied = response_status is not None or "response_body" in fields or "response_data" in fields
-    frame = (b"MRQ2" if response_supplied else b"MRQ1") + field(method.encode()) + field(uri.encode()) + field(b"1.1")
+    frame = (b"MRQ3" if response_supplied else b"MRQ4") + field(method.encode()) + field(uri.encode()) + field(version.encode()) + field(dest_addr.encode()) + field(str(port_number).encode())
     frame += struct.pack(">I", len(headers))
     for name, value in headers.items():
         frame += field(name.encode()) + field(value.encode())
@@ -103,7 +111,7 @@ def replay(fixture: Path, rules: Path, runner: Path, test_id: str) -> dict:
     output = pred if isinstance(pred, dict) else {}
     unsupported_predicates = sorted(set(output) - supported_predicates)
     return {"fixture": fixture.name, "rule_id": case.rule_id, "test_id": case.test_id,
-            "stage": stage.index, "mapped_input": {"method": method, "uri": uri, "headers": list(headers.items())},
+            "stage": stage.index, "mapped_input": {"method": method, "uri": uri, "version": version, "dest_addr": dest_addr, "port": port_number, "headers": list(headers.items())},
             "unsupported_input_fields": sorted(set(unsupported_fields) - {"response_status", "response_body", "response_data"}),
             "expected_log_ids": expected_ids, "unexpected_log_ids": unexpected_ids,
             "observed_log_ids": [item["id"] for item in observed_ordered],

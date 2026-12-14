@@ -139,6 +139,26 @@ SecRule RESPONSE_BODY "@contains response-token" "id:910008,phase:4,pass,log,msg
         self.assertEqual(result.returncode,0,result.stderr)
         self.assertNotIn("rule\t910008",result.stdout)
 
+    def test_connection_and_version_fields_reach_public_apis(self):
+        rules='''SecRuleEngine On
+SecRule SERVER_ADDR "@streq 192.0.2.7" "id:910020,phase:1,pass,log,msg:'addr'"
+SecRule SERVER_PORT "@streq 8081" "id:910021,phase:1,pass,log,msg:'port'"
+'''
+        def item(value): return struct.pack(">I",len(value))+value
+        frame=b"MRQ4"+item(b"GET")+item(b"/")+item(b"HTTP/1.1")+item(b"192.0.2.7")+item(b"8081")+struct.pack(">I",0)+item(b"")
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/"mapping.conf"; path.write_text(rules)
+            result=subprocess.run([str(self.binary),str(path)],input=frame,capture_output=True)
+        self.assertEqual(result.returncode,0,result.stderr.decode())
+        for rule_id in (910020,910021): self.assertIn(f"rule\t{rule_id}".encode(),result.stdout)
+
+    def test_malformed_mrq3_connection_and_trailing_frame_rejected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/"empty.conf"; path.write_text("SecRuleEngine On\n")
+            for frame in (b"MRQ4", b"MRQ4"+self.frame()[4:]+struct.pack(">I",1)+b"x"):
+                result=subprocess.run([str(self.binary),str(path)],input=frame,capture_output=True)
+                self.assertNotEqual(result.returncode,0)
+
 
 if __name__ == "__main__":
     unittest.main()

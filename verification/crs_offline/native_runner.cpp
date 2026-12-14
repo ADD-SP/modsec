@@ -6,8 +6,9 @@
 #include <string>
 #include <cstdint>
 #include <iomanip>
+#include <stdexcept>
 
-// Binary stdin protocol: MRQ1 request-only, or MRQ2 with response fields.
+// Binary stdin protocol: MRQ3 carries destination plus response; MRQ4 destination only.
 // Length-prefixed fields preserve embedded NUL bytes.
 static bool readU32(uint32_t &n) { unsigned char b[4]; if (!std::cin.read(reinterpret_cast<char*>(b),4)) return false; n=(uint32_t(b[0])<<24)|(uint32_t(b[1])<<16)|(uint32_t(b[2])<<8)|b[3]; return true; }
 static bool readBytes(std::string &s) { uint32_t n; if (!readU32(n)) return false; s.resize(n); return n == 0 || bool(std::cin.read(s.data(), n)); }
@@ -29,10 +30,20 @@ int main(int argc, char **argv) {
     modsecurity::RulesSet rules; int loaded=rules.loadFromUri(argv[1]); std::cout << "load\t" << loaded << "\n";
     if (loaded < 0) { std::cerr << "profile_load_failed\t" << rules.m_parserError.str() << "\n"; return 1; }
     char magic[4]; std::string method,uri,version;
-    if (!std::cin.read(magic,4) || (std::string(magic,4)!="MRQ1" && std::string(magic,4)!="MRQ2") || !readBytes(method) || !readBytes(uri) || !readBytes(version)) { std::cerr << "invalid_frame\n"; return 2; }
-    const bool framed_response = std::string(magic,4)=="MRQ2";
+    if (!std::cin.read(magic,4) || (std::string(magic,4)!="MRQ1" && std::string(magic,4)!="MRQ2" && std::string(magic,4)!="MRQ3" && std::string(magic,4)!="MRQ4") || !readBytes(method) || !readBytes(uri) || !readBytes(version)) { std::cerr << "invalid_frame\n"; return 2; }
+    const std::string frame_type(magic,4);
+    const bool framed_response = frame_type=="MRQ2" || frame_type=="MRQ3";
+    std::string dest_addr="127.0.0.1"; uint32_t dest_port=80;
+    if (frame_type=="MRQ3" || frame_type=="MRQ4") {
+        std::string port;
+        if (!readBytes(dest_addr) || !readBytes(port)) { std::cerr << "invalid_connection_frame\n"; return 2; }
+        if (!port.empty()) {
+            try { size_t used=0; unsigned long parsed=std::stoul(port,&used); if (used!=port.size() || parsed>65535) throw std::invalid_argument("port"); dest_port=static_cast<uint32_t>(parsed); }
+            catch (...) { std::cerr << "invalid_destination_port\n"; return 2; }
+        }
+    }
     uint32_t count; if (!readU32(count) || count>100000) { std::cerr << "invalid_header_count\n"; return 2; }
-    modsecurity::Transaction tx(&engine,&rules,nullptr); int rc=tx.processConnection("127.0.0.1",12345,"127.0.0.1",80);
+    modsecurity::Transaction tx(&engine,&rules,nullptr); int rc=tx.processConnection("127.0.0.1",12345,dest_addr.c_str(),dest_port);
     if (rc>=0) rc=tx.processURI(uri.c_str(),method.c_str(),version.c_str());
     for(uint32_t i=0;rc>=0 && i<count;i++) { std::string k,v; if(!readBytes(k)||!readBytes(v)){std::cerr<<"truncated_header\n";return 2;} rc=tx.addRequestHeader(reinterpret_cast<const unsigned char*>(k.data()),k.size(),reinterpret_cast<const unsigned char*>(v.data()),v.size()); }
     std::string body; if(!readBytes(body)){std::cerr<<"truncated_body\n";return 2;}
