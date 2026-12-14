@@ -10,17 +10,11 @@
 #include <unistd.h>
 #include <modsecurity/rule_message.h>
 
-static void log_message(void *, const void *message) {
+static void log_message(void *data, const void *message) {
     if (!message) return;
     const std::string text(static_cast<const char *>(message));
-    static const char hex[] = "0123456789abcdef";
-    std::string encoded;
-    encoded.reserve(text.size() * 2);
-    for (unsigned char byte : text) {
-        encoded.push_back(hex[byte >> 4]);
-        encoded.push_back(hex[byte & 15]);
-    }
-    std::cout << "server_log\t" << encoded << '\n';
+    auto *stream = static_cast<std::string *>(data);
+    if (stream) { *stream += text; *stream += '\n'; }
 }
 
 static void rule_message(void *, const void *message) {
@@ -69,6 +63,7 @@ int main() try {
     const std::string path=".modsec-reference-rules-"+std::to_string(getpid())+".conf";
     { std::ofstream f(path,std::ios::binary); f.write(rules_text.data(),rules_text.size()); if(!f) throw std::runtime_error("rules write failed"); }
     modsecurity::ModSecurity engine; engine.setConnectorInformation("modsec-reference-regression/0.2");
+    std::string transaction_log;
     const char *mode = std::getenv("MODSEC_REFERENCE_LOG_MODE");
     if (mode && std::string(mode) == "rule_message")
         engine.setServerLogCb(rule_message, modsecurity::RuleMessageLogProperty);
@@ -81,7 +76,7 @@ int main() try {
         // Keep it separate from transaction observations and preserve it verbatim.
         throw std::runtime_error("reference rejected fixture rules; parser_error=" + rules.getParserError());
     }
-    modsecurity::Transaction tx(&engine,&rules,nullptr);
+    modsecurity::Transaction tx(&engine,&rules,nullptr, &transaction_log);
     if(tx.processConnection("127.0.0.1",12345,"127.0.0.1",80)<0 || tx.processURI(uri.c_str(),method.c_str(),protocol.c_str())<0) throw std::runtime_error("request setup failed");
     for(const auto& h:headers) if(tx.addRequestHeader(h.first,h.second)<0) throw std::runtime_error("request header rejected");
     auto observe=[&](const char *stage, int rc) {
@@ -96,5 +91,9 @@ int main() try {
     int rh=tx.processResponseHeaders(response_status,"HTTP/1.1"); observe("response_headers",rh);
     for(const auto& chunk:response_body) if(tx.appendResponseBody(reinterpret_cast<const unsigned char*>(chunk.data()),chunk.size())<0) throw std::runtime_error("response body append failed");
     int rb=tx.processResponseBody(); observe("response_body",rb);
-    tx.processLogging(); return 0;
+    tx.processLogging();
+    static const char hex[] = "0123456789abcdef";
+    std::string encoded; for (unsigned char byte : transaction_log) { encoded.push_back(hex[byte >> 4]); encoded.push_back(hex[byte & 15]); }
+    std::cout << "server_log\t" << encoded << '\n';
+    return 0;
 } catch(const std::exception& e) { std::cerr << e.what() << "\n"; return 2; }
