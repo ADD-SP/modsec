@@ -61,7 +61,9 @@ fn multi_match_rejects_conditions_outside_request_variable_evaluation() {
         "SecRule IP:address \"@streq fruit\" \"id:6,phase:1,pass,multiMatch,t:lowercase\"\n",
     ] {
         let source = format!("SecRuleEngine On\n{rule}");
-        let error = Engine.load(&source).expect_err("unsupported multiMatch must fail loading");
+        let error = Engine
+            .load(&source)
+            .expect_err("unsupported multiMatch must fail loading");
         assert!(error.to_string().contains("multiMatch is supported only"));
     }
 }
