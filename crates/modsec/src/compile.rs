@@ -35,10 +35,16 @@ pub(super) fn compile(
                 actions,
                 line,
             } => {
-                if variable != "REQUEST_METHOD" {
+                if !matches!(
+                    variable.as_str(),
+                    "REQUEST_METHOD" | "REQUEST_HEADERS" | "ARGS" | "ARGS_GET" | "ARGS_POST"
+                ) && !["REQUEST_HEADERS:", "ARGS:", "ARGS_GET:", "ARGS_POST:"]
+                    .iter()
+                    .any(|prefix| variable.starts_with(prefix) && variable.len() > prefix.len())
+                {
                     return Err(LoadError::new(line, "unsupported variable"));
                 }
-                let method = operator
+                let expected = operator
                     .strip_prefix("@streq ")
                     .ok_or_else(|| LoadError::new(line, "unsupported operator"))?;
                 let (mut id, mut status, mut phase, mut deny) = (None, None, None, false);
@@ -83,7 +89,8 @@ pub(super) fn compile(
                     return Err(LoadError::new(line, "status must be between 100 and 599"));
                 }
                 rules.push(Rule {
-                    method: method.to_owned(),
+                    variable,
+                    expected: expected.as_bytes().to_vec(),
                     id,
                     status,
                     phase,

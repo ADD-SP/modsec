@@ -90,7 +90,8 @@ pub enum Outcome {
 
 #[derive(Debug, Clone)]
 struct Rule {
-    method: String,
+    variable: String,
+    expected: Vec<u8>,
     id: u32,
     status: u16,
     phase: u8,
@@ -253,10 +254,6 @@ impl<'s, 'r> Transaction<'s, 'r> {
         if !self.ruleset.enabled {
             return Outcome::Continue;
         }
-        evaluate::request_headers(
-            self.ruleset.enabled,
-            &self.ruleset.rules,
-            self.request.method(),
-        )
+        evaluate::request_headers(self.ruleset.enabled, &self.ruleset.rules, &self.request)
     }
 }

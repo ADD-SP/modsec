@@ -17,7 +17,7 @@ pub enum Token {
     #[regex(r#""([^"\\]|\\.)*""#)]
     Quoted,
     /// An identifier-like word accepted by the current lexer.
-    #[regex(r"[A-Za-z_][A-Za-z0-9_]*")]
+    #[regex(r"[A-Za-z_][A-Za-z0-9_:-]*")]
     Word,
     /// A run of decimal digits.
     #[regex(r"[0-9]+")]
