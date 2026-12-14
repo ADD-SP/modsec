@@ -118,24 +118,13 @@ fn differs(actual: &Value, reference: &Value) -> bool {
 fn comparable_pair(actual: &Value, reference: &Value) -> (Value, Value) {
     let mut actual = comparable_view(actual);
     let mut reference = comparable_view(reference);
-    // Missing audit output is an observation gap, not a behavioral mismatch.
-    // Compare returned audit records when both adapters provide them; retain
-    // the original availability in the per-case raw evidence either way.
+    // Missing enabled audit output is incomplete evidence, never an equality.
     if let (Some(a), Some(r)) = (
         actual["transactions"].as_array_mut(),
         reference["transactions"].as_array_mut(),
     ) {
         for (a, r) in a.iter_mut().zip(r.iter_mut()) {
-            if a.get("audit").is_some_and(Value::is_null)
-                || r.get("audit").is_some_and(Value::is_null)
-            {
-                if let Some(map) = a.as_object_mut() {
-                    map.remove("audit");
-                }
-                if let Some(map) = r.as_object_mut() {
-                    map.remove("audit");
-                }
-            } else if let (Some(aa), Some(rr)) = (
+            if let (Some(aa), Some(rr)) = (
                 a.get_mut("audit").and_then(Value::as_object_mut),
                 r.get_mut("audit").and_then(Value::as_object_mut),
             ) {
@@ -418,6 +407,11 @@ fn comparable_view(value: &Value) -> Value {
                 // Do not collapse this host-visible effect into a deny.
                 let mut projected = json!({"kind":"redirect","url":raw_intervention.get("url"),
                     "status":raw_intervention.get("status").or_else(|| tx.get("status"))});
+                // A typed candidate intervention is inherently disruptive;
+                // the reference host schema spells that fact explicitly.
+                if raw_intervention.get("type").and_then(Value::as_str) == Some("redirect") {
+                    projected["disruptive"] = json!(true);
+                }
                 for key in ["disruptive", "pause"] {
                     if let Some(value) = raw_intervention.get(key) { projected[key] = value.clone(); }
                 }
@@ -426,6 +420,9 @@ fn comparable_view(value: &Value) -> Value {
                 || raw_intervention.get("disruptive").and_then(Value::as_bool) == Some(true)
             {
                 let mut projected = json!({"kind":"deny", "status":raw_intervention.get("status")});
+                if raw_intervention.get("type").and_then(Value::as_str) == Some("deny") {
+                    projected["disruptive"] = json!(true);
+                }
                 for key in ["disruptive", "pause", "url"] {
                     if let Some(value) = raw_intervention.get(key) { projected[key] = value.clone(); }
                 }
@@ -1029,8 +1026,8 @@ mod tests {
         let actual = &evidence["actual_raw"];
         let reference = &evidence["reference_raw"];
         assert!(
-            !differs(actual, reference),
-            "the recorded adapter outcomes are semantically equal"
+            differs(actual, reference),
+            "missing candidate audit evidence cannot establish equivalence"
         );
         for observation in [actual, reference] {
             let txs = observation["transactions"]
@@ -1511,8 +1508,8 @@ mod tests {
             "returns":[1],"logs":[],
             "audit":"{\"transaction\":{\"client_ip\":\"127.0.0.1\"}}"
         }]});
-        assert!(!differs(&candidate, &reference));
-        assert_eq!(discrepancy_signature(&candidate, &reference), None);
+        assert!(differs(&candidate, &reference));
+        assert!(discrepancy_signature(&candidate, &reference).is_some());
         let changed = json!({"load":"accept","reason":"","audit_enabled":true,"transactions":[{
             "returns":[1],"logs":[],
             "audit":"{\"transaction\":{\"client_ip\":\"192.0.2.1\"}}"
