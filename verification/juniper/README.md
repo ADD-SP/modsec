@@ -64,6 +64,13 @@ Current-checkout reference effect rerun: built `reference-smoke.cpp` against `pk
 
 Action-node breadth increment: recursive grammar `act` selection now includes generated `tag`, `severity`, `log`, and `nolog` nodes in addition to TX mutation, expiration, capture, message, and logdata nodes; tests assert the added alternatives are reachable in deterministic sampling. Seed 141421, 512 grammar cases (revisions after this change), all loaded through the unmodified v3.0.17 public `RulesSet::loadFromUri` API (512 accepted, 0 rejected). This is sampled load validation; host-effect semantics for the added metadata/log action alternatives were not independently compared.
 
+The grammar-mode operator derivation now covers 27 alternative operator forms
+from the official parser's `op` production, including argumentless validation
+and detection operators, numeric comparisons, string comparisons, IP match,
+and negated forms. A deterministic reachability test exercises all declared
+families. This is still a finite modeled subset, not the entire operator
+production or semantic compatibility guarantee.
+
 Current-checkout repeatable reference effect check (seed 7, foundation indices
 1 and 2): the public API harness compiled against `pkg-config modsecurity`
 3.0.17 and executed both generated rule files. Index 1 matches `ARGS:x`, sets

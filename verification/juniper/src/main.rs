@@ -236,7 +236,10 @@ impl Derivation<'_> {
 
     fn rule(&mut self) -> (String, &'static str, String, String) {
         let variable = self.variables();
-        let op = match self.alternative("op", 16) {
+        // Operator alternatives mirror SecLang's `op` productions in the
+        // pinned v3.0.17 parser. Argument-bearing terminals stay attached to
+        // their production; negation is a separate grammar form.
+        let op = match self.alternative("op", 27) {
             0 => "@streq GET",
             1 => "@rx ^/",
             2 => "@contains hit",
@@ -252,7 +255,18 @@ impl Derivation<'_> {
             12 => "@validateByteRange 0-255",
             13 => "!@beginsWith absent",
             14 => "!@contains absent",
-            _ => "@unconditionalMatch",
+            15 => "@ge 200",
+            16 => "@le 200",
+            17 => "@lt 404",
+            18 => "@strEq GET",
+            19 => "@strMatch GET",
+            20 => "@ipMatch 127.0.0.1",
+            21 => "@validateUrlEncoding",
+            22 => "@validateUtf8Encoding",
+            23 => "@inspectFileNames",
+            24 => "@inspectFile",
+            25 => "@detectSQLi",
+            _ => "@detectXSS",
         };
         // Derive a bounded recursive action list from `actions_may_quoted ->
         // actions_may_quoted COMMA act | act`. Every choice is an actual act
@@ -800,6 +814,37 @@ mod tests {
                 "unreached action node: {required}"
             );
         }
+    }
+
+    #[test]
+    fn grammar_walk_reaches_operator_production_families() {
+        let mut operators = std::collections::BTreeSet::new();
+        for seed in 0..20_000 {
+            let mut rng = Rng(seed);
+            let mut derivation = Derivation {
+                rng: &mut rng,
+                visits: Vec::new(),
+            };
+            let (_, operator, _, _) = derivation.rule();
+            operators.insert(operator);
+        }
+        for expected in [
+            "@ge 200",
+            "@le 200",
+            "@lt 404",
+            "@strEq GET",
+            "@strMatch GET",
+            "@ipMatch 127.0.0.1",
+            "@validateUrlEncoding",
+            "@detectSQLi",
+            "@detectXSS",
+        ] {
+            assert!(
+                operators.contains(expected),
+                "operator not reached: {expected}"
+            );
+        }
+        assert!(operators.len() >= 24);
     }
 
     #[test]
