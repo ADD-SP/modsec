@@ -43,16 +43,45 @@ def main():
     for name, value in headers.items():
         frame += text(name, "header name") + text(value, "header value")
     frame += str(len(body)) + "\n" + "".join(text(part, "request body chunk") for part in body)
+    response = case.get("response", {})
+    if not isinstance(response, dict):
+        fail("unsupported response representation")
+    response_headers = response.get("headers", {})
+    if not isinstance(response_headers, dict) or not all(isinstance(k, str) and isinstance(v, str) for k, v in response_headers.items()):
+        fail("unsupported response headers representation")
+    response_body = response.get("body", [])
+    if not isinstance(response_body, list) or not all(isinstance(part, str) for part in response_body):
+        fail("unsupported response body representation (expected array of strings)")
+    frame += str(len(response_headers)) + "\n"
+    for name, value in response_headers.items():
+        frame += text(name, "response header name") + text(value, "response header value")
+    frame += str(len(response_body)) + "\n" + "".join(text(part, "response body chunk") for part in response_body)
     result = subprocess.run(["/tmp/ms-reference-runner"], input=frame.encode("ascii"),
                             stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=False)
     if result.returncode:
         sys.stderr.buffer.write(result.stderr)
         return result.returncode
-    observed = int(result.stdout.decode("ascii").strip())
+    try:
+        observations = []
+        for line in result.stdout.decode("utf-8").splitlines():
+            stage, rc, intervention, status, url = line.split("\t", 4)
+            observations.append({"stage": stage, "return_code": int(rc), "intervention": bool(int(intervention)),
+                                 "status": int(status), "url": url})
+    except (UnicodeDecodeError, ValueError):
+        fail("reference runner returned malformed stage observations")
+    if not observations:
+        fail("reference runner returned no stage observations")
     expected = case.get("expected", {}).get("http_code")
-    if expected is not None and observed != expected:
-        fail(f"{case.get('title')}: expected HTTP {expected}, observed {observed}")
-    print(f"{case.get('title')}: HTTP {observed} matches fixture expectation")
+    if expected is not None:
+        if not isinstance(expected, int) or isinstance(expected, bool):
+            fail("unsupported fixture expected.http_code (expected integer)")
+        interventions = [item for item in observations if item["intervention"]]
+        observed = interventions[-1]["status"] if interventions else 200
+        if observed != expected:
+            fail(f"{case.get('title')}: expected HTTP {expected}, observed {observed}; stages={observations}")
+        print(f"{case.get('title')}: HTTP {observed} matches fixture expectation; stages={observations}")
+    else:
+        print(f"{case.get('title')}: no HTTP expectation; stages={observations}")
     return 0
 
 

@@ -6,6 +6,7 @@
 #include <string>
 #include <vector>
 #include <cstdlib>
+#include <sstream>
 
 static std::string hex_decode(const std::string& s) {
     if (s.size() % 2) throw std::runtime_error("odd hex field");
@@ -27,6 +28,11 @@ int main() try {
     for(size_t i=0;i<nh;i++) { auto name=field(); auto value=field(); headers.emplace_back(std::move(name),std::move(value)); }
     if(!std::getline(std::cin,count)) throw std::runtime_error("missing body chunk count"); size_t nb=std::stoul(count);
     std::vector<std::string> body; for(size_t i=0;i<nb;i++) body.push_back(field());
+    if(!std::getline(std::cin,count)) throw std::runtime_error("missing response header count"); size_t nrh=std::stoul(count);
+    std::vector<std::pair<std::string,std::string>> response_headers;
+    for(size_t i=0;i<nrh;i++) { auto name=field(); auto value=field(); response_headers.emplace_back(std::move(name),std::move(value)); }
+    if(!std::getline(std::cin,count)) throw std::runtime_error("missing response body chunk count"); size_t nrb=std::stoul(count);
+    std::vector<std::string> response_body; for(size_t i=0;i<nrb;i++) response_body.push_back(field());
     const char *path="/tmp/modsec-reference-rules.conf";
     { std::ofstream f(path,std::ios::binary); f.write(rules_text.data(),rules_text.size()); if(!f) throw std::runtime_error("rules write failed"); }
     modsecurity::ModSecurity engine; engine.setConnectorInformation("modsec-reference-regression/0.2");
@@ -34,9 +40,17 @@ int main() try {
     modsecurity::Transaction tx(&engine,&rules,nullptr);
     if(tx.processConnection("127.0.0.1",12345,"127.0.0.1",80)<0 || tx.processURI(uri.c_str(),protocol.c_str(),method.c_str())<0) throw std::runtime_error("request setup failed");
     for(const auto& h:headers) if(tx.addRequestHeader(h.first,h.second)<0) throw std::runtime_error("request header rejected");
-    if(tx.processRequestHeaders()<0) throw std::runtime_error("request headers failed");
+    auto observe=[&](const char *stage, int rc) {
+        modsecurity::ModSecurityIntervention in{}; bool has=tx.intervention(&in);
+        std::cout << stage << '\t' << rc << '\t' << (has ? 1 : 0) << '\t'
+                  << (has ? in.status : 0) << '\t' << (has && in.url ? in.url : "") << '\n';
+    };
+    int qh=tx.processRequestHeaders(); observe("request_headers", qh);
     for(const auto& chunk:body) if(tx.appendRequestBody(reinterpret_cast<const unsigned char*>(chunk.data()),chunk.size())<0) throw std::runtime_error("request body append failed");
-    if(!body.empty() && tx.processRequestBody()<0) throw std::runtime_error("request body processing failed");
-    modsecurity::ModSecurityIntervention in{}; bool has=tx.intervention(&in);
-    std::cout << (has ? in.status : 200) << "\n"; tx.processLogging(); return 0;
+    if(!body.empty()) { int qb=tx.processRequestBody(); observe("request_body",qb); }
+    for(const auto& h:response_headers) if(tx.addResponseHeader(h.first,h.second)<0) throw std::runtime_error("response header rejected");
+    int rh=tx.processResponseHeaders(200,"HTTP/1.1"); observe("response_headers",rh);
+    for(const auto& chunk:response_body) if(tx.appendResponseBody(reinterpret_cast<const unsigned char*>(chunk.data()),chunk.size())<0) throw std::runtime_error("response body append failed");
+    int rb=tx.processResponseBody(); observe("response_body",rb);
+    tx.processLogging(); return 0;
 } catch(const std::exception& e) { std::cerr << e.what() << "\n"; return 2; }
