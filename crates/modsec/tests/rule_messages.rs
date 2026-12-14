@@ -29,6 +29,42 @@ fn gap_0001_exact_fixture_loads_and_records_message_on_matching_transaction() {
 }
 
 #[test]
+fn unconditional_actions_publish_metadata_and_respect_nolog_in_source_order() {
+    let source = concat!(
+        "SecRuleEngine On\n",
+        "SecAction \"id:801,phase:1,msg:'red apple',tag:'fruit:red',tag:'color:red',ver:'local-1',severity:CRITICAL,logdata:'orchard',pass\"\n",
+        "SecAction \"id:802,phase:1,nolog,msg:'hidden banana',tag:'fruit:yellow',pass\"\n",
+        "SecAction \"id:803,phase:1,log,msg:'green pear',severity:4,pass\"\n",
+    );
+    let rules = Engine.load(source).unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.messages().len(), 2);
+    assert_eq!(tx.messages()[0].rule_id, 801);
+    assert_eq!(tx.messages()[0].message.as_deref(), Some("red apple"));
+    assert_eq!(tx.messages()[0].logdata.as_deref(), Some("orchard"));
+    assert_eq!(tx.messages()[0].tags, ["fruit:red", "color:red"]);
+    assert_eq!(tx.messages()[0].version.as_deref(), Some("local-1"));
+    assert_eq!(tx.messages()[0].severity, Some(modsec::Severity::Critical));
+    assert_eq!(tx.messages()[1].rule_id, 803);
+    assert_eq!(
+        tx.messages()[1].severity,
+        Some(modsec::Severity::Numeric(4))
+    );
+    let mut next = rules.transaction(Request::new("POST"));
+    assert_eq!(next.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(next.messages().len(), 2);
+}
+
+#[test]
+fn unconditional_message_metadata_rejects_malformed_values() {
+    for action in ["tag:'',", "ver:'',", "severity:violet,"] {
+        let source = format!("SecRuleEngine On\\nSecAction \\\"id:810,phase:1,{action}pass\\\"\\n");
+        assert!(Engine.load(&source).is_err(), "accepted {action}");
+    }
+}
+
+#[test]
 fn captures_messages_order_and_nolog_and_keeps_transactions_isolated() {
     let source = concat!(
         "SecRuleEngine On\n",
