@@ -1,7 +1,7 @@
 # DYNAMIC-INITCOL-SAME-ACTION-WRITE-001
 
 - **Category:** Observed collection visibility/lifecycle behavior.
-- **Status:** The newly recorded prebound-key ordering case is compared against native v3.0.17; the original same-action case below remains a distinct, unresolved case.
+- **Status:** The original same-action fixture now has a bounded matching native v3.0.17 observation and Rust regression. This establishes only the observed non-intervention result for this exact input, not immediate collection visibility or general parity. The separate prebound-key ordering case is also compared below.
 - **Observed input:**
 
   ```apache
@@ -12,8 +12,9 @@
 
 - **Distinguishing transaction:** `POST`, remote address `192.0.2.81`.
 - **Observed Rust trace:** `process_request_headers()` returned `Continue`; `ip_collection_key()` was `Some("192.0.2.81")`. The following IP reader did not deny. This distinguishes a value visible through the dynamic IP key from no value visible there; the behavior of the empty-key namespace was not used to infer native behavior.
-- **Investigation:** `initcol` binding is deferred to the end of the matched rule's action list. Existing lifecycle regression `same_rule_initcol_is_not_visible_to_setvar_until_the_next_rule` explicitly asserts same-action setvar is not written into the newly selected key. The feature regression therefore tests the supported ordered case (conditional initcol, then setvar in a later rule), and verifies readback/isolation across distinct addresses.
-- **Resolution boundary:** No v3.0.17 oracle result is recorded here. Preserve this exact trace and input for the independent native comparison; resolve only after that comparison. Do not change the existing deferred-binding lifecycle based solely on this observation.
+- **Native v3.0.17 observation:** Reviewer agent-763 reproduced this exact two-rule input and POST `/probe` from `192.0.2.81` against the unmodified local 3.0.17 public API. The RulesSet loaded 2 rules; connection, URI and request-header calls returned success; final intervention was 0 (status 0, non-disruptive). Source artifact `d0fe6cf9-c743-4ebd-a0c2-f02c1a70f4ca` (SHA-256 `93aa3a023abc75caf3d88836a9e9e7020894c06b5c6418e6481f7d958f5ef385`); raw output/environment artifact `b0d4b0c1-4186-4685-9edb-bbfeea882213` (SHA-256 `26510f4320c8794bd7e90d26781214285b99bad4c1b2c5f8bfe0c72934520895`). Native command: `g++ -std=c++17 -O0 -g /tmp/original-same-action.cpp -o /tmp/original-same-action $(pkg-config --cflags --libs modsecurity) && /tmp/original-same-action`; `pkg-config --modversion modsecurity` returned `3.0.17`.
+- **Matched Rust regression:** `crates/modsec/tests/dynamic_initcol.rs::original_same_action_write_matches_native_non_intervention` loads the same rule text and submits POST `/probe` at `192.0.2.81`. Rust returns `Outcome::Continue` and exposes key `192.0.2.81`, matching the native non-intervention result. The native API observation does not provide an equivalent Rust-style key inspection; this is not evidence about native key contents or internal binding lifecycle.
+- **Interpretation / boundary:** The prior Rust trace also observed no denial from the following IP reader. Both engines therefore exhibit no intervention for this exact same-action fixture. This does not demonstrate that the newly selected collection received the setvar, explain visibility timing, establish that the later read found no value rather than another lifecycle effect, or imply broad initializer compatibility. Preserve existing lifecycle assertions and keep other pending scopes open; do not alter binding semantics based on this one observation.
 
 ## Prebound key-change ordering case (separate input)
 
