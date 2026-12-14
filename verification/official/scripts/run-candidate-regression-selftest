@@ -23,8 +23,8 @@ cargo build --locked --manifest-path "$engine/Cargo.toml" -p modsec
 cargo build --locked --manifest-path "$tmp/Cargo.toml"
 cargo build --locked --manifest-path "$repo/Cargo.toml"
 cat > "$tmp/input.jsonl" <<'JSON'
-{"id":"accept","rules":"SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq GET\" \"id:1,phase:1,pass,log,msg:'synthetic accept'\"\nSecRule REQUEST_BODY \"@streq payload\" \"id:3,phase:2,pass,log,msg:'request body phase'\"\nSecRule RESPONSE_BODY \"@streq answer\" \"id:4,phase:4,pass,log,msg:'response body phase'\"","transactions":[{"method":"GET","uri":"/","version":"1.1","request_headers":[],"request_body":"payload","response_body":"answer"}]}
-{"id":"reject","rules":"SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq GET\" \"id:2,phase:1,deny,status:403,log,msg:'synthetic reject'\"","transactions":[{"method":"GET","uri":"/","version":"1.1","request_headers":[]}]}
+{"id":"accept","rules":"SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq GET\" \"id:1,phase:1,pass,log,msg:'synthetic accept'\"\nSecRule REMOTE_ADDR \"@streq 203.0.113.17\" \"id:6,phase:1,pass,log,msg:'non-default client endpoint preserved'\"\nSecRule SERVER_PORT \"@streq 8443\" \"id:7,phase:1,pass,log,msg:'non-default server endpoint preserved'\"\nSecRule REQUEST_BODY \"@streq payload\" \"id:3,phase:2,pass,log,msg:'request body phase'\"\nSecRule RESPONSE_STATUS \"@streq 418\" \"id:5,phase:3,pass,log,msg:'non-default response status preserved'\"\nSecRule RESPONSE_PROTOCOL \"@streq HTTP/2\" \"id:8,phase:3,pass,log,msg:'non-default response protocol preserved'\"\nSecRule RESPONSE_BODY \"@streq answer\" \"id:4,phase:4,pass,log,msg:'response body phase'\"","transactions":[{"method":"GET","uri":"/","version":"1.1","request_headers":[],"request_body":"payload","response_body":"answer","status":418,"protocol":"HTTP/2","client_ip":"203.0.113.17","client_port":45678,"server_ip":"198.51.100.9","server_port":8443}]}
+{"id":"reject","rules":"SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq GET\" \"id:2,phase:1,deny,status:403,log,msg:'synthetic reject'\"","transactions":[{"method":"GET","uri":"/","version":"1.1","request_headers":[],"status":200,"protocol":"HTTP/1.1","client_ip":"127.0.0.1","client_port":12345,"server_ip":"127.0.0.1","server_port":80}]}
 JSON
 "$tmp/target/debug/candidate-regression-runner" < "$tmp/input.jsonl" > "$tmp/raw.jsonl"
 python3 - "$tmp/raw.jsonl" "$tmp/ingest.jsonl" <<'PY'
@@ -44,7 +44,7 @@ assert accept['id']=='accept' and accept['ledger']['implementation']['status']==
 assert accept['ledger']['implementation']['raw_observation']['interventions']==[], accept
 assert accept['ledger']['implementation']['raw_observation']['phases']==['RequestHeaders','RequestBody','ResponseHeaders','ResponseBody'], accept
 logged_messages={log['message'] for log in accept['ledger']['implementation']['raw_observation']['server_logs']}
-assert {'synthetic accept','request body phase'} <= logged_messages, accept
+assert {'synthetic accept','request body phase','non-default response status preserved','non-default response protocol preserved','non-default client endpoint preserved','non-default server endpoint preserved'} <= logged_messages, accept
 assert reject['id']=='reject' and reject['ledger']['implementation']['status']=='observed', reject
 assert reject['ledger']['implementation']['raw_observation']['interventions']==[{'present':True,'phase':'RequestHeaders'}], reject
 for row in rows:

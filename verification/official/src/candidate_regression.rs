@@ -33,11 +33,28 @@ fn run(row: &Value) -> Value {
         let version = bytes("version", "1.1");
         let request_body = bytes("request_body", "");
         let response_body = bytes("response_body", "");
+        // These names match the transaction schema emitted by main.rs::case.
+        // Reject malformed values rather than silently running a different
+        // response transaction with the defaults.
         let response_status = tx
-            .get("response_status")
+            .get("status")
             .and_then(Value::as_u64)
-            .unwrap_or(200) as u16;
-        let response_version = bytes("response_version", "HTTP/1.1");
+            .and_then(|value| u16::try_from(value).ok())
+            .filter(|value| (100..=999).contains(value))
+            .ok_or("transaction status must be an HTTP status integer")?;
+        let response_version = bytes("protocol", "HTTP/1.1");
+        let client_ip = bytes("client_ip", "127.0.0.1");
+        let client_port = tx
+            .get("client_port")
+            .and_then(Value::as_u64)
+            .and_then(|value| u16::try_from(value).ok())
+            .ok_or("client_port must be a u16")?;
+        let server_ip = bytes("server_ip", "127.0.0.1");
+        let server_port = tx
+            .get("server_port")
+            .and_then(Value::as_u64)
+            .and_then(|value| u16::try_from(value).ok())
+            .ok_or("server_port must be a u16")?;
         let headers = tx
             .get("request_headers")
             .and_then(Value::as_array)
@@ -74,15 +91,17 @@ fn run(row: &Value) -> Value {
                 Some(Header::borrowed(n, v))
             })
             .collect();
+        let mut request = RequestInput {
+            method: std::borrow::Cow::Owned(method),
+            uri: std::borrow::Cow::Owned(uri),
+            protocol: std::borrow::Cow::Owned(version),
+            headers: req_headers,
+            body: std::borrow::Cow::Owned(request_body),
+            ..Default::default()
+        };
+        request.set_endpoints(&client_ip, client_port, &server_ip, server_port);
         let input = TransactionInput {
-            request: RequestInput {
-                method: std::borrow::Cow::Owned(method),
-                uri: std::borrow::Cow::Owned(uri),
-                protocol: std::borrow::Cow::Owned(version),
-                headers: req_headers,
-                body: std::borrow::Cow::Owned(request_body),
-                ..Default::default()
-            },
+            request,
             response: ResponseInput {
                 status: Some(response_status),
                 protocol: std::borrow::Cow::Owned(response_version),
