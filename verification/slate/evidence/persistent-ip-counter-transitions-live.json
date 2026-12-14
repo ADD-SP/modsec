@@ -1,0 +1,770 @@
+{
+  "protocol": 1,
+  "case": {
+    "v": 1,
+    "id": "ip-persist-update-delete-expiry",
+    "rules": "SecAction \"id:10,phase:1,pass,nolog,setvar:ip.count=0\"\nSecRule REQUEST_URI \"@streq /write\" \"id:11,phase:1,pass,nolog,setvar:ip.count=+1\"\nSecRule REQUEST_URI \"@streq /update\" \"id:12,phase:1,pass,nolog,setvar:ip.count=+2\"\nSecRule REQUEST_URI \"@streq /delete\" \"id:13,phase:1,pass,nolog,setvar:!ip.count\"\nSecRule IP:count \"@eq 1\" \"id:21,phase:1,pass,log,msg:'count-one'\"\nSecRule IP:count \"@eq 2\" \"id:22,phase:1,pass,log,msg:'count-two'\"\nSecRule IP:count \"@eq 0\" \"id:23,phase:1,pass,log,msg:'count-zero'\"",
+    "probes": [
+      "TX:count"
+    ],
+    "transactions": [
+      {
+        "uri": "/write",
+        "client_ip": "192.0.2.11"
+      },
+      {
+        "uri": "/update",
+        "client_ip": "192.0.2.11"
+      },
+      {
+        "uri": "/delete",
+        "client_ip": "192.0.2.11"
+      },
+      {
+        "uri": "/read",
+        "client_ip": "192.0.2.11"
+      }
+    ]
+  },
+  "actual_raw": {
+    "load": "accept",
+    "reason": "",
+    "transactions": [
+      {
+        "audit": null,
+        "audit_error": "render_audit returned no audit record",
+        "intervention": null,
+        "logs": [
+          {
+            "message": "count-one",
+            "rule": "21"
+          }
+        ],
+        "phases": [
+          {
+            "phase": "Connection",
+            "probes": [
+              {
+                "available": false,
+                "name": "TX:count",
+                "value": null
+              }
+            ],
+            "result": "ok"
+          },
+          {
+            "phase": "Uri",
+            "probes": [
+              {
+                "available": false,
+                "name": "TX:count",
+                "value": null
+              }
+            ],
+            "result": "ok"
+          },
+          {
+            "phase": "RequestHeaders",
+            "probes": [
+              {
+                "available": false,
+                "name": "TX:count",
+                "value": null
+              }
+            ],
+            "result": "ok"
+          },
+          {
+            "phase": "RequestBody",
+            "probes": [
+              {
+                "available": false,
+                "name": "TX:count",
+                "value": null
+              }
+            ],
+            "result": "ok"
+          },
+          {
+            "phase": "ResponseHeaders",
+            "probes": [
+              {
+                "available": false,
+                "name": "TX:count",
+                "value": null
+              }
+            ],
+            "result": "ok"
+          },
+          {
+            "phase": "ResponseBody",
+            "probes": [
+              {
+                "available": false,
+                "name": "TX:count",
+                "value": null
+              }
+            ],
+            "result": "ok"
+          },
+          {
+            "phase": "Logging",
+            "probes": [
+              {
+                "available": false,
+                "name": "TX:count",
+                "value": null
+              }
+            ],
+            "result": "ok"
+          }
+        ],
+        "status": null,
+        "tx": []
+      },
+      {
+        "audit": null,
+        "audit_error": "render_audit returned no audit record",
+        "intervention": null,
+        "logs": [
+          {
+            "message": "count-two",
+            "rule": "22"
+          }
+        ],
+        "phases": [
+          {
+            "phase": "Connection",
+            "probes": [
+              {
+                "available": false,
+                "name": "TX:count",
+                "value": null
+              }
+            ],
+            "result": "ok"
+          },
+          {
+            "phase": "Uri",
+            "probes": [
+              {
+                "available": false,
+                "name": "TX:count",
+                "value": null
+              }
+            ],
+            "result": "ok"
+          },
+          {
+            "phase": "RequestHeaders",
+            "probes": [
+              {
+                "available": false,
+                "name": "TX:count",
+                "value": null
+              }
+            ],
+            "result": "ok"
+          },
+          {
+            "phase": "RequestBody",
+            "probes": [
+              {
+                "available": false,
+                "name": "TX:count",
+                "value": null
+              }
+            ],
+            "result": "ok"
+          },
+          {
+            "phase": "ResponseHeaders",
+            "probes": [
+              {
+                "available": false,
+                "name": "TX:count",
+                "value": null
+              }
+            ],
+            "result": "ok"
+          },
+          {
+            "phase": "ResponseBody",
+            "probes": [
+              {
+                "available": false,
+                "name": "TX:count",
+                "value": null
+              }
+            ],
+            "result": "ok"
+          },
+          {
+            "phase": "Logging",
+            "probes": [
+              {
+                "available": false,
+                "name": "TX:count",
+                "value": null
+              }
+            ],
+            "result": "ok"
+          }
+        ],
+        "status": null,
+        "tx": []
+      },
+      {
+        "audit": null,
+        "audit_error": "render_audit returned no audit record",
+        "intervention": null,
+        "logs": [],
+        "phases": [
+          {
+            "phase": "Connection",
+            "probes": [
+              {
+                "available": false,
+                "name": "TX:count",
+                "value": null
+              }
+            ],
+            "result": "ok"
+          },
+          {
+            "phase": "Uri",
+            "probes": [
+              {
+                "available": false,
+                "name": "TX:count",
+                "value": null
+              }
+            ],
+            "result": "ok"
+          },
+          {
+            "phase": "RequestHeaders",
+            "probes": [
+              {
+                "available": false,
+                "name": "TX:count",
+                "value": null
+              }
+            ],
+            "result": "ok"
+          },
+          {
+            "phase": "RequestBody",
+            "probes": [
+              {
+                "available": false,
+                "name": "TX:count",
+                "value": null
+              }
+            ],
+            "result": "ok"
+          },
+          {
+            "phase": "ResponseHeaders",
+            "probes": [
+              {
+                "available": false,
+                "name": "TX:count",
+                "value": null
+              }
+            ],
+            "result": "ok"
+          },
+          {
+            "phase": "ResponseBody",
+            "probes": [
+              {
+                "available": false,
+                "name": "TX:count",
+                "value": null
+              }
+            ],
+            "result": "ok"
+          },
+          {
+            "phase": "Logging",
+            "probes": [
+              {
+                "available": false,
+                "name": "TX:count",
+                "value": null
+              }
+            ],
+            "result": "ok"
+          }
+        ],
+        "status": null,
+        "tx": []
+      },
+      {
+        "audit": null,
+        "audit_error": "render_audit returned no audit record",
+        "intervention": null,
+        "logs": [
+          {
+            "message": "count-zero",
+            "rule": "23"
+          }
+        ],
+        "phases": [
+          {
+            "phase": "Connection",
+            "probes": [
+              {
+                "available": false,
+                "name": "TX:count",
+                "value": null
+              }
+            ],
+            "result": "ok"
+          },
+          {
+            "phase": "Uri",
+            "probes": [
+              {
+                "available": false,
+                "name": "TX:count",
+                "value": null
+              }
+            ],
+            "result": "ok"
+          },
+          {
+            "phase": "RequestHeaders",
+            "probes": [
+              {
+                "available": false,
+                "name": "TX:count",
+                "value": null
+              }
+            ],
+            "result": "ok"
+          },
+          {
+            "phase": "RequestBody",
+            "probes": [
+              {
+                "available": false,
+                "name": "TX:count",
+                "value": null
+              }
+            ],
+            "result": "ok"
+          },
+          {
+            "phase": "ResponseHeaders",
+            "probes": [
+              {
+                "available": false,
+                "name": "TX:count",
+                "value": null
+              }
+            ],
+            "result": "ok"
+          },
+          {
+            "phase": "ResponseBody",
+            "probes": [
+              {
+                "available": false,
+                "name": "TX:count",
+                "value": null
+              }
+            ],
+            "result": "ok"
+          },
+          {
+            "phase": "Logging",
+            "probes": [
+              {
+                "available": false,
+                "name": "TX:count",
+                "value": null
+              }
+            ],
+            "result": "ok"
+          }
+        ],
+        "status": null,
+        "tx": []
+      }
+    ]
+  },
+  "reference_raw": {
+    "load": "accept",
+    "reason": "",
+    "transactions": [
+      {
+        "returns": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "probes": [
+          {
+            "phase": "Connection",
+            "values": [
+              {
+                "name": "TX:count",
+                "available": false
+              }
+            ]
+          },
+          {
+            "phase": "Uri",
+            "values": [
+              {
+                "name": "TX:count",
+                "available": false
+              }
+            ]
+          },
+          {
+            "phase": "RequestHeaders",
+            "values": [
+              {
+                "name": "TX:count",
+                "available": false
+              }
+            ]
+          },
+          {
+            "phase": "RequestBody",
+            "values": [
+              {
+                "name": "TX:count",
+                "available": false
+              }
+            ]
+          },
+          {
+            "phase": "ResponseHeaders",
+            "values": [
+              {
+                "name": "TX:count",
+                "available": false
+              }
+            ]
+          },
+          {
+            "phase": "ResponseBody",
+            "values": [
+              {
+                "name": "TX:count",
+                "available": false
+              }
+            ]
+          },
+          {
+            "phase": "Logging",
+            "values": [
+              {
+                "name": "TX:count",
+                "available": false
+              }
+            ]
+          }
+        ],
+        "logs": [
+          {
+            "rule_id": 21,
+            "phase": 1,
+            "disruptive": false,
+            "message": "ModSecurity: Warning. Matched \"Operator `Eq' with parameter `1' against variable `IP:::::count' (Value: `1' ) [file \"<<reference missing or not informed>>\"] [line \"5\"] [id \"21\"] [rev \"\"] [msg \"count-one\"] [data \"\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"127.0.0.1\"] [uri \"/write\"] [unique_id \"179721263467.076636\"] [ref \"\"]"
+          }
+        ],
+        "audit": "{\"transaction\":{\"client_ip\":\"192.0.2.11\",\"time_stamp\":\"Mon Dec 14 01:43:54 2026\",\"server_id\":\"c5f1b1d9ea5cb3228f0f7c92782357b026cf59b9\",\"client_port\":12345,\"host_ip\":\"127.0.0.1\",\"host_port\":80,\"unique_id\":\"179721263467.076636\",\"is_interrupted\":false,\"request\":{\"method\":\"GET\",\"http_version\":\"1.1\",\"hostname\":\"127.0.0.1\",\"uri\":\"/write\"},\"response\":{\"http_code\":200}}}\n"
+      },
+      {
+        "returns": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "probes": [
+          {
+            "phase": "Connection",
+            "values": [
+              {
+                "name": "TX:count",
+                "available": false
+              }
+            ]
+          },
+          {
+            "phase": "Uri",
+            "values": [
+              {
+                "name": "TX:count",
+                "available": false
+              }
+            ]
+          },
+          {
+            "phase": "RequestHeaders",
+            "values": [
+              {
+                "name": "TX:count",
+                "available": false
+              }
+            ]
+          },
+          {
+            "phase": "RequestBody",
+            "values": [
+              {
+                "name": "TX:count",
+                "available": false
+              }
+            ]
+          },
+          {
+            "phase": "ResponseHeaders",
+            "values": [
+              {
+                "name": "TX:count",
+                "available": false
+              }
+            ]
+          },
+          {
+            "phase": "ResponseBody",
+            "values": [
+              {
+                "name": "TX:count",
+                "available": false
+              }
+            ]
+          },
+          {
+            "phase": "Logging",
+            "values": [
+              {
+                "name": "TX:count",
+                "available": false
+              }
+            ]
+          }
+        ],
+        "logs": [
+          {
+            "rule_id": 22,
+            "phase": 1,
+            "disruptive": false,
+            "message": "ModSecurity: Warning. Matched \"Operator `Eq' with parameter `2' against variable `IP:::::count' (Value: `2' ) [file \"<<reference missing or not informed>>\"] [line \"6\"] [id \"22\"] [rev \"\"] [msg \"count-two\"] [data \"\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"127.0.0.1\"] [uri \"/update\"] [unique_id \"179721263498.869763\"] [ref \"\"]"
+          }
+        ],
+        "audit": "{\"transaction\":{\"client_ip\":\"192.0.2.11\",\"time_stamp\":\"Mon Dec 14 01:43:54 2026\",\"server_id\":\"c5f1b1d9ea5cb3228f0f7c92782357b026cf59b9\",\"client_port\":12345,\"host_ip\":\"127.0.0.1\",\"host_port\":80,\"unique_id\":\"179721263498.869763\",\"is_interrupted\":false,\"request\":{\"method\":\"GET\",\"http_version\":\"1.1\",\"hostname\":\"127.0.0.1\",\"uri\":\"/update\"},\"response\":{\"http_code\":200}}}\n"
+      },
+      {
+        "returns": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "probes": [
+          {
+            "phase": "Connection",
+            "values": [
+              {
+                "name": "TX:count",
+                "available": false
+              }
+            ]
+          },
+          {
+            "phase": "Uri",
+            "values": [
+              {
+                "name": "TX:count",
+                "available": false
+              }
+            ]
+          },
+          {
+            "phase": "RequestHeaders",
+            "values": [
+              {
+                "name": "TX:count",
+                "available": false
+              }
+            ]
+          },
+          {
+            "phase": "RequestBody",
+            "values": [
+              {
+                "name": "TX:count",
+                "available": false
+              }
+            ]
+          },
+          {
+            "phase": "ResponseHeaders",
+            "values": [
+              {
+                "name": "TX:count",
+                "available": false
+              }
+            ]
+          },
+          {
+            "phase": "ResponseBody",
+            "values": [
+              {
+                "name": "TX:count",
+                "available": false
+              }
+            ]
+          },
+          {
+            "phase": "Logging",
+            "values": [
+              {
+                "name": "TX:count",
+                "available": false
+              }
+            ]
+          }
+        ],
+        "logs": [],
+        "audit": "{\"transaction\":{\"client_ip\":\"192.0.2.11\",\"time_stamp\":\"Mon Dec 14 01:43:54 2026\",\"server_id\":\"c5f1b1d9ea5cb3228f0f7c92782357b026cf59b9\",\"client_port\":12345,\"host_ip\":\"127.0.0.1\",\"host_port\":80,\"unique_id\":\"179721263451.581946\",\"is_interrupted\":false,\"request\":{\"method\":\"GET\",\"http_version\":\"1.1\",\"hostname\":\"127.0.0.1\",\"uri\":\"/delete\"},\"response\":{\"http_code\":200}}}\n"
+      },
+      {
+        "returns": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "probes": [
+          {
+            "phase": "Connection",
+            "values": [
+              {
+                "name": "TX:count",
+                "available": false
+              }
+            ]
+          },
+          {
+            "phase": "Uri",
+            "values": [
+              {
+                "name": "TX:count",
+                "available": false
+              }
+            ]
+          },
+          {
+            "phase": "RequestHeaders",
+            "values": [
+              {
+                "name": "TX:count",
+                "available": false
+              }
+            ]
+          },
+          {
+            "phase": "RequestBody",
+            "values": [
+              {
+                "name": "TX:count",
+                "available": false
+              }
+            ]
+          },
+          {
+            "phase": "ResponseHeaders",
+            "values": [
+              {
+                "name": "TX:count",
+                "available": false
+              }
+            ]
+          },
+          {
+            "phase": "ResponseBody",
+            "values": [
+              {
+                "name": "TX:count",
+                "available": false
+              }
+            ]
+          },
+          {
+            "phase": "Logging",
+            "values": [
+              {
+                "name": "TX:count",
+                "available": false
+              }
+            ]
+          }
+        ],
+        "logs": [
+          {
+            "rule_id": 23,
+            "phase": 1,
+            "disruptive": false,
+            "message": "ModSecurity: Warning. Matched \"Operator `Eq' with parameter `0' against variable `IP:::::count' (Value: `0' ) [file \"<<reference missing or not informed>>\"] [line \"7\"] [id \"23\"] [rev \"\"] [msg \"count-zero\"] [data \"\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"127.0.0.1\"] [uri \"/read\"] [unique_id \"179721263487.738090\"] [ref \"\"]"
+          }
+        ],
+        "audit": "{\"transaction\":{\"client_ip\":\"192.0.2.11\",\"time_stamp\":\"Mon Dec 14 01:43:54 2026\",\"server_id\":\"c5f1b1d9ea5cb3228f0f7c92782357b026cf59b9\",\"client_port\":12345,\"host_ip\":\"127.0.0.1\",\"host_port\":80,\"unique_id\":\"179721263487.738090\",\"is_interrupted\":false,\"request\":{\"method\":\"GET\",\"http_version\":\"1.1\",\"hostname\":\"127.0.0.1\",\"uri\":\"/read\"},\"response\":{\"http_code\":200}}}\n"
+      }
+    ]
+  },
+  "observation": {
+    "actual_matched_rules_by_transaction": [
+      [
+        "21"
+      ],
+      [
+        "22"
+      ],
+      [],
+      [
+        "23"
+      ]
+    ],
+    "reference_matched_rules_by_transaction": [
+      [
+        21
+      ],
+      [
+        22
+      ],
+      [],
+      [
+        23
+      ]
+    ],
+    "same_sequence": false,
+    "verdict": "incomplete",
+    "incomplete_reasons": [
+      "no direct public IP collection snapshot",
+      "expiry interval behavior not exercised in this fixture"
+    ]
+  },
+  "purpose": "tool self-test only; not compatibility verification"
+}
