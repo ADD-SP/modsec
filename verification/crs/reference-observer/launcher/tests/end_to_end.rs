@@ -110,12 +110,48 @@ fn malformed_fields_and_untrusted_config_are_not_silent_successes() {
 }
 
 #[test]
+fn missing_rules_resource_is_reported_as_load_error_and_valid_rules_load() {
+    let missing_resource = concat!(
+        "SecRuleEngine On\n",
+        "Include /tmp/modsec-observer-test-absent-rules-9f043da7.conf\n"
+    );
+    let input = "{\"id\":\"rules-load\",\"transactions\":[]}\n";
+    let missing = run(missing_resource, input);
+    assert!(
+        missing.starts_with("{\"v\":1,\"error\":"),
+        "missing rules must not be reported as success: {missing}"
+    );
+    assert!(
+        missing.contains("reference rejected rules input"),
+        "expected a rule-loading diagnostic: {missing}"
+    );
+
+    let valid = run(RULES, input);
+    assert!(
+        valid.contains("\"transactions\":[]"),
+        "valid inline rules should load and yield successful empty result: {valid}"
+    );
+    assert!(
+        !valid.contains("\"error\""),
+        "valid resource was unexpectedly rejected: {valid}"
+    );
+}
+
+#[test]
 fn disruptive_request_intervention_stops_response_phase_but_control_continues() {
     let rules = "SecRuleEngine On\nSecRule REQUEST_HEADERS:X-Stop \"@streq yes\" \"id:12350,phase:1,deny,status:403,log,msg:'request denied'\"\nSecRule RESPONSE_HEADERS:X-Reply \"@streq yes\" \"id:12351,phase:3,pass,log,msg:'response-only marker'\"\n";
     let input = format!(
         "{{\"id\":\"intervention\",\"transactions\":[{},{}]}}\n",
-        tx("disrupted", "[[[88,45,83,116,111,112],[121,101,115]]]", "[[[88,45,82,101,112,108,121],[121,101,115]]]"),
-        tx("control", "[[[88,45,83,116,111,112],[110,111]]]", "[[[88,45,82,101,112,108,121],[121,101,115]]]")
+        tx(
+            "disrupted",
+            "[[[88,45,83,116,111,112],[121,101,115]]]",
+            "[[[88,45,82,101,112,108,121],[121,101,115]]]"
+        ),
+        tx(
+            "control",
+            "[[[88,45,83,116,111,112],[110,111]]]",
+            "[[[88,45,82,101,112,108,121],[121,101,115]]]"
+        )
     );
     let out = run(rules, &input);
     let denied = out.split("\"index\":1").next().expect("first stage");
