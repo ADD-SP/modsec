@@ -96,6 +96,32 @@ int main(int argc,char **argv) {
       for(auto &p:resh)tx.addResponseHeader(p.first.c_str(),p.second.c_str());
       stage("response_headers",tx.processResponseHeaders(status,"HTTP/1.1"));
       stage("response_body",tx.processResponseBody()); stage("logging",tx.processLogging());
+      // Preserve ModSecurity's structured audit event independently of the
+      // existing phase/rule observations. Parse it first so malformed output
+      // cannot silently corrupt the enclosing JSONL record.
+      std::string audit_json = tx.toJSON(256);
+      char audit_err[256]{};
+      yajl_val audit = yajl_tree_parse(audit_json.c_str(), audit_err, sizeof audit_err);
+      if (!audit || !YAJL_IS_OBJECT(audit)) {
+        if (audit) yajl_tree_free(audit);
+        yajl_tree_free(root);
+        std::cerr << "invalid ModSecurity transaction JSON: " << audit_err << '\n';
+        return 2;
+      }
+      // toJSON() pretty-prints across lines; remove formatting whitespace
+      // outside strings so the enclosing output remains JSONL.
+      std::string compact;
+      bool quoted = false, escaped = false;
+      for (char ch : audit_json) {
+        if (quoted) {
+          compact.push_back(ch);
+          if (escaped) escaped = false;
+          else if (ch == '\\') escaped = true;
+          else if (ch == '"') quoted = false;
+        } else if (ch == '"') { quoted = true; compact.push_back(ch); }
+        else if (ch != ' ' && ch != '\n' && ch != '\r' && ch != '\t') compact.push_back(ch);
+      }
+      audit_json.swap(compact);
       modsecurity::ModSecurityIntervention final{}; bool final_hit=tx.intervention(&final); if(final_hit){intervention_seen=true;observed_status=final.status;}
       result<<"],\"omitted_phases\":[],\"host_return\":"<<host_return<<",\"rule_ids\":[";for(size_t i=0;i<obs.size();++i){if(i)result<<',';result<<"{\"ordinal\":"<<obs[i].ordinal<<",\"id\":"<<obs[i].id<<"}";}result<<"],\"intervention\":";
       if(final_hit){result<<"{\"status\":"<<final.status<<",\"pause\":"<<final.pause<<",\"disruptive\":"<<final.disruptive<<",\"url\":"<<quote(final.url)<<",\"log\":"<<quote(final.log)<<"}";modsecurity::intervention::free(&final);} else if(intervention_seen)result<<"{\"status\":"<<observed_status<<"}";else result<<"null";
@@ -103,7 +129,8 @@ int main(int argc,char **argv) {
       auto exact=field(t,"expected_rule_ids"); if(exact){has=true;if(!ids(exact,want)){yajl_tree_free(root);fail("expected_rule_ids must be integer array");return 2;}if(want.size()!=obs.size())good=false;else for(size_t i=0;i<want.size();++i)if(want[i]!=obs[i].id)good=false;}
       for(const char *key:{"expected_contains_rule_ids","expected_absent_rule_ids"}){auto v=field(t,key);if(v){has=true;std::vector<int64_t> expected;if(!ids(v,expected)){yajl_tree_free(root);fail(std::string(key)+" must be integer array");return 2;}for(auto x:expected){bool found=std::any_of(obs.begin(),obs.end(),[&](auto o){return o.id==x;});if((key[9]=='c'&&!found)||(key[9]=='a'&&found))good=false;}}}
       auto es=field(t,"expected_intervention_status");if(es){has=true;if(!YAJL_IS_NUMBER(es)){yajl_tree_free(root);fail("expected_intervention_status must be numeric");return 2;}if((intervention_seen?observed_status:0)!=YAJL_GET_INTEGER(es))good=false;}
-      result<<",\"expectation\":\""<<(has?(good?"checked-pass":"checked-fail"):"observed-only, no expected field")<<"\"}";
+      result<<",\"expectation\":\""<<(has?(good?"checked-pass":"checked-fail"):"observed-only, no expected field")<<"\",\"audit\":"<<audit_json<<"}";
+      yajl_tree_free(audit);
       if(!has)++observed_only;else if(good){++checked;case_checked=true;}else{++rejected;std::cerr<<id<<" tx"<<ti<<" expectation mismatch\n";}
     }
     result<<"],\"case_expectation\":\""<<(case_checked?"checked-pass":"observed-only, no expected field")<<"\"}";

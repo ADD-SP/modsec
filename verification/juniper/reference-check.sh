@@ -96,6 +96,14 @@ JSONL
 "$TMP/batch" "$TMP/assertions.jsonl" >"$TMP/assertions.tsv"
 grep -q '"expectation":"checked-pass"' "$TMP/assertions.tsv"
 grep -q '"id":710005' "$TMP/assertions.tsv"
+python3 - "$TMP/assertions.tsv" <<'PY'
+import json, sys
+row = json.loads(open(sys.argv[1]).readline())
+assert len(row["transactions"]) == 2
+for tx in row["transactions"]:
+    assert isinstance(tx["audit"], dict)
+    assert "transaction" in tx["audit"]
+PY
 # Missing expectations are explicitly observed-only (never a pass), malformed
 # assertions are rejected, and a validly typed mismatch increments failures.
 printf '%s\n' '{"v":1,"id":"missing","rules":"SecRule REQUEST_METHOD \"@streq GET\" \"id:720001,phase:1,pass,log\"","transactions":[{}]}' >"$TMP/missing.jsonl"
