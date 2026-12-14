@@ -1521,10 +1521,7 @@ SecRule MATCHED_VAR "@streq apple" "id:900090,phase:2,deny,status:403"
             tx.process_request_headers().unwrap(),
             super::Outcome::Continue
         );
-        assert_eq!(
-            tx.process_request_body().unwrap(),
-            super::Outcome::Continue
-        );
+        assert_eq!(tx.process_request_body().unwrap(), super::Outcome::Continue);
 
         let empty_rules = Engine
             .load(
