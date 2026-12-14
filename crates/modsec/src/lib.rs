@@ -806,6 +806,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             &self.request,
             &mut self.state,
             &mut self.removed_rule_tags,
+            &mut self.removed_rule_ids,
             &mut self.ip_collection_key,
             &self.collections,
         );
