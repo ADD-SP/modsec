@@ -192,6 +192,51 @@ fn malformed_skip_argument_is_rejected_during_loading() {
         assert!(Engine.load(&source).is_err(), "accepted skip:{argument}");
     }
 }
+
+#[test]
+fn skip_after_marker_resumes_after_marker_and_only_after_a_match() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@streq POST\" \"id:71,phase:1,pass,skipAfter:END\"\n",
+            "SecRule REQUEST_METHOD \"@streq POST\" \"id:72,phase:1,deny,status:402\"\n",
+            "SecMarker END\n",
+            "SecRule REQUEST_METHOD \"@streq POST\" \"id:73,phase:1,deny,status:403\"\n",
+        ))
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("POST"));
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 73
+        }
+    );
+    let mut tx = rules.transaction(Request::new("GET"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+}
+
+#[test]
+fn skip_after_repeated_matches_and_missing_marker() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@streq POST\" \"id:81,phase:1,pass,skipAfter:END\"\n",
+            "SecRule REQUEST_METHOD \"@streq POST\" \"id:82,phase:1,pass,skipAfter:END\"\n",
+            "SecMarker END\n",
+            "SecRule REQUEST_METHOD \"@streq POST\" \"id:83,phase:1,deny,status:403\"\n",
+        ))
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("POST"));
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 83
+        }
+    );
+    assert!(Engine.load("SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq POST\" \"id:84,phase:1,pass,skipAfter:ABSENT\"\n").is_err());
+}
 #[test]
 fn malformed_rule_reports_line() {
     let error = Engine

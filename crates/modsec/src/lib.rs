@@ -92,6 +92,9 @@ pub enum Outcome {
 #[derive(Debug, Clone)]
 enum RuleCondition {
     Always,
+    Marker {
+        name: String,
+    },
     /// Apply a supported byte or numeric operator to the request method.
     MethodOperator {
         operator: MethodOperator,
@@ -117,6 +120,8 @@ enum RuleAction {
     SetVar { expression: Vec<u8> },
     /// Skip the next number of rules after this matching rule.
     Skip { count: usize },
+    /// Skip matching phase-one rules until a named SecMarker.
+    SkipAfter { marker: String },
 }
 
 /// One immutable executable rule, retaining metadata and ordered semantics.
@@ -188,6 +193,14 @@ impl Engine {
                         .trim()
                         .to_owned();
                     statements.push(compile::Statement::Engine { value, line });
+                    continue;
+                }
+                if directive.name == "SecMarker" {
+                    let raw = directive.body.trim();
+                    statements.push(compile::Statement::Marker {
+                        name: raw.trim_matches('"').to_owned(),
+                        line,
+                    });
                     continue;
                 }
             }

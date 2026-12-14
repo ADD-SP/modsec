@@ -20,6 +20,10 @@ pub(super) enum Statement {
         actions: String,
         line: usize,
     },
+    Marker {
+        name: String,
+        line: usize,
+    },
 }
 
 /// Validate parsed statements and compile their supported semantics.
@@ -31,6 +35,17 @@ pub(super) fn compile(
     let mut ids = std::collections::HashSet::new();
     for statement in statements {
         match statement {
+            Statement::Marker { name, line } => {
+                if name.is_empty() || name.chars().any(char::is_whitespace) {
+                    return Err(LoadError::new(line, "invalid SecMarker name"));
+                }
+                rules.push(Rule {
+                    condition: RuleCondition::Marker { name },
+                    actions: Vec::new(),
+                    id: 0,
+                    phase: 1,
+                });
+            }
             Statement::Action { actions, line } => {
                 let mut id = None;
                 let mut phase = None;
@@ -105,8 +120,8 @@ pub(super) fn compile(
                     "@le" => MethodOperator::Numeric(NumericOperator::Le),
                     _ => return Err(LoadError::new(line, "unsupported operator")),
                 };
-                let (mut id, mut status, mut phase, mut deny, mut pass, mut skip) =
-                    (None, None, None, false, false, None);
+                let (mut id, mut status, mut phase, mut deny, mut pass, mut skip, mut skip_after) =
+                    (None, None, None, false, false, None, None);
                 let entries = crate::action_list::parse(&actions)
                     .map_err(|_| LoadError::new(line, "invalid action list"))?;
                 for entry in entries {
@@ -141,6 +156,11 @@ pub(super) fn compile(
                             return Err(LoadError::new(line, "invalid skip argument"));
                         }
                         skip = Some(count);
+                    } else if let Some(v) = action.strip_prefix("skipAfter:") {
+                        if v.is_empty() {
+                            return Err(LoadError::new(line, "invalid skipAfter marker"));
+                        }
+                        skip_after = Some(v.to_owned());
                     } else {
                         return Err(LoadError::new(
                             line,
@@ -150,7 +170,7 @@ pub(super) fn compile(
                 }
                 let id = id.ok_or_else(|| LoadError::new(line, "missing id"))?;
                 let phase = phase.ok_or_else(|| LoadError::new(line, "missing phase"))?;
-                if phase != 1 || (!deny && !pass && skip.is_none()) {
+                if phase != 1 || (!deny && !pass && skip.is_none() && skip_after.is_none()) {
                     return Err(LoadError::new(
                         line,
                         "rule requires phase:1 and an execution action",
@@ -173,6 +193,9 @@ pub(super) fn compile(
                 if let Some(count) = skip {
                     executable.push(RuleAction::Skip { count });
                 }
+                if let Some(marker) = skip_after {
+                    executable.push(RuleAction::SkipAfter { marker });
+                }
                 if deny {
                     executable.push(RuleAction::Deny { status });
                 }
@@ -191,6 +214,30 @@ pub(super) fn compile(
     }
     if !enabled {
         return Err(LoadError::new(1, "missing `SecRuleEngine On`"));
+    }
+    let markers: std::collections::HashSet<_> = rules
+        .iter()
+        .filter_map(|rule| match &rule.condition {
+            RuleCondition::Marker { name } => Some(name.as_str()),
+            _ => None,
+        })
+        .collect();
+    if markers.len()
+        != rules
+            .iter()
+            .filter(|rule| matches!(rule.condition, RuleCondition::Marker { .. }))
+            .count()
+    {
+        return Err(LoadError::new(1, "duplicate SecMarker name"));
+    }
+    for rule in &rules {
+        for action in &rule.actions {
+            if let RuleAction::SkipAfter { marker } = action
+                && !markers.contains(marker.as_str())
+            {
+                return Err(LoadError::new(1, format!("unknown SecMarker `{marker}`")));
+            }
+        }
     }
     Ok((enabled, rules))
 }
