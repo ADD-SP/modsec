@@ -1,0 +1,764 @@
+{
+  "actual_normalized": {
+    "load": "accept",
+    "reason": "",
+    "transactions": [
+      {
+        "audit": null,
+        "intervention": null,
+        "logs": [
+          {
+            "message": "persisted",
+            "rule": "2"
+          }
+        ],
+        "phases": [
+          {
+            "phase": "Connection",
+            "probes": [
+              {
+                "available": false,
+                "name": "TX.seen",
+                "value": null
+              }
+            ],
+            "result": "ok"
+          },
+          {
+            "phase": "Uri",
+            "probes": [
+              {
+                "available": false,
+                "name": "TX.seen",
+                "value": null
+              }
+            ],
+            "result": "ok"
+          },
+          {
+            "phase": "RequestHeaders",
+            "probes": [
+              {
+                "available": false,
+                "name": "TX.seen",
+                "value": null
+              }
+            ],
+            "result": "ok"
+          },
+          {
+            "phase": "RequestBody",
+            "probes": [
+              {
+                "available": false,
+                "name": "TX.seen",
+                "value": null
+              }
+            ],
+            "result": "ok"
+          },
+          {
+            "phase": "ResponseHeaders",
+            "probes": [
+              {
+                "available": false,
+                "name": "TX.seen",
+                "value": null
+              }
+            ],
+            "result": "ok"
+          },
+          {
+            "phase": "ResponseBody",
+            "probes": [
+              {
+                "available": false,
+                "name": "TX.seen",
+                "value": null
+              }
+            ],
+            "result": "ok"
+          },
+          {
+            "phase": "Logging",
+            "probes": [
+              {
+                "available": false,
+                "name": "TX.seen",
+                "value": null
+              }
+            ],
+            "result": "ok"
+          }
+        ],
+        "status": null,
+        "tx": []
+      },
+      {
+        "audit": null,
+        "intervention": null,
+        "logs": [
+          {
+            "message": "persisted",
+            "rule": "2"
+          }
+        ],
+        "phases": [
+          {
+            "phase": "Connection",
+            "probes": [
+              {
+                "available": false,
+                "name": "TX.seen",
+                "value": null
+              }
+            ],
+            "result": "ok"
+          },
+          {
+            "phase": "Uri",
+            "probes": [
+              {
+                "available": false,
+                "name": "TX.seen",
+                "value": null
+              }
+            ],
+            "result": "ok"
+          },
+          {
+            "phase": "RequestHeaders",
+            "probes": [
+              {
+                "available": false,
+                "name": "TX.seen",
+                "value": null
+              }
+            ],
+            "result": "ok"
+          },
+          {
+            "phase": "RequestBody",
+            "probes": [
+              {
+                "available": false,
+                "name": "TX.seen",
+                "value": null
+              }
+            ],
+            "result": "ok"
+          },
+          {
+            "phase": "ResponseHeaders",
+            "probes": [
+              {
+                "available": false,
+                "name": "TX.seen",
+                "value": null
+              }
+            ],
+            "result": "ok"
+          },
+          {
+            "phase": "ResponseBody",
+            "probes": [
+              {
+                "available": false,
+                "name": "TX.seen",
+                "value": null
+              }
+            ],
+            "result": "ok"
+          },
+          {
+            "phase": "Logging",
+            "probes": [
+              {
+                "available": false,
+                "name": "TX.seen",
+                "value": null
+              }
+            ],
+            "result": "ok"
+          }
+        ],
+        "status": null,
+        "tx": []
+      }
+    ]
+  },
+  "actual_raw": {
+    "load": "accept",
+    "reason": "",
+    "transactions": [
+      {
+        "audit": null,
+        "intervention": null,
+        "logs": [
+          {
+            "message": "persisted",
+            "rule": "2"
+          }
+        ],
+        "phases": [
+          {
+            "phase": "Connection",
+            "probes": [
+              {
+                "available": false,
+                "name": "TX.seen",
+                "value": null
+              }
+            ],
+            "result": "ok"
+          },
+          {
+            "phase": "Uri",
+            "probes": [
+              {
+                "available": false,
+                "name": "TX.seen",
+                "value": null
+              }
+            ],
+            "result": "ok"
+          },
+          {
+            "phase": "RequestHeaders",
+            "probes": [
+              {
+                "available": false,
+                "name": "TX.seen",
+                "value": null
+              }
+            ],
+            "result": "ok"
+          },
+          {
+            "phase": "RequestBody",
+            "probes": [
+              {
+                "available": false,
+                "name": "TX.seen",
+                "value": null
+              }
+            ],
+            "result": "ok"
+          },
+          {
+            "phase": "ResponseHeaders",
+            "probes": [
+              {
+                "available": false,
+                "name": "TX.seen",
+                "value": null
+              }
+            ],
+            "result": "ok"
+          },
+          {
+            "phase": "ResponseBody",
+            "probes": [
+              {
+                "available": false,
+                "name": "TX.seen",
+                "value": null
+              }
+            ],
+            "result": "ok"
+          },
+          {
+            "phase": "Logging",
+            "probes": [
+              {
+                "available": false,
+                "name": "TX.seen",
+                "value": null
+              }
+            ],
+            "result": "ok"
+          }
+        ],
+        "status": null,
+        "tx": []
+      },
+      {
+        "audit": null,
+        "intervention": null,
+        "logs": [
+          {
+            "message": "persisted",
+            "rule": "2"
+          }
+        ],
+        "phases": [
+          {
+            "phase": "Connection",
+            "probes": [
+              {
+                "available": false,
+                "name": "TX.seen",
+                "value": null
+              }
+            ],
+            "result": "ok"
+          },
+          {
+            "phase": "Uri",
+            "probes": [
+              {
+                "available": false,
+                "name": "TX.seen",
+                "value": null
+              }
+            ],
+            "result": "ok"
+          },
+          {
+            "phase": "RequestHeaders",
+            "probes": [
+              {
+                "available": false,
+                "name": "TX.seen",
+                "value": null
+              }
+            ],
+            "result": "ok"
+          },
+          {
+            "phase": "RequestBody",
+            "probes": [
+              {
+                "available": false,
+                "name": "TX.seen",
+                "value": null
+              }
+            ],
+            "result": "ok"
+          },
+          {
+            "phase": "ResponseHeaders",
+            "probes": [
+              {
+                "available": false,
+                "name": "TX.seen",
+                "value": null
+              }
+            ],
+            "result": "ok"
+          },
+          {
+            "phase": "ResponseBody",
+            "probes": [
+              {
+                "available": false,
+                "name": "TX.seen",
+                "value": null
+              }
+            ],
+            "result": "ok"
+          },
+          {
+            "phase": "Logging",
+            "probes": [
+              {
+                "available": false,
+                "name": "TX.seen",
+                "value": null
+              }
+            ],
+            "result": "ok"
+          }
+        ],
+        "status": null,
+        "tx": []
+      }
+    ]
+  },
+  "case": {
+    "id": "persistent-smoke",
+    "probes": [
+      "TX.seen"
+    ],
+    "rules": "SecRule REQUEST_URI \"@streq /one\" \"id:1,phase:1,pass,nolog,setvar:ip.count=+1\"\nSecRule IP:count \"@eq 1\" \"id:2,phase:1,pass,log,msg:'persisted'\"",
+    "transactions": [
+      {
+        "client_ip": "192.0.2.9",
+        "uri": "/one"
+      },
+      {
+        "client_ip": "192.0.2.9",
+        "uri": "/two"
+      }
+    ],
+    "v": 1
+  },
+  "compared": [
+    "load",
+    "reason",
+    "per-phase outcomes",
+    "TX probes",
+    "rule/message logs",
+    "intervention"
+  ],
+  "incomplete_reasons": [
+    "candidate bridge does not expose persistent collections across transactions",
+    "candidate bridge does not expose all host-visible effects or complete audit data",
+    "candidate bridge cannot faithfully report every rule-loading rejection detail",
+    "candidate bridge has no mapping for the reference response protocol input"
+  ],
+  "protocol": 1,
+  "reference_normalized": {
+    "load": "accept",
+    "reason": "",
+    "transactions": [
+      {
+        "audit": "{\"transaction\":{\"client_ip\":\"192.0.2.9\",\"client_port\":12345,\"host_ip\":\"127.0.0.1\",\"host_port\":80,\"is_interrupted\":false,\"request\":{\"hostname\":\"127.0.0.1\",\"http_version\":\"1.1\",\"method\":\"GET\",\"uri\":\"/one\"},\"response\":{\"http_code\":200},\"server_id\":\"bcc03b314648f1b3ed763d9eed0b2b311bc2c63c\",\"unique_id\":\"17972104151.77896\"}}",
+        "logs": [
+          {
+            "disruptive": false,
+            "message": "ModSecurity: Warning. Matched \"Operator `Eq' with parameter `1' against variable `IP:::::count' (Value: `1' ) [file \"<<reference missing or not informed>>\"] [line \"2\"] [id \"2\"] [rev \"\"] [msg \"persisted\"] [data \"\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"127.0.0.1\"] [uri \"/one\"] [unique_id \"17972104151.778962\"] [ref \"\"]",
+            "phase": 1,
+            "rule_id": 2
+          }
+        ],
+        "probes": [
+          {
+            "phase": "Connection",
+            "values": [
+              {
+                "available": false,
+                "name": "TX.seen"
+              }
+            ]
+          },
+          {
+            "phase": "Uri",
+            "values": [
+              {
+                "available": false,
+                "name": "TX.seen"
+              }
+            ]
+          },
+          {
+            "phase": "RequestHeaders",
+            "values": [
+              {
+                "available": false,
+                "name": "TX.seen"
+              }
+            ]
+          },
+          {
+            "phase": "RequestBody",
+            "values": [
+              {
+                "available": false,
+                "name": "TX.seen"
+              }
+            ]
+          },
+          {
+            "phase": "ResponseHeaders",
+            "values": [
+              {
+                "available": false,
+                "name": "TX.seen"
+              }
+            ]
+          },
+          {
+            "phase": "ResponseBody",
+            "values": [
+              {
+                "available": false,
+                "name": "TX.seen"
+              }
+            ]
+          },
+          {
+            "phase": "Logging",
+            "values": [
+              {
+                "available": false,
+                "name": "TX.seen"
+              }
+            ]
+          }
+        ],
+        "returns": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "audit": "{\"transaction\":{\"client_ip\":\"192.0.2.9\",\"client_port\":12345,\"host_ip\":\"127.0.0.1\",\"host_port\":80,\"is_interrupted\":false,\"request\":{\"hostname\":\"127.0.0.1\",\"http_version\":\"1.1\",\"method\":\"GET\",\"uri\":\"/two\"},\"response\":{\"http_code\":200},\"server_id\":\"bcc03b314648f1b3ed763d9eed0b2b311bc2c63c\",\"unique_id\":\"179721041539.84415\"}}",
+        "logs": [
+          {
+            "disruptive": false,
+            "message": "ModSecurity: Warning. Matched \"Operator `Eq' with parameter `1' against variable `IP:::::count' (Value: `1' ) [file \"<<reference missing or not informed>>\"] [line \"2\"] [id \"2\"] [rev \"\"] [msg \"persisted\"] [data \"\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"127.0.0.1\"] [uri \"/two\"] [unique_id \"179721041539.844175\"] [ref \"\"]",
+            "phase": 1,
+            "rule_id": 2
+          }
+        ],
+        "probes": [
+          {
+            "phase": "Connection",
+            "values": [
+              {
+                "available": false,
+                "name": "TX.seen"
+              }
+            ]
+          },
+          {
+            "phase": "Uri",
+            "values": [
+              {
+                "available": false,
+                "name": "TX.seen"
+              }
+            ]
+          },
+          {
+            "phase": "RequestHeaders",
+            "values": [
+              {
+                "available": false,
+                "name": "TX.seen"
+              }
+            ]
+          },
+          {
+            "phase": "RequestBody",
+            "values": [
+              {
+                "available": false,
+                "name": "TX.seen"
+              }
+            ]
+          },
+          {
+            "phase": "ResponseHeaders",
+            "values": [
+              {
+                "available": false,
+                "name": "TX.seen"
+              }
+            ]
+          },
+          {
+            "phase": "ResponseBody",
+            "values": [
+              {
+                "available": false,
+                "name": "TX.seen"
+              }
+            ]
+          },
+          {
+            "phase": "Logging",
+            "values": [
+              {
+                "available": false,
+                "name": "TX.seen"
+              }
+            ]
+          }
+        ],
+        "returns": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      }
+    ]
+  },
+  "reference_raw": {
+    "load": "accept",
+    "reason": "",
+    "transactions": [
+      {
+        "audit": "{\"transaction\":{\"client_ip\":\"192.0.2.9\",\"time_stamp\":\"Mon Dec 14 01:06:55 2026\",\"server_id\":\"bcc03b314648f1b3ed763d9eed0b2b311bc2c63c\",\"client_port\":12345,\"host_ip\":\"127.0.0.1\",\"host_port\":80,\"unique_id\":\"17972104151.778962\",\"is_interrupted\":false,\"request\":{\"method\":\"GET\",\"http_version\":\"1.1\",\"hostname\":\"127.0.0.1\",\"uri\":\"/one\"},\"response\":{\"http_code\":200}}}\n",
+        "logs": [
+          {
+            "disruptive": false,
+            "message": "ModSecurity: Warning. Matched \"Operator `Eq' with parameter `1' against variable `IP:::::count' (Value: `1' ) [file \"<<reference missing or not informed>>\"] [line \"2\"] [id \"2\"] [rev \"\"] [msg \"persisted\"] [data \"\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"127.0.0.1\"] [uri \"/one\"] [unique_id \"17972104151.778962\"] [ref \"\"]",
+            "phase": 1,
+            "rule_id": 2
+          }
+        ],
+        "probes": [
+          {
+            "phase": "Connection",
+            "values": [
+              {
+                "available": false,
+                "name": "TX.seen"
+              }
+            ]
+          },
+          {
+            "phase": "Uri",
+            "values": [
+              {
+                "available": false,
+                "name": "TX.seen"
+              }
+            ]
+          },
+          {
+            "phase": "RequestHeaders",
+            "values": [
+              {
+                "available": false,
+                "name": "TX.seen"
+              }
+            ]
+          },
+          {
+            "phase": "RequestBody",
+            "values": [
+              {
+                "available": false,
+                "name": "TX.seen"
+              }
+            ]
+          },
+          {
+            "phase": "ResponseHeaders",
+            "values": [
+              {
+                "available": false,
+                "name": "TX.seen"
+              }
+            ]
+          },
+          {
+            "phase": "ResponseBody",
+            "values": [
+              {
+                "available": false,
+                "name": "TX.seen"
+              }
+            ]
+          },
+          {
+            "phase": "Logging",
+            "values": [
+              {
+                "available": false,
+                "name": "TX.seen"
+              }
+            ]
+          }
+        ],
+        "returns": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "audit": "{\"transaction\":{\"client_ip\":\"192.0.2.9\",\"time_stamp\":\"Mon Dec 14 01:06:55 2026\",\"server_id\":\"bcc03b314648f1b3ed763d9eed0b2b311bc2c63c\",\"client_port\":12345,\"host_ip\":\"127.0.0.1\",\"host_port\":80,\"unique_id\":\"179721041539.844175\",\"is_interrupted\":false,\"request\":{\"method\":\"GET\",\"http_version\":\"1.1\",\"hostname\":\"127.0.0.1\",\"uri\":\"/two\"},\"response\":{\"http_code\":200}}}\n",
+        "logs": [
+          {
+            "disruptive": false,
+            "message": "ModSecurity: Warning. Matched \"Operator `Eq' with parameter `1' against variable `IP:::::count' (Value: `1' ) [file \"<<reference missing or not informed>>\"] [line \"2\"] [id \"2\"] [rev \"\"] [msg \"persisted\"] [data \"\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"127.0.0.1\"] [uri \"/two\"] [unique_id \"179721041539.844175\"] [ref \"\"]",
+            "phase": 1,
+            "rule_id": 2
+          }
+        ],
+        "probes": [
+          {
+            "phase": "Connection",
+            "values": [
+              {
+                "available": false,
+                "name": "TX.seen"
+              }
+            ]
+          },
+          {
+            "phase": "Uri",
+            "values": [
+              {
+                "available": false,
+                "name": "TX.seen"
+              }
+            ]
+          },
+          {
+            "phase": "RequestHeaders",
+            "values": [
+              {
+                "available": false,
+                "name": "TX.seen"
+              }
+            ]
+          },
+          {
+            "phase": "RequestBody",
+            "values": [
+              {
+                "available": false,
+                "name": "TX.seen"
+              }
+            ]
+          },
+          {
+            "phase": "ResponseHeaders",
+            "values": [
+              {
+                "available": false,
+                "name": "TX.seen"
+              }
+            ]
+          },
+          {
+            "phase": "ResponseBody",
+            "values": [
+              {
+                "available": false,
+                "name": "TX.seen"
+              }
+            ]
+          },
+          {
+            "phase": "Logging",
+            "values": [
+              {
+                "available": false,
+                "name": "TX.seen"
+              }
+            ]
+          }
+        ],
+        "returns": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      }
+    ]
+  },
+  "verdict": "incomplete"
+}

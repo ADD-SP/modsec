@@ -97,7 +97,7 @@ fn differs(actual: &Value, reference: &Value) -> bool {
 // omissions beside the verdict rather than letting an `equal` label imply
 // full behavioral agreement.
 const OBSERVATION_GAPS: &[&str] = &[
-    "candidate bridge does not expose persistent collections across transactions",
+    "candidate bridge has no direct persistent-store snapshot; cross-transaction rule effects are observable only through subsequent transaction behavior",
     "candidate bridge does not expose all host-visible effects or complete audit data",
     "candidate bridge cannot faithfully report every rule-loading rejection detail",
     "candidate bridge has no mapping for the reference response protocol input",
@@ -194,8 +194,14 @@ fn comparable_view(value: &Value) -> Value {
                     // fields rather than treating adapter-schema enrichment
                     // as a behavioral difference. Keep richer fields in raw
                     // evidence; this projection is intentionally incomplete.
+                    let rule = log.get("rule_id").or_else(|| log.get("rule"));
+                    let rule = match rule {
+                        Some(Value::Number(n)) => Value::String(n.to_string()),
+                        Some(value) => value.clone(),
+                        None => Value::Null,
+                    };
                     json!({
-                        "rule": log.get("rule_id").or_else(|| log.get("rule")),
+                        "rule": rule,
                         "message": semantic_log_message(log.get("message"))
                     })
                 })

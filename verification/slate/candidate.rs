@@ -1,5 +1,5 @@
 //! Candidate adapter source compiled against an independently supplied engine checkout.
-use modsec::{Engine, compile::ir::Phase, input::{Header, RequestInput, ResponseInput, TransactionInput}};
+use modsec::{Engine, audit::Identity, compile::ir::Phase, input::{Header, RequestInput, ResponseInput, TransactionInput}, runtime::Intervention};
 use serde_json::{Value, json};
 use std::io::{self, BufRead};
 
@@ -50,7 +50,21 @@ fn run(c: &Value) -> Result<Value,String> {
             }
             if tx.intervention().is_some(){break;}
         }
-        let s=tx.state(); outcomes.push(json!({"phases":phases,"logs":s.logs.iter().map(|l|json!({"rule":l.rule,"message":String::from_utf8_lossy(&l.message)})).collect::<Vec<_>>(),"tx":s.tx.iter().map(|(k,v)|json!([String::from_utf8_lossy(k),String::from_utf8_lossy(v)])).collect::<Vec<_>>(),"status":s.status,"intervention":format!("{:?}",tx.intervention())}));
+        let s=tx.state();
+        let intervention = match tx.intervention() {
+            None => Value::Null,
+            Some(Intervention::Deny(status)) => json!({"type":"deny","status":status}),
+            Some(Intervention::Redirect(url)) => json!({"type":"redirect","url":url}),
+        };
+        // Fixed identity makes audit output reproducible; timestamp fields are
+        // still preserved in raw observations and only normalized by comparator.
+        let audit=tx.render_audit(Identity {
+            transaction_id:b"slate-tx", client_ip:b"127.0.0.1", client_port:12345,
+            server_ip:b"127.0.0.1", server_port:80, server_id:b"slate",
+            timestamp_native:b"[01/Jan/2000:00:00:00 +0000]", timestamp_json:b"2000-01-01T00:00:00Z",
+            interrupted:tx.intervention().is_some(),
+        }).and_then(|v|serde_json::from_slice::<Value>(&v).ok());
+        outcomes.push(json!({"phases":phases,"logs":s.logs.iter().map(|l|json!({"rule":l.id.as_ref().map(|v|String::from_utf8_lossy(v)),"message":String::from_utf8_lossy(&l.message)})).collect::<Vec<_>>(),"tx":s.tx.iter().map(|(k,v)|json!([k,v])).collect::<Vec<_>>(),"status":s.status,"intervention":intervention,"audit":audit}));
     }
     Ok(json!({"load":"accept","reason":"","transactions":outcomes}))
 }

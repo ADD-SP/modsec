@@ -1,0 +1,1 @@
+{"v":1,"id":"persistent-smoke","rules":"SecRule REQUEST_URI \"@streq /one\" \"id:1,phase:1,pass,nolog,setvar:ip.count=+1\"\nSecRule IP:count \"@eq 1\" \"id:2,phase:1,pass,log,msg:'persisted'\"","probes":["TX.seen"],"transactions":[{"uri":"/one","client_ip":"192.0.2.9"},{"uri":"/two","client_ip":"192.0.2.9"}]}
