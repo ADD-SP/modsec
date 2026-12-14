@@ -6,6 +6,8 @@
 
 use std::{error::Error, fmt};
 
+mod matcher;
+
 /// Errors returned while loading the currently supported SecLang subset.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct LoadError {
@@ -86,7 +88,7 @@ struct Rule {
 #[derive(Debug, Clone)]
 enum Matcher {
     Equal(String),
-    Regex(pcre2::bytes::Regex),
+    Regex(matcher::Regex),
 }
 impl Matcher {
     fn matches(&self, subject: &[u8]) -> Result<bool, pcre2::Error> {
@@ -168,7 +170,7 @@ fn parse_rule(text: &str, line: usize) -> Result<Rule, LoadError> {
     let matcher = if let Some(method) = operator.strip_prefix("@streq ") {
         Matcher::Equal(method.to_owned())
     } else if let Some(pattern) = operator.strip_prefix("@rx ") {
-        let regex = pcre2::bytes::Regex::new(pattern)
+        let regex = matcher::Regex::new(pattern)
             .map_err(|error| LoadError::new(line, format!("invalid regex: {error}")))?;
         Matcher::Regex(regex)
     } else {
