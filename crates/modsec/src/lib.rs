@@ -4,6 +4,7 @@
 //! directives using `REQUEST_METHOD`, `@streq`, `id`, `phase:1`, `deny`, and
 //! `status`. Unsupported syntax is rejected rather than ignored.
 
+use operators::{NumericOperator, StringOperator};
 use std::{error::Error, fmt};
 
 mod compile;
@@ -84,8 +85,17 @@ pub enum Outcome {
 /// Condition stored in the immutable executable rule representation.
 #[derive(Debug, Clone)]
 enum RuleCondition {
-    /// Match the request method byte-for-byte.
-    MethodEquals(String),
+    /// Apply a supported byte or numeric operator to the request method.
+    MethodOperator {
+        operator: MethodOperator,
+        parameter: String,
+        negated: bool,
+    },
+}
+#[derive(Debug, Clone, Copy)]
+enum MethodOperator {
+    String(StringOperator),
+    Numeric(NumericOperator),
 }
 
 /// Ordered executable action attached to a compiled rule.

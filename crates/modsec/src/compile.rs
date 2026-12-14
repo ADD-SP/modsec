@@ -1,6 +1,8 @@
 //! Semantic validation and lowering into the immutable executable rule IR.
 
-use crate::{LoadError, Rule, RuleAction, RuleCondition};
+use crate::{
+    LoadError, MethodOperator, NumericOperator, Rule, RuleAction, RuleCondition, StringOperator,
+};
 
 /// Syntax values emitted by the generated PEG frontend.
 pub(super) enum Statement {
@@ -38,9 +40,23 @@ pub(super) fn compile(
                 if variable != "REQUEST_METHOD" {
                     return Err(LoadError::new(line, "unsupported variable"));
                 }
-                let method = operator
-                    .strip_prefix("@streq ")
-                    .ok_or_else(|| LoadError::new(line, "unsupported operator"))?;
+                let (operator, negated) = operator
+                    .strip_prefix('!')
+                    .map_or((operator.as_str(), false), |s| (s, true));
+                let (name, parameter) = operator.split_once(' ').unwrap_or((operator, ""));
+                let operator = match name {
+                    "@streq" => MethodOperator::String(StringOperator::Streq),
+                    "@contains" => MethodOperator::String(StringOperator::Contains),
+                    "@beginsWith" => MethodOperator::String(StringOperator::BeginsWith),
+                    "@endsWith" => MethodOperator::String(StringOperator::EndsWith),
+                    "@within" => MethodOperator::String(StringOperator::Within),
+                    "@eq" => MethodOperator::Numeric(NumericOperator::Eq),
+                    "@gt" => MethodOperator::Numeric(NumericOperator::Gt),
+                    "@ge" => MethodOperator::Numeric(NumericOperator::Ge),
+                    "@lt" => MethodOperator::Numeric(NumericOperator::Lt),
+                    "@le" => MethodOperator::Numeric(NumericOperator::Le),
+                    _ => return Err(LoadError::new(line, "unsupported operator")),
+                };
                 let (mut id, mut status, mut phase, mut deny, mut pass) =
                     (None, None, None, false, false);
                 for action in actions.split(',').map(str::trim) {
@@ -86,7 +102,11 @@ pub(super) fn compile(
                     return Err(LoadError::new(line, "status must be between 100 and 599"));
                 }
                 rules.push(Rule {
-                    condition: RuleCondition::MethodEquals(method.to_owned()),
+                    condition: RuleCondition::MethodOperator {
+                        operator,
+                        parameter: parameter.to_owned(),
+                        negated,
+                    },
                     actions: if pass {
                         vec![RuleAction::Pass, RuleAction::Deny { status }]
                     } else {

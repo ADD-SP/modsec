@@ -1,6 +1,6 @@
 //! Ordered evaluation of compiled rules, independent of the source frontend.
 
-use crate::{Outcome, Rule, RuleAction, RuleCondition};
+use crate::{MethodOperator, Outcome, Rule, RuleAction, RuleCondition};
 
 /// Evaluate phase-one rules in source order; the first matching deny terminates.
 pub(super) fn request_headers(enabled: bool, rules: &[Rule], method: &[u8]) -> Outcome {
@@ -9,7 +9,17 @@ pub(super) fn request_headers(enabled: bool, rules: &[Rule], method: &[u8]) -> O
     }
     for rule in rules.iter().filter(|rule| rule.phase == 1) {
         let matches = match &rule.condition {
-            RuleCondition::MethodEquals(expected) => method == expected.as_bytes(),
+            RuleCondition::MethodOperator {
+                operator,
+                parameter,
+                negated,
+            } => {
+                let matched = match operator {
+                    MethodOperator::String(op) => op.evaluate(method, parameter.as_bytes()),
+                    MethodOperator::Numeric(op) => op.evaluate(method, parameter.as_bytes()),
+                };
+                crate::operators::negate(matched, *negated)
+            }
         };
         if !matches {
             continue;
@@ -37,19 +47,31 @@ mod tests {
     fn source_order_and_decline_are_preserved() {
         let rules = [
             Rule {
-                condition: RuleCondition::MethodEquals("PUT".into()),
+                condition: RuleCondition::MethodOperator {
+                    operator: MethodOperator::String(crate::operators::StringOperator::Streq),
+                    parameter: "PUT".into(),
+                    negated: false,
+                },
                 actions: vec![RuleAction::Pass, RuleAction::Deny { status: 401 }],
                 id: 1,
                 phase: 1,
             },
             Rule {
-                condition: RuleCondition::MethodEquals("POST".into()),
+                condition: RuleCondition::MethodOperator {
+                    operator: MethodOperator::String(crate::operators::StringOperator::Streq),
+                    parameter: "POST".into(),
+                    negated: false,
+                },
                 actions: vec![RuleAction::Deny { status: 402 }],
                 id: 2,
                 phase: 1,
             },
             Rule {
-                condition: RuleCondition::MethodEquals("POST".into()),
+                condition: RuleCondition::MethodOperator {
+                    operator: MethodOperator::String(crate::operators::StringOperator::Streq),
+                    parameter: "POST".into(),
+                    negated: false,
+                },
                 actions: vec![RuleAction::Deny { status: 403 }],
                 id: 3,
                 phase: 1,

@@ -40,8 +40,14 @@ fn multiple_rules_decline_then_match_in_source_order() {
             rule_id: 11
         }
     );
-    let mut tx = rules.transaction(Request::new("GET"));
-    assert_eq!(tx.process_request_headers(), Outcome::Continue);
+    let mut tx = rules.transaction(Request::new("PUT"));
+    assert_eq!(
+        tx.process_request_headers(),
+        Outcome::Deny {
+            status: 401,
+            rule_id: 10
+        }
+    );
 }
 #[test]
 fn unsupported_syntax_is_an_error() {
@@ -56,6 +62,60 @@ fn unsupported_syntax_is_an_error() {
             .is_err()
     );
     assert!(Engine.load("SecRuleEngine Off\n").is_err());
+}
+
+#[test]
+fn request_method_uses_compiled_string_and_numeric_operators_with_negation() {
+    use modsec::{Engine, Outcome, Request};
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@contains PO\" \"id:2001,phase:1,deny,status:401\"\n",
+            "SecRule REQUEST_METHOD \"!@streq GET\" \"id:2002,phase:1,deny,status:402\"\n",
+        ))
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("POST"));
+    assert_eq!(
+        tx.process_request_headers(),
+        Outcome::Deny {
+            status: 401,
+            rule_id: 2001
+        }
+    );
+    let mut tx = rules.transaction(Request::new("GET"));
+    assert_eq!(tx.process_request_headers(), Outcome::Continue);
+    let mut tx = rules.transaction(Request::new("PUT"));
+    assert_eq!(
+        tx.process_request_headers(),
+        Outcome::Deny {
+            status: 402,
+            rule_id: 2002
+        }
+    );
+
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@gt 4\" \"id:2003,phase:1,deny\"\n",
+        ))
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("5"));
+    assert_eq!(
+        tx.process_request_headers(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 2003
+        }
+    );
+}
+
+#[test]
+fn unsupported_method_operator_is_rejected_during_loading() {
+    use modsec::Engine;
+    let error = Engine
+        .load("SecRuleEngine On\nSecRule REQUEST_METHOD \"@rx POST\" \"id:2004,phase:1,deny\"\n")
+        .unwrap_err();
+    assert_eq!(error.line(), 2);
 }
 #[test]
 fn malformed_rule_reports_line() {
