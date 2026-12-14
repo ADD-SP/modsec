@@ -101,8 +101,28 @@ pub(super) fn compile(
                                 .trim_end_matches('\'')
                                 .to_owned()
                         };
+                        if normalized.ends_with('=') {
+                            return Err(LoadError::new(line, "empty setvar assignment value"));
+                        }
                         compiled.push(RuleAction::SetVar {
                             expression: normalized.into_bytes(),
+                        });
+                    } else if action == "initcol" {
+                        let value = argument.unwrap_or("");
+                        let Some(key) = value.strip_prefix("ip=") else {
+                            return Err(LoadError::new(
+                                line,
+                                "only literal initcol:ip=... is supported",
+                            ));
+                        };
+                        if key.is_empty() || key.contains('%') {
+                            return Err(LoadError::new(
+                                line,
+                                "initcol IP key must be a nonempty literal",
+                            ));
+                        }
+                        compiled.push(RuleAction::InitIp {
+                            key: key.to_owned(),
                         });
                     } else {
                         return Err(LoadError::new(
@@ -146,6 +166,14 @@ pub(super) fn compile(
                 let tx_value = variable
                     .strip_prefix("TX:")
                     .or_else(|| variable.strip_prefix("tx:"));
+                let ip_value = variable
+                    .strip_prefix("IP:")
+                    .or_else(|| variable.strip_prefix("ip:"));
+                let tx_regex = variable
+                    .get(..3)
+                    .filter(|prefix| prefix.eq_ignore_ascii_case("TX:"))
+                    .and_then(|_| variable.get(3..))
+                    .and_then(|tail| tail.strip_prefix('/').and_then(|s| s.strip_suffix('/')));
                 let (operator, negated) = operator
                     .strip_prefix('!')
                     .map_or((operator.as_str(), false), |s| (s, true));
@@ -268,8 +296,11 @@ pub(super) fn compile(
                     } else if action == "t" && value == Some("none") {
                         // No transformations are compiled; t:none is identity.
                     } else if action == "setvar" {
-                        let normalized =
-                            format!("setvar:{}", value.unwrap_or("").trim_matches(['\'', '"']));
+                        let expression = value.unwrap_or("").trim_matches(['\'', '"']);
+                        if expression.ends_with('=') {
+                            return Err(LoadError::new(line, "empty setvar assignment value"));
+                        }
+                        let normalized = format!("setvar:{expression}");
                         compiled_actions.push(RuleAction::SetVar {
                             expression: normalized.into_bytes(),
                         });
@@ -304,7 +335,19 @@ pub(super) fn compile(
                 if !(100..=599).contains(&status) {
                     return Err(LoadError::new(line, "status must be between 100 and 599"));
                 }
-                let condition = if let Some(name) = tx_count {
+                let condition = if let Some(name) = ip_value {
+                    if name.is_empty()
+                        || !name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_')
+                    {
+                        return Err(LoadError::new(line, "invalid IP selector"));
+                    }
+                    RuleCondition::IpValue {
+                        name: name.to_owned(),
+                        operator,
+                        parameter: parameter.to_owned(),
+                        negated,
+                    }
+                } else if let Some(name) = tx_count {
                     if !matches!(operator, MethodOperator::Numeric(_)) {
                         return Err(LoadError::new(line, "TX count requires numeric operator"));
                     }
@@ -318,6 +361,26 @@ pub(super) fn compile(
                         operator: numeric,
                         parameter: parameter.to_owned(),
                     }
+                } else if let Some(pattern) = tx_regex {
+                    if matches!(operator, MethodOperator::Numeric(_)) {
+                        return Err(LoadError::new(
+                            line,
+                            "TX regex target requires value operator",
+                        ));
+                    }
+                    RuleCondition::TxRegex {
+                        regex: crate::regex::Regex::new(pattern)
+                            .map_err(|_| LoadError::new(line, "invalid TX target regex"))?,
+                        operator,
+                        parameter: parameter.to_owned(),
+                        negated,
+                    }
+                } else if variable
+                    .get(..3)
+                    .is_some_and(|p| p.eq_ignore_ascii_case("TX:"))
+                    && variable[3..].starts_with('/')
+                {
+                    return Err(LoadError::new(line, "invalid TX regex target"));
                 } else if let Some(name) = tx_value {
                     crate::state::TxReference::parse(&format!("TX:{name}"))
                         .map_err(|_| LoadError::new(line, "invalid TX variable"))?;
