@@ -115,6 +115,13 @@ enum RuleCondition {
         parameter: String,
         negated: bool,
     },
+    /// Compare an IP persistent collection scalar selected by `initcol`.
+    IpValue {
+        name: String,
+        operator: MethodOperator,
+        parameter: String,
+        negated: bool,
+    },
 }
 #[derive(Debug, Clone, Copy)]
 enum MethodOperator {
@@ -449,6 +456,47 @@ mod persistent_collection_integration_tests {
                 .get(Collection::Ip, "192.0.2.8:count")
                 .unwrap(),
             None
+        );
+    }
+
+    #[test]
+    fn engine_ip_selector_reads_shared_value_across_transactions() {
+        let rules = Engine
+            .load(
+                r#"SecRuleEngine On
+SecAction "id:900010,phase:1,initcol:ip=192.0.2.7,setvar:IP.count=1,pass,nolog"
+SecRule IP:count "@streq 1" "id:900011,phase:1,deny,status:403"
+"#,
+            )
+            .unwrap();
+        let mut writer = rules.transaction(Request::new("GET"));
+        assert_eq!(
+            writer.process_request_headers().unwrap(),
+            super::Outcome::Deny {
+                status: 403,
+                rule_id: 900011
+            }
+        );
+        let mut reader = rules.transaction(Request::new("GET"));
+        assert_eq!(
+            reader.process_request_headers().unwrap(),
+            super::Outcome::Deny {
+                status: 403,
+                rule_id: 900011
+            }
+        );
+
+        let isolated = Engine
+            .load(
+                r#"SecRuleEngine On
+SecRule IP:count "@streq 1" "id:900012,phase:1,deny,status:403"
+"#,
+            )
+            .unwrap();
+        let mut other = isolated.transaction(Request::new("GET"));
+        assert_eq!(
+            other.process_request_headers().unwrap(),
+            super::Outcome::Continue
         );
     }
 

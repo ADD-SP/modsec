@@ -73,6 +73,26 @@ pub(super) fn request_headers(
                 let count = state.lookup(reference)?.count.to_string();
                 operator.evaluate(count.as_bytes(), parameter.as_bytes())
             }
+            RuleCondition::IpValue {
+                name,
+                operator,
+                parameter,
+                negated,
+            } => {
+                let value = if let Some(key) = ip_collection_key.as_deref() {
+                    collections.get(
+                        Collection::Ip,
+                        &format!("{key}:{}", name.to_ascii_lowercase()),
+                    )?
+                } else {
+                    None
+                };
+                let matched = value.as_deref().is_some_and(|value| match operator {
+                    MethodOperator::String(op) => op.evaluate(value, parameter.as_bytes()),
+                    MethodOperator::Numeric(op) => op.evaluate(value, parameter.as_bytes()),
+                });
+                crate::operators::negate(matched, *negated)
+            }
         };
         if !matches {
             continue;

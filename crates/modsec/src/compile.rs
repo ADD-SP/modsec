@@ -134,6 +134,9 @@ pub(super) fn compile(
                 let tx_value = variable
                     .strip_prefix("TX:")
                     .or_else(|| variable.strip_prefix("tx:"));
+                let ip_value = variable
+                    .strip_prefix("IP:")
+                    .or_else(|| variable.strip_prefix("ip:"));
                 let (operator, negated) = operator
                     .strip_prefix('!')
                     .map_or((operator.as_str(), false), |s| (s, true));
@@ -249,7 +252,19 @@ pub(super) fn compile(
                 if !(100..=599).contains(&status) {
                     return Err(LoadError::new(line, "status must be between 100 and 599"));
                 }
-                let condition = if let Some(name) = tx_count {
+                let condition = if let Some(name) = ip_value {
+                    if name.is_empty()
+                        || !name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_')
+                    {
+                        return Err(LoadError::new(line, "invalid IP selector"));
+                    }
+                    RuleCondition::IpValue {
+                        name: name.to_owned(),
+                        operator,
+                        parameter: parameter.to_owned(),
+                        negated,
+                    }
+                } else if let Some(name) = tx_count {
                     if !matches!(operator, MethodOperator::Numeric(_)) {
                         return Err(LoadError::new(line, "TX count requires numeric operator"));
                     }
