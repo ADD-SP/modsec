@@ -3,6 +3,7 @@
 import collections
 import json
 import sys
+import os
 
 
 def read_jsonl(path):
@@ -12,18 +13,32 @@ def read_jsonl(path):
             if not line:
                 continue
             if "manifest" in path.rsplit("/", 1)[-1]:
-                if not line.startswith("MANIFEST "):
-                    raise ValueError(f"{path}:{number}: missing MANIFEST prefix")
-                line = line[len("MANIFEST "):]
+                # Accept either converter stderr or the prefix-stripped stream
+                # produced by run-census.sh.
+                if line.startswith("MANIFEST "):
+                    line = line[len("MANIFEST "):]
             yield json.loads(line)
 
 
 def main():
-    if len(sys.argv) != 3:
-        raise SystemExit("usage: census.py CASES_JSONL MANIFEST_JSONL")
+    if len(sys.argv) not in (3, 4):
+        raise SystemExit("usage: census.py CASES_JSONL MANIFEST_JSONL [EXPECTED_SCENARIOS]")
     cases = list(read_jsonl(sys.argv[1]))
     records = list(read_jsonl(sys.argv[2]))
     manifest_cases = [r["case"] for r in records if isinstance(r.get("case"), dict)]
+    reasons = collections.Counter()
+    for record in records:
+        if isinstance(record.get("case"), dict):
+            case = record["case"]
+            for stage in case.get("assertions", []):
+                if stage.get("projection_status") != "representable":
+                    why = stage.get("projection_reason")
+                    if isinstance(why, list):
+                        reasons.update(str(item) for item in why)
+                    elif why:
+                        reasons[str(why)] += 1
+        elif record.get("status") == "pending":
+            reasons[str(record.get("reason", "pending manifest record without reason"))] += 1
     stages = sum(len(c.get("assertions", [])) for c in manifest_cases)
     projected = sum(len(c.get("transactions", [])) for c in manifest_cases)
     output_keys, log_keys, types = collections.Counter(), collections.Counter(), collections.Counter()
@@ -82,6 +97,14 @@ def main():
                     classifications[f"output.log.{key}"] += 1
     assert len(cases) == len(manifest_cases), ("case/manifest scenario mismatch", len(cases), len(manifest_cases))
     assert stages == projected, ("aggregate stage projection mismatch", stages, projected)
+    if len(sys.argv) == 4:
+        expected = int(sys.argv[3])
+        assert (len(cases), len(manifest_cases), stages) == (expected, expected, 5334), (
+            "corpus count mismatch", len(cases), len(manifest_cases), stages, expected
+        )
+    assert all(isinstance(record.get("reason"), str) and record["reason"] for record in records
+               if record.get("status") == "pending" and not isinstance(record.get("case"), dict)), \
+        "pending/non-scenario manifest record lacks an explicit reason"
     print(json.dumps({"transport_scenarios": len(cases), "manifest_scenarios": len(manifest_cases),
                       "manifest_records": len(records), "projected_transactions": projected,
                       "assertion_stages": stages, "input_field_usages": dict(sorted(input_fields.items())),
@@ -92,7 +115,8 @@ def main():
                       "projectable_input_fields": projectable,
                       "output_assertions": dict(sorted(output_keys.items())),
                       "log_assertions": dict(sorted(log_keys.items())), "value_types": dict(sorted(types.items())),
-                      "stage_classification_counts": dict(sorted(classifications.items()))}, indent=2, sort_keys=True))
+                      "stage_classification_counts": dict(sorted(classifications.items())),
+                      "unsupported_projection_and_skipped_reason_counts": dict(sorted(reasons.items()))}, indent=2, sort_keys=True))
 
 
 if __name__ == "__main__":
