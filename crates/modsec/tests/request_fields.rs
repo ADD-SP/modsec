@@ -263,7 +263,7 @@ fn json_depth_limit_bounds_nested_object_fields() {
     }];
     let run = |limit: usize, body: &'static [u8]| {
         let rules = modsec::Engine.load(&format!(
-            "SecRuleEngine On\nSecRequestBodyJsonDepthLimit {limit}\nSecAction \"id:209905,phase:1,pass,ctl:requestBodyProcessor=JSON\"\n"
+            "SecRuleEngine On\nSecRequestBodyJsonDepthLimit {limit}\nSecAction \"id:209905,phase:1,pass,ctl:requestBodyProcessor=JSON\"\nSecRule REQBODY_ERROR \"!@eq 0\" \"id:209906,phase:2,deny,status:421\"\n"
         )).unwrap();
         let mut tx = rules.transaction(
             Request::new("POST")
@@ -271,19 +271,33 @@ fn json_depth_limit_bounds_nested_object_fields() {
                 .with_request_body(body),
         );
         tx.process_request_headers().unwrap();
-        tx.process_request_body().map(|_| {
-            tx.request_body_arguments()
-                .unwrap()
-                .iter()
+        let outcome = tx.process_request_body()?;
+        let args = tx.request_body_arguments().map(|args| {
+            args.iter()
                 .map(|a| (a.name.as_bytes().to_vec(), a.value.as_bytes().to_vec()))
                 .collect::<Vec<_>>()
-        })
+        });
+        Ok::<_, modsec::TransactionError>((outcome, tx.request_body_error(), args))
     };
     assert_eq!(
         run(2, br#"{"grove":{"plum":"ripe"}}"#).unwrap(),
-        vec![(b"grove.plum".to_vec(), b"ripe".to_vec())]
+        (
+            modsec::Outcome::Continue,
+            false,
+            Some(vec![(b"grove.plum".to_vec(), b"ripe".to_vec())])
+        )
     );
-    assert!(run(1, br#"{"grove":{"plum":"ripe"}}"#).is_err());
+    assert_eq!(
+        run(1, br#"{"grove":{"plum":"ripe"}}"#).unwrap(),
+        (
+            modsec::Outcome::Deny {
+                status: 421,
+                rule_id: 209906
+            },
+            true,
+            None
+        )
+    );
 }
 
 #[test]
@@ -293,6 +307,7 @@ fn nested_json_objects_expose_native_argument_paths_per_request() {
             r#"SecRuleEngine On
 SecAction "id:209903,phase:1,pass,ctl:requestBodyProcessor=JSON"
 SecRule ARGS:orchard.plum "@streq yellow" "id:209904,phase:2,deny,status:403"
+SecRule REQBODY_ERROR "!@eq 0" "id:209905,phase:2,deny,status:421"
 "#,
         )
         .unwrap();
@@ -343,9 +358,27 @@ SecRule ARGS:orchard.plum "@streq yellow" "id:209904,phase:2,deny,status:403"
         b"purple"
     );
     let mut malformed = make!(br#"{"orchard":{"plum":}}"#);
-    assert!(malformed.process_request_body().is_err());
+    assert_eq!(
+        malformed.process_request_body().unwrap(),
+        modsec::Outcome::Deny {
+            status: 421,
+            rule_id: 209905
+        }
+    );
+    assert!(malformed.request_body_error());
+    assert!(malformed.request_body_error_message().is_some());
+    assert!(malformed.request_body_arguments().is_none());
     let mut array = make!(br#"{"orchard":["plum"]}"#);
-    assert!(array.process_request_body().is_err());
+    assert_eq!(
+        array.process_request_body().unwrap(),
+        modsec::Outcome::Deny {
+            status: 421,
+            rule_id: 209905
+        }
+    );
+    assert!(array.request_body_error());
+    assert!(array.request_body_error_message().is_some());
+    assert!(array.request_body_arguments().is_none());
 }
 
 #[test]
