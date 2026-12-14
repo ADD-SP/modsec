@@ -110,10 +110,7 @@ impl<'a> Request<'a> {
             (Some(query), Some(form)) => ArgumentView::Combined { query, form },
             (Some(query), None) => ArgumentView::Query(query),
             (None, Some(form)) => ArgumentView::Form(form),
-            (None, None) => ArgumentView::Combined {
-                query: &[],
-                form: &[],
-            },
+            (None, None) => ArgumentView::Query(self.arguments),
         }
     }
 

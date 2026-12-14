@@ -25,6 +25,8 @@
 use operators::{NumericOperator, StringOperator};
 use std::{error::Error, fmt};
 
+mod variables;
+pub use variables::{RequestVariables, Value as VariableValue};
 mod sources;
 pub use sources::SourceError;
 mod fields;
@@ -154,15 +156,17 @@ pub enum Outcome {
 #[derive(Debug, Clone)]
 enum RuleCondition {
     Always,
-    Marker {
-        name: String,
-    },
-    /// Apply a supported byte or numeric operator to the request method.
-    MethodOperator {
+    /// Apply an operator to every value resolved from request selectors.
+    RequestVariables {
+        selectors: Vec<String>,
         operator: MethodOperator,
         parameter: String,
         negated: bool,
     },
+    Marker {
+        name: String,
+    },
+    /// Apply a supported byte or numeric operator to the request method.
     /// Compare the scalar TX collection cardinality using a numeric operator.
     TxCount {
         name: String,
@@ -584,7 +588,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
         let evaluated = evaluate::request_headers(
             self.ruleset.enabled,
             &self.ruleset.rules,
-            self.request.method(),
+            &self.request,
             &mut self.state,
             &mut self.ip_collection_key,
             &self.collections,
