@@ -101,15 +101,22 @@ pub(super) fn request_headers(
                                     }
                                 }
                             };
-                            // ModSecurity expands a variable collection into
-                            // candidates, applies operator negation to each
-                            // candidate, then ORs the candidate results. A
-                            // missing collection remains non-matching.
-                            any |= crate::operators::negate(matched, *negated);
+                            // Most collection operators negate each candidate
+                            // before OR reduction. Phrase matching follows
+                            // whole-collection semantics: negate after reduction.
+                            if !matches!(operator, MethodOperator::Phrase(_)) {
+                                any |= crate::operators::negate(matched, *negated);
+                            } else {
+                                any |= matched;
+                            }
                         }
                     }
                 }
-                any
+                if matches!(operator, MethodOperator::Phrase(_)) {
+                    crate::operators::negate(any, *negated)
+                } else {
+                    any
+                }
             }
             RuleCondition::TxValue {
                 name,
