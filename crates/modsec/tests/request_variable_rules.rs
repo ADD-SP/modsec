@@ -103,6 +103,112 @@ fn args_combined_size_is_a_numeric_public_rule_variable() {
 }
 
 #[test]
+fn args_combined_size_matches_native_v317_uri_probe_with_host_decoded_arguments() {
+    use modsec::Argument;
+
+    // These byte slices model the argument view after host URI decoding; this
+    // test does not parse URI text. Native v3.0.17 directly matched the
+    // corresponding URI inputs against literal sizes 7, 0, and 3.
+    let cases: &[(&[Argument<'_>], Option<u64>)] = &[
+        (
+            &[
+                Argument {
+                    name: b"a",
+                    value: b"xy",
+                },
+                Argument {
+                    name: b"a",
+                    value: b"",
+                },
+                Argument {
+                    name: b"bc",
+                    value: b"z",
+                },
+            ],
+            Some(7),
+        ),
+        (&[], Some(0)),
+        (
+            &[Argument {
+                name: b"a",
+                value: b"xy",
+            }],
+            Some(3),
+        ), // /?a=x%79
+        (
+            &[Argument {
+                name: b"a",
+                value: b"xy",
+            }],
+            Some(3),
+        ), // /?%61=xy
+        (
+            &[Argument {
+                name: b"x",
+                value: b"yz",
+            }],
+            Some(3),
+        ), // /?x=yz
+        (
+            &[
+                Argument {
+                    name: b"a",
+                    value: b"xy",
+                },
+                Argument {
+                    name: b"a",
+                    value: b"",
+                },
+            ],
+            None,
+        ), // /?a=xy&a=: not 7, 0, or 3
+        (
+            &[
+                Argument {
+                    name: b"a",
+                    value: b"xy",
+                },
+                Argument {
+                    name: b"a",
+                    value: b"",
+                },
+                Argument {
+                    name: b"bc",
+                    value: b"z",
+                },
+                Argument {
+                    name: b"extra",
+                    value: b"1",
+                },
+            ],
+            None,
+        ), // additional URI argument: not 7, 0, or 3
+    ];
+    for (index, (arguments, expected_size)) in cases.iter().enumerate() {
+        let request = Request::new("GET").with_arguments(arguments);
+        for (size, rule_id) in [(7, 101), (0, 102), (3, 103)] {
+            let result = run(
+                &format!("SecRule ARGS_COMBINED_SIZE \"@eq {size}\" \"id:{rule_id},phase:1,deny\""),
+                request.clone(),
+            );
+            let should_match = expected_size.map_or(false, |expected| expected == size);
+            assert_eq!(
+                result,
+                if should_match {
+                    Outcome::Deny {
+                        status: 403,
+                        rule_id,
+                    }
+                } else {
+                    Outcome::Continue
+                },
+                "case {index}, literal {size}"
+            );
+        }
+    }
+}
+
+#[test]
 fn args_combined_size_empty_absent_and_transactions_are_isolated() {
     use modsec::Argument;
 
