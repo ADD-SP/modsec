@@ -32,6 +32,7 @@ pub(super) fn request_headers(
             skip_remaining -= 1;
             continue;
         }
+        let mut captures = None;
         let matches = match &rule.condition {
             RuleCondition::Always => true,
             RuleCondition::Marker { .. } => false,
@@ -44,7 +45,12 @@ pub(super) fn request_headers(
                     MethodOperator::String(op) => op.evaluate(method, parameter.as_bytes()),
                     MethodOperator::Numeric(op) => op.evaluate(method, parameter.as_bytes()),
                     MethodOperator::Regex { regex, negated } => {
-                        crate::operators::negate(regex.is_match(method)?, *negated)
+                        if !negated {
+                            captures = regex.captures(method)?;
+                            captures.is_some()
+                        } else {
+                            crate::operators::negate(regex.is_match(method)?, *negated)
+                        }
                     }
                 };
                 if matches!(operator, MethodOperator::Regex { .. }) {
@@ -66,7 +72,10 @@ pub(super) fn request_headers(
                     Some(value) => match operator {
                         MethodOperator::String(op) => op.evaluate(value, &rhs),
                         MethodOperator::Numeric(op) => op.evaluate(value, &rhs),
-                        MethodOperator::Regex { regex, .. } => regex.is_match(value)?,
+                        MethodOperator::Regex { regex, .. } => {
+                            captures = regex.captures(value)?;
+                            captures.is_some()
+                        }
                     },
                 };
                 crate::operators::negate(matched, *negated)
@@ -98,6 +107,23 @@ pub(super) fn request_headers(
                 RuleAction::Skip { count } => skip_remaining = *count,
                 RuleAction::SkipAfter { marker } => skip_to_marker = Some(marker),
                 RuleAction::SetVar { expression } => state.apply_setvar_bytes(expression)?,
+                RuleAction::Capture => {
+                    if let Some(captures) = &captures {
+                        for (index, range) in captures.iter().enumerate() {
+                            let name = index.to_string();
+                            if let Some(range) = range {
+                                let subject = match &rule.condition {
+                                    RuleCondition::MethodOperator { .. } => method,
+                                    RuleCondition::TxValue { name, .. } => {
+                                        state.get_bytes(name)?.unwrap_or_default()
+                                    }
+                                    _ => &[],
+                                };
+                                state.set_bytes(&name, subject[range.clone()].to_vec())?;
+                            }
+                        }
+                    }
+                }
                 RuleAction::Deny { status } => {
                     return Ok((
                         Outcome::Deny {

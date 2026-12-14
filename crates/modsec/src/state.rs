@@ -234,7 +234,10 @@ fn normalize_name(name: &str) -> Result<String, StateError> {
         .get(..3)
         .filter(|prefix| prefix.eq_ignore_ascii_case("TX."))
         .map_or(name, |_| &name[3..]);
-    if name.is_empty() || !name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_') {
+    if name.is_empty()
+        || !name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_')
+            && !name.bytes().all(|b| b.is_ascii_digit())
+    {
         return Err(StateError::InvalidName(name.to_owned()));
     }
     Ok(name.to_ascii_lowercase())
