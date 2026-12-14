@@ -129,7 +129,6 @@ struct Rule {
     actions: Vec<RuleAction>,
     id: u32,
     phase: u8,
-    disruptive: bool,
     log: bool,
     message: Option<String>,
     logdata: Option<String>,

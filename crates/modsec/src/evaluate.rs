@@ -44,7 +44,7 @@ pub(super) fn request_headers(
         if !matches {
             continue;
         }
-        if rule.disruptive && rule.log {
+        if rule.log {
             messages.push(crate::RuleMessage {
                 rule_id: rule.id,
                 message: rule.message.clone(),
@@ -86,7 +86,6 @@ mod tests {
                 actions: vec![RuleAction::Pass, RuleAction::Deny { status: 401 }],
                 id: 1,
                 phase: 1,
-                disruptive: true,
                 log: true,
                 message: None,
                 logdata: None,
@@ -100,7 +99,6 @@ mod tests {
                 actions: vec![RuleAction::Deny { status: 402 }],
                 id: 2,
                 phase: 1,
-                disruptive: true,
                 log: true,
                 message: None,
                 logdata: None,
@@ -114,7 +112,6 @@ mod tests {
                 actions: vec![RuleAction::Deny { status: 403 }],
                 id: 3,
                 phase: 1,
-                disruptive: true,
                 log: true,
                 message: None,
                 logdata: None,
@@ -154,7 +151,6 @@ mod tests {
             actions,
             id,
             phase: 1,
-            disruptive: false,
             log: true,
             message: None,
             logdata: None,
