@@ -1035,17 +1035,68 @@ fn phrase_operator_matches_selected_headers_and_applies_negation() {
 
 #[test]
 fn validation_operator_runs_over_collection_candidates_and_negation() {
-    let invalid = [Header { name: b"X-Fruit-Label", value: &[0xff] }];
-    let valid = [Header { name: b"X-Fruit-Label", value: b"apple" }];
-    assert_eq!(run(r#"SecRule REQUEST_HEADERS:X-Fruit-Label "@validateUtf8Encoding" "id:901,phase:1,deny""#, Request::new("GET").with_headers(&invalid)), Outcome::Deny { status: 403, rule_id: 901 });
-    assert_eq!(run(r#"SecRule REQUEST_HEADERS:X-Fruit-Label "!@validateUtf8Encoding" "id:902,phase:1,deny""#, Request::new("GET").with_headers(&valid)), Outcome::Deny { status: 403, rule_id: 902 });
-    assert_eq!(run(r#"SecRule REQUEST_HEADERS:X-Fruit-Label "@validateUtf8Encoding" "id:903,phase:1,deny""#, Request::new("GET").with_headers(&valid)), Outcome::Continue);
-    assert_eq!(run(r#"SecRule REQUEST_HEADERS:X-Fruit-Label "@validateUtf8Encoding" "id:904,phase:1,deny""#, Request::new("GET")), Outcome::Continue);
+    let invalid = [Header {
+        name: b"X-Fruit-Label",
+        value: &[0xff],
+    }];
+    let valid = [Header {
+        name: b"X-Fruit-Label",
+        value: b"apple",
+    }];
+    assert_eq!(
+        run(
+            r#"SecRule REQUEST_HEADERS:X-Fruit-Label "@validateUtf8Encoding" "id:901,phase:1,deny""#,
+            Request::new("GET").with_headers(&invalid)
+        ),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 901
+        }
+    );
+    assert_eq!(
+        run(
+            r#"SecRule REQUEST_HEADERS:X-Fruit-Label "!@validateUtf8Encoding" "id:902,phase:1,deny""#,
+            Request::new("GET").with_headers(&valid)
+        ),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 902
+        }
+    );
+    assert_eq!(
+        run(
+            r#"SecRule REQUEST_HEADERS:X-Fruit-Label "@validateUtf8Encoding" "id:903,phase:1,deny""#,
+            Request::new("GET").with_headers(&valid)
+        ),
+        Outcome::Continue
+    );
+    assert_eq!(
+        run(
+            r#"SecRule REQUEST_HEADERS:X-Fruit-Label "@validateUtf8Encoding" "id:904,phase:1,deny""#,
+            Request::new("GET")
+        ),
+        Outcome::Continue
+    );
     let multiple = [
-        Header { name: b"X-Fruit-Label", value: b"pear" },
-        Header { name: b"X-Fruit-Label", value: &[0xff] },
+        Header {
+            name: b"X-Fruit-Label",
+            value: b"pear",
+        },
+        Header {
+            name: b"X-Fruit-Label",
+            value: &[0xff],
+        },
     ];
-    assert_eq!(run(r#"SecRule REQUEST_HEADERS:X-Fruit-Label "@validateUtf8Encoding" "id:905,phase:1,deny""#, Request::new("GET").with_headers(&multiple)), Outcome::Deny { status: 403, rule_id: 905 });
+    assert_eq!(
+        run(
+            r#"SecRule REQUEST_HEADERS:X-Fruit-Label "@validateUtf8Encoding" "id:905,phase:1,deny""#,
+            Request::new("GET").with_headers(&multiple)
+        ),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 905
+        }
+    );
     let source = "SecRuleEngine On\nSecRule REQUEST_HEADERS:X-Fruit-Label \"@notAnOperator\" \"id:906,phase:1,deny\"\n";
     assert!(Engine.load(source).is_err());
 }
