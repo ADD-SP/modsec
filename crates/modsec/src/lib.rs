@@ -170,6 +170,13 @@ enum RuleCondition {
         parameter: String,
         negated: bool,
     },
+    /// Apply an operator to values whose TX key matches a compiled regex.
+    TxRegex {
+        regex: regex::Regex,
+        operator: MethodOperator,
+        parameter: String,
+        negated: bool,
+    },
 }
 #[derive(Debug, Clone)]
 enum MethodOperator {

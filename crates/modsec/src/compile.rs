@@ -101,6 +101,9 @@ pub(super) fn compile(
                                 .trim_end_matches('\'')
                                 .to_owned()
                         };
+                        if normalized.ends_with('=') {
+                            return Err(LoadError::new(line, "empty setvar assignment value"));
+                        }
                         compiled.push(RuleAction::SetVar {
                             expression: normalized.into_bytes(),
                         });
@@ -146,6 +149,11 @@ pub(super) fn compile(
                 let tx_value = variable
                     .strip_prefix("TX:")
                     .or_else(|| variable.strip_prefix("tx:"));
+                let tx_regex = variable
+                    .get(..3)
+                    .filter(|prefix| prefix.eq_ignore_ascii_case("TX:"))
+                    .and_then(|_| variable.get(3..))
+                    .and_then(|tail| tail.strip_prefix('/').and_then(|s| s.strip_suffix('/')));
                 let (operator, negated) = operator
                     .strip_prefix('!')
                     .map_or((operator.as_str(), false), |s| (s, true));
@@ -275,8 +283,11 @@ pub(super) fn compile(
                     } else if action == "t" && value == Some("none") {
                         // No transformations are compiled; t:none is identity.
                     } else if action == "setvar" {
-                        let normalized =
-                            format!("setvar:{}", value.unwrap_or("").trim_matches(['\'', '"']));
+                        let expression = value.unwrap_or("").trim_matches(['\'', '"']);
+                        if expression.ends_with('=') {
+                            return Err(LoadError::new(line, "empty setvar assignment value"));
+                        }
+                        let normalized = format!("setvar:{expression}");
                         compiled_actions.push(RuleAction::SetVar {
                             expression: normalized.into_bytes(),
                         });
@@ -325,6 +336,26 @@ pub(super) fn compile(
                         operator: numeric,
                         parameter: parameter.to_owned(),
                     }
+                } else if let Some(pattern) = tx_regex {
+                    if matches!(operator, MethodOperator::Numeric(_)) {
+                        return Err(LoadError::new(
+                            line,
+                            "TX regex target requires value operator",
+                        ));
+                    }
+                    RuleCondition::TxRegex {
+                        regex: crate::regex::Regex::new(pattern)
+                            .map_err(|_| LoadError::new(line, "invalid TX target regex"))?,
+                        operator,
+                        parameter: parameter.to_owned(),
+                        negated,
+                    }
+                } else if variable
+                    .get(..3)
+                    .is_some_and(|p| p.eq_ignore_ascii_case("TX:"))
+                    && variable[3..].starts_with('/')
+                {
+                    return Err(LoadError::new(line, "invalid TX regex target"));
                 } else if let Some(name) = tx_value {
                     crate::state::TxReference::parse(&format!("TX:{name}"))
                         .map_err(|_| LoadError::new(line, "invalid TX variable"))?;
