@@ -1264,6 +1264,8 @@ fn ingest(case: &mut Value, side: &str, observation: &Value) -> Result<(), Strin
     if side != "reference" && side != "implementation" {
         return Err("invalid side".into());
     }
+    let is_transformation = case.get("unit").and_then(|u| u.get("mode")).and_then(Value::as_str)
+        == Some("transformation");
     let ledger = case
         .get_mut("ledger")
         .and_then(Value::as_object_mut)
@@ -1338,7 +1340,7 @@ fn ingest(case: &mut Value, side: &str, observation: &Value) -> Result<(), Strin
             json!({"observed":observed,"assertion":"unsupported","reason":reason})
         } else if !success_status {
             json!({"observed":observed,"assertion":"pending","reason":format!("observation_status_{status}")})
-        } else if case.get("unit").and_then(|u| u.get("mode")).and_then(Value::as_str) == Some("transformation") && path == "ret" {
+        } else if is_transformation && path == "ret" {
             json!({"observed":observed,"assertion":"not_applicable","reason":"upstream does not assert transformation return values"})
         } else if let Some(value) = observed {
             let matches = if assertion
