@@ -258,10 +258,7 @@ fn low_no_files_urlencoded_limit_is_transaction_local_and_prevents_phase_two_mat
                 .with_request_body(b"fruit=pear"),
         );
         assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
-        assert_eq!(
-            tx.process_request_body().unwrap(),
-            Outcome::Continue
-        );
+        assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
         assert!(tx.messages().is_empty());
         assert!(tx.request_body_decision().unwrap().exceeds_limit());
     }
