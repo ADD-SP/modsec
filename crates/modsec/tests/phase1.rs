@@ -21,6 +21,28 @@ fn three_independent_transactions() {
     let mut tx = rules.transaction(Request::with_uri(get_again.as_bytes(), b"/example"));
     assert_eq!(tx.process_request_headers(), Outcome::Continue);
 }
+
+#[test]
+fn multiple_rules_decline_then_match_in_source_order() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@streq PUT\" \"id:10,phase:1,deny,status:401\"\n",
+            "SecRule REQUEST_METHOD \"@streq POST\" \"id:11,phase:1,deny,status:402\"\n",
+            "SecRule REQUEST_METHOD \"@streq POST\" \"id:12,phase:1,deny,status:403\"\n",
+        ))
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("POST"));
+    assert_eq!(
+        tx.process_request_headers(),
+        Outcome::Deny {
+            status: 402,
+            rule_id: 11
+        }
+    );
+    let mut tx = rules.transaction(Request::new("GET"));
+    assert_eq!(tx.process_request_headers(), Outcome::Continue);
+}
 #[test]
 fn unsupported_syntax_is_an_error() {
     assert!(
