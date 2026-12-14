@@ -720,6 +720,37 @@ pub(super) fn compile(
             }
         }
     }
+    // Lower source chains to one executable rule. Keep the starter's identity
+    // and metadata; actions retain source order and are gated by every member.
+    let mut grouped = Vec::with_capacity(rules.len());
+    let mut index = 0;
+    while index < rules.len() {
+        let start = index;
+        let mut conditions = Vec::new();
+        loop {
+            let member = &rules[index];
+            conditions.push(member.condition.clone());
+            let continues = member.chain;
+            index += 1;
+            if !continues {
+                break;
+            }
+            if index == rules.len() {
+                return Err(LoadError::new(1, "unterminated rule chain"));
+            }
+        }
+        let mut starter = rules[start].clone();
+        if conditions.len() > 1 {
+            starter.condition = RuleCondition::All(conditions);
+            starter.actions = rules[start..index]
+                .iter()
+                .flat_map(|member| member.actions.iter().cloned())
+                .collect();
+            starter.chain = false;
+        }
+        grouped.push(starter);
+    }
+    let rules = grouped;
     let marker_count = rules
         .iter()
         .filter(|r| matches!(r.condition, RuleCondition::Marker { .. }))
