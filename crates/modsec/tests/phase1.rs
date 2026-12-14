@@ -81,6 +81,27 @@ fn secaction_executes_setvar_in_phase_one_and_exposes_tx() {
 }
 
 #[test]
+fn action_compiler_uses_generated_quoted_action_grammar_and_rejects_unknown_transforms() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecAction \"id:901010,phase:1,t:none,pass,nolog,setvar:'tx.note=one,two'\"\n",
+        ))
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.tx_get("note").unwrap(), Some(b"one,two".as_slice()));
+
+    for input in [
+        "SecAction \"id:901011,phase:1,t:urlDecodeUni,pass\"\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:901012,phase:1,t:urlDecodeUni,pass\"\n",
+    ] {
+        let source = format!("SecRuleEngine On\n{input}");
+        assert!(Engine.load(&source).is_err(), "silently accepted {input}");
+    }
+}
+
+#[test]
 fn request_method_uses_compiled_string_and_numeric_operators_with_negation() {
     use modsec::{Engine, Outcome, Request};
     let rules = Engine
