@@ -96,7 +96,10 @@ pub(super) fn compile(
                         let normalized = if action == "setvar" {
                             format!("setvar:{}", argument.unwrap_or(""))
                         } else {
-                            action.replace("setvar:'", "setvar:").trim_end_matches('\'').to_owned()
+                            action
+                                .replace("setvar:'", "setvar:")
+                                .trim_end_matches('\'')
+                                .to_owned()
                         };
                         compiled.push(RuleAction::SetVar {
                             expression: normalized.into_bytes(),
@@ -217,10 +220,14 @@ pub(super) fn compile(
                     } else if action == "nolog" {
                         log = false;
                     } else if action == "auditlog" {
-                        if raw_value.is_some() { return Err(LoadError::new(line, "auditlog takes no argument")); }
+                        if raw_value.is_some() {
+                            return Err(LoadError::new(line, "auditlog takes no argument"));
+                        }
                         audit_logging = Some(true);
                     } else if action == "noauditlog" {
-                        if raw_value.is_some() { return Err(LoadError::new(line, "noauditlog takes no argument")); }
+                        if raw_value.is_some() {
+                            return Err(LoadError::new(line, "noauditlog takes no argument"));
+                        }
                         audit_logging = Some(false);
                     } else if action == "msg" {
                         message = value.map(str::to_owned);

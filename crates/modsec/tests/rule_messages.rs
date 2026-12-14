@@ -180,7 +180,9 @@ fn records_last_rule_audit_override_without_changing_rule_messages() {
 #[test]
 fn audit_actions_reject_arguments_and_are_not_confused_with_log() {
     for action in ["auditlog:true", "noauditlog:false"] {
-        let source = format!("SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq GET\" \"id:43,phase:1,pass,{action}\"");
+        let source = format!(
+            "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq GET\" \"id:43,phase:1,pass,{action}\""
+        );
         assert!(Engine.load(&source).is_err(), "accepted {action}");
     }
 }
