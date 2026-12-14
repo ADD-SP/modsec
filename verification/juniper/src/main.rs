@@ -544,12 +544,14 @@ fn case(seed: u64, n: u64, mode: &str) -> String {
     // persistent IP collection transitions with the same rules instance.
     if mode == "stateful" {
         let key = format!("counter_{:x}", rng.next() & 0xffff);
-        let client_ip = if n.is_multiple_of(2) {
+        // Both conditions and their paired request data derive from the
+        // seed/index RNG; IDs and URI salts are not semantic diversity.
+        let client_ip = if rng.pick(2) == 0 {
             "127.0.0.1"
         } else {
             "127.0.0.2"
         };
-        let method = if n.is_multiple_of(3) { "POST" } else { "GET" };
+        let method = if rng.pick(2) == 0 { "POST" } else { "GET" };
         let rules = format!(
             "SecRuleEngine On\nSecCollectionTimeout 600\nSecRule REMOTE_ADDR \"@streq {client_ip}\" \"id:{},phase:1,initcol:ip=%{{REMOTE_ADDR}},pass,log\"\nSecRule REQUEST_METHOD \"@streq {method}\" \"id:{},phase:1,setvar:ip.{key}=+1,setvar:tx.local=+1,pass,log\"\nSecRule IP:{key} \"@gt 1\" \"id:{},phase:1,pass,log\"\nSecRule TX.local \"@streq 1\" \"id:{},phase:1,pass,log\"\n",
             1_300_000 + n % 100_000,
@@ -1035,6 +1037,50 @@ mod tests {
         assert!(one.contains("1350002,1500002"));
         assert!(one.contains("1350002,1400002,1500002"));
         assert!(one.contains("IP:counter_"));
+    }
+    #[test]
+    fn same_ordinal_different_seeds_change_semantic_profile() {
+        let one = case(73191, 7, "stateful");
+        let two = case(84203, 7, "stateful");
+        // Compare only the condition literals and paired transaction data;
+        // opaque IDs, collection keys, and URI salts are excluded.
+        let semantic = |s: &str| {
+            let remote_condition = s
+                .split("REMOTE_ADDR \\\"@streq ")
+                .nth(1)
+                .unwrap()
+                .split('"')
+                .next()
+                .unwrap();
+            let method_condition = s
+                .split("REQUEST_METHOD \\\"@streq ")
+                .nth(1)
+                .unwrap()
+                .split('"')
+                .next()
+                .unwrap();
+            let client_ip = s
+                .split("client_ip\":\"")
+                .nth(1)
+                .unwrap()
+                .split('"')
+                .next()
+                .unwrap();
+            let method = s
+                .split("method\":\"")
+                .nth(1)
+                .unwrap()
+                .split('"')
+                .next()
+                .unwrap();
+            (
+                remote_condition.to_owned(),
+                method_condition.to_owned(),
+                client_ip.to_owned(),
+                method.to_owned(),
+            )
+        };
+        assert_ne!(semantic(&one), semantic(&two));
     }
     #[test]
     fn mixed_mode_selects_stateful_cases_by_global_shard_index() {

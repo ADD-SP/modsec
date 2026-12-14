@@ -66,7 +66,7 @@ for seed in 73191 84203; do
 done
 python3 - "$TMP" <<'PYSTATE'
 import json, pathlib, re, sys
-p=pathlib.Path(sys.argv[1]); signatures=[]
+p=pathlib.Path(sys.argv[1]); signatures=[]; by_seed={}
 for seed in (73191,84203):
     rows=[json.loads(x) for x in open(p/f"stateful-{seed}.jsonl")]
     assert len(rows)==12 and all(len(c['transactions'])==2 for c in rows)
@@ -76,7 +76,18 @@ for seed in (73191,84203):
         # Semantic signature deliberately excludes IDs, URI salt and case ID.
         signatures.append((rule_lines[0].split('"')[1],rule_lines[1].split('"')[1],
                            c['transactions'][0]['client_ip'],c['transactions'][0]['method']))
+    by_seed[seed]=rows
 assert len(set(signatures)) >= 4, 'stateful semantic conditions did not vary'
+different=0
+for ordinal, (a,b) in enumerate(zip(by_seed[73191],by_seed[84203])):
+    def semantic(c):
+        rules=re.sub(r'id:\d+,', 'id:ID,', c['rules'])
+        rules=re.sub(r'counter_[0-9a-f]+', 'counter_KEY', rules)
+        tx=[{k:v for k,v in t.items() if k not in ('uri','expected_callback_rule_ids')}
+            for t in c['transactions']]
+        return rules,tx
+    different += semantic(a) != semantic(b)
+assert different >= 6, f'insufficient same-ordinal semantic diversity across seeds: {different}/12'
 PYSTATE
 cat "$TMP"/stateful-*.jsonl >"$TMP/stateful.jsonl"
 "$TMP/batch" "$TMP/stateful.jsonl" >"$TMP/stateful-observed.jsonl" 2>"$TMP/stateful-summary"
