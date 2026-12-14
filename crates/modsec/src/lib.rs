@@ -898,6 +898,24 @@ impl<'s, 'r> Transaction<'s, 'r> {
         } else {
             self.request
         };
+        let owned_json_arguments = self
+            .request_body_arguments
+            .as_deref()
+            .filter(|_| self.request_body_processor == "JSON")
+            .map(<[_]>::to_vec);
+        let json_arguments = owned_json_arguments.as_deref().map(|args| {
+            args.iter()
+                .map(|arg| Argument {
+                    name: arg.name.as_bytes(),
+                    value: arg.value.as_bytes(),
+                })
+                .collect::<Vec<_>>()
+        });
+        let request = if let Some(arguments) = json_arguments.as_deref() {
+            request.with_argument_sources(self.request.query_arguments(), Some(arguments))
+        } else {
+            request
+        };
         self.process_phase_once_with_request(2, request)
     }
 
@@ -956,7 +974,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
     fn process_phase_once_with_request(
         &mut self,
         phase: u8,
-        request: Request<'r>,
+        request: Request<'_>,
     ) -> Result<Outcome, TransactionError> {
         if self.processing_failed {
             return Err(TransactionError::State(

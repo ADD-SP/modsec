@@ -35,7 +35,9 @@ fn request_fields_borrow_bytes_and_preserve_duplicates() {
 
 #[test]
 fn body_processor_default_is_content_type_derived_and_transaction_local() {
-    let rules = modsec::Engine.load("SecRuleEngine On\n").unwrap();
+    let rules = modsec::Engine
+        .load("SecRuleEngine On\nSecRule ARGS:fruit \"@streq pear\" \"id:209901,phase:2,deny,status:403\"\n")
+        .unwrap();
     let form_headers = [Header {
         name: b"Content-Type",
         value: b"Application/X-Www-Form-Urlencoded; charset=utf-8",
@@ -52,7 +54,9 @@ fn body_processor_default_is_content_type_derived_and_transaction_local() {
 
 #[test]
 fn json_body_arguments_are_extracted_and_errors_are_observable() {
-    let rules = modsec::Engine.load("SecRuleEngine On\n").unwrap();
+    let rules = modsec::Engine
+        .load("SecRuleEngine On\nSecRule ARGS:fruit \"@streq pear\" \"id:209901,phase:2,deny,status:403\"\n")
+        .unwrap();
     let headers = [Header {
         name: b"Content-Type",
         value: b"application/json",
@@ -64,7 +68,13 @@ fn json_body_arguments_are_extracted_and_errors_are_observable() {
             .with_request_body(body),
     );
     tx.process_request_headers().unwrap();
-    tx.process_request_body().unwrap();
+    assert_eq!(
+        tx.process_request_body().unwrap(),
+        modsec::Outcome::Deny {
+            status: 403,
+            rule_id: 209901
+        }
+    );
     let args = tx.request_body_arguments().unwrap();
     assert_eq!(
         args.iter()
