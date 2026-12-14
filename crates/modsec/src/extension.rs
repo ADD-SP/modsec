@@ -94,67 +94,7 @@ impl VariableRegistry {
 }
 
 fn is_builtin_variable(name: &str) -> bool {
-    const BUILTINS: &[&str] = &[
-        "ARGS",
-        "ARGS_COMBINED_SIZE",
-        "ARGS_GET",
-        "ARGS_GET_NAMES",
-        "ARGS_GET_COUNT",
-        "ARGS_NAMES",
-        "ARGS_POST",
-        "ARGS_POST_NAMES",
-        "ARGS_POST_COUNT",
-        "ARGS_COUNT",
-        "FILES",
-        "FILES_NAMES",
-        "FILES_COUNT",
-        "FILES_COMBINED_SIZE",
-        "MATCHED_VAR",
-        "MATCHED_VAR_NAME",
-        "MATCHED_VARS",
-        "MATCHED_VARS_NAMES",
-        "REQUEST_BODY",
-        "REQUEST_BODY_LENGTH",
-        "REQUEST_BODY_PROCESSOR",
-        "REQUEST_HEADERS",
-        "REQUEST_HEADERS_NAMES",
-        "REQUEST_HEADERS_COUNT",
-        "REQUEST_LINE",
-        "REQUEST_METHOD",
-        "REQUEST_PROTOCOL",
-        "REQUEST_URI",
-        "REQUEST_URI_RAW",
-        "REQUEST_FILENAME",
-        "QUERY_STRING",
-        "REMOTE_ADDR",
-        "REMOTE_HOST",
-        "REMOTE_PORT",
-        "REMOTE_USER",
-        "SERVER_ADDR",
-        "SERVER_NAME",
-        "SERVER_PORT",
-        "SERVER_PROTOCOL",
-        "TIME",
-        "TIME_DAY",
-        "TIME_EPOCH",
-        "TIME_HOUR",
-        "TIME_MIN",
-        "TIME_MON",
-        "TIME_SEC",
-        "TIME_WDAY",
-        "TIME_YEAR",
-        "UNIQUE_ID",
-        "REQUEST_COOKIES",
-        "REQUEST_COOKIES_NAMES",
-        "REQUEST_COOKIES_COUNT",
-        "RESPONSE_HEADERS",
-        "RESPONSE_HEADERS_NAMES",
-        "RESPONSE_HEADERS_COUNT",
-        "RESPONSE_STATUS",
-        "RESPONSE_BODY",
-        "XML",
-    ];
-    BUILTINS.contains(&name) || name.starts_with("TX_") || name.starts_with("GEO_")
+    crate::variables::supports_name(name)
 }
 
 /// Invalid or duplicate variable registration.
@@ -206,6 +146,28 @@ mod variable_registration_tests {
             registry.register("request_method", Fruit),
             Err(VariableRegistrationError::Builtin(name)) if name == "REQUEST_METHOD"
         ));
+    }
+
+    #[test]
+    fn native_resolver_names_cannot_be_shadowed() {
+        let mut registry = VariableRegistry::new();
+        for name in [
+            "REQBODY_ERROR",
+            "REQBODY_ERROR_MSG",
+            "REQBODY_PROCESSOR",
+            "REQUEST_URI_PATH",
+            "REQUEST_BASENAME",
+            "MULTIPART_PART_HEADERS",
+            "multipart_part_headers",
+        ] {
+            assert!(
+                matches!(
+                    registry.register(name, Fruit),
+                    Err(VariableRegistrationError::Builtin(_))
+                ),
+                "{name}"
+            );
+        }
     }
 }
 

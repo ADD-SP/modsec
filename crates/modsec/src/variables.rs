@@ -33,6 +33,82 @@ fn hex(byte: u8) -> Option<u8> {
     }
 }
 
+/// Whether a name is understood by the native request-variable resolver.
+/// Keep registration collision checks tied to the resolver's supported names.
+pub(crate) fn supports_name(name: &str) -> bool {
+    const NAMES: &[&str] = &[
+        "REQBODY_ERROR",
+        "REQBODY_ERROR_MSG",
+        "REQBODY_PROCESSOR",
+        "MULTIPART_PART_HEADERS",
+        "REQUEST_METHOD",
+        "REQUEST_PROTOCOL",
+        "REQUEST_LINE",
+        "RESPONSE_STATUS",
+        "UNIQUE_ID",
+        "REMOTE_ADDR",
+        "REMOTE_PORT",
+        "SERVER_ADDR",
+        "SERVER_PORT",
+        "REQUEST_URI",
+        "REQUEST_URI_RAW",
+        "REQUEST_URI_PATH",
+        "REQUEST_FILENAME",
+        "REQUEST_BASENAME",
+        "QUERY_STRING",
+        "REQUEST_HEADERS",
+        "REQUEST_HEADERS_NAMES",
+        "REQUEST_HEADERS_COUNT",
+        "REQUEST_COOKIES",
+        "REQUEST_COOKIES_NAMES",
+        "REQUEST_COOKIES_COUNT",
+        "FILES",
+        "FILES_NAMES",
+        "ARGS",
+        "ARGS_GET",
+        "ARGS_POST",
+        "ARGS_NAMES",
+        "ARGS_GET_NAMES",
+        "ARGS_POST_NAMES",
+        "ARGS_COUNT",
+        "ARGS_GET_COUNT",
+        "ARGS_POST_COUNT",
+        "ARGS_COMBINED_SIZE",
+        "REQUEST_BODY",
+        "REQUEST_BODY_LENGTH",
+        "RESPONSE_BODY",
+        "RESPONSE_HEADERS",
+        "RESPONSE_HEADERS_NAMES",
+        "RESPONSE_HEADERS_COUNT",
+        // Reserve additional standard names even where native resolution is
+        // not implemented yet, so a future built-in cannot be shadowed.
+        "ARGS_COMBINED_SIZE",
+        "FILES_COUNT",
+        "FILES_COMBINED_SIZE",
+        "MATCHED_VAR",
+        "MATCHED_VAR_NAME",
+        "MATCHED_VARS",
+        "MATCHED_VARS_NAMES",
+        "REQUEST_BODY_PROCESSOR",
+        "REMOTE_HOST",
+        "REMOTE_USER",
+        "SERVER_NAME",
+        "SERVER_PROTOCOL",
+        "TIME",
+        "TIME_DAY",
+        "TIME_EPOCH",
+        "TIME_HOUR",
+        "TIME_MIN",
+        "TIME_MON",
+        "TIME_SEC",
+        "TIME_WDAY",
+        "TIME_YEAR",
+        "XML",
+    ];
+    let name = name.to_ascii_uppercase();
+    NAMES.contains(&name.as_str()) || name.starts_with("TX_") || name.starts_with("GEO_")
+}
+
 /// A resolved variable instance. Values are byte strings and may not be UTF-8.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Value<'a> {
