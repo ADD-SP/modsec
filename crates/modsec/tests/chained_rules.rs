@@ -120,3 +120,21 @@ fn chain_continuation_cannot_cross_a_directive() {
     );
     assert!(Engine.load(source).is_err());
 }
+
+#[test]
+fn starter_setvar_precedes_terminal_setvar_only_after_full_match() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:7012,phase:1,pass,setvar:TX.order=starter,chain\"\n",
+        "SecRule TX:READY \"@streq yes\" \"setvar:TX.order=%{TX.order}-terminal\"\n"
+    )).unwrap();
+
+    let mut partial = rules.transaction(Request::new("POST"));
+    assert_eq!(partial.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(partial.tx_get("order").unwrap(), None);
+
+    let mut complete = rules.transaction(Request::new("POST"));
+    complete.tx_set("READY", b"yes").unwrap();
+    assert_eq!(complete.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(complete.tx_get("order").unwrap(), Some(b"starter-terminal".as_slice()));
+}
