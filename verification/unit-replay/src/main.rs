@@ -94,10 +94,80 @@ fn process_line(line: &str) -> String {
 }
 
 fn main() {
+    if std::env::args().any(|arg| arg == "--stage") {
+        run_stage_stream();
+        return;
+    }
     for line in io::stdin().lock().lines() {
         match line {
             Ok(line) => println!("{}", process_line(&line)),
             Err(_) => break,
+        }
+    }
+}
+
+// Stage stream is byte preserving: RULES <hex>, then STAGE <id> <method-hex>\n.
+// Responses are deliberately explicit: this first bridge supports request-header
+// lifecycle observations only and refuses rather than fabricating other stages.
+fn run_stage_stream() {
+    use modsec::{Engine, Request};
+    let stdin = io::stdin();
+    let mut rules = None;
+    for line in stdin.lock().lines() {
+        let Ok(line) = line else { break };
+        let fields: Vec<_> = line.split('\t').collect();
+        if fields.len() == 2 && fields[0] == "RULES" {
+            rules = match decode(fields[1]) {
+                Ok(bytes) => match std::str::from_utf8(&bytes) {
+                    Ok(source) => match Engine.load(source) {
+                        Ok(set) => {
+                            println!("LOAD\tok\t1");
+                            Some(set)
+                        }
+                        Err(error) => {
+                            println!("LOAD\terror\t{}", error);
+                            None
+                        }
+                    },
+                    Err(_) => {
+                        println!("LOAD\terror\tinvalid_rules_utf8");
+                        None
+                    }
+                },
+                Err(error) => {
+                    println!("LOAD\terror\t{error}");
+                    None
+                }
+            };
+        } else if fields.len() == 3 && fields[0] == "STAGE" {
+            let Some(set) = rules.as_ref() else {
+                println!("STAGE\t{}\terror\trules_unavailable", fields[1]);
+                continue;
+            };
+            match decode(fields[2]) {
+                Ok(method) => match std::str::from_utf8(&method) {
+                    Ok(method) => {
+                        let mut tx = set.transaction(Request::new(method));
+                        match tx.process_request_headers() {
+                            Ok(outcome) => println!(
+                                "STAGE\t{}\t{:?}\t{}",
+                                fields[1],
+                                outcome,
+                                tx.messages()
+                                    .iter()
+                                    .map(|m| m.rule_id.to_string())
+                                    .collect::<Vec<_>>()
+                                    .join(",")
+                            ),
+                            Err(error) => println!("STAGE\t{}\terror\t{}", fields[1], error),
+                        }
+                    }
+                    Err(_) => println!("STAGE\t{}\terror\tinvalid_method_utf8", fields[1]),
+                },
+                Err(error) => println!("STAGE\t{}\terror\t{error}", fields[1]),
+            }
+        } else {
+            println!("FRAME\terror\tmalformed_or_unsupported");
         }
     }
 }
