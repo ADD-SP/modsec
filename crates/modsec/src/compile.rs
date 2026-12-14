@@ -75,7 +75,11 @@ pub(super) fn compile(
                         // No prior transformations are compiled, so t:none is identity.
                     } else if action == "tag" || action == "ver" {
                     } else if action == "setvar" {
-                        let normalized = format!("setvar:{}", argument.unwrap_or(""));
+                        let expression = argument.unwrap_or("");
+                        if expression.ends_with('=') {
+                            return Err(LoadError::new(line, "empty setvar assignment value"));
+                        }
+                        let normalized = format!("setvar:{expression}");
                         compiled.push(RuleAction::SetVar {
                             expression: normalized.into_bytes(),
                         });
@@ -196,8 +200,11 @@ pub(super) fn compile(
                         || (action == "t" && value == Some("none"))
                     {
                     } else if action == "setvar" {
-                        let normalized =
-                            format!("setvar:{}", value.unwrap_or("").trim_matches(['\'', '"']));
+                        let expression = value.unwrap_or("").trim_matches(['\'', '"']);
+                        if expression.ends_with('=') {
+                            return Err(LoadError::new(line, "empty setvar assignment value"));
+                        }
+                        let normalized = format!("setvar:{expression}");
                         compiled_actions.push(RuleAction::SetVar {
                             expression: normalized.into_bytes(),
                         });
