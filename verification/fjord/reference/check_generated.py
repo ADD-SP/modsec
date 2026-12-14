@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Run generator output through the separately installed ModSecurity loader."""
 import json
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -15,14 +16,12 @@ for number, line in enumerate(sys.stdin, 1):
         raise SystemExit(f"malformed JSON row {number}: {error}")
     if (not isinstance(case, dict) or not {"v", "id", "rules", "transactions"} <= case.keys()
             or case["v"] != 1 or isinstance(case["v"], bool)
-            or not isinstance(case["id"], str) or not case["id"]
-            or not case["id"].isascii() or not case["id"].isdecimal()
-            or case["id"].startswith("0")
-            or not isinstance(case["rules"], str) or not isinstance(case["transactions"], list)
-            or not case["transactions"]):
+            or not isinstance(case["id"], str)
+            or not re.fullmatch(r"fjord-[0-9a-f]{16}-[0-9a-f]{16}", case["id"])
+            or not isinstance(case["rules"], str) or not isinstance(case["transactions"], list):
         raise SystemExit(f"invalid case shape at line {number}")
-    tx = case["transactions"][0]
-    if (not isinstance(tx, dict) or not {"method", "uri"} <= tx.keys()
+    tx = case["transactions"][0] if case["transactions"] else None
+    if tx is not None and (not isinstance(tx, dict) or not {"method", "uri"} <= tx.keys()
             or not isinstance(tx["method"], str) or not isinstance(tx["uri"], str)):
         raise SystemExit(f"invalid first transaction at line {number}")
     cases.append(case)
@@ -32,8 +31,9 @@ def field(value):
     value = value.encode("utf-8")
     return len(value).to_bytes(8, "big") + value
 
-data = b"".join(field(case["id"]) + field(case["rules"]) + field(case["transactions"][0]["method"])
-                + field(case["transactions"][0]["uri"]) for case in cases)
+data = b"".join(field(case["id"]) + field(case["rules"])
+                + field(case["transactions"][0]["method"] if case["transactions"] else "")
+                + field(case["transactions"][0]["uri"] if case["transactions"] else "") for case in cases)
 loader = Path(__file__).resolve().with_name("load_batch")
 diagnostics = Path(sys.argv[1]) if len(sys.argv) > 1 else Path("load_batch.stderr.log")
 proc = subprocess.run([str(loader)], input=data, stdout=subprocess.PIPE,

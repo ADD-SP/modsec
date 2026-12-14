@@ -65,4 +65,4 @@ g++ -std=c++17 -Wall -Wextra -Werror reference/transaction_smoke.cc \
 
 ## 公共加载器自测证据
 
-运行 `reference/self_test.sh` 会在 `${TMPDIR:-/tmp}` 下创建独立证据目录，并打印目录路径。TSV 输出以及加载器和事务的独立 stderr 日志均保留其中。并发运行之间使用不同目录和二进制文件。
+运行 `reference/self_test.sh` 会在 `${TMPDIR:-/tmp}` 下创建独立证据目录，并打印目录路径。检查器启动前先将生成器 stdout 保存为 JSONL，因此检查器失败时仍可保留原始输入，且不会造成生成器 broken pipe。目录中保留 JSONL、TSV 及加载器和事务的独立 stderr 日志。并发运行之间使用不同目录和二进制文件。

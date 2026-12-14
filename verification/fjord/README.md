@@ -65,4 +65,4 @@ Run author-side reference checks with `bash reference/self_test.sh`; it builds t
 
 ## Public-loader self-test evidence
 
-Run `reference/self_test.sh` to create a unique evidence directory under `${TMPDIR:-/tmp}`. It prints the directory path; TSV outputs and separate loader/transaction stderr logs are retained there. Concurrent invocations use independent directories and binaries.
+Run `reference/self_test.sh` to create a unique evidence directory under `${TMPDIR:-/tmp}`. Generator stdout is first captured as JSONL before checker invocation, so a checker failure preserves the exact input and cannot cause a generator broken pipe. The directory retains JSONL, TSV, and separate loader/transaction stderr logs. Concurrent invocations use independent directories and binaries.
