@@ -13,6 +13,7 @@ pub(super) fn request_headers(
     rules: &[Rule],
     method: &[u8],
     response_status: Option<u16>,
+    response_body: Option<&[u8]>,
     state: &mut TransactionState,
     ip_collection_key: &mut Option<String>,
     collections: &CollectionStore,
@@ -88,6 +89,27 @@ pub(super) fn request_headers(
                     crate::operators::negate(matched, *negated)
                 })
                 .unwrap_or(false),
+            RuleCondition::ResponseBody { operator, parameter, negated } => match response_body {
+                Some(body) => {
+                    let matched = match operator {
+                        MethodOperator::String(op) => op.evaluate(body, parameter.as_bytes()),
+                        MethodOperator::Numeric(op) => op.evaluate(body, parameter.as_bytes()),
+                        MethodOperator::ValidateByteRange(range) => range.matches(body),
+                        MethodOperator::ValidateUrlEncoding => crate::validation::invalid_url_encoding(body),
+                        MethodOperator::ValidateUtf8Encoding => crate::validation::invalid_utf8_encoding(body),
+                        MethodOperator::Regex { regex, negated } => {
+                            if !negated {
+                                captures = regex.captures(body)?;
+                                if captures.is_some() { capture_subject = Some(body.to_vec()); }
+                                captures.is_some()
+                            } else { crate::operators::negate(regex.is_match(body)?, *negated) }
+                        }
+                    };
+                    if matches!(operator, MethodOperator::Regex { .. }) { matched }
+                    else { crate::operators::negate(matched, *negated) }
+                }
+                None => false,
+            },
             RuleCondition::TxValue {
                 name,
                 operator,

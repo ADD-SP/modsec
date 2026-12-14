@@ -169,6 +169,12 @@ enum RuleCondition {
         parameter: String,
         negated: bool,
     },
+    /// Apply an operator to the borrowed response body.
+    ResponseBody {
+        operator: MethodOperator,
+        parameter: String,
+        negated: bool,
+    },
     /// Compare the scalar TX collection cardinality using a numeric operator.
     TxCount {
         name: String,
@@ -622,6 +628,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             &self.ruleset.rules,
             self.request.method(),
             self.request.response_status(),
+            self.request.response_body(),
             &mut self.state,
             &mut self.ip_collection_key,
             &self.collections,
@@ -654,6 +661,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             &self.ruleset.rules,
             self.request.method(),
             self.request.response_status(),
+            self.request.response_body(),
             &mut self.state,
             &mut self.ip_collection_key,
             &self.collections,
@@ -714,6 +722,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             &self.ruleset.rules,
             self.request.method(),
             self.request.response_status(),
+            self.request.response_body(),
             &mut self.state,
             &mut self.ip_collection_key,
             &self.collections,
