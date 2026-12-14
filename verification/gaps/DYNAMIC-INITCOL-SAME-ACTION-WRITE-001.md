@@ -30,8 +30,8 @@ Unmodified native v3.0.17 public API (`RulesSet::load`, then a synthetic transac
 | Rule action | Native observation | Rust public API observation | Limit |
 |---|---|---|---|
 | `initcol:ip=%{REMOTE_ADDR}` with no request remote address | Load `1`; connection, URI and request-header calls each returned `1`; no intervention, status `0`, non-disruptive | `Engine::load` succeeds; request-header phase returns `Continue`; `ip_collection_key()` is `None`. | Both continue without an intervention/bound key at the exposed Rust API; native has no equivalent key-inspection assertion. |
-| malformed action `initcol:ip` (missing assignment) | Load `-1`, parser reports “Expecting an action” at line 2, column 52 | Existing `repeated_dynamic_initcol_uses_ordered_last_binding_and_malformed_nonempty_rejects` asserts load error | Agreement on rejection only; diagnostics need not match. |
-| `initcol:ip=192.0.2.256` | Load `1`; connection, URI and request-header calls each returned `1`; no intervention, status `0`, non-disruptive | `Engine::load` succeeds; request-header phase returns `Continue`; `ip_collection_key()` is `Some("192.0.2.256")`. | Both accept this initializer and complete without intervention. Rust exposes the key; native API observation here does not inspect collection key contents. |
+| noncanonical dotted text `initcol:ip=192.0.2.256` | Load `1`; connection, URI and request-header calls each returned `1`; no intervention, status `0`, non-disruptive | `Engine::load` succeeds; request-header phase returns `Continue`; `ip_collection_key()` is `Some("192.0.2.256")`. | Both accept this initializer and complete without intervention. Rust exposes the key; native API observation here does not inspect collection key contents. |
+| malformed action syntax `initcol:ip` (missing `=`) | Load `-1`, parser reports “Expecting an action” at line 2, column 52 | `Engine::load` rejects the same rule in `repeated_dynamic_initcol_uses_ordered_last_binding_and_malformed_nonempty_rejects`. | Agreement on rejection only; diagnostics need not match. |
 
 Native output, in table order:
 
