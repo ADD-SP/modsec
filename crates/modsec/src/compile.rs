@@ -649,6 +649,7 @@ pub(super) fn compile(
                         "REQUEST_HEADERS",
                         "RESPONSE_HEADERS",
                         "REQUEST_COOKIES",
+                        "FILES",
                     ]
                     .iter()
                     .any(|supported| family.eq_ignore_ascii_case(supported))
@@ -1208,6 +1209,8 @@ pub(super) fn compile(
                                     | "REQUEST_COOKIES"
                                     | "REQUEST_COOKIES_NAMES"
                                     | "REQUEST_COOKIES_COUNT"
+                                    | "FILES"
+                                    | "FILES_NAMES"
                                     | "ARGS"
                                     | "ARGS_GET"
                                     | "ARGS_POST"
@@ -1229,6 +1232,7 @@ pub(super) fn compile(
                                         | "ARGS"
                                         | "ARGS_GET"
                                         | "ARGS_POST"
+                                        | "FILES"
                                         | "XML"
                                 ));
                         if !supported {

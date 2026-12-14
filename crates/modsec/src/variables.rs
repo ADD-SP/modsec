@@ -84,6 +84,9 @@ impl RequestVariables {
             if family.eq_ignore_ascii_case(b"REQUEST_COOKIES") {
                 return Some(cookie_values(request, Some(key)));
             }
+            if family.eq_ignore_ascii_case(b"FILES") {
+                return Some(file_values(request, Some(key)));
+            }
             return None;
         }
         let upper: Vec<u8> = selector.iter().map(u8::to_ascii_uppercase).collect();
@@ -189,6 +192,16 @@ impl RequestVariables {
             b"REQUEST_COOKIES" => Some(cookie_values(request, None)),
             b"REQUEST_COOKIES_NAMES" => Some(cookie_names(request)),
             b"REQUEST_COOKIES_COUNT" => Some(vec![count_value(cookie_count(request))]),
+            b"FILES" => Some(file_values(request, None)),
+            b"FILES_NAMES" => Some(
+                file_values(request, None)
+                    .into_iter()
+                    .map(|v| Value {
+                        key: None,
+                        bytes: Cow::Borrowed(v.key.unwrap_or_default()),
+                    })
+                    .collect(),
+            ),
             b"ARGS" => Some(arguments_view(request.argument_view())),
             b"ARGS_GET" => Some(arguments(request.query_arguments().unwrap_or(&[]))),
             b"ARGS_POST" => Some(arguments(request.form_arguments().unwrap_or(&[]))),
@@ -310,6 +323,19 @@ impl RequestVariables {
             })
             .collect()
     }
+}
+
+fn file_values<'a>(request: &'a Request<'_>, wanted: Option<&[u8]>) -> Vec<Value<'a>> {
+    request
+        .upload_metadata()
+        .unwrap_or(&[])
+        .iter()
+        .filter(|upload| wanted.is_none_or(|name| name.eq_ignore_ascii_case(upload.field_name)))
+        .map(|upload| Value {
+            key: Some(upload.field_name),
+            bytes: Cow::Borrowed(upload.file_name),
+        })
+        .collect()
 }
 
 fn argument_slices<'a>(view: ArgumentView<'a>) -> Vec<&'a [Argument<'a>]> {
@@ -671,5 +697,51 @@ mod tests {
             b"3"
         );
         assert!(values.iter().all(|v| matches!(v.bytes, Cow::Borrowed(_))));
+    }
+
+    #[test]
+    fn uploaded_metadata_is_borrowed_ordered_and_distinguishes_field_from_filename() {
+        use crate::UploadMetadata;
+        let files = [
+            UploadMetadata {
+                field_name: b"upload",
+                file_name: b"client-a.txt",
+            },
+            UploadMetadata {
+                field_name: b"other",
+                file_name: &[0xff, b'x'],
+            },
+            UploadMetadata {
+                field_name: b"upload",
+                file_name: b"client-b.txt",
+            },
+        ];
+        let request = Request::with_uri(b"POST", b"/").with_upload_metadata(&files);
+        let values = RequestVariables::resolve(&request, b"FILES").unwrap();
+        assert_eq!(
+            values.iter().map(|v| v.bytes.as_ref()).collect::<Vec<_>>(),
+            [b"client-a.txt".as_slice(), &[0xff, b'x'], b"client-b.txt"]
+        );
+        assert_eq!(
+            values.iter().map(|v| v.key.unwrap()).collect::<Vec<_>>(),
+            [b"upload".as_slice(), b"other", b"upload"]
+        );
+        assert!(values.iter().all(|v| matches!(v.bytes, Cow::Borrowed(_))));
+        assert_eq!(
+            RequestVariables::resolve(&request, b"FILES:upload")
+                .unwrap()
+                .len(),
+            2
+        );
+        assert_eq!(
+            RequestVariables::resolve(&request, b"FILES_NAMES")
+                .unwrap()
+                .iter()
+                .map(|v| v.bytes.as_ref())
+                .collect::<Vec<_>>(),
+            [b"upload".as_slice(), b"other", b"upload"]
+        );
+        let absent = Request::with_uri(b"POST", b"/");
+        assert_eq!(RequestVariables::resolve(&absent, b"FILES"), Some(vec![]));
     }
 }
