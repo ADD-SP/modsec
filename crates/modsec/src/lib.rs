@@ -1003,6 +1003,153 @@ mod persistent_collection_integration_tests {
     }
 
     #[test]
+    fn matched_rule_initcol_precedes_setvar_and_following_ip_reader() {
+        let rules = Engine.load(r#"SecRuleEngine On
+SecRule REQUEST_METHOD "@streq POST" "id:900030,phase:1,initcol:ip=192.0.2.30,setvar:IP.count=1,pass,nolog"
+SecRule IP:count "@streq 1" "id:900031,phase:1,deny,status:403"
+"#).unwrap();
+        let mut post = rules.transaction(Request::new("POST"));
+        // Native v3.0.17 does not expose this first-bound writer value to
+        // the later reader in the same POST transaction (see TX-004).
+        assert_eq!(
+            post.process_request_headers().unwrap(),
+            super::Outcome::Continue
+        );
+        assert_eq!(post.ip_collection_key(), Some("192.0.2.30"));
+        let mut get = rules.transaction(Request::new("GET"));
+        assert_eq!(
+            get.process_request_headers().unwrap(),
+            super::Outcome::Deny {
+                status: 403,
+                rule_id: 900031
+            }
+        );
+        assert_eq!(get.ip_collection_key(), None);
+        assert_eq!(
+            rules.collections().get(Collection::Ip, ":count").unwrap(),
+            Some(b"1".to_vec())
+        );
+        // The distinct later transaction does read the write, as it does in
+        // native writer-reader.rules; this assertion is intentionally not a
+        // same-transaction reader-order assertion.
+        let mut later = rules.transaction(Request::new("GET"));
+        assert_eq!(
+            later.process_request_headers().unwrap(),
+            super::Outcome::Deny {
+                status: 403,
+                rule_id: 900031
+            }
+        );
+    }
+
+    #[test]
+    fn conditional_initcol_effect_is_visible_to_later_transaction_not_same_rule_chain() {
+        let rules = Engine.load(r#"SecRuleEngine On
+SecRule REQUEST_METHOD "@streq POST" "id:91001,phase:1,initcol:ip=198.51.100.91,setvar:IP.marker=green,pass,nolog"
+SecRule IP:marker "@streq green" "id:91002,phase:1,deny,status:420,nolog"
+"#).unwrap();
+
+        let mut fresh = rules.transaction(Request::new("GET"));
+        assert_eq!(
+            fresh.process_request_headers().unwrap(),
+            super::Outcome::Continue
+        );
+
+        let mut writer = rules.transaction(Request::new("POST"));
+        assert_eq!(
+            writer.process_request_headers().unwrap(),
+            super::Outcome::Continue
+        );
+        assert_eq!(writer.ip_collection_key(), Some("198.51.100.91"));
+        // Native POST absence alone cannot prove the IP reader evaluated:
+        // its own predicate could be skipped or see a different collection
+        // view. Keep this Rust result separate from the native observation;
+        // the next-transaction readback is independently asserted below.
+
+        let mut reader = rules.transaction(Request::new("GET"));
+        assert_eq!(
+            reader.process_request_headers().unwrap(),
+            super::Outcome::Deny {
+                status: 420,
+                rule_id: 91002
+            }
+        );
+    }
+
+    #[test]
+    fn method_gated_reader_control_executes_for_post() {
+        // This control separates method gating from the IP collection-view
+        // question in the native comparison; both conditions are matched.
+        let rules = Engine
+            .load(
+                r#"SecRuleEngine On
+SecRule REQUEST_METHOD "@streq POST" "id:91004,phase:1,deny,status:421,nolog"
+"#,
+            )
+            .unwrap();
+        let mut post = rules.transaction(Request::new("POST"));
+        assert_eq!(
+            post.process_request_headers().unwrap(),
+            super::Outcome::Deny {
+                status: 421,
+                rule_id: 91004
+            }
+        );
+        let mut get = rules.transaction(Request::new("GET"));
+        assert_eq!(
+            get.process_request_headers().unwrap(),
+            super::Outcome::Continue
+        );
+    }
+
+    // Preserve exact historical #94 reproducer from PR evidence 7707556537.
+    #[test]
+    fn gap_0002_sec_rule_literal_initcol_historical_fixture_loads_and_runs() {
+        let rules = Engine.load(r#"SecRuleEngine On
+SecRule REQUEST_METHOD "@streq POST" "id:73301,phase:1,initcol:ip=198.51.100.92,setvar:IP.marker=green,pass,nolog"
+SecRule IP:marker "@streq green" "id:73302,phase:1,initcol:ip=198.51.100.92,deny,status:420"
+"#).unwrap();
+        let mut post = rules.transaction(Request::new("POST"));
+        assert_eq!(
+            post.process_request_headers().unwrap(),
+            super::Outcome::Continue
+        );
+        assert_eq!(post.ip_collection_key(), Some("198.51.100.92"));
+        let mut get = rules.transaction(Request::new("GET"));
+        assert_eq!(
+            get.process_request_headers().unwrap(),
+            super::Outcome::Deny {
+                status: 420,
+                rule_id: 73302
+            }
+        );
+        assert_eq!(get.ip_collection_key(), Some("198.51.100.92"));
+    }
+
+    #[test]
+    fn matched_rule_can_change_ip_key_and_reader_sees_new_key_only() {
+        let rules = Engine.load(r#"SecRuleEngine On
+SecAction "id:900032,phase:1,initcol:ip=192.0.2.32,setvar:IP.count=old,pass,nolog"
+SecRule REQUEST_METHOD "@streq POST" "id:900033,phase:1,initcol:ip=192.0.2.33,setvar:IP.count=new,pass,nolog"
+SecRule IP:count "@streq new" "id:900034,phase:1,deny,status:403"
+"#).unwrap();
+        let mut post = rules.transaction(Request::new("POST"));
+        assert_eq!(
+            post.process_request_headers().unwrap(),
+            super::Outcome::Continue
+        );
+        assert_eq!(post.ip_collection_key(), Some("192.0.2.33"));
+        let mut get = rules.transaction(Request::new("GET"));
+        assert_eq!(
+            get.process_request_headers().unwrap(),
+            super::Outcome::Deny {
+                status: 403,
+                rule_id: 900034
+            }
+        );
+    }
+
+    #[test]
     fn ip_setvar_mutates_shared_store_and_isolates_keys() {
         let rules = Engine.load("SecRuleEngine On\nSecAction \"id:900002,phase:1,initcol:ip=192.0.2.7,pass,nolog\"\nSecAction \"id:900003,phase:1,setvar:IP.count=1,pass,nolog\"\n").unwrap();
         let mut first = rules.transaction(Request::new("GET"));
@@ -1043,6 +1190,11 @@ mod persistent_collection_integration_tests {
     }
 
     #[test]
+    // Distinguish changing the selected key from first-time binding: the IP
+    // writer uses the already-bound key for its write, while initcol's new
+    // key applies to subsequent rules. This is not evidence that an unbound
+    // transaction's conditional initcol makes a later same-request reader
+    // observe the write (the native controls for that remain unresolved).
     fn later_initcol_does_not_discard_ip_write_to_previously_active_key() {
         let rules = Engine.load(
             "SecRuleEngine On\nSecAction \"id:900031,phase:1,initcol:ip=192.0.2.7,pass,nolog\"\nSecAction \"id:900032,phase:1,initcol:ip=192.0.2.8,setvar:IP.count=1,pass,nolog\"\nSecAction \"id:900033,phase:1,initcol:ip=192.0.2.7,pass,nolog\"\nSecRule IP:count \"@streq 1\" \"id:900034,phase:1,deny,status:419\"\n",

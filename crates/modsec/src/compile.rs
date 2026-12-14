@@ -655,6 +655,7 @@ pub(super) fn compile(
                             "none" => transformations.clear(),
                             t => transformations.push(match t {
                                 "lowercase" => crate::Transformation::Lowercase,
+                                "utf8toUnicode" => crate::Transformation::Utf8ToUnicode,
                                 "trim" => crate::Transformation::Trim,
                                 "removeWhitespace" => crate::Transformation::RemoveWhitespace,
                                 "removeNulls" => crate::Transformation::RemoveNulls,
@@ -737,6 +738,22 @@ pub(super) fn compile(
                         });
                     } else if action == "capture" {
                         compiled_actions.push(RuleAction::Capture);
+                    } else if action == "initcol" {
+                        let Some(key) = value.unwrap_or("").strip_prefix("ip=") else {
+                            return Err(LoadError::new(
+                                line,
+                                "only literal initcol:ip=... is supported",
+                            ));
+                        };
+                        if key.is_empty() || key.contains('%') {
+                            return Err(LoadError::new(
+                                line,
+                                "initcol IP key must be a nonempty literal",
+                            ));
+                        }
+                        compiled_actions.push(RuleAction::InitIp {
+                            key: key.to_owned(),
+                        });
                     } else {
                         return Err(LoadError::new(
                             line,
