@@ -125,11 +125,16 @@ python3 verification/crs_offline/engine_stage.py fixture.yaml rules.conf TEST_ID
   --runner target/debug/modsec-unit-replay
 ```
 
-This initial wire-through supports method-only request-header stages. Every
-other input field is explicitly listed as unsupported; fixture assertions are
-not evaluated and are listed as such rather than passed. Rust output reports
-the actual load and each stage outcome/message IDs. It is not an evaluator or
-CRS compatibility claim. The general FTW adapter/native reference runner is
+This wire-through supports method, URI, version, ordered request headers, and
+text request body/data. Header pair lists preserve repeated names and empty
+values; ordinary YAML mappings remain constrained by YAML's duplicate-key
+model. Inputs are UTF-8 encoded as bytes and hex-framed without normalization.
+Header and body processing use the public Rust `Request` and `Transaction` APIs.
+Unsupported fields and unevaluated predictions are explicitly listed; the Rust
+output reports actual load diagnostics, header/body outcomes and stored message
+IDs. Replay evidence is limited to selected supplied benign fixtures and known
+answers; it does not claim full FTW or CRS compatibility. No corpus transactions
+are part of this bridge. The general FTW adapter/native reference runner is
 unchanged.
 
 The native transaction `m_rulesMessages` collection is the ordered stored rule-message channel. Server callback records are a distinct host callback channel and may be empty even when transaction messages were stored (or vice versa); retain and report them separately. A missing field in a fixture is not equivalent to an explicit empty value or the FTW harness default. Reports must distinguish unsupported input/predicate, unavailable observation, observed empty value, and failed assertion; only evaluate a predicate against a channel with a confirmed observation.
