@@ -900,6 +900,7 @@ pub(super) fn compile(
                         ) && !matches!(
                             operator,
                             MethodOperator::String(_)
+                                | MethodOperator::Numeric(_)
                                 | MethodOperator::IpMatch(_)
                                 | MethodOperator::UnconditionalMatch
                                 | MethodOperator::Phrase(_)
@@ -908,6 +909,31 @@ pub(super) fn compile(
                             return Err(LoadError::new(
                                 line,
                                 "unsupported operator for collection variable",
+                            ));
+                        }
+                        if matches!(operator, MethodOperator::Numeric(_))
+                            && matches!(
+                                target.variable.to_ascii_uppercase().as_str(),
+                                "REQUEST_HEADERS"
+                                    | "RESPONSE_HEADERS"
+                                    | "REQUEST_COOKIES"
+                                    | "ARGS"
+                                    | "ARGS_GET"
+                                    | "ARGS_POST"
+                            )
+                            && !matches!(
+                                target.variable.to_ascii_uppercase().as_str(),
+                                "ARGS"
+                                    | "ARGS_GET"
+                                    | "ARGS_POST"
+                                    | "ARGS_NAMES"
+                                    | "ARGS_GET_NAMES"
+                                    | "ARGS_POST_NAMES"
+                            )
+                        {
+                            return Err(LoadError::new(
+                                line,
+                                "unsupported numeric collection variable",
                             ));
                         }
                         let selector = target.selector.map_or_else(
