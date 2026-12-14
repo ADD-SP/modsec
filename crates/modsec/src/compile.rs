@@ -10,6 +10,10 @@ pub(super) enum Statement {
         value: String,
         line: usize,
     },
+    ResponseBodyMimeType {
+        value: String,
+        line: usize,
+    },
     Engine {
         value: String,
         line: usize,
@@ -29,13 +33,34 @@ pub(super) enum Statement {
 /// Validate parsed statements and compile their supported semantics.
 pub(super) fn compile(
     statements: impl IntoIterator<Item = Statement>,
-) -> Result<(bool, bool, Vec<Rule>), LoadError> {
+) -> Result<(bool, bool, Vec<String>, Vec<Rule>), LoadError> {
     let mut enabled = false;
     let mut response_body_access = false;
+    let mut response_body_mime_types = vec![
+        "text/plain".to_owned(),
+        "text/html".to_owned(),
+        "text/xml".to_owned(),
+    ];
     let mut rules = Vec::new();
     let mut ids = std::collections::HashSet::new();
     for statement in statements {
         match statement {
+            Statement::ResponseBodyMimeType { value, line } => {
+                let value = value.trim_matches('"');
+                let parsed: Vec<String> =
+                    value.split_ascii_whitespace().map(str::to_owned).collect();
+                if parsed.is_empty()
+                    || parsed
+                        .iter()
+                        .any(|mime| !mime.contains('/') || mime.contains(';'))
+                {
+                    return Err(LoadError::new(
+                        line,
+                        "SecResponseBodyMimeType expects MIME types",
+                    ));
+                }
+                response_body_mime_types = parsed;
+            }
             Statement::ResponseBodyAccess { value, line } => match value.as_str() {
                 "On" => response_body_access = true,
                 "Off" => response_body_access = false,
@@ -275,5 +300,10 @@ pub(super) fn compile(
     if !enabled {
         return Err(LoadError::new(1, "missing `SecRuleEngine On`"));
     }
-    Ok((enabled, response_body_access, rules))
+    Ok((
+        enabled,
+        response_body_access,
+        response_body_mime_types,
+        rules,
+    ))
 }

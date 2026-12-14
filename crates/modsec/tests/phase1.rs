@@ -23,6 +23,55 @@ fn three_independent_transactions() {
 }
 
 #[test]
+fn response_mime_lists_gate_phase_four_rules() {
+    for directive in [
+        "SecResponseBodyMimeType \"application/json text/plain\"\n",
+        "SecResponseBodyMimeType application/json text/plain\n",
+    ] {
+        let rules = Engine.load(&format!(
+            "SecRuleEngine On\nSecResponseBodyAccess On\n{directive}SecRule REQUEST_METHOD \"@streq GET\" \"id:9001,phase:4,deny,status:403\"\n"
+        )).unwrap();
+        let json = [modsec::Header {
+            name: b"Content-Type",
+            value: b"application/json; charset=utf-8",
+        }];
+        let mut tx = rules.transaction(
+            Request::new("GET")
+                .with_response_headers(&json)
+                .with_response_body(b"{}"),
+        );
+        assert_eq!(
+            tx.process_response_body().unwrap(),
+            Outcome::Deny {
+                status: 403,
+                rule_id: 9001
+            }
+        );
+        let html = [modsec::Header {
+            name: b"Content-Type",
+            value: b"text/html",
+        }];
+        let mut tx = rules.transaction(
+            Request::new("GET")
+                .with_response_headers(&html)
+                .with_response_body(b"<p>"),
+        );
+        assert_eq!(tx.process_response_body().unwrap(), Outcome::Continue);
+    }
+}
+
+#[test]
+fn malformed_response_mime_list_is_rejected() {
+    for value in ["", "application", "application/json; charset=utf-8"] {
+        assert!(
+            Engine
+                .load(&format!("SecResponseBodyMimeType {value}\n"))
+                .is_err()
+        );
+    }
+}
+
+#[test]
 fn multiple_rules_decline_then_match_in_source_order() {
     let rules = Engine
         .load(concat!(

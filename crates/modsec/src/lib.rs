@@ -49,6 +49,8 @@ peg::parser! {
         rule eol() = is(lexer::Token::Newline)*
         pub rule engine() = is(lexer::Token::SecRuleEngine) is(lexer::Token::Word) eol()
         pub rule response_body_access() = is(lexer::Token::SecResponseBodyAccess) is(lexer::Token::Word) eol()
+        rule mime_words() = [l if l.token == lexer::Token::Word || l.token == lexer::Token::Other] +
+        pub rule response_body_mime_type() = is(lexer::Token::SecResponseBodyMimeType) (is(lexer::Token::Quoted) / mime_words()) eol()
         pub rule action_line() -> &'src str = is(lexer::Token::SecAction) a:quoted() eol() { a }
         pub rule rule_line() -> (&'src str, &'src str, &'src str) =
             is(lexer::Token::SecRule) v:word() op:quoted() actions:quoted() eol() { (v, op, actions) }
@@ -157,6 +159,7 @@ struct Rule {
 pub struct RuleSet {
     enabled: bool,
     response_body_access: bool,
+    response_body_mime_types: Vec<String>,
     rules: Vec<Rule>,
 }
 impl RuleSet {
@@ -232,6 +235,20 @@ impl Engine {
                 statements.push(compile::Statement::ResponseBodyAccess { value, line });
                 continue;
             }
+            let mime_type_tokens = lexer::lex(text).ok();
+            if let Some(tokens) = mime_type_tokens
+                .as_ref()
+                .map(|tokens| tokens.iter().collect::<Vec<_>>())
+                && sec_lang::response_body_mime_type(&tokens).is_ok()
+            {
+                let raw = text
+                    .strip_prefix("SecResponseBodyMimeType")
+                    .unwrap_or("")
+                    .trim();
+                let value = raw.trim_matches('"').to_owned();
+                statements.push(compile::Statement::ResponseBodyMimeType { value, line });
+                continue;
+            }
             if let Ok(action) = statement::parse_action(text) {
                 statements.push(compile::Statement::Action {
                     actions: action.actions.trim_matches('"').to_owned(),
@@ -259,10 +276,12 @@ impl Engine {
             });
         }
 
-        let (enabled, response_body_access, rules) = compile::compile(statements)?;
+        let (enabled, response_body_access, response_body_mime_types, rules) =
+            compile::compile(statements)?;
         Ok(RuleSet {
             enabled,
             response_body_access,
+            response_body_mime_types,
             rules,
         })
     }
@@ -458,6 +477,9 @@ impl<'s, 'r> Transaction<'s, 'r> {
             return Ok(Outcome::Continue);
         }
         *processed = true;
+        if phase == 4 && self.ruleset.response_body_access && !self.response_mime_type_allowed() {
+            return Ok(Outcome::Continue);
+        }
         match evaluate::phase(
             phase,
             self.ruleset.enabled,
@@ -477,5 +499,25 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 Err(error)
             }
         }
+    }
+
+    fn response_mime_type_allowed(&self) -> bool {
+        let Some(value) = self.request.response_headers().and_then(|headers| {
+            headers
+                .iter()
+                .find(|header| header.name.eq_ignore_ascii_case(b"content-type"))
+                .map(|header| header.value)
+        }) else {
+            return true;
+        };
+        let mime = value
+            .split(|byte| *byte == b';')
+            .next()
+            .unwrap_or_default()
+            .trim_ascii();
+        self.ruleset
+            .response_body_mime_types
+            .iter()
+            .any(|allowed| allowed.eq_ignore_ascii_case(&String::from_utf8_lossy(mime)))
     }
 }
