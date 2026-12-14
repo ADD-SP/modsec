@@ -1,0 +1,104 @@
+//! Local source-indexed replay adapter. Input is hex framed by the Python corpus
+//! driver; it is deliberately separate from the production engine.
+use modsec::{Engine, Header, Outcome, Request};
+use std::io::{self, BufRead};
+
+fn decode(s: &str) -> Result<Vec<u8>, &'static str> {
+    if s.len() % 2 != 0 {
+        return Err("invalid_hex_length");
+    }
+    (0..s.len())
+        .step_by(2)
+        .map(|i| u8::from_str_radix(&s[i..i + 2], 16).map_err(|_| "invalid_hex"))
+        .collect()
+}
+fn read_bytes<'a>(it: &mut impl Iterator<Item = &'a str>) -> Result<Vec<u8>, &'static str> {
+    decode(it.next().ok_or("missing_frame_field")?)
+}
+fn process(line: &str) -> String {
+    let result = (|| -> Result<String, String> {
+        let mut it = line.split('\t');
+        let rules = String::from_utf8(read_bytes(&mut it).map_err(str::to_owned)?)
+            .map_err(|_| "rules_not_utf8".to_owned())?;
+        let method = read_bytes(&mut it).map_err(str::to_owned)?;
+        let uri = read_bytes(&mut it).map_err(str::to_owned)?;
+        let n: usize = it
+            .next()
+            .ok_or("missing_header_count")?
+            .parse()
+            .map_err(|_| "invalid_header_count")?;
+        let mut names = Vec::new();
+        let mut values = Vec::new();
+        for _ in 0..n {
+            names.push(read_bytes(&mut it).map_err(str::to_owned)?);
+            values.push(read_bytes(&mut it).map_err(str::to_owned)?);
+        }
+        if it.next().is_some() {
+            return Err("trailing_frame_data".to_owned());
+        }
+        let headers: Vec<Header<'_>> = names
+            .iter()
+            .zip(&values)
+            .map(|(name, value)| Header { name, value })
+            .collect();
+        let ruleset = Engine.load(&rules).map_err(|e| format!("load_error:{e}"))?;
+        let request = Request::with_uri(&method, &uri).with_headers(&headers);
+        let mut tx = ruleset.transaction(request);
+        let outcome = tx
+            .process_request_headers()
+            .map_err(|e| format!("phase1_error:{e}"))?;
+        let (accepted, intervention, id) = match outcome {
+            Outcome::Continue => (true, None, None),
+            Outcome::Deny { status, rule_id } => (false, Some(status), Some(rule_id)),
+        };
+        Ok(format!(
+            "accepted={accepted};intervention={};rule_id={};phase1=complete",
+            intervention.map_or_else(|| "none".into(), |v| v.to_string()),
+            id.map_or_else(|| "none".into(), |v| v.to_string())
+        ))
+    })();
+    match result {
+        Ok(s) => format!("observed\t{s}"),
+        Err(e) => format!("error\t{e}"),
+    }
+}
+fn main() {
+    for line in io::stdin().lock().lines() {
+        match line {
+            Ok(s) => println!("{}", process(&s)),
+            Err(_) => break,
+        }
+    }
+}
+#[cfg(test)]
+mod tests {
+    use super::process;
+    fn frame(r: &str, m: &str) -> String {
+        format!(
+            "{}\t{}\t{}\t0",
+            r.as_bytes()
+                .iter()
+                .map(|b| format!("{b:02x}"))
+                .collect::<String>(),
+            m.as_bytes()
+                .iter()
+                .map(|b| format!("{b:02x}"))
+                .collect::<String>(),
+            "2f"
+        )
+    }
+    #[test]
+    fn positive_negative_and_reused_rule_identity() {
+        let rules = "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq POST\" \"id:1001,phase:1,deny,status:403\"\n";
+        assert!(process(&frame(rules, "GET")).contains("accepted=true;intervention=none"));
+        let out = process(&frame(rules, "POST"));
+        assert!(out.contains("accepted=false;intervention=403;rule_id=1001"));
+        assert!(process(&frame(rules, "GET")).contains("accepted=true;intervention=none"));
+    }
+    #[test]
+    fn malformed_and_bad_frame_are_errors() {
+        assert!(process("zz\t47\t2f\t0").starts_with("error\tinvalid_hex"));
+        assert!(process("53656352756c65456e67696e65204f6e\t47\t2f\t0").starts_with("observed\t"));
+        assert!(process("00\t47\t2f\t0").starts_with("error\tload_error:"));
+    }
+}
