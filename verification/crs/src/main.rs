@@ -529,6 +529,15 @@ fn contains_expectation(expected: &Value, observed: &Value) -> bool {
         _ => expected == observed,
     }
 }
+// FTW metadata assertions describe a single matching audit event. Matching the
+// value against the whole event list loses scalar and nested field semantics.
+fn event_field_matches(expected: &Value, logs: &Value, key: &str) -> bool {
+    logs.as_array().is_some_and(|events| {
+        events.iter().any(|event| {
+            event.get(key).is_some_and(|observed| contains_expectation(expected, observed))
+        })
+    })
+}
 fn regex_assertion(spec: &Value, text: Option<&str>, positive: bool) -> Option<bool> {
     let pattern = spec.as_str()?;
     let text = text?;
@@ -574,9 +583,7 @@ fn log_assertion_passes(spec: &Value, actual: &Value) -> bool {
         .iter()
         .all(|key| {
             spec.get(*key).is_none_or(|want| {
-                actual
-                    .get("logs")
-                    .is_some_and(|got| contains_expectation(want, got))
+                actual.get("logs").is_some_and(|logs| event_field_matches(want, logs, key))
             })
         })
         && ["match_regex", "no_match_regex"].iter().all(|key| {
@@ -636,9 +643,7 @@ fn check(expected: &Value, observed: &Value) -> Value {
                 .iter()
                 .all(|k| {
                     spec.get(k).is_none_or(|v| {
-                        actual
-                            .get("logs")
-                            .is_some_and(|a| contains_expectation(v, a))
+                        actual.get("logs").is_some_and(|logs| event_field_matches(v, logs, k))
                     })
                 })
                 && spec
@@ -669,6 +674,14 @@ fn check(expected: &Value, observed: &Value) -> Value {
                         "no_expect_ids",
                         "match_regex",
                         "no_match_regex",
+                        "msg",
+                        "data",
+                        "severity",
+                        "accuracy",
+                        "ver",
+                        "rev",
+                        "maturity",
+                        "tags",
                     ]
                     .contains(&k.as_str())
                 })
@@ -1015,6 +1028,29 @@ mod tests {
             .as_array()
             .unwrap();
         assert!(fields.iter().all(|field| field["status"] == "pending"));
+    }
+    #[test]
+    fn metadata_fields_match_nested_event_with_exact_source_spellings() {
+        let metadata = json!({"msg":"alert", "data":"payload", "severity":"2",
+            "accuracy":"7", "ver":"4.31", "rev":"2", "maturity":"9",
+            "tags":["attack","protocol"]});
+        let logs = json!([{"id":42,"metadata":metadata.clone()}, metadata]);
+        for (field, want) in [
+            ("msg", json!("alert")), ("data", json!("payload")),
+            ("severity", json!("2")), ("accuracy", json!("7")),
+            ("ver", json!("4.31")), ("rev", json!("2")),
+            ("maturity", json!("9")), ("tags", json!(["attack","protocol"])),
+        ] {
+            assert!(event_field_matches(&want, &logs, field), "{field}");
+            assert!(!event_field_matches(&json!("impossible"), &logs, field), "{field}");
+        }
+        let expected = json!({"assertions":[{"raw_output":{"log":{
+            "msg":"alert", "data":"payload", "severity":"2", "accuracy":"7",
+            "ver":"4.31", "rev":"2", "maturity":"9", "tags":["attack","protocol"]
+        }}}]});
+        assert_eq!(check(&expected, &json!({"transactions":[{"logs":logs}]}))["status"], "passed");
+        let negative = json!({"assertions":[{"raw_output":{"log":{"accuracy":"8"}}}]});
+        assert_eq!(check(&negative, &json!({"transactions":[{"logs":logs}]}))["status"], "failed");
     }
     #[test]
     fn singular_id_is_checked_but_unknown_regex_is_pending() {
