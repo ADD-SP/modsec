@@ -522,13 +522,11 @@ impl Engine {
         let mut response_body_mime_types_cleared = false;
         let mut cookie_format = 0u8;
         let mut audit_engine = AuditEngineMode::Off;
+        // ModSecurity's implicit default differs from its recommended config.
+        // The latter explicitly declares ABIJDEFHZ; omission defaults to ABFHZ.
         let mut audit_log_parts = vec![
             AuditLogPart::A,
             AuditLogPart::B,
-            AuditLogPart::I,
-            AuditLogPart::J,
-            AuditLogPart::D,
-            AuditLogPart::E,
             AuditLogPart::F,
             AuditLogPart::H,
             AuditLogPart::Z,
