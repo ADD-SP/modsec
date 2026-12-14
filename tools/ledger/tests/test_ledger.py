@@ -37,6 +37,25 @@ class LedgerTests(unittest.TestCase):
         self.assertIsInstance(parse_record(b"6162\t\r\n"), str)
         self.assertEqual(parse_record(b"6162\t\n"), (b"ab", ()))
 
+    def test_shard_count_is_database_invariant_across_reopen(self):
+        record = b"53656352756c65456e67696e65204f6e\t474554,504f5354\n"
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "ledger.db"
+            with sqlite3.connect(path) as db:
+                self.assertEqual(ingest(db, "source/one", io.BytesIO(record), 2)["new_identities"], 1)
+                identity, shard = db.execute("SELECT identity,shard FROM records").fetchone()
+            # A fresh connection represents a later ingestion session.
+            with sqlite3.connect(path) as db:
+                with self.assertRaisesRegex(ValueError, "shard count is 2"):
+                    ingest(db, "source/two", io.BytesIO(record), 3)
+                self.assertEqual(db.execute("SELECT count(*) FROM records").fetchone()[0], 1)
+                self.assertEqual(ingest(db, "source/two", io.BytesIO(record), 2)["duplicates"], 1)
+                self.assertEqual(db.execute("SELECT identity,shard FROM records ORDER BY id DESC LIMIT 1").fetchone(),
+                                 (identity, shard))
+                # Identical shard count remains valid after another reopen.
+            with sqlite3.connect(path) as db:
+                self.assertEqual(ingest(db, "source/three", io.BytesIO(record), 2)["duplicates"], 1)
+
 
 if __name__ == "__main__":
     unittest.main()

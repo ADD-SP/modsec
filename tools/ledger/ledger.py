@@ -41,11 +41,23 @@ def init(db):
         raw BLOB NOT NULL, fault TEXT, identity TEXT, shard INTEGER,
         UNIQUE(source, ordinal));
       CREATE INDEX IF NOT EXISTS records_identity ON records(identity);
+      CREATE TABLE IF NOT EXISTS ledger_config(
+        key TEXT PRIMARY KEY, value TEXT NOT NULL);
     """)
 
 
 def ingest(db, source, stream, shards):
+    if shards < 1:
+        raise ValueError("shard count must be positive")
     init(db)
+    configured = db.execute("SELECT value FROM ledger_config WHERE key='shards'").fetchone()
+    if configured is None:
+        populated = db.execute("SELECT EXISTS(SELECT 1 FROM records)").fetchone()[0]
+        if populated:
+            raise ValueError("existing ledger has no shard-count metadata; cannot safely infer it")
+        db.execute("INSERT INTO ledger_config(key,value) VALUES('shards',?)", (str(shards),))
+    elif int(configured[0]) != shards:
+        raise ValueError(f"ledger shard count is {configured[0]}, not requested {shards}")
     counts = {"records": 0, "faults": 0, "new_identities": 0, "duplicates": 0}
     for ordinal, raw in enumerate(stream, 1):
         counts["records"] += 1
