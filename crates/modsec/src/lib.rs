@@ -646,6 +646,27 @@ SecRule IP:count "@streq 1" "id:900012,phase:1,deny,status:403"
     }
 
     #[test]
+    fn ip_selector_works_with_positive_and_negative_regex_operators() {
+        let rules = Engine
+            .load(
+                r#"SecRuleEngine On
+SecAction "id:900020,phase:1,initcol:ip=192.0.2.9,setvar:IP.name=alpha,pass,nolog"
+SecRule IP:name "@rx ^alpha$" "id:900021,phase:1,deny,status:403"
+SecRule IP:name "!@rx ^beta$" "id:900022,phase:1,deny,status:418"
+"#,
+            )
+            .unwrap();
+        let mut transaction = rules.transaction(Request::new("GET"));
+        assert_eq!(
+            transaction.process_request_headers().unwrap(),
+            super::Outcome::Deny {
+                status: 403,
+                rule_id: 900021
+            }
+        );
+    }
+
+    #[test]
     fn transactions_share_ruleset_store_but_not_other_rulesets_or_tx_state() {
         let engine = Engine;
         let rules = engine.load("SecRuleEngine On\n").unwrap();
