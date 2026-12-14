@@ -85,6 +85,25 @@ SecRule REQUEST_URI "@streq /mark" "id:71002,phase:1,pass,log"
         self.assertEqual(rules_seen,[b"rule\t71001\tphase=1",b"rule\t71002\tphase=1"])
         self.assertIn(b"stage\t3\tresult=0",result.stdout)
 
+    def test_two_stage_native_known_answer(self) -> None:
+        """One loaded profile evaluates independent POST then GET transactions."""
+        rules='''SecRuleEngine On
+SecRule REQUEST_METHOD "@streq POST" "id:71011,phase:1,deny,status:403"
+'''
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/"two-stage-kat.conf"; path.write_text(rules)
+            result=subprocess.run([str(self.binary),str(path)],
+                                  input=self.sequence(self.frame(method=b"POST"), self.frame(method=b"GET")),
+                                  capture_output=True)
+        self.assertEqual(result.returncode,0,result.stderr)
+        self.assertEqual(result.stdout.count(b"load\t"),1)
+        self.assertIn(b"request\t1\tintervention=1\tstatus=403",result.stdout)
+        self.assertIn(b"request\t1\tintervention=0\tstatus=0",result.stdout)
+        self.assertEqual([line for line in result.stdout.splitlines() if line.startswith(b"stage\t")],
+                         [b"stage\t1\tresult=0",b"stage\t2\tresult=0"])
+        self.assertEqual([line for line in result.stdout.splitlines() if line.startswith(b"rule\t")],
+                         [b"rule\t71011\tphase=1"])
+
     def test_native_sequence_rejects_invalid_second_transaction(self) -> None:
         malformed=self.frame().replace(b"1.1",b"1.x",1)
         with tempfile.TemporaryDirectory() as tmp:
