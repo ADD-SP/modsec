@@ -91,9 +91,10 @@ pub(super) fn request_headers(
                     // transaction macros just like TX-target operands. Expand at
                     // evaluation time so preceding rules' setvar actions are visible.
                     let expanded_parameter = if matches!(operator, MethodOperator::String(_)) {
-                        Some(state.expand_operator_operand(
+                        Some(state.expand_operator_operand_with_request(
                             parameter.as_bytes(),
                             Some(request.method()),
+                            request,
                         )?)
                     } else {
                         None
@@ -106,7 +107,9 @@ pub(super) fn request_headers(
                     let mut has_candidate = false;
                     for selector in selectors {
                         if let Some(values) =
-                            crate::RequestVariables::resolve(request, selector.as_bytes())
+                            crate::RequestVariables::resolve_with_processor(
+                                request, selector.as_bytes(), request_body_processor,
+                            )
                         {
                             for value in values {
                                 has_candidate = true;
@@ -176,10 +179,10 @@ pub(super) fn request_headers(
                     negated,
                 } => {
                     let value = state.get_bytes(name)?;
-                    let rhs = state.expand_bytes_with_context(
+                    let rhs = state.expand_operator_operand_with_request(
                         parameter.as_bytes(),
-                        None,
                         Some(request.method()),
+                        request,
                     )?;
                     match value {
                         None => (false, None),

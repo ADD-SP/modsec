@@ -34,6 +34,121 @@ fn request_fields_borrow_bytes_and_preserve_duplicates() {
 }
 
 #[test]
+fn body_processor_default_is_content_type_derived_and_transaction_local() {
+    let rules = modsec::Engine.load("SecRuleEngine On\n").unwrap();
+    let form_headers = [Header {
+        name: b"Content-Type",
+        value: b"Application/X-Www-Form-Urlencoded; charset=utf-8",
+    }];
+    let json_headers = [Header {
+        name: b"content-type",
+        value: b"application/json",
+    }];
+    let form = rules.transaction(Request::new("POST").with_headers(&form_headers));
+    let json = rules.transaction(Request::new("POST").with_headers(&json_headers));
+    assert_eq!(form.request_body_processor(), "URLENCODED");
+    assert_eq!(json.request_body_processor(), "");
+}
+
+#[test]
+fn phase_two_parses_and_exposes_urlencoded_body_per_transaction() {
+    let rules = modsec::Engine.load("SecRuleEngine On\n").unwrap();
+    let headers = [Header {
+        name: b"Content-Type",
+        value: b"application/x-www-form-urlencoded",
+    }];
+    let body = b"x=one+two&x=%FF&empty=";
+    let mut tx = rules.transaction(
+        Request::new("POST")
+            .with_headers(&headers)
+            .with_request_body(body),
+    );
+    assert!(tx.request_body_arguments().is_none());
+    tx.process_request_body().unwrap();
+    let args = tx.request_body_arguments().unwrap();
+    assert_eq!(args.len(), 3);
+    assert_eq!(args[0].name.as_bytes(), b"x");
+    assert_eq!(args[0].value.as_bytes(), b"one two");
+    assert_eq!(args[1].value.as_bytes(), b"\xff");
+    assert_eq!(args[2].name.as_bytes(), b"empty");
+    assert_eq!(args[2].value.as_bytes(), b"");
+
+    let mut no_body = rules.transaction(Request::new("POST").with_headers(&headers));
+    no_body.process_request_body().unwrap();
+    assert!(no_body.request_body_arguments().is_none());
+    assert!(tx.request_body_arguments().is_some());
+}
+
+#[test]
+fn phase_one_ctl_selects_urlencoded_processor_for_later_phase_two_only() {
+    let rules = modsec::Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@streq POST\" \"id:7101,phase:1,pass,ctl:requestBodyProcessor=URLENCODED\"\n",
+            "SecRule REQBODY_PROCESSOR \"@streq URLENCODED\" \"id:7103,phase:2,deny,status:418\"\n",
+        ))
+        .unwrap();
+    let body = b"key=value";
+    let mut first = rules.transaction(Request::new("POST").with_request_body(body));
+    assert_eq!(first.request_body_processor(), "");
+    first.process_request_headers().unwrap();
+    assert_eq!(first.request_body_processor(), "URLENCODED");
+    assert_eq!(
+        first.process_request_body().unwrap(),
+        modsec::Outcome::Deny {
+            status: 418,
+            rule_id: 7103
+        }
+    );
+    assert_eq!(
+        first.request_body_arguments().unwrap()[0].value.as_bytes(),
+        b"value"
+    );
+
+    let mut isolated = rules.transaction(Request::new("GET").with_request_body(body));
+    isolated.process_request_headers().unwrap();
+    assert_eq!(isolated.request_body_processor(), "");
+    isolated.process_request_body().unwrap();
+    assert!(isolated.request_body_arguments().is_none());
+}
+
+#[test]
+fn unsupported_request_body_processor_is_a_load_error() {
+    let error = modsec::Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@streq POST\" \"id:7102,phase:1,pass,ctl:requestBodyProcessor=JSON\"\n",
+        ))
+        .expect_err("unsupported processors must not be accepted inertly");
+    assert!(
+        error
+            .to_string()
+            .contains("unsupported request body processor")
+    );
+}
+
+#[test]
+fn secaction_processor_control_applies_to_the_transaction() {
+    let rules = modsec::Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecAction \"id:7104,phase:1,pass,ctl:requestBodyProcessor=URLENCODED\"\n",
+            "SecRule REQBODY_PROCESSOR \"@streq URLENCODED\" \"id:7105,phase:2,deny,status:419\"\n",
+        ))
+        .unwrap();
+    let mut transaction = rules.transaction(Request::new("POST").with_request_body(b"a=b"));
+    transaction.process_request_headers().unwrap();
+    assert_eq!(transaction.request_body_processor(), "URLENCODED");
+    assert_eq!(
+        transaction.process_request_body().unwrap(),
+        modsec::Outcome::Deny {
+            status: 419,
+            rule_id: 7105
+        }
+    );
+}
+
+#[test]
 fn connection_metadata_round_trips_borrowed_and_moves_with_transaction() {
     let rules = modsec::Engine.load("SecRuleEngine On").unwrap();
     let remote = [0xff, 0, b'1'];
