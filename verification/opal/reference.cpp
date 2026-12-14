@@ -152,9 +152,30 @@ static std::string run(yajl_val root) {
 }
 int main(int argc, char **argv) {
     if (argc == 2 && std::strcmp(argv[1], "--quote-self-test") == 0) {
-        if (quote(std::string("ok\xc3\xa9", 4)) != "\"ok\xc3\xa9\"") return 2;
-        if (quote(std::string("\xff\0", 2)) != "{\"byte_hex\":\"ff00\"}") return 3;
-        if (quote_key(std::string("k\xff", 2)) != "\"k\\u00ff\"") return 4;
+        const std::string valid("ok\xc3\xa9", 4);
+        const std::string invalid("\xff\0\xc0\xaf", 4);
+        const std::string valid_json = quote(valid);
+        const std::string invalid_json = quote(invalid);
+        if (valid_json != "\"ok\xc3\xa9\"") return 2;
+        if (invalid_json != "{\"byte_hex\":\"ff00c0af\"}") return 3;
+        // Parse both serialized forms to exercise actual JSON validity and the
+        // lossless invalid-byte representation, not merely string formatting.
+        yajl_val valid_value = yajl_tree_parse(valid_json.c_str(), nullptr, 0);
+        if (!valid_value || !YAJL_IS_STRING(valid_value) ||
+            std::string(YAJL_GET_STRING(valid_value)) != valid) {
+            if (valid_value) yajl_tree_free(valid_value);
+            return 4;
+        }
+        yajl_tree_free(valid_value);
+        yajl_val invalid_value = yajl_tree_parse(invalid_json.c_str(), nullptr, 0);
+        yajl_val encoded = get(invalid_value, "byte_hex");
+        if (!invalid_value || !YAJL_IS_OBJECT(invalid_value) || !encoded ||
+            !YAJL_IS_STRING(encoded) || std::string(YAJL_GET_STRING(encoded)) != "ff00c0af") {
+            if (invalid_value) yajl_tree_free(invalid_value);
+            return 5;
+        }
+        yajl_tree_free(invalid_value);
+        if (quote_key(std::string("k\xff", 2)) != "\"k\\u00ff\"") return 6;
         return 0;
     }
     std::string line;
