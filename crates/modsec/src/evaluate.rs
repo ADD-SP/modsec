@@ -572,6 +572,7 @@ mod tests {
         let rules = [
             Rule {
                 chain: false,
+                continuation_member: false,
                 condition: RuleCondition::RequestVariables {
                     selectors: vec!["REQUEST_METHOD".into()],
                     operator: MethodOperator::String(crate::operators::StringOperator::Streq),
@@ -592,6 +593,7 @@ mod tests {
             },
             Rule {
                 chain: false,
+                continuation_member: false,
                 condition: RuleCondition::RequestVariables {
                     selectors: vec!["REQUEST_METHOD".into()],
                     operator: MethodOperator::String(crate::operators::StringOperator::Streq),
@@ -612,6 +614,7 @@ mod tests {
             },
             Rule {
                 chain: false,
+                continuation_member: false,
                 condition: RuleCondition::RequestVariables {
                     selectors: vec!["REQUEST_METHOD".into()],
                     operator: MethodOperator::String(crate::operators::StringOperator::Streq),
@@ -697,6 +700,7 @@ mod tests {
     fn matching_rules_run_setvar_in_action_and_source_order_and_propagate_errors() {
         let make = |id, actions| Rule {
             chain: false,
+            continuation_member: false,
             condition: RuleCondition::RequestVariables {
                 selectors: vec!["REQUEST_METHOD".into()],
                 operator: MethodOperator::String(crate::operators::StringOperator::Streq),

@@ -1009,7 +1009,10 @@ pub(super) fn compile(
         index += 1;
         if starter.chain {
             let mut conditions = vec![starter.condition.clone()];
-            if !rules.get(index).is_some_and(|member| member.continuation_member) {
+            if !rules
+                .get(index)
+                .is_some_and(|member| member.continuation_member)
+            {
                 return Err(LoadError::new(1, "unterminated rule chain"));
             }
             while let Some(member) = rules.get(index).filter(|member| member.continuation_member) {
