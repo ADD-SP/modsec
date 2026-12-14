@@ -248,45 +248,27 @@ fn category(a: &Value, r: &Value) -> Vec<String> {
 /// Stable semantic identity for reduction: the JSON location is only one part
 /// of the key; phase and rule/action/variable context prevent substitution by
 /// an unrelated difference at the same location.
-fn discrepancy_fingerprint(input: &Value, paths: &[String]) -> Vec<String> {
-    let rules = input["rules"].as_str().unwrap_or_default();
+fn discrepancy_fingerprint(input: &Value, paths: &[String], actual: &Value, reference: &Value) -> Vec<String> {
+    // Bind each path to its actual observations and source transaction, rather
+    // than guessing a rule from the first SecRule in the file. This prevents
+    // delta debugging from substituting an unrelated transaction at the same
+    // array location after an earlier transaction has been deleted.
     let mut identities = Vec::new();
     for path in paths {
-        let phase = path
-            .split('/')
-            .find(|part| part.starts_with("phase"))
-            .or_else(|| path.split('/').find(|part| part == &"returns"))
-            .unwrap_or("unspecified-phase");
-        let rule = rules
-            .lines()
-            .find(|line| line.contains("SecRule") || line.contains("SecAction"));
-        let id = rule
-            .and_then(|line| line.split("id:").nth(1))
-            .map(|tail| {
-                tail.trim_start_matches(['\'', '"'])
-                    .split(['\'', '"', ','])
-                    .next()
-                    .unwrap_or("")
-            })
-            .filter(|s| !s.is_empty())
-            .unwrap_or("unknown-rule");
-        let variable = rule
-            .and_then(|line| line.split_whitespace().find(|word| word.contains(':')))
-            .unwrap_or("unknown-variable");
-        let action = rule
-            .and_then(|line| {
-                line.split("t:")
-                    .nth(1)
-                    .or_else(|| line.split("setvar:").nth(1))
-            })
-            .map(|s| s.split(['\'', '"']).next().unwrap_or("unknown-action"))
-            .unwrap_or("unknown-action");
-        identities.push(format!(
-            "{path}|{phase}|rule:{id}|var:{variable}|action:{action}"
-        ));
+        let parts: Vec<_> = path.trim_start_matches('/').split('/').collect();
+        let tx_index = if parts.first() == Some(&"transactions") {
+            parts.get(1).and_then(|s| s.parse::<usize>().ok())
+        } else { None };
+        let source = tx_index.and_then(|i| input["transactions"].get(i));
+        let a = lookup_pointer(actual, path);
+        let r = lookup_pointer(reference, path);
+        identities.push(format!("{path}|source:{}|actual:{}|reference:{}", source.map_or("null".into(), Value::to_string), a.map_or("null".into(), Value::to_string), r.map_or("null".into(), Value::to_string)));
     }
-    identities.sort();
-    identities
+    identities.sort(); identities
+}
+
+fn lookup_pointer<'a>(value: &'a Value, path: &str) -> Option<&'a Value> {
+    value.pointer(path)
 }
 
 fn bytes(v: &Value) -> bool {
@@ -515,7 +497,7 @@ fn process(line: &str, actual: &mut Worker, reference: &mut Worker) -> Value {
     let na = normalize_for(&a, false);
     let nr = normalize_for(&r, true);
     let paths = category(&na, &nr);
-    let fingerprint = discrepancy_fingerprint(&parsed, &paths);
+    let fingerprint = discrepancy_fingerprint(&parsed, &paths, &na, &nr);
     // Preserve diagnostics in raw outcomes; compare only the conservative
     // cross-engine taxonomy added to normalized results.
     let inconclusive_rejections = rejection_is_inconclusive(&a, &r);
@@ -598,7 +580,7 @@ fn same_discrepancy(
             let paths = category(&na, &nr);
             !paths.is_empty()
                 && !rejection_is_inconclusive(&a, &r)
-                && discrepancy_fingerprint(input, &paths) == expected
+                && discrepancy_fingerprint(input, &paths, &na, &nr) == expected
         }
         _ => false,
     }
@@ -859,14 +841,18 @@ mod tests {
     }
 
     #[test]
-    fn reducer_identity_distinguishes_same_path_in_unrelated_rules() {
+    fn reducer_identity_distinguishes_same_path_for_different_transactions_and_values() {
         let paths = vec!["/transactions/0/logs/0".to_owned()];
-        let original = json!({"rules":"SecRule ARGS attack \"id:1001,log\""});
-        let unrelated = json!({"rules":"SecRule REQUEST_URI attack \"id:2002,deny\""});
+        let original = json!({"transactions":[{"uri":"/one"}]});
+        let unrelated = json!({"transactions":[{"uri":"/two"}]});
+        let a = json!({"transactions":[{"logs":["blocked"]}]});
+        let r = json!({"transactions":[{"logs":["allowed"]}]});
+        let changed_r = json!({"transactions":[{"logs":["different value"]}]});
         assert_ne!(
-            discrepancy_fingerprint(&original, &paths),
-            discrepancy_fingerprint(&unrelated, &paths)
+            discrepancy_fingerprint(&original, &paths, &a, &r),
+            discrepancy_fingerprint(&unrelated, &paths, &a, &r)
         );
+        assert_ne!(discrepancy_fingerprint(&original, &paths, &a, &r), discrepancy_fingerprint(&original, &paths, &a, &changed_r));
     }
 
     #[test]
