@@ -415,11 +415,11 @@ SecRule TX:number "@ge %{TX.expected}" "id:74,phase:1,deny,status:409"
     let rules = engine.load(source).unwrap();
     let mut tx = rules.transaction(Request::new("POST"));
     assert_eq!(
-        tx.process_request_headers(),
-        Ok(Outcome::Deny {
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
             status: 409,
             rule_id: 74
-        })
+        }
     );
 
     let source = r#"SecRuleEngine On
@@ -429,11 +429,11 @@ SecRule TX:empty "@streq " "id:82,phase:1,deny,status:410"
     let rules = engine.load(source).unwrap();
     let mut tx = rules.transaction(Request::new("POST"));
     assert_eq!(
-        tx.process_request_headers(),
-        Ok(Outcome::Deny {
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
             status: 410,
             rule_id: 82
-        })
+        }
     );
 
     let source = r#"SecRuleEngine On
@@ -441,7 +441,7 @@ SecRule TX:missing "@streq " "id:90,phase:1,deny,status:411"
 "#;
     let rules = engine.load(source).unwrap();
     let mut tx = rules.transaction(Request::new("GET"));
-    assert_eq!(tx.process_request_headers(), Ok(Outcome::Continue));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
 
     let source = r#"SecRuleEngine On
 SecRule TX:missing "!@streq x" "id:91,phase:1,deny,status:411"
@@ -449,11 +449,11 @@ SecRule TX:missing "!@streq x" "id:91,phase:1,deny,status:411"
     let rules = engine.load(source).unwrap();
     let mut tx = rules.transaction(Request::new("GET"));
     assert_eq!(
-        tx.process_request_headers(),
-        Ok(Outcome::Deny {
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
             status: 411,
             rule_id: 91
-        })
+        }
     );
 }
 
