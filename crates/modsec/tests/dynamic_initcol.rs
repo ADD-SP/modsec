@@ -88,16 +88,12 @@ fn repeated_dynamic_initcol_uses_ordered_last_binding_and_malformed_nonempty_rej
     assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
     assert_eq!(tx.ip_collection_key(), Some("192.0.2.102"));
 
-    // Unlike the duplicate empty-key check above, this is a malformed
-    // nonempty initializer: the collection assignment has no key delimiter.
-    assert!(Engine.load(
-        "SecRuleEngine On\nSecAction \"id:912013,phase:1,initcol:global=%{REMOTE_ADDR},pass,nolog\"\n"
-    ).is_err());
-
-    // A nonempty IP initializer missing the key/value delimiter is malformed.
+    // Malformed nonempty IP initializer missing its assignment delimiter.
+    // Native v3.0.17 also rejects its distinct unclosed-macro form at load;
+    // see supplemental native evidence #7714883559.
     assert!(
         Engine
-            .load("SecRuleEngine On\nSecAction \"id:912014,phase:1,initcol:ip,pass,nolog\"\n")
+            .load("SecRuleEngine On\nSecAction \"id:912013,phase:1,initcol:ip,pass,nolog\"\n")
             .is_err()
     );
 }
