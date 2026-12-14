@@ -165,12 +165,19 @@ fn normalize(v: &Value) -> Value {
 fn audit_observation(tx: &Value) -> Value {
     match tx.get("audit_raw") {
         None | Some(Value::Null) => json!({"status":"missing"}),
-        Some(Value::String(raw)) => match serde_json::from_str::<Value>(raw) {
+        Some(Value::String(raw)) => match parse_audit_json(raw) {
             Ok(record) => json!({"status":"valid","record":normalize_audit_record(record)}),
             Err(error) => json!({"status":"invalid","error":error.to_string()}),
         },
         Some(other) => json!({"status":"invalid","error":format!("audit_raw must be a JSON string, got {}", other_type(other))}),
     }
+}
+
+fn parse_audit_json(raw: &str) -> Result<Value, serde_json::Error> {
+    // ModSecurity's public audit rendering may prepend native multipart A--Z
+    // sections before its JSON representation. Prefer the structured record.
+    let start = raw.find('{').unwrap_or(0);
+    serde_json::from_str(&raw[start..])
 }
 
 fn other_type(v: &Value) -> &'static str {
@@ -698,8 +705,8 @@ mod tests {
     use super::*;
     #[test]
     fn audit_records_compare_semantically_while_preserving_raw_values() {
-        let a = json!({"audit_raw":"{\"transaction_id\":\"a\",\"timestamp\":\"12:00\",\"messages\":[{\"id\":\"9\",\"message\":\"blocked\"}]}"});
-        let b = json!({"audit_raw":"{\"transaction_id\":\"a\",\"timestamp\":\"13:00\",\"messages\":[{\"id\":\"9\",\"message\":\"blocked\"}]}"});
+        let a = json!({"audit_raw":"--A--\nmetadata\n{\"transaction_id\":\"a\",\"timestamp\":\"12:00\",\"messages\":[{\"id\":\"9\",\"message\":\"blocked\"}]}"});
+        let b = json!({"audit_raw":"--A--\nmetadata\n{\"transaction_id\":\"a\",\"timestamp\":\"13:00\",\"messages\":[{\"id\":\"9\",\"message\":\"blocked\"}]}"});
         let na = audit_observation(&a);
         let nb = audit_observation(&b);
         assert_eq!(na, nb);
