@@ -1,20 +1,25 @@
 #include <modsecurity/modsecurity.h>
 #include <modsecurity/rules_set.h>
 #include <iostream>
+#include <vector>
 #include <string>
 using namespace modsecurity;
-int run(const char *label, const std::string &rules_text, const char *fruit) {
+int run(const char *label, const std::string &rules_text, const std::vector<const char *> &fruits) {
  ModSecurity m; RulesSet rules; int loaded=rules.load(rules_text.c_str(), "matched-vars-probe");
- std::cout<<label<<" fruit="<<fruit<<" load="<<loaded<<" parser_errors="<<rules.m_parserError.str()<<'\n';
+ std::cout<<label<<" load="<<loaded<<" parser_errors="<<rules.m_parserError.str()<<'\n';
  if(loaded<0)return 1; Transaction tx(&m,&rules,nullptr);
  tx.processConnection("127.0.0.1",1234,"127.0.0.1",80); tx.processURI("/","GET","1.1");
- tx.addRequestHeader("Host","localhost"); tx.addRequestHeader("X-Fruit",fruit);
+ tx.addRequestHeader("Host","localhost"); for (auto fruit : fruits) tx.addRequestHeader("X-Fruit",fruit);
  int headers=tx.processRequestHeaders(); ModSecurityIntervention intervention{}; bool blocked=tx.intervention(&intervention);
- std::cout<<label<<" headers="<<headers<<" intervention="<<blocked<<" status="<<intervention.status<<'\n'; return 0;
+ std::cout<<label<<" headers="<<headers<<" values="<<fruits.size()<<" intervention="<<blocked<<" status="<<intervention.status<<'\n'; return 0;
 }
 int main(){
  const std::string direct="SecRuleEngine On\nSecRule REQUEST_HEADERS:X-Fruit \"@streq pear\" \"id:98101,phase:1,deny,status:451\"\n";
  const std::string chain="SecRuleEngine On\nSecRule REQUEST_HEADERS:X-Fruit \"@streq pear\" \"id:98201,phase:1,deny,status:452,chain\"\nSecRule MATCHED_VARS \"@streq pear\" \"id:98202\"\n";
- int rc=0; rc|=run("direct",direct,"pear"); rc|=run("direct",direct,"apple");
- rc|=run("chain",chain,"pear"); rc|=run("chain",chain,"apple"); return rc;
+ int rc=0; rc|=run("direct",direct,{"pear"}); rc|=run("direct",direct,{"apple"});
+ rc|=run("chain-one",chain,{"pear"}); rc|=run("chain-one-miss",chain,{"apple"});
+ rc|=run("chain-distinct",chain,{"apple","pear"});
+ rc|=run("chain-repeat",chain,{"pear","pear"});
+ const std::string missing="SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq GET\" \"id:98301,phase:1,chain\"\nSecRule MATCHED_VARS \"@streq pear\" \"id:98302\"\n";
+ rc|=run("chain-missing",missing,{}); return rc;
 }

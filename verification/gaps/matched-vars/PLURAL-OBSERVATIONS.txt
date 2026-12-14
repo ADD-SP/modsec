@@ -1,0 +1,14 @@
+direct load=1 parser_errors=
+direct headers=1 values=1 intervention=1 status=451
+direct load=1 parser_errors=
+direct headers=1 values=1 intervention=0 status=0
+chain-one load=1 parser_errors=
+chain-one headers=1 values=1 intervention=1 status=452
+chain-one-miss load=1 parser_errors=
+chain-one-miss headers=1 values=1 intervention=0 status=0
+chain-distinct load=1 parser_errors=
+chain-distinct headers=1 values=2 intervention=1 status=452
+chain-repeat load=1 parser_errors=
+chain-repeat headers=1 values=2 intervention=1 status=452
+chain-missing load=1 parser_errors=
+chain-missing headers=1 values=0 intervention=0 status=0
