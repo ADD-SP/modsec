@@ -39,6 +39,15 @@ pub struct Directive<'a> {
     pub span: Range<usize>,
 }
 
+/// A syntactically valid, typed rule-target update directive.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct RuleTargetUpdate<'a> {
+    /// Rule identifier selected by the directive.
+    pub rule_id: u32,
+    /// Quoted target expression, including delimiters.
+    pub targets: &'a str,
+}
+
 /// One active, syntactically recognized statement in a configuration file.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Statement {
@@ -78,6 +87,7 @@ peg::parser! {
             // PEG ordered choice commits to the first successful literal. Put
             // longer keywords first so a shared prefix cannot steal a token.
             "SecAuditLogRelevantStatus" / "SecRequestBodyJsonDepthLimit" /
+            "SecRuleUpdateTargetById" /
             "SecRequestBodyNoFilesLimit" / "SecPcreMatchLimitRecursion" /
             "SecResponseBodyLimitAction" / "SecRequestBodyLimitAction" /
             "SecResponseBodyMimeType" / "SecComponentSignature" /
@@ -102,6 +112,11 @@ peg::parser! {
         rule ws0() = [' ' | '\t' | '\r' | '\n']*
         pub rule rule_engine_value() =
             ws0() ("On" / "on" / "ON" / "Off" / "off" / "OFF" / "DetectionOnly" / "detectiononly" / "DETECTIONONLY") ws0() ![_]
+        pub rule target_update() -> (usize, usize, usize, usize) =
+            ws0() "SecRuleUpdateTargetById" ws() id_start:position!()
+            digits:$(['0'..='9']+) id_end:position!() ws()
+            target_start:position!() quoted() target_end:position!() ws0() ![_]
+            { let _ = digits; (id_start, id_end, target_start, target_end) }
     }
 }
 
@@ -203,6 +218,19 @@ pub fn parse_component_signature(source: &str) -> Result<&str, ParseError> {
         offset: e.location.column.saturating_sub(1),
     })?;
     Ok(&source[start..end])
+}
+
+/// Parse a generated-grammar `SecRuleUpdateTargetById` statement.
+pub fn parse_target_update(source: &str) -> Result<RuleTargetUpdate<'_>, ParseError> {
+    let (id_start, id_end, target_start, target_end) =
+        statement::target_update(source).map_err(|e| ParseError {
+            offset: e.location.column.saturating_sub(1),
+        })?;
+    let rule_id = source[id_start..id_end]
+        .parse()
+        .map_err(|_| ParseError { offset: id_start })?;
+    let targets = &source[target_start..target_end];
+    Ok(RuleTargetUpdate { rule_id, targets })
 }
 
 /// Parse one generated-lexer logical line as a `SecAction` statement.
@@ -352,6 +380,22 @@ mod tests {
         ] {
             let error = parse(input).unwrap_err();
             assert!(error.offset <= input.len());
+        }
+    }
+
+    #[test]
+    fn parses_typed_target_update_and_rejects_malformed_forms() {
+        let parsed =
+            parse_target_update(r#"SecRuleUpdateTargetById 942100 "ARGS:password""#).unwrap();
+        assert_eq!(parsed.rule_id, 942100);
+        assert_eq!(parsed.targets, r#""ARGS:password""#);
+        for input in [
+            "SecRuleUpdateTargetById x \"ARGS\"",
+            "SecRuleUpdateTargetById 0",
+            "SecRuleUpdateTargetById 4 \"unterminated",
+            "SecRuleUpdateTargetById 4 \"ARGS\" trailing",
+        ] {
+            assert!(parse_target_update(input).is_err(), "accepted {input:?}");
         }
     }
 }

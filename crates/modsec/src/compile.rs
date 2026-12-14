@@ -43,6 +43,35 @@ fn ctl_remove_tag(control: &str) -> Option<&str> {
         .then_some(tag)
 }
 
+fn ctl_remove_ids(control: &str) -> Option<crate::RuleIdRemoval> {
+    let (name, values) = control.split_once('=')?;
+    if !name.eq_ignore_ascii_case("ruleRemoveById") || values.is_empty() {
+        return None;
+    }
+    let mut ids = Vec::new();
+    let mut ranges = Vec::new();
+    for value in values.split_ascii_whitespace() {
+        if let Some((left, right)) = value.split_once('-') {
+            if right.contains('-') {
+                return None;
+            }
+            let start = left.parse::<u32>().ok()?;
+            let end = right.parse::<u32>().ok()?;
+            if start > end {
+                return None;
+            }
+            ranges.push((start, end));
+        } else {
+            ids.push(value.parse::<u32>().ok()?);
+        }
+    }
+    if ids.is_empty() && ranges.is_empty() {
+        None
+    } else {
+        Some((ids, ranges))
+    }
+}
+
 /// Validate parsed statements and compile their supported semantics.
 pub(super) fn compile(
     statements: impl IntoIterator<Item = Statement>,
@@ -79,6 +108,7 @@ pub(super) fn compile(
                     actions: Vec::new(),
                     id: 0,
                     phase: 1,
+                    transformations: Vec::new(),
                     log: false,
                     message: None,
                     logdata: None,
@@ -124,15 +154,18 @@ pub(super) fn compile(
                         let Some(control) = argument else {
                             return Err(LoadError::new(line, "malformed ctl action"));
                         };
-                        let Some(tag) = ctl_remove_tag(control) else {
+                        if let Some((ids, ranges)) = ctl_remove_ids(control) {
+                            compiled.push(RuleAction::RemoveById { ids, ranges });
+                        } else if let Some(tag) = ctl_remove_tag(control) {
+                            compiled.push(RuleAction::RemoveByTag {
+                                tag: tag.to_owned(),
+                            });
+                        } else {
                             return Err(LoadError::new(
                                 line,
                                 "unsupported or malformed ctl action",
                             ));
-                        };
-                        compiled.push(RuleAction::RemoveByTag {
-                            tag: tag.to_owned(),
-                        });
+                        }
                     } else if action == "setvar" || action.starts_with("setvar:") {
                         let normalized = if action == "setvar" {
                             format!("setvar:{}", argument.unwrap_or(""))
@@ -174,7 +207,7 @@ pub(super) fn compile(
                 }
                 let id = id.ok_or_else(|| LoadError::new(line, "missing id"))?;
                 let phase = phase.ok_or_else(|| LoadError::new(line, "missing phase"))?;
-                if id == 0 || phase != 1 || !ids.insert(id) {
+                if id == 0 || !(1..=5).contains(&phase) || !ids.insert(id) {
                     return Err(LoadError::new(line, "invalid SecAction id or phase"));
                 }
                 rules.push(Rule {
@@ -182,6 +215,7 @@ pub(super) fn compile(
                     actions: compiled,
                     id,
                     phase,
+                    transformations: Vec::new(),
                     log: false,
                     message: None,
                     logdata: None,
@@ -332,6 +366,7 @@ pub(super) fn compile(
                 let mut audit_logging = None;
                 let (mut tags, mut version, mut severity) = (Vec::new(), None, None);
                 let mut compiled_actions = Vec::new();
+                let mut transformations = Vec::new();
                 for entry in parsed {
                     let action = entry.name;
                     let raw_value = entry.argument;
@@ -398,6 +433,28 @@ pub(super) fn compile(
                         message = value.map(str::to_owned);
                     } else if action == "logdata" {
                         logdata = value.map(str::to_owned);
+                    } else if action == "t" {
+                        match value.unwrap_or("") {
+                            "none" => transformations.clear(),
+                            t => transformations.push(match t {
+                                "lowercase" => crate::Transformation::Lowercase,
+                                "trim" => crate::Transformation::Trim,
+                                "removeWhitespace" => crate::Transformation::RemoveWhitespace,
+                                "removeNulls" => crate::Transformation::RemoveNulls,
+                                "urlDecode" => crate::Transformation::UrlDecode,
+                                "urlDecodeUni" => crate::Transformation::UrlDecodeUni,
+                                "hexEncode" => crate::Transformation::HexEncode,
+                                "sha1" => crate::Transformation::Sha1,
+                                "htmlEntityDecode" => crate::Transformation::HtmlEntityDecode,
+                                "jsDecode" => crate::Transformation::JsDecode,
+                                _ => {
+                                    return Err(LoadError::new(
+                                        line,
+                                        format!("unsupported transformation `{t}`"),
+                                    ));
+                                }
+                            }),
+                        }
                     } else if action == "tag" {
                         let tag = value.filter(|v| !v.is_empty()).ok_or_else(|| {
                             LoadError::new(line, "tag requires a non-empty value")
@@ -426,21 +483,22 @@ pub(super) fn compile(
                                     .map_err(|_| LoadError::new(line, "invalid severity"))?,
                             ),
                         });
-                    } else if action == "t" && value == Some("none") {
-                        // No transformations are compiled; t:none is identity.
                     } else if action.eq_ignore_ascii_case("ctl") {
                         let Some(control) = value else {
                             return Err(LoadError::new(line, "malformed ctl action"));
                         };
-                        let Some(tag) = ctl_remove_tag(control) else {
+                        if let Some((ids, ranges)) = ctl_remove_ids(control) {
+                            compiled_actions.push(RuleAction::RemoveById { ids, ranges });
+                        } else if let Some(tag) = ctl_remove_tag(control) {
+                            compiled_actions.push(RuleAction::RemoveByTag {
+                                tag: tag.to_owned(),
+                            });
+                        } else {
                             return Err(LoadError::new(
                                 line,
                                 "unsupported or malformed ctl action",
                             ));
-                        };
-                        compiled_actions.push(RuleAction::RemoveByTag {
-                            tag: tag.to_owned(),
-                        });
+                        }
                     } else if action == "setvar" {
                         let expression = value.unwrap_or("").trim_matches(['\'', '"']);
                         if expression.ends_with('=') {
@@ -478,7 +536,7 @@ pub(super) fn compile(
                         && inherited.as_ref().is_some_and(|d| {
                             d.disruptive == crate::defaults::DisruptiveAction::Pass
                         }));
-                if phase != 1
+                if !(1..=5).contains(&phase)
                     || (!effective_deny
                         && !effective_pass
                         && compiled_actions.is_empty()
@@ -578,11 +636,11 @@ pub(super) fn compile(
                                 | "ARGS_POST"
                         ) && !matches!(
                             operator,
-                            MethodOperator::String(StringOperator::Streq)
+                            MethodOperator::String(_)
                                 | MethodOperator::IpMatch(_)
-                                | MethodOperator::Regex { .. }
                                 | MethodOperator::UnconditionalMatch
                                 | MethodOperator::Phrase(_)
+                                | MethodOperator::Regex { .. }
                         ) {
                             return Err(LoadError::new(
                                 line,
@@ -597,6 +655,11 @@ pub(super) fn compile(
                         let supported = matches!(
                             family.as_str(),
                             "REQUEST_METHOD"
+                                | "RESPONSE_STATUS"
+                                | "RESPONSE_BODY"
+                                | "RESPONSE_HEADERS"
+                                | "RESPONSE_HEADERS_NAMES"
+                                | "RESPONSE_HEADERS_COUNT"
                                 | "UNIQUE_ID"
                                 | "REMOTE_ADDR"
                                 | "REMOTE_PORT"
@@ -670,6 +733,7 @@ pub(super) fn compile(
                     },
                     id,
                     phase,
+                    transformations,
                     log: inherited.as_ref().map_or(log, |d| d.log),
                     message,
                     logdata,
