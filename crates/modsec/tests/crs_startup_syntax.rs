@@ -262,6 +262,9 @@ fn compiles_pinned_crs_phrase_sources_with_rule_file_context() {
             let Some(inner) = quoted.strip_prefix('"').and_then(|s| s.strip_suffix('"')) else {
                 continue;
             };
+            // Negation is a SecRule operator prefix, not a different phrase
+            // source. Count and compile the underlying source for both forms.
+            let inner = inner.strip_prefix('!').unwrap_or(inner);
             if let Some(operand) = inner.strip_prefix("@pm ") {
                 let matcher = PhraseMatcher::compile(operand)
                     .unwrap_or_else(|error| panic!("{}: {operand}: {error}", path.display()));
