@@ -652,6 +652,30 @@ SecRule IP:count "@streq 1" "id:900031,phase:1,deny,status:403"
         );
     }
 
+    // Preserve exact historical #94 reproducer from PR evidence 7707556537.
+    #[test]
+    fn gap_0002_sec_rule_literal_initcol_historical_fixture_loads_and_runs() {
+        let rules = Engine.load(r#"SecRuleEngine On
+SecRule REQUEST_METHOD "@streq POST" "id:73301,phase:1,initcol:ip=198.51.100.81,setvar:IP.marker=green,pass,nolog"
+SecRule IP:marker "@streq green" "id:73302,phase:1,initcol:ip=198.51.100.81,deny,status:420"
+"#).unwrap();
+        let mut post = rules.transaction(Request::new("POST"));
+        assert_eq!(
+            post.process_request_headers().unwrap(),
+            super::Outcome::Deny {
+                status: 420,
+                rule_id: 73302,
+            }
+        );
+        assert_eq!(post.ip_collection_key(), Some("198.51.100.81"));
+        let mut get = rules.transaction(Request::new("GET"));
+        assert_eq!(
+            get.process_request_headers().unwrap(),
+            super::Outcome::Continue
+        );
+        assert_eq!(get.ip_collection_key(), None);
+    }
+
     #[test]
     fn matched_rule_can_change_ip_key_and_reader_sees_new_key_only() {
         let rules = Engine.load(r#"SecRuleEngine On
