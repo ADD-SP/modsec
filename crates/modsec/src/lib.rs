@@ -261,6 +261,10 @@ enum RuleAction {
     InitIp {
         key: String,
     },
+    /// Bind the transaction to the GLOBAL namespace after this rule's actions.
+    InitGlobal {
+        key: String,
+    },
     Skip {
         count: usize,
     },
@@ -319,6 +323,7 @@ pub struct RuleSet {
     audit_engine: AuditEngineMode,
     rules: Vec<Rule>,
     collections: collections::CollectionStore,
+    global_collection: collections::GlobalCollection,
     component_signatures: Vec<String>,
     response_body_access: bool,
     response_body_mime_types: Vec<String>,
@@ -377,6 +382,7 @@ impl RuleSet {
             collections: self.collections.clone(),
             audit_decision: None,
             audit_override: None,
+            global_binding: self.global_collection.bind(),
         }
     }
 
@@ -620,6 +626,7 @@ impl Engine {
             audit_engine,
             rules,
             collections: collections::CollectionStore::default(),
+            global_collection: collections::GlobalCollection::new(),
             component_signatures,
             response_body_access,
             response_body_mime_types,
@@ -682,6 +689,7 @@ pub struct Transaction<'s, 'r> {
     collections: collections::CollectionStore,
     audit_decision: Option<bool>,
     audit_override: Option<AuditEngineMode>,
+    global_binding: collections::GlobalBinding,
 }
 /// A rule-associated message recorded by one transaction.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -859,6 +867,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             &mut self.request_body_processor,
             &mut self.audit_override,
             &self.collections,
+            &self.global_binding,
         );
         let (outcome, messages) = match evaluated {
             Ok(result) => result,
@@ -1006,6 +1015,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             &mut self.request_body_processor,
             &mut self.audit_override,
             &self.collections,
+            &self.global_binding,
         );
         match evaluated {
             Ok((outcome, messages)) => {
