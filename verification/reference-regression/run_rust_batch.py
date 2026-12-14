@@ -11,6 +11,10 @@ import subprocess
 import sys
 
 CRATE = pathlib.Path(__file__).with_name("rust-replay")
+# The upstream v3.0.17 test runner loads this before each fixture's rules
+# (regression.cc:189). Preserve it explicitly; do not imply the Rust adapter
+# applies it, since its support is not established here.
+UPSTREAM_PER_CASE_CONFIG = "SecDebugLogLevel 9\n"
 
 
 def hx(value):
@@ -78,29 +82,38 @@ def main():
             totals["errors"] += 1
             continue
         cursor = 0
+        while cursor < len(source_text) and source_text[cursor].isspace():
+            cursor += 1
+        if cursor >= len(source_text) or source_text[cursor] != "[":
+            print(json.dumps({"source": str(path), "disposition": "invalid_fixture_shape", "reason": "record array source not found"}))
+            totals["errors"] += 1
+            continue
+        cursor += 1
         for index, case in enumerate(records):
             source_id = f"{path}:{index}"
-            while cursor < len(source_text) and source_text[cursor].isspace():
+            while cursor < len(source_text) and (source_text[cursor].isspace() or source_text[cursor] == ","):
                 cursor += 1
             start = cursor
             _, cursor = decoder.raw_decode(source_text, cursor)
             raw_record = source_text[start:cursor].encode("utf-8")
+            raw_start = len(source_text[:start].encode("utf-8"))
+            raw_end = raw_start + len(raw_record)
             try:
                 wire = frame(case)
             except (ValueError, TypeError) as e:
-                item = {"source": source_id, "source_file_sha256": hashlib.sha256(raw).hexdigest(), "source_record_utf8_hex": raw_record.hex(), "disposition": "unsupported_input", "reason": str(e), "expected": case.get("expected") if isinstance(case, dict) else None, "assertions": "not_evaluated"}
+                item = {"source": source_id, "source_file_sha256": hashlib.sha256(raw).hexdigest(), "source_record_byte_range": [raw_start, raw_end], "source_record_utf8_hex": raw_record.hex(), "upstream_per_case_config_utf8_hex": hx(UPSTREAM_PER_CASE_CONFIG), "rust_config_applied": False, "disposition": "unsupported_input", "reason": str(e), "expected": case.get("expected") if isinstance(case, dict) else None, "assertions": "not_evaluated"}
                 totals["unsupported"] += 1
             else:
                 runner.stdin.write(wire + "\n")
                 runner.stdin.flush()
                 line = runner.stdout.readline().rstrip("\n")
                 if not line.startswith(("observed\t", "error\t")):
-                    item = {"source": source_id, "source_file_sha256": hashlib.sha256(raw).hexdigest(), "source_record_utf8_hex": raw_record.hex(), "disposition": "adapter_error",
+                    item = {"source": source_id, "source_file_sha256": hashlib.sha256(raw).hexdigest(), "source_record_byte_range": [raw_start, raw_end], "source_record_utf8_hex": raw_record.hex(), "upstream_per_case_config_utf8_hex": hx(UPSTREAM_PER_CASE_CONFIG), "rust_config_applied": False, "disposition": "adapter_error",
                             "stdout": line, "expected": case.get("expected"), "assertions": "not_evaluated"}
                     totals["errors"] += 1
                 else:
                     status, _, observation = line.partition("\t")
-                    item = {"source": source_id, "source_file_sha256": hashlib.sha256(raw).hexdigest(), "source_record_utf8_hex": raw_record.hex(), "disposition": "phase1_only_incomplete" if status == "observed" else "rust_rejected",
+                    item = {"source": source_id, "source_file_sha256": hashlib.sha256(raw).hexdigest(), "source_record_byte_range": [raw_start, raw_end], "source_record_utf8_hex": raw_record.hex(), "disposition": "phase1_only_incomplete" if status == "observed" else "rust_rejected",
                             "observation": observation, "expected": case.get("expected"), "assertions": "not_evaluated",
                             "fixture_rule_strings_utf8_hex": [hx(rule) for rule in case["rules"]],
                             # regression_test.cc appends every JSON rule string
@@ -109,7 +122,9 @@ def main():
                             "engine_rule_source_utf8_hex": hx(engine_rule_source(case["rules"])),
                             "phase1_request": {"method": case["request"]["method"], "uri": case["request"]["uri"], "headers": case["request"]["headers"]},
                             "source_to_engine_rule_conversion": "fixture JSON strings decoded and each followed by LF; matches upstream regression_test.cc update_rules_from_yajl_node; engine_rule_source_utf8_hex is exact Engine::load input, not original JSON bytes",
-                            "field_disposition": {"rules": "decoded fixture strings; upstream-equivalent concatenation; source byte identity unavailable", "config": "unavailable; upstream separately loads SecDebugLogLevel 9, intentionally not fabricated", "request.method": "supplied", "request.uri": "supplied", "request.headers": "supplied", "request.body": "not supplied to phase-1 adapter", "response": "not supplied", "client_server_metadata": "not supplied", "expected": "retained; not evaluated", "later_phases": "not evaluated"}}
+                            "upstream_per_case_config_utf8_hex": hx(UPSTREAM_PER_CASE_CONFIG),
+                            "rust_config_applied": False,
+                            "field_disposition": {"rules": "decoded fixture strings; concatenation matches upstream regression_test.cc; original JSON bytes and byte range retained", "config": "upstream regression.cc loads SecDebugLogLevel 9 before each case; preserved above but not applied by this Rust adapter", "request.method": "supplied", "request.uri": "supplied", "request.headers": "supplied", "request.body": "not supplied to phase-1 adapter", "response": "not supplied", "client_server_metadata": "not supplied", "expected": "retained; not evaluated", "later_phases": "not evaluated"}}
                     totals["replayed"] += 1
             totals["cases"] += 1
             print(json.dumps(item, sort_keys=True, ensure_ascii=False))

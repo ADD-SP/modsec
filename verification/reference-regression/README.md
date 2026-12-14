@@ -135,3 +135,21 @@ coverage.
 The upstream v3.0.17 JSON regression runner is `test/regression/regression.cc` and `regression_test.cc`. It parses the `rules` JSON string array, concatenates its entries into one SecLang source (`update_rules_from_yajl_node`), loads a per-test rules object after loading `SecDebugLogLevel 9`, and skips disabled/resource-incompatible cases. It then provides client/server connection metadata, URI/method/version, request headers/body and response inputs through transaction phases. The Rust adapter currently does **not** reproduce that configuration or setup/skip logic: its `Engine.load` receives only the fixture's decoded `rules` entries joined with newline separators, then creates a narrow method/URI/headers request. This conversion is necessary because fixture JSON contains an array, not a literal source file; source record bytes and SHA are retained, but these are not claimed to be identical to the SecLang bytes loaded. No absent setting is invented.
 
 Every returned Rust observation is labelled `phase1_only_incomplete`; expected assertions are retained and explicitly `not_evaluated`. Unsupported request/rules shapes are `unsupported_input`; load/adapter failures are not matches. Thus there are currently no fixture assertion matches, and the Rust output is not a semantic coverage count. Body, connection metadata, enabled/version/resource gates, response inputs, runner's `SecDebugLogLevel 9` setup and non-phase-1 assertions remain unsupported.
+
+### Rust replay fidelity boundary
+
+The v3.0.17 JSON runner is in `test/regression/regression.cc` and
+`regression_test.cc`. It decodes the fixture `rules` string array and appends
+each element plus LF to SecLang source (`update_rules_from_yajl_node`). It
+loads `SecDebugLogLevel 9` before each case and applies enabled/resource skip
+gates, then supplies client/server metadata, URI/method/version, request
+headers/body and response input over transaction stages. The Rust replay keeps
+the source file SHA-256, each record's UTF-8 byte range and exact original JSON
+record bytes. Separately it retains each decoded rule string and the exact
+UTF-8 source bytes passed to `Engine::load` (each rule followed by LF); original
+JSON bytes are not represented as SecLang. It also records the upstream
+per-case config source `SecDebugLogLevel 9\n`, but does **not** apply it to the
+Rust engine. It does not reproduce fixture skip gates or other configuration.
+It executes only the supported method/URI/request-header phase-1 subset.
+Per-case expected assertions remain unevaluated; outcomes are not fixture
+matches or semantic coverage.

@@ -24,6 +24,9 @@ class RustBatchFrameTests(unittest.TestCase):
         self.assertEqual(engine_rule_source(rules).encode("utf-8"), exact_source)
         self.assertEqual([bytes.fromhex(x) for x in map(MODULE.hx, rules)], [x.encode() for x in rules])
 
+    def test_upstream_fixture_config_is_recorded_without_claiming_application(self):
+        self.assertEqual(MODULE.UPSTREAM_PER_CASE_CONFIG.encode(), b"SecDebugLogLevel 9\n")
+
     def test_separate_cases_have_independent_frames(self):
         def case(method):
             return {"rules": ["SecRuleEngine On"], "request": {"method": method, "uri": "/", "headers": {}}}
