@@ -180,6 +180,16 @@ pub fn apply_transformations<'a>(
     apply_transformations_with_unicode_map(input, transformations, None)
 }
 
+/// Apply transformations using an explicit Unicode map for `urlDecodeUni`.
+/// Other transformations and standalone defaults are unchanged.
+pub fn apply_transformations_with_map<'a>(
+    input: &'a [u8],
+    transformations: &[Transformation],
+    unicode_map: &UnicodeMap,
+) -> Cow<'a, [u8]> {
+    apply_transformations_with_unicode_map(input, transformations, Some(unicode_map.table()))
+}
+
 pub(crate) fn apply_transformations_with_unicode_map<'a>(
     input: &'a [u8],
     transformations: &[Transformation],
