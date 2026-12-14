@@ -132,6 +132,8 @@ struct Rule {
     log: bool,
     message: Option<String>,
     logdata: Option<String>,
+    tags: Vec<String>,
+    version: Option<String>,
 }
 /// Immutable, shareable compiled ruleset.
 #[derive(Debug, Clone)]
@@ -279,6 +281,10 @@ pub struct RuleMessage {
     pub message: Option<String>,
     /// Optional `logdata` action argument.
     pub logdata: Option<String>,
+    /// Ordered, byte-preserving `tag` action values (duplicates retained).
+    pub tags: Vec<String>,
+    /// Optional `ver` action value.
+    pub version: Option<String>,
 }
 impl<'s, 'r> Transaction<'s, 'r> {
     /// Return the ordered rule-message records produced by this transaction.

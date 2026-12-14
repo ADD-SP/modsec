@@ -106,3 +106,28 @@ fn malformed_msg_action_is_rejected() {
         "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq GET\" \"id:1,phase:1,pass,msg:\"\n";
     assert!(Engine.load(source).is_err());
 }
+
+#[test]
+fn reflects_ordered_duplicate_tags_and_version_only_for_matching_logged_rules() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:51,phase:1,pass,log,tag:'first:Ä',tag:'first:Ä',ver:'CRS-4.31'\"\n",
+    )).unwrap();
+    let mut post = rules.transaction(Request::new("POST"));
+    post.process_request_headers().unwrap();
+    assert_eq!(post.messages()[0].tags, ["first:Ä", "first:Ä"]);
+    assert_eq!(post.messages()[0].version.as_deref(), Some("CRS-4.31"));
+    let mut get = rules.transaction(Request::new("GET"));
+    get.process_request_headers().unwrap();
+    assert!(get.messages().is_empty());
+}
+
+#[test]
+fn malformed_tag_and_ver_actions_are_rejected() {
+    for malformed in ["tag:", "tag", "ver:", "ver"] {
+        let source = format!(
+            "SecRuleEngine On\\nSecRule REQUEST_METHOD \\\"@streq POST\\\" \\\"id:1,phase:1,pass,{malformed}\\\""
+        );
+        assert!(Engine.load(&source).is_err(), "accepted {malformed}");
+    }
+}

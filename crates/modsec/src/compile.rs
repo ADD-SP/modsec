@@ -87,6 +87,8 @@ pub(super) fn compile(
                     log: false,
                     message: None,
                     logdata: None,
+                    tags: Vec::new(),
+                    version: None,
                 });
             }
             Statement::Engine { value, line: _ } if value == "On" => enabled = true,
@@ -124,6 +126,7 @@ pub(super) fn compile(
                 let (mut id, mut status, mut phase, mut deny, mut pass) =
                     (None, None, None, false, false);
                 let (mut log, mut message, mut logdata) = (true, None, None);
+                let (mut tags, mut version) = (Vec::new(), None);
                 let mut compiled_actions = Vec::new();
                 for entry in parsed {
                     let action = entry.name;
@@ -158,7 +161,17 @@ pub(super) fn compile(
                         message = value.map(str::to_owned);
                     } else if action == "logdata" {
                         logdata = value.map(str::to_owned);
-                    } else if matches!(action, "tag" | "ver" | "t") {
+                    } else if action == "tag" {
+                        let tag = value.filter(|v| !v.is_empty()).ok_or_else(|| {
+                            LoadError::new(line, "tag requires a non-empty value")
+                        })?;
+                        tags.push(tag.to_owned());
+                    } else if action == "ver" {
+                        let ver = value.filter(|v| !v.is_empty()).ok_or_else(|| {
+                            LoadError::new(line, "ver requires a non-empty value")
+                        })?;
+                        version = Some(ver.to_owned());
+                    } else if action == "t" {
                     } else if action == "setvar" {
                         let normalized =
                             format!("setvar:{}", value.unwrap_or("").trim_matches(['\'', '"']));
@@ -231,6 +244,8 @@ pub(super) fn compile(
                     log,
                     message,
                     logdata,
+                    tags,
+                    version,
                 });
             }
         }
