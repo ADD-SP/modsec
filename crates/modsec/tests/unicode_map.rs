@@ -23,6 +23,9 @@ fn configured_maps_are_relative_and_ruleset_local_including_multi_match() {
     let engine = Engine;
     let first = engine.load_file(&first).unwrap();
     let second = engine.load_file(&second).unwrap();
+    let default = engine
+        .load("SecRuleEngine On\nSecRule REQUEST_URI \"@streq /efruit\" \"id:4,phase:1,deny,t:urlDecodeUni\"\n")
+        .unwrap();
     let mut tx = first.transaction(Request::with_uri(b"GET", b"/%u00e9fruit"));
     assert_eq!(
         tx.process_request_headers().unwrap(),
@@ -39,6 +42,14 @@ fn configured_maps_are_relative_and_ruleset_local_including_multi_match() {
             rule_id: 2
         }
     );
+    let mut tx = default.transaction(Request::with_uri(b"GET", b"/%u0065fruit"));
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 4
+        }
+    );
     std::fs::remove_dir_all(root).unwrap();
 }
 
@@ -52,6 +63,13 @@ fn invalid_and_missing_configured_maps_fail_loading() {
         std::fs::write(root.join("test.conf"), config).unwrap();
         assert!(Engine.load_file(root.join("test.conf")).is_err(), "{body}");
     }
+    std::fs::write(
+        root.join("test.conf"),
+        "SecCookieFormat 9\nSecUnicodeMapFile missing.map 1252\n",
+    )
+    .unwrap();
+    let error = Engine.load_file(root.join("test.conf")).unwrap_err();
+    assert!(error.to_string().contains("SecCookieFormat"));
     std::fs::remove_dir_all(root).unwrap();
 }
 
