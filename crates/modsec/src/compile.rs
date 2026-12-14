@@ -104,13 +104,18 @@ pub(super) fn compile(
                     .map_or((operator.as_str(), false), |s| (s, true));
                 let (name, parameter) = operator.split_once(' ').unwrap_or((operator, ""));
                 let phrase_matcher = if matches!(name, "@pm") {
-                    Some(crate::phrase::PhraseMatcher::compile(parameter)
-                        .map_err(|_| LoadError::new(line, "invalid phrase operand"))?)
+                    Some(
+                        crate::phrase::PhraseMatcher::compile(parameter)
+                            .map_err(|_| LoadError::new(line, "invalid phrase operand"))?,
+                    )
                 } else {
                     None
                 };
                 let operator = match name {
-                    "@pm" => MethodOperator::Phrase(phrase_matcher.ok_or_else(|| LoadError::new(line, "invalid phrase operand"))?),
+                    "@pm" => MethodOperator::Phrase(
+                        phrase_matcher
+                            .ok_or_else(|| LoadError::new(line, "invalid phrase operand"))?,
+                    ),
                     "@streq" => MethodOperator::String(StringOperator::Streq),
                     "@contains" => MethodOperator::String(StringOperator::Contains),
                     "@beginsWith" => MethodOperator::String(StringOperator::BeginsWith),

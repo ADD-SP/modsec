@@ -7,7 +7,8 @@ fn evaluate(operator: &str, method: &str) -> Outcome {
     let rules = Engine.load(&source).unwrap();
     rules
         .transaction(Request::new(method))
-        .process_request_headers().unwrap()
+        .process_request_headers()
+        .unwrap()
 }
 
 #[test]
