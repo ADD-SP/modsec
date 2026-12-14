@@ -1,7 +1,8 @@
 //! Semantic validation and lowering into the immutable executable rule IR.
 
 use crate::{
-    LoadError, MethodOperator, NumericOperator, Rule, RuleAction, RuleCondition, StringOperator,
+    LoadError, MethodOperator, NumericOperator, Rule, RuleAction, RuleCondition, RuleEngineMode,
+    StringOperator,
 };
 
 /// Syntax values emitted by the generated PEG frontend.
@@ -37,8 +38,8 @@ pub(super) enum Statement {
 /// Validate parsed statements and compile their supported semantics.
 pub(super) fn compile(
     statements: impl IntoIterator<Item = Statement>,
-) -> Result<(bool, Vec<Rule>, Vec<String>), LoadError> {
-    let mut enabled = false;
+) -> Result<(RuleEngineMode, Vec<Rule>, Vec<String>), LoadError> {
+    let mut mode = None;
     let mut rules = Vec::new();
     let mut ids = std::collections::HashSet::new();
     let mut phase1_default: Option<crate::defaults::DefaultAction> = None;
@@ -175,9 +176,13 @@ pub(super) fn compile(
                     audit_logging: None,
                 });
             }
-            Statement::Engine { value, line: _ } if value == "On" => enabled = true,
-            Statement::Engine { line, .. } => {
-                return Err(LoadError::new(line, "only `SecRuleEngine On` is supported"));
+            Statement::Engine { value, line } => {
+                mode = Some(match value.to_ascii_lowercase().as_str() {
+                    "on" => RuleEngineMode::On,
+                    "off" => RuleEngineMode::Off,
+                    "detectiononly" => RuleEngineMode::DetectionOnly,
+                    _ => return Err(LoadError::new(line, "invalid SecRuleEngine mode")),
+                });
             }
             Statement::Rule {
                 variable,
@@ -582,9 +587,6 @@ pub(super) fn compile(
             }
         }
     }
-    if !enabled {
-        return Err(LoadError::new(1, "missing `SecRuleEngine On`"));
-    }
     let marker_count = rules
         .iter()
         .filter(|r| matches!(r.condition, RuleCondition::Marker { .. }))
@@ -599,5 +601,9 @@ pub(super) fn compile(
     if marker_names.len() != marker_count {
         return Err(LoadError::new(1, "duplicate SecMarker name"));
     }
-    Ok((enabled, rules, component_signatures))
+    Ok((
+        mode.unwrap_or(RuleEngineMode::On),
+        rules,
+        component_signatures,
+    ))
 }

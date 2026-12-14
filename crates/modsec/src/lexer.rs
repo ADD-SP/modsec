@@ -8,7 +8,7 @@ use logos::Logos;
 #[logos(skip r"#[^\n]*")]
 pub enum Token {
     /// The `SecRuleEngine` directive keyword.
-    #[token("SecRuleEngine")]
+    #[regex(r"(?i:SecRuleEngine)")]
     SecRuleEngine,
     /// A `SecRule` directive keyword.
     #[token("SecRule")]
@@ -20,8 +20,11 @@ pub enum Token {
     #[token("SecAction")]
     SecAction,
     /// A quoted string, including its surrounding quote characters.
-    #[regex(r#""([^"\\]|\\.)*""#)]
+    #[regex(r#""([^"\\]|\\[\s\S])*""#)]
     Quoted,
+    /// A single-quoted SecLang string, including its delimiters.
+    #[regex(r"'([^'\\]|\\[\s\S])*'")]
+    SingleQuoted,
     /// An identifier-like word accepted by the current lexer.
     #[regex(r"[A-Za-z_][A-Za-z0-9_./?*-]*", priority = 2)]
     Word,
