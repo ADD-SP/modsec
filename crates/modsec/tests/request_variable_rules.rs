@@ -90,6 +90,49 @@ fn target_lists_match_either_target_and_reject_unsupported_members() {
 }
 
 #[test]
+fn ipmatch_compiles_and_executes_request_tx_negative_and_cidr_rules() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_METHOD|REQUEST_URI \"@ipMatch 192.0.2.0/24,2001:db8::1\" \"id:80,phase:1,deny\"\n",
+        "SecRule REQUEST_METHOD \"@streq SET\" \"id:81,phase:1,pass,setvar:tx.client_ip=192.0.2.17\"\n",
+        "SecRule TX:client_ip \"@ipMatch 192.0.2.0/24\" \"id:82,phase:1,deny\"\n",
+    )).unwrap();
+    let mut tx = rules.transaction(Request::with_uri(b"GET", b"192.0.2.17"));
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 80
+        }
+    );
+    let mut tx = rules.transaction(Request::new("POST"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_METHOD \"@streq SET\" \"id:83,phase:1,pass,setvar:tx.client_ip=203.0.113.8\"\n",
+        "SecRule TX:client_ip \"!@ipMatch 192.0.2.0/24\" \"id:84,phase:1,deny\"\n",
+    )).unwrap();
+    let mut tx = rules.transaction(Request::new("SET"));
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 84
+        }
+    );
+    assert!(
+        Engine
+            .load("SecRule REQUEST_METHOD \"@ipMatch 192.0.2.0/33\" \"id:85,phase:1,deny\"\n")
+            .is_err()
+    );
+    assert!(
+        Engine
+            .load("SecRule REQUEST_METHOD \"@ipMatch @/etc/passwd\" \"id:86,phase:1,deny\"\n")
+            .is_err()
+    );
+}
+
+#[test]
 fn uri_query_and_cookie_selectors_execute_via_engine() {
     let headers = [Header {
         name: b"Cookie",

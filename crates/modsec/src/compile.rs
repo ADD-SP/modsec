@@ -227,6 +227,10 @@ pub(super) fn compile(
                     ),
                     "@validateUrlEncoding" => MethodOperator::ValidateUrlEncoding,
                     "@validateUtf8Encoding" => MethodOperator::ValidateUtf8Encoding,
+                    "@ipMatch" => MethodOperator::IpMatch(
+                        crate::operators::IpMatch::parse(parameter)
+                            .map_err(|e| LoadError::new(line, e.to_string()))?,
+                    ),
                     "@contains" => MethodOperator::String(StringOperator::Contains),
                     "@beginsWith" => MethodOperator::String(StringOperator::BeginsWith),
                     "@endsWith" => MethodOperator::String(StringOperator::EndsWith),
