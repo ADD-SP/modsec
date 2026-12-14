@@ -216,3 +216,48 @@ fn block_uses_inherited_disruptive_default_but_explicit_action_overrides() {
         );
     }
 }
+
+#[test]
+fn each_rule_inherits_the_default_for_its_explicit_phase() {
+    use modsec::{Engine, Outcome, Request};
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecDefaultAction \"phase:1,deny,status:401,nolog\"\n",
+            "SecDefaultAction \"phase:2,deny,status:418,log\"\n",
+            "SecRule REQUEST_METHOD \"@streq POST\" \"id:7091,phase:2,block,msg:'phase two'\"\n",
+        ))
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("POST"));
+    assert_eq!(
+        tx.process_request_body().unwrap(),
+        Outcome::Deny {
+            status: 418,
+            rule_id: 7091
+        }
+    );
+    assert_eq!(tx.messages().len(), 1);
+    assert_eq!(tx.messages()[0].message.as_deref(), Some("phase two"));
+}
+
+#[test]
+fn later_default_for_the_same_phase_replaces_earlier_default() {
+    use modsec::{Engine, Outcome, Request};
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecDefaultAction \"phase:2,deny,status:401,nolog\"\n",
+            "SecDefaultAction \"phase:2,deny,status:419,log\"\n",
+            "SecRule REQUEST_METHOD \"@streq POST\" \"id:7092,phase:2,block\"\n",
+        ))
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("POST"));
+    assert_eq!(
+        tx.process_request_body().unwrap(),
+        Outcome::Deny {
+            status: 419,
+            rule_id: 7092
+        }
+    );
+    assert_eq!(tx.messages().len(), 1);
+}
