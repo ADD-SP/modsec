@@ -303,6 +303,8 @@ enum RuleAction {
     RequestBodyProcessorXml,
     /// Select the JSON request body processor for later phases.
     RequestBodyProcessorJson,
+    /// Native v3.0.17 recognizes this control but constructs a generic no-op action.
+    ForceRequestBodyVariable,
     /// Exclude later rules by identifier, inclusive ranges supported.
     RemoveById {
         ids: Vec<u32>,

@@ -569,6 +569,9 @@ pub(super) fn request_headers(
         for action in &rule.actions {
             match action {
                 RuleAction::Pass => {}
+                // Native 3.0.17 accepts this control as a generic Action; it
+                // has no observable effect on its transaction.
+                RuleAction::ForceRequestBodyVariable => {}
                 RuleAction::RequestBodyProcessorUrlEncoded => {
                     *request_body_processor = "URLENCODED".to_owned();
                 }
