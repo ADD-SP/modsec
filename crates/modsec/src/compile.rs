@@ -601,7 +601,7 @@ pub(super) fn compile(
                                 | "ARGS_POST"
                         ) && !matches!(
                             operator,
-MethodOperator::String(_)
+                            MethodOperator::String(_)
                                 | MethodOperator::UnconditionalMatch
                                 | MethodOperator::Phrase(_)
                                 | MethodOperator::Regex { .. }
