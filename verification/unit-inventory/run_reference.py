@@ -53,17 +53,25 @@ rows = (encode_row(("tfn", "lowercase", "", "HeLLo", "0"))
         + encode_row(("op", "rx", "(foo)(bar)", "foobaz", "1"))
         + encode_row(("op", "@rx", "foo", "foo", "0")))
 actual = subprocess.run([str(BINARY)], input=rows.encode("ascii"),
-                        capture_output=True, check=True).stdout.decode("ascii")
+                        capture_output=True, check=True, cwd=SOURCE / "test").stdout.decode("ascii")
 expected = ("OK\t68656c6c6f\nMATCH\t48656c6c6f\nMATCH\t\nNO_MATCH\t\n"
             "MATCH\t666f6f626172\nNO_MATCH\t\nERROR\tunknown operator\n")
 if actual != expected:
     raise SystemExit(f"reference known-answer mismatch: actual={actual!r}")
+# Resource paths in upstream operator fixtures are resolved from test/ (the
+# upstream unit-test working directory), not from this repository or source root.
+resource_rows = "".join(encode_row(("op", "pmFromFile", "test-cases/secrules-language-tests/operators/op/pmFromFile-01.dat", value, "0"))
+                         for value in ("xxxyyyzzz", "defxxxyyy", "xxx yyy zzz"))
+resource_actual = subprocess.run([str(BINARY)], input=resource_rows.encode("ascii"),
+                                 capture_output=True, check=True, cwd=SOURCE / "test").stdout.decode("ascii")
+if resource_actual != "NO_MATCH\t7878787979797a7a7a\nMATCH\t646566787878797979\nMATCH\t78787820797979207a7a7a\n":
+    raise SystemExit(f"upstream relative resource-path known-answer mismatch: {resource_actual!r}")
 # Discriminating assertion: a deliberately wrong expected verdict must fail.
 if actual.splitlines()[1].split("\t", 1)[0] == "NO_MATCH":
     raise SystemExit("known-answer verdict was not discriminating")
 # Hex protocol transports tabs, newlines, NUL and empty fields without ambiguity.
 control = encode_row(("tfn", "lowercase", "", "A\tB\n\x00Z", "0"))
-control_out = subprocess.run([str(BINARY)], input=control.encode("ascii"), capture_output=True, check=True).stdout
+control_out = subprocess.run([str(BINARY)], input=control.encode("ascii"), capture_output=True, check=True, cwd=SOURCE / "test").stdout
 if control_out != b"OK\t6109620a007a\n":
     raise SystemExit(f"control-byte round trip failed: {control_out!r}")
 print(actual, end="")
@@ -89,7 +97,7 @@ for category, folder in (("transformations", "transformations"), ("operators", "
                              "capture": bool(case.get("capture", False))})
         if rows:
             result = subprocess.run([str(BINARY)], input="".join(rows).encode("ascii"),
-                                    capture_output=True, check=True).stdout.decode("ascii").splitlines()
+                                    capture_output=True, check=True, cwd=SOURCE / "test").stdout.decode("ascii").splitlines()
             ri = iter(result)
             for entry in selected:
                 if entry["status"] == "pending":

@@ -45,11 +45,16 @@ Run only with local synthetic inputs; it sends no network traffic. It is
 test-only and does not alter or instrument the reference installation.
 
 Current full replay (pinned v3.0.17 fixture tree): 4,336 rows were executed.
-4,318 comparisons pass; 13 transformations remain `unresolved-not-validated`
+4,322 comparisons pass; 13 transformations remain `unresolved-not-validated`
 because fixture values contain malformed `\\x`/`\\u` text whose upstream
-conversion is undefined or yields an uncertain result. Five operator rows
-disagree with fixture expectations (four `pmFromFile`, one `validateByteRange`)
-and remain explicit failures
-for investigation. The JSONL report preserves each fixture, expected field and
-actual output; run `python3 verification/unit-inventory/run_reference.py` and
-capture stdout to reproduce. This custom replay is not `make check`.
+conversion is undefined or yields an uncertain result. Four `pmFromFile`
+disagreements were adapter working-directory errors: upstream resolves those
+relative resources from `/opt/modsecurity-3.0.17/test`. The replay now launches
+the native runner from that directory and includes a known-answer assertion
+for present, absent, and space-delimited resource matches. One
+`validateByteRange` case remains a fixture/reference discrepancy:
+`operators/validateByteRange.json` ordinal 3 supplies NUL with parameter `xxx`,
+expects false, while v3.0.17 returns true. The JSONL report preserves each
+fixture, expected field and actual output; run
+`python3 verification/unit-inventory/run_reference.py` and capture stdout to
+reproduce. This custom replay is not `make check`.
