@@ -26,6 +26,7 @@ use operators::{NumericOperator, StringOperator};
 mod transformations;
 use std::{error::Error, fmt};
 pub use transformations::{Transformation, apply_transformations};
+pub use transformations::{UnicodeMap, UnicodeMapError, apply_transformations_with_map};
 
 mod variables;
 pub use variables::{RequestVariables, Value as VariableValue};
@@ -306,6 +307,7 @@ struct Rule {
     id: u32,
     phase: u8,
     transformations: Vec<Transformation>,
+    multi_match: bool,
     log: bool,
     message: Option<String>,
     logdata: Option<String>,
