@@ -73,13 +73,31 @@ def replay(fixture: Path, rules: Path, runner: Path, test_id: str) -> dict:
         frame += struct.pack(">I", response_code) + field(b"HTTP/1.1") + struct.pack(">I", 0) + field(response_body.encode())
     result = subprocess.run([str(runner), str(rules)], input=frame,
                             check=True, capture_output=True)
-    observed = set()
+    # Keep callback delivery distinct from the transaction's stored native
+    # RuleMessage list. The callback can be unavailable/empty even when the
+    # transaction itself has logged messages; treating that as an empty log
+    # would incorrectly pass negative predicates (or miss positive ones).
+    observed_ordered = []
+    callback_ordered = []
+    callback_state = "missing"
     stdout = result.stdout.decode("utf-8", errors="replace")
     for line in stdout.splitlines():
         parts = line.split("\t")
-        if len(parts) >= 2 and parts[0] == "rule":
-            observed.add(int(parts[1]))
-    failures = evaluate_log_ids(stage.predictions, observed)
+        if parts[0] == "log_callback" and len(parts) > 1:
+            callback_state = parts[1]
+        elif parts[0] == "rule" and len(parts) >= 2:
+            rule_id = int(parts[1])
+            phase = next((p.split("=", 1)[1] for p in parts[2:] if p.startswith("phase=")), None)
+            observed_ordered.append({"id": rule_id, "phase": phase, "source": "transaction"})
+        elif parts[0] == "log" and len(parts) >= 2 and parts[1].isdigit():
+            record = {"id": int(parts[1]), "phase": next((p.split("=", 1)[1] for p in parts[2:] if p.startswith("phase=")), None),
+                      "transaction": next((p.split("=", 1)[1] for p in parts[2:] if p.startswith("tx=")), None),
+                      "source": "callback"}
+            callback_ordered.append(record)
+    # Transaction records provide the native stage observation even when the
+    # optional server callback did not deliver. Preserve duplicates and order.
+    observed_ids = {item["id"] for item in observed_ordered}
+    failures = evaluate_log_ids(stage.predictions, observed_ids if observed_ordered or callback_state == "registered" else None)
     status_assertion = evaluate_status(stage.predictions, None)
     supported_predicates = {"log", "status"}
     output = pred if isinstance(pred, dict) else {}
@@ -88,7 +106,10 @@ def replay(fixture: Path, rules: Path, runner: Path, test_id: str) -> dict:
             "stage": stage.index, "mapped_input": {"method": method, "uri": uri, "headers": list(headers.items())},
             "unsupported_input_fields": sorted(set(unsupported_fields) - {"response_status", "response_body", "response_data"}),
             "expected_log_ids": expected_ids, "unexpected_log_ids": unexpected_ids,
-            "observed_log_ids": sorted(observed),
+            "observed_log_ids": [item["id"] for item in observed_ordered],
+            "observed_log_records": observed_ordered,
+            "callback_log_records": callback_ordered,
+            "callback_observation": callback_state,
             "log_assertion_failures": failures,
             "status_assertion": status_assertion,
             "missing_observations": (["host_response_status"] if status_assertion and status_assertion["result"] == "missing_observation" else []),

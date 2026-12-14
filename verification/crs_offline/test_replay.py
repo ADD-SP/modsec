@@ -1,6 +1,8 @@
 """Offline smoke replay against the supplied authentic CRS fixture tree."""
 import os
 import unittest
+from unittest.mock import patch
+from types import SimpleNamespace
 from pathlib import Path
 
 from replay import replay
@@ -8,7 +10,22 @@ from adapter import evaluate_log_ids, parse_fixture
 
 
 class NativeReplayTests(unittest.TestCase):
-    @unittest.skipUnless(Path("/opt/owasp-crs-4.31.0/tests/regression/tests/REQUEST-944-APPLICATION-ATTACK-JAVA/944140.yaml").is_file(), "CRS fixture tree unavailable")
+    def test_transaction_records_survive_missing_callback_and_keep_order_duplicates(self):
+        import tempfile
+        from pathlib import Path
+        fixture_text = b'''rule_id: 1\ntests:\n- test_id: x\n  stages:\n  - input: {method: GET, uri: /}\n    output: {log: {expect_ids: [7, 7]}}\n'''
+        native = b"log_callback\tregistered\nload\t1\nrule\t7\tphase=1\nrule\t7\tphase=2\nrequest\t0\tintervention=1\tstatus=403\n"
+        with tempfile.TemporaryDirectory() as directory:
+            fixture = Path(directory) / "fixture.yaml"
+            fixture.write_bytes(fixture_text)
+            with patch("replay.subprocess.run", return_value=SimpleNamespace(stdout=native)):
+                result = replay(fixture, Path("rules"), Path("runner"), "x")
+        self.assertEqual(result["observed_log_ids"], [7, 7])
+        self.assertEqual([item["phase"] for item in result["observed_log_records"]], ["1", "2"])
+        self.assertEqual(result["callback_observation"], "registered")
+        self.assertEqual(result["log_assertion_failures"], [])
+
+    @unittest.skipUnless(Path("/opt/owasp-crs-4.31.0/tests/regression/tests/REQUEST-944-APPLICATION-ATTACK-JAVA/944140.yaml").is_file() and Path(os.environ.get("CRS_REPLAY_RUNNER", "/tmp/nrunner")).is_file() and Path(os.environ.get("CRS_REPLAY_RULES", "/tmp/crs.conf")).is_file(), "pinned CRS replay inputs/runner unavailable")
     def test_benign_stage_log_id_judgement_and_controls(self):
         fixture = Path("/opt/owasp-crs-4.31.0/tests/regression/tests/REQUEST-944-APPLICATION-ATTACK-JAVA/944140.yaml")
         rules = Path(os.environ.get("CRS_REPLAY_RULES", "/tmp/crs.conf"))
