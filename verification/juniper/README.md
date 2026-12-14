@@ -39,13 +39,25 @@ seeds 62912, 99123 and 20261214, exactly 1,024 cases per seed; compiles
 then checks both loader totals and batch output record/load counts are exactly
 1,024 accepted for each seed. Cases without expectations are categorized as
 `observed-only, no expected field`, never a pass; a file with no checked
-expectations exits 3. Combination samples pin checked/mismatch counters, and
+expectations exits 3. Combination samples report checked/failing expectations as observed diagnostics (not pass quotas), and
 the script tests absent expectations, malformed assertions, and an intentional
 mismatch. Structured JSONL preserves ordered stage/transaction typed
 RuleMessage IDs and ordinals, actual host return values, executed and omitted
 phases, and intervention fields. It never extracts authoritative IDs from free
 form diagnostics. This is a generator self-test against the unmodified local
 3.0.17 API, not a formal comparator or Rust-engine differential evidence.
+For the fixed combination seed (24301, 512), all rules load, while 400 cases
+satisfy the generator's predeclared expectation and 112 do not. These are
+expectation disagreements, not load failures. The harness now accepts these
+as diagnostic outcomes and reports callback IDs, structured audit IDs and
+interventions per transaction; it does not normalize them into a fabricated
+pass rate. A per-case causal classification of the 112 remains outstanding;
+therefore none is claimed explained or compatible. Review the individual JSONL
+observations before treating any disagreement as a ModSecurity behavior
+finding. Callback and audit IDs have different scopes: callback IDs are
+RuleMessage callback events, while audit IDs are messages retained in H audit
+JSON. Disruptive actions can interrupt phase execution and host intervention
+queries consume/reset evidence, so neither channel is interchangeable.
 
 ### Semantic coverage map (official v3.0.17 parser)
 
