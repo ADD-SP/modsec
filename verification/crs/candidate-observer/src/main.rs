@@ -255,7 +255,7 @@ fn main() -> ExitCode {
         }
     };
     for (line_index, line) in io::stdin().lock().lines().enumerate() {
-        let out=line.ok().and_then(|x|serde_json::from_str::<Value>(&x).ok()).map_or_else(||json!({"id":null,"input_line":line_index+1,"load":{"status":"unsupported","outcome":"invalid_json","detail":{"kind":"json_syntax","message":"input row is not valid JSON"}},"transaction_count":0,"transactions":[],"observer_status":"not_processed"}),|mut v| { if let Some(o)=v.as_object_mut(){o.insert("_input_line".into(),json!(line_index+1));} run(v,&s)});
+        let out=line.ok().and_then(|x|serde_json::from_str::<Value>(&x).ok()).map_or_else(||json!({"id":null,"input_line":line_index+1,"load":{"status":"unsupported","outcome":"invalid_json","detail":{"kind":"json_syntax","message":"input row is not valid JSON"}},"transaction_count":0,"transactions":[],"observer_status":"not_processed"}),|v| run(v,&s));
         println!("{out}")
     }
     ExitCode::SUCCESS

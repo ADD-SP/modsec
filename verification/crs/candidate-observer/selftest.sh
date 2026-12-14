@@ -30,15 +30,21 @@ def scenario(identity, methods):
     return {"v":1, "id":identity, "rules":rule_text, "probes":[],
             "transactions":[transaction(method) for method in methods]}
 
+unsupported = scenario("unsupported-wait", ["POST"])
+unsupported["transactions"][0]["wait_ms"] = 7
 rows = [json.dumps(scenario("batch-A", ["POST", "GET"])),
+        json.dumps(unsupported),
         '{"v":1,"id":"broken",',
         json.dumps(scenario("batch-B", ["POST"]))]
 proc = subprocess.run([exe, rules], input="\n".join(rows)+"\n", text=True,
                       capture_output=True, check=True)
 assert not proc.stderr, proc.stderr
 out = [json.loads(line) for line in proc.stdout.splitlines()]
-assert len(out) == 3, len(out)
-first, malformed, fresh = out
+assert len(out) == 4, len(out)
+first, unsupported, malformed, fresh = out
+assert unsupported["id"] == "unsupported-wait"
+assert unsupported["load"]["status"] == "unsupported"
+assert unsupported["transaction_count"] == 0 and unsupported["transactions"] == []
 assert first["id"] == "batch-A" and first["load"]["status"] == "accepted"
 assert first["transaction_count"] == 2 and len(first["transactions"]) == 2
 assert [x["ordinal"] for x in first["transactions"]] == [0, 1]
@@ -46,7 +52,7 @@ assert [x["stage_id"] for x in first["transactions"]] == ["batch-A#0:derived", "
 assert all(x["stage_id_provenance"].startswith("derived") for x in first["transactions"])
 assert len(first["transactions"][0]["server_logs"]) == 1
 assert first["transactions"][1]["server_logs"] == []
-assert malformed["id"] is None and malformed["input_line"] == 2
+assert malformed["id"] is None and malformed["input_line"] == 3
 assert malformed["load"]["outcome"] == "invalid_json"
 assert malformed["load"]["detail"]["kind"] == "json_syntax"
 assert malformed["transaction_count"] == 0 and malformed["transactions"] == []
@@ -56,5 +62,5 @@ assert fresh["transaction_count"] == 1
 assert fresh["transactions"][0]["stage_id"] == "batch-B#0:derived"
 assert len(fresh["transactions"][0]["server_logs"]) == 1
 print(proc.stdout, end="")
-print("CLI selftest passed: 3 JSONL rows; identities/counts, derived stages, syntax error metadata, zero malformed-row executions, and scenario isolation asserted.")
+print("CLI selftest passed: 4 JSONL rows; accepted/unsupported batch results, identities/counts, derived stages, syntax error metadata, zero malformed-row executions, and scenario isolation asserted.")
 PY
