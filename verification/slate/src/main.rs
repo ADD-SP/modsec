@@ -1,7 +1,12 @@
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
-use std::io::{self, BufRead, Write};
-use std::process::{Child, ChildStdin, ChildStdout, Command, Stdio};
+use std::io::{self, BufRead, Read, Write};
+use std::process::{Child, Command, Stdio};
+use std::sync::mpsc::{self, Receiver, SyncSender};
+use std::time::Duration;
+
+const ADAPTER_TIMEOUT: Duration = Duration::from_secs(5);
+const MAX_ADAPTER_LINE: usize = 16 * 1024 * 1024;
 
 #[derive(Clone, Debug, Deserialize, Serialize)]
 struct Case {
@@ -15,8 +20,8 @@ struct Case {
 
 struct Adapter {
     child: Child,
-    input: ChildStdin,
-    output: io::BufReader<ChildStdout>,
+    requests: Option<SyncSender<Vec<u8>>>,
+    responses: Receiver<io::Result<Vec<u8>>>,
 }
 
 impl Adapter {
@@ -39,20 +44,37 @@ impl Adapter {
             .stdout
             .take()
             .ok_or_else(|| io::Error::other("adapter stdout unavailable"))?;
+        let (requests, request_rx) = mpsc::sync_channel::<Vec<u8>>(1);
+        let (response_tx, responses) = mpsc::sync_channel(1);
+        std::thread::Builder::new()
+            .name("slate-adapter-io".into())
+            .spawn(move || {
+                io_worker(input, output, request_rx, response_tx);
+            })?;
         Ok(Self {
             child,
-            input,
-            output: io::BufReader::new(output),
+            requests: Some(requests),
+            responses,
         })
     }
     fn run(&mut self, case: &Case) -> io::Result<Value> {
-        serde_json::to_writer(&mut self.input, case)?;
-        self.input.write_all(b"\n")?;
-        self.input.flush()?;
-        let mut bytes = Vec::new();
-        if self.output.read_until(b'\n', &mut bytes)? == 0 {
-            return Err(io::Error::other("adapter exited without per-case result"));
-        }
+        let mut request = serde_json::to_vec(case)?;
+        request.push(b'\n');
+        self.requests
+            .as_ref()
+            .ok_or_else(|| io::Error::other("adapter is closed"))?
+            .send(request)
+            .map_err(|_| io::Error::other("adapter I/O worker stopped"))?;
+        let result = self.responses.recv_timeout(ADAPTER_TIMEOUT);
+        let bytes = match result {
+            Ok(Ok(bytes)) => bytes,
+            Ok(Err(error)) => return self.fail(error),
+            Err(error) => {
+                return self.fail(io::Error::other(format!(
+                    "adapter command timed out or I/O worker stopped: {error}"
+                )));
+            }
+        };
         let line = std::str::from_utf8(&bytes).map_err(|e| {
             io::Error::other(format!(
                 "invalid adapter stdout UTF-8: {e}; len={}; hex_prefix={}",
@@ -70,6 +92,63 @@ impl Adapter {
         })?;
         validate_observation(&value, case).map_err(io::Error::other)?;
         Ok(value)
+    }
+    fn fail<T>(&mut self, error: io::Error) -> io::Result<T> {
+        self.requests.take();
+        let _ = self.child.kill();
+        let _ = self.child.wait();
+        Err(io::Error::other(format!("adapter failure: {error}")))
+    }
+}
+
+impl Drop for Adapter {
+    fn drop(&mut self) {
+        self.requests.take();
+        let _ = self.child.kill();
+        let _ = self.child.wait();
+    }
+}
+
+impl Adapter {
+    fn close(&mut self) -> io::Result<std::process::ExitStatus> {
+        self.requests.take();
+        self.child.wait()
+    }
+}
+
+fn io_worker(
+    mut input: impl Write,
+    output: impl Read,
+    requests: Receiver<Vec<u8>>,
+    responses: SyncSender<io::Result<Vec<u8>>>,
+) {
+    let mut output = io::BufReader::new(output);
+    while let Ok(request) = requests.recv() {
+        let result = (|| {
+            input.write_all(&request)?;
+            input.flush()?;
+            let mut bytes = Vec::new();
+            loop {
+                let mut byte = [0];
+                if output.read_exact(&mut byte).is_err() {
+                    return Err(io::Error::other(
+                        "adapter exited without complete response line",
+                    ));
+                }
+                bytes.push(byte[0]);
+                if byte[0] == b'\n' {
+                    return Ok(bytes);
+                }
+                if bytes.len() > MAX_ADAPTER_LINE {
+                    return Err(io::Error::other(
+                        "adapter response exceeds maximum line length",
+                    ));
+                }
+            }
+        })();
+        if responses.send(result).is_err() {
+            break;
+        }
     }
 }
 
@@ -1031,10 +1110,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         }
     }
     // Closing stdin is required for persistent adapters to observe EOF and exit.
-    drop(actual.input);
-    drop(reference.input);
-    let a = actual.child.wait()?;
-    let r = reference.child.wait()?;
+    let a = actual.close()?;
+    let r = reference.close()?;
     if !a.success() || !r.success() || failed {
         return Err(format!("adapter exit status actual={a}, reference={r}").into());
     }
@@ -1695,9 +1772,32 @@ mod tests {
         // to trigger a false zero-transaction reduction in earlier versions.
         let reduced = minimize_transactions(&case, "/", &mut a, &mut r);
         assert!(!reduced.is_empty());
-        drop(a.input);
-        drop(r.input);
-        let _ = a.child.wait();
-        let _ = r.child.wait();
+        let _ = a.close();
+        let _ = r.close();
+    }
+
+    #[test]
+    fn silent_adapter_times_out_and_is_reaped() {
+        let mut adapter =
+            Adapter::start(&["/bin/sh".into(), "-c".into(), "sleep 30".into()]).unwrap();
+        let case = decode_case(r#"{"v":1,"id":"x","rules":"","transactions":[]}"#).unwrap();
+        let error = adapter.run(&case).unwrap_err().to_string();
+        assert!(error.contains("adapter failure") && error.contains("timed out"));
+        assert!(adapter.child.try_wait().unwrap().is_some());
+    }
+
+    #[test]
+    fn partial_response_times_out_and_cannot_poison_following_request() {
+        let mut adapter = Adapter::start(&[
+            "/bin/sh".into(),
+            "-c".into(),
+            "read request; printf '{'; sleep 30".into(),
+        ])
+        .unwrap();
+        let case = decode_case(r#"{"v":1,"id":"x","rules":"","transactions":[]}"#).unwrap();
+        let error = adapter.run(&case).unwrap_err().to_string();
+        assert!(error.contains("adapter failure") && error.contains("timed out"));
+        assert!(adapter.child.try_wait().unwrap().is_some());
+        assert!(adapter.run(&case).is_err());
     }
 }
