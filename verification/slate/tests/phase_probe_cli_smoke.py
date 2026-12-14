@@ -55,6 +55,27 @@ with tempfile.TemporaryDirectory(prefix="slate-phase-probes-") as directory:
             else:
                 phases = tx["phases"]
                 assert all([v["name"] for v in p["probes"]] == requested for p in phases)
+        if case["id"] in {"audit-parts-h-and-request-headers-b", "audit-parts-omit-h"}:
+            # Evidence keys identify the sides; do not infer direction from data shape.
+            assert set(record) >= {"actual_raw", "reference_raw"}
+            expected = case["id"] == "audit-parts-h-and-request-headers-b"
+            for side in ("actual_raw", "reference_raw"):
+                raw_audit = record[side]["transactions"][0]["audit"]
+                audit = json.loads(raw_audit) if isinstance(raw_audit, str) else raw_audit
+                transaction = audit["transaction"]
+                headers = transaction["request"].get("headers", {})
+                if expected:
+                    assert headers.get("X-Slate-Audit") == "visible", (side, audit)
+                    assert any("known-audit-message" in json.dumps(m) for m in transaction.get("messages", [])), (side, audit)
+                else:
+                    # The reference honors explicit omission of B and H.
+                    # Candidate also omits configured parts here; keep
+                    # that semantic difference visible rather than normalizing it away.
+                    if side == "reference_raw":
+                        assert "X-Slate-Audit" not in headers, (side, audit)
+                        assert not any("must-be-omitted" in json.dumps(m) for m in transaction.get("messages", [])), (side, audit)
+                    else:
+                        assert "X-Slate-Audit" not in headers, (side, audit)
         if case["id"].startswith("redirect-"):
             assert row.get("status") in {"equal", "difference"}, row
             actual_url = record["actual_raw"]["transactions"][0]["intervention"]["url"]

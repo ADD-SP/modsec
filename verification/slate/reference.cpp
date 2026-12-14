@@ -171,7 +171,16 @@ static std::string process(yajl_val c) {
         yajl_gen_string(txg,(const unsigned char*)"logs",4); yajl_gen_array_open(txg);
         for(const auto &entry: logs) { yajl_gen_map_open(txg); yajl_gen_string(txg,(const unsigned char*)"rule_id",7); yajl_gen_integer(txg,static_cast<long long>(entry.rule_id)); yajl_gen_string(txg,(const unsigned char*)"phase",5); yajl_gen_integer(txg,entry.phase); yajl_gen_string(txg,(const unsigned char*)"disruptive",10); yajl_gen_bool(txg,entry.disruptive); emit(txg,"message",entry.message); yajl_gen_map_close(txg); }
         yajl_gen_array_close(txg); logs.clear();
-        emit(txg,"audit",tx.toJSON(0));
+        // Serialize the requested audit parts through the public audit-log API.
+        // v3.0.17 applies transaction-local ctl:auditLogParts modifiers after
+        // the ruleset mask, in encounter order.
+        int audit_parts = rs.m_auditLog ? rs.m_auditLog->getParts() : 0;
+        for (const auto &modifier : tx.m_auditLogModifier) {
+          audit_parts = modifier.first == 0
+              ? audit_log::AuditLog::addParts(audit_parts, modifier.second)
+              : audit_log::AuditLog::removeParts(audit_parts, modifier.second);
+        }
+        emit(txg,"audit",tx.toJSON(audit_parts));
         yajl_gen_string(txg,(const unsigned char*)"http_response",13); yajl_gen_map_open(txg);
         yajl_gen_string(txg,(const unsigned char*)"status",6); yajl_gen_map_open(txg);
         yajl_gen_string(txg,(const unsigned char*)"available",9); yajl_gen_bool(txg,true);
