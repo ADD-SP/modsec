@@ -54,7 +54,8 @@ impl TransformationRegistry {
     pub fn new() -> Self {
         Self::default()
     }
-    pub(super) fn get(&self, name: &str) -> Option<Arc<dyn Transformation>> {
+    /// Look up a registered transformation by its SecLang name.
+    pub fn get(&self, name: &str) -> Option<Arc<dyn Transformation>> {
         self.transformations.get(name).cloned()
     }
     /// Register a transformation name without the `t:` prefix.
