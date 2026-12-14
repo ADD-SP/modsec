@@ -53,6 +53,55 @@ fn body_processor_default_is_urlencoded_only_and_transaction_local() {
 }
 
 #[test]
+fn multipart_text_fields_are_parsed_in_phase_two_and_exposed_as_args() {
+    let rules = modsec::Engine.load(
+        "SecRuleEngine On\nSecRule ARGS:fruit \"@streq pear\" \"id:209902,phase:2,deny,status:403\"\n",
+    ).unwrap();
+    let headers = [Header {
+        name: b"Content-Type",
+        value: b"multipart/form-data; boundary=\"fruit-boundary\"",
+    }];
+    let body = b"--fruit-boundary\r\nContent-Disposition: form-data; name=\"fruit\"\r\n\r\npear\r\n--fruit-boundary\r\nContent-Disposition: form-data; name=\"color\"\r\n\r\ngreen\r\n--fruit-boundary--\r\n";
+    let mut tx = rules.transaction(
+        Request::new("POST")
+            .with_headers(&headers)
+            .with_request_body(body),
+    );
+    assert_eq!(tx.request_body_processor(), "MULTIPART");
+    tx.process_request_headers().unwrap();
+    assert_eq!(
+        tx.process_request_body().unwrap(),
+        modsec::Outcome::Deny {
+            status: 403,
+            rule_id: 209902
+        }
+    );
+    let fields = tx.request_body_arguments().unwrap();
+    assert_eq!(fields.len(), 2);
+    assert_eq!(fields[0].value.as_bytes(), b"pear");
+    assert!(matches!(
+        fields[0].value,
+        modsec::ArgumentBytes::Borrowed(_)
+    ));
+}
+
+#[test]
+fn multipart_rejects_malformed_quoted_boundary() {
+    let rules = modsec::Engine.load("SecRuleEngine On\n").unwrap();
+    let headers = [Header {
+        name: b"Content-Type",
+        value: b"multipart/form-data; boundary=\"fruit-boundary",
+    }];
+    let mut tx = rules.transaction(
+        Request::new("POST")
+            .with_headers(&headers)
+            .with_request_body(b"--fruit-boundary--\r\n"),
+    );
+    tx.process_request_headers().unwrap();
+    assert!(tx.process_request_body().is_err());
+}
+
+#[test]
 fn json_body_arguments_are_extracted_and_errors_are_observable() {
     let rules = modsec::Engine
         .load("SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq POST\" \"id:209900,phase:1,pass,ctl:requestBodyProcessor=JSON\"\nSecRule ARGS:fruit \"@streq pear\" \"id:209901,phase:2,deny,status:403\"\n")
@@ -154,6 +203,30 @@ fn phase_two_parses_and_exposes_urlencoded_body_per_transaction() {
     no_body.process_request_body().unwrap();
     assert!(no_body.request_body_arguments().is_none());
     assert!(tx.request_body_arguments().is_some());
+}
+
+#[test]
+fn phase_two_urlencoded_arguments_are_visible_to_rules() {
+    let rules = modsec::Engine
+        .load("SecRuleEngine On\nSecRule ARGS:fruit \"@streq pear\" \"id:7210,phase:2,deny,status:403\"\n")
+        .unwrap();
+    let headers = [Header {
+        name: b"Content-Type",
+        value: b"application/x-www-form-urlencoded",
+    }];
+    let mut tx = rules.transaction(
+        Request::new("POST")
+            .with_headers(&headers)
+            .with_request_body(b"fruit=pear"),
+    );
+    tx.process_request_headers().unwrap();
+    assert_eq!(
+        tx.process_request_body().unwrap(),
+        modsec::Outcome::Deny {
+            status: 403,
+            rule_id: 7210
+        }
+    );
 }
 
 #[test]
@@ -277,6 +350,23 @@ fn phase_one_ctl_selects_urlencoded_processor_for_later_phase_two_only() {
     assert_eq!(
         first.request_body_arguments().unwrap()[0].value.as_bytes(),
         b"value"
+    );
+    let argument_rule = modsec::Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@streq POST\" \"id:7120,phase:1,pass,ctl:requestBodyProcessor=URLENCODED\"\n",
+            "SecRule ARGS:fruit \"@streq pear\" \"id:7121,phase:2,deny,status:422\"\n",
+        ))
+        .unwrap();
+    let mut fruit =
+        argument_rule.transaction(Request::new("POST").with_request_body(b"fruit=pear"));
+    fruit.process_request_headers().unwrap();
+    assert_eq!(
+        fruit.process_request_body().unwrap(),
+        modsec::Outcome::Deny {
+            status: 422,
+            rule_id: 7121
+        }
     );
 
     let mut isolated = rules.transaction(Request::new("GET").with_request_body(body));
@@ -700,4 +790,196 @@ fn query_parser_distinguishes_absence_and_empty_and_decodes_bytes() {
     assert_eq!(args[0].value.as_bytes(), b"pear tree");
     assert_eq!(args[1].value.as_bytes(), b"\xff");
     assert_eq!(args[2].value.as_bytes(), b"");
+}
+
+#[test]
+fn sec_arguments_limit_caps_uri_parsing_and_rejects_bad_configuration() {
+    use modsec::{Engine, Request};
+    let rules = Engine
+        .load("SecRuleEngine On\nSecArgumentsLimit 1\n")
+        .unwrap();
+    assert_eq!(rules.arguments_limit(), 1);
+    let mut tx = rules.transaction(Request::with_uri(b"GET", b"/?fruit=pear&color=red"));
+    assert!(tx.process_request_headers().is_ok());
+    assert!(tx.process_request_headers().is_ok());
+    let mut independent = rules.transaction(Request::with_uri(b"GET", b"/?fruit=pear"));
+    assert!(independent.process_request_headers().is_ok());
+    assert!(Engine.load("SecArgumentsLimit nope\n").is_err());
+    assert!(Engine.load("SecArgumentsLimit 0\n").is_ok());
+}
+
+#[test]
+fn parsed_query_cap_and_count_are_visible_to_phase_one_rules() {
+    use modsec::{Engine, Outcome, Request};
+    let rules = Engine
+        .load(
+            "SecRuleEngine On\nSecArgumentsLimit 1\nSecRule ARGS_COUNT \"@eq 1\" \"id:209910,phase:1,deny,status:403\"\nSecRule ARGS:color \"@streq red\" \"id:209911,phase:1,deny,status:404\"\n",
+        )
+        .unwrap();
+    let outcome = rules
+        .transaction(Request::with_uri(b"GET", b"/?fruit=pear&color=red"))
+        .process_request_headers()
+        .unwrap();
+    assert_eq!(
+        outcome,
+        Outcome::Deny {
+            status: 403,
+            rule_id: 209910
+        }
+    );
+}
+
+#[test]
+fn sec_argument_separator_changes_query_splitting_only() {
+    use modsec::{Engine, Request};
+    let rules = Engine
+        .load("SecRuleEngine On\nSecArgumentSeparator :\n")
+        .unwrap();
+    assert_eq!(rules.argument_separator(), b':');
+    let mut tx = rules.transaction(Request::with_uri(b"GET", b"/?fruit=pear:color=red"));
+    assert!(tx.process_request_headers().is_ok());
+    let args = modsec::parse_query_with_separator(
+        b"/?fruit=pear:color=red",
+        modsec::FormLimits {
+            max_bytes: 100,
+            max_fields: 2,
+        },
+        b':',
+    )
+    .unwrap()
+    .unwrap();
+    assert_eq!(args.len(), 2);
+    assert_eq!(args[0].name.as_bytes(), b"fruit");
+    assert_eq!(args[1].name.as_bytes(), b"color");
+    assert!(Engine.load("SecArgumentSeparator ::\n").is_err());
+}
+
+#[test]
+fn configured_separator_changes_phase_one_argument_visibility() {
+    use modsec::{Engine, Outcome, Request};
+    let rules = Engine
+        .load(
+            "SecRuleEngine On\nSecArgumentSeparator :\nSecRule ARGS_COUNT \"@eq 2\" \"id:209912,phase:1,deny,status:403\"\nSecRule ARGS:color \"@streq red\" \"id:209913,phase:1,deny,status:404\"\n",
+        )
+        .unwrap();
+    let outcome = rules
+        .transaction(Request::with_uri(b"GET", b"/?fruit=pear:color=red"))
+        .process_request_headers()
+        .unwrap();
+    assert_eq!(
+        outcome,
+        Outcome::Deny {
+            status: 403,
+            rule_id: 209912
+        }
+    );
+}
+
+#[test]
+fn configured_separator_exposes_parsed_query_values_to_phase_rules() {
+    use modsec::{Engine, Outcome, Request};
+    let rules = Engine
+        .load(
+            "SecRuleEngine On\nSecArgumentSeparator :\nSecRule ARGS:color \"@streq red\" \"id:209914,phase:1,deny,status:405\"\n",
+        )
+        .unwrap();
+    let outcome = rules
+        .transaction(Request::with_uri(b"GET", b"/?fruit=pear:color=red"))
+        .process_request_headers()
+        .unwrap();
+    assert_eq!(
+        outcome,
+        Outcome::Deny {
+            status: 405,
+            rule_id: 209914
+        }
+    );
+}
+
+#[test]
+fn argument_policy_changes_phase_rule_visibility_at_boundaries() {
+    use modsec::{Engine, Outcome, Request};
+
+    let check = |config: &str, op: &str, uri: &[u8], args: Option<&[Argument<'_>]>| {
+        let rules = Engine
+            .load(&format!(
+                "SecRuleEngine On\n{config}SecRule ARGS_COUNT \"{op}\" \"id:209920,phase:1,deny,status:409\"\n"
+            ))
+            .unwrap();
+        let request = Request::with_uri(b"GET", uri);
+        let request = args.map_or(request, |args| request.with_arguments(args));
+        rules
+            .transaction(request)
+            .process_request_headers()
+            .unwrap()
+    };
+    let deny = Outcome::Deny {
+        status: 409,
+        rule_id: 209920,
+    };
+
+    // Count is a public phase-rule result: the cap retains one of two query
+    // fields, includes an exact-boundary field, and permits no fields at zero.
+    assert_eq!(
+        check(
+            "SecArgumentsLimit 1\n",
+            "@eq 1",
+            b"/?fruit=pear&color=red",
+            None
+        ),
+        deny
+    );
+    assert_eq!(
+        check(
+            "SecArgumentsLimit 1\n",
+            "@eq 2",
+            b"/?fruit=pear&color=red",
+            None
+        ),
+        Outcome::Continue
+    );
+    assert_eq!(
+        check("SecArgumentsLimit 1\n", "@eq 1", b"/?fruit=pear", None),
+        deny
+    );
+    assert_eq!(
+        check("SecArgumentsLimit 0\n", "@eq 0", b"/?fruit=pear", None),
+        deny
+    );
+    assert_eq!(
+        check(
+            "SecArgumentsLimit 2\n",
+            "@eq 2",
+            b"/?fruit=pear&fruit=plum",
+            None
+        ),
+        deny
+    );
+
+    // Default '&' remains effective without a directive; configured ':' changes
+    // the number of arguments observed in phase rules.
+    assert_eq!(
+        check("", "@eq 2", b"/?fruit=pear:color=red", None),
+        Outcome::Continue
+    );
+    assert_eq!(
+        check(
+            "SecArgumentSeparator :\n",
+            "@eq 2",
+            b"/?fruit=pear:color=red",
+            None
+        ),
+        deny
+    );
+
+    // Explicit host argument source takes precedence over auto-parsing the URI.
+    let host_args = [Argument {
+        name: b"fruit",
+        value: b"plum",
+    }];
+    assert_eq!(
+        check("", "@eq 2", b"/?fruit=pear", Some(&host_args)),
+        Outcome::Continue
+    );
+    assert_eq!(check("", "@eq 1", b"/?fruit=pear", Some(&host_args)), deny);
 }

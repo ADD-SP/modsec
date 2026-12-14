@@ -1,0 +1,282 @@
+use modsec::{Engine, Outcome, Request};
+
+#[test]
+fn terminal_actions_run_only_when_all_chain_members_match() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@streq POST\" \"id:7001,phase:1,deny,status:451,chain\"\n",
+            "SecRule TX:READY \"@streq yes\" \"msg:chain\"\n"
+        ))
+        .unwrap();
+
+    let mut full = rules.transaction(Request::new("POST"));
+    full.tx_set("READY", b"yes").unwrap();
+    assert_eq!(
+        full.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 451,
+            rule_id: 7001
+        }
+    );
+    assert_eq!(full.messages().len(), 1);
+    assert_eq!(full.messages()[0].message, None);
+
+    let mut starter_only = rules.transaction(Request::new("POST"));
+    assert_eq!(
+        starter_only.process_request_headers().unwrap(),
+        Outcome::Continue
+    );
+    let mut neither = rules.transaction(Request::new("GET"));
+    neither.tx_set("READY", b"yes").unwrap();
+    assert_eq!(
+        neither.process_request_headers().unwrap(),
+        Outcome::Continue
+    );
+}
+
+#[test]
+fn starter_disruption_and_metadata_are_conditional_on_complete_chain() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:7010,phase:1,deny,status:454,log,msg:'starter msg',logdata:'starter data',chain\"\n",
+        "SecRule TX:READY \"@streq yes\" \"setvar:TX.done=1,log,msg:'terminal msg'\"\n"
+    )).unwrap();
+    let mut incomplete = rules.transaction(Request::new("POST"));
+    assert_eq!(
+        incomplete.process_request_headers().unwrap(),
+        Outcome::Continue
+    );
+    assert!(incomplete.messages().is_empty());
+    let mut complete = rules.transaction(Request::new("POST"));
+    complete.tx_set("READY", b"yes").unwrap();
+    assert_eq!(
+        complete.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 454,
+            rule_id: 7010
+        }
+    );
+    assert_eq!(
+        complete.messages()[0].message.as_deref(),
+        Some("starter msg")
+    );
+    assert_eq!(
+        complete.messages()[0].logdata.as_deref(),
+        Some("starter data")
+    );
+}
+
+#[test]
+fn grouped_conditions_capture_only_on_complete_match() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@rx ^(POST)$\" \"id:7090,phase:1,capture,chain\"\n",
+            "SecRule TX:READY \"@streq yes\" \"setvar:TX.done=%{TX.1}\"\n",
+            "SecRule TX:done \"@streq POST\" \"id:7091,phase:1,deny,status:459\"\n",
+        ))
+        .unwrap();
+
+    let mut failed_group = rules.transaction(Request::new("POST"));
+    assert_eq!(
+        failed_group.process_request_headers().unwrap(),
+        Outcome::Continue
+    );
+    assert_eq!(failed_group.tx_get("0").unwrap(), None);
+    assert_eq!(failed_group.tx_get("done").unwrap(), None);
+
+    let mut complete_group = rules.transaction(Request::new("POST"));
+    complete_group.tx_set("READY", b"yes").unwrap();
+    assert_eq!(
+        complete_group.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 459,
+            rule_id: 7091
+        }
+    );
+    assert_eq!(
+        complete_group.tx_get("0").unwrap(),
+        Some(b"POST".as_slice())
+    );
+    assert_eq!(
+        complete_group.tx_get("done").unwrap(),
+        Some(b"POST".as_slice())
+    );
+}
+
+#[test]
+fn disruptive_actions_on_chain_children_are_rejected() {
+    for action in ["deny", "pass", "block"] {
+        let source = format!(
+            "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq POST\" \"id:7011,phase:1,pass,chain\"\nSecRule TX:X \"@streq y\" \"{action}\"\n"
+        );
+        assert!(Engine.load(&source).is_err(), "accepted child {action}");
+    }
+}
+
+#[test]
+fn interrupted_or_unterminated_chains_are_rejected() {
+    for source in [
+        "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq POST\"\nSecAction \"id:7002,phase:1,pass\"\n",
+        "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq POST\"\n",
+    ] {
+        assert!(Engine.load(source).is_err());
+    }
+}
+
+#[test]
+fn terminal_chain_actions_keep_ordered_setvar_and_skip_behavior() {
+    // v3.0.17 rejects a continuation without an explicit chain starter.
+    let invalid = concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_METHOD \"@streq POST\"\n",
+        "SecRule TX:READY \"@streq yes\" \"id:7003,phase:1,pass,setvar:TX.done=1,skip:1\"\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:7004,phase:1,deny,status:452\"\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:7005,phase:1,deny,status:453\"\n"
+    );
+    assert!(Engine.load(invalid).is_err());
+
+    // Explicit, identified chain starter has the same terminal skip effect.
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@streq POST\" \"id:7002,phase:1,pass,chain\"\n",
+            "SecRule TX:READY \"@streq yes\" \"id:7003,phase:1,setvar:TX.done=1,skip:1\"\n",
+            "SecRule REQUEST_METHOD \"@streq POST\" \"id:7004,phase:1,deny,status:452\"\n",
+            "SecRule REQUEST_METHOD \"@streq POST\" \"id:7005,phase:1,deny,status:453\"\n"
+        ))
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("POST"));
+    tx.tx_set("READY", b"yes").unwrap();
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 453,
+            rule_id: 7005
+        }
+    );
+    assert_eq!(tx.tx_get("done").unwrap(), Some(b"1".as_slice()));
+}
+
+#[test]
+fn chain_continuation_cannot_cross_a_directive() {
+    let source = concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:7006,phase:1,pass,chain\"\n",
+        "SecAction \"id:7007,phase:1,pass\"\n",
+        "SecRule TX:READY \"@streq yes\" \"id:7008,phase:1,deny\"\n"
+    );
+    assert!(Engine.load(source).is_err());
+}
+
+#[test]
+fn target_update_between_chain_members_does_not_break_chain() {
+    // Native v3.0.17 accepts a target-update directive between explicit
+    // chain members. It configures the starter; it is not an executable rule
+    // that should be grouped into or terminate the chain.
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@streq POST\" \"id:7010,phase:1,pass,chain\"\n",
+            "SecRuleUpdateTargetById 7010 \"ARGS:extra\"\n",
+            "SecRule TX:READY \"@streq yes\" \"setvar:TX.chain=matched\"\n"
+        ))
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("POST"));
+    tx.tx_set("READY", b"yes").unwrap();
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.tx_get("chain").unwrap(), Some(b"matched".as_slice()));
+}
+
+#[test]
+fn starter_setvar_precedes_terminal_setvar_only_after_full_match() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:7012,phase:1,pass,setvar:TX.order=starter,chain\"\n",
+        "SecRule TX:READY \"@streq yes\" \"setvar:TX.order=%{TX.order}-terminal\"\n"
+    )).unwrap();
+
+    let mut partial = rules.transaction(Request::new("POST"));
+    assert_eq!(
+        partial.process_request_headers().unwrap(),
+        Outcome::Continue
+    );
+    assert_eq!(partial.tx_get("order").unwrap(), None);
+
+    let mut complete = rules.transaction(Request::new("POST"));
+    complete.tx_set("READY", b"yes").unwrap();
+    assert_eq!(
+        complete.process_request_headers().unwrap(),
+        Outcome::Continue
+    );
+    assert_eq!(
+        complete.tx_get("order").unwrap(),
+        Some(b"starter-terminal".as_slice())
+    );
+}
+
+#[test]
+fn multiple_chain_members_keep_starter_identity_and_ordered_actions() {
+    // ModSecurity only permits disruptive actions on the chain starter.
+    let invalid = concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:7013,phase:1,pass,chain\"\n",
+        "SecRule TX:MIDDLE \"@streq yes\" \"setvar:TX.order=%{TX.order}-middle,chain\"\n",
+        "SecRule TX:READY \"@streq yes\" \"setvar:TX.order=%{TX.order}-terminal,deny,status:455\"\n"
+    );
+    assert!(Engine.load(invalid).is_err());
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:7013,phase:1,pass,setvar:TX.order=starter,chain\"\n",
+        "SecRule TX:MIDDLE \"@streq yes\" \"setvar:TX.order=%{TX.order}-middle,chain\"\n",
+        "SecRule TX:READY \"@streq yes\" \"setvar:TX.order=%{TX.order}-terminal\"\n"
+    )).unwrap();
+
+    let mut partial = rules.transaction(Request::new("POST"));
+    partial.tx_set("MIDDLE", b"yes").unwrap();
+    assert_eq!(
+        partial.process_request_headers().unwrap(),
+        Outcome::Continue
+    );
+    assert_eq!(partial.tx_get("order").unwrap(), None);
+
+    let mut complete = rules.transaction(Request::new("POST"));
+    complete.tx_set("MIDDLE", b"yes").unwrap();
+    complete.tx_set("READY", b"yes").unwrap();
+    assert_eq!(
+        complete.process_request_headers().unwrap(),
+        Outcome::Continue
+    );
+    assert_eq!(
+        complete.tx_get("order").unwrap(),
+        Some(b"starter-middle-terminal".as_slice())
+    );
+}
+
+#[test]
+fn actionless_final_continuation_terminates_explicit_chain() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@streq POST\" \"id:7020,phase:1,deny,status:456,chain\"\n",
+            "SecRule TX:READY \"@streq yes\"\n"
+        ))
+        .unwrap();
+
+    let mut matching = rules.transaction(Request::new("POST"));
+    matching.tx_set("READY", b"yes").unwrap();
+    assert_eq!(
+        matching.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 456,
+            rule_id: 7020
+        }
+    );
+
+    let mut nonmatching = rules.transaction(Request::new("POST"));
+    assert_eq!(
+        nonmatching.process_request_headers().unwrap(),
+        Outcome::Continue
+    );
+}
