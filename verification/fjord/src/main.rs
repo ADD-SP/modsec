@@ -364,6 +364,9 @@ fn generation(seed: u64, mode: &str, i: u64) -> (String, String, String) {
             0 => recursive_parent(i.wrapping_add(r.next()), id),
             1 => grammar::derive_rule(i.wrapping_add(r.next()), id),
             2 => grammar::derive(i.wrapping_add(r.next()), id).render(),
+            3 => grammar::derive_composed(i.wrapping_add(r.next()), id, (i % 4) as usize)
+                .map(|node| node.emitted)
+                .unwrap_or_else(|| grammar::derive_rule(i, id)),
             _ => {
                 // Rotate through the exact extracted source inventory instead
                 // of randomly sampling it, so long runs and shards have
@@ -781,6 +784,29 @@ mod tests {
         assert!(cases.iter().any(|s| s.contains("ARGS|!ARGS:password")));
         let unique = cases.iter().collect::<std::collections::HashSet<_>>().len();
         assert!(unique > 500, "grammar output variants={unique}");
+    }
+
+    #[test]
+    fn composed_derivation_trace_names_emitted_official_alternatives_and_bounds_depth() {
+        let shallow = grammar::derive_composed(18, 930001, 0).expect("reachable witness closure");
+        let deep = grammar::derive_composed(18, 930001, 4).expect("reachable witness closure");
+        assert!(shallow.children.is_empty());
+        assert!(!deep.children.is_empty());
+        fn check(node: &grammar::DerivationNode) {
+            assert!(
+                grammar::classify_alternative(node.alternative)
+                    == Some(grammar::AlternativeClass::ConcreteWitness)
+            );
+            assert_eq!(
+                grammar::source_alternative(node.alternative).map(|x| x.0),
+                Some(node.production)
+            );
+            assert!(!node.emitted.is_empty());
+            for child in &node.children {
+                check(child);
+            }
+        }
+        check(&deep);
     }
 
     #[test]

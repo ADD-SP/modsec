@@ -8,13 +8,15 @@ cd "$root/reference"
 pkg-config --atleast-version=3.0.17 modsecurity
 g++ -std=c++17 -Wall -Wextra -Werror load_batch.cc -o load_batch $(pkg-config --cflags --libs modsecurity)
 g++ -std=c++17 -Wall -Wextra -Werror transaction_smoke.cc -o transaction_smoke $(pkg-config --cflags --libs modsecurity)
-for mode in grammar combination; do
-    "$root/target/debug/fjord-generator" --seed 795318 --count 64 --mode "$mode" \
-      | python3 check_generated.py > "/tmp/fjord-${mode}-load.tsv"
-    if grep -q '^REJECT' "/tmp/fjord-${mode}-load.tsv"; then
-        echo "$mode sample rejected by v3.0.17 loader" >&2
-        exit 1
-    fi
+for seed in 795318 22 987654321; do
+  for mode in grammar combination; do
+      "$root/target/debug/fjord-generator" --seed "$seed" --count 128 --mode "$mode" \
+        | python3 check_generated.py > "/tmp/fjord-${mode}-${seed}-load.tsv"
+      if grep -q '^REJECT' "/tmp/fjord-${mode}-${seed}-load.tsv"; then
+          echo "$mode sample rejected by v3.0.17 loader (seed $seed)" >&2
+          exit 1
+      fi
+  done
 done
 # Foundation intentionally includes one invalid-phase rejection witness per
 # nine-case cycle, alongside executable functional fixtures.

@@ -194,6 +194,70 @@ pub fn derive_source_alternative(ordinal: usize, id: u64) -> Option<String> {
     derive_alternative(ordinal, id)
 }
 
+/// A bounded derivation whose nodes identify the pinned Bison production and
+/// local alternative that contributed to emitted syntax.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct DerivationNode {
+    pub production: &'static str,
+    pub alternative: usize,
+    pub emitted: String,
+    pub children: Vec<DerivationNode>,
+}
+
+/// Compose a rule from actual alternatives in the reachable dependency
+/// closure. The depth limit is structural and the trace records only nodes
+/// which contributed emitted input (not inventory rotations).
+pub fn derive_composed(index: u64, id: u64, max_depth: usize) -> Option<DerivationNode> {
+    let total = official::SOURCE_ALTERNATIVES.len();
+    let alternatives = (0..total)
+        .filter(|&n| {
+            matches!(
+                source_alternative(n),
+                Some(("var" | "op_before_init" | "act", _))
+            ) && classify_alternative(n) == Some(AlternativeClass::ConcreteWitness)
+        })
+        .collect::<Vec<_>>();
+    if alternatives.is_empty() {
+        return None;
+    }
+    fn build(
+        index: u64,
+        id: u64,
+        depth: usize,
+        cap: usize,
+        choices: &[usize],
+    ) -> Option<DerivationNode> {
+        let ordinal = choices[(index as usize) % choices.len()];
+        let (production, _) = source_alternative(ordinal)?;
+        let emitted = derive_source_alternative(ordinal, id)?;
+        let children = if depth < cap && index.is_multiple_of(3) {
+            vec![build(
+                index.wrapping_mul(7).wrapping_add(1),
+                id.wrapping_add(1),
+                depth + 1,
+                cap,
+                choices,
+            )?]
+        } else {
+            Vec::new()
+        };
+        let emitted = if children.is_empty() {
+            emitted
+        } else {
+            // Compose independent SecRule productions as a document sequence;
+            // both generated children have unique IDs and valid standalone lines.
+            format!("{}\n{}", emitted, children[0].emitted)
+        };
+        Some(DerivationNode {
+            production,
+            alternative: ordinal,
+            emitted,
+            children,
+        })
+    }
+    build(index, id, 0, max_depth.min(4), &alternatives)
+}
+
 /// Stable production-family reachability for emitted grammar cases. Each axis
 /// changes a syntax/structure family, never merely the rule identifier.
 #[cfg(test)]
