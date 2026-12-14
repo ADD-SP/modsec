@@ -3,7 +3,7 @@ use modsec::{Engine, Outcome, Request};
 
 #[test]
 fn gap_0001_second_exact_case_loads_and_records_message() {
-    let source = "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq POST\" \"id:31,phase:1,deny,status:431,log,msg:'paired'\"";
+    let source = "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq POST\" \"id:31,phase:1,deny,status:431,log,msg:'paired'\"\n";
     let rules = Engine.load(source).unwrap();
 
     let mut post = rules.transaction(Request::new("POST"));
