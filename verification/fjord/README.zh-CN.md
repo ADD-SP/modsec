@@ -55,6 +55,6 @@ g++ -std=c++17 -Wall -Wextra -Werror reference/transaction_smoke.cc \
 /tmp/fjord-tx-smoke
 ```
 
-该测试加载合成 URI 规则，调用公开连接、URI、请求头和请求体阶段；规则写入并读取 `TX:fjord` 后，断言公开宿主干预为 disruptive 且状态码为 418。这只是针对本机未修改 3.0.17 API 的有限作者自测，不代表与 Rust 引擎兼容。当前 Rust 测试共 34 项；`cargo llvm-cov --locked --all-targets --summary-only` 测得行覆盖率 92.75%（区域覆盖率 94.36%）。无效 CLI 参数和部分错误分支仍未覆盖。文法备选项清单完整用于计数，但产生式派生仍是代表性子集，而非穷举。
+该测试加载合成 URI 规则，调用公开连接、URI、请求头和请求体阶段；规则写入并读取 `TX:fjord` 后，断言公开宿主干预为 disruptive 且状态码为 418。这只是针对本机未修改 3.0.17 API 的有限作者自测，不代表与 Rust 引擎兼容。当前 Rust 测试共 35 项；`cargo llvm-cov --locked --all-targets --summary-only` 测得行覆盖率 93.04%（区域覆盖率 94.63%）。无效 CLI 参数和部分错误分支仍未覆盖。文法备选项清单完整用于计数，但产生式派生仍是代表性子集，而非穷举。
 
 运行 `bash reference/self_test.sh` 可执行两类作者侧参考检查：脚本构建生成器和临时 C++ 二进制，用公开加载器检查各 64 个 grammar、combination 用例均被接受，并确认 foundation 和 mutation 样本均同时包含接受和拒绝结果，最后检查 TX 到宿主干预的事务效果。它们是有限的作者侧探测，不计为差分用例。需要本机安装未修改的 ModSecurity 3.0.17，不发送网络流量。
