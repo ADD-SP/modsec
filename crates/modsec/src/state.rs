@@ -11,6 +11,57 @@ pub struct TransactionState {
     values: BTreeMap<String, String>,
 }
 
+/// A parsed reference to a transaction variable. `&TX:key` requests the
+/// variable's cardinality, while `TX:key` requests its byte-compatible value.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct TxReference<'a> {
+    name: &'a str,
+    count: bool,
+}
+
+impl<'a> TxReference<'a> {
+    /// Parse `TX:key` or `&TX:key`; collection and key matching are
+    /// case-insensitive, while the original key spelling is retained.
+    pub fn parse(reference: &'a str) -> Result<Self, StateError> {
+        let (reference, count) = reference
+            .strip_prefix('&')
+            .map_or((reference, false), |s| (s, true));
+        let Some(name) = reference
+            .get(..3)
+            .filter(|prefix| prefix.eq_ignore_ascii_case("TX:"))
+            .map(|_| &reference[3..])
+        else {
+            return Err(StateError::InvalidName(reference.to_owned()));
+        };
+        normalize_name(name)?;
+        Ok(Self { name, count })
+    }
+
+    /// Whether the source reference used the count operator (`&`).
+    pub const fn is_count(&self) -> bool {
+        self.count
+    }
+}
+
+/// Result of resolving a TX reference. `Present("")` differs from missing;
+/// count references expose 0 or 1 for these scalar TX variables.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct TxLookup<'a> {
+    /// Key spelling from the reference.
+    pub name: String,
+    /// Resolved scalar value; an empty string is still present.
+    pub value: TxValue<'a>,
+    /// Scalar collection cardinality (0 when missing, otherwise 1).
+    pub count: usize,
+}
+
+/// Presence-aware value from a TX lookup.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum TxValue<'a> {
+    Missing,
+    Present(&'a str),
+}
+
 /// Failures in supported TX reference or action syntax.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum StateError {
@@ -33,6 +84,20 @@ impl std::fmt::Display for StateError {
 impl std::error::Error for StateError {}
 
 impl TransactionState {
+    /// Resolve a parsed TX key or count reference without conflating missing
+    /// variables with assigned empty values.
+    pub fn lookup<'a>(&'a self, reference: TxReference<'_>) -> Result<TxLookup<'a>, StateError> {
+        let value = match self.get(reference.name)? {
+            Some(value) => TxValue::Present(value),
+            None => TxValue::Missing,
+        };
+        let count = usize::from(matches!(value, TxValue::Present(_)));
+        Ok(TxLookup {
+            name: reference.name.to_owned(),
+            value,
+            count,
+        })
+    }
     /// Read a TX value by its case-insensitive name.
     pub fn get(&self, name: &str) -> Result<Option<&str>, StateError> {
         let key = normalize_name(name)?;
@@ -139,6 +204,46 @@ fn normalize_name(name: &str) -> Result<String, StateError> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn typed_lookup_distinguishes_missing_empty_and_present_and_retains_name() {
+        let mut state = TransactionState::default();
+        let missing = TxReference::parse("&TX:Missing").unwrap();
+        assert!(missing.is_count());
+        let result = state.lookup(missing).unwrap();
+        assert_eq!(result.name, "Missing");
+        assert_eq!(result.value, TxValue::Missing);
+        assert_eq!(result.count, 0);
+
+        state.set("tx.Empty", "").unwrap();
+        let empty = state
+            .lookup(TxReference::parse("TX:Empty").unwrap())
+            .unwrap();
+        assert_eq!(empty.value, TxValue::Present(""));
+        assert_eq!(empty.count, 1);
+        let pre_set = state
+            .lookup(TxReference::parse("&tX:eMpTy").unwrap())
+            .unwrap();
+        assert_eq!(pre_set.value, TxValue::Present(""));
+        assert_eq!(pre_set.count, 1);
+        assert_eq!(pre_set.name, "eMpTy");
+    }
+
+    #[test]
+    fn lookup_observes_assignment_order_and_macro_assignment() {
+        let mut state = TransactionState::default();
+        let reference = TxReference::parse("TX:blocking_paranoia_level").unwrap();
+        assert_eq!(state.lookup(reference).unwrap().value, TxValue::Missing);
+        state.set("TX.blocking_paranoia_level", "1").unwrap();
+        state
+            .apply_setvar("setvar:TX.detection_paranoia_level=%{TX.blocking_paranoia_level}")
+            .unwrap();
+        assert_eq!(
+            state.lookup(reference).unwrap().value,
+            TxValue::Present("1")
+        );
+        assert_eq!(state.get("detection_paranoia_level").unwrap(), Some("1"));
+    }
 
     #[test]
     fn assignment_macro_and_removal_are_transaction_local() {
