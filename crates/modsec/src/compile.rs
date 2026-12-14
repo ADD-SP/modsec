@@ -579,6 +579,7 @@ pub(super) fn compile(
                             MethodOperator::String(StringOperator::Streq)
                                 | MethodOperator::UnconditionalMatch
                                 | MethodOperator::Phrase(_)
+                                | MethodOperator::Regex { .. }
                         ) {
                             return Err(LoadError::new(
                                 line,
