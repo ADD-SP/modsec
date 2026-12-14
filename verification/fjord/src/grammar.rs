@@ -506,6 +506,7 @@ fn operator_witness(source: &str) -> Option<&'static str> {
 fn action_witness(source: &str) -> Option<&'static str> {
     let token = source.split_whitespace().next()?;
     Some(match token {
+        "ACTION_ACCURACY" => "pass,accuracy:0",
         "ACTION_DENY" | "ACTION_BLOCK" => "deny,status:403,log",
         "ACTION_REDIRECT" => "redirect:/fjord,log",
         "ACTION_STATUS" => "pass,status:403,log",
@@ -514,7 +515,58 @@ fn action_witness(source: &str) -> Option<&'static str> {
         "ACTION_CHAIN" => "pass,log",
         "ACTION_LOG" | "ACTION_AUDIT_LOG" => "pass,log",
         "ACTION_PASS" | "ACTION_ALLOW" | "ACTION_SKIP" | "ACTION_SKIP_AFTER" => "pass,log",
-        "ACTION_ID" | "ACTION_PHASE" | "ACTION_MSG" | "ACTION_TAG" => "pass,log",
+        "ACTION_PHASE" => "pass,phase:1,log",
+        "ACTION_MSG" => "pass,msg:'fjord source witness',log",
+        "ACTION_TAG" => "pass,tag:fjord,log",
+        "ACTION_ID" => "pass,id:930001,log",
+        "ACTION_MATURITY" => "pass,maturity:1",
+        "ACTION_REV" => "pass,rev:1",
+        "ACTION_SEVERITY" => "pass,severity:2",
+        "ACTION_MULTI_MATCH" => "pass,multiMatch",
+        "ACTION_NO_LOG" => "nolog,pass",
+        "ACTION_NO_AUDIT_LOG" => "pass,noauditlog",
+        "ACTION_CTL_RULE_ENGINE" => "pass,ctl:ruleEngine=On",
+        "ACTION_CTL_REQUEST_BODY_ACCESS" => "pass,ctl:requestBodyAccess=On",
+        "ACTION_CTL_BDY_JSON" => "pass,ctl:requestBodyProcessor=JSON",
+        "ACTION_CTL_BDY_XML" => "pass,ctl:requestBodyProcessor=XML",
+        "ACTION_CTL_BDY_URLENCODED" => "pass,ctl:requestBodyProcessor=URLENCODED",
+        "ACTION_CTL_FORCE_REQ_BODY_VAR" => "pass,ctl:forceRequestBodyVariable=On",
+        "ACTION_CTL_PARSE_XML_INTO_ARGS" => "pass,ctl:parseXmlIntoArgs=On",
+        "ACTION_INITCOL" => "pass,initcol:ip=%{REMOTE_ADDR}",
+        "ACTION_EXPIRE_VAR" => "pass,expirevar:tx.fjord=1",
+        "ACTION_SETENV" => "pass,setenv:FJORD=1",
+        "ACTION_PROXY" | "ACTION_EXEC" => return None,
+        "ACTION_TRANSFORMATION_BASE_64_DECODE" => "pass,t:base64Decode",
+        "ACTION_TRANSFORMATION_BASE_64_DECODE_EXT" => "pass,t:base64DecodeExt",
+        "ACTION_TRANSFORMATION_BASE_64_ENCODE" => "pass,t:base64Encode",
+        "ACTION_TRANSFORMATION_CMD_LINE" => "pass,t:cmdLine",
+        "ACTION_TRANSFORMATION_COMPRESS_WHITESPACE" => "pass,t:compressWhitespace",
+        "ACTION_TRANSFORMATION_CSS_DECODE" => "pass,t:cssDecode",
+        "ACTION_TRANSFORMATION_ESCAPE_SEQ_DECODE" => "pass,t:escapeSeqDecode",
+        "ACTION_TRANSFORMATION_HEX_DECODE" => "pass,t:hexDecode",
+        "ACTION_TRANSFORMATION_HEX_ENCODE" => "pass,t:hexEncode",
+        "ACTION_TRANSFORMATION_HTML_ENTITY_DECODE" => "pass,t:htmlEntityDecode",
+        "ACTION_TRANSFORMATION_JS_DECODE" => "pass,t:jsDecode",
+        "ACTION_TRANSFORMATION_LENGTH" => "pass,t:length",
+        "ACTION_TRANSFORMATION_LOWERCASE" => "pass,t:lowercase",
+        "ACTION_TRANSFORMATION_MD5" => "pass,t:md5",
+        "ACTION_TRANSFORMATION_NONE" => "pass,t:none",
+        "ACTION_TRANSFORMATION_NORMALISE_PATH" => "pass,t:normalisePath",
+        "ACTION_TRANSFORMATION_NORMALISE_PATH_WIN" => "pass,t:normalisePathWin",
+        "ACTION_TRANSFORMATION_REMOVE_COMMENTS" => "pass,t:removeComments",
+        "ACTION_TRANSFORMATION_REMOVE_NULLS" => "pass,t:removeNulls",
+        "ACTION_TRANSFORMATION_REMOVE_WHITESPACE" => "pass,t:removeWhitespace",
+        "ACTION_TRANSFORMATION_REPLACE_NULLS" => "pass,t:replaceNulls",
+        "ACTION_TRANSFORMATION_SHA1" => "pass,t:sha1",
+        "ACTION_TRANSFORMATION_SQL_HEX_DECODE" => "pass,t:sqlHexDecode",
+        "ACTION_TRANSFORMATION_TRIM" => "pass,t:trim",
+        "ACTION_TRANSFORMATION_TRIM_LEFT" => "pass,t:trimLeft",
+        "ACTION_TRANSFORMATION_TRIM_RIGHT" => "pass,t:trimRight",
+        "ACTION_TRANSFORMATION_UPPERCASE" => "pass,t:upperCase",
+        "ACTION_TRANSFORMATION_URL_DECODE" => "pass,t:urlDecode",
+        "ACTION_TRANSFORMATION_URL_DECODE_UNI" => "pass,t:urlDecodeUni",
+        "ACTION_TRANSFORMATION_URL_ENCODE" => "pass,t:urlEncode",
+        "ACTION_TRANSFORMATION_UTF8_TO_UNICODE" => "pass,t:utf8toUnicode",
         _ => return None,
     })
 }
@@ -866,6 +918,51 @@ mod tests {
                 assert!(alternatives.iter().any(|case| case.contains("!tx.fjord")));
             }
         }
+    }
+
+    #[test]
+    fn action_terminal_witnesses_preserve_transformations_and_exclude_unsupported_actions() {
+        for (terminal, expected) in [
+            ("ACTION_TRANSFORMATION_LOWERCASE", "t:lowercase"),
+            ("ACTION_TRANSFORMATION_NORMALISE_PATH", "t:normalisePath"),
+            ("ACTION_TRANSFORMATION_URL_DECODE_UNI", "t:urlDecodeUni"),
+            ("ACTION_ID", "id:930001"),
+        ] {
+            let ordinal = official::SOURCE_ALTERNATIVES
+                .iter()
+                .position(|(production, rhs)| *production == "act" && rhs.starts_with(terminal))
+                .unwrap_or_else(|| panic!("missing official source terminal {terminal}"));
+            let rendered = derive_source_alternative(ordinal, 42).expect("concrete action");
+            assert!(rendered.contains(expected), "{terminal}: {rendered}");
+        }
+        let exec = official::SOURCE_ALTERNATIVES
+            .iter()
+            .position(|(production, rhs)| *production == "act" && rhs.starts_with("ACTION_EXEC"))
+            .expect("official exec action exists");
+        assert_eq!(
+            classify_alternative(exec),
+            Some(AlternativeClass::Unsupported)
+        );
+        assert!(derive_source_alternative(exec, 42).is_none());
+        for terminal in ["ACTION_APPEND", "ACTION_PREPEND"] {
+            let ordinal = official::SOURCE_ALTERNATIVES
+                .iter()
+                .position(|(production, rhs)| *production == "act" && rhs.starts_with(terminal))
+                .expect("official unsupported action exists");
+            assert_eq!(
+                classify_alternative(ordinal),
+                Some(AlternativeClass::Unsupported)
+            );
+            assert!(derive_source_alternative(ordinal, 42).is_none());
+        }
+        let version_action = official::SOURCE_ALTERNATIVES
+            .iter()
+            .position(|(production, rhs)| *production == "act" && rhs.starts_with("ACTION_VER"))
+            .expect("official version action exists");
+        assert_eq!(
+            classify_alternative(version_action),
+            Some(AlternativeClass::Unsupported)
+        );
     }
 
     #[test]
