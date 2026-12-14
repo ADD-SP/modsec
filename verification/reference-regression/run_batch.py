@@ -50,11 +50,20 @@ def main():
                 totals["observed"] += 1
             else:
                 message = result.stderr.strip()
-                unsupported = message.startswith("unsupported ") or "not found" in message
+                unsupported = message.startswith("unsupported ") or "native reference runner not found" in message
                 item = {"source": source, "status": "unhandled" if unsupported else "failure",
                         "raw_case": record, "reason": message}
                 if not unsupported:
-                    item["category"] = failure_category(message)
+                    category = failure_category(message)
+                    if category == "reference_load_rejection":
+                        # The fixture label is retained as provenance, not treated
+                        # as proof that the reference rejected for that reason.
+                        expected = record.get("expected", {}) if isinstance(record, dict) else {}
+                        item["category"] = ("reference_parser_error_expected" if
+                                             isinstance(expected, dict) and expected.get("parser_error")
+                                             else "reference_load_rejection_reason_observed")
+                    else:
+                        item["category"] = category
                 totals["unhandled" if unsupported else "failures"] += 1
             print(json.dumps(item, sort_keys=True))
     print(json.dumps({"summary": totals}, sort_keys=True))

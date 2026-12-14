@@ -59,7 +59,11 @@ int main() try {
     engine.setServerLogCb(log_message, modsecurity::RuleMessageLogProperty);
     modsecurity::RulesSet rules; int load_result=rules.loadFromUri(path.c_str());
     std::remove(path.c_str());
-    if(load_result<0) throw std::runtime_error("reference rejected fixture rules");
+    if(load_result<0) {
+        // RulesSet exposes the parser's actual diagnostic through its public API.
+        // Keep it separate from transaction observations and preserve it verbatim.
+        throw std::runtime_error("reference rejected fixture rules; parser_error=" + rules.getParserError());
+    }
     modsecurity::Transaction tx(&engine,&rules,nullptr);
     if(tx.processConnection("127.0.0.1",12345,"127.0.0.1",80)<0 || tx.processURI(uri.c_str(),protocol.c_str(),method.c_str())<0) throw std::runtime_error("request setup failed");
     for(const auto& h:headers) if(tx.addRequestHeader(h.first,h.second)<0) throw std::runtime_error("request header rejected");

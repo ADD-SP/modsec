@@ -40,6 +40,24 @@ class MessageComparisonTests(unittest.TestCase):
 
 @unittest.skipUnless(RUNNER.is_file(), "compiled local reference runner is unavailable")
 class NativeMessageTests(unittest.TestCase):
+    def test_load_rejection_exposes_distinct_public_parser_diagnostics(self):
+        def rejected(rule):
+            record = {"title": "isolated rejected-rule diagnostic KAT",
+                      "rules": ["SecRuleEngine On", rule],
+                      "request": {"method": "GET", "uri": "/", "headers": {}}}
+            with tempfile.TemporaryDirectory() as directory:
+                path = pathlib.Path(directory) / "case.json"
+                path.write_text(json.dumps([record]), encoding="utf-8")
+                return subprocess.run(["python3", str(SCRIPT), str(path), "0"],
+                                      text=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        first = rejected('SecRule REQUEST_URI')
+        second = rejected('SecRule REQUEST_URI "@streq x" "id:987660,phase:1,pass"\nSecRule REQUEST_URI "@streq y" "id:987660,phase:1,pass"')
+        for result in (first, second):
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("reference rejected fixture rules", result.stderr)
+            self.assertIn("parser_error=", result.stderr)
+        self.assertNotEqual(first.stderr, second.stderr)
+
     def test_native_messages_retain_repeats_and_order(self):
         record = {"title": "benign synthetic repeated messages",
                   "rules": ["SecRuleEngine On",
