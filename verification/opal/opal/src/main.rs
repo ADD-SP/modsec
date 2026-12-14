@@ -1131,6 +1131,32 @@ mod tests {
     }
 
     #[test]
+    fn persistent_collection_observations_remain_ordered_per_transaction() {
+        let candidate = normalize(&json!({"accepted":true,"transactions":[
+            {"index":0,"logs":["RULE: collection created [id \"10\" ]"]},
+            {"index":1,"logs":["RULE: collection incremented [id \"11\" ]"]},
+            {"index":2,"logs":["RULE: collection absent [id \"12\" ]"]}
+        ]}));
+        let reference = normalize(&json!({"accepted":true,"transactions":[
+            {"index":0,"logs":["ModSecurity: Warning. collection created [id \"10\" ]"]},
+            {"index":1,"logs":["ModSecurity: Warning. collection incremented [id \"11\" ]"]},
+            {"index":2,"logs":["ModSecurity: Warning. collection absent [id \"12\" ]"]}
+        ]}));
+        assert!(category(&candidate, &reference).is_empty());
+        assert_eq!(
+            candidate["transactions"][1]["raw_logs"],
+            json!(["RULE: collection incremented [id \"11\" ]"])
+        );
+
+        let changed = normalize(&json!({"accepted":true,"transactions":[
+            {"index":0,"logs":["RULE: collection created [id \"10\" ]"]},
+            {"index":1,"logs":[]},
+            {"index":2,"logs":["RULE: collection absent [id \"12\" ]"]}
+        ]}));
+        assert_eq!(category(&candidate, &changed), ["/transactions/1/logs/0"]);
+    }
+
+    #[test]
     fn rule_log_preamble_wording_normalizes_but_fields_order_and_raw_survive() {
         let a = json!({"accepted":true,"transactions":[{"logs":[
             "ModSecurity: Warning. Matched phrase alpha [id \"101\" ] [msg \"blocked\" ] [severity \"2\" ] [data \"ARGS:x\" ]"

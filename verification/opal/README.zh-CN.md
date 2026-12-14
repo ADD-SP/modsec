@@ -30,7 +30,7 @@ Opal 是隔离的验证工作区；生产 crate 不得依赖它。Rust 程序提
 
 ## 候选引擎桥接器（仅作者烟测）
 
-`candidate.rs` 是外部适配器，通过显式提供的源码检出构建：`OPAL_ENGINE_SOURCE=/path/to/checkout ./build-candidate.sh`。桥接器不属于生产 crate，以单个持久 JSONL 进程运行；每个用例编译新的引擎，并按顺序处理事务。当前 API 可表示主机 IP/端口、有限等待和阶段边界 TX 探针，且同一 Engine 的多个事务共享持久化后端。但测试中的 `initcol`/`setvar:ip.*` 语法被候选解析器拒绝，候选输出也缺少对应的公开服务器/审计日志事件。因此尚未验证成功执行后的跨事务状态连续性及审计日志等价性，不足以得出正式兼容性结论。`evidence/persistent-state-gap.jsonl` 保留了双方接受但候选缺少规则日志的两事务 IP 计数器用例及自动缩减结果（缩减仍保留同类日志差异）。这是实际缺口，不是通过。请求/响应体分块会合并为 API 的完整 body 输入。合成运行仅检查传输管线。
+`candidate.rs` 是外部适配器，通过显式提供的源码检出构建：`OPAL_ENGINE_SOURCE=/path/to/checkout ./build-candidate.sh`，不属于生产 crate。每个用例编译一个引擎，并在同一引擎上按顺序运行事务；适配器保留客户端/服务器端点元数据和有界等待。除阶段边界 TX 探针外，持久集合行为通过真实规则触发的服务器日志事件观测（不读取私有存储内部）。`tests/ip-views-sequence.sh` 在两端覆盖创建、递增、后续读取并匹配累积值、删除和删除后不存在。`tests/ip-expiry-sequence.sh` 在两端检查过期前存在、过期后不存在，以及不设过期时间的对照值仍保留。原始事件保留在适配器结果中，并由比较器与规范化观测并列保存。上述合成测试仅证明这些特定序列的适配器覆盖可用，不构成正式兼容性验证。`evidence/persistent-state-gap.jsonl` 是较早候选版本的历史证据，不代表当前构建。请求/响应体分块会合并为 API 的完整 body 输入。
 
 
 
