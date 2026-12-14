@@ -30,7 +30,13 @@ scope and PCRE2 dependency boundaries.
 `RuleSet::transaction(Request::with_uri(method.as_bytes(), b"/example"))`
 borrows request bytes for the transaction lifetime. Calling
 `process_request_headers` evaluates the rules and returns `Result<Outcome, RuntimeError>`; successful outcomes are `Continue` or `Deny { status, rule_id }`. PCRE2 execution errors are propagated. The example exercises
-GET, POST, GET with one compiled ruleset and independent transactions.
+GET, POST, GET with one compiled ruleset and independent transactions. Phase-one
+rules retain their ordered `tag` metadata. A matching rule can use
+`ctl:ruleRemoveByTag=TAG` to skip later rules with that exact tag, or
+`ctl:ruleRemoveById=ID` to skip later rules by ID. The latter accepts whitespace-
+separated IDs and inclusive `START-END` ranges. Both are transaction-local, do
+not mutate the shared ruleset, and are runtime controls rather than load-time
+configuration directives. Other ctl controls are rejected explicitly.
 
 ## Bootstrap design and parser-generator evaluation
 
@@ -84,6 +90,14 @@ protocol/status, or validate status codes/header syntax: the host supplies
 already-separated fields. Transactions are `Send` and may carry non-`'static`
 borrows to a scoped worker thread, provided those borrows remain valid.
 
+`target_list::Compiled` provides a standalone selector over borrowed request
+headers and arguments. Compile a target list once, then call `select` on each
+`Request`; positive targets are unioned and exclusions are applied to that
+union. Exact names and `/PCRE2/` name patterns are supported. The result keeps
+original order, duplicate members, names, values and arbitrary bytes. Invalid
+patterns are returned as typed errors. This component is not connected to rule
+evaluation; other target families and update-by-ID controls are outside scope.
+
 `Request` 以借用方式接收请求方法、目标、协议字节、请求头和请求体。
 响应协议、状态码、响应头及响应体通过独立的 `with_response_*` 方法设置，
 事务提供对应的只读访问器。字节切片和请求头顺序保持原样，不进行 UTF-8
@@ -92,8 +106,16 @@ HTTP 报文、不推断协议或状态码，也不校验状态码或请求头语
 已分离的字段。`Transaction` 可安全地发送到作用域线程，并可携带非 `'static`
 借用，前提是被借用数据在事务使用期间持续有效。
 
-No URI/header/body variables, chains, transformations, general operators,
-actions, persistence, audit logging, or later phases are implemented. The
+`target_list::Compiled` 提供独立的借用请求头和参数选择器。可预编译目标列表，
+并对每个 `Request` 调用 `select`；正向目标取并集，再统一应用排除项。支持精确
+名称和 `/PCRE2/` 名称模式。结果保留原始顺序、重复项、名称、值及任意字节。
+无效模式会作为强类型错误返回。此组件尚未接入规则求值；其他目标族和按 ID
+更新配置不在本次范围内。
+
+No chains, transformations, persistence, audit logging, or later phases are implemented.
+`ctl:ruleRemoveByTag=TAG` and `ctl:ruleRemoveById=ID` (including whitespace-
+separated IDs and inclusive ranges) are supported among ctl controls. They are
+transaction-local runtime controls, not load-time configuration directives. The
 parser handles this narrow subset and reports unsupported syntax with a line
 number. No ModSecurity compatibility claim beyond the tested subset is made.
 
@@ -107,7 +129,7 @@ number. No ModSecurity compatibility claim beyond the tested subset is made.
 `cargo run -p modsec --example three_transactions`。`Engine::load` 生成不可变、
 可共享的 `RuleSet`。每个 `RuleSet::transaction(Request::with_uri(method.as_bytes(),
 b"/example"))` 在事务生命周期内借用请求字节；`process_request_headers` 返回 `Continue` 或
-`Deny { status, rule_id }`；方法返回 `Result<Outcome, RuntimeError>`，PCRE2 执行错误会向调用方传播。示例使用同一规则集依次处理 GET、POST、GET，验证事务相互独立。
+`Deny { status, rule_id }`；方法返回 `Result<Outcome, RuntimeError>`，PCRE2 执行错误会向调用方传播。示例使用同一规则集依次处理 GET、POST、GET，验证事务相互独立。第一阶段规则保留其有序 `tag` 元数据；匹配规则可通过 `ctl:ruleRemoveByTag=TAG` 在当前事务中跳过之后带有完全相同标签的规则，也可通过 `ctl:ruleRemoveById=ID` 跳过之后的指定 ID。ID 支持空白分隔列表及含端点的 `START-END` 范围。控制仅作用于当前事务，不会修改共享规则集，也不是加载期配置指令。其他 ctl 控制会明确报错。
 
 ### 引导版本设计与生成器评估
 
@@ -138,8 +160,7 @@ Apache-2.0、MIT、Unicode-3.0，拒绝重复版本及通配符依赖，并仅�
 
 ### 当前限制
 
-尚未实现 URI/请求头/请求体变量、规则链、转换、通用操作符、其他动作、持久化、
-审计日志或后续阶段。解析器仅覆盖上述子集，遇到不支持语法会报告行号。除已测试
+尚未实现规则链、转换、持久化、审计日志或后续阶段。ctl 控制支持 `ctl:ruleRemoveByTag=TAG` 和 `ctl:ruleRemoveById=ID`（含空白分隔 ID 与闭区间）。解析器仅覆盖上述子集，遇到不支持语法会报告行号。除已测试
 子集外，不声称兼容 ModSecurity。
 
 `Engine::load_file` 会在原位置展开本地 `Include`，路径相对于包含指令的文件。
