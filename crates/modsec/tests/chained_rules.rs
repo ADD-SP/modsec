@@ -68,6 +68,44 @@ fn starter_disruption_and_metadata_are_conditional_on_complete_chain() {
 }
 
 #[test]
+fn grouped_conditions_capture_only_on_complete_match() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@rx ^(POST)$\" \"id:7090,phase:1,capture,chain\"\n",
+            "SecRule TX:READY \"@streq yes\" \"setvar:TX.done=%{TX.1}\"\n",
+            "SecRule TX:done \"@streq POST\" \"id:7091,phase:1,deny,status:459\"\n",
+        ))
+        .unwrap();
+
+    let mut failed_group = rules.transaction(Request::new("POST"));
+    assert_eq!(
+        failed_group.process_request_headers().unwrap(),
+        Outcome::Continue
+    );
+    assert_eq!(failed_group.tx_get("0").unwrap(), None);
+    assert_eq!(failed_group.tx_get("done").unwrap(), None);
+
+    let mut complete_group = rules.transaction(Request::new("POST"));
+    complete_group.tx_set("READY", b"yes").unwrap();
+    assert_eq!(
+        complete_group.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 459,
+            rule_id: 7091
+        }
+    );
+    assert_eq!(
+        complete_group.tx_get("0").unwrap(),
+        Some(b"POST".as_slice())
+    );
+    assert_eq!(
+        complete_group.tx_get("done").unwrap(),
+        Some(b"POST".as_slice())
+    );
+}
+
+#[test]
 fn disruptive_actions_on_chain_children_are_rejected() {
     for action in ["deny", "pass", "block"] {
         let source = format!(
