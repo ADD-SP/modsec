@@ -1744,6 +1744,45 @@ SecRule MATCHED_VARS "@streq pear" "id:900094,phase:1,deny,status:454"
     }
 
     #[test]
+    fn matched_vars_accumulates_distinct_successful_chain_links_and_resets() {
+        let rules = Engine
+            .load(
+                r#"SecRuleEngine On
+SecRule REQUEST_HEADERS:X-First "@streq apple" "id:900096,phase:1,deny,status:456,chain"
+SecRule REQUEST_HEADERS:X-Second "@streq pear" "chain"
+SecRule MATCHED_VARS "@streq pear" "chain"
+SecRule MATCHED_VARS "@streq apple"
+"#,
+            )
+            .unwrap();
+        let headers = [
+            Header {
+                name: b"X-First",
+                value: b"apple",
+            },
+            Header {
+                name: b"X-Second",
+                value: b"pear",
+            },
+        ];
+        let request = Request::new("GET").with_headers(&headers);
+        let mut tx = rules.transaction(request);
+        assert_eq!(
+            tx.process_request_headers().unwrap(),
+            super::Outcome::Deny {
+                status: 456,
+                rule_id: 900096
+            }
+        );
+
+        let mut fresh = rules.transaction(Request::new("GET"));
+        assert_eq!(
+            fresh.process_request_headers().unwrap(),
+            super::Outcome::Continue
+        );
+    }
+
+    #[test]
     fn ip_setvar_missing_match_context_is_an_error_not_a_literal_or_empty_value() {
         let rules = Engine
             .load(
