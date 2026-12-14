@@ -106,6 +106,15 @@ int main(int argc,char **argv) {
             }
           }
         }
+        auto expected_status=field(t,"expected_intervention_status");
+        if (expected_status && YAJL_IS_NUMBER(expected_status)) {
+          const int wanted=YAJL_GET_INTEGER(expected_status);
+          const int got=intervened ? it.status : observed_intervention_status;
+          if (got != wanted) {
+            std::cerr<<id<<" tx"<<ti<<" expected intervention status "<<wanted<<" but got "<<got<<'\n';
+            return 1;
+          }
+        }
         if(intervened) modsecurity::intervention::clean(&it);
       }
     }

@@ -679,6 +679,10 @@ fn case(seed: u64, n: u64, mode: &str) -> String {
                 format!("SecRule {target_text} \"{op}\" id:{rule_id}\n")
             }
         };
+        // Phase-1 disruptive actions terminate evaluation before later rules.
+        // Install the pass/log chain first so its positive observation is not
+        // accidentally hidden by the primary rule's deny/allow action.
+        let chain_offset = rules.len();
         rules.push_str(&expression);
         if mode == "grammar" && n.is_multiple_of(12) {
             // Cover the `SecAction actions` expression using the same
@@ -745,21 +749,27 @@ fn case(seed: u64, n: u64, mode: &str) -> String {
             {
                 // Separate header fields avoid overwriting the primary URI,
                 // method, header, or cookie constraint.
-                (("REQUEST_HEADERS:X-Juniper", "@contains needle"), ("REQUEST_HEADERS:Accept-Language", "@contains needle"), "GET", "/needle.txt")
+                (
+                    ("REQUEST_HEADERS:X-Juniper", "@contains needle"),
+                    ("REQUEST_HEADERS:Accept-Language", "@contains needle"),
+                    "GET",
+                    "/needle.txt",
+                )
             } else {
                 (parent, child, method, uri)
             };
             chain_method = Some(method);
             chain_uri = Some(uri);
             chain_rule_id = Some(810000 + n % 80000);
-            rules.push_str(&format!(
+            let chain_rules = format!(
                 "SecRule {} \"{}\" \"id:{},phase:1,chain,pass,log\"\n SecRule {} \"{}\" \"t:none\"\n",
                 parent.0,
                 parent.1,
                 810000 + n % 80000,
                 child.0,
                 child.1
-            ));
+            );
+            rules.insert_str(chain_offset, &chain_rules);
         }
         if n.is_multiple_of(3) {
             rules.push_str(&format!(
@@ -821,14 +831,20 @@ fn case(seed: u64, n: u64, mode: &str) -> String {
         let method = chain_method.unwrap_or(if op.contains("GET") { "GET" } else { "POST" });
         // `t:lowercase` changes the value of the case-sensitive method
         // comparator; do not assert a positive match for that derivation.
-        let expected = if mode == "combination"
-            && !(var == "REQUEST_METHOD" && tr == "t:lowercase")
+        let expected = if mode == "combination" && !(var == "REQUEST_METHOD" && tr == "t:lowercase")
         {
+            let denying = act.starts_with("deny,");
             let mut ids = vec![rule_id];
-            if let Some(chain_id) = chain_rule_id {
+            if !denying && let Some(chain_id) = chain_rule_id {
                 ids.push(chain_id);
             }
-            format!(",\"expected_contains_rule_ids\":{ids:?}")
+            if denying {
+                format!(
+                    ",\"expected_intervention_status\":403,\"expected_contains_rule_ids\":{ids:?}"
+                )
+            } else {
+                format!(",\"expected_contains_rule_ids\":{ids:?}")
+            }
         } else {
             String::new()
         };
