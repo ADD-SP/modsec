@@ -321,4 +321,63 @@ class AssertionDispositionTests(unittest.TestCase):
         self.assertEqual(case["disposition"], "adapter_error")
         self.assertEqual(case["actual"], {"kind": "not_available", "diagnostic": "child_lifecycle_failure"})
         self.assertEqual(case["assertions"], "not_evaluated")
-        self.assertEqual(summary, {"cases": 1, "replayed": 0, "unsupported": 0, "errors": 2, "dispositions": {"adapter_error": 1}})
+        self.assertEqual(summary, {"cases": 1, "replayed": 0, "unsupported": 0, "errors": 1, "dispositions": {"adapter_error": 1}})
+
+class LateChildFailureAccountingTests(unittest.TestCase):
+    def test_nonzero_exit_invalidates_all_previously_observed_rows(self):
+        import contextlib, io, json, tempfile
+        from unittest.mock import patch
+
+        class Child:
+            def __init__(self, *args, **kwargs):
+                self.stdin, self.stdout, self.stderr = io.StringIO(), io.StringIO(""), io.StringIO("late failure")
+                self.returncode = 0
+
+        cases = [{"rules": ["SecRuleEngine On"], "request": {"method": method, "uri": "/", "headers": {}}, "expected": {"http_code": 200}} for method in ("GET", "POST")]
+        replies = iter(["observed\taccepted=true;stages=request_headers=continue|request_body=continue|response_headers=continue|response_body=continue|logging=continue\n"] * 2)
+        failure = {"kind": "abnormal_exit", "returncode": 17, "stderr": "late failure", "extra_lines": []}
+        with tempfile.TemporaryDirectory() as directory:
+            Path(directory, "cases.json").write_text(json.dumps(cases))
+            output = io.StringIO()
+            with patch("sys.argv", ["run_rust_batch.py", directory]), \
+                 patch.object(MODULE.subprocess, "run", return_value=type("Build", (), {"returncode": 0, "stderr": ""})()), \
+                 patch.object(MODULE.subprocess, "Popen", side_effect=Child), \
+                 patch.object(MODULE, "read_child_line", side_effect=lambda _child: next(replies)), \
+                 patch.object(MODULE, "finish_child", return_value=failure), \
+                 contextlib.redirect_stdout(output):
+                self.assertEqual(MODULE.main(), 0)
+        rows = [json.loads(line) for line in output.getvalue().splitlines()]
+        records = [row for row in rows if "source" in row]
+        self.assertEqual(len(records), 2)
+        self.assertEqual([r["disposition"] for r in records], ["adapter_error"] * 2)
+        self.assertTrue(all(r["actual"]["kind"] == "not_available" for r in records))
+        self.assertEqual(rows[-1]["summary"]["replayed"], 0)
+        self.assertEqual(rows[-1]["summary"]["errors"], 2)
+        counts = rows[-1]["summary"]["dispositions"]
+        self.assertEqual(counts, {"adapter_error": 2})
+
+    def test_extra_output_invalidates_successful_rows_and_is_counted(self):
+        import contextlib, io, json, tempfile
+        from unittest.mock import patch
+
+        class Child:
+            def __init__(self, *args, **kwargs):
+                self.stdin, self.stdout, self.stderr = io.StringIO(), io.StringIO(""), io.StringIO("")
+                self.returncode = 0
+
+        case = {"rules": ["SecRuleEngine On"], "request": {"method": "GET", "uri": "/", "headers": {}}}
+        with tempfile.TemporaryDirectory() as directory:
+            Path(directory, "cases.json").write_text(json.dumps([case]))
+            output = io.StringIO()
+            with patch("sys.argv", ["run_rust_batch.py", directory]), \
+                 patch.object(MODULE.subprocess, "run", return_value=type("Build", (), {"returncode": 0, "stderr": ""})()), \
+                 patch.object(MODULE.subprocess, "Popen", side_effect=Child), \
+                 patch.object(MODULE, "read_child_line", return_value="observed\taccepted=true;stages=request_headers=continue|request_body=continue|response_headers=continue|response_body=continue|logging=continue\n"), \
+                 patch.object(MODULE, "finish_child", return_value={"kind": "extra_output", "extra_lines": ["stray"]}), \
+                 contextlib.redirect_stdout(output):
+                self.assertEqual(MODULE.main(), 0)
+        rows = [json.loads(line) for line in output.getvalue().splitlines()]
+        record = next(row for row in rows if "source" in row)
+        self.assertEqual(record["disposition"], "adapter_error")
+        self.assertEqual(rows[-1]["summary"]["replayed"], 0)
+        self.assertEqual(rows[-1]["summary"]["dispositions"], {"adapter_error": 1})
