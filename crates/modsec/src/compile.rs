@@ -14,7 +14,9 @@ pub(super) enum Statement {
         value: String,
         line: usize,
     },
-    ResponseMimeType { values: Vec<String> },
+    ResponseMimeType {
+        values: Vec<String>,
+    },
     ResponseMimeTypesClear,
     ComponentSignature {
         value: String,
@@ -65,11 +67,17 @@ pub(super) fn compile(
             Statement::ComponentSignature { value } => {
                 component_signatures.push(value);
             }
-            Statement::ResponseMimeTypesClear => { response_body_mime_types.clear(); response_body_mime_filter_enabled = true; },
+            Statement::ResponseMimeTypesClear => {
+                response_body_mime_types.clear();
+                response_body_mime_filter_enabled = true;
+            }
             Statement::ResponseMimeType { values } => {
                 response_body_mime_filter_enabled = true;
                 for value in values {
-                    if !response_body_mime_types.iter().any(|existing| existing == &value) {
+                    if !response_body_mime_types
+                        .iter()
+                        .any(|existing| existing == &value)
+                    {
                         response_body_mime_types.push(value);
                     }
                 }
@@ -554,5 +562,12 @@ pub(super) fn compile(
     if marker_names.len() != marker_count {
         return Err(LoadError::new(1, "duplicate SecMarker name"));
     }
-    Ok(CompiledRules { enabled, rules, component_signatures, response_body_access, response_body_mime_types, response_body_mime_filter_enabled })
+    Ok(CompiledRules {
+        enabled,
+        rules,
+        component_signatures,
+        response_body_access,
+        response_body_mime_types,
+        response_body_mime_filter_enabled,
+    })
 }
