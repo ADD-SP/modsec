@@ -1116,7 +1116,7 @@ impl Engine {
             .map(|line| line.text.as_str())
             .collect::<Vec<_>>()
             .join("\n");
-self.load_impl(
+        self.load_impl(
             &source,
             Some(&lines),
             &config.operators,
