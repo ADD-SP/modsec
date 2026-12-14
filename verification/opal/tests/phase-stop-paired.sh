@@ -88,6 +88,23 @@ assert rows[0]['audit_logs'][0]['disruptive'] is False
 assert rows[1]['logs']==[] and rows[1]['audit_logs'][0]['disruptive'] is True
 print('candidate non-disruptive/disruptive audit interruption pair passed')
 PY
+# Unconfigured SecRuleEngine suppresses disruptive delivery. The explicit-On
+# control confirms the fixture itself is capable of requesting the intervention.
+python3 - <<'PY' | /tmp/opal-candidate > /tmp/opal-engine-mode.jsonl
+import json
+for prefix in ('', 'SecRuleEngine On\n'):
+ print(json.dumps({'rules':'SecAuditEngine On\nSecAuditLogFormat JSON\n'+prefix+'SecRule REQUEST_URI "@streq /deny" "id:990003,phase:1,deny,status:403"','transactions':[{'uri':'/deny'}]}))
+PY
+python3 - <<'PY'
+import json
+rows=[json.loads(line)['transactions'][0] for line in open('/tmp/opal-engine-mode.jsonl')]
+assert len(rows)==2
+assert rows[0]['intervention'] is None,rows[0]
+assert json.loads(rows[0]['audit_raw'])['transaction']['is_interrupted'] is False,rows[0]
+assert rows[1]['intervention']['status']==403,rows[1]
+assert json.loads(rows[1]['audit_raw'])['transaction']['is_interrupted'] is True,rows[1]
+print('unconfigured/explicit-On intervention control passed')
+PY
 cp /tmp/opal-phase-stop.jsonl evidence/phase-stop-reference.jsonl
 cp /tmp/opal-phase-candidate.jsonl evidence/phase-stop-candidate.jsonl
 python3 tests/compare-phase-stop-evidence.py evidence/phase-stop-reference.jsonl evidence/phase-stop-candidate.jsonl

@@ -25,9 +25,6 @@ fn run(v: &Value) -> Value {
                     return json!({"error":format!("transaction {i}.{key} exceeds candidate API range")});
                 }
             }
-            if tx.get("status").and_then(Value::as_u64).is_some_and(|n| n > u16::MAX as u64) {
-                return json!({"error":format!("transaction {i}.status exceeds candidate API range")});
-            }
         }
     }
     let rules = bytes(v.get("rules"), b"");
@@ -106,7 +103,15 @@ fn run(v: &Value) -> Value {
         let state=t.state();
         let logs=server_logs;
         let raw_intervention=match delivered_intervention.as_ref().or_else(|| t.intervention()) {Some(modsec::runtime::Intervention::Deny(s))=>json!({"kind":"deny","status":s}),Some(modsec::runtime::Intervention::Redirect(u))=>json!({"kind":"redirect","url":String::from_utf8_lossy(u)}),None=>Value::Null};
-        let intervention=state.status.map(|status|json!({"kind":raw_intervention["kind"],"status":status,"raw":raw_intervention})).unwrap_or(raw_intervention);
+        // `status` is configuration-derived engine state, not proof of a
+        // delivered intervention. Preserve absent raw fields and expose the
+        // effective status only when an intervention was actually consumed.
+        let intervention=if !raw_intervention.is_null() {
+            match state.status {
+                Some(status) => json!({"kind":raw_intervention["kind"],"status":status,"raw":raw_intervention}),
+                None => raw_intervention,
+            }
+        } else { Value::Null };
         let mut outcome=json!({"index":i,"returns":returns,"phase_ids":phase_ids,"probe_phase_ids":probe_phase_ids,"intervention":intervention,"logs":logs,"audit_logs":audit_logs,"probes":samples});
         // Preserve the engine's raw audit rendering separately from errors in
         // the audit API, so a missing/failed audit is observable independently.
