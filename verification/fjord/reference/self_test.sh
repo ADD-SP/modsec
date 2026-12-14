@@ -22,25 +22,26 @@ done
 # nine-case cycle, alongside executable functional fixtures.
 "$root/target/debug/fjord-generator" --seed 795318 --count 64 --mode foundation \
   | python3 check_generated.py > /tmp/fjord-foundation-load.tsv
-grep -q $'^ACCEPT\t' /tmp/fjord-foundation-load.tsv
-grep -q $'\tREJECT\t' /tmp/fjord-foundation-load.tsv
+awk -F '\t' '$1 == "ACCEPT" { accepted++ } $1 == "REJECT" { rejected++ } END { exit !(accepted && rejected) }' /tmp/fjord-foundation-load.tsv
 # Mutations deliberately include both valid edits and rejection cases.
 "$root/target/debug/fjord-generator" --seed 795318 --count 64 --mode mutation \
   | python3 check_generated.py > /tmp/fjord-mutation-load.tsv
-grep -q $'^ACCEPT\t' /tmp/fjord-mutation-load.tsv
-grep -q $'\tREJECT\t' /tmp/fjord-mutation-load.tsv
+awk -F '\t' '$1 == "ACCEPT" { accepted++ } $1 == "REJECT" { rejected++ } END { exit !(accepted && rejected) }' /tmp/fjord-mutation-load.tsv
 ./transaction_smoke
-# Execute generated rules in one persistent reference process. Assert an
-# observed positive and a negative chain witness (IDs are engine log output).
+# Execute generated rules in one persistent reference process. Assert limited
+# accepted-case outputs; these are not specific chain hit/miss assertions.
 "$root/target/debug/fjord-generator" --seed 795318 --count 64 --mode foundation \
   | python3 check_generated.py > /tmp/fjord-foundation-tx.tsv
 python3 - /tmp/fjord-foundation-tx.tsv <<'PY'
 import csv, sys
 rows = list(csv.reader(open(sys.argv[1]), delimiter="\t"))
 assert rows and all(len(row) == 4 for row in rows)
-assert all(row[0] == "ACCEPT" for row in rows), "generated rule failed to load"
+statuses = [row[0] for row in rows]
+assert all(status in {"ACCEPT", "REJECT"} for status in statuses), "unknown loader status"
+assert "ACCEPT" in statuses, "no foundation rule loaded"
 assert all(row[1] for row in rows), "missing generated case IDs"
-assert any(row[2] for row in rows), "no rules actually matched"
-assert any(row[3] == "403" for row in rows), "no generated blocking status"
-assert any(row[2] and row[3] == "0" for row in rows), "no matched non-blocking case"
+accepted = [row for row in rows if row[0] == "ACCEPT"]
+assert any(row[2] for row in accepted), "no accepted rules actually matched"
+assert any(row[3] == "403" for row in accepted), "no accepted case caused 403"
+assert any(row[2] and row[3] == "0" for row in accepted), "no accepted matched non-blocking case"
 PY
