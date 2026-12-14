@@ -402,6 +402,12 @@ impl Engine {
                 });
                 continue;
             }
+            if statement::parse_target_update(text).is_ok() {
+                return Err(LoadError::new(
+                    line,
+                    "SecRuleUpdateTargetById syntax is recognized but target updates are not implemented",
+                ));
+            }
             if let Ok(directive) = statement::parse_directive(text)
                 && directive.name.eq_ignore_ascii_case("SecRuleEngine")
             {
