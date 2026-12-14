@@ -36,7 +36,19 @@ for case, result in zip(cases, results, strict=True):
 assert results[0]['status'] in ('different', 'equal'), results[0]
 assert results[1]['status'] in ('different', 'inconclusive'), results[1]
 assert results[2]['status'] in ('different', 'equal'), results[2]
-assert results[2]['reference_raw']['transactions'][0]['probes'][2]['TX:marker'] == ['seen']
+assert results[1]['actual_raw']['accepted'] is False
+assert results[1]['reference_raw']['accepted'] is False
+for result in (results[0], results[2]):
+    for side in ('actual_raw', 'reference_raw'):
+        for transaction in result[side]['transactions']:
+            assert transaction['phase_ids'] == list(range(1, len(transaction['phase_ids']) + 1))
+            assert transaction['returns']
+marker = results[2]
+for side in ('actual_raw', 'reference_raw'):
+    tx = marker[side]['transactions'][0]
+    assert tx['probes'][2]['TX:marker'] == ['seen']
+    assert tx['probe_phase_ids'] == list(range(1, 7))
+assert marker['actual_raw']['transactions'][0]['probes'] == marker['reference_raw']['transactions'][0]['probes']
 assert results[2]['input']['rules'] == cases[2]['rules']
 print('live candidate/reference batch completed; statuses:', ', '.join(r['status'] for r in results))
 PY
