@@ -75,6 +75,9 @@ fn query_and_form_sources_preserve_order_duplicates_and_empty_presence() {
         Request::with_uri(b"POST", b"/?x=query").with_argument_sources(Some(&query), Some(&form));
     assert_eq!(request.query_arguments(), Some(query.as_slice()));
     assert_eq!(request.form_arguments(), Some(form.as_slice()));
+    // A flat slice cannot hold two separately borrowed sources: the legacy accessor
+    // must not silently drop the form source. The source-aware view contains both.
+    assert!(request.arguments().is_empty());
     assert_eq!(
         request.argument_view(),
         ArgumentView::Combined {

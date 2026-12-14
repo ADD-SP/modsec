@@ -64,7 +64,7 @@ impl<'a> Request<'a> {
         self
     }
 
-    /// Attach query and form arguments separately; [`Request::argument_view`] preserves their order.
+    /// Attach query and form arguments separately; [`Request::argument_view`] preserves both sources and their order.
     /// `Some(&[])` distinguishes a supplied empty source from a missing source.
     pub fn with_argument_sources(
         mut self,
@@ -74,9 +74,9 @@ impl<'a> Request<'a> {
         self.query_arguments = query;
         self.form_arguments = form;
         self.arguments = match (query, form) {
-            (Some([]), Some(form)) => form,
-            (Some(query), Some([])) => query,
-            (Some(query), Some(_)) => query,
+            // A single borrowed slice cannot represent two independent sources. Do not
+            // silently expose only one source through the legacy flat accessor.
+            (Some(_), Some(_)) => &[],
             (Some(query), None) => query,
             (None, Some(form)) => form,
             (None, None) => &[],
@@ -157,7 +157,9 @@ impl<'a> Request<'a> {
         self.headers
     }
 
-    /// Parsed arguments in caller-provided order, including duplicates.
+    /// Legacy flat arguments supplied with [`Request::with_arguments`].
+    /// When query/form sources were supplied separately, returns an empty slice;
+    /// use [`Request::argument_view`] to access every source without copying.
     pub fn arguments(&self) -> &'a [Argument<'a>] {
         self.arguments
     }
