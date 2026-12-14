@@ -2,6 +2,8 @@
 
 此有限观测器仅对本地 v1 JSON 记录执行显式提供的可信固定 SecLang 源。它不是比较器、CRS runner 或就绪证明。规则源不一致、信封不支持或类型/字节值无效时均失败关闭。引擎加载错误标记为 `rejected`；信封或能力不支持标记为 `unsupported`。事务输出中的 `stage_id` 按 `<scenario id>#<index>:derived` 派生，并不代表与 manifest 身份匹配。输出引擎阶段和公开 server logs。当前切片不生成审计输出，故审计消息为 pending。状态码取自宿主提供的响应状态。每个 scenario 状态隔离；同一 scenario 的事务共享编译引擎，但事务状态独立。
 
+成功编译后发生阶段错误时，`load.status` 仍为 `accepted`，保留此前事务/阶段观测，并将失败阶段及之后未执行的阶段/事务标记为 failed/not executed。错误包含引擎类型、上下文帧、原始显示详情、阶段及事务序号。
+
 ```sh
 verification/crs/candidate-observer/build.sh /path/to/engine /tmp/candidate-observer
 /tmp/candidate-observer /path/to/trusted-rules.conf < synthetic.jsonl

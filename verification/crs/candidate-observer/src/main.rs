@@ -204,6 +204,7 @@ fn run(v: Value, trusted: &str) -> Value {
             let mut tx = engine.transaction(&inp);
             let mut stages = Vec::new();
             let mut intercepted = false;
+            let mut phase_failure = None;
             for (phase, name) in [
                 (Phase::Connection, "connection"),
                 (Phase::Uri, "uri"),
@@ -213,7 +214,28 @@ fn run(v: Value, trusted: &str) -> Value {
                 (Phase::ResponseBody, "response_body"),
                 (Phase::Logging, "logging"),
             ] {
-                tx.process_phase(phase).map_err(|e| e.to_string())?;
+                if let Err(e) = tx.process_phase(phase) {
+                    phase_failure = Some(
+                        json!({"kind":format!("{:?}",e.kind),"context":e.context,"raw_detail":e.to_string(),"phase":name,"transaction":i}),
+                    );
+                    stages.push(json!({"phase":name,"status":"failed"}));
+                    let failed_at = stages.len();
+                    for (_, later) in [
+                        (Phase::Connection, "connection"),
+                        (Phase::Uri, "uri"),
+                        (Phase::RequestHeaders, "request_headers"),
+                        (Phase::RequestBody, "request_body"),
+                        (Phase::ResponseHeaders, "response_headers"),
+                        (Phase::ResponseBody, "response_body"),
+                        (Phase::Logging, "logging"),
+                    ]
+                    .iter()
+                    .skip(failed_at)
+                    {
+                        stages.push(json!({"phase":later,"status":"not_executed"}));
+                    }
+                    break;
+                }
                 let iv = tx.take_intervention();
                 intercepted |= iv.is_some();
                 stages.push(json!({"phase":name,"intervention":iv.map(|x|format!("{x:?}"))}));
@@ -222,7 +244,15 @@ fn run(v: Value, trusted: &str) -> Value {
                 }
             }
             let logs:Vec<_>=tx.state().server_logs().map(|l|json!({"id":l.id,"message":String::from_utf8_lossy(&l.message),"message_bytes":l.message,"disruptive":l.disruptive,"audit_log":l.audit_log,"data":l.data.as_ref().map(|x|String::from_utf8_lossy(x).to_string()),"data_bytes":l.data,"severity":l.severity,"tags":l.tags})).collect();
-            outs.push(json!({"stage_id":format!("{}#{i}:derived",id.as_str().unwrap_or("scenario")),"stage_id_provenance":"derived from scenario id and transaction index; input has no stage_id","ordinal":i,"status":inp.response.status,"status_provenance":"input response status; not host response status","intercepted":intercepted,"stages":stages,"server_logs":logs,"audit_messages":[],"audit_messages_status":"pending"}));
+            outs.push(json!({"stage_id":format!("{}#{i}:derived",id.as_str().unwrap_or("scenario")),"stage_id_provenance":"derived from scenario id and transaction index; input has no stage_id","ordinal":i,"status":inp.response.status,"status_provenance":"input response status; not host response status","intercepted":intercepted,"stages":stages,"server_logs":logs,"audit_messages":[],"audit_messages_status":"pending","execution_error":phase_failure.clone()}));
+            if let Some(error) = phase_failure {
+                for (j, _) in ts.iter().enumerate().skip(i + 1) {
+                    outs.push(json!({"stage_id":format!("{}#{j}:derived",id.as_str().unwrap_or("scenario")),"stage_id_provenance":"derived from scenario id and transaction index; input has no stage_id","ordinal":j,"execution_status":"not_executed","reason":"prior transaction phase failed"}));
+                }
+                return Ok(
+                    json!({"id":id,"load":{"status":"accepted"},"transaction_count":outs.len(),"transactions":outs,"execution_error":error,"observer_status":"partial_engine_execution"}),
+                );
+            }
         }
         Ok(
             json!({"id":id,"load":{"status":"accepted"},"transaction_count":outs.len(),"transactions":outs,"observer_status":"partial_engine_execution"}),
