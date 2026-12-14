@@ -26,7 +26,15 @@ impl Worker {
     }
 
     fn start(exe: &str) -> Result<Self, String> {
-        let mut child = Command::new(exe)
+        let mut command = Command::new(exe);
+        #[cfg(unix)]
+        {
+            use std::os::unix::process::CommandExt;
+            // Give the adapter and any descendants a private group so a timed-out
+            // shell wrapper cannot leave grandchildren holding its pipes open.
+            command.process_group(0);
+        }
+        let mut child = command
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
             .stderr(Stdio::inherit())
@@ -130,6 +138,15 @@ impl Worker {
 
 impl Drop for Worker {
     fn drop(&mut self) {
+        #[cfg(unix)]
+        {
+            // SAFETY-free process-group termination: the child is its own group
+            // leader (configured in `start`), and a negative PID targets the group.
+            let _ = Command::new("kill")
+                .args(["-KILL", "--"])
+                .arg(format!("-{}", self.child.id()))
+                .status();
+        }
         let _ = self.child.kill();
         let _ = self.child.wait();
     }
@@ -148,8 +165,14 @@ fn normalize(v: &Value) -> Value {
                     // Phase arrays are raw adapter evidence. Compare a second,
                     // keyed view so a skipped callback cannot masquerade as a
                     // zero return from an executed callback.
-                    if let (Some(ids), Some(values)) = (tx["phase_ids"].as_array(), tx["returns"].as_array()) {
-                        let keyed: Vec<_> = ids.iter().zip(values).map(|(id, value)| json!({"phase_id":id,"return":value})).collect();
+                    if let (Some(ids), Some(values)) =
+                        (tx["phase_ids"].as_array(), tx["returns"].as_array())
+                    {
+                        let keyed: Vec<_> = ids
+                            .iter()
+                            .zip(values)
+                            .map(|(id, value)| json!({"phase_id":id,"return":value}))
+                            .collect();
                         tx["phase_results"] = Value::Array(keyed);
                     }
                     if let Some(logs) = tx.get("logs").and_then(Value::as_array).cloned() {
@@ -581,8 +604,13 @@ fn outcome_complete(v: &Value, input: &Value) -> Result<(), String> {
         .collect();
     for (i, tx) in outcomes.iter().enumerate() {
         if tx["index"].as_u64() != Some(i as u64)
-            || !tx["returns"].as_array().is_some_and(|a| a.iter().all(Value::is_number))
-            || !tx["phase_ids"].as_array().is_some_and(|ids| ids.len() == tx["returns"].as_array().map_or(0, Vec::len) && ids.iter().all(Value::is_number))
+            || !tx["returns"]
+                .as_array()
+                .is_some_and(|a| a.iter().all(Value::is_number))
+            || !tx["phase_ids"].as_array().is_some_and(|ids| {
+                ids.len() == tx["returns"].as_array().map_or(0, Vec::len)
+                    && ids.iter().all(Value::is_number)
+            })
             || !tx.get("intervention").is_some()
             || !tx["logs"].is_array()
         {
@@ -913,6 +941,28 @@ mod tests {
         drop(worker);
         std::fs::remove_file(path).unwrap();
     }
+
+    #[test]
+    fn invalid_reply_is_execution_failure_not_a_comparison() {
+        let path = std::env::temp_dir().join(format!("opal-invalid-{}", std::process::id()));
+        std::fs::write(&path, "#!/bin/sh\necho not-json\n").unwrap();
+        let mut permissions = std::fs::metadata(&path).unwrap().permissions();
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            permissions.set_mode(0o700);
+        }
+        std::fs::set_permissions(&path, permissions).unwrap();
+        let mut worker = Worker::start(path.to_str().unwrap()).unwrap();
+        assert!(
+            worker
+                .request_with_timeout(&json!({}), Duration::from_secs(1))
+                .unwrap_err()
+                .contains("invalid JSON")
+        );
+        drop(worker);
+        std::fs::remove_file(path).unwrap();
+    }
     #[test]
     fn normalized_load_result_compares_acceptance_not_adapter_count() {
         let candidate = normalize(&json!({"accepted":true,"load_result":0}));
@@ -1030,17 +1080,41 @@ mod tests {
 
     #[test]
     fn executed_phase_results_are_compared_by_id_without_erasing_raw_vectors() {
-        let ref_out = json!({"accepted":true,"transactions":[{"phase_ids":[1,2,3,7],"returns":[1,1,1,1]}]});
-        let same = normalize(&json!({"accepted":true,"transactions":[{"phase_ids":[1,2,3,7],"returns":[1,1,1,1]}]}));
+        let ref_out =
+            json!({"accepted":true,"transactions":[{"phase_ids":[1,2,3,7],"returns":[1,1,1,1]}]});
+        let same = normalize(
+            &json!({"accepted":true,"transactions":[{"phase_ids":[1,2,3,7],"returns":[1,1,1,1]}]}),
+        );
         assert!(category(&normalize(&ref_out), &same).is_empty());
-        let different_host_result = normalize(&json!({"accepted":true,"transactions":[{"phase_ids":[1,2,3,7],"returns":[1,1,0,1]}]}));
-        assert_eq!(category(&normalize(&ref_out), &different_host_result), ["/transactions/0/phase_results/2/return", "/transactions/0/returns/2"]);
-        let missing_executed_stage = normalize(&json!({"accepted":true,"transactions":[{"phase_ids":[1,2,7],"returns":[1,1,1]}]}));
+        let different_host_result = normalize(
+            &json!({"accepted":true,"transactions":[{"phase_ids":[1,2,3,7],"returns":[1,1,0,1]}]}),
+        );
+        assert_eq!(
+            category(&normalize(&ref_out), &different_host_result),
+            [
+                "/transactions/0/phase_results/2/return",
+                "/transactions/0/returns/2"
+            ]
+        );
+        let missing_executed_stage = normalize(
+            &json!({"accepted":true,"transactions":[{"phase_ids":[1,2,7],"returns":[1,1,1]}]}),
+        );
         let missing = category(&normalize(&ref_out), &missing_executed_stage);
-        assert!(missing.iter().any(|p| p == "/transactions/0/phase_results/2/phase_id"), "{missing:?}");
-        assert!(missing.iter().any(|p| p == "/transactions/0/phase_ids/2"), "raw phase IDs must remain visible: {missing:?}");
-        assert!(missing.iter().any(|p| p == "/transactions/0/returns/3"), "raw result vector must remain visible: {missing:?}");
-        assert_eq!(ref_out["transactions"][0]["returns"], json!([1,1,1,1]));
+        assert!(
+            missing
+                .iter()
+                .any(|p| p == "/transactions/0/phase_results/2/phase_id"),
+            "{missing:?}"
+        );
+        assert!(
+            missing.iter().any(|p| p == "/transactions/0/phase_ids/2"),
+            "raw phase IDs must remain visible: {missing:?}"
+        );
+        assert!(
+            missing.iter().any(|p| p == "/transactions/0/returns/3"),
+            "raw result vector must remain visible: {missing:?}"
+        );
+        assert_eq!(ref_out["transactions"][0]["returns"], json!([1, 1, 1, 1]));
     }
 
     #[test]
