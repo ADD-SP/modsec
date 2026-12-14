@@ -56,7 +56,8 @@ fn ctl_remove_ids(control: &str) -> Option<crate::RuleIdRemoval> {
     if values.bytes().any(|byte| byte.is_ascii_whitespace()) {
         return None;
     }
-    for value in [values] {
+    {
+        let value = values;
         if let Some((left, right)) = value.split_once('-') {
             if right.contains('-') {
                 return None;
