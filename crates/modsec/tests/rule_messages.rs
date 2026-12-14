@@ -57,6 +57,43 @@ fn unconditional_actions_publish_metadata_and_respect_nolog_in_source_order() {
 }
 
 #[test]
+fn secaction_audit_policy_is_independent_of_message_visibility() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        r#"SecAction "id:804,phase:1,auditlog,msg:'red apple',pass""#,
+        "\n",
+        r#"SecAction "id:805,phase:1,noauditlog,msg:'green pear',pass""#,
+        "\n",
+        r#"SecAction "id:806,phase:1,auditlog,noauditlog,auditlog,msg:'yellow plum',pass""#,
+        "\n",
+        r#"SecAction "id:807,phase:1,nolog,auditlog,msg:'hidden fruit',pass""#,
+        "\n",
+        r#"SecAction "id:808,phase:5,noauditlog,msg:'late fruit',pass""#,
+        "\n",
+    )).unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.messages().len(), 3);
+    assert_eq!(tx.messages()[0].audit_logging, Some(true));
+    assert_eq!(tx.messages()[1].audit_logging, Some(false));
+    assert_eq!(tx.messages()[2].audit_logging, Some(true));
+    assert_eq!(tx.messages()[0].message.as_deref(), Some("red apple"));
+    tx.process_logging().unwrap();
+    assert_eq!(tx.messages().len(), 4);
+    assert_eq!(tx.messages()[3].audit_logging, Some(false));
+    assert_eq!(tx.messages()[3].message.as_deref(), Some("late fruit"));
+    assert!(!tx.messages().iter().any(|m| m.message.as_deref() == Some("hidden fruit")));
+}
+
+#[test]
+fn secaction_audit_argument_is_a_load_error() {
+    for action in ["auditlog:true", "noauditlog:false"] {
+        let source = format!(r#"SecRuleEngine On\nSecAction "id:809,phase:1,{action},pass""#);
+        assert!(Engine.load(&source).is_err(), "accepted {action}");
+    }
+}
+
+#[test]
 fn unconditional_message_metadata_rejects_malformed_values() {
     for action in ["tag:'',", "ver:'',", "severity:violet,"] {
         let source = format!("SecRuleEngine On\\nSecAction \\\"id:810,phase:1,{action}pass\\\"\\n");

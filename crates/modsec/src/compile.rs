@@ -138,6 +138,9 @@ pub(super) fn compile(
                 let mut id = None;
                 let mut phase = None;
                 let (mut log, mut message, mut logdata) = (true, None, None);
+                // Audit inclusion is an independent policy decision: it must
+                // not suppress the host-visible rule message (`nolog` does).
+                let mut audit_logging = None;
                 let (mut tags, mut version, mut severity) = (Vec::new(), None, None);
                 let mut compiled = Vec::new();
                 let parsed = crate::action_list::parse(&actions)
@@ -163,6 +166,16 @@ pub(super) fn compile(
                         // used by SecRule.
                     } else if action == "nolog" {
                         log = false;
+                    } else if action == "auditlog" {
+                        if entry.argument.is_some() {
+                            return Err(LoadError::new(line, "auditlog takes no argument"));
+                        }
+                        audit_logging = Some(true);
+                    } else if action == "noauditlog" {
+                        if entry.argument.is_some() {
+                            return Err(LoadError::new(line, "noauditlog takes no argument"));
+                        }
+                        audit_logging = Some(false);
                     } else if action == "msg" {
                         message = argument.map(str::to_owned);
                     } else if action == "logdata" {
@@ -270,7 +283,7 @@ pub(super) fn compile(
                     tags,
                     version,
                     severity,
-                    audit_logging: None,
+                    audit_logging,
                 });
             }
             Statement::Engine { value, line } => {
