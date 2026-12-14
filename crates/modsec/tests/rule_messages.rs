@@ -71,6 +71,8 @@ fn secaction_audit_policy_controls_message_retention_in_action_order() {
             "\n",
             r#"SecAction "id:808,phase:5,noauditlog,msg:'late fruit',pass""#,
             "\n",
+            r#"SecAction "id:810,phase:1,auditlog,nolog,msg:'suppressed fruit',pass""#,
+            "\n",
         ))
         .unwrap();
     let mut tx = rules.transaction(Request::new("GET"));

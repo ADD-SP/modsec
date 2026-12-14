@@ -14,6 +14,7 @@ void cb(void*, const void* p) {
 int main(int argc,char**argv) {
  ModSecurity ms; ms.setConnectorInformation("synthetic probe"); ms.setServerLogCb(cb, RuleMessageLogProperty);
  RulesSet rules; std::ifstream f(argv[1]); std::string source((std::istreambuf_iterator<char>(f)),{}); if(rules.load(source.c_str(), argv[1])<0){std::cerr<<rules.m_parserError.str();return 2;}
+ if (argc > 2) { std::cout << "loaded=1\n"; return 0; }
  Transaction tx(&ms,&rules,"probe",nullptr);
  tx.processConnection("127.0.0.1",12345,"127.0.0.1",80); tx.processURI("/", "GET", "HTTP/1.1");
  tx.addRequestHeader("Host","localhost"); tx.processRequestHeaders(); tx.processRequestBody();
