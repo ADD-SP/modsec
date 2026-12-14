@@ -1,7 +1,10 @@
 //! Scratch-side adapter for invoking the candidate's public unit primitives.
 //! Build against the separately supplied candidate checkout; this file is not
 //! linked into or distributed with the candidate engine.
-use modsec::builtins::{operator::predicate, transformation::Transform};
+use modsec::builtins::{
+    operator::{identity, lists::Lists, predicate},
+    transformation::Transform,
+};
 use serde_json::{json, Value};
 use std::io::{self, BufRead};
 
@@ -45,7 +48,35 @@ fn run(row: &Value) -> Value {
                 let capture_supported = result.offset.is_some() && captured.is_some();
                 (Some(result.matched), captured, Vec::<String>::new(), capture_supported)
             }
-            Ok(None) => (None, None, vec!["operator not implemented by candidate unit API".into()], false),
+            Ok(None) => match Lists::parse(name, param) {
+                Ok(Some(list)) => {
+                    let matched = list.is_match(&bytes);
+                    let capture = list.capture(&bytes);
+                    let capture_supported = matches!(list, Lists::Pm(_));
+                    (Some(matched), capture, Vec::<String>::new(), capture_supported)
+                }
+                Ok(None) if [b"verifyCC".as_slice(), b"verifySSN", b"verifyCPF"].iter().any(|n| name.eq_ignore_ascii_case(n)) => {
+                    match identity::evaluate(name, param, &bytes) {
+                        Ok(result) => (Some(result.matched), result.capture, Vec::<String>::new(), true),
+                        Err(error) => (None, None, vec![error.to_string()], false),
+                    }
+                }
+                Ok(None) => (None, None, vec!["operator not implemented by candidate unit API".into()], false),
+                Err(error) => (None, None, vec![error.to_string()], false),
+            },
+            Err(error) => (None, None, vec![error.to_string()], false),
+        },
+        Some("list") => match Lists::parse(name, param) {
+            Ok(Some(list)) => {
+                let matched = list.is_match(&bytes);
+                let capture = list.capture(&bytes);
+                (Some(matched), capture, Vec::<String>::new(), true)
+            }
+            Ok(None) => (None, None, vec!["list operator not implemented by candidate public API".into()], false),
+            Err(error) => (None, None, vec![error.to_string()], false),
+        },
+        Some("identity") => match identity::evaluate(name, param, &bytes) {
+            Ok(result) => (Some(result.matched), result.capture, Vec::<String>::new(), true),
             Err(error) => (None, None, vec![error.to_string()], false),
         },
         _ => (None, None, vec!["unsupported unit mode".into()], false),
@@ -58,7 +89,7 @@ fn run(row: &Value) -> Value {
     }
     if capture_requested && !capture_supported { unsupported_fields.push("output"); }
     let partial = !unsupported_fields.is_empty();
-    let unsupported_operator = errors.iter().any(|e| e == "operator not implemented by candidate unit API" || e == "unknown transformation");
+    let unsupported_operator = errors.iter().any(|e| e == "operator not implemented by candidate unit API" || e == "list operator not implemented by candidate public API" || e == "unknown transformation");
     let mut observation = json!({"status":if unsupported_operator {"unsupported"} else if !errors.is_empty(){"execution_error"}else if partial{"partial"}else{"observed"},"errors":errors,"unsupported_fields":unsupported_fields,"unsupported_reasons":unsupported_reasons,"provenance":{"adapter":"candidate_unit","api":"public builtins","resources_supported":false,"resource_requested":resource_requested,"flags_supported":false,"capture_supported":capture_supported,"capture_requested":capture_requested}});
     if let Some(value) = ret { observation["ret"] = json!(value); }
     if let Some(value) = output { observation["output"] = json!(value); }
@@ -133,5 +164,23 @@ mod tests {
         assert_eq!(result["ret"], true);
         assert_eq!(result["output"], json!([120]));
         assert_eq!(result["provenance"]["capture_supported"], true);
+    }
+
+    #[test]
+    fn invokes_public_list_and_identity_operators() {
+        let phrases = run(&json!({"mode":"operator","name":"@pm","param":"alpha beta",
+            "input":{"bytes":b"BETA".to_vec()},"capture":1,"invoke":true}));
+        assert_eq!(phrases["status"], "observed");
+        assert_eq!(phrases["ret"], true);
+        assert_eq!(phrases["output"], json!(b"beta".to_vec()));
+
+        let ip = run(&json!({"mode":"operator","name":"@ipMatch","param":"192.0.2.0/24",
+            "input":{"bytes":b"192.0.2.9".to_vec()},"invoke":true}));
+        assert_eq!(ip["ret"], true);
+
+        let identity = run(&json!({"mode":"operator","name":"verifyCC","param":"\\\\d+",
+            "input":{"bytes":b"5484605089158216".to_vec()},"capture":1,"invoke":true}));
+        assert_eq!(identity["ret"], true);
+        assert_eq!(identity["output"], json!(b"5484605089158216".to_vec()));
     }
 }
