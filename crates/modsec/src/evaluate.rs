@@ -175,6 +175,51 @@ pub(super) fn request_headers(
                             }
                             continue;
                         }
+                        if selector.eq_ignore_ascii_case("MATCHED_VARS") {
+                            // The current evaluator retains the successful chain
+                            // member's match as a one-element plural collection.
+                            // Independent rules intentionally have no live context.
+                            if let Some((value, name)) = prior_match_context.as_ref() {
+                                has_candidate = true;
+                                let transformed =
+                                    crate::apply_transformations(value, &rule.transformations);
+                                let candidate = transformed.as_ref();
+                                let matched = match operator {
+                                    MethodOperator::UnconditionalMatch => true,
+                                    MethodOperator::String(op) => {
+                                        op.evaluate(candidate, operator_parameter)
+                                    }
+                                    MethodOperator::Numeric(op) => {
+                                        op.evaluate(candidate, operator_parameter)
+                                    }
+                                    MethodOperator::Phrase(matcher) => matcher.is_match(candidate),
+                                    MethodOperator::ValidateByteRange(range) => {
+                                        range.matches(candidate)
+                                    }
+                                    MethodOperator::ValidateUrlEncoding => {
+                                        crate::validation::invalid_url_encoding(candidate)
+                                    }
+                                    MethodOperator::ValidateUtf8Encoding => {
+                                        crate::validation::invalid_utf8_encoding(candidate)
+                                    }
+                                    MethodOperator::IpMatch(matcher) => matcher.evaluate(candidate),
+                                    MethodOperator::Regex { regex, .. } => {
+                                        let found = regex.captures(candidate)?;
+                                        let yes = found.is_some();
+                                        if yes && captures.is_none() {
+                                            captures = found;
+                                            capture_subject = Some(candidate.to_vec());
+                                        }
+                                        yes
+                                    }
+                                };
+                                any |= crate::operators::negate(matched, *negated);
+                                if matched {
+                                    matched_context = Some((candidate.to_vec(), name.clone()));
+                                }
+                            }
+                            continue;
+                        }
                         if let Some(name) = selector
                             .strip_prefix("GLOBAL.")
                             .or_else(|| selector.strip_prefix("GLOBAL:"))
