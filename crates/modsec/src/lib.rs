@@ -335,6 +335,7 @@ pub struct RuleSet {
     request_body_policy: request_body::BodyPolicy,
     request_body_json_depth_limit: usize,
     response_body_mime_types_cleared: bool,
+    arguments_limit: usize,
 }
 impl RuleSet {
     /// Return effective `SecComponentSignature` values in source order.
@@ -343,6 +344,10 @@ impl RuleSet {
     /// can observe the complete effective ordered configuration.
     pub fn component_signatures(&self) -> &[String] {
         &self.component_signatures
+    }
+    /// Effective maximum number of arguments parsed from a URI query.
+    pub fn arguments_limit(&self) -> usize {
+        self.arguments_limit
     }
     /// Create an independent transaction borrowing the request.
     ///
@@ -463,6 +468,7 @@ impl Engine {
         let mut request_body_no_files_limit = 131_072usize;
         let mut request_body_action = request_body::BodyLimitAction::Reject;
         let mut request_body_json_depth_limit = 512usize;
+        let mut arguments_limit = 1000usize;
         let mut response_body_mime_types_cleared = false;
         let mut audit_engine = AuditEngineMode::Off;
         for logical in source_map.logical_lines() {
@@ -497,6 +503,13 @@ impl Engine {
             }
             if let Ok(directive) = statement::parse_directive(text) {
                 match directive.name {
+                    "SecArgumentsLimit" => {
+                        arguments_limit =
+                            directive.body.trim().parse().map_err(|_| {
+                                LoadError::new(line, "invalid SecArgumentsLimit value")
+                            })?;
+                        continue;
+                    }
                     "SecRequestBodyAccess" => {
                         request_body_access = match directive.body.trim() {
                             "On" => request_body::BodyAccess::On,
@@ -713,6 +726,7 @@ impl Engine {
             },
             request_body_json_depth_limit,
             response_body_mime_types_cleared,
+            arguments_limit,
         })
     }
 
@@ -942,7 +956,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 self.request.uri(),
                 FormLimits {
                     max_bytes: 1_048_576,
-                    max_fields: 10_000,
+                    max_fields: self.ruleset.arguments_limit,
                 },
             )
             .map_err(|_| TransactionError::State(state::StateError::PreviousExecutionFailed))?;

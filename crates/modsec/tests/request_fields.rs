@@ -657,3 +657,16 @@ fn query_parser_distinguishes_absence_and_empty_and_decodes_bytes() {
     assert_eq!(args[1].value.as_bytes(), b"\xff");
     assert_eq!(args[2].value.as_bytes(), b"");
 }
+
+#[test]
+fn sec_arguments_limit_caps_uri_parsing_and_rejects_bad_configuration() {
+    use modsec::{Engine, Request};
+    let rules = Engine
+        .load("SecRuleEngine On\nSecArgumentsLimit 1\n")
+        .unwrap();
+    assert_eq!(rules.arguments_limit(), 1);
+    let mut tx = rules.transaction(Request::with_uri(b"GET", b"/?fruit=pear&color=red"));
+    assert!(tx.process_request_headers().is_err());
+    assert!(Engine.load("SecArgumentsLimit nope\n").is_err());
+    assert!(Engine.load("SecArgumentsLimit 0\n").is_ok());
+}
