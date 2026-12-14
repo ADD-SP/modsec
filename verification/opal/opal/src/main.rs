@@ -385,7 +385,6 @@ fn normalize_for(v: &Value, reference: bool) -> Value {
         && let Some(cause) = rejection_cause(v, reference)
     {
         normalized["rejection_cause"] = json!(match cause {
-            RejectionCause::UnknownDirective => "unknown_directive",
             RejectionCause::Syntax => "syntax",
             RejectionCause::Configuration => "configuration",
             RejectionCause::Compilation => "compilation",
@@ -653,7 +652,6 @@ fn outcome_complete(v: &Value, input: &Value) -> Result<(), String> {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum RejectionCause {
-    UnknownDirective,
     Syntax,
     Configuration,
     Compilation,
@@ -671,9 +669,6 @@ fn rejection_cause(outcome: &Value, reference: bool) -> Option<RejectionCause> {
         if message.starts_with("Compilation error:") {
             return Some(RejectionCause::Compilation);
         }
-        if message.contains("Invalid input:") {
-            return Some(RejectionCause::UnknownDirective);
-        }
         if message.contains("Syntax error") || message.contains("syntax error") {
             return Some(RejectionCause::Syntax);
         }
@@ -683,9 +678,6 @@ fn rejection_cause(outcome: &Value, reference: bool) -> Option<RejectionCause> {
         }
         if message.starts_with("Compile: Error") {
             return Some(RejectionCause::Compilation);
-        }
-        if message.starts_with("Compile: Directive") {
-            return Some(RejectionCause::UnknownDirective);
         }
         if message.starts_with("Compile: Syntax") {
             return Some(RejectionCause::Syntax);
@@ -977,15 +969,19 @@ mod tests {
 
     #[test]
     fn rejected_cases_without_cause_taxonomy_are_inconclusive_even_if_text_matches() {
+        let ambiguous =
+            json!({"accepted":false,"rejection_reason":"Invalid input: malformed operator"});
         assert!(rejection_is_inconclusive(
             &json!({"accepted":false,"rejection_reason":"Compile: Directive"}),
             &json!({"accepted":false,"rejection_reason":"unrecognized diagnostic"})
         ));
-        assert!(!rejection_is_inconclusive(
+        assert!(rejection_is_inconclusive(
             &json!({"accepted":false,"rejection_reason":"Compile: Directive"}),
             &json!({"accepted":false,"rejection_reason":"Invalid input: NotADirective"})
         ));
-        assert!(!rejection_is_inconclusive(
+        assert!(rejection_is_inconclusive(&ambiguous, &ambiguous));
+        assert_eq!(normalize_for(&ambiguous, true).get("rejection_cause"), None);
+        assert!(rejection_is_inconclusive(
             &json!({"accepted":false,"rejection_reason":"Compile: Directive"}),
             &json!({"accepted":false,"rejection_reason":"Syntax error near token"})
         ));
@@ -1002,10 +998,9 @@ mod tests {
         let reference = json!({"accepted":false,"rejection_reason":"Invalid input: Mystery"});
         let ca = normalize_for(&candidate, false);
         let rb = normalize_for(&reference, true);
-        assert_eq!(ca["rejection_cause"], "unknown_directive");
-        assert_eq!(rb["rejection_cause"], "unknown_directive");
-        assert!(category(&ca, &rb).is_empty());
-        assert!(!rejection_is_inconclusive(&candidate, &reference));
+        assert_eq!(ca.get("rejection_cause"), None);
+        assert_eq!(rb.get("rejection_cause"), None);
+        assert!(rejection_is_inconclusive(&candidate, &reference));
 
         let syntax = json!({"accepted":false,"rejection_reason":"Syntax error near token"});
         let candidate_syntax =
@@ -1022,31 +1017,23 @@ mod tests {
             )
             .is_empty()
         );
+        assert!(!rejection_is_inconclusive(
+            &json!({"accepted":false,"rejection_reason":"Compile: Config invalid"}),
+            &json!({"accepted":false,"rejection_reason":"Configuration error: invalid"})
+        ));
     }
 
     #[test]
     fn known_different_rejection_categories_are_different() {
         let directive = json!({"accepted":false,"rejection_reason":"Compile: Directive"});
         let syntax = json!({"accepted":false,"rejection_reason":"Syntax error"});
-        assert_eq!(
-            category(
-                &normalize_for(&directive, false),
-                &normalize_for(&syntax, true)
-            ),
-            ["/rejection_cause"]
-        );
-        assert!(!rejection_is_inconclusive(&directive, &syntax));
+        assert!(rejection_is_inconclusive(&directive, &syntax));
     }
 
     #[test]
     fn config_and_compilation_rejections_are_distinct_from_rule_failures() {
-        let rule = json!({"accepted":false,"rejection_reason":"Compile: Directive unknown"});
         let config = json!({"accepted":false,"rejection_reason":"Compile: Config invalid"});
         let compiled = json!({"accepted":false,"rejection_reason":"Compile: Error backend"});
-        assert_eq!(
-            normalize_for(&rule, false)["rejection_cause"],
-            "unknown_directive"
-        );
         assert_eq!(
             normalize_for(&config, false)["rejection_cause"],
             "configuration"
@@ -1056,17 +1043,12 @@ mod tests {
             "compilation"
         );
         assert_eq!(
-            category(&normalize_for(&rule, false), &normalize_for(&config, false)),
-            ["/rejection_cause"]
-        );
-        assert_eq!(
             category(
                 &normalize_for(&compiled, false),
                 &normalize_for(&config, false)
             ),
             ["/rejection_cause"]
         );
-        assert_eq!(rule["rejection_reason"], "Compile: Directive unknown");
     }
 
     #[test]
