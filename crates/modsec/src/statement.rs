@@ -140,6 +140,16 @@ pub fn parse_directive(source: &str) -> Result<Directive<'_>, ParseError> {
     {
         return Err(ParseError { offset: body });
     }
+    if name.eq_ignore_ascii_case("SecTmpDir") || name.eq_ignore_ascii_case("SecDataDir") {
+        let operand = source[body..end].trim();
+        // The generated grammar's quoted() rule is also used for path operands;
+        // validate one complete operand here while preserving its spelling.
+        let quoted = operand.starts_with('"') && operand.ends_with('"') && operand.len() >= 2;
+        let bare = !operand.is_empty() && !operand.bytes().any(|b| b.is_ascii_whitespace());
+        if !quoted && !bare {
+            return Err(ParseError { offset: body });
+        }
+    }
     Ok(Directive {
         name,
         body: &source[body..end],
