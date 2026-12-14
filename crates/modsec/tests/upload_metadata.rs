@@ -133,9 +133,8 @@ fn public_sec_rule_chain_matches_borrowed_metadata_on_every_member() {
         field_name: b"upload",
         file_name: b"client.bin",
     }];
-    let mut tx = rules.transaction(
-        Request::with_uri(b"POST", b"/").with_upload_metadata(&matching),
-    );
+    let mut tx =
+        rules.transaction(Request::with_uri(b"POST", b"/").with_upload_metadata(&matching));
     assert_eq!(
         tx.process_request_headers().unwrap(),
         Outcome::Deny {
@@ -148,8 +147,7 @@ fn public_sec_rule_chain_matches_borrowed_metadata_on_every_member() {
         field_name: b"upload",
         file_name: b"other.bin",
     }];
-    let mut tx = rules.transaction(
-        Request::with_uri(b"POST", b"/").with_upload_metadata(&nonmatching),
-    );
+    let mut tx =
+        rules.transaction(Request::with_uri(b"POST", b"/").with_upload_metadata(&nonmatching));
     assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
 }
