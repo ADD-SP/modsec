@@ -326,7 +326,13 @@ pub(super) fn request_headers(
                                     )
                                     .into());
                                 }
-                                let expanded = state.expand_bytes(value)?;
+                                let expanded = state.expand_bytes_with_context(
+                                    value,
+                                    matched
+                                        .as_ref()
+                                        .map(|(value, name)| (value.as_slice(), name.as_slice())),
+                                    Some(request.method()),
+                                )?;
                                 collections
                                     .store_or_update(
                                         Collection::Ip,

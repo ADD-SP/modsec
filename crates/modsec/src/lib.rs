@@ -744,6 +744,55 @@ mod persistent_collection_integration_tests {
     }
 
     #[test]
+    fn ip_setvar_expands_match_and_request_context_but_preserves_literals() {
+        let rules = Engine.load(
+            r#"SecRuleEngine On
+SecAction "id:900041,phase:1,initcol:ip=192.0.2.41,pass,nolog"
+SecRule REQUEST_METHOD "@streq POST" "id:900042,phase:1,pass,setvar:IP.match=%{MATCHED_VAR},setvar:IP.method=%{REQUEST_METHOD},setvar:IP.literal=literal-value"
+"#,
+        ).unwrap();
+        let mut tx = rules.transaction(Request::new("POST"));
+        assert_eq!(
+            tx.process_request_headers().unwrap(),
+            super::Outcome::Continue
+        );
+        let store = rules.collections();
+        assert_eq!(
+            store.get(Collection::Ip, "192.0.2.41:match").unwrap(),
+            Some(b"POST".to_vec())
+        );
+        assert_eq!(
+            store.get(Collection::Ip, "192.0.2.41:method").unwrap(),
+            Some(b"POST".to_vec())
+        );
+        assert_eq!(
+            store.get(Collection::Ip, "192.0.2.41:literal").unwrap(),
+            Some(b"literal-value".to_vec())
+        );
+    }
+
+    #[test]
+    fn ip_setvar_missing_match_context_is_an_error_not_a_literal_or_empty_value() {
+        let rules = Engine
+            .load(
+                r#"SecRuleEngine On
+SecAction "id:900043,phase:1,initcol:ip=192.0.2.43,pass,nolog"
+SecAction "id:900044,phase:1,setvar:IP.value=%{MATCHED_VAR},pass,nolog"
+"#,
+            )
+            .unwrap();
+        let mut tx = rules.transaction(Request::new("GET"));
+        assert!(tx.process_request_headers().is_err());
+        assert_eq!(
+            rules
+                .collections()
+                .get(Collection::Ip, "192.0.2.43:value")
+                .unwrap(),
+            None
+        );
+    }
+
+    #[test]
     fn engine_ip_selector_reads_shared_value_across_transactions() {
         let rules = Engine
             .load(
