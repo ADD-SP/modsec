@@ -14,3 +14,18 @@
 
   Reproduce from this directory with `g++ -std=c++17 verification/gaps/evidence/non-file-limit-native-probe.cpp $(pkg-config --cflags --libs modsecurity) -o /tmp/native` then `bash verification/gaps/evidence/non-file-limit-native-matrix.sh` (the script invokes `/tmp/native`). The probe files are retained alongside this gap entry. Each case loads a rules string containing `SecRuleEngine <mode>`, `SecRequestBodyAccess On`, `SecRequestBodyNoFilesLimit <n>`, `SecRequestBodyLimit <n>`, `SecRequestBodyLimitAction <action>` and the REQBODY_ERROR phase-2 rule above; then follows the public transaction stage sequence listed above and prints stage return values and intervention status. The complete inline configurations and observed result pairs are recorded above; no FFI or production dependency was added.
 - **Evidence boundary:** native public-API evidence confirms URLENCODED/default behavior and config handling, but does not establish parity for JSON/XML/multipart or native error/log details. No live requests.
+
+## Remaining host-phase discrepancy reproduced after #189
+
+The earlier paired case in PR #164 comment `7713116982` is now a dedicated current-main regression. Exact conditions: Engine On, BodyAccess On, RequestBodyLimit 100, LimitAction Reject, NoFilesLimit 4, phase-2 `ARGS:fruit @streq pear` deny status 418, POST body `fruit=pear` (10 bytes), URLENCODED Content-Type and Content-Length 10. Current Rust `process_request_headers()` returns `Continue`, then `process_request_body()` returns `RequestBodyRejected { status: 403 }`; no phase-2 match message is produced. Two separately-created Rust transactions produce the same result. The permanent regression is `low_no_files_urlencoded_limit_is_transaction_local_and_prevents_phase_two_match` in `crates/modsec/tests/request_fields.rs`.
+
+Reproduced against the local unmodified v3.0.17 public C++ API using the retained `non-file-limit-native-probe.cpp` (same lifecycle: connection, URI, headers, append, body, intervention):
+
+```sh
+g++ -std=c++17 verification/gaps/evidence/non-file-limit-native-probe.cpp $(pkg-config --cflags --libs modsecurity) -o /tmp/native-form
+/tmp/native-form $'SecRuleEngine On\nSecRequestBodyAccess On\nSecRequestBodyLimit 100\nSecRequestBodyLimitAction Reject\nSecRequestBodyNoFilesLimit 4\nSecRule ARGS:fruit "@streq pear" "id:98110,phase:2,deny,status:418"\n' On application/x-www-form-urlencoded 10
+```
+
+Raw output: `load=1 err=` and `headers=1 append=1 body=1 intervention=0 status=0 bodylen=10`. Native exposes neither the 403 Rust rejection nor the 418 rule intervention in this exact scenario. This distinguishes native host phase return/intervention from the Rust `Outcome` and messages; it does not justify changing either to mimic an internal error flag. The prior comment's cap-20 and omitted-directive controls established that the same phase-2 rule matches/intervenes with 418 when the complete form is available. Existing boundary tests cover below/at/above and body-limit precedence; the current discrepancy is specifically the over-NoFiles-limit host result. No file part or upload involved.
+
+**Status remains open.** Available native public results show that limit crossing with `Reject` does not itself prove a 403 host intervention, while the Rust `BodyPolicy` currently turns this outcome into `RequestBodyRejected`. Do not change general policy semantics without establishing the native behavior across the relevant rejection/action and processor conditions; in particular preserve #178 JSON, #181 multipart, #187 body caps, and #189 phase-two matching. No production behavior change is claimed by this regression-only update.
