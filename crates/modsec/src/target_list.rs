@@ -209,7 +209,11 @@ impl Compiled {
             .map(|(index, target)| {
                 let position = positions.map_or(index, |positions| positions[index]);
                 let family = target.variable.to_ascii_uppercase();
-                if family != "REQUEST_HEADERS" && family != "ARGS" && family != "REQUEST_COOKIES" {
+                if family != "REQUEST_HEADERS"
+                    && family != "ARGS"
+                    && family != "ARGS_NAMES"
+                    && family != "REQUEST_COOKIES"
+                {
                     return Err(SelectionError::UnsupportedFamily(family));
                 }
                 Ok(Rule {
@@ -227,7 +231,7 @@ impl Compiled {
                 position: positions.map_or(index, |positions| positions[index]),
                 collection: matches!(
                     target.variable.to_ascii_uppercase().as_str(),
-                    "REQUEST_HEADERS" | "ARGS" | "REQUEST_COOKIES"
+                    "REQUEST_HEADERS" | "ARGS" | "ARGS_NAMES" | "REQUEST_COOKIES"
                 ),
             })
             .collect();
@@ -260,6 +264,10 @@ impl Compiled {
                     .collect::<Vec<_>>(),
             ),
             ("ARGS", argument_candidates(request.argument_view())),
+            (
+                "ARGS_NAMES",
+                argument_name_candidates(request.argument_view()),
+            ),
             (
                 "REQUEST_COOKIES",
                 crate::variables::cookie_candidates(request)
@@ -319,6 +327,16 @@ fn argument_candidates<'a>(view: ArgumentView<'a>) -> Vec<Candidate<'a>> {
             all
         }
     }
+}
+
+fn argument_name_candidates<'a>(view: ArgumentView<'a>) -> Vec<Candidate<'a>> {
+    argument_candidates(view)
+        .into_iter()
+        .map(|arg| Candidate {
+            value: arg.name,
+            ..arg
+        })
+        .collect()
 }
 
 #[cfg(test)]
