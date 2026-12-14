@@ -205,7 +205,7 @@ SecRule &TX:detection_paranoia_level "@eq 0" \
     nolog,\
     tag:'OWASP_CRS',\
     ver:'OWASP_CRS/4.31.0',\
-    setvar:'tx.detection_paranoia_level=%{TX.blocking_paranoia_level}'"#;
+    setvar:'tx.detection_paranoia_level=%{TX.blocking_paranoia_level}'""#;
     let rules = Engine.load(source).unwrap();
     let mut missing = rules.transaction(Request::new("GET"));
     assert_eq!(
