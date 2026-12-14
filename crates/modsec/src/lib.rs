@@ -28,7 +28,7 @@ pub enum LoadErrorKind {
 }
 
 /// Failure to parse or validate a supported ruleset.
-#[derive(Clone, Debug, Eq, PartialEq)]
+#[derive(Debug)]
 pub struct LoadError {
     /// Structured error category.
     pub kind: LoadErrorKind,
@@ -37,6 +37,7 @@ pub struct LoadError {
     /// One-based source column, when available.
     pub column: Option<usize>,
     message: String,
+    cause: Option<std::num::ParseIntError>,
 }
 impl LoadError {
     /// Return the structured failure category.
@@ -53,7 +54,13 @@ impl fmt::Display for LoadError {
         write!(f, "{}", self.message)
     }
 }
-impl std::error::Error for LoadError {}
+impl std::error::Error for LoadError {
+    fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
+        self.cause
+            .as_ref()
+            .map(|error| error as &(dyn std::error::Error + 'static))
+    }
+}
 
 /// Synchronous default engine facade.
 #[derive(Clone, Copy, Debug, Default)]
@@ -150,22 +157,41 @@ impl RuleSet {
                 line: Some(line),
                 column: Some(column),
                 message: format!("invalid or unsupported ruleset: {e}"),
+                cause: None,
             }
         })?;
         let rules = parsed
             .into_iter()
-            .map(|(method, id, status)| {
+            .map(|(method, id, id_offset, status, status_offset)| {
                 let id = id.parse::<u64>().map_err(|_| LoadError {
                     kind: LoadErrorKind::NumericRange,
-                    line: None,
-                    column: None,
+                    line: Some(source[..id_offset].bytes().filter(|b| *b == b'\n').count() + 1),
+                    column: Some(
+                        source[..id_offset]
+                            .rsplit('\n')
+                            .next()
+                            .map_or(1, |s| s.chars().count() + 1),
+                    ),
                     message: "rule id exceeds u64".into(),
+                    cause: id.parse::<u64>().err(),
                 })?;
                 let status = status.parse::<u32>().map_err(|_| LoadError {
                     kind: LoadErrorKind::NumericRange,
-                    line: None,
-                    column: None,
+                    line: Some(
+                        source[..status_offset]
+                            .bytes()
+                            .filter(|b| *b == b'\n')
+                            .count()
+                            + 1,
+                    ),
+                    column: Some(
+                        source[..status_offset]
+                            .rsplit('\n')
+                            .next()
+                            .map_or(1, |s| s.chars().count() + 1),
+                    ),
                     message: "status exceeds u32".into(),
+                    cause: status.parse::<u32>().err(),
                 })?;
                 Ok(Rule { method, id, status })
             })
