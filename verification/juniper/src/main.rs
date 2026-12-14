@@ -560,7 +560,9 @@ fn case(seed: u64, n: u64, mode: &str) -> String {
                 ["t:none", "t:lowercase", "t:trim"][rng.pick(3)].to_string(),
                 [
                     "pass,log",
-                    "setvar:tx.juniper=+1,pass",
+                    // The public callback observes RuleMessage records, so
+                    // every positively expected rule must explicitly log.
+                    "setvar:tx.juniper=+1,pass,log",
                     "deny,status:403,log",
                     "setvar:tx.juniper=2,pass,log",
                 ][rng.pick(4)]

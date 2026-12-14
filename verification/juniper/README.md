@@ -51,7 +51,12 @@ satisfy the generator's predeclared expectation and 112 do not. These are
 expectation disagreements, not load failures. The harness now accepts these
 as diagnostic outcomes and reports callback IDs, structured audit IDs and
 interventions per transaction; it does not normalize them into a fabricated
-pass rate. A per-case causal classification of the 112 remains outstanding;
+pass rate. Inspection identified one generator pairing defect: a positive
+expectation was assigned to `setvar:tx.juniper=+1,pass`, but this action does
+not emit the RuleMessage required by the independent callback/audit witness.
+Combination generation now adds `log` to that branch so the expectation is
+independently observable. Other historical mismatches have not been
+case-classified; they remain diagnostics, not passes.
 therefore none is claimed explained or compatible. Review the individual JSONL
 observations before treating any disagreement as a ModSecurity behavior
 finding. Callback and audit IDs have different scopes: callback IDs are
