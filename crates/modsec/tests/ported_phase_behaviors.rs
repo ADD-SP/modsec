@@ -85,7 +85,7 @@ fn non_file_limit_caps_urlencoded_but_not_plain_or_other_processors() {
         name: b"Content-Type",
         value: b"application/json",
     }];
-    let json_body = br#"{"a":1}"#;
+    let json_body = b"abcdef";
     let mut other = rules.transaction(
         Request::new("POST")
             .with_headers(&json)
