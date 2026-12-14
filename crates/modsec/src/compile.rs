@@ -299,11 +299,14 @@ pub(super) fn compile(
             } => {
                 let parent = continuation.take();
                 let actionless = actions.trim().is_empty();
-                let parsed_actions = if actionless { Vec::new() } else {
+                let parsed_actions = if actionless {
+                    Vec::new()
+                } else {
                     crate::action_list::parse(&actions)
                         .map_err(|_| LoadError::new(line, "invalid action list"))?
                 };
-                let requested_phase = parsed_actions.iter()
+                let requested_phase = parsed_actions
+                    .iter()
                     .find(|a| a.name == "phase")
                     .and_then(|a| a.argument)
                     .and_then(|v| v.trim_matches(['\'', '"']).parse::<usize>().ok())
@@ -869,10 +872,14 @@ pub(super) fn compile(
             let mut conditions = vec![starter.condition.clone()];
             while let Some(member) = rules.get(index) {
                 conditions.push(member.condition.clone());
+                let continues = member.chain;
                 starter.actions.extend(member.actions.iter().cloned());
                 index += 1;
-                if !member.chain {
+                if !continues {
                     break;
+                }
+                if index == rules.len() {
+                    return Err(LoadError::new(1, "unterminated rule chain"));
                 }
             }
             starter.condition = RuleCondition::All(conditions);
