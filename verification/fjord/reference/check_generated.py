@@ -18,12 +18,14 @@ for number, line in enumerate(sys.stdin, 1):
             or case["v"] != 1 or isinstance(case["v"], bool)
             or not isinstance(case["id"], str)
             or not re.fullmatch(r"fjord-[0-9a-f]{16}-[0-9a-f]{16}", case["id"])
-            or not isinstance(case["rules"], str) or not isinstance(case["transactions"], list):
+            or not isinstance(case["rules"], str) or not isinstance(case["transactions"], list)):
         raise SystemExit(f"invalid case shape at line {number}")
-    tx = case["transactions"][0] if case["transactions"] else None
-    if tx is not None and (not isinstance(tx, dict) or not {"method", "uri"} <= tx.keys()
-            or not isinstance(tx["method"], str) or not isinstance(tx["uri"], str)):
-        raise SystemExit(f"invalid first transaction at line {number}")
+    if not case["transactions"]:
+        raise SystemExit(f"empty transactions at line {number}")
+    for tx in case["transactions"]:
+        if (not isinstance(tx, dict) or not {"method", "uri"} <= tx.keys()
+                or not isinstance(tx["method"], str) or not isinstance(tx["uri"], str)):
+            raise SystemExit(f"invalid transaction at line {number}")
     cases.append(case)
 if len({case["id"] for case in cases}) != len(cases):
     raise SystemExit("duplicate case ID")
@@ -32,13 +34,16 @@ def field(value):
     return len(value).to_bytes(8, "big") + value
 
 data = b"".join(field(case["id"]) + field(case["rules"])
-                + field(case["transactions"][0]["method"] if case["transactions"] else "")
-                + field(case["transactions"][0]["uri"] if case["transactions"] else "") for case in cases)
+                + field(case["transactions"][0]["method"])
+                + field(case["transactions"][0]["uri"]) for case in cases)
 loader = Path(__file__).resolve().with_name("load_batch")
 diagnostics = Path(sys.argv[1]) if len(sys.argv) > 1 else Path("load_batch.stderr.log")
 proc = subprocess.run([str(loader)], input=data, stdout=subprocess.PIPE,
                       stderr=diagnostics.open("wb"), check=True)
-results = proc.stdout.decode("ascii").splitlines()
+try:
+    results = proc.stdout.decode("ascii").splitlines()
+except UnicodeDecodeError as error:
+    raise SystemExit(f"non-ASCII loader output: {error}")
 if len(results) != len(cases):
     raise SystemExit(f"expected {len(cases)} results, got {len(results)}")
 for number, (case, result) in enumerate(zip(cases, results), 1):
