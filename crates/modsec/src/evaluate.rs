@@ -73,6 +73,7 @@ pub(super) fn request_headers(
                                 MethodOperator::Numeric(op) => {
                                     op.evaluate(candidate, parameter.as_bytes())
                                 }
+                                MethodOperator::Phrase(matcher) => matcher.is_match(candidate),
                                 MethodOperator::ValidateByteRange(range) => {
                                     range.matches(candidate)
                                 }
@@ -82,8 +83,12 @@ pub(super) fn request_headers(
                                 MethodOperator::ValidateUtf8Encoding => {
                                     crate::validation::invalid_utf8_encoding(candidate)
                                 }
-                                MethodOperator::Regex { regex, negated } => {
-                                    if !negated {
+                                MethodOperator::IpMatch(matcher) => matcher.evaluate(candidate),
+                                MethodOperator::Regex {
+                                    regex,
+                                    negated: op_negated,
+                                } => {
+                                    if !op_negated {
                                         let found = regex.captures(candidate)?;
                                         let matched = found.is_some();
                                         if matched && captures.is_none() {
@@ -120,6 +125,7 @@ pub(super) fn request_headers(
                         let matched = match operator {
                             MethodOperator::String(op) => op.evaluate(value, &rhs),
                             MethodOperator::Numeric(op) => op.evaluate(value, &rhs),
+                            MethodOperator::Phrase(matcher) => matcher.is_match(value),
                             MethodOperator::ValidateByteRange(range) => range.matches(value),
                             MethodOperator::ValidateUrlEncoding => {
                                 crate::validation::invalid_url_encoding(value)
@@ -127,6 +133,7 @@ pub(super) fn request_headers(
                             MethodOperator::ValidateUtf8Encoding => {
                                 crate::validation::invalid_utf8_encoding(value)
                             }
+                            MethodOperator::IpMatch(matcher) => matcher.evaluate(value),
                             MethodOperator::Regex {
                                 regex,
                                 negated: op_negated,
@@ -169,6 +176,7 @@ pub(super) fn request_headers(
                         let current = match operator {
                             MethodOperator::String(op) => op.evaluate(value, &rhs),
                             MethodOperator::Numeric(op) => op.evaluate(value, &rhs),
+                            MethodOperator::Phrase(matcher) => matcher.is_match(value),
                             MethodOperator::ValidateByteRange(range) => range.matches(value),
                             MethodOperator::ValidateUrlEncoding => {
                                 crate::validation::invalid_url_encoding(value)
@@ -176,6 +184,7 @@ pub(super) fn request_headers(
                             MethodOperator::ValidateUtf8Encoding => {
                                 crate::validation::invalid_utf8_encoding(value)
                             }
+                            MethodOperator::IpMatch(matcher) => matcher.evaluate(value),
                             MethodOperator::Regex { regex, .. } => regex.is_match(value)?,
                         };
                         matched |= current;
@@ -214,6 +223,7 @@ pub(super) fn request_headers(
                     Some(value) => match operator {
                         MethodOperator::String(op) => op.evaluate(value, parameter.as_bytes()),
                         MethodOperator::Numeric(op) => op.evaluate(value, parameter.as_bytes()),
+                        MethodOperator::Phrase(matcher) => matcher.is_match(value),
                         MethodOperator::ValidateByteRange(range) => range.matches(value),
                         MethodOperator::ValidateUrlEncoding => {
                             crate::validation::invalid_url_encoding(value)
@@ -221,6 +231,7 @@ pub(super) fn request_headers(
                         MethodOperator::ValidateUtf8Encoding => {
                             crate::validation::invalid_utf8_encoding(value)
                         }
+                        MethodOperator::IpMatch(matcher) => matcher.evaluate(value),
                         MethodOperator::Regex { regex, .. } => regex.is_match(value)?,
                     },
                 };

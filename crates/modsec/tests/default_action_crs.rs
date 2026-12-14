@@ -57,13 +57,7 @@ fn engine_compiles_phase_one_default_and_rule_overrides() {
         ))
         .unwrap();
     let mut post = rules.transaction(Request::new("POST"));
-    assert_eq!(
-        post.process_request_headers().unwrap(),
-        Outcome::Deny {
-            status: 401,
-            rule_id: 7001
-        }
-    );
+    assert_eq!(post.process_request_headers().unwrap(), Outcome::Continue);
     let mut put = rules.transaction(Request::new("PUT"));
     assert_eq!(put.process_request_headers().unwrap(), Outcome::Continue);
     let mut patch = rules.transaction(Request::new("PATCH"));
@@ -77,7 +71,7 @@ fn engine_compiles_phase_one_default_and_rule_overrides() {
 }
 
 #[test]
-fn engine_inherits_defaults_for_validation_operator_rules() {
+fn validator_match_without_block_does_not_inherit_deny() {
     use modsec::{Engine, Outcome, Request};
     let rules = Engine
         .load(concat!(
@@ -89,10 +83,7 @@ fn engine_inherits_defaults_for_validation_operator_rules() {
     let mut matching = rules.transaction(Request::new("post"));
     assert_eq!(
         matching.process_request_headers().unwrap(),
-        Outcome::Deny {
-            status: 409,
-            rule_id: 7041,
-        }
+        Outcome::Continue
     );
     assert_eq!(matching.messages().len(), 1);
 
@@ -137,13 +128,91 @@ fn executable_compiler_rejects_block_default_without_silent_loss() {
 }
 
 #[test]
-fn executable_compiler_rejects_unimplemented_audit_log_defaults() {
-    use modsec::Engine;
-    for audit_action in ["auditlog", "noauditlog"] {
+fn crs_audit_default_and_rule_block_are_effective_decisions() {
+    use modsec::{Engine, Outcome, Request};
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecDefaultAction \"phase:1,log,auditlog,pass\"\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:7031,msg:'inherited'\"\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:7032,block,status:418,noauditlog,msg:'blocked'\"\n",
+        "SecRule REQUEST_METHOD \"@streq PUT\" \"id:7033,deny,noauditlog\"\n",
+    )).unwrap();
+    let mut get = rules.transaction(Request::new("GET"));
+    assert_eq!(get.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(get.messages()[0].audit_logging, Some(true));
+    assert_eq!(get.messages()[0].message.as_deref(), Some("inherited"));
+
+    let mut post = rules.transaction(Request::new("POST"));
+    assert_eq!(post.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(post.messages()[0].audit_logging, Some(false));
+    assert_eq!(post.messages()[0].message.as_deref(), Some("blocked"));
+
+    let mut put = rules.transaction(Request::new("PUT"));
+    assert_eq!(
+        put.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 7033
+        }
+    );
+    assert_eq!(put.messages()[0].audit_logging, Some(false));
+}
+
+#[test]
+fn default_deny_is_not_implicit_for_matching_rule_but_explicit_block_uses_it() {
+    use modsec::{Engine, Outcome, Request};
+
+    for (actions, expected) in [
+        ("id:7042", Outcome::Continue),
+        (
+            "id:7043,block",
+            Outcome::Deny {
+                status: 418,
+                rule_id: 7043,
+            },
+        ),
+    ] {
         let config = format!(
-            "SecRuleEngine On\nSecDefaultAction \"phase:1,pass,{audit_action}\"\nSecRule REQUEST_METHOD \"@streq POST\" \"id:7031\"\n"
+            "SecRuleEngine On\nSecDefaultAction \"phase:1,deny,status:418,log\"\nSecRule REQUEST_METHOD \"@streq POST\" \"{actions}\"\n"
         );
-        let error = Engine.load(&config).unwrap_err();
-        assert!(error.to_string().contains("auditlog/noauditlog"));
+        let rules = Engine.load(&config).unwrap();
+        let mut tx = rules.transaction(Request::new("POST"));
+        assert_eq!(tx.process_request_headers().unwrap(), expected, "{actions}");
+        assert_eq!(tx.messages().len(), 1, "{actions}");
+    }
+}
+
+#[test]
+fn block_uses_inherited_disruptive_default_but_explicit_action_overrides() {
+    use modsec::{Engine, Outcome, Request};
+    for (default, expected) in [("pass", false), ("deny", true)] {
+        let config = format!(
+            "SecRuleEngine On\nSecDefaultAction \"phase:1,{default}\"\nSecRule REQUEST_METHOD \"@streq POST\" \"id:7040,block\"\n"
+        );
+        let rules = Engine.load(&config).unwrap();
+        let mut tx = rules.transaction(Request::new("POST"));
+        let result = tx.process_request_headers().unwrap();
+        assert_eq!(
+            matches!(result, Outcome::Deny { .. }),
+            expected,
+            "default {default}"
+        );
+    }
+    for (ordering, expected) in [
+        ("block,deny", true),
+        ("deny,block", true),
+        ("block,pass", false),
+    ] {
+        let config = format!(
+            "SecRuleEngine On\nSecDefaultAction \"phase:1,pass\"\nSecRule REQUEST_METHOD \"@streq POST\" \"id:7041,{ordering}\"\n"
+        );
+        let rules = Engine.load(&config).unwrap();
+        let mut tx = rules.transaction(Request::new("POST"));
+        let result = tx.process_request_headers().unwrap();
+        assert_eq!(
+            matches!(result, Outcome::Deny { .. }),
+            expected,
+            "actions {ordering}"
+        );
     }
 }

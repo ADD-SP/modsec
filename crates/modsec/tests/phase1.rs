@@ -76,6 +76,96 @@ fn three_independent_transactions() {
 }
 
 #[test]
+fn implicit_regex_operator_supports_match_negation_and_invalid_pattern() {
+    // This is the raw SecLang spelling used by recommended configurations:
+    // absent an explicit @operator prefix, the quoted operand is a regex.
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            r#"SecRule REQUEST_METHOD "^P[OA]ST$" "id:8101,phase:1,deny,status:403""#,
+            "\n",
+            r#"SecRule REQUEST_METHOD "!^GET$" "id:8102,phase:1,deny,status:404""#,
+            "\n",
+        ))
+        .unwrap();
+    for (method, expected) in [
+        (
+            b"POST".as_slice(),
+            Outcome::Deny {
+                status: 403,
+                rule_id: 8101,
+            },
+        ),
+        (
+            b"PAST".as_slice(),
+            Outcome::Deny {
+                status: 403,
+                rule_id: 8101,
+            },
+        ),
+        (b"GET".as_slice(), Outcome::Continue),
+    ] {
+        let mut tx = rules.transaction(Request::with_uri(method, b"/"));
+        assert_eq!(tx.process_request_headers().unwrap(), expected);
+    }
+    let mut tx = rules.transaction(Request::with_uri(b"PUT", b"/"));
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 404,
+            rule_id: 8102
+        }
+    );
+
+    let invalid = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        r#"SecRule REQUEST_METHOD "(" "id:8103,phase:1,pass""#,
+        "\n"
+    ));
+    assert!(invalid.is_err());
+}
+
+#[test]
+fn implicit_regex_preserves_whitespace_and_matches_tx_values() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecAction \"id:8110,phase:1,pass,setvar:TX.method=GET POST\"\n",
+            r#"SecRule TX:method "^GET POST$" "id:8111,phase:1,deny,status:405""#,
+            "\n",
+            r#"SecRule TX:method "!^GET POST$" "id:8112,phase:1,deny,status:406""#,
+            "\n",
+        ))
+        .unwrap();
+    let mut tx = rules.transaction(Request::with_uri(b"GET", b"/"));
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 405,
+            rule_id: 8111
+        }
+    );
+    // Test the negated whitespace-bearing pattern independently so the
+    // preceding positive rule cannot deny before the negated rule is reached.
+    let negated = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecAction \"id:8113,phase:1,pass,setvar:TX.method=GET\"\n",
+            r#"SecRule TX:method "!^GET POST$" "id:8114,phase:1,deny,status:406""#,
+            "\n",
+        ))
+        .unwrap();
+    let mut tx = negated.transaction(Request::with_uri(b"GET", b"/"));
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 406,
+            rule_id: 8114
+        }
+    );
+}
+
+#[test]
 fn multiple_rules_decline_then_match_in_source_order() {
     let rules = Engine
         .load(concat!(
@@ -929,6 +1019,46 @@ fn regex_runtime_errors_are_typed_and_sticky() {
             modsec::state::StateError::PreviousExecutionFailed
         ))
     ));
+}
+
+#[test]
+fn included_rule_resolves_phrase_file_from_declaring_child_file() {
+    use std::{fs, time::SystemTime};
+
+    let nonce = SystemTime::now()
+        .duration_since(SystemTime::UNIX_EPOCH)
+        .unwrap()
+        .as_nanos();
+    let root = std::env::temp_dir().join(format!("modsec-phrase-origin-{nonce}"));
+    let child_dir = root.join("child");
+    fs::create_dir_all(&child_dir).unwrap();
+    fs::write(
+        root.join("main.conf"),
+        "SecRuleEngine On\nInclude child/rules.conf\n",
+    )
+    .unwrap();
+    fs::write(root.join("phrases.txt"), "POST\n").unwrap();
+    fs::write(child_dir.join("phrases.txt"), "GET\n").unwrap();
+    fs::write(
+        child_dir.join("rules.conf"),
+        "SecRule REQUEST_METHOD \"@pmFromFile phrases.txt\" \"id:17701,phase:1,deny,status:403\"\n",
+    )
+    .unwrap();
+
+    {
+        let rules = Engine.load_file(root.join("main.conf")).unwrap();
+        let mut tx = rules.transaction(Request::new("GET"));
+        assert_eq!(
+            tx.process_request_headers().unwrap(),
+            Outcome::Deny {
+                status: 403,
+                rule_id: 17701,
+            }
+        );
+        let mut tx = rules.transaction(Request::new("POST"));
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    }
+    fs::remove_dir_all(root).unwrap();
 }
 
 #[test]

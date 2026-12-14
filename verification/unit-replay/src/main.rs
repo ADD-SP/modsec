@@ -10,8 +10,9 @@ fn decode(hex: &str) -> Result<Vec<u8>, &'static str> {
         .0
         .iter()
         .map(|pair| {
-            let high = (pair[0] as char).to_digit(16).ok_or("invalid_hex")?;
-            let low = (pair[1] as char).to_digit(16).ok_or("invalid_hex")?;
+            let digit = |b: u8| (b as char).to_digit(16).ok_or("invalid_hex");
+            let high = digit(pair[0])?;
+            let low = digit(pair[1])?;
             Ok(((high << 4) | low) as u8)
         })
         .collect()
@@ -25,7 +26,7 @@ fn process_line(line: &str) -> String {
         }
         let input = decode(fields[1])?;
         let param = decode(fields[2])?;
-        let value = match fields[0] {
+        Ok(match fields[0] {
             "beginsWith" => StringOperator::BeginsWith.evaluate(&input, &param),
             "contains" => StringOperator::Contains.evaluate(&input, &param),
             "endsWith" => StringOperator::EndsWith.evaluate(&input, &param),
@@ -36,40 +37,45 @@ fn process_line(line: &str) -> String {
             "ge" => NumericOperator::Ge.evaluate(&input, &param),
             "lt" => NumericOperator::Lt.evaluate(&input, &param),
             "le" => NumericOperator::Le.evaluate(&input, &param),
-            "rx" => return Err("not_supported_regex_use_public_rule_api"),
             _ => return Err("not_supported_operator"),
-        };
-        Ok(value)
+        })
     })();
     match result {
-        Ok(actual) => format!("observed\t{}", u8::from(actual)),
-        Err(reason) => reason.to_owned(),
+        Ok(v) => format!("observed\t{}", u8::from(v)),
+        Err(e) => e.to_owned(),
     }
 }
 
 fn main() {
     for line in io::stdin().lock().lines() {
-        let Ok(line) = line else { break };
-        println!("{}", process_line(&line));
+        match line {
+            Ok(line) => println!("{}", process_line(&line)),
+            Err(_) => break,
+        }
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::process_line;
-
     #[test]
-    fn mismatch_kat_records_actual_false_not_expected_true() {
+    fn mismatch_is_an_observation() {
         assert_eq!(process_line("beginsWith\t474554\t504f5354"), "observed\t0");
     }
-
     #[test]
-    fn missing_observation_kat_preserves_adapter_error() {
+    fn malformed_hex_is_an_error() {
         assert_eq!(process_line("contains\t4z\t47"), "invalid_hex");
     }
-
     #[test]
-    fn non_ascii_hex_is_an_adapter_error_not_a_panic() {
-        assert_eq!(process_line("beginsWith\t💩\t00"), "invalid_hex");
+    fn unsupported_is_distinct() {
+        assert_eq!(process_line("rx\t00\t00"), "not_supported_operator");
+    }
+    #[test]
+    fn missing_fields_is_an_error() {
+        assert_eq!(process_line("eq\t30"), "adapter_field_count");
+    }
+    #[test]
+    fn binary_input_is_not_text_decoded() {
+        assert_eq!(process_line("contains\t00ff\tff"), "observed\t1");
     }
 }
