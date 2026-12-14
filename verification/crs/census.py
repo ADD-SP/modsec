@@ -41,6 +41,10 @@ def main():
             reasons[str(record.get("reason", "pending manifest record without reason"))] += 1
     stages = sum(len(c.get("assertions", [])) for c in manifest_cases)
     projected = sum(len(c.get("transactions", [])) for c in manifest_cases)
+    representable = sum(
+        stage.get("projection_status") == "representable"
+        for case in manifest_cases for stage in case.get("assertions", [])
+    )
     output_keys, log_keys, types = collections.Counter(), collections.Counter(), collections.Counter()
     classifications, input_fields, input_types = collections.Counter(), collections.Counter(), collections.Counter()
     omitted_fields, defaults, payload_refs = collections.Counter(), collections.Counter(), collections.Counter()
@@ -97,6 +101,9 @@ def main():
                     classifications[f"output.log.{key}"] += 1
     assert len(cases) == len(manifest_cases), ("case/manifest scenario mismatch", len(cases), len(manifest_cases))
     assert stages == projected, ("aggregate stage projection mismatch", stages, projected)
+    # Full installed corpus baseline: resolved request uri/version projection must
+    # not silently regress into pending or disappear from the manifest.
+    assert representable == 5334, ("representable stage count regressed", representable)
     if len(sys.argv) == 4:
         expected = int(sys.argv[3])
         assert (len(cases), len(manifest_cases), stages) == (expected, expected, 5334), (
@@ -107,7 +114,8 @@ def main():
         "pending/non-scenario manifest record lacks an explicit reason"
     print(json.dumps({"transport_scenarios": len(cases), "manifest_scenarios": len(manifest_cases),
                       "manifest_records": len(records), "projected_transactions": projected,
-                      "assertion_stages": stages, "input_field_usages": dict(sorted(input_fields.items())),
+                      "assertion_stages": stages, "representable_stages": representable,
+                      "input_field_usages": dict(sorted(input_fields.items())),
                       "input_value_types": dict(sorted(input_types.items())),
                       "omitted_input_field_usages": dict(sorted(omitted_fields.items())),
                       "synthetic_defaults_used": dict(sorted(defaults.items())),
