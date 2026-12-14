@@ -541,3 +541,57 @@ fn form_parser_decodes_bytes_preserves_order_duplicates_and_empty_values() {
         Err(FormError::TooManyFields)
     );
 }
+
+#[test]
+fn xml_processor_ctl_enables_phase_two_xpath_selection_per_transaction() {
+    let rules = modsec::Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:209910,phase:1,pass,ctl:requestBodyProcessor=XML\"\n",
+        "SecRule XML:/* \"@streq apple\" \"id:209911,phase:2,deny,status:403\"\n",
+        "SecRule XML://@* \"@streq gold\" \"id:209912,phase:2,deny,status:406\"\n",
+    )).unwrap();
+    let body = b"<root><fruit color='red'>apple</fruit><fruit color='gold'>banana</fruit></root>";
+    let mut active = rules.transaction(Request::new("POST").with_request_body(body));
+    assert_eq!(active.request_body_processor(), "");
+    active.process_request_headers().unwrap();
+    assert_eq!(active.request_body_processor(), "XML");
+    assert_eq!(
+        active.process_request_body().unwrap(),
+        modsec::Outcome::Deny {
+            status: 403,
+            rule_id: 209911
+        }
+    );
+
+    let mut attribute = rules.transaction(Request::new("POST").with_request_body(body));
+    attribute.process_request_headers().unwrap();
+    assert_eq!(
+        attribute.process_request_body().unwrap(),
+        modsec::Outcome::Deny {
+            status: 406,
+            rule_id: 209912
+        }
+    );
+
+    let mut inactive = rules.transaction(Request::new("GET").with_request_body(body));
+    inactive.process_request_headers().unwrap();
+    assert_eq!(inactive.request_body_processor(), "");
+    assert_eq!(
+        inactive.process_request_body().unwrap(),
+        modsec::Outcome::Continue
+    );
+}
+
+#[test]
+fn xml_selector_errors_are_not_silently_accepted() {
+    let rules = modsec::Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecAction \"id:209920,phase:1,pass,ctl:requestBodyProcessor=XML\"\n",
+            "SecRule XML:/* \"@streq apple\" \"id:209921,phase:2,deny,status:403\"\n",
+        ))
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("POST").with_request_body(b"<root>"));
+    tx.process_request_headers().unwrap();
+    assert!(tx.process_request_body().is_err());
+}

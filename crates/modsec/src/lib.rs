@@ -282,6 +282,8 @@ enum RuleAction {
     SetAuditEngine(AuditEngineMode),
     /// Select the URL-encoded request body processor for later phases.
     RequestBodyProcessorUrlEncoded,
+    /// Select XML request-body parsing for later request-body phases.
+    RequestBodyProcessorXml,
     /// Exclude later rules by identifier, inclusive ranges supported.
     RemoveById {
         ids: Vec<u32>,

@@ -160,7 +160,36 @@ pub(super) fn request_headers(
                         }
                         continue;
                     }
-                    let candidate_values = if let Some(selected) = &selected {
+                    let candidate_values = if selector
+                        .split(':')
+                        .next()
+                        .is_some_and(|family| family.eq_ignore_ascii_case("XML"))
+                    {
+                        if request_body_processor != "XML" {
+                            None
+                        } else {
+                            let query = selector
+                                .split_once(':')
+                                .map(|(_, query)| query)
+                                .unwrap_or("");
+                            let body = request.request_body().unwrap_or_default();
+                            let source = std::str::from_utf8(body).map_err(|_| {
+                                TransactionError::State(StateError::PreviousExecutionFailed)
+                            })?;
+                            let values = crate::xml::select(source, query).map_err(|_| {
+                                TransactionError::State(StateError::PreviousExecutionFailed)
+                            })?;
+                            Some(
+                                values
+                                    .into_iter()
+                                    .map(|value| crate::variables::Value {
+                                        key: None,
+                                        bytes: std::borrow::Cow::Owned(value.value.into_bytes()),
+                                    })
+                                    .collect(),
+                            )
+                        }
+                    } else if let Some(selected) = &selected {
                         let family = selector
                             .split(':')
                             .next()
@@ -456,6 +485,9 @@ pub(super) fn request_headers(
                 RuleAction::Pass => {}
                 RuleAction::RequestBodyProcessorUrlEncoded => {
                     *request_body_processor = "URLENCODED".to_owned();
+                }
+                RuleAction::RequestBodyProcessorXml => {
+                    *request_body_processor = "XML".to_owned();
                 }
                 RuleAction::Skip { count } => skip_remaining = *count,
                 RuleAction::SkipAfter { marker } => skip_to_marker = Some(marker),
