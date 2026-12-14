@@ -9,9 +9,15 @@
 use std::{
     collections::HashMap,
     sync::{Arc, RwLock},
+    time::{Duration, SystemTime},
 };
 
-type CollectionValues = HashMap<(Collection, String), Vec<u8>>;
+#[derive(Debug, Clone)]
+struct Entry {
+    value: Option<Vec<u8>>,
+    expires_at: Option<SystemTime>,
+}
+type CollectionValues = HashMap<(Collection, String), Entry>;
 
 /// Collection names supported by the persistent collection component.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -29,12 +35,15 @@ pub enum Collection {
 pub enum CollectionError {
     /// A lock was poisoned by a panicking thread.
     LockPoisoned,
+    /// Expiry deadline overflowed the system clock range.
+    ExpiryOutOfRange,
 }
 
 impl std::fmt::Display for CollectionError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
             Self::LockPoisoned => f.write_str("collection store lock poisoned"),
+            Self::ExpiryOutOfRange => f.write_str("collection expiry is out of range"),
         }
     }
 }
@@ -60,7 +69,12 @@ impl CollectionStore {
         self.values
             .read()
             .map_err(|_| CollectionError::LockPoisoned)
-            .map(|values| values.get(&(collection, key.to_owned())).cloned())
+            .map(|values| {
+                values
+                    .get(&(collection, key.to_owned()))
+                    .filter(|entry| !entry.expires_at.is_some_and(|d| SystemTime::now() >= d))
+                    .and_then(|entry| entry.value.clone())
+            })
     }
 
     /// Insert only when absent, matching backend `store` semantics.
@@ -74,7 +88,10 @@ impl CollectionStore {
             .write()
             .map_err(|_| CollectionError::LockPoisoned)?
             .entry((collection, key.into()))
-            .or_insert_with(|| value.into());
+            .or_insert_with(|| Entry {
+                value: Some(value.into()),
+                expires_at: None,
+            });
         Ok(())
     }
 
@@ -90,7 +107,7 @@ impl CollectionStore {
             .write()
             .map_err(|_| CollectionError::LockPoisoned)?;
         if let Some(previous) = values.get_mut(&(collection, key.to_owned())) {
-            *previous = value.into();
+            previous.value = Some(value.into());
             Ok(true)
         } else {
             Ok(false)
@@ -104,11 +121,81 @@ impl CollectionStore {
         key: impl Into<String>,
         value: impl Into<Vec<u8>>,
     ) -> Result<(), CollectionError> {
-        self.values
+        let mut values = self
+            .values
             .write()
-            .map_err(|_| CollectionError::LockPoisoned)?
-            .insert((collection, key.into()), value.into());
+            .map_err(|_| CollectionError::LockPoisoned)?;
+        let id = (collection, key.into());
+        if let Some(entry) = values.get_mut(&id) {
+            entry.value = Some(value.into());
+        } else {
+            values.insert(
+                id,
+                Entry {
+                    value: Some(value.into()),
+                    expires_at: None,
+                },
+            );
+        }
         Ok(())
+    }
+
+    /// Set an absolute per-key expiry deadline. The key is created as an empty
+    /// expiring entry when absent, as in v3.0.17; it has no readable value.
+    pub fn set_expiry_at(
+        &self,
+        collection: Collection,
+        key: impl Into<String>,
+        deadline: SystemTime,
+    ) -> Result<(), CollectionError> {
+        let mut values = self
+            .values
+            .write()
+            .map_err(|_| CollectionError::LockPoisoned)?;
+        values
+            .entry((collection, key.into()))
+            .or_insert(Entry {
+                value: None,
+                expires_at: None,
+            })
+            .expires_at = Some(deadline);
+        Ok(())
+    }
+
+    /// Set expiry relative to `now`, returning an error instead of overflowing.
+    pub fn set_expiry_after(
+        &self,
+        collection: Collection,
+        key: impl Into<String>,
+        now: SystemTime,
+        ttl: Duration,
+    ) -> Result<(), CollectionError> {
+        let deadline = now
+            .checked_add(ttl)
+            .ok_or(CollectionError::ExpiryOutOfRange)?;
+        self.set_expiry_at(collection, key, deadline)
+    }
+
+    /// Read using a supplied clock instant (deadline is expired at equality).
+    pub fn get_at(
+        &self,
+        collection: Collection,
+        key: &str,
+        now: SystemTime,
+    ) -> Result<Option<Vec<u8>>, CollectionError> {
+        let mut values = self
+            .values
+            .write()
+            .map_err(|_| CollectionError::LockPoisoned)?;
+        let id = (collection, key.to_owned());
+        let expired = values
+            .get(&id)
+            .is_some_and(|e| e.expires_at.is_some_and(|d| now >= d));
+        if expired {
+            values.remove(&id);
+            return Ok(None);
+        }
+        Ok(values.get(&id).and_then(|e| e.value.clone()))
     }
 
     /// Delete an exact collection/key pair and return its former value.
@@ -120,7 +207,11 @@ impl CollectionStore {
         self.values
             .write()
             .map_err(|_| CollectionError::LockPoisoned)
-            .map(|mut values| values.remove(&(collection, key.to_owned())))
+            .map(|mut values| {
+                values
+                    .remove(&(collection, key.to_owned()))
+                    .and_then(|entry| entry.value)
+            })
     }
 }
 
@@ -199,6 +290,88 @@ mod tests {
             Some(b"v".to_vec())
         );
         assert_eq!(other_engine.get(Collection::Ip, "192.0.2.1").unwrap(), None);
+    }
+
+    #[test]
+    fn expiry_boundary_mutation_deletion_and_recreation() {
+        let store = CollectionStore::default();
+        let start = SystemTime::UNIX_EPOCH + Duration::from_secs(100);
+        let deadline = start + Duration::from_secs(10);
+        store
+            .store(Collection::Ip, "k", b"initial".as_slice())
+            .unwrap();
+        store.set_expiry_at(Collection::Ip, "k", deadline).unwrap();
+        assert_eq!(
+            store
+                .get_at(Collection::Ip, "k", deadline - Duration::from_secs(1))
+                .unwrap(),
+            Some(b"initial".to_vec())
+        );
+        assert_eq!(store.get_at(Collection::Ip, "k", deadline).unwrap(), None);
+        assert_eq!(
+            store
+                .get_at(Collection::Ip, "k", deadline + Duration::from_secs(1))
+                .unwrap(),
+            None
+        );
+
+        store
+            .store(Collection::Ip, "k", b"fresh".as_slice())
+            .unwrap();
+        assert_eq!(
+            store.get_at(Collection::Ip, "k", deadline).unwrap(),
+            Some(b"fresh".to_vec())
+        );
+        store
+            .set_expiry_after(Collection::Ip, "k", start, Duration::from_secs(10))
+            .unwrap();
+        assert!(
+            store
+                .update_first(Collection::Ip, "k", b"updated".as_slice())
+                .unwrap()
+        );
+        assert_eq!(store.get_at(Collection::Ip, "k", deadline).unwrap(), None);
+        store
+            .store_or_update(Collection::Ip, "k", b"recreated".as_slice())
+            .unwrap();
+        assert_eq!(
+            store.get_at(Collection::Ip, "k", deadline).unwrap(),
+            Some(b"recreated".to_vec())
+        );
+        assert_eq!(
+            store.delete(Collection::Ip, "k").unwrap(),
+            Some(b"recreated".to_vec())
+        );
+    }
+
+    #[test]
+    fn expiry_can_be_set_before_value_and_overflow_is_reported() {
+        let store = CollectionStore::default();
+        let start = SystemTime::UNIX_EPOCH;
+        store
+            .set_expiry_at(
+                Collection::Resource,
+                "pending",
+                start + Duration::from_secs(2),
+            )
+            .unwrap();
+        store
+            .store(Collection::Resource, "pending", b"later".as_slice())
+            .unwrap();
+        assert_eq!(
+            store
+                .get_at(
+                    Collection::Resource,
+                    "pending",
+                    start + Duration::from_secs(2)
+                )
+                .unwrap(),
+            None
+        );
+        assert_eq!(
+            store.set_expiry_after(Collection::Ip, "overflow", start, Duration::MAX),
+            Err(CollectionError::ExpiryOutOfRange)
+        );
     }
 
     #[test]
