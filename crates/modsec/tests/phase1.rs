@@ -96,6 +96,34 @@ fn path_transforms_are_exercised_through_public_rules() {
 }
 
 #[test]
+fn path_transform_public_rule_normal_edge_and_error_cases() {
+    // Known answers below are also checked against unmodified ModSecurity 3.0.17;
+    // normalisation preserves relative-vs-absolute form and only Win folds '\\'.
+    let cases: &[(&[u8], &str, &[u8], bool)] = &[
+        (b"/fruit//apple/../pear/", "normalizePath", b"/fruit/pear/", true),
+        (b"apple/../banana/../../pear", "normalizePath", b"../pear", true),
+        (b"", "normalizePath", b"", true),
+        (b"/fruit/pear", "normalizePath", b"/fruit/pear", true),
+        (b"fruit/pear", "normalizePath", b"fruit/pear", true),
+        (b"C:\\fruit\\apple\\..\\pear\\", "normalizePathWin", b"C:/fruit/pear/", true),
+        (b"C:/fruit/pear", "normalizePathWin", b"C:/fruit/pear", true),
+        (b"/fruit\\pear", "normalizePath", b"/fruit\\pear", true),
+    ];
+    for (index, (input, transform, expected, should_match)) in cases.iter().enumerate() {
+        let rules = Engine.load(&format!(
+            "SecRuleEngine On\nSecRule REQUEST_URI \"@streq {}\" \"id:{},phase:1,deny,t:{}\"\n",
+            String::from_utf8_lossy(expected), 250 + index, transform
+        )).unwrap();
+        let mut tx = rules.transaction(Request::with_uri(b"GET", input));
+        assert_eq!(
+            tx.process_request_headers().unwrap(),
+            if *should_match { Outcome::Deny { status: 403, rule_id: (250 + index) as u32 } } else { Outcome::Continue }
+        );
+    }
+    assert!(Engine.load("SecRuleEngine On\nSecRule REQUEST_URI \"@streq /\" \"id:270,phase:1,pass,t:normalizePathTypo\"\n").is_err());
+}
+
+#[test]
 fn negated_regex_matches_each_repeated_request_header_candidate() {
     let rules = Engine
         .load(concat!(
