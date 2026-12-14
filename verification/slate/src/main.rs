@@ -594,6 +594,43 @@ fn comparable_view(value: &Value) -> Result<Value, String> {
     }))
 }
 
+fn validate_probe_values(values: &[Value], expected: &[&str], path: &str) -> Result<(), String> {
+    if values.len() != expected.len() {
+        return Err(format!(
+            "{path} has {} samples; expected {}",
+            values.len(),
+            expected.len()
+        ));
+    }
+    for (index, (value, name)) in values.iter().zip(expected).enumerate() {
+        if value.get("name").and_then(Value::as_str) != Some(*name)
+            || !value.get("available").is_some_and(Value::is_boolean)
+        {
+            return Err(format!("{path}[{index}] has invalid name/availability"));
+        }
+        let available = value["available"].as_bool().unwrap_or(false);
+        match value.get("value") {
+            Some(v) if v.is_string() || v.is_array() || v.is_null() => {
+                if v.is_array()
+                    && !v
+                        .as_array()
+                        .unwrap()
+                        .iter()
+                        .all(|b| b.as_u64().is_some_and(|n| n <= 255))
+                {
+                    return Err(format!("{path}[{index}].value is not a byte array"));
+                }
+                if available == v.is_null() {
+                    return Err(format!("{path}[{index}] value contradicts availability"));
+                }
+            }
+            None if !available => (),
+            _ => return Err(format!("{path}[{index}] has missing or malformed value")),
+        }
+    }
+    Ok(())
+}
+
 fn validate_observation(value: &Value, case: &Case) -> Result<(), String> {
     if value.get("error").is_some() {
         return Err(format!(
@@ -623,9 +660,19 @@ fn validate_observation(value: &Value, case: &Case) -> Result<(), String> {
             case.transactions.len()
         ));
     }
-    if value.get("audit_enabled").is_some_and(|v| !v.is_boolean()) {
-        return Err("audit_enabled must be a boolean when present".into());
+    if !value.get("audit_enabled").is_some_and(Value::is_boolean) {
+        return Err("audit_enabled must be a boolean".into());
     }
+    let phase_names = [
+        "Connection",
+        "Uri",
+        "RequestHeaders",
+        "RequestBody",
+        "ResponseHeaders",
+        "ResponseBody",
+        "Logging",
+    ];
+    let expected_probes: Vec<&str> = case.probes.iter().map(String::as_str).collect();
     for (i, tx) in transactions.iter().enumerate() {
         if !tx.is_object() {
             return Err(format!("transactions[{i}] must be an object"));
@@ -636,33 +683,99 @@ fn validate_observation(value: &Value, case: &Case) -> Result<(), String> {
                 "transactions[{i}].transaction_id must be {expected_id:?} in input order"
             ));
         }
-        let has_phases = tx.get("phases").is_some_and(Value::is_array);
-        let has_returns = tx.get("returns").is_some_and(Value::is_array);
-        if !has_phases && !has_returns {
-            return Err(format!(
-                "transactions[{i}] requires phases or returns array"
-            ));
-        }
-        if has_phases
-            && tx["phases"]
-                .as_array()
-                .unwrap()
+        let candidate_schema = tx.get("phases").is_some();
+        let phase_ids = if candidate_schema {
+            let phases = tx
+                .get("phases")
+                .and_then(Value::as_array)
+                .ok_or_else(|| format!("transactions[{i}].phases must be an array"))?;
+            if phases.is_empty() || phases.len() > phase_names.len() {
+                return Err(format!("transactions[{i}].phases has invalid length"));
+            }
+            for (j, phase) in phases.iter().enumerate() {
+                if phase.get("phase").and_then(Value::as_str) != Some(phase_names[j]) {
+                    return Err(format!(
+                        "transactions[{i}].phases[{j}] has invalid phase identity/order"
+                    ));
+                }
+                let ok = phase.get("result").and_then(Value::as_str) == Some("ok")
+                    && !phase.get("error").is_some();
+                let error = phase.get("error").is_some_and(Value::is_string)
+                    && !phase.get("result").is_some();
+                if !ok && !error {
+                    return Err(format!(
+                        "transactions[{i}].phases[{j}] has invalid result/error"
+                    ));
+                }
+                let samples = phase
+                    .get("probes")
+                    .and_then(Value::as_array)
+                    .ok_or_else(|| {
+                        format!("transactions[{i}].phases[{j}].probes must be an array")
+                    })?;
+                validate_probe_values(
+                    samples,
+                    &expected_probes,
+                    &format!("transactions[{i}].phases[{j}].probes"),
+                )?;
+            }
+            phases
                 .iter()
-                .any(|p| !p.is_object() || !p.get("result").is_some_and(Value::is_string))
-        {
-            return Err(format!(
-                "transactions[{i}].phases must contain objects with string result"
-            ));
-        }
-        if has_returns
-            && tx["returns"]
-                .as_array()
-                .unwrap()
-                .iter()
-                .any(|v| v.as_i64().is_none())
-        {
-            return Err(format!("transactions[{i}].returns must contain integers"));
-        }
+                .map(|p| p["phase"].as_str().unwrap().to_owned())
+                .collect::<Vec<_>>()
+        } else {
+            let returns = tx
+                .get("returns")
+                .and_then(Value::as_array)
+                .ok_or_else(|| format!("transactions[{i}].returns must be an array"))?;
+            let ids = tx
+                .get("phase_ids")
+                .and_then(Value::as_array)
+                .ok_or_else(|| format!("transactions[{i}].phase_ids must be an array"))?;
+            if returns.is_empty() || returns.len() > phase_names.len() || ids.len() != returns.len()
+            {
+                return Err(format!(
+                    "transactions[{i}] phase return/identity cardinality is invalid"
+                ));
+            }
+            let mut names = Vec::new();
+            for (j, (ret, id)) in returns.iter().zip(ids).enumerate() {
+                if ret.as_i64().is_none() || id.as_str() != Some(phase_names[j]) {
+                    return Err(format!(
+                        "transactions[{i}] phase return or identity at {j} is invalid"
+                    ));
+                }
+                names.push(phase_names[j].to_owned());
+            }
+            let samples = tx
+                .get("probes")
+                .and_then(Value::as_array)
+                .ok_or_else(|| format!("transactions[{i}].probes must be an array"))?;
+            if samples.len() != names.len() {
+                return Err(format!(
+                    "transactions[{i}].probes must cover every returned phase"
+                ));
+            }
+            for (j, sample) in samples.iter().enumerate() {
+                if sample.get("phase").and_then(Value::as_str) != Some(names[j].as_str()) {
+                    return Err(format!(
+                        "transactions[{i}].probes[{j}] phase identity mismatch"
+                    ));
+                }
+                let values = sample
+                    .get("values")
+                    .and_then(Value::as_array)
+                    .ok_or_else(|| {
+                        format!("transactions[{i}].probes[{j}].values must be an array")
+                    })?;
+                validate_probe_values(
+                    values,
+                    &expected_probes,
+                    &format!("transactions[{i}].probes[{j}].values"),
+                )?;
+            }
+            names
+        };
         if !tx.get("logs").is_some_and(Value::is_array) {
             return Err(format!("transactions[{i}].logs must be an array"));
         }
@@ -676,6 +789,29 @@ fn validate_observation(value: &Value, case: &Case) -> Result<(), String> {
                 "transactions[{i}].logs entries require string message"
             ));
         }
+        for (j, log) in tx["logs"].as_array().unwrap().iter().enumerate() {
+            for field in ["rule_id", "rule"] {
+                if let Some(v) = log.get(field)
+                    && !(v.is_string() || v.as_i64().is_some())
+                {
+                    return Err(format!(
+                        "transactions[{i}].logs[{j}].{field} has invalid type"
+                    ));
+                }
+            }
+            if let Some(v) = log.get("phase")
+                && v.as_i64().is_none()
+            {
+                return Err(format!("transactions[{i}].logs[{j}].phase must be integer"));
+            }
+            if let Some(v) = log.get("disruptive")
+                && !v.is_boolean()
+            {
+                return Err(format!(
+                    "transactions[{i}].logs[{j}].disruptive must be boolean"
+                ));
+            }
+        }
         if !tx
             .get("intervention")
             .is_some_and(|v| v.is_null() || v.is_string() || v.is_object())
@@ -683,6 +819,35 @@ fn validate_observation(value: &Value, case: &Case) -> Result<(), String> {
             return Err(format!(
                 "transactions[{i}].intervention must be null, string, or object"
             ));
+        }
+        let intervention = &tx["intervention"];
+        if intervention.is_object() {
+            if intervention
+                .get("status")
+                .is_some_and(|v| v.as_i64().is_none())
+                || intervention
+                    .get("disruptive")
+                    .is_some_and(|v| !v.is_boolean())
+                || intervention.get("url").is_some_and(|v| !v.is_string())
+                || intervention.get("log").is_some_and(|v| !v.is_string())
+                || intervention
+                    .get("type")
+                    .is_some_and(|v| !matches!(v.as_str(), Some("deny" | "redirect")))
+            {
+                return Err(format!("transactions[{i}].intervention has invalid fields"));
+            }
+            if intervention.get("type").is_none()
+                && (!intervention
+                    .get("status")
+                    .is_some_and(|v| v.as_i64().is_some())
+                    || !intervention
+                        .get("disruptive")
+                        .is_some_and(Value::is_boolean))
+            {
+                return Err(format!(
+                    "transactions[{i}].intervention lacks required host fields"
+                ));
+            }
         }
         if let Some(audit) = tx.get("audit")
             && !audit.is_null()
@@ -700,6 +865,23 @@ fn validate_observation(value: &Value, case: &Case) -> Result<(), String> {
                 "transactions[{i}].audit_error must be null or string"
             ));
         }
+        if !tx
+            .as_object()
+            .is_some_and(|fields| fields.contains_key("audit"))
+        {
+            return Err(format!(
+                "transactions[{i}] is missing its audit outcome field"
+            ));
+        }
+        if candidate_schema
+            && !tx
+                .as_object()
+                .is_some_and(|fields| fields.contains_key("audit_error"))
+        {
+            return Err(format!(
+                "transactions[{i}] is missing its audit_error outcome field"
+            ));
+        }
         if value.get("audit_enabled").and_then(Value::as_bool) == Some(true) {
             let audit_present = tx.get("audit").is_some_and(|audit| !audit.is_null());
             let error_present = tx.get("audit_error").is_some_and(|error| error.is_string());
@@ -713,36 +895,7 @@ fn validate_observation(value: &Value, case: &Case) -> Result<(), String> {
                     .map_err(|error| format!("transactions[{i}].audit is invalid: {error}"))?;
             }
         }
-        if tx.get("probes").is_some_and(|v| !v.is_array()) {
-            return Err(format!("transactions[{i}].probes must be an array"));
-        }
-        if let Some(probes) = tx.get("probes").and_then(Value::as_array) {
-            for (j, probe) in probes.iter().enumerate() {
-                if !probe.is_object() || !probe.get("phase").is_some_and(Value::is_string) {
-                    return Err(format!(
-                        "transactions[{i}].probes[{j}] requires object and string phase"
-                    ));
-                }
-                let Some(values) = probe.get("values").and_then(Value::as_array) else {
-                    return Err(format!(
-                        "transactions[{i}].probes[{j}].values must be array"
-                    ));
-                };
-                for (k, value) in values.iter().enumerate() {
-                    if !value.is_object()
-                        || !value.get("name").is_some_and(Value::is_string)
-                        || !value.get("available").is_some_and(Value::is_boolean)
-                        || value
-                            .get("value")
-                            .is_some_and(|v| !(v.is_string() || v.is_array() || v.is_null()))
-                    {
-                        return Err(format!(
-                            "transactions[{i}].probes[{j}].values[{k}] has invalid probe schema"
-                        ));
-                    }
-                }
-            }
-        }
+        let _ = phase_ids;
     }
     Ok(())
 }
@@ -1649,7 +1802,7 @@ mod tests {
             )
             .is_err()
         );
-        let valid = json!({"load":"accept","reason":"","transactions":[{"transaction_id":"slate-tx-0","phases":[],"logs":[],"intervention":null}]});
+        let valid = json!({"load":"accept","reason":"","phase_schema":2,"audit_enabled":false,"transactions":[{"transaction_id":"slate-tx-0","phases":[{"phase":"Connection","result":"ok","probes":[]}],"logs":[],"intervention":null,"audit":null,"audit_error":"disabled"}]});
         assert!(validate_observation(&valid, &case).is_ok());
         for invalid in [
             json!({"load":"accept","reason":"","transactions":[]}),
@@ -1657,6 +1810,11 @@ mod tests {
             json!({"load":"accept","reason":"","transactions":[{"phases":[],"logs":[],"intervention":null}],"audit_enabled":true}),
             json!({"load":"accept","reason":"","transactions":[{"phases":[],"logs":{},"intervention":null}]}),
             json!({"load":"accept","reason":"","transactions":[{"returns":["ok"],"logs":[],"intervention":null}]}),
+            json!({"load":"accept","reason":"","phase_schema":2,"audit_enabled":false,"transactions":[{"transaction_id":"slate-tx-0","phases":[{"phase":"Uri","result":"ok","probes":[]}],"logs":[],"intervention":null,"audit":null,"audit_error":"disabled"}]}),
+            json!({"load":"accept","reason":"","phase_schema":2,"audit_enabled":false,"transactions":[{"transaction_id":"slate-tx-0","phases":[{"phase":"Connection","result":"ok"}],"logs":[],"intervention":null,"audit":null,"audit_error":"disabled"}]}),
+            json!({"load":"accept","reason":"","phase_schema":2,"audit_enabled":false,"transactions":[{"transaction_id":"slate-tx-0","phases":[{"phase":"Connection","result":"ok","probes":[]}],"logs":[{"message":"m","disruptive":"yes"}],"intervention":null,"audit":null,"audit_error":"disabled"}]}),
+            json!({"load":"accept","reason":"","phase_schema":2,"audit_enabled":false,"transactions":[{"transaction_id":"slate-tx-0","phases":[{"phase":"Connection","result":"ok","probes":[]}],"logs":[],"intervention":{"type":"redirect","url":false},"audit":null,"audit_error":"disabled"}]}),
+            json!({"load":"accept","reason":"","phase_schema":2,"audit_enabled":false,"transactions":[{"transaction_id":"slate-tx-0","phases":[{"phase":"Connection","result":"ok","probes":[]}],"logs":[],"intervention":null,"audit_error":"disabled"}]}),
         ] {
             assert!(
                 validate_observation(&invalid, &case).is_err(),
@@ -1672,9 +1830,9 @@ mod tests {
     fn transaction_identity_is_required_and_bound_to_input_order() {
         let case = decode_case(r#"{"v":1,"id":"ids","rules":"","transactions":[{},{}]}"#).unwrap();
         let observation = |ids: [&str; 2]| {
-            json!({"load":"accept","reason":"","transactions":[
-                {"transaction_id":ids[0],"phases":[],"logs":[],"intervention":null},
-                {"transaction_id":ids[1],"phases":[],"logs":[],"intervention":null}
+            json!({"load":"accept","reason":"","phase_schema":2,"audit_enabled":false,"transactions":[
+                {"transaction_id":ids[0],"phases":[{"phase":"Connection","result":"ok","probes":[]}],"logs":[],"intervention":null,"audit":null,"audit_error":"disabled"},
+                {"transaction_id":ids[1],"phases":[{"phase":"Connection","result":"ok","probes":[]}],"logs":[],"intervention":null,"audit":null,"audit_error":"disabled"}
             ]})
         };
         assert!(validate_observation(&observation(["slate-tx-0", "slate-tx-1"]), &case).is_ok());
@@ -1686,7 +1844,7 @@ mod tests {
             assert!(validate_observation(&observation(ids), &case).is_err());
         }
         let missing = json!({"load":"accept","reason":"","transactions":[
-            {"transaction_id":"slate-tx-0","phases":[],"logs":[],"intervention":null},
+            {"transaction_id":"slate-tx-0","phases":[{"phase":"Connection","result":"ok","probes":[]}],"logs":[],"intervention":null,"audit":null,"audit_error":"disabled"},
             {"phases":[],"logs":[],"intervention":null}
         ]});
         assert!(validate_observation(&missing, &case).is_err());
@@ -1713,7 +1871,7 @@ mod tests {
     #[cfg(unix)]
     #[test]
     fn persistent_adapter_hang_after_eof_is_killed_and_reaped_within_deadline() {
-        let command = vec!["python3".into(), "-c".into(), "import json,sys,time; [print(json.dumps({'dispatch_id':(e:=json.loads(line))['dispatch_id'],'load':'accept','reason':'','transactions':[{'transaction_id':'slate-tx-0','phases':[],'logs':[],'intervention':None}]}),flush=True) for line in sys.stdin]; time.sleep(30)".into()];
+        let command = vec!["python3".into(), "-c".into(), "import json,sys,time; [print(json.dumps({'dispatch_id':(e:=json.loads(line))['dispatch_id'],'load':'accept','reason':'','phase_schema':2,'audit_enabled':False,'transactions':[{'transaction_id':'slate-tx-0','phases':[{'phase':'Connection','result':'ok','probes':[]}],'logs':[],'intervention':None,'audit':None,'audit_error':'disabled'}]}),flush=True) for line in sys.stdin]; time.sleep(30)".into()];
         let case =
             decode_case(r#"{"v":1,"id":"shutdown","rules":"","transactions":[{}]}"#).unwrap();
         let started = Instant::now();
@@ -1934,7 +2092,7 @@ mod tests {
 
     #[test]
     fn rejects_enabled_audit_that_is_missing_or_only_reports_null_error() {
-        let tx = json!({"transaction_id":"slate-tx-0","phases":[],"logs":[],"intervention":null});
+        let tx = json!({"transaction_id":"slate-tx-0","phases":[{"phase":"Connection","result":"ok","probes":[]}],"logs":[],"intervention":null,"audit":null,"audit_error":null});
         for extra in [
             json!({}),
             json!({"audit":null}),
@@ -1954,8 +2112,7 @@ mod tests {
                 .is_err()
             );
         }
-        let mut valid_error =
-            json!({"load":"accept","reason":"","audit_enabled":true,"transactions":[tx]});
+        let mut valid_error = json!({"load":"accept","reason":"","phase_schema":2,"audit_enabled":true,"transactions":[tx]});
         valid_error["transactions"][0]["audit_error"] = json!("renderer unavailable");
         assert!(
             validate_observation(
@@ -2057,7 +2214,7 @@ for line in sys.stdin:
  e=json.loads(line); case=e['case']
  if cached is None: cached=e['dispatch_id']
  # Both responses are valid rejection observations with identical cardinality.
- out={'dispatch_id':cached,'load':'reject','reason':'synthetic rejection','transactions':[]}
+ out={'dispatch_id':cached,'load':'reject','reason':'synthetic rejection','audit_enabled':False,'transactions':[]}
  print(json.dumps(out),flush=True)
 "#;
         let mut adapter = Adapter::start(&["python3".into(), "-c".into(), script.into()]).unwrap();
