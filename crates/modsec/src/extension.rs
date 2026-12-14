@@ -3,7 +3,7 @@ use std::{collections::BTreeMap, error::Error, fmt, sync::Arc};
 
 /// Synchronous byte-oriented custom operator. Implementations must be thread-safe
 /// because prepared rulesets may be shared between request threads.
-pub trait Operator: Send + Sync {
+pub trait Operator: Send + Sync + fmt::Debug {
     /// Evaluate one candidate value against the compiled parameter.
     fn evaluate(&self, value: &[u8], parameter: &[u8]) -> Result<bool, OperatorError>;
 }
