@@ -94,3 +94,66 @@ fn malformed_and_incomplete_frames_are_terminal_failures_not_partial_success() {
             .contains("rules_frame_missing")
     );
 }
+
+#[test]
+fn response_phase_known_answers_use_status_ordered_headers_and_text_body() {
+    let rules = "SecRuleEngine On\nSecResponseBodyAccess On\nSecRule RESPONSE_STATUS \"@streq 201\" \"id:73101,phase:3,pass\"\nSecRule RESPONSE_HEADERS:X-Reply \"@streq yes\" \"id:73102,phase:3,pass\"\nSecRule RESPONSE_BODY \"@streq done\" \"id:73103,phase:4,pass\"\n";
+    let hex: String = rules.bytes().map(|byte| format!("{byte:02x}")).collect();
+    let frames = format!(
+        "RULES\t{hex}\nSTAGE\tresponse\t474554\t2f\t\nRESPONSE_STATUS\tresponse\t201\nRESPONSE_HEADER\tresponse\t582d5265706c79\t\nRESPONSE_HEADER\tresponse\t582d5265706c79\t796573\nRESPONSE_BODY\tresponse\t646f6e65\n"
+    );
+    let output = run(&frames);
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stdout)
+    );
+    let stdout = String::from_utf8(output.stdout).unwrap();
+    assert!(
+        stdout.contains("STAGE\tresponse\tRESPONSE_HEADERS\tContinue\t73101,73102"),
+        "{stdout}"
+    );
+    assert!(
+        stdout.contains("STAGE\tresponse\tRESPONSE_BODY\tContinue\t73101,73102,73103"),
+        "{stdout}"
+    );
+
+    let negative = run(&format!(
+        "RULES\t{hex}\nSTAGE\tnegative\t474554\t2f\t\nRESPONSE_STATUS\tnegative\t200\nRESPONSE_HEADER\tnegative\t582d5265706c79\t6e6f\nRESPONSE_BODY\tnegative\t6e6f\n"
+    ));
+    assert!(
+        negative.status.success(),
+        "{}",
+        String::from_utf8_lossy(&negative.stdout)
+    );
+    let stdout = String::from_utf8(negative.stdout).unwrap();
+    assert!(
+        stdout.contains("STAGE\tnegative\tRESPONSE_HEADERS\tContinue\t\n"),
+        "{stdout}"
+    );
+    assert!(
+        stdout.contains("STAGE\tnegative\tRESPONSE_BODY\tContinue\t\n"),
+        "{stdout}"
+    );
+}
+
+#[test]
+fn invalid_response_controls_are_terminal_and_missing_controls_do_not_run_response_phase() {
+    for frame in [
+        "STAGE\tbad\t474554\t2f\t\nRESPONSE_STATUS\tbad\t99\n",
+        "STAGE\tbad\t474554\t2f\t\nRESPONSE_HEADER\tbad\t4z\t\n",
+        "STAGE\tbad\t474554\t2f\t\nRESPONSE_BODY\tbad\t\n",
+    ] {
+        let output = run(&format!("{RULES_FRAME}{frame}"));
+        assert!(!output.status.success());
+        assert!(
+            String::from_utf8(output.stdout)
+                .unwrap()
+                .contains("FRAME\terror")
+        );
+    }
+    let no_response = run(&format!("{RULES_FRAME}STAGE\tmissing\t474554\t2f\t\n"));
+    let stdout = String::from_utf8(no_response.stdout).unwrap();
+    assert!(!stdout.contains("RESPONSE_HEADERS"), "{stdout}");
+    assert!(!stdout.contains("RESPONSE_BODY"), "{stdout}");
+}
