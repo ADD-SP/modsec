@@ -110,3 +110,18 @@ SecRule REQUEST_METHOD "@streq %{REQUEST_METHOD}" "id:911021,phase:1,deny,status
         }
     );
 }
+
+#[test]
+fn absent_non_tx_operand_reference_still_errors() {
+    // MATCHED_VAR is a recognized non-TX reference, but this request-variable
+    // operator has no prior match context to supply it.
+    let rules = Engine
+        .load(
+            r#"SecRuleEngine On
+SecRule REQUEST_METHOD "@streq %{MATCHED_VAR}" "id:911022,phase:1,deny,status:403"
+"#,
+        )
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    assert!(tx.process_request_headers().is_err());
+}

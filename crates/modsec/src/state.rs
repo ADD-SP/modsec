@@ -240,10 +240,10 @@ impl TransactionState {
             else {
                 return Err(StateError::InvalidMacro(reference.to_owned()));
             };
-            if let Some(value) = self.get(name)? {
-                output.extend_from_slice(value);
-            } else if !missing_tx_is_empty {
-                return Err(StateError::MissingVariable(name.to_owned()));
+            match self.get(name)? {
+                Some(value) => output.extend_from_slice(value),
+                None if missing_tx_is_empty => {},
+                None => return Err(StateError::MissingVariable(name.to_owned())),
             }
             remaining = &after[end + 1..];
         }
