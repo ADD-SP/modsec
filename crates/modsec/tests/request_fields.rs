@@ -203,6 +203,13 @@ fn multipart_part_header_selector_uses_field_key_not_raw_header_name() {
             rule_id: 209925
         }
     );
+    assert_eq!(
+        run("&MULTIPART_PART_HEADERS:fruit", "@eq 2", 209927),
+        modsec::Outcome::Deny {
+            status: 418,
+            rule_id: 209927
+        }
+    );
     assert_ne!(
         run("MULTIPART_PART_HEADERS:X-Label", "@streq persimmon", 209926),
         modsec::Outcome::Deny {
