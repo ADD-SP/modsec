@@ -113,7 +113,9 @@ pub fn classify_alternative(ordinal: usize) -> Option<AlternativeClass> {
         "op" | "op_before_init" => operator_witness(rhs).is_some(),
         "act" => action_witness(rhs).is_some(),
         "audit_log" => rhs.split_whitespace().any(|t| t.starts_with("AUDIT_")),
-        "run_time_string" => rhs.contains("MACRO"),
+        "run_time_string" => false,
+        // These grammar productions have no standalone source-directed
+        // renderer yet. They remain in inventory coverage, not reachability.
         "input"
         | "line"
         | "variables"
@@ -121,7 +123,7 @@ pub fn classify_alternative(ordinal: usize) -> Option<AlternativeClass> {
         | "variables_pre_process"
         | "actions"
         | "actions_may_quoted"
-        | "setvar_action" => true,
+        | "setvar_action" => false,
         "expression" => expression_witness(rhs),
         _ => false,
     };
@@ -293,40 +295,12 @@ pub fn derive_alternative(ordinal: usize, id: u64) -> Option<String> {
         }
         _ => {}
     }
-    // Fold the actual Bison alternative into choice selection. The concrete
-    // rendering remains a supported terminal witness rather than C++ semantic
-    // action text; source alternatives therefore guide, but do not overclaim,
-    // terminal-level reachability.
-    let source_hash = source
-        .bytes()
-        .fold(0u64, |h, b| h.rotate_left(5) ^ u64::from(b));
-    let choice = (local as u64).wrapping_add(source_hash);
-    let family = match production {
-        "act" | "actions" | "actions_may_quoted" | "setvar_action" => 10,
-        "op" | "op_before_init" => 20,
-        "var" | "variables" | "variables_may_be_quoted" | "variables_pre_process" => 30,
-        "run_time_string" => 40,
-        "audit_log" => 50,
-        "input" | "line" | "expression" => 60,
-        _ => 0,
-    };
-    Some(match family {
-        10 => derive_rule(choice.wrapping_mul(7), id),
-        20 => derive_rule(choice.wrapping_mul(11), id),
-        30 => derive_rule(choice.wrapping_mul(13), id),
-        40 => format!(
-            "SecRule REQUEST_METHOD \"@streq %{{REQUEST_METHOD}}\" \"id:{id},phase:1,pass,log\""
-        ),
-        50 => format!(
-            "SecAuditEngine {}\nSecAction \"id:{id},phase:1,pass,log\"",
-            if choice % 2 == 0 {
-                "RelevantOnly"
-            } else {
-                "On"
-            }
-        ),
-        _ => derive(choice.wrapping_mul(17), id).render(),
-    })
+    // Fail closed for alternatives without a production-specific renderer.
+    // A generic SecRule here used to make unsupported scanner tokens appear
+    // reachable even though the selected source alternative had no bearing
+    // on the emitted syntax. Coverage must reflect actual derivations.
+    let _ = (production, source, local);
+    None
 }
 
 /// Map a concrete official variable terminal family to an ordinary synthetic
@@ -762,7 +736,7 @@ mod tests {
     }
 
     #[test]
-    fn full_inventory_ordinal_is_total_and_reaches_all_459_alternatives() {
+    fn full_inventory_is_accounted_and_unrendered_alternatives_fail_closed() {
         assert_eq!(INVENTORY.iter().map(|(_, n)| n).sum::<usize>(), 459);
         let mut reached = std::collections::BTreeSet::new();
         for ordinal in 0..459 {
@@ -771,11 +745,12 @@ mod tests {
             assert_eq!(production, source_production);
             assert!(!source.is_empty());
             reached.insert((production, local));
-            assert!(
-                !derive_alternative(ordinal, 1000 + ordinal as u64)
-                    .unwrap()
-                    .is_empty()
-            );
+            if classify_alternative(ordinal) == Some(AlternativeClass::ConcreteWitness) {
+                assert!(
+                    derive_alternative(ordinal, 1000 + ordinal as u64).is_some(),
+                    "classified concrete alternative {production}[{local}] has no renderer"
+                );
+            }
         }
         assert_eq!(reached.len(), 459);
         assert!(inventory_alternative(459).is_none());
