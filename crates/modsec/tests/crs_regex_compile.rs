@@ -1,5 +1,5 @@
 //! Opt-in audit of static CRS regex declarations using the generated SecRule parser.
-use modsec::{regex::Regex, statement};
+use modsec::{regex::Regex, source_map::SourceMap, statement};
 use std::{
     fs,
     path::{Path, PathBuf},
@@ -18,10 +18,10 @@ fn files(root: &Path, out: &mut Vec<PathBuf>) -> std::io::Result<()> {
 }
 
 #[test]
+#[ignore = "requires the pinned §A CRS checkout; set MODSEC_CRS_ROOT and pass --ignored"]
 fn compile_static_crs_regex_declarations_when_requested() {
-    let Ok(root) = std::env::var("MODSEC_CRS_ROOT") else {
-        return;
-    };
+    let root =
+        std::env::var("MODSEC_CRS_ROOT").expect("set MODSEC_CRS_ROOT to pinned CRS checkout");
     let root = PathBuf::from(root);
     assert!(
         root.join("crs-setup.conf.example").is_file(),
@@ -29,45 +29,41 @@ fn compile_static_crs_regex_declarations_when_requested() {
     );
     let mut paths = Vec::new();
     files(&root.join("rules"), &mut paths).expect("read CRS rules");
-    let (mut successes, mut errors, mut dynamic) = (0usize, 0usize, 0usize);
+    paths.sort();
+    let (mut successes, mut errors, mut dynamic, mut declarations) =
+        (0usize, 0usize, 0usize, 0usize);
+    let mut parse_failures = Vec::new();
     for path in paths {
         let source = fs::read_to_string(&path).expect("CRS configuration must be UTF-8");
-        let mut logical = String::new();
-        for physical in source.lines() {
-            let part = physical.trim_end();
-            let continued = part.ends_with('\\');
-            logical.push_str(if continued {
-                part.strip_suffix('\\').unwrap_or(part)
-            } else {
-                part
-            });
-            if continued {
-                logical.push(' ');
+        for logical in SourceMap::new(&source).logical_lines() {
+            let line = logical.text().trim();
+            if !line.starts_with("SecRule") || !line.contains("@rx") {
                 continue;
             }
-            let line = logical.trim();
-            let Ok(rule) = statement::parse(line) else {
-                logical.clear();
-                continue;
+            let rule = match statement::parse(line) {
+                Ok(rule) => rule,
+                Err(err) => {
+                    parse_failures.push(format!("{}: {line}: {err}", path.display()));
+                    continue;
+                }
             };
             let Some(inner) = rule
                 .operator
                 .strip_prefix('"')
                 .and_then(|s| s.strip_suffix('"'))
             else {
-                logical.clear();
                 continue;
             };
-            let Some(pattern) = inner
+            let operand = inner.strip_prefix('!').unwrap_or(inner);
+            let Some(pattern) = operand
                 .strip_prefix("@rx ")
-                .or_else(|| inner.strip_prefix("@rx\t"))
+                .or_else(|| operand.strip_prefix("@rx\t"))
             else {
-                logical.clear();
                 continue;
             };
+            declarations += 1;
             if pattern.contains("%{") || pattern.contains("${") {
                 dynamic += 1;
-                logical.clear();
                 continue;
             }
             match Regex::new(pattern) {
@@ -75,20 +71,30 @@ fn compile_static_crs_regex_declarations_when_requested() {
                 Err(err) => {
                     errors += 1;
                     eprintln!(
-                        "static PCRE2 compile error {}: {}: {err}",
-                        path.display(),
-                        line
+                        "static PCRE2 compile error {}: {line}: {err}",
+                        path.display()
                     );
                 }
             }
-            logical.clear();
         }
     }
+    for failure in &parse_failures {
+        eprintln!("unparsed candidate: {failure}");
+    }
+    assert!(
+        parse_failures.is_empty(),
+        "SecRule @rx parse failures: {}",
+        parse_failures.len()
+    );
+    assert_eq!(
+        declarations, 335,
+        "pinned CRS intended @rx inventory changed"
+    );
     eprintln!(
-        "CRS regex declaration audit: static_successes={successes}, static_errors={errors}, dynamic_skipped={dynamic}"
+        "CRS regex declaration audit: declarations={declarations}, static_successes={successes}, static_errors={errors}, dynamic_skipped={dynamic}"
     );
     assert!(
-        successes > 0,
-        "no static regex declarations found; check parser/input scope"
+        successes + errors + dynamic == declarations,
+        "every inventoried declaration must be accounted for"
     );
 }

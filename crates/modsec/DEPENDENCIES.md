@@ -8,7 +8,7 @@ The wrapper uses its documented defaults: this project currently exposes no per-
 
 ## Opt-in CRS compile self-test
 
-Against the unchanged pinned checkout, run `MODSEC_CRS_ROOT=/opt/owasp-crs-4.31.0 cargo test -p modsec --test crs_regex_compile --locked -- --nocapture`. This test uses the generated SecRule syntax parser to identify `@rx` declarations and compiles static patterns only. It distinguishes successful and failed static compilations from skipped dynamic macro patterns; it does not match subjects, supply attack samples, or claim full CRS loading/compatibility. It only scans supported logical SecRule shapes in `.conf` files under `rules`; syntax outside that shape (including other file locations) is omitted. The observed run on the pinned CRS was 315 static successes, 0 errors, 0 dynamic skips. The test is opt-in; without `MODSEC_CRS_ROOT`, it is a no-op.
+Against the unchanged pinned checkout, run `MODSEC_CRS_ROOT=/opt/owasp-crs-4.31.0 cargo test -p modsec --test crs_regex_compile --locked -- --nocapture`. This test uses the generated SecRule syntax parser to identify `@rx` declarations and compiles static patterns only. It distinguishes successful and failed static compilations from skipped dynamic macro patterns; it does not match subjects, supply attack samples, or claim full CRS loading/compatibility. It only scans supported logical SecRule shapes in `.conf` files under `rules`; syntax outside that shape (including other file locations) is omitted. The observed run on the pinned CRS was 335 static successes, 0 errors, 0 dynamic skips. The test is opt-in; it is marked ignored in the ordinary suite; pass `-- --ignored` to run it and it fails clearly if the environment variable is absent.
 
 ## License obligations
 

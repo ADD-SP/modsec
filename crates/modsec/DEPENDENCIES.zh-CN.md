@@ -8,7 +8,7 @@
 
 ## 可选 CRS 编译自测
 
-针对未修改的固定版本检出运行：`MODSEC_CRS_ROOT=/opt/owasp-crs-4.31.0 cargo test -p modsec --test crs_regex_compile --locked -- --nocapture`。测试使用生成的 SecRule 语法解析器识别 `@rx` 声明，仅编译静态模式。它将静态编译成功、失败与跳过的动态宏模式分别统计；不匹配 subject、不提供攻击样本，也不代表完整 CRS 加载/兼容性。仅扫描 `rules` 下 `.conf` 文件中支持的逻辑 SecRule 形式；其他语法形态（包括其他文件位置）未覆盖。固定 CRS 实测结果为静态成功 315、错误 0、动态跳过 0。此测试为可选项；未设置 `MODSEC_CRS_ROOT` 时为空操作。
+针对未修改的固定版本检出运行：`MODSEC_CRS_ROOT=/opt/owasp-crs-4.31.0 cargo test -p modsec --test crs_regex_compile --locked -- --nocapture`。测试使用生成的 SecRule 语法解析器识别 `@rx` 声明，仅编译静态模式。它将静态编译成功、失败与跳过的动态宏模式分别统计；不匹配 subject、不提供攻击样本，也不代表完整 CRS 加载/兼容性。仅扫描 `rules` 下 `.conf` 文件中支持的逻辑 SecRule 形式；其他语法形态（包括其他文件位置）未覆盖。固定 CRS 实测结果为静态成功 335、错误 0、动态跳过 0。此测试在常规测试套件中标记为 ignored；使用 `-- --ignored` 运行，若未设置 `MODSEC_CRS_ROOT` 会明确失败。
 
 ## 许可证义务
 
