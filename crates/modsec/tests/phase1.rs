@@ -56,6 +56,51 @@ fn unimplemented_transformation_is_an_explicit_load_error() {
 }
 
 #[test]
+fn official_transformation_spellings_are_exact_and_byte_preserving() {
+    // Each spelling is exercised through the public loader and a real
+    // transaction; values are inert fruit labels, not command/path payloads.
+    for (n, spelling) in [
+        "normalisePath",
+        "normalizePath",
+        "normalisePathWin",
+        "normalizePathWin",
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        let source = format!(
+            "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq pear\" \"id:{},phase:1,deny,t:{spelling}\"\n",
+            260 + n
+        );
+        let set = Engine.load(&source).unwrap();
+        let mut tx = set.transaction(Request::new("pear"));
+        assert!(matches!(
+            tx.process_request_headers().unwrap(),
+            Outcome::Deny { .. }
+        ));
+    }
+    for spelling in ["cmdLine", "CmdLine", "CMDLINE", "cmd_line"] {
+        let source = format!(
+            "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq green-apple! red\" \"id:270,phase:1,deny,t:{spelling}\"\n"
+        );
+        let result = Engine.load(&source);
+        if spelling == "cmdLine" {
+            let set = result.unwrap();
+            let mut tx = set.transaction(Request::new("Green-apple!  red"));
+            assert!(matches!(
+                tx.process_request_headers().unwrap(),
+                Outcome::Deny { .. }
+            ));
+        } else {
+            assert!(
+                result.is_err(),
+                "unexpected builtin spelling accepted: {spelling}"
+            );
+        }
+    }
+}
+
+#[test]
 fn css_decode_is_available_through_public_rule_pipeline() {
     let rules = Engine
         .load(concat!(
