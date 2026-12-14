@@ -111,6 +111,27 @@ the pinned PyYAML virtual environment.
 
 ### Stored transaction observations and missing fields
 
+### Rust Engine stage bridge (limited known-answer path)
+
+`engine_stage.py` consumes the same parsed stage records as the offline adapter
+and emits a UTF-8-safe hex-framed stream to the Rust `modsec-unit-replay
+--stage` executable. Rules are sent once, stages remain ordered, and the Rust
+consumer loads one immutable ruleset and creates a transaction per stage. Run
+with locally supplied benign fixtures only:
+
+```sh
+cargo build --locked -p modsec-unit-replay
+python3 verification/crs_offline/engine_stage.py fixture.yaml rules.conf TEST_ID \
+  --runner target/debug/modsec-unit-replay
+```
+
+This initial wire-through supports method-only request-header stages. Every
+other input field is explicitly listed as unsupported; fixture assertions are
+not evaluated and are listed as such rather than passed. Rust output reports
+the actual load and each stage outcome/message IDs. It is not an evaluator or
+CRS compatibility claim. The general FTW adapter/native reference runner is
+unchanged.
+
 The native transaction `m_rulesMessages` collection is the ordered stored rule-message channel. Server callback records are a distinct host callback channel and may be empty even when transaction messages were stored (or vice versa); retain and report them separately. A missing field in a fixture is not equivalent to an explicit empty value or the FTW harness default. Reports must distinguish unsupported input/predicate, unavailable observation, observed empty value, and failed assertion; only evaluate a predicate against a channel with a confirmed observation.
 
 ## Selected multi-stage observation (not a parity result)
