@@ -74,6 +74,10 @@ pub(super) fn request_headers(
                     // Merge collection members and legacy scalar selectors in
                     // target-list order: regex captures are from the first
                     // matching subject, so evaluation order is observable.
+                    let mut candidates = candidates;
+                    // Selection groups candidates by collection family; restore
+                    // target-list order while preserving each selector’s member order.
+                    candidates.sort_by_key(|candidate| candidate.position);
                     let mut candidates = candidates.into_iter().peekable();
                     for (position, selector) in selectors.iter().enumerate() {
                         let collection =
