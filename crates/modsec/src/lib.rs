@@ -6,8 +6,8 @@
 
 use std::{error::Error, fmt};
 
-pub mod lexer;
 pub mod action_list;
+pub mod lexer;
 pub mod source_map;
 pub mod statement;
 pub mod target_list;

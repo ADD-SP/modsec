@@ -24,6 +24,7 @@ fn actions<'a>(quoted: &'a str) -> Vec<action_list::Entry<'a>> {
 }
 
 #[test]
+#[ignore = "requires the pinned §A CRS checkout; run with cargo test --test crs_startup_syntax -- --ignored"]
 fn parses_actual_crs_900990_secaction_with_physical_spans() {
     let text = source("crs-setup.conf.example");
     let map = SourceMap::new(&text);
@@ -54,6 +55,7 @@ fn parses_actual_crs_900990_secaction_with_physical_spans() {
 }
 
 #[test]
+#[ignore = "requires the pinned §A CRS checkout; run with cargo test --test crs_startup_syntax -- --ignored"]
 fn parses_actual_crs_901120_and_901125_rules_end_to_end() {
     let text = source("rules/REQUEST-901-INITIALIZATION.conf");
     let map = SourceMap::new(&text);
