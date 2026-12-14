@@ -6,6 +6,7 @@ engine behavior from verification-adapter faults.
 
 - [IP-001](IP-001.md) — SecAction IP write visible to later IP reader (open).
 - [ARGS-URLENCODED-PHASE2-001](ARGS-URLENCODED-PHASE2-001.md) — parsed form body arguments invisible to phase-2 `ARGS` rules (fixed; evidence and remaining scope recorded).
+- [JSON-NATIVE-NAMES-001](JSON-NATIVE-NAMES-001.md) — nested JSON native effective argument names remain unverified; aggregate native value comparison and probe limitation recorded.
 - [ACT-MESSAGE-VISIBILITY-001](ACT-MESSAGE-VISIBILITY-001.md) — SecAction tags without `msg` create no host-visible transaction message.
 - [VERIF-UNIT-REPLAY-FRAMING](VERIF-UNIT-REPLAY-FRAMING.md): replay wire framing
   fault identified on merged #113; corrected follow-up is awaiting independent confirmation.
