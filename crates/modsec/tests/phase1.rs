@@ -1272,3 +1272,15 @@ fn ip_match_from_file_is_loaded_relative_to_rule_source_and_snapshotted() {
     assert!(missing.is_err());
     fs::remove_dir_all(dir).unwrap();
 }
+
+#[test]
+fn tx_regex_setvar_runs_for_each_operator_matching_candidate_in_order() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecAction \"id:9951,phase:1,pass,nolog,setvar:TX.color_a=red,setvar:TX.color_b=red,setvar:TX.color_c=blue,setvar:TX.fruit=pear\"\n",
+        "SecRule TX:/^color_/ \"@rx ^red$\" \"id:9952,phase:1,pass,nolog,setvar:TX.last=%{MATCHED_VAR_NAME}\"\n",
+        "SecRule TX:last \"@streq TX:color_b\" \"id:9953,phase:1,deny,status:418\"\n",
+    )).unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Deny { status: 418, rule_id: 9953 });
+}
