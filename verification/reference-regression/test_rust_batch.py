@@ -152,3 +152,14 @@ class RustObservationTests(unittest.TestCase):
     def test_malformed_observation_is_diagnostic_not_rejection(self):
         result = MODULE.parse_observation("request_headers_error:bad input")
         self.assertEqual(result, {"kind": "diagnostic", "diagnostic": "request_headers_error:bad input"})
+
+class AssertionDispositionTests(unittest.TestCase):
+    def test_each_assertion_has_explicit_missing_mapping_and_provenance(self):
+        result = MODULE.assertion_dispositions({"http_code": 403, "audit_log": ["event"]})
+        self.assertEqual(set(result), {"http_code", "audit_log"})
+        for key, entry in result.items():
+            self.assertEqual(entry["expected"], {"http_code": 403, "audit_log": ["event"]}[key])
+            self.assertEqual(entry["disposition"], "not_evaluated")
+            self.assertIsNone(entry["mapping"])
+            self.assertIn("original JSON record", entry["provenance"]["source"])
+            self.assertIn("no verified", entry["reason"])

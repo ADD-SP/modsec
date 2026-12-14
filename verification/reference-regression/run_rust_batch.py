@@ -65,10 +65,19 @@ def engine_rule_source(rules):
 
 def assertion_dispositions(expected):
     """Never infer assertion success from a partial Rust observation."""
+    provenance = {
+        "source": "fixture expected object retained from original JSON record",
+        "actual_source": "public Rust adapter observations only; no native assertion evaluator",
+    }
     if not isinstance(expected, dict):
-        return {"case": {"expected": expected, "disposition": "not_comparable"}}
+        return {"case": {"expected": expected, "disposition": "not_comparable",
+                         "mapping": None, "provenance": provenance,
+                         "reason": "expected value is not a per-assertion object"}}
+    # Deliberately define the missing mapping per key, rather than treating a
+    # similarly named phase result as evidence for a fixture assertion.
     return {str(key): {"expected": value, "disposition": "not_evaluated",
-                       "reason": "public replay does not expose a proven mapping for this assertion"}
+                       "mapping": None, "provenance": provenance,
+                       "reason": "no verified assertion-to-public-observation mapping"}
             for key, value in expected.items()}
 
 
