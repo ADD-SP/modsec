@@ -147,7 +147,7 @@ pub enum Severity {
     Notice,
     Info,
     Debug,
-    Numeric(u8),
+    Numeric(i32),
 }
 /// Immutable, shareable compiled ruleset.
 #[derive(Debug, Clone)]

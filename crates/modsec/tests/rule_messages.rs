@@ -137,12 +137,22 @@ fn severity_textual_and_numeric_operands_are_retained_and_validated() {
     use modsec::Severity;
     let rules = Engine.load(concat!("SecRuleEngine On\n",
         "SecRule REQUEST_METHOD \"@streq POST\" \"id:71,phase:1,pass,tag:x,ver:v,severity:CRITICAL\"\n",
-        "SecRule REQUEST_METHOD \"@streq POST\" \"id:72,phase:1,pass,severity:4\"\n" )).unwrap();
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:72,phase:1,pass,severity:4\"\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:73,phase:1,pass,severity:0\"\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:74,phase:1,pass,severity:7\"\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:75,phase:1,pass,severity:8\"\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:76,phase:1,pass,severity:255\"\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:77,phase:1,pass,severity:256\"\n" )).unwrap();
     let mut tx = rules.transaction(Request::new("POST"));
     tx.process_request_headers().unwrap();
     assert_eq!(tx.messages()[0].severity, Some(Severity::Critical));
     assert_eq!(tx.messages()[1].severity, Some(Severity::Numeric(4)));
-    for bad in ["", "bogus", "256", "-1"] {
+    assert_eq!(tx.messages()[2].severity, Some(Severity::Numeric(0)));
+    assert_eq!(tx.messages()[3].severity, Some(Severity::Numeric(7)));
+    assert_eq!(tx.messages()[4].severity, Some(Severity::Numeric(8)));
+    assert_eq!(tx.messages()[5].severity, Some(Severity::Numeric(255)));
+    assert_eq!(tx.messages()[6].severity, Some(Severity::Numeric(256)));
+    for bad in ["bogus", "2147483648"] {
         let src = format!(
             "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq POST\" \"id:1,phase:1,pass,severity:{bad}\""
         );

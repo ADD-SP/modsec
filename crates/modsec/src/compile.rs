@@ -187,7 +187,7 @@ pub(super) fn compile(
                             "info" => crate::Severity::Info,
                             "debug" => crate::Severity::Debug,
                             _ => crate::Severity::Numeric(
-                                v.parse::<u8>()
+                                v.parse::<i32>()
                                     .map_err(|_| LoadError::new(line, "invalid severity"))?,
                             ),
                         });
