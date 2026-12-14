@@ -123,7 +123,10 @@ pub(super) fn compile(
                 let (name, parameter) = operator.split_once(' ').unwrap_or((operator, ""));
                 let operator = match name {
                     "@streq" => MethodOperator::String(StringOperator::Streq),
-                    "@validateByteRange" => MethodOperator::ValidateByteRange(crate::validation::ByteRange::parse(parameter.as_bytes()).map_err(|e| LoadError::with_byte_range(line, e))?),
+                    "@validateByteRange" => MethodOperator::ValidateByteRange(
+                        crate::validation::ByteRange::parse(parameter.as_bytes())
+                            .map_err(|e| LoadError::with_byte_range(line, e))?,
+                    ),
                     "@validateUrlEncoding" => MethodOperator::ValidateUrlEncoding,
                     "@validateUtf8Encoding" => MethodOperator::ValidateUtf8Encoding,
                     "@contains" => MethodOperator::String(StringOperator::Contains),

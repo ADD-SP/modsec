@@ -71,7 +71,11 @@ impl LoadError {
         }
     }
     fn with_byte_range(line: usize, error: validation::ByteRangeError) -> Self {
-        Self { line, message: format!("invalid byte range: {error}"), byte_range: Some(error) }
+        Self {
+            line,
+            message: format!("invalid byte range: {error}"),
+            byte_range: Some(error),
+        }
     }
     /// One-based source line associated with the error.
     pub fn line(&self) -> usize {
@@ -84,7 +88,11 @@ impl fmt::Display for LoadError {
     }
 }
 impl Error for LoadError {
-    fn source(&self) -> Option<&(dyn Error + 'static)> { self.byte_range.as_ref().map(|e| e as &(dyn Error + 'static)) }
+    fn source(&self) -> Option<&(dyn Error + 'static)> {
+        self.byte_range
+            .as_ref()
+            .map(|e| e as &(dyn Error + 'static))
+    }
 }
 
 /// A decision made at request-header phase.
