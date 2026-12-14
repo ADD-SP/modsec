@@ -5,7 +5,27 @@ import subprocess
 import sys
 from pathlib import Path
 
-cases = [json.loads(line) for line in sys.stdin if line.strip()]
+cases = []
+for number, line in enumerate(sys.stdin, 1):
+    if not line.strip():
+        raise SystemExit(f"blank protocol row at line {number}")
+    try:
+        case = json.loads(line)
+    except (json.JSONDecodeError, UnicodeDecodeError) as error:
+        raise SystemExit(f"malformed JSON row {number}: {error}")
+    if (not isinstance(case, dict) or not {"v", "id", "rules", "transactions"} <= case.keys()
+            or case["v"] != 1 or isinstance(case["v"], bool)
+            or not isinstance(case["id"], str) or not case["id"]
+            or not isinstance(case["rules"], str) or not isinstance(case["transactions"], list)
+            or not case["transactions"]):
+        raise SystemExit(f"invalid case shape at line {number}")
+    tx = case["transactions"][0]
+    if (not isinstance(tx, dict) or not {"method", "uri"} <= tx.keys()
+            or not isinstance(tx["method"], str) or not isinstance(tx["uri"], str)):
+        raise SystemExit(f"invalid first transaction at line {number}")
+    cases.append(case)
+if len({case["id"] for case in cases}) != len(cases):
+    raise SystemExit("duplicate case ID")
 def field(value):
     value = value.encode("utf-8")
     return len(value).to_bytes(8, "big") + value
@@ -17,6 +37,13 @@ proc = subprocess.run([str(loader)], input=data, stdout=subprocess.PIPE, check=T
 results = proc.stdout.decode("ascii").splitlines()
 if len(results) != len(cases):
     raise SystemExit(f"expected {len(cases)} results, got {len(results)}")
-for case, result in zip(cases, results):
-    load, ids, status = result.split("\t")
+for number, (case, result) in enumerate(zip(cases, results), 1):
+    fields = result.split("\t")
+    if len(fields) != 3 or fields[0] not in {"ACCEPT", "REJECT"}:
+        raise SystemExit(f"malformed loader TSV row {number}")
+    load, ids, status = fields
+    if not status.isdecimal() or int(status) > 999:
+        raise SystemExit(f"invalid status in loader TSV row {number}")
+    if any(not rule_id.isdecimal() for rule_id in filter(None, ids.split(","))):
+        raise SystemExit(f"invalid rule ID in loader TSV row {number}")
     print(f"{load}\t{case['id']}\t{ids}\t{status}")
