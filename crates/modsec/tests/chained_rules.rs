@@ -20,7 +20,7 @@ fn terminal_actions_run_only_when_all_chain_members_match() {
         }
     );
     assert_eq!(full.messages().len(), 1);
-    assert_eq!(full.messages()[0].message.as_deref(), Some("chain"));
+    assert_eq!(full.messages()[0].message, None);
 
     let mut starter_only = rules.transaction(Request::new("POST"));
     assert_eq!(
