@@ -22,7 +22,7 @@ Implemented: JSONL driver, fail-closed transport checks, raw inputs/results, per
 
 ## Development
 
-From this directory: `cargo test --workspace`, `cargo clippy --workspace --all-targets -- -D warnings`, and `cargo +nightly fmt --all -- --check`. Keep Cargo.lock committed. Record index.crates.io `pubtime` for every lockfile package and demonstrate each is older than 336 hours before accepting dependency changes.
+From this directory: `cargo test --workspace`, `cargo clippy --workspace --all-targets -- -D warnings`, and `cargo +nightly fmt --all -- --check`. Also check the standalone Rust adapter with `rustfmt +nightly --edition 2024 --check candidate.rs`; workspace formatting does not cover it. Keep Cargo.lock committed. Record index.crates.io `pubtime` for every lockfile package and demonstrate each is older than 336 hours before accepting dependency changes.
 
 ## Dependency-age audit (2026-12-13)
 
@@ -50,6 +50,8 @@ The two JSONL files under `evidence/phase-stop-{reference,candidate}.jsonl` are 
 For v1 candidate inputs, an absent body field means an empty body; a present body must be an array of byte chunks (including `[]` for explicitly empty), and `null` or any other shape is `invalid_input`. Other typed fields likewise reject malformed present values rather than silently treating them as absent. `build-candidate.sh` compiles as Rust Edition 2024; check the standalone source with `rustfmt +nightly --edition 2024 --check candidate.rs` (unqualified rustfmt defaults to an older edition and reports different import ordering).
 
 The executable case schema is closed: `v` must be integer `1`, `rules` and `transactions` are required, and only `id` is accepted as inert metadata (string when present). Unknown top-level and transaction keys, explicit nulls, and wrong field shapes are invalid input; omitted transaction fields use the defaults specified by the adapter protocol. Validation happens before rule compilation so malformed cases cannot be reported as rule-load rejection. Both adapters use this policy.
+
+The paired schema-policy fixture covers a selected set of nested fields, malformed shapes, and valid controls; it does not exhaust every nested optional field, type, or boundary combination. Passing those cases is limited to their tested scope and must not be interpreted as exhaustive schema parity.
 
 ### Runtime JSON dependency
 

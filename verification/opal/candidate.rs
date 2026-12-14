@@ -504,7 +504,11 @@ mod tests {
             json!({"v":1,"rules":"","transactions":[{"extra":null}]}),
             json!({"v":1,"rules":"","transactions":[{"wait_ms":null}]}),
         ] {
-            assert!(matches!(run(&malformed), Err(InputError::InvalidField(_))), "{malformed}: {:?}", run(&malformed));
+            assert!(
+                matches!(run(&malformed), Err(InputError::InvalidField(_))),
+                "{malformed}: {:?}",
+                run(&malformed)
+            );
         }
         assert!(matches!(
             run(&json!({"v":1,"rules":null,"transactions":[]})),
