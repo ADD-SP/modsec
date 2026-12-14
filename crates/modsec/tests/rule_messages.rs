@@ -382,19 +382,33 @@ fn force_request_body_variable_ctl_loads_for_secaction_and_secrule() {
 
 #[test]
 fn force_request_body_variable_ctl_has_native_no_effect_in_phase_two() {
-    for control in [
-        "SecAction \"id:9450,phase:1,pass,ctl:forceRequestBodyVariable=on\"",
-        "SecRule REQUEST_METHOD \"@streq POST\" \"id:9451,phase:1,pass,ctl:forceRequestBodyVariable=off\"",
-        "SecRule REQUEST_METHOD \"@streq GET\" \"id:9452,phase:1,pass,ctl:forceRequestBodyVariable=off\"",
-        "",
+    for (control, method) in [
+        (
+            "SecAction \"id:9450,phase:1,pass,ctl:forceRequestBodyVariable=on\"",
+            "POST",
+        ),
+        (
+            "SecRule REQUEST_METHOD \"@streq POST\" \"id:9451,phase:1,pass,ctl:forceRequestBodyVariable=on\"",
+            "POST",
+        ),
+        (
+            "SecRule REQUEST_METHOD \"@streq POST\" \"id:9452,phase:1,pass,ctl:forceRequestBodyVariable=off\"",
+            "POST",
+        ),
+        (
+            "SecRule REQUEST_METHOD \"@streq GET\" \"id:9456,phase:1,pass,ctl:forceRequestBodyVariable=off\"",
+            "POST",
+        ),
+        ("", "POST"),
     ] {
         let source = format!(
             "SecRuleEngine On\n{control}\nSecRule REQUEST_BODY \"@contains apple\" \"id:9453,phase:2,deny,status:418\"\n"
         );
         let rules = Engine.load(&source).unwrap();
         let body = b"red apple";
-        let request = Request::new("POST").with_request_body(body);
+        let request = Request::new(method).with_request_body(body);
         let mut tx = rules.transaction(request);
+        assert_eq!(tx.request_body(), Some(body.as_slice()));
         assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
         assert_eq!(
             tx.process_request_body().unwrap(),
