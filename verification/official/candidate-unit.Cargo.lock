@@ -353,6 +353,7 @@ dependencies = [
  "base64",
  "lalrpop",
  "lalrpop-util",
+ "libc",
  "logos",
  "md-5",
  "modsec-pcre2",
