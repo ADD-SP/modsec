@@ -1,4 +1,5 @@
 //! Offline converter and per-implementation assertion checker for CRS FTW regression cases.
+use base64::Engine;
 use serde::de::{Deserialize, Deserializer, MapAccess, Visitor};
 use serde_json::{Value, json};
 use std::fmt;
@@ -244,6 +245,45 @@ fn ordered_pairs(value: Option<&Value>) -> Vec<Value> {
 fn int(v: &Value, default: u64) -> Value {
     json!(v.as_u64().unwrap_or(default))
 }
+type RawRequestParts = (Vec<u8>, Vec<Value>, Vec<u8>);
+fn split_raw_request(raw: &[u8]) -> Result<RawRequestParts, String> {
+    let boundary = raw
+        .windows(4)
+        .position(|w| w == b"\r\n\r\n")
+        .ok_or_else(|| "encoded_request lacks CRLF header terminator".to_owned())?;
+    let head = &raw[..boundary];
+    let mut lines = head
+        .split(|b| *b == b'\n')
+        .map(|line| line.strip_suffix(b"\r").unwrap_or(line));
+    let first = lines
+        .next()
+        .ok_or_else(|| "encoded_request has no request line".to_owned())?
+        .to_vec();
+    let mut headers = Vec::new();
+    for line in lines {
+        let colon = line
+            .iter()
+            .position(|b| *b == b':')
+            .ok_or_else(|| "encoded_request has malformed header".to_owned())?;
+        let name = &line[..colon];
+        let value = line[colon + 1..]
+            .strip_prefix(b" ")
+            .unwrap_or(&line[colon + 1..]);
+        headers.push(json!([name, value]));
+    }
+    Ok((first, headers, raw[boundary + 4..].to_vec()))
+}
+fn parse_request_line(line: &[u8]) -> Option<(&[u8], &[u8], &[u8])> {
+    let a = line.iter().position(|b| *b == b' ')?;
+    let rest = &line[a + 1..];
+    let b = rest.iter().position(|c| *c == b' ')?;
+    let version = rest[b + 1..].strip_prefix(b"HTTP/")?;
+    (!line[..a].is_empty() && !rest[..b].is_empty() && !version.is_empty()).then_some((
+        &line[..a],
+        &rest[..b],
+        version,
+    ))
+}
 fn parse_case(doc: &Value, path: &str, test: &Value) -> Value {
     let stages = test
         .get("stages")
@@ -268,18 +308,68 @@ fn parse_case(doc: &Value, path: &str, test: &Value) -> Value {
             .filter(|v| !v.is_null())
             .map(|v| json!([v]))
             .unwrap_or(json!([]));
+        let encoded = input
+            .get("encoded_request")
+            .and_then(Value::as_str)
+            .map(|s| {
+                base64::engine::general_purpose::STANDARD
+                    .decode(s.replace(['\n', '\r'], "").as_bytes())
+            });
+        let (request_line, raw_headers, raw_body, raw_error) = match encoded {
+            None => (None, None, None, None),
+            Some(Ok(raw)) => match split_raw_request(&raw) {
+                Ok((line, raw_headers, body)) => (Some(line), Some(raw_headers), Some(body), None),
+                Err(e) => (None, None, None, Some(e)),
+            },
+            Some(Err(e)) => (
+                None,
+                None,
+                None,
+                Some(format!("invalid encoded_request base64: {e}")),
+            ),
+        };
+        let (method, uri, version) = request_line
+            .as_deref()
+            .and_then(parse_request_line)
+            .map(|(m, u, v)| (json!(m), json!(u), json!(v)))
+            .unwrap_or_else(|| {
+                (
+                    field_bytes(input, "method", "GET"),
+                    field_bytes(input, "uri", "/"),
+                    version_bytes(input),
+                )
+            });
+        let malformed_projection = input.get("encoded_request").is_some() && request_line.is_none();
+        let mismatch = request_line.is_some()
+            && (input.get("method").is_some()
+                || input.get("uri").is_some()
+                || input.get("version").is_some()
+                || input.get("headers").is_some()
+                || input.get("data").is_some());
+        let effective_headers = if request_line.is_some() {
+            raw_headers.unwrap_or_default()
+        } else {
+            headers
+        };
+        let effective_body = if request_line.is_some() {
+            raw_body
+                .map(|b| if b.is_empty() { json!([]) } else { json!([b]) })
+                .unwrap_or(json!([]))
+        } else {
+            body
+        };
         txs.push(json!({
             "client_ip":field_bytes(input,"source_addr","127.0.0.1"), "client_port":int(&input.get("source_port").cloned().unwrap_or(Value::Null),12345),
             "server_ip":field_bytes(input,"dest_addr","127.0.0.1"), "server_port":int(&input.get("port").cloned().unwrap_or(Value::Null),80),
-            "method":field_bytes(input,"method","GET"), "uri":field_bytes(input,"uri","/"), "version":version_bytes(input),
-            "request_headers":headers,"request_body":body,"status":int(&input.get("status").cloned().unwrap_or(Value::Null),200),
+            "method":method, "uri":uri, "version":version,
+            "request_headers":effective_headers,"request_body":effective_body,"status":int(&input.get("status").cloned().unwrap_or(Value::Null),200),
             "protocol":field_bytes(input,"protocol","HTTP/1.1"),"response_headers":response_headers,"response_body":response_body,"wait_ms":0
         }));
         let output = stage.get("output").unwrap_or(&Value::Null);
         let log = output.get("log").unwrap_or(&Value::Null);
         // Keep the complete unmodified expectation. FTW has multiple assertion
         // dialects; unsupported keys must remain visible to the checker as pending.
-        expects.push(json!({"stage":i,"log":log,"intercepted":output.get("intercepted"),"status":output.get("status"),"raw_output":output}));
+        expects.push(json!({"stage":i,"log":log,"intercepted":output.get("intercepted"),"status":output.get("status"),"raw_output":output,"projection_status":if malformed_projection||mismatch{"pending"}else{"representable"},"projection_reason":raw_error}));
     }
     json!({"case_id":format!("{}#{}",path,test.get("test_id").unwrap_or(&json!("?"))),"file":path,"raw_test":test,"transactions":txs,"assertions":expects,"rule_id":doc.get("rule_id").cloned()})
 }
@@ -1051,10 +1141,13 @@ mod tests {
         let tx = &case["transactions"][0];
         assert_eq!(tx["request_body"], json!([[97, 13, 10, 0, 195, 169]]));
         assert_eq!(tx["response_body"], json!([[114, 10]]));
-        assert_eq!(tx["response_headers"], json!([
-            [[88, 45, 70, 105, 114, 115, 116], [49]],
-            [[88, 45, 83, 101, 99, 111, 110, 100], [50]]
-        ]));
+        assert_eq!(
+            tx["response_headers"],
+            json!([
+                [[88, 45, 70, 105, 114, 115, 116], [49]],
+                [[88, 45, 83, 101, 99, 111, 110, 100], [50]]
+            ])
+        );
         assert_eq!(tx["status"], 201);
         assert_eq!(tx["client_ip"], bytes(&json!("127.0.0.1")));
         assert_eq!(tx["method"], bytes(&json!("GET")));
@@ -1063,5 +1156,44 @@ mod tests {
         assert_eq!(tx["protocol"], bytes(&json!("HTTP/1.1")));
         assert_eq!(tx["wait_ms"], 0);
         assert_eq!(case["assertions"][0]["status"], 403);
+    }
+    #[test]
+    fn encoded_http_request_is_projected_without_losing_duplicate_headers_or_binary_body() {
+        use base64::Engine as _;
+        let raw = b"POST /a?x=1 HTTP/1.0\r\nX-Test: one\r\nX-Test: two\r\n\r\n\0\xff";
+        let encoded = base64::engine::general_purpose::STANDARD.encode(raw);
+        let test =
+            json!({"test_id":1,"stages":[{"input":{"encoded_request":encoded},"output":{}}]});
+        let tx = &parse_case(&json!({}), "x.yaml", &test)["transactions"][0];
+        assert_eq!(tx["method"], bytes(&json!("POST")));
+        assert_eq!(tx["uri"], bytes(&json!("/a?x=1")));
+        assert_eq!(tx["version"], bytes(&json!("1.0")));
+        assert_eq!(
+            tx["request_headers"],
+            json!([
+                [b"X-Test".to_vec(), b"one".to_vec()],
+                [b"X-Test".to_vec(), b"two".to_vec()]
+            ])
+        );
+        assert_eq!(tx["request_body"], json!([[0, 255]]));
+        assert_eq!(
+            parse_case(&json!({}), "x.yaml", &test)["assertions"][0]["projection_status"],
+            "representable"
+        );
+    }
+    #[test]
+    fn malformed_or_conflicting_raw_request_is_pending_not_defaulted_silently() {
+        use base64::Engine as _;
+        let encoded = base64::engine::general_purpose::STANDARD.encode(b"not http");
+        let test = json!({"stages":[{"input":{"encoded_request":encoded,"autocomplete_headers":false},"output":{}}]});
+        let case = parse_case(&json!({}), "x.yaml", &test);
+        assert_eq!(case["assertions"][0]["projection_status"], "pending");
+        assert_eq!(case["transactions"][0]["method"], bytes(&json!("GET")));
+        let conflict =
+            json!({"stages":[{"input":{"encoded_request":encoded,"method":"GET"},"output":{}}]});
+        assert_eq!(
+            parse_case(&json!({}), "x.yaml", &conflict)["assertions"][0]["projection_status"],
+            "pending"
+        );
     }
 }
