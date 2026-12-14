@@ -304,6 +304,7 @@ struct Rule {
     id: u32,
     phase: u8,
     transformations: Vec<Transformation>,
+    multi_match: bool,
     log: bool,
     message: Option<String>,
     logdata: Option<String>,

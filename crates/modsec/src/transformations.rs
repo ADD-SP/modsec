@@ -115,6 +115,24 @@ pub fn apply_transformations<'a>(
     value
 }
 
+pub(crate) fn transformation_rounds(
+    input: &[u8],
+    transformations: &[Transformation],
+) -> Vec<Vec<u8>> {
+    let mut rounds = Vec::with_capacity(transformations.len() + 1);
+    let mut current = input.to_vec();
+    rounds.push(current.clone());
+    for transformation in transformations {
+        current = if *transformation == Transformation::None {
+            input.to_vec()
+        } else {
+            apply_transformations(&current, std::slice::from_ref(transformation)).into_owned()
+        };
+        rounds.push(current.clone());
+    }
+    rounds
+}
+
 fn replace_comments(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
     let input = value.as_ref();
     let mut out = Vec::with_capacity(input.len());
