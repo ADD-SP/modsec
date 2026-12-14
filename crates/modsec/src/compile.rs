@@ -52,12 +52,18 @@ pub(super) fn compile(
     let mut ids = std::collections::HashSet::new();
     let mut phase1_default: Option<crate::defaults::DefaultAction> = None;
     let mut component_signatures = Vec::new();
+    // An immediately following SecRule is a chain continuation only while
+    // the preceding rule ended in `chain`. Its metadata defaults to the
+    // starter's id/phase, but an explicitly supplied id remains validated.
+    let mut continuation: Option<(u32, u8)> = None;
     for statement in statements {
         match statement {
             Statement::ComponentSignature { value } => {
+                continuation = None;
                 component_signatures.push(value);
             }
             Statement::DefaultAction { body, line } => {
+                continuation = None;
                 let default = crate::defaults::lower(&body)
                     .map_err(|e| LoadError::new(line, e.to_string()))?;
                 if default.phase != crate::defaults::Phase::RequestHeaders
@@ -71,6 +77,7 @@ pub(super) fn compile(
                 phase1_default = Some(default);
             }
             Statement::Marker { name, line } => {
+                continuation = None;
                 if name.is_empty() || name.chars().any(char::is_whitespace) {
                     return Err(LoadError::new(line, "invalid SecMarker name"));
                 }
@@ -90,6 +97,7 @@ pub(super) fn compile(
                 });
             }
             Statement::Action { actions, line } => {
+                continuation = None;
                 let mut id = None;
                 let mut phase = None;
                 let mut compiled = Vec::new();
@@ -208,6 +216,7 @@ pub(super) fn compile(
                 line,
                 source_path,
             } => {
+                let parent = continuation.take();
                 // A rule with no action-list is the native SecLang spelling
                 // for a chain continuation. It inherits the chain's phase
                 // and has no rule-local actions.
@@ -473,12 +482,15 @@ pub(super) fn compile(
                         ));
                     }
                 }
+                let explicit_id = id.is_some();
                 let id = match id {
                     Some(id) => id,
+                    None if let Some((parent_id, _)) = parent => parent_id,
                     None if actionless => 0,
                     None => return Err(LoadError::new(line, "missing id")),
                 };
                 let phase = phase
+                    .or_else(|| parent.map(|(_, parent_phase)| parent_phase))
                     .or_else(|| phase1_default.as_ref().map(|d| d.phase as u8))
                     .or_else(|| actionless.then_some(1))
                     .ok_or_else(|| LoadError::new(line, "missing phase"))?;
@@ -513,8 +525,11 @@ pub(super) fn compile(
                 if id == 0 {
                     return Err(LoadError::new(line, "id must be nonzero"));
                 }
-                if !ids.insert(id) {
+                if explicit_id && !ids.insert(id) {
                     return Err(LoadError::new(line, "duplicate rule id"));
+                }
+                if chain {
+                    continuation = Some((id, phase));
                 }
                 let status = status
                     .or_else(|| inherited.as_ref().map(|d| d.status))
