@@ -15,6 +15,7 @@
 
 namespace {
 struct Events { std::vector<std::string> logs; };
+struct InterventionRecord { std::string phase; int status; bool disruptive; };
 void log_callback(void *data, const void *message) {
     auto *events = static_cast<Events *>(data);
     if (message != nullptr) events->logs.emplace_back(static_cast<const char *>(message));
@@ -143,24 +144,58 @@ int main(int argc, char **argv) {
                 const std::string request_body = body_bytes(in, "request_body");
                 const std::string response_body = body_bytes(in, "response_body");
                 auto checked = [](int rc, const char *phase) { if (rc < 0) throw std::runtime_error(std::string("reference failed phase: ") + phase); };
-                checked(tx.processConnection(client.c_str(), client_port, server.c_str(), server_port), "connection");
-                checked(tx.processURI(uri.c_str(), method.c_str(), version.c_str()), "uri");
-                add_headers(tx, in, "request_headers", false);
-                checked(tx.processRequestHeaders(), "request_headers");
-                if (!request_body.empty()) checked(tx.appendRequestBody(reinterpret_cast<const unsigned char*>(request_body.data()), request_body.size()), "append_request_body");
-                checked(tx.processRequestBody(), "request_body");
-                add_headers(tx, in, "response_headers", true);
-                checked(tx.processResponseHeaders(status, protocol), "response_headers");
-                if (!response_body.empty()) checked(tx.appendResponseBody(reinterpret_cast<const unsigned char*>(response_body.data()), response_body.size()), "append_response_body");
-                checked(tx.processResponseBody(), "response_body");
-                modsecurity::ModSecurityIntervention intervention{};
-                modsecurity::intervention::reset(&intervention);
-                const bool interrupted = tx.intervention(&intervention);
+                std::vector<std::string> lifecycle;
+                std::vector<InterventionRecord> interventions;
+                bool interrupted = false;
+                int intervention_status = 0;
+                auto phase_intervention = [&](const char *phase) {
+                    modsecurity::ModSecurityIntervention observed{};
+                    modsecurity::intervention::reset(&observed);
+                    const bool present = tx.intervention(&observed);
+                    if (present) {
+                        interventions.push_back({phase, observed.status, observed.disruptive != 0});
+                        intervention_status = observed.status;
+                        interrupted = observed.disruptive;
+                    }
+                    modsecurity::intervention::clean(&observed);
+                    return interrupted;
+                };
+                auto run_phase = [&](const char *name, auto &&operation) {
+                    operation();
+                    lifecycle.emplace_back(name);
+                    return phase_intervention(name);
+                };
+                run_phase("connection", [&] { checked(tx.processConnection(client.c_str(), client_port, server.c_str(), server_port), "connection"); });
+                if (!interrupted) run_phase("uri", [&] { checked(tx.processURI(uri.c_str(), method.c_str(), version.c_str()), "uri"); });
+                if (!interrupted) {
+                    add_headers(tx, in, "request_headers", false);
+                    run_phase("request_headers", [&] { checked(tx.processRequestHeaders(), "request_headers"); });
+                }
+                if (!interrupted) {
+                    if (!request_body.empty()) checked(tx.appendRequestBody(reinterpret_cast<const unsigned char*>(request_body.data()), request_body.size()), "append_request_body");
+                    run_phase("request_body", [&] { checked(tx.processRequestBody(), "request_body"); });
+                }
+                if (!interrupted) {
+                    add_headers(tx, in, "response_headers", true);
+                    run_phase("response_headers", [&] { checked(tx.processResponseHeaders(status, protocol), "response_headers"); });
+                }
+                if (!interrupted) {
+                    if (!response_body.empty()) checked(tx.appendResponseBody(reinterpret_cast<const unsigned char*>(response_body.data()), response_body.size()), "append_response_body");
+                    run_phase("response_body", [&] { checked(tx.processResponseBody(), "response_body"); });
+                }
                 checked(tx.processLogging(), "logging");
-                std::cout << "{\"index\":" << ti << ",\"stage_id\":"; json_string(stage_id); std::cout << ",\"lifecycle\":[\"connection\",\"uri\",\"request_headers\",\"request_body\",\"response_headers\",\"response_body\",\"logging\"],\"intervention\":{\"present\":" << (interrupted ? "true" : "false") << ",\"status\":" << intervention.status << ",\"disruptive\":" << (intervention.disruptive ? "true" : "false") << "},\"logs\":[";
+                lifecycle.emplace_back("logging");
+                std::cout << "{\"index\":" << ti << ",\"stage_id\":"; json_string(stage_id); std::cout << ",\"lifecycle\":[";
+                for (size_t i = 0; i < lifecycle.size(); ++i) { if (i) std::cout << ','; json_string(lifecycle[i]); }
+                std::cout << "],\"intervention\":{\"present\":" << (!interventions.empty() ? "true" : "false") << ",\"status\":" << intervention_status << ",\"disruptive\":" << (interrupted ? "true" : "false") << "},\"interventions\":[";
+                for (size_t i = 0; i < interventions.size(); ++i) {
+                    if (i) std::cout << ',';
+                    std::cout << "{\"phase\":"; json_string(interventions[i].phase);
+                    std::cout << ",\"status\":" << interventions[i].status << ",\"disruptive\":" << (interventions[i].disruptive ? "true" : "false") << '}';
+                }
+                std::cout << "],\"logs\":[";
                 for (size_t i = 0; i < events.logs.size(); ++i) { if (i) std::cout << ','; json_string(events.logs[i]); }
                 std::cout << "]}";
-                modsecurity::intervention::clean(&intervention);
             }
             std::cout << "]}\n";
             std::cout.rdbuf(stdout_buffer);

@@ -108,3 +108,24 @@ fn malformed_fields_and_untrusted_config_are_not_silent_successes() {
     );
     assert!(run(RULES, &bad_header).contains("non-u8"));
 }
+
+#[test]
+fn disruptive_request_intervention_stops_response_phase_but_control_continues() {
+    let rules = "SecRuleEngine On\nSecRule REQUEST_HEADERS:X-Stop \"@streq yes\" \"id:12350,phase:1,deny,status:403,log,msg:'request denied'\"\nSecRule RESPONSE_HEADERS:X-Reply \"@streq yes\" \"id:12351,phase:3,pass,log,msg:'response-only marker'\"\n";
+    let input = format!(
+        "{{\"id\":\"intervention\",\"transactions\":[{},{}]}}\n",
+        tx("disrupted", "[[[88,45,83,116,111,112],[121,101,115]]]", "[[[88,45,82,101,112,108,121],[121,101,115]]]"),
+        tx("control", "[[[88,45,83,116,111,112],[110,111]]]", "[[[88,45,82,101,112,108,121],[121,101,115]]]")
+    );
+    let out = run(rules, &input);
+    let denied = out.split("\"index\":1").next().expect("first stage");
+    assert!(denied.contains("\"stage_id\":\"disrupted\""), "{out}");
+    assert!(denied.contains("\"phase\":\"request_headers\""), "{out}");
+    assert!(denied.contains("\"disruptive\":true"), "{out}");
+    assert!(!denied.contains("response-only marker"), "{out}");
+    assert!(!denied.contains("\"response_headers\""), "{out}");
+    let control = out.split("\"index\":1").nth(1).expect("control stage");
+    assert!(control.contains("\"stage_id\":\"control\""), "{out}");
+    assert!(control.contains("response-only marker"), "{out}");
+    assert!(control.contains("\"present\":false"), "{out}");
+}
