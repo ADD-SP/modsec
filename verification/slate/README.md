@@ -71,6 +71,15 @@ projection. The 302/307 status and exact URL bytes agree in this run; raw
 intervention shapes remain distinct. Verdicts remain explicitly incomplete
 and are not formal compatibility results.
 
+The configured audit-part probes separately exercise positive H+B inclusion
+and explicit H/B omission. Fresh raw observations show the audit transaction
+contains the known message and request header in the H+B case, while both are
+absent from the candidate and reference audit transaction in the omission case.
+Candidate `audit_logs`/host logs can still expose the rule message outside the
+audit-part projection; that is a distinct observation, not evidence that H was
+included in the audit record. This narrow result does not establish full audit
+parity.
+
 `evidence/phase-stop-audit-probes.jsonl` 包含离线合成的 deny、redirect、启用审计的
 clean，以及未配置审计的 clean 事务，覆盖零个和多个探针。参考桥接程序会为每个完成的
 阶段输出一个快照（即使 values 为空），并按请求顺序保留所有探针；候选端重定向 URL
