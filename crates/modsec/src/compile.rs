@@ -187,7 +187,12 @@ pub(super) fn compile(
                 } else if let Some(name) = tx_value {
                     crate::state::TxReference::parse(&format!("TX:{name}"))
                         .map_err(|_| LoadError::new(line, "invalid TX variable"))?;
-                    RuleCondition::TxValue { name: name.to_owned(), operator, parameter: parameter.to_owned(), negated }
+                    RuleCondition::TxValue {
+                        name: name.to_owned(),
+                        operator,
+                        parameter: parameter.to_owned(),
+                        negated,
+                    }
                 } else {
                     if variable != "REQUEST_METHOD" {
                         return Err(LoadError::new(line, "unsupported variable"));

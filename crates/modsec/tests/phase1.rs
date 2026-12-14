@@ -254,7 +254,13 @@ SecRule TX:number "@ge %{TX.expected}" "id:74,phase:1,deny,status:409"
 "#;
     let rules = engine.load(source).unwrap();
     let mut tx = rules.transaction(Request::new("POST"));
-    assert_eq!(tx.process_request_headers(), Ok(Outcome::Deny { status: 409, rule_id: 74 }));
+    assert_eq!(
+        tx.process_request_headers(),
+        Ok(Outcome::Deny {
+            status: 409,
+            rule_id: 74
+        })
+    );
 
     let source = r#"SecRuleEngine On
 SecRule REQUEST_METHOD "@streq POST" "id:81,phase:1,pass,setvar:TX.empty="
@@ -262,12 +268,24 @@ SecRule TX:empty "@streq " "id:82,phase:1,deny,status:410"
 "#;
     let rules = engine.load(source).unwrap();
     let mut tx = rules.transaction(Request::new("POST"));
-    assert_eq!(tx.process_request_headers(), Ok(Outcome::Deny { status: 410, rule_id: 82 }));
+    assert_eq!(
+        tx.process_request_headers(),
+        Ok(Outcome::Deny {
+            status: 410,
+            rule_id: 82
+        })
+    );
 
     let source = r#"SecRuleEngine On
 SecRule TX:missing "!@streq x" "id:91,phase:1,deny,status:411"
 "#;
     let rules = engine.load(source).unwrap();
     let mut tx = rules.transaction(Request::new("GET"));
-    assert_eq!(tx.process_request_headers(), Ok(Outcome::Deny { status: 411, rule_id: 91 }));
+    assert_eq!(
+        tx.process_request_headers(),
+        Ok(Outcome::Deny {
+            status: 411,
+            rule_id: 91
+        })
+    );
 }

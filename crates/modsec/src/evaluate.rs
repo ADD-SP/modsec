@@ -29,7 +29,12 @@ pub(super) fn request_headers(
                 };
                 crate::operators::negate(matched, *negated)
             }
-            RuleCondition::TxValue { name, operator, parameter, negated } => {
+            RuleCondition::TxValue {
+                name,
+                operator,
+                parameter,
+                negated,
+            } => {
                 let value = state.get_bytes(name)?.unwrap_or_default();
                 let rhs = state.expand_bytes(parameter.as_bytes())?;
                 let matched = match operator {
