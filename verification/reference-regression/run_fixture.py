@@ -25,8 +25,11 @@ def main():
     except (ValueError, IndexError):
         fail("invalid record index")
     request = case["request"]
-    if request.get("body") not in (None, [""]):
-        fail("unsupported request body encoding (vertical slice supports empty body only)")
+    body = request.get("body")
+    if body is None:
+        body = []
+    if not isinstance(body, list) or not all(isinstance(part, str) for part in body):
+        fail("unsupported request body representation (expected array of strings)")
     headers = request["headers"]
     if not isinstance(headers, dict):
         fail("unsupported request headers representation")
@@ -39,6 +42,7 @@ def main():
     frame += str(len(headers)) + "\n"
     for name, value in headers.items():
         frame += text(name, "header name") + text(value, "header value")
+    frame += str(len(body)) + "\n" + "".join(text(part, "request body chunk") for part in body)
     result = subprocess.run(["/tmp/ms-reference-runner"], input=frame.encode("ascii"),
                             stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=False)
     if result.returncode:

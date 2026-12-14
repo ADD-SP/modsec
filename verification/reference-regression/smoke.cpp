@@ -25,6 +25,8 @@ int main() try {
     std::string method=field(), uri=field(), protocol=field(); if(!std::getline(std::cin,count)) throw std::runtime_error("missing header count"); size_t nh=std::stoul(count);
     std::vector<std::pair<std::string,std::string>> headers;
     for(size_t i=0;i<nh;i++) { auto name=field(); auto value=field(); headers.emplace_back(std::move(name),std::move(value)); }
+    if(!std::getline(std::cin,count)) throw std::runtime_error("missing body chunk count"); size_t nb=std::stoul(count);
+    std::vector<std::string> body; for(size_t i=0;i<nb;i++) body.push_back(field());
     const char *path="/tmp/modsec-reference-rules.conf";
     { std::ofstream f(path,std::ios::binary); f.write(rules_text.data(),rules_text.size()); if(!f) throw std::runtime_error("rules write failed"); }
     modsecurity::ModSecurity engine; engine.setConnectorInformation("modsec-reference-regression/0.2");
@@ -33,6 +35,8 @@ int main() try {
     if(tx.processConnection("127.0.0.1",12345,"127.0.0.1",80)<0 || tx.processURI(uri.c_str(),protocol.c_str(),method.c_str())<0) throw std::runtime_error("request setup failed");
     for(const auto& h:headers) if(tx.addRequestHeader(h.first,h.second)<0) throw std::runtime_error("request header rejected");
     if(tx.processRequestHeaders()<0) throw std::runtime_error("request headers failed");
+    for(const auto& chunk:body) if(tx.appendRequestBody(reinterpret_cast<const unsigned char*>(chunk.data()),chunk.size())<0) throw std::runtime_error("request body append failed");
+    if(!body.empty() && tx.processRequestBody()<0) throw std::runtime_error("request body processing failed");
     modsecurity::ModSecurityIntervention in{}; bool has=tx.intervention(&in);
     std::cout << (has ? in.status : 200) << "\n"; tx.processLogging(); return 0;
 } catch(const std::exception& e) { std::cerr << e.what() << "\n"; return 2; }
