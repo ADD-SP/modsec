@@ -194,6 +194,21 @@ pub struct Transaction<'s, 'r> {
     processed: bool,
 }
 impl<'s, 'r> Transaction<'s, 'r> {
+    /// Borrow the request method bytes.
+    pub fn method(&self) -> &'r [u8] {
+        self.request.method()
+    }
+
+    /// Borrow the original request-target bytes.
+    pub fn uri(&self) -> &'r [u8] {
+        self.request.uri()
+    }
+
+    /// Borrow request headers in caller order, preserving duplicates.
+    pub fn request_headers(&self) -> &'r [Header<'r>] {
+        self.request.headers()
+    }
+
     /// Borrow the transaction's request body, if attached.
     pub fn request_body(&self) -> Option<&'r [u8]> {
         self.request.request_body()
@@ -207,6 +222,21 @@ impl<'s, 'r> Transaction<'s, 'r> {
     /// Borrow the transaction's response body, if attached.
     pub fn response_body(&self) -> Option<&'r [u8]> {
         self.request.response_body()
+    }
+
+    /// Borrow the request protocol/version bytes, if supplied.
+    pub fn protocol(&self) -> Option<&'r [u8]> {
+        self.request.protocol()
+    }
+
+    /// Response status supplied by the host, if available.
+    pub fn response_status(&self) -> Option<u16> {
+        self.request.response_status()
+    }
+
+    /// Borrow the response protocol/version bytes, if supplied.
+    pub fn response_protocol(&self) -> Option<&'r [u8]> {
+        self.request.response_protocol()
     }
 
     /// Evaluate request-header rules once and return the observable decision.

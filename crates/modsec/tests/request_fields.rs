@@ -160,6 +160,50 @@ fn request_and_response_bodies_and_headers_stay_borrowed_in_transaction() {
 }
 
 #[test]
+fn request_response_heads_and_bodies_are_distinct_and_borrowed_across_thread() {
+    let rules = modsec::Engine.load("SecRuleEngine On").unwrap();
+    let req_protocol = *b"HTTP/1.1";
+    let res_protocol = *b"HTTP/2";
+    let request_body = vec![0xff, 0];
+    let response_body = vec![0, 0xfe];
+    let req_headers = [Header {
+        name: b"Host",
+        value: b"local",
+    }];
+    let res_headers = [Header {
+        name: b"Content-Type",
+        value: b"x/test",
+    }];
+    let mut tx = rules.transaction(
+        Request::with_uri(b"GET", b"/")
+            .with_protocol(&req_protocol)
+            .with_headers(&req_headers)
+            .with_request_body(&request_body)
+            .with_response_protocol(&res_protocol)
+            .with_response_status(201)
+            .with_response_headers(&res_headers)
+            .with_response_body(&response_body),
+    );
+    assert_eq!(tx.protocol(), Some(&req_protocol[..]));
+    assert_eq!(tx.response_protocol(), Some(&res_protocol[..]));
+    assert_eq!(tx.response_status(), Some(201));
+    assert_eq!(tx.request_body(), Some(request_body.as_slice()));
+    assert_eq!(tx.response_body(), Some(response_body.as_slice()));
+    assert_eq!(tx.process_request_headers(), modsec::Outcome::Continue);
+    std::thread::scope(|scope| {
+        scope
+            .spawn(move || {
+                assert_eq!(tx.response_status(), Some(201));
+                assert_eq!(tx.request_body(), Some(&[0xff, 0][..]));
+                assert_eq!(tx.response_body(), Some(&[0, 0xfe][..]));
+                assert_eq!(tx.response_headers().unwrap()[0].name, b"Content-Type");
+            })
+            .join()
+            .unwrap();
+    });
+}
+
+#[test]
 fn transaction_keeps_non_static_borrows_readable_after_processing() {
     fn make_transaction<'s, 'a>(
         rules: &'s modsec::RuleSet,

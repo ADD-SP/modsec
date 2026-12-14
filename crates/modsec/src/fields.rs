@@ -9,6 +9,7 @@ use std::{error::Error, fmt};
 pub struct Request<'a> {
     method: &'a [u8],
     uri: &'a [u8],
+    protocol: Option<&'a [u8]>,
     headers: &'a [Header<'a>],
     arguments: &'a [Argument<'a>],
     query_arguments: Option<&'a [Argument<'a>]>,
@@ -16,6 +17,8 @@ pub struct Request<'a> {
     request_body: Option<&'a [u8]>,
     response_headers: Option<&'a [Header<'a>]>,
     response_body: Option<&'a [u8]>,
+    response_status: Option<u16>,
+    response_protocol: Option<&'a [u8]>,
 }
 impl<'a> Request<'a> {
     /// Construct a request from borrowed method and URI bytes.
@@ -23,6 +26,7 @@ impl<'a> Request<'a> {
         Self {
             method,
             uri,
+            protocol: None,
             headers: &[],
             arguments: &[],
             query_arguments: None,
@@ -30,6 +34,8 @@ impl<'a> Request<'a> {
             request_body: None,
             response_headers: None,
             response_body: None,
+            response_status: None,
+            response_protocol: None,
         }
     }
 
@@ -41,6 +47,12 @@ impl<'a> Request<'a> {
     /// Attach ordered borrowed headers. Repeated names and values are preserved.
     pub fn with_headers(mut self, headers: &'a [Header<'a>]) -> Self {
         self.headers = headers;
+        self
+    }
+
+    /// Attach request protocol/version bytes without text conversion.
+    pub fn with_protocol(mut self, protocol: &'a [u8]) -> Self {
+        self.protocol = Some(protocol);
         self
     }
 
@@ -62,8 +74,8 @@ impl<'a> Request<'a> {
         self.query_arguments = query;
         self.form_arguments = form;
         self.arguments = match (query, form) {
-            (Some(query), Some(form)) if query.is_empty() => form,
-            (Some(query), Some(form)) if form.is_empty() => query,
+            (Some([]), Some(form)) => form,
+            (Some(query), Some([])) => query,
             (Some(query), Some(_)) => query,
             (Some(query), None) => query,
             (None, Some(form)) => form,
@@ -107,6 +119,18 @@ impl<'a> Request<'a> {
         self
     }
 
+    /// Attach an HTTP response status code, distinct from its headers and body.
+    pub fn with_response_status(mut self, status: u16) -> Self {
+        self.response_status = Some(status);
+        self
+    }
+
+    /// Attach response protocol/version bytes without text conversion.
+    pub fn with_response_protocol(mut self, protocol: &'a [u8]) -> Self {
+        self.response_protocol = Some(protocol);
+        self
+    }
+
     /// Attach response-body bytes by borrow. No text decoding or copy is performed.
     pub fn with_response_body(mut self, body: &'a [u8]) -> Self {
         self.response_body = Some(body);
@@ -121,6 +145,11 @@ impl<'a> Request<'a> {
     /// The original request-target bytes, if supplied.
     pub fn uri(&self) -> &'a [u8] {
         self.uri
+    }
+
+    /// Request protocol/version bytes, or None when omitted.
+    pub fn protocol(&self) -> Option<&'a [u8]> {
+        self.protocol
     }
 
     /// Headers in caller-provided order, including duplicates.
@@ -146,6 +175,16 @@ impl<'a> Request<'a> {
     /// Response body bytes, or `None` when not supplied.
     pub fn response_body(&self) -> Option<&'a [u8]> {
         self.response_body
+    }
+
+    /// Response status code, or None when not supplied.
+    pub fn response_status(&self) -> Option<u16> {
+        self.response_status
+    }
+
+    /// Response protocol/version bytes, or None when omitted.
+    pub fn response_protocol(&self) -> Option<&'a [u8]> {
+        self.response_protocol
     }
 
     /// URI path bytes before the first `?`, or the full URI if absent.
