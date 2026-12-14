@@ -47,10 +47,11 @@ peg::parser! {
         rule word() -> &'src str = [l if l.token == lexer::Token::Word] { l.text }
         rule number() -> &'src str = [l if l.token == lexer::Token::Number] { l.text }
         rule quoted() -> &'src str = [l if l.token == lexer::Token::Quoted] { l.text }
+        rule pipe() = [l if l.token == lexer::Token::Other && l.text == "|"]
         rule eol() = is(lexer::Token::Newline)*
         pub rule engine() = is(lexer::Token::SecRuleEngine) is(lexer::Token::Word) eol()
-        pub rule rule_line() -> (&'src str, &'src str, &'src str) =
-            is(lexer::Token::SecRule) v:word() op:quoted() actions:quoted() eol() { (v, op, actions) }
+        pub rule rule_line() -> (&'src str, &'src str) =
+            is(lexer::Token::SecRule) word() (pipe() word())* op:quoted() actions:quoted() eol() { (op, actions) }
     }
 }
 
@@ -168,8 +169,12 @@ impl Engine {
                 statements.push(compile::Statement::Engine { value, line });
                 continue;
             }
-            let (variable, operator, actions) = sec_lang::rule_line(&borrowed)
+            let (operator, actions) = sec_lang::rule_line(&borrowed)
                 .map_err(|_| LoadError::new(line, "invalid or unsupported directive syntax"))?;
+            let target_end = line_tokens.iter().position(|t| t.token == lexer::Token::Quoted)
+                .ok_or_else(|| LoadError::new(line, "invalid or unsupported directive syntax"))?;
+            let variable = &source[line_tokens[1].span.start..line_tokens[target_end].span.start].trim();
+            target_list::parse(variable).map_err(|_| LoadError::new(line, "invalid target list"))?;
             let operator = operator
                 .strip_prefix('"')
                 .and_then(|s| s.strip_suffix('"'))
@@ -179,7 +184,7 @@ impl Engine {
                 .and_then(|s| s.strip_suffix('"'))
                 .ok_or_else(|| LoadError::new(line, "invalid actions"))?;
             statements.push(compile::Statement::Rule {
-                variable: variable.to_owned(),
+                variable: (*variable).to_owned(),
                 operator: operator.to_owned(),
                 actions: actions.to_owned(),
                 line,
@@ -187,6 +192,30 @@ impl Engine {
         }
         let (enabled, rules) = compile::compile(statements)?;
         Ok(RuleSet { enabled, rules })
+    }
+}
+
+#[cfg(test)]
+mod target_syntax_tests {
+    use super::*;
+
+    #[test]
+    fn active_rule_target_position_accepts_target_lists_but_rejects_malformed_lists() {
+        let single = lexer::lex(r#"SecRule REQUEST_METHOD "@streq GET" "id:1,phase:1,deny""#).unwrap();
+        let borrowed: Vec<_> = single.iter().collect();
+        assert!(sec_lang::rule_line(&borrowed).is_ok());
+
+        let multiple = lexer::lex(r#"SecRule REQUEST_METHOD|ARGS "@streq GET" "id:1,phase:1,deny""#).unwrap();
+        let borrowed: Vec<_> = multiple.iter().collect();
+        assert!(sec_lang::rule_line(&borrowed).is_ok());
+        assert_eq!(target_list::parse("REQUEST_METHOD|ARGS").unwrap().len(), 2);
+
+        for target in ["REQUEST_METHOD|", "|ARGS", "REQUEST_METHOD||ARGS"] {
+            let line = format!(r#"SecRule {target} "@streq GET" "id:1,phase:1,deny""#);
+            let tokens = lexer::lex(&line).unwrap();
+            let borrowed: Vec<_> = tokens.iter().collect();
+            assert!(sec_lang::rule_line(&borrowed).is_err());
+        }
     }
 }
 
