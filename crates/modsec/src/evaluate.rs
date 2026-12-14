@@ -5,33 +5,26 @@ use crate::{
     state::{StateError, TransactionState},
 };
 
-/// Evaluate phase-one rules in source order; the first matching deny terminates.
+/// Evaluate phase-one rules in source order; each matching rule runs until deny.
 pub(super) fn request_headers(
     enabled: bool,
     rules: &[Rule],
     method: &[u8],
     state: &mut TransactionState,
-) -> Result<Outcome, StateError> {
+) -> Result<(Outcome, Vec<crate::RuleMessage>), StateError> {
     if !enabled {
-        return Ok(Outcome::Continue);
+        return Ok((Outcome::Continue, Vec::new()));
     }
-    let phase_rules: Vec<_> = rules.iter().filter(|rule| rule.phase == 1).collect();
+    let mut messages = Vec::new();
     let mut skip_remaining = 0usize;
     let mut skip_to_marker: Option<&str> = None;
-    for rule in phase_rules {
+    for rule in rules.iter().filter(|rule| rule.phase == 1) {
         if let RuleCondition::Marker { name } = &rule.condition {
-            if skip_to_marker == Some(name.as_str()) {
-                skip_to_marker = None;
-            }
+            if skip_to_marker == Some(name.as_str()) { skip_to_marker = None; }
             continue;
         }
-        if skip_to_marker.is_some() {
-            continue;
-        }
-        if skip_remaining > 0 {
-            skip_remaining -= 1;
-            continue;
-        }
+        if skip_to_marker.is_some() { continue; }
+        if skip_remaining > 0 { skip_remaining -= 1; continue; }
         let matches = match &rule.condition {
             RuleCondition::Always => true,
             RuleCondition::Marker { .. } => false,
@@ -46,9 +39,26 @@ pub(super) fn request_headers(
                 };
                 crate::operators::negate(matched, *negated)
             }
+            RuleCondition::TxCount {
+                name,
+                operator,
+                parameter,
+            } => {
+                let reference_text = format!("&TX:{name}");
+                let reference = crate::state::TxReference::parse(&reference_text)?;
+                let count = state.lookup(reference)?.count.to_string();
+                operator.evaluate(count.as_bytes(), parameter.as_bytes())
+            }
         };
         if !matches {
             continue;
+        }
+        if rule.log {
+            messages.push(crate::RuleMessage {
+                rule_id: rule.id,
+                message: rule.message.clone(),
+                logdata: rule.logdata.clone(),
+            });
         }
         for action in &rule.actions {
             match action {
@@ -57,15 +67,18 @@ pub(super) fn request_headers(
                 RuleAction::SkipAfter { marker } => skip_to_marker = Some(marker),
                 RuleAction::SetVar { expression } => state.apply_setvar_bytes(expression)?,
                 RuleAction::Deny { status } => {
-                    return Ok(Outcome::Deny {
-                        status: *status,
-                        rule_id: rule.id,
-                    });
+                    return Ok((
+                        Outcome::Deny {
+                            status: *status,
+                            rule_id: rule.id,
+                        },
+                        messages,
+                    ));
                 }
             }
         }
     }
-    Ok(Outcome::Continue)
+    Ok((Outcome::Continue, messages))
 }
 
 #[cfg(test)]
@@ -84,6 +97,9 @@ mod tests {
                 actions: vec![RuleAction::Pass, RuleAction::Deny { status: 401 }],
                 id: 1,
                 phase: 1,
+                log: true,
+                message: None,
+                logdata: None,
             },
             Rule {
                 condition: RuleCondition::MethodOperator {
@@ -94,6 +110,9 @@ mod tests {
                 actions: vec![RuleAction::Deny { status: 402 }],
                 id: 2,
                 phase: 1,
+                log: true,
+                message: None,
+                logdata: None,
             },
             Rule {
                 condition: RuleCondition::MethodOperator {
@@ -104,21 +123,30 @@ mod tests {
                 actions: vec![RuleAction::Deny { status: 403 }],
                 id: 3,
                 phase: 1,
+                log: true,
+                message: None,
+                logdata: None,
             },
         ];
         assert_eq!(
-            request_headers(true, &rules, b"POST", &mut TransactionState::default()).unwrap(),
+            request_headers(true, &rules, b"POST", &mut TransactionState::default())
+                .unwrap()
+                .0,
             Outcome::Deny {
                 status: 402,
                 rule_id: 2
             }
         );
         assert_eq!(
-            request_headers(true, &rules, b"GET", &mut TransactionState::default()).unwrap(),
+            request_headers(true, &rules, b"GET", &mut TransactionState::default())
+                .unwrap()
+                .0,
             Outcome::Continue
         );
         assert_eq!(
-            request_headers(false, &rules, b"POST", &mut TransactionState::default()).unwrap(),
+            request_headers(false, &rules, b"POST", &mut TransactionState::default())
+                .unwrap()
+                .0,
             Outcome::Continue
         );
     }
@@ -134,6 +162,9 @@ mod tests {
             actions,
             id,
             phase: 1,
+            log: true,
+            message: None,
+            logdata: None,
         };
         let rules = [
             make(
@@ -161,10 +192,24 @@ mod tests {
         let mut state = TransactionState::default();
         assert_eq!(
             request_headers(true, &rules, b"POST", &mut state),
-            Ok(Outcome::Deny {
-                status: 403,
-                rule_id: 2
-            })
+            Ok((
+                Outcome::Deny {
+                    status: 403,
+                    rule_id: 2
+                },
+                vec![
+                    crate::RuleMessage {
+                        rule_id: 1,
+                        message: None,
+                        logdata: None
+                    },
+                    crate::RuleMessage {
+                        rule_id: 2,
+                        message: None,
+                        logdata: None
+                    },
+                ]
+            ))
         );
         assert_eq!(state.get("a").unwrap(), Some(b"first-second".as_slice()));
         assert_eq!(state.get("b").unwrap(), Some(b"first-second".as_slice()));

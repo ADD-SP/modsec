@@ -20,10 +20,7 @@ pub(super) enum Statement {
         actions: String,
         line: usize,
     },
-    Marker {
-        name: String,
-        line: usize,
-    },
+    Marker { name: String, line: usize },
 }
 
 /// Validate parsed statements and compile their supported semantics.
@@ -39,37 +36,37 @@ pub(super) fn compile(
                 if name.is_empty() || name.chars().any(char::is_whitespace) {
                     return Err(LoadError::new(line, "invalid SecMarker name"));
                 }
-                rules.push(Rule {
-                    condition: RuleCondition::Marker { name },
-                    actions: Vec::new(),
-                    id: 0,
-                    phase: 1,
-                });
+                rules.push(Rule { condition: RuleCondition::Marker { name }, actions: Vec::new(), id: 0, phase: 1, log: false, message: None, logdata: None });
             }
             Statement::Action { actions, line } => {
                 let mut id = None;
                 let mut phase = None;
                 let mut compiled = Vec::new();
-                for action in actions.split(',').map(str::trim) {
-                    if let Some(v) = action.strip_prefix("id:") {
+                let parsed = crate::action_list::parse(&actions)
+                    .map_err(|_| LoadError::new(line, "invalid action list"))?;
+                for entry in parsed {
+                    let action = entry.name;
+                    let argument = entry.argument.map(|v| v.trim_matches(['\'', '"']));
+                    if action == "id" {
+                        let v = argument.unwrap_or("");
                         id = Some(
                             v.parse::<u32>()
                                 .map_err(|_| LoadError::new(line, "invalid id"))?,
                         );
-                    } else if let Some(v) = action.strip_prefix("phase:") {
+                    } else if action == "phase" {
+                        let v = argument.unwrap_or("");
                         phase = Some(
                             v.parse::<u8>()
                                 .map_err(|_| LoadError::new(line, "invalid phase"))?,
                         );
-                    } else if action == "pass"
-                        || action == "nolog"
-                        || action.starts_with("t:")
-                        || action.starts_with("tag:")
-                        || action.starts_with("ver:")
-                    {
-                    } else if action.starts_with("setvar:") {
+                    } else if action == "pass" || action == "nolog" {
+                    } else if action == "t" && argument == Some("none") {
+                        // No prior transformations are compiled, so t:none is identity.
+                    } else if action == "tag" || action == "ver" {
+                    } else if action == "setvar" {
+                        let normalized = format!("setvar:{}", argument.unwrap_or(""));
                         compiled.push(RuleAction::SetVar {
-                            expression: action.as_bytes().to_vec(),
+                            expression: normalized.into_bytes(),
                         });
                     } else {
                         return Err(LoadError::new(
@@ -88,6 +85,9 @@ pub(super) fn compile(
                     actions: compiled,
                     id,
                     phase,
+                    log: false,
+                    message: None,
+                    logdata: None,
                 });
             }
             Statement::Engine { value, line: _ } if value == "On" => enabled = true,
@@ -100,9 +100,9 @@ pub(super) fn compile(
                 actions,
                 line,
             } => {
-                if variable != "REQUEST_METHOD" {
-                    return Err(LoadError::new(line, "unsupported variable"));
-                }
+                let tx_count = variable
+                    .strip_prefix("&TX:")
+                    .or_else(|| variable.strip_prefix("&tx:"));
                 let (operator, negated) = operator
                     .strip_prefix('!')
                     .map_or((operator.as_str(), false), |s| (s, true));
@@ -120,27 +120,29 @@ pub(super) fn compile(
                     "@le" => MethodOperator::Numeric(NumericOperator::Le),
                     _ => return Err(LoadError::new(line, "unsupported operator")),
                 };
+                let parsed = crate::action_list::parse(&actions)
+                    .map_err(|_| LoadError::new(line, "invalid action list"))?;
                 let (mut id, mut status, mut phase, mut deny, mut pass, mut skip, mut skip_after) =
                     (None, None, None, false, false, None, None);
-                let mut setvars = Vec::new();
-                let entries = crate::action_list::parse(&actions)
-                    .map_err(|_| LoadError::new(line, "invalid action list"))?;
-                for entry in entries {
-                    let action = match entry.argument {
-                        Some(arg) => format!("{}:{arg}", entry.name),
-                        None => entry.name.to_owned(),
-                    };
-                    if let Some(v) = action.strip_prefix("id:") {
+                let (mut log, mut message, mut logdata) = (true, None, None);
+                let mut compiled_actions = Vec::new();
+                for entry in parsed {
+                    let action = entry.name;
+                    let value = entry.argument.map(|v| v.trim_matches(['\'', '"']));
+                    if action == "id" {
+                        let v = value.unwrap_or("");
                         id = Some(
                             v.parse::<u32>()
                                 .map_err(|_| LoadError::new(line, "invalid id"))?,
                         );
-                    } else if let Some(v) = action.strip_prefix("status:") {
+                    } else if action == "status" {
+                        let v = value.unwrap_or("");
                         status = Some(
                             v.parse::<u16>()
                                 .map_err(|_| LoadError::new(line, "invalid status"))?,
                         );
-                    } else if let Some(v) = action.strip_prefix("phase:") {
+                    } else if action == "phase" {
+                        let v = value.unwrap_or("");
                         phase = Some(
                             v.parse::<u8>()
                                 .map_err(|_| LoadError::new(line, "invalid phase"))?,
@@ -149,22 +151,30 @@ pub(super) fn compile(
                         deny = true;
                     } else if action == "pass" {
                         pass = true;
-                    } else if let Some(v) = action.strip_prefix("skip:") {
-                        let count = v
-                            .parse::<usize>()
-                            .map_err(|_| LoadError::new(line, "invalid skip argument"))?;
-                        if count == 0 {
-                            return Err(LoadError::new(line, "invalid skip argument"));
-                        }
+                    } else if action == "skip" {
+                        let count = value.unwrap_or("").parse::<usize>().map_err(|_| LoadError::new(line, "invalid skip argument"))?;
+                        if count == 0 { return Err(LoadError::new(line, "invalid skip argument")); }
                         skip = Some(count);
-                    } else if let Some(v) = action.strip_prefix("skipAfter:") {
-                        if v.is_empty() {
-                            return Err(LoadError::new(line, "invalid skipAfter marker"));
-                        }
-                        skip_after = Some(v.to_owned());
-                    } else if action.starts_with("setvar:") {
-                        setvars.push(RuleAction::SetVar {
-                            expression: action.as_bytes().to_vec(),
+                    } else if action == "skipAfter" {
+                        let marker = value.unwrap_or("");
+                        if marker.is_empty() { return Err(LoadError::new(line, "invalid skipAfter marker")); }
+                        skip_after = Some(marker.to_owned());
+                    } else if action == "log" {
+                        log = true;
+                    } else if action == "nolog" {
+                        log = false;
+                    } else if action == "msg" {
+                        message = value.map(str::to_owned);
+                    } else if action == "logdata" {
+                        logdata = value.map(str::to_owned);
+                    } else if matches!(action, "tag" | "ver")
+                        || (action == "t" && value == Some("none"))
+                    {
+                    } else if action == "setvar" {
+                        let normalized =
+                            format!("setvar:{}", value.unwrap_or("").trim_matches(['\'', '"']));
+                        compiled_actions.push(RuleAction::SetVar {
+                            expression: normalized.into_bytes(),
                         });
                     } else {
                         return Err(LoadError::new(
@@ -175,10 +185,10 @@ pub(super) fn compile(
                 }
                 let id = id.ok_or_else(|| LoadError::new(line, "missing id"))?;
                 let phase = phase.ok_or_else(|| LoadError::new(line, "missing phase"))?;
-                if phase != 1 || (!deny && !pass && skip.is_none() && skip_after.is_none()) {
+                if phase != 1 || (!deny && !pass && compiled_actions.is_empty() && skip.is_none() && skip_after.is_none()) {
                     return Err(LoadError::new(
                         line,
-                        "rule requires phase:1 and an execution action",
+                        "rule requires phase:1 and pass or deny",
                     ));
                 }
                 if id == 0 {
@@ -191,28 +201,49 @@ pub(super) fn compile(
                 if !(100..=599).contains(&status) {
                     return Err(LoadError::new(line, "status must be between 100 and 599"));
                 }
-                let mut executable = setvars;
-                if pass {
-                    executable.push(RuleAction::Pass);
-                }
-                if let Some(count) = skip {
-                    executable.push(RuleAction::Skip { count });
-                }
-                if let Some(marker) = skip_after {
-                    executable.push(RuleAction::SkipAfter { marker });
-                }
-                if deny {
-                    executable.push(RuleAction::Deny { status });
-                }
-                rules.push(Rule {
-                    condition: RuleCondition::MethodOperator {
+                let condition = if let Some(name) = tx_count {
+                    if !matches!(operator, MethodOperator::Numeric(_)) {
+                        return Err(LoadError::new(line, "TX count requires numeric operator"));
+                    }
+                    crate::state::TxReference::parse(&format!("TX:{name}"))
+                        .map_err(|_| LoadError::new(line, "invalid TX count variable"))?;
+                    let MethodOperator::Numeric(numeric) = operator else {
+                        return Err(LoadError::new(line, "TX count requires numeric operator"));
+                    };
+                    RuleCondition::TxCount {
+                        name: name.to_owned(),
+                        operator: numeric,
+                        parameter: parameter.to_owned(),
+                    }
+                } else {
+                    if variable != "REQUEST_METHOD" {
+                        return Err(LoadError::new(line, "unsupported variable"));
+                    }
+                    RuleCondition::MethodOperator {
                         operator,
                         parameter: parameter.to_owned(),
                         negated,
+                    }
+                };
+                if deny {
+                    compiled_actions.push(RuleAction::Deny { status });
+                } else if pass && compiled_actions.is_empty() {
+                    compiled_actions.push(RuleAction::Pass);
+                }
+                if let Some(count) = skip { compiled_actions.push(RuleAction::Skip { count }); }
+                if let Some(marker) = skip_after { compiled_actions.push(RuleAction::SkipAfter { marker }); }
+                rules.push(Rule {
+                    condition,
+                    actions: if compiled_actions.is_empty() && pass {
+                        vec![RuleAction::Pass, RuleAction::Deny { status }]
+                    } else {
+                        compiled_actions
                     },
-                    actions: executable,
                     id,
                     phase,
+                    log,
+                    message,
+                    logdata,
                 });
             }
         }
@@ -220,19 +251,8 @@ pub(super) fn compile(
     if !enabled {
         return Err(LoadError::new(1, "missing `SecRuleEngine On`"));
     }
-    let marker_count = rules
-        .iter()
-        .filter(|rule| matches!(rule.condition, RuleCondition::Marker { .. }))
-        .count();
-    let marker_names: std::collections::HashSet<_> = rules
-        .iter()
-        .filter_map(|rule| match &rule.condition {
-            RuleCondition::Marker { name } => Some(name.as_str()),
-            _ => None,
-        })
-        .collect();
-    if marker_names.len() != marker_count {
-        return Err(LoadError::new(1, "duplicate SecMarker name"));
-    }
+    let marker_count = rules.iter().filter(|r| matches!(r.condition, RuleCondition::Marker { .. })).count();
+    let marker_names: std::collections::HashSet<_> = rules.iter().filter_map(|r| match &r.condition { RuleCondition::Marker { name } => Some(name.as_str()), _ => None }).collect();
+    if marker_names.len() != marker_count { return Err(LoadError::new(1, "duplicate SecMarker name")); }
     Ok((enabled, rules))
 }
