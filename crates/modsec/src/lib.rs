@@ -303,53 +303,6 @@ pub struct RuleMessage {
     pub logdata: Option<String>,
 }
 
-#[cfg(test)]
-mod persistent_collection_integration_tests {
-    use super::{
-        Engine, Request,
-        collections::{Collection, CollectionStore},
-    };
-
-    #[test]
-    fn secaction_initcol_ip_binds_a_transaction_local_literal_key() {
-        let rules = Engine.load("SecRuleEngine On\nSecAction \"id:900001,phase:1,initcol:ip=192.0.2.7,pass,nolog\"\n").unwrap();
-        let mut first = rules.transaction(Request::new("GET"));
-        let second = rules.transaction(Request::new("GET"));
-        first.process_request_headers().unwrap();
-        assert_eq!(first.ip_collection_key(), Some("192.0.2.7"));
-        assert_eq!(second.ip_collection_key(), None);
-    }
-
-    #[test]
-    fn transactions_share_ruleset_store_but_not_other_rulesets_or_tx_state() {
-        let engine = Engine;
-        let rules = engine.load("SecRuleEngine On\n").unwrap();
-        let independent = engine.load("SecRuleEngine On\n").unwrap();
-        let first = rules.transaction(Request::new("GET"));
-        let second = rules.transaction(Request::new("POST"));
-        first
-            .collections()
-            .store(Collection::Ip, "192.0.2.10", b"seen".as_slice())
-            .unwrap();
-        assert_eq!(
-            second
-                .collections()
-                .get(Collection::Ip, "192.0.2.10")
-                .unwrap(),
-            Some(b"seen".to_vec())
-        );
-        assert_eq!(
-            independent
-                .collections()
-                .get(Collection::Ip, "192.0.2.10")
-                .unwrap(),
-            None
-        );
-        let separate = CollectionStore::default();
-        assert_eq!(separate.get(Collection::Ip, "192.0.2.10").unwrap(), None);
-    }
-}
-
 impl<'s, 'r> Transaction<'s, 'r> {
     /// Access this transaction's shared persistent collection store.
     /// The store is shared across transactions from this ruleset, but not
@@ -459,3 +412,51 @@ impl<'s, 'r> Transaction<'s, 'r> {
         Ok(outcome)
     }
 }
+
+#[cfg(test)]
+mod persistent_collection_integration_tests {
+    use super::{
+        Engine, Request,
+        collections::{Collection, CollectionStore},
+    };
+
+    #[test]
+    fn secaction_initcol_ip_binds_a_transaction_local_literal_key() {
+        let rules = Engine.load("SecRuleEngine On\nSecAction \"id:900001,phase:1,initcol:ip=192.0.2.7,pass,nolog\"\n").unwrap();
+        let mut first = rules.transaction(Request::new("GET"));
+        let second = rules.transaction(Request::new("GET"));
+        first.process_request_headers().unwrap();
+        assert_eq!(first.ip_collection_key(), Some("192.0.2.7"));
+        assert_eq!(second.ip_collection_key(), None);
+    }
+
+    #[test]
+    fn transactions_share_ruleset_store_but_not_other_rulesets_or_tx_state() {
+        let engine = Engine;
+        let rules = engine.load("SecRuleEngine On\n").unwrap();
+        let independent = engine.load("SecRuleEngine On\n").unwrap();
+        let first = rules.transaction(Request::new("GET"));
+        let second = rules.transaction(Request::new("POST"));
+        first
+            .collections()
+            .store(Collection::Ip, "192.0.2.10", b"seen".as_slice())
+            .unwrap();
+        assert_eq!(
+            second
+                .collections()
+                .get(Collection::Ip, "192.0.2.10")
+                .unwrap(),
+            Some(b"seen".to_vec())
+        );
+        assert_eq!(
+            independent
+                .collections()
+                .get(Collection::Ip, "192.0.2.10")
+                .unwrap(),
+            None
+        );
+        let separate = CollectionStore::default();
+        assert_eq!(separate.get(Collection::Ip, "192.0.2.10").unwrap(), None);
+    }
+}
+
