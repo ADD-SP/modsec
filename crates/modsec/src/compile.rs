@@ -271,6 +271,7 @@ pub(super) fn compile(
                             | "ARGS"
                             | "ARGS_GET"
                             | "ARGS_POST"
+                            | "MULTIPART_PART_HEADERS"
                             | "ARGS_NAMES"
                     );
                     let supported = if selector.is_some() {
@@ -629,6 +630,17 @@ pub(super) fn compile(
                 line,
                 source_path,
             } => {
+                let raw_variable = variable.trim();
+                let variable_name = raw_variable.strip_prefix('&').unwrap_or(raw_variable);
+                if variable_name
+                    .split_once(':')
+                    .is_some_and(|(family, selector)| {
+                        family.eq_ignore_ascii_case("MULTIPART_PART_HEADERS")
+                            && selector.trim().is_empty()
+                    })
+                {
+                    return Err(LoadError::new(line, "empty multipart header selector"));
+                }
                 let parent = continuation.take();
                 let actionless = actions.trim().is_empty();
                 let parsed_actions = if actionless {
@@ -655,10 +667,7 @@ pub(super) fn compile(
                 let tx_count = variable
                     .strip_prefix("&TX:")
                     .or_else(|| variable.strip_prefix("&tx:"));
-                // Collection counts may be scoped to a key (for example
-                // `&REQUEST_HEADERS:Transfer-Encoding`). Keep the spelling
-                // intact for the normal variable resolver, which owns key
-                // matching and duplicate semantics.
+                // Preserve keyed selectors for the shared resolver, including multipart headers.
                 let request_count = variable.strip_prefix('&').filter(|selector| {
                     let family = selector.split(':').next().unwrap_or("");
                     [
@@ -668,6 +677,7 @@ pub(super) fn compile(
                         "REQUEST_HEADERS",
                         "RESPONSE_HEADERS",
                         "REQUEST_COOKIES",
+                        "MULTIPART_PART_HEADERS",
                         "FILES",
                     ]
                     .iter()
@@ -1077,6 +1087,9 @@ pub(super) fn compile(
                     return Err(LoadError::new(line, "status must be between 100 and 599"));
                 }
                 let condition = if let Some(family) = request_count {
+                    if family.is_empty() {
+                        return Err(LoadError::new(line, "empty request collection selector"));
+                    }
                     let MethodOperator::Numeric(numeric) = operator else {
                         return Err(LoadError::new(
                             line,
@@ -1213,6 +1226,7 @@ pub(super) fn compile(
                                     | "REQUEST_LINE"
                                     | "REQBODY_PROCESSOR"
                                     | "REQBODY_ERROR"
+                                    | "REQBODY_ERROR_MSG"
                                     | "RESPONSE_STATUS"
                                     | "RESPONSE_BODY"
                                     | "RESPONSE_HEADERS"
@@ -1249,6 +1263,7 @@ pub(super) fn compile(
                                     | "ARGS_GET_COUNT"
                                     | "ARGS_POST_COUNT"
                                     | "ARGS_COMBINED_SIZE"
+                                    | "MULTIPART_PART_HEADERS"
                                     | "XML"
                             ) && target.selector.is_none()
                             || (selector.contains(':')
@@ -1260,6 +1275,7 @@ pub(super) fn compile(
                                         | "ARGS"
                                         | "ARGS_GET"
                                         | "ARGS_POST"
+                                        | "MULTIPART_PART_HEADERS"
                                         | "FILES"
                                         | "XML"
                                 ));

@@ -27,6 +27,82 @@ pub trait Operator: Send + Sync + fmt::Debug {
     fn evaluate(&self, value: &[u8], parameter: &[u8]) -> Result<bool, OperatorError>;
 }
 
+/// Synchronous, byte-oriented transformation applied before operator evaluation.
+/// Implementations are shared by immutable rulesets and must be thread-safe.
+pub trait Transformation: Send + Sync + fmt::Debug {
+    /// Transform the input bytes and return owned output bytes.
+    fn transform(&self, value: &[u8]) -> Result<Vec<u8>, TransformationError>;
+}
+
+/// Structured failure raised while applying a custom transformation.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct TransformationError(pub String);
+impl fmt::Display for TransformationError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(&self.0)
+    }
+}
+impl Error for TransformationError {}
+
+/// Per-loader registry for custom byte transformations.
+#[derive(Clone, Default)]
+pub struct TransformationRegistry {
+    transformations: BTreeMap<String, Arc<dyn Transformation>>,
+}
+impl TransformationRegistry {
+    /// Create an empty registry.
+    pub fn new() -> Self {
+        Self::default()
+    }
+    /// Look up a registered transformation by its SecLang name.
+    pub fn get(&self, name: &str) -> Option<Arc<dyn Transformation>> {
+        self.transformations.get(name).cloned()
+    }
+    /// Register a transformation name without the `t:` prefix.
+    pub fn register<T: Transformation + 'static>(
+        &mut self,
+        name: impl Into<String>,
+        value: T,
+    ) -> Result<(), TransformationRegistrationError> {
+        self.register_arc(name, Arc::new(value))
+    }
+    /// Register a shared transformation implementation.
+    pub fn register_arc(
+        &mut self,
+        name: impl Into<String>,
+        value: Arc<dyn Transformation>,
+    ) -> Result<(), TransformationRegistrationError> {
+        let name = name.into();
+        if name.is_empty()
+            || name.starts_with("t:")
+            || !name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_')
+        {
+            return Err(TransformationRegistrationError::InvalidName(name));
+        }
+        if self.transformations.contains_key(&name) {
+            return Err(TransformationRegistrationError::Duplicate(name));
+        }
+        self.transformations.insert(name, value);
+        Ok(())
+    }
+}
+
+/// Invalid or duplicate transformation registration.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum TransformationRegistrationError {
+    InvalidName(String),
+    Duplicate(String),
+}
+impl fmt::Display for TransformationRegistrationError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::InvalidName(n) => write!(f, "invalid transformation name: {n}"),
+            Self::Duplicate(n) => write!(f, "transformation already registered: {n}"),
+        }
+    }
+}
+impl Error for TransformationRegistrationError {}
+
 /// Structured failure raised while evaluating an extension.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct OperatorError(pub String);
@@ -237,6 +313,42 @@ mod tests {
             a.register("@bad", Always),
             Err(OperatorRegistrationError::InvalidName(_))
         ));
+    }
+
+    #[derive(Debug)]
+    struct Prefix;
+    impl Transformation for Prefix {
+        fn transform(&self, value: &[u8]) -> Result<Vec<u8>, TransformationError> {
+            let mut out = b"fruit:".to_vec();
+            out.extend_from_slice(value);
+            Ok(out)
+        }
+    }
+
+    #[test]
+    fn transformation_registration_validates_duplicate_and_keeps_bytes() {
+        let mut registry = TransformationRegistry::new();
+        registry.register("fruit", Prefix).unwrap();
+        let duplicate = registry.register("fruit", Prefix).unwrap_err();
+        assert!(matches!(
+            duplicate,
+            TransformationRegistrationError::Duplicate(_)
+        ));
+        assert_eq!(
+            duplicate.to_string(),
+            "transformation already registered: fruit"
+        );
+        let invalid = registry.register("t:bad", Prefix).unwrap_err();
+        assert!(matches!(
+            invalid,
+            TransformationRegistrationError::InvalidName(_)
+        ));
+        assert_eq!(invalid.to_string(), "invalid transformation name: t:bad");
+        assert_eq!(
+            registry.get("fruit").unwrap().transform(&[0xff]).unwrap(),
+            b"fruit:\xff"
+        );
+        assert!(registry.get("missing").is_none());
     }
 }
 

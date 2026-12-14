@@ -21,10 +21,33 @@
 //! assert_eq!(transaction.request_body(), Some(body.as_slice()));
 //! assert_eq!(transaction.response_headers().unwrap()[0].value, b"application/octet-stream");
 //! ```
+//!
+//! # Stateful phase observation
+//!
+//! ```
+//! use modsec::{Engine, Observer, PhaseEvent, Request};
+//! use std::sync::{Arc, Mutex};
+//! #[derive(Clone, Debug)]
+//! struct Events(Arc<Mutex<Vec<PhaseEvent>>>);
+//! impl Observer for Events {
+//!     fn on_phase(&self, event: PhaseEvent) { self.0.lock().unwrap().push(event); }
+//! }
+//! let events = Events(Arc::new(Mutex::new(Vec::new())));
+//! let rules = Engine.load("SecRuleEngine On").unwrap().with_phase_observer(events.clone());
+//! let borrowed_method = String::from("GET");
+//! let mut transaction = rules.transaction(Request::new(&borrowed_method));
+//! transaction.process_request_headers().unwrap();
+//! assert_eq!(events.0.lock().unwrap().len(), 2);
+//! ```
 
 use operators::{NumericOperator, StringOperator};
 mod transformations;
-use std::{error::Error, fmt};
+use std::{
+    error::Error,
+    fmt,
+    panic::{AssertUnwindSafe, catch_unwind},
+    sync::Arc,
+};
 pub use transformations::{Transformation, apply_transformations};
 pub use transformations::{UnicodeMap, UnicodeMapError, apply_transformations_with_map};
 
@@ -61,6 +84,10 @@ mod extension;
 pub use extension::{
     Action, ActionContext, ActionError, ActionRegistrationError, ActionRegistry, Operator,
     OperatorError, OperatorRegistrationError, OperatorRegistry,
+};
+pub use extension::{
+    Transformation as CustomTransformation, TransformationError, TransformationRegistrationError,
+    TransformationRegistry,
 };
 
 peg::parser! {
@@ -185,6 +212,45 @@ pub enum Outcome {
     RequestBodyRejected { status: u16 },
     /// The configured response-body limit rejected response processing (host should return this status).
     ResponseBodyRejected { status: u16 },
+}
+
+/// Request-header phase boundary notification. `result` is present only for
+/// the finished event; errors are reported without exposing internal data.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct PhaseEvent {
+    /// Phase number (request headers is phase 1).
+    pub phase: u8,
+    /// Whether evaluation has entered or completed.
+    pub boundary: PhaseBoundary,
+    /// Final transaction decision, or error marker on completion.
+    pub result: Option<PhaseResult>,
+}
+
+/// Synchronous, read-only recipient of transaction phase events.
+/// Implementations are shared across transactions and must support concurrent calls.
+/// Panics raised by callbacks during Rust unwinding are contained and ignored, so
+/// they do not alter transaction evaluation or its returned result. This does not
+/// apply to panic-abort builds/processes: aborts cannot be caught.
+pub trait Observer: Send + Sync + fmt::Debug {
+    /// Observe a request phase boundary. Events contain summaries, not request data.
+    /// A panic is swallowed when the process uses unwinding; aborting panics remain
+    /// process-fatal.
+    fn on_phase(&self, event: PhaseEvent);
+}
+
+/// Boundary state.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum PhaseBoundary {
+    Started,
+    Finished,
+}
+
+/// Publicly observable result summary for a phase.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum PhaseResult {
+    Continue,
+    Intervene,
+    Error,
 }
 
 /// Rule engine behavior selected by SecRuleEngine.
@@ -394,6 +460,7 @@ pub enum Severity {
 /// Immutable, shareable compiled ruleset.
 #[derive(Debug, Clone)]
 pub struct RuleSet {
+    phase_observer: Option<Arc<dyn Observer>>,
     mode: RuleEngineMode,
     audit_engine: AuditEngineMode,
     audit_destination: Option<AuditDestination>,
@@ -416,11 +483,18 @@ pub struct RuleSet {
     unicode_map: Option<UnicodeMap>,
 }
 impl RuleSet {
+    /// Register a synchronous, stateful observer for request-header boundaries.
+    /// The observer is shared only by transactions using this ruleset; use interior
+    /// synchronization for captured state. It receives no request contents.
+    pub fn with_phase_observer<O: Observer + 'static>(mut self, observer: O) -> Self {
+        self.phase_observer = Some(Arc::new(observer));
+        self
+    }
+
     /// Selected audit destination; metadata only, never opened by the engine.
     pub fn audit_destination(&self) -> Option<&AuditDestination> {
         self.audit_destination.as_ref()
     }
-
     /// Return the effective SecCookieFormat value (0 by default).
     pub fn cookie_format(&self) -> u8 {
         self.cookie_format
@@ -967,6 +1041,7 @@ impl Engine {
             path,
         });
         Ok(RuleSet {
+            phase_observer: None,
             mode,
             audit_engine,
             audit_destination,
@@ -1252,7 +1327,9 @@ impl<'s, 'r> Transaction<'s, 'r> {
             return Ok(Outcome::Continue);
         }
         self.processed = true;
+        self.observe_phase(PhaseBoundary::Started, None);
         if self.ruleset.mode == RuleEngineMode::Off {
+            self.observe_phase(PhaseBoundary::Finished, Some(PhaseResult::Continue));
             return Ok(Outcome::Continue);
         }
         // URI-derived arguments are transaction-local: decoded bytes are owned
@@ -1278,6 +1355,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 }),
                 Err(_) => {
                     self.processing_failed = true;
+                    self.observe_phase(PhaseBoundary::Finished, Some(PhaseResult::Error));
                     return Err(TransactionError::State(
                         state::StateError::PreviousExecutionFailed,
                     ));
@@ -1314,6 +1392,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             &mut self.ip_collection_key,
             &mut self.request_body_processor,
             self.request_body_error,
+            self.request_body_error_message.as_deref(),
             &mut self.audit_override,
             &self.collections,
             &self.global_binding,
@@ -1323,11 +1402,33 @@ impl<'s, 'r> Transaction<'s, 'r> {
             Ok(result) => result,
             Err(error) => {
                 self.processing_failed = true;
+                self.observe_phase(PhaseBoundary::Finished, Some(PhaseResult::Error));
                 return Err(error);
             }
         };
         self.messages.extend(messages);
+        self.observe_phase(
+            PhaseBoundary::Finished,
+            Some(match outcome {
+                Outcome::Continue => PhaseResult::Continue,
+                _ => PhaseResult::Intervene,
+            }),
+        );
         Ok(outcome)
+    }
+
+    fn observe_phase(&self, boundary: PhaseBoundary, result: Option<PhaseResult>) {
+        if let Some(observer) = &self.ruleset.phase_observer {
+            // Observer failures must not influence engine behavior. Catch only ordinary
+            // Rust unwinding; panic=abort terminates before this handler can run.
+            let _ = catch_unwind(AssertUnwindSafe(|| {
+                observer.on_phase(PhaseEvent {
+                    phase: 1,
+                    boundary,
+                    result,
+                })
+            }));
+        }
     }
 
     /// Evaluate request-body phase rules once. Request data remains borrowed.
@@ -1430,6 +1531,20 @@ impl<'s, 'r> Transaction<'s, 'r> {
         });
         let request = if let Some(arguments) = body_arguments.as_deref() {
             request.with_argument_sources(self.request.query_arguments(), Some(arguments))
+        } else {
+            request
+        };
+        let multipart_arguments = (self.request_body_processor == "MULTIPART")
+            .then(|| self.request_body_arguments.as_deref().map(<[_]>::to_vec))
+            .flatten();
+        let request = if let Some(args) = multipart_arguments.as_deref() {
+            request.with_multipart_arguments(args)
+        } else {
+            request
+        };
+        let part_headers = self.request_body_part_headers.as_deref().map(<[_]>::to_vec);
+        let request = if let Some(headers) = part_headers.as_deref() {
+            request.with_multipart_part_headers(headers)
         } else {
             request
         };
@@ -1578,6 +1693,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             &mut self.ip_collection_key,
             &mut self.request_body_processor,
             self.request_body_error,
+            self.request_body_error_message.as_deref(),
             &mut self.audit_override,
             &self.collections,
             &self.global_binding,
@@ -1599,7 +1715,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
 #[cfg(test)]
 mod persistent_collection_integration_tests {
     use super::{
-        Engine, Header, Request,
+        Engine, Header, Observer, Outcome, PhaseBoundary, PhaseEvent, PhaseResult, Request,
         collections::{Collection, CollectionStore},
     };
 
@@ -2130,5 +2246,79 @@ SecRule IP:name "!@rx ^beta$" "id:900022,phase:1,deny,status:418"
         );
         let separate = CollectionStore::default();
         assert_eq!(separate.get(Collection::Ip, "192.0.2.10").unwrap(), None);
+    }
+
+    #[derive(Clone, Debug, Default)]
+    struct RecordingObserver(std::sync::Arc<std::sync::Mutex<Vec<PhaseEvent>>>);
+    impl Observer for RecordingObserver {
+        fn on_phase(&self, event: PhaseEvent) {
+            self.0.lock().unwrap().push(event);
+        }
+    }
+
+    #[test]
+    fn request_header_observer_reports_ordered_success_and_intervention() {
+        let observer = RecordingObserver::default();
+        let rules = Engine.load("SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq POST\" \"id:991,phase:1,deny,status:403\"\n").unwrap().with_phase_observer(observer.clone());
+        let mut tx = rules.transaction(Request::new("POST"));
+        assert!(matches!(
+            tx.process_request_headers().unwrap(),
+            Outcome::Deny { status: 403, .. }
+        ));
+        assert_eq!(
+            *observer.0.lock().unwrap(),
+            vec![
+                PhaseEvent {
+                    phase: 1,
+                    boundary: PhaseBoundary::Started,
+                    result: None
+                },
+                PhaseEvent {
+                    phase: 1,
+                    boundary: PhaseBoundary::Finished,
+                    result: Some(PhaseResult::Intervene)
+                },
+            ]
+        );
+    }
+
+    #[derive(Debug)]
+    struct PanickingObserver;
+    impl Observer for PanickingObserver {
+        fn on_phase(&self, _: PhaseEvent) {
+            panic!("observer panic");
+        }
+    }
+
+    #[test]
+    fn observer_panics_do_not_change_evaluation_or_result() {
+        let rules = Engine.load("SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq POST\" \"id:992,phase:1,deny,status:403\"\n").unwrap().with_phase_observer(PanickingObserver);
+        let mut matching = rules.transaction(Request::new("POST"));
+        assert!(matches!(
+            matching.process_request_headers().unwrap(),
+            Outcome::Deny { status: 403, .. }
+        ));
+        let mut nonmatching = rules.transaction(Request::new("GET"));
+        assert!(matches!(
+            nonmatching.process_request_headers().unwrap(),
+            Outcome::Continue
+        ));
+    }
+
+    #[test]
+    fn request_header_observer_reports_evaluation_error() {
+        let observer = RecordingObserver::default();
+        let rules = Engine
+            .load(
+                "SecRuleEngine On\nSecAction \"id:990,phase:1,pass,setvar:TX.value=%{UNKNOWN}\"\n",
+            )
+            .unwrap()
+            .with_phase_observer(observer.clone());
+        let mut tx = rules.transaction(Request::new("GET"));
+        assert!(tx.process_request_headers().is_err());
+        assert_eq!(
+            observer.0.lock().unwrap()[1].result,
+            Some(PhaseResult::Error)
+        );
     }
 }
