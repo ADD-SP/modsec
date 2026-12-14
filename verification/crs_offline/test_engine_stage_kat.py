@@ -47,15 +47,28 @@ class StageKatTests(unittest.TestCase):
                 encode(b"", path, "x")
 
     def test_orphan_response_and_unknown_fields_are_not_lost(self):
-        raw = b"tests: [{test_id: x, stages: [{input: {method: GET, response_body: body, mystery: value}}]}]"
+        raw = b"""tests:
+- test_id: x
+  stages:
+  - input: {method: GET, response_body: body, mystery: value}
+    output: {status: 200}
+"""
         parsed = parse_fixture(raw)[0].stages[0]
         self.assertEqual(parsed.input["response_body"], "body")
         self.assertEqual(parsed.input["mystery"], "value")
+        self.assertEqual(parsed.predictions, {"status": 200})
         with tempfile.TemporaryDirectory() as d:
             path = Path(d) / "orphan.yaml"
             path.write_bytes(raw)
-            _, unsupported = encode(b"", path, "x")
-        self.assertEqual(unsupported, ["stage_0:mystery", "stage_0:response_body"])
+            wire, unsupported = encode(b"SecRuleEngine On\n", path, "x")
+        self.assertEqual(unsupported, ["stage_0:mystery", "stage_0:response_body", "stage_0:assertions_not_evaluated"])
+        runner = Path(__file__).resolve().parents[2] / "target/debug/modsec-unit-replay"
+        if not runner.is_file():
+            self.skipTest("build verification/unit-replay before running KAT")
+        result = subprocess.run([str(runner), "--stage"], input=wire, capture_output=True, check=False)
+        self.assertEqual(result.returncode, 0, result.stderr.decode())
+        self.assertIn(b"LOAD\tok\t1", result.stdout)
+        self.assertIn(b"STAGE\t0\tHEADERS", result.stdout)
 
     def test_malformed_headers_fail_in_encoder(self):
         raw = b"tests: [{test_id: x, stages: [{input: {method: GET, headers: [broken]}}]}]"
