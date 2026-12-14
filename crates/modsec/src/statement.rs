@@ -94,6 +94,8 @@ peg::parser! {
             ws() body_start:position!() body:$((!['\n'] [_])+) e:position!() ws0() ![_]
             { let _ = body; (s, body_start, e) }
         rule ws0() = [' ' | '\t' | '\r' | '\n']*
+        pub rule rule_engine_value() =
+            ws0() ("On" / "Off" / "DetectionOnly") ws0() ![_]
     }
 }
 
@@ -112,6 +114,9 @@ pub fn parse_directive(source: &str) -> Result<Directive<'_>, ParseError> {
     })?;
     let head = source[start..body].trim();
     let name = head.split_whitespace().next().unwrap_or("");
+    if name == "SecRuleEngine" && statement::rule_engine_value(&source[body..end]).is_err() {
+        return Err(ParseError { offset: body });
+    }
     Ok(Directive {
         name,
         body: &source[body..end],
@@ -259,6 +264,14 @@ mod tests {
             parse_directive("SecRuleEngine On").unwrap().name,
             "SecRuleEngine"
         );
+        for input in [
+            "SecRuleEngine Invalid",
+            "SecRuleEngine On Off",
+            "SecRuleEngine on",
+            "SecRuleEngine",
+        ] {
+            assert!(parse_directive(input).is_err(), "accepted {input:?}");
+        }
     }
 
     #[test]
