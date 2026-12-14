@@ -22,6 +22,23 @@
   rule at `log` (`unsupported action`). This confirmed load discrepancy and
   error history are retained; the implementation change does not rewrite that
   observation.
+- **Second exact case (same underlying gap):** The corrected supplemental
+  comparison also used this exact input:
+
+  ```apache
+  SecRuleEngine On
+  SecRule REQUEST_METHOD "@streq POST" "id:31,phase:1,deny,status:431,log,msg:'paired'"
+  ```
+
+  Native v3.0.17 accepted it (`load=1`) and a POST produced intervention with
+  status 431. The paired Rust load still rejected `log` as unsupported; since
+  that load failed, execution parity is inapplicable. Public evidence: PR #72
+  comments 7703036611 and 7703088386; durable corrected probe and environment:
+  artifact `0594e7a7-c39f-45ca-910b-75b971bf9894`. This is another reproducer
+  of GAP-0001, not a separately established root cause. The superseded
+  reversed-argument transaction observations in comment 7702741520 are
+  excluded; corrected results do not establish log/message contents or compare
+  actual logs.
 - **Correction / adapter separation:** The original native transaction result
   in comment 7702741520 is withdrawn: its `processURI` arguments were reversed.
   Corrected native known-answer and paired runs use
