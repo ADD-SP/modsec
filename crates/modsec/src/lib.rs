@@ -56,6 +56,9 @@ pub mod statement;
 pub mod target_list;
 pub mod validation;
 
+mod extension;
+pub use extension::{Operator, OperatorError, OperatorRegistry, OperatorRegistrationError};
+
 peg::parser! {
     grammar sec_lang<'tok, 'src>() for [&'tok lexer::Lexeme<'src>] {
         rule is(t: lexer::Token) = [l if l.token == t]
