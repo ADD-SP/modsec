@@ -102,13 +102,19 @@ fn ctl_request_body_processor(control: &str) -> Option<RuleAction> {
     if !name.eq_ignore_ascii_case("requestBodyProcessor") {
         return None;
     }
-    if processor.eq_ignore_ascii_case("URLENCODED") {
-        Some(RuleAction::RequestBodyProcessorUrlEncoded)
-    } else if processor.eq_ignore_ascii_case("JSON") {
-        Some(RuleAction::RequestBodyProcessorJson)
-    } else {
-        None
-    }
+    processor
+        .eq_ignore_ascii_case("URLENCODED")
+        .then_some(RuleAction::RequestBodyProcessorUrlEncoded)
+        .or_else(|| {
+            processor
+                .eq_ignore_ascii_case("XML")
+                .then_some(RuleAction::RequestBodyProcessorXml)
+        })
+        .or_else(|| {
+            processor
+                .eq_ignore_ascii_case("JSON")
+                .then_some(RuleAction::RequestBodyProcessorJson)
+        })
 }
 
 fn ctl_audit_engine(control: &str) -> Option<RuleAction> {
@@ -1175,6 +1181,7 @@ pub(super) fn compile(
                                     | "ARGS_GET_COUNT"
                                     | "ARGS_POST_COUNT"
                                     | "ARGS_COMBINED_SIZE"
+                                    | "XML"
                             ) && target.selector.is_none()
                             || (selector.contains(':')
                                 && matches!(
@@ -1185,6 +1192,7 @@ pub(super) fn compile(
                                         | "ARGS"
                                         | "ARGS_GET"
                                         | "ARGS_POST"
+                                        | "XML"
                                 ));
                         if !supported {
                             return Err(LoadError::new(line, "unsupported variable"));

@@ -55,6 +55,7 @@ pub mod state;
 pub mod statement;
 pub mod target_list;
 pub mod validation;
+pub mod xml;
 
 peg::parser! {
     grammar sec_lang<'tok, 'src>() for [&'tok lexer::Lexeme<'src>] {
@@ -304,6 +305,8 @@ enum RuleAction {
     SetAuditEngine(AuditEngineMode),
     /// Select the URL-encoded request body processor for later phases.
     RequestBodyProcessorUrlEncoded,
+    /// Select XML request-body parsing for later request-body phases.
+    RequestBodyProcessorXml,
     /// Select the JSON request body processor for later phases.
     RequestBodyProcessorJson,
     /// Exclude later rules by identifier, inclusive ranges supported.
