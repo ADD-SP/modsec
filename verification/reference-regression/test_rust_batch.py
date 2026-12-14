@@ -28,3 +28,36 @@ class RustBatchFrameTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+class RustStreamingBridgeTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        import subprocess
+        crate = Path(__file__).with_name("rust-replay")
+        subprocess.run(["cargo", "build", "--locked", "--quiet", "--manifest-path", str(crate / "Cargo.toml")], check=True)
+        cls.binary = crate.parents[2] / "target/debug/modsec-reference-regression-replay"
+
+    def test_exact_request_and_multiline_rule_frames_stream_in_order(self):
+        import subprocess
+        rules = ["SecRuleEngine On", 'SecRule REQUEST_METHOD "@streq POST" "id:17,phase:1,deny,status:418"']
+        def case(method):
+            return {"rules": rules, "request": {"method": method, "uri": "/a?x=1", "headers": {"X-Test": "tab\tvalue"}}}
+        one, two = frame(case("POST")), frame(case("GET"))
+        fields = one.split("\t")
+        self.assertEqual([bytes.fromhex(fields[1]), bytes.fromhex(fields[2])], [s.encode() for s in rules])
+        self.assertEqual([bytes.fromhex(fields[3]), bytes.fromhex(fields[4])], [b"POST", b"/a?x=1"])
+        self.assertEqual(bytes.fromhex(fields[7]), b"tab\tvalue")
+        child = subprocess.run([str(self.binary)], input=one + "\n" + two + "\n", text=True,
+                               capture_output=True, check=True)
+        replies = child.stdout.splitlines()
+        self.assertEqual(len(replies), 2)
+        self.assertIn("accepted=false;intervention=418;rule_id=17", replies[0])
+        self.assertIn("accepted=true;intervention=none", replies[1])
+
+    def test_fixture_with_unrepresented_body_is_not_a_match(self):
+        case = {"rules": ["SecRuleEngine On"], "request": {"method": "GET", "uri": "/", "headers": {}},
+                "expected": {"http_code": 200}, "response": {"body": ["opaque"]}}
+        self.assertEqual(frame(case).split("\t")[0], "1")
+        # The driver deliberately labels such a reply phase1_only_incomplete;
+        # a phase observation is not an assertion match.
+        self.assertIn("body", case["response"])

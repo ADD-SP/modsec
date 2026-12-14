@@ -31,10 +31,9 @@ def frame(case):
         raise ValueError("unsupported_header_value")
     if not all(isinstance(rule, str) for rule in rules):
         raise ValueError("unsupported_rule_value")
-    # Preserve the original rule sequence and bytes (join only the syntax lines).
-    # Rule strings are passed as individual exact UTF-8 records. The Rust
-    # adapter reconstructs the SecLang source with a newline separator; the
-    # source JSON bytes and decoded rule bytes remain recorded in each result.
+    # JSON fixtures encode rules as an array of strings, not as a SecLang
+    # source file. Preserve each decoded string exactly on the wire; the Rust
+    # adapter must join them to form the source accepted by Engine::load.
     fields = [str(len(rules))]
     for rule in rules:
         fields.append(hx(rule))
