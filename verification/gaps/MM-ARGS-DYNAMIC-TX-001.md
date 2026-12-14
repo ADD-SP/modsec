@@ -14,3 +14,9 @@ SecRule &ARGS "@gt %{tx.limit}" "id:910002,phase:1,deny,status:403,log"
   `@eq %{tx.limit}` substituted for the operator in equality cases; literal controls used `@gt 2` without the SecAction. Reported outcomes: native dynamic GT cardinalities 1/2/3 = Continue/Continue/Deny; EQ 2/3 = Deny/Continue; literal GT 2/3 = Continue/Deny. Rust with explicit arguments: dynamic GT 1/2/3 = Deny/Deny/Deny; EQ 2/3 = Continue/Continue; literal GT 2/3 = Continue/Deny. Thus literal controls agreed; dynamic TX mismatch persisted. This evidence does not establish cause.
 - Reproduction recorded by artifact: scratch Rust project depending on `modsec={path="/workspace/crates/modsec"}`; `cargo run --manifest-path /tmp/paired/Cargo.toml`. Native evidence is artifact `b99004e8-ab01-4f13-8f20-25f33afa87dc`; native exact compile invocation is not in the report. No independent rerun claimed here.
 - This numeric expansion does not by itself resolve the distinct dynamic-TX cardinality discrepancy. Scope remains open until independent comparison on mainline.
+
+## Independent controlled observation (#179)
+
+- Independent report: PR #179 comment `7713450914`, tested revision `ed857a7d6f53fbaff90db2c3c9cb6898baf4ad3a`; source evidence artifact `fb2056f8-a8b7-4eaa-94c5-ee50f6fde728`.
+- This report explicitly separates dynamic cardinality behavior from static TX assignment and uses exact controlled URI `/p?a=1&b=2&c=3`, without a competing intervention. Retain its original input and result in the cited artifact; do not generalize beyond this probe.
+- The discrepancy remains open. The independent evidence does not establish a complete root cause or resolve other uncertainty in this record. Preserve the earlier evidence and limitations above.
