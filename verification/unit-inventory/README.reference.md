@@ -61,3 +61,28 @@ expects false, while v3.0.17 returns true. The JSONL report preserves each
 fixture, expected field and actual output; run
 `python3 verification/unit-inventory/run_reference.py` and capture stdout to
 reproduce. This custom replay is not `make check`.
+
+## Upstream harness run (cwd-sensitive)
+
+The earlier statement that `make check` from the project root is the authority
+was not sufficient to establish the fixture-runner outcome: the standalone
+`test/unit_tests` executable must be run with cwd
+`/opt/modsecurity-3.0.17/test`, where its relative `test-cases/...` paths exist.
+The upstream `test/Makefile.am` builds `unit_tests` from `unit/unit.cc`,
+`unit/unit_test.cc`, and `common/custom_debug_log.cc`, and links `-lmodsecurity`;
+`unit/unit_test.cc` loads those relative fixture paths. The installed reference
+was confirmed as v3.0.17 with `pkg-config --modversion modsecurity` (do not use
+`libmodsecurity`).
+
+Command: `(cd /opt/modsecurity-3.0.17/test && ./unit_tests)`. It executed 4,336
+tests and exited 11, reporting 11 failures, all in
+`test-cases/secrules-language-tests/transformations/phpArgsNames.json`.
+Thus the prior zero-test root-cwd result was invalid as upstream evidence. This
+run establishes upstream harness outcomes, but does not establish agreement or
+disagreement for the bridge's 14 mismatch cases: those cases have not been
+matched by fixture identifier to the harness's 11 `phpArgsNames` failures in
+this task, and the test totals are not a direct case-by-case comparison. The
+13 transform mismatches and one `validateByteRange` mismatch reported above
+remain per-row observations from the native fixture replay; their upstream
+harness status is not established here. No conclusion about broader upstream
+agreement follows. Full stdout/stderr can be reproduced with the command above.

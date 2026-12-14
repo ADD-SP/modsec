@@ -11,3 +11,24 @@
 回放器在 JSON 解码后，对 fixture `input` 和 `output` 按上游 `unit_test.cc::json2bin` 语义转换：先转文本 `\xHH`，再转 `\uHHHH`，后者取低字节，字符匹配沿用上游 ASCII 字母数字规则。fixture 原文件及用例标识保持不变。畸形匹配中没有十六进制前缀时，上游 `sscanf` 的目标值未初始化，结果不确定；适配器保留原文本而不伪造答案。
 
 当前固定 v3.0.17 fixture 全量回放执行 4,336 条：4,322 条比较通过，13 条转换比较与 fixture 预期不符。它们并非解码器未决用例：每条上游 `sscanf` 转换均有十六进制前缀，适配器复现上游低字节结果。JSONL 保留未修改的 fixture 预期和参考实现实际字节。这是观测到的上游与 fixture 预期差异，不以预期值替代实际值。`pmFromFile` 的四条不符源于适配器工作目录错误：上游从 `/opt/modsecurity-3.0.17/test` 解析相对资源。现已在该目录运行原生 runner，并增加资源存在、不存在及空格分隔匹配的已知答案断言。剩余一条 `validateByteRange` 与 fixture 预期不符：`operators/validateByteRange.json` ordinal 3 输入 NUL、参数 `xxx`，fixture 期望 false，而 v3.0.17 实测为 true，作为真实参考差异保留。JSONL 输出逐条保存 fixture、期望字段和实际结果；运行脚本并捕获 stdout 可复现。这不是官方 `make check`。
+
+## 上游测试运行（工作目录敏感）
+
+此前称从项目根目录运行 `make check` 即为权威结果，并不足以判定 fixture
+runner 的结果：独立的 `test/unit_tests` 必须在
+`/opt/modsecurity-3.0.17/test` 运行，该目录下才有相对路径
+`test-cases/...`。上游 `test/Makefile.am` 显示 `unit_tests` 由
+`unit/unit.cc`、`unit/unit_test.cc`、`common/custom_debug_log.cc` 构建并链接
+`-lmodsecurity`；`unit/unit_test.cc` 加载这些相对路径。通过
+`pkg-config --modversion modsecurity` 确认安装参考版本为 3.0.17（应使用
+`modsecurity`，不是 `libmodsecurity`）。
+
+命令：`(cd /opt/modsecurity-3.0.17/test && ./unit_tests)`。共执行 4,336 项，
+退出码 11，报告 11 项失败，全部位于
+`test-cases/secrules-language-tests/transformations/phpArgsNames.json`。
+因此此前在根目录得到的零测试结果不能作为上游证据。本次运行确定了上游
+测试结果，但本任务尚未按 fixture 标识将 bridge 的 14 个差异逐一对应到
+上游 11 个 `phpArgsNames` 失败；总数并非逐例对照。此前报告的 13 个转换差异和
+1 个 `validateByteRange` 差异仍只是原生 fixture 回放的逐行观测；其上游 harness
+状态在本次工作中未确认。不得据此推断更广泛的上游一致性。可用上述命令复现
+完整输出。
