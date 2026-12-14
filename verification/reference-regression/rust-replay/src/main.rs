@@ -123,7 +123,7 @@ mod tests {
         let rules = "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq POST\" \"id:1001,phase:1,deny,status:403\"\n";
         assert!(process(&frame(rules, "GET")).contains("accepted=true;stages=request_headers=continue"));
         let out = process(&frame(rules, "POST"));
-        assert!(out.contains("accepted=false;stages=request_headers=deny,status=403,rule_id=1001"));
+        assert!(out.contains("accepted=false;stages=request_headers=deny(status=403;rule_id=1001)"));
         assert!(process(&frame(rules, "GET")).contains("accepted=true;stages=request_headers=continue"));
     }
     #[test]
@@ -139,7 +139,7 @@ mod tests {
         let rules = "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq POST\" \"id:1001,phase:1,deny,status:403\"";
         let first = process(&frame(rules, "POST"));
         let second = process(&frame(rules, "GET"));
-        assert!(first.contains("accepted=false;stages=request_headers=deny,status=403,rule_id=1001"));
+        assert!(first.contains("accepted=false;stages=request_headers=deny(status=403;rule_id=1001)"));
         assert!(second.contains("accepted=true;stages=request_headers=continue"));
     }
 }
