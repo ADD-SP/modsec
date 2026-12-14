@@ -16,9 +16,25 @@ pub(super) fn request_headers(
         return Ok((Outcome::Continue, Vec::new()));
     }
     let mut messages = Vec::new();
+    let mut skip_remaining = 0usize;
+    let mut skip_to_marker: Option<&str> = None;
     for rule in rules.iter().filter(|rule| rule.phase == 1) {
+        if let RuleCondition::Marker { name } = &rule.condition {
+            if skip_to_marker == Some(name.as_str()) {
+                skip_to_marker = None;
+            }
+            continue;
+        }
+        if skip_to_marker.is_some() {
+            continue;
+        }
+        if skip_remaining > 0 {
+            skip_remaining -= 1;
+            continue;
+        }
         let matches = match &rule.condition {
             RuleCondition::Always => true,
+            RuleCondition::Marker { .. } => false,
             RuleCondition::RequestVariables {
                 selectors,
                 operator,
@@ -83,6 +99,8 @@ pub(super) fn request_headers(
         for action in &rule.actions {
             match action {
                 RuleAction::Pass => {}
+                RuleAction::Skip { count } => skip_remaining = *count,
+                RuleAction::SkipAfter { marker } => skip_to_marker = Some(marker),
                 RuleAction::SetVar { expression } => state.apply_setvar_bytes(expression)?,
                 RuleAction::Deny { status } => {
                     return Ok((

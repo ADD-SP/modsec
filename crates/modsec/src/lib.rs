@@ -101,6 +101,10 @@ enum RuleCondition {
         parameter: String,
         negated: bool,
     },
+    Marker {
+        name: String,
+    },
+    /// Apply a supported byte or numeric operator to the request method.
     /// Compare the scalar TX collection cardinality using a numeric operator.
     TxCount {
         name: String,
@@ -127,9 +131,19 @@ enum RuleAction {
     /// Continue to the next action and rule.
     Pass,
     /// Stop request processing with the configured status.
-    Deny { status: u16 },
+    Deny {
+        status: u16,
+    },
     /// Apply a compiled TX setvar expression after a rule matches.
-    SetVar { expression: Vec<u8> },
+    SetVar {
+        expression: Vec<u8>,
+    },
+    Skip {
+        count: usize,
+    },
+    SkipAfter {
+        marker: String,
+    },
 }
 
 /// One immutable executable rule, retaining metadata and ordered semantics.
@@ -196,18 +210,26 @@ impl Engine {
             if text.trim().is_empty() || text.trim_start().starts_with('#') {
                 continue;
             }
-            if let Ok(directive) = statement::parse_directive(text)
-                && directive.name == "SecRuleEngine"
-            {
-                let value = directive
-                    .body
-                    .split('#')
-                    .next()
-                    .unwrap_or("")
-                    .trim()
-                    .to_owned();
-                statements.push(compile::Statement::Engine { value, line });
-                continue;
+            if let Ok(directive) = statement::parse_directive(text) {
+                if directive.name == "SecMarker" {
+                    statements.push(compile::Statement::Marker {
+                        name: directive.body.trim().trim_matches(['"', '\'']).to_owned(),
+                        line,
+                    });
+                    continue;
+                }
+                if directive.name != "SecRuleEngine" { /* Parse rule and action directives below. */
+                } else {
+                    let value = directive
+                        .body
+                        .split('#')
+                        .next()
+                        .unwrap_or("")
+                        .trim()
+                        .to_owned();
+                    statements.push(compile::Statement::Engine { value, line });
+                    continue;
+                }
             }
             if let Ok(action) = statement::parse_action(text) {
                 statements.push(compile::Statement::Action {
