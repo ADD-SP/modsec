@@ -9,6 +9,7 @@ use std::{error::Error, fmt};
 mod compile;
 mod evaluate;
 pub mod lexer;
+pub mod operators;
 
 peg::parser! {
     grammar sec_lang<'tok, 'src>() for [&'tok lexer::Lexeme<'src>] {
