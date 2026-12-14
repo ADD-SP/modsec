@@ -91,12 +91,15 @@ pub enum TransactionError {
     State(state::StateError),
     /// A compiled regular expression failed during matching.
     Regex(regex::RegexError),
+    /// An invalid TX key selector was accepted by the reference loader but cannot be evaluated safely.
+    InvalidTxSelector(String),
 }
 impl fmt::Display for TransactionError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::State(error) => error.fmt(f),
             Self::Regex(error) => error.fmt(f),
+            Self::InvalidTxSelector(pattern) => write!(f, "invalid TX target regex `{pattern}`"),
         }
     }
 }
@@ -105,6 +108,7 @@ impl Error for TransactionError {
         match self {
             Self::State(error) => Some(error),
             Self::Regex(error) => Some(error),
+            Self::InvalidTxSelector(_) => None,
         }
     }
 }
@@ -156,7 +160,7 @@ enum RuleCondition {
     },
     /// Apply an operator to values whose TX key matches a compiled regex.
     TxRegex {
-        regex: regex::Regex,
+        regex: Result<regex::Regex, String>,
         operator: MethodOperator,
         parameter: String,
         negated: bool,

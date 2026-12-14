@@ -80,7 +80,10 @@ pub(super) fn request_headers(
                 let rhs = state.expand_bytes(parameter.as_bytes())?;
                 let mut matched = false;
                 for (name, value) in state.entries() {
-                    if regex.is_match(name.as_bytes())? {
+                    let selector = regex.as_ref().map_err(|pattern| {
+                        TransactionError::InvalidTxSelector(pattern.clone())
+                    })?;
+                    if selector.is_match(name.as_bytes())? {
                         let current = match operator {
                             MethodOperator::String(op) => op.evaluate(value, &rhs),
                             MethodOperator::Numeric(op) => op.evaluate(value, &rhs),

@@ -333,7 +333,7 @@ pub(super) fn compile(
                     }
                     RuleCondition::TxRegex {
                         regex: crate::regex::Regex::new(pattern)
-                            .map_err(|_| LoadError::new(line, "invalid TX target regex"))?,
+                            .map_err(|error| error.to_string()),
                         operator,
                         parameter: parameter.to_owned(),
                         negated,
