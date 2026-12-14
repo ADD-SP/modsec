@@ -60,18 +60,28 @@ fn process(line: &str) -> String {
         let ruleset = Engine.load(&rules).map_err(|e| format!("load_error:{e}"))?;
         let request = Request::with_uri(&method, &uri).with_headers(&headers);
         let mut tx = ruleset.transaction(request);
-        let outcome = tx
-            .process_request_headers()
-            .map_err(|e| format!("phase1_error:{e}"))?;
-        let (accepted, intervention, id) = match outcome {
-            Outcome::Continue => (true, None, None),
-            Outcome::Deny { status, rule_id } => (false, Some(status), Some(rule_id)),
-        };
-        Ok(format!(
-            "accepted={accepted};intervention={};rule_id={};phase1=complete",
-            intervention.map_or_else(|| "none".into(), |v| v.to_string()),
-            id.map_or_else(|| "none".into(), |v| v.to_string())
-        ))
+        fn describe(outcome: Outcome) -> String {
+            match outcome {
+                Outcome::Continue => "continue".to_owned(),
+                Outcome::Deny { status, rule_id } =>
+                    format!("deny,status={status},rule_id={rule_id}"),
+            }
+        }
+        let mut stages = Vec::new();
+        for (name, result) in [
+            ("request_headers", tx.process_request_headers()),
+            ("request_body", tx.process_request_body()),
+            ("response_headers", tx.process_response_headers()),
+            ("response_body", tx.process_response_body()),
+            ("logging", tx.process_logging()),
+        ] {
+            match result {
+                Ok(outcome) => stages.push(format!("{name}={}", describe(outcome))),
+                Err(error) => return Err(format!("{name}_error:{error}")),
+            }
+        }
+        let accepted = !stages.iter().any(|stage| stage.contains("=deny,"));
+        Ok(format!("accepted={accepted};stages={}", stages.join(",")))
     })();
     match result {
         Ok(s) => format!("observed\t{s}"),
@@ -109,10 +119,10 @@ mod tests {
     #[test]
     fn positive_negative_and_reused_rule_identity() {
         let rules = "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq POST\" \"id:1001,phase:1,deny,status:403\"\n";
-        assert!(process(&frame(rules, "GET")).contains("accepted=true;intervention=none"));
+        assert!(process(&frame(rules, "GET")).contains("accepted=true;stages=request_headers=continue"));
         let out = process(&frame(rules, "POST"));
-        assert!(out.contains("accepted=false;intervention=403;rule_id=1001"));
-        assert!(process(&frame(rules, "GET")).contains("accepted=true;intervention=none"));
+        assert!(out.contains("accepted=false;stages=request_headers=deny,status=403,rule_id=1001"));
+        assert!(process(&frame(rules, "GET")).contains("accepted=true;stages=request_headers=continue"));
     }
     #[test]
     fn malformed_and_bad_frame_are_errors() {
@@ -127,7 +137,7 @@ mod tests {
         let rules = "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq POST\" \"id:1001,phase:1,deny,status:403\"";
         let first = process(&frame(rules, "POST"));
         let second = process(&frame(rules, "GET"));
-        assert!(first.contains("accepted=false;intervention=403;rule_id=1001"));
-        assert!(second.contains("accepted=true;intervention=none"));
+        assert!(first.contains("accepted=false;stages=request_headers=deny,status=403,rule_id=1001"));
+        assert!(second.contains("accepted=true;stages=request_headers=continue"));
     }
 }
