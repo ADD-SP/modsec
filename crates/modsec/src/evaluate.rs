@@ -67,7 +67,7 @@ pub(super) fn request_headers(
                 let rhs =
                     state.expand_bytes_with_context(parameter.as_bytes(), None, Some(method))?;
                 let matched = match value {
-                    None => false,
+                    None => matches!(operator, MethodOperator::Regex { negated: true, .. }),
                     Some(value) => match operator {
                         MethodOperator::String(op) => op.evaluate(value, &rhs),
                         MethodOperator::Numeric(op) => op.evaluate(value, &rhs),
