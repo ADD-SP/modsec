@@ -33,6 +33,7 @@ pub(super) fn request_headers(
     removed_targets_by_tag: &mut Vec<(String, String)>,
     ip_collection_key: &mut Option<String>,
     request_body_processor: &mut String,
+    request_body_error: bool,
     audit_override: &mut Option<crate::AuditEngineMode>,
     collections: &CollectionStore,
     global_binding: &crate::collections::GlobalBinding,
@@ -188,13 +189,45 @@ pub(super) fn request_headers(
                         if selector.is_empty() {
                             continue;
                         }
-                        let candidate_values = if let Some(selected) = &selected {
+                        let candidate_values = if selector
+                            .split(':')
+                            .next()
+                            .is_some_and(|family| family.eq_ignore_ascii_case("XML"))
+                        {
+                            if request_body_processor != "XML" {
+                                None
+                            } else {
+                                let query = selector
+                                    .split_once(':')
+                                    .map(|(_, query)| query)
+                                    .unwrap_or("");
+                                let body = request.request_body().unwrap_or_default();
+                                let source = std::str::from_utf8(body).map_err(|_| {
+                                    TransactionError::State(StateError::PreviousExecutionFailed)
+                                })?;
+                                let values = crate::xml::select(source, query).map_err(|_| {
+                                    TransactionError::State(StateError::PreviousExecutionFailed)
+                                })?;
+                                Some(
+                                    values
+                                        .into_iter()
+                                        .map(|value| crate::variables::Value {
+                                            key: None,
+                                            bytes: std::borrow::Cow::Owned(
+                                                value.value.into_bytes(),
+                                            ),
+                                        })
+                                        .collect(),
+                                )
+                            }
+                        } else if let Some(selected) = &selected {
                             let family = selector
                                 .split(':')
                                 .next()
                                 .unwrap_or("")
                                 .to_ascii_uppercase();
                             if family == "ARGS"
+                                || family == "ARGS_NAMES"
                                 || family == "REQUEST_HEADERS"
                                 || family == "REQUEST_COOKIES"
                             {
@@ -214,6 +247,7 @@ pub(super) fn request_headers(
                                     request,
                                     selector.as_bytes(),
                                     request_body_processor,
+                                    request_body_error,
                                 )
                             }
                         } else {
@@ -221,6 +255,7 @@ pub(super) fn request_headers(
                                 request,
                                 selector.as_bytes(),
                                 request_body_processor,
+                                request_body_error,
                             )
                         };
                         if let Some(values) = candidate_values {
@@ -446,6 +481,7 @@ pub(super) fn request_headers(
                         request,
                         selector.as_bytes(),
                         request_body_processor,
+                        request_body_error,
                     )
                     .map_or(0, |values| values.len());
                     let bytes = count.to_string().into_bytes();
@@ -540,6 +576,9 @@ pub(super) fn request_headers(
                 RuleAction::Pass => {}
                 RuleAction::RequestBodyProcessorUrlEncoded => {
                     *request_body_processor = "URLENCODED".to_owned();
+                }
+                RuleAction::RequestBodyProcessorXml => {
+                    *request_body_processor = "XML".to_owned();
                 }
                 RuleAction::RequestBodyProcessorJson => {
                     *request_body_processor = "JSON".to_owned();
@@ -850,6 +889,7 @@ mod tests {
                 &mut Vec::new(),
                 &mut None,
                 &mut String::new(),
+                false,
                 &mut None,
                 &empty_store(),
                 &crate::collections::GlobalCollection::new().bind()
@@ -875,6 +915,7 @@ mod tests {
                 &mut Vec::new(),
                 &mut None,
                 &mut String::new(),
+                false,
                 &mut None,
                 &empty_store(),
                 &crate::collections::GlobalCollection::new().bind()
@@ -897,6 +938,7 @@ mod tests {
                 &mut Vec::new(),
                 &mut None,
                 &mut String::new(),
+                false,
                 &mut None,
                 &empty_store(),
                 &crate::collections::GlobalCollection::new().bind()
@@ -970,6 +1012,7 @@ mod tests {
                 &mut Vec::new(),
                 &mut None,
                 &mut String::new(),
+                false,
                 &mut None,
                 &empty_store(),
                 &crate::collections::GlobalCollection::new().bind()
@@ -1024,6 +1067,7 @@ mod tests {
                 &mut Vec::new(),
                 &mut None,
                 &mut String::new(),
+                false,
                 &mut None,
                 &empty_store(),
                 &crate::collections::GlobalCollection::new().bind()

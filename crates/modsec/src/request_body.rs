@@ -195,7 +195,12 @@ impl BodyPolicy {
             },
             exceeds_limit: exceeds,
             inbound_data_error: exceeds,
-            rejected: exceeds
+            // The ordinary request-body limit causes host rejection. The
+            // additional no-files limit marks the body as erroneous and
+            // suppresses parsing, but v3 does not itself reject the request.
+            rejected: engine_enabled
+                && self.limit > 0
+                && body.len() > self.limit
                 && self.action == BodyLimitAction::Reject
                 && self.engine == EngineMode::On,
             inspection_enabled: enabled,

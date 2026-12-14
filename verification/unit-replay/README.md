@@ -82,3 +82,24 @@ boolean observations, 3,766 fixture assertion matches and five mismatches; 180
 rows remain unsupported. This reports fixture comparisons only, not reference
 engine parity. Known-answer IPv4/IPv6 positive and negative cases and malformed
 parameter handling are asserted in the adapter tests.
+
+## Offline prepared-stage Engine bridge (T-271 increment)
+
+The separate `--stage` bridge loads one supplied rule source and forwards raw
+method, URI, protocol, ordered header byte pairs (including repeated names and
+empty values), and optional body into the public `Engine`/`Request` API. It
+reports actual load diagnostics and header/body stage outcomes with stored rule
+IDs. Fixture assertions are not evaluated by this bridge. Known-answer tests
+exercise matching fruit URI + color header + pear body, isolated color-only,
+negative inputs, and a valid incomplete request. Malformed/unsupported frames,
+invalid hex, missing rules, and header/body without a preceding stage now cause
+a nonzero process result and suppress all queued transaction execution; error
+text on stdout is not considered success.
+
+Run only the synthetic bridge tests with `cargo test -p modsec-unit-replay
+--locked`. No corpus transactions were run. This measured scope is limited to
+these hand-authored public-API known answers and Rust workspace tests; it is
+not a replay of corpus cases, a native-reference comparison, or a compatibility
+claim. The byte protocol is tab-delimited framing with hex payloads; arbitrary
+binary YAML scalar adaptation and general assertion evaluation are out of
+scope.
