@@ -12,7 +12,7 @@ for seed in 795318 22 987654321; do
   for mode in grammar combination; do
       "$root/target/debug/fjord-generator" --seed "$seed" --count 128 --mode "$mode" \
         | python3 check_generated.py > "/tmp/fjord-${mode}-${seed}-load.tsv"
-      if grep -q '^REJECT' "/tmp/fjord-${mode}-${seed}-load.tsv"; then
+      if grep -q $'\tREJECT\t' "/tmp/fjord-${mode}-${seed}-load.tsv"; then
           echo "$mode sample rejected by v3.0.17 loader (seed $seed)" >&2
           exit 1
       fi
@@ -22,18 +22,25 @@ done
 # nine-case cycle, alongside executable functional fixtures.
 "$root/target/debug/fjord-generator" --seed 795318 --count 64 --mode foundation \
   | python3 check_generated.py > /tmp/fjord-foundation-load.tsv
-grep -q '^ACCEPT' /tmp/fjord-foundation-load.tsv
-grep -q '^REJECT' /tmp/fjord-foundation-load.tsv
+grep -q $'^ACCEPT\t' /tmp/fjord-foundation-load.tsv
+grep -q $'\tREJECT\t' /tmp/fjord-foundation-load.tsv
 # Mutations deliberately include both valid edits and rejection cases.
 "$root/target/debug/fjord-generator" --seed 795318 --count 64 --mode mutation \
   | python3 check_generated.py > /tmp/fjord-mutation-load.tsv
-grep -q '^ACCEPT' /tmp/fjord-mutation-load.tsv
-grep -q '^REJECT' /tmp/fjord-mutation-load.tsv
+grep -q $'^ACCEPT\t' /tmp/fjord-mutation-load.tsv
+grep -q $'\tREJECT\t' /tmp/fjord-mutation-load.tsv
 ./transaction_smoke
 # Execute generated rules in one persistent reference process. Assert an
 # observed positive and a negative chain witness (IDs are engine log output).
 "$root/target/debug/fjord-generator" --seed 795318 --count 64 --mode foundation \
   | python3 check_generated.py > /tmp/fjord-foundation-tx.tsv
-grep -q $'\t[0-9][0-9]*,\?[0-9]*\t' /tmp/fjord-foundation-tx.tsv
-grep -q $'\t403$' /tmp/fjord-foundation-tx.tsv
-grep -q $'\t\t0$' /tmp/fjord-foundation-tx.tsv
+python3 - /tmp/fjord-foundation-tx.tsv <<'PY'
+import csv, sys
+rows = list(csv.reader(open(sys.argv[1]), delimiter="\t"))
+assert rows and all(len(row) == 4 for row in rows)
+assert all(row[0] == "ACCEPT" for row in rows), "generated rule failed to load"
+assert all(row[1] for row in rows), "missing generated case IDs"
+assert any(row[2] for row in rows), "no rules actually matched"
+assert any(row[3] == "403" for row in rows), "no generated blocking status"
+assert any(row[2] and row[3] == "0" for row in rows), "no matched non-blocking case"
+PY
