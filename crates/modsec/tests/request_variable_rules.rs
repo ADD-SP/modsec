@@ -98,7 +98,7 @@ fn uri_query_and_cookie_selectors_execute_via_engine() {
     let uri = Request::with_uri(b"GET", b"/path?q=yes");
     assert_eq!(
         run(
-            r#"SecRule REQUEST_URI "@streq /path?q=yes" "id:3,phase:1,deny""#,
+            r#"SecRule REQUEST_URI "@streq /path" "id:3,phase:1,deny""#,
             uri
         ),
         Outcome::Deny {
@@ -133,6 +133,68 @@ fn uri_query_and_cookie_selectors_execute_via_engine() {
             .load("SecRuleEngine On\nSecRule ARGS: \"@streq x\" \"id:6,phase:1,deny\"\n")
             .is_err()
     );
+}
+
+#[test]
+fn request_uri_excludes_query_while_raw_uri_preserves_request_target_bytes() {
+    let cases: &[(&[u8], &[u8], &[u8])] = &[
+        (b"/raw/%2f?x=1+2", b"/raw/%2f", b"x=1+2"),
+        (b"/Case?Q=Yes", b"/Case", b"Q=Yes"),
+        (b"/no-query", b"/no-query", b""),
+        (b"?", b"", b""),
+        (b"/p?x=%ff+z", b"/p", b"x=%ff+z"),
+    ];
+    for &(raw, path, query) in cases {
+        assert_eq!(
+            Request::with_uri(b"GET", raw).uri(),
+            raw,
+            "request input remains borrowed and unchanged"
+        );
+        assert_eq!(
+            run(
+                &format!(
+                    r#"SecRule REQUEST_URI "@streq {}" "id:31,phase:1,deny""#,
+                    String::from_utf8_lossy(path)
+                ),
+                Request::with_uri(b"GET", raw),
+            ),
+            Outcome::Deny {
+                status: 403,
+                rule_id: 31
+            },
+            "REQUEST_URI is path-only for {raw:?}"
+        );
+        assert_eq!(
+            run(
+                &format!(
+                    r#"SecRule REQUEST_URI_RAW "@streq {}" "id:32,phase:1,deny""#,
+                    String::from_utf8_lossy(raw)
+                ),
+                Request::with_uri(b"GET", raw),
+            ),
+            Outcome::Deny {
+                status: 403,
+                rule_id: 32
+            },
+            "REQUEST_URI_RAW retains {raw:?}"
+        );
+        if raw.contains(&b'?') {
+            assert_eq!(
+                run(
+                    &format!(
+                        r#"SecRule QUERY_STRING "@streq {}" "id:33,phase:1,deny""#,
+                        String::from_utf8_lossy(query)
+                    ),
+                    Request::with_uri(b"GET", raw),
+                ),
+                Outcome::Deny {
+                    status: 403,
+                    rule_id: 33
+                },
+                "query bytes for {raw:?}"
+            );
+        }
+    }
 }
 
 #[test]
