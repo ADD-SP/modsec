@@ -347,6 +347,9 @@ fn generation(seed: u64, mode: &str, i: u64) -> (String, String, String) {
             // Combination mode walks a Cartesian cycle instead of randomly
             // resampling the same few lucky dimensions for a fixed seed.
             let (var, op) = if mode == "combination" {
+                // Keep the rule operands coupled to the witness row used to
+                // construct its transaction below. Otherwise the advertised
+                // hit/miss fixture could exercise unrelated variables.
                 COMBINATION_PAIRS[(i as usize) % COMBINATION_PAIRS.len()]
             } else {
                 (r.pick(&vars), r.pick(&ops))
