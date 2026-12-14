@@ -28,6 +28,19 @@ Every registry package in `Cargo.lock` was checked against its exact `index.crat
 
 `tests/live-reference.sh` tests batch/discrepancy/reduction plumbing with a synthetic candidate, not compatibility.
 
+### Phase-stop paired evidence replay
+
+Regenerate all phase-stop captures and run their paired differential check with:
+
+```sh
+cd verification/opal
+OPAL_ENGINE_SOURCE=/tmp/engine ./tests/phase-stop-paired.sh
+```
+
+The authorized separate candidate checkout is ModSec development base60 from artifact `59f1751e-901b-4daa-b8ed-2f24c3d2dc59` (SHA-256 `836379eb1518695cfd823b18d62d0fdff7222eabafccb2a26138da4a9ce610ad`), unpacked under `/tmp/engine`; build it with `cargo build --locked` before the replay. The reference side requires `pkg-config --modversion modsecurity` = `3.0.17` and runtime linkage to `/usr/local/lib/libmodsecurity.so.3`; the script compiles `reference.cpp` with `g++ -std=c++17` and links the system YAJL. The candidate is built with `cargo build --release --locked` by `build-candidate.sh`; its harness uses the exact checked-in `verification/opal/Cargo.lock`. No production files are changed.
+
+The two JSONL files under `evidence/phase-stop-{reference,candidate}.jsonl` are regenerated from raw adapter observations. `tests/compare-phase-stop-evidence.py` reports each side's raw `phase_ids`, callback `returns`, and phase-boundary `probes`, then compares normalized lifecycle, intervention, audit interruption/messages, and logs from both implementations. It intentionally reports current discrepancies (including probe, audit-message and log differences), rather than merely checking each side against a hand-written shape. Reference unique IDs/timestamps and prose are retained in raw evidence; no phase IDs or probes are discarded to force equality. The negative check flips only the candidate audit interruption bit in otherwise identical normalized observations and confirms that `audit_interrupted` alone reports inequality. This remains author-smoke evidence, not formal compatibility credit.
+
 ## Candidate bridge (author smoke only)
 
 `candidate.rs` is an external adapter built against an explicitly supplied checkout using `OPAL_ENGINE_SOURCE=/path/to/checkout ./build-candidate.sh`. The bridge is not part of production crates. It runs as one persistent JSONL process, compiles each case into a fresh engine and preserves transaction order. The current API represents client/server IP and port and can expose selected `TX:key` values after each public phase. Bounded waits are passed through, and one Engine instance shares its persistent backend between transactions. However, the tested persistent `initcol`/`setvar:ip.*` form is rejected by the candidate parser, and candidate outcomes lack corresponding public server/audit log events. Therefore successful-state continuity and audit-log equivalence are not established, and outcomes are not sufficient for formal compatibility conclusions. Request/response body chunks are concatenated to the API's complete-body input. Synthetic runs are plumbing checks only.

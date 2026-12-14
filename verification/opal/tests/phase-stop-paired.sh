@@ -79,3 +79,6 @@ assert rows[0]['intervention'] is None and json.loads(rows[0]['audit_raw'])['tra
 assert rows[1]['intervention']['status']==403 and json.loads(rows[1]['audit_raw'])['transaction']['is_interrupted'] is True,rows[1]
 print('candidate non-disruptive/disruptive audit interruption pair passed')
 PY
+cp /tmp/opal-phase-stop.jsonl evidence/phase-stop-reference.jsonl
+cp /tmp/opal-phase-candidate.jsonl evidence/phase-stop-candidate.jsonl
+python3 tests/compare-phase-stop-evidence.py evidence/phase-stop-reference.jsonl evidence/phase-stop-candidate.jsonl
