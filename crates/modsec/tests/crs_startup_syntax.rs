@@ -1,7 +1,7 @@
-//! Component conformance tests against the pinned, unmodified CRS startup examples.
+//! Component conformance tests against pinned, unmodified CRS startup examples.
 //!
-//! These tests deliberately exercise syntax only; they do not claim that the
-//! engine executes or semantically lowers these rules.
+//! The load-only smoke records the current first public-loader diagnostics; it
+//! does not claim target-rule execution or semantic CRS compatibility.
 
 use modsec::{
     Engine, action_list, lexer, phrase::PhraseMatcher, source_map::SourceMap, statement,
@@ -40,7 +40,25 @@ fn public_loader_smoke_for_intact_setup_and_lexically_included_rules() {
     )
     .unwrap();
     let result = Engine.load_file(&config);
+    let setup_920 = dir.join("setup-920.conf");
+    std::fs::write(
+        &setup_920,
+        format!("Include {CRS}/crs-setup.conf.example\nInclude {CRS}/rules/REQUEST-920-PROTOCOL-ENFORCEMENT.conf\n"),
+    )
+    .unwrap();
+    let setup_922 = dir.join("setup-922.conf");
+    std::fs::write(
+        &setup_922,
+        format!("Include {CRS}/crs-setup.conf.example\nInclude {CRS}/rules/REQUEST-922-MULTIPART-ATTACK.conf\n"),
+    )
+    .unwrap();
+    let setup_920_result = Engine.load_file(&setup_920);
+    let setup_922_result = Engine.load_file(&setup_922);
     let response_980 = Engine.load_file(Path::new(CRS).join("rules/RESPONSE-980-CORRELATION.conf"));
+    let request_920 =
+        Engine.load_file(Path::new(CRS).join("rules/REQUEST-920-PROTOCOL-ENFORCEMENT.conf"));
+    let request_922 =
+        Engine.load_file(Path::new(CRS).join("rules/REQUEST-922-MULTIPART-ATTACK.conf"));
     println!("public Engine::load_file config: {}", config.display());
     println!("scope: intact setup plus lexical rules/*.conf expansion");
     println!(
@@ -51,6 +69,10 @@ fn public_loader_smoke_for_intact_setup_and_lexically_included_rules() {
             "rejected"
         }
     );
+    println!("intact REQUEST-920-PROTOCOL-ENFORCEMENT.conf: {request_920:?}");
+    println!("intact REQUEST-922-MULTIPART-ATTACK.conf: {request_922:?}");
+    println!("intact setup + REQUEST-920 load: {setup_920_result:?}");
+    println!("intact setup + REQUEST-922 load: {setup_922_result:?}");
     match &result {
         Ok(_) => println!("result: loaded"),
         Err(error) => println!("first actual load error: {error}"),

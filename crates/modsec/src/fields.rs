@@ -28,6 +28,7 @@ pub struct Request<'a> {
     server_addr: Option<&'a [u8]>,
     server_port: Option<&'a [u8]>,
     unique_id: Option<&'a [u8]>,
+    upload_metadata: Option<&'a [UploadMetadata<'a>]>,
 }
 impl<'a> Request<'a> {
     /// Construct a request from borrowed method and URI bytes.
@@ -54,6 +55,7 @@ impl<'a> Request<'a> {
             server_addr: None,
             server_port: None,
             unique_id: None,
+            upload_metadata: None,
         }
     }
 
@@ -66,6 +68,23 @@ impl<'a> Request<'a> {
     pub fn with_headers(mut self, headers: &'a [Header<'a>]) -> Self {
         self.headers = headers;
         self
+    }
+
+    /// Attach host-provided upload labels; no file data is read or retained.
+    ///
+    /// This is an explicit host integration input, not multipart parsing. Since
+    /// it is attached to the request, rules can observe it from the first
+    /// processing phase. This host-defined availability is not equivalent to
+    /// ModSecurity's multipart processor phase timing; native populated-data
+    /// phase parity has not been established.
+    pub fn with_upload_metadata(mut self, uploads: &'a [UploadMetadata<'a>]) -> Self {
+        self.upload_metadata = Some(uploads);
+        self
+    }
+
+    /// Host-supplied upload metadata, or `None` when not supplied.
+    pub fn upload_metadata(&self) -> Option<&'a [UploadMetadata<'a>]> {
+        self.upload_metadata
     }
 
     /// Attach request protocol/version bytes without text conversion.
@@ -318,6 +337,17 @@ pub struct Header<'a> {
 pub struct Argument<'a> {
     pub name: &'a [u8],
     pub value: &'a [u8],
+}
+
+/// In-memory upload labels supplied by the host; contains no path or file bytes.
+/// These labels are host-only metadata and do not establish native multipart
+/// processor timing or compatibility.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct UploadMetadata<'a> {
+    /// Form field name.
+    pub field_name: &'a [u8],
+    /// Client-provided filename.
+    pub file_name: &'a [u8],
 }
 
 /// Selects which sources contribute to a request argument view.
