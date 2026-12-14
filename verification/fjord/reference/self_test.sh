@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# Local-only author smoke checks against the unmodified installed v3.0.17 API.
+set -euo pipefail
+root="$(cd "$(dirname "$0")/.." && pwd)"
+cd "$root/reference"
+pkg-config --atleast-version=3.0.17 modsecurity
+g++ -std=c++17 -Wall -Wextra -Werror load_batch.cc -o load_batch $(pkg-config --cflags --libs modsecurity)
+g++ -std=c++17 -Wall -Wextra -Werror transaction_smoke.cc -o transaction_smoke $(pkg-config --cflags --libs modsecurity)
+"$root/target/debug/fjord-generator" --seed 795318 --count 64 --mode foundation \
+  | python3 check_generated.py > /tmp/fjord-foundation-load.tsv
+if grep -q '^REJECT' /tmp/fjord-foundation-load.tsv; then
+    echo "foundation sample rejected by v3.0.17 loader" >&2
+    exit 1
+fi
+./transaction_smoke
