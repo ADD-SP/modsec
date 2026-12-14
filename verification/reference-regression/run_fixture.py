@@ -90,9 +90,11 @@ def main():
         observed = interventions[-1]["status"] if interventions else 200
         if observed != expected:
             fail(f"{case.get('title')}: expected HTTP {expected}, observed {observed}; stages={observations}")
-        print(f"{case.get('title')}: HTTP {observed} matches fixture expectation; stages={observations}")
+        print(json.dumps({"title": case.get("title"), "expected_http_code": expected,
+                          "observed_http_code": observed, "stages": observations}, sort_keys=True))
     else:
-        print(f"{case.get('title')}: no HTTP expectation; stages={observations}")
+        print(json.dumps({"title": case.get("title"), "expected_http_code": None,
+                          "observed_http_code": None, "stages": observations}, sort_keys=True))
     return 0
 
 

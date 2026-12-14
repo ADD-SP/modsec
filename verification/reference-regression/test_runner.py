@@ -25,8 +25,10 @@ class RunnerTests(unittest.TestCase):
         result = subprocess.run(["python3", str(SCRIPT), str(FIXTURE), "1"], text=True,
                                 stdout=subprocess.PIPE, stderr=subprocess.PIPE)
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertIn("HTTP 400 matches", result.stdout)
-        self.assertIn("request_headers", result.stdout)
+        observed = json.loads(result.stdout)
+        self.assertEqual(observed["expected_http_code"], 400)
+        self.assertEqual(observed["observed_http_code"], 400)
+        self.assertIn("request_headers", [stage["stage"] for stage in observed["stages"]])
 
     def test_wrong_expected_status_fails(self):
         record = json.loads(FIXTURE.read_text())[1]
@@ -42,8 +44,11 @@ class RunnerTests(unittest.TestCase):
         record["expected"]["http_code"] = 418
         result = self.run_record(record)
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertIn("HTTP 418 matches", result.stdout)
-        self.assertIn("response_headers", result.stdout)
+        observed = json.loads(result.stdout)
+        self.assertEqual(observed["observed_http_code"], 418)
+        response_stage = next(stage for stage in observed["stages"] if stage["stage"] == "response_headers")
+        self.assertTrue(response_stage["intervention"])
+        self.assertEqual(response_stage["status"], 418)
 
     def test_malformed_response_status_fails_closed(self):
         record = json.loads(FIXTURE.read_text())[1]
