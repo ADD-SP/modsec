@@ -160,7 +160,21 @@ pub(super) fn request_headers(
                         }
                         continue;
                     }
-                    let candidate_values = if let Some(selected) = &selected {
+                    let candidate_values = if selector.eq_ignore_ascii_case("MATCHED_VAR") {
+                        state.matched_value().map(|value| {
+                            vec![crate::variables::Value {
+                                key: None,
+                                bytes: std::borrow::Cow::Borrowed(value),
+                            }]
+                        })
+                    } else if selector.eq_ignore_ascii_case("MATCHED_VARS") {
+                        state.matched_value().map(|value| {
+                            vec![crate::variables::Value {
+                                key: None,
+                                bytes: std::borrow::Cow::Borrowed(value),
+                            }]
+                        })
+                    } else if let Some(selected) = &selected {
                         let family = selector
                             .split(':')
                             .next()
@@ -433,6 +447,9 @@ pub(super) fn request_headers(
         };
         if !matches {
             continue;
+        }
+        if let Some((value, name)) = &matched {
+            state.set_matched(value.clone(), name.clone());
         }
         // SecAction metadata without `msg` is not a host-visible RuleMessage;
         // keep the established SecRule behavior unchanged.

@@ -1427,6 +1427,31 @@ SecRule REQUEST_METHOD "@streq POST" "id:900042,phase:1,pass,setvar:IP.match=%{M
     }
 
     #[test]
+    fn matched_var_is_a_target_for_the_next_rule_only_in_this_transaction() {
+        let rules = Engine
+            .load(
+                r#"SecRuleEngine On
+SecRule REQUEST_METHOD "@streq POST" "id:900081,phase:1,pass,nolog"
+SecRule MATCHED_VAR "@streq POST" "id:900082,phase:1,deny,status:403"
+"#,
+            )
+            .unwrap();
+        let mut post = rules.transaction(Request::new("POST"));
+        assert_eq!(
+            post.process_request_headers().unwrap(),
+            super::Outcome::Deny {
+                status: 403,
+                rule_id: 900082
+            }
+        );
+        let mut get = rules.transaction(Request::new("GET"));
+        assert_eq!(
+            get.process_request_headers().unwrap(),
+            super::Outcome::Continue
+        );
+    }
+
+    #[test]
     fn ip_setvar_missing_match_context_is_an_error_not_a_literal_or_empty_value() {
         let rules = Engine
             .load(

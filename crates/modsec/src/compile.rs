@@ -989,7 +989,9 @@ pub(super) fn compile(
                                 && name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_')
                         }) || matches!(
                             family.as_str(),
-                            "REQUEST_METHOD"
+                            "MATCHED_VAR"
+                                | "MATCHED_VARS"
+                                | "REQUEST_METHOD"
                                 | "REQUEST_PROTOCOL"
                                 | "REQUEST_LINE"
                                 | "REQBODY_PROCESSOR"
