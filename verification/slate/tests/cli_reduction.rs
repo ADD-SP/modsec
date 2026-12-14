@@ -24,7 +24,7 @@ for line in sys.stdin:
 
 fn run_cli(input: &Value, fail_worker: bool) -> (Value, Value) {
     let dir = std::env::temp_dir().join(format!(
-        "slate-ddmin-{}-{}",
+        "slate ddmin-{}-{}",
         std::process::id(),
         std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)
