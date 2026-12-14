@@ -58,7 +58,7 @@ pub mod validation;
 pub mod xml;
 
 mod extension;
-pub use extension::{Operator, OperatorError, OperatorRegistrationError, OperatorRegistry};
+pub use extension::{Operator, OperatorError, OperatorRegistrationError, OperatorRegistry, Variable, VariableRegistry, VariableRegistrationError};
 
 peg::parser! {
     grammar sec_lang<'tok, 'src>() for [&'tok lexer::Lexeme<'src>] {

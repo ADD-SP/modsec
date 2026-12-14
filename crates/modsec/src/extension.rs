@@ -1,6 +1,55 @@
 //! Per-loader registrations for user-defined rule extensions.
 use std::{collections::BTreeMap, error::Error, fmt, sync::Arc};
 
+/// Synchronous custom variable provider. Returned bytes are owned for the
+/// complete synchronous evaluation.
+pub trait Variable: Send + Sync + fmt::Debug {
+    /// Resolve a selector. `None` means unknown; an empty vector means known-empty.
+    fn resolve(&self, selector: &[u8]) -> Option<Vec<Vec<u8>>>;
+}
+
+/// Per-loader registry of custom variables.
+#[derive(Clone, Default)]
+pub struct VariableRegistry { variables: BTreeMap<String, Arc<dyn Variable>> }
+impl VariableRegistry {
+    /// Create an empty registry.
+    pub fn new() -> Self { Self::default() }
+    /// Register a provider.
+    pub fn register<V: Variable + 'static>(&mut self, name: impl Into<String>, variable: V) -> Result<(), VariableRegistrationError> { self.register_arc(name, Arc::new(variable)) }
+    /// Register a shared provider.
+    pub fn register_arc(&mut self, name: impl Into<String>, variable: Arc<dyn Variable>) -> Result<(), VariableRegistrationError> {
+        let name = name.into();
+        if name.is_empty() || !name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_') { return Err(VariableRegistrationError::InvalidName(name)); }
+        if self.variables.contains_key(&name) { return Err(VariableRegistrationError::Duplicate(name)); }
+        self.variables.insert(name, variable); Ok(())
+    }
+    /// Retrieve a provider by its registered name.
+    pub fn get(&self, name: &str) -> Option<Arc<dyn Variable>> { self.variables.get(name).cloned() }
+}
+
+/// Invalid or duplicate variable registration.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum VariableRegistrationError { InvalidName(String), Duplicate(String) }
+impl fmt::Display for VariableRegistrationError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result { match self { Self::InvalidName(n) => write!(f, "invalid variable name: {n}"), Self::Duplicate(n) => write!(f, "variable already registered: {n}") } }
+}
+impl Error for VariableRegistrationError {}
+
+#[cfg(test)]
+mod variable_registration_tests {
+    use super::*;
+    #[derive(Debug)] struct Fruit;
+    impl Variable for Fruit { fn resolve(&self, _: &[u8]) -> Option<Vec<Vec<u8>>> { Some(vec![b"pear".to_vec()]) } }
+    #[test]
+    fn typed_registration_rejects_duplicate_and_invalid_names() {
+        let mut registry = VariableRegistry::new();
+        registry.register("fruit", Fruit).unwrap();
+        assert_eq!(registry.get("fruit").unwrap().resolve(b"fruit"), Some(vec![b"pear".to_vec()]));
+        assert!(matches!(registry.register("fruit", Fruit), Err(VariableRegistrationError::Duplicate(_))));
+        assert!(matches!(registry.register("bad-name", Fruit), Err(VariableRegistrationError::InvalidName(_))));
+    }
+}
+
 /// Synchronous byte-oriented custom operator. Implementations must be thread-safe
 /// because prepared rulesets may be shared between request threads.
 ///
