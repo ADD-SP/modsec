@@ -892,7 +892,8 @@ mod tests {
                 &mut String::new(),
                 &mut None,
                 &empty_store(),
-                &crate::collections::GlobalCollection::new().bind()
+                &crate::collections::GlobalCollection::new().bind(),
+                None,
             )
             .unwrap()
             .0,
@@ -917,7 +918,8 @@ mod tests {
                 &mut String::new(),
                 &mut None,
                 &empty_store(),
-                &crate::collections::GlobalCollection::new().bind()
+                &crate::collections::GlobalCollection::new().bind(),
+                None,
             )
             .unwrap()
             .0,
@@ -939,7 +941,8 @@ mod tests {
                 &mut String::new(),
                 &mut None,
                 &empty_store(),
-                &crate::collections::GlobalCollection::new().bind()
+                &crate::collections::GlobalCollection::new().bind(),
+                None,
             )
             .unwrap()
             .0,
@@ -1012,7 +1015,8 @@ mod tests {
                 &mut String::new(),
                 &mut None,
                 &empty_store(),
-                &crate::collections::GlobalCollection::new().bind()
+                &crate::collections::GlobalCollection::new().bind(),
+                None,
             )
             .unwrap(),
             (
@@ -1066,7 +1070,8 @@ mod tests {
                 &mut String::new(),
                 &mut None,
                 &empty_store(),
-                &crate::collections::GlobalCollection::new().bind()
+                &crate::collections::GlobalCollection::new().bind(),
+                None,
             ),
             Err(TransactionError::State(StateError::MissingVariable(_)))
         ));
