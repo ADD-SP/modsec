@@ -79,7 +79,10 @@ fn multipart_text_fields_are_parsed_in_phase_two_and_exposed_as_args() {
     let fields = tx.request_body_arguments().unwrap();
     assert_eq!(fields.len(), 2);
     assert_eq!(fields[0].value.as_bytes(), b"pear");
-    assert_eq!(fields[0].part_headers, Some(b"Content-Disposition: form-data; name=\"fruit\"\r\nX-Color: yellow".as_slice()));
+    assert_eq!(
+        fields[0].part_headers,
+        Some(b"Content-Disposition: form-data; name=\"fruit\"\r\nX-Color: yellow".as_slice())
+    );
     assert!(matches!(
         fields[0].value,
         modsec::ArgumentBytes::Borrowed(_)
