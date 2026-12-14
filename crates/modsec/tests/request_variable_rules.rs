@@ -138,7 +138,12 @@ fn uri_query_and_cookie_selectors_execute_via_engine() {
 #[test]
 fn request_uri_is_decoded_and_retains_query_while_raw_is_borrowed() {
     let cases: &[(&[u8], &[u8], &[u8], &[u8])] = &[
-        (b"/raw/%2f?x=1+2", b"/raw//?x=1+2", b"x=1+2", b"/raw/%2f?x=1+2"),
+        (
+            b"/raw/%2f?x=1+2",
+            b"/raw//?x=1+2",
+            b"x=1+2",
+            b"/raw/%2f?x=1+2",
+        ),
         (b"/Case?Q=Yes", b"/Case?Q=Yes", b"Q=Yes", b"/Case?Q=Yes"),
         (b"/no-query", b"/no-query", b"", b"/no-query"),
         (b"?", b"?", b"", b"?"),
