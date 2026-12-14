@@ -143,16 +143,11 @@ pub fn classify_alternative(ordinal: usize) -> Option<AlternativeClass> {
         // appended-variable shapes as a log message; this exercises the
         // parser's macro scanner without invoking an external side effect.
         "run_time_string" => rhs.contains("FREE_TEXT_QUOTE_MACRO_EXPANSION") || rhs.contains("var"),
-        // These grammar productions have no standalone source-directed
-        // renderer yet. They remain in inventory coverage, not reachability.
-        "input"
-        | "line"
-        | "variables"
-        | "variables_may_be_quoted"
-        | "variables_pre_process"
-        | "actions"
-        | "actions_may_quoted"
-        | "setvar_action" => false,
+        "variables_may_be_quoted" | "variables_pre_process" => true,
+        "actions" | "actions_may_quoted" | "setvar_action" => true,
+        // Start/sequence productions are accounted for, but only acquire
+        // meaning when composed around an expression.
+        "input" | "line" | "variables" => false,
         "expression" => expression_witness(rhs),
         _ => false,
     };
@@ -336,6 +331,49 @@ pub fn derive_alternative(ordinal: usize, id: u64) -> Option<String> {
             return Some(format!(
                 "SecAction \"id:{id},phase:1,pass,log,msg:'{message}'\""
             ));
+        }
+        "variables_may_be_quoted" | "variables_pre_process" => {
+            let rhs = source.split('{').next().unwrap_or(source);
+            let target = if rhs.contains("VAR_EXCLUSION") {
+                "REQUEST_METHOD|!ARGS:password"
+            } else if rhs.contains("VAR_COUNT") {
+                "REQUEST_METHOD|&ARGS"
+            } else if rhs.contains("PIPE") {
+                "REQUEST_METHOD|REQUEST_URI"
+            } else if rhs.contains("QUOTATION_MARK") {
+                "\"REQUEST_METHOD|REQUEST_URI\""
+            } else {
+                "REQUEST_METHOD"
+            };
+            return Some(format!(
+                "SecRule {target} \"@rx ^.*$\" \"id:{id},phase:1,pass,log\""
+            ));
+        }
+        "actions" | "actions_may_quoted" => {
+            let rhs = source.split('{').next().unwrap_or(source);
+            let actions = if rhs.contains("COMMA") {
+                "pass,log,setvar:tx.fjord=+1"
+            } else if rhs.contains("QUOTATION_MARK") {
+                "pass,log"
+            } else {
+                "pass"
+            };
+            return Some(format!("SecAction \"id:{id},phase:1,{actions}\""));
+        }
+        "setvar_action" => {
+            let rhs = source.split('{').next().unwrap_or(source);
+            let action = if rhs.contains("SETVAR_OPERATION_EQUALS_PLUS") {
+                "setvar:tx.fjord=+1"
+            } else if rhs.contains("SETVAR_OPERATION_EQUALS_MINUS") {
+                "setvar:tx.fjord=-1"
+            } else if rhs.contains("SETVAR_OPERATION_EQUALS") {
+                "setvar:tx.fjord=1"
+            } else if rhs.starts_with("NOT ") {
+                "setvar:!tx.fjord"
+            } else {
+                "setvar:tx.fjord"
+            };
+            return Some(format!("SecAction \"id:{id},phase:1,pass,{action}\""));
         }
         _ => {}
     }
@@ -798,6 +836,36 @@ mod tests {
         }
         assert_eq!(reached.len(), 459);
         assert!(inventory_alternative(459).is_none());
+    }
+
+    #[test]
+    fn recursive_action_and_target_productions_have_source_specific_renderings() {
+        for production in [
+            "variables_may_be_quoted",
+            "variables_pre_process",
+            "actions",
+            "actions_may_quoted",
+            "setvar_action",
+        ] {
+            let alternatives = official::SOURCE_ALTERNATIVES
+                .iter()
+                .enumerate()
+                .filter(|(_, (name, _))| *name == production)
+                .filter_map(|(ordinal, _)| {
+                    derive_source_alternative(ordinal, 700_000 + ordinal as u64)
+                })
+                .collect::<Vec<_>>();
+            assert!(!alternatives.is_empty(), "no witnesses for {production}");
+            assert!(
+                alternatives.iter().all(|case| !case.is_empty()),
+                "empty derivation for {production}"
+            );
+            if production == "setvar_action" {
+                assert!(alternatives.iter().any(|case| case.contains("=+1")));
+                assert!(alternatives.iter().any(|case| case.contains("=-1")));
+                assert!(alternatives.iter().any(|case| case.contains("!tx.fjord")));
+            }
+        }
     }
 
     #[test]
