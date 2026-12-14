@@ -2,7 +2,8 @@
 """Replay original local regression JSON records and retain a source index."""
 import json
 import pathlib
-import re
+import os
+import tempfile
 import subprocess
 import sys
 
@@ -19,6 +20,28 @@ def failure_category(reason):
     return "adapter_or_unclassified_error"
 
 SINGLE = pathlib.Path(__file__).with_name("run_fixture.py")
+PCRE_HELPER = pathlib.Path(__file__).with_name("pcre_match.cpp")
+_pcre_binary = None
+
+
+def pcre_search(pattern, subject):
+    """Use the local reference runner's PCRE2 8-bit regex flavor."""
+    global _pcre_binary
+    if _pcre_binary is None:
+        _pcre_binary = pathlib.Path(tempfile.gettempdir()) / "modsec-reference-pcre-match"
+        if not _pcre_binary.exists():
+            flags = subprocess.check_output(["pkg-config", "--cflags", "--libs", "libpcre2-8"], text=True).split()
+            subprocess.run(["g++", "-std=c++17", str(PCRE_HELPER), *flags, "-o", str(_pcre_binary)], check=True)
+    encode = lambda value: value.hex()
+    result = subprocess.run([str(_pcre_binary)], input=encode(pattern) + "\n" + encode(subject) + "\n",
+                            text=True, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
+    if result.returncode == 2:
+        raise ValueError("invalid PCRE2 pattern")
+    if result.returncode == 3:
+        raise ValueError("invalid byte framing")
+    if result.returncode not in (0, 1):
+        raise RuntimeError(f"PCRE2 matching failed: {result.returncode}")
+    return result.returncode == 0
 
 
 def compare_redirect_url(expected, stages):
@@ -29,6 +52,19 @@ def compare_redirect_url(expected, stages):
     actual = interventions[-1].get("url", "") if interventions else ""
     return {"expected": expected, "actual": actual,
             "assertion": "matched" if actual == expected else "mismatch"}
+
+
+def compare_log_predicate(expected, raw_base64):
+    """Apply the fixture's regex to retained bytes without lossy decoding."""
+    if not isinstance(raw_base64, str):
+        return {"expected": expected, "assertion": "unavailable_evidence"}
+    try:
+        actual = __import__("base64").b64decode(raw_base64, validate=True)
+        pattern = expected.encode("utf-8")
+        matched = pcre_search(pattern, actual)
+    except (ValueError, UnicodeError, subprocess.SubprocessError, OSError) as error:
+        return {"expected": expected, "assertion": "malformed_input", "reason": str(error)}
+    return {"expected": expected, "assertion": "matched" if matched else "mismatch"}
 
 
 def main():
@@ -77,13 +113,22 @@ def main():
                 else:
                     unavailable = {}
                     assertions = {}
+                    log_sources = {"debug_log": "debug_log_raw_base64",
+                                   "error_log": "server_log_raw_base64"}
                     for key in ("debug_log", "error_log", "audit_log"):
                         if key in expected:
-                            # Logs are retained as raw base64 bytes. Do not make
-                            # a compatibility assertion using lossy text decoding.
-                            unavailable[key] = {"expected": expected[key],
-                                                "assertion": "unavailable_evidence",
-                                                "reason": "raw log bytes retained; byte-safe predicate not implemented"}
+                            source_key = log_sources.get(key)
+                            result = (compare_log_predicate(expected[key], observation.get(source_key))
+                                      if source_key else {"expected": expected[key],
+                                                          "assertion": "unavailable_evidence",
+                                                          "reason": "audit bytes are not exposed by the public API"})
+                            assertions[key] = result
+                            if result["assertion"] == "mismatch":
+                                item.update({"status": "failure", "category": f"{key}_assertion_mismatch"})
+                            elif result["assertion"] == "malformed_input":
+                                item.update({"status": "failure", "category": f"{key}_malformed_predicate"})
+                            elif result["assertion"] == "unavailable_evidence":
+                                unavailable[key] = result
                     if "redirect_url" in expected:
                         # Upstream checks the URL attached to the transaction's
                         # disruptive intervention. Empty URL is observed negative
@@ -124,8 +169,8 @@ def main():
                         if isinstance(parser_error, str) and parser_error:
                             item["expected_parser_error_regex"] = parser_error
                             try:
-                                matched = re.search(parser_error, actual) is not None
-                            except re.error as error:
+                                matched = pcre_search(parser_error.encode("utf-8"), actual.encode("utf-8"))
+                            except (ValueError, subprocess.SubprocessError, OSError) as error:
                                 matched = None
                                 item["assertion_error"] = f"invalid upstream regex: {error}"
                             item["assertion"] = ("matched" if matched else "mismatch" if matched is False

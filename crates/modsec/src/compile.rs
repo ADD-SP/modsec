@@ -1,7 +1,8 @@
 //! Semantic validation and lowering into the immutable executable rule IR.
 
 use crate::{
-    LoadError, MethodOperator, NumericOperator, Rule, RuleAction, RuleCondition, StringOperator,
+    LoadError, MethodOperator, NumericOperator, Rule, RuleAction, RuleCondition, RuleEngineMode,
+    StringOperator,
 };
 
 /// Syntax values emitted by the generated PEG frontend.
@@ -10,14 +11,6 @@ pub(super) enum Statement {
         value: String,
         line: usize,
     },
-    ResponseBodyAccess {
-        value: String,
-        line: usize,
-    },
-    ResponseMimeType {
-        values: Vec<String>,
-    },
-    ResponseMimeTypesClear,
     ComponentSignature {
         value: String,
     },
@@ -26,6 +19,7 @@ pub(super) enum Statement {
         operator: String,
         actions: String,
         line: usize,
+        source_path: Option<std::path::PathBuf>,
     },
     Action {
         actions: String,
@@ -41,57 +35,28 @@ pub(super) enum Statement {
     },
 }
 
-pub(super) struct CompiledRules {
-    pub enabled: bool,
-    pub rules: Vec<Rule>,
-    pub component_signatures: Vec<String>,
-    pub response_body_access: bool,
-    pub response_body_mime_types: Vec<String>,
-    pub response_body_mime_filter_enabled: bool,
+/// Parse the control token's tag using the v3.0.17 scanner's REMOVE_RULE_BY alphabet.
+fn ctl_remove_tag(control: &str) -> Option<&str> {
+    let (name, tag) = control.split_once('=')?;
+    let allowed = |byte: u8| byte.is_ascii_alphanumeric() || b"_-.*/:;$@=()[]'".contains(&byte);
+    (name.eq_ignore_ascii_case("ruleRemoveByTag") && !tag.is_empty() && tag.bytes().all(allowed))
+        .then_some(tag)
 }
 
 /// Validate parsed statements and compile their supported semantics.
 pub(super) fn compile(
     statements: impl IntoIterator<Item = Statement>,
-) -> Result<CompiledRules, LoadError> {
-    let mut enabled = false;
+) -> Result<(RuleEngineMode, Vec<Rule>, Vec<String>), LoadError> {
+    let mut mode = None;
     let mut rules = Vec::new();
     let mut ids = std::collections::HashSet::new();
     let mut phase1_default: Option<crate::defaults::DefaultAction> = None;
     let mut component_signatures = Vec::new();
-    let mut response_body_access = false;
-    let mut response_body_mime_types = Vec::new();
-    let mut response_body_mime_filter_enabled = false;
     for statement in statements {
         match statement {
             Statement::ComponentSignature { value } => {
                 component_signatures.push(value);
             }
-            Statement::ResponseMimeTypesClear => {
-                response_body_mime_types.clear();
-                response_body_mime_filter_enabled = true;
-            }
-            Statement::ResponseMimeType { values } => {
-                response_body_mime_filter_enabled = true;
-                for value in values {
-                    if !response_body_mime_types
-                        .iter()
-                        .any(|existing| existing == &value)
-                    {
-                        response_body_mime_types.push(value);
-                    }
-                }
-            }
-            Statement::ResponseBodyAccess { value, line } => match value.as_str() {
-                "On" => response_body_access = true,
-                "Off" => response_body_access = false,
-                _ => {
-                    return Err(LoadError::new(
-                        line,
-                        "SecResponseBodyAccess must be On or Off",
-                    ));
-                }
-            },
             Statement::DefaultAction { body, line } => {
                 let default = crate::defaults::lower(&body)
                     .map_err(|e| LoadError::new(line, e.to_string()))?;
@@ -101,12 +66,6 @@ pub(super) fn compile(
                     return Err(LoadError::new(
                         line,
                         "only phase-1 defaults without transformations are supported",
-                    ));
-                }
-                if default.audit_log_explicit {
-                    return Err(LoadError::new(
-                        line,
-                        "auditlog/noauditlog defaults are not executable by this engine",
                     ));
                 }
                 phase1_default = Some(default);
@@ -161,6 +120,19 @@ pub(super) fn compile(
                         || action.starts_with("ver:")
                         || action.starts_with("severity:")
                     {
+                    } else if action.eq_ignore_ascii_case("ctl") {
+                        let Some(control) = argument else {
+                            return Err(LoadError::new(line, "malformed ctl action"));
+                        };
+                        let Some(tag) = ctl_remove_tag(control) else {
+                            return Err(LoadError::new(
+                                line,
+                                "unsupported or malformed ctl action",
+                            ));
+                        };
+                        compiled.push(RuleAction::RemoveByTag {
+                            tag: tag.to_owned(),
+                        });
                     } else if action == "setvar" || action.starts_with("setvar:") {
                         let normalized = if action == "setvar" {
                             format!("setvar:{}", argument.unwrap_or(""))
@@ -219,15 +191,20 @@ pub(super) fn compile(
                     audit_logging: None,
                 });
             }
-            Statement::Engine { value, line: _ } if value == "On" => enabled = true,
-            Statement::Engine { line, .. } => {
-                return Err(LoadError::new(line, "only `SecRuleEngine On` is supported"));
+            Statement::Engine { value, line } => {
+                mode = Some(match value.to_ascii_lowercase().as_str() {
+                    "on" => RuleEngineMode::On,
+                    "off" => RuleEngineMode::Off,
+                    "detectiononly" => RuleEngineMode::DetectionOnly,
+                    _ => return Err(LoadError::new(line, "invalid SecRuleEngine mode")),
+                });
             }
             Statement::Rule {
                 variable,
                 operator,
                 actions,
                 line,
+                source_path,
             } => {
                 let inherited = phase1_default
                     .as_ref()
@@ -250,11 +227,47 @@ pub(super) fn compile(
                     .filter(|prefix| prefix.eq_ignore_ascii_case("TX:"))
                     .and_then(|_| variable.get(3..))
                     .and_then(|tail| tail.strip_prefix('/').and_then(|s| s.strip_suffix('/')));
-                let (operator, negated) = operator
+                // ModSecurity's quoted SecRule operand is an implicit @rx pattern
+                // unless it names an explicit operator. Keep explicit operator
+                // parsing unchanged, and lower shorthand to the same safe matcher.
+                let operand = operator.as_str();
+                let (operator, negated) = operand
                     .strip_prefix('!')
-                    .map_or((operator.as_str(), false), |s| (s, true));
-                let (name, parameter) = operator.split_once(' ').unwrap_or((operator, ""));
+                    .map_or((operand, false), |s| (s, true));
+                let (name, parameter) = if operator.starts_with('@') {
+                    operator.split_once(' ').unwrap_or((operator, ""))
+                } else {
+                    // An implicit operand is the whole pattern, including
+                    // whitespace; only explicit operators split name/argument.
+                    ("@rx", operator)
+                };
+                let phrase_matcher = if matches!(name, "@pm") {
+                    Some(
+                        crate::phrase::PhraseMatcher::compile(parameter)
+                            .map_err(|_| LoadError::new(line, "invalid phrase operand"))?,
+                    )
+                } else if matches!(name, "@pmFromFile" | "@pmf") {
+                    let path = parameter.trim_matches(['\'', '\"']);
+                    let source = source_path.as_deref().ok_or_else(|| {
+                        LoadError::new(line, "@pmFromFile requires a local rule source")
+                    })?;
+                    Some(
+                        crate::phrase::PhraseMatcher::from_file_relative_to(path, source)
+                            .map_err(|_| LoadError::new(line, "cannot load phrase file"))?,
+                    )
+                } else {
+                    None
+                };
                 let operator = match name {
+                    "@unconditionalMatch" => MethodOperator::UnconditionalMatch,
+                    "@pm" => MethodOperator::Phrase(
+                        phrase_matcher
+                            .ok_or_else(|| LoadError::new(line, "invalid phrase operand"))?,
+                    ),
+                    "@pmFromFile" | "@pmf" => MethodOperator::Phrase(
+                        phrase_matcher
+                            .ok_or_else(|| LoadError::new(line, "invalid phrase file"))?,
+                    ),
                     "@rx" => MethodOperator::Regex {
                         regex: crate::regex::Regex::new(parameter)
                             .map_err(|_| LoadError::new(line, "invalid regex pattern"))?,
@@ -267,6 +280,30 @@ pub(super) fn compile(
                     ),
                     "@validateUrlEncoding" => MethodOperator::ValidateUrlEncoding,
                     "@validateUtf8Encoding" => MethodOperator::ValidateUtf8Encoding,
+                    "@ipMatch" => MethodOperator::IpMatch(
+                        crate::operators::IpMatch::parse(parameter)
+                            .map_err(|e| LoadError::new(line, e.to_string()))?,
+                    ),
+                    "@ipMatchFromFile" | "@ipmFromFile" | "@ipmF" => {
+                        let source = source_path.as_deref().ok_or_else(|| {
+                            LoadError::new(line, "@ipMatchFromFile requires a local rule source")
+                        })?;
+                        let file = parameter.trim_matches(['\'', '\"']);
+                        let path = source
+                            .parent()
+                            .unwrap_or_else(|| std::path::Path::new("."))
+                            .join(file);
+                        let contents = std::fs::read_to_string(&path).map_err(|error| {
+                            LoadError::new(
+                                line,
+                                format!("cannot read IP list {}: {error}", path.display()),
+                            )
+                        })?;
+                        MethodOperator::IpMatch(
+                            crate::operators::IpMatch::parse(&contents)
+                                .map_err(|e| LoadError::new(line, e.to_string()))?,
+                        )
+                    }
                     "@contains" => MethodOperator::String(StringOperator::Contains),
                     "@beginsWith" => MethodOperator::String(StringOperator::BeginsWith),
                     "@endsWith" => MethodOperator::String(StringOperator::EndsWith),
@@ -280,8 +317,16 @@ pub(super) fn compile(
                 };
                 let parsed = crate::action_list::parse(&actions)
                     .map_err(|_| LoadError::new(line, "invalid action list"))?;
-                let (mut id, mut status, mut phase, mut deny, mut pass, mut skip, mut skip_after) =
-                    (None, None, None, false, false, None, None);
+                let (
+                    mut id,
+                    mut status,
+                    mut phase,
+                    mut deny,
+                    mut pass,
+                    mut block,
+                    mut skip,
+                    mut skip_after,
+                ) = (None, None, None, false, false, false, None, None);
                 let (mut log, mut message, mut logdata) = (true, None, None);
                 let mut explicit_log = false;
                 let mut audit_logging = None;
@@ -311,6 +356,8 @@ pub(super) fn compile(
                         );
                     } else if action == "deny" {
                         deny = true;
+                    } else if action == "block" {
+                        block = true;
                     } else if action == "pass" {
                         pass = true;
                     } else if action == "skip" {
@@ -381,6 +428,19 @@ pub(super) fn compile(
                         });
                     } else if action == "t" && value == Some("none") {
                         // No transformations are compiled; t:none is identity.
+                    } else if action.eq_ignore_ascii_case("ctl") {
+                        let Some(control) = value else {
+                            return Err(LoadError::new(line, "malformed ctl action"));
+                        };
+                        let Some(tag) = ctl_remove_tag(control) else {
+                            return Err(LoadError::new(
+                                line,
+                                "unsupported or malformed ctl action",
+                            ));
+                        };
+                        compiled_actions.push(RuleAction::RemoveByTag {
+                            tag: tag.to_owned(),
+                        });
                     } else if action == "setvar" {
                         let expression = value.unwrap_or("").trim_matches(['\'', '"']);
                         if expression.ends_with('=') {
@@ -403,22 +463,32 @@ pub(super) fn compile(
                 let phase = phase
                     .or_else(|| phase1_default.as_ref().map(|d| d.phase as u8))
                     .ok_or_else(|| LoadError::new(line, "missing phase"))?;
-                let effective_deny = inherited.as_ref().map_or(deny, |d| {
-                    d.disruptive == crate::defaults::DisruptiveAction::Deny
-                });
-                let effective_pass = inherited.as_ref().map_or(pass, |d| {
-                    d.disruptive == crate::defaults::DisruptiveAction::Pass
-                });
-                if !(1..=5).contains(&phase)
+                // SecDefaultAction's disruptive action is consumed by an
+                // explicit rule-level block; it is not an implicit action
+                // for every matching rule. Native v3.0.17 reports a match
+                // without intervention when the rule has no disruptive
+                // action, even when the default is deny.
+                let effective_deny = deny
+                    || (block
+                        && inherited.as_ref().is_some_and(|d| {
+                            d.disruptive == crate::defaults::DisruptiveAction::Deny
+                        }));
+                let effective_pass = pass
+                    || (block
+                        && inherited.as_ref().is_some_and(|d| {
+                            d.disruptive == crate::defaults::DisruptiveAction::Pass
+                        }));
+                if phase != 1
                     || (!effective_deny
                         && !effective_pass
                         && compiled_actions.is_empty()
+                        && inherited.is_none()
                         && skip.is_none()
                         && skip_after.is_none())
                 {
                     return Err(LoadError::new(
                         line,
-                        "rule requires phase:1 through phase:5 and pass or deny",
+                        "rule requires phase:1 and pass or deny",
                     ));
                 }
                 if id == 0 {
@@ -427,9 +497,9 @@ pub(super) fn compile(
                 if !ids.insert(id) {
                     return Err(LoadError::new(line, "duplicate rule id"));
                 }
-                let status = inherited
-                    .as_ref()
-                    .map_or(status.unwrap_or(403), |d| d.status);
+                let status = status
+                    .or_else(|| inherited.as_ref().map(|d| d.status))
+                    .unwrap_or(403);
                 if let Some(default) = inherited.as_ref()
                     && !explicit_log
                 {
@@ -492,23 +562,88 @@ pub(super) fn compile(
                         parameter: parameter.to_owned(),
                         negated,
                     }
-                } else if variable.eq_ignore_ascii_case("RESPONSE_STATUS") {
-                    RuleCondition::ResponseStatus {
-                        operator,
-                        parameter: parameter.to_owned(),
-                        negated,
-                    }
-                } else if variable.eq_ignore_ascii_case("RESPONSE_BODY") {
-                    RuleCondition::ResponseBody {
-                        operator,
-                        parameter: parameter.to_owned(),
-                        negated,
-                    }
                 } else {
-                    if variable != "REQUEST_METHOD" {
-                        return Err(LoadError::new(line, "unsupported variable"));
+                    let targets = crate::target_list::parse(&variable)
+                        .map_err(|_| LoadError::new(line, "invalid variable target list"))?;
+                    if targets.iter().any(|target| target.excluded) {
+                        return Err(LoadError::new(line, "target exclusions are unsupported"));
                     }
-                    RuleCondition::MethodOperator {
+                    for target in &targets {
+                        if matches!(
+                            target.variable.to_ascii_uppercase().as_str(),
+                            "REQUEST_HEADERS"
+                                | "REQUEST_COOKIES"
+                                | "ARGS"
+                                | "ARGS_GET"
+                                | "ARGS_POST"
+                        ) && !matches!(
+                            operator,
+                            MethodOperator::String(StringOperator::Streq)
+                                | MethodOperator::Regex { .. }
+                                | MethodOperator::UnconditionalMatch
+                                | MethodOperator::Phrase(_)
+                        ) {
+                            return Err(LoadError::new(
+                                line,
+                                "unsupported operator for collection variable",
+                            ));
+                        }
+                        let selector = target.selector.map_or_else(
+                            || target.variable.to_owned(),
+                            |s| format!("{}:{s}", target.variable),
+                        );
+                        let family = target.variable.to_ascii_uppercase();
+                        let supported = matches!(
+                            family.as_str(),
+                            "REQUEST_METHOD"
+                                | "UNIQUE_ID"
+                                | "REMOTE_ADDR"
+                                | "REMOTE_PORT"
+                                | "SERVER_ADDR"
+                                | "SERVER_PORT"
+                                | "REQUEST_URI"
+                                | "REQUEST_URI_RAW"
+                                | "REQUEST_URI_PATH"
+                                | "REQUEST_FILENAME"
+                                | "QUERY_STRING"
+                                | "REQUEST_HEADERS"
+                                | "REQUEST_HEADERS_NAMES"
+                                | "REQUEST_HEADERS_COUNT"
+                                | "REQUEST_COOKIES"
+                                | "REQUEST_COOKIES_NAMES"
+                                | "REQUEST_COOKIES_COUNT"
+                                | "ARGS"
+                                | "ARGS_GET"
+                                | "ARGS_POST"
+                                | "ARGS_NAMES"
+                                | "ARGS_COUNT"
+                                | "ARGS_GET_NAMES"
+                                | "ARGS_POST_NAMES"
+                                | "ARGS_GET_COUNT"
+                                | "ARGS_POST_COUNT"
+                        ) || (selector.contains(':')
+                            && matches!(
+                                family.as_str(),
+                                "REQUEST_HEADERS"
+                                    | "REQUEST_COOKIES"
+                                    | "ARGS"
+                                    | "ARGS_GET"
+                                    | "ARGS_POST"
+                            ));
+                        if !supported {
+                            return Err(LoadError::new(line, "unsupported variable"));
+                        }
+                    }
+                    RuleCondition::RequestVariables {
+                        selectors: targets
+                            .into_iter()
+                            .map(|t| {
+                                t.selector.map_or_else(
+                                    || t.variable.to_owned(),
+                                    |s| format!("{}:{s}", t.variable),
+                                )
+                            })
+                            .collect(),
                         operator,
                         parameter: parameter.to_owned(),
                         negated,
@@ -540,13 +675,15 @@ pub(super) fn compile(
                     tags,
                     version,
                     severity,
-                    audit_logging,
+                    audit_logging: audit_logging.or_else(|| {
+                        inherited
+                            .as_ref()
+                            .filter(|d| d.audit_log_explicit)
+                            .map(|d| d.audit_log)
+                    }),
                 });
             }
         }
-    }
-    if !enabled {
-        return Err(LoadError::new(1, "missing `SecRuleEngine On`"));
     }
     let marker_count = rules
         .iter()
@@ -562,12 +699,9 @@ pub(super) fn compile(
     if marker_names.len() != marker_count {
         return Err(LoadError::new(1, "duplicate SecMarker name"));
     }
-    Ok(CompiledRules {
-        enabled,
+    Ok((
+        mode.unwrap_or(RuleEngineMode::On),
         rules,
         component_signatures,
-        response_body_access,
-        response_body_mime_types,
-        response_body_mime_filter_enabled,
-    })
+    ))
 }

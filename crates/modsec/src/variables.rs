@@ -1,0 +1,558 @@
+//! Byte-preserving resolution of common request variables.
+//!
+//! Results borrow directly from the request. A missing collection is `None`;
+//! a present collection with no members is `Some` containing an empty slice.
+
+use crate::{Argument, ArgumentView, CookieHeaders, Header, Request};
+use std::borrow::Cow;
+
+fn decode_uri(uri: &[u8]) -> Vec<u8> {
+    let mut decoded = Vec::with_capacity(uri.len());
+    let mut i = 0;
+    while i < uri.len() {
+        if uri[i] == b'%'
+            && i + 2 < uri.len()
+            && let (Some(high), Some(low)) = (hex(uri[i + 1]), hex(uri[i + 2]))
+        {
+            decoded.push((high << 4) | low);
+            i += 3;
+            continue;
+        }
+        decoded.push(uri[i]);
+        i += 1;
+    }
+    decoded
+}
+
+fn hex(byte: u8) -> Option<u8> {
+    match byte {
+        b'0'..=b'9' => Some(byte - b'0'),
+        b'a'..=b'f' => Some(byte - b'a' + 10),
+        b'A'..=b'F' => Some(byte - b'A' + 10),
+        _ => None,
+    }
+}
+
+/// A resolved variable instance. Values are byte strings and may not be UTF-8.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Value<'a> {
+    /// Variable key (for example a header or argument name), when applicable.
+    pub key: Option<&'a [u8]>,
+    /// Borrowed variable value.
+    pub bytes: Cow<'a, [u8]>,
+}
+
+/// Resolve supported request variables without copying or text decoding.
+///
+/// Collection member order and multiplicity are retained. Names are matched
+/// ASCII-case-insensitively where HTTP header semantics require it; returned
+/// names and values retain their original spelling and bytes.
+pub struct RequestVariables;
+
+impl RequestVariables {
+    /// Resolve a scalar or collection selector. `None` means unsupported or
+    /// absent input; `Some(&[])` means a supported, present empty collection.
+    pub fn resolve<'a>(request: &'a Request<'_>, selector: &[u8]) -> Option<Vec<Value<'a>>> {
+        // ModSecurity dictionary variables accept a key after `:`. Keep the
+        // key bytes untouched: only the variable family is case-insensitive.
+        if let Some(colon) = selector.iter().position(|byte| *byte == b':') {
+            let (family, key) = (&selector[..colon], &selector[colon + 1..]);
+            if family.eq_ignore_ascii_case(b"REQUEST_HEADERS") {
+                return Some(Self::request_header(request, key));
+            }
+            if family.eq_ignore_ascii_case(b"ARGS") {
+                return Some(Self::argument(request, key));
+            }
+            if family.eq_ignore_ascii_case(b"ARGS_GET") {
+                return Some(Self::source_argument(request, key, true));
+            }
+            if family.eq_ignore_ascii_case(b"ARGS_POST") {
+                return Some(Self::source_argument(request, key, false));
+            }
+            if family.eq_ignore_ascii_case(b"REQUEST_COOKIES") {
+                return Some(cookie_values(request, Some(key)));
+            }
+            return None;
+        }
+        let upper: Vec<u8> = selector.iter().map(u8::to_ascii_uppercase).collect();
+        let name = upper.as_slice();
+        let one = |bytes| {
+            Some(vec![Value {
+                key: None,
+                bytes: Cow::Borrowed(bytes),
+            }])
+        };
+        match name {
+            b"REQUEST_METHOD" => one(request.method()),
+            b"UNIQUE_ID" => request.unique_id().and_then(one),
+            b"REMOTE_ADDR" => request.remote_addr().and_then(one),
+            b"REMOTE_PORT" => request.remote_port().and_then(one),
+            b"SERVER_ADDR" => request.server_addr().and_then(one),
+            b"SERVER_PORT" => request.server_port().and_then(one),
+            // ModSecurity's REQUEST_URI is URI-decoded and retains the query;
+            // RAW remains the caller-supplied request target byte-for-byte.
+            b"REQUEST_URI" => Some(vec![Value {
+                key: None,
+                bytes: Cow::Owned(decode_uri(request.uri())),
+            }]),
+            b"REQUEST_URI_RAW" => one(request.uri()),
+            b"REQUEST_URI_PATH" | b"REQUEST_FILENAME" => request.uri_path().and_then(one),
+            b"QUERY_STRING" => request.uri_query().and_then(one),
+            b"REQUEST_HEADERS" => Some(headers(request.headers())),
+            b"REQUEST_HEADERS_NAMES" => Some(
+                request
+                    .headers()
+                    .iter()
+                    .map(|h| Value {
+                        key: None,
+                        bytes: Cow::Borrowed(h.name),
+                    })
+                    .collect(),
+            ),
+            b"REQUEST_HEADERS_COUNT" => Some(vec![count_value(request.headers().len())]),
+            b"REQUEST_COOKIES" => Some(cookie_values(request, None)),
+            b"REQUEST_COOKIES_NAMES" => Some(cookie_names(request)),
+            b"REQUEST_COOKIES_COUNT" => Some(vec![count_value(cookie_count(request))]),
+            b"ARGS" => Some(arguments_view(request.argument_view())),
+            b"ARGS_GET" => Some(arguments(request.query_arguments().unwrap_or(&[]))),
+            b"ARGS_POST" => Some(arguments(request.form_arguments().unwrap_or(&[]))),
+            b"ARGS_NAMES" => Some(
+                argument_slices(request.argument_view())
+                    .into_iter()
+                    .flat_map(|args| args.iter())
+                    .map(|a| Value {
+                        key: None,
+                        bytes: Cow::Borrowed(a.name),
+                    })
+                    .collect(),
+            ),
+            b"ARGS_COUNT" => Some(vec![count_value(
+                argument_slices(request.argument_view())
+                    .iter()
+                    .map(|args| args.len())
+                    .sum(),
+            )]),
+            b"ARGS_GET_NAMES" => Some(argument_names(request.query_arguments().unwrap_or(&[]))),
+            b"ARGS_POST_NAMES" => Some(argument_names(request.form_arguments().unwrap_or(&[]))),
+            b"ARGS_GET_COUNT" => Some(vec![count_value(
+                request.query_arguments().unwrap_or(&[]).len(),
+            )]),
+            b"ARGS_POST_COUNT" => Some(vec![count_value(
+                request.form_arguments().unwrap_or(&[]).len(),
+            )]),
+            b"REQUEST_BODY" => request.request_body().and_then(one),
+            b"RESPONSE_BODY" => request.response_body().and_then(one),
+            b"RESPONSE_HEADERS" => request.response_headers().map(headers),
+            b"RESPONSE_HEADERS_NAMES" => request.response_headers().map(|hs| {
+                hs.iter()
+                    .map(|h| Value {
+                        key: None,
+                        bytes: Cow::Borrowed(h.name),
+                    })
+                    .collect()
+            }),
+            b"RESPONSE_HEADERS_COUNT" => request
+                .response_headers()
+                .map(|hs| vec![count_value(hs.len())]),
+            _ => None,
+        }
+    }
+
+    /// Resolve every occurrence of a header, preserving order and duplicates.
+    pub fn request_header<'a>(request: &'a Request<'_>, wanted: &[u8]) -> Vec<Value<'a>> {
+        request
+            .headers()
+            .iter()
+            .filter(|h| h.name.eq_ignore_ascii_case(wanted))
+            .map(|h| Value {
+                key: Some(h.name),
+                bytes: Cow::Borrowed(h.value),
+            })
+            .collect()
+    }
+
+    /// Resolve every occurrence of an argument, preserving order and duplicates.
+    pub fn argument<'a>(request: &'a Request<'_>, wanted: &[u8]) -> Vec<Value<'a>> {
+        argument_slices(request.argument_view())
+            .into_iter()
+            .flat_map(|args| args.iter())
+            .filter(|a| a.name.eq_ignore_ascii_case(wanted))
+            .map(|a| Value {
+                key: Some(a.name),
+                bytes: Cow::Borrowed(a.value),
+            })
+            .collect()
+    }
+
+    fn source_argument<'a>(request: &'a Request<'_>, wanted: &[u8], get: bool) -> Vec<Value<'a>> {
+        let args = if get {
+            request.query_arguments()
+        } else {
+            request.form_arguments()
+        };
+        args.unwrap_or(&[])
+            .iter()
+            .filter(|a| a.name.eq_ignore_ascii_case(wanted))
+            .map(|a| Value {
+                key: Some(a.name),
+                bytes: Cow::Borrowed(a.value),
+            })
+            .collect()
+    }
+}
+
+fn argument_slices<'a>(view: ArgumentView<'a>) -> Vec<&'a [Argument<'a>]> {
+    match view {
+        ArgumentView::Query(query) => vec![query],
+        ArgumentView::Form(form) => vec![form],
+        ArgumentView::Combined { query, form } => vec![query, form],
+    }
+}
+
+fn arguments_view<'a>(view: ArgumentView<'a>) -> Vec<Value<'a>> {
+    argument_slices(view)
+        .into_iter()
+        .flat_map(arguments)
+        .collect()
+}
+
+fn headers<'a>(headers: &[Header<'a>]) -> Vec<Value<'a>> {
+    headers
+        .iter()
+        .map(|h| Value {
+            key: Some(h.name),
+            bytes: Cow::Borrowed(h.value),
+        })
+        .collect()
+}
+fn arguments<'a>(args: &[Argument<'a>]) -> Vec<Value<'a>> {
+    args.iter()
+        .map(|a| Value {
+            key: Some(a.name),
+            bytes: Cow::Borrowed(a.value),
+        })
+        .collect()
+}
+fn argument_names<'a>(args: &[Argument<'a>]) -> Vec<Value<'a>> {
+    args.iter()
+        .map(|a| Value {
+            key: None,
+            bytes: Cow::Borrowed(a.name),
+        })
+        .collect()
+}
+fn cookie_count(request: &Request<'_>) -> usize {
+    CookieHeaders::new(request.headers()).iter().count()
+}
+fn cookie_values<'a>(request: &'a Request<'_>, wanted: Option<&[u8]>) -> Vec<Value<'a>> {
+    CookieHeaders::new(request.headers())
+        .iter()
+        .filter(|cookie| wanted.is_none_or(|key| key.eq_ignore_ascii_case(cookie.name)))
+        .map(|cookie| Value {
+            key: Some(cookie.name),
+            bytes: Cow::Borrowed(cookie.value),
+        })
+        .collect()
+}
+fn cookie_names<'a>(request: &'a Request<'_>) -> Vec<Value<'a>> {
+    cookie_values(request, None)
+        .into_iter()
+        .map(|v| Value {
+            key: None,
+            bytes: Cow::Borrowed(v.key.unwrap_or_default()),
+        })
+        .collect()
+}
+fn count_value(count: usize) -> Value<'static> {
+    Value {
+        key: None,
+        bytes: Cow::Owned(count.to_string().into_bytes()),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn headers_preserve_multiplicity_case_and_non_utf8_borrow() {
+        let headers = [
+            Header {
+                name: b"X-Test",
+                value: b"first",
+            },
+            Header {
+                name: b"x-test",
+                value: &[0xff, 0],
+            },
+        ];
+        let req = Request::with_uri(b"GET", b"/").with_headers(&headers);
+        let values = RequestVariables::request_header(&req, b"X-TEST");
+        assert_eq!(values.len(), 2);
+        assert_eq!(values[0].bytes.as_ref(), b"first");
+        assert_eq!(values[1].bytes.as_ref(), &[0xff, 0]);
+        assert!(matches!(values[1].bytes, Cow::Borrowed(_)));
+    }
+
+    #[test]
+    fn distinguishes_absent_from_empty_and_counts_entries() {
+        let absent = Request::with_uri(b"GET", b"/");
+        assert_eq!(
+            RequestVariables::resolve(&absent, b"RESPONSE_HEADERS"),
+            None
+        );
+        let empty = absent.with_response_headers(&[]);
+        assert_eq!(
+            RequestVariables::resolve(&empty, b"RESPONSE_HEADERS")
+                .unwrap()
+                .len(),
+            0
+        );
+        assert_eq!(
+            RequestVariables::resolve(&empty, b"RESPONSE_HEADERS_COUNT").unwrap()[0]
+                .bytes
+                .as_ref(),
+            b"0"
+        );
+        let args = [
+            Argument {
+                name: b"q",
+                value: b"",
+            },
+            Argument {
+                name: b"q",
+                value: b"x",
+            },
+        ];
+        let req = Request::with_uri(b"GET", b"/").with_arguments(&args);
+        assert_eq!(
+            RequestVariables::resolve(&req, b"ARGS_COUNT").unwrap()[0]
+                .bytes
+                .as_ref(),
+            b"2"
+        );
+        assert_eq!(RequestVariables::argument(&req, b"Q").len(), 2);
+    }
+
+    #[test]
+    fn scalar_selectors_are_case_insensitive_and_byte_preserving() {
+        let req = Request::with_uri(&[0xff], &[b'/', 0xfe]);
+        let value = RequestVariables::resolve(&req, b"request_method").unwrap();
+        assert_eq!(value[0].bytes.as_ref(), &[0xff]);
+        assert_eq!(RequestVariables::resolve(&req, b"QUERY_STRING"), None);
+    }
+
+    #[test]
+    fn keyed_collections_preserve_all_matching_occurrences() {
+        let headers = [
+            Header {
+                name: b"X-Key",
+                value: &[0xff],
+            },
+            Header {
+                name: b"x-key",
+                value: b"second",
+            },
+        ];
+        let args = [
+            Argument {
+                name: b"item",
+                value: b"a",
+            },
+            Argument {
+                name: b"ITEM",
+                value: b"b",
+            },
+        ];
+        let request = Request::with_uri(b"GET", b"/")
+            .with_headers(&headers)
+            .with_arguments(&args);
+        let header_values = RequestVariables::resolve(&request, b"request_headers:X-KEY").unwrap();
+        assert_eq!(header_values.len(), 2);
+        assert_eq!(header_values[0].bytes.as_ref(), &[0xff]);
+        assert_eq!(header_values[1].bytes.as_ref(), b"second");
+        assert!(matches!(header_values[0].bytes, Cow::Borrowed(_)));
+        let argument_values = RequestVariables::resolve(&request, b"ARGS:item").unwrap();
+        assert_eq!(argument_values.len(), 2);
+        assert_eq!(argument_values[0].bytes.as_ref(), b"a");
+        assert_eq!(argument_values[1].bytes.as_ref(), b"b");
+        assert_eq!(
+            RequestVariables::resolve(&request, b"ARGS_MISSING:item"),
+            None
+        );
+    }
+
+    #[test]
+    fn aggregate_arguments_merge_query_then_form_without_flattening_sources() {
+        let query = [
+            Argument {
+                name: b"same",
+                value: b"q1",
+            },
+            Argument {
+                name: b"query-only",
+                value: b"",
+            },
+        ];
+        let form = [
+            Argument {
+                name: b"same",
+                value: b"f1",
+            },
+            Argument {
+                name: b"form-only",
+                value: b"f2",
+            },
+        ];
+        let request =
+            Request::with_uri(b"POST", b"/").with_argument_sources(Some(&query), Some(&form));
+        assert!(request.arguments().is_empty());
+        let all = RequestVariables::resolve(&request, b"ARGS").unwrap();
+        assert_eq!(
+            all.iter().map(|v| v.bytes.as_ref()).collect::<Vec<_>>(),
+            [b"q1".as_slice(), b"", b"f1", b"f2"]
+        );
+        let names = RequestVariables::resolve(&request, b"ARGS_NAMES").unwrap();
+        assert_eq!(
+            names.iter().map(|v| v.bytes.as_ref()).collect::<Vec<_>>(),
+            [b"same".as_slice(), b"query-only", b"same", b"form-only"]
+        );
+        assert_eq!(
+            RequestVariables::resolve(&request, b"ARGS_COUNT").unwrap()[0]
+                .bytes
+                .as_ref(),
+            b"4"
+        );
+        let keyed = RequestVariables::resolve(&request, b"ARGS:same").unwrap();
+        assert_eq!(
+            keyed.iter().map(|v| v.bytes.as_ref()).collect::<Vec<_>>(),
+            [b"q1".as_slice(), b"f1"]
+        );
+        assert!(keyed.iter().all(|v| matches!(v.bytes, Cow::Borrowed(_))));
+    }
+
+    #[test]
+    fn source_aware_arguments_distinguish_empty_and_missing_sources() {
+        let empty_query = Request::with_uri(b"GET", b"/").with_argument_sources(Some(&[]), None);
+        assert_eq!(
+            RequestVariables::resolve(&empty_query, b"ARGS")
+                .unwrap()
+                .len(),
+            0
+        );
+        assert_eq!(
+            RequestVariables::resolve(&empty_query, b"ARGS_COUNT").unwrap()[0]
+                .bytes
+                .as_ref(),
+            b"0"
+        );
+        let both_empty =
+            Request::with_uri(b"GET", b"/").with_argument_sources(Some(&[]), Some(&[]));
+        assert_eq!(
+            both_empty.argument_view(),
+            ArgumentView::Combined {
+                query: &[],
+                form: &[]
+            }
+        );
+        assert_eq!(
+            RequestVariables::resolve(&both_empty, b"ARGS_NAMES")
+                .unwrap()
+                .len(),
+            0
+        );
+        let legacy = Request::with_uri(b"GET", b"/").with_arguments(&[]);
+        assert_eq!(
+            RequestVariables::resolve(&legacy, b"ARGS_COUNT").unwrap()[0]
+                .bytes
+                .as_ref(),
+            b"0"
+        );
+    }
+
+    #[test]
+    fn get_and_post_argument_families_are_source_specific() {
+        let query = [
+            Argument {
+                name: b"shared",
+                value: b"",
+            },
+            Argument {
+                name: b"q",
+                value: b"v",
+            },
+        ];
+        let form = [Argument {
+            name: b"shared",
+            value: b"body",
+        }];
+        let req = Request::with_uri(b"POST", b"/").with_argument_sources(Some(&query), Some(&form));
+        let got = RequestVariables::resolve(&req, b"ARGS_GET").unwrap();
+        assert_eq!(
+            got.iter().map(|v| v.bytes.as_ref()).collect::<Vec<_>>(),
+            [b"".as_slice(), b"v"]
+        );
+        let got = RequestVariables::resolve(&req, b"ARGS_POST").unwrap();
+        assert_eq!(
+            got.iter().map(|v| v.bytes.as_ref()).collect::<Vec<_>>(),
+            [b"body".as_slice()]
+        );
+        assert_eq!(
+            RequestVariables::resolve(&req, b"ARGS_GET:SHARED").unwrap()[0]
+                .bytes
+                .as_ref(),
+            b""
+        );
+        assert_eq!(
+            RequestVariables::resolve(&req, b"ARGS_POST:shared").unwrap()[0]
+                .bytes
+                .as_ref(),
+            b"body"
+        );
+        assert_eq!(
+            RequestVariables::resolve(&req, b"ARGS_GET_COUNT").unwrap()[0]
+                .bytes
+                .as_ref(),
+            b"2"
+        );
+        assert_eq!(
+            RequestVariables::resolve(&req, b"ARGS_POST_NAMES").unwrap()[0]
+                .bytes
+                .as_ref(),
+            b"shared"
+        );
+    }
+
+    #[test]
+    fn cookies_are_borrowed_ordered_and_distinguish_empty_values() {
+        let headers = [Header {
+            name: b"Cookie",
+            value: b"a=; b=two; a=three",
+        }];
+        let req = Request::with_uri(b"GET", b"/").with_headers(&headers);
+        let values = RequestVariables::resolve(&req, b"REQUEST_COOKIES").unwrap();
+        assert_eq!(
+            values.iter().map(|v| v.bytes.as_ref()).collect::<Vec<_>>(),
+            [b"".as_slice(), b"two", b"three"]
+        );
+        assert_eq!(
+            RequestVariables::resolve(&req, b"REQUEST_COOKIES:a")
+                .unwrap()
+                .len(),
+            2
+        );
+        assert_eq!(
+            RequestVariables::resolve(&req, b"REQUEST_COOKIES_NAMES")
+                .unwrap()
+                .len(),
+            3
+        );
+        assert_eq!(
+            RequestVariables::resolve(&req, b"REQUEST_COOKIES_COUNT").unwrap()[0]
+                .bytes
+                .as_ref(),
+            b"3"
+        );
+        assert!(values.iter().all(|v| matches!(v.bytes, Cow::Borrowed(_))));
+    }
+}
