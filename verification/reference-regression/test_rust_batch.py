@@ -12,11 +12,14 @@ engine_rule_source = MODULE.engine_rule_source
 
 class RustBatchFrameTests(unittest.TestCase):
     def test_field_dispositions_preserve_unavailable_and_unsupported_input(self):
-        case = {"rules": ["exact"], "request": {"body": "opaque"}, "expected": {"http_code": 200}}
+        case = {"rules": ["exact"], "request": {"body": "opaque"}, "response": {"body": ["x"]},
+                "client": {"ip": "127.0.0.1"}, "expected": {"http_code": 200}}
         fields = MODULE.fixture_field_dispositions(case)
         self.assertTrue(fields["rules"].startswith("supplied_and_preserved_in_original_record"))
         self.assertEqual(fields["request.body"], "supplied_but_not_consumed")
         self.assertEqual(fields["request.method"], "not_supplied")
+        self.assertEqual(fields["response.body"], "supplied_and_preserved; not_consumed")
+        self.assertEqual(fields["client.ip"], "supplied_and_preserved; not_consumed")
         self.assertEqual(fields["expected"], "retained; assertions not evaluated")
 
     def test_multiline_rules_are_individually_exact_utf8_fields(self):
@@ -147,6 +150,10 @@ class RustStreamingBridgeTests(unittest.TestCase):
         self.assertEqual(rows[-1]["summary"]["errors"], 1)
 
 class RustObservationTests(unittest.TestCase):
+    def test_error_categories_are_not_conflated_with_rejection(self):
+        self.assertEqual(MODULE.parse_observation("not-observation"),
+                         {"kind": "diagnostic", "diagnostic": "not-observation"})
+
     def test_actual_acceptance_rejection_and_stages_are_structured(self):
         accepted = MODULE.parse_observation("accepted=true;stages=request_headers=continue|request_body=continue")
         self.assertEqual(accepted["kind"], "acceptance")
