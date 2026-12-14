@@ -114,7 +114,10 @@ pub(super) fn request_headers(
                             .next()
                             .unwrap_or("")
                             .to_ascii_uppercase();
-                        if family == "ARGS" || family == "REQUEST_HEADERS" {
+                        if family == "ARGS"
+                            || family == "REQUEST_HEADERS"
+                            || family == "REQUEST_COOKIES"
+                        {
                             let mut values = Vec::new();
                             for candidate in selected
                                 .iter()

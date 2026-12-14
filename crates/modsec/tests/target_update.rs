@@ -1,4 +1,4 @@
-use modsec::{Argument, Engine, Outcome, Request};
+use modsec::{Argument, Engine, Header, Outcome, Request};
 
 #[test]
 fn target_update_adds_an_effective_target_to_an_earlier_rule() {
@@ -102,6 +102,32 @@ fn target_update_exclusion_before_definition_and_additions_keep_candidate_identi
         Outcome::Deny {
             status: 403,
             rule_id: 19009
+        }
+    );
+}
+
+#[test]
+fn target_update_excludes_named_cookie_candidate() {
+    let rules = Engine
+        .load("SecRuleEngine On\nSecRule REQUEST_COOKIES:color|REQUEST_COOKIES:fruit \"@streq blue\" \"id:19010,phase:1,deny,status:403\"\nSecRuleUpdateTargetById 19010 \"!REQUEST_COOKIES:fruit\"\n")
+        .unwrap();
+    let fruit_header = [Header {
+        name: b"Cookie",
+        value: b"fruit=blue",
+    }];
+    let mut tx = rules.transaction(Request::new("GET").with_headers(&fruit_header));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+
+    let color_header = [Header {
+        name: b"Cookie",
+        value: b"color=blue",
+    }];
+    let mut tx = rules.transaction(Request::new("GET").with_headers(&color_header));
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 19010
         }
     );
 }

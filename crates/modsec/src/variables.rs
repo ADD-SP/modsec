@@ -342,6 +342,12 @@ fn cookie_values<'a>(request: &'a Request<'_>, wanted: Option<&[u8]>) -> Vec<Val
         })
         .collect()
 }
+pub(crate) fn cookie_candidates<'a>(request: &'a Request<'_>) -> Vec<(&'a [u8], &'a [u8])> {
+    CookieHeaders::new(request.headers())
+        .iter()
+        .map(|cookie| (cookie.name, cookie.value))
+        .collect()
+}
 fn cookie_names<'a>(request: &'a Request<'_>) -> Vec<Value<'a>> {
     cookie_values(request, None)
         .into_iter()
