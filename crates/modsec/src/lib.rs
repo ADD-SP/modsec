@@ -1043,9 +1043,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
         let owned_body_arguments = self
             .request_body_arguments
             .as_deref()
-            .filter(|_| {
-                matches!(self.request_body_processor.as_str(), "JSON" | "URLENCODED")
-            })
+            .filter(|_| matches!(self.request_body_processor.as_str(), "JSON" | "URLENCODED"))
             .map(<[_]>::to_vec);
         let body_arguments = owned_body_arguments.as_deref().map(|args| {
             args.iter()

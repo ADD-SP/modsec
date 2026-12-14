@@ -58,9 +58,9 @@ fn request_body_policy_effects_are_exposed_after_the_body_phase() {
 #[test]
 fn non_file_limit_caps_urlencoded_but_not_plain_or_other_processors() {
     let rules = Engine
-        .load("SecRuleEngine On\nSecRequestBodyLimit 8\nSecRequestBodyNoFilesLimit 3\nSecRequestBodyLimitAction ProcessPartial\n")
+        .load("SecRuleEngine On\nSecRequestBodyLimit 64\nSecRequestBodyNoFilesLimit 4\nSecRequestBodyLimitAction ProcessPartial\n")
         .unwrap();
-    let body = b"abcdef";
+    let body = b"a=bcdef";
     let mut plain = rules.transaction(Request::new("POST").with_request_body(body));
     plain.process_request_body().unwrap();
     assert_eq!(
@@ -79,7 +79,7 @@ fn non_file_limit_caps_urlencoded_but_not_plain_or_other_processors() {
     form.process_request_body().unwrap();
     assert_eq!(
         form.request_body_decision().unwrap().inspected_body(),
-        b"abc"
+        b"a=bc"
     );
     let json = [modsec::Header {
         name: b"Content-Type",
@@ -88,12 +88,12 @@ fn non_file_limit_caps_urlencoded_but_not_plain_or_other_processors() {
     let mut other = rules.transaction(
         Request::new("POST")
             .with_headers(&json)
-            .with_request_body(body),
+            .with_request_body(br#"{"a":"bc"}"#),
     );
     other.process_request_body().unwrap();
     assert_eq!(
         other.request_body_decision().unwrap().inspected_body(),
-        body
+        br#"{"a":"bc"}"#
     );
 }
 
