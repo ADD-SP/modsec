@@ -6,8 +6,13 @@
 phase-specific policy. The initial semantic slice supports phases 1–5,
 `pass`/`deny`/`block`, `log`/`nolog`, `auditlog`/`noauditlog`, and ordered `t:`
 transformations. A second quoted argument may supply additional actions.
-Unsupported actions and malformed arguments return a structured error. This
-component is not yet wired into the top-level rule compiler.
+Unsupported actions and malformed arguments return a structured error. Phase-1
+defaults are wired into the top-level rule compiler for disruptive-action,
+status, and logging inheritance. Defaults in phases 2–5 are currently rejected
+by the executable compiler because those phases are not implemented there.
+Inherited transformations are also explicitly rejected by that compiler;
+although this module lowers and orders transform names, it does not yet execute
+them in rule evaluation.
 
 `inherit` applies supported rule-level disruptive, logging and transformation
 overrides to a default policy. It does not compile arbitrary rule actions.
@@ -65,7 +70,9 @@ transform list at its position. Repeated `phase` actions are rejected.
 分阶段策略。当前语义切片支持阶段 1–5、`pass`/`deny`/`block`、
 `log`/`nolog`、`auditlog`/`noauditlog` 以及按顺序排列的 `t:` 转换函数。
 第二个带引号的参数可提供附加动作。遇到不支持的动作或格式错误时返回结构化错误。
-此组件尚未接入顶层规则编译器。
+顶层规则编译器已接入阶段 1 的中断动作、状态码和日志继承；由于其他阶段尚未实现，
+阶段 2–5 默认值会被执行编译器明确拒绝。执行器尚不支持转换函数，故带继承转换的默认值也会明确拒绝，
+不会静默忽略。
 
 `inherit` 将规则级中断、日志和转换覆盖应用于默认策略；它不会编译任意规则动作。
 转换按源顺序处理；`t:none` 在其所在位置清除已累积转换。重复的 `phase`
