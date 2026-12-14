@@ -2,9 +2,28 @@
 """Replay unchanged transformation inventory through the public byte API."""
 import json
 import subprocess
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+
+def upstream_json2bin(value):
+    """Match upstream unit_test.cc json2bin after JSON string decoding."""
+    def replace(match, width):
+        digits = re.match(r"[0-9a-fA-F]+", match.group(1))
+        if digits is None:
+            return match.group(0)
+        byte = int(digits.group(0)[:width], 16) & 0xff
+        return chr(byte if byte < 0x80 else 0xdc00 + byte)
+    value = re.sub(r"\\x([a-z0-9A-Z]{2})", lambda m: replace(m, 2), value)
+    return re.sub(r"\\u([a-z0-9A-Z]{4})", lambda m: replace(m, 4), value)
+
+def has_indeterminate(value):
+    return any(re.match(r"[0-9a-fA-F]+", m.group(1)) is None
+               for m in re.finditer(r"\\[xu]([a-z0-9A-Z]{2}|[a-z0-9A-Z]{4})", value))
+
+def byte_string(value):
+    return upstream_json2bin(value).encode("utf-8", "surrogateescape")
 INVENTORY = ROOT / "verification/unit-inventory/cases.jsonl"
 SUPPORTED = {"lowercase", "trim", "removeWhitespace", "removeNulls", "urlDecode", "urlDecodeUni", "hexEncode", "sha1", "htmlEntityDecode", "jsDecode"}
 
@@ -20,8 +39,10 @@ def main():
             error = "unsupported_transformation"
         elif not isinstance(value, str):
             error = "invalid_fixture_input"
+        elif has_indeterminate(value):
+            error = "indeterminate_upstream_json2bin"
         else:
-            request = f"transform-{name}\t{value.encode('utf-8').hex()}\n".encode()
+            request = f"transform-{name}\t{byte_string(value).hex()}\n".encode()
             proc = subprocess.run(["cargo", "run", "--locked", "--quiet", "-p", "modsec-unit-replay"], cwd=ROOT, input=request, capture_output=True)
             raw = proc.stdout
             if proc.returncode or not raw.endswith(b"\n") or raw.count(b"\n") != 1:
@@ -32,7 +53,7 @@ def main():
                 except (ValueError, UnicodeDecodeError):
                     error = "adapter_output_error"
         expected = case.get("output")
-        expected_bytes = expected.encode("utf-8") if isinstance(expected, str) else None
+        expected_bytes = byte_string(expected) if isinstance(expected, str) and not has_indeterminate(expected) else None
         verdict = "not_asserted" if observation is None or expected_bytes is None else ("pass" if observation == expected_bytes else "fail")
         output.append({"id": f"transformations:{row['source']}#{row['ordinal']}", "source": row["source"], "ordinal": row["ordinal"], "case": case, "expected_output_hex": expected_bytes.hex() if expected_bytes is not None else None, "actual_output_hex": observation.hex() if observation is not None else None, "assertion": verdict, "adapter_error": error})
     path = ROOT / "verification/unit-replay/results/transformations.jsonl"
