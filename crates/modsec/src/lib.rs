@@ -277,14 +277,12 @@ impl<'s, 'r> Transaction<'s, 'r> {
         if !self.ruleset.enabled {
             return Outcome::Continue;
         }
-        let (outcome, message) = evaluate::request_headers(
+        let (outcome, messages) = evaluate::request_headers(
             self.ruleset.enabled,
             &self.ruleset.rules,
             self.request.method(),
         );
-        if let Some(message) = message {
-            self.messages.push(message);
-        }
+        self.messages.extend(messages);
         outcome
     }
 }

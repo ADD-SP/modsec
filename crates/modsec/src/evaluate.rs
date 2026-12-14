@@ -2,34 +2,38 @@
 
 use crate::{Outcome, Rule};
 
-/// Evaluate phase-one rules in source order; the first matching deny terminates.
+/// Evaluate phase-one rules in source order; each matching rule runs until deny.
 pub(super) fn request_headers(
     enabled: bool,
     rules: &[Rule],
     method: &[u8],
-) -> (Outcome, Option<crate::RuleMessage>) {
+) -> (Outcome, Vec<crate::RuleMessage>) {
     if !enabled {
-        return (Outcome::Continue, None);
+        return (Outcome::Continue, Vec::new());
     }
-    rules
-        .iter()
-        .find(|rule| rule.phase == 1 && method == rule.method.as_bytes())
-        .map_or((Outcome::Continue, None), |rule| {
-            let record = rule.log.then(|| crate::RuleMessage {
+    let mut messages = Vec::new();
+    for rule in rules {
+        if rule.phase != 1 || method != rule.method.as_bytes() {
+            continue;
+        }
+        if rule.log {
+            messages.push(crate::RuleMessage {
                 rule_id: rule.id,
                 message: rule.message.clone(),
                 logdata: rule.logdata.clone(),
             });
-            let out = if rule.disruptive {
+        }
+        if rule.disruptive {
+            return (
                 Outcome::Deny {
                     status: rule.status,
                     rule_id: rule.id,
-                }
-            } else {
-                Outcome::Continue
-            };
-            (out, record)
-        })
+                },
+                messages,
+            );
+        }
+    }
+    (Outcome::Continue, messages)
 }
 
 #[cfg(test)]
@@ -77,20 +81,20 @@ mod tests {
                     status: 402,
                     rule_id: 2
                 },
-                Some(crate::RuleMessage {
+                vec![crate::RuleMessage {
                     rule_id: 2,
                     message: None,
                     logdata: None
-                })
+                }]
             )
         );
         assert_eq!(
             request_headers(true, &rules, b"GET"),
-            (Outcome::Continue, None)
+            (Outcome::Continue, vec![])
         );
         assert_eq!(
             request_headers(false, &rules, b"POST"),
-            (Outcome::Continue, None)
+            (Outcome::Continue, vec![])
         );
     }
 }
