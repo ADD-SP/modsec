@@ -96,6 +96,9 @@ mod tests {
     #[test]
     fn malformed_quote_and_unknown_byte_are_errors() {
         assert!(lex("SecRule X \"unterminated").is_err());
-        assert_eq!(lex("SecRule §").unwrap().last().unwrap().token, Token::Other);
+        assert_eq!(
+            lex("SecRule §").unwrap().last().unwrap().token,
+            Token::Other
+        );
     }
 }
