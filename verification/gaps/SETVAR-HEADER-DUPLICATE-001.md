@@ -8,14 +8,16 @@
 
 ## Native public-API harness and observations
 
-The local probe is a temporary C++ harness using the unmodified installed
-ModSecurity 3.0.17 public ModSecurity, RulesSet::loadFromUri, and
-Transaction APIs (processConnection, processURI, addRequestHeader,
-processRequestHeaders, and intervention). It was compiled with
-g++ -std=c++17 /tmp/probe.cpp $(pkg-config --cflags --libs modsecurity).
-The harness loads each ruleset and uses a later SecRule intervention status as
-a selector for the setvar value; all addresses are documentation-range and all
-headers synthetic. No listener or live network is involved. Raw output:
+Native harness/reproduction: temporary C++ source `/tmp/probe.cpp`, compiled
+against the unmodified installed library with
+`g++ -std=c++17 /tmp/probe.cpp $(pkg-config --cflags --libs modsecurity) -o /tmp/probe`;
+verify the reference with `pkg-config --modversion modsecurity` (3.0.17).
+The harness uses public `ModSecurity`, `RulesSet::loadFromUri`, and `Transaction`
+APIs (`processConnection`, `processURI`, `addRequestHeader`,
+`processRequestHeaders`, `intervention`), loads each ruleset, and selects macro
+values only by a later SecRule intervention. Each case is a fresh transaction;
+headers are synthetic and addresses documentation-range. No listener or live
+network is involved. Raw outcomes:
 
     load=4
     missing rc=1 intervention=0 status=0 rules=
@@ -40,11 +42,14 @@ absence of those particular interventions. These probes do not establish
 general header-name case behavior, arbitrary duplicate handling, or whether
 missing/empty can be distinguished by another public observable.
 
-Probe source was temporary (/tmp/probe.cpp), not retained as a repository
-harness; reproduction requires the listed installed native version, public
-API setup, compile command, and rules above. The five input variants and raw
-outcomes are recorded here to preserve actual evidence and limits.
-pkg-config --modversion modsecurity reported 3.0.17.
+The five cases are: no header; `X-Color:` with empty value; `x-color: red`
+against a lowercase macro name; duplicate `X-Color: blue`, then
+`x-color: red`; and those duplicates reversed. Missing and empty each produced
+no intervention on this selector. This is not evidence their expanded values
+are equal or normalized. The native C++ harness was ephemeral and is not
+included in the repository; only the raw command/result record and cases are
+retained. These observations do not prove behavior for other header names,
+values, or forms.
 
 ## Earlier native reproduction
 
