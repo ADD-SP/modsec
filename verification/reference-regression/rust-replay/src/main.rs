@@ -1,0 +1,170 @@
+//! Local source-indexed replay adapter. Input is hex framed by the Python corpus
+//! driver; it is deliberately separate from the production engine.
+use modsec::{Engine, Header, Outcome, Request};
+use std::io::{self, BufRead};
+
+fn decode(s: &str) -> Result<Vec<u8>, &'static str> {
+    if !s.len().is_multiple_of(2) {
+        return Err("invalid_hex_length");
+    }
+    (0..s.len())
+        .step_by(2)
+        .map(|i| u8::from_str_radix(&s[i..i + 2], 16).map_err(|_| "invalid_hex"))
+        .collect()
+}
+fn read_bytes<'a>(it: &mut impl Iterator<Item = &'a str>) -> Result<Vec<u8>, &'static str> {
+    decode(it.next().ok_or("missing_frame_field")?)
+}
+#[derive(Debug)]
+enum ReplayError {
+    Frame(String),
+    Load(String),
+    Execution(String),
+}
+
+fn process(line: &str) -> String {
+    let result = (|| -> Result<String, ReplayError> {
+        let mut it = line.split('\t');
+        let rule_count: usize = it
+            .next()
+            .ok_or_else(|| ReplayError::Frame("missing_rule_count".to_owned()))?
+            .parse()
+            .map_err(|_| ReplayError::Frame("invalid_rule_count".to_owned()))?;
+        let mut rule_source = String::new();
+        for index in 0..rule_count {
+            let rule = String::from_utf8(
+                read_bytes(&mut it).map_err(|e| ReplayError::Frame(e.to_owned()))?,
+            )
+            .map_err(|_| ReplayError::Frame("rule_not_utf8".to_owned()))?;
+            if index != 0 {
+                rule_source.push('\n');
+            }
+            rule_source.push_str(&rule);
+        }
+        if rule_count != 0 {
+            rule_source.push('\n');
+        }
+        let rules = rule_source;
+        let method = read_bytes(&mut it).map_err(|e| ReplayError::Frame(e.to_owned()))?;
+        let uri = read_bytes(&mut it).map_err(|e| ReplayError::Frame(e.to_owned()))?;
+        let n: usize = it
+            .next()
+            .ok_or_else(|| ReplayError::Frame("missing_header_count".to_owned()))?
+            .parse()
+            .map_err(|_| ReplayError::Frame("invalid_header_count".to_owned()))?;
+        let mut names = Vec::new();
+        let mut values = Vec::new();
+        for _ in 0..n {
+            names.push(read_bytes(&mut it).map_err(|e| ReplayError::Frame(e.to_owned()))?);
+            values.push(read_bytes(&mut it).map_err(|e| ReplayError::Frame(e.to_owned()))?);
+        }
+        if it.next().is_some() {
+            return Err(ReplayError::Frame("trailing_frame_data".to_owned()));
+        }
+        let headers: Vec<Header<'_>> = names
+            .iter()
+            .zip(&values)
+            .map(|(name, value)| Header { name, value })
+            .collect();
+        let ruleset = Engine
+            .load(&rules)
+            .map_err(|e| ReplayError::Load(e.to_string()))?;
+        let request = Request::with_uri(&method, &uri).with_headers(&headers);
+        let mut tx = ruleset.transaction(request);
+        fn describe(outcome: Outcome) -> String {
+            match outcome {
+                Outcome::Continue => "continue".to_owned(),
+                // Keep an outcome atomic: commas are part of the deny payload,
+                // never delimiters between stage observations.
+                Outcome::Deny { status, rule_id } => {
+                    format!("deny(status={status};rule_id={rule_id})")
+                }
+                Outcome::RequestBodyRejected { status } => {
+                    format!("request_body_rejected(status={status})")
+                }
+            }
+        }
+        let mut stages = Vec::new();
+        for (name, result) in [
+            ("request_headers", tx.process_request_headers()),
+            ("request_body", tx.process_request_body()),
+            ("response_headers", tx.process_response_headers()),
+            ("response_body", tx.process_response_body()),
+            ("logging", tx.process_logging()),
+        ] {
+            match result {
+                Ok(outcome) => stages.push(format!("{name}={}", describe(outcome))),
+                Err(error) => return Err(ReplayError::Execution(format!("{name}:{error}"))),
+            }
+        }
+        let accepted = !stages.iter().any(|stage| stage.contains("=deny("));
+        Ok(format!("accepted={accepted};stages={}", stages.join("|")))
+    })();
+    match result {
+        Ok(s) => format!("observed\t{s}"),
+        Err(ReplayError::Frame(e)) => format!("frame_error\t{e}"),
+        Err(ReplayError::Load(e)) => format!("load_error\t{e}"),
+        Err(ReplayError::Execution(e)) => format!("execution_error\t{e}"),
+    }
+}
+
+/// Replay a line-oriented batch without sharing transaction state. Each input line
+/// is one independent case; output order and cardinality equal input order.
+fn main() {
+    for line in io::stdin().lock().lines() {
+        match line {
+            Ok(s) => println!("{}", process(&s)),
+            Err(_) => break,
+        }
+    }
+}
+#[cfg(test)]
+mod tests {
+    use super::process;
+    fn frame(r: &str, m: &str) -> String {
+        format!(
+            "1\t{}\t{}\t{}\t0",
+            r.as_bytes()
+                .iter()
+                .map(|b| format!("{b:02x}"))
+                .collect::<String>(),
+            m.as_bytes()
+                .iter()
+                .map(|b| format!("{b:02x}"))
+                .collect::<String>(),
+            "2f"
+        )
+    }
+    #[test]
+    fn positive_negative_and_reused_rule_identity() {
+        let rules = "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq POST\" \"id:1001,phase:1,deny,status:403\"\n";
+        assert!(
+            process(&frame(rules, "GET")).contains("accepted=true;stages=request_headers=continue")
+        );
+        let out = process(&frame(rules, "POST"));
+        assert!(
+            out.contains("accepted=false;stages=request_headers=deny(status=403;rule_id=1001)")
+        );
+        assert!(
+            process(&frame(rules, "GET")).contains("accepted=true;stages=request_headers=continue")
+        );
+    }
+    #[test]
+    fn malformed_and_bad_frame_are_errors() {
+        assert!(process("1\tzz\t47\t2f\t0").starts_with("frame_error\tinvalid_hex"));
+        assert!(
+            process("1\t53656352756c65456e67696e65204f6e\t47\t2f\t0").starts_with("observed\t")
+        );
+        assert!(process("1\t00\t47\t2f\t0").starts_with("load_error\t"));
+    }
+    #[test]
+    fn multiline_rules_and_separate_records_keep_framing() {
+        let rules = "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq POST\" \"id:1001,phase:1,deny,status:403\"";
+        let first = process(&frame(rules, "POST"));
+        let second = process(&frame(rules, "GET"));
+        assert!(
+            first.contains("accepted=false;stages=request_headers=deny(status=403;rule_id=1001)")
+        );
+        assert!(second.contains("accepted=true;stages=request_headers=continue"));
+    }
+}
