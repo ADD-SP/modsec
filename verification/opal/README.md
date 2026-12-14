@@ -76,3 +76,7 @@ For accepted cases, audit normalization marks an observation `disabled` only whe
 ## Audit comparison
 
 Malformed or unsupported audit observations (including byte_hex objects) are inconclusive, never equal, even when both sides have identical malformed bytes; strict disabled-audit proof does not bypass per-transaction normalized audit status. JSON audit sections must be objects, and flat records require a nonempty transaction_id. Tagged byte paths and unrelated differing paths are both reported. The diagnostic names affected transaction indexes and both raw adapter outcomes remain available.
+
+### Audit comparability CLI regression
+
+Run `cargo build --locked` in this directory, then `python3 tests/audit-comparability-cli.py target/debug/opal-diff`. This exercises the CLI end-to-end with two persistent local synthetic workers and four fixed input cases; it needs no external engine or downloads.
