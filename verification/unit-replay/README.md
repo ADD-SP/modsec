@@ -75,9 +75,10 @@ The unsupported inventory was inspected before extending support. `ipMatch` was
 the largest unsupported public-API family (3,623 rows). The adapter now sends
 those official string inputs and parameters through `IpMatch::parse` and
 `IpMatch::evaluate`; non-string inputs remain separately classified, and parse
-failures are retained as `invalid_ipmatch_parameter`. This adds 3,623 API
-observations, taking support from 152 to 3,775 rows; 3,622 observations agree
-with fixture assertions and one malformed parameter is an adapter error. Total
-unsupported falls to 180. This reports fixture comparisons only, not reference
+failures are retained as `invalid_ipmatch_parameter`. This adds 3,623 supported
+IP-match rows: 3,622 yielded boolean observations and one malformed parameter
+is an adapter error. Overall support rises from 152 to 3,775 rows, with 3,771
+boolean observations, 3,766 fixture assertion matches and five mismatches; 180
+rows remain unsupported. This reports fixture comparisons only, not reference
 engine parity. Known-answer IPv4/IPv6 positive and negative cases and malformed
 parameter handling are asserted in the adapter tests.
