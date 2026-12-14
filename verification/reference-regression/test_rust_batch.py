@@ -171,3 +171,39 @@ class AssertionDispositionTests(unittest.TestCase):
             self.assertIsNone(entry["mapping"])
             self.assertIn("original JSON record", entry["provenance"]["source"])
             self.assertIn("no verified", entry["reason"])
+
+    def test_main_invalidates_streamed_rows_when_child_exits_late(self):
+        import contextlib, io, json, tempfile
+        from unittest.mock import patch
+
+        class Child:
+            def __init__(self, *args, **kwargs):
+                self.stdin = io.StringIO()
+                self.stdout = io.StringIO()
+                self.stderr = io.StringIO()
+                self.returncode = 0
+            def kill(self):
+                pass
+
+        with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory) / "cases.json"
+            source.write_text(json.dumps([{
+                "rules": ["SecRuleEngine On"],
+                "request": {"method": "GET", "uri": "/", "headers": {}},
+                "expected": {"http_code": 200},
+            }]))
+            output = io.StringIO()
+            with patch("sys.argv", ["run_rust_batch.py", directory]), \
+                 patch.object(MODULE.subprocess, "run", return_value=type("Build", (), {"returncode": 0, "stderr": ""})()), \
+                 patch.object(MODULE.subprocess, "Popen", side_effect=Child), \
+                 patch.object(MODULE, "read_child_line", return_value="observed\taccepted=true;stages=request_headers=continue\n"), \
+                 patch.object(MODULE, "finish_child", return_value={"kind": "abnormal_exit", "returncode": 23}), \
+                 contextlib.redirect_stdout(output):
+                self.assertEqual(MODULE.main(), 0)
+            rows = [json.loads(line) for line in output.getvalue().splitlines()]
+        case = next(row for row in rows if row.get("source", "").endswith("cases.json:0"))
+        summary = next(row["summary"] for row in rows if "summary" in row)
+        self.assertEqual(case["disposition"], "adapter_error")
+        self.assertEqual(case["actual"], {"kind": "not_available", "diagnostic": "child_lifecycle_failure"})
+        self.assertEqual(case["assertions"], "not_evaluated")
+        self.assertEqual(summary, {"cases": 1, "replayed": 0, "unsupported": 0, "errors": 2})
