@@ -53,3 +53,15 @@ fn rules_without_multi_match_keep_final_transform_only_semantics() {
         }
     );
 }
+
+#[test]
+fn multi_match_rejects_conditions_outside_request_variable_evaluation() {
+    for rule in [
+        "SecRule TX:hit \"@streq fruit\" \"id:5,phase:1,pass,multiMatch,t:lowercase\"\n",
+        "SecRule IP:address \"@streq fruit\" \"id:6,phase:1,pass,multiMatch,t:lowercase\"\n",
+    ] {
+        let source = format!("SecRuleEngine On\n{rule}");
+        let error = Engine.load(&source).expect_err("unsupported multiMatch must fail loading");
+        assert!(error.to_string().contains("multiMatch is supported only"));
+    }
+}
