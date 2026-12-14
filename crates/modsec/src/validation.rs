@@ -1,0 +1,225 @@
+//! Byte-oriented validation operators from ModSecurity v3.0.17.
+//!
+//! These operators report whether input is invalid, as their SecLang matching
+//! result does. Their parameters are compiled once by [`ByteRange::parse`].
+
+use std::{error::Error, fmt};
+
+/// Invalid byte-range parameter, retaining its byte offset and reason.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ByteRangeError {
+    /// Zero-based offset in the parameter at which the invalid item starts.
+    pub offset: usize,
+    /// Kind of malformed range.
+    pub kind: ByteRangeErrorKind,
+}
+
+/// Why a byte-range parameter could not be compiled.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum ByteRangeErrorKind {
+    /// An item or endpoint was not an integer.
+    InvalidInteger,
+    /// An endpoint was outside the inclusive byte range 0 through 255.
+    OutOfRange,
+    /// The start endpoint is greater than the end endpoint.
+    DescendingRange,
+    /// An item was empty.
+    EmptyItem,
+}
+
+impl fmt::Display for ByteRangeError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(
+            f,
+            "invalid byte range at byte {}: {:?}",
+            self.offset, self.kind
+        )
+    }
+}
+impl Error for ByteRangeError {}
+
+/// Compiled 256-bit membership table for `@validateByteRange`.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ByteRange {
+    allowed: [u64; 4],
+}
+
+impl ByteRange {
+    /// Compile comma-separated byte values and inclusive ranges (for example
+    /// `32,34,42-59,65-90`). Values follow decimal `stoi` prefix parsing.
+    pub fn parse(parameter: &[u8]) -> Result<Self, ByteRangeError> {
+        let mut allowed = [0; 4];
+        let mut offset = 0;
+        for item in parameter.split(|b| *b == b',') {
+            if item.is_empty() {
+                return Err(ByteRangeError {
+                    offset,
+                    kind: ByteRangeErrorKind::EmptyItem,
+                });
+            }
+            let hyphen = item.iter().position(|b| *b == b'-');
+            let (start, end) = if let Some(pos) = hyphen {
+                (
+                    parse_endpoint(&item[..pos], offset)?,
+                    parse_endpoint(&item[pos + 1..], offset + pos + 1)?,
+                )
+            } else {
+                let value = parse_endpoint(item, offset)?;
+                (value, value)
+            };
+            if start > end {
+                return Err(ByteRangeError {
+                    offset,
+                    kind: ByteRangeErrorKind::DescendingRange,
+                });
+            }
+            for value in start..=end {
+                allowed[value as usize / 64] |= 1u64 << (value % 64);
+            }
+            offset += item.len() + 1;
+        }
+        Ok(Self { allowed })
+    }
+
+    /// Return true when any input byte falls outside the allowed set.
+    /// Empty input is valid, matching the v3.0.17 operator.
+    pub fn matches(&self, input: &[u8]) -> bool {
+        input
+            .iter()
+            .any(|b| self.allowed[*b as usize / 64] & (1u64 << (*b % 64)) == 0)
+    }
+}
+
+fn parse_endpoint(bytes: &[u8], offset: usize) -> Result<i32, ByteRangeError> {
+    let s = std::str::from_utf8(bytes).map_err(|_| ByteRangeError {
+        offset,
+        kind: ByteRangeErrorKind::InvalidInteger,
+    })?;
+    let s = s.trim_start_matches(char::is_whitespace);
+    let end = s
+        .find(|c: char| !c.is_ascii_digit() && c != '+' && c != '-')
+        .unwrap_or(s.len());
+    let prefix = &s[..end];
+    let digits = prefix.strip_prefix(['+', '-']).unwrap_or(prefix);
+    let value = if digits.is_empty() {
+        None
+    } else {
+        prefix.parse::<i32>().ok()
+    };
+    let value = value.ok_or(ByteRangeError {
+        offset,
+        kind: ByteRangeErrorKind::InvalidInteger,
+    })?;
+    if !(0..=255).contains(&value) {
+        return Err(ByteRangeError {
+            offset,
+            kind: ByteRangeErrorKind::OutOfRange,
+        });
+    }
+    Ok(value)
+}
+
+/// Check percent escapes; returns true when the input contains an invalid `%` escape.
+/// Empty input is valid (the v3.0.17 operator does not match it).
+pub fn invalid_url_encoding(input: &[u8]) -> bool {
+    if input.is_empty() {
+        return false;
+    }
+    let mut i = 0;
+    while i < input.len() {
+        if input[i] == b'%' {
+            if i + 2 >= input.len()
+                || !input[i + 1].is_ascii_hexdigit()
+                || !input[i + 2].is_ascii_hexdigit()
+            {
+                return true;
+            }
+            i += 3;
+        } else {
+            i += 1;
+        }
+    }
+    false
+}
+
+/// Validate UTF-8 bytes using the v3.0.17 constraints, returning true on invalid input.
+/// The empty byte sequence is valid.
+pub fn invalid_utf8_encoding(input: &[u8]) -> bool {
+    let mut i = 0;
+    while i < input.len() {
+        let c = input[i];
+        let n = if c < 0x80 {
+            1
+        } else if (0xc0..=0xdf).contains(&c) {
+            2
+        } else if (0xe0..=0xef).contains(&c) {
+            3
+        } else if (0xf0..=0xf4).contains(&c) {
+            4
+        } else {
+            return true;
+        };
+        if i + n > input.len() {
+            return true;
+        }
+        let mut cp = (c & (0x7f >> n)) as u32;
+        for b in &input[i + 1..i + n] {
+            if b & 0xc0 != 0x80 {
+                return true;
+            }
+            cp = (cp << 6) | (b & 0x3f) as u32;
+        }
+        if (n == 2 && cp < 0x80)
+            || (n == 3 && cp < 0x800)
+            || (n == 4 && cp < 0x10000)
+            || (0xd800..=0xdfff).contains(&cp)
+            || cp > 0x10ffff
+        {
+            return true;
+        }
+        i += n;
+    }
+    false
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn byte_ranges_cover_endpoints_and_reject_bad_parameters() {
+        let r = ByteRange::parse(b"32,34,42-59,65-90,127-255").unwrap();
+        assert!(!r.matches(b" A\xff"));
+        assert!(r.matches(b"\x1f"));
+        assert!(!r.matches(b""));
+        assert_eq!(
+            ByteRange::parse(b"256").unwrap_err().kind,
+            ByteRangeErrorKind::OutOfRange
+        );
+        assert_eq!(
+            ByteRange::parse(b"4-3").unwrap_err().kind,
+            ByteRangeErrorKind::DescendingRange
+        );
+        assert!(ByteRange::parse(b"x").is_err());
+    }
+    #[test]
+    fn url_encoding_checks_empty_valid_and_malformed() {
+        assert!(!invalid_url_encoding(b""));
+        assert!(!invalid_url_encoding(b"a%2f%FF"));
+        assert!(invalid_url_encoding(b"%G0"));
+        assert!(invalid_url_encoding(b"tail%"));
+    }
+    #[test]
+    fn utf8_encoding_checks_boundaries_and_invalid_sequences() {
+        assert!(!invalid_utf8_encoding(b""));
+        assert!(!invalid_utf8_encoding("é😀".as_bytes()));
+        for bad in [
+            &[0x80][..],
+            &[0xc0, 0x80],
+            &[0xe2, 0x82],
+            &[0xed, 0xa0, 0x80],
+            &[0xf4, 0x90, 0x80, 0x80],
+        ] {
+            assert!(invalid_utf8_encoding(bad));
+        }
+    }
+}
