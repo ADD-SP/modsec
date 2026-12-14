@@ -915,6 +915,18 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 state::StateError::PreviousExecutionFailed,
             ));
         }
+        let body = self.request.response_body().unwrap_or_default();
+        let exceeds =
+            self.ruleset.response_body_limit > 0 && body.len() > self.ruleset.response_body_limit;
+        // Native SecResponseBodyLimitAction Reject rejects oversized responses independently
+        // of whether phase-four inspection is enabled or the MIME type is selected.
+        if exceeds
+            && self.ruleset.response_body_limit_action == request_body::BodyLimitAction::Reject
+            && self.ruleset.mode == RuleEngineMode::On
+        {
+            self.response_body_processed = true;
+            return Ok(Outcome::ResponseBodyRejected { status: 403 });
+        }
         if !self.ruleset.response_body_access || self.ruleset.response_body_mime_types_cleared {
             return Ok(Outcome::Continue);
         }
@@ -942,16 +954,6 @@ impl<'s, 'r> Transaction<'s, 'r> {
             if !allowed {
                 return Ok(Outcome::Continue);
             }
-        }
-        let body = self.request.response_body().unwrap_or_default();
-        let exceeds =
-            self.ruleset.response_body_limit > 0 && body.len() > self.ruleset.response_body_limit;
-        if exceeds
-            && self.ruleset.response_body_limit_action == request_body::BodyLimitAction::Reject
-            && self.ruleset.mode == RuleEngineMode::On
-        {
-            self.response_body_processed = true;
-            return Ok(Outcome::ResponseBodyRejected { status: 403 });
         }
         let request = if exceeds
             && self.ruleset.response_body_limit_action

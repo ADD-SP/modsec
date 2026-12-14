@@ -77,7 +77,34 @@ fn reject_boundary_and_media_gating() {
             }])
             .with_response_body(b"abcd"),
     );
-    assert_eq!(other.process_response_body().unwrap(), Outcome::Continue);
+    assert_eq!(
+        other.process_response_body().unwrap(),
+        Outcome::ResponseBodyRejected { status: 403 }
+    );
+}
+
+#[test]
+fn reject_is_independent_of_inspection_access_and_mime_filter() {
+    for config in [
+        "SecResponseBodyAccess Off\n",
+        "SecResponseBodyAccess On\nSecResponseBodyMimeType application/json\n",
+    ] {
+        let rules = Engine
+            .load(&format!("SecRuleEngine On\n{config}SecResponseBodyLimit 3\nSecResponseBodyLimitAction Reject\n"))
+            .unwrap();
+        let mut tx = rules.transaction(
+            Request::new("GET")
+                .with_response_headers(&[modsec::Header {
+                    name: b"Content-Type",
+                    value: b"text/plain",
+                }])
+                .with_response_body(b"abcd"),
+        );
+        assert_eq!(
+            tx.process_response_body().unwrap(),
+            Outcome::ResponseBodyRejected { status: 403 }
+        );
+    }
 }
 
 #[test]
