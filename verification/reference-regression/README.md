@@ -134,6 +134,7 @@ The upstream v3.0.17 JSON regression runner is `test/regression/regression.cc` a
 
 Rust observations include ordered public-API results for request headers, request body, response headers, response body, and logging. Each fixture expectation is retained with an individual disposition. Only `expected.http_code` compared with the status of an observed deny is evaluated; all other assertions remain unevaluated because the adapter has no verified mapping for them. Frame errors, load rejections, and stage execution errors have distinct typed protocol tags; they are not all reported as Rust rule rejection. Unsupported request/rules shapes are `unsupported_input`. Response inputs, connection metadata, enabled/version/resource gates, and upstream `SecDebugLogLevel 9` application remain unavailable; request bodies are consumed as combined bytes. On the unchanged local 780-record inventory, 166 rows produced phase observations, 581 load rejections, and 33 stage execution errors (`replayed: 747`, `unsupported: 0`). The errors are retained as `adapter_error`, not successful replays. Among 774 supplied request-body arrays, 329 combine to nonempty bytes and 214 have multiple chunks; 445 combine to empty bytes. These are input counts, not compatibility claims. Actual outcome and per-assertion disposition are distinct. This is replay coverage, not semantic assertion coverage. The JSONL evidence is retained separately; reproduce with the command above.
 
+
 ### Rust replay fidelity boundary
 
 The v3.0.17 JSON runner is in `test/regression/regression.cc` and

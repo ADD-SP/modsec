@@ -655,8 +655,21 @@ pub(super) fn compile(
                     .and_then(|a| a.argument)
                     .and_then(|v| v.trim_matches(['\'', '"']).parse::<usize>().ok())
                     .filter(|p| (1..=5).contains(p));
-                let inherited_default = requested_phase
-                    .and_then(|phase| phase_defaults[phase - 1].as_ref())
+                // Resolve the same effective phase used below before selecting
+                // phase-scoped defaults. An omitted rule phase follows the most
+                // recently declared default phase (not always phase 1).
+                let effective_phase = requested_phase
+                    .map(|phase| phase as u8)
+                    .or_else(|| parent.map(|(_, parent_phase)| parent_phase))
+                    .or_else(|| {
+                        phase_defaults
+                            .iter()
+                            .rev()
+                            .position(Option::is_some)
+                            .map(|offset| (5 - offset) as u8)
+                    });
+                let inherited_default = effective_phase
+                    .and_then(|phase| phase_defaults[phase as usize - 1].as_ref())
                     .or_else(|| phase_defaults[0].as_ref());
                 let inherited = inherited_default
                     .map(|d| {
@@ -905,6 +918,9 @@ pub(super) fn compile(
                                 "normalizePathWin" => crate::Transformation::NormalizePathWin,
                                 "normalisePathWin" => crate::Transformation::NormalizePathWin,
                                 "base64Decode" => crate::Transformation::Base64Decode,
+                                "base64Encode" => crate::Transformation::Base64Encode,
+                                "hexDecode" => crate::Transformation::HexDecode,
+                                "urlEncode" => crate::Transformation::UrlEncode,
                                 "length" => crate::Transformation::Length,
                                 "compressWhitespace" => crate::Transformation::CompressWhitespace,
                                 "cmdLine" => crate::Transformation::CmdLine,
@@ -1046,7 +1062,14 @@ pub(super) fn compile(
                 };
                 let phase = phase
                     .or_else(|| parent.map(|(_, parent_phase)| parent_phase))
-                    .or_else(|| phase_defaults[0].as_ref().map(|d| d.phase as u8))
+                    .or_else(|| {
+                        phase_defaults
+                            .iter()
+                            .rev()
+                            .flatten()
+                            .next()
+                            .map(|d| d.phase as u8)
+                    })
                     .or_else(|| actionless.then_some(1))
                     .ok_or_else(|| LoadError::new(line, "missing phase"))?;
                 // SecDefaultAction's disruptive action is consumed by an
@@ -1075,6 +1098,7 @@ pub(super) fn compile(
                     || (parent.is_none()
                         && !effective_deny
                         && !effective_pass
+                        && !block
                         && compiled_actions.is_empty()
                         && inherited.is_none()
                         && skip.is_none()
@@ -1195,6 +1219,9 @@ pub(super) fn compile(
                                 | MethodOperator::Phrase(_)
                                 | MethodOperator::Regex { .. }
                                 | MethodOperator::Custom(_)
+                                | MethodOperator::ValidateByteRange(_)
+                                | MethodOperator::ValidateUrlEncoding
+                                | MethodOperator::ValidateUtf8Encoding
                         ) {
                             return Err(LoadError::new(
                                 line,
@@ -1240,6 +1267,7 @@ pub(super) fn compile(
                             || matches!(
                                 family.as_str(),
                                 "MATCHED_VAR"
+                                    | "MATCHED_VARS"
                                     | "REQUEST_METHOD"
                                     | "REQUEST_PROTOCOL"
                                     | "REQUEST_LINE"

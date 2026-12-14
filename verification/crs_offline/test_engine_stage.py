@@ -34,6 +34,18 @@ class EngineStageTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "malformed header pair"):
                 encode(b"", fixture, "x")
 
+    def test_response_status_round_trips_numeric_status_and_response_fields(self):
+        with tempfile.TemporaryDirectory() as directory:
+            fixture = Path(directory) / "fixture.yaml"
+            fixture.write_text('''tests:\n- test_id: x\n  stages:\n  - input: {method: GET, response_status: 200, response_headers: [[X, ok]], response_body: fine}\n''')
+            wire, unsupported = encode(b"", fixture, "x")
+            from adapter import parse_fixture
+            stage = parse_fixture(fixture.read_bytes())[0].stages[0]
+        self.assertEqual(stage.input["response_status"], 200)
+        self.assertEqual(wire.decode().splitlines()[-3:], [
+            "RESPONSE_STATUS\t0\t200", "RESPONSE_HEADER\t0\t58\t6f6b", "RESPONSE_BODY\t0\t66696e65"])
+        self.assertEqual(unsupported, [])
+
 
 if __name__ == "__main__":
     unittest.main()

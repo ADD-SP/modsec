@@ -210,3 +210,5 @@ Apache-2.0、MIT、Unicode-3.0，拒绝重复版本及通配符依赖，并仅�
 支持仅作用于文件名的 `*` 和 `?`，匹配项按路径字典序展开；无匹配时返回错误。
 不支持字符类、大括号展开、目录组件中的通配符、递归 glob 或 shell 命令/替换；
 不会执行 shell 命令。
+
+See [engine configuration and custom operators](docs/engine-configuration.md) (also available in [简体中文](docs/engine-configuration.md#引擎配置与自定义操作符)) for configured loading and extension limits.
