@@ -351,8 +351,15 @@ impl RuleSet {
                         .unwrap_or_default()
                         .trim_ascii()
                 })
-                .filter(|v| v.eq_ignore_ascii_case(b"application/x-www-form-urlencoded"))
-                .map(|_| "URLENCODED".to_owned())
+                .map(|value| {
+                    if value.eq_ignore_ascii_case(b"application/x-www-form-urlencoded") {
+                        "URLENCODED".to_owned()
+                    } else if value.eq_ignore_ascii_case(b"text/plain") {
+                        String::new()
+                    } else {
+                        "UNSUPPORTED".to_owned()
+                    }
+                })
                 .unwrap_or_default(),
             request_body_arguments: None,
             collections: self.collections.clone(),
@@ -844,7 +851,11 @@ impl<'s, 'r> Transaction<'s, 'r> {
         let decision = self
             .ruleset
             .request_body_policy
-            .inspect(self.request.request_body().unwrap_or_default());
+            .inspect_with_no_files_limit(
+                self.request.request_body().unwrap_or_default(),
+                self.request_body_processor.is_empty()
+                    || self.request_body_processor == "URLENCODED",
+            );
         self.request_body_decision = Some(decision);
         if decision.rejected() {
             self.body_processed = true;

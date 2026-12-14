@@ -85,12 +85,23 @@ impl<'a> BodyDecision<'a> {
 impl BodyPolicy {
     /// Evaluate a complete plain body without taking ownership or copying.
     pub fn inspect<'a>(&self, body: &'a [u8]) -> BodyDecision<'a> {
+        self.inspect_with_no_files_limit(body, true)
+    }
+
+    /// Evaluate a body, optionally applying the non-file cap when the caller has
+    /// identified a supported non-file processor. The ordinary body limit always applies.
+    pub fn inspect_with_no_files_limit<'a>(
+        &self,
+        body: &'a [u8],
+        apply_no_files_limit: bool,
+    ) -> BodyDecision<'a> {
         // ModSecurity enforces the configured byte limit even when body
         // inspection is disabled. Access controls visibility to rules, not
         // whether an oversized request is rejected.
         let engine_enabled = self.engine != EngineMode::Off;
         let enabled = self.access == BodyAccess::On && engine_enabled;
-        let effective_limit = match (self.limit, self.no_files_limit) {
+        let no_files_limit = if apply_no_files_limit { self.no_files_limit } else { 0 };
+        let effective_limit = match (self.limit, no_files_limit) {
             (0, n) => n,
             (n, 0) => n,
             (n, m) => n.min(m),
