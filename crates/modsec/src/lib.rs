@@ -751,7 +751,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
         // only for this evaluation, while unchanged components stay borrowed.
         // Explicit host-provided source/legacy arguments take precedence.
         let parsed_query =
-            if self.request.query_arguments().is_none() && self.request.arguments().is_empty() {
+            if self.request.query_arguments().is_none() && !self.request.has_legacy_arguments() {
                 parse_query(
                     self.request.uri(),
                     FormLimits {

@@ -13,6 +13,7 @@ pub struct Request<'a> {
     request_line: Option<&'a [u8]>,
     headers: &'a [Header<'a>],
     arguments: &'a [Argument<'a>],
+    legacy_arguments_supplied: bool,
     query_arguments: Option<&'a [Argument<'a>]>,
     form_arguments: Option<&'a [Argument<'a>]>,
     request_body: Option<&'a [u8]>,
@@ -36,6 +37,7 @@ impl<'a> Request<'a> {
             request_line: None,
             headers: &[],
             arguments: &[],
+            legacy_arguments_supplied: false,
             query_arguments: None,
             form_arguments: None,
             request_body: None,
@@ -78,6 +80,7 @@ impl<'a> Request<'a> {
     /// Attach ordered parsed arguments, preserving duplicates and raw bytes.
     pub fn with_arguments(mut self, arguments: &'a [Argument<'a>]) -> Self {
         self.arguments = arguments;
+        self.legacy_arguments_supplied = true;
         self.query_arguments = None;
         self.form_arguments = None;
         self
@@ -92,6 +95,7 @@ impl<'a> Request<'a> {
     ) -> Self {
         self.query_arguments = query;
         self.form_arguments = form;
+        self.legacy_arguments_supplied = false;
         self.arguments = match (query, form) {
             // A single borrowed slice cannot represent two independent sources. Do not
             // silently expose only one source through the legacy flat accessor.
@@ -230,6 +234,10 @@ impl<'a> Request<'a> {
     /// use [`Request::argument_view`] to access every source without copying.
     pub fn arguments(&self) -> &'a [Argument<'a>] {
         self.arguments
+    }
+
+    pub(crate) fn has_legacy_arguments(&self) -> bool {
+        self.legacy_arguments_supplied
     }
 
     /// Request body bytes, or `None` when not supplied.

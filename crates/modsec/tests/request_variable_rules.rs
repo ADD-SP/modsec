@@ -310,6 +310,16 @@ fn uri_query_and_cookie_selectors_execute_via_engine() {
             rule_id: 7
         }
     );
+    let explicit_empty: [modsec::Argument<'_>; 0] = [];
+    let host_override =
+        Request::with_uri(b"GET", b"/fruit?label=pear").with_arguments(&explicit_empty);
+    assert_eq!(
+        run(
+            r#"SecRule ARGS_GET:label "@streq pear" "id:8,phase:1,deny""#,
+            host_override
+        ),
+        Outcome::Continue
+    );
     let cookie = Request::new("GET").with_headers(&headers);
     assert_eq!(
         run(
