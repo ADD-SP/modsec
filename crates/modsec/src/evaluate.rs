@@ -55,7 +55,7 @@ pub(super) fn request_headers(
                 parameter,
                 negated,
             } => {
-// SecRule operator operands for request variables may contain
+                // SecRule operator operands for request variables may contain
                 // transaction macros just like TX-target operands. Expand at
                 // evaluation time so preceding rules' setvar actions are visible.
                 let expanded_parameter = if matches!(operator, MethodOperator::String(_)) {
