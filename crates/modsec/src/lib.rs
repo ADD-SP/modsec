@@ -249,7 +249,13 @@ enum RuleAction {
     RemoveByTag {
         tag: String,
     },
+    /// Exclude later rules by identifier, inclusive ranges supported.
+    RemoveById {
+        ids: Vec<u32>,
+        ranges: Vec<(u32, u32)>,
+    },
 }
+pub(crate) type RuleIdRemoval = (Vec<u32>, Vec<(u32, u32)>);
 
 /// One immutable executable rule, retaining metadata and ordered semantics.
 #[derive(Debug, Clone)]
@@ -314,6 +320,7 @@ impl RuleSet {
             state: state::TransactionState::default(),
             messages: Vec::new(),
             removed_rule_tags: Vec::new(),
+            removed_rule_ids: Vec::new(),
             collections: self.collections.clone(),
         }
     }
@@ -496,6 +503,7 @@ pub struct Transaction<'s, 'r> {
     messages: Vec<RuleMessage>,
     /// Transaction-local dynamic rule exclusions, in action order.
     removed_rule_tags: Vec<String>,
+    removed_rule_ids: Vec<RuleIdRemoval>,
     collections: collections::CollectionStore,
 }
 /// A rule-associated message recorded by one transaction.
@@ -639,6 +647,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             &self.request,
             &mut self.state,
             &mut self.removed_rule_tags,
+            &mut self.removed_rule_ids,
             &mut self.ip_collection_key,
             &self.collections,
         );
