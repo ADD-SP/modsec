@@ -27,3 +27,7 @@ verification/reference-regression/rust-replay/Cargo.toml` 运行现有控制用�
 本增量仅为传输和 API 冒烟工具，不是完整 CRS 回放。它尚未声称支持夹具
 中的规则/配置或断言。原回归清单仍由 `run_batch.py` 单独处理；不得把不支持
 或不可用的输入视为通过。
+
+### Rust 公共 Engine 批量回放
+
+运行 `python3 verification/reference-regression/run_rust_batch.py /opt/modsecurity-3.0.17/test/test-cases/regression`，通过独立 Rust 适配器回放未修改的本地 JSON 回归记录。每条结果保留源路径/索引及原始记录。Rust 加载拒绝与 phase-1 观测分别报告，均不等同于与原生实现断言兼容。请求/响应正文和 fixture 预期保留在 `original` 中，但该 phase-1 适配器尚未消费这些字段。本工具不宣称完整 fixture 语义覆盖。

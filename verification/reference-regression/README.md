@@ -116,3 +116,15 @@ This increment is a transport/API smoke harness, not a complete CRS replay.
 It does not claim support for fixture-supplied rules/configuration or fixture
 assertions. The original regression inventory remains separately handled by
 `run_batch.py`; do not treat unsupported/unavailable input as a pass.
+
+### Rust public-Engine batch replay
+
+`python3 verification/reference-regression/run_rust_batch.py /opt/modsecurity-3.0.17/test/test-cases/regression`
+replays the unchanged local JSON regression records through the separate Rust
+adapter. Every output line retains its source path/index and original record.
+The adapter reports Rust load rejection distinctly from observed phase-1 output;
+neither is treated as a native-compatible assertion. Request-body/response data
+and fixture expectations are preserved in `original` but are not yet consumed
+by this phase-1 adapter. Run the command without piping/truncating output when
+retaining the inventory. This report does not claim full fixture semantic
+coverage.
