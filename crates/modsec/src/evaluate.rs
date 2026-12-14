@@ -213,6 +213,9 @@ pub(super) fn request_headers(
                                         crate::validation::invalid_utf8_encoding(candidate)
                                     }
                                     MethodOperator::IpMatch(matcher) => matcher.evaluate(candidate),
+                                    MethodOperator::Custom(operator) => operator
+                                        .evaluate(candidate, operator_parameter)
+                                        .map_err(crate::TransactionError::Operator)?,
                                     MethodOperator::Regex { regex, .. } => {
                                         let found = regex.captures(candidate)?;
                                         let yes = found.is_some();
