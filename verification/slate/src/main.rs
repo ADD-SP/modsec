@@ -393,10 +393,18 @@ fn comparable_view(value: &Value) -> Value {
                         Some(value) => value.clone(),
                         None => Value::Null,
                     };
-                    json!({
+                    let mut projected = json!({
                         "rule": rule,
                         "message": semantic_log_message(log.get("message"))
-                    })
+                    });
+                    // Preserve callback metadata when observed, associated with
+                    // its rule/message rather than free-standing text.
+                    for key in ["phase", "disruptive"] {
+                        if let Some(value) = log.get(key) {
+                            projected[key] = value.clone();
+                        }
+                    }
+                    projected
                 })
                 .collect();
             let raw_intervention = tx.get("intervention").cloned().unwrap_or(Value::Null);
@@ -408,12 +416,20 @@ fn comparable_view(value: &Value) -> Value {
                 // The C API reports redirects as a disruptive intervention
                 // with a URL; the candidate uses a typed `redirect` variant.
                 // Do not collapse this host-visible effect into a deny.
-                json!({"kind":"redirect","url":raw_intervention.get("url"),
-                    "status":raw_intervention.get("status").or_else(|| tx.get("status"))})
+                let mut projected = json!({"kind":"redirect","url":raw_intervention.get("url"),
+                    "status":raw_intervention.get("status").or_else(|| tx.get("status"))});
+                for key in ["disruptive", "pause"] {
+                    if let Some(value) = raw_intervention.get(key) { projected[key] = value.clone(); }
+                }
+                projected
             } else if raw_intervention.get("type").and_then(Value::as_str) == Some("deny")
                 || raw_intervention.get("disruptive").and_then(Value::as_bool) == Some(true)
             {
-                json!({"kind":"deny", "status":raw_intervention.get("status")})
+                let mut projected = json!({"kind":"deny", "status":raw_intervention.get("status")});
+                for key in ["disruptive", "pause", "url"] {
+                    if let Some(value) = raw_intervention.get(key) { projected[key] = value.clone(); }
+                }
+                projected
             } else {
                 raw_intervention
             };
@@ -1527,6 +1543,39 @@ mod tests {
         disabled_with_payload["transactions"][0]["audit"] =
             json!({"transaction":{"is_interrupted":true}});
         assert!(!differs(&disabled, &disabled_with_payload));
+    }
+
+    #[test]
+    fn intervention_signature_preserves_disruptive_status_pause_and_byte_url() {
+        let base = json!({"load":"accept","reason":"","transactions":[{
+            "logs":[],"phases":[],"intervention":{"type":"redirect","status":302,
+                "disruptive":true,"pause":false,"url":[47,120]}
+        }]});
+        for (field, changed) in [
+            ("disruptive", json!(false)), ("status", json!(307)),
+            ("pause", json!(true)), ("url", json!([47,121])),
+        ] {
+            let mut other = base.clone();
+            other["transactions"][0]["intervention"][field] = changed;
+            assert!(differs(&base, &other), "intervention {field} was erased");
+            assert!(discrepancy_signature(&base, &other).is_some());
+        }
+    }
+
+    #[test]
+    fn callback_audit_rule_association_and_metadata_are_semantic() {
+        let base = json!({"load":"accept","reason":"","transactions":[{
+            "logs":[{"rule_id":701,"message":"blocked","phase":1,"disruptive":true}],
+            "phases":[],"intervention":null
+        }]});
+        for (field, changed) in [
+            ("rule_id", json!(702)), ("message", json!("different")),
+            ("phase", json!(2)), ("disruptive", json!(false)),
+        ] {
+            let mut other = base.clone();
+            other["transactions"][0]["logs"][0][field] = changed;
+            assert!(differs(&base, &other), "callback/audit {field} was erased");
+        }
     }
 
     #[test]
