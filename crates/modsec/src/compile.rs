@@ -158,15 +158,10 @@ pub(super) fn compile(
                 targets,
                 line,
             } => {
-                let index = rules
-                    .iter()
-                    .position(|rule| rule.id == rule_id)
-                    .ok_or_else(|| {
-                        LoadError::new(
-                            line,
-                            format!("SecRuleUpdateTargetById references unknown rule id {rule_id}"),
-                        )
-                    })?;
+                // The v3.0.17 parser stores positive updates unconditionally;
+                // an unmatched ID is accepted and simply has no effect.
+                // Validate the target syntax regardless of whether it matches.
+                let index = rules.iter().position(|rule| rule.id == rule_id);
                 let parsed = crate::target_list::parse(&targets)
                     .map_err(|_| LoadError::new(line, "invalid target update list"))?;
                 let mut additions = Vec::new();
@@ -233,15 +228,17 @@ pub(super) fn compile(
                         |s| format!("{}:{s}", target.variable),
                     ));
                 }
-                match &mut rules[index].condition {
-                    RuleCondition::RequestVariables { selectors, .. } => {
-                        selectors.extend(additions)
-                    }
-                    _ => {
-                        return Err(LoadError::new(
-                            line,
-                            "target update requires a request-variable rule",
-                        ));
+                if let Some(index) = index {
+                    match &mut rules[index].condition {
+                        RuleCondition::RequestVariables { selectors, .. } => {
+                            selectors.extend(additions)
+                        }
+                        _ => {
+                            return Err(LoadError::new(
+                                line,
+                                "target update requires a request-variable rule",
+                            ));
+                        }
                     }
                 }
             }
