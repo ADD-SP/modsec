@@ -820,6 +820,21 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn persistent_state_fixture_observes_write_update_delete_without_per_tx_reset() {
+        let line = include_str!("../evidence/persistent-ip-counter-transitions.jsonl");
+        let case = decode_case(line).expect("persistent fixture follows v1 transport");
+        assert_eq!(case.transactions.len(), 4);
+        let rules = case.rules.as_str().expect("fixture rules are readable UTF-8");
+        assert!(rules.contains("setvar:ip.count=+1"));
+        assert!(rules.contains("setvar:ip.count=+2"));
+        assert!(rules.contains("setvar:!ip.count"));
+        assert!(!rules.contains("setvar:ip.count=0"));
+        assert!(rules.contains("SecRule IP:count \"@eq 3\""));
+        assert!(rules.contains("SecRule IP:count \"@eq 0\""));
+        assert_eq!(case.transactions[0]["client_ip"], case.transactions[3]["client_ip"]);
+    }
     #[test]
     fn meaningful_observations_are_compared() {
         assert!(differs(
