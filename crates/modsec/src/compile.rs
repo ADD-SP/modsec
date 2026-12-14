@@ -111,29 +111,7 @@ pub(super) fn compile(
                 actions,
                 line,
             } => {
-                let tx_count = variable
-                    .strip_prefix("&TX:")
-                    .or_else(|| variable.strip_prefix("&tx:"));
-                let tx_value = variable
-                    .strip_prefix("TX:")
-                    .or_else(|| variable.strip_prefix("tx:"));
-                let (operator, negated) = operator
-                    .strip_prefix('!')
-                    .map_or((operator.as_str(), false), |s| (s, true));
-                let (name, parameter) = operator.split_once(' ').unwrap_or((operator, ""));
-                let operator = match name {
-                    "@streq" => MethodOperator::String(StringOperator::Streq),
-                    "@contains" => MethodOperator::String(StringOperator::Contains),
-                    "@beginsWith" => MethodOperator::String(StringOperator::BeginsWith),
-                    "@endsWith" => MethodOperator::String(StringOperator::EndsWith),
-                    "@within" => MethodOperator::String(StringOperator::Within),
-                    "@eq" => MethodOperator::Numeric(NumericOperator::Eq),
-                    "@gt" => MethodOperator::Numeric(NumericOperator::Gt),
-                    "@ge" => MethodOperator::Numeric(NumericOperator::Ge),
-                    "@lt" => MethodOperator::Numeric(NumericOperator::Lt),
-                    "@le" => MethodOperator::Numeric(NumericOperator::Le),
-                    _ => return Err(LoadError::new(line, "unsupported operator")),
-                };
+                let condition = compile_condition(&variable, &operator, line)?;
                 let parsed = crate::action_list::parse(&actions)
                     .map_err(|_| LoadError::new(line, "invalid action list"))?;
                 let (mut id, mut status, mut phase, mut deny, mut pass, mut skip, mut skip_after) =
@@ -232,39 +210,6 @@ pub(super) fn compile(
                 if !(100..=599).contains(&status) {
                     return Err(LoadError::new(line, "status must be between 100 and 599"));
                 }
-                let condition = if let Some(name) = tx_count {
-                    if !matches!(operator, MethodOperator::Numeric(_)) {
-                        return Err(LoadError::new(line, "TX count requires numeric operator"));
-                    }
-                    crate::state::TxReference::parse(&format!("TX:{name}"))
-                        .map_err(|_| LoadError::new(line, "invalid TX count variable"))?;
-                    let MethodOperator::Numeric(numeric) = operator else {
-                        return Err(LoadError::new(line, "TX count requires numeric operator"));
-                    };
-                    RuleCondition::TxCount {
-                        name: name.to_owned(),
-                        operator: numeric,
-                        parameter: parameter.to_owned(),
-                    }
-                } else if let Some(name) = tx_value {
-                    crate::state::TxReference::parse(&format!("TX:{name}"))
-                        .map_err(|_| LoadError::new(line, "invalid TX variable"))?;
-                    RuleCondition::TxValue {
-                        name: name.to_owned(),
-                        operator,
-                        parameter: parameter.to_owned(),
-                        negated,
-                    }
-                } else {
-                    if variable != "REQUEST_METHOD" {
-                        return Err(LoadError::new(line, "unsupported variable"));
-                    }
-                    RuleCondition::MethodOperator {
-                        operator,
-                        parameter: parameter.to_owned(),
-                        negated,
-                    }
-                };
                 if deny {
                     compiled_actions.push(RuleAction::Deny { status });
                 } else if pass && compiled_actions.is_empty() {
@@ -310,4 +255,68 @@ pub(super) fn compile(
         return Err(LoadError::new(1, "duplicate SecMarker name"));
     }
     Ok((enabled, rules))
+}
+
+/// Lower a rule predicate independently of its enclosing rule's phase and actions.
+fn compile_condition(
+    variable: &str,
+    source_operator: &str,
+    line: usize,
+) -> Result<RuleCondition, LoadError> {
+    let tx_count = variable
+        .strip_prefix("&TX:")
+        .or_else(|| variable.strip_prefix("&tx:"));
+    let tx_value = variable
+        .strip_prefix("TX:")
+        .or_else(|| variable.strip_prefix("tx:"));
+    let (operator, negated) = source_operator
+        .strip_prefix('!')
+        .map_or((source_operator, false), |s| (s, true));
+    let (name, parameter) = operator.split_once(' ').unwrap_or((operator, ""));
+    let operator = match name {
+        "@streq" => MethodOperator::String(StringOperator::Streq),
+        "@contains" => MethodOperator::String(StringOperator::Contains),
+        "@beginsWith" => MethodOperator::String(StringOperator::BeginsWith),
+        "@endsWith" => MethodOperator::String(StringOperator::EndsWith),
+        "@within" => MethodOperator::String(StringOperator::Within),
+        "@eq" => MethodOperator::Numeric(NumericOperator::Eq),
+        "@gt" => MethodOperator::Numeric(NumericOperator::Gt),
+        "@ge" => MethodOperator::Numeric(NumericOperator::Ge),
+        "@lt" => MethodOperator::Numeric(NumericOperator::Lt),
+        "@le" => MethodOperator::Numeric(NumericOperator::Le),
+        _ => return Err(LoadError::new(line, "unsupported operator")),
+    };
+    if let Some(name) = tx_count {
+        if !matches!(operator, MethodOperator::Numeric(_)) {
+            return Err(LoadError::new(line, "TX count requires numeric operator"));
+        }
+        crate::state::TxReference::parse(&format!("TX:{name}"))
+            .map_err(|_| LoadError::new(line, "invalid TX count variable"))?;
+        let MethodOperator::Numeric(numeric) = operator else {
+            return Err(LoadError::new(line, "TX count requires numeric operator"));
+        };
+        Ok(RuleCondition::TxCount {
+            name: name.to_owned(),
+            operator: numeric,
+            parameter: parameter.to_owned(),
+        })
+    } else if let Some(name) = tx_value {
+        crate::state::TxReference::parse(&format!("TX:{name}"))
+            .map_err(|_| LoadError::new(line, "invalid TX variable"))?;
+        Ok(RuleCondition::TxValue {
+            name: name.to_owned(),
+            operator,
+            parameter: parameter.to_owned(),
+            negated,
+        })
+    } else {
+        if variable != "REQUEST_METHOD" {
+            return Err(LoadError::new(line, "unsupported variable"));
+        }
+        Ok(RuleCondition::MethodOperator {
+            operator,
+            parameter: parameter.to_owned(),
+            negated,
+        })
+    }
 }
