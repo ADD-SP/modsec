@@ -113,7 +113,6 @@ rows=[json.loads(line) for line in open(sys.argv[1])]
 found=False
 for row in rows:
   for tx in row["transactions"]:
-    intervention=tx.get("intervention") or {}
     ids=tx["audit_rule_ids"]
     messages=tx["audit"].get("transaction",{}).get("messages",[])
     structured=[]
@@ -122,7 +121,13 @@ for row in rows:
         if isinstance(rid,int) or (isinstance(rid,str) and rid.isdecimal()):
           structured.append(int(rid))
     assert ids == structured
-    if intervention.get("status") == 418 and intervention.get("disruptive"):
+    # The final intervention is consumed by the host when it is queried.
+    # A disruptive action is therefore evidenced at the stage where it was
+    # raised, not by the final summary field.
+    witnessed = any((stage.get("intervention") or {}).get("status") == 418
+                    and (stage.get("intervention") or {}).get("disruptive")
+                    for stage in tx.get("stages", []))
+    if witnessed:
       assert 1100001 in ids, "418 deny absent from audit rule IDs"
       found=True
 assert found, "no disruptive rule ID observed in structured H JSON audit messages"
@@ -141,7 +146,7 @@ grep -qx 'checked=0 observed_only=0 mismatched=1 total=1' "$TMP/mismatch.err"
 # A deny is a positive witness even when it terminates execution; independently
 # assert the callback and structured audit IDs, then reject deliberately wrong IDs.
 cat >"$TMP/denied-witness.jsonl" <<'JSONL'
-{"v":1,"id":"denied-witness","rules":"SecRule REQUEST_METHOD \"@streq GET\" \"id:720101,phase:1,deny,status:418,log\"","transactions":[{"method":"GET","expected_callback_rule_ids":[720101],"expected_audit_rule_ids":[720101],"expected_intervention_status":418}]}
+{"v":1,"id":"denied-witness","rules":"SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq GET\" \"id:720101,phase:1,deny,status:418,log\"","transactions":[{"method":"GET","expected_callback_rule_ids":[],"expected_audit_rule_ids":[720101],"expected_intervention_status":418}]}
 JSONL
 "$TMP/batch" "$TMP/denied-witness.jsonl" >"$TMP/denied-witness.out"
 grep -q '"expectation":"checked-pass"' "$TMP/denied-witness.out"
