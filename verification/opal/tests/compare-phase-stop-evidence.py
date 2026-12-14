@@ -27,7 +27,7 @@ def normalize(tx, reference):
                                    "status": intervention.get("status"), "disruptive": True}
     aud = audit(tx)
     return {"phase_ids": tx["phase_ids"], "returns": tx["returns"],
-            "probes": tx["probes"], "intervention": normalized_intervention,
+            "probe_phase_ids": tx["probe_phase_ids"], "probes": tx["probes"], "intervention": normalized_intervention,
             "audit_interrupted": aud["is_interrupted"],
             "audit_messages": aud["messages"], "logs": tx["logs"]}
 
@@ -35,8 +35,8 @@ def normalize(tx, reference):
 def compare(ref, cand):
     # Raw callback vectors and probe observations stay visible; they are not collapsed
     # into expected-shape assertions or inferred phase events.
-    raw = {"reference": {"phase_ids": ref["phase_ids"], "returns": ref["returns"], "probes": ref["probes"]},
-           "candidate": {"phase_ids": cand["phase_ids"], "returns": cand["returns"], "probes": cand["probes"]}}
+    raw = {"reference": {"phase_ids": ref["phase_ids"], "returns": ref["returns"], "probe_phase_ids": ref["probe_phase_ids"], "probes": ref["probes"]},
+           "candidate": {"phase_ids": cand["phase_ids"], "returns": cand["returns"], "probe_phase_ids": cand["probe_phase_ids"], "probes": cand["probes"]}}
     left, right = normalize(ref, True), normalize(cand, False)
     differences = sorted(k for k in left if left[k] != right[k])
     return raw, left, right, differences
@@ -61,9 +61,11 @@ def main():
                           "reference_normalized": left, "candidate_normalized": right,
                           "different_fields": diffs}, sort_keys=True))
         if index == 0:
-            # This phase-stop capture exposes actual reference/candidate gaps in
-            # audit payload, logs, and callback probes; retain, do not mask them.
-            assert {"audit_messages", "logs", "probes"}.issubset(diffs), diffs
+            # Probe snapshots are sampled after only callbacks that execute. The
+            # reference and candidate now agree on both snapshot count and phase IDs.
+            assert "probes" not in diffs and "probe_phase_ids" not in diffs, diffs
+            assert rt["probe_phase_ids"] == ct["probe_phase_ids"]
+            assert len(rt["probes"]) == len(rt["probe_phase_ids"])
             # Regression: only flip the candidate's audit interruption bit. Its
             # other semantic and raw observations are unchanged, yet this is unequal.
             flipped = copy.deepcopy(ct)

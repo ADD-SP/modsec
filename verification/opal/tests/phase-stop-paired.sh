@@ -26,8 +26,12 @@ assert p1['phase_ids']==[1,2,3,7],p1['phase_ids']
 # Record only callbacks actually invoked. These vectors are raw ordered observations;
 # the keyed view below must preserve each value rather than synthesize missing stages.
 assert p1['returns']==[1,1,1,1],p1['returns']
+assert p1['probe_phase_ids']==[1,2,3],p1['probe_phase_ids']
+assert len(p1['probes'])==len(p1['probe_phase_ids']),p1
 assert p3['phase_ids']==[1,2,3,4,5,7],p3['phase_ids']
 assert p3['returns']==[1,1,1,1,1,1],p3['returns']
+assert p3['probe_phase_ids']==[1,2,3,4,5],p3['probe_phase_ids']
+assert len(p3['probes'])==len(p3['probe_phase_ids']),p3
 assert list(zip(p1['phase_ids'],p1['returns']))==[(1,1),(2,1),(3,1),(7,1)]
 assert list(zip(p3['phase_ids'],p3['returns']))==[(1,1),(2,1),(3,1),(4,1),(5,1),(7,1)]
 for tx in (p1,p3):
@@ -50,6 +54,8 @@ assert len(rows)==4 and all(x['accepted'] for x in rows),rows
 p1,p3=[x['transactions'][0] for x in rows[:2]]
 assert p1['phase_ids']==[1,2,3,7],p1
 assert p3['phase_ids']==[1,2,3,4,5,7],p3
+assert p1['probe_phase_ids']==[1,2,3] and len(p1['probes'])==3,p1
+assert p3['probe_phase_ids']==[1,2,3,4,5] and len(p3['probes'])==5,p3
 assert p1['returns']==[1,1,1,1],p1
 assert p3['returns']==[1,1,1,1,1,1],p3
 for tx in (p1,p3):

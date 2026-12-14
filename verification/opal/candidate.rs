@@ -49,6 +49,7 @@ fn run(v: &Value) -> Value {
         let mut t=engine.transaction(&input); let mut returns=Vec::new(); let mut error=None;
         let probes: Vec<String> = v.get("probes").and_then(Value::as_array).into_iter().flatten().filter_map(Value::as_str).map(str::to_owned).collect();
         let mut samples=Vec::new();
+        let mut probe_phase_ids=Vec::new();
         let mut phase_ids=Vec::new();
         let mut interrupted=false;
         // Keep host-delivered interventions: take_intervention clears the pending
@@ -69,6 +70,7 @@ fn run(v: &Value) -> Value {
                     sample.insert(probe.clone(),value);
                 }
                 samples.push(Value::Object(sample));
+                probe_phase_ids.push(index+1);
             }
             // A connector observes the intervention after each phase and must not
             // invoke later phases once the host has been told to stop.
@@ -81,7 +83,7 @@ fn run(v: &Value) -> Value {
         let logs:Vec<_>=state.logs.iter().map(|l|json!({"rule":l.id.as_deref().map(String::from_utf8_lossy).map(|s|s.into_owned()),"message":String::from_utf8_lossy(&l.message),"data":l.data.as_deref().map(String::from_utf8_lossy).map(|s|s.into_owned()),"tags":l.tags.iter().map(|x|String::from_utf8_lossy(x).into_owned()).collect::<Vec<_>>()})).collect();
         let raw_intervention=match delivered_intervention.as_ref().or_else(|| t.intervention()) {Some(modsec::runtime::Intervention::Deny(s))=>json!({"kind":"deny","status":s}),Some(modsec::runtime::Intervention::Redirect(u))=>json!({"kind":"redirect","url":String::from_utf8_lossy(u)}),None=>Value::Null};
         let intervention=state.status.map(|status|json!({"kind":raw_intervention["kind"],"status":status,"raw":raw_intervention})).unwrap_or(raw_intervention);
-        let mut outcome=json!({"index":i,"returns":returns,"phase_ids":phase_ids,"intervention":intervention,"logs":logs,"probes":samples});
+        let mut outcome=json!({"index":i,"returns":returns,"phase_ids":phase_ids,"probe_phase_ids":probe_phase_ids,"intervention":intervention,"logs":logs,"probes":samples});
         // Preserve the engine's raw audit rendering separately from errors in
         // the audit API, so a missing/failed audit is observable independently.
         match t.render_audit(Default::default()) {
