@@ -1,6 +1,43 @@
-use modsec::{Engine, Outcome, Request};
+use modsec::{Engine, Header, Outcome, Request};
 
 const RULES: &str = "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq POST\" \"id:1001,phase:1,deny,status:403\"\n";
+
+#[test]
+fn negated_regex_aggregates_repeated_request_header_candidates() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_HEADERS:X-Probe \"!@rx hit\" \"id:8104,phase:1,pass,setvar:TX.expected=1\"\n",
+        ))
+        .unwrap();
+    let headers = [
+        Header {
+            name: b"X-Probe",
+            value: b"hit",
+        },
+        Header {
+            name: b"X-Probe",
+            value: b"miss",
+        },
+    ];
+    let mut tx = rules.transaction(Request::with_uri(b"GET", b"/").with_headers(&headers));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.tx_get("expected").unwrap(), None);
+
+    let no_positive = [
+        Header {
+            name: b"X-Probe",
+            value: b"miss",
+        },
+        Header {
+            name: b"X-Probe",
+            value: b"still-miss",
+        },
+    ];
+    let mut tx = rules.transaction(Request::with_uri(b"GET", b"/").with_headers(&no_positive));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.tx_get("expected").unwrap(), Some(b"1".as_slice()));
+}
 #[test]
 fn three_independent_transactions() {
     let rules = Engine.load(RULES).unwrap();
@@ -1194,4 +1231,44 @@ fn malformed_tx_regex_selector_is_accepted_but_not_silently_ignored() {
         tx.process_request_headers(),
         Err(modsec::TransactionError::InvalidTxSelector(_))
     ));
+}
+
+#[test]
+fn ip_match_from_file_is_loaded_relative_to_rule_source_and_snapshotted() {
+    use std::{
+        fs,
+        path::PathBuf,
+        sync::atomic::{AtomicUsize, Ordering},
+    };
+    static NEXT: AtomicUsize = AtomicUsize::new(0);
+    let dir: PathBuf = std::env::temp_dir().join(format!(
+        "modsec-ip-list-{}-{}",
+        std::process::id(),
+        NEXT.fetch_add(1, Ordering::Relaxed)
+    ));
+    fs::create_dir_all(dir.join("nested")).unwrap();
+    fs::write(
+        dir.join("nested/allow.txt"),
+        "# docs range\n192.0.2.0/24\n\n",
+    )
+    .unwrap();
+    fs::write(dir.join("nested/rules.conf"), concat!(
+        "SecRuleEngine On\n",
+        "SecRule REMOTE_ADDR \"@ipMatchFromFile allow.txt\" \"id:9901,phase:1,deny,status:403\"\n"
+    )).unwrap();
+    let rules = Engine.load_file(dir.join("nested/rules.conf")).unwrap();
+    fs::remove_file(dir.join("nested/allow.txt")).unwrap();
+    let mut hit = rules.transaction(Request::new("GET").with_remote_addr(b"192.0.2.8"));
+    assert_eq!(
+        hit.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 9901
+        }
+    );
+    let mut miss = rules.transaction(Request::new("GET").with_remote_addr(b"198.51.100.2"));
+    assert_eq!(miss.process_request_headers().unwrap(), Outcome::Continue);
+    let missing = Engine.load_file(dir.join("nested/rules.conf"));
+    assert!(missing.is_err());
+    fs::remove_dir_all(dir).unwrap();
 }
