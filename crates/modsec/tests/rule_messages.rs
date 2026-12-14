@@ -87,7 +87,7 @@ fn act_message_visibility_original_four_action_case() {
         "SecAction \"id:9004,phase:1,pass,msg:'default string label'\"\n",
     )).unwrap();
     for method in ["GET", "POST", "GET"] {
-        let mut tx = rules.transaction(Request::with_uri(method, "/probe"));
+        let mut tx = rules.transaction(Request::with_uri(method.as_bytes(), b"/probe"));
         assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
         assert_eq!(tx.messages().len(), 2);
         assert_eq!(tx.messages()[0].rule_id, 9001);

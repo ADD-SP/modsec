@@ -15,12 +15,16 @@ int main() {
                                   "SecAction \"id:9003,phase:1,pass,tag:'default tag'\"\n"
                                   "SecAction \"id:9004,phase:1,pass,msg:'default string label'\"\n"},
              std::pair{"minimal", "SecRuleEngine On\nSecAction \"id:9003,phase:1,pass,tag:'fruit:red'\"\n"},
-             std::pair{"implicit-log", "SecRuleEngine On\nSecAction \"id:9005,phase:1,pass,msg:'fruit label',tag:'fruit:yellow'\"\n"},
+             std::pair{"nonempty-msg-no-log", "SecRuleEngine On\nSecAction \"id:9005,phase:1,pass,msg:'fruit label',tag:'fruit:yellow'\"\n"},
              std::pair{"explicit-log", "SecRuleEngine On\nSecAction \"id:9006,phase:1,pass,log,tag:'fruit:green'\"\n"},
+             std::pair{"default-log", "SecRuleEngine On\nSecDefaultAction \"phase:1,pass,log\"\nSecAction \"id:9008,phase:1,pass,tag:'fruit:blue'\"\n"},
              std::pair{"empty-msg", "SecRuleEngine On\nSecAction \"id:9007,phase:1,pass,msg:'',tag:'fruit:empty'\"\n"}}) {
         modsecurity::RulesSet set;
         const int loaded = set.load(rules);
         std::cout << label << " load=" << loaded;
+        if (loaded < 0) {
+            std::cout << " parser_error=" << set.getParserError();
+        }
         if (loaded > 0) {
             modsecurity::Transaction tx(&engine, &set, nullptr);
             const int uri = tx.processURI("/probe", "GET", "1.1");

@@ -1,6 +1,6 @@
 # ACT-MESSAGE-VISIBILITY-001 — SecAction tags without `msg`
 
-- **Class/status:** semantic difference; corrected in PR #141; permanent regression present; independent confirmation of the fix pending.
+- **Class/status:** partial fix in PR #141; tag-only visibility is corrected and independently replayed here, but explicit-empty-`msg` load parity remains an open semantic difference.
 - **Scope:** host-visible transaction message records for unconditional SecActions. Does not assert parity for backend logger callbacks/stderr.
 - **First observed:** Rust SHA `2b2721a6f70a06dc3c16d9ffc634994ce9eb57a6`; public #133 observation [comment 7709846685](https://github.com/ADD-SP/modsec/pull/133#issuecomment-7709846685), original paired report artifact `9eb316b0-1286-4682-9e39-3cabde65d1c7` (SHA-256 `c5c228fad09ba4557b1cce50f9ef9f66d4f88151fc30bd3ba554d9d7891740aa`).
 
@@ -47,6 +47,33 @@ cargo test --locked -p modsec --test rule_messages unconditional_actions_publish
 
 The focused regression distinguishes tag-only from explicit empty `msg`, preserves a later message's order, and checks logging controls. Full PR checks are reported on PR #141. The original 4-action / 3-transaction evidence is retained separately above; the minimal case does not replace it.
 
-## Limits / remaining evidence
+## Current native/Rust replay and remaining limits
 
-Historical paired observations were on the original Rust SHA, not a fresh pair at the fix head. The original paired report did not test empty-message native semantics; Rust regression proves its implementation distinction, not native parity for empty `msg`. A follow-up native probe compiled against installed pkg-config ModSecurity 3.0.17 using synthetic labels. With tag-only SecActions both with and without explicit `log`, followed by a nonempty `msg`/tag action and an `nolog` message, native loaded 5 actions and exposed only the nonempty message (line 5, `save=1`, one tag); output: `load=5`, `uri=1 headers=1 count=1`, then `5 msg="fruit label" save=1 tags=1`. The probe invoked public `RulesSet::load`, `Transaction::processURI`, `processRequestHeaders`, and observed `m_rulesMessages`, as in the original public consumer. Command: `g++ -std=c++17 $(pkg-config --cflags modsecurity) /tmp/probe.cpp -o /tmp/probe $(pkg-config --libs modsecurity) && /tmp/probe 2>/dev/null`. Adding explicit empty `msg:''` made `RulesSet::load` return `-1` (zero records), so this runtime does not establish native empty-message behavior. Version command: `pkg-config --modversion modsecurity` => `3.0.17`. No source patch, external traffic, or stderr inference was used. No fresh Rust/native pair was run at the fix SHA. Scope remains host-visible transaction records for these SecActions; no claim about logger callbacks, other action types/phases, or full compatibility. The original paired report and its outputs remain the evidence on the old Rust SHA.
+The exact executable paired replay source is `verification/reference-regression/act-message-visibility.cpp`; it contains literal original rules, the minimal case and control variants. The installed, unmodified native runtime reports pkg-config ModSecurity 3.0.17; Rust uses this PR checkout. Native source archive SHA-256: `f283b33d5c21130fd3a15c84a93a1abe12bd1949edaf44288b12af571b671a50`. No native source patch, custom logging sink, external traffic, or stderr inference was used.
+
+Exact native command:
+
+```sh
+g++ -std=c++17 verification/reference-regression/act-message-visibility.cpp $(pkg-config --cflags --libs modsecurity) -o /tmp/act-message-probe
+/tmp/act-message-probe 2>/tmp/act-message-stderr
+```
+
+Native stdout:
+
+```text
+original load=4 uri=1 headers=1 messages=2 [msg=logged label tags=2] [msg=default string label tags=0]
+minimal load=1 uri=1 headers=1 messages=0
+nonempty-msg-no-log load=1 uri=1 headers=1 messages=1 [msg=fruit label tags=1]
+explicit-log load=1 uri=1 headers=1 messages=0
+default-log load=1 uri=1 headers=1 messages=0
+empty-msg load=-1 parser_error=Rules error. File: <<reference missing or not informed>>. Line: 2. Column: 39. syntax error, unexpected ","
+```
+
+The original four-action reproducer was rerun via both public transaction interfaces. Native exposes the two records shown above. Rust regression `act_message_visibility_original_four_action_case` checks records 9001 then 9004, source order, tags/messages and Continue for three independent GET/POST/GET transactions. The focused Rust tag-only / empty-message regression and command are:
+
+```sh
+cargo test --locked -p modsec --test rule_messages act_message_visibility_original_four_action_case -- --nocapture
+cargo test --locked -p modsec --test rule_messages message_list_excludes_tag_only_and_empty_message_records_but_keeps_later_messages -- --nocapture
+```
+
+Both passed (one test each). Native explicitly confirmed that tag-only, explicit `log` without `msg`, and inherited/default `log` without `msg` create no transaction message; a nonempty `msg` is visible both without an explicit log action and with the original explicit log. Empty `msg:''` differs: native rejects the ruleset at load with the syntax error above, while Rust accepts and records `Some("")`. Thus empty-message load parity remains unresolved; the Rust regression is not evidence of native acceptance. Native stderr contains server logger callback warnings; transaction `m_rulesMessages`, not stderr, is the observed record list. These findings are bounded to the listed SecAction cases, not logger callback parity or general action behavior. Retain the historical first-observed Rust SHA and original public #133 case above.
