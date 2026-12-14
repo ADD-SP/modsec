@@ -519,15 +519,25 @@ impl Engine {
                         continue;
                     }
                     "SecArgumentsLimit" => {
-                        arguments_limit = directive.body.trim().parse().map_err(|_| {
-                            LoadError::new(line, "invalid SecArgumentsLimit value")
-                        })?;
+                        arguments_limit =
+                            directive.body.trim().parse().map_err(|_| {
+                                LoadError::new(line, "invalid SecArgumentsLimit value")
+                            })?;
                         continue;
                     }
                     "SecCookieFormat" => {
-                        cookie_format = directive.body.trim().parse::<u8>().ok()
+                        cookie_format = directive
+                            .body
+                            .trim()
+                            .parse::<u8>()
+                            .ok()
                             .filter(|value| *value == 0 || *value == 2)
-                            .ok_or_else(|| LoadError::new(line, "invalid SecCookieFormat value (supported values: 0, 2)"))?;
+                            .ok_or_else(|| {
+                                LoadError::new(
+                                    line,
+                                    "invalid SecCookieFormat value (supported values: 0, 2)",
+                                )
+                            })?;
                         continue;
                     }
                     "SecRequestBodyAccess" => {
