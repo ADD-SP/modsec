@@ -4,8 +4,10 @@ use std::io::{self, BufRead, Read, Write};
 use std::process::{Child, Command, Stdio};
 use std::sync::mpsc::{self, Receiver, SyncSender};
 use std::time::Duration;
+use std::time::Instant;
 
 const ADAPTER_TIMEOUT: Duration = Duration::from_secs(5);
+const SHUTDOWN_TIMEOUT: Duration = Duration::from_millis(500);
 const MAX_ADAPTER_LINE: usize = 16 * 1024 * 1024;
 
 #[derive(Clone, Debug, Deserialize, Serialize)]
@@ -95,8 +97,7 @@ impl Adapter {
     }
     fn fail<T>(&mut self, error: io::Error) -> io::Result<T> {
         self.requests.take();
-        let _ = self.child.kill();
-        let _ = self.child.wait();
+        terminate_and_reap(&mut self.child);
         Err(io::Error::other(format!("adapter failure: {error}")))
     }
 }
@@ -104,15 +105,42 @@ impl Adapter {
 impl Drop for Adapter {
     fn drop(&mut self) {
         self.requests.take();
-        let _ = self.child.kill();
-        let _ = self.child.wait();
+        terminate_and_reap(&mut self.child);
     }
 }
 
 impl Adapter {
     fn close(&mut self) -> io::Result<std::process::ExitStatus> {
         self.requests.take();
-        self.child.wait()
+        let deadline = Instant::now() + SHUTDOWN_TIMEOUT;
+        loop {
+            if let Some(status) = self.child.try_wait()? {
+                return Ok(status);
+            }
+            if Instant::now() >= deadline {
+                self.child.kill()?;
+                let status = self.child.wait()?;
+                return Err(io::Error::other(format!(
+                    "adapter shutdown timed out; killed child (exit {status})"
+                )));
+            }
+            std::thread::sleep(Duration::from_millis(10));
+        }
+    }
+}
+
+fn terminate_and_reap(child: &mut Child) {
+    let deadline = Instant::now() + SHUTDOWN_TIMEOUT;
+    loop {
+        match child.try_wait() {
+            Ok(Some(_)) => return,
+            Ok(None) if Instant::now() < deadline => std::thread::sleep(Duration::from_millis(10)),
+            _ => {
+                let _ = child.kill();
+                let _ = child.wait();
+                return;
+            }
+        }
     }
 }
 
@@ -1568,6 +1596,36 @@ mod tests {
             )
             .contains("hex_prefix=62 61 6e")
         );
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn persistent_adapter_hang_after_eof_is_killed_and_reaped_within_deadline() {
+        let command = vec!["sh".into(), "-c".into(), "printf '%s\\n' '{\"load\":\"accept\",\"reason\":\"\",\"transactions\":[{\"phases\":[],\"logs\":[],\"intervention\":null}]}'; cat >/dev/null; sleep 30".into()];
+        let case =
+            decode_case(r#"{"v":1,"id":"shutdown","rules":"","transactions":[{}]}"#).unwrap();
+        let started = Instant::now();
+        let mut adapter = Adapter::start(&command).unwrap();
+        adapter.run(&case).unwrap();
+        let error = adapter.close().unwrap_err();
+        assert!(error.to_string().contains("shutdown timed out"));
+        assert!(started.elapsed() < Duration::from_secs(3));
+        assert!(adapter.child.try_wait().unwrap().is_some());
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn partial_response_line_fails_transport_without_blocking() {
+        let command = vec![
+            "sh".into(),
+            "-c".into(),
+            "printf '{\\\"load\\\":'; exit 0".into(),
+        ];
+        let case = decode_case(r#"{"v":1,"id":"partial","rules":"","transactions":[{}]}"#).unwrap();
+        let started = Instant::now();
+        let mut adapter = Adapter::start(&command).unwrap();
+        assert!(adapter.run(&case).is_err());
+        assert!(started.elapsed() < Duration::from_secs(3));
     }
     #[test]
     fn only_v1_and_metadata_id_are_required() {
