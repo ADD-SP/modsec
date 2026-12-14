@@ -593,6 +593,20 @@ mod tests {
             assert_ne!(mutant, parent, "mutation category {category} was a no-op");
         }
     }
+
+    #[test]
+    fn each_mutation_category_changes_a_varied_recursive_parent() {
+        for parent_index in [0, 3, 19, 257, 4095] {
+            let parent = recursive_parent(parent_index, 930123);
+            for category in 0..16 {
+                assert_ne!(
+                    mutate_parent(&parent, category),
+                    parent,
+                    "mutation category {category} was a no-op on parent {parent_index}"
+                );
+            }
+        }
+    }
     #[test]
     fn foundation_pairs_tx_writer_reader_and_effect_in_one_case() {
         let generated = case(7, "foundation", 1);
