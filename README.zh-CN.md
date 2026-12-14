@@ -26,3 +26,9 @@ cargo +nightly fmt --all -- --check
 
 依赖策略检查使用 `cargo deny check advisories licenses sources`。目前行覆盖率
 不适用：引导阶段的库没有可执行逻辑或测试。随着实现加入，将开始跟踪覆盖率。
+
+Opal 提供端到端审计可比性回归测试，使用两个本地持久化合成 worker（无需外部引擎或下载）。先运行 `cargo build --locked --manifest-path verification/opal/Cargo.toml`，然后在 `verification/opal` 目录运行：
+
+```sh
+python3 tests/audit-comparability-cli.py target/debug/opal-diff
+```
