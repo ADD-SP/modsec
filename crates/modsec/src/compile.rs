@@ -41,25 +41,44 @@ pub(super) fn compile(
                 let method = operator
                     .strip_prefix("@streq ")
                     .ok_or_else(|| LoadError::new(line, "unsupported operator"))?;
-                let (mut id, mut status, mut phase, mut deny) = (None, None, None, false);
-                for action in actions.split(',').map(str::trim) {
-                    if let Some(v) = action.strip_prefix("id:") {
+                let parsed = crate::action_list::parse(&actions)
+                    .map_err(|_| LoadError::new(line, "invalid action list"))?;
+                let (mut id, mut status, mut phase, mut deny, mut pass) =
+                    (None, None, None, false, false);
+                let (mut log, mut message, mut logdata) = (true, None, None);
+                for entry in parsed {
+                    let action = entry.name;
+                    let value = entry.argument.map(|v| v.trim_matches(['\'', '"']));
+                    if action == "id" {
+                        let v = value.unwrap_or("");
                         id = Some(
                             v.parse::<u32>()
                                 .map_err(|_| LoadError::new(line, "invalid id"))?,
                         );
-                    } else if let Some(v) = action.strip_prefix("status:") {
+                    } else if action == "status" {
+                        let v = value.unwrap_or("");
                         status = Some(
                             v.parse::<u16>()
                                 .map_err(|_| LoadError::new(line, "invalid status"))?,
                         );
-                    } else if let Some(v) = action.strip_prefix("phase:") {
+                    } else if action == "phase" {
+                        let v = value.unwrap_or("");
                         phase = Some(
                             v.parse::<u8>()
                                 .map_err(|_| LoadError::new(line, "invalid phase"))?,
                         );
                     } else if action == "deny" {
                         deny = true;
+                    } else if action == "pass" {
+                        pass = true;
+                    } else if action == "log" {
+                        log = true;
+                    } else if action == "nolog" {
+                        log = false;
+                    } else if action == "msg" {
+                        message = value.map(str::to_owned);
+                    } else if action == "logdata" {
+                        logdata = value.map(str::to_owned);
                     } else {
                         return Err(LoadError::new(
                             line,
@@ -69,8 +88,11 @@ pub(super) fn compile(
                 }
                 let id = id.ok_or_else(|| LoadError::new(line, "missing id"))?;
                 let phase = phase.ok_or_else(|| LoadError::new(line, "missing phase"))?;
-                if phase != 1 || !deny {
-                    return Err(LoadError::new(line, "rule requires phase:1 and deny"));
+                if phase != 1 || (!deny && !pass) {
+                    return Err(LoadError::new(
+                        line,
+                        "rule requires phase:1 and pass or deny",
+                    ));
                 }
                 if id == 0 {
                     return Err(LoadError::new(line, "id must be nonzero"));
@@ -87,6 +109,10 @@ pub(super) fn compile(
                     id,
                     status,
                     phase,
+                    disruptive: deny,
+                    log,
+                    message,
+                    logdata,
                 });
             }
         }
