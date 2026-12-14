@@ -13,8 +13,9 @@ cat >"$tmp/Cargo.toml" <<EOF
 name = "slate-candidate-adapter"
 version = "0.1.0"
 edition = "2024"
+publish = false
 [dependencies]
-modsec = { path = "$MODSEC_SOURCE/crates/modsec" }
+modsec = { version = "=0.1.0", path = "$MODSEC_SOURCE/crates/modsec" }
 serde_json = "=1.0.28"
 EOF
 cargo build --locked --manifest-path "$tmp/Cargo.toml" --target-dir "$tmp/target"

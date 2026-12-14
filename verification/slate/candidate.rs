@@ -289,10 +289,10 @@ fn run(envelope: &Value) -> Result<Value, String> {
                 })
             })
             .collect();
-        // STATUS is an engine state variable; keep it distinct from the
-        // response status supplied by the host and from a pending intervention.
-        let response_status = t.get("status").and_then(Value::as_u64);
-        outcomes.push(json!({"transaction_id":transaction_id,"phases":phases,"logs":server_logs,"audit_logs":audit_logs,"tx":s.tx.iter().map(|(k,v)|json!([k,v])).collect::<Vec<_>>(),"status":{"available":s.status.is_some(),"value":s.status},"http_response":{"status":{"available":response_status.is_some(),"value":response_status}},"intervention":intervention,"audit":audit,"audit_error":audit_error}));
+        // The host protocol always resolves an omitted HTTP response status to
+        // 200. This input metadata is distinct from delivered phases, engine
+        // STATUS, audit's response code, and a pending intervention status.
+        outcomes.push(json!({"transaction_id":transaction_id,"phases":phases,"logs":server_logs,"audit_logs":audit_logs,"tx":s.tx.iter().map(|(k,v)|json!([k,v])).collect::<Vec<_>>(),"status":{"available":s.status.is_some(),"value":s.status},"http_response":{"status":{"available":true,"value":status}},"intervention":intervention,"audit":audit,"audit_error":audit_error}));
     }
     let mut result = json!({"load":"accept","reason":"","phase_schema":2,"audit_enabled":audit_enabled,"transactions":outcomes});
     result["dispatch_id"] = json!(dispatch_id);

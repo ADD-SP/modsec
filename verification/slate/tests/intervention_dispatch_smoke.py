@@ -53,7 +53,6 @@ with tempfile.TemporaryDirectory(prefix="slate-intervention-") as tmp:
         for wanted, row in zip(dispatches, rows):
             assert row.get("dispatch_id") == wanted, (name, wanted, row)
             assert "error" not in row, (name, row)
-            assert "error" not in row, (name, row)
         assert all(rows[i].get("load") == "accept" and len(rows[i]["transactions"]) == 1 for i in (0, 1, 4, 5, 6, 7)), (name, rows)
         assert all(rows[i]["transactions"][0].get("transaction_id") == "slate-tx-0" for i in (0, 1, 4, 5, 6, 7)), (name, rows)
         assert rows[2].get("load") == "reject" and len(rows[2].get("transactions", [])) == 2, (name, rows[2])
@@ -75,23 +74,19 @@ with tempfile.TemporaryDirectory(prefix="slate-intervention-") as tmp:
         assert rows[6]["transactions"][0]["http_response"]["status"] == {"available": True, "value": 202}, (name, rows[6])
         assert rows[4]["audit_enabled"] and rows[4]["transactions"][0].get("audit"), (name, rows[4])
         assert rows[7]["audit_enabled"] is False, (name, rows[7])
-        # http_response is the status explicitly supplied by the host. It is
-        # not the status delivered by processResponseHeaders, nor audit data.
+        # Host response status is always resolved input metadata (default 200
+        # when omitted), not a delivered phase, audit code, or intervention.
         assert rows[0]["transactions"][0]["http_response"]["status"] == {"available": True, "value": 201}, (name, rows[0])
         assert rows[0]["transactions"][0].get("intervention") is None, (name, rows[0])
         for idx, host_status in ((1, 200), (4, 200), (5, 201), (6, 202)):
             tx = rows[idx]["transactions"][0]
             if name == "reference":
                 assert tx["http_response"]["status"] == {"available": True, "value": host_status}, (name, idx, tx)
-            elif idx == 1:
-                # Candidate exposes a delivered status, not the host's unconsumed
-                # future response input after early interruption.
-                assert tx["http_response"]["status"] == {"available": False, "value": None}, (name, idx, tx)
-            elif idx == 4:
-                assert tx["http_response"]["status"] == {"available": True, "value": 200}, (name, idx, tx)
             else:
                 assert tx["http_response"]["status"] == {"available": True, "value": host_status}, (name, idx, tx)
-            assert "ResponseHeaders" not in tx.get("phase_ids", [p.get("phase") for p in tx.get("phases", [])]), (name, idx, tx)
+            phases = tx.get("phase_ids") if name == "reference" else [p.get("phase") for p in tx.get("phases", [])]
+            assert isinstance(phases, list), (name, idx, tx)
+            assert "ResponseHeaders" not in phases, (name, idx, phases)
             audit = tx.get("audit")
             if name == "reference" and isinstance(audit, str):
                 audit = json.loads(audit)

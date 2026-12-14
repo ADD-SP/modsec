@@ -168,6 +168,9 @@ static std::string process(yajl_val c) {
         yajl_gen_string(txg,(const unsigned char*)"http_response",13); yajl_gen_map_open(txg);
         yajl_gen_string(txg,(const unsigned char*)"status",6); yajl_gen_map_open(txg);
         yajl_gen_string(txg,(const unsigned char*)"available",9); yajl_gen_bool(txg,true);
+        // Host response input is always available: absent status resolves to
+        // the protocol default 200. This is distinct from delivered phases,
+        // audit response code, and intervention status.
         yajl_gen_string(txg,(const unsigned char*)"value",5); yajl_gen_integer(txg,number(t,"status",200));
         yajl_gen_map_close(txg); yajl_gen_map_close(txg);
         yajl_gen_string(txg,(const unsigned char*)"intervention",12);

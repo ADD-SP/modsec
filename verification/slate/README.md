@@ -146,7 +146,11 @@ written outside the repository to `/tmp/slate-intervention-smoke.json` (or
 the source tree. This is adapter regression evidence only, not compatibility
 validation.
 
-The synthetic fixtures explicitly set `SecRuleEngine On`; audit-on fixtures
+The host `http_response.status` metadata is always available on both adapters:
+an omitted transaction status resolves to the protocol default 200. This host
+input remains observable even if a disruptive rule prevents `ResponseHeaders`
+from being delivered. It is distinct from audit `http_code`, engine `STATUS`,
+and intervention status. The synthetic fixtures explicitly set `SecRuleEngine On`; audit-on fixtures
 also set `SecAuditEngine On` and `SecAuditLogFormat JSON` on both adapters, with
 a separate explicit-Off control. The smoke distinguishes actual host HTTP
 response status (including availability) from intervention status and the
@@ -156,10 +160,13 @@ whether that output is an audit observation.
 
 ### 两次分发干预冒烟测试
 
-在本目录运行 `python3 tests/intervention_dispatch_smoke.py`，并确保独立的
-Rust checkout 位于 `/tmp/engine`（或设置 `MODSEC_SOURCE`）。脚本以
+`http_response.status` 宿主元数据在两端始终可用：事务未提供 status 时解析为
+协议默认值 200。即使干预规则阻止 `ResponseHeaders` 阶段传递，该宿主输入仍可观察。
+它与审计 `http_code`、引擎 `STATUS` 和干预状态码相互独立。在本目录运行
+`python3 tests/intervention_dispatch_smoke.py`，并确保独立的 Rust checkout 位于
+`/tmp/engine`（或设置 `MODSEC_SOURCE`）。脚本以
 `-Wall -Wextra -Werror` 构建公开 API C++ 参考适配器，构建 Rust 候选适配器，
-并向各自的持久进程发送两个封套请求。测试要求精确回显分发 ID、无协议错误、
+并向各自的持久进程发送八个封套请求。测试要求精确回显分发 ID、无协议错误、
 非干预结果为 `null`，拒绝结果为干预对象。脚本检查参考对象的精确键
 （`status`、`disruptive`、`log`），并分别保留候选端的类型化 `deny` 结构；
 两者投影不同，本测试不宣称行为兼容。原始配对观测写入仓库外的
