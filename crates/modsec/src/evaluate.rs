@@ -140,12 +140,22 @@ pub(super) fn request_headers(
                                 let candidate = transformed.as_ref();
                                 let matched = match operator {
                                     MethodOperator::UnconditionalMatch => true,
-                                    MethodOperator::String(op) => op.evaluate(candidate, operator_parameter),
-                                    MethodOperator::Numeric(op) => op.evaluate(candidate, parameter.as_bytes()),
+                                    MethodOperator::String(op) => {
+                                        op.evaluate(candidate, operator_parameter)
+                                    }
+                                    MethodOperator::Numeric(op) => {
+                                        op.evaluate(candidate, parameter.as_bytes())
+                                    }
                                     MethodOperator::Phrase(matcher) => matcher.is_match(candidate),
-                                    MethodOperator::ValidateByteRange(range) => range.matches(candidate),
-                                    MethodOperator::ValidateUrlEncoding => crate::validation::invalid_url_encoding(candidate),
-                                    MethodOperator::ValidateUtf8Encoding => crate::validation::invalid_utf8_encoding(candidate),
+                                    MethodOperator::ValidateByteRange(range) => {
+                                        range.matches(candidate)
+                                    }
+                                    MethodOperator::ValidateUrlEncoding => {
+                                        crate::validation::invalid_url_encoding(candidate)
+                                    }
+                                    MethodOperator::ValidateUtf8Encoding => {
+                                        crate::validation::invalid_utf8_encoding(candidate)
+                                    }
                                     MethodOperator::IpMatch(matcher) => matcher.evaluate(candidate),
                                     MethodOperator::Regex { regex, .. } => {
                                         let found = regex.captures(candidate)?;
@@ -159,7 +169,8 @@ pub(super) fn request_headers(
                                 };
                                 any |= crate::operators::negate(matched, *negated);
                                 if matched && matched_context.is_none() {
-                                    matched_context = Some((candidate.to_vec(), selector.as_bytes().to_vec()));
+                                    matched_context =
+                                        Some((candidate.to_vec(), selector.as_bytes().to_vec()));
                                 }
                             }
                             continue;
