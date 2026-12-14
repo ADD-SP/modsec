@@ -293,7 +293,7 @@ fn sec_audit_engine_exposes_transaction_end_selection_without_sink_side_effects(
     for (setting, expected) in [
         ("On", Some(true)),
         ("Off", Some(false)),
-        ("RelevantOnly", Some(false)),
+        ("RelevantOnly", Some(true)),
     ] {
         let source = format!(
             "SecRuleEngine On\nSecAuditEngine {setting}\nSecAction \"id:440,phase:1,auditlog,msg:'red apple',pass\"\n"
@@ -333,7 +333,7 @@ fn relevant_status_selects_response_status_without_changing_retained_messages() 
         .load(concat!(
             "SecRuleEngine On\nSecAuditEngine RelevantOnly\n",
             "SecAuditLogRelevantStatus \"^418$\"\n",
-            "SecAction \"id:444,phase:1,msg:'red apple',pass\"\n",
+            "SecAction \"id:444,phase:1,noauditlog,msg:'red apple',pass\"\n",
         ))
         .unwrap();
     for (status, expected) in [
@@ -348,7 +348,7 @@ fn relevant_status_selects_response_status_without_changing_retained_messages() 
         let mut tx = rules.transaction(request);
         tx.process_request_headers().unwrap();
         tx.process_logging().unwrap();
-        assert_eq!(tx.messages().len(), 1);
+        assert_eq!(tx.messages().len(), 0);
         assert_eq!(tx.audit_decision(), expected);
     }
     // The local v3.0.17 load-only fixture accepts this malformed operand
@@ -388,8 +388,8 @@ fn relevant_status_selects_response_status_without_changing_retained_messages() 
 }
 
 #[test]
-fn relevant_status_is_the_gate_even_with_explicit_rule_audit_actions() {
-    for (action, status, expected) in [("auditlog", 200, false), ("noauditlog", 418, true)] {
+fn relevant_only_uses_logged_rule_events_or_relevant_status() {
+    for (action, status, expected) in [("auditlog", 200, true), ("noauditlog", 418, true)] {
         let rules = Engine.load(&format!(
             "SecRuleEngine On\nSecAuditEngine RelevantOnly\nSecAuditLogRelevantStatus \"^418$\"\nSecRule REQUEST_METHOD \"@streq GET\" \"id:445,phase:1,pass,{action}\"\n"
         )).unwrap();
@@ -398,6 +398,21 @@ fn relevant_status_is_the_gate_even_with_explicit_rule_audit_actions() {
         tx.process_logging().unwrap();
         assert_eq!(tx.audit_decision(), Some(expected), "{action} at {status}");
     }
+
+    // A matching nolog rule, even with auditlog, emits no native rule-message
+    // event and cannot make a non-relevant status eligible by itself.
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\nSecAuditEngine RelevantOnly\n",
+            "SecAuditLogRelevantStatus \"^418$\"\n",
+            "SecRule REQUEST_METHOD \"@streq GET\" \"id:446,phase:1,pass,nolog,auditlog\"\n",
+        ))
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("GET").with_response_status(200));
+    tx.process_request_headers().unwrap();
+    assert!(tx.messages().is_empty());
+    tx.process_logging().unwrap();
+    assert_eq!(tx.audit_decision(), Some(false));
 }
 
 #[test]
@@ -418,13 +433,99 @@ fn ctl_audit_engine_overrides_policy_only_for_matching_transaction() {
     let mut get = rules.transaction(Request::new("GET"));
     get.process_request_headers().unwrap();
     get.process_logging().unwrap();
-    assert_eq!(get.audit_decision(), Some(false));
+    assert_eq!(get.audit_decision(), Some(true));
     for value in ["yes", "on extra", ""] {
         let source = format!(
             "SecRuleEngine On\nSecAction \"id:443,phase:1,pass,ctl:auditEngine={value}\"\n"
         );
         assert!(Engine.load(&source).is_err(), "accepted {value:?}");
     }
+}
+
+#[test]
+fn force_request_body_variable_ctl_loads_for_secaction_and_secrule() {
+    let source = concat!(
+        "SecRuleEngine On\n",
+        "SecAction \"id:9440,phase:1,pass,ctl:forceRequestBodyVariable=on\"\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:9441,phase:1,pass,ctl:forceRequestBodyVariable=off\"\n",
+    );
+    let rules = Engine.load(source).unwrap();
+    let mut post = rules.transaction(Request::new("POST"));
+    assert_eq!(post.process_request_headers().unwrap(), Outcome::Continue);
+    let mut fresh = rules.transaction(Request::new("GET"));
+    assert_eq!(fresh.process_request_headers().unwrap(), Outcome::Continue);
+
+    for value in ["yes", "ON extra", ""] {
+        for directive in ["SecAction", "SecRule REQUEST_METHOD \"@streq POST\""] {
+            let source = format!(
+                "SecRuleEngine On\n{directive} \"id:9442,phase:1,pass,ctl:forceRequestBodyVariable={value}\"\n"
+            );
+            assert!(
+                Engine.load(&source).is_err(),
+                "accepted {value:?} via {directive}"
+            );
+        }
+    }
+}
+
+#[test]
+fn force_request_body_variable_ctl_has_native_no_effect_in_phase_two() {
+    for (control, method) in [
+        (
+            "SecAction \"id:9450,phase:1,pass,ctl:forceRequestBodyVariable=on\"",
+            "POST",
+        ),
+        (
+            "SecRule REQUEST_METHOD \"@streq POST\" \"id:9451,phase:1,pass,ctl:forceRequestBodyVariable=on\"",
+            "POST",
+        ),
+        (
+            "SecRule REQUEST_METHOD \"@streq POST\" \"id:9452,phase:1,pass,ctl:forceRequestBodyVariable=off\"",
+            "POST",
+        ),
+        (
+            "SecRule REQUEST_METHOD \"@streq GET\" \"id:9456,phase:1,pass,ctl:forceRequestBodyVariable=off\"",
+            "POST",
+        ),
+        ("", "POST"),
+    ] {
+        let source = format!(
+            "SecRuleEngine On\n{control}\nSecRule REQUEST_BODY \"@contains apple\" \"id:9453,phase:2,deny,status:418\"\n"
+        );
+        let rules = Engine.load(&source).unwrap();
+        let body = b"red apple";
+        let request = Request::new(method).with_request_body(body);
+        let mut tx = rules.transaction(request);
+        assert_eq!(tx.request_body(), Some(body.as_slice()));
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        assert_eq!(
+            tx.process_request_body().unwrap(),
+            Outcome::Deny {
+                status: 418,
+                rule_id: 9453
+            }
+        );
+    }
+    // A new transaction remains independently executable after a matched control.
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecAction \"id:9454,phase:1,pass,ctl:forceRequestBodyVariable=on\"\n",
+            "SecRule REQUEST_BODY \"@contains apple\" \"id:9455,phase:2,deny,status:418\"\n",
+        ))
+        .unwrap();
+    let mut prior = rules.transaction(Request::new("POST").with_request_body(b"red apple"));
+    prior.process_request_headers().unwrap();
+    assert_eq!(
+        prior.process_request_body().unwrap(),
+        Outcome::Deny {
+            status: 418,
+            rule_id: 9455
+        }
+    );
+    let mut fresh = rules.transaction(Request::new("POST").with_request_body(b"green pear"));
+    fresh.process_request_headers().unwrap();
+    assert_eq!(fresh.process_request_body().unwrap(), Outcome::Continue);
 }
 
 #[test]
