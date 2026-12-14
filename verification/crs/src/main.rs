@@ -1282,11 +1282,18 @@ mod tests {
         let conflict = json!({"stages":[{"input":{"encoded_request":valid,"method":"GET","uri":"/other","version":"HTTP/1.1","data":"body"},"output":{}}]});
         let conflicting = parse_case(&json!({}), "x.yaml", &conflict);
         assert_eq!(
-            conflicting["assertions"][0]["projection_status"], "representable"
+            conflicting["assertions"][0]["projection_status"],
+            "representable"
         );
-        assert_eq!(conflicting["transactions"][0]["method"], bytes(&json!("POST")));
+        assert_eq!(
+            conflicting["transactions"][0]["method"],
+            bytes(&json!("POST"))
+        );
         assert_eq!(conflicting["transactions"][0]["uri"], bytes(&json!("/raw")));
-        assert_eq!(conflicting["transactions"][0]["version"], bytes(&json!("1.0")));
+        assert_eq!(
+            conflicting["transactions"][0]["version"],
+            bytes(&json!("1.0"))
+        );
     }
     #[test]
     fn missing_stage_input_is_pending_even_though_compatibility_defaults_are_projected() {

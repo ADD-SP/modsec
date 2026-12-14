@@ -91,7 +91,6 @@ source address/port, and status at every stage. These are adapter projection
 facts, not FTW runtime default semantics.
 
 There were 959 `data` and 4 `encoded_request` string values containing `/` or
-`\\`, counted as payload-reference candidates; the census did not resolve
-them. Six stages had pending projection status and 5,328 were representable.
+`\\`. These are lexical payload-content candidates, not path references: Go-FTW v2.3.0 at commit `7dfb95a878ab6eb74707315fe744e7bedaa1dcc1` treats `data` as template text (`test/data.go:15-31`) and reads files only to load selected YAML (`test/files.go:31-59`); `runner/run.go:134-181` builds the request from input. See README for exact GitHub links and SHA-256. No resolution/opening of those payload strings is appropriate, including file-looking data. Six stages had pending projection status and 5,328 were representable.
 Input enumeration records only source presence/types, not semantic equivalence
 of request or response handling.
