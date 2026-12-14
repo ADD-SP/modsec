@@ -8,12 +8,14 @@ use crate::{
 };
 
 /// Evaluate phase-one rules in source order; each matching rule runs until deny.
+#[allow(clippy::too_many_arguments)]
 pub(super) fn request_headers(
     mode: RuleEngineMode,
     rules: &[Rule],
     request: &Request<'_>,
     state: &mut TransactionState,
     removed_rule_tags: &mut Vec<String>,
+    removed_rule_ids: &mut Vec<crate::RuleIdRemoval>,
     ip_collection_key: &mut Option<String>,
     collections: &CollectionStore,
 ) -> Result<(Outcome, Vec<crate::RuleMessage>), TransactionError> {
@@ -42,6 +44,14 @@ pub(super) fn request_headers(
             .iter()
             .any(|tag| removed_rule_tags.iter().any(|excluded| excluded == tag))
         {
+            continue;
+        }
+        if removed_rule_ids.iter().any(|(ids, ranges)| {
+            ids.contains(&rule.id)
+                || ranges
+                    .iter()
+                    .any(|(start, end)| (*start..=*end).contains(&rule.id))
+        }) {
             continue;
         }
         let mut captures = None;
@@ -294,12 +304,19 @@ pub(super) fn request_headers(
                 audit_logging: rule.audit_logging,
             });
         }
+        // v3.0.17 executes collection initialization after variable actions in
+        // the same rule. Keep it deferred so a same-rule IP SetVar cannot see
+        // an initcol that has not yet taken effect; later rules see the key.
+        let mut pending_ip_key = None;
         for action in &rule.actions {
             match action {
                 RuleAction::Pass => {}
                 RuleAction::Skip { count } => skip_remaining = *count,
                 RuleAction::SkipAfter { marker } => skip_to_marker = Some(marker),
                 RuleAction::RemoveByTag { tag } => removed_rule_tags.push(tag.clone()),
+                RuleAction::RemoveById { ids, ranges } => {
+                    removed_rule_ids.push((ids.clone(), ranges.clone()))
+                }
                 RuleAction::SetVar { expression } => {
                     if !tx_regex_matches.is_empty() {
                         for (matched_value, matched_name) in &tx_regex_matches {
@@ -387,7 +404,13 @@ pub(super) fn request_headers(
                                     )
                                     .into());
                                 }
-                                let expanded = state.expand_bytes(value)?;
+                                let expanded = state.expand_bytes_with_context(
+                                    value,
+                                    matched
+                                        .as_ref()
+                                        .map(|(value, name)| (value.as_slice(), name.as_slice())),
+                                    Some(request.method()),
+                                )?;
                                 collections
                                     .store_or_update(
                                         Collection::Ip,
@@ -413,7 +436,10 @@ pub(super) fn request_headers(
                                 Some(request.method()),
                             )?;
                         }
-                    } else {
+                    } else if !expression
+                        .get(..10)
+                        .is_some_and(|prefix| prefix.eq_ignore_ascii_case(b"setvar:IP."))
+                    {
                         state.apply_setvar_bytes_with_context(
                             expression,
                             matched
@@ -437,7 +463,7 @@ pub(super) fn request_headers(
                         }
                     }
                 }
-                RuleAction::InitIp { key } => *ip_collection_key = Some(key.clone()),
+                RuleAction::InitIp { key } => pending_ip_key = Some(key.clone()),
                 RuleAction::Deny { status } => {
                     if mode == RuleEngineMode::On {
                         return Ok((
@@ -450,6 +476,9 @@ pub(super) fn request_headers(
                     }
                 }
             }
+        }
+        if let Some(key) = pending_ip_key {
+            *ip_collection_key = Some(key);
         }
     }
     Ok((Outcome::Continue, messages))
@@ -529,6 +558,7 @@ mod tests {
                 &Request::new("POST"),
                 &mut TransactionState::default(),
                 &mut Vec::new(),
+                &mut Vec::new(),
                 &mut None,
                 &empty_store()
             )
@@ -546,6 +576,7 @@ mod tests {
                 &Request::new("GET"),
                 &mut TransactionState::default(),
                 &mut Vec::new(),
+                &mut Vec::new(),
                 &mut None,
                 &empty_store()
             )
@@ -559,6 +590,7 @@ mod tests {
                 &rules,
                 &Request::new("POST"),
                 &mut TransactionState::default(),
+                &mut Vec::new(),
                 &mut Vec::new(),
                 &mut None,
                 &empty_store()
@@ -620,6 +652,7 @@ mod tests {
                 &Request::new("POST"),
                 &mut state,
                 &mut Vec::new(),
+                &mut Vec::new(),
                 &mut None,
                 &empty_store()
             )
@@ -665,6 +698,7 @@ mod tests {
                 &bad,
                 &Request::new("POST"),
                 &mut state,
+                &mut Vec::new(),
                 &mut Vec::new(),
                 &mut None,
                 &empty_store()

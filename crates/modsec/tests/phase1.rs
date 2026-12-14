@@ -1203,10 +1203,100 @@ fn ctl_rule_remove_by_tag_rejects_malformed_and_unimplemented_controls() {
         "ctl:ruleRemoveByTag",
         "ctl:ruleRemoveByTag=",
         "ctl:ruleRemoveByTag=bad?tag",
-        "ctl:ruleRemoveById=7002",
     ] {
         let source = format!("SecRuleEngine On\nSecAction \"id:7001,phase:1,pass,{action}\"\n");
         assert!(Engine.load(&source).is_err(), "accepted {action}");
+    }
+}
+
+#[test]
+fn ctl_rule_remove_by_id_is_ordered_and_transaction_local() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule TX:control \"@streq remove\" \"id:7000,phase:1,pass,ctl:ruleRemoveById=7001 7003-7004\"\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:7001,phase:1,deny,status:403,msg:removed\"\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:7002,phase:1,deny,status:404,msg:kept\"\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:7004,phase:1,deny,status:405\"\n",
+    )).unwrap();
+    let mut tx = rules.transaction(Request::new("POST"));
+    tx.tx_set("control", b"remove").unwrap();
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 404,
+            rule_id: 7002
+        }
+    );
+    assert_eq!(
+        tx.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>(),
+        [7000, 7002]
+    );
+    let mut fresh = rules.transaction(Request::new("POST"));
+    assert_eq!(
+        fresh.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 7001
+        }
+    );
+}
+
+#[test]
+fn secaction_ctl_rule_remove_by_id_runs_at_runtime() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecAction \"id:7010,phase:1,pass,nolog,ctl:ruleRemoveById=7011 7013-7014\"\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:7011,phase:1,deny,status:403,msg:removed\"\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:7012,phase:1,deny,status:404,msg:kept\"\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:7014,phase:1,deny,status:405,msg:ranged\"\n",
+    )).unwrap();
+    let mut tx = rules.transaction(Request::new("POST"));
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 404,
+            rule_id: 7012
+        }
+    );
+    assert_eq!(
+        tx.messages()
+            .iter()
+            .map(|message| message.rule_id)
+            .collect::<Vec<_>>(),
+        [7012]
+    );
+    let mut fresh = rules.transaction(Request::new("POST"));
+    assert_eq!(
+        fresh.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 404,
+            rule_id: 7012
+        }
+    );
+    assert_eq!(
+        fresh
+            .messages()
+            .iter()
+            .map(|message| message.rule_id)
+            .collect::<Vec<_>>(),
+        [7012]
+    );
+}
+
+#[test]
+fn ctl_rule_remove_by_id_rejects_bad_ids() {
+    for value in [
+        "",
+        "nope",
+        "2-1",
+        "-1",
+        "1-",
+        "1-2-3",
+        "999999999999999999999",
+    ] {
+        let source =
+            format!("SecRuleEngine On\nSecAction \"id:7000,phase:1,ctl:ruleRemoveById={value}\"\n");
+        assert!(Engine.load(&source).is_err(), "accepted {value:?}");
     }
 }
 #[test]
