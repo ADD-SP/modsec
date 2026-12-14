@@ -128,6 +128,26 @@ pub(super) fn compile(
                 let condition = compile_condition(&variable, &operator, line)?;
                 if actions.is_empty() {
                     pending_chain.push(condition);
+                    // An actionless member can be the terminal predicate when
+                    // a preceding member explicitly started a chain. In that
+                    // case the starter owns the identity, phase, actions, and
+                    // metadata; the complete predicate group executes as one rule.
+                    if let Some(id) = pending_chain_id.take() {
+                        let phase = pending_chain_phase.take().ok_or_else(|| {
+                            LoadError::new(line, "chain starter is missing phase")
+                        })?;
+                        let (log, message, logdata) =
+                            pending_chain_metadata.take().unwrap_or((true, None, None));
+                        rules.push(Rule {
+                            condition: RuleCondition::Group(std::mem::take(&mut pending_chain)),
+                            actions: std::mem::take(&mut pending_chain_actions),
+                            id,
+                            phase,
+                            log,
+                            message,
+                            logdata,
+                        });
+                    }
                     continue;
                 }
                 let mut predicates = std::mem::take(&mut pending_chain);

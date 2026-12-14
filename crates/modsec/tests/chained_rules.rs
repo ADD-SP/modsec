@@ -71,7 +71,7 @@ fn starter_disruption_and_metadata_are_conditional_on_complete_chain() {
 fn disruptive_actions_on_chain_children_are_rejected() {
     for action in ["deny", "pass"] {
         let source = format!(
-            "SecRuleEngine On\nSecRule REQUEST_METHOD \\\"@streq POST\\\" \\\"id:7011,phase:1,pass,chain\\\"\nSecRule TX:X \\\"@streq y\\\" \\\"{action}\\\"\n"
+            "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq POST\" \"id:7011,phase:1,pass,chain\"\nSecRule TX:X \"@streq y\" \"{action}\"\n"
         );
         assert!(Engine.load(&source).is_err(), "accepted child {action}");
     }
@@ -178,5 +178,32 @@ fn multiple_chain_members_keep_starter_identity_and_ordered_actions() {
     assert_eq!(
         complete.tx_get("order").unwrap(),
         Some(b"starter-middle-terminal".as_slice())
+    );
+}
+
+#[test]
+fn actionless_final_continuation_terminates_explicit_chain() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@streq POST\" \"id:7020,phase:1,deny,status:456,chain\"\n",
+            "SecRule TX:READY \"@streq yes\"\n"
+        ))
+        .unwrap();
+
+    let mut matching = rules.transaction(Request::new("POST"));
+    matching.tx_set("READY", b"yes").unwrap();
+    assert_eq!(
+        matching.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 456,
+            rule_id: 7020
+        }
+    );
+
+    let mut nonmatching = rules.transaction(Request::new("POST"));
+    assert_eq!(
+        nonmatching.process_request_headers().unwrap(),
+        Outcome::Continue
     );
 }
