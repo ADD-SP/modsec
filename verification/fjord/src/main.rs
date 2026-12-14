@@ -654,11 +654,38 @@ fn render_case_profile(generated: &Generated, portable: bool) -> String {
     } else {
         "[\"TX:fjord\",\"TX:count\",\"TX:flag\",\"TX:score\",\"INBOUND_DATA_ERROR\"]"
     };
+    let (rules, tx) = if portable {
+        // A seed/index-derived 64-bit token is both the exact operator
+        // argument and the paired URI value. This variable is host-provided.
+        let token = generated.id.bytes().fold(0xcbf29ce484222325u64, |h, b| {
+            h.wrapping_mul(0x100000001b3) ^ u64::from(b)
+        });
+        let matched = token.is_multiple_of(2);
+        let token_path = format!("/fjord-token-{token:016x}");
+        let transaction_path = if matched {
+            token_path.clone()
+        } else {
+            format!("/fjord-miss-{token:016x}")
+        };
+        let mut tx = generated.tx.clone();
+        if let Some(start) = tx.find("\"uri\":\"") {
+            let value_start = start + 7;
+            if let Some(end_rel) = tx[value_start..].find('"') {
+                tx.replace_range(value_start..value_start + end_rel, &transaction_path);
+            }
+        }
+        let rule = format!(
+            "SecRule REQUEST_URI \"@streq {token_path}\" \"id:998731,phase:1,pass,log,setvar:tx.fjord={token}\"\n"
+        );
+        (format!("{}{rule}", generated.rules), tx)
+    } else {
+        (generated.rules.clone(), generated.tx.clone())
+    };
     format!(
         "{{\"v\":1,\"id\":{},\"rules\":{},\"transactions\":[{}],\"probes\":{}}}",
         quoted(&generated.id),
-        quoted(&generated.rules),
-        generated.tx,
+        quoted(&rules),
+        tx,
         probes
     )
 }
@@ -834,6 +861,37 @@ mod tests {
             assert!(encoded.contains("\"probes\":[\"TX:fjord\"]"));
             assert!(!encoded.contains("TX:count"));
         }
+    }
+
+    #[test]
+    fn portable_pairing_has_seeded_64_bit_tokens_and_real_hit_miss_inputs() {
+        let mut hits = 0;
+        let mut misses = 0;
+        let mut distinct = std::collections::HashSet::new();
+        for seed in [1, 42, 0xfeed_beef, u64::MAX] {
+            for i in 0..48 {
+                let generated = generation(seed, "combination", i);
+                let encoded = render_case_profile(&generated, true);
+                let token = generated.id.bytes().fold(0xcbf29ce484222325u64, |h, b| {
+                    h.wrapping_mul(0x100000001b3) ^ u64::from(b)
+                });
+                let needle = format!("/fjord-token-{token:016x}");
+                assert!(encoded.contains(&format!("@streq {needle}")));
+                assert!(encoded.contains(&format!("setvar:tx.fjord={token}")));
+                let has_hit = encoded.contains(&format!("\"uri\":\"{needle}\""));
+                if has_hit {
+                    hits += 1;
+                } else {
+                    misses += 1;
+                }
+                distinct.insert(token);
+            }
+        }
+        assert!(
+            hits > 0 && misses > 0,
+            "both predicate outcomes are required"
+        );
+        assert!(distinct.len() > 100, "tokens must vary beyond rule IDs");
     }
 
     #[test]

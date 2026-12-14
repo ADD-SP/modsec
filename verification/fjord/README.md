@@ -66,3 +66,5 @@ Run author-side reference checks with `bash reference/self_test.sh`; it builds t
 ## Public-loader self-test evidence
 
 Run `reference/self_test.sh` to create a unique evidence directory under `${TMPDIR:-/tmp}`. Generator stdout is first captured as JSONL before checker invocation, so a checker failure preserves the exact input and cannot cause a generator broken pipe. The directory retains JSONL, TSV, and separate loader/transaction stderr logs. Concurrent invocations use independent directories and binaries.
+
+Portable-profile update: `--profile portable` adds a seed-derived 64-bit token in a `REQUEST_URI @streq` condition and its paired URI (alternating deliberate hit/miss). The predicate writes that token to `TX:fjord`; this uses a host-provided variable and introduces no non-TX probes. Rust tests sample four seeds and 192 token pairs, checking token diversity and both predicate outcomes after excluding IDs. The reference self-test checks loader acceptance for 288 emitted portable combination inputs across three seeds. This is loader evidence only: executable per-case reference match/effect assertions for those portable emitted inputs remain a gap.

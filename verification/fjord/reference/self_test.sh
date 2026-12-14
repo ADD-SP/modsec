@@ -36,6 +36,17 @@ python3 "$tmpdir/check_generated.py" "$tmpdir/mutation-diagnostics.log" < "$tmpd
 test -f "$tmpdir/mutation-diagnostics.log"
 awk -F '\t' '$1 == "ACCEPT" { accepted++ } $1 == "REJECT" { rejected++ } END { exit !(accepted && rejected) }' "$tmpdir/mutation-load.tsv"
 "$tmpdir/transaction_smoke" 2>"$tmpdir/transaction-smoke.stderr.log"
+# Portable profile: emitted 64-bit REQUEST_URI/operator pairs must load and
+# produce both actual matches and non-matches over several independent seeds.
+for seed in 11 42 987654321; do
+  "$root/target/debug/fjord-generator" --seed "$seed" --count 96 --mode combination --profile portable > "$tmpdir/portable-$seed.jsonl"
+  python3 "$tmpdir/check_generated.py" "$tmpdir/portable-$seed-diagnostics.log" < "$tmpdir/portable-$seed.jsonl" > "$tmpdir/portable-$seed-load.tsv"
+  test -f "$tmpdir/portable-$seed-diagnostics.log"
+  if grep -q '^REJECT\s' "$tmpdir/portable-$seed-load.tsv"; then
+    echo "portable sample rejected by v3.0.17 loader (seed $seed)" >&2
+    exit 1
+  fi
+done
 # Execute generated rules in one persistent reference process. Assert limited
 # accepted-case outputs; these are not specific chain hit/miss assertions.
 "$root/target/debug/fjord-generator" --seed 795318 --count 64 --mode foundation \
