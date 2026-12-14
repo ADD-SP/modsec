@@ -42,6 +42,9 @@ impl RequestVariables {
             if family.eq_ignore_ascii_case(b"ARGS_POST") {
                 return Some(Self::source_argument(request, key, false));
             }
+            if family.eq_ignore_ascii_case(b"REQUEST_COOKIES") {
+                return Some(cookie_values(request, Some(key)));
+            }
             return None;
         }
         let upper: Vec<u8> = selector.iter().map(u8::to_ascii_uppercase).collect();
@@ -69,6 +72,9 @@ impl RequestVariables {
                     .collect(),
             ),
             b"REQUEST_HEADERS_COUNT" => Some(vec![count_value(request.headers().len())]),
+            b"REQUEST_COOKIES" => Some(cookie_values(request, None)),
+            b"REQUEST_COOKIES_NAMES" => Some(cookie_names(request)),
+            b"REQUEST_COOKIES_COUNT" => Some(vec![count_value(cookie_count(request))]),
             b"ARGS" => Some(arguments_view(request.argument_view())),
             b"ARGS_GET" => Some(arguments(request.query_arguments().unwrap_or(&[]))),
             b"ARGS_POST" => Some(arguments(request.form_arguments().unwrap_or(&[]))),
@@ -196,6 +202,63 @@ fn argument_names<'a>(args: &[Argument<'a>]) -> Vec<Value<'a>> {
             bytes: Cow::Borrowed(a.name),
         })
         .collect()
+}
+fn cookie_count(request: &Request<'_>) -> usize {
+    request
+        .headers()
+        .iter()
+        .filter(|h| h.name.eq_ignore_ascii_case(b"Cookie"))
+        .map(|h| {
+            h.value
+                .split(|b| *b == b';')
+                .filter(|part| !trim_cookie(part).is_empty())
+                .count()
+        })
+        .sum()
+}
+fn cookie_values<'a>(request: &'a Request<'_>, wanted: Option<&[u8]>) -> Vec<Value<'a>> {
+    let mut result = Vec::new();
+    for header in request
+        .headers()
+        .iter()
+        .filter(|h| h.name.eq_ignore_ascii_case(b"Cookie"))
+    {
+        for part in header.value.split(|b| *b == b';') {
+            let part = trim_cookie(part);
+            if part.is_empty() {
+                continue;
+            }
+            let (name, value) = match part.iter().position(|b| *b == b'=') {
+                Some(i) => (trim_cookie(&part[..i]), trim_cookie(&part[i + 1..])),
+                None => (part, &[][..]),
+            };
+            if wanted.is_none_or(|key| key == name) {
+                result.push(Value {
+                    key: Some(name),
+                    bytes: Cow::Borrowed(value),
+                });
+            }
+        }
+    }
+    result
+}
+fn cookie_names<'a>(request: &'a Request<'_>) -> Vec<Value<'a>> {
+    cookie_values(request, None)
+        .into_iter()
+        .map(|v| Value {
+            key: None,
+            bytes: Cow::Borrowed(v.key.unwrap_or_default()),
+        })
+        .collect()
+}
+fn trim_cookie(mut bytes: &[u8]) -> &[u8] {
+    while bytes.first().is_some_and(|b| matches!(b, b' ' | b'\t')) {
+        bytes = &bytes[1..];
+    }
+    while bytes.last().is_some_and(|b| matches!(b, b' ' | b'\t')) {
+        bytes = &bytes[..bytes.len() - 1];
+    }
+    bytes
 }
 fn count_value(count: usize) -> Value<'static> {
     Value {
@@ -455,5 +518,38 @@ mod tests {
                 .as_ref(),
             b"shared"
         );
+    }
+
+    #[test]
+    fn cookies_are_borrowed_ordered_and_distinguish_empty_values() {
+        let headers = [Header {
+            name: b"Cookie",
+            value: b"a=; b=two; a=three",
+        }];
+        let req = Request::with_uri(b"GET", b"/").with_headers(&headers);
+        let values = RequestVariables::resolve(&req, b"REQUEST_COOKIES").unwrap();
+        assert_eq!(
+            values.iter().map(|v| v.bytes.as_ref()).collect::<Vec<_>>(),
+            [b"".as_slice(), b"two", b"three"]
+        );
+        assert_eq!(
+            RequestVariables::resolve(&req, b"REQUEST_COOKIES:a")
+                .unwrap()
+                .len(),
+            2
+        );
+        assert_eq!(
+            RequestVariables::resolve(&req, b"REQUEST_COOKIES_NAMES")
+                .unwrap()
+                .len(),
+            3
+        );
+        assert_eq!(
+            RequestVariables::resolve(&req, b"REQUEST_COOKIES_COUNT").unwrap()[0]
+                .bytes
+                .as_ref(),
+            b"3"
+        );
+        assert!(values.iter().all(|v| matches!(v.bytes, Cow::Borrowed(_))));
     }
 }
