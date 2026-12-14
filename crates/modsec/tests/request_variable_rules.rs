@@ -299,6 +299,14 @@ fn uri_query_and_cookie_selectors_execute_via_engine() {
             rule_id: 4
         }
     );
+    let query_argument = Request::with_uri(b"GET", b"/fruit?label=pear+tree");
+    assert_eq!(
+        run(
+            r#"SecRule ARGS_GET:label "@streq pear tree" "id:7,phase:1,deny""#,
+            query_argument
+        ),
+        Outcome::Deny { status: 403, rule_id: 7 }
+    );
     let cookie = Request::new("GET").with_headers(&headers);
     assert_eq!(
         run(
