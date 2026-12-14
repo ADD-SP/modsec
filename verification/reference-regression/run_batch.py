@@ -79,9 +79,14 @@ def main():
                     assertions = {}
                     for key in ("debug_log", "error_log", "audit_log"):
                         if key in expected:
-                            if key == "error_log":
+                            # The native probe currently exposes only the public
+                            # server-log callback. Never substitute it for a
+                            # debug log; an explicit captured debug_log field
+                            # (e.g. supplied by a future native probe) is needed.
+                            observed_field = ("server_log" if key == "error_log" else key)
+                            if observed_field in observation:
                                 try:
-                                    matched = re.search(expected[key], observation.get("server_log", "")) is not None
+                                    matched = re.search(expected[key], observation[observed_field]) is not None
                                 except (TypeError, re.error) as error:
                                     unavailable[key] = {"expected": expected[key], "assertion": "unvalidated",
                                                         "error": str(error)}
@@ -89,7 +94,7 @@ def main():
                                     assertions[key] = {"expected": expected[key], "assertion":
                                                        "matched" if matched else "mismatch"}
                                     if not matched:
-                                        item.update({"status": "failure", "category": "error_log_assertion_mismatch"})
+                                        item.update({"status": "failure", "category": f"{key}_assertion_mismatch"})
                             else:
                                 unavailable[key] = {"expected": expected[key],
                                                     "assertion": "unavailable_evidence"}
