@@ -58,7 +58,7 @@ peg::parser! {
         pub rule include_line() -> &'src str = is(lexer::Token::Include) p:(quoted() / path() / word()) eol() { p }
         pub rule action_line() -> &'src str = is(lexer::Token::SecAction) a:quoted() eol() { a }
         pub rule rule_line() -> (&'src str, &'src str, &'src str) =
-            is(lexer::Token::SecRule) v:word() op:quoted() actions:quoted() eol() { (v, op, actions) }
+            is(lexer::Token::SecRule) v:(word() / path()) op:quoted() actions:quoted() eol() { (v, op, actions) }
     }
 }
 
@@ -159,6 +159,12 @@ enum RuleCondition {
     },
     /// Apply a supported byte or numeric operator to the request method.
     MethodOperator {
+        operator: MethodOperator,
+        parameter: String,
+        negated: bool,
+    },
+    /// Compare the host-supplied response status as decimal bytes.
+    ResponseStatus {
         operator: MethodOperator,
         parameter: String,
         negated: bool,
@@ -380,6 +386,11 @@ impl Engine {
                     .trim()
                     .to_owned();
                 statements.push(compile::Statement::ResponseBodyAccess { value, line });
+                continue;
+            }
+            if text.trim() == "SecResponseBodyMimeTypesClear"
+                || text.trim_start().starts_with("SecResponseBodyMimeType ")
+            {
                 continue;
             }
             if let Ok(action) = statement::parse_action(text) {
@@ -610,6 +621,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             self.ruleset.enabled,
             &self.ruleset.rules,
             self.request.method(),
+            self.request.response_status(),
             &mut self.state,
             &mut self.ip_collection_key,
             &self.collections,
@@ -641,6 +653,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             self.ruleset.enabled,
             &self.ruleset.rules,
             self.request.method(),
+            self.request.response_status(),
             &mut self.state,
             &mut self.ip_collection_key,
             &self.collections,
@@ -700,6 +713,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             self.ruleset.enabled,
             &self.ruleset.rules,
             self.request.method(),
+            self.request.response_status(),
             &mut self.state,
             &mut self.ip_collection_key,
             &self.collections,

@@ -12,6 +12,7 @@ pub(super) fn request_headers(
     enabled: bool,
     rules: &[Rule],
     method: &[u8],
+    response_status: Option<u16>,
     state: &mut TransactionState,
     ip_collection_key: &mut Option<String>,
     collections: &CollectionStore,
@@ -76,6 +77,17 @@ pub(super) fn request_headers(
                     crate::operators::negate(matched, *negated)
                 }
             }
+            RuleCondition::ResponseStatus { operator, parameter, negated } => response_status
+                .map(|status| {
+                    let value = status.to_string();
+                    let matched = match operator {
+                        MethodOperator::String(op) => op.evaluate(value.as_bytes(), parameter.as_bytes()),
+                        MethodOperator::Numeric(op) => op.evaluate(value.as_bytes(), parameter.as_bytes()),
+                        _ => false,
+                    };
+                    crate::operators::negate(matched, *negated)
+                })
+                .unwrap_or(false),
             RuleCondition::TxValue {
                 name,
                 operator,

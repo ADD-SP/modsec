@@ -462,6 +462,12 @@ pub(super) fn compile(
                         parameter: parameter.to_owned(),
                         negated,
                     }
+                } else if variable.eq_ignore_ascii_case("RESPONSE_STATUS") {
+                    RuleCondition::ResponseStatus {
+                        operator,
+                        parameter: parameter.to_owned(),
+                        negated,
+                    }
                 } else {
                     if variable != "REQUEST_METHOD" {
                         return Err(LoadError::new(line, "unsupported variable"));
