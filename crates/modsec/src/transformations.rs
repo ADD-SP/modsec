@@ -52,6 +52,11 @@ pub enum Transformation {
     Base64Decode,
     /// Replace the input with its decimal byte length in ASCII.
     Length,
+    /// Replace each `/* ... */` comment with one space; unterminated comments
+    /// consume the rest of the input and are also replaced with one space.
+    ReplaceComments,
+    /// Remove comment delimiter bytes (`/*`, `*/`, `<!--`, `-->`, `--`, `#`).
+    RemoveCommentsChar,
 }
 
 /// Apply a transformation list to bytes, preserving an input borrow when possible.
@@ -95,9 +100,67 @@ pub fn apply_transformations<'a>(
             Transformation::NormalizePathWin => normalize_path(value, true),
             Transformation::Base64Decode => base64_decode(value),
             Transformation::Length => Cow::Owned(value.len().to_string().into_bytes()),
+            Transformation::ReplaceComments => replace_comments(value),
+            Transformation::RemoveCommentsChar => remove_comments_char(value),
         };
     }
     value
+}
+
+fn replace_comments(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
+    let input = value.as_ref();
+    let mut out = Vec::with_capacity(input.len());
+    let mut i = 0;
+    let mut in_comment = false;
+    let mut changed = false;
+    while i < input.len() {
+        if in_comment {
+            if input.get(i..i + 2) == Some(b"*/") {
+                in_comment = false;
+                out.push(b' ');
+                i += 2;
+            } else {
+                i += 1;
+            }
+        } else if input.get(i..i + 2) == Some(b"/*") {
+            changed = true;
+            in_comment = true;
+            i += 2;
+        } else {
+            out.push(input[i]);
+            i += 1;
+        }
+    }
+    if in_comment {
+        out.push(b' ');
+    }
+    if changed { Cow::Owned(out) } else { value }
+}
+
+fn remove_comments_char(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
+    let input = value.as_ref();
+    let mut out = Vec::with_capacity(input.len());
+    let mut i = 0;
+    while i < input.len() {
+        let skip = if input.get(i..i + 4) == Some(b"<!--") {
+            4
+        } else if input.get(i..i + 3) == Some(b"-->") {
+            3
+        } else if input.get(i..i + 2) == Some(b"/*")
+            || input.get(i..i + 2) == Some(b"*/")
+            || input.get(i..i + 2) == Some(b"--")
+        {
+            2
+        } else if input[i] == b'#' {
+            1
+        } else {
+            out.push(input[i]);
+            i += 1;
+            continue;
+        };
+        i += skip;
+    }
+    if out == input { value } else { Cow::Owned(out) }
 }
 
 fn utf8_to_unicode(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {

@@ -708,6 +708,8 @@ pub(super) fn compile(
                                 "base64Decode" => crate::Transformation::Base64Decode,
                                 "length" => crate::Transformation::Length,
                                 "compressWhitespace" => crate::Transformation::CompressWhitespace,
+                                "replaceComments" => crate::Transformation::ReplaceComments,
+                                "removeCommentsChar" => crate::Transformation::RemoveCommentsChar,
                                 _ => {
                                     return Err(LoadError::new(
                                         line,
