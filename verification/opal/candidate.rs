@@ -49,8 +49,10 @@ fn run(v: &Value) -> Value {
         let mut t=engine.transaction(&input); let mut returns=Vec::new(); let mut error=None;
         let probes: Vec<String> = v.get("probes").and_then(Value::as_array).into_iter().flatten().filter_map(Value::as_str).map(str::to_owned).collect();
         let mut samples=Vec::new();
+        let mut phase_ids=Vec::new();
         for (index,phase) in [Phase::Connection,Phase::Uri,Phase::RequestHeaders,Phase::RequestBody,Phase::ResponseHeaders,Phase::ResponseBody,Phase::Logging].into_iter().enumerate() {
             match t.process_phase(phase) { Ok(())=>returns.push(1), Err(e)=>{error=Some(e.to_string());returns.push(-1);break;} }
+            phase_ids.push(index+1);
             if [0,1,2,3,4,5].contains(&index) {
                 let state=t.state();
                 let mut sample=serde_json::Map::new();
@@ -61,11 +63,14 @@ fn run(v: &Value) -> Value {
                 }
                 samples.push(Value::Object(sample));
             }
+            // A connector observes the intervention after each phase and must not
+            // invoke later phases once the host has been told to stop.
+            if t.intervention().is_some() { break; }
         }
         let state=t.state();
         let logs:Vec<_>=state.logs.iter().map(|l|json!({"rule":l.rule,"message":String::from_utf8_lossy(&l.message)})).collect();
         let intervention=match t.intervention() {Some(modsec::runtime::Intervention::Deny(s))=>json!({"kind":"deny","status":s}),Some(modsec::runtime::Intervention::Redirect(u))=>json!({"kind":"redirect","url":String::from_utf8_lossy(u)}),None=>Value::Null};
-        let mut outcome=json!({"index":i,"returns":returns,"intervention":intervention,"logs":logs,"probes":samples});
+        let mut outcome=json!({"index":i,"returns":returns,"phase_ids":phase_ids,"intervention":intervention,"logs":logs,"probes":samples});
         // Preserve the engine's raw audit rendering separately from errors in
         // the audit API, so a missing/failed audit is observable independently.
         match t.render_audit(Default::default()) {
