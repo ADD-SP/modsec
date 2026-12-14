@@ -24,6 +24,11 @@ directory = pathlib.Path(sys.argv[1])
 for profile in ("foundation", "mutation"):
     for index, line in enumerate((directory / f"{profile}.jsonl").open()):
         case = json.loads(line)
+        assert case["v"] == 1
+        assert isinstance(case["id"], str) and isinstance(case["rules"], str)
+        assert isinstance(case["transactions"], list)
+        if profile == "mutation":
+            assert case["transactions"], "mutation candidate lacks transaction context"
         (directory / f"{profile}-{index}.rules").write_text(case["rules"])
 PY
 

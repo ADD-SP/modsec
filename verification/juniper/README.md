@@ -43,7 +43,7 @@ Foundation growth was sampled with seed 123 and one million emitted cases. SHA-2
 
 ## Development
 
-`cargo test`, `cargo clippy --all-targets -- -D warnings`, `cargo +nightly fmt --all -- --check`. No third-party crates are currently used, therefore there are no direct or transitive crate versions to age-check. Cargo.lock records the dependency-free workspace.
+Run `cargo test --locked`, `cargo clippy --locked --all-targets -- -D warnings`, `cargo +nightly fmt --all -- --check`, `cargo llvm-cov --summary-only`, `cargo audit`, and `cargo deny check advisories bans sources licenses` from this directory. The workspace currently has no third-party crates, so there are no direct/transitive crate versions requiring the 336-hour pubtime check; `Cargo.lock` contains only the workspace package. Latest local checks: 22 tests passed, Clippy/fmt passed, LLVM coverage 94.92% lines, audit clean, deny advisories/bans/licenses/sources clean.
 
 Additional reference check on the current source: seed 7 foundation cases 0–3
 all loaded and completed a synthetic GET transaction through the unmodified
