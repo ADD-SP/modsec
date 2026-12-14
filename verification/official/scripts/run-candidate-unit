@@ -29,10 +29,10 @@ modsec = { path = "$engine/crates/modsec" }
 serde_json = "=1.0.28"
 EOF
 
-# Use a lockfile derived from the pinned candidate workspace, then verify it
-# before compiling this scratch-only executable.
+# The candidate runner has its own checked-in lockfile. This keeps the
+# scratch path dependency reproducible without changing the candidate tree.
+cp "$repo/candidate-unit.Cargo.lock" "$tmp/Cargo.lock"
 cargo build --locked --manifest-path "$engine/Cargo.toml" -p modsec
-cargo generate-lockfile --manifest-path "$tmp/Cargo.toml"
 cargo build --locked --manifest-path "$tmp/Cargo.toml"
 
 adapter="$repo/target/debug/official-adapter"
