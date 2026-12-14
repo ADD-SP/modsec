@@ -59,8 +59,9 @@ peg::parser! {
         pub rule sec_rule() -> (usize, usize, usize, usize, usize, usize) =
             ws0:position!() "SecRule" ws() t0:position!()
             (!ws() [_])+ t1:position!() ws() o0:position!() quoted() o1:position!()
-            ws() a0:position!() quoted() a1:position!() ws0:position!() ![_]
-            { (t0, t1, o0, o1, a0, a1) }
+            actions:(ws() a0:position!() quoted() a1:position!() { (a0, a1) })?
+            ws0:position!() ![_]
+            { let (a0, a1) = actions.unwrap_or((ws0, ws0)); (t0, t1, o0, o1, a0, a1) }
         pub rule sec_action() -> (usize, usize) =
             ws0() "SecAction" ws() a0:position!() quoted() a1:position!() ws0() ![_]
             { (a0, a1) }
@@ -178,6 +179,15 @@ mod tests {
         assert_eq!(parsed.actions, r#""id:900990,phase:1,pass,nolog""#);
         assert_eq!(&input[parsed.span], input);
         assert!(parse(input).is_err());
+    }
+
+    #[test]
+    fn parses_chained_rule_continuation_without_actions() {
+        let input = r#"SecRule TX:EARLY_BLOCKING "@eq 1""#;
+        let parsed = parse(input).unwrap();
+        assert_eq!(parsed.targets, "TX:EARLY_BLOCKING");
+        assert_eq!(parsed.operator, r#""@eq 1""#);
+        assert_eq!(parsed.actions, "");
     }
 
     #[test]
