@@ -1,3 +1,6 @@
 fn main() {
-    lalrpop::process_root().expect("LALRPOP source processing must succeed");
+    lalrpop::Configuration::new()
+        .use_cargo_dir_conventions()
+        .process()
+        .expect("LALRPOP source processing must succeed");
 }

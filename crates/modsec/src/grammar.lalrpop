@@ -1,0 +1,14 @@
+use crate::{Rule, RuleSet};
+
+ grammar;
+
+pub Ruleset: RuleSet = {
+    "SecRuleEngine" "On" <rules:Rule*> => RuleSet { rules },
+};
+
+Rule: Rule = {
+    "SecRule" "REQUEST_METHOD" "\"@streq" <method:Upper> "\"" "\"id:" <id:UInt> ",phase:1,deny,status:" <status:UInt> "\"" => Rule { method, id, status },
+};
+
+Upper: String = <s:r"[A-Z]+"> => s.to_owned();
+UInt: u16 = <s:r"[0-9]+"> => s.parse().unwrap_or(u16::MAX);
