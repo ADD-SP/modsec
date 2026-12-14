@@ -3,6 +3,24 @@
 //! The first slice supports `SecRuleEngine On` and one-line `SecRule`
 //! directives using `REQUEST_METHOD`, `@streq`, `id`, `phase:1`, `deny`, and
 //! `status`. Unsupported syntax is rejected rather than ignored.
+//!
+//! # Borrowed HTTP input
+//!
+//! ```
+//! use modsec::{Engine, Header, Request};
+//! let rules = Engine.load("SecRuleEngine On").unwrap();
+//! let request_headers = [Header { name: b"Host", value: b"example.test" }];
+//! let response_headers = [Header { name: b"Content-Type", value: b"application/octet-stream" }];
+//! let body = [0xff, 0x00];
+//! let request = Request::with_uri(b"POST", b"/upload")
+//!     .with_headers(&request_headers)
+//!     .with_request_body(&body)
+//!     .with_response_headers(&response_headers)
+//!     .with_response_body(&body);
+//! let transaction = rules.transaction(request);
+//! assert_eq!(transaction.request_body(), Some(body.as_slice()));
+//! assert_eq!(transaction.response_headers().unwrap()[0].value, b"application/octet-stream");
+//! ```
 
 use std::{error::Error, fmt};
 
@@ -38,6 +56,9 @@ pub struct Request<'a> {
     uri: &'a [u8],
     headers: &'a [Header<'a>],
     arguments: &'a [Argument<'a>],
+    request_body: Option<&'a [u8]>,
+    response_headers: Option<&'a [Header<'a>]>,
+    response_body: Option<&'a [u8]>,
 }
 impl<'a> Request<'a> {
     /// Construct a request from borrowed method and URI bytes.
@@ -47,6 +68,9 @@ impl<'a> Request<'a> {
             uri,
             headers: &[],
             arguments: &[],
+            request_body: None,
+            response_headers: None,
+            response_body: None,
         }
     }
 
@@ -64,6 +88,24 @@ impl<'a> Request<'a> {
     /// Attach ordered parsed arguments, preserving duplicates and raw bytes.
     pub fn with_arguments(mut self, arguments: &'a [Argument<'a>]) -> Self {
         self.arguments = arguments;
+        self
+    }
+
+    /// Attach request-body bytes by borrow. `Some(&[])` denotes a present empty body.
+    pub fn with_request_body(mut self, body: &'a [u8]) -> Self {
+        self.request_body = Some(body);
+        self
+    }
+
+    /// Attach response headers in caller order, preserving duplicate fields.
+    pub fn with_response_headers(mut self, headers: &'a [Header<'a>]) -> Self {
+        self.response_headers = Some(headers);
+        self
+    }
+
+    /// Attach response-body bytes by borrow. No text decoding or copy is performed.
+    pub fn with_response_body(mut self, body: &'a [u8]) -> Self {
+        self.response_body = Some(body);
         self
     }
 
@@ -85,6 +127,21 @@ impl<'a> Request<'a> {
     /// Parsed arguments in caller-provided order, including duplicates.
     pub fn arguments(&self) -> &'a [Argument<'a>] {
         self.arguments
+    }
+
+    /// Request body bytes, or `None` when not supplied.
+    pub fn request_body(&self) -> Option<&'a [u8]> {
+        self.request_body
+    }
+
+    /// Response headers, or `None` when not supplied; order and duplicates are intact.
+    pub fn response_headers(&self) -> Option<&'a [Header<'a>]> {
+        self.response_headers
+    }
+
+    /// Response body bytes, or `None` when not supplied.
+    pub fn response_body(&self) -> Option<&'a [u8]> {
+        self.response_body
     }
 
     /// URI path bytes before the first `?`, or the full URI if absent.
@@ -259,6 +316,21 @@ pub struct Transaction<'s, 'r> {
     processed: bool,
 }
 impl Transaction<'_, '_> {
+    /// Borrow the transaction's request body, if attached.
+    pub fn request_body(&self) -> Option<&[u8]> {
+        self.request.request_body()
+    }
+
+    /// Borrow the transaction's response headers, if attached.
+    pub fn response_headers(&self) -> Option<&[Header<'_>]> {
+        self.request.response_headers()
+    }
+
+    /// Borrow the transaction's response body, if attached.
+    pub fn response_body(&self) -> Option<&[u8]> {
+        self.request.response_body()
+    }
+
     /// Evaluate request-header rules once and return the observable decision.
     pub fn process_request_headers(&mut self) -> Outcome {
         if self.processed {

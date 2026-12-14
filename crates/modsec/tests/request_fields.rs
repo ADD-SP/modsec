@@ -81,3 +81,59 @@ fn method_bytes_are_borrowed_without_utf8_conversion() {
     assert_eq!(request.method(), &method);
     assert_eq!(request.method().as_ptr(), method.as_ptr());
 }
+
+#[test]
+fn request_and_response_bodies_and_headers_stay_borrowed_in_transaction() {
+    let rules = modsec::Engine.load("SecRuleEngine On").unwrap();
+    let request_body = [0xff, 0, b'x'];
+    let response_body = [0, 0xfe];
+    let response_headers = [
+        Header {
+            name: b"Set-Cookie",
+            value: b"a=1",
+        },
+        Header {
+            name: b"Set-Cookie",
+            value: b"b=2",
+        },
+    ];
+    let txn = rules.transaction(
+        Request::with_uri(b"GET", b"/")
+            .with_request_body(&request_body)
+            .with_response_headers(&response_headers)
+            .with_response_body(&response_body),
+    );
+    assert_eq!(txn.request_body(), Some(request_body.as_slice()));
+    assert_eq!(txn.request_body().unwrap().as_ptr(), request_body.as_ptr());
+    assert_eq!(txn.response_body(), Some(response_body.as_slice()));
+    assert_eq!(
+        txn.response_body().unwrap().as_ptr(),
+        response_body.as_ptr()
+    );
+    let got = txn.response_headers().unwrap();
+    assert_eq!(got, &response_headers);
+    assert_eq!(got.as_ptr(), response_headers.as_ptr());
+    assert_eq!(got[0].value.as_ptr(), response_headers[0].value.as_ptr());
+}
+
+#[test]
+fn absent_and_empty_inputs_are_distinguishable_and_transactions_isolate() {
+    let rules = modsec::Engine.load("SecRuleEngine On").unwrap();
+    let absent = rules.transaction(Request::with_uri(b"GET", b"/"));
+    assert_eq!(absent.request_body(), None);
+    assert_eq!(absent.response_headers(), None);
+    assert_eq!(absent.response_body(), None);
+    let empty: &[u8] = b"";
+    let empty_headers: &[Header<'_>] = &[];
+    let present = rules.transaction(
+        Request::with_uri(b"GET", b"/")
+            .with_request_body(empty)
+            .with_response_headers(empty_headers)
+            .with_response_body(empty),
+    );
+    assert_eq!(present.request_body(), Some(&[][..]));
+    assert_eq!(present.response_headers(), Some(&[][..]));
+    assert_eq!(present.response_body(), Some(&[][..]));
+    fn assert_send<T: Send>(_: T) {}
+    assert_send(present);
+}
