@@ -786,6 +786,27 @@ fn configured_separator_changes_phase_one_argument_visibility() {
 }
 
 #[test]
+fn configured_separator_exposes_parsed_query_values_to_phase_rules() {
+    use modsec::{Engine, Outcome, Request};
+    let rules = Engine
+        .load(
+            "SecRuleEngine On\nSecArgumentSeparator :\nSecRule ARGS:color \"@streq red\" \"id:209914,phase:1,deny,status:405\"\n",
+        )
+        .unwrap();
+    let outcome = rules
+        .transaction(Request::with_uri(b"GET", b"/?fruit=pear:color=red"))
+        .process_request_headers()
+        .unwrap();
+    assert_eq!(
+        outcome,
+        Outcome::Deny {
+            status: 405,
+            rule_id: 209914
+        }
+    );
+}
+
+#[test]
 fn argument_policy_changes_phase_rule_visibility_at_boundaries() {
     use modsec::{Engine, Outcome, Request};
 
