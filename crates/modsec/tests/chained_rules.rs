@@ -133,6 +133,28 @@ fn chain_continuation_cannot_cross_a_directive() {
 }
 
 #[test]
+fn target_update_between_chain_members_does_not_break_chain() {
+    // Native v3.0.17 accepts a target-update directive between explicit
+    // chain members. It configures the starter; it is not an executable rule
+    // that should be grouped into or terminate the chain.
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@streq POST\" \"id:7010,phase:1,pass,chain\"\n",
+            "SecRuleUpdateTargetById 7010 \"ARGS:extra\"\n",
+            "SecRule TX:READY \"@streq yes\" \"setvar:TX.chain=matched\"\n"
+        ))
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("POST"));
+    tx.tx_set("READY", b"yes").unwrap();
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Continue
+    );
+    assert_eq!(tx.tx_get("chain").unwrap(), Some(b"matched".as_slice()));
+}
+
+#[test]
 fn starter_setvar_precedes_terminal_setvar_only_after_full_match() {
     let rules = Engine.load(concat!(
         "SecRuleEngine On\n",
