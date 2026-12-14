@@ -1047,7 +1047,7 @@ pub(super) fn compile(
                 // action, even when the default is deny.
                 let effective_deny = deny
                     || (block
-                        && inherited.as_ref().is_none_or(|d| {
+                        && inherited.as_ref().is_some_and(|d| {
                             d.disruptive == crate::defaults::DisruptiveAction::Deny
                         }));
                 let effective_pass = pass
@@ -1066,6 +1066,7 @@ pub(super) fn compile(
                     || (parent.is_none()
                         && !effective_deny
                         && !effective_pass
+                        && !block
                         && compiled_actions.is_empty()
                         && inherited.is_none()
                         && skip.is_none()

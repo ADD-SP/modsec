@@ -290,7 +290,7 @@ fn omitted_and_repeated_default_phases_resolve_like_v3() {
 }
 
 #[test]
-fn explicit_block_without_default_action_keeps_rule_status() {
+fn explicit_block_without_default_action_does_not_intervene() {
     use modsec::{Engine, Outcome, Request};
     let rules = Engine
         .load(concat!(
@@ -299,13 +299,8 @@ fn explicit_block_without_default_action_keeps_rule_status() {
         ))
         .unwrap();
     let mut tx = rules.transaction(Request::new("POST"));
-    assert_eq!(
-        tx.process_request_headers().unwrap(),
-        Outcome::Deny {
-            status: 409,
-            rule_id: 7095
-        }
-    );
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.messages()[0].rule_id, 7095);
 }
 
 /// Compile the entire unchanged setup file through the public engine API.
