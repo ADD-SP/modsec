@@ -6,8 +6,8 @@
 #include <string>
 #include <cstdint>
 
-// Binary stdin protocol: MRQ1, then length-prefixed method, URI, HTTP version,
-// u32 header count and ordered length-prefixed name/value pairs, then body.
+// Binary stdin protocol: MRQ1 request-only, or MRQ2 with response fields.
+// Length-prefixed fields preserve embedded NUL bytes.
 static bool readU32(uint32_t &n) { unsigned char b[4]; if (!std::cin.read(reinterpret_cast<char*>(b),4)) return false; n=(uint32_t(b[0])<<24)|(uint32_t(b[1])<<16)|(uint32_t(b[2])<<8)|b[3]; return true; }
 static bool readBytes(std::string &s) { uint32_t n; if (!readU32(n)) return false; s.resize(n); return n == 0 || bool(std::cin.read(s.data(), n)); }
 int main(int argc, char **argv) {
@@ -16,7 +16,8 @@ int main(int argc, char **argv) {
     modsecurity::RulesSet rules; int loaded=rules.loadFromUri(argv[1]); std::cout << "load\t" << loaded << "\n";
     if (loaded < 0) { std::cerr << "profile_load_failed\t" << rules.m_parserError.str() << "\n"; return 1; }
     char magic[4]; std::string method,uri,version;
-    if (!std::cin.read(magic,4) || std::string(magic,4)!="MRQ1" || !readBytes(method) || !readBytes(uri) || !readBytes(version)) { std::cerr << "invalid_frame\n"; return 2; }
+    if (!std::cin.read(magic,4) || (std::string(magic,4)!="MRQ1" && std::string(magic,4)!="MRQ2") || !readBytes(method) || !readBytes(uri) || !readBytes(version)) { std::cerr << "invalid_frame\n"; return 2; }
+    const bool framed_response = std::string(magic,4)=="MRQ2";
     uint32_t count; if (!readU32(count) || count>100000) { std::cerr << "invalid_header_count\n"; return 2; }
     modsecurity::Transaction tx(&engine,&rules,nullptr); int rc=tx.processConnection("127.0.0.1",12345,"127.0.0.1",80);
     if (rc>=0) rc=tx.processURI(uri.c_str(),method.c_str(),version.c_str());
@@ -27,6 +28,22 @@ int main(int argc, char **argv) {
     if(rc>=0 && !body.empty()) rc=tx.processRequestBody();
     modsecurity::ModSecurityIntervention intervention{}; bool disrupted=tx.intervention(&intervention);
     std::cout << "request\t" << rc << "\tintervention=" << disrupted << "\tstatus=" << (disrupted?intervention.status:0) << "\n";
+    if (framed_response) {
+        uint32_t response_status, response_count;
+        std::string response_proto, response_body;
+        if (!readU32(response_status) || !readBytes(response_proto) || !readU32(response_count) || response_count>100000) { std::cerr << "invalid_response_frame\n"; return 2; }
+        for (uint32_t i=0; rc>=0 && i<response_count; ++i) {
+            std::string key,value;
+            if (!readBytes(key)||!readBytes(value)) { std::cerr << "truncated_response_header\n"; return 2; }
+            rc=tx.addResponseHeader(reinterpret_cast<const unsigned char*>(key.data()),key.size(),reinterpret_cast<const unsigned char*>(value.data()),value.size());
+        }
+        if (!readBytes(response_body)) { std::cerr << "truncated_response_body\n"; return 2; }
+        if (rc>=0) rc=tx.processResponseHeaders(static_cast<int>(response_status),response_proto);
+        if (rc>=0 && !response_body.empty()) rc=tx.appendResponseBody(reinterpret_cast<const unsigned char*>(response_body.data()),response_body.size());
+        if (rc>=0 && !response_body.empty()) rc=tx.processResponseBody();
+        modsecurity::ModSecurityIntervention response_intervention{}; bool response_disrupted=tx.intervention(&response_intervention);
+        std::cout << "response\t" << rc << "\tintervention=" << response_disrupted << "\tstatus=" << (response_disrupted?response_intervention.status:0) << "\n";
+    }
     for(const auto &m:tx.m_rulesMessages) std::cout << "rule\t" << m.m_rule.m_ruleId << "\tphase=" << m.getPhase() << "\n";
     tx.processLogging(); return rc<0?1:0;
 }

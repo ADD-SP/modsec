@@ -77,15 +77,19 @@ to `Transaction::addRequestHeader` as ordered name/value pairs, including repeat
 calls when represented as distinct input pairs; no Host value is substituted.
 The FTW YAML object model cannot preserve duplicate identical mapping keys, and
 the fixture adapter currently accepts only string-to-string header mappings.
-The runner now accepts a binary `MRQ1` frame on stdin: length-prefixed method,
+The runner accepts binary `MRQ1` request-only and `MRQ2` request/response frames: length-prefixed method,
 URI and HTTP version, an ordered count and length-prefixed header name/value
 pairs, then a length-prefixed request body. This preserves embedded NUL bytes
 and repeated header names without argv or YAML-map key loss at the native
 boundary. The replay helper encodes these frames and includes data/body when
 decoded as text. The native runner processes request headers, appends the full
-body byte range and runs request-body processing when nonempty. Response-side
-stage fields and byte-valued YAML scalars remain unsupported and must not be
-claimed as covered. A discriminating KAT passes a NUL-bearing body alongside a
+body byte range and runs request-body processing when nonempty. `MRQ2` adds a
+numeric response status, protocol, ordered response headers, and length-prefixed
+response body; the runner forwards those via public response transaction methods
+and emits response-stage results separately. Replay maps textual
+`response_status` by its leading status code plus `response_body`/`response_data`.
+Arbitrary response-header encodings and byte-valued YAML scalars remain
+unsupported. A discriminating response-phase KAT passes a NUL-bearing body alongside a
 body token, and two ordered duplicate headers whose later value is observed.
 This proves transport fidelity at the adapter boundary, not end-to-end CRS
 fixture compatibility. No fixture destination is used. Reproduce after

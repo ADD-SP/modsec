@@ -17,6 +17,12 @@ class NativeRunnerTests(unittest.TestCase):
         def item(value: bytes) -> bytes:
             return struct.pack(">I", len(value)) + value
         return b"MRQ1" + item(method) + item(uri) + item(b"1.1") + struct.pack(">I", len(headers)) + b"".join(item(k)+item(v) for k,v in headers) + item(body)
+    @staticmethod
+    def response_frame(response_status=200, response_headers=(), response_body=b"", **request) -> bytes:
+        frame = NativeRunnerTests.frame(**request).replace(b"MRQ1", b"MRQ2", 1)
+        def item(value: bytes) -> bytes:
+            return struct.pack(">I", len(value)) + value
+        return frame + struct.pack(">I", response_status) + item(b"HTTP/1.1") + struct.pack(">I", len(response_headers)) + b"".join(item(k)+item(v) for k,v in response_headers) + item(response_body)
     @classmethod
     def setUpClass(cls) -> None:
         cls.tmp = tempfile.TemporaryDirectory()
@@ -98,6 +104,27 @@ SecRule REQUEST_BODY "@contains bodytoken" "id:910006,phase:2,pass,log,msg:'body
         self.assertEqual(result.returncode,0,result.stderr.decode())
         self.assertIn(b"rule\t910005",result.stdout)
         self.assertIn(b"rule\t910006",result.stdout)
+
+    def test_framed_response_body_is_length_aware_and_runs_response_phase(self) -> None:
+        rules = '''SecRuleEngine On
+SecResponseBodyAccess On
+SecRule RESPONSE_BODY "@contains response-token" "id:910007,phase:4,pass,log,msg:'response body observed'"
+'''
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/"response.conf"; path.write_text(rules)
+            frame=self.response_frame(response_body=b"A\x00response-token")
+            result=subprocess.run([str(self.binary),str(path)],input=frame,capture_output=True)
+        self.assertEqual(result.returncode,0,result.stderr.decode())
+        self.assertIn(b"response\t",result.stdout)
+        self.assertIn(b"rule\t910007\tphase=4",result.stdout)
+
+    def test_response_phase_does_not_run_without_response_frame(self) -> None:
+        rules='''SecRuleEngine On
+SecRule RESPONSE_BODY "@contains response-token" "id:910008,phase:4,pass,log,msg:'response body observed'"
+'''
+        result=self.run_rules(rules)
+        self.assertEqual(result.returncode,0,result.stderr)
+        self.assertNotIn("rule\t910008",result.stdout)
 
 
 if __name__ == "__main__":

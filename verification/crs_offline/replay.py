@@ -49,11 +49,28 @@ def replay(fixture: Path, rules: Path, runner: Path, test_id: str) -> dict:
         raise ValueError("method and uri must be text")
     def field(value: bytes) -> bytes:
         return struct.pack(">I", len(value)) + value
-    frame = b"MRQ1" + field(method.encode()) + field(uri.encode()) + field(b"1.1")
+    response_status = fields.get("response_status")
+    response_body = fields.get("response_body", fields.get("response_data", ""))
+    if response_status is not None and not isinstance(response_status, str):
+        raise ValueError("response_status must be text")
+    if not isinstance(response_body, str):
+        raise ValueError("response body must be decoded text")
+    response_code = 200
+    if response_status:
+        try:
+            response_code = int(response_status.split(None, 1)[0])
+        except (ValueError, IndexError) as exc:
+            raise ValueError("response_status must begin with an HTTP status code") from exc
+        if not 100 <= response_code <= 599:
+            raise ValueError("response_status code must be between 100 and 599")
+    response_supplied = response_status is not None or "response_body" in fields or "response_data" in fields
+    frame = (b"MRQ2" if response_supplied else b"MRQ1") + field(method.encode()) + field(uri.encode()) + field(b"1.1")
     frame += struct.pack(">I", len(headers))
     for name, value in headers.items():
         frame += field(name.encode()) + field(value.encode())
     frame += field(body.encode())
+    if response_supplied:
+        frame += struct.pack(">I", response_code) + field(b"HTTP/1.1") + struct.pack(">I", 0) + field(response_body.encode())
     result = subprocess.run([str(runner), str(rules)], input=frame,
                             check=True, capture_output=True)
     observed = set()
@@ -68,7 +85,7 @@ def replay(fixture: Path, rules: Path, runner: Path, test_id: str) -> dict:
     unsupported_predicates = sorted(set(output) - supported_predicates)
     return {"fixture": fixture.name, "rule_id": case.rule_id, "test_id": case.test_id,
             "stage": stage.index, "mapped_input": {"method": method, "uri": uri, "headers": list(headers.items())},
-            "unsupported_input_fields": unsupported_fields,
+            "unsupported_input_fields": sorted(set(unsupported_fields) - {"response_status", "response_body", "response_data"}),
             "expected_log_ids": expected_ids, "unexpected_log_ids": unexpected_ids,
             "observed_log_ids": sorted(observed),
             "log_assertion_failures": failures,
