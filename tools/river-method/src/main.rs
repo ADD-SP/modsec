@@ -1,0 +1,189 @@
+#![forbid(unsafe_code)]
+
+use std::{
+    collections::BTreeSet,
+    env, fs,
+    io::{self, Read, Write},
+    process::{Command, Stdio},
+};
+
+/// A single M1 rule and its ordered independent method transactions.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Case {
+    pub rule: Vec<u8>,
+    pub methods: Vec<Vec<u8>>,
+}
+
+/// Parse lowercase hex only.
+pub fn decode_hex(s: &str) -> Result<Vec<u8>, String> {
+    if s.len() % 2 != 0 {
+        return Err("hex field has odd length".into());
+    }
+    let b = s.as_bytes();
+    let mut out = Vec::with_capacity(b.len() / 2);
+    for pair in b.chunks_exact(2) {
+        let n = |x: u8| match x {
+            b'0'..=b'9' => Some(x - b'0'),
+            b'a'..=b'f' => Some(x - b'a' + 10),
+            _ => None,
+        };
+        let hi = n(pair[0]).ok_or("hex must be lowercase ASCII")?;
+        let lo = n(pair[1]).ok_or("hex must be lowercase ASCII")?;
+        out.push(hi * 16 + lo);
+    }
+    Ok(out)
+}
+fn encode_hex(bytes: &[u8]) -> String {
+    bytes.iter().map(|b| format!("{b:02x}")).collect()
+}
+
+/// Parse M1 lines. Exact raw lines are deduplicated, preserving first occurrence.
+pub fn parse_batch(input: &[u8]) -> Result<Vec<Case>, String> {
+    if input.is_empty() {
+        return Ok(vec![]);
+    }
+    if *input.last().unwrap_or(&0) != b'\n' {
+        return Err("batch must end in LF".into());
+    }
+    let mut seen = BTreeSet::new();
+    let mut cases = Vec::new();
+    for line in input.split(|&b| b == b'\n').take_while(|l| !l.is_empty()) {
+        if !line.is_ascii() {
+            return Err("record must be ASCII".into());
+        }
+        let line_s = std::str::from_utf8(line).map_err(|_| "record must be ASCII")?;
+        let mut fields = line_s.split('\t');
+        let rule = fields.next().ok_or("missing rule field")?;
+        let methods = fields.next().ok_or("missing method field")?;
+        if fields.next().is_some() {
+            return Err("record has extra TAB field".into());
+        }
+        let rule = decode_hex(rule)?;
+        if rule.is_empty() {
+            return Err("rule bytes must be nonempty".into());
+        }
+        let parsed = if methods.is_empty() {
+            Vec::new()
+        } else {
+            methods
+                .split(',')
+                .map(decode_hex)
+                .collect::<Result<Vec<_>, _>>()?
+        };
+        if parsed.iter().any(Vec::is_empty) {
+            return Err("method bytes must be nonempty".into());
+        }
+        if seen.insert(line.to_vec()) {
+            cases.push(Case {
+                rule,
+                methods: parsed,
+            });
+        }
+    }
+    Ok(cases)
+}
+
+/// The normalized batch response consumed from an adapter.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Observation(pub String);
+/// Invoke a batch adapter. Adapter contract: stdin M1 batch, stdout one opaque canonical observation line per input record.
+pub fn run_adapter(program: &str, batch: &[u8]) -> Result<String, String> {
+    let mut child = Command::new(program)
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .map_err(|e| format!("adapter spawn: {e}"))?;
+    child
+        .stdin
+        .take()
+        .ok_or("adapter stdin unavailable")?
+        .write_all(batch)
+        .map_err(|e| format!("adapter input: {e}"))?;
+    let output = child
+        .wait_with_output()
+        .map_err(|e| format!("adapter wait: {e}"))?;
+    if !output.status.success() {
+        return Err(format!(
+            "adapter exit {}: {}",
+            output.status,
+            String::from_utf8_lossy(&output.stderr)
+        ));
+    }
+    let text = String::from_utf8(output.stdout).map_err(|_| "adapter output is not UTF-8")?;
+    if text.lines().count() != parse_batch(batch)?.len() {
+        return Err("adapter output record count mismatch".into());
+    }
+    Ok(text)
+}
+/// Canonical wire encoding for a case (used by reducers and retained evidence).
+pub fn encode_case(c: &Case) -> String {
+    format!(
+        "{}\t{}\n",
+        encode_hex(&c.rule),
+        c.methods
+            .iter()
+            .map(|m| encode_hex(m))
+            .collect::<Vec<_>>()
+            .join(",")
+    )
+}
+
+fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let args: Vec<String> = env::args().collect();
+    if args.len() != 4 {
+        return Err("usage: river-method REFERENCE_ADAPTER CANDIDATE_ADAPTER EVIDENCE_DIR".into());
+    }
+    let mut input = Vec::new();
+    io::stdin().read_to_end(&mut input)?;
+    let cases = parse_batch(&input).map_err(io::Error::other)?;
+    fs::create_dir_all(&args[3])?;
+    fs::write(format!("{}/input.m1", args[3]), &input)?;
+    let canonical = cases.iter().map(encode_case).collect::<String>();
+    let left = run_adapter(&args[1], canonical.as_bytes()).map_err(io::Error::other)?;
+    let right = run_adapter(&args[2], canonical.as_bytes()).map_err(io::Error::other)?;
+    fs::write(format!("{}/reference.out", args[3]), &left)?;
+    fs::write(format!("{}/candidate.out", args[3]), &right)?;
+    if left != right {
+        eprintln!(
+            "behavior discrepancy; raw and normalized outputs retained in {}",
+            args[3]
+        );
+        std::process::exit(1)
+    }
+    println!("equal observations for {} deduplicated cases", cases.len());
+    Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn lowercase_hex() {
+        assert_eq!(decode_hex("0041").unwrap(), b"\0A");
+        assert!(decode_hex("0A").is_err());
+        assert!(decode_hex("0").is_err());
+    }
+    #[test]
+    fn parse_deduplicates_and_keeps_order() {
+        let batch = b"abcd\t474554,504f5354\nabcd\t474554,504f5354\n";
+        let cases = parse_batch(batch).unwrap();
+        assert_eq!(cases.len(), 1);
+        assert_eq!(cases[0].methods, vec![b"GET".to_vec(), b"POST".to_vec()]);
+    }
+    #[test]
+    fn rejection_only_and_malformed_inputs() {
+        assert!(parse_batch(b"abcd\t\n").unwrap()[0].methods.is_empty());
+        for bad in [
+            b"abcd\t\n".as_slice(),
+            b"abcd\t\n", /* valid */
+            b"abcd\t\n",
+        ] {
+            let _ = bad;
+        }
+        assert!(parse_batch(b"abcd\t\n").is_ok());
+        assert!(parse_batch(b"abcd\t\nzz\n").is_err());
+        assert!(parse_batch(b"abcd\t474554\textra\n").is_err());
+        assert!(parse_batch(b"ABCD\t474554\n").is_err());
+    }
+}
