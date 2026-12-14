@@ -25,19 +25,34 @@ pub(super) fn request_headers(
                 negated,
             } => {
                 let matched = match operator {
-                    MethodOperator::String(op) => op.evaluate(request.method(), parameter.as_bytes()),
-                    MethodOperator::Numeric(op) => op.evaluate(request.method(), parameter.as_bytes()),
+                    MethodOperator::String(op) => {
+                        op.evaluate(request.method(), parameter.as_bytes())
+                    }
+                    MethodOperator::Numeric(op) => {
+                        op.evaluate(request.method(), parameter.as_bytes())
+                    }
                 };
                 crate::operators::negate(matched, *negated)
             }
-            RuleCondition::RequestVariables { selectors, operator, parameter, negated } => {
+            RuleCondition::RequestVariables {
+                selectors,
+                operator,
+                parameter,
+                negated,
+            } => {
                 let mut any = false;
                 for selector in selectors {
-                    if let Some(values) = crate::RequestVariables::resolve(request, selector.as_bytes()) {
+                    if let Some(values) =
+                        crate::RequestVariables::resolve(request, selector.as_bytes())
+                    {
                         for value in values {
                             let matched = match operator {
-                                MethodOperator::String(op) => op.evaluate(&value.bytes, parameter.as_bytes()),
-                                MethodOperator::Numeric(op) => op.evaluate(&value.bytes, parameter.as_bytes()),
+                                MethodOperator::String(op) => {
+                                    op.evaluate(&value.bytes, parameter.as_bytes())
+                                }
+                                MethodOperator::Numeric(op) => {
+                                    op.evaluate(&value.bytes, parameter.as_bytes())
+                                }
                             };
                             any |= matched;
                         }
@@ -107,7 +122,8 @@ mod tests {
     fn source_order_and_decline_are_preserved() {
         let rules = [
             Rule {
-                condition: RuleCondition::MethodOperator {
+                condition: RuleCondition::RequestVariables {
+                    selectors: vec!["REQUEST_METHOD".into()],
                     operator: MethodOperator::String(crate::operators::StringOperator::Streq),
                     parameter: "PUT".into(),
                     negated: false,
@@ -120,7 +136,8 @@ mod tests {
                 logdata: None,
             },
             Rule {
-                condition: RuleCondition::MethodOperator {
+                condition: RuleCondition::RequestVariables {
+                    selectors: vec!["REQUEST_METHOD".into()],
                     operator: MethodOperator::String(crate::operators::StringOperator::Streq),
                     parameter: "POST".into(),
                     negated: false,
@@ -133,7 +150,8 @@ mod tests {
                 logdata: None,
             },
             Rule {
-                condition: RuleCondition::MethodOperator {
+                condition: RuleCondition::RequestVariables {
+                    selectors: vec!["REQUEST_METHOD".into()],
                     operator: MethodOperator::String(crate::operators::StringOperator::Streq),
                     parameter: "POST".into(),
                     negated: false,
@@ -147,24 +165,39 @@ mod tests {
             },
         ];
         assert_eq!(
-            request_headers(true, &rules, &Request::new("POST"), &mut TransactionState::default())
-                .unwrap()
-                .0,
+            request_headers(
+                true,
+                &rules,
+                &Request::new("POST"),
+                &mut TransactionState::default()
+            )
+            .unwrap()
+            .0,
             Outcome::Deny {
                 status: 402,
                 rule_id: 2
             }
         );
         assert_eq!(
-            request_headers(true, &rules, &Request::new("GET"), &mut TransactionState::default())
-                .unwrap()
-                .0,
+            request_headers(
+                true,
+                &rules,
+                &Request::new("GET"),
+                &mut TransactionState::default()
+            )
+            .unwrap()
+            .0,
             Outcome::Continue
         );
         assert_eq!(
-            request_headers(false, &rules, &Request::new("POST"), &mut TransactionState::default())
-                .unwrap()
-                .0,
+            request_headers(
+                false,
+                &rules,
+                &Request::new("POST"),
+                &mut TransactionState::default()
+            )
+            .unwrap()
+            .0,
             Outcome::Continue
         );
     }
@@ -172,7 +205,8 @@ mod tests {
     #[test]
     fn matching_rules_run_setvar_in_action_and_source_order_and_propagate_errors() {
         let make = |id, actions| Rule {
-            condition: RuleCondition::MethodOperator {
+            condition: RuleCondition::RequestVariables {
+                selectors: vec!["REQUEST_METHOD".into()],
                 operator: MethodOperator::String(crate::operators::StringOperator::Streq),
                 parameter: "POST".into(),
                 negated: false,
