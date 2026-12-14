@@ -328,18 +328,21 @@ fn parse_case(doc: &Value, path: &str, test: &Value) -> Value {
                 Some(format!("invalid encoded_request base64: {e}")),
             ),
         };
-        let (method, uri, version) = request_line
-            .as_deref()
-            .and_then(parse_request_line)
+        let parsed_line = request_line.as_deref().and_then(parse_request_line);
+        let (method, uri, version) = parsed_line
             .map(|(m, u, v)| (json!(m), json!(u), json!(v)))
             .unwrap_or_else(|| {
+                if request_line.is_some() || input.get("encoded_request").is_some() {
+                    return (Value::Null, Value::Null, Value::Null);
+                }
                 (
                     field_bytes(input, "method", "GET"),
                     field_bytes(input, "uri", "/"),
                     version_bytes(input),
                 )
             });
-        let malformed_projection = input.get("encoded_request").is_some() && request_line.is_none();
+        let malformed_projection = input.get("encoded_request").is_some()
+            && (request_line.is_none() || parsed_line.is_none());
         let mismatch = request_line.is_some()
             && (input.get("method").is_some()
                 || input.get("uri").is_some()
@@ -358,6 +361,57 @@ fn parse_case(doc: &Value, path: &str, test: &Value) -> Value {
         } else {
             body
         };
+        let autocomplete = input.get("autocomplete_headers").and_then(Value::as_bool);
+        let mut effective_headers = effective_headers;
+        let mut projection_reasons = Vec::new();
+        if malformed_projection {
+            projection_reasons.push(
+                raw_error
+                    .clone()
+                    .unwrap_or_else(|| "encoded_request has malformed request line".to_owned()),
+            );
+        }
+        if mismatch {
+            projection_reasons
+                .push("encoded_request conflicts with separate request fields".to_owned());
+        }
+        if autocomplete == Some(true) && request_line.is_none() {
+            let mut names: Vec<Vec<u8>> = effective_headers
+                .iter()
+                .filter_map(|h| {
+                    h.as_array()?.first()?.as_array().map(|a| {
+                        a.iter()
+                            .filter_map(Value::as_u64)
+                            .map(|n| n as u8)
+                            .collect()
+                    })
+                })
+                .collect();
+            let has =
+                |name: &[u8], names: &[Vec<u8>]| names.iter().any(|n| n.eq_ignore_ascii_case(name));
+            if !has(b"Content-Length", &names)
+                && effective_body.as_array().is_some_and(|a| !a.is_empty())
+            {
+                let body_bytes = &effective_body[0];
+                effective_headers.push(json!([
+                    b"Content-Length".to_vec(),
+                    body_bytes
+                        .as_array()
+                        .map_or(0, Vec::len)
+                        .to_string()
+                        .into_bytes()
+                ]));
+                names.push(b"Content-Length".to_vec());
+            }
+            if !has(b"Content-Type", &names)
+                && effective_body.as_array().is_some_and(|a| !a.is_empty())
+            {
+                effective_headers.push(json!([
+                    b"Content-Type".to_vec(),
+                    b"application/x-www-form-urlencoded".to_vec()
+                ]));
+            }
+        }
         txs.push(json!({
             "client_ip":field_bytes(input,"source_addr","127.0.0.1"), "client_port":int(&input.get("source_port").cloned().unwrap_or(Value::Null),12345),
             "server_ip":field_bytes(input,"dest_addr","127.0.0.1"), "server_port":int(&input.get("port").cloned().unwrap_or(Value::Null),80),
@@ -369,7 +423,7 @@ fn parse_case(doc: &Value, path: &str, test: &Value) -> Value {
         let log = output.get("log").unwrap_or(&Value::Null);
         // Keep the complete unmodified expectation. FTW has multiple assertion
         // dialects; unsupported keys must remain visible to the checker as pending.
-        expects.push(json!({"stage":i,"log":log,"intercepted":output.get("intercepted"),"status":output.get("status"),"raw_output":output,"projection_status":if malformed_projection||mismatch{"pending"}else{"representable"},"projection_reason":raw_error}));
+        expects.push(json!({"stage":i,"log":log,"intercepted":output.get("intercepted"),"status":output.get("status"),"raw_output":output,"projection_status":if malformed_projection||mismatch{"pending"}else{"representable"},"projection_reason":if projection_reasons.is_empty(){Value::Null}else{json!(projection_reasons)}}));
     }
     json!({"case_id":format!("{}#{}",path,test.get("test_id").unwrap_or(&json!("?"))),"file":path,"raw_test":test,"transactions":txs,"assertions":expects,"rule_id":doc.get("rule_id").cloned()})
 }
@@ -1188,12 +1242,44 @@ mod tests {
         let test = json!({"stages":[{"input":{"encoded_request":encoded,"autocomplete_headers":false},"output":{}}]});
         let case = parse_case(&json!({}), "x.yaml", &test);
         assert_eq!(case["assertions"][0]["projection_status"], "pending");
-        assert_eq!(case["transactions"][0]["method"], bytes(&json!("GET")));
+        assert!(case["transactions"][0]["method"].is_null());
         let conflict =
             json!({"stages":[{"input":{"encoded_request":encoded,"method":"GET"},"output":{}}]});
         assert_eq!(
             parse_case(&json!({}), "x.yaml", &conflict)["assertions"][0]["projection_status"],
             "pending"
+        );
+    }
+    #[test]
+    fn autocomplete_headers_false_preserves_explicit_header_set() {
+        let case = parse_case(
+            &json!({}),
+            "x.yaml",
+            &json!({"stages":[{"input":{"method":"POST","data":"x","headers":{"Host":"local"},"autocomplete_headers":false},"output":{}}]}),
+        );
+        let headers = case["transactions"][0]["request_headers"]
+            .as_array()
+            .unwrap();
+        assert_eq!(headers.len(), 1);
+        assert_eq!(headers[0][0], bytes(&json!("Host")));
+    }
+    #[test]
+    fn autocomplete_headers_true_adds_body_headers_only_when_missing() {
+        let case = parse_case(
+            &json!({}),
+            "x.yaml",
+            &json!({"stages":[{"input":{"method":"POST","data":"abc","headers":{"Host":"local"},"autocomplete_headers":true},"output":{}}]}),
+        );
+        let headers = case["transactions"][0]["request_headers"]
+            .as_array()
+            .unwrap();
+        assert_eq!(headers.len(), 3);
+        assert_eq!(headers[1][0], bytes(&json!("Content-Length")));
+        assert_eq!(headers[1][1], bytes(&json!("3")));
+        assert_eq!(headers[2][0], bytes(&json!("Content-Type")));
+        assert_eq!(
+            headers[2][1],
+            bytes(&json!("application/x-www-form-urlencoded"))
         );
     }
 }
