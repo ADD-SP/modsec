@@ -32,6 +32,8 @@ cargo run --release -- --seed 17 --count 100 --mode mixed --offset 0
 
 `reference-loader-check.cpp` 是公开 API 批量加载检查器，可检查接受/拒绝候选。使用 `g++ -std=c++17 -Wall -Wextra -Werror verification/juniper/reference-loader-check.cpp $(pkg-config --cflags --libs modsecurity) -o /tmp/juniper-reference-loader` 编译，然后将提取的规则文件作为参数传入；它输出逐文件结果和总计。seed 991737、512 条 mutation 样本在未修改的 ModSecurity 3.0.17 上得到 342 接受 / 170 拒绝。这只是有界加载证据，不证明每种变异或事务行为。
 
+从仓库根目录运行 `verification/juniper/reference-check.sh` 可复现当前固定变异加载器样本及两项 foundation 宿主效果断言。需要本地安装的 ModSecurity 3.0.17 开发包、`pkg-config`、C++17 编译器、Python 3 和 Cargo。脚本只在 `/tmp` 使用临时文件，不联网，仅使用合成事务。变异数量是特定版本/构建的冒烟预期，不是通用 API 保证。
+
 扩展 `op` 替代项和链式规则夹具派生后，使用新 seed 99123 生成 512 条 grammar 用例，并通过未修改的已安装 ModSecurity 3.0.17 公开 RulesSet API 全部加载成功（512/512）。该样本涉及当前采样的链形式，但不代表完整语法均可接受或事务行为等价。
 
 最近一次变异/配置加载器采样（未修改的 v3.0.17 公开 API，seed 8123，每类 512 条）：grammar 512 条接受；combination 512 条接受；foundation 512 条接受；mutation 342 条接受、170 条拒绝。该样本包含有效节点变异和拒绝候选，包括移除动作节点。上文早期 100 条变异样本早于结构变异，不能与此结果混为一谈。这里只记录加载结果，不代表差异行为验证。

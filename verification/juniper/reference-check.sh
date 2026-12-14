@@ -1,0 +1,41 @@
+#!/bin/sh
+set -eu
+
+ROOT=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+TMP=${TMPDIR:-/tmp}/juniper-reference-check.$$
+VERSION=$(pkg-config --modversion modsecurity)
+[ "$VERSION" = "3.0.17" ] || {
+    echo "expected ModSecurity 3.0.17, found $VERSION" >&2
+    exit 2
+}
+mkdir -p "$TMP"
+trap 'rm -rf "$TMP"' EXIT HUP INT TERM
+
+cargo run --quiet --manifest-path "$ROOT/Cargo.toml" -- \
+    --seed 7 --count 4 --mode foundation >"$TMP/foundation.jsonl"
+cargo run --quiet --manifest-path "$ROOT/Cargo.toml" -- \
+    --seed 991737 --count 512 --mode mutation >"$TMP/mutation.jsonl"
+python3 - "$TMP" <<'PY'
+import json
+import pathlib
+import sys
+
+directory = pathlib.Path(sys.argv[1])
+for profile in ("foundation", "mutation"):
+    for index, line in enumerate((directory / f"{profile}.jsonl").open()):
+        case = json.loads(line)
+        (directory / f"{profile}-{index}.rules").write_text(case["rules"])
+PY
+
+g++ -std=c++17 -Wall -Wextra -Werror \
+    "$ROOT/reference-loader-check.cpp" $(pkg-config --cflags --libs modsecurity) \
+    -o "$TMP/loader"
+g++ -std=c++17 -Wall -Wextra -Werror \
+    "$ROOT/reference-smoke.cpp" $(pkg-config --cflags --libs modsecurity) \
+    -o "$TMP/smoke"
+
+"$TMP/loader" "$TMP"/mutation-*.rules >"$TMP/mutation.tsv" 2>"$TMP/mutation.summary"
+cat "$TMP/mutation.summary"
+grep -qx 'accepted=342 rejected=170 total=512' "$TMP/mutation.summary"
+"$TMP/smoke" "$TMP/foundation-1.rules" 418 '/?x=hit&case=1' POST
+"$TMP/smoke" "$TMP/foundation-2.rules" 403 '/needle.txt?x=hit&case=2' POST

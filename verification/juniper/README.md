@@ -29,6 +29,14 @@ accepted / 170 rejected on installed unmodified ModSecurity 3.0.17. This is
 bounded loader evidence only, not an assertion about every mutation or
 transaction behavior.
 
+Run `verification/juniper/reference-check.sh` from the repository root to
+reproduce the current pinned mutation loader sample and the two foundation
+host-effect assertions together. It requires the locally installed
+ModSecurity 3.0.17 development package, `pkg-config`, a C++17 compiler, Python 3,
+and Cargo. It uses temporary files under `/tmp`, no network, and synthetic
+transactions only. The mutation count is a version/build-specific smoke
+expectation, not a universal API guarantee.
+
 Earlier mutation sampler diagnostic (before the latest structural mutation addition) on the same unmodified loader: `--seed 99 --count 100 --mode mutation` yielded 50 accepted and 50 rejected. The rejection cases are divided evenly between malformed regex (`@rx [`, which fails operator initialization) and an unknown action (`invalidAction`); both retained a synthetic transaction. This is bounded evidence for those exact mutations only. An earlier unknown-operator experiment showed such tokens may be interpreted as runtime regexes, motivating the invalid-regex mutation instead.
 
 Foundation growth was sampled with seed 123 and one million emitted cases. SHA-256 over each case's `rules` plus canonicalized `transactions` (excluding `id`) yielded 1,000,000 distinct payloads. This is a generator smoke measurement, not proof of differential-valid or distinct effective rule semantics: the profile deliberately varies query/path/body host input to support functional checks.
