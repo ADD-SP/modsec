@@ -1,0 +1,8 @@
+# VERIF-ENGINE-STAGE-RESPONSE-001
+
+- **Category/status:** verification adapter regression; repaired in verification-only change.
+- **Found on:** T328 checkout `24b34ecd0e5a2a88743be0d2a5a20b45934b6950`.
+- **Observed prior failure:** with pinned PyYAML, ordinary synthetic `test_engine_stage` run had 2 passes and 1 error. `test_unsupported_fields_and_assertions_are_not_hidden` expected unsupported `response_body` plus unevaluated assertions, but encoder raised `stage 0: response_body requires response_status` before reporting unsupported fields. Source inspection also found response status was required as an integer in the encoder, while adapter byte projection accepted only strings; this lost numeric status at adapter boundary.
+- **Fix:** keep exact parsed status in `Stage.input`; only expose a byte projection when original status was text. Encode valid numeric status alongside response headers/body. An orphan response body remains represented in the input but is reported unsupported rather than aborting fixture inspection.
+- **Evidence:** `cd verification/crs_offline && /tmp/modsec-venv/bin/python -m unittest test_engine_stage test_adapter` => 11 tests passed, 0 failed (PyYAML 6.0.2 wheel). `cargo test --workspace --locked` on source checkout completed successfully, including 10 Rust unit-replay tests and 4 stage-stream tests. This is local synthetic conformance only; no supplied corpus was run and no independent official-engine comparison was performed.
+- **Limits:** Rust stage bridge KATs exercise direct wire input, not every Python encoder outcome end-to-end. Missing/unknown/malformed fixture cases are not all yet wired through both layers and the executable. This record is not a claim of corpus compatibility.
