@@ -4,6 +4,7 @@
 //! development linker name must be installed. This adapter does not depend on
 //! libmodsecurity.
 
+use std::cell::{Cell, RefCell};
 use std::ffi::{c_char, c_int, c_void};
 use std::fmt;
 use std::panic::{AssertUnwindSafe, catch_unwind};
@@ -49,17 +50,17 @@ impl std::error::Error for JsonError {}
 
 #[repr(C)]
 struct Callbacks {
-    null_value: Option<unsafe extern "C" fn(*mut c_void) -> c_int>,
-    boolean: Option<unsafe extern "C" fn(*mut c_void, c_int) -> c_int>,
+    null_value: Option<extern "C" fn(*mut c_void) -> c_int>,
+    boolean: Option<extern "C" fn(*mut c_void, c_int) -> c_int>,
     integer: Option<unsafe extern "C" fn(*mut c_void, i64) -> c_int>,
     double: Option<unsafe extern "C" fn(*mut c_void, f64) -> c_int>,
     number: Option<unsafe extern "C" fn(*mut c_void, *const c_char, usize) -> c_int>,
     string: Option<unsafe extern "C" fn(*mut c_void, *const u8, usize) -> c_int>,
-    start_map: Option<unsafe extern "C" fn(*mut c_void) -> c_int>,
+    start_map: Option<extern "C" fn(*mut c_void) -> c_int>,
     map_key: Option<unsafe extern "C" fn(*mut c_void, *const u8, usize) -> c_int>,
-    end_map: Option<unsafe extern "C" fn(*mut c_void) -> c_int>,
-    start_array: Option<unsafe extern "C" fn(*mut c_void) -> c_int>,
-    end_array: Option<unsafe extern "C" fn(*mut c_void) -> c_int>,
+    end_map: Option<extern "C" fn(*mut c_void) -> c_int>,
+    start_array: Option<extern "C" fn(*mut c_void) -> c_int>,
+    end_array: Option<extern "C" fn(*mut c_void) -> c_int>,
 }
 
 #[repr(C)]
@@ -162,7 +163,7 @@ enum Container {
     Map { name: Vec<u8>, key: Vec<u8> },
     Array { name: Vec<u8>, next: usize },
 }
-#[derive(Debug)]
+#[derive(Debug, Default)]
 struct State {
     stack: Vec<Container>,
     args: Vec<JsonArgument>,
@@ -206,37 +207,121 @@ impl State {
     }
 }
 
-fn with_state(ctx: *mut c_void, f: impl FnOnce(&mut State) -> c_int) -> c_int {
-    if ctx.is_null() {
-        return 0;
-    }
-    // SAFETY: YAJL receives a pointer to the live State owned by JsonBody; callbacks run synchronously during its methods.
-    let state = unsafe { &mut *(ctx.cast::<State>()) };
-    catch_unwind(AssertUnwindSafe(|| f(state))).unwrap_or_else(|_| {
-        state.callback_failed = true;
-        0
-    })
+// YAJL delivers callbacks synchronously on the calling thread. Keep the
+// current state here only during a single parse or completion call. Native
+// code never has a pointer into a Rust owner, even if that owner moves.
+#[derive(Default)]
+struct Slot {
+    state: RefCell<Option<State>>,
+    failed: Cell<bool>,
 }
-/// # Safety
-/// YAJL must pass the live context supplied to `yajl_alloc`.
-unsafe extern "C" fn on_null(ctx: *mut c_void) -> c_int {
-    with_state(ctx, |s| {
+
+thread_local! {
+    static ACTIVE: Slot = Slot::default();
+}
+
+struct Session<'a> {
+    slot: &'a Slot,
+    owner: &'a mut State,
+}
+
+impl Drop for Session<'_> {
+    fn drop(&mut self) {
+        // Only with_state can borrow during the call. Its borrow is lexical
+        // and is released before returning, including on caught panics.
+        let mut storage = self
+            .slot
+            .state
+            .try_borrow_mut()
+            .expect("all synchronous callback borrows end before session teardown");
+        let mut state = storage
+            .take()
+            .expect("only this guard removes the installed state; nested entry is rejected");
+        state.callback_failed |= self.slot.failed.replace(false);
+        *self.owner = state;
+    }
+}
+
+fn session(state: &mut State, call: impl FnOnce() -> c_int) -> Result<c_int, JsonError> {
+    let unavailable = || JsonError {
+        kind: JsonErrorKind::CallbackFailure,
+        message: "JSON callback session unavailable".into(),
+    };
+    if state.callback_failed {
+        return Err(unavailable());
+    }
+    ACTIVE
+        .try_with(|slot| {
+            // Reject nested entry both during a callback and in between
+            // callbacks. Do not modify either owner's state in that case.
+            let mut storage = slot.state.try_borrow_mut().map_err(|_| unavailable())?;
+            if storage.is_some() {
+                return Err(unavailable());
+            }
+            slot.failed.set(false);
+            *storage = Some(std::mem::take(state));
+            let guard = Session { slot, owner: state };
+            drop(storage);
+            let status = call();
+            drop(guard);
+            if state.callback_failed && !state.depth_exceeded {
+                return Err(JsonError {
+                    kind: JsonErrorKind::CallbackFailure,
+                    message: "JSON callback failed".into(),
+                });
+            }
+            Ok(status)
+        })
+        .map_err(|_| unavailable())?
+}
+
+fn with_state(f: impl FnOnce(&mut State) -> c_int) -> c_int {
+    ACTIVE
+        .try_with(|slot| {
+            if slot.failed.get() {
+                return 0;
+            }
+            let Ok(mut storage) = slot.state.try_borrow_mut() else {
+                slot.failed.set(true);
+                return 0;
+            };
+            let Some(state) = storage.as_mut() else {
+                return 0;
+            };
+            match catch_unwind(AssertUnwindSafe(|| f(state))) {
+                Ok(result) if !slot.failed.get() => result,
+                Ok(_) => 0,
+                Err(payload) => {
+                    slot.failed.set(true);
+                    // A panic payload can itself panic on Drop. Never run such a
+                    // destructor on the callback side of the C ABI boundary.
+                    std::mem::forget(payload);
+                    0
+                }
+            }
+        })
+        .unwrap_or(0)
+}
+
+extern "C" fn on_null(_ctx: *mut c_void) -> c_int {
+    with_state(|s| {
         s.emit(b"");
         1
     })
 }
-/// # Safety
-/// YAJL must pass the live context supplied to `yajl_alloc`.
-unsafe extern "C" fn on_bool(ctx: *mut c_void, v: c_int) -> c_int {
-    with_state(ctx, |s| {
+extern "C" fn on_bool(_ctx: *mut c_void, v: c_int) -> c_int {
+    with_state(|s| {
         s.emit(if v == 0 { b"false" } else { b"true" });
         1
     })
 }
 /// # Safety
-/// YAJL must pass the live context and a readable number buffer for this callback.
-unsafe extern "C" fn on_number(ctx: *mut c_void, p: *const c_char, n: usize) -> c_int {
-    with_state(ctx, |s| {
+/// For nonzero `n`, `p` must designate `n <= isize::MAX` initialized readable
+/// bytes within one allocation, with valid provenance, not mutated during
+/// this callback or overlapping the parser state it mutates. No pointer is
+/// dereferenced for a zero length. The context is ignored.
+unsafe extern "C" fn on_number(_ctx: *mut c_void, p: *const c_char, n: usize) -> c_int {
+    with_state(|s| {
         if n > isize::MAX as usize || (p.is_null() && n != 0) {
             return 0;
         }
@@ -251,9 +336,12 @@ unsafe extern "C" fn on_number(ctx: *mut c_void, p: *const c_char, n: usize) -> 
     })
 }
 /// # Safety
-/// YAJL must pass the live context and a readable string buffer for this callback.
-unsafe extern "C" fn on_string(ctx: *mut c_void, p: *const u8, n: usize) -> c_int {
-    with_state(ctx, |s| {
+/// For nonzero `n`, `p` must designate `n <= isize::MAX` initialized readable
+/// bytes within one allocation, with valid provenance, not mutated during
+/// this callback or overlapping the parser state it mutates. No pointer is
+/// dereferenced for a zero length. The context is ignored.
+unsafe extern "C" fn on_string(_ctx: *mut c_void, p: *const u8, n: usize) -> c_int {
+    with_state(|s| {
         if n > isize::MAX as usize || (p.is_null() && n != 0) {
             return 0;
         }
@@ -268,9 +356,12 @@ unsafe extern "C" fn on_string(ctx: *mut c_void, p: *const u8, n: usize) -> c_in
     })
 }
 /// # Safety
-/// YAJL must pass the live context and a readable key buffer for this callback.
-unsafe extern "C" fn on_key(ctx: *mut c_void, p: *const u8, n: usize) -> c_int {
-    with_state(ctx, |s| {
+/// For nonzero `n`, `p` must designate `n <= isize::MAX` initialized readable
+/// bytes within one allocation, with valid provenance, not mutated during
+/// this callback or overlapping the parser state it mutates. No pointer is
+/// dereferenced for a zero length. The context is ignored.
+unsafe extern "C" fn on_key(_ctx: *mut c_void, p: *const u8, n: usize) -> c_int {
+    with_state(|s| {
         if n > isize::MAX as usize || (p.is_null() && n != 0) {
             return 0;
         }
@@ -288,10 +379,8 @@ unsafe extern "C" fn on_key(ctx: *mut c_void, p: *const u8, n: usize) -> c_int {
         }
     })
 }
-/// # Safety
-/// YAJL must pass the live context supplied to `yajl_alloc`.
-unsafe extern "C" fn on_start_map(ctx: *mut c_void) -> c_int {
-    with_state(ctx, |s| {
+extern "C" fn on_start_map(_ctx: *mut c_void) -> c_int {
+    with_state(|s| {
         let name = s.name();
         s.stack.push(Container::Map {
             name,
@@ -305,10 +394,8 @@ unsafe extern "C" fn on_start_map(ctx: *mut c_void) -> c_int {
         }
     })
 }
-/// # Safety
-/// YAJL must pass the live context supplied to `yajl_alloc`.
-unsafe extern "C" fn on_start_array(ctx: *mut c_void) -> c_int {
-    with_state(ctx, |s| {
+extern "C" fn on_start_array(_ctx: *mut c_void) -> c_int {
+    with_state(|s| {
         let name = s.name();
         s.stack.push(Container::Array { name, next: 0 });
         if s.stack.len() > s.depth_limit {
@@ -319,10 +406,8 @@ unsafe extern "C" fn on_start_array(ctx: *mut c_void) -> c_int {
         }
     })
 }
-/// # Safety
-/// YAJL must pass the live context supplied to `yajl_alloc`.
-unsafe extern "C" fn on_end(ctx: *mut c_void) -> c_int {
-    with_state(ctx, |s| {
+extern "C" fn on_end(_ctx: *mut c_void) -> c_int {
+    with_state(|s| {
         if s.stack.pop().is_some() {
             if let Some(Container::Array { next, .. }) = s.stack.last_mut() {
                 *next = next.saturating_add(1);
@@ -337,36 +422,32 @@ unsafe extern "C" fn on_end(ctx: *mut c_void) -> c_int {
 /// Stateful, chunk-oriented YAJL parser. Arguments emitted before an error remain available.
 pub struct JsonBody {
     handle: *mut c_void,
-    state: *mut State,
+    state: State,
     finished: bool,
 }
 
 impl JsonBody {
     /// Create a parser; depth limit follows ModSecurity's container-counting convention.
     pub fn new(depth_limit: usize) -> Result<Self, JsonError> {
-        let state = Box::new(State {
+        let state = State {
             stack: Vec::new(),
             args: Vec::new(),
             depth_limit,
             depth_exceeded: false,
             callback_failed: false,
-        });
-        // YAJL retains this address until yajl_free. The allocation itself is never moved.
-        let state = Box::into_raw(state);
+        };
         let mut alloc_funcs = AllocFuncs {
             malloc: Some(alloc_malloc),
             realloc: Some(alloc_realloc),
             free: Some(alloc_free),
             ctx: ptr::null_mut(),
         };
-        // SAFETY: the static callback table and Box::into_raw state remain
+        // SAFETY: the static callback table and its function pointers remain
         // live until handle teardown. YAJL 2.1 yajl_alloc (src/yajl.c)
         // copies the complete yajl_alloc_funcs table into the handle, never
         // retaining its stack address. The allocator context is unused.
-        let handle = unsafe { yajl_alloc(&CALLBACKS, &mut alloc_funcs, state.cast()) };
+        let handle = unsafe { yajl_alloc(&CALLBACKS, &mut alloc_funcs, ptr::null_mut()) };
         if handle.is_null() {
-            // SAFETY: Box::into_raw above transfers unique ownership; YAJL did not receive a handle.
-            unsafe { drop(Box::from_raw(state)) };
             return Err(JsonError {
                 kind: JsonErrorKind::NativeFailure,
                 message: "YAJL allocation failed".into(),
@@ -377,8 +458,6 @@ impl JsonBody {
         if configured == 0 {
             // SAFETY: handle is a valid allocated parser.
             unsafe { yajl_free(handle) };
-            // SAFETY: the parser is freed, so no callback can use this uniquely owned allocation.
-            unsafe { drop(Box::from_raw(state)) };
             return Err(JsonError {
                 kind: JsonErrorKind::NativeFailure,
                 message: "YAJL configuration failed".into(),
@@ -401,7 +480,9 @@ impl JsonBody {
             bytes.as_ptr()
         };
         // SAFETY: handle and input slice are valid for this call; YAJL does not retain the input pointer.
-        let status = unsafe { yajl_parse(self.handle, input, bytes.len()) };
+        let status = session(&mut self.state, || unsafe {
+            yajl_parse(self.handle, input, bytes.len())
+        })?;
         if status != 0 {
             return Err(self.native_error(bytes));
         }
@@ -414,7 +495,9 @@ impl JsonBody {
         }
         self.finished = true;
         // SAFETY: handle remains live and completion takes no external pointers.
-        let status = unsafe { yajl_complete_parse(self.handle) };
+        let status = session(&mut self.state, || unsafe {
+            yajl_complete_parse(self.handle)
+        })?;
         if status != 0 {
             return Err(self.native_error(&[]));
         }
@@ -422,9 +505,7 @@ impl JsonBody {
     }
     /// Borrow arguments in callback order, including duplicate object keys.
     pub fn arguments(&self) -> &[JsonArgument] {
-        // SAFETY: self owns this live allocation. A shared borrow of self prevents mutable
-        // parser methods, and YAJL callbacks only run synchronously inside those methods.
-        unsafe { &(*self.state).args }
+        &self.state.args
     }
     fn err(&self, kind: JsonErrorKind, message: &str) -> JsonError {
         JsonError {
@@ -433,8 +514,7 @@ impl JsonBody {
         }
     }
     fn native_error(&self, input: &[u8]) -> JsonError {
-        // SAFETY: self owns the context until after its YAJL handle has been freed.
-        let state = unsafe { &*self.state };
+        let state = &self.state;
         let kind = if state.depth_exceeded {
             JsonErrorKind::DepthLimit
         } else if state.callback_failed {
@@ -469,12 +549,6 @@ impl Drop for JsonBody {
             // SAFETY: handle is uniquely owned and freed exactly once.
             unsafe { yajl_free(self.handle) };
             self.handle = ptr::null_mut();
-        }
-        if !self.state.is_null() {
-            // SAFETY: this pointer came from Box::into_raw exactly once. The YAJL handle is
-            // already freed above, so no retained callback context can access it afterward.
-            unsafe { drop(Box::from_raw(self.state)) };
-            self.state = ptr::null_mut();
         }
     }
 }
@@ -625,9 +699,9 @@ mod tests {
     }
 
     #[test]
-    fn stable_context_survives_move_and_split_callback_feeds() {
+    fn owned_state_survives_move_and_split_callback_feeds() {
         let parser = JsonBody::new(16).unwrap();
-        // Moving the owning value after YAJL captures the context must not move State.
+        // Moving the owner also moves State; YAJL must not depend on its address.
         let parser = Box::new(parser);
         let moved = *parser;
         let mut parser = moved;
@@ -651,5 +725,88 @@ mod tests {
                 (b"nested.array_1.y".as_slice(), b"true".as_slice()),
             ]
         );
+    }
+
+    #[test]
+    fn nested_session_rejection_preserves_both_owners() {
+        let mut outer = State {
+            depth_limit: 9,
+            ..State::default()
+        };
+        outer.emit(b"outer");
+        let mut inner = State {
+            depth_limit: 8,
+            ..State::default()
+        };
+        inner.emit(b"inner");
+        let result = session(&mut outer, || {
+            assert!(session(&mut inner, || 0).is_err());
+            0
+        });
+        assert!(result.is_ok());
+        assert_eq!(outer.args[0].value, b"outer");
+        assert_eq!(inner.args[0].value, b"inner");
+    }
+
+    #[test]
+    fn callback_failure_is_sticky_and_panic_restores_state() {
+        let mut state = State::default();
+        let result = session(&mut state, || {
+            with_state(|_| panic!("mock callback panic"));
+            with_state(|s| {
+                s.emit(b"must not run");
+                1
+            })
+        });
+        assert_eq!(result.unwrap_err().kind, JsonErrorKind::CallbackFailure);
+        assert!(state.args.is_empty());
+        let mut fresh = State::default();
+        assert_eq!(
+            session(&mut fresh, || with_state(|s| {
+                s.emit(b"fresh");
+                1
+            }))
+            .unwrap(),
+            1
+        );
+        assert_eq!(fresh.args[0].value, b"fresh");
+    }
+
+    #[test]
+    fn session_guard_restores_owner_during_unwind() {
+        let mut state = State::default();
+        let unwind = std::panic::catch_unwind(AssertUnwindSafe(|| {
+            let _ = session(&mut state, || panic!("mock native unwind"));
+        }));
+        assert!(unwind.is_err());
+        assert!(ACTIVE.with(|slot| slot.state.borrow().is_none()));
+        // The guard restored state and cleared the slot, so a new owner works.
+        let result = session(&mut state, || 0);
+        assert!(result.is_ok());
+    }
+
+    #[test]
+    fn inactive_callbacks_fail_closed() {
+        assert_eq!(with_state(|_| 1), 0);
+    }
+
+    #[test]
+    fn interleaved_parser_feeds_retain_partial_state_and_depth_cleanup() {
+        let mut a = JsonBody::new(1).unwrap();
+        let mut b = JsonBody::new(8).unwrap();
+        assert_eq!(
+            a.process_chunk(b"[[0]]").unwrap_err().kind,
+            JsonErrorKind::DepthLimit
+        );
+        b.process_chunk(b"{\"x\":").unwrap();
+        b.process_chunk(b"2}").unwrap();
+        b.complete().unwrap();
+        assert_eq!(b.arguments()[0].value, b"2");
+        assert_eq!(a.arguments().len(), 0);
+        drop(a);
+        let mut next = JsonBody::new(8).unwrap();
+        next.process_chunk(b"[3]").unwrap();
+        next.complete().unwrap();
+        assert_eq!(next.arguments()[0].value, b"3");
     }
 }

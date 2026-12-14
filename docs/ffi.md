@@ -18,8 +18,10 @@ asserts cross-thread safety for the native document.
 ## YAJL JSON parser
 
 The JSON wrapper requires a linkable YAJL 2.1-compatible library. It allocates a
-native parser with the static callback table and a stable, boxed Rust callback
-state; the state remains alive until after `yajl_free`. Parser configuration
+native parser with the static callback table. Rust callback state is owned by
+`JsonBody` and temporarily installed in thread-local storage only during each
+synchronous parse/completion call; native code retains no pointer to Rust
+state. Parser configuration
 disables comments. Input is borrowed only for the duration of `yajl_parse`;
 zero-length calls still invoke YAJL with a non-null address and length zero.
 YAJL error buffers are treated as native-owned NUL-terminated strings and
