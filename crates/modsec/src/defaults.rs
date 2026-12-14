@@ -98,6 +98,9 @@ pub fn lower(body: &str) -> Result<DefaultAction, Error> {
     for a in actions {
         match (a.name, a.argument) {
             ("phase", Some(v)) => {
+                if phase.is_some() {
+                    return Err(err(a.span.start, "duplicate phase action"));
+                }
                 phase = Some(Phase::parse(v).ok_or_else(|| {
                     err(a.span.start, "phase must be an integer from 1 through 5")
                 })?);
@@ -109,7 +112,14 @@ pub fn lower(body: &str) -> Result<DefaultAction, Error> {
             ("nolog", None) => log = false,
             ("auditlog", None) => audit_log = true,
             ("noauditlog", None) => audit_log = false,
-            ("t", Some(v)) => transformations.push(unquote(v).to_owned()),
+            ("t", Some(v)) => {
+                let name = unquote(v);
+                if name == "none" {
+                    transformations.clear();
+                } else {
+                    transformations.push(name.to_owned());
+                }
+            }
             ("chain", None) | ("skip", Some(_)) | ("skipAfter", Some(_)) => {
                 return Err(err(a.span.start, "action is not valid in SecDefaultAction"));
             }
@@ -126,20 +136,21 @@ pub fn lower(body: &str) -> Result<DefaultAction, Error> {
         audit_log,
     })
 }
-/// Apply rule-level overrides; rule transformations precede inherited ones only when explicitly supplied.
+/// Apply rule-level overrides in source order. `t:none` clears transformations
+/// accumulated so far, including inherited defaults.
 pub fn inherit(default: &DefaultAction, rule_actions: &str) -> Result<DefaultAction, Error> {
     let parsed = action_list::parse(rule_actions)
         .map_err(|e| err(e.offset, "malformed rule action list"))?;
     let mut result = default.clone();
-    let mut has_transform = false;
     for a in parsed {
         match (a.name, a.argument) {
             ("t", Some(v)) => {
-                if !has_transform {
+                let name = unquote(v);
+                if name == "none" {
                     result.transformations.clear();
-                    has_transform = true;
+                } else {
+                    result.transformations.push(name.to_owned());
                 }
-                result.transformations.push(unquote(v).to_owned());
             }
             ("pass", None) => result.disruptive = DisruptiveAction::Pass,
             ("deny", None) => result.disruptive = DisruptiveAction::Deny,
@@ -229,5 +240,36 @@ mod tests {
         ] {
             assert!(lower(s).is_err(), "{s}");
         }
+    }
+    #[test]
+    fn none_resets_inherited_transforms_at_its_position() {
+        let d = lower(r#""phase:1,t:lowercase,t:trim,pass""#).unwrap();
+        assert_eq!(d.transformations, ["lowercase", "trim"]);
+        assert!(
+            inherit(&d, "t:removeWhitespace,t:none")
+                .unwrap()
+                .transformations
+                .is_empty()
+        );
+        assert_eq!(
+            inherit(&d, "t:none,t:lowercase").unwrap().transformations,
+            ["lowercase"]
+        );
+        assert_eq!(
+            lower(r#""phase:1,t:lowercase,t:none,t:trim,pass""#)
+                .unwrap()
+                .transformations,
+            ["trim"]
+        );
+    }
+    #[test]
+    fn accepts_none_and_rejects_duplicate_phase() {
+        assert!(
+            lower(r#""phase:1,t:lowercase,t:none,pass""#)
+                .unwrap()
+                .transformations
+                .is_empty()
+        );
+        assert!(lower(r#""phase:1,phase:2,pass""#).is_err());
     }
 }
