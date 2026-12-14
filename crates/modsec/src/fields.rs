@@ -1,0 +1,359 @@
+//! Borrowed HTTP request fields, headers, and URL-encoded form arguments.
+//!
+//! 字节借用的 HTTP 请求字段、请求头和 URL 编码表单参数。
+
+use std::{error::Error, fmt};
+
+/// A request's method, borrowed for its transaction's lifetime.
+#[derive(Debug, Clone, Copy)]
+pub struct Request<'a> {
+    method: &'a [u8],
+    uri: &'a [u8],
+    protocol: Option<&'a [u8]>,
+    headers: &'a [Header<'a>],
+    arguments: &'a [Argument<'a>],
+    query_arguments: Option<&'a [Argument<'a>]>,
+    form_arguments: Option<&'a [Argument<'a>]>,
+    request_body: Option<&'a [u8]>,
+    response_headers: Option<&'a [Header<'a>]>,
+    response_body: Option<&'a [u8]>,
+    response_status: Option<u16>,
+    response_protocol: Option<&'a [u8]>,
+}
+impl<'a> Request<'a> {
+    /// Construct a request from borrowed method and URI bytes.
+    pub fn with_uri(method: &'a [u8], uri: &'a [u8]) -> Self {
+        Self {
+            method,
+            uri,
+            protocol: None,
+            headers: &[],
+            arguments: &[],
+            query_arguments: None,
+            form_arguments: None,
+            request_body: None,
+            response_headers: None,
+            response_body: None,
+            response_status: None,
+            response_protocol: None,
+        }
+    }
+
+    /// Construct a request from a UTF-8 method with an empty URI.
+    pub fn new(method: &'a str) -> Self {
+        Self::with_uri(method.as_bytes(), b"")
+    }
+
+    /// Attach ordered borrowed headers. Repeated names and values are preserved.
+    pub fn with_headers(mut self, headers: &'a [Header<'a>]) -> Self {
+        self.headers = headers;
+        self
+    }
+
+    /// Attach request protocol/version bytes without text conversion.
+    pub fn with_protocol(mut self, protocol: &'a [u8]) -> Self {
+        self.protocol = Some(protocol);
+        self
+    }
+
+    /// Attach ordered parsed arguments, preserving duplicates and raw bytes.
+    pub fn with_arguments(mut self, arguments: &'a [Argument<'a>]) -> Self {
+        self.arguments = arguments;
+        self.query_arguments = None;
+        self.form_arguments = None;
+        self
+    }
+
+    /// Attach query and form arguments separately; [`Request::argument_view`] preserves both sources and their order.
+    /// `Some(&[])` distinguishes a supplied empty source from a missing source.
+    pub fn with_argument_sources(
+        mut self,
+        query: Option<&'a [Argument<'a>]>,
+        form: Option<&'a [Argument<'a>]>,
+    ) -> Self {
+        self.query_arguments = query;
+        self.form_arguments = form;
+        self.arguments = match (query, form) {
+            // A single borrowed slice cannot represent two independent sources. Do not
+            // silently expose only one source through the legacy flat accessor.
+            (Some(_), Some(_)) => &[],
+            (Some(query), None) => query,
+            (None, Some(form)) => form,
+            (None, None) => &[],
+        };
+        self
+    }
+
+    /// Arguments parsed from the URI query, or `None` if no query source was supplied.
+    pub fn query_arguments(&self) -> Option<&'a [Argument<'a>]> {
+        self.query_arguments
+    }
+
+    /// Arguments parsed from the form body, or `None` if no form source was supplied.
+    pub fn form_arguments(&self) -> Option<&'a [Argument<'a>]> {
+        self.form_arguments
+    }
+
+    /// Return the source-aware view, with query arguments before form arguments.
+    pub fn argument_view(&self) -> ArgumentView<'a> {
+        match (self.query_arguments, self.form_arguments) {
+            (Some(query), Some(form)) => ArgumentView::Combined { query, form },
+            (Some(query), None) => ArgumentView::Query(query),
+            (None, Some(form)) => ArgumentView::Form(form),
+            (None, None) => ArgumentView::Combined {
+                query: &[],
+                form: &[],
+            },
+        }
+    }
+
+    /// Attach request-body bytes by borrow. `Some(&[])` denotes a present empty body.
+    pub fn with_request_body(mut self, body: &'a [u8]) -> Self {
+        self.request_body = Some(body);
+        self
+    }
+
+    /// Attach response headers in caller order, preserving duplicate fields.
+    pub fn with_response_headers(mut self, headers: &'a [Header<'a>]) -> Self {
+        self.response_headers = Some(headers);
+        self
+    }
+
+    /// Attach an HTTP response status code, distinct from its headers and body.
+    pub fn with_response_status(mut self, status: u16) -> Self {
+        self.response_status = Some(status);
+        self
+    }
+
+    /// Attach response protocol/version bytes without text conversion.
+    pub fn with_response_protocol(mut self, protocol: &'a [u8]) -> Self {
+        self.response_protocol = Some(protocol);
+        self
+    }
+
+    /// Attach response-body bytes by borrow. No text decoding or copy is performed.
+    pub fn with_response_body(mut self, body: &'a [u8]) -> Self {
+        self.response_body = Some(body);
+        self
+    }
+
+    /// The request method supplied at construction.
+    pub fn method(&self) -> &'a [u8] {
+        self.method
+    }
+
+    /// The original request-target bytes, if supplied.
+    pub fn uri(&self) -> &'a [u8] {
+        self.uri
+    }
+
+    /// Request protocol/version bytes, or None when omitted.
+    pub fn protocol(&self) -> Option<&'a [u8]> {
+        self.protocol
+    }
+
+    /// Headers in caller-provided order, including duplicates.
+    pub fn headers(&self) -> &'a [Header<'a>] {
+        self.headers
+    }
+
+    /// Legacy flat arguments supplied with [`Request::with_arguments`].
+    /// When query/form sources were supplied separately, returns an empty slice;
+    /// use [`Request::argument_view`] to access every source without copying.
+    pub fn arguments(&self) -> &'a [Argument<'a>] {
+        self.arguments
+    }
+
+    /// Request body bytes, or `None` when not supplied.
+    pub fn request_body(&self) -> Option<&'a [u8]> {
+        self.request_body
+    }
+
+    /// Response headers, or `None` when not supplied; order and duplicates are intact.
+    pub fn response_headers(&self) -> Option<&'a [Header<'a>]> {
+        self.response_headers
+    }
+
+    /// Response body bytes, or `None` when not supplied.
+    pub fn response_body(&self) -> Option<&'a [u8]> {
+        self.response_body
+    }
+
+    /// Response status code, or None when not supplied.
+    pub fn response_status(&self) -> Option<u16> {
+        self.response_status
+    }
+
+    /// Response protocol/version bytes, or None when omitted.
+    pub fn response_protocol(&self) -> Option<&'a [u8]> {
+        self.response_protocol
+    }
+
+    /// URI path bytes before the first `?`, or the full URI if absent.
+    pub fn uri_path(&self) -> Option<&'a [u8]> {
+        Some(
+            self.uri
+                .split(|byte| *byte == b'?')
+                .next()
+                .unwrap_or(self.uri),
+        )
+    }
+
+    /// URI query bytes after the first `?`, without the delimiter.
+    pub fn uri_query(&self) -> Option<&'a [u8]> {
+        self.uri
+            .iter()
+            .position(|byte| *byte == b'?')
+            .map(|i| &self.uri[i + 1..])
+    }
+}
+
+/// One borrowed request header. Names and values are byte-preserving.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Header<'a> {
+    pub name: &'a [u8],
+    pub value: &'a [u8],
+}
+
+/// One borrowed parsed request argument (query or body source supplied by caller).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Argument<'a> {
+    pub name: &'a [u8],
+    pub value: &'a [u8],
+}
+
+/// Selects which sources contribute to a request argument view.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ArgumentView<'a> {
+    /// Arguments parsed from the URI query string.
+    Query(&'a [Argument<'a>]),
+    /// Arguments parsed from an URL-encoded request body.
+    Form(&'a [Argument<'a>]),
+    /// Query arguments followed by form arguments.
+    Combined {
+        query: &'a [Argument<'a>],
+        form: &'a [Argument<'a>],
+    },
+}
+
+/// Parsing limits for an `application/x-www-form-urlencoded` byte sequence.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct FormLimits {
+    /// Maximum input bytes accepted.
+    pub max_bytes: usize,
+    /// Maximum number of fields accepted.
+    pub max_fields: usize,
+}
+
+/// Errors from parsing a URL-encoded form body.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum FormError {
+    /// The input exceeded `FormLimits::max_bytes`.
+    BodyTooLarge,
+    /// The input contained more fields than `FormLimits::max_fields`.
+    TooManyFields,
+}
+impl fmt::Display for FormError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::BodyTooLarge => f.write_str("form body exceeds byte limit"),
+            Self::TooManyFields => f.write_str("form body exceeds field limit"),
+        }
+    }
+}
+impl Error for FormError {}
+
+/// Parse form fields without UTF-8 conversion. Unchanged components borrow the input;
+/// components requiring percent or plus decoding are stored in the returned owned buffers.
+pub fn parse_form(body: &[u8], limits: FormLimits) -> Result<Vec<OwnedArgument<'_>>, FormError> {
+    if body.len() > limits.max_bytes {
+        return Err(FormError::BodyTooLarge);
+    }
+    let mut fields = Vec::new();
+    if body.is_empty() {
+        return Ok(fields);
+    }
+    for field in body.split(|b| *b == b'&') {
+        if fields.len() == limits.max_fields {
+            return Err(FormError::TooManyFields);
+        }
+        let (name, value) = match field.iter().position(|b| *b == b'=') {
+            Some(i) => (&field[..i], &field[i + 1..]),
+            None => (field, &field[0..0]),
+        };
+        fields.push(OwnedArgument {
+            name: decode_component(name),
+            value: decode_component(value),
+        });
+    }
+    Ok(fields)
+}
+
+/// An argument component that borrows unchanged bytes and owns decoded bytes when needed.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum ArgumentBytes<'a> {
+    /// The bytes were unchanged, so they remain borrowed from the input.
+    Borrowed(&'a [u8]),
+    /// Decoding changed the bytes, so this component owns its decoded value.
+    Decoded(Vec<u8>),
+}
+impl ArgumentBytes<'_> {
+    /// Bytes represented by this component.
+    pub fn as_bytes(&self) -> &[u8] {
+        match self {
+            Self::Borrowed(b) => b,
+            Self::Decoded(b) => b,
+        }
+    }
+}
+/// One form argument with byte-preserving name and value.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct OwnedArgument<'a> {
+    /// Argument name.
+    pub name: ArgumentBytes<'a>,
+    /// Argument value (empty when `=` is absent).
+    pub value: ArgumentBytes<'a>,
+}
+
+fn decode_component(input: &[u8]) -> ArgumentBytes<'_> {
+    if !input.iter().any(|b| *b == b'%' || *b == b'+') {
+        return ArgumentBytes::Borrowed(input);
+    }
+    let mut out = Vec::with_capacity(input.len());
+    let mut i = 0;
+    while i < input.len() {
+        match input[i] {
+            b'+' => {
+                out.push(b' ');
+                i += 1;
+            }
+            b'%' if i + 2 < input.len() => match (hex(input[i + 1]), hex(input[i + 2])) {
+                (Some(a), Some(b)) => {
+                    out.push(a * 16 + b);
+                    i += 3;
+                }
+                _ => {
+                    out.push(b'%');
+                    i += 1;
+                }
+            },
+            b'%' => {
+                out.push(b'%');
+                i += 1;
+            }
+            b => {
+                out.push(b);
+                i += 1;
+            }
+        }
+    }
+    ArgumentBytes::Decoded(out)
+}
+fn hex(b: u8) -> Option<u8> {
+    match b {
+        b'0'..=b'9' => Some(b - b'0'),
+        b'a'..=b'f' => Some(b - b'a' + 10),
+        b'A'..=b'F' => Some(b - b'A' + 10),
+        _ => None,
+    }
+}
