@@ -12,6 +12,8 @@ exe="$tmp/candidate-observer"
 cat >"$rules" <<'RULES'
 SecRuleEngine On
 SecRule REQUEST_METHOD "@streq POST" "id:41,phase:1,pass,log,msg:'post'"
+SecRule REQUEST_PROTOCOL "@streq HTTP/1.1" "id:42,phase:1,pass,log,msg:'request protocol'"
+SecRule RESPONSE_PROTOCOL "@streq HTTP/1.1" "id:43,phase:3,pass,log,msg:'response protocol'"
 RULES
 "$root/candidate-observer/build.sh" "$1" "$exe"
 python3 - "$exe" "$rules" <<'PY'
@@ -50,8 +52,10 @@ assert first["transaction_count"] == 2 and len(first["transactions"]) == 2
 assert [x["ordinal"] for x in first["transactions"]] == [0, 1]
 assert [x["stage_id"] for x in first["transactions"]] == ["batch-A#0:derived", "batch-A#1:derived"]
 assert all(x["stage_id_provenance"].startswith("derived") for x in first["transactions"])
-assert len(first["transactions"][0]["server_logs"]) == 1
-assert first["transactions"][1]["server_logs"] == []
+assert len(first["transactions"][0]["server_logs"]) == 3
+messages = {x["message"] for x in first["transactions"][0]["server_logs"]}
+assert {"post", "request protocol", "response protocol"} <= messages
+assert {x["message"] for x in first["transactions"][1]["server_logs"]} == {"request protocol", "response protocol"}
 assert malformed["id"] is None and malformed["input_line"] == 3
 assert malformed["load"]["outcome"] == "invalid_json"
 assert malformed["load"]["detail"]["kind"] == "json_syntax"
@@ -60,7 +64,7 @@ assert malformed["observer_status"] == "not_processed"
 assert fresh["id"] == "batch-B" and fresh["load"]["status"] == "accepted"
 assert fresh["transaction_count"] == 1
 assert fresh["transactions"][0]["stage_id"] == "batch-B#0:derived"
-assert len(fresh["transactions"][0]["server_logs"]) == 1
+assert len(fresh["transactions"][0]["server_logs"]) == 3
 print(proc.stdout, end="")
 print("CLI selftest passed: 4 JSONL rows; accepted/unsupported batch results, identities/counts, derived stages, syntax error metadata, zero malformed-row executions, and scenario isolation asserted.")
 PY
