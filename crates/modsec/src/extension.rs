@@ -32,7 +32,12 @@ pub trait Variable: Send + Sync + fmt::Debug {
     /// Resolve values with optional observable collection keys. Existing scalar
     /// providers need only implement `resolve`; collection providers may override.
     fn resolve_values(&self, selector: &[u8]) -> Option<Vec<CustomVariableValue>> {
-        self.resolve(selector).map(|values| values.into_iter().map(|value| CustomVariableValue { key: None, value }).collect())
+        self.resolve(selector).map(|values| {
+            values
+                .into_iter()
+                .map(|value| CustomVariableValue { key: None, value })
+                .collect()
+        })
     }
 }
 
@@ -380,8 +385,16 @@ mod compiler_lookup_tests {
             &variables,
         ).unwrap();
         let mut yes = rules.transaction(crate::Request::new("GET"));
-        assert_eq!(yes.process_request_headers().unwrap(), crate::Outcome::Deny { status: 403, rule_id: 901 });
-        let rules = crate::Engine.load("SecRuleEngine On\nSecRule FRUIT \"@streq pear\" \"id:902,phase:1,pass\"").unwrap_err();
+        assert_eq!(
+            yes.process_request_headers().unwrap(),
+            crate::Outcome::Deny {
+                status: 403,
+                rule_id: 901
+            }
+        );
+        let rules = crate::Engine
+            .load("SecRuleEngine On\nSecRule FRUIT \"@streq pear\" \"id:902,phase:1,pass\"")
+            .unwrap_err();
         assert!(rules.to_string().contains("unsupported variable"));
     }
 
@@ -390,12 +403,20 @@ mod compiler_lookup_tests {
         #[derive(Debug)]
         struct Fruit;
         impl Variable for Fruit {
-            fn resolve(&self, _: &[u8]) -> Option<Vec<Vec<u8>>> { None }
+            fn resolve(&self, _: &[u8]) -> Option<Vec<Vec<u8>>> {
+                None
+            }
             fn resolve_values(&self, selector: &[u8]) -> Option<Vec<CustomVariableValue>> {
                 match selector {
                     b"FRUIT" => Some(vec![
-                        CustomVariableValue { key: Some(b"first".to_vec()), value: b"pear".to_vec() },
-                        CustomVariableValue { key: Some(b"second".to_vec()), value: b"plum".to_vec() },
+                        CustomVariableValue {
+                            key: Some(b"first".to_vec()),
+                            value: b"pear".to_vec(),
+                        },
+                        CustomVariableValue {
+                            key: Some(b"second".to_vec()),
+                            value: b"plum".to_vec(),
+                        },
                     ]),
                     b"FRUIT:empty" => Some(Vec::new()),
                     _ => None,
@@ -409,19 +430,31 @@ mod compiler_lookup_tests {
             &registry,
         ).unwrap();
         let mut tx = rules.transaction(crate::Request::new("GET"));
-        assert_eq!(tx.process_request_headers().unwrap(), crate::Outcome::Deny { status: 403, rule_id: 903 });
+        assert_eq!(
+            tx.process_request_headers().unwrap(),
+            crate::Outcome::Deny {
+                status: 403,
+                rule_id: 903
+            }
+        );
         let rules = crate::Engine.load_with_variables(
             "SecRuleEngine On\nSecRule FRUIT:empty \"@streq pear\" \"id:904,phase:1,deny,status:403\"",
             &registry,
         ).unwrap();
         let mut empty = rules.transaction(crate::Request::new("GET"));
-        assert_eq!(empty.process_request_headers().unwrap(), crate::Outcome::Continue);
+        assert_eq!(
+            empty.process_request_headers().unwrap(),
+            crate::Outcome::Continue
+        );
         let rules = crate::Engine.load_with_variables(
             "SecRuleEngine On\nSecRule FRUIT:missing \"@streq pear\" \"id:905,phase:1,deny,status:403\"",
             &registry,
         ).unwrap();
         let mut absent = rules.transaction(crate::Request::new("GET"));
-        assert_eq!(absent.process_request_headers().unwrap(), crate::Outcome::Continue);
+        assert_eq!(
+            absent.process_request_headers().unwrap(),
+            crate::Outcome::Continue
+        );
     }
     #[test]
     fn configured_loader_executes_registered_operator_and_unregistered_loader_rejects_it() {

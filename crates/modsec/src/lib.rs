@@ -81,12 +81,12 @@ pub mod validation;
 pub mod xml;
 
 mod extension;
+pub use extension::{CustomVariableValue, Variable, VariableRegistrationError, VariableRegistry};
 pub use extension::{Operator, OperatorError, OperatorRegistrationError, OperatorRegistry};
 pub use extension::{
     Transformation as CustomTransformation, TransformationError, TransformationRegistrationError,
     TransformationRegistry,
 };
-pub use extension::{CustomVariableValue, Variable, VariableRegistrationError, VariableRegistry};
 
 peg::parser! {
     grammar sec_lang<'tok, 'src>() for [&'tok lexer::Lexeme<'src>] {
@@ -614,11 +614,20 @@ pub struct Engine;
 impl Engine {
     /// Load supported directives; any unknown directive or option is an error.
     pub fn load(&self, source: &str) -> Result<RuleSet, LoadError> {
-        self.load_impl(source, None, &OperatorRegistry::new(), &VariableRegistry::new())
+        self.load_impl(
+            source,
+            None,
+            &OperatorRegistry::new(),
+            &VariableRegistry::new(),
+        )
     }
 
     /// Load rules with configured custom variables, resolved synchronously at evaluation time.
-    pub fn load_with_variables(&self, source: &str, variables: &VariableRegistry) -> Result<RuleSet, LoadError> {
+    pub fn load_with_variables(
+        &self,
+        source: &str,
+        variables: &VariableRegistry,
+    ) -> Result<RuleSet, LoadError> {
         self.load_impl(source, None, &OperatorRegistry::new(), variables)
     }
 
@@ -1085,17 +1094,22 @@ impl Engine {
             .map(|line| line.text.as_str())
             .collect::<Vec<_>>()
             .join("\n");
-        self.load_impl(&source, Some(&lines), &OperatorRegistry::new(), &VariableRegistry::new())
-            .map_err(|error| {
-                let source_line = lines.get(error.line.saturating_sub(1));
-                match source_line {
-                    Some(line) => SourceError::RuleAt {
-                        path: line.path.clone(),
-                        source: LoadError::new(line.line, error.message),
-                    },
-                    None => SourceError::Rule(error),
-                }
-            })
+        self.load_impl(
+            &source,
+            Some(&lines),
+            &OperatorRegistry::new(),
+            &VariableRegistry::new(),
+        )
+        .map_err(|error| {
+            let source_line = lines.get(error.line.saturating_sub(1));
+            match source_line {
+                Some(line) => SourceError::RuleAt {
+                    path: line.path.clone(),
+                    source: LoadError::new(line.line, error.message),
+                },
+                None => SourceError::Rule(error),
+            }
+        })
     }
 }
 

@@ -1300,9 +1300,10 @@ pub(super) fn compile(
                         }
                     }
                     RuleCondition::RequestVariables {
-                        custom_variables: targets.iter().map(|target| {
-                            variables.get(&target.variable.to_ascii_uppercase())
-                        }).collect(),
+                        custom_variables: targets
+                            .iter()
+                            .map(|target| variables.get(&target.variable.to_ascii_uppercase()))
+                            .collect(),
                         selectors: targets
                             .iter()
                             .map(|t| {
