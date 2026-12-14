@@ -1,0 +1,45 @@
+# Opal 差异验证工具
+
+Opal 是隔离的验证工作区；生产 crate 不得依赖它。Rust 程序提供差异比较框架。参考适配器通过 ModSecurity 公共 C++ API 工作；目前尚无真实 Rust 候选适配器，因此合成测试仅验证工具流程，不能证明兼容性。
+
+## 适配器协议
+
+运行 `opal-diff ACTUAL_ADAPTER REFERENCE_ADAPTER`。两个进程在整个批次中各启动一次并保持运行。每行 stdin 输入一个 v1 JSON 用例，stdout 每行输出一个紧凑 JSON 响应；诊断信息写入 stderr。不得省略观测，必须显式报告失败。每个用例使用全新引擎状态，事务按输入顺序处理。结果须包含请求 id、引擎身份/版本、规则加载接受或拒绝及原因、逐事务生命周期结果、有序语义事件（包括日志/干预）、阶段边界探针和持久集合观测。原始观测与规范化观测均须保留。观测缺失或格式错误必须视为错误，不能判为相同。
+
+程序从 stdin 读取 JSONL，并在输出中保留解析后的原始输入。字节值采用 UTF-8 字符串或整数数组。参考适配器通过 RUNPATH 链接 `/usr/local` 的 ModSecurity。使用 `ldd` 核对运行时链接，并通过 `whoAmI()` 核实身份；仅凭 `pkg-config` 不够。参考端通过公开 TX collection API 支持各阶段边界的 `TX:key` 观测。禁止插桩和网络目标。
+
+## 差异结果格式（v1）
+
+每行输入对应一个 JSON 对象。`status` 为 `equal`、`different`、`inconclusive`、`unsupported`、`invalid_input` 或 `execution_error`。只有两端均返回完整结果且结果相等时才是 `equal`。适配器请求有时限；在 Unix 上，适配器运行于独立进程组，失败或超时时会终止工作进程及其子进程并重启，释放继承的管道。格式错误响应、超时及适配器失败均为 `execution_error`，绝非行为差异或相等。可执行的比较保留可重放的原始 `input`、`actual_raw`、`reference_raw`、`actual_normalized`、`reference_normalized` 和不同的 JSON Pointer 路径 `category`。若为已确认的 `different`，`minimized_input` 是缩减器生成的可重放候选；其他状态为 null。不支持的输入及不完整响应均不得判为相同。`id` 仅回显为元数据，不用于去重。
+
+规范化比较规则接受状态、有序 `transactions`，以及存在时的 `error`。适配器特有的成功规则计数和诊断文字不参与语义相等性比较；完整拒绝诊断保存在原始结果中。仅对狭窄的共享公开分类作联合拒绝判定：候选端 `Compile: Directive` 与参考端 `Invalid input:` 对应未知指令拒绝；对应语法错误标签也可识别。已识别但类别不一致时为 `inconclusive`；未知或含糊诊断也始终为 `inconclusive`，文字相同本身不能证明语义相同。接受状态不一致仍是差异。适配器须在相关字段中表达生命周期返回值、干预、有序日志/事件、阶段边界探针及跨事务观测；工具不会推断被省略的副作用。引擎/版本标签不比较，但原始结果始终保留。批量运行或重放时，将 JSONL 输入管道传给 `opal-diff ACTUAL REFERENCE`，并分别保存 stdout JSONL 证据与 stderr。`tests/live-reference.sh` 只验证官方参考端与合成差异/缩减流程，不代表兼容性结论。
+
+## 当前状态与已知缺口
+
+已实现：JSONL 驱动、失败关闭的传输校验、原始输入/结果、持久适配器、JSON 语义比较、保持相同差异路径的结构缩减、公开 API C++ 参考适配器、阶段边界 TX 集合探针和依赖输入的合成候选测试。真实候选端桥接、更丰富的规范化、证据归档/重放、生成流和测试语料仍未实现。在线测试仅证明参考行为及工具流程，不代表候选端兼容性。当前版本尚不能用于正式验证或审查签署。
+
+## 开发
+
+在本目录执行：`cargo test --workspace`、`cargo clippy --workspace --all-targets -- -D warnings`、`cargo +nightly fmt --all -- --check`。提交 Cargo.lock。依赖变更时，记录每个锁定包在 index.crates.io 的 `pubtime`，并证明其发布时间超过 336 小时。
+
+## 依赖发布时间审计（2026-12-13）
+
+已逐一将 `Cargo.lock` 中每个 registry crate 与 `index.crates.io` 稀疏索引中的精确 `pubtime` 核对，全部超过 336 小时。锁定包及发布时间：itoa 1.0.19（2026-11-09）、memchr 2.7.6（2025-09-25）、proc-macro2 1.0.107（2026-07-19）、quote 1.0.47（2026-07-19）、ryu 1.0.23（2026-02-08）、serde 1.0.220（2025-09-13）、serde_core 1.0.220（2025-09-13）、serde_derive 1.0.220（2025-09-13）、serde_json 1.0.145（2025-09-14）、syn 2.0.119（2026-07-15）、unicode-ident 1.0.27（2026-10-12）。最小包龄超过 833 小时。
+
+`tests/live-reference.sh` 使用合成候选端测试批处理、差异发现和缩减流程，不是兼容性验证。
+
+### 阶段停止配对证据重放
+
+运行 `OPAL_ENGINE_SOURCE=/tmp/engine ./tests/phase-stop-paired.sh`。授权的候选检出为 fixture73（ModSec development base73，提交 `313d912869d02baca0c2c8e20fcf876cc4aad9c2`），artifact `7b1b4cc8-fe42-4125-b6fb-8a844fe29b64`（SHA-256 `f5cfaa52c1bf174f6ce4b63c5674b8a6ccab92e20eb760f3ede51d621ed18c46`），解包至 `/tmp/engine` 并先运行 `cargo build --locked`。参考端要求 ModSecurity 3.0.17 且运行时链接 `/usr/local/lib/libmodsecurity.so.3`。两份 phase-stop JSONL 从适配器原始观测重新生成。此次 fixture73 的两个阻断阶段用例在生命周期、干预、审计中断/消息及日志上比较相等；单独翻转中断位的负向检查仍确认仅 `audit_interrupted` 不同。比较器原先错误要求第二个用例必须不相等，导致脚本失败；现改为对 fixture73 检查相等。仅为两个用例的作者烟测，不是正式兼容性验证或验证信用。
+
+## 候选引擎桥接器（仅作者烟测）
+
+`candidate.rs` 是外部适配器，通过显式提供的源码检出构建：`OPAL_ENGINE_SOURCE=/path/to/checkout ./build-candidate.sh`，不属于生产 crate。每个用例编译一个引擎，并在同一引擎上按顺序运行事务；适配器保留客户端/服务器端点元数据和有界等待。除阶段边界 TX 探针外，持久集合行为通过真实规则触发的服务器日志事件观测（不读取私有存储内部）。`tests/ip-views-sequence.sh` 在两端覆盖创建、递增、后续读取并匹配累积值、删除和删除后不存在。`tests/ip-expiry-sequence.sh` 在两端检查过期前存在、过期后不存在，以及不设过期时间的对照值仍保留。原始事件保留在适配器结果中，并由比较器与规范化观测并列保存。上述合成测试仅证明这些特定序列的适配器覆盖可用，不构成正式兼容性验证。`evidence/persistent-state-gap.jsonl` 是较早候选版本的历史证据，不代表当前构建。请求/响应体分块会合并为 API 的完整 body 输入。
+
+
+
+
+
+### 运行时 JSON 依赖
+
+验证器将 `serde_json` 固定为 `=1.0.28`。RustSec 公告 RUSTSEC-2026-0650、-0649 和 -0659 分别将 `<1.0.29`、`<1.0.131` 和 `<1.0.105` 列为不受影响版本范围。该精确版本于 2018-09-19 05:03:12 UTC 在 crates.io 发布，因此满足 14 天等待要求，无需豁免。修复版 1.0.157 于 2026-12-07 03:08:15 UTC 发布；应在 2026-12-21 03:08:15 UTC 后重新评估升级。`cargo audit` 仍须检查所有公告，不得忽略任何公告。使用 `cargo deny check` 检查许可证和来源策略。锁文件固定此依赖图。

@@ -1,0 +1,11 @@
+End-to-end candidate/reference discrepancy and reducer replay (2026-12-13)
+
+Command (from verification/opal):
+  cargo run --quiet --bin opal-diff -- /tmp/opal-candidate /tmp/opal-reference-test < evidence/tx-setvar-known-gap.input.jsonl > evidence/tx-setvar-live-repro.jsonl
+
+Reference executable was compiled from reference.cpp with:
+  g++ -std=c++17 -O2 -Wall -Wextra -Werror reference.cpp -o /tmp/opal-reference-test $(pkg-config --cflags --libs modsecurity) -lyajl -Wl,-rpath,/usr/local/lib
+  ldd /tmp/opal-reference-test -> libmodsecurity.so.3 at /usr/local/lib/libmodsecurity.so.3
+  whoAmI() outcome -> ModSecurity v3.0.17 (Linux)
+
+Candidate was separately built from the supplied production fixture under /tmp/engine using build-candidate.sh. This is author plumbing evidence only, not formal compatibility validation. The batch emitted a per-case `different`; normalized mismatch path remained /transactions/0/logs/0. Automated reduction removed the unrelated second transaction, preserving that exact mismatch path. The JSONL result preserves original input, raw outcomes, normalized outcomes, and minimized replay input. No instrumentation or network traffic used.

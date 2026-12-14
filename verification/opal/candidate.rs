@@ -1,0 +1,127 @@
+//! Candidate adapter source; build against an authorized engine checkout with `build-candidate.sh`.
+use modsec::{Engine, compile::ir::Phase, input::{Header, RequestInput, ResponseInput, TransactionInput}, source::SourceId};
+use serde_json::{Value, json};
+use std::io::{self, BufRead, Write};
+
+fn bytes(v: Option<&Value>, default: &[u8]) -> Vec<u8> {
+    match v {
+        None | Some(Value::Null) => default.to_vec(),
+        Some(Value::String(s)) => s.as_bytes().to_vec(),
+        Some(Value::Array(a)) => a.iter().map(|x| x.as_u64().filter(|n| *n <= 255).unwrap_or(0) as u8).collect(),
+        _ => default.to_vec(),
+    }
+}
+fn headers(v: Option<&Value>) -> Vec<Header<'static>> {
+    v.and_then(Value::as_array).into_iter().flatten().filter_map(|p| {
+        let a=p.as_array()?; Some(Header::owned(bytes(a.first(), b""), bytes(a.get(1), b"")))
+    }).collect()
+}
+fn run(v: &Value) -> Value {
+    // The public runtime uses wall-clock seconds for persistent collection expiry.
+    if let Some(txs) = v.get("transactions").and_then(Value::as_array) {
+        for (i, tx) in txs.iter().enumerate() {
+            for key in ["client_port", "server_port", "status"] {
+                if tx.get(key).and_then(Value::as_u64).is_some_and(|n| n > u16::MAX as u64) {
+                    return json!({"error":format!("transaction {i}.{key} exceeds candidate API range")});
+                }
+            }
+        }
+    }
+    let rules = bytes(v.get("rules"), b"");
+    let engine = match Engine::compile_source(1 as SourceId, &rules) {
+        Ok(e) => e,
+        Err(e) => return json!({"engine":"modsec-candidate","version":"unknown","accepted":false,"load_result":-1,"rejection_reason":e.to_string(),"transactions":[]}),
+    };
+    let mut outcomes=Vec::new();
+    for (i,tx) in v["transactions"].as_array().into_iter().flatten().enumerate() {
+        let wait_ms=tx.get("wait_ms").and_then(Value::as_u64).unwrap_or(0);
+        if wait_ms>0 { std::thread::sleep(std::time::Duration::from_millis(wait_ms)); }
+        let method=bytes(tx.get("method"),b"GET"); let uri=bytes(tx.get("uri"),b"/");
+        let reqbody:Vec<u8>=tx.get("request_body").and_then(Value::as_array).into_iter().flatten().flat_map(|x|bytes(Some(x),b"")).collect();
+        let resbody:Vec<u8>=tx.get("response_body").and_then(Value::as_array).into_iter().flatten().flat_map(|x|bytes(Some(x),b"")).collect();
+        let input=TransactionInput {
+            request: RequestInput { method:method.into(), uri:uri.into(), protocol:bytes(tx.get("version"),b"1.1").into(), headers:headers(tx.get("request_headers")), body:reqbody.into(), remote_addr:bytes(tx.get("client_ip"),b"127.0.0.1").into(), remote_port:tx.get("client_port").and_then(Value::as_u64).and_then(|n|u16::try_from(n).ok()), server_addr:bytes(tx.get("server_ip"),b"127.0.0.1").into(), server_port:tx.get("server_port").and_then(Value::as_u64).and_then(|n|u16::try_from(n).ok()) },
+            response: ResponseInput { status:tx.get("status").and_then(Value::as_u64).and_then(|n|u16::try_from(n).ok()), protocol:bytes(tx.get("protocol"),b"HTTP/1.1").into(), headers:headers(tx.get("response_headers")), body:resbody.into() },
+        };
+        let mut t=engine.transaction(&input); let mut returns=Vec::new(); let mut error=None;
+        let probes: Vec<String> = v.get("probes").and_then(Value::as_array).into_iter().flatten().filter_map(Value::as_str).map(str::to_owned).collect();
+        let mut samples=Vec::new();
+        let mut probe_phase_ids=Vec::new();
+        let mut phase_ids=Vec::new();
+        let mut interrupted=false;
+        let mut server_logs: Vec<Value> = Vec::new();
+        let mut server_log_cursor = 0usize;
+        let mut audit_logs: Vec<Value> = Vec::new();
+        let mut audit_log_cursor = 0usize;
+        // Keep host-delivered interventions: take_intervention clears the pending
+        // slot but records delivery for the audit's is_interrupted field.
+        let mut delivered_intervention: Option<modsec::runtime::Intervention> = None;
+        for (index,phase) in [Phase::Connection,Phase::Uri,Phase::RequestHeaders,Phase::RequestBody,Phase::ResponseHeaders,Phase::ResponseBody,Phase::Logging].into_iter().enumerate() {
+            // Logging is the host's final lifecycle callback even after a
+            // disruptive result; no other later phase is invoked.
+            if interrupted && phase != Phase::Logging { continue; }
+            match t.process_phase(phase) { Ok(())=>returns.push(1), Err(e)=>{error=Some(e.to_string());returns.push(-1);break;} }
+            phase_ids.push(index+1);
+            // Model the host callback: disruptive messages remain in State.logs
+            // for audit construction, but are not delivered as server logs.
+            let observed: Vec<_> = t.state().server_logs().collect();
+            server_logs.extend(observed.iter().skip(server_log_cursor).map(|l| json!({
+                "rule":l.id.as_deref().map(String::from_utf8_lossy).map(|s|s.into_owned()),
+                "message":String::from_utf8_lossy(&l.message),
+                "data":l.data.as_deref().map(String::from_utf8_lossy).map(|s|s.into_owned()),
+                "tags":l.tags.iter().map(|x|String::from_utf8_lossy(x).into_owned()).collect::<Vec<_>>(),
+                "phase":index+1
+            })));
+            server_log_cursor = observed.len();
+            let all_logs = &t.state().logs;
+            audit_logs.extend(all_logs.iter().skip(audit_log_cursor).map(|l| json!({
+                "rule":l.id.as_deref().map(String::from_utf8_lossy).map(|s|s.into_owned()),
+                "message":String::from_utf8_lossy(&l.message), "disruptive":l.disruptive,
+                "data":l.data.as_deref().map(String::from_utf8_lossy).map(|s|s.into_owned()),
+                "tags":l.tags.iter().map(|x|String::from_utf8_lossy(x).into_owned()).collect::<Vec<_>>(),
+                "phase":index+1
+            })));
+            audit_log_cursor = all_logs.len();
+            if [0,1,2,3,4,5].contains(&index) {
+                let state=t.state();
+                let mut sample=serde_json::Map::new();
+                for probe in &probes {
+                    let key=probe.strip_prefix("TX:").unwrap_or("").as_bytes();
+                    let value=state.tx.get(key).map(|x|json!([String::from_utf8_lossy(x)])).unwrap_or_else(||json!([]));
+                    sample.insert(probe.clone(),value);
+                }
+                samples.push(Value::Object(sample));
+                probe_phase_ids.push(index+1);
+            }
+            // A connector observes the intervention after each phase and must not
+            // invoke later phases once the host has been told to stop.
+            if let Some(proposal) = t.take_intervention() {
+                delivered_intervention = Some(proposal);
+                interrupted = true;
+            }
+        }
+        let state=t.state();
+        let logs=server_logs;
+        let raw_intervention=match delivered_intervention.as_ref().or_else(|| t.intervention()) {Some(modsec::runtime::Intervention::Deny(s))=>json!({"kind":"deny","status":s}),Some(modsec::runtime::Intervention::Redirect(u))=>json!({"kind":"redirect","url":String::from_utf8_lossy(u)}),None=>Value::Null};
+        // `status` is configuration-derived engine state, not proof of a
+        // delivered intervention. Preserve absent raw fields and expose the
+        // effective status only when an intervention was actually consumed.
+        let intervention=if !raw_intervention.is_null() {
+            match state.status {
+                Some(status) => json!({"kind":raw_intervention["kind"],"status":status,"raw":raw_intervention}),
+                None => raw_intervention,
+            }
+        } else { Value::Null };
+        let mut outcome=json!({"index":i,"returns":returns,"phase_ids":phase_ids,"probe_phase_ids":probe_phase_ids,"intervention":intervention,"logs":logs,"audit_logs":audit_logs,"probes":samples});
+        // Preserve the engine's raw audit rendering separately from errors in
+        // the audit API, so a missing/failed audit is observable independently.
+        match t.render_audit(Default::default()) {
+            Some(raw) => outcome["audit_raw"] = json!(String::from_utf8_lossy(&raw)),
+            None => outcome["audit_error"] = json!("audit unavailable"),
+        }
+        if let Some(message)=error { outcome["error"]=json!(message); }
+        outcomes.push(outcome);
+    }
+    json!({"engine":"modsec-candidate","version":"0.1","accepted":true,"load_result":0,"rejection_reason":"","transactions":outcomes})
+}
+fn main(){let stdin=io::stdin();let mut out=io::BufWriter::new(io::stdout().lock());for line in stdin.lock().lines(){let v=match line {Ok(s)=>serde_json::from_str::<Value>(&s).unwrap_or(Value::Null),Err(_)=>Value::Null};let r=std::panic::catch_unwind(||run(&v)).unwrap_or_else(|_|json!({"error":"candidate adapter panic"}));let _=serde_json::to_writer(&mut out,&r);let _=writeln!(out);let _=out.flush();}}

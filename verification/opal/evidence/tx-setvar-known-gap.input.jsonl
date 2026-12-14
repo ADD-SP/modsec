@@ -1,0 +1,1 @@
+{"id":"tx-setvar","probes":["TX:foo"],"rules":"SecRuleEngine On\nSecRule REQUEST_URI \"@streq /a\" \"id:1,phase:1,pass,setvar:tx.foo=bar\"","transactions":[{"uri":"/a"},{"uri":"/b"}],"v":1}

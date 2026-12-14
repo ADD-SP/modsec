@@ -1,0 +1,5 @@
+Live rejected-rule comparison under semantic-diagnostic policy (2026-12-13)
+
+Input is retained in load-rejection.input.jsonl. Both the authorized candidate fixture and unchanged /usr/local ModSecurity v3.0.17 rejected it. The comparator returned `inconclusive` because rejection prose/location is diagnostic evidence, not a semantic-cause classifier. Full unnormalized adapter outcomes are retained in load-rejection.jsonl. This is an author plumbing sample, not a compatibility conclusion.
+
+Reproduce: build authorized fixture in /tmp/engine; run `OPAL_ENGINE_SOURCE=/tmp/engine ./build-candidate.sh`; build reference.cpp with `pkg-config --cflags --libs modsecurity` and `-Wl,-rpath,/usr/local/lib`; verify runtime linkage with `ldd`; run `target/debug/opal-diff ./opal-candidate /tmp/opal-reference-test < evidence/load-rejection.input.jsonl`.

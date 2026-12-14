@@ -1,0 +1,1 @@
+{"v":1,"id":"persistent-ip-counter-across-transactions","rules":"SecRuleEngine On\nSecRule REQUEST_URI \"@streq /inc\" \"id:1,phase:1,pass,initcol:ip=%{REMOTE_ADDR},setvar:ip.count=+1\"\nSecRule IP:count \"@ge 2\" \"id:2,phase:1,deny,status:403,msg:'count reached'\"","transactions":[{"uri":"/inc"},{"uri":"/inc"}]}
