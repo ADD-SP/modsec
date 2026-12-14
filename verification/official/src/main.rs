@@ -281,8 +281,16 @@ fn main() {
     let mut args: Vec<String> = env::args().skip(1).collect();
     if args.first().is_some_and(|x| x == "--join-report") {
         args.remove(0);
-        if args.len() != 3 { eprintln!("usage: official-adapter --join-report REFERENCE.jsonl IMPLEMENTATION.jsonl OUTPUT.jsonl"); std::process::exit(2); }
-        if let Err(e) = join_report(&args[0], &args[1], &args[2]) { eprintln!("join-report: {e}"); std::process::exit(1); }
+        if args.len() != 3 {
+            eprintln!(
+                "usage: official-adapter --join-report REFERENCE.jsonl IMPLEMENTATION.jsonl OUTPUT.jsonl"
+            );
+            std::process::exit(2);
+        }
+        if let Err(e) = join_report(&args[0], &args[1], &args[2]) {
+            eprintln!("join-report: {e}");
+            std::process::exit(1);
+        }
         return;
     }
     if args.first().is_some_and(|x| x == "--reference-unit") {
@@ -432,34 +440,112 @@ fn main() {
 fn join_report(reference: &str, implementation: &str, output: &str) -> Result<(), String> {
     fn read(path: &str) -> Result<Vec<Value>, String> {
         let data = fs::read_to_string(path).map_err(|e| format!("{path}: {e}"))?;
-        data.lines().enumerate().map(|(i,l)| serde_json::from_str(l).map_err(|e| format!("{path}:{}: {e}",i+1))).collect()
+        data.lines()
+            .enumerate()
+            .map(|(i, l)| serde_json::from_str(l).map_err(|e| format!("{path}:{}: {e}", i + 1)))
+            .collect()
     }
-    let refs=read(reference)?; let imps=read(implementation)?;
-    if refs.len()!=imps.len() { return Err(format!("record count mismatch: reference {}, implementation {}",refs.len(),imps.len())); }
-    let mut out=Vec::with_capacity(refs.len());
-    for (i,(mut r, imp)) in refs.into_iter().zip(imps).enumerate() {
-        let derive=|v:&Value| v.get("id").or_else(||v.get("source_id")).and_then(Value::as_str).map(str::to_owned).or_else(||v.get("original").and_then(|x|x.get("source_file")).and_then(Value::as_str).map(|x|format!("{x}#{}",i)));
-        let ri=derive(&r); let ii=derive(&imp);
-        let (Some(ri),Some(ii))=(ri,ii) else { return Err(format!("record {} missing string id/source_file",i+1)); };
-        if ri!=ii { return Err(format!("record {} reordered/mismatched: {ri:?} != {ii:?}",i+1)); }
-        if r.get("original")!=imp.get("original") { return Err(format!("record {ri}: original inputs differ")); }
-        let (Some(rl),Some(il))=(r.get_mut("ledger").and_then(Value::as_object_mut), imp.get("ledger").and_then(Value::as_object)) else { return Err(format!("record {ri}: missing ledger")); };
-        for side in ["reference","implementation"] {
-            if !rl.contains_key(side) || !il.contains_key(side) { return Err(format!("record {ri}: missing {side} side")); }
+    let refs = read(reference)?;
+    let imps = read(implementation)?;
+    if refs.len() != imps.len() {
+        return Err(format!(
+            "record count mismatch: reference {}, implementation {}",
+            refs.len(),
+            imps.len()
+        ));
+    }
+    let mut out = Vec::with_capacity(refs.len());
+    for (i, (mut r, imp)) in refs.into_iter().zip(imps).enumerate() {
+        // The raw reference and candidate adapters intentionally retain their own
+        // schemas: candidate records wrap the source case and observation.
+        let derive = |v: &Value| {
+            v.get("id")
+                .or_else(|| v.get("source_id"))
+                .and_then(Value::as_str)
+                .or_else(|| {
+                    v.get("case")
+                        .and_then(|c| c.get("id"))
+                        .and_then(Value::as_str)
+                })
+                .map(str::to_owned)
+        };
+        let ri = derive(&r);
+        let ii = derive(&imp);
+        let (Some(ri), Some(ii)) = (ri, ii) else {
+            return Err(format!("record {} missing string id/source_file", i + 1));
+        };
+        if ri != ii {
+            return Err(format!(
+                "record {} reordered/mismatched: {ri:?} != {ii:?}",
+                i + 1
+            ));
         }
-        rl.insert("implementation".into(),il["implementation"].clone());
-        let ra=rl.get("assertions").and_then(Value::as_array).ok_or_else(||format!("record {ri}: missing assertions"))?;
-        let ia=il.get("assertions").and_then(Value::as_array).ok_or_else(||format!("record {ri}: missing assertions"))?;
-        if ra.len()!=ia.len() { return Err(format!("record {ri}: assertion count mismatch")); }
-        for (n,(a,b)) in ra.iter().zip(ia).enumerate() {
-            if a.get("path")!=b.get("path") || a.get("expected")!=b.get("expected") || a.get("expected_bytes")!=b.get("expected_bytes") { return Err(format!("record {ri}: assertion {n} mismatch")); }
+        let ro = r
+            .get("original")
+            .or_else(|| r.get("case").and_then(|c| c.get("original")));
+        let io = imp
+            .get("original")
+            .or_else(|| imp.get("case").and_then(|c| c.get("original")));
+        if ro != io {
+            return Err(format!("record {ri}: original inputs differ"));
         }
-        rl.insert("assertions".into(),Value::Array(ra.iter().zip(ia).map(|(a,b)| { let mut a=a.clone(); if let (Some(dst),Some(src))=(a.as_object_mut(),b.get("implementation")){dst.insert("implementation".into(),src.clone());} a }).collect()));
+        let im_case = imp.get("case").unwrap_or(&imp);
+        let (Some(rl), Some(il)) = (
+            r.get_mut("ledger").and_then(Value::as_object_mut),
+            im_case.get("ledger").and_then(Value::as_object),
+        ) else {
+            return Err(format!("record {ri}: missing ledger"));
+        };
+        for side in ["reference", "implementation"] {
+            if !rl.contains_key(side) || !il.contains_key(side) {
+                return Err(format!("record {ri}: missing {side} side"));
+            }
+        }
+        rl.insert("implementation".into(), il["implementation"].clone());
+        let ra = rl
+            .get("assertions")
+            .and_then(Value::as_array)
+            .ok_or_else(|| format!("record {ri}: missing assertions"))?;
+        let ia = il
+            .get("assertions")
+            .and_then(Value::as_array)
+            .ok_or_else(|| format!("record {ri}: missing assertions"))?;
+        if ra.len() != ia.len() {
+            return Err(format!("record {ri}: assertion count mismatch"));
+        }
+        for (n, (a, b)) in ra.iter().zip(ia).enumerate() {
+            if a.get("path") != b.get("path")
+                || a.get("expected") != b.get("expected")
+                || a.get("expected_bytes") != b.get("expected_bytes")
+            {
+                return Err(format!("record {ri}: assertion {n} mismatch"));
+            }
+        }
+        rl.insert(
+            "assertions".into(),
+            Value::Array(
+                ra.iter()
+                    .zip(ia)
+                    .map(|(a, b)| {
+                        let mut a = a.clone();
+                        if let (Some(dst), Some(src)) = (a.as_object_mut(), b.get("implementation"))
+                        {
+                            dst.insert("implementation".into(), src.clone());
+                        }
+                        a
+                    })
+                    .collect(),
+            ),
+        );
         out.push(r);
     }
-    let mut writer=io::BufWriter::new(fs::File::create(output).map_err(|e|format!("{output}: {e}"))?);
-    for v in out { serde_json::to_writer(&mut writer,&v).map_err(|e|e.to_string())?; writer.write_all(b"\n").map_err(|e|e.to_string())?; }
-    writer.flush().map_err(|e|e.to_string())
+    let mut writer =
+        io::BufWriter::new(fs::File::create(output).map_err(|e| format!("{output}: {e}"))?);
+    for v in out {
+        serde_json::to_writer(&mut writer, &v).map_err(|e| e.to_string())?;
+        writer.write_all(b"\n").map_err(|e| e.to_string())?;
+    }
+    writer.flush().map_err(|e| e.to_string())
 }
 
 struct ReferenceExecutor {
@@ -813,6 +899,85 @@ fn ingest(case: &mut Value, side: &str, observation: &Value) -> Result<(), Strin
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn join_report_accepts_side_specific_raw_schemas() {
+        let dir = std::env::temp_dir().join(format!("join-report-{}", std::process::id()));
+        fs::create_dir_all(&dir).unwrap();
+        let reference = dir.join("reference.jsonl");
+        let candidate = dir.join("candidate.jsonl");
+        let output = dir.join("joined.jsonl");
+        let original = json!({"source_file":"case.json","test":[]});
+        let ledger = json!({"reference":{},"implementation":{},"assertions":[]});
+        fs::write(
+            &reference,
+            format!(
+                "{}\n",
+                json!({"id":"case.json#0","original":original,"ledger":ledger})
+            ),
+        )
+        .unwrap();
+        fs::write(&candidate, format!("{}\n", json!({"case":{"id":"case.json#0","original":original,"ledger":ledger},"observation":{"status":"observed"}}))).unwrap();
+        join_report(
+            reference.to_str().unwrap(),
+            candidate.to_str().unwrap(),
+            output.to_str().unwrap(),
+        )
+        .unwrap();
+        let joined: Value =
+            serde_json::from_str(fs::read_to_string(output).unwrap().lines().next().unwrap())
+                .unwrap();
+        assert_eq!(joined["id"], "case.json#0");
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn join_report_rejects_order_mismatch_and_missing_side_id() {
+        let dir = std::env::temp_dir().join(format!("join-report-errors-{}", std::process::id()));
+        fs::create_dir_all(&dir).unwrap();
+        let reference = dir.join("reference.jsonl");
+        let candidate = dir.join("candidate.jsonl");
+        let output = dir.join("joined.jsonl");
+        let ledger = json!({"reference":{},"implementation":{},"assertions":[]});
+        let orig = json!({"source_file":"case.json"});
+        fs::write(
+            &reference,
+            format!("{}\n", json!({"id":"a","original":orig,"ledger":ledger})),
+        )
+        .unwrap();
+        fs::write(
+            &candidate,
+            format!(
+                "{}\n",
+                json!({"case":{"id":"b","original":orig,"ledger":ledger}})
+            ),
+        )
+        .unwrap();
+        assert!(
+            join_report(
+                reference.to_str().unwrap(),
+                candidate.to_str().unwrap(),
+                output.to_str().unwrap()
+            )
+            .unwrap_err()
+            .contains("mismatched")
+        );
+        fs::write(
+            &candidate,
+            format!("{}\n", json!({"case":{"original":orig,"ledger":ledger}})),
+        )
+        .unwrap();
+        assert!(
+            join_report(
+                reference.to_str().unwrap(),
+                candidate.to_str().unwrap(),
+                output.to_str().unwrap()
+            )
+            .unwrap_err()
+            .contains("missing string id")
+        );
+        fs::remove_dir_all(dir).unwrap();
+    }
 
     #[test]
     fn only_transport_failures_are_restart_eligible_and_errors_keep_status() {
