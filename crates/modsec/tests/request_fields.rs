@@ -151,10 +151,17 @@ fn json_depth_limit_directive_controls_the_request_processor() {
                 .with_request_body(body),
         );
         tx.process_request_headers().unwrap();
-        tx.process_request_body()
+        let outcome = tx.process_request_body()?;
+        Ok::<_, modsec::TransactionError>((outcome, tx.request_body_error()))
     };
-    assert!(run("SecRuleEngine On\nSecRequestBodyJsonDepthLimit 0\n").is_err());
-    assert!(run("SecRuleEngine On\nSecRequestBodyJsonDepthLimit 4\n").is_ok());
+    assert_eq!(
+        run("SecRuleEngine On\nSecRequestBodyJsonDepthLimit 0\n").unwrap(),
+        (modsec::Outcome::Continue, true)
+    );
+    assert_eq!(
+        run("SecRuleEngine On\nSecRequestBodyJsonDepthLimit 4\n").unwrap(),
+        (modsec::Outcome::Continue, false)
+    );
     assert!(
         modsec::Engine
             .load("SecRequestBodyJsonDepthLimit nope\n")
