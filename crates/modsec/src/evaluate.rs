@@ -75,11 +75,12 @@ pub(super) fn request_headers(
                                 MethodOperator::Regex { regex, negated } => {
                                     if !negated {
                                         let found = regex.captures(candidate)?;
-                                        if found.is_some() && captures.is_none() {
+                                        let matched = found.is_some();
+                                        if matched && captures.is_none() {
                                             captures = found;
                                             capture_subject = Some(candidate.to_vec());
                                         }
-                                        found.is_some()
+                                        matched
                                     } else {
                                         regex.is_match(candidate)?
                                     }
