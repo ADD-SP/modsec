@@ -773,6 +773,30 @@ fn skip_after_repeated_matches_and_missing_marker() {
     );
 }
 #[test]
+fn skip_after_state_is_phase_local_across_public_transaction_phases() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@streq POST\" \"id:8601,phase:1,pass,setvar:TX.early=seen\"\n",
+            "SecRule REQUEST_METHOD \"@streq POST\" \"id:8602,phase:1,pass,skipAfter:END\"\n",
+            "SecRule REQUEST_METHOD \"@streq POST\" \"id:8603,phase:1,deny,status:460\"\n",
+            "SecMarker END\n",
+            "SecRule RESPONSE_STATUS \"@eq 201\" \"id:8604,phase:3,deny,status:461\"\n",
+        ))
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("POST").with_response_status(201));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.tx_get("early").unwrap(), Some(b"seen".as_slice()));
+    assert_eq!(
+        tx.process_response_headers().unwrap(),
+        Outcome::Deny {
+            status: 461,
+            rule_id: 8604
+        }
+    );
+}
+
+#[test]
 fn malformed_rule_reports_line() {
     let error = Engine
         .load("SecRuleEngine On\nSecRule broken\n")

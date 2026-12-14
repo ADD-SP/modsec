@@ -183,12 +183,13 @@ impl TransactionState {
     /// Expand an operator's dynamic string operand. ModSecurity treats an
     /// absent TX macro as an empty byte string in operator operands; the
     /// presence-aware state APIs and other macro contexts retain strict lookup.
-    pub(crate) fn expand_operator_operand(
+    pub(crate) fn expand_operator_operand_with_request(
         &self,
         input: &[u8],
         request_method: Option<&[u8]>,
+        request: &crate::Request<'_>,
     ) -> Result<Vec<u8>, StateError> {
-        self.expand_bytes_with_context_inner(input, None, request_method, None, true)
+        self.expand_bytes_with_context_inner(input, None, request_method, Some(request), true)
     }
 
     /// Expand macros using borrowed request fields in addition to transaction state.
