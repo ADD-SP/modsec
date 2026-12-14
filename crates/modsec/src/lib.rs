@@ -58,12 +58,21 @@ peg::parser! {
 pub struct LoadError {
     line: usize,
     message: String,
+    byte_range: Option<validation::ByteRangeError>,
 }
 impl LoadError {
     fn new(line: usize, message: impl Into<String>) -> Self {
         Self {
             line,
             message: message.into(),
+            byte_range: None,
+        }
+    }
+    fn with_byte_range(line: usize, error: validation::ByteRangeError) -> Self {
+        Self {
+            line,
+            message: format!("invalid byte range: {error}"),
+            byte_range: Some(error),
         }
     }
     /// One-based source line associated with the error.
@@ -76,7 +85,13 @@ impl fmt::Display for LoadError {
         write!(f, "line {}: {}", self.line, self.message)
     }
 }
-impl Error for LoadError {}
+impl Error for LoadError {
+    fn source(&self) -> Option<&(dyn Error + 'static)> {
+        self.byte_range
+            .as_ref()
+            .map(|error| error as &(dyn Error + 'static))
+    }
+}
 
 /// A decision made at request-header phase.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

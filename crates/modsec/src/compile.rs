@@ -1,15 +1,25 @@
 //! Semantic validation and lowering into the immutable executable rule IR.
 
 use crate::{LoadError, Rule};
-use crate::{operators::StringOperator, validation::ByteRange};
+use crate::{
+    operators::StringOperator,
+    validation::{ByteRange, invalid_url_encoding, invalid_utf8_encoding},
+};
 
 #[derive(Debug, Clone)]
-pub(super) enum Condition { Streq(String), ValidateByteRange(ByteRange) }
+pub(super) enum Condition {
+    Streq(String),
+    ValidateByteRange(ByteRange),
+    ValidateUrlEncoding,
+    ValidateUtf8Encoding,
+}
 impl Condition {
     pub(super) fn evaluate(&self, bytes: &[u8]) -> bool {
         match self {
             Self::Streq(value) => StringOperator::Streq.evaluate(bytes, value.as_bytes()),
             Self::ValidateByteRange(range) => range.matches(bytes),
+            Self::ValidateUrlEncoding => invalid_url_encoding(bytes),
+            Self::ValidateUtf8Encoding => invalid_utf8_encoding(bytes),
         }
     }
 }
@@ -53,9 +63,17 @@ pub(super) fn compile(
                 let condition = if let Some(method) = operator.strip_prefix("@streq ") {
                     Condition::Streq(method.to_owned())
                 } else if let Some(parameter) = operator.strip_prefix("@validateByteRange ") {
-                    Condition::ValidateByteRange(ByteRange::parse(parameter.as_bytes())
-                        .map_err(|e| LoadError::new(line, format!("invalid byte range: {e}")))?)
-                } else { return Err(LoadError::new(line, "unsupported operator")); };
+                    Condition::ValidateByteRange(
+                        ByteRange::parse(parameter.as_bytes())
+                            .map_err(|e| LoadError::with_byte_range(line, e))?,
+                    )
+                } else if operator == "@validateUrlEncoding" {
+                    Condition::ValidateUrlEncoding
+                } else if operator == "@validateUtf8Encoding" {
+                    Condition::ValidateUtf8Encoding
+                } else {
+                    return Err(LoadError::new(line, "unsupported operator"));
+                };
                 let (mut id, mut status, mut phase, mut deny) = (None, None, None, false);
                 for action in actions.split(',').map(str::trim) {
                     if let Some(v) = action.strip_prefix("id:") {

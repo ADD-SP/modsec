@@ -99,14 +99,64 @@ fn validate_byte_range_runs_through_engine_and_method_field() {
     let mut valid = rules.transaction(Request::with_uri(b"POST", b"/"));
     assert_eq!(valid.process_request_headers(), Outcome::Continue);
     let mut invalid = rules.transaction(Request::with_uri(b"PoST", b"/"));
-    assert_eq!(invalid.process_request_headers(), Outcome::Deny { status: 406, rule_id: 88 });
+    assert_eq!(
+        invalid.process_request_headers(),
+        Outcome::Deny {
+            status: 406,
+            rule_id: 88
+        }
+    );
 }
 
 #[test]
 fn validate_byte_range_parameter_errors_are_typed_load_failures() {
-    let error = Engine.load(concat!(
-        "SecRuleEngine On\n",
-        "SecRule REQUEST_METHOD \"@validateByteRange 256\" \"id:89,phase:1,deny\"\n",
-    )).unwrap_err();
+    let error = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@validateByteRange 256\" \"id:89,phase:1,deny\"\n",
+        ))
+        .unwrap_err();
     assert_eq!(error.line(), 2);
+    assert!(
+        std::error::Error::source(&error)
+            .unwrap()
+            .downcast_ref::<modsec::validation::ByteRangeError>()
+            .is_some()
+    );
+}
+
+#[test]
+fn url_and_utf8_encoding_validators_match_binary_request_methods() {
+    let url = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@validateUrlEncoding\" \"id:90,phase:1,deny\"\n"
+        ))
+        .unwrap();
+    let mut valid = url.transaction(Request::with_uri(b"/x%2f", b"/"));
+    assert_eq!(valid.process_request_headers(), Outcome::Continue);
+    let mut invalid = url.transaction(Request::with_uri(b"/x%G0", b"/"));
+    assert_eq!(
+        invalid.process_request_headers(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 90
+        }
+    );
+    let utf8 = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@validateUtf8Encoding\" \"id:91,phase:1,deny\"\n"
+        ))
+        .unwrap();
+    let mut valid = utf8.transaction(Request::new("é😀"));
+    assert_eq!(valid.process_request_headers(), Outcome::Continue);
+    let mut non_utf8 = utf8.transaction(Request::with_uri(&[0xff], b"/"));
+    assert_eq!(
+        non_utf8.process_request_headers(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 91
+        }
+    );
 }
