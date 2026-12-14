@@ -55,7 +55,14 @@ fn ctl_remove_ids(control: &str) -> Option<crate::RuleIdRemoval> {
     }
     let mut ids = Vec::new();
     let mut ranges = Vec::new();
-    for value in values.split_ascii_whitespace() {
+    // ModSecurity's action scanner ends an unquoted action value at ASCII
+    // whitespace; a following token is parsed as another action, not an ID.
+    // Keep the public loader aligned instead of accepting a Rust-only list.
+    if values.bytes().any(|byte| byte.is_ascii_whitespace()) {
+        return None;
+    }
+    {
+        let value = values;
         if let Some((left, right)) = value.split_once('-') {
             if right.contains('-') {
                 return None;
