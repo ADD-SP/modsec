@@ -43,12 +43,8 @@ fn dynamic_initcol_missing_input_does_not_bind_and_malformed_keys_reject() {
     assert!(missing.process_request_headers().is_err());
     assert_eq!(missing.ip_collection_key(), None);
 
-    for invalid in [""] {
-        let source = format!(
-            "SecRuleEngine On\nSecAction \"id:912021,phase:1,initcol:ip={invalid},pass,nolog\"\n"
-        );
-        assert!(Engine.load(&source).is_err(), "accepted key: {invalid:?}");
-    }
+    let empty_key = "SecRuleEngine On\nSecAction \"id:912021,phase:1,initcol:ip=,pass,nolog\"\n";
+    assert!(Engine.load(empty_key).is_err());
     assert!(
         Engine
             .load("SecRuleEngine On\nSecAction \"id:912022,phase:1,initcol:ip=,pass,nolog\"\n")
