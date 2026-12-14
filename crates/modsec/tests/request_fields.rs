@@ -118,6 +118,9 @@ fn unsupported_request_body_processor_is_a_load_error() {
             .to_string()
             .contains("unsupported request body processor")
     );
+}
+
+#[test]
 fn connection_metadata_round_trips_borrowed_and_moves_with_transaction() {
     let rules = modsec::Engine.load("SecRuleEngine On").unwrap();
     let remote = [0xff, 0, b'1'];
