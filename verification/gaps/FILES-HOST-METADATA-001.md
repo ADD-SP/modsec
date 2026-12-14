@@ -16,12 +16,22 @@ observable comparison. The public Rust API's borrowed host labels are available
 from request construction (including phase 1); that is explicitly a host
 integration behavior, not a claim of native multipart timing equivalence.
 
-Intact CRS load-only probes stop before requested behavior: 920 first rejects
-`chain` at physical source line 173; 922 first rejects the count target at
-physical source line 31. These are loader diagnostics, not runtime results.
-No CRS transactions, multipart processing, upload traffic, or filesystem
-access were performed. Revisit with supported general integration and safe
-observable native evidence; do not infer compatibility from these tests.
+Updated intact public-loader probes after integrating #92: standalone 920 now
+passes the former `chain` barrier, but rejects the file at physical source line
+173 with `rule requires phase:1 and pass or deny`; standalone 922 still rejects
+the count target at physical source line 31 with `unsupported count target`.
+The intact setup-plus-rules glob still first fails in
+`REQUEST-901-INITIALIZATION.conf` line 451 (`only literal initcol:ip=... is
+supported`); intact `RESPONSE-980-CORRELATION.conf` and
+`REQUEST-911-METHOD-ENFORCEMENT.conf` load in the targeted probe. These are
+loader observations, not target-rule runtime results.
+No CRS transactions, multipart processing, upload traffic, or file I/O were
+performed. The public Rust metadata tests prove the host-supplied borrowed-label
+behavior only; they do not establish populated native behavior. Native public
+metadata injection is unavailable (PR #188 discussion evidence 7714471071), so
+no native metadata claim is made. Revisit with supported general integration
+and safe observable native evidence; do not infer compatibility from these
+tests.
 
 ## Follow-up: public selectors and integration boundary
 
