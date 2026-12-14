@@ -330,7 +330,7 @@ impl Derivation<'_> {
         let prefix_len = self.alternative("actions_may_quoted_recursive", 3);
         let mut action_nodes = Vec::<String>::with_capacity(prefix_len + 1);
         for _ in 0..prefix_len {
-            action_nodes.push(match self.alternative("act_non_disruptive", 16) {
+            action_nodes.push(match self.alternative("act_non_disruptive", 20) {
                 0 => format!("setvar:tx.juniper=+{}", self.rng.pick(9) + 1),
                 1 => "setvar:tx.juniper=2".to_string(),
                 2 => "expirevar:tx.juniper=60".to_string(),
@@ -346,15 +346,22 @@ impl Derivation<'_> {
                 12 => format!("accuracy:'{}'", self.rng.pick(10) + 1),
                 13 => format!("maturity:'{}'", self.rng.pick(10) + 1),
                 14 => format!("setvar:tx.juniper=-{}", self.rng.pick(9) + 1),
-                _ => "setenv:juniper=synthetic".to_string(),
+                15 => "setenv:juniper=synthetic".to_string(),
+                16 => "multiMatch".to_string(),
+                17 => "auditlog".to_string(),
+                18 => "noauditlog".to_string(),
+                _ => "ctl:ruleEngine=DetectionOnly".to_string(),
             });
         }
-        action_nodes.push(match self.alternative("act_tail", 5) {
+        action_nodes.push(match self.alternative("act_tail", 8) {
             0 => "pass".to_string(),
             1 => "pass,log".to_string(),
             2 => "pass,nolog".to_string(),
             3 => "deny,status:403,log".to_string(),
-            _ => "deny,status:406,log".to_string(),
+            4 => "deny,status:406,log".to_string(),
+            5 => "deny,status:418,log".to_string(),
+            6 => "allow".to_string(),
+            _ => "redirect:/juniper".to_string(),
         });
         let action = action_nodes.join(",");
         let quoting = self.alternative("variables_pre_process", 3);
@@ -893,6 +900,12 @@ mod tests {
             "accuracy:'",
             "maturity:'",
             "setenv:juniper=synthetic",
+            "multiMatch",
+            "auditlog",
+            "noauditlog",
+            "ctl:ruleEngine=DetectionOnly",
+            "redirect:/juniper",
+            "deny,status:418,log",
         ] {
             assert!(
                 actions.iter().any(|a| a.contains(required)),

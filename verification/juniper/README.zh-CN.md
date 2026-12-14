@@ -18,7 +18,7 @@ cargo run --release -- --seed 17 --count 100 --mode mixed --offset 0
 
 ## 本地参考实现冒烟检查（开发证据）
 
-当前可复现的参数与有限公开参考结果（`reference-check.sh`，已安装且未修改的 v3.0.17）：grammar seed 62912，512 条、全部接受；combination seed 24301，512 条语义配对用例、全部接受；mutation seed 991737，512 条基于父规则的候选，342 接受 / 170 拒绝；foundation seed 7，四条用例中断言了两项宿主干预（418 和 403）。Grammar 采样类别包括 93 种已实现变量拼写、30 种操作符形式、全部 36 个转换语法 token、16 种非干预动作节点和五种结尾动作、递归目标列表、SecAction、宏、链、引号形式及八种配置指令。这些数字仅描述建模/采样覆盖及加载器或效果冒烟，不属于正式差异验证用例数，也不表示覆盖完整。
+当前可复现的参数与有限公开参考结果（`reference-check.sh`，已安装且未修改的 v3.0.17）：grammar seed 62912，512 条、全部接受；combination seed 24301，512 条语义配对用例、全部接受；mutation seed 991737，512 条基于父规则的候选，342 接受 / 170 拒绝；foundation seed 7，四条用例中断言了两项宿主干预（418 和 403）。Grammar 采样类别包括 93 种已实现变量拼写、30 种操作符形式、全部 36 个转换语法 token、20 种非干预动作节点和八种结尾动作、递归目标列表、SecAction、宏、链、引号形式及八种配置指令。这些数字仅描述建模/采样覆盖及加载器或效果冒烟，不属于正式差异验证用例数，也不表示覆盖完整。
 
 脚本还逐项分类变异结果：每个畸形正则和未知动作变异都必须被参考加载器拒绝；被接受的父规则节点变异必须成功加载。无动作的结构性替代项单独记录，因为它的加载结果属于需观察的版本行为，不能由语法标签预先推定。
 
@@ -48,7 +48,7 @@ cargo run --release -- --seed 17 --count 100 --mode mixed --offset 0
 
 针对新增字面量/正则 `DICT_ELEMENT` 选择器派生的专项检查使用 seed 7171、512 条 grammar 用例和未修改的 v3.0.17 公开加载器，512 条全部加载成功。选择器正则均与其匹配的主机输入键配对。此项仍仅是加载器证据。
 
-动作节点覆盖 TX 修改（算术值随用例变化）、过期时间、捕获、消息/logdata、tag/severity、log/nolog、rev/ver/accuracy/maturity 元数据及合成 setenv。递归派生保留动作顺序并以一个 pass/deny 动作收尾。可达性测试断言这些类别；当前 mutation/reference 样本由可复现脚本验证加载。尚未全面观察元数据/log/setenv 的宿主效果。
+动作节点覆盖 TX 修改（算术值随用例变化）、过期时间、捕获、消息/logdata、tag/severity、log/nolog、rev/ver/accuracy/maturity 元数据、合成 setenv、auditlog 控制、multiMatch 和 ctl 引擎模式。递归派生保留动作顺序，并以 pass/deny/allow/redirect 动作之一收尾。可达性测试断言这些类别；当前 grammar 配置由可复现脚本通过参考加载器检查。尚未全面观察元数据/log/setenv/ctl 的宿主效果。
 
 递归组合转换节点后，seed 3344 生成每种模式 256 条并使用未修改的已安装参考加载器检查：grammar 256/256 接受，combination 256/256，foundation 256/256，mutation 172 接受/84 拒绝。此项仅采样加载初始化，不评估转换结果。
 

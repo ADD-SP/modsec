@@ -35,7 +35,7 @@ cases, 512 accepted; combination seed 24301, 512 semantically paired cases,
 accepted / 170 rejected; foundation seed 7, four cases with two asserted host
 interventions (418 and 403). Grammar sampler categories include 93 implemented
 variable spellings, 30 operator forms, all 36 transformation grammar tokens,
-16 non-disruptive action-node choices plus five tails, recursive target lists,
+20 non-disruptive action-node choices plus eight tails, recursive target lists,
 SecAction, macros, chains, quoting, and eight selected configuration directives.
 These counts describe sampled/modelled coverage and loader/effect smoke only;
 they are not formal differential case credit or a completeness claim.
@@ -112,7 +112,7 @@ The expanded variable-terminal/collection-attribute sampler was checked on seed 
 
 Current-checkout reference effect rerun: built `reference-smoke.cpp` against `pkg-config modsecurity` (3.0.17), generated seed 7 foundation indices 1 and 2, and passed the unchanged rules payloads to the public transaction API. Index 1 (`POST /?x=hit&case=1`) exercised ARGS matching, `setvar:tx.juniper=1`, and the following TX rule's 418 intervention; index 2 (`POST /needle.txt?x=hit&case=2`) exercised the URI regex deny and 403 intervention. Both exited successfully. The harness supplies method/URI and connection details but does not replay request headers, request/response body, response phase, ordered multi-transaction state, or probe snapshots. This is two targeted reference effects, not broad transaction or differential validation.
 
-Action-node breadth includes TX mutation (case-varying arithmetic), expiration, capture, message/logdata, tag/severity, log/nolog, rev/ver/accuracy/maturity metadata, and synthetic setenv. Recursive derivations preserve action order and keep one pass/deny tail. Reachability tests assert these categories; a current mutation/reference sample remains loader-checked through the reproducible script. Metadata/log/setenv effects are not fully host-observed.
+Action-node breadth includes TX mutation (case-varying arithmetic), expiration, capture, message/logdata, tag/severity, log/nolog, rev/ver/accuracy/maturity metadata, synthetic setenv, auditlog controls, multiMatch, and ctl engine mode. Recursive derivations preserve action order and finish with a selected pass/deny/allow/redirect tail. Reachability tests assert these categories; the current grammar profile is checked with the reference loader through the reproducible script. Metadata/log/setenv/control effects are not fully host-observed.
 
 The grammar-mode operator derivation now covers 30 alternative operator forms
 from the official parser's `op` production, including argumentless validation
