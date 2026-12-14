@@ -164,7 +164,10 @@ static std::string process(yajl_val c) {
         yajl_gen_string(txg,(const unsigned char*)"logs",4); yajl_gen_array_open(txg);
         for(const auto &entry: logs) { yajl_gen_map_open(txg); yajl_gen_string(txg,(const unsigned char*)"rule_id",7); yajl_gen_integer(txg,static_cast<long long>(entry.rule_id)); yajl_gen_string(txg,(const unsigned char*)"phase",5); yajl_gen_integer(txg,entry.phase); yajl_gen_string(txg,(const unsigned char*)"disruptive",10); yajl_gen_bool(txg,entry.disruptive); emit(txg,"message",entry.message); yajl_gen_map_close(txg); }
         yajl_gen_array_close(txg); logs.clear();
-        emit(txg,"audit",tx.toJSON(0)); if(!captured_intervention.empty()){ yajl_gen_string(txg,(const unsigned char*)"intervention",12); yajl_val saved=yajl_tree_parse(captured_intervention.c_str(),nullptr,0); if(!saved) throw std::runtime_error("internal intervention JSON error"); yajl_gen_map_open(txg); auto status=get(saved,"status"); auto disruptive=get(saved,"disruptive"); yajl_gen_string(txg,(const unsigned char*)"status",6); yajl_gen_integer(txg,status->u.number.i); yajl_gen_string(txg,(const unsigned char*)"disruptive",10); yajl_gen_bool(txg,YAJL_IS_TRUE(disruptive)); auto url=get(saved,"url"); if(url){yajl_gen_string(txg,(const unsigned char*)"url",3);yajl_gen_string(txg,(const unsigned char*)url->u.string,strlen(url->u.string));} auto log=get(saved,"log"); if(log){yajl_gen_string(txg,(const unsigned char*)"log",3);yajl_gen_string(txg,(const unsigned char*)log->u.string,strlen(log->u.string));} yajl_gen_map_close(txg); yajl_tree_free(saved); }
+        emit(txg,"audit",tx.toJSON(0));
+        yajl_gen_string(txg,(const unsigned char*)"intervention",12);
+        if(!captured_intervention.empty()){ yajl_val saved=yajl_tree_parse(captured_intervention.c_str(),nullptr,0); if(!saved) throw std::runtime_error("internal intervention JSON error"); yajl_gen_map_open(txg); auto status=get(saved,"status"); auto disruptive=get(saved,"disruptive"); yajl_gen_string(txg,(const unsigned char*)"status",6); yajl_gen_integer(txg,status->u.number.i); yajl_gen_string(txg,(const unsigned char*)"disruptive",10); yajl_gen_bool(txg,YAJL_IS_TRUE(disruptive)); auto url=get(saved,"url"); if(url){yajl_gen_string(txg,(const unsigned char*)"url",3);yajl_gen_string(txg,(const unsigned char*)url->u.string,strlen(url->u.string));} auto log=get(saved,"log"); if(log){yajl_gen_string(txg,(const unsigned char*)"log",3);yajl_gen_string(txg,(const unsigned char*)log->u.string,strlen(log->u.string));} yajl_gen_map_close(txg); yajl_tree_free(saved); }
+        else yajl_gen_null(txg);
       } else emit(txg,"error",rs.getParserError());
       yajl_gen_map_close(txg); if(i) out+=","; out+=dump(txg); yajl_gen_clear(txg); yajl_gen_free(txg);
     }
@@ -185,7 +188,8 @@ int main(){
    if(!tree) result="{\"error\":\"invalid JSON\"}";
    else { try{ auto id=get(tree,"dispatch_id"); auto c=get(tree,"case"); if(!id||!YAJL_IS_STRING(id)||!c) throw std::runtime_error("invalid dispatch envelope"); result=process(c); result.insert(1,"\"dispatch_id\":"+quote(id->u.string)+","); }catch(const std::exception&e){result="{\"error\":"+quote(e.what())+"}";} yajl_tree_free(tree); }
    std::fflush(stdout); std::cout.flush();
-   if(dup2(saved_stdout,STDOUT_FILENO)<0) return 3; close(saved_stdout);
+   if(dup2(saved_stdout,STDOUT_FILENO)<0) return 3;
+   close(saved_stdout);
    std::cout<<result<<"\n"; std::cout.flush();
  }
 }
