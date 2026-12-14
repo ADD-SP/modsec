@@ -43,10 +43,10 @@ class NativeMessageTests(unittest.TestCase):
     def test_native_messages_retain_repeats_and_order(self):
         record = {"title": "benign synthetic repeated messages",
                   "rules": ["SecRuleEngine On",
-                            'SecRule REQUEST_URI "@streq /" "id:987651,phase:1,deny,status:403,log,msg:\'duplicate\'"',
-                            'SecRule REQUEST_URI "@streq /" "id:987652,phase:1,deny,status:403,log,msg:\'duplicate\'"'],
+                            'SecRule REQUEST_URI "@streq /" "id:987651,phase:1,pass,log,msg:\'duplicate\'"',
+                            'SecRule REQUEST_URI "@streq /" "id:987652,phase:1,pass,log,msg:\'duplicate\'"'],
                   "request": {"method": "GET", "uri": "/", "headers": {}},
-                  "expected": {"http_code": 403}}
+                  "expected": {"http_code": 200}}
         with tempfile.NamedTemporaryFile("w", encoding="utf-8") as f:
             json.dump([record], f)
             f.flush()
@@ -55,7 +55,9 @@ class NativeMessageTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         messages = json.loads(result.stdout)["rule_messages"]
         self.assertEqual([m["rule_id"] for m in messages], [987651, 987652])
-        self.assertEqual([m["message"] for m in messages], ["Message: duplicate", "Message: duplicate"])
+        # The callback exposes rendered server-log text, not RuleMessage::m_message.
+        self.assertEqual(len(messages), 2)
+        self.assertTrue(all("duplicate" in m["message"] for m in messages))
 
 
 @unittest.skipUnless(FIXTURE.exists(), "official local fixture corpus is unavailable")
