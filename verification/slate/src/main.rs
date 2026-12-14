@@ -89,6 +89,11 @@ fn normalize(value: &Value) -> Value {
 }
 
 fn differs(actual: &Value, reference: &Value) -> bool {
+    let (actual, reference) = comparable_pair(actual, reference);
+    actual != reference
+}
+
+fn comparable_pair(actual: &Value, reference: &Value) -> (Value, Value) {
     let mut actual = comparable_view(actual);
     let mut reference = comparable_view(reference);
     // Missing audit output is an observation gap, not a behavioral mismatch.
@@ -136,7 +141,7 @@ fn differs(actual: &Value, reference: &Value) -> bool {
             }
         }
     }
-    actual != reference
+    (actual, reference)
 }
 
 // Equality is deliberately scoped: the current candidate bridge cannot expose
@@ -568,8 +573,7 @@ fn discrepancy_signature(actual: &Value, reference: &Value) -> Option<String> {
             }
         }
     }
-    let a = comparable_view(&normalize(actual));
-    let b = comparable_view(&normalize(reference));
+    let (a, b) = comparable_pair(&normalize(actual), &normalize(reference));
     let mut signature = walk(&a, &b, "")?;
     // Keep the discrepancy tied to its observable execution context. Log
     // records carry both rule and phase; phase snapshots carry their phase
@@ -872,6 +876,7 @@ mod tests {
             "logs":[],"tx":[],"status":200,"intervention":"None"
         }]});
         assert!(!differs(&candidate, &reference));
+        assert_eq!(discrepancy_signature(&candidate, &reference), None);
         let stopped = json!({"load":"accept","reason":"","transactions":[{
             "returns":[1,1,1,1,1,1,0],"logs":[]
         }]});
