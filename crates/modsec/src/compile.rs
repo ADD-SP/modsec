@@ -209,6 +209,7 @@ pub(super) fn compile(
                             | "ARGS_POST_NAMES"
                             | "ARGS_GET_COUNT"
                             | "ARGS_POST_COUNT"
+                            | "ARGS_COMBINED_SIZE"
                     );
                     let collection = matches!(
                         family.as_str(),
@@ -1001,16 +1002,18 @@ pub(super) fn compile(
                                 | "ARGS_POST_NAMES"
                                 | "ARGS_GET_COUNT"
                                 | "ARGS_POST_COUNT"
-                        ) || (selector.contains(':')
-                            && matches!(
-                                family.as_str(),
-                                "REQUEST_HEADERS"
-                                    | "RESPONSE_HEADERS"
-                                    | "REQUEST_COOKIES"
-                                    | "ARGS"
-                                    | "ARGS_GET"
-                                    | "ARGS_POST"
-                            ));
+                                | "ARGS_COMBINED_SIZE"
+                        ) && target.selector.is_none()
+                            || (selector.contains(':')
+                                && matches!(
+                                    family.as_str(),
+                                    "REQUEST_HEADERS"
+                                        | "RESPONSE_HEADERS"
+                                        | "REQUEST_COOKIES"
+                                        | "ARGS"
+                                        | "ARGS_GET"
+                                        | "ARGS_POST"
+                                ));
                         if !supported {
                             return Err(LoadError::new(line, "unsupported variable"));
                         }
