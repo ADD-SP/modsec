@@ -111,7 +111,6 @@ pub(super) fn request_headers(
                 } else {
                     crate::operators::negate(found, *negated)
                 };
-                };
                 (yes, if yes { matched_context } else { None })
             }
             RuleCondition::TxValue {
