@@ -37,6 +37,7 @@ pub(super) fn request_headers(
     audit_override: &mut Option<crate::AuditEngineMode>,
     collections: &CollectionStore,
     global_binding: &crate::collections::GlobalBinding,
+    unicode_map: Option<&crate::UnicodeMap>,
 ) -> Result<(Outcome, Vec<crate::RuleMessage>), TransactionError> {
     let EvaluationStage { phase, mode } = stage;
     if mode == RuleEngineMode::Off {
@@ -141,7 +142,11 @@ pub(super) fn request_headers(
                             {
                                 has_candidate = true;
                                 let transformed =
-                                    crate::apply_transformations(&value, &rule.transformations);
+                                    crate::transformations::apply_transformations_with_unicode_map(
+                                        &value,
+                                        &rule.transformations,
+                                        unicode_map.map(crate::UnicodeMap::table),
+                                    );
                                 let candidate = transformed.as_ref();
                                 let matched = match operator {
                                     MethodOperator::UnconditionalMatch => true,
@@ -262,15 +267,16 @@ pub(super) fn request_headers(
                             for value in values {
                                 has_candidate = true;
                                 let candidates: Vec<Vec<u8>> = if rule.multi_match {
-                                    crate::transformations::transformation_rounds(
+                                    crate::transformations::transformation_rounds_with_map(
                                         &value.bytes,
                                         &rule.transformations,
+                                        unicode_map,
                                     )
                                 } else {
                                     vec![
-                                        crate::apply_transformations(
-                                            &value.bytes,
-                                            &rule.transformations,
+                                        crate::transformations::apply_transformations_with_unicode_map(
+                                            &value.bytes, &rule.transformations,
+                                            unicode_map.map(crate::UnicodeMap::table),
                                         )
                                         .into_owned(),
                                     ]
@@ -892,7 +898,8 @@ mod tests {
                 false,
                 &mut None,
                 &empty_store(),
-                &crate::collections::GlobalCollection::new().bind()
+                &crate::collections::GlobalCollection::new().bind(),
+                None,
             )
             .unwrap()
             .0,
@@ -918,7 +925,8 @@ mod tests {
                 false,
                 &mut None,
                 &empty_store(),
-                &crate::collections::GlobalCollection::new().bind()
+                &crate::collections::GlobalCollection::new().bind(),
+                None,
             )
             .unwrap()
             .0,
@@ -941,7 +949,8 @@ mod tests {
                 false,
                 &mut None,
                 &empty_store(),
-                &crate::collections::GlobalCollection::new().bind()
+                &crate::collections::GlobalCollection::new().bind(),
+                None,
             )
             .unwrap()
             .0,
@@ -1015,7 +1024,8 @@ mod tests {
                 false,
                 &mut None,
                 &empty_store(),
-                &crate::collections::GlobalCollection::new().bind()
+                &crate::collections::GlobalCollection::new().bind(),
+                None,
             )
             .unwrap(),
             (
@@ -1070,7 +1080,8 @@ mod tests {
                 false,
                 &mut None,
                 &empty_store(),
-                &crate::collections::GlobalCollection::new().bind()
+                &crate::collections::GlobalCollection::new().bind(),
+                None,
             ),
             Err(TransactionError::State(StateError::MissingVariable(_)))
         ));
