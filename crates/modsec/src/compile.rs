@@ -19,6 +19,9 @@ pub(super) enum Statement {
         value: String,
         line: usize,
     },
+    ComponentSignature {
+        value: String,
+    },
     Rule {
         variable: String,
         operator: String,
@@ -38,7 +41,7 @@ pub(super) enum Statement {
 /// Validate parsed statements and compile their supported semantics.
 pub(super) fn compile(
     statements: impl IntoIterator<Item = Statement>,
-) -> Result<(bool, bool, Vec<String>, Vec<Rule>), LoadError> {
+) -> Result<(bool, bool, Vec<String>, Vec<Rule>, Vec<String>), LoadError> {
     let mut enabled = false;
     let mut response_body_access = false;
     let mut response_body_mime_types = vec![
@@ -47,9 +50,11 @@ pub(super) fn compile(
         "text/xml".to_owned(),
     ];
     let mut rules = Vec::new();
+    let mut component_signatures = Vec::new();
     let mut ids = std::collections::HashSet::new();
     for statement in statements {
         match statement {
+            Statement::ComponentSignature { value } => component_signatures.push(value),
             Statement::ResponseBodyMimeTypesClear => {
                 response_body_mime_types.clear();
             }
@@ -370,5 +375,6 @@ pub(super) fn compile(
         response_body_access,
         response_body_mime_types,
         rules,
+        component_signatures,
     ))
 }

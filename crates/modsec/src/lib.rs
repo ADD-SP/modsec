@@ -25,9 +25,9 @@
 use operators::{NumericOperator, StringOperator};
 use std::{error::Error, fmt};
 
-mod fields;
 mod collections;
-mod regex;
+mod fields;
+pub mod regex;
 mod sources;
 pub use fields::{
     Argument, ArgumentBytes, ArgumentView, FormError, FormLimits, Header, OwnedArgument, Request,
@@ -179,8 +179,14 @@ pub struct RuleSet {
     response_body_access: bool,
     response_body_mime_types: Vec<String>,
     rules: Vec<Rule>,
+    component_signatures: Vec<String>,
 }
 impl RuleSet {
+    /// Return effective `SecComponentSignature` values in source order.
+    pub fn component_signatures(&self) -> &[String] {
+        &self.component_signatures
+    }
+
     /// Create an independent transaction borrowing the request.
     ///
     /// ```
@@ -216,13 +222,25 @@ impl RuleSet {
 pub struct Engine;
 impl Engine {
     /// Load a local rule file, expanding relative `Include` directives.
-    pub fn load_file(&self, path: impl AsRef<std::path::Path>) -> Result<RuleSet, sources::SourceError> {
+    pub fn load_file(
+        &self,
+        path: impl AsRef<std::path::Path>,
+    ) -> Result<RuleSet, sources::SourceError> {
         let lines = sources::load(path.as_ref())?;
-        let source = lines.iter().map(|line| line.text.as_str()).collect::<Vec<_>>().join("\n");
+        let source = lines
+            .iter()
+            .map(|line| line.text.as_str())
+            .collect::<Vec<_>>()
+            .join("\n");
         self.load(&source).map_err(|error| {
-            let source = lines.get(error.line().saturating_sub(1)).map(|line| (line.path.clone(), line.line));
+            let source = lines
+                .get(error.line().saturating_sub(1))
+                .map(|line| (line.path.clone(), line.line));
             match source {
-                Some((path, line)) => sources::SourceError::RuleAt { path, source: LoadError::new(line, error.to_string()) },
+                Some((path, line)) => sources::SourceError::RuleAt {
+                    path,
+                    source: LoadError::new(line, error.to_string()),
+                },
                 None => sources::SourceError::Rule(error),
             }
         })
@@ -239,6 +257,22 @@ impl Engine {
                 .position(logical.start_byte())
                 .map_or(1, |position| position.line);
             if text.trim().is_empty() || text.trim_start().starts_with('#') {
+                continue;
+            }
+            if statement::parse_directive(text)
+                .is_ok_and(|directive| directive.name == "SecComponentSignature")
+            {
+                let value = statement::parse_component_signature(text)
+                    .map_err(|_| LoadError::new(line, "invalid SecComponentSignature syntax"))?;
+                if value.is_empty() {
+                    return Err(LoadError::new(
+                        line,
+                        "SecComponentSignature must not be empty",
+                    ));
+                }
+                statements.push(compile::Statement::ComponentSignature {
+                    value: value.to_owned(),
+                });
                 continue;
             }
             if let Ok(directive) = statement::parse_directive(text) {
@@ -321,13 +355,14 @@ impl Engine {
             });
         }
 
-        let (enabled, response_body_access, response_body_mime_types, rules) =
+        let (enabled, response_body_access, response_body_mime_types, rules, component_signatures) =
             compile::compile(statements)?;
         Ok(RuleSet {
             enabled,
             response_body_access,
             response_body_mime_types,
             rules,
+            component_signatures,
         })
     }
 }
