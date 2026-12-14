@@ -13,6 +13,7 @@ pub(super) fn request_headers(
     rules: &[Rule],
     request: &Request<'_>,
     state: &mut TransactionState,
+    removed_rule_tags: &mut Vec<String>,
     ip_collection_key: &mut Option<String>,
     collections: &CollectionStore,
 ) -> Result<(Outcome, Vec<crate::RuleMessage>), TransactionError> {
@@ -34,6 +35,13 @@ pub(super) fn request_headers(
         }
         if skip_remaining > 0 {
             skip_remaining -= 1;
+            continue;
+        }
+        if rule
+            .tags
+            .iter()
+            .any(|tag| removed_rule_tags.iter().any(|excluded| excluded == tag))
+        {
             continue;
         }
         let mut captures = None;
@@ -239,6 +247,7 @@ pub(super) fn request_headers(
                 RuleAction::Pass => {}
                 RuleAction::Skip { count } => skip_remaining = *count,
                 RuleAction::SkipAfter { marker } => skip_to_marker = Some(marker),
+                RuleAction::RemoveByTag { tag } => removed_rule_tags.push(tag.clone()),
                 RuleAction::SetVar { expression } => {
                     if let Some(key) = ip_collection_key.as_deref() {
                         if let Some(rest) = expression
@@ -394,6 +403,7 @@ mod tests {
                 &rules,
                 &Request::new("POST"),
                 &mut TransactionState::default(),
+                &mut Vec::new(),
                 &mut None,
                 &empty_store()
             )
@@ -410,6 +420,7 @@ mod tests {
                 &rules,
                 &Request::new("GET"),
                 &mut TransactionState::default(),
+                &mut Vec::new(),
                 &mut None,
                 &empty_store()
             )
@@ -423,6 +434,7 @@ mod tests {
                 &rules,
                 &Request::new("POST"),
                 &mut TransactionState::default(),
+                &mut Vec::new(),
                 &mut None,
                 &empty_store()
             )
@@ -482,6 +494,7 @@ mod tests {
                 &rules,
                 &Request::new("POST"),
                 &mut state,
+                &mut Vec::new(),
                 &mut None,
                 &empty_store()
             )
@@ -527,6 +540,7 @@ mod tests {
                 &bad,
                 &Request::new("POST"),
                 &mut state,
+                &mut Vec::new(),
                 &mut None,
                 &empty_store()
             ),
