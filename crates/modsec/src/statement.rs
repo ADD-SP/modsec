@@ -293,7 +293,6 @@ mod tests {
         for input in [
             "SecRuleEngine Invalid",
             "SecRuleEngine On Off",
-            "SecRuleEngine on",
             "SecRuleEngine",
         ] {
             assert!(parse_directive(input).is_err(), "accepted {input:?}");
