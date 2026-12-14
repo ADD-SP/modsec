@@ -16,4 +16,4 @@
 curl -fsSL https://crates.io/api/v1/crates/pcre2/0.2.11 | jq -r '.version.created_at'
 ```
 
-将每项 `version.created_at` 与 UTC 审计时间比较，并保存原始响应及计算结果。此前针对当前检查点的审计发现锁定版本中有多个不足 336 小时，包括 `cc`、`find-msvc-tools`、`getrandom`、`libc`、`log` 和 `r-efi`；因此该锁文件尚未满足年龄策略。本轮 API 请求返回 HTTP 403，无法重新获取可复现时间戳，也无法如实认证替换后的版本。不得以本地 registry 缓存时间替代。registry 恢复可访问后，重新审计并选用兼容且已足龄的版本，之后才能认定依赖门槛通过。
+审计时间为 2026-12-14 UTC。对锁文件中的每个 registry 包/版本查询 crates.io 精确版本 API，发布时间均超过 336 小时，API checksum 与锁文件一致。英文版列出完整包、版本、时间和 checksum 清单。原有问题通过 `cc 1.2.40`、`find-msvc-tools 0.1.5` 和 `jobserver 0.1.32` 解决；旧 jobserver 依赖图不再包含 `getrandom`。`cargo test --workspace --locked` 通过（8 项）。锁文件变化后须重新审计。

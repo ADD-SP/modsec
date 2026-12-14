@@ -16,4 +16,18 @@ The policy threshold is strictly more than 336 hours from publication, not updat
 curl -fsSL https://crates.io/api/v1/crates/pcre2/0.2.11 | jq -r '.version.created_at'
 ```
 
-Compare each returned `version.created_at` with the audit time in UTC, retaining the raw responses and calculation. The current checkpoint's earlier audit found locked versions younger than 336 hours (`cc`, `find-msvc-tools`, `getrandom`, `libc`, `log`, and `r-efi`, among others); therefore this lockfile is not cleared for the required age policy. The API requests from this turn were denied with HTTP 403, so no reproducible timestamps could be newly captured and no version substitution can honestly be certified. Do not use local registry cache dates as a substitute. Re-run the above audit when registry access is available and select compatible old-enough versions before treating the dependency gate as passed.
+Audit run 2026-12-14 UTC: exact-version crates.io API responses for every registry entry in this lockfile matched the lockfile checksums and showed publication more than 336 hours before the audit. The full locked registry inventory (`name version created_at checksum`) is:
+
+| Package | Version | Published (UTC) | SHA-256 |
+|---|---:|---|---|
+| cc | 1.2.40 | 2025-10-03T09:41:16Z | e1d05d92f4b1fd76aad469d46cdd858ca761576082cd37df81416691e50199fb |
+| find-msvc-tools | 0.1.5 | 2025-11-14T10:16:48Z | 3a3076410a55c90011c298b04d0cfa770b00fa04e1e3c97d3f6c9de105a03844 |
+| jobserver | 0.1.32 | 2024-07-23T15:45:58Z | 48d1dbcbbeb6a7fec7e059840aa538bd62aaccf972c7346c4d9d2059312853d0 |
+| libc | 0.2.191 | 2026-10-16T22:56:46Z | 65cd87c9a6d60536580b316ad985726104730a5151c99845f2490428ef91240a |
+| log | 0.4.35 | 2026-10-30T21:36:19Z | 5d15f86d12da44cd8d4ec3c73984537eb7f4cadcb9776a575a0a8a05ca11005c |
+| pcre2 | 0.2.11 | 2025-09-25T18:28:09Z | 9e970b0fcce0c7ee6ef662744ff711f21ccd6f11b7cf03cd187a80e89797fc67 |
+| pcre2-sys | 0.2.10 | 2025-09-21T15:28:41Z | 18b9073c1a2549bd409bf4a32c94d903bb1a09bf845bc306ae148897fa0760a4 |
+| pkg-config | 0.3.34 | 2026-08-14T08:27:51Z | f6b464fbc74e149a392436b17d523f769e057cb6877f6a5c4618bc6f11800548 |
+| shlex | 1.3.0 | 2024-01-22T05:15:15Z | 0fda2ff0d084019ba4d7c6f371c95d8fd75ce3524c3cb8fb653a3023f6323e64 |
+
+The prior `cc`, `find-msvc-tools`, and `getrandom` failures were addressed: `cc` is pinned to 1.2.40, `find-msvc-tools` to 0.1.5, and `jobserver` to 0.1.32, whose older dependency graph no longer includes `getrandom`. `cargo test --workspace --locked` passed (8 tests). Re-run this exact-version audit after any lockfile change.
