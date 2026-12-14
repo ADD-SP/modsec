@@ -29,6 +29,24 @@ pub use fields::{
     Argument, ArgumentBytes, ArgumentView, FormError, FormLimits, Header, OwnedArgument, Request,
     parse_form,
 };
+mod compile;
+mod evaluate;
+pub mod lexer;
+pub mod operators;
+pub mod state;
+
+peg::parser! {
+    grammar sec_lang<'tok, 'src>() for [&'tok lexer::Lexeme<'src>] {
+        rule is(t: lexer::Token) = [l if l.token == t]
+        rule word() -> &'src str = [l if l.token == lexer::Token::Word] { l.text }
+        rule number() -> &'src str = [l if l.token == lexer::Token::Number] { l.text }
+        rule quoted() -> &'src str = [l if l.token == lexer::Token::Quoted] { l.text }
+        rule eol() = is(lexer::Token::Newline)*
+        pub rule engine() = is(lexer::Token::SecRuleEngine) is(lexer::Token::Word) eol()
+        pub rule rule_line() -> (&'src str, &'src str, &'src str) =
+            is(lexer::Token::SecRule) v:word() op:quoted() actions:quoted() eol() { (v, op, actions) }
+    }
+}
 
 /// Errors returned while loading the currently supported SecLang subset.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -58,7 +76,9 @@ impl Error for LoadError {}
 /// A decision made at request-header phase.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Outcome {
+    /// No supported rule denied this request at the request-header phase.
     Continue,
+    /// A matching `deny` rule stopped processing with this status and rule ID.
     Deny { status: u16, rule_id: u32 },
 }
 
@@ -67,6 +87,7 @@ struct Rule {
     method: String,
     id: u32,
     status: u16,
+    phase: u8,
 }
 /// Immutable, shareable compiled ruleset.
 #[derive(Debug, Clone)]
@@ -76,6 +97,14 @@ pub struct RuleSet {
 }
 impl RuleSet {
     /// Create an independent transaction borrowing the request.
+    ///
+    /// ```
+    /// use modsec::{Engine, Outcome, Request};
+    /// let rules = Engine.load("SecRuleEngine On\n")?;
+    /// let mut tx = rules.transaction(Request::new("GET"));
+    /// assert_eq!(tx.process_request_headers(), Outcome::Continue);
+    /// # Ok::<(), modsec::LoadError>(())
+    /// ```
     pub fn transaction<'r>(&self, request: Request<'r>) -> Transaction<'_, 'r> {
         Transaction {
             ruleset: self,
@@ -86,108 +115,78 @@ impl RuleSet {
 }
 
 /// Stateless loader for supported SecLang rules.
+///
+/// ```
+/// use modsec::Engine;
+/// let rules = Engine.load("SecRuleEngine On\n")?;
+/// # let _ = rules;
+/// # Ok::<(), modsec::LoadError>(())
+/// ```
 #[derive(Debug, Default, Clone, Copy)]
 pub struct Engine;
 impl Engine {
     /// Load supported directives; any unknown directive or option is an error.
     pub fn load(&self, source: &str) -> Result<RuleSet, LoadError> {
-        let mut enabled = false;
-        let mut rules = Vec::new();
-        for (index, raw) in source.lines().enumerate() {
-            let line = index + 1;
-            let text = raw.trim();
-            if text.is_empty() || text.starts_with('#') {
+        let tokens = lexer::lex(source).map_err(|e| {
+            LoadError::new(
+                source[..e.span.start]
+                    .bytes()
+                    .filter(|b| *b == b'\n')
+                    .count()
+                    + 1,
+                "invalid token",
+            )
+        })?;
+        let mut statements = Vec::new();
+        let mut start = 0;
+        for end in 0..=tokens.len() {
+            if end != tokens.len() && tokens[end].token != lexer::Token::Newline {
                 continue;
             }
-            if text == "SecRuleEngine On" {
-                enabled = true;
+            let line_tokens = &tokens[start..end];
+            let line = line_tokens.first().map_or(1, |t| {
+                source[..t.span.start]
+                    .bytes()
+                    .filter(|b| *b == b'\n')
+                    .count()
+                    + 1
+            });
+            start = end + 1;
+            if line_tokens.is_empty() {
                 continue;
             }
-            if text.starts_with("SecRuleEngine ") {
-                return Err(LoadError::new(line, "only `SecRuleEngine On` is supported"));
+            let borrowed: Vec<_> = line_tokens.iter().collect();
+            if sec_lang::engine(&borrowed).is_ok() {
+                let value = line_tokens.get(1).map_or("", |t| t.text).to_owned();
+                statements.push(compile::Statement::Engine { value, line });
+                continue;
             }
-            if !text.starts_with("SecRule ") {
-                return Err(LoadError::new(line, "unsupported directive"));
-            }
-            let rule = parse_rule(text, line)?;
-            rules.push(rule);
+            let (variable, operator, actions) = sec_lang::rule_line(&borrowed)
+                .map_err(|_| LoadError::new(line, "invalid or unsupported directive syntax"))?;
+            let operator = operator
+                .strip_prefix('"')
+                .and_then(|s| s.strip_suffix('"'))
+                .ok_or_else(|| LoadError::new(line, "invalid operator"))?;
+            let actions = actions
+                .strip_prefix('"')
+                .and_then(|s| s.strip_suffix('"'))
+                .ok_or_else(|| LoadError::new(line, "invalid actions"))?;
+            statements.push(compile::Statement::Rule {
+                variable: variable.to_owned(),
+                operator: operator.to_owned(),
+                actions: actions.to_owned(),
+                line,
+            });
         }
-        if !enabled {
-            return Err(LoadError::new(1, "missing `SecRuleEngine On`"));
-        }
+        let (enabled, rules) = compile::compile(statements)?;
         Ok(RuleSet { enabled, rules })
     }
 }
-fn parse_rule(text: &str, line: usize) -> Result<Rule, LoadError> {
-    let rest = text
-        .strip_prefix("SecRule ")
-        .ok_or_else(|| LoadError::new(line, "invalid rule"))?;
-    let (variable, rest) = rest
-        .split_once(' ')
-        .ok_or_else(|| LoadError::new(line, "expected variable"))?;
-    if variable != "REQUEST_METHOD" {
-        return Err(LoadError::new(line, "unsupported variable"));
-    }
-    let rest = rest.trim_start();
-    if !rest.starts_with('"') {
-        return Err(LoadError::new(line, "expected quoted operator"));
-    }
-    let end = rest[1..]
-        .find('"')
-        .map(|n| n + 1)
-        .ok_or_else(|| LoadError::new(line, "unterminated operator"))?;
-    let operator = &rest[1..end];
-    let method = operator
-        .strip_prefix("@streq ")
-        .ok_or_else(|| LoadError::new(line, "unsupported operator"))?;
-    let actions = rest[end + 1..].trim();
-    let actions = actions
-        .strip_prefix('"')
-        .and_then(|s| s.strip_suffix('"'))
-        .ok_or_else(|| LoadError::new(line, "expected quoted actions"))?;
-    let mut id = None;
-    let mut deny = false;
-    let mut status = None;
-    let mut phase = None;
-    for action in actions.split(',').map(str::trim) {
-        if let Some(value) = action.strip_prefix("id:") {
-            id = Some(
-                value
-                    .parse()
-                    .map_err(|_| LoadError::new(line, "invalid id"))?,
-            );
-        } else if let Some(value) = action.strip_prefix("status:") {
-            status = Some(
-                value
-                    .parse()
-                    .map_err(|_| LoadError::new(line, "invalid status"))?,
-            );
-        } else if let Some(value) = action.strip_prefix("phase:") {
-            phase = Some(
-                value
-                    .parse::<u8>()
-                    .map_err(|_| LoadError::new(line, "invalid phase"))?,
-            );
-        } else if action == "deny" {
-            deny = true;
-        } else {
-            return Err(LoadError::new(
-                line,
-                format!("unsupported action `{action}`"),
-            ));
-        }
-    }
-    if phase != Some(1) || !deny {
-        return Err(LoadError::new(line, "rule requires phase:1 and deny"));
-    }
-    Ok(Rule {
-        method: method.to_owned(),
-        id: id.ok_or_else(|| LoadError::new(line, "missing id"))?,
-        status: status.unwrap_or(403),
-    })
-}
 
 /// Per-request state; immutable rules are shared, request data remains borrowed.
+///
+/// Use [`RuleSet::transaction`] to construct one; each transaction processes
+/// request headers independently and at most once.
 pub struct Transaction<'s, 'r> {
     ruleset: &'s RuleSet,
     request: Request<'r>,
@@ -248,13 +247,10 @@ impl<'s, 'r> Transaction<'s, 'r> {
         if !self.ruleset.enabled {
             return Outcome::Continue;
         }
-        self.ruleset
-            .rules
-            .iter()
-            .find(|rule| self.request.method() == rule.method.as_bytes())
-            .map_or(Outcome::Continue, |rule| Outcome::Deny {
-                status: rule.status,
-                rule_id: rule.id,
-            })
+        evaluate::request_headers(
+            self.ruleset.enabled,
+            &self.ruleset.rules,
+            self.request.method(),
+        )
     }
 }
