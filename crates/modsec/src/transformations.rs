@@ -69,7 +69,11 @@ impl UnicodeMap {
         if current != Some(code_page) {
             return Err(UnicodeMapError::CodePageNotFound(code_page));
         }
-        Ok(Self { code_page, table, mapped })
+        Ok(Self {
+            code_page,
+            table,
+            mapped,
+        })
     }
 
     /// Code page represented by this table.
@@ -729,7 +733,10 @@ fn hex_encode(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
     Cow::Owned(result)
 }
 
-fn url_decode_uni<'a>(value: Cow<'a, [u8]>, unicode_map: Option<(&[u8; 65536], &[bool; 65536])>) -> Cow<'a, [u8]> {
+fn url_decode_uni<'a>(
+    value: Cow<'a, [u8]>,
+    unicode_map: Option<(&[u8; 65536], &[bool; 65536])>,
+) -> Cow<'a, [u8]> {
     let bytes = value.as_ref();
     let mut out = Vec::with_capacity(bytes.len());
     let mut i = 0;
