@@ -20,6 +20,7 @@ p1,p3=[x['transactions'][0] for x in rows[:2]]
 for tx in (p1,p3):
     audit=json.loads(tx['audit_raw'])
     assert audit['transaction']['is_interrupted'] is True,audit
+    assert audit['transaction']['is_interrupted'] is True,audit
     assert len(audit['transaction']['messages'])==1,audit
 assert p1['phase_ids']==[1,2,3,7],p1['phase_ids']
 # Record only callbacks actually invoked. These vectors are raw ordered observations;
@@ -62,4 +63,19 @@ for tx in (p1,p3):
 assert rows[2]['transactions'][0]['intervention']['status']==418,rows[2]
 assert rows[3]['transactions'][0]['intervention']['kind']=='redirect',rows[3]
 print('candidate phase-stop and explicit outcome assertions passed')
+PY
+# A logging-only match must not be reported as a delivered intervention or
+# mark the nested audit transaction interrupted; its disruptive pair must.
+python3 - <<'PY' | /tmp/opal-candidate > /tmp/opal-phase-paired-disruption.jsonl
+import json
+for action in ('log,msg:\'observed\'','deny,status:403,log,msg:\'observed\''):
+ print(json.dumps({'rules':f'SecRuleEngine On\nSecAuditEngine On\nSecAuditLogFormat JSON\nSecRule REQUEST_URI "@streq /deny" "id:990002,phase:1,{action}"','transactions':[{'uri':'/deny'}]}))
+PY
+python3 - <<'PY'
+import json
+rows=[json.loads(line)['transactions'][0] for line in open('/tmp/opal-phase-paired-disruption.jsonl')]
+assert len(rows)==2
+assert rows[0]['intervention'] is None and json.loads(rows[0]['audit_raw'])['transaction']['is_interrupted'] is False,rows[0]
+assert rows[1]['intervention']['status']==403 and json.loads(rows[1]['audit_raw'])['transaction']['is_interrupted'] is True,rows[1]
+print('candidate non-disruptive/disruptive audit interruption pair passed')
 PY
