@@ -1039,4 +1039,29 @@ mod tests {
         );
         assert_eq!(version_bytes(&json!({})), json!([49, 46, 49]));
     }
+    #[test]
+    fn ftw_stage_fixture_keeps_request_and_response_bytes_and_defaults() {
+        let doc = json!({"rule_id": 42});
+        let test = json!({"test_id": 7, "stages": [{"input": {
+            "data": "a\r\n\u{0}é", "response_body": "r\n",
+            "response_headers": {"X-First": "1", "X-Second": "2"},
+            "status": 201
+        }, "output": {"status": 403}}]});
+        let case = parse_case(&doc, "fixture.yaml", &test);
+        let tx = &case["transactions"][0];
+        assert_eq!(tx["request_body"], json!([[97, 13, 10, 0, 195, 169]]));
+        assert_eq!(tx["response_body"], json!([[114, 10]]));
+        assert_eq!(tx["response_headers"], json!([
+            [[88, 45, 70, 105, 114, 115, 116], [49]],
+            [[88, 45, 83, 101, 99, 111, 110, 100], [50]]
+        ]));
+        assert_eq!(tx["status"], 201);
+        assert_eq!(tx["client_ip"], bytes(&json!("127.0.0.1")));
+        assert_eq!(tx["method"], bytes(&json!("GET")));
+        assert_eq!(tx["uri"], bytes(&json!("/")));
+        assert_eq!(tx["version"], bytes(&json!("1.1")));
+        assert_eq!(tx["protocol"], bytes(&json!("HTTP/1.1")));
+        assert_eq!(tx["wait_ms"], 0);
+        assert_eq!(case["assertions"][0]["status"], 403);
+    }
 }
