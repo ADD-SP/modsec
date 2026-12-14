@@ -267,6 +267,24 @@ mod tests {
     }
 
     #[test]
+    fn malformed_target_update_fails_through_public_loader_at_its_source_line() {
+        let dir = directory();
+        fs::create_dir_all(&dir).unwrap();
+        fs::write(
+            dir.join("main.conf"),
+            "SecRuleEngine On\nSecRuleUpdateTargetById 942100 \"ARGS:password\n",
+        )
+        .unwrap();
+        let error = super::super::Engine
+            .load_file(dir.join("main.conf"))
+            .unwrap_err();
+        assert!(matches!(error, SourceError::RuleAt { source, .. }
+            if source.line() == 2
+                && !source.to_string().contains("target updates are not implemented")));
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
     fn public_load_file_executes_relative_absolute_and_digit_paths() {
         let dir = directory();
         fs::create_dir_all(dir.join("sub")).unwrap();
