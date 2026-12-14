@@ -128,6 +128,7 @@ pub(super) fn compile(
                 let mut compiled_actions = Vec::new();
                 for entry in parsed {
                     let action = entry.name;
+                    let raw_value = entry.argument;
                     let value = entry.argument.map(|v| v.trim_matches(['\'', '"']));
                     if action == "id" {
                         let v = value.unwrap_or("");
@@ -152,7 +153,9 @@ pub(super) fn compile(
                     } else if action == "pass" {
                         pass = true;
                     } else if action == "skip" {
-                        let count = value.unwrap_or("").parse::<usize>().map_err(|_| LoadError::new(line, "invalid skip argument"))?;
+                        let raw = raw_value.unwrap_or("");
+                        if raw.is_empty() || !raw.bytes().all(|byte| byte.is_ascii_digit()) { return Err(LoadError::new(line, "invalid skip argument")); }
+                        let count = raw.parse::<usize>().map_err(|_| LoadError::new(line, "invalid skip argument"))?;
                         if count == 0 { return Err(LoadError::new(line, "invalid skip argument")); }
                         skip = Some(count);
                     } else if action == "skipAfter" {

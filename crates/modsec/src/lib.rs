@@ -194,7 +194,8 @@ impl Engine {
                     statements.push(compile::Statement::Marker { name: directive.body.trim().trim_matches(['"', '\'']).to_owned(), line });
                     continue;
                 }
-                if directive.name != "SecRuleEngine" { return Err(LoadError::new(line, "unsupported directive")); }
+                if directive.name != "SecRuleEngine" { /* Parse rule and action directives below. */ }
+                else {
                 let value = directive
                     .body
                     .split('#')
@@ -204,6 +205,7 @@ impl Engine {
                     .to_owned();
                 statements.push(compile::Statement::Engine { value, line });
                 continue;
+                }
             }
             if let Ok(action) = statement::parse_action(text) {
                 statements.push(compile::Statement::Action {
