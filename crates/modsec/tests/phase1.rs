@@ -94,7 +94,10 @@ fn escape_seq_decode_runs_through_public_rules_and_rejects_unknown_spelling() {
     let mut decoded = rules.transaction(Request::new(r"\120OST"));
     assert_eq!(
         decoded.process_request_headers().unwrap(),
-        Outcome::Deny { status: 403, rule_id: 256 }
+        Outcome::Deny {
+            status: 403,
+            rule_id: 256
+        }
     );
 
     let reset = Engine
