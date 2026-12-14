@@ -177,7 +177,7 @@ impl TransactionState {
         matched: Option<(&[u8], &[u8])>,
         request_method: Option<&[u8]>,
     ) -> Result<Vec<u8>, StateError> {
-        self.expand_bytes_with_context_inner(input, matched, request_method, false)
+        self.expand_bytes_with_request(input, matched, request_method, None)
     }
 
     /// Expand an operator's dynamic string operand. ModSecurity treats an
@@ -188,7 +188,18 @@ impl TransactionState {
         input: &[u8],
         request_method: Option<&[u8]>,
     ) -> Result<Vec<u8>, StateError> {
-        self.expand_bytes_with_context_inner(input, None, request_method, true)
+        self.expand_bytes_with_context_inner(input, None, request_method, None, true)
+    }
+
+    /// Expand macros using borrowed request fields in addition to transaction state.
+    pub fn expand_bytes_with_request(
+        &self,
+        input: &[u8],
+        matched: Option<(&[u8], &[u8])>,
+        request_method: Option<&[u8]>,
+        request: Option<&crate::Request<'_>>,
+    ) -> Result<Vec<u8>, StateError> {
+        self.expand_bytes_with_context_inner(input, matched, request_method, request, false)
     }
 
     fn expand_bytes_with_context_inner(
@@ -196,6 +207,7 @@ impl TransactionState {
         input: &[u8],
         matched: Option<(&[u8], &[u8])>,
         request_method: Option<&[u8]>,
+        request: Option<&crate::Request<'_>>,
         missing_tx_is_empty: bool,
     ) -> Result<Vec<u8>, StateError> {
         let mut output = Vec::with_capacity(input.len());
@@ -230,6 +242,34 @@ impl TransactionState {
                 output.extend_from_slice(
                     request_method.ok_or_else(|| StateError::InvalidMacro(reference.to_owned()))?,
                 );
+                remaining = &after[end + 1..];
+                continue;
+            }
+            if reference.eq_ignore_ascii_case("REMOTE_ADDR") {
+                let value = request
+                    .and_then(crate::Request::remote_addr)
+                    .ok_or_else(|| StateError::MissingVariable(reference.to_owned()))?;
+                output.extend_from_slice(value);
+                remaining = &after[end + 1..];
+                continue;
+            }
+            let header = reference.as_bytes();
+            if header
+                .get(..15)
+                .is_some_and(|p| p.eq_ignore_ascii_case(b"REQUEST_HEADERS"))
+                && header.get(15).is_some_and(|b| *b == b'.' || *b == b':')
+            {
+                let header = std::str::from_utf8(&header[16..])
+                    .map_err(|_| StateError::InvalidMacro(reference.to_owned()))?;
+                let req =
+                    request.ok_or_else(|| StateError::MissingVariable(reference.to_owned()))?;
+                let value = req
+                    .headers()
+                    .iter()
+                    .rev()
+                    .find(|field| field.name.eq_ignore_ascii_case(header.as_bytes()))
+                    .ok_or_else(|| StateError::MissingVariable(reference.to_owned()))?;
+                output.extend_from_slice(value.value);
                 remaining = &after[end + 1..];
                 continue;
             }
@@ -280,6 +320,17 @@ impl TransactionState {
         matched: Option<(&[u8], &[u8])>,
         request_method: Option<&[u8]>,
     ) -> Result<(), StateError> {
+        self.apply_setvar_bytes_with_request(action, matched, request_method, None)
+    }
+
+    /// Apply setvar with the borrowed request available to value macro expansion.
+    pub fn apply_setvar_bytes_with_request(
+        &mut self,
+        action: &[u8],
+        matched: Option<(&[u8], &[u8])>,
+        request_method: Option<&[u8]>,
+        request: Option<&crate::Request<'_>>,
+    ) -> Result<(), StateError> {
         let display_action = || String::from_utf8_lossy(action).into_owned();
         let Some(expression) = action
             .get(..7)
@@ -304,7 +355,7 @@ impl TransactionState {
             Some(b'-') => (Some(-1_i64), &value[1..]),
             _ => (None, value),
         };
-        let expanded = self.expand_bytes_with_context(operand, matched, request_method)?;
+        let expanded = self.expand_bytes_with_request(operand, matched, request_method, request)?;
         if let Some(sign) = operator {
             let amount = parse_integer(&expanded)
                 .ok_or_else(|| StateError::InvalidSetVar(display_action()))?;
