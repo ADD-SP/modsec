@@ -709,11 +709,17 @@ mod persistent_collection_integration_tests {
             }
         );
         assert_eq!(
-            rules.collections().get(Collection::Ip, "192.0.2.7:count").unwrap(),
+            rules
+                .collections()
+                .get(Collection::Ip, "192.0.2.7:count")
+                .unwrap(),
             Some(b"1".to_vec())
         );
         assert_eq!(
-            rules.collections().get(Collection::Ip, "192.0.2.8:count").unwrap(),
+            rules
+                .collections()
+                .get(Collection::Ip, "192.0.2.8:count")
+                .unwrap(),
             None
         );
     }
