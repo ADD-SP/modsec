@@ -166,9 +166,19 @@ fn reports_full_pinned_crs_syntax_coverage() {
             let result = if let Err(error) = parsed {
                 Err(format!("lexer byte {}", error.span.start))
             } else if input.starts_with("SecRule ") {
-                statement::parse(input).map(|_| ()).map_err(|e| format!("SecRule parser byte {}", e.offset))
+                statement::parse(input).and_then(|rule| {
+                    target_list::parse(rule.targets).map_err(|e| statement::ParseError { offset: e.offset })?;
+                    if !rule.actions.is_empty() {
+                        let inner = &rule.actions[1..rule.actions.len() - 1];
+                        action_list::parse(inner).map_err(|e| statement::ParseError { offset: e.offset })?;
+                    }
+                    Ok(())
+                }).map_err(|e| format!("SecRule/target/action parser byte {}", e.offset))
             } else if input.starts_with("SecAction ") {
-                statement::parse_action(input).map(|_| ()).map_err(|e| format!("SecAction parser byte {}", e.offset))
+                statement::parse_action(input).and_then(|action| {
+                    action_list::parse(&action.actions[1..action.actions.len() - 1])
+                        .map(|_| ()).map_err(|e| statement::ParseError { offset: e.offset })
+                }).map_err(|e| format!("SecAction parser byte {}", e.offset))
             } else {
                 statement::parse_directive(input).map(|_| ()).map_err(|e| format!("directive parser byte {}", e.offset))
             };
