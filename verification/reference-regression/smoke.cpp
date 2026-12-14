@@ -28,7 +28,7 @@ int main() try {
     for(size_t i=0;i<nh;i++) { auto name=field(); auto value=field(); headers.emplace_back(std::move(name),std::move(value)); }
     if(!std::getline(std::cin,count)) throw std::runtime_error("missing body chunk count"); size_t nb=std::stoul(count);
     std::vector<std::string> body; for(size_t i=0;i<nb;i++) body.push_back(field());
-    if(!std::getline(std::cin,count)) throw std::runtime_error("missing response header count"); size_t nrh=std::stoul(count);
+    if(!std::getline(std::cin,count)) throw std::runtime_error("missing response status"); int response_status=std::stoi(count); if(response_status<100 || response_status>999) throw std::runtime_error("invalid response status"); if(!std::getline(std::cin,count)) throw std::runtime_error("missing response header count"); size_t nrh=std::stoul(count);
     std::vector<std::pair<std::string,std::string>> response_headers;
     for(size_t i=0;i<nrh;i++) { auto name=field(); auto value=field(); response_headers.emplace_back(std::move(name),std::move(value)); }
     if(!std::getline(std::cin,count)) throw std::runtime_error("missing response body chunk count"); size_t nrb=std::stoul(count);
@@ -49,7 +49,7 @@ int main() try {
     for(const auto& chunk:body) if(tx.appendRequestBody(reinterpret_cast<const unsigned char*>(chunk.data()),chunk.size())<0) throw std::runtime_error("request body append failed");
     if(!body.empty()) { int qb=tx.processRequestBody(); observe("request_body",qb); }
     for(const auto& h:response_headers) if(tx.addResponseHeader(h.first,h.second)<0) throw std::runtime_error("response header rejected");
-    int rh=tx.processResponseHeaders(200,"HTTP/1.1"); observe("response_headers",rh);
+    int rh=tx.processResponseHeaders(response_status,"HTTP/1.1"); observe("response_headers",rh);
     for(const auto& chunk:response_body) if(tx.appendResponseBody(reinterpret_cast<const unsigned char*>(chunk.data()),chunk.size())<0) throw std::runtime_error("response body append failed");
     int rb=tx.processResponseBody(); observe("response_body",rb);
     tx.processLogging(); return 0;

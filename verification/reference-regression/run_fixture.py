@@ -54,6 +54,10 @@ def main():
     response_body = response.get("body", [])
     if not isinstance(response_body, list) or not all(isinstance(part, str) for part in response_body):
         fail("unsupported response body representation (expected array of strings)")
+    response_status = response.get("status", 200)
+    if not isinstance(response_status, int) or isinstance(response_status, bool) or not 100 <= response_status <= 999:
+        fail("unsupported response status (expected integer HTTP status)")
+    frame += str(response_status) + "\n"
     frame += str(len(response_headers)) + "\n"
     for name, value in response_headers.items():
         frame += text(name, "response header name") + text(value, "response header value")
@@ -73,7 +77,7 @@ def main():
         for line in result.stdout.decode("utf-8").splitlines():
             stage, rc, intervention, status, url = line.split("\t", 4)
             observations.append({"stage": stage, "return_code": int(rc), "intervention": bool(int(intervention)),
-                                 "status": int(status), "url": url})
+                                 "status": int(status), "url": url, "disruptive": bool(int(intervention))})
     except (UnicodeDecodeError, ValueError):
         fail("reference runner returned malformed stage observations")
     if not observations:

@@ -35,6 +35,23 @@ class RunnerTests(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("expected HTTP 403, observed 400", result.stderr)
 
+    def test_actual_response_status_reaches_native_phase(self):
+        record = json.loads(FIXTURE.read_text())[1]
+        record["rules"] = ["SecRuleEngine On", 'SecRule RESPONSE_STATUS "@streq 201" "id:998877,phase:3,deny,status:418"']
+        record["response"]["status"] = 201
+        record["expected"]["http_code"] = 418
+        result = self.run_record(record)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("HTTP 418 matches", result.stdout)
+        self.assertIn("response_headers", result.stdout)
+
+    def test_malformed_response_status_fails_closed(self):
+        record = json.loads(FIXTURE.read_text())[1]
+        record["response"]["status"] = True
+        result = self.run_record(record)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("expected integer HTTP status", result.stderr)
+
     def test_malformed_body_fails_closed(self):
         record = json.loads(FIXTURE.read_text())[1]
         record["request"]["body"] = "not-an-array"

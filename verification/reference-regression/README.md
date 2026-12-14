@@ -7,7 +7,7 @@ UTF-8 byte sequences (including tabs/newlines) without shell interpolation.
 The runner loads the record's actual rules and executes its request locally;
 there is no listener or network traffic.
 
-The adapter passes request and response headers and string-array body chunks to
+The adapter passes request and response headers, the fixture response status (default 200 only when absent), and string-array body chunks to
 the native public API. It records the return code and intervention (presence,
 status, and URL) after request headers, request body when supplied, response
 headers, and response body. Fixture `http_code` is compared with the last
@@ -33,6 +33,6 @@ target is contacted.
 
 ## 中文说明
 
-适配器将请求及响应头和字符串数组形式的正文分块传入原生公开 API。在请求头、（如有）请求正文、响应头和响应正文阶段后，记录返回码及干预信息（是否存在、状态码和 URL）。夹具的 `http_code` 与最后一次观测到的干预比较；没有干预时按 200 处理。阶段观测用于诊断。遇到不支持的数据形状或格式错误的运行器输出时明确失败。第一个回归记录是解析错误，因此使用 `action-block.json` 的第二条记录。
+适配器将请求及响应头、夹具中的响应状态码（缺省时才使用 200）及字符串数组正文分块传入原生公开 API。在请求头、（如有）请求正文、响应头和响应正文阶段后，记录每阶段返回码及结构化干预字段（是否存在/是否中断、状态码和 URL）。夹具的 `http_code` 与最后一次观测到的干预比较；没有干预时按 200 处理。阶段观测用于诊断。遇到不支持的数据形状或格式错误的运行器输出时明确失败。第一个回归记录是解析错误，因此使用 `action-block.json` 的第二条记录。
 
 预期输出为 `HTTP 400 matches fixture expectation`，并附真实阶段轨迹。可运行 `python3 -m unittest verification/reference-regression/test_runner.py` 执行已知答案、区分性状态码不匹配及格式错误输入测试。这只是本地夹具执行工具，并未覆盖完整回归集；尚未规范化或断言所有可观察结果，也未断言完整日志、捕获值或集合。不会访问任何在线目标。
