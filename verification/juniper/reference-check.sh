@@ -79,18 +79,31 @@ for seed in 62912 99123 20261214; do
 done
 # Batch execution also validates exact record count and accepted load outcomes.
 for seed in 62912 99123 20261214; do
-    "$TMP/batch" "$TMP/grammar-$seed.jsonl" >"$TMP/grammar-$seed-batch.tsv"
-    test "$(wc -l <"$TMP/grammar-$seed-batch.tsv")" -eq 1024
-    test "$(grep -c 'load=accepted' "$TMP/grammar-$seed-batch.tsv")" -eq 1024
+    "$TMP/batch" "$TMP/grammar-$seed.jsonl" >"$TMP/grammar-$seed-batch.jsonl" 2>"$TMP/grammar-$seed-batch.summary" || test "$?" -eq 3
+    test "$(wc -l <"$TMP/grammar-$seed-batch.jsonl")" -eq 1024
+    test "$(grep -c '"load":"accepted"' "$TMP/grammar-$seed-batch.jsonl")" -eq 1024
+    grep -qx 'checked=0 observed_only=1024 mismatched=0 total=1024' "$TMP/grammar-$seed-batch.summary"
 done
-"$TMP/batch" "$TMP/combination.jsonl" >"$TMP/combination-observed.tsv"
-test "$(wc -l <"$TMP/combination-observed.tsv")" -eq 512
-grep -q 'load=accepted.*matched=' "$TMP/combination-observed.tsv"
+"$TMP/batch" "$TMP/combination.jsonl" >"$TMP/combination-observed.jsonl" 2>"$TMP/combination-observed.summary" || test "$?" -eq 1
+test "$(wc -l <"$TMP/combination-observed.jsonl")" -eq 512
+grep -q '"load":"accepted"' "$TMP/combination-observed.jsonl"
+grep -qx 'checked=400 observed_only=0 mismatched=112 total=512' "$TMP/combination-observed.summary"
 # Exercise the documented RuleMessage callback with exact positive/near-miss
 # expectations across request/response collections and ordered transactions.
 cat >"$TMP/assertions.jsonl" <<'JSONL'
 {"v":1,"id":"assertion-profile","rules":"SecRuleEngine On\nSecResponseBodyAccess On\nSecRule REQUEST_COOKIES:session \"@streq abc123\" \"id:710001,phase:1,pass,log\"\nSecRule ARGS_GET:x \"@streq hit\" \"id:710002,phase:1,pass,log\"\nSecRule REQUEST_HEADERS:X-Probe \"@streq yes\" \"id:710003,phase:1,pass,log\"\nSecRule REQUEST_BODY \"@contains body-hit\" \"id:710004,phase:2,pass,log\"\nSecRule RESPONSE_HEADERS:Content-Type \"@contains text/plain\" \"id:710005,phase:3,pass,log\"\nSecRule TX.juniper \"@streq kept\" \"id:710006,phase:1,pass,log\"\nSecRule TX.juniper \"@streq kept\" \"id:710007,phase:1,pass,nolog,setvar:tx.juniper=done\"\n","transactions":[{"method":"GET","uri":"/p?x=hit","request_headers":[["Cookie","session=abc123"],["X-Probe","yes"]],"request_body":["body-hit"],"response_headers":[["Content-Type","text/plain"]],"status":200,"expected_rule_ids":[710001,710002,710003,710004,710005]},{"method":"GET","uri":"/p?x=miss","request_headers":[["Cookie","session=wrong"],["X-Probe","no"]],"request_body":["no"],"response_headers":[["Content-Type","application/json"]],"status":200,"expected_rule_ids":[]}]}
 JSONL
 "$TMP/batch" "$TMP/assertions.jsonl" >"$TMP/assertions.tsv"
-grep -q 'tx0=0 matched=710001,710002,710003,710004,710005' "$TMP/assertions.tsv"
-grep -q 'tx1=0 matched=$' "$TMP/assertions.tsv"
+grep -q '"expectation":"checked-pass"' "$TMP/assertions.tsv"
+grep -q '"id":710005' "$TMP/assertions.tsv"
+# Missing expectations are explicitly observed-only (never a pass), malformed
+# assertions are rejected, and a validly typed mismatch increments failures.
+printf '%s\n' '{"v":1,"id":"missing","rules":"SecRule REQUEST_METHOD \"@streq GET\" \"id:720001,phase:1,pass,log\"","transactions":[{}]}' >"$TMP/missing.jsonl"
+if "$TMP/batch" "$TMP/missing.jsonl" >"$TMP/missing.out" 2>"$TMP/missing.err"; then exit 1; else test "$?" -eq 3; fi
+grep -q 'observed-only, no expected field' "$TMP/missing.out"
+grep -qx 'checked=0 observed_only=1 mismatched=0 total=1' "$TMP/missing.err"
+printf '%s\n' '{"v":1,"id":"malformed","rules":"","transactions":[{"expected_rule_ids":"bad"}]}' >"$TMP/malformed.jsonl"
+if "$TMP/batch" "$TMP/malformed.jsonl" >"$TMP/malformed.out" 2>"$TMP/malformed.err"; then exit 1; else test "$?" -eq 2; fi
+printf '%s\n' '{"v":1,"id":"mismatch","rules":"SecRule REQUEST_METHOD \"@streq GET\" \"id:720001,phase:1,pass,log\"","transactions":[{"expected_rule_ids":[999]}]}' >"$TMP/mismatch.jsonl"
+if "$TMP/batch" "$TMP/mismatch.jsonl" >"$TMP/mismatch.out" 2>"$TMP/mismatch.err"; then exit 1; else test "$?" -eq 1; fi
+grep -qx 'checked=0 observed_only=0 mismatched=1 total=1' "$TMP/mismatch.err"

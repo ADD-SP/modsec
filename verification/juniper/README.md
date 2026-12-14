@@ -37,9 +37,15 @@ seeds 62912, 99123 and 20261214, exactly 1,024 cases per seed; compiles
 `reference-batch.cpp` using
 `g++ -std=c++17 reference-batch.cpp $(pkg-config --cflags --libs modsecurity yajl) -o /tmp/jb`;
 then checks both loader totals and batch output record/load counts are exactly
-1,024 accepted for each seed. It runs entirely on synthetic local fixtures.
-This is reference acceptance plus batch execution, not Rust-vs-reference
-differential evidence.
+1,024 accepted for each seed. Cases without expectations are categorized as
+`observed-only, no expected field`, never a pass; a file with no checked
+expectations exits 3. Combination samples pin checked/mismatch counters, and
+the script tests absent expectations, malformed assertions, and an intentional
+mismatch. Structured JSONL preserves ordered stage/transaction typed
+RuleMessage IDs and ordinals, actual host return values, executed and omitted
+phases, and intervention fields. It never extracts authoritative IDs from free
+form diagnostics. This is a generator self-test against the unmodified local
+3.0.17 API, not a formal comparator or Rust-engine differential evidence.
 
 ### Semantic coverage map (official v3.0.17 parser)
 

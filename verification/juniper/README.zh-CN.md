@@ -25,8 +25,12 @@ cargo run --release -- --seed 17 --count 100 --mode mixed --offset 0
 locked 模式对 seed 62912、99123、20261214 各生成恰好 1,024 条 grammar 用例；
 按 `g++ -std=c++17 reference-batch.cpp $(pkg-config --cflags --libs modsecurity yajl) -o /tmp/jb`
 编译批处理检查器；并逐种子核实加载总数以及批处理输出记录数/接受数均恰为
-1,024。仅使用本地合成夹具。此项是参考实现接受及批处理执行检查，不是 Rust
-与参考实现的差异验证。
+1,024。没有预期字段的用例会标记为 `observed-only, no expected field`，绝不视为
+通过；整批没有被实际检查的显式预期时退出码为 3。组合样例固定检查通过/不匹配
+计数；脚本还覆盖缺失预期、格式错误断言和故意不匹配。JSONL 结构化输出保留有序的
+阶段/事务 RuleMessage 类型化 ID 与 ordinal、实际宿主返回值、已执行/省略阶段及
+干预字段；绝不从自由文本诊断推断权威 ID。此项仅用未修改的本地 3.0.17 API 和
+合成夹具进行生成器自测，不是正式比较器，也不构成 Rust 引擎差异验证证据。
 
 ### 语义覆盖映射（官方 v3.0.17 parser）
 

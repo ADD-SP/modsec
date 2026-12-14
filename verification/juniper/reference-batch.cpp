@@ -1,134 +1,114 @@
-#include <array>
-#include <algorithm>
-#include <cstring>
-// Execute generated v1 JSONL cases against the installed public v3 API.
+// Public-API generator self-test only; this is not a differential comparator.
 #include <modsecurity/modsecurity.h>
 #include <modsecurity/rules_set.h>
 #include <modsecurity/transaction.h>
 #include <modsecurity/rule_message.h>
-#include <set>
 #include <yajl/yajl_tree.h>
-#include <cstdio>
+#include <algorithm>
+#include <cstdint>
 #include <fstream>
 #include <iostream>
+#include <set>
+#include <sstream>
 #include <string>
-#include <cctype>
 #include <vector>
 
-static std::vector<int64_t> matched_rule_ids;
+struct RuleObservation { size_t ordinal; int64_t id; };
+static std::vector<RuleObservation> *active_rules;
 static void log_cb(void *, const void *message) {
-  if (!message) return;
-  const auto *rule_message = static_cast<const modsecurity::RuleMessage *>(message);
-  matched_rule_ids.push_back(rule_message->m_rule.m_ruleId);
-}
-// ModSecurity's public intervention log is a textual diagnostic containing
-// the rule metadata. Extract its explicit id field; never infer it from order.
-static bool logged_rule_id(const char *log, int64_t &id) {
-  if (!log) return false;
-  std::string text(log);
-  auto key = text.find("id");
-  while (key != std::string::npos) {
-    auto p = key + 2;
-    while (p < text.size() && !std::isdigit(static_cast<unsigned char>(text[p]))) ++p;
-    if (p < text.size()) {
-      try { id = std::stoll(text.substr(p)); return true; } catch (...) { return false; }
-    }
-    key = text.find("id", key + 2);
+  if (message && active_rules) {
+    const auto *m = static_cast<const modsecurity::RuleMessage *>(message);
+    active_rules->push_back({active_rules->size(), m->m_rule.m_ruleId});
   }
-  return false;
 }
-static yajl_val field(yajl_val v, const char *key) { const char *path[]={key,nullptr}; return yajl_tree_get(v,path,yajl_t_any); }
-static std::string str(yajl_val v, const char *key, const char *fallback="") {
-  auto x=field(v,key); return x && YAJL_IS_STRING(x) ? std::string(YAJL_GET_STRING(x)) : fallback;
+static yajl_val field(yajl_val v, const char *key) { const char *p[]={key,nullptr}; return yajl_tree_get(v,p,yajl_t_any); }
+static bool is_array(yajl_val v) { return v && YAJL_IS_ARRAY(v); }
+static bool fail(const std::string &why) { std::cerr << "invalid input: " << why << '\n'; return false; }
+static std::string quote(const char *s) {
+  std::ostringstream o; o << '"';
+  for (const unsigned char *p=reinterpret_cast<const unsigned char *>(s ? s : ""); *p; ++p) {
+    if (*p=='"' || *p=='\\') o << '\\' << char(*p);
+    else if (*p=='\n') o << "\\n"; else if (*p=='\r') o << "\\r"; else if (*p=='\t') o << "\\t";
+    else if (*p<32) o << '?'; else o << char(*p);
+  }
+  o << '"'; return o.str();
+}
+static bool string_field(yajl_val o,const char *name,const std::string &fallback,std::string &out) {
+  auto v=field(o,name); if (!v) {out=fallback;return true;} if (!YAJL_IS_STRING(v)) return false; out=YAJL_GET_STRING(v); return true;
+}
+static bool pairs(yajl_val v, std::vector<std::pair<std::string,std::string>>& out) {
+  if (!v) return true;
+  if (!YAJL_IS_ARRAY(v)) return false;
+  for(size_t i=0;i<YAJL_GET_ARRAY(v)->len;++i) { auto a=YAJL_GET_ARRAY(v)->values[i];
+    if(!YAJL_IS_ARRAY(a)||YAJL_GET_ARRAY(a)->len!=2) return false;
+    auto x=YAJL_GET_ARRAY(a)->values[0], y=YAJL_GET_ARRAY(a)->values[1];
+    if(!YAJL_IS_STRING(x)||!YAJL_IS_STRING(y)) return false;
+    out.emplace_back(YAJL_GET_STRING(x),YAJL_GET_STRING(y)); }
+  return true;
+}
+static bool strings(yajl_val v,std::vector<std::string>& out) {
+  if(!v)return true;
+  if(!YAJL_IS_ARRAY(v))return false;
+  for(size_t i=0;i<YAJL_GET_ARRAY(v)->len;++i){auto x=YAJL_GET_ARRAY(v)->values[i];if(!YAJL_IS_STRING(x))return false;out.emplace_back(YAJL_GET_STRING(x));} return true;
+}
+static bool ids(yajl_val v,std::vector<int64_t>& out) {
+  if(!v)return true;
+  if(!YAJL_IS_ARRAY(v))return false;
+  for(size_t i=0;i<YAJL_GET_ARRAY(v)->len;++i){auto x=YAJL_GET_ARRAY(v)->values[i];if(!YAJL_IS_NUMBER(x))return false;out.push_back(YAJL_GET_INTEGER(x));}return true;
 }
 int main(int argc,char **argv) {
   if(argc!=2){std::cerr<<"usage: reference-batch cases.jsonl\n";return 2;}
-  std::ifstream in(argv[1]); std::string line; unsigned n=0;
+  std::ifstream in(argv[1]); if(!in){std::cerr<<"cannot open input\n";return 2;}
+  modsecurity::ModSecurity engine; engine.setServerLogCb(log_cb,modsecurity::RuleMessageLogProperty);
+  std::string line; size_t row=0, checked=0, observed_only=0, rejected=0;
   while(std::getline(in,line)) {
-    char err[256]{}; yajl_val root=yajl_tree_parse(line.c_str(),err,sizeof err);
-    if(!root){std::cerr<<"invalid JSONL: "<<err<<"\n";return 2;}
-    const auto rules_text=str(root,"rules");
-    const auto id=str(root,"id");
-    modsecurity::ModSecurity engine;
-    engine.setServerLogCb(log_cb, modsecurity::RuleMessageLogProperty);
-    modsecurity::RulesSet rules; const int loaded=rules.load(rules_text.c_str());
-    std::cout<<id<<"\tload="<<(loaded>=0?"accepted":"rejected");
-    if(loaded>=0) {
-      auto txs=field(root,"transactions");
-      for(size_t ti=0;txs&&YAJL_IS_ARRAY(txs)&&ti<YAJL_GET_ARRAY(txs)->len;++ti) {
-        auto t=YAJL_GET_ARRAY(txs)->values[ti]; matched_rule_ids.clear();
-        modsecurity::Transaction tx(&engine,&rules,nullptr);
-        tx.processConnection("127.0.0.1",12345,"127.0.0.1",80);
-        auto uri=str(t,"uri","/"); auto method=str(t,"method","GET");
-        tx.processURI(uri.c_str(),method.c_str(),"HTTP/1.1");
-        auto headers=field(t,"request_headers");
-        if(headers&&YAJL_IS_ARRAY(headers)) for(size_t h=0;h<YAJL_GET_ARRAY(headers)->len;++h){auto pair=YAJL_GET_ARRAY(headers)->values[h]; if(YAJL_IS_ARRAY(pair)&&YAJL_GET_ARRAY(pair)->len==2) tx.addRequestHeader(YAJL_GET_STRING(YAJL_GET_ARRAY(pair)->values[0]),YAJL_GET_STRING(YAJL_GET_ARRAY(pair)->values[1]));}
-        int observed_intervention_status = 0;
-        auto observe=[&](const char *stage) { modsecurity::ModSecurityIntervention it{}; bool hit=tx.intervention(&it); if(hit) { observed_intervention_status=it.status; std::cout<<"\t"<<stage<<"_intervention="<<it.status<<",rule="<<(it.log?it.log:"(no log)"); int64_t rid=0; if(logged_rule_id(it.log,rid)) { matched_rule_ids.push_back(rid); std::cout<<",id="<<rid; } else { std::cerr<<id<<" "<<stage<<" intervention has no parseable id field\n"; std::exit(1); } modsecurity::intervention::free(&it); } };
-        observe("connection");
-        tx.processRequestHeaders(); observe("request_headers");
-        auto bodies=field(t,"request_body"); if(bodies&&YAJL_IS_ARRAY(bodies)) for(size_t b=0;b<YAJL_GET_ARRAY(bodies)->len;++b){auto s=YAJL_GET_STRING(YAJL_GET_ARRAY(bodies)->values[b]);tx.appendRequestBody(reinterpret_cast<const unsigned char*>(s),strlen(s));}
-        tx.processRequestBody(); observe("request_body");
-        auto status=field(t,"status"); int code=status&&YAJL_IS_NUMBER(status)?YAJL_GET_INTEGER(status):200;
-        auto rh=field(t,"response_headers"); if(rh&&YAJL_IS_ARRAY(rh)) for(size_t h=0;h<YAJL_GET_ARRAY(rh)->len;++h){auto p=YAJL_GET_ARRAY(rh)->values[h];if(YAJL_IS_ARRAY(p)&&YAJL_GET_ARRAY(p)->len==2) tx.addResponseHeader(YAJL_GET_STRING(YAJL_GET_ARRAY(p)->values[0]),YAJL_GET_STRING(YAJL_GET_ARRAY(p)->values[1]));}
-        tx.processResponseHeaders(code,"HTTP/1.1"); observe("response_headers");
-        tx.processResponseBody(); observe("response_body"); tx.processLogging(); modsecurity::ModSecurityIntervention it{}; bool intervened=tx.intervention(&it);
-        std::cout<<"\ttx"<<ti<<"="<<(intervened?it.status:observed_intervention_status)<<" matched=";
-        for (size_t i=0; i<matched_rule_ids.size(); ++i) {
-          if (i) std::cout << ',';
-          std::cout << matched_rule_ids[i];
-        }
-        auto expected=field(t,"expected_rule_ids");
-        if (expected && YAJL_IS_ARRAY(expected)) {
-          std::set<int64_t> got(matched_rule_ids.begin(), matched_rule_ids.end());
-          std::set<int64_t> want;
-          for(size_t i=0;i<YAJL_GET_ARRAY(expected)->len;++i) {
-            auto value=YAJL_GET_ARRAY(expected)->values[i];
-            if(!YAJL_IS_NUMBER(value)) { std::cerr<<"expected_rule_ids must be numeric\n"; return 2; }
-            want.insert(YAJL_GET_INTEGER(value));
-          }
-          if(got != want) {
-            std::cerr<<id<<" tx"<<ti<<" expected rule IDs differ; got=";
-            for(auto rule_id:got) std::cerr<<rule_id<<',';
-            std::cerr<<" expected=";
-            for(auto rule_id:want) std::cerr<<rule_id<<',';
-            std::cerr<<'\n'; return 1;
-          }
-        }
-        auto contains_expected=field(t,"expected_contains_rule_ids");
-        if (contains_expected && YAJL_IS_ARRAY(contains_expected)) {
-          for(size_t i=0;i<YAJL_GET_ARRAY(contains_expected)->len;++i) {
-            auto value=YAJL_GET_ARRAY(contains_expected)->values[i];
-            if(!YAJL_IS_NUMBER(value)) { std::cerr<<"expected_contains_rule_ids must be numeric\n"; return 2; }
-            auto wanted=YAJL_GET_INTEGER(value);
-            if(std::find(matched_rule_ids.begin(),matched_rule_ids.end(),wanted)==matched_rule_ids.end()) {
-              std::cerr<<id<<" tx"<<ti<<" missing expected rule ID "<<wanted<<'\n'; return 1;
-            }
-          }
-        }
-        auto absent_expected=field(t,"expected_absent_rule_ids");
-        if (absent_expected && YAJL_IS_ARRAY(absent_expected)) {
-          for(size_t i=0;i<YAJL_GET_ARRAY(absent_expected)->len;++i) {
-            auto value=YAJL_GET_ARRAY(absent_expected)->values[i];
-            if(!YAJL_IS_NUMBER(value)) { std::cerr<<"expected_absent_rule_ids must be numeric\n"; return 2; }
-            auto unwanted=YAJL_GET_INTEGER(value);
-            if(std::find(matched_rule_ids.begin(),matched_rule_ids.end(),unwanted)!=matched_rule_ids.end()) {
-              std::cerr<<id<<" tx"<<ti<<" unexpectedly matched rule ID "<<unwanted<<'\n'; return 1;
-            }
-          }
-        }
-        auto expected_status=field(t,"expected_intervention_status");
-        if (expected_status && YAJL_IS_NUMBER(expected_status)) {
-          const int wanted=YAJL_GET_INTEGER(expected_status);
-          const int got=intervened ? it.status : observed_intervention_status;
-          if (got != wanted) {
-            std::cerr<<id<<" tx"<<ti<<" expected intervention status "<<wanted<<" but got "<<got<<'\n';
-            return 1;
-          }
-        }
-        if(intervened) modsecurity::intervention::clean(&it);
-      }
+    ++row; char err[256]{}; yajl_val root=yajl_tree_parse(line.c_str(),err,sizeof err);
+    if(!root){std::cerr<<"invalid JSONL row "<<row<<": "<<err<<'\n';return 2;}
+    auto version=field(root,"v"), rid=field(root,"id"), r=field(root,"rules"), txs=field(root,"transactions");
+    if(!YAJL_IS_OBJECT(root)||!version||!YAJL_IS_NUMBER(version)||YAJL_GET_INTEGER(version)!=1||!rid||!YAJL_IS_STRING(rid)||!r||!YAJL_IS_STRING(r)||!is_array(txs)){yajl_tree_free(root);fail("root requires v=1, string id/rules, transactions array");return 2;}
+    for(size_t i=0;i<YAJL_GET_ARRAY(txs)->len;++i) {
+      auto t=YAJL_GET_ARRAY(txs)->values[i]; if(!YAJL_IS_OBJECT(t)){yajl_tree_free(root);fail("transaction must be object");return 2;}
+      for(const char *key:{"expected_rule_ids","expected_contains_rule_ids","expected_absent_rule_ids"}) {std::vector<int64_t> parsed;if(field(t,key)&&!ids(field(t,key),parsed)){yajl_tree_free(root);fail(std::string(key)+" must be integer array");return 2;}}
+      auto es=field(t,"expected_intervention_status");if(es&&!YAJL_IS_NUMBER(es)){yajl_tree_free(root);fail("expected_intervention_status must be numeric");return 2;}
     }
-    std::cout<<"\n"; yajl_tree_free(root); ++n;
+    std::string id=YAJL_GET_STRING(rid); modsecurity::RulesSet rules;
+    int loaded=rules.load(YAJL_GET_STRING(r));
+    std::ostringstream result; result<<"{\"id\":"<<quote(id.c_str())<<",\"load\":\""<<(loaded>=0?"accepted":"rejected")<<"\",\"transactions\":[";
+    bool case_checked=false;
+    if(loaded>=0) for(size_t ti=0;ti<YAJL_GET_ARRAY(txs)->len;++ti) {
+      auto t=YAJL_GET_ARRAY(txs)->values[ti]; if(!YAJL_IS_OBJECT(t)){yajl_tree_free(root);fail("transaction must be object");return 2;}
+      std::string uri,method; std::vector<std::pair<std::string,std::string>> reqh,resh; std::vector<std::string> body;
+      if(!string_field(t,"uri","/",uri)||!string_field(t,"method","GET",method)||!pairs(field(t,"request_headers"),reqh)||!pairs(field(t,"response_headers"),resh)||!strings(field(t,"request_body"),body)){yajl_tree_free(root);fail("malformed transaction field");return 2;}
+      auto statusv=field(t,"status"); if(statusv&&!YAJL_IS_NUMBER(statusv)){yajl_tree_free(root);fail("status must be numeric");return 2;} int status=statusv?YAJL_GET_INTEGER(statusv):200;
+      std::vector<RuleObservation> obs; active_rules=&obs; modsecurity::Transaction tx(&engine,&rules,nullptr);
+      result<<(ti?",":"")<<"{\"stages\":[";
+      bool first=true; int host_return=0, observed_status=0; bool intervention_seen=false; size_t stage_rule_offset=0;
+      auto stage=[&](const char *name,int ret){if(!first)result<<',';first=false;host_return=ret; modsecurity::ModSecurityIntervention it{}; bool hit=tx.intervention(&it); if(hit){intervention_seen=true;observed_status=it.status;}
+        const size_t begin=stage_rule_offset; stage_rule_offset=obs.size();
+        result<<"{\"phase\":"<<quote(name)<<",\"executed\":true,\"return\":"<<ret<<",\"rule_ids\":[";for(size_t i=begin;i<obs.size();++i){if(i>begin)result<<',';result<<"{\"ordinal\":"<<obs[i].ordinal<<",\"id\":"<<obs[i].id<<"}";} result<<"],\"intervention\":";
+        if(hit){result<<"{\"status\":"<<it.status<<",\"pause\":"<<it.pause<<",\"disruptive\":"<<it.disruptive<<",\"url\":"<<quote(it.url)<<",\"log\":"<<quote(it.log)<<"}";modsecurity::intervention::free(&it);}else result<<"null"; result<<'}';};
+      stage("connection",tx.processConnection("127.0.0.1",12345,"127.0.0.1",80));
+      stage("uri",tx.processURI(uri.c_str(),method.c_str(),"HTTP/1.1"));
+      for(auto &p:reqh)tx.addRequestHeader(p.first.c_str(),p.second.c_str());
+      stage("request_headers",tx.processRequestHeaders());
+      for(auto &b:body)tx.appendRequestBody(reinterpret_cast<const unsigned char*>(b.data()),b.size());
+      stage("request_body",tx.processRequestBody());
+      for(auto &p:resh)tx.addResponseHeader(p.first.c_str(),p.second.c_str());
+      stage("response_headers",tx.processResponseHeaders(status,"HTTP/1.1"));
+      stage("response_body",tx.processResponseBody()); stage("logging",tx.processLogging());
+      modsecurity::ModSecurityIntervention final{}; bool final_hit=tx.intervention(&final); if(final_hit){intervention_seen=true;observed_status=final.status;}
+      result<<"],\"omitted_phases\":[],\"host_return\":"<<host_return<<",\"rule_ids\":[";for(size_t i=0;i<obs.size();++i){if(i)result<<',';result<<"{\"ordinal\":"<<obs[i].ordinal<<",\"id\":"<<obs[i].id<<"}";}result<<"],\"intervention\":";
+      if(final_hit){result<<"{\"status\":"<<final.status<<",\"pause\":"<<final.pause<<",\"disruptive\":"<<final.disruptive<<",\"url\":"<<quote(final.url)<<",\"log\":"<<quote(final.log)<<"}";modsecurity::intervention::free(&final);} else if(intervention_seen)result<<"{\"status\":"<<observed_status<<"}";else result<<"null";
+      bool has=false, good=true; std::vector<int64_t> want;
+      auto exact=field(t,"expected_rule_ids"); if(exact){has=true;if(!ids(exact,want)){yajl_tree_free(root);fail("expected_rule_ids must be integer array");return 2;}if(want.size()!=obs.size())good=false;else for(size_t i=0;i<want.size();++i)if(want[i]!=obs[i].id)good=false;}
+      for(const char *key:{"expected_contains_rule_ids","expected_absent_rule_ids"}){auto v=field(t,key);if(v){has=true;std::vector<int64_t> expected;if(!ids(v,expected)){yajl_tree_free(root);fail(std::string(key)+" must be integer array");return 2;}for(auto x:expected){bool found=std::any_of(obs.begin(),obs.end(),[&](auto o){return o.id==x;});if((key[9]=='c'&&!found)||(key[9]=='a'&&found))good=false;}}}
+      auto es=field(t,"expected_intervention_status");if(es){has=true;if(!YAJL_IS_NUMBER(es)){yajl_tree_free(root);fail("expected_intervention_status must be numeric");return 2;}if((intervention_seen?observed_status:0)!=YAJL_GET_INTEGER(es))good=false;}
+      result<<",\"expectation\":\""<<(has?(good?"checked-pass":"checked-fail"):"observed-only, no expected field")<<"\"}";
+      if(!has)++observed_only;else if(good){++checked;case_checked=true;}else{++rejected;std::cerr<<id<<" tx"<<ti<<" expectation mismatch\n";}
+    }
+    result<<"],\"case_expectation\":\""<<(case_checked?"checked-pass":"observed-only, no expected field")<<"\"}";
+    std::cout<<result.str()<<'\n';yajl_tree_free(root);
   }
+  std::cerr<<"checked="<<checked<<" observed_only="<<observed_only<<" mismatched="<<rejected<<" total="<<row<<'\n';
+  return rejected?1: (checked?0:3);
 }
