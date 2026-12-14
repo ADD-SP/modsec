@@ -90,6 +90,20 @@ fn ctl_request_body_processor(control: &str) -> Option<RuleAction> {
         .then_some(RuleAction::RequestBodyProcessorUrlEncoded)
 }
 
+fn ctl_audit_engine(control: &str) -> Option<RuleAction> {
+    let (name, value) = control.split_once('=')?;
+    if !name.eq_ignore_ascii_case("auditEngine") {
+        return None;
+    }
+    let mode = match value.to_ascii_lowercase().as_str() {
+        "on" => crate::AuditEngineMode::On,
+        "off" => crate::AuditEngineMode::Off,
+        "relevantonly" => crate::AuditEngineMode::RelevantOnly,
+        _ => return None,
+    };
+    Some(RuleAction::SetAuditEngine(mode))
+}
+
 /// Validate parsed statements and compile their supported semantics.
 pub(super) fn compile(
     statements: impl IntoIterator<Item = Statement>,
@@ -367,6 +381,13 @@ pub(super) fn compile(
                             });
                         } else if let Some(processor) = ctl_request_body_processor(control) {
                             compiled.push(processor);
+                        } else if let Some(policy) = ctl_audit_engine(control) {
+                            compiled.push(policy);
+                        } else if control
+                            .split_once('=')
+                            .is_some_and(|(name, _)| name.eq_ignore_ascii_case("auditEngine"))
+                        {
+                            return Err(LoadError::new(line, "invalid ctl auditEngine value"));
                         } else if control.split_once('=').is_some_and(|(name, _)| {
                             name.eq_ignore_ascii_case("requestBodyProcessor")
                         }) {
@@ -735,6 +756,13 @@ pub(super) fn compile(
                             });
                         } else if let Some(processor) = ctl_request_body_processor(control) {
                             compiled_actions.push(processor);
+                        } else if let Some(policy) = ctl_audit_engine(control) {
+                            compiled_actions.push(policy);
+                        } else if control
+                            .split_once('=')
+                            .is_some_and(|(name, _)| name.eq_ignore_ascii_case("auditEngine"))
+                        {
+                            return Err(LoadError::new(line, "invalid ctl auditEngine value"));
                         } else if control.split_once('=').is_some_and(|(name, _)| {
                             name.eq_ignore_ascii_case("requestBodyProcessor")
                         }) {

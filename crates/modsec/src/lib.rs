@@ -171,6 +171,14 @@ pub enum RuleEngineMode {
     DetectionOnly,
 }
 
+/// Audit selection configured by `SecAuditEngine`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum AuditEngineMode {
+    On,
+    Off,
+    RelevantOnly,
+}
+
 /// Condition stored in the immutable executable rule representation.
 #[derive(Debug, Clone)]
 enum RuleCondition {
@@ -267,6 +275,8 @@ enum RuleAction {
     RemoveByTag {
         tag: String,
     },
+    /// Override the audit engine policy for this transaction.
+    SetAuditEngine(AuditEngineMode),
     /// Select the URL-encoded request body processor for later phases.
     RequestBodyProcessorUrlEncoded,
     /// Exclude later rules by identifier, inclusive ranges supported.
@@ -310,6 +320,7 @@ pub enum Severity {
 #[derive(Debug, Clone)]
 pub struct RuleSet {
     mode: RuleEngineMode,
+    audit_engine: AuditEngineMode,
     rules: Vec<Rule>,
     collections: collections::CollectionStore,
     global_collection: collections::GlobalCollection,
@@ -382,6 +393,8 @@ impl RuleSet {
                 }),
             request_body_arguments: None,
             collections: self.collections.clone(),
+            audit_decision: None,
+            audit_override: None,
             global_binding: self.global_collection.bind(),
         }
     }
@@ -427,6 +440,7 @@ impl Engine {
         let mut request_body_no_files_limit = 131_072usize;
         let mut request_body_action = request_body::BodyLimitAction::Reject;
         let mut response_body_mime_types_cleared = false;
+        let mut audit_engine = AuditEngineMode::Off;
         for logical in source_map.logical_lines() {
             let original_text = logical.text();
             let normalized_text;
@@ -469,6 +483,15 @@ impl Engine {
                                     "invalid SecRequestBodyAccess value",
                                 ));
                             }
+                        };
+                        continue;
+                    }
+                    name if name.eq_ignore_ascii_case("SecAuditEngine") => {
+                        audit_engine = match directive.body.trim().to_ascii_lowercase().as_str() {
+                            "on" => AuditEngineMode::On,
+                            "off" => AuditEngineMode::Off,
+                            "relevantonly" => AuditEngineMode::RelevantOnly,
+                            _ => return Err(LoadError::new(line, "invalid SecAuditEngine value")),
                         };
                         continue;
                     }
@@ -621,6 +644,7 @@ impl Engine {
         };
         Ok(RuleSet {
             mode,
+            audit_engine,
             rules,
             collections: collections::CollectionStore::default(),
             global_collection: collections::GlobalCollection::new(),
@@ -686,6 +710,8 @@ pub struct Transaction<'s, 'r> {
     request_body_supports_no_files_limit: bool,
     request_body_arguments: Option<Vec<OwnedArgument<'r>>>,
     collections: collections::CollectionStore,
+    audit_decision: Option<bool>,
+    audit_override: Option<AuditEngineMode>,
     global_binding: collections::GlobalBinding,
 }
 /// A rule-associated message recorded by one transaction.
@@ -732,6 +758,12 @@ impl<'s, 'r> Transaction<'s, 'r> {
     /// Return the ordered rule-message records produced by this transaction.
     pub fn messages(&self) -> &[RuleMessage] {
         &self.messages
+    }
+
+    /// Final host-side audit selection after `process_logging`; this engine
+    /// does not write files or invoke an audit sink.
+    pub fn audit_decision(&self) -> Option<bool> {
+        self.audit_decision
     }
 
     /// Return the URI bytes borrowed from the request.
@@ -856,6 +888,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             &mut self.removed_rule_ids,
             &mut self.ip_collection_key,
             &mut self.request_body_processor,
+            &mut self.audit_override,
             &self.collections,
             &self.global_binding,
         );
@@ -956,7 +989,18 @@ impl<'s, 'r> Transaction<'s, 'r> {
 
     /// Evaluate logging phase rules once.
     pub fn process_logging(&mut self) -> Result<Outcome, TransactionError> {
-        self.process_phase_once(5)
+        let outcome = self.process_phase_once(5)?;
+        self.audit_decision = Some(
+            match self.audit_override.unwrap_or(self.ruleset.audit_engine) {
+                AuditEngineMode::Off => false,
+                AuditEngineMode::On => true,
+                AuditEngineMode::RelevantOnly => self
+                    .messages
+                    .iter()
+                    .any(|message| message.audit_logging == Some(true)),
+            },
+        );
+        Ok(outcome)
     }
 
     fn process_phase_once(&mut self, phase: u8) -> Result<Outcome, TransactionError> {
@@ -995,6 +1039,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             &mut self.removed_rule_ids,
             &mut self.ip_collection_key,
             &mut self.request_body_processor,
+            &mut self.audit_override,
             &self.collections,
             &self.global_binding,
         );
