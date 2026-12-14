@@ -150,12 +150,43 @@ fn normalize(v: &Value) -> Value {
                         tx["raw_logs"] = Value::Array(logs.clone());
                         tx["logs"] = Value::Array(logs.iter().map(normalize_rule_log).collect());
                     }
+                    // Keep raw audit bytes in the adapter outcome; compare a
+                    // parsed semantic view and make absent/malformed records explicit.
+                    let audit = audit_observation(tx);
+                    tx["audit_observation"] = audit;
                 }
             }
             out.insert(key.into(), value);
         }
     }
     Value::Object(out)
+}
+
+fn audit_observation(tx: &Value) -> Value {
+    match tx.get("audit_raw") {
+        None | Some(Value::Null) => json!({"status":"missing"}),
+        Some(Value::String(raw)) => match serde_json::from_str::<Value>(raw) {
+            Ok(record) => json!({"status":"valid","record":normalize_audit_record(record)}),
+            Err(error) => json!({"status":"invalid","error":error.to_string()}),
+        },
+        Some(other) => json!({"status":"invalid","error":format!("audit_raw must be a JSON string, got {}", other_type(other))}),
+    }
+}
+
+fn other_type(v: &Value) -> &'static str {
+    match v { Value::Null => "null", Value::Bool(_) => "boolean", Value::Number(_) => "number", Value::String(_) => "string", Value::Array(_) => "array", Value::Object(_) => "object" }
+}
+
+fn normalize_audit_record(value: Value) -> Value {
+    match value {
+        Value::Object(map) => Value::Object(map.into_iter().filter(|(key, _)| {
+            // Volatile render metadata is not semantic; retain IDs and their
+            // relationships rather than erasing transaction identity.
+            !matches!(key.to_ascii_lowercase().as_str(), "timestamp" | "time_stamp" | "wall_clock")
+        }).map(|(key, value)| (key, normalize_audit_record(value))).collect()),
+        Value::Array(values) => Value::Array(values.into_iter().map(normalize_audit_record).collect()),
+        other => other,
+    }
 }
 
 /// Ignore only engine-generated lead-in wording on recognized RULE records.
@@ -665,6 +696,25 @@ fn main() {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn audit_records_compare_semantically_while_preserving_raw_values() {
+        let a = json!({"audit_raw":"{\"transaction_id\":\"a\",\"timestamp\":\"12:00\",\"messages\":[{\"id\":\"9\",\"message\":\"blocked\"}]}"});
+        let b = json!({"audit_raw":"{\"transaction_id\":\"a\",\"timestamp\":\"13:00\",\"messages\":[{\"id\":\"9\",\"message\":\"blocked\"}]}"});
+        let na = audit_observation(&a);
+        let nb = audit_observation(&b);
+        assert_eq!(na, nb);
+        assert_ne!(a["audit_raw"], b["audit_raw"]);
+        let changed = json!({"audit_raw":"{\"transaction_id\":\"a\",\"timestamp\":\"13:00\",\"messages\":[{\"id\":\"9\",\"message\":\"allowed\"}]}"});
+        assert_ne!(na, audit_observation(&changed));
+    }
+
+    #[test]
+    fn audit_absence_and_malformed_record_are_explicit() {
+        assert_eq!(audit_observation(&json!({})), json!({"status":"missing"}));
+        let invalid = audit_observation(&json!({"audit_raw":"not json"}));
+        assert_eq!(invalid["status"], "invalid");
+        assert!(invalid["error"].as_str().is_some());
+    }
     #[test]
     fn incomplete_adapters_fail_closed() {
         let out = process(
