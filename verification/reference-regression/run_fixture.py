@@ -77,7 +77,14 @@ def main():
         return result.returncode
     try:
         observations = []
+        logs = []
         for line in result.stdout.decode("utf-8").splitlines():
+            if line.startswith("log\t"):
+                _, rule_id, phase, disruptive, message = line.split("\t", 4)
+                logs.append({"rule_id": int(rule_id), "phase": int(phase),
+                             "disruptive": bool(int(disruptive)),
+                             "message": bytes.fromhex(message).decode("utf-8")})
+                continue
             stage, rc, intervention, status, url = line.split("\t", 4)
             observations.append({"stage": stage, "return_code": int(rc), "intervention": bool(int(intervention)),
                                  "status": int(status), "url": url, "disruptive": bool(int(intervention))})
@@ -94,10 +101,12 @@ def main():
         if observed != expected:
             fail(f"{case.get('title')}: expected HTTP {expected}, observed {observed}; stages={observations}")
         print(json.dumps({"title": case.get("title"), "expected_http_code": expected,
-                          "observed_http_code": observed, "stages": observations}, sort_keys=True))
+                          "observed_http_code": observed, "stages": observations,
+                          "rule_messages": logs}, sort_keys=True))
     else:
         print(json.dumps({"title": case.get("title"), "expected_http_code": None,
-                          "observed_http_code": None, "stages": observations}, sort_keys=True))
+                          "observed_http_code": None, "stages": observations,
+                          "rule_messages": logs}, sort_keys=True))
     return 0
 
 
