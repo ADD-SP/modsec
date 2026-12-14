@@ -333,6 +333,21 @@ impl RuleSet {
             messages: Vec::new(),
             removed_rule_tags: Vec::new(),
             removed_rule_ids: Vec::new(),
+            request_body_processor: request
+                .headers()
+                .iter()
+                .find(|h| h.name.eq_ignore_ascii_case(b"Content-Type"))
+                .map(|h| {
+                    h.value
+                        .split(|b| *b == b';')
+                        .next()
+                        .unwrap_or_default()
+                        .trim_ascii()
+                })
+                .filter(|v| v.eq_ignore_ascii_case(b"application/x-www-form-urlencoded"))
+                .map(|_| "URLENCODED".to_owned())
+                .unwrap_or_default(),
+            request_body_arguments: None,
             collections: self.collections.clone(),
         }
     }
@@ -570,6 +585,8 @@ pub struct Transaction<'s, 'r> {
     /// Transaction-local dynamic rule exclusions, in action order.
     removed_rule_tags: Vec<String>,
     removed_rule_ids: Vec<RuleIdRemoval>,
+    request_body_processor: String,
+    request_body_arguments: Option<Vec<OwnedArgument<'r>>>,
     collections: collections::CollectionStore,
 }
 /// A rule-associated message recorded by one transaction.
@@ -594,6 +611,15 @@ pub struct RuleMessage {
 }
 
 impl<'s, 'r> Transaction<'s, 'r> {
+    /// Selected supported request body processor, or an empty string.
+    pub fn request_body_processor(&self) -> &str {
+        &self.request_body_processor
+    }
+
+    /// Parsed URL-encoded body arguments, available after request body processing.
+    pub fn request_body_arguments(&self) -> Option<&[OwnedArgument<'r>]> {
+        self.request_body_arguments.as_deref()
+    }
     /// Access this transaction's shared persistent collection store.
     /// The store is shared across transactions from this ruleset, but not
     /// across separately loaded rulesets; TX variables remain transaction-local.
@@ -733,6 +759,21 @@ impl<'s, 'r> Transaction<'s, 'r> {
 
     /// Evaluate request-body phase rules once. Request data remains borrowed.
     pub fn process_request_body(&mut self) -> Result<Outcome, TransactionError> {
+        if !self.body_processed
+            && self.request_body_processor == "URLENCODED"
+            && let Some(body) = self.request.request_body()
+        {
+            self.request_body_arguments = Some(
+                parse_form(
+                    body,
+                    FormLimits {
+                        max_bytes: 1_048_576,
+                        max_fields: 10_000,
+                    },
+                )
+                .map_err(|_| TransactionError::State(state::StateError::PreviousExecutionFailed))?,
+            );
+        }
         self.process_phase_once(2)
     }
 
