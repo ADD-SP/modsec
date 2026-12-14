@@ -430,6 +430,12 @@ struct TransportFailure {
     reason: String,
     status: String,
 }
+
+fn protocol_fields(response: &str) -> Vec<&str> {
+    let line = response.strip_suffix('\n').unwrap_or(response);
+    let line = line.strip_suffix('\r').unwrap_or(line);
+    line.split('\t').collect()
+}
 impl ReferenceExecutor {
     fn spawn(executable: &str) -> Result<Self, String> {
         let mut child = Command::new(executable)
@@ -544,7 +550,10 @@ impl ReferenceExecutor {
                 reason: "executor closed stdout before responding".into(), status: "child_died".into()
             }),
         };
-        let fields: Vec<_> = response.trim_end().split('\t').collect();
+        // Remove only the line terminator: trailing TSV fields may be empty
+        // (for example, upstream ipMatch rejects an oversized prefix with an
+        // empty diagnostic), and trim_end would erase those protocol fields.
+        let fields = protocol_fields(&response);
         if fields.len() < 3 {
             return Err(TransportFailure {
                 reason: format!("malformed reference response: {response:?}"),
@@ -740,6 +749,11 @@ mod tests {
         });
         assert_eq!(observation["status"], "execution_error");
         assert_eq!(observation["provenance"]["transport_status"], "child_died");
+    }
+    #[test]
+    fn tsv_protocol_retains_empty_trailing_fields() {
+        assert_eq!(protocol_fields("error\t\t\n"), ["error", "", ""]);
+        assert_eq!(protocol_fields("error\t\t\r\n"), ["error", "", ""]);
     }
     #[test]
     fn ordered_map_retains_duplicate_header_keys() {
