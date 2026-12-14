@@ -185,10 +185,8 @@ pub(super) fn request_headers(
                             // to use only its existing preceding-link context.
                             for (value, name) in &matched_values {
                                 has_candidate = true;
-                                let transformed = crate::apply_transformations(
-                                    value,
-                                    &rule.transformations,
-                                );
+                                let transformed =
+                                    crate::apply_transformations(value, &rule.transformations);
                                 let candidate = transformed.as_ref();
                                 let matched = match operator {
                                     MethodOperator::UnconditionalMatch => true,
