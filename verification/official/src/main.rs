@@ -110,6 +110,90 @@ impl Ordered {
             None
         }
     }
+    fn validate_regression(&self, path: &str, case_index: usize) -> Result<(), String> {
+        let context = |field: &str| format!("{path} case {case_index} field {field}");
+        for key in ["request", "response", "client", "server", "expected"] {
+            if let Some(value) = self.get(key)
+                && !matches!(value, Self::Obj(_))
+            {
+                return Err(format!("{} must be an object", context(key)));
+            }
+        }
+        if let Some(rules) = self.get("rules") {
+            let values = rules
+                .arr()
+                .ok_or_else(|| format!("{} must be an array", context("rules")))?;
+            if values.iter().any(|v| v.str().is_none()) {
+                return Err(format!("{} entries must be strings", context("rules")));
+            }
+        }
+        for parent in ["request", "response"] {
+            let Some(object) = self.get(parent) else {
+                continue;
+            };
+            {
+                let key = "body";
+                if let Some(value) = object.get(key) {
+                    let values = value.arr().ok_or_else(|| {
+                        format!("{} must be an array", context(&format!("{parent}.{key}")))
+                    })?;
+                    if values.iter().any(|v| v.str().is_none()) {
+                        return Err(format!(
+                            "{} entries must be strings",
+                            context(&format!("{parent}.{key}"))
+                        ));
+                    }
+                }
+            }
+            if let Some(headers) = object.get("headers") {
+                match headers {
+                    Self::Obj(values) if values.iter().all(|(_, v)| v.str().is_some()) => {},
+                    Self::Seq(values) if values.iter().all(|v| matches!(v, Self::Seq(pair) if pair.len() == 2 && pair.iter().all(|x| x.str().is_some()))) => {},
+                    _ => return Err(format!("{} must contain string header names and values", context(&format!("{parent}.headers")))),
+                }
+            }
+            for (key, kind) in [
+                ("method", "string"),
+                ("uri", "string"),
+                ("http_version", "string"),
+                ("protocol", "string"),
+                ("status", "number"),
+            ] {
+                if let Some(value) = object.get(key) {
+                    let valid = match kind {
+                        "string" => value.str().is_some(),
+                        _ => matches!(value, Self::Number(_)),
+                    };
+                    if !valid {
+                        return Err(format!(
+                            "{} must be a {kind}",
+                            context(&format!("{parent}.{key}"))
+                        ));
+                    }
+                }
+            }
+        }
+        for parent in ["client", "server"] {
+            if let Some(object) = self.get(parent) {
+                for (key, kind) in [("ip", "string"), ("port", "number")] {
+                    if let Some(value) = object.get(key) {
+                        let valid = if kind == "string" {
+                            value.str().is_some()
+                        } else {
+                            matches!(value, Self::Number(_))
+                        };
+                        if !valid {
+                            return Err(format!(
+                                "{} must be a {kind}",
+                                context(&format!("{parent}.{key}"))
+                            ));
+                        }
+                    }
+                }
+            }
+        }
+        Ok(())
+    }
     fn json(&self) -> Value {
         match self {
             Self::Null => Value::Null,
@@ -147,7 +231,8 @@ impl Ordered {
 fn field(x: &Ordered, k: &str, default: Value) -> Value {
     x.get(k).map(Ordered::json).unwrap_or(default)
 }
-fn case(file: &str, n: usize, t: &Ordered, raw: &str) -> Value {
+fn case(file: &str, n: usize, t: &Ordered, raw: &str) -> Result<Value, String> {
+    t.validate_regression(file, n)?;
     let req = t.get("request").unwrap_or(&Ordered::Null);
     let resp = t.get("response").unwrap_or(&Ordered::Null);
     let client = t.get("client").unwrap_or(&Ordered::Null);
@@ -178,7 +263,9 @@ fn case(file: &str, n: usize, t: &Ordered, raw: &str) -> Value {
     let req_headers = harness_headers(req.get("headers"), &req_body);
     let resp_headers = harness_headers(resp.get("headers"), &resp_body);
     let tx = json!({"client_ip":field(client,"ip",json!("127.0.0.1")),"client_port":field(client,"port",json!(12345)),"server_ip":field(server,"ip",json!("127.0.0.1")),"server_port":field(server,"port",json!(80)),"method":field(req,"method",json!("GET")),"uri":field(req,"uri",json!("/")),"version":field(req,"http_version",json!("1.1")),"request_headers":req_headers,"request_body":req_body,"status":field(resp,"status",json!(200)),"protocol":field(resp,"protocol",json!("HTTP/1.1")),"response_headers":resp_headers,"response_body":resp_body,"wait_ms":0});
-    json!({"v":1,"id":format!("{file}#{n}"),"rules":cfg,"transactions":[tx],"original":{"test":t.json(),"source_file":file,"source_ref":file,"source_utf8":raw,"source_byte_len":raw.len(),"applicability":{"enabled":field(t,"enabled",json!(1)),"version_min":field(t,"version_min",json!(0)),"version_max":field(t,"version_max",json!(u64::MAX))},"assertions":assertions},"ledger":{"reference":{"status":"pending","errors":[],"provenance":null},"implementation":{"status":"pending","errors":[],"provenance":null},"assertions":assertions,"compatibility":"pending","note":"Adapter imports assertions only; per-side observations remain pending until executed."}})
+    Ok(
+        json!({"v":1,"id":format!("{file}#{n}"),"rules":cfg,"transactions":[tx],"original":{"test":t.json(),"source_file":file,"source_ref":file,"source_utf8":raw,"source_byte_len":raw.len(),"applicability":{"enabled":field(t,"enabled",json!(1)),"version_min":field(t,"version_min",json!(0)),"version_max":field(t,"version_max",json!(u64::MAX))},"assertions":assertions},"ledger":{"reference":{"status":"pending","errors":[],"provenance":null},"implementation":{"status":"pending","errors":[],"provenance":null},"assertions":assertions,"compatibility":"pending","note":"Adapter imports assertions only; per-side observations remain pending until executed."}}),
+    )
 }
 fn harness_headers(headers: Option<&Ordered>, body: &[String]) -> Vec<[String; 2]> {
     let mut headers = headers.map(Ordered::headers).unwrap_or_default();
@@ -263,11 +350,11 @@ fn unit_case(file: &str, n: usize, t: &Ordered, raw: &str) -> Value {
 }
 fn convert(path: &str, raw: &str) -> Result<Vec<Value>, String> {
     let roots: Vec<Ordered> = serde_json::from_str(raw).map_err(|e| e.to_string())?;
-    Ok(roots
+    roots
         .iter()
         .enumerate()
         .map(|(i, t)| case(path, i, t, raw))
-        .collect())
+        .collect::<Result<Vec<_>, _>>()
 }
 fn convert_unit(path: &str, raw: &str) -> Result<Vec<Value>, String> {
     let roots: Vec<Ordered> = serde_json::from_str(raw).map_err(|e| e.to_string())?;
@@ -335,6 +422,11 @@ fn main() {
                             }
                             println!("{record}");
                         }
+                    } else {
+                        println!(
+                            "{}",
+                            json!({"v":1,"id":format!("reference-unit-line-{}", line_index + 1),"original":{"source_utf8":line,"source_byte_len":line.len(),"source_line":line_index + 1},"ledger":{"reference":{"status":"invalid_case","errors":[{"display":failure.reason}],"provenance":{"executor":"unit_reference","input_parse_error":true}},"compatibility":"pending"}})
+                        );
                     }
                     // Bad input and unsupported modes do not damage a live process.
                     // Restart only when the exchange indicates transport/child failure.
@@ -1289,6 +1381,26 @@ mod tests {
         assert_eq!(headers[2], json!(["Content-Length", "0"]));
         let expected = cases[0]["ledger"]["assertions"].as_array().expect("ledger");
         assert_eq!(expected.len(), 2);
+    }
+    #[test]
+    fn regression_import_rejects_wrong_types_and_dropped_header_entries() {
+        for raw in [
+            r#"[{"rules":["SecRule x y",7]}]"#,
+            r#"[{"request":{"body":["ok",7]}}]"#,
+            r#"[{"request":{"headers":[["X","ok"],["Y"]]}}]"#,
+            r#"[{"response":{"headers":{"X":false}}}]"#,
+            r#"[{"client":{"port":"80"}}]"#,
+            r#"[{"response":{"status":"200"}}]"#,
+        ] {
+            assert!(convert("malformed.json", raw).is_err(), "accepted {raw}");
+        }
+    }
+    #[test]
+    fn regression_import_distinguishes_absent_optional_values_from_invalid_ones() {
+        let absent = convert("valid.json", r#"[{"request":{},"response":{}}]"#).unwrap();
+        assert_eq!(absent[0]["transactions"][0]["method"], "GET");
+        assert_eq!(absent[0]["transactions"][0]["status"], 200);
+        assert!(convert("invalid.json", r#"[{"request":{"method":null}}]"#).is_err());
     }
     #[test]
     fn processes_unmodified_official_regression_file() {
