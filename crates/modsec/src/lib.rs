@@ -36,7 +36,7 @@ mod fields;
 pub use cookies::{Cookie, CookieHeaders, CookieIter};
 pub use fields::{
     Argument, ArgumentBytes, ArgumentView, FormError, FormLimits, Header, OwnedArgument, Request,
-    parse_form,
+    parse_form, parse_query,
 };
 pub mod action_list;
 pub mod collections;
@@ -158,6 +158,8 @@ pub enum Outcome {
     Deny { status: u16, rule_id: u32 },
     /// The configured request-body limit rejected the request before phase-two rules.
     RequestBodyRejected { status: u16 },
+    /// The configured response-body limit rejected response processing (host should return this status).
+    ResponseBodyRejected { status: u16 },
 }
 
 /// Rule engine behavior selected by SecRuleEngine.
@@ -169,6 +171,14 @@ pub enum RuleEngineMode {
     Off,
     /// Evaluate rules without applying disruptive actions.
     DetectionOnly,
+}
+
+/// Audit selection configured by `SecAuditEngine`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum AuditEngineMode {
+    On,
+    Off,
+    RelevantOnly,
 }
 
 /// Condition stored in the immutable executable rule representation.
@@ -267,6 +277,8 @@ enum RuleAction {
     RemoveByTag {
         tag: String,
     },
+    /// Override the audit engine policy for this transaction.
+    SetAuditEngine(AuditEngineMode),
     /// Select the URL-encoded request body processor for later phases.
     RequestBodyProcessorUrlEncoded,
     /// Exclude later rules by identifier, inclusive ranges supported.
@@ -310,14 +322,18 @@ pub enum Severity {
 #[derive(Debug, Clone)]
 pub struct RuleSet {
     mode: RuleEngineMode,
+    audit_engine: AuditEngineMode,
     rules: Vec<Rule>,
     collections: collections::CollectionStore,
     global_collection: collections::GlobalCollection,
     component_signatures: Vec<String>,
     response_body_access: bool,
+    response_body_limit: usize,
+    response_body_limit_action: request_body::BodyLimitAction,
     response_body_mime_types: Vec<String>,
     response_body_mime_filter_enabled: bool,
     request_body_policy: request_body::BodyPolicy,
+    request_body_json_depth_limit: usize,
     response_body_mime_types_cleared: bool,
 }
 impl RuleSet {
@@ -366,6 +382,21 @@ impl RuleSet {
                 })
                 .filter(|v| v.eq_ignore_ascii_case(b"application/x-www-form-urlencoded"))
                 .map(|_| "URLENCODED".to_owned())
+                .or_else(|| {
+                    request
+                        .headers()
+                        .iter()
+                        .find(|h| h.name.eq_ignore_ascii_case(b"Content-Type"))
+                        .map(|h| {
+                            h.value
+                                .split(|b| *b == b';')
+                                .next()
+                                .unwrap_or_default()
+                                .trim_ascii()
+                        })
+                        .filter(|v| v.eq_ignore_ascii_case(b"application/json"))
+                        .map(|_| "JSON".to_owned())
+                })
                 .unwrap_or_default(),
             request_body_supports_no_files_limit: request
                 .headers()
@@ -381,7 +412,10 @@ impl RuleSet {
                     mime.eq_ignore_ascii_case(b"application/x-www-form-urlencoded")
                 }),
             request_body_arguments: None,
+            query_arguments: None,
             collections: self.collections.clone(),
+            audit_decision: None,
+            audit_override: None,
             global_binding: self.global_collection.bind(),
         }
     }
@@ -420,13 +454,17 @@ impl Engine {
         let source_map = source_map::SourceMap::new(source);
         let mut statements = Vec::new();
         let mut response_body_access = false;
+        let mut response_body_limit = 524_288usize;
+        let mut response_body_limit_action = request_body::BodyLimitAction::ProcessPartial;
         let mut response_body_mime_types = Vec::new();
         let mut response_body_mime_filter_enabled = false;
         let mut request_body_access = request_body::BodyAccess::On;
         let mut request_body_limit = 13_107_200usize;
         let mut request_body_no_files_limit = 131_072usize;
         let mut request_body_action = request_body::BodyLimitAction::Reject;
+        let mut request_body_json_depth_limit = 512usize;
         let mut response_body_mime_types_cleared = false;
+        let mut audit_engine = AuditEngineMode::Off;
         for logical in source_map.logical_lines() {
             let original_text = logical.text();
             let normalized_text;
@@ -472,6 +510,15 @@ impl Engine {
                         };
                         continue;
                     }
+                    name if name.eq_ignore_ascii_case("SecAuditEngine") => {
+                        audit_engine = match directive.body.trim().to_ascii_lowercase().as_str() {
+                            "on" => AuditEngineMode::On,
+                            "off" => AuditEngineMode::Off,
+                            "relevantonly" => AuditEngineMode::RelevantOnly,
+                            _ => return Err(LoadError::new(line, "invalid SecAuditEngine value")),
+                        };
+                        continue;
+                    }
                     "SecRequestBodyLimit" => {
                         request_body_limit = directive.body.trim().parse().map_err(|_| {
                             LoadError::new(line, "invalid SecRequestBodyLimit value")
@@ -498,6 +545,13 @@ impl Engine {
                         };
                         continue;
                     }
+                    "SecRequestBodyJsonDepthLimit" => {
+                        request_body_json_depth_limit =
+                            directive.body.trim().parse().map_err(|_| {
+                                LoadError::new(line, "invalid SecRequestBodyJsonDepthLimit value")
+                            })?;
+                        continue;
+                    }
                     "SecResponseBodyAccess" => {
                         response_body_access = match directive.body.trim() {
                             "On" => true,
@@ -506,6 +560,25 @@ impl Engine {
                                 return Err(LoadError::new(
                                     line,
                                     "invalid SecResponseBodyAccess value",
+                                ));
+                            }
+                        };
+                        continue;
+                    }
+                    "SecResponseBodyLimit" => {
+                        response_body_limit = directive.body.trim().parse().map_err(|_| {
+                            LoadError::new(line, "invalid SecResponseBodyLimit value")
+                        })?;
+                        continue;
+                    }
+                    "SecResponseBodyLimitAction" => {
+                        response_body_limit_action = match directive.body.trim() {
+                            "Reject" => request_body::BodyLimitAction::Reject,
+                            "ProcessPartial" => request_body::BodyLimitAction::ProcessPartial,
+                            _ => {
+                                return Err(LoadError::new(
+                                    line,
+                                    "unsupported SecResponseBodyLimitAction value",
                                 ));
                             }
                         };
@@ -621,11 +694,14 @@ impl Engine {
         };
         Ok(RuleSet {
             mode,
+            audit_engine,
             rules,
             collections: collections::CollectionStore::default(),
             global_collection: collections::GlobalCollection::new(),
             component_signatures,
             response_body_access,
+            response_body_limit,
+            response_body_limit_action,
             response_body_mime_types,
             response_body_mime_filter_enabled,
             request_body_policy: request_body::BodyPolicy {
@@ -635,6 +711,7 @@ impl Engine {
                 action: request_body_action,
                 engine: body_mode,
             },
+            request_body_json_depth_limit,
             response_body_mime_types_cleared,
         })
     }
@@ -685,7 +762,11 @@ pub struct Transaction<'s, 'r> {
     request_body_processor: String,
     request_body_supports_no_files_limit: bool,
     request_body_arguments: Option<Vec<OwnedArgument<'r>>>,
+    /// URI query arguments parsed once for this transaction; decoded bytes are owned.
+    query_arguments: Option<Vec<OwnedArgument<'r>>>,
     collections: collections::CollectionStore,
+    audit_decision: Option<bool>,
+    audit_override: Option<AuditEngineMode>,
     global_binding: collections::GlobalBinding,
 }
 /// A rule-associated message recorded by one transaction.
@@ -732,6 +813,12 @@ impl<'s, 'r> Transaction<'s, 'r> {
     /// Return the ordered rule-message records produced by this transaction.
     pub fn messages(&self) -> &[RuleMessage] {
         &self.messages
+    }
+
+    /// Final host-side audit selection after `process_logging`; this engine
+    /// does not write files or invoke an audit sink.
+    pub fn audit_decision(&self) -> Option<bool> {
+        self.audit_decision
     }
 
     /// Return the URI bytes borrowed from the request.
@@ -844,18 +931,51 @@ impl<'s, 'r> Transaction<'s, 'r> {
         if self.ruleset.mode == RuleEngineMode::Off {
             return Ok(Outcome::Continue);
         }
+        // URI-derived arguments are transaction-local: decoded bytes are owned
+        // only for this evaluation, while unchanged components stay borrowed.
+        // Explicit host-provided source/legacy arguments take precedence.
+        if self.request.query_arguments().is_none()
+            && !self.request.has_legacy_arguments()
+            && self.query_arguments.is_none()
+        {
+            self.query_arguments = parse_query(
+                self.request.uri(),
+                FormLimits {
+                    max_bytes: 1_048_576,
+                    max_fields: 10_000,
+                },
+            )
+            .map_err(|_| TransactionError::State(state::StateError::PreviousExecutionFailed))?;
+        }
+        let query_arguments: Vec<Argument<'_>> = self
+            .query_arguments
+            .as_deref()
+            .unwrap_or_default()
+            .iter()
+            .map(|argument| Argument {
+                name: argument.name.as_bytes(),
+                value: argument.value.as_bytes(),
+            })
+            .collect();
+        let evaluation_request = if self.query_arguments.is_some() {
+            self.request
+                .with_argument_sources(Some(&query_arguments), self.request.form_arguments())
+        } else {
+            self.request
+        };
         let evaluated = evaluate::request_headers(
             evaluate::EvaluationStage {
                 phase: 1,
                 mode: self.ruleset.mode,
             },
             &self.ruleset.rules,
-            &self.request,
+            &evaluation_request,
             &mut self.state,
             &mut self.removed_rule_tags,
             &mut self.removed_rule_ids,
             &mut self.ip_collection_key,
             &mut self.request_body_processor,
+            &mut self.audit_override,
             &self.collections,
             &self.global_binding,
         );
@@ -903,10 +1023,40 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 .map_err(|_| TransactionError::State(state::StateError::PreviousExecutionFailed))?,
             );
         }
+        if !self.body_processed
+            && self.request_body_processor == "JSON"
+            && self.request.request_body().is_some()
+        {
+            self.request_body_arguments = Some(
+                request_body::parse_json_arguments(
+                    decision.inspected_body(),
+                    self.ruleset.request_body_json_depth_limit,
+                )
+                .map_err(|_| TransactionError::State(state::StateError::PreviousExecutionFailed))?,
+            );
+        }
         let request = if self.request.request_body().is_some() {
             self.request.with_request_body(decision.inspected_body())
         } else {
             self.request
+        };
+        let owned_json_arguments = self
+            .request_body_arguments
+            .as_deref()
+            .filter(|_| self.request_body_processor == "JSON")
+            .map(<[_]>::to_vec);
+        let json_arguments = owned_json_arguments.as_deref().map(|args| {
+            args.iter()
+                .map(|arg| Argument {
+                    name: arg.name.as_bytes(),
+                    value: arg.value.as_bytes(),
+                })
+                .collect::<Vec<_>>()
+        });
+        let request = if let Some(arguments) = json_arguments.as_deref() {
+            request.with_argument_sources(self.request.query_arguments(), Some(arguments))
+        } else {
+            request
         };
         self.process_phase_once_with_request(2, request)
     }
@@ -922,6 +1072,18 @@ impl<'s, 'r> Transaction<'s, 'r> {
             return Err(TransactionError::State(
                 state::StateError::PreviousExecutionFailed,
             ));
+        }
+        let body = self.request.response_body().unwrap_or_default();
+        let exceeds =
+            self.ruleset.response_body_limit > 0 && body.len() > self.ruleset.response_body_limit;
+        // Native SecResponseBodyLimitAction Reject rejects oversized responses independently
+        // of whether phase-four inspection is enabled or the MIME type is selected.
+        if exceeds
+            && self.ruleset.response_body_limit_action == request_body::BodyLimitAction::Reject
+            && self.ruleset.mode == RuleEngineMode::On
+        {
+            self.response_body_processed = true;
+            return Ok(Outcome::ResponseBodyRejected { status: 403 });
         }
         if !self.ruleset.response_body_access || self.ruleset.response_body_mime_types_cleared {
             return Ok(Outcome::Continue);
@@ -951,12 +1113,32 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 return Ok(Outcome::Continue);
             }
         }
-        self.process_phase_once(4)
+        let request = if exceeds
+            && self.ruleset.response_body_limit_action
+                == request_body::BodyLimitAction::ProcessPartial
+        {
+            self.request
+                .with_response_body(&body[..self.ruleset.response_body_limit])
+        } else {
+            self.request
+        };
+        self.process_phase_once_with_request(4, request)
     }
 
     /// Evaluate logging phase rules once.
     pub fn process_logging(&mut self) -> Result<Outcome, TransactionError> {
-        self.process_phase_once(5)
+        let outcome = self.process_phase_once(5)?;
+        self.audit_decision = Some(
+            match self.audit_override.unwrap_or(self.ruleset.audit_engine) {
+                AuditEngineMode::Off => false,
+                AuditEngineMode::On => true,
+                AuditEngineMode::RelevantOnly => self
+                    .messages
+                    .iter()
+                    .any(|message| message.audit_logging == Some(true)),
+            },
+        );
+        Ok(outcome)
     }
 
     fn process_phase_once(&mut self, phase: u8) -> Result<Outcome, TransactionError> {
@@ -966,7 +1148,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
     fn process_phase_once_with_request(
         &mut self,
         phase: u8,
-        request: Request<'r>,
+        request: Request<'_>,
     ) -> Result<Outcome, TransactionError> {
         if self.processing_failed {
             return Err(TransactionError::State(
@@ -995,6 +1177,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             &mut self.removed_rule_ids,
             &mut self.ip_collection_key,
             &mut self.request_body_processor,
+            &mut self.audit_override,
             &self.collections,
             &self.global_binding,
         );
