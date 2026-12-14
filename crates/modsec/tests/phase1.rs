@@ -179,34 +179,18 @@ fn public_transaction_tx_state_is_byte_preserving_and_isolated() {
 
 #[test]
 fn executes_original_crs_setup_and_paranoia_defaults_with_absent_and_presupplied_tx() {
-    // Verbatim directives from the pinned CRS 4.31.0 setup and initialization files.
-    let source = r#"SecRuleEngine On
-SecAction \
-    "id:900990,\
-    phase:1,\
-    pass,\
-    t:none,\
-    nolog,\
-    tag:'OWASP_CRS',\
-    ver:'OWASP_CRS/4.31.0',\
-    setvar:tx.crs_setup_version=4310"
-SecRule &TX:blocking_paranoia_level "@eq 0" \
-    "id:901120,\
-    phase:1,\
-    pass,\
-    nolog,\
-    tag:'OWASP_CRS',\
-    ver:'OWASP_CRS/4.31.0',\
-    setvar:'tx.blocking_paranoia_level=1'"
-SecRule &TX:detection_paranoia_level "@eq 0" \
-    "id:901125,\
-    phase:1,\
-    pass,\
-    nolog,\
-    tag:'OWASP_CRS',\
-    ver:'OWASP_CRS/4.31.0',\
-    setvar:'tx.detection_paranoia_level=%{TX.blocking_paranoia_level}'""#;
-    let rules = Engine.load(source).unwrap();
+    // Unmodified excerpts from pinned CRS 4.31.0, including complete statement
+    // boundaries (setup lines 947-955; initialization lines 116-134).
+    const CRS: &str = "/opt/owasp-crs-4.31.0";
+    fn physical_lines(path: &str, first: usize, last: usize) -> String {
+        let content = std::fs::read_to_string(format!("{CRS}/{path}")).unwrap();
+        let lines: Vec<_> = content.lines().collect();
+        lines[first - 1..last].join("\n") + "\n"
+    }
+    let setup = physical_lines("crs-setup.conf.example", 947, 955);
+    let initialization = physical_lines("rules/REQUEST-901-INITIALIZATION.conf", 116, 134);
+    let source = format!("SecRuleEngine On\n{setup}{initialization}");
+    let rules = Engine.load(&source).unwrap();
     let mut missing = rules.transaction(Request::new("GET"));
     assert_eq!(
         missing.process_request_headers().unwrap(),
