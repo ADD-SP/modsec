@@ -27,7 +27,9 @@ use std::{error::Error, fmt};
 
 mod sources;
 pub use sources::SourceError;
+pub mod cookies;
 mod fields;
+pub use cookies::{Cookie, CookieHeaders, CookieIter};
 pub use fields::{
     Argument, ArgumentBytes, ArgumentView, FormError, FormLimits, Header, OwnedArgument, Request,
     parse_form,
