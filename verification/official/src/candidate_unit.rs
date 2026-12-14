@@ -63,13 +63,17 @@ fn run(row: &Value) -> Value {
                 None => (None, None, vec!["unknown transformation".into()], false),
             },
             Some("operator")
-                if name.eq_ignore_ascii_case(b"@rx") || name.eq_ignore_ascii_case(b"@rxGlobal") =>
+                if name.eq_ignore_ascii_case(b"rx")
+                    || name.eq_ignore_ascii_case(b"rxGlobal")
+                    || name.eq_ignore_ascii_case(b"@rx")
+                    || name.eq_ignore_ascii_case(b"@rxGlobal") =>
             {
                 match CompiledRegex::compile(param, Default::default()) {
                     Ok(regex) => match regex.captures(
                         &bytes,
                         MatchOptions {
-                            global: name.eq_ignore_ascii_case(b"@rxGlobal"),
+                            global: name.eq_ignore_ascii_case(b"rxGlobal")
+                                || name.eq_ignore_ascii_case(b"@rxGlobal"),
                             ..Default::default()
                         },
                     ) {
@@ -370,10 +374,26 @@ mod tests {
             "input":{"bytes":[97,120,97]},"capture":1,"invoke":true}));
         let global = run(&json!({"mode":"operator","name":"@rxGlobal","param":"a",
             "input":{"bytes":[97,120,97]},"capture":1,"invoke":true}));
+        let bare_rx = run(&json!({"mode":"operator","name":"rx","param":"a",
+            "input":{"bytes":[97,120,97]},"capture":1,"invoke":true}));
+        let bare_global = run(&json!({"mode":"operator","name":"rxGlobal","param":"a",
+            "input":{"bytes":[97,120,97]},"capture":1,"invoke":true}));
+        let bare_rx = run(&json!({"mode":"operator","name":"rx","param":"a",
+            "input":{"bytes":[97,120,97]},"capture":1,"invoke":true}));
+        let bare_global = run(&json!({"mode":"operator","name":"rxGlobal","param":"a",
+            "input":{"bytes":[97,120,97]},"capture":1,"invoke":true}));
         assert_eq!(rx["ret"], true);
         assert_eq!(global["ret"], true);
         assert_eq!(rx["output"], json!([97]));
         assert_eq!(global["output"], json!([97]));
+        assert_eq!(bare_rx["ret"], true);
+        assert_eq!(bare_global["ret"], true);
+        assert_eq!(bare_rx["output"], json!([97]));
+        assert_eq!(bare_global["output"], json!([97]));
+        assert_eq!(bare_rx["ret"], true);
+        assert_eq!(bare_global["ret"], true);
+        assert_eq!(bare_rx["output"], json!([97]));
+        assert_eq!(bare_global["output"], json!([97]));
     }
 
     #[test]
