@@ -96,7 +96,10 @@ def main():
                 else:
                     status, _, observation = line.partition("\t")
                     item = {"source": source_id, "source_file_sha256": hashlib.sha256(raw).hexdigest(), "source_record_utf8_hex": raw_record.hex(), "disposition": "phase1_only_incomplete" if status == "observed" else "rust_rejected",
-                            "observation": observation, "expected": case.get("expected"), "assertions": "not_evaluated"}
+                            "observation": observation, "expected": case.get("expected"), "assertions": "not_evaluated",
+                            "fixture_rule_strings_utf8_hex": [hx(rule) for rule in case["rules"]],
+                            "phase1_request": {"method": case["request"]["method"], "uri": case["request"]["uri"], "headers": case["request"]["headers"]},
+                            "source_to_engine_rule_conversion": "fixture JSON rule string array decoded, then newline joined by adapter; not literal source bytes"}
                     totals["replayed"] += 1
             totals["cases"] += 1
             print(json.dumps(item, sort_keys=True, ensure_ascii=False))
