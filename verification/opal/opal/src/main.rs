@@ -214,6 +214,41 @@ fn audit_observation(tx: &Value) -> Value {
     }
 }
 
+// Prove only the small configuration-only subset where audit is necessarily
+// disabled. Any syntax outside this allowlist deliberately declines inference.
+fn audit_provably_disabled(rules: Option<&str>) -> bool {
+    let Some(rules) = rules else { return false };
+    rules.lines().all(|line| {
+        let line = line.trim();
+        if line.is_empty() || line.starts_with('#') {
+            return true;
+        }
+        let mut words = line.split_ascii_whitespace();
+        let Some(directive) = words.next() else {
+            return true;
+        };
+        let Some(value) = words.next() else {
+            return false;
+        };
+        if words.next().is_some() {
+            return false;
+        }
+        if directive.eq_ignore_ascii_case("SecAuditEngine") {
+            value.eq_ignore_ascii_case("Off")
+        } else if directive.eq_ignore_ascii_case("SecRuleEngine") {
+            ["On", "Off", "DetectionOnly"]
+                .iter()
+                .any(|v| value.eq_ignore_ascii_case(v))
+        } else if directive.eq_ignore_ascii_case("SecRequestBodyAccess")
+            || directive.eq_ignore_ascii_case("SecResponseBodyAccess")
+        {
+            ["On", "Off"].iter().any(|v| value.eq_ignore_ascii_case(v))
+        } else {
+            false
+        }
+    })
+}
+
 fn parse_audit_json(raw: &str) -> Result<Value, serde_json::Error> {
     // ModSecurity's public rendering can be multipart-only or append JSON to
     // the native A--Z format. Normalize the portable sections when present.
@@ -379,8 +414,32 @@ fn normalize_rule_log(value: &Value) -> Value {
     }
 }
 
-fn normalize_for(v: &Value, reference: bool) -> Value {
+fn normalize_for(v: &Value, reference: bool, audit_disabled: bool) -> Value {
     let mut normalized = normalize(v);
+    if audit_disabled && let Some(txs) = normalized["transactions"].as_array_mut() {
+        for (index, tx) in txs.iter_mut().enumerate() {
+            let source = v
+                .get("transactions")
+                .and_then(Value::as_array)
+                .and_then(|xs| xs.get(index));
+            let raw_present =
+                source.is_some_and(|x| x.get("audit_raw").is_some_and(|r| !r.is_null()));
+            let logs_valid =
+                source.is_some_and(|x| x.get("audit_logs").is_some_and(Value::is_array));
+            if reference
+                && raw_present
+                && logs_valid
+                && tx["audit_observation"]["status"] == "valid"
+            {
+                tx["audit_observation"]["status"] = json!("diagnostic_disabled");
+            } else if !reference
+                && !raw_present
+                && source.is_some_and(|x| x["audit_error"] == "audit unavailable")
+            {
+                tx["audit_observation"] = json!({"status":"disabled"});
+            }
+        }
+    }
     if v["accepted"] == false
         && let Some(cause) = rejection_cause(v, reference)
     {
@@ -770,8 +829,9 @@ fn process(line: &str, actual: &mut Worker, reference: &mut Worker) -> Value {
     {
         return json!({"id":parsed.get("id"),"status":"execution_error","error":format!("incomplete adapter outcome: {side}"),"actual":a,"reference":r,"input":parsed});
     }
-    let na = normalize_for(&a, false);
-    let nr = normalize_for(&r, true);
+    let disabled = audit_provably_disabled(parsed.get("rules").and_then(Value::as_str));
+    let na = normalize_for(&a, false, disabled);
+    let nr = normalize_for(&r, true, disabled);
     let paths = category(&na, &nr);
     let fingerprint = discrepancy_fingerprint(&parsed, &paths, &na, &nr);
     // Preserve diagnostics in raw outcomes; compare only the conservative
@@ -861,8 +921,9 @@ fn same_discrepancy(
 ) -> bool {
     match (actual.request(input), reference.request(input)) {
         (Ok(a), Ok(r)) => {
-            let na = normalize_for(&a, false);
-            let nr = normalize_for(&r, true);
+            let disabled = audit_provably_disabled(input.get("rules").and_then(Value::as_str));
+            let na = normalize_for(&a, false, disabled);
+            let nr = normalize_for(&r, true, disabled);
             let paths = category(&na, &nr);
             !paths.is_empty()
                 && !rejection_is_inconclusive(&a, &r)
@@ -1022,6 +1083,50 @@ mod tests {
     }
 
     #[test]
+    fn audit_disabled_proof_is_strict_and_case_insensitive() {
+        for rules in [
+            "",
+            " # comment\n",
+            "SecAuditEngine Off",
+            "secruleengine DetectionOnly\nSecAuditEngine off\nSecRequestBodyAccess On\nSecResponseBodyAccess OFF",
+        ] {
+            assert!(audit_provably_disabled(Some(rules)), "{rules:?}");
+        }
+        for rules in [
+            "SecAuditEngine RelevantOnly",
+            "SecAuditEngine On",
+            "SecRuleEngine On\nSecRule X @rx y id:1",
+            "Include rules.conf",
+            "SecAuditEngine Off # trailing",
+            "SecAuditEngine\tOff\n\0",
+        ] {
+            assert!(!audit_provably_disabled(Some(rules)), "{rules:?}");
+        }
+        assert!(!audit_provably_disabled(None));
+    }
+
+    #[test]
+    fn diagnostic_dump_is_not_erased_and_disabled_candidate_is_explicit() {
+        let record = r#"{"transaction":{"request":{"method":"GET","uri":"/"},"response":{}}}"#;
+        let reference =
+            json!({"accepted":true,"transactions":[{"audit_raw":record,"audit_logs":[]}]});
+        let candidate =
+            json!({"accepted":true,"transactions":[{"audit_error":"audit unavailable"}]});
+        let normalized_reference = normalize_for(&reference, true, true);
+        let normalized_candidate = normalize_for(&candidate, false, true);
+        assert_eq!(reference["transactions"][0]["audit_raw"], record);
+        assert_eq!(
+            normalized_reference["transactions"][0]["audit_observation"]["status"],
+            "diagnostic_disabled"
+        );
+        assert_eq!(
+            normalized_candidate["transactions"][0]["audit_observation"]["status"],
+            "disabled"
+        );
+        assert!(!category(&normalized_reference, &normalized_candidate).is_empty());
+    }
+
+    #[test]
     fn rejection_wording_is_not_a_semantic_difference() {
         let a = normalize(
             &json!({"accepted":false,"load_result":-1,"rejection_reason":"line 1: unexpected token"}),
@@ -1049,7 +1154,10 @@ mod tests {
             &json!({"accepted":false,"rejection_reason":"Invalid input: NotADirective"})
         ));
         assert!(rejection_is_inconclusive(&ambiguous, &ambiguous));
-        assert_eq!(normalize_for(&ambiguous, true).get("rejection_cause"), None);
+        assert_eq!(
+            normalize_for(&ambiguous, true, false).get("rejection_cause"),
+            None
+        );
         assert!(rejection_is_inconclusive(
             &json!({"accepted":false,"rejection_reason":"Compile: Directive"}),
             &json!({"accepted":false,"rejection_reason":"Syntax error near token"})
@@ -1065,8 +1173,8 @@ mod tests {
         let candidate =
             json!({"accepted":false,"rejection_reason":"Compile: Directive (bytes 1..2)"});
         let reference = json!({"accepted":false,"rejection_reason":"Invalid input: Mystery"});
-        let ca = normalize_for(&candidate, false);
-        let rb = normalize_for(&reference, true);
+        let ca = normalize_for(&candidate, false, false);
+        let rb = normalize_for(&reference, true, false);
         assert_eq!(ca.get("rejection_cause"), None);
         assert_eq!(rb.get("rejection_cause"), None);
         assert!(rejection_is_inconclusive(&candidate, &reference));
@@ -1074,15 +1182,18 @@ mod tests {
         let syntax = json!({"accepted":false,"rejection_reason":"Syntax error near token"});
         let candidate_syntax =
             json!({"accepted":false,"rejection_reason":"Compile: Syntax (bytes 1..2)"});
-        assert_eq!(normalize_for(&syntax, true)["rejection_cause"], "syntax");
         assert_eq!(
-            normalize_for(&candidate_syntax, false)["rejection_cause"],
+            normalize_for(&syntax, true, false)["rejection_cause"],
+            "syntax"
+        );
+        assert_eq!(
+            normalize_for(&candidate_syntax, false, false)["rejection_cause"],
             "syntax"
         );
         assert!(
             category(
-                &normalize_for(&syntax, true),
-                &normalize_for(&candidate_syntax, false)
+                &normalize_for(&syntax, true, false),
+                &normalize_for(&candidate_syntax, false, false)
             )
             .is_empty()
         );
@@ -1104,17 +1215,17 @@ mod tests {
         let config = json!({"accepted":false,"rejection_reason":"Compile: Config invalid"});
         let compiled = json!({"accepted":false,"rejection_reason":"Compile: Error backend"});
         assert_eq!(
-            normalize_for(&config, false)["rejection_cause"],
+            normalize_for(&config, false, false)["rejection_cause"],
             "configuration"
         );
         assert_eq!(
-            normalize_for(&compiled, false)["rejection_cause"],
+            normalize_for(&compiled, false, false)["rejection_cause"],
             "compilation"
         );
         assert_eq!(
             category(
-                &normalize_for(&compiled, false),
-                &normalize_for(&config, false)
+                &normalize_for(&compiled, false, false),
+                &normalize_for(&config, false, false)
             ),
             ["/rejection_cause"]
         );
@@ -1129,7 +1240,13 @@ mod tests {
         let cfg_a = json!({"accepted":false,"rejection_reason":"Compile: Config A"});
         let cfg_b = json!({"accepted":false,"rejection_reason":"Configuration error: B"});
         assert!(!rejection_is_inconclusive(&cfg_a, &cfg_b));
-        assert!(category(&normalize_for(&cfg_a, false), &normalize_for(&cfg_b, true)).is_empty());
+        assert!(
+            category(
+                &normalize_for(&cfg_a, false, false),
+                &normalize_for(&cfg_b, true, false)
+            )
+            .is_empty()
+        );
     }
 
     #[test]
