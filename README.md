@@ -30,7 +30,11 @@ scope and PCRE2 dependency boundaries.
 `RuleSet::transaction(Request::with_uri(method.as_bytes(), b"/example"))`
 borrows request bytes for the transaction lifetime. Calling
 `process_request_headers` evaluates the rules and returns `Result<Outcome, RuntimeError>`; successful outcomes are `Continue` or `Deny { status, rule_id }`. PCRE2 execution errors are propagated. The example exercises
-GET, POST, GET with one compiled ruleset and independent transactions.
+GET, POST, GET with one compiled ruleset and independent transactions. Phase-one
+rules retain their ordered `tag` metadata. A matching rule can use
+`ctl:ruleRemoveByTag=TAG` to skip later rules with that exact tag in the current
+transaction; it does not mutate the shared ruleset. Other ctl controls are
+rejected explicitly.
 
 ## Bootstrap design and parser-generator evaluation
 
@@ -92,8 +96,8 @@ HTTP 报文、不推断协议或状态码，也不校验状态码或请求头语
 已分离的字段。`Transaction` 可安全地发送到作用域线程，并可携带非 `'static`
 借用，前提是被借用数据在事务使用期间持续有效。
 
-No URI/header/body variables, chains, transformations, general operators,
-actions, persistence, audit logging, or later phases are implemented. The
+No chains, transformations, persistence, audit logging, or later phases are implemented.
+Only `ctl:ruleRemoveByTag=TAG` is supported among ctl controls. The
 parser handles this narrow subset and reports unsupported syntax with a line
 number. No ModSecurity compatibility claim beyond the tested subset is made.
 
@@ -107,7 +111,7 @@ number. No ModSecurity compatibility claim beyond the tested subset is made.
 `cargo run -p modsec --example three_transactions`。`Engine::load` 生成不可变、
 可共享的 `RuleSet`。每个 `RuleSet::transaction(Request::with_uri(method.as_bytes(),
 b"/example"))` 在事务生命周期内借用请求字节；`process_request_headers` 返回 `Continue` 或
-`Deny { status, rule_id }`；方法返回 `Result<Outcome, RuntimeError>`，PCRE2 执行错误会向调用方传播。示例使用同一规则集依次处理 GET、POST、GET，验证事务相互独立。
+`Deny { status, rule_id }`；方法返回 `Result<Outcome, RuntimeError>`，PCRE2 执行错误会向调用方传播。示例使用同一规则集依次处理 GET、POST、GET，验证事务相互独立。第一阶段规则保留其有序 `tag` 元数据；匹配规则可通过 `ctl:ruleRemoveByTag=TAG` 在当前事务中跳过之后带有完全相同标签的规则，不会修改共享规则集。其他 ctl 控制会明确报错。
 
 ### 引导版本设计与生成器评估
 
@@ -138,8 +142,7 @@ Apache-2.0、MIT、Unicode-3.0，拒绝重复版本及通配符依赖，并仅�
 
 ### 当前限制
 
-尚未实现 URI/请求头/请求体变量、规则链、转换、通用操作符、其他动作、持久化、
-审计日志或后续阶段。解析器仅覆盖上述子集，遇到不支持语法会报告行号。除已测试
+尚未实现规则链、转换、持久化、审计日志或后续阶段。ctl 控制目前仅支持 `ctl:ruleRemoveByTag=TAG`。解析器仅覆盖上述子集，遇到不支持语法会报告行号。除已测试
 子集外，不声称兼容 ModSecurity。
 
 `Engine::load_file` 会在原位置展开本地 `Include`，路径相对于包含指令的文件。
