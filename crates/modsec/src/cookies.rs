@@ -8,6 +8,11 @@
 //! let headers = [Header { name: b"Cookie", value: b"a=1; b=two" }];
 //! let cookies = CookieHeaders::new(&headers);
 //! assert_eq!(cookies.find(b"b").next(), Some(Cookie { name: b"b", value: b"two" }));
+//! // The lookup key only needs to live while its iterator is used.
+//! {
+//!     let local_name = String::from("a");
+//!     assert_eq!(cookies.find(local_name.as_bytes()).next().unwrap().value, b"1");
+//! }
 //! ```
 
 use crate::Header;
@@ -43,7 +48,7 @@ impl<'a> CookieHeaders<'a> {
     }
 
     /// Iterate valid pairs whose names exactly match `name` (case-sensitive).
-    pub fn find(&self, name: &'a [u8]) -> impl Iterator<Item = Cookie<'a>> + 'a {
+    pub fn find<'b>(&'b self, name: &'b [u8]) -> impl Iterator<Item = Cookie<'a>> + 'b {
         self.iter().filter(move |cookie| cookie.name == name)
     }
 }
