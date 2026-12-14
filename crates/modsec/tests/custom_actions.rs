@@ -46,6 +46,18 @@ fn custom_action_observes_short_circuit_and_chained_match() {
     let mut tx = chained.transaction(Request::new("POST"));
     tx.process_request_headers().unwrap();
     assert!(tx.labels().is_empty());
+    assert_eq!(calls.load(Ordering::SeqCst), 0);
+
+    let fully_matched = Engine
+        .load_with_actions(
+            "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq POST\" \"id:8813,phase:1,chain,pass\"\nSecRule REQUEST_METHOD \"@streq POST\" \"t:none,mark\"\n",
+            &actions,
+        )
+        .unwrap();
+    let mut tx = fully_matched.transaction(Request::new("POST"));
+    tx.process_request_headers().unwrap();
+    assert_eq!(tx.labels(), &["matched"]);
+    assert_eq!(calls.load(Ordering::SeqCst), 1);
 }
 #[derive(Debug)]
 struct Fail;
