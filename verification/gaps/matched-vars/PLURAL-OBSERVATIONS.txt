@@ -1,0 +1,25 @@
+direct load=1 parser_errors=
+direct headers=1 values=1 intervention=1 status=451
+direct load=1 parser_errors=
+direct headers=1 values=1 intervention=0 status=0
+chain-one load=1 parser_errors=
+chain-one headers=1 values=1 intervention=1 status=452
+chain-one-miss load=1 parser_errors=
+chain-one-miss headers=1 values=1 intervention=0 status=0
+chain-distinct load=1 parser_errors=
+chain-distinct headers=1 values=2 intervention=1 status=452
+chain-repeat load=1 parser_errors=
+chain-repeat headers=1 values=2 intervention=1 status=452
+chain-missing load=1 parser_errors=
+chain-missing headers=1 values=0 intervention=0 status=0
+
+Official-source plain-scalar pair control (v3.0.17):
+Source pair selected verbatim from `/opt/modsecurity-3.0.17/test/test-cases/regression/variable-MATCHED_VARS.json`, case 1: `ARGS:keyI @contains value` and `ARGS:keyII @contains other_value` (request URI `/?keyI=value&keyII=other_value`). Each MATCHED_VARS candidate was tested in its own independently loaded, otherwise-identical chain, with the same two successful prefix predicates and a chain child `MATCHED_VARS @contains <candidate>`. Candidate 1 was `value`; candidate 2 was `other_value`.
+
+Command: `g++ -std=c++17 -O2 verification/gaps/matched-vars/plural-pair-probe.cpp -o /tmp/probe-pair $(pkg-config --cflags --libs modsecurity) && /tmp/probe-pair`
+Raw output:
+```
+candidate-keyI load=1 errors= intervention=1 status=453
+candidate-keyII load=1 errors= intervention=1 status=453
+```
+Both distinct plain scalar values independently trigger with the same prefix chain. This is direct positive native evidence that the plural target exposes both chain-link matches. It does not infer map keys, ordering, duplicate handling, or missing semantics. No CRS transaction was run.

@@ -271,6 +271,7 @@ pub(super) fn compile(
                             | "ARGS"
                             | "ARGS_GET"
                             | "ARGS_POST"
+                            | "MULTIPART_PART_HEADERS"
                             | "ARGS_NAMES"
                     );
                     let supported = if selector.is_some() {
@@ -558,14 +559,14 @@ pub(super) fn compile(
                     } else if action == "initcol" {
                         let value = argument.unwrap_or("");
                         if let Some(key) = value.strip_prefix("ip=") {
-                            if key.is_empty() || key.contains('%') {
+                            if key.is_empty() {
                                 return Err(LoadError::new(
                                     line,
                                     "initcol IP key must be a nonempty literal",
                                 ));
                             }
                             compiled.push(RuleAction::InitIp {
-                                key: key.to_owned(),
+                                key: key.as_bytes().to_vec(),
                             });
                         } else if let Some(key) = value.strip_prefix("global=") {
                             if key.is_empty() || key.contains('%') {
@@ -629,6 +630,17 @@ pub(super) fn compile(
                 line,
                 source_path,
             } => {
+                let raw_variable = variable.trim();
+                let variable_name = raw_variable.strip_prefix('&').unwrap_or(raw_variable);
+                if variable_name
+                    .split_once(':')
+                    .is_some_and(|(family, selector)| {
+                        family.eq_ignore_ascii_case("MULTIPART_PART_HEADERS")
+                            && selector.trim().is_empty()
+                    })
+                {
+                    return Err(LoadError::new(line, "empty multipart header selector"));
+                }
                 let parent = continuation.take();
                 let actionless = actions.trim().is_empty();
                 let parsed_actions = if actionless {
@@ -668,10 +680,7 @@ pub(super) fn compile(
                 let tx_count = variable
                     .strip_prefix("&TX:")
                     .or_else(|| variable.strip_prefix("&tx:"));
-                // Collection counts may be scoped to a key (for example
-                // `&REQUEST_HEADERS:Transfer-Encoding`). Keep the spelling
-                // intact for the normal variable resolver, which owns key
-                // matching and duplicate semantics.
+                // Preserve keyed selectors for the shared resolver, including multipart headers.
                 let request_count = variable.strip_prefix('&').filter(|selector| {
                     let family = selector.split(':').next().unwrap_or("");
                     [
@@ -681,7 +690,9 @@ pub(super) fn compile(
                         "REQUEST_HEADERS",
                         "RESPONSE_HEADERS",
                         "REQUEST_COOKIES",
+                        "MULTIPART_PART_HEADERS",
                         "FILES",
+                        "FILES_NAMES",
                     ]
                     .iter()
                     .any(|supported| family.eq_ignore_ascii_case(supported))
@@ -886,10 +897,14 @@ pub(super) fn compile(
                             "none" => transformations.clear(),
                             t => transformations.push(match t {
                                 "lowercase" => crate::Transformation::Lowercase,
+                                "uppercase" => crate::Transformation::Uppercase,
                                 "utf8toUnicode" => crate::Transformation::Utf8ToUnicode,
                                 "trim" => crate::Transformation::Trim,
+                                "trimLeft" => crate::Transformation::TrimLeft,
+                                "trimRight" => crate::Transformation::TrimRight,
                                 "removeWhitespace" => crate::Transformation::RemoveWhitespace,
                                 "removeNulls" => crate::Transformation::RemoveNulls,
+                                "replaceNulls" => crate::Transformation::ReplaceNulls,
                                 "urlDecode" => crate::Transformation::UrlDecode,
                                 "urlDecodeUni" => crate::Transformation::UrlDecodeUni,
                                 "hexEncode" => crate::Transformation::HexEncode,
@@ -899,7 +914,9 @@ pub(super) fn compile(
                                 "escapeSeqDecode" => crate::Transformation::EscapeSeqDecode,
                                 "cssDecode" => crate::Transformation::CssDecode,
                                 "normalizePath" => crate::Transformation::NormalizePath,
+                                "normalisePath" => crate::Transformation::NormalizePath,
                                 "normalizePathWin" => crate::Transformation::NormalizePathWin,
+                                "normalisePathWin" => crate::Transformation::NormalizePathWin,
                                 "base64Decode" => crate::Transformation::Base64Decode,
                                 "length" => crate::Transformation::Length,
                                 "compressWhitespace" => crate::Transformation::CompressWhitespace,
@@ -999,21 +1016,33 @@ pub(super) fn compile(
                     } else if action == "capture" {
                         compiled_actions.push(RuleAction::Capture);
                     } else if action == "initcol" {
-                        let Some(key) = value.unwrap_or("").strip_prefix("ip=") else {
+                        let value = value.unwrap_or("");
+                        if let Some(key) = value.strip_prefix("ip=") {
+                            if key.is_empty() {
+                                return Err(LoadError::new(
+                                    line,
+                                    "initcol IP key must be a nonempty value",
+                                ));
+                            }
+                            compiled_actions.push(RuleAction::InitIp {
+                                key: key.as_bytes().to_vec(),
+                            });
+                        } else if let Some(key) = value.strip_prefix("global=") {
+                            if key.is_empty() || key.contains('%') {
+                                return Err(LoadError::new(
+                                    line,
+                                    "initcol GLOBAL key must be a nonempty literal",
+                                ));
+                            }
+                            compiled_actions.push(RuleAction::InitGlobal {
+                                key: key.to_owned(),
+                            });
+                        } else {
                             return Err(LoadError::new(
                                 line,
-                                "only literal initcol:ip=... is supported",
-                            ));
-                        };
-                        if key.is_empty() || key.contains('%') {
-                            return Err(LoadError::new(
-                                line,
-                                "initcol IP key must be a nonempty literal",
+                                "only initcol:ip=... and literal initcol:global=... are supported",
                             ));
                         }
-                        compiled_actions.push(RuleAction::InitIp {
-                            key: key.to_owned(),
-                        });
                     } else {
                         return Err(LoadError::new(
                             line,
@@ -1098,6 +1127,9 @@ pub(super) fn compile(
                     return Err(LoadError::new(line, "status must be between 100 and 599"));
                 }
                 let condition = if let Some(family) = request_count {
+                    if family.is_empty() {
+                        return Err(LoadError::new(line, "empty request collection selector"));
+                    }
                     let MethodOperator::Numeric(numeric) = operator else {
                         return Err(LoadError::new(
                             line,
@@ -1229,11 +1261,13 @@ pub(super) fn compile(
                             || matches!(
                                 family.as_str(),
                                 "MATCHED_VAR"
+                                    | "MATCHED_VARS"
                                     | "REQUEST_METHOD"
                                     | "REQUEST_PROTOCOL"
                                     | "REQUEST_LINE"
                                     | "REQBODY_PROCESSOR"
                                     | "REQBODY_ERROR"
+                                    | "REQBODY_ERROR_MSG"
                                     | "RESPONSE_STATUS"
                                     | "RESPONSE_BODY"
                                     | "RESPONSE_HEADERS"
@@ -1270,6 +1304,7 @@ pub(super) fn compile(
                                     | "ARGS_GET_COUNT"
                                     | "ARGS_POST_COUNT"
                                     | "ARGS_COMBINED_SIZE"
+                                    | "MULTIPART_PART_HEADERS"
                                     | "XML"
                             ) && target.selector.is_none()
                             || (selector.contains(':')
@@ -1279,8 +1314,10 @@ pub(super) fn compile(
                                         | "RESPONSE_HEADERS"
                                         | "REQUEST_COOKIES"
                                         | "ARGS"
+                                        | "ARGS_NAMES"
                                         | "ARGS_GET"
                                         | "ARGS_POST"
+                                        | "MULTIPART_PART_HEADERS"
                                         | "FILES"
                                         | "XML"
                                 ));

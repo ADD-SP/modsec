@@ -80,8 +80,8 @@ transform list at its position.
   once per phase and configuration context`.
 - Regression: Rust lowering tests exercise omitted and repeated phase; the
   public-engine regression checks inherited block behavior and chosen status.
-  Run `cargo test -p modsec --locked` once the unrelated inherited T316 build
-  failure is resolved.
+  On the integrated head, rerun the unfiltered locked workspace suite and required
+  warning-denied build, Clippy, and nightly formatting checks before merge.
 
 ## 中文
 
@@ -96,7 +96,27 @@ transform list at its position.
 
 `inherit` 将规则级中断、日志和转换覆盖应用于默认策略；它不会编译任意规则动作。
 转换按源顺序处理；`t:none` 在其所在位置清除已累积转换。重复的 `phase`
-动作由最后一个有效 phase 选择。省略默认动作 phase 时使用 phase 1。原生
-v3.0.17 对省略 phase 和同一声明中的重复 phase 均加载成功；无效 phase
-仍会报错，且多个独立声明不能重复占用同一 phase。对应合成规则对照与回归
-记录见上文 DEFAULTS-002；完整引擎回归因无关 T316 编译失败暂待运行。
+actions select the final valid phase. An omitted default-action phase selects
+phase 1. Native v3.0.17 accepts both forms; invalid phases and duplicate
+independent declarations for one phase are rejected. See DEFAULTS-002 above for
+the bounded synthetic evidence. Integrated tests and gates are recorded on the
+current PR head; no T316 blocker is claimed.
+
+## Additional ordinary transformations
+
+The byte transformation API and ordinary `SecRule` action compiler support
+`t:uppercase`, `t:trimLeft`, `t:trimRight`, and `t:replaceNulls`. `uppercase`
+changes ASCII lowercase bytes only. The directional trims remove ASCII whitespace
+(space, tab, LF, VT, FF, CR) from the selected edge. `replaceNulls` replaces
+NUL bytes with ASCII spaces; `removeNulls` remains a distinct deletion operation.
+These transformations run in declared order, and later `t:none` still resets
+earlier entries. This scope does not claim Unicode case mapping or broader
+ModSecurity compatibility beyond exercised inputs.
+
+中文：字节转换 API 和普通 `SecRule` 动作编译器支持
+`t:uppercase`、`t:trimLeft`、`t:trimRight` 与 `t:replaceNulls`。
+`uppercase` 仅转换 ASCII 小写字节；单侧 trim 从指定边缘移除 ASCII 空白
+（空格、制表符、换行、垂直制表、换页、回车）。`replaceNulls` 将 NUL
+字节替换为空格；`removeNulls` 仍是删除操作。转换按声明顺序执行，后续
+`t:none` 仍会重置前序转换。本范围不声称支持 Unicode 大小写映射或超出已测
+输入的完整 ModSecurity 兼容性。

@@ -53,7 +53,7 @@ impl RequestVariables {
     /// Resolve a scalar or collection selector. `None` means unsupported or
     /// absent input; `Some(&[])` means a supported, present empty collection.
     pub fn resolve<'a>(request: &'a Request<'_>, selector: &[u8]) -> Option<Vec<Value<'a>>> {
-        Self::resolve_with_processor(request, selector, "", false)
+        Self::resolve_with_processor(request, selector, "", false, None)
     }
 
     pub(crate) fn resolve_with_processor<'a>(
@@ -61,6 +61,7 @@ impl RequestVariables {
         selector: &[u8],
         processor: &'a str,
         request_body_error: bool,
+        request_body_error_message: Option<&'a str>,
     ) -> Option<Vec<Value<'a>>> {
         // ModSecurity dictionary variables accept a key after `:`. Keep the
         // key bytes untouched: only the variable family is case-insensitive.
@@ -75,6 +76,19 @@ impl RequestVariables {
             if family.eq_ignore_ascii_case(b"ARGS") {
                 return Some(Self::argument(request, key));
             }
+            if family.eq_ignore_ascii_case(b"ARGS_NAMES") {
+                return Some(
+                    argument_slices(request.argument_view())
+                        .into_iter()
+                        .flat_map(|args| args.iter())
+                        .filter(|argument| argument.name.eq_ignore_ascii_case(key))
+                        .map(|argument| Value {
+                            key: None,
+                            bytes: Cow::Borrowed(argument.name),
+                        })
+                        .collect(),
+                );
+            }
             if family.eq_ignore_ascii_case(b"ARGS_GET") {
                 return Some(Self::source_argument(request, key, true));
             }
@@ -83,6 +97,9 @@ impl RequestVariables {
             }
             if family.eq_ignore_ascii_case(b"REQUEST_COOKIES") {
                 return Some(cookie_values(request, Some(key)));
+            }
+            if family.eq_ignore_ascii_case(b"MULTIPART_PART_HEADERS") {
+                return Some(multipart_header_values(request, Some(key)));
             }
             if family.eq_ignore_ascii_case(b"FILES") {
                 return Some(file_values(request, Some(key)));
@@ -99,10 +116,14 @@ impl RequestVariables {
         };
         match name {
             b"REQBODY_ERROR" => one(if request_body_error { b"1" } else { b"0" }),
+            b"REQBODY_ERROR_MSG" => request_body_error_message
+                .map(|message| one(message.as_bytes()))
+                .unwrap_or_else(|| one(b"")),
             b"REQBODY_PROCESSOR" => Some(vec![Value {
                 key: None,
                 bytes: Cow::Borrowed(processor.as_bytes()),
             }]),
+            b"MULTIPART_PART_HEADERS" => Some(multipart_header_values(request, None)),
             b"REQUEST_METHOD" => one(request.method()),
             // v3.0.17 emits HTTP/ followed by the numeric version from processURI.
             // The host-facing protocol field is a version token, not that formatted value.
@@ -323,6 +344,56 @@ impl RequestVariables {
             })
             .collect()
     }
+}
+
+fn multipart_header_values<'a>(request: &'a Request<'_>, wanted: Option<&[u8]>) -> Vec<Value<'a>> {
+    let mut values = Vec::new();
+    let Some(headers) = request.multipart_part_headers() else {
+        return values;
+    };
+    let arguments = request.multipart_arguments();
+    let mut seen_names: Vec<&[u8]> = Vec::new();
+    for (index, raw) in headers.iter().enumerate() {
+        if let Some(key) = wanted {
+            let Some(argument) = arguments.and_then(|args| args.get(index)) else {
+                continue;
+            };
+            if !argument.name.as_bytes().eq_ignore_ascii_case(key) {
+                continue;
+            }
+        }
+        let Some(raw) = raw else { continue };
+        for line in raw.split(|byte| *byte == b'\n') {
+            let line = line.strip_suffix(b"\r").unwrap_or(line);
+            let Some(colon) = line.iter().position(|byte| *byte == b':') else {
+                continue;
+            };
+            let name = &line[..colon];
+            // Content-Disposition identifies the form argument; it is not an
+            // exposed part-header value in ModSecurity's keyed collection.
+            if wanted.is_some() && name.eq_ignore_ascii_case(b"Content-Disposition") {
+                continue;
+            }
+            if wanted.is_some()
+                && seen_names
+                    .iter()
+                    .any(|seen| seen.eq_ignore_ascii_case(name))
+            {
+                continue;
+            }
+            let value = line[colon + 1..]
+                .strip_prefix(b" ")
+                .unwrap_or(&line[colon + 1..]);
+            values.push(Value {
+                key: Some(name),
+                bytes: Cow::Borrowed(value),
+            });
+            if wanted.is_some() {
+                seen_names.push(name);
+            }
+        }
+    }
+    values
 }
 
 fn file_values<'a>(request: &'a Request<'_>, wanted: Option<&[u8]>) -> Vec<Value<'a>> {
