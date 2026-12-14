@@ -62,8 +62,15 @@ int main() {
                 actions = std::make_unique<modsecurity::Actions>();
                 actions->push_back(new modsecurity::actions::Capture("capture"));
             }
-            std::unique_ptr<modsecurity::operators::Operator> op(
-                modsecurity::operators::Operator::instantiate(name, arg));
+            std::unique_ptr<modsecurity::operators::Operator> op;
+            try {
+                op.reset(modsecurity::operators::Operator::instantiate(name, arg));
+            } catch (const std::exception&) {
+                // Unknown native operator names (including rule-language
+                // spellings such as @rx) are input errors, not runner failures.
+                std::cout << "ERROR\tunknown operator\n";
+                continue;
+            }
             if (!op) { std::cout << "ERROR\tunknown operator\n"; continue; }
             std::string error;
             op->init("", &error);
