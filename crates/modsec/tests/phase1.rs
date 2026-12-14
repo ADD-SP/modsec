@@ -45,7 +45,7 @@ fn malformed_rule_reports_line() {
 
 #[test]
 fn parser_handles_comments_blank_lines_and_missing_final_newline() {
-    let rules = Engine
+    let _rules = Engine
         .load("# supported comment\n\nSecRuleEngine On # comment\n")
         .unwrap();
 
