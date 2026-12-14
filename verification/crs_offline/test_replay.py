@@ -1,0 +1,69 @@
+"""Offline smoke replay against the supplied authentic CRS fixture tree."""
+import os
+import unittest
+from unittest.mock import patch
+from types import SimpleNamespace
+from pathlib import Path
+
+from replay import replay
+from adapter import evaluate_log_ids, parse_fixture
+
+
+class NativeReplayTests(unittest.TestCase):
+    def test_sequence_uses_one_framed_invocation_and_keeps_stage_judgements_distinct(self):
+        import tempfile, struct
+        fixture_text = b'''rule_id: 1\ntests:\n- test_id: seq\n  stages:\n  - input: {method: GET, uri: /one, version: '1.1'}\n    output: {log: {no_expect_id: 8}}\n  - input: {method: POST, uri: /two, version: '1.1'}\n    output: {log: {expect_id: 8}}\n'''
+        native = b"log_callback\tregistered\nload\t1\nrule\t8\tphase=1\nstage\t1\tresult=0\nrequest\t0\tintervention=1\tstatus=403\nrule\t8\tphase=2\nstage\t2\tresult=0\n"
+        with tempfile.TemporaryDirectory() as directory:
+            fixture = Path(directory) / "fixture.yaml"
+            fixture.write_bytes(fixture_text)
+            with patch("replay.subprocess.run", return_value=SimpleNamespace(stdout=native, stderr=b"", returncode=0)) as run:
+                result = replay(fixture, Path("rules"), Path("runner"), "seq")
+        wire = run.call_args.kwargs["input"]
+        self.assertEqual(wire[:4], b"MRS1")
+        self.assertEqual(struct.unpack(">I", wire[4:8])[0], 2)
+        self.assertEqual([s["stage"] for s in result["stage_observations"]], [1, 2])
+        self.assertEqual([s["observed_log_ids"] for s in result["stage_observations"]], [[8], [8]])
+        self.assertEqual([s["log_assertion_failures"] for s in result["stage_observations"]], [["no_expect_id 8: present"], []])
+
+    def test_sequence_failure_is_reported_not_discarded(self):
+        import tempfile
+        fixture_text = b"tests:\n- test_id: seq\n  stages:\n  - input: {method: GET, uri: /, version: '1.1'}\n  - input: {method: GET, uri: /, version: '1.1'}\n"
+        with tempfile.TemporaryDirectory() as directory:
+            fixture = Path(directory) / "fixture.yaml"; fixture.write_bytes(fixture_text)
+            with patch("replay.subprocess.run", return_value=SimpleNamespace(stdout=b"log_callback\tregistered\nstage\t1\tresult=0\n", stderr=b"invalid_sequence_frame\n", returncode=2)):
+                result = replay(fixture, Path("rules"), Path("runner"), "seq")
+        self.assertEqual(result["native_returncode"], 2)
+        self.assertIn("invalid_sequence_frame", result["native_failure"])
+        self.assertIsNone(result["stage_observations"][1]["observed_log_ids"])
+    def test_transaction_records_survive_missing_callback_and_keep_order_duplicates(self):
+        import tempfile
+        from pathlib import Path
+        fixture_text = b'''rule_id: 1\ntests:\n- test_id: x\n  stages:\n  - input: {method: GET, uri: /, version: '1.1'}\n    output: {log: {expect_ids: [7, 7]}}\n'''
+        native = b"log_callback\tregistered\nload\t1\nrule\t7\tphase=1\nrule\t7\tphase=2\nrequest\t0\tintervention=1\tstatus=403\n"
+        with tempfile.TemporaryDirectory() as directory:
+            fixture = Path(directory) / "fixture.yaml"
+            fixture.write_bytes(fixture_text)
+            with patch("replay.subprocess.run", return_value=SimpleNamespace(stdout=native)):
+                result = replay(fixture, Path("rules"), Path("runner"), "x")
+        self.assertEqual(result["observed_log_ids"], [7, 7])
+        self.assertEqual([item["phase"] for item in result["observed_log_records"]], ["1", "2"])
+        self.assertEqual(result["callback_observation"], "registered")
+        self.assertEqual(result["log_assertion_failures"], [])
+
+    @unittest.skipUnless(Path("/opt/owasp-crs-4.31.0/tests/regression/tests/REQUEST-944-APPLICATION-ATTACK-JAVA/944140.yaml").is_file() and Path(os.environ.get("CRS_REPLAY_RUNNER", "/tmp/nrunner")).is_file() and Path(os.environ.get("CRS_REPLAY_RULES", "/tmp/crs.conf")).is_file(), "pinned CRS replay inputs/runner unavailable")
+    def test_benign_stage_log_id_judgement_and_controls(self):
+        fixture = Path("/opt/owasp-crs-4.31.0/tests/regression/tests/REQUEST-944-APPLICATION-ATTACK-JAVA/944140.yaml")
+        rules = Path(os.environ.get("CRS_REPLAY_RULES", "/tmp/crs.conf"))
+        runner = Path(os.environ.get("CRS_REPLAY_RUNNER", "/tmp/nrunner"))
+        result = replay(fixture, rules, runner, "16")
+        self.assertEqual(result["expected_log_ids"], [])
+        self.assertEqual(result["unexpected_log_ids"], [944140])
+        self.assertEqual(result["observed_log_ids"], [])
+        self.assertEqual(result["log_assertion_failures"], [])
+        self.assertNotIn("headers", result["unsupported_input_fields"])
+        case = next(case for case in parse_fixture(fixture.read_bytes()) if str(case.test_id) == "16")
+        self.assertEqual(result["mapped_input"]["headers"], list(case.stages[0].input["headers"].items()))
+        # Discriminatory controls prove both assertion directions are active.
+        self.assertEqual(evaluate_log_ids({"log": {"expect_ids": [944140]}}, set()), ["expect_ids 944140: absent"])
+        self.assertEqual(evaluate_log_ids({"log": {"no_expect_ids": [944140]}}, {944140}), ["no_expect_ids 944140: present"])
