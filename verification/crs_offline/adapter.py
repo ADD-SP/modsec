@@ -101,8 +101,12 @@ def load_tree(root: Path) -> Iterator[Case]:
         yield from parse_fixture(path.read_bytes(), path.relative_to(root).as_posix())
 
 
-def evaluate_log_ids(predictions: Any, observed_ids: set[int]) -> list[str]:
-    """Evaluate FTW rule-ID predicates; return failures, not a synthesized pass."""
+def evaluate_log_ids(predictions: Any, observed_ids: set[int] | None) -> list[str]:
+    """Evaluate FTW rule-ID predicates against a stage's observed log.
+
+    ``None`` means no log observation was obtained; an empty set is an
+    observed log containing no rule identifiers. Do not conflate the two.
+    """
     if predictions is None:
         return []
     output = _mapping(predictions, "output")
@@ -124,6 +128,9 @@ def evaluate_log_ids(predictions: Any, observed_ids: set[int]) -> list[str]:
                 numeric_id = int(rule_id)
             except (TypeError, ValueError, OverflowError) as error:
                 raise FixtureError(f"output.log.{key}: invalid rule ID {rule_id!r}") from error
+            if observed_ids is None:
+                failures.append(f"{key} {rule_id}: missing observation")
+                continue
             present = numeric_id in observed_ids
             if present != should_exist:
                 failures.append(f"{key} {rule_id}: {'present' if present else 'absent'}")

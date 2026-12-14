@@ -22,6 +22,16 @@ class AdapterTests(unittest.TestCase):
         self.assertEqual(evaluate_log_ids(first.predictions, {42}), [])
         self.assertEqual(evaluate_log_ids(first.predictions, set()), [
             "expect_ids 42: absent"])
+        self.assertEqual(evaluate_log_ids(first.predictions, None), [
+            "expect_ids 42: missing observation", "no_expect_ids 43: missing observation"])
+
+    def test_log_expectation_shapes_and_observed_stage(self) -> None:
+        predicates = {"log": {"expect_id": "42", "no_expect_id": 43}}
+        self.assertEqual(evaluate_log_ids(predicates, {42}), [])
+        self.assertEqual(evaluate_log_ids(predicates, {43}), [
+            "expect_id 42: absent", "no_expect_id 43: present"])
+        self.assertEqual(evaluate_log_ids(predicates, set()), [
+            "expect_id 42: absent"])
 
     def test_rejects_malformed_shape_and_nontext_request_bytes(self) -> None:
         with self.assertRaisesRegex(FixtureError, "expected sequence"):
