@@ -26,6 +26,18 @@ impl RequestVariables {
     /// Resolve a scalar or collection selector. `None` means unsupported or
     /// absent input; `Some(&[])` means a supported, present empty collection.
     pub fn resolve<'a>(request: &'a Request<'_>, selector: &[u8]) -> Option<Vec<Value<'a>>> {
+        // ModSecurity dictionary variables accept a key after `:`. Keep the
+        // key bytes untouched: only the variable family is case-insensitive.
+        if let Some(colon) = selector.iter().position(|byte| *byte == b':') {
+            let (family, key) = (&selector[..colon], &selector[colon + 1..]);
+            if family.eq_ignore_ascii_case(b"REQUEST_HEADERS") {
+                return Some(Self::request_header(request, key));
+            }
+            if family.eq_ignore_ascii_case(b"ARGS") {
+                return Some(Self::argument(request, key));
+            }
+            return None;
+        }
         let upper: Vec<u8> = selector.iter().map(u8::to_ascii_uppercase).collect();
         let name = upper.as_slice();
         let one = |bytes| {
