@@ -27,6 +27,14 @@ impl fmt::Display for XmlError {
 }
 impl Error for XmlError {}
 
+/// XPath element string-value: concatenation of descendant text nodes in document order.
+fn element_string_value(node: Node<'_, '_>) -> String {
+    node.descendants()
+        .filter(Node::is_text)
+        .filter_map(|text| text.text())
+        .collect()
+}
+
 /// Parse and select against an XML document without resolving external data.
 pub fn select(source: &str, selector: &str) -> Result<Vec<XmlValue>, XmlError> {
     if source.contains("<!DOCTYPE") || source.contains("<!doctype") {
@@ -39,7 +47,7 @@ pub fn select(source: &str, selector: &str) -> Result<Vec<XmlValue>, XmlError> {
             .children()
             .filter(Node::is_element)
             .map(|node| XmlValue {
-                value: node.text().unwrap_or("").to_owned(),
+                value: element_string_value(node),
                 attribute: None,
             })
             .collect()),
@@ -82,6 +90,13 @@ mod tests {
             ["red", "gold"]
         );
     }
+    #[test]
+    fn element_value_includes_nested_descendant_text() {
+        let values = select("<root><fruit>red<b>gold</b> green</fruit></root>", "/*")
+            .unwrap();
+        assert_eq!(values[0].value, "redgold green");
+    }
+
     #[test]
     fn rejects_malformed_dtd_and_unknown_selector() {
         assert!(select("<root>", "/*").is_err());
