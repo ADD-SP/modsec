@@ -7,6 +7,7 @@
 #include <cstdlib>
 #include <cstring>
 #include <iostream>
+#include <fstream>
 #include <memory>
 #include <string>
 #include <vector>
@@ -49,7 +50,12 @@ std::string field(yajl_val object, const char *key, const char *fallback) {
 }
 }
 
-int main() {
+int main(int argc, char **argv) {
+    if (argc != 2) { std::cerr << "usage: reference-observer <trusted-config-file>\n"; return 2; }
+    std::ifstream config(argv[1], std::ios::binary);
+    if (!config) { std::cerr << "cannot read trusted config file\n"; return 2; }
+    const std::string trusted_rules((std::istreambuf_iterator<char>(config)), {});
+    if (trusted_rules.find('\0') != std::string::npos) { std::cerr << "trusted config contains NUL\n"; return 2; }
     std::string line;
     while (std::getline(std::cin, line)) {
         yajl_val root = nullptr;
@@ -59,18 +65,23 @@ int main() {
             if (!root || !YAJL_IS_OBJECT(root)) throw std::runtime_error(root ? "case must be an object" : error);
             const char *rules_path[] = {"rules", nullptr};
             yajl_val rules_node = yajl_tree_get(root, rules_path, yajl_t_any);
-            if (!rules_node) throw std::runtime_error("missing rules");
-            const std::string rules_text = bytes(rules_node);
+            if (rules_node && bytes(rules_node) != trusted_rules) {
+                std::cout << "{\"v\":1,\"id\":"; json_string(field(root, "id", ""));
+                std::cout << ",\"raw_line\":"; json_string(line);
+                std::cout << ",\"error\":\"unsupported_config: incoming rules differ from trusted CLI config\",\"transactions\":[]}\n";
+                yajl_tree_free(root); continue;
+            }
             modsecurity::ModSecurity engine;
             engine.setServerLogCb(log_callback);
             modsecurity::RulesSet rules;
-            const int load_result = rules.load(rules_text.c_str());
+            const int load_result = rules.load(trusted_rules.c_str());
             if (load_result < 0) throw std::runtime_error("reference rejected rules input");
             const char *transactions_path[] = {"transactions", nullptr};
             yajl_val txs = yajl_tree_get(root, transactions_path, yajl_t_array);
             if (txs == nullptr) throw std::runtime_error("transactions must be an array");
             std::cout << "{\"v\":1,\"id\":";
             json_string(field(root, "id", ""));
+            std::cout << ",\"raw_line\":"; json_string(line);
             std::cout << ",\"engine_version\":\"" << MODSECURITY_VERSION << "\",\"transactions\":[";
             for (size_t ti = 0; ti < YAJL_GET_ARRAY(txs)->len; ++ti) {
                 if (ti) std::cout << ',';
