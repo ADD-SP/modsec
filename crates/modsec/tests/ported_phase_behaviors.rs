@@ -56,6 +56,21 @@ fn request_body_policy_effects_are_exposed_after_the_body_phase() {
 }
 
 #[test]
+fn request_body_limit_reject_is_a_host_visible_403_in_intervening_mode() {
+    let rules = Engine
+        .load("SecRuleEngine On\nSecRequestBodyLimit 2\nSecRequestBodyLimitAction Reject\n")
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("POST").with_request_body(b"abc"));
+    assert_eq!(
+        tx.process_request_body().unwrap(),
+        Outcome::RequestBodyRejected { status: 403 }
+    );
+    let decision = tx.request_body_decision().unwrap();
+    assert!(decision.inbound_data_error());
+    assert!(decision.rejected());
+}
+
+#[test]
 fn unsupported_phase_is_rejected() {
     assert!(
         Engine

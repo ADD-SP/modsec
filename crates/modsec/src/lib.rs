@@ -154,6 +154,8 @@ pub enum Outcome {
     Continue,
     /// A matching `deny` rule stopped processing with this status and rule ID.
     Deny { status: u16, rule_id: u32 },
+    /// The configured request-body limit rejected the request before phase-two rules.
+    RequestBodyRejected { status: u16 },
 }
 
 /// Rule engine behavior selected by SecRuleEngine.
@@ -791,7 +793,11 @@ impl<'s, 'r> Transaction<'s, 'r> {
             .request_body_policy
             .inspect(self.request.request_body().unwrap_or_default());
         self.request_body_decision = Some(decision);
-        if !decision.inspection_enabled() || decision.rejected() {
+        if decision.rejected() {
+            self.body_processed = true;
+            return Ok(Outcome::RequestBodyRejected { status: 403 });
+        }
+        if !decision.inspection_enabled() {
             self.body_processed = true;
             return Ok(Outcome::Continue);
         }
