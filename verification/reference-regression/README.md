@@ -162,6 +162,21 @@ mapping, and provenance for the original JSON expectation and available public
 Rust observation. No assertion key is silently treated as mapped to a similarly
 named phase result. A non-object expectation is marked `not_comparable`. This is
 not full assertion coverage or native-runner parity.
+
+### Connection metadata extension
+
+The Rust batch frame now carries optional client `address`/`port`, server
+`address`/`port`, and `request.http_version` to `Request` via the public
+`Engine` transaction API. Optional values are encoded as `-` (absent) or `+`
+followed by hexadecimal UTF-8 bytes (present, including empty); numeric-looking
+values remain strings, so ports such as `00443` and versions such as `1.10`
+are not normalized. The adapter does not fill defaults. Tests exercise actual
+Engine predicates with documentation-only addresses and absent version.
+Upstream connection objects with other shapes/field names are preserved in the
+record but marked unsupported by the frame; response/configuration behavior,
+skip gates and non-mapped assertions remain out of scope. This is harness
+conformance, not a claim that all 780 original records were replayed or that
+their assertions passed.
 # Assertion comparison boundary
 
 For the narrow observable mapping currently supported, a fixture `expected.http_code` is compared only when the Rust public API reports `Outcome::Deny { status, .. }`; the row records expected and actual status and `matched`/`mismatched`. `Continue` does not imply HTTP 200: the public API has not supplied a response status, so that assertion remains `not_evaluated`. Debug/audit-log assertions and all other unmapped fields remain not evaluated. This is not native-runner parity or full fixture execution.

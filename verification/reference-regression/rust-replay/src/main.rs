@@ -15,6 +15,16 @@ fn decode(s: &str) -> Result<Vec<u8>, &'static str> {
 fn read_bytes<'a>(it: &mut impl Iterator<Item = &'a str>) -> Result<Vec<u8>, &'static str> {
     decode(it.next().ok_or("missing_frame_field")?)
 }
+fn read_optional<'a>(
+    it: &mut impl Iterator<Item = &'a str>,
+) -> Result<Option<Vec<u8>>, &'static str> {
+    let value = it.next().ok_or("missing_frame_field")?;
+    if value == "-" {
+        return Ok(None);
+    }
+    let encoded = value.strip_prefix('+').ok_or("invalid_optional_field")?;
+    decode(encoded).map(Some)
+}
 #[derive(Debug)]
 enum ReplayError {
     Frame(String),
@@ -58,6 +68,11 @@ fn process(line: &str) -> String {
             names.push(read_bytes(&mut it).map_err(|e| ReplayError::Frame(e.to_owned()))?);
             values.push(read_bytes(&mut it).map_err(|e| ReplayError::Frame(e.to_owned()))?);
         }
+        let remote_addr = read_optional(&mut it).map_err(|e| ReplayError::Frame(e.to_owned()))?;
+        let remote_port = read_optional(&mut it).map_err(|e| ReplayError::Frame(e.to_owned()))?;
+        let server_addr = read_optional(&mut it).map_err(|e| ReplayError::Frame(e.to_owned()))?;
+        let server_port = read_optional(&mut it).map_err(|e| ReplayError::Frame(e.to_owned()))?;
+        let http_version = read_optional(&mut it).map_err(|e| ReplayError::Frame(e.to_owned()))?;
         if it.next().is_some() {
             return Err(ReplayError::Frame("trailing_frame_data".to_owned()));
         }
@@ -69,7 +84,22 @@ fn process(line: &str) -> String {
         let ruleset = Engine
             .load(&rules)
             .map_err(|e| ReplayError::Load(e.to_string()))?;
-        let request = Request::with_uri(&method, &uri).with_headers(&headers);
+        let mut request = Request::with_uri(&method, &uri).with_headers(&headers);
+        if let Some(value) = remote_addr.as_deref() {
+            request = request.with_remote_addr(value);
+        }
+        if let Some(value) = remote_port.as_deref() {
+            request = request.with_remote_port(value);
+        }
+        if let Some(value) = server_addr.as_deref() {
+            request = request.with_server_addr(value);
+        }
+        if let Some(value) = server_port.as_deref() {
+            request = request.with_server_port(value);
+        }
+        if let Some(value) = http_version.as_deref() {
+            request = request.with_protocol(value);
+        }
         let mut tx = ruleset.transaction(request);
         fn describe(outcome: Outcome) -> String {
             match outcome {
@@ -126,7 +156,7 @@ mod tests {
     use super::process;
     fn frame(r: &str, m: &str) -> String {
         format!(
-            "1\t{}\t{}\t{}\t0",
+            "1\t{}\t{}\t{}\t0\t-\t-\t-\t-\t-",
             r.as_bytes()
                 .iter()
                 .map(|b| format!("{b:02x}"))
@@ -156,9 +186,10 @@ mod tests {
     fn malformed_and_bad_frame_are_errors() {
         assert!(process("1\tzz\t47\t2f\t0").starts_with("frame_error\tinvalid_hex"));
         assert!(
-            process("1\t53656352756c65456e67696e65204f6e\t47\t2f\t0").starts_with("observed\t")
+            process("1\t53656352756c65456e67696e65204f6e\t47\t2f\t0\t-\t-\t-\t-\t-")
+                .starts_with("observed\t")
         );
-        assert!(process("1\t00\t47\t2f\t0").starts_with("load_error\t"));
+        assert!(process("1\t00\t47\t2f\t0\t-\t-\t-\t-\t-").starts_with("load_error\t"));
     }
     #[test]
     fn multiline_rules_and_separate_records_keep_framing() {

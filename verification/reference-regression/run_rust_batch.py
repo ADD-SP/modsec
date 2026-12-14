@@ -114,8 +114,19 @@ def fixture_field_dispositions(case):
             result[f"request.{field}"] = "supplied_to_phase1_adapter" if field in ("method", "uri", "headers") else "supplied_but_not_consumed"
     if isinstance(request, dict):
         for field in request:
-            if field not in ("method", "uri", "headers"):
+            if field == "http_version":
+                result["request.http_version"] = "supplied_to_engine_as_protocol_bytes" if isinstance(request[field], str) else "supplied_but_not_consumed"
+            elif field not in ("method", "uri", "headers"):
                 result[f"request.{field}"] = "supplied_but_not_consumed"
+    for section, engine_fields in (("client", {"address": "remote_addr", "port": "remote_port"}),
+                                   ("server", {"address": "server_addr", "port": "server_port"})):
+        values = case.get(section)
+        if isinstance(values, dict):
+            for source_field, engine_field in engine_fields.items():
+                if source_field in values:
+                    result[f"{section}.{source_field}"] = (f"supplied_to_engine_as_{engine_field}_bytes"
+                        if isinstance(values[source_field], (str, int)) and not isinstance(values[source_field], bool)
+                        else "supplied_but_not_consumed")
     if "expected" in case:
         result["expected"] = "retained; assertions not evaluated"
     return result
@@ -144,6 +155,21 @@ def frame(case):
     fields.extend((hx(method), hx(uri), str(len(headers))))
     for name, value in headers.items():
         fields.extend((hx(name), hx(value)))
+    # Optional fields use '-' for absent and '+' plus hex for supplied bytes;
+    # this distinguishes absent from supplied-empty without inventing defaults.
+    client, server = case.get("client", {}), case.get("server", {})
+    def optional_bytes(value):
+        if value is None:
+            return "-"
+        if isinstance(value, (str, int)) and not isinstance(value, bool):
+            return "+" + hx(str(value))
+        raise ValueError("unsupported_connection_field")
+    for obj, keys in ((client, ("address", "port")), (server, ("address", "port"))):
+        if not isinstance(obj, dict):
+            raise ValueError("unsupported_connection_object")
+        for key in keys:
+            fields.append(optional_bytes(obj.get(key)))
+    fields.append(optional_bytes(request.get("http_version")))
     return "\t".join(fields)
 
 

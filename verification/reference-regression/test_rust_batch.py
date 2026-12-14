@@ -11,6 +11,16 @@ engine_rule_source = MODULE.engine_rule_source
 
 
 class RustBatchFrameTests(unittest.TestCase):
+    def test_optional_connection_fields_preserve_numeric_text_and_absence(self):
+        case = {"rules": [], "client": {"address": "192.0.2.7", "port": 0},
+                "server": {"address": "2001:db8::1", "port": "00443"},
+                "request": {"method": "GET", "uri": "/", "headers": {}, "http_version": "1.10"}}
+        self.assertEqual(frame(case).split("\t")[-5:], ["+" + b"192.0.2.7".hex(), "+30",
+                       "+" + b"2001:db8::1".hex(), "+3030343433", "+312e3130"])
+        for key in ("client", "server"):
+            case[key] = {}
+        case["request"].pop("http_version")
+        self.assertEqual(frame(case).split("\t")[-5:], ["-", "-", "-", "-", "-"])
     def test_field_dispositions_preserve_unavailable_and_unsupported_input(self):
         case = {"rules": ["exact"], "request": {"body": "opaque"}, "response": {"body": ["x"]},
                 "client": {"ip": "127.0.0.1"}, "expected": {"http_code": 200}}
@@ -27,7 +37,8 @@ class RustBatchFrameTests(unittest.TestCase):
                 "request": {"method": "GET", "uri": "/", "headers": {}}}
         fields = frame(case).split("\t")
         self.assertEqual(fields[:3], ["2", b"SecRuleEngine On".hex(), 'SecRule X "@streq café" "id:1,phase:1,pass"'.encode().hex()])
-        self.assertEqual(fields[3:], [b"GET".hex(), b"/".hex(), "0"])
+        self.assertEqual(fields[3:6], [b"GET".hex(), b"/".hex(), "0"])
+        self.assertEqual(fields[6:], ["-", "-", "-", "-", "-"])
 
     def test_engine_rule_source_matches_upstream_trailing_lf_conversion(self):
         rules = ["SecRuleEngine On", 'SecRule X "@streq café" "id:1,phase:1,pass"']
@@ -116,6 +127,28 @@ class RustStreamingBridgeTests(unittest.TestCase):
         self.assertEqual(len(replies), 2)
         self.assertIn("accepted=false;stages=request_headers=deny(status=418;rule_id=17)", replies[0])
         self.assertIn("accepted=true;stages=request_headers=continue", replies[1])
+
+    def test_real_engine_consumes_connection_fields_and_exact_numeric_version(self):
+        import subprocess
+        rules = ["SecRuleEngine On",
+                 'SecRule REMOTE_ADDR "@streq 192.0.2.7" "id:31,phase:1,deny,status:431"',
+                 'SecRule REMOTE_PORT "@streq 00080" "id:32,phase:1,deny,status:432"',
+                 'SecRule SERVER_ADDR "@streq 2001:db8::1" "id:33,phase:1,deny,status:433"',
+                 'SecRule SERVER_PORT "@streq 00443" "id:34,phase:1,deny,status:434"',
+                 'SecRule REQUEST_PROTOCOL "@streq HTTP/1.10" "id:35,phase:1,deny,status:435"']
+        case = {"rules": rules, "client": {"address": "192.0.2.7", "port": "00080"},
+                "server": {"address": "2001:db8::1", "port": "00443"},
+                "request": {"method": "GET", "uri": "/", "headers": {}, "http_version": "1.10"}}
+        output = subprocess.run([str(self.binary)], input=frame(case) + "\n", text=True,
+                                capture_output=True, check=True).stdout
+        self.assertIn("deny(status=431;rule_id=31)", output)
+        # An absent version is not synthesized; the same metadata reaches the
+        # Engine while the version predicate no longer matches.
+        case["request"].pop("http_version")
+        output = subprocess.run([str(self.binary)], input=frame(case) + "\n", text=True,
+                                capture_output=True, check=True).stdout
+        self.assertIn("deny(status=431;rule_id=31)", output)
+        self.assertNotIn("rule_id=35", output)
 
     def test_fixture_with_unrepresented_body_is_not_a_match(self):
         case = {"rules": ["SecRuleEngine On"], "request": {"method": "GET", "uri": "/", "headers": {}},
