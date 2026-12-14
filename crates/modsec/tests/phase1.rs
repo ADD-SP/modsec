@@ -282,6 +282,13 @@ SecRule TX:empty "@streq " "id:82,phase:1,deny,status:410"
     );
 
     let source = r#"SecRuleEngine On
+SecRule TX:missing "@streq " "id:90,phase:1,deny,status:411"
+"#;
+    let rules = engine.load(source).unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    assert_eq!(tx.process_request_headers(), Ok(Outcome::Continue));
+
+    let source = r#"SecRuleEngine On
 SecRule TX:missing "!@streq x" "id:91,phase:1,deny,status:411"
 "#;
     let rules = engine.load(source).unwrap();

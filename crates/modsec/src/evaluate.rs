@@ -36,12 +36,12 @@ pub(super) fn request_headers(
                 parameter,
                 negated,
             } => {
-                let value = state.get_bytes(name)?.unwrap_or_default();
+                let value = state.get_bytes(name)?;
                 let rhs = state.expand_bytes(parameter.as_bytes())?;
-                let matched = match operator {
+                let matched = value.is_some_and(|value| match operator {
                     MethodOperator::String(op) => op.evaluate(value, &rhs),
                     MethodOperator::Numeric(op) => op.evaluate(value, &rhs),
-                };
+                });
                 crate::operators::negate(matched, *negated)
             }
             RuleCondition::TxCount {
