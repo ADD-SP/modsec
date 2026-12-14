@@ -1,7 +1,7 @@
 # TX-004: Conditional `SecRule` `initcol:ip` evaluation order
 
 - **Category:** Semantic compatibility difference (transaction/action ordering).
-- **Status:** Resolved for the recorded literal-key sequences on PR #111 head `28ef7177d714ff3a27215231e4061df347fa22bf`; native and Rust public-API observations agree. Broader collection behavior remains out of scope.
+- **Status:** Bounded literal-key cases directly replayed on integrated PR #111 head `0a703e54da8b0eb5b7a9e018789046bb5b5917fe`; native v3.0.17 and Rust observations agree on the four recorded sequences and the fresh-reader absence control. This does not resolve broader collection behavior or independently establish persistence semantics.
 - **Found at:** `51d6e7487e8bd3165495ff87dbeb648599efd8b2` (PR #111).
 - **Exact rules:**
 
@@ -39,3 +39,17 @@ These per-sequence outcomes map exactly to the independently rerun native observ
 **Resolution of former outcome:** The earlier expected immediate POST denial was incorrect. Exact post-fix Rust public-API executions and native v3.0.17 executions now agree sequence-by-sequence: same-request POST is non-disruptive; persisted value is observed by the final GET. The test is fixed to the actual baseline, not weakened to preserve the old result. Key-change remains its separate `.32`/`.33` control. This resolves the historical TX-004 outcome for these exact literal-key sequences only; it does not establish broader collection semantics.
 
 Reproduction: native `pkg-config --modversion modsecurity` = `3.0.17`; compile the native public-API harness as shown in `native-ip-conditional/OBSERVATIONS.md`, then execute it on each fixture. Rust direct-run used a temporary `crates/modsec/examples/tx004_replay.rs` in that exact-SHA worktree with `cargo run -q -p modsec --example tx004_replay --locked`; its source and worktree were deleted after use. Rust suite: `cargo test --workspace --locked`. No live traffic or instrumentation.
+
+
+## Exact integrated-head paired replay (PR #111)
+
+Repeated from the integrated checkout whose `git rev-parse HEAD` is `0a703e54da8b0eb5b7a9e018789046bb5b5917fe` (base parent `d479f11570c5a5bcd29ca243ade8bf0225d32072`). Native harness source `/tmp/native.cpp` uses `RulesSet::loadFromUri`, `Transaction::processConnection`, `processURI`, `processRequestHeaders`, and `intervention`; build: `g++ -std=c++17 /tmp/native.cpp $(pkg-config --cflags --libs modsecurity) -o /tmp/native` (`pkg-config --modversion modsecurity` = `3.0.17`). It was run as `/tmp/native <fixture.rules>` over the four fixture files in `verification/gaps/native-ip-conditional/`. Rust direct replay used a temporary public-API example, `cargo run -q -p modsec --example tx004_replay --locked`, then removed it; each fixture was loaded by `Engine::load` and three independent `Request` transactions were executed in GET/POST/GET order with matching URI, protocol, address and ports. No external traffic.
+
+| Fixture | Native load; GET/POST/GET (intervention/status) | Rust public API GET/POST/GET |
+|---|---|---|
+| `historical.rules` | 2; 0/0, 0/0, 1/420 | Continue, Continue, Deny(420, 73302) |
+| `key-change.rules` | 3; 0/0, 0/0, 1/403 | Continue, Continue, Deny(403, 900034) |
+| `tx004.rules` | 2; 0/0, 0/0, 1/420 | Continue, Continue, Deny(420, 91002) |
+| `writer-reader.rules` | 2; 0/0, 0/0, 1/403 | Continue, Continue, Deny(403, 900031) |
+
+Fresh untouched-key reader control: native reader-only ruleset load=1, GET from `198.51.100.99` intervention=0/status=0; Rust returns `Continue`. Native control uses the same C++ API and inputs as the fixture harness; Rust control uses `Engine::load` and the same public request API. Results above are reproduced at this integrated head and match native for these specific cases. The persisted value in these sequences is only observed by the final GET; the first-binding conditional writer POST itself is non-disruptive. The method-gated 421 control remains a separate reader-dispatch control. No conclusion about expiry, restart/backend, macros, GLOBAL, or general collection semantics.
