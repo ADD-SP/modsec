@@ -675,7 +675,7 @@ fn render_case_profile(generated: &Generated, portable: bool) -> String {
             }
         }
         let rule = format!(
-            "SecRule REQUEST_URI \"@streq {token_path}\" \"id:998731,phase:1,pass,log,setvar:tx.fjord={token}\"\n"
+            "SecRule REQUEST_URI \"@streq {token_path}\" \"id:{PORTABLE_RULE_ID},phase:1,pass,log,setvar:tx.fjord={token}\"\n"
         );
         (format!("{}{rule}", generated.rules), tx)
     } else {
@@ -689,6 +689,8 @@ fn render_case_profile(generated: &Generated, portable: bool) -> String {
         probes
     )
 }
+// This ID is outside every generated interval; see the disjointness test.
+const PORTABLE_RULE_ID: u32 = 900_000;
 #[cfg(test)]
 fn render_case(generated: &Generated) -> String {
     render_case_profile(generated, false)
@@ -892,6 +894,21 @@ mod tests {
             "both predicate outcomes are required"
         );
         assert!(distinct.len() > 100, "tokens must vary beyond rule IDs");
+    }
+
+    #[test]
+    fn portable_marker_id_is_disjoint_from_all_generator_intervals() {
+        let marker = PORTABLE_RULE_ID;
+        assert!(!(930_000..990_000).contains(&marker));
+        assert_ne!(marker, 929_999); // TX initialization rule ID.
+        for mode in ["grammar", "combination", "mutation", "mixed", "foundation"] {
+            for seed in [0, 1, 42, u64::MAX] {
+                for i in 0..256 {
+                    let rules = generation(seed, mode, i).rules;
+                    assert!(!rules.contains(&format!("id:{marker},")));
+                }
+            }
+        }
     }
 
     #[test]

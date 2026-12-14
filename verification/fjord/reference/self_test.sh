@@ -47,6 +47,26 @@ for seed in 11 42 987654321; do
     exit 1
   fi
 done
+# Assert public-v3.0.17 execution effects for each emitted portable fixture:
+# the paired URI hits or misses, observed through the logged marker rule ID.
+"$root/target/debug/fjord-generator" --seed 42 --count 96 --mode combination --profile portable > "$tmpdir/portable-effects.jsonl"
+python3 "$tmpdir/check_generated.py" "$tmpdir/portable-effects-diagnostics.log" < "$tmpdir/portable-effects.jsonl" > "$tmpdir/portable-effects.tsv"
+python3 - "$tmpdir/portable-effects.jsonl" "$tmpdir/portable-effects.tsv" <<'PY'
+import json, sys
+cases = [json.loads(line) for line in open(sys.argv[1])]
+results = [line.rstrip("\n").split("\t") for line in open(sys.argv[2])]
+assert len(cases) == len(results) == 96
+hits = misses = 0
+for case, row in zip(cases, results):
+    assert row[0] == "ACCEPT", (case["id"], row)
+    uri = case["transactions"][0]["uri"]
+    match = "/fjord-token-" in uri
+    hits += int(match)
+    misses += int(not match)
+    observed = set(filter(None, row[2].split(",")))
+    assert ("900000" in observed) == match, (case["id"], uri, observed, match)
+assert hits and misses, (hits, misses)
+PY
 # Execute generated rules in one persistent reference process. Assert limited
 # accepted-case outputs; these are not specific chain hit/miss assertions.
 "$root/target/debug/fjord-generator" --seed 795318 --count 64 --mode foundation \

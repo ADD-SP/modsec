@@ -67,4 +67,6 @@ g++ -std=c++17 -Wall -Wextra -Werror reference/transaction_smoke.cc \
 
 运行 `reference/self_test.sh` 会在 `${TMPDIR:-/tmp}` 下创建独立证据目录，并打印目录路径。检查器启动前先将生成器 stdout 保存为 JSONL，因此检查器失败时仍可保留原始输入，且不会造成生成器 broken pipe。目录中保留 JSONL、TSV 及加载器和事务的独立 stderr 日志。并发运行之间使用不同目录和二进制文件。
 
-便携配置更新：`--profile portable` 会在 `REQUEST_URI @streq` 条件及其配套 URI 中加入由种子派生的 64 位令牌，并交替构造真实命中/未命中。条件将令牌写入 `TX:fjord`；使用宿主提供的变量，不增加 TX 以外探针。Rust 测试抽样四个种子、192 组令牌配对，在排除规则 ID 后检查令牌多样性和两种匹配结果。参考自测对三个种子共 288 条便携组合输入检查加载接受性。该证据仅限加载；对这些便携输出逐条执行参考实现并断言匹配/动作效果仍未完成。
+便携配置：`--profile portable` 会在 `REQUEST_URI @streq` 条件及配套 URI 中加入由种子派生的 64 位令牌，构造真实命中/未命中。规则将令牌写入 `TX:fjord`；唯一探针为 `TX:fjord`。标记规则 ID 900000 与生成区间 930000–989999 及初始化规则 929999 不相交；测试检查区间和抽样生成规则。参考自测检查三个种子的加载接受性，并针对 96 条生成的组合用例检查公开 v3.0.17 规则日志效果：仅当 URI 命中时观察到标记 ID，且命中/未命中均出现。其他生成规则也可能记录日志，因此断言仅针对标记 ID。这是范围有限的合成夹具断言，并非对任意生成规则变量效果的完整比对。
+
+依赖年龄证据：提交的锁文件仅包含本地 `fjord-generator` 包，不含第三方 crate，因此无须核验任何 crates.io 版本发布时间。`cargo audit` 与 `cargo deny check` 均成功；`cargo llvm-cov --all-targets --summary-only` 总行覆盖率为 93.24%（main 89.30%，grammar 97.40%）。
