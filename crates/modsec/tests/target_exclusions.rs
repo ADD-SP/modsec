@@ -64,6 +64,17 @@ fn compiled_selectors_apply_exclusions_to_borrowed_candidates() {
         [&b"empty"[..]]
     );
 
+    let alternation = Compiled::new("ARGS:/^(alpha|alpine)$/|!ARGS:alpha").unwrap();
+    assert_eq!(
+        alternation
+            .select(&request)
+            .unwrap()
+            .iter()
+            .map(|c| c.name)
+            .collect::<Vec<_>>(),
+        [&b"alpine"[..]]
+    );
+
     assert!(Compiled::new("REQUEST_HEADERS|!REQUEST_HEADERS:/[/").is_err());
     assert!(Compiled::new("REQUEST_BODY|!REQUEST_BODY:foo").is_err());
     let absent = Request::new("GET");

@@ -33,7 +33,10 @@ peg::parser! {
     grammar targets() for str {
         rule ws() = [' ' | '\t' | '\r' | '\n']*
         rule word() = (!("|" / ":" / "!" / "," / " " / "\t" / "\r" / "\n" / "\"" / "'") [_])+
-        rule selector() = ("'" (!"'" [_])* "'") / ("\"" (!"\"" [_])* "\"") / (!("'" / "\"") !("|" / "," / " " / "\t" / "\r" / "\n") [_])+
+        // A slash-delimited name regex owns its interior, including target
+        // separators such as `|`; escaped slashes do not terminate it.
+        rule regex_selector() = !("/*" / "//") "/" (("\\" [_]) / (!"/" [_]))+ "/"
+        rule selector() = regex_selector() / ("'" (!"'" [_])* "'") / ("\"" (!"\"" [_])* "\"") / (!("'" / "\"") !("|" / "," / " " / "\t" / "\r" / "\n") [_])+
         rule target() -> (usize, usize) = ws() start:position!() "!"? word() (":" selector())? end:position!() ws() { (start, end) }
         pub rule list() -> Vec<(usize, usize)> = ws() first:target() rest:("|" next:target() { next })* ws() ![_] { let mut v = vec![first]; v.extend(rest); v }
     }
@@ -281,5 +284,15 @@ mod tests {
         ] {
             assert!(parse(bad).is_err(), "accepted {bad:?}");
         }
+    }
+
+    #[test]
+    fn regex_alternation_is_not_a_target_separator_and_lists_still_split() {
+        let parsed =
+            parse(r#"ARGS:/^(alpha|beta)$/|REQUEST_HEADERS:'X|Quoted'|ARGS:gamma"#).unwrap();
+        assert_eq!(parsed.len(), 3);
+        assert_eq!(parsed[0].selector, Some("/^(alpha|beta)$/"));
+        assert_eq!(parsed[1].selector, Some("'X|Quoted'"));
+        assert_eq!(parsed[2].selector, Some("gamma"));
     }
 }
