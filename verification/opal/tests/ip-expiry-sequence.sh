@@ -15,13 +15,15 @@ def observe(exe):
     result = json.loads(p.stdout)
     assert result.get('accepted') is True, result
     tx = result['transactions']
-    assert len(tx) == 3, result
+    assert len(tx) == 6, result
     def messages(i): return [x.get('message', x) if isinstance(x, dict) else x for x in tx[i]['logs']]
-    before = json.dumps(messages(1))
-    after = json.dumps(messages(2))
+    before = json.dumps(messages(2))
+    after = json.dumps(messages(4))
+    control = json.dumps(messages(5))
     assert 'expiry-value-present' in before, ('old value was not positively observed before expiry', result)
     assert 'expiry-value-absent' in after, ('absence was not positively observed after expiry', result)
     assert 'expiry-value-present' not in after, ('old value unexpectedly present after expiry', result)
+    assert 'control-value-retained' in control, ('non-expiring control value was not retained', result)
 observe(sys.argv[2]); observe(sys.argv[3])
-print('expiry: value present before wait and positive absence rule after wait on both adapters')
+print('expiry: lowercase views expires after wait; positive present/absent checks and retained control pass on both adapters')
 PY

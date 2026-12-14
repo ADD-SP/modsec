@@ -170,7 +170,9 @@ fn audit_observation(tx: &Value) -> Value {
             Ok(record) => json!({"status":"valid","record":normalize_audit_record(record)}),
             Err(_error) => json!({"status":"invalid"}),
         },
-        Some(other) => json!({"status":"invalid","error":format!("audit_raw must be a JSON string, got {}", other_type(other))}),
+        Some(other) => {
+            json!({"status":"invalid","error":format!("audit_raw must be a JSON string, got {}", other_type(other))})
+        }
     }
 }
 
@@ -192,57 +194,103 @@ fn audit_json_sections(value: Value) -> Option<Value> {
     let response = tx.get("response")?;
     let method = request.get("method").and_then(Value::as_str).unwrap_or("");
     let uri = request.get("uri").and_then(Value::as_str).unwrap_or("");
-    let version = request.get("http_version").and_then(Value::as_str).unwrap_or("");
-    let protocol = response.get("protocol").and_then(Value::as_str).unwrap_or("HTTP/1.1");
-    let status = response.get("http_code").map_or("".into(), Value::to_string);
-    let messages = tx.get("messages").and_then(Value::as_array).cloned().unwrap_or_default();
-    let headers = messages.iter().map(|m| {
-        let msg = m.get("message").and_then(Value::as_str).unwrap_or("").replace("\\\"", "\"");
-        let details = m.get("details").cloned().unwrap_or(Value::Null);
-        let id = details.get("ruleId").and_then(Value::as_str).unwrap_or("");
-        let severity = details.get("severity").and_then(Value::as_str).unwrap_or("0");
-        format!("{msg} [id \"{id}\"] [status \"{severity}\"]")
-    }).collect::<Vec<_>>().join("\n");
-    Some(json!({"A":"   0  0", "B":format!("{method} {uri} HTTP/{version}"),
-        "F":format!("{protocol} {status}"), "H":headers, "Z":""}))
+    let version = request
+        .get("http_version")
+        .and_then(Value::as_str)
+        .unwrap_or("");
+    let protocol = response
+        .get("protocol")
+        .and_then(Value::as_str)
+        .unwrap_or("HTTP/1.1");
+    let status = response
+        .get("http_code")
+        .map_or("".into(), Value::to_string);
+    let messages = tx
+        .get("messages")
+        .and_then(Value::as_array)
+        .cloned()
+        .unwrap_or_default();
+    let headers = messages
+        .iter()
+        .map(|m| {
+            let msg = m
+                .get("message")
+                .and_then(Value::as_str)
+                .unwrap_or("")
+                .replace("\\\"", "\"");
+            let details = m.get("details").cloned().unwrap_or(Value::Null);
+            let id = details.get("ruleId").and_then(Value::as_str).unwrap_or("");
+            let severity = details
+                .get("severity")
+                .and_then(Value::as_str)
+                .unwrap_or("0");
+            format!("{msg} [id \"{id}\"] [status \"{severity}\"]")
+        })
+        .collect::<Vec<_>>()
+        .join("\n");
+    Some(
+        json!({"A":"   0  0", "B":format!("{method} {uri} HTTP/{version}"),
+        "F":format!("{protocol} {status}"), "H":headers, "Z":""}),
+    )
 }
 
 fn parse_audit_sections(raw: &str) -> serde_json::Map<String, Value> {
     let mut out = serde_json::Map::new();
     let mut current: Option<char> = None;
     let mut content = String::new();
-    let flush = |out: &mut serde_json::Map<String, Value>, current: Option<char>, content: &mut String| {
-        if let Some(section) = current {
-            out.insert(section.to_string(), json!(content.trim_end_matches('\n')));
-        }
-        content.clear();
-    };
-    for line in raw.lines() {
-        if let Some(marker) = line.strip_prefix("---------------------------") {
-            if let Some(section) = marker.chars().next().filter(|c| c.is_ascii_uppercase()) {
-                flush(&mut out, current, &mut content);
-                current = Some(section);
-                continue;
+    let flush =
+        |out: &mut serde_json::Map<String, Value>, current: Option<char>, content: &mut String| {
+            if let Some(section) = current {
+                out.insert(section.to_string(), json!(content.trim_end_matches('\n')));
             }
+            content.clear();
+        };
+    for line in raw.lines() {
+        if let Some(marker) = line.strip_prefix("---------------------------")
+            && let Some(section) = marker.chars().next().filter(|c| c.is_ascii_uppercase())
+        {
+            flush(&mut out, current, &mut content);
+            current = Some(section);
+            continue;
         }
-        if current.is_some() { content.push_str(line); content.push('\n'); }
+        if current.is_some() {
+            content.push_str(line);
+            content.push('\n');
+        }
     }
     flush(&mut out, current, &mut content);
     out
 }
 
 fn other_type(v: &Value) -> &'static str {
-    match v { Value::Null => "null", Value::Bool(_) => "boolean", Value::Number(_) => "number", Value::String(_) => "string", Value::Array(_) => "array", Value::Object(_) => "object" }
+    match v {
+        Value::Null => "null",
+        Value::Bool(_) => "boolean",
+        Value::Number(_) => "number",
+        Value::String(_) => "string",
+        Value::Array(_) => "array",
+        Value::Object(_) => "object",
+    }
 }
 
 fn normalize_audit_record(value: Value) -> Value {
     match value {
-        Value::Object(map) => Value::Object(map.into_iter().filter(|(key, _)| {
-            // Volatile render metadata is not semantic; retain IDs and their
-            // relationships rather than erasing transaction identity.
-            !matches!(key.to_ascii_lowercase().as_str(), "timestamp" | "time_stamp" | "wall_clock")
-        }).map(|(key, value)| (key, normalize_audit_record(value))).collect()),
-        Value::Array(values) => Value::Array(values.into_iter().map(normalize_audit_record).collect()),
+        Value::Object(map) => Value::Object(
+            map.into_iter()
+                .filter(|(key, _)| {
+                    // Volatile render metadata is not semantic; retain IDs and their
+                    // relationships rather than erasing transaction identity.
+                    !matches!(
+                        key.to_ascii_lowercase().as_str(),
+                        "timestamp" | "time_stamp" | "wall_clock"
+                    )
+                })
+                .map(|(key, value)| (key, normalize_audit_record(value)))
+                .collect(),
+        ),
+        Value::Array(values) => {
+            Value::Array(values.into_iter().map(normalize_audit_record).collect())
+        }
         other => other,
     }
 }
@@ -832,7 +880,8 @@ mod tests {
             .duration_since(std::time::UNIX_EPOCH)
             .map(|duration| duration.as_nanos())
             .unwrap_or_default();
-        let path = std::env::temp_dir().join(format!("opal-partial-{}-{nonce}", std::process::id()));
+        let path =
+            std::env::temp_dir().join(format!("opal-partial-{}-{nonce}", std::process::id()));
         std::fs::write(&path, "#!/bin/sh\nprintf '{partial'\nsleep 10\n").unwrap();
         let mut permissions = std::fs::metadata(&path).unwrap().permissions();
         #[cfg(unix)]
