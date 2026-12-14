@@ -611,6 +611,17 @@ pub(super) fn compile(
                 line,
                 source_path,
             } => {
+                let raw_variable = variable.trim();
+                let variable_name = raw_variable.strip_prefix('&').unwrap_or(raw_variable);
+                if variable_name
+                    .split_once(':')
+                    .is_some_and(|(family, selector)| {
+                        family.eq_ignore_ascii_case("MULTIPART_PART_HEADERS")
+                            && selector.trim().is_empty()
+                    })
+                {
+                    return Err(LoadError::new(line, "empty multipart header selector"));
+                }
                 let parent = continuation.take();
                 let actionless = actions.trim().is_empty();
                 let parsed_actions = if actionless {
