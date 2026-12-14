@@ -209,6 +209,7 @@ fn phase_two_parses_and_exposes_urlencoded_body_per_transaction() {
     assert_eq!(args[1].value.as_bytes(), b"\xff");
     assert_eq!(args[2].name.as_bytes(), b"empty");
     assert_eq!(args[2].value.as_bytes(), b"");
+    assert!(args.iter().all(|argument| argument.part_headers().is_none()));
 
     let mut no_body = rules.transaction(Request::new("POST").with_headers(&headers));
     no_body.process_request_body().unwrap();
