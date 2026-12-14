@@ -463,9 +463,16 @@ pub fn derive_rule(index: u64, id: u64) -> String {
     if form == 1 && !members.iter().any(|member| member == "REQUEST_METHOD") {
         members.push("REQUEST_METHOD".to_owned());
     }
+    let plain = v
+        .strip_prefix('!')
+        .or_else(|| v.strip_prefix('&'))
+        .unwrap_or(v);
     let target = match form {
-        2 => format!("!{v}"),
-        3 => format!("&{v}"),
+        // Exclusion/count syntax owns its leading sigil. Do not accidentally
+        // emit invalid `!!VAR` / `&&VAR` when the base production itself is
+        // already an exclusion/count variable.
+        2 => format!("!{plain}"),
+        3 => format!("&{plain}"),
         4 => format!("\"{}\"", members.join("|")),
         _ => members.join("|"),
     };
