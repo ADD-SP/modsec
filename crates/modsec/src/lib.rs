@@ -808,6 +808,11 @@ SecRule IP:count "@streq new" "id:900034,phase:1,deny,status:403"
     }
 
     #[test]
+    // Distinguish changing the selected key from first-time binding: the IP
+    // writer uses the already-bound key for its write, while initcol's new
+    // key applies to subsequent rules. This is not evidence that an unbound
+    // transaction's conditional initcol makes a later same-request reader
+    // observe the write (the native controls for that remain unresolved).
     fn later_initcol_does_not_discard_ip_write_to_previously_active_key() {
         let rules = Engine.load(
             "SecRuleEngine On\nSecAction \"id:900031,phase:1,initcol:ip=192.0.2.7,pass,nolog\"\nSecAction \"id:900032,phase:1,initcol:ip=192.0.2.8,setvar:IP.count=1,pass,nolog\"\nSecAction \"id:900033,phase:1,initcol:ip=192.0.2.7,pass,nolog\"\nSecRule IP:count \"@streq 1\" \"id:900034,phase:1,deny,status:419\"\n",
