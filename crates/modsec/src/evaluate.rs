@@ -258,9 +258,10 @@ pub(super) fn request_headers(
                             for value in values {
                                 has_candidate = true;
                                 let candidates: Vec<Vec<u8>> = if rule.multi_match {
-                                    crate::transformations::transformation_rounds(
+                                    crate::transformations::transformation_rounds_with_map(
                                         &value.bytes,
                                         &rule.transformations,
+                                        None,
                                     )
                                 } else {
                                     vec![
