@@ -143,7 +143,9 @@ pub(super) fn request_headers(
                                     crate::apply_transformations(&value, &rule.transformations);
                                 let candidate = transformed.as_ref();
                                 let matched = match operator {
-                                    MethodOperator::Custom(op) => op.evaluate(candidate, parameter.as_bytes()).map_err(crate::TransactionError::Operator)?,
+                                    MethodOperator::Custom(op) => op
+                                        .evaluate(candidate, parameter.as_bytes())
+                                        .map_err(crate::TransactionError::Operator)?,
                                     MethodOperator::UnconditionalMatch => true,
                                     MethodOperator::String(op) => {
                                         op.evaluate(candidate, operator_parameter)
@@ -243,8 +245,10 @@ pub(super) fn request_headers(
                                 };
                                 for candidate in &candidates {
                                     let matched = match operator {
-                                        MethodOperator::Custom(op) => op.evaluate(candidate, parameter.as_bytes()).map_err(crate::TransactionError::Operator)?,
-                                    MethodOperator::UnconditionalMatch => true,
+                                        MethodOperator::Custom(op) => op
+                                            .evaluate(candidate, parameter.as_bytes())
+                                            .map_err(crate::TransactionError::Operator)?,
+                                        MethodOperator::UnconditionalMatch => true,
                                         MethodOperator::String(op) => {
                                             op.evaluate(candidate, operator_parameter)
                                         }
@@ -326,8 +330,10 @@ pub(super) fn request_headers(
                         None => (false, None),
                         Some(value) => {
                             let matched = match operator {
-                                MethodOperator::Custom(op) => op.evaluate(value, parameter.as_bytes()).map_err(crate::TransactionError::Operator)?,
-                                    MethodOperator::UnconditionalMatch => true,
+                                MethodOperator::Custom(op) => op
+                                    .evaluate(value, parameter.as_bytes())
+                                    .map_err(crate::TransactionError::Operator)?,
+                                MethodOperator::UnconditionalMatch => true,
                                 MethodOperator::String(op) => op.evaluate(value, &rhs),
                                 MethodOperator::Numeric(op) => op.evaluate(value, &rhs),
                                 MethodOperator::Phrase(matcher) => matcher.is_match(value),
@@ -390,8 +396,10 @@ pub(super) fn request_headers(
                         if selector.is_match(name.as_bytes())? {
                             has_candidate = true;
                             let current = match operator {
-                                MethodOperator::Custom(op) => op.evaluate(value, parameter.as_bytes()).map_err(crate::TransactionError::Operator)?,
-                                    MethodOperator::UnconditionalMatch => true,
+                                MethodOperator::Custom(op) => op
+                                    .evaluate(value, parameter.as_bytes())
+                                    .map_err(crate::TransactionError::Operator)?,
+                                MethodOperator::UnconditionalMatch => true,
                                 MethodOperator::String(op) => op.evaluate(value, &rhs),
                                 MethodOperator::Numeric(op) => op.evaluate(value, &rhs),
                                 MethodOperator::Phrase(matcher) => matcher.is_match(value),
@@ -478,8 +486,10 @@ pub(super) fn request_headers(
                     let matched = match value.as_deref() {
                         None => false,
                         Some(value) => match operator {
-                            MethodOperator::Custom(op) => op.evaluate(value, parameter.as_bytes()).map_err(crate::TransactionError::Operator)?,
-                                    MethodOperator::UnconditionalMatch => true,
+                            MethodOperator::Custom(op) => op
+                                .evaluate(value, parameter.as_bytes())
+                                .map_err(crate::TransactionError::Operator)?,
+                            MethodOperator::UnconditionalMatch => true,
                             MethodOperator::String(op) => op.evaluate(value, parameter.as_bytes()),
                             MethodOperator::Numeric(op) => op.evaluate(value, parameter.as_bytes()),
                             MethodOperator::Phrase(matcher) => matcher.is_match(value),

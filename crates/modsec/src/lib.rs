@@ -263,7 +263,10 @@ enum MethodOperator {
     ValidateUrlEncoding,
     ValidateUtf8Encoding,
     IpMatch(crate::operators::IpMatch),
-    Regex { regex: regex::Regex, negated: bool },
+    Regex {
+        regex: regex::Regex,
+        negated: bool,
+    },
 }
 
 /// Ordered executable action attached to a compiled rule.
@@ -493,9 +496,8 @@ impl Engine {
         self.load_impl(source, None, &OperatorRegistry::new())
     }
 
-    /// Load using an explicitly configured operator registry. Registered operators are
-    /// resolved during compilation; execution support is not yet available and such
-    /// rules are rejected explicitly.
+    /// Load using an explicitly configured operator registry. Registered operators
+    /// are resolved at compile time and invoked synchronously for each candidate.
     pub fn load_with_operators(
         &self,
         source: &str,

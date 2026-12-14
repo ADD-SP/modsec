@@ -3,6 +3,25 @@ use std::{collections::BTreeMap, error::Error, fmt, sync::Arc};
 
 /// Synchronous byte-oriented custom operator. Implementations must be thread-safe
 /// because prepared rulesets may be shared between request threads.
+///
+/// ```
+/// use modsec::{Engine, Operator, OperatorError, OperatorRegistry, Request, Outcome};
+/// #[derive(Debug)] struct Equals;
+/// impl Operator for Equals {
+///     fn evaluate(&self, value: &[u8], parameter: &[u8]) -> Result<bool, OperatorError> {
+///         Ok(value == parameter)
+///     }
+/// }
+/// let mut operators = OperatorRegistry::new();
+/// operators.register("equals", Equals)?;
+/// let rules = Engine.load_with_operators(
+///     "SecRuleEngine On\nSecRule REQUEST_METHOD \"@equals POST\" \"id:1,phase:1,deny,status:403\"",
+///     &operators,
+/// )?;
+/// let mut tx = rules.transaction(Request::new("POST"));
+/// assert_eq!(tx.process_request_headers()?, Outcome::Deny { status: 403, rule_id: 1 });
+/// # Ok::<(), Box<dyn std::error::Error>>(())
+/// ```
 pub trait Operator: Send + Sync + fmt::Debug {
     /// Evaluate one candidate value against the compiled parameter.
     fn evaluate(&self, value: &[u8], parameter: &[u8]) -> Result<bool, OperatorError>;
@@ -104,31 +123,84 @@ mod tests {
 #[cfg(test)]
 mod compiler_lookup_tests {
     use super::*;
-    #[derive(Debug)]
-    struct Always;
-    impl Operator for Always {
-        fn evaluate(&self, _: &[u8], _: &[u8]) -> Result<bool, OperatorError> {
-            Ok(true)
-        }
-    }
     #[test]
-    fn configured_loader_resolves_registry_name_during_compilation() {
+    fn configured_loader_executes_registered_operator_and_unregistered_loader_rejects_it() {
+        #[derive(Debug)]
+        struct Equals;
+        impl Operator for Equals {
+            fn evaluate(&self, value: &[u8], parameter: &[u8]) -> Result<bool, OperatorError> {
+                Ok(value == parameter)
+            }
+        }
         let mut registry = OperatorRegistry::new();
-        registry.register("fruit", Always).unwrap();
-        let error = crate::Engine
+        registry.register("fruit", Equals).unwrap();
+        let rules = crate::Engine
             .load_with_operators(
-                "SecRuleEngine On\nSecRule REQUEST_METHOD \"@fruit\" \"id:9,phase:1,pass\"",
+                "SecRuleEngine On\nSecRule REQUEST_METHOD \"@fruit GET\" \"id:9,phase:1,deny,status:403\"",
                 &registry,
             )
-            .unwrap_err();
-        assert!(
-            error
-                .to_string()
-                .contains("registered operator execution is not supported yet")
+            .unwrap();
+        let mut tx = rules.transaction(crate::Request::new("GET"));
+        assert_eq!(
+            tx.process_request_headers().unwrap(),
+            crate::Outcome::Deny {
+                status: 403,
+                rule_id: 9
+            }
         );
         let error = crate::Engine
             .load("SecRuleEngine On\nSecRule REQUEST_METHOD \"@fruit\" \"id:9,phase:1,pass\"")
             .unwrap_err();
         assert!(error.to_string().contains("unsupported operator"));
+    }
+
+    #[test]
+    fn custom_operator_nonmatch_and_runtime_error_are_observable() {
+        #[derive(Debug)]
+        struct Fail;
+        impl Operator for Fail {
+            fn evaluate(&self, _: &[u8], _: &[u8]) -> Result<bool, OperatorError> {
+                Err(OperatorError("fruit failure".into()))
+            }
+        }
+        let mut registry = OperatorRegistry::new();
+        #[derive(Debug)]
+        struct Equals;
+        impl Operator for Equals {
+            fn evaluate(&self, value: &[u8], parameter: &[u8]) -> Result<bool, OperatorError> {
+                Ok(value == parameter)
+            }
+        }
+        registry.register("fruit", Equals).unwrap();
+        let source = "SecRuleEngine On\nSecRule REQUEST_METHOD \"@fruit POST\" \"id:9,phase:1,deny,status:418\"";
+        let rules = crate::Engine
+            .load_with_operators(source, &registry)
+            .unwrap();
+        let mut yes = rules.transaction(crate::Request::new("POST"));
+        assert_eq!(
+            yes.process_request_headers().unwrap(),
+            crate::Outcome::Deny {
+                status: 418,
+                rule_id: 9
+            }
+        );
+        let mut no = rules.transaction(crate::Request::new("GET"));
+        assert_eq!(
+            no.process_request_headers().unwrap(),
+            crate::Outcome::Continue
+        );
+
+        registry.register("fail", Fail).unwrap();
+        let rules = crate::Engine
+            .load_with_operators(
+                "SecRuleEngine On\nSecRule REQUEST_METHOD \"@fail\" \"id:10,phase:1,pass\"",
+                &registry,
+            )
+            .unwrap();
+        let mut tx = rules.transaction(crate::Request::new("GET"));
+        assert!(matches!(
+            tx.process_request_headers(),
+            Err(crate::TransactionError::Operator(_))
+        ));
     }
 }
