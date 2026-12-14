@@ -61,7 +61,21 @@ for line in sys.stdin:
         .unwrap();
     writeln!(child.stdin.take().unwrap(), "{input}").unwrap();
     let output = child.wait_with_output().unwrap();
-    let status: Value = serde_json::from_slice(&output.stdout).unwrap();
+    assert!(
+        output.status.success(),
+        "slate-diff exited with {}; stdout: {}; stderr: {}",
+        output.status,
+        String::from_utf8_lossy(&output.stdout),
+        String::from_utf8_lossy(&output.stderr)
+    );
+    let status: Value = serde_json::from_slice(&output.stdout).unwrap_or_else(|error| {
+        panic!(
+            "slate-diff emitted invalid/empty JSON ({error}); exit: {}; stdout: {}; stderr: {}",
+            output.status,
+            String::from_utf8_lossy(&output.stdout),
+            String::from_utf8_lossy(&output.stderr)
+        )
+    });
     let evidence = fs::read_dir(evidence)
         .unwrap()
         .next()
