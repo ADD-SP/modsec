@@ -16,6 +16,9 @@ pub enum Token {
     /// The `Include` directive keyword.
     #[token("Include")]
     Include,
+    /// A `SecAction` directive keyword.
+    #[token("SecAction")]
+    SecAction,
     /// A quoted string, including its surrounding quote characters.
     #[regex(r#""([^"\\]|\\.)*""#)]
     Quoted,
@@ -91,9 +94,9 @@ mod tests {
     }
 
     #[test]
-    fn lexes_unsupported_syntax_for_parser_rejection() {
+    fn lexes_secaction_keyword_for_parser_lowering() {
         let got = lex("SecAction \"pass\"").unwrap();
-        assert_eq!(got[0].token, Token::Word);
+        assert_eq!(got[0].token, Token::SecAction);
     }
 
     #[test]

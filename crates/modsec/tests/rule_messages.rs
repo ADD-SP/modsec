@@ -9,7 +9,7 @@ fn gap_0001_exact_fixture_loads_and_records_message_on_matching_transaction() {
 
     let mut post = rules.transaction(Request::new("POST"));
     assert_eq!(
-        post.process_request_headers(),
+        post.process_request_headers().unwrap(),
         Outcome::Deny {
             status: 402,
             rule_id: 11
@@ -24,7 +24,7 @@ fn gap_0001_exact_fixture_loads_and_records_message_on_matching_transaction() {
     assert_eq!(post.messages()[0].logdata, None);
 
     let mut get = rules.transaction(Request::new("GET"));
-    assert_eq!(get.process_request_headers(), Outcome::Continue);
+    assert_eq!(get.process_request_headers().unwrap(), Outcome::Continue);
     assert!(get.messages().is_empty());
 }
 
@@ -38,7 +38,7 @@ fn captures_messages_order_and_nolog_and_keeps_transactions_isolated() {
     );
     let rules = Engine.load(source).unwrap();
     let mut get = rules.transaction(Request::new("GET"));
-    assert_eq!(get.process_request_headers(), Outcome::Continue);
+    assert_eq!(get.process_request_headers().unwrap(), Outcome::Continue);
     assert_eq!(get.messages().len(), 1);
     assert_eq!(get.messages()[0].message.as_deref(), Some("logged pass"));
     assert_eq!(get.messages()[0].logdata.as_deref(), Some("data"));
@@ -46,7 +46,7 @@ fn captures_messages_order_and_nolog_and_keeps_transactions_isolated() {
 
     let mut post = rules.transaction(Request::new("POST"));
     assert_eq!(
-        post.process_request_headers(),
+        post.process_request_headers().unwrap(),
         Outcome::Deny {
             status: 402,
             rule_id: 11
@@ -75,7 +75,7 @@ fn runs_matching_pass_rules_in_order_then_stops_at_deny() {
     let rules = Engine.load(source).unwrap();
     let mut post = rules.transaction(Request::new("POST"));
     assert_eq!(
-        post.process_request_headers(),
+        post.process_request_headers().unwrap(),
         Outcome::Deny {
             status: 403,
             rule_id: 22
@@ -96,7 +96,7 @@ fn runs_matching_pass_rules_in_order_then_stops_at_deny() {
         [Some("first"), Some("second"), Some("denied")]
     );
     let mut get = rules.transaction(Request::new("GET"));
-    assert_eq!(get.process_request_headers(), Outcome::Continue);
+    assert_eq!(get.process_request_headers().unwrap(), Outcome::Continue);
     assert!(get.messages().is_empty());
 }
 

@@ -229,7 +229,7 @@ mod tests {
             .unwrap();
         let mut tx = rules.transaction(super::super::Request::new("POST"));
         assert_eq!(
-            tx.process_request_headers(),
+            tx.process_request_headers().unwrap(),
             super::super::Outcome::Deny {
                 status: 403,
                 rule_id: 9
