@@ -6,69 +6,6 @@
 //! current action list; it does not transform bytes itself.
 
 use std::borrow::Cow;
-use std::sync::Arc;
-
-/// A transformation prepared for execution, including per-ruleset extensions.
-#[derive(Clone)]
-pub(crate) enum PreparedTransformation {
-    BuiltIn(Transformation),
-    Custom(Arc<dyn crate::extension::Transformation>),
-}
-
-impl std::fmt::Debug for PreparedTransformation {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        match self {
-            Self::BuiltIn(t) => f.debug_tuple("BuiltIn").field(t).finish(),
-            Self::Custom(t) => f.debug_tuple("Custom").field(t).finish(),
-        }
-    }
-}
-
-/// Apply one prepared extension or built-in transformation, retaining typed extension failures.
-pub(crate) fn apply_prepared(
-    input: &[u8],
-    transformation: &PreparedTransformation,
-) -> Result<Vec<u8>, crate::extension::TransformationError> {
-    match transformation {
-        PreparedTransformation::Custom(t) => t.transform(input),
-        PreparedTransformation::BuiltIn(t) => {
-            Ok(apply_transformations(input, std::slice::from_ref(t)).into_owned())
-        }
-    }
-}
-
-#[cfg(test)]
-mod prepared_extension_tests {
-    use super::*;
-    use crate::extension::TransformationError;
-
-    #[derive(Debug)]
-    struct Prefix;
-    impl crate::extension::Transformation for Prefix {
-        fn transform(&self, value: &[u8]) -> Result<Vec<u8>, TransformationError> {
-            let mut out = b"fruit:".to_vec();
-            out.extend_from_slice(value);
-            Ok(out)
-        }
-    }
-
-    #[test]
-    fn prepared_custom_transformation_produces_bytes_and_preserves_typed_failure() {
-        let prepared = PreparedTransformation::Custom(Arc::new(Prefix));
-        assert_eq!(apply_prepared(b"apple", &prepared).unwrap(), b"fruit:apple");
-        #[derive(Debug)]
-        struct Fail;
-        impl crate::extension::Transformation for Fail {
-            fn transform(&self, _: &[u8]) -> Result<Vec<u8>, TransformationError> {
-                Err(TransformationError("failed".into()))
-            }
-        }
-        assert_eq!(
-            apply_prepared(b"apple", &PreparedTransformation::Custom(Arc::new(Fail))),
-            Err(TransformationError("failed".into()))
-        );
-    }
-}
 
 /// Parsed, immutable Unicode code-page mapping table.
 #[derive(Debug, Clone, PartialEq, Eq)]
