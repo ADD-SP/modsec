@@ -63,18 +63,39 @@ SecRule TX:source "@rx (abcdef)" "id:4,phase:1,pass,setvar:TX.source=x,capture"
 
 #[test]
 fn mixed_collection_targets_preserve_capture_source_order() {
-    let headers = [Header { name: b"X-Header", value: b"header" }];
+    let headers = [Header {
+        name: b"X-Header",
+        value: b"header",
+    }];
     let scalar_first = Engine.load(concat!(
         "SecRuleEngine On\n",
         r#"SecRule REQUEST_METHOD|REQUEST_HEADERS|!REQUEST_HEADERS:X-Skip "@rx ^(GET|header)$" "id:11,phase:1,pass,capture""#, "\n",
         r#"SecRule TX:0 "@streq GET" "id:12,phase:1,deny,status:411""#, "\n",
     )).unwrap();
-    assert_eq!(scalar_first.transaction(Request::new("GET").with_headers(&headers)).process_request_headers().unwrap(), Outcome::Deny { status: 411, rule_id: 12 });
+    assert_eq!(
+        scalar_first
+            .transaction(Request::new("GET").with_headers(&headers))
+            .process_request_headers()
+            .unwrap(),
+        Outcome::Deny {
+            status: 411,
+            rule_id: 12
+        }
+    );
 
     let collection_first = Engine.load(concat!(
         "SecRuleEngine On\n",
         r#"SecRule REQUEST_HEADERS|REQUEST_METHOD|!REQUEST_HEADERS:X-Skip "@rx ^(GET|header)$" "id:13,phase:1,pass,capture""#, "\n",
         r#"SecRule TX:0 "@streq header" "id:14,phase:1,deny,status:412""#, "\n",
     )).unwrap();
-    assert_eq!(collection_first.transaction(Request::new("GET").with_headers(&headers)).process_request_headers().unwrap(), Outcome::Deny { status: 412, rule_id: 14 });
+    assert_eq!(
+        collection_first
+            .transaction(Request::new("GET").with_headers(&headers))
+            .process_request_headers()
+            .unwrap(),
+        Outcome::Deny {
+            status: 412,
+            rule_id: 14
+        }
+    );
 }
