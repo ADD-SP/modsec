@@ -9,6 +9,8 @@ verification/crs/candidate-observer/build.sh /path/to/engine /tmp/candidate-obse
 /tmp/candidate-observer /path/to/trusted-rules.conf < synthetic.jsonl
 ```
 
+这是独立 `rustc` 测试工具，不是 Cargo 包；刻意不包含嵌套 `Cargo.toml` 或锁文件。引擎依赖仅为所提供引擎工作区构建出的 `modsec` 库；适配器侧 Rust 依赖仅为通过锁定的父级 `verification/crs` manifest 构建取得的 `serde_json`。构建脚本从这两个精确构建的 Cargo JSON 输出中解析产物，并使用全新的临时 target 目录；不读取或修改 `CARGO_TARGET_DIR`，退出时清理临时目录。
+
 运行可执行的合成 JSONL CLI 自测（仅构建一次，并通过同一 stdin 管道输入三行）：
 
 ```sh
@@ -33,3 +35,5 @@ rustfmt +nightly --check --edition=2024 verification/crs/candidate-observer/src/
 每个 status 都是输入响应状态，不是宿主未来生成的响应状态。每个已处理阶段后立即获取 intervention；发生破坏性干预后停止后续阶段，并不声称已处理 logging。Audit 观测仍为 pending/unsupported。合成测试覆盖 phase-1 拒绝及非破坏性控制；仅为实现冒烟测试。
 
 预检要求 `id` 为非空字符串，拒绝未知的 envelope/transaction 字段，并在执行该场景的任一事务前拒绝非零 `wait_ms`。仅接受 version `1.1` 与 protocol scheme `http`；传给引擎的请求 protocol 为 `1.1`，响应 protocol 为 `HTTP/1.1`。观测包含 Connection 与 Uri 阶段。日志 message/data 同时保留 UTF-8 有损显示和精确字节数组。这些只是投影观测，尚未独立证明与宿主预期一致。
+
+构建实现：`build.sh` 会依据此源码和所提供引擎的 `Cargo.lock` 生成临时 Cargo workspace，且只添加本地适配器 package 条目。该锁文件必须已解析 `serde_json` 1.0.28。Cargo build/test/Clippy 均使用 `--locked`；不构建父级 CRS，也不访问 registry。引擎路径会进行 TOML 转义，构建产物放在全新且显式指定的 target 目录，不受 `CARGO_TARGET_DIR` 影响。输出路径及临时目录可包含空格。构建检查 nightly rustfmt。
