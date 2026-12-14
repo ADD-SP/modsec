@@ -457,6 +457,7 @@ mod tests {
                 negated: false,
             },
             actions,
+            chain: false,
             id,
             phase: 1,
             log: true,
