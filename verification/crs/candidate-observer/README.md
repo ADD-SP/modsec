@@ -4,39 +4,24 @@ This narrow observer executes only locally supplied v1 JSON records with one tru
 
 Preflight requires a nonempty string `id`, rejects unknown envelope/transaction keys, and rejects any `wait_ms` other than zero before running any transaction in that scenario. Inputs accept only version `1.1` and protocol scheme `http`; the engine request protocol is `1.1`, while response protocol is supplied as `HTTP/1.1`. Connection and Uri stages are included. Log message/data have both UTF-8-lossy display values and exact byte arrays. These are projected observations only; protocol behavior has not been independently established against host expectations.
 
-Build against the supplied engine source tree (must have Cargo.lock):
+On a phase error after successful compilation, `load.status` remains `accepted`; earlier transaction/stage observations are retained, and the failing stage and remaining stages/transactions are marked failed or not executed. Error observations include engine kind, context frames, raw display detail, phase, and transaction ordinal. Each processed phase is followed by an intervention check; disruptive intervention stops later phases, so logging is not claimed as processed. Engine execution errors are reported as not completed, never as assertion failures. A phase-1 denial and a non-disruptive control are covered by synthetic smoke tests only.
+
+## Build and selftest
+
+Requirements: Rust/Cargo, Python 3 (used by the selftest), and `rustfmt +nightly`. From the repository root, build and run using a local engine workspace and trusted local rules:
 
 ```sh
 verification/crs/candidate-observer/build.sh /path/to/engine /tmp/candidate-observer
 /tmp/candidate-observer /path/to/trusted-rules.conf < synthetic.jsonl
-```
-
-Run the executable synthetic JSONL CLI selftest (builds once and feeds three
-rows through one stdin pipe):
-
-```sh
 verification/crs/candidate-observer/selftest.sh /path/to/engine
 ```
 
-This is a standalone adapter source tree rather than a checked-in Cargo package. `build.sh` creates a temporary Cargo workspace, copies this source and the supplied engine's checked-in `Cargo.lock`, and appends only the local adapter package entry. The generated manifest depends on the supplied engine's `modsec` crate and `serde_json = 1.0.28`; therefore the engine lockfile must already include that exact serde_json version and its resolved dependencies. No parent CRS build, registry access, or production source/lockfile modification is performed. The absolute engine path is encoded for TOML, including spaces and quotes. All Cargo commands use `--locked` and an explicit temporary target directory, independent of `CARGO_TARGET_DIR`; the temporary workspace is removed on exit. The requested executable path is preserved, including spaces.
+`build.sh` generates a temporary Cargo workspace from this source and the supplied engine's `Cargo.lock`, adding only the local adapter package stanza. The engine dependency is its local `modsec` package; the adapter dependency is external `serde_json = 1.0.28`, which must be the exact version resolved in that lockfile. Cargo build, test, and all-target Clippy use `--locked`; rustfmt is checked with nightly. Prepopulate the Cargo cache and set `CARGO_NET_OFFLINE=true` for offline use (`--locked` alone does not disable registry access). No parent CRS build or production source/lockfile modification is performed. Engine paths are TOML-escaped; a fresh explicit target directory is used independent of `CARGO_TARGET_DIR`, temporary files are removed on exit, and output/temp paths may contain spaces. The selftest builds once and pipes four synthetic JSONL rows (valid batch, unsupported wait, malformed JSON, valid fresh scenario) through the executable. It asserts result count, identity/accounting, derived stages, syntax-error metadata, zero malformed/unsupported transactions, server-log observations, and scenario isolation. This is a synthetic smoke test only.
 
-Build performs locked Cargo build, tests, all-target Clippy with `-D warnings`, and nightly rustfmt check. The smoke test is synthetic and local only.
+Rule files must be trusted, ordinary, inert local rules without includes. This implementation supports simple requests and request/response header/body/logging lifecycle only. It does not establish engine/adapter equivalence, FTW stage identity, audit parity, or support for arbitrary rules. No corpus is run.
 
-It asserts valid/malformed/valid row accounting, identities, derived stage IDs,
-JSON syntax-error metadata, no transactions for malformed input, and fresh
-scenario isolation. This is a synthetic smoke test only.
+## Batch observer result accounting
 
-The build runs `cargo build --locked` for both source trees and uses `rustc --extern modsec` from the source-built engine. Rule files must be trusted, ordinary inert local rules without includes. This implementation supports simple requests and request/response header/body/logging lifecycle only. It does not establish engine/adapter equivalence, FTW stage identity, audit parity, or support for arbitrary rules. No corpus is run.
-# Batch observer result accounting
+The executable emits exactly one JSON result for each stdin JSONL row, including malformed JSON rows (`id: null`, `input_line`, and `not_processed`). Valid rows retain their supplied scenario `id`; outputs contain ordered transaction observations with count, ordinal, and `stage_id` derived from scenario ID plus zero-based transaction index. The transport has no input `stage_id`, so this is explicitly derived correlation, not identity proof. Preflight failure suppresses all transaction observations (no partial input is processed). The `load.status` distinguishes accepted trusted source, typed parser rejection (`rejected` with raw engine diagnostic), and unsupported/preflight outcome.
 
-The executable emits exactly one JSON result for each stdin JSONL row, including malformed JSON rows (`id: null`, `input_line`, and `not_processed`). Valid rows retain their supplied scenario `id`; outputs contain ordered transaction observations with count, ordinal, and `stage_id` derived from scenario ID plus zero-based transaction index. The transport has no input `stage_id`, so this is explicitly derived correlation, not identity proof. Preflight failure suppresses all transaction observations (no partial input is processed). The `load.status` distinguishes accepted trusted source, typed parser rejection (`rejected` with raw engine diagnostic), and unsupported/preflight outcome. Engine execution errors are reported as not-completed, never as assertion failures.
-
-Each status is the input response status, not a host-generated future response status. The observer takes intervention immediately after each processed phase, stops subsequent phases after disruptive intervention, and does not claim logging was processed in that case. A phase error after successful compilation keeps `load.status: accepted`, all earlier transaction/stage observations, and marks the failing stage and remaining stages/transactions as failed or not executed. It includes the engine error kind, context frames, raw display detail, phase, and transaction ordinal. Audit observations remain pending/unsupported. Synthetic tests cover a phase-1 denial and a non-disruptive control; they are implementation smoke tests only.
-
-Build implementation: `build.sh` generates a temporary Cargo workspace from
-this source and the supplied engine's `Cargo.lock`, adding only the local
-adapter package stanza. It requires that lockfile already resolve `serde_json`
-1.0.28. Cargo build/test/Clippy use `--locked`; no parent CRS build or registry
-access is performed. Engine paths are TOML-escaped and build output lives in a
-fresh explicit target directory, independent of `CARGO_TARGET_DIR`. The output
-path and temporary directory may contain spaces. Nightly rustfmt is checked.
+Each status is the input response status, not a host-generated future response status. Audit observations remain pending/unsupported. These are projected observations only, not proof of protocol equivalence.
