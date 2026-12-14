@@ -177,12 +177,9 @@ pub fn inherit(default: &DefaultAction, rule_actions: &str) -> Result<DefaultAct
             }
             ("pass", None) => result.disruptive = DisruptiveAction::Pass,
             ("deny", None) => result.disruptive = DisruptiveAction::Deny,
-            ("block", None) => {
-                return Err(err(
-                    a.span.start,
-                    "`block` default is not executable by this engine",
-                ));
-            }
+            // ModSecurity's block action evaluates the phase default's
+            // disruptive action; it does not replace that action.
+            ("block", None) => {}
             ("log", None) => result.log = true,
             ("nolog", None) => result.log = false,
             ("auditlog", None) => {

@@ -1,7 +1,7 @@
 //! Generated syntax-only parser for SecRule target lists.
 //!
-//! Targets remain borrowed source slices and retain byte spans. This module
-//! does not resolve variables, apply exclusions, or lower rules for execution.
+//! Targets retain byte spans and can be compiled into a reusable selector over
+//! borrowed request headers and arguments. This is standalone, not evaluator wiring.
 
 /// One parsed target in its original source order.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -33,7 +33,10 @@ peg::parser! {
     grammar targets() for str {
         rule ws() = [' ' | '\t' | '\r' | '\n']*
         rule word() = (!("|" / ":" / "!" / "," / " " / "\t" / "\r" / "\n" / "\"" / "'") [_])+
-        rule selector() = ("'" (!"'" [_])* "'") / ("\"" (!"\"" [_])* "\"") / (!("'" / "\"") !("|" / "," / " " / "\t" / "\r" / "\n") [_])+
+        // A slash-delimited name regex owns its interior, including target
+        // separators such as `|`; escaped slashes do not terminate it.
+        rule regex_selector() = !("/*" / "//") "/" (("\\" [_]) / (!"/" [_]))+ "/"
+        rule selector() = regex_selector() / ("'" (!"'" [_])* "'") / ("\"" (!"\"" [_])* "\"") / (!("'" / "\"") !("|" / "," / " " / "\t" / "\r" / "\n") [_])+
         rule target() -> (usize, usize) = ws() start:position!() "!"? word() (":" selector())? end:position!() ws() { (start, end) }
         pub rule list() -> Vec<(usize, usize)> = ws() first:target() rest:("|" next:target() { next })* ws() ![_] { let mut v = vec![first]; v.extend(rest); v }
     }
@@ -72,6 +75,167 @@ pub fn parse(source: &str) -> Result<Vec<Target<'_>>, ParseError> {
             })
         })
         .collect()
+}
+
+use crate::{Argument, ArgumentView, Request};
+
+/// A selected borrowed request member. No name or value bytes are copied.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Candidate<'a> {
+    /// Original member name bytes.
+    pub name: &'a [u8],
+    /// Original member value bytes.
+    pub value: &'a [u8],
+}
+
+/// Failure while compiling or applying a target list.
+#[derive(Debug)]
+pub enum SelectionError {
+    /// Invalid target-list syntax.
+    Parse(ParseError),
+    /// Unsupported candidate family.
+    UnsupportedFamily(String),
+    /// Invalid PCRE2 name expression.
+    Regex(crate::regex::RegexError),
+}
+impl std::fmt::Display for SelectionError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::Parse(e) => e.fmt(f),
+            Self::UnsupportedFamily(name) => write!(f, "unsupported target family {name}"),
+            Self::Regex(e) => write!(f, "invalid target name regex: {e}"),
+        }
+    }
+}
+impl std::error::Error for SelectionError {
+    fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
+        match self {
+            Self::Parse(e) => Some(e),
+            Self::Regex(e) => Some(e),
+            _ => None,
+        }
+    }
+}
+
+#[derive(Debug, Clone)]
+enum NameMatch {
+    Any,
+    Exact(Vec<u8>),
+    Regex(crate::regex::Regex),
+}
+impl NameMatch {
+    fn compile(value: Option<&str>) -> Result<Self, SelectionError> {
+        let Some(s) = value else { return Ok(Self::Any) };
+        let s = s.trim_matches(['\'', '"']);
+        if s.starts_with('/') && s.ends_with('/') && s.len() >= 2 {
+            return crate::regex::Regex::new(&s[1..s.len() - 1])
+                .map(Self::Regex)
+                .map_err(SelectionError::Regex);
+        }
+        Ok(Self::Exact(s.as_bytes().to_vec()))
+    }
+    fn matches(&self, bytes: &[u8]) -> Result<bool, SelectionError> {
+        match self {
+            Self::Any => Ok(true),
+            Self::Exact(name) => Ok(name == bytes),
+            Self::Regex(re) => re.is_match(bytes).map_err(SelectionError::Regex),
+        }
+    }
+}
+#[derive(Debug, Clone)]
+struct Rule {
+    family: String,
+    name: NameMatch,
+    excluded: bool,
+}
+
+/// Compiled positive and negative selectors. Exclusions are applied to the
+/// union of positive selectors regardless of their textual position.
+#[derive(Debug, Clone)]
+pub struct Compiled {
+    rules: Vec<Rule>,
+}
+impl Compiled {
+    /// Compile a parsed target-list source once for repeated requests.
+    /// Currently candidate families are `REQUEST_HEADERS` and `ARGS`.
+    pub fn new(source: &str) -> Result<Self, SelectionError> {
+        let rules = parse(source)
+            .map_err(SelectionError::Parse)?
+            .into_iter()
+            .map(|target| {
+                let family = target.variable.to_ascii_uppercase();
+                if family != "REQUEST_HEADERS" && family != "ARGS" {
+                    return Err(SelectionError::UnsupportedFamily(family));
+                }
+                Ok(Rule {
+                    family,
+                    name: NameMatch::compile(target.selector)?,
+                    excluded: target.excluded,
+                })
+            })
+            .collect::<Result<_, _>>()?;
+        Ok(Self { rules })
+    }
+
+    /// Select candidates from the public borrowed request inputs, preserving
+    /// original order, duplicate members, names, values and arbitrary bytes.
+    pub fn select<'a>(
+        &self,
+        request: &'a Request<'_>,
+    ) -> Result<Vec<Candidate<'a>>, SelectionError> {
+        let mut out = Vec::new();
+        for (family, items) in [
+            (
+                "REQUEST_HEADERS",
+                request
+                    .headers()
+                    .iter()
+                    .map(|h| Candidate {
+                        name: h.name,
+                        value: h.value,
+                    })
+                    .collect::<Vec<_>>(),
+            ),
+            ("ARGS", argument_candidates(request.argument_view())),
+        ] {
+            for item in items {
+                let mut included = false;
+                let mut excluded = false;
+                for rule in self.rules.iter().filter(|r| r.family == family) {
+                    if rule.name.matches(item.name)? {
+                        if rule.excluded {
+                            excluded = true;
+                        } else {
+                            included = true;
+                        }
+                    }
+                }
+                if included && !excluded {
+                    out.push(item);
+                }
+            }
+        }
+        Ok(out)
+    }
+}
+
+fn argument_candidates<'a>(view: ArgumentView<'a>) -> Vec<Candidate<'a>> {
+    fn from<'a>(args: &[Argument<'a>]) -> Vec<Candidate<'a>> {
+        args.iter()
+            .map(|a| Candidate {
+                name: a.name,
+                value: a.value,
+            })
+            .collect()
+    }
+    match view {
+        ArgumentView::Query(q) | ArgumentView::Form(q) => from(q),
+        ArgumentView::Combined { query, form } => {
+            let mut all = from(query);
+            all.extend(from(form));
+            all
+        }
+    }
 }
 
 #[cfg(test)]
@@ -120,5 +284,15 @@ mod tests {
         ] {
             assert!(parse(bad).is_err(), "accepted {bad:?}");
         }
+    }
+
+    #[test]
+    fn regex_alternation_is_not_a_target_separator_and_lists_still_split() {
+        let parsed =
+            parse(r#"ARGS:/^(alpha|beta)$/|REQUEST_HEADERS:'X|Quoted'|ARGS:gamma"#).unwrap();
+        assert_eq!(parsed.len(), 3);
+        assert_eq!(parsed[0].selector, Some("/^(alpha|beta)$/"));
+        assert_eq!(parsed[1].selector, Some("'X|Quoted'"));
+        assert_eq!(parsed[2].selector, Some("gamma"));
     }
 }

@@ -90,6 +90,60 @@ fn target_lists_match_either_target_and_reject_unsupported_members() {
 }
 
 #[test]
+fn ipmatch_compiles_and_executes_request_tx_negative_and_cidr_rules() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_METHOD|REQUEST_URI \"@ipMatch 192.0.2.0/24,2001:db8::1\" \"id:80,phase:1,deny\"\n",
+        "SecRule REQUEST_METHOD \"@streq SET\" \"id:81,phase:1,pass,setvar:tx.client_ip=192.0.2.17\"\n",
+        "SecRule TX:client_ip \"@ipMatch 192.0.2.0/24\" \"id:82,phase:1,deny\"\n",
+    )).unwrap();
+    let mut tx = rules.transaction(Request::with_uri(b"GET", b"192.0.2.17"));
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 80
+        }
+    );
+    let mut tx = rules.transaction(Request::new("POST"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_METHOD \"@streq SET\" \"id:83,phase:1,pass,setvar:tx.client_ip=203.0.113.8\"\n",
+        "SecRule TX:client_ip \"!@ipMatch 192.0.2.0/24\" \"id:84,phase:1,deny\"\n",
+    )).unwrap();
+    let mut tx = rules.transaction(Request::new("SET"));
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 84
+        }
+    );
+    // A missing TX variable must not match either polarity. In particular,
+    // negation must not turn absence into a match and trigger an action.
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule TX:unset \"@ipMatch 192.0.2.0/24\" \"id:87,phase:1,deny\"\n",
+            "SecRule TX:unset \"!@ipMatch 192.0.2.0/24\" \"id:88,phase:1,deny\"\n",
+        ))
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert!(
+        Engine
+            .load("SecRule REQUEST_METHOD \"@ipMatch 192.0.2.0/33\" \"id:85,phase:1,deny\"\n")
+            .is_err()
+    );
+    assert!(
+        Engine
+            .load("SecRule REQUEST_METHOD \"@ipMatch @/etc/passwd\" \"id:86,phase:1,deny\"\n")
+            .is_err()
+    );
+}
+
+#[test]
 fn uri_query_and_cookie_selectors_execute_via_engine() {
     let headers = [Header {
         name: b"Cookie",
@@ -136,6 +190,93 @@ fn uri_query_and_cookie_selectors_execute_via_engine() {
 }
 
 #[test]
+fn cookie_collections_named_duplicates_empty_values_and_absence_execute() {
+    let headers = [
+        Header {
+            name: b"Cookie",
+            value: b"color=blue; fruit=pear; color=; color=green",
+        },
+        Header {
+            name: b"cookie",
+            value: b"fruit=apple",
+        },
+    ];
+    let req = Request::new("GET").with_headers(&headers);
+    assert_eq!(
+        run(
+            r#"SecRule REQUEST_COOKIES:color "@streq green" "id:31,phase:1,deny""#,
+            req
+        ),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 31
+        }
+    );
+    // Native v3.0.17 control: dictionary keyed-value lookup is ASCII-case-insensitive,
+    // while REQUEST_COOKIES_NAMES returns original spelling for value matching.
+    assert_eq!(
+        run(
+            r#"SecRule REQUEST_COOKIES:color "@streq blue" "id:36,phase:1,deny""#,
+            Request::new("GET").with_headers(&[Header {
+                name: b"Cookie",
+                value: b"Color=blue"
+            }])
+        ),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 36
+        }
+    );
+    assert_eq!(
+        run(
+            r#"SecRule REQUEST_COOKIES_NAMES "@streq color" "id:37,phase:1,deny""#,
+            Request::new("GET").with_headers(&[Header {
+                name: b"Cookie",
+                value: b"Color=blue"
+            }])
+        ),
+        Outcome::Continue
+    );
+    assert_eq!(
+        run(
+            r#"SecRule REQUEST_COOKIES_NAMES "@streq fruit" "id:32,phase:1,deny""#,
+            Request::new("GET").with_headers(&headers)
+        ),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 32
+        }
+    );
+    assert_eq!(
+        run(
+            r#"SecRule REQUEST_COOKIES_COUNT "@streq 5" "id:33,phase:1,deny""#,
+            Request::new("GET").with_headers(&headers)
+        ),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 33
+        }
+    );
+    assert_eq!(
+        run(
+            r#"SecRule REQUEST_COOKIES:missing "@streq pear" "id:34,phase:1,deny""#,
+            Request::new("GET").with_headers(&headers)
+        ),
+        Outcome::Continue
+    );
+    assert_eq!(
+        run(
+            r#"SecRule REQUEST_COOKIES:color "@streq " "id:35,phase:1,deny""#,
+            Request::new("GET").with_headers(&headers)
+        ),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 35
+        }
+    );
+}
+
+#[test]
 fn unsupported_variable_and_operator_are_errors() {
     assert!(
         Engine
@@ -148,5 +289,44 @@ fn unsupported_variable_and_operator_are_errors() {
                 "SecRuleEngine On\nSecRule REQUEST_HEADERS \"@contains x\" \"id:1,phase:1,deny\"\n"
             )
             .is_err()
+    );
+}
+
+#[test]
+fn phrase_operator_matches_selected_headers_and_applies_negation() {
+    let matching = [
+        Header {
+            name: b"X-Test",
+            value: b"ordinary",
+        },
+        Header {
+            name: b"X-Test",
+            value: b"the malicious phrase",
+        },
+    ];
+    let rule = r#"SecRule REQUEST_HEADERS:X-Test "@pm malicious phrase" "id:79,phase:1,deny""#;
+    assert_eq!(
+        run(rule, Request::new("GET").with_headers(&matching)),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 79
+        }
+    );
+
+    let clean = [Header {
+        name: b"X-Test",
+        value: b"ordinary",
+    }];
+    let negated = r#"SecRule REQUEST_HEADERS:X-Test "!@pm malicious phrase" "id:80,phase:1,deny""#;
+    assert_eq!(
+        run(negated, Request::new("GET").with_headers(&clean)),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 80
+        }
+    );
+    assert_eq!(
+        run(negated, Request::new("GET").with_headers(&matching)),
+        Outcome::Continue
     );
 }
