@@ -27,6 +27,7 @@ pub(super) fn request_headers(
                 let matched = match operator {
                     MethodOperator::String(op) => op.evaluate(method, parameter.as_bytes()),
                     MethodOperator::Numeric(op) => op.evaluate(method, parameter.as_bytes()),
+                    MethodOperator::Phrase(matcher) => matcher.is_match(method),
                 };
                 crate::operators::negate(matched, *negated)
             }
@@ -41,6 +42,7 @@ pub(super) fn request_headers(
                 let matched = value.is_some_and(|value| match operator {
                     MethodOperator::String(op) => op.evaluate(value, &rhs),
                     MethodOperator::Numeric(op) => op.evaluate(value, &rhs),
+                    MethodOperator::Phrase(matcher) => matcher.is_match(value),
                 });
                 crate::operators::negate(matched, *negated)
             }

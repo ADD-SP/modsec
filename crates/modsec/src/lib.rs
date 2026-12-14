@@ -117,6 +117,7 @@ enum RuleCondition {
 enum MethodOperator {
     String(StringOperator),
     Numeric(NumericOperator),
+    Phrase(phrase::PhraseMatcher),
 }
 
 /// Ordered executable action attached to a compiled rule.
