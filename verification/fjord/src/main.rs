@@ -289,7 +289,7 @@ fn generation(seed: u64, mode: &str, i: u64) -> (String, String, String) {
     let id = 930000 + (r.next() % 60000);
     let phase = 1 + r.next() % 5;
     let rule = match mode {
-        "foundation" => match i % 8 {
+        "foundation" => match i % 9 {
             0 => format!("SecRule REQUEST_METHOD \"@streq GET\" \"id:{id},phase:1,pass,log\""),
             1 => format!(
                 "SecRule REQUEST_URI \"@contains fjord\" \"id:{id},phase:1,pass,setvar:tx.fjord=1\"\nSecRule TX:fjord \"@streq 1\" \"id:{},phase:1,deny,status:403\"",
@@ -306,10 +306,14 @@ fn generation(seed: u64, mode: &str, i: u64) -> (String, String, String) {
             6 => format!(
                 "SecRule REQUEST_URI \"@contains block\" \"id:{id},phase:1,deny,status:418\""
             ),
-            _ => format!(
+            7 => format!(
                 "SecRule REQUEST_METHOD \"@streq GET\" \"id:{id},phase:1,pass,log\"\nSecRule REQUEST_METHOD \"@streq GET\" \"id:{},phase:1,pass,setvar:tx.seen=1\"",
                 id + 1
             ),
+            // A deliberately invalid phase is the rejection-side foundation
+            // witness. Keep an ordinary paired transaction so the transport
+            // remains uniform even though a conforming loader rejects it.
+            _ => format!("SecRule REQUEST_METHOD \"@streq GET\" \"id:{id},phase:9,pass,log\""),
         },
         "mutation" => {
             // Mutate real parents from several recursive grammar families.
@@ -663,6 +667,9 @@ mod tests {
         assert!(chain.contains("alpha=1"));
         assert!(uri.contains("/fjord/block"));
         assert!(header.contains("\"X-Fjord\",\"alpha\""));
+        let rejection = case(5, "foundation", 8);
+        assert!(rejection.contains("phase:9"));
+        assert!(rejection.contains("\"transactions\":[{"));
     }
     #[test]
     fn mutation_cases_are_single_deltas_from_a_valid_shaped_parent() {

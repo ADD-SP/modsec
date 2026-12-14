@@ -8,7 +8,7 @@ cd "$root/reference"
 pkg-config --atleast-version=3.0.17 modsecurity
 g++ -std=c++17 -Wall -Wextra -Werror load_batch.cc -o load_batch $(pkg-config --cflags --libs modsecurity)
 g++ -std=c++17 -Wall -Wextra -Werror transaction_smoke.cc -o transaction_smoke $(pkg-config --cflags --libs modsecurity)
-for mode in grammar combination foundation; do
+for mode in grammar combination; do
     "$root/target/debug/fjord-generator" --seed 795318 --count 64 --mode "$mode" \
       | python3 check_generated.py > "/tmp/fjord-${mode}-load.tsv"
     if grep -q '^REJECT' "/tmp/fjord-${mode}-load.tsv"; then
@@ -16,6 +16,12 @@ for mode in grammar combination foundation; do
         exit 1
     fi
 done
+# Foundation intentionally includes one invalid-phase rejection witness per
+# nine-case cycle, alongside executable functional fixtures.
+"$root/target/debug/fjord-generator" --seed 795318 --count 64 --mode foundation \
+  | python3 check_generated.py > /tmp/fjord-foundation-load.tsv
+grep -q '^ACCEPT' /tmp/fjord-foundation-load.tsv
+grep -q '^REJECT' /tmp/fjord-foundation-load.tsv
 # Mutations deliberately include both valid edits and rejection cases.
 "$root/target/debug/fjord-generator" --seed 795318 --count 64 --mode mutation \
   | python3 check_generated.py > /tmp/fjord-mutation-load.tsv

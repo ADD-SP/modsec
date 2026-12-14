@@ -18,7 +18,7 @@ cargo run --release -- --seed 42 --count 1000 --mode foundation > foundation.jso
 - `combination`：以可复现笛卡尔轮转系统遍历变量、操作符、转换和动作维度，包含配对条件/动作及链规则。
 - `mutation`：在生成的规则父项上系统变异目标、操作符、阶段、动作、ID、变量、引号、分隔符及行结构；即使拒绝候选也保留合成事务。每 17 个用例包含一个未变控制项及全部 16 种变异类别。
 - `mixed`：确定性穿插前三种模式。
-- `foundation`：用于早期引擎功能检查的子集：条件匹配/不匹配、TX 写入及后续读取、动作/拒绝/状态码、链条件、重复请求头、请求体和响应宿主输入。它不声称覆盖广泛语法。
+- `foundation`：用于早期引擎功能检查的子集：条件匹配/不匹配、TX 写入及后续读取、动作/拒绝/状态码、链条件、重复请求头、请求体和响应宿主输入，并每九个用例加入一个无效 phase 的加载拒绝见证。它不声称覆盖广泛语法。
 
 每条规则输入包含配置（`SecRuleEngine On` 及请求/响应体设置）。事务为合成且本地；不会隐式添加 Host 头。每个用例包含可选探针变量名。ID 只是元数据，不保证唯一性。`rules` 是 UTF-8 JSON 字符串；JSON 解码后保留精确规则字节。
 
@@ -57,4 +57,4 @@ g++ -std=c++17 -Wall -Wextra -Werror reference/transaction_smoke.cc \
 
 该测试加载合成 URI 规则，调用公开连接、URI、请求头和请求体阶段；规则写入并读取 `TX:fjord` 后，断言公开宿主干预为 disruptive 且状态码为 418。这只是针对本机未修改 3.0.17 API 的有限作者自测，不代表与 Rust 引擎兼容。当前 Rust 测试共 29 项；`cargo llvm-cov --locked --all-targets --summary-only` 测得行覆盖率 93.62%（区域覆盖率 91.77%），高于验证工具的 85% 最终行覆盖目标。无效 CLI 参数和部分错误分支仍未覆盖。文法备选项清单完整用于计数，但产生式派生仍是代表性子集，而非穷举。
 
-运行 `bash reference/self_test.sh` 可执行两类作者侧参考检查：脚本构建生成器和临时 C++ 二进制，用公开加载器检查各 64 个 grammar、combination、foundation 用例均被接受，并确认 mutation 用例同时包含接受和拒绝结果，最后检查 TX 到宿主干预的事务效果。它们是有限的作者侧探测，不计为差分用例。需要本机安装未修改的 ModSecurity 3.0.17，不发送网络流量。
+运行 `bash reference/self_test.sh` 可执行两类作者侧参考检查：脚本构建生成器和临时 C++ 二进制，用公开加载器检查各 64 个 grammar、combination 用例均被接受，并确认 foundation 和 mutation 样本均同时包含接受和拒绝结果，最后检查 TX 到宿主干预的事务效果。它们是有限的作者侧探测，不计为差分用例。需要本机安装未修改的 ModSecurity 3.0.17，不发送网络流量。
