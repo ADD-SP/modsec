@@ -47,6 +47,12 @@ impl Regex {
             .map_err(RegexError)
     }
 
+    pub(super) fn new_with_match_limit(pattern: &str, limit: u32) -> Result<Self, RegexError> {
+        pcre2::bytes::Regex::new(&format!("(*LIMIT_MATCH={limit}){pattern}"))
+            .map(Self)
+            .map_err(RegexError)
+    }
+
     /// Return whether `subject` contains a match.
     ///
     /// The subject may contain arbitrary bytes. PCRE2 execution errors, including

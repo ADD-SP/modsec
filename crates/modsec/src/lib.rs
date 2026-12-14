@@ -515,6 +515,7 @@ impl Engine {
         let mut request_body_no_files_limit = 131_072usize;
         let mut request_body_action = request_body::BodyLimitAction::Reject;
         let mut request_body_json_depth_limit = 512usize;
+        let mut pcre_match_limit = 1000u32;
         let mut arguments_limit = 1000usize;
         let mut argument_separator = b'&';
         let mut response_body_mime_types_cleared = false;
@@ -598,6 +599,32 @@ impl Engine {
                                 ));
                             }
                         };
+                        continue;
+                    }
+                    "SecPcreMatchLimit" => {
+                        let value: u32 =
+                            directive.body.trim().parse().map_err(|_| {
+                                LoadError::new(line, "invalid SecPcreMatchLimit value")
+                            })?;
+                        if value == 0 {
+                            return Err(LoadError::new(
+                                line,
+                                "SecPcreMatchLimit must be greater than zero",
+                            ));
+                        }
+                        if value > 10_000_000 {
+                            return Err(LoadError::new(
+                                line,
+                                "SecPcreMatchLimit values above 10000000 are unsupported by this backend",
+                            ));
+                        }
+                        pcre_match_limit = value;
+                        continue;
+                    }
+                    "SecPcreMatchLimitRecursion" => {
+                        directive.body.trim().parse::<u32>().map_err(|_| {
+                            LoadError::new(line, "invalid SecPcreMatchLimitRecursion value")
+                        })?;
                         continue;
                     }
                     name if name.eq_ignore_ascii_case("SecAuditEngine") => {
@@ -789,7 +816,7 @@ impl Engine {
             });
         }
 
-        let (mode, rules, component_signatures) = compile::compile(statements)?;
+        let (mode, rules, component_signatures) = compile::compile(statements, pcre_match_limit)?;
         let body_mode = match mode {
             RuleEngineMode::On => request_body::EngineMode::On,
             RuleEngineMode::Off => request_body::EngineMode::Off,
