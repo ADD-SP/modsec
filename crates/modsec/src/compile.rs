@@ -1084,6 +1084,9 @@ pub(super) fn compile(
                                 | "REQUEST_COOKIES"
                                 | "REQUEST_COOKIES_NAMES"
                                 | "REQUEST_COOKIES_COUNT"
+                                | "FILES"
+                                | "FILES_NAMES"
+                                | "FILES_COUNT"
                                 | "ARGS"
                                 | "ARGS_GET"
                                 | "ARGS_POST"
@@ -1104,6 +1107,7 @@ pub(super) fn compile(
                                         | "ARGS"
                                         | "ARGS_GET"
                                         | "ARGS_POST"
+                                        | "FILES"
                                 ));
                         if !supported {
                             return Err(LoadError::new(line, "unsupported variable"));

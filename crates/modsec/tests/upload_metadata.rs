@@ -1,0 +1,57 @@
+use modsec::{Engine, Outcome, Request, UploadMetadata};
+
+#[test]
+fn public_rules_observe_upload_field_and_client_filename_by_phase_and_transaction() {
+    let labels = [UploadMetadata {
+        field_name: b"test",
+        file_name: b"client.bin",
+    }];
+    let request = Request::with_uri(b"POST", b"/").with_upload_metadata(&labels);
+    let phase_one = Engine
+        .load("SecRuleEngine On\nSecRule FILES_NAMES \"@streq test\" \"id:9101,phase:1,deny,status:403\"\n")
+        .unwrap();
+    let mut first = phase_one.transaction(request);
+    assert_eq!(
+        first.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 9101
+        }
+    );
+    let mut absent = phase_one.transaction(Request::with_uri(b"POST", b"/"));
+    assert_eq!(absent.process_request_headers().unwrap(), Outcome::Continue);
+    let empty: [UploadMetadata<'_>; 0] = [];
+    let mut explicitly_empty =
+        phase_one.transaction(Request::with_uri(b"POST", b"/").with_upload_metadata(&empty));
+    assert_eq!(
+        explicitly_empty.process_request_headers().unwrap(),
+        Outcome::Continue
+    );
+
+    let phase_two = Engine
+        .load("SecRuleEngine On\nSecRule FILES:test \"@streq client.bin\" \"id:9102,phase:2,deny,status:403\"\n")
+        .unwrap();
+    let mut second_phase = phase_two.transaction(request);
+    assert_eq!(
+        second_phase.process_request_headers().unwrap(),
+        Outcome::Continue
+    );
+    assert_eq!(
+        second_phase.process_request_body().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 9102
+        }
+    );
+    let other_labels = [UploadMetadata {
+        field_name: b"test",
+        file_name: b"other.bin",
+    }];
+    let mut isolated =
+        phase_two.transaction(Request::with_uri(b"POST", b"/").with_upload_metadata(&other_labels));
+    assert_eq!(
+        isolated.process_request_headers().unwrap(),
+        Outcome::Continue
+    );
+    assert_eq!(isolated.process_request_body().unwrap(), Outcome::Continue);
+}
