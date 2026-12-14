@@ -11,7 +11,14 @@ they are not silently accepted.
 ```sh
 cargo test --workspace --locked
 cargo run -p modsec --example three_transactions
+# Optional, static PCRE2 compilation audit of the pinned CRS rules:
+MODSEC_CRS_ROOT=/opt/owasp-crs-4.31.0 cargo test -p modsec --test crs_regex_compile --locked -- --nocapture
 ```
+
+The opt-in audit is a declaration-compilation self-test, not a CRS load or
+transaction compatibility test. It reports static compile successes/errors and
+dynamic patterns skipped separately; see `crates/modsec/DEPENDENCIES.md` for
+scope and PCRE2 dependency boundaries.
 
 `Engine::load` produces an immutable shareable `RuleSet`. Each
 `RuleSet::transaction(Request::with_uri(method.as_bytes(), b"/example"))`
