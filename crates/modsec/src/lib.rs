@@ -31,6 +31,7 @@ pub use fields::{
     parse_form,
 };
 pub mod action_list;
+pub mod collections;
 mod compile;
 mod evaluate;
 pub mod lexer;

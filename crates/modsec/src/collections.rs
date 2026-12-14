@@ -1,0 +1,225 @@
+//! Instance-owned in-memory storage for persistent ModSecurity collections.
+//!
+//! A [`CollectionStore`] is explicitly created by and owned by an application
+//! or engine instance, then cloned into transactions. It is not process-global.
+//! Clones share state; separately constructed stores are isolated. Operations
+//! are synchronized and each operation is atomic, though a sequence of
+//! operations is not a transaction.
+
+use std::{
+    collections::HashMap,
+    sync::{Arc, RwLock},
+};
+
+/// Collection names supported by the persistent collection component.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum Collection {
+    /// IP-address keyed persistent state (`initcol:ip=...`).
+    Ip,
+    /// Global persistent state (`initcol:global=...`).
+    Global,
+    /// Resource-keyed persistent state (`initcol:resource=...`).
+    Resource,
+}
+
+/// Errors from collection storage, including synchronization poisoning.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum CollectionError {
+    /// A lock was poisoned by a panicking thread.
+    LockPoisoned,
+}
+
+impl std::fmt::Display for CollectionError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::LockPoisoned => f.write_str("collection store lock poisoned"),
+        }
+    }
+}
+impl std::error::Error for CollectionError {}
+
+/// Shareable, instance-owned persistent collection state.
+///
+/// `Clone` shares the same state and lock. Create a separate value to isolate
+/// application/engine instances. Values are arbitrary bytes; collection and
+/// key names are exact and case-sensitive, matching backend keys.
+#[derive(Debug, Clone, Default)]
+pub struct CollectionStore {
+    values: Arc<RwLock<HashMap<(Collection, String), Vec<u8>>>>,
+}
+
+impl CollectionStore {
+    /// Return the value for an exact collection/key pair, if present.
+    pub fn get(
+        &self,
+        collection: Collection,
+        key: &str,
+    ) -> Result<Option<Vec<u8>>, CollectionError> {
+        self.values
+            .read()
+            .map_err(|_| CollectionError::LockPoisoned)
+            .map(|values| values.get(&(collection, key.to_owned())).cloned())
+    }
+
+    /// Insert only when absent, matching backend `store` semantics.
+    pub fn store(
+        &self,
+        collection: Collection,
+        key: impl Into<String>,
+        value: impl Into<Vec<u8>>,
+    ) -> Result<(), CollectionError> {
+        self.values
+            .write()
+            .map_err(|_| CollectionError::LockPoisoned)?
+            .entry((collection, key.into()))
+            .or_insert_with(|| value.into());
+        Ok(())
+    }
+
+    /// Replace the value only when present; return whether it existed.
+    pub fn update_first(
+        &self,
+        collection: Collection,
+        key: &str,
+        value: impl Into<Vec<u8>>,
+    ) -> Result<bool, CollectionError> {
+        let mut values = self
+            .values
+            .write()
+            .map_err(|_| CollectionError::LockPoisoned)?;
+        if let Some(previous) = values.get_mut(&(collection, key.to_owned())) {
+            *previous = value.into();
+            Ok(true)
+        } else {
+            Ok(false)
+        }
+    }
+
+    /// Replace if present or insert otherwise, matching `storeOrUpdateFirst`.
+    pub fn store_or_update(
+        &self,
+        collection: Collection,
+        key: impl Into<String>,
+        value: impl Into<Vec<u8>>,
+    ) -> Result<(), CollectionError> {
+        self.values
+            .write()
+            .map_err(|_| CollectionError::LockPoisoned)?
+            .insert((collection, key.into()), value.into());
+        Ok(())
+    }
+
+    /// Delete an exact collection/key pair and return its former value.
+    pub fn delete(
+        &self,
+        collection: Collection,
+        key: &str,
+    ) -> Result<Option<Vec<u8>>, CollectionError> {
+        self.values
+            .write()
+            .map_err(|_| CollectionError::LockPoisoned)
+            .map(|mut values| values.remove(&(collection, key.to_owned())))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn round_trips_isolates_collection_and_key_and_handles_empty_bytes() {
+        let store = CollectionStore::default();
+        assert_eq!(store.get(Collection::Ip, "a").unwrap(), None);
+        store.store(Collection::Ip, "a", b"".as_slice()).unwrap();
+        store.store(Collection::Ip, "b", b"two".as_slice()).unwrap();
+        store
+            .store(Collection::Global, "a", b"other".as_slice())
+            .unwrap();
+        assert_eq!(store.get(Collection::Ip, "a").unwrap(), Some(vec![]));
+        assert_eq!(
+            store.get(Collection::Ip, "b").unwrap(),
+            Some(b"two".to_vec())
+        );
+        assert_eq!(
+            store.get(Collection::Global, "a").unwrap(),
+            Some(b"other".to_vec())
+        );
+    }
+
+    #[test]
+    fn store_update_delete_edge_and_error_paths() {
+        let store = CollectionStore::default();
+        store
+            .store(Collection::Resource, "k", b"first".as_slice())
+            .unwrap();
+        store
+            .store(Collection::Resource, "k", b"ignored".as_slice())
+            .unwrap();
+        assert_eq!(
+            store.get(Collection::Resource, "k").unwrap(),
+            Some(b"first".to_vec())
+        );
+        assert!(
+            !store
+                .update_first(Collection::Resource, "missing", b"x".as_slice())
+                .unwrap()
+        );
+        assert!(
+            store
+                .update_first(Collection::Resource, "k", b"updated".as_slice())
+                .unwrap()
+        );
+        assert_eq!(
+            store.delete(Collection::Resource, "k").unwrap(),
+            Some(b"updated".to_vec())
+        );
+        assert_eq!(store.delete(Collection::Resource, "k").unwrap(), None);
+        store
+            .store_or_update(Collection::Resource, "k", b"new".as_slice())
+            .unwrap();
+        assert_eq!(
+            store.get(Collection::Resource, "k").unwrap(),
+            Some(b"new".to_vec())
+        );
+    }
+
+    #[test]
+    fn clones_share_across_transactions_but_instances_are_isolated() {
+        let engine = CollectionStore::default();
+        let tx_one = engine.clone();
+        let tx_two = engine.clone();
+        let other_engine = CollectionStore::default();
+        tx_one
+            .store(Collection::Ip, "192.0.2.1", b"v".as_slice())
+            .unwrap();
+        assert_eq!(
+            tx_two.get(Collection::Ip, "192.0.2.1").unwrap(),
+            Some(b"v".to_vec())
+        );
+        assert_eq!(other_engine.get(Collection::Ip, "192.0.2.1").unwrap(), None);
+    }
+
+    #[test]
+    fn concurrent_atomic_operations_are_visible() {
+        let store = CollectionStore::default();
+        let threads: Vec<_> = (0..8)
+            .map(|n| {
+                let store = store.clone();
+                std::thread::spawn(move || {
+                    let key = n.to_string();
+                    store.store(Collection::Ip, &key, key.as_bytes()).unwrap();
+                    assert_eq!(
+                        store.get(Collection::Ip, &key).unwrap(),
+                        Some(key.into_bytes())
+                    );
+                })
+            })
+            .collect();
+        for thread in threads {
+            thread.join().unwrap();
+        }
+        for n in 0..8 {
+            assert!(store.get(Collection::Ip, &n.to_string()).unwrap().is_some());
+        }
+    }
+}
