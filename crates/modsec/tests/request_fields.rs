@@ -153,6 +153,30 @@ fn phase_two_parses_and_exposes_urlencoded_body_per_transaction() {
 }
 
 #[test]
+fn phase_two_urlencoded_arguments_are_visible_to_rules() {
+    let rules = modsec::Engine
+        .load("SecRuleEngine On\nSecRule ARGS:fruit \"@streq pear\" \"id:7210,phase:2,deny,status:403\"\n")
+        .unwrap();
+    let headers = [Header {
+        name: b"Content-Type",
+        value: b"application/x-www-form-urlencoded",
+    }];
+    let mut tx = rules.transaction(
+        Request::new("POST")
+            .with_headers(&headers)
+            .with_request_body(b"fruit=pear"),
+    );
+    tx.process_request_headers().unwrap();
+    assert_eq!(
+        tx.process_request_body().unwrap(),
+        modsec::Outcome::Deny {
+            status: 403,
+            rule_id: 7210
+        }
+    );
+}
+
+#[test]
 fn compiled_body_selectors_match_only_in_body_phase_and_are_transaction_local() {
     let rules = modsec::Engine
         .load(concat!(

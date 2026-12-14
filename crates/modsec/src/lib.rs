@@ -1040,12 +1040,14 @@ impl<'s, 'r> Transaction<'s, 'r> {
         } else {
             self.request
         };
-        let owned_json_arguments = self
+        let owned_body_arguments = self
             .request_body_arguments
             .as_deref()
-            .filter(|_| self.request_body_processor == "JSON")
+            .filter(|_| {
+                matches!(self.request_body_processor.as_str(), "JSON" | "URLENCODED")
+            })
             .map(<[_]>::to_vec);
-        let json_arguments = owned_json_arguments.as_deref().map(|args| {
+        let body_arguments = owned_body_arguments.as_deref().map(|args| {
             args.iter()
                 .map(|arg| Argument {
                     name: arg.name.as_bytes(),
@@ -1053,7 +1055,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 })
                 .collect::<Vec<_>>()
         });
-        let request = if let Some(arguments) = json_arguments.as_deref() {
+        let request = if let Some(arguments) = body_arguments.as_deref() {
             request.with_argument_sources(self.request.query_arguments(), Some(arguments))
         } else {
             request
