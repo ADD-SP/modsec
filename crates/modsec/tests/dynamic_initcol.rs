@@ -135,13 +135,15 @@ fn dynamic_initcol_on_chain_terminal_binds_only_after_full_match() {
     let rules = Engine
         .load(
             r#"SecRuleEngine On
-SecRule REQUEST_METHOD "@streq POST" "id:912060,phase:1,initcol:ip=%{REMOTE_ADDR},pass,chain"
+SecRule REQUEST_METHOD "@streq POST" "id:912060,phase:1,initcol:global=fruit,initcol:ip=%{REMOTE_ADDR},pass,chain"
 SecRule TX:READY "@streq yes" "nolog"
+SecRule REQUEST_METHOD "@streq POST" "id:912061,phase:1,setvar:GLOBAL.marker=green,pass,nolog"
+SecRule GLOBAL.marker "@streq green" "id:912062,phase:1,deny,status:423,nolog"
 "#,
         )
         .unwrap();
 
-    let mut miss = rules.transaction(Request::new("POST").with_remote_addr(b"192.0.2.91"));
+    let mut miss = rules.transaction(Request::new("GET").with_remote_addr(b"192.0.2.91"));
     assert_eq!(miss.process_request_headers().unwrap(), Outcome::Continue);
     assert_eq!(miss.ip_collection_key(), None);
 
@@ -149,7 +151,10 @@ SecRule TX:READY "@streq yes" "nolog"
     matched.tx_set("READY", b"yes").unwrap();
     assert_eq!(
         matched.process_request_headers().unwrap(),
-        Outcome::Continue
+        Outcome::Deny {
+            status: 423,
+            rule_id: 912062,
+        }
     );
     assert_eq!(matched.ip_collection_key(), Some("192.0.2.92"));
 }
