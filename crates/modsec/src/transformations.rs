@@ -39,6 +39,8 @@ pub enum Transformation {
     JsDecode,
     /// Decode standard Base64; malformed input is preserved unchanged.
     Base64Decode,
+    /// Replace the input with its decimal byte length in ASCII.
+    Length,
 }
 
 /// Apply a transformation list to bytes, preserving an input borrow when possible.
@@ -76,6 +78,7 @@ pub fn apply_transformations<'a>(
             Transformation::HtmlEntityDecode => html_entity_decode(value),
             Transformation::JsDecode => js_decode(value),
             Transformation::Base64Decode => base64_decode(value),
+            Transformation::Length => Cow::Owned(value.len().to_string().into_bytes()),
         };
     }
     value
@@ -369,6 +372,39 @@ fn hex(byte: u8) -> Option<u8> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn length_counts_bytes_and_observes_pipeline_order_and_reset() {
+        assert_eq!(
+            apply_transformations(b"", &[Transformation::Length]).as_ref(),
+            b"0"
+        );
+        assert_eq!(
+            apply_transformations("é".as_bytes(), &[Transformation::Length]).as_ref(),
+            b"2"
+        );
+        assert_eq!(
+            apply_transformations(b"Test\0Case", &[Transformation::Length]).as_ref(),
+            b"9"
+        );
+        assert_eq!(
+            apply_transformations(&[b'a'; 17], &[Transformation::Length]).as_ref(),
+            b"17"
+        );
+        assert_eq!(
+            apply_transformations(b"abc", &[Transformation::Length, Transformation::Lowercase])
+                .as_ref(),
+            b"3"
+        );
+        assert_eq!(
+            apply_transformations(b"abc", &[Transformation::Length, Transformation::None]).as_ref(),
+            b"abc"
+        );
+        assert!(matches!(
+            apply_transformations(b"abc", &[]),
+            Cow::Borrowed(_)
+        ));
+    }
 
     #[test]
     fn compose_transforms_in_order_and_process_arbitrary_bytes() {

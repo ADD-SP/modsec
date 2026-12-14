@@ -74,6 +74,26 @@ fn base64_decode_is_loaded_and_evaluated_by_public_engine_api() {
 }
 
 #[test]
+fn length_transform_matches_decimal_byte_length_through_engine() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@streq 8\" \"id:240,phase:1,deny,t:length\"\n",
+        ))
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("TestCase"));
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 240
+        }
+    );
+    let bad = Engine.load("SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq x\" \"id:241,phase:1,deny,t:length,t:nope\"\n");
+    assert!(bad.is_err());
+}
+
+#[test]
 fn negated_regex_matches_each_repeated_request_header_candidate() {
     let rules = Engine
         .load(concat!(

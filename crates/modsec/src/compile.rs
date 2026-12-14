@@ -504,6 +504,7 @@ pub(super) fn compile(
                                 "htmlEntityDecode" => crate::Transformation::HtmlEntityDecode,
                                 "jsDecode" => crate::Transformation::JsDecode,
                                 "base64Decode" => crate::Transformation::Base64Decode,
+                                "length" => crate::Transformation::Length,
                                 _ => {
                                     return Err(LoadError::new(
                                         line,
