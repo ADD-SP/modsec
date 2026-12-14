@@ -86,6 +86,18 @@ def main():
         assert rows[0]["ledger"]["reference"]["status"] == "observed", rows[0]
         assert rows[0]["ledger"]["reference"]["ret"] is True, rows[0]
         assert rows[0]["ledger"]["reference"]["output"] == [97], rows[0]
+        first = rows[0]
+        assert first["ledger"]["reference"]["status"] == "observed", first
+        assert first["ledger"]["assertions"][0]["reference"] == {
+            "observed": True, "assertion": "not_applicable",
+            "reason": "upstream does not assert transformation return values",
+        }, first
+        assert first["ledger"]["assertions"][1]["reference"]["assertion"] == "pass", first
+        counts = first["ledger"]["reference"]["assertion_counts"]
+        assert counts["total"] == len(first["ledger"]["assertions"]), counts
+        assert counts["pass"] == 1 and counts["not_applicable"] == 1, counts
+        assert counts["fail"] == counts["pending"] == counts["unsupported"] == 0, counts
+        assert first["ledger"]["compatibility"] == "pending", first
         # The malformed row carries its physical input line, diagnostic, and no executor provenance.
         malformed_row_index = 1 + len(bad_cases)
         malformed_row = rows[malformed_row_index]
