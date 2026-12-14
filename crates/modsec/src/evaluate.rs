@@ -74,24 +74,15 @@ pub(super) fn request_headers(
                     // Merge collection members and legacy scalar selectors in
                     // target-list order: regex captures are from the first
                     // matching subject, so evaluation order is observable.
-                    let descriptors = compiled_targets
-                        .as_ref()
-                        .map(|c| c.targets())
-                        .unwrap_or(&[]);
                     let mut candidates = candidates.into_iter().peekable();
-                    let scalar_selectors = selectors
-                        .iter()
-                        .enumerate()
-                        .filter(|(_, selector)| {
-                            !selector.to_ascii_uppercase().starts_with("REQUEST_HEADERS")
-                                && !selector.to_ascii_uppercase().starts_with("ARGS")
-                        })
-                        .collect::<Vec<_>>();
-                    for descriptor in descriptors {
-                        if descriptor.collection {
+                    for (position, selector) in selectors.iter().enumerate() {
+                        let collection =
+                            selector.to_ascii_uppercase().starts_with("REQUEST_HEADERS")
+                                || selector.to_ascii_uppercase().starts_with("ARGS");
+                        if collection {
                             while candidates
                                 .peek()
-                                .is_some_and(|candidate| candidate.position == descriptor.position)
+                                .is_some_and(|candidate| candidate.position == position)
                             {
                                 let value = candidates
                                     .next()
@@ -138,10 +129,7 @@ pub(super) fn request_headers(
                                 };
                                 any |= matched;
                             }
-                        } else if let Some((_, selector)) = scalar_selectors
-                            .iter()
-                            .find(|(position, _)| *position == descriptor.position)
-                        {
+                        } else {
                             if let Some(values) =
                                 crate::RequestVariables::resolve(request, selector.as_bytes())
                             {

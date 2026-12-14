@@ -648,25 +648,41 @@ pub(super) fn compile(
                                 // retain scalar targets in the legacy resolver.
                                 let collection_targets = targets
                                     .iter()
-                                    .filter(|target| {
+                                    .enumerate()
+                                    .filter(|(_, target)| {
                                         matches!(
                                             target.variable.to_ascii_uppercase().as_str(),
                                             "REQUEST_HEADERS" | "ARGS"
                                         )
                                     })
-                                    .map(|target| {
+                                    .map(|(_, target)| {
                                         let prefix = if target.excluded { "!" } else { "" };
-                                        match target.selector {
+                                        let rendered = match target.selector {
                                             Some(selector) => {
                                                 format!("{prefix}{}:{selector}", target.variable)
                                             }
                                             None => format!("{prefix}{}", target.variable),
-                                        }
+                                        };
+                                        rendered
                                     })
-                                    .collect::<Vec<_>>()
-                                    .join("|");
-                                crate::target_list::Compiled::new(&collection_targets)
-                                    .map_err(|e| LoadError::new(line, e.to_string()))
+                                    .collect::<Vec<_>>();
+                                let collection_positions = targets
+                                    .iter()
+                                    .enumerate()
+                                    .filter(|(_, target)| {
+                                        matches!(
+                                            target.variable.to_ascii_uppercase().as_str(),
+                                            "REQUEST_HEADERS" | "ARGS"
+                                        )
+                                    })
+                                    .map(|(position, _)| position)
+                                    .collect::<Vec<_>>();
+                                let collection_targets = collection_targets.join("|");
+                                crate::target_list::Compiled::new_positioned(
+                                    &collection_targets,
+                                    &collection_positions,
+                                )
+                                .map_err(|e| LoadError::new(line, e.to_string()))
                             })
                             .transpose()?,
                         operator,

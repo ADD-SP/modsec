@@ -172,11 +172,30 @@ impl Compiled {
     /// Currently candidate families are `REQUEST_HEADERS` and `ARGS`.
     pub fn new(source: &str) -> Result<Self, SelectionError> {
         let parsed = parse(source).map_err(SelectionError::Parse)?;
+        Self::from_parsed(parsed, None)
+    }
+
+    /// Compile a filtered target list while retaining original source positions.
+    pub fn new_positioned(source: &str, positions: &[usize]) -> Result<Self, SelectionError> {
+        let parsed = parse(source).map_err(SelectionError::Parse)?;
+        if parsed.len() != positions.len() {
+            return Err(SelectionError::UnsupportedFamily(
+                "position count mismatch".into(),
+            ));
+        }
+        Self::from_parsed(parsed, Some(positions))
+    }
+
+    fn from_parsed(
+        parsed: Vec<Target<'_>>,
+        positions: Option<&[usize]>,
+    ) -> Result<Self, SelectionError> {
         let rules = parsed
             .iter()
             .cloned()
             .enumerate()
-            .map(|(position, target)| {
+            .map(|(index, target)| {
+                let position = positions.map_or(index, |positions| positions[index]);
                 let family = target.variable.to_ascii_uppercase();
                 if family != "REQUEST_HEADERS" && family != "ARGS" {
                     return Err(SelectionError::UnsupportedFamily(family));
@@ -192,8 +211,8 @@ impl Compiled {
         let targets = parsed
             .iter()
             .enumerate()
-            .map(|(position, target)| TargetDescriptor {
-                position,
+            .map(|(index, target)| TargetDescriptor {
+                position: positions.map_or(index, |positions| positions[index]),
                 collection: matches!(
                     target.variable.to_ascii_uppercase().as_str(),
                     "REQUEST_HEADERS" | "ARGS"
