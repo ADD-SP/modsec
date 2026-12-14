@@ -646,10 +646,10 @@ fn generation(seed: u64, mode: &str, i: u64) -> Generated {
         derivation,
     }
 }
-fn render_case(generated: &Generated) -> String {
+fn render_case_profile(generated: &Generated, portable: bool) -> String {
     // Keep the paired fixture even for rejection-oriented mutants: some
     // mutations remain loadable, and must still be runnable by batch clients.
-    let probes = "[\"TX:fjord\",\"TX:count\",\"TX:flag\",\"TX:score\",\"INBOUND_DATA_ERROR\"]";
+    let probes = if portable { "[\"TX:fjord\"]" } else { "[\"TX:fjord\",\"TX:count\",\"TX:flag\",\"TX:score\",\"INBOUND_DATA_ERROR\"]" };
     format!(
         "{{\"v\":1,\"id\":{},\"rules\":{},\"transactions\":[{}],\"probes\":{}}}",
         quoted(&generated.id),
@@ -658,20 +658,29 @@ fn render_case(generated: &Generated) -> String {
         probes
     )
 }
+#[cfg(test)]
+fn render_case(generated: &Generated) -> String { render_case_profile(generated, false) }
+#[cfg(test)]
 fn case(seed: u64, mode: &str, i: u64) -> String {
     render_case(&generation(seed, mode, i))
 }
 fn run() -> Result<(), String> {
-    let (mut seed, mut count, mut offset, mut mode, mut trace_path) =
-        (None, None, 0u64, None, None);
+    let (mut seed, mut count, mut offset, mut mode, mut trace_path, mut portable) =
+        (None, None, 0u64, None, None, false);
     let mut a = env::args().skip(1);
     if env::args().nth(1).as_deref() == Some("--help") {
         println!(
-            "fjord-generator --seed <u64> --count <n> --mode grammar|combination|mutation|mixed|foundation [--offset <n>] [--trace <path>]"
+            "fjord-generator --seed <u64> --count <n> --mode grammar|combination|mutation|mixed|foundation [--offset <n>] [--trace <path>] [--profile portable]"
         );
         return Ok(());
     }
     while let Some(k) = a.next() {
+        if k == "--profile" {
+            let v = a.next().ok_or("missing value for --profile")?;
+            if v != "portable" { return Err(format!("invalid profile {v}")); }
+            portable = true;
+            continue;
+        }
         let v = a.next().ok_or_else(|| format!("missing value for {k}"))?;
         match k.as_str() {
             "--seed" => seed = Some(v.parse::<u64>().map_err(|e| e.to_string())?),
@@ -708,7 +717,7 @@ fn run() -> Result<(), String> {
         };
         if let Some(file) = trace.as_mut() {
             let generated = generation(seed, m, i);
-            let rendered = render_case(&generated);
+            let rendered = render_case_profile(&generated, portable);
             // Emit the same bytes to stdout and derive the sidecar from that
             // single construction; never generate an unrelated witness.
             out.write_all(rendered.as_bytes())
@@ -728,7 +737,7 @@ fn run() -> Result<(), String> {
             )
             .map_err(|e| e.to_string())?;
         } else {
-            writeln!(out, "{}", case(seed, m, i)).map_err(|e| e.to_string())?;
+            writeln!(out, "{}", render_case_profile(&generation(seed, m, i), portable)).map_err(|e| e.to_string())?;
         }
     }
     out.flush().map_err(|e| e.to_string())
