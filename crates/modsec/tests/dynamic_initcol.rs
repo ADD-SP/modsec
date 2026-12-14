@@ -138,6 +138,36 @@ SecRule IP:bound "@streq kept" "id:912018,phase:1,deny,status:424,nolog"
 }
 
 #[test]
+fn prebound_key_change_preserves_write_in_old_key_and_reader_order() {
+    let rules = Engine.load(
+        r#"SecRuleEngine On
+SecRule REQUEST_METHOD "@streq GET" "id:920001,phase:1,pass,nolog,initcol:ip=192.0.2.41"
+SecRule REQUEST_METHOD "@streq GET" "id:920002,phase:1,pass,nolog,setvar:IP.fruit=apple"
+SecRule REQUEST_METHOD "@streq GET" "id:920003,phase:1,pass,nolog,initcol:ip=192.0.2.42"
+SecRule REQUEST_METHOD "@streq GET" "id:920004,phase:1,deny,status:431,log,msg:'same-tx-reader',chain"
+SecRule IP:fruit "@streq apple" "t:none"
+SecRule REQUEST_METHOD "@streq POST" "id:920005,phase:1,pass,nolog,initcol:ip=192.0.2.41"
+SecRule REQUEST_METHOD "@streq POST" "id:920006,phase:1,deny,status:441,log,msg:'old-key-reader',chain"
+SecRule IP:fruit "@streq apple" "t:none"
+SecRule REQUEST_METHOD "@streq PUT" "id:920007,phase:1,pass,nolog,initcol:ip=192.0.2.42"
+SecRule REQUEST_METHOD "@streq PUT" "id:920008,phase:1,deny,status:442,log,msg:'new-key-reader',chain"
+SecRule IP:fruit "@streq apple" "t:none"
+"#,
+    )
+    .unwrap();
+
+    // Matches the native public-API probe: GET binds .41, writes there, then
+    // binds .42; its immediate reader does not deny.
+    let mut get = rules.transaction(Request::new("GET").with_remote_addr(b"203.0.113.41"));
+    assert_eq!(get.process_request_headers().unwrap(), Outcome::Continue);
+    // Subsequent transactions independently select the old and new keys.
+    let mut old = rules.transaction(Request::new("POST").with_remote_addr(b"203.0.113.41"));
+    assert_eq!(old.process_request_headers().unwrap(), Outcome::Deny { status: 441, rule_id: 920006 });
+    let mut new = rules.transaction(Request::new("PUT").with_remote_addr(b"203.0.113.41"));
+    assert_eq!(new.process_request_headers().unwrap(), Outcome::Continue);
+}
+
+#[test]
 fn dynamic_initcol_rejects_lossy_utf8_key_conversion() {
     let rules = Engine.load(
         "SecRuleEngine On\nSecAction \"id:912040,phase:1,initcol:ip=%{REMOTE_ADDR},pass,nolog\"\n",
