@@ -34,26 +34,25 @@ impl Error for LoadError {}
 /// A request's method, borrowed for its transaction's lifetime.
 #[derive(Debug, Clone, Copy)]
 pub struct Request<'a> {
-    method: &'a str,
-    uri: Option<&'a [u8]>,
+    method: &'a [u8],
+    uri: &'a [u8],
     headers: &'a [Header<'a>],
     arguments: &'a [Argument<'a>],
 }
 impl<'a> Request<'a> {
-    /// Construct a request from its method.
-    pub fn new(method: &'a str) -> Self {
+    /// Construct a request from borrowed method and URI bytes.
+    pub fn with_uri(method: &'a [u8], uri: &'a [u8]) -> Self {
         Self {
             method,
-            uri: None,
+            uri,
             headers: &[],
             arguments: &[],
         }
     }
 
-    /// Attach a borrowed request-target byte string (without UTF-8 assumptions).
-    pub fn with_uri(mut self, uri: &'a [u8]) -> Self {
-        self.uri = Some(uri);
-        self
+    /// Construct a request from a UTF-8 method with an empty URI.
+    pub fn new(method: &'a str) -> Self {
+        Self::with_uri(method.as_bytes(), b"")
     }
 
     /// Attach ordered borrowed headers. Repeated names and values are preserved.
@@ -69,12 +68,12 @@ impl<'a> Request<'a> {
     }
 
     /// The request method supplied at construction.
-    pub fn method(&self) -> &'a str {
+    pub fn method(&self) -> &'a [u8] {
         self.method
     }
 
     /// The original request-target bytes, if supplied.
-    pub fn uri(&self) -> Option<&'a [u8]> {
+    pub fn uri(&self) -> &'a [u8] {
         self.uri
     }
 
@@ -90,17 +89,20 @@ impl<'a> Request<'a> {
 
     /// URI path bytes before the first `?`, or the full URI if absent.
     pub fn uri_path(&self) -> Option<&'a [u8]> {
-        self.uri
-            .map(|uri| uri.split(|byte| *byte == b'?').next().unwrap_or(uri))
+        Some(
+            self.uri
+                .split(|byte| *byte == b'?')
+                .next()
+                .unwrap_or(self.uri),
+        )
     }
 
     /// URI query bytes after the first `?`, without the delimiter.
     pub fn uri_query(&self) -> Option<&'a [u8]> {
-        self.uri.and_then(|uri| {
-            uri.iter()
-                .position(|byte| *byte == b'?')
-                .map(|i| &uri[i + 1..])
-        })
+        self.uri
+            .iter()
+            .position(|byte| *byte == b'?')
+            .map(|i| &self.uri[i + 1..])
     }
 }
 
@@ -269,7 +271,7 @@ impl Transaction<'_, '_> {
         self.ruleset
             .rules
             .iter()
-            .find(|rule| self.request.method == rule.method)
+            .find(|rule| self.request.method == rule.method.as_bytes())
             .map_or(Outcome::Continue, |rule| Outcome::Deny {
                 status: rule.status,
                 rule_id: rule.id,

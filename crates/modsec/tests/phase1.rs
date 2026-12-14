@@ -5,10 +5,10 @@ const RULES: &str = "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq POST\" \"
 fn three_independent_transactions() {
     let rules = Engine.load(RULES).unwrap();
     let get = String::from("GET");
-    let mut tx = rules.transaction(Request::new(&get));
+    let mut tx = rules.transaction(Request::with_uri(get.as_bytes(), b"/example"));
     assert_eq!(tx.process_request_headers(), Outcome::Continue);
     let post = String::from("POST");
-    let mut tx = rules.transaction(Request::new(&post));
+    let mut tx = rules.transaction(Request::with_uri(post.as_bytes(), b"/example"));
     assert_eq!(
         tx.process_request_headers(),
         Outcome::Deny {
@@ -17,7 +17,7 @@ fn three_independent_transactions() {
         }
     );
     let get_again = String::from("GET");
-    let mut tx = rules.transaction(Request::new(&get_again));
+    let mut tx = rules.transaction(Request::with_uri(get_again.as_bytes(), b"/example"));
     assert_eq!(tx.process_request_headers(), Outcome::Continue);
 }
 #[test]
