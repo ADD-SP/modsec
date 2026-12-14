@@ -50,3 +50,16 @@ Opal 是隔离的验证工作区；生产 crate 不得依赖它。Rust 程序提
 v1 可执行输入采用封闭 schema：`v` 必须为整数 `1`，且必须提供 `rules` 和 `transactions`；仅允许 `id` 作为惰性元数据（若提供则必须是字符串）。未知顶层键或事务键、显式 null 和错误字段形状均为无效输入；省略的事务字段使用适配器协议规定的默认值。规则编译前即完成校验，避免把格式错误的用例误报为规则加载拒绝。两个适配器遵循相同策略。
 
 参考端 `audit_logs` 直接取自真实的 `Transaction::m_rulesMessages`，与原始 `audit_raw` 及服务器回调 `logs` 分开保留。每项将 `RuleWithActions::m_ruleId` 映射为 `rule_id`，`RuleMessage::log()` 映射为 `log_message`，`getPhase()` 映射为从零开始的 `phase`，`m_severity` 映射为数值 `severity`，`m_isDisruptive` 映射为 `disruptive`。规则消息列表是引擎实际记录的消息；它不表示审计引擎配置状态，也不证明序列化审计记录已持久化。烟测：按上文构建参考端源码，然后在本目录运行 `python3 tests/reference-audit-smoke.py /tmp/opal-reference`。
+
+### D4 实时配对烟测与审计禁用规范化
+
+从仓库根目录使用授权的源码检出 `/tmp/engine` 重现：
+
+```sh
+cd verification/opal
+OPAL_ENGINE_SOURCE=/tmp/engine ./tests/live-candidate-paired.sh
+```
+
+此脚本从 `Cargo.toml`/`Cargo.lock` 构建 Opal 程序，从 `$OPAL_ENGINE_SOURCE/crates/modsec/Cargo.toml` 构建候选适配器，并使用 `pkg-config` 提供的 ModSecurity 与 YAJL 编译 `reference.cpp`。脚本检查参考二进制运行时实际链接的 `libmodsecurity.so.3` 路径。可执行文件放在新建临时目录中，流程不使用受版本控制的可执行文件。四个固定夹具直接写在 `tests/live-candidate-paired.sh`：颜色/路径规则、真实无效 action、状态码加 TX 标记、阶段 1 提前 deny 加 TX 标记。完整原始比较结果保存在 `evidence/live-candidate-paired.jsonl`；D3 实际状态依次为 `different`、`inconclusive`、`different`、`different`。因此三个用例观察到差异；共同拒绝的语法用例仍为 inconclusive，因为诊断不能证明根因相同。脚本断言检查观测和传输，不断言相等。另行执行的配对 schema 烟测中 `equal` 仅覆盖选定 schema 夹具，不构成一般兼容性信用。这些作者烟测不提供安全证据或正式资格认定。
+
+仅当规则输入完全属于保守的纯配置 allowlist，且适配器提供对应的审计禁用证据时，已接受用例的审计观测才规范化为 `disabled`。候选端条件为规则已接受、无 `audit_raw`、存在 `audit_logs` 数组及 `audit_error: "audit unavailable"`；参考端条件为规则已接受、存在 `audit_logs`、无审计错误，且诊断传输可解析为含 transaction/request/response 对象的 JSON。参考端以 `{ "byte_hex": "..." }` 表示的 `audit_raw` 只会先按十六进制解码，用于识别该诊断 JSON 传输；任意带标签的字节值仍是比较器不支持的数据。规范化相等性只替换审计观测状态（并移除候选端对应的不可用错误）；原始输入和两端完整原始结果（含完整 `byte_hex` 内容）仍保留在输出/证据中。审计消息、语义日志、干预、生命周期和探针不会被丢弃。规则不在 allowlist 内、审计错误/证据缺失或格式错误，或被比较数据中出现字节标签时，不会被提升为相等；依具体情况仍为 different 或 inconclusive。此窄范围处理仅覆盖已证实禁用审计时的诊断，不证明序列化审计行为。
