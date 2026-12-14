@@ -63,7 +63,13 @@ fn audit_parts_reject_unknown_and_empty_values_and_distinguish_default_from_reco
             .iter()
             .map(|s| s.part)
             .collect::<Vec<_>>(),
-        [AuditLogPart::A, AuditLogPart::B, AuditLogPart::F, AuditLogPart::H, AuditLogPart::Z]
+        [
+            AuditLogPart::A,
+            AuditLogPart::B,
+            AuditLogPart::F,
+            AuditLogPart::H,
+            AuditLogPart::Z
+        ]
     );
 
     // The recommended config is an explicit selection, not the implicit default.
@@ -74,7 +80,21 @@ fn audit_parts_reject_unknown_and_empty_values_and_distinguish_default_from_reco
     tx.process_request_headers().unwrap();
     tx.process_logging().unwrap();
     assert_eq!(
-        tx.audit_sections().unwrap().iter().map(|s| s.part).collect::<Vec<_>>(),
-        [AuditLogPart::A, AuditLogPart::B, AuditLogPart::I, AuditLogPart::J, AuditLogPart::D, AuditLogPart::E, AuditLogPart::F, AuditLogPart::H, AuditLogPart::Z]
+        tx.audit_sections()
+            .unwrap()
+            .iter()
+            .map(|s| s.part)
+            .collect::<Vec<_>>(),
+        [
+            AuditLogPart::A,
+            AuditLogPart::B,
+            AuditLogPart::I,
+            AuditLogPart::J,
+            AuditLogPart::D,
+            AuditLogPart::E,
+            AuditLogPart::F,
+            AuditLogPart::H,
+            AuditLogPart::Z
+        ]
     );
 }
