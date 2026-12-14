@@ -49,7 +49,7 @@ records="$tmp/imported.jsonl"
 observations="$tmp/observations.jsonl"
 joined="$tmp/joined.jsonl"
 "$adapter" --unit "$tests/secrules-language-tests" > "$records"
-"$runner" < "$records" > "$observations"
+CANDIDATE_UNIT_FIXTURE_ROOT="$(dirname "$tests")" "$runner" < "$records" > "$observations"
 "$adapter" --ingest < "$observations" > "$joined"
 
 python3 - "$records" "$observations" "$joined" <<'PY'

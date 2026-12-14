@@ -5,9 +5,10 @@ use modsec::builtins::{
     operator::{identity, lists::Lists, predicate},
     transformation::Transform,
 };
-use serde_json::{json, Value};
 use modsec_pcre2::{CompiledRegex, MatchOptions};
+use serde_json::{Value, json};
 use std::io::{self, BufRead};
+use std::path::{Path, PathBuf};
 
 fn run(row: &Value) -> Value {
     // Imported official cases wrap the authorized UnitInvocation in a unit field.
@@ -26,75 +27,171 @@ fn run(row: &Value) -> Value {
     if invocation.get("invoke").and_then(Value::as_bool) == Some(false) {
         return json!({"status":"not_invoked","errors":[],"provenance":{"adapter":"candidate_unit","api":"public builtins"}});
     }
-    let resource_requested = invocation.get("resources").is_some_and(|value| !value.is_null());
-    if invocation.get("flags").and_then(|value| value.get("libinjection_override")).is_some_and(|value| !value.is_null()) {
+    let resource_requested = invocation
+        .get("resources")
+        .is_some_and(|value| !value.is_null());
+    if invocation
+        .get("flags")
+        .and_then(|value| value.get("libinjection_override"))
+        .is_some_and(|value| !value.is_null())
+    {
         return json!({"status":"unsupported","errors":[{"display":"test-only libinjection override is unavailable through the public builtins API"}],"provenance":{"adapter":"candidate_unit","flags_supported":false}});
     }
-    let capture_requested = invocation.get("capture").and_then(Value::as_u64).unwrap_or(0) != 0;
-    let name = invocation.get("name").and_then(Value::as_str).unwrap_or("").as_bytes();
-    let param = invocation.get("param").and_then(Value::as_str).unwrap_or("").as_bytes();
-    let (ret, output, errors, capture_supported) = match invocation.get("mode").and_then(Value::as_str) {
-        Some("transformation") => match Transform::parse(name) {
-            Some(transform) => {
-                let mut output = bytes;
-                let ret = transform.apply(&mut output, None);
-                (Some(ret), Some(output), Vec::<String>::new(), false)
+    let capture_requested = invocation
+        .get("capture")
+        .and_then(Value::as_u64)
+        .unwrap_or(0)
+        != 0;
+    let name = invocation
+        .get("name")
+        .and_then(Value::as_str)
+        .unwrap_or("")
+        .as_bytes();
+    let param = invocation
+        .get("param")
+        .and_then(Value::as_str)
+        .unwrap_or("")
+        .as_bytes();
+    let (ret, output, errors, capture_supported) =
+        match invocation.get("mode").and_then(Value::as_str) {
+            Some("transformation") => match Transform::parse(name) {
+                Some(transform) => {
+                    let mut output = bytes;
+                    let ret = transform.apply(&mut output, None);
+                    (Some(ret), Some(output), Vec::<String>::new(), false)
+                }
+                None => (None, None, vec!["unknown transformation".into()], false),
+            },
+            Some("operator")
+                if name.eq_ignore_ascii_case(b"@rx") || name.eq_ignore_ascii_case(b"@rxGlobal") =>
+            {
+                match CompiledRegex::compile(param, Default::default()) {
+                    Ok(regex) => match regex.captures(
+                        &bytes,
+                        MatchOptions {
+                            global: name.eq_ignore_ascii_case(b"@rxGlobal"),
+                            ..Default::default()
+                        },
+                    ) {
+                        Ok(captures) => {
+                            let matched = captures.iter().any(|capture| capture.group == 0);
+                            let capture = captures
+                                .iter()
+                                .find(|capture| capture.group == 0)
+                                .and_then(|c| bytes.get(c.range.clone()).map(<[u8]>::to_vec));
+                            (
+                                Some(matched),
+                                capture,
+                                Vec::<String>::new(),
+                                capture_requested,
+                            )
+                        }
+                        Err(error) => (None, None, vec![error.to_string()], false),
+                    },
+                    Err(error) => (None, None, vec![error.to_string()], false),
+                }
             }
-            None => (None, None, vec!["unknown transformation".into()], false),
-        },
-        Some("operator") if name.eq_ignore_ascii_case(b"@rx") || name.eq_ignore_ascii_case(b"@rxGlobal") => {
-            match CompiledRegex::compile(param, Default::default()) {
-                Ok(regex) => match regex.captures(&bytes, MatchOptions { global: name.eq_ignore_ascii_case(b"@rxGlobal"), ..Default::default() }) {
-                    Ok(captures) => {
-                        let matched = captures.iter().any(|capture| capture.group == 0);
-                        let capture = captures.iter().find(|capture| capture.group == 0).and_then(|c| bytes.get(c.range.clone()).map(<[u8]>::to_vec));
-                        (Some(matched), capture, Vec::<String>::new(), capture_requested)
+            Some("operator") => match predicate::parse(name, param) {
+                Ok(Some(predicate)) => {
+                    let result = predicate::evaluate(&predicate, &bytes);
+                    let captured = result.offset.zip(result.length).and_then(|(start, len)| {
+                        bytes
+                            .get(start..start.checked_add(len)?)
+                            .map(<[u8]>::to_vec)
+                    });
+                    let capture_supported = result.offset.is_some() && captured.is_some();
+                    (
+                        Some(result.matched),
+                        captured,
+                        Vec::<String>::new(),
+                        capture_supported,
+                    )
+                }
+                Ok(None) => match Lists::parse(name, param) {
+                    Ok(Some(list @ Lists::PmFromFile(_))) => match resolve_local_list(&list, param)
+                    {
+                        Ok(resolved) => {
+                            let matched = resolved.is_match(&bytes);
+                            let capture = resolved.capture(&bytes);
+                            (Some(matched), capture, Vec::<String>::new(), true)
+                        }
+                        Err(error) => (None, None, vec![error], false),
+                    },
+                    Ok(Some(list)) => {
+                        let matched = list.is_match(&bytes);
+                        let capture = list.capture(&bytes);
+                        let capture_supported = matches!(list, Lists::Pm(_));
+                        (
+                            Some(matched),
+                            capture,
+                            Vec::<String>::new(),
+                            capture_supported,
+                        )
                     }
+                    Ok(None)
+                        if [
+                            b"verifyCC".as_slice(),
+                            b"verifySSN",
+                            b"verifyCPF",
+                            b"verifySVNR",
+                        ]
+                        .iter()
+                        .any(|n| name.eq_ignore_ascii_case(n)) =>
+                    {
+                        match identity::evaluate(name, param, &bytes) {
+                            Ok(result) => (
+                                Some(result.matched),
+                                result.capture,
+                                Vec::<String>::new(),
+                                true,
+                            ),
+                            Err(error) => (None, None, vec![error.to_string()], false),
+                        }
+                    }
+                    Ok(None) => (
+                        None,
+                        None,
+                        vec!["operator not implemented by candidate unit API".into()],
+                        false,
+                    ),
                     Err(error) => (None, None, vec![error.to_string()], false),
                 },
                 Err(error) => (None, None, vec![error.to_string()], false),
-            }
-        }
-        Some("operator") => match predicate::parse(name, param) {
-            Ok(Some(predicate)) => {
-                let result = predicate::evaluate(&predicate, &bytes);
-                let captured = result.offset.zip(result.length).and_then(|(start, len)| bytes.get(start..start.checked_add(len)?).map(<[u8]>::to_vec));
-                let capture_supported = result.offset.is_some() && captured.is_some();
-                (Some(result.matched), captured, Vec::<String>::new(), capture_supported)
-            }
-            Ok(None) => match Lists::parse(name, param) {
+            },
+            Some("list") => match Lists::parse(name, param) {
+                Ok(Some(list @ Lists::PmFromFile(_))) => match resolve_local_list(&list, param) {
+                    Ok(resolved) => (
+                        Some(resolved.is_match(&bytes)),
+                        resolved.capture(&bytes),
+                        Vec::<String>::new(),
+                        true,
+                    ),
+                    Err(error) => (None, None, vec![error], false),
+                },
                 Ok(Some(list)) => {
                     let matched = list.is_match(&bytes);
                     let capture = list.capture(&bytes);
-                    let capture_supported = matches!(list, Lists::Pm(_));
-                    (Some(matched), capture, Vec::<String>::new(), capture_supported)
+                    (Some(matched), capture, Vec::<String>::new(), true)
                 }
-                Ok(None) if [b"verifyCC".as_slice(), b"verifySSN", b"verifyCPF", b"verifySVNR"].iter().any(|n| name.eq_ignore_ascii_case(n)) => {
-                    match identity::evaluate(name, param, &bytes) {
-                        Ok(result) => (Some(result.matched), result.capture, Vec::<String>::new(), true),
-                        Err(error) => (None, None, vec![error.to_string()], false),
-                    }
-                }
-                Ok(None) => (None, None, vec!["operator not implemented by candidate unit API".into()], false),
+                Ok(None) => (
+                    None,
+                    None,
+                    vec!["list operator not implemented by candidate public API".into()],
+                    false,
+                ),
                 Err(error) => (None, None, vec![error.to_string()], false),
             },
-            Err(error) => (None, None, vec![error.to_string()], false),
-        },
-        Some("list") => match Lists::parse(name, param) {
-            Ok(Some(list)) => {
-                let matched = list.is_match(&bytes);
-                let capture = list.capture(&bytes);
-                (Some(matched), capture, Vec::<String>::new(), true)
-            }
-            Ok(None) => (None, None, vec!["list operator not implemented by candidate public API".into()], false),
-            Err(error) => (None, None, vec![error.to_string()], false),
-        },
-        Some("identity") => match identity::evaluate(name, param, &bytes) {
-            Ok(result) => (Some(result.matched), result.capture, Vec::<String>::new(), true),
-            Err(error) => (None, None, vec![error.to_string()], false),
-        },
-        _ => (None, None, vec!["unsupported unit mode".into()], false),
-    };
+            Some("identity") => match identity::evaluate(name, param, &bytes) {
+                Ok(result) => (
+                    Some(result.matched),
+                    result.capture,
+                    Vec::<String>::new(),
+                    true,
+                ),
+                Err(error) => (None, None, vec![error.to_string()], false),
+            },
+            _ => (None, None, vec!["unsupported unit mode".into()], false),
+        };
     let output = if invocation.get("mode").and_then(Value::as_str) == Some("operator")
         && !capture_requested
     {
@@ -104,17 +201,66 @@ fn run(row: &Value) -> Value {
     };
     let mut unsupported_fields = Vec::new();
     let mut unsupported_reasons = serde_json::Map::new();
-    if resource_requested {
+    if resource_requested
+        && !name.eq_ignore_ascii_case(b"pmFromFile")
+        && !name.eq_ignore_ascii_case(b"@pmFromFile")
+        && !name.eq_ignore_ascii_case(b"pmf")
+        && !name.eq_ignore_ascii_case(b"@pmf")
+    {
         unsupported_fields.push("ret");
-        unsupported_reasons.insert("ret".into(), json!("resource-dependent behavior is not exposed by the public predicate API"));
+        unsupported_reasons.insert(
+            "ret".into(),
+            json!("resource-dependent behavior is not exposed by this public operator"),
+        );
     }
-    if capture_requested && !capture_supported { unsupported_fields.push("output"); }
+    if capture_requested && !capture_supported {
+        unsupported_fields.push("output");
+    }
     let partial = !unsupported_fields.is_empty();
-    let unsupported_operator = errors.iter().any(|e| e == "operator not implemented by candidate unit API" || e == "list operator not implemented by candidate public API" || e == "unknown transformation");
+    let unsupported_operator = errors.iter().any(|e| {
+        e == "operator not implemented by candidate unit API"
+            || e == "list operator not implemented by candidate public API"
+            || e == "unknown transformation"
+    });
     let mut observation = json!({"status":if unsupported_operator {"unsupported"} else if !errors.is_empty(){"execution_error"}else if partial{"partial"}else{"observed"},"errors":errors,"unsupported_fields":unsupported_fields,"unsupported_reasons":unsupported_reasons,"provenance":{"adapter":"candidate_unit","api":"public builtins","resources_supported":false,"resource_requested":resource_requested,"flags_supported":false,"capture_supported":capture_supported,"capture_requested":capture_requested}});
-    if let Some(value) = ret { observation["ret"] = json!(value); }
-    if let Some(value) = output { observation["output"] = json!(value); }
+    if let Some(value) = ret {
+        observation["ret"] = json!(value);
+    }
+    if let Some(value) = output {
+        observation["output"] = json!(value);
+    }
     observation
+}
+
+fn resolve_local_list(list: &Lists, parameter: &[u8]) -> Result<Lists, String> {
+    let root = std::env::var_os("CANDIDATE_UNIT_FIXTURE_ROOT")
+        .map(PathBuf::from)
+        .ok_or_else(|| "CANDIDATE_UNIT_FIXTURE_ROOT is not configured".to_owned())?;
+    let root = root
+        .canonicalize()
+        .map_err(|e| format!("cannot resolve fixture root {}: {e}", root.display()))?;
+    let relative = Path::new(
+        std::str::from_utf8(parameter)
+            .map_err(|e| format!("pmFromFile parameter is not UTF-8: {e}"))?
+            .trim(),
+    );
+    if relative.is_absolute() {
+        return Err("absolute pmFromFile paths are outside the fixture root".into());
+    }
+    let candidate = root.join(relative);
+    let canonical = candidate.canonicalize().map_err(|e| {
+        format!(
+            "cannot resolve pmFromFile resource {}: {e}",
+            candidate.display()
+        )
+    })?;
+    if !canonical.starts_with(&root) {
+        return Err("pmFromFile resource escapes the fixture root".into());
+    }
+    if canonical.strip_prefix(&root).is_err() {
+        return Err("pmFromFile resource escapes the fixture root".into());
+    }
+    list.resolve(&root).map_err(|e| e.to_string())
 }
 
 fn execution_error(message: &str) -> Value {
@@ -123,11 +269,21 @@ fn execution_error(message: &str) -> Value {
 
 fn main() {
     for line in io::stdin().lock().lines().map_while(Result::ok) {
-        let result = std::panic::catch_unwind(|| serde_json::from_str::<Value>(&line).map(|row| run(&row)));
+        let result =
+            std::panic::catch_unwind(|| serde_json::from_str::<Value>(&line).map(|row| run(&row)));
         match result {
-            Ok(Ok(observation)) => println!("{}", json!({"case":serde_json::from_str::<Value>(&line).unwrap_or(Value::Null),"side":"implementation","observation":observation})),
-            Ok(Err(error)) => println!("{}", json!({"case":serde_json::from_str::<Value>(&line).unwrap_or(Value::Null),"side":"implementation","observation":execution_error(&error.to_string())})),
-            Err(_) => println!("{}", json!({"case":serde_json::from_str::<Value>(&line).unwrap_or(Value::Null),"side":"implementation","observation":execution_error("candidate invocation panicked")})),
+            Ok(Ok(observation)) => println!(
+                "{}",
+                json!({"case":serde_json::from_str::<Value>(&line).unwrap_or(Value::Null),"side":"implementation","observation":observation})
+            ),
+            Ok(Err(error)) => println!(
+                "{}",
+                json!({"case":serde_json::from_str::<Value>(&line).unwrap_or(Value::Null),"side":"implementation","observation":execution_error(&error.to_string())})
+            ),
+            Err(_) => println!(
+                "{}",
+                json!({"case":serde_json::from_str::<Value>(&line).unwrap_or(Value::Null),"side":"implementation","observation":execution_error("candidate invocation panicked")})
+            ),
         }
     }
 }
@@ -139,8 +295,10 @@ mod tests {
 
     #[test]
     fn invokes_transformation_on_exact_byte_array() {
-        let result = run(&json!({"mode":"transformation","name":"lowercase","param":"",
-            "input":{"bytes":[65,0,66]},"invoke":true}));
+        let result = run(
+            &json!({"mode":"transformation","name":"lowercase","param":"",
+            "input":{"bytes":[65,0,66]},"invoke":true}),
+        );
         assert_eq!(result["ret"], true);
         assert_eq!(result["output"], json!([97, 0, 98]));
         assert_eq!(result["status"], "observed");
@@ -148,8 +306,10 @@ mod tests {
 
     #[test]
     fn invokes_predicate_without_inventing_output() {
-        let result = run(&json!({"mode":"operator","name":"contains","param":"needle",
-            "input":{"bytes":b"a needle".to_vec()},"invoke":true}));
+        let result = run(
+            &json!({"mode":"operator","name":"contains","param":"needle",
+            "input":{"bytes":b"a needle".to_vec()},"invoke":true}),
+        );
         assert_eq!(result["ret"], true);
         assert!(result.get("output").is_none());
     }
@@ -213,8 +373,10 @@ mod tests {
 
     #[test]
     fn invokes_svnr_identity_operator_through_public_api() {
-        let result = run(&json!({"mode":"operator","name":"verifySVNR","param":"\\d+",
-            "input":{"bytes":b"12345678901".to_vec()},"invoke":true}));
+        let result = run(
+            &json!({"mode":"operator","name":"verifySVNR","param":"\\d+",
+            "input":{"bytes":b"12345678901".to_vec()},"invoke":true}),
+        );
         assert_eq!(result["status"], "observed");
         assert_eq!(result["ret"], true);
     }
@@ -227,13 +389,45 @@ mod tests {
         assert_eq!(phrases["ret"], true);
         assert_eq!(phrases["output"], json!(b"beta".to_vec()));
 
-        let ip = run(&json!({"mode":"operator","name":"@ipMatch","param":"192.0.2.0/24",
-            "input":{"bytes":b"192.0.2.9".to_vec()},"invoke":true}));
+        let ip = run(
+            &json!({"mode":"operator","name":"@ipMatch","param":"192.0.2.0/24",
+            "input":{"bytes":b"192.0.2.9".to_vec()},"invoke":true}),
+        );
         assert_eq!(ip["ret"], true);
 
-        let identity = run(&json!({"mode":"operator","name":"verifyCC","param":"\\\\d+",
-            "input":{"bytes":b"5484605089158216".to_vec()},"capture":1,"invoke":true}));
+        let identity = run(
+            &json!({"mode":"operator","name":"verifyCC","param":"\\\\d+",
+            "input":{"bytes":b"5484605089158216".to_vec()},"capture":1,"invoke":true}),
+        );
         assert_eq!(identity["ret"], false);
         assert!(identity.get("output").is_none());
+    }
+
+    #[test]
+    fn resolves_pm_from_file_within_fixture_root_and_rejects_escape() {
+        let root =
+            std::env::temp_dir().join(format!("official-adapter-fixture-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&root);
+        std::fs::create_dir_all(root.join("lists")).expect("create isolated test fixture");
+        std::fs::write(root.join("lists/phrases.txt"), b"needle\nother\n").expect("write fixture");
+        // SAFETY: this test is the sole writer of this process environment key.
+        unsafe {
+            std::env::set_var("CANDIDATE_UNIT_FIXTURE_ROOT", &root);
+        }
+        let found = run(
+            &json!({"mode":"operator","name":"@pmFromFile","param":"lists/phrases.txt","input":{"bytes":[120,110,101,101,100,108,101]},"invoke":true}),
+        );
+        assert_eq!(found["status"], "observed");
+        assert_eq!(found["ret"], true);
+        let escaped = run(
+            &json!({"mode":"operator","name":"@pmFromFile","param":"../outside.txt","input":{"bytes":[]},"invoke":true}),
+        );
+        assert_eq!(escaped["status"], "execution_error");
+        assert!(escaped["errors"][0].as_str().is_some());
+        let missing = run(
+            &json!({"mode":"operator","name":"@pmFromFile","param":"missing.txt","input":{"bytes":[]},"invoke":true}),
+        );
+        assert_eq!(missing["status"], "execution_error");
+        let _ = std::fs::remove_dir_all(root);
     }
 }
