@@ -407,11 +407,16 @@ fn discrepancy_signature(actual: &Value, reference: &Value) -> Option<String> {
                             .and_then(|xs| xs.get(i))
                     })
                     .map(|log| json!({"phase":log.get("phase"),"rule":log.get("rule")}))
-            } else if path.contains("/phases/") || path.contains("/probes/") {
-                tx.get("phases")
-                    .and_then(Value::as_array)
-                    .and_then(|xs| xs.first())
+            } else if let Some(rest) = path.split("/phases/").nth(1) {
+                let phase_index = rest.split('/').next().and_then(|n| n.parse::<usize>().ok());
+                phase_index
+                    .and_then(|i| tx.get("phases").and_then(Value::as_array)?.get(i))
                     .map(|phase| json!({"phase":phase.get("phase"),"rule":Value::Null}))
+            } else if let Some(rest) = path.split("/probes/").nth(1) {
+                let probe_index = rest.split('/').next().and_then(|n| n.parse::<usize>().ok());
+                probe_index
+                    .and_then(|i| tx.get("probes").and_then(Value::as_array)?.get(i))
+                    .map(|probe| json!({"phase":probe.get("phase"),"rule":Value::Null}))
             } else {
                 None
             };
@@ -804,6 +809,20 @@ mod tests {
             &json!({"load":"accept","reason":"","transactions":[]}),
         );
         assert_ne!(original, replacement);
+    }
+
+    #[test]
+    fn signature_context_uses_the_phase_that_contains_the_mismatch() {
+        let probe_actual = json!({"load":"accept","reason":"","transactions":[{
+            "phases":[{"phase":"RequestBody","result":"ok","probes":[
+                {"name":"TX:x","available":true,"value":[120]}]}],"logs":[]
+        }]});
+        let probe_reference = json!({"load":"accept","reason":"","transactions":[{
+            "returns":[1],"logs":[],"probes":[{"phase":"RequestBody","values":[
+                {"name":"TX:x","available":true,"value":"y"}]}]
+        }]});
+        let signature = discrepancy_signature(&probe_actual, &probe_reference).unwrap();
+        assert!(signature.contains("context={\"phase\":\"RequestBody\""));
     }
 
     #[test]
