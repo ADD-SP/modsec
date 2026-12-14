@@ -154,6 +154,13 @@ enum RuleCondition {
         parameter: String,
         negated: bool,
     },
+    /// Apply an operator to values whose TX key matches a compiled regex.
+    TxRegex {
+        regex: regex::Regex,
+        operator: MethodOperator,
+        parameter: String,
+        negated: bool,
+    },
 }
 #[derive(Debug, Clone)]
 enum MethodOperator {
@@ -193,14 +200,39 @@ struct Rule {
     log: bool,
     message: Option<String>,
     logdata: Option<String>,
+    tags: Vec<String>,
+    version: Option<String>,
+    severity: Option<Severity>,
+    audit_logging: Option<bool>,
+}
+/// Rule severity, either a supported textual name or its numeric CRS level.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Severity {
+    Emergency,
+    Alert,
+    Critical,
+    Error,
+    Warning,
+    Notice,
+    Info,
+    Debug,
+    Numeric(i32),
 }
 /// Immutable, shareable compiled ruleset.
 #[derive(Debug, Clone)]
 pub struct RuleSet {
     enabled: bool,
     rules: Vec<Rule>,
+    component_signatures: Vec<String>,
 }
 impl RuleSet {
+    /// Return effective `SecComponentSignature` values in source order.
+    ///
+    /// Repeated declarations are retained rather than collapsed, so callers
+    /// can observe the complete effective ordered configuration.
+    pub fn component_signatures(&self) -> &[String] {
+        &self.component_signatures
+    }
     /// Create an independent transaction borrowing the request.
     ///
     /// ```
@@ -247,26 +279,43 @@ impl Engine {
             if text.trim().is_empty() || text.trim_start().starts_with('#') {
                 continue;
             }
-            if let Ok(directive) = statement::parse_directive(text) {
-                if directive.name == "SecMarker" {
-                    statements.push(compile::Statement::Marker {
-                        name: directive.body.trim().trim_matches(['"', '\'']).to_owned(),
+            if let Ok(directive) = statement::parse_directive(text)
+                && directive.name == "SecMarker"
+            {
+                statements.push(compile::Statement::Marker {
+                    name: directive.body.trim().trim_matches(['"', '\'']).to_owned(),
+                    line,
+                });
+                continue;
+            }
+            if statement::parse_directive(text)
+                .is_ok_and(|directive| directive.name == "SecComponentSignature")
+            {
+                let value = statement::parse_component_signature(text)
+                    .map_err(|_| LoadError::new(line, "invalid SecComponentSignature syntax"))?;
+                if value.is_empty() {
+                    return Err(LoadError::new(
                         line,
-                    });
-                    continue;
+                        "SecComponentSignature must not be empty",
+                    ));
                 }
-                if directive.name != "SecRuleEngine" { /* Parse rule and action directives below. */
-                } else {
-                    let value = directive
-                        .body
-                        .split('#')
-                        .next()
-                        .unwrap_or("")
-                        .trim()
-                        .to_owned();
-                    statements.push(compile::Statement::Engine { value, line });
-                    continue;
-                }
+                statements.push(compile::Statement::ComponentSignature {
+                    value: value.to_owned(),
+                });
+                continue;
+            }
+            if let Ok(directive) = statement::parse_directive(text)
+                && directive.name == "SecRuleEngine"
+            {
+                let value = directive
+                    .body
+                    .split('#')
+                    .next()
+                    .unwrap_or("")
+                    .trim()
+                    .to_owned();
+                statements.push(compile::Statement::Engine { value, line });
+                continue;
             }
             if let Ok(action) = statement::parse_action(text) {
                 statements.push(compile::Statement::Action {
@@ -295,8 +344,12 @@ impl Engine {
             });
         }
 
-        let (enabled, rules) = compile::compile(statements)?;
-        Ok(RuleSet { enabled, rules })
+        let (enabled, rules, component_signatures) = compile::compile(statements)?;
+        Ok(RuleSet {
+            enabled,
+            rules,
+            component_signatures,
+        })
     }
 
     /// Load a local rule file, expanding `Include` directives in place.
@@ -343,6 +396,16 @@ pub struct RuleMessage {
     pub message: Option<String>,
     /// Optional `logdata` action argument.
     pub logdata: Option<String>,
+    /// Ordered, byte-preserving `tag` action values (duplicates retained).
+    pub tags: Vec<String>,
+    /// Optional `ver` action value.
+    pub version: Option<String>,
+    /// Optional rule severity (textual name or numeric level).
+    pub severity: Option<Severity>,
+    /// Rule-level audit-log override (`true` for `auditlog`, `false` for
+    /// `noauditlog`, `None` when neither action was present). This is a
+    /// decision only; this engine does not write an audit sink.
+    pub audit_logging: Option<bool>,
 }
 impl<'s, 'r> Transaction<'s, 'r> {
     /// Return the ordered rule-message records produced by this transaction.
@@ -398,6 +461,27 @@ impl<'s, 'r> Transaction<'s, 'r> {
     /// Borrow the response protocol/version bytes, if supplied.
     pub fn response_protocol(&self) -> Option<&'r [u8]> {
         self.request.response_protocol()
+    }
+
+    /// Borrow the host-supplied client address, if available.
+    pub fn remote_addr(&self) -> Option<&'r [u8]> {
+        self.request.remote_addr()
+    }
+    /// Borrow the host-supplied client port, if available.
+    pub fn remote_port(&self) -> Option<&'r [u8]> {
+        self.request.remote_port()
+    }
+    /// Borrow the host-supplied server address, if available.
+    pub fn server_addr(&self) -> Option<&'r [u8]> {
+        self.request.server_addr()
+    }
+    /// Borrow the host-supplied server port, if available.
+    pub fn server_port(&self) -> Option<&'r [u8]> {
+        self.request.server_port()
+    }
+    /// Borrow the host-supplied per-transaction identity, if available.
+    pub fn unique_id(&self) -> Option<&'r [u8]> {
+        self.request.unique_id()
     }
 
     /// Read a transaction-local TX value as bytes.

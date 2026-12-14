@@ -69,6 +69,10 @@ peg::parser! {
             s:position!() ws0() name:$(['A'..='Z' | 'a'..='z']+)
             ws() body_start:position!() [_]* e:position!()
             { (s, body_start, e) }
+        pub rule component_signature() -> (usize, usize) =
+            ws0() "SecComponentSignature" ws()
+            "\"" value_start:position!() (!"\"" "\\" [_] / !"\"" [_])* value_end:position!() "\""
+            ws0() ![_] { (value_start, value_end) }
         rule ws0() = [' ' | '\t' | '\r' | '\n']*
     }
 }
@@ -93,6 +97,14 @@ pub fn parse_directive(source: &str) -> Result<Directive<'_>, ParseError> {
         body: &source[body..end],
         span: 0..source.len(),
     })
+}
+
+/// Parse the generated syntax for one quoted component signature.
+pub fn parse_component_signature(source: &str) -> Result<&str, ParseError> {
+    let (start, end) = statement::component_signature(source).map_err(|e| ParseError {
+        offset: e.location.column.saturating_sub(1),
+    })?;
+    Ok(&source[start..end])
 }
 
 /// Parse one generated-lexer logical line as a `SecAction` statement.
