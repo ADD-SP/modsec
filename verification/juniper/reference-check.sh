@@ -106,7 +106,7 @@ for tx in row["transactions"]:
 PY
 # The separate audit ID output must include a disruptive rule actually
 # represented in the structured audit messages, not a callback-only witness.
-"$TMP/batch" "$TMP/foundation.jsonl" >"$TMP/foundation-observed.jsonl" 2>/dev/null || test "$?" -eq 1
+"$TMP/batch" "$TMP/foundation.jsonl" >"$TMP/foundation-observed.jsonl" 2>/dev/null || test "$?" -eq 3
 python3 - "$TMP/foundation-observed.jsonl" <<'PY'
 import json, sys
 rows=[json.loads(line) for line in open(sys.argv[1])]
@@ -115,10 +115,9 @@ for row in rows:
   for tx in row["transactions"]:
     intervention=tx.get("intervention") or {}
     ids=tx["audit_rule_ids"]
-    messages=tx["audit"].get("transactions",[])
+    messages=tx["audit"].get("transaction",{}).get("messages",[])
     structured=[]
-    for audit_tx in messages:
-      for message in audit_tx.get("audit",{}).get("messages",[]):
+    for message in messages:
         rid=message.get("details",{}).get("ruleId")
         if isinstance(rid,int) or (isinstance(rid,str) and rid.isdecimal()):
           structured.append(int(rid))

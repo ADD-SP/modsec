@@ -61,10 +61,8 @@ static bool ids(yajl_val v,std::vector<int64_t>& out) {
 // Text and message wording are deliberately never inspected.
 static std::vector<int64_t> audit_rule_ids(yajl_val audit) {
   std::vector<int64_t> out;
-  auto txs=field(audit,"transactions"); if(!is_array(txs)) return out;
-  for(size_t i=0;i<YAJL_GET_ARRAY(txs)->len;++i) {
-    auto tx=YAJL_GET_ARRAY(txs)->values[i], a=field(tx,"audit");
-    auto messages=field(a,"messages"); if(!is_array(messages)) continue;
+  auto tx=field(audit,"transaction"); if(!YAJL_IS_OBJECT(tx)) return out;
+    auto messages=field(tx,"messages"); if(!is_array(messages)) return out;
     for(size_t j=0;j<YAJL_GET_ARRAY(messages)->len;++j) {
       auto details=field(YAJL_GET_ARRAY(messages)->values[j],"details");
       auto id=field(details,"ruleId"); if(!id) continue;
@@ -76,7 +74,6 @@ static std::vector<int64_t> audit_rule_ids(yajl_val audit) {
         if(valid) out.push_back(value);
       }
     }
-  }
   return out;
 }
 int main(int argc,char **argv) {
