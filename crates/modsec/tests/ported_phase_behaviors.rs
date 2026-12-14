@@ -97,6 +97,10 @@ fn keyed_response_header_empty_duplicate_and_unrelated_values() {
         name: b"Fruit",
         value: b"apple",
     }];
+    let malformed_name = [modsec::Header {
+        name: b"Fruit:",
+        value: b"apple",
+    }];
     let cases = [
         (
             Request::new("GET").with_response_headers(&empty),
@@ -111,6 +115,10 @@ fn keyed_response_header_empty_duplicate_and_unrelated_values() {
         ),
         (
             Request::new("GET").with_headers(&unrelated_request),
+            Outcome::Continue,
+        ),
+        (
+            Request::new("GET").with_response_headers(&malformed_name),
             Outcome::Continue,
         ),
         (
