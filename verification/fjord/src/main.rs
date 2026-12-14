@@ -209,7 +209,13 @@ fn quoted(s: &str) -> String {
     o.push('"');
     o
 }
-fn generation(seed: u64, mode: &str, i: u64) -> (String, String, String) {
+struct Generated {
+    rules: String,
+    tx: String,
+    id: String,
+    derivation: Option<grammar::DerivationNode>,
+}
+fn generation(seed: u64, mode: &str, i: u64) -> Generated {
     let mut r = Rng(seed ^ i.wrapping_mul(0xd6e8feb86659fd93));
     // Seed-rotate the complete combination cycle so seeds change semantic
     // operands and paired values, not merely IDs. Global indices remain stable
@@ -312,6 +318,7 @@ fn generation(seed: u64, mode: &str, i: u64) -> (String, String, String) {
     ];
     let id = 930000 + (r.next() % 60000);
     let phase = 1 + r.next() % 5;
+    let mut derivation = None;
     let rule = match mode {
         "foundation" => match i % 9 {
             0 => format!("SecRule REQUEST_METHOD \"@streq GET\" \"id:{id},phase:1,pass,log\""),
@@ -364,9 +371,14 @@ fn generation(seed: u64, mode: &str, i: u64) -> (String, String, String) {
             0 => recursive_parent(i.wrapping_add(r.next()), id),
             1 => grammar::derive_rule(i.wrapping_add(r.next()), id),
             2 => grammar::derive(i.wrapping_add(r.next()), id).render(),
-            3 => grammar::derive_composed(i.wrapping_add(r.next()), id, (i % 4) as usize)
-                .map(|node| node.emitted)
-                .unwrap_or_else(|| grammar::derive_rule(i, id)),
+            3 => match grammar::derive_composed(i.wrapping_add(r.next()), id, (i % 4) as usize) {
+                Some(node) => {
+                    let emitted = node.emitted.clone();
+                    derivation = Some(node);
+                    emitted
+                }
+                None => grammar::derive_rule(i, id),
+            },
             _ => {
                 // Rotate through the exact extracted source inventory instead
                 // of randomly sampling it, so long runs and shards have
@@ -570,25 +582,27 @@ fn generation(seed: u64, mode: &str, i: u64) -> (String, String, String) {
     } else {
         "SecRuleEngine On\nSecRequestBodyAccess On\nSecResponseBodyAccess On\n".to_owned()
     };
-    (
-        format!("{}{}\n", config, rule),
+    Generated {
+        rules: format!("{}{}\n", config, rule),
         tx,
-        format!("fjord-{seed:016x}-{i:016x}"),
-    )
+        id: format!("fjord-{seed:016x}-{i:016x}"),
+        derivation,
+    }
 }
-fn case(seed: u64, mode: &str, i: u64) -> String {
-    let (rules, tx, id) = generation(seed, mode, i);
+fn render_case(generated: &Generated) -> String {
     // Keep the paired fixture even for rejection-oriented mutants: some
     // mutations remain loadable, and must still be runnable by batch clients.
-    let txs = format!("[{tx}]");
     let probes = "[\"TX:fjord\",\"TX:count\",\"TX:flag\",\"TX:score\",\"INBOUND_DATA_ERROR\"]";
     format!(
         "{{\"v\":1,\"id\":{},\"rules\":{},\"transactions\":{},\"probes\":{}}}",
-        quoted(&id),
-        quoted(&rules),
-        txs,
+        quoted(&generated.id),
+        quoted(&generated.rules),
+        format!("[{}]", generated.tx),
         probes
     )
+}
+fn case(seed: u64, mode: &str, i: u64) -> String {
+    render_case(&generation(seed, mode, i))
 }
 fn run() -> Result<(), String> {
     let (mut seed, mut count, mut offset, mut mode, mut trace_path) =
@@ -635,19 +649,29 @@ fn run() -> Result<(), String> {
         } else {
             &mode
         };
-        writeln!(out, "{}", case(seed, m, i)).map_err(|e| e.to_string())?;
         if let Some(file) = trace.as_mut() {
+            let generated = generation(seed, m, i);
+            let rendered = render_case(&generated);
+            // Emit the same bytes to stdout and derive the sidecar from that
+            // single construction; never generate an unrelated witness.
+            out.write_all(rendered.as_bytes())
+                .map_err(|e| e.to_string())?;
+            out.write_all(b"\n").map_err(|e| e.to_string())?;
             writeln!(
                 file,
                 "{{\"id\":{},\"index\":{},\"mode\":{},\"derivation\":{}}}",
                 quoted(&format!("fjord-{seed:016x}-{i:016x}")),
                 i,
                 quoted(m),
-                grammar::derive_composed(i, 1_000_000 + i, (i % 5) as usize)
-                    .map(|node| trace_node_json(&node))
+                generated
+                    .derivation
+                    .as_ref()
+                    .map(|node| trace_node_json(node))
                     .unwrap_or_else(|| "null".to_owned())
             )
             .map_err(|e| e.to_string())?;
+        } else {
+            writeln!(out, "{}", case(seed, m, i)).map_err(|e| e.to_string())?;
         }
     }
     out.flush().map_err(|e| e.to_string())
@@ -688,6 +712,21 @@ mod tests {
         let node = grammar::derive_composed(8, 1_000_008, 3).unwrap();
         assert_eq!(trace_node_json(&node), trace_node_json(&node));
         assert!(trace_node_json(&node).contains("\"alternative\""));
+    }
+    #[test]
+    fn generated_derivation_is_a_path_into_the_same_rendered_case() {
+        let generated = (0..100)
+            .map(|i| generation(42, "grammar", i))
+            .find(|g| g.derivation.is_some())
+            .expect("grammar sample includes a composed derivation");
+        let node = generated.derivation.as_ref().expect("selected above");
+        let start = generated
+            .rules
+            .find(&node.emitted)
+            .expect("trace root is in output rules bytes");
+        let end = start + node.emitted.len();
+        assert_eq!(&generated.rules[start..end], node.emitted);
+        assert!(render_case(&generated).contains(&quoted(&generated.rules)));
     }
     #[test]
     fn modes_have_substantive_variants() {
@@ -765,15 +804,15 @@ mod tests {
     }
     #[test]
     fn mutation_cases_are_single_deltas_from_a_valid_shaped_parent() {
-        let (parent, _, _) = generation(17, "mutation", 0);
-        let (operator, _, _) = generation(17, "mutation", 1);
-        let (phase, _, _) = generation(17, "mutation", 2);
+        let parent = generation(17, "mutation", 0).rules;
+        let operator = generation(17, "mutation", 1).rules;
+        let phase = generation(17, "mutation", 2).rules;
         assert!(parent.starts_with("SecRuleEngine On"));
         assert_ne!(parent, operator);
         assert!(phase.contains("phase:9"));
         assert!(operator.contains("SecRule"));
         assert!(phase.contains("id:"));
-        let last = generation(17, "mutation", 16).0;
+        let last = generation(17, "mutation", 16).rules;
         assert!(last.contains("\\\n") || last.contains("SecRule"));
     }
 
@@ -816,7 +855,7 @@ mod tests {
     #[test]
     fn grammar_expands_nested_production_families_and_cycles_them() {
         let cases = (0..1600)
-            .map(|i| generation(12, "grammar", i).0)
+            .map(|i| generation(12, "grammar", i).rules)
             .collect::<Vec<_>>();
         assert!(cases.iter().any(|s| s.contains("SecAction")));
         assert!(cases.iter().any(|s| s.contains(",chain\"")));
@@ -852,9 +891,9 @@ mod tests {
 
     #[test]
     fn combination_walks_dimensions_systematically() {
-        let at_start = generation(0, "combination", 0).0;
-        let next_variable = generation(0, "combination", 4).0;
-        let next_operator_block = generation(0, "combination", 20).0;
+        let at_start = generation(0, "combination", 0).rules;
+        let next_variable = generation(0, "combination", 4).rules;
+        let next_operator_block = generation(0, "combination", 20).rules;
         assert!(at_start.contains("SecRule REQUEST_METHOD"));
         assert!(next_variable.contains("SecRule REQUEST_URI"));
         assert_ne!(at_start, next_operator_block);
@@ -862,8 +901,8 @@ mod tests {
 
     #[test]
     fn combination_seed_rotates_semantic_cycle_and_keeps_shards_stable() {
-        let seed_a = generation(0, "combination", 0).0;
-        let seed_b = generation(1, "combination", 0).0;
+        let seed_a = generation(0, "combination", 0).rules;
+        let seed_b = generation(1, "combination", 0).rules;
         assert_ne!(seed_a, seed_b);
         let whole = (100..120)
             .map(|i| case(391, "combination", i))
@@ -884,8 +923,8 @@ mod tests {
             .iter()
             .position(|(target, _)| *target == "RESPONSE_BODY")
             .expect("response body pair is present");
-        let header_rule = generation(0, "combination", header_index as u64).0;
-        let body_rule = generation(0, "combination", body_index as u64).0;
+        let header_rule = generation(0, "combination", header_index as u64).rules;
+        let body_rule = generation(0, "combination", body_index as u64).rules;
         let header_case = case(0, "combination", header_index as u64);
         let body_case = case(0, "combination", body_index as u64);
         assert!(header_rule.contains("phase:4"));
@@ -896,9 +935,10 @@ mod tests {
 
     #[test]
     fn combination_advances_transform_then_action_radices() {
-        let first = generation(0, "combination", 0).0;
-        let next_transform = generation(0, "combination", COMBINATION_PAIRS.len() as u64).0;
-        let next_action = generation(0, "combination", (COMBINATION_PAIRS.len() * 18 * 3) as u64).0;
+        let first = generation(0, "combination", 0).rules;
+        let next_transform = generation(0, "combination", COMBINATION_PAIRS.len() as u64).rules;
+        let next_action =
+            generation(0, "combination", (COMBINATION_PAIRS.len() * 18 * 3) as u64).rules;
         assert!(first.contains("t:none"));
         assert!(next_transform.contains("t:lowercase"));
         assert!(next_action.contains("deny,status:403"));
@@ -906,12 +946,12 @@ mod tests {
 
     #[test]
     fn combination_uses_phase_compatible_target_families() {
-        let request = generation(0, "combination", 0).0;
-        let body = generation(0, "combination", 11).0;
-        let response = generation(0, "combination", 16).0;
+        let request = generation(0, "combination", 0).rules;
+        let body = generation(0, "combination", 11).rules;
+        let response = generation(0, "combination", 16).rules;
         assert!(request.contains("REQUEST_METHOD") && request.contains("phase:1"));
         assert!(body.contains("ARGS") && body.contains("phase:1"));
-        let request_body = generation(0, "combination", 14).0;
+        let request_body = generation(0, "combination", 14).rules;
         assert!(request_body.contains("REQUEST_BODY") && request_body.contains("phase:2"));
         assert!(response.contains("RESPONSE_STATUS") && response.contains("phase:3"));
     }
@@ -950,8 +990,10 @@ mod tests {
 
     #[test]
     fn tx_combination_fixture_pairs_hit_and_miss_with_matching_seed_value() {
-        let (hit_rules, hit_tx, _) = generation(0, "combination", 22);
-        let (miss_rules, miss_tx, _) = generation(0, "combination", 23);
+        let hit = generation(0, "combination", 22);
+        let miss = generation(0, "combination", 23);
+        let (hit_rules, hit_tx) = (hit.rules, hit.tx);
+        let (miss_rules, miss_tx) = (miss.rules, miss.tx);
         assert!(hit_rules.contains("setvar:tx.fjord=7"));
         assert!(miss_rules.contains("setvar:tx.fjord=2"));
         assert!(hit_rules.contains("@eq 7") || hit_rules.contains("@streq 7"));
@@ -963,7 +1005,7 @@ mod tests {
     #[test]
     fn generated_grammar_reaches_each_mapped_production_family() {
         let samples = (0..2500)
-            .map(|i| generation(0x5eed, "grammar", i).0)
+            .map(|i| generation(0x5eed, "grammar", i).rules)
             .collect::<Vec<_>>();
         for marker in [
             "SecRule ",
