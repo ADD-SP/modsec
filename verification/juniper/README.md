@@ -39,25 +39,24 @@ seeds 62912, 99123 and 20261214, exactly 1,024 cases per seed; compiles
 then checks both loader totals and batch output record/load counts are exactly
 1,024 accepted for each seed. Cases without expectations are categorized as
 `observed-only, no expected field`, never a pass; a file with no checked
-expectations exits 3. Combination samples report checked/failing expectations as observed diagnostics (not pass quotas), and
-the script tests absent expectations, malformed assertions, and an intentional
-mismatch. Structured JSONL preserves ordered stage/transaction typed
+expectations exits 3. A case is `checked-fail` if any transaction fails, and
+cannot be `checked-pass` unless every transaction has passing expectations.
+The script includes ordered pass/fail/unobserved regression cases, and tests
+malformed assertions and an intentional mismatch. Structured JSONL preserves ordered stage/transaction typed
 RuleMessage IDs and ordinals, actual host return values, executed and omitted
 phases, and intervention fields. It never extracts authoritative IDs from free
 form diagnostics. This is a generator self-test against the unmodified local
 3.0.17 API, not a formal comparator or Rust-engine differential evidence.
-For the fixed combination seed (24301, 512), all rules load, while 400 cases
-satisfy the generator's predeclared expectation and 112 do not. These are
-expectation disagreements, not load failures. The harness now accepts these
-as diagnostic outcomes and reports callback IDs, structured audit IDs and
-interventions per transaction; it does not normalize them into a fabricated
-pass rate. Inspection identified one generator pairing defect: a positive
+For the fixed combination seed (24301, 512), the harness now requires all
+cases to satisfy their predeclared expectations, and exits nonzero otherwise.
+It reports callback IDs, structured audit IDs and interventions per
+transaction. Inspection identified one generator pairing defect: a positive
 expectation was assigned to `setvar:tx.juniper=+1,pass`, but this action does
 not emit the RuleMessage required by the independent callback/audit witness.
 Combination generation now adds `log` to that branch so the expectation is
-independently observable. Other historical mismatches have not been
-case-classified; they remain diagnostics, not passes.
-therefore none is claimed explained or compatible. Review the individual JSONL
+independently observable. Prior 400/112 classification observations were
+captured before the current witness correction and are not current pass-rate
+evidence. Review individual JSONL
 observations before treating any disagreement as a ModSecurity behavior
 finding. Callback and audit IDs have different scopes: callback IDs are
 RuleMessage callback events, while audit IDs are messages retained in H audit

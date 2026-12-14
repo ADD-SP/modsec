@@ -52,6 +52,26 @@ g++ -std=c++17 -Wall -Wextra -Werror \
     "$ROOT/reference-batch.cpp" $(pkg-config --cflags --libs modsecurity yajl) \
     -o "$TMP/batch"
 
+# Case aggregation must fail closed across ordered transactions: one failed
+# expectation dominates passes, while an unobserved transaction blocks pass.
+cat >"$TMP/case-aggregation.jsonl" <<'JSONL'
+{"v":1,"id":"pass-fail-unobserved","rules":"SecRule REQUEST_URI \"@contains hit\" \"id:990001,phase:1,pass,log\"","transactions":[{"uri":"/hit","expected_rule_ids":[990001]},{"uri":"/hit","expected_rule_ids":[]},{"uri":"/miss"}]}
+{"v":1,"id":"pass-unobserved","rules":"SecRule REQUEST_URI \"@contains hit\" \"id:990002,phase:1,pass,log\"","transactions":[{"uri":"/hit","expected_rule_ids":[990002]},{"uri":"/miss"}]}
+JSONL
+set +e
+"$TMP/batch" "$TMP/case-aggregation.jsonl" >"$TMP/case-aggregation.out" 2>"$TMP/case-aggregation.err"
+aggregation_status=$?
+set -e
+test "$aggregation_status" -eq 1
+python3 - "$TMP/case-aggregation.out" <<'PYAGG'
+import json, sys
+rows = [json.loads(line) for line in open(sys.argv[1])]
+assert [row["case_expectation"] for row in rows] == ["checked-fail", "observed-only, no expected field"]
+assert [tx["expectation"] for tx in rows[0]["transactions"]] == ["checked-pass", "checked-fail", "observed-only, no expected field"]
+assert [tx["expectation"] for tx in rows[1]["transactions"]] == ["checked-pass", "observed-only, no expected field"]
+PYAGG
+
+
 "$TMP/loader" "$TMP"/mutation-*.rules >"$TMP/mutation.tsv" 2>"$TMP/mutation.summary"
 cat "$TMP/mutation.summary"
 grep -qx 'accepted=342 rejected=170 total=512' "$TMP/mutation.summary"
@@ -86,7 +106,10 @@ for seed in 62912 99123 20261214; do
     test "$(grep -c '"load":"accepted"' "$TMP/grammar-$seed-batch.jsonl")" -eq 1024
     grep -qx 'checked=0 observed_only=1024 mismatched=0 total=1024' "$TMP/grammar-$seed-batch.summary"
 done
-"$TMP/batch" "$TMP/combination.jsonl" >"$TMP/combination-observed.jsonl" 2>"$TMP/combination-observed.summary" || test "$?" -eq 1
+set +e
+"$TMP/batch" "$TMP/combination.jsonl" >"$TMP/combination-observed.jsonl" 2>"$TMP/combination-observed.summary"
+combination_status=$?
+set -e
 test "$(wc -l <"$TMP/combination-observed.jsonl")" -eq 512
 grep -q '"load":"accepted"' "$TMP/combination-observed.jsonl"
 # Combination expectations are diagnostic metadata, not a pinned pass quota.
@@ -124,7 +147,10 @@ for case,row in zip(generated, observed):
 pathlib.Path(sys.argv[3],"combination-cases.jsonl").write_text("".join(json.dumps(x,sort_keys=True)+"\n" for x in report))
 pathlib.Path(sys.argv[3],"combination-classification.json").write_text(json.dumps({"counts":classes,"by_rule_features":features},indent=2,sort_keys=True)+"\n")
 print("combination expectations:",classes,"; durable per-case report:",pathlib.Path(sys.argv[3],"combination-cases.jsonl"))
+if classes != {"checked-pass": 512}:
+    raise SystemExit("combination classification is not exactly 512 checked-pass")
 PYCOMBO
+test "$combination_status" -eq 0
 # Exercise the documented RuleMessage callback with exact positive/near-miss
 # expectations across request/response collections and ordered transactions.
 cat >"$TMP/assertions.jsonl" <<'JSONL'

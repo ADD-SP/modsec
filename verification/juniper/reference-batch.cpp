@@ -94,7 +94,7 @@ int main(int argc,char **argv) {
     std::string id=YAJL_GET_STRING(rid); modsecurity::RulesSet rules;
     int loaded=rules.load(YAJL_GET_STRING(r));
     std::ostringstream result; result<<"{\"id\":"<<quote(id.c_str())<<",\"load\":\""<<(loaded>=0?"accepted":"rejected")<<"\",\"transactions\":[";
-    bool case_checked=false;
+    bool case_checked=false, case_failed=false, case_missing=false;
     if(loaded>=0) for(size_t ti=0;ti<YAJL_GET_ARRAY(txs)->len;++ti) {
       auto t=YAJL_GET_ARRAY(txs)->values[ti]; if(!YAJL_IS_OBJECT(t)){yajl_tree_free(root);fail("transaction must be object");return 2;}
       std::string uri,method; std::vector<std::pair<std::string,std::string>> reqh,resh; std::vector<std::string> body;
@@ -155,9 +155,13 @@ int main(int argc,char **argv) {
       for(size_t ai=0;ai<audit_ids.size();++ai){if(ai)result<<',';result<<audit_ids[ai];}
       result<<"],\"audit\":"<<audit_json<<"}";
       yajl_tree_free(audit);
-      if(!has)++observed_only;else if(good){++checked;case_checked=true;}else{++rejected;std::cerr<<id<<" tx"<<ti<<" expectation mismatch\n";}
+      if(!has){++observed_only;case_missing=true;}
+      else if(good){++checked;case_checked=true;}
+      else{++rejected;case_failed=true;std::cerr<<id<<" tx"<<ti<<" expectation mismatch\n";}
     }
-    result<<"],\"case_expectation\":\""<<(case_checked?"checked-pass":"observed-only, no expected field")<<"\"}";
+    const char *case_expectation = case_failed ? "checked-fail" :
+      (case_checked && !case_missing ? "checked-pass" : "observed-only, no expected field");
+    result<<"],\"case_expectation\":"<<quote(case_expectation)<<"}";
     std::cout<<result.str()<<'\n';yajl_tree_free(root);
   }
   std::cerr<<"checked="<<checked<<" observed_only="<<observed_only<<" mismatched="<<rejected<<" total="<<row<<'\n';
