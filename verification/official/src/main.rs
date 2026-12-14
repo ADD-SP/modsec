@@ -756,4 +756,15 @@ mod tests {
         assert_eq!(case["ledger"]["implementation"]["status"], "pending");
         assert_eq!(case["ledger"]["compatibility"], "pending");
     }
+    #[test]
+    fn per_side_ingestion_records_failures_and_missing_values() {
+        let raw = r#"[{"type":"tfn","name":"x","input":"A","ret":1,"output":"a"}]"#;
+        let mut case = convert_unit("u.json", raw).unwrap().remove(0);
+        ingest(&mut case, "implementation", &json!({"ret":false,"output":[120]})).unwrap();
+        assert_eq!(case["ledger"]["implementation"]["assertion_counts"]["fail"], 2);
+        assert_eq!(case["ledger"]["assertions"][0]["implementation"]["observed"], false);
+        assert_eq!(case["ledger"]["assertions"][1]["implementation"]["observed"], json!([120]));
+        assert_eq!(case["ledger"]["assertions"][0]["reference"]["assertion"], "pending");
+        assert_eq!(case["ledger"]["compatibility"], "pending");
+    }
 }
