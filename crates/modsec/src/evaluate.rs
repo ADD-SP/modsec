@@ -204,7 +204,8 @@ pub(super) fn request_headers(
                         };
                         matched |= current;
                         if current {
-                            tx_regex_matches.push((value.clone(), format!("TX:{name}").into_bytes()));
+                            tx_regex_matches
+                                .push((value.clone(), format!("TX:{name}").into_bytes()));
                         }
                     }
                 }

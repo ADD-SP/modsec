@@ -1282,5 +1282,11 @@ fn tx_regex_setvar_runs_for_each_operator_matching_candidate_in_order() {
         "SecRule TX:last \"@streq TX:color_b\" \"id:9953,phase:1,deny,status:418\"\n",
     )).unwrap();
     let mut tx = rules.transaction(Request::new("GET"));
-    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Deny { status: 418, rule_id: 9953 });
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 418,
+            rule_id: 9953
+        }
+    );
 }
