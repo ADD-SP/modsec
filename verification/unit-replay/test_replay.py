@@ -60,5 +60,35 @@ class ExpectationTests(unittest.TestCase):
         self.assertEqual(result["adapter_error"], "malformed_adapter_output")
 
 
+    def test_batch_call_path_assigns_only_cardinality_checked_results(self):
+        import json
+        fixtures = [
+            ({"category": "operators", "source": "x", "ordinal": 1},
+             {"name": "contains", "input": "a", "param": "a", "ret": 1}),
+            ({"category": "operators", "source": "x", "ordinal": 2},
+             {"name": "streq", "input": "b", "param": "b", "ret": 1}),
+        ]
+        output = Path("/tmp/unit-replay-batch-kat.jsonl")
+        with patch.object(replay, "rows", return_value=iter(fixtures)), \
+             patch.object(replay.subprocess, "run", return_value=SimpleNamespace(
+                 stdout=b"observed\t1\nobserved\t0\n", stderr=b"", returncode=0)) as run, \
+             patch("sys.argv", ["replay.py", "--mode", "batch", "--output", str(output)]):
+            replay.main()
+        run.assert_called_once()
+        valid = [json.loads(line) for line in output.read_text().splitlines()]
+        self.assertEqual([row["observation"] for row in valid], [True, False])
+        self.assertEqual([row["assertion"] for row in valid], ["pass", "fail"])
+
+        output.unlink()
+        with patch.object(replay, "rows", return_value=iter(fixtures)), \
+             patch.object(replay.subprocess, "run", return_value=SimpleNamespace(
+                 stdout=b"observed\t1\nobserved\t0\nextra\n", stderr=b"", returncode=0)) as run, \
+             patch("sys.argv", ["replay.py", "--mode", "batch", "--output", str(output)]):
+            with self.assertRaisesRegex(RuntimeError, "cardinality/framing"):
+                replay.main()
+        run.assert_called_once()
+        self.assertFalse(output.exists())
+
+
 if __name__ == "__main__":
     unittest.main()
