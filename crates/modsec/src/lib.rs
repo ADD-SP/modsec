@@ -156,6 +156,8 @@ pub enum Outcome {
     Continue,
     /// A matching `deny` rule stopped processing with this status and rule ID.
     Deny { status: u16, rule_id: u32 },
+    /// The configured request-body limit rejected the request before phase-two rules.
+    RequestBodyRejected { status: u16 },
 }
 
 /// Rule engine behavior selected by SecRuleEngine.
@@ -176,6 +178,7 @@ enum RuleCondition {
     /// Apply an operator to every value resolved from request selectors.
     RequestVariables {
         selectors: Vec<String>,
+        compiled_targets: Option<target_list::Compiled>,
         operator: MethodOperator,
         parameter: String,
         negated: bool,
@@ -187,6 +190,13 @@ enum RuleCondition {
     /// Compare the scalar TX collection cardinality using a numeric operator.
     TxCount {
         name: String,
+        operator: NumericOperator,
+        parameter: String,
+    },
+    /// Compare the number of members in a whole request collection (`&ARGS` or
+    /// `&REQUEST_HEADERS`) without changing ordinary collection evaluation.
+    RequestCount {
+        selector: String,
         operator: NumericOperator,
         parameter: String,
     },
@@ -303,6 +313,7 @@ pub struct RuleSet {
     response_body_access: bool,
     response_body_mime_types: Vec<String>,
     response_body_mime_filter_enabled: bool,
+    request_body_policy: request_body::BodyPolicy,
     response_body_mime_types_cleared: bool,
 }
 impl RuleSet {
@@ -328,6 +339,7 @@ impl RuleSet {
             request,
             processed: false,
             body_processed: false,
+            request_body_decision: None,
             response_headers_processed: false,
             response_body_processed: false,
             logging_processed: false,
@@ -392,6 +404,9 @@ impl Engine {
         let mut response_body_access = false;
         let mut response_body_mime_types = Vec::new();
         let mut response_body_mime_filter_enabled = false;
+        let mut request_body_access = request_body::BodyAccess::On;
+        let mut request_body_limit = 13_107_200usize;
+        let mut request_body_action = request_body::BodyLimitAction::Reject;
         let mut response_body_mime_types_cleared = false;
         for logical in source_map.logical_lines() {
             let original_text = logical.text();
@@ -425,6 +440,38 @@ impl Engine {
             }
             if let Ok(directive) = statement::parse_directive(text) {
                 match directive.name {
+                    "SecRequestBodyAccess" => {
+                        request_body_access = match directive.body.trim() {
+                            "On" => request_body::BodyAccess::On,
+                            "Off" => request_body::BodyAccess::Off,
+                            _ => {
+                                return Err(LoadError::new(
+                                    line,
+                                    "invalid SecRequestBodyAccess value",
+                                ));
+                            }
+                        };
+                        continue;
+                    }
+                    "SecRequestBodyLimit" => {
+                        request_body_limit = directive.body.trim().parse().map_err(|_| {
+                            LoadError::new(line, "invalid SecRequestBodyLimit value")
+                        })?;
+                        continue;
+                    }
+                    "SecRequestBodyLimitAction" => {
+                        request_body_action = match directive.body.trim() {
+                            "Reject" => request_body::BodyLimitAction::Reject,
+                            "ProcessPartial" => request_body::BodyLimitAction::ProcessPartial,
+                            _ => {
+                                return Err(LoadError::new(
+                                    line,
+                                    "unsupported SecRequestBodyLimitAction value",
+                                ));
+                            }
+                        };
+                        continue;
+                    }
                     "SecResponseBodyAccess" => {
                         response_body_access = match directive.body.trim() {
                             "On" => true,
@@ -541,6 +588,11 @@ impl Engine {
         }
 
         let (mode, rules, component_signatures) = compile::compile(statements)?;
+        let body_mode = match mode {
+            RuleEngineMode::On => request_body::EngineMode::On,
+            RuleEngineMode::Off => request_body::EngineMode::Off,
+            RuleEngineMode::DetectionOnly => request_body::EngineMode::DetectionOnly,
+        };
         Ok(RuleSet {
             mode,
             rules,
@@ -549,6 +601,12 @@ impl Engine {
             response_body_access,
             response_body_mime_types,
             response_body_mime_filter_enabled,
+            request_body_policy: request_body::BodyPolicy {
+                access: request_body_access,
+                limit: request_body_limit,
+                action: request_body_action,
+                engine: body_mode,
+            },
             response_body_mime_types_cleared,
         })
     }
@@ -584,6 +642,7 @@ pub struct Transaction<'s, 'r> {
     request: Request<'r>,
     processed: bool,
     body_processed: bool,
+    request_body_decision: Option<request_body::BodyDecision<'r>>,
     response_headers_processed: bool,
     response_body_processed: bool,
     logging_processed: bool,
@@ -668,6 +727,13 @@ impl<'s, 'r> Transaction<'s, 'r> {
     /// Borrow the transaction's request body, if attached.
     pub fn request_body(&self) -> Option<&'r [u8]> {
         self.request.request_body()
+    }
+
+    /// Return the body-policy result after request-body processing has begun.
+    /// The result borrows the original request bytes and reports inspected bytes,
+    /// size errors, and any host rejection decision without copying the body.
+    pub fn request_body_decision(&self) -> Option<request_body::BodyDecision<'r>> {
+        self.request_body_decision
     }
 
     /// Borrow the transaction's response headers, if attached.
@@ -775,13 +841,26 @@ impl<'s, 'r> Transaction<'s, 'r> {
 
     /// Evaluate request-body phase rules once. Request data remains borrowed.
     pub fn process_request_body(&mut self) -> Result<Outcome, TransactionError> {
+        let decision = self
+            .ruleset
+            .request_body_policy
+            .inspect(self.request.request_body().unwrap_or_default());
+        self.request_body_decision = Some(decision);
+        if decision.rejected() {
+            self.body_processed = true;
+            return Ok(Outcome::RequestBodyRejected { status: 403 });
+        }
+        if !decision.inspection_enabled() {
+            self.body_processed = true;
+            return Ok(Outcome::Continue);
+        }
         if !self.body_processed
             && self.request_body_processor == "URLENCODED"
-            && let Some(body) = self.request.request_body()
+            && self.request.request_body().is_some()
         {
             self.request_body_arguments = Some(
                 parse_form(
-                    body,
+                    decision.inspected_body(),
                     FormLimits {
                         max_bytes: 1_048_576,
                         max_fields: 10_000,
@@ -790,7 +869,12 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 .map_err(|_| TransactionError::State(state::StateError::PreviousExecutionFailed))?,
             );
         }
-        self.process_phase_once(2)
+        let request = if self.request.request_body().is_some() {
+            self.request.with_request_body(decision.inspected_body())
+        } else {
+            self.request
+        };
+        self.process_phase_once_with_request(2, request)
     }
 
     /// Evaluate response-header phase rules once.
@@ -842,6 +926,14 @@ impl<'s, 'r> Transaction<'s, 'r> {
     }
 
     fn process_phase_once(&mut self, phase: u8) -> Result<Outcome, TransactionError> {
+        self.process_phase_once_with_request(phase, self.request)
+    }
+
+    fn process_phase_once_with_request(
+        &mut self,
+        phase: u8,
+        request: Request<'r>,
+    ) -> Result<Outcome, TransactionError> {
         if self.processing_failed {
             return Err(TransactionError::State(
                 state::StateError::PreviousExecutionFailed,
@@ -863,7 +955,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 mode: self.ruleset.mode,
             },
             &self.ruleset.rules,
-            &self.request,
+            &request,
             &mut self.state,
             &mut self.removed_rule_tags,
             &mut self.removed_rule_ids,
@@ -899,6 +991,153 @@ mod persistent_collection_integration_tests {
         first.process_request_headers().unwrap();
         assert_eq!(first.ip_collection_key(), Some("192.0.2.7"));
         assert_eq!(second.ip_collection_key(), None);
+    }
+
+    #[test]
+    fn matched_rule_initcol_precedes_setvar_and_following_ip_reader() {
+        let rules = Engine.load(r#"SecRuleEngine On
+SecRule REQUEST_METHOD "@streq POST" "id:900030,phase:1,initcol:ip=192.0.2.30,setvar:IP.count=1,pass,nolog"
+SecRule IP:count "@streq 1" "id:900031,phase:1,deny,status:403"
+"#).unwrap();
+        let mut post = rules.transaction(Request::new("POST"));
+        // Native v3.0.17 does not expose this first-bound writer value to
+        // the later reader in the same POST transaction (see TX-004).
+        assert_eq!(
+            post.process_request_headers().unwrap(),
+            super::Outcome::Continue
+        );
+        assert_eq!(post.ip_collection_key(), Some("192.0.2.30"));
+        let mut get = rules.transaction(Request::new("GET"));
+        assert_eq!(
+            get.process_request_headers().unwrap(),
+            super::Outcome::Deny {
+                status: 403,
+                rule_id: 900031
+            }
+        );
+        assert_eq!(get.ip_collection_key(), None);
+        assert_eq!(
+            rules.collections().get(Collection::Ip, ":count").unwrap(),
+            Some(b"1".to_vec())
+        );
+        // The distinct later transaction does read the write, as it does in
+        // native writer-reader.rules; this assertion is intentionally not a
+        // same-transaction reader-order assertion.
+        let mut later = rules.transaction(Request::new("GET"));
+        assert_eq!(
+            later.process_request_headers().unwrap(),
+            super::Outcome::Deny {
+                status: 403,
+                rule_id: 900031
+            }
+        );
+    }
+
+    #[test]
+    fn conditional_initcol_effect_is_visible_to_later_transaction_not_same_rule_chain() {
+        let rules = Engine.load(r#"SecRuleEngine On
+SecRule REQUEST_METHOD "@streq POST" "id:91001,phase:1,initcol:ip=198.51.100.91,setvar:IP.marker=green,pass,nolog"
+SecRule IP:marker "@streq green" "id:91002,phase:1,deny,status:420,nolog"
+"#).unwrap();
+
+        let mut fresh = rules.transaction(Request::new("GET"));
+        assert_eq!(
+            fresh.process_request_headers().unwrap(),
+            super::Outcome::Continue
+        );
+
+        let mut writer = rules.transaction(Request::new("POST"));
+        assert_eq!(
+            writer.process_request_headers().unwrap(),
+            super::Outcome::Continue
+        );
+        assert_eq!(writer.ip_collection_key(), Some("198.51.100.91"));
+        // Native POST absence alone cannot prove the IP reader evaluated:
+        // its own predicate could be skipped or see a different collection
+        // view. Keep this Rust result separate from the native observation;
+        // the next-transaction readback is independently asserted below.
+
+        let mut reader = rules.transaction(Request::new("GET"));
+        assert_eq!(
+            reader.process_request_headers().unwrap(),
+            super::Outcome::Deny {
+                status: 420,
+                rule_id: 91002
+            }
+        );
+    }
+
+    #[test]
+    fn method_gated_reader_control_executes_for_post() {
+        // This control separates method gating from the IP collection-view
+        // question in the native comparison; both conditions are matched.
+        let rules = Engine
+            .load(
+                r#"SecRuleEngine On
+SecRule REQUEST_METHOD "@streq POST" "id:91004,phase:1,deny,status:421,nolog"
+"#,
+            )
+            .unwrap();
+        let mut post = rules.transaction(Request::new("POST"));
+        assert_eq!(
+            post.process_request_headers().unwrap(),
+            super::Outcome::Deny {
+                status: 421,
+                rule_id: 91004
+            }
+        );
+        let mut get = rules.transaction(Request::new("GET"));
+        assert_eq!(
+            get.process_request_headers().unwrap(),
+            super::Outcome::Continue
+        );
+    }
+
+    // Preserve exact historical #94 reproducer from PR evidence 7707556537.
+    #[test]
+    fn gap_0002_sec_rule_literal_initcol_historical_fixture_loads_and_runs() {
+        let rules = Engine.load(r#"SecRuleEngine On
+SecRule REQUEST_METHOD "@streq POST" "id:73301,phase:1,initcol:ip=198.51.100.92,setvar:IP.marker=green,pass,nolog"
+SecRule IP:marker "@streq green" "id:73302,phase:1,initcol:ip=198.51.100.92,deny,status:420"
+"#).unwrap();
+        let mut post = rules.transaction(Request::new("POST"));
+        assert_eq!(
+            post.process_request_headers().unwrap(),
+            super::Outcome::Continue
+        );
+        assert_eq!(post.ip_collection_key(), Some("198.51.100.92"));
+        let mut get = rules.transaction(Request::new("GET"));
+        assert_eq!(
+            get.process_request_headers().unwrap(),
+            super::Outcome::Deny {
+                status: 420,
+                rule_id: 73302
+            }
+        );
+        assert_eq!(get.ip_collection_key(), Some("198.51.100.92"));
+    }
+
+    #[test]
+    fn matched_rule_can_change_ip_key_and_reader_sees_new_key_only() {
+        let rules = Engine.load(r#"SecRuleEngine On
+SecAction "id:900032,phase:1,initcol:ip=192.0.2.32,setvar:IP.count=old,pass,nolog"
+SecRule REQUEST_METHOD "@streq POST" "id:900033,phase:1,initcol:ip=192.0.2.33,setvar:IP.count=new,pass,nolog"
+SecRule IP:count "@streq new" "id:900034,phase:1,deny,status:403"
+"#).unwrap();
+        let mut post = rules.transaction(Request::new("POST"));
+        assert_eq!(
+            post.process_request_headers().unwrap(),
+            super::Outcome::Continue
+        );
+        assert_eq!(post.ip_collection_key(), Some("192.0.2.33"));
+        let mut get = rules.transaction(Request::new("GET"));
+        assert_eq!(
+            get.process_request_headers().unwrap(),
+            super::Outcome::Deny {
+                status: 403,
+                rule_id: 900034
+            }
+        );
     }
 
     #[test]
@@ -942,6 +1181,11 @@ mod persistent_collection_integration_tests {
     }
 
     #[test]
+    // Distinguish changing the selected key from first-time binding: the IP
+    // writer uses the already-bound key for its write, while initcol's new
+    // key applies to subsequent rules. This is not evidence that an unbound
+    // transaction's conditional initcol makes a later same-request reader
+    // observe the write (the native controls for that remain unresolved).
     fn later_initcol_does_not_discard_ip_write_to_previously_active_key() {
         let rules = Engine.load(
             "SecRuleEngine On\nSecAction \"id:900031,phase:1,initcol:ip=192.0.2.7,pass,nolog\"\nSecAction \"id:900032,phase:1,initcol:ip=192.0.2.8,setvar:IP.count=1,pass,nolog\"\nSecAction \"id:900033,phase:1,initcol:ip=192.0.2.7,pass,nolog\"\nSecRule IP:count \"@streq 1\" \"id:900034,phase:1,deny,status:419\"\n",

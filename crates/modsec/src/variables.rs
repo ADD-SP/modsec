@@ -156,6 +156,21 @@ impl RequestVariables {
             }]),
             b"REQUEST_URI_RAW" => one(request.uri()),
             b"REQUEST_URI_PATH" | b"REQUEST_FILENAME" => request.uri_path().and_then(one),
+            // v3 sets the basename only for a non-empty component following a
+            // path separator; the query is excluded by uri_path().
+            b"REQUEST_BASENAME" => request.uri_path().and_then(|path| {
+                let separator = path
+                    .iter()
+                    .rposition(|byte| matches!(*byte, b'/' | b'\\'))?;
+                let start = separator + 1;
+                let basename = &path[start..];
+                (!basename.is_empty())
+                    .then_some(Value {
+                        key: None,
+                        bytes: Cow::Borrowed(basename),
+                    })
+                    .map(|value| vec![value])
+            }),
             b"QUERY_STRING" => request.uri_query().and_then(one),
             b"REQUEST_HEADERS" => Some(headers(request.headers())),
             b"REQUEST_HEADERS_NAMES" => Some(

@@ -54,13 +54,13 @@ pub struct BodyDecision<'a> {
     rejected: bool,
     inspection_enabled: bool,
 }
-impl BodyDecision<'_> {
+impl<'a> BodyDecision<'a> {
     /// Original unmodified caller bytes.
-    pub fn original_body(&self) -> &[u8] {
+    pub fn original_body(&self) -> &'a [u8] {
         self.original
     }
     /// Bytes available for inspection (empty if access is off).
-    pub fn inspected_body(&self) -> &[u8] {
+    pub fn inspected_body(&self) -> &'a [u8] {
         self.inspected
     }
     /// Whether body size was greater than the configured nonzero limit.
@@ -83,8 +83,12 @@ impl BodyDecision<'_> {
 impl BodyPolicy {
     /// Evaluate a complete plain body without taking ownership or copying.
     pub fn inspect<'a>(&self, body: &'a [u8]) -> BodyDecision<'a> {
-        let enabled = self.access == BodyAccess::On && self.engine != EngineMode::Off;
-        let exceeds = enabled && self.limit > 0 && body.len() > self.limit;
+        // ModSecurity enforces the configured byte limit even when body
+        // inspection is disabled. Access controls visibility to rules, not
+        // whether an oversized request is rejected.
+        let engine_enabled = self.engine != EngineMode::Off;
+        let enabled = self.access == BodyAccess::On && engine_enabled;
+        let exceeds = engine_enabled && self.limit > 0 && body.len() > self.limit;
         let partial = exceeds && self.action == BodyLimitAction::ProcessPartial;
         BodyDecision {
             original: body,
@@ -139,18 +143,23 @@ mod tests {
         );
     }
     #[test]
-    fn access_off_and_engine_off_pass_through_without_inspection() {
-        for p in [
-            policy(BodyAccess::Off, 1, BodyLimitAction::Reject, EngineMode::On),
-            policy(BodyAccess::On, 1, BodyLimitAction::Reject, EngineMode::Off),
-        ] {
-            let d = p.inspect(b"long");
-            assert!(!d.inspection_enabled());
-            assert!(!d.exceeds_limit());
-            assert!(!d.rejected());
-            assert_eq!(d.original_body(), b"long");
-            assert!(d.inspected_body().is_empty());
-        }
+    fn access_off_still_enforces_limit_but_engine_off_does_not() {
+        let access_off =
+            policy(BodyAccess::Off, 1, BodyLimitAction::Reject, EngineMode::On).inspect(b"long");
+        assert!(!access_off.inspection_enabled());
+        assert!(access_off.exceeds_limit());
+        assert!(access_off.inbound_data_error());
+        assert!(access_off.rejected());
+        assert_eq!(access_off.original_body(), b"long");
+        assert!(access_off.inspected_body().is_empty());
+
+        let engine_off =
+            policy(BodyAccess::On, 1, BodyLimitAction::Reject, EngineMode::Off).inspect(b"long");
+        assert!(!engine_off.inspection_enabled());
+        assert!(!engine_off.exceeds_limit());
+        assert!(!engine_off.rejected());
+        assert_eq!(engine_off.original_body(), b"long");
+        assert!(engine_off.inspected_body().is_empty());
     }
     #[test]
     fn reject_and_partial_match_host_effect_and_detection_only() {
