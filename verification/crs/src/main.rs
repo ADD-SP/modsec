@@ -359,7 +359,11 @@ fn parse_case(doc: &Value, path: &str, test: &Value) -> Value {
         } else {
             body
         };
-        let autocomplete = input.get("autocomplete_headers").and_then(Value::as_bool);
+        // Go-FTW postLoadInput defaults autocomplete_headers to true unless
+        // explicitly disabled (or inverted by stop_magic).
+        let autocomplete = input.get("autocomplete_headers").and_then(Value::as_bool)
+            .or_else(|| input.get("stop_magic").and_then(Value::as_bool).map(|v| !v))
+            .unwrap_or(true);
         let mut effective_headers = effective_headers;
         let mut projection_reasons = Vec::new();
         if malformed_projection {
@@ -373,7 +377,7 @@ fn parse_case(doc: &Value, path: &str, test: &Value) -> Value {
             projection_reasons
                 .push("encoded_request conflicts with separate request fields".to_owned());
         }
-        if autocomplete == Some(true) && request_line.is_none() {
+        if autocomplete && request_line.is_none() {
             let mut names: Vec<Vec<u8>> = effective_headers
                 .iter()
                 .filter_map(|h| {
@@ -413,10 +417,10 @@ fn parse_case(doc: &Value, path: &str, test: &Value) -> Value {
         let missing_input = !input.is_object();
         txs.push(json!({
             "client_ip":field_bytes(input,"source_addr","127.0.0.1"), "client_port":int(&input.get("source_port").cloned().unwrap_or(Value::Null),12345),
-            "server_ip":field_bytes(input,"dest_addr","127.0.0.1"), "server_port":int(&input.get("port").cloned().unwrap_or(Value::Null),80),
+            "server_ip":field_bytes(input,"dest_addr","localhost"), "server_port":int(&input.get("port").cloned().unwrap_or(Value::Null),80),
             "method":method, "uri":uri, "version":version,
             "request_headers":effective_headers,"request_body":effective_body,"status":int(&input.get("status").cloned().unwrap_or(Value::Null),200),
-            "protocol":field_bytes(input,"protocol","HTTP/1.1"),"response_headers":response_headers,"response_body":response_body,"wait_ms":0
+            "protocol":field_bytes(input,"protocol","http"),"response_headers":response_headers,"response_body":response_body,"wait_ms":0
         }));
         let output = stage.get("output").unwrap_or(&Value::Null);
         let log = output.get("log").unwrap_or(&Value::Null);
@@ -1279,7 +1283,8 @@ mod tests {
         assert_eq!(tx["method"], bytes(&json!("GET")));
         assert_eq!(tx["uri"], bytes(&json!("/")));
         assert_eq!(tx["version"], bytes(&json!("1.1")));
-        assert_eq!(tx["protocol"], bytes(&json!("HTTP/1.1")));
+        assert_eq!(tx["protocol"], bytes(&json!("http")));
+        assert_eq!(tx["server_ip"], bytes(&json!("localhost")));
         assert_eq!(tx["wait_ms"], 0);
         assert_eq!(case["assertions"][0]["status"], 403);
     }
@@ -1437,5 +1442,19 @@ mod tests {
             headers[2][1],
             bytes(&json!("application/x-www-form-urlencoded"))
         );
+    }
+
+    #[test]
+    fn ftw_autocomplete_defaults_true_and_stop_magic_is_its_inverse() {
+        let project = |input| {
+            let test = json!({"stages":[{"input":input,"output":{}}]});
+            parse_case(&json!({}), "fixture.yaml", &test)["transactions"][0]["request_headers"].clone()
+        };
+        let defaults = project(json!({"method":"POST", "data":"abc"}));
+        assert_eq!(defaults.as_array().map(Vec::len), Some(2));
+        assert_eq!(defaults[0][0], bytes(&json!("Content-Length")));
+        assert_eq!(defaults[1][0], bytes(&json!("Content-Type")));
+        assert!(project(json!({"method":"POST", "data":"abc", "stop_magic":true})).as_array().unwrap().is_empty());
+        assert_eq!(project(json!({"method":"POST", "data":"abc", "stop_magic":false})).as_array().map(Vec::len), Some(2));
     }
 }
