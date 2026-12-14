@@ -1274,6 +1274,31 @@ fn ip_match_from_file_is_loaded_relative_to_rule_source_and_snapshotted() {
 }
 
 #[test]
+fn tx_regex_ip_setvar_uses_shared_ip_collection_and_match_context() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecAction \"id:9954,phase:1,initcol:ip=192.0.2.55,pass,nolog,setvar:TX.color_a=red,setvar:TX.color_b=red,setvar:TX.color_c=blue\"\n",
+        "SecRule TX:/^color_/ \"@rx ^red$\" \"id:9955,phase:1,pass,nolog,setvar:IP.last=%{MATCHED_VAR_NAME}\"\n",
+        "SecRule IP:last \"@streq TX:color_b\" \"id:9956,phase:1,deny,status:419\"\n",
+    )).unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 419,
+            rule_id: 9956
+        }
+    );
+    assert_eq!(
+        rules
+            .collections()
+            .get(modsec::collections::Collection::Ip, "192.0.2.55:last")
+            .unwrap(),
+        Some(b"TX:color_b".to_vec())
+    );
+}
+
+#[test]
 fn tx_regex_setvar_runs_for_each_operator_matching_candidate_in_order() {
     let rules = Engine.load(concat!(
         "SecRuleEngine On\n",
