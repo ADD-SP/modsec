@@ -54,29 +54,14 @@ fn one(_seed: u64, index: usize, rng: &mut Rng) -> (String, bool) {
     let mut r = rule(id, method, status);
     let mut ms = vec!["GET", "POST", "GET"];
     if index % 5 == 4 {
-        let variants: [Mutation; 4] = [
-            ("bad engine", |b| {
-                b.splice(
-                    .."SecRuleEngine On".len(),
-                    b"SecRuleEngine Enabled".iter().copied(),
-                );
-            }),
-            ("bad directive", |b| {
-                if let Some(p) = b.windows(6).position(|w| w == b"SecRule") {
-                    b[p] = b'X';
-                }
-            }),
-            ("bad operator", |b| {
-                if let Some(p) = b.windows(6).position(|w| w == b"@streq") {
-                    b[p + 1] = b'X';
-                }
-            }),
-            ("bad action", |b| {
-                if let Some(p) = b.windows(4).position(|w| w == b"deny") {
-                    b[p] = b'X';
-                }
-            }),
-        ];
+        // Unknown directive is a conservative syntax rejection. Unknown
+        // operators/actions may have registry-specific behavior, so do not
+        // label their textual mutations as rejected.
+        let variants: [Mutation; 1] = [("unknown directive", |b| {
+            if let Some(p) = b.windows(8).position(|w| w == b"\nSecRule") {
+                b[p + 1] = b'X';
+            }
+        })];
         let choice = rng.pick(variants.len());
         (variants[choice].1)(&mut r);
         ms = vec![];
@@ -165,6 +150,22 @@ mod tests {
         assert_eq!(record(b"A", &["GET", "POST"]), "41\t474554,504f5354");
         let b = generate(1, 1);
         assert!(b.records[0].contains("\t"));
+    }
+    #[test]
+    fn rejection_mutates_rule_directive_not_engine_directive() {
+        let batch = generate(92831, 5);
+        let rejection = batch
+            .records
+            .iter()
+            .find(|record| record.ends_with("\t"))
+            .unwrap();
+        let encoded = rejection.split_once('\t').unwrap().0;
+        let bytes: Vec<u8> = encoded
+            .as_bytes()
+            .chunks(2)
+            .map(|pair| u8::from_str_radix(std::str::from_utf8(pair).unwrap(), 16).unwrap())
+            .collect();
+        assert!(bytes.starts_with(b"SecRuleEngine On\nXecRule "));
     }
     #[test]
     fn batch_has_both_profiles() {
