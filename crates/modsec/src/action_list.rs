@@ -42,24 +42,36 @@ peg::parser! {
 /// Parse ordered, repeated actions. Commas inside quoted arguments are data.
 pub fn parse(source: &str) -> Result<Vec<Entry<'_>>, ParseError> {
     let spans = actions::list(source).map_err(|e| {
-        let offset = source.split_inclusive('\n').take(e.location.line.saturating_sub(1)).map(str::len).sum::<usize>() + e.location.column.saturating_sub(1);
+        let offset = source
+            .split_inclusive('\n')
+            .take(e.location.line.saturating_sub(1))
+            .map(str::len)
+            .sum::<usize>()
+            + e.location.column.saturating_sub(1);
         ParseError { offset }
     })?;
-    spans.into_iter().map(|(start, end)| {
-        let raw = &source[start..end];
-        let trim = raw.trim();
-        let lead = raw.len() - raw.trim_start().len();
-        let begin = start + lead;
-        let finish = begin + trim.len();
-        let (name, argument) = match trim.find(':') {
-            Some(colon) => (trim[..colon].trim(), Some(trim[colon + 1..].trim())),
-            None => (trim, None),
-        };
-        if name.is_empty() || argument.is_some_and(str::is_empty) {
-            return Err(ParseError { offset: begin });
-        }
-        Ok(Entry { name, argument, span: begin..finish })
-    }).collect()
+    spans
+        .into_iter()
+        .map(|(start, end)| {
+            let raw = &source[start..end];
+            let trim = raw.trim();
+            let lead = raw.len() - raw.trim_start().len();
+            let begin = start + lead;
+            let finish = begin + trim.len();
+            let (name, argument) = match trim.find(':') {
+                Some(colon) => (trim[..colon].trim(), Some(trim[colon + 1..].trim())),
+                None => (trim, None),
+            };
+            if name.is_empty() || argument.is_some_and(str::is_empty) {
+                return Err(ParseError { offset: begin });
+            }
+            Ok(Entry {
+                name,
+                argument,
+                span: begin..finish,
+            })
+        })
+        .collect()
 }
 
 #[cfg(test)]
@@ -70,7 +82,10 @@ mod tests {
     fn parses_order_repeats_colons_and_quoted_commas() {
         let input = r#"id:900990, phase:2, setvar:'tx.foo=one,two', msg:'a:b "quoted" value', log, id:901120"#;
         let parsed = parse(input).unwrap();
-        assert_eq!(parsed.iter().map(|e| e.name).collect::<Vec<_>>(), ["id", "phase", "setvar", "msg", "log", "id"]);
+        assert_eq!(
+            parsed.iter().map(|e| e.name).collect::<Vec<_>>(),
+            ["id", "phase", "setvar", "msg", "log", "id"]
+        );
         assert_eq!(parsed[2].argument, Some("'tx.foo=one,two'"));
         assert_eq!(parsed[4].argument, None);
         assert_eq!(&input[parsed[5].span.clone()], "id:901120");
