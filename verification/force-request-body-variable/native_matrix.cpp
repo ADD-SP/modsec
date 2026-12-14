@@ -110,7 +110,10 @@ int main() {
   modsecurity::ModSecurity ms;
   ms.setConnectorInformation("local harmless control matrix");
   run(ms, "on+apple", "SecAction \"id:1,phase:1,pass,ctl:forceRequestBodyVariable=on\"\n", "red apple");
+  run(ms, "off-action+apple", "SecAction \"id:7,phase:1,pass,ctl:forceRequestBodyVariable=off\"\n", "red apple");
+  run(ms, "on-rule+apple", "SecRule REQUEST_METHOD \"@streq POST\" \"id:8,phase:1,pass,ctl:forceRequestBodyVariable=on\"\n", "red apple");
   run(ms, "off+apple", "SecRule REQUEST_METHOD \"@streq POST\" \"id:2,phase:1,pass,ctl:forceRequestBodyVariable=off\"\n", "red apple");
+  run(ms, "nonmatching-rule+apple", "SecRule REQUEST_METHOD \"@streq GET\" \"id:10,phase:1,pass,ctl:forceRequestBodyVariable=on\"\n", "red apple");
   run(ms, "omitted+apple", "", "red apple");
   run(ms, "ordinary-label", "", "red pear");
   run_later_control(ms, "phase2-control+apple", "SecAction \"id:4,phase:2,pass,ctl:forceRequestBodyVariable=on\"\n", "red apple", true);
