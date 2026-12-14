@@ -623,6 +623,59 @@ mod persistent_collection_integration_tests {
     }
 
     #[test]
+    fn matched_rule_initcol_precedes_setvar_and_following_ip_reader() {
+        let rules = Engine.load(r#"SecRuleEngine On
+SecRule REQUEST_METHOD "@streq POST" "id:900030,phase:1,initcol:ip=192.0.2.30,setvar:IP.count=1,pass,nolog"
+SecRule IP:count "@streq 1" "id:900031,phase:1,deny,status:403"
+"#).unwrap();
+        let mut post = rules.transaction(Request::new("POST"));
+        assert_eq!(
+            post.process_request_headers().unwrap(),
+            super::Outcome::Deny {
+                status: 403,
+                rule_id: 900031
+            }
+        );
+        assert_eq!(post.ip_collection_key(), Some("192.0.2.30"));
+        let mut get = rules.transaction(Request::new("GET"));
+        assert_eq!(
+            get.process_request_headers().unwrap(),
+            super::Outcome::Continue
+        );
+        assert_eq!(get.ip_collection_key(), None);
+        assert_eq!(
+            rules
+                .collections()
+                .get(Collection::Ip, "192.0.2.30:count")
+                .unwrap(),
+            Some(b"1".to_vec())
+        );
+    }
+
+    #[test]
+    fn matched_rule_can_change_ip_key_and_reader_sees_new_key_only() {
+        let rules = Engine.load(r#"SecRuleEngine On
+SecAction "id:900032,phase:1,initcol:ip=192.0.2.32,setvar:IP.count=old,pass,nolog"
+SecRule REQUEST_METHOD "@streq POST" "id:900033,phase:1,initcol:ip=192.0.2.33,setvar:IP.count=new,pass,nolog"
+SecRule IP:count "@streq new" "id:900034,phase:1,deny,status:403"
+"#).unwrap();
+        let mut post = rules.transaction(Request::new("POST"));
+        assert_eq!(
+            post.process_request_headers().unwrap(),
+            super::Outcome::Deny {
+                status: 403,
+                rule_id: 900034
+            }
+        );
+        assert_eq!(post.ip_collection_key(), Some("192.0.2.33"));
+        let mut get = rules.transaction(Request::new("GET"));
+        assert_eq!(
+            get.process_request_headers().unwrap(),
+            super::Outcome::Continue
+        );
+    }
+
+    #[test]
     fn ip_setvar_mutates_shared_store_and_isolates_keys() {
         let rules = Engine.load("SecRuleEngine On\nSecAction \"id:900002,phase:1,initcol:ip=192.0.2.7,setvar:IP.count=1,pass,nolog\"\n").unwrap();
         let mut first = rules.transaction(Request::new("GET"));
