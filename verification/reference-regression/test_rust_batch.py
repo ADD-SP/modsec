@@ -129,6 +129,13 @@ class RustStreamingBridgeTests(unittest.TestCase):
         cases = [case(None), case([]), case([""]), case(["caf", "é"]), case(["café"])]
         nul_case = case(["caf\0ignored", "é"])
         cases.append(nul_case)
+        # An engine-visible known answer: the official C-string conversion
+        # truncates this chunk to `caf`, which the phase-2 rule must observe.
+        nul_control = {"rules": ["SecRuleEngine On", "SecRequestBodyAccess On",
+                                 'SecRule REQUEST_BODY "@streq caf" "id:72,phase:2,deny,status:419"'],
+                       "request": {"method": "POST", "uri": "/", "headers": {},
+                                   "body": ["caf\0ignored"]}}
+        cases.append(nul_control)
         wires = [frame(item) for item in cases]
         for item, wire in zip(cases, wires):
             request = item["request"]
@@ -143,13 +150,14 @@ class RustStreamingBridgeTests(unittest.TestCase):
         child = subprocess.run([str(self.binary)], input="\n".join(wires + [malformed]) + "\n",
                                text=True, capture_output=True, check=True)
         replies = child.stdout.splitlines()
-        self.assertEqual(len(replies), 7)
+        self.assertEqual(len(replies), 8)
         self.assertIn("request_body=deny(status=418;rule_id=71)", replies[3])
         self.assertIn("request_body=deny(status=418;rule_id=71)", replies[4])
         self.assertTrue(replies[0].startswith("observed\t"))
         self.assertTrue(replies[1].startswith("observed\t"))
         self.assertIn("request_body=deny(status=418;rule_id=71)", replies[5])
-        self.assertTrue(replies[6].startswith("frame_error\tinvalid_hex"))
+        self.assertIn("request_body=deny(status=419;rule_id=72)", replies[6])
+        self.assertTrue(replies[7].startswith("frame_error\tinvalid_hex"))
 
     def test_fixture_with_unrepresented_body_is_not_a_match(self):
         case = {"rules": ["SecRuleEngine On"], "request": {"method": "GET", "uri": "/", "headers": {}},

@@ -123,7 +123,7 @@ assertions. The original regression inventory remains separately handled by
 replays the unchanged local JSON regression records through the separate Rust
 adapter. Every output line retains its source path/index and original record.
 The adapter reports Rust load rejection distinctly from observed phase-1 output;
-neither is treated as a native-compatible assertion. Request-body JSON chunk strings are concatenated without separators as exact UTF-8 bytes (matching upstream `yajl_array_to_str`) and supplied to `Request`; absent and present-empty bodies have distinct frame markers. Response inputs and fixture expectations remain unconsumed. Run the command without piping/truncating output when
+neither is treated as a native-compatible assertion. Request-body JSON chunk strings are concatenated without separators as exact UTF-8 bytes (matching upstream `yajl_array_to_str`) and supplied to `Request`; absent and present-empty bodies have distinct frame markers, but the current public-engine observations do not distinguish these two inputs. Response inputs and fixture expectations remain unconsumed. Run the command without piping/truncating output when
 retaining the inventory. This report does not claim full fixture semantic
 coverage.
 
