@@ -25,6 +25,8 @@
 use operators::{NumericOperator, StringOperator};
 use std::{error::Error, fmt};
 
+mod sources;
+pub use sources::SourceError;
 mod fields;
 pub use fields::{
     Argument, ArgumentBytes, ArgumentView, FormError, FormLimits, Header, OwnedArgument, Request,
@@ -35,6 +37,7 @@ mod compile;
 mod evaluate;
 pub mod lexer;
 pub mod operators;
+pub mod regex;
 pub mod source_map;
 pub mod state;
 pub mod statement;
@@ -47,8 +50,10 @@ peg::parser! {
         rule word() -> &'src str = [l if l.token == lexer::Token::Word] { l.text }
         rule number() -> &'src str = [l if l.token == lexer::Token::Number] { l.text }
         rule quoted() -> &'src str = [l if l.token == lexer::Token::Quoted] { l.text }
+        rule path() -> &'src str = [l if l.token == lexer::Token::Path] { l.text }
         rule eol() = is(lexer::Token::Newline)*
         pub rule engine() = is(lexer::Token::SecRuleEngine) is(lexer::Token::Word) eol()
+        pub rule include_line() -> &'src str = is(lexer::Token::Include) p:(quoted() / path() / word()) eol() { p }
         pub rule action_line() -> &'src str = is(lexer::Token::SecAction) a:quoted() eol() { a }
         pub rule rule_line() -> (&'src str, &'src str, &'src str) =
             is(lexer::Token::SecRule) v:word() op:quoted() actions:quoted() eol() { (v, op, actions) }
@@ -95,6 +100,41 @@ impl Error for LoadError {
     }
 }
 
+/// A transaction execution failure, preserving its typed underlying cause.
+#[derive(Debug)]
+pub enum TransactionError {
+    /// A transaction-state expression or lookup failed.
+    State(state::StateError),
+    /// A compiled regular expression failed during matching.
+    Regex(regex::RegexError),
+}
+impl fmt::Display for TransactionError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::State(error) => error.fmt(f),
+            Self::Regex(error) => error.fmt(f),
+        }
+    }
+}
+impl Error for TransactionError {
+    fn source(&self) -> Option<&(dyn Error + 'static)> {
+        match self {
+            Self::State(error) => Some(error),
+            Self::Regex(error) => Some(error),
+        }
+    }
+}
+impl From<state::StateError> for TransactionError {
+    fn from(error: state::StateError) -> Self {
+        Self::State(error)
+    }
+}
+impl From<regex::RegexError> for TransactionError {
+    fn from(error: regex::RegexError) -> Self {
+        Self::Regex(error)
+    }
+}
+
 /// A decision made at request-header phase.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Outcome {
@@ -138,6 +178,7 @@ enum MethodOperator {
     ValidateByteRange(crate::validation::ByteRange),
     ValidateUrlEncoding,
     ValidateUtf8Encoding,
+    Regex { regex: regex::Regex, negated: bool },
 }
 
 /// Ordered executable action attached to a compiled rule.
@@ -171,14 +212,39 @@ struct Rule {
     log: bool,
     message: Option<String>,
     logdata: Option<String>,
+    tags: Vec<String>,
+    version: Option<String>,
+    severity: Option<Severity>,
+    audit_logging: Option<bool>,
+}
+/// Rule severity, either a supported textual name or its numeric CRS level.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Severity {
+    Emergency,
+    Alert,
+    Critical,
+    Error,
+    Warning,
+    Notice,
+    Info,
+    Debug,
+    Numeric(i32),
 }
 /// Immutable, shareable compiled ruleset.
 #[derive(Debug, Clone)]
 pub struct RuleSet {
     enabled: bool,
     rules: Vec<Rule>,
+    component_signatures: Vec<String>,
 }
 impl RuleSet {
+    /// Return effective `SecComponentSignature` values in source order.
+    ///
+    /// Repeated declarations are retained rather than collapsed, so callers
+    /// can observe the complete effective ordered configuration.
+    pub fn component_signatures(&self) -> &[String] {
+        &self.component_signatures
+    }
     /// Create an independent transaction borrowing the request.
     ///
     /// ```
@@ -225,26 +291,43 @@ impl Engine {
             if text.trim().is_empty() || text.trim_start().starts_with('#') {
                 continue;
             }
-            if let Ok(directive) = statement::parse_directive(text) {
-                if directive.name == "SecMarker" {
-                    statements.push(compile::Statement::Marker {
-                        name: directive.body.trim().trim_matches(['"', '\'']).to_owned(),
+            if let Ok(directive) = statement::parse_directive(text)
+                && directive.name == "SecMarker"
+            {
+                statements.push(compile::Statement::Marker {
+                    name: directive.body.trim().trim_matches(['"', '\'']).to_owned(),
+                    line,
+                });
+                continue;
+            }
+            if statement::parse_directive(text)
+                .is_ok_and(|directive| directive.name == "SecComponentSignature")
+            {
+                let value = statement::parse_component_signature(text)
+                    .map_err(|_| LoadError::new(line, "invalid SecComponentSignature syntax"))?;
+                if value.is_empty() {
+                    return Err(LoadError::new(
                         line,
-                    });
-                    continue;
+                        "SecComponentSignature must not be empty",
+                    ));
                 }
-                if directive.name != "SecRuleEngine" { /* Parse rule and action directives below. */
-                } else {
-                    let value = directive
-                        .body
-                        .split('#')
-                        .next()
-                        .unwrap_or("")
-                        .trim()
-                        .to_owned();
-                    statements.push(compile::Statement::Engine { value, line });
-                    continue;
-                }
+                statements.push(compile::Statement::ComponentSignature {
+                    value: value.to_owned(),
+                });
+                continue;
+            }
+            if let Ok(directive) = statement::parse_directive(text)
+                && directive.name == "SecRuleEngine"
+            {
+                let value = directive
+                    .body
+                    .split('#')
+                    .next()
+                    .unwrap_or("")
+                    .trim()
+                    .to_owned();
+                statements.push(compile::Statement::Engine { value, line });
+                continue;
             }
             if let Ok(action) = statement::parse_action(text) {
                 statements.push(compile::Statement::Action {
@@ -273,8 +356,33 @@ impl Engine {
             });
         }
 
-        let (enabled, rules) = compile::compile(statements)?;
-        Ok(RuleSet { enabled, rules })
+        let (enabled, rules, component_signatures) = compile::compile(statements)?;
+        Ok(RuleSet {
+            enabled,
+            rules,
+            component_signatures,
+        })
+    }
+
+    /// Load a local rule file, expanding `Include` directives in place.
+    /// Include paths are resolved relative to the file containing the directive.
+    pub fn load_file(&self, path: impl AsRef<std::path::Path>) -> Result<RuleSet, SourceError> {
+        let lines = sources::load(path.as_ref())?;
+        let source = lines
+            .iter()
+            .map(|line| line.text.as_str())
+            .collect::<Vec<_>>()
+            .join("\n");
+        self.load(&source).map_err(|error| {
+            let source_line = lines.get(error.line.saturating_sub(1));
+            match source_line {
+                Some(line) => SourceError::RuleAt {
+                    path: line.path.clone(),
+                    source: LoadError::new(line.line, error.message),
+                },
+                None => SourceError::Rule(error),
+            }
+        })
     }
 }
 
@@ -300,6 +408,16 @@ pub struct RuleMessage {
     pub message: Option<String>,
     /// Optional `logdata` action argument.
     pub logdata: Option<String>,
+    /// Ordered, byte-preserving `tag` action values (duplicates retained).
+    pub tags: Vec<String>,
+    /// Optional `ver` action value.
+    pub version: Option<String>,
+    /// Optional rule severity (textual name or numeric level).
+    pub severity: Option<Severity>,
+    /// Rule-level audit-log override (`true` for `auditlog`, `false` for
+    /// `noauditlog`, `None` when neither action was present). This is a
+    /// decision only; this engine does not write an audit sink.
+    pub audit_logging: Option<bool>,
 }
 impl<'s, 'r> Transaction<'s, 'r> {
     /// Return the ordered rule-message records produced by this transaction.
@@ -357,6 +475,27 @@ impl<'s, 'r> Transaction<'s, 'r> {
         self.request.response_protocol()
     }
 
+    /// Borrow the host-supplied client address, if available.
+    pub fn remote_addr(&self) -> Option<&'r [u8]> {
+        self.request.remote_addr()
+    }
+    /// Borrow the host-supplied client port, if available.
+    pub fn remote_port(&self) -> Option<&'r [u8]> {
+        self.request.remote_port()
+    }
+    /// Borrow the host-supplied server address, if available.
+    pub fn server_addr(&self) -> Option<&'r [u8]> {
+        self.request.server_addr()
+    }
+    /// Borrow the host-supplied server port, if available.
+    pub fn server_port(&self) -> Option<&'r [u8]> {
+        self.request.server_port()
+    }
+    /// Borrow the host-supplied per-transaction identity, if available.
+    pub fn unique_id(&self) -> Option<&'r [u8]> {
+        self.request.unique_id()
+    }
+
     /// Read a transaction-local TX value as bytes.
     ///
     /// Names may be provided as `TX.name` or `name`, case-insensitively.
@@ -371,9 +510,11 @@ impl<'s, 'r> Transaction<'s, 'r> {
     }
 
     /// Evaluate request-header rules once and return the observable decision.
-    pub fn process_request_headers(&mut self) -> Result<Outcome, state::StateError> {
+    pub fn process_request_headers(&mut self) -> Result<Outcome, TransactionError> {
         if self.processing_failed {
-            return Err(state::StateError::PreviousExecutionFailed);
+            return Err(TransactionError::State(
+                state::StateError::PreviousExecutionFailed,
+            ));
         }
         if self.processed {
             return Ok(Outcome::Continue);

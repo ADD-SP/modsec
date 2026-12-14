@@ -34,6 +34,41 @@ fn request_fields_borrow_bytes_and_preserve_duplicates() {
 }
 
 #[test]
+fn connection_metadata_round_trips_borrowed_and_moves_with_transaction() {
+    let rules = modsec::Engine.load("SecRuleEngine On").unwrap();
+    let remote = [0xff, 0, b'1'];
+    let remote_port = *b"443";
+    let server = *b"127.0.0.1";
+    let server_port = *b"8443";
+    let id = [b'i', 0, b'd'];
+    let request = Request::with_uri(b"GET", b"/")
+        .with_remote_addr(&remote)
+        .with_remote_port(&remote_port)
+        .with_server_addr(&server)
+        .with_server_port(&server_port)
+        .with_unique_id(&id);
+    let tx = rules.transaction(request);
+    assert_eq!(tx.remote_addr(), Some(remote.as_slice()));
+    assert_eq!(tx.remote_addr().unwrap().as_ptr(), remote.as_ptr());
+    assert_eq!(tx.remote_port(), Some(remote_port.as_slice()));
+    assert_eq!(tx.server_addr(), Some(server.as_slice()));
+    assert_eq!(tx.server_port(), Some(server_port.as_slice()));
+    assert_eq!(tx.unique_id(), Some(id.as_slice()));
+    let other = rules.transaction(Request::with_uri(b"GET", b"/"));
+    assert_eq!(other.remote_addr(), None);
+    assert_eq!(other.unique_id(), None);
+    std::thread::scope(|scope| {
+        scope
+            .spawn(move || {
+                assert_eq!(tx.remote_addr(), Some(&[0xff, 0, b'1'][..]));
+                assert_eq!(tx.unique_id(), Some(&[b'i', 0, b'd'][..]));
+            })
+            .join()
+            .unwrap();
+    });
+}
+
+#[test]
 fn request_uri_without_query_and_empty_query_are_distinct() {
     assert_eq!(Request::with_uri(b"GET", b"/path").uri_query(), None);
     assert_eq!(

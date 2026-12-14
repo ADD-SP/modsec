@@ -10,6 +10,9 @@ pub(super) enum Statement {
         value: String,
         line: usize,
     },
+    ComponentSignature {
+        value: String,
+    },
     Rule {
         variable: String,
         operator: String,
@@ -29,12 +32,16 @@ pub(super) enum Statement {
 /// Validate parsed statements and compile their supported semantics.
 pub(super) fn compile(
     statements: impl IntoIterator<Item = Statement>,
-) -> Result<(bool, Vec<Rule>), LoadError> {
+) -> Result<(bool, Vec<Rule>, Vec<String>), LoadError> {
     let mut enabled = false;
     let mut rules = Vec::new();
     let mut ids = std::collections::HashSet::new();
+    let mut component_signatures = Vec::new();
     for statement in statements {
         match statement {
+            Statement::ComponentSignature { value } => {
+                component_signatures.push(value);
+            }
             Statement::Marker { name, line } => {
                 if name.is_empty() || name.chars().any(char::is_whitespace) {
                     return Err(LoadError::new(line, "invalid SecMarker name"));
@@ -47,6 +54,10 @@ pub(super) fn compile(
                     log: false,
                     message: None,
                     logdata: None,
+                    tags: Vec::new(),
+                    version: None,
+                    severity: None,
+                    audit_logging: None,
                 });
             }
             Statement::Action { actions, line } => {
@@ -70,12 +81,26 @@ pub(super) fn compile(
                             v.parse::<u8>()
                                 .map_err(|_| LoadError::new(line, "invalid phase"))?,
                         );
-                    } else if action == "pass" || action == "nolog" {
-                    } else if action == "t" && argument == Some("none") {
-                        // No prior transformations are compiled, so t:none is identity.
-                    } else if action == "tag" || action == "ver" {
-                    } else if action == "setvar" {
-                        let normalized = format!("setvar:{}", argument.unwrap_or(""));
+                    } else if action == "pass"
+                        || action == "nolog"
+                        || (action == "t" && argument == Some("none"))
+                        || action.starts_with("t:")
+                        || action == "tag"
+                        || action == "ver"
+                        || action == "severity"
+                        || action.starts_with("tag:")
+                        || action.starts_with("ver:")
+                        || action.starts_with("severity:")
+                    {
+                    } else if action == "setvar" || action.starts_with("setvar:") {
+                        let normalized = if action == "setvar" {
+                            format!("setvar:{}", argument.unwrap_or(""))
+                        } else {
+                            action
+                                .replace("setvar:'", "setvar:")
+                                .trim_end_matches('\'')
+                                .to_owned()
+                        };
                         compiled.push(RuleAction::SetVar {
                             expression: normalized.into_bytes(),
                         });
@@ -99,6 +124,10 @@ pub(super) fn compile(
                     log: false,
                     message: None,
                     logdata: None,
+                    tags: Vec::new(),
+                    version: None,
+                    severity: None,
+                    audit_logging: None,
                 });
             }
             Statement::Engine { value, line: _ } if value == "On" => enabled = true,
@@ -122,6 +151,11 @@ pub(super) fn compile(
                     .map_or((operator.as_str(), false), |s| (s, true));
                 let (name, parameter) = operator.split_once(' ').unwrap_or((operator, ""));
                 let operator = match name {
+                    "@rx" => MethodOperator::Regex {
+                        regex: crate::regex::Regex::new(parameter)
+                            .map_err(|_| LoadError::new(line, "invalid regex pattern"))?,
+                        negated,
+                    },
                     "@streq" => MethodOperator::String(StringOperator::Streq),
                     "@validateByteRange" => MethodOperator::ValidateByteRange(
                         crate::validation::ByteRange::parse(parameter.as_bytes())
@@ -145,6 +179,8 @@ pub(super) fn compile(
                 let (mut id, mut status, mut phase, mut deny, mut pass, mut skip, mut skip_after) =
                     (None, None, None, false, false, None, None);
                 let (mut log, mut message, mut logdata) = (true, None, None);
+                let mut audit_logging = None;
+                let (mut tags, mut version, mut severity) = (Vec::new(), None, None);
                 let mut compiled_actions = Vec::new();
                 for entry in parsed {
                     let action = entry.name;
@@ -194,13 +230,50 @@ pub(super) fn compile(
                         log = true;
                     } else if action == "nolog" {
                         log = false;
+                    } else if action == "auditlog" {
+                        if raw_value.is_some() {
+                            return Err(LoadError::new(line, "auditlog takes no argument"));
+                        }
+                        audit_logging = Some(true);
+                    } else if action == "noauditlog" {
+                        if raw_value.is_some() {
+                            return Err(LoadError::new(line, "noauditlog takes no argument"));
+                        }
+                        audit_logging = Some(false);
                     } else if action == "msg" {
                         message = value.map(str::to_owned);
                     } else if action == "logdata" {
                         logdata = value.map(str::to_owned);
-                    } else if matches!(action, "tag" | "ver")
-                        || (action == "t" && value == Some("none"))
-                    {
+                    } else if action == "tag" {
+                        let tag = value.filter(|v| !v.is_empty()).ok_or_else(|| {
+                            LoadError::new(line, "tag requires a non-empty value")
+                        })?;
+                        tags.push(tag.to_owned());
+                    } else if action == "ver" {
+                        let ver = value.filter(|v| !v.is_empty()).ok_or_else(|| {
+                            LoadError::new(line, "ver requires a non-empty value")
+                        })?;
+                        version = Some(ver.to_owned());
+                    } else if action == "severity" {
+                        let v = value
+                            .filter(|v| !v.is_empty())
+                            .ok_or_else(|| LoadError::new(line, "severity requires a value"))?;
+                        severity = Some(match v.to_ascii_lowercase().as_str() {
+                            "emergency" => crate::Severity::Emergency,
+                            "alert" => crate::Severity::Alert,
+                            "critical" => crate::Severity::Critical,
+                            "error" => crate::Severity::Error,
+                            "warning" => crate::Severity::Warning,
+                            "notice" => crate::Severity::Notice,
+                            "info" => crate::Severity::Info,
+                            "debug" => crate::Severity::Debug,
+                            _ => crate::Severity::Numeric(
+                                v.parse::<i32>()
+                                    .map_err(|_| LoadError::new(line, "invalid severity"))?,
+                            ),
+                        });
+                    } else if action == "t" && value == Some("none") {
+                        // No transformations are compiled; t:none is identity.
                     } else if action == "setvar" {
                         let normalized =
                             format!("setvar:{}", value.unwrap_or("").trim_matches(['\'', '"']));
@@ -294,6 +367,10 @@ pub(super) fn compile(
                     log,
                     message,
                     logdata,
+                    tags,
+                    version,
+                    severity,
+                    audit_logging,
                 });
             }
         }
@@ -315,5 +392,5 @@ pub(super) fn compile(
     if marker_names.len() != marker_count {
         return Err(LoadError::new(1, "duplicate SecMarker name"));
     }
-    Ok((enabled, rules))
+    Ok((enabled, rules, component_signatures))
 }
