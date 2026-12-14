@@ -402,6 +402,14 @@ impl Derivation<'_> {
     }
 }
 
+fn increment_witness_count(variable: &str) -> usize {
+    if variable == "REQUEST_HEADERS:User-Agent" || variable == "REQUEST_COOKIES:session" {
+        2
+    } else {
+        1
+    }
+}
+
 fn case(seed: u64, n: u64, mode: &str) -> String {
     let mut rng = Rng(seed ^ n.wrapping_mul(0xd6e8_feb8_6659_fd93));
     // Coverage is intentionally partitioned by variable family; the selected
@@ -856,6 +864,16 @@ fn case(seed: u64, n: u64, mode: &str) -> String {
         // comparator; do not assert a positive match for that derivation.
         let expected = if mode == "combination" {
             let denying = act.starts_with("deny,");
+            // The synthetic request already contains User-Agent: needle hit
+            // and Cookie: session=abc123. Target interpolation appends a
+            // duplicate for either target, so +1 executes twice there.
+            // This witness count comes from construction, never observation.
+            let increment_witnesses = increment_witness_count(&var);
+            let tx_reader_matches = increment_witnesses == 1
+                && !method_lowercase_near_miss
+                && !denying
+                && phase == 1
+                && act.starts_with("setvar:tx.juniper=+1,");
             // The baseline chain is emitted before the target rule and its
             // generated method/URI witness makes it match independently.
             // Keep callback expectations in execution order; a disruptive
@@ -864,21 +882,21 @@ fn case(seed: u64, n: u64, mode: &str) -> String {
             if let Some(chain_id) = chain_rule_id {
                 callback_ids.push(chain_id);
             }
-            if let Some(id) = tx_rule_id {
-                callback_ids.push(id);
-            }
             if !method_lowercase_near_miss && !denying {
                 callback_ids.push(rule_id);
+            }
+            if tx_reader_matches && let Some(id) = tx_rule_id {
+                callback_ids.push(id);
             }
             let mut audit_ids = Vec::new();
             if let Some(chain_id) = chain_rule_id {
                 audit_ids.push(chain_id);
             }
-            if let Some(id) = tx_rule_id {
-                audit_ids.push(id);
-            }
             if !method_lowercase_near_miss {
                 audit_ids.push(rule_id);
+            }
+            if tx_reader_matches && let Some(id) = tx_rule_id {
+                audit_ids.push(id);
             }
             let callback = format!(",\"expected_callback_rule_ids\":{callback_ids:?}");
             let audit = format!(",\"expected_audit_rule_ids\":{audit_ids:?}");
@@ -1494,5 +1512,11 @@ mod tests {
                 }
             }
         }
+    }
+    #[test]
+    fn increment_witness_multiplicity_accounts_for_duplicate_targets() {
+        assert_eq!(increment_witness_count("REQUEST_HEADERS:X-Probe"), 1);
+        assert_eq!(increment_witness_count("REQUEST_HEADERS:User-Agent"), 2);
+        assert_eq!(increment_witness_count("REQUEST_COOKIES:session"), 2);
     }
 }
