@@ -649,7 +649,11 @@ fn generation(seed: u64, mode: &str, i: u64) -> Generated {
 fn render_case_profile(generated: &Generated, portable: bool) -> String {
     // Keep the paired fixture even for rejection-oriented mutants: some
     // mutations remain loadable, and must still be runnable by batch clients.
-    let probes = if portable { "[\"TX:fjord\"]" } else { "[\"TX:fjord\",\"TX:count\",\"TX:flag\",\"TX:score\",\"INBOUND_DATA_ERROR\"]" };
+    let probes = if portable {
+        "[\"TX:fjord\"]"
+    } else {
+        "[\"TX:fjord\",\"TX:count\",\"TX:flag\",\"TX:score\",\"INBOUND_DATA_ERROR\"]"
+    };
     format!(
         "{{\"v\":1,\"id\":{},\"rules\":{},\"transactions\":[{}],\"probes\":{}}}",
         quoted(&generated.id),
@@ -659,7 +663,9 @@ fn render_case_profile(generated: &Generated, portable: bool) -> String {
     )
 }
 #[cfg(test)]
-fn render_case(generated: &Generated) -> String { render_case_profile(generated, false) }
+fn render_case(generated: &Generated) -> String {
+    render_case_profile(generated, false)
+}
 #[cfg(test)]
 fn case(seed: u64, mode: &str, i: u64) -> String {
     render_case(&generation(seed, mode, i))
@@ -677,7 +683,9 @@ fn run() -> Result<(), String> {
     while let Some(k) = a.next() {
         if k == "--profile" {
             let v = a.next().ok_or("missing value for --profile")?;
-            if v != "portable" { return Err(format!("invalid profile {v}")); }
+            if v != "portable" {
+                return Err(format!("invalid profile {v}"));
+            }
             portable = true;
             continue;
         }
@@ -737,7 +745,12 @@ fn run() -> Result<(), String> {
             )
             .map_err(|e| e.to_string())?;
         } else {
-            writeln!(out, "{}", render_case_profile(&generation(seed, m, i), portable)).map_err(|e| e.to_string())?;
+            writeln!(
+                out,
+                "{}",
+                render_case_profile(&generation(seed, m, i), portable)
+            )
+            .map_err(|e| e.to_string())?;
         }
     }
     out.flush().map_err(|e| e.to_string())
@@ -770,6 +783,57 @@ mod tests {
         let whole = (8..15).map(|i| case(9, "mixed", i)).collect::<Vec<_>>();
         let shard = (10..13).map(|i| case(9, "mixed", i)).collect::<Vec<_>>();
         assert_eq!(shard, whole[2..5]);
+    }
+
+    // IDs are metadata: compare semantic payload rather than letting a random
+    // id make otherwise identical cases appear distinct.
+    fn without_rule_ids(rules: &str) -> String {
+        rules
+            .split_inclusive('\n')
+            .map(|line| {
+                let mut out = String::new();
+                let mut rest = line;
+                while let Some(start) = rest.find("id:") {
+                    out.push_str(&rest[..start]);
+                    let after = &rest[start + 3..];
+                    let end = after.find([',', '"']).unwrap_or(after.len());
+                    rest = &after[end..];
+                }
+                out.push_str(rest);
+                out
+            })
+            .collect()
+    }
+
+    #[test]
+    fn portable_mixed_cases_have_semantic_diversity_after_id_stripping() {
+        let cases = (0..18)
+            .map(|i| {
+                generation(
+                    0x91a2,
+                    ["grammar", "combination", "mutation"][(i % 3) as usize],
+                    i,
+                )
+            })
+            .collect::<Vec<_>>();
+        let rules = cases
+            .iter()
+            .map(|g| without_rule_ids(&g.rules))
+            .collect::<std::collections::HashSet<_>>();
+        let transactions = cases
+            .iter()
+            .map(|g| g.tx.clone())
+            .collect::<std::collections::HashSet<_>>();
+        assert!(rules.len() > 10, "rules should vary beyond metadata");
+        assert!(
+            transactions.len() > 4,
+            "paired synthetic values should vary"
+        );
+        for generated in &cases {
+            let encoded = render_case_profile(generated, true);
+            assert!(encoded.contains("\"probes\":[\"TX:fjord\"]"));
+            assert!(!encoded.contains("TX:count"));
+        }
     }
 
     #[test]
