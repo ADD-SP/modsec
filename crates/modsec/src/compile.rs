@@ -233,17 +233,27 @@ pub(super) fn compile(
                     .filter(|prefix| prefix.eq_ignore_ascii_case("TX:"))
                     .and_then(|_| variable.get(3..))
                     .and_then(|tail| tail.strip_prefix('/').and_then(|s| s.strip_suffix('/')));
-                let (operator, negated) = operator
+                // ModSecurity's quoted SecRule operand is an implicit @rx pattern
+                // unless it names an explicit operator. Keep explicit operator
+                // parsing unchanged, and lower shorthand to the same safe matcher.
+                let operand = operator.as_str();
+                let (operator, negated) = operand
                     .strip_prefix('!')
-                    .map_or((operator.as_str(), false), |s| (s, true));
-                let (name, parameter) = operator.split_once(' ').unwrap_or((operator, ""));
+                    .map_or((operand, false), |s| (s, true));
+                let (name, parameter) = if operator.starts_with('@') {
+                    operator.split_once(' ').unwrap_or((operator, ""))
+                } else {
+                    // An implicit operand is the whole pattern, including
+                    // whitespace; only explicit operators split name/argument.
+                    ("@rx", operator)
+                };
                 let phrase_matcher = if matches!(name, "@pm") {
                     Some(
                         crate::phrase::PhraseMatcher::compile(parameter)
                             .map_err(|_| LoadError::new(line, "invalid phrase operand"))?,
                     )
                 } else if matches!(name, "@pmFromFile" | "@pmf") {
-                    let path = parameter.trim_matches(['\'', '"']);
+                    let path = parameter.trim_matches(['\'', '\"']);
                     let source = source_path.as_deref().ok_or_else(|| {
                         LoadError::new(line, "@pmFromFile requires a local rule source")
                     })?;
