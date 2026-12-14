@@ -61,15 +61,19 @@ pub(super) fn request_headers(
             } => {
                 let value = state.get_bytes(name)?;
                 let rhs = state.expand_bytes(parameter.as_bytes())?;
-                let matched = match value {
+                match value {
+                    // An absent target is not a value that can satisfy even a
+                    // negated operator. Keep it distinct from present-empty.
                     None => false,
-                    Some(value) => match operator {
-                        MethodOperator::String(op) => op.evaluate(value, &rhs),
-                        MethodOperator::Numeric(op) => op.evaluate(value, &rhs),
-                        MethodOperator::Regex { regex, .. } => regex.is_match(value)?,
-                    },
-                };
-                crate::operators::negate(matched, *negated)
+                    Some(value) => {
+                        let matched = match operator {
+                            MethodOperator::String(op) => op.evaluate(value, &rhs),
+                            MethodOperator::Numeric(op) => op.evaluate(value, &rhs),
+                            MethodOperator::Regex { regex, .. } => regex.is_match(value)?,
+                        };
+                        crate::operators::negate(matched, *negated)
+                    }
+                }
             }
             RuleCondition::TxRegex {
                 regex,
