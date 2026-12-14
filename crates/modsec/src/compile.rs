@@ -121,6 +121,8 @@ pub(super) fn compile(
             Statement::Action { actions, line } => {
                 let mut id = None;
                 let mut phase = None;
+                let (mut log, mut message, mut logdata) = (true, None, None);
+                let (mut tags, mut version, mut severity) = (Vec::new(), None, None);
                 let mut compiled = Vec::new();
                 let parsed = crate::action_list::parse(&actions)
                     .map_err(|_| LoadError::new(line, "invalid action list"))?;
@@ -139,16 +141,46 @@ pub(super) fn compile(
                             v.parse::<u8>()
                                 .map_err(|_| LoadError::new(line, "invalid phase"))?,
                         );
-                    } else if action == "pass"
-                        || action == "nolog"
-                        || (action == "t" && argument == Some("none"))
+                    } else if action == "pass" || action == "log" {
+                        // `log` is the default for unconditional actions, but
+                        // retain it explicitly as the same host-visible intent
+                        // used by SecRule.
+                    } else if action == "nolog" {
+                        log = false;
+                    } else if action == "msg" {
+                        message = argument.map(str::to_owned);
+                    } else if action == "logdata" {
+                        logdata = argument.map(str::to_owned);
+                    } else if action == "tag" {
+                        let tag = argument.filter(|v| !v.is_empty()).ok_or_else(|| {
+                            LoadError::new(line, "tag requires a non-empty value")
+                        })?;
+                        tags.push(tag.to_owned());
+                    } else if action == "ver" {
+                        let ver = argument.filter(|v| !v.is_empty()).ok_or_else(|| {
+                            LoadError::new(line, "ver requires a non-empty value")
+                        })?;
+                        version = Some(ver.to_owned());
+                    } else if action == "severity" {
+                        let v = argument
+                            .filter(|v| !v.is_empty())
+                            .ok_or_else(|| LoadError::new(line, "severity requires a value"))?;
+                        severity = Some(match v.to_ascii_lowercase().as_str() {
+                            "emergency" => crate::Severity::Emergency,
+                            "alert" => crate::Severity::Alert,
+                            "critical" => crate::Severity::Critical,
+                            "error" => crate::Severity::Error,
+                            "warning" => crate::Severity::Warning,
+                            "notice" => crate::Severity::Notice,
+                            "info" => crate::Severity::Info,
+                            "debug" => crate::Severity::Debug,
+                            _ => crate::Severity::Numeric(
+                                v.parse::<i32>()
+                                    .map_err(|_| LoadError::new(line, "invalid severity"))?,
+                            ),
+                        });
+                    } else if (action == "t" && argument == Some("none"))
                         || action.starts_with("t:")
-                        || action == "tag"
-                        || action == "ver"
-                        || action == "severity"
-                        || action.starts_with("tag:")
-                        || action.starts_with("ver:")
-                        || action.starts_with("severity:")
                     {
                     } else if action.eq_ignore_ascii_case("ctl") {
                         let Some(control) = argument else {
@@ -216,12 +248,12 @@ pub(super) fn compile(
                     id,
                     phase,
                     transformations: Vec::new(),
-                    log: false,
-                    message: None,
-                    logdata: None,
-                    tags: Vec::new(),
-                    version: None,
-                    severity: None,
+                    log,
+                    message,
+                    logdata,
+                    tags,
+                    version,
+                    severity,
                     audit_logging: None,
                 });
             }
