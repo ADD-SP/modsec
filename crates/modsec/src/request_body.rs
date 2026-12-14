@@ -54,13 +54,13 @@ pub struct BodyDecision<'a> {
     rejected: bool,
     inspection_enabled: bool,
 }
-impl BodyDecision<'_> {
+impl<'a> BodyDecision<'a> {
     /// Original unmodified caller bytes.
-    pub fn original_body(&self) -> &[u8] {
+    pub fn original_body(&self) -> &'a [u8] {
         self.original
     }
     /// Bytes available for inspection (empty if access is off).
-    pub fn inspected_body(&self) -> &[u8] {
+    pub fn inspected_body(&self) -> &'a [u8] {
         self.inspected
     }
     /// Whether body size was greater than the configured nonzero limit.

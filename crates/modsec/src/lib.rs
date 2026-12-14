@@ -795,7 +795,12 @@ impl<'s, 'r> Transaction<'s, 'r> {
             self.body_processed = true;
             return Ok(Outcome::Continue);
         }
-        self.process_phase_once(2)
+        let request = if self.request.request_body().is_some() {
+            self.request.with_request_body(decision.inspected_body())
+        } else {
+            self.request
+        };
+        self.process_phase_once_with_request(2, request)
     }
 
     /// Evaluate response-header phase rules once.
@@ -847,6 +852,14 @@ impl<'s, 'r> Transaction<'s, 'r> {
     }
 
     fn process_phase_once(&mut self, phase: u8) -> Result<Outcome, TransactionError> {
+        self.process_phase_once_with_request(phase, self.request)
+    }
+
+    fn process_phase_once_with_request(
+        &mut self,
+        phase: u8,
+        request: Request<'r>,
+    ) -> Result<Outcome, TransactionError> {
         if self.processing_failed {
             return Err(TransactionError::State(
                 state::StateError::PreviousExecutionFailed,
@@ -868,7 +881,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 mode: self.ruleset.mode,
             },
             &self.ruleset.rules,
-            &self.request,
+            &request,
             &mut self.state,
             &mut self.removed_rule_tags,
             &mut self.removed_rule_ids,
