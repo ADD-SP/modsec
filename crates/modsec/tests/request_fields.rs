@@ -242,8 +242,14 @@ fn low_no_files_urlencoded_limit_is_transaction_local_and_prevents_phase_two_mat
         ))
         .unwrap();
     let headers = [
-        Header { name: b"Content-Type", value: b"application/x-www-form-urlencoded" },
-        Header { name: b"Content-Length", value: b"10" },
+        Header {
+            name: b"Content-Type",
+            value: b"application/x-www-form-urlencoded",
+        },
+        Header {
+            name: b"Content-Length",
+            value: b"10",
+        },
     ];
     for _ in 0..2 {
         let mut tx = rules.transaction(
