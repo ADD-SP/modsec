@@ -163,6 +163,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "modsec-reference-regression-replay"
+version = "0.1.0"
+dependencies = [
+ "modsec",
+]
+
+[[package]]
 name = "modsec-unit-replay"
 version = "0.1.0"
 dependencies = [

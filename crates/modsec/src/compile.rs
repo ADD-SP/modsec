@@ -80,6 +80,23 @@ fn ctl_remove_ids(control: &str) -> Option<crate::RuleIdRemoval> {
     }
 }
 
+fn ctl_remove_target_by_tag(control: &str) -> Option<(String, String)> {
+    let (name, value) = control.split_once('=')?;
+    if !name.eq_ignore_ascii_case("ruleRemoveTargetByTag") {
+        return None;
+    }
+    let (tag, target) = value.split_once(';')?;
+    let valid = |s: &str| {
+        !s.is_empty()
+            && s.bytes()
+                .all(|b| b.is_ascii_alphanumeric() || b"_-.*/:;$@=()[]'".contains(&b))
+    };
+    if !valid(tag) || !valid(target) || target.contains(';') || target.contains('|') {
+        return None;
+    }
+    Some((tag.to_owned(), target.to_owned()))
+}
+
 fn ctl_request_body_processor(control: &str) -> Option<RuleAction> {
     let (name, processor) = control.split_once('=')?;
     if !name.eq_ignore_ascii_case("requestBodyProcessor") {
@@ -168,6 +185,7 @@ pub(super) fn compile(
                     id: 0,
                     phase: 1,
                     transformations: Vec::new(),
+                    multi_match: false,
                     log: false,
                     message: None,
                     logdata: None,
@@ -452,6 +470,8 @@ pub(super) fn compile(
                         };
                         if let Some((ids, ranges)) = ctl_remove_ids(control) {
                             compiled.push(RuleAction::RemoveById { ids, ranges });
+                        } else if let Some((tag, target)) = ctl_remove_target_by_tag(control) {
+                            compiled.push(RuleAction::RemoveTargetByTag { tag, target });
                         } else if let Some(tag) = ctl_remove_tag(control) {
                             compiled.push(RuleAction::RemoveByTag {
                                 tag: tag.to_owned(),
@@ -536,6 +556,7 @@ pub(super) fn compile(
                     id,
                     phase,
                     transformations: Vec::new(),
+                    multi_match: false,
                     log,
                     message,
                     logdata,
@@ -698,6 +719,7 @@ pub(super) fn compile(
                 let (mut tags, mut version, mut severity) = (Vec::new(), None, None);
                 let mut compiled_actions = Vec::new();
                 let mut transformations = Vec::new();
+                let mut multi_match = false;
                 for entry in parsed {
                     let action = entry.name;
                     let raw_value = entry.argument;
@@ -786,6 +808,7 @@ pub(super) fn compile(
                                 "base64Decode" => crate::Transformation::Base64Decode,
                                 "length" => crate::Transformation::Length,
                                 "compressWhitespace" => crate::Transformation::CompressWhitespace,
+                                "cmdLine" => crate::Transformation::CmdLine,
                                 "replaceComments" => crate::Transformation::ReplaceComments,
                                 "removeCommentsChar" => crate::Transformation::RemoveCommentsChar,
                                 _ => {
@@ -796,6 +819,11 @@ pub(super) fn compile(
                                 }
                             }),
                         }
+                    } else if action == "multiMatch" {
+                        if value.is_some() {
+                            return Err(LoadError::new(line, "multiMatch takes no argument"));
+                        }
+                        multi_match = true;
                     } else if action == "tag" {
                         let tag = value.filter(|v| !v.is_empty()).ok_or_else(|| {
                             LoadError::new(line, "tag requires a non-empty value")
@@ -830,6 +858,8 @@ pub(super) fn compile(
                         };
                         if let Some((ids, ranges)) = ctl_remove_ids(control) {
                             compiled_actions.push(RuleAction::RemoveById { ids, ranges });
+                        } else if let Some((tag, target)) = ctl_remove_target_by_tag(control) {
+                            compiled_actions.push(RuleAction::RemoveTargetByTag { tag, target });
                         } else if let Some(tag) = ctl_remove_tag(control) {
                             compiled_actions.push(RuleAction::RemoveByTag {
                                 tag: tag.to_owned(),
@@ -1061,7 +1091,9 @@ pub(super) fn compile(
                             |s| format!("{}:{s}", target.variable),
                         );
                         let family = target.variable.to_ascii_uppercase();
-                        let supported = family.strip_prefix("GLOBAL.").is_some_and(|name| {
+                        let supported = (family == "GLOBAL"
+                            && target.selector.is_some_and(|name| !name.is_empty()))
+                            || family.strip_prefix("GLOBAL.").is_some_and(|name| {
                             !name.is_empty()
                                 && name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_')
                         }) || matches!(
@@ -1192,6 +1224,16 @@ pub(super) fn compile(
                         negated,
                     }
                 };
+                // multiMatch is implemented for request-variable candidates only.
+                // Other condition families (TX/IP collections and unconditional
+                // conditions) do not pass through the transform-round evaluator;
+                // reject them rather than silently ignoring the action.
+                if multi_match && !matches!(condition, RuleCondition::RequestVariables { .. }) {
+                    return Err(LoadError::new(
+                        line,
+                        "multiMatch is supported only for request-variable conditions",
+                    ));
+                }
                 if effective_deny {
                     compiled_actions.push(RuleAction::Deny { status });
                 } else if inherited.is_none() && pass && compiled_actions.is_empty() {
@@ -1213,6 +1255,7 @@ pub(super) fn compile(
                     id,
                     phase,
                     transformations,
+                    multi_match,
                     log: inherited.as_ref().map_or(log, |d| d.log),
                     message,
                     logdata,

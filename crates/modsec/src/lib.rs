@@ -26,6 +26,7 @@ use operators::{NumericOperator, StringOperator};
 mod transformations;
 use std::{error::Error, fmt};
 pub use transformations::{Transformation, apply_transformations};
+pub use transformations::{UnicodeMap, UnicodeMapError, apply_transformations_with_map};
 
 mod variables;
 pub use variables::{RequestVariables, Value as VariableValue};
@@ -33,6 +34,7 @@ mod sources;
 pub use sources::SourceError;
 pub mod cookies;
 mod fields;
+mod multipart;
 pub use cookies::{Cookie, CookieHeaders, CookieIter};
 pub use fields::{
     Argument, ArgumentBytes, ArgumentView, FormError, FormLimits, Header, OwnedArgument, Request,
@@ -120,6 +122,8 @@ pub enum TransactionError {
     Regex(regex::RegexError),
     /// An invalid TX key selector was accepted by the reference loader but cannot be evaluated safely.
     InvalidTxSelector(String),
+    /// A supported request-body processor could not parse the supplied body.
+    RequestBodyProcessing(String),
 }
 impl fmt::Display for TransactionError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
@@ -127,6 +131,9 @@ impl fmt::Display for TransactionError {
             Self::State(error) => error.fmt(f),
             Self::Regex(error) => error.fmt(f),
             Self::InvalidTxSelector(pattern) => write!(f, "invalid TX target regex `{pattern}`"),
+            Self::RequestBodyProcessing(message) => {
+                write!(f, "request body processing failed: {message}")
+            }
         }
     }
 }
@@ -136,6 +143,7 @@ impl Error for TransactionError {
             Self::State(error) => Some(error),
             Self::Regex(error) => Some(error),
             Self::InvalidTxSelector(_) => None,
+            Self::RequestBodyProcessing(_) => None,
         }
     }
 }
@@ -278,6 +286,11 @@ enum RuleAction {
     RemoveByTag {
         tag: String,
     },
+    /// Exclude one scalar target from later rules carrying an exact tag.
+    RemoveTargetByTag {
+        tag: String,
+        target: String,
+    },
     /// Override the audit engine policy for this transaction.
     SetAuditEngine(AuditEngineMode),
     /// Select the URL-encoded request body processor for later phases.
@@ -302,6 +315,7 @@ struct Rule {
     id: u32,
     phase: u8,
     transformations: Vec<Transformation>,
+    multi_match: bool,
     log: bool,
     message: Option<String>,
     logdata: Option<String>,
@@ -340,8 +354,13 @@ pub struct RuleSet {
     request_body_policy: request_body::BodyPolicy,
     request_body_json_depth_limit: usize,
     response_body_mime_types_cleared: bool,
+    cookie_format: u8,
 }
 impl RuleSet {
+    /// Return the effective SecCookieFormat value (0 by default).
+    pub fn cookie_format(&self) -> u8 {
+        self.cookie_format
+    }
     /// Return effective `SecComponentSignature` values in source order.
     ///
     /// Repeated declarations are retained rather than collapsed, so callers
@@ -374,6 +393,7 @@ impl RuleSet {
             messages: Vec::new(),
             removed_rule_tags: Vec::new(),
             removed_rule_ids: Vec::new(),
+            removed_targets_by_tag: Vec::new(),
             request_body_processor: request
                 .headers()
                 .iter()
@@ -387,6 +407,21 @@ impl RuleSet {
                 })
                 .filter(|v| v.eq_ignore_ascii_case(b"application/x-www-form-urlencoded"))
                 .map(|_| "URLENCODED".to_owned())
+                .or_else(|| {
+                    request
+                        .headers()
+                        .iter()
+                        .find(|h| h.name.eq_ignore_ascii_case(b"Content-Type"))
+                        .map(|h| {
+                            h.value
+                                .split(|b| *b == b';')
+                                .next()
+                                .unwrap_or_default()
+                                .trim_ascii()
+                        })
+                        .filter(|v| v.eq_ignore_ascii_case(b"multipart/form-data"))
+                        .map(|_| "MULTIPART".to_owned())
+                })
                 .unwrap_or_default(),
             request_body_supports_no_files_limit: request
                 .headers()
@@ -454,6 +489,7 @@ impl Engine {
         let mut request_body_action = request_body::BodyLimitAction::Reject;
         let mut request_body_json_depth_limit = 512usize;
         let mut response_body_mime_types_cleared = false;
+        let mut cookie_format = 0u8;
         let mut audit_engine = AuditEngineMode::Off;
         for logical in source_map.logical_lines() {
             let original_text = logical.text();
@@ -487,6 +523,21 @@ impl Engine {
             }
             if let Ok(directive) = statement::parse_directive(text) {
                 match directive.name {
+                    "SecCookieFormat" => {
+                        cookie_format = directive
+                            .body
+                            .trim()
+                            .parse::<u8>()
+                            .ok()
+                            .filter(|value| *value == 0 || *value == 2)
+                            .ok_or_else(|| {
+                                LoadError::new(
+                                    line,
+                                    "invalid SecCookieFormat value (supported values: 0, 2)",
+                                )
+                            })?;
+                        continue;
+                    }
                     "SecRequestBodyAccess" => {
                         request_body_access = match directive.body.trim() {
                             "On" => request_body::BodyAccess::On,
@@ -703,6 +754,7 @@ impl Engine {
             },
             request_body_json_depth_limit,
             response_body_mime_types_cleared,
+            cookie_format,
         })
     }
 
@@ -749,6 +801,7 @@ pub struct Transaction<'s, 'r> {
     /// Transaction-local dynamic rule exclusions, in action order.
     removed_rule_tags: Vec<String>,
     removed_rule_ids: Vec<RuleIdRemoval>,
+    removed_targets_by_tag: Vec<(String, String)>,
     request_body_processor: String,
     request_body_supports_no_files_limit: bool,
     request_body_arguments: Option<Vec<OwnedArgument<'r>>>,
@@ -963,6 +1016,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             &mut self.state,
             &mut self.removed_rule_tags,
             &mut self.removed_rule_ids,
+            &mut self.removed_targets_by_tag,
             &mut self.ip_collection_key,
             &mut self.request_body_processor,
             &mut self.audit_override,
@@ -1025,17 +1079,34 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 .map_err(|_| TransactionError::State(state::StateError::PreviousExecutionFailed))?,
             );
         }
+        if !self.body_processed
+            && self.request_body_processor == "MULTIPART"
+            && self.request.request_body().is_some()
+        {
+            let content_type = self
+                .request
+                .headers()
+                .iter()
+                .find(|h| h.name.eq_ignore_ascii_case(b"Content-Type"))
+                .map(|h| h.value)
+                .unwrap_or_default();
+            self.request_body_arguments = Some(
+                multipart::parse(decision.inspected_body(), content_type).map_err(|error| {
+                    TransactionError::RequestBodyProcessing(format!("multipart: {error:?}"))
+                })?,
+            );
+        }
         let request = if self.request.request_body().is_some() {
             self.request.with_request_body(decision.inspected_body())
         } else {
             self.request
         };
-        let owned_json_arguments = self
+        let parsed_arguments = self
             .request_body_arguments
             .as_deref()
-            .filter(|_| self.request_body_processor == "JSON")
+            .filter(|_| matches!(self.request_body_processor.as_str(), "JSON" | "MULTIPART"))
             .map(<[_]>::to_vec);
-        let json_arguments = owned_json_arguments.as_deref().map(|args| {
+        let body_arguments = parsed_arguments.as_deref().map(|args| {
             args.iter()
                 .map(|arg| Argument {
                     name: arg.name.as_bytes(),
@@ -1043,7 +1114,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 })
                 .collect::<Vec<_>>()
         });
-        let request = if let Some(arguments) = json_arguments.as_deref() {
+        let request = if let Some(arguments) = body_arguments.as_deref() {
             request.with_argument_sources(self.request.query_arguments(), Some(arguments))
         } else {
             request
@@ -1165,6 +1236,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             &mut self.state,
             &mut self.removed_rule_tags,
             &mut self.removed_rule_ids,
+            &mut self.removed_targets_by_tag,
             &mut self.ip_collection_key,
             &mut self.request_body_processor,
             &mut self.audit_override,
@@ -1190,6 +1262,23 @@ mod persistent_collection_integration_tests {
         Engine, Request,
         collections::{Collection, CollectionStore},
     };
+
+    #[test]
+    fn cookie_format_accepts_observed_values_and_rejects_unsupported_values() {
+        for (format, expected) in [("0", 0), ("2", 2)] {
+            let rules = Engine
+                .load(&format!("SecCookieFormat {format}\nSecRuleEngine On\n"))
+                .unwrap();
+            assert_eq!(rules.cookie_format(), expected);
+        }
+        for format in ["1", "-1", "x", "3"] {
+            assert!(
+                Engine
+                    .load(&format!("SecCookieFormat {format}\nSecRuleEngine On\n"))
+                    .is_err()
+            );
+        }
+    }
 
     #[test]
     fn secaction_initcol_ip_binds_a_transaction_local_literal_key() {
