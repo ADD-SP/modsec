@@ -430,6 +430,12 @@ SecRule TX:empty "@streq " "id:82,phase:1,deny,status:410"
     // present-empty values remain available via the public transaction API.
     assert!(engine.load(source).is_err());
 
+    // SecAction uses the same assignment grammar and must reject the same
+    // empty RHS rather than creating a present-empty TX variable.
+    assert!(engine
+        .load("SecRuleEngine On\nSecAction \"id:83,phase:1,pass,setvar:TX.empty=\"\n")
+        .is_err());
+
     let source = r#"SecRuleEngine On
 SecRule TX:missing "@streq " "id:90,phase:1,deny,status:411"
 "#;
