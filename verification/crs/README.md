@@ -76,3 +76,9 @@ The historical verifier identified rustfmt differences in `verification/crs/src/
 ### 历史格式检查发现
 
 历史验证者指出 56bace8 和 d352d6e 的 `verification/crs/src/main.rs` 有 rustfmt 差异（分别约在报告的 361、313 行）。当前源码已包含这些变更；更新后的 head 上 `cargo +nightly fmt --all -- --check` 通过，执行 `cargo +nightly fmt --all` 不产生源码差异。因此问题已由累计源码的标准 rustfmt 格式解决，并非延期检查。历史本地测试与 Clippy 结果仅适用于各自记录的提交；此处不声称通过正式差分验证。
+
+### Retry result fields and accounting
+
+For each assertion, `primary_field_results` records checks against the original transaction and preserves first-attempt provenance. `field_results` is the effective set: it equals the primary checks unless a failed primary attempt has a supplied retry with the same expected `stage_id`, in which case it contains the retry checks. Overall assertion status uses that effective attempt. A failed retry remains failed; missing retry evidence or a retry identity mismatch is pending. `retry_once` is a requested fallback expectation, not evidence that FTW actually retried.
+
+Scenario accounting is separate from assertion results. It reports expected/observed primary transaction counts, missing/surplus counts, unmatched stage IDs, duplicate expected identities, duplicate primary observations, duplicate retry IDs, and surplus retries. Retries are not additional primary stages. A primary count mismatch makes accounting pending; duplicate expected identities, observations, or retry IDs and surplus retries also make accounting pending. A stage-identity mismatch is reported as unmatched and makes the affected assertion pending, even if the count is complete. This adapter's passing results and corpus counts earn no credit toward formal compatibility or required differential/random validation thresholds; they establish only the explicitly implemented checks and accounting, not runtime parity.
