@@ -431,7 +431,7 @@ pub(super) fn request_headers(
                             Some(request.method()),
                         )?;
                         global_binding
-                            .set(name.to_ascii_lowercase(), value)
+                            .set_for(global_key.as_deref().unwrap_or(""), name.to_ascii_lowercase(), value)
                             .map_err(StateError::from)?;
                         continue;
                     }
