@@ -474,6 +474,15 @@ mod tests {
             super::super::Engine.load_file(dir.join("main.conf")),
             Err(SourceError::RuleAt { path, source }) if path.ends_with("main.conf") && source.line() == 3
         ));
+        fs::write(
+            dir.join("main.conf"),
+            "SecRuleEngine On\n  SecRule REQUEST_METHOD \\\n    \"@streq POST\" \"id:1001,phase:1,deny,status:403\"\n  BadDirective\n",
+        )
+        .unwrap();
+        assert!(matches!(
+            super::super::Engine.load_file(dir.join("main.conf")),
+            Err(SourceError::RuleAt { path, source }) if path.ends_with("main.conf") && source.line() == 4
+        ));
         fs::remove_dir_all(dir).unwrap();
     }
 
