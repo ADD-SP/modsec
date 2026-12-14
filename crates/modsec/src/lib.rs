@@ -525,6 +525,10 @@ impl Engine {
         let mut audit_log_parts = vec![
             AuditLogPart::A,
             AuditLogPart::B,
+            AuditLogPart::I,
+            AuditLogPart::J,
+            AuditLogPart::D,
+            AuditLogPart::E,
             AuditLogPart::F,
             AuditLogPart::H,
             AuditLogPart::Z,

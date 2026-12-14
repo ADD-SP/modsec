@@ -66,6 +66,10 @@ fn audit_parts_reject_unknown_and_empty_values_and_default_to_recommended_set() 
         [
             AuditLogPart::A,
             AuditLogPart::B,
+            AuditLogPart::I,
+            AuditLogPart::J,
+            AuditLogPart::D,
+            AuditLogPart::E,
             AuditLogPart::F,
             AuditLogPart::H,
             AuditLogPart::Z
