@@ -274,6 +274,8 @@ struct Rule {
     actions: Vec<RuleAction>,
     /// Whether this source rule explicitly continues a chain.
     chain: bool,
+    /// This source rule was parsed immediately after an explicit chain starter/member.
+    continuation_member: bool,
     id: u32,
     phase: u8,
     transformations: Vec<Transformation>,

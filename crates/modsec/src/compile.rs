@@ -147,6 +147,7 @@ pub(super) fn compile(
                     condition: RuleCondition::Marker { name },
                     actions: Vec::new(),
                     chain: false,
+                    continuation_member: false,
                     id: 0,
                     phase: 1,
                     transformations: Vec::new(),
@@ -389,6 +390,7 @@ pub(super) fn compile(
                     condition: RuleCondition::Always,
                     actions: compiled,
                     chain: false,
+                    continuation_member: false,
                     id,
                     phase,
                     transformations: Vec::new(),
@@ -964,6 +966,7 @@ pub(super) fn compile(
                         compiled_actions
                     },
                     chain,
+                    continuation_member: parent.is_some(),
                     id,
                     phase,
                     transformations,
@@ -1006,7 +1009,10 @@ pub(super) fn compile(
         index += 1;
         if starter.chain {
             let mut conditions = vec![starter.condition.clone()];
-            while let Some(member) = rules.get(index) {
+            if !rules.get(index).is_some_and(|member| member.continuation_member) {
+                return Err(LoadError::new(1, "unterminated rule chain"));
+            }
+            while let Some(member) = rules.get(index).filter(|member| member.continuation_member) {
                 conditions.push(member.condition.clone());
                 let continues = member.chain;
                 starter.actions.extend(member.actions.iter().cloned());

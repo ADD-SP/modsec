@@ -125,9 +125,9 @@ fn terminal_chain_actions_keep_ordered_setvar_and_skip_behavior() {
 fn chain_continuation_cannot_cross_a_directive() {
     let source = concat!(
         "SecRuleEngine On\n",
-        "SecRule REQUEST_METHOD \"@streq POST\"\n",
-        "SecAction \"id:7006,phase:1,pass\"\n",
-        "SecRule TX:READY \"@streq yes\" \"id:7007,phase:1,deny\"\n"
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:7006,phase:1,pass,chain\"\n",
+        "SecAction \"id:7007,phase:1,pass\"\n",
+        "SecRule TX:READY \"@streq yes\" \"id:7008,phase:1,deny\"\n"
     );
     assert!(Engine.load(source).is_err());
 }
