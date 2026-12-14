@@ -93,7 +93,11 @@ pub struct GlobalBinding {
 }
 
 fn global_storage_key(scope: &str, name: &str) -> String {
-    if scope.is_empty() { name.to_owned() } else { format!("{scope}\0{name}") }
+    if scope.is_empty() {
+        name.to_owned()
+    } else {
+        format!("{scope}\0{name}")
+    }
 }
 
 impl GlobalBinding {
@@ -104,7 +108,8 @@ impl GlobalBinding {
 
     /// Read a variable in the literal initcol key namespace.
     pub fn get_for(&self, scope: &str, name: &str) -> Result<Option<Vec<u8>>, CollectionError> {
-        self.store.get(Collection::Global, &global_storage_key(scope, name))
+        self.store
+            .get(Collection::Global, &global_storage_key(scope, name))
     }
 
     /// Create a variable only if it is absent.
@@ -123,12 +128,25 @@ impl GlobalBinding {
 
     /// Insert or replace a variable.
     pub fn set(
-        &self, name: impl Into<String>, value: impl Into<Vec<u8>>,
-    ) -> Result<(), CollectionError> { self.set_for("", name, value) }
+        &self,
+        name: impl Into<String>,
+        value: impl Into<Vec<u8>>,
+    ) -> Result<(), CollectionError> {
+        self.set_for("", name, value)
+    }
 
     /// Set a variable in the literal initcol key namespace.
-    pub fn set_for(&self, scope: &str, name: impl Into<String>, value: impl Into<Vec<u8>>) -> Result<(), CollectionError> {
-        self.store.store_or_update(Collection::Global, global_storage_key(scope, &name.into()), value)
+    pub fn set_for(
+        &self,
+        scope: &str,
+        name: impl Into<String>,
+        value: impl Into<Vec<u8>>,
+    ) -> Result<(), CollectionError> {
+        self.store.store_or_update(
+            Collection::Global,
+            global_storage_key(scope, &name.into()),
+            value,
+        )
     }
 
     /// Delete a variable and return its previous value, if any.

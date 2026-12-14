@@ -98,7 +98,10 @@ pub(super) fn request_headers(
                     if let Some(name) = selector.strip_prefix("GLOBAL.") {
                         {
                             if let Some(value) = global_binding
-                                .get_for(global_key.as_deref().unwrap_or(""), &name.to_ascii_lowercase())
+                                .get_for(
+                                    global_key.as_deref().unwrap_or(""),
+                                    &name.to_ascii_lowercase(),
+                                )
                                 .map_err(StateError::from)?
                             {
                                 has_candidate = true;
@@ -431,7 +434,11 @@ pub(super) fn request_headers(
                             Some(request.method()),
                         )?;
                         global_binding
-                            .set_for(global_key.as_deref().unwrap_or(""), name.to_ascii_lowercase(), value)
+                            .set_for(
+                                global_key.as_deref().unwrap_or(""),
+                                name.to_ascii_lowercase(),
+                                value,
+                            )
                             .map_err(StateError::from)?;
                         continue;
                     }
@@ -595,8 +602,12 @@ pub(super) fn request_headers(
                 }
             }
         }
-        if let Some(key) = pending_ip_key { *ip_collection_key = Some(key); }
-        if let Some(key) = pending_global_key { global_key = Some(key); }
+        if let Some(key) = pending_ip_key {
+            *ip_collection_key = Some(key);
+        }
+        if let Some(key) = pending_global_key {
+            global_key = Some(key);
+        }
     }
     Ok((Outcome::Continue, messages))
 }
