@@ -181,7 +181,7 @@ impl Compiled {
     }
 
     /// Compile a parsed target-list source once for repeated requests.
-    /// Currently candidate families are `REQUEST_HEADERS` and `ARGS`.
+    /// Candidate families are `REQUEST_HEADERS`, `REQUEST_COOKIES`, and `ARGS`.
     pub fn new(source: &str) -> Result<Self, SelectionError> {
         let parsed = parse(source).map_err(SelectionError::Parse)?;
         Self::from_parsed(parsed, None)
@@ -209,7 +209,7 @@ impl Compiled {
             .map(|(index, target)| {
                 let position = positions.map_or(index, |positions| positions[index]);
                 let family = target.variable.to_ascii_uppercase();
-                if family != "REQUEST_HEADERS" && family != "ARGS" {
+                if family != "REQUEST_HEADERS" && family != "ARGS" && family != "REQUEST_COOKIES" {
                     return Err(SelectionError::UnsupportedFamily(family));
                 }
                 Ok(Rule {
@@ -227,7 +227,7 @@ impl Compiled {
                 position: positions.map_or(index, |positions| positions[index]),
                 collection: matches!(
                     target.variable.to_ascii_uppercase().as_str(),
-                    "REQUEST_HEADERS" | "ARGS"
+                    "REQUEST_HEADERS" | "ARGS" | "REQUEST_COOKIES"
                 ),
             })
             .collect();
@@ -260,6 +260,17 @@ impl Compiled {
                     .collect::<Vec<_>>(),
             ),
             ("ARGS", argument_candidates(request.argument_view())),
+            (
+                "REQUEST_COOKIES",
+                crate::variables::cookie_candidates(request)
+                    .into_iter()
+                    .map(|(name, value)| Candidate {
+                        name,
+                        value,
+                        position: 0,
+                    })
+                    .collect(),
+            ),
         ] {
             for item in items {
                 let mut included_at = None;
