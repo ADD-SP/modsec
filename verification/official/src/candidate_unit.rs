@@ -347,8 +347,7 @@ fn main() {
 #[cfg(test)]
 mod tests {
     use super::run;
-    use std::path::Path;
-    fn run_test(value: &serde_json::Value) -> serde_json::Value { run_test(value, None) }
+    fn run_test(value: &serde_json::Value) -> serde_json::Value { run(value, None) }
     use serde_json::json;
 
     #[test]
@@ -449,18 +448,10 @@ mod tests {
             "input":{"bytes":[97,120,97]},"capture":1,"invoke":true}));
         let bare_global = run_test(&json!({"mode":"operator","name":"rxGlobal","param":"a",
             "input":{"bytes":[97,120,97]},"capture":1,"invoke":true}));
-        let bare_rx = run_test(&json!({"mode":"operator","name":"rx","param":"a",
-            "input":{"bytes":[97,120,97]},"capture":1,"invoke":true}));
-        let bare_global = run_test(&json!({"mode":"operator","name":"rxGlobal","param":"a",
-            "input":{"bytes":[97,120,97]},"capture":1,"invoke":true}));
         assert_eq!(rx["ret"], true);
         assert_eq!(global["ret"], true);
         assert_eq!(rx["output"], json!([97]));
         assert_eq!(global["output"], json!([97]));
-        assert_eq!(bare_rx["ret"], true);
-        assert_eq!(bare_global["ret"], true);
-        assert_eq!(bare_rx["output"], json!([97]));
-        assert_eq!(bare_global["output"], json!([97]));
         assert_eq!(bare_rx["ret"], true);
         assert_eq!(bare_global["ret"], true);
         assert_eq!(bare_rx["output"], json!([97]));

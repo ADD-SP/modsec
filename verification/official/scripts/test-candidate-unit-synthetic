@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Compile and exercise candidate_unit.rs against an independently supplied
+# production checkout. Synthetic unit tests only; this does not run corpus tests.
+if [[ $# -ne 1 ]]; then
+  echo "usage: $0 ENGINE_WORKSPACE" >&2
+  exit 2
+fi
+engine=$(realpath "$1")
+repo=$(cd "$(dirname "$0")/.." && pwd)
+[[ -f "$engine/Cargo.lock" && -f "$engine/Cargo.toml" ]] || { echo "invalid engine workspace" >&2; exit 2; }
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+mkdir -p "$tmp/src"
+cp "$repo/src/candidate_unit.rs" "$tmp/src/main.rs"
+cat > "$tmp/Cargo.toml" <<EOF2
+[package]
+name = "candidate-unit-runner"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+modsec = { path = "$engine/crates/modsec" }
+serde_json = "=1.0.28"
+modsec-pcre2 = { path = "$engine/crates/modsec-pcre2" }
+EOF2
+cp "$repo/candidate-unit.Cargo.lock" "$tmp/Cargo.lock"
+cargo test --locked --manifest-path "$tmp/Cargo.toml"
+cargo clippy --locked --manifest-path "$tmp/Cargo.toml" --all-targets -- -D warnings
