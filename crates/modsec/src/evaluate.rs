@@ -6,14 +6,18 @@ use crate::{
 };
 
 /// Evaluate phase-one rules in source order; each matching rule runs until deny.
+pub(super) struct PhaseInputs<'a> {
+    pub method: &'a [u8],
+    pub response_status: Option<u16>,
+    pub response_body: Option<&'a [u8]>,
+    pub response_body_access: bool,
+}
+
 pub(super) fn phase(
     phase: u8,
     enabled: bool,
     rules: &[Rule],
-    method: &[u8],
-    response_status: Option<u16>,
-    response_body: Option<&[u8]>,
-    response_body_access: bool,
+    inputs: PhaseInputs<'_>,
     state: &mut TransactionState,
 ) -> Result<(Outcome, Vec<crate::RuleMessage>), StateError> {
     if !enabled {
@@ -29,8 +33,8 @@ pub(super) fn phase(
                 negated,
             } => {
                 let matched = match operator {
-                    MethodOperator::String(op) => op.evaluate(method, parameter.as_bytes()),
-                    MethodOperator::Numeric(op) => op.evaluate(method, parameter.as_bytes()),
+                    MethodOperator::String(op) => op.evaluate(inputs.method, parameter.as_bytes()),
+                    MethodOperator::Numeric(op) => op.evaluate(inputs.method, parameter.as_bytes()),
                 };
                 crate::operators::negate(matched, *negated)
             }
@@ -53,7 +57,7 @@ pub(super) fn phase(
                 parameter,
                 negated,
             } => {
-                let value = response_status.map(|v| v.to_string());
+                let value = inputs.response_status.map(|v| v.to_string());
                 let matched = value.as_deref().is_some_and(|value| match operator {
                     MethodOperator::String(op) => {
                         op.evaluate(value.as_bytes(), parameter.as_bytes())
@@ -69,8 +73,8 @@ pub(super) fn phase(
                 parameter,
                 negated,
             } => {
-                let matched = response_body_access
-                    && response_body.is_some_and(|value| match operator {
+                let matched = inputs.response_body_access
+                    && inputs.response_body.is_some_and(|value| match operator {
                         MethodOperator::String(op) => op.evaluate(value, parameter.as_bytes()),
                         MethodOperator::Numeric(op) => op.evaluate(value, parameter.as_bytes()),
                     });
@@ -168,10 +172,12 @@ mod tests {
                 1,
                 true,
                 &rules,
-                b"POST",
-                None,
-                None,
-                false,
+                PhaseInputs {
+                    method: b"POST",
+                    response_status: None,
+                    response_body: None,
+                    response_body_access: false
+                },
                 &mut TransactionState::default()
             )
             .unwrap()
@@ -186,10 +192,12 @@ mod tests {
                 1,
                 true,
                 &rules,
-                b"GET",
-                None,
-                None,
-                false,
+                PhaseInputs {
+                    method: b"GET",
+                    response_status: None,
+                    response_body: None,
+                    response_body_access: false
+                },
                 &mut TransactionState::default()
             )
             .unwrap()
@@ -201,10 +209,12 @@ mod tests {
                 1,
                 false,
                 &rules,
-                b"POST",
-                None,
-                None,
-                false,
+                PhaseInputs {
+                    method: b"POST",
+                    response_status: None,
+                    response_body: None,
+                    response_body_access: false
+                },
                 &mut TransactionState::default()
             )
             .unwrap()
@@ -253,7 +263,18 @@ mod tests {
         ];
         let mut state = TransactionState::default();
         assert_eq!(
-            phase(1, true, &rules, b"POST", None, None, false, &mut state),
+            phase(
+                1,
+                true,
+                &rules,
+                PhaseInputs {
+                    method: b"POST",
+                    response_status: None,
+                    response_body: None,
+                    response_body_access: false
+                },
+                &mut state
+            ),
             Ok((
                 Outcome::Deny {
                     status: 403,
@@ -282,7 +303,18 @@ mod tests {
             }],
         )];
         assert!(matches!(
-            phase(1, true, &bad, b"POST", None, None, false, &mut state),
+            phase(
+                1,
+                true,
+                &bad,
+                PhaseInputs {
+                    method: b"POST",
+                    response_status: None,
+                    response_body: None,
+                    response_body_access: false
+                },
+                &mut state
+            ),
             Err(StateError::MissingVariable(_))
         ));
         assert_eq!(state.get("x").unwrap(), None);

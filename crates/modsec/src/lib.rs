@@ -398,10 +398,12 @@ impl<'s, 'r> Transaction<'s, 'r> {
             1,
             self.ruleset.enabled,
             &self.ruleset.rules,
-            self.request.method(),
-            self.request.response_status(),
-            self.request.response_body(),
-            self.ruleset.response_body_access,
+            evaluate::PhaseInputs {
+                method: self.request.method(),
+                response_status: self.request.response_status(),
+                response_body: self.request.response_body(),
+                response_body_access: self.ruleset.response_body_access,
+            },
             &mut self.state,
         );
         let (outcome, messages) = match evaluated {
@@ -428,10 +430,12 @@ impl<'s, 'r> Transaction<'s, 'r> {
             2,
             self.ruleset.enabled,
             &self.ruleset.rules,
-            self.request.method(),
-            self.request.response_status(),
-            self.request.response_body(),
-            self.ruleset.response_body_access,
+            evaluate::PhaseInputs {
+                method: self.request.method(),
+                response_status: self.request.response_status(),
+                response_body: self.request.response_body(),
+                response_body_access: self.ruleset.response_body_access,
+            },
             &mut self.state,
         );
         let (outcome, messages) = match evaluated {
@@ -484,10 +488,12 @@ impl<'s, 'r> Transaction<'s, 'r> {
             phase,
             self.ruleset.enabled,
             &self.ruleset.rules,
-            self.request.method(),
-            self.request.response_status(),
-            self.request.response_body(),
-            self.ruleset.response_body_access,
+            evaluate::PhaseInputs {
+                method: self.request.method(),
+                response_status: self.request.response_status(),
+                response_body: self.request.response_body(),
+                response_body_access: self.ruleset.response_body_access,
+            },
             &mut self.state,
         ) {
             Ok((outcome, messages)) => {

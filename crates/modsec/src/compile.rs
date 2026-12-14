@@ -213,9 +213,7 @@ pub(super) fn compile(
                 }
                 let id = id.ok_or_else(|| LoadError::new(line, "missing id"))?;
                 let phase = phase.ok_or_else(|| LoadError::new(line, "missing phase"))?;
-                if !(1..=5).contains(&phase)
-                    || (!deny && !pass && compiled_actions.is_empty())
-                {
+                if !(1..=5).contains(&phase) || (!deny && !pass && compiled_actions.is_empty()) {
                     return Err(LoadError::new(
                         line,
                         "rule requires phase:1 or phase:2 and pass or deny",
