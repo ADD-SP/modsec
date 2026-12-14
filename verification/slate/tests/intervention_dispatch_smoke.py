@@ -55,6 +55,7 @@ with tempfile.TemporaryDirectory(prefix="slate-intervention-") as tmp:
             assert "error" not in row, (name, row)
             assert "error" not in row, (name, row)
         assert all(rows[i].get("load") == "accept" and len(rows[i]["transactions"]) == 1 for i in (0, 1, 4, 5, 6, 7)), (name, rows)
+        assert all(rows[i]["transactions"][0].get("transaction_id") == "slate-tx-0" for i in (0, 1, 4, 5, 6, 7)), (name, rows)
         assert rows[2].get("load") == "reject" and len(rows[2].get("transactions", [])) == 2, (name, rows[2])
         assert [tx.get("transaction_id") for tx in rows[2]["transactions"]] == ["slate-tx-0", "slate-tx-1"], (name, rows[2])
         assert all(isinstance(tx.get("error"), str) for tx in rows[2]["transactions"]), (name, rows[2])
@@ -92,4 +93,4 @@ with tempfile.TemporaryDirectory(prefix="slate-intervention-") as tmp:
                                "commands": {"reference": ["c++", "-std=c++17", "-Wall", "-Wextra", "-Werror", str(ROOT / "reference.cpp"), "-o", "<temporary-reference>", "-I/usr/local/include", "-L/usr/local/lib", "-Wl,-rpath,/usr/local/lib", "-lmodsecurity", "-lfuzzy", "-lpcre2-8", "-lyajl", "-lxml2", "-lmaxminddb"], "candidate_build": ["./build-candidate.sh"], "candidate_env_MODSEC_SOURCE": str(ENGINE)},
                                "reference": observations["reference"], "candidate": observations["candidate"]},
                               indent=2, sort_keys=True) + "\n")
-    print(f"PASS: seven dispatches per adapter, null/object shapes; evidence: {OUT}")
+    print(f"PASS: {len(dispatches)} dispatches per adapter, null/object shapes; evidence: {OUT}")

@@ -204,37 +204,68 @@ fn hex_prefix(bytes: &[u8]) -> String {
 const UNEXECUTED_AFTER_REJECTION: &str = "SLATE_UNEXECUTED_AFTER_REJECTION";
 
 fn normalize(value: &Value) -> Value {
-    fn with_ids(value: &Value, ids: &mut std::collections::BTreeMap<String, String>) -> Value {
+    fn audit_value(
+        value: &Value,
+        ids: &mut std::collections::BTreeMap<String, String>,
+        transaction: bool,
+    ) -> Value {
         match value {
             Value::Object(map) => Value::Object(
                 map.iter()
-                    .filter(|(key, _)| *key != "timestamp" && *key != "time_stamp")
-                    .map(|(key, value)| {
-                        let value = if key == "unique_id" {
-                            if let Some(id) = value.as_str() {
+                    .filter_map(|(key, child)| {
+                        if transaction && matches!(key.as_str(), "timestamp" | "time_stamp") {
+                            return None;
+                        }
+                        let child = if transaction && key == "unique_id" {
+                            if let Some(id) = child.as_str() {
                                 let next = ids.len();
                                 json!(
                                     ids.entry(id.to_owned())
                                         .or_insert_with(|| format!("<transaction-{next}>"))
                                 )
                             } else {
-                                value.clone()
+                                child.clone()
                             }
                         } else {
-                            with_ids(value, ids)
+                            audit_value(child, ids, key == "transaction")
                         };
-                        (key.clone(), value)
+                        Some((key.clone(), child))
                     })
                     .collect(),
             ),
-            Value::Array(items) => Value::Array(items.iter().map(|v| with_ids(v, ids)).collect()),
-            Value::String(text) => serde_json::from_str::<Value>(text)
-                .map(|parsed| Value::String(with_ids(&parsed, ids).to_string()))
-                .unwrap_or_else(|_| value.clone()),
+            Value::Array(items) => {
+                Value::Array(items.iter().map(|v| audit_value(v, ids, false)).collect())
+            }
             _ => value.clone(),
         }
     }
-    with_ids(value, &mut std::collections::BTreeMap::new())
+    fn visit(value: &Value, ids: &mut std::collections::BTreeMap<String, String>) -> Value {
+        match value {
+            Value::Object(map) => Value::Object(
+                map.iter()
+                    .map(|(key, child)| {
+                        let child = if key == "audit" {
+                            if let Some(text) = child.as_str() {
+                                serde_json::from_str::<Value>(text)
+                                    .map(|parsed| {
+                                        Value::String(audit_value(&parsed, ids, false).to_string())
+                                    })
+                                    .unwrap_or_else(|_| child.clone())
+                            } else {
+                                audit_value(child, ids, false)
+                            }
+                        } else {
+                            visit(child, ids)
+                        };
+                        (key.clone(), child)
+                    })
+                    .collect(),
+            ),
+            Value::Array(items) => Value::Array(items.iter().map(|v| visit(v, ids)).collect()),
+            _ => value.clone(),
+        }
+    }
+    visit(value, &mut std::collections::BTreeMap::new())
 }
 
 fn differs(actual: &Value, reference: &Value) -> bool {
@@ -381,7 +412,7 @@ fn semantic_audit(tx: &Value) -> Result<Value, String> {
     // Preserve every observed non-volatile field (including one-sided fields)
     // instead of silently dropping data outside the common projection.
     for (name, value) in transaction.as_object().into_iter().flatten() {
-        if name != "unique_id"
+        if !matches!(name.as_str(), "unique_id" | "timestamp" | "time_stamp")
             && !fields.contains_key(name)
             && !matches!(name.as_str(), "request" | "response")
         {
@@ -1659,21 +1690,23 @@ mod tests {
 
     #[test]
     fn normalization_ignores_timestamp_and_preserves_unique_id_aliasing() {
-        let a = json!({"events":[{"unique_id":"a","timestamp":10},{"unique_id":"a","timestamp":11},{"unique_id":"b","timestamp":12}]});
-        let b = json!({"events":[{"unique_id":"x","timestamp":10},{"unique_id":"x","timestamp":11},{"unique_id":"y","timestamp":12}]});
+        let a = json!({"transactions":[{"audit":"{\"transaction\":{\"unique_id\":\"a\",\"time_stamp\":10,\"request\":{\"timestamp\":\"literal\"}}}"}]});
+        let b = json!({"transactions":[{"audit":"{\"transaction\":{\"unique_id\":\"x\",\"time_stamp\":99,\"request\":{\"timestamp\":\"literal\"}}}"}]});
         assert_eq!(normalize(&a), normalize(&b));
         assert_ne!(
             normalize(&a),
             normalize(
-                &json!({"events":[{"unique_id":"x","timestamp":10},{"unique_id":"y","timestamp":11},{"unique_id":"z","timestamp":12}]})
+                &json!({"transactions":[{"audit":"{\"transaction\":{\"unique_id\":\"x\",\"time_stamp\":99,\"request\":{\"timestamp\":\"changed\"}}}"}]})
             )
         );
         assert_eq!(
             normalize(&a),
             normalize(
-                &json!({"events":[{"unique_id":"x","timestamp":10},{"unique_id":"x","timestamp":99},{"unique_id":"y","timestamp":12}]})
+                &json!({"transactions":[{"audit":"{\"transaction\":{\"unique_id\":\"z\",\"time_stamp\":11,\"request\":{\"timestamp\":\"literal\"}}}"}]})
             )
         );
+        let one_sided = json!({"transactions":[{"audit":"{\"transaction\":{\"unique_id\":\"x\",\"time_stamp\":99,\"request\":{\"timestamp\":\"literal\",\"unique_id\":\"header-id\"}}}"}]});
+        assert_ne!(normalize(&a), normalize(&one_sided));
     }
 
     #[test]
