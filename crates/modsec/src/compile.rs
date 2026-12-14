@@ -37,6 +37,12 @@ pub(super) fn compile(
     // predicate until the terminal member supplies the chain's metadata/actions.
     let mut pending_chain = Vec::new();
     for statement in statements {
+        if !pending_chain.is_empty() && !matches!(&statement, Statement::Rule { .. }) {
+            return Err(LoadError::new(
+                1,
+                "chain was interrupted before its terminal rule",
+            ));
+        }
         match statement {
             Statement::Marker { name, line } => {
                 if name.is_empty() || name.chars().any(char::is_whitespace) {
@@ -126,6 +132,7 @@ pub(super) fn compile(
                     .map_err(|_| LoadError::new(line, "invalid action list"))?;
                 let (mut id, mut status, mut phase, mut deny, mut pass, mut skip, mut skip_after) =
                     (None, None, None, false, false, None, None);
+                let mut chain = false;
                 let (mut log, mut message, mut logdata) = (true, None, None);
                 let mut compiled_actions = Vec::new();
                 for entry in parsed {
@@ -172,6 +179,8 @@ pub(super) fn compile(
                             return Err(LoadError::new(line, "invalid skipAfter marker"));
                         }
                         skip_after = Some(marker.to_owned());
+                    } else if action == "chain" {
+                        chain = true;
                     } else if action == "log" {
                         log = true;
                     } else if action == "nolog" {
@@ -195,6 +204,10 @@ pub(super) fn compile(
                             format!("unsupported action `{action}`"),
                         ));
                     }
+                }
+                if chain {
+                    pending_chain.push(condition);
+                    continue;
                 }
                 let id = id.ok_or_else(|| LoadError::new(line, "missing id"))?;
                 let phase = phase.ok_or_else(|| LoadError::new(line, "missing phase"))?;

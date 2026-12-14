@@ -44,3 +44,37 @@ fn interrupted_or_unterminated_chains_are_rejected() {
         assert!(Engine.load(source).is_err());
     }
 }
+
+#[test]
+fn terminal_chain_actions_keep_ordered_setvar_and_skip_behavior() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@streq POST\"\n",
+            "SecRule TX:READY \"@streq yes\" \"id:7003,phase:1,pass,setvar:TX.done=1,skip:1\"\n",
+            "SecRule REQUEST_METHOD \"@streq POST\" \"id:7004,phase:1,deny,status:452\"\n",
+            "SecRule REQUEST_METHOD \"@streq POST\" \"id:7005,phase:1,deny,status:453\"\n"
+        ))
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("POST"));
+    tx.tx_set("READY", b"yes").unwrap();
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 453,
+            rule_id: 7005
+        }
+    );
+    assert_eq!(tx.tx_get("done").unwrap(), Some(b"1".as_slice()));
+}
+
+#[test]
+fn chain_continuation_cannot_cross_a_directive() {
+    let source = concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_METHOD \"@streq POST\"\n",
+        "SecAction \"id:7006,phase:1,pass\"\n",
+        "SecRule TX:READY \"@streq yes\" \"id:7007,phase:1,deny\"\n"
+    );
+    assert!(Engine.load(source).is_err());
+}
