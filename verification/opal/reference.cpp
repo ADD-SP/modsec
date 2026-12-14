@@ -32,6 +32,26 @@ static std::string str(yajl_val v, const char *fallback) {
 }
 static long number(yajl_val v, long d) { if(!v) return d; if(!YAJL_IS_NUMBER(v)) throw std::runtime_error("expected nonnegative integer"); long n=YAJL_GET_INTEGER(v); if(n<0) throw std::runtime_error("negative integer"); return n; }
 static std::string quote(const std::string &s) {
+    // JSON strings must be UTF-8. Preserve arbitrary engine bytes as a
+    // disjoint tagged value rather than emitting malformed JSON or lossy text.
+    bool valid = true;
+    for (size_t i = 0; i < s.size();) {
+        unsigned char c = static_cast<unsigned char>(s[i]);
+        if (c < 0x80) { ++i; continue; }
+        size_t n = c >= 0xc2 && c <= 0xdf ? 2 : c >= 0xe0 && c <= 0xef ? 3 : c >= 0xf0 && c <= 0xf4 ? 4 : 0;
+        if (!n || i + n > s.size()) { valid = false; break; }
+        for (size_t j=1;j<n;j++) if ((static_cast<unsigned char>(s[i+j]) & 0xc0) != 0x80) valid=false;
+        if (!valid) break;
+        unsigned char b=static_cast<unsigned char>(s[i+1]);
+        if ((c==0xe0 && b<0xa0)||(c==0xed && b>=0xa0)||(c==0xf0 && b<0x90)||(c==0xf4 && b>=0x90)) { valid=false; break; }
+        i+=n;
+    }
+    if (!valid) {
+        const char *hex="0123456789abcdef";
+        std::ostringstream encoded; encoded << "{\"byte_hex\":\"";
+        for (unsigned char c : s) encoded << hex[c>>4] << hex[c&15];
+        encoded << "\"}"; return encoded.str();
+    }
     std::ostringstream o; o << '"';
     for(unsigned char c:s) {
         if(c=='"') o << "\\\"";
@@ -41,6 +61,16 @@ static std::string quote(const std::string &s) {
         else if(c=='\t') o << "\\t";
         else if(c<32) { const char *h="0123456789abcdef"; o<<"\\u00"<<h[c>>4]<<h[c&15]; }
         else o << static_cast<char>(c);
+    }
+    o << '"'; return o.str();
+}
+static std::string quote_key(const std::string &s) {
+    const char *hex="0123456789abcdef"; std::ostringstream o; o << '"';
+    for (unsigned char c : s) {
+        if (c >= 0x80) o << "\\u00" << hex[c>>4] << hex[c&15];
+        else if(c=='"') o<<"\\\""; else if(c=='\\') o<<"\\\\";
+        else if(c=='\n') o<<"\\n"; else if(c=='\r') o<<"\\r"; else if(c=='\t') o<<"\\t";
+        else if(c<32) o<<"\\u00"<<hex[c>>4]<<hex[c&15]; else o<<static_cast<char>(c);
     }
     o << '"'; return o.str();
 }
@@ -69,7 +99,7 @@ static std::string run(yajl_val root) {
         modsecurity::Transaction t(ms,rs,&obs);
         auto field=[&](const char*k,const char*d){return str(get(tx,k),d);};
         long cp=number(get(tx,"client_port"),12345), sp=number(get(tx,"server_port"),80);
-        auto sample=[&](){ std::ostringstream s; s << '{'; bool first=true; for(const auto &p:probes) { if(!first)s<<','; first=false; s<<quote(p)<<": ["; std::vector<const modsecurity::VariableValue*> values; t.m_collections.m_tx_collection->resolveSingleMatch(p.substr(3), &values); for(size_t k=0;k<values.size();k++){if(k)s<<',';s<<quote(values[k]->getValue());} s<<']'; } s << '}'; return s.str(); };
+        auto sample=[&](){ std::ostringstream s; s << '{'; bool first=true; for(const auto &p:probes) { if(!first)s<<','; first=false; s<<quote_key(p)<<": ["; std::vector<const modsecurity::VariableValue*> values; t.m_collections.m_tx_collection->resolveSingleMatch(p.substr(3), &values); for(size_t k=0;k<values.size();k++){if(k)s<<',';s<<quote(values[k]->getValue());} s<<']'; } s << '}'; return s.str(); };
         std::vector<std::string> observations;
         std::vector<int> probe_phase_ids;
         auto record_probe=[&](int phase){ observations.push_back(sample()); probe_phase_ids.push_back(phase); };
@@ -120,7 +150,13 @@ static std::string run(yajl_val root) {
     }
     out<<"]}"; delete rs; delete ms; return out.str();
 }
-int main() {
+int main(int argc, char **argv) {
+    if (argc == 2 && std::strcmp(argv[1], "--quote-self-test") == 0) {
+        if (quote(std::string("ok\xc3\xa9", 4)) != "\"ok\xc3\xa9\"") return 2;
+        if (quote(std::string("\xff\0", 2)) != "{\"byte_hex\":\"ff00\"}") return 3;
+        if (quote_key(std::string("k\xff", 2)) != "\"k\\u00ff\"") return 4;
+        return 0;
+    }
     std::string line;
     while(std::getline(std::cin,line)) {
         yajl_val root=yajl_tree_parse(line.c_str(),nullptr,0);
