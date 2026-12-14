@@ -138,11 +138,18 @@ fn semantic_log_message(value: Option<&Value>) -> Value {
 // common transaction/request/response semantics, retaining all other data in
 // raw evidence rather than equating opaque serialized strings.
 fn semantic_audit(tx: &Value) -> Value {
-    let Some(Value::String(raw)) = tx.get("audit") else {
+    let Some(raw) = tx.get("audit") else {
         return Value::Null;
     };
-    let Ok(value) = serde_json::from_str::<Value>(raw) else {
-        return Value::Null;
+    let parsed;
+    let value = if let Some(text) = raw.as_str() {
+        let Ok(v) = serde_json::from_str::<Value>(text) else {
+            return Value::Null;
+        };
+        parsed = v;
+        &parsed
+    } else {
+        raw
     };
     let Some(transaction) = value.get("transaction") else {
         return Value::Null;
@@ -946,6 +953,20 @@ mod tests {
         );
         let changed = json!({"load":"accept","reason":"","transactions":[{"logs":[{"rule_id":7,"message":"ModSecurity: Warning [id \"7\"] [msg \"denied\"] [unique_id \"tx-b\"]"}]}]});
         assert_ne!(comparable_view(&reference), comparable_view(&changed));
+    }
+
+    #[test]
+    fn audit_schema_projection_compares_equivalent_candidate_and_reference_records() {
+        let candidate = json!({"audit":{"transaction":{
+            "client_ip":"127.0.0.1", "client_port":12345, "host_ip":"127.0.0.1",
+            "host_port":80, "is_interrupted":false,
+            "request":{"method":"GET","http_version":"1.1","uri":"/"},
+            "response":{"http_code":200}
+        }}});
+        let reference = json!({"audit":"{\"transaction\":{\"client_ip\":\"127.0.0.1\",\"client_port\":12345,\"host_ip\":\"127.0.0.1\",\"host_port\":80,\"is_interrupted\":false,\"request\":{\"method\":\"GET\",\"http_version\":\"1.1\",\"uri\":\"/\"},\"response\":{\"http_code\":200}}}"});
+        assert_eq!(semantic_audit(&candidate), semantic_audit(&reference));
+        let changed = json!({"audit":{"transaction":{"client_ip":"192.0.2.1"}}});
+        assert_ne!(semantic_audit(&candidate), semantic_audit(&changed));
     }
 
     #[test]
