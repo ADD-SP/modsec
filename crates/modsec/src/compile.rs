@@ -509,6 +509,15 @@ pub(super) fn compile(
                         && inherited.as_ref().is_some_and(|d| {
                             d.disruptive == crate::defaults::DisruptiveAction::Pass
                         }));
+                // ModSecurity permits disruptive actions only on the first
+                // rule in a chain; later members may contribute non-disruptive
+                // actions, but cannot change the chain's intervention.
+                if parent.is_some() && (deny || pass || block) {
+                    return Err(LoadError::new(
+                        line,
+                        "disruptive action is not allowed on a chain continuation",
+                    ));
+                }
                 if phase != 1
                     || (!effective_deny
                         && !effective_pass
