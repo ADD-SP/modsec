@@ -13,14 +13,7 @@ pub(crate) fn parse<'a>(
     body: &'a [u8],
     content_type: &[u8],
 ) -> Result<Vec<OwnedArgument<'a>>, MultipartError> {
-    let boundary = content_type
-        .split(|b| *b == b';')
-        .skip(1)
-        .find_map(|part| {
-            let part = trim(part);
-            let (key, value) = part.split_once_byte(b'=')?;
-            key.eq_ignore_ascii_case(b"boundary").then(|| trim(value))
-        })
+    let boundary = parameter(content_type, b"boundary")
         .ok_or(MultipartError::MissingBoundary)?;
     let boundary = match boundary.strip_prefix(b"\"") {
         Some(quoted) => quoted
@@ -95,6 +88,24 @@ pub(crate) fn parse<'a>(
     }
 }
 
+// Parse parameters without treating semicolons inside quoted values as delimiters.
+fn parameter<'a>(header: &'a [u8], wanted: &[u8]) -> Option<&'a [u8]> {
+    let mut quoted = false;
+    let mut start = 0;
+    for end in 0..=header.len() {
+        let byte = header.get(end).copied();
+        if byte == Some(b'"') { quoted = !quoted; }
+        if (byte == Some(b';') && !quoted) || byte.is_none() {
+            let part = trim(&header[start..end]);
+            if let Some((key, value)) = part.split_once_byte(b'=') {
+                if key.trim_ascii().eq_ignore_ascii_case(wanted) { return Some(trim(value)); }
+            }
+            start = end + 1;
+        }
+    }
+    None
+}
+
 fn disposition_name(headers: &[u8]) -> Option<&[u8]> {
     for line in headers.split(|b| *b == b'\n') {
         let line = line.strip_suffix(b"\r").unwrap_or(line);
@@ -161,5 +172,11 @@ mod tests {
             parse(b"ordinary", b"multipart/form-data; boundary=x"),
             Err(MultipartError::MalformedPart)
         );
+    }
+    #[test]
+    fn accepts_quoted_boundary_containing_semicolon() {
+        let body = b"--a;b\r\nContent-Disposition: form-data; name=\"color\"\r\n\r\nblue\r\n--a;b--\r\n";
+        let fields = parse(body, b"multipart/form-data; boundary=\"a;b\"").unwrap();
+        assert_eq!(fields[0].value.as_bytes(), b"blue");
     }
 }

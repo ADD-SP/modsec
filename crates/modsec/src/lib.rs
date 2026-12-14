@@ -403,21 +403,6 @@ impl RuleSet {
                                 .unwrap_or_default()
                                 .trim_ascii()
                         })
-                        .filter(|v| v.eq_ignore_ascii_case(b"application/json"))
-                        .map(|_| "JSON".to_owned())
-                })
-                .or_else(|| {
-                    request
-                        .headers()
-                        .iter()
-                        .find(|h| h.name.eq_ignore_ascii_case(b"Content-Type"))
-                        .map(|h| {
-                            h.value
-                                .split(|b| *b == b';')
-                                .next()
-                                .unwrap_or_default()
-                                .trim_ascii()
-                        })
                         .filter(|v| v.eq_ignore_ascii_case(b"multipart/form-data"))
                         .map(|_| "MULTIPART".to_owned())
                 })
