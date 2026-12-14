@@ -64,8 +64,13 @@ def main():
     binary = CRATE.parents[2] / "target/debug/modsec-reference-regression-replay"
     # Keep one public-Engine process for the entire inventory. Each framed line
     # still creates an independent transaction in the adapter.
-    runner = subprocess.Popen([str(binary)], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
-                              stderr=subprocess.PIPE, text=True, bufsize=1)
+    runner_error = None
+    try:
+        runner = subprocess.Popen([str(binary)], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                                  stderr=subprocess.PIPE, text=True, bufsize=1)
+    except (OSError, ValueError) as error:
+        runner = None
+        runner_error = f"bridge_start_error:{error}"
     totals = {"cases": 0, "replayed": 0, "unsupported": 0, "errors": 0}
     bridge_failed = False
     for path in sorted(root.rglob("*.json")):
@@ -107,7 +112,9 @@ def main():
             else:
                 line = ""
                 bridge_error = None
-                if bridge_failed:
+                if runner_error:
+                    bridge_error = runner_error
+                elif bridge_failed:
                     bridge_error = "bridge_unavailable_after_prior_io_failure"
                 else:
                     try:
@@ -141,19 +148,25 @@ def main():
                     totals["replayed"] += 1
             totals["cases"] += 1
             print(json.dumps(item, sort_keys=True, ensure_ascii=False))
-    try:
-        runner.stdin.close()
-    except OSError:
-        bridge_failed = True
-    runner.wait()
-    extra = runner.stdout.readline()
-    if extra:
-        print(json.dumps({"disposition": "adapter_cardinality_error", "unexpected_stdout": extra.rstrip("\n")}))
-        totals["errors"] += 1
-    if runner.returncode:
-        print(json.dumps({"disposition": "adapter_process_error",
-                          "stderr": runner.stderr.read()}))
-        totals["errors"] += 1
+    if runner is not None:
+        try:
+            runner.stdin.close()
+        except (OSError, ValueError) as error:
+            print(json.dumps({"disposition": "adapter_close_error", "reason": str(error)}))
+            totals["errors"] += 1
+        try:
+            returncode = runner.wait()
+            extra = runner.stdout.readline()
+            if extra:
+                print(json.dumps({"disposition": "adapter_cardinality_error", "unexpected_stdout": extra.rstrip("\n")}))
+                totals["errors"] += 1
+            if returncode:
+                print(json.dumps({"disposition": "adapter_process_error", "returncode": returncode,
+                                  "stderr": runner.stderr.read()}))
+                totals["errors"] += 1
+        except (OSError, ValueError) as error:
+            print(json.dumps({"disposition": "adapter_wait_error", "reason": str(error)}))
+            totals["errors"] += 1
     print(json.dumps({"summary": totals}, sort_keys=True))
     return 0
 
