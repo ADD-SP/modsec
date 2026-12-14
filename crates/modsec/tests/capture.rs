@@ -103,15 +103,34 @@ fn mixed_collection_targets_preserve_capture_source_order() {
 #[test]
 fn args_before_headers_preserves_capture_source_order() {
     use modsec::Argument;
-    let arguments = [Argument { name: b"x", value: b"arg" }];
-    let headers = [Header { name: b"X-Header", value: b"header" }];
-    let rules = Engine.load(concat!(
-        "SecRuleEngine On\n",
-        r#"SecRule ARGS|REQUEST_HEADERS "@rx ^(arg|header)$" "id:15,phase:1,pass,capture""#, "\n",
-        r#"SecRule TX:0 "@streq arg" "id:16,phase:1,deny,status:413""#, "\n",
-    )).unwrap();
+    let arguments = [Argument {
+        name: b"x",
+        value: b"arg",
+    }];
+    let headers = [Header {
+        name: b"X-Header",
+        value: b"header",
+    }];
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            r#"SecRule ARGS|REQUEST_HEADERS "@rx ^(arg|header)$" "id:15,phase:1,pass,capture""#,
+            "\n",
+            r#"SecRule TX:0 "@streq arg" "id:16,phase:1,deny,status:413""#,
+            "\n",
+        ))
+        .unwrap();
     let request = Request::with_uri(b"GET", b"/?x=arg")
         .with_arguments(&arguments)
         .with_headers(&headers);
-    assert_eq!(rules.transaction(request).process_request_headers().unwrap(), Outcome::Deny { status: 413, rule_id: 16 });
+    assert_eq!(
+        rules
+            .transaction(request)
+            .process_request_headers()
+            .unwrap(),
+        Outcome::Deny {
+            status: 413,
+            rule_id: 16
+        }
+    );
 }
