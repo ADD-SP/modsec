@@ -650,6 +650,51 @@ fn failed_phase_execution_stays_failed_on_retry() {
 }
 
 #[test]
+fn validation_operators_execute_and_preserve_typed_parameter_errors() {
+    let rules = Engine.load("SecRuleEngine On\nSecRule REQUEST_METHOD \"@validateByteRange 65-90\" \"id:998,phase:1,deny,status:406\"\n").unwrap();
+    assert_eq!(
+        rules
+            .transaction(Request::new("POST"))
+            .process_request_headers()
+            .unwrap(),
+        Outcome::Continue
+    );
+    assert_eq!(
+        rules
+            .transaction(Request::new("PoST"))
+            .process_request_headers()
+            .unwrap(),
+        Outcome::Deny {
+            status: 406,
+            rule_id: 998
+        }
+    );
+    let err = Engine.load("SecRuleEngine On\nSecRule REQUEST_METHOD \"@validateByteRange 256\" \"id:999,phase:1,deny\"\n").unwrap_err();
+    assert!(
+        std::error::Error::source(&err)
+            .unwrap()
+            .downcast_ref::<modsec::validation::ByteRangeError>()
+            .is_some()
+    );
+    let url = Engine.load("SecRuleEngine On\nSecRule REQUEST_METHOD \"@validateUrlEncoding\" \"id:1000,phase:1,deny\"\n").unwrap();
+    assert_eq!(
+        url.transaction(Request::new("%2f"))
+            .process_request_headers()
+            .unwrap(),
+        Outcome::Continue
+    );
+    assert_eq!(
+        url.transaction(Request::new("%G0"))
+            .process_request_headers()
+            .unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 1000
+        }
+    );
+}
+
+#[test]
 fn static_regex_positive_negative_and_invalid() {
     let rules = Engine
         .load(concat!(

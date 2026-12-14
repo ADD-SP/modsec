@@ -1,0 +1,121 @@
+//! Optional checks against the pinned OWASP CRS checkout in §A.
+
+use modsec::defaults;
+
+/// Verify each original SecDefaultAction directive in the pinned setup file.
+///
+/// Run with `cargo test -p modsec --test default_action_crs -- --ignored`.
+#[test]
+#[ignore = "requires the pinned §A CRS checkout"]
+fn lowers_unmodified_crs_default_action_lines() {
+    let setup = std::fs::read_to_string("/opt/owasp-crs-4.31.0/crs-setup.conf.example")
+        .expect("pinned CRS setup file");
+    let mut found = 0;
+    for line in setup
+        .lines()
+        .filter(|line| line.starts_with("SecDefaultAction "))
+    {
+        let body = line.strip_prefix("SecDefaultAction ").unwrap();
+        let lowered = defaults::lower(body)
+            .unwrap_or_else(|error| panic!("failed to lower unchanged CRS line `{line}`: {error}"));
+        assert_eq!(lowered.phase as u8, (found + 1) as u8);
+        assert_eq!(lowered.disruptive, defaults::DisruptiveAction::Pass);
+        assert!(lowered.log);
+        assert!(lowered.audit_log);
+        assert!(lowered.transformations.is_empty());
+        found += 1;
+    }
+    assert_eq!(found, 5, "expected all five CRS defaults");
+}
+
+/// Phase 2 rules are not executed by the current engine, but their real CRS
+/// default is semantically lowered and rule-level disruptive overrides apply.
+#[test]
+fn phase_two_crs_default_inheritance_is_component_semantics() {
+    let default = defaults::lower(r#""phase:2,log,auditlog,pass""#).unwrap();
+    assert_eq!(default.phase, defaults::Phase::RequestBody);
+    let inherited = defaults::inherit(&default, "id:1").unwrap();
+    assert_eq!(inherited.disruptive, defaults::DisruptiveAction::Pass);
+    assert!(inherited.log && inherited.audit_log);
+
+    let explicit = defaults::inherit(&default, "id:2,deny,nolog").unwrap();
+    assert_eq!(explicit.disruptive, defaults::DisruptiveAction::Deny);
+    assert!(!explicit.log);
+    assert!(explicit.audit_log);
+}
+
+#[test]
+fn engine_compiles_phase_one_default_and_rule_overrides() {
+    use modsec::{Engine, Outcome, Request};
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecDefaultAction \"phase:1,deny,status:401,log\"\n",
+            "SecRule REQUEST_METHOD \"@streq POST\" \"id:7001\"\n",
+            "SecRule REQUEST_METHOD \"@streq PUT\" \"id:7002,pass\"\n",
+            "SecRule REQUEST_METHOD \"@streq PATCH\" \"id:7003,deny,status:418,nolog\"\n",
+        ))
+        .unwrap();
+    let mut post = rules.transaction(Request::new("POST"));
+    assert_eq!(
+        post.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 401,
+            rule_id: 7001
+        }
+    );
+    let mut put = rules.transaction(Request::new("PUT"));
+    assert_eq!(put.process_request_headers().unwrap(), Outcome::Continue);
+    let mut patch = rules.transaction(Request::new("PATCH"));
+    assert_eq!(
+        patch.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 418,
+            rule_id: 7003
+        }
+    );
+}
+
+#[test]
+fn default_logging_is_inherited_and_explicit_rule_action_overrides_it() {
+    use modsec::{Engine, Request};
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecDefaultAction \"phase:1,pass,nolog\"\n",
+            "SecRule REQUEST_METHOD \"@streq GET\" \"id:7011,msg:'hidden'\"\n",
+            "SecRule REQUEST_METHOD \"@streq POST\" \"id:7012,log,msg:'visible'\"\n",
+        ))
+        .unwrap();
+    let mut get = rules.transaction(Request::new("GET"));
+    get.process_request_headers().unwrap();
+    assert!(get.messages().is_empty());
+    let mut post = rules.transaction(Request::new("POST"));
+    post.process_request_headers().unwrap();
+    assert_eq!(post.messages().len(), 1);
+    assert_eq!(post.messages()[0].message.as_deref(), Some("visible"));
+}
+
+#[test]
+fn executable_compiler_rejects_block_default_without_silent_loss() {
+    use modsec::Engine;
+    for rule_actions in ["id:7021", "id:7022,msg:'present'"] {
+        let config = format!(
+            "SecRuleEngine On\nSecDefaultAction \"phase:1,block\"\nSecRule REQUEST_METHOD \"@streq POST\" \"{rule_actions}\"\n"
+        );
+        let error = Engine.load(&config).unwrap_err();
+        assert!(error.to_string().contains("block"));
+    }
+}
+
+#[test]
+fn executable_compiler_rejects_unimplemented_audit_log_defaults() {
+    use modsec::Engine;
+    for audit_action in ["auditlog", "noauditlog"] {
+        let config = format!(
+            "SecRuleEngine On\nSecDefaultAction \"phase:1,pass,{audit_action}\"\nSecRule REQUEST_METHOD \"@streq POST\" \"id:7031\"\n"
+        );
+        let error = Engine.load(&config).unwrap_err();
+        assert!(error.to_string().contains("auditlog/noauditlog"));
+    }
+}
