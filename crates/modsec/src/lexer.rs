@@ -13,6 +13,9 @@ pub enum Token {
     /// A `SecRule` directive keyword.
     #[token("SecRule")]
     SecRule,
+    /// The `Include` directive keyword.
+    #[token("Include")]
+    Include,
     /// A quoted string, including its surrounding quote characters.
     #[regex(r#""([^"\\]|\\.)*""#)]
     Quoted,

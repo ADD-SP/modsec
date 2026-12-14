@@ -80,8 +80,19 @@ fn expand(
     stack.push(canonical.clone());
     for (index, line) in text.lines().enumerate() {
         let trimmed = line.trim();
-        if let Some(value) = trimmed.strip_prefix("Include ") {
-            let include = value.trim();
+        if trimmed.starts_with("Include") {
+            let tokens = super::lexer::lex(line).ok();
+            let include = tokens.as_ref().and_then(|tokens| {
+                let borrowed: Vec<_> = tokens.iter().collect();
+                super::sec_lang::include_line(&borrowed).ok()
+            });
+            let Some(include) = include else {
+                stack.pop();
+                return Err(SourceError::RuleAt {
+                    path: canonical.clone(),
+                    source: super::LoadError::new(index + 1, "invalid Include directive syntax"),
+                });
+            };
             if include.is_empty() || include.contains('*') || include.contains('?') {
                 stack.pop();
                 return Err(SourceError::RuleAt {
@@ -200,11 +211,7 @@ mod tests {
         let dir = directory();
         fs::create_dir_all(dir.join("nested")).unwrap();
         fs::write(dir.join("main.conf"), "Include nested/child.conf\n").unwrap();
-        fs::write(
-            dir.join("nested/child.conf"),
-            "# comment\nInclude *.conf\n",
-        )
-        .unwrap();
+        fs::write(dir.join("nested/child.conf"), "# comment\nInclude *.conf\n").unwrap();
 
         assert!(matches!(
             load(&dir.join("main.conf")),

@@ -18,6 +18,7 @@ peg::parser! {
         rule quoted() -> &'src str = [l if l.token == lexer::Token::Quoted] { l.text }
         rule eol() = is(lexer::Token::Newline)*
         pub rule engine() = is(lexer::Token::SecRuleEngine) is(lexer::Token::Word) eol()
+        pub rule include_line() -> &'src str = is(lexer::Token::Include) p:word() eol() { p }
         pub rule rule_line() -> (&'src str, &'src str, &'src str) =
             is(lexer::Token::SecRule) v:word() op:quoted() actions:quoted() eol() { (v, op, actions) }
     }
@@ -189,7 +190,11 @@ impl Engine {
     /// Include paths are resolved relative to the file containing the directive.
     pub fn load_file(&self, path: impl AsRef<std::path::Path>) -> Result<RuleSet, SourceError> {
         let lines = sources::load(path.as_ref())?;
-        let source = lines.iter().map(|line| line.text.as_str()).collect::<Vec<_>>().join("\n");
+        let source = lines
+            .iter()
+            .map(|line| line.text.as_str())
+            .collect::<Vec<_>>()
+            .join("\n");
         self.load(&source).map_err(|error| {
             let source_line = lines.get(error.line.saturating_sub(1));
             match source_line {
