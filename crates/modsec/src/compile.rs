@@ -406,6 +406,12 @@ pub(super) fn compile(
                     }
                 }
                 let continuation = rules.last().is_some_and(|previous| previous.chain);
+                if continuation && (deny || pass) && message.is_none() {
+                    return Err(LoadError::new(
+                        line,
+                        "chain continuation cannot define a disruptive action",
+                    ));
+                }
                 let id = match id {
                     Some(id) => id,
                     None if continuation => 0,
@@ -616,6 +622,10 @@ pub(super) fn compile(
                     }
                     starter.actions.extend(actions);
                     starter.chain = chain;
+                    if starter.message.is_none() {
+                        starter.message = message;
+                    }
+                    starter.log |= log;
                 } else {
                     rules.push(Rule {
                         condition,
