@@ -68,7 +68,9 @@ fn request_body_limit_reject_is_a_host_visible_403_in_intervening_mode() {
     let decision = tx.request_body_decision().unwrap();
     assert!(decision.inbound_data_error());
     assert!(decision.rejected());
+}
 
+#[test]
 fn keyed_response_headers_match_only_in_response_phase_and_are_transaction_local() {
     let rules = Engine
         .load(concat!(
