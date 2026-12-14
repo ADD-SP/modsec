@@ -317,14 +317,14 @@ fn generation(seed: u64, mode: &str, i: u64) -> (String, String, String) {
             // Each mutation changes a token, delimiter, arity, or line boundary;
             // it is not identifier-only entropy. Keep the paired transaction
             // regardless of whether the changed rule is accepted.
-            let mut parent_rng = Rng(seed ^ (i / 12).wrapping_mul(0xd6e8feb86659fd93));
-            let parent_index = (i / 12).wrapping_add(parent_rng.next() % 4096);
+            let mut parent_rng = Rng(seed ^ (i / 17).wrapping_mul(0xd6e8feb86659fd93));
+            let parent_index = (i / 17).wrapping_add(parent_rng.next() % 4096);
             // Start from the recursive SecRule tree renderer for every mutation
             // family. Its depth, chain/sequence shape, and rule operands vary
             // with the independently seeded parent index; this avoids labeling
             // arbitrary possibly malformed templates as mutation parents.
             let parent = recursive_parent(parent_index, id);
-            if i.is_multiple_of(16) {
+            if i.is_multiple_of(17) {
                 parent
             } else {
                 mutate_parent(&parent, (i - 1) % 16)
@@ -631,6 +631,8 @@ mod tests {
         assert!(phase.contains("phase:9"));
         assert!(operator.contains("SecRule"));
         assert!(phase.contains("id:"));
+        let last = generation(17, "mutation", 16).0;
+        assert!(last.contains("\\\n") || last.contains("SecRule"));
     }
     #[test]
     fn independent_parameters_change_case_content() {
