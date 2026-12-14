@@ -58,4 +58,11 @@ g++ -std=c++17 verification/crs_offline/native_runner.cpp -o /tmp/native_runner 
 
 This is a test-only reference profile, not the FTW harness's DetectionOnly server configuration. Runner currently demonstrates profile load and one benign synthetic GET; incomplete request modeling can cause CRS matches, so output is an observation and not a clean-request compatibility result. The profile itself loads in the supplied environment (27 rules files; load return 854). No claim of complete CRS test execution is made.
 
-The runner also registers the documented public `ModSecurity::setServerLogCb` text callback and prints actual emitted log messages, separately from `m_rulesMessages`. This is ordinary host logging, not engine instrumentation. The synthetic request uses method `GET`, version `1.1`, and a Host header; check output rather than assuming it is non-logging. A completed discriminating log/non-log rule test is still pending.
+The runner also registers the documented public `ModSecurity::setServerLogCb` text callback and prints actual emitted diagnostic messages, separately from `m_rulesMessages`. This is ordinary host logging, not engine instrumentation. The synthetic request uses method `GET`, version `1.1`, and a Host header; check output rather than assuming it is non-logging.
+
+`test_native_runner.py` compiles the adapter against the installed unmodified
+v3.0.17 public API and tests synthetic POST-match/GET-nonmatch outcomes,
+exact rule IDs, `nolog`, and malformed-rule load failure. Positive rule log
+actions appear in `Transaction::m_rulesMessages`; the server diagnostic
+callback is not an audit-log callback and is not expected to receive them.
+These are adapter known-answer tests, not CRS compatibility evidence.

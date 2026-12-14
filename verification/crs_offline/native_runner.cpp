@@ -10,8 +10,8 @@ static void logCallback(void *, const void *message) {
     if (message != nullptr) std::cout << "log\t" << static_cast<const char *>(message) << "\n";
 }
 int main(int argc, char **argv) {
-    if (argc != 2) {
-        std::cerr << "usage: native_runner RULES_OR_SETUP_FILE\n";
+    if (argc < 2 || argc > 3) {
+        std::cerr << "usage: native_runner RULES_OR_SETUP_FILE [METHOD]\n";
         return 2;
     }
     modsecurity::ModSecurity engine;
@@ -23,7 +23,8 @@ int main(int argc, char **argv) {
     if (loaded < 0) { std::cerr << "profile_load_failed\t" << rules.m_parserError.str() << "\n"; return 1; }
     modsecurity::Transaction tx(&engine, &rules, nullptr);
     int rc = tx.processConnection("127.0.0.1", 12345, "127.0.0.1", 80);
-    if (rc >= 0) rc = tx.processURI("/offline-benign", "GET", "1.1");
+    const char *method = argc == 3 ? argv[2] : "GET";
+    if (rc >= 0) rc = tx.processURI("/offline-benign", method, "1.1");
     if (rc >= 0) rc = tx.addRequestHeader("Host", "localhost");
     if (rc >= 0) rc = tx.processRequestHeaders();
     modsecurity::ModSecurityIntervention intervention{};

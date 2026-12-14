@@ -48,4 +48,6 @@ python3 verification/crs_offline/inventory.py /opt/owasp-crs-4.31.0/tests/regres
 
 `profile.py` 按官方数字顺序生成明确配置：先包含 CRS 官方 setup 示例，再包含全部 27 个 request/response 规则文件。缺少文件时失败，不修改 CRS 内容。运行示例见英文版 README。该配置是仅供测试的参考配置，并非 FTW 的 DetectionOnly 服务器配置。当前 runner 仅演示加载配置并执行一个合成 GET；请求建模不完整可能触发 CRS 规则，因此输出只是观测，不代表干净请求兼容。当前环境加载成功（27 个规则文件；返回值 854）。不声称已完整运行 CRS 测试。
 
-runner 另通过公开的 `ModSecurity::setServerLogCb` 文本回调输出实际日志，与 `m_rulesMessages` 分开；这是正常宿主日志回调，不是引擎插桩。合成请求使用 `GET`、版本 `1.1` 和 Host 头。应检查实际输出，不能预设不产生日志。区分日志/非日志规则的完整测试仍待完成。
+runner 另通过公开的 `ModSecurity::setServerLogCb` 文本回调输出实际诊断消息，与 `m_rulesMessages` 分开；这是正常宿主日志回调，不是引擎插桩。合成请求使用 `GET`、版本 `1.1` 和 Host 头。应检查实际输出，不能预设不产生日志。
+
+`test_native_runner.py` 将适配器编译并链接到已安装、未经修改的 v3.0.17 公开 API，测试合成 POST 匹配/GET 不匹配、精确规则 ID、`nolog` 以及无效规则加载失败。正向规则日志动作通过 `Transaction::m_rulesMessages` 暴露；服务器诊断回调并非审计日志回调，不应期待其收到规则审计事件。这些是适配器已知答案测试，不构成 CRS 兼容性证据。
