@@ -45,9 +45,10 @@ Run only with local synthetic inputs; it sends no network traffic. It is
 test-only and does not alter or instrument the reference installation.
 
 Current full replay (pinned v3.0.17 fixture tree): 4,336 rows were executed.
-4,322 comparisons pass; 13 transformation comparisons fail against fixture
-expectations (12 transformations and one operator). These are not unresolved decoder cases: each `sscanf`
-conversion
+4,322 comparisons pass; 14 rows disagree with fixture expectations: 13
+transformation rows (11 `phpArgsNames`, one `cssDecode`, one
+`escapeSeqDecode`) and one `validateByteRange` operator row. These are not
+unresolved decoder cases: each `sscanf` conversion
 has a hexadecimal prefix and the adapter reproduces the upstream low-byte
 result. JSONL rows retain unchanged fixture expectations and computed
 reference bytes. These are observed upstream-versus-fixture discrepancies;
@@ -79,14 +80,13 @@ Command: `(cd /opt/modsecurity-3.0.17/test && ./unit_tests)`. It executed 4,336
 tests and exited 11, reporting 11 failures, all in
 `test-cases/secrules-language-tests/transformations/phpArgsNames.json`.
 Thus the prior zero-test root-cwd result was invalid as upstream evidence. This
-run establishes upstream harness outcomes, but does not establish agreement or
-disagreement for the bridge's 14 mismatch cases: those cases have not been
-matched by fixture identifier to the harness's 11 `phpArgsNames` failures in
-this task, and the test totals are not a direct case-by-case comparison. The
-13 transform mismatches and one `validateByteRange` mismatch reported above
-remain per-row observations from the native fixture replay; their upstream
-harness status is not established here. No conclusion about broader upstream
-agreement follows. Full stdout/stderr can be reproduced with the command above.
+run establishes upstream harness outcomes. The row-level comparison below
+maps its 11 `phpArgsNames` failures exactly to replay ordinals 2–12. The other
+three replay mismatches (`cssDecode` ordinal 3, `escapeSeqDecode` ordinal 5,
+and `validateByteRange` ordinal 3) are not among those 11 harness failures.
+This is a case-level comparison for the 14 reported mismatches only; it does
+not establish broader upstream agreement. Full stdout/stderr can be
+reproduced with the command above.
 
 ## Row-level mismatch comparison
 
