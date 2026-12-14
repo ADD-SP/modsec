@@ -263,6 +263,8 @@ pub(super) fn compile(
                             | "ARGS_GET_COUNT"
                             | "ARGS_POST_COUNT"
                             | "ARGS_COMBINED_SIZE"
+                            | "MULTIPART_STRICT_ERROR"
+                            | "MULTIPART_BOUNDARY_QUOTED"
                     );
                     let collection = matches!(
                         family.as_str(),
@@ -1284,6 +1286,8 @@ pub(super) fn compile(
                                     | "ARGS_POST_COUNT"
                                     | "ARGS_COMBINED_SIZE"
                                     | "MULTIPART_PART_HEADERS"
+                                    | "MULTIPART_STRICT_ERROR"
+                                    | "MULTIPART_BOUNDARY_QUOTED"
                                     | "XML"
                             ) && target.selector.is_none()
                             || (selector.contains(':')

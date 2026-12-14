@@ -124,6 +124,10 @@ impl RequestVariables {
                 bytes: Cow::Borrowed(processor.as_bytes()),
             }]),
             b"MULTIPART_PART_HEADERS" => Some(multipart_header_values(request, None)),
+            b"MULTIPART_BOUNDARY_QUOTED" => request
+                .multipart_boundary_quoted()
+                .map(|quoted| one(if quoted { b"1" } else { b"0" }))
+                .unwrap_or(None),
             // This bounded aggregate currently represents only the parser's
             // real quoted-boundary fact; it is not a complete native flag set.
             b"MULTIPART_STRICT_ERROR" => request

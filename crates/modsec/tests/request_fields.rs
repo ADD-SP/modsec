@@ -97,6 +97,23 @@ fn multipart_text_fields_are_parsed_in_phase_two_and_exposed_as_args() {
 }
 
 #[test]
+fn multipart_quoted_boundary_sets_supported_strict_error_fact() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule MULTIPART_STRICT_ERROR \"@streq 1\" \"id:209950,phase:2,deny,status:403\"\n",
+        "SecRule MULTIPART_BOUNDARY_QUOTED \"@streq 1\" \"id:209951,phase:2,deny,status:403\"\n",
+    )).unwrap();
+    let headers = [Header {
+        name: b"Content-Type",
+        value: b"multipart/form-data; boundary=\"b\"",
+    }];
+    let body = b"--b\r\nContent-Disposition: form-data; name=\"fruit\"\r\n\r\napple\r\n--b--\r\n";
+    let mut tx = rules.transaction(Request::new("POST").with_headers(&headers).with_request_body(body));
+    tx.process_request_headers().unwrap();
+    assert_eq!(tx.process_request_body().unwrap(), Outcome::Deny { status: 403, rule_id: 209950 });
+}
+
+#[test]
 fn multipart_header_keyed_counts_are_evaluated_by_public_rules() {
     let rules = modsec::Engine
         .load(concat!(
