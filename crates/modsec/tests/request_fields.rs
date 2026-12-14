@@ -1128,3 +1128,55 @@ fn argument_policy_changes_phase_rule_visibility_at_boundaries() {
     );
     assert_eq!(check("", "@eq 1", b"/?fruit=pear", Some(&host_args)), deny);
 }
+
+#[test]
+fn request_body_error_message_is_a_rule_variable_and_is_transaction_local() {
+    let rules = modsec::Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@streq POST\" \"id:7107,phase:1,pass,ctl:requestBodyProcessor=JSON\"\n",
+            "SecRule REQBODY_ERROR_MSG \"@rx .+\" \"id:7108,phase:2,deny,status:409,log,msg:'diag %{REQBODY_ERROR_MSG}'\"\n",
+        ))
+        .unwrap();
+    let headers = [Header {
+        name: b"Content-Type",
+        value: b"application/json",
+    }];
+    let mut malformed = rules.transaction(
+        Request::new("POST")
+            .with_headers(&headers)
+            .with_request_body(b"abcdef"),
+    );
+    malformed.process_request_headers().unwrap();
+    malformed.process_request_body().unwrap();
+    assert!(malformed.request_body_error());
+    let message = malformed
+        .request_body_error_message()
+        .expect("JSON parser diagnostic");
+    assert!(!message.is_empty());
+    assert_eq!(
+        malformed
+            .messages()
+            .iter()
+            .find(|m| m.rule_id == 7108)
+            .map(|m| m.rule_id),
+        Some(7108)
+    );
+    let visible = malformed
+        .messages()
+        .iter()
+        .find(|m| m.rule_id == 7108)
+        .unwrap();
+    assert!(visible.message.as_deref().unwrap().contains(message));
+
+    let mut valid = rules.transaction(
+        Request::new("POST")
+            .with_headers(&headers)
+            .with_request_body(br#"{"fruit":"pear"}"#),
+    );
+    valid.process_request_headers().unwrap();
+    valid.process_request_body().unwrap();
+    assert!(!valid.request_body_error());
+    assert!(valid.request_body_error_message().is_none());
+    assert!(valid.messages().iter().all(|m| m.rule_id != 7108));
+}
