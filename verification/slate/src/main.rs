@@ -495,11 +495,77 @@ fn decode_case(line: &str) -> Result<Case, String> {
         if !tx.is_object() {
             return Err(format!("transactions[{i}] must be an object"));
         }
+        for field in ["client_port", "server_port", "status", "wait_ms"] {
+            if let Some(value) = tx.get(field)
+                && value.as_u64().is_none()
+            {
+                return Err(format!(
+                    "transactions[{i}].{field} must be a nonnegative JSON integer"
+                ));
+            }
+        }
+        for field in [
+            "client_ip",
+            "server_ip",
+            "method",
+            "uri",
+            "version",
+            "protocol",
+        ] {
+            if let Some(value) = tx.get(field)
+                && !is_bytes(value)
+            {
+                return Err(format!(
+                    "transactions[{i}].{field} must be a UTF-8 string or byte array"
+                ));
+            }
+        }
+        for field in ["request_body", "response_body"] {
+            if let Some(chunks) = tx.get(field) {
+                let Some(chunks) = chunks.as_array() else {
+                    return Err(format!(
+                        "transactions[{i}].{field} must be an array of byte strings"
+                    ));
+                };
+                if chunks.iter().any(|chunk| !is_bytes(chunk)) {
+                    return Err(format!(
+                        "transactions[{i}].{field} contains a non-byte chunk"
+                    ));
+                }
+            }
+        }
+        for field in ["request_headers", "response_headers"] {
+            if let Some(headers) = tx.get(field) {
+                let Some(headers) = headers.as_array() else {
+                    return Err(format!(
+                        "transactions[{i}].{field} must be an array of [name,value] pairs"
+                    ));
+                };
+                if headers.iter().any(|header| {
+                    header.as_array().is_none_or(|pair| {
+                        pair.len() != 2 || pair.iter().any(|part| !is_bytes(part))
+                    })
+                }) {
+                    return Err(format!(
+                        "transactions[{i}].{field} contains an invalid header pair"
+                    ));
+                }
+            }
+        }
     }
     if c.probes.iter().any(|p| p.is_empty()) {
         return Err("probe names must not be empty".into());
     }
     Ok(c)
+}
+
+fn is_bytes(value: &Value) -> bool {
+    value.is_string()
+        || value.as_array().is_some_and(|bytes| {
+            bytes
+                .iter()
+                .all(|byte| byte.as_u64().is_some_and(|n| n <= u8::MAX as u64))
+        })
 }
 
 /// Removes elements from a JSON array while preserving order; reduction only
@@ -1198,6 +1264,24 @@ mod tests {
     fn rejects_invalid_rule_bytes_and_non_object_transactions() {
         assert!(decode_case(r#"{"v":1,"id":"x","rules":[256],"transactions":[]}"#).is_err());
         assert!(decode_case(r#"{"v":1,"id":"x","rules":"","transactions":[null]}"#).is_err());
+    }
+    #[test]
+    fn rejects_malformed_transport_fields_instead_of_defaulting_them() {
+        for transaction in [
+            json!({"wait_ms":-1}),
+            json!({"status":"200"}),
+            json!({"method":[256]}),
+            json!({"request_body":"body"}),
+            json!({"request_headers":[["x"]]}),
+            json!({"response_headers":[["x",null]]}),
+        ] {
+            let input = json!({"v":1,"id":"invalid-field","rules":"","transactions":[transaction]});
+            assert!(decode_case(&input.to_string()).is_err(), "accepted {input}");
+        }
+        let valid = json!({"v":1,"id":"bytes","rules":"","transactions":[{
+            "client_ip":[49,50,55,46,48,46,48,46,49],"request_headers":[[[88],[121]]],"request_body":[[],[0,255]]
+        }]});
+        assert!(decode_case(&valid.to_string()).is_ok());
     }
     #[test]
     fn reducer_preserves_same_predicate_and_order() {
