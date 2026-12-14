@@ -28,6 +28,17 @@ pub struct SecAction<'a> {
     pub span: Range<usize>,
 }
 
+/// A directive with its keyword and borrowed remainder, parsed without semantic lowering.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Directive<'a> {
+    /// Directive keyword, such as `SecDefaultAction` or `SecMarker`.
+    pub name: &'a str,
+    /// Exact remainder after the keyword and separating whitespace.
+    pub body: &'a str,
+    /// Byte range of the complete directive in the logical line.
+    pub span: Range<usize>,
+}
+
 /// Failure to parse a statement, reported at a byte offset.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ParseError {
@@ -53,8 +64,26 @@ peg::parser! {
         pub rule sec_action() -> (usize, usize) =
             ws0() "SecAction" ws() a0:position!() quoted() a1:position!() ws0() ![_]
             { (a0, a1) }
+        pub rule declaration() -> (usize, usize, usize) =
+            s:position!() ws0() name:$(['A'..='Z' | 'a'..='z']+)
+            ws() body_start:position!() (![_] [_])* e:position!()
+            { (s, body_start, e) }
         rule ws0() = [' ' | '\t' | '\r' | '\n']*
     }
+}
+
+/// Parse a complete directive shape while leaving directive-specific meaning to later layers.
+///
+/// This broad syntax entry point is useful for declarations not represented by
+/// `SecRule`/`SecAction`; it does not assert that a directive is semantically supported.
+pub fn parse_directive(source: &str) -> Result<Directive<'_>, ParseError> {
+    let (start, body, end) = statement::declaration(source).map_err(|e| ParseError {
+        offset: source.split_inclusive('\n').take(e.location.line.saturating_sub(1))
+            .map(str::len).sum::<usize>() + e.location.column.saturating_sub(1),
+    })?;
+    let head = source[start..body].trim();
+    let name = head.split_whitespace().next().unwrap_or("");
+    Ok(Directive { name, body: &source[body..end], span: 0..source.len() })
 }
 
 /// Parse one generated-lexer logical line as a `SecAction` statement.
@@ -108,6 +137,22 @@ mod tests {
             assert!(parsed.operator.starts_with('"'));
             assert!(parsed.actions.contains("id:"));
         }
+    }
+
+    #[test]
+    fn dispatches_other_declarations_without_semantic_lowering() {
+        for (line, name, body) in [
+            (r#"SecComponentSignature "OWASP_CRS/4.31.0""#, "SecComponentSignature", r#""OWASP_CRS/4.31.0""#),
+            (r#"SecDefaultAction "phase:1,pass""#, "SecDefaultAction", r#""phase:1,pass""#),
+            ("SecMarker END-SAMPLING", "SecMarker", "END-SAMPLING"),
+        ] {
+            let parsed = parse_directive(line).unwrap();
+            assert_eq!(parsed.name, name);
+            assert_eq!(parsed.body, body);
+            assert_eq!(&line[parsed.span], line);
+        }
+        assert!(parse_directive("SecMarker").is_err());
+        assert!(parse_directive("# comment").is_err());
     }
 
     #[test]
