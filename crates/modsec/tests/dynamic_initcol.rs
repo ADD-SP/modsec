@@ -56,6 +56,18 @@ fn dynamic_initcol_missing_input_does_not_bind_and_malformed_keys_reject() {
 }
 
 #[test]
+fn malformed_ipv4_text_is_accepted_as_a_nonempty_collection_key() {
+    let rules = Engine
+        .load(
+            "SecRuleEngine On\nSecAction \"id:912023,phase:1,initcol:ip=192.0.2.256,pass,nolog\"\n",
+        )
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.ip_collection_key(), Some("192.0.2.256"));
+}
+
+#[test]
 fn secaction_dynamic_initcol_executes_macro_expansion() {
     let rules = Engine
         .load(
