@@ -119,6 +119,24 @@ fn public_engine_applies_compiled_collection_exclusions() {
         }
     );
 
+    // A scalar family accepted by the legacy target resolver remains active
+    // when the same rule also carries a compiled collection exclusion.
+    let mixed = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        r#"SecRule REQUEST_METHOD|REQUEST_HEADERS|!REQUEST_HEADERS:X-Skip "@streq GET" "id:782,phase:1,deny""#,
+        "\n",
+    )).unwrap();
+    assert_eq!(
+        mixed
+            .transaction(Request::new("GET").with_headers(&headers))
+            .process_request_headers()
+            .unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 782
+        }
+    );
+
     let rules = Engine.load(concat!(
         "SecRuleEngine On\n",
         r#"SecRule REQUEST_HEADERS|!REQUEST_HEADERS:/^X-Keep$/ "@streq match" "id:781,phase:1,deny""#,
