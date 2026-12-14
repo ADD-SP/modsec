@@ -2,8 +2,13 @@ use modsec::operators::{NumericOperator, StringOperator};
 use std::io::{self, BufRead};
 
 fn decode(hex: &str) -> Result<Vec<u8>, &'static str> {
-    if !hex.len().is_multiple_of(2) { return Err("invalid_hex_length"); }
-    (0..hex.len()).step_by(2).map(|i| u8::from_str_radix(&hex[i..i + 2], 16).map_err(|_| "invalid_hex")).collect()
+    if !hex.len().is_multiple_of(2) {
+        return Err("invalid_hex_length");
+    }
+    (0..hex.len())
+        .step_by(2)
+        .map(|i| u8::from_str_radix(&hex[i..i + 2], 16).map_err(|_| "invalid_hex"))
+        .collect()
 }
 
 fn main() {
@@ -11,7 +16,9 @@ fn main() {
         let Ok(line) = line else { break };
         let fields: Vec<_> = line.split('\t').collect();
         let result = (|| -> Result<bool, &'static str> {
-            if fields.len() != 3 { return Err("adapter_field_count"); }
+            if fields.len() != 3 {
+                return Err("adapter_field_count");
+            }
             let input = decode(fields[1])?;
             let param = decode(fields[2])?;
             let value = match fields[0] {
