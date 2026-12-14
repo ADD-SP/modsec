@@ -438,6 +438,12 @@ fn generation(seed: u64, mode: &str, i: u64) -> (String, String, String) {
     };
     let uri = if mode == "combination" && combo_target == Some("REQUEST_URI") {
         target_sample("REQUEST_URI", combo_operator, sample).0
+    } else if mode == "mutation" {
+        // Mutations descend from recursive_parent, whose stable predicates
+        // require this exact request shape. Keep the baseline fixture coupled
+        // to its parent so accepted mutations exercise a real branch rather
+        // than being silently inert due to unrelated randomized input.
+        "/fjord/alpha"
     } else if mode == "foundation" && i % 8 == 1 {
         // This fixture must satisfy its first rule so the TX read and effect execute.
         "/fjord/alpha"
@@ -448,6 +454,8 @@ fn generation(seed: u64, mode: &str, i: u64) -> (String, String, String) {
     };
     let method = if mode == "combination" && combo_target == Some("REQUEST_METHOD") {
         target_sample("REQUEST_METHOD", combo_operator, sample).0
+    } else if mode == "mutation" {
+        "GET"
     } else {
         match (mode, i % 8) {
             ("foundation", 0 | 7) => "GET",
@@ -647,6 +655,16 @@ mod tests {
         assert!(phase.contains("id:"));
         let last = generation(17, "mutation", 16).0;
         assert!(last.contains("\\\n") || last.contains("SecRule"));
+    }
+
+    #[test]
+    fn mutation_transactions_satisfy_recursive_parent_predicates() {
+        for index in 0..64 {
+            let generated = case(0x5eed, "mutation", index);
+            assert!(generated.contains("\"method\":\"GET\""));
+            assert!(generated.contains("\"uri\":\"/fjord/alpha\""));
+            assert!(generated.contains("\"transactions\":[{"));
+        }
     }
     #[test]
     fn independent_parameters_change_case_content() {
