@@ -55,4 +55,4 @@ g++ -std=c++17 -Wall -Wextra -Werror reference/transaction_smoke.cc \
 /tmp/fjord-tx-smoke
 ```
 
-该测试加载合成 URI 规则，调用公开连接、URI、请求头和请求体阶段；规则写入并读取 `TX:fjord` 后，断言公开宿主干预为 disruptive 且状态码为 418。这只是针对本机未修改 3.0.17 API 的有限作者自测，不代表与 Rust 引擎兼容。当前 `cargo llvm-cov --locked --all-targets` 的 Rust 行覆盖率为 89.63%（区域覆盖率 88.50%），共 13 项测试；未覆盖部分包括无效 CLI 参数及部分格式/错误路径。
+该测试加载合成 URI 规则，调用公开连接、URI、请求头和请求体阶段；规则写入并读取 `TX:fjord` 后，断言公开宿主干预为 disruptive 且状态码为 418。这只是针对本机未修改 3.0.17 API 的有限作者自测，不代表与 Rust 引擎兼容。当前 Rust 测试共 29 项；`cargo llvm-cov --locked --all-targets --summary-only` 测得行覆盖率 93.62%（区域覆盖率 91.77%），高于验证工具的 85% 最终行覆盖目标。无效 CLI 参数和部分错误分支仍未覆盖。文法备选项清单完整用于计数，但产生式派生仍是代表性子集，而非穷举。
