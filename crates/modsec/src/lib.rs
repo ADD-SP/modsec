@@ -90,6 +90,14 @@ pub struct RuleSet {
 }
 impl RuleSet {
     /// Create an independent transaction borrowing the request.
+    ///
+    /// ```
+    /// use modsec::{Engine, Outcome, Request};
+    /// let rules = Engine.load("SecRuleEngine On\n")?;
+    /// let mut tx = rules.transaction(Request::new("GET"));
+    /// assert_eq!(tx.process_request_headers(), Outcome::Continue);
+    /// # Ok::<(), modsec::LoadError>(())
+    /// ```
     pub fn transaction<'r>(&self, request: Request<'r>) -> Transaction<'_, 'r> {
         Transaction {
             ruleset: self,
@@ -100,6 +108,13 @@ impl RuleSet {
 }
 
 /// Stateless loader for supported SecLang rules.
+///
+/// ```
+/// use modsec::Engine;
+/// let rules = Engine.load("SecRuleEngine On\n")?;
+/// # let _ = rules;
+/// # Ok::<(), modsec::LoadError>(())
+/// ```
 #[derive(Debug, Default, Clone, Copy)]
 pub struct Engine;
 impl Engine {
@@ -210,6 +225,9 @@ fn parse_actions(method: &str, actions: &str, line: usize) -> Result<Rule, LoadE
 }
 
 /// Per-request state; immutable rules are shared, request data remains borrowed.
+///
+/// Use [`RuleSet::transaction`] to construct one; each transaction processes
+/// request headers independently and at most once.
 pub struct Transaction<'s, 'r> {
     ruleset: &'s RuleSet,
     request: Request<'r>,
