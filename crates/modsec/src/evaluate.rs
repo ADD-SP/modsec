@@ -276,6 +276,21 @@ pub(super) fn request_headers(
                 let yes = operator.evaluate(&matched.0, parameter.as_bytes());
                 (yes, Some(matched))
             }
+            RuleCondition::RequestCount {
+                selector,
+                operator,
+                parameter,
+            } => {
+                let count = crate::RequestVariables::resolve_with_processor(
+                    request,
+                    selector.as_bytes(),
+                    request_body_processor,
+                )
+                .map_or(0, |values| values.len());
+                let bytes = count.to_string().into_bytes();
+                let yes = operator.evaluate(&bytes, parameter.as_bytes());
+                (yes, Some((bytes, selector.as_bytes().to_vec())))
+            }
             RuleCondition::IpValue {
                 name,
                 operator,
