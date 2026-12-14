@@ -1078,6 +1078,7 @@ pub(super) fn compile(
                                 | "QUERY_STRING"
                                 | "REQUEST_HEADERS"
                                 | "REQUEST_BODY"
+                                | "REQUEST_BODY_LENGTH"
                                 | "REQUEST_HEADERS_NAMES"
                                 | "REQUEST_HEADERS_COUNT"
                                 | "REQUEST_COOKIES"
