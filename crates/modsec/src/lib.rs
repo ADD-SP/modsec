@@ -137,6 +137,7 @@ impl RuleSet {
             ruleset: self,
             request,
             processed: false,
+            state: state::TransactionState::default(),
         }
     }
 }
@@ -218,11 +219,26 @@ pub struct Transaction<'s, 'r> {
     ruleset: &'s RuleSet,
     request: Request<'r>,
     processed: bool,
+    /// Mutable TX variables owned by this transaction, never shared by rulesets.
+    state: state::TransactionState,
 }
 impl Transaction<'_, '_> {
     /// Return the URI bytes borrowed from the request.
     pub fn request_uri(&self) -> &[u8] {
         self.request.uri
+    }
+
+    /// Read a transaction-local TX value as bytes.
+    ///
+    /// Names may be provided as `TX.name` or `name`, case-insensitively.
+    /// The returned slice is borrowed from this transaction.
+    pub fn tx_get(&self, name: &str) -> Result<Option<&[u8]>, state::StateError> {
+        self.state.get(name)
+    }
+
+    /// Set a transaction-local TX value without converting bytes to UTF-8.
+    pub fn tx_set(&mut self, name: &str, value: &[u8]) -> Result<(), state::StateError> {
+        self.state.set_bytes(name, value)
     }
 
     /// Evaluate request-header rules once and return the observable decision.

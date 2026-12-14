@@ -149,3 +149,14 @@ fn malformed_lexical_input_is_reported_at_its_line() {
     let error = Engine.load("SecRuleEngine On\nSecRule §\n").unwrap_err();
     assert_eq!(error.line(), 2);
 }
+
+#[test]
+fn public_transaction_tx_state_is_byte_preserving_and_isolated() {
+    let rules = Engine.load("SecRuleEngine On\n").unwrap();
+    let bytes = [0, 0xff, b'x'];
+    let mut first = rules.transaction(Request::new("GET"));
+    let second = rules.transaction(Request::new("GET"));
+    first.tx_set("TX.sample", &bytes).unwrap();
+    assert_eq!(first.tx_get("sample").unwrap(), Some(bytes.as_slice()));
+    assert_eq!(second.tx_get("TX.sample").unwrap(), None);
+}
