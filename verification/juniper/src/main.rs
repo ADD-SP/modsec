@@ -1035,6 +1035,34 @@ mod tests {
     }
 
     #[test]
+    fn derivation_trace_names_source_grammar_productions() {
+        let mut rng = Rng(0x5ec1_4a6);
+        let mut derivation = Derivation {
+            rng: &mut rng,
+            visits: Vec::new(),
+        };
+        let _ = derivation.rule();
+        for production in [
+            "variables_may_be_quoted_recursive",
+            "dict_element_or_regexp",
+            "var",
+            "op",
+            "transformation_sequence",
+            "transformation_sequence_recursive",
+            "actions_may_quoted_recursive",
+            "act_non_disruptive",
+            "act_tail",
+            "variables_pre_process",
+        ] {
+            assert!(
+                derivation.visits.contains(&production),
+                "missing derivation trace production: {production}"
+            );
+        }
+        assert!(derivation.visits.iter().any(|v| v.starts_with("target_modifier:")));
+    }
+
+    #[test]
     fn generated_cases_pair_host_inputs_for_request_collections() {
         for n in 0..100 {
             let output = case(921, n, "combination");
