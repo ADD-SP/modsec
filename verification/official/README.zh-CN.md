@@ -50,3 +50,5 @@ verification/official/scripts/run-candidate-unit /tmp/engine /opt/modsecurity-3.
 适配器保留原始文件引用、有序 JSON 成员、按字节解码的单元输入、预期断言及来源信息。断言结果按端和断言分别记录，不折叠为单一用例通过/失败。仅内部断言、不支持、缺失或未观测事实须保持待定或明确分类。目前尚未具备完整回归执行、独立审查的差异结论、CRS 覆盖、随机语法测试或最终兼容性证据。源码清单、已知未支持观测、依赖证据和复现说明见 [`verification/official/docs/harness-inventory.md`](verification/official/docs/harness-inventory.md)。
 
 适配器 Cargo 包为私有包（`publish = false`），已提交锁文件固定工具依赖。crate 发布时间核查和 audit/deny 结果的适用范围及日期见清单；这些结果不涵盖未来任意锁文件更新。
+
+依赖修正：候选运行器锁文件现固定为符合资格的 `getrandom 0.4.3`；此前的 `0.4.4` 在引入时仅发布 163.81 小时，不符合 §6.3，不能视为豁免。范围和详情见清单。
