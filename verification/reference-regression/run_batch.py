@@ -70,8 +70,21 @@ def main():
                     assertions = {}
                     for key in ("debug_log", "error_log", "audit_log"):
                         if key in expected:
-                            unavailable[key] = {"expected": expected[key],
-                                                "assertion": "unavailable_evidence"}
+                            if key == "error_log":
+                                try:
+                                    matched = re.search(expected[key], observation.get("server_log", "")) is not None
+                                except (TypeError, re.error) as error:
+                                    unavailable[key] = {"expected": expected[key], "assertion": "unvalidated",
+                                                        "error": str(error)}
+                                else:
+                                    assertions[key] = {"expected": expected[key], "assertion":
+                                                       "matched" if matched else "mismatch"}
+                                    if not matched:
+                                        item.update({"status": "failure", "category": "error_log_assertion_mismatch"})
+                                        totals["failures"] += 1
+                            else:
+                                unavailable[key] = {"expected": expected[key],
+                                                    "assertion": "unavailable_evidence"}
                     if "redirect_url" in expected:
                         # Upstream checks the URL attached to the transaction's
                         # disruptive intervention. Empty URL is observed negative

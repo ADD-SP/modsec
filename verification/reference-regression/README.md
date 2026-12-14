@@ -70,5 +70,9 @@ load rejections, 11 HTTP assertion mismatches), and 0 unhandled. These are
 replay categories, not pass claims; observations beyond HTTP status remain
 missing. A disruptive-rule control confirms that the server-log callback
 produces no message for the deny rule, while the public transaction channel
-reports its HTTP 418 intervention. The existing ordered `pass,log` case tests
-the callback independently.
+reports its HTTP 418 intervention. The runner defaults to the upstream plain-
+text server-log callback and retains its text separately from RuleMessage
+records. Set `MODSEC_REFERENCE_LOG_MODE=rule_message` to exercise that separate
+mode. `expected.error_log` is checked as a regex search over captured callback
+text; debug and audit log assertions remain unavailable. Synthetic tests cover
+matching, nonmatching, and empty regex expectations.

@@ -12,6 +12,19 @@
 
 static void log_message(void *, const void *message) {
     if (!message) return;
+    const std::string text(static_cast<const char *>(message));
+    static const char hex[] = "0123456789abcdef";
+    std::string encoded;
+    encoded.reserve(text.size() * 2);
+    for (unsigned char byte : text) {
+        encoded.push_back(hex[byte >> 4]);
+        encoded.push_back(hex[byte & 15]);
+    }
+    std::cout << "server_log\t" << encoded << '\n';
+}
+
+static void rule_message(void *, const void *message) {
+    if (!message) return;
     const auto *rule = static_cast<const modsecurity::RuleMessage *>(message);
     const std::string text = modsecurity::RuleMessage::log(*rule);
     static const char hex[] = "0123456789abcdef";
@@ -56,7 +69,11 @@ int main() try {
     const std::string path=".modsec-reference-rules-"+std::to_string(getpid())+".conf";
     { std::ofstream f(path,std::ios::binary); f.write(rules_text.data(),rules_text.size()); if(!f) throw std::runtime_error("rules write failed"); }
     modsecurity::ModSecurity engine; engine.setConnectorInformation("modsec-reference-regression/0.2");
-    engine.setServerLogCb(log_message, modsecurity::RuleMessageLogProperty);
+    const char *mode = std::getenv("MODSEC_REFERENCE_LOG_MODE");
+    if (mode && std::string(mode) == "rule_message")
+        engine.setServerLogCb(rule_message, modsecurity::RuleMessageLogProperty);
+    else
+        engine.setServerLogCb(log_message);
     modsecurity::RulesSet rules; int load_result=rules.loadFromUri(path.c_str());
     std::remove(path.c_str());
     if(load_result<0) {

@@ -72,7 +72,8 @@ class NativeMessageTests(unittest.TestCase):
             json.dump([record], f)
             f.flush()
             result = subprocess.run(["python3", str(SCRIPT), f.name, "0"], text=True,
-                                    stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+                                    stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                                    env={**os.environ, "MODSEC_REFERENCE_LOG_MODE": "rule_message"})
         self.assertEqual(result.returncode, 0, result.stderr)
         messages = json.loads(result.stdout)["rule_messages"]
         self.assertEqual([m["rule_id"] for m in messages], [987651, 987652])
@@ -102,6 +103,25 @@ class NativeMessageTests(unittest.TestCase):
 
 @unittest.skipUnless(FIXTURE.exists(), "official local fixture corpus is unavailable")
 class RunnerTests(unittest.TestCase):
+    def test_server_log_callback_regex_known_answers(self):
+        record = {"title": "benign server log regex KAT", "rules": ["SecRuleEngine On",
+                  'SecRule REQUEST_URI "@streq /" "id:987657,phase:1,pass,log,msg:\'benign marker\'"'],
+                  "request": {"method": "GET", "uri": "/", "headers": {}}}
+        for expression, status in (("benign marker", "observed"), ("never present", "failure"),
+                                   ("", "observed")):
+            record["expected"] = {"error_log": expression}
+            with tempfile.TemporaryDirectory() as directory:
+                root = pathlib.Path(directory)
+                (root / "case.json").write_text(json.dumps([record]), encoding="utf-8")
+                result = subprocess.run(["python3", str(HERE / "run_batch.py"), str(root)],
+                                        text=True, capture_output=True)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            row = json.loads(result.stdout.splitlines()[0])
+            self.assertEqual(row["status"], status)
+            self.assertTrue(row["observation"]["server_log"])
+            self.assertEqual(row["assertions"]["error_log"]["assertion"],
+                             "mismatch" if status == "failure" else "matched")
+
     def test_redirect_url_missing_stage_evidence_is_not_negative(self):
         self.assertEqual(compare_redirect_url("https://example.invalid/", None),
                          {"expected": "https://example.invalid/", "assertion": "unavailable_evidence"})
