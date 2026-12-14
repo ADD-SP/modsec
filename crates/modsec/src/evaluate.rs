@@ -855,7 +855,27 @@ pub(super) fn request_headers(
                         }
                     }
                 }
-                RuleAction::InitIp { key } => pending_ip_key = Some(key.clone()),
+                RuleAction::InitIp { key } => {
+                    let expanded = match state.expand_bytes_with_request(
+                        key,
+                        None,
+                        Some(request.method()),
+                        Some(request),
+                    ) {
+                        Ok(expanded) => expanded,
+                        Err(StateError::MissingVariable(_)) => continue,
+                        Err(error) => return Err(TransactionError::State(error)),
+                    };
+                    // Native v3.0.17 leaves the current binding unchanged
+                    // when a macro source is absent (empty expansion).
+                    if expanded.is_empty() {
+                        continue;
+                    }
+                    pending_ip_key = Some(
+                        String::from_utf8(expanded)
+                            .map_err(|_| StateError::InvalidCollectionKey)?,
+                    );
+                }
                 RuleAction::InitGlobal { key } => pending_global_key = Some(key.clone()),
                 RuleAction::Deny { status } => {
                     if mode == RuleEngineMode::On {
