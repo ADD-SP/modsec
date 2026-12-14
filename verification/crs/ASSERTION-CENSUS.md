@@ -62,3 +62,36 @@ Reproduce counts after conversion:
 cargo run -- convert /opt/owasp-crs-4.31.0/tests/regression/tests /opt/owasp-crs-4.31.0 > cases.jsonl 2> manifest.jsonl
 python3 census.py cases.jsonl manifest.jsonl
 ```
+
+## Input-stage census
+
+The same run enumerated all 5,334 stage inputs. Every stage had an `input`
+mapping; all also had an output mapping and transaction projection. The
+observed input keys and YAML value types were:
+
+| input key | occurrences | type |
+|---|---:|---|
+| `autocomplete_headers` | 19 | boolean |
+| `data` | 2,962 | string |
+| `dest_addr` | 5,334 | string |
+| `encoded_request` | 11 | string |
+| `headers` | 5,323 | ordered mapping projection (list) |
+| `method` | 5,138 | string |
+| `port` | 5,280 | integer |
+| `uri` | 5,281 | string |
+| `version` | 5,186 | string |
+
+Other projected keys absent in every source input were `protocol`,
+`response_body`, `response_headers`, `source_addr`, `source_port`, and `status`
+(5,334 absences each). Absences among present keys were: `autocomplete_headers`
+5,315, `data` 2,372, `encoded_request` 5,323, `headers` 11, `method` 196,
+`port` 54, `uri` 53, and `version` 148. The adapter synthesized projected
+defaults for each such absent value, as well as protocol, response body/headers,
+source address/port, and status at every stage. These are adapter projection
+facts, not FTW runtime default semantics.
+
+There were 959 `data` and 4 `encoded_request` string values containing `/` or
+`\\`, counted as payload-reference candidates; the census did not resolve
+them. Six stages had pending projection status and 5,328 were representable.
+Input enumeration records only source presence/types, not semantic equivalence
+of request or response handling.
