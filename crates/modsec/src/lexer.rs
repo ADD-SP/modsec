@@ -17,7 +17,7 @@ pub enum Token {
     #[regex(r#""([^"\\]|\\.)*""#)]
     Quoted,
     /// An identifier-like word accepted by the current lexer.
-    #[regex(r"[A-Za-z_][A-Za-z0-9_./-]*")]
+    #[regex(r"[A-Za-z_][A-Za-z0-9_]*")]
     Word,
     /// A run of decimal digits.
     #[regex(r"[0-9]+")]
@@ -31,7 +31,7 @@ pub enum Token {
     /// Any otherwise unclassified source character. SecLang has opaque
     /// operator and target payloads; preserving them lets the parser decide
     /// whether a statement form is supported instead of failing lexically.
-    #[regex(r#"[^A-Za-z0-9_./,:" \t\r\n#-]"#)]
+    #[regex(r#"[^A-Za-z0-9_,:" \t\r\n#]"#)]
     Other,
     /// A line-feed token terminating a directive line.
     #[token("\n")]
