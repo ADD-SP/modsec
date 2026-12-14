@@ -222,12 +222,13 @@ impl Engine {
                 statements.push(compile::Statement::Engine { value, line });
                 continue;
             }
-            if text.starts_with("SecResponseBodyAccess") {
-                let value = text
-                    .split_ascii_whitespace()
-                    .nth(1)
-                    .unwrap_or("")
-                    .to_owned();
+            let response_access_tokens = lexer::lex(text).ok();
+            if let Some(tokens) = response_access_tokens
+                .as_ref()
+                .map(|tokens| tokens.iter().collect::<Vec<_>>())
+                && sec_lang::response_body_access(&tokens).is_ok()
+            {
+                let value = tokens.get(1).map_or("", |token| token.text).to_owned();
                 statements.push(compile::Statement::ResponseBodyAccess { value, line });
                 continue;
             }

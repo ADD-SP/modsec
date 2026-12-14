@@ -551,4 +551,14 @@ fn response_body_access_defaults_off_and_invalid_values_are_rejected() {
             .load(&format!("SecResponseBodyAccess Maybe\n{rule}"))
             .is_err()
     );
+    for malformed in [
+        "SecResponseBodyAccess OnExtra",
+        "SecResponseBodyAccess On trailing",
+        "SecResponseBodyAccess",
+    ] {
+        assert!(
+            Engine.load(&format!("{malformed}\n{rule}")).is_err(),
+            "accepted malformed directive: {malformed}"
+        );
+    }
 }
