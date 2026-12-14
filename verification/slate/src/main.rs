@@ -434,7 +434,7 @@ fn minimize_transactions(
     if case.transactions.len() <= 1 {
         return case.transactions.clone();
     }
-    reduce_array(&case.transactions, |transactions| {
+    let mut minimized = reduce_array(&case.transactions, |transactions| {
         if transactions.is_empty() {
             return false;
         }
@@ -444,7 +444,33 @@ fn minimize_transactions(
             (Ok(a), Ok(r)) => discrepancy_signature(&a, &r).as_deref() == Some(signature),
             _ => false,
         }
-    })
+    });
+    // After ddmin identifies the minimal ordered transaction subsequence,
+    // remove optional transaction fields one at a time. Every candidate is
+    // replayed through both persistent adapters and must retain the exact
+    // discrepancy signature (including semantic path and differing values).
+    for tx_index in 0..minimized.len() {
+        let keys: Vec<String> = minimized[tx_index]
+            .as_object()
+            .map(|object| object.keys().cloned().collect())
+            .unwrap_or_default();
+        for key in keys {
+            let mut candidate_transactions = minimized.clone();
+            if let Some(object) = candidate_transactions[tx_index].as_object_mut() {
+                object.remove(&key);
+            }
+            let mut candidate = case.clone();
+            candidate.transactions = candidate_transactions.clone();
+            let keeps = match (actual.run(&candidate), reference.run(&candidate)) {
+                (Ok(a), Ok(r)) => discrepancy_signature(&a, &r).as_deref() == Some(signature),
+                _ => false,
+            };
+            if keeps {
+                minimized = candidate_transactions;
+            }
+        }
+    }
+    minimized
 }
 
 /// Minimize a rejected rule document by deleting byte ranges. The predicate
