@@ -84,6 +84,26 @@ pub fn apply_transformations<'a>(
     value
 }
 
+/// Produce the untransformed value and each successive transformation result
+/// for `multiMatch` evaluation. A `None` stage resets to the original bytes.
+pub(crate) fn transformation_rounds(
+    input: &[u8],
+    transformations: &[Transformation],
+) -> Vec<Vec<u8>> {
+    let mut rounds = Vec::with_capacity(transformations.len() + 1);
+    let mut current = input.to_vec();
+    rounds.push(current.clone());
+    for transformation in transformations {
+        current = if *transformation == Transformation::None {
+            input.to_vec()
+        } else {
+            apply_transformations(&current, std::slice::from_ref(transformation)).into_owned()
+        };
+        rounds.push(current.clone());
+    }
+    rounds
+}
+
 fn base64_decode(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
     let input = value.as_ref();
     if input.is_empty() {
@@ -376,6 +396,25 @@ fn hex(byte: u8) -> Option<u8> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn multi_match_rounds_keep_original_and_intermediate_values() {
+        assert_eq!(
+            transformation_rounds(
+                b"  Apple ",
+                &[Transformation::Trim, Transformation::Lowercase]
+            ),
+            [b"  Apple ".to_vec(), b"Apple".to_vec(), b"apple".to_vec()]
+        );
+        assert_eq!(
+            transformation_rounds(b"Apple", &[Transformation::Lowercase, Transformation::None]),
+            [b"Apple".to_vec(), b"apple".to_vec(), b"Apple".to_vec()]
+        );
+        assert_eq!(
+            transformation_rounds(b"Apple", &[Transformation::None]),
+            [b"Apple".to_vec(), b"Apple".to_vec()]
+        );
+    }
 
     #[test]
     fn length_counts_bytes_and_observes_pipeline_order_and_reset() {
