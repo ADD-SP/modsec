@@ -34,7 +34,7 @@ fn request_fields_borrow_bytes_and_preserve_duplicates() {
 }
 
 #[test]
-fn body_processor_default_is_content_type_derived_and_transaction_local() {
+fn body_processor_default_is_urlencoded_only_and_transaction_local() {
     let rules = modsec::Engine
         .load("SecRuleEngine On\nSecRule ARGS:fruit \"@streq pear\" \"id:209901,phase:2,deny,status:403\"\n")
         .unwrap();
@@ -49,13 +49,13 @@ fn body_processor_default_is_content_type_derived_and_transaction_local() {
     let form = rules.transaction(Request::new("POST").with_headers(&form_headers));
     let json = rules.transaction(Request::new("POST").with_headers(&json_headers));
     assert_eq!(form.request_body_processor(), "URLENCODED");
-    assert_eq!(json.request_body_processor(), "JSON");
+    assert_eq!(json.request_body_processor(), "");
 }
 
 #[test]
 fn json_body_arguments_are_extracted_and_errors_are_observable() {
     let rules = modsec::Engine
-        .load("SecRuleEngine On\nSecRule ARGS:fruit \"@streq pear\" \"id:209901,phase:2,deny,status:403\"\n")
+        .load("SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq POST\" \"id:209900,phase:1,pass,ctl:requestBodyProcessor=JSON\"\nSecRule ARGS:fruit \"@streq pear\" \"id:209901,phase:2,deny,status:403\"\n")
         .unwrap();
     let headers = [Header {
         name: b"Content-Type",
@@ -105,7 +105,11 @@ fn json_depth_limit_directive_controls_the_request_processor() {
     }];
     let body = br#"{"fruit":"pear"}"#;
     let run = |config: &str| {
-        let rules = modsec::Engine.load(config).unwrap();
+        let rules = modsec::Engine
+            .load(&format!(
+                "{config}SecAction \"id:209902,phase:1,pass,ctl:requestBodyProcessor=JSON\"\n"
+            ))
+            .unwrap();
         let mut tx = rules.transaction(
             Request::new("POST")
                 .with_headers(&headers)
@@ -287,7 +291,7 @@ fn unsupported_request_body_processor_is_a_load_error() {
     let error = modsec::Engine
         .load(concat!(
             "SecRuleEngine On\n",
-            "SecRule REQUEST_METHOD \"@streq POST\" \"id:7102,phase:1,pass,ctl:requestBodyProcessor=JSON\"\n",
+            "SecRule REQUEST_METHOD \"@streq POST\" \"id:7102,phase:1,pass,ctl:requestBodyProcessor=XML\"\n",
         ))
         .expect_err("unsupported processors must not be accepted inertly");
     assert!(
@@ -295,6 +299,46 @@ fn unsupported_request_body_processor_is_a_load_error() {
             .to_string()
             .contains("unsupported request body processor")
     );
+}
+
+#[test]
+fn phase_one_ctl_selects_json_processor_but_json_mime_alone_does_not() {
+    let rules = modsec::Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@streq POST\" \"id:7106,phase:1,pass,ctl:requestBodyProcessor=JSON\"\n",
+        ))
+        .unwrap();
+    let headers = [modsec::Header {
+        name: b"Content-Type",
+        value: b"application/json",
+    }];
+    let body = br#"{"fruit":"pear"}"#;
+    let mut selected = rules.transaction(
+        Request::new("POST")
+            .with_headers(&headers)
+            .with_request_body(body),
+    );
+    assert_eq!(selected.request_body_processor(), "");
+    selected.process_request_headers().unwrap();
+    assert_eq!(selected.request_body_processor(), "JSON");
+    selected.process_request_body().unwrap();
+    assert_eq!(
+        selected.request_body_arguments().unwrap()[0]
+            .value
+            .as_bytes(),
+        b"pear"
+    );
+
+    let mut implicit = rules.transaction(
+        Request::new("GET")
+            .with_headers(&headers)
+            .with_request_body(b"abcdef"),
+    );
+    implicit.process_request_headers().unwrap();
+    assert_eq!(implicit.request_body_processor(), "");
+    implicit.process_request_body().unwrap();
+    assert!(implicit.request_body_arguments().is_none());
 }
 
 #[test]
