@@ -27,7 +27,10 @@ assert len(left)==len(right)==11
 assert left[0].get('accepted') and right[0].get('accepted'), (left[0],right[0])
 assert left[0]['transactions']==right[0]['transactions']==[], (left[0],right[0])
 assert left[1].get('accepted') and right[1].get('accepted') and len(left[1]['transactions'])==len(right[1]['transactions'])==1, (left[1],right[1])
+for key in ('phase_ids','returns','probe_phase_ids','probes','intervention'):
+    assert left[1]['transactions'][0].get(key)==right[1]['transactions'][0].get(key), (key,left[1],right[1])
 for i,(a,b) in enumerate(zip(left[2:],right[2:]),2):
     assert a.get('status')=='invalid_input' and b.get('status')=='invalid_input', (i,a,b)
-print('paired schema policy: two valid batches (empty equivalent; nonempty accepted symmetrically) and nine malformed cases rejected by both adapters')
+    assert a.get('error') and b.get('error'), (i,a,b)
+print('paired schema policy: normalized phase observations agree; nine malformed inputs rejected with diagnostics')
 PY
