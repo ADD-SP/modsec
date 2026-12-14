@@ -67,3 +67,17 @@ literal source inputs, expectations and observations are indexed in
 fixture-assertion discrepancies only: no native reference comparison has
 established an engine difference. The earlier 98-row report and artifact
 digest above describe the superseded T-104 run, not this current result.
+
+
+### IP-match priority follow-through
+
+The unsupported inventory was inspected before extending support. `ipMatch` was
+the largest unsupported public-API family (3,623 rows). The adapter now sends
+those official string inputs and parameters through `IpMatch::parse` and
+`IpMatch::evaluate`; non-string inputs remain separately classified, and parse
+failures are retained as `invalid_ipmatch_parameter`. This adds 3,623 API
+observations, taking support from 152 to 3,775 rows; 3,622 observations agree
+with fixture assertions and one malformed parameter is an adapter error. Total
+unsupported falls to 180. This reports fixture comparisons only, not reference
+engine parity. Known-answer IPv4/IPv6 positive and negative cases and malformed
+parameter handling are asserted in the adapter tests.

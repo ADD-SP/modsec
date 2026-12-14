@@ -1,4 +1,4 @@
-use modsec::operators::{NumericOperator, StringOperator};
+use modsec::operators::{IpMatch, NumericOperator, StringOperator};
 use modsec::validation::{ByteRange, invalid_url_encoding, invalid_utf8_encoding};
 use std::io::{self, BufRead};
 
@@ -28,6 +28,13 @@ fn process_line(line: &str) -> String {
         let input = decode(fields[1])?;
         let param = decode(fields[2])?;
         Ok(match fields[0] {
+            "ipMatch" => {
+                let parameter =
+                    std::str::from_utf8(&param).map_err(|_| "invalid_ipmatch_parameter")?;
+                IpMatch::parse(parameter)
+                    .map_err(|_| "invalid_ipmatch_parameter")?
+                    .evaluate(&input)
+            }
             "validateByteRange" => ByteRange::parse(&param)
                 .map_err(|_| "invalid_byte_range_parameter")?
                 .matches(&input),
@@ -64,6 +71,22 @@ fn main() {
 #[cfg(test)]
 mod tests {
     use super::process_line;
+    #[test]
+    fn ip_match_known_answers_and_invalid_parameters() {
+        assert_eq!(
+            process_line("ipMatch\t31302e302e302e31\t31302e302e302e302f3234"),
+            "observed\t1"
+        );
+        assert_eq!(
+            process_line("ipMatch\t31302e302e312e31\t31302e302e302e302f3234"),
+            "observed\t0"
+        );
+        assert_eq!(process_line("ipMatch\t3a3a31\t3a3a31"), "observed\t1");
+        assert_eq!(
+            process_line("ipMatch\t31302e302e302e31\t6e6f74"),
+            "invalid_ipmatch_parameter"
+        );
+    }
     #[test]
     fn mismatch_is_an_observation() {
         assert_eq!(process_line("beginsWith\t474554\t504f5354"), "observed\t0");
