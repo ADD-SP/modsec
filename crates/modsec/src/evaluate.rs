@@ -24,9 +24,27 @@ pub(super) fn phase(
         return Ok((Outcome::Continue, Vec::new()));
     }
     let mut messages = Vec::new();
+    let mut skip_remaining = 0usize;
+    let mut skip_to_marker: Option<&str> = None;
+    // Flow controls apply only within their originating phase; rules in another
+    // phase cannot be skipped by a prior phase's pass.
     for rule in rules.iter().filter(|rule| rule.phase == phase) {
+        if let RuleCondition::Marker { name } = &rule.condition {
+            if skip_to_marker == Some(name.as_str()) {
+                skip_to_marker = None;
+            }
+            continue;
+        }
+        if skip_to_marker.is_some() {
+            continue;
+        }
+        if skip_remaining > 0 {
+            skip_remaining -= 1;
+            continue;
+        }
         let matches = match &rule.condition {
             RuleCondition::Always => true,
+            RuleCondition::Marker { .. } => false,
             RuleCondition::MethodOperator {
                 operator,
                 parameter,
@@ -104,6 +122,8 @@ pub(super) fn phase(
         for action in &rule.actions {
             match action {
                 RuleAction::Pass => {}
+                RuleAction::Skip { count } => skip_remaining = *count,
+                RuleAction::SkipAfter { marker } => skip_to_marker = Some(marker),
                 RuleAction::SetVar { expression } => state.apply_setvar_bytes(expression)?,
                 RuleAction::Deny { status } => {
                     return Ok((
