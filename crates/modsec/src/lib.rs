@@ -149,6 +149,10 @@ enum RuleAction {
     SetVar {
         expression: Vec<u8>,
     },
+    /// Select the request-body processor for this transaction.
+    RequestBodyProcessor {
+        name: &'static str,
+    },
     Skip {
         count: usize,
     },
@@ -466,6 +470,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 response_status: self.request.response_status(),
                 response_body: self.request.response_body(),
                 response_body_access: self.ruleset.response_body_access,
+                request_body_processor: &mut self.request_body_processor,
             },
             &mut self.state,
         );
@@ -515,6 +520,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 response_status: self.request.response_status(),
                 response_body: self.request.response_body(),
                 response_body_access: self.ruleset.response_body_access,
+                request_body_processor: &mut self.request_body_processor,
             },
             &mut self.state,
         );
@@ -573,6 +579,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 response_status: self.request.response_status(),
                 response_body: self.request.response_body(),
                 response_body_access: self.ruleset.response_body_access,
+                request_body_processor: &mut self.request_body_processor,
             },
             &mut self.state,
         ) {

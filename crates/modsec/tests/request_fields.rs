@@ -80,6 +80,32 @@ fn phase_two_parses_and_exposes_urlencoded_body_per_transaction() {
 }
 
 #[test]
+fn phase_one_ctl_selects_urlencoded_processor_for_later_phase_two_only() {
+    let rules = modsec::Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@streq POST\" \"id:7101,phase:1,pass,ctl:requestBodyProcessor=URLENCODED\"\n",
+        ))
+        .unwrap();
+    let body = b"key=value";
+    let mut first = rules.transaction(Request::new("POST").with_request_body(body));
+    assert_eq!(first.request_body_processor(), "");
+    first.process_request_headers().unwrap();
+    assert_eq!(first.request_body_processor(), "URLENCODED");
+    first.process_request_body().unwrap();
+    assert_eq!(
+        first.request_body_arguments().unwrap()[0].value.as_bytes(),
+        b"value"
+    );
+
+    let mut isolated = rules.transaction(Request::new("GET").with_request_body(body));
+    isolated.process_request_headers().unwrap();
+    assert_eq!(isolated.request_body_processor(), "");
+    isolated.process_request_body().unwrap();
+    assert!(isolated.request_body_arguments().is_none());
+}
+
+#[test]
 fn request_uri_without_query_and_empty_query_are_distinct() {
     assert_eq!(Request::with_uri(b"GET", b"/path").uri_query(), None);
     assert_eq!(

@@ -11,6 +11,7 @@ pub(super) struct PhaseInputs<'a> {
     pub response_status: Option<u16>,
     pub response_body: Option<&'a [u8]>,
     pub response_body_access: bool,
+    pub request_body_processor: &'a mut &'static str,
 }
 
 pub(super) fn phase(
@@ -125,6 +126,7 @@ pub(super) fn phase(
                 RuleAction::Skip { count } => skip_remaining = *count,
                 RuleAction::SkipAfter { marker } => skip_to_marker = Some(marker),
                 RuleAction::SetVar { expression } => state.apply_setvar_bytes(expression)?,
+                RuleAction::RequestBodyProcessor { name } => *inputs.request_body_processor = *name,
                 RuleAction::Deny { status } => {
                     return Ok((
                         Outcome::Deny {
@@ -196,7 +198,8 @@ mod tests {
                     method: b"POST",
                     response_status: None,
                     response_body: None,
-                    response_body_access: false
+                    response_body_access: false,
+                    request_body_processor: &mut ""
                 },
                 &mut TransactionState::default()
             )
@@ -216,7 +219,8 @@ mod tests {
                     method: b"GET",
                     response_status: None,
                     response_body: None,
-                    response_body_access: false
+                    response_body_access: false,
+                    request_body_processor: &mut ""
                 },
                 &mut TransactionState::default()
             )
@@ -233,7 +237,8 @@ mod tests {
                     method: b"POST",
                     response_status: None,
                     response_body: None,
-                    response_body_access: false
+                    response_body_access: false,
+                    request_body_processor: &mut ""
                 },
                 &mut TransactionState::default()
             )
@@ -291,7 +296,8 @@ mod tests {
                     method: b"POST",
                     response_status: None,
                     response_body: None,
-                    response_body_access: false
+                    response_body_access: false,
+                    request_body_processor: &mut "",
                 },
                 &mut state
             ),
@@ -331,7 +337,8 @@ mod tests {
                     method: b"POST",
                     response_status: None,
                     response_body: None,
-                    response_body_access: false
+                    response_body_access: false,
+                    request_body_processor: &mut "",
                 },
                 &mut state
             ),
