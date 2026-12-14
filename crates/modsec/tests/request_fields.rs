@@ -51,6 +51,35 @@ fn body_processor_default_is_content_type_derived_and_transaction_local() {
 }
 
 #[test]
+fn phase_two_parses_and_exposes_urlencoded_body_per_transaction() {
+    let rules = modsec::Engine.load("SecRuleEngine On\n").unwrap();
+    let headers = [Header {
+        name: b"Content-Type",
+        value: b"application/x-www-form-urlencoded",
+    }];
+    let body = b"x=one+two&x=%FF&empty=";
+    let mut tx = rules.transaction(
+        Request::new("POST")
+            .with_headers(&headers)
+            .with_request_body(body),
+    );
+    assert!(tx.request_body_arguments().is_none());
+    tx.process_request_body().unwrap();
+    let args = tx.request_body_arguments().unwrap();
+    assert_eq!(args.len(), 3);
+    assert_eq!(args[0].name.as_bytes(), b"x");
+    assert_eq!(args[0].value.as_bytes(), b"one two");
+    assert_eq!(args[1].value.as_bytes(), b"\xff");
+    assert_eq!(args[2].name.as_bytes(), b"empty");
+    assert_eq!(args[2].value.as_bytes(), b"");
+
+    let mut no_body = rules.transaction(Request::new("POST").with_headers(&headers));
+    no_body.process_request_body().unwrap();
+    assert!(no_body.request_body_arguments().is_none());
+    assert!(tx.request_body_arguments().is_some());
+}
+
+#[test]
 fn request_uri_without_query_and_empty_query_are_distinct() {
     assert_eq!(Request::with_uri(b"GET", b"/path").uri_query(), None);
     assert_eq!(

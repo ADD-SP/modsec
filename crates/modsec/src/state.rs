@@ -70,6 +70,8 @@ pub enum StateError {
     MissingVariable(String),
     InvalidSetVar(String),
     PreviousExecutionFailed,
+    /// Request-body argument parsing failed.
+    FormProcessing(crate::FormError),
 }
 
 impl std::fmt::Display for StateError {
@@ -82,6 +84,7 @@ impl std::fmt::Display for StateError {
             Self::PreviousExecutionFailed => {
                 f.write_str("request-header execution previously failed")
             }
+            Self::FormProcessing(error) => write!(f, "request-body form parsing failed: {error}"),
         }
     }
 }

@@ -199,6 +199,7 @@ impl RuleSet {
             state: state::TransactionState::default(),
             messages: Vec::new(),
             request_body_processor,
+            parsed_form: None,
         }
     }
 }
@@ -335,6 +336,7 @@ pub struct Transaction<'s, 'r> {
     state: state::TransactionState,
     messages: Vec<RuleMessage>,
     request_body_processor: &'static str,
+    parsed_form: Option<Vec<OwnedArgument<'r>>>,
 }
 
 fn initial_body_processor(request: &Request<'_>) -> &'static str {
@@ -367,9 +369,13 @@ impl<'s, 'r> Transaction<'s, 'r> {
     /// Return the effective request-body processor name selected for this transaction.
     ///
     /// The value is initialized from the first `Content-Type` header. This slice
-    /// currently recognizes URL-encoded content only; it does not claim body parsing.
+    /// recognizes URL-encoded content when phase two has parsed a present body.
     pub fn request_body_processor(&self) -> &'static str {
         self.request_body_processor
+    }
+    /// Parsed URL-encoded request-body arguments, available after successful phase two.
+    pub fn request_body_arguments(&self) -> Option<&[OwnedArgument<'r>]> {
+        self.parsed_form.as_deref()
     }
     /// Return the ordered rule-message records produced by this transaction.
     pub fn messages(&self) -> &[RuleMessage] {
@@ -481,6 +487,23 @@ impl<'s, 'r> Transaction<'s, 'r> {
         }
         if self.processed_body {
             return Ok(Outcome::Continue);
+        }
+        if self.request_body_processor == "URLENCODED"
+            && let Some(body) = self.request.request_body()
+        {
+            self.parsed_form = Some(
+                parse_form(
+                    body,
+                    FormLimits {
+                        max_bytes: 1_048_576,
+                        max_fields: 10_000,
+                    },
+                )
+                .map_err(|error| {
+                    self.processing_failed = true;
+                    state::StateError::FormProcessing(error)
+                })?,
+            );
         }
         self.processed_body = true;
         let evaluated = evaluate::phase(
