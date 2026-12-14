@@ -35,6 +35,26 @@ verification/official/scripts/run-reference-header-selftest "$PWD"
 verification/official/scripts/run-candidate-regression-selftest /tmp/engine
 ```
 
+### 参考端请求头 JSONL 适配器约定（仅合成测试）
+
+编译后的参考端请求头运行器与 JSONL 适配器使用**不同协议**：每个 TSV 行依次包含十六进制编码的规则、URI、方法、版本，随后是零个或多个 `hex-name:hex-value` 请求头。适配器把每行一个 JSON 对象转换为该协议；不会把 JSONL 直接传给 C++ 进程。
+
+可接受输入为一个 JSON 对象，包含非空且不含 NUL 的字符串 `id`、字符串 `rules`，以及恰好含一个对象的 `transactions` 数组。该对象必须显式包含非空字符串 `uri`、`method`、`version`，以及由双字符串对组成的 `request_headers` 数组。字段名大小写敏感且必须完全一致。可选 envelope 字段为 `v`、`original`、`ledger`、`reference`；这些字段及其他已接受输入成员均予保留。原始输入行以 `raw_jsonl` 原样保留；请求头顺序及重复项也保留。
+
+有效的最小行（字段大小写敏感）：`{"id":"control","rules":"SecRuleEngine On","transactions":[{"uri":"/","method":"GET","version":"1.1","request_headers":[]}]}`。格式错误示例：`{"id":4,...}` 分类为 `invalid_case`（ID 必须是字符串）；`{"id":"x","rules":"","transactions":[{"uri":"/","method":"GET","version":"1.1"}]}` 分类为 `invalid_case`（必须显式提供 headers）；`{not-json` 分类为 `invalid_json`。
+
+格式错误的 JSON 分类为 `invalid_json`；缺少必需字段、格式错误或类型不符分类为 `invalid_case`。结构有效但超出运行器可表示子集的记录分类为 `unsupported`（原因写入 `record.reference.errors`），而非 invalid；例如事务数不为一、未知 envelope/事务字段或规则超出支持的请求头/执行阶段语法。参考端结果写入 `record.reference`，外层 `id` 复制输入 ID。`observed` 仅表示获得了观测，不代表预期断言通过。成功事务映射为 `http_status`（无干预时为字符串 `"0"`），干预状态例如字符串 `"403"`；这不代表完整回归语义。
+
+候选端回归路径有意采用不同处理：`--candidate-regression` 当前返回 `unsupported_transport`，因为候选运行器需要 JSONL，而参考执行器使用 TSV。这是传输限制，不表示候选引擎拒绝该用例。不要与 `run-candidate-regression-selftest` 混淆；后者直接测试另一个独立的合成候选运行器。
+
+从仓库根目录运行已实际测试的参考端请求头自测：
+
+```sh
+verification/official/scripts/run-reference-header-selftest /workspace
+```
+
+其合成用例 ID 精确为 `accept`、`reject`、`bad-rule`：预期依次为 `ok` 且无干预、`ok` 且干预状态 403、以及规则拒绝时的 `error`。JSONL 适配器批次还核对 ID `control`、`deny`、`multi`、`endpoint`、`body`、`response`、`later-phase`、`wait`、`header-type`、`missing`、无 ID 的格式错误 JSON、数字 ID `4` 和 `tail`；预期分类依次涵盖 observed/HTTP 0、observed/HTTP 403、不可表示记录的 unsupported、格式错误字段的 invalid_case、格式错误 JSON 的 invalid_json，以及恢复后的 tail 为 observed。候选传输记录为 `unsupported_transport`。以上仅为合成协议检查，不是官方语料示例或范围声明。
+
 候选端语言语料流程（读取测试语料，不会修改）：
 
 ```sh

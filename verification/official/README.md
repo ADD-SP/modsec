@@ -37,6 +37,26 @@ verification/official/scripts/run-reference-header-selftest "$PWD"
 verification/official/scripts/run-candidate-regression-selftest /tmp/engine
 ```
 
+### Reference header JSONL adapter contract (synthetic only)
+
+The compiled reference header runner uses a **different protocol** from the JSONL adapter: one TSV row contains hex-encoded rules, URI, method, version, then zero or more `hex-name:hex-value` headers. The adapter translates one JSON object per input line to that protocol; it does not pass JSONL directly to the C++ process.
+
+Accepted input is one JSON object with a non-empty, NUL-free string `id`, string `rules`, and `transactions` array containing exactly one object. That object must explicitly contain non-empty string `uri`, `method`, and `version`, plus `request_headers` as an array of two-string pairs. These are exact, case-sensitive field names. Optional envelope keys are `v`, `original`, `ledger`, and `reference`; they are retained, as are all accepted input members. The original line is retained verbatim as `raw_jsonl`. Header order and repeated headers are retained.
+
+Valid minimal row (field casing is significant): `{"id":"control","rules":"SecRuleEngine On","transactions":[{"uri":"/","method":"GET","version":"1.1","request_headers":[]}]}`. Malformed examples: `{"id":4,...}` is `invalid_case` (ID must be a string); `{"id":"x","rules":"","transactions":[{"uri":"/","method":"GET","version":"1.1"}]}` is `invalid_case` (headers must be explicit); `{not-json` is `invalid_json`.
+
+Malformed JSON yields `invalid_json`; malformed/missing required fields or wrong types yield `invalid_case`. Valid records outside this runner's representable subset yield `unsupported` (with a reason in `record.reference.errors`), not invalid: this includes transaction counts other than one, unknown envelope/transaction fields, and rules outside the supported header/phase grammar. The reference result is stored in `record.reference`; the outer `id` copies the input ID. `observed` means an observation was obtained, not that expectations passed. The runner maps a successful transaction to `http_status` (`"0"` when no intervention) and intervention status (e.g. `"403"`); it does not claim full regression semantics.
+
+The candidate regression path is intentionally distinct: `--candidate-regression` currently returns `unsupported_transport`, because the candidate runner expects JSONL while the reference executor speaks TSV. This is a transport limitation, not evidence that the candidate engine rejects the case. Do not confuse this with `run-candidate-regression-selftest`, which directly tests a separate synthetic candidate runner.
+
+Run the tested live reference-header self-test from the repository root:
+
+```sh
+verification/official/scripts/run-reference-header-selftest /workspace
+```
+
+Its synthetic `id` values are exactly `accept`, `reject`, and `bad-rule`: expected outcomes are respectively `ok` with no intervention, `ok` with intervention status 403, and `error` for rejected rules. Its JSONL adapter batch additionally checks IDs `control`, `deny`, `multi`, `endpoint`, `body`, `response`, `later-phase`, `wait`, `header-type`, `missing`, malformed JSON (no ID), numeric ID `4`, and `tail`; expected classifications are observed/HTTP 0, observed/HTTP 403, unsupported for the unrepresentable cases, invalid_case for malformed fields, invalid_json for malformed JSON, and observed for the recovered tail. Candidate transport rows are `unsupported_transport`. These are synthetic protocol checks only, not official-corpus examples or scope claims.
+
 Candidate language corpus pipeline (consumes test corpus; never edits it):
 
 ```sh
