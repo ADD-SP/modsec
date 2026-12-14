@@ -228,8 +228,11 @@ fn differs(actual: &Value, reference: &Value) -> bool {
 }
 
 fn comparable_pair(actual: &Value, reference: &Value) -> (Value, Value) {
-    let actual = comparable_view(actual);
-    let reference = comparable_view(reference);
+    // Distinguish failed projections on each side: malformed transport data
+    // must never become a false equality merely because both errors match.
+    let actual = comparable_view(actual).unwrap_or_else(|e| json!({"actual_transport_error":e}));
+    let reference =
+        comparable_view(reference).unwrap_or_else(|e| json!({"reference_transport_error":e}));
     (actual, reference)
 }
 
@@ -278,10 +281,8 @@ fn semantic_log_message(value: Option<&Value>) -> Value {
 // Audit renderers have different wire formats and host metadata. Compare
 // common transaction/request/response semantics, retaining all other data in
 // raw evidence rather than equating opaque serialized strings.
-fn semantic_audit(tx: &Value) -> Value {
-    let Some(raw) = tx.get("audit") else {
-        return Value::Null;
-    };
+fn semantic_audit(tx: &Value) -> Result<Value, String> {
+    let raw = tx.get("audit").ok_or("missing audit field")?;
     let value = if let Some(bytes) = raw.get("raw_bytes").and_then(Value::as_array) {
         // The candidate API currently renders the native multipart audit
         // format as bytes, while ModSecurity's public adapter returns JSON.
@@ -289,14 +290,14 @@ fn semantic_audit(tx: &Value) -> Value {
         // the raw observation for later, richer projections.
         let bytes = bytes
             .iter()
-            .map(|value| value.as_u64().and_then(|b| u8::try_from(b).ok()))
-            .collect::<Option<Vec<_>>>();
-        let Some(bytes) = bytes else {
-            return Value::Null;
-        };
-        let Ok(text) = String::from_utf8(bytes) else {
-            return Value::Null;
-        };
+            .map(|value| {
+                let n = value
+                    .as_u64()
+                    .ok_or_else(|| "audit byte is not an unsigned integer".to_owned())?;
+                u8::try_from(n).map_err(|_| "audit byte is outside u8 range".to_owned())
+            })
+            .collect::<Result<Vec<_>, String>>()?;
+        let text = String::from_utf8(bytes).map_err(|e| format!("audit is not UTF-8: {e}"))?;
         let sections = native_audit_sections(&text);
         let mut transaction = serde_json::Map::new();
         if let Some(metadata) = sections.get(&'A')
@@ -331,17 +332,19 @@ fn semantic_audit(tx: &Value) -> Value {
             "transaction".into(),
             Value::Object(transaction),
         )]))
-    } else if let Some(text) = raw.as_str() {
-        let Ok(v) = serde_json::from_str::<Value>(text) else {
-            return Value::Null;
-        };
-        v
-    } else {
+    } else if raw.is_object() {
         raw.clone()
+    } else if let Some(text) = raw.as_str() {
+        serde_json::from_str::<Value>(text).map_err(|e| format!("invalid audit JSON: {e}"))?
+    } else {
+        return Err("audit must be a JSON string or raw_bytes array".into());
     };
-    let Some(transaction) = value.get("transaction") else {
-        return Value::Null;
-    };
+    let transaction = value
+        .get("transaction")
+        .ok_or("audit JSON missing transaction object")?;
+    if !transaction.is_object() {
+        return Err("audit transaction must be an object".into());
+    }
     let request = transaction.get("request").unwrap_or(&Value::Null);
     let response = transaction.get("response").unwrap_or(&Value::Null);
     let mut fields = serde_json::Map::new();
@@ -360,7 +363,7 @@ fn semantic_audit(tx: &Value) -> Value {
             fields.insert(name.to_owned(), value.clone());
         }
     }
-    Value::Object(fields)
+    Ok(Value::Object(fields))
 }
 
 fn native_audit_sections(text: &str) -> std::collections::BTreeMap<char, String> {
@@ -391,7 +394,7 @@ fn native_audit_sections(text: &str) -> std::collections::BTreeMap<char, String>
 /// observations. Phase return codes are retained on the reference side only in
 /// raw evidence; the candidate API exposes success/error rather than integers.
 /// Logs and interventions are compared when present on both sides.
-fn comparable_view(value: &Value) -> Value {
+fn comparable_view(value: &Value) -> Result<Value, String> {
     let explicit_phase_schema = value.get("phase_schema").and_then(Value::as_u64) == Some(2);
     // Neither adapter executes transactions after rule rejection: the C++
     // adapter reports an error placeholder for every supplied transaction,
@@ -405,7 +408,7 @@ fn comparable_view(value: &Value) -> Value {
         .into_iter()
         .flatten()
         .filter(|_| !rejected)
-        .map(|tx| {
+        .map(|tx| -> Result<Value, String> {
             // Project phase outcomes rather than just their count. The candidate
             // API returns Result while ModSecurity returns an integer; zero is
             // the reference adapter's ordinary success value. Preserve nonzero
@@ -566,17 +569,17 @@ fn comparable_view(value: &Value) -> Value {
                 .get("audit_enabled")
                 .and_then(Value::as_bool)
                 .unwrap_or(false);
-            json!({"phases":phases,"logs":logs,"intervention":intervention,"probes":probes,
-                "audit":if audit_enabled { semantic_audit(tx) } else { Value::Null },
-                "audit_error":if audit_enabled {tx.get("audit_error").cloned().unwrap_or(Value::Null)} else {Value::Null}})
+            Ok(json!({"phases":phases,"logs":logs,"intervention":intervention,"probes":probes,
+                "audit":if audit_enabled && tx.get("audit").is_some_and(|audit| !audit.is_null()) { semantic_audit(tx).map_err(|e| format!("audit transport error: {e}"))? } else { Value::Null },
+                "audit_error":if audit_enabled {tx.get("audit_error").cloned().unwrap_or(Value::Null)} else {Value::Null}}))
         })
-        .collect();
-    json!({
+        .collect::<Result<Vec<_>, _>>()?;
+    Ok(json!({
         "load": value.get("load"),
         "reason": value.get("reason"),
         "audit_enabled": value.get("audit_enabled"),
         "transactions": transactions,
-    })
+    }))
 }
 
 fn validate_observation(value: &Value, case: &Case) -> Result<(), String> {
@@ -692,6 +695,10 @@ fn validate_observation(value: &Value, case: &Case) -> Result<(), String> {
                 return Err(format!(
                     "transactions[{i}] must provide exactly one of non-null audit or string audit_error when auditing is enabled"
                 ));
+            }
+            if audit_present {
+                semantic_audit(tx)
+                    .map_err(|error| format!("transactions[{i}].audit is invalid: {error}"))?;
             }
         }
         if tx.get("probes").is_some_and(|v| !v.is_array()) {
@@ -1481,7 +1488,7 @@ mod tests {
         let actual = &evidence["actual_raw"];
         let reference = &evidence["reference_raw"];
         assert_eq!(comparable_view(actual), comparable_view(reference));
-        let view = comparable_view(actual);
+        let view = comparable_view(actual).unwrap();
         let probes = view["transactions"][0]["probes"].as_array().unwrap();
         let setvar_phase = probes
             .iter()
@@ -1810,9 +1817,15 @@ mod tests {
             "response":{"http_code":200}
         }}});
         let reference = json!({"audit":"{\"transaction\":{\"client_ip\":\"127.0.0.1\",\"client_port\":12345,\"host_ip\":\"127.0.0.1\",\"host_port\":80,\"is_interrupted\":false,\"request\":{\"method\":\"GET\",\"http_version\":\"1.1\",\"uri\":\"/\"},\"response\":{\"http_code\":200}}}"});
-        assert_eq!(semantic_audit(&candidate), semantic_audit(&reference));
+        assert_eq!(
+            semantic_audit(&candidate).unwrap(),
+            semantic_audit(&reference).unwrap()
+        );
         let changed = json!({"audit":{"transaction":{"client_ip":"192.0.2.1"}}});
-        assert_ne!(semantic_audit(&candidate), semantic_audit(&changed));
+        assert_ne!(
+            semantic_audit(&candidate).unwrap(),
+            semantic_audit(&changed).unwrap()
+        );
     }
 
     #[test]
@@ -1820,9 +1833,30 @@ mod tests {
         let native = "-----A--\n[01/Jan/2000:00:00:00 +0000] slate-tx 192.0.2.1 42 198.51.100.2 8080\n-----B--\nGET /blocked HTTP/1.1\n\n-----F--\nHTTP/1.1 403\n-----Z--\n";
         let candidate = json!({"audit":{"raw_bytes":native.bytes().collect::<Vec<_>>()}});
         let reference = json!({"audit":"{\"transaction\":{\"client_ip\":\"192.0.2.1\",\"client_port\":42,\"host_ip\":\"198.51.100.2\",\"host_port\":8080,\"request\":{\"method\":\"GET\",\"uri\":\"/blocked\",\"http_version\":\"1.1\"},\"response\":{\"http_code\":403}}}"});
-        assert_eq!(semantic_audit(&candidate), semantic_audit(&reference));
+        assert_eq!(
+            semantic_audit(&candidate).unwrap(),
+            semantic_audit(&reference).unwrap()
+        );
         let changed = json!({"audit":"{\"transaction\":{\"client_ip\":\"192.0.2.1\",\"client_port\":42,\"host_ip\":\"198.51.100.2\",\"host_port\":8080,\"request\":{\"method\":\"GET\",\"uri\":\"/other\",\"http_version\":\"1.1\"},\"response\":{\"http_code\":403}}}"});
-        assert_ne!(semantic_audit(&candidate), semantic_audit(&changed));
+        assert_ne!(
+            semantic_audit(&candidate).unwrap(),
+            semantic_audit(&changed).unwrap()
+        );
+    }
+
+    #[test]
+    fn audit_decode_rejects_malformed_bytes_json_and_missing_transaction() {
+        for audit in [
+            json!({"raw_bytes":[256]}),
+            json!({"raw_bytes":[255]}),
+            json!("{"),
+            json!("{\"other\":{}}"),
+            Value::Null,
+        ] {
+            assert!(semantic_audit(&json!({"audit":audit})).is_err());
+        }
+        let valid = json!({"audit":{"raw_bytes":b"{\"transaction\":{}}".to_vec()}});
+        assert_eq!(semantic_audit(&valid).unwrap(), json!({}));
     }
 
     #[test]
