@@ -56,6 +56,16 @@ def main():
                                  "actual_parser_error": None, "assertion": "mismatch"})
                     totals["failures"] += 1
                 else:
+                    # The native probe currently exposes stage outcomes and
+                    # rule-message callbacks, not debug/error/audit log files
+                    # or redirect URL. Do not count these assertions as passes.
+                    unavailable = {}
+                    for key in ("debug_log", "error_log", "audit_log", "redirect_url"):
+                        if key in expected:
+                            unavailable[key] = {"expected": expected[key],
+                                                "assertion": "unavailable_evidence"}
+                    item["expected_assertions"] = unavailable
+                    item["unverified_expected_fields"] = sorted(unavailable)
                     totals["observed"] += 1
             else:
                 message = result.stderr.strip()
