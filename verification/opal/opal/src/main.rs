@@ -198,7 +198,10 @@ fn audit_observation(tx: &Value) -> Value {
         None | Some(Value::Null) => json!({"status":"missing"}),
         Some(Value::String(raw)) => match parse_audit_json(raw) {
             Ok(record) => json!({"status":"valid","record":normalize_audit_record(record)}),
-            Err(_error) => json!({"status":"invalid"}),
+            // Invalid observations are not interchangeable: retain both the
+            // exact evidence and parser diagnosis so distinct corruption can
+            // never collapse to a false equality.
+            Err(error) => json!({"status":"invalid","raw":raw,"error":error.to_string()}),
         },
         Some(other) => {
             json!({"status":"invalid","error":format!("audit_raw must be a JSON string, got {}", other_type(other))})
@@ -852,7 +855,10 @@ mod tests {
     fn audit_absence_and_malformed_record_are_explicit() {
         assert_eq!(audit_observation(&json!({})), json!({"status":"missing"}));
         let invalid = audit_observation(&json!({"audit_raw":"not json"}));
-        assert_eq!(invalid, json!({"status":"invalid"}));
+        assert_eq!(invalid["status"], "invalid");
+        assert_eq!(invalid["raw"], "not json");
+        let other = audit_observation(&json!({"audit_raw":"also not json"}));
+        assert_ne!(invalid, other);
     }
     #[test]
     fn incomplete_adapters_fail_closed() {
@@ -944,8 +950,16 @@ mod tests {
 
     #[test]
     fn invalid_reply_is_execution_failure_not_a_comparison() {
-        let path = std::env::temp_dir().join(format!("opal-invalid-{}", std::process::id()));
-        std::fs::write(&path, "#!/bin/sh\necho not-json\n").unwrap();
+        let path = std::env::temp_dir().join(format!(
+            "opal-invalid-{}-{:?}",
+            std::process::id(),
+            std::thread::current().id()
+        ));
+        std::fs::write(
+            &path,
+            "#!/bin/sh\nIFS= read -r request || exit 2\nprintf 'not-json\\n'\n",
+        )
+        .unwrap();
         let mut permissions = std::fs::metadata(&path).unwrap().permissions();
         #[cfg(unix)]
         {
@@ -954,13 +968,13 @@ mod tests {
         }
         std::fs::set_permissions(&path, permissions).unwrap();
         let mut worker = Worker::start(path.to_str().unwrap()).unwrap();
-        assert!(
-            worker
-                .request_with_timeout(&json!({}), Duration::from_secs(1))
-                .unwrap_err()
-                .contains("invalid JSON")
-        );
+        let error = worker
+            .request_with_timeout(&json!({}), Duration::from_secs(1))
+            .unwrap_err();
+        assert!(error.contains("invalid JSON"), "{error}");
         drop(worker);
+        // Drop synchronously terminates and waits for the child before this
+        // test removes its script or proceeds to another error category.
         std::fs::remove_file(path).unwrap();
     }
     #[test]

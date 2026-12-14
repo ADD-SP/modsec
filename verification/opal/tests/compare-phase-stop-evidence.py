@@ -48,6 +48,10 @@ def main():
     for index, (r, c) in enumerate(zip(refs, candidates)):
         rt, ct = r["transactions"][0], c["transactions"][0]
         raw, left, right, diffs = compare(rt, ct)
+        # Each fixture is an independently compared reference/candidate pair;
+        # assertions below are regressions over that result, not a self-check
+        # of one script's output or a production-engine compatibility claim.
+        assert not diffs, f"case {index} paired observation mismatch: {diffs}"
         if index == 2:
             # The checked-in reference observation has an empty URL (deny).
             # Give it the actual redirect shape from case 3, preserving its
