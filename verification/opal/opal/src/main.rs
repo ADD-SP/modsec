@@ -209,7 +209,7 @@ fn audit_observation(tx: &Value) -> Value {
             Err(error) => json!({"status":"invalid","raw":raw,"error":error.to_string()}),
         },
         Some(other) => {
-            json!({"status":"invalid","error":format!("audit_raw must be a JSON string, got {}", other_type(other))})
+            json!({"status":"invalid","raw":other,"error":format!("audit_raw must be a JSON string, got {}", other_type(other))})
         }
     }
 }
@@ -870,6 +870,25 @@ fn rejection_is_inconclusive(actual: &Value, reference: &Value) -> bool {
     )
 }
 
+// Invalid/unparsed audit payloads carry evidence but cannot establish parity.
+// Keep the transaction index in the diagnostic, including when both sides
+// have the same parser failure or unsupported transport shape.
+fn audit_uncomparable(actual: &Value, reference: &Value) -> Vec<usize> {
+    let mut indexes = Vec::new();
+    let a = actual.get("transactions").and_then(Value::as_array);
+    let r = reference.get("transactions").and_then(Value::as_array);
+    for i in 0..a.map_or(0, Vec::len).max(r.map_or(0, Vec::len)) {
+        let invalid = [a.and_then(|xs| xs.get(i)), r.and_then(|xs| xs.get(i))]
+            .into_iter()
+            .flatten()
+            .any(|tx| audit_observation(tx)["status"] == "invalid");
+        if invalid {
+            indexes.push(i);
+        }
+    }
+    indexes
+}
+
 fn process(line: &str, actual: &mut Worker, reference: &mut Worker) -> Value {
     let parsed: Value = match serde_json::from_str(line) {
         Ok(v) => v,
@@ -893,23 +912,28 @@ fn process(line: &str, actual: &mut Worker, reference: &mut Worker) -> Value {
     let na = normalize_for(&a, false, disabled);
     let nr = normalize_for(&r, true, disabled);
     let paths = category(&na, &nr);
+    let audit_indexes = if disabled {
+        Vec::new()
+    } else {
+        audit_uncomparable(&a, &r)
+    };
     let fingerprint = discrepancy_fingerprint(&parsed, &paths, &na, &nr);
     // Preserve diagnostics in raw outcomes; compare only the conservative
     // cross-engine taxonomy added to normalized results.
     let inconclusive_rejections = rejection_is_inconclusive(&a, &r);
-    let minimized = if paths.is_empty() || inconclusive_rejections {
+    let minimized = if paths.is_empty() || inconclusive_rejections || !audit_indexes.is_empty() {
         None
     } else {
         Some(reduce(parsed.clone(), actual, reference, &fingerprint))
     };
-    let status = if inconclusive_rejections {
+    let status = if inconclusive_rejections || !audit_indexes.is_empty() {
         "inconclusive"
     } else if paths.is_empty() {
         "equal"
     } else {
         "different"
     };
-    json!({"id":parsed.get("id"),"status":status,"category":paths,"fingerprint":fingerprint,"actual_raw":a,"reference_raw":r,"actual_normalized":na,"reference_normalized":nr,"input":parsed,"minimized_input":minimized,"note":if inconclusive_rejections {Some("both implementations rejected the rules but public diagnostics do not establish a shared semantic cause" )} else {None}})
+    json!({"id":parsed.get("id"),"status":status,"category":paths,"fingerprint":fingerprint,"actual_raw":a,"reference_raw":r,"actual_normalized":na,"reference_normalized":nr,"input":parsed,"minimized_input":minimized,"note":if !audit_indexes.is_empty() {Some(format!("audit observations are uncomparable at transaction indexes {audit_indexes:?}; inspect actual_raw and reference_raw"))} else if inconclusive_rejections {Some("both implementations rejected the rules but public diagnostics do not establish a shared semantic cause".to_owned())} else {None}})
 }
 
 fn execution_error(
@@ -985,8 +1009,14 @@ fn same_discrepancy(
             let na = normalize_for(&a, false, disabled);
             let nr = normalize_for(&r, true, disabled);
             let paths = category(&na, &nr);
+            let audit_indexes = if disabled {
+                Vec::new()
+            } else {
+                audit_uncomparable(&a, &r)
+            };
             !paths.is_empty()
                 && !rejection_is_inconclusive(&a, &r)
+                && audit_indexes.is_empty()
                 && discrepancy_fingerprint(input, &paths, &na, &nr) == expected
         }
         _ => false,
@@ -1050,6 +1080,32 @@ mod tests {
         assert_eq!(invalid["raw"], "not json");
         let other = audit_observation(&json!({"audit_raw":"also not json"}));
         assert_ne!(invalid, other);
+        assert_eq!(
+            audit_uncomparable(
+                &json!({"transactions":[{"audit_raw":"bad"}]}),
+                &json!({"transactions":[{"audit_raw":"bad"}]})
+            ),
+            [0]
+        );
+        let unsupported = audit_observation(&json!({"audit_raw":{"byte_hex":"00"}}));
+        assert_eq!(unsupported["raw"]["byte_hex"], "00");
+        assert_eq!(
+            audit_uncomparable(
+                &json!({"transactions":[{"audit_raw":{"byte_hex":"00"}}]}),
+                &json!({"transactions":[{"audit_raw":"{}"}]})
+            ),
+            [0]
+        );
+    }
+
+    #[test]
+    fn audit_comparability_tracks_multiple_transactions_without_erasing_differences() {
+        let valid = json!({"transactions":[{"audit_raw":"{\"id\":1}"},{"audit_raw":"bad"},{"audit_raw":"nope"}]});
+        let other = json!({"transactions":[{"audit_raw":"{\"id\":2}"},{"audit_raw":"bad"},{"audit_raw":"different"}]});
+        assert_eq!(audit_uncomparable(&valid, &other), [1, 2]);
+        let a = audit_observation(&json!({"audit_raw":"{\"id\":1}"}));
+        let b = audit_observation(&json!({"audit_raw":"{\"id\":2}"}));
+        assert_ne!(a, b, "valid semantic audit differences remain observable");
     }
     #[test]
     fn byte_hex_representation_roundtrips_and_nested_logs_compare_exactly() {

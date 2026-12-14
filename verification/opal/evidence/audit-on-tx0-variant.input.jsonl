@@ -1,0 +1,1 @@
+{"id":"audit-on-tx0-variant","probes":["TX:foo"],"rules":"SecAuditEngine On\nSecAuditLogParts ABCDEFHIJZ\nSecRuleEngine On\n","transactions":[{"request_body":[[65,0],[255,66]],"request_headers":[["X-Dup","first"],["X-Dup","second"]],"response_body":[[0,128],[67]],"response_headers":[["X-Reply","one"],["X-Reply","two"]]}],"v":1}

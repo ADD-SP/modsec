@@ -63,3 +63,8 @@ OPAL_ENGINE_SOURCE=/tmp/engine ./tests/live-candidate-paired.sh
 此脚本从 `Cargo.toml`/`Cargo.lock` 构建 Opal 程序，从 `$OPAL_ENGINE_SOURCE/crates/modsec/Cargo.toml` 构建候选适配器，并使用 `pkg-config` 提供的 ModSecurity 与 YAJL 编译 `reference.cpp`。脚本检查参考二进制运行时实际链接的 `libmodsecurity.so.3` 路径。可执行文件放在新建临时目录中，流程不使用受版本控制的可执行文件。四个固定夹具直接写在 `tests/live-candidate-paired.sh`：颜色/路径规则、真实无效 action、状态码加 TX 标记、阶段 1 提前 deny 加 TX 标记。完整原始比较结果保存在 `evidence/live-candidate-paired.jsonl`；D3 实际状态依次为 `different`、`inconclusive`、`different`、`different`。因此三个用例观察到差异；共同拒绝的语法用例仍为 inconclusive，因为诊断不能证明根因相同。脚本断言检查观测和传输，不断言相等。另行执行的配对 schema 烟测中 `equal` 仅覆盖选定 schema 夹具，不构成一般兼容性信用。这些作者烟测不提供安全证据或正式资格认定。
 
 仅当规则输入完全属于保守的纯配置 allowlist，且适配器提供对应的审计禁用证据时，已接受用例的审计观测才规范化为 `disabled`。候选端条件为规则已接受、无 `audit_raw`、存在 `audit_logs` 数组及 `audit_error: "audit unavailable"`；参考端条件为规则已接受、存在 `audit_logs`、无审计错误，且诊断传输可解析为含 transaction/request/response 对象的 JSON。参考端以 `{ "byte_hex": "..." }` 表示的 `audit_raw` 只会先按十六进制解码，用于识别该诊断 JSON 传输；任意带标签的字节值仍是比较器不支持的数据。规范化相等性只替换审计观测状态（并移除候选端对应的不可用错误）；原始输入和两端完整原始结果（含完整 `byte_hex` 内容）仍保留在输出/证据中。审计消息、语义日志、干预、生命周期和探针不会被丢弃。规则不在 allowlist 内、审计错误/证据缺失或格式错误，或被比较数据中出现字节标签时，不会被提升为相等；依具体情况仍为 different 或 inconclusive。此窄范围处理仅覆盖已证实禁用审计时的诊断，不证明序列化审计行为。
+
+
+## Audit comparison
+
+格式错误或不支持的审计观测（包括 byte_hex 对象）会标记为 inconclusive，绝不会判为 equal；诊断会指出受影响的事务索引，并保留双方完整原始适配器结果。
