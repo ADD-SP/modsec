@@ -78,12 +78,20 @@ peg::parser! {
 /// `SecRule`/`SecAction`; it does not assert that a directive is semantically supported.
 pub fn parse_directive(source: &str) -> Result<Directive<'_>, ParseError> {
     let (start, body, end) = statement::declaration(source).map_err(|e| ParseError {
-        offset: source.split_inclusive('\n').take(e.location.line.saturating_sub(1))
-            .map(str::len).sum::<usize>() + e.location.column.saturating_sub(1),
+        offset: source
+            .split_inclusive('\n')
+            .take(e.location.line.saturating_sub(1))
+            .map(str::len)
+            .sum::<usize>()
+            + e.location.column.saturating_sub(1),
     })?;
     let head = source[start..body].trim();
     let name = head.split_whitespace().next().unwrap_or("");
-    Ok(Directive { name, body: &source[body..end], span: 0..source.len() })
+    Ok(Directive {
+        name,
+        body: &source[body..end],
+        span: 0..source.len(),
+    })
 }
 
 /// Parse one generated-lexer logical line as a `SecAction` statement.
@@ -142,8 +150,16 @@ mod tests {
     #[test]
     fn dispatches_other_declarations_without_semantic_lowering() {
         for (line, name, body) in [
-            (r#"SecComponentSignature "OWASP_CRS/4.31.0""#, "SecComponentSignature", r#""OWASP_CRS/4.31.0""#),
-            (r#"SecDefaultAction "phase:1,pass""#, "SecDefaultAction", r#""phase:1,pass""#),
+            (
+                r#"SecComponentSignature "OWASP_CRS/4.31.0""#,
+                "SecComponentSignature",
+                r#""OWASP_CRS/4.31.0""#,
+            ),
+            (
+                r#"SecDefaultAction "phase:1,pass""#,
+                "SecDefaultAction",
+                r#""phase:1,pass""#,
+            ),
             ("SecMarker END-SAMPLING", "SecMarker", "END-SAMPLING"),
         ] {
             let parsed = parse_directive(line).unwrap();
