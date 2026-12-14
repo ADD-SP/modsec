@@ -22,6 +22,7 @@ pub(super) fn request_headers(
     removed_rule_tags: &mut Vec<String>,
     removed_rule_ids: &mut Vec<crate::RuleIdRemoval>,
     ip_collection_key: &mut Option<String>,
+    request_body_processor: &mut String,
     collections: &CollectionStore,
 ) -> Result<(Outcome, Vec<crate::RuleMessage>), TransactionError> {
     let EvaluationStage { phase, mode } = stage;
@@ -342,6 +343,9 @@ pub(super) fn request_headers(
         for action in &rule.actions {
             match action {
                 RuleAction::Pass => {}
+                RuleAction::RequestBodyProcessorUrlEncoded => {
+                    *request_body_processor = "URLENCODED".to_owned();
+                }
                 RuleAction::Skip { count } => skip_remaining = *count,
                 RuleAction::SkipAfter { marker } => skip_to_marker = Some(marker),
                 RuleAction::RemoveByTag { tag } => removed_rule_tags.push(tag.clone()),
@@ -597,6 +601,7 @@ mod tests {
                 &mut Vec::new(),
                 &mut Vec::new(),
                 &mut None,
+                &mut String::new(),
                 &empty_store()
             )
             .unwrap()
@@ -618,6 +623,7 @@ mod tests {
                 &mut Vec::new(),
                 &mut Vec::new(),
                 &mut None,
+                &mut String::new(),
                 &empty_store()
             )
             .unwrap()
@@ -636,6 +642,7 @@ mod tests {
                 &mut Vec::new(),
                 &mut Vec::new(),
                 &mut None,
+                &mut String::new(),
                 &empty_store()
             )
             .unwrap()
@@ -701,6 +708,7 @@ mod tests {
                 &mut Vec::new(),
                 &mut Vec::new(),
                 &mut None,
+                &mut String::new(),
                 &empty_store()
             )
             .unwrap(),
@@ -751,6 +759,7 @@ mod tests {
                 &mut Vec::new(),
                 &mut Vec::new(),
                 &mut None,
+                &mut String::new(),
                 &empty_store()
             ),
             Err(TransactionError::State(StateError::MissingVariable(_)))

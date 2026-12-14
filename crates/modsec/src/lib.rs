@@ -746,6 +746,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             &mut self.removed_rule_tags,
             &mut self.removed_rule_ids,
             &mut self.ip_collection_key,
+            &mut self.request_body_processor,
             &self.collections,
         );
         let (outcome, messages) = match evaluated {
@@ -854,6 +855,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             &mut self.removed_rule_tags,
             &mut self.removed_rule_ids,
             &mut self.ip_collection_key,
+            &mut self.request_body_processor,
             &self.collections,
         );
         match evaluated {

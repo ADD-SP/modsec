@@ -213,10 +213,9 @@ pub(super) fn compile(
                             });
                         } else if let Some(processor) = ctl_request_body_processor(control) {
                             compiled.push(processor);
-                        } else if control
-                            .split_once('=')
-                            .is_some_and(|(name, _)| name.eq_ignore_ascii_case("requestBodyProcessor"))
-                        {
+                        } else if control.split_once('=').is_some_and(|(name, _)| {
+                            name.eq_ignore_ascii_case("requestBodyProcessor")
+                        }) {
                             return Err(LoadError::new(line, "unsupported request body processor"));
                         } else {
                             return Err(LoadError::new(
@@ -561,10 +560,9 @@ pub(super) fn compile(
                             });
                         } else if let Some(processor) = ctl_request_body_processor(control) {
                             compiled_actions.push(processor);
-                        } else if control
-                            .split_once('=')
-                            .is_some_and(|(name, _)| name.eq_ignore_ascii_case("requestBodyProcessor"))
-                        {
+                        } else if control.split_once('=').is_some_and(|(name, _)| {
+                            name.eq_ignore_ascii_case("requestBodyProcessor")
+                        }) {
                             return Err(LoadError::new(line, "unsupported request body processor"));
                         } else {
                             return Err(LoadError::new(
