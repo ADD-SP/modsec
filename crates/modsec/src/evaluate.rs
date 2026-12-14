@@ -527,6 +527,9 @@ pub(super) fn request_headers(
                         }
                     }
                 }
+                RuleAction::RequestBodyProcessorUrlEncoded => {
+                    *request_body_processor = "URLENCODED".to_owned();
+                }
                 RuleAction::InitIp { key } => pending_ip_key = Some(key.clone()),
                 RuleAction::Deny { status } => {
                     if mode == RuleEngineMode::On {
@@ -633,6 +636,7 @@ mod tests {
                 &mut Vec::new(),
                 &mut Vec::new(),
                 &mut None,
+                &mut String::new(),
                 &empty_store()
             )
             .unwrap()
@@ -654,6 +658,7 @@ mod tests {
                 &mut Vec::new(),
                 &mut Vec::new(),
                 &mut None,
+                &mut String::new(),
                 &empty_store()
             )
             .unwrap()
@@ -672,6 +677,7 @@ mod tests {
                 &mut Vec::new(),
                 &mut Vec::new(),
                 &mut None,
+                &mut String::new(),
                 &empty_store()
             )
             .unwrap()
@@ -738,6 +744,7 @@ mod tests {
                 &mut Vec::new(),
                 &mut Vec::new(),
                 &mut None,
+                &mut String::new(),
                 &empty_store()
             )
             .unwrap(),
@@ -788,6 +795,7 @@ mod tests {
                 &mut Vec::new(),
                 &mut Vec::new(),
                 &mut None,
+                &mut String::new(),
                 &empty_store()
             ),
             Err(TransactionError::State(StateError::MissingVariable(_)))
