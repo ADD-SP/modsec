@@ -42,7 +42,12 @@
 
 use operators::{NumericOperator, StringOperator};
 mod transformations;
-use std::{error::Error, fmt, panic::{AssertUnwindSafe, catch_unwind}, sync::Arc};
+use std::{
+    error::Error,
+    fmt,
+    panic::{AssertUnwindSafe, catch_unwind},
+    sync::Arc,
+};
 pub use transformations::{Transformation, apply_transformations};
 pub use transformations::{UnicodeMap, UnicodeMapError, apply_transformations_with_map};
 
@@ -1206,11 +1211,13 @@ impl<'s, 'r> Transaction<'s, 'r> {
         if let Some(observer) = &self.ruleset.phase_observer {
             // Observer failures must not influence engine behavior. Catch only ordinary
             // Rust unwinding; panic=abort terminates before this handler can run.
-            let _ = catch_unwind(AssertUnwindSafe(|| observer.on_phase(PhaseEvent {
-                phase: 1,
-                boundary,
-                result,
-            })));
+            let _ = catch_unwind(AssertUnwindSafe(|| {
+                observer.on_phase(PhaseEvent {
+                    phase: 1,
+                    boundary,
+                    result,
+                })
+            }));
         }
     }
 
@@ -1911,16 +1918,24 @@ SecRule IP:name "!@rx ^beta$" "id:900022,phase:1,deny,status:418"
     #[derive(Debug)]
     struct PanickingObserver;
     impl Observer for PanickingObserver {
-        fn on_phase(&self, _: PhaseEvent) { panic!("observer panic"); }
+        fn on_phase(&self, _: PhaseEvent) {
+            panic!("observer panic");
+        }
     }
 
     #[test]
     fn observer_panics_do_not_change_evaluation_or_result() {
         let rules = Engine.load("SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq POST\" \"id:992,phase:1,deny,status:403\"\n").unwrap().with_phase_observer(PanickingObserver);
         let mut matching = rules.transaction(Request::new("POST"));
-        assert!(matches!(matching.process_request_headers().unwrap(), Outcome::Deny { status: 403, .. }));
+        assert!(matches!(
+            matching.process_request_headers().unwrap(),
+            Outcome::Deny { status: 403, .. }
+        ));
         let mut nonmatching = rules.transaction(Request::new("GET"));
-        assert!(matches!(nonmatching.process_request_headers().unwrap(), Outcome::Continue));
+        assert!(matches!(
+            nonmatching.process_request_headers().unwrap(),
+            Outcome::Continue
+        ));
     }
 
     #[test]
