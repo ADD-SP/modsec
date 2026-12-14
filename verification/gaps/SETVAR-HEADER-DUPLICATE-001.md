@@ -54,7 +54,7 @@ values, or forms.
 ## Earlier native reproduction
 
 
-Load through native `RulesSet::loadFromUri` and run a public `Transaction`: 
+Load through native `RulesSet::loadFromUri` and run a public `Transaction`:
 
 ```apache
 SecRuleEngine On
@@ -70,3 +70,48 @@ The Rust permanent regression is `duplicate_header_macro_uses_last_case_insensit
 ## Fix / verification
 
 Macro-only lookup now scans borrowed request headers in reverse order using ASCII-case-insensitive name matching. It does not alter general `RequestVariables` multivalue semantics. Fix revision: `94b282bdc3803e847bbe257e6c68e2b9ba5265e3`. Independent re-verification of this fix remains pending. `cargo test --workspace --locked`, Clippy with warnings denied, and nightly fmt passed on that fix revision.
+
+## Follow-up: absent header expansion (#131 finding 7710402771)
+
+The original spelling and full paired fixture are preserved in public PR #131
+comment 7710402771 and its linked supplement/artifact; consult that comment
+rather than transcribing a reconstructed variant. The inputs used synthetic
+`X-Fruit` values (`blue`, `red`), GET transactions, and documentation-range
+addresses. The targeted case sets `TX.color=left%{REQUEST_HEADERS.X-Fruit}right`
+and observes it through a positive `red` control / phase-1 deny selector.
+
+Raw paired observations reported by the independent public-API probe:
+
+- Native: missing header -> intervention status 421, selecting `leftright`;
+  present `X-Fruit:` -> status 421, also selecting `leftright`.
+- Rust before correction: present-empty -> deny 421/rule 2 and TX color
+  `leftright`; missing -> `MissingVariable("REQUEST_HEADERS.X-Fruit")`, no TX
+  color and no intervention.
+- Duplicates are unaffected by this finding: blue then red selected red (422),
+  reverse alternate-case selected blue (423), and same-case blue then red
+  selected red (422), on both engines as reported by the probe.
+
+Reference and command evidence is in the linked public comment: fixed Rust
+checkout `eb94d3da3203cd12361238a7c236af4e402e7667`, unmodified local
+`pkg-config modsecurity` 3.0.17; public RulesSet/Transaction APIs, no network.
+The recorded native harness command is `c++ /tmp/probe.cpp $(pkg-config
+--cflags --libs modsecurity) -o /tmp/probe`; it executes synthetic GET
+transactions and observes public interventions. Comment 7710402771 includes
+artifact ID `64e7713a-3b5e-4ba5-b878-6ec3f8a9f1dd` with exact source, commands,
+environment, and complete raw output (SHA-256
+`d1115e1d044b68e4621dc7b5059663b48a488cee3090776a4d7eb52244365179`).
+
+Root cause: request-header macro expansion treated a valid lookup that found no
+field like a malformed/unsupported reference and returned `MissingVariable`,
+unlike the native observable expansion of zero bytes. Correction is limited to
+syntactically valid `REQUEST_HEADERS.<name>` / `REQUEST_HEADERS:<name>` macros:
+when the active request has no ASCII-case-insensitive matching field, append no
+bytes and continue. It does not introduce blanket missing-variable fallback;
+missing request context, empty header-name syntax, unknown macros, TX lookups,
+matched-variable references and other errors retain their error paths. Existing
+last-duplicate macro selection and general collection APIs are unchanged.
+Permanent regression: `absent_header_expands_empty_between_literals_but_malformed_macros_error`
+asserts the absent and present-empty marked result (`leftright`) and errors for
+empty header name and unknown reference. Scope is limited to setvar macro
+expansion and the reported synthetic public selectors; not a claim of exhaustive
+v3.0.17 parity.
