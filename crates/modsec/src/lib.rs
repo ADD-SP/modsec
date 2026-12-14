@@ -262,6 +262,7 @@ pub struct RuleSet {
     rules: Vec<Rule>,
     collections: collections::CollectionStore,
     component_signatures: Vec<String>,
+    response_body_access: bool,
 }
 impl RuleSet {
     /// Return effective `SecComponentSignature` values in source order.
@@ -368,6 +369,19 @@ impl Engine {
                 statements.push(compile::Statement::Engine { value, line });
                 continue;
             }
+            if let Ok(directive) = statement::parse_directive(text)
+                && directive.name == "SecResponseBodyAccess"
+            {
+                let value = directive
+                    .body
+                    .split('#')
+                    .next()
+                    .unwrap_or("")
+                    .trim()
+                    .to_owned();
+                statements.push(compile::Statement::ResponseBodyAccess { value, line });
+                continue;
+            }
             if let Ok(action) = statement::parse_action(text) {
                 statements.push(compile::Statement::Action {
                     actions: action.actions.trim_matches('"').to_owned(),
@@ -404,12 +418,14 @@ impl Engine {
             });
         }
 
-        let (enabled, rules, component_signatures) = compile::compile(statements)?;
+        let (enabled, rules, component_signatures, response_body_access) =
+            compile::compile(statements)?;
         Ok(RuleSet {
             enabled,
             rules,
             collections: collections::CollectionStore::default(),
             component_signatures,
+            response_body_access,
         })
     }
 
@@ -648,6 +664,9 @@ impl<'s, 'r> Transaction<'s, 'r> {
 
     /// Evaluate phase-four response-body rules once when response-body access is enabled.
     pub fn process_response_body(&mut self) -> Result<Outcome, TransactionError> {
+        if !self.ruleset.response_body_access {
+            return Ok(Outcome::Continue);
+        }
         self.process_phase_once(4)
     }
 

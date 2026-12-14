@@ -10,6 +10,10 @@ pub(super) enum Statement {
         value: String,
         line: usize,
     },
+    ResponseBodyAccess {
+        value: String,
+        line: usize,
+    },
     ComponentSignature {
         value: String,
     },
@@ -36,17 +40,28 @@ pub(super) enum Statement {
 /// Validate parsed statements and compile their supported semantics.
 pub(super) fn compile(
     statements: impl IntoIterator<Item = Statement>,
-) -> Result<(bool, Vec<Rule>, Vec<String>), LoadError> {
+) -> Result<(bool, Vec<Rule>, Vec<String>, bool), LoadError> {
     let mut enabled = false;
     let mut rules = Vec::new();
     let mut ids = std::collections::HashSet::new();
     let mut phase1_default: Option<crate::defaults::DefaultAction> = None;
     let mut component_signatures = Vec::new();
+    let mut response_body_access = false;
     for statement in statements {
         match statement {
             Statement::ComponentSignature { value } => {
                 component_signatures.push(value);
             }
+            Statement::ResponseBodyAccess { value, line } => match value.as_str() {
+                "On" => response_body_access = true,
+                "Off" => response_body_access = false,
+                _ => {
+                    return Err(LoadError::new(
+                        line,
+                        "SecResponseBodyAccess must be On or Off",
+                    ));
+                }
+            },
             Statement::DefaultAction { body, line } => {
                 let default = crate::defaults::lower(&body)
                     .map_err(|e| LoadError::new(line, e.to_string()))?;
@@ -505,5 +520,5 @@ pub(super) fn compile(
     if marker_names.len() != marker_count {
         return Err(LoadError::new(1, "duplicate SecMarker name"));
     }
-    Ok((enabled, rules, component_signatures))
+    Ok((enabled, rules, component_signatures, response_body_access))
 }
