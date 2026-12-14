@@ -417,6 +417,7 @@ fn parse_form_with_separator(
         fields.push(OwnedArgument {
             name: decode_component(name),
             value: decode_component(value),
+            part_headers: None,
         });
     }
     Ok(fields)
