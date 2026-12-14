@@ -563,7 +563,14 @@ fn xml_processor_ctl_enables_phase_two_xpath_selection_per_transaction() {
         }
     );
 
-    let mut attribute = rules.transaction(Request::new("POST").with_request_body(body));
+    let attribute_rules = modsec::Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecAction \"id:209913,phase:1,pass,ctl:requestBodyProcessor=XML\"\n",
+            "SecRule XML://@* \"@streq gold\" \"id:209912,phase:2,deny,status:406\"\n",
+        ))
+        .unwrap();
+    let mut attribute = attribute_rules.transaction(Request::new("POST").with_request_body(body));
     attribute.process_request_headers().unwrap();
     assert_eq!(
         attribute.process_request_body().unwrap(),
