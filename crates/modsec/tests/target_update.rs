@@ -266,22 +266,46 @@ fn args_names_updates_preserve_order_duplicates_and_empty_labels() {
     // an absent selector. A later exclusion removes only the named candidate.
     let rules = Engine.load("SecRuleEngine On\nSecRule ARGS_NAMES \"@streq fruit\" \"id:20803,phase:1,deny,status:403\"\nSecRuleUpdateTargetById 20803 \"ARGS_NAMES:fruit|ARGS_NAMES:fruit\"\nSecRuleUpdateTargetById 20803 \"!ARGS_NAMES:fruit\"\n").unwrap();
     let args = [
-        Argument { name: b"fruit", value: b"pear" },
-        Argument { name: b"fruit", value: b"plum" },
+        Argument {
+            name: b"fruit",
+            value: b"pear",
+        },
+        Argument {
+            name: b"fruit",
+            value: b"plum",
+        },
     ];
     let mut tx = rules.transaction(Request::new("GET").with_arguments(&args));
     assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
 
     let rules = Engine.load("SecRuleEngine On\nSecRule ARGS_NAMES \"@streq fruit\" \"id:20804,phase:1,deny,status:403\"\nSecRuleUpdateTargetById 20804 \"ARGS_NAMES:fruit|ARGS_NAMES:fruit\"\n").unwrap();
-    let args = [Argument { name: b"fruit", value: b"pear" }, Argument { name: b"fruit", value: b"plum" }];
+    let args = [
+        Argument {
+            name: b"fruit",
+            value: b"pear",
+        },
+        Argument {
+            name: b"fruit",
+            value: b"plum",
+        },
+    ];
     let mut tx = rules.transaction(Request::new("GET").with_arguments(&args));
-    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Deny { status: 403, rule_id: 20804 });
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 20804
+        }
+    );
 }
 
 #[test]
 fn args_names_negative_update_suppresses_candidate_and_empty_selector_is_valid() {
     let rules = Engine.load("SecRuleEngine On\nSecRule REQUEST_METHOD|ARGS_NAMES \"@streq fruit\" \"id:20805,phase:1,deny,status:403\"\nSecRuleUpdateTargetById 20805 \"!ARGS_NAMES:fruit\"\n").unwrap();
-    let args = [Argument { name: b"fruit", value: b"pear" }];
+    let args = [Argument {
+        name: b"fruit",
+        value: b"pear",
+    }];
     let mut tx = rules.transaction(Request::new("GET").with_arguments(&args));
     assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
     assert!(Engine.load("SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq GET\" \"id:20806,phase:1,deny\"\nSecRuleUpdateTargetById 20806 \"ARGS_NAMES:\"\n").is_err());

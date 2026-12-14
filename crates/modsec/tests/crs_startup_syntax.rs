@@ -292,7 +292,10 @@ fn reports_full_pinned_crs_syntax_coverage() {
 fn intact_request_999_common_exceptions_after_public_load_diagnostic() {
     let path = Path::new(CRS).join("rules/REQUEST-999-COMMON-EXCEPTIONS-AFTER.conf");
     let result = Engine.load_file(&path);
-    println!("intact public Engine::load_file {}: {result:?}", path.display());
+    println!(
+        "intact public Engine::load_file {}: {result:?}",
+        path.display()
+    );
     assert!(path.exists(), "pinned source fixture must be present");
 }
 
