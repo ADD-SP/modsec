@@ -102,3 +102,66 @@ valid match; malformed regex is a distinct failure; empty log bytes are
 available evidence and can mismatch. Audit predicates remain
 `unavailable_evidence` because audit bytes are not exposed. Synthetic tests cover
 positive, mismatch, malformed, non-UTF-8 and missing-evidence cases.
+# Rust public-API replay (incremental)
+
+`rust-replay` is a separate, line-oriented adapter that calls the production
+`modsec` public API. Its hex-framed stdin accepts one independent case per line;
+each output line is the corresponding load/phase-1 result, preserving input
+order and preventing transaction state from leaking between cases. Build with
+`cargo build --locked --manifest-path verification/reference-regression/rust-replay/Cargo.toml`
+and run its existing controls with `cargo test --locked --manifest-path
+verification/reference-regression/rust-replay/Cargo.toml`.
+
+This increment is a transport/API smoke harness, not a complete CRS replay.
+It does not claim support for fixture-supplied rules/configuration or fixture
+assertions. The original regression inventory remains separately handled by
+`run_batch.py`; do not treat unsupported/unavailable input as a pass.
+
+### Rust public-Engine batch replay
+
+`python3 verification/reference-regression/run_rust_batch.py /opt/modsecurity-3.0.17/test/test-cases/regression`
+replays the unchanged local JSON regression records through the separate Rust
+adapter. Every output line retains its source path/index and original record.
+The adapter reports Rust load rejection distinctly from observed phase-1 output;
+neither is treated as a native-compatible assertion. Request-body/response data
+and fixture expectations are preserved in `original` but are not yet consumed
+by this public-API adapter. Run the command without piping/truncating output when
+retaining the inventory. This report does not claim full fixture semantic
+coverage.
+
+
+### Replay fidelity and scope (Rust adapter)
+
+The upstream v3.0.17 JSON regression runner is `test/regression/regression.cc` and `regression_test.cc`. It parses the `rules` JSON string array, concatenates its entries into one SecLang source (`update_rules_from_yajl_node`), loads a per-test rules object after loading `SecDebugLogLevel 9`, and skips disabled/resource-incompatible cases. It then provides client/server connection metadata, URI/method/version, request headers/body and response inputs through transaction phases. The Rust adapter currently does **not** reproduce that configuration or setup/skip logic: its `Engine.load` receives only the fixture's decoded `rules` entries joined with newline separators, then creates a narrow method/URI/headers request. This conversion is necessary because fixture JSON contains an array, not a literal source file; source record bytes and SHA are retained, but these are not claimed to be identical to the SecLang bytes loaded. No absent setting is invented.
+
+Rust observations include ordered public-API results for request headers, request body, response headers, response body, and logging. Each fixture expectation is retained with an individual disposition. Only `expected.http_code` compared with the status of an observed deny is evaluated; all other assertions remain unevaluated because the adapter has no verified mapping for them. Frame errors, load rejections, and stage execution errors have distinct typed protocol tags; they are not all reported as Rust rule rejection. Unsupported request/rules shapes are `unsupported_input`. Request bodies, response inputs, connection metadata, enabled/version/resource gates, and the upstream `SecDebugLogLevel 9` application remain unavailable. On the unchanged local 780-record inventory, 134 rows produced acceptance observations, 5 rejection observations, and 639 load rejections (`replayed: 778`); the two `request_headers:invalid TX variable name \`SESSION.score\`` stage execution failures are `adapter_error` rows (`errors: 2`), not successful replays. Actual outcome and per-assertion disposition are distinct. This is replay coverage, not semantic assertion coverage. The JSONL evidence is retained separately; reproduce with the command above.
+
+### Rust replay fidelity boundary
+
+The v3.0.17 JSON runner is in `test/regression/regression.cc` and
+`regression_test.cc`. It decodes the fixture `rules` string array and appends
+each element plus LF to SecLang source (`update_rules_from_yajl_node`). It
+loads `SecDebugLogLevel 9` before each case and applies enabled/resource skip
+gates, then supplies client/server metadata, URI/method/version, request
+headers/body and response input over transaction stages. The Rust replay keeps
+the source file SHA-256, each record's UTF-8 byte range and exact original JSON
+record bytes. Separately it retains each decoded rule string and the exact
+UTF-8 source bytes passed to `Engine::load` (each rule followed by LF); original
+JSON bytes are not represented as SecLang. It also records the upstream
+per-case config source `SecDebugLogLevel 9\n`, but does **not** apply it to the
+Rust engine. It does not reproduce fixture skip gates or other configuration.
+It executes only the supported method/URI/request-header phase-1 subset.
+Per-case expected assertions are retained individually. Only `expected.http_code`
+with a Rust `Outcome::Deny { status, .. }` is evaluated; that mapping records
+expected and actual status and a matched/mismatched disposition. All other
+assertions remain unevaluated; outcomes are not otherwise fixture matches or
+semantic coverage.
+
+Each expected assertion is emitted separately with its disposition, explicit
+mapping, and provenance for the original JSON expectation and available public
+Rust observation. No assertion key is silently treated as mapped to a similarly
+named phase result. A non-object expectation is marked `not_comparable`. This is
+not full assertion coverage or native-runner parity.
+# Assertion comparison boundary
+
+For the narrow observable mapping currently supported, a fixture `expected.http_code` is compared only when the Rust public API reports `Outcome::Deny { status, .. }`; the row records expected and actual status and `matched`/`mismatched`. `Continue` does not imply HTTP 200: the public API has not supplied a response status, so that assertion remains `not_evaluated`. Debug/audit-log assertions and all other unmapped fields remain not evaluated. This is not native-runner parity or full fixture execution.
