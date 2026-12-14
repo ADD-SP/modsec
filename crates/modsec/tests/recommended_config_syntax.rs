@@ -15,3 +15,17 @@ fn lexes_pinned_recommended_config_with_generated_lexer() {
             .any(|token| token.text == "SecAuditLogRelevantStatus")
     );
 }
+
+#[test]
+#[ignore = "opt-in pinned upstream config parser check"]
+fn parses_every_active_statement_without_lowering_configuration_semantics() {
+    let source = include_str!("data/modsecurity.conf-recommended");
+    let statements = modsec::statement::parse_config(source).expect("complete config parses");
+    assert_eq!(statements.len(), 31);
+    assert_eq!(
+        statements.iter().filter(|s| matches!(s, modsec::statement::Statement::Rule(_))).count(),
+        7
+    );
+    assert!(statements.iter().any(|s| matches!(s,
+        modsec::statement::Statement::Directive { name, .. } if name == "SecAuditLogParts")));
+}

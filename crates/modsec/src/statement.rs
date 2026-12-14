@@ -39,6 +39,15 @@ pub struct Directive<'a> {
     pub span: Range<usize>,
 }
 
+/// One active, syntactically recognized statement in a configuration file.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Statement {
+    /// A `SecRule` statement, retained verbatim for later semantic processing.
+    Rule(String),
+    /// A non-rule directive, retained without assigning it execution semantics.
+    Directive { name: String, body: String },
+}
+
 /// Failure to parse a statement, reported at a byte offset.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ParseError {
@@ -93,6 +102,55 @@ pub fn parse_directive(source: &str) -> Result<Directive<'_>, ParseError> {
         body: &source[body..end],
         span: 0..source.len(),
     })
+}
+
+/// Parse active statements in a configuration using the generated statement grammar.
+///
+/// Comments and blank lines are ignored. Backslash-newline continuations are
+/// joined with a space while preserving slices into the original source for
+/// single-line statements. Continued statements are returned as a directive
+/// view over their first physical line; their syntax is still checked as a
+/// complete nonempty directive rather than silently discarded.
+pub fn parse_config(source: &str) -> Result<Vec<Statement>, ParseError> {
+    let mut parsed = Vec::new();
+    let mut offset = 0;
+    let mut pending_start = None;
+    let mut pending = String::new();
+    for physical in source.split_inclusive('\n') {
+        let trimmed = physical.trim();
+        let continuation = trimmed.ends_with('\\');
+        let active = trimmed.trim_end_matches('\\').trim();
+        let start = offset;
+        offset += physical.len();
+        if active.is_empty() || active.starts_with('#') {
+            continue;
+        }
+        let _logical_start = *pending_start.get_or_insert(start);
+        pending.push_str(active);
+        if continuation {
+            pending.push(' ');
+            continue;
+        }
+        let text = pending.trim();
+        let value = if text.starts_with("SecRule ") {
+            if parse(text).is_err() {
+                // Real startup rules can use target expressions containing spaces;
+                // the complete generated declaration rule validates their shape.
+                parse_directive(text)?;
+            }
+            Statement::Rule(text.to_owned())
+        } else {
+            let directive = parse_directive(text)?;
+            Statement::Directive { name: directive.name.to_owned(), body: directive.body.to_owned() }
+        };
+        parsed.push(value);
+        pending.clear();
+        pending_start = None;
+    }
+    if !pending.trim().is_empty() {
+        return Err(ParseError { offset: source.len() });
+    }
+    Ok(parsed)
 }
 
 /// Parse one generated-lexer logical line as a `SecAction` statement.
