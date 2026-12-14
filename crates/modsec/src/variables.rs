@@ -57,6 +57,11 @@ impl RequestVariables {
         };
         match name {
             b"REQUEST_METHOD" => one(request.method()),
+            b"UNIQUE_ID" => request.unique_id().and_then(one),
+            b"REMOTE_ADDR" => request.remote_addr().and_then(one),
+            b"REMOTE_PORT" => request.remote_port().and_then(one),
+            b"SERVER_ADDR" => request.server_addr().and_then(one),
+            b"SERVER_PORT" => request.server_port().and_then(one),
             b"REQUEST_URI" | b"REQUEST_URI_RAW" => one(request.uri()),
             b"REQUEST_URI_PATH" | b"REQUEST_FILENAME" => request.uri_path().and_then(one),
             b"QUERY_STRING" => request.uri_query().and_then(one),
