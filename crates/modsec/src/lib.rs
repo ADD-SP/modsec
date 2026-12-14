@@ -695,6 +695,30 @@ mod persistent_collection_integration_tests {
     }
 
     #[test]
+    fn later_initcol_does_not_discard_ip_write_to_previously_active_key() {
+        let rules = Engine.load(
+            "SecRuleEngine On\nSecAction \"id:900031,phase:1,initcol:ip=192.0.2.7,pass,nolog\"\nSecAction \"id:900032,phase:1,initcol:ip=192.0.2.8,setvar:IP.count=1,pass,nolog\"\nSecAction \"id:900033,phase:1,initcol:ip=192.0.2.7,pass,nolog\"\nSecRule IP:count \"@streq 1\" \"id:900034,phase:1,deny,status:419\"\n",
+        )
+        .unwrap();
+        let mut transaction = rules.transaction(Request::new("GET"));
+        assert_eq!(
+            transaction.process_request_headers().unwrap(),
+            super::Outcome::Deny {
+                status: 419,
+                rule_id: 900034
+            }
+        );
+        assert_eq!(
+            rules.collections().get(Collection::Ip, "192.0.2.7:count").unwrap(),
+            Some(b"1".to_vec())
+        );
+        assert_eq!(
+            rules.collections().get(Collection::Ip, "192.0.2.8:count").unwrap(),
+            None
+        );
+    }
+
+    #[test]
     fn engine_ip_selector_reads_shared_value_across_transactions() {
         let rules = Engine
             .load(
