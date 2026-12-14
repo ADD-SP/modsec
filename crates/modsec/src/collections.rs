@@ -59,6 +59,74 @@ pub struct CollectionStore {
     values: Arc<RwLock<CollectionValues>>,
 }
 
+/// Typed access to the GLOBAL namespace, backed by an explicitly owned store.
+///
+/// Cloning this handle shares values; constructing a new one creates an
+/// isolated namespace. Keep one handle with the reusable ruleset/application,
+/// and create a GlobalBinding per transaction after its GLOBAL binding
+/// succeeds. The binding itself is transaction-local and contains no lock.
+/// GLOBAL values are in-memory only; this component does not implement
+/// expiry or file persistence.
+#[derive(Debug, Clone, Default)]
+pub struct GlobalCollection {
+    store: CollectionStore,
+}
+
+impl GlobalCollection {
+    /// Create a fresh, isolated GLOBAL namespace.
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    /// Bind this namespace for a transaction; variable names are the keys.
+    pub fn bind(&self) -> GlobalBinding {
+        GlobalBinding {
+            store: self.store.clone(),
+        }
+    }
+}
+
+/// Transaction-local view of a shared GLOBAL namespace.
+#[derive(Debug, Clone)]
+pub struct GlobalBinding {
+    store: CollectionStore,
+}
+
+impl GlobalBinding {
+    /// Read a GLOBAL variable as bytes.
+    pub fn get(&self, name: &str) -> Result<Option<Vec<u8>>, CollectionError> {
+        self.store.get(Collection::Global, name)
+    }
+
+    /// Create a variable only if it is absent.
+    pub fn create(
+        &self,
+        name: impl Into<String>,
+        value: impl Into<Vec<u8>>,
+    ) -> Result<(), CollectionError> {
+        self.store.store(Collection::Global, name, value)
+    }
+
+    /// Replace a present variable; return false if it does not exist.
+    pub fn update(&self, name: &str, value: impl Into<Vec<u8>>) -> Result<bool, CollectionError> {
+        self.store.update_first(Collection::Global, name, value)
+    }
+
+    /// Insert or replace a variable.
+    pub fn set(
+        &self,
+        name: impl Into<String>,
+        value: impl Into<Vec<u8>>,
+    ) -> Result<(), CollectionError> {
+        self.store.store_or_update(Collection::Global, name, value)
+    }
+
+    /// Delete a variable and return its previous value, if any.
+    pub fn delete(&self, name: &str) -> Result<Option<Vec<u8>>, CollectionError> {
+        self.store.delete(Collection::Global, name)
+    }
+}
+
 impl CollectionStore {
     /// Return the value for an exact collection/key pair, if present.
     pub fn get(
@@ -218,6 +286,59 @@ impl CollectionStore {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn global_binding_reads_creates_updates_and_deletes_exact_variables_across_transactions() {
+        let namespace = GlobalCollection::new();
+        let first_transaction = namespace.bind();
+        let fresh_transaction = namespace.bind();
+
+        assert_eq!(first_transaction.get("counter").unwrap(), None);
+        assert!(
+            !first_transaction
+                .update("counter", b"0".as_slice())
+                .unwrap()
+        );
+        first_transaction
+            .create("counter", b"1".as_slice())
+            .unwrap();
+        first_transaction
+            .create("counter", b"ignored".as_slice())
+            .unwrap();
+        first_transaction
+            .create("Counter", b"separate".as_slice())
+            .unwrap();
+        assert_eq!(
+            fresh_transaction.get("counter").unwrap(),
+            Some(b"1".to_vec())
+        );
+        assert_eq!(
+            fresh_transaction.get("Counter").unwrap(),
+            Some(b"separate".to_vec())
+        );
+        assert!(
+            fresh_transaction
+                .update("counter", b"2".as_slice())
+                .unwrap()
+        );
+        assert_eq!(
+            first_transaction.get("counter").unwrap(),
+            Some(b"2".to_vec())
+        );
+        assert_eq!(
+            fresh_transaction.delete("counter").unwrap(),
+            Some(b"2".to_vec())
+        );
+        assert_eq!(first_transaction.get("counter").unwrap(), None);
+        assert_eq!(fresh_transaction.delete("counter").unwrap(), None);
+        assert_eq!(
+            namespace.bind().get("Counter").unwrap(),
+            Some(b"separate".to_vec())
+        );
+
+        let isolated = GlobalCollection::new();
+        assert_eq!(isolated.bind().get("Counter").unwrap(), None);
+    }
 
     #[test]
     fn round_trips_isolates_collection_and_key_and_handles_empty_bytes() {

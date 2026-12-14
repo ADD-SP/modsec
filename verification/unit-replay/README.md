@@ -45,3 +45,40 @@ outputs are retained as artifacts `c0adfd47-84a2-49dd-a96b-003e7cb37573`
 (stream) and `f73a8054-47c8-4495-b30c-e52bd90b080a` (batch). The previous
 stream/batch observations are superseded, not parity evidence. No parity claim
 is made for unsupported cases; independent confirmation remains open.
+
+
+## Validation-operator extension (T-122)
+
+The supported public-API set now also replays `validateByteRange`,
+`validateUrlEncoding`, and `validateUtf8Encoding` from the unchanged official
+inventory. The prior distribution was 3,955 total cases, 98 observed and 3,857
+unsupported. This adds the 54 official validation rows (8 + 14 + 32); the
+remaining unsupported count is 3,803, with 149 boolean observations and 3 ordinary invalid-parameter results.
+Byte-range parameter compilation errors are retained as an ordinary classified
+operator error, not relabeled unsupported or an engine mismatch. Adapter uses
+hex framing for byte inputs; no text escaping is performed.
+
+The checked-in `results/operators.jsonl` is the current batch replay output.
+It contains 3,955 rows (152 supported, 3,803 unsupported; 149 observations,
+144 assertion passes, 5 assertion mismatches and 3 invalid-parameter errors).
+The five mismatches are the original UTF-8 fixture IDs #27–#31; provenance,
+literal source inputs, expectations and observations are indexed in
+[`VERIF-UTF8-FIXTURE-001`](../gaps/VERIF-UTF8-FIXTURE-001.md). These are
+fixture-assertion discrepancies only: no native reference comparison has
+established an engine difference. The earlier 98-row report and artifact
+digest above describe the superseded T-104 run, not this current result.
+
+
+### IP-match priority follow-through
+
+The unsupported inventory was inspected before extending support. `ipMatch` was
+the largest unsupported public-API family (3,623 rows). The adapter now sends
+those official string inputs and parameters through `IpMatch::parse` and
+`IpMatch::evaluate`; non-string inputs remain separately classified, and parse
+failures are retained as `invalid_ipmatch_parameter`. This adds 3,623 supported
+IP-match rows: 3,622 yielded boolean observations and one malformed parameter
+is an adapter error. Overall support rises from 152 to 3,775 rows, with 3,771
+boolean observations, 3,766 fixture assertion matches and five mismatches; 180
+rows remain unsupported. This reports fixture comparisons only, not reference
+engine parity. Known-answer IPv4/IPv6 positive and negative cases and malformed
+parameter handling are asserted in the adapter tests.
