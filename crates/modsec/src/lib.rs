@@ -90,6 +90,10 @@ struct Rule {
     id: u32,
     status: u16,
     phase: u8,
+    disruptive: bool,
+    log: bool,
+    message: Option<String>,
+    logdata: Option<String>,
 }
 /// Immutable, shareable compiled ruleset.
 #[derive(Debug, Clone)]
@@ -112,6 +116,7 @@ impl RuleSet {
             ruleset: self,
             request,
             processed: false,
+            messages: Vec::new(),
         }
     }
 }
@@ -193,8 +198,21 @@ pub struct Transaction<'s, 'r> {
     ruleset: &'s RuleSet,
     request: Request<'r>,
     processed: bool,
+    messages: Vec<RuleMessage>,
+}
+/// A rule-associated message recorded by one transaction.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct RuleMessage {
+    /// Identifier of the rule that emitted this record.
+    pub rule_id: u32,
+    /// Optional `msg` action argument.
+    pub message: Option<String>,
+    /// Optional `logdata` action argument.
+    pub logdata: Option<String>,
 }
 impl Transaction<'_, '_> {
+    /// Return the ordered rule-message records produced by this transaction.
+    pub fn messages(&self) -> &[RuleMessage] { &self.messages }
     /// Return the URI bytes borrowed from the request.
     pub fn request_uri(&self) -> &[u8] {
         self.request.uri
@@ -209,10 +227,12 @@ impl Transaction<'_, '_> {
         if !self.ruleset.enabled {
             return Outcome::Continue;
         }
-        evaluate::request_headers(
+        let (outcome, message) = evaluate::request_headers(
             self.ruleset.enabled,
             &self.ruleset.rules,
             self.request.method,
-        )
+        );
+        if let Some(message) = message { self.messages.push(message); }
+        outcome
     }
 }

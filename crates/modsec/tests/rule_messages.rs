@@ -1,14 +1,33 @@
-//! Regression for ordered transaction-local rule messages and logging actions.
-
-use modsec::Engine;
+//! Transaction-local rule message and log action behavior.
+use modsec::{Engine, Outcome, Request};
 
 #[test]
-fn reproduce_log_msg_load_discrepancy() {
+fn captures_messages_order_and_nolog_and_keeps_transactions_isolated() {
     let source = concat!(
         "SecRuleEngine On\n",
-        "SecRule REQUEST_METHOD \"@streq POST\" ",
-        "\"id:11,phase:1,deny,status:402,log,msg:'paired diagnostic'\"\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:10,phase:1,pass,log,msg:'logged pass',logdata:'data'\"\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:11,phase:1,deny,status:402,log,msg:'paired diagnostic'\"\n",
+        "SecRule REQUEST_METHOD \"@streq PUT\" \"id:12,phase:1,pass,nolog,msg:'hidden'\"\n",
     );
-    let error = Engine.load(source).unwrap_err();
-    assert!(error.to_string().contains("unsupported action `log`"));
+    let rules = Engine.load(source).unwrap();
+    let mut get = rules.transaction(Request::new("GET"));
+    assert_eq!(get.process_request_headers(), Outcome::Continue);
+    assert_eq!(get.messages().len(), 1);
+    assert_eq!(get.messages()[0].message.as_deref(), Some("logged pass"));
+    assert_eq!(get.messages()[0].logdata.as_deref(), Some("data"));
+    assert!(get.messages()[0].message.as_deref() != Some("hidden"));
+
+    let mut post = rules.transaction(Request::new("POST"));
+    assert_eq!(post.process_request_headers(), Outcome::Deny { status: 402, rule_id: 11 });
+    assert_eq!(post.messages()[0].message.as_deref(), Some("paired diagnostic"));
+    let put = rules.transaction(Request::new("PUT"));
+    assert_eq!(put.messages().len(), 0);
+    let fresh = rules.transaction(Request::new("GET"));
+    assert!(fresh.messages().is_empty());
+}
+
+#[test]
+fn malformed_msg_action_is_rejected() {
+    let source = "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq GET\" \"id:1,phase:1,pass,msg:\"\n";
+    assert!(Engine.load(source).is_err());
 }
