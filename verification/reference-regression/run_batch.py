@@ -31,6 +31,19 @@ def compare_redirect_url(expected, stages):
             "assertion": "matched" if actual == expected else "mismatch"}
 
 
+def compare_log_predicate(expected, raw_base64):
+    """Apply the fixture's regex to retained bytes without lossy decoding."""
+    if not isinstance(raw_base64, str):
+        return {"expected": expected, "assertion": "unavailable_evidence"}
+    try:
+        actual = __import__("base64").b64decode(raw_base64, validate=True)
+        pattern = expected.encode("utf-8")
+        matched = re.search(pattern, actual) is not None
+    except (ValueError, UnicodeError, re.error) as error:
+        return {"expected": expected, "assertion": "malformed_input", "reason": str(error)}
+    return {"expected": expected, "assertion": "matched" if matched else "mismatch"}
+
+
 def main():
     if len(sys.argv) != 2:
         raise SystemExit("usage: run_batch.py REGRESSION_DIRECTORY")
@@ -77,13 +90,22 @@ def main():
                 else:
                     unavailable = {}
                     assertions = {}
+                    log_sources = {"debug_log": "debug_log_raw_base64",
+                                   "error_log": "server_log_raw_base64"}
                     for key in ("debug_log", "error_log", "audit_log"):
                         if key in expected:
-                            # Logs are retained as raw base64 bytes. Do not make
-                            # a compatibility assertion using lossy text decoding.
-                            unavailable[key] = {"expected": expected[key],
-                                                "assertion": "unavailable_evidence",
-                                                "reason": "raw log bytes retained; byte-safe predicate not implemented"}
+                            source_key = log_sources.get(key)
+                            result = (compare_log_predicate(expected[key], observation.get(source_key))
+                                      if source_key else {"expected": expected[key],
+                                                          "assertion": "unavailable_evidence",
+                                                          "reason": "audit bytes are not exposed by the public API"})
+                            assertions[key] = result
+                            if result["assertion"] == "mismatch":
+                                item.update({"status": "failure", "category": f"{key}_assertion_mismatch"})
+                            elif result["assertion"] == "malformed_input":
+                                item.update({"status": "failure", "category": f"{key}_malformed_predicate"})
+                            elif result["assertion"] == "unavailable_evidence":
+                                unavailable[key] = result
                     if "redirect_url" in expected:
                         # Upstream checks the URL attached to the transaction's
                         # disruptive intervention. Empty URL is observed negative
