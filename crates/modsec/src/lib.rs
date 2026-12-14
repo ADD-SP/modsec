@@ -397,6 +397,7 @@ impl Engine {
         let mut response_body_mime_filter_enabled = false;
         let mut request_body_access = request_body::BodyAccess::On;
         let mut request_body_limit = 13_107_200usize;
+        let mut request_body_no_files_limit = 131_072usize;
         let mut request_body_action = request_body::BodyLimitAction::Reject;
         let mut response_body_mime_types_cleared = false;
         for logical in source_map.logical_lines() {
@@ -447,6 +448,12 @@ impl Engine {
                     "SecRequestBodyLimit" => {
                         request_body_limit = directive.body.trim().parse().map_err(|_| {
                             LoadError::new(line, "invalid SecRequestBodyLimit value")
+                        })?;
+                        continue;
+                    }
+                    "SecRequestBodyNoFilesLimit" => {
+                        request_body_no_files_limit = directive.body.trim().parse().map_err(|_| {
+                            LoadError::new(line, "invalid SecRequestBodyNoFilesLimit value")
                         })?;
                         continue;
                     }
@@ -595,6 +602,7 @@ impl Engine {
             request_body_policy: request_body::BodyPolicy {
                 access: request_body_access,
                 limit: request_body_limit,
+                no_files_limit: request_body_no_files_limit,
                 action: request_body_action,
                 engine: body_mode,
             },

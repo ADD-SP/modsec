@@ -6,7 +6,7 @@
 //!
 //! ```
 //! use modsec::request_body::{BodyLimitAction, BodyPolicy, BodyAccess, EngineMode};
-//! let policy = BodyPolicy { access: BodyAccess::On, limit: 3,
+//! let policy = BodyPolicy { access: BodyAccess::On, limit: 3, no_files_limit: 0,
 //!     action: BodyLimitAction::ProcessPartial, engine: EngineMode::On };
 //! let d = policy.inspect(b"abcd");
 //! assert_eq!(d.inspected_body(), b"abc");
@@ -39,6 +39,8 @@ pub struct BodyPolicy {
     pub access: BodyAccess,
     /// Maximum inspected bytes; zero means unlimited, like the engine default.
     pub limit: usize,
+    /// Maximum inspected bytes for supported non-file bodies. Zero disables this additional cap.
+    pub no_files_limit: usize,
     /// Behavior when the byte count exceeds a nonzero limit.
     pub action: BodyLimitAction,
     /// Engine mode; reject intervention only occurs in `On` mode.
@@ -88,14 +90,19 @@ impl BodyPolicy {
         // whether an oversized request is rejected.
         let engine_enabled = self.engine != EngineMode::Off;
         let enabled = self.access == BodyAccess::On && engine_enabled;
-        let exceeds = engine_enabled && self.limit > 0 && body.len() > self.limit;
+        let effective_limit = match (self.limit, self.no_files_limit) {
+            (0, n) => n,
+            (n, 0) => n,
+            (n, m) => n.min(m),
+        };
+        let exceeds = engine_enabled && effective_limit > 0 && body.len() > effective_limit;
         let partial = exceeds && self.action == BodyLimitAction::ProcessPartial;
         BodyDecision {
             original: body,
             inspected: if !enabled || (exceeds && !partial) {
                 &body[..0]
             } else if partial {
-                &body[..self.limit]
+                &body[..effective_limit]
             } else {
                 body
             },
@@ -121,6 +128,7 @@ mod tests {
         BodyPolicy {
             access,
             limit,
+            no_files_limit: 0,
             action,
             engine,
         }
