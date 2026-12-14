@@ -45,19 +45,19 @@ pub(super) fn request_headers(
             continue;
         }
         let mut captures = None;
-        // Capture ranges belong to the exact subject matched, not mutable TX
-        // state after this rule's earlier actions have run.
         let mut capture_subject: Option<Vec<u8>> = None;
-        let matches = match &rule.condition {
-            RuleCondition::Always => true,
-            RuleCondition::Marker { .. } => false,
+        let (matches, matched) = match &rule.condition {
+            RuleCondition::Always => (true, None),
+            RuleCondition::Marker { .. } => (false, None),
             RuleCondition::RequestVariables {
                 selectors,
                 operator,
                 parameter,
                 negated,
             } => {
+                let mut matched_context = None;
                 let mut any = false;
+                let mut positive_match = false;
                 let mut has_candidate = false;
                 for selector in selectors {
                     if let Some(values) =
@@ -77,9 +77,7 @@ pub(super) fn request_headers(
                                     op.evaluate(candidate, parameter.as_bytes())
                                 }
                                 MethodOperator::Phrase(matcher) => matcher.is_match(candidate),
-                                MethodOperator::ValidateByteRange(range) => {
-                                    range.matches(candidate)
-                                }
+                                MethodOperator::ValidateByteRange(range) => range.matches(candidate),
                                 MethodOperator::ValidateUrlEncoding => {
                                     crate::validation::invalid_url_encoding(candidate)
                                 }
@@ -87,26 +85,28 @@ pub(super) fn request_headers(
                                     crate::validation::invalid_utf8_encoding(candidate)
                                 }
                                 MethodOperator::IpMatch(matcher) => matcher.evaluate(candidate),
-                                MethodOperator::Regex {
-                                    regex,
-                                    negated: op_negated,
-                                } => {
-                                    if !op_negated {
-                                        let found = regex.captures(candidate)?;
-                                        let matched = found.is_some();
-                                        if matched && captures.is_none() {
-                                            captures = found;
-                                            capture_subject = Some(candidate.to_vec());
-                                        }
-                                        matched
-                                    } else {
-                                        regex.is_match(candidate)?
+                                MethodOperator::Regex { regex, .. } => {
+                                    let found = regex.captures(candidate)?;
+                                    let matched = found.is_some();
+                                    if matched && captures.is_none() {
+                                        captures = found;
+                                        capture_subject = Some(candidate.to_vec());
                                     }
+                                    matched
                                 }
                             };
-                            // Most collection operators negate each candidate
-                            // before OR reduction. Phrase matching follows
-                            // whole-collection semantics: negate after reduction.
+                            positive_match |= matched;
+                            if matched && matched_context.is_none() {
+                                matched_context =
+                                    Some((candidate.to_vec(), selector.as_bytes().to_vec()));
+                            }
+                            // Negated regex evaluates the whole collection: every
+                            // candidate must fail the positive expression.
+                            if matches!(operator, MethodOperator::Regex { negated: true, .. }) {
+                                continue;
+                            }
+                            // Phrase matching also negates after collection reduction;
+                            // other operators negate each candidate before OR reduction.
                             if !matches!(operator, MethodOperator::Phrase(_)) {
                                 any |= crate::operators::negate(matched, *negated);
                             } else {
@@ -115,13 +115,16 @@ pub(super) fn request_headers(
                         }
                     }
                 }
-                if matches!(operator, MethodOperator::Phrase(_)) {
+                let yes = if matches!(operator, MethodOperator::Regex { negated: true, .. }) {
+                    has_candidate && !positive_match
+                } else if matches!(operator, MethodOperator::Phrase(_)) {
                     crate::operators::negate(any, *negated)
                 } else if matches!(operator, MethodOperator::UnconditionalMatch) && !has_candidate {
                     false
                 } else {
                     any
-                }
+                };
+                (yes, if yes { matched_context } else { None })
             }
             RuleCondition::TxValue {
                 name,
@@ -130,9 +133,13 @@ pub(super) fn request_headers(
                 negated,
             } => {
                 let value = state.get_bytes(name)?;
-                let rhs = state.expand_bytes(parameter.as_bytes())?;
-                let (present, matched) = match value {
-                    None => (false, false),
+                let rhs = state.expand_bytes_with_context(
+                    parameter.as_bytes(),
+                    None,
+                    Some(request.method()),
+                )?;
+                match value {
+                    None => (false, None),
                     Some(value) => {
                         let matched = match operator {
                             MethodOperator::UnconditionalMatch => true,
@@ -162,15 +169,16 @@ pub(super) fn request_headers(
                                 }
                             }
                         };
-                        (true, matched)
+                        let yes = if matches!(operator, MethodOperator::Regex { .. }) {
+                            matched
+                        } else {
+                            crate::operators::negate(matched, *negated)
+                        };
+                        (
+                            yes,
+                            yes.then(|| (value.to_vec(), format!("TX:{name}").into_bytes())),
+                        )
                     }
-                };
-                if !present {
-                    false
-                } else if matches!(operator, MethodOperator::Regex { .. }) {
-                    matched
-                } else {
-                    crate::operators::negate(matched, *negated)
                 }
             }
             RuleCondition::TxRegex {
@@ -206,11 +214,13 @@ pub(super) fn request_headers(
                         matched |= current;
                     }
                 }
-                if matches!(operator, MethodOperator::UnconditionalMatch) && !has_candidate {
-                    false
-                } else {
-                    crate::operators::negate(matched, *negated)
-                }
+                let yes =
+                    if matches!(operator, MethodOperator::UnconditionalMatch) && !has_candidate {
+                        false
+                    } else {
+                        crate::operators::negate(matched, *negated)
+                    };
+                (yes, None)
             }
             RuleCondition::TxCount {
                 name,
@@ -220,7 +230,9 @@ pub(super) fn request_headers(
                 let reference_text = format!("&TX:{name}");
                 let reference = crate::state::TxReference::parse(&reference_text)?;
                 let count = state.lookup(reference)?.count.to_string();
-                operator.evaluate(count.as_bytes(), parameter.as_bytes())
+                let matched = (count.as_bytes().to_vec(), format!("TX:{name}").into_bytes());
+                let yes = operator.evaluate(&matched.0, parameter.as_bytes());
+                (yes, Some(matched))
             }
             RuleCondition::IpValue {
                 name,
@@ -256,11 +268,21 @@ pub(super) fn request_headers(
                         MethodOperator::Regex { regex, .. } => regex.is_match(value)?,
                     },
                 };
-                if matches!(operator, MethodOperator::UnconditionalMatch) && value.is_none() {
-                    false
-                } else {
-                    crate::operators::negate(matched, *negated)
-                }
+                let yes =
+                    if matches!(operator, MethodOperator::UnconditionalMatch) && value.is_none() {
+                        false
+                    } else {
+                        crate::operators::negate(matched, *negated)
+                    };
+                (
+                    yes,
+                    yes.then(|| {
+                        (
+                            value.unwrap_or_default().to_vec(),
+                            format!("IP:{name}").into_bytes(),
+                        )
+                    }),
+                )
             }
         };
         if !matches {
@@ -324,13 +346,31 @@ pub(super) fn request_headers(
                                     )
                                     .map_err(StateError::from)?;
                             } else {
-                                state.apply_setvar_bytes(expression)?;
+                                state.apply_setvar_bytes_with_context(
+                                    expression,
+                                    matched
+                                        .as_ref()
+                                        .map(|(value, name)| (value.as_slice(), name.as_slice())),
+                                    Some(request.method()),
+                                )?;
                             }
                         } else {
-                            state.apply_setvar_bytes(expression)?;
+                            state.apply_setvar_bytes_with_context(
+                                expression,
+                                matched
+                                    .as_ref()
+                                    .map(|(value, name)| (value.as_slice(), name.as_slice())),
+                                Some(request.method()),
+                            )?;
                         }
                     } else {
-                        state.apply_setvar_bytes(expression)?;
+                        state.apply_setvar_bytes_with_context(
+                            expression,
+                            matched
+                                .as_ref()
+                                .map(|(value, name)| (value.as_slice(), name.as_slice())),
+                            Some(request.method()),
+                        )?;
                     }
                 }
                 RuleAction::Capture => {
