@@ -800,8 +800,18 @@ fn case(seed: u64, n: u64, mode: &str) -> String {
         }
         headers.push(']');
         let method = chain_method.unwrap_or(if op.contains("GET") { "GET" } else { "POST" });
+        // `t:lowercase` changes the value of the case-sensitive method
+        // comparator; do not assert a positive match for that derivation.
+        let expected = if mode == "combination"
+            && !(var == "REQUEST_METHOD" && tr == "t:lowercase")
+            && var != "REMOTE_ADDR"
+        {
+            format!(",\"expected_contains_rule_ids\":[{rule_id}]")
+        } else {
+            String::new()
+        };
         format!(
-            "[{{\"method\":\"{method}\",\"uri\":\"{uri}\",\"request_headers\":{headers},\"request_body\":[\"needle hit {n}\"],\"response_headers\":[[\"Content-Type\",\"text/plain\"]],\"status\":200}}]"
+            "[{{\"method\":\"{method}\",\"uri\":\"{uri}\",\"request_headers\":{headers},\"request_body\":[\"needle hit {n}\"],\"response_headers\":[[\"Content-Type\",\"text/plain\"]],\"status\":200{expected}}}]"
         )
     };
     format!(

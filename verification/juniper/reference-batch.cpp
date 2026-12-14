@@ -1,4 +1,5 @@
 #include <array>
+#include <algorithm>
 #include <cstring>
 // Execute generated v1 JSONL cases against the installed public v3 API.
 #include <modsecurity/modsecurity.h>
@@ -74,6 +75,17 @@ int main(int argc,char **argv) {
             std::cerr<<" expected=";
             for(auto rule_id:want) std::cerr<<rule_id<<',';
             std::cerr<<'\n'; return 1;
+          }
+        }
+        auto contains_expected=field(t,"expected_contains_rule_ids");
+        if (contains_expected && YAJL_IS_ARRAY(contains_expected)) {
+          for(size_t i=0;i<YAJL_GET_ARRAY(contains_expected)->len;++i) {
+            auto value=YAJL_GET_ARRAY(contains_expected)->values[i];
+            if(!YAJL_IS_NUMBER(value)) { std::cerr<<"expected_contains_rule_ids must be numeric\n"; return 2; }
+            auto wanted=YAJL_GET_INTEGER(value);
+            if(std::find(matched_rule_ids.begin(),matched_rule_ids.end(),wanted)==matched_rule_ids.end()) {
+              std::cerr<<id<<" tx"<<ti<<" missing expected rule ID "<<wanted<<'\n'; return 1;
+            }
           }
         }
         if(intervened) modsecurity::intervention::clean(&it);
