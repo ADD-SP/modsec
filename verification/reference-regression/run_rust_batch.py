@@ -76,7 +76,6 @@ def main():
         cursor = 0
         for index, case in enumerate(records):
             source_id = f"{path}:{index}"
-            original = json.dumps(case, ensure_ascii=False, separators=(",", ":"))
             while cursor < len(source_text) and source_text[cursor].isspace():
                 cursor += 1
             start = cursor
@@ -85,7 +84,7 @@ def main():
             try:
                 wire = frame(case)
             except (ValueError, TypeError) as e:
-                item = {"source": source_id, "source_file_sha256": hashlib.sha256(raw).hexdigest(), "source_record_utf8_hex": raw_record.hex(), "disposition": "unsupported_input", "reason": str(e), "original": original}
+                item = {"source": source_id, "source_file_sha256": hashlib.sha256(raw).hexdigest(), "source_record_utf8_hex": raw_record.hex(), "disposition": "unsupported_input", "reason": str(e), "expected": case.get("expected") if isinstance(case, dict) else None, "assertions": "not_evaluated"}
                 totals["unsupported"] += 1
             else:
                 runner.stdin.write(wire + "\n")
@@ -93,12 +92,12 @@ def main():
                 line = runner.stdout.readline().rstrip("\n")
                 if not line.startswith(("observed\t", "error\t")):
                     item = {"source": source_id, "source_file_sha256": hashlib.sha256(raw).hexdigest(), "source_record_utf8_hex": raw_record.hex(), "disposition": "adapter_error",
-                            "stdout": line, "original": original}
+                            "stdout": line, "expected": case.get("expected"), "assertions": "not_evaluated"}
                     totals["errors"] += 1
                 else:
                     status, _, observation = line.partition("\t")
-                    item = {"source": source_id, "source_file_sha256": hashlib.sha256(raw).hexdigest(), "source_record_utf8_hex": raw_record.hex(), "disposition": "rust_observed" if status == "observed" else "rust_rejected",
-                            "observation": observation, "original": original}
+                    item = {"source": source_id, "source_file_sha256": hashlib.sha256(raw).hexdigest(), "source_record_utf8_hex": raw_record.hex(), "disposition": "phase1_only_incomplete" if status == "observed" else "rust_rejected",
+                            "observation": observation, "expected": case.get("expected"), "assertions": "not_evaluated"}
                     totals["replayed"] += 1
             totals["cases"] += 1
             print(json.dumps(item, sort_keys=True, ensure_ascii=False))
