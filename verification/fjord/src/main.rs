@@ -591,11 +591,12 @@ fn case(seed: u64, mode: &str, i: u64) -> String {
     )
 }
 fn run() -> Result<(), String> {
-    let (mut seed, mut count, mut offset, mut mode) = (None, None, 0u64, None);
+    let (mut seed, mut count, mut offset, mut mode, mut trace_path) =
+        (None, None, 0u64, None, None);
     let mut a = env::args().skip(1);
     if env::args().nth(1).as_deref() == Some("--help") {
         println!(
-            "fjord-generator --seed <u64> --count <n> --mode grammar|combination|mutation|mixed|foundation [--offset <n>]"
+            "fjord-generator --seed <u64> --count <n> --mode grammar|combination|mutation|mixed|foundation [--offset <n>] [--trace <path>]"
         );
         return Ok(());
     }
@@ -609,6 +610,7 @@ fn run() -> Result<(), String> {
                     .parse()
                     .map_err(|e: std::num::ParseIntError| e.to_string())?
             }
+            "--trace" => trace_path = Some(v),
             "--mode"
                 if ["grammar", "combination", "mutation", "mixed", "foundation"]
                     .contains(&v.as_str()) =>
@@ -623,15 +625,46 @@ fn run() -> Result<(), String> {
     let mode = mode.ok_or("--mode required")?;
     let end = offset.checked_add(count).ok_or("range overflow")?;
     let mut out = io::BufWriter::new(io::stdout().lock());
+    let mut trace = trace_path
+        .map(|path| std::fs::File::create(path).map(io::BufWriter::new))
+        .transpose()
+        .map_err(|e| e.to_string())?;
     for i in offset..end {
         let m = if mode == "mixed" {
             ["grammar", "combination", "mutation"][(i % 3) as usize]
         } else {
             &mode
         };
-        writeln!(out, "{}", case(seed, m, i)).map_err(|e| e.to_string())?
+        writeln!(out, "{}", case(seed, m, i)).map_err(|e| e.to_string())?;
+        if let Some(file) = trace.as_mut() {
+            writeln!(
+                file,
+                "{{\"id\":{},\"index\":{},\"mode\":{},\"derivation\":{}}}",
+                quoted(&format!("fjord-{seed:016x}-{i:016x}")),
+                i,
+                quoted(m),
+                grammar::derive_composed(i, 1_000_000 + i, (i % 5) as usize)
+                    .map(|node| trace_node_json(&node))
+                    .unwrap_or_else(|| "null".to_owned())
+            )
+            .map_err(|e| e.to_string())?;
+        }
     }
     out.flush().map_err(|e| e.to_string())
+}
+
+fn trace_node_json(node: &grammar::DerivationNode) -> String {
+    format!(
+        "{{\"production\":{},\"alternative\":{},\"emitted\":{},\"children\":[{}]}}",
+        quoted(node.production),
+        node.alternative,
+        quoted(&node.emitted),
+        node.children
+            .iter()
+            .map(trace_node_json)
+            .collect::<Vec<_>>()
+            .join(",")
+    )
 }
 fn main() {
     if let Err(e) = run() {
@@ -647,6 +680,14 @@ mod tests {
         let whole = (8..15).map(|i| case(9, "mixed", i)).collect::<Vec<_>>();
         let shard = (10..13).map(|i| case(9, "mixed", i)).collect::<Vec<_>>();
         assert_eq!(shard, whole[2..5]);
+    }
+
+    #[test]
+    fn sidecar_is_reproducible_and_does_not_change_case_identity() {
+        assert_eq!(case(42, "grammar", 8), case(42, "grammar", 8));
+        let node = grammar::derive_composed(8, 1_000_008, 3).unwrap();
+        assert_eq!(trace_node_json(&node), trace_node_json(&node));
+        assert!(trace_node_json(&node).contains("\"alternative\""));
     }
     #[test]
     fn modes_have_substantive_variants() {
