@@ -2061,11 +2061,16 @@ for line in sys.stdin:
  print(json.dumps(out),flush=True)
 "#;
         let mut adapter = Adapter::start(&["python3".into(), "-c".into(), script.into()]).unwrap();
-        let accepted = decode_case(r#"{"v":1,"id":"dispatch-a","rules":"bad","transactions":[]}"#).unwrap();
-        let rejected = decode_case(r#"{"v":1,"id":"dispatch-b","rules":"bad","transactions":[]}"#).unwrap();
+        let accepted =
+            decode_case(r#"{"v":1,"id":"dispatch-a","rules":"bad","transactions":[]}"#).unwrap();
+        let rejected =
+            decode_case(r#"{"v":1,"id":"dispatch-b","rules":"bad","transactions":[]}"#).unwrap();
         assert!(adapter.run(&accepted).is_ok());
         let error = adapter.run(&rejected).unwrap_err().to_string();
-        assert!(error.contains("stale or mismatched dispatch response"), "{error}");
+        assert!(
+            error.contains("stale or mismatched dispatch response"),
+            "{error}"
+        );
         assert!(adapter.child.try_wait().unwrap().is_some());
     }
 }
