@@ -2,6 +2,7 @@
 """Replay original local regression JSON records and retain a source index."""
 import json
 import pathlib
+import re
 import subprocess
 import sys
 
@@ -47,7 +48,15 @@ def main():
                 observation = json.loads(result.stdout)
                 item = {"source": source, "status": "observed", "raw_case": record,
                         "observation": observation}
-                totals["observed"] += 1
+                expected = record.get("expected", {}) if isinstance(record, dict) else {}
+                parser_error = expected.get("parser_error") if isinstance(expected, dict) else None
+                if isinstance(parser_error, str) and parser_error:
+                    item.update({"status": "failure", "category": "expected_parser_error_but_loaded",
+                                 "expected_parser_error_regex": parser_error,
+                                 "actual_parser_error": None, "assertion": "mismatch"})
+                    totals["failures"] += 1
+                else:
+                    totals["observed"] += 1
             else:
                 message = result.stderr.strip()
                 unsupported = message.startswith("unsupported ") or "native reference runner not found" in message
@@ -56,12 +65,25 @@ def main():
                 if not unsupported:
                     category = failure_category(message)
                     if category == "reference_load_rejection":
-                        # The fixture label is retained as provenance, not treated
-                        # as proof that the reference rejected for that reason.
                         expected = record.get("expected", {}) if isinstance(record, dict) else {}
-                        item["category"] = ("reference_parser_error_expected" if
-                                             isinstance(expected, dict) and expected.get("parser_error")
-                                             else "reference_load_rejection_reason_observed")
+                        parser_error = expected.get("parser_error") if isinstance(expected, dict) else None
+                        actual = message.partition("parser_error=")[2]
+                        item["actual_parser_error"] = actual
+                        if isinstance(parser_error, str) and parser_error:
+                            item["expected_parser_error_regex"] = parser_error
+                            try:
+                                matched = re.search(parser_error, actual) is not None
+                            except re.error as error:
+                                matched = None
+                                item["assertion_error"] = f"invalid upstream regex: {error}"
+                            item["assertion"] = ("matched" if matched else "mismatch" if matched is False
+                                                  else "unvalidated")
+                            item["category"] = ("expected_parser_error_match" if matched is True else
+                                                 "expected_parser_error_mismatch" if matched is False else
+                                                 "expected_parser_error_unvalidated")
+                        else:
+                            item["assertion"] = "missing"
+                            item["category"] = "unexpected_reference_load_rejection"
                     else:
                         item["category"] = category
                 totals["unhandled" if unsupported else "failures"] += 1
