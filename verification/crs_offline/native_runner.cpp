@@ -34,13 +34,7 @@ static void logCallback(void *, const void *value) {
                                              << static_cast<unsigned>(byte);
     std::cout << std::dec << "\n";
 }
-int main(int argc, char **argv) {
-    if (argc != 2) { std::cerr << "usage: native_runner RULES_FILE (binary request on stdin)\n"; return 2; }
-    modsecurity::ModSecurity engine; engine.setConnectorInformation("crs-offline-verification/0.2");
-    engine.setServerLogCb(logCallback, modsecurity::RuleMessageLogProperty);
-    std::cout << "log_callback\tregistered\n";
-    modsecurity::RulesSet rules; int loaded=rules.loadFromUri(argv[1]); std::cout << "load\t" << loaded << "\n";
-    if (loaded < 0) { std::cerr << "profile_load_failed\t" << rules.m_parserError.str() << "\n"; return 1; }
+static int processRequest(modsecurity::ModSecurity &engine, modsecurity::RulesSet &rules) {
     char magic[4]; std::string method,uri,version;
     if (!std::cin.read(magic,4) || (std::string(magic,4)!="MRQ1" && std::string(magic,4)!="MRQ2" && std::string(magic,4)!="MRQ3" && std::string(magic,4)!="MRQ4") || !readBytes(method) || !readBytes(uri) || !readBytes(version)) { std::cerr << "invalid_frame\n"; return 2; }
     const std::string frame_type(magic,4);
@@ -84,4 +78,14 @@ int main(int argc, char **argv) {
     }
     for(const auto &m:tx.m_rulesMessages) std::cout << "rule\t" << m.m_rule.m_ruleId << "\tphase=" << m.getPhase() << "\n";
     tx.processLogging(); return rc<0?1:0;
+}
+
+int main(int argc, char **argv) {
+    if (argc != 2) { std::cerr << "usage: native_runner RULES_FILE (binary request on stdin)\n"; return 2; }
+    modsecurity::ModSecurity engine; engine.setConnectorInformation("crs-offline-verification/0.2");
+    engine.setServerLogCb(logCallback, modsecurity::RuleMessageLogProperty);
+    std::cout << "log_callback\tregistered\n";
+    modsecurity::RulesSet rules; int loaded=rules.loadFromUri(argv[1]); std::cout << "load\t" << loaded << "\n";
+    if (loaded < 0) { std::cerr << "profile_load_failed\t" << rules.m_parserError.str() << "\n"; return 1; }
+    return processRequest(engine, rules);
 }
