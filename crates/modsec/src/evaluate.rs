@@ -94,9 +94,6 @@ pub(super) fn request_headers(
                 } else {
                     crate::operators::negate(any, *negated)
                 }
-                        }
-                    }
-                }
                 if matches!(operator, MethodOperator::Regex { .. }) {
                     if let MethodOperator::Regex { negated, .. } = operator {
                         crate::operators::negate(any, *negated)
