@@ -92,6 +92,17 @@ fn differs(actual: &Value, reference: &Value) -> bool {
     comparable_view(actual) != comparable_view(reference)
 }
 
+// Equality is deliberately scoped: the current candidate bridge cannot expose
+// every host-visible effect available through the reference API. Keep these
+// omissions beside the verdict rather than letting an `equal` label imply
+// full behavioral agreement.
+const OBSERVATION_GAPS: &[&str] = &[
+    "candidate bridge does not expose persistent collections across transactions",
+    "candidate bridge does not expose all host-visible effects or complete audit data",
+    "candidate bridge cannot faithfully report every rule-loading rejection detail",
+    "candidate bridge has no mapping for the reference response protocol input",
+];
+
 // The public ModSecurity collection returns byte strings while the Rust
 // candidate exposes TX values as byte arrays. Compare their exact bytes,
 // without UTF-8 decoding or lossily normalizing arbitrary values.
@@ -602,11 +613,14 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             let path = format!("{evidence}/case-{index:08}.json");
             let value = json!({"protocol":1,"case":case,"actual_raw":a,"reference_raw":r,
                 "actual_normalized":normalize(&a),"reference_normalized":normalize(&r),
-                "verdict":"incomplete","compared":["load","reason","per-phase outcomes","logs","intervention"]});
+                "verdict":"incomplete","incomplete_reasons":OBSERVATION_GAPS,
+                "compared":["load","reason","per-phase outcomes","TX probes","rule/message logs","intervention"]});
             std::fs::write(&path, serde_json::to_vec_pretty(&value)?)?;
             println!(
                 "{}",
-                json!({"v":1,"id":case.id,"status":"equal","verdict":"incomplete","evidence":path,"compared":["load","reason","per-phase outcomes","logs","intervention"]})
+                json!({"v":1,"id":case.id,"status":"equal","verdict":"incomplete","evidence":path,
+                    "incomplete_reasons":OBSERVATION_GAPS,
+                    "compared":["load","reason","per-phase outcomes","TX probes","rule/message logs","intervention"]})
             );
         }
     }
