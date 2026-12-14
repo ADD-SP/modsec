@@ -56,6 +56,24 @@ fn unimplemented_transformation_is_an_explicit_load_error() {
 }
 
 #[test]
+fn base64_decode_is_loaded_and_evaluated_by_public_engine_api() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@streq TestCase\" \"id:24,phase:1,deny,t:base64Decode\"\n",
+        ))
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("VGVzdENhc2U="));
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 24
+        }
+    );
+}
+
+#[test]
 fn path_transforms_are_exercised_through_public_rules() {
     let rules = Engine.load(concat!(
         "SecRuleEngine On\n",

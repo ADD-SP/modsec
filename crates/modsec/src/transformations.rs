@@ -41,6 +41,8 @@ pub enum Transformation {
     NormalizePath,
     /// As `NormalizePath`, also treating backslashes as Windows separators.
     NormalizePathWin,
+    /// Decode standard Base64; malformed input is preserved unchanged.
+    Base64Decode,
 }
 
 /// Apply a transformation list to bytes, preserving an input borrow when possible.
@@ -79,6 +81,7 @@ pub fn apply_transformations<'a>(
             Transformation::JsDecode => js_decode(value),
             Transformation::NormalizePath => normalize_path(value, false),
             Transformation::NormalizePathWin => normalize_path(value, true),
+            Transformation::Base64Decode => base64_decode(value),
         };
     }
     value
@@ -135,6 +138,50 @@ fn normalize_path(value: Cow<'_, [u8]>, win: bool) -> Cow<'_, [u8]> {
     }
     if out == input { value } else { Cow::Owned(out) }
 }
+
+fn base64_decode(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
+    let input = value.as_ref();
+    if input.is_empty() {
+        return value;
+    }
+    let mut output = Vec::with_capacity(input.len() * 3 / 4);
+    let mut accumulator = 0_u32;
+    let mut bits = 0_u8;
+    for (index, &byte) in input.iter().enumerate() {
+        if byte == b'=' {
+            let remaining = &input[index..];
+            if remaining.len() > 2
+                || remaining.iter().any(|b| *b != b'=')
+                || !matches!(bits, 2 | 4)
+                || (bits == 4 && remaining.len() != 2)
+                || (bits == 2 && remaining.len() != 1)
+            {
+                return value;
+            }
+            break;
+        }
+        let digit = match byte {
+            b'A'..=b'Z' => byte - b'A',
+            b'a'..=b'z' => byte - b'a' + 26,
+            b'0'..=b'9' => byte - b'0' + 52,
+            b'+' => 62,
+            b'/' => 63,
+            _ => return value,
+        };
+        accumulator = (accumulator << 6) | u32::from(digit);
+        bits += 6;
+        if bits >= 8 {
+            bits -= 8;
+            output.push((accumulator >> bits) as u8);
+            accumulator &= (1 << bits) - 1;
+        }
+    }
+    if bits == 6 || accumulator != 0 {
+        return value;
+    }
+    Cow::Owned(output)
+}
+
 
 fn sha1(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
     use sha1::Digest;

@@ -505,6 +505,7 @@ pub(super) fn compile(
                                 "jsDecode" => crate::Transformation::JsDecode,
                                 "normalizePath" => crate::Transformation::NormalizePath,
                                 "normalizePathWin" => crate::Transformation::NormalizePathWin,
+                                "base64Decode" => crate::Transformation::Base64Decode,
                                 _ => {
                                     return Err(LoadError::new(
                                         line,
