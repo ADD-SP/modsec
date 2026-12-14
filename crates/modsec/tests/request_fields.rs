@@ -108,9 +108,19 @@ fn multipart_quoted_boundary_sets_supported_strict_error_fact() {
         value: b"multipart/form-data; boundary=\"b\"",
     }];
     let body = b"--b\r\nContent-Disposition: form-data; name=\"fruit\"\r\n\r\napple\r\n--b--\r\n";
-    let mut tx = rules.transaction(Request::new("POST").with_headers(&headers).with_request_body(body));
+    let mut tx = rules.transaction(
+        Request::new("POST")
+            .with_headers(&headers)
+            .with_request_body(body),
+    );
     tx.process_request_headers().unwrap();
-    assert_eq!(tx.process_request_body().unwrap(), Outcome::Deny { status: 403, rule_id: 209950 });
+    assert_eq!(
+        tx.process_request_body().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 209950
+        }
+    );
 }
 
 #[test]
