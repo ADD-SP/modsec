@@ -238,6 +238,9 @@ enum RuleAction {
     SetVar {
         expression: Vec<u8>,
     },
+    /// Select the request-body processor for this transaction.
+    RequestBodyProcessor {
+        name: &'static str,
     /// Export regex match groups into transaction TX variables.
     Capture,
     InitIp {
@@ -319,6 +322,7 @@ impl RuleSet {
     /// # Ok::<(), modsec::LoadError>(())
     /// ```
     pub fn transaction<'r>(&self, request: Request<'r>) -> Transaction<'_, 'r> {
+        let request_body_processor = initial_body_processor(&request);
         Transaction {
             ruleset: self,
             request,
@@ -331,6 +335,8 @@ impl RuleSet {
             ip_collection_key: None,
             state: state::TransactionState::default(),
             messages: Vec::new(),
+            request_body_processor,
+            parsed_form: None,
             removed_rule_tags: Vec::new(),
             removed_rule_ids: Vec::new(),
             collections: self.collections.clone(),
@@ -567,6 +573,25 @@ pub struct Transaction<'s, 'r> {
     /// Mutable TX variables owned by this transaction, never shared by rulesets.
     state: state::TransactionState,
     messages: Vec<RuleMessage>,
+    request_body_processor: &'static str,
+    parsed_form: Option<Vec<OwnedArgument<'r>>>,
+}
+
+fn initial_body_processor(request: &Request<'_>) -> &'static str {
+    for header in request.headers() {
+        if header.name.eq_ignore_ascii_case(b"content-type") {
+            let value = header
+                .value
+                .split(|byte| *byte == b';')
+                .next()
+                .unwrap_or(b"")
+                .trim_ascii();
+            if value.eq_ignore_ascii_case(b"application/x-www-form-urlencoded") {
+                return "URLENCODED";
+            }
+        }
+    }
+    ""
     /// Transaction-local dynamic rule exclusions, in action order.
     removed_rule_tags: Vec<String>,
     removed_rule_ids: Vec<RuleIdRemoval>,
@@ -594,6 +619,16 @@ pub struct RuleMessage {
 }
 
 impl<'s, 'r> Transaction<'s, 'r> {
+    /// Return the effective request-body processor name selected for this transaction.
+    ///
+    /// The value is initialized from the first `Content-Type` header. This slice
+    /// recognizes URL-encoded content when phase two has parsed a present body.
+    pub fn request_body_processor(&self) -> &'static str {
+        self.request_body_processor
+    }
+    /// Parsed URL-encoded request-body arguments, available after successful phase two.
+    pub fn request_body_arguments(&self) -> Option<&[OwnedArgument<'r>]> {
+        self.parsed_form.as_deref()
     /// Access this transaction's shared persistent collection store.
     /// The store is shared across transactions from this ruleset, but not
     /// across separately loaded rulesets; TX variables remain transaction-local.
@@ -707,6 +742,16 @@ impl<'s, 'r> Transaction<'s, 'r> {
         if self.ruleset.mode == RuleEngineMode::Off {
             return Ok(Outcome::Continue);
         }
+        let evaluated = evaluate::phase(
+            1,
+            self.ruleset.enabled,
+            &self.ruleset.rules,
+            evaluate::PhaseInputs {
+                method: self.request.method(),
+                response_status: self.request.response_status(),
+                response_body: self.request.response_body(),
+                response_body_access: self.ruleset.response_body_access,
+                request_body_processor: &mut self.request_body_processor,
         let evaluated = evaluate::request_headers(
             evaluate::EvaluationStage {
                 phase: 1,
@@ -751,6 +796,42 @@ impl<'s, 'r> Transaction<'s, 'r> {
         if !self.ruleset.response_body_access {
             return Ok(Outcome::Continue);
         }
+        if self.request_body_processor == "URLENCODED"
+            && let Some(body) = self.request.request_body()
+        {
+            self.parsed_form = Some(
+                parse_form(
+                    body,
+                    FormLimits {
+                        max_bytes: 1_048_576,
+                        max_fields: 10_000,
+                    },
+                )
+                .map_err(|error| {
+                    self.processing_failed = true;
+                    state::StateError::FormProcessing(error)
+                })?,
+            );
+        }
+        self.processed_body = true;
+        let evaluated = evaluate::phase(
+            2,
+            self.ruleset.enabled,
+            &self.ruleset.rules,
+            evaluate::PhaseInputs {
+                method: self.request.method(),
+                response_status: self.request.response_status(),
+                response_body: self.request.response_body(),
+                response_body_access: self.ruleset.response_body_access,
+                request_body_processor: &mut self.request_body_processor,
+            },
+            &mut self.state,
+        );
+        let (outcome, messages) = match evaluated {
+            Ok(result) => result,
+            Err(error) => {
+                self.processing_failed = true;
+                return Err(error);
         if self.ruleset.response_body_mime_filter_enabled {
             let content_type = self
                 .request
@@ -800,6 +881,19 @@ impl<'s, 'r> Transaction<'s, 'r> {
             return Ok(Outcome::Continue);
         }
         *processed = true;
+        if phase == 4 && self.ruleset.response_body_access && !self.response_mime_type_allowed() {
+            return Ok(Outcome::Continue);
+        }
+        match evaluate::phase(
+            phase,
+            self.ruleset.enabled,
+            &self.ruleset.rules,
+            evaluate::PhaseInputs {
+                method: self.request.method(),
+                response_status: self.request.response_status(),
+                response_body: self.request.response_body(),
+                response_body_access: self.ruleset.response_body_access,
+                request_body_processor: &mut self.request_body_processor,
         let evaluated = evaluate::request_headers(
             evaluate::EvaluationStage {
                 phase,

@@ -181,6 +181,19 @@ pub(super) fn compile(
                         compiled.push(RuleAction::SetVar {
                             expression: normalized.into_bytes(),
                         });
+                    } else if action == "ctl" {
+                        let Some((key, value)) = argument.unwrap_or("").split_once('=') else {
+                            return Err(LoadError::new(line, "invalid ctl action"));
+                        };
+                        if !key.eq_ignore_ascii_case("requestBodyProcessor") {
+                            return Err(LoadError::new(line, "unsupported ctl action"));
+                        }
+                        let name = if value.eq_ignore_ascii_case("URLENCODED") {
+                            "URLENCODED"
+                        } else {
+                            return Err(LoadError::new(line, "unsupported request body processor"));
+                        };
+                        compiled.push(RuleAction::RequestBodyProcessor { name });
                     } else if action == "initcol" {
                         let value = argument.unwrap_or("");
                         let Some(key) = value.strip_prefix("ip=") else {
@@ -508,6 +521,17 @@ pub(super) fn compile(
                         compiled_actions.push(RuleAction::SetVar {
                             expression: normalized.into_bytes(),
                         });
+                    } else if action == "ctl" {
+                        let Some((key, processor)) = value.unwrap_or("").split_once('=') else {
+                            return Err(LoadError::new(line, "invalid ctl action"));
+                        };
+                        if !key.eq_ignore_ascii_case("requestBodyProcessor")
+                            || !processor.eq_ignore_ascii_case("URLENCODED")
+                        {
+                            return Err(LoadError::new(line, "unsupported request body processor"));
+                        }
+                        compiled_actions
+                            .push(RuleAction::RequestBodyProcessor { name: "URLENCODED" });
                     } else if action == "capture" {
                         compiled_actions.push(RuleAction::Capture);
                     } else {

@@ -7,6 +7,13 @@ use crate::{
     state::{StateError, TransactionState},
 };
 
+/// Evaluate phase-one rules in source order; each matching rule runs until deny.
+pub(super) struct PhaseInputs<'a> {
+    pub method: &'a [u8],
+    pub response_status: Option<u16>,
+    pub response_body: Option<&'a [u8]>,
+    pub response_body_access: bool,
+    pub request_body_processor: &'a mut &'static str,
 pub(super) struct EvaluationStage {
     pub phase: u8,
     pub mode: RuleEngineMode,
@@ -344,6 +351,8 @@ pub(super) fn request_headers(
                 RuleAction::Pass => {}
                 RuleAction::Skip { count } => skip_remaining = *count,
                 RuleAction::SkipAfter { marker } => skip_to_marker = Some(marker),
+                RuleAction::SetVar { expression } => state.apply_setvar_bytes(expression)?,
+                RuleAction::RequestBodyProcessor { name } => *inputs.request_body_processor = *name,
                 RuleAction::RemoveByTag { tag } => removed_rule_tags.push(tag.clone()),
                 RuleAction::RemoveById { ids, ranges } => {
                     removed_rule_ids.push((ids.clone(), ranges.clone()))
@@ -586,6 +595,16 @@ mod tests {
             },
         ];
         assert_eq!(
+            phase(
+                1,
+                true,
+                &rules,
+                PhaseInputs {
+                    method: b"POST",
+                    response_status: None,
+                    response_body: None,
+                    response_body_access: false,
+                    request_body_processor: &mut ""
             request_headers(
                 EvaluationStage {
                     phase: 1,
@@ -607,6 +626,16 @@ mod tests {
             }
         );
         assert_eq!(
+            phase(
+                1,
+                true,
+                &rules,
+                PhaseInputs {
+                    method: b"GET",
+                    response_status: None,
+                    response_body: None,
+                    response_body_access: false,
+                    request_body_processor: &mut ""
             request_headers(
                 EvaluationStage {
                     phase: 1,
@@ -625,6 +654,16 @@ mod tests {
             Outcome::Continue
         );
         assert_eq!(
+            phase(
+                1,
+                false,
+                &rules,
+                PhaseInputs {
+                    method: b"POST",
+                    response_status: None,
+                    response_body: None,
+                    response_body_access: false,
+                    request_body_processor: &mut ""
             request_headers(
                 EvaluationStage {
                     phase: 1,
@@ -690,6 +729,16 @@ mod tests {
         ];
         let mut state = TransactionState::default();
         assert_eq!(
+            phase(
+                1,
+                true,
+                &rules,
+                PhaseInputs {
+                    method: b"POST",
+                    response_status: None,
+                    response_body: None,
+                    response_body_access: false,
+                    request_body_processor: &mut "",
             request_headers(
                 EvaluationStage {
                     phase: 1,
@@ -740,6 +789,16 @@ mod tests {
             }],
         )];
         assert!(matches!(
+            phase(
+                1,
+                true,
+                &bad,
+                PhaseInputs {
+                    method: b"POST",
+                    response_status: None,
+                    response_body: None,
+                    response_body_access: false,
+                    request_body_processor: &mut "",
             request_headers(
                 EvaluationStage {
                     phase: 1,
