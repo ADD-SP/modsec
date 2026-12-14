@@ -32,7 +32,7 @@ fn run(envelope: &Value) -> Result<Value,String> {
         Err(e)=>{
             let reason=e.to_string();
             let transactions=c.get("transactions").and_then(Value::as_array).ok_or("transactions must be array")?
-                .iter().enumerate().map(|(i,_)| json!({"transaction_id":format!("slate-tx-{i}"),"error":reason})).collect::<Vec<_>>();
+                .iter().enumerate().map(|(i,_)| json!({"transaction_id":format!("slate-tx-{i}"),"error":"SLATE_UNEXECUTED_AFTER_REJECTION"})).collect::<Vec<_>>();
             return Ok(json!({"dispatch_id":dispatch_id,"load":"reject","reason":reason,"phase_schema":2,"audit_enabled":audit_enabled,"transactions":transactions}));
         },
     };

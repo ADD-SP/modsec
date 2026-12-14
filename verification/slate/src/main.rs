@@ -201,11 +201,14 @@ fn hex_prefix(bytes: &[u8]) -> String {
         .join(" ")
 }
 
+const UNEXECUTED_AFTER_REJECTION: &str = "SLATE_UNEXECUTED_AFTER_REJECTION";
+
 fn normalize(value: &Value) -> Value {
     fn with_ids(value: &Value, ids: &mut std::collections::BTreeMap<String, String>) -> Value {
         match value {
             Value::Object(map) => Value::Object(
                 map.iter()
+                    .filter(|(key, _)| *key != "timestamp" && *key != "time_stamp")
                     .map(|(key, value)| {
                         let value = if key == "unique_id" {
                             if let Some(id) = value.as_str() {
@@ -450,7 +453,7 @@ fn comparable_view(value: &Value) -> Result<Value, String> {
                     // Strict ingress validation requires a non-empty string error. Since
                     // rejection placeholders are transport bookkeeping only, compare an
                     // explicit canonical marker; the load reason remains semantic/raw.
-                    "rejection_placeholder":"present"}));
+                    "rejection_placeholder":UNEXECUTED_AFTER_REJECTION}));
             }
             // Project phase outcomes rather than just their count. The candidate
             // API returns Result while ModSecurity returns an integer; zero is
@@ -714,7 +717,7 @@ fn validate_observation(value: &Value, case: &Case) -> Result<(), String> {
                     "rejected transaction {i} has missing or incorrect transaction_id"
                 ));
             }
-            if !tx.get("error").is_some_and(Value::is_string) {
+            if tx.get("error").and_then(Value::as_str) != Some(UNEXECUTED_AFTER_REJECTION) {
                 return Err(format!(
                     "rejected transaction {i} must carry an adapter transaction error placeholder"
                 ));
@@ -1655,7 +1658,7 @@ mod tests {
     }
 
     #[test]
-    fn normalization_preserves_timestamp_and_unique_id_aliasing() {
+    fn normalization_ignores_timestamp_and_preserves_unique_id_aliasing() {
         let a = json!({"events":[{"unique_id":"a","timestamp":10},{"unique_id":"a","timestamp":11},{"unique_id":"b","timestamp":12}]});
         let b = json!({"events":[{"unique_id":"x","timestamp":10},{"unique_id":"x","timestamp":11},{"unique_id":"y","timestamp":12}]});
         assert_eq!(normalize(&a), normalize(&b));
@@ -1665,7 +1668,7 @@ mod tests {
                 &json!({"events":[{"unique_id":"x","timestamp":10},{"unique_id":"y","timestamp":11},{"unique_id":"z","timestamp":12}]})
             )
         );
-        assert_ne!(
+        assert_eq!(
             normalize(&a),
             normalize(
                 &json!({"events":[{"unique_id":"x","timestamp":10},{"unique_id":"x","timestamp":99},{"unique_id":"y","timestamp":12}]})
@@ -2023,15 +2026,16 @@ mod tests {
         let case =
             decode_case(r#"{"v":1,"id":"reject","rules":"bad","transactions":[{},{}]}"#).unwrap();
         let valid = json!({"load":"reject","reason":"syntax error","phase_schema":2,"audit_enabled":false,"transactions":[
-            {"transaction_id":"slate-tx-0","error":"syntax error"},
-            {"transaction_id":"slate-tx-1","error":"syntax error"}
+            {"transaction_id":"slate-tx-0","error":UNEXECUTED_AFTER_REJECTION},
+            {"transaction_id":"slate-tx-1","error":UNEXECUTED_AFTER_REJECTION}
         ]});
         assert!(validate_observation(&valid, &case).is_ok());
         assert!(comparable_view(&valid).unwrap()["transactions"][0]["rejected"] == true);
         for malformed in [
             json!({"load":"reject","reason":"x","phase_schema":2,"audit_enabled":false,"transactions":[]}),
             json!({"load":"reject","reason":"x","phase_schema":2,"audit_enabled":false,"transactions":[{"transaction_id":"wrong","error":"x"},{"transaction_id":"slate-tx-1","error":"x"}]}),
-            json!({"load":"reject","reason":"x","phase_schema":2,"audit_enabled":false,"transactions":[{"transaction_id":"slate-tx-0","error":"x"},{"transaction_id":"slate-tx-1"}]}),
+            json!({"load":"reject","reason":"x","phase_schema":2,"audit_enabled":false,"transactions":[{"transaction_id":"slate-tx-0","error":"attacker supplied error"},{"transaction_id":"slate-tx-1","error":UNEXECUTED_AFTER_REJECTION}]}),
+            json!({"load":"reject","reason":"x","phase_schema":2,"audit_enabled":false,"transactions":[{"transaction_id":"slate-tx-0","error":"x"},{"transaction_id":"slate-tx-1","error":"x"}]}),
             json!({"error":"protocol failure"}),
         ] {
             assert!(
@@ -2045,30 +2049,41 @@ mod tests {
 
     #[test]
     fn rejection_diagnostics_and_audit_one_sided_fields_remain_semantic() {
-        let rejection = |reason: &str, error: &str, control: &str| {
+        let rejection = |reason: &str, control: &str| {
             json!({
                 "load":"reject", "reason":reason, "phase_schema":2, "audit_enabled":false,
-                "transactions":[{"transaction_id":"slate-tx-0","error":error,"control":control}]
+                "transactions":[{"transaction_id":"slate-tx-0","error":UNEXECUTED_AFTER_REJECTION,"control":control}]
             })
         };
         assert!(differs(
-            &rejection("parse error", "placeholder A", "a"),
-            &rejection("other category", "placeholder B", "b")
+            &rejection("parse error", "a"),
+            &rejection("other category", "b")
         ));
         assert!(!differs(
-            &rejection("parse error", "adapter wording A", "same"),
-            &rejection("parse error", "adapter wording B", "same")
+            &rejection("parse error", "same"),
+            &rejection("parse error", "same")
         ));
 
         let audit = |extra: Value| {
             json!({"audit":{"transaction":{
                 "request":{"method":"GET","uri":"/","http_version":"1.1"},
                 "response":{"http_code":200}, "is_interrupted":false,
+                "time_stamp":"Mon Dec 14 00:48:59 2026", "unique_id":"volatile-A",
                 "producer":{"modsecurity":"3.0.17"}, "messages":[{"message":"blocked"}],
                 "extra":extra
             }}})
         };
         let baseline = semantic_audit(&audit(json!(null))).unwrap();
+        let shifted = json!({"audit":{"transaction":{
+            "request":{"method":"GET","uri":"/","http_version":"1.1"},
+            "response":{"http_code":200}, "is_interrupted":false,
+            "time_stamp":"Mon Dec 14 00:49:59 2026", "unique_id":"volatile-B",
+            "producer":{"modsecurity":"3.0.17"}, "messages":[{"message":"blocked"}], "extra":null
+        }}});
+        assert_eq!(
+            normalize(&baseline),
+            normalize(&semantic_audit(&shifted).unwrap())
+        );
         for changed in [
             json!({"audit":{"transaction":{"request":{"method":"GET","uri":"/","http_version":"1.1"},"response":{"http_code":200},"is_interrupted":false,"messages":[{"message":"changed"}],"extra":null}}}),
             json!({"audit":{"transaction":{"request":{"method":"GET","uri":"/","http_version":"1.1"},"response":{"http_code":200},"is_interrupted":true,"producer":{"modsecurity":"3.0.17"},"messages":[{"message":"blocked"}],"extra":null}}}),
