@@ -6,11 +6,18 @@
 phase-specific policy. The initial semantic slice supports phases 1–5,
 `pass`/`deny`, `log`/`nolog`, `auditlog`/`noauditlog`, and ordered `t:`
 transformations. A second quoted argument may supply additional actions.
-`auditlog` and `noauditlog` are retained by semantic lowering, but executable
-rule compilation rejects either because the transaction engine does not
-implement audit-log output.
-The `block` default is explicitly rejected because the executable engine does
-not implement its configured blocking policy yet.
+`auditlog` and `noauditlog` are retained and inherited into observable rule-message
+metadata (`RuleMessage::audit_logging`). This is an audit decision only: the
+engine does not write an audit sink.
+The default disruptive choice is not implicitly applied to every matching
+rule: a rule with no disruptive action can match without intervention. An
+explicit rule-level `block` evaluates the applicable default choice: inherited
+`pass` does not deny, while inherited `deny` denies using the default status.
+Explicit rule-level `pass` or `deny` remains an override. This does not
+implement ModSecurity's configurable blocking evaluator. The narrow
+validator-vs-block oracle evidence and remaining limits are recorded in
+`verification/gaps/ACT-001.md` (open pending integrated retest). A `block`
+SecDefaultAction is rejected.
 Unsupported actions and malformed arguments return a structured error. Phase-1
 defaults are wired into the top-level rule compiler for disruptive-action,
 status, and logging inheritance. Defaults in phases 2–5 are currently rejected
@@ -74,9 +81,9 @@ transform list at its position. Repeated `phase` actions are rejected.
 `modsec::defaults::lower` 将带引号的 `SecDefaultAction` 内容降低为带类型的
 分阶段策略。当前语义切片支持阶段 1–5、`pass`/`deny`、
 `log`/`nolog`、`auditlog`/`noauditlog` 以及按顺序排列的 `t:` 转换函数。
-语义降低会保留 `auditlog` 和 `noauditlog`，但执行规则编译器会拒绝包含任一动作的默认值，因为事务引擎尚未实现审计日志输出。
-第二个带引号的参数可提供附加动作。`block` 默认动作因执行引擎尚未实现其配置阻断策略而明确拒绝。遇到不支持的动作或格式错误时返回结构化错误。
-顶层规则编译器已接入阶段 1 的中断动作、状态码和日志继承；由于其他阶段尚未实现，
+语义降低会保留 `auditlog` 和 `noauditlog`，但规则消息会继承该审计决策并通过 `RuleMessage::audit_logging` 暴露；这只是审计决策，不会写入审计日志接收端。
+第二个带引号的参数可提供附加动作。默认中断选择不会隐式应用于每个匹配规则；无中断动作的规则可匹配并继续。显式规则级 `block` 才会采用适用默认值，继承 `pass` 不拒绝，继承 `deny` 使用默认状态码拒绝。这不代表实现了 ModSecurity 可配置的阻断评估器。窄范围 validator 与 block 的 oracle 证据及未决范围记录于 `verification/gaps/ACT-001.md`（待集成复验）。`SecDefaultAction` 中的 `block` 仍明确拒绝。遇到不支持的动作或格式错误时返回结构化错误。
+显式规则级 `pass` 或 `deny` 保持覆盖语义；阶段 1 顶层规则编译器继承状态码、常规日志和审计决策。其他阶段尚未实现，
 阶段 2–5 默认值会被执行编译器明确拒绝。执行器尚不支持转换函数，故带继承转换的默认值也会明确拒绝，
 不会静默忽略。
 

@@ -45,6 +45,7 @@ pub mod lexer;
 pub mod operators;
 pub mod phrase;
 pub mod regex;
+pub mod request_body;
 pub mod source_map;
 pub mod state;
 pub mod statement;
@@ -211,12 +212,14 @@ enum RuleCondition {
 }
 #[derive(Debug, Clone)]
 enum MethodOperator {
+    UnconditionalMatch,
     String(StringOperator),
     Numeric(NumericOperator),
     Phrase(phrase::PhraseMatcher),
     ValidateByteRange(crate::validation::ByteRange),
     ValidateUrlEncoding,
     ValidateUtf8Encoding,
+    IpMatch(crate::operators::IpMatch),
     Regex { regex: regex::Regex, negated: bool },
 }
 

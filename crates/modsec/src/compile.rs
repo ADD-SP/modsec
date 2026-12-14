@@ -68,12 +68,6 @@ pub(super) fn compile(
                         "only phase-1 defaults without transformations are supported",
                     ));
                 }
-                if default.audit_log_explicit {
-                    return Err(LoadError::new(
-                        line,
-                        "auditlog/noauditlog defaults are not executable by this engine",
-                    ));
-                }
                 phase1_default = Some(default);
             }
             Statement::Marker { name, line } => {
@@ -233,17 +227,27 @@ pub(super) fn compile(
                     .filter(|prefix| prefix.eq_ignore_ascii_case("TX:"))
                     .and_then(|_| variable.get(3..))
                     .and_then(|tail| tail.strip_prefix('/').and_then(|s| s.strip_suffix('/')));
-                let (operator, negated) = operator
+                // ModSecurity's quoted SecRule operand is an implicit @rx pattern
+                // unless it names an explicit operator. Keep explicit operator
+                // parsing unchanged, and lower shorthand to the same safe matcher.
+                let operand = operator.as_str();
+                let (operator, negated) = operand
                     .strip_prefix('!')
-                    .map_or((operator.as_str(), false), |s| (s, true));
-                let (name, parameter) = operator.split_once(' ').unwrap_or((operator, ""));
+                    .map_or((operand, false), |s| (s, true));
+                let (name, parameter) = if operator.starts_with('@') {
+                    operator.split_once(' ').unwrap_or((operator, ""))
+                } else {
+                    // An implicit operand is the whole pattern, including
+                    // whitespace; only explicit operators split name/argument.
+                    ("@rx", operator)
+                };
                 let phrase_matcher = if matches!(name, "@pm") {
                     Some(
                         crate::phrase::PhraseMatcher::compile(parameter)
                             .map_err(|_| LoadError::new(line, "invalid phrase operand"))?,
                     )
                 } else if matches!(name, "@pmFromFile" | "@pmf") {
-                    let path = parameter.trim_matches(['\'', '"']);
+                    let path = parameter.trim_matches(['\'', '\"']);
                     let source = source_path.as_deref().ok_or_else(|| {
                         LoadError::new(line, "@pmFromFile requires a local rule source")
                     })?;
@@ -255,6 +259,7 @@ pub(super) fn compile(
                     None
                 };
                 let operator = match name {
+                    "@unconditionalMatch" => MethodOperator::UnconditionalMatch,
                     "@pm" => MethodOperator::Phrase(
                         phrase_matcher
                             .ok_or_else(|| LoadError::new(line, "invalid phrase operand"))?,
@@ -275,6 +280,30 @@ pub(super) fn compile(
                     ),
                     "@validateUrlEncoding" => MethodOperator::ValidateUrlEncoding,
                     "@validateUtf8Encoding" => MethodOperator::ValidateUtf8Encoding,
+                    "@ipMatch" => MethodOperator::IpMatch(
+                        crate::operators::IpMatch::parse(parameter)
+                            .map_err(|e| LoadError::new(line, e.to_string()))?,
+                    ),
+                    "@ipMatchFromFile" | "@ipmFromFile" | "@ipmF" => {
+                        let source = source_path.as_deref().ok_or_else(|| {
+                            LoadError::new(line, "@ipMatchFromFile requires a local rule source")
+                        })?;
+                        let file = parameter.trim_matches(['\'', '\"']);
+                        let path = source
+                            .parent()
+                            .unwrap_or_else(|| std::path::Path::new("."))
+                            .join(file);
+                        let contents = std::fs::read_to_string(&path).map_err(|error| {
+                            LoadError::new(
+                                line,
+                                format!("cannot read IP list {}: {error}", path.display()),
+                            )
+                        })?;
+                        MethodOperator::IpMatch(
+                            crate::operators::IpMatch::parse(&contents)
+                                .map_err(|e| LoadError::new(line, e.to_string()))?,
+                        )
+                    }
                     "@contains" => MethodOperator::String(StringOperator::Contains),
                     "@beginsWith" => MethodOperator::String(StringOperator::BeginsWith),
                     "@endsWith" => MethodOperator::String(StringOperator::EndsWith),
@@ -288,8 +317,16 @@ pub(super) fn compile(
                 };
                 let parsed = crate::action_list::parse(&actions)
                     .map_err(|_| LoadError::new(line, "invalid action list"))?;
-                let (mut id, mut status, mut phase, mut deny, mut pass, mut skip, mut skip_after) =
-                    (None, None, None, false, false, None, None);
+                let (
+                    mut id,
+                    mut status,
+                    mut phase,
+                    mut deny,
+                    mut pass,
+                    mut block,
+                    mut skip,
+                    mut skip_after,
+                ) = (None, None, None, false, false, false, None, None);
                 let (mut log, mut message, mut logdata) = (true, None, None);
                 let mut explicit_log = false;
                 let mut audit_logging = None;
@@ -319,6 +356,8 @@ pub(super) fn compile(
                         );
                     } else if action == "deny" {
                         deny = true;
+                    } else if action == "block" {
+                        block = true;
                     } else if action == "pass" {
                         pass = true;
                     } else if action == "skip" {
@@ -424,16 +463,26 @@ pub(super) fn compile(
                 let phase = phase
                     .or_else(|| phase1_default.as_ref().map(|d| d.phase as u8))
                     .ok_or_else(|| LoadError::new(line, "missing phase"))?;
-                let effective_deny = inherited.as_ref().map_or(deny, |d| {
-                    d.disruptive == crate::defaults::DisruptiveAction::Deny
-                });
-                let effective_pass = inherited.as_ref().map_or(pass, |d| {
-                    d.disruptive == crate::defaults::DisruptiveAction::Pass
-                });
+                // SecDefaultAction's disruptive action is consumed by an
+                // explicit rule-level block; it is not an implicit action
+                // for every matching rule. Native v3.0.17 reports a match
+                // without intervention when the rule has no disruptive
+                // action, even when the default is deny.
+                let effective_deny = deny
+                    || (block
+                        && inherited.as_ref().is_some_and(|d| {
+                            d.disruptive == crate::defaults::DisruptiveAction::Deny
+                        }));
+                let effective_pass = pass
+                    || (block
+                        && inherited.as_ref().is_some_and(|d| {
+                            d.disruptive == crate::defaults::DisruptiveAction::Pass
+                        }));
                 if phase != 1
                     || (!effective_deny
                         && !effective_pass
                         && compiled_actions.is_empty()
+                        && inherited.is_none()
                         && skip.is_none()
                         && skip_after.is_none())
                 {
@@ -448,9 +497,9 @@ pub(super) fn compile(
                 if !ids.insert(id) {
                     return Err(LoadError::new(line, "duplicate rule id"));
                 }
-                let status = inherited
-                    .as_ref()
-                    .map_or(status.unwrap_or(403), |d| d.status);
+                let status = status
+                    .or_else(|| inherited.as_ref().map(|d| d.status))
+                    .unwrap_or(403);
                 if let Some(default) = inherited.as_ref()
                     && !explicit_log
                 {
@@ -530,6 +579,7 @@ pub(super) fn compile(
                         ) && !matches!(
                             operator,
                             MethodOperator::String(StringOperator::Streq)
+                                | MethodOperator::UnconditionalMatch
                                 | MethodOperator::Phrase(_)
                         ) {
                             return Err(LoadError::new(
@@ -624,7 +674,12 @@ pub(super) fn compile(
                     tags,
                     version,
                     severity,
-                    audit_logging,
+                    audit_logging: audit_logging.or_else(|| {
+                        inherited
+                            .as_ref()
+                            .filter(|d| d.audit_log_explicit)
+                            .map(|d| d.audit_log)
+                    }),
                 });
             }
         }
