@@ -63,7 +63,7 @@ impl TransformationRegistry {
         &mut self,
         name: impl Into<String>,
         value: T,
-    ) -> Result<(), OperatorRegistrationError> {
+    ) -> Result<(), TransformationRegistrationError> {
         self.register_arc(name, Arc::new(value))
     }
     /// Register a shared transformation implementation.
@@ -71,21 +71,37 @@ impl TransformationRegistry {
         &mut self,
         name: impl Into<String>,
         value: Arc<dyn Transformation>,
-    ) -> Result<(), OperatorRegistrationError> {
+    ) -> Result<(), TransformationRegistrationError> {
         let name = name.into();
         if name.is_empty()
             || name.starts_with("t:")
             || !name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_')
         {
-            return Err(OperatorRegistrationError::InvalidName(name));
+            return Err(TransformationRegistrationError::InvalidName(name));
         }
         if self.transformations.contains_key(&name) {
-            return Err(OperatorRegistrationError::Duplicate(name));
+            return Err(TransformationRegistrationError::Duplicate(name));
         }
         self.transformations.insert(name, value);
         Ok(())
     }
 }
+
+/// Invalid or duplicate transformation registration.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum TransformationRegistrationError {
+    InvalidName(String),
+    Duplicate(String),
+}
+impl fmt::Display for TransformationRegistrationError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::InvalidName(n) => write!(f, "invalid transformation name: {n}"),
+            Self::Duplicate(n) => write!(f, "transformation already registered: {n}"),
+        }
+    }
+}
+impl Error for TransformationRegistrationError {}
 
 /// Structured failure raised while evaluating an extension.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -195,11 +211,11 @@ mod tests {
         registry.register("fruit", Prefix).unwrap();
         assert!(matches!(
             registry.register("fruit", Prefix),
-            Err(OperatorRegistrationError::Duplicate(_))
+            Err(TransformationRegistrationError::Duplicate(_))
         ));
         assert!(matches!(
             registry.register("t:bad", Prefix),
-            Err(OperatorRegistrationError::InvalidName(_))
+            Err(TransformationRegistrationError::InvalidName(_))
         ));
         assert_eq!(
             registry.get("fruit").unwrap().transform(&[0xff]).unwrap(),
