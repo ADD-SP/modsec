@@ -1,7 +1,8 @@
 //! Semantic validation and lowering into the immutable executable rule IR.
 
 use crate::{
-    LoadError, MethodOperator, NumericOperator, Rule, RuleAction, RuleCondition, StringOperator, RuleEngineMode,
+    LoadError, MethodOperator, NumericOperator, Rule, RuleAction, RuleCondition, RuleEngineMode,
+    StringOperator,
 };
 
 /// Syntax values emitted by the generated PEG frontend.
@@ -450,5 +451,9 @@ pub(super) fn compile(
     if marker_names.len() != marker_count {
         return Err(LoadError::new(1, "duplicate SecMarker name"));
     }
-    Ok((mode.unwrap_or(RuleEngineMode::On), rules, component_signatures))
+    Ok((
+        mode.unwrap_or(RuleEngineMode::On),
+        rules,
+        component_signatures,
+    ))
 }

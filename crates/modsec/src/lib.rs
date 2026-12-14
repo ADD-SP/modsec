@@ -310,7 +310,9 @@ impl Engine {
                 .split_once(char::is_whitespace)
                 .is_some_and(|(name, _)| name.eq_ignore_ascii_case("SecRuleEngine"))
             {
-                let (_, body) = original_text.split_once(char::is_whitespace).unwrap_or((original_text, ""));
+                let (_, body) = original_text
+                    .split_once(char::is_whitespace)
+                    .unwrap_or((original_text, ""));
                 normalized_text = format!("SecRuleEngine {body}");
                 normalized_text.as_str()
             } else {

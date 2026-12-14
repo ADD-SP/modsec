@@ -120,7 +120,9 @@ pub fn parse_directive(source: &str) -> Result<Directive<'_>, ParseError> {
     })?;
     let head = source[start..body].trim();
     let name = head.split_whitespace().next().unwrap_or("");
-    if name.eq_ignore_ascii_case("SecRuleEngine") && statement::rule_engine_value(source[body..end].split('#').next().unwrap_or("")).is_err() {
+    if name.eq_ignore_ascii_case("SecRuleEngine")
+        && statement::rule_engine_value(source[body..end].split('#').next().unwrap_or("")).is_err()
+    {
         return Err(ParseError { offset: body });
     }
     Ok(Directive {
@@ -129,7 +131,6 @@ pub fn parse_directive(source: &str) -> Result<Directive<'_>, ParseError> {
         span: 0..source.len(),
     })
 }
-
 
 /// Parse active statements in a configuration using the generated statement grammar.
 ///

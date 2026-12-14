@@ -1,8 +1,7 @@
 //! Ordered evaluation of compiled rules, independent of the source frontend.
 
 use crate::{
-    RuleEngineMode,
-    MethodOperator, Outcome, Rule, RuleAction, RuleCondition, TransactionError,
+    MethodOperator, Outcome, Rule, RuleAction, RuleCondition, RuleEngineMode, TransactionError,
     collections::{Collection, CollectionStore},
     state::{StateError, TransactionState},
 };
@@ -375,7 +374,15 @@ mod tests {
         ];
         let mut state = TransactionState::default();
         assert_eq!(
-            request_headers(RuleEngineMode::On, &rules, b"POST", &mut state, &mut None, &empty_store()).unwrap(),
+            request_headers(
+                RuleEngineMode::On,
+                &rules,
+                b"POST",
+                &mut state,
+                &mut None,
+                &empty_store()
+            )
+            .unwrap(),
             (
                 Outcome::Deny {
                     status: 403,
@@ -412,7 +419,14 @@ mod tests {
             }],
         )];
         assert!(matches!(
-            request_headers(RuleEngineMode::On, &bad, b"POST", &mut state, &mut None, &empty_store()),
+            request_headers(
+                RuleEngineMode::On,
+                &bad,
+                b"POST",
+                &mut state,
+                &mut None,
+                &empty_store()
+            ),
             Err(TransactionError::State(StateError::MissingVariable(_)))
         ));
         assert_eq!(state.get("x").unwrap(), None);
