@@ -80,6 +80,22 @@ fn dynamic_initcol_rejects_empty_macro_input_at_load_but_accepts_macro() {
 }
 
 #[test]
+fn repeated_dynamic_initcol_uses_ordered_last_binding_and_malformed_nonempty_rejects() {
+    let rules = Engine.load(
+        "SecRuleEngine On\nSecAction \"id:912012,phase:1,initcol:ip=192.0.2.101,initcol:ip=%{REMOTE_ADDR},pass,nolog\"\n",
+    ).unwrap();
+    let mut tx = rules.transaction(Request::new("GET").with_remote_addr(b"192.0.2.102"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.ip_collection_key(), Some("192.0.2.102"));
+
+    // Unlike the duplicate empty-key check above, this is a malformed
+    // nonempty initializer: the collection assignment has no key delimiter.
+    assert!(Engine.load(
+        "SecRuleEngine On\nSecAction \"id:912013,phase:1,initcol:global=%{REMOTE_ADDR},pass,nolog\"\n"
+    ).is_err());
+}
+
+#[test]
 fn dynamic_initcol_rejects_lossy_utf8_key_conversion() {
     let rules = Engine.load(
         "SecRuleEngine On\nSecAction \"id:912040,phase:1,initcol:ip=%{REMOTE_ADDR},pass,nolog\"\n",
