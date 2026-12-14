@@ -62,3 +62,7 @@ g++ -std=c++17 -Wall -Wextra -Werror reference/transaction_smoke.cc \
 持久批处理适配器虽接收生成的 JSON 文档，但仅传递 SecLang、method 和 URI；每条记录创建新的 `RulesSet` 和 `Transaction`，报告加载结果、公开 RuleMessage 回调中的规则 ID 及干预状态码。生成的请求头、请求体和探针名称均未传递。适配器使用固定请求阶段顺序，忽略事务处理返回值，也不报告所述变量探针。回调使用未修改的 v3.0.17 公共 API。`self_test.sh` 断言状态类别、至少一个已接受且有匹配记录的用例、已接受用例的 403 状态，以及已接受的匹配非阻断用例；这些断言不能证明生成规则链的命中/未命中配对。单独的手写 TX 到 418 自测只是有限夹具。上述作者侧检查不是独立验证，也不代表与 Rust 引擎兼容。前文历史覆盖率/测试数字不代表当前修订。文法备选项清单完整用于计数，但产生式派生仍是代表性子集，而非穷举。
 
 运行 `bash reference/self_test.sh` 可执行作者侧参考检查：脚本构建生成器和临时 C++ 二进制，用公开加载器检查每个 seed 下 64 个 grammar、combination 用例均被接受，按状态字段确认 foundation 和 mutation 样本同时包含 ACCEPT 与 REJECT，然后检查独立 TX 到宿主干预夹具及 foundation 批次的有限输出断言。这些检查不计为差分用例。需要本机安装未修改的 ModSecurity 3.0.17，不发送网络流量。
+
+## 公共加载器自测证据
+
+运行 `reference/self_test.sh` 会在 `${TMPDIR:-/tmp}` 下创建独立证据目录，并打印目录路径。TSV 输出以及加载器和事务的独立 stderr 日志均保留其中。并发运行之间使用不同目录和二进制文件。

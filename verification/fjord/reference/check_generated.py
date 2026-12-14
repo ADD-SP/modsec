@@ -35,7 +35,7 @@ def field(value):
 data = b"".join(field(case["id"]) + field(case["rules"]) + field(case["transactions"][0]["method"])
                 + field(case["transactions"][0]["uri"]) for case in cases)
 loader = Path(__file__).resolve().with_name("load_batch")
-diagnostics = Path("/tmp/fjord-reference-stderr.log")
+diagnostics = Path(sys.argv[1]) if len(sys.argv) > 1 else Path("load_batch.stderr.log")
 proc = subprocess.run([str(loader)], input=data, stdout=subprocess.PIPE,
                       stderr=diagnostics.open("wb"), check=True)
 results = proc.stdout.decode("ascii").splitlines()
