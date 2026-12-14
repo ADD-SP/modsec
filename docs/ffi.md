@@ -23,7 +23,20 @@ state; the state remains alive until after `yajl_free`. Parser configuration
 disables comments. Input is borrowed only for the duration of `yajl_parse`;
 zero-length calls still invoke YAJL with a non-null address and length zero.
 YAJL error buffers are treated as native-owned NUL-terminated strings and
-released with `yajl_free_error`. Allocation/configuration failures are
-reported as errors; this does not promise recovery from process-wide OOM or
+released with `yajl_free_error`. A null handle or rejected configuration is
+reported as an error; this does not promise recovery from process-wide OOM or
 guarantee diagnostic text. Previously emitted arguments remain available when
 parsing fails. The parser must not be used after completion.
+
+YAJL 2.1's public allocator callback contract consists of malloc/realloc/free
+callbacks plus an opaque context. This wrapper supplies matching libc callbacks:
+Rust's `std::alloc::realloc` cannot be used because YAJL does not provide the
+old allocation layout. Zero-byte malloc is normalized to one byte; zero-byte
+realloc preserves a non-null allocation (or allocates one byte for null). The
+callbacks abort on actual libc allocation failure because YAJL 2.1 dereferences
+the initial allocation without checking for null. This is not an error-recovery
+claim; malformed input remains an ordinary parser error. FFI unsafe inventory:
+the allocator callbacks, JSON event callbacks, and `JsonBody` native calls in
+`crates/modsec/src/json_body.rs`; the XML native boundary is in
+`crates/modsec/src/xml_body.rs`. Every object requires the dedicated §2.2
+review; this note is not a substitute for it.

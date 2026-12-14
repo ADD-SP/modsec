@@ -20,6 +20,16 @@ JSON 封装要求系统安装可链接的 YAJL 2.1 兼容库。它使用静态�
 `yajl_free` 完成后才释放。解析器配置会禁用注释。输入仅在
 `yajl_parse` 调用期间借用；零长度输入仍会以非空地址和长度零调用 YAJL。
 YAJL 错误缓冲区按原生所有的 NUL 结尾字符串处理，并通过
-`yajl_free_error` 释放。分配或配置失败会返回错误；这不代表保证可从进程级
+`yajl_free_error` 释放。空句柄或配置失败会返回错误；这不代表保证可从进程级
 内存耗尽中恢复，也不保证诊断文本。解析失败前已产生的参数仍可读取。完成后
 不得继续使用解析器。
+
+YAJL 2.1 的公开分配器回调契约由 malloc/realloc/free 回调和不透明上下文组成。
+本封装提供匹配的 libc 回调：YAJL 不提供旧分配布局，因此不能使用 Rust
+`std::alloc::realloc`。零字节 malloc 规范化为一字节；零字节 realloc 保留非空
+分配（空指针则分配一字节）。YAJL 2.1 未检查首次分配是否为空，因此真实 libc
+分配失败时回调会终止进程。这不是可恢复错误的承诺；格式错误仍按普通解析错误
+处理。unsafe 清单：`crates/modsec/src/json_body.rs` 中的分配器回调、JSON 事件
+回调及 `JsonBody` 原生调用；XML 原生边界位于
+`crates/modsec/src/xml_body.rs`。每个对象均须接受 §2.2 专项审查；本文不替代
+该审查。

@@ -62,6 +62,76 @@ struct Callbacks {
     end_array: Option<unsafe extern "C" fn(*mut c_void) -> c_int>,
 }
 
+#[repr(C)]
+struct AllocFuncs {
+    malloc: Option<unsafe extern "C" fn(*mut c_void, usize) -> *mut c_void>,
+    realloc: Option<unsafe extern "C" fn(*mut c_void, *mut c_void, usize) -> *mut c_void>,
+    free: Option<unsafe extern "C" fn(*mut c_void, *mut c_void)>,
+    ctx: *mut c_void,
+}
+
+#[link(name = "c")]
+unsafe extern "C" {
+    fn malloc(size: usize) -> *mut c_void;
+    fn realloc(ptr: *mut c_void, size: usize) -> *mut c_void;
+    fn free(ptr: *mut c_void);
+}
+
+/// YAJL 2.1 assumes successful allocations throughout the parser. Use
+/// matching system heap operations because the realloc callback provides
+/// no old layout. A genuine allocation failure aborts rather than returning
+/// null. The context is ignored by all three callbacks.
+///
+/// # Safety
+/// The caller takes sole ownership of uninitialized storage. It must
+/// initialize bytes before reading, stay within the requested size, and
+/// release the allocation only via the matching realloc/free callbacks.
+unsafe extern "C" fn alloc_malloc(_ctx: *mut c_void, size: usize) -> *mut c_void {
+    // SAFETY: malloc accepts every size; size zero is normalized for portability.
+    let ptr = unsafe { malloc(size.max(1)) };
+    if ptr.is_null() {
+        std::process::abort()
+    }
+    ptr
+}
+
+/// # Safety
+/// The pointer must be null or the base of a live allocation from these
+/// callbacks. Transfer exclusive ownership, discarding the old pointer.
+/// The returned allocation follows the malloc contract; a nonzero resize
+/// preserves the first min(old size, new size) bytes, including their
+/// initialization state. Zero size permits no data access.
+unsafe extern "C" fn alloc_realloc(
+    _ctx: *mut c_void,
+    ptr: *mut c_void,
+    size: usize,
+) -> *mut c_void {
+    // Avoid libc's implementation-defined realloc(ptr, 0) freeing-and-returning-NULL
+    // behavior, which is incompatible with YAJL's unchecked non-null assumption.
+    if size == 0 {
+        return if ptr.is_null() {
+            // SAFETY: allocator callback contract; normalized zero allocation.
+            unsafe { alloc_malloc(std::ptr::null_mut(), 0) }
+        } else {
+            ptr
+        };
+    }
+    // SAFETY: ptr is null or an allocation previously returned by the libc callbacks.
+    let result = unsafe { realloc(ptr, size) };
+    if result.is_null() {
+        std::process::abort()
+    }
+    result
+}
+
+/// # Safety
+/// Pass null or transfer exclusive ownership of a live base pointer from
+/// these callbacks. No access to the allocation is permitted afterwards.
+unsafe extern "C" fn alloc_free(_ctx: *mut c_void, ptr: *mut c_void) {
+    // SAFETY: YAJL passes null or a pointer originating from these matching callbacks.
+    unsafe { free(ptr) }
+}
+
 static CALLBACKS: Callbacks = Callbacks {
     null_value: Some(on_null),
     boolean: Some(on_bool),
@@ -78,7 +148,7 @@ static CALLBACKS: Callbacks = Callbacks {
 
 #[link(name = "yajl")]
 unsafe extern "C" {
-    fn yajl_alloc(cb: *const Callbacks, alloc: *mut c_void, ctx: *mut c_void) -> *mut c_void;
+    fn yajl_alloc(cb: *const Callbacks, alloc: *mut AllocFuncs, ctx: *mut c_void) -> *mut c_void;
     fn yajl_config(handle: *mut c_void, option: c_int, ...) -> c_int;
     fn yajl_free(handle: *mut c_void);
     fn yajl_parse(handle: *mut c_void, data: *const u8, len: usize) -> c_int;
@@ -283,8 +353,17 @@ impl JsonBody {
         });
         // YAJL retains this address until yajl_free. The allocation itself is never moved.
         let state = Box::into_raw(state);
-        // SAFETY: static immutable callback table and stable State allocation outlive the handle.
-        let handle = unsafe { yajl_alloc(&CALLBACKS, ptr::null_mut(), state.cast()) };
+        let mut alloc_funcs = AllocFuncs {
+            malloc: Some(alloc_malloc),
+            realloc: Some(alloc_realloc),
+            free: Some(alloc_free),
+            ctx: ptr::null_mut(),
+        };
+        // SAFETY: the static callback table and Box::into_raw state remain
+        // live until handle teardown. YAJL 2.1 yajl_alloc (src/yajl.c)
+        // copies the complete yajl_alloc_funcs table into the handle, never
+        // retaining its stack address. The allocator context is unused.
+        let handle = unsafe { yajl_alloc(&CALLBACKS, &mut alloc_funcs, state.cast()) };
         if handle.is_null() {
             // SAFETY: Box::into_raw above transfers unique ownership; YAJL did not receive a handle.
             unsafe { drop(Box::from_raw(state)) };
@@ -317,10 +396,9 @@ impl JsonBody {
             return Err(self.err(JsonErrorKind::AlreadyFinished, "parser already completed"));
         }
         let input = if bytes.is_empty() {
-            &EMPTY_INPUT
+            &EMPTY_INPUT as *const u8
         } else {
-            // SAFETY: nonempty slice guarantees a valid first element.
-            unsafe { &*bytes.as_ptr() }
+            bytes.as_ptr()
         };
         // SAFETY: handle and input slice are valid for this call; YAJL does not retain the input pointer.
         let status = unsafe { yajl_parse(self.handle, input, bytes.len()) };
@@ -364,12 +442,12 @@ impl JsonBody {
         } else {
             JsonErrorKind::InvalidInput
         };
-        // SAFETY: handle is valid; YAJL returns an owned NUL-terminated error buffer freed below.
         let input_ptr = if input.is_empty() {
             &EMPTY_INPUT
         } else {
             input.as_ptr()
         };
+        // SAFETY: handle is valid; YAJL returns an owned NUL-terminated error buffer freed below.
         let p = unsafe { yajl_get_error(self.handle, 0, input_ptr, input.len()) };
         let message = if p.is_null() {
             "YAJL parse failure".to_owned()
@@ -404,6 +482,63 @@ impl Drop for JsonBody {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn allocation_callbacks_preserve_live_prefix_and_handle_zero() {
+        let ctx = ptr::null_mut();
+        // SAFETY: all pointers are null or the sole live allocation returned
+        // by the same callbacks. Only initialized bytes inside both the old
+        // and new sizes are read. No old pointer is reused after reallocation.
+        unsafe {
+            alloc_free(ctx, ptr::null_mut());
+            let zero = alloc_malloc(ctx, 0);
+            assert!(!zero.is_null());
+            alloc_free(ctx, zero);
+            let zero = alloc_realloc(ctx, ptr::null_mut(), 0);
+            assert!(!zero.is_null());
+            alloc_free(ctx, zero);
+            let data = alloc_realloc(ctx, ptr::null_mut(), 16);
+            data.cast::<u8>().write_bytes(42, 16);
+            let big = alloc_realloc(ctx, data, 8192);
+            assert_eq!(big.cast::<u8>().add(15).read(), 42);
+            let small = alloc_realloc(ctx, big, 1);
+            assert_eq!(small.cast::<u8>().read(), 42);
+            let zero = alloc_realloc(ctx, small, 0);
+            assert!(!zero.is_null());
+            alloc_free(ctx, zero);
+        }
+    }
+
+    #[test]
+    fn concurrent_growth_and_teardown_are_parser_local() {
+        std::thread::scope(|scope| {
+            for byte in b'a'..=b'd' {
+                scope.spawn(move || {
+                    let value = vec![byte; 32768];
+                    let mut parser = JsonBody::new(512).unwrap();
+                    parser.process_chunk(&[b'['; 256]).unwrap();
+                    parser.process_chunk(b"\"").unwrap();
+                    for chunk in value.chunks(101) {
+                        parser.process_chunk(chunk).unwrap();
+                    }
+                    parser.process_chunk(b"\"").unwrap();
+                    parser.process_chunk(&[b']'; 256]).unwrap();
+                    parser.complete().unwrap();
+                    assert_eq!(parser.arguments().len(), 1);
+                    assert_eq!(parser.arguments()[0].value, value);
+                    drop(parser);
+                    let mut truncated = JsonBody::new(512).unwrap();
+                    truncated.process_chunk(b"[null,\"").unwrap();
+                    truncated.process_chunk(&value).unwrap();
+                    assert_eq!(
+                        truncated.complete().unwrap_err().kind,
+                        JsonErrorKind::InvalidInput
+                    );
+                    assert_eq!(truncated.arguments().len(), 1);
+                });
+            }
+        });
+    }
+
     #[test]
     fn ordered_nested_duplicate_keys_and_scalars() {
         let mut p = JsonBody::new(100).unwrap();
