@@ -379,7 +379,7 @@ pub struct AuditLogSection<'a> {
     pub request_headers: Option<&'a [Header<'a>]>,
     /// Ordinary ordered response headers for supported section F.
     pub response_headers: Option<&'a [Header<'a>]>,
-    /// Rule message metadata for supported section I.
+    /// Rule message metadata for supported section H.
     pub messages: Option<&'a [RuleMessage]>,
 }
 /// Immutable, shareable compiled ruleset.
