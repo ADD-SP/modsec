@@ -37,6 +37,10 @@ verification/official/scripts/run-reference-header-selftest "$PWD"
 verification/official/scripts/run-candidate-regression-selftest /tmp/engine
 ```
 
+### Reference unit observation contract
+
+The unit reference TSV response must contain exactly three fields. `ret` is `error`, `1`, or `0`; byte fields accept `-` for empty or an even-length hexadecimal encoding. Successful responses are ingested with `status: "observed"`, including false (`0`) results. Malformed rows/encodings are `protocol_error` with the raw response included in the diagnostic; they are not successful observations.
+
 ### Reference header JSONL adapter contract (synthetic only)
 
 The compiled reference header runner uses a **different protocol** from the JSONL adapter: one TSV row contains hex-encoded rules, URI, method, version, then zero or more `hex-name:hex-value` headers. The adapter translates one JSON object per input line to that protocol; it does not pass JSONL directly to the C++ process.

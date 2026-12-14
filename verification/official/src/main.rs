@@ -1103,18 +1103,47 @@ impl ReferenceExecutor {
         // (for example, upstream ipMatch rejects an oversized prefix with an
         // empty diagnostic), and trim_end would erase those protocol fields.
         let fields = protocol_fields(&response);
-        if fields.len() < 3 {
+        if fields.len() != 3 {
             return Err(TransportFailure {
                 reason: format!("malformed reference response: {response:?}"),
                 status: "protocol_error".into(),
             });
         }
-        let observation = if fields[0] == "error" {
-            let b = unhex(fields[2]);
-            json!({"errors":[{"bytes":b,"display":String::from_utf8_lossy(&unhex(fields[2])).to_string()}],"provenance":{"executor":"unit_reference","transport":"persistent-stdin-stdout"},"status":"execution_error"})
-        } else {
-            let b = unhex(fields[1]);
-            json!({"ret":fields[0]=="1","output":b,"errors":[],"provenance":{"executor":"unit_reference","transport":"persistent-stdin-stdout"}})
+        let decode_field = |field: &str| decode_reference_hex(field);
+        let observation = match fields[0] {
+            "error" => {
+                if !fields[1].is_empty() {
+                    return Err(TransportFailure {
+                        reason: format!("malformed reference response: {response:?}"),
+                        status: "protocol_error".into(),
+                    });
+                }
+                let diagnostic = decode_field(fields[2]).map_err(|_| TransportFailure {
+                    reason: format!("malformed reference response: {response:?}"),
+                    status: "protocol_error".into(),
+                })?;
+                let display = String::from_utf8_lossy(&diagnostic).to_string();
+                json!({"errors":[{"bytes":diagnostic,"display":display}],"provenance":{"executor":"unit_reference","transport":"persistent-stdin-stdout"},"status":"execution_error"})
+            }
+            ret @ ("1" | "0") => {
+                let output = decode_field(fields[1]).map_err(|_| TransportFailure {
+                    reason: format!("malformed reference response: {response:?}"),
+                    status: "protocol_error".into(),
+                })?;
+                if decode_field(fields[2]).is_err() {
+                    return Err(TransportFailure {
+                        reason: format!("malformed reference response: {response:?}"),
+                        status: "protocol_error".into(),
+                    });
+                }
+                json!({"status":"observed","ret":ret=="1","output":output,"errors":[],"provenance":{"executor":"unit_reference","transport":"persistent-stdin-stdout"}})
+            }
+            _ => {
+                return Err(TransportFailure {
+                    reason: format!("malformed reference response: {response:?}"),
+                    status: "protocol_error".into(),
+                });
+            }
         };
         let mut record = record;
         ingest(&mut record, "reference", &observation).map_err(|e| TransportFailure {
@@ -1193,6 +1222,27 @@ fn unhex(value: &str) -> Vec<u8> {
         })
         .collect()
 }
+fn decode_reference_hex(value: &str) -> Result<Vec<u8>, ()> {
+    if value == "-" {
+        return Ok(Vec::new());
+    }
+    if value.is_empty() || value.len() & 1 != 0 {
+        return Err(());
+    }
+    value
+        .as_bytes()
+        .chunks(2)
+        .map(|pair| {
+            let digit = |c| match c {
+                b'0'..=b'9' => Some(c - b'0'),
+                b'a'..=b'f' => Some(c - b'a' + 10),
+                b'A'..=b'F' => Some(c - b'A' + 10),
+                _ => None,
+            };
+            Ok(digit(pair[0]).ok_or(())? * 16 + digit(pair[1]).ok_or(())?)
+        })
+        .collect()
+}
 fn collect_json(root: &Path, out: &mut Vec<std::path::PathBuf>) {
     if let Ok(entries) = fs::read_dir(root) {
         for entry in entries.flatten() {
@@ -1225,8 +1275,9 @@ fn ingest(case: &mut Value, side: &str, observation: &Value) -> Result<(), Strin
     let status = status_value.and_then(Value::as_str);
     let status = status.unwrap_or("missing_or_malformed");
     slot.insert("status".into(), json!(status));
-    // Keep the complete observation (including raw logs and adapter-specific
-    // outcome metadata); dropping unknown fields made imported evidence lossy.
+    // A successful observation is explicit evidence (status="observed"); a
+    // missing status must never be interpreted as successful ingestion. Keep
+    // the complete observation, including raw logs and adapter metadata.
     if let Some(raw) = slot.get_mut("raw_observation") {
         *raw = observation.clone();
     } else {

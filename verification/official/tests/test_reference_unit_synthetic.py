@@ -83,7 +83,9 @@ def main():
         rows = [json.loads(line) for line in run.stdout.splitlines()]
         assert len(rows) == len(cases) + 1, f"expected {len(cases) + 1} output rows, got {len(rows)}"
         assert rows[0]["id"] == valid["id"]
-        assert rows[0]["ledger"]["reference"]["status"] != "invalid_case"
+        assert rows[0]["ledger"]["reference"]["status"] == "observed", rows[0]
+        assert rows[0]["ledger"]["reference"]["ret"] is True, rows[0]
+        assert rows[0]["ledger"]["reference"]["output"] == [97], rows[0]
         # The malformed row carries its physical input line, diagnostic, and no executor provenance.
         malformed_row_index = 1 + len(bad_cases)
         malformed_row = rows[malformed_row_index]
@@ -130,6 +132,8 @@ def main():
         assert [row["ledger"]["reference"]["status"] for row in dispatch_rows] == [
             "observed", "invalid_case", "invalid_case", "invalid_case", "observed"
         ], dispatch_rows
+        assert dispatch_rows[0]["ledger"]["reference"]["ret"] is True
+        assert dispatch_rows[0]["ledger"]["reference"]["output"] == []
         assert len(received.read_text(encoding="utf-8").splitlines()) == 2
         print("reference-unit synthetic rows: typed malformed fields rejected; absent optional fields and valid neighbors preserved")
 
