@@ -105,6 +105,9 @@ pub(super) fn request_headers(
                         _ => TransactionError::InvalidTxSelector(error.to_string()),
                     })?;
                 for (selector_index, selector) in selectors.iter().enumerate() {
+                    if selector.is_empty() {
+                        continue;
+                    }
                     let candidate_values = if let Some(selected) = &selected {
                         let family = selector
                             .split(':')

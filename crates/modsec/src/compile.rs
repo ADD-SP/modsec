@@ -904,10 +904,24 @@ pub(super) fn compile(
                         selectors: targets
                             .iter()
                             .map(|t| {
-                                t.selector.map_or_else(
-                                    || t.variable.to_owned(),
-                                    |s| format!("{}:{s}", t.variable),
-                                )
+                                // Exclusions for noncompiled scalar families must
+                                // not be treated as positive legacy selectors.
+                                // Keep an empty slot so compiled candidate positions
+                                // continue to correspond to the original target order.
+                                if !matches!(
+                                    t.variable.to_ascii_uppercase().as_str(),
+                                    "REQUEST_HEADERS" | "ARGS"
+                                ) && targets.iter().any(|excluded| {
+                                    excluded.excluded
+                                        && excluded.variable.eq_ignore_ascii_case(t.variable)
+                                }) {
+                                    String::new()
+                                } else {
+                                    t.selector.map_or_else(
+                                        || t.variable.to_owned(),
+                                        |s| format!("{}:{s}", t.variable),
+                                    )
+                                }
                             })
                             .collect(),
                         compiled_targets: has_exclusions

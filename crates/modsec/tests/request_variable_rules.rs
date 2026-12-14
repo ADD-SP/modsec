@@ -217,6 +217,32 @@ fn public_engine_applies_compiled_collection_exclusions() {
 }
 
 #[test]
+fn excluded_scalar_is_not_reintroduced_as_a_positive_mixed_target() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        r#"SecRule REQUEST_METHOD|ARGS|!REQUEST_METHOD "@streq POST" "id:783,phase:1,deny,status:403""#,
+        "\n",
+    )).unwrap();
+    // POST is the only present candidate matching the operator, and it is
+    // excluded. The positive ARGS selector remains available independently.
+    let mut tx = rules.transaction(Request::new("POST"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+
+    let arguments = [Argument {
+        name: b"q",
+        value: b"POST",
+    }];
+    let mut tx = rules.transaction(Request::new("POST").with_arguments(&arguments));
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 783
+        }
+    );
+}
+
+#[test]
 fn public_engine_exclusion_only_never_selects_and_mixed_names_preserve_inclusions() {
     let headers = [
         Header {
