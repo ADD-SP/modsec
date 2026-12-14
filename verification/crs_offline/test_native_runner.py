@@ -23,6 +23,10 @@ class NativeRunnerTests(unittest.TestCase):
         def item(value: bytes) -> bytes:
             return struct.pack(">I", len(value)) + value
         return frame + struct.pack(">I", response_status) + item(b"HTTP/1.1") + struct.pack(">I", len(response_headers)) + b"".join(item(k)+item(v) for k,v in response_headers) + item(response_body)
+
+    @staticmethod
+    def sequence(*frames: bytes) -> bytes:
+        return b"MRS1" + struct.pack(">I", len(frames)) + b"".join(frames)
     @classmethod
     def setUpClass(cls) -> None:
         cls.tmp = tempfile.TemporaryDirectory()
@@ -64,6 +68,32 @@ SecRule REQUEST_METHOD "@streq POST" "id:910002,phase:1,deny,status:403,log,msg:
         self.assertNotIn("rule\t", result.stdout)
         self.assertNotIn("log\t910002", result.stdout)
         self.assertIn("intervention=0", result.stdout)
+
+    def test_native_sequence_keeps_transactions_separate_on_one_profile(self) -> None:
+        rules='''SecRuleEngine On
+SecRule REQUEST_METHOD "@streq POST" "id:71001,phase:1,deny,status:418"
+SecRule REQUEST_URI "@streq /mark" "id:71002,phase:1,pass,log"
+'''
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/"sequence.conf"; path.write_text(rules)
+            result=subprocess.run([str(self.binary),str(path)],input=self.sequence(self.frame(method=b"POST"),self.frame(uri=b"/mark"),self.frame()),capture_output=True)
+        self.assertEqual(result.returncode,0,result.stderr)
+        self.assertEqual(result.stdout.count(b"load\t"),1)
+        self.assertIn(b"request\t1\tintervention=1\tstatus=418",result.stdout)
+        self.assertIn(b"request\t1\tintervention=0\tstatus=0",result.stdout)
+        rules_seen=[line for line in result.stdout.splitlines() if line.startswith(b"rule\t")]
+        self.assertEqual(rules_seen,[b"rule\t71001\tphase=1",b"rule\t71002\tphase=1"])
+        self.assertIn(b"stage\t3\tresult=0",result.stdout)
+
+    def test_native_sequence_rejects_invalid_second_transaction(self) -> None:
+        malformed=self.frame().replace(b"1.1",b"1.x",1)
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/"sequence.conf"; path.write_text("SecRuleEngine On\n")
+            result=subprocess.run([str(self.binary),str(path)],input=self.sequence(self.frame(),malformed),capture_output=True)
+        self.assertNotEqual(result.returncode,0)
+        self.assertIn(b"request\t1",result.stdout)
+        self.assertIn(b"stage\t2\tresult=2",result.stdout)
+        self.assertIn(b"invalid_http_version",result.stderr)
 
     def test_callback_identifier_is_not_a_nearby_expected_identifier(self) -> None:
         result = self.run_rules('''SecRuleEngine On
