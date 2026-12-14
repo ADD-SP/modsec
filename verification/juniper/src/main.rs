@@ -239,7 +239,7 @@ impl Derivation<'_> {
         // Operator alternatives mirror SecLang's `op` productions in the
         // pinned v3.0.17 parser. Argument-bearing terminals stay attached to
         // their production; negation is a separate grammar form.
-        let op = match self.alternative("op", 25) {
+        let op = match self.alternative("op", 30) {
             0 => "@streq GET",
             1 => "@rx ^/",
             2 => "@contains hit",
@@ -264,7 +264,12 @@ impl Derivation<'_> {
             21 => "@validateUrlEncoding",
             22 => "@validateUtf8Encoding",
             23 => "@detectSQLi",
-            _ => "@detectXSS",
+            24 => "@detectXSS",
+            25 => "@rxGlobal ^/",
+            26 => "@verifyCC 4111111111111111",
+            27 => "@verifyCPF 12345678909",
+            28 => "@verifySSN 123-45-6789",
+            _ => "@verifySVNR 01019012345",
         };
         // Derive a bounded recursive action list from `actions_may_quoted ->
         // actions_may_quoted COMMA act | act`. Every choice is an actual act
@@ -899,13 +904,18 @@ mod tests {
             "@validateUrlEncoding",
             "@detectSQLi",
             "@detectXSS",
+            "@rxGlobal ^/",
+            "@verifyCC 4111111111111111",
+            "@verifyCPF 12345678909",
+            "@verifySSN 123-45-6789",
+            "@verifySVNR 01019012345",
         ] {
             assert!(
                 operators.contains(expected),
                 "operator not reached: {expected}"
             );
         }
-        assert!(operators.len() >= 24);
+        assert!(operators.len() >= 29);
     }
 
     #[test]

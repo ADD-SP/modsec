@@ -93,10 +93,11 @@ Current-checkout reference effect rerun: built `reference-smoke.cpp` against `pk
 
 Action-node breadth includes TX mutation (case-varying arithmetic), expiration, capture, message/logdata, tag/severity, log/nolog, rev/ver/accuracy/maturity metadata, and synthetic setenv. Recursive derivations preserve action order and keep one pass/deny tail. Reachability tests assert these categories; a current mutation/reference sample remains loader-checked through the reproducible script. Metadata/log/setenv effects are not fully host-observed.
 
-The grammar-mode operator derivation now covers 25 alternative operator forms
+The grammar-mode operator derivation now covers 30 alternative operator forms
 from the official parser's `op` production, including argumentless validation
 and detection operators, numeric comparisons, string comparisons, IP match,
-and negated forms. Optional file-inspection operators are omitted because the
+and negated forms, including card/identity verification and global regex.
+Optional file-inspection operators are omitted because the
 local reference build rejects them without external inspection setup. A
 deterministic reachability test exercises the emitted alternatives. This is
 still a finite modeled subset, not the entire operator production or semantic
