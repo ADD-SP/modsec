@@ -211,6 +211,10 @@ fn quoted(s: &str) -> String {
 }
 fn generation(seed: u64, mode: &str, i: u64) -> (String, String, String) {
     let mut r = Rng(seed ^ i.wrapping_mul(0xd6e8feb86659fd93));
+    // Seed-rotate the complete combination cycle so seeds change semantic
+    // operands and paired values, not merely IDs. Global indices remain stable
+    // under offset sharding.
+    let combination_index = i.wrapping_add(seed % (COMBINATION_PAIRS.len() as u64 * 18 * 8));
     let vars = [
         "REQUEST_METHOD",
         "REQUEST_URI",
@@ -377,21 +381,24 @@ fn generation(seed: u64, mode: &str, i: u64) -> (String, String, String) {
                 // Keep the rule operands coupled to the witness row used to
                 // construct its transaction below. Otherwise the advertised
                 // hit/miss fixture could exercise unrelated variables.
-                COMBINATION_PAIRS[(i as usize) % COMBINATION_PAIRS.len()]
+                COMBINATION_PAIRS[(combination_index as usize) % COMBINATION_PAIRS.len()]
             } else {
                 (r.pick(&vars), r.pick(&ops))
             };
             let trans = if mode == "combination" {
                 // Mixed-radix enumeration makes each pair cross every
                 // transformation before advancing the action dimension.
-                cycle(&transforms, i / COMBINATION_PAIRS.len() as u64)
+                cycle(
+                    &transforms,
+                    combination_index / COMBINATION_PAIRS.len() as u64,
+                )
             } else {
                 r.pick(&transforms)
             };
             let act = if mode == "combination" {
                 cycle(
                     &actions,
-                    i / (COMBINATION_PAIRS.len() * transforms.len()) as u64,
+                    combination_index / (COMBINATION_PAIRS.len() * transforms.len()) as u64,
                 )
             } else {
                 r.pick(&actions)
@@ -402,7 +409,7 @@ fn generation(seed: u64, mode: &str, i: u64) -> (String, String, String) {
                 // action pool and consequently never exercised `act` here.
                 let action = cycle(
                     &actions,
-                    i / (COMBINATION_PAIRS.len() * transforms.len()) as u64,
+                    combination_index / (COMBINATION_PAIRS.len() * transforms.len()) as u64,
                 );
                 // Respect v3 transaction phase availability for response and
                 // late-request variables instead of pairing them arbitrarily
@@ -457,13 +464,19 @@ fn generation(seed: u64, mode: &str, i: u64) -> (String, String, String) {
         }
     };
     let combo_pair = if mode == "combination" {
-        Some(COMBINATION_PAIRS[(i as usize) % COMBINATION_PAIRS.len()])
+        Some(COMBINATION_PAIRS[(combination_index as usize) % COMBINATION_PAIRS.len()])
     } else {
         None
     };
     let combo_target = combo_pair.map(|pair| pair.0);
     let combo_operator = combo_pair.map(|pair| pair.1).unwrap_or("");
-    let sample = if i.is_multiple_of(2) {
+    let sample = if (if mode == "combination" {
+        combination_index
+    } else {
+        i
+    })
+    .is_multiple_of(2)
+    {
         MatchSample::Hit
     } else {
         MatchSample::Miss
@@ -772,12 +785,26 @@ mod tests {
 
     #[test]
     fn combination_walks_dimensions_systematically() {
-        let at_start = generation(1, "combination", 0).0;
-        let next_variable = generation(1, "combination", 4).0;
-        let next_operator_block = generation(1, "combination", 20).0;
+        let at_start = generation(0, "combination", 0).0;
+        let next_variable = generation(0, "combination", 4).0;
+        let next_operator_block = generation(0, "combination", 20).0;
         assert!(at_start.contains("SecRule REQUEST_METHOD"));
         assert!(next_variable.contains("SecRule REQUEST_URI"));
         assert_ne!(at_start, next_operator_block);
+    }
+
+    #[test]
+    fn combination_seed_rotates_semantic_cycle_and_keeps_shards_stable() {
+        let seed_a = generation(0, "combination", 0).0;
+        let seed_b = generation(1, "combination", 0).0;
+        assert_ne!(seed_a, seed_b);
+        let whole = (100..120)
+            .map(|i| case(391, "combination", i))
+            .collect::<Vec<_>>();
+        let shard = (107..113)
+            .map(|i| case(391, "combination", i))
+            .collect::<Vec<_>>();
+        assert_eq!(shard, whole[7..13]);
     }
 
     #[test]
@@ -790,10 +817,10 @@ mod tests {
             .iter()
             .position(|(target, _)| *target == "RESPONSE_BODY")
             .expect("response body pair is present");
-        let header_rule = generation(31, "combination", header_index as u64).0;
-        let body_rule = generation(31, "combination", body_index as u64).0;
-        let header_case = case(31, "combination", header_index as u64);
-        let body_case = case(31, "combination", body_index as u64);
+        let header_rule = generation(0, "combination", header_index as u64).0;
+        let body_rule = generation(0, "combination", body_index as u64).0;
+        let header_case = case(0, "combination", header_index as u64);
+        let body_case = case(0, "combination", body_index as u64);
         assert!(header_rule.contains("phase:4"));
         assert!(body_rule.contains("phase:4"));
         assert!(header_case.contains("\"response_headers\":[[\"X-Fjord\",\"alpha\"]]"));
@@ -802,9 +829,9 @@ mod tests {
 
     #[test]
     fn combination_advances_transform_then_action_radices() {
-        let first = generation(1, "combination", 0).0;
-        let next_transform = generation(1, "combination", COMBINATION_PAIRS.len() as u64).0;
-        let next_action = generation(1, "combination", (COMBINATION_PAIRS.len() * 18 * 3) as u64).0;
+        let first = generation(0, "combination", 0).0;
+        let next_transform = generation(0, "combination", COMBINATION_PAIRS.len() as u64).0;
+        let next_action = generation(0, "combination", (COMBINATION_PAIRS.len() * 18 * 3) as u64).0;
         assert!(first.contains("t:none"));
         assert!(next_transform.contains("t:lowercase"));
         assert!(next_action.contains("deny,status:403"));
@@ -812,12 +839,12 @@ mod tests {
 
     #[test]
     fn combination_uses_phase_compatible_target_families() {
-        let request = generation(1, "combination", 0).0;
-        let body = generation(1, "combination", 11).0;
-        let response = generation(1, "combination", 16).0;
+        let request = generation(0, "combination", 0).0;
+        let body = generation(0, "combination", 11).0;
+        let response = generation(0, "combination", 16).0;
         assert!(request.contains("REQUEST_METHOD") && request.contains("phase:1"));
         assert!(body.contains("ARGS") && body.contains("phase:1"));
-        let request_body = generation(1, "combination", 14).0;
+        let request_body = generation(0, "combination", 14).0;
         assert!(request_body.contains("REQUEST_BODY") && request_body.contains("phase:2"));
         assert!(response.contains("RESPONSE_STATUS") && response.contains("phase:3"));
     }
@@ -856,8 +883,8 @@ mod tests {
 
     #[test]
     fn tx_combination_fixture_pairs_hit_and_miss_with_matching_seed_value() {
-        let (hit_rules, hit_tx, _) = generation(11, "combination", 22);
-        let (miss_rules, miss_tx, _) = generation(11, "combination", 23);
+        let (hit_rules, hit_tx, _) = generation(0, "combination", 22);
+        let (miss_rules, miss_tx, _) = generation(0, "combination", 23);
         assert!(hit_rules.contains("setvar:tx.fjord=7"));
         assert!(miss_rules.contains("setvar:tx.fjord=2"));
         assert!(hit_rules.contains("@eq 7") || hit_rules.contains("@streq 7"));
