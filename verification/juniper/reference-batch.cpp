@@ -106,6 +106,17 @@ int main(int argc,char **argv) {
             }
           }
         }
+        auto absent_expected=field(t,"expected_absent_rule_ids");
+        if (absent_expected && YAJL_IS_ARRAY(absent_expected)) {
+          for(size_t i=0;i<YAJL_GET_ARRAY(absent_expected)->len;++i) {
+            auto value=YAJL_GET_ARRAY(absent_expected)->values[i];
+            if(!YAJL_IS_NUMBER(value)) { std::cerr<<"expected_absent_rule_ids must be numeric\n"; return 2; }
+            auto unwanted=YAJL_GET_INTEGER(value);
+            if(std::find(matched_rule_ids.begin(),matched_rule_ids.end(),unwanted)!=matched_rule_ids.end()) {
+              std::cerr<<id<<" tx"<<ti<<" unexpectedly matched rule ID "<<unwanted<<'\n'; return 1;
+            }
+          }
+        }
         auto expected_status=field(t,"expected_intervention_status");
         if (expected_status && YAJL_IS_NUMBER(expected_status)) {
           const int wanted=YAJL_GET_INTEGER(expected_status);

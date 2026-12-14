@@ -828,22 +828,43 @@ fn case(seed: u64, n: u64, mode: &str) -> String {
             ));
         }
         headers.push(']');
-        let method = chain_method.unwrap_or(if op.contains("GET") { "GET" } else { "POST" });
+        let method_lowercase_near_miss =
+            mode == "combination" && var == "REQUEST_METHOD" && tr == "t:lowercase";
+        let method = if method_lowercase_near_miss {
+            "PATCH"
+        } else {
+            chain_method.unwrap_or(if op.contains("GET") { "GET" } else { "POST" })
+        };
         // `t:lowercase` changes the value of the case-sensitive method
         // comparator; do not assert a positive match for that derivation.
-        let expected = if mode == "combination" && !(var == "REQUEST_METHOD" && tr == "t:lowercase")
-        {
+        let expected = if mode == "combination" {
             let denying = act.starts_with("deny,");
-            let mut ids = vec![rule_id];
+            let mut ids = if method_lowercase_near_miss {
+                Vec::new()
+            } else {
+                vec![rule_id]
+            };
             if !denying && let Some(chain_id) = chain_rule_id {
                 ids.push(chain_id);
             }
             if denying {
-                format!(
-                    ",\"expected_intervention_status\":403,\"expected_contains_rule_ids\":{ids:?}"
-                )
+                if method_lowercase_near_miss {
+                    format!(
+                        ",\"expected_absent_rule_ids\":[{rule_id}],\"expected_intervention_status\":0,\"expected_contains_rule_ids\":{ids:?}"
+                    )
+                } else {
+                    format!(
+                        ",\"expected_intervention_status\":403,\"expected_contains_rule_ids\":{ids:?}"
+                    )
+                }
             } else {
-                format!(",\"expected_contains_rule_ids\":{ids:?}")
+                if method_lowercase_near_miss {
+                    format!(
+                        ",\"expected_absent_rule_ids\":[{rule_id}],\"expected_intervention_status\":0,\"expected_contains_rule_ids\":{ids:?}"
+                    )
+                } else {
+                    format!(",\"expected_contains_rule_ids\":{ids:?}")
+                }
             }
         } else {
             String::new()
