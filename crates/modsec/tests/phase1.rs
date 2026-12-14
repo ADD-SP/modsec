@@ -23,6 +23,26 @@ fn three_independent_transactions() {
 }
 
 #[test]
+fn matched_method_macros_are_available_to_ordered_setvar_actions_only_on_match() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:7701,phase:1,pass,setvar:TX.method=%{MATCHED_VAR},setvar:TX.name=%{MATCHED_VAR_NAME}\"\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:7702,phase:1,pass,setvar:TX.prior=%{TX.method}\"\n",
+    )).unwrap();
+    let mut post = rules.transaction(Request::new("POST"));
+    assert_eq!(post.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(post.tx_get("method").unwrap(), Some(b"POST".as_slice()));
+    assert_eq!(post.tx_get("name").unwrap(), Some(b"REQUEST_METHOD".as_slice()));
+    assert_eq!(post.tx_get("prior").unwrap(), Some(b"POST".as_slice()));
+
+    let mut get = rules.transaction(Request::new("GET"));
+    assert_eq!(get.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(get.tx_get("method").unwrap(), None);
+    assert_eq!(get.tx_get("name").unwrap(), None);
+    assert_eq!(get.tx_get("prior").unwrap(), None);
+}
+
+#[test]
 fn multiple_rules_decline_then_match_in_source_order() {
     let rules = Engine
         .load(concat!(

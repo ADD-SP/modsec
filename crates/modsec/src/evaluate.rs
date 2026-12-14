@@ -17,8 +17,8 @@ pub(super) fn request_headers(
     }
     let mut messages = Vec::new();
     for rule in rules.iter().filter(|rule| rule.phase == 1) {
-        let matches = match &rule.condition {
-            RuleCondition::Always => true,
+        let (matches, matched) = match &rule.condition {
+            RuleCondition::Always => (true, None),
             RuleCondition::MethodOperator {
                 operator,
                 parameter,
@@ -28,7 +28,8 @@ pub(super) fn request_headers(
                     MethodOperator::String(op) => op.evaluate(method, parameter.as_bytes()),
                     MethodOperator::Numeric(op) => op.evaluate(method, parameter.as_bytes()),
                 };
-                crate::operators::negate(matched, *negated)
+                let yes = crate::operators::negate(matched, *negated);
+                (yes, yes.then_some((method, b"REQUEST_METHOD".as_slice())))
             }
             RuleCondition::TxCount {
                 name,
@@ -38,7 +39,7 @@ pub(super) fn request_headers(
                 let reference_text = format!("&TX:{name}");
                 let reference = crate::state::TxReference::parse(&reference_text)?;
                 let count = state.lookup(reference)?.count.to_string();
-                operator.evaluate(count.as_bytes(), parameter.as_bytes())
+                (operator.evaluate(count.as_bytes(), parameter.as_bytes()), None)
             }
         };
         if !matches {
@@ -54,7 +55,7 @@ pub(super) fn request_headers(
         for action in &rule.actions {
             match action {
                 RuleAction::Pass => {}
-                RuleAction::SetVar { expression } => state.apply_setvar_bytes(expression)?,
+                RuleAction::SetVar { expression } => state.apply_setvar_bytes_with_match(expression, matched)?,
                 RuleAction::Deny { status } => {
                     return Ok((
                         Outcome::Deny {
