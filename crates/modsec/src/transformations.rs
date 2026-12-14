@@ -126,6 +126,8 @@ pub(crate) fn transformation_rounds(
         rounds.push(current.clone());
     }
     rounds
+}
+
 fn replace_comments(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
     let input = value.as_ref();
     let mut out = Vec::with_capacity(input.len());
