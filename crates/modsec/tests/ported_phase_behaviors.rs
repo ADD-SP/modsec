@@ -411,3 +411,77 @@ fn response_status_and_borrowed_body_are_operands_in_their_gated_phases() {
         Outcome::Continue
     );
 }
+
+#[test]
+fn configured_body_access_off_suppresses_inspection_and_limit_effects() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRequestBodyAccess Off\n",
+            "SecRequestBodyLimit 1\n",
+            "SecRequestBodyLimitAction Reject\n",
+        ))
+        .unwrap();
+    let body = b"oversized";
+    let mut tx = rules.transaction(Request::new("POST").with_request_body(body));
+    assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+    let decision = tx.request_body_decision().unwrap();
+    assert_eq!(decision.original_body(), body);
+    assert!(decision.inspected_body().is_empty());
+    assert!(!decision.inspection_enabled());
+    assert!(!decision.exceeds_limit());
+    assert!(!decision.inbound_data_error());
+    assert!(!decision.rejected());
+}
+
+#[test]
+fn configured_zero_and_exact_limits_are_unbounded_and_inclusive() {
+    for (limit, body, over) in [
+        ("0", b"long".as_slice(), false),
+        ("3", b"abc", false),
+        ("3", b"abcd", true),
+    ] {
+        let config = format!(
+            "SecRuleEngine On\nSecRequestBodyLimit {limit}\nSecRequestBodyLimitAction ProcessPartial\n"
+        );
+        let rules = Engine.load(&config).unwrap();
+        let mut tx = rules.transaction(Request::new("POST").with_request_body(body));
+        assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+        let decision = tx.request_body_decision().unwrap();
+        assert_eq!(decision.exceeds_limit(), over);
+        assert_eq!(decision.inbound_data_error(), over);
+        assert_eq!(
+            decision.inspected_body(),
+            if over { b"abc".as_slice() } else { body }
+        );
+    }
+}
+
+#[test]
+fn detection_only_reject_policy_records_error_without_host_rejection() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine DetectionOnly\n",
+            "SecRequestBodyLimit 2\n",
+            "SecRequestBodyLimitAction Reject\n",
+        ))
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("POST").with_request_body(b"abc"));
+    assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+    let decision = tx.request_body_decision().unwrap();
+    assert!(decision.exceeds_limit());
+    assert!(decision.inbound_data_error());
+    assert!(!decision.rejected());
+    assert!(decision.inspected_body().is_empty());
+}
+
+#[test]
+fn invalid_request_body_configuration_is_rejected_during_load() {
+    for config in [
+        "SecRequestBodyAccess Maybe\n",
+        "SecRequestBodyLimit nope\n",
+        "SecRequestBodyLimitAction Ignore\n",
+    ] {
+        assert!(Engine.load(config).is_err(), "accepted {config:?}");
+    }
+}
