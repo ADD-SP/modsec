@@ -79,4 +79,4 @@ Malformed or unsupported audit observations (including byte_hex objects) are inc
 
 ### Audit comparability CLI regression
 
-Run `cargo build --locked` in this directory, then `python3 tests/audit-comparability-cli.py target/debug/opal-diff`. This exercises the CLI end-to-end with two persistent local synthetic workers and four fixed input cases; it needs no external engine or downloads.
+Run `cargo build --locked` in this directory, then `python3 tests/audit-comparability-cli.py target/debug/opal-diff`. This exercises the CLI end-to-end with two persistent local synthetic workers and four fixed input cases; it needs no external engine or downloads. The offline build still requires the locked dependencies to be present in the local Cargo cache; the test and executable do not download dependencies or access the network at runtime.

@@ -12,13 +12,6 @@ I may clear and restart this repo at anytime when agent swarm drifts.
 
 This repository is in its infrastructure bootstrap stage. The `modsec` crate is an empty Rust 2024 library; it does not yet implement an engine or expose a public API. No compatibility claims are made at this stage.
 
-
-Opal has a permanent end-to-end audit-comparability regression using two local persistent synthetic workers (no external engine or downloads). Run `cargo build --locked --manifest-path verification/opal/Cargo.toml`, then from `verification/opal`:
-
-```sh
-python3 tests/audit-comparability-cli.py target/debug/opal-diff
-```
-
 ## Build and test
 
 Requires a stable Rust toolchain; formatting uses nightly rustfmt.

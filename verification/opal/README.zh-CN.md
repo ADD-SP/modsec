@@ -68,3 +68,8 @@ OPAL_ENGINE_SOURCE=/tmp/engine ./tests/live-candidate-paired.sh
 ## Audit comparison
 
 格式错误或不支持的审计观测（包括 byte_hex 对象）会标记为 inconclusive，绝不会判为 equal；即使双方原始错误字节相同也如此。严格的禁用审计证明不会绕过逐事务规范化审计状态。JSON 审计 section 必须为对象，扁平记录必须包含非空 transaction_id。带标签字节路径和其他独立差异路径都会报告。诊断会指出受影响的事务索引，并保留双方完整原始适配器结果。
+
+
+### 审计可比性 CLI 回归测试
+
+在本目录运行 `cargo build --locked`，然后运行 `python3 tests/audit-comparability-cli.py target/debug/opal-diff`。该测试使用两个持久化的本地合成 worker 和四个固定输入用例，端到端测试 CLI；无需外部引擎或下载。离线构建仍要求锁定的依赖已缓存于本地 Cargo 缓存中；测试和可执行文件在运行时不会下载依赖或访问网络。
