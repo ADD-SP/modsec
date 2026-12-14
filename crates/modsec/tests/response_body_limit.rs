@@ -1,0 +1,95 @@
+use modsec::{Engine, Outcome, Request};
+
+fn rules(action: &str) -> modsec::RuleSet {
+    Engine.load(&format!("SecRuleEngine On\nSecResponseBodyAccess On\nSecResponseBodyMimeType text/plain\nSecResponseBodyLimit 3\nSecResponseBodyLimitAction {action}\nSecRule RESPONSE_BODY \"@contains c\" \"id:99001,phase:4,deny,status:418\"\n")).unwrap()
+}
+
+#[test]
+fn partial_inspects_limited_bytes_and_transactions_are_independent() {
+    let rules = rules("ProcessPartial");
+    let mut limited = rules.transaction(
+        Request::new("GET")
+            .with_response_headers(&[modsec::Header {
+                name: b"Content-Type",
+                value: b"text/plain",
+            }])
+            .with_response_body(b"abcd"),
+    );
+    assert_eq!(
+        limited.process_response_body().unwrap(),
+        Outcome::Deny {
+            status: 418,
+            rule_id: 99001
+        }
+    );
+    let mut full = rules.transaction(
+        Request::new("GET")
+            .with_response_headers(&[modsec::Header {
+                name: b"Content-Type",
+                value: b"text/plain",
+            }])
+            .with_response_body(b"abcd"),
+    );
+    assert_eq!(
+        full.process_response_body().unwrap(),
+        Outcome::Deny {
+            status: 418,
+            rule_id: 99001
+        }
+    );
+}
+
+#[test]
+fn reject_boundary_and_media_gating() {
+    let rules = rules("Reject");
+    let mut oversized = rules.transaction(
+        Request::new("GET")
+            .with_response_headers(&[modsec::Header {
+                name: b"Content-Type",
+                value: b"text/plain",
+            }])
+            .with_response_body(b"abcd"),
+    );
+    assert_eq!(
+        oversized.process_response_body().unwrap(),
+        Outcome::ResponseBodyRejected { status: 403 }
+    );
+    let mut boundary = rules.transaction(
+        Request::new("GET")
+            .with_response_headers(&[modsec::Header {
+                name: b"Content-Type",
+                value: b"text/plain",
+            }])
+            .with_response_body(b"abc"),
+    );
+    assert_eq!(
+        boundary.process_response_body().unwrap(),
+        Outcome::Deny {
+            status: 418,
+            rule_id: 99001
+        }
+    );
+    let mut other = rules.transaction(
+        Request::new("GET")
+            .with_response_headers(&[modsec::Header {
+                name: b"Content-Type",
+                value: b"application/json",
+            }])
+            .with_response_body(b"abcd"),
+    );
+    assert_eq!(other.process_response_body().unwrap(), Outcome::Continue);
+}
+
+#[test]
+fn invalid_values_fail_loading() {
+    for directive in [
+        "SecResponseBodyLimit nope",
+        "SecResponseBodyLimitAction Ignore",
+    ] {
+        assert!(
+            Engine
+                .load(&format!("SecResponseBodyAccess On\n{directive}\n"))
+                .is_err()
+        );
+    }
+}
