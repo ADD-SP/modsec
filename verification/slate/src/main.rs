@@ -849,15 +849,26 @@ mod tests {
 
     #[test]
     fn equivalent_simple_adapter_schemas_compare_equal() {
-        // The candidate reports phase objects and the host reports integer
-        // return codes; both have seven completed phase boundaries. The
-        // callback-only log fields are deliberately outside the shared view.
+        // The candidate reports phase objects and byte arrays while the host
+        // reports integer return codes and UTF-8 strings. Assert actual
+        // phase-boundary data as well as completion, including unavailable
+        // values, rather than accepting a schema-only empty transaction.
         let reference = json!({"load":"accept","reason":"","transactions":[{
-            "returns":[1,1,1,1,1,1,1],"logs":[],"audit":"{}"
+            "returns":[1,1,1,1,1,1,1],"logs":[],"probes":[
+                {"phase":"Connection","values":[{"name":"TX:key","available":false}]},
+                {"phase":"RequestHeaders","values":[{"name":"TX:key","available":true,"value":"alpha"}]}
+            ],"audit":"{}"
         }]});
         let candidate = json!({"load":"accept","reason":"","transactions":[{
-            "phases":[{"result":"ok"},{"result":"ok"},{"result":"ok"},
-                {"result":"ok"},{"result":"ok"},{"result":"ok"},{"result":"ok"}],
+            "phases":[
+                {"phase":"Connection","result":"ok","probes":[{"name":"TX:key","available":false,"value":null}]},
+                {"phase":"Uri","result":"ok","probes":[]},
+                {"phase":"RequestHeaders","result":"ok","probes":[{"name":"TX:key","available":true,"value":[97,108,112,104,97]}]},
+                {"phase":"RequestBody","result":"ok","probes":[]},
+                {"phase":"ResponseHeaders","result":"ok","probes":[]},
+                {"phase":"ResponseBody","result":"ok","probes":[]},
+                {"phase":"Logging","result":"ok","probes":[]}
+            ],
             "logs":[],"tx":[],"status":200,"intervention":"None"
         }]});
         assert!(!differs(&candidate, &reference));
