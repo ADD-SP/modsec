@@ -284,6 +284,26 @@ pub(super) fn compile(
                         crate::operators::IpMatch::parse(parameter)
                             .map_err(|e| LoadError::new(line, e.to_string()))?,
                     ),
+                    "@ipMatchFromFile" | "@ipmFromFile" | "@ipmF" => {
+                        let source = source_path.as_deref().ok_or_else(|| {
+                            LoadError::new(line, "@ipMatchFromFile requires a local rule source")
+                        })?;
+                        let file = parameter.trim_matches(['\'', '\"']);
+                        let path = source
+                            .parent()
+                            .unwrap_or_else(|| std::path::Path::new("."))
+                            .join(file);
+                        let contents = std::fs::read_to_string(&path).map_err(|error| {
+                            LoadError::new(
+                                line,
+                                format!("cannot read IP list {}: {error}", path.display()),
+                            )
+                        })?;
+                        MethodOperator::IpMatch(
+                            crate::operators::IpMatch::parse(&contents)
+                                .map_err(|e| LoadError::new(line, e.to_string()))?,
+                        )
+                    }
                     "@contains" => MethodOperator::String(StringOperator::Contains),
                     "@beginsWith" => MethodOperator::String(StringOperator::BeginsWith),
                     "@endsWith" => MethodOperator::String(StringOperator::EndsWith),
