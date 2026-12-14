@@ -50,7 +50,7 @@ SecRule REQUEST_METHOD "!@within %{TX.empty}" "id:911011,phase:1,deny,status:403
 }
 
 #[test]
-fn absent_tx_operand_returns_an_error_instead_of_becoming_empty() {
+fn absent_tx_operand_expands_empty_only_during_request_matching() {
     let rules = Engine
         .load(
             r#"SecRuleEngine On
@@ -60,7 +60,36 @@ SecRule REQUEST_METHOD "@within %{TX.absent}" "id:911012,phase:1,deny,status:403
         .unwrap();
     let mut tx = rules.transaction(Request::new("GET"));
 
-    assert!(tx.process_request_headers().is_err());
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.tx_get("absent").unwrap(), None);
+}
+
+#[test]
+fn absent_tx_operand_boundary_matches_explicit_empty_value() {
+    let rules = Engine
+        .load(
+            r#"SecRuleEngine On
+SecRule REQUEST_METHOD "@streq %{TX.absent}" "id:911013,phase:1,deny,status:403"
+"#,
+        )
+        .unwrap();
+    let mut absent = rules.transaction(Request::new(""));
+    assert_eq!(
+        absent.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 911013
+        }
+    );
+    let mut present_empty = rules.transaction(Request::new(""));
+    present_empty.tx_set("absent", b"").unwrap();
+    assert_eq!(
+        present_empty.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 911013
+        }
+    );
 }
 
 #[test]
