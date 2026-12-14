@@ -131,7 +131,8 @@ fn normalize(v: &Value) -> Value {
                         if let Some(logs) = tx.get("logs").and_then(Value::as_array).cloned() {
                             // Keep the exact source observations alongside the semantic view.
                             tx["raw_logs"] = Value::Array(logs.clone());
-                            tx["logs"] = Value::Array(logs.iter().map(normalize_rule_log).collect());
+                            tx["logs"] =
+                                Value::Array(logs.iter().map(normalize_rule_log).collect());
                         }
                     }
                 }
@@ -145,23 +146,37 @@ fn normalize(v: &Value) -> Value {
 /// Ignore only engine-generated lead-in wording on recognized RULE records.
 /// All structured fields, event order, unknown records and original bytes remain observable.
 fn normalize_rule_log(value: &Value) -> Value {
-    let Some(line) = value.as_str() else { return value.clone() };
-    let Some(marker) = line.find(" [") else { return value.clone() };
+    let Some(line) = value.as_str() else {
+        return value.clone();
+    };
+    let Some(marker) = line.find(" [") else {
+        return value.clone();
+    };
     let prefix = &line[..marker];
-    if !prefix.contains("RULE") && !prefix.contains("Warning") && !prefix.contains("Access denied") {
+    if !prefix.contains("RULE") && !prefix.contains("Warning") && !prefix.contains("Access denied")
+    {
         return value.clone();
     }
     let mut fields = serde_json::Map::new();
     let bytes = line.as_bytes();
     let mut i = marker + 1;
     while i < bytes.len() {
-        if bytes[i] != b'[' { i += 1; continue; }
+        if bytes[i] != b'[' {
+            i += 1;
+            continue;
+        }
         let start = i + 1;
-        let Some(end_rel) = line[start..].find(']') else { break };
+        let Some(end_rel) = line[start..].find(']') else {
+            break;
+        };
         let end = start + end_rel;
         let item = &line[start..end];
         if let Some((key, raw)) = item.trim().split_once(' ') {
-            if let Some(raw) = raw.trim().strip_prefix('"').and_then(|s| s.strip_suffix('"')) {
+            if let Some(raw) = raw
+                .trim()
+                .strip_prefix('"')
+                .and_then(|s| s.strip_suffix('"'))
+            {
                 fields.entry(key.to_owned()).or_insert_with(|| json!(raw));
             }
         }
@@ -197,7 +212,9 @@ fn category(a: &Value, r: &Value) -> Vec<String> {
         match (a, b) {
             (Value::Object(aa), Value::Object(bb)) => {
                 for k in aa.keys().chain(bb.keys()) {
-                    if k == "raw_logs" { continue; }
+                    if k == "raw_logs" {
+                        continue;
+                    }
                     if aa.get(k) != bb.get(k) {
                         if let (Some(x), Some(y)) = (aa.get(k), bb.get(k)) {
                             walk(x, y, &format!("{path}/{k}"), out);
@@ -812,15 +829,26 @@ mod tests {
         let na = normalize(&a);
         let nb = normalize(&b);
         assert!(category(&na, &nb).is_empty());
-        assert_eq!(na["transactions"][0]["raw_logs"], a["transactions"][0]["logs"]);
+        assert_eq!(
+            na["transactions"][0]["raw_logs"],
+            a["transactions"][0]["logs"]
+        );
         let changed = json!({"accepted":true,"transactions":[{"logs":[
             "RULE: phrase matched [id \"101\" ] [msg \"blocked\" ] [severity \"3\" ] [data \"ARGS:x\" ]"
         ]}]});
-        assert!(category(&na, &normalize(&changed)).iter().any(|p| p.contains("severity")));
+        assert!(
+            category(&na, &normalize(&changed))
+                .iter()
+                .any(|p| p.contains("severity"))
+        );
         let reordered = json!({"accepted":true,"transactions":[{"logs":[
             "RULE: phrase matched [id \"101\" ] [msg \"blocked\" ] [severity \"2\" ] [data \"OTHER\" ]"
         ]}]});
-        assert!(category(&na, &normalize(&reordered)).iter().any(|p| p.contains("data")));
+        assert!(
+            category(&na, &normalize(&reordered))
+                .iter()
+                .any(|p| p.contains("data"))
+        );
     }
 
     #[test]
