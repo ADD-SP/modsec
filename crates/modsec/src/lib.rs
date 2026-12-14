@@ -1282,7 +1282,9 @@ impl<'s, 'r> Transaction<'s, 'r> {
                                 })?;
                         regex
                             .is_match(status.to_string().as_bytes())
-                            .unwrap_or(false)
+                            .map_err(|error| {
+                                TransactionError::InvalidAuditRelevantStatus(error.to_string())
+                            })?
                     } else {
                         false
                     }

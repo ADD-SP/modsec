@@ -362,11 +362,29 @@ fn relevant_status_selects_response_status_without_changing_retained_messages() 
     let rules = Engine.load(malformed_with_rule).unwrap();
     let mut tx = rules.transaction(Request::new("GET").with_response_status(418));
     let error = tx.process_logging().unwrap_err();
-    assert!(
-        error
-            .to_string()
-            .contains("invalid SecAuditLogRelevantStatus regex")
-    );
+    assert!(matches!(
+        error,
+        modsec::TransactionError::InvalidAuditRelevantStatus(_)
+    ));
+
+    // Modes that do not evaluate the selector, and RelevantOnly without a
+    // response status, must not surface its deferred error.
+    for (mode, status, expected) in [
+        ("Off", Some(418), false),
+        ("On", Some(418), true),
+        ("RelevantOnly", None, false),
+    ] {
+        let source =
+            format!("SecRuleEngine On\nSecAuditEngine {mode}\nSecAuditLogRelevantStatus \"(\"\n");
+        let rules = Engine.load(&source).unwrap();
+        let request = status.map_or_else(
+            || Request::new("GET"),
+            |code| Request::new("GET").with_response_status(code),
+        );
+        let mut tx = rules.transaction(request);
+        tx.process_logging().unwrap();
+        assert_eq!(tx.audit_decision(), Some(expected), "{mode}, {status:?}");
+    }
 }
 
 #[test]
