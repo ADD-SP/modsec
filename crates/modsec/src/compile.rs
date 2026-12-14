@@ -44,6 +44,7 @@ pub(super) fn compile(
                     actions: Vec::new(),
                     id: 0,
                     phase: 1,
+                    transformations: Vec::new(),
                     log: false,
                     message: None,
                     logdata: None,
