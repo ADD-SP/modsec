@@ -48,5 +48,5 @@ fn public_loader_reports_first_diagnostic_for_intact_recommended_config() {
     let result = Engine.load_file(path);
     let error = result.expect_err("recommended config has an unsupported directive");
     println!("public Engine::load_file first diagnostic: {error}");
-    assert!(error.to_string().contains("line 62"), "{error}");
+    assert!(error.to_string().contains("line 247"), "{error}");
 }

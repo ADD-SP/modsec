@@ -140,21 +140,15 @@ pub fn parse_directive(source: &str) -> Result<Directive<'_>, ParseError> {
     {
         return Err(ParseError { offset: body });
     }
-    if name.eq_ignore_ascii_case("SecTmpDir") || name.eq_ignore_ascii_case("SecDataDir") {
-        let operand = source[body..end].trim();
-        // The generated grammar's quoted() rule is also used for path operands;
-        // validate one complete operand here while preserving its spelling.
-        let quoted = operand.starts_with('"') && operand.ends_with('"') && operand.len() > 2;
-        let bare = !operand.is_empty()
-            && !operand.starts_with('"')
-            && !operand.bytes().any(|b| b.is_ascii_whitespace());
-        if !quoted && !bare {
-            return Err(ParseError { offset: body });
-        }
-    }
-    if name.eq_ignore_ascii_case("SecStatusEngine") {
+    if name.eq_ignore_ascii_case("SecTmpDir")
+        || name.eq_ignore_ascii_case("SecDataDir")
+        || name.eq_ignore_ascii_case("SecStatusEngine")
+    {
+        // v3.0.17's generated parser only requires content after these
+        // recognized directive keywords; it does not interpret these options.
+        // Preserve that load acceptance without using any configured value.
         let value = source[body..end].split('#').next().unwrap_or("").trim();
-        if !matches!(value.to_ascii_lowercase().as_str(), "on" | "off") {
+        if value.is_empty() {
             return Err(ParseError { offset: body });
         }
     }
@@ -347,11 +341,17 @@ mod tests {
     }
 
     #[test]
-    fn directory_directives_require_one_inert_path_operand() {
-        for input in ["SecTmpDir /tmp/", r#"SecTmpDir "/tmp/a b""#, "SecDataDir ./data"] {
+    fn legacy_directives_require_nonempty_operands() {
+        for input in [
+            "SecTmpDir /tmp/",
+            r#"SecTmpDir "/tmp/a b""#,
+            "SecDataDir ./data",
+            "SecTmpDir /tmp/a /tmp/b",
+            "SecStatusEngine Detailed",
+        ] {
             assert!(parse_directive(input).is_ok(), "rejected {input:?}");
         }
-        for input in ["SecTmpDir", "SecTmpDir /tmp/a /tmp/b", "SecDataDir \"\""] {
+        for input in ["SecTmpDir", "SecDataDir", "SecStatusEngine"] {
             assert!(parse_directive(input).is_err(), "accepted {input:?}");
         }
     }
