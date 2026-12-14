@@ -3,7 +3,7 @@
 //! Results borrow directly from the request. A missing collection is `None`;
 //! a present collection with no members is `Some` containing an empty slice.
 
-use crate::{Argument, Header, Request};
+use crate::{Argument, ArgumentView, Header, Request};
 use std::borrow::Cow;
 
 /// A resolved variable instance. Values are byte strings and may not be UTF-8.
@@ -63,18 +63,23 @@ impl RequestVariables {
                     .collect(),
             ),
             b"REQUEST_HEADERS_COUNT" => Some(vec![count_value(request.headers().len())]),
-            b"ARGS" => Some(arguments(request.arguments())),
+            b"ARGS" => Some(arguments_view(request.argument_view())),
             b"ARGS_NAMES" => Some(
-                request
-                    .arguments()
-                    .iter()
+                argument_slices(request.argument_view())
+                    .into_iter()
+                    .flat_map(|args| args.iter())
                     .map(|a| Value {
                         key: None,
                         bytes: Cow::Borrowed(a.name),
                     })
                     .collect(),
             ),
-            b"ARGS_COUNT" => Some(vec![count_value(request.arguments().len())]),
+            b"ARGS_COUNT" => Some(vec![count_value(
+                argument_slices(request.argument_view())
+                    .iter()
+                    .map(|args| args.len())
+                    .sum(),
+            )]),
             b"REQUEST_BODY" => request.request_body().and_then(one),
             b"RESPONSE_BODY" => request.response_body().and_then(one),
             b"RESPONSE_HEADERS" => request.response_headers().map(headers),
@@ -108,9 +113,9 @@ impl RequestVariables {
 
     /// Resolve every occurrence of an argument, preserving order and duplicates.
     pub fn argument<'a>(request: &'a Request<'_>, wanted: &[u8]) -> Vec<Value<'a>> {
-        request
-            .arguments()
-            .iter()
+        argument_slices(request.argument_view())
+            .into_iter()
+            .flat_map(|args| args.iter())
             .filter(|a| a.name.eq_ignore_ascii_case(wanted))
             .map(|a| Value {
                 key: Some(a.name),
@@ -118,6 +123,21 @@ impl RequestVariables {
             })
             .collect()
     }
+}
+
+fn argument_slices<'a>(view: ArgumentView<'a>) -> Vec<&'a [Argument<'a>]> {
+    match view {
+        ArgumentView::Query(query) => vec![query],
+        ArgumentView::Form(form) => vec![form],
+        ArgumentView::Combined { query, form } => vec![query, form],
+    }
+}
+
+fn arguments_view<'a>(view: ArgumentView<'a>) -> Vec<Value<'a>> {
+    argument_slices(view)
+        .into_iter()
+        .flat_map(arguments)
+        .collect()
 }
 
 fn headers<'a>(headers: &[Header<'a>]) -> Vec<Value<'a>> {
@@ -253,6 +273,94 @@ mod tests {
         assert_eq!(
             RequestVariables::resolve(&request, b"ARGS_MISSING:item"),
             None
+        );
+    }
+
+    #[test]
+    fn aggregate_arguments_merge_query_then_form_without_flattening_sources() {
+        let query = [
+            Argument {
+                name: b"same",
+                value: b"q1",
+            },
+            Argument {
+                name: b"query-only",
+                value: b"",
+            },
+        ];
+        let form = [
+            Argument {
+                name: b"same",
+                value: b"f1",
+            },
+            Argument {
+                name: b"form-only",
+                value: b"f2",
+            },
+        ];
+        let request =
+            Request::with_uri(b"POST", b"/").with_argument_sources(Some(&query), Some(&form));
+        assert!(request.arguments().is_empty());
+        let all = RequestVariables::resolve(&request, b"ARGS").unwrap();
+        assert_eq!(
+            all.iter().map(|v| v.bytes.as_ref()).collect::<Vec<_>>(),
+            [b"q1".as_slice(), b"", b"f1", b"f2"]
+        );
+        let names = RequestVariables::resolve(&request, b"ARGS_NAMES").unwrap();
+        assert_eq!(
+            names.iter().map(|v| v.bytes.as_ref()).collect::<Vec<_>>(),
+            [b"same".as_slice(), b"query-only", b"same", b"form-only"]
+        );
+        assert_eq!(
+            RequestVariables::resolve(&request, b"ARGS_COUNT").unwrap()[0]
+                .bytes
+                .as_ref(),
+            b"4"
+        );
+        let keyed = RequestVariables::resolve(&request, b"ARGS:same").unwrap();
+        assert_eq!(
+            keyed.iter().map(|v| v.bytes.as_ref()).collect::<Vec<_>>(),
+            [b"q1".as_slice(), b"f1"]
+        );
+        assert!(keyed.iter().all(|v| matches!(v.bytes, Cow::Borrowed(_))));
+    }
+
+    #[test]
+    fn source_aware_arguments_distinguish_empty_and_missing_sources() {
+        let empty_query = Request::with_uri(b"GET", b"/").with_argument_sources(Some(&[]), None);
+        assert_eq!(
+            RequestVariables::resolve(&empty_query, b"ARGS")
+                .unwrap()
+                .len(),
+            0
+        );
+        assert_eq!(
+            RequestVariables::resolve(&empty_query, b"ARGS_COUNT").unwrap()[0]
+                .bytes
+                .as_ref(),
+            b"0"
+        );
+        let both_empty =
+            Request::with_uri(b"GET", b"/").with_argument_sources(Some(&[]), Some(&[]));
+        assert_eq!(
+            both_empty.argument_view(),
+            ArgumentView::Combined {
+                query: &[],
+                form: &[]
+            }
+        );
+        assert_eq!(
+            RequestVariables::resolve(&both_empty, b"ARGS_NAMES")
+                .unwrap()
+                .len(),
+            0
+        );
+        let legacy = Request::with_uri(b"GET", b"/").with_arguments(&[]);
+        assert_eq!(
+            RequestVariables::resolve(&legacy, b"ARGS_COUNT").unwrap()[0]
+                .bytes
+                .as_ref(),
+            b"0"
         );
     }
 }

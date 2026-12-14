@@ -49,6 +49,52 @@ fn request_is_send() {
 }
 
 #[test]
+fn query_and_form_sources_preserve_order_duplicates_and_empty_presence() {
+    use modsec::{Argument, ArgumentView};
+    let query = [
+        Argument {
+            name: b"x",
+            value: b"query",
+        },
+        Argument {
+            name: b"dup",
+            value: b"q",
+        },
+    ];
+    let form = [
+        Argument {
+            name: b"dup",
+            value: b"f",
+        },
+        Argument {
+            name: b"empty",
+            value: b"",
+        },
+    ];
+    let request =
+        Request::with_uri(b"POST", b"/?x=query").with_argument_sources(Some(&query), Some(&form));
+    assert_eq!(request.query_arguments(), Some(query.as_slice()));
+    assert_eq!(request.form_arguments(), Some(form.as_slice()));
+    // A flat slice cannot hold two separately borrowed sources: the legacy accessor
+    // must not silently drop the form source. The source-aware view contains both.
+    assert!(request.arguments().is_empty());
+    assert_eq!(
+        request.argument_view(),
+        ArgumentView::Combined {
+            query: &query,
+            form: &form
+        }
+    );
+
+    let empty = Request::with_uri(b"GET", b"/").with_argument_sources(Some(&[]), None);
+    assert_eq!(empty.query_arguments(), Some(&[][..]));
+    assert_eq!(empty.form_arguments(), None);
+    let absent = Request::with_uri(b"GET", b"/");
+    assert_eq!(absent.query_arguments(), None);
+    assert_eq!(absent.form_arguments(), None);
+}
+
+#[test]
 fn uri_splits_only_at_first_question_mark_and_preserves_bytes() {
     let uri = b"/p?x=1?y=%ff";
     let request = Request::with_uri(b"GET", uri);
@@ -114,6 +160,95 @@ fn request_and_response_bodies_and_headers_stay_borrowed_in_transaction() {
     assert_eq!(got, &response_headers);
     assert_eq!(got.as_ptr(), response_headers.as_ptr());
     assert_eq!(got[0].value.as_ptr(), response_headers[0].value.as_ptr());
+}
+
+#[test]
+fn request_response_heads_and_bodies_are_distinct_and_borrowed_across_thread() {
+    let rules = modsec::Engine.load("SecRuleEngine On").unwrap();
+    let req_protocol = *b"HTTP/1.1";
+    let res_protocol = *b"HTTP/2";
+    let request_body = vec![0xff, 0];
+    let response_body = vec![0, 0xfe];
+    let req_headers = [Header {
+        name: b"Host",
+        value: b"local",
+    }];
+    let res_headers = [Header {
+        name: b"Content-Type",
+        value: b"x/test",
+    }];
+    let mut tx = rules.transaction(
+        Request::with_uri(b"GET", b"/")
+            .with_protocol(&req_protocol)
+            .with_headers(&req_headers)
+            .with_request_body(&request_body)
+            .with_response_protocol(&res_protocol)
+            .with_response_status(201)
+            .with_response_headers(&res_headers)
+            .with_response_body(&response_body),
+    );
+    assert_eq!(tx.protocol(), Some(&req_protocol[..]));
+    assert_eq!(tx.response_protocol(), Some(&res_protocol[..]));
+    assert_eq!(tx.response_status(), Some(201));
+    assert_eq!(tx.request_body(), Some(request_body.as_slice()));
+    assert_eq!(tx.response_body(), Some(response_body.as_slice()));
+    assert_eq!(tx.process_request_headers(), modsec::Outcome::Continue);
+    std::thread::scope(|scope| {
+        scope
+            .spawn(move || {
+                assert_eq!(tx.response_status(), Some(201));
+                assert_eq!(tx.request_body(), Some(&[0xff, 0][..]));
+                assert_eq!(tx.response_body(), Some(&[0, 0xfe][..]));
+                assert_eq!(tx.response_headers().unwrap()[0].name, b"Content-Type");
+            })
+            .join()
+            .unwrap();
+    });
+}
+
+#[test]
+fn transaction_keeps_non_static_borrows_readable_after_processing() {
+    fn make_transaction<'s, 'a>(
+        rules: &'s modsec::RuleSet,
+        request_body: &'a [u8],
+        response_headers: &'a [Header<'a>],
+        response_body: &'a [u8],
+    ) -> modsec::Transaction<'s, 'a> {
+        rules.transaction(
+            Request::with_uri(b"POST", b"/borrowed")
+                .with_request_body(request_body)
+                .with_response_headers(response_headers)
+                .with_response_body(response_body),
+        )
+    }
+
+    let rules = modsec::Engine.load("SecRuleEngine On").unwrap();
+    let request_body = vec![0xff, 0, b'r'];
+    let response_body = vec![0, 0xfe, b's'];
+    let response_headers = [Header {
+        name: b"X-Data",
+        value: b"one",
+    }];
+    let mut transaction =
+        make_transaction(&rules, &request_body, &response_headers, &response_body);
+    assert_eq!(
+        transaction.process_request_headers(),
+        modsec::Outcome::Continue
+    );
+    assert_eq!(transaction.request_body(), Some(request_body.as_slice()));
+    assert_eq!(transaction.response_body(), Some(response_body.as_slice()));
+    assert_eq!(
+        transaction.response_headers(),
+        Some(response_headers.as_slice())
+    );
+    assert_eq!(
+        transaction.request_body().unwrap().as_ptr(),
+        request_body.as_ptr()
+    );
+    assert_eq!(
+        transaction.response_body().unwrap().as_ptr(),
+        response_body.as_ptr()
+    );
 }
 
 #[test]
