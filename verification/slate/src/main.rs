@@ -1163,6 +1163,7 @@ mod tests {
             "audit":"{\"transaction\":{\"client_ip\":\"127.0.0.1\"}}"
         }]});
         assert!(!differs(&candidate, &reference));
+        assert_eq!(discrepancy_signature(&candidate, &reference), None);
         let changed = json!({"load":"accept","reason":"","transactions":[{
             "returns":[1],"logs":[],
             "audit":"{\"transaction\":{\"client_ip\":\"192.0.2.1\"}}"
