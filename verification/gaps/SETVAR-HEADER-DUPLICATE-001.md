@@ -54,7 +54,7 @@ values, or forms.
 ## Earlier native reproduction
 
 
-Load through native `RulesSet::loadFromUri` and run a public `Transaction`: 
+Load through native `RulesSet::loadFromUri` and run a public `Transaction`:
 
 ```apache
 SecRuleEngine On
