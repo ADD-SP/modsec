@@ -466,8 +466,10 @@ impl Engine {
         let mut request_body_json_depth_limit = 512usize;
         let mut response_body_mime_types_cleared = false;
         let mut audit_engine = AuditEngineMode::Off;
-        let mut audit_relevant_status = regex::Regex::new("^(?:5\\d\\d|4\\d\\d)$")
-            .map_err(|error| LoadError::new(1, format!("invalid default audit status regex: {error}")))?;
+        let mut audit_relevant_status =
+            regex::Regex::new("^(?:5\\d\\d|4\\d\\d)$").map_err(|error| {
+                LoadError::new(1, format!("invalid default audit status regex: {error}"))
+            })?;
         for logical in source_map.logical_lines() {
             let original_text = logical.text();
             let normalized_text;
@@ -531,8 +533,12 @@ impl Engine {
                             .strip_prefix('"')
                             .and_then(|value| value.strip_suffix('"'))
                             .unwrap_or(operand);
-                        audit_relevant_status = regex::Regex::new(pattern)
-                            .map_err(|error| LoadError::new(line, format!("invalid SecAuditLogRelevantStatus regex: {error}")))?;
+                        audit_relevant_status = regex::Regex::new(pattern).map_err(|error| {
+                            LoadError::new(
+                                line,
+                                format!("invalid SecAuditLogRelevantStatus regex: {error}"),
+                            )
+                        })?;
                         continue;
                     }
                     "SecRequestBodyLimit" => {
@@ -1151,7 +1157,10 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 AuditEngineMode::On => true,
                 AuditEngineMode::RelevantOnly => {
                     self.request.response_status().is_some_and(|status| {
-                        self.ruleset.audit_relevant_status.is_match(status.to_string().as_bytes()).unwrap_or(false)
+                        self.ruleset
+                            .audit_relevant_status
+                            .is_match(status.to_string().as_bytes())
+                            .unwrap_or(false)
                     })
                 }
             },
@@ -1571,7 +1580,10 @@ SecRule IP:name "!@rx ^beta$" "id:900022,phase:1,deny,status:418"
             .unwrap();
         let request = Request::new("GET").with_response_status(418);
         let mut transaction = rules.transaction(request);
-        assert_eq!(transaction.process_logging().unwrap(), super::Outcome::Continue);
+        assert_eq!(
+            transaction.process_logging().unwrap(),
+            super::Outcome::Continue
+        );
         assert_eq!(transaction.audit_decision(), Some(true));
     }
 

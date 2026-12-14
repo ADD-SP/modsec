@@ -329,28 +329,38 @@ fn sec_audit_engine_rejects_malformed_values_and_defaults_off() {
 
 #[test]
 fn relevant_status_selects_response_status_without_changing_retained_messages() {
-    let rules = Engine.load(concat!(
-        "SecRuleEngine On\nSecAuditEngine RelevantOnly\n",
-        "SecAuditLogRelevantStatus \"^418$\"\n",
-        "SecAction \"id:444,phase:1,msg:'red apple',pass\"\n",
-    )).unwrap();
-    for (status, expected) in [(Some(418), Some(true)), (Some(200), Some(false)), (None, Some(false))] {
-        let request = status.map_or_else(|| Request::new("GET"), |code| Request::new("GET").with_response_status(code));
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\nSecAuditEngine RelevantOnly\n",
+            "SecAuditLogRelevantStatus \"^418$\"\n",
+            "SecAction \"id:444,phase:1,msg:'red apple',pass\"\n",
+        ))
+        .unwrap();
+    for (status, expected) in [
+        (Some(418), Some(true)),
+        (Some(200), Some(false)),
+        (None, Some(false)),
+    ] {
+        let request = status.map_or_else(
+            || Request::new("GET"),
+            |code| Request::new("GET").with_response_status(code),
+        );
         let mut tx = rules.transaction(request);
         tx.process_request_headers().unwrap();
         tx.process_logging().unwrap();
         assert_eq!(tx.messages().len(), 1);
         assert_eq!(tx.audit_decision(), expected);
     }
-    assert!(Engine.load("SecRuleEngine On\nSecAuditLogRelevantStatus \"(\"\n").is_err());
+    assert!(
+        Engine
+            .load("SecRuleEngine On\nSecAuditLogRelevantStatus \"(\"\n")
+            .is_err()
+    );
 }
 
 #[test]
 fn relevant_status_is_the_gate_even_with_explicit_rule_audit_actions() {
-    for (action, status, expected) in [
-        ("auditlog", 200, false),
-        ("noauditlog", 418, true),
-    ] {
+    for (action, status, expected) in [("auditlog", 200, false), ("noauditlog", 418, true)] {
         let rules = Engine.load(&format!(
             "SecRuleEngine On\nSecAuditEngine RelevantOnly\nSecAuditLogRelevantStatus \"^418$\"\nSecRule REQUEST_METHOD \"@streq GET\" \"id:445,phase:1,pass,{action}\"\n"
         )).unwrap();
