@@ -28,6 +28,10 @@ Opal 是隔离的验证工作区；生产 crate 不得依赖它。Rust 程序提
 
 `tests/live-reference.sh` 使用合成候选端测试批处理、差异发现和缩减流程，不是兼容性验证。
 
+### 阶段停止配对证据重放
+
+运行 `OPAL_ENGINE_SOURCE=/tmp/engine ./tests/phase-stop-paired.sh`。授权的候选检出为 fixture73（ModSec development base73，提交 `313d912869d02baca0c2c8e20fcf876cc4aad9c2`），artifact `7b1b4cc8-fe42-4125-b6fb-8a844fe29b64`（SHA-256 `f5cfaa52c1bf174f6ce4b63c5674b8a6ccab92e20eb760f3ede51d621ed18c46`），解包至 `/tmp/engine` 并先运行 `cargo build --locked`。参考端要求 ModSecurity 3.0.17 且运行时链接 `/usr/local/lib/libmodsecurity.so.3`。两份 phase-stop JSONL 从适配器原始观测重新生成。此次 fixture73 的两个阻断阶段用例在生命周期、干预、审计中断/消息及日志上比较相等；单独翻转中断位的负向检查仍确认仅 `audit_interrupted` 不同。比较器原先错误要求第二个用例必须不相等，导致脚本失败；现改为对 fixture73 检查相等。仅为两个用例的作者烟测，不是正式兼容性验证或验证信用。
+
 ## 候选引擎桥接器（仅作者烟测）
 
 `candidate.rs` 是外部适配器，通过显式提供的源码检出构建：`OPAL_ENGINE_SOURCE=/path/to/checkout ./build-candidate.sh`，不属于生产 crate。每个用例编译一个引擎，并在同一引擎上按顺序运行事务；适配器保留客户端/服务器端点元数据和有界等待。除阶段边界 TX 探针外，持久集合行为通过真实规则触发的服务器日志事件观测（不读取私有存储内部）。`tests/ip-views-sequence.sh` 在两端覆盖创建、递增、后续读取并匹配累积值、删除和删除后不存在。`tests/ip-expiry-sequence.sh` 在两端检查过期前存在、过期后不存在，以及不设过期时间的对照值仍保留。原始事件保留在适配器结果中，并由比较器与规范化观测并列保存。上述合成测试仅证明这些特定序列的适配器覆盖可用，不构成正式兼容性验证。`evidence/persistent-state-gap.jsonl` 是较早候选版本的历史证据，不代表当前构建。请求/响应体分块会合并为 API 的完整 body 输入。

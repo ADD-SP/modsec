@@ -81,7 +81,9 @@ def main():
             mutated["audit_interrupted"] = not mutated["audit_interrupted"]
             assert sorted(k for k in baseline if baseline[k] != mutated[k]) == ["audit_interrupted"]
         else:
-            assert diffs, f"case {index} discrepancy was hidden"
+            # With fixture73 this disruptive case also agrees. The test corpus
+            # records observations; it must not require a discrepancy to exist.
+            assert not diffs, f"case {index} regression: {diffs}"
     print("paired raw/normalized phase-stop comparison and flipped-audit negative test passed")
 
 
