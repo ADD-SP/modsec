@@ -18,8 +18,24 @@ fn read_bytes<'a>(it: &mut impl Iterator<Item = &'a str>) -> Result<Vec<u8>, &'s
 fn process(line: &str) -> String {
     let result = (|| -> Result<String, String> {
         let mut it = line.split('\t');
-        let rules = String::from_utf8(read_bytes(&mut it).map_err(str::to_owned)?)
-            .map_err(|_| "rules_not_utf8".to_owned())?;
+        let rule_count: usize = it
+            .next()
+            .ok_or("missing_rule_count")?
+            .parse()
+            .map_err(|_| "invalid_rule_count")?;
+        let mut rule_source = String::new();
+        for index in 0..rule_count {
+            let rule = String::from_utf8(read_bytes(&mut it).map_err(str::to_owned)?)
+                .map_err(|_| "rule_not_utf8".to_owned())?;
+            if index != 0 {
+                rule_source.push('\n');
+            }
+            rule_source.push_str(&rule);
+        }
+        if rule_count != 0 {
+            rule_source.push('\n');
+        }
+        let rules = rule_source;
         let method = read_bytes(&mut it).map_err(str::to_owned)?;
         let uri = read_bytes(&mut it).map_err(str::to_owned)?;
         let n: usize = it
@@ -78,7 +94,7 @@ mod tests {
     use super::process;
     fn frame(r: &str, m: &str) -> String {
         format!(
-            "{}\t{}\t{}\t0",
+            "1\t{}\t{}\t{}\t0",
             r.as_bytes()
                 .iter()
                 .map(|b| format!("{b:02x}"))
@@ -100,8 +116,18 @@ mod tests {
     }
     #[test]
     fn malformed_and_bad_frame_are_errors() {
-        assert!(process("zz\t47\t2f\t0").starts_with("error\tinvalid_hex"));
-        assert!(process("53656352756c65456e67696e65204f6e\t47\t2f\t0").starts_with("observed\t"));
-        assert!(process("00\t47\t2f\t0").starts_with("error\tload_error:"));
+        assert!(process("1\tzz\t47\t2f\t0").starts_with("error\tinvalid_hex"));
+        assert!(
+            process("1\t53656352756c65456e67696e65204f6e\t47\t2f\t0").starts_with("observed\t")
+        );
+        assert!(process("1\t00\t47\t2f\t0").starts_with("error\tload_error:"));
+    }
+    #[test]
+    fn multiline_rules_and_separate_records_keep_framing() {
+        let rules = "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq POST\" \"id:1001,phase:1,deny,status:403\"";
+        let first = process(&frame(rules, "POST"));
+        let second = process(&frame(rules, "GET"));
+        assert!(first.contains("accepted=false;intervention=403;rule_id=1001"));
+        assert!(second.contains("accepted=true;intervention=none"));
     }
 }

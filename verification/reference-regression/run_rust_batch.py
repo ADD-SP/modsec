@@ -5,6 +5,7 @@ This is independent of run_batch.py/native runner. Original source records are
 embedded verbatim in each indexed result; unsupported input is never a pass.
 """
 import json
+import hashlib
 import pathlib
 import subprocess
 import sys
@@ -31,8 +32,13 @@ def frame(case):
     if not all(isinstance(rule, str) for rule in rules):
         raise ValueError("unsupported_rule_value")
     # Preserve the original rule sequence and bytes (join only the syntax lines).
-    source = "\n".join(rules) + "\n"
-    fields = [hx(source), hx(method), hx(uri), str(len(headers))]
+    # Rule strings are passed as individual exact UTF-8 records. The Rust
+    # adapter reconstructs the SecLang source with a newline separator; the
+    # source JSON bytes and decoded rule bytes remain recorded in each result.
+    fields = [str(len(rules))]
+    for rule in rules:
+        fields.append(hx(rule))
+    fields.extend((hx(method), hx(uri), str(len(headers))))
     for name, value in headers.items():
         fields.extend((hx(name), hx(value)))
     return "\t".join(fields)
@@ -55,7 +61,10 @@ def main():
     totals = {"cases": 0, "replayed": 0, "unsupported": 0, "errors": 0}
     for path in sorted(root.rglob("*.json")):
         try:
-            records = json.loads(path.read_text(encoding="utf-8"))
+            raw = path.read_bytes()
+            decoder = json.JSONDecoder()
+            source_text = raw.decode("utf-8")
+            records = json.loads(source_text)
         except (OSError, UnicodeError, json.JSONDecodeError) as e:
             print(json.dumps({"source": str(path), "disposition": "invalid_fixture", "reason": str(e)}))
             totals["errors"] += 1
@@ -64,25 +73,31 @@ def main():
             print(json.dumps({"source": str(path), "disposition": "invalid_fixture_shape", "original": records}))
             totals["errors"] += 1
             continue
+        cursor = 0
         for index, case in enumerate(records):
             source_id = f"{path}:{index}"
             original = json.dumps(case, ensure_ascii=False, separators=(",", ":"))
+            while cursor < len(source_text) and source_text[cursor].isspace():
+                cursor += 1
+            start = cursor
+            _, cursor = decoder.raw_decode(source_text, cursor)
+            raw_record = source_text[start:cursor].encode("utf-8")
             try:
                 wire = frame(case)
             except (ValueError, TypeError) as e:
-                item = {"source": source_id, "disposition": "unsupported_input", "reason": str(e), "original": original}
+                item = {"source": source_id, "source_file_sha256": hashlib.sha256(raw).hexdigest(), "source_record_utf8_hex": raw_record.hex(), "disposition": "unsupported_input", "reason": str(e), "original": original}
                 totals["unsupported"] += 1
             else:
                 runner.stdin.write(wire + "\n")
                 runner.stdin.flush()
                 line = runner.stdout.readline().rstrip("\n")
                 if not line.startswith(("observed\t", "error\t")):
-                    item = {"source": source_id, "disposition": "adapter_error",
+                    item = {"source": source_id, "source_file_sha256": hashlib.sha256(raw).hexdigest(), "source_record_utf8_hex": raw_record.hex(), "disposition": "adapter_error",
                             "stdout": line, "original": original}
                     totals["errors"] += 1
                 else:
                     status, _, observation = line.partition("\t")
-                    item = {"source": source_id, "disposition": "rust_observed" if status == "observed" else "rust_rejected",
+                    item = {"source": source_id, "source_file_sha256": hashlib.sha256(raw).hexdigest(), "source_record_utf8_hex": raw_record.hex(), "disposition": "rust_observed" if status == "observed" else "rust_rejected",
                             "observation": observation, "original": original}
                     totals["replayed"] += 1
             totals["cases"] += 1
