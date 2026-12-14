@@ -65,6 +65,55 @@ fn missing_key_declines_and_method_remains_supported() {
 }
 
 #[test]
+fn negated_collection_operators_match_any_nonmatching_candidate() {
+    for operator in ["!@contains foo", "!@rx foo"] {
+        let rule = format!("SecRule REQUEST_HEADERS:X \"{operator}\" \"id:79,phase:1,deny\"");
+        let mixed = [
+            Header {
+                name: b"X",
+                value: b"foo",
+            },
+            Header {
+                name: b"X",
+                value: b"bar",
+            },
+        ];
+        assert_eq!(
+            run(&rule, Request::new("GET").with_headers(&mixed)),
+            Outcome::Deny {
+                status: 403,
+                rule_id: 79
+            },
+            "one nonmatching candidate satisfies {operator}"
+        );
+
+        let all_miss = [
+            Header {
+                name: b"X",
+                value: b"bar",
+            },
+            Header {
+                name: b"X",
+                value: b"baz",
+            },
+        ];
+        assert_eq!(
+            run(&rule, Request::new("GET").with_headers(&all_miss)),
+            Outcome::Deny {
+                status: 403,
+                rule_id: 79
+            },
+            "all present candidates satisfy {operator}"
+        );
+        assert_eq!(
+            run(&rule, Request::new("GET")),
+            Outcome::Continue,
+            "absence does not satisfy negated operator {operator}"
+        );
+    }
+}
+
+#[test]
 fn target_lists_match_either_target_and_reject_unsupported_members() {
     let rule = r#"SecRule REQUEST_METHOD|REQUEST_HEADERS:X "@streq GET" "id:77,phase:1,deny""#;
     assert_eq!(
@@ -144,9 +193,7 @@ fn unsupported_variable_and_operator_are_errors() {
     );
     assert!(
         Engine
-            .load(
-                "SecRuleEngine On\nSecRule REQUEST_HEADERS \"@contains x\" \"id:1,phase:1,deny\"\n"
-            )
+            .load("SecRuleEngine On\nSecRule REQUEST_HEADERS \"@gt 1\" \"id:1,phase:1,deny\"\n")
             .is_err()
     );
 }

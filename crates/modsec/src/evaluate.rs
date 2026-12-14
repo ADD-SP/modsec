@@ -96,19 +96,15 @@ pub(super) fn request_headers(
                                     }
                                 }
                             };
-                            any |= matched;
+                            // ModSecurity expands a variable collection into
+                            // candidates, applies operator negation to each
+                            // candidate, then ORs the candidate results. A
+                            // missing collection remains non-matching.
+                            any |= crate::operators::negate(matched, *negated);
                         }
                     }
                 }
-                if matches!(operator, MethodOperator::Regex { .. }) {
-                    if let MethodOperator::Regex { negated, .. } = operator {
-                        crate::operators::negate(any, *negated)
-                    } else {
-                        any
-                    }
-                } else {
-                    crate::operators::negate(any, *negated)
-                }
+                any
             }
             RuleCondition::TxValue {
                 name,
