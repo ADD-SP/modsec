@@ -11,10 +11,10 @@ fn worker(path: &std::path::Path, side: &str) {
 import json,sys
 side={side:?}
 for line in sys.stdin:
- c=json.loads(line); rules=c['rules']; rules=bytes(rules).decode('latin1') if isinstance(rules,list) else rules; tx=c['transactions']
+ envelope=json.loads(line); dispatch_id=envelope['dispatch_id']; c=envelope['case']; rules=c['rules']; rules=bytes(rules).decode('latin1') if isinstance(rules,list) else rules; tx=c['transactions']
  active='TRIGGER' in rules and any(t.get('marker')=='keep' for t in tx)
  rule=('actual' if side=='actual' else 'reference') if active else 'same'
- print(json.dumps({{'load':'accept','reason':'','transactions':[{{'transaction_id':f'slate-tx-{{i}}','logs':[{{'rule':rule,'message':'stable'}}] if t.get('marker')=='keep' else [],'intervention':None,'phases':[{{'phase':'RequestHeaders','result':'ok','probes':[]}}]}} for i,t in enumerate(tx)]}}),flush=True)
+ print(json.dumps({{'dispatch_id':dispatch_id,'load':'accept','reason':'','transactions':[{{'transaction_id':f'slate-tx-{{i}}','logs':[{{'rule':rule,'message':'stable'}}] if t.get('marker')=='keep' else [],'intervention':None,'phases':[{{'phase':'RequestHeaders','result':'ok','probes':[]}}]}} for i,t in enumerate(tx)]}}),flush=True)
 "#
     );
     fs::write(path, script).unwrap();
@@ -40,8 +40,9 @@ fn run_cli(input: &Value, fail_worker: bool) -> (Value, Value) {
         fs::write(
             &a,
             "#!/usr/bin/env python3
-import sys
-for line in sys.stdin: print('{\\\"error\\\":\\\"worker failed\\\"}', flush=True)
+import json,sys
+for line in sys.stdin:
+ envelope=json.loads(line); print(json.dumps({{'dispatch_id':envelope['dispatch_id'],'error':'worker failed'}}),flush=True)
 ",
         )
         .unwrap();
@@ -131,9 +132,10 @@ fn executable_ddmin_preserves_rejection_reason_and_rejects_replacement_reason() 
 import json,sys
 side={side:?}
 for line in sys.stdin:
- c=json.loads(line); b=c['rules']; b=bytes(b).decode('latin1') if isinstance(b,list) else b
+ envelope=json.loads(line); c=envelope['case']; b=c['rules']; b=bytes(b).decode('latin1') if isinstance(b,list) else b
  if 'KEEP' in b: result={{'load':'reject','reason':('alpha' if side=='actual' else 'beta'),'transactions':[]}}
  else: result={{'load':'accept','reason':'','transactions':[]}}
+ result['dispatch_id']=envelope['dispatch_id']
  print(json.dumps(result),flush=True)
 "#
         );

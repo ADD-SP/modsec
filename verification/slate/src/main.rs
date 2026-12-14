@@ -60,7 +60,9 @@ impl Adapter {
         })
     }
     fn run(&mut self, case: &Case) -> io::Result<Value> {
-        let mut request = serde_json::to_vec(case)?;
+        // Dispatch identity is transport metadata, separate from the immutable case.
+        let dispatch_id = format!("slate-dispatch-{}", case.id);
+        let mut request = serde_json::to_vec(&json!({"dispatch_id":dispatch_id,"case":case}))?;
         request.push(b'\n');
         self.requests
             .as_ref()
@@ -92,6 +94,16 @@ impl Adapter {
                 line.escape_debug()
             ))
         })?;
+        if value.get("dispatch_id").and_then(Value::as_str) != Some(dispatch_id.as_str()) {
+            return self.fail(io::Error::other(format!(
+                "stale or mismatched dispatch response: expected {dispatch_id:?}"
+            )));
+        }
+        let mut value = value;
+        value
+            .as_object_mut()
+            .ok_or_else(|| io::Error::other("adapter response must be object"))?
+            .remove("dispatch_id");
         validate_observation(&value, case).map_err(io::Error::other)?;
         Ok(value)
     }
@@ -1701,7 +1713,7 @@ mod tests {
     #[cfg(unix)]
     #[test]
     fn persistent_adapter_hang_after_eof_is_killed_and_reaped_within_deadline() {
-        let command = vec!["sh".into(), "-c".into(), "printf '%s\\n' '{\"load\":\"accept\",\"reason\":\"\",\"transactions\":[{\"transaction_id\":\"slate-tx-0\",\"phases\":[],\"logs\":[],\"intervention\":null}]}'; cat >/dev/null; sleep 30".into()];
+        let command = vec!["python3".into(), "-c".into(), "import json,sys,time; [print(json.dumps({'dispatch_id':(e:=json.loads(line))['dispatch_id'],'load':'accept','reason':'','transactions':[{'transaction_id':'slate-tx-0','phases':[],'logs':[],'intervention':None}]}),flush=True) for line in sys.stdin]; time.sleep(30)".into()];
         let case =
             decode_case(r#"{"v":1,"id":"shutdown","rules":"","transactions":[{}]}"#).unwrap();
         let started = Instant::now();

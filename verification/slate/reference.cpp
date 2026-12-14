@@ -183,7 +183,7 @@ int main(){
    if(saved_stdout<0 || dup2(STDERR_FILENO,STDOUT_FILENO)<0) return 3;
    auto tree=yajl_tree_parse(line.c_str(),nullptr,0);
    if(!tree) result="{\"error\":\"invalid JSON\"}";
-   else { try{result=process(tree);}catch(const std::exception&e){result="{\"error\":"+quote(e.what())+"}";} yajl_tree_free(tree); }
+   else { try{ auto id=get(tree,"dispatch_id"); auto c=get(tree,"case"); if(!id||!YAJL_IS_STRING(id)||!c) throw std::runtime_error("invalid dispatch envelope"); result=process(c); result.insert(1,"\"dispatch_id\":"+quote(id->u.string)+","); }catch(const std::exception&e){result="{\"error\":"+quote(e.what())+"}";} yajl_tree_free(tree); }
    std::fflush(stdout); std::cout.flush();
    if(dup2(saved_stdout,STDOUT_FILENO)<0) return 3; close(saved_stdout);
    std::cout<<result<<"\n"; std::cout.flush();

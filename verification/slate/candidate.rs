@@ -18,7 +18,9 @@ fn headers(t: &Value, key: &str) -> Result<Vec<Header<'static>>, String> {
         Ok(Header::owned(bytes(p.first(), b"")?, bytes(p.get(1), b"")?))
     }).collect()
 }
-fn run(c: &Value) -> Result<Value,String> {
+fn run(envelope: &Value) -> Result<Value,String> {
+    let dispatch_id = envelope.get("dispatch_id").and_then(Value::as_str).ok_or("missing dispatch_id")?;
+    let c = envelope.get("case").ok_or("missing case")?;
     let rules=bytes(c.get("rules"), b"")?;
     let audit_enabled = String::from_utf8_lossy(&rules).lines().any(|line| {
         let mut words = line.split_whitespace();
@@ -27,7 +29,7 @@ fn run(c: &Value) -> Result<Value,String> {
     });
     let engine=match Engine::compile_source(1,&rules) {
         Ok(e)=>e,
-        Err(e)=>return Ok(json!({"load":"reject","reason":e.to_string(),"transactions":[]})),
+        Err(e)=>return Ok(json!({"dispatch_id":dispatch_id,"load":"reject","reason":e.to_string(),"transactions":[]})),
     };
     let probes: Vec<String> = c.get("probes").and_then(Value::as_array).into_iter().flatten()
         .map(|p| p.as_str().map(str::to_owned).ok_or_else(|| "probe names must be strings".to_owned()))
@@ -112,6 +114,8 @@ fn run(c: &Value) -> Result<Value,String> {
         })).collect();
         outcomes.push(json!({"transaction_id":transaction_id,"phases":phases,"logs":server_logs,"audit_logs":audit_logs,"tx":s.tx.iter().map(|(k,v)|json!([k,v])).collect::<Vec<_>>(),"status":s.status,"intervention":intervention,"audit":audit,"audit_error":audit_error}));
     }
-    Ok(json!({"load":"accept","reason":"","phase_schema":2,"audit_enabled":audit_enabled,"transactions":outcomes}))
+    let mut result=json!({"load":"accept","reason":"","phase_schema":2,"audit_enabled":audit_enabled,"transactions":outcomes});
+    result["dispatch_id"] = json!(dispatch_id);
+    Ok(result)
 }
 fn main(){ for line in io::stdin().lock().lines(){let result=line.map_err(|e|e.to_string()).and_then(|l|serde_json::from_str::<Value>(&l).map_err(|e|e.to_string())).and_then(|v|run(&v)); println!("{}",match result {Ok(v)=>v,Err(e)=>json!({"error":e})}); } }
