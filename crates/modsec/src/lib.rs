@@ -750,17 +750,19 @@ impl<'s, 'r> Transaction<'s, 'r> {
         // URI-derived arguments are transaction-local: decoded bytes are owned
         // only for this evaluation, while unchanged components stay borrowed.
         // Explicit host-provided source/legacy arguments take precedence.
-        let parsed_query = if self.request.query_arguments().is_none()
-            && self.request.arguments().is_empty()
-        {
-            parse_query(
-                self.request.uri(),
-                FormLimits { max_bytes: 1_048_576, max_fields: 10_000 },
-            )
-            .map_err(|_| TransactionError::State(state::StateError::PreviousExecutionFailed))?
-        } else {
-            None
-        };
+        let parsed_query =
+            if self.request.query_arguments().is_none() && self.request.arguments().is_empty() {
+                parse_query(
+                    self.request.uri(),
+                    FormLimits {
+                        max_bytes: 1_048_576,
+                        max_fields: 10_000,
+                    },
+                )
+                .map_err(|_| TransactionError::State(state::StateError::PreviousExecutionFailed))?
+            } else {
+                None
+            };
         let query_arguments: Vec<Argument<'_>> = parsed_query
             .as_deref()
             .unwrap_or_default()
@@ -771,10 +773,8 @@ impl<'s, 'r> Transaction<'s, 'r> {
             })
             .collect();
         let evaluation_request = if parsed_query.is_some() {
-            self.request.with_argument_sources(
-                Some(&query_arguments),
-                self.request.form_arguments(),
-            )
+            self.request
+                .with_argument_sources(Some(&query_arguments), self.request.form_arguments())
         } else {
             self.request
         };

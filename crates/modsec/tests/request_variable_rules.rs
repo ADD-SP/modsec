@@ -305,7 +305,10 @@ fn uri_query_and_cookie_selectors_execute_via_engine() {
             r#"SecRule ARGS_GET:label "@streq pear tree" "id:7,phase:1,deny""#,
             query_argument
         ),
-        Outcome::Deny { status: 403, rule_id: 7 }
+        Outcome::Deny {
+            status: 403,
+            rule_id: 7
+        }
     );
     let cookie = Request::new("GET").with_headers(&headers);
     assert_eq!(

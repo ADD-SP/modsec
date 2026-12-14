@@ -472,10 +472,15 @@ fn form_parser_decodes_bytes_preserves_order_duplicates_and_empty_values() {
 #[test]
 fn query_parser_distinguishes_absence_and_empty_and_decodes_bytes() {
     use modsec::{FormLimits, parse_query};
-    let limits = FormLimits { max_bytes: 128, max_fields: 8 };
+    let limits = FormLimits {
+        max_bytes: 128,
+        max_fields: 8,
+    };
     assert!(parse_query(b"/fruit", limits).unwrap().is_none());
     assert_eq!(parse_query(b"/fruit?", limits).unwrap().unwrap().len(), 0);
-    let args = parse_query(b"/fruit?label=pear+tree&label=%ff&blank", limits).unwrap().unwrap();
+    let args = parse_query(b"/fruit?label=pear+tree&label=%ff&blank", limits)
+        .unwrap()
+        .unwrap();
     assert_eq!(args.len(), 3);
     assert_eq!(args[0].name.as_bytes(), b"label");
     assert_eq!(args[0].value.as_bytes(), b"pear tree");
