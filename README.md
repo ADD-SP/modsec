@@ -1,8 +1,7 @@
 # modsec
 
 A synchronous, safe-Rust rule-engine prototype targeting ModSecurity v3.0.17.
-This first runnable slice deliberately supports only `SecRuleEngine On` and
-`SecRule REQUEST_METHOD "@streq VALUE" "id:N,phase:1,deny[,status:N]"`.
+This slice supports `SecRuleEngine On`, `@streq VALUE`, and static `@rx PATTERN` / `!@rx PATTERN` rules on `REQUEST_METHOD`, with `id:N,phase:1,deny[,status:N]`. Dynamic regex macros are not supported.
 Unsupported directives, variables, operators, and actions return `LoadError`;
 they are not silently accepted.
 
@@ -18,13 +17,19 @@ not supported; shell commands are never executed.
 ```sh
 cargo test --workspace --locked
 cargo run -p modsec --example three_transactions
+# Optional, static PCRE2 compilation audit of the pinned CRS rules:
+MODSEC_CRS_ROOT=/opt/owasp-crs-4.31.0 cargo test -p modsec --test crs_regex_compile --locked -- --ignored --nocapture
 ```
+
+The opt-in audit is a declaration-compilation self-test, not a CRS load or
+transaction compatibility test. It reports static compile successes/errors and
+dynamic patterns skipped separately; see `crates/modsec/DEPENDENCIES.md` for
+scope and PCRE2 dependency boundaries.
 
 `Engine::load` produces an immutable shareable `RuleSet`. Each
 `RuleSet::transaction(Request::with_uri(method.as_bytes(), b"/example"))`
 borrows request bytes for the transaction lifetime. Calling
-`process_request_headers` evaluates the rules
-and yields `Continue` or `Deny { status, rule_id }`. The example exercises
+`process_request_headers` evaluates the rules and returns `Result<Outcome, RuntimeError>`; successful outcomes are `Continue` or `Deny { status, rule_id }`. PCRE2 execution errors are propagated. The example exercises
 GET, POST, GET with one compiled ruleset and independent transactions.
 
 ## Bootstrap design and parser-generator evaluation
@@ -95,16 +100,14 @@ number. No ModSecurity compatibility claim beyond the tested subset is made.
 ## 中文
 
 这是一个以兼容 ModSecurity v3.0.17 为目标的同步、安全 Rust 规则引擎原型。
-首个可运行版本仅支持 `SecRuleEngine On` 和
-`SecRule REQUEST_METHOD "@streq VALUE" "id:N,phase:1,deny[,status:N]"`。
+当前子集支持 `SecRuleEngine On`、`REQUEST_METHOD` 上的 `@streq VALUE`、静态 `@rx PATTERN` / `!@rx PATTERN` 规则及 `id:N,phase:1,deny[,status:N]`。暂不支持动态正则宏。
 不支持的指令、变量、操作符和动作会返回 `LoadError`，不会被静默接受。
 
 运行 `cargo test --workspace --locked` 和
 `cargo run -p modsec --example three_transactions`。`Engine::load` 生成不可变、
 可共享的 `RuleSet`。每个 `RuleSet::transaction(Request::with_uri(method.as_bytes(),
 b"/example"))` 在事务生命周期内借用请求字节；`process_request_headers` 返回 `Continue` 或
-`Deny { status, rule_id }`。示例使用同一规则集依次处理 GET、POST、GET，验证
-事务相互独立。
+`Deny { status, rule_id }`；方法返回 `Result<Outcome, RuntimeError>`，PCRE2 执行错误会向调用方传播。示例使用同一规则集依次处理 GET、POST、GET，验证事务相互独立。
 
 ### 引导版本设计与生成器评估
 
