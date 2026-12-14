@@ -1051,12 +1051,49 @@ fn check(expected: &Value, observed: &Value) -> Value {
         .and_then(Value::as_array)
         .map_or(0, Vec::len);
     let expected_count = stages.len();
+    let expected_stage_ids = stages
+        .iter()
+        .filter_map(|stage| stage.get("stage_id").and_then(Value::as_str))
+        .collect::<std::collections::HashSet<_>>();
+    let observed_stage_ids = observed_transactions
+        .iter()
+        .filter_map(|txn| txn.get("stage_id").and_then(Value::as_str))
+        .collect::<std::collections::HashSet<_>>();
+    let unmatched_stage_positions = stages
+        .iter()
+        .enumerate()
+        .filter(|(index, stage)| {
+            let expected = stage.get("stage_id").and_then(Value::as_str);
+            let actual = observed_transactions
+                .get(*index)
+                .and_then(|txn| txn.get("stage_id"))
+                .and_then(Value::as_str);
+            expected.is_none() || expected != actual
+        })
+        .count();
+    let missing_stage_ids = expected_stage_ids
+        .iter()
+        .filter(|id| !observed_stage_ids.contains(**id))
+        .count();
+    let unknown_stage_ids = observed_transactions
+        .iter()
+        .filter(|txn| {
+            txn.get("stage_id")
+                .and_then(Value::as_str)
+                .is_some_and(|id| !expected_stage_ids.contains(id))
+        })
+        .count();
+    let observations_without_stage_id = observed_transactions
+        .iter()
+        .filter(|txn| txn.get("stage_id").and_then(Value::as_str).is_none())
+        .count();
+    let unmatched_observations = unknown_stage_ids + observations_without_stage_id;
     let accounting = if transaction_count == expected_count {
         "complete"
     } else {
         "pending"
     };
-    json!({"v":1,"status":if accounting == "pending" || status == "pending" || (status == "passed" && has_bad_field) {"pending"} else {status},"accounting":{"status":if invalid_identity {"pending"} else {accounting},"expected_stages":expected_count,"observed_transactions":transaction_count,"missing_observations":expected_count.saturating_sub(transaction_count),"surplus_observations":transaction_count.saturating_sub(expected_count),"unmatched_stage_ids":stages.iter().filter_map(|s|s.get("stage_id").and_then(Value::as_str)).filter(|id| !observed_ids.contains(id)).collect::<Vec<_>>(),"duplicate_expected_identity":duplicate_expected,"duplicate_observations":duplicate_observations,"duplicate_retries":duplicate_retries,"surplus_retries":retry_transactions.len().saturating_sub(stages.len()),"unmatched_observations":transaction_count.saturating_sub(expected_count)},"assertions":assertions})
+    json!({"v":1,"status":if accounting == "pending" || status == "pending" || (status == "passed" && has_bad_field) {"pending"} else {status},"accounting":{"status":if invalid_identity {"pending"} else {accounting},"expected_stages":expected_count,"observed_transactions":transaction_count,"missing_observations":expected_count.saturating_sub(transaction_count),"surplus_observations":transaction_count.saturating_sub(expected_count),"unmatched_stage_ids":stages.iter().filter_map(|s|s.get("stage_id").and_then(Value::as_str)).filter(|id| !observed_ids.contains(id)).collect::<Vec<_>>(),"missing_stage_id_count":missing_stage_ids,"unknown_stage_ids":observed_transactions.iter().filter_map(|txn|txn.get("stage_id").and_then(Value::as_str)).filter(|id| !expected_stage_ids.contains(id)).collect::<Vec<_>>(),"unknown_stage_id_count":unknown_stage_ids,"observations_without_stage_id":observations_without_stage_id,"unmatched_stage_positions":unmatched_stage_positions,"duplicate_expected_identity":duplicate_expected,"duplicate_observations":duplicate_observations,"duplicate_retries":duplicate_retries,"surplus_retries":retry_transactions.len().saturating_sub(stages.len()),"unmatched_observations":unmatched_observations},"assertions":assertions})
 }
 fn main() {
     let mut args = std::env::args().skip(1);
@@ -1459,6 +1496,67 @@ mod tests {
         assert_eq!(result["status"], "pending");
         assert_eq!(result["accounting"]["duplicate_expected_identity"], true);
         assert_eq!(result["accounting"]["duplicate_observations"], true);
+    }
+
+    #[test]
+    fn accounting_distinguishes_wrong_swapped_missing_and_surplus_ids() {
+        let expected = json!({"assertions":[
+            {"stage_id":"a","raw_output":{"status":200}},
+            {"stage_id":"b","raw_output":{"status":201}}
+        ]});
+        let wrong_same_size = check(&expected, &json!({"transactions":[
+            {"stage_id":"a","status":200},{"stage_id":"mystery","status":201}
+        ]}));
+        assert_eq!(wrong_same_size["status"], "pending");
+        assert_eq!(wrong_same_size["accounting"]["surplus_observations"], 0);
+        assert_eq!(wrong_same_size["accounting"]["unmatched_observations"], 1);
+        assert_eq!(wrong_same_size["accounting"]["unknown_stage_id_count"], 1);
+        assert_eq!(wrong_same_size["accounting"]["missing_stage_id_count"], 1);
+        assert_eq!(wrong_same_size["accounting"]["unmatched_stage_positions"], 1);
+
+        let swapped = check(&expected, &json!({"transactions":[
+            {"stage_id":"b","status":200},{"stage_id":"a","status":201}
+        ]}));
+        assert_eq!(swapped["status"], "pending");
+        assert_eq!(swapped["accounting"]["unknown_stage_id_count"], 0);
+        assert_eq!(swapped["accounting"]["missing_stage_id_count"], 0);
+        assert_eq!(swapped["accounting"]["unmatched_observations"], 0);
+        assert_eq!(swapped["accounting"]["unmatched_stage_positions"], 2);
+
+        let absent_id = check(&expected, &json!({"transactions":[
+            {"stage_id":"a","status":200},{"status":201}
+        ]}));
+        assert_eq!(absent_id["accounting"]["observations_without_stage_id"], 1);
+        assert_eq!(absent_id["accounting"]["unmatched_observations"], 1);
+        assert_eq!(absent_id["accounting"]["missing_stage_id_count"], 1);
+
+        let surplus = check(&expected, &json!({"transactions":[
+            {"stage_id":"a","status":200},{"stage_id":"b","status":201},
+            {"stage_id":"extra","status":202}
+        ]}));
+        assert_eq!(surplus["accounting"]["surplus_observations"], 1);
+        assert_eq!(surplus["accounting"]["unmatched_observations"], 1);
+        assert_eq!(surplus["accounting"]["unknown_stage_id_count"], 1);
+    }
+
+    #[test]
+    fn duplicate_retry_and_surplus_retry_are_independently_pending() {
+        let expected = json!({"assertions":[
+            {"stage_id":"a","raw_output":{"retry_once":true,"status":200}},
+            {"stage_id":"b","raw_output":{"status":201}}
+        ]});
+        let duplicate_retry = check(&expected, &json!({"transactions":[
+            {"stage_id":"a","status":500},{"stage_id":"b","status":201}
+        ],"retry":{"transactions":[{"stage_id":"a","status":200},{"stage_id":"a","status":200}]}}));
+        assert_eq!(duplicate_retry["status"], "pending");
+        assert_eq!(duplicate_retry["accounting"]["duplicate_retries"], true);
+
+        let surplus_retry = check(&expected, &json!({"transactions":[
+            {"stage_id":"a","status":500},{"stage_id":"b","status":201}
+        ],"retry":{"transactions":[{"stage_id":"a","status":200},{"stage_id":"unknown","status":200},{"stage_id":"extra","status":200}]}}));
+        assert_eq!(surplus_retry["status"], "pending");
+        assert_eq!(surplus_retry["accounting"]["duplicate_retries"], false);
+        assert_eq!(surplus_retry["accounting"]["surplus_retries"], 1);
     }
 
     #[test]
