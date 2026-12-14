@@ -177,6 +177,37 @@ fn json_depth_limit_directive_controls_the_request_processor() {
 }
 
 #[test]
+fn json_depth_limit_bounds_nested_object_fields() {
+    let headers = [Header {
+        name: b"Content-Type",
+        value: b"application/json",
+    }];
+    let run = |limit: usize, body: &'static [u8]| {
+        let rules = modsec::Engine.load(&format!(
+            "SecRuleEngine On\nSecRequestBodyJsonDepthLimit {limit}\nSecAction \"id:209905,phase:1,pass,ctl:requestBodyProcessor=JSON\"\n"
+        )).unwrap();
+        let mut tx = rules.transaction(
+            Request::new("POST")
+                .with_headers(&headers)
+                .with_request_body(body),
+        );
+        tx.process_request_headers().unwrap();
+        tx.process_request_body().map(|_| {
+            tx.request_body_arguments()
+                .unwrap()
+                .iter()
+                .map(|a| (a.name.as_bytes().to_vec(), a.value.as_bytes().to_vec()))
+                .collect::<Vec<_>>()
+        })
+    };
+    assert_eq!(
+        run(2, br#"{"grove":{"plum":"ripe"}}"#).unwrap(),
+        vec![(b"grove.plum".to_vec(), b"ripe".to_vec())]
+    );
+    assert!(run(1, br#"{"grove":{"plum":"ripe"}}"#).is_err());
+}
+
+#[test]
 fn nested_json_objects_expose_native_argument_paths_per_request() {
     let rules = modsec::Engine
         .load(
