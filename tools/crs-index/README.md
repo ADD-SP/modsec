@@ -10,7 +10,7 @@ cargo test --locked
 cargo run --locked -- /opt/owasp-crs-4.31.0/tests/regression/tests > inventory.json
 ```
 
-The default root is the official CRS v4.31.0 regression tests directory. JSON ordering is deterministic: files are path-sorted and case/stage arrays preserve source order. Every YAML document in a stream is inventoried; each test carries a zero-based `document_ordinal` as well as its within-document test ordinal, so multi-document streams remain unambiguous. Symlinks are skipped. This is metadata accounting only; inventory success is not compatibility evidence.
+The default root is the official CRS v4.31.0 regression tests directory. JSON ordering is deterministic: files are path-sorted and case/stage arrays preserve source order. Every YAML document in a stream is inventoried; each test carries its document `rule_id` when present, a zero-based `document_ordinal`, and its within-document test ordinal, so multi-document streams remain unambiguous. Symlinks are skipped. This is metadata accounting only; inventory success is not compatibility evidence.
 
 ## Scope and limitations
 

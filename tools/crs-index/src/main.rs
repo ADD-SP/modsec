@@ -111,24 +111,15 @@ fn main() {
             }
         };
         let docs = Yaml::load_from_str(source);
-        let (class, test_json, error, rule_id) = match docs {
-            Err(e) => (
-                "yaml_error",
-                Vec::<String>::new(),
-                Some(e.to_string()),
-                None,
-            ),
+        let (class, test_json, error) = match docs {
+            Err(e) => ("yaml_error", Vec::<String>::new(), Some(e.to_string())),
             Ok(ds) if ds.is_empty() || ds.iter().all(|d| matches!(d, Yaml::BadValue)) => {
-                ("empty", Vec::<String>::new(), None, None)
+                ("empty", Vec::<String>::new(), None)
             }
             Ok(ds) => {
                 let mut rendered = Vec::new();
-                let mut first_rule_id = None;
                 for (di, doc) in ds.iter().enumerate() {
                     let rule_id = text(field(doc, "rule_id"));
-                    if first_rule_id.is_none() {
-                        first_rule_id = rule_id;
-                    }
                     let ts = match field(doc, "tests") {
                         Yaml::Sequence(seq) => seq.iter().collect::<Vec<_>>(),
                         _ => Vec::new(),
@@ -139,19 +130,20 @@ fn main() {
                             format!("{{\"ordinal\":{si},\"input_present\":{},\"output_present\":{},\"input_fields\":{{\"headers\":{},\"method\":{},\"uri\":{},\"data\":{},\"version\":{},\"status\":{}}},\"output_fields\":{{\"status\":{},\"log\":{}}}}}", flag(st,"input"), flag(st,"output"), flag(input,"headers"),flag(input,"method"),flag(input,"uri"),flag(input,"data"),flag(input,"version"),flag(input,"status"),flag(output,"status"),flag(output,"log"))
                         }).collect::<Vec<_>>(), _ => Vec::new() };
                         let id = text(field(t, "test_id")).unwrap_or_else(|| ti.to_string());
-                        rendered.push(format!("{{\"document_ordinal\":{di},\"ordinal\":{ti},\"id\":{},\"description_present\":{},\"stages\":[{}]}}",quote(&id),flag(t,"desc"),stages.join(",")));
+                        let rule = rule_id
+                            .as_ref()
+                            .map(|v| format!(",\"rule_id\":{}", quote(v)))
+                            .unwrap_or_default();
+                        rendered.push(format!("{{\"document_ordinal\":{di},\"ordinal\":{ti},\"id\":{},\"description_present\":{},\"stages\":[{}]{rule}}}",quote(&id),flag(t,"desc"),stages.join(",")));
                     }
                 }
                 if rendered.is_empty() {
-                    ("non_case", Vec::<String>::new(), None, first_rule_id)
+                    ("non_case", Vec::<String>::new(), None)
                 } else {
-                    ("case_file", rendered, None, first_rule_id)
+                    ("case_file", rendered, None)
                 }
             }
         };
-        let id = rule_id
-            .map(|v| format!(",\"rule_id\":{}", quote(&v)))
-            .unwrap_or_default();
         let err = error
             .map(|e| format!(",\"error\":{}", quote(&e)))
             .unwrap_or_default();
@@ -162,7 +154,7 @@ fn main() {
             quote(&digest),
             quote(class),
             test_json.join(","),
-            id + &err,
+            err,
             if fi + 1 == paths.len() { "" } else { "," }
         );
     }
