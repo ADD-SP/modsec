@@ -62,7 +62,14 @@ static void process(yajl_val c) {
     const bool accepted = loaded >= 0;
     yajl_gen_string(g,(const unsigned char*)"load",4); yajl_gen_string(g,(const unsigned char*)(accepted?"accept":"reject"),6);
     emit(g,"reason",accepted?"":rs.getParserError());
-    out = "{\"load\":" + quote(accepted?"accept":"reject") + ",\"reason\":" + quote(accepted?"":rs.getParserError()) + ",\"phase_schema\":2,\"transactions\":[";
+    bool audit_enabled=false;
+    { std::istringstream lines(ruleText); std::string line; while(std::getline(lines,line)) {
+      std::istringstream words(line); std::string directive,mode; words>>directive>>mode;
+      std::transform(directive.begin(),directive.end(),directive.begin(),[](unsigned char ch){return std::tolower(ch);});
+      std::transform(mode.begin(),mode.end(),mode.begin(),[](unsigned char ch){return std::tolower(ch);});
+      if(directive=="secauditengine"&&(mode=="on"||mode=="relevantonly")) audit_enabled=true;
+    }}
+    out = "{\"load\":" + quote(accepted?"accept":"reject") + ",\"reason\":" + quote(accepted?"":rs.getParserError()) + ",\"phase_schema\":2,\"audit_enabled\":" + (audit_enabled?"true":"false") + ",\"transactions\":[";
     auto txs=get(c,"transactions");
     if(txs && YAJL_IS_ARRAY(txs)) for(size_t i=0;i<txs->u.array.len;i++) {
         auto t=txs->u.array.values[i]; auto txg=yajl_gen_alloc(nullptr); yajl_gen_map_open(txg);

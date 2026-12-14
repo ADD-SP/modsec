@@ -20,6 +20,11 @@ fn headers(t: &Value, key: &str) -> Result<Vec<Header<'static>>, String> {
 }
 fn run(c: &Value) -> Result<Value,String> {
     let rules=bytes(c.get("rules"), b"")?;
+    let audit_enabled = String::from_utf8_lossy(&rules).lines().any(|line| {
+        let mut words = line.split_whitespace();
+        words.next().is_some_and(|directive| directive.eq_ignore_ascii_case("SecAuditEngine"))
+            && words.next().is_some_and(|mode| mode.eq_ignore_ascii_case("On") || mode.eq_ignore_ascii_case("RelevantOnly"))
+    });
     let engine=match Engine::compile_source(1,&rules) {
         Ok(e)=>e,
         Err(e)=>return Ok(json!({"load":"reject","reason":e.to_string(),"transactions":[]})),
@@ -41,6 +46,7 @@ fn run(c: &Value) -> Result<Value,String> {
         let status=t.get("status").and_then(Value::as_u64).unwrap_or(200).try_into().map_err(|_|"status out of range")?;
         let response=ResponseInput { status:Some(status), protocol:bytes(t.get("protocol"),b"HTTP/1.1")?.into(), headers:headers(t,"response_headers")?, body:t.get("response_body").and_then(Value::as_array).into_iter().flatten().try_fold(Vec::new(),|mut a,x|{a.extend(bytes(Some(x),b"")?);Ok::<_,String>(a)})?.into() };
         let input=TransactionInput{request:req,response}; let mut tx=engine.transaction(&input); let mut phases=Vec::new();
+        let mut intervention = None;
         for phase in [Phase::Connection,Phase::Uri,Phase::RequestHeaders,Phase::RequestBody,Phase::ResponseHeaders,Phase::ResponseBody,Phase::Logging] {
             match tx.process_phase(phase) {
                 Ok(()) => {
@@ -53,10 +59,10 @@ fn run(c: &Value) -> Result<Value,String> {
                 },
                 Err(e)=>{phases.push(json!({"phase":format!("{phase:?}"),"error":e.to_string(),"probes":[]}));break;}
             }
-            if tx.intervention().is_some(){break;}
+            if tx.intervention().is_some(){ intervention=tx.take_intervention(); break; }
         }
         let s=tx.state();
-        let intervention = match tx.intervention() {
+        let intervention = match intervention.as_ref() {
             None => Value::Null,
             Some(Intervention::Deny(status)) => json!({"type":"deny","status":status.or(s.status)}),
             Some(Intervention::Redirect(url)) => json!({"type":"redirect","url":url}),
@@ -69,7 +75,7 @@ fn run(c: &Value) -> Result<Value,String> {
             transaction_id:b"slate-tx", client_ip:t.get("client_ip").and_then(Value::as_str).unwrap_or("127.0.0.1").as_bytes(), client_port:t.get("client_port").and_then(Value::as_u64).unwrap_or(12345) as u16,
             server_ip:t.get("server_ip").and_then(Value::as_str).unwrap_or("127.0.0.1").as_bytes(), server_port:t.get("server_port").and_then(Value::as_u64).unwrap_or(80) as u16, server_id:b"slate",
             timestamp_native:b"[01/Jan/2000:00:00:00 +0000]", timestamp_json:b"2000-01-01T00:00:00Z",
-            interrupted:tx.intervention().is_some(),
+            interrupted:intervention.is_some(),
         });
         let (audit, audit_error) = match audit_result {
             Some(bytes) => match serde_json::from_slice::<Value>(&bytes) {
@@ -83,6 +89,6 @@ fn run(c: &Value) -> Result<Value,String> {
         };
         outcomes.push(json!({"phases":phases,"logs":s.logs.iter().map(|l|json!({"rule":l.id.as_ref().map(|v|String::from_utf8_lossy(v)),"message":String::from_utf8_lossy(&l.message)})).collect::<Vec<_>>(),"tx":s.tx.iter().map(|(k,v)|json!([k,v])).collect::<Vec<_>>(),"status":s.status,"intervention":intervention,"audit":audit,"audit_error":audit_error}));
     }
-    Ok(json!({"load":"accept","reason":"","phase_schema":2,"transactions":outcomes}))
+    Ok(json!({"load":"accept","reason":"","phase_schema":2,"audit_enabled":audit_enabled,"transactions":outcomes}))
 }
 fn main(){ for line in io::stdin().lock().lines(){let result=line.map_err(|e|e.to_string()).and_then(|l|serde_json::from_str::<Value>(&l).map_err(|e|e.to_string())).and_then(|v|run(&v)); println!("{}",match result {Ok(v)=>v,Err(e)=>json!({"error":e})}); } }

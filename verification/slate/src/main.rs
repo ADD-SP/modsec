@@ -442,13 +442,15 @@ fn comparable_view(value: &Value) -> Value {
                         })
                         .collect()
                 };
+            let audit_enabled = value.get("audit_enabled").and_then(Value::as_bool).unwrap_or(false);
             json!({"phases":phases,"logs":logs,"intervention":intervention,"probes":probes,
-                "audit":semantic_audit(tx)})
+                "audit":if audit_enabled { semantic_audit(tx) } else { Value::Null }})
         })
         .collect();
     json!({
         "load": value.get("load"),
         "reason": value.get("reason"),
+        "audit_enabled": value.get("audit_enabled"),
         "transactions": transactions,
     })
 }
@@ -1461,6 +1463,23 @@ mod tests {
         available_candidate["transactions"][0]["audit"] =
             json!("{\"transaction\":{\"client_ip\":\"127.0.0.1\"}}");
         assert!(differs(&available_candidate, &changed));
+    }
+
+    #[test]
+    fn audit_enablement_mismatch_is_observable_even_with_identical_http_status() {
+        let enabled = json!({"load":"accept","reason":"","audit_enabled":true,
+            "transactions":[{"status":403,"intervention":{"type":"deny","status":403},
+                "phases":[{"result":"ok"}],"logs":[],"audit":{"transaction":{"is_interrupted":true}}}]});
+        let disabled = json!({"load":"accept","reason":"","audit_enabled":false,
+            "transactions":[{"status":403,"intervention":{"type":"deny","status":403},
+                "phases":[{"result":"ok"}],"logs":[],"audit":null}]});
+        assert!(differs(&enabled, &disabled));
+        assert_eq!(discrepancy_signature(&enabled, &disabled).as_deref(), Some("/audit_enabled"));
+        // When auditing is disabled on both sides, unsolicited audit payloads
+        // are not treated as audit observations.
+        let mut disabled_with_payload = disabled.clone();
+        disabled_with_payload["transactions"][0]["audit"] = json!({"transaction":{"is_interrupted":true}});
+        assert!(!differs(&disabled, &disabled_with_payload));
     }
 
     #[test]

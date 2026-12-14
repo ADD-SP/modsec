@@ -31,3 +31,14 @@ This is an incomplete bootstrap comparator, not an approved verification tool. `
 The expiry sequence under `evidence/expiry-sequence/` exercises `initcol`, a stored value, `expirevar`, a pre-expiry transaction, and a 2200 ms wait before the post-expiry transaction, on both persistent adapters. Retained unmodified observations show matching rule effects across adapters; the regression asserts this. Since direct candidate persistent-store snapshots remain unavailable, the verdict is still explicitly incomplete/tool-developer-only. The reference adapter emits explicit phase IDs beside return codes and never associates legacy sparse return arrays with guessed phase slots.
 
 `evidence/ordered-bytes.jsonl` is a live equivalent case with duplicate ordered request headers encoded as byte arrays and a request body delivered as two byte chunks. Its rules observe the second duplicate header during RequestHeaders and the concatenated `ab` body during RequestBody through public `TX:header` / `TX:body` probes. The live comparison in `evidence/ordered-bytes-live/` shows both observations match exactly as bytes at those phase boundaries. This is adapter schema and transport evidence only; the broader full header/body observation gap remains.
+
+### Paired audit/phase-stop probes
+
+`evidence/phase-stop-audit-probes.jsonl` contains offline synthetic deny,
+redirect, and clean transactions with auditing explicitly enabled. Feed it to
+`slate-diff` with the candidate and reference adapter commands; raw adapter
+observations retain audit JSON and intervention data, while the comparator
+compares audit metadata (including `is_interrupted`) only when both configs
+explicitly enable auditing. Audit enablement itself is compared so equal HTTP
+status/intervention cannot mask a configuration mismatch. These probes are
+fixtures, not formal compatibility results.
