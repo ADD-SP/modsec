@@ -5,7 +5,15 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         let mut transaction = rules.transaction(Request::new(method));
         let outcome = transaction.process_request_headers();
         println!("{method}: {outcome:?}");
-        if method == "POST" { assert_eq!(outcome, Outcome::Deny { status: 403, rule_id: 1001 }); }
+        if method == "POST" {
+            assert_eq!(
+                outcome,
+                Outcome::Deny {
+                    status: 403,
+                    rule_id: 1001
+                }
+            );
+        }
     }
     Ok(())
 }
