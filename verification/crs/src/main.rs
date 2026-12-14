@@ -343,12 +343,10 @@ fn parse_case(doc: &Value, path: &str, test: &Value) -> Value {
             });
         let malformed_projection = input.get("encoded_request").is_some()
             && (request_line.is_none() || parsed_line.is_none());
-        let mismatch = request_line.is_some()
-            && (input.get("method").is_some()
-                || input.get("uri").is_some()
-                || input.get("version").is_some()
-                || input.get("headers").is_some()
-                || input.get("data").is_some());
+        // Go-FTW v2.3.0 selects NewRawRequest(decoded bytes) whenever
+        // encoded_request is non-empty; the separate request fields are ignored.
+        // They remain preserved in the sidecar as source metadata.
+        let mismatch = false;
         let effective_headers = if request_line.is_some() {
             raw_headers.unwrap_or_default()
         } else {
@@ -1272,19 +1270,23 @@ mod tests {
         );
     }
     #[test]
-    fn malformed_or_conflicting_raw_request_is_pending_not_defaulted_silently() {
+    fn malformed_raw_request_is_pending_and_conflicting_fields_do_not_override_it() {
         use base64::Engine as _;
         let encoded = base64::engine::general_purpose::STANDARD.encode(b"not http");
         let test = json!({"stages":[{"input":{"encoded_request":encoded,"autocomplete_headers":false},"output":{}}]});
         let case = parse_case(&json!({}), "x.yaml", &test);
         assert_eq!(case["assertions"][0]["projection_status"], "pending");
         assert!(case["transactions"][0]["method"].is_null());
-        let conflict =
-            json!({"stages":[{"input":{"encoded_request":encoded,"method":"GET"},"output":{}}]});
+        let raw = b"POST /raw HTTP/1.0\r\n\r\nbody";
+        let valid = base64::engine::general_purpose::STANDARD.encode(raw);
+        let conflict = json!({"stages":[{"input":{"encoded_request":valid,"method":"GET","uri":"/other","version":"HTTP/1.1","data":"body"},"output":{}}]});
+        let conflicting = parse_case(&json!({}), "x.yaml", &conflict);
         assert_eq!(
-            parse_case(&json!({}), "x.yaml", &conflict)["assertions"][0]["projection_status"],
-            "pending"
+            conflicting["assertions"][0]["projection_status"], "representable"
         );
+        assert_eq!(conflicting["transactions"][0]["method"], bytes(&json!("POST")));
+        assert_eq!(conflicting["transactions"][0]["uri"], bytes(&json!("/raw")));
+        assert_eq!(conflicting["transactions"][0]["version"], bytes(&json!("1.0")));
     }
     #[test]
     fn missing_stage_input_is_pending_even_though_compatibility_defaults_are_projected() {
