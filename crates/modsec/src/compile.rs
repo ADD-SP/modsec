@@ -134,6 +134,7 @@ fn ctl_audit_engine(control: &str) -> Option<RuleAction> {
 /// Validate parsed statements and compile their supported semantics.
 pub(super) fn compile(
     statements: impl IntoIterator<Item = Statement>,
+    operators: &crate::OperatorRegistry,
     pcre_match_limit: u32,
 ) -> Result<(RuleEngineMode, Vec<Rule>, Vec<String>), LoadError> {
     // Target updates are configuration directives over rules, not executable
@@ -754,6 +755,10 @@ pub(super) fn compile(
                     "@ge" => MethodOperator::Numeric(NumericOperator::Ge),
                     "@lt" => MethodOperator::Numeric(NumericOperator::Lt),
                     "@le" => MethodOperator::Numeric(NumericOperator::Le),
+                    _ if name.starts_with('@') => operators
+                        .get(&name[1..])
+                        .map(MethodOperator::Custom)
+                        .ok_or_else(|| LoadError::new(line, "unsupported operator"))?,
                     _ => return Err(LoadError::new(line, "unsupported operator")),
                 };
                 let parsed = parsed_actions;
@@ -1136,6 +1141,7 @@ pub(super) fn compile(
                                 | MethodOperator::UnconditionalMatch
                                 | MethodOperator::Phrase(_)
                                 | MethodOperator::Regex { .. }
+                                | MethodOperator::Custom(_)
                         ) {
                             return Err(LoadError::new(
                                 line,

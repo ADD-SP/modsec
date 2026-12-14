@@ -5,6 +5,18 @@ This slice supports `SecRuleEngine On`, `@streq VALUE`, and static `@rx PATTERN`
 Unsupported directives, variables, operators, and actions return `LoadError`;
 they are not silently accepted.
 
+### Registered operators
+
+`Engine::load_with_operators` opts into a per-ruleset `OperatorRegistry`. Register
+an ASCII name (without `@`) and implement `Operator::evaluate`; it receives the
+candidate and parameter as bytes and returns a match or typed `OperatorError`.
+Registry contents are captured during loading; no global registration or runtime
+mutation is used. For example, implement `Operator` and register `fruit` before
+loading `SecRule REQUEST_METHOD "@fruit POST" "id:7,phase:1,deny,status:403"`.
+The ordinary `Engine::load` intentionally rejects custom names. The current
+extension context is request variables, including method/header selectors;
+other contexts remain unsupported.
+
 `Engine::load_file` expands local `Include` directives in place, relative to
 the containing file. Filename-only `*` and `?` patterns are supported and
 matches are expanded in lexicographic path order. A pattern with no matches is
@@ -131,6 +143,16 @@ only: there is no audit sink, file logging, or `SecAuditLog` destination support
 Ordinary rule message retention remains independent of this decision.
 
 ## 中文
+
+### 注册自定义操作符
+
+`Engine::load_with_operators` 可选择使用每个规则集独立的
+`OperatorRegistry`。注册不带 `@` 的 ASCII 名称并实现 `Operator::evaluate`；
+该方法以字节切片接收候选值和参数，返回匹配结果或强类型 `OperatorError`。
+加载时会捕获注册内容，不使用全局注册表或运行时可变状态。例如实现并注册
+`fruit` 后，可加载 `SecRule REQUEST_METHOD "@fruit POST" "id:7,phase:1,deny,status:403"`。
+普通 `Engine::load` 会明确拒绝自定义名称。目前扩展仅支持请求变量上下文
+（包括方法和请求头选择器）；其他上下文仍不支持。
 
 这是一个以兼容 ModSecurity v3.0.17 为目标的同步、安全 Rust 规则引擎原型。
 当前子集支持 `SecRuleEngine On`、`REQUEST_METHOD` 上的 `@streq VALUE`、静态 `@rx PATTERN` / `!@rx PATTERN` 规则及 `id:N,phase:1,deny[,status:N]`。暂不支持动态正则宏。
