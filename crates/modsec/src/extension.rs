@@ -285,4 +285,55 @@ SecRule REQUEST_HEADERS:X "@fruit ripe" "id:21,phase:1,deny,status:419""#;
             });
         });
     }
+
+    #[test]
+    fn custom_operator_preserves_chain_and_multi_match_behavior() {
+        #[derive(Debug)]
+        struct Equals;
+        impl Operator for Equals {
+            fn evaluate(&self, value: &[u8], parameter: &[u8]) -> Result<bool, OperatorError> {
+                Ok(value == parameter)
+            }
+        }
+        let mut registry = OperatorRegistry::new();
+        registry.register("fruit", Equals).unwrap();
+        let rules = crate::Engine.load_with_operators(
+            concat!(
+                "SecRuleEngine On\n",
+                "SecRule REQUEST_HEADERS:X \"@fruit ripe\" \"id:31,phase:1,deny,status:420,multiMatch,t:lowercase,chain\"\n",
+                "SecRule REQUEST_METHOD \"@streq POST\" \"msg:matched\"\n",
+            ),
+            &registry,
+        ).unwrap();
+        let matching_headers = [
+            crate::Header {
+                name: b"X",
+                value: b"green",
+            },
+            crate::Header {
+                name: b"X",
+                value: b"RIPE",
+            },
+        ];
+        let mut matching =
+            rules.transaction(crate::Request::new("POST").with_headers(&matching_headers));
+        assert_eq!(
+            matching.process_request_headers().unwrap(),
+            crate::Outcome::Deny {
+                status: 420,
+                rule_id: 31,
+            }
+        );
+
+        let nonmatching_headers = [crate::Header {
+            name: b"X",
+            value: b"green",
+        }];
+        let mut nonmatching =
+            rules.transaction(crate::Request::new("POST").with_headers(&nonmatching_headers));
+        assert_eq!(
+            nonmatching.process_request_headers().unwrap(),
+            crate::Outcome::Continue
+        );
+    }
 }
