@@ -35,6 +35,7 @@ pub use fields::{
 pub mod action_list;
 pub mod collections;
 mod compile;
+pub mod defaults;
 mod evaluate;
 pub mod lexer;
 pub mod operators;
@@ -44,6 +45,7 @@ pub mod source_map;
 pub mod state;
 pub mod statement;
 pub mod target_list;
+pub mod validation;
 
 peg::parser! {
     grammar sec_lang<'tok, 'src>() for [&'tok lexer::Lexeme<'src>] {
@@ -66,12 +68,21 @@ peg::parser! {
 pub struct LoadError {
     line: usize,
     message: String,
+    byte_range: Option<validation::ByteRangeError>,
 }
 impl LoadError {
     fn new(line: usize, message: impl Into<String>) -> Self {
         Self {
             line,
             message: message.into(),
+            byte_range: None,
+        }
+    }
+    fn with_byte_range(line: usize, error: validation::ByteRangeError) -> Self {
+        Self {
+            line,
+            message: format!("invalid byte range: {error}"),
+            byte_range: Some(error),
         }
     }
     /// One-based source line associated with the error.
@@ -84,7 +95,13 @@ impl fmt::Display for LoadError {
         write!(f, "line {}: {}", self.line, self.message)
     }
 }
-impl Error for LoadError {}
+impl Error for LoadError {
+    fn source(&self) -> Option<&(dyn Error + 'static)> {
+        self.byte_range
+            .as_ref()
+            .map(|e| e as &(dyn Error + 'static))
+    }
+}
 
 /// A transaction execution failure, preserving its typed underlying cause.
 #[derive(Debug)]
@@ -176,6 +193,9 @@ enum MethodOperator {
     String(StringOperator),
     Numeric(NumericOperator),
     Phrase(phrase::PhraseMatcher),
+    ValidateByteRange(crate::validation::ByteRange),
+    ValidateUrlEncoding,
+    ValidateUtf8Encoding,
     Regex { regex: regex::Regex, negated: bool },
 }
 
@@ -354,6 +374,15 @@ impl Engine {
             if let Ok(action) = statement::parse_action(text) {
                 statements.push(compile::Statement::Action {
                     actions: action.actions.trim_matches('"').to_owned(),
+                    line,
+                });
+                continue;
+            }
+            if let Ok(directive) = statement::parse_directive(text)
+                && directive.name == "SecDefaultAction"
+            {
+                statements.push(compile::Statement::DefaultAction {
+                    body: directive.body.to_owned(),
                     line,
                 });
                 continue;
