@@ -134,6 +134,20 @@ struct Rule {
     logdata: Option<String>,
     tags: Vec<String>,
     version: Option<String>,
+    severity: Option<Severity>,
+}
+/// Rule severity, either a supported textual name or its numeric CRS level.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Severity {
+    Emergency,
+    Alert,
+    Critical,
+    Error,
+    Warning,
+    Notice,
+    Info,
+    Debug,
+    Numeric(u8),
 }
 /// Immutable, shareable compiled ruleset.
 #[derive(Debug, Clone)]
@@ -285,6 +299,8 @@ pub struct RuleMessage {
     pub tags: Vec<String>,
     /// Optional `ver` action value.
     pub version: Option<String>,
+    /// Optional rule severity (textual name or numeric level).
+    pub severity: Option<Severity>,
 }
 impl<'s, 'r> Transaction<'s, 'r> {
     /// Return the ordered rule-message records produced by this transaction.

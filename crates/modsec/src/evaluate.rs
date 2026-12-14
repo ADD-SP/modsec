@@ -51,6 +51,7 @@ pub(super) fn request_headers(
                 logdata: rule.logdata.clone(),
                 tags: rule.tags.clone(),
                 version: rule.version.clone(),
+                severity: rule.severity.clone(),
             });
         }
         for action in &rule.actions {
@@ -93,6 +94,7 @@ mod tests {
                 logdata: None,
                 tags: Vec::new(),
                 version: None,
+                severity: None,
             },
             Rule {
                 condition: RuleCondition::MethodOperator {
@@ -108,6 +110,7 @@ mod tests {
                 logdata: None,
                 tags: Vec::new(),
                 version: None,
+                severity: None,
             },
             Rule {
                 condition: RuleCondition::MethodOperator {
@@ -123,6 +126,7 @@ mod tests {
                 logdata: None,
                 tags: Vec::new(),
                 version: None,
+                severity: None,
             },
         ];
         assert_eq!(
@@ -164,6 +168,7 @@ mod tests {
             logdata: None,
             tags: Vec::new(),
             version: None,
+            severity: None,
         };
         let rules = [
             make(
@@ -203,6 +208,7 @@ mod tests {
                         logdata: None,
                         tags: Vec::new(),
                         version: None,
+                        severity: None,
                     },
                     crate::RuleMessage {
                         rule_id: 2,
@@ -210,6 +216,7 @@ mod tests {
                         logdata: None,
                         tags: Vec::new(),
                         version: None,
+                        severity: None,
                     },
                 ]
             ))

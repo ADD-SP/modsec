@@ -131,3 +131,21 @@ fn malformed_tag_and_ver_actions_are_rejected() {
         assert!(Engine.load(&source).is_err(), "accepted {malformed}");
     }
 }
+
+#[test]
+fn severity_textual_and_numeric_operands_are_retained_and_validated() {
+    use modsec::Severity;
+    let rules = Engine.load(concat!("SecRuleEngine On\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:71,phase:1,pass,tag:x,ver:v,severity:CRITICAL\"\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:72,phase:1,pass,severity:4\"\n" )).unwrap();
+    let mut tx = rules.transaction(Request::new("POST"));
+    tx.process_request_headers().unwrap();
+    assert_eq!(tx.messages()[0].severity, Some(Severity::Critical));
+    assert_eq!(tx.messages()[1].severity, Some(Severity::Numeric(4)));
+    for bad in ["", "bogus", "256", "-1"] {
+        let src = format!(
+            "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq POST\" \"id:1,phase:1,pass,severity:{bad}\""
+        );
+        assert!(Engine.load(&src).is_err(), "accepted {bad:?}");
+    }
+}

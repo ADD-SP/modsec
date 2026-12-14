@@ -58,6 +58,7 @@ pub(super) fn compile(
                         || action.starts_with("t:")
                         || action.starts_with("tag:")
                         || action.starts_with("ver:")
+                        || action.starts_with("severity:")
                     {
                     } else if action.starts_with("setvar:") {
                         let normalized = action
@@ -89,6 +90,7 @@ pub(super) fn compile(
                     logdata: None,
                     tags: Vec::new(),
                     version: None,
+                    severity: None,
                 });
             }
             Statement::Engine { value, line: _ } if value == "On" => enabled = true,
@@ -126,7 +128,7 @@ pub(super) fn compile(
                 let (mut id, mut status, mut phase, mut deny, mut pass) =
                     (None, None, None, false, false);
                 let (mut log, mut message, mut logdata) = (true, None, None);
-                let (mut tags, mut version) = (Vec::new(), None);
+                let (mut tags, mut version, mut severity) = (Vec::new(), None, None);
                 let mut compiled_actions = Vec::new();
                 for entry in parsed {
                     let action = entry.name;
@@ -171,6 +173,24 @@ pub(super) fn compile(
                             LoadError::new(line, "ver requires a non-empty value")
                         })?;
                         version = Some(ver.to_owned());
+                    } else if action == "severity" {
+                        let v = value
+                            .filter(|v| !v.is_empty())
+                            .ok_or_else(|| LoadError::new(line, "severity requires a value"))?;
+                        severity = Some(match v.to_ascii_lowercase().as_str() {
+                            "emergency" => crate::Severity::Emergency,
+                            "alert" => crate::Severity::Alert,
+                            "critical" => crate::Severity::Critical,
+                            "error" => crate::Severity::Error,
+                            "warning" => crate::Severity::Warning,
+                            "notice" => crate::Severity::Notice,
+                            "info" => crate::Severity::Info,
+                            "debug" => crate::Severity::Debug,
+                            _ => crate::Severity::Numeric(
+                                v.parse::<u8>()
+                                    .map_err(|_| LoadError::new(line, "invalid severity"))?,
+                            ),
+                        });
                     } else if action == "t" {
                     } else if action == "setvar" {
                         let normalized =
@@ -246,6 +266,7 @@ pub(super) fn compile(
                     logdata,
                     tags,
                     version,
+                    severity,
                 });
             }
         }
