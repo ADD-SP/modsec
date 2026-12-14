@@ -143,6 +143,7 @@ fn ctl_audit_engine(control: &str) -> Option<RuleAction> {
 pub(super) fn compile(
     statements: impl IntoIterator<Item = Statement>,
     operators: &crate::OperatorRegistry,
+    variables: &crate::VariableRegistry,
     pcre_match_limit: u32,
 ) -> Result<(RuleEngineMode, Vec<Rule>, Vec<String>), LoadError> {
     // Target updates are configuration directives over rules, not executable
@@ -1293,11 +1294,14 @@ pub(super) fn compile(
                                         | "FILES"
                                         | "XML"
                                 ));
-                        if !supported {
+                        if !supported && variables.get(&family).is_none() {
                             return Err(LoadError::new(line, "unsupported variable"));
                         }
                     }
                     RuleCondition::RequestVariables {
+                        custom_variables: targets.iter().map(|target| {
+                            variables.get(&target.variable.to_ascii_uppercase())
+                        }).collect(),
                         selectors: targets
                             .iter()
                             .map(|t| {

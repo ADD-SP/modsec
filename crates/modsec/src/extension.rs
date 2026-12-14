@@ -32,7 +32,7 @@ impl VariableRegistry {
         name: impl Into<String>,
         variable: Arc<dyn Variable>,
     ) -> Result<(), VariableRegistrationError> {
-        let name = name.into();
+        let name = name.into().to_ascii_uppercase();
         if name.is_empty() || !name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_') {
             return Err(VariableRegistrationError::InvalidName(name));
         }
@@ -327,6 +327,26 @@ mod tests {
 #[cfg(test)]
 mod compiler_lookup_tests {
     use super::*;
+    #[test]
+    fn configured_variable_is_resolved_during_rule_execution() {
+        #[derive(Debug)]
+        struct Fruit;
+        impl Variable for Fruit {
+            fn resolve(&self, selector: &[u8]) -> Option<Vec<Vec<u8>>> {
+                (selector == b"FRUIT").then(|| vec![b"pear".to_vec()])
+            }
+        }
+        let mut variables = VariableRegistry::new();
+        variables.register("fruit", Fruit).unwrap();
+        let rules = crate::Engine.load_with_variables(
+            "SecRuleEngine On\nSecRule FRUIT \"@streq pear\" \"id:901,phase:1,deny,status:403\"",
+            &variables,
+        ).unwrap();
+        let mut yes = rules.transaction(crate::Request::new("GET"));
+        assert_eq!(yes.process_request_headers().unwrap(), crate::Outcome::Deny { status: 403, rule_id: 901 });
+        let rules = crate::Engine.load("SecRuleEngine On\nSecRule FRUIT \"@streq pear\" \"id:902,phase:1,pass\"").unwrap_err();
+        assert!(rules.to_string().contains("unsupported variable"));
+    }
     #[test]
     fn configured_loader_executes_registered_operator_and_unregistered_loader_rejects_it() {
         #[derive(Debug)]

@@ -93,6 +93,7 @@ pub(super) fn request_headers(
                 RuleCondition::Marker { .. } => (false, None),
                 RuleCondition::RequestVariables {
                     selectors,
+                    custom_variables,
                     compiled_targets,
                     operator,
                     parameter,
@@ -249,7 +250,12 @@ pub(super) fn request_headers(
                         if selector.is_empty() {
                             continue;
                         }
-                        let candidate_values = if selector
+                        let candidate_values = if let Some(Some(variable)) = custom_variables.get(selector_index) {
+                            variable.resolve(selector.as_bytes()).map(|values| values.into_iter().map(|bytes| crate::variables::Value {
+                                key: None,
+                                bytes: std::borrow::Cow::Owned(bytes),
+                            }).collect())
+                        } else if selector
                             .split(':')
                             .next()
                             .is_some_and(|family| family.eq_ignore_ascii_case("XML"))
@@ -917,6 +923,7 @@ mod tests {
         let rules = [
             Rule {
                 condition: RuleCondition::RequestVariables {
+                    custom_variables: vec![None],
                     selectors: vec!["REQUEST_METHOD".into()],
                     compiled_targets: None,
                     operator: MethodOperator::String(crate::operators::StringOperator::Streq),
@@ -940,6 +947,7 @@ mod tests {
             },
             Rule {
                 condition: RuleCondition::RequestVariables {
+                    custom_variables: vec![None],
                     selectors: vec!["REQUEST_METHOD".into()],
                     compiled_targets: None,
                     operator: MethodOperator::String(crate::operators::StringOperator::Streq),
@@ -963,6 +971,7 @@ mod tests {
             },
             Rule {
                 condition: RuleCondition::RequestVariables {
+                    custom_variables: vec![None],
                     selectors: vec!["REQUEST_METHOD".into()],
                     compiled_targets: None,
                     operator: MethodOperator::String(crate::operators::StringOperator::Streq),
@@ -1069,6 +1078,7 @@ mod tests {
     fn matching_rules_run_setvar_in_action_and_source_order_and_propagate_errors() {
         let make = |id, actions| Rule {
             condition: RuleCondition::RequestVariables {
+                custom_variables: vec![None],
                 selectors: vec!["REQUEST_METHOD".into()],
                 compiled_targets: None,
                 operator: MethodOperator::String(crate::operators::StringOperator::Streq),

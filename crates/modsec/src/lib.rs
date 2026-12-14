@@ -302,6 +302,7 @@ enum RuleCondition {
     /// Apply an operator to every value resolved from request selectors.
     RequestVariables {
         selectors: Vec<String>,
+        custom_variables: Vec<Option<std::sync::Arc<dyn Variable>>>,
         compiled_targets: Option<target_list::Compiled>,
         operator: MethodOperator,
         parameter: String,
@@ -613,7 +614,12 @@ pub struct Engine;
 impl Engine {
     /// Load supported directives; any unknown directive or option is an error.
     pub fn load(&self, source: &str) -> Result<RuleSet, LoadError> {
-        self.load_impl(source, None, &OperatorRegistry::new())
+        self.load_impl(source, None, &OperatorRegistry::new(), &VariableRegistry::new())
+    }
+
+    /// Load rules with configured custom variables, resolved synchronously at evaluation time.
+    pub fn load_with_variables(&self, source: &str, variables: &VariableRegistry) -> Result<RuleSet, LoadError> {
+        self.load_impl(source, None, &OperatorRegistry::new(), variables)
     }
 
     /// Load using an explicitly configured operator registry. Registered operators
@@ -623,7 +629,7 @@ impl Engine {
         source: &str,
         operators: &OperatorRegistry,
     ) -> Result<RuleSet, LoadError> {
-        self.load_impl(source, None, operators)
+        self.load_impl(source, None, operators, &VariableRegistry::new())
     }
 
     fn load_impl(
@@ -631,6 +637,7 @@ impl Engine {
         source: &str,
         origins: Option<&[sources::SourceLine]>,
         operators: &OperatorRegistry,
+        variables: &VariableRegistry,
     ) -> Result<RuleSet, LoadError> {
         // Continuations are joined before parsing so every directive follows the
         // same generated SecLang statement grammar, regardless of physical layout.
@@ -1028,7 +1035,7 @@ impl Engine {
         }
 
         let (mode, rules, component_signatures) =
-            compile::compile(statements, operators, pcre_match_limit)?;
+            compile::compile(statements, operators, variables, pcre_match_limit)?;
         let body_mode = match mode {
             RuleEngineMode::On => request_body::EngineMode::On,
             RuleEngineMode::Off => request_body::EngineMode::Off,
@@ -1078,7 +1085,7 @@ impl Engine {
             .map(|line| line.text.as_str())
             .collect::<Vec<_>>()
             .join("\n");
-        self.load_impl(&source, Some(&lines), &OperatorRegistry::new())
+        self.load_impl(&source, Some(&lines), &OperatorRegistry::new(), &VariableRegistry::new())
             .map_err(|error| {
                 let source_line = lines.get(error.line.saturating_sub(1));
                 match source_line {
