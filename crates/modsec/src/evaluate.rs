@@ -73,6 +73,27 @@ pub(super) fn request_headers(
                 };
                 crate::operators::negate(matched, *negated)
             }
+            RuleCondition::TxRegex {
+                regex,
+                operator,
+                parameter,
+                negated,
+            } => {
+                let rhs = state.expand_bytes(parameter.as_bytes())?;
+                let mut matched = false;
+                for (name, value) in state.entries() {
+                    if regex.is_match(name.as_bytes())? {
+                        let current = match operator {
+                            MethodOperator::String(op) => op.evaluate(value, &rhs),
+                            MethodOperator::Numeric(op) => op.evaluate(value, &rhs),
+                            MethodOperator::Phrase(matcher) => matcher.is_match(value),
+                            MethodOperator::Regex { regex, .. } => regex.is_match(value)?,
+                        };
+                        matched |= current;
+                    }
+                }
+                crate::operators::negate(matched, *negated)
+            }
             RuleCondition::TxCount {
                 name,
                 operator,
@@ -92,6 +113,10 @@ pub(super) fn request_headers(
                 rule_id: rule.id,
                 message: rule.message.clone(),
                 logdata: rule.logdata.clone(),
+                tags: rule.tags.clone(),
+                version: rule.version.clone(),
+                severity: rule.severity.clone(),
+                audit_logging: rule.audit_logging,
             });
         }
         for action in &rule.actions {
@@ -135,6 +160,10 @@ mod tests {
                 log: true,
                 message: None,
                 logdata: None,
+                tags: Vec::new(),
+                version: None,
+                severity: None,
+                audit_logging: None,
             },
             Rule {
                 condition: RuleCondition::MethodOperator {
@@ -148,6 +177,10 @@ mod tests {
                 log: true,
                 message: None,
                 logdata: None,
+                tags: Vec::new(),
+                version: None,
+                severity: None,
+                audit_logging: None,
             },
             Rule {
                 condition: RuleCondition::MethodOperator {
@@ -161,6 +194,10 @@ mod tests {
                 log: true,
                 message: None,
                 logdata: None,
+                tags: Vec::new(),
+                version: None,
+                severity: None,
+                audit_logging: None,
             },
         ];
         assert_eq!(
@@ -200,6 +237,10 @@ mod tests {
             log: true,
             message: None,
             logdata: None,
+            tags: Vec::new(),
+            version: None,
+            severity: None,
+            audit_logging: None,
         };
         let rules = [
             make(
@@ -236,12 +277,20 @@ mod tests {
                     crate::RuleMessage {
                         rule_id: 1,
                         message: None,
-                        logdata: None
+                        logdata: None,
+                        tags: Vec::new(),
+                        version: None,
+                        severity: None,
+                        audit_logging: None,
                     },
                     crate::RuleMessage {
                         rule_id: 2,
                         message: None,
-                        logdata: None
+                        logdata: None,
+                        tags: Vec::new(),
+                        version: None,
+                        severity: None,
+                        audit_logging: None,
                     },
                 ]
             )

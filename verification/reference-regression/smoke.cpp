@@ -7,6 +7,48 @@
 #include <vector>
 #include <cstdlib>
 #include <sstream>
+#include <unistd.h>
+#include <modsecurity/rule_message.h>
+#include <modsecurity/debug_log.h>
+#include <unistd.h>
+#include <cerrno>
+
+static void log_message(void *data, const void *message) {
+    if (!message) return;
+    const std::string text(static_cast<const char *>(message));
+    auto *stream = static_cast<std::string *>(data);
+    if (stream) { *stream += text; *stream += '\n'; }
+}
+
+static void rule_message(void *, const void *message) {
+    if (!message) return;
+    const auto *rule = static_cast<const modsecurity::RuleMessage *>(message);
+    const std::string text = modsecurity::RuleMessage::log(*rule);
+    static const char hex[] = "0123456789abcdef";
+    std::string encoded;
+    encoded.reserve(text.size() * 2);
+    for (unsigned char byte : text) {
+        encoded.push_back(hex[byte >> 4]);
+        encoded.push_back(hex[byte & 15]);
+    }
+    std::cout << "log\t" << rule->m_rule.m_ruleId << '\t' << rule->getPhase()
+              << '\t' << (rule->m_isDisruptive ? 1 : 0) << '\t' << encoded << '\n';
+}
+
+// Keep debug output distinct from the connector/server log. v3.0.17 exposes
+// this synchronous callback through the public DebugLog interface.
+class CapturedDebugLog final : public modsecurity::debug_log::DebugLog {
+ public:
+    CapturedDebugLog() { setDebugLogLevel(9); }
+    void write(int level, const std::string& message) override {
+        output += "[" + std::to_string(level) + "] " + message + "\n";
+    }
+    void write(int level, const std::string& id, const std::string& uri,
+               const std::string& message) override {
+        output += "[" + id + "] [" + uri + "] [" + std::to_string(level) + "] " + message + "\n";
+    }
+    std::string output;
+};
 
 static std::string hex_decode(const std::string& s) {
     if (s.size() % 2) throw std::runtime_error("odd hex field");
@@ -20,7 +62,7 @@ static std::string hex_decode(const std::string& s) {
 }
 static std::string field() { std::string s; if(!std::getline(std::cin,s)) throw std::runtime_error("truncated frame"); return hex_decode(s); }
 int main() try {
-    // Frame: rule count, rules, method, URI, protocol, header count, header name/value pairs.
+    // Frame: rule count, rules, method, URI, HTTP version (for example 1.1), header count, header name/value pairs.
     std::string count; if(!std::getline(std::cin,count)) throw std::runtime_error("missing rule count"); size_t nr=std::stoul(count); std::string rules_text;
     for(size_t i=0;i<nr;i++) rules_text += field()+"\n";
     std::string method=field(), uri=field(), protocol=field(); if(!std::getline(std::cin,count)) throw std::runtime_error("missing header count"); size_t nh=std::stoul(count);
@@ -33,12 +75,34 @@ int main() try {
     for(size_t i=0;i<nrh;i++) { auto name=field(); auto value=field(); response_headers.emplace_back(std::move(name),std::move(value)); }
     if(!std::getline(std::cin,count)) throw std::runtime_error("missing response body chunk count"); size_t nrb=std::stoul(count);
     std::vector<std::string> response_body; for(size_t i=0;i<nrb;i++) response_body.push_back(field());
-    const char *path="/tmp/modsec-reference-rules.conf";
-    { std::ofstream f(path,std::ios::binary); f.write(rules_text.data(),rules_text.size()); if(!f) throw std::runtime_error("rules write failed"); }
+    // Includes are resolved relative to the loaded configuration file, not
+    // the process working directory. Keep this transient adapter file beside
+    // the source fixture so original relative Include paths retain meaning.
+    std::string path_template=".modsec-reference-rules-XXXXXX";
+    std::vector<char> path_buffer(path_template.begin(),path_template.end());
+    path_buffer.push_back('\0');
+    int path_fd=mkstemp(path_buffer.data());
+    if(path_fd<0) throw std::runtime_error("rules temporary file creation failed");
+    const std::string path(path_buffer.data());
+    if(close(path_fd)<0) { std::remove(path.c_str()); throw std::runtime_error("rules temporary file close failed"); }
+    { std::ofstream f(path,std::ios::binary|std::ios::trunc); f.write(rules_text.data(),rules_text.size()); f.close(); if(!f) { std::remove(path.c_str()); throw std::runtime_error("rules write failed"); } }
     modsecurity::ModSecurity engine; engine.setConnectorInformation("modsec-reference-regression/0.2");
-    modsecurity::RulesSet rules; if(rules.loadFromUri(path)<0) throw std::runtime_error("reference rejected fixture rules");
-    modsecurity::Transaction tx(&engine,&rules,nullptr);
-    if(tx.processConnection("127.0.0.1",12345,"127.0.0.1",80)<0 || tx.processURI(uri.c_str(),protocol.c_str(),method.c_str())<0) throw std::runtime_error("request setup failed");
+    std::string transaction_log;
+    const char *mode = std::getenv("MODSEC_REFERENCE_LOG_MODE");
+    if (mode && std::string(mode) == "rule_message")
+        engine.setServerLogCb(rule_message, modsecurity::RuleMessageLogProperty);
+    else
+        engine.setServerLogCb(log_message);
+    auto *debug_log = new CapturedDebugLog();
+    modsecurity::RulesSet rules(debug_log); int load_result=rules.loadFromUri(path.c_str());
+    std::remove(path.c_str());
+    if(load_result<0) {
+        // RulesSet exposes the parser's actual diagnostic through its public API.
+        // Keep it separate from transaction observations and preserve it verbatim.
+        throw std::runtime_error("reference rejected fixture rules; parser_error=" + rules.getParserError());
+    }
+    modsecurity::Transaction tx(&engine,&rules,nullptr, &transaction_log);
+    if(tx.processConnection("127.0.0.1",12345,"127.0.0.1",80)<0 || tx.processURI(uri.c_str(),method.c_str(),protocol.c_str())<0) throw std::runtime_error("request setup failed");
     for(const auto& h:headers) if(tx.addRequestHeader(h.first,h.second)<0) throw std::runtime_error("request header rejected");
     auto observe=[&](const char *stage, int rc) {
         modsecurity::ModSecurityIntervention in{}; bool has=tx.intervention(&in);
@@ -52,5 +116,12 @@ int main() try {
     int rh=tx.processResponseHeaders(response_status,"HTTP/1.1"); observe("response_headers",rh);
     for(const auto& chunk:response_body) if(tx.appendResponseBody(reinterpret_cast<const unsigned char*>(chunk.data()),chunk.size())<0) throw std::runtime_error("response body append failed");
     int rb=tx.processResponseBody(); observe("response_body",rb);
-    tx.processLogging(); return 0;
+    tx.processLogging();
+    static const char hex[] = "0123456789abcdef";
+    std::string encoded; for (unsigned char byte : transaction_log) { encoded.push_back(hex[byte >> 4]); encoded.push_back(hex[byte & 15]); }
+    std::cout << "server_log\t" << encoded << '\n';
+    encoded.clear();
+    for (unsigned char byte : debug_log->output) { encoded.push_back(hex[byte >> 4]); encoded.push_back(hex[byte & 15]); }
+    std::cout << "debug_log\t" << encoded << '\n';
+    return 0;
 } catch(const std::exception& e) { std::cerr << e.what() << "\n"; return 2; }
