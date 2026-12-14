@@ -224,6 +224,18 @@ impl RequestVariables {
                     .sum(),
             )]),
             b"REQUEST_BODY" => request.request_body().and_then(one),
+            // v3 exposes a scalar byte count, including zero when no body was
+            // supplied, independently of processor parsing.
+            b"REQUEST_BODY_LENGTH" => Some(vec![Value {
+                key: None,
+                bytes: Cow::Owned(
+                    request
+                        .request_body()
+                        .map_or(0, |body| body.len())
+                        .to_string()
+                        .into_bytes(),
+                ),
+            }]),
             b"RESPONSE_BODY" => request.response_body().and_then(one),
             b"RESPONSE_HEADERS" => request.response_headers().map(headers),
             b"RESPONSE_HEADERS_NAMES" => request.response_headers().map(|hs| {

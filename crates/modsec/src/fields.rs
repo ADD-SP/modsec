@@ -13,6 +13,7 @@ pub struct Request<'a> {
     request_line: Option<&'a [u8]>,
     headers: &'a [Header<'a>],
     arguments: &'a [Argument<'a>],
+    legacy_arguments_supplied: bool,
     query_arguments: Option<&'a [Argument<'a>]>,
     form_arguments: Option<&'a [Argument<'a>]>,
     request_body: Option<&'a [u8]>,
@@ -36,6 +37,7 @@ impl<'a> Request<'a> {
             request_line: None,
             headers: &[],
             arguments: &[],
+            legacy_arguments_supplied: false,
             query_arguments: None,
             form_arguments: None,
             request_body: None,
@@ -78,6 +80,7 @@ impl<'a> Request<'a> {
     /// Attach ordered parsed arguments, preserving duplicates and raw bytes.
     pub fn with_arguments(mut self, arguments: &'a [Argument<'a>]) -> Self {
         self.arguments = arguments;
+        self.legacy_arguments_supplied = true;
         self.query_arguments = None;
         self.form_arguments = None;
         self
@@ -92,6 +95,7 @@ impl<'a> Request<'a> {
     ) -> Self {
         self.query_arguments = query;
         self.form_arguments = form;
+        self.legacy_arguments_supplied = false;
         self.arguments = match (query, form) {
             // A single borrowed slice cannot represent two independent sources. Do not
             // silently expose only one source through the legacy flat accessor.
@@ -232,6 +236,10 @@ impl<'a> Request<'a> {
         self.arguments
     }
 
+    pub(crate) fn has_legacy_arguments(&self) -> bool {
+        self.legacy_arguments_supplied
+    }
+
     /// Request body bytes, or `None` when not supplied.
     pub fn request_body(&self) -> Option<&'a [u8]> {
         self.request_body
@@ -355,6 +363,25 @@ pub fn parse_form(body: &[u8], limits: FormLimits) -> Result<Vec<OwnedArgument<'
         });
     }
     Ok(fields)
+}
+
+/// Parse the query component of an origin-form request target as URL-encoded bytes.
+/// A target without `?` has no query source; a trailing `?` is a present empty source.
+pub fn parse_query(
+    uri: &[u8],
+    limits: FormLimits,
+) -> Result<Option<Vec<OwnedArgument<'_>>>, FormError> {
+    let Some(question) = uri.iter().position(|byte| *byte == b'?') else {
+        return Ok(None);
+    };
+    let query = &uri[question + 1..];
+    // Fragments are not part of an HTTP request target, but treating a supplied
+    // fragment marker as the end of the query avoids exposing it as a parameter.
+    let query = &query[..query
+        .iter()
+        .position(|byte| *byte == b'#')
+        .unwrap_or(query.len())];
+    parse_form(query, limits).map(Some)
 }
 
 /// An argument component that borrows unchanged bytes and owns decoded bytes when needed.
