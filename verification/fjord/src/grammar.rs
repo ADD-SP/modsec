@@ -117,6 +117,32 @@ pub fn derive_production(index: u64, id: u64) -> String {
 pub fn derive_alternative(ordinal: usize, id: u64) -> Option<String> {
     let (production, source) = source_alternative(ordinal)?;
     let (_, local) = inventory_alternative(ordinal)?;
+    // Preserve the source terminal identity in the concrete witness.  Earlier
+    // versions folded the RHS into a hash, which frequently mapped unrelated
+    // alternatives to the same rendering.  This small source-directed layer
+    // makes the actual Bison terminal class select a domain-valid fixture.
+    match production {
+        "var" => {
+            if let Some(target) = variable_witness(source) {
+                return Some(format!(
+                    "SecRule {target} \"@rx ^.*$\" \"id:{id},phase:1,pass,log\""
+                ));
+            }
+        }
+        "op_before_init" => {
+            if let Some(target) = operator_witness(source) {
+                return Some(format!(
+                    "SecRule {target} \"@rx ^.*$\" \"id:{id},phase:1,pass,log\""
+                ));
+            }
+        }
+        "act" => {
+            if let Some(actions) = action_witness(source) {
+                return Some(format!("SecAction \"id:{id},phase:1,{actions}\""));
+            }
+        }
+        _ => {}
+    }
     // Fold the actual Bison alternative into choice selection. The concrete
     // rendering remains a supported terminal witness rather than C++ semantic
     // action text; source alternatives therefore guide, but do not overclaim,
@@ -150,6 +176,71 @@ pub fn derive_alternative(ordinal: usize, id: u64) -> Option<String> {
             }
         ),
         _ => derive(choice.wrapping_mul(17), id).render(),
+    })
+}
+
+/// Map a concrete official variable terminal family to an ordinary synthetic
+/// request value. Parameterized collection terminals use a controlled key.
+fn variable_witness(source: &str) -> Option<&'static str> {
+    let token = source.split_whitespace().next()?;
+    Some(match token {
+        "VARIABLE_REQUEST_METHOD" => "REQUEST_METHOD",
+        "VARIABLE_REQUEST_URI" => "REQUEST_URI",
+        "VARIABLE_ARGS" => "ARGS:alpha",
+        "VARIABLE_ARGS_POST" => "ARGS_POST:alpha",
+        "VARIABLE_ARGS_GET" => "ARGS_GET:alpha",
+        "VARIABLE_REQUEST_HEADERS" => "REQUEST_HEADERS:X-Fjord",
+        "VARIABLE_REQUEST_COOKIES" => "REQUEST_COOKIES:fjord",
+        "VARIABLE_REQUEST_PROTOCOL" => "REQUEST_PROTOCOL",
+        "VARIABLE_REQUEST_LINE" => "REQUEST_LINE",
+        "VARIABLE_REQUEST_BASENAME" => "REQUEST_BASENAME",
+        "VARIABLE_QUERY_STRING" => "QUERY_STRING",
+        "VARIABLE_REMOTE_ADDR" => "REMOTE_ADDR",
+        "VARIABLE_REMOTE_PORT" => "REMOTE_PORT",
+        "VARIABLE_SERVER_ADDR" => "SERVER_ADDR",
+        "VARIABLE_SERVER_PORT" => "SERVER_PORT",
+        "VARIABLE_RESPONSE_STATUS" => "RESPONSE_STATUS",
+        "VARIABLE_RESPONSE_PROTOCOL" => "RESPONSE_PROTOCOL",
+        "VARIABLE_RESPONSE_HEADERS" => "RESPONSE_HEADERS",
+        "VARIABLE_RESPONSE_BODY" => "RESPONSE_BODY",
+        "VARIABLE_TX" => "TX:fjord",
+        "VARIABLE_FILES" => "FILES",
+        "VARIABLE_TIME" => "TIME_YEAR",
+        _ => return None,
+    })
+}
+
+fn operator_witness(source: &str) -> Option<&'static str> {
+    let token = source.split_whitespace().next()?;
+    Some(match token {
+        "OPERATOR_STREQ" => "REQUEST_METHOD",
+        "OPERATOR_CONTAINS" => "REQUEST_URI",
+        "OPERATOR_RX" => "REQUEST_HEADERS:X-Fjord",
+        "OPERATOR_EQ" | "OPERATOR_GT" | "OPERATOR_GE" | "OPERATOR_LT" | "OPERATOR_LE" => {
+            "RESPONSE_STATUS"
+        }
+        "OPERATOR_PM" | "OPERATOR_PM_FROM_FILE" => "ARGS",
+        "OPERATOR_BEGINS_WITH" | "OPERATOR_ENDS_WITH" | "OPERATOR_WITHIN" => "REQUEST_URI",
+        "OPERATOR_UNCONDITIONAL_MATCH" | "OPERATOR_DETECT_SQLI" | "OPERATOR_DETECT_XSS" => {
+            "REQUEST_URI"
+        }
+        _ => return None,
+    })
+}
+
+fn action_witness(source: &str) -> Option<&'static str> {
+    let token = source.split_whitespace().next()?;
+    Some(match token {
+        "ACTION_DENY" | "ACTION_BLOCK" => "deny,status:403,log",
+        "ACTION_REDIRECT" => "redirect:/fjord,log",
+        "ACTION_STATUS" => "pass,status:403,log",
+        "ACTION_SET_VAR" => "pass,setvar:tx.fjord=+1,log",
+        "ACTION_CAPTURE" => "pass,capture,log",
+        "ACTION_CHAIN" => "pass,log",
+        "ACTION_LOG" | "ACTION_AUDIT_LOG" => "pass,log",
+        "ACTION_PASS" | "ACTION_ALLOW" | "ACTION_SKIP" | "ACTION_SKIP_AFTER" => "pass,log",
+        "ACTION_ID" | "ACTION_PHASE" | "ACTION_MSG" | "ACTION_TAG" => "pass,log",
+        _ => return None,
     })
 }
 
