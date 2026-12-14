@@ -804,6 +804,7 @@ pub(super) fn compile(
                         if matches!(
                             target.variable.to_ascii_uppercase().as_str(),
                             "REQUEST_HEADERS"
+                                | "RESPONSE_HEADERS"
                                 | "REQUEST_COOKIES"
                                 | "ARGS"
                                 | "ARGS_GET"
@@ -829,6 +830,8 @@ pub(super) fn compile(
                         let supported = matches!(
                             family.as_str(),
                             "REQUEST_METHOD"
+                                | "REQUEST_PROTOCOL"
+                                | "REQUEST_LINE"
                                 | "REQBODY_PROCESSOR"
                                 | "RESPONSE_STATUS"
                                 | "RESPONSE_BODY"
@@ -864,6 +867,7 @@ pub(super) fn compile(
                             && matches!(
                                 family.as_str(),
                                 "REQUEST_HEADERS"
+                                    | "RESPONSE_HEADERS"
                                     | "REQUEST_COOKIES"
                                     | "ARGS"
                                     | "ARGS_GET"
