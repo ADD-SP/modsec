@@ -218,6 +218,7 @@ enum MethodOperator {
     ValidateByteRange(crate::validation::ByteRange),
     ValidateUrlEncoding,
     ValidateUtf8Encoding,
+    IpMatch(crate::operators::IpMatch),
     Regex { regex: regex::Regex, negated: bool },
 }
 
