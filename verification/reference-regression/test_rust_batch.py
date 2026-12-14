@@ -44,8 +44,10 @@ class RustStreamingBridgeTests(unittest.TestCase):
         class Child:
             def __init__(self, output, code=0):
                 self.output, self.returncode = output, code
-            def communicate(self, timeout=None):
-                return self.output, "synthetic stderr"
+                import io
+                self.stdout, self.stderr = io.StringIO(output), io.StringIO("synthetic stderr")
+            def wait(self, timeout=None):
+                return self.returncode
         short = MODULE.finish_child(Child(""))
         self.assertEqual(short["kind"], "ok")  # caller accounts missing per-case replies
         extra = MODULE.finish_child(Child("stray-one\nstray-two\n"))
@@ -58,11 +60,13 @@ class RustStreamingBridgeTests(unittest.TestCase):
         class Child:
             returncode = None
             killed = False
-            def communicate(self, timeout=None):
+            import io
+            stdout, stderr = io.StringIO(""), io.StringIO("")
+            def wait(self, timeout=None):
                 if not self.killed:
                     raise MODULE.subprocess.TimeoutExpired("child", timeout)
                 self.returncode = -9
-                return "", "killed"
+                return -9
             def kill(self):
                 self.killed = True
         child = Child()

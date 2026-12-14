@@ -22,13 +22,20 @@ CHILD_TIMEOUT_SECONDS = 30
 def finish_child(child, timeout=CHILD_TIMEOUT_SECONDS):
     """Bound child shutdown and drain every remaining output byte/line."""
     try:
-        remainder, stderr = child.communicate(timeout=timeout)
+        child.wait(timeout=timeout)
     except subprocess.TimeoutExpired:
         child.kill()
-        remainder, stderr = child.communicate()
+        child.wait()
+        remainder = child.stdout.read()
+        stderr = child.stderr.read()
         return {"kind": "timeout", "stdout": remainder, "stderr": stderr}
     except (OSError, ValueError) as error:
         return {"kind": "wait_error", "detail": str(error)}
+    try:
+        remainder = child.stdout.read()
+        stderr = child.stderr.read()
+    except (OSError, ValueError) as error:
+        return {"kind": "drain_error", "detail": str(error)}
     extras = remainder.splitlines()
     if child.returncode:
         return {"kind": "abnormal_exit", "returncode": child.returncode, "stderr": stderr,
