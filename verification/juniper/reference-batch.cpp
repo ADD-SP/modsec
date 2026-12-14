@@ -32,11 +32,9 @@ int main(int argc,char **argv) {
     if(!root){std::cerr<<"invalid JSONL: "<<err<<"\n";return 2;}
     const auto rules_text=str(root,"rules");
     const auto id=str(root,"id");
-    const auto path="/tmp/juniper-batch-"+std::to_string(n)+".rules";
-    {std::ofstream f(path); f<<rules_text;}
     modsecurity::ModSecurity engine;
     engine.setServerLogCb(log_cb, modsecurity::RuleMessageLogProperty);
-    modsecurity::RulesSet rules; const int loaded=rules.loadFromUri(path.c_str());
+    modsecurity::RulesSet rules; const int loaded=rules.load(rules_text.c_str());
     std::cout<<id<<"\tload="<<(loaded>=0?"accepted":"rejected");
     if(loaded>=0) {
       auto txs=field(root,"transactions");
@@ -48,13 +46,15 @@ int main(int argc,char **argv) {
         tx.processURI(uri.c_str(),method.c_str(),"HTTP/1.1");
         auto headers=field(t,"request_headers");
         if(headers&&YAJL_IS_ARRAY(headers)) for(size_t h=0;h<YAJL_GET_ARRAY(headers)->len;++h){auto pair=YAJL_GET_ARRAY(headers)->values[h]; if(YAJL_IS_ARRAY(pair)&&YAJL_GET_ARRAY(pair)->len==2) tx.addRequestHeader(YAJL_GET_STRING(YAJL_GET_ARRAY(pair)->values[0]),YAJL_GET_STRING(YAJL_GET_ARRAY(pair)->values[1]));}
-        tx.processRequestHeaders();
+        auto observe=[&](const char *stage) { modsecurity::ModSecurityIntervention it{}; bool hit=tx.intervention(&it); if(hit) { std::cout<<"\t"<<stage<<"_intervention="<<it.status<<",rule="<<(it.log?it.log:"(no log)"); modsecurity::intervention::free(&it); } };
+        observe("connection");
+        tx.processRequestHeaders(); observe("request_headers");
         auto bodies=field(t,"request_body"); if(bodies&&YAJL_IS_ARRAY(bodies)) for(size_t b=0;b<YAJL_GET_ARRAY(bodies)->len;++b){auto s=YAJL_GET_STRING(YAJL_GET_ARRAY(bodies)->values[b]);tx.appendRequestBody(reinterpret_cast<const unsigned char*>(s),strlen(s));}
-        tx.processRequestBody();
+        tx.processRequestBody(); observe("request_body");
         auto status=field(t,"status"); int code=status&&YAJL_IS_NUMBER(status)?YAJL_GET_INTEGER(status):200;
         auto rh=field(t,"response_headers"); if(rh&&YAJL_IS_ARRAY(rh)) for(size_t h=0;h<YAJL_GET_ARRAY(rh)->len;++h){auto p=YAJL_GET_ARRAY(rh)->values[h];if(YAJL_IS_ARRAY(p)&&YAJL_GET_ARRAY(p)->len==2) tx.addResponseHeader(YAJL_GET_STRING(YAJL_GET_ARRAY(p)->values[0]),YAJL_GET_STRING(YAJL_GET_ARRAY(p)->values[1]));}
-        tx.processResponseHeaders(code,"HTTP/1.1");
-        tx.processResponseBody(); modsecurity::ModSecurityIntervention it{}; bool intervened=tx.intervention(&it); tx.processLogging();
+        tx.processResponseHeaders(code,"HTTP/1.1"); observe("response_headers");
+        tx.processResponseBody(); observe("response_body"); tx.processLogging(); modsecurity::ModSecurityIntervention it{}; bool intervened=tx.intervention(&it);
         std::cout<<"\ttx"<<ti<<"="<<(intervened?it.status:0)<<" matched=";
         for (size_t i=0; i<matched_rule_ids.size(); ++i) {
           if (i) std::cout << ',';
