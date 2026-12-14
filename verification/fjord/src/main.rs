@@ -147,7 +147,7 @@ fn recursive_parent(index: u64, id: u64) -> String {
     node.render()
 }
 fn mutate_parent(parent: &str, category: u64) -> String {
-    let changed = match category % 16 {
+    match category % 16 {
         0 => parent.replace("@streq GET", "@streq POST"),
         1 => parent.replace("phase:1", "phase:9"),
         2 => parent.replace("pass,log", "pass,not_an_action"),
@@ -157,21 +157,13 @@ fn mutate_parent(parent: &str, category: u64) -> String {
         6 => parent.replace('"', ""),
         7 => parent.replace(',', ""),
         8 => parent.replace("SecRule", "SecRule SecRule"),
-        9 => parent.replace("\n ", " "),
+        9 => parent.replace('\n', " "),
         10 => parent.replace("\"", "\"unterminated"),
         11 => parent.replace("SecRule", "SecAction"),
         12 => parent.replace("phase:1", "phase:"),
-        13 => parent.replace("@contains", "@containsWord"),
-        14 => parent.replace("setvar:tx.fjord=+1", "setvar:tx.fjord"),
+        13 => parent.replace("@contains fjord", "@containsWord fjord"),
+        14 => parent.replace("pass,log", "pass,not_an_action"),
         _ => parent.replace("\n", "\\\n"),
-    };
-    if changed == parent {
-        // This edit acts on the actual parent line boundary and introduces an
-        // incomplete directive; it is a deliberate syntax mutation, not an
-        // unrelated appended template.
-        format!("{parent}\n SecRule")
-    } else {
-        changed
     }
 }
 fn quoted(s: &str) -> String {
@@ -596,7 +588,7 @@ mod tests {
     #[test]
     fn mutation_categories_never_degenerate_to_the_original_parent() {
         for category in 0..16 {
-            let parent = grammar::derive_rule(category, 930001);
+            let parent = recursive_parent(category, 930001);
             let mutant = mutate_parent(&parent, category);
             assert_ne!(mutant, parent, "mutation category {category} was a no-op");
         }
