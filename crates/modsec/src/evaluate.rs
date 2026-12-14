@@ -46,6 +46,7 @@ pub(super) fn request_headers(
         }
         let mut captures = None;
         let mut capture_subject: Option<Vec<u8>> = None;
+        let mut tx_regex_matches = Vec::new();
         let (matches, matched) = match &rule.condition {
             RuleCondition::Always => (true, None),
             RuleCondition::Marker { .. } => (false, None),
@@ -175,7 +176,12 @@ pub(super) fn request_headers(
                 let rhs = state.expand_bytes(parameter.as_bytes())?;
                 let mut matched = false;
                 let mut has_candidate = false;
-                for (name, value) in state.entries() {
+                // Snapshot candidates so setvar mutations cannot alter which names this pass visits.
+                let candidates: Vec<_> = state
+                    .entries()
+                    .map(|(name, value)| (name.to_owned(), value.to_vec()))
+                    .collect();
+                for (name, value) in &candidates {
                     let selector = regex
                         .as_ref()
                         .map_err(|pattern| TransactionError::InvalidTxSelector(pattern.clone()))?;
@@ -197,6 +203,9 @@ pub(super) fn request_headers(
                             MethodOperator::Regex { regex, .. } => regex.is_match(value)?,
                         };
                         matched |= current;
+                        if current {
+                            tx_regex_matches.push((value.clone(), format!("TX:{name}").into_bytes()));
+                        }
                     }
                 }
                 let yes =
@@ -205,7 +214,7 @@ pub(super) fn request_headers(
                     } else {
                         crate::operators::negate(matched, *negated)
                     };
-                (yes, None)
+                (yes, tx_regex_matches.first().cloned())
             }
             RuleCondition::TxCount {
                 name,
@@ -291,6 +300,16 @@ pub(super) fn request_headers(
                 RuleAction::SkipAfter { marker } => skip_to_marker = Some(marker),
                 RuleAction::RemoveByTag { tag } => removed_rule_tags.push(tag.clone()),
                 RuleAction::SetVar { expression } => {
+                    if !tx_regex_matches.is_empty() {
+                        for (value, name) in &tx_regex_matches {
+                            state.apply_setvar_bytes_with_context(
+                                expression,
+                                Some((value.as_slice(), name.as_slice())),
+                                Some(request.method()),
+                            )?;
+                        }
+                        continue;
+                    }
                     if let Some(key) = ip_collection_key.as_deref() {
                         if let Some(rest) = expression
                             .get(..7)
