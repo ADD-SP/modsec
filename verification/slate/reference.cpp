@@ -85,21 +85,30 @@ static void process(yajl_val c) {
               (value?"true":"false")+(value?",\"value\":"+quote(*value):"")+"}]}");
           }
         };
+        std::vector<int> returns;
+        auto completed = [&](const char *phase, int result) {
+          returns.push_back(result); snapshot(phase);
+          ModSecurityIntervention pending{};
+          const bool interrupted=tx.intervention(&pending);
+          if (interrupted) modsecurity::intervention::free(&pending);
+          return interrupted;
+        };
         int conn=tx.processConnection(str(t,"client_ip","127.0.0.1").c_str(),number(t,"client_port",12345),str(t,"server_ip","127.0.0.1").c_str(),number(t,"server_port",80));
-        snapshot("Connection");
+        bool stopped=completed("Connection",conn);
         auto uriText=bytes(get(t,"uri"),"/"); auto method=bytes(get(t,"method"),"GET"); auto version=bytes(get(t,"version"),"1.1");
         if(uriText.find('\0')!=std::string::npos||method.find('\0')!=std::string::npos||version.find('\0')!=std::string::npos) throw std::runtime_error("NUL in URI/method/version unsupported by public API");
-        int uri=tx.processURI(uriText.c_str(),method.c_str(),version.c_str());
-        snapshot("Uri");
+        int uri=0,rh=0,rb=0,sh=0,sb=0,lg=0;
+        if(!stopped){uri=tx.processURI(uriText.c_str(),method.c_str(),version.c_str());stopped=completed("Uri",uri);}
         auto add_headers=[&](const char *key, bool request){auto headers=get(t,key); if(!headers)return; if(!YAJL_IS_ARRAY(headers)) throw std::runtime_error("headers must be arrays"); for(size_t h=0;h<headers->u.array.len;h++){auto pair=headers->u.array.values[h];if(!YAJL_IS_ARRAY(pair)||pair->u.array.len!=2) throw std::runtime_error("header must be [name,value]"); auto k=bytes(pair->u.array.values[0],""); auto v=bytes(pair->u.array.values[1],""); if(request)tx.addRequestHeader(k,v);else tx.addResponseHeader(k,v);}};
-        add_headers("request_headers",true);
-        int rh=tx.processRequestHeaders(); snapshot("RequestHeaders"); auto body=get(t,"request_body"); if(body){if(!YAJL_IS_ARRAY(body))throw std::runtime_error("request_body must be chunks array");for(size_t b=0;b<body->u.array.len;b++){auto chunk=body->u.array.values[b];auto s=bytes(chunk,"");tx.appendRequestBody((const unsigned char*)s.data(),s.size());}}
-        int rb=tx.processRequestBody();
-        snapshot("RequestBody");
-        auto protocol=bytes(get(t,"protocol"),"HTTP/1.1"); add_headers("response_headers",false);
-        int sh=tx.processResponseHeaders(number(t,"status",200),protocol); snapshot("ResponseHeaders"); auto response=get(t,"response_body"); if(response){if(!YAJL_IS_ARRAY(response))throw std::runtime_error("response_body must be chunks array");for(size_t b=0;b<response->u.array.len;b++){auto chunk=response->u.array.values[b];auto s=bytes(chunk,"");tx.appendResponseBody((const unsigned char*)s.data(),s.size());}}
-        int sb=tx.processResponseBody(); snapshot("ResponseBody"); int lg=tx.processLogging(); snapshot("Logging");
-        yajl_gen_string(txg,(const unsigned char*)"returns",7); yajl_gen_array_open(txg); for(int v:{conn,uri,rh,rb,sh,sb,lg}) yajl_gen_integer(txg,v); yajl_gen_array_close(txg);
+        auto body=get(t,"request_body");
+        if(!stopped){add_headers("request_headers",true);rh=tx.processRequestHeaders();stopped=completed("RequestHeaders",rh);}
+        if(!stopped){if(body){if(!YAJL_IS_ARRAY(body))throw std::runtime_error("request_body must be chunks array");for(size_t b=0;b<body->u.array.len;b++){auto chunk=body->u.array.values[b];auto s=bytes(chunk,"");tx.appendRequestBody((const unsigned char*)s.data(),s.size());}}rb=tx.processRequestBody();stopped=completed("RequestBody",rb);}
+        auto protocol=bytes(get(t,"protocol"),"HTTP/1.1");
+        if(!stopped){add_headers("response_headers",false);sh=tx.processResponseHeaders(number(t,"status",200),protocol);stopped=completed("ResponseHeaders",sh);}
+        auto response=get(t,"response_body");
+        if(!stopped){if(response){if(!YAJL_IS_ARRAY(response))throw std::runtime_error("response_body must be chunks array");for(size_t b=0;b<response->u.array.len;b++){auto chunk=response->u.array.values[b];auto s=bytes(chunk,"");tx.appendResponseBody((const unsigned char*)s.data(),s.size());}}sb=tx.processResponseBody();stopped=completed("ResponseBody",sb);}
+        if(!stopped){lg=tx.processLogging();completed("Logging",lg);}
+        yajl_gen_string(txg,(const unsigned char*)"returns",7); yajl_gen_array_open(txg); for(int v:returns) yajl_gen_integer(txg,v); yajl_gen_array_close(txg);
         // The public C++ API exposes the TX collection and its public
         // resolveFirst method. Probe names are metadata, never rule input.
         // Emit one snapshot at each completed phase boundary so ordered TX

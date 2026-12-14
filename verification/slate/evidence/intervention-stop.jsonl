@@ -1,0 +1,1 @@
+{"v": 1, "id": "early-intervention-stop", "rules": "SecRuleEngine On\nSecRule REQUEST_URI \"@streq /x\" \"id:1,phase:1,deny,status:403\"\nSecRule REQUEST_URI \"@streq /x\" \"id:2,phase:1,log,msg:later\"", "transactions": [{"uri": "/x"}]}

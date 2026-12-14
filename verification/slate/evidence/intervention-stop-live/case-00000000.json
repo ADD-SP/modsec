@@ -1,0 +1,192 @@
+{
+  "actual_normalized": {
+    "load": "accept",
+    "reason": "",
+    "transactions": [
+      {
+        "audit": null,
+        "audit_error": "render_audit returned no audit record",
+        "intervention": {
+          "status": 403,
+          "type": "deny"
+        },
+        "logs": [
+          {
+            "message": "",
+            "rule": "1"
+          }
+        ],
+        "phases": [
+          {
+            "phase": "Connection",
+            "probes": [],
+            "result": "ok"
+          },
+          {
+            "phase": "Uri",
+            "probes": [],
+            "result": "ok"
+          },
+          {
+            "phase": "RequestHeaders",
+            "probes": [],
+            "result": "ok"
+          }
+        ],
+        "status": 403,
+        "tx": []
+      }
+    ]
+  },
+  "actual_raw": {
+    "load": "accept",
+    "reason": "",
+    "transactions": [
+      {
+        "audit": null,
+        "audit_error": "render_audit returned no audit record",
+        "intervention": {
+          "status": 403,
+          "type": "deny"
+        },
+        "logs": [
+          {
+            "message": "",
+            "rule": "1"
+          }
+        ],
+        "phases": [
+          {
+            "phase": "Connection",
+            "probes": [],
+            "result": "ok"
+          },
+          {
+            "phase": "Uri",
+            "probes": [],
+            "result": "ok"
+          },
+          {
+            "phase": "RequestHeaders",
+            "probes": [],
+            "result": "ok"
+          }
+        ],
+        "status": 403,
+        "tx": []
+      }
+    ]
+  },
+  "case": {
+    "id": "early-intervention-stop",
+    "probes": [],
+    "rules": "SecRuleEngine On\nSecRule REQUEST_URI \"@streq /x\" \"id:1,phase:1,deny,status:403\"\nSecRule REQUEST_URI \"@streq /x\" \"id:2,phase:1,log,msg:later\"",
+    "transactions": [
+      {
+        "uri": "/x"
+      }
+    ],
+    "v": 1
+  },
+  "minimized_actual_raw": {
+    "load": "accept",
+    "reason": "",
+    "transactions": [
+      {
+        "audit": null,
+        "audit_error": "render_audit returned no audit record",
+        "intervention": {
+          "status": 403,
+          "type": "deny"
+        },
+        "logs": [
+          {
+            "message": "",
+            "rule": "1"
+          }
+        ],
+        "phases": [
+          {
+            "phase": "Connection",
+            "probes": [],
+            "result": "ok"
+          },
+          {
+            "phase": "Uri",
+            "probes": [],
+            "result": "ok"
+          },
+          {
+            "phase": "RequestHeaders",
+            "probes": [],
+            "result": "ok"
+          }
+        ],
+        "status": 403,
+        "tx": []
+      }
+    ]
+  },
+  "minimized_case": {
+    "id": "early-intervention-stop",
+    "probes": [],
+    "rules": "SecRuleEngine On\nSecRule REQUEST_URI \"@streq /x\" \"id:1,phase:1,deny,status:403\"\nSecRule REQUEST_URI \"@streq /x\" \"id:2,phase:1,log,msg:later\"",
+    "transactions": [
+      {
+        "uri": "/x"
+      }
+    ],
+    "v": 1
+  },
+  "minimized_reference_raw": {
+    "load": "accept",
+    "reason": "",
+    "transactions": [
+      {
+        "audit": "{\"transaction\":{\"client_ip\":\"127.0.0.1\",\"time_stamp\":\"Mon Dec 14 01:50:29 2026\",\"server_id\":\"c56e185408e0131ade30a9e648b4bc8c08cca119\",\"client_port\":12345,\"host_ip\":\"127.0.0.1\",\"host_port\":80,\"unique_id\":\"179721302946.811150\",\"is_interrupted\":true,\"request\":{\"method\":\"GET\",\"http_version\":\"1.1\",\"hostname\":\"127.0.0.1\",\"uri\":\"/x\"},\"response\":{\"http_code\":200}}}\n",
+        "logs": [],
+        "probes": [],
+        "returns": [
+          1,
+          1,
+          1
+        ]
+      }
+    ]
+  },
+  "minimized_rules_bytes": [],
+  "protocol": 1,
+  "reference_normalized": {
+    "load": "accept",
+    "reason": "",
+    "transactions": [
+      {
+        "audit": "{\"transaction\":{\"client_ip\":\"127.0.0.1\",\"client_port\":12345,\"host_ip\":\"127.0.0.1\",\"host_port\":80,\"is_interrupted\":true,\"request\":{\"hostname\":\"127.0.0.1\",\"http_version\":\"1.1\",\"method\":\"GET\",\"uri\":\"/x\"},\"response\":{\"http_code\":200},\"server_id\":\"c56e185408e0131ade30a9e648b4bc8c08cca119\",\"unique_id\":\"179721302960.58798\"}}",
+        "logs": [],
+        "probes": [],
+        "returns": [
+          1,
+          1,
+          1
+        ]
+      }
+    ]
+  },
+  "reference_raw": {
+    "load": "accept",
+    "reason": "",
+    "transactions": [
+      {
+        "audit": "{\"transaction\":{\"client_ip\":\"127.0.0.1\",\"time_stamp\":\"Mon Dec 14 01:50:29 2026\",\"server_id\":\"c56e185408e0131ade30a9e648b4bc8c08cca119\",\"client_port\":12345,\"host_ip\":\"127.0.0.1\",\"host_port\":80,\"unique_id\":\"179721302960.587958\",\"is_interrupted\":true,\"request\":{\"method\":\"GET\",\"http_version\":\"1.1\",\"hostname\":\"127.0.0.1\",\"uri\":\"/x\"},\"response\":{\"http_code\":200}}}\n",
+        "logs": [],
+        "probes": [],
+        "returns": [
+          1,
+          1,
+          1
+        ]
+      }
+    ]
+  },
+  "signature": "class=/transactions/0/intervention\u001f{\"kind\":\"deny\",\"status\":403}\u001fnull"
+}
