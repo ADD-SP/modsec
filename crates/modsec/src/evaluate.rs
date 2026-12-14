@@ -47,6 +47,9 @@ pub(super) fn request_headers(
         let mut captures = None;
         let mut capture_subject: Option<Vec<u8>> = None;
         let (matches, matched) = match &rule.condition {
+            // Grouped conditions are lowered by the compiler in the chain port;
+            // retain a safe explicit fallback for internally constructed IR.
+            RuleCondition::All(_) => (false, None),
             RuleCondition::Always => (true, None),
             RuleCondition::Marker { .. } => (false, None),
             RuleCondition::RequestVariables {
@@ -410,6 +413,7 @@ mod tests {
                     negated: false,
                 },
                 actions: vec![RuleAction::Pass, RuleAction::Deny { status: 401 }],
+                chain: false,
                 id: 1,
                 phase: 1,
                 log: true,
@@ -428,6 +432,7 @@ mod tests {
                     negated: false,
                 },
                 actions: vec![RuleAction::Deny { status: 402 }],
+                chain: false,
                 id: 2,
                 phase: 1,
                 log: true,
@@ -446,6 +451,7 @@ mod tests {
                     negated: false,
                 },
                 actions: vec![RuleAction::Deny { status: 403 }],
+                chain: false,
                 id: 3,
                 phase: 1,
                 log: true,
@@ -514,6 +520,7 @@ mod tests {
                 negated: false,
             },
             actions,
+            chain: false,
             id,
             phase: 1,
             log: true,

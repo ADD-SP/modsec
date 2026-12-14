@@ -77,6 +77,7 @@ pub(super) fn compile(
                 rules.push(Rule {
                     condition: RuleCondition::Marker { name },
                     actions: Vec::new(),
+                    chain: false,
                     id: 0,
                     phase: 1,
                     log: false,
@@ -180,6 +181,7 @@ pub(super) fn compile(
                 rules.push(Rule {
                     condition: RuleCondition::Always,
                     actions: compiled,
+                    chain: false,
                     id,
                     phase,
                     log: false,
@@ -662,6 +664,7 @@ pub(super) fn compile(
                 }
                 rules.push(Rule {
                     condition,
+                    chain: false,
                     actions: if inherited.is_none() && compiled_actions.is_empty() && pass {
                         vec![RuleAction::Pass, RuleAction::Deny { status }]
                     } else {
