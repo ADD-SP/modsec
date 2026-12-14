@@ -397,7 +397,7 @@ pub(super) fn request_headers(
                                     .map_err(StateError::from)?;
                                 continue;
                             }
-                            state.apply_setvar_bytes_with_context(
+                            state.apply_setvar_bytes_with_request(
                                 expression,
                                 Some((matched_value.as_slice(), matched_name.as_slice())),
                                 Some(request.method()),
