@@ -69,6 +69,7 @@ pub enum StateError {
     InvalidMacro(String),
     MissingVariable(String),
     InvalidSetVar(String),
+    PreviousExecutionFailed,
 }
 
 impl std::fmt::Display for StateError {
@@ -78,6 +79,9 @@ impl std::fmt::Display for StateError {
             Self::InvalidMacro(macro_text) => write!(f, "invalid macro `{macro_text}`"),
             Self::MissingVariable(name) => write!(f, "missing TX variable `{name}`"),
             Self::InvalidSetVar(action) => write!(f, "invalid setvar action `{action}`"),
+            Self::PreviousExecutionFailed => {
+                f.write_str("request-header execution previously failed")
+            }
         }
     }
 }

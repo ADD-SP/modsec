@@ -154,6 +154,7 @@ impl RuleSet {
             ruleset: self,
             request,
             processed: false,
+            processing_failed: false,
             state: state::TransactionState::default(),
             messages: Vec::new(),
         }
@@ -238,6 +239,7 @@ pub struct Transaction<'s, 'r> {
     ruleset: &'s RuleSet,
     request: Request<'r>,
     processed: bool,
+    processing_failed: bool,
     /// Mutable TX variables owned by this transaction, never shared by rulesets.
     state: state::TransactionState,
     messages: Vec<RuleMessage>,
@@ -323,6 +325,9 @@ impl<'s, 'r> Transaction<'s, 'r> {
 
     /// Evaluate request-header rules once and return the observable decision.
     pub fn process_request_headers(&mut self) -> Result<Outcome, state::StateError> {
+        if self.processing_failed {
+            return Err(state::StateError::PreviousExecutionFailed);
+        }
         if self.processed {
             return Ok(Outcome::Continue);
         }
@@ -330,12 +335,19 @@ impl<'s, 'r> Transaction<'s, 'r> {
         if !self.ruleset.enabled {
             return Ok(Outcome::Continue);
         }
-        let (outcome, messages) = evaluate::request_headers(
+        let evaluated = evaluate::request_headers(
             self.ruleset.enabled,
             &self.ruleset.rules,
             self.request.method(),
             &mut self.state,
-        )?;
+        );
+        let (outcome, messages) = match evaluated {
+            Ok(result) => result,
+            Err(error) => {
+                self.processing_failed = true;
+                return Err(error);
+            }
+        };
         self.messages.extend(messages);
         Ok(outcome)
     }

@@ -246,3 +246,25 @@ fn executes_original_crs_setup_and_paranoia_defaults_with_absent_and_presupplied
         Some(b"4".as_slice())
     );
 }
+
+#[test]
+fn failed_phase_execution_stays_failed_on_retry() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecAction \"id:990001,phase:1,pass,nolog,setvar:tx.before=done\"\n",
+            "SecAction \"id:990002,phase:1,pass,nolog,setvar:tx.after=%{TX.missing}\"\n",
+        ))
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    assert!(matches!(
+        tx.process_request_headers(),
+        Err(modsec::state::StateError::MissingVariable(_))
+    ));
+    assert_eq!(tx.tx_get("before").unwrap(), Some(b"done".as_slice()));
+    assert_eq!(
+        tx.process_request_headers(),
+        Err(modsec::state::StateError::PreviousExecutionFailed)
+    );
+    assert_eq!(tx.tx_get("before").unwrap(), Some(b"done".as_slice()));
+}
