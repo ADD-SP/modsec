@@ -93,18 +93,25 @@ fn normalize_path(value: Cow<'_, [u8]>, win: bool) -> Cow<'_, [u8]> {
     let absolute = separator(input[0]);
     let trailing = separator(*input.last().unwrap_or(&0));
     let mut segments: Vec<&[u8]> = Vec::new();
+    let mut hit_root = false;
     let mut start = 0;
     for i in 0..=input.len() {
         if i == input.len() || separator(input[i]) {
             let part = &input[start..i];
             if part == b"." {
-            } else if part == b".."
-                && !segments.is_empty()
-                && segments.last().copied() != Some(&b".."[..])
-            {
-                segments.pop();
+            } else if part == b".." {
+                if absolute {
+                    if !segments.is_empty() { segments.pop(); }
+                } else if !hit_root && segments.last().is_some_and(|s| *s != b"..") {
+                    segments.pop();
+                    if segments.is_empty() { hit_root = true; }
+                } else {
+                    hit_root = true;
+                    segments.push(part);
+                }
             } else if !part.is_empty() {
                 segments.push(part);
+                hit_root = false;
             }
             start = i + 1;
         }
