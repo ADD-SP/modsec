@@ -287,3 +287,93 @@ fn audit_actions_reject_arguments_and_are_not_confused_with_log() {
         assert!(Engine.load(&source).is_err(), "accepted {action}");
     }
 }
+
+#[test]
+fn secaction_audit_policy_controls_message_retention_in_action_order() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            r#"SecAction "id:804,phase:1,auditlog,msg:'red apple',pass""#,
+            "\n",
+            r#"SecAction "id:805,phase:1,noauditlog,msg:'green pear',pass""#,
+            "\n",
+            r#"SecAction "id:806,phase:1,auditlog,noauditlog,auditlog,msg:'yellow plum',pass""#,
+            "\n",
+            r#"SecAction "id:807,phase:1,nolog,auditlog,msg:'hidden fruit',pass""#,
+            "\n",
+            r#"SecAction "id:808,phase:5,noauditlog,msg:'late fruit',pass""#,
+            "\n",
+            r#"SecAction "id:810,phase:1,auditlog,nolog,msg:'suppressed fruit',pass""#,
+            "\n",
+        ))
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.messages().len(), 3);
+    assert_eq!(tx.messages()[0].audit_logging, Some(true));
+    assert_eq!(tx.messages()[1].audit_logging, Some(true));
+    assert_eq!(tx.messages()[2].audit_logging, Some(true));
+    assert_eq!(tx.messages()[0].message.as_deref(), Some("red apple"));
+    assert_eq!(tx.messages()[1].message.as_deref(), Some("yellow plum"));
+    assert_eq!(tx.messages()[2].message.as_deref(), Some("hidden fruit"));
+    tx.process_logging().unwrap();
+    assert_eq!(tx.messages().len(), 3);
+    assert!(!tx.messages().iter().any(|m| m.rule_id == 805));
+    assert!(tx.messages().iter().any(|m| m.rule_id == 807));
+    assert!(!tx.messages().iter().any(|m| m.rule_id == 808));
+}
+
+#[test]
+fn secaction_audit_policy_absence_and_default_inheritance_are_distinct() {
+    let plain = Engine
+        .load("SecRuleEngine On\nSecAction \"id:811,phase:1,msg:'plain apple',pass\"\n")
+        .unwrap();
+    let mut tx = plain.transaction(Request::new("GET"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.messages().len(), 1);
+    assert_eq!(tx.messages()[0].audit_logging, None);
+    assert_eq!(tx.messages()[0].message.as_deref(), Some("plain apple"));
+
+    for (policy, expected) in [("auditlog", Some(true)), ("noauditlog", None)] {
+        let source = format!(
+            "SecRuleEngine On\nSecDefaultAction \"phase:1,pass,{policy}\"\nSecRule REQUEST_METHOD \"@streq GET\" \"id:812,msg:'default cherry'\"\n"
+        );
+        let rules = Engine.load(&source).unwrap();
+        let mut tx = rules.transaction(Request::new("GET"));
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        if policy == "auditlog" {
+            assert_eq!(tx.messages().len(), 1);
+            assert_eq!(tx.messages()[0].rule_id, 812);
+            assert_eq!(tx.messages()[0].audit_logging, expected);
+            assert_eq!(tx.messages()[0].message.as_deref(), Some("default cherry"));
+        } else {
+            assert!(tx.messages().is_empty());
+        }
+    }
+}
+
+#[test]
+fn secaction_audit_argument_is_a_load_error() {
+    // Valid bare forms on neighboring real lines prove the parser reaches
+    // action argument validation rather than rejecting the ruleset framing.
+    let controls = concat!(
+        "SecRuleEngine On\n",
+        "SecAction \"id:808,phase:1,auditlog,pass\"\n",
+        "SecAction \"id:809,phase:1,noauditlog,pass\"\n",
+    );
+    Engine.load(controls).expect("bare audit actions are valid");
+    for action in ["auditlog:true", "noauditlog:false"] {
+        let source = format!("SecRuleEngine On\nSecAction \"id:810,phase:1,{action},pass\"\n");
+        let error = Engine
+            .load(&source)
+            .expect_err(&format!("accepted {action}"));
+        let diagnostic = error.to_string().to_ascii_lowercase();
+        assert!(diagnostic.contains("audit"), "{action}: {error}");
+        assert!(
+            diagnostic.contains("argument")
+                || diagnostic.contains("value")
+                || diagnostic.contains("invalid"),
+            "{action}: {error}"
+        );
+    }
+}
