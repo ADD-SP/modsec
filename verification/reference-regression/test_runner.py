@@ -99,6 +99,28 @@ class NativeMessageTests(unittest.TestCase):
 
 @unittest.skipUnless(FIXTURE.exists(), "official local fixture corpus is unavailable")
 class RunnerTests(unittest.TestCase):
+    def test_non_http_assertions_are_retained_as_unavailable_evidence(self):
+        record = {"title": "benign non-HTTP evidence assertion",
+                  "rules": ["SecRuleEngine On", 'SecRule REQUEST_URI "@streq /" "id:987654,phase:1,pass"'],
+                  "request": {"method": "GET", "uri": "/", "headers": {}},
+                  "expected": {"http_code": 200, "debug_log": "expected diagnostic",
+                               "redirect_url": "https://example.invalid/local"}}
+        with tempfile.TemporaryDirectory() as directory:
+            root = pathlib.Path(directory)
+            fixture = root / "synthetic.json"
+            fixture.write_text(json.dumps([record]), encoding="utf-8")
+            result = subprocess.run(["python3", str(HERE / "run_batch.py"), str(root)],
+                                    text=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        rows = [json.loads(line) for line in result.stdout.splitlines()]
+        observed = rows[0]
+        self.assertEqual(observed["status"], "observed")
+        self.assertEqual(observed["expected_assertions"], {
+            "debug_log": {"expected": "expected diagnostic", "assertion": "unavailable_evidence"},
+            "redirect_url": {"expected": "https://example.invalid/local", "assertion": "unavailable_evidence"}})
+        self.assertEqual(observed["unverified_expected_fields"], ["debug_log", "redirect_url"])
+        self.assertEqual(rows[-1]["summary"]["observed"], 1)
+
     def run_record(self, record, index="0"):
         with tempfile.NamedTemporaryFile("w", encoding="utf-8") as f:
             json.dump([record], f)
