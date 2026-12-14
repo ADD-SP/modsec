@@ -107,7 +107,9 @@ pub(super) fn request_headers(
                     // evaluation time so preceding rules' setvar actions are visible.
                     let expanded_parameter = if matches!(
                         operator,
-                        MethodOperator::String(_) | MethodOperator::Numeric(_)
+                        MethodOperator::String(_)
+                            | MethodOperator::Numeric(_)
+                            | MethodOperator::Custom(_)
                     ) {
                         Some(state.expand_operator_operand_with_request(
                             parameter.as_bytes(),
@@ -148,7 +150,7 @@ pub(super) fn request_headers(
                                 let candidate = transformed.as_ref();
                                 let matched = match operator {
                                     MethodOperator::Custom(op) => op
-                                        .evaluate(candidate, parameter.as_bytes())
+                                        .evaluate(candidate, operator_parameter)
                                         .map_err(crate::TransactionError::Operator)?,
                                     MethodOperator::UnconditionalMatch => true,
                                     MethodOperator::String(op) => {
