@@ -94,10 +94,10 @@ def main():
         debug_logs = []
         for line in result.stdout.decode("utf-8").splitlines():
             if line.startswith("server_log\t"):
-                server_logs.append(bytes.fromhex(line.split("\t", 1)[1]).decode("utf-8"))
+                server_logs.append(bytes.fromhex(line.split("\t", 1)[1]).decode("utf-8", errors="replace"))
                 continue
             if line.startswith("debug_log\t"):
-                debug_logs.append(bytes.fromhex(line.split("\t", 1)[1]).decode("utf-8"))
+                debug_logs.append(bytes.fromhex(line.split("\t", 1)[1]).decode("utf-8", errors="replace"))
                 continue
             if line.startswith("log\t"):
                 _, rule_id, phase, disruptive, message = line.split("\t", 4)
@@ -105,7 +105,20 @@ def main():
                              "disruptive": bool(int(disruptive)),
                              "message": bytes.fromhex(message).decode("utf-8")})
                 continue
-            stage, rc, intervention, status, url = line.split("\t", 4)
+            fields = line.split("\t", 4)
+            # The native tab-delimited record has an optional trailing URL.
+            # An empty URL is serialized as a final tab followed by newline;
+            # splitlines() removes that delimiter's newline, leaving four
+            # fields. Accept precisely that encoding, not arbitrary truncation.
+            if len(fields) == 4:
+                stage, rc, intervention, status = fields
+                url = ""
+            elif len(fields) == 5:
+                stage, rc, intervention, status, url = fields
+            else:
+                raise ValueError("invalid stage field count")
+            if stage not in {"request_headers", "request_body", "response_headers", "response_body"}:
+                raise ValueError("invalid stage name")
             observations.append({"stage": stage, "return_code": int(rc), "intervention": bool(int(intervention)),
                                  "status": int(status), "url": url, "disruptive": bool(int(intervention))})
     except (UnicodeDecodeError, ValueError):
