@@ -70,6 +70,8 @@ pub enum StateError {
     MissingVariable(String),
     InvalidSetVar(String),
     PreviousExecutionFailed,
+    /// An expanded persistent collection key is not valid UTF-8.
+    InvalidCollectionKey,
     Collection(String),
 }
 
@@ -82,6 +84,9 @@ impl std::fmt::Display for StateError {
             Self::InvalidSetVar(action) => write!(f, "invalid setvar action `{action}`"),
             Self::PreviousExecutionFailed => {
                 f.write_str("request-header execution previously failed")
+            }
+            Self::InvalidCollectionKey => {
+                f.write_str("expanded IP collection key is not valid UTF-8")
             }
             Self::Collection(error) => write!(f, "IP collection error: {error}"),
         }

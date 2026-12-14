@@ -78,3 +78,14 @@ fn dynamic_initcol_rejects_empty_macro_input_at_load_but_accepts_macro() {
             .is_err()
     );
 }
+
+#[test]
+fn dynamic_initcol_rejects_lossy_utf8_key_conversion() {
+    let rules = Engine.load(
+        "SecRuleEngine On\nSecAction \"id:912040,phase:1,initcol:ip=%{REMOTE_ADDR},pass,nolog\"\n",
+    ).unwrap();
+    let mut transaction = rules.transaction(Request::new("GET").with_remote_addr(&[0xff]));
+    let error = transaction.process_request_headers().unwrap_err();
+    assert!(error.to_string().contains("not valid UTF-8"));
+    assert_eq!(transaction.ip_collection_key(), None);
+}

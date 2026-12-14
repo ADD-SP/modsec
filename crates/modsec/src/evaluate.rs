@@ -644,7 +644,10 @@ pub(super) fn request_headers(
                         Some(request.method()),
                         Some(request),
                     )?;
-                    pending_ip_key = Some(String::from_utf8_lossy(&expanded).into_owned());
+                    pending_ip_key = Some(
+                        String::from_utf8(expanded)
+                            .map_err(|_| StateError::InvalidCollectionKey)?,
+                    );
                 }
                 RuleAction::InitGlobal { key } => pending_global_key = Some(key.clone()),
                 RuleAction::Deny { status } => {
