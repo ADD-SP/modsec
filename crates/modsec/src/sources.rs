@@ -460,7 +460,10 @@ mod tests {
         )
         .unwrap();
         let loaded = super::super::Engine.load_file(dir.join("main.conf"));
-        assert!(loaded.is_ok(), "indented valid SecRule must load: {loaded:?}");
+        assert!(
+            loaded.is_ok(),
+            "indented valid SecRule must load: {loaded:?}"
+        );
 
         fs::write(
             dir.join("main.conf"),
