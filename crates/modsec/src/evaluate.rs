@@ -77,7 +77,9 @@ pub(super) fn request_headers(
                                     op.evaluate(candidate, parameter.as_bytes())
                                 }
                                 MethodOperator::Phrase(matcher) => matcher.is_match(candidate),
-                                MethodOperator::ValidateByteRange(range) => range.matches(candidate),
+                                MethodOperator::ValidateByteRange(range) => {
+                                    range.matches(candidate)
+                                }
                                 MethodOperator::ValidateUrlEncoding => {
                                     crate::validation::invalid_url_encoding(candidate)
                                 }
