@@ -128,6 +128,29 @@ class NativeMessageTests(unittest.TestCase):
         self.assertTrue(stage["intervention"])
         self.assertEqual(stage["status"], 418)
 
+    def test_server_log_callback_records_are_delimited_and_transaction_scoped(self):
+        rules = ["SecRuleEngine On",
+                 'SecRule REQUEST_URI "@streq /logged" "id:987670,phase:1,pass,log,msg:\'first marker\'"',
+                 'SecRule REQUEST_URI "@streq /logged" "id:987671,phase:1,pass,log,msg:\'second marker\'"']
+
+        def observe(uri):
+            record = {"title": "benign transaction log callback isolation", "rules": rules,
+                      "request": {"method": "GET", "uri": uri, "headers": {}}}
+            result = self.run_record(record)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            return json.loads(result.stdout)["server_log"]
+
+        first = observe("/logged")
+        # Two expected native callback records must be present, in order, and
+        # separated by the newline appended by the native callback.
+        self.assertEqual(first.count("first marker"), 1)
+        self.assertEqual(first.count("second marker"), 1)
+        self.assertLess(first.index("first marker"), first.index("second marker"))
+        self.assertIn("\n", first[first.index("first marker"):first.index("second marker")])
+        # A distinct transaction with no matching rule must not inherit either
+        # prior callback record (or a stale callback context).
+        self.assertEqual(observe("/quiet"), "")
+
 
 @unittest.skipUnless(FIXTURE.exists(), "official local fixture corpus is unavailable")
 class RunnerTests(unittest.TestCase):
