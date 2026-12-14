@@ -375,6 +375,28 @@ fn semantic_audit(tx: &Value) -> Result<Value, String> {
             fields.insert(name.to_owned(), value.clone());
         }
     }
+    // Preserve every observed non-volatile field (including one-sided fields)
+    // instead of silently dropping data outside the common projection.
+    for (name, value) in transaction.as_object().into_iter().flatten() {
+        if name != "unique_id"
+            && !fields.contains_key(name)
+            && !matches!(name.as_str(), "request" | "response")
+        {
+            fields.insert(name.clone(), value.clone());
+        }
+    }
+    for (section_name, section) in [("request", request), ("response", response)] {
+        if let Some(values) = section.as_object() {
+            for (name, value) in values {
+                if !matches!(
+                    (section_name, name.as_str()),
+                    ("request", "method" | "http_version" | "uri") | ("response", "http_code")
+                ) {
+                    fields.insert(format!("{section_name}.{name}"), value.clone());
+                }
+            }
+        }
+    }
     Ok(Value::Object(fields))
 }
 
@@ -424,7 +446,11 @@ fn comparable_view(value: &Value) -> Result<Value, String> {
         .flatten()
         .map(|tx| -> Result<Value, String> {
             if rejected {
-                return Ok(json!({"transaction_id":tx.get("transaction_id"),"rejected":true}));
+                return Ok(json!({"transaction_id":tx.get("transaction_id"),"rejected":true,
+                    // Strict ingress validation requires a non-empty string error. Since
+                    // rejection placeholders are transport bookkeeping only, compare an
+                    // explicit canonical marker; the load reason remains semantic/raw.
+                    "rejection_placeholder":"present"}));
             }
             // Project phase outcomes rather than just their count. The candidate
             // API returns Result while ModSecurity returns an integer; zero is
@@ -2015,6 +2041,41 @@ mod tests {
         }
         let zero = decode_case(r#"{"v":1,"id":"zero","rules":"bad","transactions":[]}"#).unwrap();
         assert!(validate_observation(&json!({"load":"reject","reason":"x","phase_schema":2,"audit_enabled":false,"transactions":[]}), &zero).is_ok());
+    }
+
+    #[test]
+    fn rejection_diagnostics_and_audit_one_sided_fields_remain_semantic() {
+        let rejection = |reason: &str, error: &str, control: &str| {
+            json!({
+                "load":"reject", "reason":reason, "phase_schema":2, "audit_enabled":false,
+                "transactions":[{"transaction_id":"slate-tx-0","error":error,"control":control}]
+            })
+        };
+        assert!(differs(
+            &rejection("parse error", "placeholder A", "a"),
+            &rejection("other category", "placeholder B", "b")
+        ));
+        assert!(!differs(
+            &rejection("parse error", "adapter wording A", "same"),
+            &rejection("parse error", "adapter wording B", "same")
+        ));
+
+        let audit = |extra: Value| {
+            json!({"audit":{"transaction":{
+                "request":{"method":"GET","uri":"/","http_version":"1.1"},
+                "response":{"http_code":200}, "is_interrupted":false,
+                "producer":{"modsecurity":"3.0.17"}, "messages":[{"message":"blocked"}],
+                "extra":extra
+            }}})
+        };
+        let baseline = semantic_audit(&audit(json!(null))).unwrap();
+        for changed in [
+            json!({"audit":{"transaction":{"request":{"method":"GET","uri":"/","http_version":"1.1"},"response":{"http_code":200},"is_interrupted":false,"messages":[{"message":"changed"}],"extra":null}}}),
+            json!({"audit":{"transaction":{"request":{"method":"GET","uri":"/","http_version":"1.1"},"response":{"http_code":200},"is_interrupted":true,"producer":{"modsecurity":"3.0.17"},"messages":[{"message":"blocked"}],"extra":null}}}),
+            json!({"audit":{"transaction":{"request":{"method":"GET","uri":"/","http_version":"1.1"},"response":{"http_code":200},"is_interrupted":false,"producer":{"modsecurity":"3.0.17"},"messages":[{"message":"blocked"}],"extra":null,"one_sided":"value"}}}),
+        ] {
+            assert_ne!(baseline, semantic_audit(&changed).unwrap());
+        }
     }
 
     #[test]
