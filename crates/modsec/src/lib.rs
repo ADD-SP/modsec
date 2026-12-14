@@ -10,7 +10,9 @@ pub mod action_list;
 mod compile;
 mod evaluate;
 pub mod lexer;
+pub mod operators;
 pub mod source_map;
+pub mod state;
 pub mod statement;
 pub mod target_list;
 
