@@ -117,3 +117,39 @@ fn public_rules_preserve_duplicate_field_labels_and_count_each_file() {
         }
     );
 }
+
+#[test]
+fn public_sec_rule_chain_matches_borrowed_metadata_on_every_member() {
+    // Only the starter carries disruptive actions; the terminal rule is a
+    // condition, matching the SecRule chain grammar used by chained_rules.
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule FILES_NAMES \"@streq upload\" \"id:9114,phase:1,deny,status:403,chain\"\n",
+            "SecRule FILES:upload \"@streq client.bin\" \"msg:synthetic metadata chain\"\n",
+        ))
+        .unwrap();
+    let matching = [UploadMetadata {
+        field_name: b"upload",
+        file_name: b"client.bin",
+    }];
+    let mut tx = rules.transaction(
+        Request::with_uri(b"POST", b"/").with_upload_metadata(&matching),
+    );
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 9114
+        }
+    );
+
+    let nonmatching = [UploadMetadata {
+        field_name: b"upload",
+        file_name: b"other.bin",
+    }];
+    let mut tx = rules.transaction(
+        Request::with_uri(b"POST", b"/").with_upload_metadata(&nonmatching),
+    );
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+}

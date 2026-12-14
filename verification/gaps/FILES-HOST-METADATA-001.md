@@ -18,8 +18,11 @@ integration behavior, not a claim of native multipart timing equivalence.
 
 Updated intact public-loader probes after integrating #92: standalone 920 now
 passes the former `chain` barrier, but rejects the file at physical source line
-173 with `rule requires phase:1 and pass or deny`; standalone 922 still rejects
-the count target at physical source line 31 with `unsupported count target`.
+173 with `rule requires phase:1 and pass or deny`. With intact setup included,
+920 advances to physical line 217 and rejects `&MULTIPART_PART_HEADERS` as an
+unsupported count target. This is the assigned phase-1 split of 922:31 to
+T-283 (#204), not a broader claim that 920 loads. Standalone 922 and setup+922
+both reject at physical source line 31 with `unsupported count target`.
 The intact setup-plus-rules glob still first fails in
 `REQUEST-901-INITIALIZATION.conf` line 451 (`only literal initcol:ip=... is
 supported`); intact `RESPONSE-980-CORRELATION.conf` and
@@ -48,5 +51,7 @@ are involved. Multipart per-part header parsing remains outside this scope
 The native observation also found C++ `REQUEST_METHOD` as `HTTP/1.1`; the
 `processURI` argument order is URI, method, version. That corrects an earlier
 misreading of the probe and does not establish upload-metadata phase behavior.
-CRS 920:108 and 922 remain an integration Gap because their intact rules stop
-at unsupported `chain` / count syntax during loading, before target execution.
+CRS 920:108 and 922 remain an integration Gap: intact rules stop during
+loading, before target execution. The present 922:31 multipart-header count
+target is tracked separately by T-283 (#204); no broader 920 compatibility or
+CRS execution claim is made.
