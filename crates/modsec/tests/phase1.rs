@@ -79,25 +79,20 @@ fn official_transformation_spellings_are_exact_and_byte_preserving() {
             Outcome::Deny { .. }
         ));
     }
-    for spelling in ["cmdLine", "CmdLine", "CMDLINE", "cmd_line"] {
+    for spelling in ["cmdLine", "CmdLine", "CMDLINE", "cmdline"] {
         let source = format!(
             "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq green-apple! red\" \"id:270,phase:1,deny,t:{spelling}\"\n"
         );
         let result = Engine.load(&source);
-        if spelling == "cmdLine" {
-            let set = result.unwrap();
-            let mut tx = set.transaction(Request::new("Green-apple!  red"));
-            assert!(matches!(
-                tx.process_request_headers().unwrap(),
-                Outcome::Deny { .. }
-            ));
-        } else {
-            assert!(
-                result.is_err(),
-                "unexpected builtin spelling accepted: {spelling}"
-            );
-        }
+        let set = result.unwrap_or_else(|error| panic!("{spelling}: {error}"));
+        let mut tx = set.transaction(Request::new("Green-apple!  red"));
+        assert!(matches!(
+            tx.process_request_headers().unwrap(),
+            Outcome::Deny { .. }
+        ), "builtin spelling did not dispatch: {spelling}");
     }
+    let invalid = Engine.load("SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq green-apple! red\" \"id:271,phase:1,deny,t:cmd_line\"\n");
+    assert!(invalid.is_err(), "underscore spelling is not a built-in alias");
 }
 
 #[test]
@@ -324,7 +319,9 @@ fn cmd_line_transform_is_available_through_public_engine_for_labels() {
         }
     );
 
-    assert!(Engine.load("SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq Green\" \"id:247,phase:1,pass,t:cmdline\"\n").is_err());
+    // The built-in dispatch is case-insensitive, but does not treat an
+    // underscore as an alternate spelling.
+    assert!(Engine.load("SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq Green\" \"id:247,phase:1,pass,t:cmdline\"\n").is_ok());
 }
 
 #[test]

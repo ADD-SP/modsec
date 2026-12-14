@@ -882,6 +882,13 @@ pub(super) fn compile(
                     } else if action == "t" {
                         match value.unwrap_or("") {
                             "none" => transformations.clear(),
+                            // The generated v3 SecLang lexer recognizes this
+                            // built-in token case-insensitively (t:cmdLine).
+                            // Keep the underscore-separated replay spelling
+                            // distinct; it is not a lexer alias.
+                            t if t.eq_ignore_ascii_case("cmdLine") => {
+                                transformations.push(crate::Transformation::CmdLine);
+                            }
                             t => transformations.push(match t {
                                 "lowercase" => crate::Transformation::Lowercase,
                                 "uppercase" => crate::Transformation::Uppercase,
@@ -907,7 +914,6 @@ pub(super) fn compile(
                                 "base64Decode" => crate::Transformation::Base64Decode,
                                 "length" => crate::Transformation::Length,
                                 "compressWhitespace" => crate::Transformation::CompressWhitespace,
-                                "cmdLine" => crate::Transformation::CmdLine,
                                 "replaceComments" => crate::Transformation::ReplaceComments,
                                 "removeCommentsChar" => crate::Transformation::RemoveCommentsChar,
                                 _ => {
