@@ -68,7 +68,7 @@ impl Adapter {
                 line.escape_debug()
             ))
         })?;
-        validate_observation(&value).map_err(io::Error::other)?;
+        validate_observation(&value, case).map_err(io::Error::other)?;
         Ok(value)
     }
 }
@@ -471,7 +471,7 @@ fn comparable_view(value: &Value) -> Value {
     })
 }
 
-fn validate_observation(value: &Value) -> Result<(), String> {
+fn validate_observation(value: &Value, case: &Case) -> Result<(), String> {
     if value.get("error").is_some() {
         return Err(format!(
             "adapter reported unsupported/error result: {}",
@@ -489,6 +489,83 @@ fn validate_observation(value: &Value) -> Result<(), String> {
     }
     if !value.get("transactions").is_some_and(Value::is_array) {
         return Err("observation has no transaction outcomes array".into());
+    }
+    let transactions = value["transactions"]
+        .as_array()
+        .ok_or("transactions must be an array")?;
+    if transactions.len() != case.transactions.len() {
+        return Err(format!(
+            "observation transaction count {} does not match input count {}",
+            transactions.len(),
+            case.transactions.len()
+        ));
+    }
+    if value.get("audit_enabled").is_some_and(|v| !v.is_boolean()) {
+        return Err("audit_enabled must be a boolean when present".into());
+    }
+    for (i, tx) in transactions.iter().enumerate() {
+        if !tx.is_object() {
+            return Err(format!("transactions[{i}] must be an object"));
+        }
+        let has_phases = tx.get("phases").is_some_and(Value::is_array);
+        let has_returns = tx.get("returns").is_some_and(Value::is_array);
+        if !has_phases && !has_returns {
+            return Err(format!(
+                "transactions[{i}] requires phases or returns array"
+            ));
+        }
+        if has_phases
+            && tx["phases"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .any(|p| !p.is_object() || !p.get("result").is_some_and(Value::is_string))
+        {
+            return Err(format!(
+                "transactions[{i}].phases must contain objects with string result"
+            ));
+        }
+        if has_returns
+            && tx["returns"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .any(|v| v.as_i64().is_none())
+        {
+            return Err(format!("transactions[{i}].returns must contain integers"));
+        }
+        if !tx.get("logs").is_some_and(Value::is_array) {
+            return Err(format!("transactions[{i}].logs must be an array"));
+        }
+        if tx["logs"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|l| !l.is_object() || !l.get("message").is_some_and(Value::is_string))
+        {
+            return Err(format!(
+                "transactions[{i}].logs entries require string message"
+            ));
+        }
+        if !tx
+            .get("intervention")
+            .is_some_and(|v| v.is_null() || v.is_string() || v.is_object())
+        {
+            return Err(format!(
+                "transactions[{i}].intervention must be null, string, or object"
+            ));
+        }
+        if value.get("audit_enabled").and_then(Value::as_bool) == Some(true)
+            && tx.get("audit").is_none()
+            && tx.get("audit_error").is_none()
+        {
+            return Err(format!(
+                "transactions[{i}] requires audit or audit_error when auditing is enabled"
+            ));
+        }
+        if tx.get("probes").is_some_and(|v| !v.is_array()) {
+            return Err(format!("transactions[{i}].probes must be an array"));
+        }
     }
     Ok(())
 }
@@ -1361,12 +1438,32 @@ mod tests {
     }
     #[test]
     fn adapter_errors_and_incomplete_results_fail_closed() {
-        assert!(validate_observation(&json!({"error":"unsupported probes"})).is_err());
-        assert!(validate_observation(&json!({"load":"accept","reason":""})).is_err());
+        let case = decode_case(r#"{"v":1,"id":"x","rules":"","transactions":[{}]}"#).unwrap();
+        assert!(validate_observation(&json!({"error":"unsupported probes"}), &case).is_err());
         assert!(
-            validate_observation(&json!({"load":"reject","reason":"syntax","transactions":[]}))
-                .is_ok()
+            validate_observation(
+                &json!({"load":"accept","reason":"","transactions":[]}),
+                &case
+            )
+            .is_err()
         );
+        let valid = json!({"load":"accept","reason":"","transactions":[{"phases":[],"logs":[],"intervention":null}]});
+        assert!(validate_observation(&valid, &case).is_ok());
+        for invalid in [
+            json!({"load":"accept","reason":"","transactions":[]}),
+            json!({"load":"accept","reason":"","transactions":[{}]}),
+            json!({"load":"accept","reason":"","transactions":[{"phases":[],"logs":[],"intervention":null}],"audit_enabled":true}),
+            json!({"load":"accept","reason":"","transactions":[{"phases":[],"logs":{},"intervention":null}]}),
+            json!({"load":"accept","reason":"","transactions":[{"returns":["ok"],"logs":[],"intervention":null}]}),
+        ] {
+            assert!(
+                validate_observation(&invalid, &case).is_err(),
+                "invalid observation accepted: {invalid}"
+            );
+            // The adapter boundary rejects these before `differs` can produce
+            // an equality verdict; projection alone is intentionally not a validator.
+            assert!(validate_observation(&invalid, &case).is_err());
+        }
     }
 
     #[test]
