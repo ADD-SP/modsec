@@ -38,7 +38,32 @@ def census(root: Path) -> dict[str, object]:
                         "auxiliary_resource": auxiliary,
                         "in_default_runner": rel in runner})
     case_paths = {item["path"] for item in sources if not item["auxiliary_resource"]}
+    # Reconcile the default runner against every discovered case source in both directions.
+    if runner - {item["path"] for item in sources}:
+        stale_runner_paths = sorted(runner - {item["path"] for item in sources})
+    else:
+        stale_runner_paths = []
     return {"sources": sources, "cases": cases,
             "unlisted_cases": sorted(case_paths - runner),
-            "stale_runner_paths": sorted(runner - case_paths),
+            "stale_runner_paths": stale_runner_paths,
             "auxiliary_paths": auxiliaries}
+
+
+def main(argv: list[str] | None = None) -> int:
+    """Export deterministic census JSON without exposing source payloads."""
+    import argparse
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("root", type=Path, help="unmodified ModSecurity v3.0.17 source root")
+    parser.add_argument("-o", "--output", type=Path, help="output JSON path (default: stdout)")
+    args = parser.parse_args(argv)
+    result = census(args.root)
+    rendered = json.dumps(result, ensure_ascii=False, indent=2, sort_keys=True) + "\n"
+    if args.output is None:
+        print(rendered, end="")
+    else:
+        args.output.write_text(rendered, encoding="utf-8", newline="\n")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
