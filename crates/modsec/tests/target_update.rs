@@ -45,20 +45,20 @@ fn target_update_rebuilds_compiled_candidates_for_exclusion_rules() {
 #[test]
 fn exclusion_after_added_target_applies_to_scalar_only_rule() {
     let rules = Engine
-        .load("SecRuleEngine On\nSecRule REQUEST_METHOD|ARGS:fruit \"@streq blue\" \"id:19991,phase:1,deny,status:403\"\nSecRuleUpdateTargetById 19991 \"!ARGS:fruit\"\n")
+        .load("SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq blue\" \"id:19991,phase:1,deny,status:403\"\nSecRuleUpdateTargetById 19991 \"ARGS:fruit|!ARGS:fruit\"\n")
         .unwrap();
     let arguments = [Argument {
         name: b"fruit",
         value: b"blue",
     }];
-    // The method candidate does not match, while the added fruit candidate
-    // does; exclusion must suppress the only otherwise-matching candidate.
+    // The original scalar method candidate does not match, while the newly
+    // added fruit candidate does; exclusion must suppress that candidate.
     let mut tx = rules.transaction(Request::new("POST").with_arguments(&arguments));
     assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
 
     // Without the exclusion the same fruit candidate is a positive control.
     let positive_control = Engine
-        .load("SecRuleEngine On\nSecRule REQUEST_METHOD|ARGS:fruit \"@streq blue\" \"id:19992,phase:1,deny,status:403\"\n")
+        .load("SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq blue\" \"id:19992,phase:1,deny,status:403\"\nSecRuleUpdateTargetById 19992 \"ARGS:fruit\"\n")
         .unwrap();
     let mut tx = positive_control.transaction(Request::new("POST").with_arguments(&arguments));
     assert_eq!(
