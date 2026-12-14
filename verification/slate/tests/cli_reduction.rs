@@ -37,7 +37,14 @@ fn run_cli(input: &Value, fail_worker: bool) -> (Value, Value) {
     worker(&a, "actual");
     worker(&r, "reference");
     if fail_worker {
-        fs::write(&a, "#!/usr/bin/env python3\nimport sys\nfor line in sys.stdin: print('{\\\"error\\\":\\\"worker failed\\\"}', flush=True)\n").unwrap();
+        fs::write(
+            &a,
+            "#!/usr/bin/env python3
+import sys
+for line in sys.stdin: print('{\\\"error\\\":\\\"worker failed\\\"}', flush=True)
+",
+        )
+        .unwrap();
         use std::os::unix::fs::PermissionsExt;
         fs::set_permissions(&a, fs::Permissions::from_mode(0o755)).unwrap();
     }
@@ -165,5 +172,36 @@ for line in sys.stdin:
     assert_eq!(evidence["minimized_reference_raw"]["reason"], "beta");
     assert!(evidence["signature"].as_str().unwrap().contains("alpha"));
     assert!(evidence["signature"].as_str().unwrap().contains("beta"));
+    fs::remove_dir_all(dir).unwrap();
+}
+
+#[test]
+fn evidence_directory_collision_is_rejected_without_overwrite() {
+    let dir = std::env::temp_dir().join(format!(
+        "slate-collision-{}-{}",
+        std::process::id(),
+        std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .unwrap()
+            .as_nanos()
+    ));
+    fs::create_dir_all(&dir).unwrap();
+    let a = dir.join("actual adapter.py");
+    let r = dir.join("reference adapter.py");
+    worker(&a, "actual");
+    worker(&r, "reference");
+    let evidence = dir.join("reserved evidence");
+    fs::create_dir(&evidence).unwrap();
+    let sentinel = evidence.join("sentinel");
+    fs::write(&sentinel, b"keep").unwrap();
+    let output = Command::new(std::env::var("CARGO_BIN_EXE_slate-diff").unwrap())
+        .arg(serde_json::to_string(&[a.to_string_lossy().into_owned()]).unwrap())
+        .arg(serde_json::to_string(&[r.to_string_lossy().into_owned()]).unwrap())
+        .arg(&evidence)
+        .stdin(Stdio::null())
+        .output()
+        .unwrap();
+    assert!(!output.status.success());
+    assert_eq!(fs::read(sentinel).unwrap(), b"keep");
     fs::remove_dir_all(dir).unwrap();
 }

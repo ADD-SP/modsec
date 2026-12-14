@@ -1009,6 +1009,15 @@ fn minimize_behavior_rules(
     .collect()
 }
 
+fn write_evidence(path: &str, value: &Value) -> Result<(), Box<dyn std::error::Error>> {
+    use std::fs::OpenOptions;
+    use std::io::Write;
+    let mut file = OpenOptions::new().write(true).create_new(true).open(path)?;
+    file.write_all(&serde_json::to_vec_pretty(value)?)?;
+    file.write_all(b"\n")?;
+    Ok(())
+}
+
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let args: Vec<String> = std::env::args().collect();
     if args.len() < 3 {
@@ -1017,10 +1026,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let actual_argv: Vec<String> = serde_json::from_str(&args[1])?;
     let reference_argv: Vec<String> = serde_json::from_str(&args[2])?;
     let evidence = args.get(3).map(String::as_str).unwrap_or("slate-evidence");
-    if std::path::Path::new(evidence).exists() && std::fs::read_dir(evidence)?.next().is_some() {
-        return Err(format!("evidence directory is not empty: {evidence}").into());
-    }
-    std::fs::create_dir_all(evidence)?;
+    // create_dir is an atomic reservation: never reuse a directory another run
+    // may be writing to, even if it is currently empty.
+    std::fs::create_dir(evidence)
+        .map_err(|error| format!("cannot reserve evidence directory {evidence}: {error}"))?;
     let mut actual = Adapter::start(&actual_argv)?;
     let mut reference = Adapter::start(&reference_argv)?;
     let mut failed = false;
@@ -1082,7 +1091,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 "actual_normalized":normalize(&a),"reference_normalized":normalize(&r),
                 "minimized_case":reduced_case,"minimized_rules_bytes":minimized_rules,
                 "minimized_actual_raw":reduced_a,"minimized_reference_raw":reduced_r});
-            std::fs::write(&path, serde_json::to_vec_pretty(&value)?)?;
+            write_evidence(&path, &value)?;
             println!(
                 "{}",
                 // A concrete mismatch in a field explicitly present in both
@@ -1100,7 +1109,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 "actual_normalized":normalize(&a),"reference_normalized":normalize(&r),
                 "verdict":"incomplete","incomplete_reasons":OBSERVATION_GAPS,
                 "compared":["load","reason","per-phase outcomes","TX probes","rule/message logs","intervention","common audit metadata"]});
-            std::fs::write(&path, serde_json::to_vec_pretty(&value)?)?;
+            write_evidence(&path, &value)?;
             println!(
                 "{}",
                 json!({"v":1,"id":case.id,"status":"equal","verdict":"incomplete","evidence":path,
