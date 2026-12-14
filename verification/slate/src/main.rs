@@ -567,7 +567,8 @@ fn comparable_view(value: &Value) -> Value {
                 .and_then(Value::as_bool)
                 .unwrap_or(false);
             json!({"phases":phases,"logs":logs,"intervention":intervention,"probes":probes,
-                "audit":if audit_enabled { semantic_audit(tx) } else { Value::Null }})
+                "audit":if audit_enabled { semantic_audit(tx) } else { Value::Null },
+                "audit_error":if audit_enabled {tx.get("audit_error").cloned().unwrap_or(Value::Null)} else {Value::Null}})
         })
         .collect();
     json!({
@@ -668,16 +669,60 @@ fn validate_observation(value: &Value, case: &Case) -> Result<(), String> {
                 "transactions[{i}].intervention must be null, string, or object"
             ));
         }
-        if value.get("audit_enabled").and_then(Value::as_bool) == Some(true)
-            && tx.get("audit").is_none()
-            && tx.get("audit_error").is_none()
+        if let Some(audit) = tx.get("audit")
+            && !audit.is_null()
+            && !(audit.is_object() || audit.is_string())
         {
             return Err(format!(
-                "transactions[{i}] requires audit or audit_error when auditing is enabled"
+                "transactions[{i}].audit must be null, object, or JSON string"
             ));
+        }
+        if let Some(error) = tx.get("audit_error")
+            && !error.is_null()
+            && !error.is_string()
+        {
+            return Err(format!(
+                "transactions[{i}].audit_error must be null or string"
+            ));
+        }
+        if value.get("audit_enabled").and_then(Value::as_bool) == Some(true) {
+            let audit_present = tx.get("audit").is_some_and(|audit| !audit.is_null());
+            let error_present = tx.get("audit_error").is_some_and(|error| error.is_string());
+            if audit_present == error_present {
+                return Err(format!(
+                    "transactions[{i}] must provide exactly one of non-null audit or string audit_error when auditing is enabled"
+                ));
+            }
         }
         if tx.get("probes").is_some_and(|v| !v.is_array()) {
             return Err(format!("transactions[{i}].probes must be an array"));
+        }
+        if let Some(probes) = tx.get("probes").and_then(Value::as_array) {
+            for (j, probe) in probes.iter().enumerate() {
+                if !probe.is_object() || !probe.get("phase").is_some_and(Value::is_string) {
+                    return Err(format!(
+                        "transactions[{i}].probes[{j}] requires object and string phase"
+                    ));
+                }
+                let Some(values) = probe.get("values").and_then(Value::as_array) else {
+                    return Err(format!(
+                        "transactions[{i}].probes[{j}].values must be array"
+                    ));
+                };
+                for (k, value) in values.iter().enumerate() {
+                    if !value.is_object()
+                        || !value.get("name").is_some_and(Value::is_string)
+                        || !value.get("available").is_some_and(Value::is_boolean)
+                        || value
+                            .get("value")
+                            .is_some_and(|v| !(v.is_string() || v.is_array() || v.is_null()))
+                    {
+                        return Err(format!(
+                            "transactions[{i}].probes[{j}].values[{k}] has invalid probe schema"
+                        ));
+                    }
+                }
+            }
         }
     }
     Ok(())
@@ -1821,6 +1866,48 @@ mod tests {
         disabled_with_payload["transactions"][0]["audit"] =
             json!({"transaction":{"is_interrupted":true}});
         assert!(!differs(&disabled, &disabled_with_payload));
+    }
+
+    #[test]
+    fn rejects_enabled_audit_that_is_missing_or_only_reports_null_error() {
+        let tx = json!({"transaction_id":"slate-tx-0","phases":[],"logs":[],"intervention":null});
+        for extra in [
+            json!({}),
+            json!({"audit":null}),
+            json!({"audit":null,"audit_error":null}),
+        ] {
+            let mut observation = json!({"load":"accept","reason":"","audit_enabled":true,"transactions":[tx.clone()]});
+            if let Some(fields) = extra.as_object() {
+                for (key, value) in fields {
+                    observation["transactions"][0][key] = value.clone();
+                }
+            }
+            assert!(
+                validate_observation(
+                    &observation,
+                    &decode_case(r#"{"v":1,"id":"x","rules":"","transactions":[{}]}"#).unwrap()
+                )
+                .is_err()
+            );
+        }
+        let mut valid_error =
+            json!({"load":"accept","reason":"","audit_enabled":true,"transactions":[tx]});
+        valid_error["transactions"][0]["audit_error"] = json!("renderer unavailable");
+        assert!(
+            validate_observation(
+                &valid_error,
+                &decode_case(r#"{"v":1,"id":"x","rules":"","transactions":[{}]}"#).unwrap()
+            )
+            .is_ok()
+        );
+    }
+
+    #[test]
+    fn audit_error_remains_semantically_visible() {
+        let base = json!({"load":"accept","reason":"","audit_enabled":true,"transactions":[{"audit":null,"audit_error":"missing","phases":[],"logs":[],"intervention":null}]});
+        let mut other = base.clone();
+        other["transactions"][0]["audit_error"] = json!("other error");
+        assert_ne!(comparable_view(&base), comparable_view(&other));
     }
 
     #[test]

@@ -52,6 +52,18 @@ candidate side before audit rendering. The two disruptive cases currently
 report differences, while clean cases compare equal semantically; all verdicts
 remain explicitly incomplete and are not formal compatibility results.
 
+### Observation schema validation / 观测结构验证
+
+The CLI rejects enabled-audit observations unless each transaction supplies
+exactly one non-null audit record or a string `audit_error`; audit errors remain
+in the comparable view rather than disappearing during projection. Audit
+transport types and reference probe sample/value shapes are validated before
+comparison. This guards against malformed or one-sided missing audit data
+being mistaken for equality. These checks validate adapter output, not engine
+compatibility.
+
+CLI 在比较前拒绝审计已启用但事务未提供审计记录或错误的观测；每个事务必须且只能提供非空审计记录或字符串 `audit_error`。审计错误保留在比较结果中，不会在投影时丢失。比较前还会校验审计传输类型及参考端探针样本和值的结构。这可防止格式错误或单侧缺失审计被误判为相等。此检查验证适配器输出，不代表引擎兼容性。
+
 ### Redirect status projection / 重定向状态投影
 
 The reference's live redirect observation contains `status: 302` on its host intervention. The Rust candidate adapter serializes its typed `Intervention::Redirect(url)` as `{type, url}`; it does not currently expose `TransactionState::STATUS` in that intervention observation. The transaction's top-level `status` is the supplied HTTP response status, not evidence of the rule's redirect status. The comparator therefore retains raw status separately and compares redirect status only when explicitly present on the intervention; absent and null are distinct from a known 302. This is an observability gap, not an inferred match.
