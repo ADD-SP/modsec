@@ -45,11 +45,11 @@ Run only with local synthetic inputs; it sends no network traffic. It is
 test-only and does not alter or instrument the reference installation.
 
 Current full replay (pinned v3.0.17 fixture tree): 4,336 rows were executed.
-4,291 comparisons pass; 35 transformations remain `unresolved-not-validated`
+4,318 comparisons pass; 13 transformations remain `unresolved-not-validated`
 because fixture values contain malformed `\\x`/`\\u` text whose upstream
-conversion is undefined or yields an uncertain result. Ten operator
-rows disagree with fixture expectations (five `pmFromFile`, one
-`validateByteRange`, four `validateUtf8Encoding`) and remain explicit failures
+conversion is undefined or yields an uncertain result. Five operator rows
+disagree with fixture expectations (four `pmFromFile`, one `validateByteRange`)
+and remain explicit failures
 for investigation. The JSONL report preserves each fixture, expected field and
 actual output; run `python3 verification/unit-inventory/run_reference.py` and
 capture stdout to reproduce. This custom replay is not `make check`.
