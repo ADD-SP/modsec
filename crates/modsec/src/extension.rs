@@ -27,6 +27,48 @@ pub trait Operator: Send + Sync + fmt::Debug {
     fn evaluate(&self, value: &[u8], parameter: &[u8]) -> Result<bool, OperatorError>;
 }
 
+/// Synchronous, byte-oriented transformation applied before operator evaluation.
+/// Implementations are shared by immutable rulesets and must be thread-safe.
+pub trait Transformation: Send + Sync + fmt::Debug {
+    /// Transform the input bytes and return owned output bytes.
+    fn transform(&self, value: &[u8]) -> Result<Vec<u8>, TransformationError>;
+}
+
+/// Structured failure raised while applying a custom transformation.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct TransformationError(pub String);
+impl fmt::Display for TransformationError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result { f.write_str(&self.0) }
+}
+impl Error for TransformationError {}
+
+/// Per-loader registry for custom byte transformations.
+#[derive(Clone, Default)]
+pub struct TransformationRegistry {
+    transformations: BTreeMap<String, Arc<dyn Transformation>>,
+}
+impl TransformationRegistry {
+    /// Create an empty registry.
+    pub fn new() -> Self { Self::default() }
+    pub(super) fn get(&self, name: &str) -> Option<Arc<dyn Transformation>> {
+        self.transformations.get(name).cloned()
+    }
+    /// Register a transformation name without the `t:` prefix.
+    pub fn register<T: Transformation + 'static>(&mut self, name: impl Into<String>, value: T) -> Result<(), OperatorRegistrationError> {
+        self.register_arc(name, Arc::new(value))
+    }
+    /// Register a shared transformation implementation.
+    pub fn register_arc(&mut self, name: impl Into<String>, value: Arc<dyn Transformation>) -> Result<(), OperatorRegistrationError> {
+        let name = name.into();
+        if name.is_empty() || name.starts_with("t:") || !name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_') {
+            return Err(OperatorRegistrationError::InvalidName(name));
+        }
+        if self.transformations.contains_key(&name) { return Err(OperatorRegistrationError::Duplicate(name)); }
+        self.transformations.insert(name, value);
+        Ok(())
+    }
+}
+
 /// Structured failure raised while evaluating an extension.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct OperatorError(pub String);
