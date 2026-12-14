@@ -559,14 +559,14 @@ pub(super) fn compile(
                     } else if action == "initcol" {
                         let value = argument.unwrap_or("");
                         if let Some(key) = value.strip_prefix("ip=") {
-                            if key.is_empty() || key.contains('%') {
+                            if key.is_empty() {
                                 return Err(LoadError::new(
                                     line,
                                     "initcol IP key must be a nonempty literal",
                                 ));
                             }
                             compiled.push(RuleAction::InitIp {
-                                key: key.to_owned(),
+                                key: key.as_bytes().to_vec(),
                             });
                         } else if let Some(key) = value.strip_prefix("global=") {
                             if key.is_empty() || key.contains('%') {
@@ -679,6 +679,7 @@ pub(super) fn compile(
                         "REQUEST_COOKIES",
                         "MULTIPART_PART_HEADERS",
                         "FILES",
+                        "FILES_NAMES",
                     ]
                     .iter()
                     .any(|supported| family.eq_ignore_ascii_case(supported))
@@ -896,7 +897,9 @@ pub(super) fn compile(
                                 "escapeSeqDecode" => crate::Transformation::EscapeSeqDecode,
                                 "cssDecode" => crate::Transformation::CssDecode,
                                 "normalizePath" => crate::Transformation::NormalizePath,
+                                "normalisePath" => crate::Transformation::NormalizePath,
                                 "normalizePathWin" => crate::Transformation::NormalizePathWin,
+                                "normalisePathWin" => crate::Transformation::NormalizePathWin,
                                 "base64Decode" => crate::Transformation::Base64Decode,
                                 "length" => crate::Transformation::Length,
                                 "compressWhitespace" => crate::Transformation::CompressWhitespace,
@@ -996,21 +999,33 @@ pub(super) fn compile(
                     } else if action == "capture" {
                         compiled_actions.push(RuleAction::Capture);
                     } else if action == "initcol" {
-                        let Some(key) = value.unwrap_or("").strip_prefix("ip=") else {
+                        let value = value.unwrap_or("");
+                        if let Some(key) = value.strip_prefix("ip=") {
+                            if key.is_empty() {
+                                return Err(LoadError::new(
+                                    line,
+                                    "initcol IP key must be a nonempty value",
+                                ));
+                            }
+                            compiled_actions.push(RuleAction::InitIp {
+                                key: key.as_bytes().to_vec(),
+                            });
+                        } else if let Some(key) = value.strip_prefix("global=") {
+                            if key.is_empty() || key.contains('%') {
+                                return Err(LoadError::new(
+                                    line,
+                                    "initcol GLOBAL key must be a nonempty literal",
+                                ));
+                            }
+                            compiled_actions.push(RuleAction::InitGlobal {
+                                key: key.to_owned(),
+                            });
+                        } else {
                             return Err(LoadError::new(
                                 line,
-                                "only literal initcol:ip=... is supported",
-                            ));
-                        };
-                        if key.is_empty() || key.contains('%') {
-                            return Err(LoadError::new(
-                                line,
-                                "initcol IP key must be a nonempty literal",
+                                "only initcol:ip=... and literal initcol:global=... are supported",
                             ));
                         }
-                        compiled_actions.push(RuleAction::InitIp {
-                            key: key.to_owned(),
-                        });
                     } else {
                         return Err(LoadError::new(
                             line,

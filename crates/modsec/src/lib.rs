@@ -381,7 +381,7 @@ enum RuleAction {
     /// Export regex match groups into transaction TX variables.
     Capture,
     InitIp {
-        key: String,
+        key: Vec<u8>,
     },
     /// Bind the transaction to the GLOBAL namespace after this rule's actions.
     InitGlobal {
