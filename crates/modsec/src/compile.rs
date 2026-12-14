@@ -1201,24 +1201,8 @@ pub(super) fn compile(
                             ));
                         }
                         if matches!(operator, MethodOperator::Numeric(_))
-                            && matches!(
-                                target.variable.to_ascii_uppercase().as_str(),
-                                "REQUEST_HEADERS"
-                                    | "RESPONSE_HEADERS"
-                                    | "REQUEST_COOKIES"
-                                    | "ARGS"
-                                    | "ARGS_GET"
-                                    | "ARGS_POST"
-                            )
-                            && !matches!(
-                                target.variable.to_ascii_uppercase().as_str(),
-                                "ARGS"
-                                    | "ARGS_GET"
-                                    | "ARGS_POST"
-                                    | "ARGS_NAMES"
-                                    | "ARGS_GET_NAMES"
-                                    | "ARGS_POST_NAMES"
-                            )
+                            && target.variable.eq_ignore_ascii_case("REQUEST_HEADERS")
+                            && target.selector.is_none()
                         {
                             return Err(LoadError::new(
                                 line,

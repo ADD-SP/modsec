@@ -981,6 +981,46 @@ fn cookie_collections_named_duplicates_empty_values_and_absence_execute() {
 }
 
 #[test]
+fn numeric_request_header_collection_compares_each_candidate_in_order() {
+    let rule = r#"SecRule REQUEST_HEADERS:X-Fruit-Count "@gt 9" "id:916,phase:1,deny""#;
+    let headers = [Header {
+        name: b"X-Fruit-Count",
+        value: b"4",
+    }];
+    assert_eq!(
+        run(rule, Request::new("GET").with_headers(&headers)),
+        Outcome::Continue
+    );
+    let headers = [
+        Header {
+            name: b"X-Fruit-Count",
+            value: b"4",
+        },
+        Header {
+            name: b"X-Fruit-Count",
+            value: b"10",
+        },
+    ];
+    assert_eq!(
+        run(rule, Request::new("GET").with_headers(&headers)),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 916
+        }
+    );
+    assert_eq!(run(rule, Request::new("GET")), Outcome::Continue);
+    let malformed =
+        r#"SecRule REQUEST_HEADERS:X-Fruit-Count "@gt not-a-number" "id:917,phase:1,deny""#;
+    assert_eq!(
+        run(malformed, Request::new("GET").with_headers(&headers)),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 917
+        }
+    );
+}
+
+#[test]
 fn unsupported_variable_and_operator_are_errors() {
     assert!(
         Engine
