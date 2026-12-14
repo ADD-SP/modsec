@@ -75,17 +75,19 @@ peg::parser! {
             ws0() "SecAction" ws() a0:position!() quoted() a1:position!() ws0() ![_]
             { (a0, a1) }
         rule recommended_directive() =
-            "SecArgumentSeparator" / "SecArgumentsLimit" / "SecAuditEngine" /
-            "SecAuditLog" / "SecAuditLogParts" / "SecAuditLogRelevantStatus" /
-            "SecAuditLogType" / "SecCookieFormat" / "SecDataDir" /
-            "SecPcreMatchLimitRecursion" / "SecPcreMatchLimit" /
-            "SecRequestBodyAccess" / "SecRequestBodyJsonDepthLimit" /
-            "SecRequestBodyLimitAction" / "SecRequestBodyLimit" /
-            "SecRequestBodyNoFilesLimit" / "SecResponseBodyAccess" /
-            "SecResponseBodyLimit" / "SecResponseBodyLimitAction" /
-            "SecResponseBodyMimeType" / "SecRuleEngine" / "SecStatusEngine" /
-            "SecTmpDir" / "SecUnicodeMapFile" / "SecComponentSignature" /
-            "SecDefaultAction" / "SecMarker" / "SecRule"
+            // PEG ordered choice commits to the first successful literal. Put
+            // longer keywords first so a shared prefix cannot steal a token.
+            "SecAuditLogRelevantStatus" / "SecRequestBodyJsonDepthLimit" /
+            "SecRequestBodyNoFilesLimit" / "SecPcreMatchLimitRecursion" /
+            "SecResponseBodyLimitAction" / "SecRequestBodyLimitAction" /
+            "SecResponseBodyMimeType" / "SecComponentSignature" /
+            "SecArgumentSeparator" / "SecAuditLogParts" / "SecAuditLogType" /
+            "SecRequestBodyAccess" / "SecResponseBodyAccess" /
+            "SecArgumentsLimit" / "SecResponseBodyLimit" /
+            "SecPcreMatchLimit" / "SecRequestBodyLimit" / "SecAuditEngine" /
+            "SecCookieFormat" / "SecDefaultAction" / "SecRuleEngine" /
+            "SecStatusEngine" / "SecUnicodeMapFile" / "SecAuditLog" /
+            "SecDataDir" / "SecTmpDir" / "SecMarker" / "SecRule"
         pub rule declaration() -> (usize, usize, usize) =
             s:position!() ws0() name:$recommended_directive()
             !(['A'..='Z' | 'a'..='z' | '0'..='9' | '_'])
@@ -249,6 +251,20 @@ mod tests {
             assert!(parse_directive(input).is_err(), "accepted {input:?}");
         }
         assert_eq!(parse_directive("SecRuleEngine On").unwrap().name, "SecRuleEngine");
+    }
+
+    #[test]
+    fn directive_keyword_prefixes_are_disambiguated() {
+        for keyword in [
+            "SecAuditLog", "SecAuditLogParts", "SecAuditLogRelevantStatus",
+            "SecAuditLogType", "SecPcreMatchLimit", "SecPcreMatchLimitRecursion",
+            "SecRequestBodyLimit", "SecRequestBodyLimitAction",
+            "SecRequestBodyNoFilesLimit", "SecResponseBodyLimit",
+            "SecResponseBodyLimitAction", "SecRule", "SecRuleEngine",
+        ] {
+            let input = format!("{keyword} value");
+            assert_eq!(parse_directive(&input).unwrap().name, keyword);
+        }
     }
 
     #[test]
