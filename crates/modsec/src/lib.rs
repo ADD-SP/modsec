@@ -399,6 +399,8 @@ impl RuleSet {
                     mime.eq_ignore_ascii_case(b"application/x-www-form-urlencoded")
                 }),
             request_body_arguments: None,
+            request_body_error: false,
+            request_body_error_message: None,
             query_arguments: None,
             collections: self.collections.clone(),
             audit_decision: None,
@@ -747,6 +749,8 @@ pub struct Transaction<'s, 'r> {
     removed_rule_tags: Vec<String>,
     removed_rule_ids: Vec<RuleIdRemoval>,
     request_body_processor: String,
+    request_body_error: bool,
+    request_body_error_message: Option<String>,
     request_body_supports_no_files_limit: bool,
     request_body_arguments: Option<Vec<OwnedArgument<'r>>>,
     /// URI query arguments parsed once for this transaction; decoded bytes are owned.
@@ -781,6 +785,16 @@ impl<'s, 'r> Transaction<'s, 'r> {
     /// Selected supported request body processor, or an empty string.
     pub fn request_body_processor(&self) -> &str {
         &self.request_body_processor
+    }
+
+    /// Whether the selected body processor reported an error in this transaction.
+    pub fn request_body_error(&self) -> bool {
+        self.request_body_error
+    }
+
+    /// Diagnostic returned by the selected request-body parser, if any.
+    pub fn request_body_error_message(&self) -> Option<&str> {
+        self.request_body_error_message.as_deref()
     }
 
     /// Parsed URL-encoded body arguments, available after request body processing.
@@ -962,6 +976,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             &mut self.removed_rule_ids,
             &mut self.ip_collection_key,
             &mut self.request_body_processor,
+            self.request_body_error,
             &mut self.audit_override,
             &self.collections,
             &self.global_binding,
@@ -999,28 +1014,34 @@ impl<'s, 'r> Transaction<'s, 'r> {
             && self.request_body_processor == "URLENCODED"
             && self.request.request_body().is_some()
         {
-            self.request_body_arguments = Some(
-                parse_form(
-                    decision.inspected_body(),
-                    FormLimits {
-                        max_bytes: 1_048_576,
-                        max_fields: 10_000,
-                    },
-                )
-                .map_err(|_| TransactionError::State(state::StateError::PreviousExecutionFailed))?,
-            );
+            match parse_form(
+                decision.inspected_body(),
+                FormLimits {
+                    max_bytes: 1_048_576,
+                    max_fields: 10_000,
+                },
+            ) {
+                Ok(arguments) => self.request_body_arguments = Some(arguments),
+                Err(error) => {
+                    self.request_body_error = true;
+                    self.request_body_error_message = Some(error.to_string());
+                }
+            }
         }
         if !self.body_processed
             && self.request_body_processor == "JSON"
             && self.request.request_body().is_some()
         {
-            self.request_body_arguments = Some(
-                request_body::parse_json_arguments(
-                    decision.inspected_body(),
-                    self.ruleset.request_body_json_depth_limit,
-                )
-                .map_err(|_| TransactionError::State(state::StateError::PreviousExecutionFailed))?,
-            );
+            match request_body::parse_json_arguments(
+                decision.inspected_body(),
+                self.ruleset.request_body_json_depth_limit,
+            ) {
+                Ok(arguments) => self.request_body_arguments = Some(arguments),
+                Err(error) => {
+                    self.request_body_error = true;
+                    self.request_body_error_message = Some(error);
+                }
+            }
         }
         let request = if self.request.request_body().is_some() {
             self.request.with_request_body(decision.inspected_body())
@@ -1164,6 +1185,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             &mut self.removed_rule_ids,
             &mut self.ip_collection_key,
             &mut self.request_body_processor,
+            self.request_body_error,
             &mut self.audit_override,
             &self.collections,
             &self.global_binding,

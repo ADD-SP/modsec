@@ -94,7 +94,42 @@ fn json_body_arguments_are_extracted_and_errors_are_observable() {
             .with_request_body(malformed),
     );
     tx.process_request_headers().unwrap();
-    assert!(tx.process_request_body().is_err());
+    assert_eq!(
+        tx.process_request_body().unwrap(),
+        modsec::Outcome::Continue
+    );
+    assert!(tx.request_body_error());
+    assert!(tx.request_body_error_message().is_some());
+}
+
+#[test]
+fn reqbody_error_rule_observes_selected_json_failure_in_phase_two() {
+    let rules = modsec::Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@streq POST\" \"id:209910,phase:1,pass,ctl:requestBodyProcessor=JSON\"\n",
+            "SecRule REQBODY_ERROR \"!@eq 0\" \"id:209911,phase:2,deny,status:400\"\n",
+        ))
+        .unwrap();
+    let mut bad = rules.transaction(Request::new("POST").with_request_body(b"abcdef"));
+    bad.process_request_headers().unwrap();
+    assert_eq!(
+        bad.process_request_body().unwrap(),
+        modsec::Outcome::Deny {
+            status: 400,
+            rule_id: 209911
+        }
+    );
+    assert!(bad.request_body_error_message().is_some());
+    let mut good =
+        rules.transaction(Request::new("POST").with_request_body(br#"{"fruit":"pear"}"#));
+    good.process_request_headers().unwrap();
+    assert_eq!(
+        good.process_request_body().unwrap(),
+        modsec::Outcome::Continue
+    );
+    assert!(!good.request_body_error());
+    assert!(good.request_body_error_message().is_none());
 }
 
 #[test]

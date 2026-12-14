@@ -1064,6 +1064,7 @@ pub(super) fn compile(
                                 | "REQUEST_PROTOCOL"
                                 | "REQUEST_LINE"
                                 | "REQBODY_PROCESSOR"
+                                | "REQBODY_ERROR"
                                 | "RESPONSE_STATUS"
                                 | "RESPONSE_BODY"
                                 | "RESPONSE_HEADERS"
