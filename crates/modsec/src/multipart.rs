@@ -71,6 +71,7 @@ pub(crate) fn parse<'a>(
             result.push(OwnedArgument {
                 name: ArgumentBytes::Borrowed(name),
                 value: ArgumentBytes::Borrowed(&data[value_start..end]),
+                part_headers: Some(headers),
             });
         }
         let after = &data[end + marker.len()..];

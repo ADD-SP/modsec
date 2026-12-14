@@ -61,7 +61,7 @@ fn multipart_text_fields_are_parsed_in_phase_two_and_exposed_as_args() {
         name: b"Content-Type",
         value: b"multipart/form-data; boundary=\"fruit-boundary\"",
     }];
-    let body = b"--fruit-boundary\r\nContent-Disposition: form-data; name=\"fruit\"\r\n\r\npear\r\n--fruit-boundary\r\nContent-Disposition: form-data; name=\"color\"\r\n\r\ngreen\r\n--fruit-boundary--\r\n";
+    let body = b"--fruit-boundary\r\nContent-Disposition: form-data; name=\"fruit\"\r\nX-Color: yellow\r\n\r\npear\r\n--fruit-boundary\r\nContent-Disposition: form-data; name=\"color\"\r\n\r\ngreen\r\n--fruit-boundary--\r\n";
     let mut tx = rules.transaction(
         Request::new("POST")
             .with_headers(&headers)
@@ -79,6 +79,7 @@ fn multipart_text_fields_are_parsed_in_phase_two_and_exposed_as_args() {
     let fields = tx.request_body_arguments().unwrap();
     assert_eq!(fields.len(), 2);
     assert_eq!(fields[0].value.as_bytes(), b"pear");
+    assert_eq!(fields[0].part_headers, Some(b"Content-Disposition: form-data; name=\"fruit\"\r\nX-Color: yellow".as_slice()));
     assert!(matches!(
         fields[0].value,
         modsec::ArgumentBytes::Borrowed(_)

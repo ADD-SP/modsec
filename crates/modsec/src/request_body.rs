@@ -74,6 +74,7 @@ fn push_json_arg<'a>(
     out.push(crate::OwnedArgument {
         name: cow_bytes(key),
         value: cow_bytes(value),
+        part_headers: None,
     });
     Ok(())
 }

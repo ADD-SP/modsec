@@ -360,6 +360,7 @@ pub fn parse_form(body: &[u8], limits: FormLimits) -> Result<Vec<OwnedArgument<'
         fields.push(OwnedArgument {
             name: decode_component(name),
             value: decode_component(value),
+            part_headers: None,
         });
     }
     Ok(fields)
@@ -408,6 +409,8 @@ pub struct OwnedArgument<'a> {
     pub name: ArgumentBytes<'a>,
     /// Argument value (empty when `=` is absent).
     pub value: ArgumentBytes<'a>,
+    /// Raw headers of a parsed multipart part, when available.
+    pub part_headers: Option<&'a [u8]>,
 }
 
 fn decode_component(input: &[u8]) -> ArgumentBytes<'_> {
