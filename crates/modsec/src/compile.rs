@@ -990,7 +990,6 @@ pub(super) fn compile(
                         }) || matches!(
                             family.as_str(),
                             "MATCHED_VAR"
-                                | "MATCHED_VARS"
                                 | "REQUEST_METHOD"
                                 | "REQUEST_PROTOCOL"
                                 | "REQUEST_LINE"

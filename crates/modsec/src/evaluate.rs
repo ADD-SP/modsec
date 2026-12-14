@@ -167,13 +167,6 @@ pub(super) fn request_headers(
                                 bytes: std::borrow::Cow::Borrowed(value),
                             }]
                         })
-                    } else if selector.eq_ignore_ascii_case("MATCHED_VARS") {
-                        state.matched_value().map(|value| {
-                            vec![crate::variables::Value {
-                                key: None,
-                                bytes: std::borrow::Cow::Borrowed(value),
-                            }]
-                        })
                     } else if let Some(selected) = &selected {
                         let family = selector
                             .split(':')

@@ -1452,6 +1452,13 @@ SecRule MATCHED_VAR "@streq POST" "id:900082,phase:1,deny,status:403"
     }
 
     #[test]
+    fn matched_vars_is_rejected_until_plural_semantics_are_supported() {
+        assert!(Engine
+            .load("SecRuleEngine On\nSecRule MATCHED_VARS \"@streq x\" \"id:900083,phase:1,deny\"\n")
+            .is_err());
+    }
+
+    #[test]
     fn ip_setvar_missing_match_context_is_an_error_not_a_literal_or_empty_value() {
         let rules = Engine
             .load(
