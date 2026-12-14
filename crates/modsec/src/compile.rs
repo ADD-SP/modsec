@@ -711,6 +711,8 @@ pub(super) fn compile(
                         let supported = matches!(
                             family.as_str(),
                             "REQUEST_METHOD"
+                                | "REQUEST_PROTOCOL"
+                                | "REQUEST_LINE"
                                 | "RESPONSE_STATUS"
                                 | "RESPONSE_BODY"
                                 | "RESPONSE_HEADERS"
