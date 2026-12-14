@@ -280,28 +280,47 @@ mod tests {
             Err(SourceError::IncludeCycle(_))
         ));
         fs::write(dir.join("rules.conf"), "Include 123.conf\n").unwrap();
-        fs::write(dir.join("123.conf"), "SecRuleEngine On\n").unwrap();
-        assert!(
-            super::super::Engine
-                .load_file(dir.join("rules.conf"))
-                .is_ok()
+        fs::write(dir.join("123.conf"), "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq POST\" \"id:32,phase:1,deny,status:410\"\n").unwrap();
+        let rules = super::super::Engine
+            .load_file(dir.join("rules.conf"))
+            .unwrap();
+        let mut tx = rules.transaction(super::super::Request::new("POST"));
+        assert_eq!(
+            tx.process_request_headers().unwrap(),
+            super::super::Outcome::Deny {
+                status: 410,
+                rule_id: 32
+            }
         );
         fs::write(
             dir.join("rules.conf"),
             format!("Include {}\n", dir.join("123.conf").display()),
         )
         .unwrap();
-        assert!(
-            super::super::Engine
-                .load_file(dir.join("rules.conf"))
-                .is_ok()
+        fs::write(dir.join("123.conf"), "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq POST\" \"id:33,phase:1,deny,status:411\"\n").unwrap();
+        let rules = super::super::Engine
+            .load_file(dir.join("rules.conf"))
+            .unwrap();
+        let mut tx = rules.transaction(super::super::Request::new("POST"));
+        assert_eq!(
+            tx.process_request_headers().unwrap(),
+            super::super::Outcome::Deny {
+                status: 411,
+                rule_id: 33
+            }
         );
-        fs::write(dir.join("with space.conf"), "SecRuleEngine On\n").unwrap();
+        fs::write(dir.join("with space.conf"), "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq POST\" \"id:34,phase:1,deny,status:412\"\n").unwrap();
         fs::write(dir.join("rules.conf"), "Include \"with space.conf\"\n").unwrap();
-        assert!(
-            super::super::Engine
-                .load_file(dir.join("rules.conf"))
-                .is_ok()
+        let rules = super::super::Engine
+            .load_file(dir.join("rules.conf"))
+            .unwrap();
+        let mut tx = rules.transaction(super::super::Request::new("POST"));
+        assert_eq!(
+            tx.process_request_headers().unwrap(),
+            super::super::Outcome::Deny {
+                status: 412,
+                rule_id: 34
+            }
         );
         fs::remove_dir_all(dir).unwrap();
     }
