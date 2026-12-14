@@ -192,8 +192,7 @@ impl RuleSet {
             request,
             processed: false,
             processed_body: false,
-            processed_response: false,
-            processed_logging: false,
+            processed_response: [false; 6],
             processing_failed: false,
             state: state::TransactionState::default(),
             messages: Vec::new(),
@@ -326,8 +325,7 @@ pub struct Transaction<'s, 'r> {
     request: Request<'r>,
     processed: bool,
     processed_body: bool,
-    processed_response: bool,
-    processed_logging: bool,
+    processed_response: [bool; 6],
     processing_failed: bool,
     /// Mutable TX variables owned by this transaction, never shared by rulesets.
     state: state::TransactionState,
@@ -481,37 +479,29 @@ impl<'s, 'r> Transaction<'s, 'r> {
 
     /// Evaluate response-header phase-three rules exactly once.
     pub fn process_response_headers(&mut self) -> Result<Outcome, state::StateError> {
-        self.process_later_phase(3, false)
+        self.process_later_phase(3)
     }
 
     /// Evaluate response-body phase-four rules exactly once when access is enabled.
     pub fn process_response_body(&mut self) -> Result<Outcome, state::StateError> {
-        self.process_later_phase(4, false)
+        self.process_later_phase(4)
     }
 
     /// Evaluate logging phase-five rules exactly once.
     pub fn process_logging(&mut self) -> Result<Outcome, state::StateError> {
-        self.process_later_phase(5, true)
+        self.process_later_phase(5)
     }
 
-    fn process_later_phase(
-        &mut self,
-        phase: u8,
-        logging: bool,
-    ) -> Result<Outcome, state::StateError> {
+    fn process_later_phase(&mut self, phase: u8) -> Result<Outcome, state::StateError> {
         if self.processing_failed {
             return Err(state::StateError::PreviousExecutionFailed);
         }
-        let processed = if logging {
-            &mut self.processed_logging
-        } else {
-            &mut self.processed_response
-        };
+        let processed = &mut self.processed_response[usize::from(phase)];
         if *processed {
             return Ok(Outcome::Continue);
         }
         *processed = true;
-        if phase == 4 && self.ruleset.response_body_access && !self.response_mime_type_allowed() {
+        if phase == 4 && (!self.ruleset.response_body_access || !self.response_mime_type_allowed()) {
             return Ok(Outcome::Continue);
         }
         match evaluate::phase(
