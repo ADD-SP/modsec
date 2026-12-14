@@ -21,6 +21,16 @@ def failure_category(reason):
 SINGLE = pathlib.Path(__file__).with_name("run_fixture.py")
 
 
+def compare_redirect_url(expected, stages):
+    """Compare against an observed intervention URL; preserve absent evidence."""
+    if not isinstance(stages, list) or not stages:
+        return {"expected": expected, "assertion": "unavailable_evidence"}
+    interventions = [stage for stage in stages if stage.get("intervention")]
+    actual = interventions[-1].get("url", "") if interventions else ""
+    return {"expected": expected, "actual": actual,
+            "assertion": "matched" if actual == expected else "mismatch"}
+
+
 def main():
     if len(sys.argv) != 2:
         raise SystemExit("usage: run_batch.py REGRESSION_DIRECTORY")
@@ -56,17 +66,32 @@ def main():
                                  "actual_parser_error": None, "assertion": "mismatch"})
                     totals["failures"] += 1
                 else:
-                    # The native probe currently exposes stage outcomes and
-                    # rule-message callbacks, not debug/error/audit log files
-                    # or redirect URL. Do not count these assertions as passes.
                     unavailable = {}
-                    for key in ("debug_log", "error_log", "audit_log", "redirect_url"):
+                    assertions = {}
+                    for key in ("debug_log", "error_log", "audit_log"):
                         if key in expected:
                             unavailable[key] = {"expected": expected[key],
                                                 "assertion": "unavailable_evidence"}
+                    if "redirect_url" in expected:
+                        # Upstream checks the URL attached to the transaction's
+                        # disruptive intervention. Empty URL is observed negative
+                        # evidence, not missing evidence.
+                        result = compare_redirect_url(expected["redirect_url"], observation.get("stages"))
+                        assertions["redirect_url"] = result
+                        if result["assertion"] != "unavailable_evidence":
+                            if result["assertion"] == "mismatch":
+                                item.update({"status": "failure", "category": "redirect_url_assertion_mismatch"})
+                                totals["failures"] += 1
+                            else:
+                                totals["observed"] += 1
+                        else:
+                            unavailable["redirect_url"] = result
+                            totals["observed"] += 1
+                    else:
+                        totals["observed"] += 1
                     item["expected_assertions"] = unavailable
+                    item["assertions"] = assertions
                     item["unverified_expected_fields"] = sorted(unavailable)
-                    totals["observed"] += 1
             else:
                 message = result.stderr.strip()
                 unsupported = message.startswith("unsupported ") or "native reference runner not found" in message

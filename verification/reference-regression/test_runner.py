@@ -6,6 +6,9 @@ import subprocess
 import tempfile
 import unittest
 import shutil
+import sys
+sys.path.insert(0, str(pathlib.Path(__file__).parent))
+from run_batch import compare_redirect_url
 
 HERE = pathlib.Path(__file__).parent
 FIXTURE = pathlib.Path("/opt/modsecurity-3.0.17/test/test-cases/regression/action-block.json")
@@ -99,12 +102,16 @@ class NativeMessageTests(unittest.TestCase):
 
 @unittest.skipUnless(FIXTURE.exists(), "official local fixture corpus is unavailable")
 class RunnerTests(unittest.TestCase):
+    def test_redirect_url_missing_stage_evidence_is_not_negative(self):
+        self.assertEqual(compare_redirect_url("https://example.invalid/", None),
+                         {"expected": "https://example.invalid/", "assertion": "unavailable_evidence"})
+
     def test_non_http_assertions_are_retained_as_unavailable_evidence(self):
         record = {"title": "benign non-HTTP evidence assertion",
                   "rules": ["SecRuleEngine On", 'SecRule REQUEST_URI "@streq /" "id:987654,phase:1,pass"'],
                   "request": {"method": "GET", "uri": "/", "headers": {}},
                   "expected": {"http_code": 200, "debug_log": "expected diagnostic",
-                               "redirect_url": "https://example.invalid/local"}}
+                               "redirect_url": ""}}
         with tempfile.TemporaryDirectory() as directory:
             root = pathlib.Path(directory)
             fixture = root / "synthetic.json"
@@ -116,16 +123,50 @@ class RunnerTests(unittest.TestCase):
         observed = rows[0]
         self.assertEqual(observed["status"], "observed")
         self.assertEqual(observed["expected_assertions"], {
-            "debug_log": {"expected": "expected diagnostic", "assertion": "unavailable_evidence"},
-            "redirect_url": {"expected": "https://example.invalid/local", "assertion": "unavailable_evidence"}})
-        self.assertEqual(observed["unverified_expected_fields"], ["debug_log", "redirect_url"])
+            "debug_log": {"expected": "expected diagnostic", "assertion": "unavailable_evidence"}})
+        self.assertEqual(observed["assertions"]["redirect_url"],
+                         {"expected": "", "actual": "", "assertion": "matched"})
+        self.assertEqual(observed["unverified_expected_fields"], ["debug_log"])
         self.assertEqual(rows[-1]["summary"]["observed"], 1)
+
+    def test_redirect_url_positive_and_negative_known_answers(self):
+        base = {"title": "benign redirect URL predicate", "rules": ["SecRuleEngine On",
+                'SecRule REQUEST_URI "@streq /" "id:987655,phase:1,redirect:https://example.invalid/next"'],
+                "request": {"method": "GET", "uri": "/", "headers": {}}}
+        base["expected"] = {"redirect_url": "https://example.invalid/next"}
+        matched = self.run_batch_record(base)
+        self.assertEqual(matched.returncode, 0, matched.stderr)
+        self.assertEqual(json.loads(matched.stdout.splitlines()[0])["assertions"]["redirect_url"]["assertion"], "matched")
+        base["expected"] = {"redirect_url": "https://example.invalid/wrong"}
+        mismatch = self.run_batch_record(base)
+        self.assertEqual(mismatch.returncode, 0, mismatch.stderr)
+        row = json.loads(mismatch.stdout.splitlines()[0])
+        self.assertEqual(row["status"], "failure")
+        self.assertEqual(row["assertions"]["redirect_url"]["assertion"], "mismatch")
+
+    def test_redirect_url_expected_absence_is_observed_negative(self):
+        record = {"title": "benign no-redirect predicate", "rules": ["SecRuleEngine On",
+                  'SecRule REQUEST_URI "@streq /" "id:987656,phase:1,pass"'],
+                  "request": {"method": "GET", "uri": "/", "headers": {}},
+                  "expected": {"redirect_url": "https://example.invalid/absent"}}
+        result = self.run_batch_record(record)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        row = json.loads(result.stdout.splitlines()[0])
+        self.assertEqual(row["assertions"]["redirect_url"]["actual"], "")
+        self.assertEqual(row["assertions"]["redirect_url"]["assertion"], "mismatch")
 
     def run_record(self, record, index="0"):
         with tempfile.NamedTemporaryFile("w", encoding="utf-8") as f:
             json.dump([record], f)
             f.flush()
             return subprocess.run(["python3", str(SCRIPT), f.name, index], text=True,
+                                  stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+
+    def run_batch_record(self, record):
+        with tempfile.TemporaryDirectory() as directory:
+            path = pathlib.Path(directory) / "case.json"
+            path.write_text(json.dumps([record]), encoding="utf-8")
+            return subprocess.run(["python3", str(HERE / "run_batch.py"), directory], text=True,
                                   stdout=subprocess.PIPE, stderr=subprocess.PIPE)
 
     def test_known_answer_match(self):
