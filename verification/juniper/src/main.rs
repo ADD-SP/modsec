@@ -232,6 +232,24 @@ impl Derivation<'_> {
         )
     }
 
+    fn macro_rule(&mut self) -> (String, String, String, String) {
+        self.visits.push("expression:run_time_string");
+        let macro_source = match self.alternative("run_time_string_variable", 3) {
+            0 => "TX.juniper",
+            1 => "MATCHED_VAR",
+            _ => "REQUEST_METHOD",
+        };
+        let macro_value = format!("%{{{macro_source}}}");
+        let operator = format!("@streq {macro_value}");
+        let message = format!("msg:'value {macro_value}'");
+        (
+            macro_source.to_string(),
+            operator,
+            message,
+            "pass,log".to_string(),
+        )
+    }
+
     fn rule(&mut self) -> (String, &'static str, String, String) {
         let variable = self.variables();
         // Operator alternatives mirror SecLang's `op` productions in the
@@ -668,16 +686,18 @@ fn case(seed: u64, n: u64, mode: &str) -> String {
             ));
         }
         if mode == "grammar" && n.is_multiple_of(5) {
-            // Derive a run_time_string variable production, then use the same
-            // node in the operator argument and message; no external effects.
-            let (source, runtime_variable) = match rng.pick(3) {
-                0 => ("TX.juniper", "TX.juniper"),
-                1 => ("MATCHED_VAR", "MATCHED_VAR"),
-                _ => ("REQUEST_METHOD", "REQUEST_METHOD"),
+            // Reuse one runtime-macro node in both the operator argument and
+            // action message, preserving grammar attributes across productions.
+            let (source, operator, message, terminal_action) = {
+                let mut derivation = Derivation {
+                    rng: &mut rng,
+                    visits: Vec::new(),
+                };
+                derivation.macro_rule()
             };
             rules.push_str(&format!(
-                "SecRule {source} \"@streq %{{{runtime_variable}}}\" \"id:{},phase:5,pass,log,msg:'value %{{{runtime_variable}}}'\"\n",
-                1_200_000 + n % 100_000
+                "SecRule {source} \"{operator}\" \"id:{},phase:5,{terminal_action},{message}\"\n",
+                1_200_000 + n % 100_000,
             ));
         }
         if n.is_multiple_of(4) {
@@ -1110,7 +1130,8 @@ mod tests {
         for index in (0..3_000).step_by(5) {
             let output = case(29, index, "grammar");
             for variable in ["TX.juniper", "MATCHED_VAR", "REQUEST_METHOD"] {
-                if output.contains(&format!("%{{{variable}}}")) {
+                let macro_text = format!("%{{{variable}}}");
+                if output.matches(&macro_text).count() >= 2 {
                     macros.insert(variable);
                 }
             }
