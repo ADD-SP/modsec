@@ -503,6 +503,8 @@ pub(super) fn compile(
                                 "sha1" => crate::Transformation::Sha1,
                                 "htmlEntityDecode" => crate::Transformation::HtmlEntityDecode,
                                 "jsDecode" => crate::Transformation::JsDecode,
+                                "normalizePath" => crate::Transformation::NormalizePath,
+                                "normalizePathWin" => crate::Transformation::NormalizePathWin,
                                 _ => {
                                     return Err(LoadError::new(
                                         line,

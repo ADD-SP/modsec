@@ -37,6 +37,10 @@ pub enum Transformation {
     HtmlEntityDecode,
     /// Decode JavaScript backslash escapes, preserving malformed sequences.
     JsDecode,
+    /// Collapse ordinary dot segments and repeated separators in a path.
+    NormalizePath,
+    /// As `NormalizePath`, also treating backslashes as Windows separators.
+    NormalizePathWin,
 }
 
 /// Apply a transformation list to bytes, preserving an input borrow when possible.
@@ -73,9 +77,52 @@ pub fn apply_transformations<'a>(
             Transformation::Sha1 => sha1(value),
             Transformation::HtmlEntityDecode => html_entity_decode(value),
             Transformation::JsDecode => js_decode(value),
+            Transformation::NormalizePath => normalize_path(value, false),
+            Transformation::NormalizePathWin => normalize_path(value, true),
         };
     }
     value
+}
+
+fn normalize_path(value: Cow<'_, [u8]>, win: bool) -> Cow<'_, [u8]> {
+    let input = value.as_ref();
+    if input.is_empty() {
+        return value;
+    }
+    let separator = |b: u8| b == b'/' || (win && b == b'\\');
+    let absolute = separator(input[0]);
+    let trailing = separator(*input.last().unwrap_or(&0));
+    let mut segments: Vec<&[u8]> = Vec::new();
+    let mut start = 0;
+    for i in 0..=input.len() {
+        if i == input.len() || separator(input[i]) {
+            let part = &input[start..i];
+            if part == b"." {
+            } else if part == b".."
+                && !segments.is_empty()
+                && segments.last().copied() != Some(&b".."[..])
+            {
+                segments.pop();
+            } else if !part.is_empty() {
+                segments.push(part);
+            }
+            start = i + 1;
+        }
+    }
+    let mut out = Vec::with_capacity(input.len());
+    if absolute {
+        out.push(b'/');
+    }
+    for (n, part) in segments.iter().enumerate() {
+        if n > 0 {
+            out.push(b'/');
+        }
+        out.extend_from_slice(part);
+    }
+    if trailing && !out.is_empty() && out.last() != Some(&b'/') {
+        out.push(b'/');
+    }
+    if out == input { value } else { Cow::Owned(out) }
 }
 
 fn sha1(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
