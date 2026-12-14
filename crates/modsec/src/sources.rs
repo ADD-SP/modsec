@@ -84,10 +84,13 @@ fn expand(
             let include = value.trim();
             if include.is_empty() || include.contains('*') || include.contains('?') {
                 stack.pop();
-                return Err(SourceError::Rule(super::LoadError::new(
-                    1,
-                    "Include requires one literal local path",
-                )));
+                return Err(SourceError::RuleAt {
+                    path: canonical.clone(),
+                    source: super::LoadError::new(
+                        index + 1,
+                        "Include requires one literal local path",
+                    ),
+                });
             }
             let target = canonical
                 .parent()
@@ -189,6 +192,25 @@ mod tests {
             fs::canonicalize(dir.join("a/grand.conf")).unwrap()
         );
         assert_eq!(got[2].line, 1);
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn malformed_nested_include_reports_its_origin_and_line() {
+        let dir = directory();
+        fs::create_dir_all(dir.join("nested")).unwrap();
+        fs::write(dir.join("main.conf"), "Include nested/child.conf\n").unwrap();
+        fs::write(
+            dir.join("nested/child.conf"),
+            "# comment\nInclude *.conf\n",
+        )
+        .unwrap();
+
+        assert!(matches!(
+            load(&dir.join("main.conf")),
+            Err(SourceError::RuleAt { path, source })
+                if path.ends_with("nested/child.conf") && source.line() == 2
+        ));
         fs::remove_dir_all(dir).unwrap();
     }
 
