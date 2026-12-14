@@ -196,6 +196,29 @@ pub enum AuditEngineMode {
     RelevantOnly,
 }
 
+/// Supported audit destination routing mode.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum AuditLogType {
+    Serial,
+}
+
+/// Immutable configured audit destination metadata. Paths are never opened by the engine.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct AuditDestination {
+    pub log_type: AuditLogType,
+    pub path: String,
+}
+
+/// Caller-controlled destination for an already-produced audit record.
+pub trait AuditSink {
+    type Error;
+    fn write_record(
+        &mut self,
+        destination: &AuditDestination,
+        record: &[u8],
+    ) -> Result<(), Self::Error>;
+}
+
 /// Condition stored in the immutable executable rule representation.
 #[derive(Debug, Clone)]
 enum RuleCondition {
@@ -356,6 +379,7 @@ pub enum Severity {
 pub struct RuleSet {
     mode: RuleEngineMode,
     audit_engine: AuditEngineMode,
+    audit_destination: Option<AuditDestination>,
     audit_relevant_status: Result<regex::Regex, String>,
     rules: Vec<Rule>,
     collections: collections::CollectionStore,
@@ -375,6 +399,11 @@ pub struct RuleSet {
     unicode_map: Option<UnicodeMap>,
 }
 impl RuleSet {
+    /// Selected audit destination; metadata only, never opened by the engine.
+    pub fn audit_destination(&self) -> Option<&AuditDestination> {
+        self.audit_destination.as_ref()
+    }
+
     /// Return the effective SecCookieFormat value (0 by default).
     pub fn cookie_format(&self) -> u8 {
         self.cookie_format
@@ -524,6 +553,8 @@ impl Engine {
         let mut cookie_format = 0u8;
         let mut unicode_map = None;
         let mut audit_engine = AuditEngineMode::Off;
+        let mut audit_log_type = AuditLogType::Serial;
+        let mut audit_log_path: Option<String> = None;
         let mut audit_relevant_status = regex::Regex::new("^(?:5\\d\\d|4\\d\\d)$")
             .map_err(|error| {
                 LoadError::new(1, format!("invalid default audit status regex: {error}"))
@@ -653,6 +684,46 @@ impl Engine {
                         directive.body.trim().parse::<u32>().map_err(|_| {
                             LoadError::new(line, "invalid SecPcreMatchLimitRecursion value")
                         })?;
+                        continue;
+                    }
+                    name if name.eq_ignore_ascii_case("SecAuditLogType") => {
+                        audit_log_type = match directive.body.trim().to_ascii_lowercase().as_str() {
+                            "serial" => AuditLogType::Serial,
+                            _ => {
+                                return Err(LoadError::new(
+                                    line,
+                                    "unsupported SecAuditLogType (supported: Serial)",
+                                ));
+                            }
+                        };
+                        continue;
+                    }
+                    name if name.eq_ignore_ascii_case("SecAuditLog") => {
+                        let operand = directive.body.trim();
+                        let path = if operand.starts_with('"')
+                            && operand.ends_with('"')
+                            && operand.len() >= 2
+                        {
+                            if operand[1..operand.len() - 1].contains('"') {
+                                return Err(LoadError::new(
+                                    line,
+                                    "invalid quoted SecAuditLog destination",
+                                ));
+                            }
+                            operand[1..operand.len() - 1].to_owned()
+                        } else {
+                            if operand.contains('"') {
+                                return Err(LoadError::new(
+                                    line,
+                                    "invalid quoted SecAuditLog destination",
+                                ));
+                            }
+                            operand.to_owned()
+                        };
+                        if path.is_empty() || path.contains(' ') {
+                            return Err(LoadError::new(line, "invalid SecAuditLog destination"));
+                        }
+                        audit_log_path = Some(path);
                         continue;
                     }
                     name if name.eq_ignore_ascii_case("SecAuditEngine") => {
@@ -850,9 +921,14 @@ impl Engine {
             RuleEngineMode::Off => request_body::EngineMode::Off,
             RuleEngineMode::DetectionOnly => request_body::EngineMode::DetectionOnly,
         };
+        let audit_destination = audit_log_path.map(|path| AuditDestination {
+            log_type: audit_log_type,
+            path,
+        });
         Ok(RuleSet {
             mode,
             audit_engine,
+            audit_destination,
             audit_relevant_status,
             rules,
             collections: collections::CollectionStore::default(),
@@ -1009,6 +1085,22 @@ impl<'s, 'r> Transaction<'s, 'r> {
     /// does not write files or invoke an audit sink.
     pub fn audit_decision(&self) -> Option<bool> {
         self.audit_decision
+    }
+
+    /// Dispatch a caller-produced record when audit selection is eligible.
+    /// Serialization is deliberately caller-owned; no filesystem or network access occurs.
+    pub fn dispatch_audit_record<S: AuditSink>(
+        &self,
+        record: &[u8],
+        sink: &mut S,
+    ) -> Option<Result<(), S::Error>> {
+        if self.audit_decision != Some(true) {
+            return None;
+        }
+        self.ruleset
+            .audit_destination
+            .as_ref()
+            .map(|destination| sink.write_record(destination, record))
     }
 
     /// Return the URI bytes borrowed from the request.
@@ -1374,7 +1466,17 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 AuditEngineMode::Off => false,
                 AuditEngineMode::On => true,
                 AuditEngineMode::RelevantOnly => {
-                    if let Some(status) = self.request.response_status() {
+                    // v3.0.17 saves a RelevantOnly transaction when either its
+                    // response status is selected or it has a rule message not
+                    // suppressed by `noauditlog`. This is independent of a
+                    // message's `audit_logging` policy annotation.
+                    let rule_event = self
+                        .messages
+                        .iter()
+                        .any(|message| message.audit_logging != Some(false));
+                    if rule_event {
+                        true
+                    } else if let Some(status) = self.request.response_status() {
                         let regex =
                             self.ruleset
                                 .audit_relevant_status
