@@ -57,6 +57,26 @@ fn unconditional_actions_publish_metadata_and_respect_nolog_in_source_order() {
 }
 
 #[test]
+fn message_list_excludes_tag_only_and_empty_message_records_but_keeps_later_messages() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecAction \"id:820,phase:1,log,tag:'fruit:red',pass\"\n",
+            "SecAction \"id:821,phase:1,log,msg:'',tag:'fruit:empty',pass\"\n",
+            "SecAction \"id:822,phase:1,tag:'fruit:ripe',msg:'visible',pass\"\n",
+        ))
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.messages().len(), 2);
+    assert_eq!(tx.messages()[0].rule_id, 821);
+    assert_eq!(tx.messages()[0].message.as_deref(), Some(""));
+    assert_eq!(tx.messages()[0].tags, ["fruit:empty"]);
+    assert_eq!(tx.messages()[1].rule_id, 822);
+    assert_eq!(tx.messages()[1].tags, ["fruit:ripe"]);
+}
+
+#[test]
 fn unconditional_message_metadata_rejects_malformed_values() {
     for action in ["tag:'',", "ver:'',", "severity:violet,"] {
         let source = format!("SecRuleEngine On\\nSecAction \\\"id:810,phase:1,{action}pass\\\"\\n");
