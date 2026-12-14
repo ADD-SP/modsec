@@ -8,9 +8,9 @@ use modsec::builtins::{
 use modsec_pcre2::{CompiledRegex, MatchOptions};
 use serde_json::{Value, json};
 use std::io::{self, BufRead};
-use std::path::{Path, PathBuf};
+use std::path::Path;
 
-fn run(row: &Value) -> Value {
+fn run(row: &Value, fixture_root: Option<&Path>) -> Value {
     // Imported official cases wrap the authorized UnitInvocation in a unit field.
     let invocation = row.get("unit").unwrap_or(row);
     let input = invocation.get("input").unwrap_or(&Value::Null);
@@ -112,7 +112,7 @@ fn run(row: &Value) -> Value {
                     )
                 }
                 Ok(None) => match Lists::parse(name, param) {
-                    Ok(Some(Lists::PmFromFile(_))) => match resolve_local_list(param) {
+                    Ok(Some(Lists::PmFromFile(_))) => match resolve_local_list(param, fixture_root) {
                         Ok(resolved) => {
                             let matched = resolved.is_match(&bytes);
                             let capture = resolved.capture(&bytes);
@@ -162,7 +162,7 @@ fn run(row: &Value) -> Value {
                 Err(error) => (None, None, vec![error.to_string()], false),
             },
             Some("list") => match Lists::parse(name, param) {
-                Ok(Some(Lists::PmFromFile(_))) => match resolve_local_list(param) {
+                Ok(Some(Lists::PmFromFile(_))) => match resolve_local_list(param, fixture_root) {
                     Ok(resolved) => (
                         Some(resolved.is_match(&bytes)),
                         resolved.capture(&bytes),
@@ -281,10 +281,10 @@ fn known_operator(name: &[u8]) -> bool {
     .any(|candidate| name.eq_ignore_ascii_case(candidate))
 }
 
-fn resolve_local_list(parameter: &[u8]) -> Result<Lists, String> {
-    let root = std::env::var_os("CANDIDATE_UNIT_FIXTURE_ROOT")
-        .map(PathBuf::from)
-        .ok_or_else(|| "CANDIDATE_UNIT_FIXTURE_ROOT is not configured".to_owned())?;
+fn resolve_local_list(parameter: &[u8], fixture_root: Option<&Path>) -> Result<Lists, String> {
+    let root = fixture_root
+        .map(Path::to_path_buf)
+        .ok_or_else(|| "fixture root is not configured".to_owned())?;
     let root = root
         .canonicalize()
         .map_err(|e| format!("cannot resolve fixture root {}: {e}", root.display()))?;
@@ -323,9 +323,10 @@ fn execution_error(message: &str) -> Value {
 }
 
 fn main() {
+    let fixture_root = std::env::var_os("CANDIDATE_UNIT_FIXTURE_ROOT").map(std::path::PathBuf::from);
     for line in io::stdin().lock().lines().map_while(Result::ok) {
         let result =
-            std::panic::catch_unwind(|| serde_json::from_str::<Value>(&line).map(|row| run(&row)));
+            std::panic::catch_unwind(|| serde_json::from_str::<Value>(&line).map(|row| run(&row, fixture_root.as_deref())));
         match result {
             Ok(Ok(observation)) => println!(
                 "{}",
@@ -346,11 +347,13 @@ fn main() {
 #[cfg(test)]
 mod tests {
     use super::run;
+    use std::path::Path;
+    fn run_test(value: &serde_json::Value) -> serde_json::Value { run_test(value, None) }
     use serde_json::json;
 
     #[test]
     fn invokes_transformation_on_exact_byte_array() {
-        let result = run(
+        let result = run_test(
             &json!({"mode":"transformation","name":"lowercase","param":"",
             "input":{"bytes":[65,0,66]},"invoke":true}),
         );
@@ -361,7 +364,7 @@ mod tests {
 
     #[test]
     fn invokes_predicate_without_inventing_output() {
-        let result = run(
+        let result = run_test(
             &json!({"mode":"operator","name":"contains","param":"needle",
             "input":{"bytes":b"a needle".to_vec()},"invoke":true}),
         );
@@ -371,19 +374,19 @@ mod tests {
 
     #[test]
     fn classifies_operator_dispatch_separately_from_parameter_errors() {
-        let success = run(&json!({"mode":"operator","name":"contains","param":"x",
+        let success = run_test(&json!({"mode":"operator","name":"contains","param":"x",
             "input":{"bytes":[120]},"invoke":true}));
         assert_eq!(success["status"], "observed");
         assert_eq!(success["ret"], true);
 
-        let malformed = run(
+        let malformed = run_test(
             &json!({"mode":"operator","name":"validateByteRange","param":"bad",
             "input":{"bytes":[120]},"invoke":true}),
         );
         assert_eq!(malformed["status"], "execution_error");
         assert!(!malformed["errors"].as_array().unwrap().is_empty());
 
-        let unknown = run(
+        let unknown = run_test(
             &json!({"mode":"operator","name":"notAnOperator","param":"x",
             "input":{"bytes":[120]},"invoke":true}),
         );
@@ -393,22 +396,22 @@ mod tests {
 
     #[test]
     fn rejects_malformed_bytes_and_honors_invoke_flag() {
-        let malformed = run(&json!({"mode":"transformation","name":"lowercase",
+        let malformed = run_test(&json!({"mode":"transformation","name":"lowercase",
             "input":{"bytes":[256]},"invoke":true}));
         assert_eq!(malformed["status"], "execution_error");
-        let skipped = run(&json!({"mode":"transformation","name":"lowercase",
+        let skipped = run_test(&json!({"mode":"transformation","name":"lowercase",
             "input":{"bytes":[]},"invoke":false}));
         assert_eq!(skipped["status"], "not_invoked");
     }
 
     #[test]
     fn preserves_predicate_outcome_when_resource_context_is_unavailable() {
-        let resource = run(&json!({"mode":"operator","name":"contains","param":"x",
+        let resource = run_test(&json!({"mode":"operator","name":"contains","param":"x",
             "input":{"bytes":[120]},"resources":{"path":"dictionary.txt"},"invoke":true}));
         assert_eq!(resource["status"], "partial");
         assert_eq!(resource["ret"], true);
         assert_eq!(resource["unsupported_fields"][0], "ret");
-        let override_case = run(&json!({"mode":"operator","name":"detectSQLi","param":"",
+        let override_case = run_test(&json!({"mode":"operator","name":"detectSQLi","param":"",
             "input":{"bytes":[120]},"flags":{"libinjection_override":"error"},"invoke":true}));
         assert_eq!(override_case["status"], "unsupported");
         assert!(override_case.get("ret").is_none());
@@ -416,7 +419,7 @@ mod tests {
 
     #[test]
     fn capture_requests_are_not_misreported_as_complete_observations() {
-        let result = run(&json!({"mode":"operator","name":"contains","param":"x",
+        let result = run_test(&json!({"mode":"operator","name":"contains","param":"x",
             "input":{"bytes":[120]},"capture":1,"invoke":true}));
         assert_eq!(result["status"], "observed");
         assert_eq!(result["ret"], true);
@@ -426,11 +429,11 @@ mod tests {
 
     #[test]
     fn invokes_regex_using_public_pcre2_api_and_reports_capture_only_when_requested() {
-        let result = run(&json!({"mode":"operator","name":"@rx","param":"(a)(b)",
+        let result = run_test(&json!({"mode":"operator","name":"@rx","param":"(a)(b)",
             "input":{"bytes":[120,97,98,121]},"capture":1,"invoke":true}));
         assert_eq!(result["ret"], true);
         assert_eq!(result["output"], json!([97, 98]));
-        let no_capture = run(&json!({"mode":"operator","name":"@rx","param":"a+",
+        let no_capture = run_test(&json!({"mode":"operator","name":"@rx","param":"a+",
             "input":{"bytes":[97]},"invoke":true}));
         assert_eq!(no_capture["ret"], true);
         assert!(no_capture.get("output").is_none());
@@ -438,17 +441,17 @@ mod tests {
 
     #[test]
     fn official_regex_aliases_and_global_flag_are_exercised() {
-        let rx = run(&json!({"mode":"operator","name":"@rx","param":"a",
+        let rx = run_test(&json!({"mode":"operator","name":"@rx","param":"a",
             "input":{"bytes":[97,120,97]},"capture":1,"invoke":true}));
-        let global = run(&json!({"mode":"operator","name":"@rxGlobal","param":"a",
+        let global = run_test(&json!({"mode":"operator","name":"@rxGlobal","param":"a",
             "input":{"bytes":[97,120,97]},"capture":1,"invoke":true}));
-        let bare_rx = run(&json!({"mode":"operator","name":"rx","param":"a",
+        let bare_rx = run_test(&json!({"mode":"operator","name":"rx","param":"a",
             "input":{"bytes":[97,120,97]},"capture":1,"invoke":true}));
-        let bare_global = run(&json!({"mode":"operator","name":"rxGlobal","param":"a",
+        let bare_global = run_test(&json!({"mode":"operator","name":"rxGlobal","param":"a",
             "input":{"bytes":[97,120,97]},"capture":1,"invoke":true}));
-        let bare_rx = run(&json!({"mode":"operator","name":"rx","param":"a",
+        let bare_rx = run_test(&json!({"mode":"operator","name":"rx","param":"a",
             "input":{"bytes":[97,120,97]},"capture":1,"invoke":true}));
-        let bare_global = run(&json!({"mode":"operator","name":"rxGlobal","param":"a",
+        let bare_global = run_test(&json!({"mode":"operator","name":"rxGlobal","param":"a",
             "input":{"bytes":[97,120,97]},"capture":1,"invoke":true}));
         assert_eq!(rx["ret"], true);
         assert_eq!(global["ret"], true);
@@ -466,14 +469,14 @@ mod tests {
 
     #[test]
     fn invokes_svnr_identity_operator_through_public_api() {
-        let result = run(
+        let result = run_test(
             &json!({"mode":"operator","name":"verifySVNR","param":"\\d+",
             "input":{"bytes":b"1000000003".to_vec()},"invoke":true}),
         );
         assert_eq!(result["status"], "observed");
         assert_eq!(result["ret"], true);
 
-        let invalid = run(
+        let invalid = run_test(
             &json!({"mode":"operator","name":"verifySVNR","param":"\\d+",
             "input":{"bytes":b"1000000004".to_vec()},"invoke":true}),
         );
@@ -483,19 +486,19 @@ mod tests {
 
     #[test]
     fn invokes_public_list_and_identity_operators() {
-        let phrases = run(&json!({"mode":"operator","name":"@pm","param":"alpha beta",
+        let phrases = run_test(&json!({"mode":"operator","name":"@pm","param":"alpha beta",
             "input":{"bytes":b"BETA".to_vec()},"capture":1,"invoke":true}));
         assert_eq!(phrases["status"], "observed");
         assert_eq!(phrases["ret"], true);
         assert_eq!(phrases["output"], json!(b"beta".to_vec()));
 
-        let ip = run(
+        let ip = run_test(
             &json!({"mode":"operator","name":"@ipMatch","param":"192.0.2.0/24",
             "input":{"bytes":b"192.0.2.9".to_vec()},"invoke":true}),
         );
         assert_eq!(ip["ret"], true);
 
-        let identity = run(
+        let identity = run_test(
             &json!({"mode":"operator","name":"verifyCC","param":"\\\\d+",
             "input":{"bytes":b"5484605089158216".to_vec()},"capture":1,"invoke":true}),
         );
@@ -510,22 +513,21 @@ mod tests {
         let _ = std::fs::remove_dir_all(&root);
         std::fs::create_dir_all(root.join("lists")).expect("create isolated test fixture");
         std::fs::write(root.join("lists/phrases.txt"), b"needle\nother\n").expect("write fixture");
-        // SAFETY: this test is the sole writer of this process environment key.
-        unsafe {
-            std::env::set_var("CANDIDATE_UNIT_FIXTURE_ROOT", &root);
-        }
         let found = run(
             &json!({"mode":"operator","name":"@pmFromFile","param":"lists/phrases.txt","input":{"bytes":[120,110,101,101,100,108,101]},"invoke":true}),
+            Some(&root),
         );
         assert_eq!(found["status"], "observed");
         assert_eq!(found["ret"], true);
         let escaped = run(
             &json!({"mode":"operator","name":"@pmFromFile","param":"../outside.txt","input":{"bytes":[]},"invoke":true}),
+            Some(&root),
         );
         assert_eq!(escaped["status"], "execution_error");
         assert!(escaped["errors"][0].as_str().is_some());
         let missing = run(
             &json!({"mode":"operator","name":"@pmFromFile","param":"missing.txt","input":{"bytes":[]},"invoke":true}),
+            Some(&root),
         );
         assert_eq!(missing["status"], "execution_error");
         let _ = std::fs::remove_dir_all(root);
