@@ -108,8 +108,7 @@ fn run(row: &Value) -> Value {
                     )
                 }
                 Ok(None) => match Lists::parse(name, param) {
-                    Ok(Some(list @ Lists::PmFromFile(_))) => match resolve_local_list(&list, param)
-                    {
+                    Ok(Some(Lists::PmFromFile(_))) => match resolve_local_list(param) {
                         Ok(resolved) => {
                             let matched = resolved.is_match(&bytes);
                             let capture = resolved.capture(&bytes);
@@ -159,7 +158,7 @@ fn run(row: &Value) -> Value {
                 Err(error) => (None, None, vec![error.to_string()], false),
             },
             Some("list") => match Lists::parse(name, param) {
-                Ok(Some(list @ Lists::PmFromFile(_))) => match resolve_local_list(&list, param) {
+                Ok(Some(Lists::PmFromFile(_))) => match resolve_local_list(param) {
                     Ok(resolved) => (
                         Some(resolved.is_match(&bytes)),
                         resolved.capture(&bytes),
@@ -232,7 +231,7 @@ fn run(row: &Value) -> Value {
     observation
 }
 
-fn resolve_local_list(list: &Lists, parameter: &[u8]) -> Result<Lists, String> {
+fn resolve_local_list(parameter: &[u8]) -> Result<Lists, String> {
     let root = std::env::var_os("CANDIDATE_UNIT_FIXTURE_ROOT")
         .map(PathBuf::from)
         .ok_or_else(|| "CANDIDATE_UNIT_FIXTURE_ROOT is not configured".to_owned())?;
@@ -260,7 +259,13 @@ fn resolve_local_list(list: &Lists, parameter: &[u8]) -> Result<Lists, String> {
     if canonical.strip_prefix(&root).is_err() {
         return Err("pmFromFile resource escapes the fixture root".into());
     }
-    list.resolve(&root).map_err(|e| e.to_string())
+    let canonical_text = canonical
+        .to_str()
+        .ok_or_else(|| "canonical pmFromFile path is not UTF-8".to_owned())?;
+    let canonical_list = Lists::parse(b"@pmFromFile", canonical_text.as_bytes())
+        .map_err(|e| e.to_string())?
+        .ok_or_else(|| "pmFromFile parser returned no operator".to_owned())?;
+    canonical_list.resolve(&root).map_err(|e| e.to_string())
 }
 
 fn execution_error(message: &str) -> Value {
