@@ -275,6 +275,8 @@ pub struct RuleSet {
     collections: collections::CollectionStore,
     component_signatures: Vec<String>,
     response_body_access: bool,
+    response_body_mime_types: Vec<String>,
+    response_body_mime_filter_enabled: bool,
 }
 impl RuleSet {
     /// Return effective `SecComponentSignature` values in source order.
@@ -394,9 +396,13 @@ impl Engine {
                 statements.push(compile::Statement::ResponseBodyAccess { value, line });
                 continue;
             }
-            if text.trim() == "SecResponseBodyMimeTypesClear"
-                || text.trim_start().starts_with("SecResponseBodyMimeType ")
-            {
+            if text.trim() == "SecResponseBodyMimeTypesClear" {
+                statements.push(compile::Statement::ResponseMimeTypesClear);
+                continue;
+            }
+            if let Some(value) = text.trim().strip_prefix("SecResponseBodyMimeType ") {
+                let values = value.trim_matches('"').split_ascii_whitespace().map(str::to_owned).collect();
+                statements.push(compile::Statement::ResponseMimeType { values });
                 continue;
             }
             if let Ok(action) = statement::parse_action(text) {
@@ -435,7 +441,7 @@ impl Engine {
             });
         }
 
-        let (enabled, rules, component_signatures, response_body_access) =
+        let (enabled, rules, component_signatures, response_body_access, response_body_mime_types, response_body_mime_filter_enabled) =
             compile::compile(statements)?;
         Ok(RuleSet {
             enabled,
@@ -443,6 +449,8 @@ impl Engine {
             collections: collections::CollectionStore::default(),
             component_signatures,
             response_body_access,
+            response_body_mime_types,
+            response_body_mime_filter_enabled,
         })
     }
 
@@ -692,6 +700,14 @@ impl<'s, 'r> Transaction<'s, 'r> {
         }
         if !self.ruleset.response_body_access {
             return Ok(Outcome::Continue);
+        }
+        if self.ruleset.response_body_mime_filter_enabled {
+            let content_type = self.request.response_headers().unwrap_or_default().iter()
+                .find(|header| header.name.eq_ignore_ascii_case(b"Content-Type"))
+                .map(|header| header.value.split(|byte| *byte == b';').next().unwrap_or_default());
+            let allowed = content_type.is_some_and(|content_type| self.ruleset.response_body_mime_types.iter()
+                .any(|mime| mime.as_bytes().eq_ignore_ascii_case(content_type.trim_ascii())));
+            if !allowed { return Ok(Outcome::Continue); }
         }
         self.process_phase_once(4)
     }
