@@ -57,7 +57,10 @@ fn benign_fruit_labels_use_numeric_zero_fallback_for_regex_targets() {
         outcome(&format!(
             "{prefix}SecRule TX:/^fruit_/ \"@eq 0\" \"id:9222,phase:1,deny,status:403\"\n"
         )),
-        Outcome::Deny { status: 403, rule_id: 9222 }
+        Outcome::Deny {
+            status: 403,
+            rule_id: 9222
+        }
     );
     assert_eq!(
         outcome(&format!(
