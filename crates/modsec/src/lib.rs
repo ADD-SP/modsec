@@ -88,6 +88,7 @@ struct Rule {
     method: String,
     id: u32,
     status: u16,
+    deny: bool,
 }
 /// Immutable, shareable compiled ruleset.
 #[derive(Debug, Clone)]
@@ -139,6 +140,7 @@ impl Engine {
         })?;
         let mut enabled = false;
         let mut rules = Vec::new();
+        let mut phase1_default = None;
         let mut start = 0;
         for end in 0..=tokens.len() {
             if end != tokens.len() && tokens[end].token != lexer::Token::Newline {
@@ -154,6 +156,24 @@ impl Engine {
             });
             start = end + 1;
             if line_tokens.is_empty() {
+                continue;
+            }
+            if line_tokens[0].text == "SecDefaultAction" {
+                if line_tokens.len() != 2 || line_tokens[1].token != lexer::Token::Quoted {
+                    return Err(LoadError::new(line, "invalid SecDefaultAction syntax"));
+                }
+                let lowered = defaults::lower(line_tokens[1].text)
+                    .map_err(|e| LoadError::new(line, e.to_string()))?;
+                if lowered.phase != defaults::Phase::RequestHeaders {
+                    return Err(LoadError::new(line, "only phase-1 defaults are supported"));
+                }
+                if !lowered.transformations.is_empty() {
+                    return Err(LoadError::new(
+                        line,
+                        "default transformations are not yet supported by execution",
+                    ));
+                }
+                phase1_default = Some(lowered);
                 continue;
             }
             let borrowed: Vec<_> = line_tokens.iter().collect();
@@ -180,7 +200,12 @@ impl Engine {
                 .strip_prefix('"')
                 .and_then(|s| s.strip_suffix('"'))
                 .ok_or_else(|| LoadError::new(line, "invalid actions"))?;
-            rules.push(parse_actions(method, actions, line)?);
+            rules.push(parse_actions(
+                method,
+                actions,
+                line,
+                phase1_default.as_ref(),
+            )?);
         }
         if !enabled {
             return Err(LoadError::new(1, "missing `SecRuleEngine On`"));
@@ -188,9 +213,14 @@ impl Engine {
         Ok(RuleSet { enabled, rules })
     }
 }
-fn parse_actions(method: &str, actions: &str, line: usize) -> Result<Rule, LoadError> {
+fn parse_actions(
+    method: &str,
+    actions: &str,
+    line: usize,
+    default: Option<&defaults::DefaultAction>,
+) -> Result<Rule, LoadError> {
     let mut id = None;
-    let mut deny = false;
+    let mut deny = default.is_some_and(|d| d.disruptive == defaults::DisruptiveAction::Deny);
     let mut status = None;
     let mut phase = None;
     for action in actions.split(',').map(str::trim) {
@@ -214,6 +244,8 @@ fn parse_actions(method: &str, actions: &str, line: usize) -> Result<Rule, LoadE
             );
         } else if action == "deny" {
             deny = true;
+        } else if action == "pass" {
+            deny = false;
         } else {
             return Err(LoadError::new(
                 line,
@@ -221,13 +253,14 @@ fn parse_actions(method: &str, actions: &str, line: usize) -> Result<Rule, LoadE
             ));
         }
     }
-    if phase != Some(1) || !deny {
-        return Err(LoadError::new(line, "rule requires phase:1 and deny"));
+    if phase.or_else(|| default.map(|d| d.phase as u8)) != Some(1) {
+        return Err(LoadError::new(line, "rule requires phase:1"));
     }
     Ok(Rule {
         method: method.to_owned(),
         id: id.ok_or_else(|| LoadError::new(line, "missing id"))?,
-        status: status.unwrap_or(403),
+        status: status.or_else(|| default.map(|d| d.status)).unwrap_or(403),
+        deny,
     })
 }
 
@@ -259,9 +292,62 @@ impl Transaction<'_, '_> {
             .rules
             .iter()
             .find(|rule| self.request.method == rule.method.as_bytes())
-            .map_or(Outcome::Continue, |rule| Outcome::Deny {
-                status: rule.status,
-                rule_id: rule.id,
+            .map_or(Outcome::Continue, |rule| {
+                if rule.deny {
+                    Outcome::Deny {
+                        status: rule.status,
+                        rule_id: rule.id,
+                    }
+                } else {
+                    Outcome::Continue
+                }
             })
+    }
+}
+
+#[cfg(test)]
+mod default_action_integration_tests {
+    use super::*;
+
+    #[test]
+    fn inherited_phase_one_deny_and_explicit_pass_override_execute() {
+        let engine = Engine;
+        let rules = engine
+            .load(concat!(
+                "SecRuleEngine On\n",
+                "SecDefaultAction \"phase:1,deny,status:451\"\n",
+                "SecRule REQUEST_METHOD \"@streq BLOCK\" \"id:1\"\n",
+                "SecRule REQUEST_METHOD \"@streq PASS\" \"id:2,pass\"\n",
+            ))
+            .unwrap();
+        assert_eq!(
+            rules
+                .transaction(Request::new("BLOCK"))
+                .process_request_headers(),
+            Outcome::Deny {
+                status: 451,
+                rule_id: 1
+            }
+        );
+        assert_eq!(
+            rules
+                .transaction(Request::new("PASS"))
+                .process_request_headers(),
+            Outcome::Continue
+        );
+    }
+
+    #[test]
+    fn rejects_inherited_transform_and_non_phase_one_default() {
+        for directive in [
+            "SecDefaultAction \"phase:1,deny,t:lowercase\"\n",
+            "SecDefaultAction \"phase:2,deny\"\n",
+        ] {
+            assert!(
+                Engine
+                    .load(&format!("SecRuleEngine On\n{directive}"))
+                    .is_err()
+            );
+        }
     }
 }

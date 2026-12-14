@@ -56,6 +56,8 @@ pub struct DefaultAction {
     pub log: bool,
     /// Whether audit logging is enabled.
     pub audit_log: bool,
+    /// HTTP status inherited by a disruptive action, defaulting to 403.
+    pub status: u16,
 }
 /// Invalid or unsupported default-action declaration.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -95,6 +97,7 @@ pub fn lower(body: &str) -> Result<DefaultAction, Error> {
     let mut transformations = Vec::new();
     let mut log = true;
     let mut audit_log = false;
+    let mut status = None;
     for a in actions {
         match (a.name, a.argument) {
             ("phase", Some(v)) => {
@@ -112,6 +115,12 @@ pub fn lower(body: &str) -> Result<DefaultAction, Error> {
             ("nolog", None) => log = false,
             ("auditlog", None) => audit_log = true,
             ("noauditlog", None) => audit_log = false,
+            ("status", Some(v)) => {
+                status = Some(
+                    v.parse::<u16>()
+                        .map_err(|_| err(a.span.start, "invalid status"))?,
+                )
+            }
             ("t", Some(v)) => {
                 let name = unquote(v);
                 if name == "none" {
@@ -134,6 +143,7 @@ pub fn lower(body: &str) -> Result<DefaultAction, Error> {
         disruptive,
         log,
         audit_log,
+        status: status.unwrap_or(403),
     })
 }
 /// Apply rule-level overrides in source order. `t:none` clears transformations
@@ -159,6 +169,9 @@ pub fn inherit(default: &DefaultAction, rule_actions: &str) -> Result<DefaultAct
             ("nolog", None) => result.log = false,
             ("auditlog", None) => result.audit_log = true,
             ("noauditlog", None) => result.audit_log = false,
+            ("status", Some(v)) => {
+                result.status = v.parse().map_err(|_| err(a.span.start, "invalid status"))?
+            }
             _ => {}
         }
     }
