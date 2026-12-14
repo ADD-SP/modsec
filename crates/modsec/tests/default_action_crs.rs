@@ -77,6 +77,34 @@ fn engine_compiles_phase_one_default_and_rule_overrides() {
 }
 
 #[test]
+fn engine_inherits_defaults_for_validation_operator_rules() {
+    use modsec::{Engine, Outcome, Request};
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecDefaultAction \"phase:1,deny,status:409,log\"\n",
+            "SecRule REQUEST_METHOD \"@validateByteRange 65-90\" \"id:7041\"\n",
+        ))
+        .unwrap();
+    let mut matching = rules.transaction(Request::new("post"));
+    assert_eq!(
+        matching.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 409,
+            rule_id: 7041,
+        }
+    );
+    assert_eq!(matching.messages().len(), 1);
+
+    let mut non_matching = rules.transaction(Request::new("POST"));
+    assert_eq!(
+        non_matching.process_request_headers().unwrap(),
+        Outcome::Continue
+    );
+    assert!(non_matching.messages().is_empty());
+}
+
+#[test]
 fn default_logging_is_inherited_and_explicit_rule_action_overrides_it() {
     use modsec::{Engine, Request};
     let rules = Engine
