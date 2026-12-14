@@ -55,6 +55,7 @@ pub mod state;
 pub mod statement;
 pub mod target_list;
 pub mod validation;
+pub mod xml;
 
 peg::parser! {
     grammar sec_lang<'tok, 'src>() for [&'tok lexer::Lexeme<'src>] {
@@ -298,6 +299,8 @@ enum RuleAction {
     SetAuditEngine(AuditEngineMode),
     /// Select the URL-encoded request body processor for later phases.
     RequestBodyProcessorUrlEncoded,
+    /// Select XML request-body parsing for later request-body phases.
+    RequestBodyProcessorXml,
     /// Select the JSON request body processor for later phases.
     RequestBodyProcessorJson,
     /// Exclude later rules by identifier, inclusive ranges supported.
@@ -1148,12 +1151,17 @@ impl<'s, 'r> Transaction<'s, 'r> {
         } else {
             self.request
         };
-        let parsed_arguments = self
+        let owned_body_arguments = self
             .request_body_arguments
             .as_deref()
-            .filter(|_| matches!(self.request_body_processor.as_str(), "JSON" | "MULTIPART"))
+            .filter(|_| {
+                matches!(
+                    self.request_body_processor.as_str(),
+                    "JSON" | "URLENCODED" | "MULTIPART"
+                )
+            })
             .map(<[_]>::to_vec);
-        let body_arguments = parsed_arguments.as_deref().map(|args| {
+        let body_arguments = owned_body_arguments.as_deref().map(|args| {
             args.iter()
                 .map(|arg| Argument {
                     name: arg.name.as_bytes(),
