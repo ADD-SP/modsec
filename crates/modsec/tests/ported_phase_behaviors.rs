@@ -46,6 +46,29 @@ fn unsupported_phase_is_rejected() {
 }
 
 #[test]
+fn response_body_access_off_does_not_mask_sticky_phase_failure() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecResponseBodyAccess Off\n",
+            "SecAction \"id:900,phase:1,pass,nolog,setvar:TX.gate=x\"\n",
+            "SecRule TX:/[/ \"@streq x\" \"id:901,phase:1,deny\"\n",
+        ))
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    assert!(matches!(
+        tx.process_request_headers(),
+        Err(modsec::TransactionError::InvalidTxSelector(_))
+    ));
+    assert!(matches!(
+        tx.process_response_body(),
+        Err(modsec::TransactionError::State(
+            modsec::state::StateError::PreviousExecutionFailed
+        ))
+    ));
+}
+
+#[test]
 fn response_and_logging_stages_dispatch_their_own_phases() {
     let rules = Engine
         .load(concat!(

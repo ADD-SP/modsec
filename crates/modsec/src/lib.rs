@@ -664,6 +664,11 @@ impl<'s, 'r> Transaction<'s, 'r> {
 
     /// Evaluate phase-four response-body rules once when response-body access is enabled.
     pub fn process_response_body(&mut self) -> Result<Outcome, TransactionError> {
+        if self.processing_failed {
+            return Err(TransactionError::State(
+                state::StateError::PreviousExecutionFailed,
+            ));
+        }
         if !self.ruleset.response_body_access {
             return Ok(Outcome::Continue);
         }
