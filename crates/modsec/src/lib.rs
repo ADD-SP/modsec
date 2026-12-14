@@ -38,7 +38,7 @@ mod multipart;
 pub use cookies::{Cookie, CookieHeaders, CookieIter};
 pub use fields::{
     Argument, ArgumentBytes, ArgumentView, FormError, FormLimits, Header, OwnedArgument, Request,
-    parse_form, parse_query,
+    parse_form, parse_query, parse_query_with_separator,
 };
 pub mod action_list;
 pub mod collections;
@@ -194,6 +194,8 @@ pub enum AuditEngineMode {
 #[derive(Debug, Clone)]
 enum RuleCondition {
     Always,
+    /// Every member of an explicit chain must match before its actions run.
+    All(Vec<RuleCondition>),
     /// Apply an operator to every value resolved from request selectors.
     RequestVariables {
         selectors: Vec<String>,
@@ -211,6 +213,7 @@ enum RuleCondition {
         name: String,
         operator: NumericOperator,
         parameter: String,
+        negated: bool,
     },
     /// Compare the number of members in a whole request collection (`&ARGS` or
     /// `&REQUEST_HEADERS`) without changing ordinary collection evaluation.
@@ -218,6 +221,7 @@ enum RuleCondition {
         selector: String,
         operator: NumericOperator,
         parameter: String,
+        negated: bool,
     },
     /// Apply a byte or numeric operator to a present TX variable value.
     TxValue {
@@ -312,6 +316,10 @@ pub(crate) type RuleIdRemoval = (Vec<u32>, Vec<(u32, u32)>);
 struct Rule {
     condition: RuleCondition,
     actions: Vec<RuleAction>,
+    /// Whether this source rule explicitly continues a chain.
+    chain: bool,
+    /// This source rule was parsed immediately after an explicit chain starter/member.
+    continuation_member: bool,
     id: u32,
     phase: u8,
     transformations: Vec<Transformation>,
@@ -354,6 +362,8 @@ pub struct RuleSet {
     request_body_policy: request_body::BodyPolicy,
     request_body_json_depth_limit: usize,
     response_body_mime_types_cleared: bool,
+    arguments_limit: usize,
+    argument_separator: u8,
     cookie_format: u8,
 }
 impl RuleSet {
@@ -367,6 +377,14 @@ impl RuleSet {
     /// can observe the complete effective ordered configuration.
     pub fn component_signatures(&self) -> &[String] {
         &self.component_signatures
+    }
+    /// Effective maximum number of arguments parsed from a URI query.
+    pub fn arguments_limit(&self) -> usize {
+        self.arguments_limit
+    }
+    /// Effective byte used to separate automatically parsed URI query arguments.
+    pub fn argument_separator(&self) -> u8 {
+        self.argument_separator
     }
     /// Create an independent transaction borrowing the request.
     ///
@@ -488,6 +506,8 @@ impl Engine {
         let mut request_body_no_files_limit = 131_072usize;
         let mut request_body_action = request_body::BodyLimitAction::Reject;
         let mut request_body_json_depth_limit = 512usize;
+        let mut arguments_limit = 1000usize;
+        let mut argument_separator = b'&';
         let mut response_body_mime_types_cleared = false;
         let mut cookie_format = 0u8;
         let mut audit_engine = AuditEngineMode::Off;
@@ -523,6 +543,21 @@ impl Engine {
             }
             if let Ok(directive) = statement::parse_directive(text) {
                 match directive.name {
+                    "SecArgumentSeparator" => {
+                        let bytes = directive.body.trim().as_bytes();
+                        if bytes.len() != 1 || !bytes[0].is_ascii() {
+                            return Err(LoadError::new(line, "invalid SecArgumentSeparator value"));
+                        }
+                        argument_separator = bytes[0];
+                        continue;
+                    }
+                    "SecArgumentsLimit" => {
+                        arguments_limit =
+                            directive.body.trim().parse().map_err(|_| {
+                                LoadError::new(line, "invalid SecArgumentsLimit value")
+                            })?;
+                        continue;
+                    }
                     "SecCookieFormat" => {
                         cookie_format = directive
                             .body
@@ -754,6 +789,8 @@ impl Engine {
             },
             request_body_json_depth_limit,
             response_body_mime_types_cleared,
+            arguments_limit,
+            argument_separator,
             cookie_format,
         })
     }
@@ -981,14 +1018,27 @@ impl<'s, 'r> Transaction<'s, 'r> {
             && !self.request.has_legacy_arguments()
             && self.query_arguments.is_none()
         {
-            self.query_arguments = parse_query(
+            self.query_arguments = match parse_query_with_separator(
                 self.request.uri(),
                 FormLimits {
                     max_bytes: 1_048_576,
-                    max_fields: 10_000,
+                    max_fields: usize::MAX,
                 },
-            )
-            .map_err(|_| TransactionError::State(state::StateError::PreviousExecutionFailed))?;
+                self.ruleset.argument_separator,
+            ) {
+                Ok(arguments) => arguments.map(|mut arguments| {
+                    // Native v3.0.17 skips arguments after the cap without failing
+                    // request processing. Keep the earliest arguments, in order.
+                    arguments.truncate(self.ruleset.arguments_limit);
+                    arguments
+                }),
+                Err(_) => {
+                    self.processing_failed = true;
+                    return Err(TransactionError::State(
+                        state::StateError::PreviousExecutionFailed,
+                    ));
+                }
+            };
         }
         let query_arguments: Vec<Argument<'_>> = self
             .query_arguments
