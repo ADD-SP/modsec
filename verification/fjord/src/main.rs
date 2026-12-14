@@ -55,7 +55,14 @@ enum MatchSample {
 fn target_sample(target: &str, op: &str, sample: MatchSample) -> (&'static str, &'static str) {
     let hit = matches!(sample, MatchSample::Hit);
     if target == "REQUEST_METHOD" {
-        return (if hit { "GET" } else { "POST" }, "");
+        // `@within GET POST` accepts both ordinary methods, while the regex
+        // accepts both as well. Use a disjoint token for all miss fixtures.
+        // The streq and negated-streq rows have their own polarity.
+        return match op {
+            "@within GET POST" | "@rx ^(GET|POST)$" => (if hit { "GET" } else { "TRACE" }, ""),
+            "!@streq TRACE" => (if hit { "GET" } else { "TRACE" }, ""),
+            _ => (if hit { "GET" } else { "POST" }, ""),
+        };
     }
     if target == "REQUEST_URI" || target == "REQUEST_FILENAME" || target == "PATH_INFO" {
         return (if hit { "/fjord/alpha" } else { "/plain" }, "");
@@ -64,6 +71,12 @@ fn target_sample(target: &str, op: &str, sample: MatchSample) -> (&'static str, 
         return (if hit { "alpha" } else { "omega" }, "header");
     }
     if target == "REQUEST_BODY" || target == "ARGS" || target == "ARGS_POST" {
+        if op == "@pm alpha beta" {
+            return (if hit { "alpha beta" } else { "omega" }, "body");
+        }
+        if target == "ARGS" || target == "ARGS_POST" {
+            return (if hit { "x=alpha" } else { "x=omega" }, "body");
+        }
         return (if hit { "alpha=7" } else { "omega=2" }, "body");
     }
     if target.starts_with("RESPONSE_") {
@@ -411,18 +424,20 @@ fn generation(seed: u64, mode: &str, i: u64) -> (String, String, String) {
             }
         }
     };
-    let combo_target = if mode == "combination" {
-        Some(COMBINATION_PAIRS[(i as usize) % COMBINATION_PAIRS.len()].0)
+    let combo_pair = if mode == "combination" {
+        Some(COMBINATION_PAIRS[(i as usize) % COMBINATION_PAIRS.len()])
     } else {
         None
     };
+    let combo_target = combo_pair.map(|pair| pair.0);
+    let combo_operator = combo_pair.map(|pair| pair.1).unwrap_or("");
     let sample = if i.is_multiple_of(2) {
         MatchSample::Hit
     } else {
         MatchSample::Miss
     };
     let uri = if mode == "combination" && combo_target == Some("REQUEST_URI") {
-        target_sample("REQUEST_URI", "", sample).0
+        target_sample("REQUEST_URI", combo_operator, sample).0
     } else if mode == "foundation" && i % 8 == 1 {
         // This fixture must satisfy its first rule so the TX read and effect execute.
         "/fjord/alpha"
@@ -432,7 +447,7 @@ fn generation(seed: u64, mode: &str, i: u64) -> (String, String, String) {
         r.pick(&["/", "/fjord/alpha", "/fjord/block?q=7", "/items?id=7"])
     };
     let method = if mode == "combination" && combo_target == Some("REQUEST_METHOD") {
-        target_sample("REQUEST_METHOD", "", sample).0
+        target_sample("REQUEST_METHOD", combo_operator, sample).0
     } else {
         match (mode, i % 8) {
             ("foundation", 0 | 7) => "GET",
@@ -441,14 +456,14 @@ fn generation(seed: u64, mode: &str, i: u64) -> (String, String, String) {
         }
     };
     let fjord_header = if mode == "combination" && combo_target == Some("REQUEST_HEADERS:X-Fjord") {
-        target_sample("REQUEST_HEADERS:X-Fjord", "", sample).0
+        target_sample("REQUEST_HEADERS:X-Fjord", combo_operator, sample).0
     } else if mode == "foundation" && i % 8 == 4 {
         "alpha"
     } else {
         r.pick(&["alpha", "beta", "FJORD"])
     };
     let body = if mode == "combination" && matches!(combo_target, Some("ARGS" | "REQUEST_BODY")) {
-        target_sample(combo_target.unwrap_or("ARGS"), "", sample).0
+        target_sample(combo_target.unwrap_or("ARGS"), combo_operator, sample).0
     } else if mode == "foundation" && i % 8 == 5 {
         "alpha=1"
     } else {
@@ -678,6 +693,38 @@ mod tests {
         let request_body = generation(1, "combination", 14).0;
         assert!(request_body.contains("REQUEST_BODY") && request_body.contains("phase:2"));
         assert!(response.contains("RESPONSE_STATUS") && response.contains("phase:3"));
+    }
+
+    #[test]
+    fn paired_request_fixtures_respect_operator_hit_and_miss_semantics() {
+        assert_eq!(
+            target_sample("REQUEST_METHOD", "@within GET POST", MatchSample::Hit).0,
+            "GET"
+        );
+        assert_eq!(
+            target_sample("REQUEST_METHOD", "@within GET POST", MatchSample::Miss).0,
+            "TRACE"
+        );
+        assert_eq!(
+            target_sample("REQUEST_METHOD", "@rx ^(GET|POST)$", MatchSample::Miss).0,
+            "TRACE"
+        );
+        assert_eq!(
+            target_sample("REQUEST_METHOD", "!@streq TRACE", MatchSample::Hit).0,
+            "GET"
+        );
+        assert_eq!(
+            target_sample("ARGS", "@contains alpha", MatchSample::Hit).0,
+            "x=alpha"
+        );
+        assert_eq!(
+            target_sample("ARGS", "@contains alpha", MatchSample::Miss).0,
+            "x=omega"
+        );
+        assert_eq!(
+            target_sample("ARGS", "@pm alpha beta", MatchSample::Hit).0,
+            "alpha beta"
+        );
     }
 
     #[test]
