@@ -309,13 +309,16 @@ mod tests {
         );
     }
     #[test]
-    fn accepts_none_and_rejects_duplicate_phase() {
+    fn accepts_none_and_resolves_repeated_phase_actions_in_order() {
         assert!(
             lower(r#""phase:1,t:lowercase,t:none,pass""#)
                 .unwrap()
                 .transformations
                 .is_empty()
         );
-        assert!(lower(r#""phase:1,phase:2,pass""#).is_err());
+        assert_eq!(
+            lower(r#""phase:1,phase:2,pass""#).unwrap().phase,
+            Phase::RequestBody
+        );
     }
 }

@@ -1017,7 +1017,14 @@ pub(super) fn compile(
                 };
                 let phase = phase
                     .or_else(|| parent.map(|(_, parent_phase)| parent_phase))
-                    .or_else(|| phase_defaults[0].as_ref().map(|d| d.phase as u8))
+                    .or_else(|| {
+                        phase_defaults
+                            .iter()
+                            .rev()
+                            .flatten()
+                            .next()
+                            .map(|d| d.phase as u8)
+                    })
                     .or_else(|| actionless.then_some(1))
                     .ok_or_else(|| LoadError::new(line, "missing phase"))?;
                 // SecDefaultAction's disruptive action is consumed by an
