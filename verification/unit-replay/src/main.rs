@@ -222,6 +222,7 @@ fn run_stage_stream() -> bool {
     if framing_failed {
         return false;
     }
+    let mut stage_failed = false;
     for stage in stages {
         let StageFrame {
             id,
@@ -257,7 +258,10 @@ fn run_stage_stream() -> bool {
                     .collect::<Vec<_>>()
                     .join(",")
             ),
-            Err(error) => println!("STAGE\t{id}\tHEADERS\terror\t{error}"),
+            Err(error) => {
+                println!("STAGE\t{id}\tHEADERS\terror\t{error}");
+                stage_failed = true;
+            }
         }
         if body.is_some() {
             match tx.process_request_body() {
@@ -270,11 +274,14 @@ fn run_stage_stream() -> bool {
                         .collect::<Vec<_>>()
                         .join(",")
                 ),
-                Err(error) => println!("STAGE\t{id}\tBODY\terror\t{error}"),
+                Err(error) => {
+                    println!("STAGE\t{id}\tBODY\terror\t{error}");
+                    stage_failed = true;
+                }
             }
         }
     }
-    true
+    !stage_failed
 }
 
 #[cfg(test)]
