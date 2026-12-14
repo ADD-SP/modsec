@@ -142,6 +142,9 @@ pub(super) fn request_headers(
                                     crate::apply_transformations(value, &rule.transformations);
                                 let candidate = transformed.as_ref();
                                 let matched = match operator {
+                                    MethodOperator::Custom(op) => op
+                                        .evaluate(candidate, parameter.as_bytes())
+                                        .map_err(crate::TransactionError::Operator)?,
                                     MethodOperator::UnconditionalMatch => true,
                                     MethodOperator::String(op) => {
                                         op.evaluate(candidate, operator_parameter)
