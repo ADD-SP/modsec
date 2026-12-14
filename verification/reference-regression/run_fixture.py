@@ -1,0 +1,102 @@
+#!/usr/bin/env python3
+"""Run one original ModSecurity regression JSON record through the native API probe."""
+import json
+import os
+import pathlib
+import subprocess
+import sys
+
+
+def fail(message):
+    raise SystemExit(message)
+
+
+def text(value, where):
+    if not isinstance(value, str):
+        fail(f"unsupported {where}: expected a JSON string")
+    return value.encode("utf-8").hex() + "\n"
+
+
+def main():
+    if len(sys.argv) != 3:
+        fail("usage: run_fixture.py FIXTURE.json RECORD_INDEX")
+    with open(sys.argv[1], "rb") as source:
+        cases = json.load(source)
+    try:
+        case = cases[int(sys.argv[2])]
+    except (ValueError, IndexError):
+        fail("invalid record index")
+    request = case["request"]
+    body = request.get("body")
+    if body is None:
+        body = []
+    if not isinstance(body, list) or not all(isinstance(part, str) for part in body):
+        fail("unsupported request body representation (expected array of strings)")
+    headers = request["headers"]
+    if not isinstance(headers, dict):
+        fail("unsupported request headers representation")
+    rules = case["rules"]
+    if not isinstance(rules, list):
+        fail("unsupported rules representation")
+    frame = str(len(rules)) + "\n"
+    frame += "".join(text(rule, "rule") for rule in rules)
+    frame += text(request["method"], "method") + text(request["uri"], "URI") + text("HTTP/1.1", "protocol")
+    frame += str(len(headers)) + "\n"
+    for name, value in headers.items():
+        frame += text(name, "header name") + text(value, "header value")
+    frame += str(len(body)) + "\n" + "".join(text(part, "request body chunk") for part in body)
+    response = case.get("response", {})
+    if not isinstance(response, dict):
+        fail("unsupported response representation")
+    response_headers = response.get("headers", {})
+    if not isinstance(response_headers, dict) or not all(isinstance(k, str) and isinstance(v, str) for k, v in response_headers.items()):
+        fail("unsupported response headers representation")
+    response_body = response.get("body", [])
+    if not isinstance(response_body, list) or not all(isinstance(part, str) for part in response_body):
+        fail("unsupported response body representation (expected array of strings)")
+    response_status = response.get("status", 200)
+    if not isinstance(response_status, int) or isinstance(response_status, bool) or not 100 <= response_status <= 999:
+        fail("unsupported response status (expected integer HTTP status)")
+    frame += str(response_status) + "\n"
+    frame += str(len(response_headers)) + "\n"
+    for name, value in response_headers.items():
+        frame += text(name, "response header name") + text(value, "response header value")
+    frame += str(len(response_body)) + "\n" + "".join(text(part, "response body chunk") for part in response_body)
+    runner = pathlib.Path(os.environ.get("MODSEC_REFERENCE_RUNNER", "/tmp/ms-reference-runner"))
+    if not runner.is_file():
+        fail(f"native reference runner not found: {runner}; compile it first with: "
+             "g++ -std=c++17 verification/reference-regression/smoke.cpp "
+             "$(pkg-config --cflags --libs modsecurity) -o /tmp/ms-reference-runner")
+    result = subprocess.run([str(runner)], input=frame.encode("ascii"),
+                            stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=False)
+    if result.returncode:
+        sys.stderr.buffer.write(result.stderr)
+        return result.returncode
+    try:
+        observations = []
+        for line in result.stdout.decode("utf-8").splitlines():
+            stage, rc, intervention, status, url = line.split("\t", 4)
+            observations.append({"stage": stage, "return_code": int(rc), "intervention": bool(int(intervention)),
+                                 "status": int(status), "url": url, "disruptive": bool(int(intervention))})
+    except (UnicodeDecodeError, ValueError):
+        fail("reference runner returned malformed stage observations")
+    if not observations:
+        fail("reference runner returned no stage observations")
+    expected = case.get("expected", {}).get("http_code")
+    if expected is not None:
+        if not isinstance(expected, int) or isinstance(expected, bool):
+            fail("unsupported fixture expected.http_code (expected integer)")
+        interventions = [item for item in observations if item["intervention"]]
+        observed = interventions[-1]["status"] if interventions else 200
+        if observed != expected:
+            fail(f"{case.get('title')}: expected HTTP {expected}, observed {observed}; stages={observations}")
+        print(json.dumps({"title": case.get("title"), "expected_http_code": expected,
+                          "observed_http_code": observed, "stages": observations}, sort_keys=True))
+    else:
+        print(json.dumps({"title": case.get("title"), "expected_http_code": None,
+                          "observed_http_code": None, "stages": observations}, sort_keys=True))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
