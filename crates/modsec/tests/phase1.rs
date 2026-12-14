@@ -73,6 +73,28 @@ fn implicit_regex_operator_supports_match_negation_and_invalid_pattern() {
 }
 
 #[test]
+fn implicit_regex_preserves_whitespace_and_matches_tx_values() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecAction \"id:8110,phase:1,pass,setvar:TX.method=GET POST\"\n",
+            r#"SecRule TX:method "^GET POST$" "id:8111,phase:1,deny,status:405""#,
+            "\n",
+            r#"SecRule TX:method "!^GET POST$" "id:8112,phase:1,deny,status:406""#,
+            "\n",
+        ))
+        .unwrap();
+    let mut tx = rules.transaction(Request::with_uri(b"GET", b"/"));
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 405,
+            rule_id: 8111
+        }
+    );
+}
+
+#[test]
 fn multiple_rules_decline_then_match_in_source_order() {
     let rules = Engine
         .load(concat!(
