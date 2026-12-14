@@ -32,13 +32,17 @@ def upstream_json2bin(value):
         digits = re.match(r"[0-9a-fA-F]+", match.group(1))
         if digits is None:
             return match.group(0)
-        return chr(int(digits.group(0)[:width], 16) & 0xff)
+        byte = int(digits.group(0)[:width], 16) & 0xff
+        # Preserve arbitrary source bytes through the later UTF-8/surrogateescape
+        # protocol encoding; ordinary chr(byte) would UTF-8-expand values >= 0x80.
+        return chr(byte if byte < 0x80 else 0xdc00 + byte)
     value = re.sub(r"\\x([a-z0-9A-Z]{2})", lambda m: replace(m, 2), value)
     value = re.sub(r"\\u([a-z0-9A-Z]{4})", lambda m: replace(m, 4), value)
     return value
 
 assert upstream_json2bin(r"A\x41\u0042") == "AAB"
 assert upstream_json2bin(r"\u0100") == "\0"
+assert upstream_json2bin(r"\x80").encode("utf-8", "surrogateescape") == b"\x80"
 assert upstream_json2bin(r"\xG1") == r"\xG1"  # upstream sscanf has no defined value here
 
 rows = (encode_row(("tfn", "lowercase", "", "HeLLo", "0"))
