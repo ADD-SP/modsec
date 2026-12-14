@@ -105,7 +105,11 @@ pub(super) fn request_headers(
                     })?;
                 for (selector_index, selector) in selectors.iter().enumerate() {
                     let candidate_values = if let Some(selected) = &selected {
-                        let family = selector.split(':').next().unwrap_or("").to_ascii_uppercase();
+                        let family = selector
+                            .split(':')
+                            .next()
+                            .unwrap_or("")
+                            .to_ascii_uppercase();
                         if family == "ARGS" || family == "REQUEST_HEADERS" {
                             let mut values = Vec::new();
                             for candidate in selected

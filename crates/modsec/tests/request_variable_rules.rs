@@ -260,8 +260,14 @@ fn public_engine_exclusion_only_never_selects_and_mixed_names_preserve_inclusion
 
 #[test]
 fn compiled_exact_names_are_ascii_case_insensitive_and_related_families_fall_back() {
-    let headers = [Header { name: b"X-Skip", value: b"hit" }];
-    let args = [Argument { name: b"q", value: b"hit" }];
+    let headers = [Header {
+        name: b"X-Skip",
+        value: b"hit",
+    }];
+    let args = [Argument {
+        name: b"q",
+        value: b"hit",
+    }];
 
     // Exact positives and exclusions use the same ASCII-insensitive lookup as
     // the established public variable resolver.
@@ -271,8 +277,10 @@ fn compiled_exact_names_are_ascii_case_insensitive_and_related_families_fall_bac
         "\n",
     )).unwrap();
     assert_eq!(
-        header_rule.transaction(Request::new("GET").with_headers(&headers))
-            .process_request_headers().unwrap(),
+        header_rule
+            .transaction(Request::new("GET").with_headers(&headers))
+            .process_request_headers()
+            .unwrap(),
         Outcome::Continue
     );
 
@@ -282,8 +290,10 @@ fn compiled_exact_names_are_ascii_case_insensitive_and_related_families_fall_bac
         "\n",
     )).unwrap();
     assert_eq!(
-        arg_rule.transaction(Request::new("GET").with_arguments(&args))
-            .process_request_headers().unwrap(),
+        arg_rule
+            .transaction(Request::new("GET").with_arguments(&args))
+            .process_request_headers()
+            .unwrap(),
         Outcome::Continue
     );
 
@@ -295,9 +305,14 @@ fn compiled_exact_names_are_ascii_case_insensitive_and_related_families_fall_bac
         "\n",
     )).unwrap();
     assert_eq!(
-        args_get.transaction(Request::new("GET").with_argument_sources(Some(&args), None))
-            .process_request_headers().unwrap(),
-        Outcome::Deny { status: 403, rule_id: 787 }
+        args_get
+            .transaction(Request::new("GET").with_argument_sources(Some(&args), None))
+            .process_request_headers()
+            .unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 787
+        }
     );
 
     let related = Engine.load(concat!(
@@ -305,11 +320,23 @@ fn compiled_exact_names_are_ascii_case_insensitive_and_related_families_fall_bac
         r#"SecRule ARGS_POST|ARGS_NAMES|REQUEST_HEADERS_NAMES|REQUEST_HEADERS_COUNT|REQUEST_HEADERS|!REQUEST_HEADERS:X-None "@streq hit" "id:788,phase:1,deny""#,
         "\n",
     )).unwrap();
-    let post_args = [Argument { name: b"q", value: b"hit" }];
+    let post_args = [Argument {
+        name: b"q",
+        value: b"hit",
+    }];
     assert_eq!(
-        related.transaction(Request::new("POST").with_argument_sources(None, Some(&post_args)).with_headers(&headers))
-            .process_request_headers().unwrap(),
-        Outcome::Deny { status: 403, rule_id: 788 }
+        related
+            .transaction(
+                Request::new("POST")
+                    .with_argument_sources(None, Some(&post_args))
+                    .with_headers(&headers)
+            )
+            .process_request_headers()
+            .unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 788
+        }
     );
 }
 
