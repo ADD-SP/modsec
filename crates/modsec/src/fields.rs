@@ -66,7 +66,11 @@ impl<'a> Request<'a> {
         self
     }
 
-    /// Attach host-parsed upload labels; no file data is read or retained.
+    /// Attach host-provided upload labels; no file data is read or retained.
+    ///
+    /// This is an explicit host integration input, not multipart parsing. Its
+    /// availability follows the host's request construction and does not imply
+    /// ModSecurity's multipart processor phase timing.
     pub fn with_upload_metadata(mut self, uploads: &'a [UploadMetadata<'a>]) -> Self {
         self.upload_metadata = Some(uploads);
         self
@@ -312,6 +316,8 @@ pub struct Argument<'a> {
 }
 
 /// In-memory upload labels supplied by the host; contains no path or file bytes.
+/// These labels are host-only metadata and do not establish native multipart
+/// processor timing or compatibility.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct UploadMetadata<'a> {
     /// Form field name.

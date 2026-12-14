@@ -572,7 +572,7 @@ pub(super) fn compile(
                 let tx_count = variable
                     .strip_prefix("&TX:")
                     .or_else(|| variable.strip_prefix("&tx:"));
-                let request_count = ["ARGS", "REQUEST_HEADERS"]
+                let request_count = ["ARGS", "REQUEST_HEADERS", "FILES"]
                     .into_iter()
                     .find(|family| variable.eq_ignore_ascii_case(&format!("&{family}")));
                 let tx_value = variable
@@ -1090,7 +1090,6 @@ pub(super) fn compile(
                                 | "REQUEST_COOKIES_COUNT"
                                 | "FILES"
                                 | "FILES_NAMES"
-                                | "FILES_COUNT"
                                 | "ARGS"
                                 | "ARGS_GET"
                                 | "ARGS_POST"

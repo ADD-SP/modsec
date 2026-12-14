@@ -200,9 +200,6 @@ impl RequestVariables {
                     })
                     .collect(),
             ),
-            b"FILES_COUNT" => request
-                .upload_metadata()
-                .map(|files| vec![count_value(files.len())]),
             b"ARGS" => Some(arguments_view(request.argument_view())),
             b"ARGS_GET" => Some(arguments(request.query_arguments().unwrap_or(&[]))),
             b"ARGS_POST" => Some(arguments(request.form_arguments().unwrap_or(&[]))),
@@ -742,14 +739,7 @@ mod tests {
                 .collect::<Vec<_>>(),
             [b"upload".as_slice(), b"other", b"upload"]
         );
-        assert_eq!(
-            RequestVariables::resolve(&request, b"FILES_COUNT").unwrap()[0]
-                .bytes
-                .as_ref(),
-            b"3"
-        );
         let absent = Request::with_uri(b"POST", b"/");
-        assert_eq!(RequestVariables::resolve(&absent, b"FILES_COUNT"), None);
         assert_eq!(RequestVariables::resolve(&absent, b"FILES"), Some(vec![]));
     }
 }

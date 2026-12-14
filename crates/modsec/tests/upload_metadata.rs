@@ -20,7 +20,7 @@ fn public_rules_observe_upload_field_and_client_filename_by_phase_and_transactio
     );
     let count_rule = Engine
         .load(
-            "SecRuleEngine On\nSecRule FILES_COUNT \"@eq 1\" \"id:9104,phase:1,deny,status:403\"\n",
+            "SecRuleEngine On\nSecRule &FILES \"@eq 1\" \"id:9104,phase:1,deny,status:403\"\n",
         )
         .unwrap();
     let mut counted = count_rule.transaction(request);
@@ -109,7 +109,7 @@ fn public_rules_preserve_duplicate_field_labels_and_count_each_file() {
 
     let counts = Engine
         .load(
-            "SecRuleEngine On\nSecRule FILES_COUNT \"@eq 2\" \"id:9113,phase:1,deny,status:403\"\n",
+            "SecRuleEngine On\nSecRule &FILES \"@eq 2\" \"id:9113,phase:1,deny,status:403\"\n",
         )
         .unwrap();
     let mut tx = counts.transaction(request);
