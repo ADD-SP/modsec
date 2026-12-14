@@ -31,9 +31,11 @@ peg::parser! {
     grammar actions() for str {
         rule ws() = quiet!{[' ' | '\t' | '\r' | '\n']*}
         rule quoted() = ("\"" (!"\"" [_] / "\\" [_])* "\"") / ("'" (!"'" [_] / "\\" [_])* "'")
-        rule atom() = quoted() / (!("," / "\"") [_])+
-        rule item() -> (usize, usize) = ws() start:position!() atom() (":" atom())? end:position!() ws() { (start,end) }
-        pub rule list() -> Vec<(usize, usize)> = ws() v:(item() ** ",") ws() ![_] { v }
+        rule name() = (!("," / ":" / "\"" / "'") [_])+
+        rule bare() = (!("," / "\"" / "'") [_])+
+        rule value() = quoted() / bare()
+        rule item() -> (usize, usize) = ws() start:position!() name() (":" value())? end:position!() ws() { (start,end) }
+        pub rule list() -> Vec<(usize, usize)> = ws() first:item() rest:("," next:item() { next })* ws() ![_] { let mut values = vec![first]; values.extend(rest); values }
     }
 }
 
