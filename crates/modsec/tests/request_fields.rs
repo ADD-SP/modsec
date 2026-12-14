@@ -153,6 +153,103 @@ fn phase_two_parses_and_exposes_urlencoded_body_per_transaction() {
 }
 
 #[test]
+fn compiled_body_selectors_match_only_in_body_phase_and_are_transaction_local() {
+    let rules = modsec::Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_BODY \"@contains fruit\" \"id:7110,phase:2,deny,status:418\"\n",
+            "SecRule REQUEST_BODY_LENGTH \"@eq 0\" \"id:7111,phase:2,deny,status:419\"\n",
+        ))
+        .unwrap();
+    let mut body = rules.transaction(Request::new("POST").with_request_body(b"fruit"));
+    assert_eq!(
+        body.process_request_headers().unwrap(),
+        modsec::Outcome::Continue
+    );
+    assert_eq!(
+        body.process_request_body().unwrap(),
+        modsec::Outcome::Deny {
+            status: 418,
+            rule_id: 7110
+        }
+    );
+    let mut empty = rules.transaction(Request::new("POST").with_request_body(b""));
+    assert_eq!(
+        empty.process_request_body().unwrap(),
+        modsec::Outcome::Deny {
+            status: 419,
+            rule_id: 7111
+        }
+    );
+    let mut absent = rules.transaction(Request::new("POST"));
+    assert_eq!(
+        absent.process_request_body().unwrap(),
+        modsec::Outcome::Deny {
+            status: 419,
+            rule_id: 7111
+        }
+    );
+}
+
+#[test]
+fn concurrent_phase_two_body_lengths_keep_outcomes_transaction_local() {
+    let rules = modsec::Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_BODY_LENGTH \"@eq 4\" \"id:7112,phase:2,deny,status:420\"\n",
+            "SecRule REQUEST_BODY_LENGTH \"@eq 6\" \"id:7113,phase:2,deny,status:421\"\n",
+        ))
+        .unwrap();
+    std::thread::scope(|scope| {
+        let rules = &rules;
+        let short = scope.spawn(move || {
+            rules
+                .transaction(Request::new("POST").with_request_body(b"pear"))
+                .process_request_body()
+                .unwrap()
+        });
+        let long = scope.spawn(move || {
+            rules
+                .transaction(Request::new("POST").with_request_body(b"papaya"))
+                .process_request_body()
+                .unwrap()
+        });
+        let other = scope.spawn(move || {
+            rules
+                .transaction(Request::new("POST").with_request_body(b"melon"))
+                .process_request_body()
+                .unwrap()
+        });
+        assert_eq!(
+            short.join().unwrap(),
+            modsec::Outcome::Deny {
+                status: 420,
+                rule_id: 7112
+            }
+        );
+        assert_eq!(
+            long.join().unwrap(),
+            modsec::Outcome::Deny {
+                status: 421,
+                rule_id: 7113
+            }
+        );
+        assert_eq!(other.join().unwrap(), modsec::Outcome::Continue);
+    });
+}
+
+#[test]
+fn misspelled_request_body_length_selector_is_rejected() {
+    let error = modsec::Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_BODY_LENGHT \"@eq 4\" \"id:7114,phase:2,deny\"\n",
+        ))
+        .expect_err("a misspelled selector must not be silently accepted");
+    assert!(error.to_string().contains("unsupported variable"));
+}
+
+#[test]
 fn phase_one_ctl_selects_urlencoded_processor_for_later_phase_two_only() {
     let rules = modsec::Engine
         .load(concat!(
