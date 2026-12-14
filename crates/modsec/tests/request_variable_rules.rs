@@ -103,6 +103,82 @@ fn args_combined_size_is_a_numeric_public_rule_variable() {
 }
 
 #[test]
+fn args_combined_size_empty_absent_and_transactions_are_isolated() {
+    use modsec::Argument;
+
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule ARGS_COMBINED_SIZE \"@eq 0\" \"id:91,phase:1,deny\"\n",
+            "SecRule ARGS_COMBINED_SIZE \"@eq 3\" \"id:92,phase:1,deny\"\n",
+        ))
+        .unwrap();
+    let empty: [Argument<'_>; 0] = [];
+    for req in [
+        Request::new("GET"),
+        Request::new("GET").with_argument_sources(Some(&empty), None),
+        Request::new("GET").with_argument_sources(None, Some(&empty)),
+    ] {
+        assert_eq!(
+            rules.transaction(req).process_request_headers().unwrap(),
+            Outcome::Deny {
+                status: 403,
+                rule_id: 91
+            }
+        );
+    }
+    let populated = [Argument {
+        name: b"x",
+        value: b"yz",
+    }];
+    assert_eq!(
+        rules
+            .transaction(Request::new("GET").with_arguments(&populated))
+            .process_request_headers()
+            .unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 92
+        }
+    );
+    assert_eq!(
+        rules
+            .transaction(Request::new("GET"))
+            .process_request_headers()
+            .unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 91
+        }
+    );
+}
+
+#[test]
+fn args_combined_size_decoded_bytes_and_malformed_target_classification() {
+    use modsec::Argument;
+
+    // The host supplies already-decoded argument bytes. Three UTF-8 bytes for
+    // the name plus three for the value produce a combined size of six.
+    let arguments = [Argument {
+        name: "진".as_bytes(),
+        value: "마".as_bytes(),
+    }];
+    assert_eq!(
+        run(
+            r#"SecRule ARGS_COMBINED_SIZE "@eq 6" "id:93,phase:1,deny""#,
+            Request::new("GET").with_arguments(&arguments)
+        ),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 93
+        }
+    );
+    assert!(Engine
+        .load("SecRuleEngine On\nSecRule ARGS_COMBINED_SIZE:bad \"@eq 0\" \"id:94,phase:1,deny\"\n")
+        .is_err());
+}
+
+#[test]
 fn negated_collection_operators_match_any_nonmatching_candidate() {
     for operator in ["!@contains foo", "!@rx foo"] {
         let rule = format!("SecRule REQUEST_HEADERS:X \"{operator}\" \"id:79,phase:1,deny\"");

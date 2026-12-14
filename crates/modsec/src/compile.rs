@@ -860,15 +860,16 @@ pub(super) fn compile(
                                 | "ARGS_GET_COUNT"
                                 | "ARGS_POST_COUNT"
                                 | "ARGS_COMBINED_SIZE"
-                        ) || (selector.contains(':')
-                            && matches!(
-                                family.as_str(),
-                                "REQUEST_HEADERS"
-                                    | "REQUEST_COOKIES"
-                                    | "ARGS"
-                                    | "ARGS_GET"
-                                    | "ARGS_POST"
-                            ));
+                        ) && target.selector.is_none()
+                            || (selector.contains(':')
+                                && matches!(
+                                    family.as_str(),
+                                    "REQUEST_HEADERS"
+                                        | "REQUEST_COOKIES"
+                                        | "ARGS"
+                                        | "ARGS_GET"
+                                        | "ARGS_POST"
+                                ));
                         if !supported {
                             return Err(LoadError::new(line, "unsupported variable"));
                         }
