@@ -377,6 +377,39 @@ fn main() {
         child.stop();
         return;
     }
+    if args.first().is_some_and(|x| x == "--candidate-regression") {
+        args.remove(0);
+        let Some(executable) = args.first() else {
+            eprintln!("--candidate-regression requires the candidate header executable path");
+            std::process::exit(2);
+        };
+        let mut child = match ReferenceExecutor::spawn(executable, None) {
+            Ok(child) => child,
+            Err(error) => {
+                eprintln!("candidate regression: {error}");
+                std::process::exit(1);
+            }
+        };
+        for line in io::stdin().lock().lines().map_while(Result::ok) {
+            match regression_reference_record(&mut child, &line) {
+                Ok(mut record) => {
+                    let observation = record.get("record").and_then(|r| r.get("reference")).cloned().unwrap_or(Value::Null);
+                    if let Some(case) = record.get_mut("record") {
+                        if ingest(case, "implementation", &observation).is_err() {
+                            record["status"] = json!("protocol_error");
+                        }
+                    }
+                    println!("{record}");
+                }
+                Err((record, error)) => {
+                    eprintln!("candidate regression: {error}");
+                    println!("{record}");
+                }
+            }
+        }
+        child.stop();
+        return;
+    }
     if args.first().is_some_and(|x| x == "--ingest") {
         for line in io::stdin().lock().lines().map_while(Result::ok) {
             let result = (|| -> Result<Value, String> {
