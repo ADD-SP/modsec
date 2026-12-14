@@ -206,7 +206,7 @@ pub(super) fn compile(
                 }
                 let id = id.ok_or_else(|| LoadError::new(line, "missing id"))?;
                 let phase = phase.ok_or_else(|| LoadError::new(line, "missing phase"))?;
-                if id == 0 || phase != 1 || !ids.insert(id) {
+                if id == 0 || !(1..=5).contains(&phase) || !ids.insert(id) {
                     return Err(LoadError::new(line, "invalid SecAction id or phase"));
                 }
                 rules.push(Rule {
@@ -513,7 +513,7 @@ pub(super) fn compile(
                         && inherited.as_ref().is_some_and(|d| {
                             d.disruptive == crate::defaults::DisruptiveAction::Pass
                         }));
-                if phase != 1
+                if !(1..=5).contains(&phase)
                     || (!effective_deny
                         && !effective_pass
                         && compiled_actions.is_empty()
@@ -632,6 +632,11 @@ pub(super) fn compile(
                         let supported = matches!(
                             family.as_str(),
                             "REQUEST_METHOD"
+                                | "RESPONSE_STATUS"
+                                | "RESPONSE_BODY"
+                                | "RESPONSE_HEADERS"
+                                | "RESPONSE_HEADERS_NAMES"
+                                | "RESPONSE_HEADERS_COUNT"
                                 | "UNIQUE_ID"
                                 | "REMOTE_ADDR"
                                 | "REMOTE_PORT"

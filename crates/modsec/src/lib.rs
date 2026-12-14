@@ -294,6 +294,9 @@ pub struct RuleSet {
     rules: Vec<Rule>,
     collections: collections::CollectionStore,
     component_signatures: Vec<String>,
+    response_body_access: bool,
+    response_body_mime_types: Vec<String>,
+    response_body_mime_filter_enabled: bool,
 }
 impl RuleSet {
     /// Return effective `SecComponentSignature` values in source order.
@@ -317,6 +320,10 @@ impl RuleSet {
             ruleset: self,
             request,
             processed: false,
+            body_processed: false,
+            response_headers_processed: false,
+            response_body_processed: false,
+            logging_processed: false,
             processing_failed: false,
             ip_collection_key: None,
             state: state::TransactionState::default(),
@@ -360,6 +367,9 @@ impl Engine {
         // same generated SecLang statement grammar, regardless of physical layout.
         let source_map = source_map::SourceMap::new(source);
         let mut statements = Vec::new();
+        let mut response_body_access = false;
+        let mut response_body_mime_types = Vec::new();
+        let mut response_body_mime_filter_enabled = false;
         for logical in source_map.logical_lines() {
             let original_text = logical.text();
             let normalized_text;
@@ -383,6 +393,44 @@ impl Engine {
                 .map(|item| item.path.clone());
             if text.trim().is_empty() || text.trim_start().starts_with('#') {
                 continue;
+            }
+            if text.trim() == "SecResponseBodyMimeTypesClear" {
+                response_body_mime_types.clear();
+                response_body_mime_filter_enabled = true;
+                continue;
+            }
+            if let Ok(directive) = statement::parse_directive(text) {
+                match directive.name {
+                    "SecResponseBodyAccess" => {
+                        response_body_access = match directive.body.trim() {
+                            "On" => true,
+                            "Off" => false,
+                            _ => {
+                                return Err(LoadError::new(
+                                    line,
+                                    "invalid SecResponseBodyAccess value",
+                                ));
+                            }
+                        };
+                        continue;
+                    }
+                    "SecResponseBodyMimeTypesClear" => {
+                        response_body_mime_types.clear();
+                        response_body_mime_filter_enabled = false;
+                        continue;
+                    }
+                    "SecResponseBodyMimeType" => {
+                        let value = directive.body.trim().trim_matches(['\'', '"']);
+                        if value.is_empty() {
+                            return Err(LoadError::new(line, "empty response MIME type list"));
+                        }
+                        response_body_mime_types
+                            .extend(value.split_ascii_whitespace().map(str::to_owned));
+                        response_body_mime_filter_enabled = true;
+                        continue;
+                    }
+                    _ => {}
+                }
             }
             if let Ok(directive) = statement::parse_directive(text)
                 && directive.name == "SecMarker"
@@ -471,6 +519,9 @@ impl Engine {
             rules,
             collections: collections::CollectionStore::default(),
             component_signatures,
+            response_body_access,
+            response_body_mime_types,
+            response_body_mime_filter_enabled,
         })
     }
 
@@ -504,6 +555,10 @@ pub struct Transaction<'s, 'r> {
     ruleset: &'s RuleSet,
     request: Request<'r>,
     processed: bool,
+    body_processed: bool,
+    response_headers_processed: bool,
+    response_body_processed: bool,
+    logging_processed: bool,
     processing_failed: bool,
     ip_collection_key: Option<String>,
     /// Mutable TX variables owned by this transaction, never shared by rulesets.
@@ -650,7 +705,10 @@ impl<'s, 'r> Transaction<'s, 'r> {
             return Ok(Outcome::Continue);
         }
         let evaluated = evaluate::request_headers(
-            self.ruleset.mode,
+            evaluate::EvaluationStage {
+                phase: 1,
+                mode: self.ruleset.mode,
+            },
             &self.ruleset.rules,
             &self.request,
             &mut self.state,
@@ -668,6 +726,100 @@ impl<'s, 'r> Transaction<'s, 'r> {
         };
         self.messages.extend(messages);
         Ok(outcome)
+    }
+
+    /// Evaluate request-body phase rules once. Request data remains borrowed.
+    pub fn process_request_body(&mut self) -> Result<Outcome, TransactionError> {
+        self.process_phase_once(2)
+    }
+
+    /// Evaluate response-header phase rules once.
+    pub fn process_response_headers(&mut self) -> Result<Outcome, TransactionError> {
+        self.process_phase_once(3)
+    }
+
+    /// Evaluate response-body phase rules once.
+    pub fn process_response_body(&mut self) -> Result<Outcome, TransactionError> {
+        if self.processing_failed {
+            return Err(TransactionError::State(
+                state::StateError::PreviousExecutionFailed,
+            ));
+        }
+        if !self.ruleset.response_body_access {
+            return Ok(Outcome::Continue);
+        }
+        if self.ruleset.response_body_mime_filter_enabled {
+            let content_type = self
+                .request
+                .response_headers()
+                .unwrap_or_default()
+                .iter()
+                .find(|header| header.name.eq_ignore_ascii_case(b"Content-Type"))
+                .map(|header| {
+                    header
+                        .value
+                        .split(|byte| *byte == b';')
+                        .next()
+                        .unwrap_or_default()
+                        .trim_ascii()
+                });
+            let allowed = content_type.is_some_and(|value| {
+                self.ruleset
+                    .response_body_mime_types
+                    .iter()
+                    .any(|mime| mime.as_bytes().eq_ignore_ascii_case(value))
+            });
+            if !allowed {
+                return Ok(Outcome::Continue);
+            }
+        }
+        self.process_phase_once(4)
+    }
+
+    /// Evaluate logging phase rules once.
+    pub fn process_logging(&mut self) -> Result<Outcome, TransactionError> {
+        self.process_phase_once(5)
+    }
+
+    fn process_phase_once(&mut self, phase: u8) -> Result<Outcome, TransactionError> {
+        if self.processing_failed {
+            return Err(TransactionError::State(
+                state::StateError::PreviousExecutionFailed,
+            ));
+        }
+        let processed = match phase {
+            2 => &mut self.body_processed,
+            3 => &mut self.response_headers_processed,
+            4 => &mut self.response_body_processed,
+            _ => &mut self.logging_processed,
+        };
+        if *processed {
+            return Ok(Outcome::Continue);
+        }
+        *processed = true;
+        let evaluated = evaluate::request_headers(
+            evaluate::EvaluationStage {
+                phase,
+                mode: self.ruleset.mode,
+            },
+            &self.ruleset.rules,
+            &self.request,
+            &mut self.state,
+            &mut self.removed_rule_tags,
+            &mut self.removed_rule_ids,
+            &mut self.ip_collection_key,
+            &self.collections,
+        );
+        match evaluated {
+            Ok((outcome, messages)) => {
+                self.messages.extend(messages);
+                Ok(outcome)
+            }
+            Err(error) => {
+                self.processing_failed = true;
+                Err(error)
+            }
+        }
     }
 }
 
