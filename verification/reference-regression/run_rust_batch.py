@@ -86,15 +86,26 @@ def fixture_field_dispositions(case):
     if not isinstance(case, dict):
         return {"record": "not_an_object; original source bytes retained"}
     result = {}
-    for field in ("rules", "config", "request", "response", "expected", "client", "server"):
-        result[field] = "supplied_and_preserved_in_original_record" if field in case else "not_supplied"
+    # Report every supplied top-level key, including fixture metadata not
+    # interpreted by this adapter.  Preserve nested keys instead of asserting
+    # that e.g. response or client/server were absent in every fixture.
+    for field, value in case.items():
+        result[field] = "supplied_and_preserved; not_consumed"
+        if isinstance(value, dict):
+            for child in value:
+                result[f"{field}.{child}"] = "supplied_and_preserved; not_consumed"
+    if isinstance(case.get("rules"), list):
+        result["rules"] = "supplied; decoded strings preserved; source conversion recorded"
     request = case.get("request")
-    for field in ("method", "uri", "headers", "body"):
-        result[f"request.{field}"] = (
-            "supplied_to_phase1_adapter" if isinstance(request, dict) and field in request and field != "body"
-            else "supplied_but_not_consumed" if isinstance(request, dict) and field in request
-            else "not_supplied")
-    result["expected"] = "retained; assertions not evaluated"
+    if isinstance(request, dict):
+        for field in ("method", "uri", "headers"):
+            if field in request:
+                result[f"request.{field}"] = "supplied_to_phase1_adapter"
+        for field in request:
+            if field not in ("method", "uri", "headers"):
+                result[f"request.{field}"] = "supplied_but_not_consumed"
+    if "expected" in case:
+        result["expected"] = "retained; assertions not evaluated"
     return result
 
 
@@ -195,7 +206,7 @@ def main():
             try:
                 wire = frame(case)
             except (ValueError, TypeError) as e:
-                item = {"source": source_id, "source_file_sha256": hashlib.sha256(raw).hexdigest(), "source_record_byte_range": [raw_start, raw_end], "source_record_utf8_hex": raw_record.hex(), "upstream_per_case_config_utf8_hex": hx(UPSTREAM_PER_CASE_CONFIG), "rust_config_applied": False, "disposition": "unsupported_input", "reason": str(e), "expected": case.get("expected") if isinstance(case, dict) else None, "assertions": assertion_dispositions(case.get("expected") if isinstance(case, dict) else None), "field_disposition": fixture_field_dispositions(case)}
+                        item = {"source": source_id, "source_file_sha256": hashlib.sha256(raw).hexdigest(), "source_record_byte_range": [raw_start, raw_end], "source_record_utf8_hex": raw_record.hex(), "original_record": case, "upstream_per_case_config_utf8_hex": hx(UPSTREAM_PER_CASE_CONFIG), "rust_config_applied": False, "disposition": "unsupported_input", "reason": str(e), "expected": case.get("expected") if isinstance(case, dict) else None, "assertions": assertion_dispositions(case.get("expected") if isinstance(case, dict) else None), "field_disposition": fixture_field_dispositions(case)}
                 totals["unsupported"] += 1
             else:
                 line = ""
@@ -220,7 +231,7 @@ def main():
                     if bridge_error:
                         bridge_failed = True
                 if bridge_error or not line.startswith(("observed\t", "error\t")):
-                    item = {"source": source_id, "source_file_sha256": hashlib.sha256(raw).hexdigest(), "source_record_byte_range": [raw_start, raw_end], "source_record_utf8_hex": raw_record.hex(), "upstream_per_case_config_utf8_hex": hx(UPSTREAM_PER_CASE_CONFIG), "rust_config_applied": False, "disposition": "adapter_error",
+                    item = {"source": source_id, "source_file_sha256": hashlib.sha256(raw).hexdigest(), "source_record_byte_range": [raw_start, raw_end], "source_record_utf8_hex": raw_record.hex(), "original_record": case, "upstream_per_case_config_utf8_hex": hx(UPSTREAM_PER_CASE_CONFIG), "rust_config_applied": False, "disposition": "adapter_error",
                             "stdout": line, "reason": bridge_error, "expected": case.get("expected"), "assertions": "not_evaluated", "field_disposition": fixture_field_dispositions(case)}
                     totals["errors"] += 1
                 else:
@@ -231,7 +242,7 @@ def main():
                     else:
                         actual = parse_observation(observation)
                         disposition = "phase1_only_incomplete"
-                    item = {"source": source_id, "source_file_sha256": hashlib.sha256(raw).hexdigest(), "source_record_byte_range": [raw_start, raw_end], "source_record_utf8_hex": raw_record.hex(), "disposition": disposition,
+                    item = {"source": source_id, "source_file_sha256": hashlib.sha256(raw).hexdigest(), "source_record_byte_range": [raw_start, raw_end], "source_record_utf8_hex": raw_record.hex(), "original_record": case, "disposition": disposition,
                             "observation": observation, "actual": actual, "expected": case.get("expected"), "assertions": assertion_dispositions(case.get("expected")),
                             "fixture_rule_strings_utf8_hex": [hx(rule) for rule in case["rules"]],
                             # regression_test.cc appends every JSON rule string
