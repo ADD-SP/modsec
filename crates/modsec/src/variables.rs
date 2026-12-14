@@ -259,6 +259,14 @@ impl RequestVariables {
                     .map(|argument| argument.name.len() + argument.value.len())
                     .sum(),
             )]),
+            b"FILES_COMBINED_SIZE" => Some(vec![count_value(
+                request
+                    .multipart_file_sizes()
+                    .unwrap_or(&[])
+                    .iter()
+                    .copied()
+                    .sum(),
+            )]),
             b"REQUEST_BODY" => request.request_body().and_then(one),
             // v3 exposes a scalar byte count, including zero when no body was
             // supplied, independently of processor parsing.
@@ -814,5 +822,24 @@ mod tests {
         );
         let absent = Request::with_uri(b"POST", b"/");
         assert_eq!(RequestVariables::resolve(&absent, b"FILES"), Some(vec![]));
+    }
+
+    #[test]
+    fn files_combined_size_is_numeric_and_sums_multipart_file_bytes() {
+        let sizes = [4, 0, 7];
+        let request = Request::with_uri(b"POST", b"/").with_multipart_file_sizes(&sizes);
+        assert_eq!(
+            RequestVariables::resolve(&request, b"FILES_COMBINED_SIZE").unwrap()[0]
+                .bytes
+                .as_ref(),
+            b"11"
+        );
+        let absent = Request::with_uri(b"POST", b"/");
+        assert_eq!(
+            RequestVariables::resolve(&absent, b"FILES_COMBINED_SIZE").unwrap()[0]
+                .bytes
+                .as_ref(),
+            b"0"
+        );
     }
 }
