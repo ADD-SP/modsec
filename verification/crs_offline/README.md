@@ -66,3 +66,14 @@ exact rule IDs, `nolog`, and malformed-rule load failure. Positive rule log
 actions appear in `Transaction::m_rulesMessages`; the server diagnostic
 callback is not an audit-log callback and is not expected to receive them.
 These are adapter known-answer tests, not CRS compatibility evidence.
+
+`test_replay.py` replays authentic FTW test 16 from `944140.yaml` against the
+locally loaded CRS profile. Its sole stage expects rule 944140 to be absent;
+the native public API observation contains no logged IDs and the assertion
+passes. Explicit controls assert that the opposite expected-presence predicate
+fails when absent, and unexpected-presence fails when present. This is a narrow
+log-ID check, not full stage compatibility: FTW headers are surfaced as
+unsupported by this runner and are not forwarded. No fixture destination is
+used. Reproduce after creating `/tmp/crs.conf` and `/tmp/nrunner` as above with
+`python3 -m unittest discover -s verification/crs_offline -p 'test_*.py'` in
+the pinned PyYAML virtual environment.
