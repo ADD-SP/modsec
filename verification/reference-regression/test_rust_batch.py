@@ -69,6 +69,15 @@ class RustStreamingBridgeTests(unittest.TestCase):
         self.assertEqual(MODULE.finish_child(child, timeout=0.01)["kind"], "timeout")
         self.assertTrue(child.killed)
 
+    def test_stalled_response_read_is_bounded(self):
+        import subprocess
+        child = subprocess.Popen(["python3", "-c", "import time; time.sleep(5)"],
+                                 stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
+        with self.assertRaisesRegex(TimeoutError, "bridge_response_timeout"):
+            MODULE.read_child_line(child, timeout=0.02)
+        child.kill()
+        child.communicate(timeout=2)
+
     @classmethod
     def setUpClass(cls):
         import subprocess

@@ -7,6 +7,7 @@ embedded verbatim in each indexed result; unsupported input is never a pass.
 import json
 import hashlib
 import pathlib
+import selectors
 import subprocess
 import sys
 
@@ -35,6 +36,15 @@ def finish_child(child, timeout=CHILD_TIMEOUT_SECONDS):
     if extras:
         return {"kind": "extra_output", "extra_lines": extras, "stderr": stderr}
     return {"kind": "ok", "stderr": stderr}
+
+
+def read_child_line(child, timeout=CHILD_TIMEOUT_SECONDS):
+    """Read one complete response without allowing a wedged adapter to hang."""
+    with selectors.DefaultSelector() as selector:
+        selector.register(child.stdout, selectors.EVENT_READ)
+        if not selector.select(timeout):
+            raise TimeoutError("bridge_response_timeout")
+        return child.stdout.readline()
 
 
 def hx(value):
@@ -149,11 +159,15 @@ def main():
                     try:
                         runner.stdin.write(wire + "\n")
                         runner.stdin.flush()
-                        line = runner.stdout.readline().rstrip("\n")
+                        line = read_child_line(runner).rstrip("\n")
                         if not line:
                             bridge_error = "bridge_eof_before_response"
-                    except (BrokenPipeError, OSError, ValueError) as error:
+                    except (BrokenPipeError, OSError, ValueError, TimeoutError) as error:
                         bridge_error = f"bridge_io_error:{error}"
+                        try:
+                            runner.kill()
+                        except OSError:
+                            pass
                     if bridge_error:
                         bridge_failed = True
                 if bridge_error or not line.startswith(("observed\t", "error\t")):
