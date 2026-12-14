@@ -59,6 +59,25 @@ class NativeMessageTests(unittest.TestCase):
         self.assertEqual(len(messages), 2)
         self.assertTrue(all("duplicate" in m["message"] for m in messages))
 
+    def test_disruptive_rule_uses_transaction_channel_not_log_callback(self):
+        record = {"title": "synthetic disruptive message control",
+                  "rules": ["SecRuleEngine On",
+                            "SecRule REQUEST_URI \"@streq /\" \"id:987653,phase:1,deny,status:418,msg:\'blocked\'\"" ],
+                  "request": {"method": "GET", "uri": "/", "headers": {}},
+                  "expected": {"http_code": 418}}
+        with tempfile.NamedTemporaryFile("w", encoding="utf-8") as f:
+            json.dump([record], f)
+            f.flush()
+            result = subprocess.run(["python3", str(SCRIPT), f.name, "0"], text=True,
+                                    stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        observed = json.loads(result.stdout)
+        self.assertEqual(observed["observed_http_code"], 418)
+        self.assertEqual(observed["rule_messages"], [])
+        stage = observed["stages"][0]
+        self.assertTrue(stage["intervention"])
+        self.assertEqual(stage["status"], 418)
+
 
 @unittest.skipUnless(FIXTURE.exists(), "official local fixture corpus is unavailable")
 class RunnerTests(unittest.TestCase):

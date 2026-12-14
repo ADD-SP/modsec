@@ -5,6 +5,18 @@ import pathlib
 import subprocess
 import sys
 
+
+def failure_category(reason):
+    if "reference rejected fixture rules" in reason:
+        return "reference_load_rejection"
+    if "expected HTTP " in reason and ", observed " in reason:
+        return "http_assertion_mismatch"
+    if "runner not found" in reason or "runner returned" in reason or "stage observations" in reason:
+        return "adapter_runner_error"
+    if "request setup failed" in reason or "header rejected" in reason or "body append failed" in reason:
+        return "adapter_transaction_error"
+    return "adapter_or_unclassified_error"
+
 SINGLE = pathlib.Path(__file__).with_name("run_fixture.py")
 
 
@@ -41,6 +53,8 @@ def main():
                 unsupported = message.startswith("unsupported ") or "not found" in message
                 item = {"source": source, "status": "unhandled" if unsupported else "failure",
                         "raw_case": record, "reason": message}
+                if not unsupported:
+                    item["category"] = failure_category(message)
                 totals["unhandled" if unsupported else "failures"] += 1
             print(json.dumps(item, sort_keys=True))
     print(json.dumps({"summary": totals}, sort_keys=True))
