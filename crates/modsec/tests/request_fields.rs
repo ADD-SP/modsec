@@ -1380,6 +1380,152 @@ fn argument_policy_changes_phase_rule_visibility_at_boundaries() {
 }
 
 #[test]
+fn request_body_error_message_is_a_rule_variable_and_is_transaction_local() {
+    let rules = modsec::Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@streq POST\" \"id:7107,phase:1,pass,ctl:requestBodyProcessor=JSON\"\n",
+            "SecRule REQBODY_ERROR \"@eq 1\" \"id:7109,phase:2,pass,log,msg:'error-flag'\"\n",
+            "SecRule REQBODY_ERROR \"@eq 0\" \"id:7110,phase:2,pass,log,msg:'no-error-flag'\"\n",
+            "SecRule REQBODY_ERROR_MSG \"@streq\" \"id:7111,phase:2,pass,log,msg:'empty-diagnostic'\"\n",
+            "SecRule REQBODY_ERROR_MSG \"@rx .+\" \"id:7108,phase:2,deny,status:409,log,msg:'diag %{REQBODY_ERROR_MSG}'\"\n",
+        ))
+        .unwrap();
+    let headers = [Header {
+        name: b"Content-Type",
+        value: b"application/json",
+    }];
+    let mut malformed = rules.transaction(
+        Request::new("POST")
+            .with_headers(&headers)
+            .with_request_body(b"abcdef"),
+    );
+    malformed.process_request_headers().unwrap();
+    malformed.process_request_body().unwrap();
+    assert!(malformed.request_body_error());
+    let message = malformed
+        .request_body_error_message()
+        .expect("JSON parser diagnostic");
+    assert!(!message.is_empty());
+    assert_eq!(
+        malformed
+            .messages()
+            .iter()
+            .find(|m| m.rule_id == 7108)
+            .map(|m| m.rule_id),
+        Some(7108)
+    );
+    let visible = malformed
+        .messages()
+        .iter()
+        .find(|m| m.rule_id == 7108)
+        .unwrap();
+    assert!(visible.message.as_deref().unwrap().contains(message));
+    assert!(
+        malformed
+            .messages()
+            .iter()
+            .any(|m| m.message.as_deref() == Some("error-flag"))
+    );
+    assert!(
+        malformed
+            .messages()
+            .iter()
+            .all(|m| m.message.as_deref() != Some("no-error-flag"))
+    );
+    assert!(
+        malformed
+            .messages()
+            .iter()
+            .all(|m| m.message.as_deref() != Some("empty-diagnostic"))
+    );
+
+    let mut valid = rules.transaction(
+        Request::new("POST")
+            .with_headers(&headers)
+            .with_request_body(br#"{"fruit":"pear"}"#),
+    );
+    valid.process_request_headers().unwrap();
+    valid.process_request_body().unwrap();
+    assert!(!valid.request_body_error());
+    assert!(valid.request_body_error_message().is_none());
+    assert!(valid.messages().iter().all(|m| m.rule_id != 7108));
+    assert!(
+        valid
+            .messages()
+            .iter()
+            .any(|m| m.message.as_deref() == Some("no-error-flag"))
+    );
+    assert!(
+        valid
+            .messages()
+            .iter()
+            .any(|m| m.message.as_deref() == Some("empty-diagnostic"))
+    );
+
+    // Explicit JSON activation is controlled by the flat fruit argument, not
+    // by incidental decoding of a body with no selected processor.
+    let mut flat = rules.transaction(
+        Request::new("POST")
+            .with_headers(&headers)
+            .with_request_body(b"fruit=pear"),
+    );
+    flat.process_request_headers().unwrap();
+    flat.process_request_body().unwrap();
+    assert!(
+        flat.messages()
+            .iter()
+            .any(|m| m.message.as_deref() == Some("error-flag"))
+    );
+
+    // The same harmless body is not parsed as JSON without the phase-1 ctl.
+    let no_ctl_rules = modsec::Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQBODY_ERROR \"@eq 1\" \"id:7112,phase:2,pass,log,msg:'error-flag'\"\n",
+            "SecRule REQBODY_ERROR_MSG \"@rx .+\" \"id:7113,phase:2,pass,log,msg:'message-present'\"\n",
+        ))
+        .unwrap();
+    let mut no_ctl = no_ctl_rules.transaction(
+        Request::new("POST")
+            .with_headers(&headers)
+            .with_request_body(b"abcdef"),
+    );
+    no_ctl.process_request_headers().unwrap();
+    no_ctl.process_request_body().unwrap();
+    assert!(!no_ctl.request_body_error());
+    assert!(no_ctl.request_body_error_message().is_none());
+    assert!(no_ctl.messages().is_empty());
+
+    // An absent body and an explicitly empty body have no processor diagnostic.
+    let mut absent = rules.transaction(Request::new("POST").with_headers(&headers));
+    absent.process_request_headers().unwrap();
+    absent.process_request_body().unwrap();
+    assert!(!absent.request_body_error());
+    assert!(absent.request_body_error_message().is_none());
+    assert!(
+        absent
+            .messages()
+            .iter()
+            .any(|m| m.message.as_deref() == Some("no-error-flag"))
+    );
+
+    let mut empty = rules.transaction(
+        Request::new("POST")
+            .with_headers(&headers)
+            .with_request_body(b""),
+    );
+    empty.process_request_headers().unwrap();
+    empty.process_request_body().unwrap();
+    assert!(empty.request_body_error());
+    assert!(
+        empty
+            .request_body_error_message()
+            .is_some_and(|message| !message.is_empty())
+    );
+}
+
+#[test]
 fn owned_argument_original_struct_literal_remains_compatible() {
     let argument = modsec::OwnedArgument {
         name: modsec::ArgumentBytes::Borrowed(b"field"),

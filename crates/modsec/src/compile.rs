@@ -1213,6 +1213,7 @@ pub(super) fn compile(
                                     | "REQUEST_LINE"
                                     | "REQBODY_PROCESSOR"
                                     | "REQBODY_ERROR"
+                                    | "REQBODY_ERROR_MSG"
                                     | "RESPONSE_STATUS"
                                     | "RESPONSE_BODY"
                                     | "RESPONSE_HEADERS"
