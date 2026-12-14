@@ -522,7 +522,15 @@ impl Engine {
                         continue;
                     }
                     name if name.eq_ignore_ascii_case("SecAuditLogRelevantStatus") => {
-                        audit_relevant_status = regex::Regex::new(directive.body.trim())
+                        // This directive takes a quoted regular expression in
+                        // configuration syntax. Compile its operand, not the
+                        // quote delimiters retained by the directive parser.
+                        let operand = directive.body.trim();
+                        let pattern = operand
+                            .strip_prefix('"')
+                            .and_then(|value| value.strip_suffix('"'))
+                            .unwrap_or(operand);
+                        audit_relevant_status = regex::Regex::new(pattern)
                             .map_err(|error| LoadError::new(line, format!("invalid SecAuditLogRelevantStatus regex: {error}")))?;
                         continue;
                     }
@@ -1519,6 +1527,17 @@ SecRule IP:name "!@rx ^beta$" "id:900022,phase:1,deny,status:418"
                 rule_id: 900021
             }
         );
+    }
+
+    #[test]
+    fn relevant_audit_status_matches_quoted_regex_operand() {
+        let rules = Engine
+            .load("SecAuditEngine RelevantOnly\nSecAuditLogRelevantStatus \"^418$\"\n")
+            .unwrap();
+        let request = Request::new("GET").with_response_status(418);
+        let mut transaction = rules.transaction(request);
+        assert_eq!(transaction.process_logging().unwrap(), super::Outcome::Continue);
+        assert_eq!(transaction.audit_decision(), Some(true));
     }
 
     #[test]
