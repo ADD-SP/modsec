@@ -715,7 +715,10 @@ fn xml_processor_ctl_enables_phase_two_xpath_selection_per_transaction() {
         .unwrap();
     let mut child = child_only.transaction(Request::new("POST").with_request_body(body));
     child.process_request_headers().unwrap();
-    assert_eq!(child.process_request_body().unwrap(), modsec::Outcome::Continue);
+    assert_eq!(
+        child.process_request_body().unwrap(),
+        modsec::Outcome::Continue
+    );
 
     let attribute_rules = modsec::Engine
         .load(concat!(
