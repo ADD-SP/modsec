@@ -90,6 +90,35 @@ fn secaction_audit_policy_controls_message_retention_in_action_order() {
 }
 
 #[test]
+fn secaction_audit_policy_absence_and_default_inheritance_are_distinct() {
+    let plain = Engine
+        .load("SecRuleEngine On\nSecAction \"id:811,phase:1,msg:'plain apple',pass\"\n")
+        .unwrap();
+    let mut tx = plain.transaction(Request::new("GET"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.messages().len(), 1);
+    assert_eq!(tx.messages()[0].audit_logging, None);
+    assert_eq!(tx.messages()[0].message.as_deref(), Some("plain apple"));
+
+    for (policy, expected) in [("auditlog", Some(true)), ("noauditlog", None)] {
+        let source = format!(
+            "SecRuleEngine On\nSecDefaultAction \"phase:1,pass,{policy}\"\nSecRule REQUEST_METHOD \"@streq GET\" \"id:812,msg:'default cherry'\"\n"
+        );
+        let rules = Engine.load(&source).unwrap();
+        let mut tx = rules.transaction(Request::new("GET"));
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        if policy == "auditlog" {
+            assert_eq!(tx.messages().len(), 1);
+            assert_eq!(tx.messages()[0].rule_id, 812);
+            assert_eq!(tx.messages()[0].audit_logging, expected);
+            assert_eq!(tx.messages()[0].message.as_deref(), Some("default cherry"));
+        } else {
+            assert!(tx.messages().is_empty());
+        }
+    }
+}
+
+#[test]
 fn secaction_audit_argument_is_a_load_error() {
     // Valid bare forms on neighboring real lines prove the parser reaches
     // action argument validation rather than rejecting the ruleset framing.
