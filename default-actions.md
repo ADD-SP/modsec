@@ -6,11 +6,12 @@
 phase-specific policy. The initial semantic slice supports phases 1–5,
 `pass`/`deny`, `log`/`nolog`, `auditlog`/`noauditlog`, and ordered `t:`
 transformations. A second quoted argument may supply additional actions.
-`auditlog` and `noauditlog` are retained by semantic lowering, but executable
-rule compilation rejects either because the transaction engine does not
-implement audit-log output.
-The `block` default is explicitly rejected because the executable engine does
-not implement its configured blocking policy yet.
+`auditlog` and `noauditlog` are retained and inherited into observable rule-message
+metadata (`RuleMessage::audit_logging`). This is an audit decision only: the
+engine does not write an audit sink.
+Rule-level `block` is accepted as a disruptive override and currently compiles
+to the engine's deny intervention; this does not implement ModSecurity's
+configurable blocking evaluator. A `block` SecDefaultAction is rejected.
 Unsupported actions and malformed arguments return a structured error. Phase-1
 defaults are wired into the top-level rule compiler for disruptive-action,
 status, and logging inheritance. Defaults in phases 2–5 are currently rejected
@@ -74,9 +75,9 @@ transform list at its position. Repeated `phase` actions are rejected.
 `modsec::defaults::lower` 将带引号的 `SecDefaultAction` 内容降低为带类型的
 分阶段策略。当前语义切片支持阶段 1–5、`pass`/`deny`、
 `log`/`nolog`、`auditlog`/`noauditlog` 以及按顺序排列的 `t:` 转换函数。
-语义降低会保留 `auditlog` 和 `noauditlog`，但执行规则编译器会拒绝包含任一动作的默认值，因为事务引擎尚未实现审计日志输出。
-第二个带引号的参数可提供附加动作。`block` 默认动作因执行引擎尚未实现其配置阻断策略而明确拒绝。遇到不支持的动作或格式错误时返回结构化错误。
-顶层规则编译器已接入阶段 1 的中断动作、状态码和日志继承；由于其他阶段尚未实现，
+语义降低会保留 `auditlog` 和 `noauditlog`，但规则消息会继承该审计决策并通过 `RuleMessage::audit_logging` 暴露；这只是审计决策，不会写入审计日志接收端。
+第二个带引号的参数可提供附加动作。规则级 `block` 会作为中断动作覆盖并编译为引擎当前支持的 deny 干预；这不代表实现了 ModSecurity 可配置的阻断评估器。`SecDefaultAction` 中的 `block` 仍明确拒绝。遇到不支持的动作或格式错误时返回结构化错误。
+顶层规则编译器已接入阶段 1 的中断动作、状态码、常规日志和审计决策继承；规则级 `deny`/`block` 与 `pass` 可覆盖继承的中断决策，显式状态码、日志和审计动作可覆盖默认值。由于其他阶段尚未实现，
 阶段 2–5 默认值会被执行编译器明确拒绝。执行器尚不支持转换函数，故带继承转换的默认值也会明确拒绝，
 不会静默忽略。
 

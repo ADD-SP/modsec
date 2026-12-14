@@ -137,13 +137,38 @@ fn executable_compiler_rejects_block_default_without_silent_loss() {
 }
 
 #[test]
-fn executable_compiler_rejects_unimplemented_audit_log_defaults() {
-    use modsec::Engine;
-    for audit_action in ["auditlog", "noauditlog"] {
-        let config = format!(
-            "SecRuleEngine On\nSecDefaultAction \"phase:1,pass,{audit_action}\"\nSecRule REQUEST_METHOD \"@streq POST\" \"id:7031\"\n"
-        );
-        let error = Engine.load(&config).unwrap_err();
-        assert!(error.to_string().contains("auditlog/noauditlog"));
-    }
+fn crs_audit_default_and_rule_block_are_effective_decisions() {
+    use modsec::{Engine, Outcome, Request};
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecDefaultAction \"phase:1,log,auditlog,pass\"\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:7031,msg:'inherited'\"\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:7032,block,status:418,noauditlog,msg:'blocked'\"\n",
+        "SecRule REQUEST_METHOD \"@streq PUT\" \"id:7033,deny,noauditlog\"\n",
+    )).unwrap();
+    let mut get = rules.transaction(Request::new("GET"));
+    assert_eq!(get.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(get.messages()[0].audit_logging, Some(true));
+    assert_eq!(get.messages()[0].message.as_deref(), Some("inherited"));
+
+    let mut post = rules.transaction(Request::new("POST"));
+    assert_eq!(
+        post.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 418,
+            rule_id: 7032
+        }
+    );
+    assert_eq!(post.messages()[0].audit_logging, Some(false));
+    assert_eq!(post.messages()[0].message.as_deref(), Some("blocked"));
+
+    let mut put = rules.transaction(Request::new("PUT"));
+    assert_eq!(
+        put.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 7033
+        }
+    );
+    assert_eq!(put.messages()[0].audit_logging, Some(false));
 }
