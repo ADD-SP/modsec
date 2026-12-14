@@ -48,3 +48,17 @@ SecRule REQUEST_METHOD "!@within %{TX.empty}" "id:911011,phase:1,deny,status:403
         }
     );
 }
+
+#[test]
+fn absent_tx_operand_returns_an_error_instead_of_becoming_empty() {
+    let rules = Engine
+        .load(
+            r#"SecRuleEngine On
+SecRule REQUEST_METHOD "@within %{TX.absent}" "id:911012,phase:1,deny,status:403"
+"#,
+        )
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+
+    assert!(tx.process_request_headers().is_err());
+}
