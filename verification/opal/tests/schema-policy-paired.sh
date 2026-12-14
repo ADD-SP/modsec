@@ -48,7 +48,29 @@ assert tx['intervention'] is None, tx
 for i,(a,b) in enumerate(zip(left[2:],right[2:]),2):
     assert a.get('status')=='invalid_input' and b.get('status')=='invalid_input', (i,a,b)
     assert a.get('error') and b.get('error'), (i,a,b)
-    # Field names in diagnostics are part of the policy where the schema reports them.
-    # Both adapters must provide nonempty diagnostics; exact field wording varies.
-print('paired schema policy: phase observations agree; eighteen malformed inputs rejected with diagnostics')
+    paths = {
+        2: ('transactions[0].unknown', 'case.extra'),
+        3: ('transactions[0].method',), 4: ('transactions[0].request_body',),
+        5: ('transactions[0].request_headers[0][1]',),
+        6: ('transactions[0].response_headers[0][1]',),
+        7: ('transactions[0].response_headers',), 8: ('transactions[0].response_headers',),
+        9: ('transactions[0].status',), 10: ('transactions[0].status',),
+        11: ('transactions[0].protocol',), 12: ('transactions[0].protocol',),
+        13: ('probes[0]',), 14: ('probes[0]',), 15: ('rules',),
+        16: ('probes',), 17: ('transactions[0].wait_ms',),
+        18: ('transactions[0].request_body[0][0]',),
+        19: ('case.extra',),
+    }[i]
+    for observed in (a['error'], b['error']):
+        assert any(path in observed for path in paths), (i, paths, observed)
+    # Assert diagnostic categories without coupling wording across adapters.
+    category = {3: ('byte',), 5: ('byte',), 6: ('byte',), 11: ('byte',), 12: ('byte',),
+                15: 'byte', 18: 'byte', 4: 'body', 7: 'header', 8: 'header',
+                9: ('integer', 'field'), 10: ('integer', 'field'), 17: ('integer', 'field')}.get(i, None)
+    if isinstance(category, str):
+        category = (category,)
+    if category:
+        for observed in (a['error'], b['error']):
+            assert any(item in observed.lower() for item in category), (i, category, observed)
+print('paired schema policy: phase observations agree; eighteen malformed inputs rejected with expected diagnostic paths/categories')
 PY

@@ -104,8 +104,8 @@ fn run(v: &Value) -> Result<Value, InputError> {
         return Err(InputError::InvalidField("case".to_owned()));
     };
     const TOP_KEYS: &[&str] = &["v", "id", "rules", "transactions", "probes"];
-    if object.keys().any(|key| !TOP_KEYS.contains(&key.as_str())) {
-        return Err(InputError::InvalidField("unknown top-level key".to_owned()));
+    if let Some(key) = object.keys().find(|key| !TOP_KEYS.contains(&key.as_str())) {
+        return Err(InputError::InvalidField(format!("case.{key}")));
     }
     match object.get("v") {
         Some(Value::Number(n)) if n.as_u64() == Some(1) => {}
@@ -126,11 +126,11 @@ fn run(v: &Value) -> Result<Value, InputError> {
         Some(_) => return Err(InputError::InvalidField("transactions".to_owned())),
     };
     if let Some(probes) = object.get("probes") {
-        if !probes
-            .as_array()
-            .is_some_and(|items| items.iter().all(Value::is_string))
-        {
+        let Some(items) = probes.as_array() else {
             return Err(InputError::InvalidField("probes".to_owned()));
+        };
+        if let Some((i, _)) = items.iter().enumerate().find(|(_, item)| !item.is_string()) {
+            return Err(InputError::InvalidField(format!("probes[{i}]")));
         }
     }
     // The public runtime uses wall-clock seconds for persistent collection expiry.

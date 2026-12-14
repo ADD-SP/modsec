@@ -50,7 +50,7 @@ static void validate_case(yajl_val root) {
     yajl_val v=get(root,"v"); if(!v||!YAJL_IS_INTEGER(v)||YAJL_GET_INTEGER(v)!=1) throw std::runtime_error("invalid field at v");
     yajl_val id=get(root,"id"); if(id&&!YAJL_IS_STRING(id)) throw std::runtime_error("invalid field at id");
     validate_bytes(get(root,"rules"),"rules"); if(!get(root,"rules")) throw std::runtime_error("rules required");
-    yajl_val p=get(root,"probes"); if(p) { if(!YAJL_IS_ARRAY(p)) throw std::runtime_error("invalid field at probes"); for(size_t i=0;i<YAJL_GET_ARRAY(p)->len;i++) if(!YAJL_IS_STRING(YAJL_GET_ARRAY(p)->values[i])) throw std::runtime_error("invalid probe"); }
+    yajl_val p=get(root,"probes"); if(p) { if(!YAJL_IS_ARRAY(p)) throw std::runtime_error("invalid field at probes"); for(size_t i=0;i<YAJL_GET_ARRAY(p)->len;i++) if(!YAJL_IS_STRING(YAJL_GET_ARRAY(p)->values[i])) throw std::runtime_error("invalid field at probes["+std::to_string(i)+"]"); }
     yajl_val ts=get(root,"transactions"); if(!ts||!YAJL_IS_ARRAY(ts)) throw std::runtime_error("transactions must be an array");
     const std::vector<std::string> keys={"client_ip","client_port","server_ip","server_port","method","uri","version","request_headers","request_body","status","protocol","response_headers","response_body","wait_ms"};
     for(size_t i=0;i<YAJL_GET_ARRAY(ts)->len;i++) {
@@ -58,7 +58,7 @@ static void validate_case(yajl_val root) {
         for(const char*k:{"client_ip","server_ip","method","uri","version","protocol"}) validate_bytes(get(t,k),path+"."+k);
         for(const char*k:{"client_port","server_port","status","wait_ms"}) { yajl_val n=get(t,k); if(n) { if(!YAJL_IS_INTEGER(n)||YAJL_GET_INTEGER(n)<0||((std::string(k)!="wait_ms")&&YAJL_GET_INTEGER(n)>65535)) throw std::runtime_error("invalid integer at "+path+"."+k); } }
         for(const char*k:{"request_body","response_body"}) { yajl_val b=get(t,k); if(b) { if(!YAJL_IS_ARRAY(b)) throw std::runtime_error("invalid body at "+path+"."+k); for(size_t j=0;j<YAJL_GET_ARRAY(b)->len;j++) validate_bytes(YAJL_GET_ARRAY(b)->values[j],path+"."+k+"["+std::to_string(j)+"]"); } }
-        for(const char*k:{"request_headers","response_headers"}) { yajl_val h=get(t,k); if(h) { if(!YAJL_IS_ARRAY(h)) throw std::runtime_error("invalid headers at "+path+"."+k); for(size_t j=0;j<YAJL_GET_ARRAY(h)->len;j++) { yajl_val pair=YAJL_GET_ARRAY(h)->values[j]; if(!YAJL_IS_ARRAY(pair)||YAJL_GET_ARRAY(pair)->len!=2) throw std::runtime_error("invalid header pair"); for(size_t n=0;n<2;n++) validate_bytes(YAJL_GET_ARRAY(pair)->values[n],path+"."+k); } } }
+        for(const char*k:{"request_headers","response_headers"}) { yajl_val h=get(t,k); if(h) { if(!YAJL_IS_ARRAY(h)) throw std::runtime_error("invalid headers at "+path+"."+k); for(size_t j=0;j<YAJL_GET_ARRAY(h)->len;j++) { std::string hp=path+"."+k+"["+std::to_string(j)+"]"; yajl_val pair=YAJL_GET_ARRAY(h)->values[j]; if(!YAJL_IS_ARRAY(pair)||YAJL_GET_ARRAY(pair)->len!=2) throw std::runtime_error("invalid header pair at "+hp); for(size_t n=0;n<2;n++) validate_bytes(YAJL_GET_ARRAY(pair)->values[n],hp+"["+std::to_string(n)+"]"); } } }
     }
 }
 static std::string quote(const std::string &s) {
