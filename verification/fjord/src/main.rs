@@ -677,7 +677,22 @@ fn render_case_profile(generated: &Generated, portable: bool) -> String {
         let rule = format!(
             "SecRule REQUEST_URI \"@streq {token_path}\" \"id:{PORTABLE_RULE_ID},phase:1,pass,log,setvar:tx.fjord={token}\"\n"
         );
-        (format!("{}{rule}", generated.rules), tx)
+        // Preserve configuration directives first, but run the portable
+        // observation before any generated phase-1 action can disrupt.
+        let insertion = generated
+            .rules
+            .find("SecRule ")
+            .or_else(|| generated.rules.find("SecAction "));
+        let rules = insertion
+            .map(|offset| {
+                format!(
+                    "{}{rule}{}",
+                    &generated.rules[..offset],
+                    &generated.rules[offset..]
+                )
+            })
+            .unwrap_or_else(|| format!("{rule}{}", generated.rules));
+        (rules, tx)
     } else {
         (generated.rules.clone(), generated.tx.clone())
     };
