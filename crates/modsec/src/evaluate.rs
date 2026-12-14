@@ -173,7 +173,10 @@ pub(super) fn request_headers(
                             .next()
                             .unwrap_or("")
                             .to_ascii_uppercase();
-                        if family == "ARGS" || family == "REQUEST_HEADERS" {
+                        if family == "ARGS"
+                            || family == "REQUEST_HEADERS"
+                            || family == "REQUEST_COOKIES"
+                        {
                             let mut values = Vec::new();
                             for candidate in selected
                                 .iter()
@@ -463,6 +466,9 @@ pub(super) fn request_headers(
                 RuleAction::Pass => {}
                 RuleAction::RequestBodyProcessorUrlEncoded => {
                     *request_body_processor = "URLENCODED".to_owned();
+                }
+                RuleAction::RequestBodyProcessorJson => {
+                    *request_body_processor = "JSON".to_owned();
                 }
                 RuleAction::Skip { count } => skip_remaining = *count,
                 RuleAction::SkipAfter { marker } => skip_to_marker = Some(marker),
