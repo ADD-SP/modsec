@@ -1,0 +1,85 @@
+# Default actions / 默认动作
+
+## English
+
+`modsec::defaults::lower` lowers a quoted `SecDefaultAction` body into a typed,
+phase-specific policy. The initial semantic slice supports phases 1–5,
+`pass`/`deny`, `log`/`nolog`, `auditlog`/`noauditlog`, and ordered `t:`
+transformations. A second quoted argument may supply additional actions.
+`auditlog` and `noauditlog` are retained by semantic lowering, but executable
+rule compilation rejects either because the transaction engine does not
+implement audit-log output.
+The `block` default is explicitly rejected because the executable engine does
+not implement its configured blocking policy yet.
+Unsupported actions and malformed arguments return a structured error. Phase-1
+defaults are wired into the top-level rule compiler for disruptive-action,
+status, and logging inheritance. Defaults in phases 2–5 are currently rejected
+by the executable compiler because those phases are not implemented there.
+Inherited transformations are also explicitly rejected by that compiler;
+although this module lowers and orders transform names, it does not yet execute
+them in rule evaluation.
+
+`inherit` applies supported rule-level disruptive, logging and transformation
+overrides to a default policy. It does not compile arbitrary rule actions.
+Transformations are processed in source order; `t:none` resets the accumulated
+transform list at its position. Repeated `phase` actions are rejected.
+
+## Compatibility evidence / 兼容性证据
+
+### DEFAULTS-001 — `t:none` transformation reset
+
+- Category/status: semantic difference; locally fixed, independent integrated
+  confirmation open. First reproduced on pre-fix SHA
+  `4e7739d12efd4e9ac6c29316160eeebaca788c1d`.
+- Pinned reference: ModSecurity v3.0.17. Permanent upstream regression inputs:
+  `test/test-cases/regression/transformation-none.json`, entries 1 and 2
+  (both titled “Testing transformations :: t:none”); and
+  `test/test-cases/regression/config-secdefaultaction.json`, entries 1 and 2
+  (titles “SecDefaultAction: supporting transformation” and
+  “SecDefaultAction: supporting transformation + t:none”). These fixture
+  titles and positions are stable identifiers (the upstream JSON supplies no
+  numeric case IDs).
+- Raw action observations in those fixtures: `t:lowercase,t:none` has expected
+  debug value `raaaaaaa2t5uvjq435r4q7ib3vtdjq120`; `t:none,t:lowercase` has
+  expected `raaaaaaa2t5uvjq435r4q7ib3vtdjq120` with lowercase matching as
+  configured by the second action. The config fixtures declare
+  `SecDefaultAction "phase:2,t:lowercase,pass"`; entry 2 adds rule-level
+  `t:none`. Together they establish that `none` is not an executable transform
+  and is order-sensitive reset syntax, including against inherited transforms.
+- Pre-fix root cause: lowering treated every `t:` argument as a transform name;
+  inheritance cleared inherited transforms on the first `t:` but appended
+  `none` as an ordinary transform, so it could not model reset-after-earlier
+  transforms. Fix: process `t:none` as a clear operation at its position in
+  both default lowering and inheritance.
+- Commands: `cargo test -p modsec --locked`; upstream raw cases are available
+  at `/opt/modsecurity-3.0.17/test/test-cases/regression/{transformation-none,config-secdefaultaction}.json`.
+- Limit: no independent reference rerun or integrated engine confirmation in
+  this task. Fixture expected logs are preserved verbatim above; semantics of
+  independent earlier-vs-later transforms beyond these cases remain open.
+
+### DEFAULTS-002 — duplicate phase actions
+
+- Category/status: malformed declaration handling; local check added, reference
+  comparison open. The lowering previously silently replaced an earlier phase
+  with a later one. Duplicate `phase` is now rejected rather than silently
+  accepted. No pinned reference fixture or raw reference observation yet;
+  report is a compatibility question, not a confirmed v3 discrepancy.
+- Regression input and command: `"phase:1,phase:2,pass"`; exercised by
+  `cargo test -p modsec --locked`.
+- Limit: independently confirm v3.0.17's load result before classifying as a
+  confirmed gap.
+
+## 中文
+
+`modsec::defaults::lower` 将带引号的 `SecDefaultAction` 内容降低为带类型的
+分阶段策略。当前语义切片支持阶段 1–5、`pass`/`deny`、
+`log`/`nolog`、`auditlog`/`noauditlog` 以及按顺序排列的 `t:` 转换函数。
+语义降低会保留 `auditlog` 和 `noauditlog`，但执行规则编译器会拒绝包含任一动作的默认值，因为事务引擎尚未实现审计日志输出。
+第二个带引号的参数可提供附加动作。`block` 默认动作因执行引擎尚未实现其配置阻断策略而明确拒绝。遇到不支持的动作或格式错误时返回结构化错误。
+顶层规则编译器已接入阶段 1 的中断动作、状态码和日志继承；由于其他阶段尚未实现，
+阶段 2–5 默认值会被执行编译器明确拒绝。执行器尚不支持转换函数，故带继承转换的默认值也会明确拒绝，
+不会静默忽略。
+
+`inherit` 将规则级中断、日志和转换覆盖应用于默认策略；它不会编译任意规则动作。
+转换按源顺序处理；`t:none` 在其所在位置清除已累积转换。重复的 `phase`
+动作会被拒绝。兼容性证据与待确认范围见上文英文记录。
