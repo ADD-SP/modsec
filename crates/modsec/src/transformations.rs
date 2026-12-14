@@ -21,6 +21,10 @@ pub enum Transformation {
     Trim,
     /// Replace each run of ASCII whitespace with a single space byte.
     CompressWhitespace,
+    /// Replace each run of ASCII whitespace with one space, and map punctuation
+    /// characters to spaces. This is a byte-only normalization; it does not
+    /// interpret or execute the resulting text.
+    CmdLine,
     /// Remove ASCII whitespace and the two byte values used by ModSecurity's
     /// byte-oriented non-breaking-space filter (0xA0 and 0xC2).
     RemoveWhitespace,
@@ -82,6 +86,7 @@ pub fn apply_transformations<'a>(
             Transformation::Utf8ToUnicode => utf8_to_unicode(value),
             Transformation::Trim => trim(value),
             Transformation::CompressWhitespace => compress_whitespace(value),
+            Transformation::CmdLine => cmd_line(value),
             Transformation::RemoveWhitespace => remove_whitespace(value),
             Transformation::RemoveNulls => remove_nulls(value),
             Transformation::UrlDecode => url_decode(value),
@@ -564,9 +569,51 @@ fn compress_whitespace(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
     if out == bytes { value } else { Cow::Owned(out) }
 }
 
+fn cmd_line(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
+    let bytes = value.as_ref();
+    let mut out = Vec::with_capacity(bytes.len());
+    let mut in_whitespace = false;
+    for &byte in bytes {
+        if matches!(byte, b' ' | b'\t'..=b'\r') {
+            if !in_whitespace {
+                out.push(b' ');
+            }
+            in_whitespace = true;
+        } else {
+            in_whitespace = false;
+            out.push(if byte.is_ascii_punctuation() {
+                b' '
+            } else {
+                byte
+            });
+        }
+    }
+    if out == bytes { value } else { Cow::Owned(out) }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn cmd_line_maps_label_punctuation_and_whitespace_without_touching_other_bytes() {
+        assert_eq!(
+            apply_transformations(b"Green-apple!  Red", &[Transformation::CmdLine]).as_ref(),
+            b"Green apple  Red"
+        );
+        assert!(matches!(
+            apply_transformations(b"Green apple", &[Transformation::CmdLine]),
+            Cow::Borrowed(_)
+        ));
+        assert_eq!(
+            apply_transformations(b"", &[Transformation::CmdLine]).as_ref(),
+            b""
+        );
+        assert_eq!(
+            apply_transformations(&[b'a', b'-', 0xff], &[Transformation::CmdLine]).as_ref(),
+            &[b'a', b' ', 0xff]
+        );
+    }
 
     #[test]
     fn compress_whitespace_collapses_ascii_runs_and_preserves_bytes() {

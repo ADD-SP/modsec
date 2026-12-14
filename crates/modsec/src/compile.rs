@@ -687,6 +687,7 @@ pub(super) fn compile(
                                 "base64Decode" => crate::Transformation::Base64Decode,
                                 "length" => crate::Transformation::Length,
                                 "compressWhitespace" => crate::Transformation::CompressWhitespace,
+                                "cmdLine" => crate::Transformation::CmdLine,
                                 _ => {
                                     return Err(LoadError::new(
                                         line,
