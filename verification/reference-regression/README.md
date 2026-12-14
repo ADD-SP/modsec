@@ -75,10 +75,15 @@ The adapter's source-indexed batch records classify failed replays as
 runner, or unclassified error. A failed HTTP assertion retains actual stage
 observations in its reason; a reference load rejection has no transaction
 observations and is not treated as an engine mismatch. Re-run the same command
-to retain a JSONL index of each source file and record ordinal. On the pinned
-local corpus in this run: 780 cases, 664 observed, 116 failures (105 reference
-load rejections, 11 HTTP assertion mismatches), and 0 unhandled. These are
-replay categories, not pass claims; observations beyond HTTP status remain
+to retain a JSONL index of each source file and record ordinal. The earlier
+780-case result (664 observed, 116 failures) is superseded and invalidated:
+its log predicates were evaluated after lossy decoding and its accounting must
+not be reused. Corrected replay against the same pinned local corpus: 780 cases,
+763 observed, 17 failures (9 parser-error predicate mismatches, 8 HTTP assertion
+mismatches), and 0 unhandled. Of observed rows, 576 retain missing non-HTTP
+assertion evidence; 161 are native observations without such missing predicates,
+and 26 parser-error predicates matched. These are replay categories, not pass
+claims; observations beyond the individually implemented predicates remain
 missing. A disruptive-rule control confirms that the server-log callback
 produces no message for the deny rule, while the public transaction channel
 reports its HTTP 418 intervention. The runner defaults to the upstream server-log callback and retains exact log
