@@ -1,4 +1,6 @@
-# TX-004: transformation fixture output observations differ
+# UNIT-TRANSFORM-001: transformation fixture output observations differ
+
+- Historical count invalidation: the earlier 31-difference tally from replaying fixture escape spellings as literal UTF-8 is invalid and superseded. Do not cite it as fixture discrepancies. This entry tracks only the 18 per-case observations from corrected replay commit `d76b5458ec64675daf0d88ed6965d9b98b04acea`.
 
 - Category/status: verification discrepancy; uninvestigated.
 - Scope: adapter observations versus expected bytes in unchanged v3.0.17 transformation unit fixtures. These are **not confirmed upstream engine incompatibilities**; independent upstream replay remains outstanding.
