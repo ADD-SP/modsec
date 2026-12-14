@@ -277,7 +277,7 @@ pub(super) fn compile(
                     compiled_actions.push(RuleAction::SkipAfter { marker });
                 }
                 rules.push(Rule {
-                    condition,
+                    condition: RuleCondition::Group(vec![condition]),
                     actions: if compiled_actions.is_empty() && pass {
                         vec![RuleAction::Pass, RuleAction::Deny { status }]
                     } else {

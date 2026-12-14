@@ -91,6 +91,8 @@ pub enum Outcome {
 /// Condition stored in the immutable executable rule representation.
 #[derive(Debug, Clone)]
 enum RuleCondition {
+    /// Ordered predicates evaluated as a conjunction. Empty groups match.
+    Group(Vec<RuleCondition>),
     Always,
     Marker {
         name: String,

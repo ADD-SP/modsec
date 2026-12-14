@@ -33,6 +33,7 @@ pub(super) fn request_headers(
             continue;
         }
         let matches = match &rule.condition {
+            RuleCondition::Group(predicates) => evaluate_group(predicates, method, state)?,
             RuleCondition::Always => true,
             RuleCondition::Marker { .. } => false,
             RuleCondition::MethodOperator {
@@ -102,9 +103,101 @@ pub(super) fn request_headers(
     Ok((Outcome::Continue, messages))
 }
 
+fn evaluate_group(
+    predicates: &[RuleCondition],
+    method: &[u8],
+    state: &mut TransactionState,
+) -> Result<bool, StateError> {
+    for predicate in predicates {
+        let matched = match predicate {
+            RuleCondition::Group(children) => evaluate_group(children, method, state)?,
+            RuleCondition::Always => true,
+            RuleCondition::Marker { .. } => false,
+            RuleCondition::MethodOperator {
+                operator,
+                parameter,
+                negated,
+            } => {
+                let matched = match operator {
+                    MethodOperator::String(op) => op.evaluate(method, parameter.as_bytes()),
+                    MethodOperator::Numeric(op) => op.evaluate(method, parameter.as_bytes()),
+                };
+                crate::operators::negate(matched, *negated)
+            }
+            RuleCondition::TxValue {
+                name,
+                operator,
+                parameter,
+                negated,
+            } => {
+                let value = state.get_bytes(name)?;
+                let rhs = state.expand_bytes(parameter.as_bytes())?;
+                let matched = value.is_some_and(|value| match operator {
+                    MethodOperator::String(op) => op.evaluate(value, &rhs),
+                    MethodOperator::Numeric(op) => op.evaluate(value, &rhs),
+                });
+                crate::operators::negate(matched, *negated)
+            }
+            RuleCondition::TxCount {
+                name,
+                operator,
+                parameter,
+            } => {
+                let reference_text = format!("&TX:{name}");
+                let reference = crate::state::TxReference::parse(&reference_text)?;
+                let count = state.lookup(reference)?.count.to_string();
+                operator.evaluate(count.as_bytes(), parameter.as_bytes())
+            }
+        };
+        if !matched {
+            return Ok(false);
+        }
+    }
+    Ok(true)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn predicate_group_requires_every_condition_in_order() {
+        let rule = Rule {
+            condition: RuleCondition::Group(vec![
+                RuleCondition::MethodOperator {
+                    operator: MethodOperator::String(crate::operators::StringOperator::Streq),
+                    parameter: "POST".into(),
+                    negated: false,
+                },
+                RuleCondition::TxValue {
+                    name: "flag".into(),
+                    operator: MethodOperator::String(crate::operators::StringOperator::Streq),
+                    parameter: "yes".into(),
+                    negated: false,
+                },
+            ]),
+            actions: vec![RuleAction::Deny { status: 403 }],
+            id: 42,
+            phase: 1,
+            log: true,
+            message: None,
+            logdata: None,
+        };
+        let mut state = TransactionState::default();
+        state.apply_setvar_bytes(b"setvar:TX.flag=yes").unwrap();
+        assert!(matches!(
+            request_headers(true, &[rule.clone()], b"POST", &mut state)
+                .unwrap()
+                .0,
+            Outcome::Deny { rule_id: 42, .. }
+        ));
+        assert_eq!(
+            request_headers(true, &[rule], b"GET", &mut state)
+                .unwrap()
+                .0,
+            Outcome::Continue
+        );
+    }
 
     #[test]
     fn source_order_and_decline_are_preserved() {
