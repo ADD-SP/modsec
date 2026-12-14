@@ -29,8 +29,18 @@ Unmodified native v3.0.17 public API (`RulesSet::load`, then a synthetic transac
 
 | Rule action | Native observation | Rust public API observation | Limit |
 |---|---|---|---|
-| `initcol:ip=%{REMOTE_ADDR}` with no request remote address | Load `1`; connection, URI and request-header calls each returned `1` | Initially the public Rust regression observed an error. The implementation now treats only a missing expansion variable as no binding; the permanent regression asserts `Continue` and no bound key. | The observed discrepancy has a targeted fix and regression; native call return values are not treated as full intervention/log parity. |
+| `initcol:ip=%{REMOTE_ADDR}` with no request remote address | Load `1`; connection, URI and request-header calls each returned `1`; no intervention, status `0`, non-disruptive | `Engine::load` succeeds; request-header phase returns `Continue`; `ip_collection_key()` is `None`. | Both continue without an intervention/bound key at the exposed Rust API; native has no equivalent key-inspection assertion. |
 | malformed action `initcol:ip` (missing assignment) | Load `-1`, parser reports “Expecting an action” at line 2, column 52 | Existing `repeated_dynamic_initcol_uses_ordered_last_binding_and_malformed_nonempty_rejects` asserts load error | Agreement on rejection only; diagnostics need not match. |
-| `initcol:ip=192.0.2.256` | Load `1`; synthetic transaction phase methods each returned `1` | No paired Rust assertion for this exact nonempty address is claimed here | Native only; malformed address acceptance/runtime semantics remain unpaired and open. |
+| `initcol:ip=192.0.2.256` | Load `1`; connection, URI and request-header calls each returned `1`; no intervention, status `0`, non-disruptive | `Engine::load` succeeds; request-header phase returns `Continue`; `ip_collection_key()` is `Some("192.0.2.256")`. | Both accept this initializer and complete without intervention. Rust exposes the key; native API observation here does not inspect collection key contents. |
 
-Native output, in table order: `load=1 error=` / `run=1,1,1`; `load=-1 error=Rules error...Expecting an action...`; `load=1 error=` / `run=1,1,1`. The missing-source result is an observed divergence, not parity evidence. The comparison is strictly these three rule texts and one transaction each.
+Native output, in table order:
+
+```text
+missing load=1 error=
+conn=1 uri=1 headers=1 intervention=0 status=0 disruptive=0
+malformed load=1 error=
+conn=1 uri=1 headers=1 intervention=0 status=0 disruptive=0
+bad syntax load=-1 error=Rules error. File: <<reference missing or not informed>>. Line: 2. Column: 52. Expecting an action, got:  initcol:ip,pass,nolog"
+```
+
+The equivalent Rust public-API assertions are in `crates/modsec/tests/dynamic_initcol.rs::dynamic_initcol_missing_input_does_not_bind_and_malformed_keys_reject` and `::malformed_ipv4_text_is_accepted_as_a_nonempty_collection_key`. They establish a bounded matched result for `Continue`/no binding on absent source, acceptance and exposed key for the noncanonical dotted text, and load rejection for missing `=`. They do not establish byte-for-byte log equivalence or native collection-key introspection. Native harness source/command and full output are retained in `verification/gaps/evidence/dynamic-initcol-load-cases.md`. No CRS rules/transactions or external traffic were used.
