@@ -102,9 +102,8 @@ pub fn lower(body: &str) -> Result<DefaultAction, Error> {
     for a in actions {
         match (a.name, a.argument) {
             ("phase", Some(v)) => {
-                if phase.is_some() {
-                    return Err(err(a.span.start, "duplicate phase action"));
-                }
+                // ModSecurity 3.0.17 applies phase actions in order; the
+                // final valid phase selects the default-action slot.
                 phase = Some(Phase::parse(v).ok_or_else(|| {
                     err(a.span.start, "phase must be an integer from 1 through 5")
                 })?);
@@ -149,7 +148,8 @@ pub fn lower(body: &str) -> Result<DefaultAction, Error> {
             _ => return Err(err(a.span.start, "unsupported default action")),
         }
     }
-    let phase = phase.ok_or_else(|| err(0, "missing or invalid phase"))?;
+    // Native SecDefaultAction defaults to request-header phase when omitted.
+    let phase = phase.unwrap_or(Phase::RequestHeaders);
     let disruptive = disruptive.ok_or_else(|| err(0, "missing disruptive action"))?;
     Ok(DefaultAction {
         phase,
@@ -278,6 +278,14 @@ mod tests {
         ] {
             assert!(lower(s).is_err(), "{s}");
         }
+    }
+    #[test]
+    fn default_phase_is_one_and_last_phase_action_wins() {
+        assert_eq!(lower(r#""deny""#).unwrap().phase, Phase::RequestHeaders);
+        assert_eq!(
+            lower(r#""phase:1,phase:2,deny""#).unwrap().phase,
+            Phase::RequestBody
+        );
     }
     #[test]
     fn none_resets_inherited_transforms_at_its_position() {
