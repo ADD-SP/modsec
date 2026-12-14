@@ -98,7 +98,7 @@ fn uri_query_and_cookie_selectors_execute_via_engine() {
     let uri = Request::with_uri(b"GET", b"/path?q=yes");
     assert_eq!(
         run(
-            r#"SecRule REQUEST_URI "@streq /path" "id:3,phase:1,deny""#,
+            r#"SecRule REQUEST_URI "@streq /path?q=yes" "id:3,phase:1,deny""#,
             uri
         ),
         Outcome::Deny {
@@ -136,15 +136,15 @@ fn uri_query_and_cookie_selectors_execute_via_engine() {
 }
 
 #[test]
-fn request_uri_excludes_query_while_raw_uri_preserves_request_target_bytes() {
-    let cases: &[(&[u8], &[u8], &[u8])] = &[
-        (b"/raw/%2f?x=1+2", b"/raw/%2f", b"x=1+2"),
-        (b"/Case?Q=Yes", b"/Case", b"Q=Yes"),
-        (b"/no-query", b"/no-query", b""),
-        (b"?", b"", b""),
-        (b"/p?x=%ff+z", b"/p", b"x=%ff+z"),
+fn request_uri_is_decoded_and_retains_query_while_raw_is_borrowed() {
+    let cases: &[(&[u8], &[u8], &[u8], &[u8])] = &[
+        (b"/raw/%2f?x=1+2", b"/raw//?x=1+2", b"x=1+2", b"/raw/%2f?x=1+2"),
+        (b"/Case?Q=Yes", b"/Case?Q=Yes", b"Q=Yes", b"/Case?Q=Yes"),
+        (b"/no-query", b"/no-query", b"", b"/no-query"),
+        (b"?", b"?", b"", b"?"),
+        (b"/p?x=%2f+z", b"/p?x=/+z", b"x=%2f+z", b"/p?x=%2f+z"),
     ];
-    for &(raw, path, query) in cases {
+    for &(raw, decoded, query, raw_target) in cases {
         assert_eq!(
             Request::with_uri(b"GET", raw).uri(),
             raw,
@@ -154,7 +154,7 @@ fn request_uri_excludes_query_while_raw_uri_preserves_request_target_bytes() {
             run(
                 &format!(
                     r#"SecRule REQUEST_URI "@streq {}" "id:31,phase:1,deny""#,
-                    String::from_utf8_lossy(path)
+                    String::from_utf8_lossy(decoded)
                 ),
                 Request::with_uri(b"GET", raw),
             ),
@@ -162,13 +162,13 @@ fn request_uri_excludes_query_while_raw_uri_preserves_request_target_bytes() {
                 status: 403,
                 rule_id: 31
             },
-            "REQUEST_URI is path-only for {raw:?}"
+            "REQUEST_URI decoding/query for {raw:?}"
         );
         assert_eq!(
             run(
                 &format!(
                     r#"SecRule REQUEST_URI_RAW "@streq {}" "id:32,phase:1,deny""#,
-                    String::from_utf8_lossy(raw)
+                    String::from_utf8_lossy(raw_target)
                 ),
                 Request::with_uri(b"GET", raw),
             ),

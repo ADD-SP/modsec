@@ -6,6 +6,32 @@
 use crate::{Argument, ArgumentView, Header, Request};
 use std::borrow::Cow;
 
+fn decode_uri(uri: &[u8]) -> Vec<u8> {
+    let mut decoded = Vec::with_capacity(uri.len());
+    let mut i = 0;
+    while i < uri.len() {
+        if uri[i] == b'%' && i + 2 < uri.len() {
+            if let (Some(high), Some(low)) = (hex(uri[i + 1]), hex(uri[i + 2])) {
+                decoded.push((high << 4) | low);
+                i += 3;
+                continue;
+            }
+        }
+        decoded.push(uri[i]);
+        i += 1;
+    }
+    decoded
+}
+
+fn hex(byte: u8) -> Option<u8> {
+    match byte {
+        b'0'..=b'9' => Some(byte - b'0'),
+        b'a'..=b'f' => Some(byte - b'a' + 10),
+        b'A'..=b'F' => Some(byte - b'A' + 10),
+        _ => None,
+    }
+}
+
 /// A resolved variable instance. Values are byte strings and may not be UTF-8.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Value<'a> {
@@ -62,9 +88,12 @@ impl RequestVariables {
             b"REMOTE_PORT" => request.remote_port().and_then(one),
             b"SERVER_ADDR" => request.server_addr().and_then(one),
             b"SERVER_PORT" => request.server_port().and_then(one),
-            // ModSecurity's REQUEST_URI omits the query component; RAW retains
-            // the caller-supplied request target byte-for-byte.
-            b"REQUEST_URI" => request.uri_path().and_then(one),
+            // ModSecurity's REQUEST_URI is URI-decoded and retains the query;
+            // RAW remains the caller-supplied request target byte-for-byte.
+            b"REQUEST_URI" => Some(vec![Value {
+                key: None,
+                bytes: Cow::Owned(decode_uri(request.uri())),
+            }]),
             b"REQUEST_URI_RAW" => one(request.uri()),
             b"REQUEST_URI_PATH" | b"REQUEST_FILENAME" => request.uri_path().and_then(one),
             b"QUERY_STRING" => request.uri_query().and_then(one),
