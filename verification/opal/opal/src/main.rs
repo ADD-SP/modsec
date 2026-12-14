@@ -174,10 +174,38 @@ fn audit_observation(tx: &Value) -> Value {
 }
 
 fn parse_audit_json(raw: &str) -> Result<Value, serde_json::Error> {
-    // ModSecurity's public audit rendering may prepend native multipart A--Z
-    // sections before its JSON representation. Prefer the structured record.
+    // ModSecurity's public rendering can be multipart-only or append JSON to
+    // the native A--Z format. Normalize the portable sections when present.
+    let sections = parse_audit_sections(raw);
+    if !sections.is_empty() {
+        return Ok(Value::Object(sections));
+    }
     let start = raw.find('{').unwrap_or(0);
     serde_json::from_str(&raw[start..])
+}
+
+fn parse_audit_sections(raw: &str) -> serde_json::Map<String, Value> {
+    let mut out = serde_json::Map::new();
+    let mut current: Option<char> = None;
+    let mut content = String::new();
+    let flush = |out: &mut serde_json::Map<String, Value>, current: Option<char>, content: &mut String| {
+        if let Some(section) = current {
+            out.insert(section.to_string(), json!(content.trim_end_matches('\n')));
+        }
+        content.clear();
+    };
+    for line in raw.lines() {
+        if let Some(marker) = line.strip_prefix("---------------------------") {
+            if let Some(section) = marker.chars().next().filter(|c| c.is_ascii_uppercase()) {
+                flush(&mut out, current, &mut content);
+                current = Some(section);
+                continue;
+            }
+        }
+        if current.is_some() { content.push_str(line); content.push('\n'); }
+    }
+    flush(&mut out, current, &mut content);
+    out
 }
 
 fn other_type(v: &Value) -> &'static str {
