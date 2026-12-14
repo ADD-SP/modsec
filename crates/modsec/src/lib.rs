@@ -1151,12 +1151,17 @@ impl<'s, 'r> Transaction<'s, 'r> {
         } else {
             self.request
         };
-        let parsed_arguments = self
+        let owned_body_arguments = self
             .request_body_arguments
             .as_deref()
-            .filter(|_| matches!(self.request_body_processor.as_str(), "JSON" | "MULTIPART"))
+            .filter(|_| {
+                matches!(
+                    self.request_body_processor.as_str(),
+                    "JSON" | "URLENCODED" | "MULTIPART"
+                )
+            })
             .map(<[_]>::to_vec);
-        let body_arguments = parsed_arguments.as_deref().map(|args| {
+        let body_arguments = owned_body_arguments.as_deref().map(|args| {
             args.iter()
                 .map(|arg| Argument {
                     name: arg.name.as_bytes(),
