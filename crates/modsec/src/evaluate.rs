@@ -105,22 +105,17 @@ pub(super) fn request_headers(
                     })?;
                 for (selector_index, selector) in selectors.iter().enumerate() {
                     let candidate_values = if let Some(selected) = &selected {
-                        let collection = selector.to_ascii_uppercase().starts_with("ARGS")
-                            || selector.to_ascii_uppercase().starts_with("REQUEST_HEADERS");
-                        if collection {
-                            let family = selector.split(':').next().unwrap_or("");
-                            let family = family.to_ascii_uppercase();
+                        let family = selector.split(':').next().unwrap_or("").to_ascii_uppercase();
+                        if family == "ARGS" || family == "REQUEST_HEADERS" {
                             let mut values = Vec::new();
                             for candidate in selected
                                 .iter()
                                 .filter(|candidate| candidate.position == selector_index)
                             {
-                                if family == "REQUEST_HEADERS" || family == "ARGS" {
-                                    values.push(crate::variables::Value {
-                                        key: Some(candidate.name),
-                                        bytes: std::borrow::Cow::Borrowed(candidate.value),
-                                    });
-                                }
+                                values.push(crate::variables::Value {
+                                    key: Some(candidate.name),
+                                    bytes: std::borrow::Cow::Borrowed(candidate.value),
+                                });
                             }
                             Some(values)
                         } else {

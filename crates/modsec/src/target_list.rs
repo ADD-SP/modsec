@@ -139,7 +139,7 @@ impl NameMatch {
     fn matches(&self, bytes: &[u8]) -> Result<bool, SelectionError> {
         match self {
             Self::Any => Ok(true),
-            Self::Exact(name) => Ok(name == bytes),
+            Self::Exact(name) => Ok(name.eq_ignore_ascii_case(bytes)),
             Self::Regex(re) => re.is_match(bytes).map_err(SelectionError::Regex),
         }
     }

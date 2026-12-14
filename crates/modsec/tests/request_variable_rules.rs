@@ -1,4 +1,4 @@
-use modsec::{Engine, Header, Outcome, Request};
+use modsec::{Argument, Engine, Header, Outcome, Request};
 
 fn run(rule: &str, req: Request<'_>) -> Outcome {
     let source = format!("SecRuleEngine On\n{rule}\n");
@@ -255,6 +255,49 @@ fn public_engine_exclusion_only_never_selects_and_mixed_names_preserve_inclusion
             status: 403,
             rule_id: 784
         }
+    );
+}
+
+#[test]
+fn compiled_exact_names_are_ascii_case_insensitive_and_related_families_fall_back() {
+    let headers = [Header { name: b"X-Skip", value: b"hit" }];
+    let args = [Argument { name: b"q", value: b"hit" }];
+
+    // Exact positives and exclusions use the same ASCII-insensitive lookup as
+    // the established public variable resolver.
+    let header_rule = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        r#"SecRule REQUEST_HEADERS:x-skip|!REQUEST_HEADERS:X-SKIP "@streq hit" "id:785,phase:1,deny""#,
+        "\n",
+    )).unwrap();
+    assert_eq!(
+        header_rule.transaction(Request::new("GET").with_headers(&headers))
+            .process_request_headers().unwrap(),
+        Outcome::Continue
+    );
+
+    let arg_rule = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        r#"SecRule ARGS:Q|!ARGS:q|REQUEST_HEADERS|!REQUEST_HEADERS:X-None "@streq hit" "id:786,phase:1,deny""#,
+        "\n",
+    )).unwrap();
+    assert_eq!(
+        arg_rule.transaction(Request::new("GET").with_arguments(&args))
+            .process_request_headers().unwrap(),
+        Outcome::Continue
+    );
+
+    // Prefix-sharing variable families are not compiled collection selectors;
+    // exclusions in another family must not suppress their legacy resolution.
+    let args_get = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        r#"SecRule ARGS_GET|REQUEST_HEADERS|!REQUEST_HEADERS:X-Skip "@streq hit" "id:787,phase:1,deny""#,
+        "\n",
+    )).unwrap();
+    assert_eq!(
+        args_get.transaction(Request::new("GET").with_argument_sources(Some(&args), None))
+            .process_request_headers().unwrap(),
+        Outcome::Deny { status: 403, rule_id: 787 }
     );
 }
 
