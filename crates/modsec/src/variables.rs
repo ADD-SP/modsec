@@ -224,6 +224,18 @@ impl RequestVariables {
                     .sum(),
             )]),
             b"REQUEST_BODY" => request.request_body().and_then(one),
+            // v3 exposes a scalar byte count, including zero when no body was
+            // supplied, independently of processor parsing.
+            b"REQUEST_BODY_LENGTH" => Some(vec![Value {
+                key: None,
+                bytes: Cow::Owned(
+                    request
+                        .request_body()
+                        .map_or(0, |body| body.len())
+                        .to_string()
+                        .into_bytes(),
+                ),
+            }]),
             b"RESPONSE_BODY" => request.response_body().and_then(one),
             b"RESPONSE_HEADERS" => request.response_headers().map(headers),
             b"RESPONSE_HEADERS_NAMES" => request.response_headers().map(|hs| {
@@ -349,6 +361,12 @@ fn cookie_values<'a>(request: &'a Request<'_>, wanted: Option<&[u8]>) -> Vec<Val
             key: Some(cookie.name),
             bytes: Cow::Borrowed(cookie.value),
         })
+        .collect()
+}
+pub(crate) fn cookie_candidates<'a>(request: &'a Request<'_>) -> Vec<(&'a [u8], &'a [u8])> {
+    CookieHeaders::new(request.headers())
+        .iter()
+        .map(|cookie| (cookie.name, cookie.value))
         .collect()
 }
 fn cookie_names<'a>(request: &'a Request<'_>) -> Vec<Value<'a>> {
