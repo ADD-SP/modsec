@@ -702,6 +702,7 @@ pub(super) fn compile(
                                 "sha1" => crate::Transformation::Sha1,
                                 "htmlEntityDecode" => crate::Transformation::HtmlEntityDecode,
                                 "jsDecode" => crate::Transformation::JsDecode,
+                                "escapeSeqDecode" => crate::Transformation::EscapeSeqDecode,
                                 "cssDecode" => crate::Transformation::CssDecode,
                                 "normalizePath" => crate::Transformation::NormalizePath,
                                 "normalizePathWin" => crate::Transformation::NormalizePathWin,
