@@ -77,3 +77,33 @@ fn collection_selectors_count_occurrences_and_distinguish_absence() {
         b"0"
     );
 }
+
+#[test]
+fn response_header_key_lookup_is_case_insensitive_and_borrowed() {
+    let response = [
+        Header {
+            name: b"Fruit",
+            value: &[0xff, 0],
+        },
+        Header {
+            name: b"COLOR",
+            value: b"blue",
+        },
+        Header {
+            name: b"fruit",
+            value: b"pear",
+        },
+    ];
+    let request = Request::new("GET").with_response_headers(&response);
+    let values = RequestVariables::resolve(&request, b"response_headers:FRUIT").unwrap();
+    assert_eq!(values.len(), 2);
+    assert_eq!(values[0].key, Some(&b"Fruit"[..]));
+    assert_eq!(values[0].bytes.as_ref(), &[0xff, 0]);
+    assert!(matches!(values[0].bytes, Cow::Borrowed(_)));
+    assert_eq!(values[1].bytes.as_ref(), b"pear");
+    assert!(
+        RequestVariables::resolve(&request, b"RESPONSE_HEADERS:missing")
+            .unwrap()
+            .is_empty()
+    );
+}
