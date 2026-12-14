@@ -11,8 +11,8 @@ use std::borrow::Cow;
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct UnicodeMap {
     code_page: u32,
-    table: [u8; 65536],
-    mapped: [bool; 65536],
+    table: Box<[u8; 65536]>,
+    mapped: Box<[bool; 65536]>,
 }
 
 impl UnicodeMap {
@@ -28,10 +28,30 @@ impl UnicodeMap {
         Self::parse(&text, code_page)
     }
 
+    /// Load a mapping file, resolving relative paths against the directory
+    /// containing its configuration source. Absolute paths are used unchanged.
+    pub fn load_relative_to(
+        path: impl AsRef<std::path::Path>,
+        source: impl AsRef<std::path::Path>,
+        code_page: u32,
+    ) -> Result<Self, UnicodeMapError> {
+        let path = path.as_ref();
+        let resolved = if path.is_absolute() {
+            path.to_owned()
+        } else {
+            source
+                .as_ref()
+                .parent()
+                .unwrap_or_else(|| std::path::Path::new("."))
+                .join(path)
+        };
+        Self::load(resolved, code_page)
+    }
+
     /// Parse a Unicode mapping text file for `code_page`.
     pub fn parse(text: &str, code_page: u32) -> Result<Self, UnicodeMapError> {
-        let mut table = [b'?'; 65536];
-        let mut mapped = [false; 65536];
+        let mut table = Box::new([b'?'; 65536]);
+        let mut mapped = Box::new([false; 65536]);
         for (code, byte) in [
             (0x3002, b'.'),
             (0xff61, b'.'),
@@ -240,9 +260,10 @@ pub(crate) fn apply_transformations_with_unicode_map<'a>(
     value
 }
 
-pub(crate) fn transformation_rounds(
+pub(crate) fn transformation_rounds_with_map(
     input: &[u8],
     transformations: &[Transformation],
+    unicode_map: Option<&UnicodeMap>,
 ) -> Vec<Vec<u8>> {
     let mut rounds = Vec::with_capacity(transformations.len() + 1);
     let mut current = input.to_vec();
@@ -250,6 +271,9 @@ pub(crate) fn transformation_rounds(
     for transformation in transformations {
         current = if *transformation == Transformation::None {
             input.to_vec()
+        } else if let Some(map) = unicode_map {
+            apply_transformations_with_map(&current, std::slice::from_ref(transformation), map)
+                .into_owned()
         } else {
             apply_transformations(&current, std::slice::from_ref(transformation)).into_owned()
         };
@@ -1457,5 +1481,21 @@ mod unicode_map_loader_tests {
             &map,
         );
         assert_eq!(decoded.as_ref(), b"\0.%u1234");
+    }
+
+    #[test]
+    fn loads_mapping_relative_to_source_directory() {
+        let root = std::env::temp_dir().join(format!("modsec-unicode-map-{}", std::process::id()));
+        let nested = root.join("nested");
+        std::fs::create_dir_all(&nested).unwrap();
+        std::fs::write(root.join("map.txt"), "1252\n00e9:65\n").unwrap();
+        let map =
+            UnicodeMap::load_relative_to("../map.txt", nested.join("rules.conf"), 1252).unwrap();
+        assert_eq!(map.table().0[0x00e9], b'e');
+        assert!(matches!(
+            UnicodeMap::load_relative_to("absent.txt", nested.join("rules.conf"), 1252),
+            Err(UnicodeMapError::Io(_))
+        ));
+        std::fs::remove_dir_all(root).unwrap();
     }
 }
