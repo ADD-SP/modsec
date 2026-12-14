@@ -21,11 +21,17 @@ fn compile_static_crs_regex_declarations_when_requested() {
     let (mut successes, mut errors, mut dynamic) = (0usize, 0usize, 0usize);
     for path in paths {
         let source = fs::read_to_string(&path).expect("CRS configuration must be UTF-8");
-        for line in source.lines() {
-            let Ok(rule) = statement::parse(line) else { continue };
-            let Some(inner) = rule.operator.strip_prefix('"').and_then(|s| s.strip_suffix('"')) else { continue };
-            let Some(pattern) = inner.strip_prefix("@rx ").or_else(|| inner.strip_prefix("@rx\t")) else { continue };
-            if pattern.contains("%{") || pattern.contains("${") { dynamic += 1; continue; }
+        let mut logical = String::new();
+        for physical in source.lines() {
+            let part = physical.trim_end();
+            let continued = part.ends_with('\\');
+            logical.push_str(if continued { part.strip_suffix('\\').unwrap_or(part) } else { part });
+            if continued { logical.push(' '); continue; }
+            let line = logical.trim();
+            let Ok(rule) = statement::parse(line) else { logical.clear(); continue };
+            let Some(inner) = rule.operator.strip_prefix('"').and_then(|s| s.strip_suffix('"')) else { logical.clear(); continue };
+            let Some(pattern) = inner.strip_prefix("@rx ").or_else(|| inner.strip_prefix("@rx\t")) else { logical.clear(); continue };
+            if pattern.contains("%{") || pattern.contains("${") { dynamic += 1; logical.clear(); continue; }
             match Regex::new(pattern) {
                 Ok(_) => successes += 1,
                 Err(err) => {
@@ -33,6 +39,7 @@ fn compile_static_crs_regex_declarations_when_requested() {
                     eprintln!("static PCRE2 compile error {}: {}: {err}", path.display(), line);
                 }
             }
+            logical.clear();
         }
     }
     eprintln!("CRS regex declaration audit: static_successes={successes}, static_errors={errors}, dynamic_skipped={dynamic}");
