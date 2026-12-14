@@ -221,9 +221,9 @@ fn byte_encoding_transformations_compile_and_run_in_ordinary_rules() {
     let rules = Engine
         .load(concat!(
             "SecRuleEngine On\n",
-        "SecRule REQUEST_METHOD \"@streq a+b\" \"id:2401,phase:1,deny,t:urlEncode\"\n",
+            "SecRule REQUEST_METHOD \"@streq a+b\" \"id:2401,phase:1,deny,t:urlEncode\"\n",
             "SecRule REQUEST_METHOD \"@streq Hi\" \"id:2402,phase:1,deny,t:hexDecode\"\n",
-        "SecRule REQUEST_METHOD \"@streq Zg==\" \"id:2403,phase:1,deny,t:base64Encode\"\n",
+            "SecRule REQUEST_METHOD \"@streq Zg==\" \"id:2403,phase:1,deny,t:base64Encode\"\n",
         ))
         .unwrap();
     for (method, rule_id) in [("a b", 2401), ("4869", 2402), ("f", 2403)] {
