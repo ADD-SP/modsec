@@ -1,4 +1,6 @@
-use modsec::operators::{NumericOperator, StringOperator};
+use modsec::operators::{IpMatch, NumericOperator, StringOperator};
+use modsec::validation::{ByteRange, invalid_url_encoding, invalid_utf8_encoding};
+use modsec::{Transformation, apply_transformations};
 use std::io::{self, BufRead};
 
 fn decode(hex: &str) -> Result<Vec<u8>, &'static str> {
@@ -20,6 +22,39 @@ fn decode(hex: &str) -> Result<Vec<u8>, &'static str> {
 
 fn process_line(line: &str) -> String {
     let fields: Vec<_> = line.split('\t').collect();
+    if fields.len() == 2 && fields[0].starts_with("transform-") {
+        let transform = match &fields[0][10..] {
+            "none" => Some(Transformation::None),
+            "lowercase" => Some(Transformation::Lowercase),
+            "trim" => Some(Transformation::Trim),
+            "removeWhitespace" => Some(Transformation::RemoveWhitespace),
+            "removeNulls" => Some(Transformation::RemoveNulls),
+            "urlDecode" => Some(Transformation::UrlDecode),
+            "urlDecodeUni" => Some(Transformation::UrlDecodeUni),
+            "hexEncode" => Some(Transformation::HexEncode),
+            "sha1" => Some(Transformation::Sha1),
+            "htmlEntityDecode" => Some(Transformation::HtmlEntityDecode),
+            "jsDecode" => Some(Transformation::JsDecode),
+            _ => None,
+        };
+        return match (transform, decode(fields[1])) {
+            (Some(transform), Ok(input)) => apply_transformations(&input, &[transform])
+                .iter()
+                .map(|b| format!("{b:02x}"))
+                .collect(),
+            (_, Err(error)) => error.to_owned(),
+            (None, _) => "unsupported_transformation".to_owned(),
+        };
+    }
+    if fields.len() == 2 && fields[0] == "transform-chain" {
+        let Ok(input) = decode(fields[1]) else {
+            return "invalid_hex".to_owned();
+        };
+        return apply_transformations(&input, &[])
+            .iter()
+            .map(|b| format!("{b:02x}"))
+            .collect();
+    }
     let result = (|| -> Result<bool, &'static str> {
         if fields.len() != 3 {
             return Err("adapter_field_count");
@@ -27,6 +62,18 @@ fn process_line(line: &str) -> String {
         let input = decode(fields[1])?;
         let param = decode(fields[2])?;
         Ok(match fields[0] {
+            "ipMatch" => {
+                let parameter =
+                    std::str::from_utf8(&param).map_err(|_| "invalid_ipmatch_parameter")?;
+                IpMatch::parse(parameter)
+                    .map_err(|_| "invalid_ipmatch_parameter")?
+                    .evaluate(&input)
+            }
+            "validateByteRange" => ByteRange::parse(&param)
+                .map_err(|_| "invalid_byte_range_parameter")?
+                .matches(&input),
+            "validateUrlEncoding" => invalid_url_encoding(&input),
+            "validateUtf8Encoding" => invalid_utf8_encoding(&input),
             "beginsWith" => StringOperator::BeginsWith.evaluate(&input, &param),
             "contains" => StringOperator::Contains.evaluate(&input, &param),
             "endsWith" => StringOperator::EndsWith.evaluate(&input, &param),
@@ -59,6 +106,27 @@ fn main() {
 mod tests {
     use super::process_line;
     #[test]
+    fn ip_match_known_answers_and_invalid_parameters() {
+        assert_eq!(
+            process_line("ipMatch\t31302e302e302e31\t31302e302e302e302f3234"),
+            "observed\t1"
+        );
+        assert_eq!(
+            process_line("ipMatch\t31302e302e312e31\t31302e302e302e302f3234"),
+            "observed\t0"
+        );
+        assert_eq!(process_line("ipMatch\t3a3a31\t3a3a31"), "observed\t1");
+        assert_eq!(
+            process_line("ipMatch\t31302e302e302e31\t6e6f74"),
+            "invalid_ipmatch_parameter"
+        );
+    }
+    #[test]
+    fn lowercase_returns_exact_output_bytes() {
+        assert_eq!(process_line("transform-lowercase\t4142c3"), "6162c3");
+        assert_eq!(process_line("transform-lowercase\t"), "");
+    }
+    #[test]
     fn mismatch_is_an_observation() {
         assert_eq!(process_line("beginsWith\t474554\t504f5354"), "observed\t0");
     }
@@ -69,6 +137,13 @@ mod tests {
     #[test]
     fn unsupported_is_distinct() {
         assert_eq!(process_line("rx\t00\t00"), "not_supported_operator");
+        assert_eq!(process_line("validateUrlEncoding\t2547\t"), "observed\t1");
+        assert_eq!(process_line("validateUtf8Encoding\t80\t"), "observed\t1");
+        assert_eq!(process_line("validateByteRange\t41\t3635"), "observed\t0");
+        assert_eq!(
+            process_line("validateByteRange\t41\t393939"),
+            "invalid_byte_range_parameter"
+        );
     }
     #[test]
     fn missing_fields_is_an_error() {

@@ -33,6 +33,11 @@ pub(super) enum Statement {
         name: String,
         line: usize,
     },
+    TargetUpdate {
+        rule_id: u32,
+        targets: String,
+        line: usize,
+    },
 }
 
 /// Parse the control token's tag using the v3.0.17 scanner's REMOVE_RULE_BY alphabet.
@@ -46,6 +51,9 @@ fn ctl_remove_tag(control: &str) -> Option<&str> {
 fn ctl_remove_ids(control: &str) -> Option<crate::RuleIdRemoval> {
     let (name, values) = control.split_once('=')?;
     if !name.eq_ignore_ascii_case("ruleRemoveById") || values.is_empty() {
+        return None;
+    }
+    if values.split_ascii_whitespace().count() != 1 {
         return None;
     }
     let mut ids = Vec::new();
@@ -72,6 +80,16 @@ fn ctl_remove_ids(control: &str) -> Option<crate::RuleIdRemoval> {
     }
 }
 
+fn ctl_request_body_processor(control: &str) -> Option<RuleAction> {
+    let (name, processor) = control.split_once('=')?;
+    if !name.eq_ignore_ascii_case("requestBodyProcessor") {
+        return None;
+    }
+    processor
+        .eq_ignore_ascii_case("URLENCODED")
+        .then_some(RuleAction::RequestBodyProcessorUrlEncoded)
+}
+
 /// Validate parsed statements and compile their supported semantics.
 pub(super) fn compile(
     statements: impl IntoIterator<Item = Statement>,
@@ -79,7 +97,8 @@ pub(super) fn compile(
     let mut mode = None;
     let mut rules = Vec::new();
     let mut ids = std::collections::HashSet::new();
-    let mut phase1_default: Option<crate::defaults::DefaultAction> = None;
+    let mut phase_defaults: [Option<crate::defaults::DefaultAction>; 5] =
+        std::array::from_fn(|_| None);
     let mut component_signatures = Vec::new();
     for statement in statements {
         match statement {
@@ -89,15 +108,23 @@ pub(super) fn compile(
             Statement::DefaultAction { body, line } => {
                 let default = crate::defaults::lower(&body)
                     .map_err(|e| LoadError::new(line, e.to_string()))?;
-                if default.phase != crate::defaults::Phase::RequestHeaders
-                    || !default.transformations.is_empty()
-                {
+                if !default.transformations.is_empty() {
                     return Err(LoadError::new(
                         line,
-                        "only phase-1 defaults without transformations are supported",
+                        "default-action transformations are not supported",
                     ));
                 }
-                phase1_default = Some(default);
+                let phase_index = default.phase as usize - 1;
+                if phase_defaults[phase_index].is_some() {
+                    return Err(LoadError::new(
+                        line,
+                        format!(
+                            "SecDefaultAction can only be placed once per phase; phase {} was informed already",
+                            phase_index + 1
+                        ),
+                    ));
+                }
+                phase_defaults[phase_index] = Some(default);
             }
             Statement::Marker { name, line } => {
                 if name.is_empty() || name.chars().any(char::is_whitespace) {
@@ -118,9 +145,103 @@ pub(super) fn compile(
                     audit_logging: None,
                 });
             }
+            Statement::TargetUpdate {
+                rule_id,
+                targets,
+                line,
+            } => {
+                let index = rules
+                    .iter()
+                    .position(|rule| rule.id == rule_id)
+                    .ok_or_else(|| {
+                        LoadError::new(
+                            line,
+                            format!("SecRuleUpdateTargetById references unknown rule id {rule_id}"),
+                        )
+                    })?;
+                let parsed = crate::target_list::parse(&targets)
+                    .map_err(|_| LoadError::new(line, "invalid target update list"))?;
+                let mut additions = Vec::new();
+                for target in parsed {
+                    if target.excluded {
+                        return Err(LoadError::new(
+                            line,
+                            "negative SecRuleUpdateTargetById targets are not supported yet",
+                        ));
+                    }
+                    let family = target.variable.to_ascii_uppercase();
+                    let selector = target.selector;
+                    let scalar_supported = matches!(
+                        family.as_str(),
+                        "REQUEST_METHOD"
+                            | "RESPONSE_STATUS"
+                            | "RESPONSE_BODY"
+                            | "RESPONSE_HEADERS"
+                            | "RESPONSE_HEADERS_NAMES"
+                            | "RESPONSE_HEADERS_COUNT"
+                            | "UNIQUE_ID"
+                            | "REMOTE_ADDR"
+                            | "REMOTE_PORT"
+                            | "SERVER_ADDR"
+                            | "SERVER_PORT"
+                            | "REQUEST_URI"
+                            | "REQUEST_URI_RAW"
+                            | "REQUEST_URI_PATH"
+                            | "REQUEST_FILENAME"
+                            | "QUERY_STRING"
+                            | "REQUEST_HEADERS"
+                            | "REQUEST_HEADERS_NAMES"
+                            | "REQUEST_HEADERS_COUNT"
+                            | "REQUEST_COOKIES"
+                            | "REQUEST_COOKIES_NAMES"
+                            | "REQUEST_COOKIES_COUNT"
+                            | "ARGS"
+                            | "ARGS_GET"
+                            | "ARGS_POST"
+                            | "ARGS_NAMES"
+                            | "ARGS_COUNT"
+                            | "ARGS_GET_NAMES"
+                            | "ARGS_POST_NAMES"
+                            | "ARGS_GET_COUNT"
+                            | "ARGS_POST_COUNT"
+                    );
+                    let collection = matches!(
+                        family.as_str(),
+                        "REQUEST_HEADERS" | "REQUEST_COOKIES" | "ARGS" | "ARGS_GET" | "ARGS_POST"
+                    );
+                    let supported = if selector.is_some() {
+                        collection
+                    } else {
+                        scalar_supported
+                    };
+                    if !supported {
+                        return Err(LoadError::new(
+                            line,
+                            "unsupported variable in target update",
+                        ));
+                    }
+                    additions.push(selector.map_or_else(
+                        || target.variable.to_owned(),
+                        |s| format!("{}:{s}", target.variable),
+                    ));
+                }
+                match &mut rules[index].condition {
+                    RuleCondition::RequestVariables { selectors, .. } => {
+                        selectors.extend(additions)
+                    }
+                    _ => {
+                        return Err(LoadError::new(
+                            line,
+                            "target update requires a request-variable rule",
+                        ));
+                    }
+                }
+            }
             Statement::Action { actions, line } => {
                 let mut id = None;
                 let mut phase = None;
+                let (mut log, mut message, mut logdata) = (true, None, None);
+                let (mut tags, mut version, mut severity) = (Vec::new(), None, None);
                 let mut compiled = Vec::new();
                 let parsed = crate::action_list::parse(&actions)
                     .map_err(|_| LoadError::new(line, "invalid action list"))?;
@@ -139,16 +260,46 @@ pub(super) fn compile(
                             v.parse::<u8>()
                                 .map_err(|_| LoadError::new(line, "invalid phase"))?,
                         );
-                    } else if action == "pass"
-                        || action == "nolog"
-                        || (action == "t" && argument == Some("none"))
+                    } else if action == "pass" || action == "log" {
+                        // `log` is the default for unconditional actions, but
+                        // retain it explicitly as the same host-visible intent
+                        // used by SecRule.
+                    } else if action == "nolog" {
+                        log = false;
+                    } else if action == "msg" {
+                        message = argument.map(str::to_owned);
+                    } else if action == "logdata" {
+                        logdata = argument.map(str::to_owned);
+                    } else if action == "tag" {
+                        let tag = argument.filter(|v| !v.is_empty()).ok_or_else(|| {
+                            LoadError::new(line, "tag requires a non-empty value")
+                        })?;
+                        tags.push(tag.to_owned());
+                    } else if action == "ver" {
+                        let ver = argument.filter(|v| !v.is_empty()).ok_or_else(|| {
+                            LoadError::new(line, "ver requires a non-empty value")
+                        })?;
+                        version = Some(ver.to_owned());
+                    } else if action == "severity" {
+                        let v = argument
+                            .filter(|v| !v.is_empty())
+                            .ok_or_else(|| LoadError::new(line, "severity requires a value"))?;
+                        severity = Some(match v.to_ascii_lowercase().as_str() {
+                            "emergency" => crate::Severity::Emergency,
+                            "alert" => crate::Severity::Alert,
+                            "critical" => crate::Severity::Critical,
+                            "error" => crate::Severity::Error,
+                            "warning" => crate::Severity::Warning,
+                            "notice" => crate::Severity::Notice,
+                            "info" => crate::Severity::Info,
+                            "debug" => crate::Severity::Debug,
+                            _ => crate::Severity::Numeric(
+                                v.parse::<i32>()
+                                    .map_err(|_| LoadError::new(line, "invalid severity"))?,
+                            ),
+                        });
+                    } else if (action == "t" && argument == Some("none"))
                         || action.starts_with("t:")
-                        || action == "tag"
-                        || action == "ver"
-                        || action == "severity"
-                        || action.starts_with("tag:")
-                        || action.starts_with("ver:")
-                        || action.starts_with("severity:")
                     {
                     } else if action.eq_ignore_ascii_case("ctl") {
                         let Some(control) = argument else {
@@ -160,6 +311,12 @@ pub(super) fn compile(
                             compiled.push(RuleAction::RemoveByTag {
                                 tag: tag.to_owned(),
                             });
+                        } else if let Some(processor) = ctl_request_body_processor(control) {
+                            compiled.push(processor);
+                        } else if control.split_once('=').is_some_and(|(name, _)| {
+                            name.eq_ignore_ascii_case("requestBodyProcessor")
+                        }) {
+                            return Err(LoadError::new(line, "unsupported request body processor"));
                         } else {
                             return Err(LoadError::new(
                                 line,
@@ -227,12 +384,12 @@ pub(super) fn compile(
                     id,
                     phase,
                     transformations: Vec::new(),
-                    log: false,
-                    message: None,
-                    logdata: None,
-                    tags: Vec::new(),
-                    version: None,
-                    severity: None,
+                    log,
+                    message,
+                    logdata,
+                    tags,
+                    version,
+                    severity,
                     audit_logging: None,
                 });
             }
@@ -251,8 +408,16 @@ pub(super) fn compile(
                 line,
                 source_path,
             } => {
-                let inherited = phase1_default
-                    .as_ref()
+                let requested_phase = crate::action_list::parse(&actions)
+                    .ok()
+                    .and_then(|items| items.into_iter().find(|a| a.name == "phase"))
+                    .and_then(|a| a.argument)
+                    .and_then(|v| v.trim_matches(['\'', '"']).parse::<usize>().ok())
+                    .filter(|p| (1..=5).contains(p));
+                let inherited_default = requested_phase
+                    .and_then(|phase| phase_defaults[phase - 1].as_ref())
+                    .or_else(|| phase_defaults[0].as_ref());
+                let inherited = inherited_default
                     .map(|d| {
                         crate::defaults::inherit(d, actions.trim_matches('"'))
                             .map_err(|e| LoadError::new(line, e.to_string()))
@@ -458,6 +623,8 @@ pub(super) fn compile(
                                 "sha1" => crate::Transformation::Sha1,
                                 "htmlEntityDecode" => crate::Transformation::HtmlEntityDecode,
                                 "jsDecode" => crate::Transformation::JsDecode,
+                                "base64Decode" => crate::Transformation::Base64Decode,
+                                "length" => crate::Transformation::Length,
                                 _ => {
                                     return Err(LoadError::new(
                                         line,
@@ -504,6 +671,12 @@ pub(super) fn compile(
                             compiled_actions.push(RuleAction::RemoveByTag {
                                 tag: tag.to_owned(),
                             });
+                        } else if let Some(processor) = ctl_request_body_processor(control) {
+                            compiled_actions.push(processor);
+                        } else if control.split_once('=').is_some_and(|(name, _)| {
+                            name.eq_ignore_ascii_case("requestBodyProcessor")
+                        }) {
+                            return Err(LoadError::new(line, "unsupported request body processor"));
                         } else {
                             return Err(LoadError::new(
                                 line,
@@ -530,7 +703,7 @@ pub(super) fn compile(
                 }
                 let id = id.ok_or_else(|| LoadError::new(line, "missing id"))?;
                 let phase = phase
-                    .or_else(|| phase1_default.as_ref().map(|d| d.phase as u8))
+                    .or_else(|| phase_defaults[0].as_ref().map(|d| d.phase as u8))
                     .ok_or_else(|| LoadError::new(line, "missing phase"))?;
                 // SecDefaultAction's disruptive action is consumed by an
                 // explicit rule-level block; it is not an implicit action
@@ -669,6 +842,7 @@ pub(super) fn compile(
                         }) || matches!(
                             family.as_str(),
                             "REQUEST_METHOD"
+                                | "REQBODY_PROCESSOR"
                                 | "RESPONSE_STATUS"
                                 | "RESPONSE_BODY"
                                 | "RESPONSE_HEADERS"

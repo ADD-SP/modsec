@@ -249,7 +249,7 @@ mod tests {
     }
 
     #[test]
-    fn target_update_is_recognized_but_rejected_semantically_with_source_location() {
+    fn target_update_reports_missing_rule_at_its_source_location() {
         let dir = directory();
         fs::create_dir_all(&dir).unwrap();
         fs::write(
@@ -262,7 +262,7 @@ mod tests {
             .unwrap_err();
         assert!(matches!(error, SourceError::RuleAt { source, .. }
             if source.line() == 2
-                && source.to_string().contains("target updates are not implemented")));
+                && source.to_string().contains("unknown rule id 942100")));
         fs::remove_dir_all(dir).unwrap();
     }
 
@@ -482,6 +482,42 @@ mod tests {
         assert!(matches!(
             super::super::Engine.load_file(dir.join("main.conf")),
             Err(SourceError::RuleAt { path, source }) if path.ends_with("child.conf") && source.line() == 2
+        ));
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn public_load_file_accepts_indented_rule_and_preserves_error_line() {
+        let dir = directory();
+        fs::create_dir_all(&dir).unwrap();
+        fs::write(
+            dir.join("main.conf"),
+            "SecRuleEngine On\n  SecRule REQUEST_METHOD \"@streq POST\" \"id:1001,phase:1,deny,status:403\"\n",
+        )
+        .unwrap();
+        let loaded = super::super::Engine.load_file(dir.join("main.conf"));
+        assert!(
+            loaded.is_ok(),
+            "indented valid SecRule must load: {loaded:?}"
+        );
+
+        fs::write(
+            dir.join("main.conf"),
+            "SecRuleEngine On\n  SecRule REQUEST_METHOD \"@streq POST\" \"id:1001,phase:1,deny,status:403\"\n  BadDirective\n",
+        )
+        .unwrap();
+        assert!(matches!(
+            super::super::Engine.load_file(dir.join("main.conf")),
+            Err(SourceError::RuleAt { path, source }) if path.ends_with("main.conf") && source.line() == 3
+        ));
+        fs::write(
+            dir.join("main.conf"),
+            "SecRuleEngine On\n  SecRule REQUEST_METHOD \\\n    \"@streq POST\" \"id:1001,phase:1,deny,status:403\"\n  BadDirective\n",
+        )
+        .unwrap();
+        assert!(matches!(
+            super::super::Engine.load_file(dir.join("main.conf")),
+            Err(SourceError::RuleAt { path, source }) if path.ends_with("main.conf") && source.line() == 4
         ));
         fs::remove_dir_all(dir).unwrap();
     }
