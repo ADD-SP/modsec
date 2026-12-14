@@ -75,7 +75,23 @@ impl Worker {
     }
 
     fn request(&mut self, input: &Value) -> Result<Value, String> {
-        self.request_with_timeout(input, Self::deadline())
+        self.request_recovering(input, Self::deadline())
+    }
+
+    fn request_recovering(&mut self, input: &Value, deadline: Duration) -> Result<Value, String> {
+        match self.request_with_timeout(input, deadline) {
+            Ok(value) => Ok(value),
+            Err(error) => {
+                let executable = self.name.clone();
+                // A timed-out reader may still own a partial line. Never reuse
+                // that stream: terminate it and start a clean adapter before the
+                // next case. The caller retains this request's original error.
+                let replacement = Self::start(&executable)
+                    .map_err(|restart| format!("{error}; adapter restart failed: {restart}"))?;
+                *self = replacement;
+                Err(error)
+            }
+        }
     }
 
     fn request_with_timeout(&mut self, input: &Value, deadline: Duration) -> Result<Value, String> {
@@ -671,6 +687,21 @@ mod tests {
                 .unwrap()
                 .success()
         );
+    }
+    #[test]
+    fn partial_line_timeout_is_bounded_reaped_and_restarted() {
+        let path = std::env::temp_dir().join(format!("opal-partial-{}", std::process::id()));
+        std::fs::write(&path, "#!/bin/sh\nprintf '{partial'\nsleep 10\n").unwrap();
+        let mut permissions = std::fs::metadata(&path).unwrap().permissions();
+        #[cfg(unix)] { use std::os::unix::fs::PermissionsExt; permissions.set_mode(0o700); }
+        std::fs::set_permissions(&path, permissions).unwrap();
+        let mut worker = Worker::start(path.to_str().unwrap()).unwrap();
+        let first_pid = worker.child.id();
+        let error = worker.request_recovering(&json!({}), Duration::from_millis(30)).unwrap_err();
+        assert!(error.contains("stdout response deadline exceeded"), "{error}");
+        assert_ne!(worker.child.id(), first_pid, "timed-out worker was not replaced");
+        drop(worker);
+        std::fs::remove_file(path).unwrap();
     }
     #[test]
     fn normalized_load_result_compares_acceptance_not_adapter_count() {
