@@ -29,7 +29,7 @@ fn response_mime_lists_gate_phase_four_rules() {
         "SecResponseBodyMimeType application/json text/plain\n",
     ] {
         let rules = Engine.load(&format!(
-            "SecRuleEngine On\nSecResponseBodyAccess On\n{directive}SecRule REQUEST_METHOD \"@streq GET\" \"id:9001,phase:4,deny,status:403\"\n"
+            "SecRuleEngine On\nSecResponseBodyAccess On\nSecResponseBodyMimeTypesClear\n{directive}SecRule REQUEST_METHOD \"@streq GET\" \"id:9001,phase:4,deny,status:403\"\n"
         )).unwrap();
         let json = [modsec::Header {
             name: b"Content-Type",

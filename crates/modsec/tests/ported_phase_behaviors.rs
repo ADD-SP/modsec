@@ -158,7 +158,7 @@ fn response_body_access_on_enables_phase_four() {
 fn response_mime_type_allow_list_selects_phase_four_content_type() {
     let rules = Engine
         .load(concat!(
-            "SecRuleEngine On\nSecResponseBodyAccess On\n",
+            "SecRuleEngine On\nSecResponseBodyAccess On\nSecResponseBodyMimeTypesClear\n",
             "SecResponseBodyMimeType \"application/json text/plain\"\n",
             "SecRule REQUEST_METHOD \"@streq GET\" \"id:64,phase:4,deny,status:464\"\n",
         ))
@@ -231,10 +231,41 @@ fn unquoted_mime_list_and_clear_directive_dispatch_phase_four() {
 }
 
 #[test]
+fn separate_response_mime_directives_accumulate_until_explicit_clear() {
+    let prefix = concat!(
+        "SecRuleEngine On\nSecResponseBodyAccess On\n",
+        "SecResponseBodyMimeTypesClear\n",
+        "SecResponseBodyMimeType application/json\n",
+        "SecResponseBodyMimeType text/plain\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:66,phase:4,deny,status:466\"\n",
+    );
+    let rules = Engine.load(prefix).unwrap();
+    let body = b"body";
+    for content_type in [b"application/json".as_slice(), b"text/plain"] {
+        let headers = [modsec::Header {
+            name: b"Content-Type",
+            value: content_type,
+        }];
+        let mut tx = rules.transaction(
+            Request::new("GET")
+                .with_response_headers(&headers)
+                .with_response_body(body),
+        );
+        assert_eq!(
+            tx.process_response_body().unwrap(),
+            Outcome::Deny {
+                status: 466,
+                rule_id: 66
+            }
+        );
+    }
+}
+
+#[test]
 fn response_status_and_borrowed_body_are_operands_in_their_gated_phases() {
     let rules = Engine
         .load(concat!(
-            "SecRuleEngine On\nSecResponseBodyAccess On\n",
+            "SecRuleEngine On\nSecResponseBodyAccess On\nSecResponseBodyMimeTypesClear\n",
             "SecResponseBodyMimeType application/json\n",
             "SecRule RESPONSE_STATUS \"@streq 201\" \"id:70,phase:5,deny,status:470\"\n",
             "SecRule RESPONSE_BODY \"@streq payload\" \"id:71,phase:4,deny,status:471\"\n",

@@ -67,7 +67,7 @@ pub(super) fn compile(
                         "SecResponseBodyMimeType expects MIME types",
                     ));
                 }
-                response_body_mime_types = parsed;
+                response_body_mime_types.extend(parsed);
             }
             Statement::ResponseBodyAccess { value, line } => match value.as_str() {
                 "On" => response_body_access = true,
