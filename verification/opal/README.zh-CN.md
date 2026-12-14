@@ -12,7 +12,7 @@ Opal 是隔离的验证工作区；生产 crate 不得依赖它。Rust 程序提
 
 每行输入对应一个 JSON 对象。`status` 为 `equal`、`different`、`inconclusive`、`unsupported`、`invalid_input` 或 `execution_error`。只有两端均返回完整结果且结果相等时才是 `equal`。适配器请求有时限；在 Unix 上，适配器运行于独立进程组，失败或超时时会终止工作进程及其子进程并重启，释放继承的管道。格式错误响应、超时及适配器失败均为 `execution_error`，绝非行为差异或相等。可执行的比较保留可重放的原始 `input`、`actual_raw`、`reference_raw`、`actual_normalized`、`reference_normalized` 和不同的 JSON Pointer 路径 `category`。若为已确认的 `different`，`minimized_input` 是缩减器生成的可重放候选；其他状态为 null。不支持的输入及不完整响应均不得判为相同。`id` 仅回显为元数据，不用于去重。
 
-规范化比较规则接受状态、有序 `transactions`，以及存在时的 `error`。适配器特有的成功规则计数和诊断文字不参与语义相等性比较；完整拒绝诊断保存在原始结果中。仅对狭窄的共享公开分类作联合拒绝判定：候选端 `Compile: Directive` 与参考端 `Invalid input:` 对应未知指令拒绝；对应语法错误标签也可识别。已识别但类别不一致时为 `inconclusive`；未知或含糊诊断也始终为 `inconclusive`，文字相同本身不能证明语义相同。接受状态不一致仍是差异。适配器须在相关字段中表达生命周期返回值、干预、有序日志/事件、阶段边界探针及跨事务观测；工具不会推断被省略的副作用。引擎/版本标签不比较，但原始结果始终保留。批量运行或重放时，将 JSONL 输入管道传给 `opal-diff ACTUAL REFERENCE`，并分别保存 stdout JSONL 证据与 stderr。`tests/live-reference.sh` 只验证官方参考端与合成差异/缩减流程，不代表兼容性结论。
+规范化比较规则接受状态、有序 `transactions`，以及存在时的 `error`。适配器特有的成功规则计数和诊断文字不参与语义相等性比较；完整拒绝诊断保存在原始结果中。联合拒绝仅按狭窄的共享公开分类识别：未知指令、语法、配置和编译失败。已知同类别拒绝可忽略文字差异后比较相等；已知不同类别则比较为差异。任何无法识别或含糊的拒绝均为 `inconclusive`，绝不判为相等，即使两端都拒绝。分类器只识别适配器约定的诊断前缀；这不证明底层失败原因完全相同。接受状态不一致仍是差异。适配器须在相关字段中表达生命周期返回值、干预、有序日志/事件、阶段边界探针及跨事务观测；工具不会推断被省略的副作用。引擎/版本标签不比较，但原始结果始终保留。批量运行或重放时，将 JSONL 输入管道传给 `opal-diff ACTUAL REFERENCE`，并分别保存 stdout JSONL 证据与 stderr。`tests/live-reference.sh` 只验证官方参考端与合成差异/缩减流程，不代表兼容性结论。
 
 ## 当前状态与已知缺口
 
