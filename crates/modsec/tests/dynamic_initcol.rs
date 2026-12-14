@@ -89,3 +89,42 @@ fn dynamic_initcol_rejects_lossy_utf8_key_conversion() {
     assert!(error.to_string().contains("not valid UTF-8"));
     assert_eq!(transaction.ip_collection_key(), None);
 }
+
+#[test]
+fn dynamic_key_selects_persistent_ip_state_across_transactions() {
+    let rules = Engine
+        .load(
+            r#"SecRuleEngine On
+SecRule REQUEST_METHOD "@streq POST" "id:912050,phase:1,initcol:ip=%{REMOTE_ADDR},setvar:IP.marker=green,pass,nolog"
+SecAction "id:912051,phase:1,initcol:ip=%{REMOTE_ADDR},pass,nolog"
+SecRule IP:marker "@streq green" "id:912052,phase:1,deny,status:422,nolog"
+"#,
+        )
+        .unwrap();
+
+    for address in [b"192.0.2.81".as_slice(), b"192.0.2.82".as_slice()] {
+        let mut writer = rules.transaction(Request::new("POST").with_remote_addr(address));
+        assert_eq!(
+            writer.process_request_headers().unwrap(),
+            Outcome::Deny {
+                status: 422,
+                rule_id: 912052
+            }
+        );
+        assert_eq!(
+            writer.ip_collection_key(),
+            std::str::from_utf8(address).ok()
+        );
+    }
+
+    let mut matching = rules.transaction(Request::new("GET").with_remote_addr(b"192.0.2.81"));
+    assert_eq!(
+        matching.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 422,
+            rule_id: 912052
+        }
+    );
+    let mut other = rules.transaction(Request::new("GET").with_remote_addr(b"192.0.2.83"));
+    assert_eq!(other.process_request_headers().unwrap(), Outcome::Continue);
+}

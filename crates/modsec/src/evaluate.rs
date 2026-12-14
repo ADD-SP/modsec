@@ -512,7 +512,10 @@ pub(super) fn request_headers(
                     }
                     if !tx_regex_matches.is_empty() {
                         for (matched_value, matched_name) in &tx_regex_matches {
-                            let key = ip_collection_key.as_deref().unwrap_or("");
+                            let key = pending_ip_key
+                                .as_deref()
+                                .or(ip_collection_key.as_deref())
+                                .unwrap_or("");
                             if let Some(rest) = expression
                                 .get(..7)
                                 .filter(|p| p.eq_ignore_ascii_case(b"setvar:"))
@@ -566,7 +569,10 @@ pub(super) fn request_headers(
                         }
                         continue;
                     } else {
-                        let key = ip_collection_key.as_deref().unwrap_or("");
+                        let key = pending_ip_key
+                            .as_deref()
+                            .or(ip_collection_key.as_deref())
+                            .unwrap_or("");
                         let ip_setvar = expression
                             .get(..7)
                             .filter(|p| p.eq_ignore_ascii_case(b"setvar:"))
