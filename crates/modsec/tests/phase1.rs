@@ -23,6 +23,56 @@ fn three_independent_transactions() {
 }
 
 #[test]
+fn implicit_regex_operator_supports_match_negation_and_invalid_pattern() {
+    // This is the raw SecLang spelling used by recommended configurations:
+    // absent an explicit @operator prefix, the quoted operand is a regex.
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            r#"SecRule REQUEST_METHOD "^P[OA]ST$" "id:8101,phase:1,deny,status:403""#,
+            "\n",
+            r#"SecRule REQUEST_METHOD "!^GET$" "id:8102,phase:1,deny,status:404""#,
+            "\n",
+        ))
+        .unwrap();
+    for (method, expected) in [
+        (
+            b"POST".as_slice(),
+            Outcome::Deny {
+                status: 403,
+                rule_id: 8101,
+            },
+        ),
+        (
+            b"PAST".as_slice(),
+            Outcome::Deny {
+                status: 403,
+                rule_id: 8101,
+            },
+        ),
+        (b"GET".as_slice(), Outcome::Continue),
+    ] {
+        let mut tx = rules.transaction(Request::with_uri(method, b"/"));
+        assert_eq!(tx.process_request_headers().unwrap(), expected);
+    }
+    let mut tx = rules.transaction(Request::with_uri(b"PUT", b"/"));
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 404,
+            rule_id: 8102
+        }
+    );
+
+    let invalid = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        r#"SecRule REQUEST_METHOD "(" "id:8103,phase:1,pass""#,
+        "\n"
+    ));
+    assert!(invalid.is_err());
+}
+
+#[test]
 fn multiple_rules_decline_then_match_in_source_order() {
     let rules = Engine
         .load(concat!(
