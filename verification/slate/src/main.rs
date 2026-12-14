@@ -204,42 +204,58 @@ fn hex_prefix(bytes: &[u8]) -> String {
 const UNEXECUTED_AFTER_REJECTION: &str = "SLATE_UNEXECUTED_AFTER_REJECTION";
 
 fn normalize(value: &Value) -> Value {
+    let mut timestamp_baseline = None;
     fn audit_value(
         value: &Value,
         ids: &mut std::collections::BTreeMap<String, String>,
         transaction: bool,
+        baseline: &mut Option<i64>,
     ) -> Value {
         match value {
             Value::Object(map) => Value::Object(
                 map.iter()
-                    .filter_map(|(key, child)| {
-                        if transaction && matches!(key.as_str(), "timestamp" | "time_stamp") {
-                            return None;
-                        }
-                        let child = if transaction && key == "unique_id" {
-                            if let Some(id) = child.as_str() {
-                                let next = ids.len();
-                                json!(
-                                    ids.entry(id.to_owned())
-                                        .or_insert_with(|| format!("<transaction-{next}>"))
-                                )
+                    .map(|(key, child)| {
+                        let child =
+                            if transaction && matches!(key.as_str(), "timestamp" | "time_stamp") {
+                                if let Some(n) = child.as_i64() {
+                                    let first = *baseline.get_or_insert(n);
+                                    json!(n.saturating_sub(first))
+                                } else {
+                                    child.clone()
+                                }
                             } else {
-                                child.clone()
-                            }
-                        } else {
-                            audit_value(child, ids, key == "transaction")
-                        };
-                        Some((key.clone(), child))
+                                if transaction && key == "unique_id" {
+                                    if let Some(id) = child.as_str() {
+                                        let next = ids.len();
+                                        json!(
+                                            ids.entry(id.to_owned())
+                                                .or_insert_with(|| format!("<transaction-{next}>"))
+                                        )
+                                    } else {
+                                        child.clone()
+                                    }
+                                } else {
+                                    audit_value(child, ids, key == "transaction", baseline)
+                                }
+                            };
+                        (key.clone(), child)
                     })
                     .collect(),
             ),
-            Value::Array(items) => {
-                Value::Array(items.iter().map(|v| audit_value(v, ids, false)).collect())
-            }
+            Value::Array(items) => Value::Array(
+                items
+                    .iter()
+                    .map(|v| audit_value(v, ids, false, baseline))
+                    .collect(),
+            ),
             _ => value.clone(),
         }
     }
-    fn visit(value: &Value, ids: &mut std::collections::BTreeMap<String, String>) -> Value {
+    fn visit(
+        value: &Value,
+        ids: &mut std::collections::BTreeMap<String, String>,
+        baseline: &mut Option<i64>,
+    ) -> Value {
         match value {
             Value::Object(map) => Value::Object(
                 map.iter()
@@ -248,24 +264,32 @@ fn normalize(value: &Value) -> Value {
                             if let Some(text) = child.as_str() {
                                 serde_json::from_str::<Value>(text)
                                     .map(|parsed| {
-                                        Value::String(audit_value(&parsed, ids, false).to_string())
+                                        Value::String(
+                                            audit_value(&parsed, ids, false, baseline).to_string(),
+                                        )
                                     })
                                     .unwrap_or_else(|_| child.clone())
                             } else {
-                                audit_value(child, ids, false)
+                                audit_value(child, ids, false, baseline)
                             }
                         } else {
-                            visit(child, ids)
+                            visit(child, ids, baseline)
                         };
                         (key.clone(), child)
                     })
                     .collect(),
             ),
-            Value::Array(items) => Value::Array(items.iter().map(|v| visit(v, ids)).collect()),
+            Value::Array(items) => {
+                Value::Array(items.iter().map(|v| visit(v, ids, baseline)).collect())
+            }
             _ => value.clone(),
         }
     }
-    visit(value, &mut std::collections::BTreeMap::new())
+    visit(
+        value,
+        &mut std::collections::BTreeMap::new(),
+        &mut timestamp_baseline,
+    )
 }
 
 fn differs(actual: &Value, reference: &Value) -> bool {
@@ -290,7 +314,9 @@ const OBSERVATION_GAPS: &[&str] = &[
     "candidate bridge has no direct persistent-store snapshot; cross-transaction rule effects are observable only through subsequent transaction behavior",
     "only common audit transaction metadata is projected; full headers, bodies, and all host-visible effects remain incomplete",
     "candidate bridge cannot faithfully report every rule-loading rejection detail",
-    "candidate bridge has no mapping for the reference response protocol input",
+    "candidate bridge maps the supported response protocol input only to its current status fields; other response protocol semantics remain unverified",
+    "candidate bridge uses a fixed synthetic timestamp while the native reference uses the wall clock; temporal equivalence is unverified",
+    "unsupported string timestamp formats are retained as raw evidence and are not temporally normalized",
 ];
 
 // The public ModSecurity collection returns byte strings while the Rust
@@ -404,6 +430,8 @@ fn semantic_audit(tx: &Value) -> Result<Value, String> {
         ("version", request.get("http_version")),
         ("uri", request.get("uri")),
         ("status", response.get("http_code")),
+        ("timestamp", transaction.get("timestamp")),
+        ("time_stamp", transaction.get("time_stamp")),
     ] {
         if let Some(value) = value {
             fields.insert(name.to_owned(), value.clone());
@@ -412,7 +440,7 @@ fn semantic_audit(tx: &Value) -> Result<Value, String> {
     // Preserve every observed non-volatile field (including one-sided fields)
     // instead of silently dropping data outside the common projection.
     for (name, value) in transaction.as_object().into_iter().flatten() {
-        if !matches!(name.as_str(), "unique_id" | "timestamp" | "time_stamp")
+        if !matches!(name.as_str(), "unique_id")
             && !fields.contains_key(name)
             && !matches!(name.as_str(), "request" | "response")
         {
@@ -1689,7 +1717,7 @@ mod tests {
     }
 
     #[test]
-    fn normalization_ignores_timestamp_and_preserves_unique_id_aliasing() {
+    fn normalization_preserves_timestamp_intervals_order_presence_and_aliasing() {
         let a = json!({"transactions":[{"audit":"{\"transaction\":{\"unique_id\":\"a\",\"time_stamp\":10,\"request\":{\"timestamp\":\"literal\"}}}"}]});
         let b = json!({"transactions":[{"audit":"{\"transaction\":{\"unique_id\":\"x\",\"time_stamp\":99,\"request\":{\"timestamp\":\"literal\"}}}"}]});
         assert_eq!(normalize(&a), normalize(&b));
@@ -1707,6 +1735,39 @@ mod tests {
         );
         let one_sided = json!({"transactions":[{"audit":"{\"transaction\":{\"unique_id\":\"x\",\"time_stamp\":99,\"request\":{\"timestamp\":\"literal\",\"unique_id\":\"header-id\"}}}"}]});
         assert_ne!(normalize(&a), normalize(&one_sided));
+        let sequence = |times: Vec<Value>| json!({"transactions":times.into_iter().map(|time| json!({"audit":json!({"transaction":{"time_stamp":time}}).to_string()})).collect::<Vec<_>>()});
+        assert_eq!(
+            normalize(&sequence(vec![
+                json!(100),
+                json!(102),
+                json!(102),
+                json!(107)
+            ])),
+            normalize(&sequence(vec![
+                json!(900),
+                json!(902),
+                json!(902),
+                json!(907)
+            ]))
+        );
+        assert_ne!(
+            normalize(&sequence(vec![json!(100), json!(102)])),
+            normalize(&sequence(vec![json!(900), json!(903)]))
+        );
+        assert_ne!(
+            normalize(&sequence(vec![json!(100), json!(102)])),
+            normalize(&sequence(vec![json!(900), json!(900)]))
+        );
+        assert_ne!(
+            normalize(&sequence(vec![json!(100), json!(102)])),
+            normalize(&sequence(vec![json!(900)]))
+        );
+        let string_times = sequence(vec![json!("nonsense"), json!("later")]);
+        assert_eq!(
+            normalize(&string_times),
+            string_times,
+            "unsupported timestamp strings remain explicit evidence"
+        );
     }
 
     #[test]
@@ -2113,9 +2174,10 @@ mod tests {
             "time_stamp":"Mon Dec 14 00:49:59 2026", "unique_id":"volatile-B",
             "producer":{"modsecurity":"3.0.17"}, "messages":[{"message":"blocked"}], "extra":null
         }}});
-        assert_eq!(
+        assert_ne!(
             normalize(&baseline),
-            normalize(&semantic_audit(&shifted).unwrap())
+            normalize(&semantic_audit(&shifted).unwrap()),
+            "unsupported human-readable timestamps remain evidence and cannot be declared equivalent"
         );
         for changed in [
             json!({"audit":{"transaction":{"request":{"method":"GET","uri":"/","http_version":"1.1"},"response":{"http_code":200},"is_interrupted":false,"messages":[{"message":"changed"}],"extra":null}}}),
