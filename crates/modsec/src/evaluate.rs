@@ -44,8 +44,12 @@ pub(super) fn request_headers(
                     MethodOperator::String(op) => op.evaluate(method, parameter.as_bytes()),
                     MethodOperator::Numeric(op) => op.evaluate(method, parameter.as_bytes()),
                     MethodOperator::ValidateByteRange(range) => range.matches(method),
-                    MethodOperator::ValidateUrlEncoding => crate::validation::invalid_url_encoding(method),
-                    MethodOperator::ValidateUtf8Encoding => crate::validation::invalid_utf8_encoding(method),
+                    MethodOperator::ValidateUrlEncoding => {
+                        crate::validation::invalid_url_encoding(method)
+                    }
+                    MethodOperator::ValidateUtf8Encoding => {
+                        crate::validation::invalid_utf8_encoding(method)
+                    }
                 };
                 crate::operators::negate(matched, *negated)
             }
@@ -60,6 +64,13 @@ pub(super) fn request_headers(
                 let matched = value.is_some_and(|value| match operator {
                     MethodOperator::String(op) => op.evaluate(value, &rhs),
                     MethodOperator::Numeric(op) => op.evaluate(value, &rhs),
+                    MethodOperator::ValidateByteRange(range) => range.matches(value),
+                    MethodOperator::ValidateUrlEncoding => {
+                        crate::validation::invalid_url_encoding(value)
+                    }
+                    MethodOperator::ValidateUtf8Encoding => {
+                        crate::validation::invalid_utf8_encoding(value)
+                    }
                 });
                 crate::operators::negate(matched, *negated)
             }
