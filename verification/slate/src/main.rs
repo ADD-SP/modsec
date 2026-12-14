@@ -416,7 +416,9 @@ fn comparable_view(value: &Value) -> Value {
                     projected["disruptive"] = json!(true);
                 }
                 for key in ["disruptive", "pause"] {
-                    if let Some(value) = raw_intervention.get(key) { projected[key] = value.clone(); }
+                    if let Some(value) = raw_intervention.get(key) {
+                        projected[key] = value.clone();
+                    }
                 }
                 projected
             } else if raw_intervention.get("type").and_then(Value::as_str) == Some("deny")
@@ -427,7 +429,9 @@ fn comparable_view(value: &Value) -> Value {
                     projected["disruptive"] = json!(true);
                 }
                 for key in ["disruptive", "pause", "url"] {
-                    if let Some(value) = raw_intervention.get(key) { projected[key] = value.clone(); }
+                    if let Some(value) = raw_intervention.get(key) {
+                        projected[key] = value.clone();
+                    }
                 }
                 projected
             } else {
@@ -1560,8 +1564,10 @@ mod tests {
                 "disruptive":true,"pause":false,"url":[47,120]}
         }]});
         for (field, changed) in [
-            ("disruptive", json!(false)), ("status", json!(307)),
-            ("pause", json!(true)), ("url", json!([47,121])),
+            ("disruptive", json!(false)),
+            ("status", json!(307)),
+            ("pause", json!(true)),
+            ("url", json!([47, 121])),
         ] {
             let mut other = base.clone();
             other["transactions"][0]["intervention"][field] = changed;
@@ -1577,8 +1583,10 @@ mod tests {
             "phases":[],"intervention":null
         }]});
         for (field, changed) in [
-            ("rule_id", json!(702)), ("message", json!("different")),
-            ("phase", json!(2)), ("disruptive", json!(false)),
+            ("rule_id", json!(702)),
+            ("message", json!("different")),
+            ("phase", json!(2)),
+            ("disruptive", json!(false)),
         ] {
             let mut other = base.clone();
             other["transactions"][0]["logs"][0][field] = changed;

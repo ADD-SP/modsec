@@ -57,3 +57,27 @@ remain explicitly incomplete and are not formal compatibility results.
 The reference's live redirect observation contains `status: 302` on its host intervention. The Rust candidate adapter serializes its typed `Intervention::Redirect(url)` as `{type, url}`; it does not currently expose `TransactionState::STATUS` in that intervention observation. The transaction's top-level `status` is the supplied HTTP response status, not evidence of the rule's redirect status. The comparator therefore retains raw status separately and compares redirect status only when explicitly present on the intervention; absent and null are distinct from a known 302. This is an observability gap, not an inferred match.
 
 参考端的实际重定向观测在宿主干预中包含 `status: 302`。Rust 候选适配器将其类型化的 `Intervention::Redirect(url)` 序列化为 `{type, url}`；当前未在该干预观测中暴露 `TransactionState::STATUS`。事务顶层的 `status` 是输入的 HTTP 响应状态，不能证明规则重定向状态。比较器因此单独保留原始状态，仅当干预对象明确提供状态时才比较重定向状态；缺失或 null 均不等同于已知的 302。这是可观测性缺口，不得推断为匹配。
+# Slate
+
+Slate is a batch differential harness for comparing ModSecurity-compatible
+engines. Build and run it from this directory with `cargo test --locked`.
+
+## Dependency policy
+
+`deny.toml` limits registry dependencies to crates.io and permits MIT,
+Apache-2.0, Unicode-3.0, and BSD-3-Clause licensed packages. The committed
+lockfile's registry dependencies and their crates.io `pubtime` values, read
+from Cargo's sparse-index cache, were checked on 2026-12-14. All are more than
+336 hours old on that date:
+
+| Crate | Version | crates.io pubtime (UTC) |
+|---|---:|---|
+| itoa | 0.4.8 | 2021-08-22T05:23:32Z |
+| proc-macro2 | 1.0.107 | 2026-07-19T00:18:25Z |
+| quote | 1.0.47 | 2026-07-19T00:16:57Z |
+| ryu | 0.2.8 | 2019-05-02T00:29:22Z |
+| serde | 1.0.219 | 2025-03-09T19:13:49Z |
+| serde_derive | 1.0.219 | 2025-03-09T19:13:28Z |
+| serde_json | 1.0.28 | 2018-09-19T05:03:12Z |
+| syn | 2.0.119 | 2026-07-15T00:23:48Z |
+| unicode-ident | 1.0.27 | 2026-10-12T04:20:27Z |
