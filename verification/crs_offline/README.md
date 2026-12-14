@@ -1,0 +1,47 @@
+# Offline CRS Regression Adaptation
+
+This directory defines the offline adaptation boundary for the supplied OWASP CRS regression fixtures. It does not alter the fixtures or run the upstream FTW client/server harness. The harness in `tests/regression/CRS_Tests.py` sends HTTP requests to a server, uses Docker discovery, and evaluates server logs; those mechanisms are not suitable for this project's no-network verification constraint.
+
+## Source and inventory
+
+The supplied tree is `/opt/owasp-crs-4.31.0`; the mission pins it to CRS commit `af4996c059bb1bdfc269f685b5c816d33027f242`. The supplied directory has no `.git` metadata, so its commit identity cannot be verified locally. Before treating generated inventory as pinned-source evidence, verify the fixture tree against that commit in an authorized offline provenance process. Generate a deterministic inventory (relative paths, SHA-256, test IDs and stage counts) with:
+
+```sh
+python3 verification/crs_offline/inventory.py /opt/owasp-crs-4.31.0/tests/regression/tests
+```
+
+The inventory tool uses only Python's standard library and does not execute fixture content. It reports every YAML file; it never filters cases based on support, result, or category.
+
+## Local stage adapter
+
+Install the pinned parser from the committed requirements file in the verification environment (not the production engine):
+
+```sh
+python3 -m pip install -r verification/crs_offline/requirements.txt
+python3 -m unittest discover -s verification/crs_offline -p 'test_*.py'
+```
+
+PyYAML 6.0.2 is an established release (published 2024-09-29), MIT licensed; it is used because YAML semantics cannot be faithfully recovered with indentation regexes. The fixture adapter uses `yaml.safe_load`, not constructors for arbitrary Python objects. The dependency is not a Rust/runtime dependency. For reproducible environments install exactly the pin above; retain normal package-manager provenance and hash output in the run record.
+
+`adapter.py` materializes each case and ordered stage with source/test/rule identity, the full decoded FTW `input` mapping and the original `output` predicate mapping. Textual request/response values have UTF-8 byte views; absent fields remain absent, and arbitrary nested values remain available in `input`. `dest_addr` and `port` are inert preserved fixture data, never destinations. `evaluate_log_ids` evaluates only explicit log ID predicates; all other predicates remain preserved and must be evaluated by a caller or reported unsupported. It returns failures and never fabricates successful observations. Errors include source/case/stage context. Fixture byte strings are interpreted according to YAML scalar decoding; the original fixture file should also be retained and hashed for byte-exact provenance.
+
+## Faithful local playback contract
+
+Each YAML `tests[]` entry is one case, in source order. Its `stages[]` are sequential stages in the same case; preserve all stages, including response inputs. Feed each stage's `input` through the engine's in-process transaction API. Do not use `dest_addr`, `port`, HTTP clients, subprocesses, Docker, live services, or fixture-defined external destinations. Preserve method, URI, protocol version, headers, body/data, and any supplied response fields as bytes/values accepted by the engine API. Missing fields remain absent; do not inject ordinary harness defaults unless the engine contract itself requires them, and then record the distinction.
+
+Evaluate each stage's `output` predicates against the corresponding in-process observable record. In particular, `output.log.expect_ids`/`expect_id` and `no_expect_ids`/`no_expect_id` assert rule-ID presence or absence in that stage's transaction log; `output.status` and other output fields remain independent predicates, not substitutes for log predicates. Preserve test/case/stage identity and report unsupported predicates as unsupported (not pass). Run the complete fixture inventory even when an engine cannot implement a predicate or input field.
+
+The adapter must capture the whole observable record required by §5.3 (load outcome/config/rules; each stage's host result, error/early termination, match/capture, rule/action effects, variables/collections, interventions and logs). Compare Rust and the v3.0.17 reference using identical local fixture/config/initial state and stage ordering. The reference caller must be an in-process API binding, not the upstream network harness. No reference adapter or engine exists in this initial repository snapshot; therefore this document describes the contract, not a completed compatible runner.
+
+## Setup separation
+
+The upstream regression defaults are not engine startup configuration. `conftest.py` selects `modsec2-apache` by default, `config.ini` has harness/log locations, and tests assume the documented DetectionOnly setup and other CRS tuning values. An adapter must explicitly model CRS setup, inclusion order, engine startup configuration, and per-case stage input as separate records. Never infer a startup setting from an FTW fixture or silently inherit a harness default. Record the exact setup and effective rule inclusion in the run report.
+
+## Reference sources examined
+
+- `tests/regression/README.md`: upstream FTW requirements and DetectionOnly test setup.
+- `tests/regression/conftest.py`: default harness profile selection.
+- `tests/regression/CRS_Tests.py`: one FTW test iterates every case stage; log checker uses server markers and an HTTP request.
+- Example `tests/regression/tests/REQUEST-911-METHOD-ENFORCEMENT/911100.yaml`: each `test_id` contains ordered stages and explicit `expect_ids`/`no_expect_ids` assertions.
+
+These observations are from the supplied fixture copy; the unavailable `.git` metadata is a provenance limitation.

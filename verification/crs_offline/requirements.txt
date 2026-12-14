@@ -1,0 +1,2 @@
+# Verification-only YAML parser; not a production/runtime dependency.
+PyYAML==6.0.2
