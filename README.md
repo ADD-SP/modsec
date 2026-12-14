@@ -11,7 +11,7 @@ they are not silently accepted.
 cargo test --workspace --locked
 cargo run -p modsec --example three_transactions
 # Optional, static PCRE2 compilation audit of the pinned CRS rules:
-MODSEC_CRS_ROOT=/opt/owasp-crs-4.31.0 cargo test -p modsec --test crs_regex_compile --locked -- --nocapture
+MODSEC_CRS_ROOT=/opt/owasp-crs-4.31.0 cargo test -p modsec --test crs_regex_compile --locked -- --ignored --nocapture
 ```
 
 The opt-in audit is a declaration-compilation self-test, not a CRS load or
