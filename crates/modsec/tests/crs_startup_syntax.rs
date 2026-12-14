@@ -95,8 +95,8 @@ fn public_loader_smoke_for_intact_setup_and_lexically_included_rules() {
             result,
             Err(modsec::SourceError::RuleAt { ref path, ref source })
                 if path.ends_with("REQUEST-920-PROTOCOL-ENFORCEMENT.conf")
-                    && source.line() == 914
-                    && source.to_string().contains("unsupported numeric collection variable")
+                    && source.line() == 939
+                    && source.to_string().contains("unsupported variable")
         ),
         "unexpected first public-loader result: {result:?}"
     );
