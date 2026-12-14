@@ -125,7 +125,7 @@ adapter. Every output line retains its source path/index and original record.
 The adapter reports Rust load rejection distinctly from observed phase-1 output;
 neither is treated as a native-compatible assertion. Request-body/response data
 and fixture expectations are preserved in `original` but are not yet consumed
-by this phase-1 adapter. Run the command without piping/truncating output when
+by this public-API adapter. Run the command without piping/truncating output when
 retaining the inventory. This report does not claim full fixture semantic
 coverage.
 
@@ -134,7 +134,7 @@ coverage.
 
 The upstream v3.0.17 JSON regression runner is `test/regression/regression.cc` and `regression_test.cc`. It parses the `rules` JSON string array, concatenates its entries into one SecLang source (`update_rules_from_yajl_node`), loads a per-test rules object after loading `SecDebugLogLevel 9`, and skips disabled/resource-incompatible cases. It then provides client/server connection metadata, URI/method/version, request headers/body and response inputs through transaction phases. The Rust adapter currently does **not** reproduce that configuration or setup/skip logic: its `Engine.load` receives only the fixture's decoded `rules` entries joined with newline separators, then creates a narrow method/URI/headers request. This conversion is necessary because fixture JSON contains an array, not a literal source file; source record bytes and SHA are retained, but these are not claimed to be identical to the SecLang bytes loaded. No absent setting is invented.
 
-Successful Rust observations now include ordered public-API results for request headers, request body, response headers, response body, and logging. Each fixture expectation is retained with an individual `not_evaluated` disposition because the adapter has no verified assertion mapping. The five phase results are expressly not fixture assertion matches. Unsupported request/rules shapes are `unsupported_input`; load and phase diagnostics are distinct. Request bodies, response inputs, connection metadata, enabled/version/resource gates, and the upstream `SecDebugLogLevel 9` application remain unavailable. In the local inventory, all 780 records were returned: 79 accepted phase observations, 5 rejected phase observations, and 696 load diagnostics; zero fixture assertions were evaluated. The parsed actual outcome kind is distinct from the per-assertion disposition.
+Successful Rust observations include ordered public-API results for request headers, request body, response headers, response body, and logging. Each fixture expectation is retained with an individual `not_evaluated` disposition because the adapter has no verified assertion mapping. Frame errors, load rejections, and stage execution errors have distinct typed protocol tags; they are not all reported as Rust rule rejection. Unsupported request/rules shapes are `unsupported_input`. Request bodies, response inputs, connection metadata, enabled/version/resource gates, and the upstream `SecDebugLogLevel 9` application remain unavailable. The unchanged local inventory returned all 780 records: 79 accepted phase observations, 5 rejected phase observations, 694 load rejections, and 2 stage execution errors; zero fixture assertions were evaluated. Actual outcome and per-assertion disposition are distinct. This is replay coverage, not semantic assertion coverage.
 
 ### Rust replay fidelity boundary
 

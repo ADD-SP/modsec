@@ -32,8 +32,10 @@ fn process(line: &str) -> String {
             .map_err(|_| ReplayError::Frame("invalid_rule_count".to_owned()))?;
         let mut rule_source = String::new();
         for index in 0..rule_count {
-            let rule = String::from_utf8(read_bytes(&mut it).map_err(|e| ReplayError::Frame(e.to_owned()))?)
-                .map_err(|_| ReplayError::Frame("rule_not_utf8".to_owned()))?;
+            let rule = String::from_utf8(
+                read_bytes(&mut it).map_err(|e| ReplayError::Frame(e.to_owned()))?,
+            )
+            .map_err(|_| ReplayError::Frame("rule_not_utf8".to_owned()))?;
             if index != 0 {
                 rule_source.push('\n');
             }
@@ -64,7 +66,9 @@ fn process(line: &str) -> String {
             .zip(&values)
             .map(|(name, value)| Header { name, value })
             .collect();
-        let ruleset = Engine.load(&rules).map_err(|e| ReplayError::Load(e.to_string()))?;
+        let ruleset = Engine
+            .load(&rules)
+            .map_err(|e| ReplayError::Load(e.to_string()))?;
         let request = Request::with_uri(&method, &uri).with_headers(&headers);
         let mut tx = ruleset.transaction(request);
         fn describe(outcome: Outcome) -> String {
@@ -72,8 +76,9 @@ fn process(line: &str) -> String {
                 Outcome::Continue => "continue".to_owned(),
                 // Keep an outcome atomic: commas are part of the deny payload,
                 // never delimiters between stage observations.
-                Outcome::Deny { status, rule_id } =>
-                    format!("deny(status={status};rule_id={rule_id})"),
+                Outcome::Deny { status, rule_id } => {
+                    format!("deny(status={status};rule_id={rule_id})")
+                }
             }
         }
         let mut stages = Vec::new();
@@ -130,10 +135,16 @@ mod tests {
     #[test]
     fn positive_negative_and_reused_rule_identity() {
         let rules = "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq POST\" \"id:1001,phase:1,deny,status:403\"\n";
-        assert!(process(&frame(rules, "GET")).contains("accepted=true;stages=request_headers=continue"));
+        assert!(
+            process(&frame(rules, "GET")).contains("accepted=true;stages=request_headers=continue")
+        );
         let out = process(&frame(rules, "POST"));
-        assert!(out.contains("accepted=false;stages=request_headers=deny(status=403;rule_id=1001)"));
-        assert!(process(&frame(rules, "GET")).contains("accepted=true;stages=request_headers=continue"));
+        assert!(
+            out.contains("accepted=false;stages=request_headers=deny(status=403;rule_id=1001)")
+        );
+        assert!(
+            process(&frame(rules, "GET")).contains("accepted=true;stages=request_headers=continue")
+        );
     }
     #[test]
     fn malformed_and_bad_frame_are_errors() {
@@ -148,7 +159,9 @@ mod tests {
         let rules = "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq POST\" \"id:1001,phase:1,deny,status:403\"";
         let first = process(&frame(rules, "POST"));
         let second = process(&frame(rules, "GET"));
-        assert!(first.contains("accepted=false;stages=request_headers=deny(status=403;rule_id=1001)"));
+        assert!(
+            first.contains("accepted=false;stages=request_headers=deny(status=403;rule_id=1001)")
+        );
         assert!(second.contains("accepted=true;stages=request_headers=continue"));
     }
 }
