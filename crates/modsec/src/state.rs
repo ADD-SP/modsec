@@ -70,6 +70,7 @@ pub enum StateError {
     MissingVariable(String),
     InvalidSetVar(String),
     PreviousExecutionFailed,
+    Collection(String),
 }
 
 impl std::fmt::Display for StateError {
@@ -82,10 +83,17 @@ impl std::fmt::Display for StateError {
             Self::PreviousExecutionFailed => {
                 f.write_str("request-header execution previously failed")
             }
+            Self::Collection(error) => write!(f, "IP collection error: {error}"),
         }
     }
 }
 impl std::error::Error for StateError {}
+
+impl From<crate::collections::CollectionError> for StateError {
+    fn from(error: crate::collections::CollectionError) -> Self {
+        Self::Collection(error.to_string())
+    }
+}
 
 impl TransactionState {
     /// Resolve a parsed TX key or count reference without conflating missing
@@ -241,7 +249,10 @@ fn normalize_name(name: &str) -> Result<String, StateError> {
         .get(..3)
         .filter(|prefix| prefix.eq_ignore_ascii_case("TX."))
         .map_or(name, |_| &name[3..]);
-    if name.is_empty() || !name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_') {
+    if name.is_empty()
+        || !name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_')
+            && !name.bytes().all(|b| b.is_ascii_digit())
+    {
         return Err(StateError::InvalidName(name.to_owned()));
     }
     Ok(name.to_ascii_lowercase())
