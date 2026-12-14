@@ -289,7 +289,14 @@ fn json_depth_limit_bounds_nested_object_fields() {
     );
     assert_eq!(
         run(1, br#"{"grove":{"plum":"ripe"}}"#).unwrap(),
-        (modsec::Outcome::Deny { status: 421, rule_id: 209906 }, true, None)
+        (
+            modsec::Outcome::Deny {
+                status: 421,
+                rule_id: 209906
+            },
+            true,
+            None
+        )
     );
 }
 
