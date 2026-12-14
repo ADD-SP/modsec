@@ -113,7 +113,7 @@ enum RuleCondition {
         negated: bool,
     },
 }
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone)]
 enum MethodOperator {
     String(StringOperator),
     Numeric(NumericOperator),
