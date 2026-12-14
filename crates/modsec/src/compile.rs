@@ -208,6 +208,16 @@ pub(super) fn compile(
                 line,
                 source_path,
             } => {
+                // A rule with no action-list is the native SecLang spelling
+                // for a chain continuation. It inherits the chain's phase
+                // and has no rule-local actions.
+                let actionless = actions.trim().is_empty();
+                let parsed_actions = if actionless {
+                    Vec::new()
+                } else {
+                    crate::action_list::parse(&actions)
+                        .map_err(|_| LoadError::new(line, "invalid action list"))?
+                };
                 let inherited = phase1_default
                     .as_ref()
                     .map(|d| {
@@ -317,8 +327,7 @@ pub(super) fn compile(
                     "@le" => MethodOperator::Numeric(NumericOperator::Le),
                     _ => return Err(LoadError::new(line, "unsupported operator")),
                 };
-                let parsed = crate::action_list::parse(&actions)
-                    .map_err(|_| LoadError::new(line, "invalid action list"))?;
+                let parsed = parsed_actions;
                 let (
                     mut id,
                     mut status,
@@ -464,9 +473,14 @@ pub(super) fn compile(
                         ));
                     }
                 }
-                let id = id.ok_or_else(|| LoadError::new(line, "missing id"))?;
+                let id = match id {
+                    Some(id) => id,
+                    None if actionless => 0,
+                    None => return Err(LoadError::new(line, "missing id")),
+                };
                 let phase = phase
                     .or_else(|| phase1_default.as_ref().map(|d| d.phase as u8))
+                    .or_else(|| actionless.then_some(1))
                     .ok_or_else(|| LoadError::new(line, "missing phase"))?;
                 // SecDefaultAction's disruptive action is consumed by an
                 // explicit rule-level block; it is not an implicit action
