@@ -26,7 +26,10 @@ fn process_line(line: &str) -> String {
         let transform = match &fields[0][10..] {
             "none" => Some(Transformation::None),
             "lowercase" => Some(Transformation::Lowercase),
+            "utf8toUnicode" => Some(Transformation::Utf8ToUnicode),
             "trim" => Some(Transformation::Trim),
+            "compressWhitespace" => Some(Transformation::CompressWhitespace),
+            "cmdLine" => Some(Transformation::CmdLine),
             "removeWhitespace" => Some(Transformation::RemoveWhitespace),
             "removeNulls" => Some(Transformation::RemoveNulls),
             "urlDecode" => Some(Transformation::UrlDecode),
@@ -35,6 +38,14 @@ fn process_line(line: &str) -> String {
             "sha1" => Some(Transformation::Sha1),
             "htmlEntityDecode" => Some(Transformation::HtmlEntityDecode),
             "jsDecode" => Some(Transformation::JsDecode),
+            "escapeSeqDecode" => Some(Transformation::EscapeSeqDecode),
+            "cssDecode" => Some(Transformation::CssDecode),
+            "normalizePath" => Some(Transformation::NormalizePath),
+            "normalizePathWin" => Some(Transformation::NormalizePathWin),
+            "base64Decode" => Some(Transformation::Base64Decode),
+            "length" => Some(Transformation::Length),
+            "replaceComments" => Some(Transformation::ReplaceComments),
+            "removeCommentsChar" => Some(Transformation::RemoveCommentsChar),
             _ => None,
         };
         return match (transform, decode(fields[1])) {
