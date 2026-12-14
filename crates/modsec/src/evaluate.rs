@@ -7,17 +7,32 @@ use crate::{
 };
 
 /// Evaluate phase-one rules in source order; each matching rule runs until deny.
+pub(super) struct EvaluationContext<'a> {
+    pub phase: u8,
+    pub enabled: bool,
+    pub rules: &'a [Rule],
+    pub method: &'a [u8],
+    pub response_status: Option<u16>,
+    pub response_body: Option<&'a [u8]>,
+    pub state: &'a mut TransactionState,
+    pub ip_collection_key: &'a mut Option<String>,
+    pub collections: &'a CollectionStore,
+}
+
 pub(super) fn request_headers(
-    phase: u8,
-    enabled: bool,
-    rules: &[Rule],
-    method: &[u8],
-    response_status: Option<u16>,
-    response_body: Option<&[u8]>,
-    state: &mut TransactionState,
-    ip_collection_key: &mut Option<String>,
-    collections: &CollectionStore,
+    context: EvaluationContext<'_>,
 ) -> Result<(Outcome, Vec<crate::RuleMessage>), TransactionError> {
+    let EvaluationContext {
+        phase,
+        enabled,
+        rules,
+        method,
+        response_status,
+        response_body,
+        state,
+        ip_collection_key,
+        collections,
+    } = context;
     if !enabled {
         return Ok((Outcome::Continue, Vec::new()));
     }
@@ -78,35 +93,58 @@ pub(super) fn request_headers(
                     crate::operators::negate(matched, *negated)
                 }
             }
-            RuleCondition::ResponseStatus { operator, parameter, negated } => response_status
+            RuleCondition::ResponseStatus {
+                operator,
+                parameter,
+                negated,
+            } => response_status
                 .map(|status| {
                     let value = status.to_string();
                     let matched = match operator {
-                        MethodOperator::String(op) => op.evaluate(value.as_bytes(), parameter.as_bytes()),
-                        MethodOperator::Numeric(op) => op.evaluate(value.as_bytes(), parameter.as_bytes()),
+                        MethodOperator::String(op) => {
+                            op.evaluate(value.as_bytes(), parameter.as_bytes())
+                        }
+                        MethodOperator::Numeric(op) => {
+                            op.evaluate(value.as_bytes(), parameter.as_bytes())
+                        }
                         _ => false,
                     };
                     crate::operators::negate(matched, *negated)
                 })
                 .unwrap_or(false),
-            RuleCondition::ResponseBody { operator, parameter, negated } => match response_body {
+            RuleCondition::ResponseBody {
+                operator,
+                parameter,
+                negated,
+            } => match response_body {
                 Some(body) => {
                     let matched = match operator {
                         MethodOperator::String(op) => op.evaluate(body, parameter.as_bytes()),
                         MethodOperator::Numeric(op) => op.evaluate(body, parameter.as_bytes()),
                         MethodOperator::ValidateByteRange(range) => range.matches(body),
-                        MethodOperator::ValidateUrlEncoding => crate::validation::invalid_url_encoding(body),
-                        MethodOperator::ValidateUtf8Encoding => crate::validation::invalid_utf8_encoding(body),
+                        MethodOperator::ValidateUrlEncoding => {
+                            crate::validation::invalid_url_encoding(body)
+                        }
+                        MethodOperator::ValidateUtf8Encoding => {
+                            crate::validation::invalid_utf8_encoding(body)
+                        }
                         MethodOperator::Regex { regex, negated } => {
                             if !negated {
                                 captures = regex.captures(body)?;
-                                if captures.is_some() { capture_subject = Some(body.to_vec()); }
+                                if captures.is_some() {
+                                    capture_subject = Some(body.to_vec());
+                                }
                                 captures.is_some()
-                            } else { crate::operators::negate(regex.is_match(body)?, *negated) }
+                            } else {
+                                crate::operators::negate(regex.is_match(body)?, *negated)
+                            }
                         }
                     };
-                    if matches!(operator, MethodOperator::Regex { .. }) { matched }
-                    else { crate::operators::negate(matched, *negated) }
+                    if matches!(operator, MethodOperator::Regex { .. }) {
+                        matched
+                    } else {
+                        crate::operators::negate(matched, *negated)
+                    }
                 }
                 None => false,
             },
@@ -395,17 +433,17 @@ mod tests {
             },
         ];
         assert_eq!(
-            request_headers(
-                1,
-                true,
-                &rules,
-                b"POST",
-                None,
-                None,
-                &mut TransactionState::default(),
-                &mut None,
-                &empty_store()
-            )
+            request_headers(EvaluationContext {
+                phase: 1,
+                enabled: true,
+                rules: &rules,
+                method: b"POST",
+                response_status: None,
+                response_body: None,
+                state: &mut TransactionState::default(),
+                ip_collection_key: &mut None,
+                collections: &empty_store()
+            })
             .unwrap()
             .0,
             Outcome::Deny {
@@ -414,33 +452,33 @@ mod tests {
             }
         );
         assert_eq!(
-            request_headers(
-                1,
-                true,
-                &rules,
-                b"GET",
-                None,
-                None,
-                &mut TransactionState::default(),
-                &mut None,
-                &empty_store()
-            )
+            request_headers(EvaluationContext {
+                phase: 1,
+                enabled: true,
+                rules: &rules,
+                method: b"GET",
+                response_status: None,
+                response_body: None,
+                state: &mut TransactionState::default(),
+                ip_collection_key: &mut None,
+                collections: &empty_store()
+            })
             .unwrap()
             .0,
             Outcome::Continue
         );
         assert_eq!(
-            request_headers(
-                1,
-                false,
-                &rules,
-                b"POST",
-                None,
-                None,
-                &mut TransactionState::default(),
-                &mut None,
-                &empty_store()
-            )
+            request_headers(EvaluationContext {
+                phase: 1,
+                enabled: false,
+                rules: &rules,
+                method: b"POST",
+                response_status: None,
+                response_body: None,
+                state: &mut TransactionState::default(),
+                ip_collection_key: &mut None,
+                collections: &empty_store()
+            })
             .unwrap()
             .0,
             Outcome::Continue
@@ -491,17 +529,17 @@ mod tests {
         ];
         let mut state = TransactionState::default();
         assert_eq!(
-            request_headers(
-                1,
-                true,
-                &rules,
-                b"POST",
-                None,
-                None,
-                &mut state,
-                &mut None,
-                &empty_store()
-            )
+            request_headers(EvaluationContext {
+                phase: 1,
+                enabled: true,
+                rules: &rules,
+                method: b"POST",
+                response_status: None,
+                response_body: None,
+                state: &mut state,
+                ip_collection_key: &mut None,
+                collections: &empty_store()
+            })
             .unwrap(),
             (
                 Outcome::Deny {
@@ -539,17 +577,17 @@ mod tests {
             }],
         )];
         assert!(matches!(
-            request_headers(
-                1,
-                true,
-                &bad,
-                b"POST",
-                None,
-                None,
-                &mut state,
-                &mut None,
-                &empty_store()
-            ),
+            request_headers(EvaluationContext {
+                phase: 1,
+                enabled: true,
+                rules: &bad,
+                method: b"POST",
+                response_status: None,
+                response_body: None,
+                state: &mut state,
+                ip_collection_key: &mut None,
+                collections: &empty_store()
+            }),
             Err(TransactionError::State(StateError::MissingVariable(_)))
         ));
         assert_eq!(state.get("x").unwrap(), None);

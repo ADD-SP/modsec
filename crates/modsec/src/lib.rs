@@ -401,7 +401,11 @@ impl Engine {
                 continue;
             }
             if let Some(value) = text.trim().strip_prefix("SecResponseBodyMimeType ") {
-                let values = value.trim_matches('"').split_ascii_whitespace().map(str::to_owned).collect();
+                let values = value
+                    .trim_matches('"')
+                    .split_ascii_whitespace()
+                    .map(str::to_owned)
+                    .collect();
                 statements.push(compile::Statement::ResponseMimeType { values });
                 continue;
             }
@@ -629,17 +633,17 @@ impl<'s, 'r> Transaction<'s, 'r> {
         if !self.ruleset.enabled {
             return Ok(Outcome::Continue);
         }
-        let evaluated = evaluate::request_headers(
-            1,
-            self.ruleset.enabled,
-            &self.ruleset.rules,
-            self.request.method(),
-            self.request.response_status(),
-            self.request.response_body(),
-            &mut self.state,
-            &mut self.ip_collection_key,
-            &self.collections,
-        );
+        let evaluated = evaluate::request_headers(evaluate::EvaluationContext {
+            phase: 1,
+            enabled: self.ruleset.enabled,
+            rules: &self.ruleset.rules,
+            method: self.request.method(),
+            response_status: self.request.response_status(),
+            response_body: self.request.response_body(),
+            state: &mut self.state,
+            ip_collection_key: &mut self.ip_collection_key,
+            collections: &self.collections,
+        });
         let (outcome, messages) = match evaluated {
             Ok(result) => result,
             Err(error) => {
@@ -662,17 +666,17 @@ impl<'s, 'r> Transaction<'s, 'r> {
             return Ok(Outcome::Continue);
         }
         self.body_processed = true;
-        let evaluated = evaluate::request_headers(
-            2,
-            self.ruleset.enabled,
-            &self.ruleset.rules,
-            self.request.method(),
-            self.request.response_status(),
-            self.request.response_body(),
-            &mut self.state,
-            &mut self.ip_collection_key,
-            &self.collections,
-        );
+        let evaluated = evaluate::request_headers(evaluate::EvaluationContext {
+            phase: 2,
+            enabled: self.ruleset.enabled,
+            rules: &self.ruleset.rules,
+            method: self.request.method(),
+            response_status: self.request.response_status(),
+            response_body: self.request.response_body(),
+            state: &mut self.state,
+            ip_collection_key: &mut self.ip_collection_key,
+            collections: &self.collections,
+        });
         match evaluated {
             Ok((outcome, messages)) => {
                 self.messages.extend(messages);
@@ -701,12 +705,28 @@ impl<'s, 'r> Transaction<'s, 'r> {
             return Ok(Outcome::Continue);
         }
         if self.ruleset.response_body_mime_filter_enabled {
-            let content_type = self.request.response_headers().unwrap_or_default().iter()
+            let content_type = self
+                .request
+                .response_headers()
+                .unwrap_or_default()
+                .iter()
                 .find(|header| header.name.eq_ignore_ascii_case(b"Content-Type"))
-                .map(|header| header.value.split(|byte| *byte == b';').next().unwrap_or_default());
-            let allowed = content_type.is_some_and(|content_type| self.ruleset.response_body_mime_types.iter()
-                .any(|mime| mime.as_bytes().eq_ignore_ascii_case(content_type.trim_ascii())));
-            if !allowed { return Ok(Outcome::Continue); }
+                .map(|header| {
+                    header
+                        .value
+                        .split(|byte| *byte == b';')
+                        .next()
+                        .unwrap_or_default()
+                });
+            let allowed = content_type.is_some_and(|content_type| {
+                self.ruleset.response_body_mime_types.iter().any(|mime| {
+                    mime.as_bytes()
+                        .eq_ignore_ascii_case(content_type.trim_ascii())
+                })
+            });
+            if !allowed {
+                return Ok(Outcome::Continue);
+            }
         }
         self.process_phase_once(4)
     }
@@ -731,17 +751,17 @@ impl<'s, 'r> Transaction<'s, 'r> {
             return Ok(Outcome::Continue);
         }
         *processed = true;
-        let evaluated = evaluate::request_headers(
+        let evaluated = evaluate::request_headers(evaluate::EvaluationContext {
             phase,
-            self.ruleset.enabled,
-            &self.ruleset.rules,
-            self.request.method(),
-            self.request.response_status(),
-            self.request.response_body(),
-            &mut self.state,
-            &mut self.ip_collection_key,
-            &self.collections,
-        );
+            enabled: self.ruleset.enabled,
+            rules: &self.ruleset.rules,
+            method: self.request.method(),
+            response_status: self.request.response_status(),
+            response_body: self.request.response_body(),
+            state: &mut self.state,
+            ip_collection_key: &mut self.ip_collection_key,
+            collections: &self.collections,
+        });
         match evaluated {
             Ok((outcome, messages)) => {
                 self.messages.extend(messages);
