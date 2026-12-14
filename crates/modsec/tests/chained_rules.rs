@@ -89,15 +89,24 @@ fn interrupted_or_unterminated_chains_are_rejected() {
 
 #[test]
 fn terminal_chain_actions_keep_ordered_setvar_and_skip_behavior() {
-    let rules = Engine
-        .load(concat!(
+    // v3.0.17 rejects a continuation without an explicit chain starter.
+    let invalid = concat!(
             "SecRuleEngine On\n",
             "SecRule REQUEST_METHOD \"@streq POST\"\n",
             "SecRule TX:READY \"@streq yes\" \"id:7003,phase:1,pass,setvar:TX.done=1,skip:1\"\n",
             "SecRule REQUEST_METHOD \"@streq POST\" \"id:7004,phase:1,deny,status:452\"\n",
             "SecRule REQUEST_METHOD \"@streq POST\" \"id:7005,phase:1,deny,status:453\"\n"
-        ))
-        .unwrap();
+        );
+    assert!(Engine.load(invalid).is_err());
+
+    // Explicit, identified chain starter has the same terminal skip effect.
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:7002,phase:1,pass,chain\"\n",
+        "SecRule TX:READY \"@streq yes\" \"id:7003,phase:1,setvar:TX.done=1,skip:1\"\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:7004,phase:1,deny,status:452\"\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:7005,phase:1,deny,status:453\"\n"
+    )).unwrap();
     let mut tx = rules.transaction(Request::new("POST"));
     tx.tx_set("READY", b"yes").unwrap();
     assert_eq!(
@@ -150,11 +159,19 @@ fn starter_setvar_precedes_terminal_setvar_only_after_full_match() {
 
 #[test]
 fn multiple_chain_members_keep_starter_identity_and_ordered_actions() {
+    // ModSecurity only permits disruptive actions on the chain starter.
+    let invalid = concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:7013,phase:1,pass,chain\"\n",
+        "SecRule TX:MIDDLE \"@streq yes\" \"setvar:TX.order=%{TX.order}-middle,chain\"\n",
+        "SecRule TX:READY \"@streq yes\" \"setvar:TX.order=%{TX.order}-terminal,deny,status:455\"\n"
+    );
+    assert!(Engine.load(invalid).is_err());
     let rules = Engine.load(concat!(
         "SecRuleEngine On\n",
         "SecRule REQUEST_METHOD \"@streq POST\" \"id:7013,phase:1,pass,setvar:TX.order=starter,chain\"\n",
         "SecRule TX:MIDDLE \"@streq yes\" \"setvar:TX.order=%{TX.order}-middle,chain\"\n",
-        "SecRule TX:READY \"@streq yes\" \"setvar:TX.order=%{TX.order}-terminal,deny,status:455\"\n"
+        "SecRule TX:READY \"@streq yes\" \"setvar:TX.order=%{TX.order}-terminal\"\n"
     )).unwrap();
 
     let mut partial = rules.transaction(Request::new("POST"));
@@ -170,10 +187,7 @@ fn multiple_chain_members_keep_starter_identity_and_ordered_actions() {
     complete.tx_set("READY", b"yes").unwrap();
     assert_eq!(
         complete.process_request_headers().unwrap(),
-        Outcome::Deny {
-            status: 455,
-            rule_id: 7013
-        }
+        Outcome::Continue
     );
     assert_eq!(
         complete.tx_get("order").unwrap(),
