@@ -848,6 +848,48 @@ mod tests {
             case.transactions[3]["client_ip"]
         );
     }
+
+    #[test]
+    fn expiry_fixture_records_equivalent_before_and_after_effects() {
+        let input = include_str!("../evidence/expiry-sequence/input.jsonl");
+        let case = decode_case(input).expect("expiry fixture follows v1 transport");
+        assert_eq!(case.transactions.len(), 4);
+        assert_eq!(case.transactions[3]["wait_ms"], 2200);
+        assert!(
+            case.rules
+                .as_str()
+                .is_some_and(|rules| rules.contains("expirevar:ip.views=1"))
+        );
+
+        let evidence: Value = serde_json::from_str(include_str!(
+            "../evidence/expiry-sequence/case-00000000.json"
+        ))
+        .expect("live expiry comparison evidence is valid JSON");
+        assert_eq!(evidence["verdict"], "incomplete");
+        let actual = &evidence["actual_raw"];
+        let reference = &evidence["reference_raw"];
+        assert!(
+            !differs(actual, reference),
+            "expiry effect differs between adapters"
+        );
+        for observation in [actual, reference] {
+            let txs = observation["transactions"]
+                .as_array()
+                .expect("transactions");
+            assert!(
+                txs[2]["logs"].as_array().is_some_and(|logs| logs
+                    .iter()
+                    .any(|log| { log["rule"] == "103" || log["rule_id"] == 103 })),
+                "stored value must be visible before expiry"
+            );
+            assert!(
+                txs[3]["logs"].as_array().is_some_and(|logs| logs
+                    .iter()
+                    .any(|log| { log["rule"] == "104" || log["rule_id"] == 104 })),
+                "expiry must be visible through the subsequent rule effect"
+            );
+        }
+    }
     #[test]
     fn meaningful_observations_are_compared() {
         assert!(differs(

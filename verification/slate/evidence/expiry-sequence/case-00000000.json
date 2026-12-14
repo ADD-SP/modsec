@@ -1,0 +1,1562 @@
+{
+  "actual_normalized": {
+    "load": "accept",
+    "phase_schema": 2,
+    "reason": "",
+    "transactions": [
+      {
+        "audit": null,
+        "audit_error": "render_audit returned no audit record",
+        "intervention": null,
+        "logs": [
+          {
+            "message": "before present",
+            "rule": "103"
+          }
+        ],
+        "phases": [
+          {
+            "phase": "Connection",
+            "probes": [
+              {
+                "available": false,
+                "name": "TX:key",
+                "value": null
+              }
+            ],
+            "result": "ok"
+          },
+          {
+            "phase": "Uri",
+            "probes": [
+              {
+                "available": false,
+                "name": "TX:key",
+                "value": null
+              }
+            ],
+            "result": "ok"
+          },
+          {
+            "phase": "RequestHeaders",
+            "probes": [
+              {
+                "available": false,
+                "name": "TX:key",
+                "value": null
+              }
+            ],
+            "result": "ok"
+          },
+          {
+            "phase": "RequestBody",
+            "probes": [
+              {
+                "available": false,
+                "name": "TX:key",
+                "value": null
+              }
+            ],
+            "result": "ok"
+          },
+          {
+            "phase": "ResponseHeaders",
+            "probes": [
+              {
+                "available": false,
+                "name": "TX:key",
+                "value": null
+              }
+            ],
+            "result": "ok"
+          },
+          {
+            "phase": "ResponseBody",
+            "probes": [
+              {
+                "available": false,
+                "name": "TX:key",
+                "value": null
+              }
+            ],
+            "result": "ok"
+          },
+          {
+            "phase": "Logging",
+            "probes": [
+              {
+                "available": false,
+                "name": "TX:key",
+                "value": null
+              }
+            ],
+            "result": "ok"
+          }
+        ],
+        "status": null,
+        "tx": []
+      },
+      {
+        "audit": null,
+        "audit_error": "render_audit returned no audit record",
+        "intervention": null,
+        "logs": [
+          {
+            "message": "before present",
+            "rule": "103"
+          }
+        ],
+        "phases": [
+          {
+            "phase": "Connection",
+            "probes": [
+              {
+                "available": false,
+                "name": "TX:key",
+                "value": null
+              }
+            ],
+            "result": "ok"
+          },
+          {
+            "phase": "Uri",
+            "probes": [
+              {
+                "available": false,
+                "name": "TX:key",
+                "value": null
+              }
+            ],
+            "result": "ok"
+          },
+          {
+            "phase": "RequestHeaders",
+            "probes": [
+              {
+                "available": false,
+                "name": "TX:key",
+                "value": null
+              }
+            ],
+            "result": "ok"
+          },
+          {
+            "phase": "RequestBody",
+            "probes": [
+              {
+                "available": false,
+                "name": "TX:key",
+                "value": null
+              }
+            ],
+            "result": "ok"
+          },
+          {
+            "phase": "ResponseHeaders",
+            "probes": [
+              {
+                "available": false,
+                "name": "TX:key",
+                "value": null
+              }
+            ],
+            "result": "ok"
+          },
+          {
+            "phase": "ResponseBody",
+            "probes": [
+              {
+                "available": false,
+                "name": "TX:key",
+                "value": null
+              }
+            ],
+            "result": "ok"
+          },
+          {
+            "phase": "Logging",
+            "probes": [
+              {
+                "available": false,
+                "name": "TX:key",
+                "value": null
+              }
+            ],
+            "result": "ok"
+          }
+        ],
+        "status": null,
+        "tx": []
+      },
+      {
+        "audit": null,
+        "audit_error": "render_audit returned no audit record",
+        "intervention": null,
+        "logs": [
+          {
+            "message": "before present",
+            "rule": "103"
+          }
+        ],
+        "phases": [
+          {
+            "phase": "Connection",
+            "probes": [
+              {
+                "available": false,
+                "name": "TX:key",
+                "value": null
+              }
+            ],
+            "result": "ok"
+          },
+          {
+            "phase": "Uri",
+            "probes": [
+              {
+                "available": false,
+                "name": "TX:key",
+                "value": null
+              }
+            ],
+            "result": "ok"
+          },
+          {
+            "phase": "RequestHeaders",
+            "probes": [
+              {
+                "available": false,
+                "name": "TX:key",
+                "value": null
+              }
+            ],
+            "result": "ok"
+          },
+          {
+            "phase": "RequestBody",
+            "probes": [
+              {
+                "available": false,
+                "name": "TX:key",
+                "value": null
+              }
+            ],
+            "result": "ok"
+          },
+          {
+            "phase": "ResponseHeaders",
+            "probes": [
+              {
+                "available": false,
+                "name": "TX:key",
+                "value": null
+              }
+            ],
+            "result": "ok"
+          },
+          {
+            "phase": "ResponseBody",
+            "probes": [
+              {
+                "available": false,
+                "name": "TX:key",
+                "value": null
+              }
+            ],
+            "result": "ok"
+          },
+          {
+            "phase": "Logging",
+            "probes": [
+              {
+                "available": false,
+                "name": "TX:key",
+                "value": null
+              }
+            ],
+            "result": "ok"
+          }
+        ],
+        "status": null,
+        "tx": []
+      },
+      {
+        "audit": null,
+        "audit_error": "render_audit returned no audit record",
+        "intervention": null,
+        "logs": [
+          {
+            "message": "after absent",
+            "rule": "104"
+          }
+        ],
+        "phases": [
+          {
+            "phase": "Connection",
+            "probes": [
+              {
+                "available": false,
+                "name": "TX:key",
+                "value": null
+              }
+            ],
+            "result": "ok"
+          },
+          {
+            "phase": "Uri",
+            "probes": [
+              {
+                "available": false,
+                "name": "TX:key",
+                "value": null
+              }
+            ],
+            "result": "ok"
+          },
+          {
+            "phase": "RequestHeaders",
+            "probes": [
+              {
+                "available": false,
+                "name": "TX:key",
+                "value": null
+              }
+            ],
+            "result": "ok"
+          },
+          {
+            "phase": "RequestBody",
+            "probes": [
+              {
+                "available": false,
+                "name": "TX:key",
+                "value": null
+              }
+            ],
+            "result": "ok"
+          },
+          {
+            "phase": "ResponseHeaders",
+            "probes": [
+              {
+                "available": false,
+                "name": "TX:key",
+                "value": null
+              }
+            ],
+            "result": "ok"
+          },
+          {
+            "phase": "ResponseBody",
+            "probes": [
+              {
+                "available": false,
+                "name": "TX:key",
+                "value": null
+              }
+            ],
+            "result": "ok"
+          },
+          {
+            "phase": "Logging",
+            "probes": [
+              {
+                "available": false,
+                "name": "TX:key",
+                "value": null
+              }
+            ],
+            "result": "ok"
+          }
+        ],
+        "status": null,
+        "tx": []
+      }
+    ]
+  },
+  "actual_raw": {
+    "load": "accept",
+    "phase_schema": 2,
+    "reason": "",
+    "transactions": [
+      {
+        "audit": null,
+        "audit_error": "render_audit returned no audit record",
+        "intervention": null,
+        "logs": [
+          {
+            "message": "before present",
+            "rule": "103"
+          }
+        ],
+        "phases": [
+          {
+            "phase": "Connection",
+            "probes": [
+              {
+                "available": false,
+                "name": "TX:key",
+                "value": null
+              }
+            ],
+            "result": "ok"
+          },
+          {
+            "phase": "Uri",
+            "probes": [
+              {
+                "available": false,
+                "name": "TX:key",
+                "value": null
+              }
+            ],
+            "result": "ok"
+          },
+          {
+            "phase": "RequestHeaders",
+            "probes": [
+              {
+                "available": false,
+                "name": "TX:key",
+                "value": null
+              }
+            ],
+            "result": "ok"
+          },
+          {
+            "phase": "RequestBody",
+            "probes": [
+              {
+                "available": false,
+                "name": "TX:key",
+                "value": null
+              }
+            ],
+            "result": "ok"
+          },
+          {
+            "phase": "ResponseHeaders",
+            "probes": [
+              {
+                "available": false,
+                "name": "TX:key",
+                "value": null
+              }
+            ],
+            "result": "ok"
+          },
+          {
+            "phase": "ResponseBody",
+            "probes": [
+              {
+                "available": false,
+                "name": "TX:key",
+                "value": null
+              }
+            ],
+            "result": "ok"
+          },
+          {
+            "phase": "Logging",
+            "probes": [
+              {
+                "available": false,
+                "name": "TX:key",
+                "value": null
+              }
+            ],
+            "result": "ok"
+          }
+        ],
+        "status": null,
+        "tx": []
+      },
+      {
+        "audit": null,
+        "audit_error": "render_audit returned no audit record",
+        "intervention": null,
+        "logs": [
+          {
+            "message": "before present",
+            "rule": "103"
+          }
+        ],
+        "phases": [
+          {
+            "phase": "Connection",
+            "probes": [
+              {
+                "available": false,
+                "name": "TX:key",
+                "value": null
+              }
+            ],
+            "result": "ok"
+          },
+          {
+            "phase": "Uri",
+            "probes": [
+              {
+                "available": false,
+                "name": "TX:key",
+                "value": null
+              }
+            ],
+            "result": "ok"
+          },
+          {
+            "phase": "RequestHeaders",
+            "probes": [
+              {
+                "available": false,
+                "name": "TX:key",
+                "value": null
+              }
+            ],
+            "result": "ok"
+          },
+          {
+            "phase": "RequestBody",
+            "probes": [
+              {
+                "available": false,
+                "name": "TX:key",
+                "value": null
+              }
+            ],
+            "result": "ok"
+          },
+          {
+            "phase": "ResponseHeaders",
+            "probes": [
+              {
+                "available": false,
+                "name": "TX:key",
+                "value": null
+              }
+            ],
+            "result": "ok"
+          },
+          {
+            "phase": "ResponseBody",
+            "probes": [
+              {
+                "available": false,
+                "name": "TX:key",
+                "value": null
+              }
+            ],
+            "result": "ok"
+          },
+          {
+            "phase": "Logging",
+            "probes": [
+              {
+                "available": false,
+                "name": "TX:key",
+                "value": null
+              }
+            ],
+            "result": "ok"
+          }
+        ],
+        "status": null,
+        "tx": []
+      },
+      {
+        "audit": null,
+        "audit_error": "render_audit returned no audit record",
+        "intervention": null,
+        "logs": [
+          {
+            "message": "before present",
+            "rule": "103"
+          }
+        ],
+        "phases": [
+          {
+            "phase": "Connection",
+            "probes": [
+              {
+                "available": false,
+                "name": "TX:key",
+                "value": null
+              }
+            ],
+            "result": "ok"
+          },
+          {
+            "phase": "Uri",
+            "probes": [
+              {
+                "available": false,
+                "name": "TX:key",
+                "value": null
+              }
+            ],
+            "result": "ok"
+          },
+          {
+            "phase": "RequestHeaders",
+            "probes": [
+              {
+                "available": false,
+                "name": "TX:key",
+                "value": null
+              }
+            ],
+            "result": "ok"
+          },
+          {
+            "phase": "RequestBody",
+            "probes": [
+              {
+                "available": false,
+                "name": "TX:key",
+                "value": null
+              }
+            ],
+            "result": "ok"
+          },
+          {
+            "phase": "ResponseHeaders",
+            "probes": [
+              {
+                "available": false,
+                "name": "TX:key",
+                "value": null
+              }
+            ],
+            "result": "ok"
+          },
+          {
+            "phase": "ResponseBody",
+            "probes": [
+              {
+                "available": false,
+                "name": "TX:key",
+                "value": null
+              }
+            ],
+            "result": "ok"
+          },
+          {
+            "phase": "Logging",
+            "probes": [
+              {
+                "available": false,
+                "name": "TX:key",
+                "value": null
+              }
+            ],
+            "result": "ok"
+          }
+        ],
+        "status": null,
+        "tx": []
+      },
+      {
+        "audit": null,
+        "audit_error": "render_audit returned no audit record",
+        "intervention": null,
+        "logs": [
+          {
+            "message": "after absent",
+            "rule": "104"
+          }
+        ],
+        "phases": [
+          {
+            "phase": "Connection",
+            "probes": [
+              {
+                "available": false,
+                "name": "TX:key",
+                "value": null
+              }
+            ],
+            "result": "ok"
+          },
+          {
+            "phase": "Uri",
+            "probes": [
+              {
+                "available": false,
+                "name": "TX:key",
+                "value": null
+              }
+            ],
+            "result": "ok"
+          },
+          {
+            "phase": "RequestHeaders",
+            "probes": [
+              {
+                "available": false,
+                "name": "TX:key",
+                "value": null
+              }
+            ],
+            "result": "ok"
+          },
+          {
+            "phase": "RequestBody",
+            "probes": [
+              {
+                "available": false,
+                "name": "TX:key",
+                "value": null
+              }
+            ],
+            "result": "ok"
+          },
+          {
+            "phase": "ResponseHeaders",
+            "probes": [
+              {
+                "available": false,
+                "name": "TX:key",
+                "value": null
+              }
+            ],
+            "result": "ok"
+          },
+          {
+            "phase": "ResponseBody",
+            "probes": [
+              {
+                "available": false,
+                "name": "TX:key",
+                "value": null
+              }
+            ],
+            "result": "ok"
+          },
+          {
+            "phase": "Logging",
+            "probes": [
+              {
+                "available": false,
+                "name": "TX:key",
+                "value": null
+              }
+            ],
+            "result": "ok"
+          }
+        ],
+        "status": null,
+        "tx": []
+      }
+    ]
+  },
+  "case": {
+    "id": "expiry-sequence",
+    "probes": [
+      "TX:key"
+    ],
+    "rules": "SecAction \"id:100,phase:1,initcol:ip=%{REMOTE_ADDR},pass,nolog\"\nSecRule REQUEST_URI \"@streq /seed\" \"id:101,phase:1,pass,nolog,setvar:ip.views=alive\"\nSecRule REQUEST_URI \"@streq /arm\" \"id:102,phase:1,pass,nolog,expirevar:ip.views=1\"\nSecRule IP:views \"@streq alive\" \"id:103,phase:1,pass,log,msg:'before present'\"\nSecRule REQUEST_URI \"@streq /after\" \"id:104,phase:1,chain,pass,log,msg:'after absent'\"\nSecRule &IP:views \"@eq 0\" \"t:none\"",
+    "transactions": [
+      {
+        "client_ip": "192.0.2.51",
+        "uri": "/seed"
+      },
+      {
+        "client_ip": "192.0.2.51",
+        "uri": "/arm"
+      },
+      {
+        "client_ip": "192.0.2.51",
+        "uri": "/before"
+      },
+      {
+        "client_ip": "192.0.2.51",
+        "uri": "/after",
+        "wait_ms": 2200
+      }
+    ],
+    "v": 1
+  },
+  "compared": [
+    "load",
+    "reason",
+    "per-phase outcomes",
+    "TX probes",
+    "rule/message logs",
+    "intervention",
+    "common audit metadata"
+  ],
+  "incomplete_reasons": [
+    "candidate bridge has no direct persistent-store snapshot; cross-transaction rule effects are observable only through subsequent transaction behavior",
+    "only common audit transaction metadata is projected; full headers, bodies, and all host-visible effects remain incomplete",
+    "candidate bridge cannot faithfully report every rule-loading rejection detail",
+    "candidate bridge has no mapping for the reference response protocol input"
+  ],
+  "protocol": 1,
+  "reference_normalized": {
+    "load": "accept",
+    "phase_schema": 2,
+    "reason": "",
+    "transactions": [
+      {
+        "audit": "{\"transaction\":{\"client_ip\":\"192.0.2.51\",\"client_port\":12345,\"host_ip\":\"127.0.0.1\",\"host_port\":80,\"is_interrupted\":false,\"request\":{\"hostname\":\"127.0.0.1\",\"http_version\":\"1.1\",\"method\":\"GET\",\"uri\":\"/seed\"},\"response\":{\"http_code\":200},\"server_id\":\"a092ed09feaf5b6ed450f137a1f0dccbbe0424db\",\"unique_id\":\"179721491441.91827\"}}",
+        "logs": [
+          {
+            "disruptive": false,
+            "message": "ModSecurity: Warning. Matched \"Operator `StrEq' with parameter `alive' against variable `IP:192.0.2.51::::views' (Value: `alive' ) [file \"<<reference missing or not informed>>\"] [line \"4\"] [id \"103\"] [rev \"\"] [msg \"before present\"] [data \"\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"127.0.0.1\"] [uri \"/seed\"] [unique_id \"179721491441.918267\"] [ref \"\"]",
+            "phase": 1,
+            "rule_id": 103
+          }
+        ],
+        "phase_ids": [
+          "Connection",
+          "Uri",
+          "RequestHeaders",
+          "RequestBody",
+          "ResponseHeaders",
+          "ResponseBody",
+          "Logging"
+        ],
+        "probes": [
+          {
+            "phase": "Connection",
+            "values": [
+              {
+                "available": false,
+                "name": "TX:key"
+              }
+            ]
+          },
+          {
+            "phase": "Uri",
+            "values": [
+              {
+                "available": false,
+                "name": "TX:key"
+              }
+            ]
+          },
+          {
+            "phase": "RequestHeaders",
+            "values": [
+              {
+                "available": false,
+                "name": "TX:key"
+              }
+            ]
+          },
+          {
+            "phase": "RequestBody",
+            "values": [
+              {
+                "available": false,
+                "name": "TX:key"
+              }
+            ]
+          },
+          {
+            "phase": "ResponseHeaders",
+            "values": [
+              {
+                "available": false,
+                "name": "TX:key"
+              }
+            ]
+          },
+          {
+            "phase": "ResponseBody",
+            "values": [
+              {
+                "available": false,
+                "name": "TX:key"
+              }
+            ]
+          },
+          {
+            "phase": "Logging",
+            "values": [
+              {
+                "available": false,
+                "name": "TX:key"
+              }
+            ]
+          }
+        ],
+        "returns": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "audit": "{\"transaction\":{\"client_ip\":\"192.0.2.51\",\"client_port\":12345,\"host_ip\":\"127.0.0.1\",\"host_port\":80,\"is_interrupted\":false,\"request\":{\"hostname\":\"127.0.0.1\",\"http_version\":\"1.1\",\"method\":\"GET\",\"uri\":\"/arm\"},\"response\":{\"http_code\":200},\"server_id\":\"a092ed09feaf5b6ed450f137a1f0dccbbe0424db\",\"unique_id\":\"179721491467.53992\"}}",
+        "logs": [
+          {
+            "disruptive": false,
+            "message": "ModSecurity: Warning. Matched \"Operator `StrEq' with parameter `alive' against variable `IP:192.0.2.51::::views' (Value: `alive' ) [file \"<<reference missing or not informed>>\"] [line \"4\"] [id \"103\"] [rev \"\"] [msg \"before present\"] [data \"\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"127.0.0.1\"] [uri \"/arm\"] [unique_id \"179721491467.539916\"] [ref \"\"]",
+            "phase": 1,
+            "rule_id": 103
+          }
+        ],
+        "phase_ids": [
+          "Connection",
+          "Uri",
+          "RequestHeaders",
+          "RequestBody",
+          "ResponseHeaders",
+          "ResponseBody",
+          "Logging"
+        ],
+        "probes": [
+          {
+            "phase": "Connection",
+            "values": [
+              {
+                "available": false,
+                "name": "TX:key"
+              }
+            ]
+          },
+          {
+            "phase": "Uri",
+            "values": [
+              {
+                "available": false,
+                "name": "TX:key"
+              }
+            ]
+          },
+          {
+            "phase": "RequestHeaders",
+            "values": [
+              {
+                "available": false,
+                "name": "TX:key"
+              }
+            ]
+          },
+          {
+            "phase": "RequestBody",
+            "values": [
+              {
+                "available": false,
+                "name": "TX:key"
+              }
+            ]
+          },
+          {
+            "phase": "ResponseHeaders",
+            "values": [
+              {
+                "available": false,
+                "name": "TX:key"
+              }
+            ]
+          },
+          {
+            "phase": "ResponseBody",
+            "values": [
+              {
+                "available": false,
+                "name": "TX:key"
+              }
+            ]
+          },
+          {
+            "phase": "Logging",
+            "values": [
+              {
+                "available": false,
+                "name": "TX:key"
+              }
+            ]
+          }
+        ],
+        "returns": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "audit": "{\"transaction\":{\"client_ip\":\"192.0.2.51\",\"client_port\":12345,\"host_ip\":\"127.0.0.1\",\"host_port\":80,\"is_interrupted\":false,\"request\":{\"hostname\":\"127.0.0.1\",\"http_version\":\"1.1\",\"method\":\"GET\",\"uri\":\"/before\"},\"response\":{\"http_code\":200},\"server_id\":\"a092ed09feaf5b6ed450f137a1f0dccbbe0424db\",\"unique_id\":\"179721491490.70535\"}}",
+        "logs": [
+          {
+            "disruptive": false,
+            "message": "ModSecurity: Warning. Matched \"Operator `StrEq' with parameter `alive' against variable `IP:192.0.2.51::::views' (Value: `alive' ) [file \"<<reference missing or not informed>>\"] [line \"4\"] [id \"103\"] [rev \"\"] [msg \"before present\"] [data \"\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"127.0.0.1\"] [uri \"/before\"] [unique_id \"179721491490.705352\"] [ref \"\"]",
+            "phase": 1,
+            "rule_id": 103
+          }
+        ],
+        "phase_ids": [
+          "Connection",
+          "Uri",
+          "RequestHeaders",
+          "RequestBody",
+          "ResponseHeaders",
+          "ResponseBody",
+          "Logging"
+        ],
+        "probes": [
+          {
+            "phase": "Connection",
+            "values": [
+              {
+                "available": false,
+                "name": "TX:key"
+              }
+            ]
+          },
+          {
+            "phase": "Uri",
+            "values": [
+              {
+                "available": false,
+                "name": "TX:key"
+              }
+            ]
+          },
+          {
+            "phase": "RequestHeaders",
+            "values": [
+              {
+                "available": false,
+                "name": "TX:key"
+              }
+            ]
+          },
+          {
+            "phase": "RequestBody",
+            "values": [
+              {
+                "available": false,
+                "name": "TX:key"
+              }
+            ]
+          },
+          {
+            "phase": "ResponseHeaders",
+            "values": [
+              {
+                "available": false,
+                "name": "TX:key"
+              }
+            ]
+          },
+          {
+            "phase": "ResponseBody",
+            "values": [
+              {
+                "available": false,
+                "name": "TX:key"
+              }
+            ]
+          },
+          {
+            "phase": "Logging",
+            "values": [
+              {
+                "available": false,
+                "name": "TX:key"
+              }
+            ]
+          }
+        ],
+        "returns": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "audit": "{\"transaction\":{\"client_ip\":\"192.0.2.51\",\"client_port\":12345,\"host_ip\":\"127.0.0.1\",\"host_port\":80,\"is_interrupted\":false,\"request\":{\"hostname\":\"127.0.0.1\",\"http_version\":\"1.1\",\"method\":\"GET\",\"uri\":\"/after\"},\"response\":{\"http_code\":200},\"server_id\":\"a092ed09feaf5b6ed450f137a1f0dccbbe0424db\",\"unique_id\":\"179721491650.63266\"}}",
+        "logs": [
+          {
+            "disruptive": false,
+            "message": "ModSecurity: Warning. Matched \"Operator `Eq' with parameter `0' against variable `IP:views' (Value: `0' ) [file \"<<reference missing or not informed>>\"] [line \"5\"] [id \"104\"] [rev \"\"] [msg \"after absent\"] [data \"\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"127.0.0.1\"] [uri \"/after\"] [unique_id \"179721491650.632678\"] [ref \"v4,6\"]",
+            "phase": 1,
+            "rule_id": 104
+          }
+        ],
+        "phase_ids": [
+          "Connection",
+          "Uri",
+          "RequestHeaders",
+          "RequestBody",
+          "ResponseHeaders",
+          "ResponseBody",
+          "Logging"
+        ],
+        "probes": [
+          {
+            "phase": "Connection",
+            "values": [
+              {
+                "available": false,
+                "name": "TX:key"
+              }
+            ]
+          },
+          {
+            "phase": "Uri",
+            "values": [
+              {
+                "available": false,
+                "name": "TX:key"
+              }
+            ]
+          },
+          {
+            "phase": "RequestHeaders",
+            "values": [
+              {
+                "available": false,
+                "name": "TX:key"
+              }
+            ]
+          },
+          {
+            "phase": "RequestBody",
+            "values": [
+              {
+                "available": false,
+                "name": "TX:key"
+              }
+            ]
+          },
+          {
+            "phase": "ResponseHeaders",
+            "values": [
+              {
+                "available": false,
+                "name": "TX:key"
+              }
+            ]
+          },
+          {
+            "phase": "ResponseBody",
+            "values": [
+              {
+                "available": false,
+                "name": "TX:key"
+              }
+            ]
+          },
+          {
+            "phase": "Logging",
+            "values": [
+              {
+                "available": false,
+                "name": "TX:key"
+              }
+            ]
+          }
+        ],
+        "returns": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      }
+    ]
+  },
+  "reference_raw": {
+    "load": "accept",
+    "phase_schema": 2,
+    "reason": "",
+    "transactions": [
+      {
+        "audit": "{\"transaction\":{\"client_ip\":\"192.0.2.51\",\"time_stamp\":\"Mon Dec 14 02:21:54 2026\",\"server_id\":\"a092ed09feaf5b6ed450f137a1f0dccbbe0424db\",\"client_port\":12345,\"host_ip\":\"127.0.0.1\",\"host_port\":80,\"unique_id\":\"179721491441.918267\",\"is_interrupted\":false,\"request\":{\"method\":\"GET\",\"http_version\":\"1.1\",\"hostname\":\"127.0.0.1\",\"uri\":\"/seed\"},\"response\":{\"http_code\":200}}}\n",
+        "logs": [
+          {
+            "disruptive": false,
+            "message": "ModSecurity: Warning. Matched \"Operator `StrEq' with parameter `alive' against variable `IP:192.0.2.51::::views' (Value: `alive' ) [file \"<<reference missing or not informed>>\"] [line \"4\"] [id \"103\"] [rev \"\"] [msg \"before present\"] [data \"\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"127.0.0.1\"] [uri \"/seed\"] [unique_id \"179721491441.918267\"] [ref \"\"]",
+            "phase": 1,
+            "rule_id": 103
+          }
+        ],
+        "phase_ids": [
+          "Connection",
+          "Uri",
+          "RequestHeaders",
+          "RequestBody",
+          "ResponseHeaders",
+          "ResponseBody",
+          "Logging"
+        ],
+        "probes": [
+          {
+            "phase": "Connection",
+            "values": [
+              {
+                "available": false,
+                "name": "TX:key"
+              }
+            ]
+          },
+          {
+            "phase": "Uri",
+            "values": [
+              {
+                "available": false,
+                "name": "TX:key"
+              }
+            ]
+          },
+          {
+            "phase": "RequestHeaders",
+            "values": [
+              {
+                "available": false,
+                "name": "TX:key"
+              }
+            ]
+          },
+          {
+            "phase": "RequestBody",
+            "values": [
+              {
+                "available": false,
+                "name": "TX:key"
+              }
+            ]
+          },
+          {
+            "phase": "ResponseHeaders",
+            "values": [
+              {
+                "available": false,
+                "name": "TX:key"
+              }
+            ]
+          },
+          {
+            "phase": "ResponseBody",
+            "values": [
+              {
+                "available": false,
+                "name": "TX:key"
+              }
+            ]
+          },
+          {
+            "phase": "Logging",
+            "values": [
+              {
+                "available": false,
+                "name": "TX:key"
+              }
+            ]
+          }
+        ],
+        "returns": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "audit": "{\"transaction\":{\"client_ip\":\"192.0.2.51\",\"time_stamp\":\"Mon Dec 14 02:21:54 2026\",\"server_id\":\"a092ed09feaf5b6ed450f137a1f0dccbbe0424db\",\"client_port\":12345,\"host_ip\":\"127.0.0.1\",\"host_port\":80,\"unique_id\":\"179721491467.539916\",\"is_interrupted\":false,\"request\":{\"method\":\"GET\",\"http_version\":\"1.1\",\"hostname\":\"127.0.0.1\",\"uri\":\"/arm\"},\"response\":{\"http_code\":200}}}\n",
+        "logs": [
+          {
+            "disruptive": false,
+            "message": "ModSecurity: Warning. Matched \"Operator `StrEq' with parameter `alive' against variable `IP:192.0.2.51::::views' (Value: `alive' ) [file \"<<reference missing or not informed>>\"] [line \"4\"] [id \"103\"] [rev \"\"] [msg \"before present\"] [data \"\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"127.0.0.1\"] [uri \"/arm\"] [unique_id \"179721491467.539916\"] [ref \"\"]",
+            "phase": 1,
+            "rule_id": 103
+          }
+        ],
+        "phase_ids": [
+          "Connection",
+          "Uri",
+          "RequestHeaders",
+          "RequestBody",
+          "ResponseHeaders",
+          "ResponseBody",
+          "Logging"
+        ],
+        "probes": [
+          {
+            "phase": "Connection",
+            "values": [
+              {
+                "available": false,
+                "name": "TX:key"
+              }
+            ]
+          },
+          {
+            "phase": "Uri",
+            "values": [
+              {
+                "available": false,
+                "name": "TX:key"
+              }
+            ]
+          },
+          {
+            "phase": "RequestHeaders",
+            "values": [
+              {
+                "available": false,
+                "name": "TX:key"
+              }
+            ]
+          },
+          {
+            "phase": "RequestBody",
+            "values": [
+              {
+                "available": false,
+                "name": "TX:key"
+              }
+            ]
+          },
+          {
+            "phase": "ResponseHeaders",
+            "values": [
+              {
+                "available": false,
+                "name": "TX:key"
+              }
+            ]
+          },
+          {
+            "phase": "ResponseBody",
+            "values": [
+              {
+                "available": false,
+                "name": "TX:key"
+              }
+            ]
+          },
+          {
+            "phase": "Logging",
+            "values": [
+              {
+                "available": false,
+                "name": "TX:key"
+              }
+            ]
+          }
+        ],
+        "returns": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "audit": "{\"transaction\":{\"client_ip\":\"192.0.2.51\",\"time_stamp\":\"Mon Dec 14 02:21:54 2026\",\"server_id\":\"a092ed09feaf5b6ed450f137a1f0dccbbe0424db\",\"client_port\":12345,\"host_ip\":\"127.0.0.1\",\"host_port\":80,\"unique_id\":\"179721491490.705352\",\"is_interrupted\":false,\"request\":{\"method\":\"GET\",\"http_version\":\"1.1\",\"hostname\":\"127.0.0.1\",\"uri\":\"/before\"},\"response\":{\"http_code\":200}}}\n",
+        "logs": [
+          {
+            "disruptive": false,
+            "message": "ModSecurity: Warning. Matched \"Operator `StrEq' with parameter `alive' against variable `IP:192.0.2.51::::views' (Value: `alive' ) [file \"<<reference missing or not informed>>\"] [line \"4\"] [id \"103\"] [rev \"\"] [msg \"before present\"] [data \"\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"127.0.0.1\"] [uri \"/before\"] [unique_id \"179721491490.705352\"] [ref \"\"]",
+            "phase": 1,
+            "rule_id": 103
+          }
+        ],
+        "phase_ids": [
+          "Connection",
+          "Uri",
+          "RequestHeaders",
+          "RequestBody",
+          "ResponseHeaders",
+          "ResponseBody",
+          "Logging"
+        ],
+        "probes": [
+          {
+            "phase": "Connection",
+            "values": [
+              {
+                "available": false,
+                "name": "TX:key"
+              }
+            ]
+          },
+          {
+            "phase": "Uri",
+            "values": [
+              {
+                "available": false,
+                "name": "TX:key"
+              }
+            ]
+          },
+          {
+            "phase": "RequestHeaders",
+            "values": [
+              {
+                "available": false,
+                "name": "TX:key"
+              }
+            ]
+          },
+          {
+            "phase": "RequestBody",
+            "values": [
+              {
+                "available": false,
+                "name": "TX:key"
+              }
+            ]
+          },
+          {
+            "phase": "ResponseHeaders",
+            "values": [
+              {
+                "available": false,
+                "name": "TX:key"
+              }
+            ]
+          },
+          {
+            "phase": "ResponseBody",
+            "values": [
+              {
+                "available": false,
+                "name": "TX:key"
+              }
+            ]
+          },
+          {
+            "phase": "Logging",
+            "values": [
+              {
+                "available": false,
+                "name": "TX:key"
+              }
+            ]
+          }
+        ],
+        "returns": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "audit": "{\"transaction\":{\"client_ip\":\"192.0.2.51\",\"time_stamp\":\"Mon Dec 14 02:21:56 2026\",\"server_id\":\"a092ed09feaf5b6ed450f137a1f0dccbbe0424db\",\"client_port\":12345,\"host_ip\":\"127.0.0.1\",\"host_port\":80,\"unique_id\":\"179721491650.632678\",\"is_interrupted\":false,\"request\":{\"method\":\"GET\",\"http_version\":\"1.1\",\"hostname\":\"127.0.0.1\",\"uri\":\"/after\"},\"response\":{\"http_code\":200}}}\n",
+        "logs": [
+          {
+            "disruptive": false,
+            "message": "ModSecurity: Warning. Matched \"Operator `Eq' with parameter `0' against variable `IP:views' (Value: `0' ) [file \"<<reference missing or not informed>>\"] [line \"5\"] [id \"104\"] [rev \"\"] [msg \"after absent\"] [data \"\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"127.0.0.1\"] [uri \"/after\"] [unique_id \"179721491650.632678\"] [ref \"v4,6\"]",
+            "phase": 1,
+            "rule_id": 104
+          }
+        ],
+        "phase_ids": [
+          "Connection",
+          "Uri",
+          "RequestHeaders",
+          "RequestBody",
+          "ResponseHeaders",
+          "ResponseBody",
+          "Logging"
+        ],
+        "probes": [
+          {
+            "phase": "Connection",
+            "values": [
+              {
+                "available": false,
+                "name": "TX:key"
+              }
+            ]
+          },
+          {
+            "phase": "Uri",
+            "values": [
+              {
+                "available": false,
+                "name": "TX:key"
+              }
+            ]
+          },
+          {
+            "phase": "RequestHeaders",
+            "values": [
+              {
+                "available": false,
+                "name": "TX:key"
+              }
+            ]
+          },
+          {
+            "phase": "RequestBody",
+            "values": [
+              {
+                "available": false,
+                "name": "TX:key"
+              }
+            ]
+          },
+          {
+            "phase": "ResponseHeaders",
+            "values": [
+              {
+                "available": false,
+                "name": "TX:key"
+              }
+            ]
+          },
+          {
+            "phase": "ResponseBody",
+            "values": [
+              {
+                "available": false,
+                "name": "TX:key"
+              }
+            ]
+          },
+          {
+            "phase": "Logging",
+            "values": [
+              {
+                "available": false,
+                "name": "TX:key"
+              }
+            ]
+          }
+        ],
+        "returns": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      }
+    ]
+  },
+  "verdict": "incomplete"
+}
