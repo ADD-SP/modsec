@@ -48,7 +48,7 @@ fn inline_pm_negation_and_invalid_empty_operand() {
 }
 
 #[test]
-fn malformed_unsupported_operator_remains_a_load_error() {
+fn malformed_operators_remain_load_errors() {
     assert!(
         Engine
             .load("SecRuleEngine On\nSecRule REQUEST_METHOD \"@pm\" \"id:77,phase:1,deny\"\n")
@@ -56,7 +56,7 @@ fn malformed_unsupported_operator_remains_a_load_error() {
     );
     assert!(
         Engine
-            .load("SecRuleEngine On\nSecRule REQUEST_METHOD \"@rx foo\" \"id:77,phase:1,deny\"\n")
+            .load("SecRuleEngine On\nSecRule REQUEST_METHOD \"@rx (\" \"id:77,phase:1,deny\"\n")
             .is_err()
     );
 }

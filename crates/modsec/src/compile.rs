@@ -149,6 +149,11 @@ pub(super) fn compile(
                         phrase_matcher
                             .ok_or_else(|| LoadError::new(line, "invalid phrase file"))?,
                     ),
+                    "@rx" => MethodOperator::Regex {
+                        regex: crate::regex::Regex::new(parameter)
+                            .map_err(|_| LoadError::new(line, "invalid regex pattern"))?,
+                        negated,
+                    },
                     "@streq" => MethodOperator::String(StringOperator::Streq),
                     "@contains" => MethodOperator::String(StringOperator::Contains),
                     "@beginsWith" => MethodOperator::String(StringOperator::BeginsWith),

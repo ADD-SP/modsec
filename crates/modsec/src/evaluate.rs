@@ -1,8 +1,8 @@
 //! Ordered evaluation of compiled rules, independent of the source frontend.
 
 use crate::{
-    MethodOperator, Outcome, Rule, RuleAction, RuleCondition,
-    state::{StateError, TransactionState},
+    MethodOperator, Outcome, Rule, RuleAction, RuleCondition, TransactionError,
+    state::TransactionState,
 };
 
 /// Evaluate phase-one rules in source order; each matching rule runs until deny.
@@ -11,7 +11,7 @@ pub(super) fn request_headers(
     rules: &[Rule],
     method: &[u8],
     state: &mut TransactionState,
-) -> Result<(Outcome, Vec<crate::RuleMessage>), StateError> {
+) -> Result<(Outcome, Vec<crate::RuleMessage>), TransactionError> {
     if !enabled {
         return Ok((Outcome::Continue, Vec::new()));
     }
@@ -44,8 +44,15 @@ pub(super) fn request_headers(
                     MethodOperator::String(op) => op.evaluate(method, parameter.as_bytes()),
                     MethodOperator::Numeric(op) => op.evaluate(method, parameter.as_bytes()),
                     MethodOperator::Phrase(matcher) => matcher.is_match(method),
+                    MethodOperator::Regex { regex, negated } => {
+                        crate::operators::negate(regex.is_match(method)?, *negated)
+                    }
                 };
-                crate::operators::negate(matched, *negated)
+                if matches!(operator, MethodOperator::Regex { .. }) {
+                    matched
+                } else {
+                    crate::operators::negate(matched, *negated)
+                }
             }
             RuleCondition::TxValue {
                 name,
@@ -55,11 +62,15 @@ pub(super) fn request_headers(
             } => {
                 let value = state.get_bytes(name)?;
                 let rhs = state.expand_bytes(parameter.as_bytes())?;
-                let matched = value.is_some_and(|value| match operator {
-                    MethodOperator::String(op) => op.evaluate(value, &rhs),
-                    MethodOperator::Numeric(op) => op.evaluate(value, &rhs),
-                    MethodOperator::Phrase(matcher) => matcher.is_match(value),
-                });
+                let matched = match value {
+                    None => false,
+                    Some(value) => match operator {
+                        MethodOperator::String(op) => op.evaluate(value, &rhs),
+                        MethodOperator::Numeric(op) => op.evaluate(value, &rhs),
+                        MethodOperator::Phrase(matcher) => matcher.is_match(value),
+                        MethodOperator::Regex { regex, .. } => regex.is_match(value)?,
+                    },
+                };
                 crate::operators::negate(matched, *negated)
             }
             RuleCondition::TxCount {
@@ -107,6 +118,7 @@ pub(super) fn request_headers(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::state::StateError;
 
     #[test]
     fn source_order_and_decline_are_preserved() {
@@ -214,8 +226,8 @@ mod tests {
         ];
         let mut state = TransactionState::default();
         assert_eq!(
-            request_headers(true, &rules, b"POST", &mut state),
-            Ok((
+            request_headers(true, &rules, b"POST", &mut state).unwrap(),
+            (
                 Outcome::Deny {
                     status: 403,
                     rule_id: 2
@@ -232,7 +244,7 @@ mod tests {
                         logdata: None
                     },
                 ]
-            ))
+            )
         );
         assert_eq!(state.get("a").unwrap(), Some(b"first-second".as_slice()));
         assert_eq!(state.get("b").unwrap(), Some(b"first-second".as_slice()));
@@ -244,7 +256,7 @@ mod tests {
         )];
         assert!(matches!(
             request_headers(true, &bad, b"POST", &mut state),
-            Err(StateError::MissingVariable(_))
+            Err(TransactionError::State(StateError::MissingVariable(_)))
         ));
         assert_eq!(state.get("x").unwrap(), None);
     }
