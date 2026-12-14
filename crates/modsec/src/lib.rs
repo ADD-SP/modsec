@@ -656,7 +656,7 @@ mod persistent_collection_integration_tests {
 
     #[test]
     fn ip_setvar_mutates_shared_store_and_isolates_keys() {
-        let rules = Engine.load("SecRuleEngine On\nSecAction \"id:900002,phase:1,initcol:ip=192.0.2.7,setvar:IP.count=1,pass,nolog\"\n").unwrap();
+        let rules = Engine.load("SecRuleEngine On\nSecAction \"id:900002,phase:1,initcol:ip=192.0.2.7,pass,nolog\"\nSecAction \"id:900003,phase:1,setvar:IP.count=1,pass,nolog\"\n").unwrap();
         let mut first = rules.transaction(Request::new("GET"));
         first.process_request_headers().unwrap();
         assert_eq!(
@@ -676,11 +676,31 @@ mod persistent_collection_integration_tests {
     }
 
     #[test]
+    fn same_rule_initcol_is_not_visible_to_setvar_until_the_next_rule() {
+        let rules = Engine.load(
+            "SecRuleEngine On\nSecAction \"id:900004,phase:1,initcol:ip=192.0.2.7,setvar:IP.count=1,pass,nolog\"\nSecRule IP:count \"@streq 1\" \"id:900005,phase:1,deny,status:403\"\n",
+        ).unwrap();
+        let mut transaction = rules.transaction(Request::new("GET"));
+        assert_eq!(
+            transaction.process_request_headers().unwrap(),
+            super::Outcome::Continue
+        );
+        assert_eq!(
+            rules
+                .collections()
+                .get(Collection::Ip, "192.0.2.7:count")
+                .unwrap(),
+            None
+        );
+    }
+
+    #[test]
     fn engine_ip_selector_reads_shared_value_across_transactions() {
         let rules = Engine
             .load(
                 r#"SecRuleEngine On
-SecAction "id:900010,phase:1,initcol:ip=192.0.2.7,setvar:IP.count=1,pass,nolog"
+SecAction "id:900010,phase:1,initcol:ip=192.0.2.7,pass,nolog"
+SecAction "id:900013,phase:1,setvar:IP.count=1,pass,nolog"
 SecRule IP:count "@streq 1" "id:900011,phase:1,deny,status:403"
 "#,
             )
@@ -721,7 +741,8 @@ SecRule IP:count "@streq 1" "id:900012,phase:1,deny,status:403"
         let rules = Engine
             .load(
                 r#"SecRuleEngine On
-SecAction "id:900020,phase:1,initcol:ip=192.0.2.9,setvar:IP.name=alpha,pass,nolog"
+SecAction "id:900020,phase:1,initcol:ip=192.0.2.9,pass,nolog"
+SecAction "id:900023,phase:1,setvar:IP.name=alpha,pass,nolog"
 SecRule IP:name "@rx ^alpha$" "id:900021,phase:1,deny,status:403"
 SecRule IP:name "!@rx ^beta$" "id:900022,phase:1,deny,status:418"
 "#,
