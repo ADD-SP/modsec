@@ -1,7 +1,7 @@
 //! Safe, bounded XPath-like selectors used by the supported CRS XML targets.
 //!
-//! This intentionally implements only `/*` (the document element) and
-//! `//@*` (attributes in document order); other expressions are errors.
+//! This intentionally implements `/*` (the document element), `//@*` and
+//! named attribute selectors such as `//@color`.
 
 use roxmltree::{Document, Node};
 use std::error::Error;
@@ -59,6 +59,24 @@ pub fn select(source: &str, selector: &str) -> Result<Vec<XmlValue>, XmlError> {
                     .collect::<Vec<_>>()
             })
             .collect()),
+        _ if selector.starts_with("//@") && selector.len() > 3 => {
+            let name = &selector[3..];
+            if !name.bytes().all(|byte| {
+                byte.is_ascii_alphanumeric() || matches!(byte, b'_' | b'-' | b'.' | b':')
+            }) {
+                return Err(XmlError(format!("unsupported XML selector: {selector}")));
+            }
+            Ok(document
+                .descendants()
+                .filter(Node::is_element)
+                .filter_map(|node| {
+                    node.attribute(name).map(|attribute| XmlValue {
+                        value: attribute.to_owned(),
+                        attribute: Some(name.to_owned()),
+                    })
+                })
+                .collect())
+        }
         _ => Err(XmlError(format!("unsupported XML selector: {selector}"))),
     }
 }
@@ -91,6 +109,14 @@ mod tests {
         let values = select("<root><fruit>red<b>gold</b> green</fruit></root>", "/*").unwrap();
         assert_eq!(values[0].value, "redgold green");
         assert_eq!(values.len(), 1);
+    }
+
+    #[test]
+    fn selects_named_attributes_and_returns_empty_for_absence() {
+        let xml = "<fruit color='red'/>";
+        assert_eq!(select(xml, "//@color").unwrap()[0].value, "red");
+        assert!(select(xml, "//@ripeness").unwrap().is_empty());
+        assert_eq!(select(xml, "//@*").unwrap()[0].value, "red");
     }
 
     #[test]
