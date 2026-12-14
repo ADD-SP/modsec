@@ -19,11 +19,13 @@ RULES = [
     "RESPONSE-956-DATA-LEAKAGES-RUBY.conf", "RESPONSE-959-BLOCKING-EVALUATION.conf",
     "RESPONSE-980-CORRELATION.conf",
 ]
+def write_profile(crs, output):
+    setup=crs/'crs-setup.conf.example'; rules=crs/'rules'
+    missing=[str(x) for x in [setup,*[rules/n for n in RULES]] if not x.is_file()]
+    if missing: raise FileNotFoundError('missing profile inputs: '+', '.join(missing))
+    output.write_text('\n'.join([f'Include {setup}',*[f'Include {rules/n}' for n in RULES]])+'\n')
+    print(f'profile={output} setup={setup} rules={len(RULES)}')
 def main():
     p=argparse.ArgumentParser(); p.add_argument('crs',type=Path); p.add_argument('output',type=Path); a=p.parse_args()
-    setup=a.crs/'crs-setup.conf.example'; rules=a.crs/'rules'
-    missing=[str(x) for x in [setup,*[rules/n for n in RULES]] if not x.is_file()]
-    if missing: p.error('missing pinned profile inputs: '+', '.join(missing))
-    a.output.write_text('\n'.join([f'Include {setup}',*[f'Include {rules/n}' for n in RULES]])+'\n')
-    print(f'profile={a.output} setup={setup} rules={len(RULES)}')
+    write_profile(a.crs,a.output)
 if __name__=='__main__': main()
