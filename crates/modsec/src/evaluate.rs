@@ -66,30 +66,23 @@ pub(super) fn request_headers(
                 let value = state.get_bytes(name)?;
                 let rhs =
                     state.expand_bytes_with_context(parameter.as_bytes(), None, Some(method))?;
-                let matched = match value {
-                    None => matches!(operator, MethodOperator::Regex { negated: true, .. }),
-                    Some(value) => match operator {
-                        MethodOperator::String(op) => op.evaluate(value, &rhs),
-                        MethodOperator::Numeric(op) => op.evaluate(value, &rhs),
-                        MethodOperator::Regex { regex, negated } => {
-                            crate::operators::negate(regex.is_match(value)?, *negated)
-                        }
-                    },
-                };
-                let yes = if matches!(operator, MethodOperator::Regex { .. }) {
-                    matched
-                } else {
-                    crate::operators::negate(matched, *negated)
-                };
-                (
-                    yes,
-                    yes.then(|| {
+                match value {
+                    // An absent target is not a value that can satisfy even a
+                    // negated operator. Keep it distinct from present-empty.
+                    None => (false, None),
+                    Some(value) => {
+                        let matched = match operator {
+                            MethodOperator::String(op) => op.evaluate(value, &rhs),
+                            MethodOperator::Numeric(op) => op.evaluate(value, &rhs),
+                            MethodOperator::Regex { regex, .. } => regex.is_match(value)?,
+                        };
+                        let yes = crate::operators::negate(matched, *negated);
                         (
-                            value.unwrap_or_default().to_vec(),
-                            format!("TX:{name}").into_bytes(),
+                            yes,
+                            yes.then(|| (value.to_vec(), format!("TX:{name}").into_bytes())),
                         )
-                    }),
-                )
+                    }
+                }
             }
             RuleCondition::TxRegex {
                 regex,

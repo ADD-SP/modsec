@@ -101,6 +101,9 @@ pub(super) fn compile(
                                 .trim_end_matches('\'')
                                 .to_owned()
                         };
+                        if normalized.ends_with('=') {
+                            return Err(LoadError::new(line, "empty setvar assignment value"));
+                        }
                         compiled.push(RuleAction::SetVar {
                             expression: normalized.into_bytes(),
                         });
@@ -274,8 +277,11 @@ pub(super) fn compile(
                     } else if action == "t" && value == Some("none") {
                         // No transformations are compiled; t:none is identity.
                     } else if action == "setvar" {
-                        let normalized =
-                            format!("setvar:{}", value.unwrap_or("").trim_matches(['\'', '"']));
+                        let expression = value.unwrap_or("").trim_matches(['\'', '"']);
+                        if expression.ends_with('=') {
+                            return Err(LoadError::new(line, "empty setvar assignment value"));
+                        }
+                        let normalized = format!("setvar:{expression}");
                         compiled_actions.push(RuleAction::SetVar {
                             expression: normalized.into_bytes(),
                         });
