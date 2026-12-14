@@ -780,3 +780,44 @@ fn regex_runtime_errors_are_typed_and_sticky() {
         ))
     ));
 }
+
+#[test]
+fn tx_regex_selects_keys_then_matches_their_byte_values() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecAction \"id:9901,phase:1,pass,nolog,setvar:TX.plugin_allowed_methods_1=POST\"\n",
+        "SecAction \"id:9902,phase:1,pass,nolog,setvar:TX.other=NOPE\"\n",
+        "SecRule TX:/^plugin_allowed_methods_[0-9]+$/ \"@rx ^POST$\" \"id:9903,phase:1,deny,status:418\"\n",
+    )).unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 418,
+            rule_id: 9903
+        }
+    );
+}
+
+#[test]
+fn tx_regex_negative_and_absent_values_are_distinct_and_invalid_selectors_fail() {
+    let source = concat!(
+        "SecRuleEngine On\n",
+        "SecAction \"id:9911,phase:1,pass,nolog,setvar:TX.plugin_allowed_methods_1=\"\n",
+        "SecRule TX:/^plugin_allowed_methods_[0-9]+$/ \"!@rx \\S\" \"id:9912,phase:1,deny,status:419\"\n",
+    );
+    let rules = Engine.load(source).unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 419,
+            rule_id: 9912
+        }
+    );
+    assert!(
+        Engine
+            .load("SecRuleEngine On\nSecRule TX:/[/ \"@rx x\" \"id:9920,phase:1,deny\"\n")
+            .is_err()
+    );
+}

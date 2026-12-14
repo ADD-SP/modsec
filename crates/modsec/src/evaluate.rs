@@ -91,6 +91,26 @@ pub(super) fn request_headers(
                     }),
                 )
             }
+            RuleCondition::TxRegex {
+                regex,
+                operator,
+                parameter,
+                negated,
+            } => {
+                let rhs = state.expand_bytes(parameter.as_bytes())?;
+                let mut matched = false;
+                for (name, value) in state.entries() {
+                    if regex.is_match(name.as_bytes())? {
+                        let current = match operator {
+                            MethodOperator::String(op) => op.evaluate(value, &rhs),
+                            MethodOperator::Numeric(op) => op.evaluate(value, &rhs),
+                            MethodOperator::Regex { regex, .. } => regex.is_match(value)?,
+                        };
+                        matched |= current;
+                    }
+                }
+                crate::operators::negate(matched, *negated)
+            }
             RuleCondition::TxCount {
                 name,
                 operator,
