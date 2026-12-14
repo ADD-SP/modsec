@@ -115,8 +115,27 @@ pub(super) fn compile(
                                 .trim_end_matches('\'')
                                 .to_owned()
                         };
+                        if normalized.ends_with('=') {
+                            return Err(LoadError::new(line, "empty setvar assignment value"));
+                        }
                         compiled.push(RuleAction::SetVar {
                             expression: normalized.into_bytes(),
+                        });
+                    } else if action == "initcol" {
+                        let Some(key) = argument.unwrap_or("").strip_prefix("ip=") else {
+                            return Err(LoadError::new(
+                                line,
+                                "only literal initcol:ip=... is supported",
+                            ));
+                        };
+                        if key.is_empty() || key.contains('%') {
+                            return Err(LoadError::new(
+                                line,
+                                "initcol IP key must be a nonempty literal",
+                            ));
+                        }
+                        compiled.push(RuleAction::InitIp {
+                            key: key.to_owned(),
                         });
                     } else {
                         return Err(LoadError::new(
@@ -297,8 +316,27 @@ pub(super) fn compile(
                     } else if action == "setvar" {
                         let normalized =
                             format!("setvar:{}", value.unwrap_or("").trim_matches(['\'', '"']));
+                        if normalized.ends_with('=') {
+                            return Err(LoadError::new(line, "empty setvar assignment value"));
+                        }
                         compiled_actions.push(RuleAction::SetVar {
                             expression: normalized.into_bytes(),
+                        });
+                    } else if action == "initcol" {
+                        let Some(key) = value.unwrap_or("").strip_prefix("ip=") else {
+                            return Err(LoadError::new(
+                                line,
+                                "only literal initcol:ip=... is supported",
+                            ));
+                        };
+                        if key.is_empty() || key.contains('%') {
+                            return Err(LoadError::new(
+                                line,
+                                "initcol IP key must be a nonempty literal",
+                            ));
+                        }
+                        compiled_actions.push(RuleAction::InitIp {
+                            key: key.to_owned(),
                         });
                     } else {
                         return Err(LoadError::new(
@@ -481,6 +519,9 @@ fn compile_condition(
     let tx_value = variable
         .strip_prefix("TX:")
         .or_else(|| variable.strip_prefix("tx:"));
+    let ip_value = variable
+        .strip_prefix("IP:")
+        .or_else(|| variable.strip_prefix("ip:"));
     let tx_regex = variable
         .get(..3)
         .filter(|prefix| prefix.eq_ignore_ascii_case("TX:"))
@@ -542,6 +583,16 @@ fn compile_condition(
         && variable[3..].starts_with('/')
     {
         Err(LoadError::new(line, "invalid TX regex target"))
+    } else if let Some(name) = ip_value {
+        if name.is_empty() || !name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_') {
+            return Err(LoadError::new(line, "invalid IP selector"));
+        }
+        Ok(RuleCondition::IpValue {
+            name: name.to_owned(),
+            operator,
+            parameter: parameter.to_owned(),
+            negated,
+        })
     } else if let Some(name) = tx_value {
         crate::state::TxReference::parse(&format!("TX:{name}"))
             .map_err(|_| LoadError::new(line, "invalid TX variable"))?;
