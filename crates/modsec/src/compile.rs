@@ -487,14 +487,14 @@ pub(super) fn compile(
                     } else if action == "initcol" {
                         let value = argument.unwrap_or("");
                         if let Some(key) = value.strip_prefix("ip=") {
-                            if key.is_empty() || key.contains('%') {
+                            if key.is_empty() {
                                 return Err(LoadError::new(
                                     line,
                                     "initcol IP key must be a nonempty literal",
                                 ));
                             }
                             compiled.push(RuleAction::InitIp {
-                                key: key.to_owned(),
+                                key: key.as_bytes().to_vec(),
                             });
                         } else if let Some(key) = value.strip_prefix("global=") {
                             if key.is_empty() || key.contains('%') {
@@ -866,14 +866,14 @@ pub(super) fn compile(
                                 "only literal initcol:ip=... is supported",
                             ));
                         };
-                        if key.is_empty() || key.contains('%') {
+                        if key.is_empty() {
                             return Err(LoadError::new(
                                 line,
                                 "initcol IP key must be a nonempty literal",
                             ));
                         }
                         compiled_actions.push(RuleAction::InitIp {
-                            key: key.to_owned(),
+                            key: key.as_bytes().to_vec(),
                         });
                     } else {
                         return Err(LoadError::new(
