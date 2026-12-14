@@ -37,6 +37,7 @@ mod compile;
 mod evaluate;
 pub mod lexer;
 pub mod operators;
+pub mod regex;
 pub mod source_map;
 pub mod state;
 pub mod statement;
@@ -83,6 +84,41 @@ impl fmt::Display for LoadError {
 }
 impl Error for LoadError {}
 
+/// A transaction execution failure, preserving its typed underlying cause.
+#[derive(Debug)]
+pub enum TransactionError {
+    /// A transaction-state expression or lookup failed.
+    State(state::StateError),
+    /// A compiled regular expression failed during matching.
+    Regex(regex::RegexError),
+}
+impl fmt::Display for TransactionError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::State(error) => error.fmt(f),
+            Self::Regex(error) => error.fmt(f),
+        }
+    }
+}
+impl Error for TransactionError {
+    fn source(&self) -> Option<&(dyn Error + 'static)> {
+        match self {
+            Self::State(error) => Some(error),
+            Self::Regex(error) => Some(error),
+        }
+    }
+}
+impl From<state::StateError> for TransactionError {
+    fn from(error: state::StateError) -> Self {
+        Self::State(error)
+    }
+}
+impl From<regex::RegexError> for TransactionError {
+    fn from(error: regex::RegexError) -> Self {
+        Self::Regex(error)
+    }
+}
+
 /// A decision made at request-header phase.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Outcome {
@@ -119,10 +155,11 @@ enum RuleCondition {
         negated: bool,
     },
 }
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone)]
 enum MethodOperator {
     String(StringOperator),
     Numeric(NumericOperator),
+    Regex { regex: regex::Regex, negated: bool },
 }
 
 /// Ordered executable action attached to a compiled rule.
@@ -377,9 +414,11 @@ impl<'s, 'r> Transaction<'s, 'r> {
     }
 
     /// Evaluate request-header rules once and return the observable decision.
-    pub fn process_request_headers(&mut self) -> Result<Outcome, state::StateError> {
+    pub fn process_request_headers(&mut self) -> Result<Outcome, TransactionError> {
         if self.processing_failed {
-            return Err(state::StateError::PreviousExecutionFailed);
+            return Err(TransactionError::State(
+                state::StateError::PreviousExecutionFailed,
+            ));
         }
         if self.processed {
             return Ok(Outcome::Continue);
