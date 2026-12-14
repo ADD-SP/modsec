@@ -2112,10 +2112,76 @@ SecRule MATCHED_VAR "@rx ^$" "id:900092,phase:1,deny,status:419"
     }
 
     #[test]
-    fn matched_vars_is_rejected_until_plural_semantics_are_supported() {
-        assert!(Engine
-            .load("SecRuleEngine On\nSecRule MATCHED_VARS \"@streq x\" \"id:900083,phase:1,deny\"\n")
-            .is_err());
+    fn matched_vars_reads_plural_chain_match_values_without_leaking_context() {
+        let rules = Engine
+            .load(
+                r#"SecRuleEngine On
+SecRule REQUEST_HEADERS:Fruit "@streq pear" "id:900083,phase:1,deny,status:453,chain"
+SecRule MATCHED_VARS "@streq pear"
+SecRule MATCHED_VARS "@streq pear" "id:900094,phase:1,deny,status:454"
+"#,
+            )
+            .unwrap();
+        let headers = [Header {
+            name: b"Fruit",
+            value: b"pear",
+        }];
+        let mut tx = rules.transaction(Request::new("GET").with_headers(&headers));
+        assert_eq!(
+            tx.process_request_headers().unwrap(),
+            super::Outcome::Deny {
+                status: 453,
+                rule_id: 900083
+            }
+        );
+
+        let no_context = Engine
+            .load("SecRuleEngine On\nSecRule MATCHED_VARS \"@streq pear\" \"id:900095,phase:1,deny,status:455\"\n")
+            .unwrap();
+        let mut tx = no_context.transaction(Request::new("GET"));
+        assert_eq!(
+            tx.process_request_headers().unwrap(),
+            super::Outcome::Continue
+        );
+    }
+
+    #[test]
+    fn matched_vars_accumulates_distinct_successful_chain_links_and_resets() {
+        let rules = Engine
+            .load(
+                r#"SecRuleEngine On
+SecRule REQUEST_HEADERS:X-First "@streq apple" "id:900096,phase:1,deny,status:456,chain"
+SecRule REQUEST_HEADERS:X-Second "@streq pear" "chain"
+SecRule MATCHED_VARS "@streq pear" "chain"
+SecRule MATCHED_VARS "@streq apple"
+"#,
+            )
+            .unwrap();
+        let headers = [
+            Header {
+                name: b"X-First",
+                value: b"apple",
+            },
+            Header {
+                name: b"X-Second",
+                value: b"pear",
+            },
+        ];
+        let request = Request::new("GET").with_headers(&headers);
+        let mut tx = rules.transaction(request);
+        assert_eq!(
+            tx.process_request_headers().unwrap(),
+            super::Outcome::Deny {
+                status: 456,
+                rule_id: 900096
+            }
+        );
+
+        let mut fresh = rules.transaction(Request::new("GET"));
+        assert_eq!(
+            fresh.process_request_headers().unwrap(),
+            super::Outcome::Continue
+        );
     }
 
     #[test]

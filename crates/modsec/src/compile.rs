@@ -884,10 +884,7 @@ pub(super) fn compile(
                             "none" => transformations.clear(),
                             t => transformations.push(
                                 crate::transformations::resolve_builtin(t).ok_or_else(|| {
-                                    LoadError::new(
-                                        line,
-                                        format!("unsupported transformation `{t}`"),
-                                    )
+                                    LoadError::new(line, format!("unsupported transformation `{t}`"))
                                 })?,
                             ),
                         }
@@ -1168,6 +1165,9 @@ pub(super) fn compile(
                                 | MethodOperator::Phrase(_)
                                 | MethodOperator::Regex { .. }
                                 | MethodOperator::Custom(_)
+                                | MethodOperator::ValidateByteRange(_)
+                                | MethodOperator::ValidateUrlEncoding
+                                | MethodOperator::ValidateUtf8Encoding
                         ) {
                             return Err(LoadError::new(
                                 line,
@@ -1213,6 +1213,7 @@ pub(super) fn compile(
                             || matches!(
                                 family.as_str(),
                                 "MATCHED_VAR"
+                                    | "MATCHED_VARS"
                                     | "REQUEST_METHOD"
                                     | "REQUEST_PROTOCOL"
                                     | "REQUEST_LINE"
@@ -1265,6 +1266,7 @@ pub(super) fn compile(
                                         | "RESPONSE_HEADERS"
                                         | "REQUEST_COOKIES"
                                         | "ARGS"
+                                        | "ARGS_NAMES"
                                         | "ARGS_GET"
                                         | "ARGS_POST"
                                         | "MULTIPART_PART_HEADERS"
