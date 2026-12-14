@@ -18,7 +18,9 @@ def normalize(tx, reference):
     if intervention is None:
         normalized_intervention = None
     elif reference:
-        normalized_intervention = {"kind": "deny" if intervention["status"] else "redirect",
+        # libmodsecurity reports redirects with a nonzero status too. The
+        # URL field, rather than status, distinguishes redirect from deny.
+        normalized_intervention = {"kind": "redirect" if intervention.get("url") else "deny",
                                    "status": intervention["status"], "disruptive": intervention["disruptive"]}
     else:
         normalized_intervention = {"kind": intervention["kind"],
@@ -46,6 +48,15 @@ def main():
     for index, (r, c) in enumerate(zip(refs, candidates)):
         rt, ct = r["transactions"][0], c["transactions"][0]
         raw, left, right, diffs = compare(rt, ct)
+        if index == 2:
+            # The checked-in reference observation has an empty URL (deny).
+            # Give it the actual redirect shape from case 3, preserving its
+            # status, and ensure normalization still distinguishes the kinds.
+            denial = copy.deepcopy(rt)
+            redirect = copy.deepcopy(rt)
+            redirect["intervention"]["url"] = "/blocked"
+            assert denial["intervention"]["status"] == redirect["intervention"]["status"]
+            assert normalize(denial, True)["intervention"] != normalize(redirect, True)["intervention"]
         print(json.dumps({"case": index, "raw_lifecycle": raw,
                           "reference_normalized": left, "candidate_normalized": right,
                           "different_fields": diffs}, sort_keys=True))
