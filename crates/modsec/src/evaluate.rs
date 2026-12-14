@@ -109,7 +109,7 @@ pub(super) fn request_headers(
                         matched |= current;
                     }
                 }
-                crate::operators::negate(matched, *negated)
+                (crate::operators::negate(matched, *negated), None)
             }
             RuleCondition::TxCount {
                 name,
