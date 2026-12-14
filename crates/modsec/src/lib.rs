@@ -1,7 +1,7 @@
 //! A synchronous, safe-Rust ModSecurity rule engine prototype.
 //!
 //! The first slice supports `SecRuleEngine On` and one-line `SecRule`
-//! directives using `REQUEST_METHOD`, `@streq`, `id`, `phase:1`, `deny`, and
+//! directives using `REQUEST_METHOD`, `@streq` or `@rx`, `id`, `phase:1`, `deny`, and
 //! `status`. Unsupported syntax is rejected rather than ignored.
 
 use std::{error::Error, fmt};
@@ -52,9 +52,22 @@ pub enum Outcome {
 
 #[derive(Debug, Clone)]
 struct Rule {
-    method: String,
+    matcher: Matcher,
     id: u32,
     status: u16,
+}
+#[derive(Debug, Clone)]
+enum Matcher {
+    Equal(String),
+    Regex(pcre2::bytes::Regex),
+}
+impl Matcher {
+    fn matches(&self, subject: &[u8]) -> bool {
+        match self {
+            Self::Equal(value) => subject == value.as_bytes(),
+            Self::Regex(regex) => regex.is_match(subject).unwrap_or(false),
+        }
+    }
 }
 /// Immutable, shareable compiled ruleset.
 #[derive(Debug, Clone)]
@@ -125,9 +138,15 @@ fn parse_rule(text: &str, line: usize) -> Result<Rule, LoadError> {
         .map(|n| n + 1)
         .ok_or_else(|| LoadError::new(line, "unterminated operator"))?;
     let operator = &rest[1..end];
-    let method = operator
-        .strip_prefix("@streq ")
-        .ok_or_else(|| LoadError::new(line, "unsupported operator"))?;
+    let matcher = if let Some(method) = operator.strip_prefix("@streq ") {
+        Matcher::Equal(method.to_owned())
+    } else if let Some(pattern) = operator.strip_prefix("@rx ") {
+        let regex = pcre2::bytes::Regex::new(pattern)
+            .map_err(|error| LoadError::new(line, format!("invalid regex: {error}")))?;
+        Matcher::Regex(regex)
+    } else {
+        return Err(LoadError::new(line, "unsupported operator"));
+    };
     let actions = rest[end + 1..].trim();
     let actions = actions
         .strip_prefix('"')
@@ -169,7 +188,7 @@ fn parse_rule(text: &str, line: usize) -> Result<Rule, LoadError> {
         return Err(LoadError::new(line, "rule requires phase:1 and deny"));
     }
     Ok(Rule {
-        method: method.to_owned(),
+        matcher,
         id: id.ok_or_else(|| LoadError::new(line, "missing id"))?,
         status: status.unwrap_or(403),
     })
@@ -194,7 +213,7 @@ impl Transaction<'_, '_> {
         self.ruleset
             .rules
             .iter()
-            .find(|rule| self.request.method == rule.method)
+            .find(|rule| rule.matcher.matches(self.request.method.as_bytes()))
             .map_or(Outcome::Continue, |rule| Outcome::Deny {
                 status: rule.status,
                 rule_id: rule.id,
