@@ -102,3 +102,17 @@ valid match; malformed regex is a distinct failure; empty log bytes are
 available evidence and can mismatch. Audit predicates remain
 `unavailable_evidence` because audit bytes are not exposed. Synthetic tests cover
 positive, mismatch, malformed, non-UTF-8 and missing-evidence cases.
+# Rust public-API replay (incremental)
+
+`rust-replay` is a separate, line-oriented adapter that calls the production
+`modsec` public API. Its hex-framed stdin accepts one independent case per line;
+each output line is the corresponding load/phase-1 result, preserving input
+order and preventing transaction state from leaking between cases. Build with
+`cargo build --locked --manifest-path verification/reference-regression/rust-replay/Cargo.toml`
+and run its existing controls with `cargo test --locked --manifest-path
+verification/reference-regression/rust-replay/Cargo.toml`.
+
+This increment is a transport/API smoke harness, not a complete CRS replay.
+It does not claim support for fixture-supplied rules/configuration or fixture
+assertions. The original regression inventory remains separately handled by
+`run_batch.py`; do not treat unsupported/unavailable input as a pass.

@@ -15,3 +15,15 @@ python3 verification/reference-regression/run_batch.py /opt/modsecurity-3.0.17/t
 采用 PCRE2 重跑原始 780 条本地夹具，结果为 661 条已观测、119 条失败、0 条未处理。失败包括 43 条调试日志谓词不匹配、59 条错误/服务器日志谓词不匹配、9 条解析错误谓词不匹配及 8 条 HTTP 断言不匹配。15 条已观测记录仍有不可观测的非 HTTP 证据；26 条解析错误谓词匹配。原始 JSONL artifact `07a99dc7-1ffd-47c7-a9dd-4a67492e07c1`，SHA-256 `c5606a31da11e4659ce07c5289f5f63d14e16de07e030ecd7948a9471a95cf32`。这些统计并非通过率或兼容性证明。审计日志仍不可观测。
 
 历史 664/116 结果已被此回放取代，不应作为当前证据。此适配器只在隔离的官方/合成本地夹具上执行，不访问在线目标；须分别报告原生规则拒绝、实际谓词不匹配、格式错误和缺失证据。
+# Rust 公共 API 回放（增量）
+
+`rust-replay` 是独立的逐行适配器，通过生产 `modsec` 公共 API 执行。
+其十六进制帧 stdin 每行表示一个独立用例；每行输出对应的加载/phase-1
+结果，保持输入顺序，并避免事务状态泄漏。使用
+`cargo build --locked --manifest-path verification/reference-regression/rust-replay/Cargo.toml`
+构建，并使用 `cargo test --locked --manifest-path
+verification/reference-regression/rust-replay/Cargo.toml` 运行现有控制用例。
+
+本增量仅为传输和 API 冒烟工具，不是完整 CRS 回放。它尚未声称支持夹具
+中的规则/配置或断言。原回归清单仍由 `run_batch.py` 单独处理；不得把不支持
+或不可用的输入视为通过。

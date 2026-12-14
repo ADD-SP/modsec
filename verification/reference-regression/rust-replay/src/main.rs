@@ -62,6 +62,9 @@ fn process(line: &str) -> String {
         Err(e) => format!("error\t{e}"),
     }
 }
+
+/// Replay a line-oriented batch without sharing transaction state. Each input line
+/// is one independent case; output order and cardinality equal input order.
 fn main() {
     for line in io::stdin().lock().lines() {
         match line {
