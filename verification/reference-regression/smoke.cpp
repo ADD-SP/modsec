@@ -7,6 +7,22 @@
 #include <vector>
 #include <cstdlib>
 #include <sstream>
+#include <modsecurity/rule_message.h>
+
+static void log_message(void *, const void *message) {
+    if (!message) return;
+    const auto *rule = static_cast<const modsecurity::RuleMessage *>(message);
+    const std::string text = modsecurity::RuleMessage::log(*rule);
+    static const char hex[] = "0123456789abcdef";
+    std::string encoded;
+    encoded.reserve(text.size() * 2);
+    for (unsigned char byte : text) {
+        encoded.push_back(hex[byte >> 4]);
+        encoded.push_back(hex[byte & 15]);
+    }
+    std::cout << "log\t" << rule->m_rule.m_ruleId << '\t' << rule->getPhase()
+              << '\t' << (rule->m_isDisruptive ? 1 : 0) << '\t' << encoded << '\n';
+}
 
 static std::string hex_decode(const std::string& s) {
     if (s.size() % 2) throw std::runtime_error("odd hex field");
@@ -36,6 +52,7 @@ int main() try {
     const char *path="/tmp/modsec-reference-rules.conf";
     { std::ofstream f(path,std::ios::binary); f.write(rules_text.data(),rules_text.size()); if(!f) throw std::runtime_error("rules write failed"); }
     modsecurity::ModSecurity engine; engine.setConnectorInformation("modsec-reference-regression/0.2");
+    engine.setServerLogCb(log_message, modsecurity::RuleMessageLogProperty);
     modsecurity::RulesSet rules; if(rules.loadFromUri(path)<0) throw std::runtime_error("reference rejected fixture rules");
     modsecurity::Transaction tx(&engine,&rules,nullptr);
     if(tx.processConnection("127.0.0.1",12345,"127.0.0.1",80)<0 || tx.processURI(uri.c_str(),protocol.c_str(),method.c_str())<0) throw std::runtime_error("request setup failed");
