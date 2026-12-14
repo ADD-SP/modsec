@@ -2,6 +2,7 @@
 
 use crate::{
     MethodOperator, Outcome, Rule, RuleAction, RuleCondition,
+    collections::{Collection, CollectionStore},
     state::{StateError, TransactionState},
 };
 
@@ -12,6 +13,7 @@ pub(super) fn request_headers(
     method: &[u8],
     state: &mut TransactionState,
     ip_collection_key: &mut Option<String>,
+    collections: &CollectionStore,
 ) -> Result<(Outcome, Vec<crate::RuleMessage>), StateError> {
     if !enabled {
         return Ok((Outcome::Continue, Vec::new()));
@@ -87,7 +89,53 @@ pub(super) fn request_headers(
                 RuleAction::Pass => {}
                 RuleAction::Skip { count } => skip_remaining = *count,
                 RuleAction::SkipAfter { marker } => skip_to_marker = Some(marker),
-                RuleAction::SetVar { expression } => state.apply_setvar_bytes(expression)?,
+                RuleAction::SetVar { expression } => {
+                    if let Some(key) = ip_collection_key.as_deref() {
+                        if let Some(rest) = expression
+                            .get(..7)
+                            .filter(|p| p.eq_ignore_ascii_case(b"setvar:"))
+                            .map(|_| &expression[7..])
+                        {
+                            if rest
+                                .get(..3)
+                                .is_some_and(|p| p.eq_ignore_ascii_case(b"IP."))
+                            {
+                                let tail = &rest[3..];
+                                let separator =
+                                    tail.iter().position(|b| *b == b'=').ok_or_else(|| {
+                                        StateError::InvalidSetVar(
+                                            String::from_utf8_lossy(expression).into_owned(),
+                                        )
+                                    })?;
+                                let (name, value) = (&tail[..separator], &tail[separator + 1..]);
+                                let name = std::str::from_utf8(name).map_err(|_| {
+                                    StateError::InvalidSetVar(
+                                        String::from_utf8_lossy(expression).into_owned(),
+                                    )
+                                })?;
+                                if name.is_empty()
+                                    || !name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_')
+                                {
+                                    return Err(StateError::InvalidSetVar(
+                                        String::from_utf8_lossy(expression).into_owned(),
+                                    ));
+                                }
+                                let expanded = state.expand_bytes(value)?;
+                                collections.store_or_update(
+                                    Collection::Ip,
+                                    format!("{key}:{}", name.to_ascii_lowercase()),
+                                    expanded,
+                                )?;
+                            } else {
+                                state.apply_setvar_bytes(expression)?;
+                            }
+                        } else {
+                            state.apply_setvar_bytes(expression)?;
+                        }
+                    } else {
+                        state.apply_setvar_bytes(expression)?;
+                    }
+                }
                 RuleAction::InitIp { key } => *ip_collection_key = Some(key.clone()),
                 RuleAction::Deny { status } => {
                     return Ok((
@@ -107,6 +155,9 @@ pub(super) fn request_headers(
 #[cfg(test)]
 mod tests {
     use super::*;
+    fn empty_store() -> CollectionStore {
+        CollectionStore::default()
+    }
 
     #[test]
     fn source_order_and_decline_are_preserved() {
@@ -157,7 +208,8 @@ mod tests {
                 &rules,
                 b"POST",
                 &mut TransactionState::default(),
-                &mut None
+                &mut None,
+                &empty_store()
             )
             .unwrap()
             .0,
@@ -172,7 +224,8 @@ mod tests {
                 &rules,
                 b"GET",
                 &mut TransactionState::default(),
-                &mut None
+                &mut None,
+                &empty_store()
             )
             .unwrap()
             .0,
@@ -184,7 +237,8 @@ mod tests {
                 &rules,
                 b"POST",
                 &mut TransactionState::default(),
-                &mut None
+                &mut None,
+                &empty_store()
             )
             .unwrap()
             .0,
@@ -232,7 +286,7 @@ mod tests {
         ];
         let mut state = TransactionState::default();
         assert_eq!(
-            request_headers(true, &rules, b"POST", &mut state, &mut None),
+            request_headers(true, &rules, b"POST", &mut state, &mut None, &empty_store()),
             Ok((
                 Outcome::Deny {
                     status: 403,
@@ -261,7 +315,7 @@ mod tests {
             }],
         )];
         assert!(matches!(
-            request_headers(true, &bad, b"POST", &mut state, &mut None),
+            request_headers(true, &bad, b"POST", &mut state, &mut None, &empty_store()),
             Err(StateError::MissingVariable(_))
         ));
         assert_eq!(state.get("x").unwrap(), None);

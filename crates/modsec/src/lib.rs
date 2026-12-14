@@ -400,6 +400,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             self.request.method(),
             &mut self.state,
             &mut self.ip_collection_key,
+            &self.collections,
         );
         let (outcome, messages) = match evaluated {
             Ok(result) => result,
@@ -431,6 +432,27 @@ mod persistent_collection_integration_tests {
     }
 
     #[test]
+    fn ip_setvar_mutates_shared_store_and_isolates_keys() {
+        let rules = Engine.load("SecRuleEngine On\nSecAction \"id:900002,phase:1,initcol:ip=192.0.2.7,setvar:IP.count=1,pass,nolog\"\n").unwrap();
+        let mut first = rules.transaction(Request::new("GET"));
+        first.process_request_headers().unwrap();
+        assert_eq!(
+            rules
+                .collections()
+                .get(Collection::Ip, "192.0.2.7:count")
+                .unwrap(),
+            Some(b"1".to_vec())
+        );
+        assert_eq!(
+            rules
+                .collections()
+                .get(Collection::Ip, "192.0.2.8:count")
+                .unwrap(),
+            None
+        );
+    }
+
+    #[test]
     fn transactions_share_ruleset_store_but_not_other_rulesets_or_tx_state() {
         let engine = Engine;
         let rules = engine.load("SecRuleEngine On\n").unwrap();
@@ -459,4 +481,3 @@ mod persistent_collection_integration_tests {
         assert_eq!(separate.get(Collection::Ip, "192.0.2.10").unwrap(), None);
     }
 }
-
