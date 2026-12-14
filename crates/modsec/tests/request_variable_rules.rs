@@ -1,0 +1,191 @@
+use modsec::{Engine, Header, Outcome, Request};
+
+fn run(rule: &str, req: Request<'_>) -> Outcome {
+    let source = format!("SecRuleEngine On\n{rule}\n");
+    let rules = Engine.load(&source).unwrap();
+    rules.transaction(req).process_request_headers().unwrap()
+}
+
+#[test]
+fn borrowed_header_collection_and_keyed_selector_match_duplicates_and_bytes() {
+    let headers = [
+        Header {
+            name: b"X-Test",
+            value: b"no",
+        },
+        Header {
+            name: b"x-test",
+            value: &[0xff, 0x00],
+        },
+    ];
+    let req = Request::new("GET").with_headers(&headers);
+    assert_eq!(
+        run(
+            r#"SecRule REQUEST_HEADERS "@streq \xff\x00" "id:9,phase:1,deny""#,
+            req
+        ),
+        Outcome::Continue
+    );
+    let req = Request::new("GET").with_headers(&headers);
+    assert_eq!(
+        run(
+            r#"SecRule REQUEST_HEADERS:X-Test "@streq no" "id:9,phase:1,deny""#,
+            req
+        ),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 9
+        }
+    );
+}
+
+#[test]
+fn missing_key_declines_and_method_remains_supported() {
+    let headers = [Header {
+        name: b"X",
+        value: b"present",
+    }];
+    assert_eq!(
+        run(
+            r#"SecRule REQUEST_HEADERS:Missing "@streq present" "id:1,phase:1,deny""#,
+            Request::new("POST").with_headers(&headers)
+        ),
+        Outcome::Continue
+    );
+    assert_eq!(
+        run(
+            r#"SecRule REQUEST_METHOD "@streq POST" "id:2,phase:1,deny""#,
+            Request::new("POST")
+        ),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 2
+        }
+    );
+}
+
+#[test]
+fn target_lists_match_either_target_and_reject_unsupported_members() {
+    let rule = r#"SecRule REQUEST_METHOD|REQUEST_HEADERS:X "@streq GET" "id:77,phase:1,deny""#;
+    assert_eq!(
+        run(rule, Request::new("GET")),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 77
+        }
+    );
+    let headers = [Header {
+        name: b"X",
+        value: b"GET",
+    }];
+    assert_eq!(
+        run(rule, Request::new("POST").with_headers(&headers)),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 77
+        }
+    );
+    assert_eq!(run(rule, Request::new("POST")), Outcome::Continue);
+    assert!(Engine.load("SecRuleEngine On\nSecRule REQUEST_METHOD|UNKNOWN_SELECTOR \"@streq GET\" \"id:78,phase:1,deny\"\n").is_err());
+}
+
+#[test]
+fn uri_query_and_cookie_selectors_execute_via_engine() {
+    let headers = [Header {
+        name: b"Cookie",
+        value: b"sid=abc; empty=",
+    }];
+    let uri = Request::with_uri(b"GET", b"/path?q=yes");
+    assert_eq!(
+        run(
+            r#"SecRule REQUEST_URI "@streq /path?q=yes" "id:3,phase:1,deny""#,
+            uri
+        ),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 3
+        }
+    );
+    let query = Request::with_uri(b"GET", b"/path?q=yes");
+    assert_eq!(
+        run(
+            r#"SecRule QUERY_STRING "@streq q=yes" "id:4,phase:1,deny""#,
+            query
+        ),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 4
+        }
+    );
+    let cookie = Request::new("GET").with_headers(&headers);
+    assert_eq!(
+        run(
+            r#"SecRule REQUEST_COOKIES:sid "@streq abc" "id:5,phase:1,deny""#,
+            cookie
+        ),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 5
+        }
+    );
+    assert!(
+        Engine
+            .load("SecRuleEngine On\nSecRule ARGS: \"@streq x\" \"id:6,phase:1,deny\"\n")
+            .is_err()
+    );
+}
+
+#[test]
+fn unsupported_variable_and_operator_are_errors() {
+    assert!(
+        Engine
+            .load("SecRuleEngine On\nSecRule UNKNOWN_SELECTOR \"@streq /\" \"id:1,phase:1,deny\"\n")
+            .is_err()
+    );
+    assert!(
+        Engine
+            .load(
+                "SecRuleEngine On\nSecRule REQUEST_HEADERS \"@contains x\" \"id:1,phase:1,deny\"\n"
+            )
+            .is_err()
+    );
+}
+
+#[test]
+fn phrase_operator_matches_selected_headers_and_applies_negation() {
+    let matching = [
+        Header {
+            name: b"X-Test",
+            value: b"ordinary",
+        },
+        Header {
+            name: b"X-Test",
+            value: b"the malicious phrase",
+        },
+    ];
+    let rule = r#"SecRule REQUEST_HEADERS:X-Test "@pm malicious phrase" "id:79,phase:1,deny""#;
+    assert_eq!(
+        run(rule, Request::new("GET").with_headers(&matching)),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 79
+        }
+    );
+
+    let clean = [Header {
+        name: b"X-Test",
+        value: b"ordinary",
+    }];
+    let negated = r#"SecRule REQUEST_HEADERS:X-Test "!@pm malicious phrase" "id:80,phase:1,deny""#;
+    assert_eq!(
+        run(negated, Request::new("GET").with_headers(&clean)),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 80
+        }
+    );
+    assert_eq!(
+        run(negated, Request::new("GET").with_headers(&matching)),
+        Outcome::Continue
+    );
+}
