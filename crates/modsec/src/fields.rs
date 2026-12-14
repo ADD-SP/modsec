@@ -372,6 +372,15 @@ pub fn parse_query(
     uri: &[u8],
     limits: FormLimits,
 ) -> Result<Option<Vec<OwnedArgument<'_>>>, FormError> {
+    parse_query_with_separator(uri, limits, b'&')
+}
+
+/// Parse a URI query using the configured argument separator byte.
+pub fn parse_query_with_separator(
+    uri: &[u8],
+    limits: FormLimits,
+    separator: u8,
+) -> Result<Option<Vec<OwnedArgument<'_>>>, FormError> {
     let Some(question) = uri.iter().position(|byte| *byte == b'?') else {
         return Ok(None);
     };
@@ -382,7 +391,35 @@ pub fn parse_query(
         .iter()
         .position(|byte| *byte == b'#')
         .unwrap_or(query.len())];
-    parse_form(query, limits).map(Some)
+    parse_form_with_separator(query, limits, separator).map(Some)
+}
+
+fn parse_form_with_separator(
+    body: &[u8],
+    limits: FormLimits,
+    separator: u8,
+) -> Result<Vec<OwnedArgument<'_>>, FormError> {
+    if body.len() > limits.max_bytes {
+        return Err(FormError::BodyTooLarge);
+    }
+    let mut fields = Vec::new();
+    if body.is_empty() {
+        return Ok(fields);
+    }
+    for field in body.split(|b| *b == separator) {
+        if fields.len() == limits.max_fields {
+            return Err(FormError::TooManyFields);
+        }
+        let (name, value) = match field.iter().position(|b| *b == b'=') {
+            Some(i) => (&field[..i], &field[i + 1..]),
+            None => (field, &field[0..0]),
+        };
+        fields.push(OwnedArgument {
+            name: decode_component(name),
+            value: decode_component(value),
+        });
+    }
+    Ok(fields)
 }
 
 /// An argument component that borrows unchanged bytes and owns decoded bytes when needed.
