@@ -145,13 +145,22 @@ fn action_compiler_uses_generated_quoted_action_grammar_and_rejects_unknown_tran
     assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
     assert_eq!(tx.tx_get("note").unwrap(), Some(b"one,two".as_slice()));
 
-    for input in [
-        "SecAction \"id:901011,phase:1,t:urlDecodeUni,pass\"\n",
-        "SecRule REQUEST_METHOD \"@streq GET\" \"id:901012,phase:1,t:urlDecodeUni,pass\"\n",
-    ] {
-        let source = format!("SecRuleEngine On\n{input}");
-        assert!(Engine.load(&source).is_err(), "silently accepted {input}");
-    }
+    let uni_rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@streq A\" \"id:901011,phase:1,deny,t:urlDecodeUni\"\n",
+        ))
+        .unwrap();
+    let mut transformed = uni_rules.transaction(Request::new("%uff21"));
+    assert_eq!(
+        transformed.process_request_headers().unwrap(),
+        Outcome::Deny { status: 403, rule_id: 901011 }
+    );
+    let unknown = Engine.load(
+        "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq GET\" \"id:901012,phase:1,t:unknownTransform,pass\"\n",
+    );
+    assert!(unknown.is_err(), "unsupported transformation was accepted");
+
 }
 
 #[test]

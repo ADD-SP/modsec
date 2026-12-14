@@ -204,6 +204,7 @@ pub(super) fn compile(
                                 "removeWhitespace" => crate::Transformation::RemoveWhitespace,
                                 "removeNulls" => crate::Transformation::RemoveNulls,
                                 "urlDecode" => crate::Transformation::UrlDecode,
+                                "urlDecodeUni" => crate::Transformation::UrlDecodeUni,
                                 "hexEncode" => crate::Transformation::HexEncode,
                                 "sha1" => crate::Transformation::Sha1,
                                 "htmlEntityDecode" => crate::Transformation::HtmlEntityDecode,
