@@ -169,7 +169,7 @@ pub(super) fn request_headers(
                                         op.evaluate(candidate, operator_parameter)
                                     }
                                     MethodOperator::Numeric(op) => {
-                                        op.evaluate(candidate, parameter.as_bytes())
+                                        op.evaluate(candidate, operator_parameter)
                                     }
                                     MethodOperator::Phrase(matcher) => matcher.is_match(candidate),
                                     MethodOperator::ValidateByteRange(range) => {
