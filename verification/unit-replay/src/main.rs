@@ -46,6 +46,15 @@ fn process_line(line: &str) -> String {
             (None, _) => "unsupported_transformation".to_owned(),
         };
     }
+    if fields.len() == 2 && fields[0] == "transform-chain" {
+        let Ok(input) = decode(fields[1]) else {
+            return "invalid_hex".to_owned();
+        };
+        return apply_transformations(&input, &[])
+            .iter()
+            .map(|b| format!("{b:02x}"))
+            .collect();
+    }
     let result = (|| -> Result<bool, &'static str> {
         if fields.len() != 3 {
             return Err("adapter_field_count");
