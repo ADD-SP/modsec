@@ -229,7 +229,8 @@ pub(super) fn compile(
                     let selector = target.selector;
                     let scalar_supported = matches!(
                         family.as_str(),
-                        "REQUEST_METHOD"
+                        "MATCHED_VAR"
+                            | "REQUEST_METHOD"
                             | "RESPONSE_STATUS"
                             | "RESPONSE_BODY"
                             | "RESPONSE_HEADERS"
@@ -1119,12 +1120,6 @@ pub(super) fn compile(
                         negated,
                     }
                 } else if let Some(pattern) = tx_regex {
-                    if matches!(operator, MethodOperator::Numeric(_)) {
-                        return Err(LoadError::new(
-                            line,
-                            "TX regex target requires value operator",
-                        ));
-                    }
                     RuleCondition::TxRegex {
                         regex: crate::regex::Regex::new_with_match_limit(pattern, pcre_match_limit)
                             .map_err(|error| error.to_string()),
@@ -1213,7 +1208,8 @@ pub(super) fn compile(
                             })
                             || matches!(
                                 family.as_str(),
-                                "REQUEST_METHOD"
+                                "MATCHED_VAR"
+                                    | "REQUEST_METHOD"
                                     | "REQUEST_PROTOCOL"
                                     | "REQUEST_LINE"
                                     | "REQBODY_PROCESSOR"

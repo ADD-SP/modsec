@@ -760,6 +760,18 @@ impl Engine {
                         };
                         continue;
                     }
+                    name if name.eq_ignore_ascii_case("SecTmpDir")
+                        || name.eq_ignore_ascii_case("SecDataDir") =>
+                    {
+                        // v3.0.17 accepts these inert configuration values at
+                        // load time; this engine deliberately performs no filesystem work.
+                        continue;
+                    }
+                    name if name.eq_ignore_ascii_case("SecStatusEngine") => {
+                        // The v3.0.17 setting controls optional status telemetry.
+                        // This engine does not emit that telemetry.
+                        continue;
+                    }
                     name if name.eq_ignore_ascii_case("SecAuditLogRelevantStatus") => {
                         // This directive takes a quoted regular expression in
                         // configuration syntax. Compile its operand, not the
@@ -1584,7 +1596,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
 #[cfg(test)]
 mod persistent_collection_integration_tests {
     use super::{
-        Engine, Request,
+        Engine, Header, Request,
         collections::{Collection, CollectionStore},
     };
 
@@ -1863,6 +1875,130 @@ SecRule REQUEST_METHOD "@streq POST" "id:900042,phase:1,pass,setvar:IP.match=%{M
             store.get(Collection::Ip, "192.0.2.41:literal").unwrap(),
             Some(b"literal-value".to_vec())
         );
+    }
+
+    #[test]
+    fn matched_var_is_scoped_to_chain_and_does_not_leak_between_rules_or_transactions() {
+        let rules = Engine
+            .load(
+                r#"SecRuleEngine On
+SecRule REQUEST_METHOD "@streq POST" "id:900081,phase:1,pass,nolog"
+SecRule MATCHED_VAR "@streq POST" "id:900082,phase:1,deny,status:403"
+"#,
+            )
+            .unwrap();
+        let mut post = rules.transaction(Request::new("POST"));
+        assert_eq!(
+            post.process_request_headers().unwrap(),
+            super::Outcome::Continue
+        );
+        let mut get = rules.transaction(Request::new("GET"));
+        assert_eq!(
+            get.process_request_headers().unwrap(),
+            super::Outcome::Continue
+        );
+    }
+
+    #[test]
+    fn matched_var_in_chain_child_uses_parent_match_context() {
+        let rules = Engine
+            .load(
+                r#"SecRuleEngine On
+SecRule REQUEST_HEADERS:Fruit "@streq pear" "id:900093,phase:1,deny,status:452,chain"
+SecRule MATCHED_VAR "@streq pear"
+"#,
+            )
+            .unwrap();
+        let headers = [Header {
+            name: b"Fruit",
+            value: b"pear",
+        }];
+        let mut tx = rules.transaction(Request::new("GET").with_headers(&headers));
+        assert_eq!(
+            tx.process_request_headers().unwrap(),
+            super::Outcome::Deny {
+                status: 452,
+                rule_id: 900093
+            }
+        );
+    }
+
+    #[test]
+    fn matched_var_absence_and_nonmatching_rules_do_not_invent_context() {
+        let rules = Engine
+            .load(
+                r#"SecRuleEngine On
+SecRule MATCHED_VAR "@streq POST" "id:900084,phase:1,pass,nolog"
+SecRule REQUEST_METHOD "@streq POST" "id:900085,phase:1,pass,nolog"
+SecRule MATCHED_VAR "@streq POST" "id:900087,phase:1,deny,status:403"
+"#,
+            )
+            .unwrap();
+        let mut post = rules.transaction(Request::new("POST"));
+        assert_eq!(
+            post.process_request_headers().unwrap(),
+            super::Outcome::Continue
+        );
+        let mut get = rules.transaction(Request::new("GET"));
+        assert_eq!(
+            get.process_request_headers().unwrap(),
+            super::Outcome::Continue
+        );
+    }
+
+    #[test]
+    fn matched_var_target_is_absent_in_independent_later_phase_rules() {
+        let rules = Engine
+            .load(
+                r#"SecRuleEngine On
+SecRule REQUEST_HEADERS:Fruit "@streq apple" "id:900088,phase:1,pass,nolog"
+SecRule REQUEST_HEADERS:Fruit "@streq orange" "id:900089,phase:1,pass,nolog"
+SecRule MATCHED_VAR "@streq apple" "id:900090,phase:2,deny,status:403"
+"#,
+            )
+            .unwrap();
+        let headers = [
+            Header {
+                name: b"Fruit",
+                value: b"apple",
+            },
+            Header {
+                name: b"Fruit",
+                value: b"",
+            },
+        ];
+        let request = Request::new("GET").with_headers(&headers);
+        let mut tx = rules.transaction(request);
+        assert_eq!(
+            tx.process_request_headers().unwrap(),
+            super::Outcome::Continue
+        );
+        assert_eq!(tx.process_request_body().unwrap(), super::Outcome::Continue);
+
+        let empty_rules = Engine
+            .load(
+                r#"SecRuleEngine On
+SecRule REQUEST_HEADERS:Fruit "@rx ^$" "id:900091,phase:1,pass,nolog"
+SecRule MATCHED_VAR "@rx ^$" "id:900092,phase:1,deny,status:419"
+"#,
+            )
+            .unwrap();
+        let empty_headers = [Header {
+            name: b"Fruit",
+            value: b"",
+        }];
+        let mut empty = empty_rules.transaction(Request::new("GET").with_headers(&empty_headers));
+        assert_eq!(
+            empty.process_request_headers().unwrap(),
+            super::Outcome::Continue
+        );
+    }
+
+    #[test]
+    fn matched_vars_is_rejected_until_plural_semantics_are_supported() {
+        assert!(Engine
+            .load("SecRuleEngine On\nSecRule MATCHED_VARS \"@streq x\" \"id:900083,phase:1,deny\"\n")
+            .is_err());
     }
 
     #[test]
