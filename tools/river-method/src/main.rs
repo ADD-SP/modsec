@@ -129,25 +129,62 @@ pub fn run_adapter(program: &str, batch: &[u8]) -> Result<String, String> {
 /// Return the stable mismatch class for a single record, or `None` when equal.
 /// Adapter failures are errors, never interpreted as behavioral discrepancies.
 pub fn mismatch_class(left: &str, right: &str) -> Option<String> {
-    if left == right {
-        return None;
-    }
-    let a = left.trim_end_matches('\n').split(';').collect::<Vec<_>>();
-    let b = right.trim_end_matches('\n').split(';').collect::<Vec<_>>();
-    let count = a.len().max(b.len());
-    for i in 0..count {
-        let x = a.get(i).copied().unwrap_or("<missing>");
-        let y = b.get(i).copied().unwrap_or("<missing>");
-        if x != y {
-            let key = x.split('=').next().unwrap_or("record");
-            return Some(format!(
-                "{key}:{}!= {}",
-                x.split('=').nth(1).unwrap_or("<missing>"),
-                y.split('=').nth(1).unwrap_or("<missing>")
-            ));
+    semantic_mismatches(left, right).into_iter().next()
+}
+
+/// Compare only fields both public hosts expose with the same meaning. Raw
+/// adapter lines remain untouched in evidence; omitted and unavailable values
+/// are never interpreted as equal.
+pub fn semantic_mismatches(left: &str, right: &str) -> Vec<String> {
+    let parse = |s: &str| {
+        s.trim_end_matches('\n')
+            .split(';')
+            .filter_map(|f| {
+                let (k, v) = f.split_once('=')?;
+                Some((k.to_owned(), v.to_owned()))
+            })
+            .collect::<Vec<_>>()
+    };
+    let a = parse(left);
+    let b = parse(right);
+    let mut mismatches = Vec::new();
+    for key in ["accepted"] {
+        if let (Some(x), Some(y)) = (
+            a.iter().find(|(k, _)| k == key).map(|(_, v)| v.as_str()),
+            b.iter().find(|(k, _)| k == key).map(|(_, v)| v.as_str()),
+        ) {
+            if x != y {
+                mismatches.push(format!("{key}:{x}!= {y}"));
+            }
         }
     }
-    Some("observation".into())
+    // Compare common per-transaction intervention and status, never IDs: the
+    // reference API exposes no rule ID through intervention().
+    let count = a
+        .iter()
+        .filter(|(k, _)| k == "tx")
+        .count()
+        .max(b.iter().filter(|(k, _)| k == "tx").count());
+    for i in 0..count {
+        for key in ["intervention", "status"] {
+            let k = format!("{key}@{i}");
+            let av = a
+                .windows(2)
+                .find(|w| w[0] == ("tx".into(), i.to_string()))
+                .and_then(|w| (w[1].0 == key).then_some(w[1].1.as_str()));
+            let bv = b
+                .windows(2)
+                .find(|w| w[0] == ("tx".into(), i.to_string()))
+                .and_then(|w| (w[1].0 == key).then_some(w[1].1.as_str()));
+            match (av, bv) {
+                (Some(x), Some(y)) if x != "unavailable" && y != "unavailable" && x != y => {
+                    mismatches.push(format!("{k}:{x}!= {y}"))
+                }
+                _ => (),
+            }
+        }
+    }
+    mismatches
 }
 
 fn discrepancy(reference: &str, candidate: &str, case: &Case, class: &str) -> Result<bool, String> {
@@ -321,12 +358,16 @@ mod tests {
     #[test]
     fn class_tracks_first_different_observable_field() {
         assert_eq!(
-            mismatch_class("load=1;error=;tx=0,0,0,0,0", "load=1;error=;tx=0,0,0,1,0").as_deref(),
-            Some("tx:0,0,0,0,0!= 0,0,0,1,0")
+            mismatch_class(
+                "accepted=1;tx=0;intervention=0;status=unavailable",
+                "accepted=1;tx=0;intervention=1;status=403"
+            )
+            .as_deref(),
+            Some("intervention@0:0!= 1")
         );
         assert_eq!(
-            mismatch_class("load=0;error=61", "load=1;error=").as_deref(),
-            Some("load:0!= 1")
+            mismatch_class("accepted=0;reason=61", "accepted=1;reason=").as_deref(),
+            Some("accepted:0!= 1")
         );
         assert_eq!(mismatch_class("x", "x"), None);
     }
@@ -344,8 +385,14 @@ mod tests {
         }
         let p = scripts.script("exit", "cat >/dev/null; echo broken >&2; exit 7");
         assert!(run_adapter(&p, batch).unwrap_err().contains("exit"));
-        let p = scripts.script("ok", "cat >/dev/null; printf 'load=1;error=;tx=0\\n'");
-        assert_eq!(run_adapter(&p, batch).unwrap(), "load=1;error=;tx=0\n");
+        let p = scripts.script(
+            "ok",
+            "cat >/dev/null; printf 'accepted=1;tx=0;intervention=0;status=unavailable\\n'",
+        );
+        assert_eq!(
+            run_adapter(&p, batch).unwrap(),
+            "accepted=1;tx=0;intervention=0;status=unavailable\n"
+        );
     }
 
     #[test]
@@ -353,14 +400,17 @@ mod tests {
         let scripts = Scripts::new();
         let mismatch = scripts.script(
             "different",
-            "cat >/dev/null; printf 'load=1;error=;tx=1\\n'",
+            "cat >/dev/null; printf 'accepted=1;tx=0;intervention=1;status=403\\n'",
         );
-        let same = scripts.script("same", "cat >/dev/null; printf 'load=1;error=;tx=0\\n'");
+        let same = scripts.script(
+            "same",
+            "cat >/dev/null; printf 'accepted=1;tx=0;intervention=0;status=unavailable\\n'",
+        );
         let c = Case {
             rule: b"abcdef".to_vec(),
             methods: vec![b"GET".to_vec(), b"POST".to_vec()],
         };
-        let reduced = reduce_case(&same, &mismatch, c, "tx:0!= 1").unwrap();
+        let reduced = reduce_case(&same, &mismatch, c, "intervention@0:0!= 1").unwrap();
         assert!(!reduced.rule.is_empty());
         assert!(
             mismatch_class(
@@ -379,7 +429,7 @@ mod tests {
                     rule: b"abcd".to_vec(),
                     methods: vec![]
                 },
-                "load:1!= 0"
+                "accepted:1!= 0"
             )
             .is_err()
         );
