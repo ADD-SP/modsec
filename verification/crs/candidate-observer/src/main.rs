@@ -5,6 +5,7 @@ use modsec::{
     input::{Header, RequestInput, ResponseInput, TransactionInput},
 };
 use serde_json::{Value, json};
+use modsec::error::EngineError;
 use std::{
     env, fs,
     io::{self, BufRead},
@@ -78,9 +79,12 @@ fn validate_transaction(t: &Value, index: usize) -> Result<(), String> {
     }
     Ok(())
 }
+enum Failure { Load(EngineError), Other(String) }
+impl From<String> for Failure { fn from(value: String) -> Self { Self::Other(value) } }
+impl From<&str> for Failure { fn from(value: &str) -> Self { Self::Other(value.to_owned()) } }
 fn run(v: Value, trusted: &str) -> Value {
     let id = v.get("id").cloned().unwrap_or(Value::Null);
-    let result = (|| -> Result<Value, String> {
+    let result = (|| -> Result<Value, Failure> {
         if v["v"].as_u64() != Some(1)
             || v["rules"].as_str() != Some(trusted)
             || v["probes"].as_array().is_none_or(|a| !a.is_empty())
@@ -94,8 +98,7 @@ fn run(v: Value, trusted: &str) -> Value {
         for (index, transaction) in ts.iter().enumerate() {
             validate_transaction(transaction, index)?;
         }
-        let engine = Engine::compile_source(0, trusted.as_bytes())
-            .map_err(|e| format!("trusted rules rejected: {e}"))?;
+        let engine = Engine::compile_source(0, trusted.as_bytes()).map_err(Failure::Load)?;
         let mut outs = Vec::new();
         for (i, t) in ts.iter().enumerate() {
             let field = |k: &str| {
@@ -106,7 +109,7 @@ fn run(v: Value, trusted: &str) -> Value {
             let uri = field("uri")?.as_bytes();
             let proto = field("protocol")?.as_bytes();
             if field("version")? != "1.1" || proto != b"http" {
-                return Err(format!("transaction {i}: version/protocol unsupported"));
+                return Err(format!("transaction {i}: version/protocol unsupported").into());
             }
             let rb = octets(&t["request_body"]).ok_or("invalid request_body octets")?;
             let sb = octets(&t["response_body"]).ok_or("invalid response_body octets")?;
@@ -179,9 +182,12 @@ fn run(v: Value, trusted: &str) -> Value {
             json!({"id":id,"load":{"status":"accepted"},"transactions":outs,"observer_status":"partial_engine_execution"}),
         )
     })();
-    result.unwrap_or_else(|e| {
-        let rejected = e.starts_with("trusted rules rejected:");
-        json!({"id":id,"load":{"status":if rejected {"rejected"} else {"unsupported"},"outcome":"execution_or_preflight_not_completed","detail":e},"transactions":[],"observer_status":"partial_engine_execution"})
+    result.unwrap_or_else(|failure| {
+        let (status, detail) = match failure {
+            Failure::Load(e) => ("rejected", json!({"kind":format!("{:?}",e.kind),"display":e.to_string(),"context":e.context,"span":e.span.map(|s|json!({"source":s.source,"start":s.start,"end":s.end})),"source":std::error::Error::source(&e).map(ToString::to_string)})),
+            Failure::Other(e) => ("unsupported", json!(e)),
+        };
+        json!({"id":id,"load":{"status":status,"outcome":"execution_or_preflight_not_completed","detail":detail},"transactions":[],"observer_status":"partial_engine_execution"})
     })
 }
 fn main() -> ExitCode {
@@ -211,6 +217,28 @@ fn main() -> ExitCode {
 #[cfg(test)]
 mod tests {
     use super::*;
+    fn synthetic(method: &str) -> Value {
+        json!({"v":1,"id":"scenario","rules":"SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq POST\" \"id:41,phase:1,pass,log,msg:'post'\"","probes":[],"transactions":[{"client_ip":"127.0.0.1","server_ip":"127.0.0.1","method":method,"uri":"/","version":"1.1","protocol":"http","request_body":[],"response_body":[],"request_headers":[],"response_headers":[],"client_port":1234,"server_port":80,"status":200,"wait_ms":0}]})
+    }
+    #[test]
+    fn batch_valid_malformed_and_fresh_scenario_isolated() {
+        let rules = "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq POST\" \"id:41,phase:1,pass,log,msg:'post'\"";
+        let mut first = synthetic("POST");
+        let mut second_tx = first["transactions"][0].clone();
+        second_tx["method"] = json!("GET");
+        first["transactions"].as_array_mut().unwrap().push(second_tx);
+        let first_out = run(first, rules);
+        assert_eq!(first_out["load"]["status"], "accepted");
+        assert_eq!(first_out["transactions"].as_array().unwrap().len(), 2);
+        assert_eq!(first_out["transactions"][0]["server_logs"].as_array().unwrap().len(), 1);
+        assert!(first_out["transactions"][1]["server_logs"].as_array().unwrap().is_empty());
+        let mut malformed = synthetic("POST");
+        malformed["transactions"][0]["request_body"] = json!([256]);
+        assert_eq!(run(malformed, rules)["load"]["status"], "unsupported");
+        let fresh = run(synthetic("POST"), rules);
+        assert_eq!(fresh["load"]["status"], "accepted");
+        assert_eq!(fresh["transactions"][0]["server_logs"].as_array().unwrap().len(), 1);
+    }
     #[test]
     fn source_engine_runs_headers_and_logging() {
         let e=Engine::compile_source(0,b"SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq POST\" \"id:1,phase:1,pass,log,msg:'post'\"").unwrap();
