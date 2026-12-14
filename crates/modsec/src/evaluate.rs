@@ -20,11 +20,18 @@ pub(super) fn request_headers(
     let mut skip_to_marker: Option<&str> = None;
     for rule in rules.iter().filter(|rule| rule.phase == 1) {
         if let RuleCondition::Marker { name } = &rule.condition {
-            if skip_to_marker == Some(name.as_str()) { skip_to_marker = None; }
+            if skip_to_marker == Some(name.as_str()) {
+                skip_to_marker = None;
+            }
             continue;
         }
-        if skip_to_marker.is_some() { continue; }
-        if skip_remaining > 0 { skip_remaining -= 1; continue; }
+        if skip_to_marker.is_some() {
+            continue;
+        }
+        if skip_remaining > 0 {
+            skip_remaining -= 1;
+            continue;
+        }
         let matches = match &rule.condition {
             RuleCondition::Always => true,
             RuleCondition::Marker { .. } => false,
