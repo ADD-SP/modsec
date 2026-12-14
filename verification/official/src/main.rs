@@ -521,6 +521,7 @@ fn join_report(reference: &str, implementation: &str, output: &str) -> Result<()
                 return Err(format!("record {ri}: assertion {n} mismatch"));
             }
         }
+        let mut discrepancies = Vec::new();
         rl.insert(
             "assertions".into(),
             Value::Array(
@@ -528,15 +529,26 @@ fn join_report(reference: &str, implementation: &str, output: &str) -> Result<()
                     .zip(ia)
                     .map(|(a, b)| {
                         let mut a = a.clone();
-                        if let (Some(dst), Some(src)) = (a.as_object_mut(), b.get("implementation"))
-                        {
+                        if let (Some(dst), Some(src)) = (a.as_object_mut(), b.get("implementation")) {
                             dst.insert("implementation".into(), src.clone());
+                        }
+                        let reference = a.get("reference").cloned().unwrap_or(Value::Null);
+                        let implementation = a.get("implementation").cloned().unwrap_or(Value::Null);
+                        let reference_state = reference.get("assertion").and_then(Value::as_str).unwrap_or("pending");
+                        let implementation_state = implementation.get("assertion").and_then(Value::as_str).unwrap_or("pending");
+                        // Keep outcome differences as data only; this report does not assign compatibility.
+                        if reference_state != implementation_state
+                            || (reference.get("observed").is_some() && implementation.get("observed").is_some()
+                                && reference.get("observed") != implementation.get("observed"))
+                        {
+                            discrepancies.push(json!({"id":ri,"path":a.get("path"),"reference":reference,"implementation":implementation}));
                         }
                         a
                     })
                     .collect(),
             ),
         );
+        rl.insert("discrepancies".into(), Value::Array(discrepancies));
         out.push(r);
     }
     let mut writer =
@@ -976,6 +988,28 @@ mod tests {
             .unwrap_err()
             .contains("missing string id")
         );
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn join_report_lists_assertion_differences_without_resolving_pending_errors() {
+        let dir = std::env::temp_dir().join(format!("join-report-diff-{}", std::process::id()));
+        fs::create_dir_all(&dir).unwrap();
+        let reference = dir.join("reference.jsonl");
+        let candidate_path = dir.join("candidate.jsonl");
+        let output = dir.join("joined.jsonl");
+        let original = json!({"source_file":"case.json","test":[]});
+        let assertion = json!({"path":"ret","expected":true,"reference":{"observed":true,"assertion":"pass"},"implementation":{"observed":null,"assertion":"pending"}});
+        let base = json!({"id":"case.json#0","original":original,"ledger":{"reference":{"status":"observed"},"implementation":{"status":"pending","errors":[{"display":"native loader error"}]},"assertions":[assertion],"compatibility":"pending"}});
+        fs::write(&reference, format!("{base}\n")).unwrap();
+        let mut candidate = base.clone();
+        candidate["ledger"]["assertions"][0]["implementation"] = json!({"observed":false,"assertion":"fail"});
+        fs::write(&candidate_path, format!("{}\n", json!({"case":candidate}))).unwrap();
+        join_report(reference.to_str().unwrap(), candidate_path.to_str().unwrap(), output.to_str().unwrap()).unwrap();
+        let joined: Value = serde_json::from_str(fs::read_to_string(output).unwrap().trim()).unwrap();
+        assert_eq!(joined["ledger"]["discrepancies"].as_array().unwrap().len(), 1);
+        assert_eq!(joined["ledger"]["implementation"]["errors"][0]["display"], "native loader error");
+        assert_eq!(joined["ledger"]["compatibility"], "pending");
         fs::remove_dir_all(dir).unwrap();
     }
 
