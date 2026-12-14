@@ -208,6 +208,7 @@ enum RuleCondition {
 }
 #[derive(Debug, Clone)]
 enum MethodOperator {
+    UnconditionalMatch,
     String(StringOperator),
     Numeric(NumericOperator),
     ValidateByteRange(crate::validation::ByteRange),

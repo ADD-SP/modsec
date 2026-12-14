@@ -236,6 +236,7 @@ pub(super) fn compile(
                     .map_or((operator.as_str(), false), |s| (s, true));
                 let (name, parameter) = operator.split_once(' ').unwrap_or((operator, ""));
                 let operator = match name {
+                    "@unconditionalMatch" => MethodOperator::UnconditionalMatch,
                     "@rx" => MethodOperator::Regex {
                         regex: crate::regex::Regex::new(parameter)
                             .map_err(|_| LoadError::new(line, "invalid regex pattern"))?,

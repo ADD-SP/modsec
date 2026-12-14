@@ -65,6 +65,7 @@ pub(super) fn request_headers(
                         for value in values {
                             let candidate = &value.bytes;
                             let matched = match operator {
+                                MethodOperator::UnconditionalMatch => true,
                                 MethodOperator::String(op) => {
                                     op.evaluate(candidate, parameter.as_bytes())
                                 }
@@ -119,6 +120,7 @@ pub(super) fn request_headers(
                     None => (false, false),
                     Some(value) => {
                         let matched = match operator {
+                            MethodOperator::UnconditionalMatch => true,
                             MethodOperator::String(op) => op.evaluate(value, &rhs),
                             MethodOperator::Numeric(op) => op.evaluate(value, &rhs),
                             MethodOperator::ValidateByteRange(range) => range.matches(value),
@@ -168,6 +170,7 @@ pub(super) fn request_headers(
                         .map_err(|pattern| TransactionError::InvalidTxSelector(pattern.clone()))?;
                     if selector.is_match(name.as_bytes())? {
                         let current = match operator {
+                            MethodOperator::UnconditionalMatch => true,
                             MethodOperator::String(op) => op.evaluate(value, &rhs),
                             MethodOperator::Numeric(op) => op.evaluate(value, &rhs),
                             MethodOperator::ValidateByteRange(range) => range.matches(value),
@@ -213,6 +216,7 @@ pub(super) fn request_headers(
                 let matched = match value.as_deref() {
                     None => false,
                     Some(value) => match operator {
+                        MethodOperator::UnconditionalMatch => true,
                         MethodOperator::String(op) => op.evaluate(value, parameter.as_bytes()),
                         MethodOperator::Numeric(op) => op.evaluate(value, parameter.as_bytes()),
                         MethodOperator::ValidateByteRange(range) => range.matches(value),
