@@ -97,6 +97,15 @@ pub(super) fn compile(
                     ));
                 }
                 let phase_index = default.phase as usize - 1;
+                if phase_defaults[phase_index].is_some() {
+                    return Err(LoadError::new(
+                        line,
+                        format!(
+                            "SecDefaultAction can only be placed once per phase; phase {} was informed already",
+                            phase_index + 1
+                        ),
+                    ));
+                }
                 phase_defaults[phase_index] = Some(default);
             }
             Statement::Marker { name, line } => {

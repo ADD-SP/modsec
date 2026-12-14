@@ -241,23 +241,14 @@ fn each_rule_inherits_the_default_for_its_explicit_phase() {
 }
 
 #[test]
-fn later_default_for_the_same_phase_replaces_earlier_default() {
-    use modsec::{Engine, Outcome, Request};
-    let rules = Engine
+fn duplicate_default_for_same_phase_is_rejected() {
+    use modsec::Engine;
+    let error = Engine
         .load(concat!(
             "SecRuleEngine On\n",
             "SecDefaultAction \"phase:2,deny,status:401,nolog\"\n",
             "SecDefaultAction \"phase:2,deny,status:419,log\"\n",
-            "SecRule REQUEST_METHOD \"@streq POST\" \"id:7092,phase:2,block\"\n",
         ))
-        .unwrap();
-    let mut tx = rules.transaction(Request::new("POST"));
-    assert_eq!(
-        tx.process_request_body().unwrap(),
-        Outcome::Deny {
-            status: 419,
-            rule_id: 7092
-        }
-    );
-    assert_eq!(tx.messages().len(), 1);
+        .unwrap_err();
+    assert!(error.to_string().contains("once per phase"));
 }
