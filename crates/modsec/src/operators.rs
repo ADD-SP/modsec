@@ -106,7 +106,7 @@ pub fn negate(result: bool, negated: bool) -> bool {
 fn numeric_prefix(bytes: &[u8]) -> Option<&str> {
     let start = bytes
         .iter()
-        .position(|byte| !byte.is_ascii_whitespace())
+        .position(|byte| !byte.is_ascii_whitespace() && *byte != b'\x0b')
         .unwrap_or(bytes.len());
     let trimmed = &bytes[start..];
     let digit_start = usize::from(matches!(trimmed.first(), Some(b'+') | Some(b'-')));
