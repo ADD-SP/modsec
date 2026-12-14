@@ -76,3 +76,5 @@ The adapter preserves raw source references, ordered JSON members, byte-decoded 
 The adapter Cargo package is private (`publish = false`). Its checked-in lockfiles pin tooling dependencies; see inventory for crate publication-age checks and audit/deny results. These checks are scoped to the stated lockfiles and check date, not evidence about an arbitrary future lock update.
 
 Dependency correction: candidate runner locks now pin eligible `getrandom 0.4.3`; the previously present `0.4.4` was only 163.81 hours old at introduction and was ineligible under §6.3, not waived. See the inventory for scope and details.
+
+Assertion ingestion only assigns pass/fail for `observed` or `partial` statuses. Other statuses retain raw evidence and leave assertions pending with a status-specific reason. Missing expectations remain pending; boolean `ret` observations compare to integer expectations only for exact 0 or 1. Focused Rust tests use local synthetic JSON and do not execute official tests or corpus.

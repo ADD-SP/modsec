@@ -75,3 +75,5 @@ verification/official/scripts/run-candidate-unit /tmp/engine /opt/modsecurity-3.
 
 
 候选回归自测覆盖真实引擎成功阶段、多事务关联及真实事务阶段失败。公开测试扩展在 RequestBody 阶段执行动作并返回普通错误，此前 RequestHeaders 阶段已产生日志；测试核对保留的服务器日志、精确阶段序列/数量、execution-error 状态、失败阶段错误以及后续阶段缺失。可运行 `verification/official/scripts/run-candidate-regression-selftest /tmp/engine` 复现；脚本会构建并测试隔离运行器，且检查合成 JSONL 集成夹具。此良性合成用例仅证明适配器行为，不是官方语料或兼容性证据。
+
+断言摄取仅在状态为 `observed` 或 `partial` 时赋予通过/失败。其他状态保留原始证据，并以状态专属原因将断言标为待定。缺失预期保持待定；布尔型 `ret` 观测仅与精确的整数 0 或 1 比较。定向 Rust 测试使用本地合成 JSON，不执行官方测试或语料。

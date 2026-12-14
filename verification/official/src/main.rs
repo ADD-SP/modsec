@@ -1265,6 +1265,7 @@ fn ingest(case: &mut Value, side: &str, observation: &Value) -> Result<(), Strin
                     .iter()
                     .any(|field| field.as_str() == Some(field_name))
             });
+        let success_status = matches!(status, "observed" | "partial");
         let result = if status == "unsupported" || unsupported_field {
             let reason = observation
                 .get("unsupported_reasons")
@@ -1283,6 +1284,8 @@ fn ingest(case: &mut Value, side: &str, observation: &Value) -> Result<(), Strin
                 })
                 .unwrap_or(json!("capability not supported by this adapter"));
             json!({"observed":observed,"assertion":"unsupported","reason":reason})
+        } else if !success_status {
+            json!({"observed":observed,"assertion":"pending","reason":format!("observation_status_{status}")})
         } else if let Some(value) = observed {
             let matches = if assertion
                 .get("scope")
@@ -1297,14 +1300,18 @@ fn ingest(case: &mut Value, side: &str, observation: &Value) -> Result<(), Strin
                     .unwrap_or(Value::Null);
                 value == exp
             } else if path == "ret" {
-                value
-                    .as_bool()
-                    .map(|v| v == (expected.as_i64().unwrap_or(0) != 0))
-                    .unwrap_or(value == expected)
+                match (value.as_bool(), expected.as_i64()) {
+                    (Some(actual), Some(expected)) if expected == 0 || expected == 1 => {
+                        actual == (expected == 1)
+                    }
+                    _ => value == expected,
+                }
             } else {
                 value == expected
             };
-            if assertion
+            if expected.is_null() && path != "output" {
+                json!({"observed":value,"assertion":"pending","reason":"expected_missing_or_invalid"})
+            } else if assertion
                 .get("scope")
                 .and_then(Value::as_str)
                 .is_some_and(|s| s.starts_with("pending_"))
@@ -1631,6 +1638,49 @@ mod tests {
             "pending"
         );
         assert_eq!(case["ledger"]["compatibility"], "pending");
+    }
+
+    #[test]
+    fn failed_status_and_invalid_expectations_never_pass_and_raw_is_retained() {
+        let raw = r#"[{"type":"tfn","name":"x","input":"A","ret":1,"output":"a"}]"#;
+        let mut case = convert_unit("u.json", raw).unwrap().remove(0);
+        let failed = json!({"status":"execution_error","ret":true,"output":[97],"errors":[{"display":"failed"}]});
+        ingest(&mut case, "reference", &failed).unwrap();
+        assert_eq!(
+            case["ledger"]["assertions"][0]["reference"]["assertion"],
+            "pending"
+        );
+        assert_eq!(
+            case["ledger"]["assertions"][0]["reference"]["reason"],
+            "observation_status_execution_error"
+        );
+        assert_eq!(case["ledger"]["reference"]["raw_observation"], failed);
+
+        case["ledger"]["assertions"][0]["expected"] = Value::Null;
+        ingest(
+            &mut case,
+            "implementation",
+            &json!({"status":"observed","ret":true}),
+        )
+        .unwrap();
+        assert_eq!(
+            case["ledger"]["assertions"][0]["implementation"]["assertion"],
+            "pending"
+        );
+        assert_eq!(
+            case["ledger"]["assertions"][0]["implementation"]["reason"],
+            "expected_missing_or_invalid"
+        );
+    }
+
+    #[test]
+    fn bool_return_matches_only_valid_integer_contract_on_both_sides() {
+        let raw = r#"[{"type":"op","name":"contains","input":"x","param":"x","ret":1}]"#;
+        let mut case = convert_unit("u.json", raw).unwrap().remove(0);
+        for side in ["reference", "implementation"] {
+            ingest(&mut case, side, &json!({"status":"observed","ret":true})).unwrap();
+            assert_eq!(case["ledger"]["assertions"][0][side]["assertion"], "pass");
+        }
     }
 
     #[test]
