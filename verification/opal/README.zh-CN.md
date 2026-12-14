@@ -6,7 +6,7 @@ Opal 是隔离的验证工作区；生产 crate 不得依赖它。Rust 程序提
 
 运行 `opal-diff ACTUAL_ADAPTER REFERENCE_ADAPTER`。两个进程在整个批次中各启动一次并保持运行。每行 stdin 输入一个 v1 JSON 用例，stdout 每行输出一个紧凑 JSON 响应；诊断信息写入 stderr。不得省略观测，必须显式报告失败。每个用例使用全新引擎状态，事务按输入顺序处理。结果须包含请求 id、引擎身份/版本、规则加载接受或拒绝及原因、逐事务生命周期结果、有序语义事件（包括日志/干预）、阶段边界探针和持久集合观测。原始观测与规范化观测均须保留。观测缺失或格式错误必须视为错误，不能判为相同。
 
-程序从 stdin 读取 JSONL，并在输出中保留解析后的原始输入。字节值采用 UTF-8 字符串或整数数组。参考适配器通过 RUNPATH 链接 `/usr/local` 的 ModSecurity。使用 `ldd` 核对运行时链接，并通过 `whoAmI()` 核实身份；仅凭 `pkg-config` 不够。参考端通过公开 TX collection API 支持各阶段边界的 `TX:key` 观测。禁止插桩和网络目标。
+程序从 stdin 读取 JSONL，并在输出中保留解析后的原始输入。字节输入采用 UTF-8 字符串或 0..=255 整数数组；错误字节值和错误形状的 header pair 均显式返回 `invalid_input`，不会被替换或丢弃。`byte_hex` 仅用于输出非 UTF-8 字节观测，不是可接受的重放输入；请重放结果中保留的原始输入。参考适配器通过 RUNPATH 链接 `/usr/local` 的 ModSecurity。使用 `ldd` 核对运行时链接，并通过 `whoAmI()` 核实身份；仅凭 `pkg-config` 不够。参考端通过公开 TX collection API 支持各阶段边界的 `TX:key` 观测。禁止插桩和网络目标。
 
 ## 差异结果格式（v1）
 

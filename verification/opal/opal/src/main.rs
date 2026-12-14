@@ -401,13 +401,26 @@ fn category(a: &Value, r: &Value) -> Vec<String> {
     fn tagged(v: &Value, path: &str, out: &mut Vec<String>) {
         match v {
             Value::Object(m) if m.contains_key("byte_hex") => out.push(path.to_owned()),
-            Value::Object(m) => for (k, x) in m { tagged(x, &format!("{path}/{k}"), out); },
-            Value::Array(a) => for (i, x) in a.iter().enumerate() { tagged(x, &format!("{path}/{i}"), out); },
+            Value::Object(m) => {
+                for (k, x) in m {
+                    tagged(x, &format!("{path}/{k}"), out);
+                }
+            }
+            Value::Array(a) => {
+                for (i, x) in a.iter().enumerate() {
+                    tagged(x, &format!("{path}/{i}"), out);
+                }
+            }
             _ => {}
         }
     }
-    tagged(a, "", &mut paths); tagged(r, "", &mut paths);
-    if !paths.is_empty() { paths.sort(); paths.dedup(); return paths; }
+    tagged(a, "", &mut paths);
+    tagged(r, "", &mut paths);
+    if !paths.is_empty() {
+        paths.sort();
+        paths.dedup();
+        return paths;
+    }
     fn walk(a: &Value, b: &Value, path: &str, out: &mut Vec<String>) {
         if a == b {
             return;
@@ -896,9 +909,13 @@ mod tests {
         let bytes = [0x61, 0xff, 0x00, 0xc3];
         let wire = json!({"byte_hex":"61ff00c3"});
         let encoded = wire["byte_hex"].as_str().unwrap();
-        let decoded = encoded.as_bytes().chunks_exact(2).map(|pair| {
-            u8::from_str_radix(std::str::from_utf8(pair).unwrap(), 16).unwrap()
-        }).collect::<Vec<_>>();
+        let decoded = encoded
+            .as_bytes()
+            .as_chunks::<2>()
+            .0
+            .iter()
+            .map(|pair| u8::from_str_radix(std::str::from_utf8(pair).unwrap(), 16).unwrap())
+            .collect::<Vec<_>>();
         assert_eq!(decoded, bytes);
         let a = json!({"logs":[{"rule":{"byte_hex":"ff"},"message":{"byte_hex":"6100"}}]});
         let b = json!({"logs":[{"rule":{"byte_hex":"fe"},"message":{"byte_hex":"6100"}}]});
@@ -1327,6 +1344,9 @@ mod tests {
     fn unsupported_byte_hex_never_compares_equal() {
         let tagged = json!({"accepted":true,"value":{"byte_hex":"ff"}});
         assert_eq!(category(&tagged, &tagged), vec!["/value"]);
-        assert_eq!(category(&tagged, &json!({"accepted":true,"value":"ÿ"})), vec!["/value"]);
+        assert_eq!(
+            category(&tagged, &json!({"accepted":true,"value":"ÿ"})),
+            vec!["/value"]
+        );
     }
 }

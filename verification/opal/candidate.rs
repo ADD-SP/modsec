@@ -1,22 +1,41 @@
 //! Candidate adapter source; build against an authorized engine checkout with `build-candidate.sh`.
 use modsec::{
+    Engine,
     compile::ir::Phase,
     input::{Header, RequestInput, ResponseInput, TransactionInput},
     source::SourceId,
-    Engine,
 };
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 use std::io::{self, BufRead, Write};
 
-fn bytes(v: Option<&Value>, default: &[u8]) -> Vec<u8> {
+#[derive(Debug)]
+enum InputError {
+    InvalidBytes(String),
+    InvalidHeaders(String),
+}
+impl std::fmt::Display for InputError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::InvalidBytes(path) => write!(f, "invalid byte value at {path}"),
+            Self::InvalidHeaders(path) => write!(f, "invalid header pair at {path}"),
+        }
+    }
+}
+fn bytes(v: Option<&Value>, default: &[u8], path: &str) -> Result<Vec<u8>, InputError> {
     match v {
-        None | Some(Value::Null) => default.to_vec(),
-        Some(Value::String(s)) => s.as_bytes().to_vec(),
+        None => Ok(default.to_vec()),
+        Some(Value::String(s)) => Ok(s.as_bytes().to_vec()),
         Some(Value::Array(a)) => a
             .iter()
-            .map(|x| x.as_u64().filter(|n| *n <= 255).unwrap_or(0) as u8)
+            .enumerate()
+            .map(|(i, x)| {
+                x.as_u64()
+                    .filter(|n| *n <= 255)
+                    .map(|n| n as u8)
+                    .ok_or_else(|| InputError::InvalidBytes(format!("{path}[{i}]")))
+            })
             .collect(),
-        _ => default.to_vec(),
+        _ => Err(InputError::InvalidBytes(path.to_owned())),
     }
 }
 fn bytes_value(bytes: &[u8]) -> Value {
@@ -32,17 +51,29 @@ fn bytes_value(bytes: &[u8]) -> Value {
         }
     }
 }
-fn headers(v: Option<&Value>) -> Vec<Header<'static>> {
-    v.and_then(Value::as_array)
-        .into_iter()
-        .flatten()
-        .filter_map(|p| {
-            let a = p.as_array()?;
-            Some(Header::owned(bytes(a.first(), b""), bytes(a.get(1), b"")))
+fn headers(v: Option<&Value>, path: &str) -> Result<Vec<Header<'static>>, InputError> {
+    let Some(v) = v else {
+        return Ok(Vec::new());
+    };
+    let Some(pairs) = v.as_array() else {
+        return Err(InputError::InvalidHeaders(path.to_owned()));
+    };
+    pairs
+        .iter()
+        .enumerate()
+        .map(|(i, pair)| {
+            let p = format!("{path}[{i}]");
+            let Some(a) = pair.as_array().filter(|a| a.len() == 2) else {
+                return Err(InputError::InvalidHeaders(p));
+            };
+            Ok(Header::owned(
+                bytes(a.first(), b"", &format!("{p}[0]"))?,
+                bytes(a.get(1), b"", &format!("{p}[1]"))?,
+            ))
         })
         .collect()
 }
-fn run(v: &Value) -> Value {
+fn run(v: &Value) -> Result<Value, InputError> {
     // The public runtime uses wall-clock seconds for persistent collection expiry.
     if let Some(txs) = v.get("transactions").and_then(Value::as_array) {
         for (i, tx) in txs.iter().enumerate() {
@@ -52,16 +83,20 @@ fn run(v: &Value) -> Value {
                     .and_then(Value::as_u64)
                     .is_some_and(|n| n > u16::MAX as u64)
                 {
-                    return json!({"error":format!("transaction {i}.{key} exceeds candidate API range")});
+                    return Ok(
+                        json!({"error":format!("transaction {i}.{key} exceeds candidate API range")}),
+                    );
                 }
             }
         }
     }
-    let rules = bytes(v.get("rules"), b"");
+    let rules = bytes(v.get("rules"), b"", "rules")?;
     let engine = match Engine::compile_source(1 as SourceId, &rules) {
         Ok(e) => e,
         Err(e) => {
-            return json!({"engine":"modsec-candidate","version":"unknown","accepted":false,"load_result":-1,"rejection_reason":e.to_string(),"transactions":[]})
+            return Ok(
+                json!({"engine":"modsec-candidate","version":"unknown","accepted":false,"load_result":-1,"rejection_reason":e.to_string(),"transactions":[]}),
+            );
         }
     };
     let mut outcomes = Vec::new();
@@ -75,35 +110,77 @@ fn run(v: &Value) -> Value {
         if wait_ms > 0 {
             std::thread::sleep(std::time::Duration::from_millis(wait_ms));
         }
-        let method = bytes(tx.get("method"), b"GET");
-        let uri = bytes(tx.get("uri"), b"/");
+        let method = bytes(
+            tx.get("method"),
+            b"GET",
+            &format!("transactions[{i}].method"),
+        )?;
+        let uri = bytes(tx.get("uri"), b"/", &format!("transactions[{i}].uri"))?;
         let reqbody: Vec<u8> = tx
             .get("request_body")
             .and_then(Value::as_array)
             .into_iter()
             .flatten()
-            .flat_map(|x| bytes(Some(x), b""))
+            .enumerate()
+            .map(|(j, x)| {
+                bytes(
+                    Some(x),
+                    b"",
+                    &format!("transactions[{i}].request_body[{j}]"),
+                )
+            })
+            .collect::<Result<Vec<_>, _>>()?
+            .into_iter()
+            .flatten()
             .collect();
         let resbody: Vec<u8> = tx
             .get("response_body")
             .and_then(Value::as_array)
             .into_iter()
             .flatten()
-            .flat_map(|x| bytes(Some(x), b""))
+            .enumerate()
+            .map(|(j, x)| {
+                bytes(
+                    Some(x),
+                    b"",
+                    &format!("transactions[{i}].response_body[{j}]"),
+                )
+            })
+            .collect::<Result<Vec<_>, _>>()?
+            .into_iter()
+            .flatten()
             .collect();
         let input = TransactionInput {
             request: RequestInput {
                 method: method.into(),
                 uri: uri.into(),
-                protocol: bytes(tx.get("version"), b"1.1").into(),
-                headers: headers(tx.get("request_headers")),
+                protocol: bytes(
+                    tx.get("version"),
+                    b"1.1",
+                    &format!("transactions[{i}].version"),
+                )?
+                .into(),
+                headers: headers(
+                    tx.get("request_headers"),
+                    &format!("transactions[{i}].request_headers"),
+                )?,
                 body: reqbody.into(),
-                remote_addr: bytes(tx.get("client_ip"), b"127.0.0.1").into(),
+                remote_addr: bytes(
+                    tx.get("client_ip"),
+                    b"127.0.0.1",
+                    &format!("transactions[{i}].client_ip"),
+                )?
+                .into(),
                 remote_port: tx
                     .get("client_port")
                     .and_then(Value::as_u64)
                     .and_then(|n| u16::try_from(n).ok()),
-                server_addr: bytes(tx.get("server_ip"), b"127.0.0.1").into(),
+                server_addr: bytes(
+                    tx.get("server_ip"),
+                    b"127.0.0.1",
+                    &format!("transactions[{i}].server_ip"),
+                )?
+                .into(),
                 server_port: tx
                     .get("server_port")
                     .and_then(Value::as_u64)
@@ -114,8 +191,16 @@ fn run(v: &Value) -> Value {
                     .get("status")
                     .and_then(Value::as_u64)
                     .and_then(|n| u16::try_from(n).ok()),
-                protocol: bytes(tx.get("protocol"), b"HTTP/1.1").into(),
-                headers: headers(tx.get("response_headers")),
+                protocol: bytes(
+                    tx.get("protocol"),
+                    b"HTTP/1.1",
+                    &format!("transactions[{i}].protocol"),
+                )?
+                .into(),
+                headers: headers(
+                    tx.get("response_headers"),
+                    &format!("transactions[{i}].response_headers"),
+                )?,
                 body: resbody.into(),
             },
         };
@@ -247,7 +332,9 @@ fn run(v: &Value) -> Value {
         }
         outcomes.push(outcome);
     }
-    json!({"engine":"modsec-candidate","version":"0.1","accepted":true,"load_result":0,"rejection_reason":"","transactions":outcomes})
+    Ok(
+        json!({"engine":"modsec-candidate","version":"0.1","accepted":true,"load_result":0,"rejection_reason":"","transactions":outcomes}),
+    )
 }
 fn main() {
     let stdin = io::stdin();
@@ -257,8 +344,11 @@ fn main() {
             Ok(s) => serde_json::from_str::<Value>(&s).unwrap_or(Value::Null),
             Err(_) => Value::Null,
         };
-        let r = std::panic::catch_unwind(|| run(&v))
-            .unwrap_or_else(|_| json!({"error":"candidate adapter panic"}));
+        let r = match std::panic::catch_unwind(|| run(&v)) {
+            Ok(Ok(result)) => result,
+            Ok(Err(error)) => json!({"status":"invalid_input","error":error.to_string()}),
+            Err(_) => json!({"error":"candidate adapter panic"}),
+        };
         let _ = serde_json::to_writer(&mut out, &r);
         let _ = writeln!(out);
         let _ = out.flush();
@@ -267,7 +357,7 @@ fn main() {
 
 #[cfg(test)]
 mod tests {
-    use super::bytes_value;
+    use super::{InputError, bytes, bytes_value, headers};
     use serde_json::json;
 
     #[test]
@@ -282,5 +372,39 @@ mod tests {
             json!({"byte_hex":"61fe00c3"})
         );
         assert_eq!(bytes_value(&[]), json!(""));
+    }
+
+    #[test]
+    fn byte_decoder_rejects_malformed_values_and_preserves_edges() {
+        assert_eq!(bytes(Some(&json!([0, 255])), b"", "x").unwrap(), [0, 255]);
+        for bad in [
+            json!([65, -1]),
+            json!([256]),
+            json!(["x"]),
+            json!({"byte_hex":"ff"}),
+            Value::Null,
+        ] {
+            assert!(matches!(
+                bytes(Some(&bad), b"", "x"),
+                Err(InputError::InvalidBytes(_))
+            ));
+        }
+    }
+
+    #[test]
+    fn header_decoder_rejects_wrong_shapes_and_bad_bytes() {
+        for bad in [
+            json!(["name", "value"]),
+            json!([["name"]]),
+            json!([["name", "value", "extra"]]),
+            json!([["name", [256]]]),
+            Value::Null,
+        ] {
+            assert!(headers(Some(&bad), "headers").is_err());
+        }
+        assert_eq!(
+            headers(Some(&json!([[[0, 255], [255, 0]]])), "headers").unwrap()[0].name,
+            [0, 255]
+        );
     }
 }
