@@ -4,7 +4,7 @@ This offline tool preserves each FTW YAML source and its parsed assertions in `M
 
 The converter recursively visits `.yaml` and `.yml` files, preserving YAML mappings as ordered entry vectors before JSON projection. Header entries become ordered byte-pair arrays, retaining duplicate names and source order. Do not infer HTTP field normalization from this representation; fixture semantics belong to the host engine.
 
-Accounting rerun against the installed tree: 336 YAML/YML files, 5,329 textual `test_id:` occurrences (one is not a scenario), 5,328 emitted transport cases, and 5,329 manifest records (5,328 scenario records plus one non-test document). Multiple YAML documents per file are processed. This establishes enumeration only, not complete fixture/assertion semantics; unsupported expectations remain pending and this is not ready for formal verification.
+Accounting rerun against the installed tree: 336 YAML/YML files, 5,328 transport scenarios, 5,329 manifest records (5,328 scenario records plus one non-test/empty-file record), and 5,334 projected transactions/stages. Multiple YAML documents per file are processed. `python3 census.py cases.jsonl manifest.jsonl` asserts scenario accounting and per-case transaction-to-stage projection and reports exhaustive assertion key/type counts; see `ASSERTION-CENSUS.md`. This establishes enumeration only, not complete fixture/assertion semantics; unsupported expectations remain pending and this is not ready for formal verification.
 
 Source fields are projected into synthetic fixtures; exact FTW payload/file-reference and multiple request/response-phase semantics, and several output assertion dialects, are not implemented. Raw test and YAML are retained; unsupported or missing observations must remain pending. The checker has limited support for `expect_ids`/`no_expect_ids`; logs must expose each event `id` or `rule_id`. Other FTW log filters are not established as equivalent.
 
@@ -28,4 +28,4 @@ Run with `cargo run -- convert /opt/owasp-crs-4.31.0/tests/regression/tests /opt
 
 运行命令：`cargo run -- convert /opt/owasp-crs-4.31.0/tests/regression/tests /opt/owasp-crs-4.31.0 >cases.jsonl 2>manifest.jsonl`；不要将 stderr 混入 case 流。此适配器仍不完整，不能用于正式 §5.2 验证。
 
-已移除废弃的 `serde_yaml` / `unsafe-libyaml` 依赖。YAML 由 yaml-rust2 事件流解析为有序语法树；别名展开，显式拒绝不支持标签及未解析/递归别名，并在投影前保留映射序列。`serde_json` 固定为明确不受影响的 1.0.28，serde 为 1.0.228。正式宣称依赖合规前，仍须完成 audit、deny 和逐 crate 发布时间核验。
+已移除废弃的 `serde_yaml` / `unsafe-libyaml` 依赖。YAML 由 yaml-rust2 事件流解析为有序语法树；别名展开，显式拒绝不支持标签及未解析/递归别名，并在投影前保留映射序列。`serde_json` 固定为明确不受影响的 1.0.28，serde 为 1.0.228。2026-12-13 UTC 核对锁文件中每个 registry crate 的 crates.io 发布时间，均超过 336 小时；时间戳和计算年龄见 `DEPENDENCY-AGE.md`。`cargo audit` 未报告 advisory，`cargo deny check` 通过 advisory、bans、license 和 source 检查。私有未发布的适配器仅自身豁免 license 声明，第三方许可证检查仍启用。
