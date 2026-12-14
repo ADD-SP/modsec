@@ -137,7 +137,8 @@ fn uri_query_and_cookie_selectors_execute_via_engine() {
 
 #[test]
 fn request_uri_is_decoded_and_retains_query_while_raw_is_borrowed() {
-    let cases: &[(&[u8], &[u8], &[u8], &[u8])] = &[
+    type UriCase<'a> = (&'a [u8], &'a [u8], &'a [u8], &'a [u8]);
+    let cases: &[UriCase<'_>] = &[
         (
             b"/raw/%2f?x=1+2",
             b"/raw//?x=1+2",
