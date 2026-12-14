@@ -98,3 +98,7 @@ the pinned PyYAML virtual environment.
 ### Stored transaction observations and missing fields
 
 The native transaction `m_rulesMessages` collection is the ordered stored rule-message channel. Server callback records are a distinct host callback channel and may be empty even when transaction messages were stored (or vice versa); retain and report them separately. A missing field in a fixture is not equivalent to an explicit empty value or the FTW harness default. Reports must distinguish unsupported input/predicate, unavailable observation, observed empty value, and failed assertion; only evaluate a predicate against a channel with a confirmed observation.
+
+## Selected multi-stage observation (not a parity result)
+
+The scoped offline sequence run covered two selected multi-stage cases (8 expected log-ID assertions total) using the generated 27-file profile and native v3.0.17 runner. All 8 expected-ID assertions failed. This records only the observed assertion outcomes for those selected fixtures; it does **not** establish CRS parity, official divergence, or a complete suite result. Cause and attribution remain pending. Preserve the raw run report and fixture inventory alongside any reproduction; do not infer an engine defect from these assertions alone. Adapter/profile/native known-answer controls pass locally, but establish transport and observation behavior only, not fixture compatibility.
