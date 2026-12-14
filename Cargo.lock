@@ -94,6 +94,12 @@ dependencies = [
 ]
 
 [[package]]
+name = "json-event-parser"
+version = "0.3.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "a121688e494b9dce01de697297fba5cf6ef2324d76cd052125dfe5c01839d094"
+
+[[package]]
 name = "lazy_static"
 version = "1.5.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -148,6 +154,7 @@ dependencies = [
 name = "modsec"
 version = "0.1.0"
 dependencies = [
+ "json-event-parser",
  "logos",
  "pcre2",
  "peg",

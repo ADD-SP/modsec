@@ -119,6 +119,17 @@ transaction-local runtime controls, not load-time configuration directives. The
 parser handles this narrow subset and reports unsupported syntax with a line
 number. No ModSecurity compatibility claim beyond the tested subset is made.
 
+### Audit policy slice
+
+`SecAuditEngine On|Off|RelevantOnly` is loaded as runtime policy, and matched
+`ctl:auditEngine=On|Off|RelevantOnly` actions override it for that transaction.
+After `Transaction::process_logging`, `audit_decision()` exposes the host-side
+selection (`Some(true/false)`). `RelevantOnly` currently selects transactions
+with an explicitly retained `auditlog` rule message; broader relevance rules
+(including response-status selection) are not implemented. This is a decision
+only: there is no audit sink, file logging, or `SecAuditLog` destination support.
+Ordinary rule message retention remains independent of this decision.
+
 ## 中文
 
 这是一个以兼容 ModSecurity v3.0.17 为目标的同步、安全 Rust 规则引擎原型。
@@ -162,6 +173,16 @@ Apache-2.0、MIT、Unicode-3.0，拒绝重复版本及通配符依赖，并仅�
 
 尚未实现规则链、转换、持久化、审计日志或后续阶段。ctl 控制支持 `ctl:ruleRemoveByTag=TAG` 和 `ctl:ruleRemoveById=ID`（单个 ID 或闭区间；拒绝空白分隔的 ID 列表）。解析器仅覆盖上述子集，遇到不支持语法会报告行号。除已测试
 子集外，不声称兼容 ModSecurity。
+
+### 审计策略子集
+
+支持加载 `SecAuditEngine On|Off|RelevantOnly`，以及由匹配规则中的
+`ctl:auditEngine=On|Off|RelevantOnly` 对当前事务覆盖。调用
+`Transaction::process_logging` 后，宿主可通过 `audit_decision()` 读取
+`Some(true/false)` 选择结果。当前 `RelevantOnly` 仅选择存在显式保留的
+`auditlog` 规则消息的事务；尚未实现更广泛的相关性判断（包括响应状态选择）。
+这只是策略结果，不提供审计写入端、文件日志或 `SecAuditLog` 目标配置支持。
+该策略不会改变普通规则消息的保留行为。
 
 `Engine::load_file` 会在原位置展开本地 `Include`，路径相对于包含指令的文件。
 支持仅作用于文件名的 `*` 和 `?`，匹配项按路径字典序展开；无匹配时返回错误。
