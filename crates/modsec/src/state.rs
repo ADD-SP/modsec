@@ -165,13 +165,17 @@ impl TransactionState {
             let reference = std::str::from_utf8(&after[..end])
                 .map_err(|_| StateError::InvalidMacro("non-UTF-8 reference".to_owned()))?;
             if reference.eq_ignore_ascii_case("MATCHED_VAR") {
-                let value = matched.map(|(value, _)| value).ok_or_else(|| StateError::MissingVariable(reference.to_owned()))?;
+                let value = matched
+                    .map(|(value, _)| value)
+                    .ok_or_else(|| StateError::MissingVariable(reference.to_owned()))?;
                 output.extend_from_slice(value);
                 remaining = &after[end + 1..];
                 continue;
             }
             if reference.eq_ignore_ascii_case("MATCHED_VAR_NAME") {
-                let value = matched.map(|(_, name)| name).ok_or_else(|| StateError::MissingVariable(reference.to_owned()))?;
+                let value = matched
+                    .map(|(_, name)| name)
+                    .ok_or_else(|| StateError::MissingVariable(reference.to_owned()))?;
                 output.extend_from_slice(value);
                 remaining = &after[end + 1..];
                 continue;
@@ -183,7 +187,9 @@ impl TransactionState {
             else {
                 return Err(StateError::InvalidMacro(reference.to_owned()));
             };
-            let value = self.get(name)?.ok_or_else(|| StateError::MissingVariable(name.to_owned()))?;
+            let value = self
+                .get(name)?
+                .ok_or_else(|| StateError::MissingVariable(name.to_owned()))?;
             output.extend_from_slice(value);
             remaining = &after[end + 1..];
         }

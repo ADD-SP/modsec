@@ -32,7 +32,10 @@ fn matched_method_macros_are_available_to_ordered_setvar_actions_only_on_match()
     let mut post = rules.transaction(Request::new("POST"));
     assert_eq!(post.process_request_headers().unwrap(), Outcome::Continue);
     assert_eq!(post.tx_get("method").unwrap(), Some(b"POST".as_slice()));
-    assert_eq!(post.tx_get("name").unwrap(), Some(b"REQUEST_METHOD".as_slice()));
+    assert_eq!(
+        post.tx_get("name").unwrap(),
+        Some(b"REQUEST_METHOD".as_slice())
+    );
     assert_eq!(post.tx_get("prior").unwrap(), Some(b"POST".as_slice()));
 
     let mut get = rules.transaction(Request::new("GET"));
@@ -40,6 +43,32 @@ fn matched_method_macros_are_available_to_ordered_setvar_actions_only_on_match()
     assert_eq!(get.tx_get("method").unwrap(), None);
     assert_eq!(get.tx_get("name").unwrap(), None);
     assert_eq!(get.tx_get("prior").unwrap(), None);
+}
+
+#[test]
+fn tx_count_match_macros_bind_count_and_tx_name_for_absent_and_preset_keys() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:7710,phase:1,pass,setvar:TX.probe=1\"\n",
+        "SecRule &TX:probe \"@eq 0\" \"id:7711,phase:1,pass,setvar:TX.absent=%{MATCHED_VAR}|%{MATCHED_VAR_NAME}\"\n",
+        "SecRule &TX:probe \"@eq 1\" \"id:7712,phase:1,pass,setvar:TX.preset=%{MATCHED_VAR}|%{MATCHED_VAR_NAME}\"\n",
+    )).unwrap();
+
+    let mut absent = rules.transaction(Request::new("GET"));
+    assert_eq!(absent.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(
+        absent.tx_get("absent").unwrap(),
+        Some(b"0|TX:probe".as_slice())
+    );
+    assert_eq!(absent.tx_get("preset").unwrap(), None);
+
+    let mut preset = rules.transaction(Request::new("POST"));
+    assert_eq!(preset.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(preset.tx_get("absent").unwrap(), None);
+    assert_eq!(
+        preset.tx_get("preset").unwrap(),
+        Some(b"1|TX:probe".as_slice())
+    );
 }
 
 #[test]
