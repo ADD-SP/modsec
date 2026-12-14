@@ -78,11 +78,28 @@ pub enum Outcome {
     Deny { status: u16, rule_id: u32 },
 }
 
+/// Condition stored in the immutable executable rule representation.
+#[derive(Debug, Clone)]
+enum RuleCondition {
+    /// Match the request method byte-for-byte.
+    MethodEquals(String),
+}
+
+/// Ordered executable action attached to a compiled rule.
+#[derive(Debug, Clone)]
+enum RuleAction {
+    /// Continue to the next action and rule.
+    Pass,
+    /// Stop request processing with the configured status.
+    Deny { status: u16 },
+}
+
+/// One immutable executable rule, retaining metadata and ordered semantics.
 #[derive(Debug, Clone)]
 struct Rule {
-    method: String,
+    condition: RuleCondition,
+    actions: Vec<RuleAction>,
     id: u32,
-    status: u16,
     phase: u8,
 }
 /// Immutable, shareable compiled ruleset.

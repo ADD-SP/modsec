@@ -1,6 +1,6 @@
 //! Semantic validation and lowering into the immutable executable rule IR.
 
-use crate::{LoadError, Rule};
+use crate::{LoadError, Rule, RuleAction, RuleCondition};
 
 /// Syntax values emitted by the generated PEG frontend.
 pub(super) enum Statement {
@@ -41,7 +41,8 @@ pub(super) fn compile(
                 let method = operator
                     .strip_prefix("@streq ")
                     .ok_or_else(|| LoadError::new(line, "unsupported operator"))?;
-                let (mut id, mut status, mut phase, mut deny) = (None, None, None, false);
+                let (mut id, mut status, mut phase, mut deny, mut pass) =
+                    (None, None, None, false, false);
                 for action in actions.split(',').map(str::trim) {
                     if let Some(v) = action.strip_prefix("id:") {
                         id = Some(
@@ -60,6 +61,8 @@ pub(super) fn compile(
                         );
                     } else if action == "deny" {
                         deny = true;
+                    } else if action == "pass" {
+                        pass = true;
                     } else {
                         return Err(LoadError::new(
                             line,
@@ -83,9 +86,13 @@ pub(super) fn compile(
                     return Err(LoadError::new(line, "status must be between 100 and 599"));
                 }
                 rules.push(Rule {
-                    method: method.to_owned(),
+                    condition: RuleCondition::MethodEquals(method.to_owned()),
+                    actions: if pass {
+                        vec![RuleAction::Pass, RuleAction::Deny { status }]
+                    } else {
+                        vec![RuleAction::Deny { status }]
+                    },
                     id,
-                    status,
                     phase,
                 });
             }
