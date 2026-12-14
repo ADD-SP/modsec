@@ -205,10 +205,25 @@ pub(super) fn compile(
                     .filter(|prefix| prefix.eq_ignore_ascii_case("TX:"))
                     .and_then(|_| variable.get(3..))
                     .and_then(|tail| tail.strip_prefix('/').and_then(|s| s.strip_suffix('/')));
-                let (operator, negated) = operator
+                // ModSecurity's quoted SecRule operand is an implicit @rx pattern
+                // unless it names an explicit operator. Keep explicit operator
+                // parsing unchanged, and lower shorthand to the same safe matcher.
+                let operand = operator.as_str();
+                let (operator, negated) = operand
                     .strip_prefix('!')
-                    .map_or((operator.as_str(), false), |s| (s, true));
+                    .map_or((operand, false), |s| (s, true));
                 let (name, parameter) = operator.split_once(' ').unwrap_or((operator, ""));
+                let implicit_pattern;
+                let (name, parameter) = if name.starts_with('@') {
+                    (name, parameter)
+                } else {
+                    if negated {
+                        implicit_pattern = name;
+                    } else {
+                        implicit_pattern = operand;
+                    }
+                    ("@rx", implicit_pattern)
+                };
                 let operator = match name {
                     "@rx" => MethodOperator::Regex {
                         regex: crate::regex::Regex::new(parameter)
