@@ -34,6 +34,8 @@ def main():
         )
         for stage in case.get("assertions", []):
             output = stage.get("raw_output") or {}
+            classifications["stage.output.present" if output else "stage.output.empty"] += 1
+            classifications[f"stage.projection.{stage.get('projection_status', 'missing')}"] += 1
             if not isinstance(output, dict):
                 classifications["invalid-output-shape"] += 1
                 continue
