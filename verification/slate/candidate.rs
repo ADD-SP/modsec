@@ -33,7 +33,8 @@ fn run(c: &Value) -> Result<Value,String> {
         .map(|p| p.as_str().map(str::to_owned).ok_or_else(|| "probe names must be strings".to_owned()))
         .collect::<Result<_,_>>()?;
     let mut outcomes=Vec::new();
-    for t in c.get("transactions").and_then(Value::as_array).ok_or("transactions must be array")? {
+    for (ordinal, t) in c.get("transactions").and_then(Value::as_array).ok_or("transactions must be array")?.iter().enumerate() {
+        let transaction_id = format!("slate-tx-{ordinal}");
         // Match the transport's explicit elapsed-time input before this
         // transaction. This is essential for persistent collection expiry;
         // it is not a wall-clock normalization or an implicit delay.
@@ -45,7 +46,7 @@ fn run(c: &Value) -> Result<Value,String> {
         let req=RequestInput { method:method.into(), uri:uri.into(), protocol:bytes(t.get("version"),b"1.1")?.into(), headers:headers(t,"request_headers")?, body: t.get("request_body").and_then(Value::as_array).into_iter().flatten().try_fold(Vec::new(),|mut a,x|{a.extend(bytes(Some(x),b"")?);Ok::<_,String>(a)})?.into(), remote_addr:bytes(t.get("client_ip"),b"127.0.0.1")?.into(), remote_port:Some(t.get("client_port").and_then(Value::as_u64).unwrap_or(12345).try_into().map_err(|_|"client_port out of range")?), server_addr:bytes(t.get("server_ip"),b"127.0.0.1")?.into(), server_port:Some(t.get("server_port").and_then(Value::as_u64).unwrap_or(80).try_into().map_err(|_|"server_port out of range")?) };
         let status=t.get("status").and_then(Value::as_u64).unwrap_or(200).try_into().map_err(|_|"status out of range")?;
         let response=ResponseInput { status:Some(status), protocol:bytes(t.get("protocol"),b"HTTP/1.1")?.into(), headers:headers(t,"response_headers")?, body:t.get("response_body").and_then(Value::as_array).into_iter().flatten().try_fold(Vec::new(),|mut a,x|{a.extend(bytes(Some(x),b"")?);Ok::<_,String>(a)})?.into() };
-        let input=TransactionInput{request:req,response}; let mut tx=engine.transaction(&input); let mut phases=Vec::new();
+        let input=TransactionInput{request:req,response}; let mut tx=engine.transaction_with_id(&input, transaction_id.as_bytes()); let mut phases=Vec::new();
         let mut intervention = None;
         let mut intervention_status = None;
         for phase in [Phase::Connection,Phase::Uri,Phase::RequestHeaders,Phase::RequestBody,Phase::ResponseHeaders,Phase::ResponseBody,Phase::Logging] {
@@ -82,7 +83,7 @@ fn run(c: &Value) -> Result<Value,String> {
         let audit_result=tx.render_audit(Identity {
             // Match host-supplied endpoint metadata rather than silently
             // hard-coding the default fixture into the candidate audit.
-            transaction_id:b"slate-tx", client_ip:t.get("client_ip").and_then(Value::as_str).unwrap_or("127.0.0.1").as_bytes(), client_port:t.get("client_port").and_then(Value::as_u64).unwrap_or(12345) as u16,
+            transaction_id:transaction_id.as_bytes(), client_ip:t.get("client_ip").and_then(Value::as_str).unwrap_or("127.0.0.1").as_bytes(), client_port:t.get("client_port").and_then(Value::as_u64).unwrap_or(12345) as u16,
             server_ip:t.get("server_ip").and_then(Value::as_str).unwrap_or("127.0.0.1").as_bytes(), server_port:t.get("server_port").and_then(Value::as_u64).unwrap_or(80) as u16, server_id:b"slate",
             timestamp_native:b"[01/Jan/2000:00:00:00 +0000]", timestamp_json:b"2000-01-01T00:00:00Z",
             interrupted,
@@ -109,7 +110,7 @@ fn run(c: &Value) -> Result<Value,String> {
             "message":String::from_utf8_lossy(&l.message),
             "disruptive":l.disruptive,
         })).collect();
-        outcomes.push(json!({"phases":phases,"logs":server_logs,"audit_logs":audit_logs,"tx":s.tx.iter().map(|(k,v)|json!([k,v])).collect::<Vec<_>>(),"status":s.status,"intervention":intervention,"audit":audit,"audit_error":audit_error}));
+        outcomes.push(json!({"transaction_id":transaction_id,"phases":phases,"logs":server_logs,"audit_logs":audit_logs,"tx":s.tx.iter().map(|(k,v)|json!([k,v])).collect::<Vec<_>>(),"status":s.status,"intervention":intervention,"audit":audit,"audit_error":audit_error}));
     }
     Ok(json!({"load":"accept","reason":"","phase_schema":2,"audit_enabled":audit_enabled,"transactions":outcomes}))
 }

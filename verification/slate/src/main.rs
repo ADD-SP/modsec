@@ -614,6 +614,12 @@ fn validate_observation(value: &Value, case: &Case) -> Result<(), String> {
         if !tx.is_object() {
             return Err(format!("transactions[{i}] must be an object"));
         }
+        let expected_id = format!("slate-tx-{i}");
+        if tx.get("transaction_id").and_then(Value::as_str) != Some(expected_id.as_str()) {
+            return Err(format!(
+                "transactions[{i}].transaction_id must be {expected_id:?} in input order"
+            ));
+        }
         let has_phases = tx.get("phases").is_some_and(Value::is_array);
         let has_returns = tx.get("returns").is_some_and(Value::is_array);
         if !has_phases && !has_returns {
@@ -1561,7 +1567,7 @@ mod tests {
             )
             .is_err()
         );
-        let valid = json!({"load":"accept","reason":"","transactions":[{"phases":[],"logs":[],"intervention":null}]});
+        let valid = json!({"load":"accept","reason":"","transactions":[{"transaction_id":"slate-tx-0","phases":[],"logs":[],"intervention":null}]});
         assert!(validate_observation(&valid, &case).is_ok());
         for invalid in [
             json!({"load":"accept","reason":"","transactions":[]}),
@@ -1578,6 +1584,30 @@ mod tests {
             // an equality verdict; projection alone is intentionally not a validator.
             assert!(validate_observation(&invalid, &case).is_err());
         }
+    }
+
+    #[test]
+    fn transaction_identity_is_required_and_bound_to_input_order() {
+        let case = decode_case(r#"{"v":1,"id":"ids","rules":"","transactions":[{},{}]}"#).unwrap();
+        let observation = |ids: [&str; 2]| {
+            json!({"load":"accept","reason":"","transactions":[
+                {"transaction_id":ids[0],"phases":[],"logs":[],"intervention":null},
+                {"transaction_id":ids[1],"phases":[],"logs":[],"intervention":null}
+            ]})
+        };
+        assert!(validate_observation(&observation(["slate-tx-0", "slate-tx-1"]), &case).is_ok());
+        for ids in [
+            ["slate-tx-1", "slate-tx-0"],
+            ["slate-tx-0", "slate-tx-0"],
+            ["other", "slate-tx-1"],
+        ] {
+            assert!(validate_observation(&observation(ids), &case).is_err());
+        }
+        let missing = json!({"load":"accept","reason":"","transactions":[
+            {"transaction_id":"slate-tx-0","phases":[],"logs":[],"intervention":null},
+            {"phases":[],"logs":[],"intervention":null}
+        ]});
+        assert!(validate_observation(&missing, &case).is_err());
     }
 
     #[test]
@@ -1601,7 +1631,7 @@ mod tests {
     #[cfg(unix)]
     #[test]
     fn persistent_adapter_hang_after_eof_is_killed_and_reaped_within_deadline() {
-        let command = vec!["sh".into(), "-c".into(), "printf '%s\\n' '{\"load\":\"accept\",\"reason\":\"\",\"transactions\":[{\"phases\":[],\"logs\":[],\"intervention\":null}]}'; cat >/dev/null; sleep 30".into()];
+        let command = vec!["sh".into(), "-c".into(), "printf '%s\\n' '{\"load\":\"accept\",\"reason\":\"\",\"transactions\":[{\"transaction_id\":\"slate-tx-0\",\"phases\":[],\"logs\":[],\"intervention\":null}]}'; cat >/dev/null; sleep 30".into()];
         let case =
             decode_case(r#"{"v":1,"id":"shutdown","rules":"","transactions":[{}]}"#).unwrap();
         let started = Instant::now();

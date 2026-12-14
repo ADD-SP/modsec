@@ -89,7 +89,8 @@ static std::string process(yajl_val c) {
         auto wait=number(t,"wait_ms",0); if(wait<0) throw std::runtime_error("wait_ms must be nonnegative");
         std::this_thread::sleep_for(std::chrono::milliseconds(wait));
       if(accepted) {
-        Transaction tx(&ms,&rs,nullptr);
+        const std::string transaction_id = "slate-tx-" + std::to_string(i);
+        Transaction tx(&ms,&rs,transaction_id.c_str(),nullptr);
         std::vector<std::string> probe_snapshots;
         auto snapshot = [&](const char *phase) {
           for(size_t p=0; probes && YAJL_IS_ARRAY(probes) && p<probes->u.array.len; ++p) {
@@ -129,6 +130,7 @@ static std::string process(yajl_val c) {
         auto response=get(t,"response_body");
         if(!stopped){if(response){if(!YAJL_IS_ARRAY(response))throw std::runtime_error("response_body must be chunks array");for(size_t b=0;b<response->u.array.len;b++){auto chunk=response->u.array.values[b];auto s=bytes(chunk,"");tx.appendResponseBody((const unsigned char*)s.data(),s.size());}}sb=tx.processResponseBody();stopped=completed("ResponseBody",sb);}
         if(!stopped){lg=tx.processLogging();completed("Logging",lg);}
+        emit(txg,"transaction_id",transaction_id);
         yajl_gen_string(txg,(const unsigned char*)"returns",7); yajl_gen_array_open(txg); for(int v:returns) yajl_gen_integer(txg,v); yajl_gen_array_close(txg);
         // Keep the phase association explicit: sparse/legacy return arrays
         // must never be aligned to guessed phase indices.
