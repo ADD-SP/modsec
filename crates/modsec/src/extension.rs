@@ -184,6 +184,7 @@ pub struct ActionContext<'a> {
     labels: &'a mut Vec<String>,
 }
 impl<'a> ActionContext<'a> {
+    /// Create an action context for the matching rule.
     pub fn new(rule_id: u32, labels: &'a mut Vec<String>) -> Self {
         Self { rule_id, labels }
     }
@@ -217,6 +218,7 @@ impl ActionRegistry {
     pub fn new() -> Self {
         Self::default()
     }
+    /// Look up a registered action.
     pub fn get(&self, name: &str) -> Option<Arc<dyn Action>> {
         self.actions.get(name).cloned()
     }
@@ -236,6 +238,31 @@ impl ActionRegistry {
     ) -> Result<(), ActionRegistrationError> {
         let name = name.into();
         if name.is_empty() || !name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_') {
+            return Err(ActionRegistrationError::InvalidName(name));
+        }
+        if [
+            "id",
+            "phase",
+            "deny",
+            "block",
+            "pass",
+            "log",
+            "nolog",
+            "status",
+            "chain",
+            "setvar",
+            "msg",
+            "tag",
+            "severity",
+            "skip",
+            "skipAfter",
+            "ctl",
+            "initcol",
+            "capture",
+            "t",
+        ]
+        .contains(&name.as_str())
+        {
             return Err(ActionRegistrationError::InvalidName(name));
         }
         if self.actions.contains_key(&name) {

@@ -143,6 +143,7 @@ fn ctl_audit_engine(control: &str) -> Option<RuleAction> {
 pub(super) fn compile(
     statements: impl IntoIterator<Item = Statement>,
     operators: &crate::OperatorRegistry,
+    action_registry: &crate::ActionRegistry,
     pcre_match_limit: u32,
 ) -> Result<(RuleEngineMode, Vec<Rule>, Vec<String>), LoadError> {
     // Target updates are configuration directives over rules, not executable
@@ -584,6 +585,15 @@ pub(super) fn compile(
                                 "only literal initcol:ip=... and initcol:global=... are supported",
                             ));
                         }
+                    } else if entry.argument.is_none() {
+                        if let Some(custom) = action_registry.get(entry.name) {
+                            compiled.push(RuleAction::Custom(custom));
+                        } else {
+                            return Err(LoadError::new(
+                                line,
+                                format!("unsupported action `{action}`"),
+                            ));
+                        }
                     } else {
                         return Err(LoadError::new(
                             line,
@@ -1023,6 +1033,15 @@ pub(super) fn compile(
                             return Err(LoadError::new(
                                 line,
                                 "only initcol:ip=... and literal initcol:global=... are supported",
+                            ));
+                        }
+                    } else if raw_value.is_none() {
+                        if let Some(custom) = action_registry.get(entry.name) {
+                            compiled_actions.push(RuleAction::Custom(custom));
+                        } else {
+                            return Err(LoadError::new(
+                                line,
+                                format!("unsupported action `{action}`"),
                             ));
                         }
                     } else {
