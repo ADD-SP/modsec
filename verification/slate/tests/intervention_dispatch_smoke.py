@@ -78,6 +78,13 @@ with tempfile.TemporaryDirectory(prefix="slate-intervention-") as tmp:
         # with SecAuditEngine Off; the comparator must use config metadata.
         if name == "candidate":
             assert rows[7]["transactions"][0].get("audit") is None, (name, rows[7])
+        for index in (1, 4, 5, 6):
+            tx = rows[index]["transactions"][0]
+            assert rows[index]["audit_enabled"] and tx.get("audit"), (name, rows[index])
+            if name == "candidate":
+                assert isinstance(tx.get("audit_logs"), list), (name, rows[index])
+                assert isinstance(tx.get("logs"), list), (name, rows[index])
+                assert isinstance(tx["audit"], dict), (name, "structured audit must be retained raw", tx)
         observations[name] = {"command": argv, "returncode": run.returncode, "stdout_raw": run.stdout,
                               "stderr_raw": run.stderr, "rows": rows}
     OUT.parent.mkdir(parents=True, exist_ok=True)
