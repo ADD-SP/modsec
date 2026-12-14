@@ -171,12 +171,6 @@ pub(super) fn compile(
                     .map_err(|_| LoadError::new(line, "invalid target update list"))?;
                 let mut additions = Vec::new();
                 for target in parsed {
-                    if target.excluded {
-                        return Err(LoadError::new(
-                            line,
-                            "negative SecRuleUpdateTargetById targets are not supported yet",
-                        ));
-                    }
                     let family = target.variable.to_ascii_uppercase();
                     let selector = target.selector;
                     let scalar_supported = matches!(
@@ -228,9 +222,10 @@ pub(super) fn compile(
                             "unsupported variable in target update",
                         ));
                     }
+                    let exclusion = if target.excluded { "!" } else { "" };
                     additions.push(selector.map_or_else(
-                        || target.variable.to_owned(),
-                        |s| format!("{}:{s}", target.variable),
+                        || format!("{exclusion}{}", target.variable),
+                        |s| format!("{exclusion}{}:{s}", target.variable),
                     ));
                 }
                 match &mut rules[index].condition {
@@ -239,6 +234,48 @@ pub(super) fn compile(
                         compiled_targets,
                         ..
                     } => {
+                        if compiled_targets.is_none() {
+                            let collection_targets = selectors
+                                .iter()
+                                .filter(|target| {
+                                    matches!(
+                                        target
+                                            .split(':')
+                                            .next()
+                                            .unwrap_or("")
+                                            .to_ascii_uppercase()
+                                            .as_str(),
+                                        "REQUEST_HEADERS" | "ARGS"
+                                    )
+                                })
+                                .cloned()
+                                .collect::<Vec<_>>();
+                            let positions = selectors
+                                .iter()
+                                .enumerate()
+                                .filter_map(|(position, target)| {
+                                    matches!(
+                                        target
+                                            .split(':')
+                                            .next()
+                                            .unwrap_or("")
+                                            .to_ascii_uppercase()
+                                            .as_str(),
+                                        "REQUEST_HEADERS" | "ARGS"
+                                    )
+                                    .then_some(position)
+                                })
+                                .collect::<Vec<_>>();
+                            if !collection_targets.is_empty() {
+                                *compiled_targets = Some(
+                                    crate::target_list::Compiled::new_positioned(
+                                        &collection_targets.join("|"),
+                                        &positions,
+                                    )
+                                    .map_err(|e| LoadError::new(line, e.to_string()))?,
+                                );
+                            }
+                        }
                         if let Some(compiled) = compiled_targets {
                             let mut collection_targets = Vec::new();
                             let mut positions = Vec::new();

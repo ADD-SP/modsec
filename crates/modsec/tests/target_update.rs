@@ -52,10 +52,58 @@ fn target_update_reports_malformed_and_missing_targets() {
             .contains("unknown rule id 19002")
     );
     assert!(Engine
-        .load("SecRuleEngine On\nSecRule ARGS:color \"@streq blue\" \"id:19003,phase:1,deny\"\nSecRuleUpdateTargetById 19003 \"!ARGS:fruit\"\n")
-        .unwrap_err()
-        .to_string()
-        .contains("negative"));
+        .load("SecRuleEngine On\nSecRule ARGS:color \"@streq blue\" \"id:19003,phase:1,deny\"\nSecRuleUpdateTargetById 19003 \"ARGS:\"\n")
+        .is_err());
+}
+
+#[test]
+fn target_update_excludes_named_candidate_without_hiding_other_selectors() {
+    let rules = Engine
+        .load("SecRuleEngine On\nSecRule ARGS:color|ARGS:fruit \"@streq blue\" \"id:19008,phase:1,deny,status:403\"\nSecRuleUpdateTargetById 19008 \"!ARGS:fruit\"\n")
+        .unwrap();
+    let arguments = [
+        Argument {
+            name: b"fruit",
+            value: b"blue",
+        },
+        Argument {
+            name: b"color",
+            value: b"blue",
+        },
+    ];
+    let mut tx = rules.transaction(Request::new("GET").with_arguments(&arguments));
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 19008
+        }
+    );
+}
+
+#[test]
+fn target_update_exclusion_before_definition_and_additions_keep_candidate_identity() {
+    let rules = Engine
+        .load("SecRuleEngine On\nSecRuleUpdateTargetById 19009 \"ARGS:fruit|!ARGS:fruit\"\nSecRule ARGS:color \"@streq blue\" \"id:19009,phase:1,deny,status:403\"\n")
+        .unwrap();
+    let fruit = [Argument {
+        name: b"fruit",
+        value: b"blue",
+    }];
+    let mut tx = rules.transaction(Request::new("GET").with_arguments(&fruit));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    let color = [Argument {
+        name: b"color",
+        value: b"blue",
+    }];
+    let mut tx = rules.transaction(Request::new("GET").with_arguments(&color));
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 19009
+        }
+    );
 }
 
 #[test]
