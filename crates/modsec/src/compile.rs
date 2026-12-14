@@ -48,16 +48,12 @@ fn ctl_remove_ids(control: &str) -> Option<crate::RuleIdRemoval> {
     if !name.eq_ignore_ascii_case("ruleRemoveById") || values.is_empty() {
         return None;
     }
-    let mut ids = Vec::new();
-    let mut ranges = Vec::new();
-    // ModSecurity's action scanner ends an unquoted action value at ASCII
-    // whitespace; a following token is parsed as another action, not an ID.
-    // Keep the public loader aligned instead of accepting a Rust-only list.
-    if values.bytes().any(|byte| byte.is_ascii_whitespace()) {
+    if values.split_ascii_whitespace().count() != 1 {
         return None;
     }
-    {
-        let value = values;
+    let mut ids = Vec::new();
+    let mut ranges = Vec::new();
+    for value in values.split_ascii_whitespace() {
         if let Some((left, right)) = value.split_once('-') {
             if right.contains('-') {
                 return None;
@@ -77,6 +73,16 @@ fn ctl_remove_ids(control: &str) -> Option<crate::RuleIdRemoval> {
     } else {
         Some((ids, ranges))
     }
+}
+
+fn ctl_request_body_processor(control: &str) -> Option<RuleAction> {
+    let (name, processor) = control.split_once('=')?;
+    if !name.eq_ignore_ascii_case("requestBodyProcessor") {
+        return None;
+    }
+    processor
+        .eq_ignore_ascii_case("URLENCODED")
+        .then_some(RuleAction::RequestBodyProcessorUrlEncoded)
 }
 
 /// Validate parsed statements and compile their supported semantics.
@@ -208,6 +214,12 @@ pub(super) fn compile(
                             compiled.push(RuleAction::RemoveByTag {
                                 tag: tag.to_owned(),
                             });
+                        } else if let Some(processor) = ctl_request_body_processor(control) {
+                            compiled.push(processor);
+                        } else if control.split_once('=').is_some_and(|(name, _)| {
+                            name.eq_ignore_ascii_case("requestBodyProcessor")
+                        }) {
+                            return Err(LoadError::new(line, "unsupported request body processor"));
                         } else {
                             return Err(LoadError::new(
                                 line,
@@ -550,6 +562,12 @@ pub(super) fn compile(
                             compiled_actions.push(RuleAction::RemoveByTag {
                                 tag: tag.to_owned(),
                             });
+                        } else if let Some(processor) = ctl_request_body_processor(control) {
+                            compiled_actions.push(processor);
+                        } else if control.split_once('=').is_some_and(|(name, _)| {
+                            name.eq_ignore_ascii_case("requestBodyProcessor")
+                        }) {
+                            return Err(LoadError::new(line, "unsupported request body processor"));
                         } else {
                             return Err(LoadError::new(
                                 line,
@@ -712,6 +730,7 @@ pub(super) fn compile(
                         let supported = matches!(
                             family.as_str(),
                             "REQUEST_METHOD"
+                                | "REQBODY_PROCESSOR"
                                 | "RESPONSE_STATUS"
                                 | "RESPONSE_BODY"
                                 | "RESPONSE_HEADERS"
