@@ -149,6 +149,39 @@ class RustStreamingBridgeTests(unittest.TestCase):
         self.assertIn("bridge_start_error", case["reason"])
         self.assertEqual(rows[-1]["summary"]["errors"], 1)
 
+    def test_stage_execution_error_is_retained_but_not_counted_as_replay(self):
+        import contextlib, io, json, tempfile
+        from unittest.mock import patch
+
+        class Child:
+            def __init__(self, *args, **kwargs):
+                self.stdin = io.StringIO()
+                self.stdout = io.StringIO()
+                self.stderr = io.StringIO()
+                self.returncode = 0
+            def kill(self):
+                pass
+
+        with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory) / "cases.json"
+            source.write_text(json.dumps([{"rules": ["SecRuleEngine On"],
+                "request": {"method": "GET", "uri": "/", "headers": {}},
+                "expected": {"http_code": 200}}]))
+            output = io.StringIO()
+            with patch("sys.argv", ["run_rust_batch.py", directory]), \
+                 patch.object(MODULE.subprocess, "run", return_value=type("Build", (), {"returncode": 0, "stderr": ""})()), \
+                 patch.object(MODULE.subprocess, "Popen", side_effect=Child), \
+                 patch.object(MODULE, "read_child_line", return_value="execution_error\trequest_body: invalid state\n"), \
+                 patch.object(MODULE, "finish_child", return_value={"kind": "ok"}), \
+                 contextlib.redirect_stdout(output):
+                self.assertEqual(MODULE.main(), 0)
+        rows = [json.loads(line) for line in output.getvalue().splitlines()]
+        case = next(row for row in rows if row.get("source", "").endswith("cases.json:0"))
+        self.assertEqual(case["disposition"], "adapter_error")
+        self.assertEqual(case["actual"], {"kind": "stage_execution_error", "diagnostic": "request_body: invalid state"})
+        self.assertTrue(all(value["disposition"] == "not_evaluated" for value in case["assertions"].values()))
+        self.assertEqual(rows[-1]["summary"], {"cases": 1, "replayed": 0, "unsupported": 0, "errors": 1})
+
 class RustObservationTests(unittest.TestCase):
     def test_error_categories_are_not_conflated_with_rejection(self):
         self.assertEqual(MODULE.parse_observation("not-observation"),

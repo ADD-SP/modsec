@@ -277,7 +277,12 @@ def main():
                             "upstream_per_case_config_utf8_hex": hx(UPSTREAM_PER_CASE_CONFIG),
                             "rust_config_applied": False,
                             "field_disposition": fixture_field_dispositions(case)}
-                    totals["replayed"] += 1
+                    # A stage execution failure is not a completed replay. Keep
+                    # its source row and diagnostic, but account it as an error.
+                    if status == "execution_error":
+                        totals["errors"] += 1
+                    else:
+                        totals["replayed"] += 1
             totals["cases"] += 1
             pending.append((item, source_id, wire if 'wire' in locals() else None))
     child_state = {"kind": "start_error", "detail": runner_error} if runner is None else {"kind": "ok"}
