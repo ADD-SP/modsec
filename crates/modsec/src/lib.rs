@@ -313,6 +313,7 @@ pub struct RuleSet {
     response_body_mime_types: Vec<String>,
     response_body_mime_filter_enabled: bool,
     request_body_policy: request_body::BodyPolicy,
+    request_body_json_depth_limit: usize,
     response_body_mime_types_cleared: bool,
 }
 impl RuleSet {
@@ -421,6 +422,7 @@ impl Engine {
         let mut request_body_access = request_body::BodyAccess::On;
         let mut request_body_limit = 13_107_200usize;
         let mut request_body_action = request_body::BodyLimitAction::Reject;
+        let mut request_body_json_depth_limit = 512usize;
         let mut response_body_mime_types_cleared = false;
         for logical in source_map.logical_lines() {
             let original_text = logical.text();
@@ -484,6 +486,13 @@ impl Engine {
                                 ));
                             }
                         };
+                        continue;
+                    }
+                    "SecRequestBodyJsonDepthLimit" => {
+                        request_body_json_depth_limit =
+                            directive.body.trim().parse().map_err(|_| {
+                                LoadError::new(line, "invalid SecRequestBodyJsonDepthLimit value")
+                            })?;
                         continue;
                     }
                     "SecResponseBodyAccess" => {
@@ -621,6 +630,7 @@ impl Engine {
                 action: request_body_action,
                 engine: body_mode,
             },
+            request_body_json_depth_limit,
             response_body_mime_types_cleared,
         })
     }
@@ -888,9 +898,11 @@ impl<'s, 'r> Transaction<'s, 'r> {
             && self.request.request_body().is_some()
         {
             self.request_body_arguments = Some(
-                request_body::parse_json_arguments(decision.inspected_body(), 512).map_err(
-                    |_| TransactionError::State(state::StateError::PreviousExecutionFailed),
-                )?,
+                request_body::parse_json_arguments(
+                    decision.inspected_body(),
+                    self.ruleset.request_body_json_depth_limit,
+                )
+                .map_err(|_| TransactionError::State(state::StateError::PreviousExecutionFailed))?,
             );
         }
         let request = if self.request.request_body().is_some() {

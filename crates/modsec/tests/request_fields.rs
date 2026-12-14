@@ -98,6 +98,32 @@ fn json_body_arguments_are_extracted_and_errors_are_observable() {
 }
 
 #[test]
+fn json_depth_limit_directive_controls_the_request_processor() {
+    let headers = [Header {
+        name: b"Content-Type",
+        value: b"application/json",
+    }];
+    let body = br#"{"fruit":"pear"}"#;
+    let run = |config: &str| {
+        let rules = modsec::Engine.load(config).unwrap();
+        let mut tx = rules.transaction(
+            Request::new("POST")
+                .with_headers(&headers)
+                .with_request_body(body),
+        );
+        tx.process_request_headers().unwrap();
+        tx.process_request_body()
+    };
+    assert!(run("SecRuleEngine On\nSecRequestBodyJsonDepthLimit 0\n").is_err());
+    assert!(run("SecRuleEngine On\nSecRequestBodyJsonDepthLimit 4\n").is_ok());
+    assert!(
+        modsec::Engine
+            .load("SecRequestBodyJsonDepthLimit nope\n")
+            .is_err()
+    );
+}
+
+#[test]
 fn phase_two_parses_and_exposes_urlencoded_body_per_transaction() {
     let rules = modsec::Engine.load("SecRuleEngine On\n").unwrap();
     let headers = [Header {
