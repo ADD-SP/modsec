@@ -454,6 +454,9 @@ mod tests {
                 .contains("offline record snapshot")
         );
         assert_eq!(failed["stages"][3]["status"], "failed");
+        for later_phase in 4..7 {
+            assert_eq!(failed["stages"][later_phase]["status"], "not_executed");
+        }
         assert!(failed["server_logs"].as_array().unwrap().is_empty());
 
         let not_run = &observed["transactions"][2];
