@@ -40,9 +40,6 @@ pub(super) fn request_headers(
         // state after this rule's earlier actions have run.
         let mut capture_subject: Option<Vec<u8>> = None;
         let matches = match &rule.condition {
-            RuleCondition::Group(predicates) => {
-                evaluate_group(predicates, method, state, ip_collection_key, collections)?
-            }
             RuleCondition::Always => true,
             RuleCondition::Marker { .. } => false,
             RuleCondition::RequestVariables {
@@ -321,122 +318,6 @@ pub(super) fn request_headers(
     Ok((Outcome::Continue, messages))
 }
 
-fn evaluate_group(
-    predicates: &[RuleCondition],
-    method: &[u8],
-    state: &mut TransactionState,
-    ip_collection_key: &mut Option<String>,
-    collections: &CollectionStore,
-) -> Result<bool, TransactionError> {
-    for predicate in predicates {
-        let matched = match predicate {
-            RuleCondition::Group(children) => {
-                evaluate_group(children, method, state, ip_collection_key, collections)?
-            }
-            RuleCondition::Always => true,
-            RuleCondition::Marker { .. } => false,
-            RuleCondition::MethodOperator {
-                operator,
-                parameter,
-                negated,
-            } => {
-                let matched = match operator {
-                    MethodOperator::String(op) => op.evaluate(method, parameter.as_bytes()),
-                    MethodOperator::Numeric(op) => op.evaluate(method, parameter.as_bytes()),
-                    MethodOperator::Regex { regex, negated } => {
-                        crate::operators::negate(regex.is_match(method)?, *negated)
-                    }
-                };
-                if matches!(operator, MethodOperator::Regex { .. }) {
-                    matched
-                } else {
-                    crate::operators::negate(matched, *negated)
-                }
-            }
-            RuleCondition::TxValue {
-                name,
-                operator,
-                parameter,
-                negated,
-            } => {
-                let value = state.get_bytes(name)?;
-                let rhs = state.expand_bytes(parameter.as_bytes())?;
-                let (matched, present) = match value {
-                    Some(value) => match operator {
-                        MethodOperator::String(op) => (op.evaluate(value, &rhs), true),
-                        MethodOperator::Numeric(op) => (op.evaluate(value, &rhs), true),
-                        MethodOperator::Regex { regex, .. } => (regex.is_match(value)?, true),
-                    },
-                    None => (false, false),
-                };
-                present && crate::operators::negate(matched, *negated)
-            }
-            RuleCondition::TxCount {
-                name,
-                operator,
-                parameter,
-            } => {
-                let reference_text = format!("&TX:{name}");
-                let reference = crate::state::TxReference::parse(&reference_text)?;
-                let count = state.lookup(reference)?.count.to_string();
-                operator.evaluate(count.as_bytes(), parameter.as_bytes())
-            }
-            RuleCondition::TxRegex {
-                regex,
-                operator,
-                parameter,
-                negated,
-            } => {
-                let rhs = state.expand_bytes(parameter.as_bytes())?;
-                let mut matched = false;
-                let mut present = false;
-                for (name, value) in state.entries() {
-                    if regex.is_match(name.as_bytes())? {
-                        present = true;
-                        let current = match operator {
-                            MethodOperator::String(op) => op.evaluate(value, &rhs),
-                            MethodOperator::Numeric(op) => op.evaluate(value, &rhs),
-                            MethodOperator::Regex { regex, .. } => regex.is_match(value)?,
-                        };
-                        matched |= current;
-                    }
-                }
-                present && crate::operators::negate(matched, *negated)
-            }
-            RuleCondition::IpValue {
-                name,
-                operator,
-                parameter,
-                negated,
-            } => {
-                let value = if let Some(key) = ip_collection_key.as_deref() {
-                    collections
-                        .get(
-                            Collection::Ip,
-                            &format!("{key}:{}", name.to_ascii_lowercase()),
-                        )
-                        .map_err(StateError::from)?
-                } else {
-                    None
-                };
-                let matched = match value.as_deref() {
-                    None => false,
-                    Some(value) => match operator {
-                        MethodOperator::String(op) => op.evaluate(value, parameter.as_bytes()),
-                        MethodOperator::Numeric(op) => op.evaluate(value, parameter.as_bytes()),
-                        MethodOperator::Regex { regex, .. } => regex.is_match(value)?,
-                    },
-                };
-                crate::operators::negate(matched, *negated)
-            }
-        };
-        if !matched {
-            return Ok(false);
-        }
-    }
-    Ok(true)
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -444,58 +325,6 @@ mod tests {
 
     fn empty_store() -> CollectionStore {
         CollectionStore::default()
-    }
-
-    #[test]
-    fn predicate_group_requires_every_condition_in_order() {
-        let rule = Rule {
-            condition: RuleCondition::Group(vec![
-                RuleCondition::MethodOperator {
-                    operator: MethodOperator::String(crate::operators::StringOperator::Streq),
-                    parameter: "POST".into(),
-                    negated: false,
-                },
-                RuleCondition::TxValue {
-                    name: "flag".into(),
-                    operator: MethodOperator::String(crate::operators::StringOperator::Streq),
-                    parameter: "yes".into(),
-                    negated: false,
-                },
-            ]),
-            actions: vec![RuleAction::Deny { status: 403 }],
-            id: 42,
-            phase: 1,
-            log: true,
-            message: None,
-            logdata: None,
-            tags: Vec::new(),
-            version: None,
-            severity: None,
-            audit_logging: None,
-        };
-        let mut state = TransactionState::default();
-        state.apply_setvar_bytes(b"setvar:TX.flag=yes").unwrap();
-        let collections = empty_store();
-        let mut ip_key = None;
-        assert!(matches!(
-            request_headers(
-                true,
-                std::slice::from_ref(&rule),
-                b"POST",
-                &mut state,
-                &mut ip_key,
-                &collections
-            )
-            .unwrap()
-            .0,
-            Outcome::Deny { rule_id: 42, .. }
-        ));
-        assert_eq!(
-            request_headers(true, &[rule], b"GET", &mut state, &mut ip_key, &collections)
-                .unwrap()
-                .0,
-            Outcome::Continue
-        );
     }
 
     #[test]

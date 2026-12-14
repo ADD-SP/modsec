@@ -155,8 +155,6 @@ pub enum Outcome {
 /// Condition stored in the immutable executable rule representation.
 #[derive(Debug, Clone)]
 enum RuleCondition {
-    /// Ordered predicates evaluated as a conjunction. Empty groups match.
-    Group(Vec<RuleCondition>),
     Always,
     /// Apply an operator to every value resolved from request selectors.
     RequestVariables {
