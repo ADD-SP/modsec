@@ -54,4 +54,4 @@ verification/official/scripts/run-candidate-unit /tmp/engine /opt/modsecurity-3.
 依赖修正：候选运行器锁文件现固定为符合资格的 `getrandom 0.4.3`；此前的 `0.4.4` 在引入时仅发布 163.81 小时，不符合 §6.3，不能视为豁免。范围和详情见清单。
 
 
-候选回归自测覆盖真实引擎成功阶段和多事务关联。阶段回调失败保留行为由运行器单元测试中的确定性隔离回调模拟覆盖；引擎 API 未提供可注入的良性阶段失败接口，因此这不是引擎实际阶段失败的证据。测试断言此前观测得以保留、失败阶段及停止被明确标出、后续阶段未被提升为成功观测，；另外的运行器自测夹具仍验证批次行关联。
+候选回归自测覆盖真实引擎成功阶段、多事务关联及真实事务阶段失败。公开测试扩展在 RequestBody 阶段执行动作并返回普通错误，此前 RequestHeaders 阶段已产生日志；测试核对保留的服务器日志、精确阶段序列/数量、execution-error 状态、失败阶段错误以及后续阶段缺失。可运行 `verification/official/scripts/run-candidate-regression-selftest /tmp/engine` 复现；脚本会构建并测试隔离运行器，且检查合成 JSONL 集成夹具。此良性合成用例仅证明适配器行为，不是官方语料或兼容性证据。

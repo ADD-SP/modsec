@@ -242,51 +242,56 @@ mod tests {
     use super::*;
     use std::io::Read;
 
-    // Deterministic model of the runner's stage callback contract: observations
-    // completed before an error survive, the error is explicit, and later
-    // callbacks are never treated as successful observations.
-    fn simulate_stage_callbacks<T, E>(
-        stages: &[T],
-        mut callback: impl FnMut(&T) -> Result<Value, E>,
-    ) -> (Vec<Value>, Option<String>)
-    where
-        T: std::fmt::Debug,
-        E: std::fmt::Display,
-    {
-        let mut observations = Vec::new();
-        for stage in stages {
-            match callback(stage) {
-                Ok(observation) => observations.push(json!({
-                    "stage": format!("{stage:?}"), "observation": observation
-                })),
-                Err(error) => {
-                    observations.push(json!({"stage":format!("{stage:?}"),"error":error.to_string()}));
-                    return (observations, Some(format!("{stage:?}: {error}")));
-                }
-            }
+    use modsec::{
+        ast::RuleSetAst,
+        extension::{Action, ActionFactory, ExtensionError, MutationContext},
+        registry::RegistryBuilder,
+        seclang,
+    };
+
+    struct FailureActionFactory;
+    impl ActionFactory for FailureActionFactory {
+        fn compile(&self, _: &[u8]) -> Result<Box<dyn Action>, ExtensionError> {
+            Ok(Box::new(FailureAction))
         }
-        (observations, None)
+    }
+    struct FailureAction;
+    impl Action for FailureAction {
+        fn execute(&self, _: &mut dyn MutationContext) -> Result<(), ExtensionError> {
+            Err(ExtensionError::new("synthetic action failure"))
+        }
     }
 
     #[test]
-    fn simulated_phase_callback_failure_retains_prior_observations_and_stops() {
-        let stages = ["headers", "body", "response", "late"];
-        let mut called = Vec::new();
-        let (observations, failure) = simulate_stage_callbacks(&stages, |stage| {
-            called.push(*stage);
-            if *stage == "response" {
-                Err("injected benign callback failure")
-            } else {
-                Ok(json!({"value":format!("seen-{stage}")}))
-            }
+    fn real_phase_failure_retains_observations_from_actual_transaction() {
+        let source = b"SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq GET\" \"id:701,phase:1,pass,log,msg:'prior request headers'\"\nSecRule REQUEST_BODY \"@streq payload\" \"id:702,phase:2,pass,failaction\"\nSecRule RESPONSE_BODY \"@streq later\" \"id:703,phase:4,pass,log,msg:'must not run'\"";
+        let ast: RuleSetAst = seclang::parse(1, source).expect("synthetic rules parse");
+        let mut builder = RegistryBuilder::new();
+        builder.action("failaction", FailureActionFactory).expect("register action");
+        let engine = Engine::compile_with(&ast, builder.build()).expect("synthetic engine compiles");
+        let tx = json!({
+            "id":"phase-failure", "method":"GET", "uri":"/synthetic", "version":"1.1",
+            "request_body":"payload", "response_body":"later", "client_ip":"127.0.0.1",
+            "server_ip":"127.0.0.1", "protocol":"HTTP/1.1", "status":200,
+            "client_port":1234, "server_port":80, "request_headers":[], "response_headers":[]
         });
-        assert_eq!(called, ["headers", "body", "response"]);
-        assert_eq!(observations.len(), 3);
-        assert_eq!(observations[0]["observation"]["value"], "seen-headers");
-        assert_eq!(observations[1]["observation"]["value"], "seen-body");
-        assert_eq!(observations[2]["error"], "injected benign callback failure");
-        assert_eq!(failure.as_deref(), Some("\"response\": injected benign callback failure"));
-        assert!(observations.iter().all(|entry| entry["stage"] != "late"));
+
+        let observation = run_transaction(&engine, "phase-failure", 0, &tx).expect("valid transaction");
+        assert_eq!(observation["status"], "execution_error");
+        assert_eq!(observation["errors"].as_array().unwrap().len(), 1);
+        assert_eq!(observation["errors"][0]["phase"], "RequestBody");
+        assert!(observation["errors"][0]["display"].as_str().unwrap().contains("synthetic action failure"));
+        let stages = observation["stages"].as_array().unwrap();
+        assert_eq!(stages.len(), 2);
+        assert_eq!(stages[0]["stage"], "RequestHeaders");
+        assert_eq!(stages[1]["stage"], "RequestBody");
+        assert!(stages[1]["error"].as_str().unwrap().contains("synthetic action failure"));
+        let logs = stages[0]["server_logs"].as_array().unwrap();
+        assert_eq!(logs.len(), 1);
+        assert_eq!(logs[0]["message"], "prior request headers");
+        assert_eq!(logs[0]["rule_id"], json!(b"701"));
+        assert!(stages[1]["server_logs"].as_array().unwrap().is_empty());
+        assert!(stages.iter().all(|stage| stage["stage"] != "ResponseBody"));
     }
 
     struct BrokenReader {

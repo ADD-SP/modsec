@@ -28,7 +28,7 @@ Reference unit reproduction (runs official test inputs):
 verification/official/scripts/run-reference-unit "$PWD"
 ```
 
-The candidate regression self-test covers successful live engine phases and multi-transaction correlation. Phase-callback failure retention is covered by a deterministic isolated callback simulation in the runner unit tests; the engine API does not provide a benign phase-failure injection seam, so this is not evidence of a live engine phase failure. The test asserts prior observations survive, the failing stage and stop are explicit, no later stage is promoted, ; separate runner smoke fixtures still verify batch row correlation.
+The candidate regression self-test covers successful live engine phases, multi-transaction correlation, and a real transaction phase failure. Its public test extension returns an ordinary error from an action during RequestBody after RequestHeaders has logged; the test checks the retained server log, exact stage sequence/count, execution-error status, failing-stage error, and absence of later stages. Run `verification/official/scripts/run-candidate-regression-selftest /tmp/engine` to reproduce; it builds/tests the isolated runner and checks the synthetic JSONL integration fixture. This benign synthetic case is adapter evidence only, not official-corpus or compatibility evidence.
 
 Synthetic-only checks:
 
