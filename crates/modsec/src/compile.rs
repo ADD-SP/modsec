@@ -36,6 +36,9 @@ pub(super) fn compile(
     // A SecRule without an action list is a chain continuation. Keep its
     // predicate until the terminal member supplies the chain's metadata/actions.
     let mut pending_chain = Vec::new();
+    // Rule identity belongs to the chain starter, not its terminal predicate.
+    let mut pending_chain_id = None;
+    let mut pending_chain_phase = None;
     for statement in statements {
         if !pending_chain.is_empty() && !matches!(&statement, Statement::Rule { .. }) {
             return Err(LoadError::new(
@@ -206,11 +209,22 @@ pub(super) fn compile(
                     }
                 }
                 if chain {
+                    let starter_id = id.ok_or_else(|| LoadError::new(line, "missing id"))?;
+                    if starter_id == 0 || !ids.insert(starter_id) {
+                        return Err(LoadError::new(line, "invalid or duplicate rule id"));
+                    }
+                    pending_chain_id = Some(starter_id);
+                    pending_chain_phase = phase;
                     pending_chain.push(condition);
                     continue;
                 }
-                let id = id.ok_or_else(|| LoadError::new(line, "missing id"))?;
-                let phase = phase.ok_or_else(|| LoadError::new(line, "missing phase"))?;
+                let inherited_starter_id = id.is_none() && pending_chain_id.is_some();
+                let id = id
+                    .or(pending_chain_id.take())
+                    .ok_or_else(|| LoadError::new(line, "missing id"))?;
+                let phase = phase
+                    .or(pending_chain_phase.take())
+                    .ok_or_else(|| LoadError::new(line, "missing phase"))?;
                 if phase != 1
                     || (!deny
                         && !pass
@@ -226,7 +240,7 @@ pub(super) fn compile(
                 if id == 0 {
                     return Err(LoadError::new(line, "id must be nonzero"));
                 }
-                if !ids.insert(id) {
+                if !inherited_starter_id && !ids.insert(id) {
                     return Err(LoadError::new(line, "duplicate rule id"));
                 }
                 let status = status.unwrap_or(403);
