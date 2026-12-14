@@ -90,9 +90,7 @@ pub(crate) fn parse<'a>(
 fn disposition_name(headers: &[u8]) -> Option<&[u8]> {
     for line in headers.split(|b| *b == b'\n') {
         let line = line.strip_suffix(b"\r").unwrap_or(line);
-        let Some((key, value)) = line.split_once_byte(b':') else {
-            return None;
-        };
+        let (key, value) = line.split_once_byte(b':')?;
         if key.eq_ignore_ascii_case(b"content-disposition") {
             for param in value.split(|b| *b == b';').skip(1) {
                 let Some((k, v)) = param.split_once_byte(b'=') else {
