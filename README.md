@@ -5,6 +5,13 @@ This slice supports `SecRuleEngine On`, `@streq VALUE`, and static `@rx PATTERN`
 Unsupported directives, variables, operators, and actions return `LoadError`;
 they are not silently accepted.
 
+`Engine::load_file` expands local `Include` directives in place, relative to
+the containing file. Filename-only `*` and `?` patterns are supported and
+matches are expanded in lexicographic path order. A pattern with no matches is
+an error. Character classes, brace expansion, wildcards in directory
+components, recursive globbing, and shell command/substitution expansion are
+not supported; shell commands are never executed.
+
 ## Run
 
 ```sh
@@ -134,3 +141,8 @@ Apache-2.0、MIT、Unicode-3.0，拒绝重复版本及通配符依赖，并仅�
 尚未实现 URI/请求头/请求体变量、规则链、转换、通用操作符、其他动作、持久化、
 审计日志或后续阶段。解析器仅覆盖上述子集，遇到不支持语法会报告行号。除已测试
 子集外，不声称兼容 ModSecurity。
+
+`Engine::load_file` 会在原位置展开本地 `Include`，路径相对于包含指令的文件。
+支持仅作用于文件名的 `*` 和 `?`，匹配项按路径字典序展开；无匹配时返回错误。
+不支持字符类、大括号展开、目录组件中的通配符、递归 glob 或 shell 命令/替换；
+不会执行 shell 命令。
