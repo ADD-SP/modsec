@@ -299,6 +299,18 @@ fn compiled_exact_names_are_ascii_case_insensitive_and_related_families_fall_bac
             .process_request_headers().unwrap(),
         Outcome::Deny { status: 403, rule_id: 787 }
     );
+
+    let related = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        r#"SecRule ARGS_POST|ARGS_NAMES|REQUEST_HEADERS_NAMES|REQUEST_HEADERS_COUNT|REQUEST_HEADERS|!REQUEST_HEADERS:X-None "@streq hit" "id:788,phase:1,deny""#,
+        "\n",
+    )).unwrap();
+    let post_args = [Argument { name: b"q", value: b"hit" }];
+    assert_eq!(
+        related.transaction(Request::new("POST").with_argument_sources(None, Some(&post_args)).with_headers(&headers))
+            .process_request_headers().unwrap(),
+        Outcome::Deny { status: 403, rule_id: 788 }
+    );
 }
 
 #[test]
