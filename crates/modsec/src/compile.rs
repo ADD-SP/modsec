@@ -614,6 +614,7 @@ pub(super) fn compile(
                             "none" => transformations.clear(),
                             t => transformations.push(match t {
                                 "lowercase" => crate::Transformation::Lowercase,
+                                "utf8toUnicode" => crate::Transformation::Utf8ToUnicode,
                                 "trim" => crate::Transformation::Trim,
                                 "removeWhitespace" => crate::Transformation::RemoveWhitespace,
                                 "removeNulls" => crate::Transformation::RemoveNulls,
