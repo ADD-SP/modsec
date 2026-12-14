@@ -1,6 +1,6 @@
 //! Safe, bounded XPath-like selectors used by the supported CRS XML targets.
 //!
-//! This intentionally implements only `/*` (document element's children) and
+//! This intentionally implements only `/*` (the document element) and
 //! `//@*` (attributes in document order); other expressions are errors.
 
 use roxmltree::{Document, Node};
@@ -43,14 +43,10 @@ pub fn select(source: &str, selector: &str) -> Result<Vec<XmlValue>, XmlError> {
     let document = Document::parse(source).map_err(|e| XmlError(format!("invalid XML: {e}")))?;
     let root = document.root_element();
     match selector {
-        "/*" => Ok(root
-            .children()
-            .filter(Node::is_element)
-            .map(|node| XmlValue {
-                value: element_string_value(node),
-                attribute: None,
-            })
-            .collect()),
+        "/*" => Ok(vec![XmlValue {
+            value: element_string_value(root),
+            attribute: None,
+        }]),
         "//@*" => Ok(document
             .descendants()
             .filter(Node::is_element)
@@ -79,7 +75,7 @@ mod tests {
                 .iter()
                 .map(|v| v.value.as_str())
                 .collect::<Vec<_>>(),
-            ["apple", "banana"]
+            ["applebanana"]
         );
         assert_eq!(
             select(xml, "//@*")
@@ -94,6 +90,7 @@ mod tests {
     fn element_value_includes_nested_descendant_text() {
         let values = select("<root><fruit>red<b>gold</b> green</fruit></root>", "/*").unwrap();
         assert_eq!(values[0].value, "redgold green");
+        assert_eq!(values.len(), 1);
     }
 
     #[test]
