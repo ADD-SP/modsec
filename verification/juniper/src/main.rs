@@ -290,13 +290,17 @@ impl Derivation<'_> {
         let prefix_len = self.alternative("actions_may_quoted_recursive", 3);
         let mut action_nodes = Vec::with_capacity(prefix_len + 1);
         for _ in 0..prefix_len {
-            action_nodes.push(match self.alternative("act_non_disruptive", 6) {
+            action_nodes.push(match self.alternative("act_non_disruptive", 10) {
                 0 => "setvar:tx.juniper=+1",
                 1 => "setvar:tx.juniper=2",
                 2 => "expirevar:tx.juniper=60",
                 3 => "capture",
                 4 => "logdata:%{MATCHED_VAR}",
-                _ => "msg:'juniper derived'",
+                5 => "msg:'juniper derived'",
+                6 => "tag:'juniper-generated'",
+                7 => "severity:5",
+                8 => "log",
+                _ => "nolog",
             });
         }
         action_nodes.push(match self.alternative("act_tail", 5) {
@@ -790,6 +794,12 @@ mod tests {
                 .iter()
                 .any(|a| a.contains("setvar:") && a.contains("pass"))
         );
+        for required in ["tag:'juniper-generated'", "severity:5", "nolog"] {
+            assert!(
+                actions.iter().any(|a| a.contains(required)),
+                "unreached action node: {required}"
+            );
+        }
     }
 
     #[test]
