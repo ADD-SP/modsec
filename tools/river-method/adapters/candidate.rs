@@ -21,14 +21,17 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         let source = String::from_utf8(rule)?;
         let engine = Engine::new();
         match engine.load_rules(&source) {
-            Err(e) => println!("load=0;error={}", hex(&e.to_string())),
+            Err(e) => println!("load=0;accepted=0;reason={};scope=load-only", hex(&e.to_string())),
             Ok(rules) => {
                 let methods = if methods.is_empty() { vec![] } else { methods.split(',').map(decode).collect::<Result<Vec<_>,_>>()? };
-                let mut out = format!("load=1;error={}", hex(""));
+                // `load=1` is this API's boolean acceptance, not the reference
+                // API's successful rule count. Preserve it and expose only the
+                // common accepted/rejected fact for paired comparison.
+                let mut out = format!("load=1;accepted=1;reason=;scope=load,method,intervention-id,status");
                 for (i, method) in methods.iter().enumerate() {
                     let mut tx = engine.transaction(&rules, method, b"/example");
                     let obs = tx.process_request_headers();
-                    match obs { Some(o) => out.push_str(&format!(";tx={i},0,0,0,1,{},1", o.status)), None => out.push_str(&format!(";tx={i},0,0,0,0,0,0")) }
+                    match obs { Some(o) => out.push_str(&format!(";tx={i};intervention=1;id={};status={}", o.rule_id, o.status)), None => out.push_str(&format!(";tx={i};intervention=0;id=unavailable;status=unavailable")) }
                 }
                 println!("{out}");
             }

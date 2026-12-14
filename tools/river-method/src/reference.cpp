@@ -50,7 +50,9 @@ int main() {
         modsecurity::RulesSet rs;
         int loaded=rs.load(rules.c_str());
         std::ostringstream out;
-        out << "load=" << loaded << ";error=" << hex(rs.getParserError());
+        out << "load=" << loaded << ";accepted=" << (loaded > 0)
+            << ";reason=" << hex(rs.getParserError())
+            << ";scope=load,method,intervention,status;raw_load=" << loaded;
         // RulesSet::load returns a positive rule count on success, zero on error.
         if (loaded>0) for (size_t i=0;i<methods.size();++i) {
             modsecurity::Transaction tx(ms,&rs,nullptr);
@@ -59,8 +61,10 @@ int main() {
             int h=tx.processRequestHeaders();
             modsecurity::ModSecurityIntervention it{};
             bool intervened=tx.intervention(&it);
-            out << ";tx=" << i << ',' << c << ',' << u << ',' << h << ','
-                << intervened << ',' << it.status << ',' << it.disruptive;
+            out << ";tx=" << i << ";connection=" << c << ";uri=" << u
+                << ";headers=" << h << ";intervention=" << intervened
+                << ";id=unavailable;status=" << (intervened ? std::to_string(it.status) : "unavailable")
+                << ";disruptive=" << (intervened ? std::to_string(it.disruptive) : "unavailable");
             modsecurity::intervention::free(&it);
         }
         std::cout << out.str() << '\n';
