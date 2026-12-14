@@ -77,6 +77,14 @@ pub fn apply_transformations<'a>(
     input: &'a [u8],
     transformations: &[Transformation],
 ) -> Cow<'a, [u8]> {
+    apply_transformations_with_unicode_map(input, transformations, None)
+}
+
+pub(crate) fn apply_transformations_with_unicode_map<'a>(
+    input: &'a [u8],
+    transformations: &[Transformation],
+    unicode_map: Option<&[u8; 65536]>,
+) -> Cow<'a, [u8]> {
     let start = transformations
         .iter()
         .rposition(|item| *item == Transformation::None)
@@ -92,7 +100,7 @@ pub fn apply_transformations<'a>(
             Transformation::RemoveWhitespace => remove_whitespace(value),
             Transformation::RemoveNulls => remove_nulls(value),
             Transformation::UrlDecode => url_decode(value),
-            Transformation::UrlDecodeUni => url_decode_uni(value),
+            Transformation::UrlDecodeUni => url_decode_uni(value, unicode_map),
             Transformation::HexEncode => hex_encode(value),
             Transformation::Sha1 => sha1(value),
             Transformation::HtmlEntityDecode => html_entity_decode(value),
@@ -608,7 +616,7 @@ fn hex_encode(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
     Cow::Owned(result)
 }
 
-fn url_decode_uni(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
+fn url_decode_uni<'a>(value: Cow<'a, [u8]>, unicode_map: Option<&[u8; 65536]>) -> Cow<'a, [u8]> {
     let bytes = value.as_ref();
     let mut out = Vec::with_capacity(bytes.len());
     let mut i = 0;
@@ -631,7 +639,10 @@ fn url_decode_uni(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
             let cp = (a as u16) << 12 | (b as u16) << 8 | (c as u16) << 4 | d as u16;
             // Default 20127 mapping is byte identity for U+0000..U+00FF,
             // plus the full-width ASCII block (U+FF01..U+FF5E).
-            if cp <= 0xff {
+            if let Some(map) = unicode_map {
+                if map[cp as usize] != 0 { out.push(map[cp as usize]); }
+                else { out.extend_from_slice(&bytes[i..i + 6]); }
+            } else if cp <= 0xff {
                 out.push(cp as u8);
             } else if (0xff01..=0xff5e).contains(&cp) {
                 out.push((cp - 0xfee0) as u8);
