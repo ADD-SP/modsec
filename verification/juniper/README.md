@@ -64,12 +64,21 @@ Current-checkout reference effect rerun: built `reference-smoke.cpp` against `pk
 
 Action-node breadth increment: recursive grammar `act` selection now includes generated `tag`, `severity`, `log`, and `nolog` nodes in addition to TX mutation, expiration, capture, message, and logdata nodes; tests assert the added alternatives are reachable in deterministic sampling. Seed 141421, 512 grammar cases (revisions after this change), all loaded through the unmodified v3.0.17 public `RulesSet::loadFromUri` API (512 accepted, 0 rejected). This is sampled load validation; host-effect semantics for the added metadata/log action alternatives were not independently compared.
 
-The grammar-mode operator derivation now covers 27 alternative operator forms
+The grammar-mode operator derivation now covers 25 alternative operator forms
 from the official parser's `op` production, including argumentless validation
 and detection operators, numeric comparisons, string comparisons, IP match,
-and negated forms. A deterministic reachability test exercises all declared
-families. This is still a finite modeled subset, not the entire operator
-production or semantic compatibility guarantee.
+and negated forms. Optional file-inspection operators are omitted because the
+local reference build rejects them without external inspection setup. A
+deterministic reachability test exercises the emitted alternatives. This is
+still a finite modeled subset, not the entire operator production or semantic
+compatibility guarantee.
+
+The recursive transformation-node sampler has also been widened from 10 to 36
+names drawn from the v3.0.17 `act` transformation alternatives. A fresh
+512-rule grammar sample (seed 883401) loaded in full through the unmodified
+installed reference `RulesSet::loadFromUri` API. This bounded parser check does
+not verify transformation results; the sampler continues to compose one to
+three distinct nodes (or exclusive `t:none`).
 
 Current-checkout repeatable reference effect check (seed 7, foundation indices
 1 and 2): the public API harness compiled against `pkg-config modsecurity`

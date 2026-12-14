@@ -239,7 +239,7 @@ impl Derivation<'_> {
         // Operator alternatives mirror SecLang's `op` productions in the
         // pinned v3.0.17 parser. Argument-bearing terminals stay attached to
         // their production; negation is a separate grammar form.
-        let op = match self.alternative("op", 27) {
+        let op = match self.alternative("op", 25) {
             0 => "@streq GET",
             1 => "@rx ^/",
             2 => "@contains hit",
@@ -263,9 +263,7 @@ impl Derivation<'_> {
             20 => "@ipMatch 127.0.0.1",
             21 => "@validateUrlEncoding",
             22 => "@validateUtf8Encoding",
-            23 => "@inspectFileNames",
-            24 => "@inspectFile",
-            25 => "@detectSQLi",
+            23 => "@detectSQLi",
             _ => "@detectXSS",
         };
         // Derive a bounded recursive action list from `actions_may_quoted ->
@@ -286,6 +284,31 @@ impl Derivation<'_> {
                 "removeNulls",
                 "replaceNulls",
                 "normalizePath",
+                "normalizePathWin",
+                "removeWhitespace",
+                "urlDecodeUni",
+                "urlEncode",
+                "base64Encode",
+                "base64Decode",
+                "base64DecodeExt",
+                "cmdLine",
+                "cssDecode",
+                "escapeSeqDecode",
+                "hexEncode",
+                "hexDecode",
+                "htmlEntityDecode",
+                "jsDecode",
+                "length",
+                "md5",
+                "sha1",
+                "parityEven7bit",
+                "parityOdd7bit",
+                "parityZero7bit",
+                "removeComments",
+                "removeCommentsChar",
+                "replaceComments",
+                "sqlHexDecode",
+                "utf8toUnicode",
             ];
             let length = self.alternative("transformation_sequence_recursive", 3) + 1;
             let mut selected = Vec::with_capacity(length);
