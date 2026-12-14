@@ -131,6 +131,10 @@ This wire-through supports method, URI, version, ordered request headers, and
 text request body/data. Header pair lists preserve repeated names and empty
 values; ordinary YAML mappings remain constrained by YAML's duplicate-key
 model. Inputs are UTF-8 encoded as bytes and hex-framed without normalization.
+The BODY frame preserves absent versus explicitly empty input; arbitrary bytes
+are carried as hex. The Rust bridge invokes request-body processing only for
+non-empty bytes, matching the supplied v3.0.17 runner declaration
+(`appendRequestBody` and `processRequestBody` are guarded by `!body.empty()`).
 Header and body processing use the public Rust `Request` and `Transaction` APIs.
 Unsupported fields and unevaluated predictions are explicitly listed; the Rust
 output reports actual load diagnostics, header/body outcomes and stored message

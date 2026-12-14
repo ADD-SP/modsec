@@ -6,6 +6,125 @@
 //! current action list; it does not transform bytes itself.
 
 use std::borrow::Cow;
+use std::sync::Arc;
+
+/// A transformation prepared for execution, including per-ruleset extensions.
+#[derive(Clone)]
+pub enum PreparedTransformation {
+    BuiltIn(Transformation),
+    Custom(Arc<dyn crate::extension::Transformation>),
+}
+
+/// Resolve a SecLang transformation name against the built-in vocabulary and
+/// one loader's custom registry. Custom registrations intentionally take
+/// precedence only for names that are not built-ins.
+pub(crate) fn prepare(
+    name: &str,
+    registry: &crate::TransformationRegistry,
+) -> Result<PreparedTransformation, String> {
+    if let Some(builtin) = resolve_builtin(name) {
+        return Ok(PreparedTransformation::BuiltIn(builtin));
+    }
+    registry
+        .get(name)
+        .map(PreparedTransformation::Custom)
+        .ok_or_else(|| format!("unsupported transformation `{name}`"))
+}
+
+/// Resolve a transformation name against this loader's built-ins and custom registry.
+/// This is a compilation-time operation; the returned immutable plan can be shared.
+pub fn prepare_registered(
+    name: &str,
+    registry: &crate::TransformationRegistry,
+) -> Result<PreparedTransformation, TransformationResolutionError> {
+    prepare(name, registry).map_err(|_| TransformationResolutionError::UnknownName(name.to_owned()))
+}
+
+/// A transformation name could not be resolved during compilation.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum TransformationResolutionError {
+    /// Neither a built-in nor this registry contains the requested name.
+    UnknownName(String),
+}
+impl std::fmt::Display for TransformationResolutionError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::UnknownName(name) => write!(f, "unsupported transformation `{name}`"),
+        }
+    }
+}
+impl std::error::Error for TransformationResolutionError {}
+
+impl std::fmt::Debug for PreparedTransformation {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::BuiltIn(t) => f.debug_tuple("BuiltIn").field(t).finish(),
+            Self::Custom(t) => f.debug_tuple("Custom").field(t).finish(),
+        }
+    }
+}
+
+/// Apply one prepared extension or built-in transformation, retaining typed extension failures.
+pub fn apply_prepared(
+    input: &[u8],
+    transformation: &PreparedTransformation,
+) -> Result<Vec<u8>, crate::extension::TransformationError> {
+    match transformation {
+        PreparedTransformation::Custom(t) => t.transform(input),
+        PreparedTransformation::BuiltIn(t) => {
+            Ok(apply_transformations(input, std::slice::from_ref(t)).into_owned())
+        }
+    }
+}
+
+#[cfg(test)]
+mod prepared_extension_tests {
+    use super::*;
+    use crate::extension::TransformationError;
+
+    #[derive(Debug)]
+    struct Prefix;
+    impl crate::extension::Transformation for Prefix {
+        fn transform(&self, value: &[u8]) -> Result<Vec<u8>, TransformationError> {
+            let mut out = b"fruit:".to_vec();
+            out.extend_from_slice(value);
+            Ok(out)
+        }
+    }
+
+    #[test]
+    fn prepared_custom_transformation_produces_bytes_and_preserves_typed_failure() {
+        let prepared = PreparedTransformation::Custom(Arc::new(Prefix));
+        assert_eq!(apply_prepared(b"apple", &prepared).unwrap(), b"fruit:apple");
+        #[derive(Debug)]
+        struct Fail;
+        impl crate::extension::Transformation for Fail {
+            fn transform(&self, _: &[u8]) -> Result<Vec<u8>, TransformationError> {
+                Err(TransformationError("failed".into()))
+            }
+        }
+        assert_eq!(
+            apply_prepared(b"apple", &PreparedTransformation::Custom(Arc::new(Fail))),
+            Err(TransformationError("failed".into()))
+        );
+    }
+
+    #[test]
+    fn registry_prepares_custom_and_builtin_but_returns_typed_unknown_name() {
+        let mut registry = crate::TransformationRegistry::new();
+        registry.register("fruit", Prefix).unwrap();
+        let custom = registry.prepare("fruit").unwrap();
+        assert_eq!(apply_prepared(b"pear", &custom).unwrap(), b"fruit:pear");
+        let builtin = registry.prepare("lowercase").unwrap();
+        assert_eq!(apply_prepared(b"PEAR", &builtin).unwrap(), b"pear");
+        assert!(matches!(
+            registry.prepare("unknown"),
+            Err(TransformationResolutionError::UnknownName(name)) if name == "unknown"
+        ));
+        fn assert_send_sync<T: Send + Sync>() {}
+        assert_send_sync::<PreparedTransformation>();
+    }
+}
 
 /// Parsed, immutable Unicode code-page mapping table.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -141,11 +260,17 @@ pub enum Transformation {
     None,
     /// Convert ASCII uppercase bytes to lowercase.
     Lowercase,
+    /// Convert ASCII lowercase bytes to uppercase.
+    Uppercase,
     /// Represent valid non-ASCII UTF-8 code points as lowercase `%uXXXX` text.
     /// Invalid UTF-8 bytes and ASCII bytes are preserved unchanged.
     Utf8ToUnicode,
     /// Remove ASCII whitespace from both ends.
     Trim,
+    /// Remove ASCII whitespace from the beginning only.
+    TrimLeft,
+    /// Remove ASCII whitespace from the end only.
+    TrimRight,
     /// Replace each run of ASCII whitespace with a single space byte.
     CompressWhitespace,
     /// Lowercase ordinary bytes, remove selected quote/escape bytes, and
@@ -157,6 +282,8 @@ pub enum Transformation {
     RemoveWhitespace,
     /// Remove NUL bytes.
     RemoveNulls,
+    /// Replace every NUL byte with an ASCII space.
+    ReplaceNulls,
     /// Decode valid `%HH` escapes; malformed escapes are preserved verbatim.
     UrlDecode,
     /// Decode percent escapes, `+`, and `%uXXXX` using the default US-ASCII
@@ -183,6 +310,12 @@ pub enum Transformation {
     NormalizePathWin,
     /// Decode standard Base64; malformed input is preserved unchanged.
     Base64Decode,
+    /// Encode input bytes as standard padded Base64.
+    Base64Encode,
+    /// Decode pairs of hexadecimal digits; invalid input is preserved unchanged.
+    HexDecode,
+    /// Percent-encode bytes using the v3 urlEncode safe set.
+    UrlEncode,
     /// Replace the input with its decimal byte length in ASCII.
     Length,
     /// Replace each `/* ... */` comment with one space; unterminated comments
@@ -190,6 +323,42 @@ pub enum Transformation {
     ReplaceComments,
     /// Remove comment delimiter bytes (`/*`, `*/`, `<!--`, `-->`, `--`, `#`).
     RemoveCommentsChar,
+}
+
+/// Resolve a SecLang transformation name to its built-in implementation.
+/// Names are matched case-sensitively, as in rule action parsing.
+pub(crate) fn resolve_builtin(name: &str) -> Option<Transformation> {
+    Some(match name {
+        "lowercase" => Transformation::Lowercase,
+        "uppercase" => Transformation::Uppercase,
+        "trimLeft" => Transformation::TrimLeft,
+        "trimRight" => Transformation::TrimRight,
+        "replaceNulls" => Transformation::ReplaceNulls,
+        "utf8toUnicode" => Transformation::Utf8ToUnicode,
+        "trim" => Transformation::Trim,
+        "removeWhitespace" => Transformation::RemoveWhitespace,
+        "removeNulls" => Transformation::RemoveNulls,
+        "urlDecode" => Transformation::UrlDecode,
+        "urlDecodeUni" => Transformation::UrlDecodeUni,
+        "hexEncode" => Transformation::HexEncode,
+        "sha1" => Transformation::Sha1,
+        "htmlEntityDecode" => Transformation::HtmlEntityDecode,
+        "jsDecode" => Transformation::JsDecode,
+        "escapeSeqDecode" => Transformation::EscapeSeqDecode,
+        "cssDecode" => Transformation::CssDecode,
+        "normalizePath" | "normalisePath" => Transformation::NormalizePath,
+        "normalizePathWin" | "normalisePathWin" => Transformation::NormalizePathWin,
+        "base64Decode" => Transformation::Base64Decode,
+        "base64Encode" => Transformation::Base64Encode,
+        "hexDecode" => Transformation::HexDecode,
+        "urlEncode" => Transformation::UrlEncode,
+        "length" => Transformation::Length,
+        "compressWhitespace" => Transformation::CompressWhitespace,
+        "cmdLine" => Transformation::CmdLine,
+        "replaceComments" => Transformation::ReplaceComments,
+        "removeCommentsChar" => Transformation::RemoveCommentsChar,
+        _ => return None,
+    })
 }
 
 /// Apply a transformation list to bytes, preserving an input borrow when possible.
@@ -235,12 +404,18 @@ pub(crate) fn apply_transformations_with_unicode_map<'a>(
         value = match transformation {
             Transformation::None => value,
             Transformation::Lowercase => map_if_changed(value, |byte| byte.to_ascii_lowercase()),
+            Transformation::Uppercase => map_if_changed(value, |byte| byte.to_ascii_uppercase()),
             Transformation::Utf8ToUnicode => utf8_to_unicode(value),
             Transformation::Trim => trim(value),
+            Transformation::TrimLeft => trim_left(value),
+            Transformation::TrimRight => trim_right(value),
             Transformation::CompressWhitespace => compress_whitespace(value),
             Transformation::CmdLine => cmd_line(value),
             Transformation::RemoveWhitespace => remove_whitespace(value),
             Transformation::RemoveNulls => remove_nulls(value),
+            Transformation::ReplaceNulls => {
+                map_if_changed(value, |byte| if byte == 0 { b' ' } else { byte })
+            }
             Transformation::UrlDecode => url_decode(value),
             Transformation::UrlDecodeUni => url_decode_uni(value, unicode_map),
             Transformation::HexEncode => hex_encode(value),
@@ -252,6 +427,9 @@ pub(crate) fn apply_transformations_with_unicode_map<'a>(
             Transformation::NormalizePath => normalize_path(value, false),
             Transformation::NormalizePathWin => normalize_path(value, true),
             Transformation::Base64Decode => base64_decode(value),
+            Transformation::Base64Encode => base64_encode(value),
+            Transformation::HexDecode => hex_decode(value),
+            Transformation::UrlEncode => url_encode(value),
             Transformation::Length => Cow::Owned(value.len().to_string().into_bytes()),
             Transformation::ReplaceComments => replace_comments(value),
             Transformation::RemoveCommentsChar => remove_comments_char(value),
@@ -483,6 +661,61 @@ fn sha1(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
     use sha1::Digest;
     let digest = sha1::Sha1::digest(value.as_ref());
     Cow::Owned(digest.to_vec())
+}
+
+fn base64_encode(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
+    const TABLE: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+    let input = value.as_ref();
+    let mut output = Vec::with_capacity(input.len().div_ceil(3) * 4);
+    for chunk in input.chunks(3) {
+        let a = chunk[0];
+        let b = *chunk.get(1).unwrap_or(&0);
+        let c = *chunk.get(2).unwrap_or(&0);
+        output.extend_from_slice(&[
+            TABLE[(a >> 2) as usize],
+            TABLE[(((a & 3) << 4) | (b >> 4)) as usize],
+        ]);
+        output.push(if chunk.len() > 1 {
+            TABLE[(((b & 15) << 2) | (c >> 6)) as usize]
+        } else {
+            b'='
+        });
+        output.push(if chunk.len() > 2 {
+            TABLE[(c & 63) as usize]
+        } else {
+            b'='
+        });
+    }
+    Cow::Owned(output)
+}
+
+fn hex_decode(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
+    let input = value.as_ref();
+    if input.is_empty() {
+        return value;
+    }
+    let mut output = Vec::with_capacity(input.len() / 2);
+    for pair in input[..input.len() / 2 * 2].chunks(2) {
+        if let [high, low] = pair {
+            output.push((hex_digit(*high) << 4) | hex_digit(*low));
+        }
+    }
+    Cow::Owned(output)
+}
+
+fn url_encode(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
+    let mut output = Vec::with_capacity(value.len().saturating_mul(3));
+    const HEX: &[u8; 16] = b"0123456789ABCDEF";
+    for &byte in value.as_ref() {
+        if byte == b' ' {
+            output.push(b'+');
+        } else if byte == b'*' || byte.is_ascii_alphanumeric() {
+            output.push(byte);
+        } else {
+            output.extend_from_slice(&[b'%', HEX[(byte >> 4) as usize], HEX[(byte & 15) as usize]]);
+        }
+    }
+    Cow::Owned(output)
 }
 
 fn html_entity_decode(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
@@ -722,6 +955,30 @@ fn trim(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
     }
 }
 
+fn trim_left(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
+    let start = value
+        .iter()
+        .position(|byte| !byte.is_ascii_whitespace())
+        .unwrap_or(value.len());
+    if start == 0 {
+        value
+    } else {
+        Cow::Owned(value[start..].to_vec())
+    }
+}
+
+fn trim_right(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
+    let end = value
+        .iter()
+        .rposition(|byte| !byte.is_ascii_whitespace())
+        .map_or(0, |index| index + 1);
+    if end == value.len() {
+        value
+    } else {
+        Cow::Owned(value[..end].to_vec())
+    }
+}
+
 fn remove_nulls(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
     if !value.contains(&0) {
         value
@@ -896,6 +1153,91 @@ fn cmd_line(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn byte_conversion_transformations_cover_known_answers_and_invalid_hex() {
+        assert_eq!(
+            apply_transformations(b"", &[Transformation::Base64Encode]).as_ref(),
+            b""
+        );
+        assert_eq!(
+            apply_transformations(&[0, 255], &[Transformation::Base64Encode]).as_ref(),
+            b"AP8="
+        );
+        assert_eq!(
+            apply_transformations(b"4869", &[Transformation::HexDecode]).as_ref(),
+            b"Hi"
+        );
+        assert_eq!(
+            apply_transformations(b"4", &[Transformation::HexDecode]).as_ref(),
+            b""
+        );
+        assert_eq!(
+            apply_transformations(b"4x", &[Transformation::HexDecode]).as_ref(),
+            &[0x40]
+        );
+        assert_eq!(
+            apply_transformations(&[b'a', b' ', 0xff], &[Transformation::UrlEncode]).as_ref(),
+            b"a+%FF"
+        );
+        assert_eq!(
+            apply_transformations(b"*~", &[Transformation::UrlEncode]).as_ref(),
+            b"*%7E"
+        );
+        assert_eq!(
+            apply_transformations(b"fruit", &[Transformation::UrlEncode]).as_ref(),
+            b"fruit"
+        );
+        assert_eq!(
+            apply_transformations(b"fruit", &[Transformation::UrlEncode, Transformation::None])
+                .as_ref(),
+            b"fruit"
+        );
+    }
+
+    #[test]
+    fn uppercase_directional_trim_and_replace_nulls_are_byte_oriented() {
+        assert_eq!(
+            apply_transformations(b"Fuji APPLE", &[Transformation::Uppercase]).as_ref(),
+            b"FUJI APPLE"
+        );
+        assert_eq!(
+            apply_transformations(b" \tpear\t ", &[Transformation::TrimLeft]).as_ref(),
+            b"pear\t "
+        );
+        assert_eq!(
+            apply_transformations(b" \tpear\t ", &[Transformation::TrimRight]).as_ref(),
+            b" \tpear"
+        );
+        assert_eq!(
+            apply_transformations(b" \t", &[Transformation::TrimLeft]).as_ref(),
+            b""
+        );
+        assert_eq!(
+            apply_transformations(b" \t", &[Transformation::TrimRight]).as_ref(),
+            b""
+        );
+        assert_eq!(
+            apply_transformations(b"a\0\0b", &[Transformation::ReplaceNulls]).as_ref(),
+            b"a  b"
+        );
+        assert_eq!(
+            apply_transformations(
+                b"\0",
+                &[Transformation::RemoveNulls, Transformation::ReplaceNulls]
+            )
+            .as_ref(),
+            b""
+        );
+        assert_eq!(
+            apply_transformations(
+                b"\0",
+                &[Transformation::ReplaceNulls, Transformation::RemoveNulls]
+            )
+            .as_ref(),
+            b" "
+        );
+    }
 
     #[test]
     fn cmd_line_matches_label_byte_normalization() {

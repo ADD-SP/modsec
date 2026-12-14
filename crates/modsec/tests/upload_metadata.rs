@@ -68,6 +68,35 @@ fn public_rules_observe_upload_field_and_client_filename_by_phase_and_transactio
 }
 
 #[test]
+fn files_names_count_supports_absent_and_duplicate_host_metadata() {
+    let rules = Engine
+        .load("SecRuleEngine On\nSecRule &FILES_NAMES \"@eq 2\" \"id:9115,phase:1,deny,status:403\"\n")
+        .unwrap();
+    let mut absent = rules.transaction(Request::with_uri(b"GET", b"/"));
+    assert_eq!(absent.process_request_headers().unwrap(), Outcome::Continue);
+
+    let duplicate = [
+        UploadMetadata {
+            field_name: b"upload",
+            file_name: b"first.bin",
+        },
+        UploadMetadata {
+            field_name: b"upload",
+            file_name: b"second.bin",
+        },
+    ];
+    let mut populated =
+        rules.transaction(Request::with_uri(b"GET", b"/").with_upload_metadata(&duplicate));
+    assert_eq!(
+        populated.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 9115,
+        }
+    );
+}
+
+#[test]
 fn public_rules_preserve_duplicate_field_labels_and_count_each_file() {
     let labels = [
         UploadMetadata {

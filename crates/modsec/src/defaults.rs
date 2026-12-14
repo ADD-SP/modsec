@@ -102,9 +102,8 @@ pub fn lower(body: &str) -> Result<DefaultAction, Error> {
     for a in actions {
         match (a.name, a.argument) {
             ("phase", Some(v)) => {
-                if phase.is_some() {
-                    return Err(err(a.span.start, "duplicate phase action"));
-                }
+                // ModSecurity 3.0.17 applies phase actions in order; the
+                // final valid phase selects the default-action slot.
                 phase = Some(Phase::parse(v).ok_or_else(|| {
                     err(a.span.start, "phase must be an integer from 1 through 5")
                 })?);
@@ -149,7 +148,8 @@ pub fn lower(body: &str) -> Result<DefaultAction, Error> {
             _ => return Err(err(a.span.start, "unsupported default action")),
         }
     }
-    let phase = phase.ok_or_else(|| err(0, "missing or invalid phase"))?;
+    // Native SecDefaultAction defaults to request-header phase when omitted.
+    let phase = phase.unwrap_or(Phase::RequestHeaders);
     let disruptive = disruptive.ok_or_else(|| err(0, "missing disruptive action"))?;
     Ok(DefaultAction {
         phase,
@@ -280,6 +280,14 @@ mod tests {
         }
     }
     #[test]
+    fn default_phase_is_one_and_last_phase_action_wins() {
+        assert_eq!(lower(r#""deny""#).unwrap().phase, Phase::RequestHeaders);
+        assert_eq!(
+            lower(r#""phase:1,phase:2,deny""#).unwrap().phase,
+            Phase::RequestBody
+        );
+    }
+    #[test]
     fn none_resets_inherited_transforms_at_its_position() {
         let d = lower(r#""phase:1,t:lowercase,t:trim,pass""#).unwrap();
         assert_eq!(d.transformations, ["lowercase", "trim"]);
@@ -301,13 +309,16 @@ mod tests {
         );
     }
     #[test]
-    fn accepts_none_and_rejects_duplicate_phase() {
+    fn accepts_none_and_resolves_repeated_phase_actions_in_order() {
         assert!(
             lower(r#""phase:1,t:lowercase,t:none,pass""#)
                 .unwrap()
                 .transformations
                 .is_empty()
         );
-        assert!(lower(r#""phase:1,phase:2,pass""#).is_err());
+        assert_eq!(
+            lower(r#""phase:1,phase:2,pass""#).unwrap().phase,
+            Phase::RequestBody
+        );
     }
 }
