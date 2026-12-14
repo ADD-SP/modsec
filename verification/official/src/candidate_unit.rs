@@ -400,10 +400,17 @@ mod tests {
     fn invokes_svnr_identity_operator_through_public_api() {
         let result = run(
             &json!({"mode":"operator","name":"verifySVNR","param":"\\d+",
-            "input":{"bytes":b"12345678901".to_vec()},"invoke":true}),
+            "input":{"bytes":b"1000000003".to_vec()},"invoke":true}),
         );
         assert_eq!(result["status"], "observed");
         assert_eq!(result["ret"], true);
+
+        let invalid = run(
+            &json!({"mode":"operator","name":"verifySVNR","param":"\\d+",
+            "input":{"bytes":b"1000000004".to_vec()},"invoke":true}),
+        );
+        assert_eq!(invalid["status"], "observed");
+        assert_eq!(invalid["ret"], false);
     }
 
     #[test]
