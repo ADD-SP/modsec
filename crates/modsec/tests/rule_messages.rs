@@ -355,6 +355,29 @@ fn ctl_audit_engine_overrides_policy_only_for_matching_transaction() {
 }
 
 #[test]
+fn force_request_body_variable_ctl_loads_for_secaction_and_secrule() {
+    let source = concat!(
+        "SecRuleEngine On\n",
+        "SecAction \"id:9440,phase:1,pass,ctl:forceRequestBodyVariable=on\"\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:9441,phase:1,pass,ctl:forceRequestBodyVariable=off\"\n",
+    );
+    let rules = Engine.load(source).unwrap();
+    let mut post = rules.transaction(Request::new("POST"));
+    assert_eq!(post.process_request_headers().unwrap(), Outcome::Continue);
+    let mut fresh = rules.transaction(Request::new("GET"));
+    assert_eq!(fresh.process_request_headers().unwrap(), Outcome::Continue);
+
+    for value in ["yes", "ON extra", ""] {
+        for directive in ["SecAction", "SecRule REQUEST_METHOD \"@streq POST\""] {
+            let source = format!(
+                "SecRuleEngine On\n{directive} \"id:9442,phase:1,pass,ctl:forceRequestBodyVariable={value}\"\n"
+            );
+            assert!(Engine.load(&source).is_err(), "accepted {value:?} via {directive}");
+        }
+    }
+}
+
+#[test]
 fn secaction_audit_policy_controls_message_retention_in_action_order() {
     let rules = Engine
         .load(concat!(
