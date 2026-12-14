@@ -74,6 +74,9 @@ peg::parser! {
     grammar statement() for str {
         rule ws() = [' ' | '\t' | '\r' | '\n']+
         rule quoted() = "\"" (!"\"" "\\" [_] / !"\"" [_])* "\""
+        rule legacy_operand() = quoted() / (![' ' | '\t' | '\r' | '\n' | '"' | '#'] [_])+
+        pub rule legacy_operands() =
+            ws0() legacy_operand() (ws() legacy_operand())* ws0() ("#" (!['\n'] [_])*)? ws0() ![_]
         pub rule sec_rule() -> (usize, usize, usize, usize, usize, usize) =
             start:position!() ws0() "SecRule" ws() t0:position!()
             (!ws() [_])+ t1:position!() ws() o0:position!() quoted() o1:position!()
@@ -147,8 +150,8 @@ pub fn parse_directive(source: &str) -> Result<Directive<'_>, ParseError> {
         // v3.0.17's generated parser only requires content after these
         // recognized directive keywords; it does not interpret these options.
         // Preserve that load acceptance without using any configured value.
-        let value = source[body..end].split('#').next().unwrap_or("").trim();
-        if value.is_empty() {
+        let value = &source[body..end];
+        if statement::legacy_operands(value).is_err() {
             return Err(ParseError { offset: body });
         }
     }

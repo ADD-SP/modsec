@@ -26,7 +26,7 @@ curl -fsSL https://crates.io/api/v1/crates/pcre2/0.2.11 | jq -r '.version.create
 
 ### SecTmpDir、SecDataDir 与 SecStatusEngine（v3.0.17）
 
-v3.0.17 解析器识别这三条指令，但其解析动作有意为空：不支持临时目录存储，数据目录设置不生效，且不支持状态遥测。公开原生 `RulesSet::load` 对照仅使用合成的 `/tmp/kon-inert` 标签，并设置 `SecAuditEngine Off`；未访问或创建目录，未执行事务、遥测、网络请求，也未使用配置目标。在本机 `pkg-config modsecurity` 3.0.17 库上，`SecTmpDir /tmp/kon-inert`、含空格的引号操作数及额外 token、对应 `SecDataDir` 写法，以及 `SecStatusEngine On`、`Off`、`Detailed` 均加载成功；重复项也成功。缺少操作数和未知指令会被拒绝。Rust 为这种有意不生效的兼容行为保留加载接受：这些已识别选项要求有非空尾随文本，但不访问外部资源、不影响运行时；未知指令仍报错。此行为不代表验证真实路径，也不强制状态值仅限布尔值。
+v3.0.17 解析器识别这三条指令，但其解析动作有意为空：不支持临时目录存储，数据目录设置不生效，且不支持状态遥测。公开原生 `RulesSet::load` 对照仅使用合成的 `/tmp/kon-inert` 标签，并设置 `SecAuditEngine Off`；未访问或创建目录，未执行事务、遥测、网络请求，也未使用配置目标。在本机 `pkg-config modsecurity` 3.0.17 库上，`SecTmpDir /tmp/kon-inert`、含空格的引号操作数及额外 token、对应 `SecDataDir` 写法，以及 `SecStatusEngine On`、`Off`、`Detailed` 均加载成功；重复项也成功。缺少操作数和未知指令会被拒绝。Rust 为这种有意不生效的兼容行为保留加载接受：这些已识别选项要求有非空尾随文本，但不访问外部资源、不影响运行时；未知指令仍报错。此行为不代表验证真实路径，也不强制状态值仅限布尔值。原生 v3.0.17 公开加载接口还会拒绝未闭合引号及引号操作数后紧接杂字符；Rust 通过生成的操作数 token 语法拒绝这些畸形形式，同时保留已识别选项的宽松兼容语义。
 
 ## 推荐配置仅加载检查
 
