@@ -1,0 +1,47 @@
+# Native reference-value runner
+
+This adapter calls the installed, unmodified ModSecurity 3.0.17 library directly;
+it does not call this repository's Rust implementation and accepts no expected
+value field. Each TSV input row has four hex-encoded byte fields (`kind`,
+`name`, `argument`, `value`), preserving control bytes and empty fields.
+Output is the library's computed
+match verdict and, for transformations, mutated value. The operator value is
+also emitted unchanged to make the observed input explicit. Output values are
+hex-encoded.
+
+The native operator factory takes names without rule-language `@` prefix: use
+`rx`, not `@rx`. Unknown names (including `@rx`) produce an `ERROR` row and do
+not abort subsequent inputs. Run `python3 verification/unit-inventory/run_reference.py`
+for known-answer checks of transformations, contains, matched and unmatched
+`rx`, invalid `@rx`, and a control-byte round trip. Expected values are
+assertions only; they are never substituted for runner output.
+
+The original official unit harness remains the authority for its assertions:
+from `/opt/modsecurity-3.0.17`, run `make check` (the upstream registered
+unit suite). Its verdict is distinct from the native runner's actual-value
+output and this smoke test's known-answer verdict. To inspect fixture membership
+and harness coverage, run `python3 verification/unit-inventory/extract.py`.
+
+The replay driver records actual values and separately compares operator
+`ret` with actual verdict and transformation `output` with actual transformed
+bytes. The native caller creates the upstream-style context and transaction;
+operator cases build `RuleWithActions` (including the fixture capture action),
+`RuleMessage`, evaluate and read TX:0. However, the positive capture known-answer
+is not established: current native probe `rx/(foo)(bar)/foobar` reports
+`MATCH` but exposes the unmodified input rather than a verified capture.
+Therefore capture fixtures are labeled `unsupported-capture`, never passes.
+Capture remains unsupported/unverified in this slice. The original `make check`
+verdict is distinct from this adapter's computed actual values and comparisons.
+Run only with local synthetic inputs; it sends no network traffic. It is
+test-only and does not alter or instrument the reference installation.
+
+Current full replay (pinned v3.0.17 fixture tree): 4,336 rows were executed.
+4,261 comparisons pass; 75 are not validated as compatible. Of the latter,
+65 transformation rows compare differently because Python JSON expected strings
+are not decoded with the upstream harness's escape semantics; they are labeled
+`unresolved-not-validated`, not asserted as engine differences. Ten operator
+rows disagree with fixture expectations (five `pmFromFile`, one
+`validateByteRange`, four `validateUtf8Encoding`) and remain explicit failures
+for investigation. The JSONL report preserves each fixture, expected field and
+actual output; run `python3 verification/unit-inventory/run_reference.py` and
+capture stdout to reproduce. This custom replay is not `make check`.
