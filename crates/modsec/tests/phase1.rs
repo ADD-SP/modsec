@@ -92,6 +92,24 @@ fn implicit_regex_preserves_whitespace_and_matches_tx_values() {
             rule_id: 8111
         }
     );
+    // Test the negated whitespace-bearing pattern independently so the
+    // preceding positive rule cannot deny before the negated rule is reached.
+    let negated = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecAction \"id:8113,phase:1,pass,setvar:TX.method=GET\"\n",
+            r#"SecRule TX:method "!^GET POST$" "id:8114,phase:1,deny,status:406""#,
+            "\n",
+        ))
+        .unwrap();
+    let mut tx = negated.transaction(Request::with_uri(b"GET", b"/"));
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 406,
+            rule_id: 8114
+        }
+    );
 }
 
 #[test]
