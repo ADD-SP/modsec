@@ -26,6 +26,9 @@ use operators::{NumericOperator, StringOperator};
 use std::{error::Error, fmt};
 
 mod fields;
+mod collections;
+mod regex;
+mod sources;
 pub use fields::{
     Argument, ArgumentBytes, ArgumentView, FormError, FormLimits, Header, OwnedArgument, Request,
     parse_form,
@@ -45,6 +48,7 @@ peg::parser! {
         rule is(t: lexer::Token) = [l if l.token == t]
         rule word() -> &'src str = [l if l.token == lexer::Token::Word] { l.text }
         rule number() -> &'src str = [l if l.token == lexer::Token::Number] { l.text }
+        pub rule include_line() -> &'src str = is(lexer::Token::Include) p:(word() / quoted()) eol() { p }
         rule quoted() -> &'src str = [l if l.token == lexer::Token::Quoted] { l.text }
         rule eol() = is(lexer::Token::Newline)*
         pub rule engine() = is(lexer::Token::SecRuleEngine) is(lexer::Token::Word) eol()
@@ -211,6 +215,18 @@ impl RuleSet {
 #[derive(Debug, Default, Clone, Copy)]
 pub struct Engine;
 impl Engine {
+    /// Load a local rule file, expanding relative `Include` directives.
+    pub fn load_file(&self, path: impl AsRef<std::path::Path>) -> Result<RuleSet, sources::SourceError> {
+        let lines = sources::load(path.as_ref())?;
+        let source = lines.iter().map(|line| line.text.as_str()).collect::<Vec<_>>().join("\n");
+        self.load(&source).map_err(|error| {
+            let source = lines.get(error.line().saturating_sub(1)).map(|line| (line.path.clone(), line.line));
+            match source {
+                Some((path, line)) => sources::SourceError::RuleAt { path, source: LoadError::new(line, error.to_string()) },
+                None => sources::SourceError::Rule(error),
+            }
+        })
+    }
     /// Load supported directives; any unknown directive or option is an error.
     pub fn load(&self, source: &str) -> Result<RuleSet, LoadError> {
         // Continuations are joined before parsing so every directive follows the
