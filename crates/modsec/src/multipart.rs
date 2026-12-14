@@ -61,3 +61,23 @@ impl ByteSplit for [u8] { fn split_once_byte(&self, byte: u8) -> Option<(&[u8], 
 trait HeaderLines { fn lines_contains(&self, needle: &[u8]) -> bool; }
 impl HeaderLines for [u8] { fn lines_contains(&self, needle: &[u8]) -> bool { self.split(|b| *b==b'\n').any(|line| line.windows(needle.len()).any(|w| w.eq_ignore_ascii_case(needle))) } }
 fn trim(s: &[u8]) -> &[u8] { s.trim_ascii() }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn parses_plain_duplicate_and_empty_fields_without_copying() {
+        let body = b"--xyz\r\nContent-Disposition: form-data; name=\"fruit\"\r\n\r\napple\r\n--xyz\r\nContent-Disposition: form-data; name=\"fruit\"\r\n\r\n\r\n--xyz--\r\n";
+        let fields = parse(body, b"multipart/form-data; boundary=xyz").unwrap();
+        assert_eq!(fields.len(), 2);
+        assert_eq!(fields[0].name.as_bytes(), b"fruit");
+        assert_eq!(fields[0].value.as_bytes(), b"apple");
+        assert_eq!(fields[1].value.as_bytes(), b"");
+        assert!(matches!(fields[0].value, ArgumentBytes::Borrowed(_)));
+    }
+    #[test]
+    fn reports_missing_boundary_and_malformed_body() {
+        assert_eq!(parse(b"", b"multipart/form-data"), Err(MultipartError::MissingBoundary));
+        assert_eq!(parse(b"ordinary", b"multipart/form-data; boundary=x"), Err(MultipartError::MalformedPart));
+    }
+}
