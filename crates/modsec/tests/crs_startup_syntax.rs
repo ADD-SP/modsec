@@ -4,11 +4,39 @@
 //! engine executes or semantically lowers these rules.
 
 use modsec::{
-    action_list, lexer, phrase::PhraseMatcher, source_map::SourceMap, statement, target_list,
+    Engine, action_list, lexer, phrase::PhraseMatcher, source_map::SourceMap, statement,
+    target_list,
 };
 use std::path::Path;
 
 const CRS: &str = "/opt/owasp-crs-4.31.0";
+
+/// Measures the real public loader against the intact configured CRS tree.
+/// This is not a claim that all included directives have execution semantics.
+#[test]
+#[ignore = "requires configured /opt/owasp-crs-4.31.0 fixtures"]
+fn public_loader_smoke_for_intact_setup_and_lexically_included_rules() {
+    let dir = std::env::temp_dir().join(format!("modsec-crs-load-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let config = dir.join("crs.conf");
+    std::fs::write(
+        &config,
+        format!("Include {CRS}/crs-setup.conf.example\nInclude {CRS}/rules/*.conf\n"),
+    )
+    .unwrap();
+    let result = Engine.load_file(&config);
+    println!("public Engine::load_file config: {}", config.display());
+    println!("scope: intact setup plus lexical rules/*.conf expansion");
+    match &result {
+        Ok(_) => println!("result: loaded"),
+        Err(error) => println!("first actual load error: {error}"),
+    }
+    assert!(
+        result.is_ok(),
+        "public loader failed intact CRS smoke: {result:?}"
+    );
+    std::fs::remove_dir_all(dir).unwrap();
+}
 
 fn source(relative: &str) -> String {
     let path = Path::new(CRS).join(relative);
