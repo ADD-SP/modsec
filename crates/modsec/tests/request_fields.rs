@@ -160,9 +160,7 @@ fn multipart_header_keyed_counts_are_evaluated_by_public_rules() {
 #[test]
 fn multipart_header_keyed_count_is_absent_before_body_and_in_fresh_transactions() {
     let rules = Engine
-        .load(concat!(
-            "SecRule &MULTIPART_PART_HEADERS:a \"@eq 1\" \"id:209929,phase:2,deny,status:403\"\n",
-        ))
+        .load("SecRule &MULTIPART_PART_HEADERS:a \"@eq 1\" \"id:209929,phase:2,deny,status:403\"\n")
         .unwrap();
     let headers = [Header {
         name: b"Content-Type",
