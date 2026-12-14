@@ -8,8 +8,9 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 SOURCE = pathlib.Path("/opt/modsecurity-3.0.17")
 BINARY = pathlib.Path("/tmp/modsec-reference-runner")
 subprocess.run([
-    "g++", "-std=c++17", f"-I{SOURCE}", "-I/usr/local/include",
+    "g++", "-std=c++17", f"-I{SOURCE}", f"-I{SOURCE / 'test/common'}", "-I/usr/local/include",
     str(ROOT / "verification/unit-inventory/reference_runner.cpp"),
+    str(SOURCE / "test/common/custom_debug_log.cc"),
     "-L/usr/local/lib", "-lmodsecurity", "-Wl,-rpath,/usr/local/lib",
     "-o", str(BINARY),
 ], check=True)

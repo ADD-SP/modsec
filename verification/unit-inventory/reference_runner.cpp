@@ -25,6 +25,7 @@ static std::string hex(const std::string& s) {
 }
 #include "src/operators/operator.h"
 #include "src/actions/transformations/transformation.h"
+#include "test/common/modsecurity_test_context.h"
 
 int main() {
     std::string line;
@@ -39,13 +40,17 @@ int main() {
         try { kind=unhex(line.substr(0,a)); name=unhex(line.substr(a+1,b-a-1));
               arg=unhex(line.substr(b+1,c-b-1)); value=unhex(line.substr(c+1)); }
         catch (const std::exception&) { std::cerr << "invalid hex input row\n"; return 2; }
+        // Match the upstream unit harness: each individual case gets its own
+        // context and a real transaction, never a null transaction pointer.
+        modsecurity_test::ModSecurityTestContext context("ModSecurity-unit reference runner");
+        auto transaction = context.create_transaction();
         if (kind == "tfn") {
             std::unique_ptr<modsecurity::actions::transformations::Transformation> t(
                 modsecurity::actions::transformations::Transformation::instantiate("t:" + name));
             if (!t) { std::cout << "ERROR\tunknown transformation\n"; continue; }
             // Match upstream unit.cc: transform's return value is not the
             // test result; the transformed value is the observable output.
-            t->transform(value, nullptr);
+            t->transform(value, &transaction);
             std::cout << "OK\t" << hex(value) << '\n';
         } else if (kind == "op") {
             std::unique_ptr<modsecurity::operators::Operator> op(
@@ -53,7 +58,7 @@ int main() {
             if (!op) { std::cout << "ERROR\tunknown operator\n"; continue; }
             std::string error;
             op->init("", &error);
-            const bool matched = op->evaluate(nullptr, value);
+            const bool matched = op->evaluate(&transaction, value);
             std::cout << (matched ? "MATCH" : "NO_MATCH") << '\t' << hex(value) << '\n';
         } else { std::cerr << "invalid kind\n"; return 2; }
     }
