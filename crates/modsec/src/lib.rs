@@ -438,6 +438,31 @@ impl<'s, 'r> Transaction<'s, 'r> {
         self.request.protocol()
     }
 
+    /// Borrow the client address supplied by the host.
+    pub fn remote_addr(&self) -> Option<&'r [u8]> {
+        self.request.remote_addr()
+    }
+
+    /// Borrow the client port supplied by the host.
+    pub fn remote_port(&self) -> Option<&'r [u8]> {
+        self.request.remote_port()
+    }
+
+    /// Borrow the server address supplied by the host.
+    pub fn server_addr(&self) -> Option<&'r [u8]> {
+        self.request.server_addr()
+    }
+
+    /// Borrow the server port supplied by the host.
+    pub fn server_port(&self) -> Option<&'r [u8]> {
+        self.request.server_port()
+    }
+
+    /// Borrow the host-provided transaction identifier.
+    pub fn unique_id(&self) -> Option<&'r [u8]> {
+        self.request.unique_id()
+    }
+
     /// Response status supplied by the host, if available.
     pub fn response_status(&self) -> Option<u16> {
         self.request.response_status()
