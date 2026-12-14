@@ -1,0 +1,16 @@
+[advisories]
+# Do not suppress security advisories; `cargo audit` and `cargo deny` must report them.
+
+[licenses]
+allow = ["Apache-2.0", "MIT", "BSL-1.0"]
+
+[licenses.private]
+ignore = true
+
+[bans]
+multiple-versions = "warn"
+
+[sources]
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]
+unknown-registry = "deny"
+unknown-git = "deny"
