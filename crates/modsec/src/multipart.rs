@@ -1,0 +1,63 @@
+//! Minimal borrowed multipart/form-data text-field extraction.
+use crate::fields::{ArgumentBytes, OwnedArgument};
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum MultipartError { MissingBoundary, InvalidBoundary, MalformedPart, TooManyFields }
+
+pub(crate) fn parse<'a>(body: &'a [u8], content_type: &[u8]) -> Result<Vec<OwnedArgument<'a>>, MultipartError> {
+    let boundary = content_type.split(|b| *b == b';').skip(1).find_map(|part| {
+        let part = trim(part);
+        let (key, value) = part.split_once_byte(b'=')?;
+        key.eq_ignore_ascii_case(b"boundary").then(|| trim(value))
+    }).ok_or(MultipartError::MissingBoundary)?;
+    if boundary.is_empty() || boundary.iter().any(|b| *b < 0x20 || *b > 0x7e || *b == b'"') {
+        return Err(MultipartError::InvalidBoundary);
+    }
+    let mut delimiter = b"--".to_vec(); delimiter.extend_from_slice(boundary);
+    let mut data = body.strip_prefix(delimiter.as_slice()).ok_or(MultipartError::MalformedPart)?;
+    let mut result = Vec::new();
+    if data.starts_with(b"--") { return if trim(data[2..].strip_prefix(b"\r\n").unwrap_or(&data[2..])).is_empty() { Ok(result) } else { Err(MultipartError::MalformedPart) }; }
+    data = data.strip_prefix(b"\r\n").ok_or(MultipartError::MalformedPart)?;
+    loop {
+        let split = data.windows(4).position(|w| w == b"\r\n\r\n").ok_or(MultipartError::MalformedPart)?;
+        let headers = &data[..split];
+        let value_start = split + 4;
+        let marker = { let mut m = b"\r\n--".to_vec(); m.extend_from_slice(boundary); m };
+        let end = data[value_start..].windows(marker.len()).position(|w| w == marker).ok_or(MultipartError::MalformedPart)? + value_start;
+        let name = disposition_name(headers).ok_or(MultipartError::MalformedPart)?;
+        // Uploaded-file parts are intentionally not exposed as ordinary ARGS.
+        if !headers.lines_contains(b"filename=") {
+            if result.len() == 10_000 { return Err(MultipartError::TooManyFields); }
+            result.push(OwnedArgument { name: ArgumentBytes::Borrowed(name), value: ArgumentBytes::Borrowed(&data[value_start..end]) });
+        }
+        let after = &data[end + marker.len()..];
+        if let Some(tail) = after.strip_prefix(b"--") {
+            let tail = tail.strip_prefix(b"\r\n").unwrap_or(tail);
+            if !tail.is_empty() { return Err(MultipartError::MalformedPart); }
+            return Ok(result);
+        }
+        data = after.strip_prefix(b"\r\n").ok_or(MultipartError::MalformedPart)?;
+    }
+}
+
+fn disposition_name(headers: &[u8]) -> Option<&[u8]> {
+    for line in headers.split(|b| *b == b'\n') {
+        let line = line.strip_suffix(b"\r").unwrap_or(line);
+        let (key, value) = line.split_once_byte(b':')?;
+        if key.eq_ignore_ascii_case(b"content-disposition") {
+            for param in value.split(|b| *b == b';').skip(1) {
+                let (k, v) = param.split_once_byte(b'=')?;
+                let v = trim(v);
+                if k.trim_ascii().eq_ignore_ascii_case(b"name") {
+                    return v.strip_prefix(b"\"")?.strip_suffix(b"\"");
+                }
+            }
+        }
+    }
+    None
+}
+trait ByteSplit { fn split_once_byte(&self, byte: u8) -> Option<(&[u8], &[u8])>; }
+impl ByteSplit for [u8] { fn split_once_byte(&self, byte: u8) -> Option<(&[u8], &[u8])> { let n=self.iter().position(|b| *b==byte)?; Some((&self[..n], &self[n+1..])) } }
+trait HeaderLines { fn lines_contains(&self, needle: &[u8]) -> bool; }
+impl HeaderLines for [u8] { fn lines_contains(&self, needle: &[u8]) -> bool { self.split(|b| *b==b'\n').any(|line| line.windows(needle.len()).any(|w| w.eq_ignore_ascii_case(needle))) } }
+fn trim(s: &[u8]) -> &[u8] { s.trim_ascii() }

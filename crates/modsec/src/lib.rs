@@ -33,6 +33,7 @@ mod sources;
 pub use sources::SourceError;
 pub mod cookies;
 mod fields;
+mod multipart;
 pub use cookies::{Cookie, CookieHeaders, CookieIter};
 pub use fields::{
     Argument, ArgumentBytes, ArgumentView, FormError, FormLimits, Header, OwnedArgument, Request,
