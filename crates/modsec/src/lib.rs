@@ -105,6 +105,13 @@ enum RuleCondition {
         operator: NumericOperator,
         parameter: String,
     },
+    /// Apply a byte or numeric operator to a present TX variable value.
+    TxValue {
+        name: String,
+        operator: MethodOperator,
+        parameter: String,
+        negated: bool,
+    },
 }
 #[derive(Debug, Clone, Copy)]
 enum MethodOperator {
