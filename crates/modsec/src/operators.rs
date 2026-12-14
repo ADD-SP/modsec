@@ -4,6 +4,122 @@
 //! Operator negation is applied after the underlying comparison, matching the
 //! rule-level `!` modifier without changing parse/error behavior.
 
+use std::{error::Error, fmt, net::IpAddr, str::FromStr};
+
+/// A compiled literal IPv4/IPv6 address and CIDR list for `@ipMatch`.
+///
+/// Entries are separated by commas; comma tokenization skips empty entries,
+/// while whitespace within a nonempty entry is significant. `#` starts a
+/// comment to end of line. Compile failures are
+/// reported instead of silently dropping malformed entries. File-backed
+/// sources are deliberately not loaded here; callers can read their source
+/// using a host-controlled file API and pass the contents to [`IpMatch::parse`].
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct IpMatch {
+    networks: Vec<IpNetwork>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+struct IpNetwork {
+    address: IpAddr,
+    prefix: u8,
+}
+
+/// Invalid entry in an `@ipMatch` list.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct IpMatchError {
+    entry: String,
+}
+impl fmt::Display for IpMatchError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "invalid IP address or CIDR entry {:?}", self.entry)
+    }
+}
+impl Error for IpMatchError {}
+
+impl IpMatch {
+    /// Compile a comma-separated list of literal addresses/CIDRs.
+    pub fn parse(list: &str) -> Result<Self, IpMatchError> {
+        let mut networks = Vec::new();
+        // `std::getline` in v3.0.17 removes only LF; in particular, CR from
+        // CRLF input remains part of the token and is rejected by inet_pton.
+        for line in list.split_terminator('\n') {
+            let line = line.split('#').next().unwrap_or("");
+            // v3.0.17 uses `strtok_r` on commas: adjacent/leading/trailing
+            // delimiters are skipped, but tokens are passed verbatim onward.
+            for item in line.split(',').filter(|s| !s.is_empty()) {
+                let (addr, prefix) = match item.split_once('/') {
+                    Some((addr, prefix)) => {
+                        let address = IpAddr::from_str(addr)
+                            .map_err(|_| IpMatchError { entry: item.into() })?;
+                        let bits = match address {
+                            IpAddr::V4(_) => 32,
+                            IpAddr::V6(_) => 128,
+                        };
+                        let prefix = prefix
+                            .parse::<u8>()
+                            .ok()
+                            .filter(|p| *p <= bits)
+                            .ok_or_else(|| IpMatchError { entry: item.into() })?;
+                        (address, prefix)
+                    }
+                    None => {
+                        let address = IpAddr::from_str(item)
+                            .map_err(|_| IpMatchError { entry: item.into() })?;
+                        let bits = match address {
+                            IpAddr::V4(_) => 32,
+                            IpAddr::V6(_) => 128,
+                        };
+                        (address, bits)
+                    }
+                };
+                networks.push(IpNetwork {
+                    address: addr,
+                    prefix,
+                });
+            }
+        }
+        Ok(Self { networks })
+    }
+
+    /// Test a byte subject. Non-UTF-8 or malformed subjects never match.
+    pub fn evaluate(&self, subject: &[u8]) -> bool {
+        let Ok(text) = std::str::from_utf8(subject) else {
+            return false;
+        };
+        let Ok(address) = IpAddr::from_str(text) else {
+            return false;
+        };
+        self.networks
+            .iter()
+            .any(|network| network.contains(address))
+    }
+}
+
+impl IpNetwork {
+    fn contains(self, candidate: IpAddr) -> bool {
+        match (self.address, candidate) {
+            (IpAddr::V4(network), IpAddr::V4(candidate)) => {
+                let mask = if self.prefix == 0 {
+                    0
+                } else {
+                    u32::MAX << (32 - self.prefix)
+                };
+                u32::from(network) & mask == u32::from(candidate) & mask
+            }
+            (IpAddr::V6(network), IpAddr::V6(candidate)) => {
+                let mask = if self.prefix == 0 {
+                    0
+                } else {
+                    u128::MAX << (128 - self.prefix)
+                };
+                u128::from(network) & mask == u128::from(candidate) & mask
+            }
+            _ => false,
+        }
+    }
+}
+
 /// Supported byte-oriented matching operators.
 ///
 /// All comparisons are case-sensitive and operate on raw bytes, including

@@ -130,10 +130,84 @@ fn unsupported_syntax_is_an_error() {
     );
     assert!(
         Engine
-            .load("SecRuleEngine On\nSecRule REQUEST_URI \"@streq /\" \"id:1,phase:1,deny\"\n")
+            .load("SecRuleEngine On\nSecRule UNKNOWN_SELECTOR \"@streq /\" \"id:1,phase:1,deny\"\n")
             .is_err()
     );
-    assert!(Engine.load("SecRuleEngine Off\n").is_err());
+    assert!(Engine.load("SecRuleEngine Invalid\n").is_err());
+}
+
+#[test]
+fn engine_modes_control_disruptive_actions_and_repeated_mode_uses_last_value() {
+    let rule = "SecRule REQUEST_METHOD \"@streq POST\" \"id:8,phase:1,deny,status:418\"\n";
+    for (mode, expected) in [
+        (
+            "On",
+            Outcome::Deny {
+                status: 418,
+                rule_id: 8,
+            },
+        ),
+        ("Off", Outcome::Continue),
+        ("DetectionOnly", Outcome::Continue),
+    ] {
+        let source = format!("SecRuleEngine {mode}\n{rule}");
+        let rules = Engine.load(&source).unwrap();
+        let mut tx = rules.transaction(Request::new("POST"));
+        assert_eq!(
+            tx.process_request_headers().unwrap(),
+            expected,
+            "mode {mode}"
+        );
+    }
+
+    let rules = Engine
+        .load(&format!("SecRuleEngine Off\nSecRuleEngine On\n{rule}"))
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("POST"));
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 418,
+            rule_id: 8
+        }
+    );
+}
+
+#[test]
+fn engine_mode_case_and_duplicate_directives_match_effective_behavior() {
+    let rule = "SecRule REQUEST_METHOD \"@streq POST\" \"id:18,phase:1,deny,status:419\"\n";
+    for (source, expected, label) in [
+        (
+            format!("secruleengine OFF\n{rule}"),
+            Outcome::Continue,
+            "lowercase directive and uppercase OFF",
+        ),
+        (
+            format!("SecRuleEngine detectiononly\n{rule}"),
+            Outcome::Continue,
+            "lowercase detectiononly",
+        ),
+        (
+            format!("SecRuleEngine On\nSecRuleEngine Off\n{rule}"),
+            Outcome::Continue,
+            "On followed by Off",
+        ),
+        (
+            format!("SecRuleEngine Off\nSecRuleEngine On\n{rule}"),
+            Outcome::Deny {
+                status: 419,
+                rule_id: 18,
+            },
+            "Off followed by On",
+        ),
+    ] {
+        let rules = Engine
+            .load(&source)
+            .unwrap_or_else(|e| panic!("{label}: {e}"));
+        let mut tx = rules.transaction(Request::new("POST"));
+        assert_eq!(tx.process_request_headers().unwrap(), expected, "{label}");
+    }
+    assert!(Engine.load("SecRuleEngine bogus\n").is_err());
 }
 
 #[test]
