@@ -168,6 +168,18 @@ pub struct TargetDescriptor {
     pub collection: bool,
 }
 impl Compiled {
+    /// Append compiled collection selectors while preserving their final rule-target positions.
+    pub(crate) fn append_positioned(
+        &mut self,
+        source: &str,
+        positions: &[usize],
+    ) -> Result<(), SelectionError> {
+        let appended = Self::new_positioned(source, positions)?;
+        self.rules.extend(appended.rules);
+        self.targets.extend(appended.targets);
+        Ok(())
+    }
+
     /// Compile a parsed target-list source once for repeated requests.
     /// Currently candidate families are `REQUEST_HEADERS` and `ARGS`.
     pub fn new(source: &str) -> Result<Self, SelectionError> {

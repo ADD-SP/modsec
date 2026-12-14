@@ -226,7 +226,33 @@ pub(super) fn compile(
                     ));
                 }
                 match &mut rules[index].condition {
-                    RuleCondition::RequestVariables { selectors, .. } => {
+                    RuleCondition::RequestVariables {
+                        selectors,
+                        compiled_targets,
+                        ..
+                    } => {
+                        if let Some(compiled) = compiled_targets {
+                            let mut collection_targets = Vec::new();
+                            let mut positions = Vec::new();
+                            for (offset, target) in additions.iter().enumerate() {
+                                let parsed = crate::target_list::parse(target)
+                                    .map_err(|e| LoadError::new(line, e.to_string()))?;
+                                for item in parsed {
+                                    if matches!(
+                                        item.variable.to_ascii_uppercase().as_str(),
+                                        "REQUEST_HEADERS" | "ARGS"
+                                    ) {
+                                        collection_targets.push(target.to_owned());
+                                        positions.push(selectors.len() + offset);
+                                    }
+                                }
+                            }
+                            if !collection_targets.is_empty() {
+                                compiled
+                                    .append_positioned(&collection_targets.join("|"), &positions)
+                                    .map_err(|e| LoadError::new(line, e.to_string()))?;
+                            }
+                        }
                         selectors.extend(additions)
                     }
                     _ => {
