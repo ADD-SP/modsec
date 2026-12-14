@@ -1,0 +1,60 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Build the candidate-side unit runner outside both source trees. The engine
+# checkout is supplied independently; this script never edits it.
+if [[ $# -ne 2 ]]; then
+  echo "usage: $0 ENGINE_WORKSPACE OFFICIAL_TEST_ROOT" >&2
+  exit 2
+fi
+engine=$(realpath "$1")
+tests=$(realpath "$2")
+repo=$(cd "$(dirname "$0")/.." && pwd)
+[[ -f "$engine/Cargo.lock" && -f "$engine/Cargo.toml" ]] || { echo "invalid engine workspace" >&2; exit 2; }
+[[ -d "$tests/secrules-language-tests" ]] || { echo "missing official language tests" >&2; exit 2; }
+
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+mkdir -p "$tmp/src"
+cp "$repo/src/candidate_unit.rs" "$tmp/src/main.rs"
+cat > "$tmp/Cargo.toml" <<EOF
+[package]
+name = "candidate-unit-runner"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+modsec = { path = "$engine/crates/modsec" }
+serde_json = "=1.0.28"
+EOF
+
+# Use a lockfile derived from the pinned candidate workspace, then verify it
+# before compiling this scratch-only executable.
+cargo build --locked --manifest-path "$engine/Cargo.toml" -p modsec
+cargo generate-lockfile --manifest-path "$tmp/Cargo.toml"
+cargo build --locked --manifest-path "$tmp/Cargo.toml"
+
+adapter="$repo/target/debug/official-adapter"
+[[ -x "$adapter" ]] || cargo build --locked --manifest-path "$repo/Cargo.toml"
+runner="$tmp/target/debug/candidate-unit-runner"
+records="$tmp/imported.jsonl"
+observations="$tmp/observations.jsonl"
+joined="$tmp/joined.jsonl"
+"$adapter" --unit "$tests/secrules-language-tests" > "$records"
+"$runner" < "$records" > "$observations"
+"$adapter" --ingest < "$observations" > "$joined"
+
+python3 - "$records" "$observations" "$joined" <<'PY'
+import json, sys
+def rows(path):
+    with open(path, encoding="utf-8") as stream:
+        return [json.loads(line) for line in stream]
+source, observed, ingested = map(rows, sys.argv[1:])
+assert len(source) == len(observed) == len(ingested), (len(source), len(observed), len(ingested))
+assert [r["id"] for r in source] == [r["case"]["id"] for r in observed]
+counts = {}
+for item in ingested:
+    counts[item["ledger"]["implementation"]["status"]] = counts.get(item["ledger"]["implementation"]["status"], 0) + 1
+print(f"official unit records={len(source)}; candidate observations={len(observed)}; ingested={len(ingested)}; statuses={counts}")
+PY
