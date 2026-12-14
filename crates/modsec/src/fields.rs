@@ -11,6 +11,8 @@ pub struct Request<'a> {
     uri: &'a [u8],
     headers: &'a [Header<'a>],
     arguments: &'a [Argument<'a>],
+    query_arguments: Option<&'a [Argument<'a>]>,
+    form_arguments: Option<&'a [Argument<'a>]>,
     request_body: Option<&'a [u8]>,
     response_headers: Option<&'a [Header<'a>]>,
     response_body: Option<&'a [u8]>,
@@ -23,6 +25,8 @@ impl<'a> Request<'a> {
             uri,
             headers: &[],
             arguments: &[],
+            query_arguments: None,
+            form_arguments: None,
             request_body: None,
             response_headers: None,
             response_body: None,
@@ -43,7 +47,52 @@ impl<'a> Request<'a> {
     /// Attach ordered parsed arguments, preserving duplicates and raw bytes.
     pub fn with_arguments(mut self, arguments: &'a [Argument<'a>]) -> Self {
         self.arguments = arguments;
+        self.query_arguments = None;
+        self.form_arguments = None;
         self
+    }
+
+    /// Attach query and form arguments separately; [`Request::argument_view`] preserves their order.
+    /// `Some(&[])` distinguishes a supplied empty source from a missing source.
+    pub fn with_argument_sources(
+        mut self,
+        query: Option<&'a [Argument<'a>]>,
+        form: Option<&'a [Argument<'a>]>,
+    ) -> Self {
+        self.query_arguments = query;
+        self.form_arguments = form;
+        self.arguments = match (query, form) {
+            (Some(query), Some(form)) if query.is_empty() => form,
+            (Some(query), Some(form)) if form.is_empty() => query,
+            (Some(query), Some(_)) => query,
+            (Some(query), None) => query,
+            (None, Some(form)) => form,
+            (None, None) => &[],
+        };
+        self
+    }
+
+    /// Arguments parsed from the URI query, or `None` if no query source was supplied.
+    pub fn query_arguments(&self) -> Option<&'a [Argument<'a>]> {
+        self.query_arguments
+    }
+
+    /// Arguments parsed from the form body, or `None` if no form source was supplied.
+    pub fn form_arguments(&self) -> Option<&'a [Argument<'a>]> {
+        self.form_arguments
+    }
+
+    /// Return the source-aware view, with query arguments before form arguments.
+    pub fn argument_view(&self) -> ArgumentView<'a> {
+        match (self.query_arguments, self.form_arguments) {
+            (Some(query), Some(form)) => ArgumentView::Combined { query, form },
+            (Some(query), None) => ArgumentView::Query(query),
+            (None, Some(form)) => ArgumentView::Form(form),
+            (None, None) => ArgumentView::Combined {
+                query: &[],
+                form: &[],
+            },
+        }
     }
 
     /// Attach request-body bytes by borrow. `Some(&[])` denotes a present empty body.

@@ -49,6 +49,49 @@ fn request_is_send() {
 }
 
 #[test]
+fn query_and_form_sources_preserve_order_duplicates_and_empty_presence() {
+    use modsec::{Argument, ArgumentView};
+    let query = [
+        Argument {
+            name: b"x",
+            value: b"query",
+        },
+        Argument {
+            name: b"dup",
+            value: b"q",
+        },
+    ];
+    let form = [
+        Argument {
+            name: b"dup",
+            value: b"f",
+        },
+        Argument {
+            name: b"empty",
+            value: b"",
+        },
+    ];
+    let request =
+        Request::with_uri(b"POST", b"/?x=query").with_argument_sources(Some(&query), Some(&form));
+    assert_eq!(request.query_arguments(), Some(query.as_slice()));
+    assert_eq!(request.form_arguments(), Some(form.as_slice()));
+    assert_eq!(
+        request.argument_view(),
+        ArgumentView::Combined {
+            query: &query,
+            form: &form
+        }
+    );
+
+    let empty = Request::with_uri(b"GET", b"/").with_argument_sources(Some(&[]), None);
+    assert_eq!(empty.query_arguments(), Some(&[][..]));
+    assert_eq!(empty.form_arguments(), None);
+    let absent = Request::with_uri(b"GET", b"/");
+    assert_eq!(absent.query_arguments(), None);
+    assert_eq!(absent.form_arguments(), None);
+}
+
+#[test]
 fn uri_splits_only_at_first_question_mark_and_preserves_bytes() {
     let uri = b"/p?x=1?y=%ff";
     let request = Request::with_uri(b"GET", uri);
