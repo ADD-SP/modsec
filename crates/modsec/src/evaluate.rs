@@ -1,7 +1,8 @@
 //! Ordered evaluation of compiled rules, independent of the source frontend.
 
 use crate::{
-    MethodOperator, Outcome, Rule, RuleAction, RuleCondition, RuleEngineMode, TransactionError,
+    MethodOperator, Outcome, Request, Rule, RuleAction, RuleCondition, RuleEngineMode,
+    TransactionError,
     collections::{Collection, CollectionStore},
     state::{StateError, TransactionState},
 };
@@ -10,7 +11,7 @@ use crate::{
 pub(super) fn request_headers(
     mode: RuleEngineMode,
     rules: &[Rule],
-    method: &[u8],
+    request: &Request<'_>,
     state: &mut TransactionState,
     ip_collection_key: &mut Option<String>,
     collections: &CollectionStore,
@@ -35,25 +36,67 @@ pub(super) fn request_headers(
             skip_remaining -= 1;
             continue;
         }
+        let mut captures = None;
+        // Capture ranges belong to the exact subject matched, not mutable TX
+        // state after this rule's earlier actions have run.
+        let mut capture_subject: Option<Vec<u8>> = None;
         let matches = match &rule.condition {
             RuleCondition::Always => true,
             RuleCondition::Marker { .. } => false,
-            RuleCondition::MethodOperator {
+            RuleCondition::RequestVariables {
+                selectors,
                 operator,
                 parameter,
                 negated,
             } => {
-                let matched = match operator {
-                    MethodOperator::String(op) => op.evaluate(method, parameter.as_bytes()),
-                    MethodOperator::Numeric(op) => op.evaluate(method, parameter.as_bytes()),
-                    MethodOperator::Regex { regex, negated } => {
-                        crate::operators::negate(regex.is_match(method)?, *negated)
+                let mut any = false;
+                for selector in selectors {
+                    if let Some(values) =
+                        crate::RequestVariables::resolve(request, selector.as_bytes())
+                    {
+                        for value in values {
+                            let candidate = &value.bytes;
+                            let matched = match operator {
+                                MethodOperator::String(op) => {
+                                    op.evaluate(candidate, parameter.as_bytes())
+                                }
+                                MethodOperator::Numeric(op) => {
+                                    op.evaluate(candidate, parameter.as_bytes())
+                                }
+                                MethodOperator::ValidateByteRange(range) => {
+                                    range.matches(candidate)
+                                }
+                                MethodOperator::ValidateUrlEncoding => {
+                                    crate::validation::invalid_url_encoding(candidate)
+                                }
+                                MethodOperator::ValidateUtf8Encoding => {
+                                    crate::validation::invalid_utf8_encoding(candidate)
+                                }
+                                MethodOperator::Regex { regex, negated } => {
+                                    if !negated {
+                                        let found = regex.captures(candidate)?;
+                                        if found.is_some() && captures.is_none() {
+                                            captures = found;
+                                            capture_subject = Some(candidate.to_vec());
+                                        }
+                                        captures.is_some()
+                                    } else {
+                                        regex.is_match(candidate)?
+                                    }
+                                }
+                            };
+                            any |= matched;
+                        }
                     }
-                };
+                }
                 if matches!(operator, MethodOperator::Regex { .. }) {
-                    matched
+                    if let MethodOperator::Regex { negated, .. } = operator {
+                        crate::operators::negate(any, *negated)
+                    } else {
+                        any
+                    }
                 } else {
-                    crate::operators::negate(matched, *negated)
+                    crate::operators::negate(any, *negated)
                 }
             }
             RuleCondition::TxValue {
@@ -64,18 +107,43 @@ pub(super) fn request_headers(
             } => {
                 let value = state.get_bytes(name)?;
                 let rhs = state.expand_bytes(parameter.as_bytes())?;
-                match value {
-                    // An absent target is not a value that can satisfy even a
-                    // negated operator. Keep it distinct from present-empty.
-                    None => false,
+                let (present, matched) = match value {
+                    None => (false, false),
                     Some(value) => {
                         let matched = match operator {
                             MethodOperator::String(op) => op.evaluate(value, &rhs),
                             MethodOperator::Numeric(op) => op.evaluate(value, &rhs),
-                            MethodOperator::Regex { regex, .. } => regex.is_match(value)?,
+                            MethodOperator::ValidateByteRange(range) => range.matches(value),
+                            MethodOperator::ValidateUrlEncoding => {
+                                crate::validation::invalid_url_encoding(value)
+                            }
+                            MethodOperator::ValidateUtf8Encoding => {
+                                crate::validation::invalid_utf8_encoding(value)
+                            }
+                            MethodOperator::Regex {
+                                regex,
+                                negated: op_negated,
+                            } => {
+                                if !op_negated {
+                                    captures = regex.captures(value)?;
+                                    if captures.is_some() {
+                                        capture_subject = Some(value.to_vec());
+                                    }
+                                    captures.is_some()
+                                } else {
+                                    crate::operators::negate(regex.is_match(value)?, *op_negated)
+                                }
+                            }
                         };
-                        crate::operators::negate(matched, *negated)
+                        (true, matched)
                     }
+                };
+                if !present {
+                    false
+                } else if matches!(operator, MethodOperator::Regex { .. }) {
+                    matched
+                } else {
+                    crate::operators::negate(matched, *negated)
                 }
             }
             RuleCondition::TxRegex {
@@ -87,10 +155,20 @@ pub(super) fn request_headers(
                 let rhs = state.expand_bytes(parameter.as_bytes())?;
                 let mut matched = false;
                 for (name, value) in state.entries() {
-                    if regex.is_match(name.as_bytes())? {
+                    let selector = regex
+                        .as_ref()
+                        .map_err(|pattern| TransactionError::InvalidTxSelector(pattern.clone()))?;
+                    if selector.is_match(name.as_bytes())? {
                         let current = match operator {
                             MethodOperator::String(op) => op.evaluate(value, &rhs),
                             MethodOperator::Numeric(op) => op.evaluate(value, &rhs),
+                            MethodOperator::ValidateByteRange(range) => range.matches(value),
+                            MethodOperator::ValidateUrlEncoding => {
+                                crate::validation::invalid_url_encoding(value)
+                            }
+                            MethodOperator::ValidateUtf8Encoding => {
+                                crate::validation::invalid_utf8_encoding(value)
+                            }
                             MethodOperator::Regex { regex, .. } => regex.is_match(value)?,
                         };
                         matched |= current;
@@ -129,6 +207,13 @@ pub(super) fn request_headers(
                     Some(value) => match operator {
                         MethodOperator::String(op) => op.evaluate(value, parameter.as_bytes()),
                         MethodOperator::Numeric(op) => op.evaluate(value, parameter.as_bytes()),
+                        MethodOperator::ValidateByteRange(range) => range.matches(value),
+                        MethodOperator::ValidateUrlEncoding => {
+                            crate::validation::invalid_url_encoding(value)
+                        }
+                        MethodOperator::ValidateUtf8Encoding => {
+                            crate::validation::invalid_utf8_encoding(value)
+                        }
                         MethodOperator::Regex { regex, .. } => regex.is_match(value)?,
                     },
                 };
@@ -204,6 +289,20 @@ pub(super) fn request_headers(
                         state.apply_setvar_bytes(expression)?;
                     }
                 }
+                RuleAction::Capture => {
+                    if let Some(captures) = &captures {
+                        for (index, range) in captures.iter().enumerate() {
+                            if let (Some(range), Some(subject)) =
+                                (range, capture_subject.as_deref())
+                            {
+                                state.set_bytes(
+                                    &index.to_string(),
+                                    subject[range.clone()].to_vec(),
+                                )?;
+                            }
+                        }
+                    }
+                }
                 RuleAction::InitIp { key } => *ip_collection_key = Some(key.clone()),
                 RuleAction::Deny { status } => {
                     if mode == RuleEngineMode::On {
@@ -235,7 +334,8 @@ mod tests {
     fn source_order_and_decline_are_preserved() {
         let rules = [
             Rule {
-                condition: RuleCondition::MethodOperator {
+                condition: RuleCondition::RequestVariables {
+                    selectors: vec!["REQUEST_METHOD".into()],
                     operator: MethodOperator::String(crate::operators::StringOperator::Streq),
                     parameter: "PUT".into(),
                     negated: false,
@@ -252,7 +352,8 @@ mod tests {
                 audit_logging: None,
             },
             Rule {
-                condition: RuleCondition::MethodOperator {
+                condition: RuleCondition::RequestVariables {
+                    selectors: vec!["REQUEST_METHOD".into()],
                     operator: MethodOperator::String(crate::operators::StringOperator::Streq),
                     parameter: "POST".into(),
                     negated: false,
@@ -269,7 +370,8 @@ mod tests {
                 audit_logging: None,
             },
             Rule {
-                condition: RuleCondition::MethodOperator {
+                condition: RuleCondition::RequestVariables {
+                    selectors: vec!["REQUEST_METHOD".into()],
                     operator: MethodOperator::String(crate::operators::StringOperator::Streq),
                     parameter: "POST".into(),
                     negated: false,
@@ -290,7 +392,7 @@ mod tests {
             request_headers(
                 RuleEngineMode::On,
                 &rules,
-                b"POST",
+                &Request::new("POST"),
                 &mut TransactionState::default(),
                 &mut None,
                 &empty_store()
@@ -306,7 +408,7 @@ mod tests {
             request_headers(
                 RuleEngineMode::On,
                 &rules,
-                b"GET",
+                &Request::new("GET"),
                 &mut TransactionState::default(),
                 &mut None,
                 &empty_store()
@@ -319,7 +421,7 @@ mod tests {
             request_headers(
                 RuleEngineMode::Off,
                 &rules,
-                b"POST",
+                &Request::new("POST"),
                 &mut TransactionState::default(),
                 &mut None,
                 &empty_store()
@@ -333,7 +435,8 @@ mod tests {
     #[test]
     fn matching_rules_run_setvar_in_action_and_source_order_and_propagate_errors() {
         let make = |id, actions| Rule {
-            condition: RuleCondition::MethodOperator {
+            condition: RuleCondition::RequestVariables {
+                selectors: vec!["REQUEST_METHOD".into()],
                 operator: MethodOperator::String(crate::operators::StringOperator::Streq),
                 parameter: "POST".into(),
                 negated: false,
@@ -377,7 +480,7 @@ mod tests {
             request_headers(
                 RuleEngineMode::On,
                 &rules,
-                b"POST",
+                &Request::new("POST"),
                 &mut state,
                 &mut None,
                 &empty_store()
@@ -422,7 +525,7 @@ mod tests {
             request_headers(
                 RuleEngineMode::On,
                 &bad,
-                b"POST",
+                &Request::new("POST"),
                 &mut state,
                 &mut None,
                 &empty_store()

@@ -24,6 +24,10 @@ pub(super) enum Statement {
         actions: String,
         line: usize,
     },
+    DefaultAction {
+        body: String,
+        line: usize,
+    },
     Marker {
         name: String,
         line: usize,
@@ -37,11 +41,31 @@ pub(super) fn compile(
     let mut mode = None;
     let mut rules = Vec::new();
     let mut ids = std::collections::HashSet::new();
+    let mut phase1_default: Option<crate::defaults::DefaultAction> = None;
     let mut component_signatures = Vec::new();
     for statement in statements {
         match statement {
             Statement::ComponentSignature { value } => {
                 component_signatures.push(value);
+            }
+            Statement::DefaultAction { body, line } => {
+                let default = crate::defaults::lower(&body)
+                    .map_err(|e| LoadError::new(line, e.to_string()))?;
+                if default.phase != crate::defaults::Phase::RequestHeaders
+                    || !default.transformations.is_empty()
+                {
+                    return Err(LoadError::new(
+                        line,
+                        "only phase-1 defaults without transformations are supported",
+                    ));
+                }
+                if default.audit_log_explicit {
+                    return Err(LoadError::new(
+                        line,
+                        "auditlog/noauditlog defaults are not executable by this engine",
+                    ));
+                }
+                phase1_default = Some(default);
             }
             Statement::Marker { name, line } => {
                 if name.is_empty() || name.chars().any(char::is_whitespace) {
@@ -165,6 +189,13 @@ pub(super) fn compile(
                 actions,
                 line,
             } => {
+                let inherited = phase1_default
+                    .as_ref()
+                    .map(|d| {
+                        crate::defaults::inherit(d, actions.trim_matches('"'))
+                            .map_err(|e| LoadError::new(line, e.to_string()))
+                    })
+                    .transpose()?;
                 let tx_count = variable
                     .strip_prefix("&TX:")
                     .or_else(|| variable.strip_prefix("&tx:"));
@@ -190,6 +221,12 @@ pub(super) fn compile(
                         negated,
                     },
                     "@streq" => MethodOperator::String(StringOperator::Streq),
+                    "@validateByteRange" => MethodOperator::ValidateByteRange(
+                        crate::validation::ByteRange::parse(parameter.as_bytes())
+                            .map_err(|e| LoadError::with_byte_range(line, e))?,
+                    ),
+                    "@validateUrlEncoding" => MethodOperator::ValidateUrlEncoding,
+                    "@validateUtf8Encoding" => MethodOperator::ValidateUtf8Encoding,
                     "@contains" => MethodOperator::String(StringOperator::Contains),
                     "@beginsWith" => MethodOperator::String(StringOperator::BeginsWith),
                     "@endsWith" => MethodOperator::String(StringOperator::EndsWith),
@@ -206,6 +243,7 @@ pub(super) fn compile(
                 let (mut id, mut status, mut phase, mut deny, mut pass, mut skip, mut skip_after) =
                     (None, None, None, false, false, None, None);
                 let (mut log, mut message, mut logdata) = (true, None, None);
+                let mut explicit_log = false;
                 let mut audit_logging = None;
                 let (mut tags, mut version, mut severity) = (Vec::new(), None, None);
                 let mut compiled_actions = Vec::new();
@@ -255,8 +293,10 @@ pub(super) fn compile(
                         skip_after = Some(marker.to_owned());
                     } else if action == "log" {
                         log = true;
+                        explicit_log = true;
                     } else if action == "nolog" {
                         log = false;
+                        explicit_log = true;
                     } else if action == "auditlog" {
                         if raw_value.is_some() {
                             return Err(LoadError::new(line, "auditlog takes no argument"));
@@ -310,6 +350,8 @@ pub(super) fn compile(
                         compiled_actions.push(RuleAction::SetVar {
                             expression: normalized.into_bytes(),
                         });
+                    } else if action == "capture" {
+                        compiled_actions.push(RuleAction::Capture);
                     } else {
                         return Err(LoadError::new(
                             line,
@@ -318,10 +360,18 @@ pub(super) fn compile(
                     }
                 }
                 let id = id.ok_or_else(|| LoadError::new(line, "missing id"))?;
-                let phase = phase.ok_or_else(|| LoadError::new(line, "missing phase"))?;
+                let phase = phase
+                    .or_else(|| phase1_default.as_ref().map(|d| d.phase as u8))
+                    .ok_or_else(|| LoadError::new(line, "missing phase"))?;
+                let effective_deny = inherited.as_ref().map_or(deny, |d| {
+                    d.disruptive == crate::defaults::DisruptiveAction::Deny
+                });
+                let effective_pass = inherited.as_ref().map_or(pass, |d| {
+                    d.disruptive == crate::defaults::DisruptiveAction::Pass
+                });
                 if phase != 1
-                    || (!deny
-                        && !pass
+                    || (!effective_deny
+                        && !effective_pass
                         && compiled_actions.is_empty()
                         && skip.is_none()
                         && skip_after.is_none())
@@ -337,7 +387,14 @@ pub(super) fn compile(
                 if !ids.insert(id) {
                     return Err(LoadError::new(line, "duplicate rule id"));
                 }
-                let status = status.unwrap_or(403);
+                let status = inherited
+                    .as_ref()
+                    .map_or(status.unwrap_or(403), |d| d.status);
+                if let Some(default) = inherited.as_ref()
+                    && !explicit_log
+                {
+                    log = default.log;
+                }
                 if !(100..=599).contains(&status) {
                     return Err(LoadError::new(line, "status must be between 100 and 599"));
                 }
@@ -375,8 +432,7 @@ pub(super) fn compile(
                         ));
                     }
                     RuleCondition::TxRegex {
-                        regex: crate::regex::Regex::new(pattern)
-                            .map_err(|_| LoadError::new(line, "invalid TX target regex"))?,
+                        regex: crate::regex::Regex::new(pattern).map_err(|error| error.to_string()),
                         operator,
                         parameter: parameter.to_owned(),
                         negated,
@@ -397,18 +453,85 @@ pub(super) fn compile(
                         negated,
                     }
                 } else {
-                    if variable != "REQUEST_METHOD" {
-                        return Err(LoadError::new(line, "unsupported variable"));
+                    let targets = crate::target_list::parse(&variable)
+                        .map_err(|_| LoadError::new(line, "invalid variable target list"))?;
+                    if targets.iter().any(|target| target.excluded) {
+                        return Err(LoadError::new(line, "target exclusions are unsupported"));
                     }
-                    RuleCondition::MethodOperator {
+                    for target in &targets {
+                        if matches!(
+                            target.variable.to_ascii_uppercase().as_str(),
+                            "REQUEST_HEADERS"
+                                | "REQUEST_COOKIES"
+                                | "ARGS"
+                                | "ARGS_GET"
+                                | "ARGS_POST"
+                        ) && !matches!(operator, MethodOperator::String(StringOperator::Streq))
+                        {
+                            return Err(LoadError::new(
+                                line,
+                                "unsupported operator for collection variable",
+                            ));
+                        }
+                        let selector = target.selector.map_or_else(
+                            || target.variable.to_owned(),
+                            |s| format!("{}:{s}", target.variable),
+                        );
+                        let family = target.variable.to_ascii_uppercase();
+                        let supported = matches!(
+                            family.as_str(),
+                            "REQUEST_METHOD"
+                                | "REQUEST_URI"
+                                | "REQUEST_URI_RAW"
+                                | "REQUEST_URI_PATH"
+                                | "REQUEST_FILENAME"
+                                | "QUERY_STRING"
+                                | "REQUEST_HEADERS"
+                                | "REQUEST_HEADERS_NAMES"
+                                | "REQUEST_HEADERS_COUNT"
+                                | "REQUEST_COOKIES"
+                                | "REQUEST_COOKIES_NAMES"
+                                | "REQUEST_COOKIES_COUNT"
+                                | "ARGS"
+                                | "ARGS_GET"
+                                | "ARGS_POST"
+                                | "ARGS_NAMES"
+                                | "ARGS_COUNT"
+                                | "ARGS_GET_NAMES"
+                                | "ARGS_POST_NAMES"
+                                | "ARGS_GET_COUNT"
+                                | "ARGS_POST_COUNT"
+                        ) || (selector.contains(':')
+                            && matches!(
+                                family.as_str(),
+                                "REQUEST_HEADERS"
+                                    | "REQUEST_COOKIES"
+                                    | "ARGS"
+                                    | "ARGS_GET"
+                                    | "ARGS_POST"
+                            ));
+                        if !supported {
+                            return Err(LoadError::new(line, "unsupported variable"));
+                        }
+                    }
+                    RuleCondition::RequestVariables {
+                        selectors: targets
+                            .into_iter()
+                            .map(|t| {
+                                t.selector.map_or_else(
+                                    || t.variable.to_owned(),
+                                    |s| format!("{}:{s}", t.variable),
+                                )
+                            })
+                            .collect(),
                         operator,
                         parameter: parameter.to_owned(),
                         negated,
                     }
                 };
-                if deny {
+                if effective_deny {
                     compiled_actions.push(RuleAction::Deny { status });
-                } else if pass && compiled_actions.is_empty() {
+                } else if inherited.is_none() && pass && compiled_actions.is_empty() {
                     compiled_actions.push(RuleAction::Pass);
                 }
                 if let Some(count) = skip {
@@ -419,14 +542,14 @@ pub(super) fn compile(
                 }
                 rules.push(Rule {
                     condition,
-                    actions: if compiled_actions.is_empty() && pass {
+                    actions: if inherited.is_none() && compiled_actions.is_empty() && pass {
                         vec![RuleAction::Pass, RuleAction::Deny { status }]
                     } else {
                         compiled_actions
                     },
                     id,
                     phase,
-                    log,
+                    log: inherited.as_ref().map_or(log, |d| d.log),
                     message,
                     logdata,
                     tags,

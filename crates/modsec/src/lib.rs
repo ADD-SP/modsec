@@ -25,6 +25,8 @@
 use operators::{NumericOperator, StringOperator};
 use std::{error::Error, fmt};
 
+mod variables;
+pub use variables::{RequestVariables, Value as VariableValue};
 mod sources;
 pub use sources::SourceError;
 mod fields;
@@ -35,6 +37,7 @@ pub use fields::{
 pub mod action_list;
 pub mod collections;
 mod compile;
+pub mod defaults;
 mod evaluate;
 pub mod lexer;
 pub mod operators;
@@ -43,6 +46,7 @@ pub mod source_map;
 pub mod state;
 pub mod statement;
 pub mod target_list;
+pub mod validation;
 
 peg::parser! {
     grammar sec_lang<'tok, 'src>() for [&'tok lexer::Lexeme<'src>] {
@@ -65,12 +69,21 @@ peg::parser! {
 pub struct LoadError {
     line: usize,
     message: String,
+    byte_range: Option<validation::ByteRangeError>,
 }
 impl LoadError {
     fn new(line: usize, message: impl Into<String>) -> Self {
         Self {
             line,
             message: message.into(),
+            byte_range: None,
+        }
+    }
+    fn with_byte_range(line: usize, error: validation::ByteRangeError) -> Self {
+        Self {
+            line,
+            message: format!("invalid byte range: {error}"),
+            byte_range: Some(error),
         }
     }
     /// One-based source line associated with the error.
@@ -83,7 +96,13 @@ impl fmt::Display for LoadError {
         write!(f, "line {}: {}", self.line, self.message)
     }
 }
-impl Error for LoadError {}
+impl Error for LoadError {
+    fn source(&self) -> Option<&(dyn Error + 'static)> {
+        self.byte_range
+            .as_ref()
+            .map(|e| e as &(dyn Error + 'static))
+    }
+}
 
 /// A transaction execution failure, preserving its typed underlying cause.
 #[derive(Debug)]
@@ -92,12 +111,15 @@ pub enum TransactionError {
     State(state::StateError),
     /// A compiled regular expression failed during matching.
     Regex(regex::RegexError),
+    /// An invalid TX key selector was accepted by the reference loader but cannot be evaluated safely.
+    InvalidTxSelector(String),
 }
 impl fmt::Display for TransactionError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::State(error) => error.fmt(f),
             Self::Regex(error) => error.fmt(f),
+            Self::InvalidTxSelector(pattern) => write!(f, "invalid TX target regex `{pattern}`"),
         }
     }
 }
@@ -106,6 +128,7 @@ impl Error for TransactionError {
         match self {
             Self::State(error) => Some(error),
             Self::Regex(error) => Some(error),
+            Self::InvalidTxSelector(_) => None,
         }
     }
 }
@@ -144,15 +167,17 @@ pub enum RuleEngineMode {
 #[derive(Debug, Clone)]
 enum RuleCondition {
     Always,
-    Marker {
-        name: String,
-    },
-    /// Apply a supported byte or numeric operator to the request method.
-    MethodOperator {
+    /// Apply an operator to every value resolved from request selectors.
+    RequestVariables {
+        selectors: Vec<String>,
         operator: MethodOperator,
         parameter: String,
         negated: bool,
     },
+    Marker {
+        name: String,
+    },
+    /// Apply a supported byte or numeric operator to the request method.
     /// Compare the scalar TX collection cardinality using a numeric operator.
     TxCount {
         name: String,
@@ -175,7 +200,7 @@ enum RuleCondition {
     },
     /// Apply an operator to values whose TX key matches a compiled regex.
     TxRegex {
-        regex: regex::Regex,
+        regex: Result<regex::Regex, String>,
         operator: MethodOperator,
         parameter: String,
         negated: bool,
@@ -185,6 +210,9 @@ enum RuleCondition {
 enum MethodOperator {
     String(StringOperator),
     Numeric(NumericOperator),
+    ValidateByteRange(crate::validation::ByteRange),
+    ValidateUrlEncoding,
+    ValidateUtf8Encoding,
     Regex { regex: regex::Regex, negated: bool },
 }
 
@@ -201,6 +229,8 @@ enum RuleAction {
     SetVar {
         expression: Vec<u8>,
     },
+    /// Export regex match groups into transaction TX variables.
+    Capture,
     InitIp {
         key: String,
     },
@@ -365,6 +395,15 @@ impl Engine {
             if let Ok(action) = statement::parse_action(text) {
                 statements.push(compile::Statement::Action {
                     actions: action.actions.trim_matches('"').to_owned(),
+                    line,
+                });
+                continue;
+            }
+            if let Ok(directive) = statement::parse_directive(text)
+                && directive.name == "SecDefaultAction"
+            {
+                statements.push(compile::Statement::DefaultAction {
+                    body: directive.body.to_owned(),
                     line,
                 });
                 continue;
@@ -573,7 +612,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
         let evaluated = evaluate::request_headers(
             self.ruleset.mode,
             &self.ruleset.rules,
-            self.request.method(),
+            &self.request,
             &mut self.state,
             &mut self.ip_collection_key,
             &self.collections,
