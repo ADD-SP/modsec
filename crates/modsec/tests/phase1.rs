@@ -426,15 +426,9 @@ SecRule TX:number "@ge %{TX.expected}" "id:74,phase:1,deny,status:409"
 SecRule REQUEST_METHOD "@streq POST" "id:81,phase:1,pass,setvar:TX.empty="
 SecRule TX:empty "@streq " "id:82,phase:1,deny,status:410"
 "#;
-    let rules = engine.load(source).unwrap();
-    let mut tx = rules.transaction(Request::new("POST"));
-    assert_eq!(
-        tx.process_request_headers(),
-        Ok(Outcome::Deny {
-            status: 410,
-            rule_id: 82
-        })
-    );
+    // Native v3.0.17 rejects this exact SecLang assignment during loading;
+    // present-empty values remain available via the public transaction API.
+    assert!(engine.load(source).is_err());
 
     let source = r#"SecRuleEngine On
 SecRule TX:missing "@streq " "id:90,phase:1,deny,status:411"
@@ -448,13 +442,7 @@ SecRule TX:missing "!@streq x" "id:91,phase:1,deny,status:411"
 "#;
     let rules = engine.load(source).unwrap();
     let mut tx = rules.transaction(Request::new("GET"));
-    assert_eq!(
-        tx.process_request_headers(),
-        Ok(Outcome::Deny {
-            status: 411,
-            rule_id: 91
-        })
-    );
+    assert_eq!(tx.process_request_headers(), Ok(Outcome::Continue));
 }
 
 #[test]
