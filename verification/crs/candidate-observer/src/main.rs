@@ -417,4 +417,49 @@ mod tests {
         assert_eq!(result["load"]["status"], "unsupported");
         assert_eq!(result["transaction_count"], 0);
     }
+
+    #[test]
+    fn phase_error_preserves_completed_observations_and_marks_remaining_work() {
+        let rules = concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@streq GET\" \"id:51,phase:5,pass,log,msg:'first complete'\"\n",
+            "SecRule REQUEST_HEADERS:X-Offline \"@rbl offline.test\" \"id:52,phase:2,pass,log,msg:'offline lookup'\"\n",
+        );
+        let mut scenario = synthetic("GET");
+        scenario["rules"] = json!(rules);
+        let mut failing = scenario["transactions"][0].clone();
+        failing["method"] = json!("POST");
+        failing["request_headers"] = json!([[b"X-Offline".to_vec(), b"mail.example".to_vec()]]);
+        let later = scenario["transactions"][0].clone();
+        scenario["transactions"] = json!([scenario["transactions"][0].clone(), failing, later]);
+
+        let observed = run(scenario, rules);
+        assert_eq!(observed["load"]["status"], "accepted");
+        assert_eq!(observed["transactions"].as_array().unwrap().len(), 3);
+
+        let completed = &observed["transactions"][0];
+        assert_eq!(completed["ordinal"], 0);
+        assert_eq!(completed["stages"][6]["phase"], "logging");
+        assert_eq!(completed["server_logs"][0]["message"], "first complete");
+
+        let failed = &observed["transactions"][1];
+        assert_eq!(failed["ordinal"], 1);
+        assert_eq!(failed["execution_error"]["transaction"], 1);
+        assert_eq!(failed["execution_error"]["phase"], "request_body");
+        assert_eq!(failed["execution_error"]["kind"], "Capability");
+        assert!(
+            failed["execution_error"]["raw_detail"]
+                .as_str()
+                .unwrap()
+                .contains("offline record snapshot")
+        );
+        assert_eq!(failed["stages"][3]["status"], "failed");
+        assert!(failed["server_logs"].as_array().unwrap().is_empty());
+
+        let not_run = &observed["transactions"][2];
+        assert_eq!(not_run["ordinal"], 2);
+        assert_eq!(not_run["execution_status"], "not_executed");
+        assert!(not_run.get("server_logs").is_none());
+        assert!(not_run.get("stages").is_none());
+    }
 }
