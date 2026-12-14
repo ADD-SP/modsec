@@ -213,7 +213,7 @@ pub(super) fn compile(
                 }
                 let id = id.ok_or_else(|| LoadError::new(line, "missing id"))?;
                 let phase = phase.ok_or_else(|| LoadError::new(line, "missing phase"))?;
-                if !matches!(phase, 1 | 2 | 3 | 4 | 5)
+                if !(1..=5).contains(&phase)
                     || (!deny && !pass && compiled_actions.is_empty())
                 {
                     return Err(LoadError::new(
