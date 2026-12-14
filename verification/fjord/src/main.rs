@@ -40,6 +40,10 @@ const COMBINATION_PAIRS: &[(&str, &str)] = &[
     ("REQUEST_BODY", "@rx alpha"),
     ("RESPONSE_STATUS", "@eq 418"),
     ("RESPONSE_STATUS", "@gt 400"),
+    ("RESPONSE_HEADERS:X-Fjord", "@contains alpha"),
+    ("RESPONSE_HEADERS:X-Fjord", "@streq alpha"),
+    ("RESPONSE_BODY", "@contains alpha"),
+    ("RESPONSE_BODY", "@rx ^alpha"),
     ("TX:fjord", "@eq 7"),
     ("TX:fjord", "@streq 7"),
 ];
@@ -78,6 +82,9 @@ fn target_sample(target: &str, op: &str, sample: MatchSample) -> (&'static str, 
             return (if hit { "x=alpha" } else { "x=omega" }, "body");
         }
         return (if hit { "alpha=7" } else { "omega=2" }, "body");
+    }
+    if target.starts_with("RESPONSE_HEADERS:") || target == "RESPONSE_BODY" {
+        return (if hit { "alpha" } else { "omega" }, "response");
     }
     if target.starts_with("RESPONSE_") {
         return (if hit { "418" } else { "200" }, "response");
@@ -487,7 +494,7 @@ fn generation(seed: u64, mode: &str, i: u64) -> (String, String, String) {
         7
     };
     let tx = format!(
-        "{{\"method\":{},\"uri\":{},\"request_headers\":[[\"X-Fjord\",{}],[\"X-Fjord\",\"beta\"],[\"Content-Type\",\"application/x-www-form-urlencoded\"]],\"request_body\":[{}],\"status\":{},\"response_body\":[\"synthetic response\"]}}",
+        "{{\"method\":{},\"uri\":{},\"request_headers\":[[\"X-Fjord\",{}],[\"X-Fjord\",\"beta\"],[\"Content-Type\",\"application/x-www-form-urlencoded\"]],\"request_body\":[{}],\"status\":{},\"response_headers\":[[\"X-Fjord\",{}]],\"response_body\":[{}]}}",
         quoted(method),
         quoted(uri),
         quoted(fjord_header),
@@ -499,7 +506,21 @@ fn generation(seed: u64, mode: &str, i: u64) -> (String, String, String) {
             418
         } else {
             200
-        }
+        },
+        quoted(
+            if mode == "combination" && matches!(combo_target, Some("RESPONSE_HEADERS:X-Fjord")) {
+                target_sample("RESPONSE_HEADERS:X-Fjord", combo_operator, sample).0
+            } else {
+                "alpha"
+            }
+        ),
+        quoted(
+            if mode == "combination" && combo_target == Some("RESPONSE_BODY") {
+                target_sample("RESPONSE_BODY", combo_operator, sample).0
+            } else {
+                "synthetic response"
+            }
+        )
     );
     let config = if mode == "combination" && combo_target == Some("TX:fjord") {
         format!(
@@ -718,6 +739,26 @@ mod tests {
     }
 
     #[test]
+    fn response_combination_pairs_stage_values_with_legal_phases() {
+        let header_index = COMBINATION_PAIRS
+            .iter()
+            .position(|(target, _)| *target == "RESPONSE_HEADERS:X-Fjord")
+            .expect("response header pair is present");
+        let body_index = COMBINATION_PAIRS
+            .iter()
+            .position(|(target, _)| *target == "RESPONSE_BODY")
+            .expect("response body pair is present");
+        let header_rule = generation(31, "combination", header_index as u64).0;
+        let body_rule = generation(31, "combination", body_index as u64).0;
+        let header_case = case(31, "combination", header_index as u64);
+        let body_case = case(31, "combination", body_index as u64);
+        assert!(header_rule.contains("phase:4"));
+        assert!(body_rule.contains("phase:4"));
+        assert!(header_case.contains("\"response_headers\":[[\"X-Fjord\",\"alpha\"]]"));
+        assert!(body_case.contains("\"response_body\":[\"alpha\"]"));
+    }
+
+    #[test]
     fn combination_advances_transform_then_action_radices() {
         let first = generation(1, "combination", 0).0;
         let next_transform = generation(1, "combination", COMBINATION_PAIRS.len() as u64).0;
@@ -773,8 +814,8 @@ mod tests {
 
     #[test]
     fn tx_combination_fixture_pairs_hit_and_miss_with_matching_seed_value() {
-        let (hit_rules, hit_tx, _) = generation(11, "combination", 18);
-        let (miss_rules, miss_tx, _) = generation(11, "combination", 19);
+        let (hit_rules, hit_tx, _) = generation(11, "combination", 22);
+        let (miss_rules, miss_tx, _) = generation(11, "combination", 23);
         assert!(hit_rules.contains("setvar:tx.fjord=7"));
         assert!(miss_rules.contains("setvar:tx.fjord=2"));
         assert!(hit_rules.contains("@eq 7") || hit_rules.contains("@streq 7"));
