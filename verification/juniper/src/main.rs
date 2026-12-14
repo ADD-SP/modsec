@@ -1059,7 +1059,12 @@ mod tests {
                 "missing derivation trace production: {production}"
             );
         }
-        assert!(derivation.visits.iter().any(|v| v.starts_with("target_modifier:")));
+        assert!(
+            derivation
+                .visits
+                .iter()
+                .any(|v| v.starts_with("target_modifier:"))
+        );
     }
 
     #[test]
