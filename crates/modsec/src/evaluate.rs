@@ -80,20 +80,13 @@ pub(super) fn request_headers(
                                     crate::validation::invalid_utf8_encoding(candidate)
                                 }
                                 MethodOperator::IpMatch(matcher) => matcher.evaluate(candidate),
-                                MethodOperator::Regex {
-                                    regex,
-                                    negated: op_negated,
-                                } => {
-                                    if !op_negated {
-                                        let found = regex.captures(candidate)?;
-                                        if found.is_some() && captures.is_none() {
-                                            captures = found;
-                                            capture_subject = Some(candidate.to_vec());
-                                        }
-                                        captures.is_some()
-                                    } else {
-                                        !regex.is_match(candidate)?
+                                MethodOperator::Regex { regex, negated: _ } => {
+                                    let found = regex.captures(candidate)?;
+                                    if found.is_some() && captures.is_none() {
+                                        captures = found;
+                                        capture_subject = Some(candidate.to_vec());
                                     }
+                                    captures.is_some()
                                 }
                             };
                             if matched && matched_context.is_none() {
@@ -104,12 +97,9 @@ pub(super) fn request_headers(
                     }
                 }
                 let found = matched_context.is_some();
-                // Regex negation is already applied per candidate above; do not
-                // apply the condition-level negation a second time.
-                let yes = if matches!(operator, MethodOperator::Regex { .. }) {
-                    found
-                } else {
-                    crate::operators::negate(found, *negated)
+                let yes = match operator {
+                    MethodOperator::Regex { negated: true, .. } => !found,
+                    _ => crate::operators::negate(found, *negated),
                 };
                 (yes, if yes { matched_context } else { None })
             }
