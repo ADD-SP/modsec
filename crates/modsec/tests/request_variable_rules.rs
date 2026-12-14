@@ -136,6 +136,68 @@ fn uri_query_and_cookie_selectors_execute_via_engine() {
 }
 
 #[test]
+fn cookie_collections_named_duplicates_empty_values_and_absence_execute() {
+    let headers = [
+        Header {
+            name: b"Cookie",
+            value: b"color=blue; fruit=pear; color=; color=green",
+        },
+        Header {
+            name: b"cookie",
+            value: b"fruit=apple",
+        },
+    ];
+    let req = Request::new("GET").with_headers(&headers);
+    assert_eq!(
+        run(
+            r#"SecRule REQUEST_COOKIES:color "@streq green" "id:31,phase:1,deny""#,
+            req
+        ),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 31
+        }
+    );
+    assert_eq!(
+        run(
+            r#"SecRule REQUEST_COOKIES_NAMES "@streq fruit" "id:32,phase:1,deny""#,
+            Request::new("GET").with_headers(&headers)
+        ),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 32
+        }
+    );
+    assert_eq!(
+        run(
+            r#"SecRule REQUEST_COOKIES_COUNT "@streq 5" "id:33,phase:1,deny""#,
+            Request::new("GET").with_headers(&headers)
+        ),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 33
+        }
+    );
+    assert_eq!(
+        run(
+            r#"SecRule REQUEST_COOKIES:missing "@streq pear" "id:34,phase:1,deny""#,
+            Request::new("GET").with_headers(&headers)
+        ),
+        Outcome::Continue
+    );
+    assert_eq!(
+        run(
+            r#"SecRule REQUEST_COOKIES:color "@streq " "id:35,phase:1,deny""#,
+            Request::new("GET").with_headers(&headers)
+        ),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 35
+        }
+    );
+}
+
+#[test]
 fn unsupported_variable_and_operator_are_errors() {
     assert!(
         Engine

@@ -3,7 +3,7 @@
 //! Results borrow directly from the request. A missing collection is `None`;
 //! a present collection with no members is `Some` containing an empty slice.
 
-use crate::{Argument, ArgumentView, Header, Request};
+use crate::{Argument, ArgumentView, CookieHeaders, Header, Request};
 use std::borrow::Cow;
 
 /// A resolved variable instance. Values are byte strings and may not be UTF-8.
@@ -209,43 +209,17 @@ fn argument_names<'a>(args: &[Argument<'a>]) -> Vec<Value<'a>> {
         .collect()
 }
 fn cookie_count(request: &Request<'_>) -> usize {
-    request
-        .headers()
-        .iter()
-        .filter(|h| h.name.eq_ignore_ascii_case(b"Cookie"))
-        .map(|h| {
-            h.value
-                .split(|b| *b == b';')
-                .filter(|part| !trim_cookie(part).is_empty())
-                .count()
-        })
-        .sum()
+    CookieHeaders::new(request.headers()).iter().count()
 }
 fn cookie_values<'a>(request: &'a Request<'_>, wanted: Option<&[u8]>) -> Vec<Value<'a>> {
-    let mut result = Vec::new();
-    for header in request
-        .headers()
+    CookieHeaders::new(request.headers())
         .iter()
-        .filter(|h| h.name.eq_ignore_ascii_case(b"Cookie"))
-    {
-        for part in header.value.split(|b| *b == b';') {
-            let part = trim_cookie(part);
-            if part.is_empty() {
-                continue;
-            }
-            let (name, value) = match part.iter().position(|b| *b == b'=') {
-                Some(i) => (trim_cookie(&part[..i]), trim_cookie(&part[i + 1..])),
-                None => (part, &[][..]),
-            };
-            if wanted.is_none_or(|key| key == name) {
-                result.push(Value {
-                    key: Some(name),
-                    bytes: Cow::Borrowed(value),
-                });
-            }
-        }
-    }
-    result
+        .filter(|cookie| wanted.is_none_or(|key| key == cookie.name))
+        .map(|cookie| Value {
+            key: Some(cookie.name),
+            bytes: Cow::Borrowed(cookie.value),
+        })
+        .collect()
 }
 fn cookie_names<'a>(request: &'a Request<'_>) -> Vec<Value<'a>> {
     cookie_values(request, None)
@@ -255,15 +229,6 @@ fn cookie_names<'a>(request: &'a Request<'_>) -> Vec<Value<'a>> {
             bytes: Cow::Borrowed(v.key.unwrap_or_default()),
         })
         .collect()
-}
-fn trim_cookie(mut bytes: &[u8]) -> &[u8] {
-    while bytes.first().is_some_and(|b| matches!(b, b' ' | b'\t')) {
-        bytes = &bytes[1..];
-    }
-    while bytes.last().is_some_and(|b| matches!(b, b' ' | b'\t')) {
-        bytes = &bytes[..bytes.len() - 1];
-    }
-    bytes
 }
 fn count_value(count: usize) -> Value<'static> {
     Value {
