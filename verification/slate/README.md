@@ -71,6 +71,19 @@ projection. The 302/307 status and exact URL bytes agree in this run; raw
 intervention shapes remain distinct. Verdicts remain explicitly incomplete
 and are not formal compatibility results.
 
+`evidence/phase-stop-audit-probes.jsonl` 包含离线合成的 deny、redirect、启用审计的
+clean，以及未配置审计的 clean 事务，覆盖零个和多个探针。参考桥接程序会为每个完成的
+阶段输出一个快照（即使 values 为空），并按请求顺序保留所有探针；候选端重定向 URL
+字节数组与参考端 UTF-8 字符串按精确字节比较。原始观测保留其字符串/数组形式；错误的
+字节类型或超出 `0..=255` 的数值会被拒绝，不会强制转换。每个规则夹具显式启用
+`SecRuleEngine On`，deny/redirect 不依赖参考引擎默认值。比较器仅在两端配置均明确启用审计
+时比较包括 `is_interrupted` 在内的审计元数据，并单独比较审计启用配置。候选 `logs`
+投影 `State::server_logs()`（宿主回调可见事件）；`audit_logs` 则保留所有原始状态日志，
+包括非回调事件的干预消息。当前五例真实 CLI 运行中，deny、两个 redirect 和启用审计的
+clean 在 `audit.messages` 上报告差异；未配置审计的 clean 相等。这记录的是适配器输出/投影
+差异，不证明引擎语义不同。参考审计消息含有候选投影中没有的规则细节。本轮 302/307 状态码
+及精确 URL 字节一致，原始干预结构仍不同。所有结果均明确为不完整，不构成正式兼容性结论。
+
 ### Observation schema validation / 观测结构验证
 
 The CLI rejects enabled-audit observations unless each transaction supplies
@@ -106,6 +119,10 @@ preserved, not normalized away. Neither the smoke nor these limited observations
 complete logging, audit, response, rejection, or persistent-store behavior.
 Adapter errors remain failures, not equality. This remains incomplete
 bootstrap tooling, with no formal compatibility or release claim.
+
+这些观测被保留，不会通过规范化抹除。该冒烟与有限观测均不能证明完整日志、审计、响应、
+拒绝或持久集合行为。适配器错误仍是失败，绝不视为相等。该工具仍处于不完整引导阶段，
+不作正式兼容性或发布声明。
 
 `tests/phase_probe_cli_smoke.py` 会构建两种适配器，并使用本文件中的 JSONL
 运行真实 Slate CLI。该回归覆盖零个/多个探针、参考端每个已完成阶段恰好一个快照、
