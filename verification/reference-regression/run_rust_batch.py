@@ -143,11 +143,31 @@ def parse_observation(observation):
     if not separator or acceptance not in ("accepted=true", "accepted=false"):
         return {"kind": "diagnostic", "diagnostic": observation}
     parsed_stages = []
+    expected_order = ["request_headers", "request_body", "response_headers", "response_body", "logging"]
     for stage in stages.split("|"):
         name, equals, result = stage.partition("=")
-        if not equals:
+        if not equals or len(parsed_stages) >= len(expected_order) or name != expected_order[len(parsed_stages)]:
             return {"kind": "diagnostic", "diagnostic": observation}
-        parsed_stages.append({"stage": name, "result": result})
+        entry = {"stage": name}
+        if result == "continue":
+            entry["result"] = "continue"
+        elif result.startswith("deny(status=") and result.endswith(")"):
+            fields = result[len("deny(status="):-1].split(";rule_id=")
+            if len(fields) != 2 or not all(value.isdecimal() for value in fields):
+                return {"kind": "diagnostic", "diagnostic": observation}
+            entry.update({"result": "deny", "status": int(fields[0]), "rule_id": int(fields[1])})
+        elif result.startswith("request_body_rejected(status=") and result.endswith(")"):
+            value = result[len("request_body_rejected(status="):-1]
+            if not value.isdecimal():
+                return {"kind": "diagnostic", "diagnostic": observation}
+            entry.update({"result": "request_body_rejected", "status": int(value)})
+        else:
+            return {"kind": "diagnostic", "diagnostic": observation}
+        parsed_stages.append(entry)
+    if [entry["stage"] for entry in parsed_stages] != expected_order:
+        return {"kind": "diagnostic", "diagnostic": observation}
+    if (acceptance == "accepted=true") != all(entry["result"] != "deny" for entry in parsed_stages):
+        return {"kind": "diagnostic", "diagnostic": observation}
     return {"kind": "acceptance" if acceptance.endswith("true") else "rejection",
             "stages": parsed_stages}
 
