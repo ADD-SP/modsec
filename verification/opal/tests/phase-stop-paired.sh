@@ -62,7 +62,8 @@ for tx in (p1,p3):
     assert tx['intervention']['kind']=='deny',tx
     assert tx['intervention']['status']==403,tx
     assert tx['intervention']['raw']=={'kind':'deny','status':None},tx
-    assert tx['logs'] and tx['logs'][0]['rule']=='990001' and tx['logs'][0]['message']=='blocked',tx
+    assert tx['logs']==[],tx
+    assert tx['audit_logs'][0]['rule']=='990001' and tx['audit_logs'][0]['message']=='blocked' and tx['audit_logs'][0]['disruptive'],tx
     audit=json.loads(tx['audit_raw'])
     assert audit['transaction']['messages'][0]['details']['ruleId']=='990001',audit
     assert 'blocked' in audit['transaction']['messages'][0]['message'],audit
@@ -83,6 +84,8 @@ rows=[json.loads(line)['transactions'][0] for line in open('/tmp/opal-phase-pair
 assert len(rows)==2
 assert rows[0]['intervention'] is None and json.loads(rows[0]['audit_raw'])['transaction']['is_interrupted'] is False,rows[0]
 assert rows[1]['intervention']['status']==403 and json.loads(rows[1]['audit_raw'])['transaction']['is_interrupted'] is True,rows[1]
+assert rows[0]['audit_logs'][0]['disruptive'] is False
+assert rows[1]['logs']==[] and rows[1]['audit_logs'][0]['disruptive'] is True
 print('candidate non-disruptive/disruptive audit interruption pair passed')
 PY
 cp /tmp/opal-phase-stop.jsonl evidence/phase-stop-reference.jsonl

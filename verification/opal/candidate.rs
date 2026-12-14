@@ -52,6 +52,10 @@ fn run(v: &Value) -> Value {
         let mut probe_phase_ids=Vec::new();
         let mut phase_ids=Vec::new();
         let mut interrupted=false;
+        let mut server_logs: Vec<Value> = Vec::new();
+        let mut server_log_cursor = 0usize;
+        let mut audit_logs: Vec<Value> = Vec::new();
+        let mut audit_log_cursor = 0usize;
         // Keep host-delivered interventions: take_intervention clears the pending
         // slot but records delivery for the audit's is_interrupted field.
         let mut delivered_intervention: Option<modsec::runtime::Intervention> = None;
@@ -61,6 +65,26 @@ fn run(v: &Value) -> Value {
             if interrupted && phase != Phase::Logging { continue; }
             match t.process_phase(phase) { Ok(())=>returns.push(1), Err(e)=>{error=Some(e.to_string());returns.push(-1);break;} }
             phase_ids.push(index+1);
+            // Model the host callback: disruptive messages remain in State.logs
+            // for audit construction, but are not delivered as server logs.
+            let observed: Vec<_> = t.state().server_logs().collect();
+            server_logs.extend(observed.iter().skip(server_log_cursor).map(|l| json!({
+                "rule":l.id.as_deref().map(String::from_utf8_lossy).map(|s|s.into_owned()),
+                "message":String::from_utf8_lossy(&l.message),
+                "data":l.data.as_deref().map(String::from_utf8_lossy).map(|s|s.into_owned()),
+                "tags":l.tags.iter().map(|x|String::from_utf8_lossy(x).into_owned()).collect::<Vec<_>>(),
+                "phase":index+1
+            })));
+            server_log_cursor = observed.len();
+            let all_logs = &t.state().logs;
+            audit_logs.extend(all_logs.iter().skip(audit_log_cursor).map(|l| json!({
+                "rule":l.id.as_deref().map(String::from_utf8_lossy).map(|s|s.into_owned()),
+                "message":String::from_utf8_lossy(&l.message), "disruptive":l.disruptive,
+                "data":l.data.as_deref().map(String::from_utf8_lossy).map(|s|s.into_owned()),
+                "tags":l.tags.iter().map(|x|String::from_utf8_lossy(x).into_owned()).collect::<Vec<_>>(),
+                "phase":index+1
+            })));
+            audit_log_cursor = all_logs.len();
             if [0,1,2,3,4,5].contains(&index) {
                 let state=t.state();
                 let mut sample=serde_json::Map::new();
@@ -80,10 +104,10 @@ fn run(v: &Value) -> Value {
             }
         }
         let state=t.state();
-        let logs:Vec<_>=state.logs.iter().map(|l|json!({"rule":l.id.as_deref().map(String::from_utf8_lossy).map(|s|s.into_owned()),"message":String::from_utf8_lossy(&l.message),"data":l.data.as_deref().map(String::from_utf8_lossy).map(|s|s.into_owned()),"tags":l.tags.iter().map(|x|String::from_utf8_lossy(x).into_owned()).collect::<Vec<_>>()})).collect();
+        let logs=server_logs;
         let raw_intervention=match delivered_intervention.as_ref().or_else(|| t.intervention()) {Some(modsec::runtime::Intervention::Deny(s))=>json!({"kind":"deny","status":s}),Some(modsec::runtime::Intervention::Redirect(u))=>json!({"kind":"redirect","url":String::from_utf8_lossy(u)}),None=>Value::Null};
         let intervention=state.status.map(|status|json!({"kind":raw_intervention["kind"],"status":status,"raw":raw_intervention})).unwrap_or(raw_intervention);
-        let mut outcome=json!({"index":i,"returns":returns,"phase_ids":phase_ids,"probe_phase_ids":probe_phase_ids,"intervention":intervention,"logs":logs,"probes":samples});
+        let mut outcome=json!({"index":i,"returns":returns,"phase_ids":phase_ids,"probe_phase_ids":probe_phase_ids,"intervention":intervention,"logs":logs,"audit_logs":audit_logs,"probes":samples});
         // Preserve the engine's raw audit rendering separately from errors in
         // the audit API, so a missing/failed audit is observable independently.
         match t.render_audit(Default::default()) {
