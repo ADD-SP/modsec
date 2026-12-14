@@ -188,6 +188,10 @@ enum RuleAction {
     SkipAfter {
         marker: String,
     },
+    /// Exclude later rules carrying this exact tag in this transaction.
+    RemoveByTag {
+        tag: String,
+    },
 }
 
 /// One immutable executable rule, retaining metadata and ordered semantics.
@@ -250,6 +254,7 @@ impl RuleSet {
             processing_failed: false,
             state: state::TransactionState::default(),
             messages: Vec::new(),
+            removed_rule_tags: Vec::new(),
         }
     }
 }
@@ -386,6 +391,8 @@ pub struct Transaction<'s, 'r> {
     /// Mutable TX variables owned by this transaction, never shared by rulesets.
     state: state::TransactionState,
     messages: Vec<RuleMessage>,
+    /// Transaction-local dynamic rule exclusions, in action order.
+    removed_rule_tags: Vec<String>,
 }
 /// A rule-associated message recorded by one transaction.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -516,6 +523,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             &self.ruleset.rules,
             self.request.method(),
             &mut self.state,
+            &mut self.removed_rule_tags,
         );
         let (outcome, messages) = match evaluated {
             Ok(result) => result,

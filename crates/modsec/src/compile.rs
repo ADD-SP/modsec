@@ -92,6 +92,25 @@ pub(super) fn compile(
                         || action.starts_with("ver:")
                         || action.starts_with("severity:")
                     {
+                    } else if action.eq_ignore_ascii_case("ctl") {
+                        let Some(control) = argument else {
+                            return Err(LoadError::new(line, "malformed ctl action"));
+                        };
+                        let Some(tag) = control
+                            .split_once('=')
+                            .filter(|(name, value)| {
+                                name.eq_ignore_ascii_case("ruleRemoveByTag") && !value.is_empty()
+                            })
+                            .map(|(_, value)| value)
+                        else {
+                            return Err(LoadError::new(
+                                line,
+                                "unsupported or malformed ctl action",
+                            ));
+                        };
+                        compiled.push(RuleAction::RemoveByTag {
+                            tag: tag.to_owned(),
+                        });
                     } else if action == "setvar" || action.starts_with("setvar:") {
                         let normalized = if action == "setvar" {
                             format!("setvar:{}", argument.unwrap_or(""))
@@ -273,6 +292,25 @@ pub(super) fn compile(
                         });
                     } else if action == "t" && value == Some("none") {
                         // No transformations are compiled; t:none is identity.
+                    } else if action.eq_ignore_ascii_case("ctl") {
+                        let Some(control) = value else {
+                            return Err(LoadError::new(line, "malformed ctl action"));
+                        };
+                        let Some(tag) = control
+                            .split_once('=')
+                            .filter(|(name, value)| {
+                                name.eq_ignore_ascii_case("ruleRemoveByTag") && !value.is_empty()
+                            })
+                            .map(|(_, value)| value)
+                        else {
+                            return Err(LoadError::new(
+                                line,
+                                "unsupported or malformed ctl action",
+                            ));
+                        };
+                        compiled_actions.push(RuleAction::RemoveByTag {
+                            tag: tag.to_owned(),
+                        });
                     } else if action == "setvar" {
                         let normalized =
                             format!("setvar:{}", value.unwrap_or("").trim_matches(['\'', '"']));
