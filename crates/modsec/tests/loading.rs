@@ -62,6 +62,8 @@ fn unsupported_syntax_has_typed_error_and_source_location() {
 
 #[test]
 fn numeric_overflow_has_distinct_typed_error() {
-    let error = Engine::new().load_rules("SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq POST\" \"id:4294967296,phase:1,deny,status:403\"").unwrap_err();
+    let error = Engine::new().load_rules("SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq POST\" \"id:18446744073709551616,phase:1,deny,status:403\"").unwrap_err();
     assert_eq!(error.kind(), LoadErrorKind::NumericRange);
+    let status = Engine::new().load_rules("SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq POST\" \"id:1,phase:1,deny,status:4294967296\"").unwrap_err();
+    assert_eq!(status.kind(), LoadErrorKind::NumericRange);
 }

@@ -7,9 +7,9 @@ pub struct Rule {
     /// Configured uppercase request method.
     pub method: String,
     /// Configured rule identifier.
-    pub id: u32,
+    pub id: u64,
     /// Configured intervention status.
-    pub status: u16,
+    pub status: u32,
 }
 
 /// Immutable collection of rules loaded from SecLang text.
@@ -88,9 +88,9 @@ impl Engine {
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub struct Observation {
     /// Rule that caused the intervention.
-    pub rule_id: u32,
+    pub rule_id: u64,
     /// Returned intervention status.
-    pub status: u16,
+    pub status: u32,
 }
 /// A transaction owns its state and borrows request data.
 pub struct Transaction<'a> {
@@ -155,17 +155,17 @@ impl RuleSet {
         let rules = parsed
             .into_iter()
             .map(|(method, id, status)| {
-                let id = id.parse::<u32>().map_err(|_| LoadError {
+                let id = id.parse::<u64>().map_err(|_| LoadError {
                     kind: LoadErrorKind::NumericRange,
                     line: None,
                     column: None,
-                    message: "rule id exceeds u32".into(),
+                    message: "rule id exceeds u64".into(),
                 })?;
-                let status = status.parse::<u16>().map_err(|_| LoadError {
+                let status = status.parse::<u32>().map_err(|_| LoadError {
                     kind: LoadErrorKind::NumericRange,
                     line: None,
                     column: None,
-                    message: "status exceeds u16".into(),
+                    message: "status exceeds u32".into(),
                 })?;
                 Ok(Rule { method, id, status })
             })
@@ -219,8 +219,18 @@ mod tests {
         );
     }
     #[test]
-    fn rejects_numeric_overflow() {
-        assert!(RuleSet::parse("SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq POST\" \"id:4294967296,phase:1,deny,status:403\"").is_err());
-        assert!(RuleSet::parse("SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq POST\" \"id:1,phase:1,deny,status:65536\"").is_err());
+    fn accepts_reference_numeric_boundaries() {
+        let engine = Engine::new();
+        let rules = engine.load_rules("SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq POST\" \"id:4294967296,phase:1,deny,status:65536\"").unwrap();
+        assert_eq!(rules.rules()[0].id, 4_294_967_296);
+        assert_eq!(rules.rules()[0].status, 65_536);
+        let mut tx = engine.transaction(&rules, b"POST", b"/");
+        assert_eq!(tx.process_request_headers(), Some(Observation { rule_id: 4_294_967_296, status: 65_536 }));
+    }
+
+    #[test]
+    fn rejects_values_beyond_host_width() {
+        assert!(RuleSet::parse("SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq POST\" \"id:18446744073709551616,phase:1,deny,status:403\"").is_err());
+        assert!(RuleSet::parse("SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq POST\" \"id:1,phase:1,deny,status:4294967296\"").is_err());
     }
 }
