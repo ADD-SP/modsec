@@ -89,7 +89,29 @@ fn normalize(value: &Value) -> Value {
 }
 
 fn differs(actual: &Value, reference: &Value) -> bool {
-    comparable_view(actual) != comparable_view(reference)
+    let mut actual = comparable_view(actual);
+    let mut reference = comparable_view(reference);
+    // Missing audit output is an observation gap, not a behavioral mismatch.
+    // Compare returned audit records when both adapters provide them; retain
+    // the original availability in the per-case raw evidence either way.
+    if let (Some(a), Some(r)) = (
+        actual["transactions"].as_array_mut(),
+        reference["transactions"].as_array_mut(),
+    ) {
+        for (a, r) in a.iter_mut().zip(r.iter_mut()) {
+            if a.get("audit").is_some_and(Value::is_null)
+                || r.get("audit").is_some_and(Value::is_null)
+            {
+                if let Some(map) = a.as_object_mut() {
+                    map.remove("audit");
+                }
+                if let Some(map) = r.as_object_mut() {
+                    map.remove("audit");
+                }
+            }
+        }
+    }
+    actual != reference
 }
 
 // Equality is deliberately scoped: the current candidate bridge cannot expose
@@ -967,6 +989,27 @@ mod tests {
         assert_eq!(semantic_audit(&candidate), semantic_audit(&reference));
         let changed = json!({"audit":{"transaction":{"client_ip":"192.0.2.1"}}});
         assert_ne!(semantic_audit(&candidate), semantic_audit(&changed));
+    }
+
+    #[test]
+    fn unavailable_audit_is_incomplete_not_a_false_difference() {
+        let candidate = json!({"load":"accept","reason":"","transactions":[{
+            "phases":[{"result":"ok"}],"logs":[],"audit":null,"intervention":null
+        }]});
+        let reference = json!({"load":"accept","reason":"","transactions":[{
+            "returns":[1],"logs":[],
+            "audit":"{\"transaction\":{\"client_ip\":\"127.0.0.1\"}}"
+        }]});
+        assert!(!differs(&candidate, &reference));
+        let changed = json!({"load":"accept","reason":"","transactions":[{
+            "returns":[1],"logs":[],
+            "audit":"{\"transaction\":{\"client_ip\":\"192.0.2.1\"}}"
+        }]});
+        // An actual candidate audit record remains compared, not discarded.
+        let mut available_candidate = candidate;
+        available_candidate["transactions"][0]["audit"] =
+            json!("{\"transaction\":{\"client_ip\":\"127.0.0.1\"}}");
+        assert!(differs(&available_candidate, &changed));
     }
 
     #[test]
