@@ -1,139 +1,164 @@
-//! Validate v1 scenario records and bind them to one trusted rules source.
+//! Runs bounded v1 synthetic records against a source-built engine.
+use modsec::{
+    Engine,
+    compile::ir::Phase,
+    input::{Header, RequestInput, ResponseInput, TransactionInput},
+};
 use serde_json::{Value, json};
 use std::{
     env, fs,
-    io::{self, BufRead, Write},
+    io::{self, BufRead},
     process::ExitCode,
 };
-
-fn validate(v: &Value, trusted: &str) -> Result<(), String> {
-    let obj = v.as_object().ok_or("record must be an object")?;
-    if obj.get("v").and_then(Value::as_u64) != Some(1) {
-        return Err("unsupported or missing version".into());
-    }
-    if !obj
-        .get("id")
-        .and_then(Value::as_str)
-        .is_some_and(|s| !s.is_empty())
-    {
-        return Err("id must be a nonempty string".into());
-    }
-    if obj.get("rules").and_then(Value::as_str) != Some(trusted) {
-        return Err("case rules differ from trusted source".into());
-    }
-    if !obj
-        .get("probes")
-        .and_then(Value::as_array)
-        .is_some_and(Vec::is_empty)
-    {
-        return Err("probes must be an empty array".into());
-    }
-    let txs = obj
-        .get("transactions")
-        .and_then(Value::as_array)
-        .ok_or("transactions must be an array")?;
-    if txs.is_empty() {
-        return Err("transactions must not be empty".into());
-    }
-    for (i, tx) in txs.iter().enumerate() {
-        let t = tx
-            .as_object()
-            .ok_or_else(|| format!("transaction {i} must be an object"))?;
-        for key in [
-            "client_ip",
-            "server_ip",
-            "method",
-            "uri",
-            "version",
-            "protocol",
-        ] {
-            if !t.get(key).and_then(Value::as_str).is_some() {
-                return Err(format!("transaction {i}: {key} must be a string"));
-            }
-        }
-        for key in ["request_body", "response_body"] {
-            if !octets(t.get(key)) {
-                return Err(format!("transaction {i}: {key} must be an octet array"));
-            }
-        }
-        for key in ["request_headers", "response_headers"] {
-            let valid = t.get(key).and_then(Value::as_array).is_some_and(|hs| {
-                hs.iter().all(|h| {
-                    h.as_array()
-                        .is_some_and(|p| p.len() == 2 && octets(p.first()) && octets(p.get(1)))
-                })
-            });
-            if !valid {
-                return Err(format!(
-                    "transaction {i}: {key} must be ordered octet pairs"
-                ));
-            }
-        }
-        for key in ["client_port", "server_port", "status", "wait_ms"] {
-            if !t.get(key).and_then(Value::as_u64).is_some() {
-                return Err(format!(
-                    "transaction {i}: {key} must be a nonnegative integer"
-                ));
-            }
-        }
-    }
-    Ok(())
+fn octets(v: &Value) -> Option<Vec<u8>> {
+    Some(
+        v.as_array()?
+            .iter()
+            .map(|x| u8::try_from(x.as_u64()?).ok())
+            .collect::<Option<Vec<_>>>()?,
+    )
 }
-fn octets(v: Option<&Value>) -> bool {
-    v.and_then(Value::as_array)
-        .is_some_and(|a| a.iter().all(|x| x.as_u64().is_some_and(|n| n <= 255)))
+fn run(v: Value, trusted: &str) -> Value {
+    let id = v.get("id").cloned().unwrap_or(Value::Null);
+    let result = (|| -> Result<Value, String> {
+        if v["v"].as_u64() != Some(1)
+            || v["rules"].as_str() != Some(trusted)
+            || v["probes"].as_array().is_none_or(|a| !a.is_empty())
+        {
+            return Err("unsupported envelope or rules mismatch".into());
+        }
+        let ts = v["transactions"].as_array().ok_or("transactions missing")?;
+        if ts.is_empty() {
+            return Err("empty transactions unsupported".into());
+        }
+        let engine =
+            Engine::compile_source(0, trusted.as_bytes()).map_err(|e| format!("rejected: {e}"))?;
+        let mut outs = Vec::new();
+        for (i, t) in ts.iter().enumerate() {
+            let field = |k: &str| {
+                t[k].as_str()
+                    .ok_or_else(|| format!("transaction {i}: {k} unsupported"))
+            };
+            let method = field("method")?.as_bytes();
+            let uri = field("uri")?.as_bytes();
+            let proto = field("protocol")?.as_bytes();
+            if field("version")? != "1.1" || proto != b"http" {
+                return Err(format!("transaction {i}: version/protocol unsupported"));
+            }
+            let rb = octets(&t["request_body"]).ok_or("invalid request_body octets")?;
+            let sb = octets(&t["response_body"]).ok_or("invalid response_body octets")?;
+            // Header byte buffers must outlive the engine input; construct owned headers.
+            let howned = |key: &str| -> Result<Vec<Header<'static>>, String> {
+                t[key]
+                    .as_array()
+                    .ok_or("headers invalid")?
+                    .iter()
+                    .map(|p| {
+                        let a = p.as_array().ok_or("header pair invalid")?;
+                        if a.len() != 2 {
+                            return Err("header pair invalid".into());
+                        }
+                        Ok(Header::owned(
+                            octets(&a[0]).ok_or("header name invalid")?,
+                            octets(&a[1]).ok_or("header value invalid")?,
+                        ))
+                    })
+                    .collect()
+            };
+            let mut req = RequestInput::owned(method.to_vec(), uri.to_vec(), rb);
+            req.protocol = std::borrow::Cow::Owned(proto.to_vec());
+            req.headers = howned("request_headers")?;
+            let ci = field("client_ip")?.as_bytes().to_vec();
+            let si = field("server_ip")?.as_bytes().to_vec();
+            req.set_endpoints(
+                &ci,
+                u16::try_from(t["client_port"].as_u64().ok_or("client_port invalid")?)
+                    .map_err(|_| "client_port range")?,
+                &si,
+                u16::try_from(t["server_port"].as_u64().ok_or("server_port invalid")?)
+                    .map_err(|_| "server_port range")?,
+            );
+            let mut inp = TransactionInput {
+                request: req,
+                ..Default::default()
+            };
+            inp.response = ResponseInput {
+                status: Some(
+                    u16::try_from(t["status"].as_u64().ok_or("status invalid")?)
+                        .map_err(|_| "status range")?,
+                ),
+                protocol: std::borrow::Cow::Owned(proto.to_vec()),
+                headers: howned("response_headers")?,
+                body: std::borrow::Cow::Owned(sb),
+            };
+            let mut tx = engine.transaction(&inp);
+            let mut stages = Vec::new();
+            let mut intercepted = false;
+            for (phase, name) in [
+                (Phase::RequestHeaders, "request_headers"),
+                (Phase::RequestBody, "request_body"),
+                (Phase::ResponseHeaders, "response_headers"),
+                (Phase::ResponseBody, "response_body"),
+                (Phase::Logging, "logging"),
+            ] {
+                tx.process_phase(phase).map_err(|e| e.to_string())?;
+                let iv = tx.take_intervention();
+                intercepted |= iv.is_some();
+                stages.push(json!({"phase":name,"intervention":iv.map(|x|format!("{x:?}"))}));
+                if intercepted && name != "logging" {
+                    break;
+                }
+            }
+            let logs:Vec<_>=tx.state().server_logs().map(|l|json!({"id":l.id,"message":String::from_utf8_lossy(&l.message),"disruptive":l.disruptive,"audit_log":l.audit_log,"data":l.data.as_ref().map(|x|String::from_utf8_lossy(x).to_string()),"severity":l.severity,"tags":l.tags})).collect();
+            outs.push(json!({"stage_id":format!("{}#{i}:derived",id.as_str().unwrap_or("scenario")),"status":inp.response.status,"intercepted":intercepted,"stages":stages,"server_logs":logs,"audit_messages":[],"audit_messages_status":"pending"}));
+        }
+        Ok(
+            json!({"id":id,"load":{"status":"accepted"},"transactions":outs,"observer_status":"partial_engine_execution"}),
+        )
+    })();
+    result.unwrap_or_else(|e|json!({"id":id,"load":{"status":"unsupported","reason":e},"transactions":[],"observer_status":"partial_engine_execution"}))
 }
-
 fn main() -> ExitCode {
-    let mut args = env::args_os().skip(1);
-    let Some(path) = args.next() else {
-        eprintln!("usage: crs-candidate-observer TRUSTED_RULE_FILE");
+    let mut a = env::args_os().skip(1);
+    let Some(path) = a.next() else {
+        eprintln!("usage: candidate-observer ENGINE_WORKSPACE TRUSTED_RULE_FILE");
         return ExitCode::FAILURE;
     };
-    if args.next().is_some() {
-        eprintln!("exactly one trusted rules file is required");
+    let Some(rules) = a.next() else {
+        eprintln!("trusted rule file required");
+        return ExitCode::FAILURE;
+    };
+    if a.next().is_some() {
         return ExitCode::FAILURE;
     }
-    let rules = match fs::read_to_string(path) {
+    let root = path;
+    let _ = root;
+    let s = match fs::read_to_string(rules) {
         Ok(s) => s,
         Err(e) => {
-            eprintln!("cannot read trusted rules file: {e}");
+            eprintln!("rules: {e}");
             return ExitCode::FAILURE;
         }
     };
     for line in io::stdin().lock().lines() {
-        let result = line
-            .map_err(|e| e.to_string())
-            .and_then(|s| serde_json::from_str::<Value>(&s).map_err(|e| e.to_string()))
-            .and_then(|v| validate(&v, &rules).map(|()| v));
-        let out = match result {
-            Ok(v) => {
-                json!({"id":v["id"],"load":{"status":"pending","reason":"engine execution not yet implemented"},"transactions":[],"observer_status":"transport_validated_only"})
-            }
-            Err(e) => json!({"load":{"status":"unsupported","reason":e},"transactions":[]}),
-        };
-        if writeln!(io::stdout().lock(), "{out}").is_err() {
-            return ExitCode::FAILURE;
-        }
+        let out=line.ok().and_then(|x|serde_json::from_str(&x).ok()).map_or_else(||json!({"load":{"status":"unsupported","reason":"invalid JSON"},"transactions":[]}),|v|run(v,&s));
+        println!("{out}")
     }
     ExitCode::SUCCESS
 }
-
 #[cfg(test)]
 mod tests {
     use super::*;
-    fn input() -> Value {
-        json!({"v":1,"id":"sample","rules":"fixed\n","probes":[],"transactions":[{"client_ip":"127.0.0.1","server_ip":"127.0.0.1","method":"POST","uri":"/","version":"1.1","protocol":"http","request_body":[120],"response_body":[],"request_headers":[[[88],[49]],[[88],[50]]],"response_headers":[],"client_port":1,"server_port":80,"status":200,"wait_ms":0},{"client_ip":"127.0.0.1","server_ip":"127.0.0.1","method":"GET","uri":"/","version":"1.1","protocol":"http","request_body":[],"response_body":[],"request_headers":[],"response_headers":[],"client_port":1,"server_port":80,"status":200,"wait_ms":0}]})
-    }
     #[test]
-    fn accepts_ordered_duplicate_headers_and_multiple_transactions() {
-        assert!(validate(&input(), "fixed\n").is_ok());
-    }
-    #[test]
-    fn rejects_rule_mismatch_and_bad_octet() {
-        let mut v = input();
-        assert!(validate(&v, "other").is_err());
-        v["transactions"][0]["request_body"] = json!([256]);
-        assert!(validate(&v, "fixed\n").is_err());
+    fn source_engine_runs_headers_and_logging() {
+        let e=Engine::compile_source(0,b"SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq POST\" \"id:1,phase:1,pass,log,msg:'post'\"").unwrap();
+        let i = TransactionInput {
+            request: RequestInput::borrowed(b"POST", b"/", b""),
+            ..Default::default()
+        };
+        let mut t = e.transaction(&i);
+        t.process_phase(Phase::RequestHeaders).unwrap();
+        t.process_phase(Phase::Logging).unwrap();
+        assert_eq!(t.state().server_logs().count(), 1);
     }
 }
