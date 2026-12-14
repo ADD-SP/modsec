@@ -5,14 +5,27 @@
 #include <iostream>
 #include <string>
 #include <cstdint>
+#include <iomanip>
 
 // Binary stdin protocol: MRQ1 request-only, or MRQ2 with response fields.
 // Length-prefixed fields preserve embedded NUL bytes.
 static bool readU32(uint32_t &n) { unsigned char b[4]; if (!std::cin.read(reinterpret_cast<char*>(b),4)) return false; n=(uint32_t(b[0])<<24)|(uint32_t(b[1])<<16)|(uint32_t(b[2])<<8)|b[3]; return true; }
 static bool readBytes(std::string &s) { uint32_t n; if (!readU32(n)) return false; s.resize(n); return n == 0 || bool(std::cin.read(s.data(), n)); }
+static void logCallback(void *, const void *value) {
+    if (value == nullptr) { std::cout << "log\tnull\n"; return; }
+    const auto &message = *static_cast<const modsecurity::RuleMessage *>(value);
+    const std::string raw = modsecurity::RuleMessage::log(message);
+    std::cout << "log\t" << message.m_rule.m_ruleId << "\tphase=" << message.getPhase()
+              << "\ttx=" << message.m_transaction.m_id << "\tbytes=";
+    for (unsigned char byte : raw) std::cout << std::hex << std::setw(2) << std::setfill('0')
+                                             << static_cast<unsigned>(byte);
+    std::cout << std::dec << "\n";
+}
 int main(int argc, char **argv) {
     if (argc != 2) { std::cerr << "usage: native_runner RULES_FILE (binary request on stdin)\n"; return 2; }
     modsecurity::ModSecurity engine; engine.setConnectorInformation("crs-offline-verification/0.2");
+    engine.setServerLogCb(logCallback, modsecurity::RuleMessageLogProperty);
+    std::cout << "log_observation\tavailable\n";
     modsecurity::RulesSet rules; int loaded=rules.loadFromUri(argv[1]); std::cout << "load\t" << loaded << "\n";
     if (loaded < 0) { std::cerr << "profile_load_failed\t" << rules.m_parserError.str() << "\n"; return 1; }
     char magic[4]; std::string method,uri,version;

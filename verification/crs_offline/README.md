@@ -58,19 +58,16 @@ g++ -std=c++17 verification/crs_offline/native_runner.cpp -o /tmp/native_runner 
 
 This is a test-only reference profile, not the FTW harness's DetectionOnly server configuration. Runner currently demonstrates profile load and one benign synthetic GET; incomplete request modeling can cause CRS matches, so output is an observation and not a clean-request compatibility result. The profile itself loads in the supplied environment (27 rules files; load return 854). No claim of complete CRS test execution is made.
 
-The runner also registers the documented public `ModSecurity::setServerLogCb` text callback and prints actual emitted diagnostic messages, separately from `m_rulesMessages`. This is ordinary host logging, not engine instrumentation. The synthetic request uses method `GET`, version `1.1`, and a Host header; check output rather than assuming it is non-logging.
+The runner registers the documented public `ModSecurity::setServerLogCb` callback with `RuleMessageLogProperty`. It emits callback observations separately from `m_rulesMessages`, retaining callback message bytes as hex and attaching rule ID, phase, and transaction ID. `log	` records represent callback data; absence of such records means an observed empty channel only when the callback was registered and output includes `log_observation	available`.
 
 `test_native_runner.py` compiles the adapter against the installed unmodified
 v3.0.17 public API and tests synthetic POST-match/GET-nonmatch outcomes,
-exact rule IDs, `nolog`, and malformed-rule load failure. Positive rule log
-actions appear in `Transaction::m_rulesMessages`; the server diagnostic
-callback is not an audit-log callback and is not expected to receive them.
-These are adapter known-answer tests, not CRS compatibility evidence.
+exact rule IDs, `nolog`, and malformed-rule load failure. Prior no-ID observations made without a registered callback are not valid log assertions: they conflate an empty observation with an unavailable channel. These synthetic tests are narrow callback known-answer tests, not CRS compatibility evidence.
 
 `test_replay.py` replays authentic FTW test 16 from `944140.yaml` against the
 locally loaded CRS profile. Its sole stage expects rule 944140 to be absent;
-the native public API observation contains no logged IDs and the assertion
-passes. Explicit controls assert that the opposite expected-presence predicate
+the native callback observation contains no logged IDs and the assertion
+passes only when the callback channel is available. Explicit controls assert that the opposite expected-presence predicate
 fails when absent, and unexpected-presence fails when present. This is a narrow
 log-ID check, not full stage compatibility. Request header mappings are passed
 to `Transaction::addRequestHeader` as ordered name/value pairs, including repeated
