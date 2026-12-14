@@ -1162,7 +1162,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
 #[cfg(test)]
 mod persistent_collection_integration_tests {
     use super::{
-        Engine, Request,
+        Engine, Header, Request,
         collections::{Collection, CollectionStore},
     };
 
@@ -1476,6 +1476,32 @@ SecRule MATCHED_VAR "@streq POST" "id:900087,phase:1,deny,status:403"
             get.process_request_headers().unwrap(),
             super::Outcome::Continue
         );
+    }
+
+    #[test]
+    fn matched_var_retains_last_match_across_phase_and_empty_values() {
+        let rules = Engine.load(
+            r#"SecRuleEngine On
+SecRule REQUEST_HEADERS:Fruit "@streq apple" "id:900088,phase:1,pass,nolog"
+SecRule REQUEST_HEADERS:Fruit "@streq orange" "id:900089,phase:1,pass,nolog"
+SecRule MATCHED_VAR "@streq apple" "id:900090,phase:2,deny,status:403"
+"#,
+        ).unwrap();
+        let headers = [Header { name: b"Fruit", value: b"apple" }, Header { name: b"Fruit", value: b"" }];
+        let request = Request::new("GET").with_headers(&headers);
+        let mut tx = rules.transaction(request);
+        assert_eq!(tx.process_request_headers().unwrap(), super::Outcome::Continue);
+        assert_eq!(tx.process_request_body().unwrap(), super::Outcome::Deny { status: 403, rule_id: 900090 });
+
+        let empty_rules = Engine.load(
+            r#"SecRuleEngine On
+SecRule REQUEST_HEADERS:Fruit "@rx ^$" "id:900091,phase:1,pass,nolog"
+SecRule MATCHED_VAR "@rx ^$" "id:900092,phase:1,deny,status:419"
+"#,
+        ).unwrap();
+        let empty_headers = [Header { name: b"Fruit", value: b"" }];
+        let mut empty = empty_rules.transaction(Request::new("GET").with_headers(&empty_headers));
+        assert_eq!(empty.process_request_headers().unwrap(), super::Outcome::Deny { status: 419, rule_id: 900092 });
     }
 
     #[test]
