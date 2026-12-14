@@ -412,6 +412,7 @@ fn parse_case(doc: &Value, path: &str, test: &Value) -> Value {
                 ]));
             }
         }
+        let missing_input = !input.is_object();
         txs.push(json!({
             "client_ip":field_bytes(input,"source_addr","127.0.0.1"), "client_port":int(&input.get("source_port").cloned().unwrap_or(Value::Null),12345),
             "server_ip":field_bytes(input,"dest_addr","127.0.0.1"), "server_port":int(&input.get("port").cloned().unwrap_or(Value::Null),80),
@@ -423,7 +424,10 @@ fn parse_case(doc: &Value, path: &str, test: &Value) -> Value {
         let log = output.get("log").unwrap_or(&Value::Null);
         // Keep the complete unmodified expectation. FTW has multiple assertion
         // dialects; unsupported keys must remain visible to the checker as pending.
-        expects.push(json!({"stage":i,"log":log,"intercepted":output.get("intercepted"),"status":output.get("status"),"raw_output":output,"projection_status":if malformed_projection||mismatch{"pending"}else{"representable"},"projection_reason":if projection_reasons.is_empty(){Value::Null}else{json!(projection_reasons)}}));
+        if missing_input {
+            projection_reasons.push("stage.input is missing or is not a mapping".to_owned());
+        }
+        expects.push(json!({"stage":i,"raw_input":stage.get("input"),"log":log,"intercepted":output.get("intercepted"),"status":output.get("status"),"raw_output":output,"projection_status":if missing_input||malformed_projection||mismatch{"pending"}else{"representable"},"projection_reason":if projection_reasons.is_empty(){Value::Null}else{json!(projection_reasons)}}));
     }
     json!({"case_id":format!("{}#{}",path,test.get("test_id").unwrap_or(&json!("?"))),"file":path,"raw_test":test,"transactions":txs,"assertions":expects,"rule_id":doc.get("rule_id").cloned()})
 }
@@ -1249,6 +1253,17 @@ mod tests {
             parse_case(&json!({}), "x.yaml", &conflict)["assertions"][0]["projection_status"],
             "pending"
         );
+    }
+    #[test]
+    fn missing_stage_input_is_pending_even_though_compatibility_defaults_are_projected() {
+        let case = parse_case(&json!({}), "x.yaml", &json!({"stages":[{"output":{}}]}));
+        assert_eq!(case["assertions"][0]["projection_status"], "pending");
+        assert_eq!(
+            case["assertions"][0]["projection_reason"][0],
+            "stage.input is missing or is not a mapping"
+        );
+        assert_eq!(case["transactions"][0]["method"], bytes(&json!("GET")));
+        assert_eq!(case["transactions"][0]["uri"], bytes(&json!("/")));
     }
     #[test]
     fn autocomplete_headers_false_preserves_explicit_header_set() {
