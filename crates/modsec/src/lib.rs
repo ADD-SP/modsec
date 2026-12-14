@@ -285,6 +285,7 @@ impl RuleSet {
             ruleset: self,
             request,
             processed: false,
+            body_processed: false,
             processing_failed: false,
             ip_collection_key: None,
             state: state::TransactionState::default(),
@@ -439,6 +440,7 @@ pub struct Transaction<'s, 'r> {
     ruleset: &'s RuleSet,
     request: Request<'r>,
     processed: bool,
+    body_processed: bool,
     processing_failed: bool,
     ip_collection_key: Option<String>,
     /// Mutable TX variables owned by this transaction, never shared by rulesets.
@@ -582,6 +584,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             return Ok(Outcome::Continue);
         }
         let evaluated = evaluate::request_headers(
+            1,
             self.ruleset.enabled,
             &self.ruleset.rules,
             self.request.method(),
@@ -598,6 +601,36 @@ impl<'s, 'r> Transaction<'s, 'r> {
         };
         self.messages.extend(messages);
         Ok(outcome)
+    }
+
+    /// Evaluate phase-two rules once using the borrowed request data.
+    pub fn process_request_body(&mut self) -> Result<Outcome, TransactionError> {
+        if self.processing_failed {
+            return Err(TransactionError::State(state::StateError::PreviousExecutionFailed));
+        }
+        if self.body_processed {
+            return Ok(Outcome::Continue);
+        }
+        self.body_processed = true;
+        let evaluated = evaluate::request_headers(
+            2,
+            self.ruleset.enabled,
+            &self.ruleset.rules,
+            self.request.method(),
+            &mut self.state,
+            &mut self.ip_collection_key,
+            &self.collections,
+        );
+        match evaluated {
+            Ok((outcome, messages)) => {
+                self.messages.extend(messages);
+                Ok(outcome)
+            }
+            Err(error) => {
+                self.processing_failed = true;
+                Err(error)
+            }
+        }
     }
 }
 

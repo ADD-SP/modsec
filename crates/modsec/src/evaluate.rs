@@ -8,6 +8,7 @@ use crate::{
 
 /// Evaluate phase-one rules in source order; each matching rule runs until deny.
 pub(super) fn request_headers(
+    phase: u8,
     enabled: bool,
     rules: &[Rule],
     method: &[u8],
@@ -21,7 +22,7 @@ pub(super) fn request_headers(
     let mut messages = Vec::new();
     let mut skip_remaining = 0usize;
     let mut skip_to_marker: Option<&str> = None;
-    for rule in rules.iter().filter(|rule| rule.phase == 1) {
+    for rule in rules.iter().filter(|rule| rule.phase == phase) {
         if let RuleCondition::Marker { name } = &rule.condition {
             if skip_to_marker == Some(name.as_str()) {
                 skip_to_marker = None;
@@ -361,6 +362,7 @@ mod tests {
         ];
         assert_eq!(
             request_headers(
+                1,
                 true,
                 &rules,
                 b"POST",
@@ -377,6 +379,7 @@ mod tests {
         );
         assert_eq!(
             request_headers(
+                1,
                 true,
                 &rules,
                 b"GET",
@@ -390,6 +393,7 @@ mod tests {
         );
         assert_eq!(
             request_headers(
+                1,
                 false,
                 &rules,
                 b"POST",
@@ -447,7 +451,7 @@ mod tests {
         ];
         let mut state = TransactionState::default();
         assert_eq!(
-            request_headers(true, &rules, b"POST", &mut state, &mut None, &empty_store()).unwrap(),
+            request_headers(1, true, &rules, b"POST", &mut state, &mut None, &empty_store()).unwrap(),
             (
                 Outcome::Deny {
                     status: 403,
@@ -484,7 +488,7 @@ mod tests {
             }],
         )];
         assert!(matches!(
-            request_headers(true, &bad, b"POST", &mut state, &mut None, &empty_store()),
+            request_headers(1, true, &bad, b"POST", &mut state, &mut None, &empty_store()),
             Err(TransactionError::State(StateError::MissingVariable(_)))
         ));
         assert_eq!(state.get("x").unwrap(), None);
