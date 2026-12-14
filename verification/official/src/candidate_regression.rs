@@ -99,15 +99,14 @@ fn run_transaction(
     let mut transaction = engine.transaction_with_id(&input, transaction_id.as_bytes());
     let mut stages = Vec::new();
     let mut logged_count = 0;
+    let mut phase_errors = Vec::new();
     for phase in [
         Phase::RequestHeaders,
         Phase::RequestBody,
         Phase::ResponseHeaders,
         Phase::ResponseBody,
     ] {
-        transaction
-            .process_phase(phase)
-            .map_err(|error| error.to_string())?;
+        let phase_error = transaction.process_phase(phase).err().map(|error| error.to_string());
         let intervention = transaction
             .take_intervention()
             .map(|intervention| match intervention {
@@ -135,8 +134,13 @@ fn run_transaction(
             "stage": format!("{phase:?}"),
             "intervention": intervention,
             "status": transaction.state().status,
-            "server_logs": server_logs
+            "server_logs": server_logs,
+            "error": phase_error
         }));
+        if let Some(error) = phase_error {
+            phase_errors.push(json!({"phase": format!("{phase:?}"), "display": error}));
+            break;
+        }
         if intervention.is_some() {
             break;
         }
@@ -144,8 +148,9 @@ fn run_transaction(
     Ok(json!({
         "id": transaction_id,
         "id_source": transaction_id_source,
-        "status": "observed",
+        "status": if phase_errors.is_empty() { "observed" } else { "execution_error" },
         "stages": stages,
+        "errors": phase_errors,
         "unsupported": ["audit_expected", "debug_log", "error_log", "other expected fields"]
     }))
 }

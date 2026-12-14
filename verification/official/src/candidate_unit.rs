@@ -322,6 +322,20 @@ fn execution_error(message: &str) -> Value {
     json!({"status":"execution_error","errors":[{"display":message}],"provenance":{"adapter":"candidate_unit"}})
 }
 
+fn process_line(line: &str, line_number: usize, fixture_root: Option<&Path>) -> Value {
+    let result = std::panic::catch_unwind(|| {
+        serde_json::from_str::<Value>(line).map(|row| {
+            let observation = run(&row, fixture_root);
+            (row, observation)
+        })
+    });
+    match result {
+        Ok(Ok((case, observation))) => json!({"line":line_number,"case":case,"side":"implementation","observation":observation}),
+        Ok(Err(error)) => json!({"line":line_number,"case":Value::Null,"side":"implementation","observation":execution_error(&error.to_string())}),
+        Err(_) => json!({"line":line_number,"case":Value::Null,"side":"implementation","observation":execution_error("candidate invocation panicked")}),
+    }
+}
+
 fn main() {
     let fixture_root = std::env::var_os("CANDIDATE_UNIT_FIXTURE_ROOT").map(std::path::PathBuf::from);
     for (line_index, line_result) in io::stdin().lock().lines().enumerate() {
@@ -332,30 +346,29 @@ fn main() {
                     break;
                 }
             };
-        let result =
-            std::panic::catch_unwind(|| serde_json::from_str::<Value>(&line).map(|row| run(&row, fixture_root.as_deref())));
-        match result {
-            Ok(Ok(observation)) => println!(
-                "{}",
-                json!({"line":line_index + 1,"case":serde_json::from_str::<Value>(&line).unwrap_or(Value::Null),"side":"implementation","observation":observation})
-            ),
-            Ok(Err(error)) => println!(
-                "{}",
-                json!({"line":line_index + 1,"case":serde_json::from_str::<Value>(&line).unwrap_or(Value::Null),"side":"implementation","observation":execution_error(&error.to_string())})
-            ),
-            Err(_) => println!(
-                "{}",
-                json!({"line":line_index + 1,"case":serde_json::from_str::<Value>(&line).unwrap_or(Value::Null),"side":"implementation","observation":execution_error("candidate invocation panicked")})
-            ),
-        }
+        println!("{}", process_line(&line, line_index + 1, fixture_root.as_deref()));
     }
 }
 
 #[cfg(test)]
 mod tests {
-    use super::run;
+    use super::{process_line, run};
     fn run_test(value: &serde_json::Value) -> serde_json::Value { run(value, None) }
     use serde_json::json;
+
+    #[test]
+    fn malformed_json_does_not_hide_later_valid_unit_record() {
+        let bad = process_line("{broken", 1, None);
+        assert_eq!(bad["observation"]["status"], "execution_error");
+        let valid = process_line(
+            r#"{"id":"unit-42","unit":{"mode":"transformation","name":"lowercase","input":{"bytes":[65]},"invoke":true}}"#,
+            2,
+            None,
+        );
+        assert_eq!(valid["case"]["id"], "unit-42");
+        assert_eq!(valid["observation"]["status"], "observed");
+        assert_eq!(valid["observation"]["output"], json!([97]));
+    }
 
     #[test]
     fn invokes_transformation_on_exact_byte_array() {
