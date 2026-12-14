@@ -57,3 +57,13 @@ remaining unsupported count is 3,803, with 149 boolean observations and 3 ordina
 Byte-range parameter compilation errors are retained as an ordinary classified
 operator error, not relabeled unsupported or an engine mismatch. Adapter uses
 hex framing for byte inputs; no text escaping is performed.
+
+The checked-in `results/operators.jsonl` is the current batch replay output.
+It contains 3,955 rows (152 supported, 3,803 unsupported; 149 observations,
+144 assertion passes, 5 assertion mismatches and 3 invalid-parameter errors).
+The five mismatches are the original UTF-8 fixture IDs #27–#31; provenance,
+literal source inputs, expectations and observations are indexed in
+[`VERIF-UTF8-FIXTURE-001`](../gaps/VERIF-UTF8-FIXTURE-001.md). These are
+fixture-assertion discrepancies only: no native reference comparison has
+established an engine difference. The earlier 98-row report and artifact
+digest above describe the superseded T-104 run, not this current result.
