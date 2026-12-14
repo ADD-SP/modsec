@@ -28,6 +28,34 @@ Grammar-mode anchors in the unmodified v3.0.17 `src/parser/seclang-parser.yy` in
 
 ## Local reference smoke check (development evidence)
 
+### Repeatable multi-seed grammar self-test
+
+From the repository root, run `cd verification/juniper` followed by
+`./reference-check.sh`. It requires pkg-config ModSecurity 3.0.17, C++17,
+YAJL, Python 3 and Cargo. The script runs the locked grammar generator for
+seeds 62912, 99123 and 20261214, exactly 1,024 cases per seed; compiles
+`reference-batch.cpp` using
+`g++ -std=c++17 reference-batch.cpp $(pkg-config --cflags --libs modsecurity yajl) -o /tmp/jb`;
+then checks both loader totals and batch output record/load counts are exactly
+1,024 accepted for each seed. It runs entirely on synthetic local fixtures.
+This is reference acceptance plus batch execution, not Rust-vs-reference
+differential evidence.
+
+### Semantic coverage map (official v3.0.17 parser)
+
+| Implemented generator alternative | Official source production / lines | Omission / cause / next action |
+|---|---|---|
+| Rule expression, SecAction, variables, operator and action envelope | `seclang-parser.yy:1116` (`expression`); `:887-911` (`actions`, `actions_may_quoted`); `:914-953` (`op`) | Grammar is sampled, not exhaustive; expand only with reference-loader checks. |
+| Variable lists, pipe members, exclusion/count modifiers, quoted form | `:1853-1901` (`variables`, preprocessing and list); `:1941+` (`var`) | Scalar count forms constrained away because modifiers are collection-specific; preserve legal attribute constraints and add targeted fixtures. |
+| Recursive action sequence; transformation nodes | `:898-911` (`actions_may_quoted`); `:2716+` (`act`); scanner `seclang-scanner.ll` transformation tokens | Parameter escaping and complete action/value grammar not modeled; add alternatives with per-case loader validation. |
+| 93 variable spellings; 30 operator forms; 36 transformation names | `:1941+` (`var`); `:914+` (`op`); `:2716+` (`act`) plus scanner token rules | `WEBSERVER_ERROR_LOG` explicitly unsupported by parser; omitted as unsupported. File-check operators omitted because local reference lacks required file-check configuration; next action is safe fixture/config support, not external files. |
+| 21 safe configuration directive spellings | Parser configuration productions in `seclang-parser.yy` (configuration section before `expression`); selected fixed harmless values | Resource-loading / external-file / upload-path / remote-rule directives omitted to prevent external effects; remain omitted unless safe isolated synthetic semantics can be demonstrated. Config is orthogonal and not claimed to affect each transaction. |
+| Chained rules, runtime macros, synthetic request inputs | `:1116+` expression alternatives and scanner macro/variable tokens | Chain shapes and macro/phase interactions are narrow; broaden with isolated public-loader and effect fixtures. |
+
+The line references identify the unmodified source at
+`/opt/modsecurity-3.0.17/src/parser/seclang-parser.yy`; exact alternatives
+remain bounded sampler coverage, not a claim of full grammar compatibility.
+
 Current reproducible profile parameters and bounded public-reference outcomes
 (`reference-check.sh`, installed unmodified v3.0.17): grammar seed 62912, 512
 cases, 512 accepted; combination seed 24301, 512 semantically paired cases,

@@ -11,14 +11,14 @@ VERSION=$(pkg-config --modversion modsecurity)
 mkdir -p "$TMP"
 trap 'rm -rf "$TMP"' EXIT HUP INT TERM
 
-cargo run --quiet --manifest-path "$ROOT/Cargo.toml" -- \
-    --seed 7 --count 4 --mode foundation >"$TMP/foundation.jsonl"
-cargo run --quiet --manifest-path "$ROOT/Cargo.toml" -- \
-    --seed 991737 --count 512 --mode mutation >"$TMP/mutation.jsonl"
-cargo run --quiet --manifest-path "$ROOT/Cargo.toml" -- \
-    --seed 24301 --count 512 --mode combination >"$TMP/combination.jsonl"
-cargo run --quiet --manifest-path "$ROOT/Cargo.toml" -- \
-    --seed 62912 --count 512 --mode grammar >"$TMP/grammar.jsonl"
+cd "$ROOT"
+cargo run --quiet --locked -- --seed 7 --count 4 --mode foundation >"$TMP/foundation.jsonl"
+cargo run --quiet --locked -- --seed 991737 --count 512 --mode mutation >"$TMP/mutation.jsonl"
+cargo run --quiet --locked -- --seed 24301 --count 512 --mode combination >"$TMP/combination.jsonl"
+for seed in 62912 99123 20261214; do
+    cargo run --quiet --locked -- --seed "$seed" --count 1024 --mode grammar \
+        >"$TMP/grammar-$seed.jsonl"
+done
 python3 - "$TMP" <<'PY'
 import json
 import pathlib
@@ -26,7 +26,9 @@ import sys
 
 directory = pathlib.Path(sys.argv[1])
 for profile in ("foundation", "mutation", "combination", "grammar"):
-    for index, line in enumerate((directory / f"{profile}.jsonl").open()):
+    files = sorted(directory.glob(f"{profile}-*.jsonl")) if profile == "grammar" else [directory / f"{profile}.jsonl"]
+    for source in files:
+      for index, line in enumerate(source.open()):
         case = json.loads(line)
         assert case["v"] == 1
         assert isinstance(case["id"], str) and isinstance(case["rules"], str)
@@ -35,7 +37,7 @@ for profile in ("foundation", "mutation", "combination", "grammar"):
             assert case["transactions"], "mutation candidate lacks transaction context"
         if profile == "combination":
             assert len(case["transactions"]) == 1
-        (directory / f"{profile}-{index}.rules").write_text(case["rules"])
+        (directory / f"{source.stem}-{index}.rules").write_text(case["rules"])
 PY
 
 g++ -std=c++17 -Wall -Wextra -Werror \
@@ -71,8 +73,16 @@ for index, line in enumerate((directory / "mutation.jsonl").open()):
 PY
 "$TMP/loader" "$TMP"/combination-*.rules >"$TMP/combination.tsv" 2>"$TMP/combination.summary"
 grep -qx 'accepted=512 rejected=0 total=512' "$TMP/combination.summary"
-"$TMP/loader" "$TMP"/grammar-*.rules >"$TMP/grammar.tsv" 2>"$TMP/grammar.summary"
-grep -qx 'accepted=512 rejected=0 total=512' "$TMP/grammar.summary"
+for seed in 62912 99123 20261214; do
+    "$TMP/loader" "$TMP"/grammar-"$seed"-*.rules >"$TMP/grammar-$seed.tsv" 2>"$TMP/grammar-$seed.summary"
+    grep -qx 'accepted=1024 rejected=0 total=1024' "$TMP/grammar-$seed.summary"
+done
+# Batch execution also validates exact record count and accepted load outcomes.
+for seed in 62912 99123 20261214; do
+    "$TMP/batch" "$TMP/grammar-$seed.jsonl" >"$TMP/grammar-$seed-batch.tsv"
+    test "$(wc -l <"$TMP/grammar-$seed-batch.tsv")" -eq 1024
+    test "$(grep -c 'load=accepted' "$TMP/grammar-$seed-batch.tsv")" -eq 1024
+done
 "$TMP/batch" "$TMP/combination.jsonl" >"$TMP/combination-observed.tsv"
 test "$(wc -l <"$TMP/combination-observed.tsv")" -eq 512
 grep -q 'load=accepted.*matched=' "$TMP/combination-observed.tsv"
