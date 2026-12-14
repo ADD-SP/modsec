@@ -181,7 +181,6 @@ fn implicit_regex_preserves_whitespace_and_matches_tx_values() {
             status: 406,
             rule_id: 8114
         }
-
     );
 }
 
