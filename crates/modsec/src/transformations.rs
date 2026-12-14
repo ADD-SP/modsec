@@ -6,6 +6,125 @@
 //! current action list; it does not transform bytes itself.
 
 use std::borrow::Cow;
+use std::sync::Arc;
+
+/// A transformation prepared for execution, including per-ruleset extensions.
+#[derive(Clone)]
+pub enum PreparedTransformation {
+    BuiltIn(Transformation),
+    Custom(Arc<dyn crate::extension::Transformation>),
+}
+
+/// Resolve a SecLang transformation name against the built-in vocabulary and
+/// one loader's custom registry. Custom registrations intentionally take
+/// precedence only for names that are not built-ins.
+pub(crate) fn prepare(
+    name: &str,
+    registry: &crate::TransformationRegistry,
+) -> Result<PreparedTransformation, String> {
+    if let Some(builtin) = resolve_builtin(name) {
+        return Ok(PreparedTransformation::BuiltIn(builtin));
+    }
+    registry
+        .get(name)
+        .map(PreparedTransformation::Custom)
+        .ok_or_else(|| format!("unsupported transformation `{name}`"))
+}
+
+/// Resolve a transformation name against this loader's built-ins and custom registry.
+/// This is a compilation-time operation; the returned immutable plan can be shared.
+pub fn prepare_registered(
+    name: &str,
+    registry: &crate::TransformationRegistry,
+) -> Result<PreparedTransformation, TransformationResolutionError> {
+    prepare(name, registry).map_err(|_| TransformationResolutionError::UnknownName(name.to_owned()))
+}
+
+/// A transformation name could not be resolved during compilation.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum TransformationResolutionError {
+    /// Neither a built-in nor this registry contains the requested name.
+    UnknownName(String),
+}
+impl std::fmt::Display for TransformationResolutionError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::UnknownName(name) => write!(f, "unsupported transformation `{name}`"),
+        }
+    }
+}
+impl std::error::Error for TransformationResolutionError {}
+
+impl std::fmt::Debug for PreparedTransformation {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::BuiltIn(t) => f.debug_tuple("BuiltIn").field(t).finish(),
+            Self::Custom(t) => f.debug_tuple("Custom").field(t).finish(),
+        }
+    }
+}
+
+/// Apply one prepared extension or built-in transformation, retaining typed extension failures.
+pub fn apply_prepared(
+    input: &[u8],
+    transformation: &PreparedTransformation,
+) -> Result<Vec<u8>, crate::extension::TransformationError> {
+    match transformation {
+        PreparedTransformation::Custom(t) => t.transform(input),
+        PreparedTransformation::BuiltIn(t) => {
+            Ok(apply_transformations(input, std::slice::from_ref(t)).into_owned())
+        }
+    }
+}
+
+#[cfg(test)]
+mod prepared_extension_tests {
+    use super::*;
+    use crate::extension::TransformationError;
+
+    #[derive(Debug)]
+    struct Prefix;
+    impl crate::extension::Transformation for Prefix {
+        fn transform(&self, value: &[u8]) -> Result<Vec<u8>, TransformationError> {
+            let mut out = b"fruit:".to_vec();
+            out.extend_from_slice(value);
+            Ok(out)
+        }
+    }
+
+    #[test]
+    fn prepared_custom_transformation_produces_bytes_and_preserves_typed_failure() {
+        let prepared = PreparedTransformation::Custom(Arc::new(Prefix));
+        assert_eq!(apply_prepared(b"apple", &prepared).unwrap(), b"fruit:apple");
+        #[derive(Debug)]
+        struct Fail;
+        impl crate::extension::Transformation for Fail {
+            fn transform(&self, _: &[u8]) -> Result<Vec<u8>, TransformationError> {
+                Err(TransformationError("failed".into()))
+            }
+        }
+        assert_eq!(
+            apply_prepared(b"apple", &PreparedTransformation::Custom(Arc::new(Fail))),
+            Err(TransformationError("failed".into()))
+        );
+    }
+
+    #[test]
+    fn registry_prepares_custom_and_builtin_but_returns_typed_unknown_name() {
+        let mut registry = crate::TransformationRegistry::new();
+        registry.register("fruit", Prefix).unwrap();
+        let custom = registry.prepare("fruit").unwrap();
+        assert_eq!(apply_prepared(b"pear", &custom).unwrap(), b"fruit:pear");
+        let builtin = registry.prepare("lowercase").unwrap();
+        assert_eq!(apply_prepared(b"PEAR", &builtin).unwrap(), b"pear");
+        assert!(matches!(
+            registry.prepare("unknown"),
+            Err(TransformationResolutionError::UnknownName(name)) if name == "unknown"
+        ));
+        fn assert_send_sync<T: Send + Sync>() {}
+        assert_send_sync::<PreparedTransformation>();
+    }
+}
 
 /// Parsed, immutable Unicode code-page mapping table.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -204,6 +323,42 @@ pub enum Transformation {
     ReplaceComments,
     /// Remove comment delimiter bytes (`/*`, `*/`, `<!--`, `-->`, `--`, `#`).
     RemoveCommentsChar,
+}
+
+/// Resolve a SecLang transformation name to its built-in implementation.
+/// Names are matched case-sensitively, as in rule action parsing.
+pub(crate) fn resolve_builtin(name: &str) -> Option<Transformation> {
+    Some(match name {
+        "lowercase" => Transformation::Lowercase,
+        "uppercase" => Transformation::Uppercase,
+        "trimLeft" => Transformation::TrimLeft,
+        "trimRight" => Transformation::TrimRight,
+        "replaceNulls" => Transformation::ReplaceNulls,
+        "utf8toUnicode" => Transformation::Utf8ToUnicode,
+        "trim" => Transformation::Trim,
+        "removeWhitespace" => Transformation::RemoveWhitespace,
+        "removeNulls" => Transformation::RemoveNulls,
+        "urlDecode" => Transformation::UrlDecode,
+        "urlDecodeUni" => Transformation::UrlDecodeUni,
+        "hexEncode" => Transformation::HexEncode,
+        "sha1" => Transformation::Sha1,
+        "htmlEntityDecode" => Transformation::HtmlEntityDecode,
+        "jsDecode" => Transformation::JsDecode,
+        "escapeSeqDecode" => Transformation::EscapeSeqDecode,
+        "cssDecode" => Transformation::CssDecode,
+        "normalizePath" | "normalisePath" => Transformation::NormalizePath,
+        "normalizePathWin" | "normalisePathWin" => Transformation::NormalizePathWin,
+        "base64Decode" => Transformation::Base64Decode,
+        "base64Encode" => Transformation::Base64Encode,
+        "hexDecode" => Transformation::HexDecode,
+        "urlEncode" => Transformation::UrlEncode,
+        "length" => Transformation::Length,
+        "compressWhitespace" => Transformation::CompressWhitespace,
+        "cmdLine" => Transformation::CmdLine,
+        "replaceComments" => Transformation::ReplaceComments,
+        "removeCommentsChar" => Transformation::RemoveCommentsChar,
+        _ => return None,
+    })
 }
 
 /// Apply a transformation list to bytes, preserving an input borrow when possible.
