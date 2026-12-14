@@ -187,6 +187,90 @@ pub fn semantic_mismatches(left: &str, right: &str) -> Vec<String> {
     mismatches
 }
 
+/// A paired result distinguishes observed disagreements from unavailable evidence.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Comparison {
+    /// Differences among directly comparable outcomes.
+    pub mismatches: Vec<String>,
+    /// Fields omitted or unavailable on either side; these are never agreement.
+    pub inconclusive: Vec<String>,
+}
+
+/// Compare M1's supported direct outcomes and explicitly report evidence gaps.
+pub fn compare_observations(left: &str, right: &str) -> Comparison {
+    let parse = |s: &str| {
+        s.trim_end_matches('\n')
+            .split(';')
+            .filter_map(|f| {
+                let (k, v) = f.split_once('=')?;
+                Some((k.to_owned(), v.to_owned()))
+            })
+            .collect::<Vec<_>>()
+    };
+    let a = parse(left);
+    let b = parse(right);
+    let mut result = Comparison {
+        mismatches: semantic_mismatches(left, right),
+        inconclusive: Vec::new(),
+    };
+    let value = |fields: &[(String, String)], key: &str| {
+        fields
+            .iter()
+            .find(|(k, _)| k == key)
+            .map(|(_, v)| v.clone())
+    };
+    if value(&a, "accepted").is_none() || value(&b, "accepted").is_none() {
+        result
+            .inconclusive
+            .push("acceptance omitted by an adapter".into());
+    }
+    let tx_count = a
+        .iter()
+        .filter(|(k, _)| k == "tx")
+        .count()
+        .max(b.iter().filter(|(k, _)| k == "tx").count());
+    for i in 0..tx_count {
+        let ix = i.to_string();
+        for key in ["intervention", "status"] {
+            let get = |fs: &[(String, String)]| {
+                let start = fs.iter().position(|(k, v)| k == "tx" && v == &ix)?;
+                fs.iter()
+                    .skip(start + 1)
+                    .take_while(|(k, _)| k != "tx")
+                    .find(|(k, _)| k == key)
+                    .map(|(_, v)| v.clone())
+            };
+            match (get(&a), get(&b)) {
+                (None, _) | (_, None) => result
+                    .inconclusive
+                    .push(format!("{key}@{i} omitted by an adapter")),
+                (Some(ref x), _) if x == "unavailable" => {
+                    result.inconclusive.push(format!("{key}@{i} unavailable"))
+                }
+                (_, Some(ref y)) if y == "unavailable" => {
+                    result.inconclusive.push(format!("{key}@{i} unavailable"))
+                }
+                _ => {}
+            }
+        }
+    }
+    // Rejection reasons differ across public APIs; retain raw bytes, but do not
+    // claim equivalence when either side lacks an attributable reason.
+    if value(&a, "accepted").as_deref() == Some("0")
+        && value(&b, "accepted").as_deref() == Some("0")
+    {
+        for fs in [&a, &b] {
+            if !fs.iter().any(|(k, _)| k == "reason") {
+                result
+                    .inconclusive
+                    .push("rejection reason omitted by an adapter".into());
+                break;
+            }
+        }
+    }
+    result
+}
+
 fn discrepancy(reference: &str, candidate: &str, case: &Case, class: &str) -> Result<bool, String> {
     let batch = encode_case(case);
     let a = run_adapter(reference, batch.as_bytes())?;
@@ -370,6 +454,33 @@ mod tests {
             Some("accepted:0!= 1")
         );
         assert_eq!(mismatch_class("x", "x"), None);
+    }
+
+    #[test]
+    fn omissions_and_unavailable_values_are_inconclusive_not_matches() {
+        let c = compare_observations("accepted=0", "accepted=0;reason=abc");
+        assert!(c.mismatches.is_empty());
+        assert!(c.inconclusive.iter().any(|s| s.contains("reason omitted")));
+        let c = compare_observations(
+            "accepted=1;tx=0;intervention=0;status=unavailable",
+            "accepted=1;tx=0;intervention=0;status=403",
+        );
+        assert!(c.mismatches.is_empty());
+        assert!(c.inconclusive.iter().any(|s| s == "status@0 unavailable"));
+        let c = compare_observations(
+            "accepted=1;tx=0",
+            "accepted=1;tx=0;intervention=0;status=403",
+        );
+        assert!(
+            c.inconclusive
+                .iter()
+                .any(|s| s.contains("intervention@0 omitted"))
+        );
+        assert!(
+            c.inconclusive
+                .iter()
+                .any(|s| s.contains("status@0 omitted"))
+        );
     }
 
     #[test]
