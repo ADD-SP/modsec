@@ -33,6 +33,11 @@ pub(super) enum Statement {
         name: String,
         line: usize,
     },
+    TargetUpdate {
+        rule_id: u32,
+        targets: String,
+        line: usize,
+    },
 }
 
 /// Parse the control token's tag using the v3.0.17 scanner's REMOVE_RULE_BY alphabet.
@@ -139,6 +144,98 @@ pub(super) fn compile(
                     severity: None,
                     audit_logging: None,
                 });
+            }
+            Statement::TargetUpdate {
+                rule_id,
+                targets,
+                line,
+            } => {
+                let index = rules
+                    .iter()
+                    .position(|rule| rule.id == rule_id)
+                    .ok_or_else(|| {
+                        LoadError::new(
+                            line,
+                            format!("SecRuleUpdateTargetById references unknown rule id {rule_id}"),
+                        )
+                    })?;
+                let parsed = crate::target_list::parse(&targets)
+                    .map_err(|_| LoadError::new(line, "invalid target update list"))?;
+                let mut additions = Vec::new();
+                for target in parsed {
+                    if target.excluded {
+                        return Err(LoadError::new(
+                            line,
+                            "negative SecRuleUpdateTargetById targets are not supported yet",
+                        ));
+                    }
+                    let family = target.variable.to_ascii_uppercase();
+                    let selector = target.selector;
+                    let scalar_supported = matches!(
+                        family.as_str(),
+                        "REQUEST_METHOD"
+                            | "RESPONSE_STATUS"
+                            | "RESPONSE_BODY"
+                            | "RESPONSE_HEADERS"
+                            | "RESPONSE_HEADERS_NAMES"
+                            | "RESPONSE_HEADERS_COUNT"
+                            | "UNIQUE_ID"
+                            | "REMOTE_ADDR"
+                            | "REMOTE_PORT"
+                            | "SERVER_ADDR"
+                            | "SERVER_PORT"
+                            | "REQUEST_URI"
+                            | "REQUEST_URI_RAW"
+                            | "REQUEST_URI_PATH"
+                            | "REQUEST_FILENAME"
+                            | "QUERY_STRING"
+                            | "REQUEST_HEADERS"
+                            | "REQUEST_HEADERS_NAMES"
+                            | "REQUEST_HEADERS_COUNT"
+                            | "REQUEST_COOKIES"
+                            | "REQUEST_COOKIES_NAMES"
+                            | "REQUEST_COOKIES_COUNT"
+                            | "ARGS"
+                            | "ARGS_GET"
+                            | "ARGS_POST"
+                            | "ARGS_NAMES"
+                            | "ARGS_COUNT"
+                            | "ARGS_GET_NAMES"
+                            | "ARGS_POST_NAMES"
+                            | "ARGS_GET_COUNT"
+                            | "ARGS_POST_COUNT"
+                    );
+                    let collection = matches!(
+                        family.as_str(),
+                        "REQUEST_HEADERS" | "REQUEST_COOKIES" | "ARGS" | "ARGS_GET" | "ARGS_POST"
+                    );
+                    let supported = if selector.is_some() {
+                        collection
+                    } else {
+                        scalar_supported
+                    };
+                    if !supported {
+                        return Err(LoadError::new(
+                            line,
+                            "unsupported variable in target update",
+                        ));
+                    }
+                    additions.push(selector.map_or_else(
+                        || target.variable.to_owned(),
+                        |s| format!("{}:{s}", target.variable),
+                    ));
+                }
+                match &mut rules[index].condition {
+                    RuleCondition::RequestVariables { selectors, .. } => {
+                        selectors.extend(additions)
+                    }
+                    _ => {
+                        return Err(LoadError::new(
+                            line,
+                            "target update requires a request-variable rule",
+                        ));
+                    }
+                }
             }
             Statement::Action { actions, line } => {
                 let mut id = None;
