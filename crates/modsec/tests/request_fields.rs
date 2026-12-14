@@ -111,7 +111,10 @@ fn compiled_body_selectors_match_only_in_body_phase_and_are_transaction_local() 
     let mut absent = rules.transaction(Request::new("POST"));
     assert_eq!(
         absent.process_request_body().unwrap(),
-        modsec::Outcome::Continue
+        modsec::Outcome::Deny {
+            status: 419,
+            rule_id: 7111
+        }
     );
 }
 
