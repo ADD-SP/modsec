@@ -868,6 +868,46 @@ fn regex_runtime_errors_are_typed_and_sticky() {
 }
 
 #[test]
+fn included_rule_resolves_phrase_file_from_declaring_child_file() {
+    use std::{fs, time::SystemTime};
+
+    let nonce = SystemTime::now()
+        .duration_since(SystemTime::UNIX_EPOCH)
+        .unwrap()
+        .as_nanos();
+    let root = std::env::temp_dir().join(format!("modsec-phrase-origin-{nonce}"));
+    let child_dir = root.join("child");
+    fs::create_dir_all(&child_dir).unwrap();
+    fs::write(
+        root.join("main.conf"),
+        "SecRuleEngine On\nInclude child/rules.conf\n",
+    )
+    .unwrap();
+    fs::write(root.join("phrases.txt"), "POST\n").unwrap();
+    fs::write(child_dir.join("phrases.txt"), "GET\n").unwrap();
+    fs::write(
+        child_dir.join("rules.conf"),
+        "SecRule REQUEST_METHOD \"@pmFromFile phrases.txt\" \"id:17701,phase:1,deny,status:403\"\n",
+    )
+    .unwrap();
+
+    {
+        let rules = Engine.load_file(root.join("main.conf")).unwrap();
+        let mut tx = rules.transaction(Request::new("GET"));
+        assert_eq!(
+            tx.process_request_headers().unwrap(),
+            Outcome::Deny {
+                status: 403,
+                rule_id: 17701,
+            }
+        );
+        let mut tx = rules.transaction(Request::new("POST"));
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    }
+    fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
 fn tx_regex_selects_keys_then_matches_their_byte_values() {
     let rules = Engine.load(concat!(
         "SecRuleEngine On\n",

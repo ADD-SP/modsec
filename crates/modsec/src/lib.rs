@@ -41,6 +41,7 @@ pub mod defaults;
 mod evaluate;
 pub mod lexer;
 pub mod operators;
+pub mod phrase;
 pub mod regex;
 pub mod source_map;
 pub mod state;
@@ -210,6 +211,7 @@ enum RuleCondition {
 enum MethodOperator {
     String(StringOperator),
     Numeric(NumericOperator),
+    Phrase(phrase::PhraseMatcher),
     ValidateByteRange(crate::validation::ByteRange),
     ValidateUrlEncoding,
     ValidateUtf8Encoding,
@@ -334,6 +336,14 @@ pub struct Engine;
 impl Engine {
     /// Load supported directives; any unknown directive or option is an error.
     pub fn load(&self, source: &str) -> Result<RuleSet, LoadError> {
+        self.load_impl(source, None)
+    }
+
+    fn load_impl(
+        &self,
+        source: &str,
+        origins: Option<&[sources::SourceLine]>,
+    ) -> Result<RuleSet, LoadError> {
         // Continuations are joined before parsing so every directive follows the
         // same generated SecLang statement grammar, regardless of physical layout.
         let source_map = source_map::SourceMap::new(source);
@@ -356,6 +366,9 @@ impl Engine {
             let line = source_map
                 .position(logical.start_byte())
                 .map_or(1, |position| position.line);
+            let source_path = origins
+                .and_then(|items| items.get(line.saturating_sub(1)))
+                .map(|item| item.path.clone());
             if text.trim().is_empty() || text.trim_start().starts_with('#') {
                 continue;
             }
@@ -430,6 +443,7 @@ impl Engine {
                 operator: operator.to_owned(),
                 actions: actions.to_owned(),
                 line,
+                source_path,
             });
         }
 
@@ -451,7 +465,7 @@ impl Engine {
             .map(|line| line.text.as_str())
             .collect::<Vec<_>>()
             .join("\n");
-        self.load(&source).map_err(|error| {
+        self.load_impl(&source, Some(&lines)).map_err(|error| {
             let source_line = lines.get(error.line.saturating_sub(1));
             match source_line {
                 Some(line) => SourceError::RuleAt {
