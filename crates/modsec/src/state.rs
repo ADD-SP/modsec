@@ -171,36 +171,49 @@ impl TransactionState {
     /// Apply the supported `setvar:TX.name=value` or `setvar:!TX.name` action.
     /// The right-hand side is expanded before assignment.
     pub fn apply_setvar(&mut self, action: &str) -> Result<(), StateError> {
+        self.apply_setvar_bytes(action.as_bytes())
+    }
+
+    /// Apply a setvar action whose expression may contain arbitrary bytes.
+    /// The action syntax and variable name remain ASCII; assigned values and
+    /// macro expansions are byte-preserving.
+    pub fn apply_setvar_bytes(&mut self, action: &[u8]) -> Result<(), StateError> {
+        let display_action = || String::from_utf8_lossy(action).into_owned();
         let Some(expression) = action
             .get(..7)
-            .filter(|prefix| prefix.eq_ignore_ascii_case("setvar:"))
+            .filter(|prefix| prefix.eq_ignore_ascii_case(b"setvar:"))
             .map(|_| &action[7..])
         else {
-            return Err(StateError::InvalidSetVar(action.to_owned()));
+            return Err(StateError::InvalidSetVar(display_action()));
         };
-        if let Some(name) = expression.strip_prefix('!') {
+        if let Some(name) = expression.strip_prefix(b"!") {
+            let name =
+                std::str::from_utf8(name).map_err(|_| StateError::InvalidName(display_action()))?;
             return self.remove(name).map(|_| ());
         }
-        let Some((name, value)) = expression.split_once('=') else {
-            return Err(StateError::InvalidSetVar(action.to_owned()));
+        let Some(separator) = expression.iter().position(|byte| *byte == b'=') else {
+            return Err(StateError::InvalidSetVar(display_action()));
         };
-        let (operator, operand) = match value.as_bytes().first() {
+        let name = std::str::from_utf8(&expression[..separator])
+            .map_err(|_| StateError::InvalidName(display_action()))?;
+        let value = &expression[separator + 1..];
+        let (operator, operand) = match value.first() {
             Some(b'+') => (Some(1_i64), &value[1..]),
             Some(b'-') => (Some(-1_i64), &value[1..]),
             _ => (None, value),
         };
-        let expanded = self.expand_bytes(operand.as_bytes())?;
+        let expanded = self.expand_bytes(operand)?;
         if let Some(sign) = operator {
             let amount = parse_integer(&expanded)
-                .ok_or_else(|| StateError::InvalidSetVar(action.to_owned()))?;
+                .ok_or_else(|| StateError::InvalidSetVar(display_action()))?;
             let current = parse_integer(self.get(name)?.unwrap_or(b"0"))
-                .ok_or_else(|| StateError::InvalidSetVar(action.to_owned()))?;
+                .ok_or_else(|| StateError::InvalidSetVar(display_action()))?;
             let value = if sign == 1 {
                 current.checked_add(amount)
             } else {
                 current.checked_sub(amount)
             }
-            .ok_or_else(|| StateError::InvalidSetVar(action.to_owned()))?;
+            .ok_or_else(|| StateError::InvalidSetVar(display_action()))?;
             self.set(name, value.to_string())
         } else {
             self.set_bytes(name, expanded)
@@ -355,6 +368,24 @@ mod tests {
         assert!(matches!(
             first.expand_bytes(b"%{TX.absent}"),
             Err(StateError::MissingVariable(_))
+        ));
+    }
+
+    #[test]
+    fn byte_setvar_expands_arbitrary_byte_values_and_preserves_empty() {
+        let mut state = TransactionState::default();
+        let value = [0, 0xff, 0x80];
+        state.set_bytes("source", value).unwrap();
+        let mut action = b"setvar:TX.copy=%{TX.source}".to_vec();
+        state.apply_setvar_bytes(&action).unwrap();
+        assert_eq!(state.get_bytes("copy").unwrap(), Some(value.as_slice()));
+        action = b"setvar:TX.empty=".to_vec();
+        state.apply_setvar_bytes(&action).unwrap();
+        assert_eq!(state.get_bytes("empty").unwrap(), Some(b"".as_slice()));
+        assert!(state.apply_setvar_bytes(b"setvar:TX.x=+oops\xff").is_err());
+        assert!(matches!(
+            state.apply_setvar_bytes(b"bad\xff"),
+            Err(StateError::InvalidSetVar(_))
         ));
     }
 }
