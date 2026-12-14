@@ -7,6 +7,7 @@
 use std::{error::Error, fmt};
 
 pub mod action_list;
+pub mod defaults;
 pub mod lexer;
 pub mod source_map;
 pub mod statement;

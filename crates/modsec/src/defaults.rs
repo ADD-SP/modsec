@@ -1,0 +1,236 @@
+//! Semantic lowering for `SecDefaultAction` and phase-scoped action inheritance.
+//!
+//! The parser preserves action order; this module lowers the supported core
+//! action vocabulary while retaining transformations in source order.
+
+use crate::action_list;
+use std::fmt;
+
+/// The five ModSecurity processing phases.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Phase {
+    /// Request headers.
+    RequestHeaders = 1,
+    /// Request body.
+    RequestBody = 2,
+    /// Response headers.
+    ResponseHeaders = 3,
+    /// Response body.
+    ResponseBody = 4,
+    /// Logging.
+    Logging = 5,
+}
+impl Phase {
+    fn parse(value: &str) -> Option<Self> {
+        match value {
+            "1" => Some(Self::RequestHeaders),
+            "2" => Some(Self::RequestBody),
+            "3" => Some(Self::ResponseHeaders),
+            "4" => Some(Self::ResponseBody),
+            "5" => Some(Self::Logging),
+            _ => None,
+        }
+    }
+}
+
+/// Disruptive action inherited by a rule unless that rule supplies one.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum DisruptiveAction {
+    /// Continue processing.
+    Pass,
+    /// Deny the transaction.
+    Deny,
+    /// Apply configured blocking policy.
+    Block,
+}
+/// Lowered defaults for one phase.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct DefaultAction {
+    /// Processing phase.
+    pub phase: Phase,
+    /// Ordered transformation names.
+    pub transformations: Vec<String>,
+    /// Disruptive default.
+    pub disruptive: DisruptiveAction,
+    /// Whether logging is enabled.
+    pub log: bool,
+    /// Whether audit logging is enabled.
+    pub audit_log: bool,
+}
+/// Invalid or unsupported default-action declaration.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Error {
+    /// Byte offset within directive body.
+    pub offset: usize,
+    /// Explanation.
+    pub message: String,
+}
+impl fmt::Display for Error {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "{} at byte {}", self.message, self.offset)
+    }
+}
+impl std::error::Error for Error {}
+
+/// Lower one unmodified directive body, e.g. `"phase:1,log,pass"`.
+/// The optional second quoted argument contains transformation actions.
+pub fn lower(body: &str) -> Result<DefaultAction, Error> {
+    let args = quoted_args(body)?;
+    if args.is_empty() || args.len() > 2 {
+        return Err(err(
+            0,
+            "expected one action list and optional transformation list",
+        ));
+    }
+    let mut actions =
+        action_list::parse(args[0]).map_err(|e| err(e.offset, "malformed action list"))?;
+    if args.len() == 2 {
+        actions.extend(
+            action_list::parse(args[1])
+                .map_err(|e| err(e.offset, "malformed transformation list"))?,
+        );
+    }
+    let mut phase = None;
+    let mut disruptive = None;
+    let mut transformations = Vec::new();
+    let mut log = true;
+    let mut audit_log = false;
+    for a in actions {
+        match (a.name, a.argument) {
+            ("phase", Some(v)) => {
+                phase = Phase::parse(v)
+                    .or_else(|| Some(Phase::RequestHeaders))
+                    .filter(|_| matches!(v, "1" | "2" | "3" | "4" | "5"))
+                    .or_else(|| {
+                        phase = None;
+                        None
+                    })
+            }
+            ("pass", None) => disruptive = Some(DisruptiveAction::Pass),
+            ("deny", None) => disruptive = Some(DisruptiveAction::Deny),
+            ("block", None) => disruptive = Some(DisruptiveAction::Block),
+            ("log", None) => log = true,
+            ("nolog", None) => log = false,
+            ("auditlog", None) => audit_log = true,
+            ("noauditlog", None) => audit_log = false,
+            ("t", Some(v)) => transformations.push(unquote(v).to_owned()),
+            ("chain", None) | ("skip", Some(_)) | ("skipAfter", Some(_)) => {
+                return Err(err(a.span.start, "action is not valid in SecDefaultAction"));
+            }
+            _ => return Err(err(a.span.start, "unsupported default action")),
+        }
+    }
+    let phase = phase.ok_or_else(|| err(0, "missing or invalid phase"))?;
+    let disruptive = disruptive.ok_or_else(|| err(0, "missing disruptive action"))?;
+    Ok(DefaultAction {
+        phase,
+        transformations,
+        disruptive,
+        log,
+        audit_log,
+    })
+}
+/// Apply rule-level overrides; rule transformations precede inherited ones only when explicitly supplied.
+pub fn inherit(default: &DefaultAction, rule_actions: &str) -> Result<DefaultAction, Error> {
+    let parsed = action_list::parse(rule_actions)
+        .map_err(|e| err(e.offset, "malformed rule action list"))?;
+    let mut result = default.clone();
+    let mut has_transform = false;
+    for a in parsed {
+        match (a.name, a.argument) {
+            ("t", Some(v)) => {
+                if !has_transform {
+                    result.transformations.clear();
+                    has_transform = true;
+                }
+                result.transformations.push(unquote(v).to_owned());
+            }
+            ("pass", None) => result.disruptive = DisruptiveAction::Pass,
+            ("deny", None) => result.disruptive = DisruptiveAction::Deny,
+            ("block", None) => result.disruptive = DisruptiveAction::Block,
+            ("log", None) => result.log = true,
+            ("nolog", None) => result.log = false,
+            ("auditlog", None) => result.audit_log = true,
+            ("noauditlog", None) => result.audit_log = false,
+            _ => {}
+        }
+    }
+    Ok(result)
+}
+fn unquote(s: &str) -> &str {
+    s.strip_prefix('\'')
+        .and_then(|x| x.strip_suffix('\''))
+        .or_else(|| s.strip_prefix('"').and_then(|x| x.strip_suffix('"')))
+        .unwrap_or(s)
+}
+fn err(offset: usize, message: &str) -> Error {
+    Error {
+        offset,
+        message: message.into(),
+    }
+}
+fn quoted_args(s: &str) -> Result<Vec<&str>, Error> {
+    let mut out = Vec::new();
+    let b = s.as_bytes();
+    let mut i = 0;
+    while i < b.len() {
+        while i < b.len() && b[i].is_ascii_whitespace() {
+            i += 1;
+        }
+        if i == b.len() {
+            break;
+        }
+        if b[i] != b'"' {
+            return Err(err(i, "expected quoted argument"));
+        }
+        let start = i + 1;
+        i += 1;
+        while i < b.len() && b[i] != b'"' {
+            i += 1;
+        }
+        if i == b.len() {
+            return Err(err(start - 1, "unterminated argument"));
+        }
+        out.push(&s[start..i]);
+        i += 1;
+    }
+    Ok(out)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn lowers_pinned_crs_default_lines() {
+        for line in [
+            r#""phase:1,log,auditlog,pass""#,
+            r#""phase:2,log,auditlog,pass""#,
+            r#""phase:3,log,auditlog,pass""#,
+            r#""phase:4,log,auditlog,pass""#,
+            r#""phase:5,log,auditlog,pass""#,
+        ] {
+            let d = lower(line).unwrap();
+            assert!(d.log && d.audit_log);
+            assert_eq!(d.disruptive, DisruptiveAction::Pass);
+        }
+    }
+    #[test]
+    fn rule_override_is_ordered_and_phase_local_value_is_retained() {
+        let d = lower(r#""phase:1,log,pass,t:none""#).unwrap();
+        let r = inherit(&d, "t:urlDecodeUni,deny,nolog").unwrap();
+        assert_eq!(r.transformations, ["urlDecodeUni"]);
+        assert_eq!(r.disruptive, DisruptiveAction::Deny);
+        assert!(!r.log);
+    }
+    #[test]
+    fn rejects_malformed_and_unsupported() {
+        for s in [
+            "phase:1,pass",
+            r#""phase:6,pass""#,
+            r#""phase:1,chain,pass""#,
+            r#""phase:1,pass"" "t:none" trailing"#,
+        ] {
+            assert!(lower(s).is_err(), "{s}");
+        }
+    }
+}
