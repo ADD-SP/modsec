@@ -15,6 +15,7 @@ for line in sys.stdin:
             values["TX:" + match.group(2)] = [match.group(3)]
         txs.append({"index": i, "phase_ids": [1, 2, 3, 4, 5, 6, 7],
                     "returns": [1, 1, 1, 1, 1, 1, 1],
+                    "probe_phase_ids": [1, 2, 3, 4, 5, 6],
                     "intervention": None, "logs": ["synthetic divergence"],
                     "probes": [{p: values.get(p, []) for p in case.get("probes", [])}
                                for _ in range(6)]})
