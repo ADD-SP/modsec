@@ -472,7 +472,7 @@ impl Engine {
                         };
                         continue;
                     }
-                    "SecAuditEngine" => {
+                    name if name.eq_ignore_ascii_case("SecAuditEngine") => {
                         audit_engine = match directive.body.trim().to_ascii_lowercase().as_str() {
                             "on" => AuditEngineMode::On,
                             "off" => AuditEngineMode::Off,
