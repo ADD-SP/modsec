@@ -337,10 +337,33 @@ pub fn derive_rule(index: u64, id: u64) -> String {
     // and use a scanner continuation. These are concrete renderings, not
     // arbitrary string mutations; their load status remains reference-tested.
     let form = index % 9;
-    let target = if form == 1 {
-        format!("{v}|REQUEST_METHOD")
-    } else {
-        v.to_owned()
+    // Derive the target from the recursive `variables_may_be_quoted` / `var`
+    // grammar path. Each bounded level adds a sibling variable, while the
+    // low-order selector chooses exclusion/count/quoted forms. This makes
+    // recursion affect the parse tree and matched variable set, rather than
+    // merely selecting among complete rule strings.
+    let depth = ((index / 9) % 4) as usize;
+    let mut members = vec![v.to_owned()];
+    let siblings = [
+        "REQUEST_METHOD",
+        "ARGS:alpha",
+        "REQUEST_URI",
+        "REQUEST_HEADERS:X-Fjord",
+    ];
+    for level in 0..depth {
+        let sibling = siblings[((index / (9 * (level as u64 + 1))) as usize) % siblings.len()];
+        if !members.iter().any(|member| member == sibling) {
+            members.push(sibling.to_owned());
+        }
+    }
+    if form == 1 && !members.iter().any(|member| member == "REQUEST_METHOD") {
+        members.push("REQUEST_METHOD".to_owned());
+    }
+    let target = match form {
+        2 => format!("!{v}"),
+        3 => format!("&{v}"),
+        4 => format!("\"{}\"", members.join("|")),
+        _ => members.join("|"),
     };
     let line = format!("SecRule {target} \"{op}\" \"id:{id},phase:1,{action}\"");
     match form {
@@ -561,14 +584,14 @@ mod tests {
 
     #[test]
     fn rule_renderer_cycles_concrete_quote_macro_escape_and_line_spellings() {
-        let rendered = [14, 6, 7, 8]
+        let rendered = [4, 6, 7, 8, 14]
             .into_iter()
             .map(|index| derive_rule(index, 700_000 + index))
             .collect::<Vec<_>>();
         assert!(rendered[0].contains("\"&ARGS\""));
-        assert!(rendered[0].contains("%{MATCHED_VAR}"));
         assert!(rendered[1].contains("\\\"quoted\\\""));
         assert!(rendered[2].contains("\\\n "));
         assert!(rendered[3].contains("%{REQUEST_METHOD}"));
+        assert!(rendered[4].contains("%{MATCHED_VAR}"));
     }
 }
