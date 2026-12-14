@@ -1,4 +1,4 @@
-use modsec::{Argument, Header, Request};
+use modsec::{Argument, Engine, Header, Outcome, Request};
 
 #[test]
 fn request_fields_borrow_bytes_and_preserve_duplicates() {
@@ -61,7 +61,7 @@ fn multipart_text_fields_are_parsed_in_phase_two_and_exposed_as_args() {
         name: b"Content-Type",
         value: b"multipart/form-data; boundary=\"fruit-boundary\"",
     }];
-    let body = b"--fruit-boundary\r\nContent-Disposition: form-data; name=\"fruit\"\r\n\r\npear\r\n--fruit-boundary\r\nContent-Disposition: form-data; name=\"color\"\r\n\r\ngreen\r\n--fruit-boundary--\r\n";
+    let body = b"--fruit-boundary\r\nContent-Disposition: form-data; name=\"fruit\"\r\nX-Color: yellow\r\nX-Color: \xff\r\n\r\npear\r\n--fruit-boundary\r\nContent-Disposition: form-data; name=\"color\"\r\n\r\ngreen\r\n--fruit-boundary--\r\n";
     let mut tx = rules.transaction(
         Request::new("POST")
             .with_headers(&headers)
@@ -79,6 +79,17 @@ fn multipart_text_fields_are_parsed_in_phase_two_and_exposed_as_args() {
     let fields = tx.request_body_arguments().unwrap();
     assert_eq!(fields.len(), 2);
     assert_eq!(fields[0].value.as_bytes(), b"pear");
+    assert_eq!(
+        tx.request_body_argument_part_headers(0),
+        Some(
+            b"Content-Disposition: form-data; name=\"fruit\"\r\nX-Color: yellow\r\nX-Color: \xff"
+                .as_slice()
+        )
+    );
+    assert_eq!(
+        tx.request_body_argument_part_headers(1),
+        Some(b"Content-Disposition: form-data; name=\"color\"".as_slice())
+    );
     assert!(matches!(
         fields[0].value,
         modsec::ArgumentBytes::Borrowed(_)
@@ -143,7 +154,68 @@ fn json_body_arguments_are_extracted_and_errors_are_observable() {
             .with_request_body(malformed),
     );
     tx.process_request_headers().unwrap();
-    assert!(tx.process_request_body().is_err());
+    assert_eq!(
+        tx.process_request_body().unwrap(),
+        modsec::Outcome::Continue
+    );
+    assert!(tx.request_body_error());
+    assert!(tx.request_body_error_message().is_some());
+}
+
+#[test]
+fn reqbody_error_rule_observes_selected_json_failure_in_phase_two() {
+    let rules = modsec::Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@streq POST\" \"id:209910,phase:1,pass,ctl:requestBodyProcessor=JSON\"\n",
+            "SecRule REQBODY_ERROR \"!@eq 0\" \"id:209911,phase:2,deny,status:400\"\n",
+        ))
+        .unwrap();
+    let mut bad = rules.transaction(Request::new("POST").with_request_body(b"abcdef"));
+    bad.process_request_headers().unwrap();
+    assert_eq!(
+        bad.process_request_body().unwrap(),
+        modsec::Outcome::Deny {
+            status: 400,
+            rule_id: 209911
+        }
+    );
+    assert!(bad.request_body_error_message().is_some());
+    let mut good =
+        rules.transaction(Request::new("POST").with_request_body(br#"{"fruit":"pear"}"#));
+    good.process_request_headers().unwrap();
+    assert_eq!(
+        good.process_request_body().unwrap(),
+        modsec::Outcome::Continue
+    );
+    assert!(!good.request_body_error());
+    assert!(good.request_body_error_message().is_none());
+}
+
+#[test]
+fn reqbody_error_stays_clear_without_accessible_body() {
+    let rules = modsec::Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRequestBodyAccess Off\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:209912,phase:1,pass,ctl:requestBodyProcessor=JSON\"\n",
+        "SecRule REQBODY_ERROR \"!@eq 0\" \"id:209913,phase:2,deny,status:400\"\n",
+    )).unwrap();
+    let mut no_body = rules.transaction(Request::new("POST"));
+    assert!(!no_body.request_body_error());
+    no_body.process_request_headers().unwrap();
+    assert_eq!(
+        no_body.process_request_body().unwrap(),
+        modsec::Outcome::Continue
+    );
+    assert!(!no_body.request_body_error());
+    let mut disabled = rules.transaction(Request::new("POST").with_request_body(b"abcdef"));
+    assert!(!disabled.request_body_error());
+    disabled.process_request_headers().unwrap();
+    assert_eq!(
+        disabled.process_request_body().unwrap(),
+        modsec::Outcome::Continue
+    );
+    assert!(!disabled.request_body_error());
 }
 
 #[test]
@@ -165,10 +237,17 @@ fn json_depth_limit_directive_controls_the_request_processor() {
                 .with_request_body(body),
         );
         tx.process_request_headers().unwrap();
-        tx.process_request_body()
+        let outcome = tx.process_request_body()?;
+        Ok::<_, modsec::TransactionError>((outcome, tx.request_body_error()))
     };
-    assert!(run("SecRuleEngine On\nSecRequestBodyJsonDepthLimit 0\n").is_err());
-    assert!(run("SecRuleEngine On\nSecRequestBodyJsonDepthLimit 4\n").is_ok());
+    assert_eq!(
+        run("SecRuleEngine On\nSecRequestBodyJsonDepthLimit 0\n").unwrap(),
+        (modsec::Outcome::Continue, true)
+    );
+    assert_eq!(
+        run("SecRuleEngine On\nSecRequestBodyJsonDepthLimit 4\n").unwrap(),
+        (modsec::Outcome::Continue, false)
+    );
     assert!(
         modsec::Engine
             .load("SecRequestBodyJsonDepthLimit nope\n")
@@ -198,6 +277,11 @@ fn phase_two_parses_and_exposes_urlencoded_body_per_transaction() {
     assert_eq!(args[1].value.as_bytes(), b"\xff");
     assert_eq!(args[2].name.as_bytes(), b"empty");
     assert_eq!(args[2].value.as_bytes(), b"");
+    assert!(
+        args.iter()
+            .enumerate()
+            .all(|(index, _)| { tx.request_body_argument_part_headers(index).is_none() })
+    );
 
     let mut no_body = rules.transaction(Request::new("POST").with_headers(&headers));
     no_body.process_request_body().unwrap();
@@ -227,6 +311,41 @@ fn phase_two_urlencoded_arguments_are_visible_to_rules() {
             rule_id: 7210
         }
     );
+}
+
+#[test]
+fn low_no_files_urlencoded_limit_is_transaction_local_and_prevents_phase_two_match() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRequestBodyAccess On\n",
+            "SecRequestBodyLimit 100\n",
+            "SecRequestBodyLimitAction Reject\n",
+            "SecRequestBodyNoFilesLimit 4\n",
+            "SecRule ARGS:fruit \"@streq pear\" \"id:98110,phase:2,deny,status:418\"\n",
+        ))
+        .unwrap();
+    let headers = [
+        Header {
+            name: b"Content-Type",
+            value: b"application/x-www-form-urlencoded",
+        },
+        Header {
+            name: b"Content-Length",
+            value: b"10",
+        },
+    ];
+    for _ in 0..2 {
+        let mut tx = rules.transaction(
+            Request::new("POST")
+                .with_headers(&headers)
+                .with_request_body(b"fruit=pear"),
+        );
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+        assert!(tx.messages().is_empty());
+        assert!(tx.request_body_decision().unwrap().exceeds_limit());
+    }
 }
 
 #[test]
@@ -1059,4 +1178,14 @@ fn argument_policy_changes_phase_rule_visibility_at_boundaries() {
         Outcome::Continue
     );
     assert_eq!(check("", "@eq 1", b"/?fruit=pear", Some(&host_args)), deny);
+}
+
+#[test]
+fn owned_argument_original_struct_literal_remains_compatible() {
+    let argument = modsec::OwnedArgument {
+        name: modsec::ArgumentBytes::Borrowed(b"field"),
+        value: modsec::ArgumentBytes::Borrowed(b"value"),
+    };
+    assert_eq!(argument.name.as_bytes(), b"field");
+    assert_eq!(argument.value.as_bytes(), b"value");
 }
