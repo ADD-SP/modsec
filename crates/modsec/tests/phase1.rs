@@ -812,7 +812,7 @@ fn tx_regex_selects_keys_then_matches_their_byte_values() {
 }
 
 #[test]
-fn tx_regex_negative_and_absent_values_are_distinct_and_invalid_selectors_fail() {
+fn tx_regex_negative_and_absent_values_are_distinct_and_invalid_selector_is_retained() {
     let source = concat!(
         "SecRuleEngine On\n",
         "SecRule TX:/^plugin_allowed_methods_[0-9]+$/ \"!@rx \\S\" \"id:9912,phase:1,deny,status:419\"\n",
@@ -830,6 +830,30 @@ fn tx_regex_negative_and_absent_values_are_distinct_and_invalid_selectors_fail()
     assert!(
         Engine
             .load("SecRuleEngine On\nSecRule TX:/[/ \"@rx x\" \"id:9920,phase:1,deny\"\n")
-            .is_err()
+            .is_ok()
     );
+}
+
+#[test]
+fn malformed_tx_regex_selector_is_accepted_but_not_silently_ignored() {
+    let source = concat!(
+        "SecRuleEngine On\n",
+        "SecRule TX:/[/ \"@streq wanted\" \"id:9930,phase:1,deny,status:420\"\n",
+    );
+    let rules = Engine.load(source).unwrap();
+    let mut empty = rules.transaction(Request::new("GET"));
+    assert_eq!(empty.process_request_headers().unwrap(), Outcome::Continue);
+
+    let with_candidate = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecAction \"id:9931,phase:1,pass,nolog,setvar:TX.gate=wanted\"\n",
+            "SecRule TX:/[/ \"@streq wanted\" \"id:9932,phase:1,deny,status:420\"\n",
+        ))
+        .unwrap();
+    let mut tx = with_candidate.transaction(Request::new("GET"));
+    assert!(matches!(
+        tx.process_request_headers(),
+        Err(modsec::TransactionError::InvalidTxSelector(_))
+    ));
 }

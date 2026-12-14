@@ -35,6 +35,10 @@ pub(super) fn request_headers(
             skip_remaining -= 1;
             continue;
         }
+        let mut captures = None;
+        // Capture ranges belong to the exact subject matched, not mutable TX
+        // state after this rule's earlier actions have run.
+        let mut capture_subject: Option<Vec<u8>> = None;
         let matches = match &rule.condition {
             RuleCondition::Always => true,
             RuleCondition::Marker { .. } => false,
@@ -67,17 +71,31 @@ pub(super) fn request_headers(
                                 MethodOperator::ValidateUtf8Encoding => {
                                     crate::validation::invalid_utf8_encoding(candidate)
                                 }
-                                MethodOperator::Regex { regex, .. } => regex.is_match(candidate)?,
+                                MethodOperator::Regex { regex, negated } => {
+                                    if !negated {
+                                        let found = regex.captures(candidate)?;
+                                        if found.is_some() && captures.is_none() {
+                                            captures = found;
+                                            capture_subject = Some(candidate.to_vec());
+                                        }
+                                        captures.is_some()
+                                    } else {
+                                        regex.is_match(candidate)?
+                                    }
+                                }
                             };
                             any |= matched;
                         }
                     }
                 }
-                match operator {
-                    MethodOperator::Regex { negated, .. } => {
+                if matches!(operator, MethodOperator::Regex { .. }) {
+                    if let MethodOperator::Regex { negated, .. } = operator {
                         crate::operators::negate(any, *negated)
+                    } else {
+                        any
                     }
-                    _ => crate::operators::negate(any, *negated),
+                } else {
+                    crate::operators::negate(any, *negated)
                 }
             }
             RuleCondition::TxValue {
@@ -88,9 +106,8 @@ pub(super) fn request_headers(
             } => {
                 let value = state.get_bytes(name)?;
                 let rhs = state.expand_bytes(parameter.as_bytes())?;
-                match value {
-                    // An absent target cannot satisfy a negated operator.
-                    None => false,
+                let (present, matched) = match value {
+                    None => (false, false),
                     Some(value) => {
                         let matched = match operator {
                             MethodOperator::String(op) => op.evaluate(value, &rhs),
@@ -102,10 +119,30 @@ pub(super) fn request_headers(
                             MethodOperator::ValidateUtf8Encoding => {
                                 crate::validation::invalid_utf8_encoding(value)
                             }
-                            MethodOperator::Regex { regex, .. } => regex.is_match(value)?,
+                            MethodOperator::Regex {
+                                regex,
+                                negated: op_negated,
+                            } => {
+                                if !op_negated {
+                                    captures = regex.captures(value)?;
+                                    if captures.is_some() {
+                                        capture_subject = Some(value.to_vec());
+                                    }
+                                    captures.is_some()
+                                } else {
+                                    crate::operators::negate(regex.is_match(value)?, *op_negated)
+                                }
+                            }
                         };
-                        crate::operators::negate(matched, *negated)
+                        (true, matched)
                     }
+                };
+                if !present {
+                    false
+                } else if matches!(operator, MethodOperator::Regex { .. }) {
+                    matched
+                } else {
+                    crate::operators::negate(matched, *negated)
                 }
             }
             RuleCondition::TxRegex {
@@ -117,7 +154,10 @@ pub(super) fn request_headers(
                 let rhs = state.expand_bytes(parameter.as_bytes())?;
                 let mut matched = false;
                 for (name, value) in state.entries() {
-                    if regex.is_match(name.as_bytes())? {
+                    let selector = regex
+                        .as_ref()
+                        .map_err(|pattern| TransactionError::InvalidTxSelector(pattern.clone()))?;
+                    if selector.is_match(name.as_bytes())? {
                         let current = match operator {
                             MethodOperator::String(op) => op.evaluate(value, &rhs),
                             MethodOperator::Numeric(op) => op.evaluate(value, &rhs),
@@ -246,6 +286,20 @@ pub(super) fn request_headers(
                         }
                     } else {
                         state.apply_setvar_bytes(expression)?;
+                    }
+                }
+                RuleAction::Capture => {
+                    if let Some(captures) = &captures {
+                        for (index, range) in captures.iter().enumerate() {
+                            if let (Some(range), Some(subject)) =
+                                (range, capture_subject.as_deref())
+                            {
+                                state.set_bytes(
+                                    &index.to_string(),
+                                    subject[range.clone()].to_vec(),
+                                )?;
+                            }
+                        }
                     }
                 }
                 RuleAction::InitIp { key } => *ip_collection_key = Some(key.clone()),
