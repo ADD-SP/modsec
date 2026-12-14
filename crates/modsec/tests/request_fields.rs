@@ -48,3 +48,29 @@ fn request_is_send() {
     fn assert_send<T: Send>() {}
     assert_send::<Request<'static>>();
 }
+
+#[test]
+fn uri_splits_only_at_first_question_mark_and_preserves_bytes() {
+    let uri = b"/p?x=1?y=%ff";
+    let request = Request::new("GET").with_uri(uri);
+    assert_eq!(request.uri_path(), Some(&b"/p"[..]));
+    assert_eq!(request.uri_query(), Some(&b"x=1?y=%ff"[..]));
+    assert_eq!(request.uri(), Some(uri.as_slice()));
+}
+
+#[test]
+fn empty_uri_and_non_utf8_argument_values_are_borrowed() {
+    let uri: &[u8] = b"";
+    let args = [Argument {
+        name: b"k",
+        value: &[0xff, 0x00],
+    }];
+    let request = Request::new("GET").with_uri(uri).with_arguments(&args);
+    assert_eq!(request.uri_path(), Some(&b""[..]));
+    assert_eq!(request.uri_query(), None);
+    assert_eq!(request.arguments()[0].value, &[0xff, 0]);
+    assert_eq!(
+        request.arguments()[0].value.as_ptr(),
+        args[0].value.as_ptr()
+    );
+}
