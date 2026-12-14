@@ -171,6 +171,24 @@ fn condition_matches(
 ) -> Result<bool, TransactionError> {
     Ok(match condition {
         RuleCondition::Always => true,
+        RuleCondition::All(conditions) => {
+            let mut matched = true;
+            for condition in conditions {
+                if !condition_matches(
+                    condition,
+                    request,
+                    state,
+                    ip_collection_key,
+                    collections,
+                    captures,
+                    capture_subject,
+                )? {
+                    matched = false;
+                    break;
+                }
+            }
+            matched
+        }
         RuleCondition::Marker { .. } => false,
         RuleCondition::RequestVariables {
             selectors,

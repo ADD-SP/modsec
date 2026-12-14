@@ -167,6 +167,8 @@ pub enum RuleEngineMode {
 #[derive(Debug, Clone)]
 enum RuleCondition {
     Always,
+    /// Every member of an explicit chain must match before its actions run.
+    All(Vec<RuleCondition>),
     /// Apply an operator to every value resolved from request selectors.
     RequestVariables {
         selectors: Vec<String>,

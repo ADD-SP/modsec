@@ -406,12 +406,6 @@ pub(super) fn compile(
                     }
                 }
                 let continuation = rules.last().is_some_and(|previous| previous.chain);
-                if continuation && (deny || pass) {
-                    return Err(LoadError::new(
-                        line,
-                        "chain continuation cannot define a disruptive action",
-                    ));
-                }
                 let id = match id {
                     Some(id) => id,
                     None if continuation => 0,
@@ -604,24 +598,40 @@ pub(super) fn compile(
                 if let Some(marker) = skip_after {
                     compiled_actions.push(RuleAction::SkipAfter { marker });
                 }
-                rules.push(Rule {
-                    condition,
-                    actions: if inherited.is_none() && compiled_actions.is_empty() && pass {
-                        vec![RuleAction::Pass, RuleAction::Deny { status }]
-                    } else {
-                        compiled_actions
-                    },
-                    chain,
-                    id,
-                    phase,
-                    log: inherited.as_ref().map_or(log, |d| d.log),
-                    message,
-                    logdata,
-                    tags,
-                    version,
-                    severity,
-                    audit_logging,
-                });
+                let actions = if inherited.is_none() && compiled_actions.is_empty() && pass {
+                    vec![RuleAction::Pass, RuleAction::Deny { status }]
+                } else {
+                    compiled_actions
+                };
+                if continuation {
+                    let starter = rules
+                        .last_mut()
+                        .ok_or_else(|| LoadError::new(line, "missing chain starter"))?;
+                    match &mut starter.condition {
+                        RuleCondition::All(conditions) => conditions.push(condition),
+                        _ => {
+                            let first = starter.condition.clone();
+                            starter.condition = RuleCondition::All(vec![first, condition]);
+                        }
+                    }
+                    starter.actions.extend(actions);
+                    starter.chain = chain;
+                } else {
+                    rules.push(Rule {
+                        condition,
+                        actions,
+                        chain,
+                        id,
+                        phase,
+                        log: inherited.as_ref().map_or(log, |d| d.log),
+                        message,
+                        logdata,
+                        tags,
+                        version,
+                        severity,
+                        audit_logging,
+                    });
+                }
             }
         }
     }
