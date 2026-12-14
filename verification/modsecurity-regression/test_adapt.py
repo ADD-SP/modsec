@@ -28,6 +28,20 @@ class ExtractTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "no upstream expected"):
                 extract(path)
 
+    def test_retains_complete_upstream_case_metadata(self):
+        fixture = [{
+            "rules": ["SecRuleEngine On"], "request": {"method": "GET"},
+            "expected": {"http_code": 200}, "enabled": True,
+            "version_min": "3.0.0", "version_max": "3.1.0",
+            "url": "https://example.invalid/case", "github_issue": 123,
+            "resource": "fixture.dat",
+        }]
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "sample.json"
+            path.write_text(json.dumps(fixture), encoding="utf-8")
+            record = extract(path)[0]
+        self.assertEqual(record["metadata"], fixture[0])
+
 
 if __name__ == "__main__":
     unittest.main()

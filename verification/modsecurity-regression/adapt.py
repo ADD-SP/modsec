@@ -30,6 +30,9 @@ def extract(path: Path) -> list[dict[str, Any]]:
             "source_sha256": hashlib.sha256(raw).hexdigest(),
             "input": {key: fixture.get(key) for key in ("rules", "client", "server", "request", "response")},
             "expected": fixture["expected"],
+            # Retain every upstream field (including execution controls and
+            # optional metadata) without interpreting or filtering it.
+            "metadata": fixture,
             # Actual results are populated only by a future public-API runner.
             "actual": {"status": "not_run"},
             "assertion": "not_run",
