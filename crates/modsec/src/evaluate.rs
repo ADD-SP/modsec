@@ -94,9 +94,11 @@ pub(super) fn request_headers(
                 let mut any = false;
                 let mut has_candidate = false;
                 for selector in selectors {
-                    if let Some(values) =
-                        crate::RequestVariables::resolve(request, selector.as_bytes())
-                    {
+                    if let Some(values) = crate::RequestVariables::resolve_with_processor(
+                        request,
+                        selector.as_bytes(),
+                        request_body_processor,
+                    ) {
                         for value in values {
                             has_candidate = true;
                             let transformed =

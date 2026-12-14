@@ -726,6 +726,7 @@ pub(super) fn compile(
                         let supported = matches!(
                             family.as_str(),
                             "REQUEST_METHOD"
+                                | "REQBODY_PROCESSOR"
                                 | "RESPONSE_STATUS"
                                 | "RESPONSE_BODY"
                                 | "RESPONSE_HEADERS"

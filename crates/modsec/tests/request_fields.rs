@@ -85,6 +85,7 @@ fn phase_one_ctl_selects_urlencoded_processor_for_later_phase_two_only() {
         .load(concat!(
             "SecRuleEngine On\n",
             "SecRule REQUEST_METHOD \"@streq POST\" \"id:7101,phase:1,pass,ctl:requestBodyProcessor=URLENCODED\"\n",
+            "SecRule REQBODY_PROCESSOR \"@streq URLENCODED\" \"id:7103,phase:2,deny,status:418\"\n",
         ))
         .unwrap();
     let body = b"key=value";
@@ -92,7 +93,13 @@ fn phase_one_ctl_selects_urlencoded_processor_for_later_phase_two_only() {
     assert_eq!(first.request_body_processor(), "");
     first.process_request_headers().unwrap();
     assert_eq!(first.request_body_processor(), "URLENCODED");
-    first.process_request_body().unwrap();
+    assert_eq!(
+        first.process_request_body().unwrap(),
+        modsec::Outcome::Deny {
+            status: 418,
+            rule_id: 7103
+        }
+    );
     assert_eq!(
         first.request_body_arguments().unwrap()[0].value.as_bytes(),
         b"value"
