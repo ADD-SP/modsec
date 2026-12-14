@@ -614,6 +614,7 @@ pub(super) fn compile(
                         ) && !matches!(
                             operator,
                             MethodOperator::String(StringOperator::Streq)
+                                | MethodOperator::Regex { .. }
                                 | MethodOperator::UnconditionalMatch
                                 | MethodOperator::Phrase(_)
                         ) {
