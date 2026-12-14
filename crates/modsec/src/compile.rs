@@ -580,7 +580,9 @@ pub(super) fn compile(
                                 | "ARGS_POST"
                         ) && !matches!(
                             operator,
-MethodOperator::String(_) | MethodOperator::Phrase(_) | MethodOperator::Regex { .. }
+                            MethodOperator::String(_)
+                                | MethodOperator::Phrase(_)
+                                | MethodOperator::Regex { .. }
                         ) {
                             return Err(LoadError::new(
                                 line,
