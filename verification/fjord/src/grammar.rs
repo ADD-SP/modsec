@@ -138,7 +138,11 @@ pub fn classify_alternative(ordinal: usize) -> Option<AlternativeClass> {
         "op" | "op_before_init" => operator_witness(rhs).is_some(),
         "act" => action_witness(rhs).is_some(),
         "audit_log" => rhs.split_whitespace().any(|t| t.starts_with("AUDIT_")),
-        "run_time_string" => false,
+        // Runtime strings are executable grammar terminals when embedded in
+        // an action argument. Render both the text-only and recursively
+        // appended-variable shapes as a log message; this exercises the
+        // parser's macro scanner without invoking an external side effect.
+        "run_time_string" => rhs.contains("FREE_TEXT_QUOTE_MACRO_EXPANSION") || rhs.contains("var"),
         // These grammar productions have no standalone source-directed
         // renderer yet. They remain in inventory coverage, not reachability.
         "input"
@@ -319,6 +323,19 @@ pub fn derive_alternative(ordinal: usize, id: u64) -> Option<String> {
             if let Some(actions) = action_witness(source) {
                 return Some(format!("SecAction \"id:{id},phase:1,{actions}\""));
             }
+        }
+        "run_time_string" => {
+            let rhs = source.split('{').next().unwrap_or(source);
+            let message = if rhs.starts_with("run_time_string") {
+                "fjord-%{REQUEST_METHOD}"
+            } else if rhs.contains("var") {
+                "%{REQUEST_URI}"
+            } else {
+                "fjord-runtime"
+            };
+            return Some(format!(
+                "SecAction \"id:{id},phase:1,pass,log,msg:'{message}'\""
+            ));
         }
         _ => {}
     }
@@ -829,6 +846,28 @@ mod tests {
             Some(AlternativeClass::NeedsResource)
         );
         assert!(derive_source_alternative(ordinal, 7).is_none());
+    }
+
+    #[test]
+    fn runtime_string_alternatives_render_macro_and_recursive_shapes() {
+        let ordinals: Vec<_> = (0..official::SOURCE_ALTERNATIVES.len())
+            .filter(|&ordinal| {
+                source_alternative(ordinal).is_some_and(|(name, _)| name == "run_time_string")
+            })
+            .collect();
+        assert_eq!(ordinals.len(), 4);
+        let rendered: Vec<_> = ordinals
+            .iter()
+            .map(|&ordinal| derive_source_alternative(ordinal, 812_345).expect("runtime witness"))
+            .collect();
+        assert!(rendered.iter().all(|rule| rule.contains("msg:")));
+        assert!(
+            rendered
+                .iter()
+                .any(|rule| rule.contains("%{REQUEST_METHOD}"))
+        );
+        assert!(rendered.iter().any(|rule| rule.contains("%{REQUEST_URI}")));
+        assert!(rendered.iter().all(|rule| rule.starts_with("SecAction ")));
     }
 
     #[test]
