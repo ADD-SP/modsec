@@ -97,12 +97,6 @@ pub(super) fn compile(
                         "only phase-1 defaults without transformations are supported",
                     ));
                 }
-                if default.audit_log_explicit {
-                    return Err(LoadError::new(
-                        line,
-                        "auditlog/noauditlog defaults are not executable by this engine",
-                    ));
-                }
                 phase1_default = Some(default);
             }
             Statement::Marker { name, line } => {
@@ -317,6 +311,10 @@ pub(super) fn compile(
                     ),
                     "@validateUrlEncoding" => MethodOperator::ValidateUrlEncoding,
                     "@validateUtf8Encoding" => MethodOperator::ValidateUtf8Encoding,
+                    "@ipMatch" => MethodOperator::IpMatch(
+                        crate::operators::IpMatch::parse(parameter)
+                            .map_err(|e| LoadError::new(line, e.to_string()))?,
+                    ),
                     "@contains" => MethodOperator::String(StringOperator::Contains),
                     "@beginsWith" => MethodOperator::String(StringOperator::BeginsWith),
                     "@endsWith" => MethodOperator::String(StringOperator::EndsWith),
@@ -330,8 +328,16 @@ pub(super) fn compile(
                 };
                 let parsed = crate::action_list::parse(&actions)
                     .map_err(|_| LoadError::new(line, "invalid action list"))?;
-                let (mut id, mut status, mut phase, mut deny, mut pass, mut skip, mut skip_after) =
-                    (None, None, None, false, false, None, None);
+                let (
+                    mut id,
+                    mut status,
+                    mut phase,
+                    mut deny,
+                    mut pass,
+                    mut block,
+                    mut skip,
+                    mut skip_after,
+                ) = (None, None, None, false, false, false, None, None);
                 let (mut log, mut message, mut logdata) = (true, None, None);
                 let mut explicit_log = false;
                 let mut audit_logging = None;
@@ -361,6 +367,8 @@ pub(super) fn compile(
                         );
                     } else if action == "deny" {
                         deny = true;
+                    } else if action == "block" {
+                        block = true;
                     } else if action == "pass" {
                         pass = true;
                     } else if action == "skip" {
@@ -469,16 +477,26 @@ pub(super) fn compile(
                 let phase = phase
                     .or_else(|| phase1_default.as_ref().map(|d| d.phase as u8))
                     .ok_or_else(|| LoadError::new(line, "missing phase"))?;
-                let effective_deny = inherited.as_ref().map_or(deny, |d| {
-                    d.disruptive == crate::defaults::DisruptiveAction::Deny
-                });
-                let effective_pass = inherited.as_ref().map_or(pass, |d| {
-                    d.disruptive == crate::defaults::DisruptiveAction::Pass
-                });
+                // SecDefaultAction's disruptive action is consumed by an
+                // explicit rule-level block; it is not an implicit action
+                // for every matching rule. Native v3.0.17 reports a match
+                // without intervention when the rule has no disruptive
+                // action, even when the default is deny.
+                let effective_deny = deny
+                    || (block
+                        && inherited.as_ref().is_some_and(|d| {
+                            d.disruptive == crate::defaults::DisruptiveAction::Deny
+                        }));
+                let effective_pass = pass
+                    || (block
+                        && inherited.as_ref().is_some_and(|d| {
+                            d.disruptive == crate::defaults::DisruptiveAction::Pass
+                        }));
                 if phase != 1
                     || (!effective_deny
                         && !effective_pass
                         && compiled_actions.is_empty()
+                        && inherited.is_none()
                         && skip.is_none()
                         && skip_after.is_none())
                 {
@@ -493,9 +511,9 @@ pub(super) fn compile(
                 if !ids.insert(id) {
                     return Err(LoadError::new(line, "duplicate rule id"));
                 }
-                let status = inherited
-                    .as_ref()
-                    .map_or(status.unwrap_or(403), |d| d.status);
+                let status = status
+                    .or_else(|| inherited.as_ref().map(|d| d.status))
+                    .unwrap_or(403);
                 if let Some(default) = inherited.as_ref()
                     && !explicit_log
                 {
@@ -669,7 +687,12 @@ pub(super) fn compile(
                     tags,
                     version,
                     severity,
-                    audit_logging,
+                    audit_logging: audit_logging.or_else(|| {
+                        inherited
+                            .as_ref()
+                            .filter(|d| d.audit_log_explicit)
+                            .map(|d| d.audit_log)
+                    }),
                 });
             }
         }
