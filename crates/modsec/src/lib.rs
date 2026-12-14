@@ -339,6 +339,7 @@ pub struct RuleSet {
     response_body_mime_types: Vec<String>,
     response_body_mime_filter_enabled: bool,
     request_body_policy: request_body::BodyPolicy,
+    request_body_json_depth_limit: usize,
     response_body_mime_types_cleared: bool,
 }
 impl RuleSet {
@@ -387,6 +388,21 @@ impl RuleSet {
                 })
                 .filter(|v| v.eq_ignore_ascii_case(b"application/x-www-form-urlencoded"))
                 .map(|_| "URLENCODED".to_owned())
+                .or_else(|| {
+                    request
+                        .headers()
+                        .iter()
+                        .find(|h| h.name.eq_ignore_ascii_case(b"Content-Type"))
+                        .map(|h| {
+                            h.value
+                                .split(|b| *b == b';')
+                                .next()
+                                .unwrap_or_default()
+                                .trim_ascii()
+                        })
+                        .filter(|v| v.eq_ignore_ascii_case(b"application/json"))
+                        .map(|_| "JSON".to_owned())
+                })
                 .unwrap_or_default(),
             request_body_supports_no_files_limit: request
                 .headers()
@@ -451,6 +467,7 @@ impl Engine {
         let mut request_body_limit = 13_107_200usize;
         let mut request_body_no_files_limit = 131_072usize;
         let mut request_body_action = request_body::BodyLimitAction::Reject;
+        let mut request_body_json_depth_limit = 512usize;
         let mut response_body_mime_types_cleared = false;
         let mut audit_engine = AuditEngineMode::Off;
         for logical in source_map.logical_lines() {
@@ -531,6 +548,13 @@ impl Engine {
                                 ));
                             }
                         };
+                        continue;
+                    }
+                    "SecRequestBodyJsonDepthLimit" => {
+                        request_body_json_depth_limit =
+                            directive.body.trim().parse().map_err(|_| {
+                                LoadError::new(line, "invalid SecRequestBodyJsonDepthLimit value")
+                            })?;
                         continue;
                     }
                     "SecResponseBodyAccess" => {
@@ -692,6 +716,7 @@ impl Engine {
                 action: request_body_action,
                 engine: body_mode,
             },
+            request_body_json_depth_limit,
             response_body_mime_types_cleared,
         })
     }
@@ -969,10 +994,40 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 .map_err(|_| TransactionError::State(state::StateError::PreviousExecutionFailed))?,
             );
         }
+        if !self.body_processed
+            && self.request_body_processor == "JSON"
+            && self.request.request_body().is_some()
+        {
+            self.request_body_arguments = Some(
+                request_body::parse_json_arguments(
+                    decision.inspected_body(),
+                    self.ruleset.request_body_json_depth_limit,
+                )
+                .map_err(|_| TransactionError::State(state::StateError::PreviousExecutionFailed))?,
+            );
+        }
         let request = if self.request.request_body().is_some() {
             self.request.with_request_body(decision.inspected_body())
         } else {
             self.request
+        };
+        let owned_json_arguments = self
+            .request_body_arguments
+            .as_deref()
+            .filter(|_| self.request_body_processor == "JSON")
+            .map(<[_]>::to_vec);
+        let json_arguments = owned_json_arguments.as_deref().map(|args| {
+            args.iter()
+                .map(|arg| Argument {
+                    name: arg.name.as_bytes(),
+                    value: arg.value.as_bytes(),
+                })
+                .collect::<Vec<_>>()
+        });
+        let request = if let Some(arguments) = json_arguments.as_deref() {
+            request.with_argument_sources(self.request.query_arguments(), Some(arguments))
+        } else {
+            request
         };
         self.process_phase_once_with_request(2, request)
     }
@@ -1064,7 +1119,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
     fn process_phase_once_with_request(
         &mut self,
         phase: u8,
-        request: Request<'r>,
+        request: Request<'_>,
     ) -> Result<Outcome, TransactionError> {
         if self.processing_failed {
             return Err(TransactionError::State(
