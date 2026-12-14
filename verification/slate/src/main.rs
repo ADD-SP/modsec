@@ -2048,4 +2048,24 @@ mod tests {
         assert!(adapter.child.try_wait().unwrap().is_some());
         assert!(adapter.run(&case).is_err());
     }
+
+    #[test]
+    fn stale_dispatch_rejection_with_valid_cardinality_fails_closed() {
+        let script = r#"import json,sys
+cached=None
+for line in sys.stdin:
+ e=json.loads(line); case=e['case']
+ if cached is None: cached=e['dispatch_id']
+ # Both responses are valid rejection observations with identical cardinality.
+ out={'dispatch_id':cached,'load':'reject','reason':'synthetic rejection','transactions':[]}
+ print(json.dumps(out),flush=True)
+"#;
+        let mut adapter = Adapter::start(&["python3".into(), "-c".into(), script.into()]).unwrap();
+        let accepted = decode_case(r#"{"v":1,"id":"dispatch-a","rules":"bad","transactions":[]}"#).unwrap();
+        let rejected = decode_case(r#"{"v":1,"id":"dispatch-b","rules":"bad","transactions":[]}"#).unwrap();
+        assert!(adapter.run(&accepted).is_ok());
+        let error = adapter.run(&rejected).unwrap_err().to_string();
+        assert!(error.contains("stale or mismatched dispatch response"), "{error}");
+        assert!(adapter.child.try_wait().unwrap().is_some());
+    }
 }
