@@ -2,6 +2,8 @@
 #include <modsecurity/rules_set.h>
 #include <modsecurity/transaction.h>
 #include <modsecurity/intervention.h>
+#include <modsecurity/rule_message.h>
+#include <modsecurity/rule_with_actions.h>
 #include <yajl/yajl_tree.h>
 #include <cstdio>
 #include <cstdlib>
@@ -181,7 +183,17 @@ static std::string run(yajl_val root) {
         out<<"{\"index\":"<<i<<",\"returns\":["; for(size_t p=0;p<returns.size();p++){if(p)out<<',';out<<returns[p];} out<<"],\"phase_ids\":["; for(size_t p=0;p<phase_ids.size();p++){if(p)out<<',';out<<phase_ids[p];} out<<"],\"intervention\":";
         if(has_intervention) out<<"{\"status\":"<<it.status<<",\"disruptive\":"<<(it.disruptive?"true":"false")<<",\"url\":"<<quote(it.url?it.url:"")<<",\"log\":"<<quote(it.log?it.log:"")<<"}";
         else out<<"null";
-        out<<",\"logs\":["; for(size_t j=0;j<obs.logs.size();j++){if(j)out<<',';out<<quote(obs.logs[j]);} out<<"],\"audit_raw\":"<<quote(t.toJSON(-1))<<",\"probe_phase_ids\":["; for(size_t j=0;j<probe_phase_ids.size();j++){if(j)out<<',';out<<probe_phase_ids[j];} out<<"],\"probes\":["; for(size_t j=0;j<observations.size();j++){if(j)out<<',';out<<observations[j];} out<<"]}";
+        out<<",\"logs\":["; for(size_t j=0;j<obs.logs.size();j++){if(j)out<<',';out<<quote(obs.logs[j]);} out<<"],\"audit_logs\":[";
+        bool first_audit=true;
+        for (const auto &message : t.m_rulesMessages) {
+            if (!first_audit) out << ',';
+            first_audit=false;
+            const auto &rule=static_cast<const modsecurity::RuleWithActions&>(message.m_rule);
+            out << "{\"rule_id\":" << rule.m_ruleId << ",\"log_message\":" << quote(message.log())
+                << ",\"phase\":" << message.getPhase() << ",\"severity\":" << message.m_severity
+                << ",\"disruptive\":" << (message.m_isDisruptive?"true":"false") << '}';
+        }
+        out<<"],\"audit_raw\":"<<quote(t.toJSON(-1))<<",\"probe_phase_ids\":["; for(size_t j=0;j<probe_phase_ids.size();j++){if(j)out<<',';out<<probe_phase_ids[j];} out<<"],\"probes\":["; for(size_t j=0;j<observations.size();j++){if(j)out<<',';out<<observations[j];} out<<"]}";
         modsecurity::intervention::free(&it);
     }
     out<<"]}"; delete rs; delete ms; return out.str();

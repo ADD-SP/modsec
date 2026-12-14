@@ -48,3 +48,5 @@ Opal 是隔离的验证工作区；生产 crate 不得依赖它。Rust 程序提
 
 验证器将 `serde_json` 固定为 `=1.0.28`。RustSec 公告 RUSTSEC-2026-0650、-0649 和 -0659 分别将 `<1.0.29`、`<1.0.131` 和 `<1.0.105` 列为不受影响版本范围。该精确版本于 2018-09-19 05:03:12 UTC 在 crates.io 发布，因此满足 14 天等待要求，无需豁免。修复版 1.0.157 于 2026-12-07 03:08:15 UTC 发布；应在 2026-12-21 03:08:15 UTC 后重新评估升级。`cargo audit` 仍须检查所有公告，不得忽略任何公告。使用 `cargo deny check` 检查许可证和来源策略。锁文件固定此依赖图。
 v1 可执行输入采用封闭 schema：`v` 必须为整数 `1`，且必须提供 `rules` 和 `transactions`；仅允许 `id` 作为惰性元数据（若提供则必须是字符串）。未知顶层键或事务键、显式 null 和错误字段形状均为无效输入；省略的事务字段使用适配器协议规定的默认值。规则编译前即完成校验，避免把格式错误的用例误报为规则加载拒绝。两个适配器遵循相同策略。
+
+参考端 `audit_logs` 直接取自真实的 `Transaction::m_rulesMessages`，与原始 `audit_raw` 及服务器回调 `logs` 分开保留。每项将 `RuleWithActions::m_ruleId` 映射为 `rule_id`，`RuleMessage::log()` 映射为 `log_message`，`getPhase()` 映射为从零开始的 `phase`，`m_severity` 映射为数值 `severity`，`m_isDisruptive` 映射为 `disruptive`。规则消息列表是引擎实际记录的消息；它不表示审计引擎配置状态，也不证明序列化审计记录已持久化。烟测：按上文构建参考端源码，然后在本目录运行 `python3 tests/reference-audit-smoke.py /tmp/opal-reference`。
