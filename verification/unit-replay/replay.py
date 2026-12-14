@@ -30,6 +30,14 @@ def rows():
         yield item, case
 
 
+def decode_expectation(raw):
+    # The upstream fixtures encode booleans as JSON integers 0/1. Reject
+    # Python's bool-as-int subclassing and all other JSON values explicitly.
+    if type(raw) is int and raw in (0, 1):
+        return bool(raw), None
+    return None, "invalid_data_expectation"
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--output", required=True, type=Path)
@@ -76,10 +84,14 @@ def main():
         for index, (meta, case) in enumerate(entries):
             result = results.get(index, {"observation": None, "adapter_error": "missing_adapter_result"})
             observation = result["observation"]
-            expected_raw = case.get("ret")
-            expected = bool(expected_raw) if isinstance(expected_raw, (bool, int)) else None
-            verdict = ("pass" if observation == expected else "fail") if observation is not None and expected is not None else "not_asserted"
             error = result["adapter_error"]
+            expected_raw = case.get("ret")
+            expected, expectation_error = decode_expectation(expected_raw)
+            if expectation_error:
+                error = expectation_error if error is None else f"{error};{expectation_error}"
+                verdict = "invalid_expectation"
+            else:
+                verdict = ("pass" if observation == expected else "fail") if observation is not None else "not_asserted"
             counts["supported" if case.get("name") in SUPPORTED else "unsupported"] += 1
             if error and error.startswith("invalid_data"): counts["invalid_data"] += 1
             counts["observed"] += observation is not None
@@ -88,7 +100,7 @@ def main():
             counts["assertion_fail"] += verdict == "fail"
             out.write(json.dumps({"id": f"{meta['category']}:{meta['source']}#{meta['ordinal']}",
                 "category": meta["category"], "source": meta["source"], "ordinal": meta["ordinal"],
-                "input": case.get("input"), "param": case.get("param"), "expected_raw": expected_raw,
+                "case": case, "input": case.get("input"), "param": case.get("param"), "expected_raw": expected_raw,
                 "expected": expected, "observation": observation, "assertion": verdict,
                 "adapter_error": error}, ensure_ascii=True) + "\n")
     print(json.dumps({"mode": args.mode, **counts, "artifact": str(args.output)}, sort_keys=True))
