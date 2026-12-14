@@ -81,7 +81,7 @@ impl VariableRegistry {
     }
     /// Retrieve a provider by its registered name.
     pub fn get(&self, name: &str) -> Option<Arc<dyn Variable>> {
-        self.variables.get(name).cloned()
+        self.variables.get(&name.to_ascii_uppercase()).cloned()
     }
 }
 
@@ -120,7 +120,7 @@ mod variable_registration_tests {
             Some(vec![b"pear".to_vec()])
         );
         assert!(matches!(
-            registry.register("fruit", Fruit),
+            registry.register("FRUIT", Fruit),
             Err(VariableRegistrationError::Duplicate(_))
         ));
         assert!(matches!(
