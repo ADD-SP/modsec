@@ -8,8 +8,9 @@ use std::{error::Error, fmt, net::IpAddr, str::FromStr};
 
 /// A compiled literal IPv4/IPv6 address and CIDR list for `@ipMatch`.
 ///
-/// Entries are separated by commas; ASCII whitespace around entries is
-/// ignored, and `#` starts a comment to end of line. Compile failures are
+/// Entries are separated by commas; comma tokenization skips empty entries,
+/// while whitespace within a nonempty entry is significant. `#` starts a
+/// comment to end of line. Compile failures are
 /// reported instead of silently dropping malformed entries. File-backed
 /// sources are deliberately not loaded here; callers can read their source
 /// using a host-controlled file API and pass the contents to [`IpMatch::parse`].
@@ -42,17 +43,18 @@ impl IpMatch {
         let mut networks = Vec::new();
         for line in list.lines() {
             let line = line.split('#').next().unwrap_or("");
-            for item in line.split(',').map(str::trim).filter(|s| !s.is_empty()) {
+            // v3.0.17 uses `strtok_r` on commas: adjacent/leading/trailing
+            // delimiters are skipped, but tokens are passed verbatim onward.
+            for item in line.split(',').filter(|s| !s.is_empty()) {
                 let (addr, prefix) = match item.split_once('/') {
                     Some((addr, prefix)) => {
-                        let address = IpAddr::from_str(addr.trim())
+                        let address = IpAddr::from_str(addr)
                             .map_err(|_| IpMatchError { entry: item.into() })?;
                         let bits = match address {
                             IpAddr::V4(_) => 32,
                             IpAddr::V6(_) => 128,
                         };
                         let prefix = prefix
-                            .trim()
                             .parse::<u8>()
                             .ok()
                             .filter(|p| *p <= bits)
@@ -74,9 +76,6 @@ impl IpMatch {
                     prefix,
                 });
             }
-        }
-        if networks.is_empty() {
-            return Err(IpMatchError { entry: list.into() });
         }
         Ok(Self { networks })
     }
