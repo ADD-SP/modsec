@@ -401,11 +401,13 @@ fn relevant_only_uses_logged_rule_events_or_relevant_status() {
 
     // A matching nolog rule, even with auditlog, emits no native rule-message
     // event and cannot make a non-relevant status eligible by itself.
-    let rules = Engine.load(concat!(
-        "SecRuleEngine On\nSecAuditEngine RelevantOnly\n",
-        "SecAuditLogRelevantStatus \"^418$\"\n",
-        "SecRule REQUEST_METHOD \"@streq GET\" \"id:446,phase:1,pass,nolog,auditlog\"\n",
-    )).unwrap();
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\nSecAuditEngine RelevantOnly\n",
+            "SecAuditLogRelevantStatus \"^418$\"\n",
+            "SecRule REQUEST_METHOD \"@streq GET\" \"id:446,phase:1,pass,nolog,auditlog\"\n",
+        ))
+        .unwrap();
     let mut tx = rules.transaction(Request::new("GET").with_response_status(200));
     tx.process_request_headers().unwrap();
     assert!(tx.messages().is_empty());

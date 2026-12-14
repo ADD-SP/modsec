@@ -1419,19 +1419,20 @@ impl<'s, 'r> Transaction<'s, 'r> {
                     // response status is selected or it has a rule message not
                     // suppressed by `noauditlog`. This is independent of a
                     // message's `audit_logging` policy annotation.
-                    let rule_event = self.messages.iter().any(|message| {
-                        message.audit_logging != Some(false)
-                    });
+                    let rule_event = self
+                        .messages
+                        .iter()
+                        .any(|message| message.audit_logging != Some(false));
                     if rule_event {
                         true
                     } else if let Some(status) = self.request.response_status() {
-                        let regex = self
-                            .ruleset
-                            .audit_relevant_status
-                            .as_ref()
-                            .map_err(|error| {
-                                TransactionError::InvalidAuditRelevantStatus(error.clone())
-                            })?;
+                        let regex =
+                            self.ruleset
+                                .audit_relevant_status
+                                .as_ref()
+                                .map_err(|error| {
+                                    TransactionError::InvalidAuditRelevantStatus(error.clone())
+                                })?;
                         regex
                             .is_match(status.to_string().as_bytes())
                             .map_err(|error| {

@@ -56,30 +56,43 @@ fn invalid_unsupported_and_missing_destination_are_explicit_and_isolated() {
 
 #[test]
 fn serial_dispatch_uses_native_policy_not_a_mandatory_rule_match() {
-    let on = Engine.load(concat!(
-        "SecRuleEngine On\nSecAuditEngine On\n",
-        "SecAuditLogType Serial\nSecAuditLog /synthetic/on\n",
-    )).unwrap();
+    let on = Engine
+        .load(concat!(
+            "SecRuleEngine On\nSecAuditEngine On\n",
+            "SecAuditLogType Serial\nSecAuditLog /synthetic/on\n",
+        ))
+        .unwrap();
     let mut tx = on.transaction(Request::new("GET"));
     tx.process_request_headers().unwrap();
     tx.process_logging().unwrap();
     let mut sink = MemorySink::default();
     assert_eq!(tx.audit_decision(), Some(true));
-    assert_eq!(tx.dispatch_audit_record(b"synthetic-empty-transaction", &mut sink), Some(Ok(())));
+    assert_eq!(
+        tx.dispatch_audit_record(b"synthetic-empty-transaction", &mut sink),
+        Some(Ok(()))
+    );
 
-    let relevant = Engine.load(concat!(
-        "SecRuleEngine On\nSecAuditEngine RelevantOnly\n",
-        "SecAuditLogRelevantStatus \"^418$\"\n",
-        "SecAuditLogType Serial\nSecAuditLog /synthetic/relevant\n",
-    )).unwrap();
+    let relevant = Engine
+        .load(concat!(
+            "SecRuleEngine On\nSecAuditEngine RelevantOnly\n",
+            "SecAuditLogRelevantStatus \"^418$\"\n",
+            "SecAuditLogType Serial\nSecAuditLog /synthetic/relevant\n",
+        ))
+        .unwrap();
     let mut unmatched = relevant.transaction(Request::new("GET").with_response_status(200));
     unmatched.process_request_headers().unwrap();
     unmatched.process_logging().unwrap();
     assert_eq!(unmatched.audit_decision(), Some(false));
-    assert_eq!(unmatched.dispatch_audit_record(b"not-eligible", &mut sink), None);
+    assert_eq!(
+        unmatched.dispatch_audit_record(b"not-eligible", &mut sink),
+        None
+    );
 
     let mut status_match = relevant.transaction(Request::new("GET").with_response_status(418));
     status_match.process_logging().unwrap();
-    assert_eq!(status_match.dispatch_audit_record(b"synthetic-status-record", &mut sink), Some(Ok(())));
+    assert_eq!(
+        status_match.dispatch_audit_record(b"synthetic-status-record", &mut sink),
+        Some(Ok(()))
+    );
     assert_eq!(sink.records.len(), 2);
 }
