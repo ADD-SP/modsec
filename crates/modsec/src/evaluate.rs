@@ -9,6 +9,7 @@ use crate::{
 
 /// Evaluate phase-one rules in source order; each matching rule runs until deny.
 pub(super) fn request_headers(
+    phase: u8,
     mode: RuleEngineMode,
     rules: &[Rule],
     request: &Request<'_>,
@@ -23,7 +24,7 @@ pub(super) fn request_headers(
     let mut messages = Vec::new();
     let mut skip_remaining = 0usize;
     let mut skip_to_marker: Option<&str> = None;
-    for rule in rules.iter().filter(|rule| rule.phase == 1) {
+    for rule in rules.iter().filter(|rule| rule.phase == phase) {
         if let RuleCondition::Marker { name } = &rule.condition {
             if skip_to_marker == Some(name.as_str()) {
                 skip_to_marker = None;
@@ -459,6 +460,7 @@ mod tests {
         ];
         assert_eq!(
             request_headers(
+                1,
                 RuleEngineMode::On,
                 &rules,
                 &Request::new("POST"),
@@ -476,6 +478,7 @@ mod tests {
         );
         assert_eq!(
             request_headers(
+                1,
                 RuleEngineMode::On,
                 &rules,
                 &Request::new("GET"),
@@ -490,6 +493,7 @@ mod tests {
         );
         assert_eq!(
             request_headers(
+                1,
                 RuleEngineMode::Off,
                 &rules,
                 &Request::new("POST"),
@@ -550,6 +554,7 @@ mod tests {
         let mut state = TransactionState::default();
         assert_eq!(
             request_headers(
+                1,
                 RuleEngineMode::On,
                 &rules,
                 &Request::new("POST"),
@@ -596,6 +601,7 @@ mod tests {
         )];
         assert!(matches!(
             request_headers(
+                1,
                 RuleEngineMode::On,
                 &bad,
                 &Request::new("POST"),

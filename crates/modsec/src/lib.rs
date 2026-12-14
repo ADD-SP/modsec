@@ -311,6 +311,10 @@ impl RuleSet {
             ruleset: self,
             request,
             processed: false,
+            body_processed: false,
+            response_headers_processed: false,
+            response_body_processed: false,
+            logging_processed: false,
             processing_failed: false,
             ip_collection_key: None,
             state: state::TransactionState::default(),
@@ -491,6 +495,10 @@ pub struct Transaction<'s, 'r> {
     ruleset: &'s RuleSet,
     request: Request<'r>,
     processed: bool,
+    body_processed: bool,
+    response_headers_processed: bool,
+    response_body_processed: bool,
+    logging_processed: bool,
     processing_failed: bool,
     ip_collection_key: Option<String>,
     /// Mutable TX variables owned by this transaction, never shared by rulesets.
@@ -636,6 +644,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             return Ok(Outcome::Continue);
         }
         let evaluated = evaluate::request_headers(
+            1,
             self.ruleset.mode,
             &self.ruleset.rules,
             &self.request,
@@ -653,6 +662,50 @@ impl<'s, 'r> Transaction<'s, 'r> {
         };
         self.messages.extend(messages);
         Ok(outcome)
+    }
+
+    /// Evaluate request-body phase rules once. Request data remains borrowed.
+    pub fn process_request_body(&mut self) -> Result<Outcome, TransactionError> {
+        self.process_phase_once(2)
+    }
+
+    /// Evaluate response-header phase rules once.
+    pub fn process_response_headers(&mut self) -> Result<Outcome, TransactionError> {
+        self.process_phase_once(3)
+    }
+
+    /// Evaluate response-body phase rules once.
+    pub fn process_response_body(&mut self) -> Result<Outcome, TransactionError> {
+        self.process_phase_once(4)
+    }
+
+    /// Evaluate logging phase rules once.
+    pub fn process_logging(&mut self) -> Result<Outcome, TransactionError> {
+        self.process_phase_once(5)
+    }
+
+    fn process_phase_once(&mut self, phase: u8) -> Result<Outcome, TransactionError> {
+        if self.processing_failed {
+            return Err(TransactionError::State(state::StateError::PreviousExecutionFailed));
+        }
+        let processed = match phase {
+            2 => &mut self.body_processed,
+            3 => &mut self.response_headers_processed,
+            4 => &mut self.response_body_processed,
+            _ => &mut self.logging_processed,
+        };
+        if *processed {
+            return Ok(Outcome::Continue);
+        }
+        *processed = true;
+        let evaluated = evaluate::request_headers(
+            phase, self.ruleset.mode, &self.ruleset.rules, &self.request, &mut self.state,
+            &mut self.removed_rule_tags, &mut self.ip_collection_key, &self.collections,
+        );
+        match evaluated {
+            Ok((outcome, messages)) => { self.messages.extend(messages); Ok(outcome) }
+            Err(error) => { self.processing_failed = true; Err(error) }
+        }
     }
 }
 
