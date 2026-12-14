@@ -784,3 +784,91 @@ fn configured_separator_changes_phase_one_argument_visibility() {
         }
     );
 }
+
+#[test]
+fn argument_policy_changes_phase_rule_visibility_at_boundaries() {
+    use modsec::{Engine, Outcome, Request};
+
+    let check = |config: &str, op: &str, uri: &[u8], args: Option<&[Argument<'_>]>| {
+        let rules = Engine
+            .load(&format!(
+                "SecRuleEngine On\n{config}SecRule ARGS_COUNT \"{op}\" \"id:209920,phase:1,deny,status:409\"\n"
+            ))
+            .unwrap();
+        let request = Request::with_uri(b"GET", uri);
+        let request = args.map_or(request, |args| request.with_arguments(args));
+        rules
+            .transaction(request)
+            .process_request_headers()
+            .unwrap()
+    };
+    let deny = Outcome::Deny {
+        status: 409,
+        rule_id: 209920,
+    };
+
+    // Count is a public phase-rule result: the cap retains one of two query
+    // fields, includes an exact-boundary field, and permits no fields at zero.
+    assert_eq!(
+        check(
+            "SecArgumentsLimit 1\n",
+            "@eq 1",
+            b"/?fruit=pear&color=red",
+            None
+        ),
+        deny
+    );
+    assert_eq!(
+        check(
+            "SecArgumentsLimit 1\n",
+            "@eq 2",
+            b"/?fruit=pear&color=red",
+            None
+        ),
+        Outcome::Continue
+    );
+    assert_eq!(
+        check("SecArgumentsLimit 1\n", "@eq 1", b"/?fruit=pear", None),
+        deny
+    );
+    assert_eq!(
+        check("SecArgumentsLimit 0\n", "@eq 0", b"/?fruit=pear", None),
+        deny
+    );
+    assert_eq!(
+        check(
+            "SecArgumentsLimit 2\n",
+            "@eq 2",
+            b"/?fruit=pear&fruit=plum",
+            None
+        ),
+        deny
+    );
+
+    // Default '&' remains effective without a directive; configured ':' changes
+    // the number of arguments observed in phase rules.
+    assert_eq!(
+        check("", "@eq 2", b"/?fruit=pear:color=red", None),
+        Outcome::Continue
+    );
+    assert_eq!(
+        check(
+            "SecArgumentSeparator :\n",
+            "@eq 2",
+            b"/?fruit=pear:color=red",
+            None
+        ),
+        deny
+    );
+
+    // Explicit host argument source takes precedence over auto-parsing the URI.
+    let host_args = [Argument {
+        name: b"fruit",
+        value: b"plum",
+    }];
+    assert_eq!(
+        check("", "@eq 2", b"/?fruit=pear", Some(&host_args)),
+        Outcome::Continue
+    );
+    assert_eq!(check("", "@eq 1", b"/?fruit=pear", Some(&host_args)), deny);
+}
