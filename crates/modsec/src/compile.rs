@@ -1227,6 +1227,12 @@ pub(super) fn compile(
                             |s| format!("{}:{s}", target.variable),
                         );
                         let family = target.variable.to_ascii_uppercase();
+                        if target.excluded && variables.get(&family).is_some() {
+                            return Err(LoadError::new(
+                                line,
+                                "custom variable exclusions are not supported",
+                            ));
+                        }
                         let supported = (family == "GLOBAL"
                             && target.selector.is_some_and(|name| !name.is_empty()))
                             || family.strip_prefix("GLOBAL.").is_some_and(|name| {
