@@ -80,6 +80,23 @@ fn ctl_remove_ids(control: &str) -> Option<crate::RuleIdRemoval> {
     }
 }
 
+fn ctl_remove_target_by_tag(control: &str) -> Option<(String, String)> {
+    let (name, value) = control.split_once('=')?;
+    if !name.eq_ignore_ascii_case("ruleRemoveTargetByTag") {
+        return None;
+    }
+    let (tag, target) = value.split_once(';')?;
+    let valid = |s: &str| {
+        !s.is_empty()
+            && s.bytes()
+                .all(|b| b.is_ascii_alphanumeric() || b"_-.*/:;$@=()[]'".contains(&b))
+    };
+    if !valid(tag) || !valid(target) || target.contains(';') || target.contains('|') {
+        return None;
+    }
+    Some((tag.to_owned(), target.to_owned()))
+}
+
 fn ctl_request_body_processor(control: &str) -> Option<RuleAction> {
     let (name, processor) = control.split_once('=')?;
     if !name.eq_ignore_ascii_case("requestBodyProcessor") {
@@ -446,6 +463,8 @@ pub(super) fn compile(
                         };
                         if let Some((ids, ranges)) = ctl_remove_ids(control) {
                             compiled.push(RuleAction::RemoveById { ids, ranges });
+                        } else if let Some((tag, target)) = ctl_remove_target_by_tag(control) {
+                            compiled.push(RuleAction::RemoveTargetByTag { tag, target });
                         } else if let Some(tag) = ctl_remove_tag(control) {
                             compiled.push(RuleAction::RemoveByTag {
                                 tag: tag.to_owned(),
@@ -825,6 +844,8 @@ pub(super) fn compile(
                         };
                         if let Some((ids, ranges)) = ctl_remove_ids(control) {
                             compiled_actions.push(RuleAction::RemoveById { ids, ranges });
+                        } else if let Some((tag, target)) = ctl_remove_target_by_tag(control) {
+                            compiled_actions.push(RuleAction::RemoveTargetByTag { tag, target });
                         } else if let Some(tag) = ctl_remove_tag(control) {
                             compiled_actions.push(RuleAction::RemoveByTag {
                                 tag: tag.to_owned(),
