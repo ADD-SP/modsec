@@ -6,6 +6,9 @@
 
 use std::{error::Error, fmt};
 
+/// Byte-oriented phrase matching and local pattern-file loading.
+pub mod phrase;
+
 /// Errors returned while loading the currently supported SecLang subset.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct LoadError {
