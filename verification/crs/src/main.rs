@@ -770,14 +770,6 @@ fn check(expected: &Value, observed: &Value) -> Value {
         if expected_error.is_some() && observed_error.is_none() {
             pending_fields.push("observation.error unavailable".to_owned());
         }
-        if retry_pending {
-            pending_fields.push(
-                "retry_once requires retry.transactions when the first attempt fails".to_owned(),
-            );
-        }
-        if expected_error.is_some() && observed_error.is_none() {
-            pending_fields.push("observation.error unavailable".to_owned());
-        }
         // Preserve a distinct outcome for every source assertion field. The
         // aggregate stage status above is convenient, but must not conceal
         // which observation was unavailable or which assertion failed.
