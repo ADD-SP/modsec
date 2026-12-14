@@ -495,7 +495,10 @@ fn phase_two_rules_can_match_the_inspected_plain_request_body() {
     let mut tx = rules.transaction(Request::new("POST").with_request_body(body));
     assert_eq!(
         tx.process_request_body().unwrap(),
-        Outcome::Deny { status: 418, rule_id: 9991 }
+        Outcome::Deny {
+            status: 418,
+            rule_id: 9991
+        }
     );
     let mut tx = rules.transaction(Request::new("POST").with_request_body(b"xxxxxxneedle"));
     assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
