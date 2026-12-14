@@ -10,12 +10,13 @@ fn decode_uri(uri: &[u8]) -> Vec<u8> {
     let mut decoded = Vec::with_capacity(uri.len());
     let mut i = 0;
     while i < uri.len() {
-        if uri[i] == b'%' && i + 2 < uri.len() {
-            if let (Some(high), Some(low)) = (hex(uri[i + 1]), hex(uri[i + 2])) {
-                decoded.push((high << 4) | low);
-                i += 3;
-                continue;
-            }
+        if uri[i] == b'%'
+            && i + 2 < uri.len()
+            && let (Some(high), Some(low)) = (hex(uri[i + 1]), hex(uri[i + 2]))
+        {
+            decoded.push((high << 4) | low);
+            i += 3;
+            continue;
         }
         decoded.push(uri[i]);
         i += 1;
