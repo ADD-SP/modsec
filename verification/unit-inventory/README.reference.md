@@ -23,9 +23,16 @@ and harness coverage, run `python3 verification/unit-inventory/extract.py`.
 The replay driver compares operator `ret` with the actual match boolean and
 transformation `output` with actual transformed bytes, as in upstream
 `test/unit/unit.cc`. Scope limit: direct calls currently pass a null transaction
-and do not create the official harness transaction/context. Transaction-dependent
-operators, captures and transaction-sensitive transformations are not faithfully
-replayed and must be classified unsupported before treating results as
-compatibility evidence. Run only with local
-synthetic inputs; it sends no network traffic. It is test-only and does not
-alter or instrument the reference installation.
+and do not create the official harness transaction/context. In upstream
+`test/unit/unit.cc`, each fixture creates
+`ModSecurityTestContext("ModSecurity-unit ...")` and a transaction. Operator
+fixtures build `RuleWithActions` and `RuleMessage`, evaluate with the
+transaction, and when `capture` is set read TX:0 from the transaction
+collection. Transformations likewise receive that transaction. This adapter
+currently does none of those steps: its two-argument operator call cannot
+observe captures, and null transaction-dependent lookups are not evidence of
+the upstream behavior. Such fixture results are **unsupported/inconclusive**,
+not semantic mismatches or passes. The original `make check` remains the
+official harness verdict; this adapter's comparison is only its own verdict.
+Run only with local synthetic inputs; it sends no network traffic. It is
+test-only and does not alter or instrument the reference installation.
