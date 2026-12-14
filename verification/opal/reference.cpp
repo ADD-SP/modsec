@@ -93,7 +93,7 @@ static std::string run(yajl_val root) {
         out<<"{\"index\":"<<i<<",\"returns\":["<<conn<<','<<uri<<','<<headers<<','<<rb<<','<<rh<<','<<rbb<<','<<log<<"],\"intervention\":";
         if(intervened) out<<"{\"status\":"<<it.status<<",\"disruptive\":"<<(it.disruptive?"true":"false")<<",\"url\":"<<quote(it.url?it.url:"")<<",\"log\":"<<quote(it.log?it.log:"")<<"}";
         else out<<"null";
-        out<<",\"logs\":["; for(size_t j=0;j<obs.logs.size();j++){if(j)out<<',';out<<quote(obs.logs[j]);} out<<"],\"probes\":["; for(size_t j=0;j<observations.size();j++){if(j)out<<',';out<<observations[j];} out<<"]}";
+        out<<",\"logs\":["; for(size_t j=0;j<obs.logs.size();j++){if(j)out<<',';out<<quote(obs.logs[j]);} out<<"],\"audit_raw\":"<<quote(t.toJSON(-1))<<",\"probes\":["; for(size_t j=0;j<observations.size();j++){if(j)out<<',';out<<observations[j];} out<<"]}";
         if(intervened) { std::free(it.url); std::free(it.log); }
     }
     out<<"]}"; delete rs; delete ms; return out.str();
