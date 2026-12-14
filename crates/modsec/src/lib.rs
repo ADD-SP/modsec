@@ -271,6 +271,8 @@ enum RuleAction {
     RemoveByTag {
         tag: String,
     },
+    /// Override the audit engine policy for this transaction.
+    SetAuditEngine(AuditEngineMode),
     /// Select the URL-encoded request body processor for later phases.
     RequestBodyProcessorUrlEncoded,
     /// Exclude later rules by identifier, inclusive ranges supported.
@@ -374,6 +376,7 @@ impl RuleSet {
             request_body_arguments: None,
             collections: self.collections.clone(),
             audit_decision: None,
+            audit_override: None,
         }
     }
 
@@ -678,6 +681,7 @@ pub struct Transaction<'s, 'r> {
     request_body_arguments: Option<Vec<OwnedArgument<'r>>>,
     collections: collections::CollectionStore,
     audit_decision: Option<bool>,
+    audit_override: Option<AuditEngineMode>,
 }
 /// A rule-associated message recorded by one transaction.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -853,6 +857,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             &mut self.removed_rule_ids,
             &mut self.ip_collection_key,
             &mut self.request_body_processor,
+            &mut self.audit_override,
             &self.collections,
         );
         let (outcome, messages) = match evaluated {
@@ -950,14 +955,16 @@ impl<'s, 'r> Transaction<'s, 'r> {
     /// Evaluate logging phase rules once.
     pub fn process_logging(&mut self) -> Result<Outcome, TransactionError> {
         let outcome = self.process_phase_once(5)?;
-        self.audit_decision = Some(match self.ruleset.audit_engine {
-            AuditEngineMode::Off => false,
-            AuditEngineMode::On => true,
-            AuditEngineMode::RelevantOnly => self
-                .messages
-                .iter()
-                .any(|message| message.audit_logging == Some(true)),
-        });
+        self.audit_decision = Some(
+            match self.audit_override.unwrap_or(self.ruleset.audit_engine) {
+                AuditEngineMode::Off => false,
+                AuditEngineMode::On => true,
+                AuditEngineMode::RelevantOnly => self
+                    .messages
+                    .iter()
+                    .any(|message| message.audit_logging == Some(true)),
+            },
+        );
         Ok(outcome)
     }
 
@@ -997,6 +1004,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             &mut self.removed_rule_ids,
             &mut self.ip_collection_key,
             &mut self.request_body_processor,
+            &mut self.audit_override,
             &self.collections,
         );
         match evaluated {
