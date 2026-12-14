@@ -50,7 +50,11 @@ fn run(v: &Value) -> Value {
         let probes: Vec<String> = v.get("probes").and_then(Value::as_array).into_iter().flatten().filter_map(Value::as_str).map(str::to_owned).collect();
         let mut samples=Vec::new();
         let mut phase_ids=Vec::new();
+        let mut interrupted=false;
         for (index,phase) in [Phase::Connection,Phase::Uri,Phase::RequestHeaders,Phase::RequestBody,Phase::ResponseHeaders,Phase::ResponseBody,Phase::Logging].into_iter().enumerate() {
+            // Logging is the host's final lifecycle callback even after a
+            // disruptive result; no other later phase is invoked.
+            if interrupted && phase != Phase::Logging { continue; }
             match t.process_phase(phase) { Ok(())=>returns.push(1), Err(e)=>{error=Some(e.to_string());returns.push(-1);break;} }
             phase_ids.push(index+1);
             if [0,1,2,3,4,5].contains(&index) {
@@ -65,7 +69,7 @@ fn run(v: &Value) -> Value {
             }
             // A connector observes the intervention after each phase and must not
             // invoke later phases once the host has been told to stop.
-            if t.intervention().is_some() { break; }
+            if t.intervention().is_some() && phase != Phase::Logging { interrupted=true; }
         }
         let state=t.state();
         let logs:Vec<_>=state.logs.iter().map(|l|json!({"rule":l.rule,"message":String::from_utf8_lossy(&l.message)})).collect();
