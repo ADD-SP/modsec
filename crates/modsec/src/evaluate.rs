@@ -84,6 +84,10 @@ pub(super) fn request_headers(
         let mut tx_regex_matches = Vec::new();
         let mut rule_matches = true;
         let mut matched: Option<(Vec<u8>, Vec<u8>)> = None;
+        // Unlike MATCHED_VAR, MATCHED_VARS observes one match from each
+        // successful chain member. This list is local to this top-level rule,
+        // so an independent rule cannot inherit prior match state.
+        let mut matched_values: Vec<(Vec<u8>, Vec<u8>)> = Vec::new();
         for condition in conditions(&rule.condition) {
             let (leaf_matches, leaf_matched) = match condition {
                 // `conditions` recursively flattens groups, so reaching this arm
@@ -177,6 +181,54 @@ pub(super) fn request_headers(
                                 any |= crate::operators::negate(matched, *negated);
                                 if matched {
                                     matched_context = Some((candidate.to_vec(), context_name));
+                                }
+                            }
+                            continue;
+                        }
+                        if selector.eq_ignore_ascii_case("MATCHED_VARS") {
+                            // Plural values accumulate across successful links
+                            // in this chain; the singular target above continues
+                            // to use only its existing preceding-link context.
+                            for (value, name) in &matched_values {
+                                has_candidate = true;
+                                let transformed =
+                                    crate::apply_transformations(value, &rule.transformations);
+                                let candidate = transformed.as_ref();
+                                let matched = match operator {
+                                    MethodOperator::UnconditionalMatch => true,
+                                    MethodOperator::String(op) => {
+                                        op.evaluate(candidate, operator_parameter)
+                                    }
+                                    MethodOperator::Numeric(op) => {
+                                        op.evaluate(candidate, operator_parameter)
+                                    }
+                                    MethodOperator::Phrase(matcher) => matcher.is_match(candidate),
+                                    MethodOperator::ValidateByteRange(range) => {
+                                        range.matches(candidate)
+                                    }
+                                    MethodOperator::ValidateUrlEncoding => {
+                                        crate::validation::invalid_url_encoding(candidate)
+                                    }
+                                    MethodOperator::ValidateUtf8Encoding => {
+                                        crate::validation::invalid_utf8_encoding(candidate)
+                                    }
+                                    MethodOperator::IpMatch(matcher) => matcher.evaluate(candidate),
+                                    MethodOperator::Custom(operator) => operator
+                                        .evaluate(candidate, operator_parameter)
+                                        .map_err(crate::TransactionError::Operator)?,
+                                    MethodOperator::Regex { regex, .. } => {
+                                        let found = regex.captures(candidate)?;
+                                        let yes = found.is_some();
+                                        if yes && captures.is_none() {
+                                            captures = found;
+                                            capture_subject = Some(candidate.to_vec());
+                                        }
+                                        yes
+                                    }
+                                };
+                                any |= crate::operators::negate(matched, *negated);
+                                if matched {
+                                    matched_context = Some((candidate.to_vec(), name.clone()));
                                 }
                             }
                             continue;
@@ -622,6 +674,9 @@ pub(super) fn request_headers(
             if !leaf_matches {
                 rule_matches = false;
                 break;
+            }
+            if let Some(context) = &leaf_matched {
+                matched_values.push(context.clone());
             }
             if matched.is_none() {
                 matched = leaf_matched;
