@@ -1036,7 +1036,7 @@ mod tests {
 
     #[test]
     fn derivation_trace_names_source_grammar_productions() {
-        let mut rng = Rng(0x5ec1_4a6);
+        let mut rng = Rng(0x05ec_14a6);
         let mut derivation = Derivation {
             rng: &mut rng,
             visits: Vec::new(),
