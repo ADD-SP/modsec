@@ -25,6 +25,8 @@
 use operators::{NumericOperator, StringOperator};
 use std::{error::Error, fmt};
 
+mod variables;
+pub use variables::{RequestVariables, Value as VariableValue};
 mod sources;
 pub use sources::SourceError;
 mod fields;
@@ -150,19 +152,32 @@ pub enum Outcome {
     Deny { status: u16, rule_id: u32 },
 }
 
+/// Rule engine behavior selected by SecRuleEngine.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum RuleEngineMode {
+    /// Evaluate rules and apply disruptive actions.
+    On,
+    /// Skip rule evaluation.
+    Off,
+    /// Evaluate rules without applying disruptive actions.
+    DetectionOnly,
+}
+
 /// Condition stored in the immutable executable rule representation.
 #[derive(Debug, Clone)]
 enum RuleCondition {
     Always,
-    Marker {
-        name: String,
-    },
-    /// Apply a supported byte or numeric operator to the request method.
-    MethodOperator {
+    /// Apply an operator to every value resolved from request selectors.
+    RequestVariables {
+        selectors: Vec<String>,
         operator: MethodOperator,
         parameter: String,
         negated: bool,
     },
+    Marker {
+        name: String,
+    },
+    /// Apply a supported byte or numeric operator to the request method.
     /// Compare the scalar TX collection cardinality using a numeric operator.
     TxCount {
         name: String,
@@ -258,7 +273,7 @@ pub enum Severity {
 /// Immutable, shareable compiled ruleset.
 #[derive(Debug, Clone)]
 pub struct RuleSet {
-    enabled: bool,
+    mode: RuleEngineMode,
     rules: Vec<Rule>,
     collections: collections::CollectionStore,
     component_signatures: Vec<String>,
@@ -319,7 +334,20 @@ impl Engine {
         let source_map = source_map::SourceMap::new(source);
         let mut statements = Vec::new();
         for logical in source_map.logical_lines() {
-            let text = logical.text();
+            let original_text = logical.text();
+            let normalized_text;
+            let text = if original_text
+                .split_once(char::is_whitespace)
+                .is_some_and(|(name, _)| name.eq_ignore_ascii_case("SecRuleEngine"))
+            {
+                let (_, body) = original_text
+                    .split_once(char::is_whitespace)
+                    .unwrap_or((original_text, ""));
+                normalized_text = format!("SecRuleEngine {body}");
+                normalized_text.as_str()
+            } else {
+                original_text
+            };
             let line = source_map
                 .position(logical.start_byte())
                 .map_or(1, |position| position.line);
@@ -352,7 +380,7 @@ impl Engine {
                 continue;
             }
             if let Ok(directive) = statement::parse_directive(text)
-                && directive.name == "SecRuleEngine"
+                && directive.name.eq_ignore_ascii_case("SecRuleEngine")
             {
                 let value = directive
                     .body
@@ -400,9 +428,9 @@ impl Engine {
             });
         }
 
-        let (enabled, rules, component_signatures) = compile::compile(statements)?;
+        let (mode, rules, component_signatures) = compile::compile(statements)?;
         Ok(RuleSet {
-            enabled,
+            mode,
             rules,
             collections: collections::CollectionStore::default(),
             component_signatures,
@@ -578,13 +606,13 @@ impl<'s, 'r> Transaction<'s, 'r> {
             return Ok(Outcome::Continue);
         }
         self.processed = true;
-        if !self.ruleset.enabled {
+        if self.ruleset.mode == RuleEngineMode::Off {
             return Ok(Outcome::Continue);
         }
         let evaluated = evaluate::request_headers(
-            self.ruleset.enabled,
+            self.ruleset.mode,
             &self.ruleset.rules,
-            self.request.method(),
+            &self.request,
             &mut self.state,
             &mut self.ip_collection_key,
             &self.collections,
