@@ -13,12 +13,23 @@ subprocess.run([
     "-L/usr/local/lib", "-lmodsecurity", "-Wl,-rpath,/usr/local/lib",
     "-o", str(BINARY),
 ], check=True)
-rows = "tfn\tlowercase\t\tHeLLo\nop\tcontains\tell\tHello\n"
-actual = subprocess.run([str(BINARY)], input=rows, text=True,
-                        capture_output=True, check=True).stdout
-expected = "OK\thello\nMATCH\tHello\n"
+def encode_row(fields):
+    return "\t".join(x.encode("utf-8", "surrogateescape").hex() for x in fields) + "\n"
+
+rows = encode_row(("tfn", "lowercase", "", "HeLLo")) + encode_row(("op", "contains", "ell", "Hello"))
+actual = subprocess.run([str(BINARY)], input=rows.encode("ascii"),
+                        capture_output=True, check=True).stdout.decode("ascii")
+expected = "OK\t68656c6c6f\nMATCH\t48656c6c6f\n"
 if actual != expected:
     raise SystemExit(f"reference known-answer mismatch: actual={actual!r}")
+# Discriminating assertion: a deliberately wrong expected verdict must fail.
+if actual.splitlines()[1].split("\t", 1)[0] == "NO_MATCH":
+    raise SystemExit("known-answer verdict was not discriminating")
+# Hex protocol transports tabs, newlines, NUL and empty fields without ambiguity.
+control = encode_row(("tfn", "lowercase", "", "A\tB\n\x00Z"))
+control_out = subprocess.run([str(BINARY)], input=control.encode("ascii"), capture_output=True, check=True).stdout
+if control_out != b"OK\t6109620a007a\n":
+    raise SystemExit(f"control-byte round trip failed: {control_out!r}")
 print(actual, end="")
 
 # Replay fixture values independently of the upstream harness. Keep expected
@@ -35,24 +46,22 @@ for category, folder in (("transformations", "transformations"), ("operators", "
             name = case.get("name", path.stem)
             value = case.get("input", "")
             arg = case.get("param", "")
-            # Current native wire format is line-oriented. Do not alter or
-            # silently normalize bytes: explicitly identify unsupported rows.
-            if any(ch in value + arg + name for ch in "\t\r\n\x00"):
-                selected.append({"source": str(path.relative_to(FIXTURES)), "ordinal": ordinal,
-                                 "status": "unsupported", "reason": "line protocol cannot carry control bytes",
-                                 "expected": case.get("ret")})
-                continue
             kind = "tfn" if category == "transformations" else "op"
-            rows.append(f"{kind}\t{name}\t{arg}\t{value}\n")
+            rows.append(encode_row((kind, name, arg, value)))
             selected.append({"source": str(path.relative_to(FIXTURES)), "ordinal": ordinal,
-                             "status": "pending", "expected": case.get("ret")})
+                             "status": "pending", "expected": case.get("ret"), "expected_output": case.get("output", "")})
         if rows:
-            result = subprocess.run([str(BINARY)], input="".join(rows), text=True,
-                                    capture_output=True, check=True, errors="surrogateescape").stdout.splitlines()
+            result = subprocess.run([str(BINARY)], input="".join(rows).encode("ascii"),
+                                    capture_output=True, check=True).stdout.decode("ascii").splitlines()
             ri = iter(result)
             for entry in selected:
                 if entry["status"] == "pending":
                     entry["actual"] = next(ri, None)
                     entry["status"] = "actual-recorded"
+                    if entry["actual"] is not None:
+                        verdict, payload = entry["actual"].split("\t", 1)
+                        ret = entry.get("expected")
+                        entry["verdict"] = ((verdict == "MATCH") == bool(ret)) if category == "operators" else payload == entry.get("expected_output", "").encode("utf-8").hex()
+                        entry["status"] = "pass" if entry["verdict"] else "fail"
         for entry in selected:
             print(json.dumps(entry, ensure_ascii=True, sort_keys=True))

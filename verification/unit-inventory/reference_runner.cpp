@@ -1,8 +1,28 @@
 // Test-only caller of ModSecurity's operator and transformation APIs.
-// Input: TSV kind, name, argument, value. Expected values are never input.
+// Input: four tab-separated hex-encoded byte strings. Expected values never enter.
 #include <iostream>
 #include <memory>
 #include <string>
+#include <sstream>
+#include <stdexcept>
+
+static std::string unhex(const std::string& s) {
+    if (s.size() % 2) throw std::runtime_error("odd hex field");
+    std::string out;
+    for (size_t i = 0; i < s.size(); i += 2) {
+        unsigned int byte = 0;
+        std::istringstream in(s.substr(i, 2)); in >> std::hex >> byte;
+        if (!in || byte > 255) throw std::runtime_error("invalid hex field");
+        out.push_back(static_cast<char>(byte));
+    }
+    return out;
+}
+static std::string hex(const std::string& s) {
+    static const char digits[] = "0123456789abcdef";
+    std::string out; out.reserve(s.size() * 2);
+    for (unsigned char c : s) { out.push_back(digits[c >> 4]); out.push_back(digits[c & 15]); }
+    return out;
+}
 #include "src/operators/operator.h"
 #include "src/actions/transformations/transformation.h"
 
@@ -15,9 +35,10 @@ int main() {
         if (a == std::string::npos || b == std::string::npos || c == std::string::npos) {
             std::cerr << "invalid input row\n"; return 2;
         }
-        const auto kind = line.substr(0, a), name = line.substr(a + 1, b - a - 1);
-        const auto arg = line.substr(b + 1, c - b - 1);
-        std::string value = line.substr(c + 1);
+        std::string kind, name, arg, value;
+        try { kind=unhex(line.substr(0,a)); name=unhex(line.substr(a+1,b-a-1));
+              arg=unhex(line.substr(b+1,c-b-1)); value=unhex(line.substr(c+1)); }
+        catch (const std::exception&) { std::cerr << "invalid hex input row\n"; return 2; }
         if (kind == "tfn") {
             std::unique_ptr<modsecurity::actions::transformations::Transformation> t(
                 modsecurity::actions::transformations::Transformation::instantiate("t:" + name));
@@ -25,7 +46,7 @@ int main() {
             // Match upstream unit.cc: transform's return value is not the
             // test result; the transformed value is the observable output.
             t->transform(value, nullptr);
-            std::cout << "OK\t" << value << '\n';
+            std::cout << "OK\t" << hex(value) << '\n';
         } else if (kind == "op") {
             std::unique_ptr<modsecurity::operators::Operator> op(
                 modsecurity::operators::Operator::instantiate(name, arg));
@@ -33,7 +54,7 @@ int main() {
             std::string error;
             op->init("", &error);
             const bool matched = op->evaluate(nullptr, value);
-            std::cout << (matched ? "MATCH" : "NO_MATCH") << '\t' << value << '\n';
+            std::cout << (matched ? "MATCH" : "NO_MATCH") << '\t' << hex(value) << '\n';
         } else { std::cerr << "invalid kind\n"; return 2; }
     }
 }
