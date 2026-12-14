@@ -167,20 +167,51 @@ pub(super) fn compile(
                     let selector = target.selector;
                     let supported = matches!(
                         family.as_str(),
-                        "REQUEST_METHOD" | "RESPONSE_STATUS" | "RESPONSE_BODY"
-                            | "RESPONSE_HEADERS" | "RESPONSE_HEADERS_NAMES"
-                            | "RESPONSE_HEADERS_COUNT" | "UNIQUE_ID" | "REMOTE_ADDR"
-                            | "REMOTE_PORT" | "SERVER_ADDR" | "SERVER_PORT" | "REQUEST_URI"
-                            | "REQUEST_URI_RAW" | "REQUEST_URI_PATH" | "REQUEST_FILENAME"
-                            | "QUERY_STRING" | "REQUEST_HEADERS" | "REQUEST_HEADERS_NAMES"
-                            | "REQUEST_HEADERS_COUNT" | "REQUEST_COOKIES" | "REQUEST_COOKIES_NAMES"
-                            | "REQUEST_COOKIES_COUNT" | "ARGS" | "ARGS_GET" | "ARGS_POST"
-                            | "ARGS_NAMES" | "ARGS_COUNT" | "ARGS_GET_NAMES" | "ARGS_POST_NAMES"
-                            | "ARGS_GET_COUNT" | "ARGS_POST_COUNT"
+                        "REQUEST_METHOD"
+                            | "RESPONSE_STATUS"
+                            | "RESPONSE_BODY"
+                            | "RESPONSE_HEADERS"
+                            | "RESPONSE_HEADERS_NAMES"
+                            | "RESPONSE_HEADERS_COUNT"
+                            | "UNIQUE_ID"
+                            | "REMOTE_ADDR"
+                            | "REMOTE_PORT"
+                            | "SERVER_ADDR"
+                            | "SERVER_PORT"
+                            | "REQUEST_URI"
+                            | "REQUEST_URI_RAW"
+                            | "REQUEST_URI_PATH"
+                            | "REQUEST_FILENAME"
+                            | "QUERY_STRING"
+                            | "REQUEST_HEADERS"
+                            | "REQUEST_HEADERS_NAMES"
+                            | "REQUEST_HEADERS_COUNT"
+                            | "REQUEST_COOKIES"
+                            | "REQUEST_COOKIES_NAMES"
+                            | "REQUEST_COOKIES_COUNT"
+                            | "ARGS"
+                            | "ARGS_GET"
+                            | "ARGS_POST"
+                            | "ARGS_NAMES"
+                            | "ARGS_COUNT"
+                            | "ARGS_GET_NAMES"
+                            | "ARGS_POST_NAMES"
+                            | "ARGS_GET_COUNT"
+                            | "ARGS_POST_COUNT"
                     ) || (selector.is_some()
-                        && matches!(family.as_str(), "REQUEST_HEADERS" | "REQUEST_COOKIES" | "ARGS" | "ARGS_GET" | "ARGS_POST"));
+                        && matches!(
+                            family.as_str(),
+                            "REQUEST_HEADERS"
+                                | "REQUEST_COOKIES"
+                                | "ARGS"
+                                | "ARGS_GET"
+                                | "ARGS_POST"
+                        ));
                     if !supported {
-                        return Err(LoadError::new(line, "unsupported variable in target update"));
+                        return Err(LoadError::new(
+                            line,
+                            "unsupported variable in target update",
+                        ));
                     }
                     additions.push(selector.map_or_else(
                         || target.variable.to_owned(),
