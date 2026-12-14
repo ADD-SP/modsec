@@ -47,7 +47,7 @@ cargo run --quiet -- --seed 42 --count 100 --mode grammar \
   | (cd reference && python3 check_generated.py)
 ```
 
-程序根据公开 `RulesSet::load` 返回值报告加载接受情况；不执行事务，也不是差异验证器。本环境 `pkg-config --modversion modsecurity` 为 3.0.17。作者的初始冒烟测试中，seed 42 的 grammar 模式 100/100 被接受；mutation 模式 100 个用例中 50 个接受、50 个拒绝（ID 对应原始记录）。这只是作者侧语法反馈，不计入 §5.5 正式有效对照数量；当前环境没有 Rust 引擎。此探测工具尚未经过独立审查。
+加载器探测程序根据公开 `RulesSet::load` 返回值报告加载接受情况，不执行事务。另有事务冒烟适配器会执行有限的固定阶段序列，详见上文；它不是差异验证器。本环境 `pkg-config --modversion modsecurity` 为 3.0.17。作者的初始冒烟测试中，seed 42 的 grammar 模式 100/100 被接受；mutation 模式 100 个用例中 50 个接受、50 个拒绝（ID 对应原始记录）。这只是作者侧语法反馈，不计入 §5.5 正式有效对照数量；当前环境没有 Rust 引擎。两种探测均未声称经过独立审查。
 
 ### 公共参考批量事务探测（作者侧）
 

@@ -47,7 +47,7 @@ cargo run --quiet -- --seed 42 --count 100 --mode grammar \
   | (cd reference && python3 check_generated.py)
 ```
 
-The probe reports acceptance from the public `RulesSet::load` return code; it does not execute transactions, and is not a differential verifier. On this environment `pkg-config --modversion modsecurity` reports 3.0.17. The initial smoke run produced 100/100 loader accepts in grammar mode and 50 accepts / 50 rejects among 100 mutation cases at seed 42 (IDs preserve the raw records). This is only author-side syntax feedback, not formal §5.5 effective comparison counts; the Rust engine is unavailable here. The probe itself is not claimed independently reviewed.
+The loader probe reports acceptance from the public `RulesSet::load` return code and does not execute transactions. Separately, the transaction smoke adapter does execute a limited fixed sequence, as described above; it is not a differential verifier. On this environment `pkg-config --modversion modsecurity` reports 3.0.17. The initial smoke run produced 100/100 loader accepts in grammar mode and 50 accepts / 50 rejects among 100 mutation cases at seed 42 (IDs preserve the raw records). This is only author-side syntax feedback, not formal §5.5 effective comparison counts; the Rust engine is unavailable here. Neither probe is claimed independently reviewed.
 
 ### Public reference batch transaction probe (author-side)
 
