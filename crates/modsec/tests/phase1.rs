@@ -150,7 +150,7 @@ fn request_method_uses_compiled_string_and_numeric_operators_with_negation() {
 fn unsupported_method_operator_is_rejected_during_loading() {
     use modsec::Engine;
     let error = Engine
-        .load("SecRuleEngine On\nSecRule REQUEST_METHOD \"@rx POST\" \"id:2004,phase:1,deny\"\n")
+        .load("SecRuleEngine On\nSecRule REQUEST_METHOD \"@unimplemented POST\" \"id:2004,phase:1,deny\"\n")
         .unwrap_err();
     assert_eq!(error.line(), 2);
 }
@@ -259,12 +259,72 @@ fn failed_phase_execution_stays_failed_on_retry() {
     let mut tx = rules.transaction(Request::new("GET"));
     assert!(matches!(
         tx.process_request_headers(),
-        Err(modsec::state::StateError::MissingVariable(_))
+        Err(modsec::TransactionError::State(
+            modsec::state::StateError::MissingVariable(_)
+        ))
     ));
     assert_eq!(tx.tx_get("before").unwrap(), Some(b"done".as_slice()));
-    assert_eq!(
+    assert!(matches!(
         tx.process_request_headers(),
-        Err(modsec::state::StateError::PreviousExecutionFailed)
-    );
+        Err(modsec::TransactionError::State(
+            modsec::state::StateError::PreviousExecutionFailed
+        ))
+    ));
     assert_eq!(tx.tx_get("before").unwrap(), Some(b"done".as_slice()));
+}
+
+#[test]
+fn static_regex_positive_negative_and_invalid() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@rx ^P[OA]ST$\" \"id:20,phase:1,deny\"\n",
+            "SecRule REQUEST_METHOD \"!@rx ^GET$\" \"id:21,phase:1,deny,status:401\"\n",
+        ))
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("POST"));
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 20
+        }
+    );
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    let mut tx = rules.transaction(Request::new("GET"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    let mut tx = rules.transaction(Request::new("PUT"));
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 401,
+            rule_id: 21
+        }
+    );
+    let error = Engine
+        .load("SecRuleEngine On\nSecRule REQUEST_METHOD \"@rx (\" \"id:1,phase:1,deny\"\n")
+        .unwrap_err();
+    assert_eq!(error.line(), 2);
+}
+
+#[test]
+fn regex_runtime_errors_are_typed_and_sticky() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@rx (*LIMIT_MATCH=1)(a|b)+$\" \"id:22,phase:1,deny\"\n",
+        ))
+        .unwrap();
+    let input = "a".repeat(128);
+    let mut tx = rules.transaction(Request::new(input.as_str()));
+    assert!(matches!(
+        tx.process_request_headers(),
+        Err(modsec::TransactionError::Regex(_))
+    ));
+    assert!(matches!(
+        tx.process_request_headers(),
+        Err(modsec::TransactionError::State(
+            modsec::state::StateError::PreviousExecutionFailed
+        ))
+    ));
 }
