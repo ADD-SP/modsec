@@ -1,0 +1,51 @@
+#!/usr/bin/env python3
+"""Replay original local regression JSON records and retain a source index."""
+import json
+import pathlib
+import subprocess
+import sys
+
+SINGLE = pathlib.Path(__file__).with_name("run_fixture.py")
+
+
+def main():
+    if len(sys.argv) != 2:
+        raise SystemExit("usage: run_batch.py REGRESSION_DIRECTORY")
+    root = pathlib.Path(sys.argv[1]).resolve()
+    if not root.is_dir():
+        raise SystemExit(f"not a fixture directory: {root}")
+    totals = {"cases": 0, "observed": 0, "unhandled": 0, "failures": 0}
+    for path in sorted(root.rglob("*.json")):
+        try:
+            records = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, UnicodeError, json.JSONDecodeError) as error:
+            print(json.dumps({"source": str(path), "status": "unhandled", "reason": str(error)}))
+            totals["unhandled"] += 1
+            continue
+        if not isinstance(records, list):
+            print(json.dumps({"source": str(path), "status": "unhandled", "reason": "root is not record list"}))
+            totals["unhandled"] += 1
+            continue
+        for index, record in enumerate(records):
+            totals["cases"] += 1
+            result = subprocess.run([sys.executable, str(SINGLE), str(path), str(index)],
+                                    text=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+            source = f"{path}:{index}"
+            if result.returncode == 0:
+                observation = json.loads(result.stdout)
+                item = {"source": source, "status": "observed", "raw_case": record,
+                        "observation": observation}
+                totals["observed"] += 1
+            else:
+                message = result.stderr.strip()
+                unsupported = message.startswith("unsupported ") or "not found" in message
+                item = {"source": source, "status": "unhandled" if unsupported else "failure",
+                        "raw_case": record, "reason": message}
+                totals["unhandled" if unsupported else "failures"] += 1
+            print(json.dumps(item, sort_keys=True))
+    print(json.dumps({"summary": totals}, sort_keys=True))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
