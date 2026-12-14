@@ -828,7 +828,11 @@ mod tests {
     }
     #[test]
     fn partial_line_timeout_is_bounded_reaped_and_restarted() {
-        let path = std::env::temp_dir().join(format!("opal-partial-{}", std::process::id()));
+        let nonce = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map(|duration| duration.as_nanos())
+            .unwrap_or_default();
+        let path = std::env::temp_dir().join(format!("opal-partial-{}-{nonce}", std::process::id()));
         std::fs::write(&path, "#!/bin/sh\nprintf '{partial'\nsleep 10\n").unwrap();
         let mut permissions = std::fs::metadata(&path).unwrap().permissions();
         #[cfg(unix)]
