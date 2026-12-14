@@ -34,7 +34,7 @@ cargo run --release -- --seed 17 --count 100 --mode mixed --offset 0
 
 ## 开发
 
-在此目录运行 `cargo test --locked`、`cargo clippy --locked --all-targets -- -D warnings`、`cargo +nightly fmt --all -- --check`、`cargo llvm-cov --summary-only`、`cargo audit` 和 `cargo deny check advisories bans sources licenses`。当前工作区没有第三方 crate，因此没有需满足 336 小时发布时间要求的直接或传递依赖；`Cargo.lock` 仅包含工作区自身。最近检查：25 项测试通过，Clippy/fmt 通过，LLVM 行覆盖率 95.50%，audit 无问题，deny 的 advisories/bans/licenses/sources 检查通过。
+在此目录运行 `cargo test --locked`、`cargo clippy --locked --all-targets -- -D warnings`、`cargo +nightly fmt --all -- --check`、`cargo llvm-cov --summary-only`、`cargo audit` 和 `cargo deny check advisories bans sources licenses`。当前工作区没有第三方 crate，因此没有需满足 336 小时发布时间要求的直接或传递依赖；`Cargo.lock` 仅包含工作区自身。最近检查：25 项测试通过，Clippy/fmt 通过，LLVM 行覆盖率 95.62%，audit 无问题，deny 的 advisories/bans/licenses/sources 检查通过。
 
 最近一次有界官方加载器检查（未修改的已安装 v3.0.17，公开 `RulesSet::loadFromUri`，seed 20261213，每种模式 128 条）：grammar 128/128 接受，combination 128/128 接受，foundation 128/128 接受，mutation 96 接受/32 拒绝。拒绝的是畸形正则和未知动作分支；有效变异分支均成功加载。规则从单条生成的 v1 JSON 行中提取，并交给临时公开 API 加载循环。这只是有界加载证据，不代表执行或差异验证。`reference-smoke.cpp` 还确认了前文所述 foundation 用例的宿主干预结果。此处不声称所有生成规则或事务都已通过参考实现加载/效果检查。
 
