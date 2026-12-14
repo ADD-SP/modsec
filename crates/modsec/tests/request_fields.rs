@@ -81,9 +81,15 @@ fn multipart_text_fields_are_parsed_in_phase_two_and_exposed_as_args() {
     assert_eq!(fields[0].value.as_bytes(), b"pear");
     assert_eq!(
         fields[0].part_headers(),
-        Some(b"Content-Disposition: form-data; name=\"fruit\"\r\nX-Color: yellow\r\nX-Color: \xff".as_slice())
+        Some(
+            b"Content-Disposition: form-data; name=\"fruit\"\r\nX-Color: yellow\r\nX-Color: \xff"
+                .as_slice()
+        )
     );
-    assert_eq!(fields[1].part_headers(), Some(b"Content-Disposition: form-data; name=\"color\"".as_slice()));
+    assert_eq!(
+        fields[1].part_headers(),
+        Some(b"Content-Disposition: form-data; name=\"color\"".as_slice())
+    );
     assert!(matches!(
         fields[0].value,
         modsec::ArgumentBytes::Borrowed(_)
