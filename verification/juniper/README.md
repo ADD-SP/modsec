@@ -8,6 +8,12 @@ cargo run --release -- --seed 17 --count 100 --mode mixed --offset 0
 
 Modes: `grammar`, `combination`, `mutation`, `mixed`, and `foundation`. `--seed` and `--count` are required; offset defaults to zero. The global case index controls selection, so adjacent shards with one seed reproduce the unsharded stream. Mutation mode retains a synthetic transaction even for malformed candidates, so a reference acceptance remains executable and rejection still has input context. Foundation is a focused subset: method/URI/ARGS/header conditions, basic transformations, TX updates/readback, pass/log and deny/status actions. It is intended for early acceptance/rejection and effect checks, not broad compatibility claims.
 
+Generator package version: `0.1.0`; transport version: `v:1`. The rule source
+baseline is ModSecurity v3.0.17, from `/opt/modsecurity-v3.0.17.tar.gz` with
+SHA-256 `f283b33d5c21130fd3a15c84a93a1abe12bd1949edaf44288b12af571b671a50`;
+the public reference library reports `3.0.17`. The RNG is a SplitMix64 stream
+seeded per global case index. The committed workspace is dependency-free.
+
 Coverage dimensions include request variables, response status, scalar and collection operators, transformation selection, disruptive and non-disruptive actions, TX arithmetic/readback, syntactic rejection, and request header/body/URI inputs. Combination mode constrains eight target/operator pairs to matching synthetic method, URI/query, header/cookie, body, or client-IP data; it limits transforms to value-preserving forms and actions to pass/log, TX set, and deny/status. Grammar/mixed profiles remain broader and may include nonmatching combinations. Randomness changes meaningful rule selections and inputs, not cosmetic identifiers alone. IDs are opaque and not unique-case evidence.
 
 Combination-mode query literals include a case-seeded 64-bit token generated
@@ -54,7 +60,8 @@ Additional reference check on the current source: seed 7 foundation cases 0–3
 all loaded and completed a synthetic GET transaction through the unmodified
 installed ModSecurity 3.0.17 public API using `reference-smoke.cpp`. Case 2's
 generated URI regex deny produced status 403; cases 0, 1, and 3 had no
-intervention. The harness adds its own Host header. This verifies a single
+intervention. The harness does not inject a Host header absent from the case.
+This verifies a single
 intervention and three non-interventions only; it does not test TX probes,
 response processing, or differential behavior.
 

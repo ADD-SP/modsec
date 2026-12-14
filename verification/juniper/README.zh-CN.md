@@ -8,6 +8,8 @@ cargo run --release -- --seed 17 --count 100 --mode mixed --offset 0
 
 模式：`grammar`、`combination`、`mutation`、`mixed` 和 `foundation`。必须提供 `--seed` 与 `--count`；`--offset` 默认为零。全局用例索引决定模式选择，因此相同种子的相邻分片可重现未分片序列。Mutation 模式即使面对畸形候选也保留合成事务，以便参考实现若接受时可执行，拒绝时仍具备输入上下文。Foundation 是聚焦子集：方法/URI/ARGS/请求头条件、基本转换、TX 更新与读取、pass/log 和 deny/status 动作。该模式用于早期检查接受/拒绝及可观察效果，不代表广泛兼容性。
 
+生成器包版本：`0.1.0`；传输版本：`v:1`。规则来源基线为 ModSecurity v3.0.17，归档 `/opt/modsecurity-v3.0.17.tar.gz` 的 SHA-256 为 `f283b33d5c21130fd3a15c84a93a1abe12bd1949edaf44288b12af571b671a50`；公开参考库报告版本 `3.0.17`。随机数使用按全局用例索引播种的 SplitMix64 流。已提交 Cargo 工作区无依赖。
+
 覆盖维度包括请求变量、响应状态、标量与集合操作符、转换选择、阻断与非阻断动作、TX 算术/回读、语法拒绝，以及请求头/请求体/URI 输入。Combination 模式将八种目标/操作符组合约束为与合成方法、URI/query、请求头/cookie、请求体或客户端 IP 相匹配；转换限定为保持测试值可用的形式，动作限定为 pass/log、TX 更新和 deny/status。Grammar/mixed 配置仍更宽泛，可能包含不匹配的组合。随机性会改变有意义的规则选择和输入，而不只是标识符。ID 不透明，不能作为用例唯一性的证据。
 
 Combination 模式的 query 字面量包含每个用例独立生成的 64 位种子 token，并将同一 token 同时置入 `ARGS_GET:x` 操作符参数和匹配的 query 值。可执行测试验证规则/输入的对应关系，而不是把 ID 或无关夹具变化当作有效熵。

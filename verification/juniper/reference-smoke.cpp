@@ -24,7 +24,6 @@ int main(int argc, char **argv) {
     modsecurity::Transaction tx(&engine, &rules, nullptr);
     assert(tx.processConnection("127.0.0.1", 12345, "127.0.0.1", 80) == 1);
     assert(tx.processURI(uri.c_str(), method.c_str(), "1.1") == 1);
-    assert(tx.addRequestHeader("Host", "localhost") == 1);
     assert(tx.processRequestHeaders() == 1);
     modsecurity::ModSecurityIntervention intervention{};
     const bool intervened = tx.intervention(&intervention);
