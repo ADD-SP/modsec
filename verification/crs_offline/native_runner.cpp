@@ -5,7 +5,10 @@
 #include <iostream>
 #include <string>
 
-// Test-only adapter for benign in-process transactions against public v3 APIs.
+// Test-only adapter using public v3 APIs. Text logs arrive via the public callback.
+static void logCallback(void *, const void *message) {
+    if (message != nullptr) std::cout << "log\t" << static_cast<const char *>(message) << "\n";
+}
 int main(int argc, char **argv) {
     if (argc != 2) {
         std::cerr << "usage: native_runner RULES_OR_SETUP_FILE\n";
@@ -13,13 +16,15 @@ int main(int argc, char **argv) {
     }
     modsecurity::ModSecurity engine;
     engine.setConnectorInformation("crs-offline-verification/0.1");
+    engine.setServerLogCb(logCallback);
     modsecurity::RulesSet rules;
     const int loaded = rules.loadFromUri(argv[1]);
     std::cout << "load\t" << loaded << "\n";
-    if (loaded < 0) return 1;
+    if (loaded < 0) { std::cerr << "profile_load_failed\t" << rules.m_parserError.str() << "\n"; return 1; }
     modsecurity::Transaction tx(&engine, &rules, nullptr);
     int rc = tx.processConnection("127.0.0.1", 12345, "127.0.0.1", 80);
-    if (rc >= 0) rc = tx.processURI("/offline-benign", "HTTP/1.1", "GET");
+    if (rc >= 0) rc = tx.processURI("/offline-benign", "GET", "1.1");
+    if (rc >= 0) rc = tx.addRequestHeader("Host", "localhost");
     if (rc >= 0) rc = tx.processRequestHeaders();
     modsecurity::ModSecurityIntervention intervention{};
     const bool disrupted = tx.intervention(&intervention);
