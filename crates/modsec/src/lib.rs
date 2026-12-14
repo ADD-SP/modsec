@@ -367,7 +367,7 @@ pub enum AuditLogPart {
 /// Host-visible selected audit section backed by facts currently available.
 #[derive(Debug, Clone, Copy)]
 pub struct AuditLogSection<'a> {
-    /// Section identifier in configured order (mandatory A and Z included).
+    /// Section identifier in canonical output order (mandatory A and Z included).
     pub part: AuditLogPart,
     /// Ordinary ordered request headers for supported section B.
     pub request_headers: Option<&'a [Header<'a>]>,
@@ -984,19 +984,28 @@ impl<'s, 'r> Transaction<'s, 'r> {
         if self.audit_decision != Some(true) {
             return None;
         }
-        let mut parts = self.ruleset.audit_log_parts.clone();
-        for mandatory in [AuditLogPart::A, AuditLogPart::Z] {
-            if !parts.contains(&mandatory) {
-                parts.push(mandatory);
-            }
-        }
-        parts.retain(|part| *part != AuditLogPart::A && *part != AuditLogPart::Z);
-        parts.insert(0, AuditLogPart::A);
-        parts.push(AuditLogPart::Z);
         let requested = self.ruleset.audit_log_parts.to_vec();
-        parts.retain(|part| {
-            *part == AuditLogPart::A || *part == AuditLogPart::Z || requested.contains(part)
-        });
+        // v3.0.17 serial output is canonical regardless of directive order;
+        // preserve that observable ordering in this host-side projection.
+        let parts = [
+            AuditLogPart::A,
+            AuditLogPart::B,
+            AuditLogPart::C,
+            AuditLogPart::D,
+            AuditLogPart::E,
+            AuditLogPart::F,
+            AuditLogPart::G,
+            AuditLogPart::H,
+            AuditLogPart::I,
+            AuditLogPart::J,
+            AuditLogPart::K,
+            AuditLogPart::Z,
+        ]
+        .into_iter()
+        .filter(|part| {
+            matches!(part, AuditLogPart::A | AuditLogPart::Z) || requested.contains(part)
+        })
+        .collect::<Vec<_>>();
         Some(
             parts
                 .into_iter()
