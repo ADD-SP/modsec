@@ -3,7 +3,10 @@ set -eu
 : "${MODSEC_SOURCE:?set MODSEC_SOURCE to an independent engine checkout}"
 root=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 tmp=${SLATE_CANDIDATE_BUILD:-"${TMPDIR:-/tmp}/slate-candidate"}
+# Keep generated artifacts inside the caller-selected isolated build directory.
+rm -rf "$tmp"
 mkdir -p "$tmp/src"
+cp "$root/candidate.Cargo.lock" "$tmp/Cargo.lock"
 cp "$root/candidate.rs" "$tmp/src/main.rs"
 cat >"$tmp/Cargo.toml" <<EOF
 [package]
@@ -14,5 +17,7 @@ edition = "2024"
 modsec = { path = "$MODSEC_SOURCE/crates/modsec" }
 serde_json = "=1.0.140"
 EOF
-cargo build --manifest-path "$tmp/Cargo.toml"
+cargo build --locked --manifest-path "$tmp/Cargo.toml"
+cargo clippy --locked --manifest-path "$tmp/Cargo.toml" --all-targets -- -D warnings
+rustfmt +nightly --edition 2024 --check "$root/candidate.rs"
 printf '%s\n' "$tmp/target/debug/slate-candidate-adapter"

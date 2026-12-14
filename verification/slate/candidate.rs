@@ -208,7 +208,7 @@ fn run(envelope: &Value) -> Result<Value, String> {
                     break;
                 }
             }
-                    if tx.state().pending.is_some() {
+            if tx.state().pending.is_some() {
                 // Capture the status while the proposal is pending. The HTTP
                 // response input is independent and must not supply redirect status.
                 intervention_status = tx.state().status;
