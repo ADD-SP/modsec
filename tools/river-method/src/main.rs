@@ -45,6 +45,9 @@ pub fn parse_batch(input: &[u8]) -> Result<Vec<Case>, String> {
     if *input.last().unwrap_or(&0) != b'\n' {
         return Err("batch must end in LF".into());
     }
+    if input.starts_with(b"\n") || input.windows(2).any(|w| w == b"\n\n") {
+        return Err("blank records are not allowed".into());
+    }
     let mut seen = BTreeSet::new();
     let mut cases = Vec::new();
     for line in input.split(|&b| b == b'\n').take_while(|l| !l.is_empty()) {
@@ -111,7 +114,13 @@ pub fn run_adapter(program: &str, batch: &[u8]) -> Result<String, String> {
         ));
     }
     let text = String::from_utf8(output.stdout).map_err(|_| "adapter output is not UTF-8")?;
-    if text.lines().count() != parse_batch(batch)?.len() {
+    let expected = parse_batch(batch)?.len();
+    if (expected == 0 && !text.is_empty())
+        || (expected > 0 && (!text.ends_with('\n') || text.lines().count() != expected))
+        || text
+            .lines()
+            .any(|line| line.is_empty() || line.contains('\r'))
+    {
         return Err("adapter output record count mismatch".into());
     }
     Ok(text)
@@ -254,6 +263,38 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::{
+        os::unix::fs::PermissionsExt,
+        path::PathBuf,
+        sync::atomic::{AtomicUsize, Ordering},
+    };
+
+    static NEXT: AtomicUsize = AtomicUsize::new(0);
+    struct Scripts(PathBuf);
+    impl Scripts {
+        fn new() -> Self {
+            let path = env::temp_dir().join(format!(
+                "river-{}-{}",
+                std::process::id(),
+                NEXT.fetch_add(1, Ordering::Relaxed)
+            ));
+            fs::create_dir_all(&path).unwrap();
+            Self(path)
+        }
+        fn script(&self, name: &str, body: &str) -> String {
+            let p = self.0.join(name);
+            fs::write(&p, format!("#!/bin/sh\n{body}\n")).unwrap();
+            let mut mode = fs::metadata(&p).unwrap().permissions();
+            mode.set_mode(0o700);
+            fs::set_permissions(&p, mode).unwrap();
+            p.to_string_lossy().into_owned()
+        }
+    }
+    impl Drop for Scripts {
+        fn drop(&mut self) {
+            let _ = fs::remove_dir_all(&self.0);
+        }
+    }
     #[test]
     fn lowercase_hex() {
         assert_eq!(decode_hex("0041").unwrap(), b"\0A");
@@ -270,14 +311,9 @@ mod tests {
     #[test]
     fn rejection_only_and_malformed_inputs() {
         assert!(parse_batch(b"abcd\t\n").unwrap()[0].methods.is_empty());
-        for bad in [
-            b"abcd\t\n".as_slice(),
-            b"abcd\t\n", /* valid */
-            b"abcd\t\n",
-        ] {
-            let _ = bad;
-        }
         assert!(parse_batch(b"abcd\t\n").is_ok());
+        assert!(parse_batch(b"abcd\t\n\n").is_err());
+        assert!(parse_batch(b"\n").is_err());
         assert!(parse_batch(b"abcd\t\nzz\n").is_err());
         assert!(parse_batch(b"abcd\t474554\textra\n").is_err());
         assert!(parse_batch(b"ABCD\t474554\n").is_err());
@@ -293,5 +329,59 @@ mod tests {
             Some("load:0!= 1")
         );
         assert_eq!(mismatch_class("x", "x"), None);
+    }
+
+    #[test]
+    fn subprocess_framing_rejects_wrong_count_and_noncanonical_lines() {
+        let scripts = Scripts::new();
+        let batch = b"abcd\t474554\n";
+        for output in ["", "one\ntwo\n", "\n", "one\r\n", "one"] {
+            let p = scripts.script(
+                "bad",
+                &format!("printf '%s' '{}'", output.replace('\n', "\\n")),
+            );
+            assert!(run_adapter(&p, batch).is_err(), "accepted {output:?}");
+        }
+        let p = scripts.script("exit", "cat >/dev/null; echo broken >&2; exit 7");
+        assert!(run_adapter(&p, batch).unwrap_err().contains("exit"));
+        let p = scripts.script("ok", "cat >/dev/null; printf 'load=1;error=;tx=0\\n'");
+        assert_eq!(run_adapter(&p, batch).unwrap(), "load=1;error=;tx=0\n");
+    }
+
+    #[test]
+    fn reducer_preserves_class_and_propagates_adapter_faults() {
+        let scripts = Scripts::new();
+        let mismatch = scripts.script(
+            "different",
+            "cat >/dev/null; printf 'load=1;error=;tx=1\\n'",
+        );
+        let same = scripts.script("same", "cat >/dev/null; printf 'load=1;error=;tx=0\\n'");
+        let c = Case {
+            rule: b"abcdef".to_vec(),
+            methods: vec![b"GET".to_vec(), b"POST".to_vec()],
+        };
+        let reduced = reduce_case(&same, &mismatch, c, "tx:0!= 1").unwrap();
+        assert!(!reduced.rule.is_empty());
+        assert!(
+            mismatch_class(
+                &run_adapter(&same, encode_case(&reduced).as_bytes()).unwrap(),
+                &run_adapter(&mismatch, encode_case(&reduced).as_bytes()).unwrap()
+            )
+            .is_some()
+        );
+
+        let faulty = scripts.script("fault", "cat >/dev/null; exit 9");
+        assert!(
+            reduce_case(
+                &same,
+                &faulty,
+                Case {
+                    rule: b"abcd".to_vec(),
+                    methods: vec![]
+                },
+                "load:1!= 0"
+            )
+            .is_err()
+        );
     }
 }
