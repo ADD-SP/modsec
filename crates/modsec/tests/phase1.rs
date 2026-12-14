@@ -351,3 +351,46 @@ fn public_engine_numeric_operator_accepts_leading_vertical_tab() {
         }
     );
 }
+
+#[test]
+fn public_engine_executes_original_crs_901_default_score_and_threshold_group() {
+    // These are the original REQUEST-901-INITIALIZATION.conf rules (including
+    // their action RHSs), without rewriting the SecLang inputs.
+    let rules = Engine.load(r#"SecRuleEngine On
+SecRule &TX:inbound_anomaly_score_threshold "@eq 0" "id:901100,phase:1,pass,nolog,tag:'OWASP_CRS',ver:'OWASP_CRS/4.31.0',setvar:'tx.inbound_anomaly_score_threshold=5'"
+SecRule &TX:outbound_anomaly_score_threshold "@eq 0" "id:901110,phase:1,pass,nolog,tag:'OWASP_CRS',ver:'OWASP_CRS/4.31.0',setvar:'tx.outbound_anomaly_score_threshold=4'"
+SecRule &TX:reporting_level "@eq 0" "id:901111,phase:1,pass,nolog,tag:'OWASP_CRS',ver:'OWASP_CRS/4.31.0',setvar:'tx.reporting_level=4'"
+SecRule &TX:early_blocking "@eq 0" "id:901115,phase:1,pass,nolog,tag:'OWASP_CRS',ver:'OWASP_CRS/4.31.0',setvar:'tx.early_blocking=0'"
+SecRule &TX:sampling_percentage "@eq 0" "id:901130,phase:1,pass,nolog,tag:'OWASP_CRS',ver:'OWASP_CRS/4.31.0',setvar:'tx.sampling_percentage=100'"
+SecRule &TX:critical_anomaly_score "@eq 0" "id:901140,phase:1,pass,nolog,tag:'OWASP_CRS',ver:'OWASP_CRS/4.31.0',setvar:'tx.critical_anomaly_score=5'"
+SecRule &TX:error_anomaly_score "@eq 0" "id:901141,phase:1,pass,nolog,tag:'OWASP_CRS',ver:'OWASP_CRS/4.31.0',setvar:'tx.error_anomaly_score=4'"
+SecRule &TX:warning_anomaly_score "@eq 0" "id:901142,phase:1,pass,nolog,tag:'OWASP_CRS',ver:'OWASP_CRS/4.31.0',setvar:'tx.warning_anomaly_score=3'"
+SecRule &TX:notice_anomaly_score "@eq 0" "id:901143,phase:1,pass,nolog,tag:'OWASP_CRS',ver:'OWASP_CRS/4.31.0',setvar:'tx.notice_anomaly_score=2'"
+"#).unwrap();
+
+    let names = [
+        ("inbound_anomaly_score_threshold", b"5".as_slice()),
+        ("outbound_anomaly_score_threshold", b"4".as_slice()),
+        ("reporting_level", b"4".as_slice()),
+        ("early_blocking", b"0".as_slice()),
+        ("sampling_percentage", b"100".as_slice()),
+        ("critical_anomaly_score", b"5".as_slice()),
+        ("error_anomaly_score", b"4".as_slice()),
+        ("warning_anomaly_score", b"3".as_slice()),
+        ("notice_anomaly_score", b"2".as_slice()),
+    ];
+    let mut defaults = rules.transaction(Request::new("GET"));
+    assert_eq!(defaults.process_request_headers().unwrap(), Outcome::Continue);
+    for (name, value) in names {
+        assert_eq!(defaults.tx_get(name).unwrap(), Some(value), "{name}");
+    }
+
+    let mut configured = rules.transaction(Request::new("GET"));
+    for (name, _) in names {
+        configured.tx_set(name, b"77").unwrap();
+    }
+    assert_eq!(configured.process_request_headers().unwrap(), Outcome::Continue);
+    for (name, _) in names {
+        assert_eq!(configured.tx_get(name).unwrap(), Some(b"77".as_slice()), "{name}");
+    }
+}
