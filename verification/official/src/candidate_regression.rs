@@ -65,7 +65,7 @@ fn run(row: &Value) -> Value {
             "message": String::from_utf8_lossy(&log.message), "rule_id": log.id, "disruptive": log.disruptive
         })).collect();
         Ok(
-            json!({"status":"observed","intervention":intervention,"server_logs":logs,
+            json!({"status":"observed","provenance":{"executor":"candidate-regression-runner","transport":"jsonl-stdin-stdout","phase":"request_headers"},"intervention":intervention,"server_logs":logs,
             "phase":"request_headers","unsupported":["request_body","response","audit_expected","debug_log","error_log","other expected fields"]}),
         )
     })();

@@ -21,19 +21,30 @@ EOF2
 cp "$repo/candidate-regression.Cargo.lock" "$tmp/Cargo.lock"
 cargo build --locked --manifest-path "$engine/Cargo.toml" -p modsec
 cargo build --locked --manifest-path "$tmp/Cargo.toml"
+cargo build --locked --manifest-path "$repo/Cargo.toml"
 cat > "$tmp/input.jsonl" <<'JSON'
 {"id":"accept","rules":"SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq GET\" \"id:1,phase:1,pass,log,msg:'synthetic accept'\"","transactions":[{"method":"GET","uri":"/","version":"1.1","request_headers":[]}]}
 {"id":"reject","rules":"SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq GET\" \"id:2,phase:1,deny,status:403,log,msg:'synthetic reject'\"","transactions":[{"method":"GET","uri":"/","version":"1.1","request_headers":[]}]}
 JSON
-"$tmp/target/debug/candidate-regression-runner" < "$tmp/input.jsonl" > "$tmp/output.jsonl"
+"$tmp/target/debug/candidate-regression-runner" < "$tmp/input.jsonl" > "$tmp/raw.jsonl"
+python3 - "$tmp/raw.jsonl" "$tmp/ingest.jsonl" <<'PY'
+import json,sys
+rows=[json.loads(x) for x in open(sys.argv[1])]
+for row in rows:
+ row['ledger']={'implementation':{'status':'pending','errors':[],'provenance':None},'assertions':[]}
+ with open(sys.argv[2],'a') as f: f.write(json.dumps({'case':row,'side':'implementation','observation':row['observation']})+'\n')
+PY
+"$repo/target/debug/official-adapter" --ingest < "$tmp/ingest.jsonl" > "$tmp/output.jsonl"
 python3 - "$tmp/output.jsonl" <<'PY'
 import json,sys
 rows=[json.loads(x) for x in open(sys.argv[1])]
 assert len(rows)==2, rows
 accept,reject=rows
-assert accept['id']=='accept' and accept['observation']['status']=='observed', accept
-assert accept['observation']['intervention'] is None, accept
-assert reject['id']=='reject' and reject['observation']['status']=='observed', reject
-assert reject['observation']['intervention']=={'present':True}, reject
-print('synthetic candidate self-test: accept passed; rejection/intervention passed')
+assert accept['id']=='accept' and accept['ledger']['implementation']['status']=='observed', accept
+assert accept['ledger']['implementation']['raw_observation']['intervention'] is None, accept
+assert reject['id']=='reject' and reject['ledger']['implementation']['status']=='observed', reject
+assert reject['ledger']['implementation']['raw_observation']['intervention']=={'present':True}, reject
+for row in rows:
+ assert row['ledger']['implementation']['raw_observation']['provenance']=={'executor':'candidate-regression-runner','transport':'jsonl-stdin-stdout','phase':'request_headers'}, row
+print('synthetic candidate integration: stored accept/reject semantics and provenance passed')
 PY
