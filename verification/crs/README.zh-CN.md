@@ -15,4 +15,4 @@
 
 ### 参考 observer 事务输入
 
-源码构建的 C++ observer 现在处理带顺序的合成事务组，每笔事务必须提供明确的 `stage_id`；输出在各笔事务独立日志和干预结果旁保留该标识及序号。请求/响应 header 对和 body 字节段通过 ModSecurity 3.0.17 公共事务 API 传入；缺失必需字段、header 对格式错误、非法字节及生命周期调用失败均返回错误，不会静默变成空成功。规则只从受信任的 CLI 文件加载；用例内 `rules` 仅在字节完全一致时接受，否则拒绝。永久 launcher 集成测试以惰性本地规则构建并调用 observer（不使用语料或网络流量）：`cd reference-observer/launcher && cargo test`。这些只是本地 observer 冒烟测试，不是兼容性验证。C++ 使用 C++17、`-Wall -Wextra -Wpedantic -Werror` 编译。
+源码构建的 C++ observer 现在处理带顺序的合成事务组，每笔事务必须提供明确的 `stage_id`；输出在各笔事务独立日志和干预结果旁保留该标识及序号。请求/响应 header 对、body 字节段、端点、端口及响应状态通过 ModSecurity 3.0.17 公共事务 API 传入；缺失必需字段、header 对格式错误、非法字节及生命周期调用失败均返回错误，不会静默变成空成功。每条 JSONL 用例输出先缓冲，后续事务出错时不会泄露部分成功记录。规则只从受信任的 CLI 文件加载；用例内 `rules` 仅在字节完全一致时接受，否则拒绝。永久 launcher 集成测试以惰性本地规则构建并调用 observer（不使用语料或网络流量），覆盖重复请求头和独立请求/响应规则：`cd reference-observer/launcher && cargo test`。这些只是本地 observer 冒烟测试，不是兼容性验证。C++ 使用 C++17、`-Wall -Wextra -Wpedantic -Werror` 编译。

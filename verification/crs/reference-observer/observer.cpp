@@ -80,6 +80,14 @@ std::string body_bytes(yajl_val input, const char *key) {
     for (size_t i = 0; i < segments->len; ++i) result += bytes(segments->values[i]);
     return result;
 }
+int integer_field(yajl_val object, const char *key, int fallback, int minimum, int maximum) {
+    const char *path[] = {key, nullptr};
+    yajl_val value = yajl_tree_get(object, path, yajl_t_any);
+    if (!value) return fallback;
+    if (!YAJL_IS_INTEGER(value) || YAJL_GET_INTEGER(value) < minimum || YAJL_GET_INTEGER(value) > maximum)
+        throw std::runtime_error(std::string("invalid integer transaction field: ") + key);
+    return static_cast<int>(YAJL_GET_INTEGER(value));
+}
 }
 
 int main(int argc, char **argv) {
@@ -125,22 +133,24 @@ int main(int argc, char **argv) {
                 modsecurity::Transaction tx(&engine, &rules, &events);
                 yajl_val in = YAJL_GET_ARRAY(txs)->values[ti];
                 if (!YAJL_IS_OBJECT(in)) throw std::runtime_error("transaction must be an object");
-                auto get = [&](const char *k, const char *d) { return field(in, k, d); };
                 const std::string stage_id = required_field(in, "stage_id");
-                const std::string client = get("client_ip", "127.0.0.1"), server = get("server_ip", "127.0.0.1");
+                const std::string client = required_field(in, "client_ip"), server = required_field(in, "server_ip");
                 const std::string method = required_field(in, "method"), uri = required_field(in, "uri");
-                const std::string version = required_field(in, "version"), protocol = get("protocol", "HTTP/1.1");
+                const std::string version = required_field(in, "version"), protocol = required_field(in, "protocol");
+                const int client_port = integer_field(in, "client_port", 12345, 0, 65535);
+                const int server_port = integer_field(in, "server_port", 80, 0, 65535);
+                const int status = integer_field(in, "status", 200, 100, 999);
                 const std::string request_body = body_bytes(in, "request_body");
                 const std::string response_body = body_bytes(in, "response_body");
                 auto checked = [](int rc, const char *phase) { if (rc < 0) throw std::runtime_error(std::string("reference failed phase: ") + phase); };
-                checked(tx.processConnection(client.c_str(), 12345, server.c_str(), 80), "connection");
+                checked(tx.processConnection(client.c_str(), client_port, server.c_str(), server_port), "connection");
                 checked(tx.processURI(uri.c_str(), method.c_str(), version.c_str()), "uri");
                 add_headers(tx, in, "request_headers", false);
                 checked(tx.processRequestHeaders(), "request_headers");
                 if (!request_body.empty()) checked(tx.appendRequestBody(reinterpret_cast<const unsigned char*>(request_body.data()), request_body.size()), "append_request_body");
                 checked(tx.processRequestBody(), "request_body");
-                checked(tx.processResponseHeaders(200, protocol), "response_headers");
                 add_headers(tx, in, "response_headers", true);
+                checked(tx.processResponseHeaders(status, protocol), "response_headers");
                 if (!response_body.empty()) checked(tx.appendResponseBody(reinterpret_cast<const unsigned char*>(response_body.data()), response_body.size()), "append_response_body");
                 checked(tx.processResponseBody(), "response_body");
                 modsecurity::ModSecurityIntervention intervention{};

@@ -37,10 +37,10 @@ fn run(config_text: &str, input: &str) -> String {
     String::from_utf8(output.stdout).expect("observer JSON output")
 }
 
-const RULES: &str = "SecRule REQUEST_HEADERS:X-Flag \"@streq yes\" \"id:12345,phase:1,pass,log,msg:'matched yes'\"\n";
-fn tx(id: &str, headers: &str) -> String {
+const RULES: &str = "SecRule REQUEST_HEADERS:X-Flag \"@streq yes\" \"id:12345,phase:1,pass,log,msg:'request match'\"\nSecRule RESPONSE_HEADERS:X-Reply \"@streq yes\" \"id:12346,phase:3,pass,log,msg:'response match'\"\n";
+fn tx(id: &str, headers: &str, response_headers: &str) -> String {
     format!(
-        r#"{{"stage_id":"{id}","method":[71,69,84],"uri":[47],"version":[49,46,49],"request_headers":{headers},"request_body":[],"response_headers":[],"response_body":[]}}"#
+        r#"{{"stage_id":"{id}","client_ip":[49,50,55,46,48,46,48,46,49],"client_port":12345,"server_ip":[49,50,55,46,48,46,48,46,49],"server_port":80,"method":[71,69,84],"uri":[47],"version":[49,46,49],"protocol":[104,116,116,112],"status":200,"request_headers":{headers},"request_body":[],"response_headers":{response_headers},"response_body":[]}}"#
     )
 }
 
@@ -50,9 +50,14 @@ fn ordered_group_preserves_stage_identity_and_distinct_log_outcomes() {
         "{{\"id\":\"case-A\",\"transactions\":[{},{}]}}\n",
         tx(
             "case-A#stage-7",
-            "[[[88,45,70,108,97,103],[110,111]],[ [88,45,70,108,97,103],[121,101,115] ] ]"
+            "[[[88,45,70,108,97,103],[110,111]],[ [88,45,70,108,97,103],[121,101,115] ] ]",
+            "[[[88,45,82,101,112,108,121],[110,111]]]"
         ),
-        tx("case-A#stage-8", "[[[88,45,70,108,97,103],[110,111]]]")
+        tx(
+            "case-A#stage-8",
+            "[[[88,45,70,108,97,103],[110,111]]]",
+            "[[[88,45,82,101,112,108,121],[121,101,115]]]"
+        )
     );
     let out = run(RULES, &input);
     assert!(out.contains("\"stage_id\":\"case-A#stage-7\""), "{out}");
@@ -60,12 +65,15 @@ fn ordered_group_preserves_stage_identity_and_distinct_log_outcomes() {
     let first = out.find("\"index\":0").unwrap();
     let second = out.find("\"index\":1").unwrap();
     assert!(first < second, "stage order changed: {out}");
-    let logged = out
-        .find("matched yes")
-        .expect("the positive duplicate header should match");
+    let request_match = out
+        .find("request match")
+        .expect("request rule matched duplicate header");
+    let response_match = out
+        .find("response match")
+        .expect("response rule matched response header");
     assert!(
-        logged < second,
-        "positive result associated with wrong stage: {out}"
+        request_match < second && response_match > second,
+        "request/response outcomes associated with wrong stages: {out}"
     );
 }
 
@@ -76,7 +84,10 @@ fn malformed_fields_and_untrusted_config_are_not_silent_successes() {
         malformed.contains("missing transaction field"),
         "{malformed}"
     );
-    let late_error = format!("{{\"transactions\":[{},{{}}]}}\n", tx("valid-first", "[]"));
+    let late_error = format!(
+        "{{\"transactions\":[{},{{}}]}}\n",
+        tx("valid-first", "[]", "[]")
+    );
     let error_line = run(RULES, &late_error);
     assert!(
         error_line.starts_with("{\"v\":1,\"error\":"),
@@ -91,6 +102,9 @@ fn malformed_fields_and_untrusted_config_are_not_silent_successes() {
         "{\"id\":\"bad\",\"rules\":\"SecAction id:9\",\"transactions\":[]}\n",
     );
     assert!(mismatch.contains("unsupported_config"), "{mismatch}");
-    let bad_header = format!("{{\"transactions\":[{}]}}\n", tx("s", "[[[88],[300]] ]"));
+    let bad_header = format!(
+        "{{\"transactions\":[{}]}}\n",
+        tx("s", "[[[88],[300]] ]", "[]")
+    );
     assert!(run(RULES, &bad_header).contains("non-u8"));
 }
