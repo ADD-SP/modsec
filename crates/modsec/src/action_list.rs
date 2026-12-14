@@ -30,7 +30,9 @@ impl std::error::Error for ParseError {}
 peg::parser! {
     grammar actions() for str {
         rule ws() = quiet!{[' ' | '\t' | '\r' | '\n']*}
-        rule quoted() = ("\"" (!"\"" [_] / "\\" [_])* "\"") / ("'" (!"'" [_] / "\\" [_])* "'")
+        // Escape pairs must be recognized before ordinary characters; otherwise
+        // the latter can consume the backslash and expose an escaped delimiter.
+        rule quoted() = ("\"" (!("\"" / "\\") [_] / "\\" [_])* "\"") / ("'" (!("'" / "\\") [_] / "\\" [_])* "'")
         rule name() = (!("," / ":" / "\"" / "'") [_])+
         rule bare() = (!("," / "\"" / "'") [_])+
         rule value() = quoted() / bare()
@@ -98,6 +100,24 @@ mod tests {
             assert!(error.offset <= input.len(), "{input}: {error:?}");
         }
         assert_eq!(parse("").unwrap_err().offset, 0);
+    }
+
+    #[test]
+    fn accepts_escaped_apostrophes_but_rejects_dangling_escapes_and_controls() {
+        let input = r#"msg:'lama\'s\'hell', logdata:'prefix \'UP\' suffix'"#;
+        let parsed = parse(input).unwrap();
+        assert_eq!(parsed.len(), 2);
+        assert_eq!(parsed[0].argument, Some(r#"'lama\'s\'hell'"#));
+        for malformed in [
+            "msg:'unfinished\\'",
+            "msg:'unterminated",
+            "msg:'x' trailing garbage",
+        ] {
+            assert!(
+                parse(malformed).is_err(),
+                "accepted malformed input: {malformed}"
+            );
+        }
     }
 
     #[test]
