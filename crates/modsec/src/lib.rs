@@ -158,6 +158,8 @@ pub enum Outcome {
     Deny { status: u16, rule_id: u32 },
     /// The configured request-body limit rejected the request before phase-two rules.
     RequestBodyRejected { status: u16 },
+    /// The configured response-body limit rejected response processing (host should return this status).
+    ResponseBodyRejected { status: u16 },
 }
 
 /// Rule engine behavior selected by SecRuleEngine.
@@ -326,6 +328,8 @@ pub struct RuleSet {
     global_collection: collections::GlobalCollection,
     component_signatures: Vec<String>,
     response_body_access: bool,
+    response_body_limit: usize,
+    response_body_limit_action: request_body::BodyLimitAction,
     response_body_mime_types: Vec<String>,
     response_body_mime_filter_enabled: bool,
     request_body_policy: request_body::BodyPolicy,
@@ -433,6 +437,8 @@ impl Engine {
         let source_map = source_map::SourceMap::new(source);
         let mut statements = Vec::new();
         let mut response_body_access = false;
+        let mut response_body_limit = 524_288usize;
+        let mut response_body_limit_action = request_body::BodyLimitAction::ProcessPartial;
         let mut response_body_mime_types = Vec::new();
         let mut response_body_mime_filter_enabled = false;
         let mut request_body_access = request_body::BodyAccess::On;
@@ -529,6 +535,25 @@ impl Engine {
                                 return Err(LoadError::new(
                                     line,
                                     "invalid SecResponseBodyAccess value",
+                                ));
+                            }
+                        };
+                        continue;
+                    }
+                    "SecResponseBodyLimit" => {
+                        response_body_limit = directive.body.trim().parse().map_err(|_| {
+                            LoadError::new(line, "invalid SecResponseBodyLimit value")
+                        })?;
+                        continue;
+                    }
+                    "SecResponseBodyLimitAction" => {
+                        response_body_limit_action = match directive.body.trim() {
+                            "Reject" => request_body::BodyLimitAction::Reject,
+                            "ProcessPartial" => request_body::BodyLimitAction::ProcessPartial,
+                            _ => {
+                                return Err(LoadError::new(
+                                    line,
+                                    "unsupported SecResponseBodyLimitAction value",
                                 ));
                             }
                         };
@@ -650,6 +675,8 @@ impl Engine {
             global_collection: collections::GlobalCollection::new(),
             component_signatures,
             response_body_access,
+            response_body_limit,
+            response_body_limit_action,
             response_body_mime_types,
             response_body_mime_filter_enabled,
             request_body_policy: request_body::BodyPolicy {
@@ -956,6 +983,18 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 state::StateError::PreviousExecutionFailed,
             ));
         }
+        let body = self.request.response_body().unwrap_or_default();
+        let exceeds =
+            self.ruleset.response_body_limit > 0 && body.len() > self.ruleset.response_body_limit;
+        // Native SecResponseBodyLimitAction Reject rejects oversized responses independently
+        // of whether phase-four inspection is enabled or the MIME type is selected.
+        if exceeds
+            && self.ruleset.response_body_limit_action == request_body::BodyLimitAction::Reject
+            && self.ruleset.mode == RuleEngineMode::On
+        {
+            self.response_body_processed = true;
+            return Ok(Outcome::ResponseBodyRejected { status: 403 });
+        }
         if !self.ruleset.response_body_access || self.ruleset.response_body_mime_types_cleared {
             return Ok(Outcome::Continue);
         }
@@ -984,7 +1023,16 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 return Ok(Outcome::Continue);
             }
         }
-        self.process_phase_once(4)
+        let request = if exceeds
+            && self.ruleset.response_body_limit_action
+                == request_body::BodyLimitAction::ProcessPartial
+        {
+            self.request
+                .with_response_body(&body[..self.ruleset.response_body_limit])
+        } else {
+            self.request
+        };
+        self.process_phase_once_with_request(4, request)
     }
 
     /// Evaluate logging phase rules once.
