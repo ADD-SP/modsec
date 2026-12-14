@@ -719,6 +719,27 @@ fn sec_arguments_limit_caps_uri_parsing_and_rejects_bad_configuration() {
 }
 
 #[test]
+fn parsed_query_cap_and_count_are_visible_to_phase_one_rules() {
+    use modsec::{Engine, Outcome, Request};
+    let rules = Engine
+        .load(
+            "SecRuleEngine On\nSecArgumentsLimit 1\nSecRule ARGS_COUNT \"@eq 1\" \"id:209910,phase:1,deny,status:403\"\nSecRule ARGS:color \"@streq red\" \"id:209911,phase:1,deny,status:404\"\n",
+        )
+        .unwrap();
+    let outcome = rules
+        .transaction(Request::with_uri(b"GET", b"/?fruit=pear&color=red"))
+        .process_request_headers()
+        .unwrap();
+    assert_eq!(
+        outcome,
+        Outcome::Deny {
+            status: 403,
+            rule_id: 209910
+        }
+    );
+}
+
+#[test]
 fn sec_argument_separator_changes_query_splitting_only() {
     use modsec::{Engine, Request};
     let rules = Engine
@@ -741,4 +762,25 @@ fn sec_argument_separator_changes_query_splitting_only() {
     assert_eq!(args[0].name.as_bytes(), b"fruit");
     assert_eq!(args[1].name.as_bytes(), b"color");
     assert!(Engine.load("SecArgumentSeparator ::\n").is_err());
+}
+
+#[test]
+fn configured_separator_changes_phase_one_argument_visibility() {
+    use modsec::{Engine, Outcome, Request};
+    let rules = Engine
+        .load(
+            "SecRuleEngine On\nSecArgumentSeparator :\nSecRule ARGS_COUNT \"@eq 2\" \"id:209912,phase:1,deny,status:403\"\nSecRule ARGS:color \"@streq red\" \"id:209913,phase:1,deny,status:404\"\n",
+        )
+        .unwrap();
+    let outcome = rules
+        .transaction(Request::with_uri(b"GET", b"/?fruit=pear:color=red"))
+        .process_request_headers()
+        .unwrap();
+    assert_eq!(
+        outcome,
+        Outcome::Deny {
+            status: 403,
+            rule_id: 209912
+        }
+    );
 }
