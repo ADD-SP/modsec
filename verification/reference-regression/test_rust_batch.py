@@ -71,3 +71,21 @@ class RustStreamingBridgeTests(unittest.TestCase):
         # The driver deliberately labels such a reply phase1_only_incomplete;
         # a phase observation is not an assertion match.
         self.assertIn("body", case["response"])
+
+    def test_bridge_start_failure_is_reported_per_source_record(self):
+        import contextlib, io, json, tempfile
+        from unittest.mock import patch
+        with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory) / "cases.json"
+            source.write_text(json.dumps([{"rules": [], "request": {"method": "GET", "uri": "/", "headers": {}}}]))
+            output = io.StringIO()
+            with patch("sys.argv", ["run_rust_batch.py", directory]), \
+                 patch.object(MODULE.subprocess, "run", return_value=type("Build", (), {"returncode": 0, "stderr": ""})()), \
+                 patch.object(MODULE.subprocess, "Popen", side_effect=OSError("synthetic startup failure")), \
+                 contextlib.redirect_stdout(output):
+                self.assertEqual(MODULE.main(), 0)
+        rows = [json.loads(line) for line in output.getvalue().splitlines()]
+        case = next(row for row in rows if row.get("source", "").endswith("cases.json:0"))
+        self.assertEqual(case["disposition"], "adapter_error")
+        self.assertIn("bridge_start_error", case["reason"])
+        self.assertEqual(rows[-1]["summary"]["errors"], 1)
