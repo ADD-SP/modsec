@@ -78,6 +78,9 @@ impl VariableRegistry {
         if name.is_empty() || !name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_') {
             return Err(VariableRegistrationError::InvalidName(name));
         }
+        if is_builtin_variable(&name) {
+            return Err(VariableRegistrationError::Builtin(name));
+        }
         if self.variables.contains_key(&name) {
             return Err(VariableRegistrationError::Duplicate(name));
         }
@@ -90,17 +93,39 @@ impl VariableRegistry {
     }
 }
 
+fn is_builtin_variable(name: &str) -> bool {
+    const BUILTINS: &[&str] = &[
+        "ARGS", "ARGS_COMBINED_SIZE", "ARGS_GET", "ARGS_GET_NAMES", "ARGS_GET_COUNT",
+        "ARGS_NAMES", "ARGS_POST", "ARGS_POST_NAMES", "ARGS_POST_COUNT", "ARGS_COUNT",
+        "FILES", "FILES_NAMES", "FILES_COUNT", "FILES_COMBINED_SIZE", "MATCHED_VAR",
+        "MATCHED_VAR_NAME", "MATCHED_VARS", "MATCHED_VARS_NAMES", "REQUEST_BODY",
+        "REQUEST_BODY_LENGTH", "REQUEST_BODY_PROCESSOR", "REQUEST_HEADERS",
+        "REQUEST_HEADERS_NAMES", "REQUEST_HEADERS_COUNT", "REQUEST_LINE", "REQUEST_METHOD",
+        "REQUEST_PROTOCOL", "REQUEST_URI", "REQUEST_URI_RAW", "REQUEST_FILENAME",
+        "QUERY_STRING", "REMOTE_ADDR", "REMOTE_HOST", "REMOTE_PORT", "REMOTE_USER",
+        "SERVER_ADDR", "SERVER_NAME", "SERVER_PORT", "SERVER_PROTOCOL", "TIME", "TIME_DAY",
+        "TIME_EPOCH", "TIME_HOUR", "TIME_MIN", "TIME_MON", "TIME_SEC", "TIME_WDAY",
+        "TIME_YEAR", "UNIQUE_ID", "REQUEST_COOKIES", "REQUEST_COOKIES_NAMES",
+        "REQUEST_COOKIES_COUNT", "RESPONSE_HEADERS", "RESPONSE_HEADERS_NAMES",
+        "RESPONSE_HEADERS_COUNT", "RESPONSE_STATUS", "RESPONSE_BODY", "XML",
+    ];
+    BUILTINS.contains(&name) || name.starts_with("TX_") || name.starts_with("GEO_")
+}
+
 /// Invalid or duplicate variable registration.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum VariableRegistrationError {
     InvalidName(String),
     Duplicate(String),
+    /// Name is reserved for a native variable and cannot be shadowed.
+    Builtin(String),
 }
 impl fmt::Display for VariableRegistrationError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::InvalidName(n) => write!(f, "invalid variable name: {n}"),
             Self::Duplicate(n) => write!(f, "variable already registered: {n}"),
+            Self::Builtin(n) => write!(f, "variable name is reserved for a built-in: {n}"),
         }
     }
 }
@@ -131,6 +156,10 @@ mod variable_registration_tests {
         assert!(matches!(
             registry.register("bad-name", Fruit),
             Err(VariableRegistrationError::InvalidName(_))
+        ));
+        assert!(matches!(
+            registry.register("request_method", Fruit),
+            Err(VariableRegistrationError::Builtin(name)) if name == "REQUEST_METHOD"
         ));
     }
 }
