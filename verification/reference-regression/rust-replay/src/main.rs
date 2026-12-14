@@ -4,7 +4,7 @@ use modsec::{Engine, Header, Outcome, Request};
 use std::io::{self, BufRead};
 
 fn decode(s: &str) -> Result<Vec<u8>, &'static str> {
-    if s.len() % 2 != 0 {
+    if !s.len().is_multiple_of(2) {
         return Err("invalid_hex_length");
     }
     (0..s.len())
