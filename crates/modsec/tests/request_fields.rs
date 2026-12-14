@@ -1135,6 +1135,9 @@ fn request_body_error_message_is_a_rule_variable_and_is_transaction_local() {
         .load(concat!(
             "SecRuleEngine On\n",
             "SecRule REQUEST_METHOD \"@streq POST\" \"id:7107,phase:1,pass,ctl:requestBodyProcessor=JSON\"\n",
+            "SecRule REQBODY_ERROR \"@eq 1\" \"id:7109,phase:2,pass,log,msg:'error-flag'\"\n",
+            "SecRule REQBODY_ERROR \"@eq 0\" \"id:7110,phase:2,pass,log,msg:'no-error-flag'\"\n",
+            "SecRule REQBODY_ERROR_MSG \"@streq\" \"id:7111,phase:2,pass,log,msg:'empty-diagnostic'\"\n",
             "SecRule REQBODY_ERROR_MSG \"@rx .+\" \"id:7108,phase:2,deny,status:409,log,msg:'diag %{REQBODY_ERROR_MSG}'\"\n",
         ))
         .unwrap();
@@ -1168,6 +1171,24 @@ fn request_body_error_message_is_a_rule_variable_and_is_transaction_local() {
         .find(|m| m.rule_id == 7108)
         .unwrap();
     assert!(visible.message.as_deref().unwrap().contains(message));
+    assert!(
+        malformed
+            .messages()
+            .iter()
+            .any(|m| m.message.as_deref() == Some("error-flag"))
+    );
+    assert!(
+        malformed
+            .messages()
+            .iter()
+            .all(|m| m.message.as_deref() != Some("no-error-flag"))
+    );
+    assert!(
+        malformed
+            .messages()
+            .iter()
+            .all(|m| m.message.as_deref() != Some("empty-diagnostic"))
+    );
 
     let mut valid = rules.transaction(
         Request::new("POST")
@@ -1179,4 +1200,58 @@ fn request_body_error_message_is_a_rule_variable_and_is_transaction_local() {
     assert!(!valid.request_body_error());
     assert!(valid.request_body_error_message().is_none());
     assert!(valid.messages().iter().all(|m| m.rule_id != 7108));
+    assert!(
+        valid
+            .messages()
+            .iter()
+            .any(|m| m.message.as_deref() == Some("no-error-flag"))
+    );
+    assert!(
+        valid
+            .messages()
+            .iter()
+            .any(|m| m.message.as_deref() == Some("empty-diagnostic"))
+    );
+
+    // Explicit JSON activation is controlled by the flat fruit argument, not
+    // by incidental decoding of a body with no selected processor.
+    let mut flat = rules.transaction(
+        Request::new("POST")
+            .with_headers(&headers)
+            .with_request_body(b"fruit=pear"),
+    );
+    flat.process_request_headers().unwrap();
+    flat.process_request_body().unwrap();
+    assert!(
+        flat.messages()
+            .iter()
+            .any(|m| m.message.as_deref() == Some("error-flag"))
+    );
+
+    // An absent body and an explicitly empty body have no processor diagnostic.
+    let mut absent = rules.transaction(Request::new("POST").with_headers(&headers));
+    absent.process_request_headers().unwrap();
+    absent.process_request_body().unwrap();
+    assert!(!absent.request_body_error());
+    assert!(absent.request_body_error_message().is_none());
+    assert!(
+        absent
+            .messages()
+            .iter()
+            .any(|m| m.message.as_deref() == Some("no-error-flag"))
+    );
+
+    let mut empty = rules.transaction(
+        Request::new("POST")
+            .with_headers(&headers)
+            .with_request_body(b""),
+    );
+    empty.process_request_headers().unwrap();
+    empty.process_request_body().unwrap();
+    assert!(empty.request_body_error());
+    assert!(
+        empty
+            .request_body_error_message()
+            .is_some_and(|message| !message.is_empty())
+    );
 }
