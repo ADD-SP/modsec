@@ -852,7 +852,10 @@ SecRule IP:count "@streq 1" "id:900031,phase:1,deny,status:403"
         let mut post = rules.transaction(Request::new("POST"));
         // Native v3.0.17 does not expose this first-bound writer value to
         // the later reader in the same POST transaction (see TX-004).
-        assert_eq!(post.process_request_headers().unwrap(), super::Outcome::Continue);
+        assert_eq!(
+            post.process_request_headers().unwrap(),
+            super::Outcome::Continue
+        );
         assert_eq!(post.ip_collection_key(), Some("192.0.2.30"));
         let mut get = rules.transaction(Request::new("GET"));
         assert_eq!(
@@ -860,12 +863,24 @@ SecRule IP:count "@streq 1" "id:900031,phase:1,deny,status:403"
             super::Outcome::Continue
         );
         assert_eq!(get.ip_collection_key(), None);
-        assert_eq!(rules.collections().get(Collection::Ip, "192.0.2.30:count").unwrap(), Some(b"1".to_vec()));
+        assert_eq!(
+            rules
+                .collections()
+                .get(Collection::Ip, "192.0.2.30:count")
+                .unwrap(),
+            Some(b"1".to_vec())
+        );
         // The distinct later transaction does read the write, as it does in
         // native writer-reader.rules; this assertion is intentionally not a
         // same-transaction reader-order assertion.
         let mut later = rules.transaction(Request::new("GET"));
-        assert_eq!(later.process_request_headers().unwrap(), super::Outcome::Deny { status: 403, rule_id: 900031 });
+        assert_eq!(
+            later.process_request_headers().unwrap(),
+            super::Outcome::Deny {
+                status: 403,
+                rule_id: 900031
+            }
+        );
     }
 
     #[test]
@@ -876,10 +891,16 @@ SecRule IP:marker "@streq green" "id:91002,phase:1,deny,status:420,nolog"
 "#).unwrap();
 
         let mut fresh = rules.transaction(Request::new("GET"));
-        assert_eq!(fresh.process_request_headers().unwrap(), super::Outcome::Continue);
+        assert_eq!(
+            fresh.process_request_headers().unwrap(),
+            super::Outcome::Continue
+        );
 
         let mut writer = rules.transaction(Request::new("POST"));
-        assert_eq!(writer.process_request_headers().unwrap(), super::Outcome::Continue);
+        assert_eq!(
+            writer.process_request_headers().unwrap(),
+            super::Outcome::Continue
+        );
         assert_eq!(writer.ip_collection_key(), Some("198.51.100.91"));
         // Native POST absence alone cannot prove the IP reader evaluated:
         // its own predicate could be skipped or see a different collection
@@ -889,7 +910,10 @@ SecRule IP:marker "@streq green" "id:91002,phase:1,deny,status:420,nolog"
         let mut reader = rules.transaction(Request::new("GET"));
         assert_eq!(
             reader.process_request_headers().unwrap(),
-            super::Outcome::Deny { status: 420, rule_id: 91002 }
+            super::Outcome::Deny {
+                status: 420,
+                rule_id: 91002
+            }
         );
     }
 
@@ -897,16 +921,26 @@ SecRule IP:marker "@streq green" "id:91002,phase:1,deny,status:420,nolog"
     fn method_gated_reader_control_executes_for_post() {
         // This control separates method gating from the IP collection-view
         // question in the native comparison; both conditions are matched.
-        let rules = Engine.load(r#"SecRuleEngine On
+        let rules = Engine
+            .load(
+                r#"SecRuleEngine On
 SecRule REQUEST_METHOD "@streq POST" "id:91004,phase:1,deny,status:421,nolog"
-"#).unwrap();
+"#,
+            )
+            .unwrap();
         let mut post = rules.transaction(Request::new("POST"));
         assert_eq!(
             post.process_request_headers().unwrap(),
-            super::Outcome::Deny { status: 421, rule_id: 91004 }
+            super::Outcome::Deny {
+                status: 421,
+                rule_id: 91004
+            }
         );
         let mut get = rules.transaction(Request::new("GET"));
-        assert_eq!(get.process_request_headers().unwrap(), super::Outcome::Continue);
+        assert_eq!(
+            get.process_request_headers().unwrap(),
+            super::Outcome::Continue
+        );
     }
 
     // Preserve exact historical #94 reproducer from PR evidence 7707556537.
@@ -917,12 +951,18 @@ SecRule REQUEST_METHOD "@streq POST" "id:73301,phase:1,initcol:ip=198.51.100.92,
 SecRule IP:marker "@streq green" "id:73302,phase:1,initcol:ip=198.51.100.92,deny,status:420"
 "#).unwrap();
         let mut post = rules.transaction(Request::new("POST"));
-        assert_eq!(post.process_request_headers().unwrap(), super::Outcome::Continue);
+        assert_eq!(
+            post.process_request_headers().unwrap(),
+            super::Outcome::Continue
+        );
         assert_eq!(post.ip_collection_key(), Some("198.51.100.92"));
         let mut get = rules.transaction(Request::new("GET"));
         assert_eq!(
             get.process_request_headers().unwrap(),
-            super::Outcome::Deny { status: 420, rule_id: 73302 }
+            super::Outcome::Deny {
+                status: 420,
+                rule_id: 73302
+            }
         );
         assert_eq!(get.ip_collection_key(), None);
     }
@@ -935,12 +975,18 @@ SecRule REQUEST_METHOD "@streq POST" "id:900033,phase:1,initcol:ip=192.0.2.33,se
 SecRule IP:count "@streq new" "id:900034,phase:1,deny,status:403"
 "#).unwrap();
         let mut post = rules.transaction(Request::new("POST"));
-        assert_eq!(post.process_request_headers().unwrap(), super::Outcome::Continue);
+        assert_eq!(
+            post.process_request_headers().unwrap(),
+            super::Outcome::Continue
+        );
         assert_eq!(post.ip_collection_key(), Some("192.0.2.33"));
         let mut get = rules.transaction(Request::new("GET"));
         assert_eq!(
             get.process_request_headers().unwrap(),
-            super::Outcome::Deny { status: 403, rule_id: 900034 }
+            super::Outcome::Deny {
+                status: 403,
+                rule_id: 900034
+            }
         );
     }
 
