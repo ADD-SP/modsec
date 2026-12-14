@@ -248,10 +248,12 @@ SecRule IP:marker "@streq green" "id:912052,phase:1,deny,status:422,nolog"
 "#,
     ).unwrap();
 
-    let mut transaction = rules.transaction(
-        Request::new("POST").with_uri("/probe").with_remote_addr(b"192.0.2.81"),
+    let mut transaction =
+        rules.transaction(Request::with_uri(b"POST", b"/probe").with_remote_addr(b"192.0.2.81"));
+    assert_eq!(
+        transaction.process_request_headers().unwrap(),
+        Outcome::Continue
     );
-    assert_eq!(transaction.process_request_headers().unwrap(), Outcome::Continue);
     assert_eq!(transaction.ip_collection_key(), Some("192.0.2.81"));
 }
 
@@ -282,20 +284,4 @@ SecRule GLOBAL.marker "@streq green" "id:912062,phase:1,deny,status:423,nolog"
         }
     );
     assert_eq!(matched.ip_collection_key(), Some("192.0.2.92"));
-}
-
-#[test]
-fn original_same_action_write_matches_native_non_intervention() {
-    let rules = Engine.load(
-        r#"SecRuleEngine On
-SecRule REQUEST_METHOD "@streq POST" "id:912050,phase:1,initcol:ip=%{REMOTE_ADDR},setvar:IP.marker=green,pass,nolog"
-SecRule IP:marker "@streq green" "id:912052,phase:1,deny,status:422,nolog"
-"#,
-    ).unwrap();
-
-    let mut transaction = rules.transaction(
-        Request::new("POST").with_uri("/probe").with_remote_addr(b"192.0.2.81"),
-    );
-    assert_eq!(transaction.process_request_headers().unwrap(), Outcome::Continue);
-    assert_eq!(transaction.ip_collection_key(), Some("192.0.2.81"));
 }
