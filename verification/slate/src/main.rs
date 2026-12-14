@@ -754,13 +754,18 @@ fn minimize_rejected_rules(
     reference: &mut Adapter,
 ) -> Vec<u8> {
     let bytes = match &case.rules {
-        Value::String(text) => text.as_bytes().to_vec(),
-        Value::Array(values) => values
-            .iter()
-            .filter_map(Value::as_u64)
-            .map(|n| n as u8)
-            .collect(),
+        Value::String(text) => Some(text.as_bytes().to_vec()),
+        Value::Array(values) => Some(
+            values
+                .iter()
+                .filter_map(Value::as_u64)
+                .map(|n| n as u8)
+                .collect(),
+        ),
         _ => return Vec::new(),
+    };
+    let Some(bytes) = bytes else {
+        return Vec::new();
     };
     reduce_array(
         &bytes.iter().map(|b| json!(b)).collect::<Vec<_>>(),
@@ -781,6 +786,52 @@ fn minimize_rejected_rules(
     )
     .iter()
     .map(|b| b.as_u64().unwrap_or(0) as u8)
+    .collect()
+}
+
+/// Reduce a behaviorally divergent rules document, replaying each candidate
+/// with the already-minimized transaction stream against both live adapters.
+/// A reduction is accepted only when the exact discrepancy signature remains.
+fn minimize_behavior_rules(
+    case: &Case,
+    transactions: &[Value],
+    signature: &str,
+    actual: &mut Adapter,
+    reference: &mut Adapter,
+) -> Vec<u8> {
+    let bytes = match &case.rules {
+        Value::String(text) => Some(text.as_bytes().to_vec()),
+        Value::Array(values) => values
+            .iter()
+            .map(Value::as_u64)
+            .map(|n| n.and_then(|n| u8::try_from(n).ok()))
+            .collect::<Option<Vec<_>>>(),
+        _ => None,
+    };
+    let Some(bytes) = bytes else {
+        return Vec::new();
+    };
+    reduce_array(
+        &bytes.iter().map(|b| json!(b)).collect::<Vec<_>>(),
+        |items| {
+            let reduced: Option<Vec<u8>> = items
+                .iter()
+                .map(Value::as_u64)
+                .map(|n| n.and_then(|n| u8::try_from(n).ok()))
+                .collect();
+            let Some(reduced) = reduced else { return false };
+            let mut candidate = case.clone();
+            candidate.rules = json!(reduced);
+            candidate.transactions = transactions.to_vec();
+            match (actual.run(&candidate), reference.run(&candidate)) {
+                (Ok(a), Ok(r)) => discrepancy_signature(&a, &r).as_deref() == Some(signature),
+                _ => false,
+            }
+        },
+    )
+    .iter()
+    .filter_map(Value::as_u64)
+    .map(|n| n as u8)
     .collect()
 }
 
@@ -837,13 +888,13 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             let signature = discrepancy_signature(&a, &r).unwrap_or_default();
             let minimized = minimize_transactions(&case, &signature, &mut actual, &mut reference);
             let mut reduced_case = case.clone();
-            reduced_case.transactions = minimized;
+            reduced_case.transactions = minimized.clone();
             let minimized_rules = if case.transactions.is_empty() {
                 minimize_rejected_rules(&case, &signature, &mut actual, &mut reference)
             } else {
-                Vec::new()
+                minimize_behavior_rules(&case, &minimized, &signature, &mut actual, &mut reference)
             };
-            if case.transactions.is_empty() && !minimized_rules.is_empty() {
+            if !minimized_rules.is_empty() {
                 reduced_case.rules = json!(minimized_rules);
             }
             let reduced_a = actual.run(&reduced_case)?;
