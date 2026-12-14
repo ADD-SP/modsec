@@ -338,6 +338,30 @@ mod default_action_integration_tests {
     }
 
     #[test]
+    fn actual_crs_phase_one_default_and_explicit_deny_execute() {
+        // This is copied unchanged from crs-setup.conf.example.
+        let rules = Engine
+            .load(concat!(
+                "SecRuleEngine On\n",
+                "SecDefaultAction \"phase:1,log,auditlog,pass\"\n",
+                "SecRule REQUEST_METHOD \"@streq INHERIT\" \"id:10\"\n",
+                "SecRule REQUEST_METHOD \"@streq EXPLICIT\" \"id:11,deny,status:451\"\n",
+            ))
+            .unwrap();
+        assert_eq!(
+            rules.transaction(Request::new("INHERIT")).process_request_headers(),
+            Outcome::Continue
+        );
+        assert_eq!(
+            rules.transaction(Request::new("EXPLICIT")).process_request_headers(),
+            Outcome::Deny {
+                status: 451,
+                rule_id: 11
+            }
+        );
+    }
+
+    #[test]
     fn rejects_inherited_transform_and_non_phase_one_default() {
         for directive in [
             "SecDefaultAction \"phase:1,deny,t:lowercase\"\n",
