@@ -98,6 +98,21 @@ def frame(case):
     return "\t".join(fields)
 
 
+def parse_observation(observation):
+    """Expose actual adapter outcomes without treating them as fixture assertions."""
+    acceptance, separator, stages = observation.partition(";stages=")
+    if not separator or acceptance not in ("accepted=true", "accepted=false"):
+        return {"kind": "diagnostic", "diagnostic": observation}
+    parsed_stages = []
+    for stage in stages.split(","):
+        name, equals, result = stage.partition("=")
+        if not equals:
+            return {"kind": "diagnostic", "diagnostic": observation}
+        parsed_stages.append({"stage": name, "result": result})
+    return {"kind": "acceptance" if acceptance.endswith("true") else "rejection",
+            "stages": parsed_stages}
+
+
 def main():
     if len(sys.argv) != 2:
         raise SystemExit("usage: run_rust_batch.py REGRESSION_DIRECTORY")
@@ -183,8 +198,14 @@ def main():
                     totals["errors"] += 1
                 else:
                     status, _, observation = line.partition("\t")
-                    item = {"source": source_id, "source_file_sha256": hashlib.sha256(raw).hexdigest(), "source_record_byte_range": [raw_start, raw_end], "source_record_utf8_hex": raw_record.hex(), "disposition": "phase1_only_incomplete" if status == "observed" else "rust_rejected",
-                            "observation": observation, "expected": case.get("expected"), "assertions": assertion_dispositions(case.get("expected")),
+                    if status == "error":
+                        actual = {"kind": "diagnostic", "diagnostic": observation}
+                        disposition = "rust_rejected"
+                    else:
+                        actual = parse_observation(observation)
+                        disposition = "phase1_only_incomplete"
+                    item = {"source": source_id, "source_file_sha256": hashlib.sha256(raw).hexdigest(), "source_record_byte_range": [raw_start, raw_end], "source_record_utf8_hex": raw_record.hex(), "disposition": disposition,
+                            "observation": observation, "actual": actual, "expected": case.get("expected"), "assertions": assertion_dispositions(case.get("expected")),
                             "fixture_rule_strings_utf8_hex": [hx(rule) for rule in case["rules"]],
                             # regression_test.cc appends every JSON rule string
                             # followed by LF; retain the precise source bytes

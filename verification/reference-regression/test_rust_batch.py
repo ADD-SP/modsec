@@ -137,3 +137,18 @@ class RustStreamingBridgeTests(unittest.TestCase):
         self.assertEqual(case["disposition"], "adapter_error")
         self.assertIn("bridge_start_error", case["reason"])
         self.assertEqual(rows[-1]["summary"]["errors"], 1)
+
+class RustObservationTests(unittest.TestCase):
+    def test_actual_acceptance_rejection_and_stages_are_structured(self):
+        accepted = MODULE.parse_observation("accepted=true;stages=request_headers=continue,request_body=continue")
+        self.assertEqual(accepted["kind"], "acceptance")
+        self.assertEqual(accepted["stages"], [
+            {"stage": "request_headers", "result": "continue"},
+            {"stage": "request_body", "result": "continue"}])
+        rejected = MODULE.parse_observation("accepted=false;stages=request_headers=deny,status=403,rule_id=9")
+        self.assertEqual(rejected["kind"], "rejection")
+        self.assertEqual(rejected["stages"][0]["result"], "deny")
+
+    def test_malformed_observation_is_diagnostic_not_rejection(self):
+        result = MODULE.parse_observation("request_headers_error:bad input")
+        self.assertEqual(result, {"kind": "diagnostic", "diagnostic": "request_headers_error:bad input"})
