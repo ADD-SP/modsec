@@ -29,6 +29,16 @@ pub(super) fn request_headers(
                 };
                 crate::operators::negate(matched, *negated)
             }
+            RuleCondition::TxCount {
+                name,
+                operator,
+                parameter,
+            } => {
+                let reference_text = format!("&TX:{name}");
+                let reference = crate::state::TxReference::parse(&reference_text)?;
+                let count = state.lookup(reference)?.count.to_string();
+                operator.evaluate(count.as_bytes(), parameter.as_bytes())
+            }
         };
         if !matches {
             continue;

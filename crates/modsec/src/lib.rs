@@ -98,6 +98,12 @@ enum RuleCondition {
         parameter: String,
         negated: bool,
     },
+    /// Compare the scalar TX collection cardinality using a numeric operator.
+    TxCount {
+        name: String,
+        operator: NumericOperator,
+        parameter: String,
+    },
 }
 #[derive(Debug, Clone, Copy)]
 enum MethodOperator {
@@ -113,7 +119,6 @@ enum RuleAction {
     /// Stop request processing with the configured status.
     Deny { status: u16 },
     /// Apply a compiled TX setvar expression after a rule matches.
-    #[allow(dead_code)] // Constructed by the generated-PEG lowering change.
     SetVar { expression: Vec<u8> },
 }
 

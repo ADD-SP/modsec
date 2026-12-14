@@ -176,3 +176,68 @@ fn public_transaction_tx_state_is_byte_preserving_and_isolated() {
     assert_eq!(first.tx_get("sample").unwrap(), Some(bytes.as_slice()));
     assert_eq!(second.tx_get("TX.sample").unwrap(), None);
 }
+
+#[test]
+fn executes_original_crs_setup_and_paranoia_defaults_with_absent_and_presupplied_tx() {
+    // Verbatim directives from the pinned CRS 4.31.0 setup and initialization files.
+    let source = r#"SecRuleEngine On
+SecAction \
+    "id:900990,\
+    phase:1,\
+    pass,\
+    t:none,\
+    nolog,\
+    tag:'OWASP_CRS',\
+    ver:'OWASP_CRS/4.31.0',\
+    setvar:tx.crs_setup_version=4310"
+SecRule &TX:blocking_paranoia_level "@eq 0" \
+    "id:901120,\
+    phase:1,\
+    pass,\
+    nolog,\
+    tag:'OWASP_CRS',\
+    ver:'OWASP_CRS/4.31.0',\
+    setvar:'tx.blocking_paranoia_level=1'"
+SecRule &TX:detection_paranoia_level "@eq 0" \
+    "id:901125,\
+    phase:1,\
+    pass,\
+    nolog,\
+    tag:'OWASP_CRS',\
+    ver:'OWASP_CRS/4.31.0',\
+    setvar:'tx.detection_paranoia_level=%{TX.blocking_paranoia_level}'"#;
+    let rules = Engine.load(source).unwrap();
+    let mut missing = rules.transaction(Request::new("GET"));
+    assert_eq!(
+        missing.process_request_headers().unwrap(),
+        Outcome::Continue
+    );
+    assert_eq!(
+        missing.tx_get("crs_setup_version").unwrap(),
+        Some(b"4310".as_slice())
+    );
+    assert_eq!(
+        missing.tx_get("blocking_paranoia_level").unwrap(),
+        Some(b"1".as_slice())
+    );
+    assert_eq!(
+        missing.tx_get("detection_paranoia_level").unwrap(),
+        Some(b"1".as_slice())
+    );
+
+    let mut existing = rules.transaction(Request::new("GET"));
+    existing.tx_set("blocking_paranoia_level", b"3").unwrap();
+    existing.tx_set("detection_paranoia_level", b"4").unwrap();
+    assert_eq!(
+        existing.process_request_headers().unwrap(),
+        Outcome::Continue
+    );
+    assert_eq!(
+        existing.tx_get("blocking_paranoia_level").unwrap(),
+        Some(b"3".as_slice())
+    );
+    assert_eq!(
+        existing.tx_get("detection_paranoia_level").unwrap(),
+        Some(b"4".as_slice())
+    );
+}

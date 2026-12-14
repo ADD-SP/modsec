@@ -53,8 +53,12 @@ pub(super) fn compile(
                         || action.starts_with("ver:")
                     {
                     } else if action.starts_with("setvar:") {
+                        let normalized = action
+                            .replace("setvar:'", "setvar:")
+                            .trim_end_matches('\'')
+                            .to_owned();
                         compiled.push(RuleAction::SetVar {
-                            expression: action.as_bytes().to_vec(),
+                            expression: normalized.into_bytes(),
                         });
                     } else {
                         return Err(LoadError::new(
@@ -85,9 +89,9 @@ pub(super) fn compile(
                 actions,
                 line,
             } => {
-                if variable != "REQUEST_METHOD" {
-                    return Err(LoadError::new(line, "unsupported variable"));
-                }
+                let tx_count = variable
+                    .strip_prefix("&TX:")
+                    .or_else(|| variable.strip_prefix("&tx:"));
                 let (operator, negated) = operator
                     .strip_prefix('!')
                     .map_or((operator.as_str(), false), |s| (s, true));
@@ -107,6 +111,7 @@ pub(super) fn compile(
                 };
                 let (mut id, mut status, mut phase, mut deny, mut pass) =
                     (None, None, None, false, false);
+                let mut compiled_actions = Vec::new();
                 for action in actions.split(',').map(str::trim) {
                     if let Some(v) = action.strip_prefix("id:") {
                         id = Some(
@@ -127,6 +132,19 @@ pub(super) fn compile(
                         deny = true;
                     } else if action == "pass" {
                         pass = true;
+                    } else if action == "nolog"
+                        || action.starts_with("tag:")
+                        || action.starts_with("ver:")
+                        || action.starts_with("t:")
+                    {
+                    } else if action.starts_with("setvar:") {
+                        let normalized = action
+                            .replace("setvar:'", "setvar:")
+                            .trim_end_matches('\'')
+                            .to_owned();
+                        compiled_actions.push(RuleAction::SetVar {
+                            expression: normalized.into_bytes(),
+                        });
                     } else {
                         return Err(LoadError::new(
                             line,
@@ -136,8 +154,8 @@ pub(super) fn compile(
                 }
                 let id = id.ok_or_else(|| LoadError::new(line, "missing id"))?;
                 let phase = phase.ok_or_else(|| LoadError::new(line, "missing phase"))?;
-                if phase != 1 || !deny {
-                    return Err(LoadError::new(line, "rule requires phase:1 and deny"));
+                if phase != 1 || (!deny && compiled_actions.is_empty()) {
+                    return Err(LoadError::new(line, "unsupported rule actions or phase"));
                 }
                 if id == 0 {
                     return Err(LoadError::new(line, "id must be nonzero"));
@@ -149,16 +167,41 @@ pub(super) fn compile(
                 if !(100..=599).contains(&status) {
                     return Err(LoadError::new(line, "status must be between 100 and 599"));
                 }
-                rules.push(Rule {
-                    condition: RuleCondition::MethodOperator {
+                let condition = if let Some(name) = tx_count {
+                    if !matches!(operator, MethodOperator::Numeric(_)) {
+                        return Err(LoadError::new(line, "TX count requires numeric operator"));
+                    }
+                    crate::state::TxReference::parse(&format!("TX:{name}"))
+                        .map_err(|_| LoadError::new(line, "invalid TX count variable"))?;
+                    let MethodOperator::Numeric(numeric) = operator else {
+                        return Err(LoadError::new(line, "TX count requires numeric operator"));
+                    };
+                    RuleCondition::TxCount {
+                        name: name.to_owned(),
+                        operator: numeric,
+                        parameter: parameter.to_owned(),
+                    }
+                } else {
+                    if variable != "REQUEST_METHOD" {
+                        return Err(LoadError::new(line, "unsupported variable"));
+                    }
+                    RuleCondition::MethodOperator {
                         operator,
                         parameter: parameter.to_owned(),
                         negated,
-                    },
-                    actions: if pass {
+                    }
+                };
+                if deny {
+                    compiled_actions.push(RuleAction::Deny { status });
+                } else if pass && compiled_actions.is_empty() {
+                    compiled_actions.push(RuleAction::Pass);
+                }
+                rules.push(Rule {
+                    condition,
+                    actions: if compiled_actions.is_empty() && pass {
                         vec![RuleAction::Pass, RuleAction::Deny { status }]
                     } else {
-                        vec![RuleAction::Deny { status }]
+                        compiled_actions
                     },
                     id,
                     phase,
