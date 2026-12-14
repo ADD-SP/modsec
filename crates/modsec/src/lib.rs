@@ -281,6 +281,8 @@ enum RuleAction {
     SetAuditEngine(AuditEngineMode),
     /// Select the URL-encoded request body processor for later phases.
     RequestBodyProcessorUrlEncoded,
+    /// Select the JSON request body processor for later phases.
+    RequestBodyProcessorJson,
     /// Exclude later rules by identifier, inclusive ranges supported.
     RemoveById {
         ids: Vec<u32>,
@@ -383,21 +385,6 @@ impl RuleSet {
                 })
                 .filter(|v| v.eq_ignore_ascii_case(b"application/x-www-form-urlencoded"))
                 .map(|_| "URLENCODED".to_owned())
-                .or_else(|| {
-                    request
-                        .headers()
-                        .iter()
-                        .find(|h| h.name.eq_ignore_ascii_case(b"Content-Type"))
-                        .map(|h| {
-                            h.value
-                                .split(|b| *b == b';')
-                                .next()
-                                .unwrap_or_default()
-                                .trim_ascii()
-                        })
-                        .filter(|v| v.eq_ignore_ascii_case(b"application/json"))
-                        .map(|_| "JSON".to_owned())
-                })
                 .unwrap_or_default(),
             request_body_supports_no_files_limit: request
                 .headers()
