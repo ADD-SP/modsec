@@ -152,6 +152,28 @@ SecRule SERVER_PORT "@streq 8081" "id:910021,phase:1,pass,log,msg:'port'"
         self.assertEqual(result.returncode,0,result.stderr.decode())
         for rule_id in (910020,910021): self.assertIn(f"rule\t{rule_id}".encode(),result.stdout)
 
+    def test_protocol_token_maps_to_numeric_public_version(self):
+        rules='''SecRuleEngine On
+SecRule REQUEST_PROTOCOL "@streq HTTP/HTTP/1.1" "id:910030,phase:1,pass,log,msg:'protocol observation'"
+SecRule REQUEST_PROTOCOL "@streq HTTP/1.1" "id:910031,phase:1,pass,log,msg:'numeric observation'"
+'''
+        for token in (b"HTTP/1.1", b"1.1"):
+            frame=b"MRQ4"+b"".join(struct.pack(">I",len(x))+x for x in (b"GET",b"/",token,b"127.0.0.1",b"80"))+struct.pack(">I",0)+struct.pack(">I",0)
+            with tempfile.TemporaryDirectory() as tmp:
+                path=Path(tmp)/"protocol.conf"; path.write_text(rules)
+                result=subprocess.run([str(self.binary),str(path)],input=frame,capture_output=True)
+            self.assertEqual(result.returncode,0,result.stderr.decode())
+            self.assertIn(b"rule\t910031",result.stdout)
+            self.assertNotIn(b"rule\t910030",result.stdout)
+
+    def test_malformed_protocol_tokens_rejected(self):
+        for token in (b"HTTP/1.1x",b"HTTP/",b"1",b"HTTP/HTTP/1.1"):
+            frame=b"MRQ4"+b"".join(struct.pack(">I",len(x))+x for x in (b"GET",b"/",token,b"127.0.0.1",b"80"))+struct.pack(">I",0)+struct.pack(">I",0)
+            with tempfile.TemporaryDirectory() as tmp:
+                path=Path(tmp)/"protocol.conf"; path.write_text("SecRuleEngine On\n")
+                result=subprocess.run([str(self.binary),str(path)],input=frame,capture_output=True)
+            self.assertEqual(result.returncode,2)
+
     def test_malformed_mrq3_connection_and_trailing_frame_rejected(self):
         with tempfile.TemporaryDirectory() as tmp:
             path=Path(tmp)/"empty.conf"; path.write_text("SecRuleEngine On\n")

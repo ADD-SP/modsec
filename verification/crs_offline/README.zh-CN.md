@@ -13,7 +13,7 @@ python3 -m unittest discover -s verification/crs_offline -p 'test_*.py'
 
 PyYAML 6.0.2 是成熟版本（发布于 2024-09-29），采用 MIT 许可；选择它是因为缩进正则无法忠实恢复 YAML 语义。适配器使用 `yaml.safe_load`，不启用任意 Python 对象构造器。该依赖不是 Rust/运行时依赖。可复现环境应使用上述精确版本，并在运行记录中保留常规包管理器来源及哈希。
 
-`adapter.py` 按原顺序物化每个用例和阶段，保留来源/测试/规则标识、完整解码后的 FTW `input` 映射及原始 `output` 谓词映射。文本请求/响应值提供 UTF-8 字节视图；缺失字段保持缺失，任意嵌套值仍可从 `input` 读取。重放器将提供的 `dest_addr`、`port` 和版本映射至公开的 `processConnection` / `processURI` API；缺失连接字段沿用本地环回默认值，且不会打开套接字。夹具字节串按 YAML 标量解码规则处理；应保留原始夹具并计算哈希以便字节级溯源。
+`adapter.py` 按原顺序物化每个用例和阶段，保留来源/测试/规则标识、完整解码后的 FTW `input` 映射及原始 `output` 谓词映射。文本请求/响应值提供 UTF-8 字节视图；缺失字段保持缺失，任意嵌套值仍可从 `input` 读取。须保留并哈希原始夹具以提供字节级证据，解码后的 YAML 不能替代源字节。v3.0.17 的 `processURI` 只接受数字版本（`1.0`、`1.1`、`2.0`）：其实现会自行拼接 `HTTP/` 生成 `REQUEST_PROTOCOL`。离线测试 runner 将 FTW 的 `HTTP/1.1` 明确映射为 `1.1`，数字版本保持原样；拒绝格式错误或其他 token。这样观察值是 `HTTP/1.1`，而非错误的 `HTTP/HTTP/1.1`。该映射仅用于测试适配器。连接映射及本地环回默认值不变。
 
 ## 来源与清单
 

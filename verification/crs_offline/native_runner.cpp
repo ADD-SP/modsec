@@ -7,6 +7,18 @@
 #include <cstdint>
 #include <iomanip>
 #include <stdexcept>
+#include <regex>
+
+// FTW carries the protocol token (for example HTTP/1.1); processURI expects
+// only the numeric version and itself prefixes HTTP/ to REQUEST_PROTOCOL.
+static std::string apiVersion(const std::string &token) {
+    static const std::regex numeric(R"(^[0-9]+\.[0-9]+$)");
+    static const std::regex protocol(R"(^HTTP/([0-9]+\.[0-9]+)$)");
+    std::smatch match;
+    if (std::regex_match(token, numeric)) return token;
+    if (std::regex_match(token, match, protocol)) return match[1].str();
+    throw std::invalid_argument("invalid_http_version");
+}
 
 // Binary stdin protocol: MRQ3 carries destination plus response; MRQ4 destination only.
 // Length-prefixed fields preserve embedded NUL bytes.
@@ -44,7 +56,9 @@ int main(int argc, char **argv) {
     }
     uint32_t count; if (!readU32(count) || count>100000) { std::cerr << "invalid_header_count\n"; return 2; }
     modsecurity::Transaction tx(&engine,&rules,nullptr); int rc=tx.processConnection("127.0.0.1",12345,dest_addr.c_str(),dest_port);
-    if (rc>=0) rc=tx.processURI(uri.c_str(),method.c_str(),version.c_str());
+    std::string api_version;
+    try { api_version=apiVersion(version); } catch (...) { std::cerr << "invalid_http_version\n"; return 2; }
+    if (rc>=0) rc=tx.processURI(uri.c_str(),method.c_str(),api_version.c_str());
     for(uint32_t i=0;rc>=0 && i<count;i++) { std::string k,v; if(!readBytes(k)||!readBytes(v)){std::cerr<<"truncated_header\n";return 2;} rc=tx.addRequestHeader(reinterpret_cast<const unsigned char*>(k.data()),k.size(),reinterpret_cast<const unsigned char*>(v.data()),v.size()); }
     std::string body; if(!readBytes(body)){std::cerr<<"truncated_body\n";return 2;}
     if(rc>=0) rc=tx.processRequestHeaders();
