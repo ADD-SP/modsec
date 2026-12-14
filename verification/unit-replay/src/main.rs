@@ -5,9 +5,15 @@ fn decode(hex: &str) -> Result<Vec<u8>, &'static str> {
     if !hex.len().is_multiple_of(2) {
         return Err("invalid_hex_length");
     }
-    (0..hex.len())
-        .step_by(2)
-        .map(|i| u8::from_str_radix(&hex[i..i + 2], 16).map_err(|_| "invalid_hex"))
+    hex.as_bytes()
+        .as_chunks::<2>()
+        .0
+        .iter()
+        .map(|pair| {
+            let high = (pair[0] as char).to_digit(16).ok_or("invalid_hex")?;
+            let low = (pair[1] as char).to_digit(16).ok_or("invalid_hex")?;
+            Ok(((high << 4) | low) as u8)
+        })
         .collect()
 }
 
@@ -60,5 +66,10 @@ mod tests {
     #[test]
     fn missing_observation_kat_preserves_adapter_error() {
         assert_eq!(process_line("contains\t4z\t47"), "invalid_hex");
+    }
+
+    #[test]
+    fn non_ascii_hex_is_an_adapter_error_not_a_panic() {
+        assert_eq!(process_line("beginsWith\t💩\t00"), "invalid_hex");
     }
 }
