@@ -676,8 +676,20 @@ impl Engine {
                             && operand.ends_with('"')
                             && operand.len() >= 2
                         {
+                            if operand[1..operand.len() - 1].contains('"') {
+                                return Err(LoadError::new(
+                                    line,
+                                    "invalid quoted SecAuditLog destination",
+                                ));
+                            }
                             operand[1..operand.len() - 1].to_owned()
                         } else {
+                            if operand.contains('"') {
+                                return Err(LoadError::new(
+                                    line,
+                                    "invalid quoted SecAuditLog destination",
+                                ));
+                            }
                             operand.to_owned()
                         };
                         if path.is_empty() || path.contains(' ') {
