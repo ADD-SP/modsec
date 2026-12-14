@@ -109,10 +109,20 @@ fn main() {
 // Stage stream is byte preserving: RULES <hex>, then STAGE <id> <method-hex>\n.
 // Responses are deliberately explicit: this first bridge supports request-header
 // lifecycle observations only and refuses rather than fabricating other stages.
+struct StageFrame {
+    id: String,
+    method: Vec<u8>,
+    uri: Vec<u8>,
+    version: Vec<u8>,
+    headers: Vec<(Vec<u8>, Vec<u8>)>,
+    body: Option<Vec<u8>>,
+}
+
 fn run_stage_stream() {
-    use modsec::{Engine, Request};
+    use modsec::{Engine, Header, Request};
     let stdin = io::stdin();
     let mut rules = None;
+    let mut stages: Vec<StageFrame> = Vec::new();
     for line in stdin.lock().lines() {
         let Ok(line) = line else { break };
         let fields: Vec<_> = line.split('\t').collect();
@@ -139,35 +149,93 @@ fn run_stage_stream() {
                     None
                 }
             };
-        } else if fields.len() == 3 && fields[0] == "STAGE" {
-            let Some(set) = rules.as_ref() else {
-                println!("STAGE\t{}\terror\trules_unavailable", fields[1]);
+        } else if fields.len() == 5 && fields[0] == "STAGE" {
+            let (Ok(method), Ok(uri), Ok(version)) =
+                (decode(fields[2]), decode(fields[3]), decode(fields[4]))
+            else {
+                println!("STAGE\t{}\terror\tinvalid_hex", fields[1]);
+                continue;
+            };
+            stages.push(StageFrame {
+                id: fields[1].to_owned(),
+                method,
+                uri,
+                version,
+                headers: Vec::new(),
+                body: None,
+            });
+        } else if fields.len() == 4 && fields[0] == "HEADER" {
+            let Some(stage) = stages.last_mut().filter(|s| s.id == fields[1]) else {
+                println!("FRAME\terror\theader_without_stage");
+                continue;
+            };
+            match (decode(fields[2]), decode(fields[3])) {
+                (Ok(n), Ok(v)) => stage.headers.push((n, v)),
+                _ => println!("FRAME\terror\tinvalid_header_hex"),
+            }
+        } else if fields.len() == 3 && fields[0] == "BODY" {
+            let Some(stage) = stages.last_mut().filter(|s| s.id == fields[1]) else {
+                println!("FRAME\terror\tbody_without_stage");
                 continue;
             };
             match decode(fields[2]) {
-                Ok(method) => match std::str::from_utf8(&method) {
-                    Ok(method) => {
-                        let mut tx = set.transaction(Request::new(method));
-                        match tx.process_request_headers() {
-                            Ok(outcome) => println!(
-                                "STAGE\t{}\t{:?}\t{}",
-                                fields[1],
-                                outcome,
-                                tx.messages()
-                                    .iter()
-                                    .map(|m| m.rule_id.to_string())
-                                    .collect::<Vec<_>>()
-                                    .join(",")
-                            ),
-                            Err(error) => println!("STAGE\t{}\terror\t{}", fields[1], error),
-                        }
-                    }
-                    Err(_) => println!("STAGE\t{}\terror\tinvalid_method_utf8", fields[1]),
-                },
-                Err(error) => println!("STAGE\t{}\terror\t{error}", fields[1]),
+                Ok(b) => stage.body = Some(b),
+                Err(e) => println!("FRAME\terror\t{e}"),
             }
         } else {
             println!("FRAME\terror\tmalformed_or_unsupported");
+        }
+    }
+    for stage in stages {
+        let StageFrame {
+            id,
+            method,
+            uri,
+            version,
+            headers: raw_headers,
+            body,
+        } = stage;
+        let Some(set) = rules.as_ref() else {
+            println!("STAGE\t{id}\terror\trules_unavailable");
+            continue;
+        };
+        let headers: Vec<_> = raw_headers
+            .iter()
+            .map(|(name, value)| Header { name, value })
+            .collect();
+        let mut request = Request::with_uri(&method, &uri).with_headers(&headers);
+        if !version.is_empty() {
+            request = request.with_protocol(&version);
+        }
+        if let Some(body) = body.as_deref() {
+            request = request.with_request_body(body);
+        }
+        let mut tx = set.transaction(request);
+        match tx.process_request_headers() {
+            Ok(outcome) => println!(
+                "STAGE\t{id}\tHEADERS\t{:?}\t{}",
+                outcome,
+                tx.messages()
+                    .iter()
+                    .map(|m| m.rule_id.to_string())
+                    .collect::<Vec<_>>()
+                    .join(",")
+            ),
+            Err(error) => println!("STAGE\t{id}\tHEADERS\terror\t{error}"),
+        }
+        if body.is_some() {
+            match tx.process_request_body() {
+                Ok(outcome) => println!(
+                    "STAGE\t{id}\tBODY\t{:?}\t{}",
+                    outcome,
+                    tx.messages()
+                        .iter()
+                        .map(|m| m.rule_id.to_string())
+                        .collect::<Vec<_>>()
+                        .join(",")
+                ),
+                Err(error) => println!("STAGE\t{id}\tBODY\terror\t{error}"),
+            }
         }
     }
 }
@@ -217,6 +285,36 @@ mod tests {
             .load("SecRuleEngine On\nSecRule REQUEST_METHOD \"@unknown x\" \"id:73002,phase:1\"\n")
             .unwrap_err();
         assert_eq!(error.line(), 2);
+    }
+    #[test]
+    fn public_engine_stage_bridge_carries_uri_duplicate_empty_headers_and_body() {
+        let source = "SecRuleEngine On\nSecRule REQUEST_URI \"@contains /fruit\" \"id:73011,phase:1,pass\"\nSecRule REQUEST_HEADERS:X-Label \"@streq color\" \"id:73012,phase:1,pass\"\nSecRule REQUEST_BODY \"@streq pear\" \"id:73013,phase:2,pass\"\n";
+        let rules = Engine.load(source).unwrap();
+        let headers = [
+            modsec::Header {
+                name: b"X-Label",
+                value: b"",
+            },
+            modsec::Header {
+                name: b"X-Label",
+                value: b"color",
+            },
+        ];
+        let mut tx = rules.transaction(
+            Request::with_uri(b"GET", b"/fruit?q=1")
+                .with_headers(&headers)
+                .with_request_body(b"pear"),
+        );
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        assert_eq!(
+            tx.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>(),
+            vec![73011, 73012]
+        );
+        assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+        assert_eq!(
+            tx.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>(),
+            vec![73011, 73012, 73013]
+        );
     }
     #[test]
     fn ip_match_known_answers_and_invalid_parameters() {
