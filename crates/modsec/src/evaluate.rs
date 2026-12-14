@@ -160,13 +160,11 @@ pub(super) fn request_headers(
                         }
                         continue;
                     }
+                    // MATCHED_VAR is retained for action macros, but the reference
+                    // engine does not expose that context as a rule target (v3.0.17
+                    // public-API probe; see MATCHED-VAR-TARGET-001).
                     let candidate_values = if selector.eq_ignore_ascii_case("MATCHED_VAR") {
-                        state.matched_value().map(|value| {
-                            vec![crate::variables::Value {
-                                key: None,
-                                bytes: std::borrow::Cow::Borrowed(value),
-                            }]
-                        })
+                        None
                     } else if let Some(selected) = &selected {
                         let family = selector
                             .split(':')
