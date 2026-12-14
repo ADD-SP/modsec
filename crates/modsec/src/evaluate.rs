@@ -33,6 +33,9 @@ pub(super) fn request_headers(
             continue;
         }
         let mut captures = None;
+        // Capture ranges belong to the exact subject matched, not mutable TX
+        // state after this rule's earlier actions have run.
+        let mut capture_subject: Option<Vec<u8>> = None;
         let matches = match &rule.condition {
             RuleCondition::Always => true,
             RuleCondition::Marker { .. } => false,
@@ -47,6 +50,9 @@ pub(super) fn request_headers(
                     MethodOperator::Regex { regex, negated } => {
                         if !negated {
                             captures = regex.captures(method)?;
+                            if captures.is_some() {
+                                capture_subject = Some(method.to_vec());
+                            }
                             captures.is_some()
                         } else {
                             crate::operators::negate(regex.is_match(method)?, *negated)
@@ -74,6 +80,9 @@ pub(super) fn request_headers(
                         MethodOperator::Numeric(op) => op.evaluate(value, &rhs),
                         MethodOperator::Regex { regex, .. } => {
                             captures = regex.captures(value)?;
+                            if captures.is_some() {
+                                capture_subject = Some(value.to_vec());
+                            }
                             captures.is_some()
                         }
                     },
@@ -112,12 +121,8 @@ pub(super) fn request_headers(
                         for (index, range) in captures.iter().enumerate() {
                             let name = index.to_string();
                             if let Some(range) = range {
-                                let subject = match &rule.condition {
-                                    RuleCondition::MethodOperator { .. } => method,
-                                    RuleCondition::TxValue { name, .. } => {
-                                        state.get_bytes(name)?.unwrap_or_default()
-                                    }
-                                    _ => &[],
+                                let Some(subject) = capture_subject.as_deref() else {
+                                    continue;
                                 };
                                 state.set_bytes(&name, subject[range.clone()].to_vec())?;
                             }

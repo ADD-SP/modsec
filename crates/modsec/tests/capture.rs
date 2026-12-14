@@ -43,3 +43,20 @@ fn capture_preserves_non_utf8_and_rejects_malformed_pattern() {
             .is_err()
     );
 }
+
+#[test]
+fn tx_capture_uses_matched_bytes_even_if_an_earlier_action_mutates_tx() {
+    let rules = Engine
+        .load(
+            r#"SecRuleEngine On
+SecAction "id:3,phase:1,pass,nolog,setvar:TX.source=abcdef"
+SecRule TX:source "@rx (abcdef)" "id:4,phase:1,pass,setvar:TX.source=x,capture"
+"#,
+        )
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.tx_get("TX.source").unwrap(), Some(&b"x"[..]));
+    assert_eq!(tx.tx_get("TX.0").unwrap(), Some(&b"abcdef"[..]));
+    assert_eq!(tx.tx_get("TX.1").unwrap(), Some(&b"abcdef"[..]));
+}
