@@ -9,9 +9,11 @@ transformations. A second quoted argument may supply additional actions.
 `auditlog` and `noauditlog` are retained and inherited into observable rule-message
 metadata (`RuleMessage::audit_logging`). This is an audit decision only: the
 engine does not write an audit sink.
-Rule-level `block` is accepted as a disruptive override and currently compiles
-to the engine's deny intervention; this does not implement ModSecurity's
-configurable blocking evaluator. A `block` SecDefaultAction is rejected.
+Rule-level `block` evaluates the applicable default action's disruptive choice:
+with inherited `pass` it does not deny, and with inherited `deny` it denies.
+Explicit rule-level `pass` or `deny` remains an override. This does not
+implement ModSecurity's configurable blocking evaluator. A `block`
+SecDefaultAction is rejected.
 Unsupported actions and malformed arguments return a structured error. Phase-1
 defaults are wired into the top-level rule compiler for disruptive-action,
 status, and logging inheritance. Defaults in phases 2–5 are currently rejected

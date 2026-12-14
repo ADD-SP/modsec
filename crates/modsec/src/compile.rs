@@ -363,14 +363,20 @@ pub(super) fn compile(
                     .or_else(|| phase1_default.as_ref().map(|d| d.phase as u8))
                     .ok_or_else(|| LoadError::new(line, "missing phase"))?;
                 let effective_deny = deny
-                    || block
+                    || (block
+                        && inherited.as_ref().is_some_and(|d| {
+                            d.disruptive == crate::defaults::DisruptiveAction::Deny
+                        }))
                     || (!pass
                         && inherited.as_ref().is_some_and(|d| {
                             d.disruptive == crate::defaults::DisruptiveAction::Deny
                         }));
                 let effective_pass = pass
                     || (!deny
-                        && !block
+                        && (!block
+                            || inherited.as_ref().is_some_and(|d| {
+                                d.disruptive == crate::defaults::DisruptiveAction::Pass
+                            }))
                         && inherited.as_ref().is_some_and(|d| {
                             d.disruptive == crate::defaults::DisruptiveAction::Pass
                         }));

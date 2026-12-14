@@ -152,13 +152,7 @@ fn crs_audit_default_and_rule_block_are_effective_decisions() {
     assert_eq!(get.messages()[0].message.as_deref(), Some("inherited"));
 
     let mut post = rules.transaction(Request::new("POST"));
-    assert_eq!(
-        post.process_request_headers().unwrap(),
-        Outcome::Deny {
-            status: 418,
-            rule_id: 7032
-        }
-    );
+    assert_eq!(post.process_request_headers().unwrap(), Outcome::Continue);
     assert_eq!(post.messages()[0].audit_logging, Some(false));
     assert_eq!(post.messages()[0].message.as_deref(), Some("blocked"));
 
@@ -171,4 +165,39 @@ fn crs_audit_default_and_rule_block_are_effective_decisions() {
         }
     );
     assert_eq!(put.messages()[0].audit_logging, Some(false));
+}
+
+#[test]
+fn block_uses_inherited_disruptive_default_but_explicit_action_overrides() {
+    use modsec::{Engine, Outcome, Request};
+    for (default, expected) in [("pass", false), ("deny", true)] {
+        let config = format!(
+            "SecRuleEngine On\nSecDefaultAction \"phase:1,{default}\"\nSecRule REQUEST_METHOD \"@streq POST\" \"id:7040,block\"\n"
+        );
+        let rules = Engine.load(&config).unwrap();
+        let mut tx = rules.transaction(Request::new("POST"));
+        let result = tx.process_request_headers().unwrap();
+        assert_eq!(
+            matches!(result, Outcome::Deny { .. }),
+            expected,
+            "default {default}"
+        );
+    }
+    for (ordering, expected) in [
+        ("block,deny", true),
+        ("deny,block", true),
+        ("block,pass", false),
+    ] {
+        let config = format!(
+            "SecRuleEngine On\nSecDefaultAction \"phase:1,pass\"\nSecRule REQUEST_METHOD \"@streq POST\" \"id:7041,{ordering}\"\n"
+        );
+        let rules = Engine.load(&config).unwrap();
+        let mut tx = rules.transaction(Request::new("POST"));
+        let result = tx.process_request_headers().unwrap();
+        assert_eq!(
+            matches!(result, Outcome::Deny { .. }),
+            expected,
+            "actions {ordering}"
+        );
+    }
 }
