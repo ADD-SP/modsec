@@ -679,6 +679,7 @@ pub(super) fn compile(
                         "REQUEST_COOKIES",
                         "MULTIPART_PART_HEADERS",
                         "FILES",
+                        "FILES_NAMES",
                     ]
                     .iter()
                     .any(|supported| family.eq_ignore_ascii_case(supported))
