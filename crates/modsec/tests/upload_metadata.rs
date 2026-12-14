@@ -68,3 +68,56 @@ fn public_rules_observe_upload_field_and_client_filename_by_phase_and_transactio
     );
     assert_eq!(isolated.process_request_body().unwrap(), Outcome::Continue);
 }
+
+#[test]
+fn public_rules_preserve_duplicate_field_labels_and_count_each_file() {
+    let labels = [
+        UploadMetadata {
+            field_name: b"upload",
+            file_name: b"first.bin",
+        },
+        UploadMetadata {
+            field_name: b"upload",
+            file_name: &[0xff, b'x'],
+        },
+    ];
+    let request = Request::with_uri(b"POST", b"/").with_upload_metadata(&labels);
+    let names = Engine
+        .load("SecRuleEngine On\nSecRule FILES_NAMES \"@streq upload\" \"id:9110,phase:1,deny,status:403\"\n")
+        .unwrap();
+    let mut tx = names.transaction(request);
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 9110
+        }
+    );
+
+    let filenames = Engine
+        .load("SecRule FILES:upload \"@streq first.bin\" \"id:9111,phase:2,deny,status:403\"\nSecRule FILES:upload \"@streq first.bin\" \"id:9112,phase:2,deny,status:403\"\n")
+        .unwrap();
+    let mut tx = filenames.transaction(request);
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(
+        tx.process_request_body().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 9111
+        }
+    );
+
+    let counts = Engine
+        .load(
+            "SecRuleEngine On\nSecRule FILES_COUNT \"@eq 2\" \"id:9113,phase:1,deny,status:403\"\n",
+        )
+        .unwrap();
+    let mut tx = counts.transaction(request);
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 9113
+        }
+    );
+}
