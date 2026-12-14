@@ -300,7 +300,7 @@ fn audit_provably_disabled(rules: Option<&str>) -> bool {
     })
 }
 
-fn parse_audit_json(raw: &str) -> Result<Value, serde_json::Error> {
+fn parse_audit_json(raw: &str) -> Result<Value, String> {
     // ModSecurity's public rendering can be multipart-only or append JSON to
     // the native A--Z format. Normalize the portable sections when present.
     let sections = parse_audit_sections(raw);
@@ -308,8 +308,14 @@ fn parse_audit_json(raw: &str) -> Result<Value, serde_json::Error> {
         return Ok(Value::Object(sections));
     }
     let start = raw.find('{').unwrap_or(0);
-    let parsed: Value = serde_json::from_str(&raw[start..])?;
-    Ok(audit_json_sections(parsed.clone()).unwrap_or_else(|| normalize_audit_record(parsed)))
+    let parsed: Value = serde_json::from_str(&raw[start..]).map_err(|error| error.to_string())?;
+    if let Some(sections) = audit_json_sections(parsed.clone()) {
+        return Ok(sections);
+    }
+    if parsed.get("transaction_id").is_some() {
+        return Ok(normalize_audit_record(parsed));
+    }
+    Err("unsupported JSON audit record shape".to_owned())
 }
 
 fn audit_json_sections(value: Value) -> Option<Value> {
@@ -1080,6 +1086,9 @@ mod tests {
         assert_eq!(invalid["raw"], "not json");
         let other = audit_observation(&json!({"audit_raw":"also not json"}));
         assert_ne!(invalid, other);
+        let unknown_shape = audit_observation(&json!({"audit_raw":"{\"unexpected\":true}"}));
+        assert_eq!(unknown_shape["status"], "invalid");
+        assert_eq!(unknown_shape["raw"], "{\"unexpected\":true}");
         assert_eq!(
             audit_uncomparable(
                 &json!({"transactions":[{"audit_raw":"bad"}]}),
@@ -1100,11 +1109,11 @@ mod tests {
 
     #[test]
     fn audit_comparability_tracks_multiple_transactions_without_erasing_differences() {
-        let valid = json!({"transactions":[{"audit_raw":"{\"id\":1}"},{"audit_raw":"bad"},{"audit_raw":"nope"}]});
-        let other = json!({"transactions":[{"audit_raw":"{\"id\":2}"},{"audit_raw":"bad"},{"audit_raw":"different"}]});
+        let valid = json!({"transactions":[{"audit_raw":"{\"transaction_id\":1}"},{"audit_raw":"bad"},{"audit_raw":"nope"}]});
+        let other = json!({"transactions":[{"audit_raw":"{\"transaction_id\":2}"},{"audit_raw":"bad"},{"audit_raw":"different"}]});
         assert_eq!(audit_uncomparable(&valid, &other), [1, 2]);
-        let a = audit_observation(&json!({"audit_raw":"{\"id\":1}"}));
-        let b = audit_observation(&json!({"audit_raw":"{\"id\":2}"}));
+        let a = audit_observation(&json!({"audit_raw":"{\"transaction_id\":1}"}));
+        let b = audit_observation(&json!({"audit_raw":"{\"transaction_id\":2}"}));
         assert_ne!(a, b, "valid semantic audit differences remain observable");
     }
     #[test]
