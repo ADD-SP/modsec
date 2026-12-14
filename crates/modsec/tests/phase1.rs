@@ -84,6 +84,36 @@ fn css_decode_is_available_through_public_rule_pipeline() {
 }
 
 #[test]
+fn escape_seq_decode_runs_through_public_rules_and_rejects_unknown_spelling() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@streq POST\" \"id:256,phase:1,deny,t:escapeSeqDecode\"\n",
+        ))
+        .unwrap();
+    let mut decoded = rules.transaction(Request::new(r"\120OST"));
+    assert_eq!(
+        decoded.process_request_headers().unwrap(),
+        Outcome::Deny { status: 403, rule_id: 256 }
+    );
+
+    let reset = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@streq POST\" \"id:257,phase:1,deny,t:escapeSeqDecode,t:none\"\n",
+        ))
+        .unwrap();
+    let mut untransformed = reset.transaction(Request::new(r"\120OST"));
+    assert_eq!(
+        untransformed.process_request_headers().unwrap(),
+        Outcome::Continue
+    );
+    assert!(Engine
+        .load("SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq POST\" \"id:258,phase:1,pass,t:escapeSeqDecod\"\n")
+        .is_err());
+}
+
+#[test]
 fn utf8_to_unicode_runs_through_public_rule_pipeline() {
     let rules = Engine.load(concat!(
         "SecRuleEngine On\n",

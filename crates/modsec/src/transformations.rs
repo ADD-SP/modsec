@@ -1072,4 +1072,36 @@ mod tests {
             b"&amp;"
         );
     }
+
+    #[test]
+    fn escape_seq_decode_covers_escapes_malformed_bytes_and_borrowing() {
+        assert_eq!(
+            apply_transformations(br##"\a\b\f\n\r\t\v\?\'\"\\\x41\101"##, &[Transformation::EscapeSeqDecode]).as_ref(),
+            &[7, 8, 12, 10, 13, 9, 11, b'?', b'\'', b'"', b'\\', b'A', b'A']
+        );
+        assert_eq!(
+            apply_transformations(br##"label-\8-\x-\xg-\q\"##, &[Transformation::EscapeSeqDecode]).as_ref(),
+            br##"label-8-x-xg-q\"##
+        );
+        assert_eq!(
+            apply_transformations(&[b'\\', b'x', b'F', b'F', 0xff], &[Transformation::EscapeSeqDecode]).as_ref(),
+            &[0xff, 0xff]
+        );
+        assert!(matches!(
+            apply_transformations(b"ordinary label text", &[Transformation::EscapeSeqDecode]),
+            Cow::Borrowed(_)
+        ));
+        assert_eq!(
+            apply_transformations(br"\x41", &[Transformation::EscapeSeqDecode, Transformation::HexEncode, Transformation::None]).as_ref(),
+            br"\x41"
+        );
+        assert_eq!(
+            apply_transformations(br"\x41", &[Transformation::EscapeSeqDecode, Transformation::HexEncode]).as_ref(),
+            b"41"
+        );
+        assert_eq!(
+            apply_transformations(br"\x41", &[Transformation::HexEncode, Transformation::EscapeSeqDecode]).as_ref(),
+            b"5c783431"
+        );
+    }
 }
