@@ -20,14 +20,18 @@ int main() {
         std::string value = line.substr(c + 1);
         if (kind == "tfn") {
             std::unique_ptr<modsecurity::actions::transformations::Transformation> t(
-                modsecurity::actions::transformations::Transformation::instantiate(name));
+                modsecurity::actions::transformations::Transformation::instantiate("t:" + name));
             if (!t) { std::cout << "ERROR\tunknown transformation\n"; continue; }
-            const bool ok = t->transform(value, nullptr);
-            std::cout << (ok ? "OK" : "NO") << '\t' << value << '\n';
+            // Match upstream unit.cc: transform's return value is not the
+            // test result; the transformed value is the observable output.
+            t->transform(value, nullptr);
+            std::cout << "OK\t" << value << '\n';
         } else if (kind == "op") {
             std::unique_ptr<modsecurity::operators::Operator> op(
                 modsecurity::operators::Operator::instantiate(name, arg));
             if (!op) { std::cout << "ERROR\tunknown operator\n"; continue; }
+            std::string error;
+            op->init("", &error);
             const bool matched = op->evaluate(nullptr, value);
             std::cout << (matched ? "MATCH" : "NO_MATCH") << '\t' << value << '\n';
         } else { std::cerr << "invalid kind\n"; return 2; }
