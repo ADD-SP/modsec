@@ -250,6 +250,39 @@ fn compress_whitespace_loads_and_matches_benign_label_text_through_public_api() 
 }
 
 #[test]
+fn cmd_line_transform_is_available_through_public_engine_for_labels() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+        "SecRule REQUEST_METHOD \"@streq green-apple! red\" \"id:245,phase:1,deny,t:cmdLine\"\n",
+        ))
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("Green-apple!  red"));
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 245
+        }
+    );
+
+    let reset = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_METHOD \"@streq Green-apple!  red\" \"id:246,phase:1,deny,t:cmdLine,t:none\"\n",
+    )).unwrap();
+    let mut tx = reset.transaction(Request::new("Green-apple!  red"));
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 246
+        }
+    );
+
+    assert!(Engine.load("SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq Green\" \"id:247,phase:1,pass,t:cmdline\"\n").is_err());
+}
+
+#[test]
 fn base64_decode_preserves_unpadded_input_and_decodes_padded_input() {
     let rules = Engine.load(concat!(
         "SecRuleEngine On\n",

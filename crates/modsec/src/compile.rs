@@ -780,6 +780,7 @@ pub(super) fn compile(
                                 "base64Decode" => crate::Transformation::Base64Decode,
                                 "length" => crate::Transformation::Length,
                                 "compressWhitespace" => crate::Transformation::CompressWhitespace,
+                                "cmdLine" => crate::Transformation::CmdLine,
                                 "replaceComments" => crate::Transformation::ReplaceComments,
                                 "removeCommentsChar" => crate::Transformation::RemoveCommentsChar,
                                 _ => {
