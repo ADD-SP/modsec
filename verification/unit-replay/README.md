@@ -22,3 +22,26 @@ python3 verification/unit-replay/replay.py --mode stream \
 Input rows are `operator<TAB>input-hex<TAB>parameter-hex`; output is either
 `observed<TAB>0|1`, or a categorized adapter error. Expected values are never
 sent to Rust. The inventory remains untouched in `../unit-inventory`.
+
+## Wire-framing follow-up (T-104)
+
+The prior #113 replay observations were invalidated after review 6335963935
+identified that the stream caller's `.strip()` could erase extra records and
+whitespace before validation. Both modes now consume raw bytes and require
+exact LF-terminated records: stream expects exactly one output record; batch
+requires exactly one record per request. CRLF, missing LF, surplus blank/data
+records, and cardinality mismatches cannot produce boolean observations.
+Only recognized adapter errors (including `not_supported_operator`) retain
+their original classification; unknown/whitespace-mutated records become
+`malformed_adapter_output`.
+
+Clean rerun (`python3 verification/unit-replay/replay.py --mode stream --output
+/tmp/operators-stream.jsonl` and corresponding `--mode batch`) produced
+3,955 rows in each mode: 98 observed/assertion passes, 3,857 unsupported, and
+zero assertion failures, invalid data, or missing results. Stream and batch
+JSONL outputs were byte-identical (SHA-256
+`fe356b6c513b73a2f037b497b2a2eaeef2f566f9a2bb1216f660c0e70db1ed16`). Raw
+outputs are retained as artifacts `c0adfd47-84a2-49dd-a96b-003e7cb37573`
+(stream) and `f73a8054-47c8-4495-b30c-e52bd90b080a` (batch). The previous
+stream/batch observations are superseded, not parity evidence. No parity claim
+is made for unsupported cases; independent confirmation remains open.
