@@ -34,3 +34,14 @@ Capture remains unsupported/unverified in this slice. The original `make check`
 verdict is distinct from this adapter's computed actual values and comparisons.
 Run only with local synthetic inputs; it sends no network traffic. It is
 test-only and does not alter or instrument the reference installation.
+
+Current full replay (pinned v3.0.17 fixture tree): 4,336 rows were executed.
+4,261 comparisons pass; 75 are not validated as compatible. Of the latter,
+65 transformation rows compare differently because Python JSON expected strings
+are not decoded with the upstream harness's escape semantics; they are labeled
+`unresolved-not-validated`, not asserted as engine differences. Ten operator
+rows disagree with fixture expectations (five `pmFromFile`, one
+`validateByteRange`, four `validateUtf8Encoding`) and remain explicit failures
+for investigation. The JSONL report preserves each fixture, expected field and
+actual output; run `python3 verification/unit-inventory/run_reference.py` and
+capture stdout to reproduce. This custom replay is not `make check`.
