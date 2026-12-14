@@ -60,8 +60,13 @@ Verification commands: `cargo test --workspace --locked`,
 
 ## Current limitations
 
-No URI/header/body variables, chains, transformations, general operators,
-actions, persistence, audit logging, or later phases are implemented. The
+The public byte-transformation component currently supports `t:none`,
+`lowercase`, `trim`, `removeWhitespace`, `removeNulls`, `urlDecode`,
+`urlDecodeUni` (default US-ASCII mapping), `hexEncode`, a selected set of
+HTML named/numeric entities, and common JavaScript escapes. It applies
+transforms in order, preserves malformed escapes, and borrows unchanged input.
+The SecLang rule parser/evaluator does not yet accept or execute transformations.
+No URI/header/body variables, chains, general operators, actions, persistence, audit logging, or later phases are implemented. The
 parser handles this narrow subset and reports unsupported syntax with a line
 number. No ModSecurity compatibility claim beyond the tested subset is made.
 
@@ -108,6 +113,10 @@ Apache-2.0、MIT、Unicode-3.0，拒绝重复版本及通配符依赖，并仅�
 
 ### 当前限制
 
-尚未实现 URI/请求头/请求体变量、规则链、转换、通用操作符、其他动作、持久化、
+公开字节转换组件目前支持 `t:none`、`lowercase`、`trim`、`removeWhitespace`、
+`removeNulls`、`urlDecode`、默认 US-ASCII 映射的 `urlDecodeUni`、`hexEncode`、
+部分 HTML 命名/数字实体及常见 JavaScript 转义。转换按顺序执行，保留格式错误的转义，
+且输入未改变时借用原字节。SecLang 规则解析器/求值器尚不接受或执行转换。
+尚未实现 URI/请求头/请求体变量、规则链、通用操作符、其他动作、持久化、
 审计日志或后续阶段。解析器仅覆盖上述子集，遇到不支持语法会报告行号。除已测试
 子集外，不声称兼容 ModSecurity。
