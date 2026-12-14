@@ -179,7 +179,7 @@ fn run(v: Value, trusted: &str) -> Value {
             outs.push(json!({"stage_id":format!("{}#{i}:derived",id.as_str().unwrap_or("scenario")),"stage_id_provenance":"derived from scenario id and transaction index; input has no stage_id","ordinal":i,"status":inp.response.status,"status_provenance":"input response status; not host response status","intercepted":intercepted,"stages":stages,"server_logs":logs,"audit_messages":[],"audit_messages_status":"pending"}));
         }
         Ok(
-            json!({"id":id,"load":{"status":"accepted"},"transactions":outs,"observer_status":"partial_engine_execution"}),
+            json!({"id":id,"load":{"status":"accepted"},"transaction_count":outs.len(),"transactions":outs,"observer_status":"partial_engine_execution"}),
         )
     })();
     result.unwrap_or_else(|failure| {
@@ -187,7 +187,7 @@ fn run(v: Value, trusted: &str) -> Value {
             Failure::Load(e) => ("rejected", json!({"kind":format!("{:?}",e.kind),"display":e.to_string(),"context":e.context,"span":e.span.map(|s|json!({"source":s.source,"start":s.start,"end":s.end})),"source":std::error::Error::source(&e).map(ToString::to_string)})),
             Failure::Other(e) => ("unsupported", json!(e)),
         };
-        json!({"id":id,"load":{"status":status,"outcome":"execution_or_preflight_not_completed","detail":detail},"transactions":[],"observer_status":"partial_engine_execution"})
+        json!({"id":id,"load":{"status":status,"outcome":"execution_or_preflight_not_completed","detail":detail},"transaction_count":0,"transactions":[],"observer_status":"partial_engine_execution"})
     })
 }
 fn main() -> ExitCode {
@@ -209,7 +209,7 @@ fn main() -> ExitCode {
         }
     };
     for (line_index, line) in io::stdin().lock().lines().enumerate() {
-        let out=line.ok().and_then(|x|serde_json::from_str::<Value>(&x).ok()).map_or_else(||json!({"id":null,"input_line":line_index+1,"load":{"status":"unsupported","outcome":"invalid_json","detail":"input row is not valid JSON"},"transactions":[],"observer_status":"not_processed"}),|mut v| { if let Some(o)=v.as_object_mut(){o.insert("_input_line".into(),json!(line_index+1));} run(v,&s)});
+        let out=line.ok().and_then(|x|serde_json::from_str::<Value>(&x).ok()).map_or_else(||json!({"id":null,"input_line":line_index+1,"load":{"status":"unsupported","outcome":"invalid_json","detail":{"kind":"json_syntax","message":"input row is not valid JSON"}},"transaction_count":0,"transactions":[],"observer_status":"not_processed"}),|mut v| { if let Some(o)=v.as_object_mut(){o.insert("_input_line".into(),json!(line_index+1));} run(v,&s)});
         println!("{out}")
     }
     ExitCode::SUCCESS

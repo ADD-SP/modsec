@@ -6,8 +6,19 @@ Build against the supplied engine source tree (must have Cargo.lock):
 
 ```sh
 verification/crs/candidate-observer/build.sh /path/to/engine /tmp/candidate-observer
-/tmp/candidate-observer /path/to/engine /path/to/trusted-rules.conf < synthetic.jsonl
+/tmp/candidate-observer /path/to/trusted-rules.conf < synthetic.jsonl
 ```
+
+Run the executable synthetic JSONL CLI selftest (builds once and feeds three
+rows through one stdin pipe):
+
+```sh
+verification/crs/candidate-observer/selftest.sh /path/to/engine
+```
+
+It asserts valid/malformed/valid row accounting, identities, derived stage IDs,
+JSON syntax-error metadata, no transactions for malformed input, and fresh
+scenario isolation. This is a synthetic smoke test only.
 
 The build runs `cargo build --locked` for both source trees and uses `rustc --extern modsec` from the source-built engine. Rule files must be trusted, ordinary inert local rules without includes. This implementation supports simple requests and request/response header/body/logging lifecycle only. It does not establish engine/adapter equivalence, FTW stage identity, audit parity, or support for arbitrary rules. No corpus is run.
 # Batch observer result accounting
