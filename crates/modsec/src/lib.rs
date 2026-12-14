@@ -722,8 +722,10 @@ SecRule IP:marker "@streq green" "id:91002,phase:1,deny,status:420,nolog"
         let mut writer = rules.transaction(Request::new("POST"));
         assert_eq!(writer.process_request_headers().unwrap(), super::Outcome::Continue);
         assert_eq!(writer.ip_collection_key(), Some("198.51.100.81"));
-        // The native rule's reader control is this matching POST. It does
-        // not deny until a fresh transaction evaluates the reader rule.
+        // Native POST absence alone cannot prove the IP reader evaluated:
+        // its own predicate could be skipped or see a different collection
+        // view. Keep this Rust result separate from the native observation;
+        // the next-transaction readback is independently asserted below.
 
         let mut reader = rules.transaction(Request::new("GET"));
         assert_eq!(
