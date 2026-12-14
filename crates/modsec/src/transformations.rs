@@ -377,7 +377,8 @@ fn compress_whitespace(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
     let mut out = Vec::with_capacity(bytes.len());
     let mut in_whitespace = false;
     for &byte in bytes {
-        if byte.is_ascii_whitespace() {
+        // Match C `isspace` for byte inputs in the reference's default C locale.
+        if matches!(byte, b' ' | b'\t'..=b'\r') {
             if !in_whitespace {
                 out.push(b' ');
             }
@@ -431,6 +432,29 @@ mod tests {
             .as_ref(),
             b"a  b"
         );
+    }
+
+    #[test]
+    fn compress_whitespace_replays_official_v3017_language_fixture() {
+        // Cases from test/test-cases/secrules-language-tests/transformations/
+        // compressWhitespace.json in the supplied, unmodified v3.0.17 source.
+        let cases: &[(&[u8], &[u8])] = &[
+            (b"", b""),
+            (b"TestCase", b"TestCase"),
+            (b"Test\0Case", b"Test\0Case"),
+            (b"Test Case", b"Test Case"),
+            (b"  Test  \t   Case  ", b" Test Case "),
+            (
+                b"This is a   test case with a tab \t, vtab \x0b, newline \n, return \r, formfeed \x0c, and a NUL\0 in it with a CRLF at the end.\r\n",
+                b"This is a test case with a tab , vtab , newline , return , formfeed , and a NUL\0 in it with a CRLF at the end. ",
+            ),
+        ];
+        for (input, expected) in cases {
+            assert_eq!(
+                apply_transformations(input, &[Transformation::CompressWhitespace]).as_ref(),
+                *expected
+            );
+        }
     }
 
     #[test]
