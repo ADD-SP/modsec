@@ -34,3 +34,23 @@ The change adds compiler acceptance of `GLOBAL:<nonempty selector>` and resolves
 Reproduce Rust case: `cargo test --locked -p modsec --test global_keyed_reader`.
 Reference execution can be reproduced with the command and two exact inputs above. Reference probe was temporary and is not shipped as project production code; its binary/source lived under `/tmp`.
 
+## Supplemental colon writer counterexample (#142 / #190 follow-up)
+
+- Category: confirmed semantic difference / regression
+- Status: locally fixed; subsequent independent main confirmation pending (do not close)
+- Discovery evidence: PR #190 comments 7713947286 (reproduction) and 7713823289 (control); exact raw bundle artifact `b7054d2c-be46-4981-a08d-27be144f5846`, detailed report artifact `45766d22-6c56-41f4-8205-8e243ef85410`.
+- Reproduction baseline: fixed main `8b7e0aeb3bd74d0720d0832fbec40b98c6555533`; #190 head `cbc8e118741c93e3649897e4735a3b18fb863381`.
+
+The unmodified `colon.conf` is exactly:
+
+```apache
+SecRuleEngine On
+SecAction "id:215000,phase:1,initcol:global=demo,pass,nolog"
+SecRule REQUEST_METHOD "@streq POST" "id:215001,phase:1,setvar:GLOBAL:name=apple,pass,nolog"
+SecRule GLOBAL:name "@streq apple" "id:215002,phase:1,deny,status:403,msg:'GLOBAL colon matched'"
+```
+
+The paired `dot.conf` changes only the writer and reader to `GLOBAL.name`. Independent comparison reports native v3.0.17 accepts both; POST and fresh GET deny 403 for each. Rust accepts both; dotted behavior matches, while colon POST returned `Err(State(InvalidName("GLOBAL:name")))` and later GET continued. The regression in `crates/modsec/tests/global_keyed_reader.rs` keeps the exact colon rule text, executes POST then GET on the same compiled ruleset, and asserts both deny 403. General fix: evaluator recognizes both GLOBAL setvar separators and sends the suffix to the same binding path; no rule-ID/name-specific behavior. Existing dotted and GLOBAL-keyed reader tests remain.
+
+Reproduce with `cargo test --locked -p modsec --test global_keyed_reader`. The recorded comparator was the independent public API probe described in comment 7713947286; this implementation has not independently repeated the native comparison after the fix. Preserve that as pending independent confirmation; do not close the record until confirmed on subsequent main.
+

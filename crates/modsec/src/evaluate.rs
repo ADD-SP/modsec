@@ -555,11 +555,16 @@ pub(super) fn request_headers(
                     removed_rule_ids.push((ids.clone(), ranges.clone()))
                 }
                 RuleAction::SetVar { expression } => {
-                    if let Some(rest) = expression
-                        .get(..14)
-                        .filter(|p| p.eq_ignore_ascii_case(b"setvar:GLOBAL."))
-                        .map(|_| &expression[14..])
-                    {
+                    let global_setvar =
+                        [b"setvar:GLOBAL.".as_slice(), b"setvar:GLOBAL:".as_slice()]
+                            .into_iter()
+                            .find_map(|prefix| {
+                                expression
+                                    .get(..prefix.len())
+                                    .filter(|p| p.eq_ignore_ascii_case(prefix))
+                                    .map(|_| &expression[prefix.len()..])
+                            });
+                    if let Some(rest) = global_setvar {
                         let separator = rest.iter().position(|b| *b == b'=').ok_or_else(|| {
                             StateError::InvalidSetVar(
                                 String::from_utf8_lossy(expression).into_owned(),
