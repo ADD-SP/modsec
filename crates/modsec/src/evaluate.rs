@@ -11,7 +11,7 @@ pub(super) fn request_headers(
     rules: &[Rule],
     method: &[u8],
     state: &mut TransactionState,
- ) -> Result<(Outcome, Vec<crate::RuleMessage>), TransactionError> {
+) -> Result<(Outcome, Vec<crate::RuleMessage>), TransactionError> {
     if mode == RuleEngineMode::Off {
         return Ok((Outcome::Continue, Vec::new()));
     }
