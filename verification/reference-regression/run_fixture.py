@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Run one original ModSecurity regression JSON record through the native API probe."""
 import json
+import os
+import pathlib
 import subprocess
 import sys
 
@@ -56,7 +58,12 @@ def main():
     for name, value in response_headers.items():
         frame += text(name, "response header name") + text(value, "response header value")
     frame += str(len(response_body)) + "\n" + "".join(text(part, "response body chunk") for part in response_body)
-    result = subprocess.run(["/tmp/ms-reference-runner"], input=frame.encode("ascii"),
+    runner = pathlib.Path(os.environ.get("MODSEC_REFERENCE_RUNNER", "/tmp/ms-reference-runner"))
+    if not runner.is_file():
+        fail(f"native reference runner not found: {runner}; compile it first with: "
+             "g++ -std=c++17 verification/reference-regression/smoke.cpp "
+             "$(pkg-config --cflags --libs modsecurity) -o /tmp/ms-reference-runner")
+    result = subprocess.run([str(runner)], input=frame.encode("ascii"),
                             stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=False)
     if result.returncode:
         sys.stderr.buffer.write(result.stderr)

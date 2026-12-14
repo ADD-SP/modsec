@@ -1,5 +1,6 @@
 """Offline regression checks for the public-API fixture adapter."""
 import json
+import os
 import pathlib
 import subprocess
 import tempfile
@@ -40,6 +41,20 @@ class RunnerTests(unittest.TestCase):
         result = self.run_record(record)
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("expected array of strings", result.stderr)
+
+    def test_missing_native_runner_is_actionable(self):
+        record = json.loads(FIXTURE.read_text())[1]
+        with tempfile.TemporaryDirectory() as directory:
+            env = os.environ.copy()
+            env["MODSEC_REFERENCE_RUNNER"] = str(pathlib.Path(directory) / "missing")
+            with tempfile.NamedTemporaryFile("w", encoding="utf-8") as f:
+                json.dump([record], f)
+                f.flush()
+                result = subprocess.run(["python3", str(SCRIPT), f.name, "0"], env=env,
+                                        text=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("compile it first with:", result.stderr)
+        self.assertNotIn("Traceback", result.stderr)
 
 
 if __name__ == "__main__":
