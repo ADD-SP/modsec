@@ -35,13 +35,21 @@ pub(super) fn compile(
                 actions,
                 line,
             } => {
-                if !matches!(
-                    variable.as_str(),
-                    "REQUEST_METHOD" | "REQUEST_HEADERS" | "ARGS" | "ARGS_GET" | "ARGS_POST"
-                ) && !["REQUEST_HEADERS:", "ARGS:", "ARGS_GET:", "ARGS_POST:"]
-                    .iter()
-                    .any(|prefix| variable.starts_with(prefix) && variable.len() > prefix.len())
-                {
+                let (family, selector) = variable
+                    .split_once(':')
+                    .map_or((variable.as_str(), None), |(f, s)| (f, Some(s)));
+                let scalar = matches!(family,
+                    "REQUEST_METHOD" | "REQUEST_URI" | "REQUEST_URI_RAW" |
+                    "REQUEST_URI_PATH" | "REQUEST_FILENAME" | "QUERY_STRING" |
+                    "REQUEST_HEADERS" | "REQUEST_HEADERS_NAMES" | "REQUEST_HEADERS_COUNT" |
+                    "REQUEST_COOKIES" | "REQUEST_COOKIES_NAMES" | "REQUEST_COOKIES_COUNT" |
+                    "ARGS" | "ARGS_NAMES" | "ARGS_COUNT" | "ARGS_GET" | "ARGS_POST" |
+                    "ARGS_GET_NAMES" | "ARGS_POST_NAMES" | "ARGS_GET_COUNT" | "ARGS_POST_COUNT" |
+                    "REQUEST_BODY" | "RESPONSE_BODY" | "RESPONSE_HEADERS" |
+                    "RESPONSE_HEADERS_NAMES" | "RESPONSE_HEADERS_COUNT");
+                let keyed = selector.is_some_and(|s| !s.is_empty()) && matches!(family,
+                    "REQUEST_HEADERS" | "REQUEST_COOKIES" | "ARGS" | "ARGS_GET" | "ARGS_POST");
+                if (selector.is_none() && !scalar) || (selector.is_some() && !keyed) {
                     return Err(LoadError::new(line, "unsupported variable"));
                 }
                 let expected = operator

@@ -65,10 +65,22 @@ fn missing_key_declines_and_method_remains_supported() {
 }
 
 #[test]
+fn uri_query_and_cookie_selectors_execute_via_engine() {
+    let headers = [Header { name: b"Cookie", value: b"sid=abc; empty=" }];
+    let uri = Request::with_uri(b"GET", b"/path?q=yes");
+    assert_eq!(run(r#"SecRule REQUEST_URI "@streq /path?q=yes" "id:3,phase:1,deny""#, uri), Outcome::Deny { status: 403, rule_id: 3 });
+    let query = Request::with_uri(b"GET", b"/path?q=yes");
+    assert_eq!(run(r#"SecRule QUERY_STRING "@streq q=yes" "id:4,phase:1,deny""#, query), Outcome::Deny { status: 403, rule_id: 4 });
+    let cookie = Request::new("GET").with_headers(&headers);
+    assert_eq!(run(r#"SecRule REQUEST_COOKIES:sid "@streq abc" "id:5,phase:1,deny""#, cookie), Outcome::Deny { status: 403, rule_id: 5 });
+    assert!(Engine.load("SecRuleEngine On\nSecRule ARGS: \"@streq x\" \"id:6,phase:1,deny\"\n").is_err());
+}
+
+#[test]
 fn unsupported_variable_and_operator_are_errors() {
     assert!(
         Engine
-            .load("SecRuleEngine On\nSecRule REQUEST_URI \"@streq /\" \"id:1,phase:1,deny\"\n")
+            .load("SecRuleEngine On\nSecRule UNKNOWN_SELECTOR \"@streq /\" \"id:1,phase:1,deny\"\n")
             .is_err()
     );
     assert!(
