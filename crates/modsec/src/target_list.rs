@@ -169,9 +169,9 @@ impl Compiled {
     /// Compile a parsed target-list source once for repeated requests.
     /// Currently candidate families are `REQUEST_HEADERS` and `ARGS`.
     pub fn new(source: &str) -> Result<Self, SelectionError> {
-        let parsed = parse(source)
-            .map_err(SelectionError::Parse)?
-            .into_iter()
+        let parsed = parse(source).map_err(SelectionError::Parse)?;
+        let rules = parsed
+            .iter().cloned()
             .enumerate()
             .map(|(position, target)| {
                 let family = target.variable.to_ascii_uppercase();
@@ -186,7 +186,6 @@ impl Compiled {
                 })
             })
             .collect::<Result<Vec<_>, _>>()?;
-        let parsed = parse(source).map_err(SelectionError::Parse)?;
         let targets = parsed.iter().enumerate().map(|(position, target)| TargetDescriptor {
             position,
             collection: matches!(target.variable.to_ascii_uppercase().as_str(), "REQUEST_HEADERS" | "ARGS"),
