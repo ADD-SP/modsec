@@ -24,10 +24,21 @@ class AdapterTests(unittest.TestCase):
             "expect_ids 42: absent"])
 
     def test_rejects_malformed_shape_and_nontext_request_bytes(self) -> None:
-        with self.assertRaisesRegex(FixtureError, "expected mapping"):
+        with self.assertRaisesRegex(FixtureError, "expected sequence"):
             parse_fixture(b"tests: nope\n")
         with self.assertRaisesRegex(FixtureError, "expected text"):
             parse_fixture(b"tests: [{test_id: 1, stages: [{input: {method: 3}}]}]")
+
+    def test_rejects_nonsequence_cases_and_stages(self) -> None:
+        for raw in (b"tests: 1\n", b"tests: [{stages: 1}]\n"):
+            with self.subTest(raw=raw), self.assertRaisesRegex(FixtureError, "expected sequence"):
+                parse_fixture(raw, "bad-shape.yaml")
+
+    def test_rejects_invalid_log_ids(self) -> None:
+        for value in ("oops", ["oops"], True):
+            predictions = {"log": {"expect_id": value}}
+            with self.subTest(value=value), self.assertRaisesRegex(FixtureError, "output.log.expect_id"):
+                evaluate_log_ids(predictions, set())
 
     def test_no_predictions_and_unknown_predicates_are_not_fabricated(self) -> None:
         self.assertEqual(evaluate_log_ids(None, set()), [])

@@ -70,12 +70,18 @@ def parse_fixture(raw: bytes, source: str = "<bytes>") -> tuple[Case, ...]:
     if document is None:
         return ()
     root = _mapping(document, source)
+    raw_cases = root.get("tests", [])
+    if not isinstance(raw_cases, list):
+        raise FixtureError(f"{source}:tests: expected sequence, got {type(raw_cases).__name__}")
     cases: list[Case] = []
-    for case_index, item in enumerate(root.get("tests", [])):
+    for case_index, item in enumerate(raw_cases):
         where = f"{source}:tests[{case_index}]"
         test = _mapping(item, where)
+        raw_stages = test.get("stages", [])
+        if not isinstance(raw_stages, list):
+            raise FixtureError(f"{where}.stages: expected sequence, got {type(raw_stages).__name__}")
         stages: list[Stage] = []
-        for index, raw_stage in enumerate(test.get("stages", [])):
+        for index, raw_stage in enumerate(raw_stages):
             stage_where = f"{where}.stages[{index}]"
             stage = _mapping(raw_stage, stage_where)
             input_record = _mapping(stage.get("input", {}), stage_where + ".input")
@@ -112,7 +118,13 @@ def evaluate_log_ids(predictions: Any, observed_ids: set[int]) -> list[str]:
         expected = log[key]
         ids = expected if isinstance(expected, list) else [expected]
         for rule_id in ids:
-            present = int(rule_id) in observed_ids
+            try:
+                if isinstance(rule_id, bool):
+                    raise ValueError("boolean is not a rule ID")
+                numeric_id = int(rule_id)
+            except (TypeError, ValueError, OverflowError) as error:
+                raise FixtureError(f"output.log.{key}: invalid rule ID {rule_id!r}") from error
+            present = numeric_id in observed_ids
             if present != should_exist:
                 failures.append(f"{key} {rule_id}: {'present' if present else 'absent'}")
     return failures
