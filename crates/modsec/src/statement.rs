@@ -101,7 +101,7 @@ peg::parser! {
             ws0() ![_] { (value_start, value_end) }
         rule ws0() = [' ' | '\t' | '\r' | '\n']*
         pub rule rule_engine_value() =
-            ws0() ("On" / "Off" / "DetectionOnly") ws0() ![_]
+            ws0() ("On" / "on" / "ON" / "Off" / "off" / "OFF" / "DetectionOnly" / "detectiononly" / "DETECTIONONLY") ws0() ![_]
     }
 }
 
@@ -120,7 +120,7 @@ pub fn parse_directive(source: &str) -> Result<Directive<'_>, ParseError> {
     })?;
     let head = source[start..body].trim();
     let name = head.split_whitespace().next().unwrap_or("");
-    if name == "SecRuleEngine" && statement::rule_engine_value(&source[body..end]).is_err() {
+    if name.eq_ignore_ascii_case("SecRuleEngine") && statement::rule_engine_value(source[body..end].split('#').next().unwrap_or("")).is_err() {
         return Err(ParseError { offset: body });
     }
     Ok(Directive {
@@ -159,6 +159,17 @@ pub fn parse_config(source: &str) -> Result<Vec<Statement>, ParseError> {
             continue;
         }
         let text = pending.trim();
+        let normalized;
+        let text = if text
+            .split_once(char::is_whitespace)
+            .is_some_and(|(name, _)| name.eq_ignore_ascii_case("SecRuleEngine"))
+        {
+            let (_, body) = text.split_once(char::is_whitespace).unwrap_or((text, ""));
+            normalized = format!("SecRuleEngine {body}");
+            normalized.as_str()
+        } else {
+            text
+        };
         let value = if text.starts_with("SecRule ") {
             if parse(text).is_err() {
                 // Real startup rules can use target expressions containing spaces;

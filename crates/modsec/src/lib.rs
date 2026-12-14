@@ -304,7 +304,18 @@ impl Engine {
         let source_map = source_map::SourceMap::new(source);
         let mut statements = Vec::new();
         for logical in source_map.logical_lines() {
-            let text = logical.text();
+            let original_text = logical.text();
+            let normalized_text;
+            let text = if original_text
+                .split_once(char::is_whitespace)
+                .is_some_and(|(name, _)| name.eq_ignore_ascii_case("SecRuleEngine"))
+            {
+                let (_, body) = original_text.split_once(char::is_whitespace).unwrap_or((original_text, ""));
+                normalized_text = format!("SecRuleEngine {body}");
+                normalized_text.as_str()
+            } else {
+                original_text
+            };
             let line = source_map
                 .position(logical.start_byte())
                 .map_or(1, |position| position.line);
@@ -337,7 +348,7 @@ impl Engine {
                 continue;
             }
             if let Ok(directive) = statement::parse_directive(text)
-                && directive.name == "SecRuleEngine"
+                && directive.name.eq_ignore_ascii_case("SecRuleEngine")
             {
                 let value = directive
                     .body
