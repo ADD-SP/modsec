@@ -686,6 +686,7 @@ pub(super) fn compile(
                         if matches!(
                             target.variable.to_ascii_uppercase().as_str(),
                             "REQUEST_HEADERS"
+                                | "RESPONSE_HEADERS"
                                 | "REQUEST_COOKIES"
                                 | "ARGS"
                                 | "ARGS_GET"
@@ -745,6 +746,7 @@ pub(super) fn compile(
                             && matches!(
                                 family.as_str(),
                                 "REQUEST_HEADERS"
+                                    | "RESPONSE_HEADERS"
                                     | "REQUEST_COOKIES"
                                     | "ARGS"
                                     | "ARGS_GET"

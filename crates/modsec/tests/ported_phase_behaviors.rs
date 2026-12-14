@@ -35,6 +35,43 @@ fn method_rule_runs_only_in_phase_two_and_is_transaction_local() {
 }
 
 #[test]
+fn keyed_response_headers_match_only_in_response_phase_and_are_transaction_local() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule RESPONSE_HEADERS:fruit \"@streq apple\" \"id:201,phase:3,deny,status:418\"\n",
+        ))
+        .unwrap();
+    let response = [modsec::Header {
+        name: b"Fruit",
+        value: b"apple",
+    }];
+    let mut hit = rules.transaction(Request::new("GET").with_response_headers(&response));
+    assert_eq!(hit.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(
+        hit.process_response_headers().unwrap(),
+        Outcome::Deny {
+            status: 418,
+            rule_id: 201
+        }
+    );
+    let mut absent = rules.transaction(Request::new("GET"));
+    assert_eq!(
+        absent.process_response_headers().unwrap(),
+        Outcome::Continue
+    );
+    let other = [modsec::Header {
+        name: b"Color",
+        value: b"apple",
+    }];
+    let mut unrelated = rules.transaction(Request::new("GET").with_response_headers(&other));
+    assert_eq!(
+        unrelated.process_response_headers().unwrap(),
+        Outcome::Continue
+    );
+}
+
+#[test]
 fn unsupported_phase_is_rejected() {
     assert!(
         Engine

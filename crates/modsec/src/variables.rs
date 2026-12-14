@@ -60,6 +60,9 @@ impl RequestVariables {
             if family.eq_ignore_ascii_case(b"REQUEST_HEADERS") {
                 return Some(Self::request_header(request, key));
             }
+            if family.eq_ignore_ascii_case(b"RESPONSE_HEADERS") {
+                return Some(Self::response_header(request, key));
+            }
             if family.eq_ignore_ascii_case(b"ARGS") {
                 return Some(Self::argument(request, key));
             }
@@ -168,6 +171,20 @@ impl RequestVariables {
     pub fn request_header<'a>(request: &'a Request<'_>, wanted: &[u8]) -> Vec<Value<'a>> {
         request
             .headers()
+            .iter()
+            .filter(|h| h.name.eq_ignore_ascii_case(wanted))
+            .map(|h| Value {
+                key: Some(h.name),
+                bytes: Cow::Borrowed(h.value),
+            })
+            .collect()
+    }
+
+    /// Resolve every occurrence of a response header, preserving order and duplicates.
+    pub fn response_header<'a>(request: &'a Request<'_>, wanted: &[u8]) -> Vec<Value<'a>> {
+        request
+            .response_headers()
+            .unwrap_or(&[])
             .iter()
             .filter(|h| h.name.eq_ignore_ascii_case(wanted))
             .map(|h| Value {
