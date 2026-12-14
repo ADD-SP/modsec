@@ -100,6 +100,13 @@ enum RuleCondition {
         parameter: String,
         negated: bool,
     },
+    /// Apply an operator to every value resolved from request selectors.
+    RequestVariables {
+        selectors: Vec<String>,
+        operator: MethodOperator,
+        parameter: String,
+        negated: bool,
+    },
     /// Compare the scalar TX collection cardinality using a numeric operator.
     TxCount {
         name: String,

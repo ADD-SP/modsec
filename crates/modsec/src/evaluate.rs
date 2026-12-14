@@ -30,6 +30,21 @@ pub(super) fn request_headers(
                 };
                 crate::operators::negate(matched, *negated)
             }
+            RuleCondition::RequestVariables { selectors, operator, parameter, negated } => {
+                let mut any = false;
+                for selector in selectors {
+                    if let Some(values) = crate::RequestVariables::resolve(request, selector.as_bytes()) {
+                        for value in values {
+                            let matched = match operator {
+                                MethodOperator::String(op) => op.evaluate(&value.bytes, parameter.as_bytes()),
+                                MethodOperator::Numeric(op) => op.evaluate(&value.bytes, parameter.as_bytes()),
+                            };
+                            any |= matched;
+                        }
+                    }
+                }
+                crate::operators::negate(any, *negated)
+            }
             RuleCondition::TxValue {
                 name,
                 operator,
