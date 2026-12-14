@@ -48,6 +48,9 @@ fn ctl_remove_ids(control: &str) -> Option<crate::RuleIdRemoval> {
     if !name.eq_ignore_ascii_case("ruleRemoveById") || values.is_empty() {
         return None;
     }
+    if values.split_ascii_whitespace().count() != 1 {
+        return None;
+    }
     let mut ids = Vec::new();
     let mut ranges = Vec::new();
     for value in values.split_ascii_whitespace() {

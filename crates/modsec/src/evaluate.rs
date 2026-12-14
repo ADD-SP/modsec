@@ -79,10 +79,10 @@ pub(super) fn request_headers(
                 // transaction macros just like TX-target operands. Expand at
                 // evaluation time so preceding rules' setvar actions are visible.
                 let expanded_parameter = if matches!(operator, MethodOperator::String(_)) {
-                    Some(state.expand_bytes_with_context(
+                    Some(state.expand_operator_operand_with_request(
                         parameter.as_bytes(),
-                        None,
                         Some(request.method()),
+                        request,
                     )?)
                 } else {
                     None
@@ -163,10 +163,10 @@ pub(super) fn request_headers(
                 negated,
             } => {
                 let value = state.get_bytes(name)?;
-                let rhs = state.expand_bytes_with_context(
+                let rhs = state.expand_operator_operand_with_request(
                     parameter.as_bytes(),
-                    None,
                     Some(request.method()),
+                    request,
                 )?;
                 match value {
                     None => (false, None),
@@ -402,10 +402,11 @@ pub(super) fn request_headers(
                                     .map_err(StateError::from)?;
                                 continue;
                             }
-                            state.apply_setvar_bytes_with_context(
+                            state.apply_setvar_bytes_with_request(
                                 expression,
                                 Some((matched_value.as_slice(), matched_name.as_slice())),
                                 Some(request.method()),
+                                Some(request),
                             )?;
                         }
                         continue;
@@ -456,33 +457,36 @@ pub(super) fn request_headers(
                                     )
                                     .map_err(StateError::from)?;
                             } else {
-                                state.apply_setvar_bytes_with_context(
+                                state.apply_setvar_bytes_with_request(
                                     expression,
                                     matched
                                         .as_ref()
                                         .map(|(value, name)| (value.as_slice(), name.as_slice())),
                                     Some(request.method()),
+                                    Some(request),
                                 )?;
                             }
                         } else {
-                            state.apply_setvar_bytes_with_context(
+                            state.apply_setvar_bytes_with_request(
                                 expression,
                                 matched
                                     .as_ref()
                                     .map(|(value, name)| (value.as_slice(), name.as_slice())),
                                 Some(request.method()),
+                                Some(request),
                             )?;
                         }
                     } else if !expression
                         .get(..10)
                         .is_some_and(|prefix| prefix.eq_ignore_ascii_case(b"setvar:IP."))
                     {
-                        state.apply_setvar_bytes_with_context(
+                        state.apply_setvar_bytes_with_request(
                             expression,
                             matched
                                 .as_ref()
                                 .map(|(value, name)| (value.as_slice(), name.as_slice())),
                             Some(request.method()),
+                            Some(request),
                         )?;
                     }
                 }
