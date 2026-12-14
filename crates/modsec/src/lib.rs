@@ -26,6 +26,7 @@ use operators::{NumericOperator, StringOperator};
 mod transformations;
 use std::{error::Error, fmt};
 pub use transformations::{Transformation, apply_transformations};
+pub use transformations::{UnicodeMap, UnicodeMapError, apply_transformations_with_map};
 
 mod variables;
 pub use variables::{RequestVariables, Value as VariableValue};
@@ -277,6 +278,11 @@ enum RuleAction {
     RemoveByTag {
         tag: String,
     },
+    /// Exclude one scalar target from later rules carrying an exact tag.
+    RemoveTargetByTag {
+        tag: String,
+        target: String,
+    },
     /// Override the audit engine policy for this transaction.
     SetAuditEngine(AuditEngineMode),
     /// Select the URL-encoded request body processor for later phases.
@@ -299,6 +305,7 @@ struct Rule {
     id: u32,
     phase: u8,
     transformations: Vec<Transformation>,
+    multi_match: bool,
     log: bool,
     message: Option<String>,
     logdata: Option<String>,
@@ -339,8 +346,13 @@ pub struct RuleSet {
     response_body_mime_types_cleared: bool,
     arguments_limit: usize,
     argument_separator: u8,
+    cookie_format: u8,
 }
 impl RuleSet {
+    /// Return the effective SecCookieFormat value (0 by default).
+    pub fn cookie_format(&self) -> u8 {
+        self.cookie_format
+    }
     /// Return effective `SecComponentSignature` values in source order.
     ///
     /// Repeated declarations are retained rather than collapsed, so callers
@@ -381,6 +393,7 @@ impl RuleSet {
             messages: Vec::new(),
             removed_rule_tags: Vec::new(),
             removed_rule_ids: Vec::new(),
+            removed_targets_by_tag: Vec::new(),
             request_body_processor: request
                 .headers()
                 .iter()
@@ -463,6 +476,7 @@ impl Engine {
         let mut arguments_limit = 1000usize;
         let mut argument_separator = b'&';
         let mut response_body_mime_types_cleared = false;
+        let mut cookie_format = 0u8;
         let mut audit_engine = AuditEngineMode::Off;
         for logical in source_map.logical_lines() {
             let original_text = logical.text();
@@ -505,10 +519,15 @@ impl Engine {
                         continue;
                     }
                     "SecArgumentsLimit" => {
-                        arguments_limit =
-                            directive.body.trim().parse().map_err(|_| {
-                                LoadError::new(line, "invalid SecArgumentsLimit value")
-                            })?;
+                        arguments_limit = directive.body.trim().parse().map_err(|_| {
+                            LoadError::new(line, "invalid SecArgumentsLimit value")
+                        })?;
+                        continue;
+                    }
+                    "SecCookieFormat" => {
+                        cookie_format = directive.body.trim().parse::<u8>().ok()
+                            .filter(|value| *value == 0 || *value == 2)
+                            .ok_or_else(|| LoadError::new(line, "invalid SecCookieFormat value (supported values: 0, 2)"))?;
                         continue;
                     }
                     "SecRequestBodyAccess" => {
@@ -729,6 +748,7 @@ impl Engine {
             response_body_mime_types_cleared,
             arguments_limit,
             argument_separator,
+            cookie_format,
         })
     }
 
@@ -775,6 +795,7 @@ pub struct Transaction<'s, 'r> {
     /// Transaction-local dynamic rule exclusions, in action order.
     removed_rule_tags: Vec<String>,
     removed_rule_ids: Vec<RuleIdRemoval>,
+    removed_targets_by_tag: Vec<(String, String)>,
     request_body_processor: String,
     request_body_supports_no_files_limit: bool,
     request_body_arguments: Option<Vec<OwnedArgument<'r>>>,
@@ -1002,6 +1023,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             &mut self.state,
             &mut self.removed_rule_tags,
             &mut self.removed_rule_ids,
+            &mut self.removed_targets_by_tag,
             &mut self.ip_collection_key,
             &mut self.request_body_processor,
             &mut self.audit_override,
@@ -1204,6 +1226,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             &mut self.state,
             &mut self.removed_rule_tags,
             &mut self.removed_rule_ids,
+            &mut self.removed_targets_by_tag,
             &mut self.ip_collection_key,
             &mut self.request_body_processor,
             &mut self.audit_override,
@@ -1229,6 +1252,23 @@ mod persistent_collection_integration_tests {
         Engine, Request,
         collections::{Collection, CollectionStore},
     };
+
+    #[test]
+    fn cookie_format_accepts_observed_values_and_rejects_unsupported_values() {
+        for (format, expected) in [("0", 0), ("2", 2)] {
+            let rules = Engine
+                .load(&format!("SecCookieFormat {format}\nSecRuleEngine On\n"))
+                .unwrap();
+            assert_eq!(rules.cookie_format(), expected);
+        }
+        for format in ["1", "-1", "x", "3"] {
+            assert!(
+                Engine
+                    .load(&format!("SecCookieFormat {format}\nSecRuleEngine On\n"))
+                    .is_err()
+            );
+        }
+    }
 
     #[test]
     fn secaction_initcol_ip_binds_a_transaction_local_literal_key() {

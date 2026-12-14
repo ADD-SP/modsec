@@ -80,6 +80,23 @@ fn ctl_remove_ids(control: &str) -> Option<crate::RuleIdRemoval> {
     }
 }
 
+fn ctl_remove_target_by_tag(control: &str) -> Option<(String, String)> {
+    let (name, value) = control.split_once('=')?;
+    if !name.eq_ignore_ascii_case("ruleRemoveTargetByTag") {
+        return None;
+    }
+    let (tag, target) = value.split_once(';')?;
+    let valid = |s: &str| {
+        !s.is_empty()
+            && s.bytes()
+                .all(|b| b.is_ascii_alphanumeric() || b"_-.*/:;$@=()[]'".contains(&b))
+    };
+    if !valid(tag) || !valid(target) || target.contains(';') || target.contains('|') {
+        return None;
+    }
+    Some((tag.to_owned(), target.to_owned()))
+}
+
 fn ctl_request_body_processor(control: &str) -> Option<RuleAction> {
     let (name, processor) = control.split_once('=')?;
     if !name.eq_ignore_ascii_case("requestBodyProcessor") {
@@ -162,6 +179,7 @@ pub(super) fn compile(
                     id: 0,
                     phase: 1,
                     transformations: Vec::new(),
+                    multi_match: false,
                     log: false,
                     message: None,
                     logdata: None,
@@ -446,6 +464,8 @@ pub(super) fn compile(
                         };
                         if let Some((ids, ranges)) = ctl_remove_ids(control) {
                             compiled.push(RuleAction::RemoveById { ids, ranges });
+                        } else if let Some((tag, target)) = ctl_remove_target_by_tag(control) {
+                            compiled.push(RuleAction::RemoveTargetByTag { tag, target });
                         } else if let Some(tag) = ctl_remove_tag(control) {
                             compiled.push(RuleAction::RemoveByTag {
                                 tag: tag.to_owned(),
@@ -530,6 +550,7 @@ pub(super) fn compile(
                     id,
                     phase,
                     transformations: Vec::new(),
+                    multi_match: false,
                     log,
                     message,
                     logdata,
@@ -692,6 +713,7 @@ pub(super) fn compile(
                 let (mut tags, mut version, mut severity) = (Vec::new(), None, None);
                 let mut compiled_actions = Vec::new();
                 let mut transformations = Vec::new();
+                let mut multi_match = false;
                 for entry in parsed {
                     let action = entry.name;
                     let raw_value = entry.argument;
@@ -780,6 +802,7 @@ pub(super) fn compile(
                                 "base64Decode" => crate::Transformation::Base64Decode,
                                 "length" => crate::Transformation::Length,
                                 "compressWhitespace" => crate::Transformation::CompressWhitespace,
+                                "cmdLine" => crate::Transformation::CmdLine,
                                 "replaceComments" => crate::Transformation::ReplaceComments,
                                 "removeCommentsChar" => crate::Transformation::RemoveCommentsChar,
                                 _ => {
@@ -790,6 +813,11 @@ pub(super) fn compile(
                                 }
                             }),
                         }
+                    } else if action == "multiMatch" {
+                        if value.is_some() {
+                            return Err(LoadError::new(line, "multiMatch takes no argument"));
+                        }
+                        multi_match = true;
                     } else if action == "tag" {
                         let tag = value.filter(|v| !v.is_empty()).ok_or_else(|| {
                             LoadError::new(line, "tag requires a non-empty value")
@@ -824,6 +852,8 @@ pub(super) fn compile(
                         };
                         if let Some((ids, ranges)) = ctl_remove_ids(control) {
                             compiled_actions.push(RuleAction::RemoveById { ids, ranges });
+                        } else if let Some((tag, target)) = ctl_remove_target_by_tag(control) {
+                            compiled_actions.push(RuleAction::RemoveTargetByTag { tag, target });
                         } else if let Some(tag) = ctl_remove_tag(control) {
                             compiled_actions.push(RuleAction::RemoveByTag {
                                 tag: tag.to_owned(),
@@ -1055,50 +1085,53 @@ pub(super) fn compile(
                             |s| format!("{}:{s}", target.variable),
                         );
                         let family = target.variable.to_ascii_uppercase();
-                        let supported = family.strip_prefix("GLOBAL.").is_some_and(|name| {
-                            !name.is_empty()
-                                && name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_')
-                        }) || matches!(
-                            family.as_str(),
-                            "REQUEST_METHOD"
-                                | "REQUEST_PROTOCOL"
-                                | "REQUEST_LINE"
-                                | "REQBODY_PROCESSOR"
-                                | "RESPONSE_STATUS"
-                                | "RESPONSE_BODY"
-                                | "RESPONSE_HEADERS"
-                                | "RESPONSE_HEADERS_NAMES"
-                                | "RESPONSE_HEADERS_COUNT"
-                                | "UNIQUE_ID"
-                                | "REMOTE_ADDR"
-                                | "REMOTE_PORT"
-                                | "SERVER_ADDR"
-                                | "SERVER_PORT"
-                                | "REQUEST_URI"
-                                | "REQUEST_URI_RAW"
-                                | "REQUEST_URI_PATH"
-                                | "REQUEST_FILENAME"
-                                | "REQUEST_BASENAME"
-                                | "QUERY_STRING"
-                                | "REQUEST_HEADERS"
-                                | "REQUEST_BODY"
-                                | "REQUEST_BODY_LENGTH"
-                                | "REQUEST_HEADERS_NAMES"
-                                | "REQUEST_HEADERS_COUNT"
-                                | "REQUEST_COOKIES"
-                                | "REQUEST_COOKIES_NAMES"
-                                | "REQUEST_COOKIES_COUNT"
-                                | "ARGS"
-                                | "ARGS_GET"
-                                | "ARGS_POST"
-                                | "ARGS_NAMES"
-                                | "ARGS_COUNT"
-                                | "ARGS_GET_NAMES"
-                                | "ARGS_POST_NAMES"
-                                | "ARGS_GET_COUNT"
-                                | "ARGS_POST_COUNT"
-                                | "ARGS_COMBINED_SIZE"
-                        ) && target.selector.is_none()
+                        let supported = (family == "GLOBAL"
+                            && target.selector.is_some_and(|name| !name.is_empty()))
+                            || family.strip_prefix("GLOBAL.").is_some_and(|name| {
+                                !name.is_empty()
+                                    && name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_')
+                            })
+                            || matches!(
+                                family.as_str(),
+                                "REQUEST_METHOD"
+                                    | "REQUEST_PROTOCOL"
+                                    | "REQUEST_LINE"
+                                    | "REQBODY_PROCESSOR"
+                                    | "RESPONSE_STATUS"
+                                    | "RESPONSE_BODY"
+                                    | "RESPONSE_HEADERS"
+                                    | "RESPONSE_HEADERS_NAMES"
+                                    | "RESPONSE_HEADERS_COUNT"
+                                    | "UNIQUE_ID"
+                                    | "REMOTE_ADDR"
+                                    | "REMOTE_PORT"
+                                    | "SERVER_ADDR"
+                                    | "SERVER_PORT"
+                                    | "REQUEST_URI"
+                                    | "REQUEST_URI_RAW"
+                                    | "REQUEST_URI_PATH"
+                                    | "REQUEST_FILENAME"
+                                    | "REQUEST_BASENAME"
+                                    | "QUERY_STRING"
+                                    | "REQUEST_HEADERS"
+                                    | "REQUEST_BODY"
+                                    | "REQUEST_BODY_LENGTH"
+                                    | "REQUEST_HEADERS_NAMES"
+                                    | "REQUEST_HEADERS_COUNT"
+                                    | "REQUEST_COOKIES"
+                                    | "REQUEST_COOKIES_NAMES"
+                                    | "REQUEST_COOKIES_COUNT"
+                                    | "ARGS"
+                                    | "ARGS_GET"
+                                    | "ARGS_POST"
+                                    | "ARGS_NAMES"
+                                    | "ARGS_COUNT"
+                                    | "ARGS_GET_NAMES"
+                                    | "ARGS_POST_NAMES"
+                                    | "ARGS_GET_COUNT"
+                                    | "ARGS_POST_COUNT"
+                                    | "ARGS_COMBINED_SIZE"
+                            ) && target.selector.is_none()
                             || (selector.contains(':')
                                 && matches!(
                                     family.as_str(),
@@ -1184,6 +1217,16 @@ pub(super) fn compile(
                         negated,
                     }
                 };
+                // multiMatch is implemented for request-variable candidates only.
+                // Other condition families (TX/IP collections and unconditional
+                // conditions) do not pass through the transform-round evaluator;
+                // reject them rather than silently ignoring the action.
+                if multi_match && !matches!(condition, RuleCondition::RequestVariables { .. }) {
+                    return Err(LoadError::new(
+                        line,
+                        "multiMatch is supported only for request-variable conditions",
+                    ));
+                }
                 if effective_deny {
                     compiled_actions.push(RuleAction::Deny { status });
                 } else if inherited.is_none() && pass && compiled_actions.is_empty() {
@@ -1205,6 +1248,7 @@ pub(super) fn compile(
                     id,
                     phase,
                     transformations,
+                    multi_match,
                     log: inherited.as_ref().map_or(log, |d| d.log),
                     message,
                     logdata,
