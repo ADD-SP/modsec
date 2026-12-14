@@ -85,30 +85,27 @@ fn hex_prefix(bytes: &[u8]) -> String {
 }
 
 fn normalize(value: &Value) -> Value {
-    match value {
-        Value::Object(map) => Value::Object(
-            map.iter()
-                .filter(|(k, _)| {
-                    // Only timestamps are normalized here. Memory addresses and
-                    // caller-defined `volatile_*` fields are not inherently
-                    // non-semantic; silently deleting them could hide a real
-                    // host-visible discrepancy. Timestamp order/associations
-                    // remain represented by the surrounding array structure.
-                    !["timestamp", "time_stamp"].contains(&k.as_str())
-                })
-                .map(|(k, v)| (k.clone(), normalize(v)))
-                .collect(),
-        ),
-        Value::Array(items) => Value::Array(items.iter().map(normalize).collect()),
-        // The public API exposes audit records as serialized JSON text. Parse
-        // only valid JSON strings and normalize their semantic structure;
-        // raw observations are retained separately in evidence.
-        Value::String(text) => serde_json::from_str::<Value>(text)
-            .map(|parsed| Value::String(normalize(&parsed).to_string()))
-            .unwrap_or_else(|_| Value::String(text.clone())),
-        other => other.clone(),
+    fn with_ids(value: &Value, ids: &mut std::collections::BTreeMap<String, String>) -> Value {
+        match value {
+            Value::Object(map) => Value::Object(map.iter().map(|(key, value)| {
+                let value = if key == "unique_id" {
+                    if let Some(id) = value.as_str() {
+                        let next = ids.len();
+                        json!(ids.entry(id.to_owned()).or_insert_with(|| format!("<transaction-{next}>")))
+                    } else { value.clone() }
+                } else { with_ids(value, ids) };
+                (key.clone(), value)
+            }).collect()),
+            Value::Array(items) => Value::Array(items.iter().map(|v| with_ids(v, ids)).collect()),
+            Value::String(text) => serde_json::from_str::<Value>(text)
+                .map(|parsed| Value::String(with_ids(&parsed, ids).to_string()))
+                .unwrap_or_else(|_| value.clone()),
+            _ => value.clone(),
+        }
     }
+    with_ids(value, &mut std::collections::BTreeMap::new())
 }
+
 
 fn differs(actual: &Value, reference: &Value) -> bool {
     let (actual, reference) = comparable_pair(actual, reference);
@@ -116,42 +113,8 @@ fn differs(actual: &Value, reference: &Value) -> bool {
 }
 
 fn comparable_pair(actual: &Value, reference: &Value) -> (Value, Value) {
-    let mut actual = comparable_view(actual);
-    let mut reference = comparable_view(reference);
-    // Missing enabled audit output is incomplete evidence, never an equality.
-    if let (Some(a), Some(r)) = (
-        actual["transactions"].as_array_mut(),
-        reference["transactions"].as_array_mut(),
-    ) {
-        for (a, r) in a.iter_mut().zip(r.iter_mut()) {
-            if let (Some(aa), Some(rr)) = (
-                a.get_mut("audit").and_then(Value::as_object_mut),
-                r.get_mut("audit").and_then(Value::as_object_mut),
-            ) {
-                let shared: std::collections::BTreeSet<_> = aa
-                    .keys()
-                    .filter(|key| rr.contains_key(*key))
-                    .cloned()
-                    .collect();
-                let actual_only: Vec<_> = aa
-                    .keys()
-                    .filter(|key| !shared.contains(*key))
-                    .cloned()
-                    .collect();
-                let reference_only: Vec<_> = rr
-                    .keys()
-                    .filter(|key| !shared.contains(*key))
-                    .cloned()
-                    .collect();
-                for key in actual_only {
-                    aa.remove(&key);
-                }
-                for key in reference_only {
-                    rr.remove(&key);
-                }
-            }
-        }
-    }
+    let actual = comparable_view(actual);
+    let reference = comparable_view(reference);
     (actual, reference)
 }
 
@@ -1159,6 +1122,15 @@ mod tests {
             differs(&candidate, &stopped),
             "phase return outcomes must not collapse to a count"
         );
+    }
+
+    #[test]
+    fn normalization_preserves_timestamp_and_unique_id_aliasing() {
+        let a = json!({"events":[{"unique_id":"a","timestamp":10},{"unique_id":"a","timestamp":11},{"unique_id":"b","timestamp":12}]});
+        let b = json!({"events":[{"unique_id":"x","timestamp":10},{"unique_id":"x","timestamp":11},{"unique_id":"y","timestamp":12}]});
+        assert_eq!(normalize(&a), normalize(&b));
+        assert_ne!(normalize(&a), normalize(&json!({"events":[{"unique_id":"x","timestamp":10},{"unique_id":"y","timestamp":11},{"unique_id":"z","timestamp":12}]})));
+        assert_ne!(normalize(&a), normalize(&json!({"events":[{"unique_id":"x","timestamp":10},{"unique_id":"x","timestamp":99},{"unique_id":"y","timestamp":12}]})));
     }
 
     #[test]
