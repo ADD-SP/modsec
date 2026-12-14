@@ -214,6 +214,15 @@ impl RequestVariables {
             b"ARGS_POST_COUNT" => Some(vec![count_value(
                 request.form_arguments().unwrap_or(&[]).len(),
             )]),
+            // ModSecurity exposes this as one numeric, byte-oriented scalar:
+            // sum the decoded name and value lengths for every request arg.
+            b"ARGS_COMBINED_SIZE" => Some(vec![count_value(
+                argument_slices(request.argument_view())
+                    .iter()
+                    .flat_map(|args| args.iter())
+                    .map(|argument| argument.name.len() + argument.value.len())
+                    .sum(),
+            )]),
             b"REQUEST_BODY" => request.request_body().and_then(one),
             b"RESPONSE_BODY" => request.response_body().and_then(one),
             b"RESPONSE_HEADERS" => request.response_headers().map(headers),
@@ -340,6 +349,12 @@ fn cookie_values<'a>(request: &'a Request<'_>, wanted: Option<&[u8]>) -> Vec<Val
             key: Some(cookie.name),
             bytes: Cow::Borrowed(cookie.value),
         })
+        .collect()
+}
+pub(crate) fn cookie_candidates<'a>(request: &'a Request<'_>) -> Vec<(&'a [u8], &'a [u8])> {
+    CookieHeaders::new(request.headers())
+        .iter()
+        .map(|cookie| (cookie.name, cookie.value))
         .collect()
 }
 fn cookie_names<'a>(request: &'a Request<'_>) -> Vec<Value<'a>> {

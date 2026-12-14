@@ -1,4 +1,4 @@
-use modsec::{Argument, Engine, Outcome, Request};
+use modsec::{Argument, Engine, Header, Outcome, Request};
 
 #[test]
 fn target_update_adds_an_effective_target_to_an_earlier_rule() {
@@ -43,6 +43,44 @@ fn target_update_rebuilds_compiled_candidates_for_exclusion_rules() {
 }
 
 #[test]
+fn exclusion_after_added_target_applies_to_scalar_only_rule() {
+    let rules = Engine
+        .load("SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq blue\" \"id:19991,phase:1,deny,status:403\"\nSecRuleUpdateTargetById 19991 \"ARGS:fruit|!ARGS:fruit\"\n")
+        .unwrap();
+    let arguments = [Argument {
+        name: b"fruit",
+        value: b"blue",
+    }];
+    // The original scalar method candidate does not match, while the newly
+    // added fruit candidate does; exclusion must suppress that candidate.
+    let mut tx = rules.transaction(Request::new("POST").with_arguments(&arguments));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+
+    // Without the exclusion the same fruit candidate is a positive control.
+    let positive_control = Engine
+        .load("SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq blue\" \"id:19992,phase:1,deny,status:403\"\nSecRuleUpdateTargetById 19992 \"ARGS:fruit\"\n")
+        .unwrap();
+    let mut tx = positive_control.transaction(Request::new("POST").with_arguments(&arguments));
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 19992,
+        }
+    );
+
+    // The original scalar target remains active after the update.
+    let mut tx = rules.transaction(Request::new("blue"));
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 19991,
+        }
+    );
+}
+
+#[test]
 fn target_update_reports_malformed_and_missing_targets() {
     assert!(
         Engine
@@ -57,10 +95,84 @@ fn target_update_reports_malformed_and_missing_targets() {
             .contains("unsupported variable")
     );
     assert!(Engine
-        .load("SecRuleEngine On\nSecRule ARGS:color \"@streq blue\" \"id:19003,phase:1,deny\"\nSecRuleUpdateTargetById 19003 \"!ARGS:fruit\"\n")
-        .unwrap_err()
-        .to_string()
-        .contains("negative"));
+        .load("SecRuleEngine On\nSecRule ARGS:color \"@streq blue\" \"id:19003,phase:1,deny\"\nSecRuleUpdateTargetById 19003 \"ARGS:\"\n")
+        .is_err());
+}
+
+#[test]
+fn target_update_excludes_named_candidate_without_hiding_other_selectors() {
+    let rules = Engine
+        .load("SecRuleEngine On\nSecRule ARGS:color|ARGS:fruit \"@streq blue\" \"id:19008,phase:1,deny,status:403\"\nSecRuleUpdateTargetById 19008 \"!ARGS:fruit\"\n")
+        .unwrap();
+    let arguments = [
+        Argument {
+            name: b"fruit",
+            value: b"blue",
+        },
+        Argument {
+            name: b"color",
+            value: b"blue",
+        },
+    ];
+    let mut tx = rules.transaction(Request::new("GET").with_arguments(&arguments));
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 19008
+        }
+    );
+}
+
+#[test]
+fn target_update_exclusion_before_definition_and_additions_keep_candidate_identity() {
+    let rules = Engine
+        .load("SecRuleEngine On\nSecRuleUpdateTargetById 19009 \"ARGS:fruit|!ARGS:fruit\"\nSecRule ARGS:color \"@streq blue\" \"id:19009,phase:1,deny,status:403\"\n")
+        .unwrap();
+    let fruit = [Argument {
+        name: b"fruit",
+        value: b"blue",
+    }];
+    let mut tx = rules.transaction(Request::new("GET").with_arguments(&fruit));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    let color = [Argument {
+        name: b"color",
+        value: b"blue",
+    }];
+    let mut tx = rules.transaction(Request::new("GET").with_arguments(&color));
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 19009
+        }
+    );
+}
+
+#[test]
+fn target_update_excludes_named_cookie_candidate() {
+    let rules = Engine
+        .load("SecRuleEngine On\nSecRule REQUEST_COOKIES:color|REQUEST_COOKIES:fruit \"@streq blue\" \"id:19010,phase:1,deny,status:403\"\nSecRuleUpdateTargetById 19010 \"!REQUEST_COOKIES:fruit\"\n")
+        .unwrap();
+    let fruit_header = [Header {
+        name: b"Cookie",
+        value: b"fruit=blue",
+    }];
+    let mut tx = rules.transaction(Request::new("GET").with_headers(&fruit_header));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+
+    let color_header = [Header {
+        name: b"Cookie",
+        value: b"color=blue",
+    }];
+    let mut tx = rules.transaction(Request::new("GET").with_headers(&color_header));
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 19010
+        }
+    );
 }
 
 #[test]
