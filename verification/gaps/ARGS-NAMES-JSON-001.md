@@ -1,0 +1,38 @@
+# ARGS-NAMES-JSON-001 — named selector behavior for JSON arguments
+
+- **Category/status:** confirmed native-versus-Rust behavior difference; unresolved.
+- **Reference:** unmodified installed ModSecurity v3.0.17 (`pkg-config --modversion modsecurity` => `3.0.17`; `pkg-config --cflags --libs modsecurity` => `-I/usr/local/include -lmodsecurity`). The C++ public-API reproducer is `ARGS-NAMES-JSON-001-probe.cpp`.
+- **Scope:** benign synthetic query and JSON inputs only. No CRS transactions, attack inputs, or external traffic.
+
+## Reproducer
+
+```sh
+g++ -std=c++17 $(pkg-config --cflags modsecurity) verification/gaps/ARGS-NAMES-JSON-001-probe.cpp -o /tmp/args_names_json $(pkg-config --libs modsecurity)
+/tmp/args_names_json
+```
+
+Every ruleset loads all declared rules (`load=1` for query, `load=2` for JSON); JSON body processing returns `1`. Each case uses a fresh transaction. The rule predicates use ordinary `@contains` checks to avoid relying on exact-value formatting.
+
+Native v3.0.17 output:
+
+```text
+query-name load=1 body=0 hit=1 status=403
+query-value load=1 body=0 hit=1 status=403
+json-top-name-aggregate load=2 body=1 hit=1 status=403
+json-top-name load=2 body=1 hit=0 status=0
+json-nested-value-aggregate load=2 body=1 hit=1 status=403
+json-nested-name-aggregate load=2 body=1 hit=1 status=403
+json-nested-name load=2 body=1 hit=0 status=0
+json-prefixed-name load=2 body=1 hit=0 status=0
+json-nested-value load=2 body=1 hit=0 status=0
+```
+
+Thus the native query named selector and ordinary query value selector both work. For JSON, aggregate `ARGS_NAMES` and aggregate `ARGS` positive controls match the submitted names/values, but the corresponding `ARGS_NAMES:<key>` selector misses for top-level `fruit` and nested `grove.plum`. A prefixed `ARGS_NAMES:JSON.grove.plum` candidate also misses; this miss alone does not establish selector key-prefix semantics.
+
+The Rust-side cases are preserved as the public-API test `crates/modsec/tests/args_names_json_probe.rs`; rerun with `cargo test -p modsec --test args_names_json_probe --locked`. The existing query selector control is `cargo test -p modsec --test request_fields named_argument_names_select_names_without_changing_aggregate_or_values --locked`. Both targeted commands passed. On the same revision, the Rust public `Engine`/`Transaction` API was exercised with JSON activated in phase 1 and rule predicates on the resulting argument names. With `{"fruit":"ripe"}`, `ARGS_NAMES:fruit @streq fruit` intervened (403). With `{"grove":{"plum":"ripe"}}`, `ARGS_NAMES:grove.plum @streq grove.plum` intervened (403), while `ARGS_NAMES:JSON.grove.plum @streq JSON.grove.plum` continued. The regular query public-Engine selector test `named_argument_names_select_names_without_changing_aggregate_or_values` passes (`cargo test -p modsec --test request_fields named_argument_names_select_names_without_changing_aggregate_or_values --locked`). These Rust observations match the native query control but differ on JSON named selection.
+
+The Rust extractor exposes nested key `grove.plum` (not `JSON.grove.plum`); native source `src/request_body_processor/json.cc` constructs `path + data` and calls `addArgument("JSON", ...)`. The public native aggregate positive control observes `grove.plum` in `ARGS_NAMES`. Still, named native selector misses for both unprefixed and prefixed nested candidates mean the native prefix-specific selector behavior is **not** established. Do not infer that the native key has a `JSON.` prefix from these misses.
+
+## Limits
+
+This is a narrow public-API comparison for one query name/value, one top-level JSON key and one nested JSON scalar. It does not establish behavior for arrays, duplicate/empty keys, arbitrary nesting, malformed JSON, or all selector spellings. Preserve the gap as open until the native selector behavior and any compatible Rust resolution are independently confirmed. The current observations do establish a Rust/native difference for the tested JSON named selector cases, with native aggregate controls and a successful Rust named-selector result.
