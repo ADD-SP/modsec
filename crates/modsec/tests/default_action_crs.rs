@@ -144,8 +144,7 @@ fn crs_audit_default_and_rule_block_are_effective_decisions() {
 
     let mut post = rules.transaction(Request::new("POST"));
     assert_eq!(post.process_request_headers().unwrap(), Outcome::Continue);
-    assert_eq!(post.messages()[0].audit_logging, Some(false));
-    assert_eq!(post.messages()[0].message.as_deref(), Some("blocked"));
+    assert!(post.messages().is_empty());
 
     let mut put = rules.transaction(Request::new("PUT"));
     assert_eq!(
@@ -155,7 +154,7 @@ fn crs_audit_default_and_rule_block_are_effective_decisions() {
             rule_id: 7033
         }
     );
-    assert_eq!(put.messages()[0].audit_logging, Some(false));
+    assert!(put.messages().is_empty());
 }
 
 #[test]

@@ -57,7 +57,7 @@ fn unconditional_actions_publish_metadata_and_respect_nolog_in_source_order() {
 }
 
 #[test]
-fn secaction_audit_policy_is_independent_of_message_visibility() {
+fn secaction_audit_policy_controls_message_retention_in_action_order() {
     let rules = Engine
         .load(concat!(
             "SecRuleEngine On\n",
@@ -77,18 +77,16 @@ fn secaction_audit_policy_is_independent_of_message_visibility() {
     assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
     assert_eq!(tx.messages().len(), 3);
     assert_eq!(tx.messages()[0].audit_logging, Some(true));
-    assert_eq!(tx.messages()[1].audit_logging, Some(false));
+    assert_eq!(tx.messages()[1].audit_logging, Some(true));
     assert_eq!(tx.messages()[2].audit_logging, Some(true));
     assert_eq!(tx.messages()[0].message.as_deref(), Some("red apple"));
+    assert_eq!(tx.messages()[1].message.as_deref(), Some("yellow plum"));
+    assert_eq!(tx.messages()[2].message.as_deref(), Some("hidden fruit"));
     tx.process_logging().unwrap();
-    assert_eq!(tx.messages().len(), 4);
-    assert_eq!(tx.messages()[3].audit_logging, Some(false));
-    assert_eq!(tx.messages()[3].message.as_deref(), Some("late fruit"));
-    assert!(
-        !tx.messages()
-            .iter()
-            .any(|m| m.message.as_deref() == Some("hidden fruit"))
-    );
+    assert_eq!(tx.messages().len(), 3);
+    assert!(!tx.messages().iter().any(|m| m.rule_id == 805));
+    assert!(tx.messages().iter().any(|m| m.rule_id == 807));
+    assert!(!tx.messages().iter().any(|m| m.rule_id == 808));
 }
 
 #[test]

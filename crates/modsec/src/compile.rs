@@ -170,11 +170,13 @@ pub(super) fn compile(
                         if entry.argument.is_some() {
                             return Err(LoadError::new(line, "auditlog takes no argument"));
                         }
+                        log = true;
                         audit_logging = Some(true);
                     } else if action == "noauditlog" {
                         if entry.argument.is_some() {
                             return Err(LoadError::new(line, "noauditlog takes no argument"));
                         }
+                        log = false;
                         audit_logging = Some(false);
                     } else if action == "msg" {
                         message = argument.map(str::to_owned);
