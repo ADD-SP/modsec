@@ -17,6 +17,16 @@ class ExpectationTests(unittest.TestCase):
             with self.subTest(raw=raw):
                 self.assertEqual(replay.decode_expectation(raw), (None, "invalid_data_expectation"))
 
+    def test_stream_response_requires_exact_record(self):
+        self.assertEqual(replay.parse_stream_response("observed\t0"),
+                         {"observation": False, "adapter_error": None})
+        self.assertEqual(replay.parse_stream_response("observed\t1"),
+                         {"observation": True, "adapter_error": None})
+        for malformed in ("observed\tgarbage1", "observed\t10", "observed\t1\textra", "observed\t1\nextra"):
+            with self.subTest(output=malformed):
+                self.assertEqual(replay.parse_stream_response(malformed),
+                                 {"observation": None, "adapter_error": "malformed_adapter_output"})
+
 
 if __name__ == "__main__":
     unittest.main()

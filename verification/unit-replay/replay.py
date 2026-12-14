@@ -38,6 +38,16 @@ def decode_expectation(raw):
     return None, "invalid_data_expectation"
 
 
+def parse_stream_response(line, returncode=0):
+    if returncode or not line:
+        return {"observation": None, "adapter_error": "adapter_process_error"}
+    if line in ("observed\t0", "observed\t1"):
+        return {"observation": line == "observed\t1", "adapter_error": None}
+    if line.startswith("observed\t"):
+        return {"observation": None, "adapter_error": "malformed_adapter_output"}
+    return {"observation": None, "adapter_error": line}
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--output", required=True, type=Path)
@@ -70,13 +80,7 @@ def main():
     else:
         for index, request in requests:
             proc = subprocess.run(binary, cwd=ROOT, input=request, text=True, capture_output=True)
-            line = proc.stdout.strip()
-            if proc.returncode or not line:
-                results[index] = {"observation": None, "adapter_error": "adapter_process_error"}
-            elif line.startswith("observed\t"):
-                results[index] = {"observation": line.endswith("1"), "adapter_error": None}
-            else:
-                results[index] = {"observation": None, "adapter_error": line}
+            results[index] = parse_stream_response(proc.stdout.strip(), proc.returncode)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     counts = {"total": len(entries), "supported": 0, "unsupported": 0, "invalid_data": 0,
               "observed": 0, "assertion_pass": 0, "assertion_fail": 0, "missing": 0}
