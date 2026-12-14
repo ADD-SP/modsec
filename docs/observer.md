@@ -5,3 +5,6 @@
 This initial component observes request-header phase boundaries and final outcome category only. Per-rule match/skip/action notifications, other phase notifications, and host-side outcome changes after return are not implemented yet. It does not re-evaluate rules.
 
 See the crate-level Rustdoc example for a compilable registration example. Borrowed request input remains valid for the transaction lifetime; it need not be `'static`.
+
+
+Callback panics are contained and ignored under Rust unwinding, preserving evaluation and results. This cannot contain panic-abort builds or process aborts.

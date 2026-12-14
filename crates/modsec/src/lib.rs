@@ -42,7 +42,7 @@
 
 use operators::{NumericOperator, StringOperator};
 mod transformations;
-use std::{error::Error, fmt, sync::Arc};
+use std::{error::Error, fmt, panic::{AssertUnwindSafe, catch_unwind}, sync::Arc};
 pub use transformations::{Transformation, apply_transformations};
 pub use transformations::{UnicodeMap, UnicodeMapError, apply_transformations_with_map};
 
@@ -209,8 +209,13 @@ pub struct PhaseEvent {
 
 /// Synchronous, read-only recipient of transaction phase events.
 /// Implementations are shared across transactions and must support concurrent calls.
+/// Panics raised by callbacks during Rust unwinding are contained and ignored, so
+/// they do not alter transaction evaluation or its returned result. This does not
+/// apply to panic-abort builds/processes: aborts cannot be caught.
 pub trait Observer: Send + Sync + fmt::Debug {
     /// Observe a request phase boundary. Events contain summaries, not request data.
+    /// A panic is swallowed when the process uses unwinding; aborting panics remain
+    /// process-fatal.
     fn on_phase(&self, event: PhaseEvent);
 }
 
@@ -1199,11 +1204,13 @@ impl<'s, 'r> Transaction<'s, 'r> {
 
     fn observe_phase(&self, boundary: PhaseBoundary, result: Option<PhaseResult>) {
         if let Some(observer) = &self.ruleset.phase_observer {
-            observer.on_phase(PhaseEvent {
+            // Observer failures must not influence engine behavior. Catch only ordinary
+            // Rust unwinding; panic=abort terminates before this handler can run.
+            let _ = catch_unwind(AssertUnwindSafe(|| observer.on_phase(PhaseEvent {
                 phase: 1,
                 boundary,
                 result,
-            });
+            })));
         }
     }
 
@@ -1899,6 +1906,21 @@ SecRule IP:name "!@rx ^beta$" "id:900022,phase:1,deny,status:418"
                 },
             ]
         );
+    }
+
+    #[derive(Debug)]
+    struct PanickingObserver;
+    impl Observer for PanickingObserver {
+        fn on_phase(&self, _: PhaseEvent) { panic!("observer panic"); }
+    }
+
+    #[test]
+    fn observer_panics_do_not_change_evaluation_or_result() {
+        let rules = Engine.load("SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq POST\" \"id:992,phase:1,deny,status:403\"\n").unwrap().with_phase_observer(PanickingObserver);
+        let mut matching = rules.transaction(Request::new("POST"));
+        assert!(matches!(matching.process_request_headers().unwrap(), Outcome::Deny { status: 403, .. }));
+        let mut nonmatching = rules.transaction(Request::new("GET"));
+        assert!(matches!(nonmatching.process_request_headers().unwrap(), Outcome::Continue));
     }
 
     #[test]
