@@ -57,6 +57,26 @@ remain explicitly incomplete and are not formal compatibility results.
 The reference's live redirect observation contains `status: 302` on its host intervention. The Rust candidate adapter serializes its typed `Intervention::Redirect(url)` as `{type, url}`; it does not currently expose `TransactionState::STATUS` in that intervention observation. The transaction's top-level `status` is the supplied HTTP response status, not evidence of the rule's redirect status. The comparator therefore retains raw status separately and compares redirect status only when explicitly present on the intervention; absent and null are distinct from a known 302. This is an observability gap, not an inferred match.
 
 参考端的实际重定向观测在宿主干预中包含 `status: 302`。Rust 候选适配器将其类型化的 `Intervention::Redirect(url)` 序列化为 `{type, url}`；当前未在该干预观测中暴露 `TransactionState::STATUS`。事务顶层的 `status` 是输入的 HTTP 响应状态，不能证明规则重定向状态。比较器因此单独保留原始状态，仅当干预对象明确提供状态时才比较重定向状态；缺失或 null 均不等同于已知的 302。这是可观测性缺口，不得推断为匹配。
+
+### Live paired probes and tool failure handling (2026-12-14)
+
+This turn rebuilt the separately supplied candidate engine from the authorized
+fixture using `cargo build --locked` in `/tmp/engine`; it completed successfully
+(dev profile, 9.64s). This verifies the fixture builds, not the Slate candidate
+adapter or engine compatibility. The previously retained live paired probes
+show deny and 302 redirect differ in intervention observations; clean and
+clean-with-audit cases compare semantically equal. These remain mismatches or
+limited observations, not results to normalize away. The 307 redirect
+regression added in commit `32ae6ac` verifies the reference intervention
+status is 307; it is not included in the captured live paired probe set, so no
+live candidate/reference 307 comparison is claimed. The supplied evidence
+does not establish complete logging, audit, response, rejection, or persistent
+store observability. Adapter error handling is exercised by
+`tests/cli_reduction.rs` (assertion at line 107 requires `adapter_error`), so
+an adapter failure is not silently classified as equality. The tool remains
+an incomplete bootstrap implementation: no approved verifier, independent
+tool review, formal compatibility credit, or complete official/randomized
+validation is claimed.
 # Slate
 
 Slate is a batch differential harness for comparing ModSecurity-compatible
