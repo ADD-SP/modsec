@@ -15,18 +15,25 @@ fn decode(s: &str) -> Result<Vec<u8>, &'static str> {
 fn read_bytes<'a>(it: &mut impl Iterator<Item = &'a str>) -> Result<Vec<u8>, &'static str> {
     decode(it.next().ok_or("missing_frame_field")?)
 }
+#[derive(Debug)]
+enum ReplayError {
+    Frame(String),
+    Load(String),
+    Execution(String),
+}
+
 fn process(line: &str) -> String {
-    let result = (|| -> Result<String, String> {
+    let result = (|| -> Result<String, ReplayError> {
         let mut it = line.split('\t');
         let rule_count: usize = it
             .next()
-            .ok_or("missing_rule_count")?
+            .ok_or_else(|| ReplayError::Frame("missing_rule_count".to_owned()))?
             .parse()
-            .map_err(|_| "invalid_rule_count")?;
+            .map_err(|_| ReplayError::Frame("invalid_rule_count".to_owned()))?;
         let mut rule_source = String::new();
         for index in 0..rule_count {
-            let rule = String::from_utf8(read_bytes(&mut it).map_err(str::to_owned)?)
-                .map_err(|_| "rule_not_utf8".to_owned())?;
+            let rule = String::from_utf8(read_bytes(&mut it).map_err(|e| ReplayError::Frame(e.to_owned()))?)
+                .map_err(|_| ReplayError::Frame("rule_not_utf8".to_owned()))?;
             if index != 0 {
                 rule_source.push('\n');
             }
@@ -36,28 +43,28 @@ fn process(line: &str) -> String {
             rule_source.push('\n');
         }
         let rules = rule_source;
-        let method = read_bytes(&mut it).map_err(str::to_owned)?;
-        let uri = read_bytes(&mut it).map_err(str::to_owned)?;
+        let method = read_bytes(&mut it).map_err(|e| ReplayError::Frame(e.to_owned()))?;
+        let uri = read_bytes(&mut it).map_err(|e| ReplayError::Frame(e.to_owned()))?;
         let n: usize = it
             .next()
-            .ok_or("missing_header_count")?
+            .ok_or_else(|| ReplayError::Frame("missing_header_count".to_owned()))?
             .parse()
-            .map_err(|_| "invalid_header_count")?;
+            .map_err(|_| ReplayError::Frame("invalid_header_count".to_owned()))?;
         let mut names = Vec::new();
         let mut values = Vec::new();
         for _ in 0..n {
-            names.push(read_bytes(&mut it).map_err(str::to_owned)?);
-            values.push(read_bytes(&mut it).map_err(str::to_owned)?);
+            names.push(read_bytes(&mut it).map_err(|e| ReplayError::Frame(e.to_owned()))?);
+            values.push(read_bytes(&mut it).map_err(|e| ReplayError::Frame(e.to_owned()))?);
         }
         if it.next().is_some() {
-            return Err("trailing_frame_data".to_owned());
+            return Err(ReplayError::Frame("trailing_frame_data".to_owned()));
         }
         let headers: Vec<Header<'_>> = names
             .iter()
             .zip(&values)
             .map(|(name, value)| Header { name, value })
             .collect();
-        let ruleset = Engine.load(&rules).map_err(|e| format!("load_error:{e}"))?;
+        let ruleset = Engine.load(&rules).map_err(|e| ReplayError::Load(e.to_string()))?;
         let request = Request::with_uri(&method, &uri).with_headers(&headers);
         let mut tx = ruleset.transaction(request);
         fn describe(outcome: Outcome) -> String {
@@ -79,7 +86,7 @@ fn process(line: &str) -> String {
         ] {
             match result {
                 Ok(outcome) => stages.push(format!("{name}={}", describe(outcome))),
-                Err(error) => return Err(format!("{name}_error:{error}")),
+                Err(error) => return Err(ReplayError::Execution(format!("{name}:{error}"))),
             }
         }
         let accepted = !stages.iter().any(|stage| stage.contains("=deny("));
@@ -87,7 +94,9 @@ fn process(line: &str) -> String {
     })();
     match result {
         Ok(s) => format!("observed\t{s}"),
-        Err(e) => format!("error\t{e}"),
+        Err(ReplayError::Frame(e)) => format!("frame_error\t{e}"),
+        Err(ReplayError::Load(e)) => format!("load_error\t{e}"),
+        Err(ReplayError::Execution(e)) => format!("execution_error\t{e}"),
     }
 }
 
@@ -128,11 +137,11 @@ mod tests {
     }
     #[test]
     fn malformed_and_bad_frame_are_errors() {
-        assert!(process("1\tzz\t47\t2f\t0").starts_with("error\tinvalid_hex"));
+        assert!(process("1\tzz\t47\t2f\t0").starts_with("frame_error\tinvalid_hex"));
         assert!(
             process("1\t53656352756c65456e67696e65204f6e\t47\t2f\t0").starts_with("observed\t")
         );
-        assert!(process("1\t00\t47\t2f\t0").starts_with("error\tload_error:"));
+        assert!(process("1\t00\t47\t2f\t0").starts_with("load_error\t"));
     }
     #[test]
     fn multiline_rules_and_separate_records_keep_framing() {

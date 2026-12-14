@@ -95,12 +95,14 @@ def fixture_field_dispositions(case):
             for child in value:
                 result[f"{field}.{child}"] = "supplied_and_preserved; not_consumed"
     if isinstance(case.get("rules"), list):
-        result["rules"] = "supplied; decoded strings preserved; source conversion recorded"
+        result["rules"] = "supplied_and_preserved_in_original_record; decoded strings and source conversion recorded"
     request = case.get("request")
+    for field in ("method", "uri", "headers", "body"):
+        if not isinstance(request, dict) or field not in request:
+            result[f"request.{field}"] = "not_supplied"
+        else:
+            result[f"request.{field}"] = "supplied_to_phase1_adapter" if field in ("method", "uri", "headers") else "supplied_but_not_consumed"
     if isinstance(request, dict):
-        for field in ("method", "uri", "headers"):
-            if field in request:
-                result[f"request.{field}"] = "supplied_to_phase1_adapter"
         for field in request:
             if field not in ("method", "uri", "headers"):
                 result[f"request.{field}"] = "supplied_but_not_consumed"
@@ -206,7 +208,7 @@ def main():
             try:
                 wire = frame(case)
             except (ValueError, TypeError) as e:
-                        item = {"source": source_id, "source_file_sha256": hashlib.sha256(raw).hexdigest(), "source_record_byte_range": [raw_start, raw_end], "source_record_utf8_hex": raw_record.hex(), "original_record": case, "upstream_per_case_config_utf8_hex": hx(UPSTREAM_PER_CASE_CONFIG), "rust_config_applied": False, "disposition": "unsupported_input", "reason": str(e), "expected": case.get("expected") if isinstance(case, dict) else None, "assertions": assertion_dispositions(case.get("expected") if isinstance(case, dict) else None), "field_disposition": fixture_field_dispositions(case)}
+                item = {"source": source_id, "source_file_sha256": hashlib.sha256(raw).hexdigest(), "source_record_byte_range": [raw_start, raw_end], "source_record_utf8_hex": raw_record.hex(), "original_record": case, "upstream_per_case_config_utf8_hex": hx(UPSTREAM_PER_CASE_CONFIG), "rust_config_applied": False, "disposition": "unsupported_input", "reason": str(e), "expected": case.get("expected") if isinstance(case, dict) else None, "assertions": assertion_dispositions(case.get("expected") if isinstance(case, dict) else None), "field_disposition": fixture_field_dispositions(case)}
                 totals["unsupported"] += 1
             else:
                 line = ""
@@ -230,15 +232,16 @@ def main():
                             pass
                     if bridge_error:
                         bridge_failed = True
-                if bridge_error or not line.startswith(("observed\t", "error\t")):
+                if bridge_error or not line.startswith(("observed\t", "frame_error\t", "load_error\t", "execution_error\t")):
                     item = {"source": source_id, "source_file_sha256": hashlib.sha256(raw).hexdigest(), "source_record_byte_range": [raw_start, raw_end], "source_record_utf8_hex": raw_record.hex(), "original_record": case, "upstream_per_case_config_utf8_hex": hx(UPSTREAM_PER_CASE_CONFIG), "rust_config_applied": False, "disposition": "adapter_error",
                             "stdout": line, "reason": bridge_error, "expected": case.get("expected"), "assertions": "not_evaluated", "field_disposition": fixture_field_dispositions(case)}
                     totals["errors"] += 1
                 else:
                     status, _, observation = line.partition("\t")
-                    if status == "error":
-                        actual = {"kind": "diagnostic", "diagnostic": observation}
-                        disposition = "rust_rejected"
+                    if status != "observed":
+                        kinds = {"frame_error": "frame_error", "load_error": "load_rejection", "execution_error": "stage_execution_error"}
+                        actual = {"kind": kinds[status], "diagnostic": observation}
+                        disposition = "rust_rejected" if status == "load_error" else "adapter_error"
                     else:
                         actual = parse_observation(observation)
                         disposition = "phase1_only_incomplete"

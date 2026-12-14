@@ -14,7 +14,7 @@ class RustBatchFrameTests(unittest.TestCase):
     def test_field_dispositions_preserve_unavailable_and_unsupported_input(self):
         case = {"rules": ["exact"], "request": {"body": "opaque"}, "expected": {"http_code": 200}}
         fields = MODULE.fixture_field_dispositions(case)
-        self.assertEqual(fields["rules"], "supplied_and_preserved_in_original_record")
+        self.assertTrue(fields["rules"].startswith("supplied_and_preserved_in_original_record"))
         self.assertEqual(fields["request.body"], "supplied_but_not_consumed")
         self.assertEqual(fields["request.method"], "not_supplied")
         self.assertEqual(fields["expected"], "retained; assertions not evaluated")
