@@ -147,9 +147,13 @@ class RustStreamingBridgeTests(unittest.TestCase):
         case = {"rules": rules, "client": {"ip": "192.0.2.7", "port": "00080"},
                 "server": {"ip": "2001:db8::1", "port": "00443"},
                 "request": {"method": "GET", "uri": "/", "headers": {}, "http_version": "1.10"}}
-        output = subprocess.run([str(self.binary)], input=frame(case) + "\n", text=True,
+        cases = [{**case, "rules": [rules[0], rule]} for rule in rules[1:]]
+        output = subprocess.run([str(self.binary)], input="\n".join(map(frame, cases)) + "\n", text=True,
                                 capture_output=True, check=True).stdout
-        self.assertIn("deny(status=431;rule_id=31)", output)
+        replies = output.splitlines()
+        self.assertEqual(len(replies), 5)
+        for expected_id in range(31, 36):
+            self.assertIn(f"rule_id={expected_id}", replies[expected_id - 31])
         # An absent version is not synthesized; the same metadata reaches the
         # Engine while the version predicate no longer matches.
         case["request"].pop("http_version")
