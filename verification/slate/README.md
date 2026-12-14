@@ -81,7 +81,7 @@ clean，以及未配置审计的 clean 事务，覆盖零个和多个探针。�
 投影 `State::server_logs()`（宿主回调可见事件）；`audit_logs` 则保留所有原始状态日志，
 包括非回调事件的干预消息。当前五例真实 CLI 运行中，deny、两个 redirect 和启用审计的
 clean 在 `audit.messages` 上报告差异；未配置审计的 clean 相等。这记录的是适配器输出/投影
-差异，不证明引擎语义不同。最初的原始证据方向曾被写反：`actual_raw`（Rust 候选端）包含 `transaction.messages`，而 `reference_raw` 因 `reference.cpp` 调用 `tx.toJSON(0)`（未请求可选审计部分）而缺失该字段。参考适配器现通过公开 `AuditLog::getParts()` 读取规则集掩码，按顺序使用公开事务 `m_auditLogModifier` 和 `addParts`/`removeParts` 应用修改，再以 `toJSON(mask)` 序列化。新增配对原始断言覆盖消息部分 H 和请求头部分 B；显式省略 B/H 在参考侧验证。候选端目前在显式省略时仍保留请求头，作为可见语义差异保留，未予规范化。未配置审计与启用审计仍是独立观测。本轮 302/307 状态码
+差异，不证明引擎语义不同。最初的原始证据方向曾被写反：`actual_raw`（Rust 候选端）包含 `transaction.messages`，而 `reference_raw` 因 `reference.cpp` 调用 `tx.toJSON(0)`（未请求可选审计部分）而缺失该字段。参考适配器现通过公开 `AuditLog::getParts()` 读取规则集掩码，按顺序使用公开事务 `m_auditLogModifier` 和 `addParts`/`removeParts` 应用修改，再以 `toJSON(mask)` 序列化。新增配对原始断言覆盖消息部分 H 和请求头部分 B；显式省略 B/H 在参考端和候选端的原始审计输出中均验证为缺失。正向 H+B 用例验证两端均包含消息和请求头。此有限结果不代表完整审计兼容。未配置审计与启用审计仍是独立观测。本轮 302/307 状态码
 及精确 URL 字节一致，原始干预结构仍不同。所有结果均明确为不完整，不构成正式兼容性结论。
 
 ### Observation schema validation / 观测结构验证
