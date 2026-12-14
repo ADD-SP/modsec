@@ -57,7 +57,8 @@ pub(super) fn request_headers(
                 negated,
             } => {
                 let value = state.get_bytes(name)?;
-                let rhs = state.expand_bytes(parameter.as_bytes())?;
+                let rhs =
+                    state.expand_bytes_with_context(parameter.as_bytes(), None, Some(method))?;
                 let matched = value.is_some_and(|value| match operator {
                     MethodOperator::String(op) => op.evaluate(value, &rhs),
                     MethodOperator::Numeric(op) => op.evaluate(value, &rhs),
@@ -101,11 +102,12 @@ pub(super) fn request_headers(
                 RuleAction::Pass => {}
                 RuleAction::Skip { count } => skip_remaining = *count,
                 RuleAction::SkipAfter { marker } => skip_to_marker = Some(marker),
-                RuleAction::SetVar { expression } => state.apply_setvar_bytes_with_match(
+                RuleAction::SetVar { expression } => state.apply_setvar_bytes_with_context(
                     expression,
                     matched
                         .as_ref()
                         .map(|(value, name)| (value.as_slice(), name.as_slice())),
+                    Some(method),
                 )?,
                 RuleAction::Deny { status } => {
                     return Ok((

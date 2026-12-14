@@ -152,6 +152,16 @@ impl TransactionState {
         input: &[u8],
         matched: Option<(&[u8], &[u8])>,
     ) -> Result<Vec<u8>, StateError> {
+        self.expand_bytes_with_context(input, matched, None)
+    }
+
+    /// Expand supported macros using the current request and match context.
+    pub fn expand_bytes_with_context(
+        &self,
+        input: &[u8],
+        matched: Option<(&[u8], &[u8])>,
+        request_method: Option<&[u8]>,
+    ) -> Result<Vec<u8>, StateError> {
         let mut output = Vec::with_capacity(input.len());
         let mut remaining = input;
         while let Some(start) = remaining.windows(2).position(|w| w == b"%{") {
@@ -177,6 +187,13 @@ impl TransactionState {
                     .map(|(_, name)| name)
                     .ok_or_else(|| StateError::MissingVariable(reference.to_owned()))?;
                 output.extend_from_slice(value);
+                remaining = &after[end + 1..];
+                continue;
+            }
+            if reference.eq_ignore_ascii_case("REQUEST_METHOD") {
+                output.extend_from_slice(
+                    request_method.ok_or_else(|| StateError::InvalidMacro(reference.to_owned()))?,
+                );
                 remaining = &after[end + 1..];
                 continue;
             }
@@ -216,6 +233,16 @@ impl TransactionState {
         action: &[u8],
         matched: Option<(&[u8], &[u8])>,
     ) -> Result<(), StateError> {
+        self.apply_setvar_bytes_with_context(action, matched, None)
+    }
+
+    /// Apply setvar using the current request method and match context.
+    pub fn apply_setvar_bytes_with_context(
+        &mut self,
+        action: &[u8],
+        matched: Option<(&[u8], &[u8])>,
+        request_method: Option<&[u8]>,
+    ) -> Result<(), StateError> {
         let display_action = || String::from_utf8_lossy(action).into_owned();
         let Some(expression) = action
             .get(..7)
@@ -240,7 +267,7 @@ impl TransactionState {
             Some(b'-') => (Some(-1_i64), &value[1..]),
             _ => (None, value),
         };
-        let expanded = self.expand_bytes_with_match(operand, matched)?;
+        let expanded = self.expand_bytes_with_context(operand, matched, request_method)?;
         if let Some(sign) = operator {
             let amount = parse_integer(&expanded)
                 .ok_or_else(|| StateError::InvalidSetVar(display_action()))?;

@@ -46,6 +46,29 @@ fn matched_method_macros_are_available_to_ordered_setvar_actions_only_on_match()
 }
 
 #[test]
+fn request_method_macro_expands_in_setvar_and_dynamic_rhs_for_both_transactions() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_METHOD \"@streq PUT\" \"id:56001,phase:1,pass,setvar:TX.probe=%{REQUEST_METHOD}\"\n",
+        "SecRule TX:probe \"@streq %{REQUEST_METHOD}\" \"id:56002,phase:1,deny,status:418,msg:'dynamic RHS matched'\"\n",
+    )).unwrap();
+
+    let mut put = rules.transaction(Request::new("PUT"));
+    assert_eq!(
+        put.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 418,
+            rule_id: 56002
+        }
+    );
+    assert_eq!(put.tx_get("probe").unwrap(), Some(b"PUT".as_slice()));
+
+    let mut get = rules.transaction(Request::new("GET"));
+    assert_eq!(get.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(get.tx_get("probe").unwrap(), None);
+}
+
+#[test]
 fn tx_count_match_macros_bind_count_and_tx_name_for_absent_and_preset_keys() {
     let rules = Engine.load(concat!(
         "SecRuleEngine On\n",
