@@ -16,10 +16,13 @@ seeded per global case index. The committed workspace is dependency-free.
 
 Coverage dimensions include request variables, response status, scalar and collection operators, transformation selection, disruptive and non-disruptive actions, TX arithmetic/readback, syntactic rejection, and request header/body/URI inputs. Combination mode constrains eight target/operator pairs to matching synthetic method, URI/query, header/cookie, body, or client-IP data; it limits transforms to value-preserving forms and actions to pass/log, TX set, and deny/status. Grammar/mixed profiles remain broader and may include nonmatching combinations. Randomness changes meaningful rule selections and inputs, not cosmetic identifiers alone. IDs are opaque and not unique-case evidence.
 
+Dictionary selectors use case-seeded dynamic argument/header/cookie keys;
+regex-selector forms use `.*` and are paired with populated collections.
 Combination-mode query literals include a case-seeded 64-bit token generated
-per case and threaded into both the `ARGS_GET:x` operator argument and the
-matching query value. An executable test checks this rule/input linkage rather
-than treating case IDs or unrelated fixture variation as meaningful entropy.
+per case and threaded into both the `ARGS_GET` operator argument and matching
+query value. An executable test asserts many distinct keys and checks their
+rule/input linkage rather than treating IDs or unrelated fixture variation as
+meaningful entropy.
 
 Grammar-mode anchors in the unmodified v3.0.17 `src/parser/seclang-parser.yy` include `expression`, `variables_pre_process`, `variables_may_be_quoted`, `op`, and `actions_may_quoted`; scanner token behavior is in `src/parser/seclang-scanner.ll`. The derivation walker records visits locally while building recursive variable-list shapes with plain/excluded/counted members, variables, operators, transformations, and recursive action sequences. Action sequences combine zero to two non-disruptive `act` nodes with one terminal pass/deny node, preserving valid ordering while creating many semantic combinations. Transformation lists are likewise built from one to three distinct `t` nodes (or exclusive `t:none`) rather than selected as fixed sequences. `SecAction`, `run_time_string` variables/macros, and chain constructs are emitted by index-selected productions around the primary rule; macro variables are selected from TX, MATCHED_VAR, or REQUEST_METHOD and threaded consistently through operator/message fields. Two-rule chain nodes now select among four parent/child operator-target combinations and construct a matching synthetic method/URI. Action-list serialization covers quoted recursive lists and the verified unquoted standalone-ID form; unquoted comma-separated lists were excluded after the v3.0.17 loader rejected them. This remains a bounded grammar-informed sampler, not a complete grammar implementation: configuration directives are minimal, argument escaping and chain shapes are narrow, and macro/phase interactions are not comprehensive. The terminal sampler includes 93 implemented scanner variable spellings (including `REQBODY_*`) and excludes `WEBSERVER_ERROR_LOG`, whose v3.0.17 parser explicitly reports unsupported. Count modifiers are attribute-constrained to collection variables; scalar targets can only be plain or excluded. Literal and regex dictionary selectors derive from the official `var -> VARIABLE_* DICT_ELEMENT | DICT_ELEMENT_REGEXP` family; query/header/cookie keys vary and regex selectors match populated synthetic host keys. Mutations begin from a derived parent and select among nine edits: malformed regex and unknown action, valid target/operator and ARGS changes, exclusion/count target-list forms, a changed setvar node, a changed transformation sequence, and removal of the actions node as a structural rejection mutation. All retain synthetic transactions. The latest 512-case grammar loader smoke is recorded below; generated cases must still be run through both engines for differential credit.
 
@@ -33,7 +36,7 @@ accepted / 170 rejected; foundation seed 7, four cases with two asserted host
 interventions (418 and 403). Grammar sampler categories include 93 implemented
 variable spellings, 30 operator forms, all 36 transformation grammar tokens,
 16 non-disruptive action-node choices plus five tails, recursive target lists,
-SecAction, macros, chains, quoting, and three selected configuration directives.
+SecAction, macros, chains, quoting, and eight selected configuration directives.
 These counts describe sampled/modelled coverage and loader/effect smoke only;
 they are not formal differential case credit or a completeness claim.
 
@@ -67,7 +70,7 @@ Foundation growth was sampled with seed 123 and one million emitted cases. SHA-2
 
 ## Development
 
-Run `cargo test --locked`, `cargo clippy --locked --all-targets -- -D warnings`, `cargo +nightly fmt --all -- --check`, `cargo llvm-cov --summary-only`, `cargo audit`, and `cargo deny check advisories bans sources licenses` from this directory. The workspace currently has no third-party crates, so there are no direct/transitive crate versions requiring the 336-hour pubtime check; `Cargo.lock` contains only the workspace package. Latest local checks: 23 tests passed, Clippy/fmt passed, LLVM coverage 95.21% lines, audit clean, deny advisories/bans/licenses/sources clean.
+Run `cargo test --locked`, `cargo clippy --locked --all-targets -- -D warnings`, `cargo +nightly fmt --all -- --check`, `cargo llvm-cov --summary-only`, `cargo audit`, and `cargo deny check advisories bans sources licenses` from this directory. The workspace currently has no third-party crates, so there are no direct/transitive crate versions requiring the 336-hour pubtime check; `Cargo.lock` contains only the workspace package. Latest local checks: 25 tests passed, Clippy/fmt passed, LLVM coverage 95.50% lines, audit clean, deny advisories/bans/licenses/sources clean.
 
 Additional reference check on the current source: seed 7 foundation cases 0–3
 all loaded and completed a synthetic GET transaction through the unmodified

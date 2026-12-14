@@ -12,13 +12,13 @@ cargo run --release -- --seed 17 --count 100 --mode mixed --offset 0
 
 覆盖维度包括请求变量、响应状态、标量与集合操作符、转换选择、阻断与非阻断动作、TX 算术/回读、语法拒绝，以及请求头/请求体/URI 输入。Combination 模式将八种目标/操作符组合约束为与合成方法、URI/query、请求头/cookie、请求体或客户端 IP 相匹配；转换限定为保持测试值可用的形式，动作限定为 pass/log、TX 更新和 deny/status。Grammar/mixed 配置仍更宽泛，可能包含不匹配的组合。随机性会改变有意义的规则选择和输入，而不只是标识符。ID 不透明，不能作为用例唯一性的证据。
 
-Combination 模式的 query 字面量包含每个用例独立生成的 64 位种子 token，并将同一 token 同时置入 `ARGS_GET:x` 操作符参数和匹配的 query 值。可执行测试验证规则/输入的对应关系，而不是把 ID 或无关夹具变化当作有效熵。
+字典选择器使用按用例播种的动态参数/请求头/cookie 键；正则选择器形式使用 `.*` 并配套填充集合。Combination 模式的 query 字面量包含每个用例独立生成的 64 位种子 token，并将同一 token 同时置入 `ARGS_GET` 操作符参数和匹配的 query 值。可执行测试断言存在大量不同键并验证规则/输入对应关系，而不是把 ID 或无关夹具变化当作有效熵。
 
 语法模式的产生式依据是 v3.0.17 原版 `src/parser/seclang-parser.yy` 中 `expression: DIRECTIVE variables op actions`、`SecAction actions`、`variables_pre_process`、`variables_may_be_quoted`、`actions_may_quoted`，以及 `src/parser/seclang-scanner.ll` 的词法规则。派生 trace 会进入递归目标列表（普通/排除/计数成员）、变量、操作符、转换、递归动作序列和目标预处理选择。动作序列由零到两个非干预 `act` 节点和一个末尾 pass/deny 节点组成，保持有效顺序并组合出多种语义动作。转换列表同样由一到三个不重复的 `t` 节点构造，或单独选择 `t:none`，而非从固定序列表中选择。每 12 个 grammar 索引会从派生动作列表构造 `SecAction`；运行时字符串宏从 TX、MATCHED_VAR、REQUEST_METHOD 变量节点中派生，并一致用于操作符/消息字段。属性约束要求选择器或列表修饰符使用双引号；其他情况允许有效的不带引号目标。目标替代形式包括管道变量、排除和计数。终结符采样器包含 93 个已实现的扫描器变量拼写（包括 `REQBODY_*`），并排除 v3.0.17 解析器明确报告不支持的 `WEBSERVER_ERROR_LOG`。计数修饰符按属性仅用于集合变量；标量目标只允许普通或排除形式。字面量与正则字典选择器依据官方 `var -> VARIABLE_* DICT_ELEMENT | DICT_ELEMENT_REGEXP` 族派生；query/header/cookie 键会变化，正则选择器匹配合成主机输入中的键。生成的 query/header/cookie 输入包含全部候选值。转换按动作列表节点顺序输出。动作列表覆盖带引号的递归序列，以及已验证的不带引号独立 ID 形式；尝试的不带引号逗号分隔动作列表被 v3.0.17 加载器拒绝，因此未用于生成。变异从派生父项循环执行九类修改：畸形正则、未知动作、可执行的目标/操作符与 ARGS 变化、排除/计数目标列表、setvar 节点变化和转换序列变化，以及移除 actions 节点的结构性拒绝变异；均保留合成事务。链式规则现在从四种父/子目标与操作符组合中选择，并配套构造方法和 URI。下方加载器证据仅为冒烟检查。这仍是有限的语法生成，不覆盖完整语法。配置/指令族、动作参数转义、链结构、宏展开和阶段交互覆盖仍有限。生成语料须在两种引擎上执行后，才可计入差异验证。
 
 ## 本地参考实现冒烟检查（开发证据）
 
-当前可复现的参数与有限公开参考结果（`reference-check.sh`，已安装且未修改的 v3.0.17）：grammar seed 62912，512 条、全部接受；combination seed 24301，512 条语义配对用例、全部接受；mutation seed 991737，512 条基于父规则的候选，342 接受 / 170 拒绝；foundation seed 7，四条用例中断言了两项宿主干预（418 和 403）。Grammar 采样类别包括 93 种已实现变量拼写、30 种操作符形式、全部 36 个转换语法 token、16 种非干预动作节点和五种结尾动作、递归目标列表、SecAction、宏、链、引号形式及三种配置指令。这些数字仅描述建模/采样覆盖及加载器或效果冒烟，不属于正式差异验证用例数，也不表示覆盖完整。
+当前可复现的参数与有限公开参考结果（`reference-check.sh`，已安装且未修改的 v3.0.17）：grammar seed 62912，512 条、全部接受；combination seed 24301，512 条语义配对用例、全部接受；mutation seed 991737，512 条基于父规则的候选，342 接受 / 170 拒绝；foundation seed 7，四条用例中断言了两项宿主干预（418 和 403）。Grammar 采样类别包括 93 种已实现变量拼写、30 种操作符形式、全部 36 个转换语法 token、16 种非干预动作节点和五种结尾动作、递归目标列表、SecAction、宏、链、引号形式及八种配置指令。这些数字仅描述建模/采样覆盖及加载器或效果冒烟，不属于正式差异验证用例数，也不表示覆盖完整。
 
 使用已安装且未经修改的 ModSecurity `3.0.17` 公共 API（`pkg-config --modversion modsecurity`），临时 C++ 加载器调用 `modsecurity::msc_rules_add` 检查了 `grammar`、`combination`、`foundation` 三种模式各 250 条生成规则（`--seed 99`），750 条均返回非负加载结果。这仅是加载接受性的抽样，不证明执行等价、所有种子的有效性或变异拒绝质量。临时检查程序保留在仓库外，不是运行时依赖。
 
@@ -32,7 +32,7 @@ Combination 模式的 query 字面量包含每个用例独立生成的 64 位种
 
 ## 开发
 
-在此目录运行 `cargo test --locked`、`cargo clippy --locked --all-targets -- -D warnings`、`cargo +nightly fmt --all -- --check`、`cargo llvm-cov --summary-only`、`cargo audit` 和 `cargo deny check advisories bans sources licenses`。当前工作区没有第三方 crate，因此没有需满足 336 小时发布时间要求的直接或传递依赖；`Cargo.lock` 仅包含工作区自身。最近检查：23 项测试通过，Clippy/fmt 通过，LLVM 行覆盖率 95.21%，audit 无问题，deny 的 advisories/bans/licenses/sources 检查通过。
+在此目录运行 `cargo test --locked`、`cargo clippy --locked --all-targets -- -D warnings`、`cargo +nightly fmt --all -- --check`、`cargo llvm-cov --summary-only`、`cargo audit` 和 `cargo deny check advisories bans sources licenses`。当前工作区没有第三方 crate，因此没有需满足 336 小时发布时间要求的直接或传递依赖；`Cargo.lock` 仅包含工作区自身。最近检查：25 项测试通过，Clippy/fmt 通过，LLVM 行覆盖率 95.50%，audit 无问题，deny 的 advisories/bans/licenses/sources 检查通过。
 
 最近一次有界官方加载器检查（未修改的已安装 v3.0.17，公开 `RulesSet::loadFromUri`，seed 20261213，每种模式 128 条）：grammar 128/128 接受，combination 128/128 接受，foundation 128/128 接受，mutation 96 接受/32 拒绝。拒绝的是畸形正则和未知动作分支；有效变异分支均成功加载。规则从单条生成的 v1 JSON 行中提取，并交给临时公开 API 加载循环。这只是有界加载证据，不代表执行或差异验证。`reference-smoke.cpp` 还确认了前文所述 foundation 用例的宿主干预结果。此处不声称所有生成规则或事务都已通过参考实现加载/效果检查。
 

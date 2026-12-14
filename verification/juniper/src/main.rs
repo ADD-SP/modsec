@@ -52,9 +52,9 @@ impl Derivation<'_> {
     }
 
     fn variable(&mut self) -> String {
-        let arg_key = ["x", "q", "token", "mode", "case"][self.rng.pick(5)];
-        let header_key = ["User-Agent", "X-Juniper", "Accept-Language"][self.rng.pick(3)];
-        let cookie_key = ["session", "theme", "pref"][self.rng.pick(3)];
+        let arg_key = format!("arg_{:08x}", self.rng.next() as u32);
+        let header_key = format!("X-Juniper-{:08x}", self.rng.next() as u32);
+        let cookie_key = format!("cookie_{:08x}", self.rng.next() as u32);
         let selector_form = self.alternative("dict_element_or_regexp", 2);
         // Terminals listed by the reference scanner's VARIABLE_* tokens;
         // dictionary-bearing variables receive attribute-appropriate keys.
@@ -155,13 +155,11 @@ impl Derivation<'_> {
         ];
         let (name, key) = variables[self.alternative("var", variables.len())];
         let generated_key = match name {
-            "ARGS_GET" if selector_form == 1 => ":'/(x|q|token|mode|case)/'".to_string(),
+            "ARGS_GET" if selector_form == 1 => ":'/.*/'".to_string(),
             "ARGS_GET" => format!(":{arg_key}"),
-            "REQUEST_HEADERS" if selector_form == 1 => {
-                ":'/(User-Agent|X-Juniper|Accept-Language)/'".to_string()
-            }
+            "REQUEST_HEADERS" if selector_form == 1 => ":'/.*/'".to_string(),
             "REQUEST_HEADERS" => format!(":{header_key}"),
-            "REQUEST_COOKIES" if selector_form == 1 => ":'/(session|theme|pref)/'".to_string(),
+            "REQUEST_COOKIES" if selector_form == 1 => ":'/.*/'".to_string(),
             "REQUEST_COOKIES" => format!(":{cookie_key}"),
             _ => key.to_string(),
         };
@@ -479,18 +477,20 @@ fn case(seed: u64, n: u64, mode: &str) -> String {
     ];
     let mut rules = String::from("SecRuleEngine On\nSecRequestBodyAccess On\n");
     if mode == "grammar" {
-        // Configuration productions are part of a complete input, not hidden
-        // engine defaults. Keep each directive in the source grammar's own
-        // spelling and feed every rule from a fresh, deterministic fixture.
-        let (directive, value) = match n % 4 {
-            0 => ("SecResponseBodyAccess", "On"),
-            1 => ("SecRequestBodyLimit", "131072"),
-            2 => ("SecRequestBodyLimitAction", "Reject"),
-            _ => ("SecUnicodeMapFile", "unicode.mapping 20127"),
-        };
-        if directive != "SecUnicodeMapFile" {
-            rules.push_str(&format!("{directive} {value}\n"));
-        }
+        // Select a loader-checked configuration production for each complete
+        // file. External-file directives are omitted to keep fixtures local.
+        let directives = [
+            ("SecResponseBodyAccess", "On"),
+            ("SecRequestBodyLimit", "131072"),
+            ("SecRequestBodyNoFilesLimit", "65536"),
+            ("SecRequestBodyLimitAction", "Reject"),
+            ("SecAuditEngine", "Off"),
+            ("SecDebugLogLevel", "0"),
+            ("SecResponseBodyLimit", "131072"),
+            ("SecResponseBodyLimitAction", "ProcessPartial"),
+        ];
+        let (directive, value) = directives[rng.pick(directives.len())];
+        rules.push_str(&format!("{directive} {value}\n"));
     }
     let mut combination_token = None;
     let (var, op, tr, act): (String, String, String, String) = match mode {
@@ -730,12 +730,13 @@ fn case(seed: u64, n: u64, mode: &str) -> String {
         // Keep the core probe values stable while varying an actual query value
         // and path. This gives foundation shards meaningful host-input growth,
         // rather than relying on the opaque case ID for uniqueness.
-        let query = if var.contains("ARGS_GET:") {
-            let key = var
-                .split_once("ARGS_GET:")
-                .and_then(|(_, tail)| tail.split(['|', '"', '\'']).next())
-                .filter(|key| !key.is_empty())
-                .unwrap_or("x");
+        let query = if var.contains("ARGS_GET") {
+            let dynamic_key = var
+                .split("ARGS_GET:arg_")
+                .nth(1)
+                .map(|tail| format!("arg_{}", tail.split(['|', '"', '\'']).next().unwrap_or("")))
+                .filter(|key| key.len() > 4);
+            let key = dynamic_key.as_deref().unwrap_or("x");
             let value = combination_token.as_deref().unwrap_or("hit");
             format!("{key}={value}&x=hit&case={n}")
         } else {
@@ -748,11 +749,29 @@ fn case(seed: u64, n: u64, mode: &str) -> String {
         } else {
             format!("/?{query}")
         };
-        let headers = if var.contains("REQUEST_COOKIES") {
-            "[[\"User-Agent\",\"needle hit\"],[\"Accept-Language\",\"needle hit\"],[\"Cookie\",\"session=abc123; theme=abc123; pref=abc123\"],[\"X-Juniper\",\"needle\"]]"
-        } else {
-            "[[\"User-Agent\",\"needle hit\"],[\"Accept-Language\",\"needle hit\"],[\"X-Juniper\",\"needle\"]]"
-        };
+        let mut headers = String::from(
+            "[[\"User-Agent\",\"needle hit\"],[\"Accept-Language\",\"needle hit\"],[\"X-Juniper\",\"needle\"]",
+        );
+        let header_key = var
+            .split("REQUEST_HEADERS:")
+            .skip(1)
+            .filter_map(|suffix| suffix.split(['|', '"', '\'']).next())
+            .find(|key| !key.is_empty() && !key.starts_with(':'));
+        if let Some(key) = header_key {
+            headers.push_str(&format!(",[\"{key}\",\"needle hit\"]"));
+        }
+        if var.contains("REQUEST_COOKIES") {
+            let cookie = var
+                .split("REQUEST_COOKIES:")
+                .skip(1)
+                .filter_map(|suffix| suffix.split(['|', '"', '\'']).next())
+                .find(|key| !key.is_empty() && !key.starts_with(':'))
+                .unwrap_or("cookie_dynamic");
+            headers.push_str(&format!(
+                ",[\"Cookie\",\"{cookie}=abc123; session=abc123; theme=abc123; pref=abc123\"]"
+            ));
+        }
+        headers.push(']');
         let method = chain_method.unwrap_or(if op.contains("GET") { "GET" } else { "POST" });
         format!(
             "[{{\"method\":\"{method}\",\"uri\":\"{uri}\",\"request_headers\":{headers},\"request_body\":[\"needle hit {n}\"],\"response_headers\":[[\"Content-Type\",\"text/plain\"]],\"status\":200}}]"
@@ -961,6 +980,30 @@ mod tests {
     }
 
     #[test]
+    fn grammar_mode_reaches_loader_checked_configuration_directives() {
+        let directives = [
+            "SecResponseBodyAccess On",
+            "SecRequestBodyLimit 131072",
+            "SecRequestBodyNoFilesLimit 65536",
+            "SecRequestBodyLimitAction Reject",
+            "SecAuditEngine Off",
+            "SecDebugLogLevel 0",
+            "SecResponseBodyLimit 131072",
+            "SecResponseBodyLimitAction ProcessPartial",
+        ];
+        let mut reached = std::collections::BTreeSet::new();
+        for index in 0..2_000 {
+            let generated = case(0xc0ffee, index, "grammar");
+            for directive in directives {
+                if generated.contains(directive) {
+                    reached.insert(directive);
+                }
+            }
+        }
+        assert_eq!(reached.len(), directives.len());
+    }
+
+    #[test]
     fn foundation_varies_synthetic_inputs_not_only_case_ids() {
         let first = case(123, 0, "foundation");
         let next = case(123, 1, "foundation");
@@ -1081,17 +1124,42 @@ mod tests {
         let mut regex_selector_seen = false;
         for n in 0..2_000 {
             let output = case(891, n, "grammar");
-            regex_selector_seen |= output.contains("ARGS_GET:'/(x|q|token|mode|case)/'");
-            for key in ["x", "q", "token", "mode", "case"] {
-                if output.contains(&format!("ARGS_GET:{key}"))
-                    && output.contains(&format!("{key}=hit"))
-                {
-                    keys.insert(key);
-                }
+            regex_selector_seen |= output.contains("ARGS_GET:'/.*/'");
+            if let Some((_, suffix)) = output.split_once("ARGS_GET:arg_") {
+                let suffix = suffix.split(['\\', '"', '|']).next().unwrap_or_default();
+                let key = format!("arg_{suffix}");
+                assert!(
+                    output.contains(&format!("{key}=hit")),
+                    "target key {key} did not occur in transaction: {output}"
+                );
+                keys.insert(key);
             }
         }
-        assert_eq!(keys.len(), 5);
+        assert!(keys.len() > 10);
         assert!(regex_selector_seen);
+    }
+
+    #[test]
+    fn generated_header_and_cookie_selectors_match_populated_keys() {
+        let mut header_keys = std::collections::BTreeSet::new();
+        let mut cookie_keys = std::collections::BTreeSet::new();
+        for index in 0..4_000 {
+            let output = case(0xc001, index, "grammar");
+            if let Some((_, suffix)) = output.split_once("REQUEST_HEADERS:X-Juniper-") {
+                let key_suffix = suffix.split(['\\', '"', '|']).next().unwrap_or_default();
+                let key = format!("X-Juniper-{key_suffix}");
+                assert!(output.contains(&format!("[\"{key}\",\"needle hit\"]")));
+                header_keys.insert(key);
+            }
+            if let Some((_, suffix)) = output.split_once("REQUEST_COOKIES:cookie_") {
+                let key_suffix = suffix.split(['\\', '"', '|']).next().unwrap_or_default();
+                let key = format!("cookie_{key_suffix}");
+                assert!(output.contains(&format!("{key}=abc123")));
+                cookie_keys.insert(key);
+            }
+        }
+        assert!(header_keys.len() > 10);
+        assert!(cookie_keys.len() > 10);
     }
 
     #[test]
