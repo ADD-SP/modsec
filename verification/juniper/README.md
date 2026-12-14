@@ -63,3 +63,16 @@ The expanded variable-terminal/collection-attribute sampler was checked on seed 
 Current-checkout reference effect rerun: built `reference-smoke.cpp` against `pkg-config modsecurity` (3.0.17), generated seed 7 foundation indices 1 and 2, and passed the unchanged rules payloads to the public transaction API. Index 1 (`POST /?x=hit&case=1`) exercised ARGS matching, `setvar:tx.juniper=1`, and the following TX rule's 418 intervention; index 2 (`POST /needle.txt?x=hit&case=2`) exercised the URI regex deny and 403 intervention. Both exited successfully. The harness supplies method/URI and connection details but does not replay request headers, request/response body, response phase, ordered multi-transaction state, or probe snapshots. This is two targeted reference effects, not broad transaction or differential validation.
 
 Action-node breadth increment: recursive grammar `act` selection now includes generated `tag`, `severity`, `log`, and `nolog` nodes in addition to TX mutation, expiration, capture, message, and logdata nodes; tests assert the added alternatives are reachable in deterministic sampling. Seed 141421, 512 grammar cases (revisions after this change), all loaded through the unmodified v3.0.17 public `RulesSet::loadFromUri` API (512 accepted, 0 rejected). This is sampled load validation; host-effect semantics for the added metadata/log action alternatives were not independently compared.
+
+Current-checkout repeatable reference effect check (seed 7, foundation indices
+1 and 2): the public API harness compiled against `pkg-config modsecurity`
+3.0.17 and executed both generated rule files. Index 1 matches `ARGS:x`, sets
+`TX.juniper`, and the subsequent TX condition causes the expected 418
+intervention. Index 2 matches the URI and produces the expected 403
+intervention. Reproduce with the documented extraction procedure above and
+`/tmp/juniper-reference-smoke /tmp/juniper-1.rules 418 '/?x=hit&case=1' POST`,
+then `/tmp/juniper-reference-smoke /tmp/juniper-2.rules 403
+'/needle.txt?x=hit&case=2' POST`. The first case emitted a reference warning
+callback because no logger callback is installed; the observed intervention
+assertions succeeded. This remains a narrow self-test, not an engine differential
+run or comprehensive generated-transaction validation.
