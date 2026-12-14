@@ -25,6 +25,8 @@
 use operators::{NumericOperator, StringOperator};
 use std::{error::Error, fmt};
 
+mod sources;
+pub use sources::SourceError;
 mod fields;
 pub use fields::{
     Argument, ArgumentBytes, ArgumentView, FormError, FormLimits, Header, OwnedArgument, Request,
@@ -47,8 +49,10 @@ peg::parser! {
         rule word() -> &'src str = [l if l.token == lexer::Token::Word] { l.text }
         rule number() -> &'src str = [l if l.token == lexer::Token::Number] { l.text }
         rule quoted() -> &'src str = [l if l.token == lexer::Token::Quoted] { l.text }
+        rule path() -> &'src str = [l if l.token == lexer::Token::Path] { l.text }
         rule eol() = is(lexer::Token::Newline)*
         pub rule engine() = is(lexer::Token::SecRuleEngine) is(lexer::Token::Word) eol()
+        pub rule include_line() -> &'src str = is(lexer::Token::Include) p:(quoted() / path() / word()) eol() { p }
         pub rule action_line() -> &'src str = is(lexer::Token::SecAction) a:quoted() eol() { a }
         pub rule rule_line() -> (&'src str, &'src str, &'src str) =
             is(lexer::Token::SecRule) v:word() op:quoted() actions:quoted() eol() { (v, op, actions) }
@@ -93,6 +97,9 @@ pub enum Outcome {
 #[derive(Debug, Clone)]
 enum RuleCondition {
     Always,
+    Marker {
+        name: String,
+    },
     /// Apply a supported byte or numeric operator to the request method.
     MethodOperator {
         operator: MethodOperator,
@@ -126,9 +133,19 @@ enum RuleAction {
     /// Continue to the next action and rule.
     Pass,
     /// Stop request processing with the configured status.
-    Deny { status: u16 },
+    Deny {
+        status: u16,
+    },
     /// Apply a compiled TX setvar expression after a rule matches.
-    SetVar { expression: Vec<u8> },
+    SetVar {
+        expression: Vec<u8>,
+    },
+    Skip {
+        count: usize,
+    },
+    SkipAfter {
+        marker: String,
+    },
 }
 
 /// One immutable executable rule, retaining metadata and ordered semantics.
@@ -195,18 +212,26 @@ impl Engine {
             if text.trim().is_empty() || text.trim_start().starts_with('#') {
                 continue;
             }
-            if let Ok(directive) = statement::parse_directive(text)
-                && directive.name == "SecRuleEngine"
-            {
-                let value = directive
-                    .body
-                    .split('#')
-                    .next()
-                    .unwrap_or("")
-                    .trim()
-                    .to_owned();
-                statements.push(compile::Statement::Engine { value, line });
-                continue;
+            if let Ok(directive) = statement::parse_directive(text) {
+                if directive.name == "SecMarker" {
+                    statements.push(compile::Statement::Marker {
+                        name: directive.body.trim().trim_matches(['"', '\'']).to_owned(),
+                        line,
+                    });
+                    continue;
+                }
+                if directive.name != "SecRuleEngine" { /* Parse rule and action directives below. */
+                } else {
+                    let value = directive
+                        .body
+                        .split('#')
+                        .next()
+                        .unwrap_or("")
+                        .trim()
+                        .to_owned();
+                    statements.push(compile::Statement::Engine { value, line });
+                    continue;
+                }
             }
             if let Ok(action) = statement::parse_action(text) {
                 statements.push(compile::Statement::Action {
@@ -237,6 +262,27 @@ impl Engine {
 
         let (enabled, rules) = compile::compile(statements)?;
         Ok(RuleSet { enabled, rules })
+    }
+
+    /// Load a local rule file, expanding `Include` directives in place.
+    /// Include paths are resolved relative to the file containing the directive.
+    pub fn load_file(&self, path: impl AsRef<std::path::Path>) -> Result<RuleSet, SourceError> {
+        let lines = sources::load(path.as_ref())?;
+        let source = lines
+            .iter()
+            .map(|line| line.text.as_str())
+            .collect::<Vec<_>>()
+            .join("\n");
+        self.load(&source).map_err(|error| {
+            let source_line = lines.get(error.line.saturating_sub(1));
+            match source_line {
+                Some(line) => SourceError::RuleAt {
+                    path: line.path.clone(),
+                    source: LoadError::new(line.line, error.message),
+                },
+                None => SourceError::Rule(error),
+            }
+        })
     }
 }
 

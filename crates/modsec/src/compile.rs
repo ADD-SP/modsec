@@ -20,6 +20,10 @@ pub(super) enum Statement {
         actions: String,
         line: usize,
     },
+    Marker {
+        name: String,
+        line: usize,
+    },
 }
 
 /// Validate parsed statements and compile their supported semantics.
@@ -31,6 +35,20 @@ pub(super) fn compile(
     let mut ids = std::collections::HashSet::new();
     for statement in statements {
         match statement {
+            Statement::Marker { name, line } => {
+                if name.is_empty() || name.chars().any(char::is_whitespace) {
+                    return Err(LoadError::new(line, "invalid SecMarker name"));
+                }
+                rules.push(Rule {
+                    condition: RuleCondition::Marker { name },
+                    actions: Vec::new(),
+                    id: 0,
+                    phase: 1,
+                    log: false,
+                    message: None,
+                    logdata: None,
+                });
+            }
             Statement::Action { actions, line } => {
                 let mut id = None;
                 let mut phase = None;
@@ -130,12 +148,13 @@ pub(super) fn compile(
                 };
                 let parsed = crate::action_list::parse(&actions)
                     .map_err(|_| LoadError::new(line, "invalid action list"))?;
-                let (mut id, mut status, mut phase, mut deny, mut pass) =
-                    (None, None, None, false, false);
+                let (mut id, mut status, mut phase, mut deny, mut pass, mut skip, mut skip_after) =
+                    (None, None, None, false, false, None, None);
                 let (mut log, mut message, mut logdata) = (true, None, None);
                 let mut compiled_actions = Vec::new();
                 for entry in parsed {
                     let action = entry.name;
+                    let raw_value = entry.argument;
                     let value = entry.argument.map(|v| v.trim_matches(['\'', '"']));
                     if action == "id" {
                         let v = value.unwrap_or("");
@@ -159,6 +178,24 @@ pub(super) fn compile(
                         deny = true;
                     } else if action == "pass" {
                         pass = true;
+                    } else if action == "skip" {
+                        let raw = raw_value.unwrap_or("");
+                        if raw.is_empty() || !raw.bytes().all(|byte| byte.is_ascii_digit()) {
+                            return Err(LoadError::new(line, "invalid skip argument"));
+                        }
+                        let count = raw
+                            .parse::<usize>()
+                            .map_err(|_| LoadError::new(line, "invalid skip argument"))?;
+                        if count == 0 {
+                            return Err(LoadError::new(line, "invalid skip argument"));
+                        }
+                        skip = Some(count);
+                    } else if action == "skipAfter" {
+                        let marker = value.unwrap_or("");
+                        if marker.is_empty() {
+                            return Err(LoadError::new(line, "invalid skipAfter marker"));
+                        }
+                        skip_after = Some(marker.to_owned());
                     } else if action == "log" {
                         log = true;
                     } else if action == "nolog" {
@@ -185,7 +222,13 @@ pub(super) fn compile(
                 }
                 let id = id.ok_or_else(|| LoadError::new(line, "missing id"))?;
                 let phase = phase.ok_or_else(|| LoadError::new(line, "missing phase"))?;
-                if phase != 1 || (!deny && !pass && compiled_actions.is_empty()) {
+                if phase != 1
+                    || (!deny
+                        && !pass
+                        && compiled_actions.is_empty()
+                        && skip.is_none()
+                        && skip_after.is_none())
+                {
                     return Err(LoadError::new(
                         line,
                         "rule requires phase:1 and pass or deny",
@@ -239,6 +282,12 @@ pub(super) fn compile(
                 } else if pass && compiled_actions.is_empty() {
                     compiled_actions.push(RuleAction::Pass);
                 }
+                if let Some(count) = skip {
+                    compiled_actions.push(RuleAction::Skip { count });
+                }
+                if let Some(marker) = skip_after {
+                    compiled_actions.push(RuleAction::SkipAfter { marker });
+                }
                 rules.push(Rule {
                     condition,
                     actions: if compiled_actions.is_empty() && pass {
@@ -257,6 +306,20 @@ pub(super) fn compile(
     }
     if !enabled {
         return Err(LoadError::new(1, "missing `SecRuleEngine On`"));
+    }
+    let marker_count = rules
+        .iter()
+        .filter(|r| matches!(r.condition, RuleCondition::Marker { .. }))
+        .count();
+    let marker_names: std::collections::HashSet<_> = rules
+        .iter()
+        .filter_map(|r| match &r.condition {
+            RuleCondition::Marker { name } => Some(name.as_str()),
+            _ => None,
+        })
+        .collect();
+    if marker_names.len() != marker_count {
+        return Err(LoadError::new(1, "duplicate SecMarker name"));
     }
     Ok((enabled, rules))
 }
