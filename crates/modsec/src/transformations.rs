@@ -540,8 +540,10 @@ fn hex_decode(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
         return value;
     }
     let mut output = Vec::with_capacity(input.len() / 2);
-    for pair in input[..input.len() / 2 * 2].chunks_exact(2) {
-        output.push((hex_digit(pair[0]) << 4) | hex_digit(pair[1]));
+    for pair in input[..input.len() / 2 * 2].chunks(2) {
+        if let [high, low] = pair {
+            output.push((hex_digit(*high) << 4) | hex_digit(*low));
+        }
     }
     Cow::Owned(output)
 }
