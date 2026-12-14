@@ -8,7 +8,7 @@ I may clear and restart this repo at anytime when agent swarm drifts.
 
 ## Status
 
-This repository is in its infrastructure bootstrap stage. The `modsec` crate is an empty Rust 2024 library; it does not yet implement an engine or expose a public API. No compatibility claims are made at this stage.
+This repository remains in infrastructure bootstrap: the `modsec` crate is an empty Rust 2024 library and no production engine or compatibility claim exists. Verification tools under `verification/` are independent development utilities, not engine implementations or proof of compatibility.
 
 ## Build and test
 

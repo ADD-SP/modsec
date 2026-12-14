@@ -60,6 +60,43 @@ grep -q '^same-ip transaction 2 typed RuleMessage IDs: 810001 810002 810003$' "$
 grep -q '^different-ip negative control typed RuleMessage IDs: 810002$' "$TMP/stateful-pairing.out"
 grep -q '^fresh-engine isolation typed RuleMessage IDs: 810001 810002$' "$TMP/stateful-pairing.out"
 
+# Exercise actual seeded stateful CLI shards through one persistent reference
+# batch process. Distinctness excludes case/rule IDs and unrelated URI salt.
+for seed in 73191 84203; do
+    cargo run --quiet --locked -- --seed "$seed" --count 12 --mode stateful >"$TMP/stateful-$seed.jsonl"
+done
+python3 - "$TMP" <<'PYSTATE'
+import json, pathlib, re, shutil, sys
+p=pathlib.Path(sys.argv[1]); signatures=[]
+for seed in (73191,84203):
+    rows=[json.loads(x) for x in open(p/f"stateful-{seed}.jsonl")]
+    assert len(rows)==12 and all(len(c['transactions'])==2 for c in rows)
+    assert all(all('expected_callback_rule_ids' in t for t in c['transactions']) for c in rows)
+    for c in rows:
+        match=re.search(r'^SecDataDir (.+)$',c['rules'],re.M); assert match
+        shutil.rmtree(match.group(1),ignore_errors=True)
+        rule_lines=[x for x in c['rules'].splitlines() if x.startswith('SecRule ')]
+        # Semantic signature deliberately excludes IDs, URI salt and case ID.
+        signatures.append((rule_lines[0].split('"')[1],rule_lines[1].split('"')[1],
+                           c['transactions'][0]['client_ip'],c['transactions'][0]['method']))
+assert len(set(signatures)) >= 4, 'stateful semantic conditions did not vary'
+PYSTATE
+cat "$TMP"/stateful-*.jsonl >"$TMP/stateful.jsonl"
+"$TMP/batch" "$TMP/stateful.jsonl" >"$TMP/stateful-observed.jsonl" 2>"$TMP/stateful-summary" || test "$?" -eq 1
+python3 - "$TMP/stateful-observed.jsonl" <<'PYEXPECT'
+import json,sys
+rows=[json.loads(x) for x in open(sys.argv[1])]
+assert len(rows)==24
+assert all(r['load']=='accepted' and r['case_expectation']=='checked-pass' for r in rows)
+for r in rows:
+    txs=r['transactions']; assert len(txs)==2
+    assert [t['expectation'] for t in txs]==['checked-pass','checked-pass']
+    assert txs[0]['rule_ids'] and txs[1]['rule_ids']
+    ids0=[x['id'] for x in txs[0]['rule_ids']]; ids1=[x['id'] for x in txs[1]['rule_ids']]
+    assert len(ids1)==len(ids0)+1, (ids0,ids1)
+    assert ids1[:2]==ids0[:2] and ids1[-1]==ids0[-1]
+PYEXPECT
+
 # Case aggregation must fail closed across ordered transactions: one failed
 # expectation dominates passes, while an unobserved transaction blocks pass.
 cat >"$TMP/case-aggregation.jsonl" <<'JSONL'

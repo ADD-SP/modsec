@@ -97,8 +97,8 @@ int main(int argc,char **argv) {
     bool case_checked=false, case_failed=false, case_missing=false;
     if(loaded>=0) for(size_t ti=0;ti<YAJL_GET_ARRAY(txs)->len;++ti) {
       auto t=YAJL_GET_ARRAY(txs)->values[ti]; if(!YAJL_IS_OBJECT(t)){yajl_tree_free(root);fail("transaction must be object");return 2;}
-      std::string uri,method; std::vector<std::pair<std::string,std::string>> reqh,resh; std::vector<std::string> body;
-      if(!string_field(t,"uri","/",uri)||!string_field(t,"method","GET",method)||!pairs(field(t,"request_headers"),reqh)||!pairs(field(t,"response_headers"),resh)||!strings(field(t,"request_body"),body)){yajl_tree_free(root);fail("malformed transaction field");return 2;}
+      std::string uri,method,client_ip; std::vector<std::pair<std::string,std::string>> reqh,resh; std::vector<std::string> body;
+      if(!string_field(t,"uri","/",uri)||!string_field(t,"method","GET",method)||!string_field(t,"client_ip","127.0.0.1",client_ip)||!pairs(field(t,"request_headers"),reqh)||!pairs(field(t,"response_headers"),resh)||!strings(field(t,"request_body"),body)){yajl_tree_free(root);fail("malformed transaction field");return 2;}
       auto statusv=field(t,"status"); if(statusv&&!YAJL_IS_NUMBER(statusv)){yajl_tree_free(root);fail("status must be numeric");return 2;} int status=statusv?YAJL_GET_INTEGER(statusv):200;
       std::vector<RuleObservation> obs; active_rules=&obs; modsecurity::Transaction tx(&engine,&rules,nullptr);
       result<<(ti?",":"")<<"{\"stages\":[";
@@ -107,7 +107,7 @@ int main(int argc,char **argv) {
         const size_t begin=stage_rule_offset; stage_rule_offset=obs.size();
         result<<"{\"phase\":"<<quote(name)<<",\"executed\":true,\"return\":"<<ret<<",\"rule_ids\":[";for(size_t i=begin;i<obs.size();++i){if(i>begin)result<<',';result<<"{\"ordinal\":"<<obs[i].ordinal<<",\"id\":"<<obs[i].id<<"}";} result<<"],\"intervention\":";
         if(hit){result<<"{\"status\":"<<it.status<<",\"pause\":"<<it.pause<<",\"disruptive\":"<<it.disruptive<<",\"url\":"<<quote(it.url)<<",\"log\":"<<quote(it.log)<<"}";modsecurity::intervention::free(&it);}else result<<"null"; result<<'}';};
-      stage("connection",tx.processConnection("127.0.0.1",12345,"127.0.0.1",80));
+      stage("connection",tx.processConnection(client_ip.c_str(),12345,"127.0.0.1",80));
       stage("uri",tx.processURI(uri.c_str(),method.c_str(),"HTTP/1.1"));
       for(auto &p:reqh)tx.addRequestHeader(p.first.c_str(),p.second.c_str());
       stage("request_headers",tx.processRequestHeaders());

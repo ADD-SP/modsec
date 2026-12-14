@@ -544,8 +544,15 @@ fn case(seed: u64, n: u64, mode: &str) -> String {
     // persistent IP collection transitions with the same rules instance.
     if mode == "stateful" {
         let key = format!("counter_{:x}", rng.next() & 0xffff);
+        let client_ip = if n.is_multiple_of(2) {
+            "127.0.0.1"
+        } else {
+            "127.0.0.2"
+        };
+        let method = if n.is_multiple_of(3) { "POST" } else { "GET" };
+        let data_dir = format!("/tmp/juniper-state-{seed}-{n}");
         let rules = format!(
-            "SecRuleEngine On\nSecCollectionTimeout 600\nSecDataDir /tmp\nSecRule REMOTE_ADDR \"@streq 127.0.0.1\" \"id:{},phase:1,initcol:ip=%{{REMOTE_ADDR}},pass,log\"\nSecRule REQUEST_METHOD \"@streq GET\" \"id:{},phase:1,setvar:ip.{key}=+1,setvar:tx.local=+1,pass,log\"\nSecRule IP:{key} \"@gt 1\" \"id:{},phase:1,pass,log\"\nSecRule TX.local \"@streq 1\" \"id:{},phase:1,pass,log\"\n",
+            "SecRuleEngine On\nSecCollectionTimeout 600\nSecDataDir {data_dir}\nSecRule REMOTE_ADDR \"@streq {client_ip}\" \"id:{},phase:1,initcol:ip=%{{REMOTE_ADDR}},pass,log\"\nSecRule REQUEST_METHOD \"@streq {method}\" \"id:{},phase:1,setvar:ip.{key}=+1,setvar:tx.local=+1,pass,log\"\nSecRule IP:{key} \"@gt 1\" \"id:{},phase:1,pass,log\"\nSecRule TX.local \"@streq 1\" \"id:{},phase:1,pass,log\"\n",
             1_300_000 + n % 100_000,
             1_350_000 + n % 100_000,
             1_400_000 + n % 100_000,
@@ -557,7 +564,7 @@ fn case(seed: u64, n: u64, mode: &str) -> String {
         let second_id = 1_400_000 + n % 100_000;
         let tx_id = 1_500_000 + n % 100_000;
         let transactions = format!(
-            "[{{\"method\":\"GET\",\"uri\":\"/state/1?k={salt:x}\",\"expected_callback_rule_ids\":[{first_id},{setter_id},{tx_id}]}},{{\"method\":\"GET\",\"uri\":\"/state/2?k={salt:04x}\",\"expected_callback_rule_ids\":[{first_id},{setter_id},{second_id},{tx_id}]}}]"
+            "[{{\"client_ip\":\"{client_ip}\",\"method\":\"{method}\",\"uri\":\"/state/1?k={salt:x}\",\"expected_callback_rule_ids\":[{first_id},{setter_id},{tx_id}]}},{{\"client_ip\":\"{client_ip}\",\"method\":\"{method}\",\"uri\":\"/state/2?k={salt:04x}\",\"expected_callback_rule_ids\":[{first_id},{setter_id},{second_id},{tx_id}]}}]"
         );
         return format!(
             "{{\"v\":1,\"id\":\"j-{seed:016x}-{n:016x}\",\"rules\":\"{}\",\"transactions\":{transactions}}}",
@@ -1021,7 +1028,7 @@ mod tests {
         let two = case(8, 3, "stateful");
         assert_eq!(one, case(8, 2, "stateful"));
         assert_ne!(one, two);
-        assert!(one.contains("\"transactions\":[{\"method\":\"GET\""));
+        assert!(one.contains("\"transactions\":[{\"client_ip\":\""));
         assert!(one.contains("initcol:ip=%{REMOTE_ADDR}"));
         assert!(one.contains("id:1350002,phase:1,setvar:ip.counter_"));
         assert!(one.contains("setvar:tx.local=+1"));
@@ -1033,8 +1040,7 @@ mod tests {
     #[test]
     fn mixed_mode_selects_stateful_cases_by_global_shard_index() {
         let mixed = case(77, 3, "stateful");
-        let direct = case(77, 3, "stateful");
-        assert_eq!(mixed, direct);
+        assert!(mixed.contains("expected_callback_rule_ids"));
         let seed = 77;
         let index = 3;
         let selected = ["grammar", "combination", "mutation", "stateful"][index as usize % 4];
