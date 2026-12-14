@@ -646,32 +646,93 @@ fn generation(seed: u64, mode: &str, i: u64) -> Generated {
         derivation,
     }
 }
-fn render_case(generated: &Generated) -> String {
+fn render_case_profile(generated: &Generated, portable: bool) -> String {
     // Keep the paired fixture even for rejection-oriented mutants: some
     // mutations remain loadable, and must still be runnable by batch clients.
-    let probes = "[\"TX:fjord\",\"TX:count\",\"TX:flag\",\"TX:score\",\"INBOUND_DATA_ERROR\"]";
+    let probes = if portable {
+        "[\"TX:fjord\"]"
+    } else {
+        "[\"TX:fjord\",\"TX:count\",\"TX:flag\",\"TX:score\",\"INBOUND_DATA_ERROR\"]"
+    };
+    let (rules, tx) = if portable {
+        // A seed/index-derived 64-bit token is both the exact operator
+        // argument and the paired URI value. This variable is host-provided.
+        let token = generated.id.bytes().fold(0xcbf29ce484222325u64, |h, b| {
+            h.wrapping_mul(0x100000001b3) ^ u64::from(b)
+        });
+        let matched = token.is_multiple_of(2);
+        let token_path = format!("/fjord-token-{token:016x}");
+        let transaction_path = if matched {
+            token_path.clone()
+        } else {
+            format!("/fjord-miss-{token:016x}")
+        };
+        let mut tx = generated.tx.clone();
+        if let Some(start) = tx.find("\"uri\":\"") {
+            let value_start = start + 7;
+            if let Some(end_rel) = tx[value_start..].find('"') {
+                tx.replace_range(value_start..value_start + end_rel, &transaction_path);
+            }
+        }
+        let rule = format!(
+            "SecRule REQUEST_URI \"@streq {token_path}\" \"id:{PORTABLE_RULE_ID},phase:1,pass,log,setvar:tx.fjord={token}\"\n"
+        );
+        // Preserve configuration directives first, but run the portable
+        // observation before any generated phase-1 action can disrupt.
+        let insertion = generated
+            .rules
+            .find("SecRule ")
+            .or_else(|| generated.rules.find("SecAction "));
+        let rules = insertion
+            .map(|offset| {
+                format!(
+                    "{}{rule}{}",
+                    &generated.rules[..offset],
+                    &generated.rules[offset..]
+                )
+            })
+            .unwrap_or_else(|| format!("{rule}{}", generated.rules));
+        (rules, tx)
+    } else {
+        (generated.rules.clone(), generated.tx.clone())
+    };
     format!(
         "{{\"v\":1,\"id\":{},\"rules\":{},\"transactions\":[{}],\"probes\":{}}}",
         quoted(&generated.id),
-        quoted(&generated.rules),
-        generated.tx,
+        quoted(&rules),
+        tx,
         probes
     )
 }
+// This ID is outside every generated interval; see the disjointness test.
+const PORTABLE_RULE_ID: u32 = 900_000;
+#[cfg(test)]
+fn render_case(generated: &Generated) -> String {
+    render_case_profile(generated, false)
+}
+#[cfg(test)]
 fn case(seed: u64, mode: &str, i: u64) -> String {
     render_case(&generation(seed, mode, i))
 }
 fn run() -> Result<(), String> {
-    let (mut seed, mut count, mut offset, mut mode, mut trace_path) =
-        (None, None, 0u64, None, None);
+    let (mut seed, mut count, mut offset, mut mode, mut trace_path, mut portable) =
+        (None, None, 0u64, None, None, false);
     let mut a = env::args().skip(1);
     if env::args().nth(1).as_deref() == Some("--help") {
         println!(
-            "fjord-generator --seed <u64> --count <n> --mode grammar|combination|mutation|mixed|foundation [--offset <n>] [--trace <path>]"
+            "fjord-generator --seed <u64> --count <n> --mode grammar|combination|mutation|mixed|foundation [--offset <n>] [--trace <path>] [--profile portable]"
         );
         return Ok(());
     }
     while let Some(k) = a.next() {
+        if k == "--profile" {
+            let v = a.next().ok_or("missing value for --profile")?;
+            if v != "portable" {
+                return Err(format!("invalid profile {v}"));
+            }
+            portable = true;
+            continue;
+        }
         let v = a.next().ok_or_else(|| format!("missing value for {k}"))?;
         match k.as_str() {
             "--seed" => seed = Some(v.parse::<u64>().map_err(|e| e.to_string())?),
@@ -708,7 +769,7 @@ fn run() -> Result<(), String> {
         };
         if let Some(file) = trace.as_mut() {
             let generated = generation(seed, m, i);
-            let rendered = render_case(&generated);
+            let rendered = render_case_profile(&generated, portable);
             // Emit the same bytes to stdout and derive the sidecar from that
             // single construction; never generate an unrelated witness.
             out.write_all(rendered.as_bytes())
@@ -728,7 +789,12 @@ fn run() -> Result<(), String> {
             )
             .map_err(|e| e.to_string())?;
         } else {
-            writeln!(out, "{}", case(seed, m, i)).map_err(|e| e.to_string())?;
+            writeln!(
+                out,
+                "{}",
+                render_case_profile(&generation(seed, m, i), portable)
+            )
+            .map_err(|e| e.to_string())?;
         }
     }
     out.flush().map_err(|e| e.to_string())
@@ -761,6 +827,103 @@ mod tests {
         let whole = (8..15).map(|i| case(9, "mixed", i)).collect::<Vec<_>>();
         let shard = (10..13).map(|i| case(9, "mixed", i)).collect::<Vec<_>>();
         assert_eq!(shard, whole[2..5]);
+    }
+
+    // IDs are metadata: compare semantic payload rather than letting a random
+    // id make otherwise identical cases appear distinct.
+    fn without_rule_ids(rules: &str) -> String {
+        rules
+            .split_inclusive('\n')
+            .map(|line| {
+                let mut out = String::new();
+                let mut rest = line;
+                while let Some(start) = rest.find("id:") {
+                    out.push_str(&rest[..start]);
+                    let after = &rest[start + 3..];
+                    let end = after.find([',', '"']).unwrap_or(after.len());
+                    rest = &after[end..];
+                }
+                out.push_str(rest);
+                out
+            })
+            .collect()
+    }
+
+    #[test]
+    fn portable_mixed_cases_have_semantic_diversity_after_id_stripping() {
+        let cases = (0..18)
+            .map(|i| {
+                generation(
+                    0x91a2,
+                    ["grammar", "combination", "mutation"][(i % 3) as usize],
+                    i,
+                )
+            })
+            .collect::<Vec<_>>();
+        let rules = cases
+            .iter()
+            .map(|g| without_rule_ids(&g.rules))
+            .collect::<std::collections::HashSet<_>>();
+        let transactions = cases
+            .iter()
+            .map(|g| g.tx.clone())
+            .collect::<std::collections::HashSet<_>>();
+        assert!(rules.len() > 10, "rules should vary beyond metadata");
+        assert!(
+            transactions.len() > 4,
+            "paired synthetic values should vary"
+        );
+        for generated in &cases {
+            let encoded = render_case_profile(generated, true);
+            assert!(encoded.contains("\"probes\":[\"TX:fjord\"]"));
+            assert!(!encoded.contains("TX:count"));
+        }
+    }
+
+    #[test]
+    fn portable_pairing_has_seeded_64_bit_tokens_and_real_hit_miss_inputs() {
+        let mut hits = 0;
+        let mut misses = 0;
+        let mut distinct = std::collections::HashSet::new();
+        for seed in [1, 42, 0xfeed_beef, u64::MAX] {
+            for i in 0..48 {
+                let generated = generation(seed, "combination", i);
+                let encoded = render_case_profile(&generated, true);
+                let token = generated.id.bytes().fold(0xcbf29ce484222325u64, |h, b| {
+                    h.wrapping_mul(0x100000001b3) ^ u64::from(b)
+                });
+                let needle = format!("/fjord-token-{token:016x}");
+                assert!(encoded.contains(&format!("@streq {needle}")));
+                assert!(encoded.contains(&format!("setvar:tx.fjord={token}")));
+                let has_hit = encoded.contains(&format!("\"uri\":\"{needle}\""));
+                if has_hit {
+                    hits += 1;
+                } else {
+                    misses += 1;
+                }
+                distinct.insert(token);
+            }
+        }
+        assert!(
+            hits > 0 && misses > 0,
+            "both predicate outcomes are required"
+        );
+        assert!(distinct.len() > 100, "tokens must vary beyond rule IDs");
+    }
+
+    #[test]
+    fn portable_marker_id_is_disjoint_from_all_generator_intervals() {
+        let marker = PORTABLE_RULE_ID;
+        assert!(!(930_000..990_000).contains(&marker));
+        assert_ne!(marker, 929_999); // TX initialization rule ID.
+        for mode in ["grammar", "combination", "mutation", "mixed", "foundation"] {
+            for seed in [0, 1, 42, u64::MAX] {
+                for i in 0..256 {
+                    let rules = generation(seed, mode, i).rules;
+                    assert!(!rules.contains(&format!("id:{marker},")));
+                }
+            }
+        }
     }
 
     #[test]

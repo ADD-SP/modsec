@@ -66,3 +66,7 @@ g++ -std=c++17 -Wall -Wextra -Werror reference/transaction_smoke.cc \
 ## 公共加载器自测证据
 
 运行 `reference/self_test.sh` 会在 `${TMPDIR:-/tmp}` 下创建独立证据目录，并打印目录路径。检查器启动前先将生成器 stdout 保存为 JSONL，因此检查器失败时仍可保留原始输入，且不会造成生成器 broken pipe。目录中保留 JSONL、TSV 及加载器和事务的独立 stderr 日志。并发运行之间使用不同目录和二进制文件。
+
+便携配置：`--profile portable` 会在 `REQUEST_URI @streq` 条件及配套 URI 中加入由种子派生的 64 位令牌，构造真实命中/未命中。规则将令牌写入 `TX:fjord`；唯一探针为 `TX:fjord`。标记规则 ID 900000 与生成区间 930000–989999 及初始化规则 929999 不相交；测试检查区间和抽样生成规则。参考自测检查三个种子的加载接受性，并针对 96 条生成的组合用例检查公开 v3.0.17 规则日志效果：仅当 URI 命中时观察到标记 ID，且命中/未命中均出现。其他生成规则也可能记录日志，因此断言仅针对标记 ID。这是范围有限的合成夹具断言，并非对任意生成规则变量效果的完整比对。
+
+依赖年龄证据：提交的锁文件仅包含本地 `fjord-generator` 包，不含第三方 crate，因此无须核验任何 crates.io 版本发布时间。`cargo audit` 与 `cargo deny check` 均成功；`cargo llvm-cov --all-targets --summary-only` 总行覆盖率为 93.24%（main 89.30%，grammar 97.40%）。
