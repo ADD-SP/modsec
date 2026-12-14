@@ -93,6 +93,7 @@ static std::string process(yajl_val c) {
         Transaction tx(&ms,&rs,transaction_id.c_str(),nullptr);
         std::vector<std::string> probe_snapshots;
         auto snapshot = [&](const char *phase) {
+          std::vector<std::string> values;
           for(size_t p=0; probes && YAJL_IS_ARRAY(probes) && p<probes->u.array.len; ++p) {
             auto name=probes->u.array.values[p];
             if(!YAJL_IS_STRING(name)) throw std::runtime_error("probe names must be strings");
@@ -100,10 +101,16 @@ static std::string process(yajl_val c) {
             if(key.rfind("TX:",0)==0 || key.rfind("TX.",0)==0) key.erase(0,3);
             auto value=tx.m_collections.m_tx_collection
               ? tx.m_collections.m_tx_collection->resolveFirst(key) : nullptr;
-            probe_snapshots.push_back(std::string("{\"phase\":")+quote(phase)+
-              ",\"values\":[{\"name\":"+quote(full)+",\"available\":"+
-              (value?"true":"false")+(value?",\"value\":"+quote(*value):"")+"}]}");
+            values.push_back(std::string("{\"name\":")+quote(full)+",\"available\":"+
+              (value?"true":"false")+(value?",\"value\":"+quote(*value):"")+"}");
           }
+          std::string snapshot_json = std::string("{\"phase\":") + quote(phase) + ",\"values\":[";
+          for (size_t n = 0; n < values.size(); ++n) {
+            if (n) snapshot_json += ",";
+            snapshot_json += values[n];
+          }
+          snapshot_json += "]}";
+          probe_snapshots.push_back(std::move(snapshot_json));
         };
         std::vector<int> returns;
         std::vector<std::string> phase_ids;
