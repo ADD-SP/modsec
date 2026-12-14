@@ -21,5 +21,23 @@ int main(){
  rc|=run("chain-distinct",chain,{"apple","pear"});
  rc|=run("chain-repeat",chain,{"pear","pear"});
  const std::string missing="SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq GET\" \"id:98301,phase:1,chain\"\nSecRule MATCHED_VARS \"@streq pear\" \"id:98302\"\n";
- rc|=run("chain-missing",missing,{}); return rc;
+ rc|=run("chain-missing",missing,{});
+ const std::string plural=R"(SecRuleEngine On
+SecRule REQUEST_HEADERS "@streq pear" "id:98401,phase:1,deny,status:456,chain"
+SecRule &MATCHED_VARS "@eq 2" "id:98402"
+)";
+ for (const char *variant : {"count", "first", "second", "other"}) {
+  std::string child = variant;
+  if (child == "first") child = "MATCHED_VARS:X-First @streq pear";
+  else if (child == "second") child = "MATCHED_VARS:X-Second @streq pear";
+  else if (child == "other") child = "MATCHED_VARS:X-Missing @streq pear";
+  else child = "&MATCHED_VARS @eq 2";
+  auto at = plural.find("&MATCHED_VARS");
+  std::string rules = plural; rules.replace(at, std::string("&MATCHED_VARS @eq 2").size(), child);
+  ModSecurity m; RulesSet ruleset; int loaded=ruleset.load(rules.c_str(), "plural-probe");
+  Transaction tx(&m,&ruleset,nullptr); tx.processConnection("127.0.0.1",1234,"127.0.0.1",80); tx.processURI("/","GET","1.1");
+  tx.addRequestHeader("X-First","pear"); tx.addRequestHeader("X-Second","pear"); tx.processRequestHeaders(); ModSecurityIntervention intervention{}; bool blocked=tx.intervention(&intervention);
+  std::cout<<"plural-"<<variant<<" load="<<loaded<<" errors="<<ruleset.m_parserError.str()<<" intervention="<<blocked<<" status="<<intervention.status<<"\n";
+ }
+ return rc;
 }
