@@ -346,6 +346,22 @@ fn relevant_status_selects_response_status_without_changing_retained_messages() 
 }
 
 #[test]
+fn relevant_status_is_the_gate_even_with_explicit_rule_audit_actions() {
+    for (action, status, expected) in [
+        ("auditlog", 200, false),
+        ("noauditlog", 418, true),
+    ] {
+        let rules = Engine.load(&format!(
+            "SecRuleEngine On\nSecAuditEngine RelevantOnly\nSecAuditLogRelevantStatus \"^418$\"\nSecRule REQUEST_METHOD \"@streq GET\" \"id:445,phase:1,pass,{action}\"\n"
+        )).unwrap();
+        let mut tx = rules.transaction(Request::new("GET").with_response_status(status));
+        tx.process_request_headers().unwrap();
+        tx.process_logging().unwrap();
+        assert_eq!(tx.audit_decision(), Some(expected), "{action} at {status}");
+    }
+}
+
+#[test]
 fn ctl_audit_engine_overrides_policy_only_for_matching_transaction() {
     let rules = Engine.load(concat!(
         "SecRuleEngine On\nSecAuditEngine Off\n",

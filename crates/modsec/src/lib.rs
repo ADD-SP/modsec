@@ -1152,7 +1152,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 AuditEngineMode::RelevantOnly => {
                     self.request.response_status().is_some_and(|status| {
                         self.ruleset.audit_relevant_status.is_match(status.to_string().as_bytes()).unwrap_or(false)
-                    }) || self.messages.iter().any(|message| message.audit_logging == Some(true))
+                    })
                 }
             },
         );
