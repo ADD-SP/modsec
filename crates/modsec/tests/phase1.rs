@@ -217,6 +217,41 @@ fn skip_after_marker_resumes_after_marker_and_only_after_a_match() {
 }
 
 #[test]
+fn skip_after_bypasses_tx_assignment_then_resumes_ordered_updates_per_transaction() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@streq POST\" \"id:74,phase:1,pass,skipAfter:END\"\n",
+            "SecRule REQUEST_METHOD \"@streq GET\" \"id:75,phase:1,pass,setvar:TX.path=before\"\n",
+            "SecMarker END\n",
+            "SecAction \"id:76,phase:1,pass,setvar:TX.resumed=after\"\n",
+        ))
+        .unwrap();
+
+    let mut post = rules.transaction(Request::new("POST"));
+    assert_eq!(post.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(post.tx_get("path").unwrap(), None);
+    assert_eq!(post.tx_get("resumed").unwrap(), Some(b"after".as_slice()));
+
+    let mut get = rules.transaction(Request::new("GET"));
+    assert_eq!(get.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(get.tx_get("path").unwrap(), Some(b"before".as_slice()));
+    assert_eq!(get.tx_get("resumed").unwrap(), Some(b"after".as_slice()));
+
+    // A fresh transaction must not inherit either transaction's TX value.
+    let mut fresh_post = rules.transaction(Request::new("POST"));
+    assert_eq!(
+        fresh_post.process_request_headers().unwrap(),
+        Outcome::Continue
+    );
+    assert_eq!(fresh_post.tx_get("path").unwrap(), None);
+    assert_eq!(
+        fresh_post.tx_get("resumed").unwrap(),
+        Some(b"after".as_slice())
+    );
+}
+
+#[test]
 fn skip_after_repeated_matches_and_missing_marker() {
     let rules = Engine
         .load(concat!(

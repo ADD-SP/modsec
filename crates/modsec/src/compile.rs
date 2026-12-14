@@ -122,6 +122,7 @@ pub(super) fn compile(
                 };
                 let (mut id, mut status, mut phase, mut deny, mut pass, mut skip, mut skip_after) =
                     (None, None, None, false, false, None, None);
+                let mut setvars = Vec::new();
                 let entries = crate::action_list::parse(&actions)
                     .map_err(|_| LoadError::new(line, "invalid action list"))?;
                 for entry in entries {
@@ -161,6 +162,10 @@ pub(super) fn compile(
                             return Err(LoadError::new(line, "invalid skipAfter marker"));
                         }
                         skip_after = Some(v.to_owned());
+                    } else if action.starts_with("setvar:") {
+                        setvars.push(RuleAction::SetVar {
+                            expression: action.as_bytes().to_vec(),
+                        });
                     } else {
                         return Err(LoadError::new(
                             line,
@@ -186,7 +191,7 @@ pub(super) fn compile(
                 if !(100..=599).contains(&status) {
                     return Err(LoadError::new(line, "status must be between 100 and 599"));
                 }
-                let mut executable = Vec::new();
+                let mut executable = setvars;
                 if pass {
                     executable.push(RuleAction::Pass);
                 }
