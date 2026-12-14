@@ -14,6 +14,20 @@ The inventory tool uses only Python's standard library and does not execute fixt
 
 ## Local stage adapter
 
+### Rust public-API lifecycle control (partial)
+
+`cargo test -p modsec-unit-replay --locked` includes a benign known-answer
+control against the public `Engine`, `RuleSet::transaction`, and
+`process_request_headers` APIs. It loads one synthetic label rule once, then
+runs GET/POST/GET transactions in order and asserts both outcomes and each
+transaction's stored message IDs. A separate malformed-rule control asserts
+the engine's line-specific load diagnostic. This is a wiring regression only;
+it does not execute CRS rules or imply support for the supplied CRS setup.
+The existing Python/native fixture adapter remains unchanged. An ordered
+fixture-to-Rust stage bridge, full observable record alignment, and the
+unchanged setup plus 27-file Rust-loader profile remain unavailable; do not
+count those as passing or infer acceptance from this control.
+
 Install the pinned parser from the committed requirements file in the verification environment (not the production engine):
 
 ```sh

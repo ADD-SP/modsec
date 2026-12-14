@@ -32,13 +32,16 @@ pub(super) fn request_headers(
     removed_rule_ids: &mut Vec<crate::RuleIdRemoval>,
     ip_collection_key: &mut Option<String>,
     request_body_processor: &mut String,
+    audit_override: &mut Option<crate::AuditEngineMode>,
     collections: &CollectionStore,
+    global_binding: &crate::collections::GlobalBinding,
 ) -> Result<(Outcome, Vec<crate::RuleMessage>), TransactionError> {
     let EvaluationStage { phase, mode } = stage;
     if mode == RuleEngineMode::Off {
         return Ok((Outcome::Continue, Vec::new()));
     }
     let mut messages = Vec::new();
+    let mut global_key: Option<String> = None;
     let mut skip_remaining = 0usize;
     let mut skip_to_marker: Option<&str> = None;
     for rule in rules.iter().filter(|rule| {
@@ -123,6 +126,44 @@ pub(super) fn request_headers(
                             _ => TransactionError::InvalidTxSelector(error.to_string()),
                         })?;
                     for (selector_index, selector) in selectors.iter().enumerate() {
+                        if let Some(name) = selector.strip_prefix("GLOBAL.") {
+                            if let Some(value) = global_binding
+                                .get_for(
+                                    global_key.as_deref().unwrap_or(""),
+                                    &name.to_ascii_lowercase(),
+                                )
+                                .map_err(StateError::from)?
+                            {
+                                has_candidate = true;
+                                let transformed =
+                                    crate::apply_transformations(&value, &rule.transformations);
+                                let candidate = transformed.as_ref();
+                                let matched = match operator {
+                                    MethodOperator::UnconditionalMatch => true,
+                                    MethodOperator::String(op) => op.evaluate(candidate, operator_parameter),
+                                    MethodOperator::Numeric(op) => op.evaluate(candidate, parameter.as_bytes()),
+                                    MethodOperator::Phrase(matcher) => matcher.is_match(candidate),
+                                    MethodOperator::ValidateByteRange(range) => range.matches(candidate),
+                                    MethodOperator::ValidateUrlEncoding => crate::validation::invalid_url_encoding(candidate),
+                                    MethodOperator::ValidateUtf8Encoding => crate::validation::invalid_utf8_encoding(candidate),
+                                    MethodOperator::IpMatch(matcher) => matcher.evaluate(candidate),
+                                    MethodOperator::Regex { regex, .. } => {
+                                        let found = regex.captures(candidate)?;
+                                        let matched = found.is_some();
+                                        if matched && captures.is_none() {
+                                            captures = found;
+                                            capture_subject = Some(candidate.to_vec());
+                                        }
+                                        matched
+                                    }
+                                };
+                                any |= crate::operators::negate(matched, *negated);
+                                if matched && matched_context.is_none() {
+                                    matched_context = Some((candidate.to_vec(), selector.as_bytes().to_vec()));
+                                }
+                            }
+                            continue;
+                        }
                         if selector.is_empty() {
                             continue;
                         }
@@ -433,6 +474,7 @@ pub(super) fn request_headers(
         }
         // Keep initcol deferred until the matched rule's action list finishes.
         let mut pending_ip_key = None;
+        let mut pending_global_key = None;
         for action in &rule.actions {
             match action {
                 RuleAction::Pass => {}
@@ -442,10 +484,50 @@ pub(super) fn request_headers(
                 RuleAction::Skip { count } => skip_remaining = *count,
                 RuleAction::SkipAfter { marker } => skip_to_marker = Some(marker),
                 RuleAction::RemoveByTag { tag } => removed_rule_tags.push(tag.clone()),
+                RuleAction::SetAuditEngine(mode) => *audit_override = Some(*mode),
                 RuleAction::RemoveById { ids, ranges } => {
                     removed_rule_ids.push((ids.clone(), ranges.clone()))
                 }
                 RuleAction::SetVar { expression } => {
+                    if let Some(rest) = expression
+                        .get(..14)
+                        .filter(|p| p.eq_ignore_ascii_case(b"setvar:GLOBAL."))
+                        .map(|_| &expression[14..])
+                    {
+                        let separator = rest.iter().position(|b| *b == b'=').ok_or_else(|| {
+                            StateError::InvalidSetVar(
+                                String::from_utf8_lossy(expression).into_owned(),
+                            )
+                        })?;
+                        let name = std::str::from_utf8(&rest[..separator]).map_err(|_| {
+                            StateError::InvalidSetVar(
+                                String::from_utf8_lossy(expression).into_owned(),
+                            )
+                        })?;
+                        if name.is_empty()
+                            || !name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_')
+                        {
+                            return Err(StateError::InvalidSetVar(
+                                String::from_utf8_lossy(expression).into_owned(),
+                            )
+                            .into());
+                        }
+                        let value = state.expand_bytes_with_context(
+                            &rest[separator + 1..],
+                            matched
+                                .as_ref()
+                                .map(|(value, name)| (value.as_slice(), name.as_slice())),
+                            Some(request.method()),
+                        )?;
+                        global_binding
+                            .set_for(
+                                global_key.as_deref().unwrap_or(""),
+                                name.to_ascii_lowercase(),
+                                value,
+                            )
+                            .map_err(StateError::from)?;
+                        continue;
+                    }
                     if !tx_regex_matches.is_empty() {
                         for (matched_value, matched_name) in &tx_regex_matches {
                             let key = ip_collection_key.as_deref().unwrap_or("");
@@ -574,6 +656,7 @@ pub(super) fn request_headers(
                     }
                 }
                 RuleAction::InitIp { key } => pending_ip_key = Some(key.clone()),
+                RuleAction::InitGlobal { key } => pending_global_key = Some(key.clone()),
                 RuleAction::Deny { status } => {
                     if mode == RuleEngineMode::On {
                         if let Some(key) = pending_ip_key.take() {
@@ -592,6 +675,9 @@ pub(super) fn request_headers(
         }
         if let Some(key) = pending_ip_key {
             *ip_collection_key = Some(key);
+        }
+        if let Some(key) = pending_global_key {
+            global_key = Some(key);
         }
     }
     Ok((Outcome::Continue, messages))
@@ -689,7 +775,9 @@ mod tests {
                 &mut Vec::new(),
                 &mut None,
                 &mut String::new(),
-                &empty_store()
+                &mut None,
+                &empty_store(),
+                &crate::collections::GlobalCollection::new().bind()
             )
             .unwrap()
             .0,
@@ -711,7 +799,9 @@ mod tests {
                 &mut Vec::new(),
                 &mut None,
                 &mut String::new(),
-                &empty_store()
+                &mut None,
+                &empty_store(),
+                &crate::collections::GlobalCollection::new().bind()
             )
             .unwrap()
             .0,
@@ -730,7 +820,9 @@ mod tests {
                 &mut Vec::new(),
                 &mut None,
                 &mut String::new(),
-                &empty_store()
+                &mut None,
+                &empty_store(),
+                &crate::collections::GlobalCollection::new().bind()
             )
             .unwrap()
             .0,
@@ -799,7 +891,9 @@ mod tests {
                 &mut Vec::new(),
                 &mut None,
                 &mut String::new(),
-                &empty_store()
+                &mut None,
+                &empty_store(),
+                &crate::collections::GlobalCollection::new().bind()
             )
             .unwrap(),
             (
@@ -850,7 +944,9 @@ mod tests {
                 &mut Vec::new(),
                 &mut None,
                 &mut String::new(),
-                &empty_store()
+                &mut None,
+                &empty_store(),
+                &crate::collections::GlobalCollection::new().bind()
             ),
             Err(TransactionError::State(StateError::MissingVariable(_)))
         ));
