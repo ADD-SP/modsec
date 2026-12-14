@@ -6,9 +6,9 @@
 
 use std::{error::Error, fmt};
 
+pub mod action_list;
 mod compile;
 mod evaluate;
-pub mod action_list;
 pub mod lexer;
 pub mod operators;
 pub mod source_map;
