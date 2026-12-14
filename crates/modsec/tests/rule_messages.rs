@@ -351,11 +351,16 @@ fn relevant_status_selects_response_status_without_changing_retained_messages() 
         assert_eq!(tx.messages().len(), 1);
         assert_eq!(tx.audit_decision(), expected);
     }
-    assert!(
-        Engine
-            .load("SecRuleEngine On\nSecAuditLogRelevantStatus \"(\"\n")
-            .is_err()
+    // The local v3.0.17 load-only fixture accepts this malformed operand
+    // alongside an ordinary rule; this implementation deliberately returns a
+    // safe explicit load error rather than claiming malformed-input parity.
+    let malformed_with_rule = concat!(
+        "SecRuleEngine On\n",
+        "SecAuditLogRelevantStatus \"(\"\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:446,phase:1,pass\"\n",
     );
+    let error = Engine.load(malformed_with_rule).unwrap_err();
+    assert!(error.to_string().contains("invalid SecAuditLogRelevantStatus regex"));
 }
 
 #[test]
