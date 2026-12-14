@@ -23,15 +23,19 @@ def replay(fixture: Path, rules: Path, runner: Path, test_id: str) -> dict:
         raise ValueError("baseline replay requires exactly one stage")
     stage = case.stages[0]
     fields = stage.input
+    # This runner currently models only method/URI plus its documented Host
+    # default. In particular FTW headers are not forwarded to the transaction.
     unsupported_fields = sorted(set(fields) - {"method", "uri"})
     expected_ids = []
+    unexpected_ids = []
     pred = stage.predictions or {}
     if isinstance(pred, dict) and isinstance(pred.get("log"), dict):
         log = pred["log"]
-        for key in ("expect_ids", "expect_id"):
+        for key in ("expect_ids", "expect_id", "no_expect_ids", "no_expect_id"):
             if key in log:
                 values = log[key] if isinstance(log[key], list) else [log[key]]
-                expected_ids.extend(int(value) for value in values)
+                target = unexpected_ids if key.startswith("no_") else expected_ids
+                target.extend(int(value) for value in values)
     if "method" not in fields or "uri" not in fields:
         raise ValueError("baseline stage must explicitly supply method and uri")
     method = fields["method"]
@@ -52,7 +56,8 @@ def replay(fixture: Path, rules: Path, runner: Path, test_id: str) -> dict:
     return {"fixture": fixture.name, "rule_id": case.rule_id, "test_id": case.test_id,
             "stage": stage.index, "mapped_input": {"method": method, "uri": uri},
             "unsupported_input_fields": unsupported_fields,
-            "expected_log_ids": expected_ids, "observed_log_ids": sorted(observed),
+            "expected_log_ids": expected_ids, "unexpected_log_ids": unexpected_ids,
+            "observed_log_ids": sorted(observed),
             "log_assertion_failures": failures,
             "unsupported_predicates": unsupported_predicates,
             "native_output": result.stdout}
