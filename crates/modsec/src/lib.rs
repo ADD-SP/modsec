@@ -122,6 +122,8 @@ pub enum TransactionError {
     Regex(regex::RegexError),
     /// An invalid TX key selector was accepted by the reference loader but cannot be evaluated safely.
     InvalidTxSelector(String),
+    /// A malformed audit-status pattern was accepted at load time and failed when used.
+    InvalidAuditRelevantStatus(String),
     /// A supported request-body processor could not parse the supplied body.
     RequestBodyProcessing(String),
 }
@@ -131,6 +133,9 @@ impl fmt::Display for TransactionError {
             Self::State(error) => error.fmt(f),
             Self::Regex(error) => error.fmt(f),
             Self::InvalidTxSelector(pattern) => write!(f, "invalid TX target regex `{pattern}`"),
+            Self::InvalidAuditRelevantStatus(error) => {
+                write!(f, "invalid SecAuditLogRelevantStatus regex: {error}")
+            }
             Self::RequestBodyProcessing(message) => {
                 write!(f, "request body processing failed: {message}")
             }
@@ -143,6 +148,7 @@ impl Error for TransactionError {
             Self::State(error) => Some(error),
             Self::Regex(error) => Some(error),
             Self::InvalidTxSelector(_) => None,
+            Self::InvalidAuditRelevantStatus(_) => None,
             Self::RequestBodyProcessing(_) => None,
         }
     }
@@ -350,6 +356,7 @@ pub enum Severity {
 pub struct RuleSet {
     mode: RuleEngineMode,
     audit_engine: AuditEngineMode,
+    audit_relevant_status: Result<regex::Regex, String>,
     rules: Vec<Rule>,
     collections: collections::CollectionStore,
     global_collection: collections::GlobalCollection,
@@ -513,6 +520,11 @@ impl Engine {
         let mut response_body_mime_types_cleared = false;
         let mut cookie_format = 0u8;
         let mut audit_engine = AuditEngineMode::Off;
+        let mut audit_relevant_status = regex::Regex::new("^(?:5\\d\\d|4\\d\\d)$")
+            .map_err(|error| {
+                LoadError::new(1, format!("invalid default audit status regex: {error}"))
+            })
+            .map(Ok)?;
         for logical in source_map.logical_lines() {
             let original_text = logical.text();
             let normalized_text;
@@ -595,6 +607,19 @@ impl Engine {
                             "relevantonly" => AuditEngineMode::RelevantOnly,
                             _ => return Err(LoadError::new(line, "invalid SecAuditEngine value")),
                         };
+                        continue;
+                    }
+                    name if name.eq_ignore_ascii_case("SecAuditLogRelevantStatus") => {
+                        // This directive takes a quoted regular expression in
+                        // configuration syntax. Compile its operand, not the
+                        // quote delimiters retained by the directive parser.
+                        let operand = directive.body.trim();
+                        let pattern = operand
+                            .strip_prefix('"')
+                            .and_then(|value| value.strip_suffix('"'))
+                            .unwrap_or(operand);
+                        audit_relevant_status =
+                            regex::Regex::new(pattern).map_err(|error| error.to_string());
                         continue;
                     }
                     "SecRequestBodyLimit" => {
@@ -773,6 +798,7 @@ impl Engine {
         Ok(RuleSet {
             mode,
             audit_engine,
+            audit_relevant_status,
             rules,
             collections: collections::CollectionStore::default(),
             global_collection: collections::GlobalCollection::new(),
@@ -1269,10 +1295,24 @@ impl<'s, 'r> Transaction<'s, 'r> {
             match self.audit_override.unwrap_or(self.ruleset.audit_engine) {
                 AuditEngineMode::Off => false,
                 AuditEngineMode::On => true,
-                AuditEngineMode::RelevantOnly => self
-                    .messages
-                    .iter()
-                    .any(|message| message.audit_logging == Some(true)),
+                AuditEngineMode::RelevantOnly => {
+                    if let Some(status) = self.request.response_status() {
+                        let regex =
+                            self.ruleset
+                                .audit_relevant_status
+                                .as_ref()
+                                .map_err(|error| {
+                                    TransactionError::InvalidAuditRelevantStatus(error.clone())
+                                })?;
+                        regex
+                            .is_match(status.to_string().as_bytes())
+                            .map_err(|error| {
+                                TransactionError::InvalidAuditRelevantStatus(error.to_string())
+                            })?
+                    } else {
+                        false
+                    }
+                }
             },
         );
         Ok(outcome)
@@ -1700,6 +1740,20 @@ SecRule IP:name "!@rx ^beta$" "id:900022,phase:1,deny,status:418"
                 rule_id: 900021
             }
         );
+    }
+
+    #[test]
+    fn relevant_audit_status_matches_quoted_regex_operand() {
+        let rules = Engine
+            .load("SecAuditEngine RelevantOnly\nSecAuditLogRelevantStatus \"^418$\"\n")
+            .unwrap();
+        let request = Request::new("GET").with_response_status(418);
+        let mut transaction = rules.transaction(request);
+        assert_eq!(
+            transaction.process_logging().unwrap(),
+            super::Outcome::Continue
+        );
+        assert_eq!(transaction.audit_decision(), Some(true));
     }
 
     #[test]
