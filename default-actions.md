@@ -90,3 +90,22 @@ transform list at its position. Repeated `phase` actions are rejected.
 `inherit` 将规则级中断、日志和转换覆盖应用于默认策略；它不会编译任意规则动作。
 转换按源顺序处理；`t:none` 在其所在位置清除已累积转换。重复的 `phase`
 动作会被拒绝。兼容性证据与待确认范围见上文英文记录。
+
+## Additional ordinary transformations
+
+The byte transformation API and ordinary `SecRule` action compiler support
+`t:uppercase`, `t:trimLeft`, `t:trimRight`, and `t:replaceNulls`. `uppercase`
+changes ASCII lowercase bytes only. The directional trims remove ASCII whitespace
+(space, tab, LF, VT, FF, CR) from the selected edge. `replaceNulls` replaces
+NUL bytes with ASCII spaces; `removeNulls` remains a distinct deletion operation.
+These transformations run in declared order, and later `t:none` still resets
+earlier entries. This scope does not claim Unicode case mapping or broader
+ModSecurity compatibility beyond exercised inputs.
+
+中文：字节转换 API 和普通 `SecRule` 动作编译器支持
+`t:uppercase`、`t:trimLeft`、`t:trimRight` 与 `t:replaceNulls`。
+`uppercase` 仅转换 ASCII 小写字节；单侧 trim 从指定边缘移除 ASCII 空白
+（空格、制表符、换行、垂直制表、换页、回车）。`replaceNulls` 将 NUL
+字节替换为空格；`removeNulls` 仍是删除操作。转换按声明顺序执行，后续
+`t:none` 仍会重置前序转换。本范围不声称支持 Unicode 大小写映射或超出已测
+输入的完整 ModSecurity 兼容性。

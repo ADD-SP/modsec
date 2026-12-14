@@ -884,10 +884,14 @@ pub(super) fn compile(
                             "none" => transformations.clear(),
                             t => transformations.push(match t {
                                 "lowercase" => crate::Transformation::Lowercase,
+                                "uppercase" => crate::Transformation::Uppercase,
                                 "utf8toUnicode" => crate::Transformation::Utf8ToUnicode,
                                 "trim" => crate::Transformation::Trim,
+                                "trimLeft" => crate::Transformation::TrimLeft,
+                                "trimRight" => crate::Transformation::TrimRight,
                                 "removeWhitespace" => crate::Transformation::RemoveWhitespace,
                                 "removeNulls" => crate::Transformation::RemoveNulls,
+                                "replaceNulls" => crate::Transformation::ReplaceNulls,
                                 "urlDecode" => crate::Transformation::UrlDecode,
                                 "urlDecodeUni" => crate::Transformation::UrlDecodeUni,
                                 "hexEncode" => crate::Transformation::HexEncode,
@@ -1223,6 +1227,7 @@ pub(super) fn compile(
                             || matches!(
                                 family.as_str(),
                                 "MATCHED_VAR"
+                                    | "MATCHED_VARS"
                                     | "REQUEST_METHOD"
                                     | "REQUEST_PROTOCOL"
                                     | "REQUEST_LINE"
@@ -1275,6 +1280,7 @@ pub(super) fn compile(
                                         | "RESPONSE_HEADERS"
                                         | "REQUEST_COOKIES"
                                         | "ARGS"
+                                        | "ARGS_NAMES"
                                         | "ARGS_GET"
                                         | "ARGS_POST"
                                         | "MULTIPART_PART_HEADERS"
