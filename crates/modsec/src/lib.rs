@@ -298,6 +298,12 @@ enum RuleCondition {
     Always,
     /// Every member of an explicit chain must match before its actions run.
     All(Vec<RuleCondition>),
+    /// One chain member's predicate and its independent transformation policy.
+    ChainMember {
+        condition: Box<RuleCondition>,
+        transformations: Vec<Transformation>,
+        multi_match: bool,
+    },
     /// Apply an operator to every value resolved from request selectors.
     RequestVariables {
         selectors: Vec<String>,
