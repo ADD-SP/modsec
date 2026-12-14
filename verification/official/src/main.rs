@@ -12,6 +12,25 @@ use std::{
     time::Duration,
 };
 
+const MAX_REFERENCE_RESTARTS: usize = 3;
+
+fn is_transport_failure(status: &str) -> bool {
+    matches!(
+        status,
+        "write_error" | "read_error" | "child_died" | "protocol_error" | "timeout"
+    )
+}
+
+fn reference_failure_observation(failure: &TransportFailure) -> Value {
+    let transport = is_transport_failure(&failure.status);
+    json!({
+        "errors": [{"display": failure.reason}],
+        "provenance": {"executor": "unit_reference", "transport_error": transport,
+            "transport_status": if transport { Some(failure.status.as_str()) } else { None }},
+        "status": if transport { "execution_error" } else { failure.status.as_str() }
+    })
+}
+
 #[derive(Debug)]
 enum Ordered {
     Null,
@@ -273,6 +292,7 @@ fn main() {
                 return;
             }
         };
+        let mut restarts = 0usize;
         for line in io::stdin().lock().lines().map_while(Result::ok) {
             let result = executor.run(&line);
             match result {
@@ -280,29 +300,24 @@ fn main() {
                 Err(failure) => {
                     eprintln!("reference unit: {}", failure.reason);
                     if let Ok(mut record) = serde_json::from_str::<Value>(&line) {
-                        let observation = json!({
-                            "errors": [{"display": failure.reason}],
-                            "provenance": {"executor": "unit_reference", "transport_error": true,
-                                "transport_status": failure.status},
-                            "status": "execution_error"
-                        });
+                        let observation = reference_failure_observation(&failure);
                         if ingest(&mut record, "reference", &observation).is_ok() {
                             if let Some(slot) = record
                                 .get_mut("ledger")
                                 .and_then(|x| x.get_mut("reference"))
                             {
-                                slot["status"] = json!("execution_error");
-                                slot["transport_status"] = json!(failure.status);
+                                slot["status"] = observation["status"].clone();
+                                if is_transport_failure(&failure.status) {
+                                    slot["transport_status"] = json!(failure.status);
+                                }
                             }
                             println!("{record}");
                         }
                     }
                     // Bad input and unsupported modes do not damage a live process.
                     // Restart only when the exchange indicates transport/child failure.
-                    if matches!(
-                        failure.status.as_str(),
-                        "write_error" | "read_error" | "child_died" | "protocol_error" | "timeout"
-                    ) {
+                    if is_transport_failure(&failure.status) && restarts < MAX_REFERENCE_RESTARTS {
+                        restarts += 1;
                         executor.stop();
                         match ReferenceExecutor::spawn(executable) {
                             Ok(next) => executor = next,
@@ -697,6 +712,35 @@ fn ingest(case: &mut Value, side: &str, observation: &Value) -> Result<(), Strin
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn only_transport_failures_are_restart_eligible_and_errors_keep_status() {
+        for status in [
+            "write_error",
+            "read_error",
+            "child_died",
+            "protocol_error",
+            "timeout",
+        ] {
+            assert!(is_transport_failure(status), "{status}");
+        }
+        for status in ["invalid_case", "unsupported", "ingestion_error"] {
+            assert!(!is_transport_failure(status), "{status}");
+            let observation = reference_failure_observation(&TransportFailure {
+                reason: "exact test reason".into(),
+                status: status.into(),
+            });
+            assert_eq!(observation["status"], status);
+            assert_eq!(observation["errors"][0]["display"], "exact test reason");
+            assert_eq!(observation["provenance"]["transport_error"], false);
+        }
+        let observation = reference_failure_observation(&TransportFailure {
+            reason: "executor exited".into(),
+            status: "child_died".into(),
+        });
+        assert_eq!(observation["status"], "execution_error");
+        assert_eq!(observation["provenance"]["transport_status"], "child_died");
+    }
     #[test]
     fn ordered_map_retains_duplicate_header_keys() {
         let input = r#"[{"request":{"headers":{"X":"first","X":"second"}},"rules":[],"expected":{"http_code":200,"http_code":201}}]"#;

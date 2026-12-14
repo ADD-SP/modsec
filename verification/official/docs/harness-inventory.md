@@ -35,6 +35,8 @@ official-adapter --unit /opt/modsecurity-3.0.17/test/test-cases/secrules-languag
 
 Candidate coverage is intentionally bounded by the supplied public API. Resource-dependent invocations and test-only libinjection overrides produce `unsupported` observations with missing assertions left pending. Captured operator output is not fabricated; the operator return can be observed while its output assertion remains pending. Each observation carries provenance and capability flags. Do not treat these outcomes as skips or passes.
 
+The persistent reference executor has a finite per-request response deadline, records the failed row before attempting recovery, and caps restarts at three for one batch. Only write/read failures, child death, malformed transport response, and timeout are restart-eligible; invalid input, unsupported mode, and ledger ingestion failures retain their own status and do not restart the process.
+
 ```sh
 g++ -std=c++17 -I/opt/modsecurity-3.0.17 -I/opt/modsecurity-3.0.17/others \
   -I/usr/local/include verification/official/unit_reference.cpp \
