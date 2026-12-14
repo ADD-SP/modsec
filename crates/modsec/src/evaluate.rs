@@ -250,10 +250,13 @@ pub(super) fn request_headers(
                         if selector.is_empty() {
                             continue;
                         }
-                        let candidate_values = if let Some(Some(variable)) = custom_variables.get(selector_index) {
-                            variable.resolve(selector.as_bytes()).map(|values| values.into_iter().map(|bytes| crate::variables::Value {
-                                key: None,
-                                bytes: std::borrow::Cow::Owned(bytes),
+                        let custom_resolved = custom_variables.get(selector_index)
+                            .and_then(|variable| variable.as_ref())
+                            .and_then(|variable| variable.resolve_values(selector.as_bytes()));
+                        let candidate_values = if custom_variables.get(selector_index).is_some_and(Option::is_some) {
+                            custom_resolved.as_ref().map(|values| values.iter().map(|value| crate::variables::Value {
+                                key: value.key.as_deref(),
+                                bytes: std::borrow::Cow::Borrowed(value.value.as_slice()),
                             }).collect())
                         } else if selector
                             .split(':')

@@ -1,11 +1,48 @@
 //! Per-loader registrations for user-defined rule extensions.
 use std::{collections::BTreeMap, error::Error, fmt, sync::Arc};
 
-/// Synchronous custom variable provider. Returned bytes are owned for the
-/// complete synchronous evaluation.
+/// Synchronous custom variable provider. Providers are stored in the compiled
+/// ruleset and must be safe to share across transactions. Returned bytes are
+/// owned for the complete synchronous evaluation. A scalar provider implements
+/// `resolve`; collection providers may additionally override `resolve_values`.
+///
+/// ```
+/// use modsec::{Engine, Request, Variable, VariableRegistry, Outcome};
+/// #[derive(Debug)] struct Fruit;
+/// impl Variable for Fruit {
+///     fn resolve(&self, selector: &[u8]) -> Option<Vec<Vec<u8>>> {
+///         (selector == b"FRUIT").then(|| vec![b"pear".to_vec()])
+///     }
+/// }
+/// let mut variables = VariableRegistry::new();
+/// variables.register("fruit", Fruit)?;
+/// let rules = Engine.load_with_variables(
+///     r#"SecRuleEngine On
+/// SecRule FRUIT "@streq pear" "id:42,phase:1,deny,status:403""#,
+///     &variables,
+/// )?;
+/// let mut tx = rules.transaction(Request::new("GET"));
+/// assert_eq!(tx.process_request_headers()?, Outcome::Deny { status: 403, rule_id: 42 });
+/// # Ok::<(), Box<dyn std::error::Error>>(())
+/// ```
 pub trait Variable: Send + Sync + fmt::Debug {
     /// Resolve a selector. `None` means unknown; an empty vector means known-empty.
     fn resolve(&self, selector: &[u8]) -> Option<Vec<Vec<u8>>>;
+
+    /// Resolve values with optional observable collection keys. Existing scalar
+    /// providers need only implement `resolve`; collection providers may override.
+    fn resolve_values(&self, selector: &[u8]) -> Option<Vec<CustomVariableValue>> {
+        self.resolve(selector).map(|values| values.into_iter().map(|value| CustomVariableValue { key: None, value }).collect())
+    }
+}
+
+/// One custom-variable result; a key identifies a named collection member.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CustomVariableValue {
+    /// Optional byte-preserving member name.
+    pub key: Option<Vec<u8>>,
+    /// Byte-preserving member value.
+    pub value: Vec<u8>,
 }
 
 /// Per-loader registry of custom variables.
@@ -346,6 +383,45 @@ mod compiler_lookup_tests {
         assert_eq!(yes.process_request_headers().unwrap(), crate::Outcome::Deny { status: 403, rule_id: 901 });
         let rules = crate::Engine.load("SecRuleEngine On\nSecRule FRUIT \"@streq pear\" \"id:902,phase:1,pass\"").unwrap_err();
         assert!(rules.to_string().contains("unsupported variable"));
+    }
+
+    #[test]
+    fn configured_collection_preserves_order_keys_empty_and_absent() {
+        #[derive(Debug)]
+        struct Fruit;
+        impl Variable for Fruit {
+            fn resolve(&self, _: &[u8]) -> Option<Vec<Vec<u8>>> { None }
+            fn resolve_values(&self, selector: &[u8]) -> Option<Vec<CustomVariableValue>> {
+                match selector {
+                    b"FRUIT" => Some(vec![
+                        CustomVariableValue { key: Some(b"first".to_vec()), value: b"pear".to_vec() },
+                        CustomVariableValue { key: Some(b"second".to_vec()), value: b"plum".to_vec() },
+                    ]),
+                    b"FRUIT:empty" => Some(Vec::new()),
+                    _ => None,
+                }
+            }
+        }
+        let mut registry = VariableRegistry::new();
+        registry.register("fruit", Fruit).unwrap();
+        let rules = crate::Engine.load_with_variables(
+            "SecRuleEngine On\nSecRule FRUIT \"@streq plum\" \"id:903,phase:1,deny,status:403\"",
+            &registry,
+        ).unwrap();
+        let mut tx = rules.transaction(crate::Request::new("GET"));
+        assert_eq!(tx.process_request_headers().unwrap(), crate::Outcome::Deny { status: 403, rule_id: 903 });
+        let rules = crate::Engine.load_with_variables(
+            "SecRuleEngine On\nSecRule FRUIT:empty \"@streq pear\" \"id:904,phase:1,deny,status:403\"",
+            &registry,
+        ).unwrap();
+        let mut empty = rules.transaction(crate::Request::new("GET"));
+        assert_eq!(empty.process_request_headers().unwrap(), crate::Outcome::Continue);
+        let rules = crate::Engine.load_with_variables(
+            "SecRuleEngine On\nSecRule FRUIT:missing \"@streq pear\" \"id:905,phase:1,deny,status:403\"",
+            &registry,
+        ).unwrap();
+        let mut absent = rules.transaction(crate::Request::new("GET"));
+        assert_eq!(absent.process_request_headers().unwrap(), crate::Outcome::Continue);
     }
     #[test]
     fn configured_loader_executes_registered_operator_and_unregistered_loader_rejects_it() {

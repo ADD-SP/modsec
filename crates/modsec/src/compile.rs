@@ -1281,6 +1281,7 @@ pub(super) fn compile(
                                     | "MULTIPART_PART_HEADERS"
                                     | "XML"
                             ) && target.selector.is_none()
+                            || variables.get(&family).is_some()
                             || (selector.contains(':')
                                 && matches!(
                                     family.as_str(),

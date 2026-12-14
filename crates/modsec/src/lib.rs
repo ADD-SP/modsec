@@ -86,7 +86,7 @@ pub use extension::{
     Transformation as CustomTransformation, TransformationError, TransformationRegistrationError,
     TransformationRegistry,
 };
-pub use extension::{Variable, VariableRegistrationError, VariableRegistry};
+pub use extension::{CustomVariableValue, Variable, VariableRegistrationError, VariableRegistry};
 
 peg::parser! {
     grammar sec_lang<'tok, 'src>() for [&'tok lexer::Lexeme<'src>] {
