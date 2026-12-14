@@ -155,22 +155,27 @@ class RustObservationTests(unittest.TestCase):
                          {"kind": "diagnostic", "diagnostic": "not-observation"})
 
     def test_actual_acceptance_rejection_and_stages_are_structured(self):
-        accepted = MODULE.parse_observation("accepted=true;stages=request_headers=continue|request_body=continue")
+        tail = "request_body=continue|response_headers=continue|response_body=continue|logging=continue"
+        accepted = MODULE.parse_observation("accepted=true;stages=request_headers=continue|" + tail)
         self.assertEqual(accepted["kind"], "acceptance")
-        self.assertEqual(accepted["stages"], [
-            {"stage": "request_headers", "result": "continue"},
-            {"stage": "request_body", "result": "continue"}])
-        rejected = MODULE.parse_observation("accepted=false;stages=request_headers=deny(status=403;rule_id=9)")
+        self.assertEqual([entry["stage"] for entry in accepted["stages"]],
+                         ["request_headers", "request_body", "response_headers", "response_body", "logging"])
+        rejected = MODULE.parse_observation("accepted=false;stages=request_headers=deny(status=403;rule_id=9)|" + tail)
         self.assertEqual(rejected["kind"], "rejection")
-        self.assertEqual(rejected["stages"][0]["result"], "deny(status=403;rule_id=9)")
-        self.assertEqual(len(rejected["stages"]), 1)
+        self.assertEqual(rejected["stages"][0],
+                         {"stage": "request_headers", "result": "deny", "status": 403, "rule_id": 9})
+        self.assertEqual(len(rejected["stages"]), 5)
 
     def test_deny_payload_cannot_be_misparsed_as_fake_stages(self):
         result = MODULE.parse_observation(
-            "accepted=false;stages=request_headers=deny(status=403;rule_id=9)|request_body=continue")
+            "accepted=false;stages=request_headers=deny(status=403;rule_id=9)|request_body=continue|"
+            "response_headers=continue|response_body=continue|logging=continue")
         self.assertEqual(result["stages"], [
-            {"stage": "request_headers", "result": "deny(status=403;rule_id=9)"},
-            {"stage": "request_body", "result": "continue"}])
+            {"stage": "request_headers", "result": "deny", "status": 403, "rule_id": 9},
+            {"stage": "request_body", "result": "continue"},
+            {"stage": "response_headers", "result": "continue"},
+            {"stage": "response_body", "result": "continue"},
+            {"stage": "logging", "result": "continue"}])
 
     def test_malformed_observation_is_diagnostic_not_rejection(self):
         result = MODULE.parse_observation("request_headers_error:bad input")
