@@ -1,0 +1,18 @@
+Native v3.0.17 chain-child discriminator
+
+Environment: pkg-config modsecurity 3.0.17; g++ 14.2.0. The probe uses public ModSecurity/RulesSet/Transaction APIs and only synthetic X-Fruit pear/apple values. The direct control is the same positive pear match as the standalone counterexample. The chain starter matches X-Fruit pear and has deny/status:452; its chain child targets MATCHED_VAR @streq pear with no actions. Thus intervention 452 shows the actual positive child match; apple is the negative control.
+
+Command (from repo root):
+g++ -std=c++17 verification/gaps/matched-var-reference/chain-probe.cpp $(pkg-config --cflags --libs modsecurity) -o /tmp/chain && /tmp/chain
+
+Raw output:
+direct load=1 err=
+direct fruit=pear intervene=1 status=451
+direct load=1 err=
+direct fruit=apple intervene=0 status=0
+chain load=1 err=
+chain fruit=pear intervene=1 status=452
+chain load=1 err=
+chain fruit=apple intervene=0 status=0
+
+This discriminates chain-child lifecycle from the previously retained ordinary independent-rule probe, where source pear followed by standalone MATCHED_VAR pear yielded no intervention despite the direct control. Native behavior therefore supports chain-child MATCHED_VAR in this case, but does not establish retention/update/reset behavior for every intervening independent rule or other values/phases/transactions. No general conclusion beyond these cases.
