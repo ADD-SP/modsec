@@ -13,8 +13,7 @@ pub(crate) fn parse<'a>(
     body: &'a [u8],
     content_type: &[u8],
 ) -> Result<Vec<OwnedArgument<'a>>, MultipartError> {
-    let boundary = parameter(content_type, b"boundary")
-        .ok_or(MultipartError::MissingBoundary)?;
+    let boundary = parameter(content_type, b"boundary").ok_or(MultipartError::MissingBoundary)?;
     let boundary = match boundary.strip_prefix(b"\"") {
         Some(quoted) => quoted
             .strip_suffix(b"\"")
@@ -94,11 +93,15 @@ fn parameter<'a>(header: &'a [u8], wanted: &[u8]) -> Option<&'a [u8]> {
     let mut start = 0;
     for end in 0..=header.len() {
         let byte = header.get(end).copied();
-        if byte == Some(b'"') { quoted = !quoted; }
+        if byte == Some(b'"') {
+            quoted = !quoted;
+        }
         if (byte == Some(b';') && !quoted) || byte.is_none() {
             let part = trim(&header[start..end]);
-            if let Some((key, value)) = part.split_once_byte(b'=') {
-                if key.trim_ascii().eq_ignore_ascii_case(wanted) { return Some(trim(value)); }
+            if let Some((key, value)) = part.split_once_byte(b'=')
+                && key.trim_ascii().eq_ignore_ascii_case(wanted)
+            {
+                return Some(trim(value));
             }
             start = end + 1;
         }
@@ -175,7 +178,8 @@ mod tests {
     }
     #[test]
     fn accepts_quoted_boundary_containing_semicolon() {
-        let body = b"--a;b\r\nContent-Disposition: form-data; name=\"color\"\r\n\r\nblue\r\n--a;b--\r\n";
+        let body =
+            b"--a;b\r\nContent-Disposition: form-data; name=\"color\"\r\n\r\nblue\r\n--a;b--\r\n";
         let fields = parse(body, b"multipart/form-data; boundary=\"a;b\"").unwrap();
         assert_eq!(fields[0].value.as_bytes(), b"blue");
     }
