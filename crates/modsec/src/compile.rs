@@ -580,6 +580,7 @@ pub(super) fn compile(
                             operator,
                             MethodOperator::String(StringOperator::Streq)
                                 | MethodOperator::IpMatch(_)
+                                | MethodOperator::Regex { .. }
                                 | MethodOperator::UnconditionalMatch
                                 | MethodOperator::Phrase(_)
                         ) {

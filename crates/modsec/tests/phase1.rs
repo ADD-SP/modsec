@@ -1,6 +1,43 @@
-use modsec::{Engine, Outcome, Request};
+use modsec::{Engine, Header, Outcome, Request};
 
 const RULES: &str = "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq POST\" \"id:1001,phase:1,deny,status:403\"\n";
+
+#[test]
+fn negated_regex_aggregates_repeated_request_header_candidates() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_HEADERS:X-Probe \"!@rx hit\" \"id:8104,phase:1,pass,setvar:TX.expected=1\"\n",
+        ))
+        .unwrap();
+    let headers = [
+        Header {
+            name: b"X-Probe",
+            value: b"hit",
+        },
+        Header {
+            name: b"X-Probe",
+            value: b"miss",
+        },
+    ];
+    let mut tx = rules.transaction(Request::with_uri(b"GET", b"/").with_headers(&headers));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.tx_get("expected").unwrap(), None);
+
+    let no_positive = [
+        Header {
+            name: b"X-Probe",
+            value: b"miss",
+        },
+        Header {
+            name: b"X-Probe",
+            value: b"still-miss",
+        },
+    ];
+    let mut tx = rules.transaction(Request::with_uri(b"GET", b"/").with_headers(&no_positive));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.tx_get("expected").unwrap(), Some(b"1".as_slice()));
+}
 #[test]
 fn three_independent_transactions() {
     let rules = Engine.load(RULES).unwrap();
@@ -20,6 +57,78 @@ fn three_independent_transactions() {
     let get_again = String::from("GET");
     let mut tx = rules.transaction(Request::with_uri(get_again.as_bytes(), b"/example"));
     assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+}
+
+#[test]
+fn matched_method_macros_are_available_to_ordered_setvar_actions_only_on_match() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:7701,phase:1,pass,setvar:TX.method=%{MATCHED_VAR},setvar:TX.name=%{MATCHED_VAR_NAME}\"\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:7702,phase:1,pass,setvar:TX.prior=%{TX.method}\"\n",
+    )).unwrap();
+    let mut post = rules.transaction(Request::new("POST"));
+    assert_eq!(post.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(post.tx_get("method").unwrap(), Some(b"POST".as_slice()));
+    assert_eq!(
+        post.tx_get("name").unwrap(),
+        Some(b"REQUEST_METHOD".as_slice())
+    );
+    assert_eq!(post.tx_get("prior").unwrap(), Some(b"POST".as_slice()));
+
+    let mut get = rules.transaction(Request::new("GET"));
+    assert_eq!(get.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(get.tx_get("method").unwrap(), None);
+    assert_eq!(get.tx_get("name").unwrap(), None);
+    assert_eq!(get.tx_get("prior").unwrap(), None);
+}
+
+#[test]
+fn request_method_macro_expands_in_setvar_and_dynamic_rhs_for_both_transactions() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_METHOD \"@streq PUT\" \"id:56001,phase:1,pass,setvar:TX.probe=%{REQUEST_METHOD}\"\n",
+        "SecRule TX:probe \"@streq %{REQUEST_METHOD}\" \"id:56002,phase:1,deny,status:418,msg:'dynamic RHS matched'\"\n",
+    )).unwrap();
+
+    let mut put = rules.transaction(Request::new("PUT"));
+    assert_eq!(
+        put.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 418,
+            rule_id: 56002
+        }
+    );
+    assert_eq!(put.tx_get("probe").unwrap(), Some(b"PUT".as_slice()));
+
+    let mut get = rules.transaction(Request::new("GET"));
+    assert_eq!(get.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(get.tx_get("probe").unwrap(), None);
+}
+
+#[test]
+fn tx_count_match_macros_bind_count_and_tx_name_for_absent_and_preset_keys() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:7710,phase:1,pass,setvar:TX.probe=1\"\n",
+        "SecRule &TX:probe \"@eq 0\" \"id:7711,phase:1,pass,setvar:TX.absent=%{MATCHED_VAR}|%{MATCHED_VAR_NAME}\"\n",
+        "SecRule &TX:probe \"@eq 1\" \"id:7712,phase:1,pass,setvar:TX.preset=%{MATCHED_VAR}|%{MATCHED_VAR_NAME}\"\n",
+    )).unwrap();
+
+    let mut absent = rules.transaction(Request::new("GET"));
+    assert_eq!(absent.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(
+        absent.tx_get("absent").unwrap(),
+        Some(b"0|TX:probe".as_slice())
+    );
+    assert_eq!(absent.tx_get("preset").unwrap(), None);
+
+    let mut preset = rules.transaction(Request::new("POST"));
+    assert_eq!(preset.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(preset.tx_get("absent").unwrap(), None);
+    assert_eq!(
+        preset.tx_get("preset").unwrap(),
+        Some(b"1|TX:probe".as_slice())
+    );
 }
 
 #[test]
