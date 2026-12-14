@@ -37,6 +37,8 @@ pub enum Transformation {
     HtmlEntityDecode,
     /// Decode JavaScript backslash escapes, preserving malformed sequences.
     JsDecode,
+    /// Decode standard Base64; malformed input is preserved unchanged.
+    Base64Decode,
 }
 
 /// Apply a transformation list to bytes, preserving an input borrow when possible.
@@ -73,9 +75,53 @@ pub fn apply_transformations<'a>(
             Transformation::Sha1 => sha1(value),
             Transformation::HtmlEntityDecode => html_entity_decode(value),
             Transformation::JsDecode => js_decode(value),
+            Transformation::Base64Decode => base64_decode(value),
         };
     }
     value
+}
+
+fn base64_decode(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
+    let input = value.as_ref();
+    if input.is_empty() {
+        return value;
+    }
+    let mut output = Vec::with_capacity(input.len() * 3 / 4);
+    let mut accumulator = 0_u32;
+    let mut bits = 0_u8;
+    for (index, &byte) in input.iter().enumerate() {
+        if byte == b'=' {
+            let remaining = &input[index..];
+            if remaining.len() > 2
+                || remaining.iter().any(|b| *b != b'=')
+                || !matches!(bits, 2 | 4)
+                || (bits == 4 && remaining.len() != 2)
+                || (bits == 2 && remaining.len() != 1)
+            {
+                return value;
+            }
+            break;
+        }
+        let digit = match byte {
+            b'A'..=b'Z' => byte - b'A',
+            b'a'..=b'z' => byte - b'a' + 26,
+            b'0'..=b'9' => byte - b'0' + 52,
+            b'+' => 62,
+            b'/' => 63,
+            _ => return value,
+        };
+        accumulator = (accumulator << 6) | u32::from(digit);
+        bits += 6;
+        if bits >= 8 {
+            bits -= 8;
+            output.push((accumulator >> bits) as u8);
+            accumulator &= (1 << bits) - 1;
+        }
+    }
+    if bits == 6 || accumulator != 0 {
+        return value;
+    }
+    Cow::Owned(output)
 }
 
 fn sha1(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
@@ -547,6 +593,66 @@ mod tests {
             )
             .as_ref(),
             b"&amp;"
+        );
+    }
+
+    #[test]
+    fn base64_decode_handles_bytes_padding_order_and_malformed_input() {
+        assert_eq!(
+            apply_transformations(b"VGVzdENhc2U=", &[Transformation::Base64Decode]).as_ref(),
+            b"TestCase"
+        );
+        assert_eq!(
+            apply_transformations(b"VGVzdENhc2Ux", &[Transformation::Base64Decode]).as_ref(),
+            b"TestCase1"
+        );
+        assert_eq!(
+            apply_transformations(b"", &[Transformation::Base64Decode]),
+            Cow::Borrowed(&b""[..])
+        );
+        assert_eq!(
+            apply_transformations(b"AQD/", &[Transformation::Base64Decode]).as_ref(),
+            &[1, 0, 255]
+        );
+        assert_eq!(
+            apply_transformations(b"not base64", &[Transformation::Base64Decode]).as_ref(),
+            b"not base64"
+        );
+        assert_eq!(
+            apply_transformations(b"ab?", &[Transformation::Base64Decode]).as_ref(),
+            b"ab?"
+        );
+        assert_eq!(
+            apply_transformations(
+                b"SGVsbG8=",
+                &[Transformation::Lowercase, Transformation::Base64Decode]
+            )
+            .as_ref(),
+            &[0xb2, 0x0b, 0xec, 0x6e, 0x0f]
+        );
+        assert_eq!(
+            apply_transformations(
+                b"SGVsbG8=",
+                &[Transformation::Base64Decode, Transformation::Lowercase]
+            )
+            .as_ref(),
+            b"hello"
+        );
+        assert_eq!(
+            apply_transformations(
+                b"SGVsbG8=",
+                &[
+                    Transformation::Base64Decode,
+                    Transformation::None,
+                    Transformation::Lowercase
+                ]
+            )
+            .as_ref(),
+            b"sgvsbg8="
+        );
+        assert_eq!(
+            apply_transformations(b"plain", &[Transformation::Base64Decode]),
+            Cow::Borrowed(&b"plain"[..])
         );
     }
 }
