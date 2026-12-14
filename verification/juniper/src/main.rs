@@ -28,6 +28,8 @@ fn esc(s: &str) -> String {
 fn fixture_phase(variable: &str) -> u8 {
     if variable.starts_with("RESPONSE") || variable == "STATUS" {
         3
+    } else if variable == "REQUEST_BODY" {
+        2
     } else {
         1
     }
@@ -804,7 +806,6 @@ fn case(seed: u64, n: u64, mode: &str) -> String {
         // comparator; do not assert a positive match for that derivation.
         let expected = if mode == "combination"
             && !(var == "REQUEST_METHOD" && tr == "t:lowercase")
-            && var != "REMOTE_ADDR"
         {
             format!(",\"expected_contains_rule_ids\":[{rule_id}]")
         } else {
