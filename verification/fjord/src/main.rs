@@ -306,11 +306,11 @@ fn generation(seed: u64, mode: &str, i: u64) -> (String, String, String) {
             // regardless of whether the changed rule is accepted.
             let mut parent_rng = Rng(seed ^ (i / 12).wrapping_mul(0xd6e8feb86659fd93));
             let parent_index = (i / 12).wrapping_add(parent_rng.next() % 4096);
-            let parent = match (i / 12) % 3 {
-                0 => grammar::derive_rule(parent_index, id),
-                1 => recursive_parent(parent_index, id),
-                _ => grammar::derive(parent_index, id).render(),
-            };
+            // Start from the recursive SecRule tree renderer for every mutation
+            // family. Its depth, chain/sequence shape, and rule operands vary
+            // with the independently seeded parent index; this avoids labeling
+            // arbitrary possibly malformed templates as mutation parents.
+            let parent = recursive_parent(parent_index, id);
             if i.is_multiple_of(16) {
                 parent
             } else {
