@@ -121,13 +121,18 @@ fn response_phase_known_answers_use_status_ordered_headers_and_text_body() {
     let negative = run(&format!(
         "RULES\t{hex}\nSTAGE\tnegative\t474554\t2f\t\nRESPONSE_STATUS\tnegative\t200\nRESPONSE_HEADER\tnegative\t582d5265706c79\t6e6f\nRESPONSE_BODY\tnegative\t6e6f\n"
     ));
+    assert!(
+        negative.status.success(),
+        "{}",
+        String::from_utf8_lossy(&negative.stdout)
+    );
     let stdout = String::from_utf8(negative.stdout).unwrap();
     assert!(
-        stdout.contains("STAGE\tnegative\tRESPONSE_HEADERS\tContinue\t"),
+        stdout.contains("STAGE\tnegative\tRESPONSE_HEADERS\tContinue\t\n"),
         "{stdout}"
     );
     assert!(
-        stdout.contains("STAGE\tnegative\tRESPONSE_BODY\tContinue\t"),
+        stdout.contains("STAGE\tnegative\tRESPONSE_BODY\tContinue\t\n"),
         "{stdout}"
     );
 }
