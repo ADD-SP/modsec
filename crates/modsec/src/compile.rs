@@ -259,6 +259,7 @@ pub(super) fn compile(
                     None
                 };
                 let operator = match name {
+                    "@unconditionalMatch" => MethodOperator::UnconditionalMatch,
                     "@pm" => MethodOperator::Phrase(
                         phrase_matcher
                             .ok_or_else(|| LoadError::new(line, "invalid phrase operand"))?,
@@ -558,6 +559,7 @@ pub(super) fn compile(
                         ) && !matches!(
                             operator,
                             MethodOperator::String(StringOperator::Streq)
+                                | MethodOperator::UnconditionalMatch
                                 | MethodOperator::Phrase(_)
                         ) {
                             return Err(LoadError::new(
