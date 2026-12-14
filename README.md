@@ -32,9 +32,11 @@ borrows request bytes for the transaction lifetime. Calling
 `process_request_headers` evaluates the rules and returns `Result<Outcome, RuntimeError>`; successful outcomes are `Continue` or `Deny { status, rule_id }`. PCRE2 execution errors are propagated. The example exercises
 GET, POST, GET with one compiled ruleset and independent transactions. Phase-one
 rules retain their ordered `tag` metadata. A matching rule can use
-`ctl:ruleRemoveByTag=TAG` to skip later rules with that exact tag in the current
-transaction; it does not mutate the shared ruleset. Other ctl controls are
-rejected explicitly.
+`ctl:ruleRemoveByTag=TAG` to skip later rules with that exact tag, or
+`ctl:ruleRemoveById=ID` to skip later rules by ID. The latter accepts a single ID or an inclusive `START-END` range; whitespace-
+separated IDs are rejected to match v3.0.17 action tokenization. Both are transaction-local, do
+not mutate the shared ruleset, and are runtime controls rather than load-time
+configuration directives. Other ctl controls are rejected explicitly.
 
 ## Bootstrap design and parser-generator evaluation
 
@@ -111,7 +113,9 @@ HTTP 报文、不推断协议或状态码，也不校验状态码或请求头语
 更新配置不在本次范围内。
 
 No chains, transformations, persistence, audit logging, or later phases are implemented.
-Only `ctl:ruleRemoveByTag=TAG` is supported among ctl controls. The
+`ctl:ruleRemoveByTag=TAG` and `ctl:ruleRemoveById=ID` (a single ID or inclusive range; whitespace-separated
+ID lists are rejected to match v3.0.17) are supported among ctl controls. They are
+transaction-local runtime controls, not load-time configuration directives. The
 parser handles this narrow subset and reports unsupported syntax with a line
 number. No ModSecurity compatibility claim beyond the tested subset is made.
 
@@ -125,7 +129,7 @@ number. No ModSecurity compatibility claim beyond the tested subset is made.
 `cargo run -p modsec --example three_transactions`。`Engine::load` 生成不可变、
 可共享的 `RuleSet`。每个 `RuleSet::transaction(Request::with_uri(method.as_bytes(),
 b"/example"))` 在事务生命周期内借用请求字节；`process_request_headers` 返回 `Continue` 或
-`Deny { status, rule_id }`；方法返回 `Result<Outcome, RuntimeError>`，PCRE2 执行错误会向调用方传播。示例使用同一规则集依次处理 GET、POST、GET，验证事务相互独立。第一阶段规则保留其有序 `tag` 元数据；匹配规则可通过 `ctl:ruleRemoveByTag=TAG` 在当前事务中跳过之后带有完全相同标签的规则，不会修改共享规则集。其他 ctl 控制会明确报错。
+`Deny { status, rule_id }`；方法返回 `Result<Outcome, RuntimeError>`，PCRE2 执行错误会向调用方传播。示例使用同一规则集依次处理 GET、POST、GET，验证事务相互独立。第一阶段规则保留其有序 `tag` 元数据；匹配规则可通过 `ctl:ruleRemoveByTag=TAG` 在当前事务中跳过之后带有完全相同标签的规则，也可通过 `ctl:ruleRemoveById=ID` 跳过之后的指定 ID。ID 支持单个 ID 或含端点的 `START-END` 范围；为兼容 v3.0.17 动作词法，拒绝空白分隔列表。控制仅作用于当前事务，不会修改共享规则集，也不是加载期配置指令。其他 ctl 控制会明确报错。
 
 ### 引导版本设计与生成器评估
 
@@ -156,7 +160,7 @@ Apache-2.0、MIT、Unicode-3.0，拒绝重复版本及通配符依赖，并仅�
 
 ### 当前限制
 
-尚未实现规则链、转换、持久化、审计日志或后续阶段。ctl 控制目前仅支持 `ctl:ruleRemoveByTag=TAG`。解析器仅覆盖上述子集，遇到不支持语法会报告行号。除已测试
+尚未实现规则链、转换、持久化、审计日志或后续阶段。ctl 控制支持 `ctl:ruleRemoveByTag=TAG` 和 `ctl:ruleRemoveById=ID`（单个 ID 或闭区间；拒绝空白分隔的 ID 列表）。解析器仅覆盖上述子集，遇到不支持语法会报告行号。除已测试
 子集外，不声称兼容 ModSecurity。
 
 `Engine::load_file` 会在原位置展开本地 `Include`，路径相对于包含指令的文件。
