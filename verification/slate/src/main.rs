@@ -1138,18 +1138,18 @@ mod tests {
 
     #[test]
     fn audit_schema_projection_and_host_interventions_compare_semantics() {
-        let reference = json!({"load":"accept","reason":"","transactions":[{
+        let reference = json!({"load":"accept","reason":"","audit_enabled":true,"transactions":[{
             "returns":[1],"logs":[],
             "audit":"{\"transaction\":{\"client_ip\":\"192.0.2.1\",\"client_port\":42,\"host_ip\":\"198.51.100.2\",\"host_port\":8080,\"is_interrupted\":true,\"request\":{\"method\":\"GET\",\"http_version\":\"1.1\",\"uri\":\"/blocked\"},\"response\":{\"http_code\":403},\"unique_id\":\"nondeterministic\"}}",
             "intervention":{"status":403,"disruptive":true}
         }]});
-        let candidate = json!({"load":"accept","reason":"","transactions":[{
+        let candidate = json!({"load":"accept","reason":"","audit_enabled":true,"transactions":[{
             "phases":[{"result":"ok"}],"logs":[],
             "audit":"{\"transaction\":{\"client_ip\":\"192.0.2.1\",\"client_port\":42,\"host_ip\":\"198.51.100.2\",\"host_port\":8080,\"is_interrupted\":true,\"request\":{\"method\":\"GET\",\"http_version\":\"1.1\",\"uri\":\"/blocked\"},\"response\":{\"http_code\":403},\"unique_id\":\"slate-tx\"}}",
             "intervention":{"type":"deny","status":403}
         }]});
         assert!(!differs(&candidate, &reference));
-        let mismatch = json!({"load":"accept","reason":"","transactions":[{
+        let mismatch = json!({"load":"accept","reason":"","audit_enabled":true,"transactions":[{
             "phases":[{"result":"ok"}],"logs":[],
             "audit":"{\"transaction\":{\"client_ip\":\"192.0.2.1\",\"client_port\":42,\"host_ip\":\"198.51.100.2\",\"host_port\":8080,\"is_interrupted\":true,\"request\":{\"method\":\"GET\",\"http_version\":\"1.1\",\"uri\":\"/other\"},\"response\":{\"http_code\":403}}}",
             "intervention":{"type":"deny","status":403}
@@ -1445,16 +1445,16 @@ mod tests {
 
     #[test]
     fn unavailable_audit_is_incomplete_not_a_false_difference() {
-        let candidate = json!({"load":"accept","reason":"","transactions":[{
+        let candidate = json!({"load":"accept","reason":"","audit_enabled":true,"transactions":[{
             "phases":[{"result":"ok"}],"logs":[],"audit":null,"intervention":null
         }]});
-        let reference = json!({"load":"accept","reason":"","transactions":[{
+        let reference = json!({"load":"accept","reason":"","audit_enabled":true,"transactions":[{
             "returns":[1],"logs":[],
             "audit":"{\"transaction\":{\"client_ip\":\"127.0.0.1\"}}"
         }]});
         assert!(!differs(&candidate, &reference));
         assert_eq!(discrepancy_signature(&candidate, &reference), None);
-        let changed = json!({"load":"accept","reason":"","transactions":[{
+        let changed = json!({"load":"accept","reason":"","audit_enabled":true,"transactions":[{
             "returns":[1],"logs":[],
             "audit":"{\"transaction\":{\"client_ip\":\"192.0.2.1\"}}"
         }]});
@@ -1474,7 +1474,7 @@ mod tests {
             "transactions":[{"status":403,"intervention":{"type":"deny","status":403},
                 "phases":[{"result":"ok"}],"logs":[],"audit":null}]});
         assert!(differs(&enabled, &disabled));
-        assert_eq!(discrepancy_signature(&enabled, &disabled).as_deref(), Some("/audit_enabled"));
+        assert_eq!(discrepancy_signature(&enabled, &disabled).as_deref(), Some("class=/audit_enabled\u{1f}true\u{1f}false"));
         // When auditing is disabled on both sides, unsolicited audit payloads
         // are not treated as audit observations.
         let mut disabled_with_payload = disabled.clone();
