@@ -86,7 +86,11 @@ def parse_fixture(raw: bytes, source: str = "<bytes>") -> tuple[Case, ...]:
             stage = _mapping(raw_stage, stage_where)
             input_record = _mapping(stage.get("input", {}), stage_where + ".input")
             request = _bytes_fields(input_record, ("method", "uri", "version", "data", "body"), stage_where + ".input")
-            response = _bytes_fields(input_record, ("response_status", "response_body", "response_data"), stage_where + ".input")
+            # FTW response_status is commonly numeric; retain its exact parsed
+            # YAML value in input rather than coercing it to a byte string.
+            response = _bytes_fields(input_record, ("response_body", "response_data"), stage_where + ".input")
+            if isinstance(input_record.get("response_status"), str):
+                response["response_status"] = input_record["response_status"].encode("utf-8")
             stages.append(Stage(source, root.get("rule_id"), test.get("test_id"), index,
                                 dict(input_record), request, response, stage.get("output")))
         cases.append(Case(source, root.get("rule_id"), test.get("test_id"), tuple(stages)))

@@ -71,7 +71,9 @@ def encode(rules: bytes, fixture: Path, test_id: str) -> tuple[bytes, list[str]]
                 raise ValueError(f"stage {index}: response_status must be an integer from 100 to 599")
             lines.append(f"RESPONSE_STATUS\t{index}\t{response_status}")
         if response_body is not None and response_status is None:
-            raise ValueError(f"stage {index}: response_body requires response_status")
+            # Keep the input represented in the adapter, but this bridge cannot
+            # invoke response processing without a host status.
+            unsupported.append(f"stage_{index}:response_body")
         if isinstance(response_headers, dict):
             response_headers = list(response_headers.items())
         if not isinstance(response_headers, list):
@@ -85,8 +87,11 @@ def encode(rules: bytes, fixture: Path, test_id: str) -> tuple[bytes, list[str]]
                 raise ValueError(f"stage {index}: malformed response header pair")
             if not isinstance(name, str) or not isinstance(value, str):
                 raise ValueError(f"stage {index}: response header names and values must be text")
-            lines.append(f"RESPONSE_HEADER\t{index}\t{name.encode().hex()}\t{value.encode().hex()}")
-        if response_body is not None:
+            if response_status is None:
+                unsupported.append(f"stage_{index}:response_headers")
+            else:
+                lines.append(f"RESPONSE_HEADER\t{index}\t{name.encode().hex()}\t{value.encode().hex()}")
+        if response_body is not None and response_status is not None:
             if not isinstance(response_body, str):
                 raise ValueError(f"stage {index}: response_body must be text")
             lines.append(f"RESPONSE_BODY\t{index}\t{response_body.encode().hex()}")
