@@ -28,6 +28,10 @@ pub enum Transformation {
     UrlDecodeUni,
     /// Encode each byte as two lowercase hexadecimal ASCII digits.
     HexEncode,
+    /// Decode a selected set of common HTML named and numeric character references.
+    HtmlEntityDecode,
+    /// Decode JavaScript backslash escapes, preserving malformed sequences.
+    JsDecode,
 }
 
 /// Apply a transformation list to bytes, preserving an input borrow when possible.
@@ -61,9 +65,110 @@ pub fn apply_transformations<'a>(
             Transformation::UrlDecode => url_decode(value),
             Transformation::UrlDecodeUni => url_decode_uni(value),
             Transformation::HexEncode => hex_encode(value),
+            Transformation::HtmlEntityDecode => html_entity_decode(value),
+            Transformation::JsDecode => js_decode(value),
         };
     }
     value
+}
+
+fn html_entity_decode(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
+    // Support the HTML entities commonly present in CRS normalization vectors.
+    // Unknown or malformed references remain byte-for-byte unchanged.
+    let bytes = value.as_ref();
+    let mut out = Vec::with_capacity(bytes.len());
+    let mut i = 0;
+    while i < bytes.len() {
+        if bytes[i] == b'&' {
+            let rest = &bytes[i..];
+            let named: &[(&[u8], u8)] = &[
+                (b"&quot;", b'"'),
+                (b"&apos;", b'\''),
+                (b"&lt;", b'<'),
+                (b"&gt;", b'>'),
+                (b"&amp;", b'&'),
+            ];
+            if let Some((entity, decoded)) =
+                named.iter().find(|(entity, _)| rest.starts_with(entity))
+            {
+                out.push(*decoded);
+                i += entity.len();
+                continue;
+            }
+            if rest.starts_with(b"&#") {
+                let hex_mode = rest.get(2).is_some_and(|b| matches!(b, b'x' | b'X'));
+                let start = if hex_mode { 3 } else { 2 };
+                let mut end = start;
+                while let Some(byte) = rest.get(end) {
+                    let valid = if hex_mode {
+                        hex(*byte).is_some()
+                    } else {
+                        byte.is_ascii_digit()
+                    };
+                    if !valid {
+                        break;
+                    }
+                    end += 1;
+                }
+                if end > start && rest.get(end) == Some(&b';') {
+                    let digits = &rest[start..end];
+                    let parsed = if hex_mode {
+                        u32::from_str_radix(std::str::from_utf8(digits).unwrap_or(""), 16).ok()
+                    } else {
+                        std::str::from_utf8(digits)
+                            .ok()
+                            .and_then(|s| s.parse().ok())
+                    };
+                    if let Some(cp) = parsed.filter(|cp| *cp <= 0xff) {
+                        out.push(cp as u8);
+                        i += end + 1;
+                        continue;
+                    }
+                }
+            }
+        }
+        out.push(bytes[i]);
+        i += 1;
+    }
+    if out == bytes { value } else { Cow::Owned(out) }
+}
+
+fn js_decode(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
+    let bytes = value.as_ref();
+    let mut out = Vec::with_capacity(bytes.len());
+    let mut i = 0;
+    while i < bytes.len() {
+        if bytes[i] == b'\\' && i + 1 < bytes.len() {
+            let decoded = match bytes[i + 1] {
+                b'\\' => Some(b'\\'),
+                b'\'' => Some(b'\''),
+                b'"' => Some(b'"'),
+                b'/' => Some(b'/'),
+                b'n' => Some(b'\n'),
+                b'r' => Some(b'\r'),
+                b't' => Some(b'\t'),
+                b'b' => Some(8),
+                b'f' => Some(12),
+                _ => None,
+            };
+            if let Some(byte) = decoded {
+                out.push(byte);
+                i += 2;
+                continue;
+            }
+            if bytes[i + 1] == b'x'
+                && i + 3 < bytes.len()
+                && let (Some(a), Some(b)) = (hex(bytes[i + 2]), hex(bytes[i + 3]))
+            {
+                out.push((a << 4) | b);
+                i += 4;
+                continue;
+            }
+        }
+        out.push(bytes[i]);
+        i += 1;
+    }
+    if out == bytes { value } else { Cow::Owned(out) }
 }
 
 fn map_if_changed<'a>(value: Cow<'a, [u8]>, map: impl Fn(u8) -> u8) -> Cow<'a, [u8]> {
@@ -359,6 +464,46 @@ mod tests {
         assert_eq!(
             apply_transformations(b"%2521", &[Transformation::UrlDecodeUni]).as_ref(),
             b"%21"
+        );
+    }
+
+    #[test]
+    fn html_entity_and_js_decode_support_common_vectors_and_preserve_invalid_input() {
+        assert_eq!(
+            apply_transformations(
+                b"&amp;&#65;&#x42;&lt;&quot;",
+                &[Transformation::HtmlEntityDecode]
+            )
+            .as_ref(),
+            b"&AB<\""
+        );
+        assert_eq!(
+            apply_transformations(b"&unknown;&#xZZ;", &[Transformation::HtmlEntityDecode]).as_ref(),
+            b"&unknown;&#xZZ;"
+        );
+        assert_eq!(
+            apply_transformations(br"a\\n\x41\q", &[Transformation::JsDecode]).as_ref(),
+            b"a\\nA\\q"
+        );
+        assert_eq!(
+            apply_transformations(b"plain", &[Transformation::JsDecode]),
+            Cow::Borrowed(&b"plain"[..])
+        );
+        assert_eq!(
+            apply_transformations(
+                br"\x26amp;",
+                &[Transformation::JsDecode, Transformation::HtmlEntityDecode]
+            )
+            .as_ref(),
+            b"&"
+        );
+        assert_eq!(
+            apply_transformations(
+                br"\x26amp;",
+                &[Transformation::HtmlEntityDecode, Transformation::JsDecode]
+            )
+            .as_ref(),
+            b"&amp;"
         );
     }
 }
