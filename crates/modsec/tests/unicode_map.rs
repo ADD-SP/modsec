@@ -54,3 +54,34 @@ fn invalid_and_missing_configured_maps_fail_loading() {
     }
     std::fs::remove_dir_all(root).unwrap();
 }
+
+#[test]
+fn included_configuration_resolves_its_own_mapping_path() {
+    let root = std::env::temp_dir().join(format!("modsec-map-include-{}", std::process::id()));
+    let sub = root.join("conf");
+    std::fs::create_dir_all(&sub).unwrap();
+    std::fs::write(sub.join("map.txt"), "1252\n00e9:65\n").unwrap();
+    std::fs::write(
+        sub.join("rules.conf"),
+        concat!(
+            "SecUnicodeMapFile map.txt 1252\n",
+            "SecRule REQUEST_URI \"@streq /efruit\" \"id:3,phase:1,deny,t:urlDecodeUni\"\n",
+        ),
+    )
+    .unwrap();
+    std::fs::write(
+        root.join("main.conf"),
+        "SecRuleEngine On\nInclude conf/rules.conf\n",
+    )
+    .unwrap();
+    let rules = Engine.load_file(root.join("main.conf")).unwrap();
+    let mut tx = rules.transaction(Request::with_uri(b"GET", b"/%u00e9fruit"));
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 3
+        }
+    );
+    std::fs::remove_dir_all(root).unwrap();
+}
