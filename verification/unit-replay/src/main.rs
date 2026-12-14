@@ -1,4 +1,5 @@
 use modsec::operators::{IpMatch, NumericOperator, StringOperator};
+use modsec::{Transformation, apply_transformations};
 use modsec::validation::{ByteRange, invalid_url_encoding, invalid_utf8_encoding};
 use std::io::{self, BufRead};
 
@@ -21,6 +22,15 @@ fn decode(hex: &str) -> Result<Vec<u8>, &'static str> {
 
 fn process_line(line: &str) -> String {
     let fields: Vec<_> = line.split('\t').collect();
+    if fields.len() == 2 && fields[0] == "transform-lowercase" {
+        return match decode(fields[1]) {
+            Ok(input) => apply_transformations(&input, &[Transformation::Lowercase])
+                .iter()
+                .map(|b| format!("{b:02x}"))
+                .collect(),
+            Err(error) => error.to_owned(),
+        };
+    }
     let result = (|| -> Result<bool, &'static str> {
         if fields.len() != 3 {
             return Err("adapter_field_count");
@@ -86,6 +96,11 @@ mod tests {
             process_line("ipMatch\t31302e302e302e31\t6e6f74"),
             "invalid_ipmatch_parameter"
         );
+    }
+    #[test]
+    fn lowercase_returns_exact_output_bytes() {
+        assert_eq!(process_line("transform-lowercase\t4142c3"), "6162c3");
+        assert_eq!(process_line("transform-lowercase\t"), "");
     }
     #[test]
     fn mismatch_is_an_observation() {
