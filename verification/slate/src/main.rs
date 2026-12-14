@@ -108,6 +108,31 @@ fn differs(actual: &Value, reference: &Value) -> bool {
                 if let Some(map) = r.as_object_mut() {
                     map.remove("audit");
                 }
+            } else if let (Some(aa), Some(rr)) = (
+                a.get_mut("audit").and_then(Value::as_object_mut),
+                r.get_mut("audit").and_then(Value::as_object_mut),
+            ) {
+                let shared: std::collections::BTreeSet<_> = aa
+                    .keys()
+                    .filter(|key| rr.contains_key(*key))
+                    .cloned()
+                    .collect();
+                let actual_only: Vec<_> = aa
+                    .keys()
+                    .filter(|key| !shared.contains(*key))
+                    .cloned()
+                    .collect();
+                let reference_only: Vec<_> = rr
+                    .keys()
+                    .filter(|key| !shared.contains(*key))
+                    .cloned()
+                    .collect();
+                for key in actual_only {
+                    aa.remove(&key);
+                }
+                for key in reference_only {
+                    rr.remove(&key);
+                }
             }
         }
     }
@@ -120,7 +145,7 @@ fn differs(actual: &Value, reference: &Value) -> bool {
 // full behavioral agreement.
 const OBSERVATION_GAPS: &[&str] = &[
     "candidate bridge has no direct persistent-store snapshot; cross-transaction rule effects are observable only through subsequent transaction behavior",
-    "candidate bridge does not expose all host-visible effects or complete audit data",
+    "only common audit transaction metadata is projected; full headers, bodies, and all host-visible effects remain incomplete",
     "candidate bridge cannot faithfully report every rule-loading rejection detail",
     "candidate bridge has no mapping for the reference response protocol input",
 ];
@@ -163,30 +188,109 @@ fn semantic_audit(tx: &Value) -> Value {
     let Some(raw) = tx.get("audit") else {
         return Value::Null;
     };
-    let parsed;
-    let value = if let Some(text) = raw.as_str() {
+    let value = if let Some(bytes) = raw.get("raw_bytes").and_then(Value::as_array) {
+        // The candidate API currently renders the native multipart audit
+        // format as bytes, while ModSecurity's public adapter returns JSON.
+        // Parse only unambiguous common fields; all original bytes remain in
+        // the raw observation for later, richer projections.
+        let bytes = bytes
+            .iter()
+            .map(|value| value.as_u64().and_then(|b| u8::try_from(b).ok()))
+            .collect::<Option<Vec<_>>>();
+        let Some(bytes) = bytes else {
+            return Value::Null;
+        };
+        let Ok(text) = String::from_utf8(bytes) else {
+            return Value::Null;
+        };
+        let sections = native_audit_sections(&text);
+        let mut transaction = serde_json::Map::new();
+        if let Some(metadata) = sections.get(&'A')
+            && let Some((_, fields)) = metadata.split_once("] ")
+        {
+            let fields: Vec<_> = fields.split_whitespace().collect();
+            if fields.len() >= 5 {
+                transaction.insert("client_ip".into(), json!(fields[1]));
+                transaction.insert("client_port".into(), json!(fields[2].parse::<u64>().ok()));
+                transaction.insert("host_ip".into(), json!(fields[3]));
+                transaction.insert("host_port".into(), json!(fields[4].parse::<u64>().ok()));
+            }
+        }
+        if let Some(request) = sections.get(&'B').and_then(|s| s.lines().next()) {
+            let fields: Vec<_> = request.split_whitespace().collect();
+            if fields.len() >= 3 {
+                transaction.insert("request".into(), json!({
+                    "method":fields[0], "uri":fields[1], "http_version":fields[2].strip_prefix("HTTP/").unwrap_or(fields[2])
+                }));
+            }
+        }
+        if let Some(response) = sections.get(&'F').and_then(|s| s.lines().next()) {
+            let fields: Vec<_> = response.split_whitespace().collect();
+            if fields.len() >= 2 {
+                transaction.insert(
+                    "response".into(),
+                    json!({"http_code":fields[1].parse::<u64>().ok()}),
+                );
+            }
+        }
+        Value::Object(serde_json::Map::from_iter([(
+            "transaction".into(),
+            Value::Object(transaction),
+        )]))
+    } else if let Some(text) = raw.as_str() {
         let Ok(v) = serde_json::from_str::<Value>(text) else {
             return Value::Null;
         };
-        parsed = v;
-        &parsed
+        v
     } else {
-        raw
+        raw.clone()
     };
     let Some(transaction) = value.get("transaction") else {
         return Value::Null;
     };
     let request = transaction.get("request").unwrap_or(&Value::Null);
     let response = transaction.get("response").unwrap_or(&Value::Null);
-    json!({
-        "client_ip": transaction.get("client_ip"),
-        "client_port": transaction.get("client_port"),
-        "server_ip": transaction.get("host_ip"),
-        "server_port": transaction.get("host_port"),
-        "interrupted": transaction.get("is_interrupted"),
-        "method": request.get("method"), "version": request.get("http_version"),
-        "uri": request.get("uri"), "status": response.get("http_code")
-    })
+    let mut fields = serde_json::Map::new();
+    for (name, value) in [
+        ("client_ip", transaction.get("client_ip")),
+        ("client_port", transaction.get("client_port")),
+        ("server_ip", transaction.get("host_ip")),
+        ("server_port", transaction.get("host_port")),
+        ("interrupted", transaction.get("is_interrupted")),
+        ("method", request.get("method")),
+        ("version", request.get("http_version")),
+        ("uri", request.get("uri")),
+        ("status", response.get("http_code")),
+    ] {
+        if let Some(value) = value {
+            fields.insert(name.to_owned(), value.clone());
+        }
+    }
+    Value::Object(fields)
+}
+
+fn native_audit_sections(text: &str) -> std::collections::BTreeMap<char, String> {
+    let mut sections = std::collections::BTreeMap::new();
+    let mut active = None;
+    for line in text.lines() {
+        if line.starts_with("-----") {
+            let marker = line.as_bytes().get(5).copied().map(char::from);
+            active = marker.filter(|_| line.as_bytes().get(6) == Some(&b'-'));
+            if let Some(section) = active {
+                sections.entry(section).or_insert_with(String::new);
+            }
+        } else if let Some(section) = active {
+            sections
+                .entry(section)
+                .or_insert_with(String::new)
+                .push_str(line);
+            sections
+                .entry(section)
+                .or_insert_with(String::new)
+                .push('\n');
+        }
+    }
+    sections
 }
 
 /// Project the two adapter wire schemas onto their currently shared semantic
@@ -688,13 +792,13 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             let value = json!({"protocol":1,"case":case,"actual_raw":a,"reference_raw":r,
                 "actual_normalized":normalize(&a),"reference_normalized":normalize(&r),
                 "verdict":"incomplete","incomplete_reasons":OBSERVATION_GAPS,
-                "compared":["load","reason","per-phase outcomes","TX probes","rule/message logs","intervention"]});
+                "compared":["load","reason","per-phase outcomes","TX probes","rule/message logs","intervention","common audit metadata"]});
             std::fs::write(&path, serde_json::to_vec_pretty(&value)?)?;
             println!(
                 "{}",
                 json!({"v":1,"id":case.id,"status":"equal","verdict":"incomplete","evidence":path,
                     "incomplete_reasons":OBSERVATION_GAPS,
-                    "compared":["load","reason","per-phase outcomes","TX probes","rule/message logs","intervention"]})
+                    "compared":["load","reason","per-phase outcomes","TX probes","rule/message logs","intervention","common audit metadata"]})
             );
         }
     }
@@ -1020,6 +1124,16 @@ mod tests {
         let reference = json!({"audit":"{\"transaction\":{\"client_ip\":\"127.0.0.1\",\"client_port\":12345,\"host_ip\":\"127.0.0.1\",\"host_port\":80,\"is_interrupted\":false,\"request\":{\"method\":\"GET\",\"http_version\":\"1.1\",\"uri\":\"/\"},\"response\":{\"http_code\":200}}}"});
         assert_eq!(semantic_audit(&candidate), semantic_audit(&reference));
         let changed = json!({"audit":{"transaction":{"client_ip":"192.0.2.1"}}});
+        assert_ne!(semantic_audit(&candidate), semantic_audit(&changed));
+    }
+
+    #[test]
+    fn native_candidate_audit_projects_shared_http_metadata() {
+        let native = "-----A--\n[01/Jan/2000:00:00:00 +0000] slate-tx 192.0.2.1 42 198.51.100.2 8080\n-----B--\nGET /blocked HTTP/1.1\n\n-----F--\nHTTP/1.1 403\n-----Z--\n";
+        let candidate = json!({"audit":{"raw_bytes":native.bytes().collect::<Vec<_>>()}});
+        let reference = json!({"audit":"{\"transaction\":{\"client_ip\":\"192.0.2.1\",\"client_port\":42,\"host_ip\":\"198.51.100.2\",\"host_port\":8080,\"request\":{\"method\":\"GET\",\"uri\":\"/blocked\",\"http_version\":\"1.1\"},\"response\":{\"http_code\":403}}}"});
+        assert_eq!(semantic_audit(&candidate), semantic_audit(&reference));
+        let changed = json!({"audit":"{\"transaction\":{\"client_ip\":\"192.0.2.1\",\"client_port\":42,\"host_ip\":\"198.51.100.2\",\"host_port\":8080,\"request\":{\"method\":\"GET\",\"uri\":\"/other\",\"http_version\":\"1.1\"},\"response\":{\"http_code\":403}}}"});
         assert_ne!(semantic_audit(&candidate), semantic_audit(&changed));
     }
 
