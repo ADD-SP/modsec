@@ -74,10 +74,23 @@ peg::parser! {
         pub rule sec_action() -> (usize, usize) =
             ws0() "SecAction" ws() a0:position!() quoted() a1:position!() ws0() ![_]
             { (a0, a1) }
+        rule recommended_directive() =
+            "SecArgumentSeparator" / "SecArgumentsLimit" / "SecAuditEngine" /
+            "SecAuditLog" / "SecAuditLogParts" / "SecAuditLogRelevantStatus" /
+            "SecAuditLogType" / "SecCookieFormat" / "SecDataDir" /
+            "SecPcreMatchLimitRecursion" / "SecPcreMatchLimit" /
+            "SecRequestBodyAccess" / "SecRequestBodyJsonDepthLimit" /
+            "SecRequestBodyLimitAction" / "SecRequestBodyLimit" /
+            "SecRequestBodyNoFilesLimit" / "SecResponseBodyAccess" /
+            "SecResponseBodyLimit" / "SecResponseBodyLimitAction" /
+            "SecResponseBodyMimeType" / "SecRuleEngine" / "SecStatusEngine" /
+            "SecTmpDir" / "SecUnicodeMapFile" / "SecComponentSignature" /
+            "SecDefaultAction" / "SecMarker" / "SecRule"
         pub rule declaration() -> (usize, usize, usize) =
-            s:position!() ws0() name:$(['A'..='Z' | 'a'..='z']+)
-            ws() body_start:position!() [_]* e:position!()
-            { (s, body_start, e) }
+            s:position!() ws0() name:$recommended_directive()
+            !(['A'..='Z' | 'a'..='z' | '0'..='9' | '_'])
+            ws() body_start:position!() body:$((!['\n'] [_])+) e:position!() ws0() ![_]
+            { let _ = body; (s, body_start, e) }
         rule ws0() = [' ' | '\t' | '\r' | '\n']*
     }
 }
@@ -228,6 +241,14 @@ mod tests {
         }
         assert!(parse_directive("SecMarker").is_err());
         assert!(parse_directive("# comment").is_err());
+    }
+
+    #[test]
+    fn declaration_grammar_rejects_unknown_or_missing_parameters() {
+        for input in ["SecUnknown x", "SecMarker", "SecRuleEngine", "SecAuditLog"] {
+            assert!(parse_directive(input).is_err(), "accepted {input:?}");
+        }
+        assert_eq!(parse_directive("SecRuleEngine On").unwrap().name, "SecRuleEngine");
     }
 
     #[test]
