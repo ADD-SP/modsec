@@ -2,10 +2,12 @@
 // big-endian length-prefixed UTF-8 strings: SecLang, method, URI.
 #include <cstdint>
 #include <cstdlib>
+#include <fcntl.h>
 #include <iostream>
 #include <memory>
 #include <string>
 #include <vector>
+#include <unistd.h>
 #include "modsecurity/modsecurity.h"
 #include "modsecurity/rules_set.h"
 #include "modsecurity/rule_message.h"
@@ -26,6 +28,18 @@ static bool field(std::string &s) {
     return true;
 }
 int main() {
+    // Keep protocol frames on the original stdout descriptor. ModSecurity's
+    // raw diagnostics (including writes bypassing the callback) go elsewhere.
+    const int protocol_fd = dup(STDOUT_FILENO);
+    if (protocol_fd < 0) return 2;
+    const char *diagnostics = std::getenv("FJORD_REFERENCE_DIAGNOSTICS");
+    if (diagnostics != nullptr) {
+        const int log_fd = open(diagnostics, O_WRONLY | O_CREAT | O_APPEND, 0600);
+        if (log_fd < 0 || dup2(log_fd, STDOUT_FILENO) < 0 || dup2(log_fd, STDERR_FILENO) < 0) return 2;
+        close(log_fd);
+    } else if (dup2(STDERR_FILENO, STDOUT_FILENO) < 0) {
+        return 2;
+    }
     modsecurity::ModSecurity engine;
     engine.setServerLogCb(server_log, modsecurity::RuleMessageLogProperty);
     for (;;) {
@@ -47,8 +61,14 @@ int main() {
             if(i.log) free(i.log);
             tx->processLogging();
         }
-        std::cout << (errors>=0?"ACCEPT":"REJECT") << '\t';
-        for(std::size_t i=0;i<logged.size();++i) std::cout<<(i?",":"")<<logged[i];
-        std::cout << '\t' << (intervention?status:0) << '\n';
+        std::string frame = errors >= 0 ? "ACCEPT\t" : "REJECT\t";
+        for (std::size_t i = 0; i < logged.size(); ++i) {
+            if (i) frame += ',';
+            frame += logged[i];
+        }
+        frame += '\t';
+        frame += std::to_string(intervention ? status : 0);
+        frame += '\n';
+        if (write(protocol_fd, frame.data(), frame.size()) != static_cast<ssize_t>(frame.size())) return 2;
     }
 }
