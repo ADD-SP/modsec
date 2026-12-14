@@ -36,7 +36,7 @@ mod fields;
 pub use cookies::{Cookie, CookieHeaders, CookieIter};
 pub use fields::{
     Argument, ArgumentBytes, ArgumentView, FormError, FormLimits, Header, OwnedArgument, Request,
-    parse_form, parse_query,
+    parse_form, parse_query, parse_query_with_separator,
 };
 pub mod action_list;
 pub mod collections;
@@ -336,6 +336,7 @@ pub struct RuleSet {
     request_body_json_depth_limit: usize,
     response_body_mime_types_cleared: bool,
     arguments_limit: usize,
+    argument_separator: u8,
 }
 impl RuleSet {
     /// Return effective `SecComponentSignature` values in source order.
@@ -348,6 +349,10 @@ impl RuleSet {
     /// Effective maximum number of arguments parsed from a URI query.
     pub fn arguments_limit(&self) -> usize {
         self.arguments_limit
+    }
+    /// Effective byte used to separate automatically parsed URI query arguments.
+    pub fn argument_separator(&self) -> u8 {
+        self.argument_separator
     }
     /// Create an independent transaction borrowing the request.
     ///
@@ -469,6 +474,7 @@ impl Engine {
         let mut request_body_action = request_body::BodyLimitAction::Reject;
         let mut request_body_json_depth_limit = 512usize;
         let mut arguments_limit = 1000usize;
+        let mut argument_separator = b'&';
         let mut response_body_mime_types_cleared = false;
         let mut audit_engine = AuditEngineMode::Off;
         for logical in source_map.logical_lines() {
@@ -503,6 +509,14 @@ impl Engine {
             }
             if let Ok(directive) = statement::parse_directive(text) {
                 match directive.name {
+                    "SecArgumentSeparator" => {
+                        let bytes = directive.body.trim().as_bytes();
+                        if bytes.len() != 1 || !bytes[0].is_ascii() {
+                            return Err(LoadError::new(line, "invalid SecArgumentSeparator value"));
+                        }
+                        argument_separator = bytes[0];
+                        continue;
+                    }
                     "SecArgumentsLimit" => {
                         arguments_limit =
                             directive.body.trim().parse().map_err(|_| {
@@ -727,6 +741,7 @@ impl Engine {
             request_body_json_depth_limit,
             response_body_mime_types_cleared,
             arguments_limit,
+            argument_separator,
         })
     }
 
@@ -952,14 +967,22 @@ impl<'s, 'r> Transaction<'s, 'r> {
             && !self.request.has_legacy_arguments()
             && self.query_arguments.is_none()
         {
-            self.query_arguments = parse_query(
+            self.query_arguments = match parse_query_with_separator(
                 self.request.uri(),
                 FormLimits {
                     max_bytes: 1_048_576,
                     max_fields: self.ruleset.arguments_limit,
                 },
-            )
-            .map_err(|_| TransactionError::State(state::StateError::PreviousExecutionFailed))?;
+                self.ruleset.argument_separator,
+            ) {
+                Ok(arguments) => arguments,
+                Err(_) => {
+                    self.processing_failed = true;
+                    return Err(TransactionError::State(
+                        state::StateError::PreviousExecutionFailed,
+                    ));
+                }
+            };
         }
         let query_arguments: Vec<Argument<'_>> = self
             .query_arguments

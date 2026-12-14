@@ -667,6 +667,34 @@ fn sec_arguments_limit_caps_uri_parsing_and_rejects_bad_configuration() {
     assert_eq!(rules.arguments_limit(), 1);
     let mut tx = rules.transaction(Request::with_uri(b"GET", b"/?fruit=pear&color=red"));
     assert!(tx.process_request_headers().is_err());
+    assert!(tx.process_request_headers().is_err());
+    let mut independent = rules.transaction(Request::with_uri(b"GET", b"/?fruit=pear"));
+    assert!(independent.process_request_headers().is_ok());
     assert!(Engine.load("SecArgumentsLimit nope\n").is_err());
     assert!(Engine.load("SecArgumentsLimit 0\n").is_ok());
+}
+
+#[test]
+fn sec_argument_separator_changes_query_splitting_only() {
+    use modsec::{Engine, Request};
+    let rules = Engine
+        .load("SecRuleEngine On\nSecArgumentSeparator :\n")
+        .unwrap();
+    assert_eq!(rules.argument_separator(), b':');
+    let mut tx = rules.transaction(Request::with_uri(b"GET", b"/?fruit=pear:color=red"));
+    assert!(tx.process_request_headers().is_ok());
+    let args = modsec::parse_query_with_separator(
+        b"/?fruit=pear:color=red",
+        modsec::FormLimits {
+            max_bytes: 100,
+            max_fields: 2,
+        },
+        b':',
+    )
+    .unwrap()
+    .unwrap();
+    assert_eq!(args.len(), 2);
+    assert_eq!(args[0].name.as_bytes(), b"fruit");
+    assert_eq!(args[1].name.as_bytes(), b"color");
+    assert!(Engine.load("SecArgumentSeparator ::\n").is_err());
 }
