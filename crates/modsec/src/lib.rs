@@ -242,6 +242,10 @@ enum RuleAction {
     SkipAfter {
         marker: String,
     },
+    /// Exclude later rules carrying this exact tag in this transaction.
+    RemoveByTag {
+        tag: String,
+    },
 }
 
 /// One immutable executable rule, retaining metadata and ordered semantics.
@@ -306,6 +310,7 @@ impl RuleSet {
             ip_collection_key: None,
             state: state::TransactionState::default(),
             messages: Vec::new(),
+            removed_rule_tags: Vec::new(),
             collections: self.collections.clone(),
         }
     }
@@ -486,6 +491,8 @@ pub struct Transaction<'s, 'r> {
     /// Mutable TX variables owned by this transaction, never shared by rulesets.
     state: state::TransactionState,
     messages: Vec<RuleMessage>,
+    /// Transaction-local dynamic rule exclusions, in action order.
+    removed_rule_tags: Vec<String>,
     collections: collections::CollectionStore,
 }
 /// A rule-associated message recorded by one transaction.
@@ -628,6 +635,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             &self.ruleset.rules,
             &self.request,
             &mut self.state,
+            &mut self.removed_rule_tags,
             &mut self.ip_collection_key,
             &self.collections,
         );
