@@ -318,10 +318,11 @@ impl RequestVariables {
 
 fn multipart_header_values<'a>(request: &'a Request<'_>, wanted: Option<&[u8]>) -> Vec<Value<'a>> {
     let mut values = Vec::new();
-    for part in request.multipart_arguments().unwrap_or_default() {
-        let Some(raw) = part.part_headers() else {
-            continue;
-        };
+    let Some(headers) = request.multipart_part_headers() else {
+        return values;
+    };
+    for raw in headers.iter().flatten() {
+        let raw = *raw;
         for line in raw.split(|byte| *byte == b'\n') {
             let line = line.strip_suffix(b"\r").unwrap_or(line);
             let Some(colon) = line.iter().position(|byte| *byte == b':') else {

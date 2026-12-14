@@ -1303,6 +1303,12 @@ impl<'s, 'r> Transaction<'s, 'r> {
         } else {
             request
         };
+        let part_headers = self.request_body_part_headers.as_deref().map(<[_]>::to_vec);
+        let request = if let Some(headers) = part_headers.as_deref() {
+            request.with_multipart_part_headers(headers)
+        } else {
+            request
+        };
         self.process_phase_once_with_request(2, request)
     }
 
