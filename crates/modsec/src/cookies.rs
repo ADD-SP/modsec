@@ -1,7 +1,7 @@
 //! Borrowed byte-oriented parsing for request `Cookie` header fields.
 //!
 //! This component exposes parsed cookie pairs without changing headers or
-//! copying their bytes. It does not enable SecRule variable selectors.
+//! copying their bytes. The engine's request-cookie selectors use this view.
 //!
 //! ```
 //! use modsec::{Cookie, CookieHeaders, Header};

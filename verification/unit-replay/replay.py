@@ -9,6 +9,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 INVENTORY = ROOT / "verification/unit-inventory/cases.jsonl"
 SUPPORTED = {"beginsWith", "contains", "endsWith", "within", "streq", "eq", "gt", "ge", "lt", "le"}
+ADAPTER_ERRORS = {"invalid_hex_length", "invalid_hex", "adapter_field_count", "not_supported_operator"}
 
 
 def encode(value):
@@ -38,14 +39,52 @@ def decode_expectation(raw):
     return None, "invalid_data_expectation"
 
 
-def parse_stream_response(line, returncode=0):
-    if returncode or not line:
+def parse_stream_response(raw, returncode=0):
+    """Parse one complete wire record, including its required LF terminator."""
+    if returncode or not raw:
         return {"observation": None, "adapter_error": "adapter_process_error"}
-    if line in ("observed\t0", "observed\t1"):
-        return {"observation": line == "observed\t1", "adapter_error": None}
-    if line.startswith("observed\t"):
+    if isinstance(raw, str):
+        raw = raw.encode("utf-8")
+    if not raw.endswith(b"\n") or raw.count(b"\n") != 1 or raw.endswith(b"\r\n"):
         return {"observation": None, "adapter_error": "malformed_adapter_output"}
-    return {"observation": None, "adapter_error": line}
+    record = raw[:-1]
+    if record in (b"observed\t0", b"observed\t1"):
+        return {"observation": record.endswith(b"1"), "adapter_error": None}
+    if record.startswith(b"observed\t"):
+        return {"observation": None, "adapter_error": "malformed_adapter_output"}
+    try:
+        candidate = record.decode("ascii")
+    except UnicodeDecodeError:
+        candidate = ""
+    error = candidate if candidate in ADAPTER_ERRORS else "malformed_adapter_output"
+    return {"observation": None, "adapter_error": error}
+
+
+def parse_batch_response(raw, expected_count, returncode=0):
+    if returncode:
+        raise RuntimeError("adapter failed")
+    if isinstance(raw, str):
+        raw = raw.encode("utf-8")
+    if expected_count == 0:
+        if raw:
+            raise RuntimeError("adapter output cardinality/framing mismatch")
+        return []
+    if not raw.endswith(b"\n") or raw.count(b"\n") != expected_count or b"\r" in raw:
+        raise RuntimeError("adapter output cardinality/framing mismatch")
+    parsed = []
+    for record in raw[:-1].split(b"\n"):
+        if record in (b"observed\t0", b"observed\t1"):
+            parsed.append({"observation": record.endswith(b"1"), "adapter_error": None})
+        elif record.startswith(b"observed\t"):
+            parsed.append({"observation": None, "adapter_error": "malformed_adapter_output"})
+        else:
+            try:
+                candidate = record.decode("ascii")
+            except UnicodeDecodeError:
+                candidate = ""
+            error = candidate if candidate in ADAPTER_ERRORS else "malformed_adapter_output"
+            parsed.append({"observation": None, "adapter_error": error})
+    return parsed
 
 
 def main():
@@ -65,22 +104,16 @@ def main():
             requests.append((index, f"{op}\t{inp}\t{param}\n"))
     binary = ["cargo", "run", "--locked", "--quiet", "-p", "modsec-unit-replay"]
     if args.mode == "batch":
-        proc = subprocess.run(binary, cwd=ROOT, input="".join(x[1] for x in requests), text=True, capture_output=True)
+        proc = subprocess.run(binary, cwd=ROOT, input="".join(x[1] for x in requests).encode(), capture_output=True)
         if proc.returncode:
             raise RuntimeError(f"adapter failed ({proc.returncode}): {proc.stderr}")
-        lines = proc.stdout.splitlines()
-        if len(lines) != len(requests):
-            raise RuntimeError(f"adapter output cardinality {len(lines)} != request count {len(requests)}")
-        outputs = [line.split("\t", 1) for line in lines]
+        outputs = parse_batch_response(proc.stdout, len(requests), proc.returncode)
         for (index, _), output in zip(requests, outputs):
-            if len(output) == 2 and output[0] == "observed" and output[1] in ("0", "1"):
-                results[index] = {"observation": bool(int(output[1])), "adapter_error": None}
-            else:
-                results[index] = {"observation": None, "adapter_error": output[0]}
+            results[index] = output
     else:
         for index, request in requests:
-            proc = subprocess.run(binary, cwd=ROOT, input=request, text=True, capture_output=True)
-            results[index] = parse_stream_response(proc.stdout.strip(), proc.returncode)
+            proc = subprocess.run(binary, cwd=ROOT, input=request.encode(), capture_output=True)
+            results[index] = parse_stream_response(proc.stdout, proc.returncode)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     counts = {"total": len(entries), "supported": 0, "unsupported": 0, "invalid_data": 0,
               "observed": 0, "assertion_pass": 0, "assertion_fail": 0, "missing": 0}
