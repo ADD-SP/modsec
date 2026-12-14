@@ -101,10 +101,14 @@ fn normalize_path(value: Cow<'_, [u8]>, win: bool) -> Cow<'_, [u8]> {
             if part == b"." {
             } else if part == b".." {
                 if absolute {
-                    if !segments.is_empty() { segments.pop(); }
+                    if !segments.is_empty() {
+                        segments.pop();
+                    }
                 } else if !hit_root && segments.last().is_some_and(|s| *s != b"..") {
                     segments.pop();
-                    if segments.is_empty() { hit_root = true; }
+                    if segments.is_empty() {
+                        hit_root = true;
+                    }
                 } else {
                     hit_root = true;
                     segments.push(part);
