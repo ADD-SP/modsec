@@ -1246,9 +1246,11 @@ fn secaction_ctl_rule_remove_by_id_runs_at_runtime() {
     let rules = Engine.load(concat!(
         "SecRuleEngine On\n",
         "SecAction \"id:7010,phase:1,pass,nolog,ctl:ruleRemoveById=7011\"\n",
+        "SecAction \"id:7015,phase:1,pass,nolog,ctl:ruleRemoveById=7013-7014\"\n",
         "SecRule REQUEST_METHOD \"@streq POST\" \"id:7011,phase:1,deny,status:403,msg:removed\"\n",
         "SecRule REQUEST_METHOD \"@streq POST\" \"id:7012,phase:1,deny,status:404,msg:kept\"\n",
-        "SecRule REQUEST_METHOD \"@streq POST\" \"id:7014,phase:1,deny,status:405,msg:ranged\"\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:7013,phase:1,deny,status:405,msg:range-start\"\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:7014,phase:1,deny,status:406,msg:range-end\"\n",
     )).unwrap();
     let mut tx = rules.transaction(Request::new("POST"));
     assert_eq!(
