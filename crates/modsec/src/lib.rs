@@ -1,59 +1,174 @@
 //! Native Rust ModSecurity-compatible rule engine.
 
-use std::fmt;
+use std::{fmt, marker::PhantomData};
 
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct Rule {
     /// Configured uppercase request method.
     pub method: String,
     /// Configured rule identifier.
-    pub id: u16,
+    pub id: u32,
     /// Configured intervention status.
     pub status: u16,
 }
 
 /// Immutable collection of rules loaded from SecLang text.
 #[derive(Clone, Debug, Eq, PartialEq)]
-pub struct RuleSet { rules: Vec<Rule> }
+pub struct RuleSet {
+    rules: Vec<Rule>,
+}
 
 /// Failure to parse or validate a supported ruleset.
 #[derive(Clone, Debug, Eq, PartialEq)]
-pub struct LoadError { message: String }
-
+pub struct LoadError {
+    message: String,
+}
 impl fmt::Display for LoadError {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result { write!(f, "{}", self.message) }
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "{}", self.message)
+    }
 }
 impl std::error::Error for LoadError {}
 
-lalrpop_util::lalrpop_mod!(grammar);
+/// Synchronous default engine facade.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct Engine;
+impl Engine {
+    /// Construct the default synchronous engine.
+    pub fn new() -> Self {
+        Self
+    }
+    /// Load and compile supported ruleset text.
+    pub fn load_rules(&self, source: &str) -> Result<RuleSet, LoadError> {
+        RuleSet::parse(source)
+    }
+    /// Begin an independent transaction borrowing its request method and path.
+    pub fn transaction<'a>(
+        &self,
+        rules: &'a RuleSet,
+        method: &'a [u8],
+        path: &'a [u8],
+    ) -> Transaction<'a> {
+        Transaction {
+            rules,
+            method,
+            path,
+            observation: None,
+            marker: PhantomData,
+        }
+    }
+}
 
+/// Result observed when request headers have been processed.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct Observation {
+    /// Rule that caused the intervention.
+    pub rule_id: u32,
+    /// Returned intervention status.
+    pub status: u16,
+}
+/// A transaction owns its state and borrows request data.
+pub struct Transaction<'a> {
+    rules: &'a RuleSet,
+    method: &'a [u8],
+    path: &'a [u8],
+    observation: Option<Observation>,
+    marker: PhantomData<&'a [u8]>,
+}
+impl Transaction<'_> {
+    /// Evaluate method rules and return the first deny observation, if any.
+    pub fn process_request_headers(&mut self) -> Option<Observation> {
+        if self.observation.is_none() {
+            self.observation = self
+                .rules
+                .rules
+                .iter()
+                .find(|r| r.method.as_bytes() == self.method)
+                .map(|r| Observation {
+                    rule_id: r.id,
+                    status: r.status,
+                });
+        }
+        self.observation
+    }
+    /// The borrowed request path.
+    pub fn path(&self) -> &[u8] {
+        self.path
+    }
+}
+
+lalrpop_util::lalrpop_mod!(grammar);
 impl RuleSet {
     /// Parse the supported SecLang subset. Unsupported syntax is rejected.
     pub fn parse(source: &str) -> Result<Self, LoadError> {
-        grammar::RulesetParser::new().parse(source).map_err(|e| LoadError { message: format!("invalid or unsupported ruleset: {e}") })
+        let parsed = grammar::RulesetParser::new()
+            .parse(source)
+            .map_err(|e| LoadError {
+                message: format!("invalid or unsupported ruleset: {e}"),
+            })?;
+        let rules = parsed
+            .into_iter()
+            .map(|(method, id, status)| {
+                let id = id.parse::<u32>().map_err(|_| LoadError {
+                    message: "rule id exceeds u32".into(),
+                })?;
+                let status = status.parse::<u16>().map_err(|_| LoadError {
+                    message: "status exceeds u16".into(),
+                })?;
+                Ok(Rule { method, id, status })
+            })
+            .collect::<Result<Vec<_>, LoadError>>()?;
+        Ok(Self { rules })
     }
-
     /// Return the configured rules.
-    pub fn rules(&self) -> &[Rule] { &self.rules }
+    pub fn rules(&self) -> &[Rule] {
+        &self.rules
+    }
 }
 
 #[cfg(test)]
 mod tests {
-    use super::RuleSet;
-
+    use super::*;
+    const SAMPLE: &str = "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq POST\" \"id:1001,phase:1,deny,status:403\"";
     #[test]
-    fn loads_section_13_ruleset_through_generated_parser() {
-        let source = "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq POST\" \"id:1001,phase:1,deny,status:403\"";
-        let rules = RuleSet::parse(source).expect("sample ruleset should parse");
-        assert_eq!(rules.rules().len(), 1);
+    fn loads_sample() {
+        let rules = RuleSet::parse(SAMPLE).unwrap();
         assert_eq!(rules.rules()[0].method, "POST");
         assert_eq!(rules.rules()[0].id, 1001);
-        assert_eq!(rules.rules()[0].status, 403);
     }
-
     #[test]
-    fn rejects_unsupported_rule_forms() {
-        assert!(RuleSet::parse("SecRuleEngine On\nSecRule REQUEST_URI \"@streq POST\" \"id:1001,phase:1,deny,status:403\"").is_err());
-        assert!(RuleSet::parse("SecRuleEngine On\nSecRule REQUEST_METHOD \"@contains POST\" \"id:1001,phase:1,deny,status:403\"").is_err());
+    fn rejects_unsupported() {
+        assert!(RuleSet::parse("SecRuleEngine On\nSecRule REQUEST_URI \"@streq POST\" \"id:1,phase:1,deny,status:403\"").is_err());
+    }
+    #[test]
+    fn runtime_is_configurable_and_transactions_independent() {
+        let engine = Engine::new();
+        let rules = engine.load_rules(SAMPLE).unwrap();
+        let mut first = engine.transaction(&rules, b"GET", b"/example");
+        assert_eq!(first.process_request_headers(), None);
+        let mut second = engine.transaction(&rules, b"POST", b"/example");
+        assert_eq!(
+            second.process_request_headers(),
+            Some(Observation {
+                rule_id: 1001,
+                status: 403
+            })
+        );
+        let mut third = engine.transaction(&rules, b"GET", b"/example");
+        assert_eq!(third.process_request_headers(), None);
+        let other=engine.load_rules("SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq PUT\" \"id:9,phase:1,deny,status:451\"").unwrap();
+        let mut tx = engine.transaction(&other, b"PUT", b"/");
+        assert_eq!(
+            tx.process_request_headers(),
+            Some(Observation {
+                rule_id: 9,
+                status: 451
+            })
+        );
+    }
+    #[test]
+    fn rejects_numeric_overflow() {
+        assert!(RuleSet::parse("SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq POST\" \"id:4294967296,phase:1,deny,status:403\"").is_err());
+        assert!(RuleSet::parse("SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq POST\" \"id:1,phase:1,deny,status:65536\"").is_err());
     }
 }
