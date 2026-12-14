@@ -364,7 +364,7 @@ pub(super) fn compile(
                 let effective_pass = inherited.as_ref().map_or(pass, |d| {
                     d.disruptive == crate::defaults::DisruptiveAction::Pass
                 });
-                if phase != 1
+                if !(1..=5).contains(&phase)
                     || (!effective_deny
                         && !effective_pass
                         && compiled_actions.is_empty()
@@ -373,7 +373,7 @@ pub(super) fn compile(
                 {
                     return Err(LoadError::new(
                         line,
-                        "rule requires phase:1 and pass or deny",
+                        "rule requires phase:1 through phase:5 and pass or deny",
                     ));
                 }
                 if id == 0 {
