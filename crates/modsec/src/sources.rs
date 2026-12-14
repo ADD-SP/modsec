@@ -1,0 +1,143 @@
+//! Local ordered rule-file loading and relative include expansion.
+use std::{
+    error::Error,
+    fmt, fs,
+    path::{Path, PathBuf},
+};
+
+/// Failure to read or expand a local rule source.
+#[derive(Debug)]
+pub enum SourceError {
+    /// An operating-system file error, including the path that failed.
+    Io {
+        path: PathBuf,
+        source: std::io::Error,
+    },
+    /// An include cycle was encountered.
+    IncludeCycle(PathBuf),
+    /// The inline rule syntax could not be loaded.
+    Rule(super::LoadError),
+}
+
+impl fmt::Display for SourceError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::Io { path, source } => write!(f, "{}: {source}", path.display()),
+            Self::IncludeCycle(path) => write!(f, "include cycle at {}", path.display()),
+            Self::Rule(error) => error.fmt(f),
+        }
+    }
+}
+
+impl Error for SourceError {
+    fn source(&self) -> Option<&(dyn Error + 'static)> {
+        match self {
+            Self::Io { source, .. } => Some(source),
+            Self::Rule(error) => Some(error),
+            Self::IncludeCycle(_) => None,
+        }
+    }
+}
+
+pub(super) fn load(path: &Path) -> Result<String, SourceError> {
+    let mut stack = Vec::new();
+    let mut output = String::new();
+    expand(path, &mut stack, &mut output)?;
+    Ok(output)
+}
+
+fn expand(path: &Path, stack: &mut Vec<PathBuf>, output: &mut String) -> Result<(), SourceError> {
+    let canonical = fs::canonicalize(path).map_err(|source| SourceError::Io {
+        path: path.to_owned(),
+        source,
+    })?;
+    if stack.contains(&canonical) {
+        return Err(SourceError::IncludeCycle(canonical));
+    }
+    let text = fs::read_to_string(&canonical).map_err(|source| SourceError::Io {
+        path: canonical.clone(),
+        source,
+    })?;
+    stack.push(canonical.clone());
+    for line in text.lines() {
+        let trimmed = line.trim();
+        if let Some(value) = trimmed.strip_prefix("Include ") {
+            let include = value.trim();
+            if include.is_empty() || include.contains('*') || include.contains('?') {
+                stack.pop();
+                return Err(SourceError::Rule(super::LoadError::new(
+                    1,
+                    "Include requires one literal local path",
+                )));
+            }
+            let target = canonical
+                .parent()
+                .unwrap_or_else(|| Path::new("."))
+                .join(include);
+            expand(&target, stack, output)?;
+        } else {
+            output.push_str(line);
+            output.push('\n');
+        }
+    }
+    stack.pop();
+    Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::time::{SystemTime, UNIX_EPOCH};
+
+    fn directory() -> PathBuf {
+        let nonce = SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .map_or(0, |duration| duration.as_nanos());
+        std::env::temp_dir().join(format!("modsec-sources-{}-{nonce}", std::process::id()))
+    }
+
+    #[test]
+    fn expands_relative_include_at_its_position() {
+        let dir = directory();
+        fs::create_dir_all(dir.join("nested")).unwrap();
+        fs::write(
+            dir.join("main.conf"),
+            "SecRuleEngine On\nInclude nested/rules.conf\n",
+        )
+        .unwrap();
+        fs::write(
+            dir.join("nested/rules.conf"),
+            "SecRule REQUEST_METHOD \"@streq POST\" \"id:9,phase:1,deny\"\n",
+        )
+        .unwrap();
+        let rules = super::super::Engine
+            .load_file(dir.join("main.conf"))
+            .unwrap();
+        let mut tx = rules.transaction(super::super::Request::new("POST"));
+        assert_eq!(
+            tx.process_request_headers(),
+            super::super::Outcome::Deny {
+                status: 403,
+                rule_id: 9
+            }
+        );
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn reports_missing_files_and_cycles() {
+        let dir = directory();
+        fs::create_dir_all(&dir).unwrap();
+        fs::write(dir.join("a.conf"), "Include b.conf\n").unwrap();
+        fs::write(dir.join("b.conf"), "Include a.conf\n").unwrap();
+        assert!(matches!(
+            load(&dir.join("a.conf")),
+            Err(SourceError::IncludeCycle(_))
+        ));
+        assert!(matches!(
+            load(&dir.join("absent.conf")),
+            Err(SourceError::Io { .. })
+        ));
+        fs::remove_dir_all(dir).unwrap();
+    }
+}

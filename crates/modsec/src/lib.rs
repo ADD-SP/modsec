@@ -6,6 +6,9 @@
 
 use std::{error::Error, fmt};
 
+mod sources;
+pub use sources::SourceError;
+
 /// Errors returned while loading the currently supported SecLang subset.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct LoadError {
@@ -104,6 +107,13 @@ impl Engine {
             return Err(LoadError::new(1, "missing `SecRuleEngine On`"));
         }
         Ok(RuleSet { enabled, rules })
+    }
+
+    /// Load a local rule file, expanding `Include` directives in place.
+    /// Include paths are resolved relative to the file containing the directive.
+    pub fn load_file(&self, path: impl AsRef<std::path::Path>) -> Result<RuleSet, SourceError> {
+        let source = sources::load(path.as_ref())?;
+        self.load(&source).map_err(SourceError::Rule)
     }
 }
 fn parse_rule(text: &str, line: usize) -> Result<Rule, LoadError> {
