@@ -102,9 +102,13 @@ fn ctl_request_body_processor(control: &str) -> Option<RuleAction> {
     if !name.eq_ignore_ascii_case("requestBodyProcessor") {
         return None;
     }
-    processor
-        .eq_ignore_ascii_case("URLENCODED")
-        .then_some(RuleAction::RequestBodyProcessorUrlEncoded)
+    if processor.eq_ignore_ascii_case("URLENCODED") {
+        Some(RuleAction::RequestBodyProcessorUrlEncoded)
+    } else if processor.eq_ignore_ascii_case("JSON") {
+        Some(RuleAction::RequestBodyProcessorJson)
+    } else {
+        None
+    }
 }
 
 fn ctl_audit_engine(control: &str) -> Option<RuleAction> {
@@ -1099,6 +1103,7 @@ pub(super) fn compile(
                                 | "QUERY_STRING"
                                 | "REQUEST_HEADERS"
                                 | "REQUEST_BODY"
+                                | "REQUEST_BODY_LENGTH"
                                 | "REQUEST_HEADERS_NAMES"
                                 | "REQUEST_HEADERS_COUNT"
                                 | "REQUEST_COOKIES"
