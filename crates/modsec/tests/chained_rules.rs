@@ -5,8 +5,8 @@ fn terminal_actions_run_only_when_all_chain_members_match() {
     let rules = Engine
         .load(concat!(
             "SecRuleEngine On\n",
-            "SecRule REQUEST_METHOD \"@streq POST\"\n",
-            "SecRule TX:READY \"@streq yes\" \"id:7001,phase:1,deny,status:451,msg:chain\"\n"
+            "SecRule REQUEST_METHOD \"@streq POST\" \"id:7001,phase:1,pass,chain\"\n",
+            "SecRule TX:READY \"@streq yes\" \"deny,status:451,msg:chain\"\n"
         ))
         .unwrap();
 
