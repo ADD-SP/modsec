@@ -22,3 +22,21 @@ physical source line 31. These are loader diagnostics, not runtime results.
 No CRS transactions, multipart processing, upload traffic, or filesystem
 access were performed. Revisit with supported general integration and safe
 observable native evidence; do not infer compatibility from these tests.
+
+## Follow-up: public selectors and integration boundary
+
+The Rust implementation intentionally exposes only borrowed labels supplied by
+its caller. `FILES` resolves client filenames keyed by field name;
+`FILES_NAMES` resolves field names. `&FILES` / `&FILES_NAMES` count selector
+results; `FILES_COUNT` is not a supported spelling and native v3.0.17 rejects
+it. Public tests cover duplicate labels, byte preservation, keyed selection,
+phase-1 host availability, and transaction isolation, but these are engine
+self-tests, not native parity evidence. No upload bytes or filesystem objects
+are involved. Multipart per-part header parsing remains outside this scope
+(T-258).
+
+The native observation also found C++ `REQUEST_METHOD` as `HTTP/1.1`; the
+`processURI` argument order is URI, method, version. That corrects an earlier
+misreading of the probe and does not establish upload-metadata phase behavior.
+CRS 920:108 and 922 remain an integration Gap because their intact rules stop
+at unsupported `chain` / count syntax during loading, before target execution.
