@@ -298,7 +298,37 @@ pub(super) fn compile(
                                         .map_err(|e| LoadError::new(line, e.to_string()))?;
                                 }
                             }
-                            selectors.extend(additions)
+                            selectors.extend(additions);
+                            // A scalar-only rule has no compiled collection IR yet. Build
+                            // it from the post-update selector list so exclusions can
+                            // suppress newly added candidates just like exclusions on
+                            // rules that originally targeted a collection.
+                            if compiled_targets.is_none() {
+                                let mut collection_targets = Vec::new();
+                                let mut positions = Vec::new();
+                                for (position, target) in selectors.iter().enumerate() {
+                                    let parsed = crate::target_list::parse(target)
+                                        .map_err(|e| LoadError::new(line, e.to_string()))?;
+                                    if parsed.iter().any(|item| {
+                                        matches!(
+                                            item.variable.to_ascii_uppercase().as_str(),
+                                            "REQUEST_HEADERS" | "ARGS" | "REQUEST_COOKIES"
+                                        )
+                                    }) {
+                                        collection_targets.push(target.as_str());
+                                        positions.push(position);
+                                    }
+                                }
+                                if !collection_targets.is_empty() {
+                                    *compiled_targets = Some(
+                                        crate::target_list::Compiled::new_positioned(
+                                            &collection_targets.join("|"),
+                                            &positions,
+                                        )
+                                        .map_err(|e| LoadError::new(line, e.to_string()))?,
+                                    );
+                                }
+                            }
                         }
                         _ => {
                             return Err(LoadError::new(

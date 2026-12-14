@@ -43,6 +43,28 @@ fn target_update_rebuilds_compiled_candidates_for_exclusion_rules() {
 }
 
 #[test]
+fn exclusion_after_added_target_applies_to_scalar_only_rule() {
+    let rules = Engine
+        .load("SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq POST\" \"id:19991,phase:1,deny,status:403\"\nSecRuleUpdateTargetById 19991 \"ARGS:fruit|!ARGS:fruit\"\n")
+        .unwrap();
+    let arguments = [Argument {
+        name: b"fruit",
+        value: b"blue",
+    }];
+    let mut tx = rules.transaction(Request::new("GET").with_arguments(&arguments));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+
+    let mut tx = rules.transaction(Request::new("POST"));
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 19991,
+        }
+    );
+}
+
+#[test]
 fn target_update_reports_malformed_and_missing_targets() {
     assert!(
         Engine
