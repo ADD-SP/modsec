@@ -892,7 +892,7 @@ fn audit_uncomparable(actual: &Value, reference: &Value) -> Vec<usize> {
         let invalid = [a.and_then(|xs| xs.get(i)), r.and_then(|xs| xs.get(i))]
             .into_iter()
             .flatten()
-            .any(|tx| audit_observation(tx)["status"] == "invalid");
+            .any(|tx| tx["audit_observation"]["status"] == "invalid");
         if invalid {
             indexes.push(i);
         }
@@ -924,11 +924,6 @@ fn process(line: &str, actual: &mut Worker, reference: &mut Worker) -> Value {
     let nr = normalize_for(&r, true, disabled);
     let paths = category(&na, &nr);
     let audit_indexes = audit_uncomparable(&na, &nr);
-    let audit_indexes = if disabled && audit_indexes.is_empty() {
-        Vec::new()
-    } else {
-        audit_indexes
-    };
     let fingerprint = discrepancy_fingerprint(&parsed, &paths, &na, &nr);
     // Preserve diagnostics in raw outcomes; compare only the conservative
     // cross-engine taxonomy added to normalized results.
@@ -1091,28 +1086,28 @@ mod tests {
         let unknown_shape = audit_observation(&json!({"audit_raw":"{\"unexpected\":true}"}));
         assert_eq!(unknown_shape["status"], "invalid");
         assert_eq!(unknown_shape["raw"], "{\"unexpected\":true}");
-        assert_eq!(
-            audit_uncomparable(
-                &json!({"transactions":[{"audit_raw":"bad"}]}),
-                &json!({"transactions":[{"audit_raw":"bad"}]})
-            ),
-            [0]
-        );
+        let bad = json!({"transactions":[{"audit_raw":"bad"}]});
+        let bad_a = normalize_for(&bad, false, false);
+        let bad_r = normalize_for(&bad, true, false);
+        assert_eq!(audit_uncomparable(&bad_a, &bad_r), [0]);
         let unsupported = audit_observation(&json!({"audit_raw":{"byte_hex":"00"}}));
         assert_eq!(unsupported["raw"]["byte_hex"], "00");
-        assert_eq!(
-            audit_uncomparable(
-                &json!({"transactions":[{"audit_raw":{"byte_hex":"00"}}]}),
-                &json!({"transactions":[{"audit_raw":"{}"}]})
-            ),
-            [0]
+        let unsupported_a = normalize_for(
+            &json!({"transactions":[{"audit_raw":{"byte_hex":"00"}}]}),
+            false,
+            false,
         );
+        let unsupported_r =
+            normalize_for(&json!({"transactions":[{"audit_raw":"{}"}]}), true, false);
+        assert_eq!(audit_uncomparable(&unsupported_a, &unsupported_r), [0]);
     }
 
     #[test]
     fn audit_comparability_tracks_multiple_transactions_without_erasing_differences() {
         let valid = json!({"transactions":[{"audit_raw":"{\"transaction_id\":1}"},{"audit_raw":"bad"},{"audit_raw":"nope"}]});
         let other = json!({"transactions":[{"audit_raw":"{\"transaction_id\":2}"},{"audit_raw":"bad"},{"audit_raw":"different"}]});
+        let valid = normalize_for(&valid, false, false);
+        let other = normalize_for(&other, true, false);
         assert_eq!(audit_uncomparable(&valid, &other), [1, 2]);
         let a = audit_observation(&json!({"audit_raw":"{\"transaction_id\":1}"}));
         let b = audit_observation(&json!({"audit_raw":"{\"transaction_id\":2}"}));
