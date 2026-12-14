@@ -10,6 +10,9 @@ pub(super) enum Statement {
         value: String,
         line: usize,
     },
+    ComponentSignature {
+        value: String,
+    },
     Rule {
         variable: String,
         operator: String,
@@ -29,7 +32,7 @@ pub(super) enum Statement {
 /// Validate parsed statements and compile their supported semantics.
 pub(super) fn compile(
     statements: impl IntoIterator<Item = Statement>,
-) -> Result<(bool, Vec<Rule>), LoadError> {
+) -> Result<(bool, Vec<Rule>, Vec<String>), LoadError> {
     let mut enabled = false;
     let mut rules = Vec::new();
     let mut ids = std::collections::HashSet::new();
@@ -40,7 +43,8 @@ pub(super) fn compile(
     let mut pending_chain_id = None;
     let mut pending_chain_phase = None;
     let mut pending_chain_actions = Vec::new();
-    let mut pending_chain_metadata: Option<(bool, Option<String>, Option<String>)> = None;
+    let mut component_signatures = Vec::new();
+    let mut pending_chain_metadata = None;
     for statement in statements {
         if !pending_chain.is_empty() && !matches!(&statement, Statement::Rule { .. }) {
             return Err(LoadError::new(
@@ -49,6 +53,9 @@ pub(super) fn compile(
             ));
         }
         match statement {
+            Statement::ComponentSignature { value } => {
+                component_signatures.push(value);
+            }
             Statement::Marker { name, line } => {
                 if name.is_empty() || name.chars().any(char::is_whitespace) {
                     return Err(LoadError::new(line, "invalid SecMarker name"));
@@ -61,6 +68,10 @@ pub(super) fn compile(
                     log: false,
                     message: None,
                     logdata: None,
+                    tags: Vec::new(),
+                    version: None,
+                    severity: None,
+                    audit_logging: None,
                 });
             }
             Statement::Action { actions, line } => {
@@ -84,12 +95,26 @@ pub(super) fn compile(
                             v.parse::<u8>()
                                 .map_err(|_| LoadError::new(line, "invalid phase"))?,
                         );
-                    } else if action == "pass" || action == "nolog" {
-                    } else if action == "t" && argument == Some("none") {
-                        // No prior transformations are compiled, so t:none is identity.
-                    } else if action == "tag" || action == "ver" {
-                    } else if action == "setvar" {
-                        let normalized = format!("setvar:{}", argument.unwrap_or(""));
+                    } else if action == "pass"
+                        || action == "nolog"
+                        || (action == "t" && argument == Some("none"))
+                        || action.starts_with("t:")
+                        || action == "tag"
+                        || action == "ver"
+                        || action == "severity"
+                        || action.starts_with("tag:")
+                        || action.starts_with("ver:")
+                        || action.starts_with("severity:")
+                    {
+                    } else if action == "setvar" || action.starts_with("setvar:") {
+                        let normalized = if action == "setvar" {
+                            format!("setvar:{}", argument.unwrap_or(""))
+                        } else {
+                            action
+                                .replace("setvar:'", "setvar:")
+                                .trim_end_matches('\'')
+                                .to_owned()
+                        };
                         compiled.push(RuleAction::SetVar {
                             expression: normalized.into_bytes(),
                         });
@@ -113,6 +138,10 @@ pub(super) fn compile(
                     log: false,
                     message: None,
                     logdata: None,
+                    tags: Vec::new(),
+                    version: None,
+                    severity: None,
+                    audit_logging: None,
                 });
             }
             Statement::Engine { value, line: _ } if value == "On" => enabled = true,
@@ -133,8 +162,16 @@ pub(super) fn compile(
                         let phase = pending_chain_phase.take().ok_or_else(|| {
                             LoadError::new(line, "chain starter is missing phase")
                         })?;
-                        let (log, message, logdata) =
-                            pending_chain_metadata.take().unwrap_or((true, None, None));
+                        let (log, message, logdata, tags, version, severity, audit_logging) =
+                            pending_chain_metadata.take().unwrap_or((
+                                true,
+                                None,
+                                None,
+                                Vec::new(),
+                                None,
+                                None,
+                                None,
+                            ));
                         rules.push(Rule {
                             condition: RuleCondition::Group(std::mem::take(&mut pending_chain)),
                             actions: std::mem::take(&mut pending_chain_actions),
@@ -143,6 +180,10 @@ pub(super) fn compile(
                             log,
                             message,
                             logdata,
+                            tags,
+                            version,
+                            severity,
+                            audit_logging,
                         });
                     }
                     continue;
@@ -156,6 +197,8 @@ pub(super) fn compile(
                     (None, None, None, false, false, None, None);
                 let mut chain = false;
                 let (mut log, mut message, mut logdata) = (true, None, None);
+                let mut audit_logging = None;
+                let (mut tags, mut version, mut severity) = (Vec::new(), None, None);
                 let mut compiled_actions = Vec::new();
                 for entry in parsed {
                     let action = entry.name;
@@ -207,13 +250,50 @@ pub(super) fn compile(
                         log = true;
                     } else if action == "nolog" {
                         log = false;
+                    } else if action == "auditlog" {
+                        if raw_value.is_some() {
+                            return Err(LoadError::new(line, "auditlog takes no argument"));
+                        }
+                        audit_logging = Some(true);
+                    } else if action == "noauditlog" {
+                        if raw_value.is_some() {
+                            return Err(LoadError::new(line, "noauditlog takes no argument"));
+                        }
+                        audit_logging = Some(false);
                     } else if action == "msg" {
                         message = value.map(str::to_owned);
                     } else if action == "logdata" {
                         logdata = value.map(str::to_owned);
-                    } else if matches!(action, "tag" | "ver")
-                        || (action == "t" && value == Some("none"))
-                    {
+                    } else if action == "tag" {
+                        let tag = value.filter(|v| !v.is_empty()).ok_or_else(|| {
+                            LoadError::new(line, "tag requires a non-empty value")
+                        })?;
+                        tags.push(tag.to_owned());
+                    } else if action == "ver" {
+                        let ver = value.filter(|v| !v.is_empty()).ok_or_else(|| {
+                            LoadError::new(line, "ver requires a non-empty value")
+                        })?;
+                        version = Some(ver.to_owned());
+                    } else if action == "severity" {
+                        let v = value
+                            .filter(|v| !v.is_empty())
+                            .ok_or_else(|| LoadError::new(line, "severity requires a value"))?;
+                        severity = Some(match v.to_ascii_lowercase().as_str() {
+                            "emergency" => crate::Severity::Emergency,
+                            "alert" => crate::Severity::Alert,
+                            "critical" => crate::Severity::Critical,
+                            "error" => crate::Severity::Error,
+                            "warning" => crate::Severity::Warning,
+                            "notice" => crate::Severity::Notice,
+                            "info" => crate::Severity::Info,
+                            "debug" => crate::Severity::Debug,
+                            _ => crate::Severity::Numeric(
+                                v.parse::<i32>()
+                                    .map_err(|_| LoadError::new(line, "invalid severity"))?,
+                            ),
+                        });
+                    } else if action == "t" && value == Some("none") {
+                        // No transformations are compiled; t:none is identity.
                     } else if action == "setvar" {
                         let normalized =
                             format!("setvar:{}", value.unwrap_or("").trim_matches(['\'', '"']));
@@ -276,7 +356,15 @@ pub(super) fn compile(
                         compiled_actions.push(RuleAction::SkipAfter { marker });
                     }
                     pending_chain_actions = compiled_actions;
-                    pending_chain_metadata = Some((log, message, logdata));
+                    pending_chain_metadata = Some((
+                        log,
+                        message,
+                        logdata,
+                        tags,
+                        version,
+                        severity,
+                        audit_logging,
+                    ));
                     pending_chain.push(condition);
                     continue;
                 }
@@ -321,9 +409,23 @@ pub(super) fn compile(
                     compiled_actions.push(RuleAction::SkipAfter { marker });
                 }
                 compiled_actions.splice(0..0, std::mem::take(&mut pending_chain_actions));
-                let (starter_log, starter_message, starter_logdata) = pending_chain_metadata
-                    .take()
-                    .unwrap_or((log, message.clone(), logdata.clone()));
+                let (
+                    starter_log,
+                    starter_message,
+                    starter_logdata,
+                    starter_tags,
+                    starter_version,
+                    starter_severity,
+                    starter_audit_logging,
+                ) = pending_chain_metadata.take().unwrap_or((
+                    log,
+                    message.clone(),
+                    logdata.clone(),
+                    tags,
+                    version,
+                    severity,
+                    audit_logging,
+                ));
                 rules.push(Rule {
                     condition,
                     actions: if compiled_actions.is_empty() && pass {
@@ -336,6 +438,10 @@ pub(super) fn compile(
                     log: starter_log,
                     message: starter_message.or(message),
                     logdata: starter_logdata.or(logdata),
+                    tags: starter_tags,
+                    version: starter_version,
+                    severity: starter_severity,
+                    audit_logging: starter_audit_logging,
                 });
             }
         }
@@ -360,7 +466,7 @@ pub(super) fn compile(
     if marker_names.len() != marker_count {
         return Err(LoadError::new(1, "duplicate SecMarker name"));
     }
-    Ok((enabled, rules))
+    Ok((enabled, rules, component_signatures))
 }
 
 /// Lower a rule predicate independently of its enclosing rule's phase and actions.
@@ -375,6 +481,11 @@ fn compile_condition(
     let tx_value = variable
         .strip_prefix("TX:")
         .or_else(|| variable.strip_prefix("tx:"));
+    let tx_regex = variable
+        .get(..3)
+        .filter(|prefix| prefix.eq_ignore_ascii_case("TX:"))
+        .and_then(|_| variable.get(3..))
+        .and_then(|tail| tail.strip_prefix('/').and_then(|s| s.strip_suffix('/')));
     let (operator, negated) = source_operator
         .strip_prefix('!')
         .map_or((source_operator, false), |s| (s, true));
@@ -411,6 +522,26 @@ fn compile_condition(
             operator: numeric,
             parameter: parameter.to_owned(),
         })
+    } else if let Some(pattern) = tx_regex {
+        if matches!(operator, MethodOperator::Numeric(_)) {
+            return Err(LoadError::new(
+                line,
+                "TX regex target requires value operator",
+            ));
+        }
+        Ok(RuleCondition::TxRegex {
+            regex: crate::regex::Regex::new(pattern)
+                .map_err(|_| LoadError::new(line, "invalid TX target regex"))?,
+            operator,
+            parameter: parameter.to_owned(),
+            negated,
+        })
+    } else if variable
+        .get(..3)
+        .is_some_and(|p| p.eq_ignore_ascii_case("TX:"))
+        && variable[3..].starts_with('/')
+    {
+        Err(LoadError::new(line, "invalid TX regex target"))
     } else if let Some(name) = tx_value {
         crate::state::TxReference::parse(&format!("TX:{name}"))
             .map_err(|_| LoadError::new(line, "invalid TX variable"))?;
