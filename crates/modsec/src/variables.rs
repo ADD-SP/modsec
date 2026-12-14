@@ -51,8 +51,8 @@ impl RequestVariables {
                     .collect(),
             ),
             b"REQUEST_HEADERS_COUNT" => Some(vec![count_value(request.headers().len())]),
-            b"ARGS" | b"ARGS_GET" | b"ARGS_POST" => Some(arguments(request.arguments())),
-            b"ARGS_NAMES" | b"ARGS_GET_NAMES" | b"ARGS_POST_NAMES" => Some(
+            b"ARGS" => Some(arguments(request.arguments())),
+            b"ARGS_NAMES" => Some(
                 request
                     .arguments()
                     .iter()
@@ -62,9 +62,7 @@ impl RequestVariables {
                     })
                     .collect(),
             ),
-            b"ARGS_COUNT" | b"ARGS_GET_COUNT" | b"ARGS_POST_COUNT" => {
-                Some(vec![count_value(request.arguments().len())])
-            }
+            b"ARGS_COUNT" => Some(vec![count_value(request.arguments().len())]),
             b"REQUEST_BODY" => request.request_body().and_then(one),
             b"RESPONSE_BODY" => request.response_body().and_then(one),
             b"RESPONSE_HEADERS" => request.response_headers().map(headers),
