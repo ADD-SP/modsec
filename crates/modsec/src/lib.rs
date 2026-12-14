@@ -319,8 +319,13 @@ pub struct RuleSet {
     response_body_mime_filter_enabled: bool,
     request_body_policy: request_body::BodyPolicy,
     response_body_mime_types_cleared: bool,
+    cookie_format: u8,
 }
 impl RuleSet {
+    /// Return the effective SecCookieFormat value (0 by default).
+    pub fn cookie_format(&self) -> u8 {
+        self.cookie_format
+    }
     /// Return effective `SecComponentSignature` values in source order.
     ///
     /// Repeated declarations are retained rather than collapsed, so callers
@@ -427,6 +432,7 @@ impl Engine {
         let mut request_body_no_files_limit = 131_072usize;
         let mut request_body_action = request_body::BodyLimitAction::Reject;
         let mut response_body_mime_types_cleared = false;
+        let mut cookie_format = 0u8;
         for logical in source_map.logical_lines() {
             let original_text = logical.text();
             let normalized_text;
@@ -459,6 +465,21 @@ impl Engine {
             }
             if let Ok(directive) = statement::parse_directive(text) {
                 match directive.name {
+                    "SecCookieFormat" => {
+                        cookie_format = directive
+                            .body
+                            .trim()
+                            .parse::<u8>()
+                            .ok()
+                            .filter(|value| *value == 0 || *value == 2)
+                            .ok_or_else(|| {
+                                LoadError::new(
+                                    line,
+                                    "invalid SecCookieFormat value (supported values: 0, 2)",
+                                )
+                            })?;
+                        continue;
+                    }
                     "SecRequestBodyAccess" => {
                         request_body_access = match directive.body.trim() {
                             "On" => request_body::BodyAccess::On,
@@ -636,6 +657,7 @@ impl Engine {
                 engine: body_mode,
             },
             response_body_mime_types_cleared,
+            cookie_format,
         })
     }
 
@@ -1017,6 +1039,23 @@ mod persistent_collection_integration_tests {
         Engine, Request,
         collections::{Collection, CollectionStore},
     };
+
+    #[test]
+    fn cookie_format_accepts_observed_values_and_rejects_unsupported_values() {
+        for (format, expected) in [("0", 0), ("2", 2)] {
+            let rules = Engine
+                .load(&format!("SecCookieFormat {format}\nSecRuleEngine On\n"))
+                .unwrap();
+            assert_eq!(rules.cookie_format(), expected);
+        }
+        for format in ["1", "-1", "x", "3"] {
+            assert!(
+                Engine
+                    .load(&format!("SecCookieFormat {format}\nSecRuleEngine On\n"))
+                    .is_err()
+            );
+        }
+    }
 
     #[test]
     fn secaction_initcol_ip_binds_a_transaction_local_literal_key() {
