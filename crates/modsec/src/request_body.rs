@@ -90,10 +90,10 @@ fn push_json_arg<'a>(
 ) -> Result<(), String> {
     let key = key.ok_or_else(|| "JSON object value has no key".to_owned())?;
     let name = if parents.len() <= 1 {
-        key
+        Cow::Owned(format!("json.{key}"))
     } else {
         Cow::Owned(format!(
-            "{}.{}",
+            "json.{}.{}",
             parents[1..]
                 .iter()
                 .map(Cow::as_ref)
