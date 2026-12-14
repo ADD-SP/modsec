@@ -16,7 +16,7 @@ def configured(rules, audit=True):
     return prefix + rules
 
 cases = [
-    {"v": 1, "id": "smoke-null", "rules": configured('SecRule REQUEST_URI "@streq /x" "id:81001,phase:1,pass,log,msg:marker"'), "transactions": [{"uri": "/x"}]},
+    {"v": 1, "id": "smoke-null", "rules": configured('SecRule REQUEST_URI "@streq /x" "id:81001,phase:1,pass,log,msg:marker"'), "transactions": [{"uri": "/x", "status": 201}]},
     {"v": 1, "id": "smoke-disrupt", "rules": configured('SecRule REQUEST_URI "@streq /x" "id:81002,phase:1,deny,status:403,msg:blocked"'), "transactions": [{"uri": "/x"}]},
     {"v": 1, "id": "smoke-reject", "rules": configured("SecRule REQUEST_URI"), "transactions": [{}, {"uri": "/second"}]},
     {"v": 1, "id": "smoke-empty", "rules": configured(""), "transactions": []},
@@ -75,10 +75,57 @@ with tempfile.TemporaryDirectory(prefix="slate-intervention-") as tmp:
         assert rows[6]["transactions"][0]["http_response"]["status"] == {"available": True, "value": 202}, (name, rows[6])
         assert rows[4]["audit_enabled"] and rows[4]["transactions"][0].get("audit"), (name, rows[4])
         assert rows[7]["audit_enabled"] is False, (name, rows[7])
+        # http_response is the status explicitly supplied by the host. It is
+        # not the status delivered by processResponseHeaders, nor audit data.
+        assert rows[0]["transactions"][0]["http_response"]["status"] == {"available": True, "value": 201}, (name, rows[0])
+        assert rows[0]["transactions"][0].get("intervention") is None, (name, rows[0])
+        for idx, host_status in ((1, 200), (4, 200), (5, 201), (6, 202)):
+            tx = rows[idx]["transactions"][0]
+            if name == "reference":
+                assert tx["http_response"]["status"] == {"available": True, "value": host_status}, (name, idx, tx)
+            elif idx == 1:
+                # Candidate exposes a delivered status, not the host's unconsumed
+                # future response input after early interruption.
+                assert tx["http_response"]["status"] == {"available": False, "value": None}, (name, idx, tx)
+            elif idx == 4:
+                assert tx["http_response"]["status"] == {"available": True, "value": 200}, (name, idx, tx)
+            else:
+                assert tx["http_response"]["status"] == {"available": True, "value": host_status}, (name, idx, tx)
+            assert "ResponseHeaders" not in tx.get("phase_ids", [p.get("phase") for p in tx.get("phases", [])]), (name, idx, tx)
+            audit = tx.get("audit")
+            if name == "reference" and isinstance(audit, str):
+                audit = json.loads(audit)
+            # Public reference runtime reports its default HTTP response 200
+            # in audit even when ResponseHeaders was never delivered.
+            if name == "reference":
+                assert audit["transaction"]["response"]["http_code"] == 200, (idx, audit)
+            else:
+                assert audit["transaction"]["response"]["http_code"] == 200, (idx, audit)
+        # No response phase ran after the phase-1 disruptive intervention.
+        for idx in (1, 4, 5, 6):
+            assert rows[idx]["transactions"][0].get("intervention") is not None, (name, rows[idx])
+        for idx, code in ((4, 307), (5, 302)):
+            action = rows[idx]["transactions"][0]["intervention"]
+            if name == "reference":
+                assert action["status"] == code and action["url"] == "/next", (name, idx, action)
+            else:
+                assert action["status"] == code and action["url"] == list(b"/next"), (name, idx, action)
+        if name == "reference":
+            assert rows[1]["transactions"][0]["intervention"]["status"] == 403
+            assert rows[6]["transactions"][0]["intervention"]["status"] == 403
+        else:
+            assert rows[1]["transactions"][0]["intervention"] == {"status": 403, "type": "deny"}
+            assert rows[6]["transactions"][0]["intervention"] == {"status": 403, "type": "deny"}
         # Reference Transaction::toJSON produces diagnostic audit text even
         # with SecAuditEngine Off; the comparator must use config metadata.
         if name == "candidate":
             assert rows[7]["transactions"][0].get("audit") is None, (name, rows[7])
+            assert rows[7]["transactions"][0].get("audit_logs") == [{"disruptive": False, "message": "off-control", "rule": "81006"}], (name, rows[7])
+        if name == "reference":
+            # Reference toJSON is diagnostic and emits text even with auditing off;
+            # logger callback still captures the pass rule on both adapters.
+            assert isinstance(rows[7]["transactions"][0].get("audit"), str), rows[7]
+        assert any("marker" in str(entry) for entry in rows[0]["transactions"][0].get("audit_logs", rows[0]["transactions"][0].get("logs", []))), (name, rows[0])
         for index in (1, 4, 5, 6):
             tx = rows[index]["transactions"][0]
             assert rows[index]["audit_enabled"] and tx.get("audit"), (name, rows[index])
