@@ -252,6 +252,57 @@ fn duplicate_default_for_same_phase_is_rejected() {
     assert!(error.to_string().contains("once per phase"));
 }
 
+#[test]
+fn omitted_and_repeated_default_phases_resolve_like_v3() {
+    use modsec::{Engine, Outcome, Request};
+
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecDefaultAction \"deny,status:418\"\n",
+            "SecRule REQUEST_METHOD \"@streq POST\" \"id:7093,block\"\n",
+        ))
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("POST"));
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 418,
+            rule_id: 7093
+        }
+    );
+
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecDefaultAction \"phase:1,phase:2,deny,status:419\"\n",
+            "SecRule REQUEST_METHOD \"@streq POST\" \"id:7094,block\"\n",
+        ))
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("POST"));
+    assert_eq!(
+        tx.process_request_body().unwrap(),
+        Outcome::Deny {
+            status: 419,
+            rule_id: 7094
+        }
+    );
+}
+
+#[test]
+fn explicit_block_without_default_action_does_not_intervene() {
+    use modsec::{Engine, Outcome, Request};
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@streq POST\" \"id:7095,phase:1,block,status:409\"\n",
+        ))
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("POST"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.messages()[0].rule_id, 7095);
+}
+
 /// Compile the entire unchanged setup file through the public engine API.
 #[test]
 #[ignore = "requires the pinned §A CRS checkout"]
