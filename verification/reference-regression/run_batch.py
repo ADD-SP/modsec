@@ -37,20 +37,30 @@ def main():
     root = pathlib.Path(sys.argv[1]).resolve()
     if not root.is_dir():
         raise SystemExit(f"not a fixture directory: {root}")
-    totals = {"cases": 0, "observed": 0, "unhandled": 0, "failures": 0}
+    # Each source row contributes exactly once to one terminal class.  `observed`
+    # means the requested predicate was checked and matched (or no supported
+    # predicate was requested); it is not a claim that every fixture field was checked.
+    totals = {"cases": 0, "observed": 0, "unhandled": 0, "failures": 0,
+              "categories": {}}
+
+    def count(item):
+        status = item["status"]
+        totals["cases"] += 1
+        totals["failures" if status == "failure" else status] += 1
+        category = item.get("category", status)
+        totals["categories"][category] = totals["categories"].get(category, 0) + 1
     for path in sorted(root.rglob("*.json")):
         try:
             records = json.loads(path.read_text(encoding="utf-8"))
         except (OSError, UnicodeError, json.JSONDecodeError) as error:
             print(json.dumps({"source": str(path), "status": "unhandled", "reason": str(error)}))
-            totals["unhandled"] += 1
+            count({"status": "unhandled", "category": "invalid_fixture_json"})
             continue
         if not isinstance(records, list):
             print(json.dumps({"source": str(path), "status": "unhandled", "reason": "root is not record list"}))
-            totals["unhandled"] += 1
+            count({"status": "unhandled", "category": "invalid_fixture_shape"})
             continue
         for index, record in enumerate(records):
-            totals["cases"] += 1
             result = subprocess.run([sys.executable, str(SINGLE), str(path), str(index)],
                                     text=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
             source = f"{path}:{index}"
@@ -64,7 +74,6 @@ def main():
                     item.update({"status": "failure", "category": "expected_parser_error_but_loaded",
                                  "expected_parser_error_regex": parser_error,
                                  "actual_parser_error": None, "assertion": "mismatch"})
-                    totals["failures"] += 1
                 else:
                     unavailable = {}
                     assertions = {}
@@ -81,7 +90,6 @@ def main():
                                                        "matched" if matched else "mismatch"}
                                     if not matched:
                                         item.update({"status": "failure", "category": "error_log_assertion_mismatch"})
-                                        totals["failures"] += 1
                             else:
                                 unavailable[key] = {"expected": expected[key],
                                                     "assertion": "unavailable_evidence"}
@@ -94,17 +102,22 @@ def main():
                         if result["assertion"] != "unavailable_evidence":
                             if result["assertion"] == "mismatch":
                                 item.update({"status": "failure", "category": "redirect_url_assertion_mismatch"})
-                                totals["failures"] += 1
-                            else:
-                                totals["observed"] += 1
                         else:
                             unavailable["redirect_url"] = result
-                            totals["observed"] += 1
-                    else:
-                        totals["observed"] += 1
                     item["expected_assertions"] = unavailable
                     item["assertions"] = assertions
                     item["unverified_expected_fields"] = sorted(unavailable)
+                    if item["status"] == "observed":
+                        item["category"] = ("missing_assertion_evidence" if unavailable else
+                                             "native_observation")
+                    # Successful parser rejection is an observed, matched
+                    # predicate, unlike a load rejection lacking that predicate.
+                    if (item["status"] == "failure" and
+                            item.get("category") == "expected_parser_error_match"):
+                        item["status"] = "observed"
+                # Count only after all predicates have had a chance to classify
+                # the row; an assertion mismatch must never also count observed.
+                count(item)
             else:
                 message = result.stderr.strip()
                 unsupported = message.startswith("unsupported ") or "native reference runner not found" in message
@@ -129,12 +142,14 @@ def main():
                             item["category"] = ("expected_parser_error_match" if matched is True else
                                                  "expected_parser_error_mismatch" if matched is False else
                                                  "expected_parser_error_unvalidated")
+                            if matched is True:
+                                item["status"] = "observed"
                         else:
                             item["assertion"] = "missing"
                             item["category"] = "unexpected_reference_load_rejection"
                     else:
                         item["category"] = category
-                totals["unhandled" if unsupported else "failures"] += 1
+                count(item)
             print(json.dumps(item, sort_keys=True))
     print(json.dumps({"summary": totals}, sort_keys=True))
     return 0

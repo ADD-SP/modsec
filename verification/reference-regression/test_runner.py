@@ -176,6 +176,11 @@ class RunnerTests(unittest.TestCase):
             self.assertTrue(row["observation"]["server_log"])
             self.assertEqual(row["assertions"]["error_log"]["assertion"],
                              "mismatch" if status == "failure" else "matched")
+            summary = json.loads(result.stdout.splitlines()[-1])["summary"]
+            self.assertEqual((summary["cases"], summary["observed"], summary["failures"],
+                              summary["unhandled"]), (1, int(status == "observed"),
+                                                       int(status == "failure"), 0))
+            self.assertEqual(sum(summary["categories"].values()), summary["cases"])
 
     def test_redirect_url_missing_stage_evidence_is_not_negative(self):
         self.assertEqual(compare_redirect_url("https://example.invalid/", None),
