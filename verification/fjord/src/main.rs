@@ -882,21 +882,24 @@ mod tests {
 
     #[test]
     fn source_alternative_ledger_is_total_and_does_not_overclaim_fallbacks() {
-        use grammar::AlternativeClass::{ConcreteWitness, NeedsResource, Unsupported};
-        let mut counts = [0usize; 3];
+        use grammar::AlternativeClass::{
+            ConcreteWitness, KnownReferenceReject, NeedsResource, Unsupported,
+        };
+        let mut counts = [0usize; 4];
         for ordinal in 0..grammar::INVENTORY.iter().map(|(_, n)| n).sum::<usize>() {
             let class = grammar::classify_alternative(ordinal)
                 .expect("each extracted source alternative is classified");
             counts[match class {
                 ConcreteWitness => 0,
-                NeedsResource => 1,
-                Unsupported => 2,
+                KnownReferenceReject => 1,
+                NeedsResource => 2,
+                Unsupported => 3,
             }] += 1;
             if class != ConcreteWitness {
                 assert!(grammar::derive_source_alternative(ordinal, 930001).is_none());
             }
         }
-        assert!(counts[0] > 0 && counts[2] > 0);
+        assert!(counts[0] > 0 && counts[1] > 0 && counts[3] > 0);
         assert_eq!(counts.iter().sum::<usize>(), 459);
     }
 }

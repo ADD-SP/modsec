@@ -120,6 +120,7 @@ pub fn witnessed_source_ordinal(index: u64, seed: u64) -> Option<usize> {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum AlternativeClass {
     ConcreteWitness,
+    KnownReferenceReject,
     NeedsResource,
     Unsupported,
 }
@@ -132,6 +133,11 @@ pub fn classify_alternative(ordinal: usize) -> Option<AlternativeClass> {
     // or executing a script would violate the synthetic-only boundary.
     if production == "expression" && rhs.contains("DIRECTIVE_SECRULESCRIPT") {
         return Some(AlternativeClass::NeedsResource);
+    }
+    if production == "act"
+        && (rhs.contains("ACTION_NOT_SUPPORTED") || rhs.starts_with("ACTION_VER "))
+    {
+        return Some(AlternativeClass::KnownReferenceReject);
     }
     let witnessed = match production {
         "var" => variable_witness(rhs).is_some(),
@@ -970,7 +976,7 @@ mod tests {
                 .expect("official unsupported action exists");
             assert_eq!(
                 classify_alternative(ordinal),
-                Some(AlternativeClass::Unsupported)
+                Some(AlternativeClass::KnownReferenceReject)
             );
             assert!(derive_source_alternative(ordinal, 42).is_none());
         }
@@ -980,7 +986,7 @@ mod tests {
             .expect("official version action exists");
         assert_eq!(
             classify_alternative(version_action),
-            Some(AlternativeClass::Unsupported)
+            Some(AlternativeClass::KnownReferenceReject)
         );
     }
 
