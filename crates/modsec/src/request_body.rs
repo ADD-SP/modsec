@@ -13,6 +13,78 @@
 //! assert!(d.inbound_data_error());
 //! ```
 
+use json_event_parser::{JsonEvent, LowLevelJsonParser};
+use std::borrow::Cow;
+
+/// Parse the supported flat object subset of a JSON request body.
+///
+/// Top-level string, number, boolean and null members become request arguments;
+/// nested containers and top-level non-objects are deliberately rejected.
+/// The parser validates the entire document and enforces the configured
+/// container depth. Keys and strings borrow from the input when unescaped.
+pub(crate) fn parse_json_arguments(
+    body: &[u8],
+    max_depth: usize,
+) -> Result<Vec<crate::OwnedArgument<'_>>, String> {
+    let mut parser = LowLevelJsonParser::new().with_max_stack_size(max_depth);
+    let mut rest = body;
+    let mut arguments = Vec::new();
+    let mut root = false;
+    let mut root_done = false;
+    let mut key: Option<Cow<'_, str>> = None;
+    loop {
+        let result = parser.parse_next(rest, true);
+        rest = &rest[result.consumed_bytes..];
+        let Some(event) = result.event else { break };
+        let event = event.map_err(|e| e.to_string())?;
+        match event {
+            JsonEvent::StartObject if !root && !root_done => root = true,
+            JsonEvent::EndObject if root => {
+                root = false;
+                root_done = true;
+            }
+            JsonEvent::ObjectKey(k) if root => key = Some(k),
+            JsonEvent::String(v) if root => push_json_arg(&mut arguments, key.take(), v)?,
+            JsonEvent::Number(v) if root => push_json_arg(&mut arguments, key.take(), v)?,
+            JsonEvent::Boolean(v) if root => {
+                push_json_arg(&mut arguments, key.take(), Cow::Owned(v.to_string()))?
+            }
+            JsonEvent::Null if root => {
+                push_json_arg(&mut arguments, key.take(), Cow::Borrowed(""))?
+            }
+            JsonEvent::StartArray | JsonEvent::StartObject => {
+                return Err("nested JSON containers are unsupported".into());
+            }
+            JsonEvent::EndArray => return Err("JSON array root is unsupported".into()),
+            _ => return Err("JSON value must be a top-level object".into()),
+        }
+    }
+    if !root_done || !rest.iter().all(u8::is_ascii_whitespace) {
+        return Err("incomplete JSON object or trailing data".into());
+    }
+    Ok(arguments)
+}
+
+fn push_json_arg<'a>(
+    out: &mut Vec<crate::OwnedArgument<'a>>,
+    key: Option<Cow<'a, str>>,
+    value: Cow<'a, str>,
+) -> Result<(), String> {
+    let key = key.ok_or_else(|| "JSON object value has no key".to_owned())?;
+    out.push(crate::OwnedArgument {
+        name: cow_bytes(key),
+        value: cow_bytes(value),
+    });
+    Ok(())
+}
+
+fn cow_bytes<'a>(s: Cow<'a, str>) -> crate::ArgumentBytes<'a> {
+    match s {
+        Cow::Borrowed(s) => crate::ArgumentBytes::Borrowed(s.as_bytes()),
+        Cow::Owned(s) => crate::ArgumentBytes::Decoded(s.into_bytes()),
+    }
+}
+
 /// Whether request-body inspection is enabled.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum BodyAccess {
@@ -112,6 +184,20 @@ impl BodyPolicy {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn json_parser_extracts_flat_object_scalars_and_checks_depth() {
+        let args =
+            parse_json_arguments(br#"{"fruit":"pear","count":3,"ripe":true,"empty":null}"#, 4)
+                .unwrap();
+        assert_eq!(args.len(), 4);
+        assert_eq!(args[0].name.as_bytes(), b"fruit");
+        assert_eq!(args[0].value.as_bytes(), b"pear");
+        assert_eq!(args[1].value.as_bytes(), b"3");
+        assert_eq!(args[2].value.as_bytes(), b"true");
+        assert_eq!(args[3].value.as_bytes(), b"");
+        assert!(parse_json_arguments(br#"{"nested":{"color":"blue"}}"#, 4).is_err());
+        assert!(parse_json_arguments(br#"{"broken":}"#, 4).is_err());
+    }
     fn policy(
         access: BodyAccess,
         limit: usize,

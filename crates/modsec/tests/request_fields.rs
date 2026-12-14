@@ -47,7 +47,44 @@ fn body_processor_default_is_content_type_derived_and_transaction_local() {
     let form = rules.transaction(Request::new("POST").with_headers(&form_headers));
     let json = rules.transaction(Request::new("POST").with_headers(&json_headers));
     assert_eq!(form.request_body_processor(), "URLENCODED");
-    assert_eq!(json.request_body_processor(), "");
+    assert_eq!(json.request_body_processor(), "JSON");
+}
+
+#[test]
+fn json_body_arguments_are_extracted_and_errors_are_observable() {
+    let rules = modsec::Engine.load("SecRuleEngine On\n").unwrap();
+    let headers = [Header {
+        name: b"Content-Type",
+        value: b"application/json",
+    }];
+    let body = br#"{"fruit":"pear","color":"green","count":2}"#;
+    let mut tx = rules.transaction(
+        Request::new("POST")
+            .with_headers(&headers)
+            .with_request_body(body),
+    );
+    tx.process_request_headers().unwrap();
+    tx.process_request_body().unwrap();
+    let args = tx.request_body_arguments().unwrap();
+    assert_eq!(
+        args.iter()
+            .map(|a| (a.name.as_bytes(), a.value.as_bytes()))
+            .collect::<Vec<_>>(),
+        vec![
+            (b"fruit".as_slice(), b"pear".as_slice()),
+            (b"color", b"green"),
+            (b"count", b"2")
+        ]
+    );
+
+    let malformed = b"{bad";
+    let mut tx = rules.transaction(
+        Request::new("POST")
+            .with_headers(&headers)
+            .with_request_body(malformed),
+    );
+    tx.process_request_headers().unwrap();
+    assert!(tx.process_request_body().is_err());
 }
 
 #[test]

@@ -361,6 +361,21 @@ impl RuleSet {
                 })
                 .filter(|v| v.eq_ignore_ascii_case(b"application/x-www-form-urlencoded"))
                 .map(|_| "URLENCODED".to_owned())
+                .or_else(|| {
+                    request
+                        .headers()
+                        .iter()
+                        .find(|h| h.name.eq_ignore_ascii_case(b"Content-Type"))
+                        .map(|h| {
+                            h.value
+                                .split(|b| *b == b';')
+                                .next()
+                                .unwrap_or_default()
+                                .trim_ascii()
+                        })
+                        .filter(|v| v.eq_ignore_ascii_case(b"application/json"))
+                        .map(|_| "JSON".to_owned())
+                })
                 .unwrap_or_default(),
             request_body_arguments: None,
             collections: self.collections.clone(),
@@ -866,6 +881,16 @@ impl<'s, 'r> Transaction<'s, 'r> {
                     },
                 )
                 .map_err(|_| TransactionError::State(state::StateError::PreviousExecutionFailed))?,
+            );
+        }
+        if !self.body_processed
+            && self.request_body_processor == "JSON"
+            && self.request.request_body().is_some()
+        {
+            self.request_body_arguments = Some(
+                request_body::parse_json_arguments(decision.inspected_body(), 512).map_err(
+                    |_| TransactionError::State(state::StateError::PreviousExecutionFailed),
+                )?,
             );
         }
         let request = if self.request.request_body().is_some() {
