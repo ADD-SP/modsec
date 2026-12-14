@@ -132,7 +132,6 @@ pub(super) fn request_headers(
                 } else {
                     any
                 }
-                }
             }
             RuleCondition::TxValue {
                 name,
