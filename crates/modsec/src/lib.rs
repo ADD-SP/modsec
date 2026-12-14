@@ -1231,6 +1231,10 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 self.request_body_supports_no_files_limit,
             );
         self.request_body_decision = Some(decision);
+        if decision.inbound_data_error() {
+            self.request_body_error = true;
+            self.request_body_error_message = Some("request body exceeded configured limit".into());
+        }
         if decision.rejected() {
             self.body_processed = true;
             return Ok(Outcome::RequestBodyRejected { status: 403 });
