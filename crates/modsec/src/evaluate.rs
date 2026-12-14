@@ -125,12 +125,16 @@ pub(super) fn request_headers(
                             Some(values)
                         } else {
                             crate::RequestVariables::resolve_with_processor(
-                                request, selector.as_bytes(), request_body_processor,
+                                request,
+                                selector.as_bytes(),
+                                request_body_processor,
                             )
                         }
                     } else {
                         crate::RequestVariables::resolve_with_processor(
-                            request, selector.as_bytes(), request_body_processor,
+                            request,
+                            selector.as_bytes(),
+                            request_body_processor,
                         )
                     };
                     if let Some(values) = candidate_values {
