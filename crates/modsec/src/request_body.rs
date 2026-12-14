@@ -16,20 +16,18 @@
 use json_event_parser::{JsonEvent, LowLevelJsonParser};
 use std::borrow::Cow;
 
-/// Parse the supported flat object subset of a JSON request body.
-///
-/// Top-level string, number, boolean and null members become request arguments;
-/// nested containers and top-level non-objects are deliberately rejected.
-/// The parser validates the entire document and enforces the configured
-/// container depth. Keys and strings borrow from the input when unescaped.
+/// Parse object members of a JSON request body into native request arguments.
+/// Object paths are joined with dots; arrays and non-object roots are unsupported.
 pub(crate) fn parse_json_arguments(
     body: &[u8],
     max_depth: usize,
 ) -> Result<Vec<crate::OwnedArgument<'_>>, String> {
-    let mut parser = LowLevelJsonParser::new().with_max_stack_size(max_depth);
+    // The parser's stack also tracks lexical/token state; it is not the JSON
+    // object nesting depth configured by SecRequestBodyJsonDepthLimit.
+    let mut parser = LowLevelJsonParser::new();
     let mut rest = body;
     let mut arguments = Vec::new();
-    let mut root = false;
+    let mut path: Vec<Cow<'_, str>> = Vec::new();
     let mut root_done = false;
     let mut key: Option<Cow<'_, str>> = None;
     loop {
@@ -38,24 +36,43 @@ pub(crate) fn parse_json_arguments(
         let Some(event) = result.event else { break };
         let event = event.map_err(|e| e.to_string())?;
         match event {
-            JsonEvent::StartObject if !root && !root_done => root = true,
-            JsonEvent::EndObject if root => {
-                root = false;
-                root_done = true;
+            JsonEvent::StartObject if !root_done && path.is_empty() && key.is_none() => {
+                if max_depth == 0 {
+                    return Err("JSON object depth limit exceeded".to_owned());
+                }
+                path.push(Cow::Borrowed(""));
             }
-            JsonEvent::ObjectKey(k) if root => key = Some(k),
-            JsonEvent::String(v) if root => push_json_arg(&mut arguments, key.take(), v)?,
-            JsonEvent::Number(v) if root => push_json_arg(&mut arguments, key.take(), v)?,
-            JsonEvent::Boolean(v) if root => {
-                push_json_arg(&mut arguments, key.take(), Cow::Owned(v.to_string()))?
+            JsonEvent::StartObject if !root_done => {
+                if path.len() >= max_depth {
+                    return Err("JSON object depth limit exceeded".to_owned());
+                }
+                let child = key
+                    .take()
+                    .ok_or_else(|| "JSON object has no key".to_owned())?;
+                path.push(child);
             }
-            JsonEvent::Null if root => {
-                push_json_arg(&mut arguments, key.take(), Cow::Borrowed(""))?
+            JsonEvent::EndObject if !path.is_empty() => {
+                path.pop();
+                if path.is_empty() {
+                    root_done = true;
+                }
             }
-            JsonEvent::StartArray | JsonEvent::StartObject => {
-                return Err("nested JSON containers are unsupported".into());
+            JsonEvent::ObjectKey(k) if !path.is_empty() => key = Some(k),
+            JsonEvent::String(v) if !path.is_empty() => {
+                push_json_arg(&mut arguments, &path, key.take(), v)?
             }
-            JsonEvent::EndArray => return Err("JSON array root is unsupported".into()),
+            JsonEvent::Number(v) if !path.is_empty() => {
+                push_json_arg(&mut arguments, &path, key.take(), v)?
+            }
+            JsonEvent::Boolean(v) if !path.is_empty() => {
+                push_json_arg(&mut arguments, &path, key.take(), Cow::Owned(v.to_string()))?
+            }
+            JsonEvent::Null if !path.is_empty() => {
+                push_json_arg(&mut arguments, &path, key.take(), Cow::Borrowed(""))?
+            }
+            JsonEvent::StartArray | JsonEvent::EndArray => {
+                return Err("JSON arrays are unsupported".into());
+            }
             _ => return Err("JSON value must be a top-level object".into()),
         }
     }
@@ -67,12 +84,26 @@ pub(crate) fn parse_json_arguments(
 
 fn push_json_arg<'a>(
     out: &mut Vec<crate::OwnedArgument<'a>>,
+    parents: &[Cow<'a, str>],
     key: Option<Cow<'a, str>>,
     value: Cow<'a, str>,
 ) -> Result<(), String> {
     let key = key.ok_or_else(|| "JSON object value has no key".to_owned())?;
+    let name = if parents.len() <= 1 {
+        key
+    } else {
+        Cow::Owned(format!(
+            "{}.{}",
+            parents[1..]
+                .iter()
+                .map(Cow::as_ref)
+                .collect::<Vec<_>>()
+                .join("."),
+            key
+        ))
+    };
     out.push(crate::OwnedArgument {
-        name: cow_bytes(key),
+        name: cow_bytes(name),
         value: cow_bytes(value),
     });
     Ok(())
@@ -222,8 +253,19 @@ mod tests {
         assert_eq!(args[1].value.as_bytes(), b"3");
         assert_eq!(args[2].value.as_bytes(), b"true");
         assert_eq!(args[3].value.as_bytes(), b"");
-        assert!(parse_json_arguments(br#"{"nested":{"color":"blue"}}"#, 4).is_err());
+        assert_eq!(
+            parse_json_arguments(br#"{"nested":{"color":"blue"}}"#, 4).unwrap()[0]
+                .name
+                .as_bytes(),
+            b"nested.color"
+        );
         assert!(parse_json_arguments(br#"{"broken":}"#, 4).is_err());
+        let malformed_nested = parse_json_arguments(br#"{"orchard":{"plum":}}"#, 4)
+            .expect_err("malformed nested JSON must fail at the parser boundary");
+        assert!(!malformed_nested.is_empty());
+        let over_depth = parse_json_arguments(br#"{"grove":{"plum":"ripe"}}"#, 1)
+            .expect_err("configured JSON object depth must fail at the parser boundary");
+        assert!(over_depth.contains("depth limit"));
     }
     fn policy(
         access: BodyAccess,

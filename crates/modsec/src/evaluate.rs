@@ -34,6 +34,7 @@ pub(super) fn request_headers(
     ip_collection_key: &mut Option<String>,
     request_body_processor: &mut String,
     request_body_error: bool,
+    request_body_error_message: Option<&str>,
     audit_override: &mut Option<crate::AuditEngineMode>,
     collections: &CollectionStore,
     global_binding: &crate::collections::GlobalBinding,
@@ -82,7 +83,7 @@ pub(super) fn request_headers(
         let mut capture_subject: Option<Vec<u8>> = None;
         let mut tx_regex_matches = Vec::new();
         let mut rule_matches = true;
-        let mut matched = None;
+        let mut matched: Option<(Vec<u8>, Vec<u8>)> = None;
         for condition in conditions(&rule.condition) {
             let (leaf_matches, leaf_matched) = match condition {
                 // `conditions` recursively flattens groups, so reaching this arm
@@ -116,6 +117,7 @@ pub(super) fn request_headers(
                         .as_deref()
                         .unwrap_or(parameter.as_bytes());
                     let mut matched_context = None;
+                    let prior_match_context = matched.clone();
                     let mut any = false;
                     let mut has_candidate = false;
                     let selected = compiled_targets
@@ -129,6 +131,56 @@ pub(super) fn request_headers(
                             _ => TransactionError::InvalidTxSelector(error.to_string()),
                         })?;
                     for (selector_index, selector) in selectors.iter().enumerate() {
+                        if selector.eq_ignore_ascii_case("MATCHED_VAR") {
+                            // MATCHED_VAR is scoped to the current rule evaluation.
+                            // In a chain, `matched` carries the preceding member's
+                            // successful context; an independent rule starts with
+                            // no context even though macros retain transaction state.
+                            if let Some((value, name)) = prior_match_context.as_ref() {
+                                let context_name = name.clone();
+                                has_candidate = true;
+                                let transformed =
+                                    crate::apply_transformations(value, &rule.transformations);
+                                let candidate = transformed.as_ref();
+                                let matched = match operator {
+                                    MethodOperator::UnconditionalMatch => true,
+                                    MethodOperator::String(op) => {
+                                        op.evaluate(candidate, operator_parameter)
+                                    }
+                                    MethodOperator::Numeric(op) => {
+                                        op.evaluate(candidate, operator_parameter)
+                                    }
+                                    MethodOperator::Phrase(matcher) => matcher.is_match(candidate),
+                                    MethodOperator::ValidateByteRange(range) => {
+                                        range.matches(candidate)
+                                    }
+                                    MethodOperator::ValidateUrlEncoding => {
+                                        crate::validation::invalid_url_encoding(candidate)
+                                    }
+                                    MethodOperator::ValidateUtf8Encoding => {
+                                        crate::validation::invalid_utf8_encoding(candidate)
+                                    }
+                                    MethodOperator::IpMatch(matcher) => matcher.evaluate(candidate),
+                                    MethodOperator::Custom(operator) => operator
+                                        .evaluate(candidate, operator_parameter)
+                                        .map_err(crate::TransactionError::Operator)?,
+                                    MethodOperator::Regex { regex, .. } => {
+                                        let found = regex.captures(candidate)?;
+                                        let yes = found.is_some();
+                                        if yes && captures.is_none() {
+                                            captures = found;
+                                            capture_subject = Some(candidate.to_vec());
+                                        }
+                                        yes
+                                    }
+                                };
+                                any |= crate::operators::negate(matched, *negated);
+                                if matched {
+                                    matched_context = Some((candidate.to_vec(), context_name));
+                                }
+                            }
+                            continue;
+                        }
                         if let Some(name) = selector
                             .strip_prefix("GLOBAL.")
                             .or_else(|| selector.strip_prefix("GLOBAL:"))
@@ -256,6 +308,7 @@ pub(super) fn request_headers(
                                     selector.as_bytes(),
                                     request_body_processor,
                                     request_body_error,
+                                    request_body_error_message,
                                 )
                             }
                         } else {
@@ -264,6 +317,7 @@ pub(super) fn request_headers(
                                 selector.as_bytes(),
                                 request_body_processor,
                                 request_body_error,
+                                request_body_error_message,
                             )
                         };
                         if let Some(values) = candidate_values {
@@ -500,6 +554,7 @@ pub(super) fn request_headers(
                         selector.as_bytes(),
                         request_body_processor,
                         request_body_error,
+                        request_body_error_message,
                     )
                     .map_or(0, |values| values.len());
                     let bytes = count.to_string().into_bytes();
@@ -575,14 +630,25 @@ pub(super) fn request_headers(
         if !rule_matches {
             continue;
         }
+        if let Some((value, name)) = &matched {
+            state.set_matched(value.clone(), name.clone());
+        }
         // SecAction metadata without `msg` is not a host-visible RuleMessage;
         // keep the established SecRule behavior unchanged.
         if rule.log && (rule.message.is_some() || !matches!(rule.condition, RuleCondition::Always))
         {
+            let expand_body_error_macro = |text: &Option<String>| {
+                text.as_ref().map(|text| {
+                    text.replace(
+                        "%{REQBODY_ERROR_MSG}",
+                        request_body_error_message.unwrap_or(""),
+                    )
+                })
+            };
             messages.push(crate::RuleMessage {
                 rule_id: rule.id,
-                message: rule.message.clone(),
-                logdata: rule.logdata.clone(),
+                message: expand_body_error_macro(&rule.message),
+                logdata: expand_body_error_macro(&rule.logdata),
                 tags: rule.tags.clone(),
                 version: rule.version.clone(),
                 severity: rule.severity.clone(),
@@ -595,6 +661,9 @@ pub(super) fn request_headers(
         for action in &rule.actions {
             match action {
                 RuleAction::Pass => {}
+                // Native 3.0.17 accepts this control as a generic Action; it
+                // has no observable effect on its transaction.
+                RuleAction::ForceRequestBodyVariable => {}
                 RuleAction::RequestBodyProcessorUrlEncoded => {
                     *request_body_processor = "URLENCODED".to_owned();
                 }
@@ -786,7 +855,27 @@ pub(super) fn request_headers(
                         }
                     }
                 }
-                RuleAction::InitIp { key } => pending_ip_key = Some(key.clone()),
+                RuleAction::InitIp { key } => {
+                    let expanded = match state.expand_bytes_with_request(
+                        key,
+                        None,
+                        Some(request.method()),
+                        Some(request),
+                    ) {
+                        Ok(expanded) => expanded,
+                        Err(StateError::MissingVariable(_)) => continue,
+                        Err(error) => return Err(TransactionError::State(error)),
+                    };
+                    // Native v3.0.17 leaves the current binding unchanged
+                    // when a macro source is absent (empty expansion).
+                    if expanded.is_empty() {
+                        continue;
+                    }
+                    pending_ip_key = Some(
+                        String::from_utf8(expanded)
+                            .map_err(|_| StateError::InvalidCollectionKey)?,
+                    );
+                }
                 RuleAction::InitGlobal { key } => pending_global_key = Some(key.clone()),
                 RuleAction::Deny { status } => {
                     if mode == RuleEngineMode::On {
@@ -911,6 +1000,7 @@ mod tests {
                 &mut None,
                 &mut String::new(),
                 false,
+                None,
                 &mut None,
                 &empty_store(),
                 &crate::collections::GlobalCollection::new().bind(),
@@ -938,6 +1028,7 @@ mod tests {
                 &mut None,
                 &mut String::new(),
                 false,
+                None,
                 &mut None,
                 &empty_store(),
                 &crate::collections::GlobalCollection::new().bind(),
@@ -962,6 +1053,7 @@ mod tests {
                 &mut None,
                 &mut String::new(),
                 false,
+                None,
                 &mut None,
                 &empty_store(),
                 &crate::collections::GlobalCollection::new().bind(),
@@ -1037,6 +1129,7 @@ mod tests {
                 &mut None,
                 &mut String::new(),
                 false,
+                None,
                 &mut None,
                 &empty_store(),
                 &crate::collections::GlobalCollection::new().bind(),
@@ -1093,6 +1186,7 @@ mod tests {
                 &mut None,
                 &mut String::new(),
                 false,
+                None,
                 &mut None,
                 &empty_store(),
                 &crate::collections::GlobalCollection::new().bind(),

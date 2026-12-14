@@ -41,7 +41,10 @@ fn process_line(line: &str) -> String {
             "escapeSeqDecode" => Some(Transformation::EscapeSeqDecode),
             "cssDecode" => Some(Transformation::CssDecode),
             "normalizePath" => Some(Transformation::NormalizePath),
+            "normalisePath" => Some(Transformation::NormalizePath),
             "normalizePathWin" => Some(Transformation::NormalizePathWin),
+            "normalisePathWin" => Some(Transformation::NormalizePathWin),
+            "cmd_line" => Some(Transformation::CmdLine),
             "base64Decode" => Some(Transformation::Base64Decode),
             "length" => Some(Transformation::Length),
             "replaceComments" => Some(Transformation::ReplaceComments),
@@ -129,6 +132,9 @@ struct StageFrame {
     version: Vec<u8>,
     headers: Vec<(Vec<u8>, Vec<u8>)>,
     body: Option<Vec<u8>>,
+    response_status: Option<u16>,
+    response_headers: Vec<(Vec<u8>, Vec<u8>)>,
+    response_body: Option<Vec<u8>>,
 }
 
 fn run_stage_stream() -> bool {
@@ -192,6 +198,9 @@ fn run_stage_stream() -> bool {
                 version,
                 headers: Vec::new(),
                 body: None,
+                response_status: None,
+                response_headers: Vec::new(),
+                response_body: None,
             });
         } else if fields.len() == 4 && fields[0] == "HEADER" {
             let Some(stage) = stages.last_mut().filter(|s| s.id == fields[1]) else {
@@ -219,6 +228,45 @@ fn run_stage_stream() -> bool {
                     framing_failed = true;
                 }
             }
+        } else if fields.len() == 3 && fields[0] == "RESPONSE_STATUS" {
+            let Some(stage) = stages.last_mut().filter(|s| s.id == fields[1]) else {
+                println!("FRAME\terror\tresponse_status_without_stage");
+                framing_failed = true;
+                continue;
+            };
+            match fields[2].parse::<u16>() {
+                Ok(status) if (100..=599).contains(&status) => stage.response_status = Some(status),
+                _ => {
+                    println!("FRAME\terror\tinvalid_response_status");
+                    framing_failed = true;
+                }
+            }
+        } else if fields.len() == 4 && fields[0] == "RESPONSE_HEADER" {
+            let Some(stage) = stages.last_mut().filter(|s| s.id == fields[1]) else {
+                println!("FRAME\terror\tresponse_header_without_stage");
+                framing_failed = true;
+                continue;
+            };
+            match (decode(fields[2]), decode(fields[3])) {
+                (Ok(n), Ok(v)) => stage.response_headers.push((n, v)),
+                _ => {
+                    println!("FRAME\terror\tinvalid_response_header_hex");
+                    framing_failed = true;
+                }
+            }
+        } else if fields.len() == 3 && fields[0] == "RESPONSE_BODY" {
+            let Some(stage) = stages.last_mut().filter(|s| s.id == fields[1]) else {
+                println!("FRAME\terror\tresponse_body_without_stage");
+                framing_failed = true;
+                continue;
+            };
+            match decode(fields[2]) {
+                Ok(body) => stage.response_body = Some(body),
+                Err(error) => {
+                    println!("FRAME\terror\t{error}");
+                    framing_failed = true;
+                }
+            }
         } else {
             println!("FRAME\terror\tmalformed_or_unsupported");
             framing_failed = true;
@@ -233,6 +281,17 @@ fn run_stage_stream() -> bool {
     if framing_failed {
         return false;
     }
+    for stage in &stages {
+        if (stage.response_body.is_some() || !stage.response_headers.is_empty())
+            && stage.response_status.is_none()
+        {
+            println!("FRAME\terror\tresponse_fields_require_status");
+            framing_failed = true;
+        }
+    }
+    if framing_failed {
+        return false;
+    }
     let mut stage_failed = false;
     for stage in stages {
         let StageFrame {
@@ -242,6 +301,9 @@ fn run_stage_stream() -> bool {
             version,
             headers: raw_headers,
             body,
+            response_status,
+            response_headers: raw_response_headers,
+            response_body,
         } = stage;
         let Some(set) = rules.as_ref() else {
             println!("STAGE\t{id}\terror\trules_unavailable");
@@ -257,6 +319,19 @@ fn run_stage_stream() -> bool {
         }
         if let Some(body) = body.as_deref() {
             request = request.with_request_body(body);
+        }
+        let response_headers: Vec<_> = raw_response_headers
+            .iter()
+            .map(|(name, value)| Header { name, value })
+            .collect();
+        if let Some(status) = response_status {
+            request = request.with_response_status(status);
+        }
+        if response_status.is_some() || !response_headers.is_empty() {
+            request = request.with_response_headers(&response_headers);
+        }
+        if let Some(body) = response_body.as_deref() {
+            request = request.with_response_body(body);
         }
         let mut tx = set.transaction(request);
         match tx.process_request_headers() {
@@ -288,6 +363,40 @@ fn run_stage_stream() -> bool {
                 Err(error) => {
                     println!("STAGE\t{id}\tBODY\terror\t{error}");
                     stage_failed = true;
+                }
+            }
+        }
+        if response_status.is_some() {
+            match tx.process_response_headers() {
+                Ok(outcome) => println!(
+                    "STAGE\t{id}\tRESPONSE_HEADERS\t{:?}\t{}",
+                    outcome,
+                    tx.messages()
+                        .iter()
+                        .map(|m| m.rule_id.to_string())
+                        .collect::<Vec<_>>()
+                        .join(",")
+                ),
+                Err(error) => {
+                    println!("STAGE\t{id}\tRESPONSE_HEADERS\terror\t{error}");
+                    stage_failed = true;
+                }
+            }
+            if response_body.is_some() {
+                match tx.process_response_body() {
+                    Ok(outcome) => println!(
+                        "STAGE\t{id}\tRESPONSE_BODY\t{:?}\t{}",
+                        outcome,
+                        tx.messages()
+                            .iter()
+                            .map(|m| m.rule_id.to_string())
+                            .collect::<Vec<_>>()
+                            .join(",")
+                    ),
+                    Err(error) => {
+                        println!("STAGE\t{id}\tRESPONSE_BODY\terror\t{error}");
+                        stage_failed = true;
+                    }
                 }
             }
         }

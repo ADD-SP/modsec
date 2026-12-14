@@ -74,6 +74,9 @@ peg::parser! {
     grammar statement() for str {
         rule ws() = [' ' | '\t' | '\r' | '\n']+
         rule quoted() = "\"" (!"\"" "\\" [_] / !"\"" [_])* "\""
+        rule legacy_operand() = quoted() / (![' ' | '\t' | '\r' | '\n' | '"' | '#'] [_])+
+        pub rule legacy_operands() =
+            ws0() legacy_operand() (ws() legacy_operand())* ws0() ("#" (!['\n'] [_])*)? ws0() ![_]
         pub rule sec_rule() -> (usize, usize, usize, usize, usize, usize) =
             start:position!() ws0() "SecRule" ws() t0:position!()
             (!ws() [_])+ t1:position!() ws() o0:position!() quoted() o1:position!()
@@ -139,6 +142,18 @@ pub fn parse_directive(source: &str) -> Result<Directive<'_>, ParseError> {
         && statement::rule_engine_value(source[body..end].split('#').next().unwrap_or("")).is_err()
     {
         return Err(ParseError { offset: body });
+    }
+    if name.eq_ignore_ascii_case("SecTmpDir")
+        || name.eq_ignore_ascii_case("SecDataDir")
+        || name.eq_ignore_ascii_case("SecStatusEngine")
+    {
+        // v3.0.17's generated parser only requires content after these
+        // recognized directive keywords; it does not interpret these options.
+        // Preserve that load acceptance without using any configured value.
+        let value = &source[body..end];
+        if statement::legacy_operands(value).is_err() {
+            return Err(ParseError { offset: body });
+        }
     }
     Ok(Directive {
         name,
@@ -324,6 +339,22 @@ mod tests {
             "SecRuleEngine On Off",
             "SecRuleEngine",
         ] {
+            assert!(parse_directive(input).is_err(), "accepted {input:?}");
+        }
+    }
+
+    #[test]
+    fn legacy_directives_require_nonempty_operands() {
+        for input in [
+            "SecTmpDir /tmp/",
+            r#"SecTmpDir "/tmp/a b""#,
+            "SecDataDir ./data",
+            "SecTmpDir /tmp/a /tmp/b",
+            "SecStatusEngine Detailed",
+        ] {
+            assert!(parse_directive(input).is_ok(), "rejected {input:?}");
+        }
+        for input in ["SecTmpDir", "SecDataDir", "SecStatusEngine"] {
             assert!(parse_directive(input).is_err(), "accepted {input:?}");
         }
     }

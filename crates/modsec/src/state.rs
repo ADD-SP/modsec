@@ -9,6 +9,15 @@ use std::collections::BTreeMap;
 #[derive(Debug, Default, Clone, PartialEq, Eq)]
 pub struct TransactionState {
     values: BTreeMap<String, Vec<u8>>,
+    matched_value: Option<Vec<u8>>,
+    matched_name: Option<Vec<u8>>,
+}
+
+impl TransactionState {
+    pub(crate) fn set_matched(&mut self, value: Vec<u8>, name: Vec<u8>) {
+        self.matched_value = Some(value);
+        self.matched_name = Some(name);
+    }
 }
 
 /// A parsed reference to a transaction variable. `&TX:key` requests the
@@ -70,6 +79,8 @@ pub enum StateError {
     MissingVariable(String),
     InvalidSetVar(String),
     PreviousExecutionFailed,
+    /// An expanded persistent collection key is not valid UTF-8.
+    InvalidCollectionKey,
     Collection(String),
 }
 
@@ -82,6 +93,9 @@ impl std::fmt::Display for StateError {
             Self::InvalidSetVar(action) => write!(f, "invalid setvar action `{action}`"),
             Self::PreviousExecutionFailed => {
                 f.write_str("request-header execution previously failed")
+            }
+            Self::InvalidCollectionKey => {
+                f.write_str("expanded IP collection key is not valid UTF-8")
             }
             Self::Collection(error) => write!(f, "IP collection error: {error}"),
         }

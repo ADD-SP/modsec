@@ -209,14 +209,21 @@ mod tests {
     fn transformation_registration_validates_duplicate_and_keeps_bytes() {
         let mut registry = TransformationRegistry::new();
         registry.register("fruit", Prefix).unwrap();
+        let duplicate = registry.register("fruit", Prefix).unwrap_err();
         assert!(matches!(
-            registry.register("fruit", Prefix),
-            Err(TransformationRegistrationError::Duplicate(_))
+            duplicate,
+            TransformationRegistrationError::Duplicate(_)
         ));
+        assert_eq!(
+            duplicate.to_string(),
+            "transformation already registered: fruit"
+        );
+        let invalid = registry.register("t:bad", Prefix).unwrap_err();
         assert!(matches!(
-            registry.register("t:bad", Prefix),
-            Err(TransformationRegistrationError::InvalidName(_))
+            invalid,
+            TransformationRegistrationError::InvalidName(_)
         ));
+        assert_eq!(invalid.to_string(), "invalid transformation name: t:bad");
         assert_eq!(
             registry.get("fruit").unwrap().transform(&[0xff]).unwrap(),
             b"fruit:\xff"
