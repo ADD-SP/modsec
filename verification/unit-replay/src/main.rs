@@ -26,7 +26,10 @@ fn process_line(line: &str) -> String {
         let transform = match &fields[0][10..] {
             "none" => Some(Transformation::None),
             "lowercase" => Some(Transformation::Lowercase),
+            "utf8toUnicode" => Some(Transformation::Utf8ToUnicode),
             "trim" => Some(Transformation::Trim),
+            "compressWhitespace" => Some(Transformation::CompressWhitespace),
+            "cmdLine" => Some(Transformation::CmdLine),
             "removeWhitespace" => Some(Transformation::RemoveWhitespace),
             "removeNulls" => Some(Transformation::RemoveNulls),
             "urlDecode" => Some(Transformation::UrlDecode),
@@ -35,6 +38,14 @@ fn process_line(line: &str) -> String {
             "sha1" => Some(Transformation::Sha1),
             "htmlEntityDecode" => Some(Transformation::HtmlEntityDecode),
             "jsDecode" => Some(Transformation::JsDecode),
+            "escapeSeqDecode" => Some(Transformation::EscapeSeqDecode),
+            "cssDecode" => Some(Transformation::CssDecode),
+            "normalizePath" => Some(Transformation::NormalizePath),
+            "normalizePathWin" => Some(Transformation::NormalizePathWin),
+            "base64Decode" => Some(Transformation::Base64Decode),
+            "length" => Some(Transformation::Length),
+            "replaceComments" => Some(Transformation::ReplaceComments),
+            "removeCommentsChar" => Some(Transformation::RemoveCommentsChar),
             _ => None,
         };
         return match (transform, decode(fields[1])) {
@@ -95,7 +106,9 @@ fn process_line(line: &str) -> String {
 
 fn main() {
     if std::env::args().any(|arg| arg == "--stage") {
-        run_stage_stream();
+        if !run_stage_stream() {
+            std::process::exit(2);
+        }
         return;
     }
     for line in io::stdin().lock().lines() {
@@ -109,14 +122,36 @@ fn main() {
 // Stage stream is byte preserving: RULES <hex>, then STAGE <id> <method-hex>\n.
 // Responses are deliberately explicit: this first bridge supports request-header
 // lifecycle observations only and refuses rather than fabricating other stages.
-fn run_stage_stream() {
-    use modsec::{Engine, Request};
+struct StageFrame {
+    id: String,
+    method: Vec<u8>,
+    uri: Vec<u8>,
+    version: Vec<u8>,
+    headers: Vec<(Vec<u8>, Vec<u8>)>,
+    body: Option<Vec<u8>>,
+}
+
+fn run_stage_stream() -> bool {
+    use modsec::{Engine, Header, Request};
     let stdin = io::stdin();
     let mut rules = None;
+    let mut stages: Vec<StageFrame> = Vec::new();
+    let mut framing_failed = false;
+    let mut rules_seen = false;
     for line in stdin.lock().lines() {
-        let Ok(line) = line else { break };
+        let Ok(line) = line else {
+            println!("FRAME\terror\tstdin_read_error");
+            framing_failed = true;
+            break;
+        };
         let fields: Vec<_> = line.split('\t').collect();
         if fields.len() == 2 && fields[0] == "RULES" {
+            if rules_seen {
+                println!("FRAME\terror\tduplicate_rules_frame");
+                framing_failed = true;
+                continue;
+            }
+            rules_seen = true;
             rules = match decode(fields[1]) {
                 Ok(bytes) => match std::str::from_utf8(&bytes) {
                     Ok(source) => match Engine.load(source) {
@@ -126,50 +161,138 @@ fn run_stage_stream() {
                         }
                         Err(error) => {
                             println!("LOAD\terror\t{}", error);
+                            framing_failed = true;
                             None
                         }
                     },
                     Err(_) => {
                         println!("LOAD\terror\tinvalid_rules_utf8");
+                        framing_failed = true;
                         None
                     }
                 },
                 Err(error) => {
                     println!("LOAD\terror\t{error}");
+                    framing_failed = true;
                     None
                 }
             };
-        } else if fields.len() == 3 && fields[0] == "STAGE" {
-            let Some(set) = rules.as_ref() else {
-                println!("STAGE\t{}\terror\trules_unavailable", fields[1]);
+        } else if fields.len() == 5 && fields[0] == "STAGE" {
+            let (Ok(method), Ok(uri), Ok(version)) =
+                (decode(fields[2]), decode(fields[3]), decode(fields[4]))
+            else {
+                println!("STAGE\t{}\terror\tinvalid_hex", fields[1]);
+                framing_failed = true;
+                continue;
+            };
+            stages.push(StageFrame {
+                id: fields[1].to_owned(),
+                method,
+                uri,
+                version,
+                headers: Vec::new(),
+                body: None,
+            });
+        } else if fields.len() == 4 && fields[0] == "HEADER" {
+            let Some(stage) = stages.last_mut().filter(|s| s.id == fields[1]) else {
+                println!("FRAME\terror\theader_without_stage");
+                framing_failed = true;
+                continue;
+            };
+            match (decode(fields[2]), decode(fields[3])) {
+                (Ok(n), Ok(v)) => stage.headers.push((n, v)),
+                _ => {
+                    println!("FRAME\terror\tinvalid_header_hex");
+                    framing_failed = true;
+                }
+            }
+        } else if fields.len() == 3 && fields[0] == "BODY" {
+            let Some(stage) = stages.last_mut().filter(|s| s.id == fields[1]) else {
+                println!("FRAME\terror\tbody_without_stage");
+                framing_failed = true;
                 continue;
             };
             match decode(fields[2]) {
-                Ok(method) => match std::str::from_utf8(&method) {
-                    Ok(method) => {
-                        let mut tx = set.transaction(Request::new(method));
-                        match tx.process_request_headers() {
-                            Ok(outcome) => println!(
-                                "STAGE\t{}\t{:?}\t{}",
-                                fields[1],
-                                outcome,
-                                tx.messages()
-                                    .iter()
-                                    .map(|m| m.rule_id.to_string())
-                                    .collect::<Vec<_>>()
-                                    .join(",")
-                            ),
-                            Err(error) => println!("STAGE\t{}\terror\t{}", fields[1], error),
-                        }
-                    }
-                    Err(_) => println!("STAGE\t{}\terror\tinvalid_method_utf8", fields[1]),
-                },
-                Err(error) => println!("STAGE\t{}\terror\t{error}", fields[1]),
+                Ok(b) => stage.body = Some(b),
+                Err(e) => {
+                    println!("FRAME\terror\t{e}");
+                    framing_failed = true;
+                }
             }
         } else {
             println!("FRAME\terror\tmalformed_or_unsupported");
+            framing_failed = true;
         }
     }
+    if !rules_seen {
+        println!("LOAD\terror\trules_frame_missing");
+        framing_failed = true;
+    }
+    // A bad/incomplete frame invalidates this whole replay. Do not run valid
+    // queued stages and let their output resemble a successful partial replay.
+    if framing_failed {
+        return false;
+    }
+    let mut stage_failed = false;
+    for stage in stages {
+        let StageFrame {
+            id,
+            method,
+            uri,
+            version,
+            headers: raw_headers,
+            body,
+        } = stage;
+        let Some(set) = rules.as_ref() else {
+            println!("STAGE\t{id}\terror\trules_unavailable");
+            return false;
+        };
+        let headers: Vec<_> = raw_headers
+            .iter()
+            .map(|(name, value)| Header { name, value })
+            .collect();
+        let mut request = Request::with_uri(&method, &uri).with_headers(&headers);
+        if !version.is_empty() {
+            request = request.with_protocol(&version);
+        }
+        if let Some(body) = body.as_deref() {
+            request = request.with_request_body(body);
+        }
+        let mut tx = set.transaction(request);
+        match tx.process_request_headers() {
+            Ok(outcome) => println!(
+                "STAGE\t{id}\tHEADERS\t{:?}\t{}",
+                outcome,
+                tx.messages()
+                    .iter()
+                    .map(|m| m.rule_id.to_string())
+                    .collect::<Vec<_>>()
+                    .join(",")
+            ),
+            Err(error) => {
+                println!("STAGE\t{id}\tHEADERS\terror\t{error}");
+                stage_failed = true;
+            }
+        }
+        if body.is_some() {
+            match tx.process_request_body() {
+                Ok(outcome) => println!(
+                    "STAGE\t{id}\tBODY\t{:?}\t{}",
+                    outcome,
+                    tx.messages()
+                        .iter()
+                        .map(|m| m.rule_id.to_string())
+                        .collect::<Vec<_>>()
+                        .join(",")
+                ),
+                Err(error) => {
+                    println!("STAGE\t{id}\tBODY\terror\t{error}");
+                    stage_failed = true;
+                }
+            }
+        }
+    }
+    !stage_failed
 }
 
 #[cfg(test)]
@@ -217,6 +340,93 @@ mod tests {
             .load("SecRuleEngine On\nSecRule REQUEST_METHOD \"@unknown x\" \"id:73002,phase:1\"\n")
             .unwrap_err();
         assert_eq!(error.line(), 2);
+    }
+    #[test]
+    fn public_engine_stage_bridge_carries_uri_duplicate_empty_headers_and_body() {
+        let source = "SecRuleEngine On\nSecRule REQUEST_URI \"@contains /fruit\" \"id:73011,phase:1,pass\"\nSecRule REQUEST_HEADERS:X-Label \"@streq color\" \"id:73012,phase:1,pass\"\nSecRule REQUEST_BODY \"@streq pear\" \"id:73013,phase:2,pass\"\n";
+        let rules = Engine.load(source).unwrap();
+        let headers = [
+            modsec::Header {
+                name: b"X-Label",
+                value: b"",
+            },
+            modsec::Header {
+                name: b"X-Label",
+                value: b"color",
+            },
+        ];
+        let mut tx = rules.transaction(
+            Request::with_uri(b"GET", b"/fruit?q=1")
+                .with_headers(&headers)
+                .with_request_body(b"pear"),
+        );
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        assert_eq!(
+            tx.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>(),
+            vec![73011, 73012]
+        );
+        assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+        assert_eq!(
+            tx.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>(),
+            vec![73011, 73012, 73013]
+        );
+
+        // Color without the fruit URI or request body must not inherit another transaction.
+        let mut isolated = rules.transaction(Request::with_uri(b"GET", b"/plain").with_headers(&[
+            modsec::Header {
+                name: b"X-Label",
+                value: b"color",
+            },
+        ]));
+        assert_eq!(
+            isolated.process_request_headers().unwrap(),
+            Outcome::Continue
+        );
+        assert_eq!(
+            isolated
+                .messages()
+                .iter()
+                .map(|m| m.rule_id)
+                .collect::<Vec<_>>(),
+            vec![73012]
+        );
+        assert_eq!(isolated.process_request_body().unwrap(), Outcome::Continue);
+        assert_eq!(
+            isolated
+                .messages()
+                .iter()
+                .map(|m| m.rule_id)
+                .collect::<Vec<_>>(),
+            vec![73012]
+        );
+
+        // Negative and incomplete requests are real observations with no matching IDs.
+        let mut negative = rules.transaction(
+            Request::with_uri(b"GET", b"/vegetable")
+                .with_headers(&[modsec::Header {
+                    name: b"X-Label",
+                    value: b"fruit",
+                }])
+                .with_request_body(b"apple"),
+        );
+        assert_eq!(
+            negative.process_request_headers().unwrap(),
+            Outcome::Continue
+        );
+        assert!(negative.messages().is_empty());
+        assert_eq!(negative.process_request_body().unwrap(), Outcome::Continue);
+        assert!(negative.messages().is_empty());
+        let mut incomplete = rules.transaction(Request::new("GET"));
+        assert_eq!(
+            incomplete.process_request_headers().unwrap(),
+            Outcome::Continue
+        );
+        assert!(incomplete.messages().is_empty());
+        assert_eq!(
+            incomplete.process_request_body().unwrap(),
+            Outcome::Continue
+        );
+        assert!(incomplete.messages().is_empty());
     }
     #[test]
     fn ip_match_known_answers_and_invalid_parameters() {
