@@ -55,6 +55,7 @@ pub mod state;
 pub mod statement;
 pub mod target_list;
 pub mod validation;
+pub mod xml;
 
 peg::parser! {
     grammar sec_lang<'tok, 'src>() for [&'tok lexer::Lexeme<'src>] {
@@ -121,6 +122,8 @@ pub enum TransactionError {
     Regex(regex::RegexError),
     /// An invalid TX key selector was accepted by the reference loader but cannot be evaluated safely.
     InvalidTxSelector(String),
+    /// A malformed audit-status pattern was accepted at load time and failed when used.
+    InvalidAuditRelevantStatus(String),
     /// A supported request-body processor could not parse the supplied body.
     RequestBodyProcessing(String),
 }
@@ -130,6 +133,9 @@ impl fmt::Display for TransactionError {
             Self::State(error) => error.fmt(f),
             Self::Regex(error) => error.fmt(f),
             Self::InvalidTxSelector(pattern) => write!(f, "invalid TX target regex `{pattern}`"),
+            Self::InvalidAuditRelevantStatus(error) => {
+                write!(f, "invalid SecAuditLogRelevantStatus regex: {error}")
+            }
             Self::RequestBodyProcessing(message) => {
                 write!(f, "request body processing failed: {message}")
             }
@@ -142,6 +148,7 @@ impl Error for TransactionError {
             Self::State(error) => Some(error),
             Self::Regex(error) => Some(error),
             Self::InvalidTxSelector(_) => None,
+            Self::InvalidAuditRelevantStatus(_) => None,
             Self::RequestBodyProcessing(_) => None,
         }
     }
@@ -298,6 +305,8 @@ enum RuleAction {
     SetAuditEngine(AuditEngineMode),
     /// Select the URL-encoded request body processor for later phases.
     RequestBodyProcessorUrlEncoded,
+    /// Select XML request-body parsing for later request-body phases.
+    RequestBodyProcessorXml,
     /// Select the JSON request body processor for later phases.
     RequestBodyProcessorJson,
     /// Exclude later rules by identifier, inclusive ranges supported.
@@ -347,6 +356,7 @@ pub enum Severity {
 pub struct RuleSet {
     mode: RuleEngineMode,
     audit_engine: AuditEngineMode,
+    audit_relevant_status: Result<regex::Regex, String>,
     rules: Vec<Rule>,
     collections: collections::CollectionStore,
     global_collection: collections::GlobalCollection,
@@ -452,6 +462,8 @@ impl RuleSet {
                     mime.eq_ignore_ascii_case(b"application/x-www-form-urlencoded")
                 }),
             request_body_arguments: None,
+            request_body_error: false,
+            request_body_error_message: None,
             query_arguments: None,
             collections: self.collections.clone(),
             audit_decision: None,
@@ -508,6 +520,11 @@ impl Engine {
         let mut response_body_mime_types_cleared = false;
         let mut cookie_format = 0u8;
         let mut audit_engine = AuditEngineMode::Off;
+        let mut audit_relevant_status = regex::Regex::new("^(?:5\\d\\d|4\\d\\d)$")
+            .map_err(|error| {
+                LoadError::new(1, format!("invalid default audit status regex: {error}"))
+            })
+            .map(Ok)?;
         for logical in source_map.logical_lines() {
             let original_text = logical.text();
             let normalized_text;
@@ -590,6 +607,19 @@ impl Engine {
                             "relevantonly" => AuditEngineMode::RelevantOnly,
                             _ => return Err(LoadError::new(line, "invalid SecAuditEngine value")),
                         };
+                        continue;
+                    }
+                    name if name.eq_ignore_ascii_case("SecAuditLogRelevantStatus") => {
+                        // This directive takes a quoted regular expression in
+                        // configuration syntax. Compile its operand, not the
+                        // quote delimiters retained by the directive parser.
+                        let operand = directive.body.trim();
+                        let pattern = operand
+                            .strip_prefix('"')
+                            .and_then(|value| value.strip_suffix('"'))
+                            .unwrap_or(operand);
+                        audit_relevant_status =
+                            regex::Regex::new(pattern).map_err(|error| error.to_string());
                         continue;
                     }
                     "SecRequestBodyLimit" => {
@@ -768,6 +798,7 @@ impl Engine {
         Ok(RuleSet {
             mode,
             audit_engine,
+            audit_relevant_status,
             rules,
             collections: collections::CollectionStore::default(),
             global_collection: collections::GlobalCollection::new(),
@@ -837,6 +868,8 @@ pub struct Transaction<'s, 'r> {
     removed_rule_ids: Vec<RuleIdRemoval>,
     removed_targets_by_tag: Vec<(String, String)>,
     request_body_processor: String,
+    request_body_error: bool,
+    request_body_error_message: Option<String>,
     request_body_supports_no_files_limit: bool,
     request_body_arguments: Option<Vec<OwnedArgument<'r>>>,
     /// URI query arguments parsed once for this transaction; decoded bytes are owned.
@@ -871,6 +904,16 @@ impl<'s, 'r> Transaction<'s, 'r> {
     /// Selected supported request body processor, or an empty string.
     pub fn request_body_processor(&self) -> &str {
         &self.request_body_processor
+    }
+
+    /// Whether the selected body processor reported an error in this transaction.
+    pub fn request_body_error(&self) -> bool {
+        self.request_body_error
+    }
+
+    /// Diagnostic returned by the selected request-body parser, if any.
+    pub fn request_body_error_message(&self) -> Option<&str> {
+        self.request_body_error_message.as_deref()
     }
 
     /// Parsed URL-encoded body arguments, available after request body processing.
@@ -1066,6 +1109,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             &mut self.removed_targets_by_tag,
             &mut self.ip_collection_key,
             &mut self.request_body_processor,
+            self.request_body_error,
             &mut self.audit_override,
             &self.collections,
             &self.global_binding,
@@ -1103,28 +1147,34 @@ impl<'s, 'r> Transaction<'s, 'r> {
             && self.request_body_processor == "URLENCODED"
             && self.request.request_body().is_some()
         {
-            self.request_body_arguments = Some(
-                parse_form(
-                    decision.inspected_body(),
-                    FormLimits {
-                        max_bytes: 1_048_576,
-                        max_fields: 10_000,
-                    },
-                )
-                .map_err(|_| TransactionError::State(state::StateError::PreviousExecutionFailed))?,
-            );
+            match parse_form(
+                decision.inspected_body(),
+                FormLimits {
+                    max_bytes: 1_048_576,
+                    max_fields: 10_000,
+                },
+            ) {
+                Ok(arguments) => self.request_body_arguments = Some(arguments),
+                Err(error) => {
+                    self.request_body_error = true;
+                    self.request_body_error_message = Some(error.to_string());
+                }
+            }
         }
         if !self.body_processed
             && self.request_body_processor == "JSON"
             && self.request.request_body().is_some()
         {
-            self.request_body_arguments = Some(
-                request_body::parse_json_arguments(
-                    decision.inspected_body(),
-                    self.ruleset.request_body_json_depth_limit,
-                )
-                .map_err(|_| TransactionError::State(state::StateError::PreviousExecutionFailed))?,
-            );
+            match request_body::parse_json_arguments(
+                decision.inspected_body(),
+                self.ruleset.request_body_json_depth_limit,
+            ) {
+                Ok(arguments) => self.request_body_arguments = Some(arguments),
+                Err(error) => {
+                    self.request_body_error = true;
+                    self.request_body_error_message = Some(error);
+                }
+            }
         }
         if !self.body_processed
             && self.request_body_processor == "MULTIPART"
@@ -1245,10 +1295,24 @@ impl<'s, 'r> Transaction<'s, 'r> {
             match self.audit_override.unwrap_or(self.ruleset.audit_engine) {
                 AuditEngineMode::Off => false,
                 AuditEngineMode::On => true,
-                AuditEngineMode::RelevantOnly => self
-                    .messages
-                    .iter()
-                    .any(|message| message.audit_logging == Some(true)),
+                AuditEngineMode::RelevantOnly => {
+                    if let Some(status) = self.request.response_status() {
+                        let regex =
+                            self.ruleset
+                                .audit_relevant_status
+                                .as_ref()
+                                .map_err(|error| {
+                                    TransactionError::InvalidAuditRelevantStatus(error.clone())
+                                })?;
+                        regex
+                            .is_match(status.to_string().as_bytes())
+                            .map_err(|error| {
+                                TransactionError::InvalidAuditRelevantStatus(error.to_string())
+                            })?
+                    } else {
+                        false
+                    }
+                }
             },
         );
         Ok(outcome)
@@ -1291,6 +1355,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             &mut self.removed_targets_by_tag,
             &mut self.ip_collection_key,
             &mut self.request_body_processor,
+            self.request_body_error,
             &mut self.audit_override,
             &self.collections,
             &self.global_binding,
@@ -1675,6 +1740,20 @@ SecRule IP:name "!@rx ^beta$" "id:900022,phase:1,deny,status:418"
                 rule_id: 900021
             }
         );
+    }
+
+    #[test]
+    fn relevant_audit_status_matches_quoted_regex_operand() {
+        let rules = Engine
+            .load("SecAuditEngine RelevantOnly\nSecAuditLogRelevantStatus \"^418$\"\n")
+            .unwrap();
+        let request = Request::new("GET").with_response_status(418);
+        let mut transaction = rules.transaction(request);
+        assert_eq!(
+            transaction.process_logging().unwrap(),
+            super::Outcome::Continue
+        );
+        assert_eq!(transaction.audit_decision(), Some(true));
     }
 
     #[test]

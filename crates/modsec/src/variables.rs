@@ -53,13 +53,14 @@ impl RequestVariables {
     /// Resolve a scalar or collection selector. `None` means unsupported or
     /// absent input; `Some(&[])` means a supported, present empty collection.
     pub fn resolve<'a>(request: &'a Request<'_>, selector: &[u8]) -> Option<Vec<Value<'a>>> {
-        Self::resolve_with_processor(request, selector, "")
+        Self::resolve_with_processor(request, selector, "", false)
     }
 
     pub(crate) fn resolve_with_processor<'a>(
         request: &'a Request<'_>,
         selector: &[u8],
         processor: &'a str,
+        request_body_error: bool,
     ) -> Option<Vec<Value<'a>>> {
         // ModSecurity dictionary variables accept a key after `:`. Keep the
         // key bytes untouched: only the variable family is case-insensitive.
@@ -97,6 +98,7 @@ impl RequestVariables {
             }])
         };
         match name {
+            b"REQBODY_ERROR" => one(if request_body_error { b"1" } else { b"0" }),
             b"REQBODY_PROCESSOR" => Some(vec![Value {
                 key: None,
                 bytes: Cow::Borrowed(processor.as_bytes()),
