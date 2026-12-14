@@ -23,7 +23,7 @@ python3 -m unittest discover -s verification/crs_offline -p 'test_*.py'
 
 PyYAML 6.0.2 is an established release (published 2024-09-29), MIT licensed; it is used because YAML semantics cannot be faithfully recovered with indentation regexes. The fixture adapter uses `yaml.safe_load`, not constructors for arbitrary Python objects. The dependency is not a Rust/runtime dependency. For reproducible environments install exactly the pin above; retain normal package-manager provenance and hash output in the run record.
 
-`adapter.py` materializes each case and ordered stage with source/test/rule identity, the full decoded FTW `input` mapping and the original `output` predicate mapping. Textual request/response values have UTF-8 byte views; absent fields remain absent, and arbitrary nested values remain available in `input`. `dest_addr` and `port` are inert preserved fixture data, never destinations. `evaluate_log_ids` evaluates only explicit log ID predicates; all other predicates remain preserved and must be evaluated by a caller or reported unsupported. It returns failures and never fabricates successful observations. Errors include source/case/stage context. Fixture byte strings are interpreted according to YAML scalar decoding; the original fixture file should also be retained and hashed for byte-exact provenance.
+`adapter.py` materializes each case and ordered stage with source/test/rule identity, the full decoded FTW `input` mapping and the original `output` predicate mapping. Textual request/response values have UTF-8 byte views; absent fields remain absent, and arbitrary nested values remain available in `input`. Preserve and hash original fixture files for byte-exact evidence; decoded YAML is not a substitute. v3.0.17 `processURI` expects only a numeric version (`1.0`, `1.1`, `2.0`): its implementation constructs `HTTP/` + version for `REQUEST_PROTOCOL`. The offline test runner explicitly maps FTW `HTTP/1.1` to `1.1`, and accepts numeric forms unchanged; malformed or other tokens are rejected. Because the public API requires a version argument, absent fixture versions use the explicit API-required mapping `1.1`; each report marks `version_synthesized: true`. Thus `REQUEST_PROTOCOL` remains `HTTP/1.1`, rather than spuriously becoming `HTTP/HTTP/1.1`. This mapping is test-adapter-only. Absent method, URI, or version makes a stage unreplayable and is rejected rather than filled in. Absent headers/body are sent as empty API values, with supplied-presence flags in the report. Response body without response_status is rejected; a supplied response status is required to invoke response APIs. FTW dest_addr/port are connection metadata passed to processConnection, not contacted destinations; omitted values use explicitly reported local API-required metadata defaults.
 
 ## Faithful local playback contract
 
@@ -45,3 +45,60 @@ The upstream regression defaults are not engine startup configuration. `conftest
 - Example `tests/regression/tests/REQUEST-911-METHOD-ENFORCEMENT/911100.yaml`: each `test_id` contains ordered stages and explicit `expect_ids`/`no_expect_ids` assertions.
 
 These observations are from the supplied fixture copy; the unavailable `.git` metadata is a provenance limitation.
+
+## Pinned native reference profile (experimental)
+
+`profile.py` emits an explicit configuration with the official CRS setup example followed by all 27 official request and response rule files in their intended numeric inclusion order. It refuses missing inputs; it does not alter CRS content. Example:
+
+```sh
+python3 verification/crs_offline/profile.py /opt/owasp-crs-4.31.0 /tmp/crs-profile.conf
+g++ -std=c++17 verification/crs_offline/native_runner.cpp -o /tmp/native_runner $(pkg-config --cflags --libs modsecurity)
+/tmp/native_runner /tmp/crs-profile.conf
+```
+
+This is a test-only reference profile, not the FTW harness's DetectionOnly server configuration. Runner currently demonstrates profile load and one benign synthetic GET; incomplete request modeling can cause CRS matches, so output is an observation and not a clean-request compatibility result. The profile itself loads in the supplied environment (27 rules files; load return 854). No claim of complete CRS test execution is made.
+
+The runner registers the documented public `ModSecurity::setServerLogCb` callback with `RuleMessageLogProperty`. It emits callback observations separately from `m_rulesMessages`, retaining callback message bytes as hex and attaching rule ID, phase, and transaction ID. `log	` records represent callback data only. They are not the transaction's stored ordered `m_rulesMessages` channel. The runner must emit those stored messages separately, preserving order, duplicates, rule ID, and phase; replay log-ID predicates use that stored channel. Callback absence or emptiness must not be treated as stored-channel emptiness. Missing native records remain unavailable, not an empty observation. Likewise, omitted FTW fields remain missing: do not synthesize method, URI, headers, body, or response values; surface fields the runner cannot model as unsupported/missing observations.
+
+`test_native_runner.py` compiles the adapter against the installed unmodified
+v3.0.17 public API and tests synthetic POST-match/GET-nonmatch outcomes,
+exact rule IDs, `nolog`, and malformed-rule load failure. Prior no-ID observations made without a registered callback are not valid log assertions: they conflate an empty observation with an unavailable channel. These synthetic tests are narrow callback known-answer tests, not CRS compatibility evidence.
+
+`test_replay.py` replays authentic FTW test 16 from `944140.yaml` against the
+locally loaded CRS profile. Its sole stage expects rule 944140 to be absent;
+the native callback observation contains no logged IDs and the assertion
+passes only when the callback channel is available. Explicit controls assert that the opposite expected-presence predicate
+fails when absent, and unexpected-presence fails when present. This is a narrow
+log-ID check, not full stage compatibility. Request header mappings are passed
+to `Transaction::addRequestHeader` as ordered name/value pairs, including repeated
+calls when represented as distinct input pairs; no Host value is substituted.
+The FTW YAML object model cannot preserve duplicate identical mapping keys, and
+the fixture adapter currently accepts only string-to-string header mappings.
+The runner accepts binary `MRQ1` request-only and `MRQ2` request/response frames: length-prefixed method,
+URI and HTTP version, an ordered count and length-prefixed header name/value
+pairs, then a length-prefixed request body. This preserves embedded NUL bytes
+and repeated header names without argv or YAML-map key loss at the native
+boundary. The replay helper encodes these frames and includes data/body when
+ decoded as text. The native runner processes request headers, appends the full
+body byte range and runs request-body processing when nonempty. `MRQ2` adds a
+numeric response status, protocol, ordered response headers, and length-prefixed
+response body; the runner forwards those via public response transaction methods
+and emits response-stage results separately. Replay maps textual
+`response_status` by its leading status code plus `response_body`/`response_data`.
+Arbitrary response-header encodings and byte-valued YAML scalars remain
+unsupported. A discriminating response-phase KAT passes a NUL-bearing body alongside a
+body token, and two ordered duplicate headers whose later value is observed.
+This proves transport fidelity at the adapter boundary, not end-to-end CRS
+fixture compatibility. Fixture dest_addr/port are passed only as transaction connection metadata to processConnection; no network destination is contacted. Reproduce after
+creating `/tmp/crs.conf` and `/tmp/nrunner` as above with
+`python3 -m unittest discover -s verification/crs_offline -p 'test_*.py'` in
+the pinned PyYAML virtual environment.
+
+
+### Stored transaction observations and missing fields
+
+The native transaction `m_rulesMessages` collection is the ordered stored rule-message channel. Server callback records are a distinct host callback channel and may be empty even when transaction messages were stored (or vice versa); retain and report them separately. A missing field in a fixture is not equivalent to an explicit empty value or the FTW harness default. Reports must distinguish unsupported input/predicate, unavailable observation, observed empty value, and failed assertion; only evaluate a predicate against a channel with a confirmed observation.
+
+## Selected multi-stage observation (not a parity result)
+
+The scoped offline sequence run covered two selected multi-stage cases (8 expected log-ID assertions total) using the generated 27-file profile and native v3.0.17 runner. All 8 expected-ID assertions failed. This records only the observed assertion outcomes for those selected fixtures; it does **not** establish CRS parity, official divergence, or a complete suite result. Cause and attribution remain pending. Preserve the raw run report and fixture inventory alongside any reproduction; do not infer an engine defect from these assertions alone. Adapter/profile/native known-answer controls pass locally, but establish transport and observation behavior only, not fixture compatibility.
