@@ -62,3 +62,22 @@ SecRule REQUEST_METHOD "@within %{TX.absent}" "id:911012,phase:1,deny,status:403
 
     assert!(tx.process_request_headers().is_err());
 }
+
+#[test]
+fn request_method_macro_expands_in_dynamic_string_operand() {
+    let rules = Engine
+        .load(
+            r#"SecRuleEngine On
+SecRule REQUEST_METHOD "@streq %{REQUEST_METHOD}" "id:911021,phase:1,deny,status:403"
+"#,
+        )
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 911021
+        }
+    );
+}
