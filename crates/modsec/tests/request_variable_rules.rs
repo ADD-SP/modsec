@@ -65,6 +65,16 @@ fn missing_key_declines_and_method_remains_supported() {
 }
 
 #[test]
+fn target_lists_match_either_target_and_reject_unsupported_members() {
+    let rule = r#"SecRule REQUEST_METHOD|REQUEST_HEADERS:X "@streq GET" "id:77,phase:1,deny""#;
+    assert_eq!(run(rule, Request::new("GET")), Outcome::Deny { status: 403, rule_id: 77 });
+    let headers = [Header { name: b"X", value: b"GET" }];
+    assert_eq!(run(rule, Request::new("POST").with_headers(&headers)), Outcome::Deny { status: 403, rule_id: 77 });
+    assert_eq!(run(rule, Request::new("POST")), Outcome::Continue);
+    assert!(Engine.load("SecRuleEngine On\nSecRule REQUEST_METHOD|UNKNOWN_SELECTOR \"@streq GET\" \"id:78,phase:1,deny\"\n").is_err());
+}
+
+#[test]
 fn uri_query_and_cookie_selectors_execute_via_engine() {
     let headers = [Header { name: b"Cookie", value: b"sid=abc; empty=" }];
     let uri = Request::with_uri(b"GET", b"/path?q=yes");
