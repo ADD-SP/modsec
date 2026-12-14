@@ -8,8 +8,15 @@ use std::{error::Error, fmt};
 
 mod transformations;
 pub use transformations::{Transformation, apply_transformations};
-
+pub mod action_list;
+mod compile;
+mod evaluate;
 pub mod lexer;
+pub mod operators;
+pub mod source_map;
+pub mod state;
+pub mod statement;
+pub mod target_list;
 
 peg::parser! {
     grammar sec_lang<'tok, 'src>() for [&'tok lexer::Lexeme<'src>] {
@@ -86,6 +93,7 @@ struct Rule {
     method: String,
     id: u32,
     status: u16,
+    phase: u8,
 }
 /// Immutable, shareable compiled ruleset.
 #[derive(Debug, Clone)]
@@ -135,8 +143,7 @@ impl Engine {
                 "invalid token",
             )
         })?;
-        let mut enabled = false;
-        let mut rules = Vec::new();
+        let mut statements = Vec::new();
         let mut start = 0;
         for end in 0..=tokens.len() {
             if end != tokens.len() && tokens[end].token != lexer::Token::Newline {
@@ -156,77 +163,30 @@ impl Engine {
             }
             let borrowed: Vec<_> = line_tokens.iter().collect();
             if sec_lang::engine(&borrowed).is_ok() {
-                if line_tokens.get(1).map(|t| t.text) != Some("On") {
-                    return Err(LoadError::new(line, "only `SecRuleEngine On` is supported"));
-                }
-                enabled = true;
+                let value = line_tokens.get(1).map_or("", |t| t.text).to_owned();
+                statements.push(compile::Statement::Engine { value, line });
                 continue;
             }
             let (variable, operator, actions) = sec_lang::rule_line(&borrowed)
                 .map_err(|_| LoadError::new(line, "invalid or unsupported directive syntax"))?;
-            if variable != "REQUEST_METHOD" {
-                return Err(LoadError::new(line, "unsupported variable"));
-            }
             let operator = operator
                 .strip_prefix('"')
                 .and_then(|s| s.strip_suffix('"'))
                 .ok_or_else(|| LoadError::new(line, "invalid operator"))?;
-            let method = operator
-                .strip_prefix("@streq ")
-                .ok_or_else(|| LoadError::new(line, "unsupported operator"))?;
             let actions = actions
                 .strip_prefix('"')
                 .and_then(|s| s.strip_suffix('"'))
                 .ok_or_else(|| LoadError::new(line, "invalid actions"))?;
-            rules.push(parse_actions(method, actions, line)?);
+            statements.push(compile::Statement::Rule {
+                variable: variable.to_owned(),
+                operator: operator.to_owned(),
+                actions: actions.to_owned(),
+                line,
+            });
         }
-        if !enabled {
-            return Err(LoadError::new(1, "missing `SecRuleEngine On`"));
-        }
+        let (enabled, rules) = compile::compile(statements)?;
         Ok(RuleSet { enabled, rules })
     }
-}
-fn parse_actions(method: &str, actions: &str, line: usize) -> Result<Rule, LoadError> {
-    let mut id = None;
-    let mut deny = false;
-    let mut status = None;
-    let mut phase = None;
-    for action in actions.split(',').map(str::trim) {
-        if let Some(value) = action.strip_prefix("id:") {
-            id = Some(
-                value
-                    .parse()
-                    .map_err(|_| LoadError::new(line, "invalid id"))?,
-            );
-        } else if let Some(value) = action.strip_prefix("status:") {
-            status = Some(
-                value
-                    .parse()
-                    .map_err(|_| LoadError::new(line, "invalid status"))?,
-            );
-        } else if let Some(value) = action.strip_prefix("phase:") {
-            phase = Some(
-                value
-                    .parse::<u8>()
-                    .map_err(|_| LoadError::new(line, "invalid phase"))?,
-            );
-        } else if action == "deny" {
-            deny = true;
-        } else {
-            return Err(LoadError::new(
-                line,
-                format!("unsupported action `{action}`"),
-            ));
-        }
-    }
-    if phase != Some(1) || !deny {
-        return Err(LoadError::new(line, "rule requires phase:1 and deny"));
-    }
-    Ok(Rule {
-        method: method.to_owned(),
-        id: id.ok_or_else(|| LoadError::new(line, "missing id"))?,
-        status: status.unwrap_or(403),
-    })
 }
 
 /// Per-request state; immutable rules are shared, request data remains borrowed.
@@ -253,13 +213,10 @@ impl Transaction<'_, '_> {
         if !self.ruleset.enabled {
             return Outcome::Continue;
         }
-        self.ruleset
-            .rules
-            .iter()
-            .find(|rule| self.request.method == rule.method.as_bytes())
-            .map_or(Outcome::Continue, |rule| Outcome::Deny {
-                status: rule.status,
-                rule_id: rule.id,
-            })
+        evaluate::request_headers(
+            self.ruleset.enabled,
+            &self.ruleset.rules,
+            self.request.method,
+        )
     }
 }
