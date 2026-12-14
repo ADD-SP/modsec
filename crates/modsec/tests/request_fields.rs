@@ -1228,6 +1228,25 @@ fn request_body_error_message_is_a_rule_variable_and_is_transaction_local() {
             .any(|m| m.message.as_deref() == Some("error-flag"))
     );
 
+    // The same harmless body is not parsed as JSON without the phase-1 ctl.
+    let no_ctl_rules = modsec::Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQBODY_ERROR \"@eq 1\" \"id:7112,phase:2,pass,log,msg:'error-flag'\"\n",
+            "SecRule REQBODY_ERROR_MSG \"@rx .+\" \"id:7113,phase:2,pass,log,msg:'message-present'\"\n",
+        ))
+        .unwrap();
+    let mut no_ctl = no_ctl_rules.transaction(
+        Request::new("POST")
+            .with_headers(&headers)
+            .with_request_body(b"abcdef"),
+    );
+    no_ctl.process_request_headers().unwrap();
+    no_ctl.process_request_body().unwrap();
+    assert!(!no_ctl.request_body_error());
+    assert!(no_ctl.request_body_error_message().is_none());
+    assert!(no_ctl.messages().is_empty());
+
     // An absent body and an explicitly empty body have no processor diagnostic.
     let mut absent = rules.transaction(Request::new("POST").with_headers(&headers));
     absent.process_request_headers().unwrap();
