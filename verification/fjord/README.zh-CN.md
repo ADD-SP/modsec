@@ -49,7 +49,7 @@ cargo run --quiet -- --seed 42 --count 100 --mode grammar \
 
 程序根据公开 `RulesSet::load` 返回值报告加载接受情况；不执行事务，也不是差异验证器。本环境 `pkg-config --modversion modsecurity` 为 3.0.17。作者的初始冒烟测试中，seed 42 的 grammar 模式 100/100 被接受；mutation 模式 100 个用例中 50 个接受、50 个拒绝（ID 对应原始记录）。这只是作者侧语法反馈，不计入 §5.5 正式有效对照数量；当前环境没有 Rust 引擎。此探测工具尚未经过独立审查。
 
-### 公共参考事务效果自测（作者侧）
+### 公共参考批量事务探测（作者侧）
 
 可单独运行宿主效果检查：
 
@@ -59,6 +59,6 @@ g++ -std=c++17 -Wall -Wextra -Werror reference/transaction_smoke.cc \
 /tmp/fjord-tx-smoke
 ```
 
-该测试加载合成 URI 规则，调用公开连接、URI、请求头和请求体阶段；规则写入并读取 `TX:fjord` 后，断言公开宿主干预为 disruptive 且状态码为 418。这只是针对本机未修改 3.0.17 API 的有限作者自测，不代表与 Rust 引擎兼容。当前 Rust 测试共 35 项；`cargo llvm-cov --locked --all-targets --summary-only` 测得行覆盖率 93.04%（区域覆盖率 94.63%）。无效 CLI 参数和部分错误分支仍未覆盖。文法备选项清单完整用于计数，但产生式派生仍是代表性子集，而非穷举。
+持久批处理适配器接收生成的 JSON 文档，在单一进程中为每条记录创建新的 `RulesSet` 和 `Transaction`，报告加载结果、公开 RuleMessage 回调中的规则 ID 及干预状态码。回调使用未修改的 v3.0.17 公共 API。`self_test.sh` 还断言生成规则链命中和未命中，包括宿主可见的 403。此为作者侧自测，不是独立验证，也不代表与 Rust 引擎兼容。单独的手写 TX 到 418 自测仍保留。当前 Rust 测试共 35 项；`cargo llvm-cov --locked --all-targets --summary-only` 测得行覆盖率 93.04%（区域覆盖率 94.63%）。无效 CLI 参数和部分错误分支仍未覆盖。文法备选项清单完整用于计数，但产生式派生仍是代表性子集，而非穷举。
 
 运行 `bash reference/self_test.sh` 可执行两类作者侧参考检查：脚本构建生成器和临时 C++ 二进制，用公开加载器检查各 64 个 grammar、combination 用例均被接受，并确认 foundation 和 mutation 样本均同时包含接受和拒绝结果，最后检查 TX 到宿主干预的事务效果。它们是有限的作者侧探测，不计为差分用例。需要本机安装未修改的 ModSecurity 3.0.17，不发送网络流量。

@@ -49,7 +49,7 @@ cargo run --quiet -- --seed 42 --count 100 --mode grammar \
 
 The probe reports acceptance from the public `RulesSet::load` return code; it does not execute transactions, and is not a differential verifier. On this environment `pkg-config --modversion modsecurity` reports 3.0.17. The initial smoke run produced 100/100 loader accepts in grammar mode and 50 accepts / 50 rejects among 100 mutation cases at seed 42 (IDs preserve the raw records). This is only author-side syntax feedback, not formal §5.5 effective comparison counts; the Rust engine is unavailable here. The probe itself is not claimed independently reviewed.
 
-### Public reference transaction smoke (author-side)
+### Public reference batch transaction probe (author-side)
 
 The focused host-effect check can be run separately from the loader probe:
 
@@ -59,6 +59,6 @@ g++ -std=c++17 -Wall -Wextra -Werror reference/transaction_smoke.cc \
 /tmp/fjord-tx-smoke
 ```
 
-It loads a synthetic URI rule, executes the public connection/URI/header/body transaction stages, and asserts the public host intervention is disruptive with status 418 after the rule writes and reads `TX:fjord`. This remains a narrow author self-test against the installed unmodified 3.0.17 API, not a generated-case batch test and not evidence of Rust-engine compatibility. Current Rust checks: 35 tests; `cargo llvm-cov --locked --all-targets --summary-only` reports 93.04% line coverage (94.63% region coverage). Invalid CLI arguments and some error branches remain uncovered. The grammar alternative inventory is complete as accounting, but production derivation remains a representative subset rather than exhaustive.
+The persistent batch adapter accepts generated JSON documents, creates a fresh `RulesSet` and `Transaction` per record in one process, and reports load result, public RuleMessage callback IDs, and intervention status. The callback uses the unmodified public v3.0.17 API. `self_test.sh` additionally asserts generated chain matches and misses, including a host-visible 403. This is an author-side self-test, not independent verification or evidence of Rust-engine compatibility. The separate hand-written TX-to-418 smoke remains available. Current Rust checks: 35 tests; `cargo llvm-cov --locked --all-targets --summary-only` reports 93.04% line coverage (94.63% region coverage). Invalid CLI arguments and some error branches remain uncovered. The grammar alternative inventory is complete as accounting, but production derivation remains a representative subset rather than exhaustive.
 
 Run both author-side reference checks with `bash reference/self_test.sh`; it builds the generator and transient C++ binaries, checks 64 grammar and combination cases as loader-accepted, checks that foundation and mutation samples include both accepted and rejected outcomes, then checks the TX-to-intervention public transaction. These are narrow author-side probes and do not count as differential cases. It requires the installed local ModSecurity 3.0.17 and sends no network traffic.

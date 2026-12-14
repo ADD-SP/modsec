@@ -30,3 +30,10 @@ grep -q '^REJECT' /tmp/fjord-foundation-load.tsv
 grep -q '^ACCEPT' /tmp/fjord-mutation-load.tsv
 grep -q '^REJECT' /tmp/fjord-mutation-load.tsv
 ./transaction_smoke
+# Execute generated rules in one persistent reference process. Assert an
+# observed positive and a negative chain witness (IDs are engine log output).
+"$root/target/debug/fjord-generator" --seed 795318 --count 64 --mode foundation \
+  | python3 check_generated.py > /tmp/fjord-foundation-tx.tsv
+grep -q $'\t[0-9][0-9]*,\?[0-9]*\t' /tmp/fjord-foundation-tx.tsv
+grep -q $'\t403$' /tmp/fjord-foundation-tx.tsv
+grep -q $'\t\t0$' /tmp/fjord-foundation-tx.tsv
