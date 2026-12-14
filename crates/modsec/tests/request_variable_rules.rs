@@ -104,7 +104,7 @@ fn request_basename_handles_empty_root_extension_and_trailing_separator() {
             "SecRule REQUEST_BASENAME \"@streq archive.tar\" \"id:91,phase:1,deny\"\n",
         ))
         .unwrap();
-    let mut tx = rules.transaction(Request::with_uri(b"GET", b"archive.tar?x=1"));
+    let mut tx = rules.transaction(Request::with_uri(b"GET", b"/archive.tar?x=1"));
     assert_eq!(
         tx.process_request_headers().unwrap(),
         Outcome::Deny {
@@ -112,7 +112,7 @@ fn request_basename_handles_empty_root_extension_and_trailing_separator() {
             rule_id: 91
         }
     );
-    for uri in [b"/folder/".as_slice(), b"/", b""] {
+    for uri in [b"archive.tar?x=1".as_slice(), b"/folder/", b"/", b""] {
         let mut tx = rules.transaction(Request::with_uri(b"GET", uri));
         assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
     }

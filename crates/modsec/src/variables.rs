@@ -156,13 +156,13 @@ impl RequestVariables {
             }]),
             b"REQUEST_URI_RAW" => one(request.uri()),
             b"REQUEST_URI_PATH" | b"REQUEST_FILENAME" => request.uri_path().and_then(one),
-            // v3 derives the basename from the resolved path (not the query) and
-            // has no variable value when the path ends in a separator.
+            // v3 sets the basename only for a non-empty component following a
+            // path separator; the query is excluded by uri_path().
             b"REQUEST_BASENAME" => request.uri_path().and_then(|path| {
-                let start = path
+                let separator = path
                     .iter()
-                    .rposition(|byte| matches!(*byte, b'/' | b'\\'))
-                    .map_or(0, |separator| separator + 1);
+                    .rposition(|byte| matches!(*byte, b'/' | b'\\'))?;
+                let start = separator + 1;
                 let basename = &path[start..];
                 (!basename.is_empty())
                     .then_some(Value {
