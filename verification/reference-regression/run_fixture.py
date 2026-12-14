@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """Run one original ModSecurity regression JSON record through the native API probe."""
 import json
+import base64
 import os
 import pathlib
+import re
 import subprocess
 import sys
 
@@ -40,7 +42,7 @@ def main():
         fail("unsupported rules representation")
     frame = str(len(rules)) + "\n"
     frame += "".join(text(rule, "rule") for rule in rules)
-    frame += text(request["method"], "method") + text(request["uri"], "URI") + text("HTTP/1.1", "protocol")
+    frame += text(request["method"], "method") + text(request["uri"], "URI") + text("1.1", "protocol version")
     frame += str(len(headers)) + "\n"
     for name, value in headers.items():
         frame += text(name, "header name") + text(value, "header value")
@@ -67,18 +69,57 @@ def main():
         fail(f"native reference runner not found: {runner}; compile it first with: "
              "g++ -std=c++17 verification/reference-regression/smoke.cpp "
              "$(pkg-config --cflags --libs modsecurity) -o /tmp/ms-reference-runner")
-    # ModSecurity resolves relative Include paths against the process working
-    # directory; use the fixture's directory, never the caller's directory.
+    # The upstream test-suite.sh changes to the source's test/ directory before
+    # invoking regression_tests. Inline fixture rules therefore resolve paths
+    # from test/, not from the JSON file's directory. Accept only the pinned
+    # local corpus layout; never guess a fallback directory.
+    fixture = pathlib.Path(sys.argv[1]).resolve()
+    if (fixture.parent.name == "regression" and
+            fixture.parent.parent.name == "test-cases" and
+            fixture.parent.parent.parent.name == "test"):
+        upstream_test_cwd = fixture.parent.parent.parent
+    else:
+        # Unit tests use isolated synthetic fixtures; their explicit temporary
+        # directory is their working directory, not a guessed source location.
+        upstream_test_cwd = fixture.parent
     result = subprocess.run([str(runner)], input=frame.encode("ascii"),
                             stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=False,
-                            cwd=pathlib.Path(sys.argv[1]).resolve().parent)
+                            cwd=upstream_test_cwd)
     if result.returncode:
         sys.stderr.buffer.write(result.stderr)
         return result.returncode
     try:
         observations = []
+        logs = []
+        server_logs = []
+        debug_logs = []
         for line in result.stdout.decode("utf-8").splitlines():
-            stage, rc, intervention, status, url = line.split("\t", 4)
+            if line.startswith("server_log\t"):
+                server_logs.append(bytes.fromhex(line.split("\t", 1)[1]))
+                continue
+            if line.startswith("debug_log\t"):
+                debug_logs.append(bytes.fromhex(line.split("\t", 1)[1]))
+                continue
+            if line.startswith("log\t"):
+                _, rule_id, phase, disruptive, message = line.split("\t", 4)
+                logs.append({"rule_id": int(rule_id), "phase": int(phase),
+                             "disruptive": bool(int(disruptive)),
+                             "message": bytes.fromhex(message).decode("utf-8")})
+                continue
+            fields = line.split("\t", 4)
+            # The native tab-delimited record has an optional trailing URL.
+            # An empty URL is serialized as a final tab followed by newline;
+            # splitlines() removes that delimiter's newline, leaving four
+            # fields. Accept precisely that encoding, not arbitrary truncation.
+            if len(fields) == 4:
+                stage, rc, intervention, status = fields
+                url = ""
+            elif len(fields) == 5:
+                stage, rc, intervention, status, url = fields
+            else:
+                raise ValueError("invalid stage field count")
+            if stage not in {"request_headers", "request_body", "response_headers", "response_body"}:
+                raise ValueError("invalid stage name")
             observations.append({"stage": stage, "return_code": int(rc), "intervention": bool(int(intervention)),
                                  "status": int(status), "url": url, "disruptive": bool(int(intervention))})
     except (UnicodeDecodeError, ValueError):
@@ -94,10 +135,16 @@ def main():
         if observed != expected:
             fail(f"{case.get('title')}: expected HTTP {expected}, observed {observed}; stages={observations}")
         print(json.dumps({"title": case.get("title"), "expected_http_code": expected,
-                          "observed_http_code": observed, "stages": observations}, sort_keys=True))
+                          "observed_http_code": observed, "stages": observations,
+                          "rule_messages": logs,
+                          "server_log_raw_base64": base64.b64encode(b"".join(server_logs)).decode("ascii"),
+                          "debug_log_raw_base64": base64.b64encode(b"".join(debug_logs)).decode("ascii")}, sort_keys=True))
     else:
         print(json.dumps({"title": case.get("title"), "expected_http_code": None,
-                          "observed_http_code": None, "stages": observations}, sort_keys=True))
+                          "observed_http_code": None, "stages": observations,
+                          "rule_messages": logs,
+                          "server_log_raw_base64": base64.b64encode(b"".join(server_logs)).decode("ascii"),
+                          "debug_log_raw_base64": base64.b64encode(b"".join(debug_logs)).decode("ascii")}, sort_keys=True))
     return 0
 
 

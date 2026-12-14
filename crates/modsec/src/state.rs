@@ -135,6 +135,13 @@ impl TransactionState {
         self.get(name)
     }
 
+    /// Iterate distinct normalized TX keys and their byte values in stable order.
+    pub(crate) fn entries(&self) -> impl Iterator<Item = (&str, &[u8])> {
+        self.values
+            .iter()
+            .map(|(name, value)| (name.as_str(), value.as_slice()))
+    }
+
     /// Remove a TX variable, returning its former value if present.
     pub fn remove(&mut self, name: &str) -> Result<Option<Vec<u8>>, StateError> {
         let key = normalize_name(name)?;
