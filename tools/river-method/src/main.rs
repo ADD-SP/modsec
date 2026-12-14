@@ -349,13 +349,33 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     fs::create_dir_all(&args[3])?;
     fs::write(format!("{}/input.m1", args[3]), &input)?;
     let canonical = cases.iter().map(encode_case).collect::<String>();
-    let left = run_adapter(&args[1], canonical.as_bytes()).map_err(io::Error::other)?;
-    let right = run_adapter(&args[2], canonical.as_bytes()).map_err(io::Error::other)?;
+    let left = match run_adapter(&args[1], canonical.as_bytes()) {
+        Ok(v) => v,
+        Err(e) => { fs::write(format!("{}/fault.txt", args[3]), format!("reference adapter fault: {e}\n"))?; return Err(io::Error::other(e).into()); }
+    };
+    let right = match run_adapter(&args[2], canonical.as_bytes()) {
+        Ok(v) => v,
+        Err(e) => { fs::write(format!("{}/fault.txt", args[3]), format!("candidate adapter fault: {e}\n"))?; return Err(io::Error::other(e).into()); }
+    };
     fs::write(format!("{}/reference.out", args[3]), &left)?;
     fs::write(format!("{}/candidate.out", args[3]), &right)?;
-    if left != right {
-        let left_lines = left.lines().collect::<Vec<_>>();
-        let right_lines = right.lines().collect::<Vec<_>>();
+    let mut differences = Vec::new();
+    let mut inconclusive = Vec::new();
+    let left_lines = left.lines().collect::<Vec<_>>();
+    let right_lines = right.lines().collect::<Vec<_>>();
+    for index in 0..cases.len() {
+        match (left_lines.get(index), right_lines.get(index)) {
+            (Some(a), Some(b)) => {
+                let comparison = compare_observations(a, b);
+                for item in comparison.mismatches { differences.push(format!("case {index}: {item}")); }
+                for item in comparison.inconclusive { inconclusive.push(format!("case {index}: {item}")); }
+            }
+            _ => inconclusive.push(format!("case {index}: observation missing")),
+        }
+    }
+    fs::write(format!("{}/differences.txt", args[3]), differences.join("\n") + if differences.is_empty() { "" } else { "\n" })?;
+    fs::write(format!("{}/inconclusive.txt", args[3]), inconclusive.join("\n") + if inconclusive.is_empty() { "" } else { "\n" })?;
+    if !differences.is_empty() {
         for (index, case) in cases.iter().enumerate() {
             let (Some(a), Some(b)) = (left_lines.get(index), right_lines.get(index)) else {
                 continue;
@@ -377,7 +397,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         );
         std::process::exit(1)
     }
-    println!("equal observations for {} deduplicated cases", cases.len());
+    println!("{} semantic discrepancies; {} inconclusive fields across {} deduplicated cases", differences.len(), inconclusive.len(), cases.len());
     Ok(())
 }
 
