@@ -4,7 +4,9 @@
     "reason": "",
     "transactions": [
       {
-        "intervention": "None",
+        "audit": null,
+        "audit_error": "render_audit returned no audit record",
+        "intervention": null,
         "logs": [],
         "phases": [
           {
@@ -118,8 +120,18 @@
         "status": null,
         "tx": [
           [
-            "key",
-            "alpha"
+            [
+              107,
+              101,
+              121
+            ],
+            [
+              97,
+              108,
+              112,
+              104,
+              97
+            ]
           ]
         ]
       }
@@ -130,7 +142,9 @@
     "reason": "",
     "transactions": [
       {
-        "intervention": "None",
+        "audit": null,
+        "audit_error": "render_audit returned no audit record",
+        "intervention": null,
         "logs": [],
         "phases": [
           {
@@ -244,15 +258,25 @@
         "status": null,
         "tx": [
           [
-            "key",
-            "alpha"
+            [
+              107,
+              101,
+              121
+            ],
+            [
+              97,
+              108,
+              112,
+              104,
+              97
+            ]
           ]
         ]
       }
     ]
   },
   "case": {
-    "id": "eq",
+    "id": "simple",
     "probes": [
       "TX:key"
     ],
@@ -266,8 +290,16 @@
     "load",
     "reason",
     "per-phase outcomes",
-    "logs",
-    "intervention"
+    "TX probes",
+    "rule/message logs",
+    "intervention",
+    "common audit metadata"
+  ],
+  "incomplete_reasons": [
+    "candidate bridge has no direct persistent-store snapshot; cross-transaction rule effects are observable only through subsequent transaction behavior",
+    "only common audit transaction metadata is projected; full headers, bodies, and all host-visible effects remain incomplete",
+    "candidate bridge cannot faithfully report every rule-loading rejection detail",
+    "candidate bridge has no mapping for the reference response protocol input"
   ],
   "protocol": 1,
   "reference_normalized": {
@@ -275,7 +307,7 @@
     "reason": "",
     "transactions": [
       {
-        "audit": "{\"transaction\":{\"client_ip\":\"127.0.0.1\",\"client_port\":12345,\"host_ip\":\"127.0.0.1\",\"host_port\":80,\"is_interrupted\":false,\"request\":{\"hostname\":\"127.0.0.1\",\"http_version\":\"1.1\",\"method\":\"GET\",\"uri\":\"/\"},\"response\":{\"http_code\":200},\"server_id\":\"7a913074f9227f40888376f36987258d3faeb79e\",\"unique_id\":\"179720973717.46588\"}}",
+        "audit": "{\"transaction\":{\"client_ip\":\"127.0.0.1\",\"client_port\":12345,\"host_ip\":\"127.0.0.1\",\"host_port\":80,\"is_interrupted\":false,\"request\":{\"hostname\":\"127.0.0.1\",\"http_version\":\"1.1\",\"method\":\"GET\",\"uri\":\"/\"},\"response\":{\"http_code\":200},\"server_id\":\"47cee1c7a0750911a01d863243136ecc33ed1c69\",\"unique_id\":\"179721228610.39572\"}}",
         "logs": [],
         "probes": [
           {
@@ -364,7 +396,7 @@
     "reason": "",
     "transactions": [
       {
-        "audit": "{\"transaction\":{\"client_ip\":\"127.0.0.1\",\"time_stamp\":\"Mon Dec 14 00:55:37 2026\",\"server_id\":\"7a913074f9227f40888376f36987258d3faeb79e\",\"client_port\":12345,\"host_ip\":\"127.0.0.1\",\"host_port\":80,\"unique_id\":\"179720973717.465890\",\"is_interrupted\":false,\"request\":{\"method\":\"GET\",\"http_version\":\"1.1\",\"hostname\":\"127.0.0.1\",\"uri\":\"/\"},\"response\":{\"http_code\":200}}}\n",
+        "audit": "{\"transaction\":{\"client_ip\":\"127.0.0.1\",\"time_stamp\":\"Mon Dec 14 01:38:06 2026\",\"server_id\":\"47cee1c7a0750911a01d863243136ecc33ed1c69\",\"client_port\":12345,\"host_ip\":\"127.0.0.1\",\"host_port\":80,\"unique_id\":\"179721228610.395713\",\"is_interrupted\":false,\"request\":{\"method\":\"GET\",\"http_version\":\"1.1\",\"hostname\":\"127.0.0.1\",\"uri\":\"/\"},\"response\":{\"http_code\":200}}}\n",
         "logs": [],
         "probes": [
           {
