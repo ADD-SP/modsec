@@ -94,6 +94,34 @@ pub(super) fn request_headers(
                 let mut any = false;
                 let mut has_candidate = false;
                 for selector in selectors {
+                    if let Some(name) = selector.strip_prefix("GLOBAL.") {
+                        {
+                            if let Some(value) = global_binding.get(&name.to_ascii_lowercase()).map_err(StateError::from)? {
+                                has_candidate = true;
+                                let transformed = crate::apply_transformations(&value, &rule.transformations);
+                                let candidate = transformed.as_ref();
+                                let matched = match operator {
+                                    MethodOperator::UnconditionalMatch => true,
+                                    MethodOperator::String(op) => op.evaluate(candidate, operator_parameter),
+                                    MethodOperator::Numeric(op) => op.evaluate(candidate, parameter.as_bytes()),
+                                    MethodOperator::Phrase(matcher) => matcher.is_match(candidate),
+                                    MethodOperator::ValidateByteRange(range) => range.matches(candidate),
+                                    MethodOperator::ValidateUrlEncoding => crate::validation::invalid_url_encoding(candidate),
+                                    MethodOperator::ValidateUtf8Encoding => crate::validation::invalid_utf8_encoding(candidate),
+                                    MethodOperator::IpMatch(matcher) => matcher.evaluate(candidate),
+                                    MethodOperator::Regex { regex, .. } => {
+                                        let found = regex.captures(candidate)?;
+                                        let matched = found.is_some();
+                                        if matched && captures.is_none() { captures = found; capture_subject = Some(candidate.to_vec()); }
+                                        matched
+                                    }
+                                };
+                                any |= crate::operators::negate(matched, *negated);
+                                if matched && matched_context.is_none() { matched_context = Some((candidate.to_vec(), selector.as_bytes().to_vec())); }
+                            }
+                        }
+                        continue;
+                    }
                     if let Some(values) =
                         crate::RequestVariables::resolve(request, selector.as_bytes())
                     {
@@ -518,7 +546,12 @@ pub(super) fn request_headers(
                     }
                 }
                 RuleAction::InitIp { key } => pending_ip_key = Some(key.clone()),
-                RuleAction::InitGlobal { .. } => {}
+                RuleAction::InitGlobal { key } => {
+                    // GLOBAL storage is currently one explicit namespace per ruleset;
+                    // retain the compiled literal here until keyed GLOBAL namespaces
+                    // are implemented rather than silently accepting dynamic keys.
+                    let _literal_initializer_key = key;
+                }
                 RuleAction::Deny { status } => {
                     if mode == RuleEngineMode::On {
                         return Ok((
