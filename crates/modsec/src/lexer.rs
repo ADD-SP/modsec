@@ -31,6 +31,11 @@ pub enum Token {
     /// A comma punctuation token.
     #[token(",")]
     Comma,
+    /// Any otherwise unclassified source character. SecLang has opaque
+    /// operator and target payloads; preserving them lets the parser decide
+    /// whether a statement form is supported instead of failing lexically.
+    #[regex(r#"[^A-Za-z0-9_,:" \t\r\n#]"#)]
+    Other,
     /// A line-feed token terminating a directive line.
     #[token("\n")]
     Newline,
@@ -94,6 +99,9 @@ mod tests {
     #[test]
     fn malformed_quote_and_unknown_byte_are_errors() {
         assert!(lex("SecRule X \"unterminated").is_err());
-        assert!(lex("SecRule §").is_err());
+        assert_eq!(
+            lex("SecRule §").unwrap().last().unwrap().token,
+            Token::Other
+        );
     }
 }
