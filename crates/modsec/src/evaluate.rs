@@ -412,33 +412,52 @@ pub(super) fn request_headers(
                             .get(..7)
                             .filter(|p| p.eq_ignore_ascii_case(b"setvar:"))
                             .map(|_| &expression[7..])
-                            .filter(|rest| rest.get(..3).is_some_and(|p| p.eq_ignore_ascii_case(b"IP.")));
+                            .filter(|rest| {
+                                rest.get(..3)
+                                    .is_some_and(|p| p.eq_ignore_ascii_case(b"IP."))
+                            });
                         if let Some(rest) = ip_setvar {
                             let tail = &rest[3..];
-                            let separator = tail.iter().position(|b| *b == b'=').ok_or_else(|| {
-                                StateError::InvalidSetVar(String::from_utf8_lossy(expression).into_owned())
-                            })?;
+                            let separator =
+                                tail.iter().position(|b| *b == b'=').ok_or_else(|| {
+                                    StateError::InvalidSetVar(
+                                        String::from_utf8_lossy(expression).into_owned(),
+                                    )
+                                })?;
                             let (name, operand) = (&tail[..separator], &tail[separator + 1..]);
                             let name = std::str::from_utf8(name).map_err(|_| {
-                                StateError::InvalidSetVar(String::from_utf8_lossy(expression).into_owned())
+                                StateError::InvalidSetVar(
+                                    String::from_utf8_lossy(expression).into_owned(),
+                                )
                             })?;
-                            if name.is_empty() || !name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_') {
-                                return Err(StateError::InvalidSetVar(String::from_utf8_lossy(expression).into_owned()).into());
+                            if name.is_empty()
+                                || !name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_')
+                            {
+                                return Err(StateError::InvalidSetVar(
+                                    String::from_utf8_lossy(expression).into_owned(),
+                                )
+                                .into());
                             }
                             let expanded = state.expand_bytes_with_context(
                                 operand,
-                                matched.as_ref().map(|(value, name)| (value.as_slice(), name.as_slice())),
+                                matched
+                                    .as_ref()
+                                    .map(|(value, name)| (value.as_slice(), name.as_slice())),
                                 Some(request.method()),
                             )?;
-                            collections.store_or_update(
-                                Collection::Ip,
-                                format!("{key}:{}", name.to_ascii_lowercase()),
-                                expanded,
-                            ).map_err(StateError::from)?;
+                            collections
+                                .store_or_update(
+                                    Collection::Ip,
+                                    format!("{key}:{}", name.to_ascii_lowercase()),
+                                    expanded,
+                                )
+                                .map_err(StateError::from)?;
                         } else {
                             state.apply_setvar_bytes_with_request(
                                 expression,
-                                matched.as_ref().map(|(value, name)| (value.as_slice(), name.as_slice())),
+                                matched
+                                    .as_ref()
+                                    .map(|(value, name)| (value.as_slice(), name.as_slice())),
                                 Some(request.method()),
                                 Some(request),
                             )?;
