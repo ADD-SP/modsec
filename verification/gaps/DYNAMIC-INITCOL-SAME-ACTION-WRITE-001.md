@@ -21,4 +21,16 @@ The exact public-API C++ source used against unmodified ModSecurity v3.0.17 is p
 
 Permanent Rust public API regression: `crates/modsec/tests/dynamic_initcol.rs::prebound_key_change_preserves_write_in_old_key_and_reader_order` uses the identical rules, order, methods and addresses. It loads successfully; GET returns `Continue`, POST returns `Deny { status: 441, rule_id: 920006 }`, PUT returns `Continue`. Thus the recorded observations agree for this exact case. Reproduce with `cargo test -p modsec --test dynamic_initcol prebound_key_change_preserves_write_in_old_key_and_reader_order --locked`.
 
-This does not resolve the original same-action fixture, nor provide general initcol parity. Exact malformed nonempty IP and missing-source native comparisons requested by review remain outstanding; do not infer them from this result.
+This does not resolve the original same-action fixture, nor provide general initcol parity.
+
+### Narrow load/error comparisons requested by review
+
+Unmodified native v3.0.17 public API (`RulesSet::load`, then a synthetic transaction when loading succeeded) was tested with these exact cases. Command: `g++ -std=c++17 /tmp/loadprobe.cpp -o /tmp/loadprobe $(pkg-config --cflags --libs modsecurity) && /tmp/loadprobe`; no CRS rules/transactions or external traffic.
+
+| Rule action | Native observation | Rust public API observation | Limit |
+|---|---|---|---|
+| `initcol:ip=%{REMOTE_ADDR}` with no request remote address | Load `1`; connection, URI and request-header calls each returned `1` | Initially the public Rust regression observed an error. The implementation now treats only a missing expansion variable as no binding; the permanent regression asserts `Continue` and no bound key. | The observed discrepancy has a targeted fix and regression; native call return values are not treated as full intervention/log parity. |
+| malformed action `initcol:ip` (missing assignment) | Load `-1`, parser reports “Expecting an action” at line 2, column 52 | Existing `repeated_dynamic_initcol_uses_ordered_last_binding_and_malformed_nonempty_rejects` asserts load error | Agreement on rejection only; diagnostics need not match. |
+| `initcol:ip=192.0.2.256` | Load `1`; synthetic transaction phase methods each returned `1` | No paired Rust assertion for this exact nonempty address is claimed here | Native only; malformed address acceptance/runtime semantics remain unpaired and open. |
+
+Native output, in table order: `load=1 error=` / `run=1,1,1`; `load=-1 error=Rules error...Expecting an action...`; `load=1 error=` / `run=1,1,1`. The missing-source result is an observed divergence, not parity evidence. The comparison is strictly these three rule texts and one transaction each.

@@ -40,7 +40,10 @@ fn dynamic_initcol_missing_input_does_not_bind_and_malformed_keys_reject() {
         .load("SecRuleEngine On\nSecAction \"id:912020,phase:1,initcol:ip=%{REMOTE_ADDR},pass,nolog\"\n")
         .unwrap();
     let mut missing = rules.transaction(Request::new("GET"));
-    assert!(missing.process_request_headers().is_err());
+    assert_eq!(
+        missing.process_request_headers().unwrap(),
+        Outcome::Continue
+    );
     assert_eq!(missing.ip_collection_key(), None);
 
     let empty_key = "SecRuleEngine On\nSecAction \"id:912021,phase:1,initcol:ip=,pass,nolog\"\n";
@@ -162,7 +165,13 @@ SecRule IP:fruit "@streq apple" "t:none"
     assert_eq!(get.process_request_headers().unwrap(), Outcome::Continue);
     // Subsequent transactions independently select the old and new keys.
     let mut old = rules.transaction(Request::new("POST").with_remote_addr(b"203.0.113.41"));
-    assert_eq!(old.process_request_headers().unwrap(), Outcome::Deny { status: 441, rule_id: 920006 });
+    assert_eq!(
+        old.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 441,
+            rule_id: 920006
+        }
+    );
     let mut new = rules.transaction(Request::new("PUT").with_remote_addr(b"203.0.113.41"));
     assert_eq!(new.process_request_headers().unwrap(), Outcome::Continue);
 }
