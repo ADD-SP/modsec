@@ -635,9 +635,23 @@ pub(super) fn compile(
                 let tx_count = variable
                     .strip_prefix("&TX:")
                     .or_else(|| variable.strip_prefix("&tx:"));
-                let request_count = ["ARGS", "REQUEST_HEADERS"]
-                    .into_iter()
-                    .find(|family| variable.eq_ignore_ascii_case(&format!("&{family}")));
+                // Collection counts may be scoped to a key (for example
+                // `&REQUEST_HEADERS:Transfer-Encoding`). Keep the spelling
+                // intact for the normal variable resolver, which owns key
+                // matching and duplicate semantics.
+                let request_count = variable.strip_prefix('&').filter(|selector| {
+                    let family = selector.split(':').next().unwrap_or("");
+                    [
+                        "ARGS",
+                        "ARGS_GET",
+                        "ARGS_POST",
+                        "REQUEST_HEADERS",
+                        "RESPONSE_HEADERS",
+                        "REQUEST_COOKIES",
+                    ]
+                    .iter()
+                    .any(|supported| family.eq_ignore_ascii_case(supported))
+                });
                 let tx_value = variable
                     .strip_prefix("TX:")
                     .or_else(|| variable.strip_prefix("tx:"));
