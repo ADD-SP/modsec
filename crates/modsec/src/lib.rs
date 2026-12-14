@@ -35,12 +35,87 @@ impl Error for LoadError {}
 #[derive(Debug, Clone, Copy)]
 pub struct Request<'a> {
     method: &'a str,
+    uri: Option<&'a [u8]>,
+    headers: &'a [Header<'a>],
+    arguments: &'a [Argument<'a>],
 }
 impl<'a> Request<'a> {
     /// Construct a request from its method.
     pub fn new(method: &'a str) -> Self {
-        Self { method }
+        Self {
+            method,
+            uri: None,
+            headers: &[],
+            arguments: &[],
+        }
     }
+
+    /// Attach a borrowed request-target byte string (without UTF-8 assumptions).
+    pub fn with_uri(mut self, uri: &'a [u8]) -> Self {
+        self.uri = Some(uri);
+        self
+    }
+
+    /// Attach ordered borrowed headers. Repeated names and values are preserved.
+    pub fn with_headers(mut self, headers: &'a [Header<'a>]) -> Self {
+        self.headers = headers;
+        self
+    }
+
+    /// Attach ordered parsed arguments, preserving duplicates and raw bytes.
+    pub fn with_arguments(mut self, arguments: &'a [Argument<'a>]) -> Self {
+        self.arguments = arguments;
+        self
+    }
+
+    /// The request method supplied at construction.
+    pub fn method(&self) -> &'a str {
+        self.method
+    }
+
+    /// The original request-target bytes, if supplied.
+    pub fn uri(&self) -> Option<&'a [u8]> {
+        self.uri
+    }
+
+    /// Headers in caller-provided order, including duplicates.
+    pub fn headers(&self) -> &'a [Header<'a>] {
+        self.headers
+    }
+
+    /// Parsed arguments in caller-provided order, including duplicates.
+    pub fn arguments(&self) -> &'a [Argument<'a>] {
+        self.arguments
+    }
+
+    /// URI path bytes before the first `?`, or the full URI if absent.
+    pub fn uri_path(&self) -> Option<&'a [u8]> {
+        self.uri
+            .map(|uri| uri.split(|byte| *byte == b'?').next().unwrap_or(uri))
+    }
+
+    /// URI query bytes after the first `?`, without the delimiter.
+    pub fn uri_query(&self) -> Option<&'a [u8]> {
+        self.uri.and_then(|uri| {
+            uri.iter()
+                .position(|byte| *byte == b'?')
+                .map(|i| &uri[i + 1..])
+        })
+    }
+}
+
+/// One borrowed request header. Names and values are byte-preserving.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Header<'a> {
+    pub name: &'a [u8],
+    pub value: &'a [u8],
+}
+
+/// One borrowed parsed request argument (query or body source supplied by caller).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Argument<'a> {
+    pub name: &'a [u8],
+    pub value: &'a [u8],
 }
 
 /// A decision made at request-header phase.
