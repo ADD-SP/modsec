@@ -67,6 +67,7 @@ def main():
     runner = subprocess.Popen([str(binary)], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                               stderr=subprocess.PIPE, text=True, bufsize=1)
     totals = {"cases": 0, "replayed": 0, "unsupported": 0, "errors": 0}
+    bridge_failed = False
     for path in sorted(root.rglob("*.json")):
         try:
             raw = path.read_bytes()
@@ -104,12 +105,24 @@ def main():
                 item = {"source": source_id, "source_file_sha256": hashlib.sha256(raw).hexdigest(), "source_record_byte_range": [raw_start, raw_end], "source_record_utf8_hex": raw_record.hex(), "upstream_per_case_config_utf8_hex": hx(UPSTREAM_PER_CASE_CONFIG), "rust_config_applied": False, "disposition": "unsupported_input", "reason": str(e), "expected": case.get("expected") if isinstance(case, dict) else None, "assertions": "not_evaluated"}
                 totals["unsupported"] += 1
             else:
-                runner.stdin.write(wire + "\n")
-                runner.stdin.flush()
-                line = runner.stdout.readline().rstrip("\n")
-                if not line.startswith(("observed\t", "error\t")):
+                line = ""
+                bridge_error = None
+                if bridge_failed:
+                    bridge_error = "bridge_unavailable_after_prior_io_failure"
+                else:
+                    try:
+                        runner.stdin.write(wire + "\n")
+                        runner.stdin.flush()
+                        line = runner.stdout.readline().rstrip("\n")
+                        if not line:
+                            bridge_error = "bridge_eof_before_response"
+                    except (BrokenPipeError, OSError, ValueError) as error:
+                        bridge_error = f"bridge_io_error:{error}"
+                    if bridge_error:
+                        bridge_failed = True
+                if bridge_error or not line.startswith(("observed\t", "error\t")):
                     item = {"source": source_id, "source_file_sha256": hashlib.sha256(raw).hexdigest(), "source_record_byte_range": [raw_start, raw_end], "source_record_utf8_hex": raw_record.hex(), "upstream_per_case_config_utf8_hex": hx(UPSTREAM_PER_CASE_CONFIG), "rust_config_applied": False, "disposition": "adapter_error",
-                            "stdout": line, "expected": case.get("expected"), "assertions": "not_evaluated"}
+                            "stdout": line, "reason": bridge_error, "expected": case.get("expected"), "assertions": "not_evaluated"}
                     totals["errors"] += 1
                 else:
                     status, _, observation = line.partition("\t")
@@ -128,8 +141,15 @@ def main():
                     totals["replayed"] += 1
             totals["cases"] += 1
             print(json.dumps(item, sort_keys=True, ensure_ascii=False))
-    runner.stdin.close()
+    try:
+        runner.stdin.close()
+    except OSError:
+        bridge_failed = True
     runner.wait()
+    extra = runner.stdout.readline()
+    if extra:
+        print(json.dumps({"disposition": "adapter_cardinality_error", "unexpected_stdout": extra.rstrip("\n")}))
+        totals["errors"] += 1
     if runner.returncode:
         print(json.dumps({"disposition": "adapter_process_error",
                           "stderr": runner.stderr.read()}))
