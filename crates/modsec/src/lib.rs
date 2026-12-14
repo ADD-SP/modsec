@@ -8,6 +8,7 @@ use std::{error::Error, fmt};
 
 pub mod action_list;
 pub mod source_map;
+pub mod statement;
 pub mod target_list;
 
 /// Errors returned while loading the currently supported SecLang subset.
