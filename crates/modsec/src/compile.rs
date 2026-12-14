@@ -645,16 +645,25 @@ pub(super) fn compile(
                             .then(|| {
                                 // The compiled selector operates on collection members;
                                 // retain scalar targets in the legacy resolver.
-                                let collection_targets = targets.iter()
-                                    .filter(|target| matches!(target.variable.to_ascii_uppercase().as_str(), "REQUEST_HEADERS" | "ARGS"))
+                                let collection_targets = targets
+                                    .iter()
+                                    .filter(|target| {
+                                        matches!(
+                                            target.variable.to_ascii_uppercase().as_str(),
+                                            "REQUEST_HEADERS" | "ARGS"
+                                        )
+                                    })
                                     .map(|target| {
                                         let prefix = if target.excluded { "!" } else { "" };
                                         match target.selector {
-                                            Some(selector) => format!("{prefix}{}:{selector}", target.variable),
+                                            Some(selector) => {
+                                                format!("{prefix}{}:{selector}", target.variable)
+                                            }
                                             None => format!("{prefix}{}", target.variable),
                                         }
                                     })
-                                    .collect::<Vec<_>>().join("|");
+                                    .collect::<Vec<_>>()
+                                    .join("|");
                                 crate::target_list::Compiled::new(&collection_targets)
                                     .map_err(|e| LoadError::new(line, e.to_string()))
                             })
