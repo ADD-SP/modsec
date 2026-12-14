@@ -39,6 +39,8 @@ pub(super) fn compile(
     // Rule identity belongs to the chain starter, not its terminal predicate.
     let mut pending_chain_id = None;
     let mut pending_chain_phase = None;
+    let mut pending_chain_actions = Vec::new();
+    let mut pending_chain_metadata: Option<(bool, Option<String>, Option<String>)> = None;
     for statement in statements {
         if !pending_chain.is_empty() && !matches!(&statement, Statement::Rule { .. }) {
             return Err(LoadError::new(
@@ -215,8 +217,33 @@ pub(super) fn compile(
                     }
                     pending_chain_id = Some(starter_id);
                     pending_chain_phase = phase;
+                    let starter_status = status.unwrap_or(403);
+                    if !(100..=599).contains(&starter_status) {
+                        return Err(LoadError::new(line, "status must be between 100 and 599"));
+                    }
+                    if deny {
+                        compiled_actions.push(RuleAction::Deny {
+                            status: starter_status,
+                        });
+                    } else if pass && compiled_actions.is_empty() {
+                        compiled_actions.push(RuleAction::Pass);
+                    }
+                    if let Some(count) = skip {
+                        compiled_actions.push(RuleAction::Skip { count });
+                    }
+                    if let Some(marker) = skip_after {
+                        compiled_actions.push(RuleAction::SkipAfter { marker });
+                    }
+                    pending_chain_actions = compiled_actions;
+                    pending_chain_metadata = Some((log, message, logdata));
                     pending_chain.push(condition);
                     continue;
+                }
+                if !pending_chain.is_empty() && (deny || pass) {
+                    return Err(LoadError::new(
+                        line,
+                        "disruptive actions are only valid on a chain starter",
+                    ));
                 }
                 let inherited_starter_id = id.is_none() && pending_chain_id.is_some();
                 let id = id
@@ -258,6 +285,10 @@ pub(super) fn compile(
                 if let Some(marker) = skip_after {
                     compiled_actions.push(RuleAction::SkipAfter { marker });
                 }
+                compiled_actions.splice(0..0, std::mem::take(&mut pending_chain_actions));
+                let (starter_log, starter_message, starter_logdata) = pending_chain_metadata
+                    .take()
+                    .unwrap_or((log, message.clone(), logdata.clone()));
                 rules.push(Rule {
                     condition,
                     actions: if compiled_actions.is_empty() && pass {
@@ -267,9 +298,9 @@ pub(super) fn compile(
                     },
                     id,
                     phase,
-                    log,
-                    message,
-                    logdata,
+                    log: starter_log,
+                    message: starter_message.or(message),
+                    logdata: starter_logdata.or(logdata),
                 });
             }
         }

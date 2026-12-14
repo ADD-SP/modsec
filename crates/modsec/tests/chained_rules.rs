@@ -36,6 +36,48 @@ fn terminal_actions_run_only_when_all_chain_members_match() {
 }
 
 #[test]
+fn starter_disruption_and_metadata_are_conditional_on_complete_chain() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:7010,phase:1,deny,status:454,log,msg:'starter msg',logdata:'starter data',chain\"\n",
+        "SecRule TX:READY \"@streq yes\" \"setvar:TX.done=1,log,msg:'terminal msg'\"\n"
+    )).unwrap();
+    let mut incomplete = rules.transaction(Request::new("POST"));
+    assert_eq!(
+        incomplete.process_request_headers().unwrap(),
+        Outcome::Continue
+    );
+    assert!(incomplete.messages().is_empty());
+    let mut complete = rules.transaction(Request::new("POST"));
+    complete.tx_set("READY", b"yes").unwrap();
+    assert_eq!(
+        complete.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 454,
+            rule_id: 7010
+        }
+    );
+    assert_eq!(
+        complete.messages()[0].message.as_deref(),
+        Some("starter msg")
+    );
+    assert_eq!(
+        complete.messages()[0].logdata.as_deref(),
+        Some("starter data")
+    );
+}
+
+#[test]
+fn disruptive_actions_on_chain_children_are_rejected() {
+    for action in ["deny", "pass"] {
+        let source = format!(
+            "SecRuleEngine On\nSecRule REQUEST_METHOD \\\"@streq POST\\\" \\\"id:7011,phase:1,pass,chain\\\"\nSecRule TX:X \\\"@streq y\\\" \\\"{action}\\\"\n"
+        );
+        assert!(Engine.load(&source).is_err(), "accepted child {action}");
+    }
+}
+
+#[test]
 fn interrupted_or_unterminated_chains_are_rejected() {
     for source in [
         "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq POST\"\nSecAction \"id:7002,phase:1,pass\"\n",
