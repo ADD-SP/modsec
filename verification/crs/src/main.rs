@@ -183,6 +183,16 @@ fn bytes(v: &Value) -> Value {
         _ => Value::Null,
     }
 }
+fn decode_base64(value: &Value, field: &str) -> Result<Option<Vec<u8>>, String> {
+    match value {
+        Value::Null => Ok(None),
+        Value::String(s) => base64::engine::general_purpose::STANDARD
+            .decode(s.as_bytes())
+            .map(Some)
+            .map_err(|e| format!("invalid {field} base64: {e}")),
+        _ => Err(format!("{field} must be a base64 string")),
+    }
+}
 fn field_bytes(input: &Value, key: &str, fallback: &str) -> Value {
     bytes(input.get(key).unwrap_or(&json!(fallback)))
 }
@@ -295,12 +305,15 @@ fn parse_case(doc: &Value, path: &str, test: &Value) -> Value {
     for (i, stage) in stages.iter().enumerate() {
         let input = stage.get("input").unwrap_or(&Value::Null);
         let headers = ordered_pairs(input.get("headers"));
-        let body = input
-            .get("data")
-            .map(bytes)
-            .filter(|v| !v.is_null())
-            .map(|v| json!([v]))
-            .unwrap_or(json!([]));
+        let (body, body_error) = if let Some(data) = input.get("data") {
+            (json!([bytes(data)]), None)
+        } else if let Some(encoded_data) = input.get("encoded_data") {
+            match decode_base64(encoded_data, "encoded_data") {
+                Ok(Some(decoded)) => (json!([decoded]), None),
+                Ok(None) => (json!([]), None),
+                Err(error) => (json!([]), Some(error)),
+            }
+        } else { (json!([]), None) };
         let response_headers = ordered_pairs(input.get("response_headers"));
         let response_body = input
             .get("response_body")
@@ -308,13 +321,7 @@ fn parse_case(doc: &Value, path: &str, test: &Value) -> Value {
             .filter(|v| !v.is_null())
             .map(|v| json!([v]))
             .unwrap_or(json!([]));
-        let encoded = input
-            .get("encoded_request")
-            .and_then(Value::as_str)
-            .map(|s| {
-                base64::engine::general_purpose::STANDARD
-                    .decode(s.replace(['\n', '\r'], "").as_bytes())
-            });
+        let encoded = input.get("encoded_request").map(|v| decode_base64(v, "encoded_request").and_then(|v| v.ok_or_else(|| "encoded_request must not be null".to_owned())));
         let (request_line, raw_headers, raw_body, raw_error) = match encoded {
             None => (None, None, None, None),
             Some(Ok(raw)) => match split_raw_request(&raw) {
@@ -366,6 +373,7 @@ fn parse_case(doc: &Value, path: &str, test: &Value) -> Value {
             .unwrap_or(true);
         let mut effective_headers = effective_headers;
         let mut projection_reasons = Vec::new();
+        if let Some(error) = &body_error { projection_reasons.push(error.clone()); }
         if malformed_projection {
             projection_reasons.push(
                 raw_error
@@ -429,20 +437,21 @@ fn parse_case(doc: &Value, path: &str, test: &Value) -> Value {
         if missing_input {
             projection_reasons.push("stage.input is missing or is not a mapping".to_owned());
         }
-        expects.push(json!({"stage":i,"raw_input":stage.get("input"),"log":log,"intercepted":output.get("intercepted"),"status":output.get("status"),"raw_output":output,"projection_status":if missing_input||malformed_projection||mismatch{"pending"}else{"representable"},"projection_reason":if projection_reasons.is_empty(){Value::Null}else{json!(projection_reasons)}}));
+        expects.push(json!({"stage":i,"raw_input":stage.get("input"),"log":log,"intercepted":output.get("intercepted"),"status":output.get("status"),"raw_output":output,"projection_status":if missing_input||malformed_projection||mismatch||body_error.is_some(){"pending"}else{"representable"},"projection_reason":if projection_reasons.is_empty(){Value::Null}else{json!(projection_reasons)}}));
     }
     json!({"case_id":format!("{}#{}",path,test.get("test_id").unwrap_or(&json!("?"))),"file":path,"raw_test":test,"transactions":txs,"assertions":expects,"rule_id":doc.get("rule_id").cloned()})
 }
 fn auxiliary_metadata(case_id: &Value, test: &Value) -> Vec<Value> {
     test.get("stages").and_then(Value::as_array).map(|stages| stages.iter().enumerate().map(|(index, stage)| {
         let input = stage.get("input").unwrap_or(&Value::Null);
-        let decoded = input.get("encoded_request").and_then(Value::as_str)
-            .and_then(|s| base64::engine::general_purpose::STANDARD.decode(s.replace(['\n', '\r'], "").as_bytes()).ok());
+        let decoded = input.get("encoded_request").and_then(|v| decode_base64(v, "encoded_request").ok().flatten());
+        let decoded_body = input.get("encoded_data").and_then(|v| decode_base64(v, "encoded_data").ok().flatten());
         let projection = parse_case(&Value::Null, "", &json!({"stages":[stage]}));
         let projected_transaction = projection.get("transactions").and_then(Value::as_array).and_then(|v| v.first()).cloned();
         let retry_once = stage.get("output").and_then(|o| o.get("retry_once")).cloned();
         json!({"stage_id":format!("{}#{}:input", case_id.as_str().unwrap_or("?"), index), "source_fields":input,
             "decoded_encoded_request_base64":decoded.map(|b| base64::engine::general_purpose::STANDARD.encode(b)),
+            "decoded_encoded_data_base64":decoded_body.map(|b| base64::engine::general_purpose::STANDARD.encode(b)),
             "projected_transaction":projected_transaction,
             "stage_output":{"retry_once":retry_once,"retry_attempt_projection":"not inferred from adjacent stages; raw stage output retained"},
             "mapping":{"target":"v1 T","wire_octets":"unchanged in parsed byte fields","provenance":"adapter mapping; FTW host semantics unverified"}})
@@ -1246,6 +1255,27 @@ mod tests {
     fn bytes_preserve_utf8_and_arbitrary_arrays() {
         assert_eq!(bytes(&json!("é")), json!([195, 169]));
         assert_eq!(bytes(&json!([0, 255])), json!([0, 255]));
+    }
+    #[test]
+    fn encoded_data_decodes_exact_body_octets_and_invalid_base64_is_pending() {
+        use base64::Engine as _;
+        let encoded = base64::engine::general_purpose::STANDARD.encode([0, 255, 13, 10]);
+        let test = json!({"stages":[{"input":{"encoded_data":encoded},"output":{}}]});
+        let case = parse_case(&json!({}), "body.yaml", &test);
+        assert_eq!(case["transactions"][0]["request_body"], json!([[0, 255, 13, 10]]));
+        assert_eq!(case["assertions"][0]["projection_status"], "representable");
+        let invalid = json!({"stages":[{"input":{"encoded_data":"%%%"},"output":{}}]});
+        let pending = parse_case(&json!({}), "body.yaml", &invalid);
+        assert_eq!(pending["transactions"][0]["request_body"], json!([]));
+        assert_eq!(pending["assertions"][0]["projection_status"], "pending");
+        assert!(pending["assertions"][0]["projection_reason"][0].as_str().unwrap().contains("invalid encoded_data base64"));
+    }
+    #[test]
+    fn encoded_request_base64_rejects_whitespace_instead_of_silently_stripping_it() {
+        let test = json!({"stages":[{"input":{"encoded_request":"R0VU\n"},"output":{}}]});
+        let case = parse_case(&json!({}), "request.yaml", &test);
+        assert_eq!(case["assertions"][0]["projection_status"], "pending");
+        assert!(case["assertions"][0]["projection_reason"][0].as_str().unwrap().contains("invalid encoded_request base64"));
     }
     #[test]
     fn ftw_version_prefix_is_removed_only_for_transport_fixture() {
