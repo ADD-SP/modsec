@@ -642,7 +642,10 @@ fn ingest(case: &mut Value, side: &str, observation: &Value) -> Result<(), Strin
         .get_mut(side)
         .and_then(Value::as_object_mut)
         .ok_or("missing side ledger")?;
-    let status = observation.get("status").and_then(Value::as_str).unwrap_or("observed");
+    let status = observation
+        .get("status")
+        .and_then(Value::as_str)
+        .unwrap_or("observed");
     slot.insert("status".into(), json!(status));
     // Keep the complete observation (including raw logs and adapter-specific
     // outcome metadata); dropping unknown fields made imported evidence lossy.
@@ -675,17 +678,38 @@ fn ingest(case: &mut Value, side: &str, observation: &Value) -> Result<(), Strin
             }),
         };
         let field_name = if path == "output" { "output" } else { path };
-        let unsupported_field = observation.get("unsupported_fields").and_then(Value::as_array).is_some_and(|fields| fields.iter().any(|field| field.as_str() == Some(field_name)));
+        let unsupported_field = observation
+            .get("unsupported_fields")
+            .and_then(Value::as_array)
+            .is_some_and(|fields| {
+                fields
+                    .iter()
+                    .any(|field| field.as_str() == Some(field_name))
+            });
         let result = if status == "unsupported" || unsupported_field {
-            let reason = observation.get("unsupported_reasons").and_then(|reasons| reasons.get(field_name)).cloned().or_else(|| observation.get("errors").and_then(|errors| errors.get(0)).map(|error| error.get("display").cloned().unwrap_or_else(|| error.clone()))).unwrap_or(json!("capability not supported by this adapter"));
+            let reason = observation
+                .get("unsupported_reasons")
+                .and_then(|reasons| reasons.get(field_name))
+                .cloned()
+                .or_else(|| {
+                    observation
+                        .get("errors")
+                        .and_then(|errors| errors.get(0))
+                        .map(|error| {
+                            error
+                                .get("display")
+                                .cloned()
+                                .unwrap_or_else(|| error.clone())
+                        })
+                })
+                .unwrap_or(json!("capability not supported by this adapter"));
             json!({"observed":observed,"assertion":"unsupported","reason":reason})
         } else if let Some(value) = observed {
             let matches = if assertion
                 .get("scope")
                 .and_then(Value::as_str)
-                .is_some_and(|s| {
-                    s.starts_with("internal_only")
-                }) {
+                .is_some_and(|s| s.starts_with("internal_only"))
+            {
                 false
             } else if path == "output" {
                 let exp = assertion
@@ -701,7 +725,11 @@ fn ingest(case: &mut Value, side: &str, observation: &Value) -> Result<(), Strin
             } else {
                 value == expected
             };
-            if assertion.get("scope").and_then(Value::as_str).is_some_and(|s| s.starts_with("pending_")) {
+            if assertion
+                .get("scope")
+                .and_then(Value::as_str)
+                .is_some_and(|s| s.starts_with("pending_"))
+            {
                 json!({"observed":value,"assertion":"pending","reason":"unsupported_assertion"})
             } else {
                 json!({"observed":value,"assertion":if assertion.get("scope").and_then(Value::as_str).is_some_and(|s| s.starts_with("internal_only")){"not_applicable"}else if matches{"pass"}else{"fail"}})
@@ -852,7 +880,10 @@ mod tests {
             case["ledger"]["assertions"][1]["reference"]["assertion"],
             "pending"
         );
-        assert_eq!(case["ledger"]["assertions"][1]["reference"]["reason"], "unsupported_assertion");
+        assert_eq!(
+            case["ledger"]["assertions"][1]["reference"]["reason"],
+            "unsupported_assertion"
+        );
         assert_eq!(case["ledger"]["reference"]["assertion_counts"]["pass"], 1);
         assert_eq!(
             case["ledger"]["reference"]["assertion_counts"]["pending"],
@@ -918,9 +949,21 @@ mod tests {
         assert_eq!(counts["pass"], 1);
         assert_eq!(counts["unsupported"], 1);
         assert_eq!(counts["pending"], 0);
-        assert_eq!(case["ledger"]["assertions"][0]["implementation"]["observed"], true);
-        assert_eq!(case["ledger"]["assertions"][1]["implementation"]["assertion"], "unsupported");
-        assert_eq!(case["ledger"]["assertions"][1]["implementation"]["reason"], "capture result unavailable");
-        assert_eq!(case["ledger"]["implementation"]["raw_observation"]["logs"][0], "unmodified raw log");
+        assert_eq!(
+            case["ledger"]["assertions"][0]["implementation"]["observed"],
+            true
+        );
+        assert_eq!(
+            case["ledger"]["assertions"][1]["implementation"]["assertion"],
+            "unsupported"
+        );
+        assert_eq!(
+            case["ledger"]["assertions"][1]["implementation"]["reason"],
+            "capture result unavailable"
+        );
+        assert_eq!(
+            case["ledger"]["implementation"]["raw_observation"]["logs"][0],
+            "unmodified raw log"
+        );
     }
 }
