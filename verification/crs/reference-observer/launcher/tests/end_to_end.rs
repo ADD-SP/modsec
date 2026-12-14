@@ -76,6 +76,16 @@ fn malformed_fields_and_untrusted_config_are_not_silent_successes() {
         malformed.contains("missing transaction field"),
         "{malformed}"
     );
+    let late_error = format!("{{\"transactions\":[{},{{}}]}}\n", tx("valid-first", "[]"));
+    let error_line = run(RULES, &late_error);
+    assert!(
+        error_line.starts_with("{\"v\":1,\"error\":"),
+        "{error_line}"
+    );
+    assert!(
+        !error_line.contains("\"transactions\":"),
+        "partial output leaked: {error_line}"
+    );
     let mismatch = run(
         RULES,
         "{\"id\":\"bad\",\"rules\":\"SecAction id:9\",\"transactions\":[]}\n",

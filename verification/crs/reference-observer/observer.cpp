@@ -9,6 +9,7 @@
 #include <iostream>
 #include <fstream>
 #include <memory>
+#include <sstream>
 #include <string>
 #include <vector>
 
@@ -89,6 +90,8 @@ int main(int argc, char **argv) {
     if (trusted_rules.find('\0') != std::string::npos) { std::cerr << "trusted config contains NUL\n"; return 2; }
     std::string line;
     while (std::getline(std::cin, line)) {
+        std::ostringstream buffered_output;
+        std::streambuf *const stdout_buffer = std::cout.rdbuf(buffered_output.rdbuf());
         yajl_val root = nullptr;
         char error[1024]{};
         root = yajl_tree_parse(line.c_str(), error, sizeof(error));
@@ -100,6 +103,8 @@ int main(int argc, char **argv) {
                 std::cout << "{\"v\":1,\"id\":"; json_string(field(root, "id", ""));
                 std::cout << ",\"raw_line\":"; json_string(line);
                 std::cout << ",\"error\":\"unsupported_config: incoming rules differ from trusted CLI config\",\"transactions\":[]}\n";
+                std::cout.rdbuf(stdout_buffer);
+                std::cout << buffered_output.str();
                 yajl_tree_free(root); continue;
             }
             modsecurity::ModSecurity engine;
@@ -148,7 +153,10 @@ int main(int argc, char **argv) {
                 modsecurity::intervention::clean(&intervention);
             }
             std::cout << "]}\n";
+            std::cout.rdbuf(stdout_buffer);
+            std::cout << buffered_output.str();
         } catch (const std::exception &e) {
+            std::cout.rdbuf(stdout_buffer);
             std::cout << "{\"v\":1,\"error\":"; json_string(e.what()); std::cout << "}\n";
         }
         if (root) yajl_tree_free(root);
