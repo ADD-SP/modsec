@@ -29,6 +29,11 @@ fn run(c: &Value) -> Result<Value,String> {
         .collect::<Result<_,_>>()?;
     let mut outcomes=Vec::new();
     for t in c.get("transactions").and_then(Value::as_array).ok_or("transactions must be array")? {
+        // Match the transport's explicit elapsed-time input before this
+        // transaction. This is essential for persistent collection expiry;
+        // it is not a wall-clock normalization or an implicit delay.
+        let wait_ms = t.get("wait_ms").and_then(Value::as_u64).unwrap_or(0);
+        std::thread::sleep(std::time::Duration::from_millis(wait_ms));
         let method=bytes(t.get("method"),b"GET")?; let uri=bytes(t.get("uri"),b"/")?;
         // The transport distinguishes request `version` from response `protocol`.
         // This host API has a single request protocol field, so only version maps here.
