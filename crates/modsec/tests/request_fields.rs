@@ -80,14 +80,14 @@ fn multipart_text_fields_are_parsed_in_phase_two_and_exposed_as_args() {
     assert_eq!(fields.len(), 2);
     assert_eq!(fields[0].value.as_bytes(), b"pear");
     assert_eq!(
-        fields[0].part_headers(),
+        tx.request_body_argument_part_headers(0),
         Some(
             b"Content-Disposition: form-data; name=\"fruit\"\r\nX-Color: yellow\r\nX-Color: \xff"
                 .as_slice()
         )
     );
     assert_eq!(
-        fields[1].part_headers(),
+        tx.request_body_argument_part_headers(1),
         Some(b"Content-Disposition: form-data; name=\"color\"".as_slice())
     );
     assert!(matches!(
@@ -211,7 +211,8 @@ fn phase_two_parses_and_exposes_urlencoded_body_per_transaction() {
     assert_eq!(args[2].value.as_bytes(), b"");
     assert!(
         args.iter()
-            .all(|argument| argument.part_headers().is_none())
+            .enumerate()
+            .all(|(index, _)| { tx.request_body_argument_part_headers(index).is_none() })
     );
 
     let mut no_body = rules.transaction(Request::new("POST").with_headers(&headers));
@@ -997,4 +998,14 @@ fn argument_policy_changes_phase_rule_visibility_at_boundaries() {
         Outcome::Continue
     );
     assert_eq!(check("", "@eq 1", b"/?fruit=pear", Some(&host_args)), deny);
+}
+
+#[test]
+fn owned_argument_original_struct_literal_remains_compatible() {
+    let argument = modsec::OwnedArgument {
+        name: modsec::ArgumentBytes::Borrowed(b"field"),
+        value: modsec::ArgumentBytes::Borrowed(b"value"),
+    };
+    assert_eq!(argument.name.as_bytes(), b"field");
+    assert_eq!(argument.value.as_bytes(), b"value");
 }

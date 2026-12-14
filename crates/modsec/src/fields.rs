@@ -360,7 +360,6 @@ pub fn parse_form(body: &[u8], limits: FormLimits) -> Result<Vec<OwnedArgument<'
         fields.push(OwnedArgument {
             name: decode_component(name),
             value: decode_component(value),
-            part_headers: None,
         });
     }
     Ok(fields)
@@ -417,7 +416,6 @@ fn parse_form_with_separator(
         fields.push(OwnedArgument {
             name: decode_component(name),
             value: decode_component(value),
-            part_headers: None,
         });
     }
     Ok(fields)
@@ -447,17 +445,6 @@ pub struct OwnedArgument<'a> {
     pub name: ArgumentBytes<'a>,
     /// Argument value (empty when `=` is absent).
     pub value: ArgumentBytes<'a>,
-    /// Raw headers of a parsed multipart part, when available.
-    pub part_headers: Option<&'a [u8]>,
-}
-
-impl OwnedArgument<'_> {
-    /// Raw headers for this multipart text field, if the request-body parser
-    /// supplied them. The borrowed byte view preserves order, duplicates, and
-    /// non-UTF-8 bytes; it is absent for non-multipart arguments.
-    pub fn part_headers(&self) -> Option<&[u8]> {
-        self.part_headers
-    }
 }
 
 fn decode_component(input: &[u8]) -> ArgumentBytes<'_> {

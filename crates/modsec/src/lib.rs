@@ -452,6 +452,7 @@ impl RuleSet {
                     mime.eq_ignore_ascii_case(b"application/x-www-form-urlencoded")
                 }),
             request_body_arguments: None,
+            request_body_part_headers: None,
             query_arguments: None,
             collections: self.collections.clone(),
             audit_decision: None,
@@ -839,6 +840,9 @@ pub struct Transaction<'s, 'r> {
     request_body_processor: String,
     request_body_supports_no_files_limit: bool,
     request_body_arguments: Option<Vec<OwnedArgument<'r>>>,
+    /// Multipart part headers are kept separately to preserve OwnedArgument's
+    /// public struct-literal layout.
+    request_body_part_headers: Option<Vec<Option<&'r [u8]>>>,
     /// URI query arguments parsed once for this transaction; decoded bytes are owned.
     query_arguments: Option<Vec<OwnedArgument<'r>>>,
     collections: collections::CollectionStore,
@@ -876,6 +880,17 @@ impl<'s, 'r> Transaction<'s, 'r> {
     /// Parsed URL-encoded body arguments, available after request body processing.
     pub fn request_body_arguments(&self) -> Option<&[OwnedArgument<'r>]> {
         self.request_body_arguments.as_deref()
+    }
+
+    /// Raw headers for a parsed multipart text field at its argument index,
+    /// preserving bytes, order, and repeated lines. Returns None for other
+    /// body argument sources, fields without headers, or an invalid index.
+    pub fn request_body_argument_part_headers(&self, index: usize) -> Option<&'r [u8]> {
+        self.request_body_part_headers
+            .as_deref()?
+            .get(index)
+            .copied()
+            .flatten()
     }
     /// Access this transaction's shared persistent collection store.
     /// The store is shared across transactions from this ruleset, but not
@@ -1137,11 +1152,14 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 .find(|h| h.name.eq_ignore_ascii_case(b"Content-Type"))
                 .map(|h| h.value)
                 .unwrap_or_default();
-            self.request_body_arguments = Some(
-                multipart::parse(decision.inspected_body(), content_type).map_err(|error| {
-                    TransactionError::RequestBodyProcessing(format!("multipart: {error:?}"))
-                })?,
-            );
+            let (arguments, headers) =
+                multipart::parse_with_headers(decision.inspected_body(), content_type).map_err(
+                    |error| {
+                        TransactionError::RequestBodyProcessing(format!("multipart: {error:?}"))
+                    },
+                )?;
+            self.request_body_arguments = Some(arguments);
+            self.request_body_part_headers = Some(headers);
         }
         let request = if self.request.request_body().is_some() {
             self.request.with_request_body(decision.inspected_body())
