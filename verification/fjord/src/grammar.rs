@@ -145,9 +145,7 @@ pub fn classify_alternative(ordinal: usize) -> Option<AlternativeClass> {
         "run_time_string" => rhs.contains("FREE_TEXT_QUOTE_MACRO_EXPANSION") || rhs.contains("var"),
         "variables_may_be_quoted" | "variables_pre_process" => true,
         "actions" | "actions_may_quoted" | "setvar_action" => true,
-        // Start/sequence productions are accounted for, but only acquire
-        // meaning when composed around an expression.
-        "input" | "line" | "variables" => false,
+        "input" | "line" | "variables" => true,
         "expression" => expression_witness(rhs),
         _ => false,
     };
@@ -374,6 +372,24 @@ pub fn derive_alternative(ordinal: usize, id: u64) -> Option<String> {
                 "setvar:tx.fjord"
             };
             return Some(format!("SecAction \"id:{id},phase:1,pass,{action}\""));
+        }
+        "input" => {
+            // `input -> END` is the empty document; the caller's complete
+            // ruleset still contains its engine directive. The recursive
+            // alternative embeds a generated line in that same document.
+            if source.starts_with("END ") {
+                return Some("SecRuleEngine On".to_owned());
+            }
+            return Some(format!(
+                "SecRuleEngine On\n{}",
+                derive_rule(ordinal as u64, id)
+            ));
+        }
+        "line" | "variables" => {
+            return Some(format!(
+                "SecRuleEngine On\n{}",
+                derive_rule(ordinal as u64, id)
+            ));
         }
         _ => {}
     }
@@ -893,6 +909,9 @@ mod tests {
     #[test]
     fn recursive_action_and_target_productions_have_source_specific_renderings() {
         for production in [
+            "input",
+            "line",
+            "variables",
             "variables_may_be_quoted",
             "variables_pre_process",
             "actions",
