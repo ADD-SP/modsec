@@ -79,6 +79,27 @@ impl PhraseMatcher {
         Self::from_phrases(phrases)
     }
 
+    /// Load a phrase file, resolving a relative pattern path against the
+    /// directory containing the rule source file. Absolute pattern paths are
+    /// used unchanged; the process working directory is never consulted for
+    /// relative pattern paths.
+    pub fn from_file_relative_to(
+        path: impl AsRef<Path>,
+        rule_source: impl AsRef<Path>,
+    ) -> Result<Self, PhraseError> {
+        let path = path.as_ref();
+        let resolved = if path.is_absolute() {
+            path.to_owned()
+        } else {
+            rule_source
+                .as_ref()
+                .parent()
+                .unwrap_or_else(|| Path::new("."))
+                .join(path)
+        };
+        Self::from_file(resolved)
+    }
+
     /// Return whether any compiled phrase occurs in the input bytes.
     pub fn is_match(&self, input: &[u8]) -> bool {
         self.phrases.iter().any(|phrase| {
@@ -149,5 +170,34 @@ mod tests {
             PhraseMatcher::from_file(path),
             Err(PhraseError::Io(_))
         ));
+    }
+
+    #[test]
+    fn resolves_relative_files_from_rule_source_and_separates_same_names() {
+        let root =
+            std::env::temp_dir().join(format!("modsec-phrase-resolution-{}", std::process::id()));
+        let first = root.join("first");
+        let second = root.join("second");
+        fs::create_dir_all(&first).unwrap();
+        fs::create_dir_all(&second).unwrap();
+        fs::write(first.join("rules.conf"), b"").unwrap();
+        fs::write(second.join("rules.conf"), b"").unwrap();
+        fs::write(first.join("phrases.data"), b"alpha\n").unwrap();
+        fs::write(second.join("phrases.data"), b"beta\n").unwrap();
+
+        let alpha =
+            PhraseMatcher::from_file_relative_to("phrases.data", first.join("rules.conf")).unwrap();
+        let beta = PhraseMatcher::from_file_relative_to("phrases.data", second.join("rules.conf"))
+            .unwrap();
+        assert!(alpha.is_match(b"ALPHA"));
+        assert!(!alpha.is_match(b"beta"));
+        assert!(beta.is_match(b"BETA"));
+        assert!(!beta.is_match(b"alpha"));
+
+        assert!(matches!(
+            PhraseMatcher::from_file_relative_to("absent.data", first.join("rules.conf")),
+            Err(PhraseError::Io(_))
+        ));
+        fs::remove_dir_all(root).unwrap();
     }
 }
