@@ -86,6 +86,8 @@ pub struct Candidate<'a> {
     pub name: &'a [u8],
     /// Original member value bytes.
     pub value: &'a [u8],
+    /// Source position of the matching positive selector.
+    pub position: usize,
 }
 
 /// Failure while compiling or applying a target list.
@@ -137,13 +139,14 @@ impl NameMatch {
     fn matches(&self, bytes: &[u8]) -> Result<bool, SelectionError> {
         match self {
             Self::Any => Ok(true),
-            Self::Exact(name) => Ok(name == bytes),
+            Self::Exact(name) => Ok(name.eq_ignore_ascii_case(bytes)),
             Self::Regex(re) => re.is_match(bytes).map_err(SelectionError::Regex),
         }
     }
 }
 #[derive(Debug, Clone)]
 struct Rule {
+    position: usize,
     family: String,
     name: NameMatch,
     excluded: bool,
@@ -154,27 +157,86 @@ struct Rule {
 #[derive(Debug, Clone)]
 pub struct Compiled {
     rules: Vec<Rule>,
+    /// Source-ordered target descriptors, including non-collection scalars.
+    targets: Vec<TargetDescriptor>,
+}
+#[derive(Debug, Clone)]
+pub struct TargetDescriptor {
+    /// Original index in the pipe-separated target list.
+    pub position: usize,
+    /// Whether this is one of the compiled collection families.
+    pub collection: bool,
 }
 impl Compiled {
+    /// Append compiled collection selectors while preserving their final rule-target positions.
+    pub(crate) fn append_positioned(
+        &mut self,
+        source: &str,
+        positions: &[usize],
+    ) -> Result<(), SelectionError> {
+        let appended = Self::new_positioned(source, positions)?;
+        self.rules.extend(appended.rules);
+        self.targets.extend(appended.targets);
+        Ok(())
+    }
+
     /// Compile a parsed target-list source once for repeated requests.
     /// Currently candidate families are `REQUEST_HEADERS` and `ARGS`.
     pub fn new(source: &str) -> Result<Self, SelectionError> {
-        let rules = parse(source)
-            .map_err(SelectionError::Parse)?
-            .into_iter()
-            .map(|target| {
+        let parsed = parse(source).map_err(SelectionError::Parse)?;
+        Self::from_parsed(parsed, None)
+    }
+
+    /// Compile a filtered target list while retaining original source positions.
+    pub fn new_positioned(source: &str, positions: &[usize]) -> Result<Self, SelectionError> {
+        let parsed = parse(source).map_err(SelectionError::Parse)?;
+        if parsed.len() != positions.len() {
+            return Err(SelectionError::UnsupportedFamily(
+                "position count mismatch".into(),
+            ));
+        }
+        Self::from_parsed(parsed, Some(positions))
+    }
+
+    fn from_parsed(
+        parsed: Vec<Target<'_>>,
+        positions: Option<&[usize]>,
+    ) -> Result<Self, SelectionError> {
+        let rules = parsed
+            .iter()
+            .cloned()
+            .enumerate()
+            .map(|(index, target)| {
+                let position = positions.map_or(index, |positions| positions[index]);
                 let family = target.variable.to_ascii_uppercase();
                 if family != "REQUEST_HEADERS" && family != "ARGS" {
                     return Err(SelectionError::UnsupportedFamily(family));
                 }
                 Ok(Rule {
+                    position,
                     family,
                     name: NameMatch::compile(target.selector)?,
                     excluded: target.excluded,
                 })
             })
-            .collect::<Result<_, _>>()?;
-        Ok(Self { rules })
+            .collect::<Result<Vec<_>, _>>()?;
+        let targets = parsed
+            .iter()
+            .enumerate()
+            .map(|(index, target)| TargetDescriptor {
+                position: positions.map_or(index, |positions| positions[index]),
+                collection: matches!(
+                    target.variable.to_ascii_uppercase().as_str(),
+                    "REQUEST_HEADERS" | "ARGS"
+                ),
+            })
+            .collect();
+        Ok(Self { rules, targets })
+    }
+
+    /// Target positions retained by compilation, including scalar targets.
+    pub fn targets(&self) -> &[TargetDescriptor] {
+        &self.targets
     }
 
     /// Select candidates from the public borrowed request inputs, preserving
@@ -193,25 +255,34 @@ impl Compiled {
                     .map(|h| Candidate {
                         name: h.name,
                         value: h.value,
+                        position: 0,
                     })
                     .collect::<Vec<_>>(),
             ),
             ("ARGS", argument_candidates(request.argument_view())),
         ] {
             for item in items {
-                let mut included = false;
+                let mut included_at = None;
                 let mut excluded = false;
-                for rule in self.rules.iter().filter(|r| r.family == family) {
+                for rule in self
+                    .rules
+                    .iter()
+                    .filter(|r| r.family == family)
+                    .collect::<Vec<_>>()
+                {
+                    let _position = rule.position;
                     if rule.name.matches(item.name)? {
                         if rule.excluded {
                             excluded = true;
                         } else {
-                            included = true;
+                            included_at = Some(
+                                included_at.map_or(rule.position, |p: usize| p.min(rule.position)),
+                            );
                         }
                     }
                 }
-                if included && !excluded {
-                    out.push(item);
+                if let Some(position) = included_at.filter(|_| !excluded) {
+                    out.push(Candidate { position, ..item });
                 }
             }
         }
@@ -225,6 +296,7 @@ fn argument_candidates<'a>(view: ArgumentView<'a>) -> Vec<Candidate<'a>> {
             .map(|a| Candidate {
                 name: a.name,
                 value: a.value,
+                position: 0,
             })
             .collect()
     }
