@@ -426,6 +426,9 @@ pub(super) fn compile(
                 let tx_count = variable
                     .strip_prefix("&TX:")
                     .or_else(|| variable.strip_prefix("&tx:"));
+                let request_count = ["ARGS", "REQUEST_HEADERS"]
+                    .into_iter()
+                    .find(|family| variable.eq_ignore_ascii_case(&format!("&{family}")));
                 let tx_value = variable
                     .strip_prefix("TX:")
                     .or_else(|| variable.strip_prefix("tx:"));
@@ -752,7 +755,21 @@ pub(super) fn compile(
                 if !(100..=599).contains(&status) {
                     return Err(LoadError::new(line, "status must be between 100 and 599"));
                 }
-                let condition = if let Some(name) = ip_value {
+                let condition = if let Some(family) = request_count {
+                    let MethodOperator::Numeric(numeric) = operator else {
+                        return Err(LoadError::new(
+                            line,
+                            "request collection count requires numeric operator",
+                        ));
+                    };
+                    RuleCondition::RequestCount {
+                        selector: family.to_owned(),
+                        operator: numeric,
+                        parameter: parameter.to_owned(),
+                    }
+                } else if variable.starts_with('&') && tx_count.is_none() {
+                    return Err(LoadError::new(line, "unsupported count target"));
+                } else if let Some(name) = ip_value {
                     if name.is_empty()
                         || !name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_')
                     {
