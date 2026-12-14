@@ -23,7 +23,9 @@
 //! ```
 
 use operators::{NumericOperator, StringOperator};
+mod transformations;
 use std::{error::Error, fmt};
+pub use transformations::{Transformation, apply_transformations};
 
 mod variables;
 pub use variables::{RequestVariables, Value as VariableValue};
@@ -266,6 +268,7 @@ struct Rule {
     actions: Vec<RuleAction>,
     id: u32,
     phase: u8,
+    transformations: Vec<Transformation>,
     log: bool,
     message: Option<String>,
     logdata: Option<String>,

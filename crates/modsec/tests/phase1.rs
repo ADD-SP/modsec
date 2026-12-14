@@ -3,7 +3,60 @@ use modsec::{Engine, Header, Outcome, Request};
 const RULES: &str = "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq POST\" \"id:1001,phase:1,deny,status:403\"\n";
 
 #[test]
-fn negated_regex_aggregates_repeated_request_header_candidates() {
+fn engine_applies_transform_order_and_t_none_reset_per_rule_and_transaction() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_METHOD \"@streq post\" \"id:20,phase:1,deny,t:urlDecode,t:lowercase\"\n",
+        "SecRule REQUEST_METHOD \"@streq post\" \"id:21,phase:1,deny,t:lowercase,t:urlDecode\"\n",
+    )).unwrap();
+    let mut ordered = rules.transaction(Request::with_uri(b"%50OST", b"/same"));
+    assert_eq!(
+        ordered.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 20
+        }
+    );
+    assert_eq!(ordered.request_uri(), b"/same");
+    let reverse_rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_METHOD \"@streq post\" \"id:21,phase:1,deny,t:lowercase,t:urlDecode\"\n",
+    )).unwrap();
+    let mut reversed = reverse_rules.transaction(Request::new("%50OST"));
+    assert_eq!(
+        reversed.process_request_headers().unwrap(),
+        Outcome::Continue
+    );
+
+    let reset = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@streq POST\" \"id:22,phase:1,deny,t:lowercase,t:none\"\n",
+        ))
+        .unwrap();
+    let mut untouched = reset.transaction(Request::new("post"));
+    assert_eq!(
+        untouched.process_request_headers().unwrap(),
+        Outcome::Continue
+    );
+    let mut matches_next_tx = reset.transaction(Request::new("POST"));
+    assert_eq!(
+        matches_next_tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 22
+        }
+    );
+}
+
+#[test]
+fn unimplemented_transformation_is_an_explicit_load_error() {
+    let error = Engine.load("SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq POST\" \"id:23,phase:1,deny,t:unknownTransform\"\n").unwrap_err();
+    assert!(error.to_string().contains("unsupported transformation"));
+}
+
+#[test]
+fn negated_regex_matches_each_repeated_request_header_candidate() {
     let rules = Engine
         .load(concat!(
             "SecRuleEngine On\n",
@@ -21,6 +74,20 @@ fn negated_regex_aggregates_repeated_request_header_candidates() {
         },
     ];
     let mut tx = rules.transaction(Request::with_uri(b"GET", b"/").with_headers(&headers));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.tx_get("expected").unwrap(), Some(b"1".as_slice()));
+
+    let all_positive = [
+        Header {
+            name: b"X-Probe",
+            value: b"hit",
+        },
+        Header {
+            name: b"X-Probe",
+            value: b"hit again",
+        },
+    ];
+    let mut tx = rules.transaction(Request::with_uri(b"GET", b"/").with_headers(&all_positive));
     assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
     assert_eq!(tx.tx_get("expected").unwrap(), None);
 
@@ -365,13 +432,24 @@ fn action_compiler_uses_generated_quoted_action_grammar_and_rejects_unknown_tran
     assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
     assert_eq!(tx.tx_get("note").unwrap(), Some(b"one,two".as_slice()));
 
-    for input in [
-        "SecAction \"id:901011,phase:1,t:urlDecodeUni,pass\"\n",
-        "SecRule REQUEST_METHOD \"@streq GET\" \"id:901012,phase:1,t:urlDecodeUni,pass\"\n",
-    ] {
-        let source = format!("SecRuleEngine On\n{input}");
-        assert!(Engine.load(&source).is_err(), "silently accepted {input}");
-    }
+    let uni_rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@streq A\" \"id:901011,phase:1,deny,t:urlDecodeUni\"\n",
+        ))
+        .unwrap();
+    let mut transformed = uni_rules.transaction(Request::new("%uff21"));
+    assert_eq!(
+        transformed.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 901011
+        }
+    );
+    let unknown = Engine.load(
+        "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq GET\" \"id:901012,phase:1,t:unknownTransform,pass\"\n",
+    );
+    assert!(unknown.is_err(), "unsupported transformation was accepted");
 }
 
 #[test]
