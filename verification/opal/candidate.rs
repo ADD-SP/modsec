@@ -66,6 +66,12 @@ fn run(v: &Value) -> Value {
         let logs:Vec<_>=state.logs.iter().map(|l|json!({"rule":l.rule,"message":String::from_utf8_lossy(&l.message)})).collect();
         let intervention=match t.intervention() {Some(modsec::runtime::Intervention::Deny(s))=>json!({"kind":"deny","status":s}),Some(modsec::runtime::Intervention::Redirect(u))=>json!({"kind":"redirect","url":String::from_utf8_lossy(u)}),None=>Value::Null};
         let mut outcome=json!({"index":i,"returns":returns,"intervention":intervention,"logs":logs,"probes":samples});
+        // Preserve the engine's raw audit rendering separately from errors in
+        // the audit API, so a missing/failed audit is observable independently.
+        match t.render_audit(Default::default()) {
+            Ok(raw) => outcome["audit_raw"] = json!(raw),
+            Err(e) => outcome["audit_error"] = json!(e.to_string()),
+        }
         if let Some(message)=error { outcome["error"]=json!(message); }
         outcomes.push(outcome);
     }
