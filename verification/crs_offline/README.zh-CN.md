@@ -52,4 +52,4 @@ runner 另通过公开的 `ModSecurity::setServerLogCb` 文本回调输出实际
 
 `test_native_runner.py` 将适配器编译并链接到已安装、未经修改的 v3.0.17 公开 API，测试合成 POST 匹配/GET 不匹配、精确规则 ID、`nolog` 以及无效规则加载失败。正向规则日志动作通过 `Transaction::m_rulesMessages` 暴露；服务器诊断回调并非审计日志回调，不应期待其收到规则审计事件。这些是适配器已知答案测试，不构成 CRS 兼容性证据。
 
-`test_replay.py` 使用本机 CRS 配置回放真实 FTW 用例 `944140.yaml` 的 test 16。单阶段预期规则 944140 不出现；原生公开 API 未观测到日志 ID，断言通过。判别性控制分别验证“应出现但缺失”会失败，以及“不得出现但实际出现”会失败。这只是有限的日志 ID 检查，并非完整阶段兼容性：本 runner 会明确报告 FTW headers 不支持且不会转发。不会使用夹具中的目标地址。按英文 README 创建 `/tmp/crs.conf` 与 `/tmp/nrunner`，并在固定 PyYAML 虚拟环境中运行 `python3 -m unittest discover -s verification/crs_offline -p 'test_*.py'` 可复现。
+`test_replay.py` 使用本机 CRS 配置回放真实 FTW 用例 `944140.yaml` 的 test 16。单阶段预期规则 944140 不出现；原生公开 API 未观测到日志 ID，断言通过。判别性控制分别验证“应出现但缺失”会失败，以及“不得出现但实际出现”会失败。这只是有限的日志 ID 检查，并非完整阶段兼容性。请求头映射按顺序作为名称/值对传给 `Transaction::addRequestHeader`，不会替换或补入 Host。FTW YAML 对象模型无法保留重复的相同映射键；适配器目前只接受字符串到字符串的请求头映射。基于 argv 的探针无法表示含 NUL 的头值；此类输入应归类为输入保真失败，而非引擎断言结果。不会使用夹具中的目标地址。按英文 README 创建 `/tmp/crs.conf` 与 `/tmp/nrunner`，并在固定 PyYAML 虚拟环境中运行 `python3 -m unittest discover -s verification/crs_offline -p 'test_*.py'` 可复现。

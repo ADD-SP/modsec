@@ -50,6 +50,20 @@ SecRule REQUEST_METHOD "@streq POST" "id:910002,phase:1,deny,status:403,log,msg:
         self.assertNotIn("rule\t", result.stdout)
         self.assertIn("intervention=0", result.stdout)
 
+    def test_supplied_header_is_forwarded_and_default_is_not_substituted(self) -> None:
+        rules = '''SecRuleEngine On
+SecRule REQUEST_HEADERS:X-Control "@streq synthetic-value" "id:910004,phase:1,pass,log,msg:'header observed'"
+'''
+        supplied = self.run_rules(rules, "GET")
+        # Host is still absent unless supplied; explicit control uses a small
+        # dedicated invocation because the runner accepts ordered name/value pairs.
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "header.conf"; path.write_text(rules)
+            present = subprocess.run([str(self.binary), str(path), "GET", "/", "X-Control", "synthetic-value"], text=True, capture_output=True)
+        self.assertEqual(supplied.returncode, 0, supplied.stderr)
+        self.assertNotIn("rule\t910004", supplied.stdout)
+        self.assertIn("rule\t910004", present.stdout)
+
     def test_nolog_match_is_not_emitted_to_callback(self) -> None:
         result = self.run_rules('''SecRuleEngine On
 SecRule REQUEST_METHOD "@streq POST" "id:910003,phase:1,pass,nolog,msg:'suppressed'"

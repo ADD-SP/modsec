@@ -72,8 +72,13 @@ locally loaded CRS profile. Its sole stage expects rule 944140 to be absent;
 the native public API observation contains no logged IDs and the assertion
 passes. Explicit controls assert that the opposite expected-presence predicate
 fails when absent, and unexpected-presence fails when present. This is a narrow
-log-ID check, not full stage compatibility: FTW headers are surfaced as
-unsupported by this runner and are not forwarded. No fixture destination is
-used. Reproduce after creating `/tmp/crs.conf` and `/tmp/nrunner` as above with
+log-ID check, not full stage compatibility. Request header mappings are passed
+to `Transaction::addRequestHeader` as ordered name/value pairs, including repeated
+calls when represented as distinct input pairs; no Host value is substituted.
+The FTW YAML object model cannot preserve duplicate identical mapping keys, and
+the fixture adapter currently accepts only string-to-string header mappings.
+Header values containing NUL cannot be represented by this argv-based probe;
+those inputs must be classified as fidelity failures, not engine assertion
+outcomes. No fixture destination is used. Reproduce after creating `/tmp/crs.conf` and `/tmp/nrunner` as above with
 `python3 -m unittest discover -s verification/crs_offline -p 'test_*.py'` in
 the pinned PyYAML virtual environment.

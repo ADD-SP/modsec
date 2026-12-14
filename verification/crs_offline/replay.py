@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Replay one explicitly selected FTW case through the local native adapter.
 
-Only method and URI are currently mapped to the public transaction API. Other
-fixture fields/predicates are surfaced as unsupported, never silently passed.
+Method, URI and ordered request headers are mapped to the public transaction
+API. Other fixture fields/predicates are surfaced as unsupported.
 """
 from __future__ import annotations
 
@@ -23,9 +23,10 @@ def replay(fixture: Path, rules: Path, runner: Path, test_id: str) -> dict:
         raise ValueError("baseline replay requires exactly one stage")
     stage = case.stages[0]
     fields = stage.input
-    # This runner currently models only method/URI plus its documented Host
-    # default. In particular FTW headers are not forwarded to the transaction.
-    unsupported_fields = sorted(set(fields) - {"method", "uri"})
+    headers = fields.get("headers", {})
+    if not isinstance(headers, dict) or not all(isinstance(k, str) and isinstance(v, str) for k, v in headers.items()):
+        raise ValueError("request headers must be a string-to-string mapping")
+    unsupported_fields = sorted(set(fields) - {"method", "uri", "headers"})
     expected_ids = []
     unexpected_ids = []
     pred = stage.predictions or {}
@@ -42,7 +43,10 @@ def replay(fixture: Path, rules: Path, runner: Path, test_id: str) -> dict:
     uri = fields["uri"]
     if not isinstance(method, str) or not isinstance(uri, str):
         raise ValueError("method and uri must be text")
-    result = subprocess.run([str(runner), str(rules), method, uri], check=True,
+    argv = [str(runner), str(rules), method, uri]
+    for name, value in headers.items():
+        argv.extend((name, value))
+    result = subprocess.run(argv, check=True,
                             capture_output=True, text=True)
     observed = set()
     for line in result.stdout.splitlines():
@@ -54,7 +58,7 @@ def replay(fixture: Path, rules: Path, runner: Path, test_id: str) -> dict:
     output = pred if isinstance(pred, dict) else {}
     unsupported_predicates = sorted(set(output) - supported_predicates)
     return {"fixture": fixture.name, "rule_id": case.rule_id, "test_id": case.test_id,
-            "stage": stage.index, "mapped_input": {"method": method, "uri": uri},
+            "stage": stage.index, "mapped_input": {"method": method, "uri": uri, "headers": list(headers.items())},
             "unsupported_input_fields": unsupported_fields,
             "expected_log_ids": expected_ids, "unexpected_log_ids": unexpected_ids,
             "observed_log_ids": sorted(observed),
