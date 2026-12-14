@@ -293,7 +293,7 @@ impl RuleSet {
             ip_collection_key: None,
             state: state::TransactionState::default(),
             messages: Vec::new(),
-removed_rule_tags: Vec::new(),
+            removed_rule_tags: Vec::new(),
             collections: self.collections.clone(),
         }
     }
@@ -449,7 +449,7 @@ pub struct Transaction<'s, 'r> {
     /// Mutable TX variables owned by this transaction, never shared by rulesets.
     state: state::TransactionState,
     messages: Vec<RuleMessage>,
-/// Transaction-local dynamic rule exclusions, in action order.
+    /// Transaction-local dynamic rule exclusions, in action order.
     removed_rule_tags: Vec<String>,
     collections: collections::CollectionStore,
 }
@@ -593,7 +593,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             &self.ruleset.rules,
             self.request.method(),
             &mut self.state,
-&mut self.removed_rule_tags,
+            &mut self.removed_rule_tags,
             &mut self.ip_collection_key,
             &self.collections,
         );

@@ -895,6 +895,7 @@ fn ctl_rule_remove_by_tag_rejects_malformed_and_unimplemented_controls() {
         let source = format!("SecRuleEngine On\nSecAction \"id:7001,phase:1,pass,{action}\"\n");
         assert!(Engine.load(&source).is_err(), "accepted {action}");
     }
+}
 #[test]
 fn malformed_tx_regex_selector_is_accepted_but_not_silently_ignored() {
     let source = concat!(

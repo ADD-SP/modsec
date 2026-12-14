@@ -374,7 +374,7 @@ mod tests {
                 &rules,
                 b"POST",
                 &mut TransactionState::default(),
-&mut Vec::new(),
+                &mut Vec::new(),
                 &mut None,
                 &empty_store()
             )
@@ -391,7 +391,7 @@ mod tests {
                 &rules,
                 b"GET",
                 &mut TransactionState::default(),
-&mut Vec::new(),
+                &mut Vec::new(),
                 &mut None,
                 &empty_store()
             )
@@ -405,7 +405,7 @@ mod tests {
                 &rules,
                 b"POST",
                 &mut TransactionState::default(),
-&mut Vec::new(),
+                &mut Vec::new(),
                 &mut None,
                 &empty_store()
             )
@@ -459,7 +459,16 @@ mod tests {
         ];
         let mut state = TransactionState::default();
         assert_eq!(
-request_headers(true, &rules, b"POST", &mut state, &mut Vec::new(), &mut None, &empty_store()).unwrap(),
+            request_headers(
+                true,
+                &rules,
+                b"POST",
+                &mut state,
+                &mut Vec::new(),
+                &mut None,
+                &empty_store()
+            )
+            .unwrap(),
             (
                 Outcome::Deny {
                     status: 403,
@@ -496,7 +505,15 @@ request_headers(true, &rules, b"POST", &mut state, &mut Vec::new(), &mut None, &
             }],
         )];
         assert!(matches!(
-request_headers(true, &bad, b"POST", &mut state, &mut Vec::new(), &mut None, &empty_store()),
+            request_headers(
+                true,
+                &bad,
+                b"POST",
+                &mut state,
+                &mut Vec::new(),
+                &mut None,
+                &empty_store()
+            ),
             Err(TransactionError::State(StateError::MissingVariable(_)))
         ));
         assert_eq!(state.get("x").unwrap(), None);
