@@ -97,6 +97,54 @@ fn multipart_text_fields_are_parsed_in_phase_two_and_exposed_as_args() {
 }
 
 #[test]
+fn multipart_header_keyed_counts_are_evaluated_by_public_rules() {
+    let rules = modsec::Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule &MULTIPART_PART_HEADERS:X-Color \"@eq 2\" \"id:209920,phase:2,deny,status:403\"\n"
+    )).unwrap();
+    let headers = [Header {
+        name: b"Content-Type",
+        value: b"multipart/form-data; boundary=b",
+    }];
+    let body = b"--b\r\nContent-Disposition: form-data; name=\"a\"\r\nX-Color: red\r\nX-Color: blue\r\n\r\none\r\n--b\r\nContent-Disposition: form-data; name=\"b\"\r\nX-Other: green\r\n\r\ntwo\r\n--b--\r\n";
+    let mut tx = rules.transaction(
+        Request::new("POST")
+            .with_headers(&headers)
+            .with_request_body(body),
+    );
+    tx.process_request_headers().unwrap();
+    assert_eq!(
+        tx.process_request_body().unwrap(),
+        modsec::Outcome::Deny {
+            status: 403,
+            rule_id: 209920
+        }
+    );
+
+    let missing_rules = modsec::Engine.load(
+        "SecRule &MULTIPART_PART_HEADERS:X-Missing \"@eq 0\" \"id:209921,phase:2,deny,status:403\"\n"
+    ).unwrap();
+    let mut missing = missing_rules.transaction(
+        Request::new("POST")
+            .with_headers(&headers)
+            .with_request_body(body),
+    );
+    missing.process_request_headers().unwrap();
+    assert_eq!(
+        missing.process_request_body().unwrap(),
+        modsec::Outcome::Deny {
+            status: 403,
+            rule_id: 209921
+        }
+    );
+    assert!(
+        modsec::Engine
+            .load("SecRule &MULTIPART_PART_HEADERS: \"@eq 0\" \"id:209922,phase:2,pass\"\n")
+            .is_err()
+    );
+}
+
+#[test]
 fn multipart_rejects_malformed_quoted_boundary() {
     let rules = modsec::Engine.load("SecRuleEngine On\n").unwrap();
     let headers = [Header {

@@ -249,7 +249,12 @@ pub(super) fn compile(
                     );
                     let collection = matches!(
                         family.as_str(),
-                        "REQUEST_HEADERS" | "REQUEST_COOKIES" | "ARGS" | "ARGS_GET" | "ARGS_POST" | "MULTIPART_PART_HEADERS"
+                        "REQUEST_HEADERS"
+                            | "REQUEST_COOKIES"
+                            | "ARGS"
+                            | "ARGS_GET"
+                            | "ARGS_POST"
+                            | "MULTIPART_PART_HEADERS"
                     );
                     let supported = if selector.is_some() {
                         collection
@@ -614,7 +619,21 @@ pub(super) fn compile(
                     .or_else(|| variable.strip_prefix("&tx:"));
                 let request_count = ["ARGS", "REQUEST_HEADERS", "MULTIPART_PART_HEADERS"]
                     .into_iter()
-                    .find(|family| variable.eq_ignore_ascii_case(&format!("&{family}")));
+                    .find_map(|family| {
+                        let target = variable.strip_prefix('&')?;
+                        let (name, key) = target.split_once(':').unwrap_or((target, ""));
+                        if !name.eq_ignore_ascii_case(family) {
+                            return None;
+                        }
+                        if target.contains(':') && key.is_empty() {
+                            return Some(String::new());
+                        }
+                        Some(if key.is_empty() {
+                            family.to_owned()
+                        } else {
+                            format!("{family}:{key}")
+                        })
+                    });
                 let tx_value = variable
                     .strip_prefix("TX:")
                     .or_else(|| variable.strip_prefix("tx:"));
@@ -1003,6 +1022,9 @@ pub(super) fn compile(
                     return Err(LoadError::new(line, "status must be between 100 and 599"));
                 }
                 let condition = if let Some(family) = request_count {
+                    if family.is_empty() {
+                        return Err(LoadError::new(line, "empty request collection selector"));
+                    }
                     let MethodOperator::Numeric(numeric) = operator else {
                         return Err(LoadError::new(
                             line,

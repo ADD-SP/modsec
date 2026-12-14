@@ -11,6 +11,21 @@ use std::path::Path;
 
 const CRS: &str = "/opt/owasp-crs-4.31.0";
 
+/// Loads the intact multipart CRS rule file through the public loader only.
+#[test]
+#[ignore = "requires configured /opt/owasp-crs-4.31.0 fixtures"]
+fn public_loader_smoke_for_intact_request_922() {
+    let path = Path::new(CRS).join("rules/REQUEST-922-MULTIPART-ATTACK.conf");
+    let result = Engine.load_file(&path);
+    println!("intact REQUEST-922 load: {}", path.display());
+    match &result {
+        Ok(_) => println!("result: loaded"),
+        Err(error) => println!("first actual load error: {error}"),
+    }
+    // This is a load diagnostic, not an assertion that this partial engine
+    // supports every directive in the full CRS rule file.
+}
+
 /// Measures the real public loader against the intact configured CRS tree.
 /// This is not a claim that all included directives have execution semantics.
 #[test]
