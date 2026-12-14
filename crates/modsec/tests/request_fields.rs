@@ -160,6 +160,51 @@ fn request_and_response_bodies_and_headers_stay_borrowed_in_transaction() {
 }
 
 #[test]
+fn transaction_keeps_non_static_borrows_readable_after_processing() {
+    fn make_transaction<'s, 'a>(
+        rules: &'s modsec::RuleSet,
+        request_body: &'a [u8],
+        response_headers: &'a [Header<'a>],
+        response_body: &'a [u8],
+    ) -> modsec::Transaction<'s, 'a> {
+        rules.transaction(
+            Request::with_uri(b"POST", b"/borrowed")
+                .with_request_body(request_body)
+                .with_response_headers(response_headers)
+                .with_response_body(response_body),
+        )
+    }
+
+    let rules = modsec::Engine.load("SecRuleEngine On").unwrap();
+    let request_body = vec![0xff, 0, b'r'];
+    let response_body = vec![0, 0xfe, b's'];
+    let response_headers = [Header {
+        name: b"X-Data",
+        value: b"one",
+    }];
+    let mut transaction =
+        make_transaction(&rules, &request_body, &response_headers, &response_body);
+    assert_eq!(
+        transaction.process_request_headers(),
+        modsec::Outcome::Continue
+    );
+    assert_eq!(transaction.request_body(), Some(request_body.as_slice()));
+    assert_eq!(transaction.response_body(), Some(response_body.as_slice()));
+    assert_eq!(
+        transaction.response_headers(),
+        Some(response_headers.as_slice())
+    );
+    assert_eq!(
+        transaction.request_body().unwrap().as_ptr(),
+        request_body.as_ptr()
+    );
+    assert_eq!(
+        transaction.response_body().unwrap().as_ptr(),
+        response_body.as_ptr()
+    );
+}
+
+#[test]
 fn absent_and_empty_inputs_are_distinguishable_and_transactions_isolate() {
     let rules = modsec::Engine.load("SecRuleEngine On").unwrap();
     let absent = rules.transaction(Request::with_uri(b"GET", b"/"));

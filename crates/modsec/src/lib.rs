@@ -193,19 +193,19 @@ pub struct Transaction<'s, 'r> {
     request: Request<'r>,
     processed: bool,
 }
-impl Transaction<'_, '_> {
+impl<'s, 'r> Transaction<'s, 'r> {
     /// Borrow the transaction's request body, if attached.
-    pub fn request_body(&self) -> Option<&[u8]> {
+    pub fn request_body(&self) -> Option<&'r [u8]> {
         self.request.request_body()
     }
 
     /// Borrow the transaction's response headers, if attached.
-    pub fn response_headers(&self) -> Option<&[Header<'_>]> {
+    pub fn response_headers(&self) -> Option<&'r [Header<'r>]> {
         self.request.response_headers()
     }
 
     /// Borrow the transaction's response body, if attached.
-    pub fn response_body(&self) -> Option<&[u8]> {
+    pub fn response_body(&self) -> Option<&'r [u8]> {
         self.request.response_body()
     }
 
