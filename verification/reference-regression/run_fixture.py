@@ -67,11 +67,22 @@ def main():
         fail(f"native reference runner not found: {runner}; compile it first with: "
              "g++ -std=c++17 verification/reference-regression/smoke.cpp "
              "$(pkg-config --cflags --libs modsecurity) -o /tmp/ms-reference-runner")
-    # ModSecurity resolves relative Include paths against the process working
-    # directory; use the fixture's directory, never the caller's directory.
+    # The upstream test-suite.sh changes to the source's test/ directory before
+    # invoking regression_tests. Inline fixture rules therefore resolve paths
+    # from test/, not from the JSON file's directory. Accept only the pinned
+    # local corpus layout; never guess a fallback directory.
+    fixture = pathlib.Path(sys.argv[1]).resolve()
+    if (fixture.parent.name == "regression" and
+            fixture.parent.parent.name == "test-cases" and
+            fixture.parent.parent.parent.name == "test"):
+        upstream_test_cwd = fixture.parent.parent.parent
+    else:
+        # Unit tests use isolated synthetic fixtures; their explicit temporary
+        # directory is their working directory, not a guessed source location.
+        upstream_test_cwd = fixture.parent
     result = subprocess.run([str(runner)], input=frame.encode("ascii"),
                             stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=False,
-                            cwd=pathlib.Path(sys.argv[1]).resolve().parent)
+                            cwd=upstream_test_cwd)
     if result.returncode:
         sys.stderr.buffer.write(result.stderr)
         return result.returncode
