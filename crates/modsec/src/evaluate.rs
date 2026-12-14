@@ -451,7 +451,16 @@ mod tests {
         ];
         let mut state = TransactionState::default();
         assert_eq!(
-            request_headers(1, true, &rules, b"POST", &mut state, &mut None, &empty_store()).unwrap(),
+            request_headers(
+                1,
+                true,
+                &rules,
+                b"POST",
+                &mut state,
+                &mut None,
+                &empty_store()
+            )
+            .unwrap(),
             (
                 Outcome::Deny {
                     status: 403,
@@ -488,7 +497,15 @@ mod tests {
             }],
         )];
         assert!(matches!(
-            request_headers(1, true, &bad, b"POST", &mut state, &mut None, &empty_store()),
+            request_headers(
+                1,
+                true,
+                &bad,
+                b"POST",
+                &mut state,
+                &mut None,
+                &empty_store()
+            ),
             Err(TransactionError::State(StateError::MissingVariable(_)))
         ));
         assert_eq!(state.get("x").unwrap(), None);
