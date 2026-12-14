@@ -15,6 +15,7 @@ pub(super) enum Statement {
         operator: String,
         actions: String,
         line: usize,
+        source_path: Option<std::path::PathBuf>,
     },
     Action {
         actions: String,
@@ -110,6 +111,7 @@ pub(super) fn compile(
                 operator,
                 actions,
                 line,
+                source_path,
             } => {
                 let tx_count = variable
                     .strip_prefix("&TX:")
@@ -126,6 +128,15 @@ pub(super) fn compile(
                         crate::phrase::PhraseMatcher::compile(parameter)
                             .map_err(|_| LoadError::new(line, "invalid phrase operand"))?,
                     )
+                } else if matches!(name, "@pmFromFile" | "@pmf") {
+                    let path = parameter.trim_matches(['\'', '"']);
+                    let source = source_path.as_deref().ok_or_else(|| {
+                        LoadError::new(line, "@pmFromFile requires a local rule source")
+                    })?;
+                    Some(
+                        crate::phrase::PhraseMatcher::from_file_relative_to(path, source)
+                            .map_err(|_| LoadError::new(line, "cannot load phrase file"))?,
+                    )
                 } else {
                     None
                 };
@@ -133,6 +144,10 @@ pub(super) fn compile(
                     "@pm" => MethodOperator::Phrase(
                         phrase_matcher
                             .ok_or_else(|| LoadError::new(line, "invalid phrase operand"))?,
+                    ),
+                    "@pmFromFile" | "@pmf" => MethodOperator::Phrase(
+                        phrase_matcher
+                            .ok_or_else(|| LoadError::new(line, "invalid phrase file"))?,
                     ),
                     "@streq" => MethodOperator::String(StringOperator::Streq),
                     "@contains" => MethodOperator::String(StringOperator::Contains),
