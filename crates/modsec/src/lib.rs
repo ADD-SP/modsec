@@ -93,7 +93,10 @@ pub enum RuleEngineMode {
     On,
     /// Do not evaluate rules.
     Off,
-    /// Evaluate rules but suppress disruptive interventions.
+    /// Evaluate supported rules but suppress their disruptive interventions.
+    ///
+    /// This prototype currently supports only `deny` as an executable action;
+    /// non-disruptive actions are not yet implemented or observable.
     DetectionOnly,
 }
 
@@ -214,6 +217,11 @@ impl Transaction<'_, '_> {
     }
 
     /// Evaluate request-header rules once and return the observable decision.
+    ///
+    /// `Off` skips rule evaluation; `DetectionOnly` evaluates matching rules
+    /// but suppresses supported disruptive actions. The current subset has no
+    /// non-disruptive action effects to expose, so broader ModSecurity
+    /// DetectionOnly semantics are not yet connected.
     pub fn process_request_headers(&mut self) -> Outcome {
         if self.processed {
             return Outcome::Continue;
