@@ -9,10 +9,12 @@ match verdict and, for transformations, mutated value. The operator value is
 also emitted unchanged to make the observed input explicit. Output values are
 hex-encoded.
 
-Run `python3 verification/unit-inventory/run_reference.py` for build plus
-known-answer smoke checks (`lowercase(HeLLo) = hello`; contains(ell, Hello)
-matches), plus a control-byte round trip. The expected values are only assertions in the test driver; they are
-never substituted for runner output.
+The native operator factory takes names without rule-language `@` prefix: use
+`rx`, not `@rx`. Unknown names (including `@rx`) produce an `ERROR` row and do
+not abort subsequent inputs. Run `python3 verification/unit-inventory/run_reference.py`
+for known-answer checks of transformations, contains, matched and unmatched
+`rx`, invalid `@rx`, and a control-byte round trip. Expected values are
+assertions only; they are never substituted for runner output.
 
 The original official unit harness remains the authority for its assertions:
 from `/opt/modsecurity-3.0.17`, run `make check` (the upstream registered
@@ -20,19 +22,15 @@ unit suite). Its verdict is distinct from the native runner's actual-value
 output and this smoke test's known-answer verdict. To inspect fixture membership
 and harness coverage, run `python3 verification/unit-inventory/extract.py`.
 
-The replay driver compares operator `ret` with the actual match boolean and
-transformation `output` with actual transformed bytes, as in upstream
-`test/unit/unit.cc`. Scope limit: direct calls currently pass a null transaction
-and do not create the official harness transaction/context. In upstream
-`test/unit/unit.cc`, each fixture creates
-`ModSecurityTestContext("ModSecurity-unit ...")` and a transaction. Operator
-fixtures build `RuleWithActions` and `RuleMessage`, evaluate with the
-transaction, and when `capture` is set read TX:0 from the transaction
-collection. Transformations likewise receive that transaction. This adapter
-currently does none of those steps: its two-argument operator call cannot
-observe captures, and null transaction-dependent lookups are not evidence of
-the upstream behavior. Such fixture results are **unsupported/inconclusive**,
-not semantic mismatches or passes. The original `make check` remains the
-official harness verdict; this adapter's comparison is only its own verdict.
+The replay driver records actual values and separately compares operator
+`ret` with actual verdict and transformation `output` with actual transformed
+bytes. The native caller creates the upstream-style context and transaction;
+operator cases build `RuleWithActions` (including the fixture capture action),
+`RuleMessage`, evaluate and read TX:0. However, the positive capture known-answer
+is not established: current native probe `rx/(foo)(bar)/foobar` reports
+`MATCH` but exposes the unmodified input rather than a verified capture.
+Therefore capture fixtures are labeled `unsupported-capture`, never passes.
+Capture remains unsupported/unverified in this slice. The original `make check`
+verdict is distinct from this adapter's computed actual values and comparisons.
 Run only with local synthetic inputs; it sends no network traffic. It is
 test-only and does not alter or instrument the reference installation.

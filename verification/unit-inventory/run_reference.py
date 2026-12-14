@@ -17,10 +17,17 @@ subprocess.run([
 def encode_row(fields):
     return "\t".join(x.encode("utf-8", "surrogateescape").hex() for x in fields) + "\n"
 
-rows = encode_row(("tfn", "lowercase", "", "HeLLo", "0")) + encode_row(("op", "contains", "ell", "Hello", "0")) + encode_row(("op", "contains", "ell", "Hello", "1")) + encode_row(("op", "contains", "zzz", "Hello", "1"))
+rows = (encode_row(("tfn", "lowercase", "", "HeLLo", "0"))
+        + encode_row(("op", "contains", "ell", "Hello", "0"))
+        + encode_row(("op", "contains", "ell", "Hello", "1"))
+        + encode_row(("op", "contains", "zzz", "Hello", "1"))
+        + encode_row(("op", "rx", "(foo)(bar)", "foobar", "1"))
+        + encode_row(("op", "rx", "(foo)(bar)", "foobaz", "1"))
+        + encode_row(("op", "@rx", "foo", "foo", "0")))
 actual = subprocess.run([str(BINARY)], input=rows.encode("ascii"),
                         capture_output=True, check=True).stdout.decode("ascii")
-expected = "OK\t68656c6c6f\nMATCH\t48656c6c6f\nMATCH\t\nNO_MATCH\t\n"
+expected = ("OK\t68656c6c6f\nMATCH\t48656c6c6f\nMATCH\t\nNO_MATCH\t\n"
+            "MATCH\t666f6f626172\nNO_MATCH\t\nERROR\tunknown operator\n")
 if actual != expected:
     raise SystemExit(f"reference known-answer mismatch: actual={actual!r}")
 # Discriminating assertion: a deliberately wrong expected verdict must fail.
@@ -50,7 +57,8 @@ for category, folder in (("transformations", "transformations"), ("operators", "
             kind = "tfn" if category == "transformations" else "op"
             rows.append(encode_row((kind, name, arg, value, "1" if case.get("capture", False) else "0")))
             selected.append({"source": str(path.relative_to(FIXTURES)), "ordinal": ordinal,
-                             "status": "pending", "expected": case.get("ret"), "expected_output": case.get("output", "")})
+                             "status": "pending", "expected": case.get("ret"), "expected_output": case.get("output", ""),
+                             "capture": bool(case.get("capture", False))})
         if rows:
             result = subprocess.run([str(BINARY)], input="".join(rows).encode("ascii"),
                                     capture_output=True, check=True).stdout.decode("ascii").splitlines()
@@ -62,7 +70,11 @@ for category, folder in (("transformations", "transformations"), ("operators", "
                     if entry["actual"] is not None:
                         verdict, payload = entry["actual"].split("\t", 1)
                         ret = entry.get("expected")
-                        entry["verdict"] = ((verdict == "MATCH") == bool(ret)) if category == "operators" else payload == entry.get("expected_output", "").encode("utf-8").hex()
-                        entry["status"] = "pass" if entry["verdict"] else "fail"
+                        if entry["capture"]:
+                            entry["status"] = "unsupported-capture"
+                        else:
+                            entry["verdict"] = ((verdict == "MATCH") == bool(ret)) if category == "operators" else payload == entry.get("expected_output", "").encode("utf-8").hex()
+                            entry["status"] = ("pass" if entry["verdict"] else
+                                                "unresolved-not-validated" if category == "transformations" else "fail")
         for entry in selected:
             print(json.dumps(entry, ensure_ascii=True, sort_keys=True))

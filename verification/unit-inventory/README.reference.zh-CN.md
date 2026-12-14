@@ -1,7 +1,9 @@
 # 原生参考值运行器
 
-此适配器直接调用未修改的 ModSecurity 3.0.17 安装库，不调用本仓库的 Rust 实现，也不接收期望值字段。每行输入包含四个以十六进制编码的字节字段（kind、name、argument、value），可保留控制字节和空字段。输出为库计算的匹配结果及（对转换操作）实际变更后的值。运行 `python3 verification/unit-inventory/run_reference.py` 可编译并执行已知答案检查及控制字节往返检查；检查中的期望值只用于断言，不会传入运行器。
+此适配器直接调用未修改的 ModSecurity 3.0.17 安装库，不调用本仓库的 Rust 实现，也不接收期望值字段。输入使用十六进制字节字段，输出为原生库计算的实际值和匹配结果。
 
-官方 `test/unit/unit.cc` 对每个 fixture 建立 `ModSecurityTestContext` 和 transaction。操作符测试构造 `RuleWithActions`、`RuleMessage`，在 transaction 上求值；fixture 的 `capture` 开启时还读取 TX:0。转换函数也接收 transaction。当前适配器不复刻这些上下文：操作符用两参数 API 调用，transaction 为 null，无法观测 capture；依赖 transaction 的查询及转换不能代表官方结果。相关用例必须标记为 **unsupported/inconclusive（不支持/不确定）**，不得当作通过或语义差异。官方 `make check` 的 verdict 与本适配器的比较 verdict 是不同结果。
+原生操作符工厂使用不带规则语法 `@` 前缀的名称：应为 `rx`，而不是 `@rx`。未知名称返回 `ERROR` 行，不会终止后续输入。运行 `python3 verification/unit-inventory/run_reference.py` 会检查转换、contains、rx 匹配与不匹配、无效 `@rx` 以及控制字节往返。期望值仅用于断言，绝不会替代运行器输出。
 
-检查 fixture 清单可运行 `python3 verification/unit-inventory/extract.py`。仅使用本地合成输入，不向网络发送流量。此工具仅用于测试，不修改或插桩官方安装。
+回放器记录实际计算值，并分别比较操作符 `ret` 与实际 verdict、转换函数 `output` 与实际转换字节。原生调用器建立与上游相同类型的 context 和 transaction；操作符用 fixture 的 capture action 构造 `RuleWithActions`、`RuleMessage`，求值并读取 TX:0。但正向 capture 已知答案尚未确立：当前 `rx/(foo)(bar)/foobar` 探测返回 `MATCH`，读取结果却是未修改输入，而非已确认的 capture。因此 capture fixture 标记为 `unsupported-capture`，绝不算通过；本切片的 capture 保持不支持/未验证。官方 `make check` 与本适配器的实际值及比较结果是不同的 verdict。
+
+官方回归测试可在 `/opt/modsecurity-3.0.17` 运行 `make check`。fixture 清单用 `python3 verification/unit-inventory/extract.py` 查看。仅使用本地合成输入，不向网络发送流量；适配器不修改或插桩官方安装。
