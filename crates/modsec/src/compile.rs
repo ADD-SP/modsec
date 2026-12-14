@@ -16,6 +16,10 @@ pub(super) enum Statement {
         actions: String,
         line: usize,
     },
+    Action {
+        actions: String,
+        line: usize,
+    },
 }
 
 /// Validate parsed statements and compile their supported semantics.
@@ -27,6 +31,50 @@ pub(super) fn compile(
     let mut ids = std::collections::HashSet::new();
     for statement in statements {
         match statement {
+            Statement::Action { actions, line } => {
+                let mut id = None;
+                let mut phase = None;
+                let mut compiled = Vec::new();
+                for action in actions.split(',').map(str::trim) {
+                    if let Some(v) = action.strip_prefix("id:") {
+                        id = Some(
+                            v.parse::<u32>()
+                                .map_err(|_| LoadError::new(line, "invalid id"))?,
+                        );
+                    } else if let Some(v) = action.strip_prefix("phase:") {
+                        phase = Some(
+                            v.parse::<u8>()
+                                .map_err(|_| LoadError::new(line, "invalid phase"))?,
+                        );
+                    } else if action == "pass"
+                        || action == "nolog"
+                        || action.starts_with("t:")
+                        || action.starts_with("tag:")
+                        || action.starts_with("ver:")
+                    {
+                    } else if action.starts_with("setvar:") {
+                        compiled.push(RuleAction::SetVar {
+                            expression: action.as_bytes().to_vec(),
+                        });
+                    } else {
+                        return Err(LoadError::new(
+                            line,
+                            format!("unsupported action `{action}`"),
+                        ));
+                    }
+                }
+                let id = id.ok_or_else(|| LoadError::new(line, "missing id"))?;
+                let phase = phase.ok_or_else(|| LoadError::new(line, "missing phase"))?;
+                if id == 0 || phase != 1 || !ids.insert(id) {
+                    return Err(LoadError::new(line, "invalid SecAction id or phase"));
+                }
+                rules.push(Rule {
+                    condition: RuleCondition::Always,
+                    actions: compiled,
+                    id,
+                    phase,
+                });
+            }
             Statement::Engine { value, line: _ } if value == "On" => enabled = true,
             Statement::Engine { line, .. } => {
                 return Err(LoadError::new(line, "only `SecRuleEngine On` is supported"));

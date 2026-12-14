@@ -65,6 +65,22 @@ fn unsupported_syntax_is_an_error() {
 }
 
 #[test]
+fn secaction_executes_setvar_in_phase_one_and_exposes_tx() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecAction \"id:900990,phase:1,pass,nolog,setvar:tx.crs_setup_version=4310\"\n",
+        ))
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(
+        tx.tx_get("crs_setup_version").unwrap(),
+        Some(b"4310".as_slice())
+    );
+}
+
+#[test]
 fn request_method_uses_compiled_string_and_numeric_operators_with_negation() {
     use modsec::{Engine, Outcome, Request};
     let rules = Engine

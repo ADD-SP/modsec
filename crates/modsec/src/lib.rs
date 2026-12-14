@@ -25,6 +25,7 @@ peg::parser! {
         rule quoted() -> &'src str = [l if l.token == lexer::Token::Quoted] { l.text }
         rule eol() = is(lexer::Token::Newline)*
         pub rule engine() = is(lexer::Token::SecRuleEngine) is(lexer::Token::Word) eol()
+        pub rule action_line() -> &'src str = is(lexer::Token::SecAction) a:quoted() eol() { a }
         pub rule rule_line() -> (&'src str, &'src str, &'src str) =
             is(lexer::Token::SecRule) v:word() op:quoted() actions:quoted() eol() { (v, op, actions) }
     }
@@ -90,6 +91,7 @@ pub enum Outcome {
 /// Condition stored in the immutable executable rule representation.
 #[derive(Debug, Clone)]
 enum RuleCondition {
+    Always,
     /// Apply a supported byte or numeric operator to the request method.
     MethodOperator {
         operator: MethodOperator,
@@ -194,6 +196,13 @@ impl Engine {
             if sec_lang::engine(&borrowed).is_ok() {
                 let value = line_tokens.get(1).map_or("", |t| t.text).to_owned();
                 statements.push(compile::Statement::Engine { value, line });
+                continue;
+            }
+            if let Ok(actions) = sec_lang::action_line(&borrowed) {
+                statements.push(compile::Statement::Action {
+                    actions: actions.trim_matches('"').to_owned(),
+                    line,
+                });
                 continue;
             }
             let (variable, operator, actions) = sec_lang::rule_line(&borrowed)

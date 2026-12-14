@@ -17,6 +17,7 @@ pub(super) fn request_headers(
     }
     for rule in rules.iter().filter(|rule| rule.phase == 1) {
         let matches = match &rule.condition {
+            RuleCondition::Always => true,
             RuleCondition::MethodOperator {
                 operator,
                 parameter,
