@@ -80,13 +80,16 @@ fn expand(
     stack.push(canonical.clone());
     for (index, line) in text.lines().enumerate() {
         let trimmed = line.trim();
-        if trimmed.starts_with("Include") {
+        if trimmed == "Include" || trimmed.starts_with("Include ") || trimmed.starts_with("Include\t") {
+            // Keep one expanded-source line for the directive so parser line
+            // numbers continue to index the source-origin table.
+            output.push(SourceLine { text: String::new(), path: canonical.clone(), line: index + 1 });
             let tokens = super::lexer::lex(line).ok();
             let include = tokens.as_ref().and_then(|tokens| {
                 let borrowed: Vec<_> = tokens.iter().collect();
                 super::sec_lang::include_line(&borrowed).ok()
             });
-            let Some(include) = include else {
+            let Some(include) = include.map(|value| value.trim_matches('"')) else {
                 stack.pop();
                 return Err(SourceError::RuleAt {
                     path: canonical.clone(),
@@ -272,12 +275,12 @@ mod tests {
         .unwrap();
         let got = load(&dir.join("main.conf")).unwrap();
         assert_eq!(
-            got[1].path,
+            got[2].path,
             fs::canonicalize(dir.join("a/child.conf")).unwrap()
         );
-        assert_eq!(got[1].line, 1);
+        assert_eq!(got[2].line, 1);
         assert_eq!(
-            got[2].path,
+            got[4].path,
             fs::canonicalize(dir.join("a/grand.conf")).unwrap()
         );
         assert_eq!(got[2].line, 1);
@@ -312,7 +315,7 @@ mod tests {
                 .iter()
                 .map(|line| line.text.as_str())
                 .collect::<Vec<_>>(),
-            ["SecRuleEngine Off", "SecRuleEngine On"]
+            ["", "SecRuleEngine Off", "SecRuleEngine On"]
         );
         fs::remove_dir_all(dir).unwrap();
     }

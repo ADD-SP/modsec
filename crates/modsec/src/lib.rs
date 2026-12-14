@@ -50,7 +50,7 @@ peg::parser! {
         rule quoted() -> &'src str = [l if l.token == lexer::Token::Quoted] { l.text }
         rule eol() = is(lexer::Token::Newline)*
         pub rule engine() = is(lexer::Token::SecRuleEngine) is(lexer::Token::Word) eol()
-        pub rule include_line() -> &'src str = is(lexer::Token::Include) p:word() eol() { p }
+        pub rule include_line() -> &'src str = is(lexer::Token::Include) p:(quoted() / word()) eol() { p }
         pub rule action_line() -> &'src str = is(lexer::Token::SecAction) a:quoted() eol() { a }
         pub rule rule_line() -> (&'src str, &'src str, &'src str) =
             is(lexer::Token::SecRule) v:word() op:quoted() actions:quoted() eol() { (v, op, actions) }
