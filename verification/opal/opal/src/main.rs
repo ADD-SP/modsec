@@ -653,12 +653,38 @@ fn outcome_complete(v: &Value, input: &Value) -> Result<(), String> {
                 "transaction {i} lacks ordered lifecycle, intervention, or log observations"
             ));
         }
+        let phase_ids = tx["phase_ids"].as_array().unwrap();
+        let ids: Vec<u64> = phase_ids.iter().filter_map(Value::as_u64).collect();
+        let prefix_len = ids.len().saturating_sub(1);
+        if ids.last() != Some(&7)
+            || prefix_len > 6
+            || ids[..prefix_len] != (1..=prefix_len as u64).collect::<Vec<_>>()
+            || (prefix_len < 6 && tx["intervention"].is_null())
+        {
+            return Err(format!(
+                "transaction {i} has malformed phase sequence or missing intervention"
+            ));
+        }
+        let expected_probe_ids: Vec<u64> = ids[..prefix_len].to_vec();
+        let probe_ids = tx["probe_phase_ids"]
+            .as_array()
+            .ok_or_else(|| format!("transaction {i} lacks explicit probe_phase_ids"))?;
+        if probe_ids
+            .iter()
+            .filter_map(Value::as_u64)
+            .collect::<Vec<_>>()
+            != expected_probe_ids
+        {
+            return Err(format!(
+                "transaction {i} probe phase IDs do not align with executed phases"
+            ));
+        }
         let samples = tx["probes"]
             .as_array()
             .ok_or_else(|| format!("transaction {i} lacks phase probe samples"))?;
-        if samples.len() != 6 {
+        if samples.len() != expected_probe_ids.len() {
             return Err(format!(
-                "transaction {i} must report six phase-boundary samples"
+                "transaction {i} probe sample count does not match executed phases"
             ));
         }
         for (phase, sample) in samples.iter().enumerate() {
@@ -1120,12 +1146,12 @@ mod tests {
         // including duplicate/order-sensitive data and phase probes, stay exact.
         let candidate = json!({
             "engine":"candidate","version":"x", "accepted": true, "load_result": 0, "rejection_reason": "",
-            "transactions": [{"index":0,"phase_ids":[1,2,3,4,5,6,7],"returns":[1,1,1,1,1,1,1],"intervention":null,
+            "transactions": [{"index":0,"phase_ids":[1,2,3,4,5,6,7],"returns":[1,1,1,1,1,1,1],"intervention":null,"probe_phase_ids":[1,2,3,4,5,6],
                 "logs":[],"probes":[{"TX:k":["one","two"]},{"TX:k":["two"]},{"TX:k":[]},{"TX:k":[]},{"TX:k":[]},{"TX:k":[]}]}]
         });
         let reference = json!({
             "engine":"reference","version":"y", "accepted": true, "load_result": 2, "rejection_reason": "",
-            "transactions": [{"index":0,"phase_ids":[1,2,3,4,5,6,7],"returns":[1,1,1,1,1,1,1],"intervention":null,
+            "transactions": [{"index":0,"phase_ids":[1,2,3,4,5,6,7],"returns":[1,1,1,1,1,1,1],"intervention":null,"probe_phase_ids":[1,2,3,4,5,6],
                 "logs":[],"probes":[{"TX:k":["one","two"]},{"TX:k":["two"]},{"TX:k":[]},{"TX:k":[]},{"TX:k":[]},{"TX:k":[]}]}]
         });
         let input = json!({"transactions":[{}],"probes":["TX:k"]});
@@ -1304,6 +1330,37 @@ mod tests {
             {"index":1,"returns":[1,1,1,1,1,1,1],"intervention":null,"logs":[],"probes":[{},{},{},{},{},{}]}
         ]});
         assert!(outcome_complete(&missing_probe, &requested).is_err());
+    }
+
+    #[test]
+    fn validates_full_and_intervention_shortened_probe_lifecycle() {
+        let input = json!({"transactions":[{}],"probes":["TX:k"]});
+        let mut tx = json!({"index":0,"phase_ids":[1,2,3,4,5,6,7],"returns":[1,1,1,1,1,1,1],"intervention":null,"probe_phase_ids":[1,2,3,4,5,6],"logs":[],"probes":[{"TX:k":[]},{"TX:k":[]},{"TX:k":[]},{"TX:k":[]},{"TX:k":[]},{"TX:k":[]}]});
+        let outcome = |tx: Value| json!({"engine":"x","version":"x","accepted":true,"load_result":0,"rejection_reason":"","transactions":[tx]});
+        assert!(outcome_complete(&outcome(tx.clone()), &input).is_ok());
+        tx["phase_ids"] = json!([1, 2, 3, 7]);
+        tx["returns"] = json!([1, 1, 1, 1]);
+        tx["intervention"] = json!({"status":403});
+        tx["probe_phase_ids"] = json!([1, 2, 3]);
+        tx["probes"] = json!([{"TX:k":[]},{"TX:k":[]},{"TX:k":[]}]);
+        assert!(outcome_complete(&outcome(tx.clone()), &input).is_ok());
+        for (field, value) in [
+            ("phase_ids", json!([1, 3, 7])),
+            ("phase_ids", json!([1, 2, 3, 4, 5, 6, 7])),
+            ("probe_phase_ids", json!([1, 2])),
+            ("probe_phase_ids", Value::Null),
+            ("probes", json!([{}, {}])),
+        ] {
+            let mut bad = tx.clone();
+            bad[field] = value;
+            assert!(
+                outcome_complete(&outcome(bad), &input).is_err(),
+                "malformed {field}"
+            );
+        }
+        let mut no_intervention = tx;
+        no_intervention["intervention"] = Value::Null;
+        assert!(outcome_complete(&outcome(no_intervention), &input).is_err());
     }
 
     #[test]
