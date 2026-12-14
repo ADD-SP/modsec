@@ -6,8 +6,8 @@
 
 use std::{error::Error, fmt};
 
-pub mod state;
 pub mod lexer;
+pub mod state;
 
 peg::parser! {
     grammar sec_lang<'tok, 'src>() for [&'tok lexer::Lexeme<'src>] {
