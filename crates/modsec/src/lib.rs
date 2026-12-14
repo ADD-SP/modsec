@@ -6,9 +6,10 @@
 
 use std::{error::Error, fmt};
 
+pub mod lexer;
+
 /// Byte-oriented phrase matching and local pattern-file loading.
 pub mod phrase;
-pub mod lexer;
 
 peg::parser! {
     grammar sec_lang<'tok, 'src>() for [&'tok lexer::Lexeme<'src>] {
