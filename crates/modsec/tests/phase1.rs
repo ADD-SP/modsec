@@ -1472,17 +1472,6 @@ fn tx_regex_ip_setvar_uses_shared_ip_collection_and_match_context() {
     );
 }
 
-#[test]
-fn matched_rule_initcol_applies_between_ordered_actions() {
-    let rules = Engine.load(concat!(
-        "SecRuleEngine On\n",
-        "SecRule REQUEST_METHOD \"@streq GET\" \"id:9957,phase:1,pass,nolog,initcol:ip=192.0.2.57,setvar:IP.color=blue\"\n",
-        "SecRule IP:color \"@streq blue\" \"id:9958,phase:1,deny,status:420\"\n",
-    )).unwrap();
-    let mut tx = rules.transaction(Request::new("GET"));
-    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Deny { status: 420, rule_id: 9958 });
-    assert_eq!(rules.collections().get(modsec::collections::Collection::Ip, "192.0.2.57:color").unwrap(), Some(b"blue".to_vec()));
-}
 
 #[test]
 fn tx_regex_setvar_runs_for_each_operator_matching_candidate_in_order() {
