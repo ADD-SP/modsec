@@ -158,6 +158,45 @@ fn multipart_header_keyed_counts_are_evaluated_by_public_rules() {
 }
 
 #[test]
+fn multipart_header_keyed_count_is_absent_before_body_and_in_fresh_transactions() {
+    let rules = Engine
+        .load(concat!(
+            "SecRule &MULTIPART_PART_HEADERS:a \"@eq 1\" \"id:209929,phase:2,deny,status:403\"\n",
+        ))
+        .unwrap();
+    let headers = [Header {
+        name: b"Content-Type",
+        value: b"multipart/form-data; boundary=b",
+    }];
+    let body = b"--b\r\nContent-Disposition: form-data; name=\"a\"\r\nX-Tag: text\r\n\r\nvalue\r\n--b--\r\n";
+
+    let mut first = rules.transaction(
+        Request::new("POST")
+            .with_headers(&headers)
+            .with_request_body(body),
+    );
+    assert_eq!(first.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(first.process_request_body().unwrap(), Outcome::Deny { status: 403, rule_id: 209929 });
+
+    let mut fresh = rules.transaction(Request::new("POST").with_headers(&headers));
+    assert_eq!(fresh.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(fresh.process_request_body().unwrap(), Outcome::Continue);
+}
+
+#[test]
+fn multipart_header_keyed_count_is_zero_for_nonmultipart_body() {
+    let rules = Engine.load(
+        "SecRule &MULTIPART_PART_HEADERS:a \"@eq 0\" \"id:209930,phase:2,deny,status:403\"\n",
+    ).unwrap();
+    let headers = [Header { name: b"Content-Type", value: b"text/plain" }];
+    let mut tx = rules.transaction(
+        Request::new("POST").with_headers(&headers).with_request_body(b"ordinary text"),
+    );
+    tx.process_request_headers().unwrap();
+    assert_eq!(tx.process_request_body().unwrap(), Outcome::Deny { status: 403, rule_id: 209930 });
+}
+
+#[test]
 fn multipart_part_header_selector_uses_field_key_not_raw_header_name() {
     let request_headers = [Header {
         name: b"Content-Type",
