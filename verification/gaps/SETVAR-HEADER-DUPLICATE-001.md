@@ -6,7 +6,48 @@
 - **Expected (pinned native 3.0.17):** selects the later matching field in the public transaction API setup below.
 - **Actual before fix:** Rust macro expansion selected first matching field; unrelated `REQUEST_HEADERS:<name>` multivalue resolution preserves all matches in order.
 
-## Reproduction
+## Native public-API harness and observations
+
+The local probe is a temporary C++ harness using the unmodified installed
+ModSecurity 3.0.17 public ModSecurity, RulesSet::loadFromUri, and
+Transaction APIs (processConnection, processURI, addRequestHeader,
+processRequestHeaders, and intervention). It was compiled with
+g++ -std=c++17 /tmp/probe.cpp $(pkg-config --cflags --libs modsecurity).
+The harness loads each ruleset and uses a later SecRule intervention status as
+a selector for the setvar value; all addresses are documentation-range and all
+headers synthetic. No listener or live network is involved. Raw output:
+
+    load=4
+    missing rc=1 intervention=0 status=0 rules=
+    present-empty rc=1 intervention=0 status=0 rules=
+    alternate-case rc=1 intervention=1 status=424 rules=3,
+    same-case rc=1 intervention=1 status=424 rules=3,
+    reversed rc=1 intervention=1 status=423 rules=2,
+
+For duplicate selectors, the ruleset was:
+
+    SecRuleEngine On
+    SecAction "id:1,phase:1,pass,nolog,setvar:TX.color=%{REQUEST_HEADERS.X-Color}"
+    SecRule TX:color "@streq blue" "id:2,phase:1,deny,status:423"
+    SecRule TX:color "@streq red" "id:3,phase:1,deny,status:424"
+
+Alternate-case and same-case probes used blue then red and selected red;
+reversing the values selected blue. Therefore later insertion was selected
+in these tested duplicate setups. Missing and present-empty both resulted in
+no intervention by themselves; this does not prove their expanded values are
+equal, normalized, or otherwise identical. The selector only establishes
+absence of those particular interventions. These probes do not establish
+general header-name case behavior, arbitrary duplicate handling, or whether
+missing/empty can be distinguished by another public observable.
+
+Probe source was temporary (/tmp/probe.cpp), not retained as a repository
+harness; reproduction requires the listed installed native version, public
+API setup, compile command, and rules above. The five input variants and raw
+outcomes are recorded here to preserve actual evidence and limits.
+pkg-config --modversion modsecurity reported 3.0.17.
+
+## Earlier native reproduction
+
 
 Load through native `RulesSet::loadFromUri` and run a public `Transaction`: 
 
@@ -17,7 +58,7 @@ SecRule TX:color "@streq blue" "id:2,phase:1,deny,status:423"
 SecRule TX:color "@streq red" "id:3,phase:1,deny,status:424"
 ```
 
-Add `X-Color: blue`, then `x-color: red`; `load=3`, intervention status `424`. This demonstrates later-value selection for this alternate-case duplicate setup only. The cited native probe did not establish same-case duplicates, reversed order, missing versus present-empty, or case-insensitive name matching as a separate lookup property; those native semantics remain unestablished. See PR #131 comment 7709084738 for the full probe details and explicit limitations. Native version: `pkg-config --modversion modsecurity` = `3.0.17`. The probe uses synthetic color headers and no network.
+Add `X-Color: blue`, then `x-color: red`; the earlier public-API probe reported `load=3`, intervention status `424`. It corroborates later-value selection for that setup. See PR #131 comment 7709084738 for its full details.
 
 The Rust permanent regression is `duplicate_header_macro_uses_last_case_insensitive_value_without_changing_collection_rules` in `crates/modsec/tests/setvar_request_macros.rs`, with same-case, alternate-case and reversed ordering, and `sec_rule_setvar_header_macro_uses_same_last_duplicate_lookup` covers SecRule. It asserts last-match macro behavior on fresh transactions. Existing multivalue behavior remains tested by `borrowed_header_collection_and_keyed_selector_match_duplicates_and_bytes`.
 
