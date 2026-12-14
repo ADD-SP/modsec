@@ -60,6 +60,26 @@ Verification commands: `cargo test --workspace --locked`,
 
 ## Current limitations
 
+### Borrowed HTTP fields / 借用的 HTTP 字段
+
+`Request` accepts request method/target, protocol bytes, headers and body by
+borrow. Optional response protocol, status, headers and body are attached
+separately with `with_response_*`; the transaction exposes corresponding
+read-only accessors. Supplied byte slices and header order are retained without
+UTF-8 decoding or copying. `None` means a value was not supplied; an empty
+slice is a supplied empty value. The API does not parse HTTP messages, infer
+protocol/status, or validate status codes/header syntax: the host supplies
+already-separated fields. Transactions are `Send` and may carry non-`'static`
+borrows to a scoped worker thread, provided those borrows remain valid.
+
+`Request` 以借用方式接收请求方法、目标、协议字节、请求头和请求体。
+响应协议、状态码、响应头及响应体通过独立的 `with_response_*` 方法设置，
+事务提供对应的只读访问器。字节切片和请求头顺序保持原样，不进行 UTF-8
+解码或复制。`None` 表示未提供，空切片表示已提供的空值。此 API 不解析
+HTTP 报文、不推断协议或状态码，也不校验状态码或请求头语法；宿主须提供
+已分离的字段。`Transaction` 可安全地发送到作用域线程，并可携带非 `'static`
+借用，前提是被借用数据在事务使用期间持续有效。
+
 No URI/header/body variables, chains, transformations, general operators,
 actions, persistence, audit logging, or later phases are implemented. The
 parser handles this narrow subset and reports unsupported syntax with a line
