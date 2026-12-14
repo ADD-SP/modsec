@@ -128,10 +128,7 @@ pub(super) fn compile(
                 let condition = compile_condition(&variable, &operator, line)?;
                 if actions.is_empty() {
                     pending_chain.push(condition);
-                    // An actionless member can be the terminal predicate when
-                    // a preceding member explicitly started a chain. In that
-                    // case the starter owns the identity, phase, actions, and
-                    // metadata; the complete predicate group executes as one rule.
+                    // An actionless member can terminate an explicitly started chain.
                     if let Some(id) = pending_chain_id.take() {
                         let phase = pending_chain_phase.take().ok_or_else(|| {
                             LoadError::new(line, "chain starter is missing phase")
@@ -230,6 +227,17 @@ pub(super) fn compile(
                         ));
                     }
                 }
+                if pending_chain_id.is_some()
+                    && id.is_none()
+                    && status.is_none()
+                    && message.is_none()
+                    && (deny || pass)
+                {
+                    return Err(LoadError::new(
+                        line,
+                        "disruptive actions are only valid on a chain starter",
+                    ));
+                }
                 if chain {
                     // A later `chain` member extends the original group; its
                     // metadata and identity remain those of the first member.
@@ -271,12 +279,6 @@ pub(super) fn compile(
                     pending_chain_metadata = Some((log, message, logdata));
                     pending_chain.push(condition);
                     continue;
-                }
-                if !pending_chain.is_empty() && (deny || pass) {
-                    return Err(LoadError::new(
-                        line,
-                        "disruptive actions are only valid on a chain starter",
-                    ));
                 }
                 let inherited_starter_id = id.is_none() && pending_chain_id.is_some();
                 let id = id
@@ -378,6 +380,11 @@ fn compile_condition(
         .map_or((source_operator, false), |s| (s, true));
     let (name, parameter) = operator.split_once(' ').unwrap_or((operator, ""));
     let operator = match name {
+        "@rx" => MethodOperator::Regex {
+            regex: crate::regex::Regex::new(parameter)
+                .map_err(|_| LoadError::new(line, "invalid regex pattern"))?,
+            negated,
+        },
         "@streq" => MethodOperator::String(StringOperator::Streq),
         "@contains" => MethodOperator::String(StringOperator::Contains),
         "@beginsWith" => MethodOperator::String(StringOperator::BeginsWith),
