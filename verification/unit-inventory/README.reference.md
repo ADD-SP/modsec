@@ -22,6 +22,15 @@ unit suite). Its verdict is distinct from the native runner's actual-value
 output and this smoke test's known-answer verdict. To inspect fixture membership
 and harness coverage, run `python3 verification/unit-inventory/extract.py`.
 
+The replay driver now applies the upstream `unit_test.cc::json2bin` byte
+conversion to fixture `input` and `output` after JSON decoding: textual `\\xHH`
+then `\\uHHHH` matches are converted to one byte (the low byte for the latter),
+using the upstream ASCII-alphanumeric match grammar. The original fixture files
+and case identifiers remain untouched. A malformed match with no hexadecimal
+prefix is indeterminate upstream because `sscanf` leaves its destination
+uninitialized; the adapter leaves that token textual rather than claiming an
+expected value.
+
 The replay driver records actual values and separately compares operator
 `ret` with actual verdict and transformation `output` with actual transformed
 bytes. The native caller creates the upstream-style context and transaction;
@@ -36,10 +45,9 @@ Run only with local synthetic inputs; it sends no network traffic. It is
 test-only and does not alter or instrument the reference installation.
 
 Current full replay (pinned v3.0.17 fixture tree): 4,336 rows were executed.
-4,261 comparisons pass; 75 are not validated as compatible. Of the latter,
-65 transformation rows compare differently because Python JSON expected strings
-are not decoded with the upstream harness's escape semantics; they are labeled
-`unresolved-not-validated`, not asserted as engine differences. Ten operator
+4,291 comparisons pass; 35 transformations remain `unresolved-not-validated`
+because fixture values contain malformed `\\x`/`\\u` text whose upstream
+conversion is undefined or yields an uncertain result. Ten operator
 rows disagree with fixture expectations (five `pmFromFile`, one
 `validateByteRange`, four `validateUtf8Encoding`) and remain explicit failures
 for investigation. The JSONL report preserves each fixture, expected field and

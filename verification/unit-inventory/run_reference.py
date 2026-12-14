@@ -3,6 +3,7 @@
 import pathlib
 import subprocess
 import json
+import re
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 SOURCE = pathlib.Path("/opt/modsecurity-3.0.17")
@@ -16,6 +17,29 @@ subprocess.run([
 ], check=True)
 def encode_row(fields):
     return "\t".join(x.encode("utf-8", "surrogateescape").hex() for x in fields) + "\n"
+
+def upstream_json2bin(value):
+    """Apply test/unit/unit_test.cc json2bin after YAJL JSON string decoding.
+
+    Upstream replaces textual \\xHH then \\uHHHH escapes, with ASCII
+    alphanumeric digits only. Replacement is a single native char (low byte).
+    Other JSON escapes have already been handled by the JSON parser.
+    """
+    def replace(match, width):
+        # sscanf("%3x"/"%4x") consumes a valid hex prefix. If there is no
+        # prefix, upstream reads an uninitialized integer; preserve the text
+        # and flag it for manual review rather than inventing a result.
+        digits = re.match(r"[0-9a-fA-F]+", match.group(1))
+        if digits is None:
+            return match.group(0)
+        return chr(int(digits.group(0)[:width], 16) & 0xff)
+    value = re.sub(r"\\x([a-z0-9A-Z]{2})", lambda m: replace(m, 2), value)
+    value = re.sub(r"\\u([a-z0-9A-Z]{4})", lambda m: replace(m, 4), value)
+    return value
+
+assert upstream_json2bin(r"A\x41\u0042") == "AAB"
+assert upstream_json2bin(r"\u0100") == "\0"
+assert upstream_json2bin(r"\xG1") == r"\xG1"  # upstream sscanf has no defined value here
 
 rows = (encode_row(("tfn", "lowercase", "", "HeLLo", "0"))
         + encode_row(("op", "contains", "ell", "Hello", "0"))
@@ -52,7 +76,7 @@ for category, folder in (("transformations", "transformations"), ("operators", "
             if typ not in ("op", "tfn"):
                 continue
             name = case.get("name", path.stem)
-            value = case.get("input", "")
+            value = upstream_json2bin(case.get("input", ""))
             arg = case.get("param", "")
             kind = "tfn" if category == "transformations" else "op"
             rows.append(encode_row((kind, name, arg, value, "1" if case.get("capture", False) else "0")))
@@ -73,7 +97,8 @@ for category, folder in (("transformations", "transformations"), ("operators", "
                         if entry["capture"]:
                             entry["status"] = "unsupported-capture"
                         else:
-                            entry["verdict"] = ((verdict == "MATCH") == bool(ret)) if category == "operators" else payload == entry.get("expected_output", "").encode("utf-8").hex()
+                            expected_output = upstream_json2bin(entry.get("expected_output", ""))
+                            entry["verdict"] = ((verdict == "MATCH") == bool(ret)) if category == "operators" else payload == expected_output.encode("utf-8", "surrogateescape").hex()
                             entry["status"] = ("pass" if entry["verdict"] else
                                                 "unresolved-not-validated" if category == "transformations" else "fail")
         for entry in selected:

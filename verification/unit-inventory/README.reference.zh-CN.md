@@ -8,4 +8,6 @@
 
 官方回归测试可在 `/opt/modsecurity-3.0.17` 运行 `make check`。fixture 清单用 `python3 verification/unit-inventory/extract.py` 查看。仅使用本地合成输入，不向网络发送流量；适配器不修改或插桩官方安装。
 
-当前固定 v3.0.17 fixture 全量回放执行 4,336 条：4,261 条比较通过，75 条尚未验证为兼容。其中 65 条转换用例因 Python JSON 期望字符串未按上游 harness 的转义语义解码而比较不同，标记为 `unresolved-not-validated`，不宣称为引擎差异。另有 10 条操作符用例与 fixture 期望不符（`pmFromFile` 五条、`validateByteRange` 一条、`validateUtf8Encoding` 四条），明确保留为失败待调查。JSONL 输出逐条保存 fixture、期望字段和实际结果；运行脚本并捕获 stdout 可复现。这不是官方 `make check`。
+回放器在 JSON 解码后，对 fixture `input` 和 `output` 按上游 `unit_test.cc::json2bin` 语义转换：先转文本 `\xHH`，再转 `\uHHHH`，后者取低字节，字符匹配沿用上游 ASCII 字母数字规则。fixture 原文件及用例标识保持不变。畸形匹配中没有十六进制前缀时，上游 `sscanf` 的目标值未初始化，结果不确定；适配器保留原文本而不伪造答案。
+
+当前固定 v3.0.17 fixture 全量回放执行 4,336 条：4,291 条比较通过，35 条转换用例仍因畸形 `\x`/`\u` 文本在上游转换中未定义或结果不确定而标记为 `unresolved-not-validated`。另有 10 条操作符用例与 fixture 期望不符（`pmFromFile` 五条、`validateByteRange` 一条、`validateUtf8Encoding` 四条），明确保留为失败待调查。JSONL 输出逐条保存 fixture、期望字段和实际结果；运行脚本并捕获 stdout 可复现。这不是官方 `make check`。
