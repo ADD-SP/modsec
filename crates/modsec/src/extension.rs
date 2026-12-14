@@ -28,6 +28,9 @@ impl OperatorRegistry {
     pub fn new() -> Self {
         Self::default()
     }
+    pub(super) fn get(&self, name: &str) -> Option<Arc<dyn Operator>> {
+        self.operators.get(name).cloned()
+    }
     /// Register an operator under a SecLang name without the leading `@`.
     pub fn register<O: Operator + 'static>(
         &mut self,
@@ -94,5 +97,36 @@ mod tests {
             a.register("@bad", Always),
             Err(OperatorRegistrationError::InvalidName(_))
         ));
+    }
+}
+
+#[cfg(test)]
+mod compiler_lookup_tests {
+    use super::*;
+    struct Always;
+    impl Operator for Always {
+        fn evaluate(&self, _: &[u8], _: &[u8]) -> Result<bool, OperatorError> {
+            Ok(true)
+        }
+    }
+    #[test]
+    fn configured_loader_resolves_registry_name_during_compilation() {
+        let mut registry = OperatorRegistry::new();
+        registry.register("fruit", Always).unwrap();
+        let error = crate::Engine
+            .load_with_operators(
+                "SecRuleEngine On\nSecRule REQUEST_METHOD \"@fruit\" \"id:9,phase:1,pass\"",
+                &registry,
+            )
+            .unwrap_err();
+        assert!(
+            error
+                .to_string()
+                .contains("registered operator execution is not supported yet")
+        );
+        let error = crate::Engine
+            .load("SecRuleEngine On\nSecRule REQUEST_METHOD \"@fruit\" \"id:9,phase:1,pass\"")
+            .unwrap_err();
+        assert!(error.to_string().contains("unsupported operator"));
     }
 }

@@ -128,6 +128,7 @@ fn ctl_audit_engine(control: &str) -> Option<RuleAction> {
 /// Validate parsed statements and compile their supported semantics.
 pub(super) fn compile(
     statements: impl IntoIterator<Item = Statement>,
+    operators: &crate::OperatorRegistry,
 ) -> Result<(RuleEngineMode, Vec<Rule>, Vec<String>), LoadError> {
     // Target updates are configuration directives over rules, not executable
     // statements. Resolve them only after all rule definitions have been
@@ -712,6 +713,12 @@ pub(super) fn compile(
                     "@ge" => MethodOperator::Numeric(NumericOperator::Ge),
                     "@lt" => MethodOperator::Numeric(NumericOperator::Lt),
                     "@le" => MethodOperator::Numeric(NumericOperator::Le),
+                    _ if name.starts_with('@') && operators.get(&name[1..]).is_some() => {
+                        return Err(LoadError::new(
+                            line,
+                            "registered operator execution is not supported yet",
+                        ));
+                    }
                     _ => return Err(LoadError::new(line, "unsupported operator")),
                 };
                 let parsed = parsed_actions;

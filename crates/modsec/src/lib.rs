@@ -484,13 +484,25 @@ pub struct Engine;
 impl Engine {
     /// Load supported directives; any unknown directive or option is an error.
     pub fn load(&self, source: &str) -> Result<RuleSet, LoadError> {
-        self.load_impl(source, None)
+        self.load_impl(source, None, &OperatorRegistry::new())
+    }
+
+    /// Load using an explicitly configured operator registry. Registered operators are
+    /// resolved during compilation; execution support is not yet available and such
+    /// rules are rejected explicitly.
+    pub fn load_with_operators(
+        &self,
+        source: &str,
+        operators: &OperatorRegistry,
+    ) -> Result<RuleSet, LoadError> {
+        self.load_impl(source, None, operators)
     }
 
     fn load_impl(
         &self,
         source: &str,
         origins: Option<&[sources::SourceLine]>,
+        operators: &OperatorRegistry,
     ) -> Result<RuleSet, LoadError> {
         // Continuations are joined before parsing so every directive follows the
         // same generated SecLang statement grammar, regardless of physical layout.
@@ -762,7 +774,7 @@ impl Engine {
             });
         }
 
-        let (mode, rules, component_signatures) = compile::compile(statements)?;
+        let (mode, rules, component_signatures) = compile::compile(statements, operators)?;
         let body_mode = match mode {
             RuleEngineMode::On => request_body::EngineMode::On,
             RuleEngineMode::Off => request_body::EngineMode::Off,
@@ -804,16 +816,17 @@ impl Engine {
             .map(|line| line.text.as_str())
             .collect::<Vec<_>>()
             .join("\n");
-        self.load_impl(&source, Some(&lines)).map_err(|error| {
-            let source_line = lines.get(error.line.saturating_sub(1));
-            match source_line {
-                Some(line) => SourceError::RuleAt {
-                    path: line.path.clone(),
-                    source: LoadError::new(line.line, error.message),
-                },
-                None => SourceError::Rule(error),
-            }
-        })
+        self.load_impl(&source, Some(&lines), &OperatorRegistry::new())
+            .map_err(|error| {
+                let source_line = lines.get(error.line.saturating_sub(1));
+                match source_line {
+                    Some(line) => SourceError::RuleAt {
+                        path: line.path.clone(),
+                        source: LoadError::new(line.line, error.message),
+                    },
+                    None => SourceError::Rule(error),
+                }
+            })
     }
 }
 
