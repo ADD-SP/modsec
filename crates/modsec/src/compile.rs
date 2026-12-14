@@ -367,21 +367,18 @@ pub(super) fn compile(
                 let phase = phase
                     .or_else(|| phase1_default.as_ref().map(|d| d.phase as u8))
                     .ok_or_else(|| LoadError::new(line, "missing phase"))?;
+                // SecDefaultAction's disruptive action is consumed by an
+                // explicit rule-level block; it is not an implicit action
+                // for every matching rule. Native v3.0.17 reports a match
+                // without intervention when the rule has no disruptive
+                // action, even when the default is deny.
                 let effective_deny = deny
                     || (block
                         && inherited.as_ref().is_some_and(|d| {
                             d.disruptive == crate::defaults::DisruptiveAction::Deny
-                        }))
-                    || (!pass
-                        && inherited.as_ref().is_some_and(|d| {
-                            d.disruptive == crate::defaults::DisruptiveAction::Deny
                         }));
                 let effective_pass = pass
-                    || (!deny
-                        && (!block
-                            || inherited.as_ref().is_some_and(|d| {
-                                d.disruptive == crate::defaults::DisruptiveAction::Pass
-                            }))
+                    || (block
                         && inherited.as_ref().is_some_and(|d| {
                             d.disruptive == crate::defaults::DisruptiveAction::Pass
                         }));
@@ -389,6 +386,7 @@ pub(super) fn compile(
                     || (!effective_deny
                         && !effective_pass
                         && compiled_actions.is_empty()
+                        && inherited.is_none()
                         && skip.is_none()
                         && skip_after.is_none())
                 {

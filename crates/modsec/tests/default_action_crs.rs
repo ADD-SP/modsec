@@ -57,13 +57,7 @@ fn engine_compiles_phase_one_default_and_rule_overrides() {
         ))
         .unwrap();
     let mut post = rules.transaction(Request::new("POST"));
-    assert_eq!(
-        post.process_request_headers().unwrap(),
-        Outcome::Deny {
-            status: 401,
-            rule_id: 7001
-        }
-    );
+    assert_eq!(post.process_request_headers().unwrap(), Outcome::Continue);
     let mut put = rules.transaction(Request::new("PUT"));
     assert_eq!(put.process_request_headers().unwrap(), Outcome::Continue);
     let mut patch = rules.transaction(Request::new("PATCH"));
@@ -77,7 +71,7 @@ fn engine_compiles_phase_one_default_and_rule_overrides() {
 }
 
 #[test]
-fn engine_inherits_defaults_for_validation_operator_rules() {
+fn validator_match_without_block_does_not_inherit_deny() {
     use modsec::{Engine, Outcome, Request};
     let rules = Engine
         .load(concat!(
@@ -89,10 +83,7 @@ fn engine_inherits_defaults_for_validation_operator_rules() {
     let mut matching = rules.transaction(Request::new("post"));
     assert_eq!(
         matching.process_request_headers().unwrap(),
-        Outcome::Deny {
-            status: 409,
-            rule_id: 7041,
-        }
+        Outcome::Continue
     );
     assert_eq!(matching.messages().len(), 1);
 
@@ -165,6 +156,30 @@ fn crs_audit_default_and_rule_block_are_effective_decisions() {
         }
     );
     assert_eq!(put.messages()[0].audit_logging, Some(false));
+}
+
+#[test]
+fn default_deny_is_not_implicit_for_matching_rule_but_explicit_block_uses_it() {
+    use modsec::{Engine, Outcome, Request};
+
+    for (actions, expected) in [
+        ("id:7042", Outcome::Continue),
+        (
+            "id:7043,block",
+            Outcome::Deny {
+                status: 418,
+                rule_id: 7043,
+            },
+        ),
+    ] {
+        let config = format!(
+            "SecRuleEngine On\nSecDefaultAction \"phase:1,deny,status:418,log\"\nSecRule REQUEST_METHOD \"@streq POST\" \"{actions}\"\n"
+        );
+        let rules = Engine.load(&config).unwrap();
+        let mut tx = rules.transaction(Request::new("POST"));
+        assert_eq!(tx.process_request_headers().unwrap(), expected, "{actions}");
+        assert_eq!(tx.messages().len(), 1, "{actions}");
+    }
 }
 
 #[test]
