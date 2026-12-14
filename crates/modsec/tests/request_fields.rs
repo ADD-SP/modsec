@@ -128,6 +128,27 @@ fn unsupported_request_body_processor_is_a_load_error() {
 }
 
 #[test]
+fn secaction_processor_control_applies_to_the_transaction() {
+    let rules = modsec::Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecAction \"id:7104,phase:1,pass,ctl:requestBodyProcessor=URLENCODED\"\n",
+            "SecRule REQBODY_PROCESSOR \"@streq URLENCODED\" \"id:7105,phase:2,deny,status:419\"\n",
+        ))
+        .unwrap();
+    let mut transaction = rules.transaction(Request::new("POST").with_request_body(b"a=b"));
+    transaction.process_request_headers().unwrap();
+    assert_eq!(transaction.request_body_processor(), "URLENCODED");
+    assert_eq!(
+        transaction.process_request_body().unwrap(),
+        modsec::Outcome::Deny {
+            status: 419,
+            rule_id: 7105
+        }
+    );
+}
+
+#[test]
 fn connection_metadata_round_trips_borrowed_and_moves_with_transaction() {
     let rules = modsec::Engine.load("SecRuleEngine On").unwrap();
     let remote = [0xff, 0, b'1'];
