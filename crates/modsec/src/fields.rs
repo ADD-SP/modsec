@@ -19,6 +19,11 @@ pub struct Request<'a> {
     response_body: Option<&'a [u8]>,
     response_status: Option<u16>,
     response_protocol: Option<&'a [u8]>,
+    remote_addr: Option<&'a [u8]>,
+    remote_port: Option<&'a [u8]>,
+    server_addr: Option<&'a [u8]>,
+    server_port: Option<&'a [u8]>,
+    unique_id: Option<&'a [u8]>,
 }
 impl<'a> Request<'a> {
     /// Construct a request from borrowed method and URI bytes.
@@ -36,6 +41,11 @@ impl<'a> Request<'a> {
             response_body: None,
             response_status: None,
             response_protocol: None,
+            remote_addr: None,
+            remote_port: None,
+            server_addr: None,
+            server_port: None,
+            unique_id: None,
         }
     }
 
@@ -100,10 +110,7 @@ impl<'a> Request<'a> {
             (Some(query), Some(form)) => ArgumentView::Combined { query, form },
             (Some(query), None) => ArgumentView::Query(query),
             (None, Some(form)) => ArgumentView::Form(form),
-            (None, None) => ArgumentView::Combined {
-                query: &[],
-                form: &[],
-            },
+            (None, None) => ArgumentView::Query(self.arguments),
         }
     }
 
@@ -135,6 +142,53 @@ impl<'a> Request<'a> {
     pub fn with_response_body(mut self, body: &'a [u8]) -> Self {
         self.response_body = Some(body);
         self
+    }
+
+    /// Attach the host-supplied client address as borrowed bytes.
+    pub fn with_remote_addr(mut self, value: &'a [u8]) -> Self {
+        self.remote_addr = Some(value);
+        self
+    }
+    /// Attach the host-supplied client port as borrowed bytes.
+    pub fn with_remote_port(mut self, value: &'a [u8]) -> Self {
+        self.remote_port = Some(value);
+        self
+    }
+    /// Attach the host-supplied server address as borrowed bytes.
+    pub fn with_server_addr(mut self, value: &'a [u8]) -> Self {
+        self.server_addr = Some(value);
+        self
+    }
+    /// Attach the host-supplied server port as borrowed bytes.
+    pub fn with_server_port(mut self, value: &'a [u8]) -> Self {
+        self.server_port = Some(value);
+        self
+    }
+    /// Attach the host-supplied per-transaction identity as borrowed bytes.
+    pub fn with_unique_id(mut self, value: &'a [u8]) -> Self {
+        self.unique_id = Some(value);
+        self
+    }
+
+    /// Client address supplied by the host, or `None` when omitted.
+    pub fn remote_addr(&self) -> Option<&'a [u8]> {
+        self.remote_addr
+    }
+    /// Client port supplied by the host, or `None` when omitted.
+    pub fn remote_port(&self) -> Option<&'a [u8]> {
+        self.remote_port
+    }
+    /// Server address supplied by the host, or `None` when omitted.
+    pub fn server_addr(&self) -> Option<&'a [u8]> {
+        self.server_addr
+    }
+    /// Server port supplied by the host, or `None` when omitted.
+    pub fn server_port(&self) -> Option<&'a [u8]> {
+        self.server_port
+    }
+    /// Per-transaction identity supplied by the host, or `None` when omitted.
+    pub fn unique_id(&self) -> Option<&'a [u8]> {
+        self.unique_id
     }
 
     /// The request method supplied at construction.

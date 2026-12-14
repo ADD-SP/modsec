@@ -1,0 +1,81 @@
+use modsec::operators::{NumericOperator, StringOperator};
+use std::io::{self, BufRead};
+
+fn decode(hex: &str) -> Result<Vec<u8>, &'static str> {
+    if !hex.len().is_multiple_of(2) {
+        return Err("invalid_hex_length");
+    }
+    hex.as_bytes()
+        .as_chunks::<2>()
+        .0
+        .iter()
+        .map(|pair| {
+            let digit = |b: u8| (b as char).to_digit(16).ok_or("invalid_hex");
+            let high = digit(pair[0])?;
+            let low = digit(pair[1])?;
+            Ok(((high << 4) | low) as u8)
+        })
+        .collect()
+}
+
+fn process_line(line: &str) -> String {
+    let fields: Vec<_> = line.split('\t').collect();
+    let result = (|| -> Result<bool, &'static str> {
+        if fields.len() != 3 {
+            return Err("adapter_field_count");
+        }
+        let input = decode(fields[1])?;
+        let param = decode(fields[2])?;
+        Ok(match fields[0] {
+            "beginsWith" => StringOperator::BeginsWith.evaluate(&input, &param),
+            "contains" => StringOperator::Contains.evaluate(&input, &param),
+            "endsWith" => StringOperator::EndsWith.evaluate(&input, &param),
+            "within" => StringOperator::Within.evaluate(&input, &param),
+            "streq" => StringOperator::Streq.evaluate(&input, &param),
+            "eq" => NumericOperator::Eq.evaluate(&input, &param),
+            "gt" => NumericOperator::Gt.evaluate(&input, &param),
+            "ge" => NumericOperator::Ge.evaluate(&input, &param),
+            "lt" => NumericOperator::Lt.evaluate(&input, &param),
+            "le" => NumericOperator::Le.evaluate(&input, &param),
+            _ => return Err("not_supported_operator"),
+        })
+    })();
+    match result {
+        Ok(v) => format!("observed\t{}", u8::from(v)),
+        Err(e) => e.to_owned(),
+    }
+}
+
+fn main() {
+    for line in io::stdin().lock().lines() {
+        match line {
+            Ok(line) => println!("{}", process_line(&line)),
+            Err(_) => break,
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::process_line;
+    #[test]
+    fn mismatch_is_an_observation() {
+        assert_eq!(process_line("beginsWith\t474554\t504f5354"), "observed\t0");
+    }
+    #[test]
+    fn malformed_hex_is_an_error() {
+        assert_eq!(process_line("contains\t4z\t47"), "invalid_hex");
+    }
+    #[test]
+    fn unsupported_is_distinct() {
+        assert_eq!(process_line("rx\t00\t00"), "not_supported_operator");
+    }
+    #[test]
+    fn missing_fields_is_an_error() {
+        assert_eq!(process_line("eq\t30"), "adapter_field_count");
+    }
+    #[test]
+    fn binary_input_is_not_text_decoded() {
+        assert_eq!(process_line("contains\t00ff\tff"), "observed\t1");
+    }
+}

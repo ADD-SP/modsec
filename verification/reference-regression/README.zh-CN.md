@@ -1,0 +1,17 @@
+# 原生参考回归适配器
+
+`run_fixture.py` 通过本地 ModSecurity 3.0.17 公开 API 执行原始回归夹具；不启动监听器，也不发送网络流量。请求和响应通过本地管道传输。批量回放每条源记录只计入一个终态类别。
+
+原生服务器及调试日志以 `server_log_raw_base64` 和 `debug_log_raw_base64` 无损保留。错误/服务器日志与调试日志谓词使用链接系统 `libpcre2-8` 的本地 C++ 小型适配器，匹配 v3.0.17 `modsecurity::Utils::Regex` 的 PCRE2 8 位模式；首次运行时由系统编译器和 pkg-config 编译，不新增项目依赖且不使用 unsafe。夹具表达式按 UTF-8 编码，日志字节不解码。`\\K` 已加入区分 Python `re` 的已知答案。空正则匹配成功，格式错误正则独立标记为 `malformed_input`，空日志是可用证据而非缺失证据。审计日志字节未由公开 API 提供，仍标为 `unavailable_evidence`。
+
+构建与测试：
+
+```sh
+g++ -std=c++17 verification/reference-regression/smoke.cpp $(pkg-config --cflags --libs modsecurity) -o /tmp/ms-reference-runner
+python3 -m unittest verification/reference-regression/test_runner.py
+python3 verification/reference-regression/run_batch.py /opt/modsecurity-3.0.17/test/test-cases/regression
+```
+
+采用 PCRE2 重跑原始 780 条本地夹具，结果为 661 条已观测、119 条失败、0 条未处理。失败包括 43 条调试日志谓词不匹配、59 条错误/服务器日志谓词不匹配、9 条解析错误谓词不匹配及 8 条 HTTP 断言不匹配。15 条已观测记录仍有不可观测的非 HTTP 证据；26 条解析错误谓词匹配。原始 JSONL artifact `07a99dc7-1ffd-47c7-a9dd-4a67492e07c1`，SHA-256 `c5606a31da11e4659ce07c5289f5f63d14e16de07e030ecd7948a9471a95cf32`。这些统计并非通过率或兼容性证明。审计日志仍不可观测。
+
+历史 664/116 结果已被此回放取代，不应作为当前证据。此适配器只在隔离的官方/合成本地夹具上执行，不访问在线目标；须分别报告原生规则拒绝、实际谓词不匹配、格式错误和缺失证据。

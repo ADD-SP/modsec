@@ -72,6 +72,7 @@ pub enum StateError {
     PreviousExecutionFailed,
     /// Request-body argument parsing failed.
     FormProcessing(crate::FormError),
+    Collection(String),
 }
 
 impl std::fmt::Display for StateError {
@@ -85,10 +86,17 @@ impl std::fmt::Display for StateError {
                 f.write_str("request-header execution previously failed")
             }
             Self::FormProcessing(error) => write!(f, "request-body form parsing failed: {error}"),
+            Self::Collection(error) => write!(f, "IP collection error: {error}"),
         }
     }
 }
 impl std::error::Error for StateError {}
+
+impl From<crate::collections::CollectionError> for StateError {
+    fn from(error: crate::collections::CollectionError) -> Self {
+        Self::Collection(error.to_string())
+    }
+}
 
 impl TransactionState {
     /// Resolve a parsed TX key or count reference without conflating missing
@@ -130,6 +138,13 @@ impl TransactionState {
         self.get(name)
     }
 
+    /// Iterate distinct normalized TX keys and their byte values in stable order.
+    pub(crate) fn entries(&self) -> impl Iterator<Item = (&str, &[u8])> {
+        self.values
+            .iter()
+            .map(|(name, value)| (name.as_str(), value.as_slice()))
+    }
+
     /// Remove a TX variable, returning its former value if present.
     pub fn remove(&mut self, name: &str) -> Result<Option<Vec<u8>>, StateError> {
         let key = normalize_name(name)?;
@@ -146,6 +161,25 @@ impl TransactionState {
 
     /// Expand `%{TX.name}` references in arbitrary bytes, preserving bytes exactly.
     pub fn expand_bytes(&self, input: &[u8]) -> Result<Vec<u8>, StateError> {
+        self.expand_bytes_with_match(input, None)
+    }
+
+    /// Expand transaction references plus the current rule match context.
+    pub fn expand_bytes_with_match(
+        &self,
+        input: &[u8],
+        matched: Option<(&[u8], &[u8])>,
+    ) -> Result<Vec<u8>, StateError> {
+        self.expand_bytes_with_context(input, matched, None)
+    }
+
+    /// Expand supported macros using the current request and match context.
+    pub fn expand_bytes_with_context(
+        &self,
+        input: &[u8],
+        matched: Option<(&[u8], &[u8])>,
+        request_method: Option<&[u8]>,
+    ) -> Result<Vec<u8>, StateError> {
         let mut output = Vec::with_capacity(input.len());
         let mut remaining = input;
         while let Some(start) = remaining.windows(2).position(|w| w == b"%{") {
@@ -158,6 +192,29 @@ impl TransactionState {
             };
             let reference = std::str::from_utf8(&after[..end])
                 .map_err(|_| StateError::InvalidMacro("non-UTF-8 reference".to_owned()))?;
+            if reference.eq_ignore_ascii_case("MATCHED_VAR") {
+                let value = matched
+                    .map(|(value, _)| value)
+                    .ok_or_else(|| StateError::MissingVariable(reference.to_owned()))?;
+                output.extend_from_slice(value);
+                remaining = &after[end + 1..];
+                continue;
+            }
+            if reference.eq_ignore_ascii_case("MATCHED_VAR_NAME") {
+                let value = matched
+                    .map(|(_, name)| name)
+                    .ok_or_else(|| StateError::MissingVariable(reference.to_owned()))?;
+                output.extend_from_slice(value);
+                remaining = &after[end + 1..];
+                continue;
+            }
+            if reference.eq_ignore_ascii_case("REQUEST_METHOD") {
+                output.extend_from_slice(
+                    request_method.ok_or_else(|| StateError::InvalidMacro(reference.to_owned()))?,
+                );
+                remaining = &after[end + 1..];
+                continue;
+            }
             let Some(name) = reference
                 .get(..3)
                 .filter(|prefix| prefix.eq_ignore_ascii_case("TX."))
@@ -185,6 +242,25 @@ impl TransactionState {
     /// The action syntax and variable name remain ASCII; assigned values and
     /// macro expansions are byte-preserving.
     pub fn apply_setvar_bytes(&mut self, action: &[u8]) -> Result<(), StateError> {
+        self.apply_setvar_bytes_with_match(action, None)
+    }
+
+    /// Apply setvar with matched bytes/name available to macro expansion.
+    pub fn apply_setvar_bytes_with_match(
+        &mut self,
+        action: &[u8],
+        matched: Option<(&[u8], &[u8])>,
+    ) -> Result<(), StateError> {
+        self.apply_setvar_bytes_with_context(action, matched, None)
+    }
+
+    /// Apply setvar using the current request method and match context.
+    pub fn apply_setvar_bytes_with_context(
+        &mut self,
+        action: &[u8],
+        matched: Option<(&[u8], &[u8])>,
+        request_method: Option<&[u8]>,
+    ) -> Result<(), StateError> {
         let display_action = || String::from_utf8_lossy(action).into_owned();
         let Some(expression) = action
             .get(..7)
@@ -209,7 +285,7 @@ impl TransactionState {
             Some(b'-') => (Some(-1_i64), &value[1..]),
             _ => (None, value),
         };
-        let expanded = self.expand_bytes(operand)?;
+        let expanded = self.expand_bytes_with_context(operand, matched, request_method)?;
         if let Some(sign) = operator {
             let amount = parse_integer(&expanded)
                 .ok_or_else(|| StateError::InvalidSetVar(display_action()))?;
@@ -237,7 +313,10 @@ fn normalize_name(name: &str) -> Result<String, StateError> {
         .get(..3)
         .filter(|prefix| prefix.eq_ignore_ascii_case("TX."))
         .map_or(name, |_| &name[3..]);
-    if name.is_empty() || !name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_') {
+    if name.is_empty()
+        || !name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_')
+            && !name.bytes().all(|b| b.is_ascii_digit())
+    {
         return Err(StateError::InvalidName(name.to_owned()));
     }
     Ok(name.to_ascii_lowercase())
