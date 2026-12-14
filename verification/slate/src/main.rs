@@ -996,9 +996,6 @@ fn validate_observation(value: &Value, case: &Case) -> Result<(), String> {
                 || intervention
                     .get("disruptive")
                     .is_some_and(|v| !v.is_boolean())
-                || intervention.get("url").is_some_and(|v| {
-                    !v.is_string() && !v.is_array()
-                })
                 || intervention.get("log").is_some_and(|v| !v.is_string())
                 || intervention
                     .get("type")
