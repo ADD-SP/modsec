@@ -1,7 +1,7 @@
 # TX-004: Conditional `SecRule` `initcol:ip` evaluation order
 
 - **Category:** Semantic compatibility difference (transaction/action ordering).
-- **Status:** Historical Rust expectation corrected against preserved native v3.0.17 observations; independent integrated retest pending.
+- **Status:** Resolved for the recorded literal-key sequences on PR #111 head `28ef7177d714ff3a27215231e4061df347fa22bf`; native and Rust public-API observations agree. Broader collection behavior remains out of scope.
 - **Found at:** `51d6e7487e8bd3165495ff87dbeb648599efd8b2` (PR #111).
 - **Exact rules:**
 
@@ -25,8 +25,17 @@
 
 ## Exact post-empty-key-fix retest (PR #111)
 
-Retested the exact public writer/reader sequences on integrated Rust commit `28ef7177d714ff3a27215231e4061df347fa22bf`; this is not the earlier pre-fix transcript. In a clean scratch checkout, `cargo test --workspace --locked` passed (including the historical conditional IP tests, 108 library unit tests and all workspace integration/doc tests). The historical tests now assert the native outcomes rather than immediate POST denial. Independently recompiled and reran the native v3.0.17 public API sequence harness against each committed fixture `historical.rules`, `key-change.rules`, `tx004.rules`, and `writer-reader.rules`, using the same GET/POST/GET order, labels, connection tuple, URI and ruleset reuse. Results reproduced exactly: historical `load=2`, `GET continue`, `POST continue`, final `GET deny 420`; key-change `load=3`, GET/POST continue, final GET deny 403; tx004 `load=2`, GET/POST continue, final GET deny 420; writer-reader `load=2`, GET/POST continue, final GET deny 403. Native `processRequestHeaders` returned 1 in every request; denial is determined by `intervention()`.
+Retested the exact public writer/reader sequences in a detached clean worktree at exact PR #111 Rust commit `28ef7177d714ff3a27215231e4061df347fa22bf`; this is not the earlier pre-fix transcript and not a cargo-test-only inference. Ran a temporary executable using public `Engine::load`, `Rules::transaction`, `Request` and `process_request_headers` against each committed fixture, with GET/POST/GET, `/probe`, HTTP/1.1, client `198.51.100.81:32123`, server `203.0.113.9:8080`, and one reused ruleset per fixture. The temporary source was removed after execution. Exact Rust results (method then outcome) were:
 
-**Resolution of former outcome:** The earlier expected immediate POST denial was incorrect. The corrected Rust regression expectations and the newly rerun integrated Rust suite agree with native v3.0.17: same-request POST is non-disruptive; persisted value is observed by the final GET. The test is fixed to the actual baseline, not weakened to preserve the old result. Key-change remains its separate `.32`/`.33` control. This resolves the historical TX-004 outcome for these exact literal-key sequences only; it does not establish broader collection semantics.
+```
+===historical.rules  GET Continue; POST Continue; GET Deny { status: 420, rule_id: 73302 }
+===key-change.rules GET Continue; POST Continue; GET Deny { status: 403, rule_id: 900034 }
+===tx004.rules      GET Continue; POST Continue; GET Deny { status: 420, rule_id: 91002 }
+===writer-reader.rules GET Continue; POST Continue; GET Deny { status: 403, rule_id: 900031 }
+```
 
-Reproduction: native `pkg-config --modversion modsecurity` = `3.0.17`; compile `g++ -std=c++17 /tmp/seq.cpp $(pkg-config --cflags --libs modsecurity) -o /tmp/seq`; execute `/tmp/seq verification/gaps/native-ip-conditional/<fixture>.rules` for the four fixture names above. Rust: `cargo test --workspace --locked`. No live traffic or instrumentation.
+These per-sequence outcomes map exactly to the independently rerun native observations above: each Rust `Continue` maps to native `intervention=0`; each final Rust `Deny` maps to native `intervention=1` with the same status (420/403). Native `processRequestHeaders` returns 1 for every request, including denials; its public intervention result supplies the denial distinction. Fixture-specific Rust rule IDs identify the corresponding reader rules. In a clean scratch checkout, `cargo test --workspace --locked` also passed, supplementary to these direct public sequence executions.
+
+**Resolution of former outcome:** The earlier expected immediate POST denial was incorrect. Exact post-fix Rust public-API executions and native v3.0.17 executions now agree sequence-by-sequence: same-request POST is non-disruptive; persisted value is observed by the final GET. The test is fixed to the actual baseline, not weakened to preserve the old result. Key-change remains its separate `.32`/`.33` control. This resolves the historical TX-004 outcome for these exact literal-key sequences only; it does not establish broader collection semantics.
+
+Reproduction: native `pkg-config --modversion modsecurity` = `3.0.17`; compile the native public-API harness as shown in `native-ip-conditional/OBSERVATIONS.md`, then execute it on each fixture. Rust direct-run used a temporary `crates/modsec/examples/tx004_replay.rs` in that exact-SHA worktree with `cargo run -q -p modsec --example tx004_replay --locked`; its source and worktree were deleted after use. Rust suite: `cargo test --workspace --locked`. No live traffic or instrumentation.

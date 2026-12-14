@@ -1,7 +1,7 @@
 # GAP-0002: SecRule literal `initcol:ip` action-list loading
 
 - **Category:** Functional gap (rule loading; SecRule action compilation).
-- **Status:** Implementation present on PR #111; post-merge independent mainline confirmation pending.
+- **Status:** Fixed and directly exercised on PR #111 head `28ef7177d714ff3a27215231e4061df347fa22bf`; `Engine.load` accepts the exact rule and public transactions produce the native v3.0.17 outcomes. Independent post-merge mainline confirmation remains pending.
 - **Found at:** `69ddb1866abe2f23a6e541ee49e172efa246d58e`.
 - **Exact reproducer:**
 
