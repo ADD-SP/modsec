@@ -195,4 +195,13 @@ mod tests {
         assert!(NumericOperator::Gt.evaluate(b"999999999999999999999999", b"0"));
         assert!(NumericOperator::Lt.evaluate(b"-999999999999999999999999", b"0"));
     }
+
+    #[test]
+    fn numeric_conversion_accepts_leading_vertical_tab() {
+        // C-locale isspace, used by the v3.0.17 numeric conversions,
+        // includes vertical tab (0x0b) as well as ordinary spaces.
+        assert!(NumericOperator::Eq.evaluate(b"\x0b1", b"1"));
+        assert!(NumericOperator::Gt.evaluate(b"\x0b2", b"1"));
+        assert!(!NumericOperator::Eq.evaluate(b"\x0b1", b"2"));
+    }
 }
