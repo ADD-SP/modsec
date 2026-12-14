@@ -1295,6 +1295,8 @@ fn ctl_rule_remove_by_id_rejects_bad_ids() {
         "999999999999999999999",
         "8101 8103-8104",
         "8101 nope",
+        "'8101 8103-8104'",
+        "\"8101 8103-8104\"",
     ] {
         let source =
             format!("SecRuleEngine On\nSecAction \"id:7000,phase:1,ctl:ruleRemoveById={value}\"\n");

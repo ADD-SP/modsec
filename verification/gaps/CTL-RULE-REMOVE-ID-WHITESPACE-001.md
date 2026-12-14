@@ -15,17 +15,27 @@ SecRuleEngine On
 SecAction "id:1,phase:1,pass,nolog,ctl:ruleRemoveById=VALUE"
 ```
 
-With `VALUE=8101 8103-8104`, native rejects (`load=-1`, `Expecting an action, got:   8103-8104\"`). Single ID `8101` and range `8103-8104` each load (`load=1`). Invalid text `8101 nope` rejects (`Expecting an action ... nope`). These are parser/tokenization failures: the native action parser treats the second whitespace-separated token as another action, before action lowering/runtime.
+| `VALUE` | v3.0.17 load | Result |
+|---|---:|---|
+| `8101 8103-8104` (unquoted list) | -1 | `Expecting an action, got:   8103-8104\"` |
+| `'8101 8103-8104'` (single-quoted list) | -1 | `Not a number or range: '8101 ` |
+| `\"8101 8103-8104\"` (double-quoted list) | -1 | `Expecting an action, got:  ctl:ruleRemoveById=\"8101 8103-8104\"\"` |
+| `8101 nope` (invalid unquoted token) | -1 | `Expecting an action, got:   nope\"` |
+| `8101` | 1 | accepted single numeric ID |
+| `08101` | 1 | accepted numeric syntax with leading zero |
+| `8103-8104` | 1 | accepted inclusive range |
 
-The Rust public `Engine.load` regression at `crates/modsec/tests/phase1.rs::secaction_ctl_rule_remove_by_id_runs_at_runtime` accepts the whitespace-separated ID/range source (and the SecRule counterpart at `ctl_rule_remove_by_id_is_ordered_and_transaction_local` does likewise). Rust's action splitting preserves the value for `ctl_remove_ids`, which recognizes whitespace-separated numeric IDs/ranges. Thus the report is a real load-acceptance discrepancy, not runtime action-lowering behavior. Native's accepted single-ID and range controls are confirmed; no runtime comparison for the rejected list form is possible.
+Quoted forms do not make the list legal. With unquoted whitespace, the native action scanner ends the ctl value and interprets the next token as an action. In single quotes, the quote is not a value-quoting mechanism for this action grammar; it reaches the ID/range validator (which reports a non-number). In double quotes, tokenization instead rejects the malformed action. Thus the discrepancy is public action syntax/tokenization, before runtime action execution; this is not evidence of an action-lowering/runtime mismatch.
 
-Reproduce native observations with the temporary public-API probe used for this investigation (source in the turn's scratch container):
+At origin `304343b004277afab15e22067e1338b5af7e9824`, both listed Rust public-load/runtime regressions accepted the unquoted list and exercised skipping behavior. The fix changes compiler validation to reject any ASCII-whitespace-containing `ruleRemoveById` value; action dispatch and runtime selection remain unchanged. Current regression retains the historical runtime controls and asserts malformed quoted/unquoted syntax is rejected. Native single-ID and range controls load; range is syntax acceptance evidence, while existing Rust rule-removal controls include the relevant runtime coverage.
+
+Reproduce native observations with the temporary public-API probe, iterating exactly the table values:
 
 ```sh
 g++ /tmp/probe.cpp $(pkg-config --cflags --libs modsecurity) -o /tmp/probe && /tmp/probe
 ```
 
-Rust coverage: `cargo test -p modsec --test phase1 ctl_rule_remove_by_id -- --nocapture`.
+Rust coverage: `cargo test -p modsec --test phase1 ctl_rule_remove_by_id -- --nocapture`. `ctl_rule_remove_by_id_rejects_bad_ids` permanently checks unquoted list, invalid token, and both quoted list spellings reject; valid single-ID and range runtime controls remain in `ctl_rule_remove_by_id_is_ordered_and_transaction_local` and `secaction_ctl_rule_remove_by_id_runs_at_runtime`.
 
 ## Minimal counterexample
 
@@ -35,3 +45,23 @@ SecAction "id:1,phase:1,pass,nolog,ctl:ruleRemoveById=8101 8103-8104"
 ```
 
 Expected compatibility behavior: reject at load, consistent with native tokenization. Existing Rust runtime controls and single-ID/range hit/miss/fresh-transaction cases must remain covered; preserve this case and evidence when correcting its expected load result. Native evidence above is from v3.0.17; no claim is made about broader rule execution.
+
+Probe implementation used with that command (the string literals are the exact `VALUE` column values):
+
+```cpp
+#include <modsecurity/modsecurity.h>
+#include <modsecurity/rules_set.h>
+#include <iostream>
+#include <string>
+int main() {
+  modsecurity::ModSecurity engine;
+  for (const char *value : {"8101 8103-8104", "'8101 8103-8104'",
+       "\"8101 8103-8104\"", "8101 nope", "08101", "8103-8104", "8101"}) {
+    std::string rules = std::string("SecRuleEngine On\nSecAction \"id:1,phase:1,pass,nolog,ctl:ruleRemoveById=")
+        + value + "\"\n";
+    modsecurity::RulesSet set;
+    int result = set.load(rules.c_str());
+    std::cout << value << " => " << result << " " << set.getParserError() << "\n";
+  }
+}
+```
