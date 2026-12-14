@@ -1,23 +1,263 @@
 """Offline regression checks for the public-API fixture adapter."""
 import json
+import base64
 import os
 import pathlib
 import subprocess
 import tempfile
 import unittest
+import shutil
+import sys
+sys.path.insert(0, str(pathlib.Path(__file__).parent))
+from run_batch import compare_redirect_url
 
 HERE = pathlib.Path(__file__).parent
 FIXTURE = pathlib.Path("/opt/modsecurity-3.0.17/test/test-cases/regression/action-block.json")
 SCRIPT = HERE / "run_fixture.py"
+RUNNER = pathlib.Path(os.environ.get("MODSEC_REFERENCE_RUNNER", "/tmp/ms-reference-runner"))
+
+
+def compare_messages(expected, actual):
+    """Compare ordered message records without collapsing repeats."""
+    remaining = list(actual)
+    missing = []
+    for item in expected:
+        try:
+            remaining.remove(item)
+        except ValueError:
+            missing.append(item)
+    return {"missing": missing, "unexpected": remaining,
+            "matches": not missing and not remaining}
+
+
+class MessageComparisonTests(unittest.TestCase):
+    def test_missing_expected_unexpected_and_repetition_are_distinct(self):
+        same = {"rule_id": 1, "phase": 1, "disruptive": False, "message": "repeat"}
+        other = {"rule_id": 2, "phase": 1, "disruptive": False, "message": "extra"}
+        result = compare_messages([same, same], [same, other])
+        self.assertEqual(result["missing"], [same])
+        self.assertEqual(result["unexpected"], [other])
+        self.assertFalse(result["matches"])
+        self.assertEqual(compare_messages([same, same], [same, same])["missing"], [])
+        self.assertEqual(compare_messages([same, same], [same])["missing"], [same])
+
+
+@unittest.skipUnless(RUNNER.is_file(), "compiled local reference runner is unavailable")
+class NativeMessageTests(unittest.TestCase):
+    def test_load_rejection_exposes_distinct_public_parser_diagnostics(self):
+        def rejected(rule):
+            record = {"title": "isolated rejected-rule diagnostic KAT",
+                      "rules": ["SecRuleEngine On", rule],
+                      "request": {"method": "GET", "uri": "/", "headers": {}}}
+            with tempfile.TemporaryDirectory() as directory:
+                path = pathlib.Path(directory) / "case.json"
+                path.write_text(json.dumps([record]), encoding="utf-8")
+                return subprocess.run(["python3", str(SCRIPT), str(path), "0"],
+                                      text=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        first = rejected('SecRule REQUEST_URI')
+        second = rejected('SecRule REQUEST_URI "@streq x" "id:987660,phase:1,pass"\nSecRule REQUEST_URI "@streq y" "id:987660,phase:1,pass"')
+        for result in (first, second):
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("reference rejected fixture rules", result.stderr)
+            self.assertIn("parser_error=", result.stderr)
+        self.assertNotEqual(first.stderr, second.stderr)
+
+    def test_native_messages_retain_repeats_and_order(self):
+        record = {"title": "benign synthetic repeated messages",
+                  "rules": ["SecRuleEngine On",
+                            'SecRule REQUEST_URI "@streq /" "id:987651,phase:1,pass,log,msg:\'duplicate\'"',
+                            'SecRule REQUEST_URI "@streq /" "id:987652,phase:1,pass,log,msg:\'duplicate\'"'],
+                  "request": {"method": "GET", "uri": "/", "headers": {}},
+                  "expected": {"http_code": 200}}
+        with tempfile.NamedTemporaryFile("w", encoding="utf-8") as f:
+            json.dump([record], f)
+            f.flush()
+            result = subprocess.run(["python3", str(SCRIPT), f.name, "0"], text=True,
+                                    stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                                    env={**os.environ, "MODSEC_REFERENCE_LOG_MODE": "rule_message"})
+        self.assertEqual(result.returncode, 0, result.stderr)
+        messages = json.loads(result.stdout)["rule_messages"]
+        self.assertEqual([m["rule_id"] for m in messages], [987651, 987652])
+        # The callback exposes rendered server-log text, not RuleMessage::m_message.
+        self.assertEqual(len(messages), 2)
+        self.assertTrue(all("duplicate" in m["message"] for m in messages))
+
+    def test_method_and_protocol_known_answers_use_public_transaction_path(self):
+        base = {"title": "synthetic processURI argument known answer",
+                "rules": ["SecRuleEngine On",
+                          'SecRule REQUEST_METHOD "@streq POST" "id:987658,phase:1,deny,status:419"',
+                          'SecRule REQUEST_PROTOCOL "@streq HTTP/1.1" "id:987659,phase:1,deny,status:420"'],
+                "request": {"method": "POST", "uri": "/", "headers": {}},
+                "expected": {"http_code": 419}}
+        with tempfile.NamedTemporaryFile("w", encoding="utf-8") as f:
+            json.dump([base], f); f.flush()
+            result = subprocess.run(["python3", str(SCRIPT), f.name, "0"], text=True, capture_output=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(json.loads(result.stdout)["observed_http_code"], 419)
+        base["request"]["method"] = "GET"
+        base["expected"]["http_code"] = 420
+        with tempfile.NamedTemporaryFile("w", encoding="utf-8") as f:
+            json.dump([base], f); f.flush()
+            result = subprocess.run(["python3", str(SCRIPT), f.name, "0"], text=True, capture_output=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(json.loads(result.stdout)["observed_http_code"], 420)
+        # Protocol's public variable must be derived from the third processURI argument.
+        base["rules"] = ["SecRuleEngine On",
+                         'SecRule REQUEST_PROTOCOL "@streq HTTP/1.1" "id:987659,phase:1,deny,status:420"']
+        base["expected"]["http_code"] = 420
+        with tempfile.NamedTemporaryFile("w", encoding="utf-8") as f:
+            json.dump([base], f); f.flush()
+            result = subprocess.run(["python3", str(SCRIPT), f.name, "0"], text=True, capture_output=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_disruptive_rule_uses_transaction_channel_not_log_callback(self):
+        record = {"title": "synthetic disruptive message control",
+                  "rules": ["SecRuleEngine On",
+                            "SecRule REQUEST_URI \"@streq /\" \"id:987653,phase:1,deny,status:418,msg:\'blocked\'\"" ],
+                  "request": {"method": "GET", "uri": "/", "headers": {}},
+                  "expected": {"http_code": 418}}
+        with tempfile.NamedTemporaryFile("w", encoding="utf-8") as f:
+            json.dump([record], f)
+            f.flush()
+            result = subprocess.run(["python3", str(SCRIPT), f.name, "0"], text=True,
+                                    stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        observed = json.loads(result.stdout)
+        self.assertEqual(observed["observed_http_code"], 418)
+        self.assertEqual(observed["rule_messages"], [])
+        stage = observed["stages"][0]
+        self.assertTrue(stage["intervention"])
+        self.assertEqual(stage["status"], 418)
+
+    def test_server_log_callback_records_are_delimited_and_transaction_scoped(self):
+        rules = ["SecRuleEngine On",
+                 'SecRule REQUEST_URI "@streq /logged" "id:987670,phase:1,pass,log,msg:\'first marker\'"',
+                 'SecRule REQUEST_URI "@streq /logged" "id:987671,phase:1,pass,log,msg:\'second marker\'"']
+
+        def observe(uri):
+            record = {"title": "benign transaction log callback isolation", "rules": rules,
+                      "request": {"method": "GET", "uri": uri, "headers": {}}}
+            with tempfile.NamedTemporaryFile("w", encoding="utf-8") as f:
+                json.dump([record], f)
+                f.flush()
+                result = subprocess.run(["python3", str(SCRIPT), f.name, "0"],
+                                        text=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            return base64.b64decode(json.loads(result.stdout)["server_log_raw_base64"])
+
+        first = observe("/logged")
+        # Two expected native callback records must be present, in order, and
+        # separated by the newline appended by the native callback.
+        self.assertEqual(first.count(b"first marker"), 1)
+        self.assertEqual(first.count(b"second marker"), 1)
+        self.assertLess(first.index(b"first marker"), first.index(b"second marker"))
+        self.assertIn(b"\n", first[first.index(b"first marker"):first.index(b"second marker")])
+        # A distinct transaction with no matching rule must not inherit either
+        # prior callback record (or a stale callback context).
+        self.assertEqual(observe("/quiet"), b"")
 
 
 @unittest.skipUnless(FIXTURE.exists(), "official local fixture corpus is unavailable")
 class RunnerTests(unittest.TestCase):
+    def test_server_log_regex_is_retained_as_missing_evidence(self):
+        record = {"title": "benign server log regex KAT", "rules": ["SecRuleEngine On",
+                  'SecRule REQUEST_URI "@streq /" "id:987657,phase:1,pass,log,msg:\'benign marker\'"'],
+                  "request": {"method": "GET", "uri": "/", "headers": {}}}
+        for expression in ("benign marker", "never present", ""):
+            record["expected"] = {"error_log": expression}
+            with tempfile.TemporaryDirectory() as directory:
+                root = pathlib.Path(directory)
+                (root / "case.json").write_text(json.dumps([record]), encoding="utf-8")
+                result = subprocess.run(["python3", str(HERE / "run_batch.py"), str(root)],
+                                        text=True, capture_output=True)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            row = json.loads(result.stdout.splitlines()[0])
+            self.assertEqual(row["status"], "observed")
+            raw = base64.b64decode(row["observation"]["server_log_raw_base64"])
+            self.assertIn(b"benign marker", raw)
+            self.assertEqual(row["expected_assertions"]["error_log"]["assertion"],
+                             "unavailable_evidence")
+            summary = json.loads(result.stdout.splitlines()[-1])["summary"]
+            self.assertEqual((summary["cases"], summary["observed"], summary["failures"],
+                              summary["unhandled"]), (1, 1, 0, 0))
+            self.assertEqual(sum(summary["categories"].values()), summary["cases"])
+
+    def test_redirect_url_missing_stage_evidence_is_not_negative(self):
+        self.assertEqual(compare_redirect_url("https://example.invalid/", None),
+                         {"expected": "https://example.invalid/", "assertion": "unavailable_evidence"})
+
+    def test_debug_log_assertion_is_missing_but_raw_debug_bytes_retained(self):
+        record = {"title": "benign non-HTTP evidence assertion",
+                  "rules": ["SecRuleEngine On", 'SecRule REQUEST_URI "@streq /" "id:987654,phase:1,pass"'],
+                  "request": {"method": "GET", "uri": "/", "headers": {}},
+                  "expected": {"http_code": 200, "debug_log": "Executing operator.*REQUEST_URI",
+                               "redirect_url": ""}}
+        with tempfile.TemporaryDirectory() as directory:
+            root = pathlib.Path(directory)
+            fixture = root / "synthetic.json"
+            fixture.write_text(json.dumps([record]), encoding="utf-8")
+            result = subprocess.run(["python3", str(HERE / "run_batch.py"), str(root)],
+                                    text=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        rows = [json.loads(line) for line in result.stdout.splitlines()]
+        observed = rows[0]
+        self.assertEqual(observed["status"], "observed")
+        debug_bytes = base64.b64decode(observed["observation"]["debug_log_raw_base64"])
+        self.assertIn(b"Executing operator", debug_bytes)
+        self.assertEqual(observed["expected_assertions"]["debug_log"]["assertion"], "unavailable_evidence")
+        self.assertEqual(observed["assertions"]["redirect_url"],
+                         {"expected": "", "actual": "", "assertion": "matched"})
+        self.assertEqual(rows[-1]["summary"]["observed"], 1)
+
+    def test_debug_log_negative_regex_remains_missing_evidence(self):
+        record = {"title": "debug log negative KAT", "rules": ["SecRuleEngine On",
+                  'SecRule REQUEST_URI "@streq /" "id:987653,phase:1,pass"'],
+                  "request": {"method": "GET", "uri": "/", "headers": {}},
+                  "expected": {"debug_log": "distinctive absent marker"}}
+        result = self.run_batch_record(record)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        rows = [json.loads(line) for line in result.stdout.splitlines()]
+        self.assertEqual(rows[0]["status"], "observed")
+        self.assertEqual(rows[0]["expected_assertions"]["debug_log"]["assertion"], "unavailable_evidence")
+
+    def test_redirect_url_positive_and_negative_known_answers(self):
+        base = {"title": "benign redirect URL predicate", "rules": ["SecRuleEngine On",
+                'SecRule REQUEST_URI "@streq /" "id:987655,phase:1,redirect:https://example.invalid/next"'],
+                "request": {"method": "GET", "uri": "/", "headers": {}}}
+        base["expected"] = {"redirect_url": "https://example.invalid/next"}
+        matched = self.run_batch_record(base)
+        self.assertEqual(matched.returncode, 0, matched.stderr)
+        self.assertEqual(json.loads(matched.stdout.splitlines()[0])["assertions"]["redirect_url"]["assertion"], "matched")
+        base["expected"] = {"redirect_url": "https://example.invalid/wrong"}
+        mismatch = self.run_batch_record(base)
+        self.assertEqual(mismatch.returncode, 0, mismatch.stderr)
+        row = json.loads(mismatch.stdout.splitlines()[0])
+        self.assertEqual(row["status"], "failure")
+        self.assertEqual(row["assertions"]["redirect_url"]["assertion"], "mismatch")
+
+    def test_redirect_url_expected_absence_is_observed_negative(self):
+        record = {"title": "benign no-redirect predicate", "rules": ["SecRuleEngine On",
+                  'SecRule REQUEST_URI "@streq /" "id:987656,phase:1,pass"'],
+                  "request": {"method": "GET", "uri": "/", "headers": {}},
+                  "expected": {"redirect_url": "https://example.invalid/absent"}}
+        result = self.run_batch_record(record)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        row = json.loads(result.stdout.splitlines()[0])
+        self.assertEqual(row["assertions"]["redirect_url"]["actual"], "")
+        self.assertEqual(row["assertions"]["redirect_url"]["assertion"], "mismatch")
+
     def run_record(self, record, index="0"):
         with tempfile.NamedTemporaryFile("w", encoding="utf-8") as f:
             json.dump([record], f)
             f.flush()
             return subprocess.run(["python3", str(SCRIPT), f.name, index], text=True,
+                                  stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+
+    def run_batch_record(self, record):
+        with tempfile.TemporaryDirectory() as directory:
+            path = pathlib.Path(directory) / "case.json"
+            path.write_text(json.dumps([record]), encoding="utf-8")
+            return subprocess.run(["python3", str(HERE / "run_batch.py"), directory], text=True,
                                   stdout=subprocess.PIPE, stderr=subprocess.PIPE)
 
     def test_known_answer_match(self):

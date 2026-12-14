@@ -22,6 +22,15 @@ unit suite). Its verdict is distinct from the native runner's actual-value
 output and this smoke test's known-answer verdict. To inspect fixture membership
 and harness coverage, run `python3 verification/unit-inventory/extract.py`.
 
+The replay driver now applies the upstream `unit_test.cc::json2bin` byte
+conversion to fixture `input` and `output` after JSON decoding: textual `\\xHH`
+then `\\uHHHH` matches are converted to one byte (the low byte for the latter),
+using the upstream ASCII-alphanumeric match grammar. The original fixture files
+and case identifiers remain untouched. A malformed match with no hexadecimal
+prefix is indeterminate upstream because `sscanf` leaves its destination
+uninitialized; the adapter leaves that token textual rather than claiming an
+expected value.
+
 The replay driver records actual values and separately compares operator
 `ret` with actual verdict and transformation `output` with actual transformed
 bytes. The native caller creates the upstream-style context and transaction;
@@ -36,12 +45,63 @@ Run only with local synthetic inputs; it sends no network traffic. It is
 test-only and does not alter or instrument the reference installation.
 
 Current full replay (pinned v3.0.17 fixture tree): 4,336 rows were executed.
-4,261 comparisons pass; 75 are not validated as compatible. Of the latter,
-65 transformation rows compare differently because Python JSON expected strings
-are not decoded with the upstream harness's escape semantics; they are labeled
-`unresolved-not-validated`, not asserted as engine differences. Ten operator
-rows disagree with fixture expectations (five `pmFromFile`, one
-`validateByteRange`, four `validateUtf8Encoding`) and remain explicit failures
-for investigation. The JSONL report preserves each fixture, expected field and
-actual output; run `python3 verification/unit-inventory/run_reference.py` and
-capture stdout to reproduce. This custom replay is not `make check`.
+4,322 comparisons pass; 14 rows disagree with fixture expectations: 13
+transformation rows (11 `phpArgsNames`, one `cssDecode`, one
+`escapeSeqDecode`) and one `validateByteRange` operator row. These are not
+unresolved decoder cases: each `sscanf` conversion
+has a hexadecimal prefix and the adapter reproduces the upstream low-byte
+result. JSONL rows retain unchanged fixture expectations and computed
+reference bytes. These are observed upstream-versus-fixture discrepancies;
+expected bytes are never substituted. Four `pmFromFile`
+disagreements were adapter working-directory errors: upstream resolves those
+relative resources from `/opt/modsecurity-3.0.17/test`. The replay now launches
+the native runner from that directory and includes a known-answer assertion
+for present, absent, and space-delimited resource matches. One
+`validateByteRange` case remains a fixture/reference discrepancy:
+`operators/validateByteRange.json` ordinal 3 supplies NUL with parameter `xxx`,
+expects false, while v3.0.17 returns true. The JSONL report preserves each
+fixture, expected field and actual output; run
+`python3 verification/unit-inventory/run_reference.py` and capture stdout to
+reproduce. This custom replay is not `make check`.
+
+## Upstream harness run (cwd-sensitive)
+
+The earlier statement that `make check` from the project root is the authority
+was not sufficient to establish the fixture-runner outcome: the standalone
+`test/unit_tests` executable must be run with cwd
+`/opt/modsecurity-3.0.17/test`, where its relative `test-cases/...` paths exist.
+The upstream `test/Makefile.am` builds `unit_tests` from `unit/unit.cc`,
+`unit/unit_test.cc`, and `common/custom_debug_log.cc`, and links `-lmodsecurity`;
+`unit/unit_test.cc` loads those relative fixture paths. The installed reference
+was confirmed as v3.0.17 with `pkg-config --modversion modsecurity` (do not use
+`libmodsecurity`).
+
+Command: `(cd /opt/modsecurity-3.0.17/test && ./unit_tests)`. It executed 4,336
+tests and exited 11, reporting 11 failures, all in
+`test-cases/secrules-language-tests/transformations/phpArgsNames.json`.
+Thus the prior zero-test root-cwd result was invalid as upstream evidence. This
+run establishes upstream harness outcomes. The row-level comparison below
+maps its 11 `phpArgsNames` failures exactly to replay ordinals 2–12. The other
+three replay mismatches (`cssDecode` ordinal 3, `escapeSeqDecode` ordinal 5,
+and `validateByteRange` ordinal 3) are not among those 11 harness failures.
+This is a case-level comparison for the 14 reported mismatches only; it does
+not establish broader upstream agreement. Full stdout/stderr can be
+reproduced with the command above.
+
+## Row-level mismatch comparison
+
+For a complete, untruncated replay report, redirect stdout to a file and filter JSONL rows whose status is not `pass` (the runner itself exits successfully):
+
+```sh
+python3 verification/unit-inventory/run_reference.py > /tmp/reference.jsonl
+python3 - <<'PY'
+import json
+for line in open('/tmp/reference.jsonl'):
+    try: row = json.loads(line)
+    except json.JSONDecodeError: continue
+    if row.get('status') != 'pass':
+        print(row['source'], row['ordinal'], row.get('actual'))
+PY
+```
+
+The 14 replay mismatches consist of `phpArgsNames.json` ordinals 2–12 (11 rows), `cssDecode.json` ordinal 3, `escapeSeqDecode.json` ordinal 5, and `validateByteRange.json` ordinal 3. Running the original harness from `/opt/modsecurity-3.0.17/test` yields 11 failures, all in `phpArgsNames.json`; their set of fixture ordinals is exactly 2–12, matching those 11 replay rows. Thus the 11 PHP-name mismatches are not additional deviations introduced by replay. The remaining three rows are replay-vs-fixture disagreements not represented among the harness's 11 failures. The native replay actual values, fixture expectations, and original harness output are preserved separately; no fixture or expectation is modified. No runner correction is justified by this comparison: the runner's 11 PHP-name observations agree with the upstream harness failure set, while the other three are observed native-vs-fixture differences and must not be “fixed” by substituting expectations.

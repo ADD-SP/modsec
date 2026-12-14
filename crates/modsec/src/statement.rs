@@ -89,10 +89,16 @@ peg::parser! {
             "SecStatusEngine" / "SecUnicodeMapFile" / "SecAuditLog" /
             "SecDataDir" / "SecTmpDir" / "SecMarker" / "SecRule"
         pub rule declaration() -> (usize, usize, usize) =
+
             s:position!() ws0() name:$recommended_directive()
             !(['A'..='Z' | 'a'..='z' | '0'..='9' | '_'])
             ws() body_start:position!() body:$((!['\n'] [_])+) e:position!() ws0() ![_]
             { let _ = body; (s, body_start, e) }
+
+        pub rule component_signature() -> (usize, usize) =
+            ws0() "SecComponentSignature" ws()
+            "\"" value_start:position!() (!"\"" "\\" [_] / !"\"" [_])* value_end:position!() "\""
+            ws0() ![_] { (value_start, value_end) }
         rule ws0() = [' ' | '\t' | '\r' | '\n']*
         pub rule rule_engine_value() =
             ws0() ("On" / "Off" / "DetectionOnly") ws0() ![_]
@@ -123,6 +129,7 @@ pub fn parse_directive(source: &str) -> Result<Directive<'_>, ParseError> {
         span: 0..source.len(),
     })
 }
+
 
 /// Parse active statements in a configuration using the generated statement grammar.
 ///
@@ -176,6 +183,14 @@ pub fn parse_config(source: &str) -> Result<Vec<Statement>, ParseError> {
         });
     }
     Ok(parsed)
+}
+
+/// Parse the generated syntax for one quoted component signature.
+pub fn parse_component_signature(source: &str) -> Result<&str, ParseError> {
+    let (start, end) = statement::component_signature(source).map_err(|e| ParseError {
+        offset: e.location.column.saturating_sub(1),
+    })?;
+    Ok(&source[start..end])
 }
 
 /// Parse one generated-lexer logical line as a `SecAction` statement.
