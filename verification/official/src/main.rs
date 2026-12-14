@@ -279,6 +279,12 @@ fn convert_unit(path: &str, raw: &str) -> Result<Vec<Value>, String> {
 }
 fn main() {
     let mut args: Vec<String> = env::args().skip(1).collect();
+    if args.first().is_some_and(|x| x == "--join-report") {
+        args.remove(0);
+        if args.len() != 3 { eprintln!("usage: official-adapter --join-report REFERENCE.jsonl IMPLEMENTATION.jsonl OUTPUT.jsonl"); std::process::exit(2); }
+        if let Err(e) = join_report(&args[0], &args[1], &args[2]) { eprintln!("join-report: {e}"); std::process::exit(1); }
+        return;
+    }
     if args.first().is_some_and(|x| x == "--reference-unit") {
         args.remove(0);
         let Some(executable) = args.first() else {
@@ -420,6 +426,40 @@ fn main() {
             }
         }
     }
+}
+
+/// Strictly joins raw per-side JSONL ledgers. Inputs must have identical ordered ids and originals.
+fn join_report(reference: &str, implementation: &str, output: &str) -> Result<(), String> {
+    fn read(path: &str) -> Result<Vec<Value>, String> {
+        let data = fs::read_to_string(path).map_err(|e| format!("{path}: {e}"))?;
+        data.lines().enumerate().map(|(i,l)| serde_json::from_str(l).map_err(|e| format!("{path}:{}: {e}",i+1))).collect()
+    }
+    let refs=read(reference)?; let imps=read(implementation)?;
+    if refs.len()!=imps.len() { return Err(format!("record count mismatch: reference {}, implementation {}",refs.len(),imps.len())); }
+    let mut out=Vec::with_capacity(refs.len());
+    for (i,(mut r, imp)) in refs.into_iter().zip(imps).enumerate() {
+        let derive=|v:&Value| v.get("id").or_else(||v.get("source_id")).and_then(Value::as_str).map(str::to_owned).or_else(||v.get("original").and_then(|x|x.get("source_file")).and_then(Value::as_str).map(|x|format!("{x}#{}",i)));
+        let ri=derive(&r); let ii=derive(&imp);
+        let (Some(ri),Some(ii))=(ri,ii) else { return Err(format!("record {} missing string id/source_file",i+1)); };
+        if ri!=ii { return Err(format!("record {} reordered/mismatched: {ri:?} != {ii:?}",i+1)); }
+        if r.get("original")!=imp.get("original") { return Err(format!("record {ri}: original inputs differ")); }
+        let (Some(rl),Some(il))=(r.get_mut("ledger").and_then(Value::as_object_mut), imp.get("ledger").and_then(Value::as_object)) else { return Err(format!("record {ri}: missing ledger")); };
+        for side in ["reference","implementation"] {
+            if !rl.contains_key(side) || !il.contains_key(side) { return Err(format!("record {ri}: missing {side} side")); }
+        }
+        rl.insert("implementation".into(),il["implementation"].clone());
+        let ra=rl.get("assertions").and_then(Value::as_array).ok_or_else(||format!("record {ri}: missing assertions"))?;
+        let ia=il.get("assertions").and_then(Value::as_array).ok_or_else(||format!("record {ri}: missing assertions"))?;
+        if ra.len()!=ia.len() { return Err(format!("record {ri}: assertion count mismatch")); }
+        for (n,(a,b)) in ra.iter().zip(ia).enumerate() {
+            if a.get("path")!=b.get("path") || a.get("expected")!=b.get("expected") || a.get("expected_bytes")!=b.get("expected_bytes") { return Err(format!("record {ri}: assertion {n} mismatch")); }
+        }
+        rl.insert("assertions".into(),Value::Array(ra.iter().zip(ia).map(|(a,b)| { let mut a=a.clone(); if let (Some(dst),Some(src))=(a.as_object_mut(),b.get("implementation")){dst.insert("implementation".into(),src.clone());} a }).collect()));
+        out.push(r);
+    }
+    let mut writer=io::BufWriter::new(fs::File::create(output).map_err(|e|format!("{output}: {e}"))?);
+    for v in out { serde_json::to_writer(&mut writer,&v).map_err(|e|e.to_string())?; writer.write_all(b"\n").map_err(|e|e.to_string())?; }
+    writer.flush().map_err(|e|e.to_string())
 }
 
 struct ReferenceExecutor {
