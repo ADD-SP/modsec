@@ -158,6 +158,31 @@ fn cookie_collections_named_duplicates_empty_values_and_absence_execute() {
             rule_id: 31
         }
     );
+    // Native v3.0.17 control: dictionary keyed-value lookup is ASCII-case-insensitive,
+    // while REQUEST_COOKIES_NAMES returns original spelling for value matching.
+    assert_eq!(
+        run(
+            r#"SecRule REQUEST_COOKIES:color "@streq blue" "id:36,phase:1,deny""#,
+            Request::new("GET").with_headers(&[Header {
+                name: b"Cookie",
+                value: b"Color=blue"
+            }])
+        ),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 36
+        }
+    );
+    assert_eq!(
+        run(
+            r#"SecRule REQUEST_COOKIES_NAMES "@streq color" "id:37,phase:1,deny""#,
+            Request::new("GET").with_headers(&[Header {
+                name: b"Cookie",
+                value: b"Color=blue"
+            }])
+        ),
+        Outcome::Continue
+    );
     assert_eq!(
         run(
             r#"SecRule REQUEST_COOKIES_NAMES "@streq fruit" "id:32,phase:1,deny""#,

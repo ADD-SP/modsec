@@ -214,7 +214,7 @@ fn cookie_count(request: &Request<'_>) -> usize {
 fn cookie_values<'a>(request: &'a Request<'_>, wanted: Option<&[u8]>) -> Vec<Value<'a>> {
     CookieHeaders::new(request.headers())
         .iter()
-        .filter(|cookie| wanted.is_none_or(|key| key == cookie.name))
+        .filter(|cookie| wanted.is_none_or(|key| key.eq_ignore_ascii_case(cookie.name)))
         .map(|cookie| Value {
             key: Some(cookie.name),
             bytes: Cow::Borrowed(cookie.value),
