@@ -1,0 +1,748 @@
+{
+  "actual_normalized": {
+    "load": "accept",
+    "phase_schema": 2,
+    "reason": "",
+    "transactions": [
+      {
+        "audit": null,
+        "audit_error": "render_audit returned no audit record",
+        "intervention": null,
+        "logs": [],
+        "phases": [
+          {
+            "phase": "Connection",
+            "probes": [
+              {
+                "available": false,
+                "name": "TX:header",
+                "value": null
+              },
+              {
+                "available": false,
+                "name": "TX:body",
+                "value": null
+              }
+            ],
+            "result": "ok"
+          },
+          {
+            "phase": "Uri",
+            "probes": [
+              {
+                "available": false,
+                "name": "TX:header",
+                "value": null
+              },
+              {
+                "available": false,
+                "name": "TX:body",
+                "value": null
+              }
+            ],
+            "result": "ok"
+          },
+          {
+            "phase": "RequestHeaders",
+            "probes": [
+              {
+                "available": true,
+                "name": "TX:header",
+                "value": [
+                  50
+                ]
+              },
+              {
+                "available": false,
+                "name": "TX:body",
+                "value": null
+              }
+            ],
+            "result": "ok"
+          },
+          {
+            "phase": "RequestBody",
+            "probes": [
+              {
+                "available": true,
+                "name": "TX:header",
+                "value": [
+                  50
+                ]
+              },
+              {
+                "available": true,
+                "name": "TX:body",
+                "value": [
+                  97,
+                  98
+                ]
+              }
+            ],
+            "result": "ok"
+          },
+          {
+            "phase": "ResponseHeaders",
+            "probes": [
+              {
+                "available": true,
+                "name": "TX:header",
+                "value": [
+                  50
+                ]
+              },
+              {
+                "available": true,
+                "name": "TX:body",
+                "value": [
+                  97,
+                  98
+                ]
+              }
+            ],
+            "result": "ok"
+          },
+          {
+            "phase": "ResponseBody",
+            "probes": [
+              {
+                "available": true,
+                "name": "TX:header",
+                "value": [
+                  50
+                ]
+              },
+              {
+                "available": true,
+                "name": "TX:body",
+                "value": [
+                  97,
+                  98
+                ]
+              }
+            ],
+            "result": "ok"
+          },
+          {
+            "phase": "Logging",
+            "probes": [
+              {
+                "available": true,
+                "name": "TX:header",
+                "value": [
+                  50
+                ]
+              },
+              {
+                "available": true,
+                "name": "TX:body",
+                "value": [
+                  97,
+                  98
+                ]
+              }
+            ],
+            "result": "ok"
+          }
+        ],
+        "status": null,
+        "tx": [
+          [
+            [
+              98,
+              111,
+              100,
+              121
+            ],
+            [
+              97,
+              98
+            ]
+          ],
+          [
+            [
+              104,
+              101,
+              97,
+              100,
+              101,
+              114
+            ],
+            [
+              50
+            ]
+          ]
+        ]
+      }
+    ]
+  },
+  "actual_raw": {
+    "load": "accept",
+    "phase_schema": 2,
+    "reason": "",
+    "transactions": [
+      {
+        "audit": null,
+        "audit_error": "render_audit returned no audit record",
+        "intervention": null,
+        "logs": [],
+        "phases": [
+          {
+            "phase": "Connection",
+            "probes": [
+              {
+                "available": false,
+                "name": "TX:header",
+                "value": null
+              },
+              {
+                "available": false,
+                "name": "TX:body",
+                "value": null
+              }
+            ],
+            "result": "ok"
+          },
+          {
+            "phase": "Uri",
+            "probes": [
+              {
+                "available": false,
+                "name": "TX:header",
+                "value": null
+              },
+              {
+                "available": false,
+                "name": "TX:body",
+                "value": null
+              }
+            ],
+            "result": "ok"
+          },
+          {
+            "phase": "RequestHeaders",
+            "probes": [
+              {
+                "available": true,
+                "name": "TX:header",
+                "value": [
+                  50
+                ]
+              },
+              {
+                "available": false,
+                "name": "TX:body",
+                "value": null
+              }
+            ],
+            "result": "ok"
+          },
+          {
+            "phase": "RequestBody",
+            "probes": [
+              {
+                "available": true,
+                "name": "TX:header",
+                "value": [
+                  50
+                ]
+              },
+              {
+                "available": true,
+                "name": "TX:body",
+                "value": [
+                  97,
+                  98
+                ]
+              }
+            ],
+            "result": "ok"
+          },
+          {
+            "phase": "ResponseHeaders",
+            "probes": [
+              {
+                "available": true,
+                "name": "TX:header",
+                "value": [
+                  50
+                ]
+              },
+              {
+                "available": true,
+                "name": "TX:body",
+                "value": [
+                  97,
+                  98
+                ]
+              }
+            ],
+            "result": "ok"
+          },
+          {
+            "phase": "ResponseBody",
+            "probes": [
+              {
+                "available": true,
+                "name": "TX:header",
+                "value": [
+                  50
+                ]
+              },
+              {
+                "available": true,
+                "name": "TX:body",
+                "value": [
+                  97,
+                  98
+                ]
+              }
+            ],
+            "result": "ok"
+          },
+          {
+            "phase": "Logging",
+            "probes": [
+              {
+                "available": true,
+                "name": "TX:header",
+                "value": [
+                  50
+                ]
+              },
+              {
+                "available": true,
+                "name": "TX:body",
+                "value": [
+                  97,
+                  98
+                ]
+              }
+            ],
+            "result": "ok"
+          }
+        ],
+        "status": null,
+        "tx": [
+          [
+            [
+              98,
+              111,
+              100,
+              121
+            ],
+            [
+              97,
+              98
+            ]
+          ],
+          [
+            [
+              104,
+              101,
+              97,
+              100,
+              101,
+              114
+            ],
+            [
+              50
+            ]
+          ]
+        ]
+      }
+    ]
+  },
+  "case": {
+    "id": "ordered-header-body-byte-array",
+    "probes": [
+      "TX:header",
+      "TX:body"
+    ],
+    "rules": "SecRequestBodyAccess On\nSecRule REQUEST_HEADERS:X-A \"@streq 2\" \"id:11,phase:1,pass,setvar:tx:header=%{MATCHED_VAR},nolog\"\nSecRule REQUEST_BODY \"@streq ab\" \"id:12,phase:2,pass,setvar:tx:body=%{MATCHED_VAR},nolog\"",
+    "transactions": [
+      {
+        "request_body": [
+          [
+            97
+          ],
+          [
+            98
+          ]
+        ],
+        "request_headers": [
+          [
+            [
+              88,
+              45,
+              65
+            ],
+            [
+              49
+            ]
+          ],
+          [
+            [
+              88,
+              45,
+              65
+            ],
+            [
+              50
+            ]
+          ]
+        ]
+      }
+    ],
+    "v": 1
+  },
+  "compared": [
+    "load",
+    "reason",
+    "per-phase outcomes",
+    "TX probes",
+    "rule/message logs",
+    "intervention",
+    "common audit metadata"
+  ],
+  "incomplete_reasons": [
+    "candidate bridge has no direct persistent-store snapshot; cross-transaction rule effects are observable only through subsequent transaction behavior",
+    "only common audit transaction metadata is projected; full headers, bodies, and all host-visible effects remain incomplete",
+    "candidate bridge cannot faithfully report every rule-loading rejection detail",
+    "candidate bridge has no mapping for the reference response protocol input"
+  ],
+  "protocol": 1,
+  "reference_normalized": {
+    "load": "accept",
+    "phase_schema": 2,
+    "reason": "",
+    "transactions": [
+      {
+        "audit": "{\"transaction\":{\"client_ip\":\"127.0.0.1\",\"client_port\":12345,\"host_ip\":\"127.0.0.1\",\"host_port\":80,\"is_interrupted\":false,\"request\":{\"hostname\":\"127.0.0.1\",\"http_version\":\"1.1\",\"method\":\"GET\",\"uri\":\"/\"},\"response\":{\"http_code\":200},\"server_id\":\"9399c2ede4299cc9761c6980f940117d469c0d2f\",\"unique_id\":\"179721529318.89322\"}}",
+        "logs": [],
+        "phase_ids": [
+          "Connection",
+          "Uri",
+          "RequestHeaders",
+          "RequestBody",
+          "ResponseHeaders",
+          "ResponseBody",
+          "Logging"
+        ],
+        "probes": [
+          {
+            "phase": "Connection",
+            "values": [
+              {
+                "available": false,
+                "name": "TX:header"
+              }
+            ]
+          },
+          {
+            "phase": "Connection",
+            "values": [
+              {
+                "available": false,
+                "name": "TX:body"
+              }
+            ]
+          },
+          {
+            "phase": "Uri",
+            "values": [
+              {
+                "available": false,
+                "name": "TX:header"
+              }
+            ]
+          },
+          {
+            "phase": "Uri",
+            "values": [
+              {
+                "available": false,
+                "name": "TX:body"
+              }
+            ]
+          },
+          {
+            "phase": "RequestHeaders",
+            "values": [
+              {
+                "available": true,
+                "name": "TX:header",
+                "value": "2"
+              }
+            ]
+          },
+          {
+            "phase": "RequestHeaders",
+            "values": [
+              {
+                "available": false,
+                "name": "TX:body"
+              }
+            ]
+          },
+          {
+            "phase": "RequestBody",
+            "values": [
+              {
+                "available": true,
+                "name": "TX:header",
+                "value": "2"
+              }
+            ]
+          },
+          {
+            "phase": "RequestBody",
+            "values": [
+              {
+                "available": true,
+                "name": "TX:body",
+                "value": "ab"
+              }
+            ]
+          },
+          {
+            "phase": "ResponseHeaders",
+            "values": [
+              {
+                "available": true,
+                "name": "TX:header",
+                "value": "2"
+              }
+            ]
+          },
+          {
+            "phase": "ResponseHeaders",
+            "values": [
+              {
+                "available": true,
+                "name": "TX:body",
+                "value": "ab"
+              }
+            ]
+          },
+          {
+            "phase": "ResponseBody",
+            "values": [
+              {
+                "available": true,
+                "name": "TX:header",
+                "value": "2"
+              }
+            ]
+          },
+          {
+            "phase": "ResponseBody",
+            "values": [
+              {
+                "available": true,
+                "name": "TX:body",
+                "value": "ab"
+              }
+            ]
+          },
+          {
+            "phase": "Logging",
+            "values": [
+              {
+                "available": true,
+                "name": "TX:header",
+                "value": "2"
+              }
+            ]
+          },
+          {
+            "phase": "Logging",
+            "values": [
+              {
+                "available": true,
+                "name": "TX:body",
+                "value": "ab"
+              }
+            ]
+          }
+        ],
+        "returns": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      }
+    ]
+  },
+  "reference_raw": {
+    "load": "accept",
+    "phase_schema": 2,
+    "reason": "",
+    "transactions": [
+      {
+        "audit": "{\"transaction\":{\"client_ip\":\"127.0.0.1\",\"time_stamp\":\"Mon Dec 14 02:28:13 2026\",\"server_id\":\"9399c2ede4299cc9761c6980f940117d469c0d2f\",\"client_port\":12345,\"host_ip\":\"127.0.0.1\",\"host_port\":80,\"unique_id\":\"179721529318.893219\",\"is_interrupted\":false,\"request\":{\"method\":\"GET\",\"http_version\":\"1.1\",\"hostname\":\"127.0.0.1\",\"uri\":\"/\"},\"response\":{\"http_code\":200}}}\n",
+        "logs": [],
+        "phase_ids": [
+          "Connection",
+          "Uri",
+          "RequestHeaders",
+          "RequestBody",
+          "ResponseHeaders",
+          "ResponseBody",
+          "Logging"
+        ],
+        "probes": [
+          {
+            "phase": "Connection",
+            "values": [
+              {
+                "available": false,
+                "name": "TX:header"
+              }
+            ]
+          },
+          {
+            "phase": "Connection",
+            "values": [
+              {
+                "available": false,
+                "name": "TX:body"
+              }
+            ]
+          },
+          {
+            "phase": "Uri",
+            "values": [
+              {
+                "available": false,
+                "name": "TX:header"
+              }
+            ]
+          },
+          {
+            "phase": "Uri",
+            "values": [
+              {
+                "available": false,
+                "name": "TX:body"
+              }
+            ]
+          },
+          {
+            "phase": "RequestHeaders",
+            "values": [
+              {
+                "available": true,
+                "name": "TX:header",
+                "value": "2"
+              }
+            ]
+          },
+          {
+            "phase": "RequestHeaders",
+            "values": [
+              {
+                "available": false,
+                "name": "TX:body"
+              }
+            ]
+          },
+          {
+            "phase": "RequestBody",
+            "values": [
+              {
+                "available": true,
+                "name": "TX:header",
+                "value": "2"
+              }
+            ]
+          },
+          {
+            "phase": "RequestBody",
+            "values": [
+              {
+                "available": true,
+                "name": "TX:body",
+                "value": "ab"
+              }
+            ]
+          },
+          {
+            "phase": "ResponseHeaders",
+            "values": [
+              {
+                "available": true,
+                "name": "TX:header",
+                "value": "2"
+              }
+            ]
+          },
+          {
+            "phase": "ResponseHeaders",
+            "values": [
+              {
+                "available": true,
+                "name": "TX:body",
+                "value": "ab"
+              }
+            ]
+          },
+          {
+            "phase": "ResponseBody",
+            "values": [
+              {
+                "available": true,
+                "name": "TX:header",
+                "value": "2"
+              }
+            ]
+          },
+          {
+            "phase": "ResponseBody",
+            "values": [
+              {
+                "available": true,
+                "name": "TX:body",
+                "value": "ab"
+              }
+            ]
+          },
+          {
+            "phase": "Logging",
+            "values": [
+              {
+                "available": true,
+                "name": "TX:header",
+                "value": "2"
+              }
+            ]
+          },
+          {
+            "phase": "Logging",
+            "values": [
+              {
+                "available": true,
+                "name": "TX:body",
+                "value": "ab"
+              }
+            ]
+          }
+        ],
+        "returns": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      }
+    ]
+  },
+  "verdict": "incomplete"
+}
