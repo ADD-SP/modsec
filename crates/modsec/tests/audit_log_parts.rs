@@ -98,3 +98,42 @@ fn audit_parts_reject_unknown_and_empty_values_and_distinguish_default_from_reco
         ]
     );
 }
+
+#[test]
+fn repeated_audit_parts_replace_selection_and_missing_facts_stay_empty() {
+    // Directives are last-one-wins (not an accumulating union), as with the
+    // other scalar configuration settings. Keep only I from the second line.
+    let rules = Engine
+        .load("SecRuleEngine On\nSecAuditEngine On\nSecAuditLogParts BF\nSecAuditLogParts I\n")
+        .unwrap();
+    for _ in 0..2 {
+        let mut tx = rules.transaction(Request::new("GET"));
+        tx.process_request_headers().unwrap();
+        tx.process_logging().unwrap();
+        let sections = tx.audit_sections().unwrap();
+        assert_eq!(
+            sections
+                .iter()
+                .map(|section| section.part)
+                .collect::<Vec<_>>(),
+            [AuditLogPart::A, AuditLogPart::I, AuditLogPart::Z]
+        );
+        assert_eq!(sections[1].messages, Some(&[][..]));
+        assert!(sections[1].request_headers.is_none());
+        assert!(sections[1].response_headers.is_none());
+    }
+
+    // Missing response headers do not synthesize an F payload, while an
+    // explicitly selected B section is a valid empty borrowed header list.
+    let rules = Engine
+        .load("SecRuleEngine On\nSecAuditEngine On\nSecAuditLogParts BF\n")
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    tx.process_request_headers().unwrap();
+    tx.process_logging().unwrap();
+    let sections = tx.audit_sections().unwrap();
+    assert_eq!(sections[1].part, AuditLogPart::B);
+    assert_eq!(sections[1].request_headers, Some(&[][..]));
+    assert_eq!(sections[2].part, AuditLogPart::F);
+    assert_eq!(sections[2].response_headers, None);
+}
