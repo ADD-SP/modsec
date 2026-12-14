@@ -28,6 +28,11 @@ pub enum Transformation {
     UrlDecodeUni,
     /// Encode each byte as two lowercase hexadecimal ASCII digits.
     HexEncode,
+    /// Replace the input with its raw 20-byte SHA-1 digest.
+    ///
+    /// This is the v3 `sha1` transform; hexadecimal formatting is a separate
+    /// transform (`HexEncode`) and may be composed afterward.
+    Sha1,
     /// Decode a selected set of common HTML named and numeric character references.
     HtmlEntityDecode,
     /// Decode JavaScript backslash escapes, preserving malformed sequences.
@@ -65,11 +70,18 @@ pub fn apply_transformations<'a>(
             Transformation::UrlDecode => url_decode(value),
             Transformation::UrlDecodeUni => url_decode_uni(value),
             Transformation::HexEncode => hex_encode(value),
+            Transformation::Sha1 => sha1(value),
             Transformation::HtmlEntityDecode => html_entity_decode(value),
             Transformation::JsDecode => js_decode(value),
         };
     }
     value
+}
+
+fn sha1(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
+    use sha1::Digest;
+    let digest = sha1::Sha1::digest(value.as_ref());
+    Cow::Owned(digest.to_vec())
 }
 
 fn html_entity_decode(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
@@ -424,6 +436,37 @@ mod tests {
             )
             .as_ref(),
             b" A"
+        );
+    }
+
+    #[test]
+    fn sha1_matches_standard_vectors_and_returns_raw_bytes() {
+        assert_eq!(
+            apply_transformations(b"abc", &[Transformation::Sha1]).as_ref(),
+            &[
+                0xa9, 0x99, 0x3e, 0x36, 0x47, 0x06, 0x81, 0x6a, 0xba, 0x3e, 0x25, 0x71, 0x78, 0x50,
+                0xc2, 0x6c, 0x9c, 0xd0, 0xd8, 0x9d
+            ]
+        );
+        assert_eq!(
+            apply_transformations(b"", &[Transformation::Sha1]).as_ref(),
+            &[
+                0xda, 0x39, 0xa3, 0xee, 0x5e, 0x6b, 0x4b, 0x0d, 0x32, 0x55, 0xbf, 0xef, 0x95, 0x60,
+                0x18, 0x90, 0xaf, 0xd8, 0x07, 0x09
+            ]
+        );
+        assert_eq!(
+            apply_transformations(&[0, 0xff], &[Transformation::Sha1]).len(),
+            20
+        );
+        assert_eq!(
+            apply_transformations(b"abc", &[Transformation::Sha1, Transformation::HexEncode])
+                .as_ref(),
+            b"a9993e364706816aba3e25717850c26c9cd0d89d"
+        );
+        assert_eq!(
+            apply_transformations(b"abc", &[Transformation::HexEncode, Transformation::Sha1]).len(),
+            20
         );
     }
 
