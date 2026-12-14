@@ -64,6 +64,7 @@ pub(super) fn request_headers(
         }
         let mut captures = None;
         let mut capture_subject: Option<Vec<u8>> = None;
+        let mut tx_regex_matches = Vec::new();
         let (matches, matched) = match &rule.condition {
             RuleCondition::Always => (true, None),
             RuleCondition::Marker { .. } => (false, None),
@@ -208,7 +209,12 @@ pub(super) fn request_headers(
                 let rhs = state.expand_bytes(parameter.as_bytes())?;
                 let mut matched = false;
                 let mut has_candidate = false;
-                for (name, value) in state.entries() {
+                // Snapshot candidates so setvar mutations cannot alter which names this pass visits.
+                let candidates: Vec<_> = state
+                    .entries()
+                    .map(|(name, value)| (name.to_owned(), value.to_vec()))
+                    .collect();
+                for (name, value) in &candidates {
                     let selector = regex
                         .as_ref()
                         .map_err(|pattern| TransactionError::InvalidTxSelector(pattern.clone()))?;
@@ -230,6 +236,10 @@ pub(super) fn request_headers(
                             MethodOperator::Regex { regex, .. } => regex.is_match(value)?,
                         };
                         matched |= current;
+                        if current {
+                            tx_regex_matches
+                                .push((value.clone(), format!("TX:{name}").into_bytes()));
+                        }
                     }
                 }
                 let yes =
@@ -238,7 +248,7 @@ pub(super) fn request_headers(
                     } else {
                         crate::operators::negate(matched, *negated)
                     };
-                (yes, None)
+                (yes, tx_regex_matches.first().cloned())
             }
             RuleCondition::TxCount {
                 name,
@@ -331,6 +341,61 @@ pub(super) fn request_headers(
                     removed_rule_ids.push((ids.clone(), ranges.clone()))
                 }
                 RuleAction::SetVar { expression } => {
+                    if !tx_regex_matches.is_empty() {
+                        for (matched_value, matched_name) in &tx_regex_matches {
+                            if let Some(key) = ip_collection_key.as_deref()
+                                && let Some(rest) = expression
+                                    .get(..7)
+                                    .filter(|p| p.eq_ignore_ascii_case(b"setvar:"))
+                                    .map(|_| &expression[7..])
+                                && rest
+                                    .get(..3)
+                                    .is_some_and(|p| p.eq_ignore_ascii_case(b"IP."))
+                            {
+                                let tail = &rest[3..];
+                                let separator =
+                                    tail.iter().position(|b| *b == b'=').ok_or_else(|| {
+                                        StateError::InvalidSetVar(
+                                            String::from_utf8_lossy(expression).into_owned(),
+                                        )
+                                    })?;
+                                let (name, operand) = (&tail[..separator], &tail[separator + 1..]);
+                                let name = std::str::from_utf8(name).map_err(|_| {
+                                    StateError::InvalidSetVar(
+                                        String::from_utf8_lossy(expression).into_owned(),
+                                    )
+                                })?;
+                                if name.is_empty()
+                                    || !name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_')
+                                {
+                                    return Err(StateError::InvalidSetVar(
+                                        String::from_utf8_lossy(expression).into_owned(),
+                                    )
+                                    .into());
+                                }
+                                let context = (matched_value.as_slice(), matched_name.as_slice());
+                                let expanded = state.expand_bytes_with_context(
+                                    operand,
+                                    Some(context),
+                                    Some(request.method()),
+                                )?;
+                                collections
+                                    .store_or_update(
+                                        Collection::Ip,
+                                        format!("{key}:{}", name.to_ascii_lowercase()),
+                                        expanded,
+                                    )
+                                    .map_err(StateError::from)?;
+                                continue;
+                            }
+                            state.apply_setvar_bytes_with_context(
+                                expression,
+                                Some((matched_value.as_slice(), matched_name.as_slice())),
+                                Some(request.method()),
+                            )?;
+                        }
+                        continue;
+                    }
                     if let Some(key) = ip_collection_key.as_deref() {
                         if let Some(rest) = expression
                             .get(..7)
