@@ -48,6 +48,10 @@ def main():
         print(build.stderr, file=sys.stderr)
         return build.returncode
     binary = CRATE.parents[2] / "target/debug/modsec-reference-regression-replay"
+    # Keep one public-Engine process for the entire inventory. Each framed line
+    # still creates an independent transaction in the adapter.
+    runner = subprocess.Popen([str(binary)], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                              stderr=subprocess.PIPE, text=True, bufsize=1)
     totals = {"cases": 0, "replayed": 0, "unsupported": 0, "errors": 0}
     for path in sorted(root.rglob("*.json")):
         try:
@@ -69,11 +73,12 @@ def main():
                 item = {"source": source_id, "disposition": "unsupported_input", "reason": str(e), "original": original}
                 totals["unsupported"] += 1
             else:
-                result = subprocess.run([str(binary)], input=wire + "\n", text=True, capture_output=True)
-                line = result.stdout.rstrip("\n")
-                if result.returncode or not line.startswith(("observed\t", "error\t")):
-                    item = {"source": source_id, "disposition": "adapter_error", "stderr": result.stderr,
-                            "stdout": result.stdout, "original": original}
+                runner.stdin.write(wire + "\n")
+                runner.stdin.flush()
+                line = runner.stdout.readline().rstrip("\n")
+                if not line.startswith(("observed\t", "error\t")):
+                    item = {"source": source_id, "disposition": "adapter_error",
+                            "stdout": line, "original": original}
                     totals["errors"] += 1
                 else:
                     status, _, observation = line.partition("\t")
@@ -82,6 +87,12 @@ def main():
                     totals["replayed"] += 1
             totals["cases"] += 1
             print(json.dumps(item, sort_keys=True, ensure_ascii=False))
+    runner.stdin.close()
+    runner.wait()
+    if runner.returncode:
+        print(json.dumps({"disposition": "adapter_process_error",
+                          "stderr": runner.stderr.read()}))
+        totals["errors"] += 1
     print(json.dumps({"summary": totals}, sort_keys=True))
     return 0
 
