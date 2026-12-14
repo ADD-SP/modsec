@@ -737,6 +737,22 @@ SecRule IP:marker "@streq green" "id:91002,phase:1,deny,status:420,nolog"
         );
     }
 
+    #[test]
+    fn method_gated_reader_control_executes_for_post() {
+        // This control separates method gating from the IP collection-view
+        // question in the native comparison; both conditions are matched.
+        let rules = Engine.load(r#"SecRuleEngine On
+SecRule REQUEST_METHOD "@streq POST" "id:91004,phase:1,deny,status:421,nolog"
+"#).unwrap();
+        let mut post = rules.transaction(Request::new("POST"));
+        assert_eq!(
+            post.process_request_headers().unwrap(),
+            super::Outcome::Deny { status: 421, rule_id: 91004 }
+        );
+        let mut get = rules.transaction(Request::new("GET"));
+        assert_eq!(get.process_request_headers().unwrap(), super::Outcome::Continue);
+    }
+
     // Preserve exact historical #94 reproducer from PR evidence 7707556537.
     #[test]
     fn gap_0002_sec_rule_literal_initcol_historical_fixture_loads_and_runs() {
