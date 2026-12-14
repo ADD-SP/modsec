@@ -143,12 +143,18 @@ fn reqbody_error_stays_clear_without_accessible_body() {
     let mut no_body = rules.transaction(Request::new("POST"));
     assert!(!no_body.request_body_error());
     no_body.process_request_headers().unwrap();
-    assert_eq!(no_body.process_request_body().unwrap(), modsec::Outcome::Continue);
+    assert_eq!(
+        no_body.process_request_body().unwrap(),
+        modsec::Outcome::Continue
+    );
     assert!(!no_body.request_body_error());
     let mut disabled = rules.transaction(Request::new("POST").with_request_body(b"abcdef"));
     assert!(!disabled.request_body_error());
     disabled.process_request_headers().unwrap();
-    assert_eq!(disabled.process_request_body().unwrap(), modsec::Outcome::Continue);
+    assert_eq!(
+        disabled.process_request_body().unwrap(),
+        modsec::Outcome::Continue
+    );
     assert!(!disabled.request_body_error());
 }
 
