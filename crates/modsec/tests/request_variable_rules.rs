@@ -120,6 +120,17 @@ fn ipmatch_compiles_and_executes_request_tx_negative_and_cidr_rules() {
             rule_id: 84
         }
     );
+    // A missing TX variable must not match either polarity. In particular,
+    // negation must not turn absence into a match and trigger an action.
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule TX:unset \"@ipMatch 192.0.2.0/24\" \"id:87,phase:1,deny\"\n",
+            "SecRule TX:unset \"!@ipMatch 192.0.2.0/24\" \"id:88,phase:1,deny\"\n",
+        ))
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
     assert!(
         Engine
             .load("SecRule REQUEST_METHOD \"@ipMatch 192.0.2.0/33\" \"id:85,phase:1,deny\"\n")
