@@ -186,8 +186,10 @@ fn bytes(v: &Value) -> Value {
 fn decode_base64(value: &Value, field: &str) -> Result<Option<Vec<u8>>, String> {
     match value {
         Value::Null => Ok(None),
+        // Go's encoding/base64 decoder ignores CR and LF, but not other
+        // whitespace. Match that behavior without altering decoded octets.
         Value::String(s) => base64::engine::general_purpose::STANDARD
-            .decode(s.as_bytes())
+            .decode(s.replace(['\r', '\n'], "").as_bytes())
             .map(Some)
             .map_err(|e| format!("invalid {field} base64: {e}")),
         _ => Err(format!("{field} must be a base64 string")),
@@ -313,7 +315,9 @@ fn parse_case(doc: &Value, path: &str, test: &Value) -> Value {
                 Ok(None) => (json!([]), None),
                 Err(error) => (json!([]), Some(error)),
             }
-        } else { (json!([]), None) };
+        } else {
+            (json!([]), None)
+        };
         let response_headers = ordered_pairs(input.get("response_headers"));
         let response_body = input
             .get("response_body")
@@ -321,7 +325,10 @@ fn parse_case(doc: &Value, path: &str, test: &Value) -> Value {
             .filter(|v| !v.is_null())
             .map(|v| json!([v]))
             .unwrap_or(json!([]));
-        let encoded = input.get("encoded_request").map(|v| decode_base64(v, "encoded_request").and_then(|v| v.ok_or_else(|| "encoded_request must not be null".to_owned())));
+        let encoded = input.get("encoded_request").map(|v| {
+            decode_base64(v, "encoded_request")
+                .and_then(|v| v.ok_or_else(|| "encoded_request must not be null".to_owned()))
+        });
         let (request_line, raw_headers, raw_body, raw_error) = match encoded {
             None => (None, None, None, None),
             Some(Ok(raw)) => match split_raw_request(&raw) {
@@ -368,12 +375,16 @@ fn parse_case(doc: &Value, path: &str, test: &Value) -> Value {
         };
         // Go-FTW postLoadInput defaults autocomplete_headers to true unless
         // explicitly disabled (or inverted by stop_magic).
-        let autocomplete = input.get("autocomplete_headers").and_then(Value::as_bool)
+        let autocomplete = input
+            .get("autocomplete_headers")
+            .and_then(Value::as_bool)
             .or_else(|| input.get("stop_magic").and_then(Value::as_bool).map(|v| !v))
             .unwrap_or(true);
         let mut effective_headers = effective_headers;
         let mut projection_reasons = Vec::new();
-        if let Some(error) = &body_error { projection_reasons.push(error.clone()); }
+        if let Some(error) = &body_error {
+            projection_reasons.push(error.clone());
+        }
         if malformed_projection {
             projection_reasons.push(
                 raw_error
@@ -1262,20 +1273,27 @@ mod tests {
         let encoded = base64::engine::general_purpose::STANDARD.encode([0, 255, 13, 10]);
         let test = json!({"stages":[{"input":{"encoded_data":encoded},"output":{}}]});
         let case = parse_case(&json!({}), "body.yaml", &test);
-        assert_eq!(case["transactions"][0]["request_body"], json!([[0, 255, 13, 10]]));
+        assert_eq!(
+            case["transactions"][0]["request_body"],
+            json!([[0, 255, 13, 10]])
+        );
         assert_eq!(case["assertions"][0]["projection_status"], "representable");
         let invalid = json!({"stages":[{"input":{"encoded_data":"%%%"},"output":{}}]});
         let pending = parse_case(&json!({}), "body.yaml", &invalid);
         assert_eq!(pending["transactions"][0]["request_body"], json!([]));
         assert_eq!(pending["assertions"][0]["projection_status"], "pending");
-        assert!(pending["assertions"][0]["projection_reason"][0].as_str().unwrap().contains("invalid encoded_data base64"));
+        assert!(
+            pending["assertions"][0]["projection_reason"][0]
+                .as_str()
+                .unwrap()
+                .contains("invalid encoded_data base64")
+        );
     }
     #[test]
-    fn encoded_request_base64_rejects_whitespace_instead_of_silently_stripping_it() {
-        let test = json!({"stages":[{"input":{"encoded_request":"R0VU\n"},"output":{}}]});
+    fn encoded_request_base64_accepts_go_compatible_crlf_wrapping() {
+        let test = json!({"stages":[{"input":{"encoded_request":"R0VUIC8gSFRUUC8xLjENCg0K\n"},"output":{}}]});
         let case = parse_case(&json!({}), "request.yaml", &test);
-        assert_eq!(case["assertions"][0]["projection_status"], "pending");
-        assert!(case["assertions"][0]["projection_reason"][0].as_str().unwrap().contains("invalid encoded_request base64"));
+        assert_eq!(case["assertions"][0]["projection_status"], "representable");
     }
     #[test]
     fn ftw_version_prefix_is_removed_only_for_transport_fixture() {
@@ -1478,13 +1496,24 @@ mod tests {
     fn ftw_autocomplete_defaults_true_and_stop_magic_is_its_inverse() {
         let project = |input| {
             let test = json!({"stages":[{"input":input,"output":{}}]});
-            parse_case(&json!({}), "fixture.yaml", &test)["transactions"][0]["request_headers"].clone()
+            parse_case(&json!({}), "fixture.yaml", &test)["transactions"][0]["request_headers"]
+                .clone()
         };
         let defaults = project(json!({"method":"POST", "data":"abc"}));
         assert_eq!(defaults.as_array().map(Vec::len), Some(2));
         assert_eq!(defaults[0][0], bytes(&json!("Content-Length")));
         assert_eq!(defaults[1][0], bytes(&json!("Content-Type")));
-        assert!(project(json!({"method":"POST", "data":"abc", "stop_magic":true})).as_array().unwrap().is_empty());
-        assert_eq!(project(json!({"method":"POST", "data":"abc", "stop_magic":false})).as_array().map(Vec::len), Some(2));
+        assert!(
+            project(json!({"method":"POST", "data":"abc", "stop_magic":true}))
+                .as_array()
+                .unwrap()
+                .is_empty()
+        );
+        assert_eq!(
+            project(json!({"method":"POST", "data":"abc", "stop_magic":false}))
+                .as_array()
+                .map(Vec::len),
+            Some(2)
+        );
     }
 }

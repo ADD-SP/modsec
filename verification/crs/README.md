@@ -59,8 +59,8 @@ unsupported or unobserved assertions must remain pending. The
 local corpus has no `encoded_data` or `follow_redirect` keys; absence is not a
 compatibility result.
 
-`encoded_data` request bodies are decoded with the locked `base64` crate's
-standard alphabet and padding validation, preserving every decoded octet. Invalid
+`encoded_data` and `encoded_request` use Go-compatible base64 semantics: CR and
+LF are ignored, while other invalid whitespace and malformed padding remain
+errors. Every decoded octet is preserved. Invalid
 or non-string encoded fields remain visible in the raw input and mark the stage
 projection `pending`; they are never treated as an empty successful body.
-`encoded_request` uses the same strict decoder (including rejecting whitespace).
