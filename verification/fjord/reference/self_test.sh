@@ -2,6 +2,8 @@
 # Local-only author smoke checks against the unmodified installed v3.0.17 API.
 set -euo pipefail
 root="$(cd "$(dirname "$0")/.." && pwd)"
+cd "$root"
+cargo build --locked
 cd "$root/reference"
 pkg-config --atleast-version=3.0.17 modsecurity
 g++ -std=c++17 -Wall -Wextra -Werror load_batch.cc -o load_batch $(pkg-config --cflags --libs modsecurity)
