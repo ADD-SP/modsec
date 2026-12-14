@@ -421,6 +421,7 @@ pub(super) fn compile(
                 ) = (None, None, None, false, false, false, None, None);
                 let (mut log, mut message, mut logdata) = (true, None, None);
                 let mut explicit_log = false;
+                let mut chain = false;
                 let mut audit_logging = None;
                 let (mut tags, mut version, mut severity) = (Vec::new(), None, None);
                 let mut compiled_actions = Vec::new();
@@ -428,6 +429,10 @@ pub(super) fn compile(
                 for entry in parsed {
                     let action = entry.name;
                     let raw_value = entry.argument;
+                    if action.eq_ignore_ascii_case("chain") {
+                        chain = true;
+                        continue;
+                    }
                     let value = entry.argument.map(|v| v.trim_matches(['\'', '"']));
                     if action == "id" {
                         let v = value.unwrap_or("");
@@ -789,7 +794,7 @@ pub(super) fn compile(
                     } else {
                         compiled_actions
                     },
-                    chain: false,
+                    chain,
                     id,
                     phase,
                     transformations,
