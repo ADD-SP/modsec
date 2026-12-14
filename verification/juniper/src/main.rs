@@ -540,6 +540,29 @@ fn case(seed: u64, n: u64, mode: &str) -> String {
         rules.push_str(&format!("{directive} {value}\n"));
     }
     let mut combination_token = None;
+    // A purpose-built ordered profile tests transaction-local TX reset and
+    // persistent IP collection transitions with the same rules instance.
+    if mode == "stateful" {
+        let key = format!("counter_{:x}", rng.next() & 0xffff);
+        let rules = format!(
+            "SecRuleEngine On\nSecCollectionTimeout 600\nSecDataDir /tmp\nSecRule REMOTE_ADDR \"@streq 127.0.0.1\" \"id:{},phase:1,initcol:ip=%{{REMOTE_ADDR}},setvar:ip.{key}=+1,setvar:tx.local=+1,pass,log\"\nSecRule IP:{key} \"@gt 1\" \"id:{},phase:1,pass,log\"\nSecRule TX.local \"@streq 1\" \"id:{},phase:1,pass,log\"\n",
+            1_300_000 + n % 100_000,
+            1_400_000 + n % 100_000,
+            1_500_000 + n % 100_000
+        );
+        let salt = rng.next() & 0xffff;
+        let first_id = 1_300_000 + n % 100_000;
+        let second_id = 1_400_000 + n % 100_000;
+        let tx_id = 1_500_000 + n % 100_000;
+        let transactions = format!(
+            "[{{\"method\":\"GET\",\"uri\":\"/state/1?k={salt:x}\",\"expected_callback_rule_ids\":[{first_id},{tx_id}]}},{{\"method\":\"GET\",\"uri\":\"/state/2?k={salt:04x}\",\"expected_callback_rule_ids\":[{first_id},{tx_id}]}}]"
+        );
+        let _ = second_id;
+        return format!(
+            "{{\"v\":1,\"id\":\"j-{seed:016x}-{n:016x}\",\"rules\":\"{}\",\"transactions\":{transactions}}}",
+            esc(&rules)
+        );
+    }
     let (var, op, tr, act): (String, String, String, String) = match mode {
         "combination" => {
             // Pair each target/operator with a value the synthetic transaction
@@ -952,14 +975,23 @@ fn run() -> Result<(), String> {
     let seed = seed.ok_or("--seed required")?;
     let count = count.ok_or("--count required")?;
     let mode = mode.ok_or("--mode required")?;
-    if !["grammar", "combination", "mutation", "mixed", "foundation"].contains(&mode.as_str()) {
+    if ![
+        "grammar",
+        "combination",
+        "mutation",
+        "mixed",
+        "foundation",
+        "stateful",
+    ]
+    .contains(&mode.as_str())
+    {
         return Err("invalid mode".into());
     }
     let stdout = io::stdout();
     let mut out = io::BufWriter::new(stdout.lock());
     for i in offset..offset.checked_add(count).ok_or("range overflow")? {
         let submode = if mode == "mixed" {
-            ["grammar", "combination", "mutation"][i as usize % 3]
+            ["grammar", "combination", "mutation", "stateful"][i as usize % 4]
         } else {
             mode.as_str()
         };
@@ -981,6 +1013,17 @@ mod tests {
     fn deterministic_shards() {
         assert_eq!(case(8, 2, "grammar"), case(8, 2, "grammar"));
         assert_ne!(case(8, 2, "grammar"), case(8, 3, "grammar"));
+    }
+    #[test]
+    fn stateful_profile_has_seeded_inputs_and_ordered_rule_effects() {
+        let one = case(8, 2, "stateful");
+        let two = case(8, 3, "stateful");
+        assert_eq!(one, case(8, 2, "stateful"));
+        assert_ne!(one, two);
+        assert!(one.contains("\"transactions\":[{\"method\":\"GET\""));
+        assert!(one.contains("initcol:ip=%{REMOTE_ADDR}"));
+        assert!(one.contains("setvar:tx.local=+1"));
+        assert!(one.contains("expected_callback_rule_ids"));
     }
     #[test]
     fn malformed_mutation_candidates_keep_executable_pairing() {
