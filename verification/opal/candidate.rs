@@ -11,6 +11,16 @@ fn bytes(v: Option<&Value>, default: &[u8]) -> Vec<u8> {
         _ => default.to_vec(),
     }
 }
+fn bytes_value(bytes: &[u8]) -> Value {
+    match std::str::from_utf8(bytes) {
+        Ok(s) => json!(s),
+        Err(_) => {
+            let mut hex = String::with_capacity(bytes.len() * 2);
+            for byte in bytes { use std::fmt::Write as _; let _ = write!(hex, "{byte:02x}"); }
+            json!({"byte_hex": hex})
+        }
+    }
+}
 fn headers(v: Option<&Value>) -> Vec<Header<'static>> {
     v.and_then(Value::as_array).into_iter().flatten().filter_map(|p| {
         let a=p.as_array()?; Some(Header::owned(bytes(a.first(), b""), bytes(a.get(1), b"")))
@@ -66,19 +76,19 @@ fn run(v: &Value) -> Value {
             // for audit construction, but are not delivered as server logs.
             let observed: Vec<_> = t.state().server_logs().collect();
             server_logs.extend(observed.iter().skip(server_log_cursor).map(|l| json!({
-                "rule":l.id.as_deref().map(String::from_utf8_lossy).map(|s|s.into_owned()),
-                "message":String::from_utf8_lossy(&l.message),
-                "data":l.data.as_deref().map(String::from_utf8_lossy).map(|s|s.into_owned()),
-                "tags":l.tags.iter().map(|x|String::from_utf8_lossy(x).into_owned()).collect::<Vec<_>>(),
+                "rule":l.id.as_deref().map(bytes_value),
+                "message":bytes_value(&l.message),
+                "data":l.data.as_deref().map(bytes_value),
+                "tags":l.tags.iter().map(|x|bytes_value(x)).collect::<Vec<_>>(),
                 "phase":index+1
             })));
             server_log_cursor = observed.len();
             let all_logs = &t.state().logs;
             audit_logs.extend(all_logs.iter().skip(audit_log_cursor).map(|l| json!({
-                "rule":l.id.as_deref().map(String::from_utf8_lossy).map(|s|s.into_owned()),
-                "message":String::from_utf8_lossy(&l.message), "disruptive":l.disruptive,
-                "data":l.data.as_deref().map(String::from_utf8_lossy).map(|s|s.into_owned()),
-                "tags":l.tags.iter().map(|x|String::from_utf8_lossy(x).into_owned()).collect::<Vec<_>>(),
+                "rule":l.id.as_deref().map(bytes_value),
+                "message":bytes_value(&l.message), "disruptive":l.disruptive,
+                "data":l.data.as_deref().map(bytes_value),
+                "tags":l.tags.iter().map(|x|bytes_value(x)).collect::<Vec<_>>(),
                 "phase":index+1
             })));
             audit_log_cursor = all_logs.len();
@@ -87,7 +97,7 @@ fn run(v: &Value) -> Value {
                 let mut sample=serde_json::Map::new();
                 for probe in &probes {
                     let key=probe.strip_prefix("TX:").unwrap_or("").as_bytes();
-                    let value=state.tx.get(key).map(|x|json!([String::from_utf8_lossy(x)])).unwrap_or_else(||json!([]));
+                    let value=state.tx.get(key).map(|x|json!([bytes_value(x)])).unwrap_or_else(||json!([]));
                     sample.insert(probe.clone(),value);
                 }
                 samples.push(Value::Object(sample));
@@ -102,7 +112,7 @@ fn run(v: &Value) -> Value {
         }
         let state=t.state();
         let logs=server_logs;
-        let raw_intervention=match delivered_intervention.as_ref().or_else(|| t.intervention()) {Some(modsec::runtime::Intervention::Deny(s))=>json!({"kind":"deny","status":s}),Some(modsec::runtime::Intervention::Redirect(u))=>json!({"kind":"redirect","url":String::from_utf8_lossy(u)}),None=>Value::Null};
+        let raw_intervention=match delivered_intervention.as_ref().or_else(|| t.intervention()) {Some(modsec::runtime::Intervention::Deny(s))=>json!({"kind":"deny","status":s}),Some(modsec::runtime::Intervention::Redirect(u))=>json!({"kind":"redirect","url":bytes_value(u)}),None=>Value::Null};
         // `status` is configuration-derived engine state, not proof of a
         // delivered intervention. Preserve absent raw fields and expose the
         // effective status only when an intervention was actually consumed.
@@ -116,7 +126,7 @@ fn run(v: &Value) -> Value {
         // Preserve the engine's raw audit rendering separately from errors in
         // the audit API, so a missing/failed audit is observable independently.
         match t.render_audit(Default::default()) {
-            Some(raw) => outcome["audit_raw"] = json!(String::from_utf8_lossy(&raw)),
+            Some(raw) => outcome["audit_raw"] = bytes_value(&raw),
             None => outcome["audit_error"] = json!("audit unavailable"),
         }
         if let Some(message)=error { outcome["error"]=json!(message); }
@@ -125,3 +135,16 @@ fn run(v: &Value) -> Value {
     json!({"engine":"modsec-candidate","version":"0.1","accepted":true,"load_result":0,"rejection_reason":"","transactions":outcomes})
 }
 fn main(){let stdin=io::stdin();let mut out=io::BufWriter::new(io::stdout().lock());for line in stdin.lock().lines(){let v=match line {Ok(s)=>serde_json::from_str::<Value>(&s).unwrap_or(Value::Null),Err(_)=>Value::Null};let r=std::panic::catch_unwind(||run(&v)).unwrap_or_else(|_|json!({"error":"candidate adapter panic"}));let _=serde_json::to_writer(&mut out,&r);let _=writeln!(out);let _=out.flush();}}
+
+#[cfg(test)]
+mod tests {
+    use super::bytes_value;
+    use serde_json::json;
+
+    #[test]
+    fn byte_values_preserve_unicode_and_tag_invalid_utf8() {
+        assert_eq!(bytes_value("雪é".as_bytes()), json!("雪é"));
+        assert_eq!(bytes_value(&[0x61, 0xff, 0x00, 0xc3]), json!({"byte_hex":"61ff00c3"}));
+        assert_eq!(bytes_value(&[]), json!(""));
+    }
+}
