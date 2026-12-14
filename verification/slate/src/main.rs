@@ -942,6 +942,18 @@ mod tests {
             let txs = observation["transactions"]
                 .as_array()
                 .expect("transactions");
+            assert_eq!(txs.len(), 4, "all four transactions must be observed");
+            for (index, expected_rule) in ["103", "103", "103", "104"].iter().enumerate() {
+                assert!(
+                    txs[index]["logs"]
+                        .as_array()
+                        .is_some_and(|logs| logs.iter().any(|log| {
+                            log["rule"] == *expected_rule
+                                || log["rule_id"] == expected_rule.parse::<i64>().unwrap()
+                        })),
+                    "transaction {index} should expose rule {expected_rule} effect"
+                );
+            }
             assert!(
                 txs[2]["logs"].as_array().is_some_and(|logs| logs
                     .iter()
