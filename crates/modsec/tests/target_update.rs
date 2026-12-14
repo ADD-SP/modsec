@@ -44,3 +44,11 @@ fn target_update_is_ordered_and_does_not_affect_future_rules() {
         .unwrap_err();
     assert!(err.to_string().contains("unknown rule id 19004"));
 }
+
+#[test]
+fn target_update_rejects_unsupported_variable_families() {
+    let err = Engine
+        .load("SecRuleEngine On\nSecRule ARGS:color \"@streq blue\" \"id:19005,phase:1,deny\"\nSecRuleUpdateTargetById 19005 \"BOGUS:fruit\"\n")
+        .unwrap_err();
+    assert!(err.to_string().contains("unsupported variable"));
+}
