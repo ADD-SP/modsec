@@ -64,4 +64,4 @@ with tempfile.TemporaryDirectory(prefix="slate-intervention-") as tmp:
     OUT.write_text(json.dumps({"verdict": "smoke-only-not-parity", "dispatch_ids": dispatches,
                                "reference": observations["reference"], "candidate": observations["candidate"]},
                               indent=2, sort_keys=True) + "\n")
-    print(f"PASS: two dispatches per adapter, null/object shapes; evidence: {OUT}")
+    print(f"PASS: four dispatches per adapter, null/object shapes; evidence: {OUT}")
