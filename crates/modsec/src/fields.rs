@@ -172,7 +172,9 @@ impl<'a> Request<'a> {
         self.multipart_part_headers
     }
 
-    pub(crate) fn multipart_boundary_quoted(&self) -> Option<bool> { self.multipart_boundary_quoted }
+    pub(crate) fn multipart_boundary_quoted(&self) -> Option<bool> {
+        self.multipart_boundary_quoted
+    }
     pub(crate) fn with_multipart_boundary_quoted(mut self, quoted: bool) -> Self {
         self.multipart_boundary_quoted = Some(quoted);
         self

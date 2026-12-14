@@ -1668,8 +1668,10 @@ impl<'s, 'r> Transaction<'s, 'r> {
         } else {
             request
         };
-        let request = self.request_body_multipart_boundary_quoted
-            .map(|quoted| request.with_multipart_boundary_quoted(quoted)).unwrap_or(request);
+        let request = self
+            .request_body_multipart_boundary_quoted
+            .map(|quoted| request.with_multipart_boundary_quoted(quoted))
+            .unwrap_or(request);
         self.process_phase_once_with_request(2, request)
     }
 

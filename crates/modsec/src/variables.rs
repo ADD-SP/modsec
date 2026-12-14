@@ -126,7 +126,10 @@ impl RequestVariables {
             b"MULTIPART_PART_HEADERS" => Some(multipart_header_values(request, None)),
             // This bounded aggregate currently represents only the parser's
             // real quoted-boundary fact; it is not a complete native flag set.
-            b"MULTIPART_STRICT_ERROR" => request.multipart_boundary_quoted().map(|quoted| one(if quoted { b"1" } else { b"0" })).unwrap_or(None),
+            b"MULTIPART_STRICT_ERROR" => request
+                .multipart_boundary_quoted()
+                .map(|quoted| one(if quoted { b"1" } else { b"0" }))
+                .unwrap_or(None),
             b"REQUEST_METHOD" => one(request.method()),
             // v3.0.17 emits HTTP/ followed by the numeric version from processURI.
             // The host-facing protocol field is a version token, not that formatted value.
