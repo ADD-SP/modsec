@@ -545,19 +545,20 @@ fn case(seed: u64, n: u64, mode: &str) -> String {
     if mode == "stateful" {
         let key = format!("counter_{:x}", rng.next() & 0xffff);
         let rules = format!(
-            "SecRuleEngine On\nSecCollectionTimeout 600\nSecDataDir /tmp\nSecRule REMOTE_ADDR \"@streq 127.0.0.1\" \"id:{},phase:1,initcol:ip=%{{REMOTE_ADDR}},setvar:ip.{key}=+1,setvar:tx.local=+1,pass,log\"\nSecRule IP:{key} \"@gt 1\" \"id:{},phase:1,pass,log\"\nSecRule TX.local \"@streq 1\" \"id:{},phase:1,pass,log\"\n",
+            "SecRuleEngine On\nSecCollectionTimeout 600\nSecDataDir /tmp\nSecRule REMOTE_ADDR \"@streq 127.0.0.1\" \"id:{},phase:1,initcol:ip=%{{REMOTE_ADDR}},pass,log\"\nSecRule REQUEST_METHOD \"@streq GET\" \"id:{},phase:1,setvar:ip.{key}=+1,setvar:tx.local=+1,pass,log\"\nSecRule IP:{key} \"@gt 1\" \"id:{},phase:1,pass,log\"\nSecRule TX.local \"@streq 1\" \"id:{},phase:1,pass,log\"\n",
             1_300_000 + n % 100_000,
+            1_350_000 + n % 100_000,
             1_400_000 + n % 100_000,
             1_500_000 + n % 100_000
         );
         let salt = rng.next() & 0xffff;
         let first_id = 1_300_000 + n % 100_000;
+        let setter_id = 1_350_000 + n % 100_000;
         let second_id = 1_400_000 + n % 100_000;
         let tx_id = 1_500_000 + n % 100_000;
         let transactions = format!(
-            "[{{\"method\":\"GET\",\"uri\":\"/state/1?k={salt:x}\",\"expected_callback_rule_ids\":[{first_id},{tx_id}]}},{{\"method\":\"GET\",\"uri\":\"/state/2?k={salt:04x}\",\"expected_callback_rule_ids\":[{first_id},{tx_id}]}}]"
+            "[{{\"method\":\"GET\",\"uri\":\"/state/1?k={salt:x}\",\"expected_callback_rule_ids\":[{first_id},{setter_id},{tx_id}]}},{{\"method\":\"GET\",\"uri\":\"/state/2?k={salt:04x}\",\"expected_callback_rule_ids\":[{first_id},{setter_id},{second_id},{tx_id}]}}]"
         );
-        let _ = second_id;
         return format!(
             "{{\"v\":1,\"id\":\"j-{seed:016x}-{n:016x}\",\"rules\":\"{}\",\"transactions\":{transactions}}}",
             esc(&rules)
@@ -1022,8 +1023,11 @@ mod tests {
         assert_ne!(one, two);
         assert!(one.contains("\"transactions\":[{\"method\":\"GET\""));
         assert!(one.contains("initcol:ip=%{REMOTE_ADDR}"));
+        assert!(one.contains("id:1350002,phase:1,setvar:ip.counter_"));
         assert!(one.contains("setvar:tx.local=+1"));
         assert!(one.contains("expected_callback_rule_ids"));
+        assert!(one.contains("1350002,1500002"));
+        assert!(one.contains("1350002,1400002,1500002"));
         assert!(one.contains("IP:counter_"));
     }
     #[test]

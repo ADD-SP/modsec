@@ -51,6 +51,14 @@ g++ -std=c++17 -Wall -Wextra -Werror \
 g++ -std=c++17 -Wall -Wextra -Werror \
     "$ROOT/reference-batch.cpp" $(pkg-config --cflags --libs modsecurity yajl) \
     -o "$TMP/batch"
+g++ -std=c++17 -Wall -Wextra -Werror \
+    "$ROOT/stateful-pairing.cpp" $(pkg-config --cflags --libs modsecurity) \
+    -o "$TMP/stateful-pairing"
+"$TMP/stateful-pairing" >"$TMP/stateful-pairing.out"
+grep -q '^same-ip transaction 1 typed RuleMessage IDs: 810001 810002$' "$TMP/stateful-pairing.out"
+grep -q '^same-ip transaction 2 typed RuleMessage IDs: 810001 810002 810003$' "$TMP/stateful-pairing.out"
+grep -q '^different-ip negative control typed RuleMessage IDs: 810002$' "$TMP/stateful-pairing.out"
+grep -q '^fresh-engine isolation typed RuleMessage IDs: 810001 810002$' "$TMP/stateful-pairing.out"
 
 # Case aggregation must fail closed across ordered transactions: one failed
 # expectation dominates passes, while an unobserved transaction blocks pass.
