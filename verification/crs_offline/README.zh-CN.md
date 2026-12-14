@@ -43,3 +43,7 @@ python3 verification/crs_offline/inventory.py /opt/owasp-crs-4.31.0/tests/regres
 - `tests/regression/tests/REQUEST-911-METHOD-ENFORCEMENT/911100.yaml`：每个 `test_id` 含有序阶段和显式 `expect_ids`/`no_expect_ids` 断言。
 
 以上观察来自所提供的夹具副本；本地缺少 `.git` 元数据是来源验证限制。
+
+## 固定原生参考配置（实验性）
+
+`profile.py` 按官方数字顺序生成明确配置：先包含 CRS 官方 setup 示例，再包含全部 27 个 request/response 规则文件。缺少文件时失败，不修改 CRS 内容。运行示例见英文版 README。该配置是仅供测试的参考配置，并非 FTW 的 DetectionOnly 服务器配置。当前 runner 仅演示加载配置并执行一个合成 GET；请求建模不完整可能触发 CRS 规则，因此输出只是观测，不代表干净请求兼容。当前环境加载成功（27 个规则文件；返回值 854）。不声称已完整运行 CRS 测试。

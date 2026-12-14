@@ -45,3 +45,15 @@ The upstream regression defaults are not engine startup configuration. `conftest
 - Example `tests/regression/tests/REQUEST-911-METHOD-ENFORCEMENT/911100.yaml`: each `test_id` contains ordered stages and explicit `expect_ids`/`no_expect_ids` assertions.
 
 These observations are from the supplied fixture copy; the unavailable `.git` metadata is a provenance limitation.
+
+## Pinned native reference profile (experimental)
+
+`profile.py` emits an explicit configuration with the official CRS setup example followed by all 27 official request and response rule files in their intended numeric inclusion order. It refuses missing inputs; it does not alter CRS content. Example:
+
+```sh
+python3 verification/crs_offline/profile.py /opt/owasp-crs-4.31.0 /tmp/crs-profile.conf
+g++ -std=c++17 verification/crs_offline/native_runner.cpp -o /tmp/native_runner $(pkg-config --cflags --libs modsecurity)
+/tmp/native_runner /tmp/crs-profile.conf
+```
+
+This is a test-only reference profile, not the FTW harness's DetectionOnly server configuration. Runner currently demonstrates profile load and one benign synthetic GET; incomplete request modeling can cause CRS matches, so output is an observation and not a clean-request compatibility result. The profile itself loads in the supplied environment (27 rules files; load return 854). No claim of complete CRS test execution is made.
