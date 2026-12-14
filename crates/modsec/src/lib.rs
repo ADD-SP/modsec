@@ -300,6 +300,7 @@ pub struct RuleSet {
     mode: RuleEngineMode,
     rules: Vec<Rule>,
     collections: collections::CollectionStore,
+    global_collection: collections::GlobalCollection,
     component_signatures: Vec<String>,
     response_body_access: bool,
     response_body_mime_types: Vec<String>,
@@ -338,6 +339,7 @@ impl RuleSet {
             removed_rule_tags: Vec::new(),
             removed_rule_ids: Vec::new(),
             collections: self.collections.clone(),
+            global_binding: self.global_collection.bind(),
         }
     }
 
@@ -525,6 +527,7 @@ impl Engine {
             mode,
             rules,
             collections: collections::CollectionStore::default(),
+            global_collection: collections::GlobalCollection::new(),
             component_signatures,
             response_body_access,
             response_body_mime_types,
@@ -575,6 +578,7 @@ pub struct Transaction<'s, 'r> {
     removed_rule_tags: Vec<String>,
     removed_rule_ids: Vec<RuleIdRemoval>,
     collections: collections::CollectionStore,
+    global_binding: collections::GlobalBinding,
 }
 /// A rule-associated message recorded by one transaction.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -723,6 +727,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             &mut self.removed_rule_ids,
             &mut self.ip_collection_key,
             &self.collections,
+            &self.global_binding,
         );
         let (outcome, messages) = match evaluated {
             Ok(result) => result,
@@ -816,6 +821,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             &mut self.removed_rule_ids,
             &mut self.ip_collection_key,
             &self.collections,
+            &self.global_binding,
         );
         match evaluated {
             Ok((outcome, messages)) => {

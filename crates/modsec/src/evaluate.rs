@@ -23,6 +23,7 @@ pub(super) fn request_headers(
     removed_rule_ids: &mut Vec<crate::RuleIdRemoval>,
     ip_collection_key: &mut Option<String>,
     collections: &CollectionStore,
+    global_binding: &crate::collections::GlobalBinding,
 ) -> Result<(Outcome, Vec<crate::RuleMessage>), TransactionError> {
     let EvaluationStage { phase, mode } = stage;
     if mode == RuleEngineMode::Off {
@@ -349,6 +350,28 @@ pub(super) fn request_headers(
                     removed_rule_ids.push((ids.clone(), ranges.clone()))
                 }
                 RuleAction::SetVar { expression } => {
+                    if let Some(rest) = expression
+                        .get(..12)
+                        .filter(|p| p.eq_ignore_ascii_case(b"setvar:GLOBAL."))
+                        .map(|_| &expression[12..])
+                    {
+                        let separator = rest.iter().position(|b| *b == b'=').ok_or_else(|| {
+                            StateError::InvalidSetVar(String::from_utf8_lossy(expression).into_owned())
+                        })?;
+                        let name = std::str::from_utf8(&rest[..separator]).map_err(|_| {
+                            StateError::InvalidSetVar(String::from_utf8_lossy(expression).into_owned())
+                        })?;
+                        if name.is_empty() || !name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_') {
+                            return Err(StateError::InvalidSetVar(String::from_utf8_lossy(expression).into_owned()).into());
+                        }
+                        let value = state.expand_bytes_with_context(
+                            &rest[separator + 1..],
+                            matched.as_ref().map(|(value, name)| (value.as_slice(), name.as_slice())),
+                            Some(request.method()),
+                        )?;
+                        global_binding.set(name.to_ascii_lowercase(), value).map_err(StateError::from)?;
+                        continue;
+                    }
                     if !tx_regex_matches.is_empty() {
                         for (matched_value, matched_name) in &tx_regex_matches {
                             if let Some(key) = ip_collection_key.as_deref()
@@ -495,12 +518,7 @@ pub(super) fn request_headers(
                     }
                 }
                 RuleAction::InitIp { key } => pending_ip_key = Some(key.clone()),
-                RuleAction::InitGlobal { .. } => {
-                    return Err(StateError::InvalidSetVar(
-                        "GLOBAL binding is not wired into transaction evaluation".to_owned(),
-                    )
-                    .into());
-                }
+                RuleAction::InitGlobal { .. } => {}
                 RuleAction::Deny { status } => {
                     if mode == RuleEngineMode::On {
                         return Ok((
