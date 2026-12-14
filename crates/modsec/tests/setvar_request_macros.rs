@@ -56,7 +56,7 @@ fn missing_header_and_malformed_macro_are_errors_not_silent_expansions() {
 }
 
 #[test]
-fn duplicate_header_macro_uses_first_value_in_borrowed_header_order() {
+fn duplicate_header_macro_uses_last_case_insensitive_value_without_changing_collection_rules() {
     let rules = Engine.load("SecRuleEngine On\nSecAction \"id:91205,phase:1,pass,setvar:TX.value=%{REQUEST_HEADERS.X-Fruit}\"\n").unwrap();
     let headers = [
         Header {
@@ -70,5 +70,62 @@ fn duplicate_header_macro_uses_first_value_in_borrowed_header_order() {
     ];
     let mut tx = rules.transaction(Request::with_uri(b"GET", b"/").with_headers(&headers));
     assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
-    assert_eq!(tx.tx_get("value").unwrap(), Some(b"pear".as_slice()));
+    assert_eq!(tx.tx_get("value").unwrap(), Some(b"plum".as_slice()));
+
+    // Same spelling follows the same last-field rule. Reversing insertion order
+    // changes only the selected macro value, not the multivalue variable API.
+    let same_case = [
+        Header {
+            name: b"X-Fruit",
+            value: b"pear",
+        },
+        Header {
+            name: b"X-Fruit",
+            value: b"plum",
+        },
+    ];
+    let mut same = rules.transaction(Request::new("GET").with_headers(&same_case));
+    same.process_request_headers().unwrap();
+    assert_eq!(same.tx_get("value").unwrap(), Some(b"plum".as_slice()));
+
+    let reversed = [
+        Header {
+            name: b"x-fruit",
+            value: b"plum",
+        },
+        Header {
+            name: b"X-Fruit",
+            value: b"pear",
+        },
+    ];
+    let mut fresh = rules.transaction(Request::new("GET").with_headers(&reversed));
+    fresh.process_request_headers().unwrap();
+    assert_eq!(fresh.tx_get("value").unwrap(), Some(b"pear".as_slice()));
+}
+
+#[test]
+fn sec_rule_setvar_header_macro_uses_same_last_duplicate_lookup() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:91206,phase:1,pass,nolog,setvar:TX.fruit=%{REQUEST_HEADERS.X-Fruit}\"\n",
+        "SecRule TX:fruit \"@streq plum\" \"id:91207,phase:1,deny,status:427\"\n",
+    )).unwrap();
+    let headers = [
+        Header {
+            name: b"X-Fruit",
+            value: b"pear",
+        },
+        Header {
+            name: b"x-fruit",
+            value: b"plum",
+        },
+    ];
+    let mut tx = rules.transaction(Request::new("GET").with_headers(&headers));
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 427,
+            rule_id: 91207
+        }
+    );
 }

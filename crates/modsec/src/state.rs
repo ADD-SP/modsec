@@ -241,15 +241,13 @@ impl TransactionState {
                     .map_err(|_| StateError::InvalidMacro(reference.to_owned()))?;
                 let req =
                     request.ok_or_else(|| StateError::MissingVariable(reference.to_owned()))?;
-                let values = crate::RequestVariables::resolve(
-                    req,
-                    &[b"REQUEST_HEADERS:".as_slice(), header.as_bytes()].concat(),
-                )
-                .ok_or_else(|| StateError::MissingVariable(reference.to_owned()))?;
-                let value = values
-                    .first()
+                let value = req
+                    .headers()
+                    .iter()
+                    .rev()
+                    .find(|field| field.name.eq_ignore_ascii_case(header.as_bytes()))
                     .ok_or_else(|| StateError::MissingVariable(reference.to_owned()))?;
-                output.extend_from_slice(&value.bytes);
+                output.extend_from_slice(value.value);
                 remaining = &after[end + 1..];
                 continue;
             }
