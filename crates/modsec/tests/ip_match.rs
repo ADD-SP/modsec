@@ -24,6 +24,8 @@ fn whitespace_comments_invalid_and_family_are_handled() {
     assert!(IpMatch::parse(" 192.0.2.1").is_err());
     assert!(IpMatch::parse("192.0.2.1 ").is_err());
     assert!(IpMatch::parse("192.0.2.1, ,2001:db8::1").is_err());
+    assert!(IpMatch::parse("192.0.2.1\r\n").is_err());
+    assert!(IpMatch::parse("192.0.2.1\r\n2001:db8::1").is_err());
     assert!(IpMatch::parse(",,192.0.2.1,,").is_ok());
     assert!(IpMatch::parse("192.0.2.0/33").is_err());
 }

@@ -41,7 +41,9 @@ impl IpMatch {
     /// Compile a comma-separated list of literal addresses/CIDRs.
     pub fn parse(list: &str) -> Result<Self, IpMatchError> {
         let mut networks = Vec::new();
-        for line in list.lines() {
+        // `std::getline` in v3.0.17 removes only LF; in particular, CR from
+        // CRLF input remains part of the token and is rejected by inet_pton.
+        for line in list.split_terminator('\n') {
             let line = line.split('#').next().unwrap_or("");
             // v3.0.17 uses `strtok_r` on commas: adjacent/leading/trailing
             // delimiters are skipped, but tokens are passed verbatim onward.
