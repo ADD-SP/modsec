@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import unittest
 
-from adapter import FixtureError, evaluate_log_ids, parse_fixture
+from adapter import FixtureError, evaluate_log_ids, evaluate_status, parse_fixture
 
 
 class AdapterTests(unittest.TestCase):
@@ -40,10 +40,32 @@ class AdapterTests(unittest.TestCase):
             with self.subTest(value=value), self.assertRaisesRegex(FixtureError, "output.log.expect_id"):
                 evaluate_log_ids(predictions, set())
 
+    def test_status_requires_observation_and_compares_exactly(self) -> None:
+        pred = {"status": 403}
+        self.assertEqual(evaluate_status(pred, None),
+                         {"expected": 403, "observed": None, "result": "missing_observation"})
+        self.assertEqual(evaluate_status(pred, 403),
+                         {"expected": 403, "observed": 403, "result": "pass"})
+        self.assertEqual(evaluate_status(pred, 200),
+                         {"expected": 403, "observed": 200, "result": "fail"})
+        with self.assertRaisesRegex(FixtureError, "invalid HTTP status"):
+            evaluate_status({"status": True}, None)
+
     def test_no_predictions_and_unknown_predicates_are_not_fabricated(self) -> None:
         self.assertEqual(evaluate_log_ids(None, set()), [])
         case, = parse_fixture(b"rule_id: 1\ntests: [{test_id: 1, stages: [{input: {}, output: {status: 403}}]}]")
         self.assertEqual(case.stages[0].predictions, {"status": 403})
+
+    def test_status_requires_observation_and_compares_exactly(self) -> None:
+        pred = {"status": 403}
+        self.assertEqual(evaluate_status(pred, None),
+                         {"expected": 403, "observed": None, "result": "missing_observation"})
+        self.assertEqual(evaluate_status(pred, 403),
+                         {"expected": 403, "observed": 403, "result": "pass"})
+        self.assertEqual(evaluate_status(pred, 200),
+                         {"expected": 403, "observed": 200, "result": "fail"})
+        with self.assertRaisesRegex(FixtureError, "invalid HTTP status"):
+            evaluate_status({"status": True}, None)
 
 
 if __name__ == "__main__":

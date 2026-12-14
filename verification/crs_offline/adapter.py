@@ -128,3 +128,24 @@ def evaluate_log_ids(predictions: Any, observed_ids: set[int]) -> list[str]:
             if present != should_exist:
                 failures.append(f"{key} {rule_id}: {'present' if present else 'absent'}")
     return failures
+
+
+def evaluate_status(predictions: Any, observed_status: int | None) -> dict[str, Any] | None:
+    """Compare an FTW output status only with an actually observed host status.
+
+    ModSecurity's intervention status is not necessarily the host's response
+    status. Callers must pass None when no host response status was observed.
+    """
+    if predictions is None:
+        return None
+    output = _mapping(predictions, "output")
+    if "status" not in output:
+        return None
+    expected = output["status"]
+    if isinstance(expected, bool) or not isinstance(expected, int):
+        raise FixtureError(f"output.status: invalid HTTP status {expected!r}")
+    if observed_status is None:
+        result = "missing_observation"
+    else:
+        result = "pass" if observed_status == expected else "fail"
+    return {"expected": expected, "observed": observed_status, "result": result}

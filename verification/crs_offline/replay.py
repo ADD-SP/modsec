@@ -12,7 +12,7 @@ import subprocess
 import struct
 from pathlib import Path
 
-from adapter import evaluate_log_ids, parse_fixture
+from adapter import evaluate_log_ids, evaluate_status, parse_fixture
 
 
 def replay(fixture: Path, rules: Path, runner: Path, test_id: str) -> dict:
@@ -80,7 +80,8 @@ def replay(fixture: Path, rules: Path, runner: Path, test_id: str) -> dict:
         if len(parts) >= 2 and parts[0] == "rule":
             observed.add(int(parts[1]))
     failures = evaluate_log_ids(stage.predictions, observed)
-    supported_predicates = {"log"}
+    status_assertion = evaluate_status(stage.predictions, None)
+    supported_predicates = {"log", "status"}
     output = pred if isinstance(pred, dict) else {}
     unsupported_predicates = sorted(set(output) - supported_predicates)
     return {"fixture": fixture.name, "rule_id": case.rule_id, "test_id": case.test_id,
@@ -89,6 +90,8 @@ def replay(fixture: Path, rules: Path, runner: Path, test_id: str) -> dict:
             "expected_log_ids": expected_ids, "unexpected_log_ids": unexpected_ids,
             "observed_log_ids": sorted(observed),
             "log_assertion_failures": failures,
+            "status_assertion": status_assertion,
+            "missing_observations": (["host_response_status"] if status_assertion and status_assertion["result"] == "missing_observation" else []),
             "unsupported_predicates": unsupported_predicates,
             "native_output": stdout}
 
