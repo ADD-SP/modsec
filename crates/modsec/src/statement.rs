@@ -66,7 +66,7 @@ peg::parser! {
             { (a0, a1) }
         pub rule declaration() -> (usize, usize, usize) =
             s:position!() ws0() name:$(['A'..='Z' | 'a'..='z']+)
-            ws() body_start:position!() (![_] [_])* e:position!()
+            ws() body_start:position!() [_]* e:position!()
             { (s, body_start, e) }
         rule ws0() = [' ' | '\t' | '\r' | '\n']*
     }
