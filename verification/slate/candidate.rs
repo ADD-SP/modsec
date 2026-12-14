@@ -62,6 +62,7 @@ fn run(c: &Value) -> Result<Value,String> {
             if tx.intervention().is_some(){ intervention=tx.take_intervention(); break; }
         }
         let s=tx.state();
+        let interrupted = intervention.is_some();
         let intervention = match intervention.as_ref() {
             None => Value::Null,
             Some(Intervention::Deny(status)) => json!({"type":"deny","status":status.or(s.status)}),
@@ -75,7 +76,7 @@ fn run(c: &Value) -> Result<Value,String> {
             transaction_id:b"slate-tx", client_ip:t.get("client_ip").and_then(Value::as_str).unwrap_or("127.0.0.1").as_bytes(), client_port:t.get("client_port").and_then(Value::as_u64).unwrap_or(12345) as u16,
             server_ip:t.get("server_ip").and_then(Value::as_str).unwrap_or("127.0.0.1").as_bytes(), server_port:t.get("server_port").and_then(Value::as_u64).unwrap_or(80) as u16, server_id:b"slate",
             timestamp_native:b"[01/Jan/2000:00:00:00 +0000]", timestamp_json:b"2000-01-01T00:00:00Z",
-            interrupted:intervention.is_some(),
+            interrupted,
         });
         let (audit, audit_error) = match audit_result {
             Some(bytes) => match serde_json::from_slice::<Value>(&bytes) {
