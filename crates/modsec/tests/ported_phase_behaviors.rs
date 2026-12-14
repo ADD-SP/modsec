@@ -413,7 +413,7 @@ fn response_status_and_borrowed_body_are_operands_in_their_gated_phases() {
 }
 
 #[test]
-fn configured_body_access_off_suppresses_inspection_and_limit_effects() {
+fn configured_body_access_off_suppresses_inspection_but_limit_rejects() {
     let rules = Engine
         .load(concat!(
             "SecRuleEngine On\n",
@@ -424,14 +424,17 @@ fn configured_body_access_off_suppresses_inspection_and_limit_effects() {
         .unwrap();
     let body = b"oversized";
     let mut tx = rules.transaction(Request::new("POST").with_request_body(body));
-    assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+    assert_eq!(
+        tx.process_request_body().unwrap(),
+        Outcome::RequestBodyRejected { status: 403 }
+    );
     let decision = tx.request_body_decision().unwrap();
     assert_eq!(decision.original_body(), body);
     assert!(decision.inspected_body().is_empty());
     assert!(!decision.inspection_enabled());
-    assert!(!decision.exceeds_limit());
-    assert!(!decision.inbound_data_error());
-    assert!(!decision.rejected());
+    assert!(decision.exceeds_limit());
+    assert!(decision.inbound_data_error());
+    assert!(decision.rejected());
 }
 
 #[test]

@@ -2,9 +2,9 @@
 
 本文档是 PR #137 中请求体策略支持的规范性、当前说明，并取代 PR 描述中任何过时陈述。
 
-事务借用并保留请求字节，并公开计算后的请求体决策，包括原始及检查字节数、访问状态、超限、入站数据错误和拒绝状态。`ProcessPartial` 仅将允许范围内的借用前缀传入 phase-two 求值；事务访问器仍可读取原始请求体。禁用请求体访问时不检查字节，也不产生限额影响。零限额检查零字节；请求体恰好等于限额时不算超限。DetectionOnly 配合 Reject 会记录入站数据错误，但不会拒绝宿主请求。引擎 On 时，Reject 通过 `Outcome::RequestBodyRejected { status: 403 }` 对宿主可见。
+事务借用并保留请求字节，并公开计算后的请求体决策，包括原始及检查字节数、访问状态、超限、入站数据错误和拒绝状态。`ProcessPartial` 仅将允许范围内的借用前缀传入 phase-two 求值；事务访问器仍可读取原始请求体。禁用请求体访问时不检查字节，但引擎 On 仍执行超限 Reject：原版 v3.0.17 公共 API 证据确认 Access Off + Engine On + Reject 会产生 403 干预。零限额表示不限制；请求体恰好等于限额时不算超限。DetectionOnly 配合 Reject 会记录入站数据错误，但不会拒绝宿主请求。引擎 On 时，Reject 通过 `Outcome::RequestBodyRejected { status: 403 }` 对宿主可见。
 
-集成测试通过实际配置加载并处理事务，覆盖访问 Off、DetectionOnly 加 Reject、零限额及等于/超过限额边界、partial 与 reject 结果，以及无效访问/限额/动作设置。以下检查在提交 `80b034866a2a706a9e6e8a3d4ea5ea8b2164b5ae` 上通过：
+集成测试通过实际配置加载并处理事务，覆盖访问 Off（超限时仍拒绝且检查视图为空）、DetectionOnly 加 Reject、零限额及等于/超过限额边界、partial 与 reject 结果，以及无效访问/限额/动作设置。以下检查曾在提交 `80b034866a2a706a9e6e8a3d4ea5ea8b2164b5ae` 上通过；本次修复的重测结果见 PR 更新：
 
 ```text
 cargo test --workspace --locked
