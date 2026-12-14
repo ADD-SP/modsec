@@ -1,6 +1,6 @@
 # REQUEST-BODY-NO-FILES-LIMIT-001 — native processor scope differs from current Rust slice
 
-- **Category/status:** implementation aligned with native ordinary/default path; remaining processor scope is bounded in first-stage implementation.
+- **Category/status:** confirmed URLENCODED host-visible semantic discrepancy for NoFilesLimit Reject (open); default-path and unimplemented processor limitations are separately bounded.
 - **Affected scope:** `SecRequestBodyNoFilesLimit` with ordinary/default body versus URLENCODED and other processors.
 - **Found on:** T-192 implementation at current PR head (see associated PR).
 - **Reference evidence:** unmodified v3.0.17 `src/transaction.cc` request-body phase. It checks total buffered bytes for WWWFormUrlEncoded, JSON, and XML; multipart uses parser-computed non-file byte length; the ordinary/default path has no such check. Check is strict greater-than and sets `REQBODY_ERROR` and `INBOUND_DATA_ERROR`; an exceeded cap skips URLENCODED/JSON/XML parsing.
