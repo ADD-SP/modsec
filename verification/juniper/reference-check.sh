@@ -139,3 +139,15 @@ if "$TMP/batch" "$TMP/malformed.jsonl" >"$TMP/malformed.out" 2>"$TMP/malformed.e
 printf '%s\n' '{"v":1,"id":"mismatch","rules":"SecRule REQUEST_METHOD \"@streq GET\" \"id:720001,phase:1,pass,log\"","transactions":[{"expected_rule_ids":[999]}]}' >"$TMP/mismatch.jsonl"
 if "$TMP/batch" "$TMP/mismatch.jsonl" >"$TMP/mismatch.out" 2>"$TMP/mismatch.err"; then exit 1; else test "$?" -eq 1; fi
 grep -qx 'checked=0 observed_only=0 mismatched=1 total=1' "$TMP/mismatch.err"
+# A deny is a positive witness even when it terminates execution; independently
+# assert the callback and structured audit IDs, then reject deliberately wrong IDs.
+cat >"$TMP/denied-witness.jsonl" <<'JSONL'
+{"v":1,"id":"denied-witness","rules":"SecRule REQUEST_METHOD \"@streq GET\" \"id:720101,phase:1,deny,status:418,log\"","transactions":[{"method":"GET","expected_callback_rule_ids":[720101],"expected_audit_rule_ids":[720101],"expected_intervention_status":418}]}
+JSONL
+"$TMP/batch" "$TMP/denied-witness.jsonl" >"$TMP/denied-witness.out"
+grep -q '"expectation":"checked-pass"' "$TMP/denied-witness.out"
+cat >"$TMP/wrong-ids.jsonl" <<'JSONL'
+{"v":1,"id":"wrong-ids","rules":"SecRule REQUEST_METHOD \"@streq GET\" \"id:720102,phase:1,deny,status:418,log\"","transactions":[{"method":"GET","expected_callback_rule_ids":[999],"expected_audit_rule_ids":[998]}]}
+JSONL
+if "$TMP/batch" "$TMP/wrong-ids.jsonl" >"$TMP/wrong-ids.out" 2>"$TMP/wrong-ids.err"; then exit 1; else test "$?" -eq 1; fi
+grep -q '"expectation":"checked-fail"' "$TMP/wrong-ids.out"

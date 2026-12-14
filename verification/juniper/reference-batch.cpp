@@ -6,6 +6,7 @@
 #include <yajl/yajl_tree.h>
 #include <algorithm>
 #include <cstdint>
+#include <cstring>
 #include <fstream>
 #include <iostream>
 #include <set>
@@ -90,7 +91,7 @@ int main(int argc,char **argv) {
     if(!YAJL_IS_OBJECT(root)||!version||!YAJL_IS_NUMBER(version)||YAJL_GET_INTEGER(version)!=1||!rid||!YAJL_IS_STRING(rid)||!r||!YAJL_IS_STRING(r)||!is_array(txs)){yajl_tree_free(root);fail("root requires v=1, string id/rules, transactions array");return 2;}
     for(size_t i=0;i<YAJL_GET_ARRAY(txs)->len;++i) {
       auto t=YAJL_GET_ARRAY(txs)->values[i]; if(!YAJL_IS_OBJECT(t)){yajl_tree_free(root);fail("transaction must be object");return 2;}
-      for(const char *key:{"expected_rule_ids","expected_contains_rule_ids","expected_absent_rule_ids"}) {std::vector<int64_t> parsed;if(field(t,key)&&!ids(field(t,key),parsed)){yajl_tree_free(root);fail(std::string(key)+" must be integer array");return 2;}}
+      for(const char *key:{"expected_rule_ids","expected_contains_rule_ids","expected_absent_rule_ids","expected_audit_rule_ids","expected_callback_rule_ids"}) {std::vector<int64_t> parsed;if(field(t,key)&&!ids(field(t,key),parsed)){yajl_tree_free(root);fail(std::string(key)+" must be integer array");return 2;}}
       auto es=field(t,"expected_intervention_status");if(es&&!YAJL_IS_NUMBER(es)){yajl_tree_free(root);fail("expected_intervention_status must be numeric");return 2;}
     }
     std::string id=YAJL_GET_STRING(rid); modsecurity::RulesSet rules;
@@ -150,9 +151,11 @@ int main(int argc,char **argv) {
       bool has=false, good=true; std::vector<int64_t> want;
       auto exact=field(t,"expected_rule_ids"); if(exact){has=true;if(!ids(exact,want)){yajl_tree_free(root);fail("expected_rule_ids must be integer array");return 2;}if(want.size()!=obs.size())good=false;else for(size_t i=0;i<want.size();++i)if(want[i]!=obs[i].id)good=false;}
       for(const char *key:{"expected_contains_rule_ids","expected_absent_rule_ids"}){auto v=field(t,key);if(v){has=true;std::vector<int64_t> expected;if(!ids(v,expected)){yajl_tree_free(root);fail(std::string(key)+" must be integer array");return 2;}for(auto x:expected){bool found=std::any_of(obs.begin(),obs.end(),[&](auto o){return o.id==x;});if((key[9]=='c'&&!found)||(key[9]=='a'&&found))good=false;}}}
+      auto audit_ids=audit_rule_ids(audit);
+      for(const char *key:{"expected_audit_rule_ids","expected_callback_rule_ids"}) {auto v=field(t,key); if(!v) continue; has=true; std::vector<int64_t> expected; if(!ids(v,expected)){yajl_tree_free(root);fail(std::string(key)+" must be integer array");return 2;} std::vector<int64_t> actual; if(std::strcmp(key,"expected_audit_rule_ids")==0) actual=audit_ids; else for(auto o:obs) actual.push_back(o.id); if(actual!=expected) good=false; }
       auto es=field(t,"expected_intervention_status");if(es){has=true;if(!YAJL_IS_NUMBER(es)){yajl_tree_free(root);fail("expected_intervention_status must be numeric");return 2;}if((intervention_seen?observed_status:0)!=YAJL_GET_INTEGER(es))good=false;}
       result<<",\"expectation\":\""<<(has?(good?"checked-pass":"checked-fail"):"observed-only, no expected field")<<"\",\"audit_rule_ids\":[";
-      auto audit_ids=audit_rule_ids(audit); for(size_t ai=0;ai<audit_ids.size();++ai){if(ai)result<<',';result<<audit_ids[ai];}
+      for(size_t ai=0;ai<audit_ids.size();++ai){if(ai)result<<',';result<<audit_ids[ai];}
       result<<"],\"audit\":"<<audit_json<<"}";
       yajl_tree_free(audit);
       if(!has)++observed_only;else if(good){++checked;case_checked=true;}else{++rejected;std::cerr<<id<<" tx"<<ti<<" expectation mismatch\n";}
