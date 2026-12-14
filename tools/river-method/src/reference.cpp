@@ -51,7 +51,8 @@ int main() {
         int loaded=rs.load(rules.c_str());
         std::ostringstream out;
         out << "load=" << loaded << ";error=" << hex(rs.getParserError());
-        if (loaded==0) for (size_t i=0;i<methods.size();++i) {
+        // RulesSet::load returns a positive rule count on success, zero on error.
+        if (loaded>0) for (size_t i=0;i<methods.size();++i) {
             modsecurity::Transaction tx(ms,&rs,nullptr);
             int c=tx.processConnection("127.0.0.1",12345,"127.0.0.1",80);
             int u=tx.processURI("/example",methods[i].c_str(),"HTTP/1.1");
