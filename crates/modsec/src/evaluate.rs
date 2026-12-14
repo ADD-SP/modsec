@@ -196,7 +196,10 @@ pub(super) fn request_headers(
                             if request_body_processor != "XML" {
                                 None
                             } else {
-                                let query = selector.split_once(':').map(|(_, query)| query).unwrap_or("");
+                                let query = selector
+                                    .split_once(':')
+                                    .map(|(_, query)| query)
+                                    .unwrap_or("");
                                 let body = request.request_body().unwrap_or_default();
                                 let source = std::str::from_utf8(body).map_err(|_| {
                                     TransactionError::State(StateError::PreviousExecutionFailed)
@@ -204,10 +207,17 @@ pub(super) fn request_headers(
                                 let values = crate::xml::select(source, query).map_err(|_| {
                                     TransactionError::State(StateError::PreviousExecutionFailed)
                                 })?;
-                                Some(values.into_iter().map(|value| crate::variables::Value {
-                                    key: None,
-                                    bytes: std::borrow::Cow::Owned(value.value.into_bytes()),
-                                }).collect())
+                                Some(
+                                    values
+                                        .into_iter()
+                                        .map(|value| crate::variables::Value {
+                                            key: None,
+                                            bytes: std::borrow::Cow::Owned(
+                                                value.value.into_bytes(),
+                                            ),
+                                        })
+                                        .collect(),
+                                )
                             }
                         } else if let Some(selected) = &selected {
                             let family = selector
