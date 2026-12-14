@@ -1,6 +1,6 @@
 //! Semantic validation and lowering into the immutable executable rule IR.
 
-use crate::{LoadError, Rule};
+use crate::{LoadError, Rule, RuleEngineMode};
 
 /// Syntax values emitted by the generated PEG frontend.
 pub(super) enum Statement {
@@ -19,15 +19,19 @@ pub(super) enum Statement {
 /// Validate parsed statements and compile their supported semantics.
 pub(super) fn compile(
     statements: impl IntoIterator<Item = Statement>,
-) -> Result<(bool, Vec<Rule>), LoadError> {
-    let mut enabled = false;
+) -> Result<(RuleEngineMode, Vec<Rule>), LoadError> {
+    let mut mode = None;
     let mut rules = Vec::new();
     let mut ids = std::collections::HashSet::new();
     for statement in statements {
         match statement {
-            Statement::Engine { value, line: _ } if value == "On" => enabled = true,
-            Statement::Engine { line, .. } => {
-                return Err(LoadError::new(line, "only `SecRuleEngine On` is supported"));
+            Statement::Engine { value, line } => {
+                mode = Some(match value.as_str() {
+                    "On" => RuleEngineMode::On,
+                    "Off" => RuleEngineMode::Off,
+                    "DetectionOnly" => RuleEngineMode::DetectionOnly,
+                    _ => return Err(LoadError::new(line, "invalid SecRuleEngine mode")),
+                });
             }
             Statement::Rule {
                 variable,
@@ -91,8 +95,6 @@ pub(super) fn compile(
             }
         }
     }
-    if !enabled {
-        return Err(LoadError::new(1, "missing `SecRuleEngine On`"));
-    }
-    Ok((enabled, rules))
+    let mode = mode.ok_or_else(|| LoadError::new(1, "missing `SecRuleEngine`"))?;
+    Ok((mode, rules))
 }

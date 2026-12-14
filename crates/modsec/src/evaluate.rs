@@ -3,10 +3,7 @@
 use crate::{Outcome, Rule};
 
 /// Evaluate phase-one rules in source order; the first matching deny terminates.
-pub(super) fn request_headers(enabled: bool, rules: &[Rule], method: &[u8]) -> Outcome {
-    if !enabled {
-        return Outcome::Continue;
-    }
+pub(super) fn request_headers(rules: &[Rule], method: &[u8]) -> Outcome {
     rules
         .iter()
         .find(|rule| rule.phase == 1 && method == rule.method.as_bytes())
@@ -43,13 +40,12 @@ mod tests {
             },
         ];
         assert_eq!(
-            request_headers(true, &rules, b"POST"),
+            request_headers(&rules, b"POST"),
             Outcome::Deny {
                 status: 402,
                 rule_id: 2
             }
         );
-        assert_eq!(request_headers(true, &rules, b"GET"), Outcome::Continue);
-        assert_eq!(request_headers(false, &rules, b"POST"), Outcome::Continue);
+        assert_eq!(request_headers(&rules, b"GET"), Outcome::Continue);
     }
 }

@@ -1,6 +1,6 @@
 //! A synchronous, safe-Rust ModSecurity rule engine prototype.
 //!
-//! The first slice supports `SecRuleEngine On` and one-line `SecRule`
+//! The first slice supports `SecRuleEngine On|Off|DetectionOnly` and one-line `SecRule`
 //! directives using `REQUEST_METHOD`, `@streq`, `id`, `phase:1`, `deny`, and
 //! `status`. Unsupported syntax is rejected rather than ignored.
 
@@ -86,6 +86,17 @@ pub enum Outcome {
     Deny { status: u16, rule_id: u32 },
 }
 
+/// Rule-engine mode configured by `SecRuleEngine`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum RuleEngineMode {
+    /// Evaluate rules and apply disruptive actions.
+    On,
+    /// Do not evaluate rules.
+    Off,
+    /// Evaluate rules but suppress disruptive interventions.
+    DetectionOnly,
+}
+
 #[derive(Debug, Clone)]
 struct Rule {
     method: String,
@@ -96,7 +107,7 @@ struct Rule {
 /// Immutable, shareable compiled ruleset.
 #[derive(Debug, Clone)]
 pub struct RuleSet {
-    enabled: bool,
+    mode: RuleEngineMode,
     rules: Vec<Rule>,
 }
 impl RuleSet {
@@ -182,8 +193,8 @@ impl Engine {
                 line,
             });
         }
-        let (enabled, rules) = compile::compile(statements)?;
-        Ok(RuleSet { enabled, rules })
+        let (mode, rules) = compile::compile(statements)?;
+        Ok(RuleSet { mode, rules })
     }
 }
 
@@ -208,13 +219,14 @@ impl Transaction<'_, '_> {
             return Outcome::Continue;
         }
         self.processed = true;
-        if !self.ruleset.enabled {
+        if self.ruleset.mode == RuleEngineMode::Off {
             return Outcome::Continue;
         }
-        evaluate::request_headers(
-            self.ruleset.enabled,
-            &self.ruleset.rules,
-            self.request.method,
-        )
+        let outcome = evaluate::request_headers(&self.ruleset.rules, self.request.method);
+        if self.ruleset.mode == RuleEngineMode::DetectionOnly {
+            Outcome::Continue
+        } else {
+            outcome
+        }
     }
 }

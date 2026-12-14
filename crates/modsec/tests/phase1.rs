@@ -55,7 +55,40 @@ fn unsupported_syntax_is_an_error() {
             .load("SecRuleEngine On\nSecRule REQUEST_URI \"@streq /\" \"id:1,phase:1,deny\"\n")
             .is_err()
     );
-    assert!(Engine.load("SecRuleEngine Off\n").is_err());
+    assert!(Engine.load("SecRuleEngine Invalid\n").is_err());
+}
+
+#[test]
+fn engine_modes_control_disruptive_actions_and_repeated_mode_uses_last_value() {
+    let rule = "SecRule REQUEST_METHOD \"@streq POST\" \"id:8,phase:1,deny,status:418\"\n";
+    for (mode, expected) in [
+        (
+            "On",
+            Outcome::Deny {
+                status: 418,
+                rule_id: 8,
+            },
+        ),
+        ("Off", Outcome::Continue),
+        ("DetectionOnly", Outcome::Continue),
+    ] {
+        let source = format!("SecRuleEngine {mode}\n{rule}");
+        let rules = Engine.load(&source).unwrap();
+        let mut tx = rules.transaction(Request::new("POST"));
+        assert_eq!(tx.process_request_headers(), expected, "mode {mode}");
+    }
+
+    let rules = Engine
+        .load(&format!("SecRuleEngine Off\nSecRuleEngine On\n{rule}"))
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("POST"));
+    assert_eq!(
+        tx.process_request_headers(),
+        Outcome::Deny {
+            status: 418,
+            rule_id: 8
+        }
+    );
 }
 #[test]
 fn malformed_rule_reports_line() {
