@@ -323,6 +323,7 @@ pub enum Severity {
 pub struct RuleSet {
     mode: RuleEngineMode,
     audit_engine: AuditEngineMode,
+    audit_relevant_status: regex::Regex,
     rules: Vec<Rule>,
     collections: collections::CollectionStore,
     global_collection: collections::GlobalCollection,
@@ -464,6 +465,8 @@ impl Engine {
         let mut request_body_json_depth_limit = 512usize;
         let mut response_body_mime_types_cleared = false;
         let mut audit_engine = AuditEngineMode::Off;
+        let mut audit_relevant_status = regex::Regex::new("^(?:5\\d\\d|4\\d\\d)$")
+            .map_err(|error| LoadError::new(1, format!("invalid default audit status regex: {error}")))?;
         for logical in source_map.logical_lines() {
             let original_text = logical.text();
             let normalized_text;
@@ -516,6 +519,11 @@ impl Engine {
                             "relevantonly" => AuditEngineMode::RelevantOnly,
                             _ => return Err(LoadError::new(line, "invalid SecAuditEngine value")),
                         };
+                        continue;
+                    }
+                    name if name.eq_ignore_ascii_case("SecAuditLogRelevantStatus") => {
+                        audit_relevant_status = regex::Regex::new(directive.body.trim())
+                            .map_err(|error| LoadError::new(line, format!("invalid SecAuditLogRelevantStatus regex: {error}")))?;
                         continue;
                     }
                     "SecRequestBodyLimit" => {
@@ -694,6 +702,7 @@ impl Engine {
         Ok(RuleSet {
             mode,
             audit_engine,
+            audit_relevant_status,
             rules,
             collections: collections::CollectionStore::default(),
             global_collection: collections::GlobalCollection::new(),
@@ -1097,10 +1106,11 @@ impl<'s, 'r> Transaction<'s, 'r> {
             match self.audit_override.unwrap_or(self.ruleset.audit_engine) {
                 AuditEngineMode::Off => false,
                 AuditEngineMode::On => true,
-                AuditEngineMode::RelevantOnly => self
-                    .messages
-                    .iter()
-                    .any(|message| message.audit_logging == Some(true)),
+                AuditEngineMode::RelevantOnly => {
+                    self.request.response_status().is_some_and(|status| {
+                        self.ruleset.audit_relevant_status.is_match(status.to_string().as_bytes()).unwrap_or(false)
+                    }) || self.messages.iter().any(|message| message.audit_logging == Some(true))
+                }
             },
         );
         Ok(outcome)
