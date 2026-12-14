@@ -1,34 +1,45 @@
-# 离线 CRS 回归测试适配
+# 离线 CRS 回归适配器
 
-本目录定义所提供 OWASP CRS 回归测试夹具的离线适配边界，不修改夹具，也不运行上游 FTW 客户端/服务器测试框架。`tests/regression/CRS_Tests.py` 会向服务器发送 HTTP 请求、通过 Docker 查找服务并检查服务器日志；这些机制不符合本项目禁止网络测试的约束。
+本目录定义对所提供 OWASP CRS 回归夹具的离线适配边界。不会修改夹具，也不会运行上游 FTW 客户端/服务器测试框架。`tests/regression/CRS_Tests.py` 会发送 HTTP 请求、发现 Docker 并检查服务器日志，这些机制不符合本项目禁止联网的验证约束。
+
+## 本地阶段适配器
+
+在验证环境安装固定版本解析器（不属于生产引擎）：
+
+```sh
+python3 -m pip install 'PyYAML==6.0.2'
+python3 -m unittest discover -s verification/crs_offline -p 'test_*.py'
+```
+
+PyYAML 6.0.2 是成熟版本（发布于 2024-09-29），采用 MIT 许可；选择它是因为缩进正则无法忠实恢复 YAML 语义。适配器使用 `yaml.safe_load`，不启用任意 Python 对象构造器。该依赖不是 Rust/运行时依赖。可复现环境应使用上述精确版本，并在运行记录中保留常规包管理器来源及哈希。
+
+`adapter.py` 按原顺序物化每个用例和阶段，保留来源/测试/规则标识、完整解码后的 FTW `input` 映射及原始 `output` 谓词映射。文本请求/响应值提供 UTF-8 字节视图；缺失字段保持缺失，任意嵌套值仍可从 `input` 读取。`dest_addr` 和 `port` 仅作为惰性夹具数据保留，绝不作为目标地址。`evaluate_log_ids` 只评估显式日志规则 ID 谓词；其余谓词原样保留，调用方必须评估或报告为不支持。函数只返回失败，不会伪造观测成功。错误包含来源/用例/阶段上下文。夹具字节串按 YAML 标量解码规则处理；原始夹具文件也应保留并计算哈希以便字节级溯源。
 
 ## 来源与清单
 
-所提供目录为 `/opt/owasp-crs-4.31.0`；任务书指定 CRS 提交 `af4996c059bb1bdfc269f685b5c816d33027f242`。该目录没有 `.git` 元数据，因此无法在本地核实提交身份。在将生成的清单作为固定来源证据之前，须通过获准的离线来源核验流程确认夹具树与该提交一致。运行以下命令生成确定性清单（相对路径、SHA-256、测试 ID 和阶段数）：
+所提供树为 `/opt/owasp-crs-4.31.0`；任务书指定 CRS 提交 `af4996c059bb1bdfc269f685b5c816d33027f242`。该目录没有 `.git` 元数据，因此无法在本地验证提交身份。将生成的清单视为固定来源证据前，须通过获准的离线来源流程核实夹具树与该提交一致。使用以下命令生成确定性清单（相对路径、SHA-256、测试 ID 及阶段计数）：
 
 ```sh
 python3 verification/crs_offline/inventory.py /opt/owasp-crs-4.31.0/tests/regression/tests
 ```
 
-清单工具仅使用 Python 标准库，不执行夹具内容。它会报告所有 YAML 文件，不会按能力支持、测试结果或类别筛选用例。
+清单工具仅使用 Python 标准库，不执行夹具内容，并报告每个 YAML 文件；不会按支持情况、结果或类别筛选。
 
-## 忠实的本地回放约定
+## 本地回放契约
 
-每个 YAML `tests[]` 条目是一个用例，按源文件顺序处理。其 `stages[]` 是同一用例中的顺序阶段，必须全部保留，包括响应输入。每个阶段的 `input` 都通过引擎进程内事务 API 输入。不得使用 `dest_addr`、`port`、HTTP 客户端、子进程、Docker、在线服务或夹具指定的外部目标。保留方法、URI、协议版本、请求头、正文/数据及引擎 API 接受的响应字段和值。缺失字段继续保持缺失；除非引擎契约要求，否则不得注入常规框架默认值；若确有需要，须记录差异。
+每个 YAML `tests[]` 条目是一个用例；其 `stages[]` 按顺序属于同一用例。必须保留所有阶段，包括响应输入。通过引擎进程内事务 API 处理每阶段的 `input`。禁止使用 `dest_addr`、`port`、HTTP 客户端、子进程、Docker 或夹具定义的外部目标。method、URI、协议版本、headers、body/data 和任何响应字段均须按引擎 API 接受的字节/值保留。缺失字段保持缺失；不得擅自填入普通框架默认值；若引擎契约要求默认值，须记录差异。
 
-针对对应阶段的进程内可观察记录评估每条 `output` 断言。特别是 `output.log.expect_ids`/`expect_id` 和 `no_expect_ids`/`no_expect_id` 断言该阶段事务日志中规则 ID 的存在或缺失；`output.status` 及其他输出字段仍是独立断言，不能替代日志断言。保留测试/用例/阶段标识；不支持的断言须报告为“不支持”，不得算作通过。即使引擎不能实现某个断言或输入字段，也须运行完整夹具清单。
+对相应阶段的进程内观测记录评估 `output` 谓词。尤其是 `output.log.expect_ids`/`expect_id` 和 `no_expect_ids`/`no_expect_id`，断言该阶段事务日志中规则 ID 的存在或缺失；`output.status` 等其他输出字段是独立谓词，不可替代日志谓词。保留测试/用例/阶段标识；不支持的谓词须报告为不支持，不能判通过。即使引擎尚不能实现某谓词或输入字段，也须运行完整夹具清单。
 
-适配器须捕获 §5.3 要求的完整可观察记录（加载结果/配置/规则；每个阶段的宿主结果、错误/提前终止、匹配/捕获、规则/动作效果、变量/集合、干预和日志）。Rust 引擎与 v3.0.17 参照实现须使用相同本地夹具、配置、初始状态和阶段顺序进行比较。参照调用端必须使用进程内 API 绑定，而非上游网络测试框架。当前初始仓库中没有参照适配器或引擎，因此本文定义的是约定，并不表示兼容回放器已经完成。
+适配器须捕获 §5.3 所要求的完整可观察记录（加载结果/配置/规则；每阶段宿主结果、错误/提前终止、匹配/捕获、规则/动作效果、变量/集合、干预及日志）。用相同本地夹具/配置/初始状态及阶段顺序比较 Rust 与 v3.0.17 参考实现。参考调用方必须是进程内 API 绑定，不能使用上游网络测试框架。本仓库初始快照没有参考适配器或引擎，因此本文档不代表已有兼容运行器。
 
-## 区分配置与启动默认值
+上游回归默认配置并非引擎启动配置。`conftest.py` 默认选用 `modsec2-apache`；`config.ini` 配置框架/日志位置；测试假定文档所述 DetectionOnly 配置及其他 CRS 调优值。适配器必须分别明确表示 CRS setup、包含顺序、引擎启动配置及逐用例阶段输入。不得从 FTW 夹具推断启动设置或静默继承框架默认值。运行报告记录精确 setup 和生效规则包含范围。
 
-上游回归测试默认值不等同于引擎启动配置。`conftest.py` 默认选择 `modsec2-apache`，`config.ini` 包含测试框架/日志位置，测试则依赖文档所述 DetectionOnly 设置及其他 CRS 参数。适配器必须分别建模 CRS setup、包含顺序、引擎启动配置和每个用例阶段输入。不得从 FTW 夹具推断启动设置或静默继承测试框架默认值。运行报告中须记录准确设置和生效的规则包含情况。
+## 检查过的参考文件
 
-## 检查过的参照来源
+- `tests/regression/README.md`：上游 FTW 需求及 DetectionOnly 测试配置。
+- `tests/regression/conftest.py`：默认框架配置选择。
+- `tests/regression/CRS_Tests.py`：一个 FTW 测试会逐阶段请求，并通过服务器标记检查日志。
+- `tests/regression/tests/REQUEST-911-METHOD-ENFORCEMENT/911100.yaml`：每个 `test_id` 含有序阶段和显式 `expect_ids`/`no_expect_ids` 断言。
 
-- `tests/regression/README.md`：上游 FTW 要求和 DetectionOnly 测试设置。
-- `tests/regression/conftest.py`：测试框架默认配置选择。
-- `tests/regression/CRS_Tests.py`：一个 FTW 测试会依次执行用例的所有阶段；日志检查器使用服务器标记和 HTTP 请求。
-- 示例 `tests/regression/tests/REQUEST-911-METHOD-ENFORCEMENT/911100.yaml`：每个 `test_id` 有顺序阶段及明确的 `expect_ids`/`no_expect_ids` 断言。
-
-以上观察基于所提供的夹具副本；缺少 `.git` 元数据是来源核验限制。
+以上观察来自所提供的夹具副本；本地缺少 `.git` 元数据是来源验证限制。

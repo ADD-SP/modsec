@@ -1,0 +1,39 @@
+"""Known-answer and boundary tests for local FTW stage materialization."""
+from __future__ import annotations
+
+import unittest
+
+from adapter import FixtureError, evaluate_log_ids, parse_fixture
+
+
+class AdapterTests(unittest.TestCase):
+    def test_preserves_order_absence_bytes_response_and_predictions(self) -> None:
+        source = b'''rule_id: 42\ntests:\n- test_id: case-a\n  stages:\n  - input:\n      method: POST\n      uri: "/caf\\u00e9"\n      data: "a\\x00b"\n      response_status: "200 OK"\n      dest_addr: 127.0.0.1\n    output:\n      log:\n        expect_ids: [42]\n        no_expect_ids: [43]\n  - input: {method: GET}\n    output: {status: 200}\n'''
+        cases = parse_fixture(source, "known.yaml")
+        self.assertEqual(len(cases), 1)
+        self.assertEqual([s.index for s in cases[0].stages], [0, 1])
+        first, second = cases[0].stages
+        self.assertEqual(first.request_bytes["uri"], "/café".encode())
+        self.assertEqual(first.request_bytes["data"], b"a\x00b")
+        self.assertEqual(first.response_bytes["response_status"], b"200 OK")
+        self.assertEqual(first.input["dest_addr"], "127.0.0.1")  # data only, never contacted
+        self.assertNotIn("version", second.input)
+        self.assertEqual(first.predictions["log"]["expect_ids"], [42])
+        self.assertEqual(evaluate_log_ids(first.predictions, {42}), [])
+        self.assertEqual(evaluate_log_ids(first.predictions, set()), [
+            "expect_ids 42: absent"])
+
+    def test_rejects_malformed_shape_and_nontext_request_bytes(self) -> None:
+        with self.assertRaisesRegex(FixtureError, "expected mapping"):
+            parse_fixture(b"tests: nope\n")
+        with self.assertRaisesRegex(FixtureError, "expected text"):
+            parse_fixture(b"tests: [{test_id: 1, stages: [{input: {method: 3}}]}]")
+
+    def test_no_predictions_and_unknown_predicates_are_not_fabricated(self) -> None:
+        self.assertEqual(evaluate_log_ids(None, set()), [])
+        case, = parse_fixture(b"rule_id: 1\ntests: [{test_id: 1, stages: [{input: {}, output: {status: 403}}]}]")
+        self.assertEqual(case.stages[0].predictions, {"status": 403})
+
+
+if __name__ == "__main__":
+    unittest.main()
