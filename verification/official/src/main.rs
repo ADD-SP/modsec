@@ -351,6 +351,32 @@ fn main() {
         executor.stop();
         return;
     }
+    if args.first().is_some_and(|x| x == "--reference-regression") {
+        args.remove(0);
+        let Some(executable) = args.first() else {
+            eprintln!("--reference-regression requires the compiled header_reference executable");
+            std::process::exit(2);
+        };
+        let mut child = match ReferenceExecutor::spawn(executable, None) {
+            Ok(child) => child,
+            Err(error) => {
+                eprintln!("reference regression: {error}");
+                std::process::exit(1);
+            }
+        };
+        for line in io::stdin().lock().lines().map_while(Result::ok) {
+            let result = regression_reference_record(&mut child, &line);
+            match result {
+                Ok(record) => println!("{record}"),
+                Err((record, error)) => {
+                    eprintln!("reference regression: {error}");
+                    println!("{record}");
+                }
+            }
+        }
+        child.stop();
+        return;
+    }
     if args.first().is_some_and(|x| x == "--ingest") {
         for line in io::stdin().lock().lines().map_while(Result::ok) {
             let result = (|| -> Result<Value, String> {
@@ -570,6 +596,90 @@ struct TransportFailure {
     status: String,
 }
 
+/// Runs a regression record only when its rules are a deliberately narrow,
+/// self-contained in-memory subset. Unsupported cases are retained as raw
+/// records with an explicit failure status rather than silently discarded.
+fn regression_reference_record(
+    executor: &mut ReferenceExecutor,
+    line: &str,
+) -> Result<Value, (Value, String)> {
+    let mut record: Value = serde_json::from_str(line).map_err(|e| {
+        (
+            json!({"raw_jsonl":line,"status":"invalid_json"}),
+            e.to_string(),
+        )
+    })?;
+    let id = record.get("id").cloned().unwrap_or(Value::Null);
+    let rules = record.get("rules").and_then(Value::as_str).unwrap_or("");
+    // No includes, external operators, scripts, outbound actions, or side effects.
+    let safe = rules.lines().all(|line| {
+        let s = line.trim();
+        s.is_empty()
+            || s.starts_with('#')
+            || s == "SecRuleEngine On"
+            || (s.starts_with("SecRule ")
+                && ![
+                    "exec",
+                    "lua",
+                    "logdata",
+                    "sanitise",
+                    "ctl:",
+                    "@pmFromFile",
+                    "@ipMatchFromFile",
+                    "@rsub",
+                    "@detectSQLi",
+                    "@detectXSS",
+                ]
+                .iter()
+                .any(|bad| s.to_ascii_lowercase().contains(&bad.to_ascii_lowercase()))
+                && !s.contains("Include"))
+    });
+    if !safe {
+        record["reference"] = json!({"status":"unsupported_unsafe_configuration","errors":[{"display":"configuration is outside the safe in-memory regression subset"}]});
+        return Ok(
+            json!({"id":id,"record":record,"raw_jsonl":line,"status":"unsupported_unsafe_configuration"}),
+        );
+    }
+    let tx = record
+        .get("transactions")
+        .and_then(Value::as_array)
+        .and_then(|x| x.first())
+        .cloned()
+        .unwrap_or(json!({}));
+    let get = |k: &str, d: &str| tx.get(k).and_then(Value::as_str).unwrap_or(d).to_owned();
+    let fields = std::iter::once(hex(rules.as_bytes()))
+        .chain(
+            [get("uri", "/"), get("method", "GET"), get("version", "1.1")]
+                .iter()
+                .map(|s| hex(s.as_bytes())),
+        )
+        .chain(
+            tx.get("request_headers")
+                .and_then(Value::as_array)
+                .into_iter()
+                .flatten()
+                .filter_map(|h| {
+                    Some(format!(
+                        "{}:{}",
+                        hex(h.get(0)?.as_str()?.as_bytes()),
+                        hex(h.get(1)?.as_str()?.as_bytes())
+                    ))
+                }),
+        )
+        .collect::<Vec<_>>();
+    let row = format!("{}\n", fields.join("\t"));
+    let output = executor.exchange(&row).map_err(|e| {
+        (
+            json!({"id":id,"record":record,"raw_jsonl":line,"status":e.status}),
+            e.reason,
+        )
+    })?;
+    record["reference"] = output.clone();
+    Ok(
+        json!({"id":id,"record":record,"raw_jsonl":line,"status":output.get("status").cloned().unwrap_or(json!("observed"))}),
+    )
+}
+
 fn protocol_fields(response: &str) -> Vec<&str> {
     let line = response.strip_suffix('\n').unwrap_or(response);
     let line = line.strip_suffix('\r').unwrap_or(line);
@@ -719,6 +829,41 @@ impl ReferenceExecutor {
             record["ledger"]["reference"]["status"] = json!("execution_error");
         }
         Ok(record)
+    }
+    fn exchange(&mut self, row: &str) -> Result<Value, TransportFailure> {
+        self.writer
+            .write_all(row.as_bytes())
+            .and_then(|_| self.writer.flush())
+            .map_err(|e| TransportFailure {
+                reason: e.to_string(),
+                status: "write_error".into(),
+            })?;
+        let response = self
+            .reader
+            .recv_timeout(Duration::from_secs(35))
+            .map_err(|e| TransportFailure {
+                reason: e.to_string(),
+                status: "read_error".into(),
+            })?
+            .map_err(|e| TransportFailure {
+                reason: e.to_string(),
+                status: "read_error".into(),
+            })?;
+        let f = protocol_fields(&response);
+        if f.first() == Some(&"error") {
+            return Ok(
+                json!({"status":"rule_load_failure","errors":[{"display":String::from_utf8_lossy(&unhex(f.get(1).copied().unwrap_or(""))).to_string()}]}),
+            );
+        }
+        if f.len() < 4 {
+            return Err(TransportFailure {
+                reason: "malformed header response".into(),
+                status: "protocol_error".into(),
+            });
+        }
+        Ok(
+            json!({"status":"observed","intervention":f[1]=="1","http_status":f[2],"redirect_url":String::from_utf8_lossy(&unhex(f[3])).to_string()}),
+        )
     }
     fn stop(&mut self) {
         let _ = self.child.kill();
@@ -1003,12 +1148,25 @@ mod tests {
         let base = json!({"id":"case.json#0","original":original,"ledger":{"reference":{"status":"observed"},"implementation":{"status":"pending","errors":[{"display":"native loader error"}]},"assertions":[assertion],"compatibility":"pending"}});
         fs::write(&reference, format!("{base}\n")).unwrap();
         let mut candidate = base.clone();
-        candidate["ledger"]["assertions"][0]["implementation"] = json!({"observed":false,"assertion":"fail"});
+        candidate["ledger"]["assertions"][0]["implementation"] =
+            json!({"observed":false,"assertion":"fail"});
         fs::write(&candidate_path, format!("{}\n", json!({"case":candidate}))).unwrap();
-        join_report(reference.to_str().unwrap(), candidate_path.to_str().unwrap(), output.to_str().unwrap()).unwrap();
-        let joined: Value = serde_json::from_str(fs::read_to_string(output).unwrap().trim()).unwrap();
-        assert_eq!(joined["ledger"]["discrepancies"].as_array().unwrap().len(), 1);
-        assert_eq!(joined["ledger"]["implementation"]["errors"][0]["display"], "native loader error");
+        join_report(
+            reference.to_str().unwrap(),
+            candidate_path.to_str().unwrap(),
+            output.to_str().unwrap(),
+        )
+        .unwrap();
+        let joined: Value =
+            serde_json::from_str(fs::read_to_string(output).unwrap().trim()).unwrap();
+        assert_eq!(
+            joined["ledger"]["discrepancies"].as_array().unwrap().len(),
+            1
+        );
+        assert_eq!(
+            joined["ledger"]["implementation"]["errors"][0]["display"],
+            "native loader error"
+        );
         assert_eq!(joined["ledger"]["compatibility"], "pending");
         fs::remove_dir_all(dir).unwrap();
     }
