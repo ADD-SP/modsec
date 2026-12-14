@@ -351,6 +351,7 @@ impl RuleSet {
                 .map(|_| "URLENCODED".to_owned())
                 .unwrap_or_default(),
             request_body_arguments: None,
+            query_arguments: None,
             collections: self.collections.clone(),
         }
     }
@@ -596,6 +597,8 @@ pub struct Transaction<'s, 'r> {
     removed_rule_ids: Vec<RuleIdRemoval>,
     request_body_processor: String,
     request_body_arguments: Option<Vec<OwnedArgument<'r>>>,
+    /// URI query arguments parsed once for this transaction; decoded bytes are owned.
+    query_arguments: Option<Vec<OwnedArgument<'r>>>,
     collections: collections::CollectionStore,
 }
 /// A rule-associated message recorded by one transaction.
@@ -750,20 +753,21 @@ impl<'s, 'r> Transaction<'s, 'r> {
         // URI-derived arguments are transaction-local: decoded bytes are owned
         // only for this evaluation, while unchanged components stay borrowed.
         // Explicit host-provided source/legacy arguments take precedence.
-        let parsed_query =
-            if self.request.query_arguments().is_none() && !self.request.has_legacy_arguments() {
-                parse_query(
-                    self.request.uri(),
-                    FormLimits {
-                        max_bytes: 1_048_576,
-                        max_fields: 10_000,
-                    },
-                )
-                .map_err(|_| TransactionError::State(state::StateError::PreviousExecutionFailed))?
-            } else {
-                None
-            };
-        let query_arguments: Vec<Argument<'_>> = parsed_query
+        if self.request.query_arguments().is_none()
+            && !self.request.has_legacy_arguments()
+            && self.query_arguments.is_none()
+        {
+            self.query_arguments = parse_query(
+                self.request.uri(),
+                FormLimits {
+                    max_bytes: 1_048_576,
+                    max_fields: 10_000,
+                },
+            )
+            .map_err(|_| TransactionError::State(state::StateError::PreviousExecutionFailed))?;
+        }
+        let query_arguments: Vec<Argument<'_>> = self
+            .query_arguments
             .as_deref()
             .unwrap_or_default()
             .iter()
@@ -772,7 +776,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 value: argument.value.as_bytes(),
             })
             .collect();
-        let evaluation_request = if parsed_query.is_some() {
+        let evaluation_request = if self.query_arguments.is_some() {
             self.request
                 .with_argument_sources(Some(&query_arguments), self.request.form_arguments())
         } else {
