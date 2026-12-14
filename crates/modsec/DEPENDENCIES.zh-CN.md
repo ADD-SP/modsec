@@ -26,4 +26,4 @@ curl -fsSL https://crates.io/api/v1/crates/pcre2/0.2.11 | jq -r '.version.create
 
 ## 推荐配置仅加载检查
 
-完整固定版 `crates/modsec/tests/data/modsecurity.conf-recommended` 样本可完成词法分析，并解析全部 31 条活动语句（`cargo test -p modsec --test recommended_config_syntax --locked -- --ignored --nocapture`）。另行进行的仅加载探测调用 `Engine.load(include_str!(...))`，在第 62 行返回 `LoadError`（`invalid or unsupported directive syntax`）。这记录已知加载范围限制，不代表完整推荐配置加载成功；未执行事务。
+完整固定版 `crates/modsec/tests/data/modsecurity.conf-recommended` 样本可完成词法分析，并解析全部 31 条活动语句（`cargo test -p modsec --test recommended_config_syntax --locked -- --ignored --nocapture`）。另行进行的仅加载探测调用 `Engine.load(include_str!(...))`，在第 198 行（首个活动指令 `SecTmpDir /tmp/`）返回 `LoadError`（`invalid or unsupported directive syntax`）。这记录已知加载范围限制，不代表完整推荐配置加载成功；未执行事务。

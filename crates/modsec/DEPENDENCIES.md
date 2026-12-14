@@ -40,4 +40,4 @@ The prior `cc`, `find-msvc-tools`, and `getrandom` failures were addressed: `cc`
 
 ## Recommended configuration load-only check
 
-The intact pinned `crates/modsec/tests/data/modsecurity.conf-recommended` fixture lexes and parses all 31 active statements (`cargo test -p modsec --test recommended_config_syntax --locked -- --ignored --nocapture`). A separate load-only probe using `Engine.load(include_str!(...))` returns `LoadError` at line 62 (`invalid or unsupported directive syntax`). This records a known load-scope limitation, not a successful full recommended-config load. No transactions were run.
+The intact pinned `crates/modsec/tests/data/modsecurity.conf-recommended` fixture lexes and parses all 31 active statements (`cargo test -p modsec --test recommended_config_syntax --locked -- --ignored --nocapture`). A separate load-only probe using `Engine.load(include_str!(...))` returns `LoadError` at line 198, the first active `SecTmpDir /tmp/` directive (`invalid or unsupported directive syntax`). This records a known load-scope limitation, not a successful full recommended-config load. No transactions were run.
