@@ -136,6 +136,7 @@ pub(super) fn compile(
                     id: 0,
                     phase: 1,
                     transformations: Vec::new(),
+                    multi_match: false,
                     log: false,
                     message: None,
                     logdata: None,
@@ -373,6 +374,7 @@ pub(super) fn compile(
                     id,
                     phase,
                     transformations: Vec::new(),
+                    multi_match: false,
                     log,
                     message,
                     logdata,
@@ -532,6 +534,7 @@ pub(super) fn compile(
                 let (mut tags, mut version, mut severity) = (Vec::new(), None, None);
                 let mut compiled_actions = Vec::new();
                 let mut transformations = Vec::new();
+                let mut multi_match = false;
                 for entry in parsed {
                     let action = entry.name;
                     let raw_value = entry.argument;
@@ -622,6 +625,11 @@ pub(super) fn compile(
                                 }
                             }),
                         }
+                    } else if action == "multiMatch" {
+                        if value.is_some() {
+                            return Err(LoadError::new(line, "multiMatch takes no argument"));
+                        }
+                        multi_match = true;
                     } else if action == "tag" {
                         let tag = value.filter(|v| !v.is_empty()).ok_or_else(|| {
                             LoadError::new(line, "tag requires a non-empty value")
@@ -912,6 +920,7 @@ pub(super) fn compile(
                     id,
                     phase,
                     transformations,
+                    multi_match,
                     log: inherited.as_ref().map_or(log, |d| d.log),
                     message,
                     logdata,
