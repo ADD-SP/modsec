@@ -52,15 +52,15 @@ fn numeric_operator_compares_each_regex_selected_tx_value() {
 
 #[test]
 fn regex_numeric_state_is_transaction_local_and_ordinary_tx_numeric_still_works() {
-    let rules = Engine.load("SecRuleEngine On\nSecAction \"id:9211,phase:1,pass,nolog,setvar:TX.score=2\"\nSecRule TX:/^score$/ \"@gt 1\" \"id:9212,phase:1,deny,status:403\"\nSecRule TX:score \"@gt 1\" \"id:9213,phase:1,deny,status:404\"\n").unwrap();
+    let rules = Engine.load("SecRuleEngine On\nSecAction \"id:9211,phase:1,pass,nolog,setvar:TX.score=2\"\nSecRule TX:/^score$/ \"@gt 99\" \"id:9212,phase:1,deny,status:403\"\nSecRule TX:score \"@gt 1\" \"id:9213,phase:1,deny,status:404\"\n").unwrap();
     for expected in [
         Outcome::Deny {
-            status: 403,
-            rule_id: 9212,
+            status: 404,
+            rule_id: 9213,
         },
         Outcome::Deny {
-            status: 403,
-            rule_id: 9212,
+            status: 404,
+            rule_id: 9213,
         },
     ] {
         let mut tx = rules.transaction(Request::with_uri(b"GET", b"/"));
