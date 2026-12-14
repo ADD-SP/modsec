@@ -33,6 +33,9 @@ pub(super) fn compile(
     let mut enabled = false;
     let mut rules = Vec::new();
     let mut ids = std::collections::HashSet::new();
+    // A SecRule without an action list is a chain continuation. Keep its
+    // predicate until the terminal member supplies the chain's metadata/actions.
+    let mut pending_chain = Vec::new();
     for statement in statements {
         match statement {
             Statement::Marker { name, line } => {
@@ -112,6 +115,13 @@ pub(super) fn compile(
                 line,
             } => {
                 let condition = compile_condition(&variable, &operator, line)?;
+                if actions.is_empty() {
+                    pending_chain.push(condition);
+                    continue;
+                }
+                let mut predicates = std::mem::take(&mut pending_chain);
+                predicates.push(condition);
+                let condition = RuleCondition::Group(predicates);
                 let parsed = crate::action_list::parse(&actions)
                     .map_err(|_| LoadError::new(line, "invalid action list"))?;
                 let (mut id, mut status, mut phase, mut deny, mut pass, mut skip, mut skip_after) =
@@ -222,7 +232,7 @@ pub(super) fn compile(
                     compiled_actions.push(RuleAction::SkipAfter { marker });
                 }
                 rules.push(Rule {
-                    condition: RuleCondition::Group(vec![condition]),
+                    condition,
                     actions: if compiled_actions.is_empty() && pass {
                         vec![RuleAction::Pass, RuleAction::Deny { status }]
                     } else {
@@ -236,6 +246,9 @@ pub(super) fn compile(
                 });
             }
         }
+    }
+    if !pending_chain.is_empty() {
+        return Err(LoadError::new(1, "chain is missing a terminal rule"));
     }
     if !enabled {
         return Err(LoadError::new(1, "missing `SecRuleEngine On`"));
