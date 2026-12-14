@@ -673,6 +673,7 @@ pub(super) fn compile(
                                 "normalizePathWin" => crate::Transformation::NormalizePathWin,
                                 "base64Decode" => crate::Transformation::Base64Decode,
                                 "length" => crate::Transformation::Length,
+                                "compressWhitespace" => crate::Transformation::CompressWhitespace,
                                 _ => {
                                     return Err(LoadError::new(
                                         line,
