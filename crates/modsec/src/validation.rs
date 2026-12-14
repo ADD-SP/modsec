@@ -107,7 +107,9 @@ fn parse_endpoint(bytes: &[u8], offset: usize) -> Result<i32, ByteRangeError> {
     let mut magnitude = 0i64;
     for digit in digits {
         saw_digit = true;
-        magnitude = magnitude * 10 + i64::from(*digit - b'0');
+        magnitude = magnitude
+            .saturating_mul(10)
+            .saturating_add(i64::from(*digit - b'0'));
         if magnitude > i64::from(i32::MAX) + i64::from(negative) {
             return Err(ByteRangeError {
                 offset,
@@ -220,6 +222,7 @@ mod tests {
         // ignored suffix as UTF-8.
         assert!(!ByteRange::parse(b"65\xff").unwrap().matches(b"A"));
         assert!(ByteRange::parse(b"256tail").is_err());
+        assert!(ByteRange::parse(&[b'9'; 128]).is_err());
     }
     #[test]
     fn url_encoding_checks_empty_valid_and_malformed() {
