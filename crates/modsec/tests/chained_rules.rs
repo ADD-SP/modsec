@@ -91,22 +91,24 @@ fn interrupted_or_unterminated_chains_are_rejected() {
 fn terminal_chain_actions_keep_ordered_setvar_and_skip_behavior() {
     // v3.0.17 rejects a continuation without an explicit chain starter.
     let invalid = concat!(
-            "SecRuleEngine On\n",
-            "SecRule REQUEST_METHOD \"@streq POST\"\n",
-            "SecRule TX:READY \"@streq yes\" \"id:7003,phase:1,pass,setvar:TX.done=1,skip:1\"\n",
-            "SecRule REQUEST_METHOD \"@streq POST\" \"id:7004,phase:1,deny,status:452\"\n",
-            "SecRule REQUEST_METHOD \"@streq POST\" \"id:7005,phase:1,deny,status:453\"\n"
-        );
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_METHOD \"@streq POST\"\n",
+        "SecRule TX:READY \"@streq yes\" \"id:7003,phase:1,pass,setvar:TX.done=1,skip:1\"\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:7004,phase:1,deny,status:452\"\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:7005,phase:1,deny,status:453\"\n"
+    );
     assert!(Engine.load(invalid).is_err());
 
     // Explicit, identified chain starter has the same terminal skip effect.
-    let rules = Engine.load(concat!(
-        "SecRuleEngine On\n",
-        "SecRule REQUEST_METHOD \"@streq POST\" \"id:7002,phase:1,pass,chain\"\n",
-        "SecRule TX:READY \"@streq yes\" \"id:7003,phase:1,setvar:TX.done=1,skip:1\"\n",
-        "SecRule REQUEST_METHOD \"@streq POST\" \"id:7004,phase:1,deny,status:452\"\n",
-        "SecRule REQUEST_METHOD \"@streq POST\" \"id:7005,phase:1,deny,status:453\"\n"
-    )).unwrap();
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@streq POST\" \"id:7002,phase:1,pass,chain\"\n",
+            "SecRule TX:READY \"@streq yes\" \"id:7003,phase:1,setvar:TX.done=1,skip:1\"\n",
+            "SecRule REQUEST_METHOD \"@streq POST\" \"id:7004,phase:1,deny,status:452\"\n",
+            "SecRule REQUEST_METHOD \"@streq POST\" \"id:7005,phase:1,deny,status:453\"\n"
+        ))
+        .unwrap();
     let mut tx = rules.transaction(Request::new("POST"));
     tx.tx_set("READY", b"yes").unwrap();
     assert_eq!(

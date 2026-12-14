@@ -336,7 +336,7 @@ fn condition_matches(
             parameter,
             negated,
         } => {
-            let value = if let Some(key) = ip_collection_key.as_deref() {
+            let value = if let Some(key) = ip_collection_key {
                 collections
                     .get(
                         Collection::Ip,
