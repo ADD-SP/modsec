@@ -324,21 +324,28 @@ fn execution_error(message: &str) -> Value {
 
 fn main() {
     let fixture_root = std::env::var_os("CANDIDATE_UNIT_FIXTURE_ROOT").map(std::path::PathBuf::from);
-    for line in io::stdin().lock().lines().map_while(Result::ok) {
+    for (line_index, line_result) in io::stdin().lock().lines().enumerate() {
+            let line = match line_result {
+                Ok(line) => line,
+                Err(error) => {
+                    eprintln!("stdin line {}: read error: {error}", line_index + 1);
+                    break;
+                }
+            };
         let result =
             std::panic::catch_unwind(|| serde_json::from_str::<Value>(&line).map(|row| run(&row, fixture_root.as_deref())));
         match result {
             Ok(Ok(observation)) => println!(
                 "{}",
-                json!({"case":serde_json::from_str::<Value>(&line).unwrap_or(Value::Null),"side":"implementation","observation":observation})
+                json!({"line":line_index + 1,"case":serde_json::from_str::<Value>(&line).unwrap_or(Value::Null),"side":"implementation","observation":observation})
             ),
             Ok(Err(error)) => println!(
                 "{}",
-                json!({"case":serde_json::from_str::<Value>(&line).unwrap_or(Value::Null),"side":"implementation","observation":execution_error(&error.to_string())})
+                json!({"line":line_index + 1,"case":serde_json::from_str::<Value>(&line).unwrap_or(Value::Null),"side":"implementation","observation":execution_error(&error.to_string())})
             ),
             Err(_) => println!(
                 "{}",
-                json!({"case":serde_json::from_str::<Value>(&line).unwrap_or(Value::Null),"side":"implementation","observation":execution_error("candidate invocation panicked")})
+                json!({"line":line_index + 1,"case":serde_json::from_str::<Value>(&line).unwrap_or(Value::Null),"side":"implementation","observation":execution_error("candidate invocation panicked")})
             ),
         }
     }

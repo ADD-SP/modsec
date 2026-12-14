@@ -308,7 +308,14 @@ fn main() {
             }
         };
         let mut restarts = 0usize;
-        for line in io::stdin().lock().lines().map_while(Result::ok) {
+        for (line_index, line_result) in io::stdin().lock().lines().enumerate() {
+            let line = match line_result {
+                Ok(line) => line,
+                Err(error) => {
+                    eprintln!("stdin line {}: read error: {error}", line_index + 1);
+                    break;
+                }
+            };
             let result = executor.run(&line);
             match result {
                 Ok(record) => println!("{record}"),
@@ -364,7 +371,14 @@ fn main() {
                 std::process::exit(1);
             }
         };
-        for line in io::stdin().lock().lines().map_while(Result::ok) {
+        for (line_index, line_result) in io::stdin().lock().lines().enumerate() {
+            let line = match line_result {
+                Ok(line) => line,
+                Err(error) => {
+                    eprintln!("stdin line {}: read error: {error}", line_index + 1);
+                    break;
+                }
+            };
             let result = regression_reference_record(&mut child, &line);
             match result {
                 Ok(record) => println!("{record}"),
@@ -390,7 +404,14 @@ fn main() {
                 std::process::exit(1);
             }
         };
-        for line in io::stdin().lock().lines().map_while(Result::ok) {
+        for (line_index, line_result) in io::stdin().lock().lines().enumerate() {
+            let line = match line_result {
+                Ok(line) => line,
+                Err(error) => {
+                    eprintln!("stdin line {}: read error: {error}", line_index + 1);
+                    break;
+                }
+            };
             match regression_reference_record(&mut child, &line) {
                 Ok(mut record) => {
                     let observation = record
@@ -415,7 +436,14 @@ fn main() {
         return;
     }
     if args.first().is_some_and(|x| x == "--ingest") {
-        for line in io::stdin().lock().lines().map_while(Result::ok) {
+        for (line_index, line_result) in io::stdin().lock().lines().enumerate() {
+            let line = match line_result {
+                Ok(line) => line,
+                Err(error) => {
+                    eprintln!("stdin line {}: read error: {error}", line_index + 1);
+                    break;
+                }
+            };
             let result = (|| -> Result<Value, String> {
                 let mut record: Value = serde_json::from_str(&line).map_err(|e| e.to_string())?;
                 let side = record
@@ -476,7 +504,14 @@ fn main() {
         }
         eprintln!("imported {count} cases");
     } else {
-        for line in io::stdin().lock().lines().map_while(Result::ok) {
+        for (line_index, line_result) in io::stdin().lock().lines().enumerate() {
+            let line = match line_result {
+                Ok(line) => line,
+                Err(error) => {
+                    eprintln!("stdin line {}: read error: {error}", line_index + 1);
+                    break;
+                }
+            };
             let out = serde_json::from_str::<Value>(&line)
                 .ok()
                 .and_then(|v| v.get("file").and_then(Value::as_str).map(str::to_owned));
