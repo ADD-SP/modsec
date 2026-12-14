@@ -41,7 +41,7 @@ def main():
         fail("unsupported rules representation")
     frame = str(len(rules)) + "\n"
     frame += "".join(text(rule, "rule") for rule in rules)
-    frame += text(request["method"], "method") + text(request["uri"], "URI") + text("HTTP/1.1", "protocol")
+    frame += text(request["method"], "method") + text(request["uri"], "URI") + text("1.1", "protocol version")
     frame += str(len(headers)) + "\n"
     for name, value in headers.items():
         frame += text(name, "header name") + text(value, "header value")

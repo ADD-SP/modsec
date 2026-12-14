@@ -81,6 +81,34 @@ class NativeMessageTests(unittest.TestCase):
         self.assertEqual(len(messages), 2)
         self.assertTrue(all("duplicate" in m["message"] for m in messages))
 
+    def test_method_and_protocol_known_answers_use_public_transaction_path(self):
+        base = {"title": "synthetic processURI argument known answer",
+                "rules": ["SecRuleEngine On",
+                          'SecRule REQUEST_METHOD "@streq POST" "id:987658,phase:1,deny,status:419"',
+                          'SecRule REQUEST_PROTOCOL "@streq HTTP/1.1" "id:987659,phase:1,deny,status:420"'],
+                "request": {"method": "POST", "uri": "/", "headers": {}},
+                "expected": {"http_code": 419}}
+        with tempfile.NamedTemporaryFile("w", encoding="utf-8") as f:
+            json.dump([base], f); f.flush()
+            result = subprocess.run(["python3", str(SCRIPT), f.name, "0"], text=True, capture_output=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(json.loads(result.stdout)["observed_http_code"], 419)
+        base["request"]["method"] = "GET"
+        base["expected"]["http_code"] = 420
+        with tempfile.NamedTemporaryFile("w", encoding="utf-8") as f:
+            json.dump([base], f); f.flush()
+            result = subprocess.run(["python3", str(SCRIPT), f.name, "0"], text=True, capture_output=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(json.loads(result.stdout)["observed_http_code"], 420)
+        # Protocol's public variable must be derived from the third processURI argument.
+        base["rules"] = ["SecRuleEngine On",
+                         'SecRule REQUEST_PROTOCOL "@streq HTTP/1.1" "id:987659,phase:1,deny,status:420"']
+        base["expected"]["http_code"] = 420
+        with tempfile.NamedTemporaryFile("w", encoding="utf-8") as f:
+            json.dump([base], f); f.flush()
+            result = subprocess.run(["python3", str(SCRIPT), f.name, "0"], text=True, capture_output=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+
     def test_disruptive_rule_uses_transaction_channel_not_log_callback(self):
         record = {"title": "synthetic disruptive message control",
                   "rules": ["SecRuleEngine On",
