@@ -6,6 +6,9 @@
 
 use std::{error::Error, fmt};
 
+mod transformations;
+pub use transformations::{Transformation, apply_transformations};
+
 /// Errors returned while loading the currently supported SecLang subset.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct LoadError {

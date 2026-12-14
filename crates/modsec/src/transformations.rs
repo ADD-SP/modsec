@@ -1,0 +1,177 @@
+//! Safe byte-oriented transformations used before operator evaluation.
+//!
+//! `Cow` keeps unchanged values borrowed and allocates only when a selected
+//! transformation changes the bytes. Transformations are applied in source
+//! order. `None` models `t:none`: it clears earlier transformations from the
+//! current action list; it does not transform bytes itself.
+
+use std::borrow::Cow;
+
+/// A supported byte transformation.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Transformation {
+    /// Reset transformations collected earlier in the same action list.
+    None,
+    /// Convert ASCII uppercase bytes to lowercase.
+    Lowercase,
+    /// Remove ASCII whitespace from both ends.
+    Trim,
+    /// Remove NUL bytes.
+    RemoveNulls,
+    /// Decode valid `%HH` escapes; malformed escapes are preserved verbatim.
+    UrlDecode,
+}
+
+/// Apply a transformation list to bytes, preserving an input borrow when possible.
+///
+/// A `None` entry resets the pending list, matching its role as a transform-list
+/// control action. If there is no effective transformation, the returned `Cow`
+/// borrows `input`.
+///
+/// ```
+/// use modsec::{apply_transformations, Transformation};
+/// let result = apply_transformations(
+///     b"%48ELLO", &[Transformation::UrlDecode, Transformation::Lowercase]);
+/// assert_eq!(result.as_ref(), b"hello");
+/// ```
+pub fn apply_transformations<'a>(
+    input: &'a [u8],
+    transformations: &[Transformation],
+) -> Cow<'a, [u8]> {
+    let start = transformations
+        .iter()
+        .rposition(|item| *item == Transformation::None)
+        .map_or(0, |index| index + 1);
+    let mut value = Cow::Borrowed(input);
+    for transformation in &transformations[start..] {
+        value = match transformation {
+            Transformation::None => value,
+            Transformation::Lowercase => map_if_changed(value, |byte| byte.to_ascii_lowercase()),
+            Transformation::Trim => trim(value),
+            Transformation::RemoveNulls => remove_nulls(value),
+            Transformation::UrlDecode => url_decode(value),
+        };
+    }
+    value
+}
+
+fn map_if_changed<'a>(value: Cow<'a, [u8]>, map: impl Fn(u8) -> u8) -> Cow<'a, [u8]> {
+    if value.iter().all(|byte| map(*byte) == *byte) {
+        return value;
+    }
+    Cow::Owned(value.iter().map(|byte| map(*byte)).collect())
+}
+
+fn trim(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
+    let start = value
+        .iter()
+        .position(|byte| !byte.is_ascii_whitespace())
+        .unwrap_or(value.len());
+    let end = value
+        .iter()
+        .rposition(|byte| !byte.is_ascii_whitespace())
+        .map_or(start, |i| i + 1);
+    if start == 0 && end == value.len() {
+        value
+    } else {
+        Cow::Owned(value[start..end].to_vec())
+    }
+}
+
+fn remove_nulls(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
+    if !value.contains(&0) {
+        value
+    } else {
+        Cow::Owned(value.iter().copied().filter(|byte| *byte != 0).collect())
+    }
+}
+
+fn url_decode(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
+    let bytes = value.as_ref();
+    let mut decoded = Vec::with_capacity(bytes.len());
+    let mut index = 0;
+    while index < bytes.len() {
+        if bytes[index] == b'%'
+            && index + 2 < bytes.len()
+            && let (Some(high), Some(low)) = (hex(bytes[index + 1]), hex(bytes[index + 2]))
+        {
+            decoded.push((high << 4) | low);
+            index += 3;
+            continue;
+        }
+        decoded.push(bytes[index]);
+        index += 1;
+    }
+    if decoded == bytes {
+        value
+    } else {
+        Cow::Owned(decoded)
+    }
+}
+
+fn hex(byte: u8) -> Option<u8> {
+    match byte {
+        b'0'..=b'9' => Some(byte - b'0'),
+        b'a'..=b'f' => Some(byte - b'a' + 10),
+        b'A'..=b'F' => Some(byte - b'A' + 10),
+        _ => None,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn compose_transforms_in_order_and_process_arbitrary_bytes() {
+        let result = apply_transformations(
+            b" %41\0BC ",
+            &[
+                Transformation::UrlDecode,
+                Transformation::RemoveNulls,
+                Transformation::Trim,
+                Transformation::Lowercase,
+            ],
+        );
+        assert_eq!(result.as_ref(), b"abc");
+    }
+
+    #[test]
+    fn unchanged_and_empty_inputs_remain_borrowed() {
+        let input = b"already lowercase";
+        let result = apply_transformations(input, &[Transformation::Lowercase]);
+        assert!(matches!(result, Cow::Borrowed(_)));
+        assert_eq!(
+            apply_transformations(b"", &[Transformation::Trim]).as_ref(),
+            b""
+        );
+    }
+
+    #[test]
+    fn reset_discards_prior_actions_and_malformed_escapes_survive() {
+        assert_eq!(
+            apply_transformations(
+                b"MiXeD",
+                &[Transformation::Lowercase, Transformation::None,]
+            )
+            .as_ref(),
+            b"MiXeD"
+        );
+        assert_eq!(
+            apply_transformations(b"x%Q1%2", &[Transformation::UrlDecode]).as_ref(),
+            b"x%Q1%2"
+        );
+    }
+
+    #[test]
+    fn trim_handles_all_whitespace_and_url_decode_is_single_pass() {
+        assert_eq!(
+            apply_transformations(b" \t\n", &[Transformation::Trim]).as_ref(),
+            b""
+        );
+        assert_eq!(
+            apply_transformations(b"%2520", &[Transformation::UrlDecode]).as_ref(),
+            b"%20"
+        );
+    }
+}
