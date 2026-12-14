@@ -28,6 +28,10 @@ fn run(row: &Value) -> Value {
     if invocation.get("flags").and_then(|value| value.get("libinjection_override")).is_some_and(|value| !value.is_null()) {
         return json!({"status":"unsupported","errors":[{"display":"test-only libinjection override is unavailable through the public builtins API"}],"provenance":{"adapter":"candidate_unit","flags_supported":false}});
     }
+    let capture_requested = invocation.get("capture").and_then(Value::as_u64).unwrap_or(0) != 0;
+    if capture_requested {
+        return json!({"status":"unsupported","errors":[{"display":"capture side effects are unavailable through the public builtins API"}],"provenance":{"adapter":"candidate_unit","capture_supported":false,"capture_requested":true}});
+    }
     let name = invocation.get("name").and_then(Value::as_str).unwrap_or("").as_bytes();
     let param = invocation.get("param").and_then(Value::as_str).unwrap_or("").as_bytes();
     let (ret, output, errors) = match invocation.get("mode").and_then(Value::as_str) {
@@ -49,8 +53,7 @@ fn run(row: &Value) -> Value {
         },
         _ => (None, None, vec!["unsupported unit mode".into()]),
     };
-    let capture = invocation.get("capture").and_then(Value::as_u64).unwrap_or(0) != 0;
-    let mut observation = json!({"status":if errors.is_empty(){"observed"}else{"execution_error"},"errors":errors,"provenance":{"adapter":"candidate_unit","api":"public builtins","resources_supported":false,"flags_supported":false,"capture_supported":false,"capture_requested":capture}});
+    let mut observation = json!({"status":if errors.is_empty(){"observed"}else{"execution_error"},"errors":errors,"provenance":{"adapter":"candidate_unit","api":"public builtins","resources_supported":false,"flags_supported":false,"capture_supported":false,"capture_requested":false}});
     if let Some(value) = ret { observation["ret"] = json!(value); }
     if let Some(value) = output { observation["output"] = json!(value); }
     observation
@@ -113,5 +116,14 @@ mod tests {
             "input":{"bytes":[120]},"flags":{"libinjection_override":"error"},"invoke":true}));
         assert_eq!(override_case["status"], "unsupported");
         assert!(override_case.get("ret").is_none());
+    }
+
+    #[test]
+    fn capture_requests_are_not_misreported_as_complete_observations() {
+        let result = run(&json!({"mode":"operator","name":"contains","param":"x",
+            "input":{"bytes":[120]},"capture":1,"invoke":true}));
+        assert_eq!(result["status"], "unsupported");
+        assert!(result.get("ret").is_none());
+        assert_eq!(result["provenance"]["capture_supported"], false);
     }
 }
