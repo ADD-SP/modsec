@@ -145,6 +145,13 @@ fn normalize(v: &Value) -> Value {
                 && let Some(txs) = value.as_array_mut()
             {
                 for tx in txs {
+                    // Phase arrays are raw adapter evidence. Compare a second,
+                    // keyed view so a skipped callback cannot masquerade as a
+                    // zero return from an executed callback.
+                    if let (Some(ids), Some(values)) = (tx["phase_ids"].as_array(), tx["returns"].as_array()) {
+                        let keyed: Vec<_> = ids.iter().zip(values).map(|(id, value)| json!({"phase_id":id,"return":value})).collect();
+                        tx["phase_results"] = Value::Array(keyed);
+                    }
                     if let Some(logs) = tx.get("logs").and_then(Value::as_array).cloned() {
                         // Keep the exact source observations alongside the semantic view.
                         tx["raw_logs"] = Value::Array(logs.clone());
@@ -574,9 +581,8 @@ fn outcome_complete(v: &Value, input: &Value) -> Result<(), String> {
         .collect();
     for (i, tx) in outcomes.iter().enumerate() {
         if tx["index"].as_u64() != Some(i as u64)
-            || !tx["returns"]
-                .as_array()
-                .is_some_and(|a| a.len() == 7 && a.iter().all(Value::is_number))
+            || !tx["returns"].as_array().is_some_and(|a| a.iter().all(Value::is_number))
+            || !tx["phase_ids"].as_array().is_some_and(|ids| ids.len() == tx["returns"].as_array().map_or(0, Vec::len) && ids.iter().all(Value::is_number))
             || !tx.get("intervention").is_some()
             || !tx["logs"].is_array()
         {
@@ -1008,18 +1014,33 @@ mod tests {
         // including duplicate/order-sensitive data and phase probes, stay exact.
         let candidate = json!({
             "engine":"candidate","version":"x", "accepted": true, "load_result": 0, "rejection_reason": "",
-            "transactions": [{"index":0,"returns":[1,1,1,1,1,1,1],"intervention":null,
+            "transactions": [{"index":0,"phase_ids":[1,2,3,4,5,6,7],"returns":[1,1,1,1,1,1,1],"intervention":null,
                 "logs":[],"probes":[{"TX:k":["one","two"]},{"TX:k":["two"]},{"TX:k":[]},{"TX:k":[]},{"TX:k":[]},{"TX:k":[]}]}]
         });
         let reference = json!({
             "engine":"reference","version":"y", "accepted": true, "load_result": 2, "rejection_reason": "",
-            "transactions": [{"index":0,"returns":[1,1,1,1,1,1,1],"intervention":null,
+            "transactions": [{"index":0,"phase_ids":[1,2,3,4,5,6,7],"returns":[1,1,1,1,1,1,1],"intervention":null,
                 "logs":[],"probes":[{"TX:k":["one","two"]},{"TX:k":["two"]},{"TX:k":[]},{"TX:k":[]},{"TX:k":[]},{"TX:k":[]}]}]
         });
         let input = json!({"transactions":[{}],"probes":["TX:k"]});
         assert!(outcome_complete(&candidate, &input).is_ok());
         assert!(outcome_complete(&reference, &input).is_ok());
         assert!(category(&normalize(&candidate), &normalize(&reference)).is_empty());
+    }
+
+    #[test]
+    fn executed_phase_results_are_compared_by_id_without_erasing_raw_vectors() {
+        let ref_out = json!({"accepted":true,"transactions":[{"phase_ids":[1,2,3,7],"returns":[1,1,1,1]}]});
+        let same = normalize(&json!({"accepted":true,"transactions":[{"phase_ids":[1,2,3,7],"returns":[1,1,1,1]}]}));
+        assert!(category(&normalize(&ref_out), &same).is_empty());
+        let different_host_result = normalize(&json!({"accepted":true,"transactions":[{"phase_ids":[1,2,3,7],"returns":[1,1,0,1]}]}));
+        assert_eq!(category(&normalize(&ref_out), &different_host_result), ["/transactions/0/phase_results/2/return", "/transactions/0/returns/2"]);
+        let missing_executed_stage = normalize(&json!({"accepted":true,"transactions":[{"phase_ids":[1,2,7],"returns":[1,1,1]}]}));
+        let missing = category(&normalize(&ref_out), &missing_executed_stage);
+        assert!(missing.iter().any(|p| p == "/transactions/0/phase_results/2/phase_id"), "{missing:?}");
+        assert!(missing.iter().any(|p| p == "/transactions/0/phase_ids/2"), "raw phase IDs must remain visible: {missing:?}");
+        assert!(missing.iter().any(|p| p == "/transactions/0/returns/3"), "raw result vector must remain visible: {missing:?}");
+        assert_eq!(ref_out["transactions"][0]["returns"], json!([1,1,1,1]));
     }
 
     #[test]

@@ -83,33 +83,34 @@ static std::string run(yajl_val root) {
             return has_intervention;
         };
         int uri=0, headers=0, rb=0, rh=0, rbb=0;
-        if(!capture_intervention()) { uri=t.processURI(field("uri","/").c_str(),field("method","GET").c_str(),field("version","1.1").c_str()); phase_ids.push_back(2); capture_intervention(); }
+        std::vector<int> returns{conn};
+        if(!capture_intervention()) { uri=t.processURI(field("uri","/").c_str(),field("method","GET").c_str(),field("version","1.1").c_str()); phase_ids.push_back(2); returns.push_back(uri); capture_intervention(); }
         observations.push_back(sample());
         yajl_val hs=get(tx,"request_headers");
         if(!capture_intervention()) {
             if(hs && YAJL_IS_ARRAY(hs)) for(size_t j=0;j<YAJL_GET_ARRAY(hs)->len;j++){auto p=YAJL_GET_ARRAY(hs)->values[j]; if(!YAJL_IS_ARRAY(p)||YAJL_GET_ARRAY(p)->len!=2) throw std::runtime_error("header must be pair"); auto a=YAJL_GET_ARRAY(p); t.addRequestHeader(str(a->values[0],"").c_str(),str(a->values[1],"").c_str());}
-            headers=t.processRequestHeaders(); phase_ids.push_back(3); capture_intervention();
+            headers=t.processRequestHeaders(); phase_ids.push_back(3); returns.push_back(headers); capture_intervention();
         }
         observations.push_back(sample());
         yajl_val body=get(tx,"request_body"); if(!capture_intervention()) {
             if(body&&YAJL_IS_ARRAY(body)) for(size_t j=0;j<YAJL_GET_ARRAY(body)->len;j++){std::string b=str(YAJL_GET_ARRAY(body)->values[j],""); t.appendRequestBody(reinterpret_cast<const unsigned char*>(b.data()),b.size());}
-            rb=t.processRequestBody(); phase_ids.push_back(4); capture_intervention();
+            rb=t.processRequestBody(); phase_ids.push_back(4); returns.push_back(rb); capture_intervention();
         }
         observations.push_back(sample());
         yajl_val rhs=get(tx,"response_headers");
         if(!capture_intervention()) {
             if(rhs && YAJL_IS_ARRAY(rhs)) for(size_t j=0;j<YAJL_GET_ARRAY(rhs)->len;j++){auto p=YAJL_GET_ARRAY(rhs)->values[j]; if(!YAJL_IS_ARRAY(p)||YAJL_GET_ARRAY(p)->len!=2) throw std::runtime_error("header must be pair"); auto a=YAJL_GET_ARRAY(p); t.addResponseHeader(str(a->values[0],"").c_str(),str(a->values[1],"").c_str());}
-            rh=t.processResponseHeaders((int)number(get(tx,"status"),200),field("protocol","HTTP/1.1")); phase_ids.push_back(5); capture_intervention();
+            rh=t.processResponseHeaders((int)number(get(tx,"status"),200),field("protocol","HTTP/1.1")); phase_ids.push_back(5); returns.push_back(rh); capture_intervention();
         }
         observations.push_back(sample());
         yajl_val rbody=get(tx,"response_body"); if(!capture_intervention()) {
             if(rbody&&YAJL_IS_ARRAY(rbody)) for(size_t j=0;j<YAJL_GET_ARRAY(rbody)->len;j++){std::string b=str(YAJL_GET_ARRAY(rbody)->values[j],""); t.appendResponseBody(reinterpret_cast<const unsigned char*>(b.data()),b.size());}
-            rbb=t.processResponseBody(); phase_ids.push_back(6); capture_intervention();
+            rbb=t.processResponseBody(); phase_ids.push_back(6); returns.push_back(rbb); capture_intervention();
         }
-        int log=t.processLogging(); phase_ids.push_back(7); capture_intervention();
+        int log=t.processLogging(); phase_ids.push_back(7); returns.push_back(log); capture_intervention();
         observations.push_back(sample());
         if(i) out << ',';
-        out<<"{\"index\":"<<i<<",\"returns\":["<<conn<<','<<uri<<','<<headers<<','<<rb<<','<<rh<<','<<rbb<<','<<log<<"],\"phase_ids\":["; for(size_t p=0;p<phase_ids.size();p++){if(p)out<<',';out<<phase_ids[p];} out<<"],\"intervention\":";
+        out<<"{\"index\":"<<i<<",\"returns\":["; for(size_t p=0;p<returns.size();p++){if(p)out<<',';out<<returns[p];} out<<"],\"phase_ids\":["; for(size_t p=0;p<phase_ids.size();p++){if(p)out<<',';out<<phase_ids[p];} out<<"],\"intervention\":";
         if(has_intervention) out<<"{\"status\":"<<it.status<<",\"disruptive\":"<<(it.disruptive?"true":"false")<<",\"url\":"<<quote(it.url?it.url:"")<<",\"log\":"<<quote(it.log?it.log:"")<<"}";
         else out<<"null";
         out<<",\"logs\":["; for(size_t j=0;j<obs.logs.size();j++){if(j)out<<',';out<<quote(obs.logs[j]);} out<<"],\"audit_raw\":"<<quote(t.toJSON(-1))<<",\"probes\":["; for(size_t j=0;j<observations.size();j++){if(j)out<<',';out<<observations[j];} out<<"]}";

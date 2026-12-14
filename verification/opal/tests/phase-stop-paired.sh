@@ -22,9 +22,9 @@ for tx in (p1,p3):
     assert audit['transaction']['is_interrupted'] is True,audit
     assert len(audit['transaction']['messages'])==1,audit
 assert p1['phase_ids']==[1,2,3,7],p1['phase_ids']
-assert p1['returns']==[1,1,1,0,0,0,1],p1['returns']
+assert p1['returns']==[1,1,1,1],p1['returns']
 assert p3['phase_ids']==[1,2,3,4,5,7],p3['phase_ids']
-assert p3['returns']==[1,1,1,1,1,0,1],p3['returns']
+assert p3['returns']==[1,1,1,1,1],p3['returns']
 for tx in (p1,p3):
     assert tx['intervention'] is not None and tx['intervention']['status']==403,tx
 assert rows[2]['transactions'][0]['intervention']['status']==418,rows[2]
