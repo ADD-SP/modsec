@@ -22,7 +22,9 @@ pub(crate) fn parse_json_arguments(
     body: &[u8],
     max_depth: usize,
 ) -> Result<Vec<crate::OwnedArgument<'_>>, String> {
-    let mut parser = LowLevelJsonParser::new().with_max_stack_size(max_depth);
+    // The parser's stack also tracks lexical/token state; it is not the JSON
+    // object nesting depth configured by SecRequestBodyJsonDepthLimit.
+    let mut parser = LowLevelJsonParser::new();
     let mut rest = body;
     let mut arguments = Vec::new();
     let mut path: Vec<Cow<'_, str>> = Vec::new();
@@ -35,9 +37,15 @@ pub(crate) fn parse_json_arguments(
         let event = event.map_err(|e| e.to_string())?;
         match event {
             JsonEvent::StartObject if !root_done && path.is_empty() && key.is_none() => {
+                if max_depth == 0 {
+                    return Err("JSON object depth limit exceeded".to_owned());
+                }
                 path.push(Cow::Borrowed(""));
             }
             JsonEvent::StartObject if !root_done => {
+                if path.len() >= max_depth {
+                    return Err("JSON object depth limit exceeded".to_owned());
+                }
                 let child = key
                     .take()
                     .ok_or_else(|| "JSON object has no key".to_owned())?;
@@ -252,6 +260,12 @@ mod tests {
             b"nested.color"
         );
         assert!(parse_json_arguments(br#"{"broken":}"#, 4).is_err());
+        let malformed_nested = parse_json_arguments(br#"{"orchard":{"plum":}}"#, 4)
+            .expect_err("malformed nested JSON must fail at the parser boundary");
+        assert!(!malformed_nested.is_empty());
+        let over_depth = parse_json_arguments(br#"{"grove":{"plum":"ripe"}}"#, 1)
+            .expect_err("configured JSON object depth must fail at the parser boundary");
+        assert!(over_depth.contains("depth limit"));
     }
     fn policy(
         access: BodyAccess,
