@@ -235,7 +235,23 @@ fn skip_after_repeated_matches_and_missing_marker() {
             rule_id: 83
         }
     );
-    assert!(Engine.load("SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq POST\" \"id:84,phase:1,pass,skipAfter:ABSENT\"\n").is_err());
+    let missing = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@streq POST\" \"id:84,phase:1,pass,skipAfter:ABSENT\"\n",
+            "SecRule REQUEST_METHOD \"@streq GET\" \"id:85,phase:1,deny,status:405\"\n",
+        ))
+        .unwrap();
+    let mut tx = missing.transaction(Request::new("POST"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    let mut tx = missing.transaction(Request::new("GET"));
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 405,
+            rule_id: 85
+        }
+    );
 }
 #[test]
 fn malformed_rule_reports_line() {

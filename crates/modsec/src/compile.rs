@@ -215,29 +215,19 @@ pub(super) fn compile(
     if !enabled {
         return Err(LoadError::new(1, "missing `SecRuleEngine On`"));
     }
-    let markers: std::collections::HashSet<_> = rules
+    let marker_count = rules
+        .iter()
+        .filter(|rule| matches!(rule.condition, RuleCondition::Marker { .. }))
+        .count();
+    let marker_names: std::collections::HashSet<_> = rules
         .iter()
         .filter_map(|rule| match &rule.condition {
             RuleCondition::Marker { name } => Some(name.as_str()),
             _ => None,
         })
         .collect();
-    if markers.len()
-        != rules
-            .iter()
-            .filter(|rule| matches!(rule.condition, RuleCondition::Marker { .. }))
-            .count()
-    {
+    if marker_names.len() != marker_count {
         return Err(LoadError::new(1, "duplicate SecMarker name"));
-    }
-    for rule in &rules {
-        for action in &rule.actions {
-            if let RuleAction::SkipAfter { marker } = action
-                && !markers.contains(marker.as_str())
-            {
-                return Err(LoadError::new(1, format!("unknown SecMarker `{marker}`")));
-            }
-        }
     }
     Ok((enabled, rules))
 }
