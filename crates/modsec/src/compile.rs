@@ -94,6 +94,14 @@ fn ctl_request_body_processor(control: &str) -> Option<RuleAction> {
 pub(super) fn compile(
     statements: impl IntoIterator<Item = Statement>,
 ) -> Result<(RuleEngineMode, Vec<Rule>, Vec<String>), LoadError> {
+    // Target updates are configuration directives over rules, not executable
+    // statements. Resolve them only after all rule definitions have been
+    // compiled so a positive update can refer forward as well as backward.
+    // Keep their original order (and line) for deterministic application and
+    // source-attributed diagnostics.
+    let (statements, target_updates): (Vec<_>, Vec<_>) = statements
+        .into_iter()
+        .partition(|statement| !matches!(statement, Statement::TargetUpdate { .. }));
     let mut mode = None;
     let mut rules = Vec::new();
     let mut ids = std::collections::HashSet::new();
@@ -102,7 +110,7 @@ pub(super) fn compile(
     let mut component_signatures = Vec::new();
     // Only an immediately following SecRule can continue an explicit chain.
     let mut continuation: Option<(u32, u8)> = None;
-    for statement in statements {
+    for statement in statements.into_iter().chain(target_updates) {
         match statement {
             Statement::ComponentSignature { value } => {
                 continuation = None;
@@ -274,6 +282,9 @@ pub(super) fn compile(
                     } else if action == "nolog" {
                         log = false;
                     } else if action == "msg" {
+                        if argument == Some("") {
+                            return Err(LoadError::new(line, "msg requires a non-empty value"));
+                        }
                         message = argument.map(str::to_owned);
                     } else if action == "logdata" {
                         logdata = argument.map(str::to_owned);
@@ -633,6 +644,8 @@ pub(super) fn compile(
                                 "sha1" => crate::Transformation::Sha1,
                                 "htmlEntityDecode" => crate::Transformation::HtmlEntityDecode,
                                 "jsDecode" => crate::Transformation::JsDecode,
+                                "normalizePath" => crate::Transformation::NormalizePath,
+                                "normalizePathWin" => crate::Transformation::NormalizePathWin,
                                 "base64Decode" => crate::Transformation::Base64Decode,
                                 "length" => crate::Transformation::Length,
                                 _ => {
@@ -843,6 +856,7 @@ pub(super) fn compile(
                         if matches!(
                             target.variable.to_ascii_uppercase().as_str(),
                             "REQUEST_HEADERS"
+                                | "RESPONSE_HEADERS"
                                 | "REQUEST_COOKIES"
                                 | "ARGS"
                                 | "ARGS_GET"
@@ -868,6 +882,8 @@ pub(super) fn compile(
                         let supported = matches!(
                             family.as_str(),
                             "REQUEST_METHOD"
+                                | "REQUEST_PROTOCOL"
+                                | "REQUEST_LINE"
                                 | "REQBODY_PROCESSOR"
                                 | "RESPONSE_STATUS"
                                 | "RESPONSE_BODY"
@@ -903,6 +919,7 @@ pub(super) fn compile(
                             && matches!(
                                 family.as_str(),
                                 "REQUEST_HEADERS"
+                                    | "RESPONSE_HEADERS"
                                     | "REQUEST_COOKIES"
                                     | "ARGS"
                                     | "ARGS_GET"

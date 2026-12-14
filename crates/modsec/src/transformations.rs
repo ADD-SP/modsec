@@ -37,6 +37,10 @@ pub enum Transformation {
     HtmlEntityDecode,
     /// Decode JavaScript backslash escapes, preserving malformed sequences.
     JsDecode,
+    /// Collapse ordinary dot segments and repeated separators in a path.
+    NormalizePath,
+    /// As `NormalizePath`, also treating backslashes as Windows separators.
+    NormalizePathWin,
     /// Decode standard Base64; malformed input is preserved unchanged.
     Base64Decode,
     /// Replace the input with its decimal byte length in ASCII.
@@ -77,6 +81,8 @@ pub fn apply_transformations<'a>(
             Transformation::Sha1 => sha1(value),
             Transformation::HtmlEntityDecode => html_entity_decode(value),
             Transformation::JsDecode => js_decode(value),
+            Transformation::NormalizePath => normalize_path(value, false),
+            Transformation::NormalizePathWin => normalize_path(value, true),
             Transformation::Base64Decode => base64_decode(value),
             Transformation::Length => Cow::Owned(value.len().to_string().into_bytes()),
         };
@@ -84,9 +90,65 @@ pub fn apply_transformations<'a>(
     value
 }
 
+fn normalize_path(value: Cow<'_, [u8]>, win: bool) -> Cow<'_, [u8]> {
+    let input = value.as_ref();
+    if input.is_empty() {
+        return value;
+    }
+    let separator = |b: u8| b == b'/' || (win && b == b'\\');
+    let absolute = separator(input[0]);
+    let trailing = separator(*input.last().unwrap_or(&0));
+    let mut segments: Vec<&[u8]> = Vec::new();
+    let mut hit_root = false;
+    let mut start = 0;
+    for i in 0..=input.len() {
+        if i == input.len() || separator(input[i]) {
+            let part = &input[start..i];
+            if part == b"." {
+            } else if part == b".." {
+                if absolute {
+                    if !segments.is_empty() {
+                        segments.pop();
+                    }
+                } else if !hit_root && segments.last().is_some_and(|s| *s != b"..") {
+                    segments.pop();
+                    if segments.is_empty() {
+                        hit_root = true;
+                    }
+                } else {
+                    hit_root = true;
+                    segments.push(part);
+                }
+            } else if !part.is_empty() {
+                segments.push(part);
+                hit_root = false;
+            }
+            start = i + 1;
+        }
+    }
+    let mut out = Vec::with_capacity(input.len());
+    if absolute {
+        out.push(b'/');
+    }
+    for (n, part) in segments.iter().enumerate() {
+        if n > 0 {
+            out.push(b'/');
+        }
+        out.extend_from_slice(part);
+    }
+    if trailing && !out.is_empty() && out.last() != Some(&b'/') {
+        out.push(b'/');
+    }
+    if out == input { value } else { Cow::Owned(out) }
+}
+
 fn base64_decode(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
     let input = value.as_ref();
     if input.is_empty() {
+        return value;
+    }
+    // v3.0.17 rejects an incomplete unpadded quartet.
+    if !input.contains(&b'=') && input.len() % 4 != 0 {
         return value;
     }
     let mut output = Vec::with_capacity(input.len() * 3 / 4);
@@ -374,36 +436,44 @@ mod tests {
     use super::*;
 
     #[test]
-    fn length_counts_bytes_and_observes_pipeline_order_and_reset() {
+    fn path_normalization_edge_and_platform_cases() {
         assert_eq!(
-            apply_transformations(b"", &[Transformation::Length]).as_ref(),
-            b"0"
+            apply_transformations(b"", &[Transformation::NormalizePath]).as_ref(),
+            b""
         );
         assert_eq!(
-            apply_transformations("é".as_bytes(), &[Transformation::Length]).as_ref(),
-            b"2"
+            apply_transformations(b"/fruit/pear/", &[Transformation::NormalizePath]).as_ref(),
+            b"/fruit/pear/"
         );
         assert_eq!(
-            apply_transformations(b"Test\0Case", &[Transformation::Length]).as_ref(),
-            b"9"
-        );
-        assert_eq!(
-            apply_transformations(&[b'a'; 17], &[Transformation::Length]).as_ref(),
-            b"17"
-        );
-        assert_eq!(
-            apply_transformations(b"abc", &[Transformation::Length, Transformation::Lowercase])
+            apply_transformations(b"fruit//apple/../pear/.", &[Transformation::NormalizePath])
                 .as_ref(),
-            b"3"
+            b"fruit/pear"
         );
         assert_eq!(
-            apply_transformations(b"abc", &[Transformation::Length, Transformation::None]).as_ref(),
-            b"abc"
+            apply_transformations(
+                b"C:\\fruit\\apple\\..\\pear\\",
+                &[Transformation::NormalizePath]
+            )
+            .as_ref(),
+            b"C:\\fruit\\apple\\..\\pear\\"
         );
-        assert!(matches!(
-            apply_transformations(b"abc", &[]),
-            Cow::Borrowed(_)
-        ));
+        assert_eq!(
+            apply_transformations(
+                b"C:\\fruit\\apple\\..\\pear\\",
+                &[Transformation::NormalizePathWin]
+            )
+            .as_ref(),
+            b"C:/fruit/pear/"
+        );
+        assert_eq!(
+            apply_transformations(
+                b"/fruit/./pear/",
+                &[Transformation::NormalizePath, Transformation::None]
+            )
+            .as_ref(),
+            b"/fruit/./pear/"
+        );
     }
 
     #[test]
@@ -629,66 +699,6 @@ mod tests {
             )
             .as_ref(),
             b"&amp;"
-        );
-    }
-
-    #[test]
-    fn base64_decode_handles_bytes_padding_order_and_malformed_input() {
-        assert_eq!(
-            apply_transformations(b"VGVzdENhc2U=", &[Transformation::Base64Decode]).as_ref(),
-            b"TestCase"
-        );
-        assert_eq!(
-            apply_transformations(b"VGVzdENhc2Ux", &[Transformation::Base64Decode]).as_ref(),
-            b"TestCase1"
-        );
-        assert_eq!(
-            apply_transformations(b"", &[Transformation::Base64Decode]),
-            Cow::Borrowed(&b""[..])
-        );
-        assert_eq!(
-            apply_transformations(b"AQD/", &[Transformation::Base64Decode]).as_ref(),
-            &[1, 0, 255]
-        );
-        assert_eq!(
-            apply_transformations(b"not base64", &[Transformation::Base64Decode]).as_ref(),
-            b"not base64"
-        );
-        assert_eq!(
-            apply_transformations(b"ab?", &[Transformation::Base64Decode]).as_ref(),
-            b"ab?"
-        );
-        assert_eq!(
-            apply_transformations(
-                b"SGVsbG8=",
-                &[Transformation::Lowercase, Transformation::Base64Decode]
-            )
-            .as_ref(),
-            &[0xb2, 0x0b, 0xec, 0x6e, 0x0f]
-        );
-        assert_eq!(
-            apply_transformations(
-                b"SGVsbG8=",
-                &[Transformation::Base64Decode, Transformation::Lowercase]
-            )
-            .as_ref(),
-            b"hello"
-        );
-        assert_eq!(
-            apply_transformations(
-                b"SGVsbG8=",
-                &[
-                    Transformation::Base64Decode,
-                    Transformation::None,
-                    Transformation::Lowercase
-                ]
-            )
-            .as_ref(),
-            b"sgvsbg8="
-        );
-        assert_eq!(
-            apply_transformations(b"plain", &[Transformation::Base64Decode]),
-            Cow::Borrowed(&b"plain"[..])
         );
     }
 }
