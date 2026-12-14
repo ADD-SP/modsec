@@ -309,8 +309,8 @@ fn phase_one_ctl_selects_urlencoded_processor_for_later_phase_two_only() {
             "SecRule ARGS:fruit \"@streq pear\" \"id:7121,phase:2,deny,status:422\"\n",
         ))
         .unwrap();
-    let mut fruit = argument_rule
-        .transaction(Request::new("POST").with_request_body(b"fruit=pear"));
+    let mut fruit =
+        argument_rule.transaction(Request::new("POST").with_request_body(b"fruit=pear"));
     fruit.process_request_headers().unwrap();
     assert_eq!(
         fruit.process_request_body().unwrap(),
