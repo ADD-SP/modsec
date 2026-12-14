@@ -12,25 +12,46 @@ pub trait Operator: Send + Sync {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct OperatorError(pub String);
 impl fmt::Display for OperatorError {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result { f.write_str(&self.0) }
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(&self.0)
+    }
 }
 impl Error for OperatorError {}
 
 /// Owned, immutable operator registrations, isolated to one loader/ruleset.
 #[derive(Clone, Default)]
-pub struct OperatorRegistry { operators: BTreeMap<String, Arc<dyn Operator>> }
+pub struct OperatorRegistry {
+    operators: BTreeMap<String, Arc<dyn Operator>>,
+}
 impl OperatorRegistry {
     /// Create an empty registry.
-    pub fn new() -> Self { Self::default() }
+    pub fn new() -> Self {
+        Self::default()
+    }
     /// Register an operator under a SecLang name without the leading `@`.
-    pub fn register<O: Operator + 'static>(&mut self, name: impl Into<String>, operator: O) -> Result<(), OperatorRegistrationError> {
+    pub fn register<O: Operator + 'static>(
+        &mut self,
+        name: impl Into<String>,
+        operator: O,
+    ) -> Result<(), OperatorRegistrationError> {
         self.register_arc(name, Arc::new(operator))
     }
     /// Register a shared operator implementation.
-    pub fn register_arc(&mut self, name: impl Into<String>, operator: Arc<dyn Operator>) -> Result<(), OperatorRegistrationError> {
+    pub fn register_arc(
+        &mut self,
+        name: impl Into<String>,
+        operator: Arc<dyn Operator>,
+    ) -> Result<(), OperatorRegistrationError> {
         let name = name.into();
-        if name.is_empty() || name.starts_with('@') || !name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_') { return Err(OperatorRegistrationError::InvalidName(name)); }
-        if self.operators.contains_key(&name) { return Err(OperatorRegistrationError::Duplicate(name)); }
+        if name.is_empty()
+            || name.starts_with('@')
+            || !name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_')
+        {
+            return Err(OperatorRegistrationError::InvalidName(name));
+        }
+        if self.operators.contains_key(&name) {
+            return Err(OperatorRegistrationError::Duplicate(name));
+        }
         self.operators.insert(name, operator);
         Ok(())
     }
@@ -38,9 +59,17 @@ impl OperatorRegistry {
 
 /// Invalid or duplicate operator registration.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub enum OperatorRegistrationError { InvalidName(String), Duplicate(String) }
+pub enum OperatorRegistrationError {
+    InvalidName(String),
+    Duplicate(String),
+}
 impl fmt::Display for OperatorRegistrationError {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result { match self { Self::InvalidName(n) => write!(f, "invalid operator name: {n}"), Self::Duplicate(n) => write!(f, "operator already registered: {n}") } }
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::InvalidName(n) => write!(f, "invalid operator name: {n}"),
+            Self::Duplicate(n) => write!(f, "operator already registered: {n}"),
+        }
+    }
 }
 impl Error for OperatorRegistrationError {}
 
@@ -48,12 +77,22 @@ impl Error for OperatorRegistrationError {}
 mod tests {
     use super::*;
     struct Always;
-    impl Operator for Always { fn evaluate(&self, _: &[u8], _: &[u8]) -> Result<bool, OperatorError> { Ok(true) } }
+    impl Operator for Always {
+        fn evaluate(&self, _: &[u8], _: &[u8]) -> Result<bool, OperatorError> {
+            Ok(true)
+        }
+    }
     #[test]
     fn registration_validates_and_is_per_registry() {
         let mut a = OperatorRegistry::new();
         a.register("fruit", Always).unwrap();
-        assert!(matches!(a.register("fruit", Always), Err(OperatorRegistrationError::Duplicate(_))));
-        assert!(matches!(a.register("@bad", Always), Err(OperatorRegistrationError::InvalidName(_))));
+        assert!(matches!(
+            a.register("fruit", Always),
+            Err(OperatorRegistrationError::Duplicate(_))
+        ));
+        assert!(matches!(
+            a.register("@bad", Always),
+            Err(OperatorRegistrationError::InvalidName(_))
+        ));
     }
 }
