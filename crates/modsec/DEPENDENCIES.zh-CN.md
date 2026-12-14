@@ -24,6 +24,10 @@ curl -fsSL https://crates.io/api/v1/crates/pcre2/0.2.11 | jq -r '.version.create
 
 审计时间为 2026-12-14 UTC。对锁文件中的每个 registry 包/版本查询 crates.io 精确版本 API，发布时间均超过 336 小时，API checksum 与锁文件一致。英文版列出完整包、版本、时间和 checksum 清单。原有问题通过 `cc 1.2.40`、`find-msvc-tools 0.1.5` 和 `jobserver 0.1.32` 解决；旧 jobserver 依赖图不再包含 `getrandom`。`cargo test --workspace --locked` 通过（8 项）。锁文件变化后须重新审计。
 
+### SecTmpDir、SecDataDir 与 SecStatusEngine（v3.0.17）
+
+v3.0.17 解析器识别这三条指令，但其解析动作有意为空：不支持临时目录存储，数据目录设置不生效，且不支持状态遥测。公开原生 `RulesSet::load` 对照仅使用合成的 `/tmp/kon-inert` 标签，并设置 `SecAuditEngine Off`；未访问或创建目录，未执行事务、遥测、网络请求，也未使用配置目标。在本机 `pkg-config modsecurity` 3.0.17 库上，`SecTmpDir /tmp/kon-inert`、含空格的引号操作数及额外 token、对应 `SecDataDir` 写法，以及 `SecStatusEngine On`、`Off`、`Detailed` 均加载成功；重复项也成功。缺少操作数和未知指令会被拒绝。Rust 为这种有意不生效的兼容行为保留加载接受：这些已识别选项要求有非空尾随文本，但不访问外部资源、不影响运行时；未知指令仍报错。此行为不代表验证真实路径，也不强制状态值仅限布尔值。原生 v3.0.17 公开加载接口还会拒绝未闭合引号及引号操作数后紧接杂字符；Rust 通过生成的操作数 token 语法拒绝这些畸形形式，同时保留已识别选项的宽松兼容语义。
+
 ## 推荐配置仅加载检查
 
-完整固定版 `crates/modsec/tests/data/modsecurity.conf-recommended` 样本可完成词法分析，并解析全部 31 条活动语句（`cargo test -p modsec --test recommended_config_syntax --locked -- --ignored --nocapture`）。另行进行的仅加载探测调用 `Engine.load(include_str!(...))`，在第 198 行（首个活动指令 `SecTmpDir /tmp/`）返回 `LoadError`（`invalid or unsupported directive syntax`）。这记录已知加载范围限制，不代表完整推荐配置加载成功；未执行事务。
+完整固定版 `crates/modsec/tests/data/modsecurity.conf-recommended` 样本可完成词法分析，并解析全部 31 条活动语句（`cargo test -p modsec --test recommended_config_syntax --locked -- --ignored --nocapture`）。另行进行的仅加载探测调用 `Engine.load(include_str!(...))`，在第 247 行 `SecAuditLogParts ABIJDEFHZ` 返回 `LoadError`（`invalid or unsupported directive syntax`），此时此前阻塞的存储/状态指令已通过。这记录已知加载范围限制，不代表完整推荐配置加载成功；未执行事务。

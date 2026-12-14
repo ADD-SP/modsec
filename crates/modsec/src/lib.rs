@@ -57,6 +57,9 @@ pub mod target_list;
 pub mod validation;
 pub mod xml;
 
+mod extension;
+pub use extension::{Operator, OperatorError, OperatorRegistrationError, OperatorRegistry};
+
 peg::parser! {
     grammar sec_lang<'tok, 'src>() for [&'tok lexer::Lexeme<'src>] {
         rule is(t: lexer::Token) = [l if l.token == t]
@@ -126,6 +129,8 @@ pub enum TransactionError {
     InvalidAuditRelevantStatus(String),
     /// A supported request-body processor could not parse the supplied body.
     RequestBodyProcessing(String),
+    /// A registered custom operator failed while evaluating a request value.
+    Operator(extension::OperatorError),
 }
 impl fmt::Display for TransactionError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
@@ -139,6 +144,7 @@ impl fmt::Display for TransactionError {
             Self::RequestBodyProcessing(message) => {
                 write!(f, "request body processing failed: {message}")
             }
+            Self::Operator(error) => write!(f, "custom operator failed: {error}"),
         }
     }
 }
@@ -150,6 +156,7 @@ impl Error for TransactionError {
             Self::InvalidTxSelector(_) => None,
             Self::InvalidAuditRelevantStatus(_) => None,
             Self::RequestBodyProcessing(_) => None,
+            Self::Operator(error) => Some(error),
         }
     }
 }
@@ -194,6 +201,29 @@ pub enum AuditEngineMode {
     On,
     Off,
     RelevantOnly,
+}
+
+/// Supported audit destination routing mode.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum AuditLogType {
+    Serial,
+}
+
+/// Immutable configured audit destination metadata. Paths are never opened by the engine.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct AuditDestination {
+    pub log_type: AuditLogType,
+    pub path: String,
+}
+
+/// Caller-controlled destination for an already-produced audit record.
+pub trait AuditSink {
+    type Error;
+    fn write_record(
+        &mut self,
+        destination: &AuditDestination,
+        record: &[u8],
+    ) -> Result<(), Self::Error>;
 }
 
 /// Condition stored in the immutable executable rule representation.
@@ -253,6 +283,8 @@ enum RuleCondition {
 }
 #[derive(Debug, Clone)]
 enum MethodOperator {
+    /// A prepared operator and its shared compiled parameter-independent state.
+    Custom(std::sync::Arc<dyn extension::Operator>),
     UnconditionalMatch,
     String(StringOperator),
     Numeric(NumericOperator),
@@ -261,7 +293,10 @@ enum MethodOperator {
     ValidateUrlEncoding,
     ValidateUtf8Encoding,
     IpMatch(crate::operators::IpMatch),
-    Regex { regex: regex::Regex, negated: bool },
+    Regex {
+        regex: regex::Regex,
+        negated: bool,
+    },
 }
 
 /// Ordered executable action attached to a compiled rule.
@@ -309,6 +344,8 @@ enum RuleAction {
     RequestBodyProcessorXml,
     /// Select the JSON request body processor for later phases.
     RequestBodyProcessorJson,
+    /// Native v3.0.17 recognizes this control but constructs a generic no-op action.
+    ForceRequestBodyVariable,
     /// Exclude later rules by identifier, inclusive ranges supported.
     RemoveById {
         ids: Vec<u32>,
@@ -356,6 +393,7 @@ pub enum Severity {
 pub struct RuleSet {
     mode: RuleEngineMode,
     audit_engine: AuditEngineMode,
+    audit_destination: Option<AuditDestination>,
     audit_relevant_status: Result<regex::Regex, String>,
     rules: Vec<Rule>,
     collections: collections::CollectionStore,
@@ -375,6 +413,11 @@ pub struct RuleSet {
     unicode_map: Option<UnicodeMap>,
 }
 impl RuleSet {
+    /// Selected audit destination; metadata only, never opened by the engine.
+    pub fn audit_destination(&self) -> Option<&AuditDestination> {
+        self.audit_destination.as_ref()
+    }
+
     /// Return the effective SecCookieFormat value (0 by default).
     pub fn cookie_format(&self) -> u8 {
         self.cookie_format
@@ -495,13 +538,24 @@ pub struct Engine;
 impl Engine {
     /// Load supported directives; any unknown directive or option is an error.
     pub fn load(&self, source: &str) -> Result<RuleSet, LoadError> {
-        self.load_impl(source, None)
+        self.load_impl(source, None, &OperatorRegistry::new())
+    }
+
+    /// Load using an explicitly configured operator registry. Registered operators
+    /// are resolved at compile time and invoked synchronously for each candidate.
+    pub fn load_with_operators(
+        &self,
+        source: &str,
+        operators: &OperatorRegistry,
+    ) -> Result<RuleSet, LoadError> {
+        self.load_impl(source, None, operators)
     }
 
     fn load_impl(
         &self,
         source: &str,
         origins: Option<&[sources::SourceLine]>,
+        operators: &OperatorRegistry,
     ) -> Result<RuleSet, LoadError> {
         // Continuations are joined before parsing so every directive follows the
         // same generated SecLang statement grammar, regardless of physical layout.
@@ -524,6 +578,8 @@ impl Engine {
         let mut cookie_format = 0u8;
         let mut unicode_map = None;
         let mut audit_engine = AuditEngineMode::Off;
+        let mut audit_log_type = AuditLogType::Serial;
+        let mut audit_log_path: Option<String> = None;
         let mut audit_relevant_status = regex::Regex::new("^(?:5\\d\\d|4\\d\\d)$")
             .map_err(|error| {
                 LoadError::new(1, format!("invalid default audit status regex: {error}"))
@@ -655,6 +711,46 @@ impl Engine {
                         })?;
                         continue;
                     }
+                    name if name.eq_ignore_ascii_case("SecAuditLogType") => {
+                        audit_log_type = match directive.body.trim().to_ascii_lowercase().as_str() {
+                            "serial" => AuditLogType::Serial,
+                            _ => {
+                                return Err(LoadError::new(
+                                    line,
+                                    "unsupported SecAuditLogType (supported: Serial)",
+                                ));
+                            }
+                        };
+                        continue;
+                    }
+                    name if name.eq_ignore_ascii_case("SecAuditLog") => {
+                        let operand = directive.body.trim();
+                        let path = if operand.starts_with('"')
+                            && operand.ends_with('"')
+                            && operand.len() >= 2
+                        {
+                            if operand[1..operand.len() - 1].contains('"') {
+                                return Err(LoadError::new(
+                                    line,
+                                    "invalid quoted SecAuditLog destination",
+                                ));
+                            }
+                            operand[1..operand.len() - 1].to_owned()
+                        } else {
+                            if operand.contains('"') {
+                                return Err(LoadError::new(
+                                    line,
+                                    "invalid quoted SecAuditLog destination",
+                                ));
+                            }
+                            operand.to_owned()
+                        };
+                        if path.is_empty() || path.contains(' ') {
+                            return Err(LoadError::new(line, "invalid SecAuditLog destination"));
+                        }
+                        audit_log_path = Some(path);
+                        continue;
+                    }
                     name if name.eq_ignore_ascii_case("SecAuditEngine") => {
                         audit_engine = match directive.body.trim().to_ascii_lowercase().as_str() {
                             "on" => AuditEngineMode::On,
@@ -662,6 +758,18 @@ impl Engine {
                             "relevantonly" => AuditEngineMode::RelevantOnly,
                             _ => return Err(LoadError::new(line, "invalid SecAuditEngine value")),
                         };
+                        continue;
+                    }
+                    name if name.eq_ignore_ascii_case("SecTmpDir")
+                        || name.eq_ignore_ascii_case("SecDataDir") =>
+                    {
+                        // v3.0.17 accepts these inert configuration values at
+                        // load time; this engine deliberately performs no filesystem work.
+                        continue;
+                    }
+                    name if name.eq_ignore_ascii_case("SecStatusEngine") => {
+                        // The v3.0.17 setting controls optional status telemetry.
+                        // This engine does not emit that telemetry.
                         continue;
                     }
                     name if name.eq_ignore_ascii_case("SecAuditLogRelevantStatus") => {
@@ -844,15 +952,21 @@ impl Engine {
             });
         }
 
-        let (mode, rules, component_signatures) = compile::compile(statements, pcre_match_limit)?;
+        let (mode, rules, component_signatures) =
+            compile::compile(statements, operators, pcre_match_limit)?;
         let body_mode = match mode {
             RuleEngineMode::On => request_body::EngineMode::On,
             RuleEngineMode::Off => request_body::EngineMode::Off,
             RuleEngineMode::DetectionOnly => request_body::EngineMode::DetectionOnly,
         };
+        let audit_destination = audit_log_path.map(|path| AuditDestination {
+            log_type: audit_log_type,
+            path,
+        });
         Ok(RuleSet {
             mode,
             audit_engine,
+            audit_destination,
             audit_relevant_status,
             rules,
             collections: collections::CollectionStore::default(),
@@ -888,16 +1002,17 @@ impl Engine {
             .map(|line| line.text.as_str())
             .collect::<Vec<_>>()
             .join("\n");
-        self.load_impl(&source, Some(&lines)).map_err(|error| {
-            let source_line = lines.get(error.line.saturating_sub(1));
-            match source_line {
-                Some(line) => SourceError::RuleAt {
-                    path: line.path.clone(),
-                    source: LoadError::new(line.line, error.message),
-                },
-                None => SourceError::Rule(error),
-            }
-        })
+        self.load_impl(&source, Some(&lines), &OperatorRegistry::new())
+            .map_err(|error| {
+                let source_line = lines.get(error.line.saturating_sub(1));
+                match source_line {
+                    Some(line) => SourceError::RuleAt {
+                        path: line.path.clone(),
+                        source: LoadError::new(line.line, error.message),
+                    },
+                    None => SourceError::Rule(error),
+                }
+            })
     }
 }
 
@@ -1009,6 +1124,22 @@ impl<'s, 'r> Transaction<'s, 'r> {
     /// does not write files or invoke an audit sink.
     pub fn audit_decision(&self) -> Option<bool> {
         self.audit_decision
+    }
+
+    /// Dispatch a caller-produced record when audit selection is eligible.
+    /// Serialization is deliberately caller-owned; no filesystem or network access occurs.
+    pub fn dispatch_audit_record<S: AuditSink>(
+        &self,
+        record: &[u8],
+        sink: &mut S,
+    ) -> Option<Result<(), S::Error>> {
+        if self.audit_decision != Some(true) {
+            return None;
+        }
+        self.ruleset
+            .audit_destination
+            .as_ref()
+            .map(|destination| sink.write_record(destination, record))
     }
 
     /// Return the URI bytes borrowed from the request.
@@ -1206,6 +1337,10 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 self.request_body_supports_no_files_limit,
             );
         self.request_body_decision = Some(decision);
+        if decision.inbound_data_error() {
+            self.request_body_error = true;
+            self.request_body_error_message = Some("request body exceeded configured limit".into());
+        }
         if decision.rejected() {
             self.body_processed = true;
             return Ok(Outcome::RequestBodyRejected { status: 403 });
@@ -1384,7 +1519,17 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 AuditEngineMode::Off => false,
                 AuditEngineMode::On => true,
                 AuditEngineMode::RelevantOnly => {
-                    if let Some(status) = self.request.response_status() {
+                    // v3.0.17 saves a RelevantOnly transaction when either its
+                    // response status is selected or it has a rule message not
+                    // suppressed by `noauditlog`. This is independent of a
+                    // message's `audit_logging` policy annotation.
+                    let rule_event = self
+                        .messages
+                        .iter()
+                        .any(|message| message.audit_logging != Some(false));
+                    if rule_event {
+                        true
+                    } else if let Some(status) = self.request.response_status() {
                         let regex =
                             self.ruleset
                                 .audit_relevant_status
@@ -1465,7 +1610,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
 #[cfg(test)]
 mod persistent_collection_integration_tests {
     use super::{
-        Engine, Request,
+        Engine, Header, Request,
         collections::{Collection, CollectionStore},
     };
 
@@ -1744,6 +1889,130 @@ SecRule REQUEST_METHOD "@streq POST" "id:900042,phase:1,pass,setvar:IP.match=%{M
             store.get(Collection::Ip, "192.0.2.41:literal").unwrap(),
             Some(b"literal-value".to_vec())
         );
+    }
+
+    #[test]
+    fn matched_var_is_scoped_to_chain_and_does_not_leak_between_rules_or_transactions() {
+        let rules = Engine
+            .load(
+                r#"SecRuleEngine On
+SecRule REQUEST_METHOD "@streq POST" "id:900081,phase:1,pass,nolog"
+SecRule MATCHED_VAR "@streq POST" "id:900082,phase:1,deny,status:403"
+"#,
+            )
+            .unwrap();
+        let mut post = rules.transaction(Request::new("POST"));
+        assert_eq!(
+            post.process_request_headers().unwrap(),
+            super::Outcome::Continue
+        );
+        let mut get = rules.transaction(Request::new("GET"));
+        assert_eq!(
+            get.process_request_headers().unwrap(),
+            super::Outcome::Continue
+        );
+    }
+
+    #[test]
+    fn matched_var_in_chain_child_uses_parent_match_context() {
+        let rules = Engine
+            .load(
+                r#"SecRuleEngine On
+SecRule REQUEST_HEADERS:Fruit "@streq pear" "id:900093,phase:1,deny,status:452,chain"
+SecRule MATCHED_VAR "@streq pear"
+"#,
+            )
+            .unwrap();
+        let headers = [Header {
+            name: b"Fruit",
+            value: b"pear",
+        }];
+        let mut tx = rules.transaction(Request::new("GET").with_headers(&headers));
+        assert_eq!(
+            tx.process_request_headers().unwrap(),
+            super::Outcome::Deny {
+                status: 452,
+                rule_id: 900093
+            }
+        );
+    }
+
+    #[test]
+    fn matched_var_absence_and_nonmatching_rules_do_not_invent_context() {
+        let rules = Engine
+            .load(
+                r#"SecRuleEngine On
+SecRule MATCHED_VAR "@streq POST" "id:900084,phase:1,pass,nolog"
+SecRule REQUEST_METHOD "@streq POST" "id:900085,phase:1,pass,nolog"
+SecRule MATCHED_VAR "@streq POST" "id:900087,phase:1,deny,status:403"
+"#,
+            )
+            .unwrap();
+        let mut post = rules.transaction(Request::new("POST"));
+        assert_eq!(
+            post.process_request_headers().unwrap(),
+            super::Outcome::Continue
+        );
+        let mut get = rules.transaction(Request::new("GET"));
+        assert_eq!(
+            get.process_request_headers().unwrap(),
+            super::Outcome::Continue
+        );
+    }
+
+    #[test]
+    fn matched_var_target_is_absent_in_independent_later_phase_rules() {
+        let rules = Engine
+            .load(
+                r#"SecRuleEngine On
+SecRule REQUEST_HEADERS:Fruit "@streq apple" "id:900088,phase:1,pass,nolog"
+SecRule REQUEST_HEADERS:Fruit "@streq orange" "id:900089,phase:1,pass,nolog"
+SecRule MATCHED_VAR "@streq apple" "id:900090,phase:2,deny,status:403"
+"#,
+            )
+            .unwrap();
+        let headers = [
+            Header {
+                name: b"Fruit",
+                value: b"apple",
+            },
+            Header {
+                name: b"Fruit",
+                value: b"",
+            },
+        ];
+        let request = Request::new("GET").with_headers(&headers);
+        let mut tx = rules.transaction(request);
+        assert_eq!(
+            tx.process_request_headers().unwrap(),
+            super::Outcome::Continue
+        );
+        assert_eq!(tx.process_request_body().unwrap(), super::Outcome::Continue);
+
+        let empty_rules = Engine
+            .load(
+                r#"SecRuleEngine On
+SecRule REQUEST_HEADERS:Fruit "@rx ^$" "id:900091,phase:1,pass,nolog"
+SecRule MATCHED_VAR "@rx ^$" "id:900092,phase:1,deny,status:419"
+"#,
+            )
+            .unwrap();
+        let empty_headers = [Header {
+            name: b"Fruit",
+            value: b"",
+        }];
+        let mut empty = empty_rules.transaction(Request::new("GET").with_headers(&empty_headers));
+        assert_eq!(
+            empty.process_request_headers().unwrap(),
+            super::Outcome::Continue
+        );
+    }
+
+    #[test]
+    fn matched_vars_is_rejected_until_plural_semantics_are_supported() {
+        assert!(Engine
+            .load("SecRuleEngine On\nSecRule MATCHED_VARS \"@streq x\" \"id:900083,phase:1,deny\"\n")
+            .is_err());
     }
 
     #[test]

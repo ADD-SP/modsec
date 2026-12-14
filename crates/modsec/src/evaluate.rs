@@ -82,7 +82,7 @@ pub(super) fn request_headers(
         let mut capture_subject: Option<Vec<u8>> = None;
         let mut tx_regex_matches = Vec::new();
         let mut rule_matches = true;
-        let mut matched = None;
+        let mut matched: Option<(Vec<u8>, Vec<u8>)> = None;
         for condition in conditions(&rule.condition) {
             let (leaf_matches, leaf_matched) = match condition {
                 // `conditions` recursively flattens groups, so reaching this arm
@@ -116,6 +116,7 @@ pub(super) fn request_headers(
                         .as_deref()
                         .unwrap_or(parameter.as_bytes());
                     let mut matched_context = None;
+                    let prior_match_context = matched.clone();
                     let mut any = false;
                     let mut has_candidate = false;
                     let selected = compiled_targets
@@ -129,6 +130,56 @@ pub(super) fn request_headers(
                             _ => TransactionError::InvalidTxSelector(error.to_string()),
                         })?;
                     for (selector_index, selector) in selectors.iter().enumerate() {
+                        if selector.eq_ignore_ascii_case("MATCHED_VAR") {
+                            // MATCHED_VAR is scoped to the current rule evaluation.
+                            // In a chain, `matched` carries the preceding member's
+                            // successful context; an independent rule starts with
+                            // no context even though macros retain transaction state.
+                            if let Some((value, name)) = prior_match_context.as_ref() {
+                                let context_name = name.clone();
+                                has_candidate = true;
+                                let transformed =
+                                    crate::apply_transformations(value, &rule.transformations);
+                                let candidate = transformed.as_ref();
+                                let matched = match operator {
+                                    MethodOperator::UnconditionalMatch => true,
+                                    MethodOperator::String(op) => {
+                                        op.evaluate(candidate, operator_parameter)
+                                    }
+                                    MethodOperator::Numeric(op) => {
+                                        op.evaluate(candidate, operator_parameter)
+                                    }
+                                    MethodOperator::Phrase(matcher) => matcher.is_match(candidate),
+                                    MethodOperator::ValidateByteRange(range) => {
+                                        range.matches(candidate)
+                                    }
+                                    MethodOperator::ValidateUrlEncoding => {
+                                        crate::validation::invalid_url_encoding(candidate)
+                                    }
+                                    MethodOperator::ValidateUtf8Encoding => {
+                                        crate::validation::invalid_utf8_encoding(candidate)
+                                    }
+                                    MethodOperator::IpMatch(matcher) => matcher.evaluate(candidate),
+                                    MethodOperator::Custom(operator) => operator
+                                        .evaluate(candidate, operator_parameter)
+                                        .map_err(crate::TransactionError::Operator)?,
+                                    MethodOperator::Regex { regex, .. } => {
+                                        let found = regex.captures(candidate)?;
+                                        let yes = found.is_some();
+                                        if yes && captures.is_none() {
+                                            captures = found;
+                                            capture_subject = Some(candidate.to_vec());
+                                        }
+                                        yes
+                                    }
+                                };
+                                any |= crate::operators::negate(matched, *negated);
+                                if matched {
+                                    matched_context = Some((candidate.to_vec(), context_name));
+                                }
+                            }
+                            continue;
+                        }
                         if let Some(name) = selector
                             .strip_prefix("GLOBAL.")
                             .or_else(|| selector.strip_prefix("GLOBAL:"))
@@ -149,6 +200,9 @@ pub(super) fn request_headers(
                                     );
                                 let candidate = transformed.as_ref();
                                 let matched = match operator {
+                                    MethodOperator::Custom(op) => op
+                                        .evaluate(candidate, parameter.as_bytes())
+                                        .map_err(crate::TransactionError::Operator)?,
                                     MethodOperator::UnconditionalMatch => true,
                                     MethodOperator::String(op) => {
                                         op.evaluate(candidate, operator_parameter)
@@ -283,6 +337,9 @@ pub(super) fn request_headers(
                                 };
                                 for candidate in &candidates {
                                     let matched = match operator {
+                                        MethodOperator::Custom(op) => op
+                                            .evaluate(candidate, parameter.as_bytes())
+                                            .map_err(crate::TransactionError::Operator)?,
                                         MethodOperator::UnconditionalMatch => true,
                                         MethodOperator::String(op) => {
                                             op.evaluate(candidate, operator_parameter)
@@ -365,6 +422,9 @@ pub(super) fn request_headers(
                         None => (false, None),
                         Some(value) => {
                             let matched = match operator {
+                                MethodOperator::Custom(op) => op
+                                    .evaluate(value, parameter.as_bytes())
+                                    .map_err(crate::TransactionError::Operator)?,
                                 MethodOperator::UnconditionalMatch => true,
                                 MethodOperator::String(op) => op.evaluate(value, &rhs),
                                 MethodOperator::Numeric(op) => op.evaluate(value, &rhs),
@@ -428,6 +488,9 @@ pub(super) fn request_headers(
                         if selector.is_match(name.as_bytes())? {
                             has_candidate = true;
                             let current = match operator {
+                                MethodOperator::Custom(op) => op
+                                    .evaluate(value, parameter.as_bytes())
+                                    .map_err(crate::TransactionError::Operator)?,
                                 MethodOperator::UnconditionalMatch => true,
                                 MethodOperator::String(op) => op.evaluate(value, &rhs),
                                 MethodOperator::Numeric(op) => op.evaluate(value, &rhs),
@@ -516,6 +579,9 @@ pub(super) fn request_headers(
                     let matched = match value.as_deref() {
                         None => false,
                         Some(value) => match operator {
+                            MethodOperator::Custom(op) => op
+                                .evaluate(value, parameter.as_bytes())
+                                .map_err(crate::TransactionError::Operator)?,
                             MethodOperator::UnconditionalMatch => true,
                             MethodOperator::String(op) => op.evaluate(value, parameter.as_bytes()),
                             MethodOperator::Numeric(op) => op.evaluate(value, parameter.as_bytes()),
@@ -560,6 +626,9 @@ pub(super) fn request_headers(
         if !rule_matches {
             continue;
         }
+        if let Some((value, name)) = &matched {
+            state.set_matched(value.clone(), name.clone());
+        }
         // SecAction metadata without `msg` is not a host-visible RuleMessage;
         // keep the established SecRule behavior unchanged.
         if rule.log && (rule.message.is_some() || !matches!(rule.condition, RuleCondition::Always))
@@ -580,6 +649,9 @@ pub(super) fn request_headers(
         for action in &rule.actions {
             match action {
                 RuleAction::Pass => {}
+                // Native 3.0.17 accepts this control as a generic Action; it
+                // has no observable effect on its transaction.
+                RuleAction::ForceRequestBodyVariable => {}
                 RuleAction::RequestBodyProcessorUrlEncoded => {
                     *request_body_processor = "URLENCODED".to_owned();
                 }
