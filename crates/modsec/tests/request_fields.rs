@@ -666,8 +666,8 @@ fn sec_arguments_limit_caps_uri_parsing_and_rejects_bad_configuration() {
         .unwrap();
     assert_eq!(rules.arguments_limit(), 1);
     let mut tx = rules.transaction(Request::with_uri(b"GET", b"/?fruit=pear&color=red"));
-    assert!(tx.process_request_headers().is_err());
-    assert!(tx.process_request_headers().is_err());
+    assert!(tx.process_request_headers().is_ok());
+    assert!(tx.process_request_headers().is_ok());
     let mut independent = rules.transaction(Request::with_uri(b"GET", b"/?fruit=pear"));
     assert!(independent.process_request_headers().is_ok());
     assert!(Engine.load("SecArgumentsLimit nope\n").is_err());

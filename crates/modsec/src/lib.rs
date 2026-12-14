@@ -971,11 +971,16 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 self.request.uri(),
                 FormLimits {
                     max_bytes: 1_048_576,
-                    max_fields: self.ruleset.arguments_limit,
+                    max_fields: usize::MAX,
                 },
                 self.ruleset.argument_separator,
             ) {
-                Ok(arguments) => arguments,
+                Ok(arguments) => arguments.map(|mut arguments| {
+                    // Native v3.0.17 skips arguments after the cap without failing
+                    // request processing. Keep the earliest arguments, in order.
+                    arguments.truncate(self.ruleset.arguments_limit);
+                    arguments
+                }),
                 Err(_) => {
                     self.processing_failed = true;
                     return Err(TransactionError::State(
