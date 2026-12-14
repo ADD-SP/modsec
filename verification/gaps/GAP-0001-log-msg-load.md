@@ -1,8 +1,8 @@
 # GAP-0001: `log` and `msg` actions reject otherwise supported rule
 
-- **Category:** Functional gap (rule loading); execution/logging not yet assessed.
-- **Status:** Confirmed load discrepancy; implementation and independent
-  re-verification pending.
+- **Category:** Functional gap (rule loading and transaction-visible message).
+- **Status:** Implementation complete; independent mainline re-verification
+  pending. Original error history and load discrepancy evidence are retained.
 - **Found at:** `68be1725a0c820a6167d5030b95e68c39619d15d`.
 - **Scope:** A `SecRule` with phase 1 `deny`, explicit status, and `log,msg`.
 - **Rule input (exact):**
@@ -18,10 +18,10 @@
   supplemental comment. Durable raw probe and environment: artifact
   `d23c0323-ff45-4fd8-8d0b-e435b2a9a6e6` (SHA-256
   `4b11e55320ae3d979206325345ad3aff7c108102cd0951d5d77a0859bf8b24b3`).
-- **Engine result:** At the same fixed SHA, Rust rejects the rule at `log`
-  (`unsupported action`). Independently reproduced by running the locked
-  workspace regression suite on this checkout; the compiler action loop only
-  accepts `id`, `phase`, `deny`, and `status`.
+- **Historical Engine result:** At the original fixed SHA, Rust rejected the
+  rule at `log` (`unsupported action`). This confirmed load discrepancy and
+  error history are retained; the implementation change does not rewrite that
+  observation.
 - **Correction / adapter separation:** The original native transaction result
   in comment 7702741520 is withdrawn: its `processURI` arguments were reversed.
   Corrected native known-answer and paired runs use
@@ -35,7 +35,12 @@
 - **Expected behavior:** Rule loads and preserves the ordered native rule
   message/log semantics; matching and nonmatching transaction effects remain
   isolated and correctly associated with source rule and transaction.
-- **Reproducer:** Public evidence artifact above; local Rust reproduction:
-  `cargo test --workspace --locked`, which exercises the compiler against this
-  ruleset only after adding a dedicated regression (pending).
-- **Repair / independent verification:** Pending.
+- **Reproducer:** Public evidence artifact above; exact unchanged Rust input is
+  permanently tested through `Engine.load` in
+  `crates/modsec/tests/rule_messages.rs::gap_0001_exact_fixture_loads_and_records_message_on_matching_transaction`.
+  It asserts the matching POST intervention and message association, plus a
+  nonmatching GET with no message. Run `cargo test --workspace --locked`.
+- **Repair:** Generated rule actions now retain log enablement, `msg`, and
+  `logdata` through the normal compile/evaluate path. `nolog` suppresses the
+  transaction-visible message. Independent confirmation on a later merged
+  mainline revision remains pending; do not close this record before then.

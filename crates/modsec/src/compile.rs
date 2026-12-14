@@ -43,7 +43,8 @@ pub(super) fn compile(
                     .ok_or_else(|| LoadError::new(line, "unsupported operator"))?;
                 let parsed = crate::action_list::parse(&actions)
                     .map_err(|_| LoadError::new(line, "invalid action list"))?;
-                let (mut id, mut status, mut phase, mut deny, mut pass) = (None, None, None, false, false);
+                let (mut id, mut status, mut phase, mut deny, mut pass) =
+                    (None, None, None, false, false);
                 let (mut log, mut message, mut logdata) = (true, None, None);
                 for entry in parsed {
                     let action = entry.name;
@@ -70,10 +71,14 @@ pub(super) fn compile(
                         deny = true;
                     } else if action == "pass" {
                         pass = true;
-                    } else if action == "log" { log = true;
-                    } else if action == "nolog" { log = false;
-                    } else if action == "msg" { message = value.map(str::to_owned);
-                    } else if action == "logdata" { logdata = value.map(str::to_owned);
+                    } else if action == "log" {
+                        log = true;
+                    } else if action == "nolog" {
+                        log = false;
+                    } else if action == "msg" {
+                        message = value.map(str::to_owned);
+                    } else if action == "logdata" {
+                        logdata = value.map(str::to_owned);
                     } else {
                         return Err(LoadError::new(
                             line,
@@ -84,7 +89,10 @@ pub(super) fn compile(
                 let id = id.ok_or_else(|| LoadError::new(line, "missing id"))?;
                 let phase = phase.ok_or_else(|| LoadError::new(line, "missing phase"))?;
                 if phase != 1 || (!deny && !pass) {
-                    return Err(LoadError::new(line, "rule requires phase:1 and pass or deny"));
+                    return Err(LoadError::new(
+                        line,
+                        "rule requires phase:1 and pass or deny",
+                    ));
                 }
                 if id == 0 {
                     return Err(LoadError::new(line, "id must be nonzero"));

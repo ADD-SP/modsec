@@ -214,7 +214,9 @@ pub struct RuleMessage {
 }
 impl Transaction<'_, '_> {
     /// Return the ordered rule-message records produced by this transaction.
-    pub fn messages(&self) -> &[RuleMessage] { &self.messages }
+    pub fn messages(&self) -> &[RuleMessage] {
+        &self.messages
+    }
     /// Return the URI bytes borrowed from the request.
     pub fn request_uri(&self) -> &[u8] {
         self.request.uri
@@ -234,7 +236,9 @@ impl Transaction<'_, '_> {
             &self.ruleset.rules,
             self.request.method,
         );
-        if let Some(message) = message { self.messages.push(message); }
+        if let Some(message) = message {
+            self.messages.push(message);
+        }
         outcome
     }
 }
