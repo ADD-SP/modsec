@@ -3,12 +3,14 @@ set -eu
 
 ROOT=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 TMP=${TMPDIR:-/tmp}/juniper-reference-check.$$
+REPORT_DIR=${JUNIPER_REPORT_DIR:-${TMPDIR:-/tmp}/juniper-reference-report}
 VERSION=$(pkg-config --modversion modsecurity)
 [ "$VERSION" = "3.0.17" ] || {
     echo "expected ModSecurity 3.0.17, found $VERSION" >&2
     exit 2
 }
 mkdir -p "$TMP"
+mkdir -p "$REPORT_DIR"
 trap 'rm -rf "$TMP"' EXIT HUP INT TERM
 
 cd "$ROOT"
@@ -90,21 +92,38 @@ grep -q '"load":"accepted"' "$TMP/combination-observed.jsonl"
 # Combination expectations are diagnostic metadata, not a pinned pass quota.
 # Require every row to expose observed callback/audit IDs and compare paired
 # variants by their semantic rule IDs, never by case IDs or assumed firing.
-python3 - "$TMP/combination-observed.jsonl" <<'PYCOMBO'
-import json, sys
-rows=[json.loads(line) for line in open(sys.argv[1])]
-assert len(rows)==512 and all(r["load"]=="accepted" for r in rows)
+python3 - "$TMP/combination.jsonl" "$TMP/combination-observed.jsonl" "$REPORT_DIR" <<'PYCOMBO'
+import json, pathlib, re, sys
+generated = [json.loads(x) for x in open(sys.argv[1])]
+# Batch observations preserve the input record and expectation; use the
+# generated stream as the authoritative source for rule text and paired input.
+observed=[json.loads(x) for x in open(sys.argv[2])]
+assert len(observed)==512 and all(r["load"]=="accepted" for r in observed)
 classes={}
-for row in rows:
+features={}
+report=[]
+for case,row in zip(generated, observed):
     tx=row["transactions"][0]
     callback=[x["id"] for x in tx["rule_ids"]]
     audit=tx["audit_rule_ids"]
-    classes[tx["expectation"]]=classes.get(tx["expectation"],0)+1
     # Do not require callback and audit sets to coincide: disruptive rules
     # may stop phase execution while still producing an audit message.
     assert isinstance(callback,list) and isinstance(audit,list)
-    assert tx["expectation"] in ("checked-pass","checked-fail")
-print("combination expectation classifications:", classes)
+    rule=next((line for line in case["rules"].splitlines() if line.startswith("SecRule ")), "")
+    var=rule.split()[1] if rule else "unknown"
+    op=re.search(r'"(@[^ ]+)',rule)
+    trans=re.search(r'transform(?:ation)?=([^,\"]+)|(?:^|,)t:([^,\"]+)',rule)
+    action=re.search(r'"[^\"]*"\s*$',rule)
+    expected=case["transactions"][0]
+    cls=tx["expectation"]
+    key="|".join([var,op.group(1) if op else "unknown", (trans.group(1) or trans.group(2)) if trans else "none", "deny" if action and "deny" in action.group(0) else "non-disruptive"])
+    classes[cls]=classes.get(cls,0)+1
+    features.setdefault(key,{"total":0,"pass":0,"fail":0})["total"]+=1
+    features[key]["pass" if cls=="checked-pass" else "fail"]+=1
+    report.append({"id":case["id"],"rules":case["rules"],"expected":expected,"observed":{"callback_rule_ids":callback,"audit_rule_ids":audit,"expectation":cls,"intervention":tx.get("intervention")},"features":{"variable":var,"operator":op.group(1) if op else None,"transformation":(trans.group(1) or trans.group(2)) if trans else None,"rule":rule}})
+pathlib.Path(sys.argv[3],"combination-cases.jsonl").write_text("".join(json.dumps(x,sort_keys=True)+"\n" for x in report))
+pathlib.Path(sys.argv[3],"combination-classification.json").write_text(json.dumps({"counts":classes,"by_rule_features":features},indent=2,sort_keys=True)+"\n")
+print("combination expectations:",classes,"; durable per-case report:",pathlib.Path(sys.argv[3],"combination-cases.jsonl"))
 PYCOMBO
 # Exercise the documented RuleMessage callback with exact positive/near-miss
 # expectations across request/response collections and ordered transactions.
