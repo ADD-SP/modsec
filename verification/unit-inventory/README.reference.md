@@ -45,9 +45,12 @@ Run only with local synthetic inputs; it sends no network traffic. It is
 test-only and does not alter or instrument the reference installation.
 
 Current full replay (pinned v3.0.17 fixture tree): 4,336 rows were executed.
-4,322 comparisons pass; 13 transformations remain `unresolved-not-validated`
-because fixture values contain malformed `\\x`/`\\u` text whose upstream
-conversion is undefined or yields an uncertain result. Four `pmFromFile`
+4,322 comparisons pass; 13 transformation comparisons fail against fixture
+expectations. They are not unresolved decoder cases: each `sscanf` conversion
+has a hexadecimal prefix and the adapter reproduces the upstream low-byte
+result. JSONL rows retain unchanged fixture expectations and computed
+reference bytes. These are observed upstream-versus-fixture discrepancies;
+expected bytes are never substituted. Four `pmFromFile`
 disagreements were adapter working-directory errors: upstream resolves those
 relative resources from `/opt/modsecurity-3.0.17/test`. The replay now launches
 the native runner from that directory and includes a known-answer assertion
