@@ -93,6 +93,52 @@ fn repeated_dynamic_initcol_uses_ordered_last_binding_and_malformed_nonempty_rej
     assert!(Engine.load(
         "SecRuleEngine On\nSecAction \"id:912013,phase:1,initcol:global=%{REMOTE_ADDR},pass,nolog\"\n"
     ).is_err());
+
+    // A nonempty IP initializer missing the key/value delimiter is malformed.
+    assert!(
+        Engine
+            .load("SecRuleEngine On\nSecAction \"id:912014,phase:1,initcol:ip,pass,nolog\"\n")
+            .is_err()
+    );
+}
+
+#[test]
+fn already_bound_ip_key_wins_and_later_read_observes_its_write() {
+    let rules = Engine
+        .load(
+            r#"SecRuleEngine On
+SecAction "id:912015,phase:1,initcol:ip=192.0.2.111,pass,nolog"
+SecAction "id:912016,phase:1,initcol:ip=%{REMOTE_ADDR},pass,nolog"
+SecRule REQUEST_METHOD "@streq POST" "id:912017,phase:1,setvar:IP.bound=kept,pass,nolog"
+SecRule IP:bound "@streq kept" "id:912018,phase:1,deny,status:424,nolog"
+"#,
+        )
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("POST").with_remote_addr(b"192.0.2.112"));
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 424,
+            rule_id: 912018
+        }
+    );
+    assert_eq!(tx.ip_collection_key(), Some("192.0.2.112"));
+
+    // The later dynamic initcol replaces the existing key, and its write is
+    // visible only when that expanded key is selected in a later transaction.
+    let mut expanded = rules.transaction(Request::new("GET").with_remote_addr(b"192.0.2.112"));
+    assert_eq!(
+        expanded.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 424,
+            rule_id: 912018
+        }
+    );
+    let mut original = rules.transaction(Request::new("GET").with_remote_addr(b"192.0.2.111"));
+    assert_eq!(
+        original.process_request_headers().unwrap(),
+        Outcome::Continue
+    );
 }
 
 #[test]
