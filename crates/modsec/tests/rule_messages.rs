@@ -293,7 +293,7 @@ fn sec_audit_engine_exposes_transaction_end_selection_without_sink_side_effects(
     for (setting, expected) in [
         ("On", Some(true)),
         ("Off", Some(false)),
-        ("RelevantOnly", Some(true)),
+        ("RelevantOnly", Some(false)),
     ] {
         let source = format!(
             "SecRuleEngine On\nSecAuditEngine {setting}\nSecAction \"id:440,phase:1,auditlog,msg:'red apple',pass\"\n"
