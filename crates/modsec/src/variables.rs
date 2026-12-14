@@ -83,6 +83,9 @@ impl RequestVariables {
             if family.eq_ignore_ascii_case(b"REQUEST_COOKIES") {
                 return Some(cookie_values(request, Some(key)));
             }
+            if family.eq_ignore_ascii_case(b"MULTIPART_PART_HEADERS") {
+                return Some(multipart_header_values(request, Some(key)));
+            }
             return None;
         }
         let upper: Vec<u8> = selector.iter().map(u8::to_ascii_uppercase).collect();
@@ -98,6 +101,7 @@ impl RequestVariables {
                 key: None,
                 bytes: Cow::Borrowed(processor.as_bytes()),
             }]),
+            b"MULTIPART_PART_HEADERS" => Some(multipart_header_values(request, None)),
             b"REQUEST_METHOD" => one(request.method()),
             // v3.0.17 emits HTTP/ followed by the numeric version from processURI.
             // The host-facing protocol field is a version token, not that formatted value.
@@ -308,6 +312,33 @@ impl RequestVariables {
             })
             .collect()
     }
+}
+
+fn multipart_header_values<'a>(request: &'a Request<'_>, wanted: Option<&[u8]>) -> Vec<Value<'a>> {
+    let mut values = Vec::new();
+    for part in request.multipart_arguments().unwrap_or_default() {
+        let Some(raw) = part.part_headers() else {
+            continue;
+        };
+        for line in raw.split(|byte| *byte == b'\n') {
+            let line = line.strip_suffix(b"\r").unwrap_or(line);
+            let Some(colon) = line.iter().position(|byte| *byte == b':') else {
+                continue;
+            };
+            let name = &line[..colon];
+            if wanted.is_some_and(|key| !name.eq_ignore_ascii_case(key)) {
+                continue;
+            }
+            let value = line[colon + 1..]
+                .strip_prefix(b" ")
+                .unwrap_or(&line[colon + 1..]);
+            values.push(Value {
+                key: Some(name),
+                bytes: Cow::Borrowed(value),
+            });
+        }
+    }
+    values
 }
 
 fn argument_slices<'a>(view: ArgumentView<'a>) -> Vec<&'a [Argument<'a>]> {

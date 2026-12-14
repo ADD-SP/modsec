@@ -16,6 +16,7 @@ pub struct Request<'a> {
     legacy_arguments_supplied: bool,
     query_arguments: Option<&'a [Argument<'a>]>,
     form_arguments: Option<&'a [Argument<'a>]>,
+    multipart_arguments: Option<&'a [OwnedArgument<'a>]>,
     request_body: Option<&'a [u8]>,
     response_headers: Option<&'a [Header<'a>]>,
     response_body: Option<&'a [u8]>,
@@ -40,6 +41,7 @@ impl<'a> Request<'a> {
             legacy_arguments_supplied: false,
             query_arguments: None,
             form_arguments: None,
+            multipart_arguments: None,
             request_body: None,
             response_headers: None,
             response_body: None,
@@ -131,6 +133,15 @@ impl<'a> Request<'a> {
     pub fn with_request_body(mut self, body: &'a [u8]) -> Self {
         self.request_body = Some(body);
         self
+    }
+
+    pub(crate) fn with_multipart_arguments(mut self, args: &'a [OwnedArgument<'a>]) -> Self {
+        self.multipart_arguments = Some(args);
+        self
+    }
+
+    pub(crate) fn multipart_arguments(&self) -> Option<&'a [OwnedArgument<'a>]> {
+        self.multipart_arguments
     }
 
     /// Attach response headers in caller order, preserving duplicate fields.

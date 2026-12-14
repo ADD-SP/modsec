@@ -1171,6 +1171,14 @@ impl<'s, 'r> Transaction<'s, 'r> {
         } else {
             request
         };
+        let multipart_arguments = (self.request_body_processor == "MULTIPART")
+            .then(|| self.request_body_arguments.as_deref().map(<[_]>::to_vec))
+            .flatten();
+        let request = if let Some(args) = multipart_arguments.as_deref() {
+            request.with_multipart_arguments(args)
+        } else {
+            request
+        };
         self.process_phase_once_with_request(2, request)
     }
 
