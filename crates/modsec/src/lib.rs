@@ -92,6 +92,9 @@ pub enum Outcome {
 #[derive(Debug, Clone)]
 enum RuleCondition {
     Always,
+    Marker {
+        name: String,
+    },
     /// Apply a supported byte or numeric operator to the request method.
     MethodOperator {
         operator: MethodOperator,
@@ -103,6 +106,13 @@ enum RuleCondition {
         name: String,
         operator: NumericOperator,
         parameter: String,
+    },
+    /// Apply a byte or numeric operator to a present TX variable value.
+    TxValue {
+        name: String,
+        operator: MethodOperator,
+        parameter: String,
+        negated: bool,
     },
 }
 #[derive(Debug, Clone, Copy)]
@@ -117,9 +127,19 @@ enum RuleAction {
     /// Continue to the next action and rule.
     Pass,
     /// Stop request processing with the configured status.
-    Deny { status: u16 },
+    Deny {
+        status: u16,
+    },
     /// Apply a compiled TX setvar expression after a rule matches.
-    SetVar { expression: Vec<u8> },
+    SetVar {
+        expression: Vec<u8>,
+    },
+    Skip {
+        count: usize,
+    },
+    SkipAfter {
+        marker: String,
+    },
 }
 
 /// One immutable executable rule, retaining metadata and ordered semantics.
@@ -178,6 +198,7 @@ impl RuleSet {
             ruleset: self,
             request,
             processed: false,
+            processing_failed: false,
             state: state::TransactionState::default(),
             messages: Vec::new(),
         }
@@ -207,6 +228,15 @@ impl Engine {
                 .position(logical.start_byte())
                 .map_or(1, |position| position.line);
             if text.trim().is_empty() || text.trim_start().starts_with('#') {
+                continue;
+            }
+            if let Ok(directive) = statement::parse_directive(text)
+                && directive.name == "SecMarker"
+            {
+                statements.push(compile::Statement::Marker {
+                    name: directive.body.trim().trim_matches(['"', '\'']).to_owned(),
+                    line,
+                });
                 continue;
             }
             if statement::parse_directive(text)
@@ -282,6 +312,7 @@ pub struct Transaction<'s, 'r> {
     ruleset: &'s RuleSet,
     request: Request<'r>,
     processed: bool,
+    processing_failed: bool,
     /// Mutable TX variables owned by this transaction, never shared by rulesets.
     state: state::TransactionState,
     messages: Vec<RuleMessage>,
@@ -373,6 +404,9 @@ impl<'s, 'r> Transaction<'s, 'r> {
 
     /// Evaluate request-header rules once and return the observable decision.
     pub fn process_request_headers(&mut self) -> Result<Outcome, state::StateError> {
+        if self.processing_failed {
+            return Err(state::StateError::PreviousExecutionFailed);
+        }
         if self.processed {
             return Ok(Outcome::Continue);
         }
@@ -380,12 +414,19 @@ impl<'s, 'r> Transaction<'s, 'r> {
         if !self.ruleset.enabled {
             return Ok(Outcome::Continue);
         }
-        let (outcome, messages) = evaluate::request_headers(
+        let evaluated = evaluate::request_headers(
             self.ruleset.enabled,
             &self.ruleset.rules,
             self.request.method(),
             &mut self.state,
-        )?;
+        );
+        let (outcome, messages) = match evaluated {
+            Ok(result) => result,
+            Err(error) => {
+                self.processing_failed = true;
+                return Err(error);
+            }
+        };
         self.messages.extend(messages);
         Ok(outcome)
     }
