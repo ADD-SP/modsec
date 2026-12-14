@@ -12,6 +12,15 @@ pub(super) struct EvaluationStage {
     pub mode: RuleEngineMode,
 }
 
+/// Iterate the leaf predicates in a grouped rule in source order.
+/// Kept separate so grouped evaluation can reuse the same predicate path.
+fn conditions(condition: &RuleCondition) -> Box<dyn Iterator<Item = &RuleCondition> + '_> {
+    match condition {
+        RuleCondition::All(children) => Box::new(children.iter().flat_map(conditions)),
+        leaf => Box::new(std::iter::once(leaf)),
+    }
+}
+
 /// Evaluate phase-one rules in source order; each matching rule runs until deny.
 #[allow(clippy::too_many_arguments)]
 pub(super) fn request_headers(
