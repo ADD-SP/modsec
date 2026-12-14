@@ -1,0 +1,27 @@
+use modsec::{Engine, Header, Outcome, Request};
+
+#[test]
+fn unconditional_match_runs_for_present_collection_and_tx_targets() {
+    let headers = [Header { name: b"X", value: b"" }];
+    let request = Request::with_uri(b"GET", b"/").with_headers(&headers);
+    for (target, request) in [
+        ("REQUEST_HEADERS:X", request),
+        ("REQUEST_METHOD", Request::with_uri(b"GET", b"/")),
+    ] {
+        let rule = format!("SecRuleEngine On\nSecRule {target} \"@unconditionalMatch ignored\" \"id:901,phase:1,deny,status:403\"\n");
+        let rules = Engine.load(&rule).unwrap();
+        let mut tx = rules.transaction(request);
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Deny { status: 403, rule_id: 901 });
+    }
+    let rules = Engine.load("SecRule TX:present \"@unconditionalMatch\" \"id:902,phase:1,deny,status:403\"\n").unwrap();
+    let mut tx = rules.transaction(Request::with_uri(b"GET", b"/"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+}
+
+#[test]
+fn missing_targets_do_not_match_and_bad_operator_syntax_errors() {
+    let rules = Engine.load("SecRuleEngine On\nSecRule REQUEST_HEADERS:X \"@unconditionalMatch\" \"id:904,phase:1,deny,status:403\"\n").unwrap();
+    let mut tx = rules.transaction(Request::with_uri(b"GET", b"/"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert!(Engine.load("SecRuleEngine On\nSecRule REQUEST_HEADERS:X \"@unconditionalMatch\" \"phase:1,deny\"\n").is_err());
+}

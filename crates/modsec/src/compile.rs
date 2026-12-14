@@ -501,7 +501,7 @@ pub(super) fn compile(
                                 | "ARGS"
                                 | "ARGS_GET"
                                 | "ARGS_POST"
-                        ) && !matches!(operator, MethodOperator::String(StringOperator::Streq))
+                        ) && !matches!(operator, MethodOperator::String(StringOperator::Streq) | MethodOperator::UnconditionalMatch)
                         {
                             return Err(LoadError::new(
                                 line,
