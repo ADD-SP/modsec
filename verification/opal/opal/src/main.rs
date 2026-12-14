@@ -387,6 +387,8 @@ fn normalize_for(v: &Value, reference: bool) -> Value {
         normalized["rejection_cause"] = json!(match cause {
             RejectionCause::UnknownDirective => "unknown_directive",
             RejectionCause::Syntax => "syntax",
+            RejectionCause::Configuration => "configuration",
+            RejectionCause::Compilation => "compilation",
         });
     }
     normalized
@@ -653,6 +655,8 @@ fn outcome_complete(v: &Value, input: &Value) -> Result<(), String> {
 enum RejectionCause {
     UnknownDirective,
     Syntax,
+    Configuration,
+    Compilation,
 }
 
 /// Classify only public diagnostics that identify a broad load-failure class.
@@ -661,6 +665,12 @@ enum RejectionCause {
 fn rejection_cause(outcome: &Value, reference: bool) -> Option<RejectionCause> {
     let message = outcome.get("rejection_reason")?.as_str()?;
     if reference {
+        if message.starts_with("Configuration error:") {
+            return Some(RejectionCause::Configuration);
+        }
+        if message.starts_with("Compilation error:") {
+            return Some(RejectionCause::Compilation);
+        }
         if message.contains("Invalid input:") {
             return Some(RejectionCause::UnknownDirective);
         }
@@ -668,6 +678,12 @@ fn rejection_cause(outcome: &Value, reference: bool) -> Option<RejectionCause> {
             return Some(RejectionCause::Syntax);
         }
     } else {
+        if message.starts_with("Compile: Config") {
+            return Some(RejectionCause::Configuration);
+        }
+        if message.starts_with("Compile: Error") {
+            return Some(RejectionCause::Compilation);
+        }
         if message.starts_with("Compile: Directive") {
             return Some(RejectionCause::UnknownDirective);
         }
@@ -1020,6 +1036,49 @@ mod tests {
             ["/rejection_cause"]
         );
         assert!(!rejection_is_inconclusive(&directive, &syntax));
+    }
+
+    #[test]
+    fn config_and_compilation_rejections_are_distinct_from_rule_failures() {
+        let rule = json!({"accepted":false,"rejection_reason":"Compile: Directive unknown"});
+        let config = json!({"accepted":false,"rejection_reason":"Compile: Config invalid"});
+        let compiled = json!({"accepted":false,"rejection_reason":"Compile: Error backend"});
+        assert_eq!(
+            normalize_for(&rule, false)["rejection_cause"],
+            "unknown_directive"
+        );
+        assert_eq!(
+            normalize_for(&config, false)["rejection_cause"],
+            "configuration"
+        );
+        assert_eq!(
+            normalize_for(&compiled, false)["rejection_cause"],
+            "compilation"
+        );
+        assert_eq!(
+            category(&normalize_for(&rule, false), &normalize_for(&config, false)),
+            ["/rejection_cause"]
+        );
+        assert_eq!(
+            category(
+                &normalize_for(&compiled, false),
+                &normalize_for(&config, false)
+            ),
+            ["/rejection_cause"]
+        );
+        assert_eq!(rule["rejection_reason"], "Compile: Directive unknown");
+    }
+
+    #[test]
+    fn unknown_or_different_failure_taxonomies_never_claim_equality() {
+        let unknown_a = json!({"accepted":false,"rejection_reason":"opaque A"});
+        let unknown_b = json!({"accepted":false,"rejection_reason":"opaque B"});
+        assert!(rejection_is_inconclusive(&unknown_a, &unknown_b));
+        assert_ne!(unknown_a["rejection_reason"], unknown_b["rejection_reason"]);
+        let cfg_a = json!({"accepted":false,"rejection_reason":"Compile: Config A"});
+        let cfg_b = json!({"accepted":false,"rejection_reason":"Configuration error: B"});
+        assert!(!rejection_is_inconclusive(&cfg_a, &cfg_b));
+        assert!(category(&normalize_for(&cfg_a, false), &normalize_for(&cfg_b, true)).is_empty());
     }
 
     #[test]
