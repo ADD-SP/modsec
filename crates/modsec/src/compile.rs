@@ -538,6 +538,11 @@ pub(super) fn compile(
                         let supported = matches!(
                             family.as_str(),
                             "REQUEST_METHOD"
+                                | "UNIQUE_ID"
+                                | "REMOTE_ADDR"
+                                | "REMOTE_PORT"
+                                | "SERVER_ADDR"
+                                | "SERVER_PORT"
                                 | "REQUEST_URI"
                                 | "REQUEST_URI_RAW"
                                 | "REQUEST_URI_PATH"
