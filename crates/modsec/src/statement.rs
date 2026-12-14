@@ -39,6 +39,15 @@ pub struct Directive<'a> {
     pub span: Range<usize>,
 }
 
+/// One active, syntactically recognized statement in a configuration file.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Statement {
+    /// A `SecRule` statement, retained verbatim for later semantic processing.
+    Rule(String),
+    /// A non-rule directive, retained without assigning it execution semantics.
+    Directive { name: String, body: String },
+}
+
 /// Failure to parse a statement, reported at a byte offset.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ParseError {
@@ -65,15 +74,34 @@ peg::parser! {
         pub rule sec_action() -> (usize, usize) =
             ws0() "SecAction" ws() a0:position!() quoted() a1:position!() ws0() ![_]
             { (a0, a1) }
+        rule recommended_directive() =
+            // PEG ordered choice commits to the first successful literal. Put
+            // longer keywords first so a shared prefix cannot steal a token.
+            "SecAuditLogRelevantStatus" / "SecRequestBodyJsonDepthLimit" /
+            "SecRequestBodyNoFilesLimit" / "SecPcreMatchLimitRecursion" /
+            "SecResponseBodyLimitAction" / "SecRequestBodyLimitAction" /
+            "SecResponseBodyMimeType" / "SecComponentSignature" /
+            "SecArgumentSeparator" / "SecAuditLogParts" / "SecAuditLogType" /
+            "SecRequestBodyAccess" / "SecResponseBodyAccess" /
+            "SecArgumentsLimit" / "SecResponseBodyLimit" /
+            "SecPcreMatchLimit" / "SecRequestBodyLimit" / "SecAuditEngine" /
+            "SecCookieFormat" / "SecDefaultAction" / "SecRuleEngine" /
+            "SecStatusEngine" / "SecUnicodeMapFile" / "SecAuditLog" /
+            "SecDataDir" / "SecTmpDir" / "SecMarker" / "SecRule"
         pub rule declaration() -> (usize, usize, usize) =
-            s:position!() ws0() name:$(['A'..='Z' | 'a'..='z']+)
-            ws() body_start:position!() [_]* e:position!()
-            { (s, body_start, e) }
+
+            s:position!() ws0() name:$recommended_directive()
+            !(['A'..='Z' | 'a'..='z' | '0'..='9' | '_'])
+            ws() body_start:position!() body:$((!['\n'] [_])+) e:position!() ws0() ![_]
+            { let _ = body; (s, body_start, e) }
+
         pub rule component_signature() -> (usize, usize) =
             ws0() "SecComponentSignature" ws()
             "\"" value_start:position!() (!"\"" "\\" [_] / !"\"" [_])* value_end:position!() "\""
             ws0() ![_] { (value_start, value_end) }
         rule ws0() = [' ' | '\t' | '\r' | '\n']*
+        pub rule rule_engine_value() =
+            ws0() ("On" / "on" / "ON" / "Off" / "off" / "OFF" / "DetectionOnly" / "detectiononly" / "DETECTIONONLY") ws0() ![_]
     }
 }
 
@@ -92,11 +120,81 @@ pub fn parse_directive(source: &str) -> Result<Directive<'_>, ParseError> {
     })?;
     let head = source[start..body].trim();
     let name = head.split_whitespace().next().unwrap_or("");
+    if name.eq_ignore_ascii_case("SecRuleEngine")
+        && statement::rule_engine_value(source[body..end].split('#').next().unwrap_or("")).is_err()
+    {
+        return Err(ParseError { offset: body });
+    }
     Ok(Directive {
         name,
         body: &source[body..end],
         span: 0..source.len(),
     })
+}
+
+/// Parse active statements in a configuration using the generated statement grammar.
+///
+/// Comments and blank lines are ignored. Backslash-newline continuations are
+/// joined with a space while preserving slices into the original source for
+/// single-line statements. Continued statements are returned as a directive
+/// view over their first physical line; their syntax is still checked as a
+/// complete nonempty directive rather than silently discarded.
+pub fn parse_config(source: &str) -> Result<Vec<Statement>, ParseError> {
+    let mut parsed = Vec::new();
+    let mut offset = 0;
+    let mut pending_start = None;
+    let mut pending = String::new();
+    for physical in source.split_inclusive('\n') {
+        let trimmed = physical.trim();
+        let continuation = trimmed.ends_with('\\');
+        let active = trimmed.trim_end_matches('\\').trim();
+        let start = offset;
+        offset += physical.len();
+        if active.is_empty() || active.starts_with('#') {
+            continue;
+        }
+        let _logical_start = *pending_start.get_or_insert(start);
+        pending.push_str(active);
+        if continuation {
+            pending.push(' ');
+            continue;
+        }
+        let text = pending.trim();
+        let normalized;
+        let text = if text
+            .split_once(char::is_whitespace)
+            .is_some_and(|(name, _)| name.eq_ignore_ascii_case("SecRuleEngine"))
+        {
+            let (_, body) = text.split_once(char::is_whitespace).unwrap_or((text, ""));
+            normalized = format!("SecRuleEngine {body}");
+            normalized.as_str()
+        } else {
+            text
+        };
+        let value = if text.starts_with("SecRule ") {
+            if parse(text).is_err() {
+                // Real startup rules can use target expressions containing spaces;
+                // the complete generated declaration rule validates their shape.
+                parse_directive(text)?;
+            }
+            Statement::Rule(text.to_owned())
+        } else {
+            let directive = parse_directive(text)?;
+            Statement::Directive {
+                name: directive.name.to_owned(),
+                body: directive.body.to_owned(),
+            }
+        };
+        parsed.push(value);
+        pending.clear();
+        pending_start = None;
+    }
+    if !pending.trim().is_empty() {
+        return Err(ParseError {
+            offset: source.len(),
+        });
+    }
+    Ok(parsed)
 }
 
 /// Parse the generated syntax for one quoted component signature.
@@ -182,6 +280,48 @@ mod tests {
         }
         assert!(parse_directive("SecMarker").is_err());
         assert!(parse_directive("# comment").is_err());
+    }
+
+    #[test]
+    fn declaration_grammar_rejects_unknown_or_missing_parameters() {
+        for input in ["SecUnknown x", "SecMarker", "SecRuleEngine", "SecAuditLog"] {
+            assert!(parse_directive(input).is_err(), "accepted {input:?}");
+        }
+        assert_eq!(
+            parse_directive("SecRuleEngine On").unwrap().name,
+            "SecRuleEngine"
+        );
+        for input in [
+            "SecRuleEngine Invalid",
+            "SecRuleEngine On Off",
+            "SecRuleEngine",
+        ] {
+            assert!(parse_directive(input).is_err(), "accepted {input:?}");
+        }
+    }
+
+    #[test]
+    fn directive_keyword_prefixes_are_disambiguated() {
+        // Keep the overlap checks meaningful without relying on a generic
+        // operand that is invalid for value-constrained directives.
+        for (keyword, operand) in [
+            ("SecAuditLog", "/var/log/modsec_audit.log"),
+            ("SecAuditLogParts", "ABIJDEFHZ"),
+            ("SecAuditLogRelevantStatus", r#""^(?:5|4(?!04))""#),
+            ("SecAuditLogType", "Serial"),
+            ("SecPcreMatchLimit", "1000"),
+            ("SecPcreMatchLimitRecursion", "1000"),
+            ("SecRequestBodyLimit", "13107200"),
+            ("SecRequestBodyLimitAction", "Reject"),
+            ("SecRequestBodyNoFilesLimit", "131072"),
+            ("SecResponseBodyLimit", "524288"),
+            ("SecResponseBodyLimitAction", "ProcessPartial"),
+            ("SecRule", r#"REQUEST_METHOD "@streq GET""#),
+            ("SecRuleEngine", "On"),
+        ] {
+            let input = format!("{keyword} {operand}");
+            assert_eq!(parse_directive(&input).unwrap().name, keyword);
+        }
     }
 
     #[test]
