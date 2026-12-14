@@ -48,6 +48,24 @@ g++ -std=c++17 -Wall -Wextra -Werror \
 "$TMP/loader" "$TMP"/mutation-*.rules >"$TMP/mutation.tsv" 2>"$TMP/mutation.summary"
 cat "$TMP/mutation.summary"
 grep -qx 'accepted=342 rejected=170 total=512' "$TMP/mutation.summary"
+python3 - "$TMP" <<'PY'
+import json
+import pathlib
+import sys
+
+directory = pathlib.Path(sys.argv[1])
+results = {}
+for row in (directory / "mutation.tsv").read_text().splitlines():
+    filename, result = row.split("\t")
+    results[int(pathlib.Path(filename).stem.rsplit("-", 1)[1])] = result
+for index, line in enumerate((directory / "mutation.jsonl").open()):
+    rules = json.loads(line)["rules"]
+    result = results[index]
+    if "@rx [" in rules or "invalidAction" in rules:
+        assert result == "rejected", f"malformed mutation {index} was {result}"
+    elif "id:" in rules.splitlines()[2]:
+        assert result == "accepted", f"valid node mutation {index} was {result}"
+PY
 "$TMP/loader" "$TMP"/combination-*.rules >"$TMP/combination.tsv" 2>"$TMP/combination.summary"
 grep -qx 'accepted=512 rejected=0 total=512' "$TMP/combination.summary"
 "$TMP/loader" "$TMP"/grammar-*.rules >"$TMP/grammar.tsv" 2>"$TMP/grammar.summary"

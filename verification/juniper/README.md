@@ -39,6 +39,11 @@ variable spellings, 30 operator forms, all 36 transformation grammar tokens,
 SecAction, macros, chains, quoting, and eight selected configuration directives.
 These counts describe sampled/modelled coverage and loader/effect smoke only;
 they are not formal differential case credit or a completeness claim.
+The script also classifies mutation outcomes: each malformed-regex and
+unknown-action mutation must be rejected by the reference loader, while
+accepted parent-derived node edits must load successfully. The actionless
+structural alternative is recorded separately because its loader result is
+version behavior rather than assumed from its syntax label.
 
 Against the installed, unmodified ModSecurity `3.0.17` public API (`pkg-config --modversion modsecurity`), a temporary C++ loader harness called `modsecurity::msc_rules_add` for 250 generated rules in each of `grammar`, `combination`, and `foundation` mode (`--seed 99`). All 750 returned nonnegative load results. This samples loader acceptance only; it does not establish execution equivalence, all-seed validity, or mutation rejection quality. The harness was kept outside the repository and is not a runtime dependency.
 
