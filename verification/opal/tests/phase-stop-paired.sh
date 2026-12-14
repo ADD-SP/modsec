@@ -10,7 +10,7 @@ python3 - <<'PY' | /tmp/opal-ref > /tmp/opal-phase-stop.jsonl
 import json
 base='SecRuleEngine On\nSecAuditEngine On\nSecAuditLogFormat JSON\nSecRule REQUEST_URI "@streq /deny" "id:990001,phase:{phase},{action},log,msg:\'blocked\'"'
 for phase,action in ((1,'deny,status:403'),(3,'deny,status:403'),(1,'deny,status:418'),(1,'redirect:/blocked')):
- print(json.dumps({'rules':base.format(phase=phase,action=action),'transactions':[{'uri':'/deny'}]}))
+ print(json.dumps({'v':1,'rules':base.format(phase=phase,action=action),'transactions':[{'uri':'/deny'}]}))
 PY
 python3 - <<'PY'
 import json
@@ -44,8 +44,8 @@ OPAL_ENGINE_SOURCE=${OPAL_ENGINE_SOURCE:-/tmp/engine} ./build-candidate.sh /tmp/
 python3 - <<'PY' | /tmp/opal-candidate > /tmp/opal-phase-candidate.jsonl
 import json
 base='SecRuleEngine On\nSecAuditEngine On\nSecAuditLogFormat JSON\nSecRule REQUEST_URI "@streq /deny" "id:990001,phase:{phase},{action},log,msg:\'blocked\'"'
-for phase in (1,3): print(json.dumps({'rules':base.format(phase=phase,action='deny,status:403'),'transactions':[{'uri':'/deny'}]}))
-for phase,action,uri in ((1,'deny,status:418','/deny'),(1,'redirect:/blocked','/deny')): print(json.dumps({'rules':base.format(phase=phase,action=action),'transactions':[{'uri':uri}]}))
+for phase in (1,3): print(json.dumps({'v':1,'rules':base.format(phase=phase,action='deny,status:403'),'transactions':[{'uri':'/deny'}]}))
+for phase,action,uri in ((1,'deny,status:418','/deny'),(1,'redirect:/blocked','/deny')): print(json.dumps({'v':1,'rules':base.format(phase=phase,action=action),'transactions':[{'uri':uri}]}))
 PY
 python3 - <<'PY'
 import json
@@ -76,7 +76,7 @@ PY
 python3 - <<'PY' | /tmp/opal-candidate > /tmp/opal-phase-paired-disruption.jsonl
 import json
 for action in ('log,msg:\'observed\'','deny,status:403,log,msg:\'observed\''):
- print(json.dumps({'rules':f'SecRuleEngine On\nSecAuditEngine On\nSecAuditLogFormat JSON\nSecRule REQUEST_URI "@streq /deny" "id:990002,phase:1,{action}"','transactions':[{'uri':'/deny'}]}))
+ print(json.dumps({'v':1,'rules':f'SecRuleEngine On\nSecAuditEngine On\nSecAuditLogFormat JSON\nSecRule REQUEST_URI "@streq /deny" "id:990002,phase:1,{action}"','transactions':[{'uri':'/deny'}]}))
 PY
 python3 - <<'PY'
 import json
@@ -93,7 +93,7 @@ PY
 python3 - <<'PY' | /tmp/opal-candidate > /tmp/opal-engine-mode.jsonl
 import json
 for prefix in ('', 'SecRuleEngine On\n'):
- print(json.dumps({'rules':'SecAuditEngine On\nSecAuditLogFormat JSON\n'+prefix+'SecRule REQUEST_URI "@streq /deny" "id:990003,phase:1,deny,status:403"','transactions':[{'uri':'/deny'}]}))
+ print(json.dumps({'v':1,'rules':'SecAuditEngine On\nSecAuditLogFormat JSON\n'+prefix+'SecRule REQUEST_URI "@streq /deny" "id:990003,phase:1,deny,status:403"','transactions':[{'uri':'/deny'}]}))
 PY
 python3 - <<'PY'
 import json
