@@ -829,6 +829,8 @@ pub(super) fn compile(
                         let supported = matches!(
                             family.as_str(),
                             "REQUEST_METHOD"
+                                | "REQUEST_PROTOCOL"
+                                | "REQUEST_LINE"
                                 | "REQBODY_PROCESSOR"
                                 | "RESPONSE_STATUS"
                                 | "RESPONSE_BODY"
