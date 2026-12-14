@@ -806,6 +806,15 @@ fn regression_reference_record(
         )
     })?;
     let id = record.get("id").cloned().unwrap_or(Value::Null);
+    if !id
+        .as_str()
+        .is_some_and(|s| !s.is_empty() && !s.contains('\0'))
+    {
+        return Err((
+            json!({"id":id,"raw_jsonl":line,"status":"invalid_case"}),
+            "id must be a non-empty string without NUL bytes".into(),
+        ));
+    }
     let rules = record.get("rules").and_then(Value::as_str).ok_or_else(|| {
         (
             json!({"id":id,"raw_jsonl":line,"status":"invalid_case"}),
