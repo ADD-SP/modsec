@@ -621,7 +621,8 @@ mod tests {
                 &mut Vec::new(),
                 &mut Vec::new(),
                 &mut None,
-                &empty_store()
+                &empty_store(),
+                &crate::collections::GlobalCollection::new().bind()
             )
             .unwrap()
             .0,
@@ -642,7 +643,8 @@ mod tests {
                 &mut Vec::new(),
                 &mut Vec::new(),
                 &mut None,
-                &empty_store()
+                &empty_store(),
+                &crate::collections::GlobalCollection::new().bind()
             )
             .unwrap()
             .0,
@@ -660,7 +662,8 @@ mod tests {
                 &mut Vec::new(),
                 &mut Vec::new(),
                 &mut None,
-                &empty_store()
+                &empty_store(),
+                &crate::collections::GlobalCollection::new().bind()
             )
             .unwrap()
             .0,
@@ -725,7 +728,8 @@ mod tests {
                 &mut Vec::new(),
                 &mut Vec::new(),
                 &mut None,
-                &empty_store()
+                &empty_store(),
+                &crate::collections::GlobalCollection::new().bind()
             )
             .unwrap(),
             (
@@ -775,7 +779,8 @@ mod tests {
                 &mut Vec::new(),
                 &mut Vec::new(),
                 &mut None,
-                &empty_store()
+                &empty_store(),
+                &crate::collections::GlobalCollection::new().bind()
             ),
             Err(TransactionError::State(StateError::MissingVariable(_)))
         ));
