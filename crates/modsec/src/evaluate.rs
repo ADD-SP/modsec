@@ -1,7 +1,7 @@
 //! Ordered evaluation of compiled rules, independent of the source frontend.
 
 use crate::{
-    MethodOperator, Outcome, Rule, RuleAction, RuleCondition,
+    MethodOperator, Outcome, Rule, RuleAction, RuleCondition, TransactionError,
     collections::{Collection, CollectionStore},
     state::{StateError, TransactionState},
 };
@@ -14,7 +14,7 @@ pub(super) fn request_headers(
     state: &mut TransactionState,
     ip_collection_key: &mut Option<String>,
     collections: &CollectionStore,
-) -> Result<(Outcome, Vec<crate::RuleMessage>), StateError> {
+) -> Result<(Outcome, Vec<crate::RuleMessage>), TransactionError> {
     if !enabled {
         return Ok((Outcome::Continue, Vec::new()));
     }
@@ -46,8 +46,15 @@ pub(super) fn request_headers(
                 let matched = match operator {
                     MethodOperator::String(op) => op.evaluate(method, parameter.as_bytes()),
                     MethodOperator::Numeric(op) => op.evaluate(method, parameter.as_bytes()),
+                    MethodOperator::Regex { regex, negated } => {
+                        crate::operators::negate(regex.is_match(method)?, *negated)
+                    }
                 };
-                crate::operators::negate(matched, *negated)
+                if matches!(operator, MethodOperator::Regex { .. }) {
+                    matched
+                } else {
+                    crate::operators::negate(matched, *negated)
+                }
             }
             RuleCondition::TxValue {
                 name,
@@ -57,10 +64,14 @@ pub(super) fn request_headers(
             } => {
                 let value = state.get_bytes(name)?;
                 let rhs = state.expand_bytes(parameter.as_bytes())?;
-                let matched = value.is_some_and(|value| match operator {
-                    MethodOperator::String(op) => op.evaluate(value, &rhs),
-                    MethodOperator::Numeric(op) => op.evaluate(value, &rhs),
-                });
+                let matched = match value {
+                    None => false,
+                    Some(value) => match operator {
+                        MethodOperator::String(op) => op.evaluate(value, &rhs),
+                        MethodOperator::Numeric(op) => op.evaluate(value, &rhs),
+                        MethodOperator::Regex { regex, .. } => regex.is_match(value)?,
+                    },
+                };
                 crate::operators::negate(matched, *negated)
             }
             RuleCondition::TxCount {
@@ -80,17 +91,23 @@ pub(super) fn request_headers(
                 negated,
             } => {
                 let value = if let Some(key) = ip_collection_key.as_deref() {
-                    collections.get(
-                        Collection::Ip,
-                        &format!("{key}:{}", name.to_ascii_lowercase()),
-                    )?
+                    collections
+                        .get(
+                            Collection::Ip,
+                            &format!("{key}:{}", name.to_ascii_lowercase()),
+                        )
+                        .map_err(StateError::from)?
                 } else {
                     None
                 };
-                let matched = value.as_deref().is_some_and(|value| match operator {
-                    MethodOperator::String(op) => op.evaluate(value, parameter.as_bytes()),
-                    MethodOperator::Numeric(op) => op.evaluate(value, parameter.as_bytes()),
-                });
+                let matched = match value.as_deref() {
+                    None => false,
+                    Some(value) => match operator {
+                        MethodOperator::String(op) => op.evaluate(value, parameter.as_bytes()),
+                        MethodOperator::Numeric(op) => op.evaluate(value, parameter.as_bytes()),
+                        MethodOperator::Regex { regex, .. } => regex.is_match(value)?,
+                    },
+                };
                 crate::operators::negate(matched, *negated)
             }
         };
@@ -138,14 +155,17 @@ pub(super) fn request_headers(
                                 {
                                     return Err(StateError::InvalidSetVar(
                                         String::from_utf8_lossy(expression).into_owned(),
-                                    ));
+                                    )
+                                    .into());
                                 }
                                 let expanded = state.expand_bytes(value)?;
-                                collections.store_or_update(
-                                    Collection::Ip,
-                                    format!("{key}:{}", name.to_ascii_lowercase()),
-                                    expanded,
-                                )?;
+                                collections
+                                    .store_or_update(
+                                        Collection::Ip,
+                                        format!("{key}:{}", name.to_ascii_lowercase()),
+                                        expanded,
+                                    )
+                                    .map_err(StateError::from)?;
                             } else {
                                 state.apply_setvar_bytes(expression)?;
                             }
@@ -175,6 +195,8 @@ pub(super) fn request_headers(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::state::StateError;
+
     fn empty_store() -> CollectionStore {
         CollectionStore::default()
     }
@@ -306,8 +328,8 @@ mod tests {
         ];
         let mut state = TransactionState::default();
         assert_eq!(
-            request_headers(true, &rules, b"POST", &mut state, &mut None, &empty_store()),
-            Ok((
+            request_headers(true, &rules, b"POST", &mut state, &mut None, &empty_store()).unwrap(),
+            (
                 Outcome::Deny {
                     status: 403,
                     rule_id: 2
@@ -324,7 +346,7 @@ mod tests {
                         logdata: None
                     },
                 ]
-            ))
+            )
         );
         assert_eq!(state.get("a").unwrap(), Some(b"first-second".as_slice()));
         assert_eq!(state.get("b").unwrap(), Some(b"first-second".as_slice()));
@@ -336,7 +358,7 @@ mod tests {
         )];
         assert!(matches!(
             request_headers(true, &bad, b"POST", &mut state, &mut None, &empty_store()),
-            Err(StateError::MissingVariable(_))
+            Err(TransactionError::State(StateError::MissingVariable(_)))
         ));
         assert_eq!(state.get("x").unwrap(), None);
     }
