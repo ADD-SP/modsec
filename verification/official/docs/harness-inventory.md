@@ -26,6 +26,15 @@ Run `official-adapter --unit FILE...` to emit one v1 record per object. It keeps
 
 The upstream unit runner supports `op` and `tfn`; operators are instantiated and evaluated directly and transformations are directly applied to input. The reference runner is built independently against the installed public library and invoked as `official-adapter --reference-unit EXECUTABLE`. It accepts one unit JSON record per stdin line and emits one enriched record per line; the probe (`lowercase` with bytes `[65,0,66]`) returned `[97,0,98]`, demonstrating an executed transformation rather than an imported expectation. Build in the supplied image with:
 
+The separate candidate-side scratch adapter is `src/candidate_unit.rs`; compile it as a standalone binary against the authorized external candidate workspace, never by adding the engine as a dependency of this workspace. It reads imported unit records from JSONL and emits `{case,side,observation}` records that feed directly to `official-adapter --ingest`. The invocation uses the record's `unit` object (`mode,name,param,input.bytes,resources,flags,capture,invoke`) and invokes public builtins directly, without routing through SecRule. A real local probe can be run as:
+
+```sh
+official-adapter --unit /opt/modsecurity-3.0.17/test/test-cases/secrules-language-tests/transformations/lowercase.json |
+  candidate-unit | official-adapter --ingest
+```
+
+Candidate coverage is intentionally bounded by the supplied public API. Resource-dependent invocations and test-only libinjection overrides produce `unsupported` observations with missing assertions left pending. Captured operator output is not fabricated; the operator return can be observed while its output assertion remains pending. Each observation carries provenance and capability flags. Do not treat these outcomes as skips or passes.
+
 ```sh
 g++ -std=c++17 -I/opt/modsecurity-3.0.17 -I/opt/modsecurity-3.0.17/others \
   -I/usr/local/include verification/official/unit_reference.cpp \
