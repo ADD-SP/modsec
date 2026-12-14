@@ -56,6 +56,46 @@ fn unimplemented_transformation_is_an_explicit_load_error() {
 }
 
 #[test]
+fn path_transforms_are_exercised_through_public_rules() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_URI \"@streq /fruit/pear/\" \"id:240,phase:1,deny,t:normalizePath\"\n",
+        "SecRule REQUEST_URI \"@streq C:/fruit/pear/\" \"id:241,phase:1,deny,t:normalizePathWin\"\n",
+    )).unwrap();
+    let mut tx = rules.transaction(Request::with_uri(b"GET", b"/fruit//apple/../pear/"));
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 240
+        }
+    );
+    let mut tx = rules.transaction(Request::with_uri(b"GET", b"C:\\fruit\\apple\\..\\pear\\"));
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 241
+        }
+    );
+
+    let reset = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_URI \"@streq /fruit//apple/../pear/\" \"id:242,phase:1,deny,t:normalizePath,t:none\"\n",
+    )).unwrap();
+    let mut tx = reset.transaction(Request::with_uri(b"GET", b"/fruit//apple/../pear/"));
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 242
+        }
+    );
+
+    assert!(Engine.load("SecRuleEngine On\nSecRule REQUEST_URI \"@streq /\" \"id:243,phase:1,pass,t:normalizePathTypo\"\n").is_err());
+}
+
+#[test]
 fn negated_regex_matches_each_repeated_request_header_candidate() {
     let rules = Engine
         .load(concat!(

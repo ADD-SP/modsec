@@ -372,6 +372,47 @@ mod tests {
     use super::*;
 
     #[test]
+    fn path_normalization_edge_and_platform_cases() {
+        assert_eq!(
+            apply_transformations(b"", &[Transformation::NormalizePath]).as_ref(),
+            b""
+        );
+        assert_eq!(
+            apply_transformations(b"/fruit/pear/", &[Transformation::NormalizePath]).as_ref(),
+            b"/fruit/pear/"
+        );
+        assert_eq!(
+            apply_transformations(b"fruit//apple/../pear/.", &[Transformation::NormalizePath])
+                .as_ref(),
+            b"fruit/pear"
+        );
+        assert_eq!(
+            apply_transformations(
+                b"C:\\fruit\\apple\\..\\pear\\",
+                &[Transformation::NormalizePath]
+            )
+            .as_ref(),
+            b"C:\\fruit\\apple\\..\\pear\\"
+        );
+        assert_eq!(
+            apply_transformations(
+                b"C:\\fruit\\apple\\..\\pear\\",
+                &[Transformation::NormalizePathWin]
+            )
+            .as_ref(),
+            b"C:/fruit/pear/"
+        );
+        assert_eq!(
+            apply_transformations(
+                b"/fruit/./pear/",
+                &[Transformation::NormalizePath, Transformation::None]
+            )
+            .as_ref(),
+            b"/fruit/./pear/"
+        );
+    }
+
+    #[test]
     fn compose_transforms_in_order_and_process_arbitrary_bytes() {
         let result = apply_transformations(
             b" %41\0BC ",
