@@ -394,21 +394,32 @@ pub(super) fn compile(
                         });
                     } else if action == "initcol" {
                         let value = argument.unwrap_or("");
-                        let Some(key) = value.strip_prefix("ip=") else {
+                        if let Some(key) = value.strip_prefix("ip=") {
+                            if key.is_empty() || key.contains('%') {
+                                return Err(LoadError::new(
+                                    line,
+                                    "initcol IP key must be a nonempty literal",
+                                ));
+                            }
+                            compiled.push(RuleAction::InitIp {
+                                key: key.to_owned(),
+                            });
+                        } else if let Some(key) = value.strip_prefix("global=") {
+                            if key.is_empty() || key.contains('%') {
+                                return Err(LoadError::new(
+                                    line,
+                                    "initcol GLOBAL key must be a nonempty literal",
+                                ));
+                            }
+                            compiled.push(RuleAction::InitGlobal {
+                                key: key.to_owned(),
+                            });
+                        } else {
                             return Err(LoadError::new(
                                 line,
-                                "only literal initcol:ip=... is supported",
-                            ));
-                        };
-                        if key.is_empty() || key.contains('%') {
-                            return Err(LoadError::new(
-                                line,
-                                "initcol IP key must be a nonempty literal",
+                                "only literal initcol:ip=... and initcol:global=... are supported",
                             ));
                         }
-                        compiled.push(RuleAction::InitIp {
-                            key: key.to_owned(),
-                        });
                     } else {
                         return Err(LoadError::new(
                             line,
@@ -672,10 +683,12 @@ pub(super) fn compile(
                                 "sha1" => crate::Transformation::Sha1,
                                 "htmlEntityDecode" => crate::Transformation::HtmlEntityDecode,
                                 "jsDecode" => crate::Transformation::JsDecode,
+                                "cssDecode" => crate::Transformation::CssDecode,
                                 "normalizePath" => crate::Transformation::NormalizePath,
                                 "normalizePathWin" => crate::Transformation::NormalizePathWin,
                                 "base64Decode" => crate::Transformation::Base64Decode,
                                 "length" => crate::Transformation::Length,
+                                "compressWhitespace" => crate::Transformation::CompressWhitespace,
                                 _ => {
                                     return Err(LoadError::new(
                                         line,
@@ -906,6 +919,7 @@ pub(super) fn compile(
                         ) && !matches!(
                             operator,
                             MethodOperator::String(_)
+                                | MethodOperator::Numeric(_)
                                 | MethodOperator::IpMatch(_)
                                 | MethodOperator::UnconditionalMatch
                                 | MethodOperator::Phrase(_)
@@ -916,12 +930,40 @@ pub(super) fn compile(
                                 "unsupported operator for collection variable",
                             ));
                         }
+                        if matches!(operator, MethodOperator::Numeric(_))
+                            && matches!(
+                                target.variable.to_ascii_uppercase().as_str(),
+                                "REQUEST_HEADERS"
+                                    | "RESPONSE_HEADERS"
+                                    | "REQUEST_COOKIES"
+                                    | "ARGS"
+                                    | "ARGS_GET"
+                                    | "ARGS_POST"
+                            )
+                            && !matches!(
+                                target.variable.to_ascii_uppercase().as_str(),
+                                "ARGS"
+                                    | "ARGS_GET"
+                                    | "ARGS_POST"
+                                    | "ARGS_NAMES"
+                                    | "ARGS_GET_NAMES"
+                                    | "ARGS_POST_NAMES"
+                            )
+                        {
+                            return Err(LoadError::new(
+                                line,
+                                "unsupported numeric collection variable",
+                            ));
+                        }
                         let selector = target.selector.map_or_else(
                             || target.variable.to_owned(),
                             |s| format!("{}:{s}", target.variable),
                         );
                         let family = target.variable.to_ascii_uppercase();
-                        let supported = matches!(
+                        let supported = family.strip_prefix("GLOBAL.").is_some_and(|name| {
+                            !name.is_empty()
+                                && name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_')
+                        }) || matches!(
                             family.as_str(),
                             "REQUEST_METHOD"
                                 | "REQUEST_PROTOCOL"
