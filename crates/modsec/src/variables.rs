@@ -36,6 +36,12 @@ impl RequestVariables {
             if family.eq_ignore_ascii_case(b"ARGS") {
                 return Some(Self::argument(request, key));
             }
+            if family.eq_ignore_ascii_case(b"ARGS_GET") {
+                return Some(Self::source_argument(request, key, true));
+            }
+            if family.eq_ignore_ascii_case(b"ARGS_POST") {
+                return Some(Self::source_argument(request, key, false));
+            }
             return None;
         }
         let upper: Vec<u8> = selector.iter().map(u8::to_ascii_uppercase).collect();
@@ -64,6 +70,8 @@ impl RequestVariables {
             ),
             b"REQUEST_HEADERS_COUNT" => Some(vec![count_value(request.headers().len())]),
             b"ARGS" => Some(arguments_view(request.argument_view())),
+            b"ARGS_GET" => Some(arguments(request.query_arguments().unwrap_or(&[]))),
+            b"ARGS_POST" => Some(arguments(request.form_arguments().unwrap_or(&[]))),
             b"ARGS_NAMES" => Some(
                 argument_slices(request.argument_view())
                     .into_iter()
@@ -79,6 +87,14 @@ impl RequestVariables {
                     .iter()
                     .map(|args| args.len())
                     .sum(),
+            )]),
+            b"ARGS_GET_NAMES" => Some(argument_names(request.query_arguments().unwrap_or(&[]))),
+            b"ARGS_POST_NAMES" => Some(argument_names(request.form_arguments().unwrap_or(&[]))),
+            b"ARGS_GET_COUNT" => Some(vec![count_value(
+                request.query_arguments().unwrap_or(&[]).len(),
+            )]),
+            b"ARGS_POST_COUNT" => Some(vec![count_value(
+                request.form_arguments().unwrap_or(&[]).len(),
             )]),
             b"REQUEST_BODY" => request.request_body().and_then(one),
             b"RESPONSE_BODY" => request.response_body().and_then(one),
@@ -123,6 +139,22 @@ impl RequestVariables {
             })
             .collect()
     }
+
+    fn source_argument<'a>(request: &'a Request<'_>, wanted: &[u8], get: bool) -> Vec<Value<'a>> {
+        let args = if get {
+            request.query_arguments()
+        } else {
+            request.form_arguments()
+        };
+        args.unwrap_or(&[])
+            .iter()
+            .filter(|a| a.name.eq_ignore_ascii_case(wanted))
+            .map(|a| Value {
+                key: Some(a.name),
+                bytes: Cow::Borrowed(a.value),
+            })
+            .collect()
+    }
 }
 
 fn argument_slices<'a>(view: ArgumentView<'a>) -> Vec<&'a [Argument<'a>]> {
@@ -154,6 +186,14 @@ fn arguments<'a>(args: &[Argument<'a>]) -> Vec<Value<'a>> {
         .map(|a| Value {
             key: Some(a.name),
             bytes: Cow::Borrowed(a.value),
+        })
+        .collect()
+}
+fn argument_names<'a>(args: &[Argument<'a>]) -> Vec<Value<'a>> {
+    args.iter()
+        .map(|a| Value {
+            key: None,
+            bytes: Cow::Borrowed(a.name),
         })
         .collect()
 }
@@ -361,6 +401,59 @@ mod tests {
                 .bytes
                 .as_ref(),
             b"0"
+        );
+    }
+
+    #[test]
+    fn get_and_post_argument_families_are_source_specific() {
+        let query = [
+            Argument {
+                name: b"shared",
+                value: b"",
+            },
+            Argument {
+                name: b"q",
+                value: b"v",
+            },
+        ];
+        let form = [Argument {
+            name: b"shared",
+            value: b"body",
+        }];
+        let req = Request::with_uri(b"POST", b"/").with_argument_sources(Some(&query), Some(&form));
+        let got = RequestVariables::resolve(&req, b"ARGS_GET").unwrap();
+        assert_eq!(
+            got.iter().map(|v| v.bytes.as_ref()).collect::<Vec<_>>(),
+            [b"".as_slice(), b"v"]
+        );
+        let got = RequestVariables::resolve(&req, b"ARGS_POST").unwrap();
+        assert_eq!(
+            got.iter().map(|v| v.bytes.as_ref()).collect::<Vec<_>>(),
+            [b"body".as_slice()]
+        );
+        assert_eq!(
+            RequestVariables::resolve(&req, b"ARGS_GET:SHARED").unwrap()[0]
+                .bytes
+                .as_ref(),
+            b""
+        );
+        assert_eq!(
+            RequestVariables::resolve(&req, b"ARGS_POST:shared").unwrap()[0]
+                .bytes
+                .as_ref(),
+            b"body"
+        );
+        assert_eq!(
+            RequestVariables::resolve(&req, b"ARGS_GET_COUNT").unwrap()[0]
+                .bytes
+                .as_ref(),
+            b"2"
+        );
+        assert_eq!(
+            RequestVariables::resolve(&req, b"ARGS_POST_NAMES").unwrap()[0]
+                .bytes
+                .as_ref(),
+            b"shared"
         );
     }
 }
