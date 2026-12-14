@@ -77,8 +77,18 @@ to `Transaction::addRequestHeader` as ordered name/value pairs, including repeat
 calls when represented as distinct input pairs; no Host value is substituted.
 The FTW YAML object model cannot preserve duplicate identical mapping keys, and
 the fixture adapter currently accepts only string-to-string header mappings.
-Header values containing NUL cannot be represented by this argv-based probe;
-those inputs must be classified as fidelity failures, not engine assertion
-outcomes. No fixture destination is used. Reproduce after creating `/tmp/crs.conf` and `/tmp/nrunner` as above with
+The runner now accepts a binary `MRQ1` frame on stdin: length-prefixed method,
+URI and HTTP version, an ordered count and length-prefixed header name/value
+pairs, then a length-prefixed request body. This preserves embedded NUL bytes
+and repeated header names without argv or YAML-map key loss at the native
+boundary. The replay helper encodes these frames and includes data/body when
+decoded as text. The native runner processes request headers, appends the full
+body byte range and runs request-body processing when nonempty. Response-side
+stage fields and byte-valued YAML scalars remain unsupported and must not be
+claimed as covered. A discriminating KAT passes a NUL-bearing body alongside a
+body token, and two ordered duplicate headers whose later value is observed.
+This proves transport fidelity at the adapter boundary, not end-to-end CRS
+fixture compatibility. No fixture destination is used. Reproduce after
+creating `/tmp/crs.conf` and `/tmp/nrunner` as above with
 `python3 -m unittest discover -s verification/crs_offline -p 'test_*.py'` in
 the pinned PyYAML virtual environment.

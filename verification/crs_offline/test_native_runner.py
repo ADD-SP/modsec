@@ -5,12 +5,18 @@ import shlex
 import subprocess
 import tempfile
 import unittest
+import struct
 from pathlib import Path
 
 ROOT = Path(__file__).parent
 
 
 class NativeRunnerTests(unittest.TestCase):
+    @staticmethod
+    def frame(method: bytes = b"GET", uri: bytes = b"/", headers=(), body: bytes = b"") -> bytes:
+        def item(value: bytes) -> bytes:
+            return struct.pack(">I", len(value)) + value
+        return b"MRQ1" + item(method) + item(uri) + item(b"1.1") + struct.pack(">I", len(headers)) + b"".join(item(k)+item(v) for k,v in headers) + item(body)
     @classmethod
     def setUpClass(cls) -> None:
         cls.tmp = tempfile.TemporaryDirectory()
@@ -23,11 +29,13 @@ class NativeRunnerTests(unittest.TestCase):
     def tearDownClass(cls) -> None:
         cls.tmp.cleanup()
 
-    def run_rules(self, rules: str, method: str = "GET") -> subprocess.CompletedProcess[str]:
+    def run_rules(self, rules: str, method: str = "GET") -> subprocess.CompletedProcess[bytes]:
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "known.conf"
             path.write_text(rules)
-            return subprocess.run([str(self.binary), str(path), method], text=True, capture_output=True)
+            result = subprocess.run([str(self.binary), str(path)], input=self.frame(method.encode()), capture_output=True)
+            result.stdout=result.stdout.decode(); result.stderr=result.stderr.decode()
+            return result
 
     def test_match_logs_exact_identifier_and_disrupts(self) -> None:
         result = self.run_rules('''SecRuleEngine On
@@ -59,7 +67,8 @@ SecRule REQUEST_HEADERS:X-Control "@streq synthetic-value" "id:910004,phase:1,pa
         # dedicated invocation because the runner accepts ordered name/value pairs.
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "header.conf"; path.write_text(rules)
-            present = subprocess.run([str(self.binary), str(path), "GET", "/", "X-Control", "synthetic-value"], text=True, capture_output=True)
+            present = subprocess.run([str(self.binary), str(path)], input=self.frame(headers=((b"X-Control",b"synthetic-value"),)), capture_output=True)
+        present.stdout = present.stdout.decode(); present.stderr = present.stderr.decode()
         self.assertEqual(supplied.returncode, 0, supplied.stderr)
         self.assertNotIn("rule\t910004", supplied.stdout)
         self.assertIn("rule\t910004", present.stdout)
@@ -77,6 +86,18 @@ SecRule REQUEST_METHOD "@streq POST" "id:910003,phase:1,pass,nolog,msg:'suppress
         result = self.run_rules("this is not a SecLang directive\n")
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("profile_load_failed", result.stderr)
+
+    def test_framed_nul_body_and_ordered_duplicate_headers_reach_engine(self) -> None:
+        rules = '''SecRuleEngine On
+SecRule REQUEST_HEADERS:X-Control "@contains second" "id:910005,phase:1,pass,log,msg:'header'"
+SecRule REQUEST_BODY "@contains bodytoken" "id:910006,phase:2,pass,log,msg:'body'"
+'''
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/"framed.conf"; path.write_text(rules)
+            result=subprocess.run([str(self.binary),str(path)], input=self.frame(headers=((b"X-Control",b"first"),(b"X-Control",b"second")),body=b"A\x00bodytoken"),capture_output=True)
+        self.assertEqual(result.returncode,0,result.stderr.decode())
+        self.assertIn(b"rule\t910005",result.stdout)
+        self.assertIn(b"rule\t910006",result.stdout)
 
 
 if __name__ == "__main__":

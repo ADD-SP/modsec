@@ -9,6 +9,7 @@ from __future__ import annotations
 import argparse
 import json
 import subprocess
+import struct
 from pathlib import Path
 
 from adapter import evaluate_log_ids, parse_fixture
@@ -26,7 +27,10 @@ def replay(fixture: Path, rules: Path, runner: Path, test_id: str) -> dict:
     headers = fields.get("headers", {})
     if not isinstance(headers, dict) or not all(isinstance(k, str) and isinstance(v, str) for k, v in headers.items()):
         raise ValueError("request headers must be a string-to-string mapping")
-    unsupported_fields = sorted(set(fields) - {"method", "uri", "headers"})
+    body = fields.get("data", fields.get("body", ""))
+    if not isinstance(body, str):
+        raise ValueError("request body must be decoded text")
+    unsupported_fields = sorted(set(fields) - {"method", "uri", "headers", "data", "body"})
     expected_ids = []
     unexpected_ids = []
     pred = stage.predictions or {}
@@ -43,13 +47,18 @@ def replay(fixture: Path, rules: Path, runner: Path, test_id: str) -> dict:
     uri = fields["uri"]
     if not isinstance(method, str) or not isinstance(uri, str):
         raise ValueError("method and uri must be text")
-    argv = [str(runner), str(rules), method, uri]
+    def field(value: bytes) -> bytes:
+        return struct.pack(">I", len(value)) + value
+    frame = b"MRQ1" + field(method.encode()) + field(uri.encode()) + field(b"1.1")
+    frame += struct.pack(">I", len(headers))
     for name, value in headers.items():
-        argv.extend((name, value))
-    result = subprocess.run(argv, check=True,
-                            capture_output=True, text=True)
+        frame += field(name.encode()) + field(value.encode())
+    frame += field(body.encode())
+    result = subprocess.run([str(runner), str(rules)], input=frame,
+                            check=True, capture_output=True)
     observed = set()
-    for line in result.stdout.splitlines():
+    stdout = result.stdout.decode("utf-8", errors="replace")
+    for line in stdout.splitlines():
         parts = line.split("\t")
         if len(parts) >= 2 and parts[0] == "rule":
             observed.add(int(parts[1]))
@@ -64,7 +73,7 @@ def replay(fixture: Path, rules: Path, runner: Path, test_id: str) -> dict:
             "observed_log_ids": sorted(observed),
             "log_assertion_failures": failures,
             "unsupported_predicates": unsupported_predicates,
-            "native_output": result.stdout}
+            "native_output": stdout}
 
 
 def main() -> None:
