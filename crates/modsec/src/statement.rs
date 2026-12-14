@@ -67,7 +67,10 @@ pub fn parse_action(source: &str) -> Result<SecAction<'_>, ParseError> {
             .sum::<usize>()
             + e.location.column.saturating_sub(1),
     })?;
-    Ok(SecAction { actions: &source[start..end], span: 0..source.len() })
+    Ok(SecAction {
+        actions: &source[start..end],
+        span: 0..source.len(),
+    })
 }
 
 /// Parse one generated-lexer logical line as a `SecRule` statement.
@@ -118,7 +121,12 @@ mod tests {
 
     #[test]
     fn malformed_and_trailing_syntax_is_rejected() {
-        for input in ["SecRule", "SecRule ARGS @rx x", "SecRule ARGS \"@rx x", "SecRule ARGS \"@rx x\" \"id:1\" trailing"] {
+        for input in [
+            "SecRule",
+            "SecRule ARGS @rx x",
+            "SecRule ARGS \"@rx x",
+            "SecRule ARGS \"@rx x\" \"id:1\" trailing",
+        ] {
             let error = parse(input).unwrap_err();
             assert!(error.offset <= input.len());
         }
