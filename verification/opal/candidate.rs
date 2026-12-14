@@ -69,8 +69,8 @@ fn run(v: &Value) -> Value {
         // Preserve the engine's raw audit rendering separately from errors in
         // the audit API, so a missing/failed audit is observable independently.
         match t.render_audit(Default::default()) {
-            Ok(raw) => outcome["audit_raw"] = json!(raw),
-            Err(e) => outcome["audit_error"] = json!(e.to_string()),
+            Some(raw) => outcome["audit_raw"] = json!(String::from_utf8_lossy(&raw)),
+            None => outcome["audit_error"] = json!("audit unavailable"),
         }
         if let Some(message)=error { outcome["error"]=json!(message); }
         outcomes.push(outcome);
