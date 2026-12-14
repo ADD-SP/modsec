@@ -9,3 +9,4 @@ logos = "=0.14.4"
 peg = "=0.8.4"
 sha1 = { version = "=0.11.0", default-features = false }
 pcre2 = "=0.2.11"
+json-event-parser = { version = "=0.3.0", default-features = false }
