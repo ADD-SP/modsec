@@ -83,7 +83,13 @@ fn utf8_to_unicode_runs_through_public_rule_pipeline() {
         "SecRule REQUEST_URI_RAW \"@streq /fruit/é🍐\" \"id:252,phase:1,deny,t:utf8toUnicode,t:none\"\n",
     )).unwrap();
     let mut reset = reset.transaction(Request::with_uri(b"GET", "/fruit/é🍐".as_bytes()));
-    assert_eq!(reset.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(
+        reset.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 252
+        }
+    );
 }
 
 #[test]
