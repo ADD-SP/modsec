@@ -11,6 +11,8 @@ use std::{
     sync::{Arc, RwLock},
 };
 
+type CollectionValues = HashMap<(Collection, String), Vec<u8>>;
+
 /// Collection names supported by the persistent collection component.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum Collection {
@@ -45,7 +47,7 @@ impl std::error::Error for CollectionError {}
 /// key names are exact and case-sensitive, matching backend keys.
 #[derive(Debug, Clone, Default)]
 pub struct CollectionStore {
-    values: Arc<RwLock<HashMap<(Collection, String), Vec<u8>>>>,
+    values: Arc<RwLock<CollectionValues>>,
 }
 
 impl CollectionStore {
