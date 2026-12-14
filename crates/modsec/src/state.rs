@@ -242,7 +242,7 @@ impl TransactionState {
             };
             match self.get(name)? {
                 Some(value) => output.extend_from_slice(value),
-                None if missing_tx_is_empty => {},
+                None if missing_tx_is_empty => {}
                 None => return Err(StateError::MissingVariable(name.to_owned())),
             }
             remaining = &after[end + 1..];
