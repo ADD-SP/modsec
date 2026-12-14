@@ -378,6 +378,7 @@ mod tests {
                 true,
                 &rules,
                 b"POST",
+                None,
                 &mut TransactionState::default(),
                 &mut None,
                 &empty_store()
@@ -395,6 +396,7 @@ mod tests {
                 true,
                 &rules,
                 b"GET",
+                None,
                 &mut TransactionState::default(),
                 &mut None,
                 &empty_store()
@@ -409,6 +411,7 @@ mod tests {
                 false,
                 &rules,
                 b"POST",
+                None,
                 &mut TransactionState::default(),
                 &mut None,
                 &empty_store()
@@ -468,6 +471,7 @@ mod tests {
                 true,
                 &rules,
                 b"POST",
+                None,
                 &mut state,
                 &mut None,
                 &empty_store()
@@ -514,6 +518,7 @@ mod tests {
                 true,
                 &bad,
                 b"POST",
+                None,
                 &mut state,
                 &mut None,
                 &empty_store()
