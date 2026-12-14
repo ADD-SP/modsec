@@ -3,9 +3,9 @@
   "scope": "tool developer test only; not formal compatibility evidence",
   "reference": "unmodified ModSecurity v3.0.17 from /usr/local/lib/libmodsecurity.so.3",
   "observed": {
-    "reference": {"load": "accept", "before_present_logs": ["103"], "after_expiry_logs": ["104"]},
-    "candidate": {"load": "accept", "before_present_logs": [], "after_expiry_logs": ["104"]}
+    "reference": {"load": "accept", "rule_logs_by_transaction": [["103"], ["103"], ["103"], ["104"]]},
+    "candidate": {"load": "accept", "rule_logs_by_transaction": [["103"], ["103"], ["103"], ["104"]]}
   },
-  "interpretation": "The expected public reference end-to-end expiry behavior is visible. Candidate lacks the IP persistent collection effect needed for this fixture (no rule 103 observations), so this is an observed candidate discrepancy, not an adapter schema equality. Probe TX:key is absent at every phase on both sides and is not evidence about IP:views.",
-  "normalization": "None; retained raw adapter outputs. Explicit wait_ms=2200 was applied before the final transaction by both adapters."
+  "interpretation": "The retained raw outputs show matching before-expiry and after-expiry rule effects from both adapters. No discrepancy is demonstrated by this fixture. TX:key is absent at every phase on both sides and does not observe IP:views. Verdict remains incomplete because this is adapter self-test evidence and direct persistent-store observations are unavailable.",
+  "normalization": "No semantic effect normalization; raw adapter outputs retained. Comparator's permitted timestamp normalization does not affect rule logs. Explicit wait_ms=2200 is applied before the final transaction by both adapters."
 }

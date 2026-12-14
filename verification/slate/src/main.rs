@@ -870,7 +870,7 @@ mod tests {
         let reference = &evidence["reference_raw"];
         assert!(
             !differs(actual, reference),
-            "expiry effect differs between adapters"
+            "the recorded adapter outcomes are semantically equal"
         );
         for observation in [actual, reference] {
             let txs = observation["transactions"]
