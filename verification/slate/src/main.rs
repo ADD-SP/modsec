@@ -51,15 +51,37 @@ impl Adapter {
         serde_json::to_writer(&mut self.input, case)?;
         self.input.write_all(b"\n")?;
         self.input.flush()?;
-        let mut line = String::new();
-        if self.output.read_line(&mut line)? == 0 {
+        let mut bytes = Vec::new();
+        if self.output.read_until(b'\n', &mut bytes)? == 0 {
             return Err(io::Error::other("adapter exited without per-case result"));
         }
-        let value: Value = serde_json::from_str(&line)
-            .map_err(|e| io::Error::other(format!("invalid adapter JSON: {e}")))?;
+        let line = std::str::from_utf8(&bytes).map_err(|e| {
+            io::Error::other(format!(
+                "invalid adapter stdout UTF-8: {e}; len={}; hex_prefix={}",
+                bytes.len(),
+                hex_prefix(&bytes)
+            ))
+        })?;
+        let value: Value = serde_json::from_str(line).map_err(|e| {
+            io::Error::other(format!(
+                "invalid adapter JSON: {e}; len={}; hex_prefix={}; escaped={}",
+                bytes.len(),
+                hex_prefix(&bytes),
+                line.escape_debug()
+            ))
+        })?;
         validate_observation(&value).map_err(io::Error::other)?;
         Ok(value)
     }
+}
+
+fn hex_prefix(bytes: &[u8]) -> String {
+    bytes
+        .iter()
+        .take(48)
+        .map(|byte| format!("{byte:02x}"))
+        .collect::<Vec<_>>()
+        .join(" ")
 }
 
 fn normalize(value: &Value) -> Value {
@@ -442,7 +464,10 @@ fn comparable_view(value: &Value) -> Value {
                         })
                         .collect()
                 };
-            let audit_enabled = value.get("audit_enabled").and_then(Value::as_bool).unwrap_or(false);
+            let audit_enabled = value
+                .get("audit_enabled")
+                .and_then(Value::as_bool)
+                .unwrap_or(false);
             json!({"phases":phases,"logs":logs,"intervention":intervention,"probes":probes,
                 "audit":if audit_enabled { semantic_audit(tx) } else { Value::Null }})
         })
@@ -1320,6 +1345,24 @@ mod tests {
                 .is_ok()
         );
     }
+
+    #[test]
+    fn stdout_framing_diagnostic_preserves_length_and_hex_prefix() {
+        let bytes = b"banner\n{\\\"ok\\\":true}\n";
+        assert_eq!(
+            hex_prefix(bytes),
+            "62 61 6e 6e 65 72 0a 7b 5c 22 6f 6b 5c 22 3a 74 72 75 65 7d 0a"
+        );
+        let error = serde_json::from_slice::<Value>(bytes).unwrap_err();
+        assert!(
+            format!(
+                "invalid adapter JSON: {error}; len={}; hex_prefix={}",
+                bytes.len(),
+                hex_prefix(bytes)
+            )
+            .contains("hex_prefix=62 61 6e")
+        );
+    }
     #[test]
     fn only_v1_and_metadata_id_are_required() {
         assert!(decode_case(r#"{"v":1,"id":"same","rules":"","transactions":[]}"#).is_ok());
@@ -1474,11 +1517,15 @@ mod tests {
             "transactions":[{"status":403,"intervention":{"type":"deny","status":403},
                 "phases":[{"result":"ok"}],"logs":[],"audit":null}]});
         assert!(differs(&enabled, &disabled));
-        assert_eq!(discrepancy_signature(&enabled, &disabled).as_deref(), Some("class=/audit_enabled\u{1f}true\u{1f}false"));
+        assert_eq!(
+            discrepancy_signature(&enabled, &disabled).as_deref(),
+            Some("class=/audit_enabled\u{1f}true\u{1f}false")
+        );
         // When auditing is disabled on both sides, unsolicited audit payloads
         // are not treated as audit observations.
         let mut disabled_with_payload = disabled.clone();
-        disabled_with_payload["transactions"][0]["audit"] = json!({"transaction":{"is_interrupted":true}});
+        disabled_with_payload["transactions"][0]["audit"] =
+            json!({"transaction":{"is_interrupted":true}});
         assert!(!differs(&disabled, &disabled_with_payload));
     }
 

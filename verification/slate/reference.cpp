@@ -12,6 +12,7 @@
 #include <vector>
 #include <thread>
 #include <chrono>
+#include <unistd.h>
 
 using namespace modsecurity;
 struct LogEntry { long long rule_id; int phase; bool disruptive; std::string message; };
@@ -42,7 +43,7 @@ static std::string dump(yajl_gen g) {
 }
 static std::string quote(const std::string &s) { auto g=yajl_gen_alloc(nullptr); yajl_gen_string(g,(const unsigned char*)s.data(),s.size()); auto r=dump(g); yajl_gen_free(g); return r; }
 static void emit(yajl_gen g,const char *k,const std::string &s) { yajl_gen_string(g,(const unsigned char*)k,strlen(k)); yajl_gen_string(g,(const unsigned char*)s.data(),s.size()); }
-static void process(yajl_val c) {
+static std::string process(yajl_val c) {
     std::string out; auto g=yajl_gen_alloc(nullptr); yajl_gen_map_open(g);
     auto rules=get(c,"rules"); std::string ruleText;
     if (rules && YAJL_IS_STRING(rules)) ruleText=rules->u.string;
@@ -154,9 +155,23 @@ static void process(yajl_val c) {
       yajl_gen_map_close(txg); if(i) out+=","; out+=dump(txg); yajl_gen_clear(txg); yajl_gen_free(txg);
     }
     active_logs = nullptr;
-    out+="]}"; std::cout<<out<<"\n"; yajl_gen_clear(g); yajl_gen_free(g);
+    out+="]}"; yajl_gen_clear(g); yajl_gen_free(g); return out;
 }
 int main(){
  if(std::string(MODSECURITY_VERSION)!="3.0.17"){std::cerr<<"wrong ModSecurity headers\n";return 2;}
- std::string line; while(std::getline(std::cin,line)){ auto tree=yajl_tree_parse(line.c_str(),nullptr,0); if(!tree){std::cout<<"{\"error\":\"invalid JSON\"}\n";continue;} try{process(tree);}catch(const std::exception&e){std::cout<<"{\"error\":"<<'"'<<e.what()<<'"'<<"}\n";} yajl_tree_free(tree); }
+ std::string line; while(std::getline(std::cin,line)){
+   std::string result;
+   // ModSecurity may emit connector/debug chatter directly to fd 1 while
+   // processing rules. Keep the JSONL protocol strict: temporarily route all
+   // library stdout to stderr, then write the one adapter record after restore.
+   std::fflush(stdout); std::cout.flush();
+   const int saved_stdout=dup(STDOUT_FILENO);
+   if(saved_stdout<0 || dup2(STDERR_FILENO,STDOUT_FILENO)<0) return 3;
+   auto tree=yajl_tree_parse(line.c_str(),nullptr,0);
+   if(!tree) result="{\"error\":\"invalid JSON\"}";
+   else { try{result=process(tree);}catch(const std::exception&e){result="{\"error\":"+quote(e.what())+"}";} yajl_tree_free(tree); }
+   std::fflush(stdout); std::cout.flush();
+   if(dup2(saved_stdout,STDOUT_FILENO)<0) return 3; close(saved_stdout);
+   std::cout<<result<<"\n"; std::cout.flush();
+ }
 }
