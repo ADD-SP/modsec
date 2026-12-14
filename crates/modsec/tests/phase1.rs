@@ -42,3 +42,28 @@ fn malformed_rule_reports_line() {
         .unwrap_err();
     assert_eq!(error.line(), 2);
 }
+
+#[test]
+fn parser_handles_comments_blank_lines_and_missing_final_newline() {
+    let rules = Engine
+        .load("# supported comment\n\nSecRuleEngine On # comment\n")
+        .unwrap();
+
+    let rules = Engine
+        .load("# heading\n\nSecRuleEngine On\nSecRule REQUEST_METHOD \"@streq POST\" \"id:7,phase:1,deny\"")
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("POST"));
+    assert_eq!(
+        tx.process_request_headers(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 7
+        }
+    );
+}
+
+#[test]
+fn malformed_lexical_input_is_reported_at_its_line() {
+    let error = Engine.load("SecRuleEngine On\nSecRule §\n").unwrap_err();
+    assert_eq!(error.line(), 2);
+}
