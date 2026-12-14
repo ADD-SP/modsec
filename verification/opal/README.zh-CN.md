@@ -30,10 +30,8 @@ Opal 是隔离的验证工作区；生产 crate 不得依赖它。Rust 程序提
 
 ## 候选引擎桥接器（仅作者烟测）
 
-`candidate.rs` 是外部适配器，通过显式提供的源码检出构建：`OPAL_ENGINE_SOURCE=/path/to/checkout ./build-candidate.sh`。桥接器不属于生产 crate，以单个持久 JSONL 进程运行；每个用例编译新的引擎，并按顺序处理事务。当前 API 无法表示主机 IP/端口、等待时间，也无法提供阶段边界探针；遇到这些输入会明确拒绝。它也无法模拟跨事务持久集合或官方审计日志语义，因此不足以得出正式兼容性结论。请求/响应体分块会合并为 API 的完整 body 输入。合成运行仅检查传输管线。
+`candidate.rs` 是外部适配器，通过显式提供的源码检出构建：`OPAL_ENGINE_SOURCE=/path/to/checkout ./build-candidate.sh`。桥接器不属于生产 crate，以单个持久 JSONL 进程运行；每个用例编译新的引擎，并按顺序处理事务。当前 API 可表示主机 IP/端口、有限等待和阶段边界 TX 探针，且同一 Engine 的多个事务共享持久化后端。但测试中的 `initcol`/`setvar:ip.*` 语法被候选解析器拒绝，候选输出也缺少对应的公开服务器/审计日志事件。因此尚未验证成功执行后的跨事务状态连续性及审计日志等价性，不足以得出正式兼容性结论。`evidence/persistent-state-gap.jsonl` 保留了双方接受但候选缺少规则日志的两事务 IP 计数器用例及自动缩减结果（缩减仍保留同类日志差异）。这是实际缺口，不是通过。请求/响应体分块会合并为 API 的完整 body 输入。合成运行仅检查传输管线。
 
 
-Candidate adapter note: The current public candidate API exposes selected `TX:key` values after each public phase, but lacks cross-transaction persistent collection behavior and official audit-log semantics. Host input it cannot represent is rejected, not silently approximated.
 
 
-Candidate adapter note: The current public candidate API exposes selected `TX:key` values after each public phase, but lacks cross-transaction persistent collection behavior and official audit-log semantics. Host input it cannot represent is rejected, not silently approximated.
