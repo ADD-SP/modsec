@@ -35,6 +35,7 @@ pub use fields::{
 pub mod action_list;
 pub mod collections;
 mod compile;
+pub mod defaults;
 mod evaluate;
 pub mod lexer;
 pub mod operators;
@@ -360,6 +361,15 @@ impl Engine {
             if let Ok(action) = statement::parse_action(text) {
                 statements.push(compile::Statement::Action {
                     actions: action.actions.trim_matches('"').to_owned(),
+                    line,
+                });
+                continue;
+            }
+            if let Ok(directive) = statement::parse_directive(text)
+                && directive.name == "SecDefaultAction"
+            {
+                statements.push(compile::Statement::DefaultAction {
+                    body: directive.body.to_owned(),
                     line,
                 });
                 continue;
