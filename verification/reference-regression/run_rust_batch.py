@@ -234,13 +234,12 @@ def main():
         try:
             runner.stdin.close()
         except (OSError, ValueError) as error:
-            print(json.dumps({"disposition": "adapter_close_error", "reason": str(error)}))
-            totals["errors"] += 1
-        try:
-            child_state = finish_child(runner)
-        except (OSError, ValueError) as error:
-            print(json.dumps({"disposition": "adapter_wait_error", "reason": str(error)}))
-            totals["errors"] += 1
+            child_state = {"kind": "close_error", "detail": str(error)}
+        if child_state["kind"] == "ok":
+            try:
+                child_state = finish_child(runner)
+            except (OSError, ValueError) as error:
+                child_state = {"kind": "wait_error", "detail": str(error)}
     if child_state["kind"] != "ok":
         # Rows are provisional until EOF, process exit and trailing output are
         # checked. A late failure invalidates every streamed observation.
