@@ -106,3 +106,64 @@ fn executable_ddmin_rejects_worker_errors_and_changed_rejection_signature() {
     let (status, _) = run_cli(&input, true);
     assert_eq!(status["status"], "adapter_error");
 }
+
+#[test]
+fn executable_ddmin_preserves_rejection_reason_and_rejects_replacement_reason() {
+    let dir = std::env::temp_dir().join(format!(
+        "slate-reject-ddmin-{}-{}",
+        std::process::id(),
+        std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .unwrap()
+            .as_nanos()
+    ));
+    fs::create_dir_all(&dir).unwrap();
+    let make = |path: &std::path::Path, side: &str| {
+        let script = format!(
+            r#"#!/usr/bin/env python3
+import json,sys
+side={side:?}
+for line in sys.stdin:
+ c=json.loads(line); b=c['rules']; b=bytes(b).decode('latin1') if isinstance(b,list) else b
+ if 'KEEP' in b: result={{'load':'reject','reason':('alpha' if side=='actual' else 'beta'),'transactions':[]}}
+ else: result={{'load':'accept','reason':'','transactions':[]}}
+ print(json.dumps(result),flush=True)
+"#
+        );
+        fs::write(path, script).unwrap();
+        use std::os::unix::fs::PermissionsExt;
+        fs::set_permissions(path, fs::Permissions::from_mode(0o755)).unwrap();
+    };
+    let a = dir.join("actual.py");
+    let r = dir.join("reference.py");
+    make(&a, "actual");
+    make(&r, "reference");
+    let evidence_dir = dir.join("evidence");
+    let input = json!({"v":1,"id":"reject","rules":"NOISE-KEEP-TAIL","transactions":[]});
+    let mut child = Command::new(std::env::var("CARGO_BIN_EXE_slate-diff").unwrap())
+        .arg(&a)
+        .arg(&r)
+        .arg(&evidence_dir)
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .unwrap();
+    writeln!(child.stdin.take().unwrap(), "{input}").unwrap();
+    let output = child.wait_with_output().unwrap();
+    let status: Value = serde_json::from_slice(&output.stdout).unwrap();
+    assert_eq!(status["status"], "difference", "{status}");
+    let evidence_path = fs::read_dir(&evidence_dir)
+        .unwrap()
+        .next()
+        .unwrap()
+        .unwrap()
+        .path();
+    let evidence: Value = serde_json::from_slice(&fs::read(evidence_path).unwrap()).unwrap();
+    assert_eq!(evidence["minimized_rules_bytes"], json!(b"KEEP"));
+    assert_eq!(evidence["minimized_actual_raw"]["reason"], "alpha");
+    assert_eq!(evidence["minimized_reference_raw"]["reason"], "beta");
+    assert!(evidence["signature"].as_str().unwrap().contains("alpha"));
+    assert!(evidence["signature"].as_str().unwrap().contains("beta"));
+    fs::remove_dir_all(dir).unwrap();
+}
