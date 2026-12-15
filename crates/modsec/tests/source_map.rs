@@ -96,7 +96,10 @@ fn generated_statement_and_target_parsers_keep_spans_and_typed_failures() {
         "SecRule REQUEST_METHOD @streq GET trailing \"id:1\"",
         "SecRule REQUEST_METHOD \"@streq GET\" \"id:1\" trailing",
     ] {
-        assert!(statement::parse(malformed).is_err(), "accepted {malformed:?}");
+        assert!(
+            statement::parse(malformed).is_err(),
+            "accepted {malformed:?}"
+        );
     }
 
     let bad = Engine.load("SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq GET\" \"id:71002,phase:1,unknown\"\n").unwrap_err();

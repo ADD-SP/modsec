@@ -8,7 +8,13 @@ fn accepts_bare_streq_operand_and_retains_matching_effect_only() {
         .load("SecRuleEngine On\nSecRule REQUEST_METHOD @streq POST \"id:71003,phase:1,deny,status:451,log,msg:'fruit label'\"\n")
         .unwrap();
     let mut matching = rules.transaction(Request::new("POST"));
-    assert_eq!(matching.process_request_headers().unwrap(), Outcome::Deny { status: 451, rule_id: 71003 });
+    assert_eq!(
+        matching.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 451,
+            rule_id: 71003
+        }
+    );
     let mut fresh = rules.transaction(Request::new("GET"));
     assert_eq!(fresh.process_request_headers().unwrap(), Outcome::Continue);
 }
