@@ -50,7 +50,7 @@ fn malformed_or_unsupported_update_is_rejected() {
 }
 
 #[test]
-fn severity_updates_are_applied_in_order_and_keep_message_and_other_metadata() {
+fn explicit_severity_wins_updates_while_message_and_other_metadata_are_preserved() {
     let rules = Engine
         .load(concat!(
             "SecRuleEngine On\n",
@@ -66,6 +66,27 @@ fn severity_updates_are_applied_in_order_and_keep_message_and_other_metadata() {
     let message = &tx.messages()[0];
     assert_eq!(message.rule_id, 42310);
     assert_eq!(message.message.as_deref(), Some("pear"));
+    // Native v3.0.17 applies the action update before the rule's explicit
+    // severity action, so the declared value remains authoritative.
+    assert_eq!(message.severity, Some(modsec::Severity::Numeric(2)));
+    assert_eq!(message.tags, ["orchard"]);
+}
+
+#[test]
+fn updates_still_apply_when_the_rule_omits_severity() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@streq GET\" \"id:42312,phase:1,pass,msg:'apple',tag:'orchard'\"\n",
+            "SecRuleUpdateActionById 42312 \"severity:WARNING\"\n",
+            "SecRuleUpdateActionById 42312 \"severity:CRITICAL\"\n",
+        ))
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    tx.process_request_headers().unwrap();
+    assert_eq!(tx.messages().len(), 1);
+    let message = &tx.messages()[0];
+    assert_eq!(message.message.as_deref(), Some("apple"));
     assert_eq!(message.severity, Some(modsec::Severity::Critical));
     assert_eq!(message.tags, ["orchard"]);
 }
