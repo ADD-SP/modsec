@@ -126,6 +126,29 @@ fn time_epoch_expands_in_tx_assignment_and_is_visible_to_later_rules() {
 }
 
 #[test]
+fn civil_time_macros_expand_in_assignments_without_changing_epoch() {
+    let rules = Engine.load("SecRule TIME_MON \"@rx ^(?:[1-9]|1[0-2])$\" \"id:9440,phase:1,setvar:TX.fruit=%{TIME_MON}\"\nSecRule TX:fruit \"@rx ^(?:[1-9]|1[0-2])$\" \"id:9441,phase:1,deny,status:403\"\nSecRule TIME_EPOCH \"@rx ^[0-9]+$\" \"id:9442,phase:1,setvar:TX.epoch=%{TIME_EPOCH}\"\nSecRule TX:epoch \"@rx ^[0-9]+$\" \"id:9443,phase:1,pass\"\n").unwrap();
+    let mut tx = rules.transaction(Request::new("pear"));
+    assert!(matches!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny { rule_id: 9441, .. }
+    ));
+}
+
+#[test]
+fn hour_numeric_thresholds_use_direct_scalar_target() {
+    // Both thresholds are strictly outside the legal hour endpoints; neither
+    // assumes two clock reads observe the same hour.
+    for (id, op, threshold) in [(9450, "@gt", "0"), (9451, "@lt", "24")] {
+        let rules = Engine.load(&format!("SecRuleEngine On\nSecRule TIME_HOUR \"{op} {threshold}\" \"id:{id},phase:1,deny\"\n")).unwrap();
+        let mut tx = rules.transaction(Request::new("plum"));
+        assert!(
+            matches!(tx.process_request_headers().unwrap(), Outcome::Deny { rule_id, .. } if rule_id == id)
+        );
+    }
+}
+
+#[test]
 fn local_minute_and_second_are_two_digit_ordinary_targets() {
     for (target, id, range) in [
         ("TIME_MIN", 9420, "(?:[0-5][0-9])"),
