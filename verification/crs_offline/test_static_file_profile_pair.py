@@ -34,15 +34,16 @@ class StaticProfilePairTests(unittest.TestCase):
         from engine_stage import assess_stage_output, validate_source_receipt
         from adapter import parse_fixture
         from paired_report import native_observations, rust_observations, paired_report
+        from replay import replay
         from inventory import inventory
 
         build = subprocess.run(["cargo", "build", "--locked", "-p", "modsec-unit-replay"],
                               cwd=ROOT, capture_output=True)
         self.assertEqual(build.returncode, 0, build.stderr.decode())
         fixture_bytes = b"""tests: [{test_id: fruit, stages: [
-          {input: {method: GET, uri: /fruit-apple, headers: [[X-Fruit, apple]]},
+          {input: {method: GET, uri: /fruit-apple, headers: {X-Fruit: apple}},
            output: {log: {expect_id: 74601, no_expect_id: 74602}}},
-          {input: {method: GET, uri: /fruit-pear, headers: [[X-Fruit, pear]]},
+          {input: {method: GET, uri: /fruit-pear, headers: {X-Fruit: pear}},
            output: {log: {expect_id: 74602, no_expect_id: 74601}}}]}]
         """
         with tempfile.TemporaryDirectory() as tmp:
@@ -81,42 +82,17 @@ class StaticProfilePairTests(unittest.TestCase):
                                        str(native_source), "-o", str(native), *flags],
                                       capture_output=True)
             self.assertEqual(compiled.returncode, 0, compiled.stderr.decode())
-            sequence = (b"MRS1" + struct.pack(">I", 2) +
-                        request(b"/fruit-apple", b"apple") +
-                        request(b"/fruit-pear", b"pear"))
-            out = subprocess.run([str(native), "--file-profile", str(d / "main.conf")],
-                                 input=sequence, capture_output=True)
-            self.assertEqual(out.returncode, 0, out.stderr.decode())
-            self.assertIn(b"rule\t74601\t", out.stdout)
-            self.assertIn(b"rule\t74602\t", out.stdout)
-            self.assertIn(b"logging\t2\t", out.stdout)
-            self.assertIn(b"stage\t1\t", out.stdout)
-            native_text = out.stdout.decode()
-            ids_by_stage = {}
-            current = 0
-            markers = {}
-            for line in native_text.splitlines():
-                fields = line.split("\t")
-                if fields[0] == "logging":
-                    markers[int(fields[1]) - 1] = fields
-                    current = int(fields[1]) - 1
-                elif fields[0] == "rule":
-                    ids_by_stage.setdefault(current, []).append(int(fields[1]))
-            native_record = {"fixture": fixture.name, "fixture_sha256": report["fixture_sha256"],
-                "ordinal": 0, "callback_observation": "unread",
-                "native_output": native_text, "native_stderr": out.stderr.decode(), "native_returncode": out.returncode,
-                "stage_observations": [{"stage": i + 1, "observed_log_ids": ids_by_stage.get(i, []),
-                    "logging_completed": int(markers[i][2]) >= 0,
-                    "logging_outcome": int(markers[i][2]), "logging_marker_status": "valid",
-                    "stage_boundary": any(x.startswith(f"stage\t{i+1}\t") for x in native_text.splitlines()),
-                    "stored_channel_observed": markers[i][3] == "stored_channel=observed",
-                    "native_result": "0"} for i in range(2)]}
+            native_record = replay(fixture, d / "main.conf", native, "fruit", 0,
+                                   root=d, file_profile_root=d / "main.conf")
+            self.assertEqual(native_record["native_returncode"], 0, native_record)
+            self.assertEqual(native_record["fixture_sha256"], report["fixture_sha256"])
+            self.assertEqual(len(native_record["stage_observations"]), 2)
             native_rows = native_observations(native_record)
             rust_rows = rust_observations(rust_identity, assessment)
             report_pair = paired_report(inventory(d), native_rows, rust_rows)
             self.assertEqual(len(report_pair["rows"]), 2)
             self.assertEqual([x["actual_ids_comparison"] for x in report_pair["rows"]], ["equal", "equal"],
-                             (report_pair, native_text, assessment))
+                             (report_pair, native_record, assessment))
             self.assertEqual([x["native"][0]["actual_ordered_ids"] for x in report_pair["rows"]],
                              [[74601], [74602]])
             self.assertEqual([x["rust"][0]["actual_ordered_ids"] for x in report_pair["rows"]],
