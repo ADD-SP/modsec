@@ -25,6 +25,33 @@ PCRE_HELPER = pathlib.Path(__file__).with_name("pcre_match.cpp")
 _pcre_binary = None
 
 
+def native_runtime_identity(path):
+    """Measure runner and the ModSecurity shared object resolved by its loader."""
+    if not path.is_file():
+        return None
+    result = {"runner_path": str(path.resolve()),
+              "runner_sha256": hashlib.sha256(path.read_bytes()).hexdigest()}
+    try:
+        listing = subprocess.check_output(["ldd", str(path.resolve())], text=True, stderr=subprocess.DEVNULL)
+        library = next((line.split("=>", 1)[1].strip().split(" (", 1)[0]
+                        for line in listing.splitlines()
+                        if "libmodsecurity" in line and "=>" in line), None)
+        if library and pathlib.Path(library).is_file():
+            resolved = pathlib.Path(library).resolve()
+            result["modsecurity_library"] = str(resolved)
+            result["modsecurity_sha256"] = hashlib.sha256(resolved.read_bytes()).hexdigest()
+            version = subprocess.check_output(["pkg-config", "--modversion", "modsecurity"],
+                                              text=True, stderr=subprocess.DEVNULL)
+            result["modsecurity_pkg_version"] = version.strip()
+    except (OSError, subprocess.SubprocessError):
+        pass
+    return result
+
+
+NATIVE_RUNTIME_IDENTITY = native_runtime_identity(
+    pathlib.Path(os.environ.get("MODSEC_REFERENCE_RUNNER", "/tmp/ms-reference-runner")))
+
+
 def child_output_evidence(value):
     """Return bounded, JSON-safe child output plus a digest of the full stream."""
     if value is None:
@@ -232,8 +259,7 @@ def main():
                 "runner": str(SINGLE), "runner_sha256": hashlib.sha256(SINGLE.read_bytes()).hexdigest(),
                 # Hash the exact executable selected by run_fixture before the
                 # child invocation. Missing runners are explicitly unattested.
-                "runtime_identity": (lambda p: {"path": str(p.resolve()), "sha256": hashlib.sha256(p.read_bytes()).hexdigest()}
-                    if p.is_file() else None)(pathlib.Path(os.environ.get("MODSEC_REFERENCE_RUNNER", "/tmp/ms-reference-runner"))),
+                "runtime_identity": NATIVE_RUNTIME_IDENTITY,
                 "argv": [sys.executable, str(SINGLE), str(path), str(index)],
                 "fixture_identity": {k: identity[k] for k in
                     ("source_root", "relative_path", "source_sha256", "ordinal")},

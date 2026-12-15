@@ -145,7 +145,7 @@ def report(inventory, native_rows, rust_rows, declarations):
                 if side == "rust":
                     runtime_path, runtime_hash = runtime.get("binary_path"), runtime.get("binary_sha256")
                 else:
-                    runtime_path, runtime_hash = runtime.get("path"), runtime.get("sha256")
+                    runtime_path, runtime_hash = runtime.get("runner_path"), runtime.get("runner_sha256")
                 if (not isinstance(runtime_path, str) or not Path(runtime_path).is_file()
                         or not isinstance(runtime_hash, str) or len(runtime_hash) != 64
                         or hashlib.sha256(Path(runtime_path).read_bytes()).hexdigest() != runtime_hash):
@@ -153,6 +153,12 @@ def report(inventory, native_rows, rust_rows, declarations):
                 if side == "native":
                     if Path(runtime_path).name == "run_fixture.py":
                         raise ValueError("native_producer_scope_unavailable:harness_not_runtime")
+                    library, library_hash = runtime.get("modsecurity_library"), runtime.get("modsecurity_sha256")
+                    if (not isinstance(library, str) or not Path(library).is_file()
+                            or not isinstance(library_hash, str) or len(library_hash) != 64
+                            or hashlib.sha256(Path(library).read_bytes()).hexdigest() != library_hash
+                            or runtime.get("modsecurity_pkg_version") != "3.0.17"):
+                        raise ValueError("native_producer_scope_unavailable:library_runtime_unverified")
                 elif Path(runtime_path).name != "modsec-reference-regression-replay":
                     raise ValueError("rust_producer_scope_unavailable:runtime_binary_unverified")
                 declared = {

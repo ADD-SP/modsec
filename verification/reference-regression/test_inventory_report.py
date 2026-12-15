@@ -18,7 +18,12 @@ class InventoryReportTests(unittest.TestCase):
         rust_producer = hashlib.sha256((base / "run_rust_batch.py").read_bytes()).hexdigest()
         runner_digest = hashlib.sha256((base / "run_fixture.py").read_bytes()).hexdigest()
         runtime_path = sys.executable
-        runtime_identity = {"path": runtime_path, "sha256": hashlib.sha256(Path(runtime_path).read_bytes()).hexdigest()}
+        native_runner = Path("/usr/local/lib/libmodsecurity.so").resolve()
+        runtime_identity = {"runner_path": runtime_path,
+                            "runner_sha256": hashlib.sha256(Path(runtime_path).read_bytes()).hexdigest(),
+                            "modsecurity_library": str(native_runner),
+                            "modsecurity_sha256": hashlib.sha256(native_runner.read_bytes()).hexdigest(),
+                            "modsecurity_pkg_version": "3.0.17"}
         rust_binary = base.parents[1] / "target" / "debug" / "modsec-reference-regression-replay"
         rust_runtime_identity = {"binary_path": str(rust_binary),
                                  "binary_sha256": hashlib.sha256(rust_binary.read_bytes()).hexdigest()}
