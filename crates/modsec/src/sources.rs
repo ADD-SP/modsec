@@ -73,9 +73,18 @@ pub(super) fn load(path: &Path) -> Result<LoadedSources, SourceError> {
     let mut output = Vec::new();
     let mut expanded = false;
     let mut root_source = None;
-    expand(path, &mut stack, &mut output, &mut expanded, &mut root_source)?;
+    expand(
+        path,
+        &mut stack,
+        &mut output,
+        &mut expanded,
+        &mut root_source,
+    )?;
     let direct_source = if expanded { None } else { root_source };
-    Ok(LoadedSources { lines: output, direct_source })
+    Ok(LoadedSources {
+        lines: output,
+        direct_source,
+    })
 }
 
 fn expand(
