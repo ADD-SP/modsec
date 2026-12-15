@@ -26,6 +26,8 @@ int main() {
         const int header = setup < 0 ? setup : tx.addRequestHeader("X-Fruit", fruit);
         const int phase = header < 0 ? header : tx.processRequestHeaders();
         if (connection < 0 || setup < 0 || header < 0 || phase < 0) { std::cerr << "INVOCATION_ERROR method=" << method << " returns=" << connection << ',' << setup << ',' << header << ',' << phase << '\n'; return 3; }
+        if (phase != 1) { std::cerr << "PHASE_RESULT_MISMATCH method=" << method << " expected=1 actual=" << phase << '\n'; return 8; }
+        if (tx.m_it.disruptive != 0 || tx.m_it.status != 200) { std::cerr << "INTERVENTION_MISMATCH method=" << method << " disruptive=" << tx.m_it.disruptive << " status=" << tx.m_it.status << '\n'; return 9; }
         std::cout << "method=" << method << " uri=/fruit/item fruit=" << fruit << " phase_raw=" << phase << " messages=" << tx.m_rulesMessages.size() << '\n';
         const bool matched = std::string(method) == "POST";
         if (tx.m_rulesMessages.size() != (matched ? 1u : 0u)) { std::cerr << "MESSAGE_COUNT_MISMATCH\n"; return 4; }
