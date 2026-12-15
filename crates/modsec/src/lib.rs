@@ -1245,8 +1245,14 @@ impl Engine {
             });
         }
 
-        let (mode, rules, component_signatures) =
-            compile::compile(statements, operators, variables, actions, transformations, pcre_match_limit)?;
+        let (mode, rules, component_signatures) = compile::compile(
+            statements,
+            operators,
+            variables,
+            actions,
+            transformations,
+            pcre_match_limit,
+        )?;
         let body_mode = match mode {
             RuleEngineMode::On => request_body::EngineMode::On,
             RuleEngineMode::Off => request_body::EngineMode::Off,
@@ -1331,8 +1337,8 @@ impl Engine {
 /// Registries and compile-time extension settings for one Engine load.
 ///
 /// Custom operators and actions are resolved during compilation and retained
-/// by the immutable ruleset. Transformations are exposed through separate
-/// preparation APIs; registration alone does not enable them in Engine rules.
+/// by the immutable ruleset. Registered transformations are compiled into
+/// ordinary SecRule transformation sequences and run synchronously.
 ///
 /// ```
 /// use modsec::{Action, ActionContext, ActionError, Engine, EngineConfig, Operator, OperatorError, Outcome, Request};
@@ -1404,9 +1410,7 @@ impl EngineConfig {
         self
     }
 
-    /// Access transformation registrations for APIs that support compiling and
-    /// executing custom transformations. Registration alone does not enable
-    /// transformation syntax in the current Engine loader.
+    /// Access transformation registrations used by `Engine::load_with_config`.
     pub fn transformations_mut(&mut self) -> &mut TransformationRegistry {
         &mut self.transformations
     }
@@ -1419,8 +1423,8 @@ impl EngineConfig {
 
     /// Replace the custom transformation registry.
     ///
-    /// This stores registrations but does not make unsupported transformation
-    /// syntax executable by the current Engine loader.
+    /// These registrations are available while compiling rules with
+    /// `Engine::load_with_config`.
     pub fn with_transformations(mut self, transformations: TransformationRegistry) -> Self {
         self.transformations = transformations;
         self

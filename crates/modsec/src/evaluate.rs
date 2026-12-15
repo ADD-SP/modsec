@@ -441,7 +441,8 @@ pub(super) fn request_headers(
                                         &value.bytes,
                                         transformations,
                                         unicode_map,
-                                    ).map_err(crate::TransactionError::Transformation)?
+                                    )
+                                    .map_err(crate::TransactionError::Transformation)?
                                 } else {
                                     vec![
                                         apply_rule_transformations(
