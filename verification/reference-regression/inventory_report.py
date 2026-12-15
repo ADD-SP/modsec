@@ -10,6 +10,7 @@ import hashlib
 from pathlib import Path
 
 from stage_projection import adapt_native_batch, adapt_rust_batch, project_pair
+from lifecycle_coverage import adapt_rust_batch_records
 
 
 def report(inventory, native_rows, rust_rows, declarations):
@@ -26,7 +27,10 @@ def report(inventory, native_rows, rust_rows, declarations):
             if isinstance(identity, dict):
                 identities.append((identity.get("path"), identity.get("sha256"), identity.get("ordinal")))
     result = {"mode": "reporting_only", "inventory_entries": files,
-              "native_orphans": [], "rust_orphans": [], "matches": [], "declarations": declarations}
+              "native_orphans": [], "rust_orphans": [], "matches": [], "declarations": declarations,
+              # Passive, per-producer lifecycle inventory. Keep this separate
+              # from declaration matching and paired verdicts.
+              "lifecycle_coverage": adapt_rust_batch_records(rust_rows)}
     # Denominators come from the retained source declarations, never from rows
     # which happened to be emitted by either runner. Keep every position (even
     # repeated identities) so ambiguity cannot silently shrink the total.

@@ -3,6 +3,7 @@ import unittest
 
 from lifecycle_coverage import adapt_rust_batch_records, view
 from run_rust_batch import parse_observation
+from inventory_report import report
 
 
 class LifecycleCoverageTests(unittest.TestCase):
@@ -78,6 +79,26 @@ class LifecycleCoverageTests(unittest.TestCase):
         self.assertEqual(response["identity"]["stage_ordinal"], 3)
         self.assertEqual(response["call"]["rows"][0]["source_result"]["stage"], "response_body")
         self.assertEqual(result["load"][0]["status"], "success")
+
+    def test_inventory_report_public_api_integrates_real_parser_output(self):
+        raw = ("accepted=true;stages=request_headers=continue|request_body=continue|"
+               "response_headers=continue|response_body=continue|logging=continue")
+        actual = parse_observation(raw)
+        digest = "d" * 64
+        rust = {"path": "fruit/only.json", "source_file_sha256": digest, "ordinal": 6,
+                "producer_scope": {"schema": "rust-batch-scope-v3"},
+                "observation": raw, "actual": actual}
+        manifest = {"files": [{"tests": [{"identity": {"path": "fruit/only.json",
+                    "sha256": digest, "ordinal": 6}}]}]}
+        out = report(manifest, [], [rust], {"pairs": {}})
+        lifecycle = out["lifecycle_coverage"]
+        self.assertIsNone(lifecycle["verdict"])
+        self.assertEqual(len(lifecycle["rows"]), 5)
+        row = lifecycle["rows"][1]
+        self.assertEqual(row["identity"], {"path": "fruit/only.json", "sha256": digest,
+                         "ordinal": 6, "stage_ordinal": 1})
+        self.assertEqual(row["call"]["rows"][0]["source_result"]["stage"], "request_body")
+        self.assertEqual(row["measurement"]["status"], "missing")
 
     def test_malformed_or_unsupported_producer_rows_are_visible(self):
         result = adapt_rust_batch_records([
