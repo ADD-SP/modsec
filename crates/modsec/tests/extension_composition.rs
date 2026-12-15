@@ -3,7 +3,10 @@ use modsec::{
     EngineConfig, Observer, Operator, OperatorError, Outcome, PhaseEvent, Request, RuleEvent,
     TransformationError, Variable,
 };
-use std::sync::{Arc, Mutex};
+use std::sync::{
+    Arc, Mutex,
+    atomic::{AtomicUsize, Ordering},
+};
 
 // A host-owned byte collection exposed as a rule variable.
 #[derive(Debug)]
@@ -213,4 +216,83 @@ fn named_custom_exclusion_filters_loaded_provider_values() {
     ).unwrap();
     let mut tx = rules.transaction(Request::with_uri(b"GET", b"/"));
     assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+}
+
+#[derive(Debug)]
+struct CountedFruit(Arc<AtomicUsize>, Vec<CustomVariableValue>);
+impl Variable for CountedFruit {
+    fn resolve(&self, _: &[u8]) -> Option<Vec<Vec<u8>>> {
+        None
+    }
+    fn resolve_values(&self, selector: &[u8]) -> Option<Vec<CustomVariableValue>> {
+        self.0.fetch_add(1, Ordering::SeqCst);
+        (selector == b"FRUIT").then(|| self.1.clone())
+    }
+}
+
+fn custom_named_rule(
+    values: Vec<CustomVariableValue>,
+    target: &str,
+    op: &str,
+) -> (modsec::RuleSet, Arc<AtomicUsize>) {
+    let calls = Arc::new(AtomicUsize::new(0));
+    let mut config = EngineConfig::new();
+    config
+        .variables_mut()
+        .register("FRUIT", CountedFruit(Arc::clone(&calls), values))
+        .unwrap();
+    let source = format!(
+        "SecRuleEngine On\nSecRule {target} \"{op}\" \"id:9985,phase:1,deny,status:403,nolog\"\n"
+    );
+    (Engine.load_with_config(&source, &config).unwrap(), calls)
+}
+
+fn fruit_value(key: Option<&[u8]>, value: &[u8]) -> CustomVariableValue {
+    CustomVariableValue {
+        key: key.map(<[u8]>::to_vec),
+        value: value.to_vec(),
+    }
+}
+
+#[test]
+fn custom_named_exclusion_preserves_duplicate_and_binary_members_and_boundaries() {
+    let values = vec![
+        fruit_value(Some(b"keep"), b"pear"),
+        fruit_value(Some(b"keep"), b"pear"),
+        fruit_value(Some(b"binary"), b"x\xff"),
+        fruit_value(Some(b"drop"), b"pear"),
+    ];
+    let (rules, calls) = custom_named_rule(values, "FRUIT|!FRUIT:drop", "@streq pear");
+    let mut tx = rules.transaction(Request::with_uri(b"GET", b"/"));
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 9985
+        }
+    );
+    // Registration validation performs one lookup at load time; the transaction
+    // performs exactly one additional provider resolution.
+    assert_eq!(calls.load(Ordering::SeqCst), 2);
+
+    let (all_removed, _) = custom_named_rule(
+        vec![fruit_value(Some(b"drop"), b"pear")],
+        "FRUIT|!FRUIT:drop",
+        "@streq pear",
+    );
+    let mut tx = all_removed.transaction(Request::with_uri(b"GET", b"/"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    let (nothing_removed, _) = custom_named_rule(
+        vec![fruit_value(Some(b"keep"), b"pear")],
+        "FRUIT|!FRUIT:missing",
+        "@streq pear",
+    );
+    let mut tx = nothing_removed.transaction(Request::with_uri(b"GET", b"/"));
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 9985
+        }
+    );
 }
