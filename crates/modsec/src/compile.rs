@@ -1128,9 +1128,15 @@ pub(super) fn compile(
                     .any(|supported| family.eq_ignore_ascii_case(supported))
                         || variables.get(family).is_some()
                 });
+                // SecRule's simple TX target accepts both public spellings.
+                // Normalize only this selector boundary; setvar expressions
+                // retain their distinct literal/dynamic parsing semantics.
                 let tx_value = variable
-                    .strip_prefix("TX:")
-                    .or_else(|| variable.strip_prefix("tx:"));
+                    .get(..3)
+                    .filter(|prefix| {
+                        prefix.eq_ignore_ascii_case("TX:") || prefix.eq_ignore_ascii_case("TX.")
+                    })
+                    .map(|_| &variable[3..]);
                 let ip_value = variable
                     .strip_prefix("IP:")
                     .or_else(|| variable.strip_prefix("ip:"));
@@ -1708,16 +1714,24 @@ pub(super) fn compile(
                     if family.is_empty() {
                         return Err(LoadError::new(line, "empty request collection selector"));
                     }
-                    let MethodOperator::Numeric(numeric) = operator else {
-                        return Err(LoadError::new(
-                            line,
-                            "request collection count requires numeric operator",
-                        ));
+                    let count_operator = match operator {
+                        MethodOperator::Numeric(_) => operator,
+                        MethodOperator::String(crate::StringOperator::Streq)
+                            if family.starts_with("REQUEST_HEADERS") =>
+                        {
+                            operator
+                        }
+                        _ => {
+                            return Err(LoadError::new(
+                                line,
+                                "request collection count supports numeric operators and @streq",
+                            ));
+                        }
                     };
                     RuleCondition::RequestCount {
                         selector: family.to_owned(),
                         custom_provider: variables.get(family.split(':').next().unwrap_or("")),
-                        operator: numeric,
+                        operator: count_operator,
                         parameter: parameter.to_owned(),
                         negated,
                         transformations: transformations.clone(),

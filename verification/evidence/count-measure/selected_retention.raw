@@ -1,0 +1,40 @@
+runtime ModSecurity v3.0.17 (Linux)
+load 5 error ""
+transaction 0 members 0 uri_return 1 phase1_return 1
+phase2_return 1
+intervention 0 status 200 disruptive 0
+transaction 1 members 1 uri_return 1 header_return 1 phase1_return 1
+p1_message 400 "apple-one" ""
+p1_message 401 "pear-later" "pear"
+phase2_return 1
+p2_retained 400 "apple-one" ""
+p2_retained 401 "pear-later" "pear"
+p2_retained 402 "plum-later" "pear"
+intervention 0 status 200 disruptive 0
+transaction 2 members 2 uri_return 1 header_return 1 header_return 1 phase1_return 1
+p1_message 400 "apple-one" ""
+p1_message 401 "pear-later" "pear"
+phase2_return 1
+p2_retained 400 "apple-one" ""
+p2_retained 401 "pear-later" "pear"
+p2_retained 402 "plum-later" "pear"
+intervention 0 status 200 disruptive 0
+transaction 3 members 0 uri_return 1 phase1_return 1
+phase2_return 1
+intervention 0 status 200 disruptive 0
+transaction 4 members 2 uri_return 1 header_return 1 header_return 1 phase1_return 1
+p1_message 400 "apple-one" ""
+p1_message 401 "pear-later" "pear"
+phase2_return 1
+p2_retained 400 "apple-one" ""
+p2_retained 401 "pear-later" "pear"
+p2_retained 402 "plum-later" "pear"
+intervention 0 status 200 disruptive 0
+transaction 5 members 1 uri_return 1 header_return 1 phase1_return 1
+p1_message 400 "apple-one" ""
+p1_message 401 "pear-later" "pear"
+phase2_return 1
+p2_retained 400 "apple-one" ""
+p2_retained 401 "pear-later" "pear"
+p2_retained 402 "plum-later" "pear"
+intervention 0 status 200 disruptive 0

@@ -1,0 +1,16 @@
+VERSION=ModSecurity v3.0.17 (Linux)
+INPUT=fixtures/dynamic-matched-dot-upper.rules LOAD=3
+TX=0 CONNECT=1
+URI=1
+HEADERS=1
+BODY=1
+INTERVENTION=0 STATUS=200 DISRUPTIVE=0
+MSG id=101302 phase=1 message=[selected] data=[fruit=[apple]]
+MSG id=101303 phase=1 message=[later] data=[fruit=[apple]]
+TX=1 CONNECT=1
+URI=1
+HEADERS=1
+BODY=1
+INTERVENTION=0 STATUS=200 DISRUPTIVE=0
+MSG id=101302 phase=1 message=[selected] data=[fruit=[apple]]
+MSG id=101303 phase=1 message=[later] data=[fruit=[apple]]

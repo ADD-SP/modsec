@@ -138,3 +138,7 @@ python3 -m unittest discover -s verification/crs_offline -p 'test_initial_manife
 清单记录 setup、按序包含的规则源文件以及上游回归 README/conftest/config.ini 的哈希。它复用 `profile.py`，记录其 27 个文件的加载顺序，并与 FTW 文档中的 DetectionOnly 及 SecAction 900005 设置区分。上游 `conftest.py` 默认 modsec2-apache；本记录明确选择 `modsec3-nginx` 元数据节及其日志路径。README 说明应将调优规则加入 setup，但不能证明该规则已注入或应用于本地生成配置。此环境无法取得已安装运行时的有效 setup，故明确标记不可用，不按文件名推断应用状态。CRS 版本及提交号是任务指定元数据，无法从本地 git 元数据独立验证。
 
 生成器从 README 提取并校验 900005 文档设置，并校验 conftest 默认值及所选配置节；事实变更或缺失时失败关闭。它还会校验观察到的生成包含顺序。KAT 仅使用临时合成水果数据，覆盖正确顺序、重排/缺失漂移拒绝、元数据缺失、错误版本、设置变更及错误 harness 选择；不运行场景或规则，也不构成引擎行为证据。
+
+#### 显式本地文件配置启动（仅合成 KAT）
+
+Rust 阶段可执行程序另提供显式文件模式。根路径是本地 CLI 参数，绝不从夹具或阶段帧读取；该模式拒绝 `RULES` 帧。内存模式（`--stage` 加一条 `RULES` 帧）保持不变。对隔离的良性文件树运行 `target/debug/modsec-unit-replay --stage --file-profile /absolute/local/root.conf`，并从标准输入提供普通 `STAGE` 帧。程序调用公开 `Engine::load_file`，因此本地 `Include` 顺序、配置和缺失 include 错误均来自真实引擎。独立的 stderr `file_profile` 标记标识所选根文件，不改变已有 stdout 转录。配对原生 runner 接受相同的 `--file-profile LOCAL_ROOT` 选择器（`native_runner --file-profile /absolute/local/root.conf`）。不得传入语料路径或由阶段数据控制的路径。范围内 KAT 为 `explicit_file_profile_loads_in_include_order_and_reports_missing_include`：合成水果规则断言两种 include 顺序结果及真实缺失 include 错误。它不是语料或兼容性运行。
