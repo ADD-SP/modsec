@@ -6,6 +6,7 @@ import unittest
 import contextlib
 import io
 import json
+import hashlib
 from unittest.mock import patch
 
 PATH = pathlib.Path(__file__).with_name("run_reference.py")
@@ -22,6 +23,33 @@ def replay(groups, invoke):
     return runner.replay_cases(normalized, invoke)
 
 class ReportTests(unittest.TestCase):
+    def test_attests_exact_source_bytes_and_keeps_identity_on_native_failure(self):
+        raw = b'[{"type":"op","name":"fruit","param":"pear","input":"pear","ret":1}]\n'
+        digest = hashlib.sha256(raw).hexdigest()
+        groups = [("operators/a.json", json.loads(raw), "operators", digest)]
+        sent = []
+        def controlled_native_invoker(lines):
+            sent.extend(lines)
+            return b"MATCH\\t\n"  # malformed protocol: actual remains unavailable
+        row = runner.replay_cases(groups, controlled_native_invoker)[0]
+        self.assertEqual(sent, [runner.encode_row(("op", "fruit", "pear", "pear", "0"))])
+        self.assertEqual(row["source_sha256"], digest)
+        self.assertEqual(row["identity"], {"source":"operators/a.json", "source_sha256":digest,
+                                           "category":"operators", "ordinal":0, "name":"fruit"})
+        self.assertEqual(row["status"], "unreliable-not-run")
+        self.assertIsNone(row["actual"])
+
+    def test_same_named_sources_and_changed_bytes_have_distinct_attestations(self):
+        left = b'[{"type":"op","name":"fruit","param":"pear","ret":1}]'
+        right = b'[{"type":"op","name":"fruit","param":"pear","ret":1}] '
+        groups = [("a/operators.json", json.loads(left), "operators", hashlib.sha256(left).hexdigest()),
+                  ("b/operators.json", json.loads(right), "operators", hashlib.sha256(right).hexdigest())]
+        rows = runner.replay_cases(groups, lambda _: b"MATCH\t\n")
+        self.assertEqual([r["ordinal"] for r in rows], [0, 0])
+        self.assertNotEqual(rows[0]["identity"]["source"], rows[1]["identity"]["source"])
+        self.assertNotEqual(rows[0]["source_sha256"], rows[1]["source_sha256"])
+        self.assertEqual([r["status"] for r in rows], ["pass", "pass"])
+
     def test_upstream_json2bin_known_answers_and_indeterminate_control(self):
         self.assertEqual(runner.upstream_json2bin(r"p\x65ar"), "pear")
         self.assertEqual(runner.upstream_json2bin(r"p\u0065ar"), "pear")
