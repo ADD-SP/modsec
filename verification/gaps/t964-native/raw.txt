@@ -1,0 +1,504 @@
+=== baseline__APPLE.conf ===
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD 2 ERROR ""
+INPUT Apple RETURNS 1,1,1 MESSAGES 0
+INPUT apple RETURNS 1,1,1 MESSAGES 0
+INPUT APPLE RETURNS 1,1,1 MESSAGES 2
+RULE 96401 MSG "fruit=APPLE" DATA "value=APPLE"
+RULE 96402 MSG "downstream=ripe" DATA "label=ripe"
+INPUT Pear RETURNS 1,1,1 MESSAGES 0
+=== baseline__Apple.conf ===
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD 2 ERROR ""
+INPUT Apple RETURNS 1,1,1 MESSAGES 2
+RULE 96401 MSG "fruit=Apple" DATA "value=Apple"
+RULE 96402 MSG "downstream=ripe" DATA "label=ripe"
+INPUT apple RETURNS 1,1,1 MESSAGES 0
+INPUT APPLE RETURNS 1,1,1 MESSAGES 0
+INPUT Pear RETURNS 1,1,1 MESSAGES 0
+=== baseline__apple.conf ===
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD 2 ERROR ""
+INPUT Apple RETURNS 1,1,1 MESSAGES 0
+INPUT apple RETURNS 1,1,1 MESSAGES 2
+RULE 96401 MSG "fruit=apple" DATA "value=apple"
+RULE 96402 MSG "downstream=ripe" DATA "label=ripe"
+INPUT APPLE RETURNS 1,1,1 MESSAGES 0
+INPUT Pear RETURNS 1,1,1 MESSAGES 0
+=== default_lower_original_reset_upper_update_lower__APPLE.conf ===
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD 2 ERROR ""
+INPUT Apple RETURNS 1,1,1 MESSAGES 0
+INPUT apple RETURNS 1,1,1 MESSAGES 0
+INPUT APPLE RETURNS 1,1,1 MESSAGES 0
+INPUT Pear RETURNS 1,1,1 MESSAGES 0
+=== default_lower_original_reset_upper_update_lower__Apple.conf ===
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD 2 ERROR ""
+INPUT Apple RETURNS 1,1,1 MESSAGES 0
+INPUT apple RETURNS 1,1,1 MESSAGES 0
+INPUT APPLE RETURNS 1,1,1 MESSAGES 0
+INPUT Pear RETURNS 1,1,1 MESSAGES 0
+=== default_lower_original_reset_upper_update_lower__apple.conf ===
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD 2 ERROR ""
+INPUT Apple RETURNS 1,1,1 MESSAGES 2
+RULE 96401 MSG "fruit=apple" DATA "value=apple"
+RULE 96402 MSG "downstream=ripe" DATA "label=ripe"
+INPUT apple RETURNS 1,1,1 MESSAGES 2
+RULE 96401 MSG "fruit=apple" DATA "value=apple"
+RULE 96402 MSG "downstream=ripe" DATA "label=ripe"
+INPUT APPLE RETURNS 1,1,1 MESSAGES 2
+RULE 96401 MSG "fruit=apple" DATA "value=apple"
+RULE 96402 MSG "downstream=ripe" DATA "label=ripe"
+INPUT Pear RETURNS 1,1,1 MESSAGES 0
+=== default_lower_original_upper_update_lower__APPLE.conf ===
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD 2 ERROR ""
+INPUT Apple RETURNS 1,1,1 MESSAGES 0
+INPUT apple RETURNS 1,1,1 MESSAGES 0
+INPUT APPLE RETURNS 1,1,1 MESSAGES 0
+INPUT Pear RETURNS 1,1,1 MESSAGES 0
+=== default_lower_original_upper_update_lower__Apple.conf ===
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD 2 ERROR ""
+INPUT Apple RETURNS 1,1,1 MESSAGES 0
+INPUT apple RETURNS 1,1,1 MESSAGES 0
+INPUT APPLE RETURNS 1,1,1 MESSAGES 0
+INPUT Pear RETURNS 1,1,1 MESSAGES 0
+=== default_lower_original_upper_update_lower__apple.conf ===
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD 2 ERROR ""
+INPUT Apple RETURNS 1,1,1 MESSAGES 2
+RULE 96401 MSG "fruit=apple" DATA "value=apple"
+RULE 96402 MSG "downstream=ripe" DATA "label=ripe"
+INPUT apple RETURNS 1,1,1 MESSAGES 2
+RULE 96401 MSG "fruit=apple" DATA "value=apple"
+RULE 96402 MSG "downstream=ripe" DATA "label=ripe"
+INPUT APPLE RETURNS 1,1,1 MESSAGES 2
+RULE 96401 MSG "fruit=apple" DATA "value=apple"
+RULE 96402 MSG "downstream=ripe" DATA "label=ripe"
+INPUT Pear RETURNS 1,1,1 MESSAGES 0
+=== default_upper_update_lower__APPLE.conf ===
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD 2 ERROR ""
+INPUT Apple RETURNS 1,1,1 MESSAGES 0
+INPUT apple RETURNS 1,1,1 MESSAGES 0
+INPUT APPLE RETURNS 1,1,1 MESSAGES 0
+INPUT Pear RETURNS 1,1,1 MESSAGES 0
+=== default_upper_update_lower__Apple.conf ===
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD 2 ERROR ""
+INPUT Apple RETURNS 1,1,1 MESSAGES 0
+INPUT apple RETURNS 1,1,1 MESSAGES 0
+INPUT APPLE RETURNS 1,1,1 MESSAGES 0
+INPUT Pear RETURNS 1,1,1 MESSAGES 0
+=== default_upper_update_lower__apple.conf ===
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD 2 ERROR ""
+INPUT Apple RETURNS 1,1,1 MESSAGES 2
+RULE 96401 MSG "fruit=apple" DATA "value=apple"
+RULE 96402 MSG "downstream=ripe" DATA "label=ripe"
+INPUT apple RETURNS 1,1,1 MESSAGES 2
+RULE 96401 MSG "fruit=apple" DATA "value=apple"
+RULE 96402 MSG "downstream=ripe" DATA "label=ripe"
+INPUT APPLE RETURNS 1,1,1 MESSAGES 2
+RULE 96401 MSG "fruit=apple" DATA "value=apple"
+RULE 96402 MSG "downstream=ripe" DATA "label=ripe"
+INPUT Pear RETURNS 1,1,1 MESSAGES 0
+=== default_upper_update_reset__APPLE.conf ===
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD 2 ERROR ""
+INPUT Apple RETURNS 1,1,1 MESSAGES 2
+RULE 96401 MSG "fruit=APPLE" DATA "value=APPLE"
+RULE 96402 MSG "downstream=ripe" DATA "label=ripe"
+INPUT apple RETURNS 1,1,1 MESSAGES 2
+RULE 96401 MSG "fruit=APPLE" DATA "value=APPLE"
+RULE 96402 MSG "downstream=ripe" DATA "label=ripe"
+INPUT APPLE RETURNS 1,1,1 MESSAGES 2
+RULE 96401 MSG "fruit=APPLE" DATA "value=APPLE"
+RULE 96402 MSG "downstream=ripe" DATA "label=ripe"
+INPUT Pear RETURNS 1,1,1 MESSAGES 0
+=== default_upper_update_reset__Apple.conf ===
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD 2 ERROR ""
+INPUT Apple RETURNS 1,1,1 MESSAGES 0
+INPUT apple RETURNS 1,1,1 MESSAGES 0
+INPUT APPLE RETURNS 1,1,1 MESSAGES 0
+INPUT Pear RETURNS 1,1,1 MESSAGES 0
+=== default_upper_update_reset__apple.conf ===
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD 2 ERROR ""
+INPUT Apple RETURNS 1,1,1 MESSAGES 0
+INPUT apple RETURNS 1,1,1 MESSAGES 0
+INPUT APPLE RETURNS 1,1,1 MESSAGES 0
+INPUT Pear RETURNS 1,1,1 MESSAGES 0
+=== default_upper_update_reset_lower__APPLE.conf ===
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD 2 ERROR ""
+INPUT Apple RETURNS 1,1,1 MESSAGES 0
+INPUT apple RETURNS 1,1,1 MESSAGES 0
+INPUT APPLE RETURNS 1,1,1 MESSAGES 0
+INPUT Pear RETURNS 1,1,1 MESSAGES 0
+=== default_upper_update_reset_lower__Apple.conf ===
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD 2 ERROR ""
+INPUT Apple RETURNS 1,1,1 MESSAGES 0
+INPUT apple RETURNS 1,1,1 MESSAGES 0
+INPUT APPLE RETURNS 1,1,1 MESSAGES 0
+INPUT Pear RETURNS 1,1,1 MESSAGES 0
+=== default_upper_update_reset_lower__apple.conf ===
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD 2 ERROR ""
+INPUT Apple RETURNS 1,1,1 MESSAGES 2
+RULE 96401 MSG "fruit=apple" DATA "value=apple"
+RULE 96402 MSG "downstream=ripe" DATA "label=ripe"
+INPUT apple RETURNS 1,1,1 MESSAGES 2
+RULE 96401 MSG "fruit=apple" DATA "value=apple"
+RULE 96402 MSG "downstream=ripe" DATA "label=ripe"
+INPUT APPLE RETURNS 1,1,1 MESSAGES 2
+RULE 96401 MSG "fruit=apple" DATA "value=apple"
+RULE 96402 MSG "downstream=ripe" DATA "label=ripe"
+INPUT Pear RETURNS 1,1,1 MESSAGES 0
+=== missing_id__APPLE.conf ===
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD 2 ERROR ""
+INPUT Apple RETURNS 1,1,1 MESSAGES 0
+INPUT apple RETURNS 1,1,1 MESSAGES 0
+INPUT APPLE RETURNS 1,1,1 MESSAGES 2
+RULE 96401 MSG "fruit=APPLE" DATA "value=APPLE"
+RULE 96402 MSG "downstream=ripe" DATA "label=ripe"
+INPUT Pear RETURNS 1,1,1 MESSAGES 0
+=== missing_id__Apple.conf ===
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD 2 ERROR ""
+INPUT Apple RETURNS 1,1,1 MESSAGES 2
+RULE 96401 MSG "fruit=Apple" DATA "value=Apple"
+RULE 96402 MSG "downstream=ripe" DATA "label=ripe"
+INPUT apple RETURNS 1,1,1 MESSAGES 0
+INPUT APPLE RETURNS 1,1,1 MESSAGES 0
+INPUT Pear RETURNS 1,1,1 MESSAGES 0
+=== missing_id__apple.conf ===
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD 2 ERROR ""
+INPUT Apple RETURNS 1,1,1 MESSAGES 0
+INPUT apple RETURNS 1,1,1 MESSAGES 2
+RULE 96401 MSG "fruit=apple" DATA "value=apple"
+RULE 96402 MSG "downstream=ripe" DATA "label=ripe"
+INPUT APPLE RETURNS 1,1,1 MESSAGES 0
+INPUT Pear RETURNS 1,1,1 MESSAGES 0
+=== original_lower_update_reset__APPLE.conf ===
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD 2 ERROR ""
+INPUT Apple RETURNS 1,1,1 MESSAGES 0
+INPUT apple RETURNS 1,1,1 MESSAGES 0
+INPUT APPLE RETURNS 1,1,1 MESSAGES 0
+INPUT Pear RETURNS 1,1,1 MESSAGES 0
+=== original_lower_update_reset__Apple.conf ===
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD 2 ERROR ""
+INPUT Apple RETURNS 1,1,1 MESSAGES 0
+INPUT apple RETURNS 1,1,1 MESSAGES 0
+INPUT APPLE RETURNS 1,1,1 MESSAGES 0
+INPUT Pear RETURNS 1,1,1 MESSAGES 0
+=== original_lower_update_reset__apple.conf ===
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD 2 ERROR ""
+INPUT Apple RETURNS 1,1,1 MESSAGES 2
+RULE 96401 MSG "fruit=apple" DATA "value=apple"
+RULE 96402 MSG "downstream=ripe" DATA "label=ripe"
+INPUT apple RETURNS 1,1,1 MESSAGES 2
+RULE 96401 MSG "fruit=apple" DATA "value=apple"
+RULE 96402 MSG "downstream=ripe" DATA "label=ripe"
+INPUT APPLE RETURNS 1,1,1 MESSAGES 2
+RULE 96401 MSG "fruit=apple" DATA "value=apple"
+RULE 96402 MSG "downstream=ripe" DATA "label=ripe"
+INPUT Pear RETURNS 1,1,1 MESSAGES 0
+=== original_upper_update_lower__APPLE.conf ===
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD 2 ERROR ""
+INPUT Apple RETURNS 1,1,1 MESSAGES 0
+INPUT apple RETURNS 1,1,1 MESSAGES 0
+INPUT APPLE RETURNS 1,1,1 MESSAGES 0
+INPUT Pear RETURNS 1,1,1 MESSAGES 0
+=== original_upper_update_lower__Apple.conf ===
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD 2 ERROR ""
+INPUT Apple RETURNS 1,1,1 MESSAGES 0
+INPUT apple RETURNS 1,1,1 MESSAGES 0
+INPUT APPLE RETURNS 1,1,1 MESSAGES 0
+INPUT Pear RETURNS 1,1,1 MESSAGES 0
+=== original_upper_update_lower__apple.conf ===
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD 2 ERROR ""
+INPUT Apple RETURNS 1,1,1 MESSAGES 2
+RULE 96401 MSG "fruit=apple" DATA "value=apple"
+RULE 96402 MSG "downstream=ripe" DATA "label=ripe"
+INPUT apple RETURNS 1,1,1 MESSAGES 2
+RULE 96401 MSG "fruit=apple" DATA "value=apple"
+RULE 96402 MSG "downstream=ripe" DATA "label=ripe"
+INPUT APPLE RETURNS 1,1,1 MESSAGES 2
+RULE 96401 MSG "fruit=apple" DATA "value=apple"
+RULE 96402 MSG "downstream=ripe" DATA "label=ripe"
+INPUT Pear RETURNS 1,1,1 MESSAGES 0
+=== original_upper_update_lower_reset__APPLE.conf ===
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD 2 ERROR ""
+INPUT Apple RETURNS 1,1,1 MESSAGES 2
+RULE 96401 MSG "fruit=APPLE" DATA "value=APPLE"
+RULE 96402 MSG "downstream=ripe" DATA "label=ripe"
+INPUT apple RETURNS 1,1,1 MESSAGES 2
+RULE 96401 MSG "fruit=APPLE" DATA "value=APPLE"
+RULE 96402 MSG "downstream=ripe" DATA "label=ripe"
+INPUT APPLE RETURNS 1,1,1 MESSAGES 2
+RULE 96401 MSG "fruit=APPLE" DATA "value=APPLE"
+RULE 96402 MSG "downstream=ripe" DATA "label=ripe"
+INPUT Pear RETURNS 1,1,1 MESSAGES 0
+=== original_upper_update_lower_reset__Apple.conf ===
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD 2 ERROR ""
+INPUT Apple RETURNS 1,1,1 MESSAGES 0
+INPUT apple RETURNS 1,1,1 MESSAGES 0
+INPUT APPLE RETURNS 1,1,1 MESSAGES 0
+INPUT Pear RETURNS 1,1,1 MESSAGES 0
+=== original_upper_update_lower_reset__apple.conf ===
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD 2 ERROR ""
+INPUT Apple RETURNS 1,1,1 MESSAGES 0
+INPUT apple RETURNS 1,1,1 MESSAGES 0
+INPUT APPLE RETURNS 1,1,1 MESSAGES 0
+INPUT Pear RETURNS 1,1,1 MESSAGES 0
+=== original_upper_update_reset_lower__APPLE.conf ===
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD 2 ERROR ""
+INPUT Apple RETURNS 1,1,1 MESSAGES 0
+INPUT apple RETURNS 1,1,1 MESSAGES 0
+INPUT APPLE RETURNS 1,1,1 MESSAGES 0
+INPUT Pear RETURNS 1,1,1 MESSAGES 0
+=== original_upper_update_reset_lower__Apple.conf ===
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD 2 ERROR ""
+INPUT Apple RETURNS 1,1,1 MESSAGES 0
+INPUT apple RETURNS 1,1,1 MESSAGES 0
+INPUT APPLE RETURNS 1,1,1 MESSAGES 0
+INPUT Pear RETURNS 1,1,1 MESSAGES 0
+=== original_upper_update_reset_lower__apple.conf ===
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD 2 ERROR ""
+INPUT Apple RETURNS 1,1,1 MESSAGES 2
+RULE 96401 MSG "fruit=apple" DATA "value=apple"
+RULE 96402 MSG "downstream=ripe" DATA "label=ripe"
+INPUT apple RETURNS 1,1,1 MESSAGES 2
+RULE 96401 MSG "fruit=apple" DATA "value=apple"
+RULE 96402 MSG "downstream=ripe" DATA "label=ripe"
+INPUT APPLE RETURNS 1,1,1 MESSAGES 2
+RULE 96401 MSG "fruit=apple" DATA "value=apple"
+RULE 96402 MSG "downstream=ripe" DATA "label=ripe"
+INPUT Pear RETURNS 1,1,1 MESSAGES 0
+=== original_upper_update_twice_lower_reset__APPLE.conf ===
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD 2 ERROR ""
+INPUT Apple RETURNS 1,1,1 MESSAGES 2
+RULE 96401 MSG "fruit=APPLE" DATA "value=APPLE"
+RULE 96402 MSG "downstream=ripe" DATA "label=ripe"
+INPUT apple RETURNS 1,1,1 MESSAGES 2
+RULE 96401 MSG "fruit=APPLE" DATA "value=APPLE"
+RULE 96402 MSG "downstream=ripe" DATA "label=ripe"
+INPUT APPLE RETURNS 1,1,1 MESSAGES 2
+RULE 96401 MSG "fruit=APPLE" DATA "value=APPLE"
+RULE 96402 MSG "downstream=ripe" DATA "label=ripe"
+INPUT Pear RETURNS 1,1,1 MESSAGES 0
+=== original_upper_update_twice_lower_reset__Apple.conf ===
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD 2 ERROR ""
+INPUT Apple RETURNS 1,1,1 MESSAGES 0
+INPUT apple RETURNS 1,1,1 MESSAGES 0
+INPUT APPLE RETURNS 1,1,1 MESSAGES 0
+INPUT Pear RETURNS 1,1,1 MESSAGES 0
+=== original_upper_update_twice_lower_reset__apple.conf ===
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD 2 ERROR ""
+INPUT Apple RETURNS 1,1,1 MESSAGES 0
+INPUT apple RETURNS 1,1,1 MESSAGES 0
+INPUT APPLE RETURNS 1,1,1 MESSAGES 0
+INPUT Pear RETURNS 1,1,1 MESSAGES 0
+=== unknown_after__APPLE.conf ===
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD -1 ERROR "Rules error. File: unknown_after__APPLE.conf. Line: 4. Column: 47. Expecting an action, got:  t:fruitUnknown\""
+=== unknown_after__Apple.conf ===
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD -1 ERROR "Rules error. File: unknown_after__Apple.conf. Line: 4. Column: 47. Expecting an action, got:  t:fruitUnknown\""
+=== unknown_after__apple.conf ===
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD -1 ERROR "Rules error. File: unknown_after__apple.conf. Line: 4. Column: 47. Expecting an action, got:  t:fruitUnknown\""
+=== unknown_before__APPLE.conf ===
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD -1 ERROR "Rules error. File: unknown_before__APPLE.conf. Line: 3. Column: 47. Expecting an action, got:  t:fruitUnknown\""
+=== unknown_before__Apple.conf ===
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD -1 ERROR "Rules error. File: unknown_before__Apple.conf. Line: 3. Column: 47. Expecting an action, got:  t:fruitUnknown\""
+=== unknown_before__apple.conf ===
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD -1 ERROR "Rules error. File: unknown_before__apple.conf. Line: 3. Column: 47. Expecting an action, got:  t:fruitUnknown\""
+=== update_after__APPLE.conf ===
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD 2 ERROR ""
+INPUT Apple RETURNS 1,1,1 MESSAGES 0
+INPUT apple RETURNS 1,1,1 MESSAGES 0
+INPUT APPLE RETURNS 1,1,1 MESSAGES 0
+INPUT Pear RETURNS 1,1,1 MESSAGES 0
+=== update_after__Apple.conf ===
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD 2 ERROR ""
+INPUT Apple RETURNS 1,1,1 MESSAGES 0
+INPUT apple RETURNS 1,1,1 MESSAGES 0
+INPUT APPLE RETURNS 1,1,1 MESSAGES 0
+INPUT Pear RETURNS 1,1,1 MESSAGES 0
+=== update_after__apple.conf ===
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD 2 ERROR ""
+INPUT Apple RETURNS 1,1,1 MESSAGES 2
+RULE 96401 MSG "fruit=apple" DATA "value=apple"
+RULE 96402 MSG "downstream=ripe" DATA "label=ripe"
+INPUT apple RETURNS 1,1,1 MESSAGES 2
+RULE 96401 MSG "fruit=apple" DATA "value=apple"
+RULE 96402 MSG "downstream=ripe" DATA "label=ripe"
+INPUT APPLE RETURNS 1,1,1 MESSAGES 2
+RULE 96401 MSG "fruit=apple" DATA "value=apple"
+RULE 96402 MSG "downstream=ripe" DATA "label=ripe"
+INPUT Pear RETURNS 1,1,1 MESSAGES 0
+=== update_before__APPLE.conf ===
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD 2 ERROR ""
+INPUT Apple RETURNS 1,1,1 MESSAGES 0
+INPUT apple RETURNS 1,1,1 MESSAGES 0
+INPUT APPLE RETURNS 1,1,1 MESSAGES 0
+INPUT Pear RETURNS 1,1,1 MESSAGES 0
+=== update_before__Apple.conf ===
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD 2 ERROR ""
+INPUT Apple RETURNS 1,1,1 MESSAGES 0
+INPUT apple RETURNS 1,1,1 MESSAGES 0
+INPUT APPLE RETURNS 1,1,1 MESSAGES 0
+INPUT Pear RETURNS 1,1,1 MESSAGES 0
+=== update_before__apple.conf ===
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD 2 ERROR ""
+INPUT Apple RETURNS 1,1,1 MESSAGES 2
+RULE 96401 MSG "fruit=apple" DATA "value=apple"
+RULE 96402 MSG "downstream=ripe" DATA "label=ripe"
+INPUT apple RETURNS 1,1,1 MESSAGES 2
+RULE 96401 MSG "fruit=apple" DATA "value=apple"
+RULE 96402 MSG "downstream=ripe" DATA "label=ripe"
+INPUT APPLE RETURNS 1,1,1 MESSAGES 2
+RULE 96401 MSG "fruit=apple" DATA "value=apple"
+RULE 96402 MSG "downstream=ripe" DATA "label=ripe"
+INPUT Pear RETURNS 1,1,1 MESSAGES 0
+=== update_twice_lower_reset__APPLE.conf ===
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD 2 ERROR ""
+INPUT Apple RETURNS 1,1,1 MESSAGES 0
+INPUT apple RETURNS 1,1,1 MESSAGES 0
+INPUT APPLE RETURNS 1,1,1 MESSAGES 2
+RULE 96401 MSG "fruit=APPLE" DATA "value=APPLE"
+RULE 96402 MSG "downstream=ripe" DATA "label=ripe"
+INPUT Pear RETURNS 1,1,1 MESSAGES 0
+=== update_twice_lower_reset__Apple.conf ===
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD 2 ERROR ""
+INPUT Apple RETURNS 1,1,1 MESSAGES 2
+RULE 96401 MSG "fruit=Apple" DATA "value=Apple"
+RULE 96402 MSG "downstream=ripe" DATA "label=ripe"
+INPUT apple RETURNS 1,1,1 MESSAGES 0
+INPUT APPLE RETURNS 1,1,1 MESSAGES 0
+INPUT Pear RETURNS 1,1,1 MESSAGES 0
+=== update_twice_lower_reset__apple.conf ===
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD 2 ERROR ""
+INPUT Apple RETURNS 1,1,1 MESSAGES 0
+INPUT apple RETURNS 1,1,1 MESSAGES 2
+RULE 96401 MSG "fruit=apple" DATA "value=apple"
+RULE 96402 MSG "downstream=ripe" DATA "label=ripe"
+INPUT APPLE RETURNS 1,1,1 MESSAGES 0
+INPUT Pear RETURNS 1,1,1 MESSAGES 0
+=== update_twice_lower_upper__APPLE.conf ===
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD 2 ERROR ""
+INPUT Apple RETURNS 1,1,1 MESSAGES 2
+RULE 96401 MSG "fruit=APPLE" DATA "value=APPLE"
+RULE 96402 MSG "downstream=ripe" DATA "label=ripe"
+INPUT apple RETURNS 1,1,1 MESSAGES 2
+RULE 96401 MSG "fruit=APPLE" DATA "value=APPLE"
+RULE 96402 MSG "downstream=ripe" DATA "label=ripe"
+INPUT APPLE RETURNS 1,1,1 MESSAGES 2
+RULE 96401 MSG "fruit=APPLE" DATA "value=APPLE"
+RULE 96402 MSG "downstream=ripe" DATA "label=ripe"
+INPUT Pear RETURNS 1,1,1 MESSAGES 0
+=== update_twice_lower_upper__Apple.conf ===
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD 2 ERROR ""
+INPUT Apple RETURNS 1,1,1 MESSAGES 0
+INPUT apple RETURNS 1,1,1 MESSAGES 0
+INPUT APPLE RETURNS 1,1,1 MESSAGES 0
+INPUT Pear RETURNS 1,1,1 MESSAGES 0
+=== update_twice_lower_upper__apple.conf ===
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD 2 ERROR ""
+INPUT Apple RETURNS 1,1,1 MESSAGES 0
+INPUT apple RETURNS 1,1,1 MESSAGES 0
+INPUT APPLE RETURNS 1,1,1 MESSAGES 0
+INPUT Pear RETURNS 1,1,1 MESSAGES 0
+=== update_twice_reset_lower__APPLE.conf ===
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD 2 ERROR ""
+INPUT Apple RETURNS 1,1,1 MESSAGES 0
+INPUT apple RETURNS 1,1,1 MESSAGES 0
+INPUT APPLE RETURNS 1,1,1 MESSAGES 0
+INPUT Pear RETURNS 1,1,1 MESSAGES 0
+=== update_twice_reset_lower__Apple.conf ===
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD 2 ERROR ""
+INPUT Apple RETURNS 1,1,1 MESSAGES 0
+INPUT apple RETURNS 1,1,1 MESSAGES 0
+INPUT APPLE RETURNS 1,1,1 MESSAGES 0
+INPUT Pear RETURNS 1,1,1 MESSAGES 0
+=== update_twice_reset_lower__apple.conf ===
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD 2 ERROR ""
+INPUT Apple RETURNS 1,1,1 MESSAGES 2
+RULE 96401 MSG "fruit=apple" DATA "value=apple"
+RULE 96402 MSG "downstream=ripe" DATA "label=ripe"
+INPUT apple RETURNS 1,1,1 MESSAGES 2
+RULE 96401 MSG "fruit=apple" DATA "value=apple"
+RULE 96402 MSG "downstream=ripe" DATA "label=ripe"
+INPUT APPLE RETURNS 1,1,1 MESSAGES 2
+RULE 96401 MSG "fruit=apple" DATA "value=apple"
+RULE 96402 MSG "downstream=ripe" DATA "label=ripe"
+INPUT Pear RETURNS 1,1,1 MESSAGES 0
+=== update_twice_upper_lower__APPLE.conf ===
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD 2 ERROR ""
+INPUT Apple RETURNS 1,1,1 MESSAGES 0
+INPUT apple RETURNS 1,1,1 MESSAGES 0
+INPUT APPLE RETURNS 1,1,1 MESSAGES 0
+INPUT Pear RETURNS 1,1,1 MESSAGES 0
+=== update_twice_upper_lower__Apple.conf ===
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD 2 ERROR ""
+INPUT Apple RETURNS 1,1,1 MESSAGES 0
+INPUT apple RETURNS 1,1,1 MESSAGES 0
+INPUT APPLE RETURNS 1,1,1 MESSAGES 0
+INPUT Pear RETURNS 1,1,1 MESSAGES 0
+=== update_twice_upper_lower__apple.conf ===
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD 2 ERROR ""
+INPUT Apple RETURNS 1,1,1 MESSAGES 2
+RULE 96401 MSG "fruit=apple" DATA "value=apple"
+RULE 96402 MSG "downstream=ripe" DATA "label=ripe"
+INPUT apple RETURNS 1,1,1 MESSAGES 2
+RULE 96401 MSG "fruit=apple" DATA "value=apple"
+RULE 96402 MSG "downstream=ripe" DATA "label=ripe"
+INPUT APPLE RETURNS 1,1,1 MESSAGES 2
+RULE 96401 MSG "fruit=apple" DATA "value=apple"
+RULE 96402 MSG "downstream=ripe" DATA "label=ripe"
+INPUT Pear RETURNS 1,1,1 MESSAGES 0
