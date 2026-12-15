@@ -27,6 +27,15 @@ class ReconcileTests(unittest.TestCase):
         self.assertIn("invalid_discovery_scope", kinds)
         self.assertIn("duplicate", kinds)
 
+    def test_unhashable_identity_is_reported(self):
+        malformed = row(ordinal=[])
+        result = reconcile([malformed], [row()], [row()], "partial")
+        invalid = [issue for issue in result["issues"] if issue["type"] == "invalid_row"]
+        self.assertEqual(len(invalid), 1)
+        self.assertEqual(invalid[0]["side"], "inventory")
+        # Invalid inventory identity does not crash or fabricate a comparison.
+        self.assertEqual(result["usable_comparisons"], 0)
+
     def test_hash_and_revision_mismatch(self):
         result = reconcile([row()], [row(content="left")], [row(content="right", revision="rev-B")], "partial")
         kinds = [issue["type"] for issue in result["issues"]]

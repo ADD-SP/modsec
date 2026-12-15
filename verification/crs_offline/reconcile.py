@@ -25,8 +25,13 @@ def reconcile(inventory, left, right, discovery):
         for n, row in enumerate(rows, 1):
             try:
                 k = key(row)
-            except (KeyError, TypeError):
-                report["issues"].append({"type": "invalid_row", "side": label, "row": n})
+                # JSON identity fields are not necessarily hashable (arrays and
+                # objects are valid JSON values). They cannot form a dictionary
+                # key and must be reported rather than escaping reconciliation.
+                hash(k)
+            except (KeyError, TypeError, AttributeError):
+                report["issues"].append({"type": "invalid_row", "side": label, "row": n,
+                                         "detail": "missing or unhashable identity field"})
                 continue
             result[k].append(row)
         for k, values in result.items():
