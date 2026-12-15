@@ -66,8 +66,8 @@ The output aggregates unique retained non-marker rules by `Rule::getPhase()`,
 chain and missing-ID counts, marker placements, and SHA-256 over canonical
 sorted `phase:numeric-id\n` entries with multiplicities. Five effective
 settings are extracted from that same RulesSet. No individual rule or ID is
-printed, and no read-receipt claim is made. The actual profile load is an
-isolated local author self-test, not independent comparison or a compatibility
+printed, and no read-receipt claim is made. The script does not perform a profile load; independent
+verification is deferred until comparison glue is available, not a compatibility
 claim.
 
 ## 固定可信配置预检（中文）
@@ -81,3 +81,13 @@ claim.
 计数、marker placements，以及保留 multiplicity 的规范排序 `phase:numeric-id\n`
 条目的 SHA-256，并报告同一 RulesSet 的五项生效设置。不会打印单条规则或 ID，也不声称
 存在读取回执。该 profile load 是本地作者自测，不是独立对照。
+
+The synthetic-only KAT also verifies invalid-configuration rejection and that a
+changed canonical identity produces a distinct digest. The script deliberately
+does not invoke the trusted profile; that run is deferred until comparison glue
+and independent checking are available. English command:
+`verification/native-enrollment-accounting/test.sh`.
+
+合成 KAT 还验证非法配置会被拒绝，且更改规范身份会产生不同摘要。脚本刻意不调用可信
+配置；待比较胶水和独立核验就绪后再运行。中文命令：
+`verification/native-enrollment-accounting/test.sh`。

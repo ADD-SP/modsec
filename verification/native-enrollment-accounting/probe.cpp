@@ -63,6 +63,9 @@ int run() {
   const int loaded = rules.load(kRules.c_str());
   bool ok = check(loaded >= 0, "load");
   if (loaded < 0) { std::cerr << "synthetic configuration rejected: " << rules.getParserError() << '\n'; return 1; }
+  modsecurity::RulesSet invalid;
+  if (!check(invalid.load("SecRuleEngine NotARealMode\n") < 0,
+             "invalid configuration rejected")) return 1;
 
   std::array<size_t, 8> phase_counts{};
   std::unordered_set<const modsecurity::Rule*> seen;
@@ -95,10 +98,38 @@ int run() {
               "request body effective value");
   ok &= check(rules.m_secResponseBodyAccess == modsecurity::RulesSetProperties::TrueConfigBoolean,
               "response body effective value");
+  std::map<std::pair<int, long>, size_t> identities;
+  for (int phase = 0; phase < modsecurity::Phases::NUMBER_OF_PHASES; ++phase) {
+    const auto* group = rules.m_rulesSetPhases.at(phase);
+    for (size_t i = 0; i < group->size(); ++i) {
+      const auto rule = group->at(static_cast<int>(i));
+      if (rule->isMarker()) continue;
+      auto* actions = dynamic_cast<modsecurity::RuleWithActions*>(rule.get());
+      if (actions && actions->m_ruleId >= 0)
+        ++identities[{rule->getPhase(), actions->m_ruleId}];
+    }
+  }
+  std::ostringstream canonical;
+  for (const auto& item : identities)
+    for (size_t n = 0; n < item.second; ++n)
+      canonical << item.first.first << ':' << item.first.second << '\n';
+  unsigned char digest[SHA256_DIGEST_LENGTH];
+  const std::string canonical_bytes = canonical.str();
+  SHA256(reinterpret_cast<const unsigned char*>(canonical_bytes.data()), canonical_bytes.size(), digest);
+  static constexpr char hex[] = "0123456789abcdef";
+  std::string hash;
+  for (unsigned char byte : digest) { hash += hex[byte >> 4]; hash += hex[byte & 15]; }
+  if (!check(hash == "aed98cac14c1a9ac601bf0e5d620ba9e41d0f367644e2765a6645b178cf469e1",
+             "synthetic canonical digest")) return 1;
+  const std::string changed = canonical_bytes + "2:999999\n";
+  unsigned char changed_digest[SHA256_DIGEST_LENGTH];
+  SHA256(reinterpret_cast<const unsigned char*>(changed.data()), changed.size(), changed_digest);
+  if (!check(!std::equal(std::begin(digest), std::end(digest), std::begin(changed_digest)),
+             "distinct synthetic digest")) return 1;
   if (ok) std::cout << "load=" << loaded << " groups_by_phase=0,1,2,0,0 chains="
                     << chains << " missing_ids=" << no_id
                     << " marker_placements=" << markers
-                    << " ids_sha256=f9115be97c1790ddced24e179cf606cbbdff63a79a7d81813786529f6edc5a6d"
+                    << " ids_sha256=" << hash
                     << " settings=On,77,;,Off,On\n";
   return ok ? 0 : 1;
 }
