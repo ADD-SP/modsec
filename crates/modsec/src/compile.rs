@@ -2284,10 +2284,7 @@ pub(super) fn compile(
                     chain_logdata_seen = true;
                     starter.logdata.clone_from(&member.logdata);
                 }
-                starter.tags.splice(
-                    0..0,
-                    member.tags.iter().cloned(),
-                );
+                starter.tags.splice(0..0, member.tags.iter().cloned());
                 conditions.push(RuleCondition::ChainMember {
                     condition: Box::new(member.condition.clone()),
                     transformations: member.transformations.clone(),
