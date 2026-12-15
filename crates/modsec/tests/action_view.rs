@@ -59,7 +59,11 @@ impl Action for ObserveRequest {
         request: Option<&Request<'_>>,
         phase: modsec::defaults::Phase,
     ) -> Result<(), ActionError> {
-        c.add_label(format!("{:?}:{}", phase, request.is_some()));
+        let bytes = request
+            .and_then(|r| r.headers().first())
+            .map(|h| format!("{:02x?}", h.value))
+            .unwrap_or_default();
+        c.add_label(format!("{:?}:{}:{bytes}", phase, request.is_some()));
         Ok(())
     }
 }
@@ -84,7 +88,7 @@ fn view_handles_absent_headers_raw_bytes_misses_failed_chains_and_unconditional_
     missing.process_request_headers().unwrap();
     assert_eq!(
         missing.labels(),
-        ["RequestHeaders:true", "RequestHeaders:false"]
+        ["RequestHeaders:true:", "RequestHeaders:false:"]
     );
 
     let raw = [modsec::Header {
@@ -95,15 +99,15 @@ fn view_handles_absent_headers_raw_bytes_misses_failed_chains_and_unconditional_
     arbitrary_bytes.process_request_headers().unwrap();
     assert_eq!(
         arbitrary_bytes.labels(),
-        ["RequestHeaders:true", "RequestHeaders:false"]
+        ["RequestHeaders:true:[ff, 00, 6b]", "RequestHeaders:false:"]
     );
 
     let mut miss = rules.transaction(Request::new("PUT"));
     miss.process_request_headers().unwrap();
-    assert_eq!(miss.labels(), ["RequestHeaders:false"]);
+    assert_eq!(miss.labels(), ["RequestHeaders:false:"]);
     let mut failed_chain = rules.transaction(Request::new("POST"));
     failed_chain.process_request_headers().unwrap();
-    assert_eq!(failed_chain.labels(), ["RequestHeaders:false"]);
+    assert_eq!(failed_chain.labels(), ["RequestHeaders:false:"]);
 }
 
 #[derive(Debug)]
