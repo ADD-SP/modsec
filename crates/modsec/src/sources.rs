@@ -697,7 +697,11 @@ mod tests {
             .load_file(root.join("repeated-action.conf"))
             .unwrap();
         assert_eq!(
-            repeated_actions.rules.iter().map(|rule| rule.id).collect::<Vec<_>>(),
+            repeated_actions
+                .rules
+                .iter()
+                .map(|rule| rule.id)
+                .collect::<Vec<_>>(),
             [8805, 8805],
             "v3.0.17 accepts repeated SecAction IDs from repeated physical includes"
         );
