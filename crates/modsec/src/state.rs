@@ -28,6 +28,10 @@ impl Default for TransactionState {
 }
 
 impl TransactionState {
+    pub(crate) fn highest_severity(&self) -> i32 {
+        self.highest_severity
+    }
+
     pub(crate) fn update_highest_severity(&mut self, severity: &crate::Severity) {
         let value = match severity {
             crate::Severity::Emergency => 0,
@@ -463,6 +467,33 @@ impl TransactionState {
                 continue;
             }
             let reference_bytes = reference.as_bytes();
+            // Scalar request variables (including aggregate argument sizes)
+            // use the same resolver as ordinary rule targets. Preserve the
+            // resolver's byte representation and surface resolver failures.
+            if !reference_bytes.contains(&b':')
+                && !reference_bytes.contains(&b'.')
+                && let Some(request) = request
+                && let Some(values) = crate::RequestVariables::try_resolve(request, reference_bytes)
+                    .map_err(|error| StateError::InvalidMacro(format!("{reference}: {error}")))?
+                && values.len() == 1
+            {
+                // Native v3.0.17 expands a zero-sized ARGS_COMBINED_SIZE
+                // assignment to an empty scalar (while direct target
+                // evaluation remains numeric zero).
+                if reference.eq_ignore_ascii_case("ARGS_COMBINED_SIZE") {
+                    // The native macro formatter exposes the nonzero byte
+                    // count as a floating-point value with six decimals.
+                    // Zero is the special empty expansion documented below.
+                    if values[0].bytes.as_ref() != b"0" {
+                        output.extend_from_slice(&values[0].bytes);
+                        output.extend_from_slice(b".000000");
+                    }
+                } else {
+                    output.extend_from_slice(&values[0].bytes);
+                }
+                remaining = &after[end + 1..];
+                continue;
+            }
             let argument_source = if reference_bytes.get(..4).is_some_and(|prefix| {
                 prefix.eq_ignore_ascii_case(b"ARGS")
                     && reference_bytes

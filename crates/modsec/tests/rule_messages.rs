@@ -22,6 +22,14 @@ fn gap_0001_exact_fixture_loads_and_records_message_on_matching_transaction() {
         Some("paired diagnostic")
     );
     assert_eq!(post.messages()[0].logdata, None);
+    assert_eq!(post.message_contexts()[0].phase, 1);
+    assert_ne!(post.message_contexts()[0].transaction_id, 0);
+    assert_eq!(
+        post.message_contexts()[0].decision,
+        modsec::RuleMessageDecision::Deny
+    );
+    assert_eq!(post.message_contexts()[0].status, Some(402));
+    assert_eq!(post.message_contexts()[0].origin, None);
     assert_eq!(
         post.message_match_reason(0),
         Some(&MatchReason::RequestMethodEquals {
@@ -33,6 +41,115 @@ fn gap_0001_exact_fixture_loads_and_records_message_on_matching_transaction() {
     let mut get = rules.transaction(Request::new("GET"));
     assert_eq!(get.process_request_headers().unwrap(), Outcome::Continue);
     assert!(get.messages().is_empty());
+}
+
+#[test]
+fn included_rule_message_origin_uses_declaration_identity_and_source_line() {
+    use std::{
+        fs,
+        time::{SystemTime, UNIX_EPOCH},
+    };
+
+    let unique = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .unwrap()
+        .as_nanos();
+    let dir = std::env::temp_dir().join(format!("modsec-message-origin-{unique}"));
+    fs::create_dir_all(&dir).unwrap();
+    let main = dir.join("main.conf");
+    let child = dir.join("child.conf");
+    fs::write(&child, "SecRuleEngine On\n# declaration follows\nSecRule REQUEST_METHOD \"@streq POST\" \"id:1701,phase:1,deny,status:417,msg:'origin'\"\n").unwrap();
+    fs::write(&main, "Include child.conf\n").unwrap();
+
+    let rules = Engine.load_file(&main).unwrap();
+    let expected = rules.rule_origin(1701).unwrap();
+    let mut tx = rules.transaction(Request::new("POST"));
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 417,
+            rule_id: 1701
+        }
+    );
+    let message = &tx.messages()[0];
+    let context = &tx.message_contexts()[0];
+    assert_eq!(context.transaction_id, tx.observer_transaction_id());
+    let actual = context.origin.as_ref().unwrap();
+    assert_eq!(actual.path, expected.path());
+    assert_eq!(actual.line, expected.line());
+    assert_eq!(actual.path, child);
+    assert_eq!(actual.line, 3);
+    fs::remove_dir_all(dir).unwrap();
+    assert_eq!(message.rule_id, 1701);
+}
+
+#[test]
+fn ordinary_msg_projection_preserves_transaction_phase_and_effective_decision() {
+    let rules = Engine
+        .load(
+            "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq POST\" \"id:12,phase:1,pass,msg:'ordinary'\"",
+        )
+        .unwrap();
+    let mut transaction = rules.transaction(Request::new("POST"));
+    assert_eq!(
+        transaction.process_request_headers().unwrap(),
+        Outcome::Continue
+    );
+    let record = &transaction.messages()[0];
+    assert_eq!(
+        transaction.message_contexts()[0].decision,
+        modsec::RuleMessageDecision::Ordinary
+    );
+    assert_eq!(record.message.as_deref(), Some("ordinary"));
+}
+
+#[test]
+fn nolog_suppresses_saved_message_but_observer_reports_effective_rule_decision() {
+    use modsec::{Observer, PhaseEvent, PhaseObservation, RuleObservation};
+    use std::sync::{Arc, Mutex};
+
+    #[derive(Clone, Debug, Default)]
+    struct Events(Arc<Mutex<Vec<RuleObservation>>>);
+    impl Observer for Events {
+        fn on_phase(&self, _: PhaseEvent) {}
+        fn on_rule_context(&self, event: RuleObservation) {
+            self.0.lock().unwrap().push(event);
+        }
+        fn on_phase_context(&self, _: PhaseObservation) {}
+    }
+
+    let events = Events::default();
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@streq POST\" \"id:1702,phase:1,deny,status:416,nolog\"\n",
+            "SecRule REQUEST_METHOD \"@streq GET\" \"id:1703,phase:1,deny,status:415,nolog\"\n",
+        ))
+        .unwrap()
+        .with_phase_observer(events.clone());
+    let mut post = rules.transaction(Request::new("POST"));
+    let id = post.observer_transaction_id();
+    assert_eq!(
+        post.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 416,
+            rule_id: 1702
+        }
+    );
+    assert!(post.messages().is_empty());
+    assert!(post.message_contexts().is_empty());
+    assert_eq!(
+        events.0.lock().unwrap().as_slice(),
+        &[RuleObservation {
+            transaction_id: id,
+            phase: 1,
+            rule: modsec::RuleEvent {
+                rule_id: 1702,
+                matched: true,
+                intervention: Some(416)
+            },
+        }]
+    );
 }
 
 #[test]
@@ -246,6 +363,33 @@ fn highest_severity_macro_tracks_minimum_and_is_transaction_local() {
     fresh.process_request_headers().unwrap();
     fresh.process_request_headers().unwrap();
     assert_eq!(fresh.messages()[0].message.as_deref(), Some("fresh=255"));
+}
+
+#[test]
+fn highest_severity_is_an_ordinary_target_and_tracks_only_matched_rules() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:1180,phase:1,pass,log,msg:'high',severity:WARNING\"\n",
+        "SecRule HIGHEST_SEVERITY \"@eq 4\" \"id:1181,phase:1,pass,log,msg:'numeric marker',severity:2\"\n",
+        "SecRule HIGHEST_SEVERITY \"@streq 2\" \"id:1182,phase:1,pass,log,msg:'string marker'\"\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:1183,phase:1,pass,log,msg:'fresh=%{HIGHEST_SEVERITY}'\"\n",
+    )).unwrap();
+    let mut get = rules.transaction(Request::new("GET"));
+    get.process_request_headers().unwrap();
+    assert_eq!(
+        get.messages()
+            .iter()
+            .map(|m| m.message.as_deref())
+            .collect::<Vec<_>>(),
+        [Some("high"), Some("numeric marker"), Some("string marker")]
+    );
+    assert_eq!(get.messages()[0].severity, Some(Severity::Warning));
+    assert_eq!(get.messages()[1].severity, Some(Severity::Numeric(2)));
+
+    let mut post = rules.transaction(Request::new("POST"));
+    post.process_request_headers().unwrap();
+    assert_eq!(post.messages()[0].message.as_deref(), Some("fresh=255"));
+    assert_eq!(post.messages().len(), 1);
 }
 
 #[test]
@@ -1305,4 +1449,148 @@ fn unknown_metadata_action_still_fails_loading() {
         .load("SecRuleEngine On\nSecAction \"id:895,phase:1,pass,unknownMeta:'label'\"\n")
         .expect_err("unknown action must remain rejected");
     assert!(error.to_string().contains("unsupported"));
+}
+
+#[test]
+fn contexts_attribute_messages_to_their_matching_phase_and_transaction() {
+    use modsec::RuleMessageDecision;
+
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@streq POST\" \"id:1201,phase:1,pass,msg:'header fruit'\"\n",
+            "SecRule REQUEST_METHOD \"@streq POST\" \"id:1202,phase:2,deny,status:419,msg:'body fruit'\"\n",
+        ))
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("POST"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.messages().len(), 1);
+    assert_eq!(tx.message_contexts().len(), tx.messages().len());
+    let first_id = tx.message_contexts()[0].transaction_id;
+    assert_eq!(tx.message_contexts()[0].phase, 1);
+    assert_eq!(
+        tx.message_contexts()[0].decision,
+        RuleMessageDecision::Ordinary
+    );
+    assert_eq!(tx.message_contexts()[0].status, None);
+    assert_eq!(first_id, tx.observer_transaction_id());
+
+    assert_eq!(
+        tx.process_request_body().unwrap(),
+        Outcome::Deny {
+            status: 419,
+            rule_id: 1202
+        }
+    );
+    assert_eq!(tx.messages().len(), 2);
+    assert_eq!(tx.message_contexts().len(), tx.messages().len());
+    assert_eq!(tx.message_contexts()[1].phase, 2);
+    assert_eq!(tx.message_contexts()[1].decision, RuleMessageDecision::Deny);
+    assert_eq!(tx.message_contexts()[1].status, Some(419));
+    assert_eq!(tx.message_contexts()[1].transaction_id, first_id);
+
+    let mut other = rules.transaction(Request::new("GET"));
+    assert_eq!(other.process_request_headers().unwrap(), Outcome::Continue);
+    assert!(other.messages().is_empty());
+    assert!(other.message_contexts().is_empty());
+    assert_ne!(other.observer_transaction_id(), first_id);
+}
+
+#[test]
+fn saved_contexts_keep_matching_transactions_distinct() {
+    use modsec::RuleMessageDecision;
+
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@streq POST\" \"id:1210,phase:1,deny,status:418,msg:'fruit'\"\n",
+        ))
+        .unwrap();
+
+    let mut first = rules.transaction(Request::new("POST"));
+    let mut second = rules.transaction(Request::new("POST"));
+    assert_eq!(
+        first.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 418,
+            rule_id: 1210
+        }
+    );
+    assert_eq!(
+        second.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 418,
+            rule_id: 1210
+        }
+    );
+    assert_eq!(first.message_contexts().len(), 1);
+    assert_eq!(second.message_contexts().len(), 1);
+    let first_context = &first.message_contexts()[0];
+    let second_context = &second.message_contexts()[0];
+    assert_eq!(first_context.phase, 1);
+    assert_eq!(second_context.phase, 1);
+    assert_eq!(first_context.decision, RuleMessageDecision::Deny);
+    assert_eq!(second_context.decision, RuleMessageDecision::Deny);
+    assert_eq!(first_context.status, Some(418));
+    assert_eq!(second_context.status, Some(418));
+    assert_eq!(
+        first_context.transaction_id,
+        first.observer_transaction_id()
+    );
+    assert_eq!(
+        second_context.transaction_id,
+        second.observer_transaction_id()
+    );
+    assert_ne!(first_context.transaction_id, second_context.transaction_id);
+}
+
+#[test]
+fn original_rule_message_struct_literal_remains_source_compatible() {
+    let _message = modsec::RuleMessage {
+        rule_id: 1,
+        message: Some("literal".to_owned()),
+        logdata: None,
+        tags: Vec::new(),
+        version: None,
+        revision: None,
+        severity: None,
+        accuracy: None,
+        maturity: None,
+        audit_logging: None,
+    };
+}
+
+#[test]
+fn literal_default_tags_inherit_in_order_and_are_phase_scoped() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:819,phase:1,pass,log,msg:'early kiwi',tag:'fruit:kiwi'\"\n",
+        "SecDefaultAction \"phase:1,pass,tag:'fruit:apple',tag:'fruit:apple'\"\n",
+        "SecDefaultAction \"phase:2,pass,tag:'fruit:pear'\"\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:820,phase:1,msg:'first plum'\"\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:821,phase:1,msg:'own peach',tag:'fruit:peach'\"\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:822,phase:1,msg:'miss cherry'\"\n",
+    )).unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    let messages = tx.messages();
+    assert_eq!(messages.len(), 3);
+    assert_eq!(messages[0].message.as_deref(), Some("early kiwi"));
+    assert_eq!(
+        messages[0].tags,
+        ["fruit:apple", "fruit:apple", "fruit:kiwi"]
+    );
+    assert_eq!(messages[1].message.as_deref(), Some("first plum"));
+    assert_eq!(messages[1].tags, ["fruit:apple", "fruit:apple"]);
+    assert_eq!(messages[2].message.as_deref(), Some("own peach"));
+    assert_eq!(
+        messages[2].tags,
+        ["fruit:apple", "fruit:apple", "fruit:peach"]
+    );
+    let mut isolated = rules.transaction(Request::new("PUT"));
+    assert_eq!(
+        isolated.process_request_headers().unwrap(),
+        Outcome::Continue
+    );
+    assert!(isolated.messages().is_empty());
 }

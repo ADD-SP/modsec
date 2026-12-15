@@ -15,6 +15,28 @@ import run_batch
 
 
 class BatchInventoryTests(unittest.TestCase):
+    def test_http_expectation_requires_consistent_source_aware_observation(self):
+        expected = {"http_code": 200}
+        cases = [
+            ({"observed_http_code": 200, "http_status_observation":
+              {"status": None, "source": "unavailable_host_status"}}, "unavailable_evidence"),
+            ({"observed_http_code": 200, "http_status_observation":
+              {"status": 403, "source": "public_intervention"}}, "unavailable_evidence"),
+            ({"observed_http_code": 200, "http_status_observation":
+              {"status": 200, "source": "unknown"}}, "unavailable_evidence"),
+            ({"observed_http_code": 200, "http_status_observation":
+              {"status": 200, "source": "supplied_host_status"}}, "matched"),
+            ({"observed_http_code": 200}, "matched"),  # legacy children remain supported
+            ({"observed_http_code": 403, "http_status_observation":
+              {"status": 403, "source": "public_intervention"}}, "mismatch"),
+            ({"observed_http_code": None, "http_status_observation":
+              {"status": None, "source": "unavailable_host_status"}}, "unavailable_evidence"),
+        ]
+        for observation, expected_result in cases:
+            with self.subTest(observation=observation):
+                result = run_batch.account_expected_keys(expected, observation)["http_code"]
+                self.assertEqual(result["assertion"], expected_result)
+
     def invoke(self, root, side_effect):
         output = io.StringIO()
         with patch.object(sys, "argv", ["run_batch.py", str(root)]), \

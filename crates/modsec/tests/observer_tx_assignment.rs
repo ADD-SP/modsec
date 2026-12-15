@@ -38,7 +38,6 @@ type RecordedMessage = (u64, u8, usize, u32, Option<String>);
 
 #[derive(Clone, Default, Debug)]
 struct Messages(Arc<Mutex<Vec<RecordedMessage>>>);
-
 impl Observer for Messages {
     fn on_phase(&self, _: PhaseEvent) {}
     fn on_message(&self, event: MessageObservation<'_>) {
@@ -208,6 +207,17 @@ fn typed_body_failure_keeps_prefix_message_without_failed_rule_message() {
         tx.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>(),
         vec![630]
     );
+    assert_eq!(tx.message_contexts().len(), tx.messages().len());
+    assert_eq!(
+        tx.message_contexts()[0].transaction_id,
+        tx.observer_transaction_id()
+    );
+    assert_eq!(tx.message_contexts()[0].phase, 1);
+    assert_eq!(
+        tx.message_contexts()[0].decision,
+        modsec::RuleMessageDecision::Ordinary
+    );
+    assert_eq!(tx.message_contexts()[0].status, None);
     let e = observer.0.lock().unwrap();
     assert_eq!(e.len(), 1);
     assert_eq!((e[0].1, e[0].2, e[0].3), (1, 0, 630));

@@ -183,6 +183,7 @@ pub(super) fn request_headers(
     observer: Option<&dyn crate::Observer>,
     transaction_id: u64,
     messages: &mut Vec<crate::RuleMessage>,
+    message_contexts: &mut Vec<crate::RuleMessageContext>,
     message_match_reasons: &mut Vec<Option<crate::MatchReason>>,
     process_cpu_start: Result<f64, nix::errno::Errno>,
 ) -> Result<Outcome, TransactionError> {
@@ -537,9 +538,15 @@ pub(super) fn request_headers(
                             })
                             .transpose()?
                             .flatten();
-                        let candidate_values = if selector
-                            .eq_ignore_ascii_case("REQUEST_BODY_LENGTH")
-                            && phase == 1
+                        let candidate_values = if selector.eq_ignore_ascii_case("HIGHEST_SEVERITY")
+                        {
+                            Some(vec![crate::variables::Value {
+                                key: None,
+                                bytes: std::borrow::Cow::Owned(
+                                    state.highest_severity().to_string().into_bytes(),
+                                ),
+                            }])
+                        } else if selector.eq_ignore_ascii_case("REQUEST_BODY_LENGTH") && phase == 1
                         {
                             // Native v3.0.17 publishes the pre-body length (zero) to
                             // phase 1, even when the host has already attached bytes.
@@ -933,35 +940,38 @@ pub(super) fn request_headers(
                         })?;
                         if selector.is_match(name.as_bytes())? {
                             has_candidate = true;
+                            let transformed =
+                                apply_rule_transformations(value, transformations, unicode_map)?;
+                            let subject = transformed.as_ref();
                             let current = match operator {
                                 MethodOperator::Custom(op) => op
-                                    .evaluate(value, &rhs)
+                                    .evaluate(subject, &rhs)
                                     .map_err(crate::TransactionError::Operator)?,
                                 MethodOperator::UnconditionalMatch => true,
-                                MethodOperator::String(op) => op.evaluate(value, &rhs),
-                                MethodOperator::Numeric(op) => op.evaluate(value, &rhs),
-                                MethodOperator::Phrase(matcher) => matcher.is_match(value),
-                                MethodOperator::ValidateByteRange(range) => range.matches(value),
+                                MethodOperator::String(op) => op.evaluate(subject, &rhs),
+                                MethodOperator::Numeric(op) => op.evaluate(subject, &rhs),
+                                MethodOperator::Phrase(matcher) => matcher.is_match(subject),
+                                MethodOperator::ValidateByteRange(range) => range.matches(subject),
                                 MethodOperator::ValidateUrlEncoding => {
-                                    crate::validation::invalid_url_encoding(value)
+                                    crate::validation::invalid_url_encoding(subject)
                                 }
                                 MethodOperator::ValidateUtf8Encoding => {
-                                    crate::validation::invalid_utf8_encoding(value)
+                                    crate::validation::invalid_utf8_encoding(subject)
                                 }
-                                MethodOperator::IpMatch(matcher) => matcher.evaluate(value),
+                                MethodOperator::IpMatch(matcher) => matcher.evaluate(subject),
                                 MethodOperator::Regex { regex, .. } => match_regex_operand(
                                     operator,
                                     regex,
                                     parameter.as_bytes(),
                                     &rhs,
-                                    value,
+                                    subject,
                                 )?
                                 .is_some(),
                             };
                             matched |= current;
                             if current {
                                 tx_regex_matches
-                                    .push((value.clone(), format!("TX:{name}").into_bytes()));
+                                    .push((subject.to_vec(), format!("TX:{name}").into_bytes()));
                             }
                         }
                     }
@@ -1303,10 +1313,27 @@ pub(super) fn request_headers(
                 RuleAction::Pass => {}
                 RuleAction::Custom { action, argument } => {
                     let context = &mut crate::ActionContext::new(rule.id, labels);
-                    if let Some(argument) = argument {
-                        action.execute_with_argument(context, argument)
+                    let action_request = if matches!(rule.condition, RuleCondition::Always) {
+                        None
                     } else {
-                        action.execute(context)
+                        Some(request)
+                    };
+                    let phase = match phase {
+                        1 => crate::defaults::Phase::RequestHeaders,
+                        2 => crate::defaults::Phase::RequestBody,
+                        3 => crate::defaults::Phase::ResponseHeaders,
+                        4 => crate::defaults::Phase::ResponseBody,
+                        _ => crate::defaults::Phase::Logging,
+                    };
+                    if let Some(argument) = argument {
+                        action.execute_with_argument_and_view(
+                            context,
+                            argument,
+                            action_request,
+                            phase,
+                        )
+                    } else {
+                        action.execute_with_view(context, action_request, phase)
                     }
                     .map_err(crate::TransactionError::Action)?;
                 }
@@ -1605,6 +1632,13 @@ pub(super) fn request_headers(
                         if let Some(message) = message_record.take() {
                             message_match_reasons.push(method_streq_reason(rule, request.method()));
                             messages.push(message);
+                            message_contexts.push(crate::RuleMessageContext {
+                                transaction_id,
+                                phase,
+                                decision: crate::RuleMessageDecision::Deny,
+                                status: Some(*status),
+                                origin: None,
+                            });
                             if let Some(observer) = observer {
                                 let occurrence = messages.len() - 1;
                                 let _ =
@@ -1613,6 +1647,8 @@ pub(super) fn request_headers(
                                             transaction_id,
                                             phase,
                                             occurrence,
+                                            decision: message_contexts[occurrence].decision,
+                                            status: message_contexts[occurrence].status,
                                             message: &messages[occurrence],
                                         })
                                     }));
@@ -1708,6 +1744,13 @@ pub(super) fn request_headers(
         if let Some(message) = retained_message {
             message_match_reasons.push(method_streq_reason(rule, request.method()));
             messages.push(message);
+            message_contexts.push(crate::RuleMessageContext {
+                transaction_id,
+                phase,
+                decision: crate::RuleMessageDecision::Ordinary,
+                status: None,
+                origin: None,
+            });
             if let Some(observer) = observer {
                 let occurrence = messages.len() - 1;
                 let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
@@ -1715,6 +1758,8 @@ pub(super) fn request_headers(
                         transaction_id,
                         phase,
                         occurrence,
+                        decision: message_contexts[occurrence].decision,
+                        status: message_contexts[occurrence].status,
                         message: &messages[occurrence],
                     })
                 }));
@@ -1851,6 +1896,7 @@ mod tests {
                 0,
                 &mut Vec::new(),
                 &mut Vec::new(),
+                &mut Vec::new(),
                 Ok(0.0),
             )
             .unwrap(),
@@ -1886,6 +1932,7 @@ mod tests {
                 0,
                 &mut Vec::new(),
                 &mut Vec::new(),
+                &mut Vec::new(),
                 Ok(0.0),
             )
             .unwrap(),
@@ -1916,6 +1963,7 @@ mod tests {
                 &mut Vec::new(),
                 None,
                 0,
+                &mut Vec::new(),
                 &mut Vec::new(),
                 &mut Vec::new(),
                 Ok(0.0),
@@ -2006,6 +2054,7 @@ mod tests {
                 0,
                 &mut messages,
                 &mut Vec::new(),
+                &mut Vec::new(),
                 Ok(0.0),
             )
             .unwrap(),
@@ -2076,6 +2125,7 @@ mod tests {
                 &mut Vec::new(),
                 None,
                 0,
+                &mut Vec::new(),
                 &mut Vec::new(),
                 &mut Vec::new(),
                 Ok(0.0),
