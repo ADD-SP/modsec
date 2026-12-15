@@ -56,6 +56,7 @@ def main():
     response_body = response.get("body", [])
     if not isinstance(response_body, list) or not all(isinstance(part, str) for part in response_body):
         fail("unsupported response body representation (expected array of strings)")
+    response_status_supplied = "status" in response
     response_status = response.get("status", 200)
     if not isinstance(response_status, int) or isinstance(response_status, bool) or not 100 <= response_status <= 999:
         fail("unsupported response status (expected integer HTTP status)")
@@ -131,18 +132,30 @@ def main():
     if expected is not None:
         if not isinstance(expected, int) or isinstance(expected, bool):
             fail("unsupported fixture expected.http_code (expected integer)")
-        interventions = [item for item in observations if item["intervention"]]
-        observed = interventions[-1]["status"] if interventions else 200
-        http_assertion = "matched" if observed == expected else "mismatch"
-        print(json.dumps({"title": case.get("title"), "expected_http_code": expected,
-                          "observed_http_code": observed, "stages": observations,
-                          "http_assertion": http_assertion,
-                          "rule_messages": logs,
-                          "server_log_raw_base64": base64.b64encode(b"".join(server_logs)).decode("ascii"),
-                          "debug_log_raw_base64": base64.b64encode(b"".join(debug_logs)).decode("ascii")}, sort_keys=True))
+    interventions = [item for item in observations if item["intervention"]]
+    if interventions:
+        observed = interventions[-1]["status"]
+        status_source = "public_intervention"
+    elif response_status_supplied:
+        observed = response_status
+        status_source = "supplied_host_status"
     else:
-        print(json.dumps({"title": case.get("title"), "expected_http_code": None,
-                          "observed_http_code": None, "stages": observations,
+        observed = None
+        status_source = "unavailable_host_status"
+    # Keep the original native records untouched; this normalized observation
+    # identifies its source and never fabricates a 200 on an absent intervention.
+    actual_http = {"status": observed, "source": status_source,
+                   "host_status": response_status if response_status_supplied else None,
+                   "harness_default_status": None if response_status_supplied else response_status}
+    http_assertion = None
+    if expected is not None:
+        if not isinstance(expected, int) or isinstance(expected, bool):
+            fail("unsupported fixture expected.http_code (expected integer)")
+        http_assertion = "unavailable_evidence" if observed is None else (
+            "matched" if observed == expected else "mismatch")
+    print(json.dumps({"title": case.get("title"), "expected_http_code": expected,
+                          "observed_http_code": observed, "http_status_observation": actual_http,
+                          "stages": observations, "http_assertion": http_assertion,
                           "rule_messages": logs,
                           "server_log_raw_base64": base64.b64encode(b"".join(server_logs)).decode("ascii"),
                           "debug_log_raw_base64": base64.b64encode(b"".join(debug_logs)).decode("ascii")}, sort_keys=True))

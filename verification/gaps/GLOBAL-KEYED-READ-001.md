@@ -54,3 +54,20 @@ The paired `dot.conf` changes only the writer and reader to `GLOBAL.name`. Indep
 
 Reproduce with `cargo test --locked -p modsec --test global_keyed_reader`. The recorded comparator was the independent public API probe described in comment 7713947286; this implementation has not independently repeated the native comparison after the fix. Preserve that as pending independent confirmation; do not close the record until confirmed on subsequent main.
 
+## Supplemental phase-lifetime key selection (T-769 / PR #444)
+
+- Category: phase-lifetime compatibility case; status: implementation and paired synthetic observation recorded, independent review pending. This is a focused observation, not a blanket compatibility claim and does not close the broader record.
+- Input under test (synthetic fruit data only):
+
+```apache
+SecRuleEngine On
+SecAction "id:990001,phase:1,initcol:global=fruit,pass,nolog"
+SecAction "id:990002,phase:1,setvar:GLOBAL.label=apple,pass,nolog"
+SecAction "id:990003,phase:2,initcol:global=KEY,pass,nolog" # omitted for no re-init
+SecRule GLOBAL.label "@streq apple" "id:990004,phase:2,deny,status:433,nolog"
+```
+
+- Rust public API regression in `crates/modsec/tests/global_keyed_reader.rs`: phase 1 initializes fruit and writes `label=apple`; phase-2 read denies (433). Fresh transaction against same shared `GlobalCollection` without initialization continues and leaves host-observed fruit value unchanged. Added cases explicitly reinitialize to `fruit` in phase 2 (deny 432) and to `berry` (deny 433); both stores are seeded with the same apple value, so the selected namespace determines observation. Reproduce: `cargo test --locked -p modsec --test global_keyed_reader`.
+- Native paired observation: installed unmodified `pkg-config modsecurity` is 3.0.17. A temporary public C++ API probe used `/tmp/native.cc`, compiled with `g++ -std=c++17 $(pkg-config --cflags modsecurity) /tmp/native.cc -o /tmp/native $(pkg-config --libs modsecurity)`, and loaded `/tmp/native_phase.conf` through `RulesSet::loadFromUri`, processed a synthetic GET through request headers and body, then read `Transaction::intervention`. For phase-2 key `fruit`, output was headers=1, body=1, intervention=1, status=433; for `berry`, headers=1, body=1, intervention=0, status=0; with phase-2 initcol omitted, intervention=1, status=433. The config was reset to the exact four directives above (omitting the initcol line in the third case) for each run. `loadFromUri` returned 4 in all cases. Thus same-key/no-reinit expose apple, while different-key selects empty berry. This comparison directly verifies phase-2 same/different selection for one transaction; the native probe did not test a second fresh transaction against the persisted native store, so that cross-transaction comparison remains unmeasured here.
+- Scope limits: only one synthetic literal key/value and phase 1 → phase 2; no IP collection, expiry/deletion, arbitrary RHS, concurrency, logging, or other GLOBAL operations measured. Original reference package was independently confirmed with `pkg-config --modversion modsecurity` => `3.0.17`. Temporary probe and configs are not production code.
+

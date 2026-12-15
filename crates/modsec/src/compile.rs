@@ -170,6 +170,11 @@ fn ctl_audit_engine(control: &str) -> Option<RuleAction> {
 }
 
 /// Validate parsed statements and compile their supported semantics.
+pub(crate) fn is_builtin_operator_name(name: &str) -> bool {
+    let name = format!("@{name}");
+    canonical_builtin_operator_name(&name).is_some()
+}
+
 fn canonical_builtin_operator_name(name: &str) -> Option<&'static str> {
     Some(match name.to_ascii_lowercase().as_str() {
         "@unconditionalmatch" => "@unconditionalMatch",
@@ -240,7 +245,9 @@ pub(super) fn compile(
         match statement {
             Statement::ComponentSignature { value } => {
                 continuation = None;
-                component_signatures.push(value);
+                // The native RulesSet exposes the closing quote as part of
+                // each effective component entry (the opening quote is not).
+                component_signatures.push(format!("{value}\""));
             }
             Statement::DefaultAction { body, line } => {
                 continuation = None;
@@ -316,6 +323,7 @@ pub(super) fn compile(
                             | "MATCHED_VARS_NAMES"
                             | "MATCHED_VAR_NAME"
                             | "REQUEST_METHOD"
+                            | "HIGHEST_SEVERITY"
                             | "REQUEST_PROTOCOL"
                             | "REQUEST_LINE"
                             | "RESPONSE_STATUS"
@@ -1687,6 +1695,7 @@ pub(super) fn compile(
                                     | "MATCHED_VARS"
                                     | "MATCHED_VARS_NAMES"
                                     | "REQUEST_METHOD"
+                                    | "HIGHEST_SEVERITY"
                                     | "REQUEST_PROTOCOL"
                                     | "REQUEST_LINE"
                                     | "REQBODY_PROCESSOR"
