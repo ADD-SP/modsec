@@ -403,7 +403,7 @@ fn numeric_response_body_phase_logs_only_after_enabled_plain_response_body() {
             "SecRuleEngine On\n",
             "SecResponseBodyAccess On\n",
             "SecResponseBodyMimeType text/plain\n",
-            "SecDefaultAction \"phase:4,pass\"\n",
+            "SecDefaultAction \"phase:RESPONSE,pass\"\n",
             "SecRule REQUEST_METHOD \"@streq GET\" \"id:7099,phase:RESPONSE,pass,log,msg:'fruit response'\"\n",
             "SecRule REQUEST_METHOD \"@streq GET\" \"id:7100,phase:4,pass,log,msg:'fruit numeric response'\"\n",
             "SecRule REQUEST_METHOD \"@streq GET\" \"id:7101,pass,log,msg:'fruit default response'\"\n",
