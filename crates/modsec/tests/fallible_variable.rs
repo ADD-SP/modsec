@@ -44,7 +44,9 @@ impl Variable for Fruit {
         selector: &[u8],
         request: &Request<'_>,
     ) -> Result<Option<Vec<modsec::CustomVariableValue>>, VariableError> {
-        if selector != b"FRUIT" {
+        // Custom providers receive the complete selector, including the
+        // existing collection-key syntax after `:`.
+        if selector != b"FRUIT:key" {
             return Ok(None);
         }
         match request.method() {
@@ -65,7 +67,7 @@ fn rules() -> modsec::RuleSet {
     config.actions_mut().register("mark", Mark).unwrap();
     config.actions_mut().register("later", Later).unwrap();
     Engine.load_with_config(
-        "SecRuleEngine On\nSecRule FRUIT \"@streq pear\" \"id:1,phase:1,mark,pass\"\nSecAction \"id:2,phase:1,later,pass\"",
+        "SecRuleEngine On\nSecRule FRUIT:key \"@streq pear\" \"id:1,phase:1,mark,pass\"\nSecAction \"id:2,phase:1,later,pass\"",
         &config,
     ).unwrap()
 }
@@ -82,7 +84,7 @@ fn file_rules() -> (PathBuf, modsec::RuleSet) {
     fs::create_dir_all(&root).unwrap();
     fs::write(
         root.join("child.conf"),
-        "SecRule FRUIT \"@streq pear\" \"id:3,phase:1,mark,pass\"\nSecAction \"id:4,phase:1,later,pass\"\n",
+        "SecRule FRUIT:key \"@streq pear\" \"id:3,phase:1,mark,pass\"\nSecAction \"id:4,phase:1,later,pass\"\n",
     )
     .unwrap();
     fs::write(
