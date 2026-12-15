@@ -4,9 +4,10 @@ import tempfile
 import unittest
 import contextlib
 import io
+from unittest.mock import patch
 from pathlib import Path
 
-from adapt import extract, main
+from adapt import extract, main, stage, CaseFailures
 
 
 class ExtractTests(unittest.TestCase):
@@ -105,6 +106,59 @@ class ExtractTests(unittest.TestCase):
             path.write_text(json.dumps(fixture), encoding="utf-8")
             record = extract(path)[0]
         self.assertEqual(record["metadata"], fixture[0])
+
+    def test_presence_distinguishes_missing_from_explicit_null(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "null.json"
+            path.write_text('[{"expected":null,"request":null}]', encoding="utf-8")
+            record = extract(path)[0]
+        self.assertTrue(record["input_presence"]["request"])
+        self.assertIsNone(record["input"]["request"])
+        self.assertFalse(record["input_presence"]["rules"])
+        self.assertIsNone(record["expected"])
+
+    def test_bad_case_does_not_discard_good_siblings_and_totals_reconcile(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            path = root / "mix.json"
+            path.write_text('[{"expected":1},{"request":{}},{"expected":null}]', encoding="utf-8")
+            with self.assertRaises(CaseFailures) as caught:
+                extract(path, root)
+            self.assertEqual([r["ordinal"] for r in caught.exception.records], [1, 3])
+            entry, records = stage(path, root)
+            self.assertEqual(entry["status"], "partial")
+            self.assertEqual((entry["original"], entry["supported"], entry["failed"]), (3, 2, 1))
+            self.assertEqual(entry["original"], entry["supported"] + entry["failed"])
+            self.assertEqual(records[1]["case_id"], "mix.json#3")
+
+    def test_empty_list_and_malformed_and_mocked_read_error_are_distinct(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            empty, malformed, unreadable = root / "empty.json", root / "bad.json", root / "io.json"
+            empty.write_text("[]", encoding="utf-8")
+            malformed.write_text("{", encoding="utf-8")
+            self.assertEqual(stage(empty, root)[0]["status"], "empty")
+            self.assertEqual(stage(malformed, root)[0]["status"], "malformed")
+            original = Path.read_bytes
+            def mocked(path):
+                if path == unreadable:
+                    raise OSError("deterministic mocked read failure")
+                return original(path)
+            with patch.object(Path, "read_bytes", mocked):
+                entry, records = stage(unreadable, root)
+            self.assertEqual(entry["status"], "read_error")
+            self.assertIsNone(entry["original"])
+            self.assertEqual(records, [])
+
+    def test_same_basename_paths_remain_distinct(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            paths = [root / "a" / "case.json", root / "b" / "case.json"]
+            for path in paths:
+                path.parent.mkdir()
+                path.write_text('[{"expected":1}]', encoding="utf-8")
+            ids = [stage(p, root)[1][0]["case_id"] for p in paths]
+            self.assertEqual(ids, ["a/case.json#1", "b/case.json#1"])
 
 
 if __name__ == "__main__":

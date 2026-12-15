@@ -6,15 +6,42 @@ use std::collections::BTreeMap;
 
 /// Mutable transaction-local byte variables. Create one per request; values
 /// never share storage with another transaction. Names remain ASCII identifiers.
-#[derive(Debug, Default, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct TransactionState {
     values: BTreeMap<String, Vec<u8>>,
     matched_value: Option<Vec<u8>>,
     matched_name: Option<Vec<u8>>,
     web_app_id: Option<Vec<u8>>,
+    highest_severity: i32,
+}
+
+impl Default for TransactionState {
+    fn default() -> Self {
+        Self {
+            values: BTreeMap::new(),
+            matched_value: None,
+            matched_name: None,
+            web_app_id: None,
+            highest_severity: 255,
+        }
+    }
 }
 
 impl TransactionState {
+    pub(crate) fn update_highest_severity(&mut self, severity: &crate::Severity) {
+        let value = match severity {
+            crate::Severity::Emergency => 0,
+            crate::Severity::Alert => 1,
+            crate::Severity::Critical => 2,
+            crate::Severity::Error => 3,
+            crate::Severity::Warning => 4,
+            crate::Severity::Notice => 5,
+            crate::Severity::Info => 6,
+            crate::Severity::Debug => 7,
+            crate::Severity::Numeric(value) => *value,
+        };
+        self.highest_severity = self.highest_severity.min(value);
+    }
     pub(crate) fn set_web_app_id(&mut self, value: &[u8]) {
         self.web_app_id = Some(value.to_vec());
     }
@@ -285,6 +312,11 @@ impl TransactionState {
                 remaining = &after[end + 1..];
                 continue;
             }
+            if reference.eq_ignore_ascii_case("HIGHEST_SEVERITY") {
+                output.extend_from_slice(self.highest_severity.to_string().as_bytes());
+                remaining = &after[end + 1..];
+                continue;
+            }
             if reference.eq_ignore_ascii_case("UNIQUE_ID") {
                 let value = request
                     .and_then(crate::Request::unique_id)
@@ -299,6 +331,7 @@ impl TransactionState {
                 || reference.eq_ignore_ascii_case("STATUS")
                 || reference.eq_ignore_ascii_case("STATUS_LINE")
                 || reference.eq_ignore_ascii_case("RESPONSE_PROTOCOL")
+                || reference.eq_ignore_ascii_case("RESPONSE_CONTENT_TYPE")
             {
                 let Some(request) = request else {
                     return Err(StateError::MissingVariable(reference.to_owned()));
@@ -306,6 +339,19 @@ impl TransactionState {
                 if reference.eq_ignore_ascii_case("RESPONSE_PROTOCOL") {
                     if let Some(protocol) = request.response_protocol() {
                         output.extend_from_slice(protocol);
+                    }
+                } else if reference.eq_ignore_ascii_case("RESPONSE_CONTENT_TYPE") {
+                    if let Some(header) = request.response_headers().and_then(|headers| {
+                        headers
+                            .iter()
+                            .find(|header| header.name.eq_ignore_ascii_case(b"Content-Type"))
+                    }) {
+                        let token = header
+                            .value
+                            .split(|byte| *byte == b';')
+                            .next()
+                            .unwrap_or_default();
+                        output.extend_from_slice(token);
                     }
                 } else if let Some(status) = request.response_status() {
                     output.extend_from_slice(status.to_string().as_bytes());

@@ -192,6 +192,31 @@ fn uri_query_survives_phase_one_into_combined_form_arguments() {
 }
 
 #[test]
+fn uri_query_is_retained_by_phase_two_without_body_arguments() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule ARGS_GET:fruit \"@streq pear\" \"id:209920,phase:1,pass,nolog\"\n",
+            "SecRule ARGS:fruit \"@streq pear\" \"id:209921,phase:2,deny,status:403\"\n",
+        ))
+        .unwrap();
+    for _ in 0..2 {
+        let mut tx = rules.transaction(Request::with_uri(b"GET", b"/labels?fruit=pear"));
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        assert_eq!(
+            tx.process_request_body().unwrap(),
+            Outcome::Deny {
+                status: 403,
+                rule_id: 209921,
+            }
+        );
+    }
+    let mut empty = rules.transaction(Request::new("GET"));
+    assert_eq!(empty.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(empty.process_request_body().unwrap(), Outcome::Continue);
+}
+
+#[test]
 fn uri_query_remains_visible_in_response_phases_after_form_processing() {
     let rules = Engine
         .load(concat!(
@@ -2048,6 +2073,39 @@ fn sec_arguments_limit_caps_uri_parsing_and_rejects_bad_configuration() {
 }
 
 #[test]
+fn arguments_limit_is_shared_by_automatic_query_and_urlencoded_body() {
+    use modsec::Engine;
+
+    let headers = [Header {
+        name: b"Content-Type",
+        value: b"application/x-www-form-urlencoded",
+    }];
+    let rules = Engine
+        .load("SecRuleEngine On\nSecArgumentsLimit 2\n")
+        .unwrap();
+    let mut tx = rules.transaction(
+        Request::with_uri(b"POST", b"/labels?fruit=pear")
+            .with_headers(&headers)
+            .with_request_body(b"color=green&label=fresh"),
+    );
+    tx.process_request_headers().unwrap();
+    tx.process_request_body().unwrap();
+    let post = tx.request_body_arguments().unwrap();
+    assert_eq!(post.len(), 1);
+    assert_eq!(post[0].name.as_bytes(), b"color");
+
+    let unlimited = Engine.load("SecRuleEngine On\n").unwrap();
+    let mut tx = unlimited.transaction(
+        Request::with_uri(b"POST", b"/labels?fruit=pear")
+            .with_headers(&headers)
+            .with_request_body(b"color=green&label=fresh"),
+    );
+    tx.process_request_headers().unwrap();
+    tx.process_request_body().unwrap();
+    assert_eq!(tx.request_body_arguments().unwrap().len(), 2);
+}
+
+#[test]
 fn parsed_query_cap_and_count_are_visible_to_phase_one_rules() {
     use modsec::{Engine, Outcome, Request};
     let rules = Engine
@@ -2422,4 +2480,99 @@ fn named_argument_names_select_names_without_changing_aggregate_or_values() {
             rule_id: 209952
         }
     );
+}
+
+#[test]
+fn configured_separator_splits_automatic_urlencoded_body_without_changing_defaults() {
+    fn run(config: &str, body: &[u8]) -> Outcome {
+        let rules = Engine
+            .load(&format!(
+                "SecRuleEngine On\n{config}SecRule ARGS:color \"@streq green\" \"id:209930,phase:2,deny,status:409\"\n"
+            ))
+            .unwrap();
+        let headers = [Header {
+            name: b"Content-Type",
+            value: b"application/x-www-form-urlencoded",
+        }];
+        let mut tx = rules.transaction(
+            Request::with_uri(b"POST", b"/labels")
+                .with_headers(&headers)
+                .with_request_body(body),
+        );
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        tx.process_request_body().unwrap()
+    }
+
+    let body = b"fruit=pear:color=green";
+    let denied = Outcome::Deny {
+        status: 409,
+        rule_id: 209930,
+    };
+    assert_eq!(run("SecArgumentSeparator :\n", body), denied);
+    assert_eq!(run("", body), Outcome::Continue);
+    // Explicit inputs supplied by the host remain authoritative and are not reparsed.
+    let rules = Engine
+        .load("SecRuleEngine On\nSecArgumentSeparator :\nSecRule ARGS:color \"@streq green\" \"id:209931,phase:2,deny,status:410\"\n")
+        .unwrap();
+    let headers = [Header {
+        name: b"Content-Type",
+        value: b"application/x-www-form-urlencoded",
+    }];
+    let args = [Argument {
+        name: b"color",
+        value: b"green",
+    }];
+    let mut tx = rules.transaction(
+        Request::with_uri(b"POST", b"/labels")
+            .with_headers(&headers)
+            .with_request_body(body)
+            .with_argument_sources(None, Some(&args)),
+    );
+    tx.process_request_headers().unwrap();
+    assert_eq!(
+        tx.process_request_body().unwrap(),
+        Outcome::Deny {
+            status: 410,
+            rule_id: 209931
+        }
+    );
+}
+
+#[test]
+fn configured_body_separator_boundary_and_nonmatching_controls() {
+    let rules = Engine.load("SecRuleEngine On\nSecArgumentSeparator :\nSecRule ARGS:color \"@streq green\" \"id:209932,phase:2,deny,status:411\"\n").unwrap();
+    let headers = [Header {
+        name: b"Content-Type",
+        value: b"application/x-www-form-urlencoded",
+    }];
+    for (body, expected) in [
+        (
+            &b"fruit=pear:color=green"[..],
+            Outcome::Deny {
+                status: 411,
+                rule_id: 209932,
+            },
+        ),
+        (&b"fruit=pear"[..], Outcome::Continue),
+        (&b"fruit=pear&color=green"[..], Outcome::Continue),
+        (&b"fruit=pear:"[..], Outcome::Continue),
+    ] {
+        let mut tx = rules.transaction(
+            Request::with_uri(b"POST", b"/labels")
+                .with_headers(&headers)
+                .with_request_body(body),
+        );
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        assert_eq!(tx.process_request_body().unwrap(), expected);
+    }
+    // Public parse_form retains its historical ampersand default.
+    let parsed = modsec::parse_form(
+        b"fruit=pear:color=green",
+        modsec::FormLimits {
+            max_bytes: 100,
+            max_fields: 5,
+        },
+    )
+    .unwrap();
+    assert_eq!(parsed.len(), 1);
 }

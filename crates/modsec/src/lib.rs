@@ -134,7 +134,9 @@ pub use extension::{
     Action, ActionContext, ActionError, ActionRegistrationError, ActionRegistry, Operator,
     OperatorError, OperatorRegistrationError, OperatorRegistry,
 };
-pub use extension::{CustomVariableValue, Variable, VariableRegistrationError, VariableRegistry};
+pub use extension::{
+    CustomVariableValue, Variable, VariableError, VariableRegistrationError, VariableRegistry,
+};
 pub use extension::{
     Transformation as CustomTransformation, TransformationError, TransformationRegistrationError,
     TransformationRegistry,
@@ -251,6 +253,8 @@ pub enum TransactionError {
     Operator(extension::OperatorError),
     /// A registered custom transformation failed while evaluating a request value.
     Transformation(extension::TransformationError),
+    /// A registered custom variable provider failed during request evaluation.
+    Variable(extension::VariableError),
     /// A registered custom rule action failed.
     Action(extension::ActionError),
     /// A time-derived request variable could not be resolved.
@@ -272,6 +276,7 @@ impl fmt::Display for TransactionError {
             }
             Self::Operator(error) => write!(f, "custom operator failed: {error}"),
             Self::Transformation(error) => write!(f, "custom transformation failed: {error}"),
+            Self::Variable(error) => write!(f, "custom variable provider failed: {error}"),
             Self::Action(error) => write!(f, "custom action failed: {error}"),
             Self::VariableResolution(error) => error.fmt(f),
             Self::ProcessClock(error) => write!(f, "process CPU clock failed: {error}"),
@@ -288,6 +293,7 @@ impl Error for TransactionError {
             Self::RequestBodyProcessing(_) => None,
             Self::Operator(error) => Some(error),
             Self::Transformation(error) => Some(error),
+            Self::Variable(error) => Some(error),
             Self::Action(error) => Some(error),
             Self::VariableResolution(error) => Some(error),
             Self::ProcessClock(error) => Some(error),
@@ -549,6 +555,7 @@ enum RuleCondition {
         operator: NumericOperator,
         parameter: String,
         negated: bool,
+        transformations: Vec<crate::transformations::PreparedTransformation>,
     },
     /// Apply a byte or numeric operator to a present TX variable value.
     TxValue {
@@ -1079,14 +1086,23 @@ impl Engine {
                 ));
             }
             let normalized_text;
-            let text = if original_text
+            let (keyword, _) = original_text
                 .split_once(char::is_whitespace)
-                .is_some_and(|(name, _)| name.eq_ignore_ascii_case("SecRuleEngine"))
-            {
-                let (_, body) = original_text
-                    .split_once(char::is_whitespace)
-                    .unwrap_or((original_text, ""));
-                normalized_text = format!("SecRuleEngine {body}");
+                .unwrap_or((original_text, ""));
+            let canonical = if keyword.eq_ignore_ascii_case("SecRuleEngine") {
+                Some("SecRuleEngine")
+            } else if keyword.eq_ignore_ascii_case("SecWebAppId") {
+                Some("SecWebAppId")
+            } else if keyword.eq_ignore_ascii_case("SecRequestBodyAccess") {
+                Some("SecRequestBodyAccess")
+            } else {
+                None
+            };
+            let text = if let Some(canonical) = canonical {
+                // All accepted canonical spellings are ASCII and have exactly
+                // the same byte length as their case variants. Replace only
+                // those bytes, retaining the original separator and offsets.
+                normalized_text = format!("{canonical}{}", &original_text[keyword.len()..]);
                 normalized_text.as_str()
             } else {
                 original_text
@@ -1150,9 +1166,29 @@ impl Engine {
                     }
                     "SecWebAppId" => {
                         let value = directive.body.trim();
-                        if value.is_empty() || value.starts_with('"') || value.starts_with('\'') {
+                        // v3.0.17's effective WEBAPPID value retains the closing
+                        // quote, despite accepting the opening quote as syntax.
+                        // Preserve that observed behavior; the opening quote is
+                        // not included in the configured value.
+                        let value = if value.starts_with('"') {
+                            let quoted = value
+                                .strip_prefix('"')
+                                .ok_or_else(|| LoadError::new(line, "invalid SecWebAppId value"))?;
+                            let end = quoted
+                                .find('"')
+                                .ok_or_else(|| LoadError::new(line, "invalid SecWebAppId value"))?;
+                            // A trailing configuration comment is outside the literal;
+                            // a hash within it remains part of the configured bytes.
+                            let suffix = quoted[end + 1..].trim();
+                            if end == 0 || (!suffix.is_empty() && !suffix.starts_with('#')) {
+                                return Err(LoadError::new(line, "invalid SecWebAppId value"));
+                            }
+                            &quoted[..=end]
+                        } else if value.is_empty() || value.starts_with('\'') {
                             return Err(LoadError::new(line, "invalid SecWebAppId value"));
-                        }
+                        } else {
+                            value
+                        };
                         web_app_id = value.to_owned();
                         continue;
                     }
@@ -1615,7 +1651,8 @@ impl Engine {
         path: impl AsRef<std::path::Path>,
         config: &EngineConfig,
     ) -> Result<RuleSet, SourceError> {
-        let lines = sources::load(path.as_ref())?;
+        let loaded = sources::load(path.as_ref())?;
+        let lines = loaded.lines;
         // Preserve parser spans when the expanded input is still a single
         // physical source. Any include can shift byte offsets, including a
         // later parent line, so ranges are withheld for the whole expanded
@@ -1623,11 +1660,17 @@ impl Engine {
         let source_is_unexpanded = lines
             .first()
             .is_some_and(|first| lines.iter().all(|line| line.path == first.path));
-        let source = lines
-            .iter()
-            .map(|line| line.text.as_str())
-            .collect::<Vec<_>>()
-            .join("\n");
+        // For a direct file, parse the exact bytes read from disk rather than
+        // rebuilding it from `.lines()`: that preserves CRLF offsets and EOF.
+        let source = if let Some(source) = loaded.direct_source {
+            source
+        } else {
+            lines
+                .iter()
+                .map(|line| line.text.as_str())
+                .collect::<Vec<_>>()
+                .join("\n")
+        };
         let rules = self
             .load_impl(
                 &source,
@@ -2384,14 +2427,27 @@ impl<'s, 'r> Transaction<'s, 'r> {
             && self.request_body_processor == "URLENCODED"
             && self.request.request_body().is_some()
         {
-            match parse_form(
+            match crate::fields::parse_form_with_separator(
                 decision.inspected_body(),
                 FormLimits {
                     max_bytes: 1_048_576,
                     max_fields: 10_000,
                 },
+                self.ruleset.argument_separator,
             ) {
-                Ok(arguments) => self.request_body_arguments = Some(arguments),
+                Ok(mut arguments) => {
+                    // ModSecurity applies SecArgumentsLimit to the combined
+                    // argument collection: query arguments consume the same
+                    // allowance before URLENCODED body fields are added.
+                    // Do not alter host-supplied argument sources.
+                    let query_count = self.query_arguments.as_ref().map_or_else(
+                        || self.request.query_arguments().map_or(0, <[_]>::len),
+                        Vec::len,
+                    );
+                    let remaining = self.ruleset.arguments_limit.saturating_sub(query_count);
+                    arguments.truncate(remaining);
+                    self.request_body_arguments = Some(arguments);
+                }
                 Err(error) => {
                     self.request_body_error = true;
                     self.request_body_error_message = Some(error.to_string());
@@ -2471,15 +2527,16 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 })
                 .collect::<Vec<_>>()
         });
-        let request = if let Some(arguments) = body_arguments.as_deref() {
-            request.with_argument_sources(
-                query_arguments
-                    .as_deref()
-                    .or(self.request.query_arguments()),
-                Some(arguments),
-            )
-        } else {
-            request
+        let query_arguments = query_arguments
+            .as_deref()
+            .or(self.request.query_arguments());
+        let request = match (query_arguments, body_arguments.as_deref()) {
+            (Some(query), Some(body)) => request.with_argument_sources(Some(query), Some(body)),
+            (Some(query), None) => {
+                request.with_argument_sources(Some(query), self.request.form_arguments())
+            }
+            (None, Some(body)) => request.with_argument_sources(None, Some(body)),
+            (None, None) => request,
         };
         let multipart_arguments = (self.request_body_processor == "MULTIPART")
             .then(|| self.request_body_arguments.as_deref().map(<[_]>::to_vec))
@@ -3874,6 +3931,17 @@ SecRule IP:name "!@rx ^beta$" "id:900022,phase:1,deny,status:418"
             nonmatching.process_request_headers().unwrap(),
             Outcome::Continue
         ));
+    }
+
+    #[test]
+    fn declaration_keyword_case_variants_preserve_payloads() {
+        let rules = Engine
+            .load("sEcRuLeEnGiNe On\nSeCwEbApPiD fruit-box\nSeCrEqUeStBoDyAcCeSs On\n")
+            .unwrap();
+        assert_eq!(rules.web_app_id(), "fruit-box");
+        assert!(Engine.load("SeCrEqUeStBoDyAcCeSs Maybe\n").is_err());
+        assert!(Engine.load("SecUnknown fruit-box\n").is_err());
+        assert!(Engine.load("sEcDeFaUlTaCtIoN phase:1,pass\n").is_err());
     }
 
     #[test]

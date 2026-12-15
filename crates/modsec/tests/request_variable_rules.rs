@@ -1075,6 +1075,45 @@ fn numeric_request_header_collection_compares_each_candidate_in_order() {
 }
 
 #[test]
+fn keyed_response_header_numeric_predicate_is_response_phase_only() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecAction \"id:918,phase:3,pass,nolog,setvar:TX.limit=3\"\n",
+        "SecRule RESPONSE_HEADERS:X-Fruit-Count \"@gt %{TX.limit}\" \"id:919,phase:3,deny,status:419,t:length\"\n",
+    )).unwrap();
+    for (value, expected) in [(b"pear".as_slice(), true), (b"fig", false), (b"", false)] {
+        let response = [Header {
+            name: b"X-Fruit-Count",
+            value,
+        }];
+        let mut tx = rules.transaction(Request::new("GET").with_response_headers(&response));
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        assert_eq!(
+            tx.process_response_headers().unwrap(),
+            if expected {
+                Outcome::Deny {
+                    status: 419,
+                    rule_id: 919,
+                }
+            } else {
+                Outcome::Continue
+            }
+        );
+    }
+    let mut missing = rules.transaction(Request::new("GET"));
+    assert_eq!(
+        missing.process_response_headers().unwrap(),
+        Outcome::Continue
+    );
+    let response = [Header {
+        name: b"X-Fruit-Count",
+        value: b"0",
+    }];
+    let mut zero = rules.transaction(Request::new("GET").with_response_headers(&response));
+    assert_eq!(zero.process_response_headers().unwrap(), Outcome::Continue);
+}
+
+#[test]
 fn unsupported_variable_and_operator_are_errors() {
     assert!(
         Engine
@@ -1086,13 +1125,12 @@ fn unsupported_variable_and_operator_are_errors() {
             .load("SecRuleEngine On\nSecRule REQUEST_HEADERS \"@gt 1\" \"id:1,phase:1,deny\"\n")
             .is_err()
     );
-    for variable in ["RESPONSE_HEADERS:X-Fruit-Count", "REQUEST_COOKIES:fruit"] {
-        let rule = format!("SecRule {variable} \"@gt 1\" \"id:1,phase:1,deny\"\n");
-        assert!(
-            Engine.load(&rule).is_err(),
-            "unexpected numeric support: {variable}"
-        );
-    }
+    assert!(
+        Engine
+            .load("SecRule REQUEST_COOKIES:fruit \"@gt 1\" \"id:1,phase:1,deny\"\n")
+            .is_err(),
+        "numeric predicates must remain unsupported for request cookies"
+    );
 }
 
 #[test]
@@ -1200,4 +1238,60 @@ fn validation_operator_runs_over_collection_candidates_and_negation() {
     );
     let source = "SecRuleEngine On\nSecRule REQUEST_HEADERS:X-Fruit-Label \"@notAnOperator\" \"id:906,phase:1,deny\"\n";
     assert!(Engine.load(source).is_err());
+}
+
+#[test]
+fn source_specific_argument_targets_with_named_exclusion_select_values() {
+    let query = [
+        Argument {
+            name: b"fruit",
+            value: b"pear",
+        },
+        Argument {
+            name: b"fruit",
+            value: b"apple",
+        },
+        Argument {
+            name: b"color",
+            value: b"green",
+        },
+    ];
+    let form = [
+        Argument {
+            name: b"fruit",
+            value: b"pear",
+        },
+        Argument {
+            name: b"fruit",
+            value: b"apple",
+        },
+        Argument {
+            name: b"color",
+            value: b"green",
+        },
+    ];
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule ARGS_GET|!ARGS_GET:color \"@streq pear\" \"id:8701,phase:1,pass,log,msg:'query retained fruit'\"\n",
+        "SecRule ARGS_GET|!ARGS_GET:color \"@streq green\" \"id:8702,phase:1,pass,log,msg:'query must not select form'\"\n",
+    )).unwrap();
+    let mut tx =
+        rules.transaction(Request::new("GET").with_argument_sources(Some(&query), Some(&form)));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.messages().len(), 1);
+    assert_eq!(tx.messages()[0].rule_id, 8701);
+
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule ARGS_POST|!ARGS_POST:color \"@streq pear\" \"id:8703,phase:2,pass,log,msg:'form retained fruit'\"\n",
+        "SecRule ARGS_POST|!ARGS_POST:color \"@streq query-only\" \"id:8704,phase:2,pass,log,msg:'post absent control'\"\n",
+    )).unwrap();
+    let mut tx =
+        rules.transaction(Request::new("POST").with_argument_sources(Some(&query), Some(&form)));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    // Native v3.0.17 does not expose ordinary ARGS_POST during phase 1.
+    assert!(tx.messages().is_empty());
+    assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+    assert_eq!(tx.messages().len(), 1);
+    assert_eq!(tx.messages()[0].rule_id, 8703);
 }
