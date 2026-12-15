@@ -20,7 +20,7 @@ CHILD_TIMEOUT_SECONDS = 30
 
 
 class JsonNumber(int):
-    """Integer with numeric behavior and its original JSON spelling."""
+    """Integer retaining its source token for request protocol fields."""
     def __new__(cls, token):
         value = super().__new__(cls, token)
         value.token = token
@@ -28,7 +28,7 @@ class JsonNumber(int):
 
 
 class JsonDecimal(float):
-    """Float with numeric behavior and its original JSON spelling."""
+    """Decimal retaining its source token for request protocol fields."""
     def __new__(cls, token):
         value = super().__new__(cls, token)
         value.token = token
@@ -82,7 +82,7 @@ def hx(value):
 
 
 def upstream_body_bytes(chunks):
-    """Mirror regression_test.cc's per-element YAJL C-string insertion."""
+    """Mirror regression_test.cc C-string insertion for each body chunk."""
     return b"".join(chunk.encode("utf-8").split(b"\0", 1)[0] for chunk in chunks)
 
 
@@ -107,15 +107,17 @@ def assertion_dispositions(expected, actual=None):
                        "mapping": None, "provenance": provenance,
                        "reason": "no verified assertion-to-public-observation mapping"}
             for key, value in expected.items()}
-    # A deny outcome carries a host-visible status. This narrow mapping does
-    # not infer a successful HTTP status from Continue (the adapter does not
-    # expose one), nor does it interpret debug/audit log assertions.
-    if "http_code" in result and isinstance(actual, dict) and actual.get("kind") == "rejection":
-        denial = next((s for s in actual.get("stages", []) if s.get("result") == "deny"), None)
-        if denial is not None:
-            result["http_code"] = {"expected": expected["http_code"], "actual": denial["status"],
-                                   "disposition": "matched" if expected["http_code"] == denial["status"] else "mismatched",
-                                   "mapping": "public phase outcome Deny.status", "provenance": provenance}
+    # The runner's actions() updates status from each actual intervention;
+    # therefore the last phase outcome carrying a status is authoritative.
+    # Continue does not imply an HTTP status.
+    if "http_code" in result and isinstance(actual, dict):
+        intervention = next((s for s in reversed(actual.get("stages", []))
+                             if isinstance(s.get("status"), int)), None)
+        if intervention is not None:
+            result["http_code"] = {"expected": expected["http_code"], "actual": intervention["status"],
+                                   "disposition": "matched" if expected["http_code"] == intervention["status"] else "mismatched",
+                                   "mapping": "last public phase Outcome carrying an intervention status",
+                                   "provenance": provenance}
     return result
 
 
@@ -139,23 +141,46 @@ def fixture_field_dispositions(case):
         if not isinstance(request, dict) or field not in request:
             result[f"request.{field}"] = "not_supplied"
         else:
-            result[f"request.{field}"] = "supplied_to_engine" if field in ("method", "uri", "headers", "body") else "supplied_but_not_consumed"
+            result[f"request.{field}"] = "supplied_to_engine" if field in ("method", "uri", "headers", "body") and (field != "body" or isinstance(request.get(field), list)) else "supplied_but_not_consumed"
     if isinstance(request, dict):
         for field in request:
-            if field == "http_version":
-                result["request.http_version"] = "supplied_to_engine_as_protocol_bytes" if isinstance(request[field], str) else "supplied_but_not_consumed"
-            elif field not in ("method", "uri", "headers", "body"):
+            if field not in ("method", "uri", "headers", "body", "http_version"):
                 result[f"request.{field}"] = "supplied_but_not_consumed"
-                result[f"request.{field}"] = "supplied_but_not_consumed"
-    for section, engine_fields in (("client", {"ip": "remote_addr", "port": "remote_port"}),
-                                   ("server", {"ip": "server_addr", "port": "server_port"})):
+            elif field == "http_version":
+                result[f"request.{field}"] = "supplied_to_engine_as_protocol_bytes" if isinstance(request[field], str) else "supplied_but_not_consumed"
+    response = case.get("response")
+    if response is None:
+        result["response"] = "not_supplied"
+        for field in ("status", "protocol", "headers", "body"):
+            result[f"response.{field}"] = "not_supplied"
+    elif not isinstance(response, dict):
+        result["response"] = "unsupported_input; not_consumed"
+    else:
+        result["response"] = "supplied_to_engine; consumed only if replay reaches response phase"
+        supported = {
+            "status": response.get("status") is None or (isinstance(response.get("status"), int) and not isinstance(response.get("status"), bool) and 100 <= response["status"] <= 999),
+            "protocol": response.get("protocol") is None or isinstance(response.get("protocol"), str),
+            "headers": response.get("headers") is None or (isinstance(response.get("headers"), dict) and all(isinstance(k, str) and isinstance(v, str) for k, v in response["headers"].items())),
+            "body": response.get("body") is None or (isinstance(response.get("body"), list) and all(isinstance(part, str) for part in response["body"])),
+        }
+        for field, valid in supported.items():
+            if field not in response:
+                disposition = "not_supplied"
+            elif not valid:
+                disposition = "unsupported_input; not_consumed"
+            elif response[field] is None:
+                # The frame uses the absence sentinel for explicit null, so
+                # original fixture presence is retained but no value reaches Engine.
+                disposition = "explicit_null_encoded_as_absence; not_consumed"
+            else:
+                disposition = "supplied_to_engine; consumed only if replay reaches response phase"
+            result[f"response.{field}"] = disposition
+    for section, mapping in (("client", {"ip": "remote_addr", "port": "remote_port"}), ("server", {"ip": "server_addr", "port": "server_port"})):
         values = case.get(section)
         if isinstance(values, dict):
-            for source_field, engine_field in engine_fields.items():
-                if source_field in values:
-                    result[f"{section}.{source_field}"] = (f"supplied_to_engine_as_{engine_field}_bytes"
-                        if isinstance(values[source_field], (str, int)) and not isinstance(values[source_field], bool)
-                        else "supplied_but_not_consumed")
+            for key, target in mapping.items():
+                if key in values:
+                    result[f"{section}.{key}"] = f"supplied_to_engine_as_{target}_bytes" if isinstance(values[key], (str, int)) and not isinstance(values[key], bool) else "supplied_but_not_consumed"
     if "expected" in case:
         result["expected"] = "retained; assertions not evaluated"
     return result
@@ -184,22 +209,50 @@ def frame(case):
     fields.extend((hx(method), hx(uri), str(len(headers))))
     for name, value in headers.items():
         fields.extend((hx(name), hx(value)))
-    # Optional connection and version fields preserve absent versus supplied-empty.
-    client, server = case.get("client", {}), case.get("server", {})
+    # Request connection metadata and body use an explicit optional-byte
+    # marker (+hex versus -), so absent and supplied-empty remain distinct.
     def optional_bytes(value):
         if value is None: return "-"
         if isinstance(value, (str, int)) and not isinstance(value, bool): return "+" + hx(str(value))
         raise ValueError("unsupported_connection_field")
+    client, server = case.get("client", {}), case.get("server", {})
     for obj, keys in ((client, ("ip", "port")), (server, ("ip", "port"))):
         if not isinstance(obj, dict): raise ValueError("unsupported_connection_object")
         for key in keys: fields.append(optional_bytes(obj.get(key)))
     fields.append(optional_bytes(request.get("http_version")))
     body = request.get("body")
-    # Preserve absent separately from a supplied empty body array.
-    if body is None and "body" not in request: fields.extend(("0", ""))
+    if "body" not in request: fields.extend(("0", ""))
     elif isinstance(body, list) and all(isinstance(chunk, str) for chunk in body):
         fields.extend(("1", upstream_body_bytes(body).hex()))
     else: raise ValueError("unsupported_request_body; expected array of strings")
+    # Append-only response extension: -1 means no status was supplied; zero
+    # counts distinguish absent collections from explicitly empty ones.
+    response = case.get("response")
+    if response is None:
+        fields.extend(("-1", "-", "-1", "-1"))
+    else:
+        if not isinstance(response, dict):
+            raise ValueError("unsupported_response")
+        status = response.get("status")
+        response_headers = response.get("headers")
+        response_body = response.get("body")
+        if status is not None and (not isinstance(status, int) or isinstance(status, bool) or not 100 <= status <= 999):
+            raise ValueError("unsupported_response_status")
+        if response_headers is not None and (not isinstance(response_headers, dict) or not all(isinstance(k, str) and isinstance(v, str) for k, v in response_headers.items())):
+            raise ValueError("unsupported_response_headers")
+        if response_body is not None and (not isinstance(response_body, list) or not all(isinstance(part, str) for part in response_body)):
+            raise ValueError("unsupported_response_body")
+        response_protocol = response.get("protocol")
+        if response_protocol is not None and not isinstance(response_protocol, str):
+            raise ValueError("unsupported_response_protocol")
+        protocol_field = "-" if response_protocol is None else "+" + hx(response_protocol)
+        fields.extend((str(status) if status is not None else "-1", protocol_field, str(len(response_headers) if response_headers is not None else -1)))
+        if response_headers is not None:
+            for name, value in response_headers.items():
+                fields.extend((hx(name), hx(value)))
+        fields.append(str(len(response_body) if response_body is not None else -1))
+        if response_body is not None:
+            fields.extend(hx(part) for part in response_body)
     return "\t".join(fields)
 
 
@@ -222,11 +275,12 @@ def parse_observation(observation):
             if len(fields) != 2 or not all(value.isdecimal() for value in fields):
                 return {"kind": "diagnostic", "diagnostic": observation}
             entry.update({"result": "deny", "status": int(fields[0]), "rule_id": int(fields[1])})
-        elif result.startswith("request_body_rejected(status=") and result.endswith(")"):
-            value = result[len("request_body_rejected(status="):-1]
+        elif (result.startswith("request_body_rejected(status=") or result.startswith("response_body_rejected(status=")) and result.endswith(")"):
+            rejection_kind, _, tail = result.partition("(status=")
+            value = tail[:-1]
             if not value.isdecimal():
                 return {"kind": "diagnostic", "diagnostic": observation}
-            entry.update({"result": "request_body_rejected", "status": int(value)})
+            entry.update({"result": rejection_kind, "status": int(value)})
         else:
             return {"kind": "diagnostic", "diagnostic": observation}
         parsed_stages.append(entry)
@@ -263,8 +317,6 @@ def main():
     for path in sorted(root.rglob("*.json")):
         try:
             raw = path.read_bytes()
-            # Preserve token spelling without changing the type of unrelated
-            # numeric fixture values such as expected.http_code.
             decoder = json.JSONDecoder(parse_float=JsonDecimal, parse_int=JsonNumber)
             source_text = raw.decode("utf-8")
             records = json.loads(source_text, parse_float=JsonDecimal, parse_int=JsonNumber)
@@ -333,7 +385,7 @@ def main():
                         disposition = "rust_rejected" if status == "load_error" else "adapter_error"
                     else:
                         actual = parse_observation(observation)
-                        disposition = "phase1_only_incomplete"
+                        disposition = "all_phases_observed_incomplete"
                     item = {"source": source_id, "source_file_sha256": hashlib.sha256(raw).hexdigest(), "source_record_byte_range": [raw_start, raw_end], "source_record_utf8_hex": raw_record.hex(), "original_record": case, "disposition": disposition,
                             "observation": observation, "actual": actual, "expected": case.get("expected"), "assertions": assertion_dispositions(case.get("expected"), actual),
                             "fixture_rule_strings_utf8_hex": [hx(rule) for rule in case["rules"]],
@@ -341,10 +393,7 @@ def main():
                             # followed by LF; retain the precise source bytes
                             # handed to Engine::load as well as each element.
                             "engine_rule_source_utf8_hex": hx(engine_rule_source(case["rules"])),
-                            "phase1_request": {"method": case["request"]["method"], "uri": case["request"]["uri"], "headers": case["request"]["headers"],
-                                               "body_present": "body" in case["request"],
-                                               "body_chunks_utf8_hex": [hx(chunk) for chunk in case["request"].get("body", [])],
-                                               "body_combined_utf8_hex": upstream_body_bytes(case["request"].get("body", [])).hex() if "body" in case["request"] else None},
+                            "phase1_request": {"method": case["request"]["method"], "uri": case["request"]["uri"], "headers": case["request"]["headers"]},
                             "source_to_engine_rule_conversion": "fixture JSON strings decoded and each followed by LF; matches upstream regression_test.cc update_rules_from_yajl_node; engine_rule_source_utf8_hex is exact Engine::load input, not original JSON bytes",
                             "upstream_per_case_config_utf8_hex": hx(UPSTREAM_PER_CASE_CONFIG),
                             "rust_config_applied": False,
@@ -378,7 +427,7 @@ def main():
         # Rows are provisional until EOF, process exit and trailing output are
         # checked. A late failure invalidates every streamed observation.
         for item, _source, _wire in pending:
-            if item.get("disposition") == "phase1_only_incomplete" or item.get("disposition") == "rust_rejected":
+            if item.get("disposition") == "all_phases_observed_incomplete" or item.get("disposition") == "rust_rejected":
                 item["disposition"] = "adapter_error"
                 item["actual"] = {"kind": "not_available", "diagnostic": "child_lifecycle_failure"}
                 item["reason"] = child_state["kind"]

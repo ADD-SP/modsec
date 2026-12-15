@@ -594,19 +594,19 @@ pub(super) fn compile(
                         }
                         log = false;
                         audit_logging = Some(false);
-                    } else if action == "msg" {
+                    } else if action.eq_ignore_ascii_case("msg") {
                         if argument == Some("") {
                             return Err(LoadError::new(line, "msg requires a non-empty value"));
                         }
                         message = argument.map(str::to_owned);
-                    } else if action == "logdata" {
+                    } else if action.eq_ignore_ascii_case("logdata") {
                         logdata = argument.map(str::to_owned);
-                    } else if action == "tag" {
+                    } else if action.eq_ignore_ascii_case("tag") {
                         let tag = argument.filter(|v| !v.is_empty()).ok_or_else(|| {
                             LoadError::new(line, "tag requires a non-empty value")
                         })?;
                         tags.push(tag.to_owned());
-                    } else if action == "ver" {
+                    } else if action.eq_ignore_ascii_case("ver") {
                         let ver = argument.filter(|v| !v.is_empty()).ok_or_else(|| {
                             LoadError::new(line, "ver requires a non-empty value")
                         })?;
@@ -616,7 +616,7 @@ pub(super) fn compile(
                             LoadError::new(line, "rev requires a non-empty value")
                         })?;
                         revision = Some(rev.to_owned());
-                    } else if action == "severity" {
+                    } else if action.eq_ignore_ascii_case("severity") {
                         let v = argument
                             .filter(|v| !v.is_empty())
                             .ok_or_else(|| LoadError::new(line, "severity requires a value"))?;
@@ -1065,9 +1065,9 @@ pub(super) fn compile(
                             return Err(LoadError::new(line, "noauditlog takes no argument"));
                         }
                         audit_logging = Some(false);
-                    } else if action == "msg" {
+                    } else if action.eq_ignore_ascii_case("msg") {
                         message = value.map(str::to_owned);
-                    } else if action == "logdata" {
+                    } else if action.eq_ignore_ascii_case("logdata") {
                         logdata = value.map(str::to_owned);
                     } else if action.eq_ignore_ascii_case("t") {
                         if entry.argument_has_leading_whitespace {
@@ -1088,12 +1088,12 @@ pub(super) fn compile(
                             return Err(LoadError::new(line, "multiMatch takes no argument"));
                         }
                         multi_match = true;
-                    } else if action == "tag" {
+                    } else if action.eq_ignore_ascii_case("tag") {
                         let tag = value.filter(|v| !v.is_empty()).ok_or_else(|| {
                             LoadError::new(line, "tag requires a non-empty value")
                         })?;
                         tags.push(tag.to_owned());
-                    } else if action == "ver" {
+                    } else if action.eq_ignore_ascii_case("ver") {
                         let ver = value.filter(|v| !v.is_empty()).ok_or_else(|| {
                             LoadError::new(line, "ver requires a non-empty value")
                         })?;
@@ -1103,7 +1103,7 @@ pub(super) fn compile(
                             LoadError::new(line, "rev requires a non-empty value")
                         })?;
                         revision = Some(rev.to_owned());
-                    } else if action == "severity" {
+                    } else if action.eq_ignore_ascii_case("severity") {
                         let v = value
                             .filter(|v| !v.is_empty())
                             .ok_or_else(|| LoadError::new(line, "severity requires a value"))?;
@@ -1519,7 +1519,14 @@ pub(super) fn compile(
                                         | "FILES"
                                         | "XML"
                                 ));
-                        if !supported && variables.get(&family).is_none() {
+                        if !supported
+                            && !(target.variable.eq_ignore_ascii_case("RULE")
+                                && target
+                                    .selector
+                                    .as_ref()
+                                    .is_some_and(|s| s.eq_ignore_ascii_case("id")))
+                            && variables.get(&family).is_none()
+                        {
                             return Err(LoadError::new(line, "unsupported variable"));
                         }
                     }
