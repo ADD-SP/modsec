@@ -1,0 +1,19 @@
+# T-1163: repeated ordinary form-value effects
+
+Status: repaired locally; independent verification pending. Category: phase-2 transaction semantic discrepancy. First reproduction: checkpoint `6243146c0d5d62940bc3c58ab4d116a6e7073fd4`; repair checkpoint `35d1705041c1dc370c5f2227597319f5196fc159`.
+
+## Reproduction and root cause
+
+Permanent regression: `crates/modsec/tests/transaction_readback.rs::form_value_matches_increment_tx_once_per_matching_argument`. It loads standalone phase-2 rules for `ARGS_POST @streq apple` and `ARGS @streq apple`, each with `pass,log,msg,...,setvar:TX.*=+1`. A POST uses `Content-Type: application/x-www-form-urlencoded`, empty query (`/fruit?`), and body `first=apple&second=apple`. Public calls: `process_request_headers()` then `process_request_body()`, followed by `readback(ARGS_POST)`, `readback(ARGS)`, TX lookups and retained-message inspection. Parsed form readbacks preserve both values in order; each counter is 2 while each matching rule retains one message. One match yields counter 1; no match yields absent TX values and no matching-rule messages. Existing scalar/header/query tests remain unchanged.
+
+Root cause: candidate/effect eligibility filtering in both phase-2 execution paths admitted request headers, `ARGS`, and `ARGS_GET`, but excluded `ARGS_POST`. The phase-2 form parse/readback itself functioned. Fix adds `ARGS_POST` to both existing eligibility-family checks, without selector-specific workarounds or request initialization hacks. Regression asserts two increments and one message, not duplicate effects/messages.
+
+## Paired reference evidence
+
+Participating designer artifact `cd48168c-55c5-40dc-9ff8-92941199575b` (`T-1163-native-form-measurement-source-executable-fixtures-raw.tar.gz`, SHA-256 `9d07b49ac06c4b9944055d53f23a3e839830e411f131c515caf60bd74a2da5cf`) contains public-API C++ v3.0.17 fixtures, executable, environment, raw outputs and report. Reference source archive SHA-256 `f283b33d5c21130fd3a15c84a93a1abe12bd1949edaf44288b12af571b671a50`; runtime `pkg-config --modversion modsecurity` is 3.0.17. Reproduction: unpack, `cd fruit-native-1163 && ./reproduce.sh`; build command `g++ -std=c++17 -Wall -Wextra fruit.cpp $(pkg-config --cflags --libs modsecurity) -o fruit`. It executes and checks 20 cases (both selectors, initialized/uninitialized counters, two/one/zero/no-body matches). Public calls include synthetic connection metadata, URI/method/version, Content-Type and exact Content-Length headers, request headers, body append and request-body phase; no network request.
+
+Native result for both selectors: `apple=pear&plum=pear` (20 bytes) -> TX counter 2, one matching message; either one-pear body (21 bytes) -> 1, one matching message; no-pear body (22 bytes) and empty body -> absent (or initialized zero), no matching message. Subsequent native readback logs `counter=2`, `counter=1`, absent (`counter=`), or initialized `counter=0`. Rust regression uses corresponding repeated values, asserts exact 2/1/absent TX results independently for both selectors and one retained matching message each, plus post-phase readbacks. Rust/native fixture shapes are paired, not byte-identical rule/message fixtures. Native evidence is participating-designer evidence, not independent review.
+
+## Limits and follow-up
+
+Scope is ordinary urlencoded form values, standalone phase-2 ARGS_POST/ARGS, pass/log/TX increment, empty query, and local transactions. Existing scalar, request-header, and query controls are retained; this probe does not claim new paired native measurements for them. JSON, multipart, chains, blocking/security actions, live traffic, random testing and full compatibility are outside scope. Artifact report records native build/runtime environment, public return values, raw outputs and limitations; it includes no Rust baseline. Keep this record open until independent current-head review/verification.
