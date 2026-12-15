@@ -1,7 +1,7 @@
 # SECSIG-CONTINUATION-001: Component signature quoted continuation
 
 - Category: semantic discrepancy
-- Status: implementation published; independent review pending
+- Status: implementation published; independent review found no blocking findings; awaiting merger decision
 - Scope: `SecComponentSignature` loader continuation handling. A physical-line continuation inside its quoted signature value is accepted; a continuation before the opening quote remains rejected. No claim for other directives or general quoted-value continuation policy.
 - Discovery SHA: `42935a08cc2bf89949badfa62ad773b26e7212ff`
 - Related PR: #373; fix head `2762f2b4b99e4b073c89d3631d9356e6565be069`.
@@ -11,4 +11,4 @@
 - Stored-value limitation: Rust public `component_signatures()` reports `LocalCheck/1.0` for the input `"Local\\\n  Check/1.0"`. The cited native comparison did not independently inspect the stored native value; no native stored-value equivalence is claimed.
 - Corrective implementation: use source-map physical origins to permit continuation within the quoted component signature while retaining rejection when the split precedes the opening quote. `SecRule` quote policy is unchanged.
 - Permanent regression: loader tests cover pre-value rejection, in-value acceptance and stored Rust value, direct/include loading, and the continued SecRule control. Original #339 byte-identical split control remains cited in the PR evidence.
-- Validation: `cargo test --workspace --locked`, focused component-signature/source-range tests, `cargo clippy --workspace --all-targets --locked -- -D warnings`, and `cargo +nightly fmt --all -- --check` passed on the published implementation. Independent review remains pending.
+- Validation: `cargo test --workspace --locked`, focused component-signature/source-range tests, `cargo clippy --workspace --all-targets --locked -- -D warnings`, and `cargo +nightly fmt --all -- --check` passed on the published implementation. Reviewer agent-1486 independently ran `cargo test --workspace --locked` on PR #373 head `e2826cd864b47f99ee8ed5e15afe90ff6b68ae14` (passed) and reported no blocking findings in review `6344595037`; native comparison remains author-reported, and Clippy/formatting were not independently rerun. The native stored signature value remains uninspected as stated above.
