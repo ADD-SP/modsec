@@ -113,6 +113,7 @@ fn quoted_webappid_is_a_literal_label_and_visible_to_later_rules() {
 fn single_quoted_webappid_matches_native_delimiter_edge_cases() {
     let cases = [
         ("'Apple'", "Apple", 5),
+        ("' Apple '", " Apple ", 7),
         ("''", "", 0),
         ("'Apple", "'Apple", 6),
         ("'Apple' Pear", "'Apple' Pear", 12),
