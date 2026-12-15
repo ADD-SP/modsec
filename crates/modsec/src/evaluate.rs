@@ -1228,7 +1228,9 @@ pub(super) fn request_headers(
                     if header_effects.is_empty() {
                         state.apply_setvar_bytes_with_rule_revision(
                             expression,
-                            matched.as_ref().map(|(value, name)| (value.as_slice(), name.as_slice())),
+                            matched
+                                .as_ref()
+                                .map(|(value, name)| (value.as_slice(), name.as_slice())),
                             Some(request.method()),
                             Some(request),
                             rule.revision.as_deref().map(str::as_bytes),
