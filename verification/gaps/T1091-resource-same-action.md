@@ -1,7 +1,7 @@
 # T1091 — RESOURCE assignment while binding is pending
 
-- Category: semantic difference (fixed narrowly; residual readback macro limitation remains)
-- Status: partial; same-action empty readback behavior covered, not closed
+- Category: semantic difference (fixed narrowly; residual readback macro limitations remain)
+- Status: partial; ordinary bound literal scalar RESOURCE members in retained logdata are implemented; not closed
 - Discovery revision: `ef8f09ce4ef99cb985c7c887c3a3d0b6f5b9eebf`
 - Related public evidence: #589 comments #7745837220, #7745921023, and exact-fixture supplement #7745959057
 - Synthetic labels only; no real identifiers, sessions, data, or traffic.
@@ -27,7 +27,9 @@ The isolated local client source is artifact `fca389d8-7c76-4130-93b6-8a1816c18d
 
 On Rust checkout `ef8f09ce4ef99cb985c7c887c3a3d0b6f5b9eebf`, the same fixture loads but fails during processing with `State(InvalidSetVar("setvar:resource.fruit=plum"))` before observable readback. Raw Rust output: `c117fb2e-e84c-4c2b-ae44-66e581375008`. These are retained raw observations; no normalization was needed. Public evidence supplies exact independent-client commands.
 
-After the scoped fix, the local exact-fixture Rust probe (`cargo run --locked -p modsec --example t1091_probe`, using `Engine.load`, `transaction(Request::new("GET"))`, and `process_request_headers`) advanced past setvar but returned `Err(State(InvalidMacro("RESOURCE:fruit")))` while expanding the preserved logdata macro; binding was `Some("fruit")`, messages empty. This separate unsupported RESOURCE macro expansion is not swallowed or claimed fixed. The permanent regression omits only this unsupported logdata expression, then verifies same-action selector behavior; the exact original fixture remains above. Paired control tests pass in `resource_binding_action` (7/7). The remaining boundary is explicit rather than conflated with assignment semantics.
+After the assignment fix, the exact-fixture probe reached logdata and returned `InvalidMacro("RESOURCE:fruit")`. This increment adds retained-logdata projection for valid literal scalar members (`RESOURCE:member`): it reads only from the transaction's committed resource key and shared collection store, maps an absent key/member to empty, and leaves pending binding semantics untouched. Public-API regressions cover the full original same-action fixture (empty readback), a committed positive value over separate actions and fresh transactions, absent members, and a changed synthetic value. Invalid member syntax remains a typed `InvalidMacro`; there is no arbitrary lookup or store lifecycle change.
+
+Native comparison for the exact original fixture is the independently recorded v3.0.17 result above: `fruit=` and neither selector matches. Native positive, absent, and changed `logdata` controls were not separately measured in this increment; the projection is Rust-regression-tested but broader macro compatibility remains provisional. Native selector evidence in #7745921023 measures selector outcomes, not macro expansion. Reversed action order and same-action write with an already-committed prior key remain unclaimed.
 
 ## Distinguishing control and scope
 

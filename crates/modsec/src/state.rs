@@ -308,9 +308,10 @@ impl TransactionState {
             Option<&str>,
             &crate::collections::CollectionStore,
             Option<&str>,
+            Option<&str>,
         ),
     ) -> Result<Vec<u8>, StateError> {
-        let (global, scope, _revision, collections, ip_key) = context;
+        let (global, scope, _revision, collections, ip_key, resource_key) = context;
         let mut staged = Vec::with_capacity(input.len());
         let mut rest = input;
         while let Some(start) = rest.windows(2).position(|w| w == b"%{") {
@@ -371,6 +372,30 @@ impl TransactionState {
                 if let Some(value) = collections
                     .get(crate::collections::Collection::Ip, &key)
                     .map_err(StateError::from)?
+                {
+                    staged.extend_from_slice(&value);
+                }
+            } else if let Some(member) = selector
+                .get(..9)
+                .filter(|prefix| prefix.eq_ignore_ascii_case(b"RESOURCE:"))
+                .map(|_| &selector[9..])
+            {
+                if member.is_empty()
+                    || !member
+                        .iter()
+                        .all(|b| b.is_ascii_alphanumeric() || *b == b'_')
+                {
+                    return Err(StateError::InvalidMacro(
+                        String::from_utf8_lossy(selector).into_owned(),
+                    ));
+                }
+                let member = std::str::from_utf8(member).map_err(|_| {
+                    StateError::InvalidMacro("non-UTF-8 RESOURCE member".to_owned())
+                })?;
+                if let Some(key) = resource_key
+                    && let Some(value) = collections
+                        .get_resource(key, &member.to_ascii_lowercase())
+                        .map_err(StateError::from)?
                 {
                     staged.extend_from_slice(&value);
                 }
@@ -1438,7 +1463,7 @@ mod tests {
                 None,
                 Some(b"GET"),
                 &request,
-                (&globals.bind(), "", None, &collections, Some("melon")),
+                (&globals.bind(), "", None, &collections, Some("melon"), None),
             )
         };
         assert_eq!(expand(b"%{IP:color}").unwrap(), b"");
@@ -1475,7 +1500,7 @@ mod tests {
                 None,
                 Some(b"GET"),
                 &request,
-                (&globals.bind(), "", None, &collections, Some("mango")),
+                (&globals.bind(), "", None, &collections, Some("mango"), None),
             )
         };
         for template in [

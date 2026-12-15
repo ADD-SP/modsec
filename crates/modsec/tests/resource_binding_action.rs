@@ -72,6 +72,65 @@ fn same_action_resource_assignment_keeps_empty_readback() {
 }
 
 #[test]
+fn retained_logdata_expands_bound_resource_members_and_missing_controls() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecAction \"id:78101,phase:1,pass,log,initcol:resource=fruit,setvar:resource.fruit=plum\"\n",
+        "SecAction \"id:78105,phase:1,pass,log,msg:'readback',logdata:'fruit=%{RESOURCE:fruit}'\"\n",
+    )).unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(
+        tx.messages()
+            .iter()
+            .find(|m| m.rule_id.to_string() == "78105")
+            .unwrap()
+            .logdata
+            .as_deref(),
+        Some("fruit=")
+    );
+}
+
+#[test]
+fn retained_logdata_reads_committed_resource_and_preserves_absent_or_changed_values() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecAction \"id:78201,phase:1,pass,log,initcol:resource=fruit\"\n",
+        "SecAction \"id:78202,phase:1,pass,log,setvar:resource.fruit=plum\"\n",
+        "SecAction \"id:78203,phase:1,pass,log,msg:'readback',logdata:'fruit=%{RESOURCE:fruit};absent=%{RESOURCE:missing}'\"\n",
+    )).unwrap();
+    for _ in 0..2 {
+        let mut tx = rules.transaction(Request::new("GET"));
+        tx.process_request_headers().unwrap();
+        let logdata = tx
+            .messages()
+            .iter()
+            .find(|m| m.rule_id.to_string() == "78203")
+            .unwrap()
+            .logdata
+            .as_deref();
+        assert_eq!(logdata, Some("fruit=plum;absent="));
+    }
+    let changed = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecAction \"id:78211,phase:1,pass,log,initcol:resource=fruit\"\n",
+        "SecAction \"id:78212,phase:1,pass,log,setvar:resource.fruit=mango\"\n",
+        "SecAction \"id:78213,phase:1,pass,log,msg:'readback',logdata:'fruit=%{RESOURCE:fruit}'\"\n",
+    )).unwrap();
+    let mut tx = changed.transaction(Request::new("GET"));
+    tx.process_request_headers().unwrap();
+    assert_eq!(
+        tx.messages()
+            .iter()
+            .find(|m| m.rule_id.to_string() == "78213")
+            .unwrap()
+            .logdata
+            .as_deref(),
+        Some("fruit=mango")
+    );
+}
+
+#[test]
 fn later_action_assignment_remains_visible_in_two_transactions() {
     let rules = Engine.load(concat!(
   "SecRuleEngine On\n",
