@@ -1502,6 +1502,7 @@ pub(super) fn compile(
                         && !block
                         && compiled_actions.is_empty()
                         && inherited.is_none()
+                        && requested_phase.is_none()
                         && skip.is_none()
                         && skip_after.is_none())
                 {
