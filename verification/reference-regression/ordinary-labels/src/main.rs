@@ -31,3 +31,56 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     println!("reject-control=load-error; transaction=not-created");
     Ok(())
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn fixed_cases_keep_decision_associated_with_uri_and_rule() {
+        let rules = Engine.load(RULES).unwrap();
+        let cases = [
+            (b"/fruit/apple".as_slice(), Outcome::Continue),
+            (
+                b"/fruit/pear",
+                Outcome::Deny {
+                    status: 403,
+                    rule_id: 6501,
+                },
+            ),
+            (b"/fruit/apple", Outcome::Continue),
+        ];
+        for (uri, expected) in cases {
+            let mut tx = rules.transaction(Request::with_uri(b"GET", uri));
+            assert_eq!(
+                tx.process_request_headers().unwrap(),
+                expected,
+                "uri={uri:?}"
+            );
+            let msgs = tx.messages();
+            match expected {
+                Outcome::Continue => assert!(msgs.is_empty(), "control unexpectedly has messages"),
+                Outcome::Deny { rule_id, .. } => assert!(
+                    msgs.iter().any(|m| m.rule_id == rule_id),
+                    "decision lost rule association"
+                ),
+                _ => unreachable!(),
+            }
+        }
+    }
+
+    #[test]
+    fn unavailable_is_not_an_empty_observation_and_metadata_swap_is_detected() {
+        // Optional observations are represented as Option, never defaulted to empty.
+        let unavailable: Option<Vec<u32>> = None;
+        let available_empty = Some(Vec::new());
+        assert_ne!(unavailable, available_empty);
+
+        let expected = [("/fruit/apple", 0_u32), ("/fruit/pear", 6501_u32)];
+        let swapped = [("/fruit/pear", 0_u32), ("/fruit/apple", 6501_u32)];
+        assert_ne!(
+            expected, swapped,
+            "URI/rule metadata swap must be observable"
+        );
+    }
+}

@@ -4,13 +4,20 @@
 #include <iostream>
 #include <memory>
 #include <string>
+#include <fstream>
+#include <sstream>
+#include <filesystem>
 
 int main() {
-    constexpr const char *rules_text = "SecRuleEngine On\nSecRule REQUEST_URI \"@streq /fruit/pear\" \"id:6501,phase:1,deny,status:403,msg:'fruit label pear'\"\n";
+    const auto fixture = std::filesystem::path(__FILE__).parent_path() / "fixtures.rules";
+    std::ifstream input(fixture, std::ios::binary);
+    std::ostringstream bytes;
+    bytes << input.rdbuf();
+    if (!input || bytes.str().empty()) { std::cerr << "cannot read shared fixture: " << fixture << '\n'; return 1; }
     modsecurity::ModSecurity engine;
     engine.setConnectorInformation("ordinary-labels/1");
     modsecurity::RulesSet rules;
-    if (rules.load(rules_text) < 0) { std::cerr << "rules rejected: " << rules.getParserError() << '\n'; return 2; }
+    if (rules.load(bytes.str().c_str()) < 0) { std::cerr << "rules rejected: " << rules.getParserError() << '\n'; return 2; }
     for (const char *uri : {"/fruit/apple", "/fruit/pear", "/fruit/apple"}) {
         modsecurity::Transaction tx(&engine, &rules, nullptr);
         int connection = tx.processConnection("127.0.0.1", 12345, "127.0.0.1", 80);
