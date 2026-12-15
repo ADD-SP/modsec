@@ -1,0 +1,12 @@
+CASE below bytes=15 type=application/json phase1=Continue phase2=Ok(Continue) phase3=Ok(Continue) phase4=Ok(Continue) phase5=Ok(Continue) inspected=15 inbound_error=false rejected=false body_args=Some([OwnedArgument { name: Decoded([106, 115, 111, 110, 46, 102, 114, 117, 105, 116]), value: Borrowed([102, 105, 103]) }]) messages=[(1347011, Some("p1:I<>Q<plum>")), (1347012, Some("p2:I<0>Q<plum>")), (1347015, Some("p5:I<0>Q<>"))]
+HOST continues
+CASE equal bytes=16 type=application/json phase1=Continue phase2=Ok(Continue) phase3=Ok(Continue) phase4=Ok(Continue) phase5=Ok(Continue) inspected=16 inbound_error=false rejected=false body_args=Some([OwnedArgument { name: Decoded([106, 115, 111, 110, 46, 102, 114, 117, 105, 116]), value: Borrowed([112, 101, 97, 114]) }]) messages=[(1347011, Some("p1:I<>Q<plum>")), (1347012, Some("p2:I<0>Q<plum>")), (1347015, Some("p5:I<0>Q<>"))]
+HOST continues
+CASE over bytes=19 type=application/json phase1=Continue phase2=Ok(Continue) phase3=Ok(Continue) phase4=Ok(Continue) phase5=Ok(Continue) inspected=0 inbound_error=true rejected=false body_args=None messages=[(1347011, Some("p1:I<>Q<plum>")), (1347012, Some("p2:I<1>Q<plum>")), (1347015, Some("p5:I<1>Q<>"))]
+HOST continues
+CASE fresh_equal bytes=16 type=application/json phase1=Continue phase2=Ok(Continue) phase3=Ok(Continue) phase4=Ok(Continue) phase5=Ok(Continue) inspected=16 inbound_error=false rejected=false body_args=Some([OwnedArgument { name: Decoded([106, 115, 111, 110, 46, 102, 114, 117, 105, 116]), value: Borrowed([112, 101, 97, 114]) }]) messages=[(1347011, Some("p1:I<>Q<plum>")), (1347012, Some("p2:I<0>Q<plum>")), (1347015, Some("p5:I<0>Q<>"))]
+HOST continues
+CASE plain_over bytes=19 type=text/plain phase1=Continue phase2=Ok(Continue) phase3=Ok(Continue) phase4=Ok(Continue) phase5=Ok(Continue) inspected=19 inbound_error=false rejected=false body_args=None messages=[(1347011, Some("p1:I<>Q<plum>")), (1347012, Some("p2:I<0>Q<plum>")), (1347015, Some("p5:I<0>Q<>"))]
+HOST continues
+CASE fresh_below bytes=15 type=application/json phase1=Continue phase2=Ok(Continue) phase3=Ok(Continue) phase4=Ok(Continue) phase5=Ok(Continue) inspected=15 inbound_error=false rejected=false body_args=Some([OwnedArgument { name: Decoded([106, 115, 111, 110, 46, 102, 114, 117, 105, 116]), value: Borrowed([102, 105, 103]) }]) messages=[(1347011, Some("p1:I<>Q<plum>")), (1347012, Some("p2:I<0>Q<plum>")), (1347015, Some("p5:I<0>Q<>"))]
+HOST continues

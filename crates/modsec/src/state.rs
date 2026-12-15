@@ -641,11 +641,12 @@ impl TransactionState {
                 continue;
             }
             if reference.eq_ignore_ascii_case("INBOUND_DATA_ERROR") {
-                let value = self
-                    .inbound_data_error
-                    .ok_or_else(|| StateError::MissingVariable(reference.to_owned()))?;
-                if value {
-                    output.extend_from_slice(b"1");
+                // Native v3 exposes the macro as empty before body inspection,
+                // then as the literal numeric marker `0` or `1`.
+                match self.inbound_data_error {
+                    None => {}
+                    Some(false) => output.extend_from_slice(b"0"),
+                    Some(true) => output.extend_from_slice(b"1"),
                 }
                 remaining = &after[end + 1..];
                 continue;
