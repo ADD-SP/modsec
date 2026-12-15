@@ -1,4 +1,16 @@
 use modsec::{Engine, Outcome, Request, RequestVariables};
+use std::time::{Duration, UNIX_EPOCH};
+
+#[test]
+fn time_epoch_clock_conversion_is_deterministic_and_typed() {
+    let at = UNIX_EPOCH + Duration::from_secs(1_234_567_890);
+    let values = RequestVariables::time_epoch_at(at).unwrap();
+    assert_eq!(values[0].bytes.as_ref(), b"1234567890");
+    assert_eq!(
+        RequestVariables::time_epoch_at(UNIX_EPOCH - Duration::from_secs(1)),
+        Err(modsec::VariableResolutionError::ClockBeforeUnixEpoch)
+    );
+}
 
 #[test]
 fn time_epoch_is_decimal_at_evaluation_and_fresh_transactions_are_live() {

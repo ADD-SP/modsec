@@ -157,7 +157,10 @@ impl RequestVariables {
     /// Resolve `TIME_EPOCH` as Unix seconds using a caller-supplied clock sample.
     /// This deterministic entry point is useful to hosts that own their clock.
     pub fn time_epoch_at(now: SystemTime) -> Result<Vec<Value<'static>>, VariableResolutionError> {
-        Ok(vec![Value { key: None, bytes: Cow::Owned(epoch_seconds(now)?.to_string().into_bytes()) }])
+        Ok(vec![Value {
+            key: None,
+            bytes: Cow::Owned(epoch_seconds(now)?.to_string().into_bytes()),
+        }])
     }
     pub(crate) fn multipart_part_header_count(request: &Request<'_>, key: &[u8]) -> Option<usize> {
         let headers = request.multipart_part_headers()?;
@@ -281,8 +284,7 @@ impl RequestVariables {
             // Native TIME_EPOCH is sampled when the variable is evaluated, not
             // when the rule set is compiled. Keep the clock read transaction-local.
             b"TIME_EPOCH" => {
-                let seconds = epoch_seconds(std::time::SystemTime::now())
-                    .ok()?;
+                let seconds = epoch_seconds(std::time::SystemTime::now()).ok()?;
                 Some(vec![Value {
                     key: None,
                     bytes: Cow::Owned(seconds.to_string().into_bytes()),
