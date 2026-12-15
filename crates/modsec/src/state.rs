@@ -28,6 +28,56 @@ impl Default for TransactionState {
 }
 
 impl TransactionState {
+    /// Project the ordinary, unkeyed DURATION macro in retained diagnostic
+    /// text. The process clock is sampled only when that exact macro occurs.
+    pub(crate) fn project_duration_text(
+        &self,
+        input: &[u8],
+        start: Result<f64, nix::errno::Errno>,
+        case_insensitive: bool,
+    ) -> Result<Vec<u8>, StateError> {
+        const MACRO: &[u8] = b"%{DURATION}";
+        let matches = |window: &[u8]| {
+            if case_insensitive {
+                window.eq_ignore_ascii_case(MACRO)
+            } else {
+                window == MACRO
+            }
+        };
+        let has_native = input.windows(MACRO.len()).any(|window| {
+            if case_insensitive {
+                matches(window)
+            } else {
+                window == MACRO
+            }
+        });
+        let has_any = input.windows(MACRO.len()).any(matches);
+        if !has_any {
+            return Ok(input.to_vec());
+        }
+        let value = if has_native {
+            let start = start.map_err(StateError::ProcessClock)?;
+            let now =
+                crate::process_clock::process_cpu_seconds().map_err(StateError::ProcessClock)?;
+            Some(format!("{:.6}", now - start))
+        } else {
+            None
+        };
+        let mut output = Vec::with_capacity(input.len());
+        let mut rest = input;
+        while let Some(index) = rest.windows(MACRO.len()).position(matches) {
+            output.extend_from_slice(&rest[..index]);
+            if (case_insensitive || rest[index..index + MACRO.len()] == *MACRO)
+                && let Some(value) = &value
+            {
+                output.extend_from_slice(value.as_bytes());
+            }
+            rest = &rest[index + MACRO.len()..];
+        }
+        output.extend_from_slice(rest);
+        Ok(output)
+    }
+
     pub(crate) fn highest_severity(&self) -> i32 {
         self.highest_severity
     }
@@ -577,6 +627,29 @@ impl TransactionState {
                     .and_then(crate::Request::effective_unique_id)
                     .ok_or_else(|| StateError::MissingVariable(reference.to_owned()))?;
                 output.extend_from_slice(value);
+                remaining = &after[end + 1..];
+                continue;
+            }
+            // Retained metadata may interpolate a concrete response-header
+            // member. Values are copied as bytes; no UTF-8 conversion occurs
+            // until the public, string-valued RuleMessage projection.
+            if let Some((family, member)) = reference.split_once(':')
+                && family.eq_ignore_ascii_case("RESPONSE_HEADERS")
+            {
+                if member.is_empty() {
+                    return Err(StateError::InvalidMacro(reference.to_owned()));
+                }
+                if let Some(header) =
+                    request
+                        .and_then(crate::Request::response_headers)
+                        .and_then(|headers| {
+                            headers
+                                .iter()
+                                .find(|header| header.name.eq_ignore_ascii_case(member.as_bytes()))
+                        })
+                {
+                    output.extend_from_slice(header.value);
+                }
                 remaining = &after[end + 1..];
                 continue;
             }
