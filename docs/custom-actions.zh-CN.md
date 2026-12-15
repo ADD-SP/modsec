@@ -26,3 +26,9 @@ assert_eq!(tx.labels(), &["rule-9001"]);
 名称限 ASCII 字母数字和下划线；注册表内不得重复，也不得覆盖内置动作。未知动作会导致加载错误。只有整条规则链均匹配后，才按原动作顺序调用实现；deny 短路和失败的链不会执行动作。效果隔离于单个事务。错误以 `TransactionError::Action` 返回，并保留类型化的 `ActionError` 来源。
 
 若动作本身遵守 `Send + Sync`，即可并行处理事务。每请求可变状态应放在提供的上下文中，而非共享可变全局状态。涉及兼容性时，尽量保持实现确定性。
+
+## 每次使用的字面量参数
+
+动作可同时实现 `supports_arguments` 和 `execute_with_argument`，显式选择支持普通字面量参数。例如只注册一次 `fruit_label`，即可在各个 `SecAction` 或 `SecRule` 使用 `fruit_label:pear` 或 `fruit_label:plum`。调用遵循规则动作顺序；`SecRule` 必须匹配后才会执行动作。不带参数的 `fruit_label` 仍调用 `execute`。参数插值/宏不受支持；无效、空参数或不支持参数的动作会导致规则加载失败，而不会被静默忽略。这是 Rust 扩展，并非 ModSecurity 原生动作语法。
+
+`Action` trait 的 Rustdoc 提供可运行的端到端示例。不可变规则集和同一个注册 Provider 可供 scoped thread 共享，而各事务标签彼此隔离。`load_file_with_config` 使用相同的配置注册表，且相对 `Include` 指令同样有效。

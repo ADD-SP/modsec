@@ -470,7 +470,17 @@ pub(super) fn request_headers(
                             .and_then(|variable| {
                                 variable.resolve_values_with_request(selector.as_bytes(), request)
                             });
-                        let candidate_values = if selector.eq_ignore_ascii_case("DURATION") {
+                        let candidate_values = if selector
+                            .eq_ignore_ascii_case("REQUEST_BODY_LENGTH")
+                            && phase == 1
+                        {
+                            // Native v3.0.17 publishes the pre-body length (zero) to
+                            // phase 1, even when the host has already attached bytes.
+                            Some(vec![crate::variables::Value {
+                                key: None,
+                                bytes: std::borrow::Cow::Borrowed(b"0"),
+                            }])
+                        } else if selector.eq_ignore_ascii_case("DURATION") {
                             let start =
                                 process_cpu_start.map_err(TransactionError::ProcessClock)?;
                             let now = crate::process_clock::process_cpu_seconds()
@@ -692,6 +702,16 @@ pub(super) fn request_headers(
                                             if !selector.contains(':')
                                                 && selector
                                                     .eq_ignore_ascii_case("REQUEST_HEADERS") =>
+                                        {
+                                            let mut name = selector.as_bytes().to_vec();
+                                            name.push(b':');
+                                            name.extend_from_slice(key);
+                                            name
+                                        }
+                                        Some(key)
+                                            if !selector.contains(':')
+                                                && selector
+                                                    .eq_ignore_ascii_case("RESPONSE_HEADERS") =>
                                         {
                                             let mut name = selector.as_bytes().to_vec();
                                             name.push(b':');
@@ -994,7 +1014,10 @@ pub(super) fn request_headers(
             } else {
                 matched_values.extend(leaf_matched_contexts);
             }
-            if matched.is_none() {
+            // Each successful chain member advances the singular match
+            // context. A later MATCHED_VAR(_NAME) condition therefore tests
+            // the immediately preceding successful member, not the starter.
+            if leaf_matched.is_some() {
                 matched = leaf_matched;
             }
         }
@@ -1124,9 +1147,15 @@ pub(super) fn request_headers(
         for action in &rule.actions {
             match action {
                 RuleAction::Pass => {}
-                RuleAction::Custom(action) => action
-                    .execute(&mut crate::ActionContext::new(rule.id, labels))
-                    .map_err(crate::TransactionError::Action)?,
+                RuleAction::Custom { action, argument } => {
+                    let context = &mut crate::ActionContext::new(rule.id, labels);
+                    if let Some(argument) = argument {
+                        action.execute_with_argument(context, argument)
+                    } else {
+                        action.execute(context)
+                    }
+                    .map_err(crate::TransactionError::Action)?;
+                }
                 // Native 3.0.17 accepts this control as a generic Action; it
                 // has no observable effect on its transaction.
                 RuleAction::ForceRequestBodyVariable => {}
