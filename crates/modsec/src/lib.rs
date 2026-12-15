@@ -356,7 +356,7 @@ enum RuleCondition {
     /// One chain member predicate with its independent transform policy.
     ChainMember {
         condition: Box<RuleCondition>,
-        transformations: Vec<Transformation>,
+        transformations: Vec<crate::transformations::PreparedTransformation>,
         multi_match: bool,
     },
     /// Apply an operator to every value resolved from request selectors.
@@ -495,7 +495,7 @@ struct Rule {
     continuation_member: bool,
     id: u32,
     phase: u8,
-    transformations: Vec<Transformation>,
+    transformations: Vec<crate::transformations::PreparedTransformation>,
     multi_match: bool,
     log: bool,
     message: Option<String>,
@@ -718,6 +718,7 @@ impl Engine {
             &OperatorRegistry::new(),
             &VariableRegistry::new(),
             &ActionRegistry::new(),
+            &TransformationRegistry::new(),
         )
     }
 
@@ -733,6 +734,7 @@ impl Engine {
             &OperatorRegistry::new(),
             variables,
             &ActionRegistry::new(),
+            &TransformationRegistry::new(),
         )
     }
 
@@ -749,6 +751,7 @@ impl Engine {
             operators,
             &VariableRegistry::new(),
             &ActionRegistry::new(),
+            &TransformationRegistry::new(),
         )
     }
 
@@ -764,6 +767,7 @@ impl Engine {
             &OperatorRegistry::new(),
             &VariableRegistry::new(),
             actions,
+            &TransformationRegistry::new(),
         )
     }
 
@@ -781,6 +785,7 @@ impl Engine {
             &config.operators,
             &config.variables,
             &config.actions,
+            &config.transformations,
         )
     }
 
@@ -791,6 +796,7 @@ impl Engine {
         operators: &OperatorRegistry,
         variables: &VariableRegistry,
         actions: &ActionRegistry,
+        transformations: &TransformationRegistry,
     ) -> Result<RuleSet, LoadError> {
         // Continuations are joined before parsing so every directive follows the
         // same generated SecLang statement grammar, regardless of physical layout.
@@ -1240,7 +1246,7 @@ impl Engine {
         }
 
         let (mode, rules, component_signatures) =
-            compile::compile(statements, operators, variables, actions, pcre_match_limit)?;
+            compile::compile(statements, operators, variables, actions, transformations, pcre_match_limit)?;
         let body_mode = match mode {
             RuleEngineMode::On => request_body::EngineMode::On,
             RuleEngineMode::Off => request_body::EngineMode::Off,
@@ -1307,6 +1313,7 @@ impl Engine {
             &config.operators,
             &config.variables,
             &config.actions,
+            &config.transformations,
         )
         .map_err(|error| {
             let source_line = lines.get(error.line.saturating_sub(1));
