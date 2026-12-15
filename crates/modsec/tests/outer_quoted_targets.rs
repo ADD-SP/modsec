@@ -63,4 +63,3 @@ fn malformed_outer_quoted_separators_are_rejected() {
         assert!(Engine.load(&source).is_err(), "accepted {targets:?}");
     }
 }
-
