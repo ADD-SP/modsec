@@ -132,6 +132,13 @@ pub enum StateError {
     ProcessClock(nix::errno::Errno),
 }
 
+#[derive(Clone, Copy)]
+pub(crate) struct AssignmentMacroContext<'a> {
+    pub(crate) rule_revision: Option<&'a [u8]>,
+    pub(crate) rule_id: Option<crate::RuleId>,
+    pub(crate) duration_start: Option<Result<f64, nix::errno::Errno>>,
+}
+
 impl std::fmt::Display for StateError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
@@ -898,17 +905,15 @@ impl TransactionState {
         matched: Option<(&[u8], &[u8])>,
         request_method: Option<&[u8]>,
         request: Option<&crate::Request<'_>>,
-        rule_revision: Option<&[u8]>,
-        rule_id: Option<crate::RuleId>,
-        process_cpu_start: Result<f64, nix::errno::Errno>,
+        macro_context: AssignmentMacroContext<'_>,
     ) -> Result<(), StateError> {
         self.apply_setvar_bytes_impl(
             action,
             matched,
             request_method,
             request,
-            (rule_revision, rule_id, true),
-            Some(process_cpu_start),
+            (macro_context.rule_revision, macro_context.rule_id, true),
+            macro_context.duration_start,
         )
     }
 
@@ -960,9 +965,11 @@ impl TransactionState {
                     matched,
                     request_method,
                     request,
-                    rule_revision,
-                    rule_id,
-                    None,
+                    AssignmentMacroContext {
+                        rule_revision,
+                        rule_id,
+                        duration_start: None,
+                    },
                 )?;
                 expanded_name.as_slice()
             } else {
@@ -981,9 +988,11 @@ impl TransactionState {
             matched,
             request_method,
             request,
-            rule_revision,
-            rule_id,
-            duration_start,
+            AssignmentMacroContext {
+                rule_revision,
+                rule_id,
+                duration_start,
+            },
         )?;
         if let Some(sign) = operator {
             // ModSecurity's relative setvar operand uses C-style integer
@@ -1023,9 +1032,7 @@ impl TransactionState {
         matched: Option<(&[u8], &[u8])>,
         request_method: Option<&[u8]>,
         request: Option<&crate::Request<'_>>,
-        rule_revision: Option<&[u8]>,
-        rule_id: Option<crate::RuleId>,
-        duration_start: Option<Result<f64, nix::errno::Errno>>,
+        macro_context: AssignmentMacroContext<'_>,
     ) -> Result<Vec<u8>, StateError> {
         // Expand each macro from the original RHS independently. In particular,
         // bytes supplied by the revision are data, not another macro template.
@@ -1042,14 +1049,14 @@ impl TransactionState {
             };
             let selector = &after[..end];
             if selector == b"RULE:id" {
-                if let Some(id) = rule_id {
+                if let Some(id) = macro_context.rule_id {
                     output.extend_from_slice(id.to_string().as_bytes());
                 }
             } else if selector.eq_ignore_ascii_case(b"RULE:id") {
                 // Current-rule metadata selectors are case-sensitive.
             } else if selector == b"RULE:rev" || selector == b"RULE.rev" || selector == b"rule.rev"
             {
-                output.extend_from_slice(rule_revision.unwrap_or_default());
+                output.extend_from_slice(macro_context.rule_revision.unwrap_or_default());
             } else if selector.eq_ignore_ascii_case(b"RULE:rev")
                 || selector.eq_ignore_ascii_case(b"RULE.rev")
             {
@@ -1058,7 +1065,8 @@ impl TransactionState {
             } else if selector == b"DURATION" {
                 let macro_text =
                     String::from_utf8_lossy(&rest[start..start + 2 + end + 1]).into_owned();
-                let start_time = duration_start
+                let start_time = macro_context
+                    .duration_start
                     .ok_or(StateError::InvalidMacro(macro_text))?
                     .map_err(StateError::ProcessClock)?;
                 let now = crate::process_clock::process_cpu_seconds()
@@ -1169,9 +1177,11 @@ mod tests {
                 None,
                 None,
                 None,
-                None,
-                None,
-                Err(nix::errno::Errno::EINVAL),
+                AssignmentMacroContext {
+                    rule_revision: None,
+                    rule_id: None,
+                    duration_start: Some(Err(nix::errno::Errno::EINVAL)),
+                },
             )
             .unwrap_err();
         assert_eq!(error, StateError::ProcessClock(nix::errno::Errno::EINVAL));
@@ -1226,9 +1236,11 @@ mod tests {
                 None,
                 None,
                 None,
-                None,
-                None,
-                Err(nix::errno::Errno::EINVAL),
+                AssignmentMacroContext {
+                    rule_revision: None,
+                    rule_id: None,
+                    duration_start: None,
+                },
             )
             .unwrap();
         assert_eq!(
@@ -1244,9 +1256,11 @@ mod tests {
                 None,
                 None,
                 None,
-                None,
-                None,
-                Err(nix::errno::Errno::EINVAL),
+                AssignmentMacroContext {
+                    rule_revision: None,
+                    rule_id: None,
+                    duration_start: Some(Err(nix::errno::Errno::EINVAL)),
+                },
             )
             .unwrap();
         assert_eq!(
