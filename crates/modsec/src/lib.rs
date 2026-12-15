@@ -197,6 +197,8 @@ pub enum TransactionError {
     Transformation(extension::TransformationError),
     /// A registered custom rule action failed.
     Action(extension::ActionError),
+    /// A time-derived request variable could not be resolved.
+    VariableResolution(VariableResolutionError),
 }
 impl fmt::Display for TransactionError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
@@ -213,6 +215,7 @@ impl fmt::Display for TransactionError {
             Self::Operator(error) => write!(f, "custom operator failed: {error}"),
             Self::Transformation(error) => write!(f, "custom transformation failed: {error}"),
             Self::Action(error) => write!(f, "custom action failed: {error}"),
+            Self::VariableResolution(error) => error.fmt(f),
         }
     }
 }
@@ -227,6 +230,7 @@ impl Error for TransactionError {
             Self::Operator(error) => Some(error),
             Self::Transformation(error) => Some(error),
             Self::Action(error) => Some(error),
+            Self::VariableResolution(error) => Some(error),
         }
     }
 }
