@@ -260,19 +260,6 @@ fn starter_assignment_is_visible_to_child_and_to_later_rules_after_child_miss() 
         Some(b"matched".as_slice())
     );
 
-    // A child may also match using a value seeded before phase execution.
-    let mut seeded = matching.transaction(Request::new("GET"));
-    seeded.tx_set("child", b"matched").unwrap();
-    assert_eq!(
-        seeded.process_request_headers().unwrap(),
-        Outcome::Deny {
-            status: 479,
-            rule_id: 7031
-        }
-    );
-    assert_eq!(seeded.tx_get("fruit").unwrap(), Some(b"pear".as_slice()));
-    assert_eq!(seeded.tx_get("child").unwrap(), Some(b"matched".as_slice()));
-
     let child_miss = Engine
         .load(concat!(
             "SecRuleEngine On\n",
@@ -316,6 +303,45 @@ fn starter_assignment_is_visible_to_child_and_to_later_rules_after_child_miss() 
     let isolated = child_miss.transaction(Request::new("POST"));
     assert_eq!(isolated.tx_get("fruit").unwrap(), None);
     assert_eq!(isolated.tx_get("child").unwrap(), None);
+}
+
+#[test]
+fn seeded_child_value_controls_chain_continuation() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@streq GET\" \"id:7034,phase:1,pass,setvar:TX.fruit=pear,chain\"\n",
+            "SecRule TX:child \"@streq seeded\" \"setvar:TX.child=matched\"\n",
+            "SecRule TX:child \"@streq matched\" \"id:7035,phase:1,deny,status:481\"\n",
+            "SecRule TX:fruit \"@streq pear\" \"id:7036,phase:1,deny,status:482\"\n",
+        ))
+        .unwrap();
+
+    // Without the seed the child misses, so its action and terminal-chain
+    // action do not run; the independent fruit reader still observes starter.
+    let mut unseeded = rules.transaction(Request::new("GET"));
+    assert_eq!(
+        unseeded.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 482,
+            rule_id: 7036
+        }
+    );
+    assert_eq!(unseeded.tx_get("fruit").unwrap(), Some(b"pear".as_slice()));
+    assert_eq!(unseeded.tx_get("child").unwrap(), None);
+
+    // Only a pre-seeded child value can make this continuation match.
+    let mut seeded = rules.transaction(Request::new("GET"));
+    seeded.tx_set("child", b"seeded").unwrap();
+    assert_eq!(
+        seeded.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 481,
+            rule_id: 7035
+        }
+    );
+    assert_eq!(seeded.tx_get("fruit").unwrap(), Some(b"pear".as_slice()));
+    assert_eq!(seeded.tx_get("child").unwrap(), Some(b"matched".as_slice()));
 }
 
 #[test]
