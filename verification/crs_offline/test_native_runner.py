@@ -298,6 +298,45 @@ SecRule REQUEST_HEADERS:X-Fruit "@streq pear" "id:912102,phase:1,pass,log"
         self.assertEqual(changed['stage_observations'][0]['observed_log_ids'],[912102])
         self.assertEqual(changed_report['rows'][0]['native'][0]['assertions'][0]['disposition'],'failed')
 
+        # Exercise the actual Rust --stage producer through identity joining.
+        import hashlib
+        from engine_stage import encode, assess_stage_output
+        from adapter import parse_fixture
+        from paired_report import rust_observations
+        rust_runner = Path(__file__).resolve().parents[2] / 'target/debug/modsec-unit-replay'
+        if not rust_runner.is_file():
+            self.skipTest('build verification/unit-replay before running paired producer KAT')
+        fruit_bytes = (b'tests:\n- test_id: fruit\n  stages:\n'
+                       b'  - input: {method: GET, uri: /apple, headers: [[X-Fruit, apple]]}\n'
+                       b'    output: {log: {expect_ids: [912101, 912101]}}\n'
+                       b'  - input: {method: GET, uri: /pear, headers: [[X-Fruit, pear]]}\n'
+                       b'    output: {log: {no_expect_id: 912101}}\n')
+        case = parse_fixture(fruit_bytes, 'fruit.yaml')[0]
+        with tempfile.TemporaryDirectory() as tmp:
+            fruit_path = Path(tmp) / 'fruit.yaml'
+            fruit_path.write_bytes(fruit_bytes)
+            wire, _ = encode(rules.encode(), fruit_path, 'fruit')
+            rust_result = subprocess.run([str(rust_runner), '--stage'], input=wire,
+                                         capture_output=True, check=False)
+        self.assertEqual(rust_result.returncode, 0, rust_result.stderr.decode())
+        assessment = assess_stage_output(case, rust_result.stdout)
+        digest = hashlib.sha256(fruit_bytes).hexdigest()
+        rust_records = [{'logging_completed': i in assessment['stored_log_ids'],
+                         'stage_boundary': assessment['complete'],
+                         'stored_channel_observed': i in assessment['stored_log_ids'],
+                         'actual_ordered_ids': assessment['stored_log_ids'].get(i)}
+                        for i in range(len(case.stages))]
+        rust_rows = rust_observations({'path':'fruit.yaml','sha256':digest,'ordinal':0},
+                                      {'stage_records':rust_records,
+                                       'raw_output':rust_result.stdout.decode()})
+        rust_report = paired_report(fixture_inventory('fruit.yaml', digest), [], rust_rows)
+        self.assertEqual([row['rust'][0]['observation_status'] for row in rust_report['rows']],
+                         ['complete','complete'])
+        self.assertEqual(rust_report['rows'][0]['rust'][0]['actual_ordered_ids'], [912101])
+        self.assertEqual(rust_report['rows'][1]['rust'][0]['actual_ordered_ids'], [912102])
+        self.assertEqual(rust_report['rows'][0]['rust'][0]['raw']['raw_output'],
+                         rust_result.stdout.decode())
+
     def test_connection_and_version_fields_reach_public_apis(self):
         rules='''SecRuleEngine On
 SecRule SERVER_ADDR "@streq 192.0.2.7" "id:910020,phase:1,pass,log,msg:'addr'"
