@@ -1650,7 +1650,10 @@ impl Engine {
                     || directive.name.eq_ignore_ascii_case("SecRuleRemoveByMsg"))
             {
                 let raw_selector = directive.body.split('#').next().unwrap_or("").trim();
-                let selector = if raw_selector.starts_with('"')
+                let selector = if directive.name.eq_ignore_ascii_case("SecRuleRemoveByMsg") {
+                    statement::parse_remove_by_msg_selector(text)
+                        .map_err(|_| LoadError::new(line, "invalid rule metadata selector"))?
+                } else if raw_selector.starts_with('"')
                     && raw_selector.ends_with('"')
                     && raw_selector.len() >= 2
                 {
