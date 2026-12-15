@@ -20,6 +20,8 @@ Source: unmodified `/opt/modsecurity-3.0.17` installed as `/usr/local`, version 
 
 Native also rejects the alternate two-quoted-argument spelling `SecDefaultAction "phase:1,pass" "t:lowercase"` at line 2 column 33 (`syntax error, unexpected QUOTATION_MARK`). The permanent engine regression therefore uses the native single-list spelling. The former lowering unit expectation that default `t:none` clears prior default transforms contradicted native load behavior; it has been changed to assert rejection. Rule-level `t:none` remains accepted and resets inherited transforms in source order.
 
+For a non-idempotent composition discriminator, unmodified v3.0.17 was separately run with `SecDefaultAction "phase:1,pass,t:hexEncode"`, an ordinary phase-1 `REQUEST_HEADERS:X-Fruit` rule explicitly declaring `t:hexEncode`, and input value `Pear`. The rule operand `@streq 3530363536313732` (hexEncode applied twice) loaded (`load=1`) and produced an intervention (`intervention=1`, status 403). This establishes one default plus one explicit execution; a single execution yields `50656172`, not the operand. The Rust public-API regression now checks this twice-applied value and a miss control, alongside no-default/single-explicit and default-lowercase/explicit-hex controls.
+
 ## Implementation and boundaries
 
 Default transformations are resolved during loading with the same built-in/custom registry used for rule actions; unknown names remain typed load errors, never inert plans. Prepared transformation plans are seeded into each matching phase's rule sequence before its own actions. Existing rule action `t:none` clears that sequence, and subsequent transforms append normally. Byte-oriented transformation execution and the rule's `multiMatch` path are unchanged.
