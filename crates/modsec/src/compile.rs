@@ -1828,7 +1828,9 @@ pub(super) fn compile(
                                 && target.selector.is_some_and(|key| !key.is_empty()))
                             && !(target.variable.eq_ignore_ascii_case("RULE")
                                 && target.selector.as_ref().is_some_and(|s| {
-                                    s.eq_ignore_ascii_case("id") || s.eq_ignore_ascii_case("msg")
+                                    s.eq_ignore_ascii_case("id")
+                                        || s.eq_ignore_ascii_case("msg")
+                                        || s.eq_ignore_ascii_case("rev")
                                 }))
                             && variables.get(&family).is_none()
                         {
