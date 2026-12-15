@@ -506,6 +506,8 @@ struct Rule {
     version: Option<String>,
     revision: Option<String>,
     severity: Option<Severity>,
+    accuracy: Option<i32>,
+    maturity: Option<i32>,
     audit_logging: Option<bool>,
 }
 /// Rule severity, either a supported textual name or its numeric CRS level.
@@ -1507,6 +1509,10 @@ pub struct RuleMessage {
     pub revision: Option<String>,
     /// Optional rule severity (textual name or numeric level).
     pub severity: Option<Severity>,
+    /// Optional numeric rule accuracy metadata.
+    pub accuracy: Option<i32>,
+    /// Optional numeric rule maturity metadata.
+    pub maturity: Option<i32>,
     /// Rule-level audit-log override (`true` for `auditlog`, `false` for
     /// `noauditlog`, `None` when neither action was present). This is a
     /// decision only; this engine does not write an audit sink.
