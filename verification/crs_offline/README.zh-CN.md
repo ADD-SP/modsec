@@ -102,6 +102,10 @@ python3 verification/crs_offline/engine_stage.py fixture.yaml rules.conf TEST_ID
 
 合成定向 KAT：`python3 -m unittest discover -s verification/crs_offline -p 'test_join_ledger.py'`。无需引擎可执行文件或语料。
 
+#### 生产者到谓词投影的 KAT 与证据失效
+
+`test_engine_stage_kat.py::test_predicate_projection_consumes_real_producer_output_and_changed_evidence` 构造合成水果标签用例，调用真实 Rust `--stage` 生产者，再将其 stdout 交给谓词投影。只改变水果头值便会改变存储 ID，并使正向与反向 ID 谓词从通过变为失败；phase 5 标记仍单独观测。按上文说明用固定 `requirements.txt` 建立临时 Python venv，并执行 `cargo build --locked -p modsec-unit-replay` 构建生产者。若生产者转录格式、存储消息通道、投影语义或规则/阶段帧变化，须重跑该 Python KAT 及 Rust 测试 `fruit_controls_bind_supplied_protocol_headers_and_phase_five_to_each_stage`。这些合成检查不验证宿主状态码谓词、语料行为、完整套件或引擎兼容性。
+
 ### 回放身份与准备阶段元数据
 
 `replay.py` 对缺失标签及重复 `test_id` 的歧义选择报错。使用 `--ordinal N`（`tests` 中从零开始的位置）明确选择，并验证所选条目标签匹配；无效或不匹配序号会报错。报告保留解码后的根/测试/阶段元数据，以及每个有序阶段的身份、输入和原始输出预期。未知嵌套键会保留，不推断断言结果。这保留的是解析后的 YAML，不是源字节；请另行保留并哈希夹具。合成水果标签、双阶段 stub runner KAT 不检查语料内容、不执行真实回放，也不构成兼容性证据。

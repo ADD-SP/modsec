@@ -1,0 +1,22 @@
+ModSecurity v3.0.17 (Linux)
+CONFIG=rebind.conf LOAD=12 ERROR=[]
+URI=/switch processURI=1 requestHeaders=Server log callback is not set -- [client ] ModSecurity: Warning.  [file "rebind.conf"] [line "9"] [id "9100"] [rev ""] [msg "read"] [data "colon=;dot=;lower="] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/switch"] [unique_id "179733755594.154633"] [ref ""] [hostname ""] [uri "/switch"] [unique_id "179733755594.154633"]
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `Eq' with parameter `0' against variable `RESOURCE:fruit' (Value: `0' ) [file "rebind.conf"] [line "13"] [id "9104"] [rev ""] [msg "absent"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/switch"] [unique_id "179733755594.154633"] [ref ""] [hostname ""] [uri "/switch"] [unique_id "179733755594.154633"]
+1
+RULE=9100 MSG=[read] DATA=[colon=;dot=;lower=]
+RULE=9104 MSG=[absent] DATA=[]
+intervention=0 status=200
+URI=/read processURI=1 requestHeaders=Server log callback is not set -- [client ] ModSecurity: Warning.  [file "rebind.conf"] [line "9"] [id "9100"] [rev ""] [msg "read"] [data "colon=apple;dot=apple;lower=apple"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/read"] [unique_id "179733755545.486522"] [ref ""] [hostname ""] [uri "/read"] [unique_id "179733755545.486522"]
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `apple' against variable `RESOURCE:apple::::fruit' (Value: `apple' ) [file "rebind.conf"] [line "10"] [id "9101"] [rev ""] [msg "colon apple"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/read"] [unique_id "179733755545.486522"] [ref ""] [hostname ""] [uri "/read"] [unique_id "179733755545.486522"]
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `apple' against variable `RESOURCE:apple::::fruit' (Value: `apple' ) [file "rebind.conf"] [line "11"] [id "9102"] [rev ""] [msg "dot apple"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/read"] [unique_id "179733755545.486522"] [ref ""] [hostname ""] [uri "/read"] [unique_id "179733755545.486522"]
+1
+RULE=9100 MSG=[read] DATA=[colon=apple;dot=apple;lower=apple]
+RULE=9101 MSG=[colon apple] DATA=[]
+RULE=9102 MSG=[dot apple] DATA=[]
+intervention=0 status=200
+URI=/pear processURI=1 requestHeaders=Server log callback is not set -- [client ] ModSecurity: Warning.  [file "rebind.conf"] [line "9"] [id "9100"] [rev ""] [msg "read"] [data "colon=;dot=;lower="] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/pear"] [unique_id "179733755534.963042"] [ref ""] [hostname ""] [uri "/pear"] [unique_id "179733755534.963042"]
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `Eq' with parameter `0' against variable `RESOURCE:fruit' (Value: `0' ) [file "rebind.conf"] [line "13"] [id "9104"] [rev ""] [msg "absent"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/pear"] [unique_id "179733755534.963042"] [ref ""] [hostname ""] [uri "/pear"] [unique_id "179733755534.963042"]
+1
+RULE=9100 MSG=[read] DATA=[colon=;dot=;lower=]
+RULE=9104 MSG=[absent] DATA=[]
+intervention=0 status=200

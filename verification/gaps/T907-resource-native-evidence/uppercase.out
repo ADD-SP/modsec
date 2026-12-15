@@ -1,0 +1,2 @@
+ModSecurity v3.0.17 (Linux)
+CONFIG=uppercase.conf LOAD=-1 ERROR=[Rules error. File: uppercase.conf. Line: 3. Column: 9. Something wrong with initcol: collection must be `ip', `global' or `resource' ]
