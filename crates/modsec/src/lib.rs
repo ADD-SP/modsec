@@ -63,6 +63,27 @@
 //! assert_eq!(outcomes[0], RuleEvent { rule_id: 7001, matched: false, intervention: None });
 //! assert_eq!(outcomes[1], RuleEvent { rule_id: 7002, matched: true, intervention: Some(403) });
 //! ```
+//!
+//! # Retained message observation
+//!
+//! ```
+//! use modsec::{Engine, MessageObservation, Observer, PhaseEvent, Request};
+//! use std::sync::{Arc, Mutex};
+//! #[derive(Clone, Debug, Default)]
+//! struct Messages(Arc<Mutex<Vec<(u64, u8, usize, u32)>>>);
+//! impl Observer for Messages {
+//!     fn on_phase(&self, _: PhaseEvent) {}
+//!     fn on_message(&self, e: MessageObservation<'_>) {
+//!         self.0.lock().unwrap().push((e.transaction_id, e.phase, e.occurrence, e.message.rule_id));
+//!     }
+//! }
+//! let events = Messages::default();
+//! let rules = Engine.load("SecRuleEngine On\\nSecRule REQUEST_METHOD \\\"@streq GET\\\" \\\"id:7101,phase:1,pass,msg:'fruit'\\\"").unwrap()
+//!     .with_phase_observer(events.clone());
+//! let mut tx = rules.transaction(Request::new("GET"));
+//! tx.process_request_headers().unwrap();
+//! assert_eq!(events.0.lock().unwrap().as_slice(), &[(tx.observer_transaction_id(), 1, 0, 7101)]);
+//! ```
 
 use operators::{NumericOperator, StringOperator};
 pub mod clock;

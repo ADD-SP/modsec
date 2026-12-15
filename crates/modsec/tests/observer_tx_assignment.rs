@@ -122,6 +122,42 @@ fn observes_saved_message_records_with_transaction_phase_and_occurrence() {
     assert_eq!(events[0].0, events[1].0);
 }
 
+#[derive(Clone, Default, Debug)]
+struct Legacy(Arc<Mutex<Vec<PhaseEvent>>>);
+impl Observer for Legacy {
+    fn on_phase(&self, event: PhaseEvent) { self.0.lock().unwrap().push(event); }
+}
+
+#[test]
+fn correlates_shared_observer_events_when_transactions_interleave_phases() {
+    let observer = Messages::default();
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:620,phase:1,pass,msg:'fruit'\"\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:621,phase:2,pass,msg:'fruit'\"\n",
+    )).unwrap().with_phase_observer(observer.clone());
+    let mut a = rules.transaction(Request::new("GET"));
+    let mut b = rules.transaction(Request::new("GET"));
+    a.process_request_headers().unwrap();
+    b.process_request_headers().unwrap();
+    a.process_request_body().unwrap();
+    b.process_request_body().unwrap();
+    let events = observer.0.lock().unwrap();
+    assert_eq!(events.iter().map(|e| (e.0,e.1,e.2,e.3)).collect::<Vec<_>>(), vec![
+        (a.observer_transaction_id(),1,0,620), (b.observer_transaction_id(),1,0,620),
+        (a.observer_transaction_id(),2,1,621), (b.observer_transaction_id(),2,1,621),
+    ]);
+}
+
+#[test]
+fn legacy_phase_hook_still_receives_context_events_once() {
+    let observer = Legacy::default();
+    let rules = Engine.load("SecRuleEngine On").unwrap().with_phase_observer(observer.clone());
+    let mut tx = rules.transaction(Request::new("GET"));
+    tx.process_request_headers().unwrap();
+    assert_eq!(observer.0.lock().unwrap().len(), 2);
+}
+
 #[test]
 fn reports_only_effective_deletions_in_action_order_and_isolates_transactions() {
     let observer = Recorder::default();
