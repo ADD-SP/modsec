@@ -19,9 +19,10 @@ fn apply_rule_transformations<'a>(
         .map_err(crate::extension::TransformationFailure::into_transaction_error)
 }
 
-pub(super) struct EvaluationStage {
+pub(super) struct EvaluationStage<'a> {
     pub phase: u8,
-    pub mode: RuleEngineMode,
+    /// Borrow the transaction-owned mode instead of copying a phase snapshot.
+    pub mode: &'a RuleEngineMode,
 }
 
 /// Iterate grouped predicates in source order. All leaves share the ordinary
@@ -181,7 +182,7 @@ fn method_streq_reason(rule: &Rule, method: &[u8]) -> Option<crate::MatchReason>
 /// Evaluate rules for the requested phase in source order; each matching rule runs until deny.
 #[allow(clippy::too_many_arguments)]
 pub(super) fn request_headers(
-    stage: EvaluationStage,
+    stage: EvaluationStage<'_>,
     rules: &[Rule],
     request: &Request<'_>,
     state: &mut TransactionState,
@@ -210,7 +211,7 @@ pub(super) fn request_headers(
     process_cpu_start: Result<f64, nix::errno::Errno>,
 ) -> Result<Outcome, TransactionError> {
     let EvaluationStage { phase, mode } = stage;
-    if mode == RuleEngineMode::Off {
+    if *mode == RuleEngineMode::Off {
         return Ok(Outcome::Continue);
     }
     let mut skip_remaining = 0usize;
@@ -1996,7 +1997,7 @@ pub(super) fn request_headers(
                     );
                 }
                 RuleAction::Deny { status } => {
-                    if mode == RuleEngineMode::On {
+                    if *mode == RuleEngineMode::On {
                         if let Some(observer) = observer {
                             let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
                                 observer.on_rule_context(crate::RuleObservation {
@@ -2048,7 +2049,7 @@ pub(super) fn request_headers(
                     }
                 }
                 RuleAction::Redirect { path, status } => {
-                    if mode == RuleEngineMode::On {
+                    if *mode == RuleEngineMode::On {
                         if let Some(observer) = observer {
                             let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
                                 observer.on_redirect(crate::RedirectObservation {
@@ -2318,7 +2319,7 @@ mod tests {
             request_headers(
                 EvaluationStage {
                     phase: 1,
-                    mode: RuleEngineMode::On
+                    mode: &RuleEngineMode::On
                 },
                 &rules,
                 &Request::new("POST"),
@@ -2357,7 +2358,7 @@ mod tests {
             request_headers(
                 EvaluationStage {
                     phase: 1,
-                    mode: RuleEngineMode::On
+                    mode: &RuleEngineMode::On
                 },
                 &rules,
                 &Request::new("GET"),
@@ -2393,7 +2394,7 @@ mod tests {
             request_headers(
                 EvaluationStage {
                     phase: 1,
-                    mode: RuleEngineMode::Off
+                    mode: &RuleEngineMode::Off
                 },
                 &rules,
                 &Request::new("POST"),
@@ -2486,7 +2487,7 @@ mod tests {
             request_headers(
                 EvaluationStage {
                     phase: 1,
-                    mode: RuleEngineMode::On
+                    mode: &RuleEngineMode::On
                 },
                 &rules,
                 &Request::new("POST"),
@@ -2562,7 +2563,7 @@ mod tests {
             request_headers(
                 EvaluationStage {
                     phase: 1,
-                    mode: RuleEngineMode::On
+                    mode: &RuleEngineMode::On
                 },
                 &bad,
                 &Request::new("POST"),
