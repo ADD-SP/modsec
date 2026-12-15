@@ -890,7 +890,10 @@ pub(super) fn compile(
                             .is_some_and(|(name, _)| name.eq_ignore_ascii_case("auditEngine"))
                         {
                             return Err(LoadError::new(line, "invalid ctl auditEngine value"));
-                        } else if control.split_once('=').is_some_and(|(name, _)| name.eq_ignore_ascii_case("ruleEngine")) {
+                        } else if control
+                            .split_once('=')
+                            .is_some_and(|(name, _)| name.eq_ignore_ascii_case("ruleEngine"))
+                        {
                             return Err(LoadError::new(line, "invalid ctl ruleEngine value"));
                         } else if control
                             .split_once('=')
@@ -1544,7 +1547,10 @@ pub(super) fn compile(
                             .is_some_and(|(name, _)| name.eq_ignore_ascii_case("auditEngine"))
                         {
                             return Err(LoadError::new(line, "invalid ctl auditEngine value"));
-                        } else if control.split_once('=').is_some_and(|(name, _)| name.eq_ignore_ascii_case("ruleEngine")) {
+                        } else if control
+                            .split_once('=')
+                            .is_some_and(|(name, _)| name.eq_ignore_ascii_case("ruleEngine"))
+                        {
                             return Err(LoadError::new(line, "invalid ctl ruleEngine value"));
                         } else if control.split_once('=').is_some_and(|(name, _)| {
                             name.eq_ignore_ascii_case("requestBodyProcessor")

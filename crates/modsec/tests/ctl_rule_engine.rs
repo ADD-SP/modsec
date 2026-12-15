@@ -10,7 +10,10 @@ fn phase_one_ctl_applies_to_later_actions_and_phase_invocations() {
     assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
     assert_eq!(tx.process_response_headers().unwrap(), Outcome::Continue);
     assert_eq!(tx.process_logging().unwrap(), Outcome::Continue);
-    assert_eq!(tx.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>(), [82001, 82002, 82003, 82004, 82005]);
+    assert_eq!(
+        tx.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>(),
+        [82001, 82002, 82003, 82004, 82005]
+    );
 }
 
 #[test]
@@ -19,29 +22,76 @@ fn repeated_and_interleaved_transactions_keep_the_shared_ruleset_unchanged() {
     let mut switched = rules.transaction(Request::with_uri(b"GET", b"/apple"));
     let baseline = Engine.load("SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq GET\" \"id:107702,phase:1,deny,status:451\"\n").unwrap();
     let mut control = baseline.transaction(Request::new("GET"));
-    assert_eq!(switched.process_request_headers().unwrap(), Outcome::Continue);
-    assert_eq!(control.process_request_headers().unwrap(), Outcome::Deny { status: 451, rule_id: 107702 });
+    assert_eq!(
+        switched.process_request_headers().unwrap(),
+        Outcome::Continue
+    );
+    assert_eq!(
+        control.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 451,
+            rule_id: 107702
+        }
+    );
     assert_eq!(switched.process_request_body().unwrap(), Outcome::Continue);
     let mut interleaved = rules.transaction(Request::with_uri(b"GET", b"/banana"));
-    assert_eq!(interleaved.process_request_headers().unwrap(), Outcome::Continue);
-    assert_eq!(interleaved.process_request_body().unwrap(), Outcome::Continue);
-    assert_eq!(interleaved.process_response_headers().unwrap(), Outcome::Continue);
+    assert_eq!(
+        interleaved.process_request_headers().unwrap(),
+        Outcome::Continue
+    );
+    assert_eq!(
+        interleaved.process_request_body().unwrap(),
+        Outcome::Continue
+    );
+    assert_eq!(
+        interleaved.process_response_headers().unwrap(),
+        Outcome::Continue
+    );
     assert_eq!(interleaved.process_logging().unwrap(), Outcome::Continue);
-    assert_eq!(interleaved.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>(), [82001, 82005]);
-    assert_eq!(switched.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>(), [82001, 82002, 82003]);
+    assert_eq!(
+        interleaved
+            .messages()
+            .iter()
+            .map(|m| m.rule_id)
+            .collect::<Vec<_>>(),
+        [82001, 82005]
+    );
+    assert_eq!(
+        switched
+            .messages()
+            .iter()
+            .map(|m| m.rule_id)
+            .collect::<Vec<_>>(),
+        [82001, 82002, 82003]
+    );
     assert_eq!(control.process_request_body().unwrap(), Outcome::Continue);
     let mut repeated = rules.transaction(Request::with_uri(b"GET", b"/apple"));
-    assert_eq!(repeated.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(
+        repeated.process_request_headers().unwrap(),
+        Outcome::Continue
+    );
     assert_eq!(repeated.process_request_body().unwrap(), Outcome::Continue);
-    assert_eq!(repeated.process_response_headers().unwrap(), Outcome::Continue);
+    assert_eq!(
+        repeated.process_response_headers().unwrap(),
+        Outcome::Continue
+    );
     assert_eq!(repeated.process_logging().unwrap(), Outcome::Continue);
-    assert_eq!(repeated.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>(), [82001, 82002, 82003, 82004, 82005]);
+    assert_eq!(
+        repeated
+            .messages()
+            .iter()
+            .map(|m| m.rule_id)
+            .collect::<Vec<_>>(),
+        [82001, 82002, 82003, 82004, 82005]
+    );
 }
 
 #[test]
 fn unsupported_rule_engine_ctl_values_remain_load_errors() {
     for value in ["Maybe", "Detection-Only", "On", "Off", ""] {
-        let source = format!("SecRuleEngine On\nSecAction \"id:107704,phase:1,pass,ctl:ruleEngine={value}\"\n");
+        let source = format!(
+            "SecRuleEngine On\nSecAction \"id:107704,phase:1,pass,ctl:ruleEngine={value}\"\n"
+        );
         assert!(Engine.load(&source).is_err(), "{value:?}");
     }
 }
