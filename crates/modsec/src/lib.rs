@@ -596,6 +596,7 @@ enum RuleCondition {
     /// `&REQUEST_HEADERS`) without changing ordinary collection evaluation.
     RequestCount {
         selector: String,
+        custom_provider: Option<std::sync::Arc<dyn crate::Variable>>,
         operator: NumericOperator,
         parameter: String,
         negated: bool,
@@ -884,6 +885,7 @@ impl RuleSet {
             logging_processed: false,
             processing_failed: false,
             ip_collection_key: None,
+            global_collection_key: None,
             state,
             messages: Vec::new(),
             message_contexts: Vec::new(),
@@ -1613,10 +1615,20 @@ impl Engine {
             }
             let parsed = statement::parse(text).map_err(|cause| {
                 let mut error = LoadError::new(line, "invalid or unsupported directive syntax");
-                error.diagnostic_range = logical
-                    .map_span(cause.offset..cause.offset, &source_map)
-                    .ok()
-                    .map(Box::new);
+                if !logical.is_continued()
+                    && let Some(origin) =
+                        origins.and_then(|items| items.get(line.saturating_sub(1)))
+                {
+                    let relative = cause.offset;
+                    let offset = origin.bytes.start.saturating_add(relative);
+                    let physical = source_map::SourceMap::new(&origin.source);
+                    error.diagnostic_range = physical.range(offset..offset).ok().map(Box::new);
+                } else if origins.is_none() {
+                    error.diagnostic_range = logical
+                        .map_span(cause.offset..cause.offset, &source_map)
+                        .ok()
+                        .map(Box::new);
+                }
                 error
             })?;
             let operator = parsed.operator;
@@ -1723,9 +1735,6 @@ impl Engine {
         // physical source. Any include can shift byte offsets, including a
         // later parent line, so ranges are withheld for the whole expanded
         // source unless every line originates in the same file.
-        let source_is_unexpanded = lines
-            .first()
-            .is_some_and(|first| lines.iter().all(|line| line.path == first.path));
         // For a direct file, parse the exact bytes read from disk rather than
         // rebuilding it from `.lines()`: that preserves CRLF offsets and EOF.
         let source = if let Some(source) = loaded.direct_source {
@@ -1753,12 +1762,10 @@ impl Engine {
                         path: line.path.clone(),
                         source: LoadError {
                             line: line.line,
-                            // Expanded-source spans are not child-local offsets.
-                            diagnostic_range: if source_is_unexpanded {
-                                error.diagnostic_range
-                            } else {
-                                None
-                            },
+                            // Included lines are mapped from parser-relative byte offsets
+                            // to their original physical file above. Cross-file mappings
+                            // remain unavailable rather than implying a false range.
+                            diagnostic_range: error.diagnostic_range,
                             ..error
                         },
                     },
@@ -1883,6 +1890,8 @@ pub struct Transaction<'s, 'r> {
     logging_processed: bool,
     processing_failed: bool,
     ip_collection_key: Option<String>,
+    /// Transaction-local GLOBAL collection key, retained between phases.
+    global_collection_key: Option<String>,
     /// Mutable TX variables owned by this transaction, never shared by rulesets.
     state: state::TransactionState,
     messages: Vec<RuleMessage>,
@@ -2420,6 +2429,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             &mut self.removed_rule_ids,
             &mut self.removed_targets_by_tag,
             &mut self.ip_collection_key,
+            &mut self.global_collection_key,
             &mut self.request_body_processor,
             self.ruleset.parse_xml_into_args,
             &self.ruleset.web_app_id,
@@ -2908,6 +2918,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             &mut self.removed_rule_ids,
             &mut self.removed_targets_by_tag,
             &mut self.ip_collection_key,
+            &mut self.global_collection_key,
             &mut self.request_body_processor,
             self.ruleset.parse_xml_into_args,
             &self.ruleset.web_app_id,
