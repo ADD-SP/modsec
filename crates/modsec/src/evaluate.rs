@@ -847,12 +847,12 @@ pub(super) fn request_headers(
         // matched rule's setvar actions run, independent of source ordering.
         // Publish them at the action-scheduling boundary, before any action
         // can expand a TX macro.
-        if rule.actions.iter().any(|action| matches!(action, RuleAction::Capture)) {
-            if let Some(captures) = &captures {
-                for (index, range) in captures.iter().enumerate() {
-                    if let (Some(range), Some(subject)) = (range, capture_subject.as_deref()) {
-                        state.set_bytes(&index.to_string(), subject[range.clone()].to_vec())?;
-                    }
+        if rule.actions.iter().any(|action| matches!(action, RuleAction::Capture))
+            && let Some(captures) = &captures
+        {
+            for (index, range) in captures.iter().enumerate() {
+                if let (Some(range), Some(subject)) = (range, capture_subject.as_deref()) {
+                    state.set_bytes(&index.to_string(), subject[range.clone()].to_vec())?;
                 }
             }
         }
