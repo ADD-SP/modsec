@@ -1130,22 +1130,17 @@ impl Engine {
             .map(|line| line.text.as_str())
             .collect::<Vec<_>>()
             .join("\n");
-        self.load_impl(
-            &source,
-            Some(&lines),
-            &config.operators,
-            &config.actions,
-        )
-        .map_err(|error| {
-            let source_line = lines.get(error.line.saturating_sub(1));
-            match source_line {
-                Some(line) => SourceError::RuleAt {
-                    path: line.path.clone(),
-                    source: LoadError::new(line.line, error.message),
-                },
-                None => SourceError::Rule(error),
-            }
-        })
+        self.load_impl(&source, Some(&lines), &config.operators, &config.actions)
+            .map_err(|error| {
+                let source_line = lines.get(error.line.saturating_sub(1));
+                match source_line {
+                    Some(line) => SourceError::RuleAt {
+                        path: line.path.clone(),
+                        source: LoadError::new(line.line, error.message),
+                    },
+                    None => SourceError::Rule(error),
+                }
+            })
     }
 }
 
