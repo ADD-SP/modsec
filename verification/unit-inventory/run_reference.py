@@ -4,17 +4,20 @@ import pathlib
 import subprocess
 import json
 import re
+import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 SOURCE = pathlib.Path("/opt/modsecurity-3.0.17")
 BINARY = pathlib.Path("/tmp/modsec-reference-runner")
-subprocess.run([
-    "g++", "-std=c++17", f"-I{SOURCE}", f"-I{SOURCE / 'test/common'}", "-I/usr/local/include",
-    str(ROOT / "verification/unit-inventory/reference_runner.cpp"),
-    str(SOURCE / "test/common/custom_debug_log.cc"),
-    "-L/usr/local/lib", "-lmodsecurity", "-Wl,-rpath,/usr/local/lib",
-    "-o", str(BINARY),
-], check=True)
+def build_runner():
+    subprocess.run([
+        "g++", "-std=c++17", f"-I{SOURCE}", f"-I{SOURCE / 'test/common'}", "-I/usr/local/include",
+        str(ROOT / "verification/unit-inventory/reference_runner.cpp"),
+        str(SOURCE / "test/common/custom_debug_log.cc"),
+        "-L/usr/local/lib", "-lmodsecurity", "-Wl,-rpath,/usr/local/lib",
+        "-o", str(BINARY),
+    ], check=True)
+
 def encode_row(fields):
     return "\t".join(x.encode("utf-8", "surrogateescape").hex() for x in fields) + "\n"
 
@@ -50,75 +53,119 @@ def has_indeterminate_json2bin_token(value):
     return any(re.match(r"[0-9a-fA-F]+", m.group(1)) is None
                for m in re.finditer(r"\\[xu]([a-z0-9A-Z]{2}|[a-z0-9A-Z]{4})", value))
 
-rows = (encode_row(("tfn", "lowercase", "", "HeLLo", "0"))
-        + encode_row(("op", "contains", "ell", "Hello", "0"))
-        + encode_row(("op", "contains", "ell", "Hello", "1"))
-        + encode_row(("op", "contains", "zzz", "Hello", "1"))
-        + encode_row(("op", "rx", "(foo)(bar)", "foobar", "1"))
-        + encode_row(("op", "rx", "(foo)(bar)", "foobaz", "1"))
-        + encode_row(("op", "@rx", "foo", "foo", "0")))
-actual = subprocess.run([str(BINARY)], input=rows.encode("ascii"),
-                        capture_output=True, check=True, cwd=SOURCE / "test").stdout.decode("ascii")
-expected = ("OK\t68656c6c6f\nMATCH\t48656c6c6f\nMATCH\t\nNO_MATCH\t\n"
-            "MATCH\t666f6f626172\nNO_MATCH\t\nERROR\tunknown operator\n")
-if actual != expected:
-    raise SystemExit(f"reference known-answer mismatch: actual={actual!r}")
-# Resource paths in upstream operator fixtures are resolved from test/ (the
-# upstream unit-test working directory), not from this repository or source root.
-resource_rows = "".join(encode_row(("op", "pmFromFile", "test-cases/secrules-language-tests/operators/op/pmFromFile-01.dat", value, "0"))
-                         for value in ("xxxyyyzzz", "defxxxyyy", "xxx yyy zzz"))
-resource_actual = subprocess.run([str(BINARY)], input=resource_rows.encode("ascii"),
-                                 capture_output=True, check=True, cwd=SOURCE / "test").stdout.decode("ascii")
-if resource_actual != "NO_MATCH\t7878787979797a7a7a\nMATCH\t646566787878797979\nMATCH\t78787820797979207a7a7a\n":
-    raise SystemExit(f"upstream relative resource-path known-answer mismatch: {resource_actual!r}")
-# Discriminating assertion: a deliberately wrong expected verdict must fail.
-if actual.splitlines()[1].split("\t", 1)[0] == "NO_MATCH":
-    raise SystemExit("known-answer verdict was not discriminating")
-# Hex protocol transports tabs, newlines, NUL and empty fields without ambiguity.
-control = encode_row(("tfn", "lowercase", "", "A\tB\n\x00Z", "0"))
-control_out = subprocess.run([str(BINARY)], input=control.encode("ascii"), capture_output=True, check=True, cwd=SOURCE / "test").stdout
-if control_out != b"OK\t6109620a007a\n":
-    raise SystemExit(f"control-byte round trip failed: {control_out!r}")
-print(actual, end="")
+def expectation_state(case, category):
+    if category == "operators":
+        return "missing" if "ret" not in case else "indeterminate" if case.get("ret") is None else "declared"
+    return "missing" if "output" not in case else "declared"
 
-# Replay fixture values independently of the upstream harness. Keep expected
-# fields in the report only; the native caller receives inputs, never expecteds.
-FIXTURES = SOURCE / "test/test-cases/secrules-language-tests"
-for category, folder in (("transformations", "transformations"), ("operators", "operators")):
-    for path in sorted((FIXTURES / folder).rglob("*.json")):
-        cases = json.loads(path.read_text(encoding="utf-8"))
-        rows, selected = [], []
+def replay_cases(case_groups, invoke):
+    """Return one report row per supplied case; invoke accepts a batch of TSV rows."""
+    report = []
+    for source, cases, category in case_groups:
+        selected = []
         for ordinal, case in enumerate(cases):
             typ = case.get("type")
+            row = {"source": source, "ordinal": ordinal, "name": case.get("name"),
+                   "type": typ, "status": "not-run", "expectation_state": expectation_state(case, category),
+                   "expected": case.get("ret") if category == "operators" else case.get("output"),
+                   "capture": bool(case.get("capture", False)),
+                   "raw_observation": None, "actual": None}
             if typ not in ("op", "tfn"):
+                row["status"] = "unsupported-type"
+                report.append(row)
                 continue
-            name = case.get("name", path.stem)
             value = upstream_json2bin(case.get("input", ""))
-            arg = case.get("param", "")
             kind = "tfn" if category == "transformations" else "op"
-            rows.append(encode_row((kind, name, arg, value, "1" if case.get("capture", False) else "0")))
-            selected.append({"source": str(path.relative_to(FIXTURES)), "ordinal": ordinal,
-                             "status": "pending", "expected": case.get("ret"), "expected_output": case.get("output", ""),
-                             "capture": bool(case.get("capture", False))})
-        if rows:
-            result = subprocess.run([str(BINARY)], input="".join(rows).encode("ascii"),
-                                    capture_output=True, check=True, cwd=SOURCE / "test").stdout.decode("ascii").splitlines()
-            ri = iter(result)
-            for entry in selected:
-                if entry["status"] == "pending":
-                    entry["actual"] = next(ri, None)
-                    entry["status"] = "actual-recorded"
-                    if entry["actual"] is not None:
-                        verdict, payload = entry["actual"].split("\t", 1)
-                        ret = entry.get("expected")
-                        if entry["capture"]:
-                            entry["status"] = "unsupported-capture"
-                        else:
-                            expected_output = upstream_json2bin(entry.get("expected_output", ""))
-                            entry["verdict"] = ((verdict == "MATCH") == bool(ret)) if category == "operators" else payload == expected_output.encode("utf-8", "surrogateescape").hex()
-                            indeterminate = (has_indeterminate_json2bin_token(case.get("input", "")) or
-                                             has_indeterminate_json2bin_token(case.get("output", "")))
-                            entry["status"] = ("pass" if entry["verdict"] else
-                                                "unresolved-not-validated" if indeterminate else "fail")
-        for entry in selected:
-            print(json.dumps(entry, ensure_ascii=True, sort_keys=True))
+            selected.append((row, encode_row((kind, case.get("name", ""), case.get("param", ""), value, "1" if case.get("capture", False) else "0"))))
+            report.append(row)
+        if not selected:
+            continue
+        try:
+            observations = invoke([line for _, line in selected])
+            if isinstance(observations, bytes):
+                observations = observations.decode("ascii")
+            observations = observations.splitlines()
+        except Exception as exc:
+            for row, _ in selected:
+                row.update(status="unreliable-not-run", error=f"{type(exc).__name__}: {exc}")
+            continue
+        for i, (row, _) in enumerate(selected):
+            if i >= len(observations):
+                row.update(status="unreliable-not-run", error="missing response row")
+                continue
+            raw = observations[i]
+            row["raw_observation"] = raw
+            row["actual"] = raw
+            if "\t" not in raw:
+                row.update(status="unreliable-not-run", error="malformed response row")
+                continue
+            verdict, payload = raw.split("\t", 1)
+            if verdict == "ERROR":
+                row.update(status="unreliable-not-run", error=payload)
+                continue
+            if row["type"] == "op":
+                if row["expectation_state"] == "declared": row["comparison"] = ((verdict == "MATCH") == bool(row["expected"]))
+            elif row["expectation_state"] == "declared":
+                expected = upstream_json2bin(row["expected"])
+                row["comparison"] = payload == expected.encode("utf-8", "surrogateescape").hex()
+            if row.get("capture"):
+                row["status"] = "unsupported-capture"
+            elif row["expectation_state"] != "declared":
+                row["status"] = "indeterminate-expectation" if row["expectation_state"] == "indeterminate" else "missing-expectation"
+            else:
+                row["status"] = "pass" if row.get("comparison") else "fail"
+        if len(observations) > len(selected):
+            # No declared input owns surplus output; retain batch fault on affected rows.
+            for row, _ in selected:
+                row["status"] = "unreliable-not-run"
+                row["error"] = "response count exceeded request count"
+    return report
+
+def main():
+    build_runner()
+    # Smoke KATs above remain independent from corpus reporting.
+    rows = (encode_row(("tfn", "lowercase", "", "HeLLo", "0"))
+            + encode_row(("op", "contains", "ell", "Hello", "0"))
+            + encode_row(("op", "contains", "ell", "Hello", "1"))
+            + encode_row(("op", "contains", "zzz", "Hello", "1"))
+            + encode_row(("op", "rx", "(foo)(bar)", "foobar", "1"))
+            + encode_row(("op", "rx", "(foo)(bar)", "foobaz", "1"))
+            + encode_row(("op", "@rx", "foo", "foo", "0")))
+    actual = subprocess.run([str(BINARY)], input=rows.encode("ascii"),
+                            capture_output=True, check=True, cwd=SOURCE / "test").stdout.decode("ascii")
+    expected = ("OK\t68656c6c6f\nMATCH\t48656c6c6f\nMATCH\t\nNO_MATCH\t\n"
+                "MATCH\t666f6f626172\nNO_MATCH\t\nERROR\tunknown operator\n")
+    if actual != expected:
+        raise SystemExit(f"reference known-answer mismatch: actual={actual!r}")
+    # Resource paths in upstream operator fixtures are resolved from test/ (the
+    # upstream unit-test working directory), not from this repository or source root.
+    resource_rows = "".join(encode_row(("op", "pmFromFile", "test-cases/secrules-language-tests/operators/op/pmFromFile-01.dat", value, "0"))
+                             for value in ("xxxyyyzzz", "defxxxyyy", "xxx yyy zzz"))
+    resource_actual = subprocess.run([str(BINARY)], input=resource_rows.encode("ascii"),
+                                     capture_output=True, check=True, cwd=SOURCE / "test").stdout.decode("ascii")
+    if resource_actual != "NO_MATCH\t7878787979797a7a7a\nMATCH\t646566787878797979\nMATCH\t78787820797979207a7a7a\n":
+        raise SystemExit(f"upstream relative resource-path known-answer mismatch: {resource_actual!r}")
+    # Discriminating assertion: a deliberately wrong expected verdict must fail.
+    if actual.splitlines()[1].split("\t", 1)[0] == "NO_MATCH":
+        raise SystemExit("known-answer verdict was not discriminating")
+    # Hex protocol transports tabs, newlines, NUL and empty fields without ambiguity.
+    control = encode_row(("tfn", "lowercase", "", "A\tB\n\x00Z", "0"))
+    control_out = subprocess.run([str(BINARY)], input=control.encode("ascii"), capture_output=True, check=True, cwd=SOURCE / "test").stdout
+    if control_out != b"OK\t6109620a007a\n":
+        raise SystemExit(f"control-byte round trip failed: {control_out!r}")
+    print(actual, end="")
+
+    actual = subprocess.run([str(BINARY)], input=rows.encode("ascii"), capture_output=True, check=True, cwd=SOURCE / "test").stdout.decode("ascii")
+    if actual != expected: raise SystemExit(f"reference known-answer mismatch: actual={actual!r}")
+    print(actual, end="")
+    fixtures = SOURCE / "test/test-cases/secrules-language-tests"
+    def invoke(lines):
+        return subprocess.run([str(BINARY)], input="".join(lines).encode("ascii"), capture_output=True, check=True, cwd=SOURCE / "test").stdout
+    groups = []
+    for category, folder in (("transformations", "transformations"), ("operators", "operators")):
+        for path in sorted((fixtures / folder).rglob("*.json")):
+            groups.append((str(path.relative_to(fixtures)), json.loads(path.read_text(encoding="utf-8")), category))
+    for row in replay_cases(groups, invoke): print(json.dumps(row, ensure_ascii=True, sort_keys=True))
+
+if __name__ == "__main__":
+    main()
