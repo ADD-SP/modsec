@@ -1489,6 +1489,29 @@ mod tests {
     }
 
     #[test]
+    fn retained_logdata_resource_projection_rejects_invalid_member_and_preserves_other_macro() {
+        let collections = crate::collections::CollectionStore::default();
+        let request = crate::Request::with_uri(b"GET", b"/read");
+        let globals = crate::collections::GlobalCollection::new();
+        let state = TransactionState::default();
+        let expand = |input: &[u8]| {
+            state.expand_logdata_for_rule(
+                input,
+                None,
+                Some(b"GET"),
+                &request,
+                (&globals.bind(), "", None, &collections, None, Some("fruit")),
+            )
+        };
+        assert_eq!(expand(b"%{RESOURCE:plum}").unwrap(), b"");
+        assert_eq!(expand(b"%{REQUEST_METHOD}").unwrap(), b"GET");
+        assert!(matches!(
+            expand(b"%{RESOURCE:bad-name}"),
+            Err(StateError::InvalidMacro(_))
+        ));
+    }
+
+    #[test]
     fn retained_logdata_treats_nested_collection_selector_as_literal_missing_member() {
         let collections = crate::collections::CollectionStore::default();
         let request = crate::Request::with_uri(b"GET", b"/read");
