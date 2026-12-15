@@ -240,7 +240,9 @@ pub(super) fn compile(
         match statement {
             Statement::ComponentSignature { value } => {
                 continuation = None;
-                component_signatures.push(value);
+                // The native RulesSet exposes the closing quote as part of
+                // each effective component entry (the opening quote is not).
+                component_signatures.push(format!("{value}\""));
             }
             Statement::DefaultAction { body, line } => {
                 continuation = None;
