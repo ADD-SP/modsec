@@ -1178,6 +1178,19 @@ impl Engine {
     /// otherwise the second mode (or DetectionOnly default) applies. Rules are
     /// compiled exactly once from the second unit and retain its origin.
     /// `load_sources` remains the combined-stream API.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use modsec::{ConfigSource, Engine, Outcome, Request};
+    /// let rules = Engine.load_method_units(
+    ///     ConfigSource::new("mode.conf", "SecRuleEngine On\\n"),
+    ///     ConfigSource::new("fruit.conf", "SecRule REQUEST_METHOD \\\"@streq PEAR\\\" \\\"id:82002,phase:1,deny,status:403,msg:'pear'\\\"\\n"),
+    /// )?;
+    /// let mut tx = rules.transaction(Request::new("PEAR"));
+    /// assert_eq!(tx.process_request_headers()?, Outcome::Deny { status: 403, rule_id: 82002 });
+    /// # Ok::<(), Box<dyn std::error::Error>>(())
+    /// ```
     pub fn load_method_units(
         &self,
         mode_unit: ConfigSource<'_>,
@@ -1240,7 +1253,14 @@ impl Engine {
                             ),
                         });
                     }
-                    if rest.to_ascii_lowercase().contains("chain") || rest.contains('\\') {
+                    let mut quotes = rest.match_indices('"').map(|(index, _)| index);
+                    let action_bounds = quotes.nth(2).zip(quotes.next());
+                    let has_chain_action = action_bounds.is_some_and(|(start, end)| {
+                        rest[start + 1..end]
+                            .split(',')
+                            .any(|action| action.trim().eq_ignore_ascii_case("chain"))
+                    });
+                    if has_chain_action || rest.contains('\\') {
                         return Err(SourceError::RuleAt {
                             path: path.to_owned(),
                             source: LoadError::unsupported(

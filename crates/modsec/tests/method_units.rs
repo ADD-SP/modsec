@@ -57,3 +57,22 @@ fn rejects_out_of_scope_directives_and_preserves_origin_diagnostic() {
         matches!(error, SourceError::RuleAt { path, .. } if path.ends_with("ordinary-fruit.conf"))
     );
 }
+
+#[test]
+fn literal_chain_in_message_is_not_chain_action() {
+    let rules = Engine.load_method_units(
+        ConfigSource::new("empty.conf", "SecRuleEngine On\n"),
+        ConfigSource::new(
+            "ordinary-fruit.conf",
+            "SecRule REQUEST_METHOD \"@streq PEAR\" \"id:995905,phase:1,deny,status:410,msg:'chain'\"\n",
+        ),
+    ).unwrap();
+    let mut tx = rules.transaction(Request::new("PEAR"));
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 410,
+            rule_id: 995905
+        }
+    );
+}
