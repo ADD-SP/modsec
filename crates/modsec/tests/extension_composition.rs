@@ -97,7 +97,7 @@ fn all_extensions_compose_across_borrowed_scoped_thread_reuse_and_ruleset_replac
         for method in methods {
             let rules = Arc::clone(&old);
             scope.spawn(move || {
-                let mut hit = rules.transaction(Request::new(method));
+                let mut hit = rules.transaction(Request::with_uri(method, b"/"));
                 assert_eq!(
                     hit.process_request_headers().unwrap(),
                     Outcome::Deny {
@@ -106,14 +106,14 @@ fn all_extensions_compose_across_borrowed_scoped_thread_reuse_and_ruleset_replac
                     }
                 );
                 assert_eq!(hit.labels(), ["first", "second"]);
-                let mut miss = rules.transaction(Request::new(b"other"));
+                let mut miss = rules.transaction(Request::with_uri(b"other", b"/"));
                 assert_eq!(miss.process_request_headers().unwrap(), Outcome::Continue);
                 assert!(miss.labels().is_empty());
             });
         }
     });
     // Replacement does not mutate the immutable ruleset already in use.
-    let mut old_tx = old.transaction(Request::new(b"GET"));
+    let mut old_tx = old.transaction(Request::with_uri(b"GET", b"/"));
     assert_eq!(
         old_tx.process_request_headers().unwrap(),
         Outcome::Deny {
@@ -121,7 +121,7 @@ fn all_extensions_compose_across_borrowed_scoped_thread_reuse_and_ruleset_replac
             rule_id: 9981
         }
     );
-    let mut new_tx = replacement.transaction(Request::new(b"GET"));
+    let mut new_tx = replacement.transaction(Request::with_uri(b"GET", b"/"));
     assert_eq!(
         new_tx.process_request_headers().unwrap(),
         Outcome::Deny {
