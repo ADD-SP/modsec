@@ -261,3 +261,7 @@ reversed include order, fresh matching/nonmatching transactions, and an explicit
 missing-include failure before either producer emits transaction output. File
 configuration inputs, successful load counts, and effective rule observations
 are checked separately. No corpus, network, or security scenario is used.
+
+### Synthetic paired file-profile KAT
+
+`test_static_file_profile_pair.py` runs both local producers against the same immutable fruit fixture bytes and one fixed three-file profile tree. Each producer loads that tree once and observes two ordered stages in fresh transactions. The Rust source receipt is checked independently; native invocation, loader output, stdout, stderr, and exit status remain separate evidence. A single `paired_report` joins both observed sides by fixture digest, test ordinal, and stage ordinal. Producer assertion dispositions are distinct from comparison of retained ordered IDs. This narrow local KAT is not a compatibility claim and does not establish that Rust proves native file reads. Missing, malformed, altered, or absent evidence remains unavailable, not a verified pairing.
