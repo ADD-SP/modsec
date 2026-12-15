@@ -599,7 +599,10 @@ mod tests {
             .unwrap();
         assert_eq!(source.kind(), LoadErrorKind::Syntax);
         assert!(source.source().is_some(), "byte-range cause was lost");
-        assert!(source.diagnostic_range().is_none(), "expanded-buffer offset must not be exposed as a child-local range");
+        assert!(
+            source.diagnostic_range().is_none(),
+            "expanded-buffer offset must not be exposed as a child-local range"
+        );
         assert!(source.to_string().contains("line 1:"));
 
         fs::write(dir.join("child.conf"), "SecRule ARGS \"unterminated\n").unwrap();
@@ -635,10 +638,24 @@ mod tests {
     fn included_error_after_multibyte_parent_never_reports_expanded_offset_as_child_offset() {
         let dir = directory();
         fs::create_dir_all(&dir).unwrap();
-        fs::write(dir.join("main.conf"), "# 🍐 parent padding\nInclude child.conf\n").unwrap();
-        fs::write(dir.join("child.conf"), "SecRule ARGS \"@validateByteRange 0-300\" \"id:no,phase:1,pass\"\n").unwrap();
-        let error = super::super::Engine.load_file(dir.join("main.conf")).unwrap_err();
-        let source = error.source().unwrap().downcast_ref::<super::super::LoadError>().unwrap();
+        fs::write(
+            dir.join("main.conf"),
+            "# 🍐 parent padding\nInclude child.conf\n",
+        )
+        .unwrap();
+        fs::write(
+            dir.join("child.conf"),
+            "SecRule ARGS \"@validateByteRange 0-300\" \"id:no,phase:1,pass\"\n",
+        )
+        .unwrap();
+        let error = super::super::Engine
+            .load_file(dir.join("main.conf"))
+            .unwrap_err();
+        let source = error
+            .source()
+            .unwrap()
+            .downcast_ref::<super::super::LoadError>()
+            .unwrap();
         assert!(source.diagnostic_range().is_none());
         assert!(matches!(error, SourceError::RuleAt { path, .. } if path.ends_with("child.conf")));
         fs::remove_dir_all(dir).unwrap();
