@@ -19,6 +19,29 @@ UPSTREAM_PER_CASE_CONFIG = "SecDebugLogLevel 9\n"
 CHILD_TIMEOUT_SECONDS = 30
 
 
+class JsonNumber(int):
+    """Integer retaining its source token for request protocol fields."""
+    def __new__(cls, token):
+        value = super().__new__(cls, token)
+        value.token = token
+        return value
+
+
+class JsonDecimal(float):
+    """Decimal retaining its source token for request protocol fields."""
+    def __new__(cls, token):
+        value = super().__new__(cls, token)
+        value.token = token
+        return value
+
+
+def preserve_http_version_token(case):
+    request = case.get("request") if isinstance(case, dict) else None
+    version = request.get("http_version") if isinstance(request, dict) else None
+    if isinstance(version, (JsonNumber, JsonDecimal)):
+        request["http_version"] = version.token
+
+
 def finish_child(child, timeout=CHILD_TIMEOUT_SECONDS):
     """Bound child shutdown and drain every remaining output byte/line."""
     try:
@@ -267,9 +290,9 @@ def main():
     for path in sorted(root.rglob("*.json")):
         try:
             raw = path.read_bytes()
-            decoder = json.JSONDecoder()
+            decoder = json.JSONDecoder(parse_float=JsonDecimal, parse_int=JsonNumber)
             source_text = raw.decode("utf-8")
-            records = json.loads(source_text)
+            records = json.loads(source_text, parse_float=JsonDecimal, parse_int=JsonNumber)
         except (OSError, UnicodeError, json.JSONDecodeError) as e:
             print(json.dumps({"source": str(path), "disposition": "invalid_fixture", "reason": str(e)}))
             totals["errors"] += 1
@@ -287,6 +310,7 @@ def main():
             continue
         cursor += 1
         for index, case in enumerate(records):
+            preserve_http_version_token(case)
             source_id = f"{path}:{index}"
             while cursor < len(source_text) and (source_text[cursor].isspace() or source_text[cursor] == ","):
                 cursor += 1

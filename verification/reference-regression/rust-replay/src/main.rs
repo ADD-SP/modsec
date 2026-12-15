@@ -15,9 +15,13 @@ fn decode(s: &str) -> Result<Vec<u8>, &'static str> {
 fn read_bytes<'a>(it: &mut impl Iterator<Item = &'a str>) -> Result<Vec<u8>, &'static str> {
     decode(it.next().ok_or("missing_frame_field")?)
 }
-fn read_optional<'a>(it: &mut impl Iterator<Item = &'a str>) -> Result<Option<Vec<u8>>, &'static str> {
+fn read_optional<'a>(
+    it: &mut impl Iterator<Item = &'a str>,
+) -> Result<Option<Vec<u8>>, &'static str> {
     let value = it.next().ok_or("missing_frame_field")?;
-    if value == "-" { return Ok(None); }
+    if value == "-" {
+        return Ok(None);
+    }
     decode(value.strip_prefix('+').ok_or("invalid_optional_field")?).map(Some)
 }
 #[derive(Debug)]
@@ -114,12 +118,24 @@ fn process(line: &str) -> String {
             .load(&rules)
             .map_err(|e| ReplayError::Load(e.to_string()))?;
         let mut request = Request::with_uri(&method, &uri).with_headers(&headers);
-        if let Some(value) = remote_addr.as_deref() { request = request.with_remote_addr(value); }
-        if let Some(value) = remote_port.as_deref() { request = request.with_remote_port(value); }
-        if let Some(value) = server_addr.as_deref() { request = request.with_server_addr(value); }
-        if let Some(value) = server_port.as_deref() { request = request.with_server_port(value); }
-        if let Some(value) = http_version.as_deref() { request = request.with_protocol(value); }
-        if body_present { request = request.with_request_body(&body); }
+        if let Some(value) = remote_addr.as_deref() {
+            request = request.with_remote_addr(value);
+        }
+        if let Some(value) = remote_port.as_deref() {
+            request = request.with_remote_port(value);
+        }
+        if let Some(value) = server_addr.as_deref() {
+            request = request.with_server_addr(value);
+        }
+        if let Some(value) = server_port.as_deref() {
+            request = request.with_server_port(value);
+        }
+        if let Some(value) = http_version.as_deref() {
+            request = request.with_protocol(value);
+        }
+        if body_present {
+            request = request.with_request_body(&body);
+        }
         if let Some(status) = status {
             if !(100..=999).contains(&status) {
                 return Err(ReplayError::Frame("invalid_response_status".to_owned()));
@@ -250,10 +266,15 @@ mod tests {
     fn malformed_and_bad_frame_are_errors() {
         assert!(process("1\tzz\t47\t2f\t0").starts_with("frame_error\tinvalid_hex"));
         assert!(
-            process("1\t53656352756c65456e67696e65204f6e\t47\t2f\t0\t-\t-\t-\t-\t-\t0\t\t-1\t-\t-1\t-1")
-                .starts_with("observed\t")
+            process(
+                "1\t53656352756c65456e67696e65204f6e\t47\t2f\t0\t-\t-\t-\t-\t-\t0\t\t-1\t-\t-1\t-1"
+            )
+            .starts_with("observed\t")
         );
-        assert!(process("1\t00\t47\t2f\t0\t-\t-\t-\t-\t-\t0\t\t-1\t-\t-1\t-1").starts_with("load_error\t"));
+        assert!(
+            process("1\t00\t47\t2f\t0\t-\t-\t-\t-\t-\t0\t\t-1\t-\t-1\t-1")
+                .starts_with("load_error\t")
+        );
     }
     #[test]
     fn multiline_rules_and_separate_records_keep_framing() {

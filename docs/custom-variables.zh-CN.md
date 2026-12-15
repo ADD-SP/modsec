@@ -1,0 +1,35 @@
+# 自定义变量
+
+`Variable` 提供者在加载规则前同步注册到 `VariableRegistry`，并实现
+`Send + Sync`。`Engine::load_with_variables` 在编译时解析已注册目标名称，
+并将提供者句柄保存在不可变规则集中。名称仅允许 ASCII 字母数字和下划线，
+且不区分大小写；未注册的名称仍会导致加载错误。
+
+标量或无名称序列实现 `resolve`。选择器是规则中的完整字节形式（例如
+`FRUIT` 或 `FRUIT:green`）；未知选择器返回 `None`，已知但为空的集合返回
+`Some(vec![])`。结果中的每个字节向量都会按顺序独立匹配。带可观察成员键的
+集合可实现 `resolve_values`；键和值均可包含任意字节。默认实现会将
+`resolve` 的结果包装为无键值。提供者及其内部状态会被多个事务共享；可变状态
+须自行同步，不要把请求局部数据存入共享状态。API 使用自有结果，使规则集安全
+共享，同时事务仍可借用请求数据。
+
+```rust
+use modsec::{Engine, Variable, VariableRegistry};
+#[derive(Debug)] struct Tenant;
+impl Variable for Tenant {
+    fn resolve(&self, selector: &[u8]) -> Option<Vec<Vec<u8>>> {
+        (selector == b"TENANT").then(|| vec![b"acme".to_vec()])
+    }
+}
+let mut variables = VariableRegistry::new();
+variables.register("tenant", Tenant)?;
+let rules = Engine.load_with_variables(
+    "SecRuleEngine On\nSecRule TENANT \"@streq acme\" \"id:1,phase:1,pass\"",
+    &variables,
+)?;
+# let _ = rules;
+# Ok::<(), Box<dyn std::error::Error>>(())
+```
+
+自定义变量目前参与普通请求变量规则求值，但不是事务修改 API。无法保持提供者
+语义的目标更新和计数目标形式会被拒绝。

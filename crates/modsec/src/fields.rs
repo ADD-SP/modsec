@@ -18,6 +18,7 @@ pub struct Request<'a> {
     form_arguments: Option<&'a [Argument<'a>]>,
     multipart_arguments: Option<&'a [OwnedArgument<'a>]>,
     multipart_part_headers: Option<&'a [Option<&'a [u8]>]>,
+    multipart_file_sizes: Option<&'a [usize]>,
     request_body: Option<&'a [u8]>,
     response_headers: Option<&'a [Header<'a>]>,
     response_body: Option<&'a [u8]>,
@@ -45,6 +46,7 @@ impl<'a> Request<'a> {
             form_arguments: None,
             multipart_arguments: None,
             multipart_part_headers: None,
+            multipart_file_sizes: None,
             request_body: None,
             response_headers: None,
             response_body: None,
@@ -168,6 +170,15 @@ impl<'a> Request<'a> {
 
     pub(crate) fn multipart_part_headers(&self) -> Option<&'a [Option<&'a [u8]>]> {
         self.multipart_part_headers
+    }
+
+    pub(crate) fn with_multipart_file_sizes(mut self, sizes: &'a [usize]) -> Self {
+        self.multipart_file_sizes = Some(sizes);
+        self
+    }
+
+    pub(crate) fn multipart_file_sizes(&self) -> Option<&'a [usize]> {
+        self.multipart_file_sizes
     }
 
     pub(crate) fn multipart_arguments(&self) -> Option<&'a [OwnedArgument<'a>]> {
@@ -299,6 +310,18 @@ impl<'a> Request<'a> {
     /// Response status code, or None when not supplied.
     pub fn response_status(&self) -> Option<u16> {
         self.response_status
+    }
+
+    /// Hide the host's staged response status from request-phase rule evaluation.
+    pub(crate) fn without_response_status(mut self) -> Self {
+        self.response_status = None;
+        self
+    }
+
+    /// Hide host-staged response bytes until the response-body phase.
+    pub(crate) fn without_response_body(mut self) -> Self {
+        self.response_body = None;
+        self
     }
 
     /// Response protocol/version bytes, or None when omitted.

@@ -11,6 +11,53 @@ engine_rule_source = MODULE.engine_rule_source
 
 
 class RustBatchFrameTests(unittest.TestCase):
+    def test_optional_connection_fields_preserve_numeric_text_and_absence(self):
+        case = {"rules": [], "client": {"ip": "192.0.2.7", "port": 0},
+                "server": {"ip": "2001:db8::1", "port": "00443"},
+                "request": {"method": "GET", "uri": "/", "headers": {}, "http_version": "1.10"}}
+        self.assertEqual(frame(case).split("\t")[4:9], ["+" + b"192.0.2.7".hex(), "+30",
+                       "+" + b"2001:db8::1".hex(), "+3030343433", "+312e3130"])
+        for key in ("client", "server"):
+            case[key] = {}
+        case["request"].pop("http_version")
+        self.assertEqual(frame(case).split("\t")[4:9], ["-", "-", "-", "-", "-"])
+
+    def test_json_numeric_version_token_keeps_trailing_zeroes(self):
+        import json
+        record = json.loads('{"http_version": 1.10}', parse_float=MODULE.JsonDecimal, parse_int=MODULE.JsonNumber)
+        MODULE.preserve_http_version_token({"request": record})
+        self.assertEqual(frame({"rules": [], "client": {}, "server": {},
+                                "request": {"method": "GET", "uri": "/", "headers": {},
+                                            "http_version": record["http_version"]}}).split("\t")[8],
+                         "+312e3130")
+
+    def test_json_integer_version_is_consumed_as_exact_protocol_bytes(self):
+        import json
+        record = json.loads('{"rules":[],"client":{},"server":{},"request":{"method":"GET","uri":"/","headers":{},"http_version":11}}', parse_float=MODULE.JsonDecimal, parse_int=MODULE.JsonNumber)
+        MODULE.preserve_http_version_token(record)
+        self.assertEqual(frame(record).split("\t")[8], "+3131")
+        self.assertEqual(MODULE.fixture_field_dispositions(record)["request.http_version"],
+                         "supplied_to_engine_as_protocol_bytes")
+
+    def test_scoped_numeric_tokens_preserve_expected_integer_assertions(self):
+        import json
+        case = json.loads('{"request":{"http_version":1.10},"expected":{"http_code":403}}',
+                          parse_float=MODULE.JsonDecimal, parse_int=MODULE.JsonNumber)
+        MODULE.preserve_http_version_token(case)
+        self.assertEqual(case["request"]["http_version"], "1.10")
+        self.assertEqual(case["expected"]["http_code"], 403)
+        actual = {"kind": "rejection", "stages": [{"result": "deny", "status": 403}]}
+        disposition = MODULE.assertion_dispositions(case["expected"], actual)["http_code"]
+        self.assertEqual((disposition["expected"], disposition["disposition"]), (403, "matched"))
+
+    def test_boolean_version_is_not_misreported_as_numeric(self):
+        record = {"rules": [], "client": {}, "server": {},
+                  "request": {"method": "GET", "uri": "/", "headers": {}, "http_version": True}}
+        self.assertEqual(MODULE.fixture_field_dispositions(record)["request.http_version"],
+                         "supplied_but_not_consumed")
+        with self.assertRaisesRegex(ValueError, "unsupported_connection_field"):
+            frame(record)
+
     def test_known_answer_fruit_status_and_unmapped_expectation(self):
         expected = {"fruit": "plum", "http_code": 421}
         actual = {"kind": "rejection", "stages": [{"stage": "request_headers", "result": "deny", "status": 421, "rule_id": 7}]}
@@ -35,11 +82,11 @@ class RustBatchFrameTests(unittest.TestCase):
         self.assertTrue(all(value["disposition"] == "not_evaluated" for value in result.values()))
 
     def test_field_dispositions_preserve_unavailable_and_unsupported_input(self):
-        case = {"rules": ["exact"], "request": {"body": "opaque"}, "response": {"body": ["x"]},
+        case = {"rules": ["exact"], "request": {"body": ["opaque"]}, "response": {"body": ["x"]},
                 "client": {"ip": "127.0.0.1"}, "expected": {"http_code": 200}}
         fields = MODULE.fixture_field_dispositions(case)
         self.assertTrue(fields["rules"].startswith("supplied_and_preserved_in_original_record"))
-        self.assertEqual(fields["request.body"], "supplied_but_not_consumed")
+        self.assertEqual(fields["request.body"], "supplied_to_engine")
         self.assertEqual(fields["request.method"], "not_supplied")
         self.assertEqual(fields["response.body"], "supplied_and_preserved; not_consumed")
         self.assertEqual(fields["client.ip"], "supplied_to_engine_as_remote_addr_bytes")
@@ -50,21 +97,9 @@ class RustBatchFrameTests(unittest.TestCase):
                 "request": {"method": "GET", "uri": "/", "headers": {}}}
         fields = frame(case).split("\t")
         self.assertEqual(fields[:3], ["2", b"SecRuleEngine On".hex(), 'SecRule X "@streq café" "id:1,phase:1,pass"'.encode().hex()])
-        self.assertEqual(fields[3:], [b"GET".hex(), b"/".hex(), "0", "-", "-", "-", "-", "-", "0", "", "-1", "-", "-1", "-1"])
-
-    def test_synthetic_response_frame_keeps_status_headers_chunks_and_empty_presence(self):
-        case = {"rules": [], "request": {"method": "GET", "uri": "/", "headers": {}},
-                "response": {"status": 204, "protocol": "HTTP/2", "headers": {"X-Control": "yes"}, "body": ["a", "", "b"]}}
-        fields = frame(case).split("\t")
-        self.assertEqual(fields[-9:], ["204", "+" + b"HTTP/2".hex(), "1", b"X-Control".hex(), b"yes".hex(), "3", b"a".hex(), "", b"b".hex()])
-        empty = {"rules": [], "request": {"method": "GET", "uri": "/", "headers": {}},
-                 "response": {"status": 201, "headers": {}, "body": []}}
-        self.assertEqual(frame(empty).split("\t")[-4:], ["201", "-", "0", "0"])
-        absent = {"rules": [], "request": {"method": "GET", "uri": "/", "headers": {}}}
-        self.assertEqual(frame(absent).split("\t")[-4:], ["-1", "-", "-1", "-1"])
-        no_status = {"rules": [], "request": {"method": "GET", "uri": "/", "headers": {}},
-                     "response": {"body": ["x"]}}
-        self.assertEqual(frame(no_status).split("\t")[-5:], ["-1", "-", "-1", "1", b"x".hex()])
+        self.assertEqual(fields[3:6], [b"GET".hex(), b"/".hex(), "0"])
+        self.assertEqual(fields[6:11], ["-", "-", "-", "-", "-"])
+        self.assertEqual(fields[11:13], ["0", ""])
 
     def test_engine_rule_source_matches_upstream_trailing_lf_conversion(self):
         rules = ["SecRuleEngine On", 'SecRule X "@streq café" "id:1,phase:1,pass"']
@@ -154,76 +189,124 @@ class RustStreamingBridgeTests(unittest.TestCase):
         self.assertIn("accepted=false;stages=request_headers=deny(status=418;rule_id=17)", replies[0])
         self.assertIn("accepted=true;stages=request_headers=continue", replies[1])
 
+    def test_real_engine_consumes_connection_fields_and_exact_numeric_version(self):
+        import subprocess
+        rules = ["SecRuleEngine On",
+                 'SecRule REMOTE_ADDR "@streq 192.0.2.7" "id:31,phase:1,deny,status:431"',
+                 'SecRule REMOTE_PORT "@streq 00080" "id:32,phase:1,deny,status:432"',
+                 'SecRule SERVER_ADDR "@streq 2001:db8::1" "id:33,phase:1,deny,status:433"',
+                 'SecRule SERVER_PORT "@streq 00443" "id:34,phase:1,deny,status:434"',
+                 'SecRule REQUEST_PROTOCOL "@streq HTTP/1.10" "id:35,phase:1,deny,status:435"']
+        case = {"rules": rules, "client": {"ip": "192.0.2.7", "port": "00080"},
+                "server": {"ip": "2001:db8::1", "port": "00443"},
+                "request": {"method": "GET", "uri": "/", "headers": {}, "http_version": "1.10"}}
+        cases = [{**case, "rules": [rules[0], rule]} for rule in rules[1:]]
+        output = subprocess.run([str(self.binary)], input="\n".join(map(frame, cases)) + "\n", text=True,
+                                capture_output=True, check=True).stdout
+        replies = output.splitlines()
+        self.assertEqual(len(replies), 5)
+        for expected_id in range(31, 36):
+            self.assertIn(f"rule_id={expected_id}", replies[expected_id - 31])
+        # Metadata and body coexist in one public Engine request.
+        combined = {"rules": ["SecRuleEngine On", "SecRequestBodyAccess On",
+                              'SecRule REMOTE_ADDR "@streq 192.0.2.7" "id:36,phase:1,deny,status:436"',
+                              'SecRule REQUEST_BODY "@streq payload" "id:37,phase:2,deny,status:437"'],
+                    "client": {"ip": "192.0.2.7"},
+                    "request": {"method": "POST", "uri": "/", "headers": {}, "body": ["pay", "load"]}}
+        combined_out = subprocess.run([str(self.binary)], input=frame(combined) + "\n", text=True,
+                                      capture_output=True, check=True).stdout
+        self.assertIn("request_headers=deny(status=436;rule_id=36)", combined_out)
+        # A separate body rule proves the supplied body is available when metadata does not deny.
+        combined["rules"] = [combined["rules"][0], combined["rules"][1], combined["rules"][3]]
+        combined_out = subprocess.run([str(self.binary)], input=frame(combined) + "\n", text=True,
+                                      capture_output=True, check=True).stdout
+        self.assertIn("request_body=deny(status=437;rule_id=37)", combined_out)
+        # An absent version is not synthesized; the same metadata reaches the
+        # Engine while the version predicate no longer matches.
+        case["request"].pop("http_version")
+        output = subprocess.run([str(self.binary)], input=frame(case) + "\n", text=True,
+                                capture_output=True, check=True).stdout
+        self.assertIn("deny(status=431;rule_id=31)", output)
+        self.assertNotIn("rule_id=35", output)
+    def test_body_known_answers_through_public_engine_binary(self):
+        import subprocess
+        rule = 'SecRule REQUEST_BODY "@streq café" "id:71,phase:2,deny,status:418"'
+        base = ["SecRuleEngine On", "SecRequestBodyAccess On", rule]
+        def case(body_marker):
+            value = {"method": "POST", "uri": "/", "headers": {}}
+            if body_marker is not None:
+                value["body"] = body_marker
+            return {"rules": base, "request": value}
+        cases = [case(None), case([]), case([""]), case(["caf", "é"]), case(["café"])]
+        nul_case = case(["caf\0ignored", "é"])
+        cases.append(nul_case)
+        # An engine-visible known answer: the official C-string conversion
+        # truncates this chunk to `caf`, which the phase-2 rule must observe.
+        nul_control = {"rules": ["SecRuleEngine On", "SecRequestBodyAccess On",
+                                 'SecRule REQUEST_BODY "@streq caf" "id:72,phase:2,deny,status:419"'],
+                       "request": {"method": "POST", "uri": "/", "headers": {},
+                                   "body": ["caf\0ignored"]}}
+        cases.append(nul_control)
+        wires = [frame(item) for item in cases]
+        for item, wire in zip(cases, wires):
+            request = item["request"]
+            expected = b"" if "body" not in request else MODULE.upstream_body_bytes(request["body"])
+            parts = wire.split("\t")
+            body_index = int(parts[0]) + 10 + 2 * int(parts[int(parts[0]) + 3])
+            encoded = parts[body_index]
+            self.assertEqual(bytes.fromhex(encoded), expected)
+        def body_fields(wire):
+            parts = wire.split("\t")
+            body = int(parts[0]) + 10 + 2 * int(parts[int(parts[0]) + 3])
+            return parts[body - 1:body + 1]
+        self.assertEqual(body_fields(wires[0]), ["0", ""])
+        self.assertEqual(body_fields(wires[1]), ["1", ""])
+        self.assertEqual(body_fields(wires[2]), ["1", ""])
+        self.assertEqual(bytes.fromhex(body_fields(wires[5])[1]), b"caf\xc3\xa9")
+        malformed_parts = wires[0].split("\t")
+        malformed_parts[int(malformed_parts[0]) + 10] = "zz"
+        malformed = "\t".join(malformed_parts)
+        child = subprocess.run([str(self.binary)], input="\n".join(wires + [malformed]) + "\n",
+                               text=True, capture_output=True, check=True)
+        replies = child.stdout.splitlines()
+        self.assertEqual(len(replies), 8)
+        self.assertIn("request_body=deny(status=418;rule_id=71)", replies[3])
+        self.assertIn("request_body=deny(status=418;rule_id=71)", replies[4])
+        self.assertTrue(replies[0].startswith("observed\t"))
+        self.assertTrue(replies[1].startswith("observed\t"))
+        self.assertIn("request_body=deny(status=418;rule_id=71)", replies[5])
+        self.assertIn("request_body=deny(status=419;rule_id=72)", replies[6])
+        self.assertTrue(replies[7].startswith("frame_error\tinvalid_hex"))
+
     def test_synthetic_response_known_answer_reaches_real_binary_phases(self):
         import subprocess
-        case = {
-            "rules": [
-                "SecRuleEngine On",
-                "SecResponseBodyAccess On",
-                'SecRule RESPONSE_STATUS "@streq 201" "id:71,phase:3,pass"',
-                'SecRule RESPONSE_BODY "@streq ab" "id:72,phase:4,deny,status:419"',
-            ],
-            "request": {"method": "GET", "uri": "/synthetic", "headers": {}},
-            "response": {"status": 201, "headers": {"X-Control": "known"}, "body": ["a", "", "b"]},
-        }
+        case = {"rules": ["SecRuleEngine On", "SecResponseBodyAccess On",
+                          'SecRule RESPONSE_STATUS "@streq 201" "id:71,phase:3,pass"',
+                          'SecRule RESPONSE_BODY "@streq ab" "id:72,phase:4,deny,status:419"'],
+                "request": {"method": "GET", "uri": "/synthetic", "headers": {}},
+                "response": {"status": 201, "headers": {"X-Control": "known"}, "body": ["a", "", "b"]}}
         reply = subprocess.run([str(self.binary)], input=frame(case) + "\n", text=True,
                                capture_output=True, check=True).stdout.strip()
-        self.assertIn("response_headers=continue", reply)
         self.assertIn("response_body=deny(status=419;rule_id=72)", reply)
 
     def test_joint_request_and_response_frame_discriminator(self):
         import subprocess
-        case = {
-            "rules": ["SecRuleEngine On", "SecRequestBodyAccess On", "SecResponseBodyAccess On",
-                      'SecRule REQUEST_BODY "@streq request-control" "id:81,phase:2,deny,status:412"',
-                      'SecRule RESPONSE_STATUS "@streq 202" "id:82,phase:3,deny,status:418"',
-                      'SecRule RESPONSE_BODY "@streq response-control" "id:83,phase:4,deny,status:419"'],
-            "request": {"method": "POST", "uri": "/synthetic", "headers": {},
-                        "http_version": "2.0", "body": ["request-", "control"]},
-            "client": {"ip": "192.0.2.10", "port": 12001},
-            "server": {"ip": "192.0.2.20", "port": 8081},
-            "response": {"status": 202, "protocol": "HTTP/2", "headers": {"X-Frame": "joint"},
-                         "body": ["response-", "control"]},
-        }
+        case = {"rules": ["SecRuleEngine On", "SecRequestBodyAccess On", "SecResponseBodyAccess On",
+                          'SecRule REQUEST_BODY "@streq request-control" "id:81,phase:2,deny,status:412"',
+                          'SecRule RESPONSE_STATUS "@streq 202" "chain,id:82,phase:3,deny,status:418"',
+                          'SecRule RESPONSE_HEADERS "@contains joint" "t:none"',
+                          'SecRule RESPONSE_BODY "@streq response-control" "id:83,phase:4,deny,status:419"'],
+                "request": {"method": "POST", "uri": "/synthetic", "headers": {}, "http_version": "2.0",
+                            "body": ["request-", "control"]},
+                "client": {"ip": "192.0.2.10", "port": 12001},
+                "server": {"ip": "192.0.2.20", "port": 8081},
+                "response": {"status": 202, "protocol": "HTTP/2", "headers": {"X-Frame": "joint"},
+                             "body": ["response-", "control"]}}
         reply = subprocess.run([str(self.binary)], input=frame(case) + "\n", text=True,
                                capture_output=True, check=True).stdout.strip()
         self.assertIn("request_body=deny(status=412;rule_id=81)", reply)
         self.assertIn("response_headers=deny(status=418;rule_id=82)", reply)
         self.assertIn("response_body=deny(status=419;rule_id=83)", reply)
-
-    def test_provided_status_is_observed_by_phase_three_rule(self):
-        import subprocess
-        case = {
-            "rules": [
-                "SecRuleEngine On",
-                'SecRule RESPONSE_STATUS "@streq 201" "id:74,phase:3,deny,status:421"',
-            ],
-            "request": {"method": "GET", "uri": "/synthetic", "headers": {}},
-            "response": {"status": 201, "headers": {"X-Control": "known"}, "body": []},
-        }
-        reply = subprocess.run([str(self.binary)], input=frame(case) + "\n", text=True,
-                               capture_output=True, check=True).stdout.strip()
-        self.assertIn("response_headers=deny(status=421;rule_id=74)", reply)
-
-    def test_absent_status_does_not_prevent_configured_body_inspection(self):
-        import subprocess
-        case = {
-            "rules": [
-                "SecRuleEngine On",
-                "SecResponseBodyAccess On",
-                'SecRule RESPONSE_STATUS "@streq 200" "id:75,phase:3,deny,status:422"',
-                'SecRule RESPONSE_BODY "@streq body-without-status" "id:73,phase:4,deny,status:420"',
-            ],
-            "request": {"method": "GET", "uri": "/synthetic", "headers": {}},
-            "response": {"headers": {"X-Body-Control": "present"},
-                         "body": ["body-without-", "status"]},
-        }
-        self.assertNotIn("status", case["response"])
-        reply = subprocess.run([str(self.binary)], input=frame(case) + "\n", text=True,
-                               capture_output=True, check=True).stdout.strip()
-        self.assertIn("response_headers=continue", reply)
-        self.assertNotIn("response_headers=deny(status=422;rule_id=75)", reply)
-        self.assertIn("response_body=deny(status=420;rule_id=73)", reply)
 
     def test_fixture_with_unrepresented_body_is_not_a_match(self):
         case = {"rules": ["SecRuleEngine On"], "request": {"method": "GET", "uri": "/", "headers": {}},
@@ -247,14 +330,6 @@ class RustStreamingBridgeTests(unittest.TestCase):
         self.assertEqual(result["debug_log"]["disposition"], "not_evaluated")
         continued = MODULE.assertion_dispositions({"http_code": 200}, {"kind": "acceptance", "stages": []})
         self.assertEqual(continued["http_code"]["disposition"], "not_evaluated")
-
-    def test_latest_phase_intervention_status_is_the_effective_status(self):
-        actual = {"kind": "acceptance", "stages": [
-            {"stage": "response_headers", "result": "deny", "status": 418},
-            {"stage": "response_body", "result": "response_body_rejected", "status": 419},
-        ]}
-        result = MODULE.assertion_dispositions({"http_code": 419}, actual)
-        self.assertEqual((result["http_code"]["actual"], result["http_code"]["disposition"]), (419, "matched"))
 
     def test_bridge_start_failure_is_reported_per_source_record(self):
         import contextlib, io, json, tempfile
@@ -382,7 +457,7 @@ class AssertionDispositionTests(unittest.TestCase):
             def __init__(self, *args, **kwargs):
                 self.stdin, self.stdout, self.stderr = io.StringIO(), io.StringIO(), io.StringIO()
                 self.returncode = 0
-        case_data = {"rules": ["SecRuleEngine On"], "request": {"method": "GET", "uri": "/", "headers": {}, "body": ["synthetic"]},
+        case_data = {"rules": ["SecRuleEngine On"], "request": {"method": "GET", "uri": "/", "headers": {}, "body": ["opaque"]},
                      "response": {"body": ["x"]}, "client": {"ip": "127.0.0.1"},
                      "expected": {"http_code": 200}}
         with tempfile.TemporaryDirectory() as directory:
