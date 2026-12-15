@@ -187,5 +187,24 @@ class PairedReportTests(unittest.TestCase):
         self.assertEqual(result["run_status"], "incomplete")
         self.assertEqual(result["rows"][1]["native"], [])
 
+    def test_unaccounted_extra_source_entries_prevent_pass_and_remain_traceable(self):
+        inv = inventory()
+        inv["files"][0]["tests"][0]["stages"] = [inv["files"][0]["tests"][0]["stages"][0]]
+        # The inventory pair itself is wholly successful; extra records must
+        # still make the overall run incomplete rather than disappear.
+        inv["files"][0]["tests"][0]["stages"][0]["expectation"] = {"log": {"expect_id": 41}}
+        for extra, category in (({"raw": "malformed-native"}, "malformed"),
+                                ({**observation("native", 8, [41])}, "unmatched")):
+            with self.subTest(category=category):
+                result = paired_report(inv, [observation("native", 0, [41]), extra],
+                                       [observation("rust", 0, [41])])
+                self.assertEqual(result["rows"][0]["native_vs_expected"], "pass")
+                self.assertEqual(result["rows"][0]["rust_vs_expected"], "pass")
+                self.assertEqual(result["rows"][0]["observed_behavior_agreement"], "equal")
+                self.assertEqual(result["run_status"], "incomplete")
+                accounted = result[category]["native"][0]
+                self.assertEqual(accounted["index"], 1)
+                self.assertEqual(accounted["raw"], extra)
+
 if __name__ == "__main__":
     unittest.main()

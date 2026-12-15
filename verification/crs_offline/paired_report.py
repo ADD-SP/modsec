@@ -178,7 +178,12 @@ def paired_report(inventory: dict[str, Any], native: list[Any], rust: list[Any])
             for key, records in indexed[producer].items()
             for index, record in records if index not in consumed[producer]
         ]
-    complete = bool(rows) and all(row["native_vs_expected"] != "unavailable" and
+    # Every supplied source entry must be attributable to an inventory slot.
+    # Keep malformed and valid-but-unmatched entries separately traceable above,
+    # but never let otherwise successful pairs hide either class.
+    unaccounted = bool(malformed["native"] or malformed["rust"] or
+                       unmatched["native"] or unmatched["rust"])
+    complete = bool(rows) and not unaccounted and all(row["native_vs_expected"] != "unavailable" and
                                   row["rust_vs_expected"] != "unavailable" and
                                   row["observed_behavior_agreement"] != "unavailable" for row in rows)
     passed = complete and all(row["native_vs_expected"] == "pass" and row["rust_vs_expected"] == "pass"
