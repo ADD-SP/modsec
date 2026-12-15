@@ -779,6 +779,8 @@ pub(super) fn compile(
                 } else {
                     None
                 };
+                let word_operator = name.eq_ignore_ascii_case("@containsWord");
+                let strmatch_operator = name.eq_ignore_ascii_case("@strmatch");
                 let operator = match name {
                     "@unconditionalMatch" => MethodOperator::UnconditionalMatch,
                     "@pm" => MethodOperator::Phrase(
@@ -829,6 +831,8 @@ pub(super) fn compile(
                         )
                     }
                     "@contains" => MethodOperator::String(StringOperator::Contains),
+                    _ if word_operator => MethodOperator::String(StringOperator::ContainsWord),
+                    _ if strmatch_operator => MethodOperator::String(StringOperator::Strmatch),
                     "@beginsWith" => MethodOperator::String(StringOperator::BeginsWith),
                     "@endsWith" => MethodOperator::String(StringOperator::EndsWith),
                     "@within" => MethodOperator::String(StringOperator::Within),

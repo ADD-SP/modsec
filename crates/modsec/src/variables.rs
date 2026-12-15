@@ -126,6 +126,36 @@ pub struct Value<'a> {
 pub struct RequestVariables;
 
 impl RequestVariables {
+    pub(crate) fn multipart_part_header_count(request: &Request<'_>, key: &[u8]) -> Option<usize> {
+        let headers = request.multipart_part_headers()?;
+        let arguments = request.multipart_arguments()?;
+        Some(
+            headers
+                .iter()
+                .enumerate()
+                .filter_map(|(index, raw)| {
+                    let argument = arguments.get(index)?;
+                    if !argument.name.as_bytes().eq_ignore_ascii_case(key) {
+                        return None;
+                    }
+                    let raw = raw.as_ref()?;
+                    let mut names: Vec<&[u8]> = Vec::new();
+                    for line in raw.split(|byte| *byte == b'\n') {
+                        let line = line.strip_suffix(b"\r").unwrap_or(line);
+                        let Some(colon) = line.iter().position(|byte| *byte == b':') else {
+                            continue;
+                        };
+                        let name = &line[..colon];
+                        if !names.iter().any(|seen| seen.eq_ignore_ascii_case(name)) {
+                            names.push(name);
+                        }
+                    }
+                    Some(names.len())
+                })
+                .sum(),
+        )
+    }
+
     /// Resolve a scalar or collection selector. `None` means unsupported or
     /// absent input; `Some(&[])` means a supported, present empty collection.
     pub fn resolve<'a>(request: &'a Request<'_>, selector: &[u8]) -> Option<Vec<Value<'a>>> {
