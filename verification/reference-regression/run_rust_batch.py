@@ -58,6 +58,11 @@ def hx(value):
     return value.encode("utf-8").hex()
 
 
+def upstream_body_bytes(chunks):
+    """Mirror regression_test.cc C-string insertion for each body chunk."""
+    return b"".join(chunk.encode("utf-8").split(b"\0", 1)[0] for chunk in chunks)
+
+
 def engine_rule_source(rules):
     """Match regression_test.cc: append each decoded JSON rule and LF."""
     return "".join(rule + "\n" for rule in rules)
@@ -113,11 +118,19 @@ def fixture_field_dispositions(case):
         if not isinstance(request, dict) or field not in request:
             result[f"request.{field}"] = "not_supplied"
         else:
-            result[f"request.{field}"] = "supplied_to_phase1_adapter" if field in ("method", "uri", "headers") else "supplied_but_not_consumed"
+            result[f"request.{field}"] = "supplied_to_engine" if field in ("method", "uri", "headers", "body") and (field != "body" or isinstance(request.get(field), list)) else "supplied_but_not_consumed"
     if isinstance(request, dict):
         for field in request:
-            if field not in ("method", "uri", "headers"):
+            if field not in ("method", "uri", "headers", "body", "http_version"):
                 result[f"request.{field}"] = "supplied_but_not_consumed"
+            elif field == "http_version":
+                result[f"request.{field}"] = "supplied_to_engine_as_protocol_bytes" if isinstance(request[field], str) else "supplied_but_not_consumed"
+    for section, mapping in (("client", {"ip": "remote_addr", "port": "remote_port"}), ("server", {"ip": "server_addr", "port": "server_port"})):
+        values = case.get(section)
+        if isinstance(values, dict):
+            for key, target in mapping.items():
+                if key in values:
+                    result[f"{section}.{key}"] = f"supplied_to_engine_as_{target}_bytes" if isinstance(values[key], (str, int)) and not isinstance(values[key], bool) else "supplied_but_not_consumed"
     if "expected" in case:
         result["expected"] = "retained; assertions not evaluated"
     return result
@@ -146,6 +159,22 @@ def frame(case):
     fields.extend((hx(method), hx(uri), str(len(headers))))
     for name, value in headers.items():
         fields.extend((hx(name), hx(value)))
+    # Request connection metadata and body use an explicit optional-byte
+    # marker (+hex versus -), so absent and supplied-empty remain distinct.
+    def optional_bytes(value):
+        if value is None: return "-"
+        if isinstance(value, (str, int)) and not isinstance(value, bool): return "+" + hx(str(value))
+        raise ValueError("unsupported_connection_field")
+    client, server = case.get("client", {}), case.get("server", {})
+    for obj, keys in ((client, ("ip", "port")), (server, ("ip", "port"))):
+        if not isinstance(obj, dict): raise ValueError("unsupported_connection_object")
+        for key in keys: fields.append(optional_bytes(obj.get(key)))
+    fields.append(optional_bytes(request.get("http_version")))
+    body = request.get("body")
+    if "body" not in request: fields.extend(("0", ""))
+    elif isinstance(body, list) and all(isinstance(chunk, str) for chunk in body):
+        fields.extend(("1", upstream_body_bytes(body).hex()))
+    else: raise ValueError("unsupported_request_body; expected array of strings")
     # Append-only response extension: -1 means no status was supplied; zero
     # counts distinguish absent collections from explicitly empty ones.
     response = case.get("response")

@@ -42,7 +42,7 @@ class RustBatchFrameTests(unittest.TestCase):
         self.assertEqual(fields["request.body"], "supplied_but_not_consumed")
         self.assertEqual(fields["request.method"], "not_supplied")
         self.assertEqual(fields["response.body"], "supplied_and_preserved; not_consumed")
-        self.assertEqual(fields["client.ip"], "supplied_and_preserved; not_consumed")
+        self.assertEqual(fields["client.ip"], "supplied_to_engine_as_remote_addr_bytes")
         self.assertEqual(fields["expected"], "retained; assertions not evaluated")
 
     def test_multiline_rules_are_individually_exact_utf8_fields(self):
@@ -50,7 +50,7 @@ class RustBatchFrameTests(unittest.TestCase):
                 "request": {"method": "GET", "uri": "/", "headers": {}}}
         fields = frame(case).split("\t")
         self.assertEqual(fields[:3], ["2", b"SecRuleEngine On".hex(), 'SecRule X "@streq café" "id:1,phase:1,pass"'.encode().hex()])
-        self.assertEqual(fields[3:], [b"GET".hex(), b"/".hex(), "0", "-1", "-", "-1", "-1"])
+        self.assertEqual(fields[3:], [b"GET".hex(), b"/".hex(), "0", "-", "-", "-", "-", "-", "0", "", "-1", "-", "-1", "-1"])
 
     def test_synthetic_response_frame_keeps_status_headers_chunks_and_empty_presence(self):
         case = {"rules": [], "request": {"method": "GET", "uri": "/", "headers": {}},
@@ -362,7 +362,7 @@ class AssertionDispositionTests(unittest.TestCase):
             def __init__(self, *args, **kwargs):
                 self.stdin, self.stdout, self.stderr = io.StringIO(), io.StringIO(), io.StringIO()
                 self.returncode = 0
-        case_data = {"rules": ["SecRuleEngine On"], "request": {"method": "GET", "uri": "/", "headers": {}, "body": "opaque"},
+        case_data = {"rules": ["SecRuleEngine On"], "request": {"method": "GET", "uri": "/", "headers": {}, "body": ["synthetic"]},
                      "response": {"body": ["x"]}, "client": {"ip": "127.0.0.1"},
                      "expected": {"http_code": 200}}
         with tempfile.TemporaryDirectory() as directory:
@@ -378,9 +378,9 @@ class AssertionDispositionTests(unittest.TestCase):
         row = next(json.loads(line) for line in output.getvalue().splitlines() if '"source"' in line)
         self.assertEqual(row["disposition"], "phase1_only_incomplete")
         fields = row["field_disposition"]
-        self.assertEqual(fields["request.body"], "supplied_but_not_consumed")
+        self.assertEqual(fields["request.body"], "supplied_to_engine")
         self.assertEqual(fields["response.body"], "supplied_and_preserved; not_consumed")
-        self.assertEqual(fields["client.ip"], "supplied_and_preserved; not_consumed")
+        self.assertEqual(fields["client.ip"], "supplied_to_engine_as_remote_addr_bytes")
 
     def test_each_assertion_has_explicit_missing_mapping_and_provenance(self):
         result = MODULE.assertion_dispositions({"http_code": 403, "audit_log": ["event"]})

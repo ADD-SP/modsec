@@ -153,10 +153,14 @@ JSON bytes are not represented as SecLang. It also records the upstream
 per-case config source `SecDebugLogLevel 9\n`, but does **not** apply it to the
 Rust engine. It does not reproduce fixture skip gates or other configuration.
 It executes request headers, request body, response headers, response body,
-then logging in order. An append-only response frame carries status, protocol,
+then logging in order. The request frame carries five optional connection/version
+byte fields (client address/port, server address/port, HTTP version), followed
+by an explicit request-body presence bit and bytes. Absent and supplied-empty
+remain distinct. Its append-only response tail carries status, protocol,
 ordered headers and body chunks. Each component's presence is independent;
 `-1` preserves an absent status/collection and zero preserves an explicitly
-empty collection. Omitted protocol remains absent. Response header/body variables are consumed by their corresponding
+empty collection. Omitted protocol remains absent. Request connection fields
+and body reach the matching public `Request` builder methods. Response header/body variables are consumed by their corresponding
 phases. The engine exposes a contiguous borrowed body, so chunk boundaries are
 preserved on the wire but necessarily concatenated for engine consumption.
 Observed effective status is taken from the last phase `Outcome` carrying an

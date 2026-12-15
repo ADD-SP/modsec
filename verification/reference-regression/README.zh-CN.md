@@ -24,7 +24,9 @@ python3 verification/reference-regression/run_batch.py /opt/modsecurity-3.0.17/t
 构建，并使用 `cargo test --locked --manifest-path
 verification/reference-regression/rust-replay/Cargo.toml` 运行现有控制用例。
 
-本增量仅为传输和 API 冒烟工具，不是完整 CRS 回放。响应帧采用追加字段：
+本增量仅为传输和 API 冒烟工具，不是完整 CRS 回放。请求帧先传输客户/服务器
+地址与端口、HTTP 版本五个可选字节字段，再传输请求正文存在位及正文；缺失与显式空值不同。
+响应帧采用追加字段：
 状态码、协议、按序响应头和正文分块；各组件的存在性相互独立，`-1` 表示
 状态码/集合缺失，`0` 表示显式空集合；缺失协议保持缺失。阶段按请求头、请求体、响应头、响应体、日志顺序执行，
 响应变量在相应阶段消费。帧保留分块边界，但引擎当前只接受连续借用正文，

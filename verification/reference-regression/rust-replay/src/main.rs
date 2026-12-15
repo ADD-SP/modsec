@@ -15,6 +15,11 @@ fn decode(s: &str) -> Result<Vec<u8>, &'static str> {
 fn read_bytes<'a>(it: &mut impl Iterator<Item = &'a str>) -> Result<Vec<u8>, &'static str> {
     decode(it.next().ok_or("missing_frame_field")?)
 }
+fn read_optional<'a>(it: &mut impl Iterator<Item = &'a str>) -> Result<Option<Vec<u8>>, &'static str> {
+    let value = it.next().ok_or("missing_frame_field")?;
+    if value == "-" { return Ok(None); }
+    decode(value.strip_prefix('+').ok_or("invalid_optional_field")?).map(Some)
+}
 #[derive(Debug)]
 enum ReplayError {
     Frame(String),
@@ -58,6 +63,18 @@ fn process(line: &str) -> String {
             names.push(read_bytes(&mut it).map_err(|e| ReplayError::Frame(e.to_owned()))?);
             values.push(read_bytes(&mut it).map_err(|e| ReplayError::Frame(e.to_owned()))?);
         }
+        let remote_addr = read_optional(&mut it).map_err(|e| ReplayError::Frame(e.to_owned()))?;
+        let remote_port = read_optional(&mut it).map_err(|e| ReplayError::Frame(e.to_owned()))?;
+        let server_addr = read_optional(&mut it).map_err(|e| ReplayError::Frame(e.to_owned()))?;
+        let server_port = read_optional(&mut it).map_err(|e| ReplayError::Frame(e.to_owned()))?;
+        let http_version = read_optional(&mut it).map_err(|e| ReplayError::Frame(e.to_owned()))?;
+        let body_present = match it.next() {
+            Some("0") => false,
+            Some("1") => true,
+            Some(_) => return Err(ReplayError::Frame("invalid_body_presence".to_owned())),
+            None => return Err(ReplayError::Frame("missing_body_presence".to_owned())),
+        };
+        let body = read_bytes(&mut it).map_err(|e| ReplayError::Frame(e.to_owned()))?;
         let status = parse_count(it.next(), "response_status")?;
         let response_protocol = parse_optional_hex(it.next(), "response_protocol")?;
         let response_headers_count = parse_count(it.next(), "response_header_count")?;
@@ -97,6 +114,12 @@ fn process(line: &str) -> String {
             .load(&rules)
             .map_err(|e| ReplayError::Load(e.to_string()))?;
         let mut request = Request::with_uri(&method, &uri).with_headers(&headers);
+        if let Some(value) = remote_addr.as_deref() { request = request.with_remote_addr(value); }
+        if let Some(value) = remote_port.as_deref() { request = request.with_remote_port(value); }
+        if let Some(value) = server_addr.as_deref() { request = request.with_server_addr(value); }
+        if let Some(value) = server_port.as_deref() { request = request.with_server_port(value); }
+        if let Some(value) = http_version.as_deref() { request = request.with_protocol(value); }
+        if body_present { request = request.with_request_body(&body); }
         if let Some(status) = status {
             if !(100..=999).contains(&status) {
                 return Err(ReplayError::Frame("invalid_response_status".to_owned()));
@@ -197,7 +220,7 @@ mod tests {
     use super::process;
     fn frame(r: &str, m: &str) -> String {
         format!(
-            "1\t{}\t{}\t{}\t0\t-1\t-\t-1\t-1",
+            "1\t{}\t{}\t{}\t0\t-\t-\t-\t-\t-\t0\t\t-1\t-\t-1\t-1",
             r.as_bytes()
                 .iter()
                 .map(|b| format!("{b:02x}"))
@@ -227,10 +250,10 @@ mod tests {
     fn malformed_and_bad_frame_are_errors() {
         assert!(process("1\tzz\t47\t2f\t0").starts_with("frame_error\tinvalid_hex"));
         assert!(
-            process("1\t53656352756c65456e67696e65204f6e\t47\t2f\t0\t-1\t-\t-1\t-1")
+            process("1\t53656352756c65456e67696e65204f6e\t47\t2f\t0\t-\t-\t-\t-\t-\t0\t\t-1\t-\t-1\t-1")
                 .starts_with("observed\t")
         );
-        assert!(process("1\t00\t47\t2f\t0\t-1\t-\t-1\t-1").starts_with("load_error\t"));
+        assert!(process("1\t00\t47\t2f\t0\t-\t-\t-\t-\t-\t0\t\t-1\t-\t-1\t-1").starts_with("load_error\t"));
     }
     #[test]
     fn multiline_rules_and_separate_records_keep_framing() {
@@ -248,7 +271,7 @@ mod tests {
         let rules = "SecRuleEngine On\nSecRule RESPONSE_STATUS \"@streq 201\" \"id:77,phase:3,deny,status:418\"";
         let input = frame(rules, "GET")
             .split('\t')
-            .take(5)
+            .take(12)
             .collect::<Vec<_>>()
             .join("\t");
         let mut input = input;
@@ -266,7 +289,7 @@ mod tests {
     fn independently_absent_response_parts_are_allowed_and_truncation_is_rejected() {
         let base = frame("SecRuleEngine On", "GET")
             .split('\t')
-            .take(5)
+            .take(12)
             .collect::<Vec<_>>()
             .join("\t");
         assert!(process(&format!("{base}\t200\t-\t-1\t-1")).starts_with("observed\t"));
