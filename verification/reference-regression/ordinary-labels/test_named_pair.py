@@ -54,6 +54,26 @@ class CoordinatorValidation(unittest.TestCase):
             ("fruit:synthetic", "fruit:ordered")))
         self.assertEqual(result.nonmatch, coordinator.NonmatchObservation("GET", "Continue", 0))
 
+    def test_measured_records_reach_stage_projection(self):
+        from stage_projection import project_pair
+        line = ("READ binding=ordinary-labels/explicit-named-kat bytes=164 "
+                f"bytes_hex={coordinator.EXPECTED.hex()}\n"
+                "KAT method=POST outcome=Continue messages=1 id=6501 msg=fruit method "
+                "data=method-data tags=fruit:synthetic,fruit:ordered\n"
+                "NONMATCH method=GET outcome=Continue messages=0\n").encode()
+        n = coordinator.parse_client("native", line, b"native diagnostic", 0,
+                                     coordinator.EXPECTED_SHA256, 164)
+        r = coordinator.parse_client("rust", line, b"rust diagnostic", 0,
+                                     coordinator.EXPECTED_SHA256, 164)
+        result = coordinator.project_pair(n, r, coordinator.EXPECTED)
+        self.assertEqual(result["actual_fields"][0]["disposition"], "equal")
+        self.assertEqual(result["native"]["record"]["observation"]["stages"][1]["message_count"], 0)
+        self.assertEqual(result["rust"]["record"]["actual"]["stages"][0]["message_count"], 1)
+        self.assertEqual(result["native"]["record"]["original"]["stderr"], b"native diagnostic")
+        result["rust"]["record"]["actual"]["stages"].reverse()
+        self.assertEqual(result["rust"]["record"]["actual"]["stages"][0]["transaction"], "fresh_get")
+        self.assertEqual(result["rust"]["record"]["actual"]["stages"][1]["message_count"], 1)
+
 
 if __name__ == "__main__":
     unittest.main()
