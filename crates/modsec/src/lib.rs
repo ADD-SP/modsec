@@ -2390,14 +2390,26 @@ impl Engine {
             }
             let parsed = statement::parse(text).map_err(|cause| {
                 let mut error = LoadError::new(line, "invalid or unsupported directive syntax");
-                if !logical.is_continued()
-                    && let Some(origin) =
-                        origins.and_then(|items| items.get(line.saturating_sub(1)))
-                {
-                    let relative = cause.offset;
-                    let offset = origin.bytes.start.saturating_add(relative);
+                if let Some(origin) = origins.and_then(|items| items.get(line.saturating_sub(1))) {
                     let physical = source_map::SourceMap::new(&origin.source);
-                    error.diagnostic_range = physical.range(offset..offset).ok().map(Box::new);
+                    if logical.is_continued() {
+                        // Reconstruct the logical declaration in its original file so
+                        // parser offsets account for omitted continuation markers and
+                        // indentation without inventing a span across source files.
+                        let original = physical.logical_lines();
+                        let physical_line = original
+                            .iter()
+                            .find(|candidate| candidate.start_byte() == origin.bytes.start);
+                        if let Some(original) = physical_line {
+                            error.diagnostic_range = original
+                                .map_span(cause.offset..cause.offset, &physical)
+                                .ok()
+                                .map(Box::new);
+                        }
+                    } else {
+                        let offset = origin.bytes.start.saturating_add(cause.offset);
+                        error.diagnostic_range = physical.range(offset..offset).ok().map(Box::new);
+                    }
                 } else if origins.is_none() {
                     error.diagnostic_range = logical
                         .map_span(cause.offset..cause.offset, &source_map)
