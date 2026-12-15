@@ -84,5 +84,8 @@ fn reports_redirect_decision_variant() {
         tx.process_response_headers().unwrap(),
         modsec::Outcome::Redirect { .. }
     ));
-    assert_eq!(events.0.lock().unwrap()[0].result, PhaseCallResult::Redirect);
+    assert_eq!(
+        events.0.lock().unwrap()[0].result,
+        PhaseCallResult::Redirect
+    );
 }
