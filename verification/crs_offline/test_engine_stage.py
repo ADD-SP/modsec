@@ -96,7 +96,7 @@ class EngineStageTests(unittest.TestCase):
         self.assertEqual([stage["stage_index"] for stage in prepared], [0, 1])
         self.assertEqual([stage["rule_id"] for stage in prepared], ["fruit-demo"] * 2)
         self.assertEqual(prepared[0]["expectation"], {})
-        self.assertEqual(prepared[0]["assertion_status"], "unevaluated")
+        self.assertEqual(prepared[0]["assertion_status"], "not_evaluated")
         self.assertEqual(prepared[1]["expectation"], {"status": 202})
         self.assertTrue(prepared[0]["expectation_present"])
         self.assertIn("stage_0:input.extension.unknown", unsupported)
