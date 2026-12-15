@@ -47,7 +47,9 @@ pub(crate) fn supports_name(name: &str) -> bool {
         "RESPONSE_STATUS",
         "STATUS",
         "STATUS_LINE",
+        "RESPONSE_PROTOCOL"
         "UNIQUE_ID",
+        "WEBAPPID",
         "REMOTE_ADDR",
         "REMOTE_PORT",
         "SERVER_ADDR",
@@ -55,6 +57,7 @@ pub(crate) fn supports_name(name: &str) -> bool {
         "REQUEST_URI",
         "REQUEST_URI_RAW",
         "REQUEST_URI_PATH",
+        "PATH_INFO",
         "REQUEST_FILENAME",
         "REQUEST_BASENAME",
         "QUERY_STRING",
@@ -164,6 +167,29 @@ impl RequestVariables {
         Self::resolve_with_processor(request, selector, "", false, None)
     }
 
+    pub(crate) fn resolve_with_web_app_id<'a>(
+        request: &'a Request<'_>,
+        selector: &[u8],
+        processor: &'a str,
+        request_body_error: bool,
+        request_body_error_message: Option<&'a str>,
+        web_app_id: &'a str,
+    ) -> Option<Vec<Value<'a>>> {
+        if selector.eq_ignore_ascii_case(b"WEBAPPID") {
+            return Some(vec![Value {
+                key: None,
+                bytes: Cow::Borrowed(web_app_id.as_bytes()),
+            }]);
+        }
+        Self::resolve_with_processor(
+            request,
+            selector,
+            processor,
+            request_body_error,
+            request_body_error_message,
+        )
+    }
+
     pub(crate) fn resolve_with_processor<'a>(
         request: &'a Request<'_>,
         selector: &[u8],
@@ -248,15 +274,14 @@ impl RequestVariables {
                 .multipart_boundary_quoted()
                 .map(|quoted| one(if quoted { b"1" } else { b"0" }))
                 .unwrap_or(None),
-            b"MULTIPART_UNMATCHED_BOUNDARY" => {
-                request
-                    .multipart_unmatched_boundary()
-                    .and_then(|status| match status {
-                        0 => one(b"0"),
-                        2 => one(b"2"),
-                        _ => None,
-                    })
-            }
+            b"MULTIPART_UNMATCHED_BOUNDARY" => request
+                .multipart_unmatched_boundary()
+                .or(Some(0))
+                .and_then(|status| match status {
+                    0 => one(b"0"),
+                    2 => one(b"2"),
+                    _ => None,
+                }),
             // This bounded aggregate currently represents only the parser's
             // real quoted-boundary fact; it is not a complete native flag set.
             b"MULTIPART_STRICT_ERROR" => request
@@ -312,6 +337,12 @@ impl RequestVariables {
                     }]
                 })
             }
+            b"RESPONSE_PROTOCOL" => request.response_protocol().map(|protocol| {
+                vec![Value {
+                    key: None,
+                    bytes: Cow::Borrowed(protocol),
+                }]
+            }),
             b"UNIQUE_ID" => request.unique_id().and_then(one),
             b"REMOTE_ADDR" => request.remote_addr().and_then(one),
             b"REMOTE_PORT" => request.remote_port().and_then(one),
@@ -325,10 +356,21 @@ impl RequestVariables {
                 bytes: Cow::Owned(decode_uri(request.uri())),
             }]),
             b"REQUEST_URI_RAW" => one(request.uri()),
-            b"REQUEST_URI_PATH" | b"REQUEST_FILENAME" => request.uri_path().and_then(one),
+            // REQUEST_URI_PATH is the native engine's separately exposed raw
+            // path field in this API. PATH_INFO and filename labels follow
+            // v3.0.17 processURI: decode the path, excluding the query.
+            b"REQUEST_URI_PATH" => request.uri_path().and_then(one),
+            b"PATH_INFO" | b"REQUEST_FILENAME" => request.uri_path().map(|path| {
+                vec![Value {
+                    key: None,
+                    bytes: Cow::Owned(decode_uri(path)),
+                }]
+            }),
             // v3 sets the basename only for a non-empty component following a
             // path separator; the query is excluded by uri_path().
             b"REQUEST_BASENAME" => request.uri_path().and_then(|path| {
+                let decoded = decode_uri(path);
+                let path = decoded.as_slice();
                 let separator = path
                     .iter()
                     .rposition(|byte| matches!(*byte, b'/' | b'\\'))?;
@@ -337,7 +379,7 @@ impl RequestVariables {
                 (!basename.is_empty())
                     .then_some(Value {
                         key: None,
-                        bytes: Cow::Borrowed(basename),
+                        bytes: Cow::Owned(basename.to_vec()),
                     })
                     .map(|value| vec![value])
             }),
