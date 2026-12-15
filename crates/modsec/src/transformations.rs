@@ -1641,15 +1641,25 @@ mod tests {
 
     #[test]
     fn base64_decode_accepts_line_folds_and_trailing_spaces_only() {
-        for input in [b"YXBwbGU=".as_slice(), b"YXBw\nbGU=", b"YXBw\r\nbGU=", b"YXBwbGU=  "] {
+        for input in [
+            b"YXBwbGU=".as_slice(),
+            b"YXBw\nbGU=",
+            b"YXBw\r\nbGU=",
+            b"YXBwbGU=  ",
+        ] {
             assert_eq!(
                 apply_transformations(input, &[Transformation::Base64Decode]).as_ref(),
                 b"apple"
             );
         }
         for invalid in [
-            b" YXBwbGU=".as_slice(), b"YXBw bGU=", b"YXBwbGU= \n", b"YXBw\tbGU=",
-            b"YXBwbGU=Z", b"YXBwbG!=", b"YXBwbGU",
+            b" YXBwbGU=".as_slice(),
+            b"YXBw bGU=",
+            b"YXBwbGU= \n",
+            b"YXBw\tbGU=",
+            b"YXBwbGU=Z",
+            b"YXBwbG!=",
+            b"YXBwbGU",
         ] {
             assert_eq!(
                 apply_transformations(invalid, &[Transformation::Base64Decode]).as_ref(),
