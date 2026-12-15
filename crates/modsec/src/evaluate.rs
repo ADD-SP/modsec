@@ -896,7 +896,12 @@ pub(super) fn request_headers(
                     parameter,
                     negated,
                 } => {
-                    let value = state.get_bytes(name)?;
+                    let reference_text = format!("TX:{name}");
+                    let reference = crate::state::TxReference::parse(&reference_text)?;
+                    let value = match state.lookup(reference)?.value {
+                        crate::state::TxValue::Present(value) => Some(value),
+                        crate::state::TxValue::Missing => None,
+                    };
                     let rhs = state.expand_operator_operand_with_request(
                         parameter.as_bytes(),
                         Some(request.method()),
