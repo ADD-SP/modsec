@@ -239,6 +239,7 @@ pub mod process_clock;
 pub mod regex;
 pub mod request_body;
 pub mod request_body_buffer;
+pub use request_body::{BodyAccess, BodyLimitAction, BodyPolicy, XmlArgsMode};
 pub use request_body_buffer::{RequestBodyBuffer, RequestBodyBufferError};
 pub mod source_map;
 pub mod state;
@@ -1164,6 +1165,45 @@ pub enum RuleLabelLookup<'a> {
 }
 
 impl RuleSet {
+    /// Read the effective body-processing configuration retained at load time.
+    /// Values reflect the final directive in source order, including defaults;
+    /// this accessor neither reparses source nor reports transaction-local
+    /// processor selections. Runtime choices remain available on `Transaction`.
+    ///
+    /// ```
+    /// use modsec::{Engine, BodyAccess, BodyLimitAction, XmlArgsMode};
+    /// let rules = Engine.load("SecRequestBodyLimit 8192\nSecResponseBodyAccess On\nSecResponseBodyMimeType text/plain\nSecParseXmlIntoArgs On\n")?;
+    /// assert_eq!(rules.request_body_policy().limit, 8192);
+    /// assert_eq!(rules.request_body_policy().access, BodyAccess::On);
+    /// assert_eq!(rules.response_body_limit(), 524288);
+    /// assert!(rules.response_body_access());
+    /// assert_eq!(rules.xml_args_mode(), XmlArgsMode::On);
+    /// # Ok::<(), modsec::LoadError>(())
+    /// ```
+    pub fn request_body_policy(&self) -> request_body::BodyPolicy {
+        self.request_body_policy
+    }
+
+    /// Effective response body access setting (false when omitted).
+    pub fn response_body_access(&self) -> bool {
+        self.response_body_access
+    }
+
+    /// Effective response body byte limit, including the engine default.
+    pub fn response_body_limit(&self) -> usize {
+        self.response_body_limit
+    }
+
+    /// Effective JSON nesting depth limit, including the engine default.
+    pub fn request_body_json_depth_limit(&self) -> usize {
+        self.request_body_json_depth_limit
+    }
+
+    /// Effective XML argument projection mode, including the default `Off`.
+    pub fn xml_args_mode(&self) -> request_body::XmlArgsMode {
+        self.parse_xml_into_args
+    }
+
     /// Return the code page selected by the successfully loaded `SecUnicodeMapFile`, if any.
     ///
     /// This reports configuration metadata only; it does not expose the mapping file

@@ -288,7 +288,7 @@ impl BodyPolicy {
 
 /// Whether XML leaf text is projected into request arguments.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(crate) enum XmlArgsMode {
+pub enum XmlArgsMode {
     Off,
     On,
     OnlyArgs,
