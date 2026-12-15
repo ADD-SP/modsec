@@ -34,7 +34,7 @@ PyYAML 6.0.2 是成熟版本（发布于 2024-09-29），采用 MIT 许可；选
 python3 verification/crs_offline/inventory.py /opt/owasp-crs-4.31.0/tests/regression/tests
 ```
 
-清单工具仅使用 Python 标准库，不执行夹具内容，并报告每个 YAML 文件；不会按支持情况、结果或类别筛选。
+结构化清单使用现有安全 YAML 解析器，不执行夹具内容。每个相对路径记录源 SHA-256、解析后的测试序号和标签、所有有序阶段序号、原始输入及预期。重复标签/ID 由路径和序号区分。读取、解析及不支持情形以明确状态保留，不静默省略。输出按路径排序且可重复。此身份清单补充 `RECONCILE.md` 中 `(suite, revision, source, ordinal, hash)` 对账契约；它本身不生成 runner 比较，也不声称发现过程穷尽。`engine_stage.py` 调用账本记录实际调用和结果，不能替代声明的测试/阶段清单。后续协调器须按稳定来源身份及序号/哈希连接账本，保留未匹配/错误行，不能从计数推断覆盖。合成 KAT 仅验证该边界；这不是 CRS 回放或兼容性证据。
 
 ## 本地回放契约
 

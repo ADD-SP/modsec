@@ -958,6 +958,20 @@ impl Engine {
             .map(Ok)?;
         for logical in source_map.logical_lines() {
             let original_text = logical.text();
+            if logical.is_continued()
+                && original_text
+                    .split_once(char::is_whitespace)
+                    .is_some_and(|(name, _)| name.eq_ignore_ascii_case("SecComponentSignature"))
+                && statement::parse_component_signature(original_text).is_ok()
+            {
+                let line = source_map
+                    .position(logical.start_byte())
+                    .map_or(1, |position| position.line);
+                return Err(LoadError::new(
+                    line,
+                    "SecComponentSignature cannot use physical line continuation",
+                ));
+            }
             let normalized_text;
             let text = if original_text
                 .split_once(char::is_whitespace)
@@ -2075,6 +2089,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             &mut self.labels,
             self.ruleset.phase_observer.as_deref(),
             self.observer_transaction_id,
+            self.process_cpu_start,
         );
         let (outcome, messages) = match evaluated {
             Ok(result) => result,
@@ -2502,6 +2517,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             &mut self.labels,
             self.ruleset.phase_observer.as_deref(),
             self.observer_transaction_id,
+            self.process_cpu_start,
         );
         match evaluated {
             Ok((outcome, messages)) => {

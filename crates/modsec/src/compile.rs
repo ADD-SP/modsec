@@ -1575,6 +1575,7 @@ pub(super) fn compile(
                                     | "WEBAPPID"
                                     | "TIME_EPOCH"
                                     | "TIME"
+                                    | "DURATION"
                                     | "TIME_HOUR"
                                     | "TIME_MIN"
                                     | "TIME_SEC"
