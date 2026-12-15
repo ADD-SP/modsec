@@ -735,8 +735,17 @@ impl TransactionState {
         if let Some(sign) = operator {
             let amount = parse_integer(&expanded)
                 .ok_or_else(|| StateError::InvalidSetVar(display_action()))?;
-            let current = parse_integer(self.get(name)?.unwrap_or(b"0"))
-                .ok_or_else(|| StateError::InvalidSetVar(display_action()))?;
+            let current_bytes = self.get(name)?;
+            let current = match current_bytes {
+                None => 0,
+                Some(bytes) => match parse_integer(bytes) {
+                    Some(value) => value,
+                    None if is_integer_syntax(bytes) => {
+                        return Err(StateError::InvalidSetVar(display_action()));
+                    }
+                    None => 0,
+                },
+            };
             let value = if sign == 1 {
                 current.checked_add(amount)
             } else {
@@ -804,6 +813,14 @@ impl TransactionState {
 
 fn parse_integer(bytes: &[u8]) -> Option<i64> {
     std::str::from_utf8(bytes).ok()?.parse().ok()
+}
+
+fn is_integer_syntax(bytes: &[u8]) -> bool {
+    let digits = bytes
+        .strip_prefix(b"-")
+        .or_else(|| bytes.strip_prefix(b"+"))
+        .unwrap_or(bytes);
+    !digits.is_empty() && digits.iter().all(u8::is_ascii_digit)
 }
 
 fn normalize_name(name: &str) -> Result<String, StateError> {
@@ -926,10 +943,30 @@ mod tests {
         assert_eq!(state.get("score").unwrap(), Some(b"3".as_slice()));
         state.apply_setvar("setvar:TX.new=+2").unwrap();
         assert_eq!(state.get("new").unwrap(), Some(b"2".as_slice()));
-        assert!(state.apply_setvar("setvar:TX.score=+not-a-number").is_err());
+        state.set("TX.fruit", "pear").unwrap();
+        state.apply_setvar("setvar:TX.fruit=+2").unwrap();
+        assert_eq!(state.get("TX.fruit").unwrap(), Some(b"2".as_slice()));
+        state.set("TX.signed_fruit", "pear").unwrap();
+        state.apply_setvar("setvar:TX.signed_fruit=-3").unwrap();
+        assert_eq!(
+            state.get("TX.signed_fruit").unwrap(),
+            Some(b"-3".as_slice())
+        );
+        assert!(matches!(
+            state.apply_setvar("setvar:TX.score=+not-a-number"),
+            Err(StateError::InvalidSetVar(_))
+        ));
         assert!(state.apply_setvar("setvar:TX.score=+1").is_ok());
         state.set("large", i64::MAX.to_string()).unwrap();
-        assert!(state.apply_setvar("setvar:TX.large=+1").is_err());
+        assert!(matches!(
+            state.apply_setvar("setvar:TX.large=+1"),
+            Err(StateError::InvalidSetVar(_))
+        ));
+        state.set("TX.too_large", "9223372036854775808").unwrap();
+        assert!(matches!(
+            state.apply_setvar("setvar:TX.too_large=+1"),
+            Err(StateError::InvalidSetVar(_))
+        ));
     }
 
     #[test]
