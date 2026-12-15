@@ -18,8 +18,19 @@ class StageKatTests(unittest.TestCase):
         self.assertEqual(records[0]["expectation"], {"status": 200})
         self.assertEqual(records[0]["predicate_states"], [{"path": "output.status", "state": "supported"}])
         states = {item["path"]: item["state"] for item in records[1]["predicate_states"]}
-        self.assertEqual(states, {"output.outer": "unknown", "output.status": "supported"})
+        self.assertEqual(states, {"output.outer.nested": "unknown", "output.status": "supported"})
         self.assertEqual(records[1]["assertion_status"], "not_evaluated")
+
+    def test_nested_unknown_and_malformed_known_predicates_are_classified(self):
+        raw = b'''tests:\n- test_id: nested\n  stages:\n  - input: {method: GET}\n    output: {log: {future_predicate: {nested: true}, expect_id: "not-an-id", expect_ids: [71, bad]}}\n'''
+        record = stage_expectations(parse_fixture(raw, "synthetic.yaml")[0])[0]
+        states = {item["path"]: item["state"] for item in record["predicate_states"]}
+        self.assertEqual(states, {
+            "output.log.future_predicate.nested": "unknown",
+            "output.log.expect_id": "invalid",
+            "output.log.expect_ids": "invalid",
+        })
+        self.assertEqual(record["assertion_status"], "not_evaluated")
 
     def test_empty_expectation_is_not_missing_and_input_channel_presence_is_retained(self):
         case = parse_fixture(b"tests: [{test_id: x, stages: [{input: {method: GET}, output: {}}] }]")[0]

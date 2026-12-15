@@ -48,20 +48,32 @@ def _predicate_states(value: object, path: str = "output") -> list[dict[str, str
     if not isinstance(value, dict):
         return [{"path": path, "state": "invalid"}]
     states: list[dict[str, str]] = []
-    for key, child in value.items():
-        child_path = f"{path}.{key}"
-        if key in ("status", "log"):
-            if key == "status":
-                state = "supported" if isinstance(child, int) and not isinstance(child, bool) else "invalid"
-                states.append({"path": child_path, "state": state})
-            elif not isinstance(child, dict):
-                states.append({"path": child_path, "state": "invalid"})
+
+    def classify(key: str, child: object, child_path: str) -> None:
+        if key == "status":
+            state = "supported" if isinstance(child, int) and not isinstance(child, bool) else "invalid"
+            states.append({"path": child_path, "state": state})
+        elif key in {"expect_id", "no_expect_id"}:
+            state = "supported" if isinstance(child, int) and not isinstance(child, bool) else "invalid"
+            states.append({"path": child_path, "state": state})
+        elif key in {"expect_ids", "no_expect_ids"}:
+            valid = isinstance(child, list) and all(isinstance(item, int) and not isinstance(item, bool) for item in child)
+            states.append({"path": child_path, "state": "supported" if valid else "invalid"})
+        elif isinstance(child, dict):
+            if not child:
+                states.append({"path": child_path, "state": "unknown"})
             else:
-                for pred in child:
-                    states.append({"path": f"{child_path}.{pred}",
-                                   "state": "supported" if pred in {"expect_id", "expect_ids", "no_expect_id", "no_expect_ids"} else "unknown"})
+                for nested_key, nested in child.items():
+                    classify(str(nested_key), nested, f"{child_path}.{nested_key}")
         else:
             states.append({"path": child_path, "state": "unknown"})
+
+    for key, child in value.items():
+        child_path = f"{path}.{key}"
+        if key == "log" and not isinstance(child, dict):
+            states.append({"path": child_path, "state": "invalid"})
+        else:
+            classify(str(key), child, child_path)
     return states
 
 
