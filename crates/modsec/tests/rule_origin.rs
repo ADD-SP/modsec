@@ -1,4 +1,4 @@
-use modsec::Engine;
+use modsec::{Engine, RuleLabelLookup};
 use std::{
     fs,
     path::PathBuf,
@@ -6,6 +6,40 @@ use std::{
 };
 
 static NEXT: AtomicUsize = AtomicUsize::new(0);
+
+#[test]
+fn inspects_finalized_static_labels_without_runtime_expansion() {
+    let engine = Engine;
+    let source = concat!(
+        "SecDefaultAction \"phase:1,pass,log,msg:'inherited'\"\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:70101,phase:1,pass,logdata:'raw=%{REQUEST_METHOD}',tag:pear,tag:apple,ver:v1,rev:r2\"\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:70102,phase:1,pass,msg:'',tag:banana\"\n",
+    );
+    let first = engine.load(source).unwrap();
+    let second = engine
+        .load("SecRule REQUEST_METHOD \"@streq GET\" \"id:70101,phase:2,pass,msg:'fresh'\"")
+        .unwrap();
+    match first.rule_label(70101) {
+        RuleLabelLookup::Rule(label) => {
+            assert_eq!(label.phase, 1);
+            assert_eq!(label.message, Some("inherited"));
+            assert_eq!(label.logdata, Some("raw=%{REQUEST_METHOD}"));
+            assert_eq!(label.tags, ["pear", "apple"]);
+            assert_eq!(label.version, Some("v1"));
+            assert_eq!(label.revision, Some("r2"));
+        }
+        other => panic!("unexpected result: {other:?}"),
+    }
+    assert!(
+        matches!(first.rule_label(70102), RuleLabelLookup::Rule(label) if label.message == Some(""))
+    );
+    assert_eq!(first.rule_label(99999), RuleLabelLookup::Unknown);
+    assert!(
+        matches!(second.rule_label(70101), RuleLabelLookup::Rule(label) if label.phase == 2 && label.message == Some("fresh"))
+    );
+    let error = engine.load("SecRule this is malformed").unwrap_err();
+    assert_eq!(error.kind(), modsec::LoadErrorKind::Syntax);
+}
 
 struct Fixture(PathBuf);
 
