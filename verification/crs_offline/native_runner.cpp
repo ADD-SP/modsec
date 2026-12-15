@@ -77,8 +77,11 @@ static int processRequest(modsecurity::ModSecurity &engine, modsecurity::RulesSe
         modsecurity::ModSecurityIntervention response_intervention{}; bool response_disrupted=tx.intervention(&response_intervention);
         std::cout << "response\t" << rc << "\tintervention=" << response_disrupted << "\tstatus=" << (response_disrupted?response_intervention.status:0) << "\n";
     }
+    // Logging is the transaction's phase 5. Observe stored messages only after
+    // that lifecycle call, while callback records remain a separate channel.
+    tx.processLogging();
     for(const auto &m:tx.m_rulesMessages) std::cout << "rule\t" << m.m_rule.m_ruleId << "\tphase=" << m.getPhase() << "\n";
-    tx.processLogging(); return rc<0?1:0;
+    return rc<0?1:0;
 }
 
 int main(int argc, char **argv) {

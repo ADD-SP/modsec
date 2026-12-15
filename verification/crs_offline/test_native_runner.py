@@ -199,6 +199,35 @@ SecRule RESPONSE_BODY "@contains response-token" "id:910008,phase:4,pass,log,msg
         self.assertEqual(result.returncode,0,result.stderr)
         self.assertNotIn("rule\t910008",result.stdout)
 
+    def test_replay_response_header_observation_two_stages_and_mutations(self):
+        """Exercise fixture encoder -> MRQ3 -> native producer, not a frame-only helper."""
+        import yaml
+        import replay
+        rules = '''SecRuleEngine On
+SecRule RESPONSE_HEADERS:X-Fruit "@streq apple" "id:912001,phase:3,pass,log,msg:'apple response'"
+SecRule RESPONSE_HEADERS:X-Fruit "@streq pear" "id:912002,phase:3,pass,log,msg:'pear response'"
+SecRule RESPONSE_HEADERS:X-Fruit "@streq apple" "id:912003,phase:5,pass,log,msg:'phase five apple'"
+'''
+        stages = [
+            {"input":{"method":"GET","uri":"/one","response_status":"200 OK","response_protocol":"HTTP/1.0","response_headers":[["X-Fruit","apple"],["X-Fruit","other"]]},"output":{"log":{"expect_id":912001,"no_expect_id":912002}}},
+            {"input":{"method":"GET","uri":"/two","response_status":"200 OK","response_protocol":"HTTP/1.0","response_headers":[["X-Fruit","pear"],["X-Fruit","other"]]},"output":{"log":{"expect_id":912002,"no_expect_id":912001}}},
+        ]
+        def exercise(records):
+            with tempfile.TemporaryDirectory() as tmp:
+                root=Path(tmp); fixture=root/'case.yaml'; profile=root/'rules.conf'
+                fixture.write_text(yaml.safe_dump({'tests':[{'test_id':'fruit','stages':records}]}))
+                profile.write_text(rules)
+                return replay.replay(fixture, profile, self.binary, 'fruit')
+        out=exercise(stages)
+        self.assertEqual([x['observed_log_ids'] for x in out['stage_observations']], [[912001,912003],[912002]])
+        self.assertEqual(out['stage_observations'][0]['observed_log_records'][-1]['phase'], '5')
+        self.assertTrue(all(not x['log_assertion_failures'] for x in out['stage_observations']))
+        mutated = yaml.safe_load(yaml.safe_dump(stages))
+        mutated[0]['input']['response_headers'][0][1]='pear'
+        changed=exercise(mutated)
+        self.assertEqual(changed['stage_observations'][0]['observed_log_ids'],[912002])
+        self.assertTrue(changed['stage_observations'][0]['log_assertion_failures'])
+
     def test_connection_and_version_fields_reach_public_apis(self):
         rules='''SecRuleEngine On
 SecRule SERVER_ADDR "@streq 192.0.2.7" "id:910020,phase:1,pass,log,msg:'addr'"

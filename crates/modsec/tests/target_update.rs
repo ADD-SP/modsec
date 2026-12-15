@@ -539,7 +539,7 @@ fn startup_remove_by_metadata_selectors_filter_all_declarations_and_preserve_ord
         "SecRule REQUEST_METHOD \"@streq GET\" \"id:19201,phase:1,pass,log,msg:apple,tag:fruit\"\n",
         "SecRuleRemoveByTag fruit\n",
         "SecRule REQUEST_METHOD \"@streq GET\" \"id:19202,phase:1,pass,log,msg:pear,tag:fruit\"\n",
-        "SecRuleRemoveByMsg apple\n",
+        "SecRuleRemoveByMsg \"apple label\"\n",
         "SecRule REQUEST_METHOD \"@streq GET\" \"id:19203,phase:1,pass,log,msg:pear,tag:other\"\n",
         "SecRule REQUEST_METHOD \"@streq GET\" \"id:19204,phase:1,pass,log,msg:pineapple,tag:fruitful\"\n",
         "SecRule REQUEST_METHOD \"@streq GET\" \"id:19205,phase:2,pass,log,msg:phase-two,tag:other\"\n",
@@ -550,6 +550,64 @@ fn startup_remove_by_metadata_selectors_filter_all_declarations_and_preserve_ord
     assert_eq!(
         *events.0.lock().unwrap(),
         vec![(1, 19203), (1, 19204), (2, 19205)]
+    );
+}
+
+#[test]
+fn startup_remove_by_msg_quoted_multiword_matches_native_and_is_transaction_local() {
+    let fixture = concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:7101,phase:1,pass,msg:'keep pear label'\"\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:7102,phase:1,pass,msg:'remove pear label'\"\n",
+    );
+    let positive = Engine.load(fixture).unwrap();
+    let mut actual = Vec::new();
+    for method in ["GET", "POST", "GET"] {
+        let mut tx = positive.transaction(Request::new(method));
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        actual.push(tx.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>());
+    }
+    assert_eq!(actual, vec![vec![7101, 7102], vec![], vec![7101, 7102]]);
+
+    // Exact public T865 counterexample: ordinary quoted multiword selector.
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@streq GET\" \"id:7101,phase:1,pass,msg:'keep pear label'\"\n",
+            "SecRule REQUEST_METHOD \"@streq GET\" \"id:7102,phase:1,pass,msg:'remove pear label'\"\n",
+            "SecRuleRemoveByMsg \"remove pear label\"\n",
+        ))
+        .unwrap();
+    let mut actual = Vec::new();
+    for method in ["GET", "POST", "GET"] {
+        let mut tx = rules.transaction(Request::new(method));
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        actual.push(tx.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>());
+    }
+    assert_eq!(actual, vec![vec![7101], vec![], vec![7101]]);
+}
+
+#[test]
+fn startup_remove_by_msg_selector_error_controls() {
+    for directive in [
+        "SecRuleRemoveByMsg",
+        "SecRuleRemoveByMsg \"\"",
+        "SecRuleRemoveByMsg \"unterminated",
+        "SecRuleRemoveByMsg \"two\" trailing",
+        "SecRuleRemoveByMsg \"a\"b\"",
+    ] {
+        assert!(
+            Engine
+                .load(&format!("SecRuleEngine On\n{directive}\n"))
+                .is_err(),
+            "{directive}"
+        );
+    }
+    // The legacy unquoted one-word form remains supported.
+    assert!(
+        Engine
+            .load("SecRuleEngine On\nSecRuleRemoveByMsg pear\n")
+            .is_ok()
     );
 }
 

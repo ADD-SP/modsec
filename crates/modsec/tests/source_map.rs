@@ -1,4 +1,5 @@
 use modsec::source_map::{MapError, SourceMap};
+use modsec::{Engine, LoadErrorKind, statement, target_list};
 
 #[test]
 fn maps_crlf_and_utf8_positions_by_byte() {
@@ -49,4 +50,48 @@ fn validates_bad_ranges_and_non_utf8_boundaries_and_supports_eof() {
         Err(MapError::NotCharBoundary { .. })
     ));
     assert_eq!(map.range(src.len()..src.len()).unwrap().end.byte, src.len());
+}
+
+#[test]
+fn maps_combined_ranges_across_continued_physical_lines() {
+    let src = "# ordinary fruit labels\nSecRule REQUEST_METHOD \\\n  \"@streq POST\" \"id:1001,phase:1,pass\"\n";
+    let map = SourceMap::new(src);
+    let logical = &map.logical_lines()[1];
+    assert_eq!(
+        logical.text(),
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:1001,phase:1,pass\""
+    );
+    let start = logical.text().find("REQUEST_METHOD").unwrap();
+    let end = logical.text().find("id:1001").unwrap() + "id:1001".len();
+    let mapped = logical.map_span(start..end, &map).unwrap();
+    assert_eq!(
+        &src[mapped.start.byte..mapped.end.byte],
+        "REQUEST_METHOD \\
+  \"@streq POST\" \"id:1001"
+    );
+    assert_eq!((mapped.start.line, mapped.end.line), (2, 3));
+}
+
+#[test]
+fn generated_statement_and_target_parsers_keep_spans_and_typed_failures() {
+    let source = "SecRule REQUEST_METHOD \"@streq POST\" \"id:71001,phase:1,pass\"";
+    let parsed = statement::parse(source).unwrap();
+    assert_eq!(parsed.targets, "REQUEST_METHOD");
+    assert_eq!(parsed.span, 0..source.len());
+    let targets = target_list::parse(" ARGS:fruit | !REQUEST_HEADERS:X-Label ").unwrap();
+    assert_eq!(targets.len(), 2);
+    assert_eq!(
+        (targets[0].variable, targets[0].selector),
+        ("ARGS", Some("fruit"))
+    );
+    assert_eq!(targets[0].span, 1..11);
+    assert!(target_list::parse("ARGS|:fruit").is_err());
+    assert!(statement::parse("SecRule REQUEST_METHOD @streq GET \"id:1\"").is_err());
+
+    let bad = Engine.load("SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq GET\" \"id:71002,phase:1,unknown\"\n").unwrap_err();
+    assert_eq!(bad.kind(), LoadErrorKind::Unsupported);
+    let syntax = Engine
+        .load("SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq GET\"\n")
+        .unwrap_err();
+    assert_eq!(syntax.kind(), LoadErrorKind::Syntax);
 }

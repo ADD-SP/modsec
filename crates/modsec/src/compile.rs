@@ -2118,6 +2118,20 @@ pub(super) fn compile(
                 .get(index)
                 .is_some_and(|member| member.continuation_member)
             {
+                // v3.0.17 treats a chain starter at the physical end of this
+                // compiled source as an executable rule: its condition and
+                // actions (including setvar) run, but it has no completed
+                // chain message to retain. This is deliberately limited to
+                // EOF; an intervening non-continuation remains an error, and
+                // chains are never continued across separately loaded sources.
+                if index == rules.len() {
+                    starter.chain = false;
+                    starter.log = false;
+                    starter.message = None;
+                    starter.logdata = None;
+                    grouped.push(starter);
+                    continue;
+                }
                 return Err(LoadError::new(1, "unterminated rule chain"));
             }
             while let Some(member) = rules.get(index).filter(|member| member.continuation_member) {

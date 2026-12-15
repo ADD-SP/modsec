@@ -1755,8 +1755,22 @@ impl Engine {
                 && (directive.name.eq_ignore_ascii_case("SecRuleRemoveByTag")
                     || directive.name.eq_ignore_ascii_case("SecRuleRemoveByMsg"))
             {
-                let selector = directive.body.split('#').next().unwrap_or("").trim();
-                if selector.is_empty() || selector.split_whitespace().count() != 1 {
+                let raw_selector = directive.body.split('#').next().unwrap_or("").trim();
+                let selector = if directive.name.eq_ignore_ascii_case("SecRuleRemoveByMsg") {
+                    statement::parse_remove_by_msg_selector(text)
+                        .map_err(|_| LoadError::new(line, "invalid rule metadata selector"))?
+                } else if raw_selector.starts_with('"')
+                    && raw_selector.ends_with('"')
+                    && raw_selector.len() >= 2
+                {
+                    &raw_selector[1..raw_selector.len() - 1]
+                } else {
+                    raw_selector
+                };
+                if selector.is_empty()
+                    || (raw_selector.starts_with('"') != raw_selector.ends_with('"'))
+                    || (!raw_selector.starts_with('"') && selector.split_whitespace().count() != 1)
+                {
                     return Err(LoadError::new(line, "invalid rule metadata selector"));
                 }
                 statements.push(compile::Statement::RemoveByMetadata {

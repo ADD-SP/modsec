@@ -118,6 +118,13 @@ def replay(fixture: Path, rules: Path, runner: Path, test_id: str, ordinal: int 
         if not 0 <= pnum <= 65535: raise ValueError("port must be between 0 and 65535")
         rs = values.get("response_status")
         rb = values.get("response_body", values.get("response_data", ""))
+        rp = values.get("response_protocol", "HTTP/1.1")
+        rh = values.get("response_headers", [])
+        if not isinstance(rp, str) or not rp:
+            raise ValueError("response_protocol must be non-empty text")
+        if isinstance(rh, dict): rh = list(rh.items())
+        if not isinstance(rh, list) or any(not isinstance(pair, (list, tuple)) or len(pair) != 2 or not all(isinstance(x, str) for x in pair) for pair in rh):
+            raise ValueError("response_headers must be an ordered list of text pairs or mapping")
         if rs is not None and not isinstance(rs, str): raise ValueError("response_status must be text")
         if not isinstance(rb, str): raise ValueError("response body must be decoded text")
         code = 200
@@ -126,11 +133,15 @@ def replay(fixture: Path, rules: Path, runner: Path, test_id: str, ordinal: int 
             except (ValueError, IndexError) as exc: raise ValueError("response_status must begin with an HTTP status code") from exc
             if not 100 <= code <= 599: raise ValueError("response_status code must be between 100 and 599")
         supplied = rs is not None
+        if rh and not supplied: raise ValueError("response_headers require response_status")
         frame = (b"MRQ3" if supplied else b"MRQ4") + field(m.encode()) + field(u.encode()) + field(v.encode()) + field(d.encode()) + field(str(pnum).encode())
         frame += struct.pack(">I", len(h))
         for name, value in h.items(): frame += field(name.encode()) + field(value.encode())
         frame += field(b.encode())
-        if supplied: frame += struct.pack(">I", code) + field(b"HTTP/1.1") + struct.pack(">I", 0) + field(rb.encode())
+        if supplied:
+            frame += struct.pack(">I", code) + field(rp.encode()) + struct.pack(">I", len(rh))
+            for name, value in rh: frame += field(name.encode()) + field(value.encode())
+            frame += field(rb.encode())
         return frame
     frames = [encode_stage(item) for item in case.stages]
     wire = frames[0] if len(frames) == 1 else b"MRS1" + struct.pack(">I", len(frames)) + b"".join(frames)
