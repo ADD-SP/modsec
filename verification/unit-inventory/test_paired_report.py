@@ -51,10 +51,12 @@ class PairedReportTests(unittest.TestCase):
 
     def test_missing_truncated_and_source_mismatched_records_fail_closed(self):
         native, rust = self.stream("native"), self.stream("rust")
-        # A truncated stream retains the discovery denominator as missing_sibling.
+        # An empty side is unavailable against the expected discovery inventory;
+        # the projection emits explicit unavailable outcomes for missing rows.
         rust["rows"].clear()
         report = paired_report.report(self.discovery, native, rust)
-        self.assertEqual([item["status"] for item in report["comparisons"]], ["missing_sibling", "missing_sibling"])
+        self.assertEqual([item["status"] for item in report["comparisons"]], ["unavailable", "unavailable"])
+        self.assertTrue(all(item["rust"].get("status") == "unavailable" for item in report["comparisons"]))
         # A present record with stale source bytes is retained but cannot compare.
         rust = self.stream("rust")
         rust["rows"][0]["source_sha256"] = "different-source-digest"
