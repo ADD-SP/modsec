@@ -45,6 +45,8 @@ pub(crate) fn supports_name(name: &str) -> bool {
         "REQUEST_PROTOCOL",
         "REQUEST_LINE",
         "RESPONSE_STATUS",
+        "STATUS",
+        "STATUS_LINE",
         "UNIQUE_ID",
         "REMOTE_ADDR",
         "REMOTE_PORT",
@@ -300,12 +302,16 @@ impl RequestVariables {
                         }]
                     })
                 }),
-            b"RESPONSE_STATUS" => request.response_status().map(|status| {
-                vec![Value {
-                    key: None,
-                    bytes: Cow::Owned(status.to_string().into_bytes()),
-                }]
-            }),
+            // v3.0.17's STATUS and STATUS_LINE variables both use the same
+            // numeric response-status collection as RESPONSE_STATUS.
+            b"RESPONSE_STATUS" | b"STATUS" | b"STATUS_LINE" => {
+                request.response_status().map(|status| {
+                    vec![Value {
+                        key: None,
+                        bytes: Cow::Owned(status.to_string().into_bytes()),
+                    }]
+                })
+            }
             b"UNIQUE_ID" => request.unique_id().and_then(one),
             b"REMOTE_ADDR" => request.remote_addr().and_then(one),
             b"REMOTE_PORT" => request.remote_port().and_then(one),
