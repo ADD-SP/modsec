@@ -574,10 +574,12 @@ pub(super) fn compile(
                             v.parse::<u8>()
                                 .map_err(|_| LoadError::new(line, "invalid phase"))?,
                         );
-                    } else if action == "pass" || action == "log" {
+                    } else if action == "pass" {
                         // `log` is the default for unconditional actions, but
                         // retain it explicitly as the same host-visible intent
                         // used by SecRule.
+                    } else if action == "log" {
+                        log = true;
                     } else if action == "nolog" {
                         log = false;
                     } else if action == "auditlog" {
