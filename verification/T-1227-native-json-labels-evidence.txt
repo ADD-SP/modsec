@@ -1,0 +1,430 @@
+
+===== README.txt =====
+T-1227 author-side native measurements (agent-2984)
+=================================================
+Native reference: unchanged v3.0.17 in kon-modsec:swarm-v2.
+Synthetic ordinary local fruit labels only; public C++ API; no instrumentation,
+network requests, listeners, production links, security testing, or Rust execution.
+Participating designer evidence, NOT independent verification or Rust comparison.
+No repository edits. Scratch initial repository snapshot 342ccdc31f239c8e9ac1327515db27eb9f6e5510.
+
+Reproduce:
+  Restore/extract this archive into /tmp/json-labels in the supplied image.
+  cd /tmp/json-labels
+  bash run.sh
+Equivalent:
+  c++ -std=c++17 -Wall -Wextra -Werror native.cc $(pkg-config --cflags --libs modsecurity) -o native
+  ./native rules3.conf '/fruit?apple=query' exact.body > exact.stdout 2> exact.stderr
+  ./native rules3.conf '/fruit?apple=query' extra.body > extra.stdout 2> extra.stderr
+
+Files exact.body and extra.body have no newline: respectively 30 and 46 bytes.
+Both use rules3.conf with SecArgumentsLimit 3, engine On, body access On,
+phase-one ctl:requestBodyProcessor=JSON, POST, version 1.1.
+processURI arguments are URI, method, version. Content-Length is file size.
+The public connection call sets synthetic endpoint metadata only; no sockets.
+
+MEASURED RESULTS
+Load returns 6, empty error. Connection/URI/headers/append/body calls all return 1.
+Exact: full 30 host buffer bytes; body length=30; processor JSON; both
+REQBODY_ERROR and REQBODY_PROCESSOR_ERROR=0; error messages empty.
+Extra: full 46 host buffer bytes; body length=46; processor JSON; both errors=1;
+both messages equal "JSON parsing error: parse error: client cancelled parse via callback return value\n".
+Both: INBOUND_DATA_ERROR=0. ARGS has query apple=query, json.apple=red,
+json.pear=green, in that order. ARGS_GET only apple=query; ARGS_POST empty.
+Extra json.plum is absent. Phase-two pass/log rules 922701,922702,922703
+retain all three labels, with message data identifying collection/label/value.
+Rule 922704 for plum does not emit a message. Final phase-two rule 922705 runs
+and logs correct error flags and full body length (30 or 46). No disruptive
+intervention: intervention() false, status=200, disruptive=0.
+Thus completion return 1 does NOT imply error-free JSON processing; truncating
+ARGS alone is not the observed processor outcome. Both errors and prefix matter.
+
+OUTPUTS
+*.stdout and *.stderr are unnormalized final raw executions, exit 0 each.
+The stderr stream contains default native server-log lines, with nondeterministic
+transaction unique IDs; stdout retained RuleMessage metadata avoids those IDs.
+Raw values are preserved without normalization. Different transactions must not
+be merged when comparing unique IDs.
+build.stdout/build.stderr empty: final C++ build passed with warnings as errors.
+run.sh exits successfully. No Rust build/test/Clippy/formatting step was run here.
+
+SOURCE/ENVIRONMENT
+environment.txt records c++/kernel versions, pkg-config metadata, optional
+component versions, actual library resolution, relevant environment and hashes.
+Archive SHA256 matches Appendix A:
+f283b33d5c21130fd3a15c84a93a1abe12bd1949edaf44288b12af571b671a50.
+Native runtime and pkg-config both report 3.0.17.
+Installed .so and /opt build .so identical SHA256:
+e3b2709cc33c83832278f57f4008a6ecf21ae22975c4910760a8ba76bec593d0.
+source-comparison.txt: all 1565 existing upstream C/C++ source/header files
+match extracted official archive; 24 installed public headers match archive.
+No reference source was modified. Existing supplied compiled reference used,
+not rebuilt here. No instrumentation or diagnostic patches.
+
+DEPENDENCY/SOURCE CHECK
+No project dependency or Cargo.lock changes, no Rust crates added.
+Locally reviewed official LICENSE (Apache-2.0), SECURITY.md and CHANGES advisory
+metadata; copies/excerpt retained. CHANGES states v3.0.17 fixes GHSA-cxqf-vgrr-xxrv,
+GHSA-2vqc-36qp-ccmw, GHSA-jx3r-phvx-2jmj, GHSA-vmg8-j66p-vgvw,
+GHSA-5m93-4h75-3p2w, GHSA-qrch-pjfr-9g47, GHSA-4j47-8qcr-jf59,
+GHSA-5pww-8rfg-9crf. This is source release metadata review only, not a live
+current advisory database assessment. No audit/deny run required or performed.
+
+LIMITATIONS
+Only these two benign flat ordinary JSON inputs with one prior query argument
+and explicit count=3 were measured. No inference about other limits, omitted
+limits, XML/form, malformed bodies, arrays/nesting, zero, repeated append calls,
+or other processor/error paths. Native public API returns integers, not Rust
+typed outcomes; Rust author must preserve/distinguish processor error according
+to Rust API. Rust delta/typed outcome/regression/docs are author's assignment.
+
+HARNESS CORRECTIONS BEFORE FINAL RESULTS
+Initial build needed modsecurity:: qualification for ModSecurityIntervention.
+An initial readback macro %{&ARGS} was rejected by native rule parser; removed
+from final config, with count instead observed via public collection resolve.
+Initial merged console stream interleaved server logs during processRequestBody;
+final client stores return before printing and run.sh preserves separate streams.
+These were client/config corrections, never native library changes.
+
+
+===== run.sh =====
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")"
+c++ -std=c++17 -Wall -Wextra -Werror native.cc $(pkg-config --cflags --libs modsecurity) -o native > build.stdout 2> build.stderr
+./native rules3.conf '/fruit?apple=query' exact.body > exact.stdout 2> exact.stderr
+./native rules3.conf '/fruit?apple=query' extra.body > extra.stdout 2> extra.stderr
+
+
+===== native.cc =====
+#include <modsecurity/modsecurity.h>
+#include <modsecurity/rules_set.h>
+#include <modsecurity/transaction.h>
+#include <modsecurity/rule_message.h>
+#include <modsecurity/intervention.h>
+#include <fstream>
+#include <iostream>
+#include <iterator>
+#include <iomanip>
+#include <cstdlib>
+#include <stdexcept>
+#include <vector>
+static std::string read(const char *p) {
+  std::ifstream f(p, std::ios::binary);
+  if (!f) throw std::runtime_error(std::string("cannot read ")+p);
+  return {std::istreambuf_iterator<char>(f), {}};
+}
+static void args(const char *name, const modsecurity::AnchoredSetVariable& a) {
+  std::vector<const modsecurity::VariableValue *> values; a.resolve(&values);
+  std::cout << "COLLECTION " << name << " count=" << values.size() << "\n";
+  for (auto v: values) { std::cout << "VALUE " << std::quoted(v->getKey()) << "=" << std::quoted(v->getValue()) << "\n"; delete v; }
+}
+int main(int argc, char **argv) {
+  if (argc != 4) return 64;
+  modsecurity::ModSecurity ms; modsecurity::RulesSet rs;
+  auto config=read(argv[1]); auto body=read(argv[3]);
+  std::cout << "VERSION " << ms.whoAmI() << "\nCONFIG " << argv[1] << "\nURI " << argv[2] << "\nINPUT " << argv[3] << " bytes=" << body.size() << " body=" << std::quoted(body) << "\n";
+  int loaded=rs.load(config.c_str());
+  std::cout << "LOAD " << loaded << " error=" << std::quoted(rs.getParserError()) << "\n";
+  if (loaded < 0) return 2;
+  modsecurity::Transaction tx(&ms,&rs,nullptr);
+  std::cout << "CONNECTION " << tx.processConnection("127.0.0.1",12345,"127.0.0.1",8080) << "\n";
+  std::cout << "PROCESS_URI " << tx.processURI(argv[2],"POST","1.1") << "\n";
+  std::cout << "HOST " << tx.addRequestHeader("Host","local.fixture") << "\n";
+  std::cout << "TYPE " << tx.addRequestHeader("Content-Type","application/json") << "\n";
+  std::cout << "LENGTH " << tx.addRequestHeader("Content-Length",std::to_string(body.size())) << "\n";
+  std::cout << "HEADERS " << tx.processRequestHeaders() << "\n";
+  std::cout << "APPEND " << tx.appendRequestBody(reinterpret_cast<const unsigned char*>(body.data()),body.size()) << "\n";
+  std::cout << "HOST_BUFFER_BYTES " << tx.m_requestBody.str().size() << "\n";
+  int processed=tx.processRequestBody();
+  std::cout << "BODY " << processed << "\n";
+  for (auto p: {&tx.m_variableReqbodyProcessor, &tx.m_variableReqbodyError, &tx.m_variableReqbodyErrorMsg, &tx.m_variableReqbodyProcessorError, &tx.m_variableReqbodyProcessorErrorMsg, &tx.m_variableInboundDataError, &tx.m_variableRequestBodyLength})
+    std::cout << "SCALAR " << p->m_name << "=" << std::quoted(*p->evaluate()) << "\n";
+  args("ARGS",tx.m_variableArgs); args("ARGS_GET",tx.m_variableArgsGet); args("ARGS_POST",tx.m_variableArgsPost);
+  modsecurity::ModSecurityIntervention it{}; it.status=200;
+  bool intervention=tx.intervention(&it);
+  std::cout << "INTERVENTION " << intervention << " status=" << it.status << " disruptive=" << it.disruptive << "\n";
+  free(it.url); free(it.log);
+  for (const auto& rm: tx.m_rulesMessages)
+    std::cout << "MESSAGE id=" << rm.m_rule.m_ruleId << " phase=" << rm.getPhase() << " msg=" << std::quoted(rm.m_message) << " data=" << std::quoted(rm.m_data) << " match=" << std::quoted(rm.m_match) << "\n";
+}
+
+
+===== rules3.conf =====
+SecRuleEngine On
+SecRequestBodyAccess On
+SecArgumentsLimit 3
+SecAction "id:922700,phase:1,pass,nolog,ctl:requestBodyProcessor=JSON"
+SecRule ARGS_GET:apple "@streq query" "id:922701,phase:2,pass,log,msg:'query apple',logdata:'%{MATCHED_VAR_NAME}=%{MATCHED_VAR}'"
+SecRule ARGS:json.apple "@streq red" "id:922702,phase:2,pass,log,msg:'json apple',logdata:'%{MATCHED_VAR_NAME}=%{MATCHED_VAR}'"
+SecRule ARGS:json.pear "@streq green" "id:922703,phase:2,pass,log,msg:'json pear',logdata:'%{MATCHED_VAR_NAME}=%{MATCHED_VAR}'"
+SecRule ARGS:json.plum "@streq purple" "id:922704,phase:2,pass,log,msg:'json plum',logdata:'%{MATCHED_VAR_NAME}=%{MATCHED_VAR}'"
+SecAction "id:922705,phase:2,pass,log,msg:'phase two readback',logdata:'error=%{REQBODY_ERROR};processor_error=%{REQBODY_PROCESSOR_ERROR};length=%{REQUEST_BODY_LENGTH}'"
+
+
+===== exact.body =====
+{"apple":"red","pear":"green"}
+
+===== extra.body =====
+{"apple":"red","pear":"green","plum":"purple"}
+
+===== build.stdout =====
+
+
+===== build.stderr =====
+
+
+===== exact.stdout =====
+VERSION ModSecurity v3.0.17 (Linux)
+CONFIG rules3.conf
+URI /fruit?apple=query
+INPUT exact.body bytes=30 body="{\"apple\":\"red\",\"pear\":\"green\"}"
+LOAD 6 error=""
+CONNECTION 1
+PROCESS_URI 1
+HOST 1
+TYPE 1
+LENGTH 1
+HEADERS 1
+APPEND 1
+HOST_BUFFER_BYTES 30
+BODY 1
+SCALAR REQBODY_PROCESSOR="JSON"
+SCALAR REQBODY_ERROR="0"
+SCALAR REQBODY_ERROR_MSG=""
+SCALAR REQBODY_PROCESSOR_ERROR="0"
+SCALAR REQBODY_PROCESSOR_ERROR_MSG=""
+SCALAR INBOUND_DATA_ERROR="0"
+SCALAR REQUEST_BODY_LENGTH="30"
+COLLECTION ARGS count=3
+VALUE "apple"="query"
+VALUE "json.apple"="red"
+VALUE "json.pear"="green"
+COLLECTION ARGS_GET count=1
+VALUE "apple"="query"
+COLLECTION ARGS_POST count=0
+INTERVENTION 0 status=200 disruptive=0
+MESSAGE id=922701 phase=2 msg="query apple" data="ARGS_GET:apple=query" match="Matched \"Operator `StrEq' with parameter `query' against variable `ARGS_GET:apple' (Value: `query' )"
+MESSAGE id=922702 phase=2 msg="json apple" data="ARGS:json.apple=red" match="Matched \"Operator `StrEq' with parameter `red' against variable `ARGS:json.apple' (Value: `red' )"
+MESSAGE id=922703 phase=2 msg="json pear" data="ARGS:json.pear=green" match="Matched \"Operator `StrEq' with parameter `green' against variable `ARGS:json.pear' (Value: `green' )"
+MESSAGE id=922705 phase=2 msg="phase two readback" data="error=0;processor_error=0;length=30" match=""
+
+
+===== exact.stderr =====
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `query' against variable `ARGS_GET:apple' (Value: `query' ) [file "<<reference missing or not informed>>"] [line "5"] [id "922701"] [rev ""] [msg "query apple"] [data "ARGS_GET:apple=query"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179737027526.841560"] [ref "v18,5"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179737027526.841560"]
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `red' against variable `ARGS:json.apple' (Value: `red' ) [file "<<reference missing or not informed>>"] [line "6"] [id "922702"] [rev ""] [msg "json apple"] [data "ARGS:json.apple=red"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179737027526.841560"] [ref "v11,3"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179737027526.841560"]
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `green' against variable `ARGS:json.pear' (Value: `green' ) [file "<<reference missing or not informed>>"] [line "7"] [id "922703"] [rev ""] [msg "json pear"] [data "ARGS:json.pear=green"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179737027526.841560"] [ref "v10,5"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179737027526.841560"]
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning.  [file "<<reference missing or not informed>>"] [line "9"] [id "922705"] [rev ""] [msg "phase two readback"] [data "error=0;processor_error=0;length=30"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179737027526.841560"] [ref ""] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179737027526.841560"]
+
+
+===== extra.stdout =====
+VERSION ModSecurity v3.0.17 (Linux)
+CONFIG rules3.conf
+URI /fruit?apple=query
+INPUT extra.body bytes=46 body="{\"apple\":\"red\",\"pear\":\"green\",\"plum\":\"purple\"}"
+LOAD 6 error=""
+CONNECTION 1
+PROCESS_URI 1
+HOST 1
+TYPE 1
+LENGTH 1
+HEADERS 1
+APPEND 1
+HOST_BUFFER_BYTES 46
+BODY 1
+SCALAR REQBODY_PROCESSOR="JSON"
+SCALAR REQBODY_ERROR="1"
+SCALAR REQBODY_ERROR_MSG="JSON parsing error: parse error: client cancelled parse via callback return value
+"
+SCALAR REQBODY_PROCESSOR_ERROR="1"
+SCALAR REQBODY_PROCESSOR_ERROR_MSG="JSON parsing error: parse error: client cancelled parse via callback return value
+"
+SCALAR INBOUND_DATA_ERROR="0"
+SCALAR REQUEST_BODY_LENGTH="46"
+COLLECTION ARGS count=3
+VALUE "apple"="query"
+VALUE "json.apple"="red"
+VALUE "json.pear"="green"
+COLLECTION ARGS_GET count=1
+VALUE "apple"="query"
+COLLECTION ARGS_POST count=0
+INTERVENTION 0 status=200 disruptive=0
+MESSAGE id=922701 phase=2 msg="query apple" data="ARGS_GET:apple=query" match="Matched \"Operator `StrEq' with parameter `query' against variable `ARGS_GET:apple' (Value: `query' )"
+MESSAGE id=922702 phase=2 msg="json apple" data="ARGS:json.apple=red" match="Matched \"Operator `StrEq' with parameter `red' against variable `ARGS:json.apple' (Value: `red' )"
+MESSAGE id=922703 phase=2 msg="json pear" data="ARGS:json.pear=green" match="Matched \"Operator `StrEq' with parameter `green' against variable `ARGS:json.pear' (Value: `green' )"
+MESSAGE id=922705 phase=2 msg="phase two readback" data="error=1;processor_error=1;length=46" match=""
+
+
+===== extra.stderr =====
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `query' against variable `ARGS_GET:apple' (Value: `query' ) [file "<<reference missing or not informed>>"] [line "5"] [id "922701"] [rev ""] [msg "query apple"] [data "ARGS_GET:apple=query"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179737027564.512023"] [ref "v18,5"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179737027564.512023"]
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `red' against variable `ARGS:json.apple' (Value: `red' ) [file "<<reference missing or not informed>>"] [line "6"] [id "922702"] [rev ""] [msg "json apple"] [data "ARGS:json.apple=red"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179737027564.512023"] [ref "v11,3"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179737027564.512023"]
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `green' against variable `ARGS:json.pear' (Value: `green' ) [file "<<reference missing or not informed>>"] [line "7"] [id "922703"] [rev ""] [msg "json pear"] [data "ARGS:json.pear=green"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179737027564.512023"] [ref "v10,5"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179737027564.512023"]
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning.  [file "<<reference missing or not informed>>"] [line "9"] [id "922705"] [rev ""] [msg "phase two readback"] [data "error=1;processor_error=1;length=46"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179737027564.512023"] [ref ""] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179737027564.512023"]
+
+
+===== environment.txt =====
+Tue Dec 15 21:31:15 UTC 2026
+Linux 86e9fd72b4c6 6.8.0-155-generic #155-Ubuntu SMP PREEMPT_DYNAMIC Wed Dec  2 12:32:28 UTC 2026 x86_64 GNU/Linux
+c++ (Debian 14.2.0-19) 14.2.0
+3.0.17
+-I/usr/local/include -lmodsecurity 
+prefix=/usr/local
+exec_prefix=${prefix}
+libdir=${exec_prefix}/lib
+includedir=${prefix}/include
+
+Name: ModSecurity
+Description: ModSecurity API
+Version: 3.0.17
+Cflags: -I${prefix}/include
+Libs: -L${exec_prefix}/lib -lmodsecurity
+Libs.private: -lcurl  -lGeoIP  -lmaxminddb  -lrt   -lxml2   -llua5.4   -lpcre2-8  -lfuzzy -lyajl 
+f283b33d5c21130fd3a15c84a93a1abe12bd1949edaf44288b12af571b671a50  /opt/modsecurity-v3.0.17.tar.gz
+e3b2709cc33c83832278f57f4008a6ecf21ae22975c4910760a8ba76bec593d0  /usr/local/lib/libmodsecurity.so.3.0.17
+e3b2709cc33c83832278f57f4008a6ecf21ae22975c4910760a8ba76bec593d0  /opt/modsecurity-3.0.17/src/.libs/libmodsecurity.so.3.0.17
+	linux-vdso.so.1 (0x00007ffec5f51000)
+	libmodsecurity.so.3 => /usr/local/lib/libmodsecurity.so.3 (0x000070aac3f11000)
+	libstdc++.so.6 => /lib/x86_64-linux-gnu/libstdc++.so.6 (0x000070aac3ca7000)
+	libgcc_s.so.1 => /lib/x86_64-linux-gnu/libgcc_s.so.1 (0x000070aac3c7a000)
+	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x000070aac3a86000)
+	libcurl.so.4 => /lib/x86_64-linux-gnu/libcurl.so.4 (0x000070aac3994000)
+	libGeoIP.so.1 => /lib/x86_64-linux-gnu/libGeoIP.so.1 (0x000070aac3956000)
+	libxml2.so.2 => /lib/x86_64-linux-gnu/libxml2.so.2 (0x000070aac379e000)
+	liblua5.4.so.0 => /lib/x86_64-linux-gnu/liblua5.4.so.0 (0x000070aac375a000)
+	libpcre2-8.so.0 => /lib/x86_64-linux-gnu/libpcre2-8.so.0 (0x000070aac36ab000)
+	libmaxminddb.so.0 => /lib/x86_64-linux-gnu/libmaxminddb.so.0 (0x000070aac36a4000)
+	libfuzzy.so.2 => /lib/x86_64-linux-gnu/libfuzzy.so.2 (0x000070aac369b000)
+	libyajl.so.2 => /lib/x86_64-linux-gnu/libyajl.so.2 (0x000070aac368f000)
+	/lib64/ld-linux-x86-64.so.2 (0x000070aac4196000)
+	libm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x000070aac359f000)
+	libnghttp3.so.9 => /lib/x86_64-linux-gnu/libnghttp3.so.9 (0x000070aac3575000)
+	libnghttp2.so.14 => /lib/x86_64-linux-gnu/libnghttp2.so.14 (0x000070aac3543000)
+	libidn2.so.0 => /lib/x86_64-linux-gnu/libidn2.so.0 (0x000070aac350e000)
+	librtmp.so.1 => /lib/x86_64-linux-gnu/librtmp.so.1 (0x000070aac34f0000)
+	libssh2.so.1 => /lib/x86_64-linux-gnu/libssh2.so.1 (0x000070aac34a7000)
+	libpsl.so.5 => /lib/x86_64-linux-gnu/libpsl.so.5 (0x000070aac3493000)
+	libssl.so.3 => /lib/x86_64-linux-gnu/libssl.so.3 (0x000070aac3383000)
+	libcrypto.so.3 => /lib/x86_64-linux-gnu/libcrypto.so.3 (0x000070aac2d45000)
+	libgssapi_krb5.so.2 => /lib/x86_64-linux-gnu/libgssapi_krb5.so.2 (0x000070aac2ced000)
+	libldap.so.2 => /lib/x86_64-linux-gnu/libldap.so.2 (0x000070aac2c89000)
+	liblber.so.2 => /lib/x86_64-linux-gnu/liblber.so.2 (0x000070aac2c78000)
+	libzstd.so.1 => /lib/x86_64-linux-gnu/libzstd.so.1 (0x000070aac2bae000)
+	libbrotlidec.so.1 => /lib/x86_64-linux-gnu/libbrotlidec.so.1 (0x000070aac2ba0000)
+	libz.so.1 => /lib/x86_64-linux-gnu/libz.so.1 (0x000070aac2b80000)
+	liblzma.so.5 => /lib/x86_64-linux-gnu/liblzma.so.5 (0x000070aac2b4d000)
+	libunistring.so.5 => /lib/x86_64-linux-gnu/libunistring.so.5 (0x000070aac2965000)
+	libgnutls.so.30 => /lib/x86_64-linux-gnu/libgnutls.so.30 (0x000070aac273c000)
+	libhogweed.so.6 => /lib/x86_64-linux-gnu/libhogweed.so.6 (0x000070aac26f1000)
+	libnettle.so.8 => /lib/x86_64-linux-gnu/libnettle.so.8 (0x000070aac269b000)
+	libgmp.so.10 => /lib/x86_64-linux-gnu/libgmp.so.10 (0x000070aac260f000)
+	libkrb5.so.3 => /lib/x86_64-linux-gnu/libkrb5.so.3 (0x000070aac2537000)
+	libk5crypto.so.3 => /lib/x86_64-linux-gnu/libk5crypto.so.3 (0x000070aac2509000)
+	libcom_err.so.2 => /lib/x86_64-linux-gnu/libcom_err.so.2 (0x000070aac2503000)
+	libkrb5support.so.0 => /lib/x86_64-linux-gnu/libkrb5support.so.0 (0x000070aac24f5000)
+	libsasl2.so.2 => /lib/x86_64-linux-gnu/libsasl2.so.2 (0x000070aac24d7000)
+	libbrotlicommon.so.1 => /lib/x86_64-linux-gnu/libbrotlicommon.so.1 (0x000070aac24b4000)
+	libp11-kit.so.0 => /lib/x86_64-linux-gnu/libp11-kit.so.0 (0x000070aac2313000)
+	libtasn1.so.6 => /lib/x86_64-linux-gnu/libtasn1.so.6 (0x000070aac22fd000)
+	libkeyutils.so.1 => /lib/x86_64-linux-gnu/libkeyutils.so.1 (0x000070aac22f6000)
+	libresolv.so.2 => /lib/x86_64-linux-gnu/libresolv.so.2 (0x000070aac22e3000)
+	libffi.so.8 => /lib/x86_64-linux-gnu/libffi.so.8 (0x000070aac22d6000)
+configure:8588: Auto-detecting YAJL...
+configure:8612: YAJL found via pkg-config: yajl v2.1.0
+configure:8794: using YAJL v2.1.0
+configure:10470: Auto-detecting LUA...
+configure:10494: LUA found via pkg-config: lua54 v5.4.7
+configure:10676: using LUA v5.4.7
+configure:10715: LUA version: 5.4.7
+configure:11416: Auto-detecting LIBXML2...
+configure:11440: LIBXML2 found via pkg-config: libxml-2.0 v2.9.14
+configure:11622: using LIBXML2 v2.9.14
+configure:12205: Auto-detecting PCRE2...
+configure:12229: PCRE2 found via pkg-config: libpcre2-8 v10.46
+configure:12411: using PCRE2 v10.46
+CURL_FOUND='1'
+CURL_VERSION='8.14.1'
+GEOIP_FOUND='1'
+GEOIP_VERSION='1.6.12'
+LIBINJECTION_VERSION=''
+LIBXML2_FOUND='1'
+LIBXML2_VERSION='2.9.14'
+LMDB_FOUND='2'
+LMDB_VERSION='0.9.31'
+LUA_FOUND='1'
+LUA_VERSION='5.4.7'
+MAXMIND_FOUND='1'
+MAXMIND_VERSION='1.12.2'
+MSC_GIT_VERSION='v3.0.16-70-g19257539'
+MSC_VERSION='3.0'
+PACKAGE_VERSION='3.0'
+PCRE2_FOUND='1'
+PCRE2_VERSION='10.46'
+PCRE_FOUND=''
+PCRE_VERSION=''
+SSDEEP_FOUND='1'
+SSDEEP_VERSION='unknown'
+VERSION='3.0'
+YAJL_FOUND='1'
+YAJL_VERSION='2.1.0'
+PKG_CONFIG_PATH=/usr/local/lib/pkgconfig
+LD_LIBRARY_PATH=/usr/local/lib
+
+
+===== source-comparison.txt =====
+Compared upstream existing C/C++ source/header files: 1565
+Compared installed headers: 24
+
+
+===== upstream-CHANGES-excerpt.txt =====
+v3.0.17 - 2026-Sep-29
+---------------------
+
+  - [fix: t:htmlEntityDecode does not decode all ASCII named HTML entities]
+    [PR from private repo - @marcstern, @fzipi, @airween; fixed GHSA-cxqf-vgrr-xxrv]
+  - [fix: use secure value for host verification in case of remote rules download]
+    [PR from private repo - @amitu314, @airween; fixed GHSA-2vqc-36qp-ccmw]
+  - [fix: uninitialized pointer dereference in XML request body processor]
+    [PR from private repo - Tobias Klein (www.trapkit.de), @airween; fixed GHSA-jx3r-phvx-2jmj]
+  - [fix: response body inspection bypass with mixed case Content-Type value]
+    [PR from private repo - @zuesdevil, @airween; fixed GHSA-vmg8-j66p-vgvw]
+  - [fix: nullptr dereference if @rx/@rxGlobal pattern is invalid (at startup or after macro expansion)]
+    [PR from private repo - @AnnoyingTechnology, @fzipi, @airween; fixed GHSA-5m93-4h75-3p2w]
+  - [fix: t:removeComments behavior in case of adjacent comments]
+    [PR from private repo - @HEXER365, @airween; fixed GHSA-qrch-pjfr-9g47]
+  - [fix: t:base64DecodeExt does not handle '-' and '_' characters (URL-safe alphabet)]
+    [PR from private repo - @fzipi, @airween; fixed GHSA-4j47-8qcr-jf59]
+  - [fix: handle 'filename*' and duplicated 'filename' parameters in multipart Content-Disposition header;
+     add new variables MULTIPART_DUPLICATE_PART_HEADER, MULTIPART_FILENAME_CHARSET, MULTIPART_FILENAME_LANGUAGE]
+    [PR from private repo - @hnakamur, @fzipi, @theseion, @airween; fixed GHSA-5pww-8rfg-9crf]
+  - fix: align cppcheck 2.22.0 warnings
+    [PR #3645 - @airween]
+  - fix: seclang scanner mis-parsing escaped quotes right after a macro
+    [PR #3641 - @fzipi]
+  - fix: drop MDB_WRITEMAP to avoid LMDB freelist assertion crash
+    [PR #3639 - @fzipi]
+
+v3.0.16 - 2026-Jun-29
+---------------------
+
+  - [fix: wrong behavior in utf8toUnicode on i386 architecture]
+    [PR from private repo - @airween; fixed CVE-2026-52761]
+  - [fix: multipart/form-data request body parser invalidly handles `\r` and `\n` characters]
+    [PR from private repo - @sondt99, @dungNHVhust, @hnakamura, @airween; fixed CVE-2026-52747]
+  - fix(lexer): rejection of '@' in ctl:ruleRemoveTarget actions
+    [PR #3566, #3589 - @Jitterx69, @airween]
+  - fix: cppcheck warnings with version 2.21.0
+    [PR #3577 - @airween]
+  - ci: pin Windows version in workflow
+
+
+===== upstream-SECURITY.md =====
+# Security Policy
+
+## Supported Versions
+
+The latest versions of both v2.9.x and v3.0.x are supported.
+
+## Reporting a Vulnerability
+
+For information on how to report a security issue, please see https://github.com/owasp-modsecurity/ModSecurity#security-issue
+

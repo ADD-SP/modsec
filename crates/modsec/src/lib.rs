@@ -4054,7 +4054,24 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 decision.inspected_body(),
                 self.ruleset.request_body_json_depth_limit,
             ) {
-                Ok(arguments) => self.request_body_arguments = Some(arguments),
+                Ok(mut arguments) => {
+                    // The configured limit applies to the combined query+JSON
+                    // argument collection. Retain the permitted prefix while
+                    // reporting the same processor failure as the reference.
+                    let query_count = self.query_arguments.as_ref().map_or_else(
+                        || self.request.query_arguments().map_or(0, <[_]>::len),
+                        Vec::len,
+                    );
+                    let remaining = self.ruleset.arguments_limit.saturating_sub(query_count);
+                    let exceeded = arguments.len() > remaining;
+                    arguments.truncate(remaining);
+                    self.request_body_arguments = Some(arguments);
+                    if exceeded {
+                        self.request_body_error = true;
+                        self.request_body_error_message =
+                            Some("JSON argument count exceeds SecArgumentsLimit".to_owned());
+                    }
+                }
                 Err(error) => {
                     self.request_body_error = true;
                     self.request_body_error_message = Some(error);
