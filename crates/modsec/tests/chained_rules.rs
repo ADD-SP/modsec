@@ -427,7 +427,7 @@ fn ordinary_tx_delete_runs_on_matching_chain_member_even_if_chain_later_misses()
             "SecRule REQUEST_METHOD \"@streq GET\" \"id:7050,phase:1,pass,chain\"\n",
             "SecRule TX:fruit \"@streq pear\" \"setvar:!TX.fruit,chain\"\n",
             "SecRule TX:never \"@streq yes\" \"setvar:TX.unreachable=yes\"\n",
-            "SecRule REQUEST_METHOD \"@streq GET\" \"id:7051,phase:1,pass\"\n",
+            "SecRule TX:fruit \"@streq pear\" \"id:7051,phase:1,pass,setvar:TX.independent_reader=seen\"\n",
         ))
         .unwrap();
     let mut tx = rules.transaction(Request::new("GET"));
@@ -435,6 +435,7 @@ fn ordinary_tx_delete_runs_on_matching_chain_member_even_if_chain_later_misses()
     assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
     assert_eq!(tx.tx_get("fruit").unwrap(), None);
     assert_eq!(tx.tx_get("unreachable").unwrap(), None);
+    assert_eq!(tx.tx_get("independent_reader").unwrap(), None);
 }
 
 #[test]
