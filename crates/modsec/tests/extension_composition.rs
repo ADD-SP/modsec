@@ -94,12 +94,19 @@ fn all_extensions_compose_across_borrowed_scoped_thread_reuse_and_ruleset_replac
     let (replacement, _) = configured();
     let old = Arc::new(old);
     let replacement = Arc::new(replacement);
-    let methods: [&[u8]; 2] = [b"GET", b"GET"];
+    // These stack-owned buffers deliberately do not have `'static` lifetime:
+    // workers borrow them from the enclosing scoped-thread call.
+    let hit_method = *b"GET";
+    let miss_method = *b"other";
+    let uri = *b"/";
     std::thread::scope(|scope| {
-        for method in methods {
+        for _ in 0..2 {
             let rules = Arc::clone(&old);
+            let hit_method = &hit_method;
+            let miss_method = &miss_method;
+            let uri = &uri;
             scope.spawn(move || {
-                let mut hit = rules.transaction(Request::with_uri(method, b"/"));
+                let mut hit = rules.transaction(Request::with_uri(hit_method, uri));
                 assert_eq!(
                     hit.process_request_headers().unwrap(),
                     Outcome::Deny {
@@ -108,7 +115,7 @@ fn all_extensions_compose_across_borrowed_scoped_thread_reuse_and_ruleset_replac
                     }
                 );
                 assert_eq!(hit.labels(), ["first", "second"]);
-                let mut miss = rules.transaction(Request::with_uri(b"other", b"/"));
+                let mut miss = rules.transaction(Request::with_uri(miss_method, uri));
                 assert_eq!(miss.process_request_headers().unwrap(), Outcome::Continue);
                 assert!(miss.labels().is_empty());
             });
