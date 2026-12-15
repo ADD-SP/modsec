@@ -3,6 +3,7 @@ import hashlib
 import importlib.util
 import subprocess
 import unittest
+import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -62,6 +63,34 @@ class TransformationByteKAT(unittest.TestCase):
         self.assertEqual(replay.decode_expected({"output": 7}), ("invalid_expected_output", None))
         self.assertEqual(replay.decode_expected({"output": r"\xG1"}), ("indeterminate_expected_output", None))
         self.assertEqual(replay.decode_expected({"output": r"ordinary\x41"}), ("assertable", b"ordinaryA"))
+
+    def test_integration_failure_and_framing_rows_keep_identity_and_raw_expectation(self):
+        base = {"source": "synthetic.json", "ordinal": 12,
+                "case": {"name": "hexEncode", "input": "pear", "output": "expected"}}
+        for response, code, error in ((b"4142", 0, "malformed_or_truncated_adapter_output"),
+                                      (b"4142\n", 9, "adapter_process_error")):
+            with self.subTest(error=error):
+                row = replay.replay_entry(base, lambda _request: (response, code))
+                self.assertEqual(row["id"], "transformations:synthetic.json#12")
+                self.assertEqual(row["source_case"], base["case"])
+                self.assertEqual(row["expected_output_raw"], "expected")
+                self.assertEqual(row["assertion"], "indeterminate_observation")
+                self.assertEqual(row["adapter_error"], error)
+                self.assertIsNone(row["actual_output_hex"])
+
+    def test_results_writer_creates_missing_directory_and_keeps_counts(self):
+        rows = [
+            replay.replay_entry({"source": "x", "ordinal": 1, "case": {"name": "hexEncode", "input": "pear", "output": "70656172"}}, lambda _: (b"70656172\n", 0)),
+            replay.replay_entry({"source": "x", "ordinal": 2, "case": {"name": "hexEncode", "input": "pear", "output": "70656172"}}, lambda _: (b"bad\n", 0)),
+        ]
+        self.assertEqual([r["assertion"] for r in rows], ["fail", "indeterminate_observation"])
+        self.assertEqual([r["id"] for r in rows], ["transformations:x#1", "transformations:x#2"])
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "missing" / "results.jsonl"
+            replay.write_results(rows, path)
+            loaded = [__import__("json").loads(line) for line in path.read_text().splitlines()]
+        self.assertEqual(len(loaded), 2)
+        self.assertEqual([r["assertion"] for r in loaded], ["fail", "indeterminate_observation"])
 
 if __name__ == "__main__":
     unittest.main()
