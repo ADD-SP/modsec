@@ -2,9 +2,11 @@ import json
 import hashlib
 import tempfile
 import unittest
+import contextlib
+import io
 from pathlib import Path
 
-from adapt import extract
+from adapt import extract, main
 
 
 class ExtractTests(unittest.TestCase):
@@ -62,6 +64,26 @@ class ExtractTests(unittest.TestCase):
             two = [r["case_id"] for p in sorted_paths for r in extract(p, root)]
             self.assertEqual(one, two)
             self.assertEqual(one, ["a.json#1", "z.json#1"])
+
+    def test_cli_ids_do_not_depend_on_other_invocation_files(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            a, b = root / "a" / "case.json", root / "b" / "case.json"
+            a.parent.mkdir(); b.parent.mkdir()
+            a.write_text('[{"expected": {"label": "apple"}}]', encoding="utf-8")
+            b.write_text('[{"expected": {"label": "pear"}}]', encoding="utf-8")
+
+            def invoke(files):
+                output = io.StringIO()
+                with contextlib.redirect_stdout(output):
+                    status = main(["--root", str(root), *map(str, files)])
+                return status, [json.loads(line) for line in output.getvalue().splitlines()]
+
+            status_alone, alone = invoke([a])
+            status_with_peer, together = invoke([a, b])
+            self.assertEqual((status_alone, status_with_peer), (0, 0))
+            self.assertEqual(alone[0]["case_id"], "a/case.json#1")
+            self.assertEqual(alone[0]["case_id"], together[0]["case_id"])
 
     def test_rejects_missing_expected_instead_of_weakening_assertion(self):
         with tempfile.TemporaryDirectory() as directory:

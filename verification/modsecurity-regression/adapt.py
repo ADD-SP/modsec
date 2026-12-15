@@ -47,15 +47,19 @@ def extract(path: Path, root: Path | None = None) -> list[dict[str, Any]]:
     return records
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("fixtures", nargs="+", type=Path)
+    parser.add_argument(
+        "--root", type=Path, default=Path.cwd(),
+        help="stable inventory root for relative case IDs (default: current directory)",
+    )
     parser.add_argument("--output", type=Path, help="write JSONL records (default: stdout)")
-    args = parser.parse_args()
-    # A shared root makes IDs unique across nested directories and stable
-    # across invocation from different working directories.
+    args = parser.parse_args(argv)
+    # Root is intentionally independent of the invocation's fixture set:
+    # adding/removing files must never rename an existing case.
     paths = sorted((path.resolve() for path in args.fixtures), key=lambda p: p.as_posix())
-    root = Path(__import__("os").path.commonpath([str(path.parent) for path in paths])) if paths else Path.cwd()
+    root = args.root.resolve()
     records: list[dict[str, Any]] = []
     failures = 0
     for fixture in paths:
