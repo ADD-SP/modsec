@@ -77,4 +77,14 @@ fn callbacks_deliver_retained_bytes_for_phase_one_and_response_rules() {
     b.process_request_headers().unwrap();
     assert_ne!(aid, bid);
     assert!(b.messages().iter().all(|m| m.message.is_some()));
+
+    let empty_observer = Seen::default();
+    let no_message_rules = Engine
+        .load("SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq POST\" \"id:73003,phase:1,pass,log,msg:'not emitted'\"\n")
+        .unwrap()
+        .with_phase_observer(empty_observer.clone());
+    let mut no_message = no_message_rules.transaction(Request::new("GET"));
+    no_message.process_request_headers().unwrap();
+    assert!(no_message.messages().is_empty());
+    assert!(empty_observer.0.lock().unwrap().is_empty());
 }
