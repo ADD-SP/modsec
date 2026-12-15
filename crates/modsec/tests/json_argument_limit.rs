@@ -62,7 +62,12 @@ fn json_count_caps_combined_arguments_and_preserves_processor_error() {
         messages.iter().any(|(id, _)| id == "982702"),
         "{messages:?}"
     );
-    for id in ["982701", "982703", "982705"] {
+    let (error, message, length, outcome, messages) =
+        run(br#"{"apple":"red","pear":"green","plum":"purple"}"#);
+    assert!(error);
+    assert!(message.unwrap().contains("SecArgumentsLimit"));
+    assert_eq!(length, 46);
+    for id in ["982701", "982703", "982705", "982702"] {
         assert!(
             messages.iter().any(|(actual, _)| actual == id),
             "{messages:?}"
@@ -70,15 +75,6 @@ fn json_count_caps_combined_arguments_and_preserves_processor_error() {
     }
     assert!(
         !messages.iter().any(|(id, _)| id == "982706"),
-        "{messages:?}"
-    );
-    let (error, message, length, outcome, messages) =
-        run(br#"{"apple":"red","pear":"green","plum":"purple"}"#);
-    assert!(error);
-    assert!(message.unwrap().contains("SecArgumentsLimit"));
-    assert_eq!(length, 46);
-    assert!(
-        messages.iter().any(|(id, _)| id == "982702"),
         "{messages:?}"
     );
     assert_eq!(outcome, Outcome::Continue);
