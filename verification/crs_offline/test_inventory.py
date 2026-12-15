@@ -28,6 +28,11 @@ class InventoryTests(unittest.TestCase):
         self.assertEqual(result["test_entry_count"], 4)
         first, second = result["files"]
         self.assertEqual([t["test_id"] for t in first["tests"]], ["same", "same"])
+        self.assertEqual(first["tests"][0]["identity"], {
+            "path": "a/case.yaml", "ordinal": 0, "sha256": first["sha256"]})
+        self.assertEqual(first["tests"][1]["identity"]["ordinal"], 1)
+        self.assertEqual(first["tests"][0]["stages"][1]["identity"], {
+            "path": "a/case.yaml", "ordinal": 0, "sha256": first["sha256"], "stage_ordinal": 1})
         self.assertEqual([s["ordinal"] for s in first["tests"][0]["stages"]], [0, 1])
         self.assertEqual(first["tests"][0]["stages"][0]["expectation"], {"status": 200})
         self.assertEqual(first["sha256"], second["sha256"])

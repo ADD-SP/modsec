@@ -29,6 +29,7 @@ def inventory(root: Path) -> dict[str, object]:
             continue
         digest = hashlib.sha256(raw).hexdigest()
         record["sha256"] = digest
+        record["identity"] = {"path": relative, "sha256": digest}
         record["status"] = "parsed"
         try:
             cases = parse_fixture(raw, relative)
@@ -40,8 +41,10 @@ def inventory(root: Path) -> dict[str, object]:
             continue
         tests: list[dict[str, object]] = []
         for ordinal, case in enumerate(cases):
+            test_identity = {"path": relative, "ordinal": ordinal, "sha256": digest}
             tests.append({
                 "ordinal": ordinal,
+                "identity": test_identity,
                 "source": case.source,
                 "source_sha256": digest,
                 "rule_id": case.rule_id,
@@ -49,6 +52,7 @@ def inventory(root: Path) -> dict[str, object]:
                 "status": "parsed",
                 "stages": [{
                     "ordinal": stage.index,
+                    "identity": {**test_identity, "stage_ordinal": stage.index},
                     "source": stage.source,
                     "source_sha256": digest,
                     "input": dict(stage.input),
