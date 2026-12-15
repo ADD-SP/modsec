@@ -1,5 +1,6 @@
 // Test-only caller of ModSecurity's operator and transformation APIs.
-// Input: five tab-separated hex fields: kind, name, parameter, value, capture flag.
+// Input: seven tab-separated hex fields: request ID, kind, name, parameter,
+// value, capture flag, and the exact input bytes for correlation.
 #include <iostream>
 #include <memory>
 #include <string>
@@ -33,17 +34,26 @@ static std::string hex(const std::string& s) {
 int main() {
     std::string line;
     while (std::getline(std::cin, line)) {
-        const auto a = line.find('\t');
-        const auto b = a == std::string::npos ? a : line.find('\t', a + 1);
-        const auto c = b == std::string::npos ? b : line.find('\t', b + 1);
-        const auto d = c == std::string::npos ? c : line.find('\t', c + 1);
-        if (a == std::string::npos || b == std::string::npos || c == std::string::npos || d == std::string::npos) {
+        size_t separators[6], from = 0;
+        for (auto& separator : separators) {
+            separator = line.find('\t', from);
+            if (separator == std::string::npos) break;
+            from = separator + 1;
+        }
+        if (separators[5] == std::string::npos) {
             std::cerr << "invalid input row\n"; return 2;
         }
-        std::string kind, name, arg, value, capture;
-        try { kind=unhex(line.substr(0,a)); name=unhex(line.substr(a+1,b-a-1));
-              arg=unhex(line.substr(b+1,c-b-1)); value=unhex(line.substr(c+1,d-c-1)); capture=unhex(line.substr(d+1)); }
+        auto field = [&](size_t index) {
+            const size_t begin = index == 0 ? 0 : separators[index - 1] + 1;
+            const size_t end = index == 6 ? line.size() : separators[index];
+            return unhex(line.substr(begin, end - begin));
+        };
+        std::string id, kind, name, arg, value, capture, input;
+        try { id=field(0); kind=field(1); name=field(2); arg=field(3);
+              value=field(4); capture=field(5); input=field(6); }
         catch (const std::exception&) { std::cerr << "invalid hex input row\n"; return 2; }
+        if (id.empty() || input != value) { std::cerr << "invalid correlation fields\n"; return 2; }
+        const auto prefix = id + "\t" + hex(input) + "\t";
         // Match the upstream unit harness: each individual case gets its own
         // context and a real transaction, never a null transaction pointer.
         modsecurity_test::ModSecurityTestContext context("ModSecurity-unit reference runner");
@@ -51,11 +61,11 @@ int main() {
         if (kind == "tfn") {
             std::unique_ptr<modsecurity::actions::transformations::Transformation> t(
                 modsecurity::actions::transformations::Transformation::instantiate("t:" + name));
-            if (!t) { std::cout << "ERROR\tunknown transformation\n"; continue; }
+            if (!t) { std::cout << prefix << "ERROR\tunknown transformation\n"; continue; }
             // Match upstream unit.cc: transform's return value is not the
             // test result; the transformed value is the observable output.
             t->transform(value, &transaction);
-            std::cout << "OK\t" << hex(value) << '\n';
+            std::cout << prefix << "OK\t" << hex(value) << '\n';
         } else if (kind == "op") {
             std::unique_ptr<modsecurity::Actions> actions;
             if (capture == "1") {
@@ -68,10 +78,10 @@ int main() {
             } catch (const std::exception&) {
                 // Unknown native operator names (including rule-language
                 // spellings such as @rx) are input errors, not runner failures.
-                std::cout << "ERROR\tunknown operator\n";
+                std::cout << prefix << "ERROR\tunknown operator\n";
                 continue;
             }
-            if (!op) { std::cout << "ERROR\tunknown operator\n"; continue; }
+            if (!op) { std::cout << prefix << "ERROR\tunknown operator\n"; continue; }
             std::string error;
             op->init("", &error);
             modsecurity::RuleWithActions rule{actions.release(), nullptr, "dummy.conf", -1};
@@ -86,7 +96,7 @@ int main() {
                 auto tx0 = transaction.m_collections.m_tx_collection->resolveFirst("0");
                 if (tx0 != nullptr) captured = *tx0;
             }
-            std::cout << (matched ? "MATCH" : "NO_MATCH") << '\t' << hex(captured) << '\n';
+            std::cout << prefix << (matched ? "MATCH" : "NO_MATCH") << '\t' << hex(captured) << '\n';
         } else { std::cerr << "invalid kind\n"; return 2; }
     }
 }

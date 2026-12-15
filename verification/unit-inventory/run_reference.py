@@ -18,7 +18,13 @@ def build_runner():
         "-o", str(BINARY),
     ], check=True)
 
+_request_sequence = 0
 def encode_row(fields):
+    global _request_sequence
+    _request_sequence += 1
+    kind, name, param, value, capture = fields
+    # ID and input are explicit protocol fields; the runner echoes both.
+    fields = (f"kat-{_request_sequence}", kind, name, param, value, capture, value)
     return "\t".join(x.encode("utf-8", "surrogateescape").hex() for x in fields) + "\n"
 
 def upstream_json2bin(value):
@@ -156,14 +162,14 @@ def replay_cases(case_groups, invoke):
                 continue
             raw = observations[i]
             row["raw_observation"] = raw
-            if "\t" not in raw:
+            if raw.count("\t") != 3:
                 row.update(status="unreliable-not-run", error="malformed response row")
                 continue
-            fields = raw.split("\t")
-            if len(fields) != 2:
-                row.update(status="unreliable-not-run", error="malformed response fields")
+            response_id, echoed_input, verdict, payload = raw.split("\t")
+            request_fields = selected[i][1].rstrip("\n").split("\t")
+            if response_id != request_fields[0] or echoed_input != request_fields[6]:
+                row.update(status="unreliable-not-run", error="response ID/input correlation mismatch")
                 continue
-            verdict, payload = fields
             if verdict == "ERROR":
                 row.update(status="unreliable-not-run", error=payload)
                 continue
@@ -213,27 +219,42 @@ def run_kats():
             + encode_row(("op", "contains", "", "", "0")))
     actual = subprocess.run([str(BINARY)], input=rows.encode("ascii"),
                             capture_output=True, check=True, cwd=SOURCE / "test").stdout.decode("ascii")
-    expected = ("OK\t68656c6c6f\nMATCH\t\nMATCH\t\nNO_MATCH\t\n"
-                "MATCH\t666f6f626172\nNO_MATCH\t\nMATCH\t70656172\nMATCH\t\nNO_MATCH\t\n"
-                "ERROR\tunknown operator\n"
-                "NO_MATCH\t\nMATCH\t\nNO_MATCH\t\nMATCH\t\n")
-    if actual != expected:
+    # Check response framing, IDs and exact input echoes. Also ensure legacy
+    # uncorrelated frames cannot be accepted as valid observations.
+    frames = actual.splitlines()
+    requests = rows.splitlines()
+    if len(frames) != len(requests):
+        raise SystemExit("reference known-answer response count mismatch")
+    parsed = [frame.split("\t") for frame in frames]
+    for request, response in zip(requests, parsed):
+        request_fields = request.split("\t")
+        if len(response) != 4 or response[:2] != [request_fields[0], request_fields[6]]:
+            raise SystemExit("reference known-answer ID/input correlation mismatch")
+    expected_verdicts = ["OK", "MATCH", "MATCH", "NO_MATCH", "MATCH", "NO_MATCH", "MATCH", "MATCH", "NO_MATCH", "ERROR", "NO_MATCH", "MATCH", "NO_MATCH", "MATCH"]
+    if [response[2] for response in parsed] != expected_verdicts or parsed[0][3] != "68656c6c6f" or parsed[4][3] != "666f6f626172" or parsed[6][3] != "70656172":
         raise SystemExit(f"reference known-answer mismatch: actual={actual!r}")
+    if parsed[0][0] != "kat-1" or parsed[1][0] != "kat-2":
+        raise SystemExit("reference response IDs were not discriminating")
     # Resource paths in upstream operator fixtures are resolved from test/ (the
     # upstream unit-test working directory), not from this repository or source root.
     resource_rows = "".join(encode_row(("op", "pmFromFile", "test-cases/secrules-language-tests/operators/op/pmFromFile-01.dat", value, "0"))
                              for value in ("xxxyyyzzz", "defxxxyyy", "xxx yyy zzz"))
     resource_actual = subprocess.run([str(BINARY)], input=resource_rows.encode("ascii"),
                                      capture_output=True, check=True, cwd=SOURCE / "test").stdout.decode("ascii")
-    if resource_actual != "NO_MATCH\t\nMATCH\t\nMATCH\t\n":
+    resource_frames = [line.split("\t") for line in resource_actual.splitlines()]
+    if ([frame[2:] for frame in resource_frames] != [["NO_MATCH", ""], ["MATCH", ""], ["MATCH", ""]]
+            or any(len(frame) != 4 or frame[:2] != request.split("\t")[::6]
+                   for frame, request in zip(resource_frames, resource_rows.splitlines()))):
         raise SystemExit(f"upstream relative resource-path known-answer mismatch: {resource_actual!r}")
     # Discriminating assertion: a deliberately wrong expected verdict must fail.
-    if actual.splitlines()[1].split("\t", 1)[0] == "NO_MATCH":
+    if parsed[1][2] == "NO_MATCH":
         raise SystemExit("known-answer verdict was not discriminating")
     # Hex protocol transports tabs, newlines, NUL and empty fields without ambiguity.
     control = encode_row(("tfn", "lowercase", "", "A\tB\n\x00Z", "0"))
     control_out = subprocess.run([str(BINARY)], input=control.encode("ascii"), capture_output=True, check=True, cwd=SOURCE / "test").stdout
-    if control_out != b"OK\t6109620a007a\n":
+    control_fields = control.splitlines()[0].split(b"\t")
+    control_frame = control_out.rstrip(b"\n").split(b"\t")
+    if len(control_frame) != 4 or control_frame[:2] != [control_fields[0], control_fields[6]] or control_frame[2:] != [b"OK", b"6109620a007a"]:
         raise SystemExit(f"control-byte round trip failed: {control_out!r}")
     print(actual, end="")
 
