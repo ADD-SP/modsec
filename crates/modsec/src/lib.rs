@@ -2566,6 +2566,71 @@ SecRule IP:name "!@rx ^beta$" "id:900022,phase:1,deny,status:418"
         );
     }
 
+    #[test]
+    fn request_body_observer_reports_rejection_and_processing_error() {
+        let observer = RecordingObserver::default();
+        let rules = Engine
+            .load("SecRuleEngine On\nSecRequestBodyLimit 1\nSecRequestBodyLimitAction Reject\n")
+            .unwrap()
+            .with_phase_observer(observer.clone());
+        let body = b"fruit";
+        let mut rejected = rules.transaction(Request::new("POST").with_request_body(body));
+        assert_eq!(
+            rejected.process_request_body().unwrap(),
+            Outcome::RequestBodyRejected { status: 403 }
+        );
+        assert_eq!(
+            observer.0.lock().unwrap().as_slice(),
+            &[
+                PhaseEvent {
+                    phase: 2,
+                    boundary: PhaseBoundary::Started,
+                    result: None
+                },
+                PhaseEvent {
+                    phase: 2,
+                    boundary: PhaseBoundary::Finished,
+                    result: Some(PhaseResult::Intervene)
+                },
+            ]
+        );
+
+        observer.0.lock().unwrap().clear();
+        let rules = Engine
+            .load("SecRuleEngine On\n")
+            .unwrap()
+            .with_phase_observer(observer.clone());
+        let headers = [Header {
+            name: b"Content-Type",
+            value: b"multipart/form-data; boundary=fruit",
+        }];
+        let mut malformed = rules.transaction(
+            Request::new("POST")
+                .with_headers(&headers)
+                .with_request_body(b"not a multipart body"),
+        );
+        let error = malformed.process_request_body().unwrap_err();
+        assert!(matches!(
+            error,
+            super::TransactionError::RequestBodyProcessing(_)
+        ));
+        assert_eq!(
+            observer.0.lock().unwrap().as_slice(),
+            &[
+                PhaseEvent {
+                    phase: 2,
+                    boundary: PhaseBoundary::Started,
+                    result: None
+                },
+                PhaseEvent {
+                    phase: 2,
+                    boundary: PhaseBoundary::Finished,
+                    result: Some(PhaseResult::Error)
+                },
+            ]
+        );
+    }
+
     #[derive(Debug)]
     struct PanickingObserver;
     impl Observer for PanickingObserver {
