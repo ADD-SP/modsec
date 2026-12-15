@@ -661,18 +661,22 @@ impl TransactionState {
         // once, against the transaction state at this action's execution time.
         // Keep all non-macro targets on the historical validation path.
         let expanded_name;
-        let name_bytes = if raw_name.windows(2).any(|window| window == b"%{") {
-            expanded_name = self.expand_bytes_with_rule_revision(
-                raw_name,
-                matched,
-                request_method,
-                request,
-                rule_revision,
-            )?;
-            expanded_name.as_slice()
-        } else {
-            raw_name
-        };
+        let is_ordinary_tx_destination = raw_name
+            .get(..3)
+            .is_some_and(|prefix| prefix.eq_ignore_ascii_case(b"TX."));
+        let name_bytes =
+            if is_ordinary_tx_destination && raw_name.windows(2).any(|window| window == b"%{") {
+                expanded_name = self.expand_bytes_with_rule_revision(
+                    raw_name,
+                    matched,
+                    request_method,
+                    request,
+                    rule_revision,
+                )?;
+                expanded_name.as_slice()
+            } else {
+                raw_name
+            };
         let name = std::str::from_utf8(name_bytes)
             .map_err(|_| StateError::InvalidName(display_action()))?;
         let value = &expression[separator + 1..];
