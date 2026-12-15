@@ -3473,6 +3473,19 @@ impl<'s, 'r> Transaction<'s, 'r> {
         } else {
             RequestVariables::resolve(&self.request, selector)
         };
+        // The automatically prepared correlation value is transaction-owned;
+        // project it only when the request has no explicit effective value.
+        // This leaves the raw Request getter unchanged while making ordinary
+        // selector reads consistent with retained transaction messages.
+        if upper == b"UNIQUE_ID"
+            && self.request.effective_unique_id().is_none()
+            && let Some(id) = self.generated_unique_id.as_ref()
+        {
+            values = Some(vec![VariableValue {
+                key: None,
+                bytes: std::borrow::Cow::Borrowed(id.as_bytes()),
+            }]);
+        }
         if is_args && let Some(arguments) = self.request_body_arguments.as_deref() {
             let selected = arguments
                 .iter()
