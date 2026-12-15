@@ -13,6 +13,7 @@ pub struct TransactionState {
     matched_name: Option<Vec<u8>>,
     web_app_id: Option<Vec<u8>>,
     highest_severity: i32,
+    request_body_processor_error: Option<bool>,
 }
 
 impl Default for TransactionState {
@@ -23,11 +24,22 @@ impl Default for TransactionState {
             matched_name: None,
             web_app_id: None,
             highest_severity: 255,
+            request_body_processor_error: None,
         }
     }
 }
 
 impl TransactionState {
+    /// Records the body processor outcome independently from REQBODY_ERROR.
+    pub(crate) fn set_request_body_processor_error(&mut self, value: bool) {
+        self.request_body_processor_error = Some(value);
+    }
+
+    /// Returns the body processor outcome, preserving unset versus false.
+    pub(crate) fn request_body_processor_error(&self) -> Option<bool> {
+        self.request_body_processor_error
+    }
+
     /// Project the ordinary, unkeyed DURATION macro in retained diagnostic
     /// text. The process clock is sampled only when that exact macro occurs.
     pub(crate) fn project_duration_text(
@@ -1277,6 +1289,18 @@ pub(crate) fn normalize_name_for_observer(name: &str) -> Result<String, StateErr
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn processor_error_state_is_independent_and_transaction_local() {
+        let mut first = super::TransactionState::default();
+        let second = super::TransactionState::default();
+        assert_eq!(first.request_body_processor_error(), None);
+        first.set_request_body_processor_error(false);
+        assert_eq!(first.request_body_processor_error(), Some(false));
+        assert_eq!(second.request_body_processor_error(), None);
+        first.set_request_body_processor_error(true);
+        assert_eq!(first.request_body_processor_error(), Some(true));
+    }
+
     use super::*;
 
     #[test]
