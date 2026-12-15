@@ -583,12 +583,21 @@ pub(super) fn request_headers(
                                         } else {
                                             crate::operators::negate(matched, *negated)
                                         };
-                                    // Custom collection keys are member identity, not
-                                    // merely a hint to the provider. Expose them in
-                                    // MATCHED_VAR_NAME while preserving the selector
-                                    // unchanged for scalar/unkeyed providers.
+                                    // Preserve identity for the selected candidate. The
+                                    // ordinary unkeyed REQUEST_HEADERS selector gets its
+                                    // field name from the real request candidate; other
+                                    // built-in families retain their existing projection.
                                     let matched_name = match value.key {
                                         Some(key) if custom_resolved.is_some() => {
+                                            let mut name = selector.as_bytes().to_vec();
+                                            name.push(b':');
+                                            name.extend_from_slice(key);
+                                            name
+                                        }
+                                        Some(key)
+                                            if !selector.contains(':')
+                                                && selector.eq_ignore_ascii_case("REQUEST_HEADERS") =>
+                                        {
                                             let mut name = selector.as_bytes().to_vec();
                                             name.push(b':');
                                             name.extend_from_slice(key);
