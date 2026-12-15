@@ -1056,7 +1056,7 @@ pub enum AuditLogPart {
 }
 
 /// Host-visible selected audit section backed by facts currently available.
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone)]
 pub struct AuditLogSection<'a> {
     /// Section identifier in canonical output order (mandatory A and Z included).
     pub part: AuditLogPart,
@@ -1080,6 +1080,11 @@ pub struct AuditLogSection<'a> {
     pub response_status: Option<u16>,
     /// Rule message metadata for supported section H.
     pub messages: Option<&'a [RuleMessage]>,
+    /// Original expanded phase-1 logdata bytes parallel to `messages` in H.
+    /// `None` denotes omitted logdata; `Some(&[])` denotes supported empty data.
+    /// Present only for selected H. Values borrow retained transaction data or
+    /// the existing UTF-8 display string; no text conversion is performed here.
+    pub message_logdata_bytes: Option<Vec<Option<&'a [u8]>>>,
     /// Effective ordered producer component values in selected section H.
     /// This is source-configured metadata, not an inferred engine/connector identity.
     pub producer_components: Option<&'a [String]>,
@@ -3291,6 +3296,13 @@ impl<'s, 'r> Transaction<'s, 'r> {
                         .then(|| self.response_status())
                         .flatten(),
                     messages: (part == AuditLogPart::H).then_some(self.messages()),
+                    message_logdata_bytes: (part == AuditLogPart::H).then(|| {
+                        self.messages()
+                            .iter()
+                            .enumerate()
+                            .map(|(index, _)| self.message_logdata_bytes(index))
+                            .collect()
+                    }),
                     producer_components: (part == AuditLogPart::H)
                         .then_some(self.ruleset.component_signatures.as_slice()),
                 })

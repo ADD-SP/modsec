@@ -1,5 +1,33 @@
 use modsec::{AuditLogPart, Engine, Header, Request};
 
+#[test]
+fn selected_h_exposes_occurrence_aligned_original_logdata_bytes() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\nSecAuditEngine On\nSecAuditLog fruit.log\nSecAuditLogParts H\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:7331,phase:1,pass,log,msg:'first',logdata:'%{REQUEST_HEADERS.X-Fruit}'\"\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:7332,phase:1,pass,log,msg:'omitted'\"\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:7333,phase:1,pass,log,msg:'repeat',logdata:'%{REQUEST_HEADERS.X-Missing}'\"\n",
+    )).unwrap();
+    let headers = [Header {
+        name: b"X-Fruit",
+        value: b"p\xeache",
+    }];
+    let mut tx = rules.transaction(Request::new("POST").with_headers(&headers));
+    assert!(tx.finalized_audit_record().is_none());
+    tx.process_request_headers().unwrap();
+    tx.process_logging().unwrap();
+    let view = tx.finalized_audit_record().unwrap();
+    let h = view
+        .sections
+        .iter()
+        .find(|section| section.part == AuditLogPart::H)
+        .unwrap();
+    assert_eq!(
+        h.message_logdata_bytes.as_ref().unwrap(),
+        &[Some(b"p\xeache".as_slice()), None, Some(b"".as_slice())]
+    );
+}
+
 #[derive(Default)]
 struct Facts(Vec<Vec<AuditLogPart>>);
 impl modsec::AuditFactsSink for Facts {
