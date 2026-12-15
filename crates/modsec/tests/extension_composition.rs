@@ -1,0 +1,145 @@
+use modsec::{
+    Action, ActionContext, ActionError, CustomTransformation, Engine, EngineConfig, Observer,
+    Operator, OperatorError, Outcome, PhaseEvent, Request, RuleEvent, TransformationError,
+    Variable,
+};
+use std::sync::{Arc, Mutex};
+
+// A host-owned byte collection exposed as a rule variable.
+#[derive(Debug)]
+struct FruitCollection;
+impl Variable for FruitCollection {
+    fn resolve(&self, selector: &[u8]) -> Option<Vec<Vec<u8>>> {
+        (selector == b"FRUIT").then(|| vec![b"pear".to_vec(), b"plum".to_vec()])
+    }
+}
+#[derive(Debug)]
+struct Prefix;
+impl CustomTransformation for Prefix {
+    fn transform(&self, bytes: &[u8]) -> Result<Vec<u8>, TransformationError> {
+        Ok([b"fruit:".as_slice(), bytes].concat())
+    }
+}
+#[derive(Debug)]
+struct ByteEqual;
+impl Operator for ByteEqual {
+    fn evaluate(&self, value: &[u8], parameter: &[u8]) -> Result<bool, OperatorError> {
+        Ok(value == parameter)
+    }
+}
+#[derive(Debug)]
+struct Mark(&'static str);
+impl Action for Mark {
+    fn execute(&self, context: &mut ActionContext<'_>) -> Result<(), ActionError> {
+        context.add_label(self.0);
+        Ok(())
+    }
+}
+#[derive(Clone, Debug, Default)]
+struct Events(Arc<Mutex<Vec<String>>>);
+impl Observer for Events {
+    fn on_phase(&self, event: PhaseEvent) {
+        self.0
+            .lock()
+            .unwrap()
+            .push(format!("phase:{}:{:?}", event.phase, event.boundary));
+    }
+    fn on_rule(&self, event: RuleEvent) {
+        self.0
+            .lock()
+            .unwrap()
+            .push(format!("rule:{}:{}", event.rule_id, event.matched));
+    }
+}
+
+fn configured() -> (modsec::RuleSet, Events) {
+    let mut config = EngineConfig::new();
+    config
+        .variables_mut()
+        .register("FRUIT", FruitCollection)
+        .unwrap();
+    config
+        .transformations_mut()
+        .register("prefix", Prefix)
+        .unwrap();
+    config
+        .operators_mut()
+        .register("byteeq", ByteEqual)
+        .unwrap();
+    config
+        .actions_mut()
+        .register("first", Mark("first"))
+        .unwrap();
+    config
+        .actions_mut()
+        .register("second", Mark("second"))
+        .unwrap();
+    let source = concat!(
+        "SecRuleEngine On\n",
+        "SecRule FRUIT \"@byteeq fruit:pear\" \"id:9981,phase:1,first,second,deny,status:429,t:prefix\"\n",
+    );
+    let events = Events::default();
+    let rules = Engine
+        .load_with_config(source, &config)
+        .unwrap()
+        .with_phase_observer(events.clone());
+    (rules, events)
+}
+
+#[test]
+fn all_extensions_compose_across_borrowed_scoped_thread_reuse_and_ruleset_replacement() {
+    let (old, events) = configured();
+    let (replacement, _) = configured();
+    let old = Arc::new(old);
+    let replacement = Arc::new(replacement);
+    let methods: [&[u8]; 2] = [b"GET", b"POST"];
+    std::thread::scope(|scope| {
+        for method in methods {
+            let rules = Arc::clone(&old);
+            scope.spawn(move || {
+                let mut hit = rules.transaction(Request::new(method));
+                assert_eq!(
+                    hit.process_request_headers().unwrap(),
+                    Outcome::Deny {
+                        status: 429,
+                        rule_id: 9981
+                    }
+                );
+                assert_eq!(hit.labels(), ["first", "second"]);
+                let mut miss = rules.transaction(Request::new(b"other"));
+                assert_eq!(miss.process_request_headers().unwrap(), Outcome::Continue);
+                assert!(miss.labels().is_empty());
+            });
+        }
+    });
+    // Replacement does not mutate the immutable ruleset already in use.
+    let mut old_tx = old.transaction(Request::new(b"GET"));
+    assert_eq!(
+        old_tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 429,
+            rule_id: 9981
+        }
+    );
+    let mut new_tx = replacement.transaction(Request::new(b"GET"));
+    assert_eq!(
+        new_tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 429,
+            rule_id: 9981
+        }
+    );
+    let observed = events.0.lock().unwrap();
+    assert!(observed.iter().any(|e| e == "rule:9981:true"));
+    assert!(observed.iter().any(|e| e == "rule:9981:false"));
+    assert!(
+        observed
+            .windows(2)
+            .any(|w| w == ["phase:1:Started", "rule:9981:true"])
+    );
+    assert!(
+        Engine
+            .load("SecRuleEngine On\nSecRule FRUIT \"@streq pear\" \"id:9982,phase:1,pass\"")
+            .is_err()
+    );
+}
