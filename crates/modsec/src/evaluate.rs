@@ -955,11 +955,7 @@ pub(super) fn request_headers(
                                         }
                                         Some(key)
                                             if !selector.contains(':')
-                                                && ["ARGS", "ARGS_GET", "ARGS_POST"]
-                                                    .iter()
-                                                    .any(|family| {
-                                                        selector.eq_ignore_ascii_case(family)
-                                                    }) =>
+                                                && selector.eq_ignore_ascii_case("ARGS_GET") =>
                                         {
                                             key.to_vec()
                                         }
