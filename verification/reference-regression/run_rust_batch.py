@@ -169,10 +169,16 @@ def compare_prepared_records(left, right, reliable_fields):
     for name, spec in reliable_fields.items():
         if not isinstance(spec, dict):
             raise ValueError("field_spec_must_be_object")
-        if spec.get("public") is not True:
+        if "public" not in spec or "reliable" not in spec:
+            disposition = "unknown"
+        elif spec.get("public") is not True and spec.get("public") is not False:
+            disposition = "invalid"
+        elif spec.get("public") is False:
             disposition = "internal_only"
-        elif spec.get("reliable") is not True:
+        elif spec.get("reliable") is False:
             disposition = "unreliable"
+        elif spec.get("reliable") is not True:
+            disposition = "invalid"
         else:
             key = spec.get("stage")
             if not isinstance(key, str) or not key:

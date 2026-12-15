@@ -36,8 +36,9 @@ class RustBatchFrameTests(unittest.TestCase):
             "status": {"stage": "request_headers", "public": True, "reliable": True},
             "other": {"stage": "request_headers", "public": True, "reliable": False},
             "internal": {"stage": "request_headers", "public": False, "reliable": True},
+            "unknown": {"stage": "request_headers", "public": True},
         })["comparison"]
-        self.assertEqual([x["disposition"] for x in result["fields"]], ["not_comparable", "unreliable", "internal_only"])
+        self.assertEqual([x["disposition"] for x in result["fields"]], ["not_comparable", "unreliable", "internal_only", "unknown"])
         self.assertEqual(result["left"]["assertion"], "failed")
 
     def test_prepared_comparison_rejects_bad_input(self):
