@@ -670,7 +670,10 @@ fn reported_x_fruit_omitted_continuation_and_controls() {
         "SecRule REQUEST_METHOD \"@streq GET\"\n"
     )).unwrap();
     for (fruit, expected) in [(b"plum".as_slice(), 1), (b"apple".as_slice(), 0)] {
-        let headers = [modsec::Header { name: b"X-Fruit", value: fruit }];
+        let headers = [modsec::Header {
+            name: b"X-Fruit",
+            value: fruit,
+        }];
         let mut tx = accepted.transaction(Request::new("GET").with_headers(&headers));
         assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
         assert_eq!(tx.messages().len(), expected);
