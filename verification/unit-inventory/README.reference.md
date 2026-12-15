@@ -166,3 +166,9 @@ compared separately from fixture assertions, including when both assertions
 fail. This command only converts and validates prepared records; it does not
 launch or authenticate producer binaries. Use synthetic caller-supplied
 fixtures for conformance, not an official corpus run.
+
+### Correlated native observations
+
+The native runner protocol binds every request to an explicit hexadecimal request ID and exact input bytes. Responses echo both before the observed verdict and raw payload. The Python replay accepts an observation only when its ID and input echo match that selected request; missing response counts and reordered or altered echoes are unreliable, not aligned by position. `run_kats()` is an explicit five-case synthetic smoke check (contains positive, negative and empty parameter; lowercase ordinary and empty input); it is not a fixture-discovery command.
+
+Snapshot-backed replay call sites must pass exact captured bytes, their SHA-256, and each original zero-based source position. Replay emits that position as `source_position`/`ordinal` and separately reports the one-based legacy UNIT value as `legacy_ordinal`, tagged `identity_version: legacy-unit-v1`; no positional compaction occurs. Sparse positions without snapshot bytes are rejected. Existing compact legacy inputs retain their prior `ordinal` value and additionally expose the explicit legacy mapping.

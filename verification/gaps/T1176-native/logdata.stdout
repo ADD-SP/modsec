@@ -1,0 +1,63 @@
+runtime=ModSecurity v3.0.17 (Linux)
+input=/workspace/verification/gaps/T1176-native/logdata.conf
+load=4 error=
+CASE matching-apple method=GET uri=/other fruit=apple
+connection=1
+uri=1
+request_headers=1
+request_body=1
+attach_response_header=1
+before_phase3_messages=0
+response_headers=1
+retained_count=1
+record=0 id=52720 phase=3
+msg="" bytes=0 hex=
+logdata="fruit=apple" bytes=11 hex=66727569743d6170706c65
+tag_count=0
+CASE fresh-pear method=GET uri=/other fruit=pear
+connection=1
+uri=1
+request_headers=1
+request_body=1
+attach_response_header=1
+before_phase3_messages=0
+response_headers=1
+retained_count=1
+record=0 id=52720 phase=3
+msg="" bytes=0 hex=
+logdata="fruit=pear" bytes=10 hex=66727569743d70656172
+tag_count=0
+CASE literal method=POST uri=/other fruit=apple
+connection=1
+uri=1
+request_headers=1
+request_body=1
+attach_response_header=1
+before_phase3_messages=0
+response_headers=1
+retained_count=1
+record=0 id=52721 phase=3
+msg="" bytes=0 hex=
+logdata="literal" bytes=7 hex=6c69746572616c
+tag_count=0
+CASE absent-member method=PUT uri=/other fruit=<absent>
+connection=1
+uri=1
+request_headers=1
+request_body=1
+before_phase3_messages=0
+response_headers=1
+retained_count=1
+record=0 id=52722 phase=3
+msg="" bytes=0 hex=
+logdata="fruit=" bytes=6 hex=66727569743d
+tag_count=0
+CASE nonmatch method=PATCH uri=/other fruit=apple
+connection=1
+uri=1
+request_headers=1
+request_body=1
+attach_response_header=1
+before_phase3_messages=0
+response_headers=1
+retained_count=0

@@ -6,6 +6,7 @@ import argparse
 import base64
 import hashlib
 import json
+import os
 import subprocess
 from pathlib import Path
 
@@ -307,12 +308,8 @@ def assess_stage_output(case: object, raw: bytes) -> dict[str, object]:
             "diagnostic_records": diagnostics}
 
 
-def validate_source_receipt(stderr: bytes, expected: list[tuple[bytes, bytes]]) -> dict[str, object]:
-    """Validate Rust's ordered SOURCE receipt against explicitly known read bytes.
-
-    Entries are (resolved path bytes, exact file bytes); identity is never
-    inferred from the selected root or fixture name.
-    """
+def validate_source_receipt(stderr: bytes, expected: list[tuple[bytes, bytes, list[bytes], bytes]]) -> dict[str, object]:
+    """Validate measured ordered source requests, resolutions, ancestry and bytes."""
     problems: list[str] = []
     try:
         lines = stderr.decode("utf-8").splitlines()
@@ -324,38 +321,45 @@ def validate_source_receipt(stderr: bytes, expected: list[tuple[bytes, bytes]]) 
     for line in seen:
         fields = line.split("\t")
         try:
-            if len(fields) != 5:
+            if len(fields) != 7:
                 raise ValueError()
-            parsed.append((int(fields[1]), bytes.fromhex(fields[2]), int(fields[3]), int(fields[4], 16)))
+            ancestry = [bytes.fromhex(item) for item in fields[4].split(",")] if fields[4] else []
+            parsed.append((int(fields[1]), bytes.fromhex(fields[2]), bytes.fromhex(fields[3]),
+                           ancestry, int(fields[5]), int(fields[6], 16)))
         except ValueError:
             problems.append("malformed SOURCE receipt")
     if len(parsed) != len(expected):
         problems.append("source receipt count does not match expected reads")
-    for index, (path, content) in enumerate(expected):
+    for index, (requested, resolved, ancestry, content) in enumerate(expected):
         h = 0xcbf29ce484222325
         for byte in content:
             h = ((h ^ byte) * 0x100000001b3) & 0xffffffffffffffff
-        if index >= len(parsed) or parsed[index] != (index, path, len(content), h):
+        if index >= len(parsed) or parsed[index] != (index, requested, resolved, ancestry, len(content), h):
             problems.append(f"source receipt mismatch at ordered read {index}")
-    serializable_reads = [{"index": index, "path_hex": path.hex(), "byte_length": length,
-                           "fnv64": f"{digest:016x}"}
-                          for index, path, length, digest in parsed]
+    serializable_reads = [{"index": index, "requested_path_hex": requested.hex(),
+                           "resolved_path_hex": resolved.hex(),
+                           "ancestry_path_hex": [path.hex() for path in ancestry],
+                           "byte_length": length, "fnv64": f"{digest:016x}"}
+                          for index, requested, resolved, ancestry, length, digest in parsed]
     return {"complete": not problems, "problems": problems,
             "raw_receipt": stderr.decode("utf-8", errors="replace"),
             "reads": serializable_reads}
 
 
-def _fruit_profile_inputs(root: Path) -> list[tuple[bytes, bytes]]:
-    """Return the fixed synthetic fixture's explicit expected reads, in order."""
-    expected_bytes = {
-        "main.conf": b"SecRuleEngine On\nInclude a.conf\nInclude b.conf\n",
-        "a.conf": b'SecRule REQUEST_HEADERS:X-Fruit "@streq apple" "id:74601,phase:1,pass,log"\n',
-        "b.conf": b'SecRule REQUEST_HEADERS:X-Fruit "@streq pear" "id:74602,phase:1,pass,log"\n',
-    }
+def _fruit_profile_inputs(root: Path) -> list[tuple[bytes, bytes, list[bytes], bytes]]:
+    """Bind the local KAT to its external source-only manifest and load order."""
+    manifest = json.loads(Path(__file__).with_name("fruit-loader-manifest.json").read_text(encoding="utf-8"))
+    expected_bytes = {name: value.encode("utf-8") for name, value in manifest["sources"].items()}
+    if list(expected_bytes)[1:] != manifest["include_order"] or manifest["root"] != "main.conf":
+        raise ValueError("synthetic loader manifest order/root is inconsistent")
     result = []
+    main = (root / "main.conf").resolve(strict=True)
     for name, contents in expected_bytes.items():
         path = (root / name).resolve(strict=True)
-        result.append((str(path).encode(), contents))
+        requested = main if name == "main.conf" else main.parent / name
+        ancestry = [] if name == "main.conf" else [main]
+        result.append((os.fsencode(requested), os.fsencode(path),
+                       [os.fsencode(parent) for parent in ancestry], contents))
     return result
 
 

@@ -1,0 +1,31 @@
+   Compiling modsec v0.1.0 (/workspace/crates/modsec)
+    Finished `test` profile [unoptimized] target(s) in 0.18s
+     Running tests/chained_rules.rs (target/debug/build/modsec/5f1093e91d39ce07/out/chained_rules-5f1093e91d39ce07)
+
+running 23 tests
+test chain_continuation_cannot_cross_a_directive ... ok
+test actionless_final_continuation_terminates_explicit_chain ... ok
+test chained_member_capture_is_owned_by_the_matching_member ... ok
+test chain_message_uses_effective_literal_metadata_without_changing_starter_identity ... ok
+test disruptive_actions_on_chain_children_are_rejected ... ok
+test grouped_conditions_capture_only_on_complete_match ... ok
+test each_chain_member_uses_its_own_transformation_policy ... ok
+test interrupted_or_unterminated_chains_are_rejected ... ok
+test later_matching_chain_member_replaces_prior_member_capture ... ok
+test multiple_chain_members_keep_starter_identity_and_ordered_actions ... ok
+test observer_keeps_documented_non_chain_assignment_scope ... ok
+test omitted_action_terminal_chain_link_rejects_a_later_rule_but_empty_list_does_not ... ok
+test omitted_action_boundary_distinguishes_a_blank_line_from_comment_or_eof ... ok
+test ordinary_tx_delete_runs_on_matching_chain_member_even_if_chain_later_misses ... ok
+test reported_x_fruit_omitted_continuation_and_controls ... ok
+test seeded_child_value_controls_chain_continuation ... ok
+test starter_disruption_and_metadata_are_conditional_on_complete_chain ... ok
+test starter_assignment_is_visible_to_child_and_to_later_rules_after_child_miss ... ok
+test starter_setvar_runs_before_child_and_terminal_setvar_runs_after_full_match ... ok
+test target_update_between_chain_members_does_not_break_chain ... ok
+test terminal_actions_run_only_when_all_chain_members_match ... ok
+test terminal_chain_actions_keep_ordered_setvar_and_skip_behavior ... ok
+test tx_chain_child_assignment_is_visible_after_a_later_link_misses ... ok
+
+test result: ok. 23 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+

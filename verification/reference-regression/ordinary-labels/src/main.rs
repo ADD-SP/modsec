@@ -7,9 +7,83 @@ fn read_rules(path: &str) -> Result<String, std::io::Error> {
     fs::read_to_string(path)
 }
 
+fn hex(bytes: &[u8]) -> String {
+    bytes.iter().map(|byte| format!("{byte:02x}")).collect()
+}
+
 fn main() -> Result<(), Box<dyn std::error::Error>> {
-    let rules_text = read_rules(RULES_PATH)
+    let args: Vec<String> = std::env::args().collect();
+    let named_pair = args.get(1).map(String::as_str) == Some("--named-pair-kat");
+    let path = if named_pair {
+        args.get(2)
+            .map(String::as_str)
+            .ok_or("missing fixture path")?
+    } else {
+        RULES_PATH
+    };
+    let rules_text = read_rules(path)
         .map_err(|error| format!("FIXTURE_READ_ERROR path={RULES_PATH}: {error}"))?;
+    if named_pair {
+        println!(
+            "READ binding=ordinary-labels/explicit-named-kat bytes={} bytes_hex={}",
+            rules_text.len(),
+            hex(rules_text.as_bytes())
+        );
+        let rules = Engine.load(&rules_text)?;
+        let headers = [Header {
+            name: b"X-Fruit",
+            value: b"pear",
+        }];
+        let mut tx =
+            rules.transaction(Request::with_uri(b"POST", b"/fruit/item").with_headers(&headers));
+        let result = tx.process_request_headers();
+        let outcome = match &result {
+            Ok(outcome) => outcome.clone(),
+            Err(error) => {
+                println!(
+                    "KAT method=POST rust_result={result:?} host_effect=unavailable messages=0 id=0 msg= data= tags=,"
+                );
+                return Err(format!("{error:?}").into());
+            }
+        };
+        let messages = tx.messages();
+        let m = messages.first();
+        println!(
+            "KAT method=POST outcome={outcome:?} rust_result={result:?} host_effect={} messages={} id={} msg={} data={} tags={}",
+            if outcome == Outcome::Continue {
+                "continue"
+            } else {
+                "non_continue"
+            },
+            messages.len(),
+            m.map_or(0, |m| m.rule_id),
+            m.and_then(|m| m.message.as_deref()).unwrap_or(""),
+            m.and_then(|m| m.logdata.as_deref()).unwrap_or(""),
+            m.map_or_else(String::new, |m| m.tags.join(","))
+        );
+        let mut miss = rules.transaction(Request::with_uri(b"GET", b"/fruit/item"));
+        let miss_result = miss.process_request_headers();
+        let miss_outcome = match &miss_result {
+            Ok(outcome) => outcome.clone(),
+            Err(error) => {
+                println!(
+                    "NONMATCH method=GET rust_result={miss_result:?} host_effect=unavailable messages=0"
+                );
+                return Err(format!("{error:?}").into());
+            }
+        };
+        let miss_messages = miss.messages();
+        println!(
+            "NONMATCH method=GET outcome={miss_outcome:?} rust_result={miss_result:?} host_effect={} messages={}",
+            if miss_outcome == Outcome::Continue {
+                "continue"
+            } else {
+                "non_continue"
+            },
+            miss_messages.len()
+        );
+        return Ok(());
+    }
     let engine = Engine;
     let rules = engine.load(&rules_text)?;
     for (method, fruit) in [

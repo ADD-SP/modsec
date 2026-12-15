@@ -1,0 +1,6 @@
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "<<reference missing or not informed>>"] [line "3"] [id "117502"] [rev ""] [msg "[cpeard]|[dpeard]|[md]"] [data "[cpeard]|[dpeard]|[md]"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [tag "fruit-pear"] [hostname ""] [uri "/fruit"] [unique_id "179736665498.973370"] [ref "v0,3"] [hostname ""] [uri "/fruit"] [unique_id "179736665498.973370"]
+method=GET load=2 uri=1 phase1=1 records=1
+id=117502 msg=[cpeard]|[dpeard]|[md] data=[cpeard]|[dpeard]|[md] tags=[fruit-pear]
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `POST' against variable `REQUEST_METHOD' (Value: `POST' ) [file "<<reference missing or not informed>>"] [line "3"] [id "117502"] [rev ""] [msg "[cd]|[dd]|[md]"] [data "[cd]|[dd]|[md]"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [tag "fruit-"] [hostname ""] [uri "/fruit"] [unique_id "179736665418.996534"] [ref "v0,4"] [hostname ""] [uri "/fruit"] [unique_id "179736665418.996534"]
+method=POST load=2 uri=1 phase1=1 records=1
+id=117502 msg=[cd]|[dd]|[md] data=[cd]|[dd]|[md] tags=[fruit-]

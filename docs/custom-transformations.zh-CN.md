@@ -25,6 +25,8 @@ let rules = Engine.load_with_config(
 
 既有实现可继续从 `transform` 返回 `TransformationError`。若要保留提供方的具体错误类型，可覆盖 `try_transform` 并使用 `TransformationFailure::new` 包装错误。失败时，`TransactionError::source()` 返回包装器，其 `source()` 是原始具体错误，可通过 downcast 获取。既有实现仍获得原来的 `TransactionError::Transformation(TransformationError)` 变体及 Display 文本。
 
+独立的已准备转换 API 还提供 `try_apply_prepared` 和 `try_apply_prepared_sequence`，调用可失败钩子并直接返回 `TransformationFailure`。既有 `apply_prepared*` 函数保持原有 `TransformationError` 行为。序列按源顺序只执行一次，并在首个失败时停止。
+
 ```rust
 use modsec::{CustomTransformation, TransformationError, TransformationFailure};
 #[derive(Debug)] struct BackendFault;

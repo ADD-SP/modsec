@@ -1,5 +1,7 @@
 # 请求体策略：实现与验证
 
+`RuleSet::request_body_policy()` 同时提供有效数值限制及其声明来源：对应指令在已加载配置中出现时，`declared_limit` 和 `declared_no_files_limit` 为 `Some(value)`；省略时为 `None`。该区别在有序来源/包含加载中保留；重复声明采用最后一个成功解析的值。即使显式值等于默认值，结果仍为 `Some(default)`。这些字段只表示是否声明，不代表原生引擎有效默认值已等价；仅对下述已测案例作此结论。例如，普通表单标签 `fruit=pear` 在省略及显式默认值配置下，事务处理后均可读取。该元数据不改变限制执行行为。
+
 ## 延迟提供完整请求体
 
 宿主可先创建不含请求体的事务并成功调用 `process_request_headers`，再于 `process_request_body` 前调用一次 `Transaction::set_request_body(&[u8])`。完整且不可变的切片以借用方式保留，不复制；切片必须比事务存活更久。原有 `Request::with_request_body` 仍受支持；即使 `Some(&[])` 也表示请求体已存在，不可替换。附加前仍为 `None`。在请求头处理前、第二阶段或后续阶段开始后，或发生终止处理错误后调用，均返回带类型的 `TransactionError::RequestBodyUnavailable`，且不改变请求。引擎禁用或请求头阶段提前干预仍会完成请求头处理；只有第二阶段尚未启动且无终止错误时才能附加请求体。不提供流式/分块 API，也不暗示与原生 API 身份相同。

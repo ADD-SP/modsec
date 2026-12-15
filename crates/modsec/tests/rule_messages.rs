@@ -59,6 +59,143 @@ fn retained_logdata_projects_selected_cookie_bytes() {
 }
 
 #[test]
+
+fn retained_phase_one_logdata_exposes_original_expanded_bytes() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:52719,phase:1,pass,log,msg:'fruit label',logdata:'%{REQUEST_HEADERS.X-Fruit}'\"\n",
+    )).unwrap();
+    for (label, expected, display) in [
+        (b"p\xeache".as_slice(), b"p\xeache".as_slice(), "p�che"),
+        (
+            b"p\xc3\xaache".as_slice(),
+            b"p\xc3\xaache".as_slice(),
+            "pêche",
+        ),
+        (b"".as_slice(), b"".as_slice(), ""),
+    ] {
+        let headers = [Header {
+            name: b"X-Fruit",
+            value: label,
+        }];
+        let mut tx = rules.transaction(Request::new("POST").with_headers(&headers));
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        assert_eq!(tx.messages()[0].message.as_deref(), Some("fruit label"));
+        assert_eq!(tx.messages()[0].logdata.as_deref(), Some(display));
+        assert_eq!(tx.message_logdata_bytes(0), Some(expected));
+        assert_eq!(tx.message_logdata_bytes(1), None);
+    }
+
+    let mut absent = rules.transaction(Request::new("POST"));
+    absent.process_request_headers().unwrap();
+    assert_eq!(absent.messages()[0].logdata.as_deref(), Some(""));
+    assert_eq!(absent.message_logdata_bytes(0), Some(b"".as_slice()));
+
+    let mut no_match = rules.transaction(Request::new("GET"));
+    no_match.process_request_headers().unwrap();
+    assert!(no_match.messages().is_empty());
+    assert_eq!(no_match.message_logdata_bytes(0), None);
+}
+
+#[test]
+
+fn retained_metadata_interpolates_attached_response_header_member() {
+    let fixture = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../verification/gaps/T1176-native/",
+    );
+    for (file, field) in [
+        ("msg.conf", "msg"),
+        ("logdata.conf", "logdata"),
+        ("tag.conf", "tag"),
+    ] {
+        let rules = Engine.load_file(format!("{fixture}{file}")).unwrap();
+        let value = |method: &'static str, fruit: Option<&'static [u8]>| {
+            let headers = fruit.map(|value| {
+                [Header {
+                    name: b"X-Fruit",
+                    value,
+                }]
+            });
+            let request = match &headers {
+                Some(headers) => {
+                    Request::with_uri(method.as_bytes(), b"/other").with_response_headers(headers)
+                }
+                None => Request::with_uri(method.as_bytes(), b"/other"),
+            };
+            let mut tx = rules.transaction(request);
+            tx.process_response_headers().unwrap();
+            tx.messages().first().cloned()
+        };
+        let matching = value("GET", Some(b"apple")).unwrap();
+        let fresh = value("GET", Some(b"pear")).unwrap();
+        let literal = value("POST", Some(b"apple")).unwrap();
+        let absent = value("PUT", None).unwrap();
+        assert!(value("PATCH", Some(b"apple")).is_none());
+        match field {
+            "msg" => {
+                assert_eq!(matching.message.as_deref(), Some("fruit=apple"));
+                assert_eq!(fresh.message.as_deref(), Some("fruit=pear"));
+                assert_eq!(literal.message.as_deref(), Some("literal"));
+                assert_eq!(absent.message.as_deref(), Some("fruit="));
+            }
+            "logdata" => {
+                assert_eq!(matching.logdata.as_deref(), Some("fruit=apple"));
+                assert_eq!(fresh.logdata.as_deref(), Some("fruit=pear"));
+                assert_eq!(literal.logdata.as_deref(), Some("literal"));
+                assert_eq!(absent.logdata.as_deref(), Some("fruit="));
+            }
+            _ => {
+                assert_eq!(matching.tags, ["fruit-apple"]);
+                assert_eq!(fresh.tags, ["fruit-pear"]);
+                assert_eq!(literal.tags, ["literal"]);
+                assert_eq!(absent.tags, ["fruit-"]);
+            }
+        }
+    }
+}
+
+#[test]
+fn retained_phase_three_logdata_exposes_original_response_bytes() {
+    let path = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../verification/gaps/T1176-native/logdata.conf"
+    );
+    let rules = Engine.load_file(path).unwrap();
+    for (fruit, expected, display) in [
+        (
+            b"p\xeache".as_slice(),
+            b"fruit=p\xeache".as_slice(),
+            "fruit=p�che",
+        ),
+        (
+            b"p\xc3\xaache".as_slice(),
+            b"fruit=p\xc3\xaache".as_slice(),
+            "fruit=pêche",
+        ),
+        (b"".as_slice(), b"fruit=".as_slice(), "fruit="),
+    ] {
+        let headers = [Header {
+            name: b"X-Fruit",
+            value: fruit,
+        }];
+        let mut tx =
+            rules.transaction(Request::with_uri(b"GET", b"/other").with_response_headers(&headers));
+        tx.process_response_headers().unwrap();
+        assert_eq!(tx.messages()[0].logdata.as_deref(), Some(display));
+        assert_eq!(tx.message_logdata_bytes(0), Some(expected));
+    }
+    let mut absent = rules.transaction(Request::with_uri(b"PUT", b"/other"));
+    absent.process_response_headers().unwrap();
+    assert_eq!(absent.messages()[0].logdata.as_deref(), Some("fruit="));
+    assert_eq!(absent.message_logdata_bytes(0), Some(b"fruit=".as_slice()));
+    let mut nonmatch = rules.transaction(Request::with_uri(b"PATCH", b"/other"));
+    nonmatch.process_response_headers().unwrap();
+    assert!(nonmatch.messages().is_empty());
+    assert_eq!(nonmatch.message_logdata_bytes(0), None);
+}
+
+#[test]
 fn ordinary_setvar_reads_current_rule_id_colon_alias_without_recursion() {
     let rules = Engine.load(concat!(
         "SecRuleEngine On\n",
@@ -1966,4 +2103,27 @@ fn late_phase_default_message_projects_to_rules_and_secactions() {
     assert_eq!(messages[0].message.as_deref(), Some("default apple"));
     assert_eq!(messages[1].message.as_deref(), Some("default apple"));
     assert_eq!(messages[2].message.as_deref(), Some("own pear"));
+}
+
+#[test]
+fn late_phase_default_duration_projects_in_message_and_explicit_message_overrides() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@streq GET\" \"id:98111,phase:1,pass\"\n",
+            "SecRule REQUEST_METHOD \"@streq GET\" \"id:98112,phase:1,pass,msg:'literal override'\"\n",
+            "SecDefaultAction \"phase:1,pass,msg:'default %{DURATION}'\"\n",
+        ))
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    let messages = tx.messages();
+    assert_eq!(messages.len(), 2);
+    let inherited = messages[0].message.as_deref().unwrap();
+    let value = inherited.strip_prefix("default ").unwrap();
+    let (whole, fractional) = value.split_once('.').unwrap();
+    assert!(!whole.is_empty() && whole.bytes().all(|byte| byte.is_ascii_digit()));
+    assert_eq!(fractional.len(), 6);
+    assert!(fractional.bytes().all(|byte| byte.is_ascii_digit()));
+    assert_eq!(messages[1].message.as_deref(), Some("literal override"));
 }

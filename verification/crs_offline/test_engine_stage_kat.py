@@ -149,11 +149,10 @@ sys.exit(p.returncode)
                 return subprocess.run([str(runner), "--stage", "--file-evidence", str(d / "main.conf")],
                                       input=frame, capture_output=True, check=False)
             produced = invoke()
-            expected = [(os.fsencode(d / "main.conf"), main),
-                        (os.fsencode(d / "a.conf"), (d / "a.conf").read_bytes()),
-                        (os.fsencode(d / "b.conf"), (d / "b.conf").read_bytes())]
+            expected = engine_stage._fruit_profile_inputs(d)
             receipt = engine_stage.validate_source_receipt(produced.stdout, expected)
             self.assertTrue(receipt["complete"], receipt)
+            self.assertEqual(receipt["reads"][1]["ancestry_path_hex"], [os.fsencode(d / "main.conf").hex()])
             case = parse_fixture(b'tests: [{test_id: fruit, stages: [{input: {method: GET, headers: [[X-Fruit, apple]]}, output: {log: {expect_id: 74601, no_expect_id: 74602}}}, {input: {method: GET, headers: [[X-Fruit, pear]]}, output: {log: {expect_id: 74602, no_expect_id: 74601}}}]}]')[0]
             observation = engine_stage.assess_stage_output(case, produced.stdout)
             self.assertTrue(observation["complete"], observation)
@@ -163,9 +162,19 @@ sys.exit(p.returncode)
                 self.assertFalse(engine_stage.validate_source_receipt(mutated, expected)["complete"])
             (d / "main.conf").write_bytes(b'SecRuleEngine On\nInclude b.conf\nInclude a.conf\n')
             reordered = invoke()
-            reordered_expected = [(expected[0][0], (d / "main.conf").read_bytes()), expected[2], expected[1]]
+            reordered_expected = [(expected[0][0], expected[0][1], expected[0][2], (d / "main.conf").read_bytes()),
+                (expected[2][0], expected[2][1], expected[2][2], expected[2][3]),
+                (expected[1][0], expected[1][1], expected[1][2], expected[1][3])]
             self.assertTrue(engine_stage.validate_source_receipt(reordered.stdout, reordered_expected)["complete"])
             self.assertFalse(engine_stage.validate_source_receipt(reordered.stdout, expected)["complete"])
+            renamed = d / "renamed"
+            renamed.mkdir()
+            (renamed / "main.conf").write_bytes((d / "main.conf").read_bytes())
+            (renamed / "a.conf").write_bytes((d / "a.conf").read_bytes())
+            (renamed / "b.conf").write_bytes((d / "b.conf").read_bytes())
+            moved = subprocess.run([str(runner), "--stage", "--file-evidence", str(renamed / "main.conf")],
+                                   input=frame, capture_output=True, check=False)
+            self.assertFalse(engine_stage.validate_source_receipt(moved.stdout, expected)["complete"])
             (d / "main.conf").write_bytes(b'SecRuleEngine On\nInclude absent.conf\n')
             failed = invoke()
             self.assertNotEqual(failed.returncode, 0)

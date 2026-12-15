@@ -1,0 +1,4 @@
+Archive prefix: modsecurity-v3.0.17/src/
+Compared 458 shipped src .cc/.h/.ll/.yy files against supplied release archive.
+Mismatches: []
+No source or library edits by this measurement.

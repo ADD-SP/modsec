@@ -7,7 +7,6 @@ use std::sync::{
     Arc, Mutex,
     atomic::{AtomicUsize, Ordering},
 };
-
 // A host-owned byte collection exposed as a rule variable.
 #[derive(Debug)]
 struct FruitCollection;
@@ -446,4 +445,109 @@ fn custom_provider_failure_remains_an_error_after_named_exclusion_loads() {
         tx.process_request_headers(),
         Err(modsec::TransactionError::Variable(_))
     ));
+}
+
+#[test]
+fn configured_receipt_loaders_preserve_extensions_and_errors() {
+    let mut config = EngineConfig::new();
+    config
+        .variables_mut()
+        .register("FRUIT", FruitCollection)
+        .unwrap();
+    config
+        .transformations_mut()
+        .register("prefix", Prefix)
+        .unwrap();
+    config
+        .operators_mut()
+        .register("byteeq", ByteEqual)
+        .unwrap();
+    config
+        .actions_mut()
+        .register("mark", Mark("fruit"))
+        .unwrap();
+    let rule = concat!(
+        "SecRuleEngine On\n",
+        "SecRule FRUIT \"@byteeq pear\" \"id:99101,phase:1,pass,nolog\"\n",
+        "SecRule REQUEST_METHOD \"@streq fruit:GET\" \"id:99102,phase:1,pass,nolog,t:prefix\"\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:99103,phase:1,mark,deny,status:429\"\n"
+    );
+    let dir =
+        std::env::temp_dir().join(format!("modsec-configured-receipt-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let path = dir.join("rules.conf");
+    std::fs::write(&path, rule).unwrap();
+    let (file_rules, reads) = Engine
+        .load_file_with_config_and_receipt(&path, &config)
+        .unwrap();
+    assert_eq!(reads.len(), 1);
+    assert_eq!(reads[0].bytes, rule.as_bytes());
+    let mut tx = file_rules.transaction(Request::new("GET"));
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 429,
+            rule_id: 99103
+        }
+    );
+    assert_eq!(tx.labels(), ["fruit"]);
+    // An unconfigured read-receipt entry point has the same strict unknown-name behavior.
+    assert!(Engine.load_file_with_receipt(&path).is_err());
+    let missing = dir.join("missing.conf");
+    assert!(
+        Engine
+            .load_file_with_config_and_receipt(&missing, &config)
+            .is_err()
+    );
+    let first_dir = dir.join("first");
+    let second_dir = dir.join("second");
+    std::fs::create_dir_all(&first_dir).unwrap();
+    std::fs::create_dir_all(&second_dir).unwrap();
+    let first_labels = first_dir.join("labels.txt");
+    let second_labels = second_dir.join("labels.txt");
+    std::fs::write(&first_labels, b"pear\n").unwrap();
+    std::fs::write(&second_labels, b"plum\n").unwrap();
+    let units = [
+        modsec::ConfigSource::new(
+            first_dir.join("first.conf"),
+            "SecRuleEngine On\nSecRule REQUEST_METHOD \"@pmFromFile labels.txt\" \"id:99104,phase:1,pass,nolog\"\n",
+        ),
+        modsec::ConfigSource::new(
+            second_dir.join("second.conf"),
+            "SecRule FRUIT \"@byteeq pear\" \"id:99108,phase:1,pass,nolog\"\nSecRule REQUEST_METHOD \"@pmFromFile labels.txt\" \"id:99105,phase:1,deny\"\n",
+        ),
+    ];
+    let (source_rules, phrase_receipts) = Engine
+        .load_sources_with_config_and_phrase_receipts(&units, &config)
+        .unwrap();
+    assert_eq!(phrase_receipts.len(), 2);
+    assert_eq!(phrase_receipts[0].path(), first_labels);
+    assert_eq!(phrase_receipts[0].contents(), b"pear\n");
+    assert_eq!(phrase_receipts[1].path(), second_labels);
+    assert_eq!(phrase_receipts[1].contents(), b"plum\n");
+    let mut source_tx = source_rules.transaction(Request::new("plum"));
+    assert_eq!(
+        source_tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 99105
+        }
+    );
+    assert!(Engine.load_sources_with_phrase_receipts(&units).is_err());
+    let bad = [
+        modsec::ConfigSource::new(
+            first_dir.join("good-first.conf"),
+            "SecRule REQUEST_METHOD \"@pmFromFile labels.txt\" \"id:99106,phase:1,deny\"\n",
+        ),
+        modsec::ConfigSource::new(
+            second_dir.join("bad.conf"),
+            "SecRule REQUEST_METHOD \"@pmFromFile absent.txt\" \"id:99107,phase:1,deny\"\n",
+        ),
+    ];
+    assert!(
+        Engine
+            .load_sources_with_config_and_phrase_receipts(&bad, &config)
+            .is_err()
+    );
+    std::fs::remove_dir_all(dir).unwrap();
 }

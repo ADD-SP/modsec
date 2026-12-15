@@ -1,0 +1,223 @@
+"""Run the bounded fruit discovery batch through real component producers."""
+import hashlib
+import base64
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import fruit_batch_ledger
+import paired_report
+import run_reference
+
+
+def _verify_discovery_sources(discovery, sources):
+    """Reject missing or changed admitted files before accepting any measurement."""
+    expected = {record.get("path"): record for record in discovery.get("files", [])
+                if isinstance(record, dict) and record.get("status") == "discovered"}
+    if set(expected) != set(sources):
+        raise ValueError("discovery file inventory does not match admitted source bytes")
+    for path, record in sources.items():
+        source = Path(discovery["source_root"]) / path
+        try:
+            current = source.read_bytes()
+        except OSError as error:
+            raise ValueError(f"discovery source is unavailable: {path}") from error
+        digest = hashlib.sha256(current).hexdigest()
+        if current != record["bytes"] or digest != record["sha256"]:
+            raise ValueError(f"discovery source changed during measurement: {path}")
+        file_record = expected[path]
+        if file_record.get("sha256") != digest:
+            raise ValueError(f"discovery digest does not bind admitted source: {path}")
+
+
+def _native_rows(discovery, bindings):
+    """Invoke the native reference component on exact discovered cases."""
+    groups_by_source = {}
+    for item in bindings:
+        source_case = next(row["case"] for file_record in discovery["files"]
+                           if file_record.get("path") == item["identity"]["path"]
+                           for row in file_record.get("cases", [])
+                           if row.get("ordinal") == item["identity"]["ordinal"])
+        key = (item["identity"]["category"], item["identity"]["path"])
+        if key not in groups_by_source:
+            groups_by_source[key] = [[], item["source_sha256"],
+                                    Path(discovery["source_root"], item["identity"]["path"]).read_bytes()]
+        groups_by_source[key][0].append((item["identity"]["ordinal"], source_case))
+    groups = [(path, [case for _, case in entries], category, digest,
+               [ordinal for ordinal, _ in entries], snapshot)
+              for (category, path), (entries, digest, snapshot) in groups_by_source.items()]
+    run_reference.build_runner()
+
+    def invoke(lines):
+        return subprocess.run([str(run_reference.BINARY)], input="".join(lines).encode("ascii"),
+                              capture_output=True, check=True,
+                              cwd=run_reference.SOURCE / "test").stdout
+
+    # This producer is an isolated batch; preserve the legacy helper's global
+    # request counter so invoking this KAT cannot perturb other verification.
+    request_sequence = run_reference._request_sequence
+    try:
+        observed = run_reference.replay_cases(groups, invoke)
+    finally:
+        run_reference._request_sequence = request_sequence
+    observed_by_identity = {}
+    for raw in observed:
+        identity = raw.get("identity", {})
+        key = (identity.get("category"), identity.get("source"), identity.get("ordinal"))
+        if key in observed_by_identity:
+            raise ValueError("native producer returned duplicate discovery identity")
+        observed_by_identity[key] = raw
+    expected_keys = {(item["identity"]["category"], item["identity"]["path"],
+                      item["identity"]["ordinal"]) for item in bindings}
+    if set(observed_by_identity) != expected_keys:
+        raise ValueError("native producer identities do not match requested discovery cases")
+    rows = []
+    for item in bindings:
+        ident = item["identity"]
+        raw = observed_by_identity[(ident["category"], ident["path"], ident["ordinal"])]
+        if (raw.get("source_sha256") != item["source_sha256"]
+                or raw.get("case") != item["case"]
+                or raw.get("effective_input_hex") is None):
+            raise ValueError("native producer source, case, or input does not match discovery")
+        case = raw["case"]
+        common = {"id": f"{ident['category']}:{ident['path']}#{ident['ordinal']}",
+                  "category": ident["category"], "source": ident["path"],
+                  "ordinal": ident["ordinal"], "source_sha256": item["source_sha256"],
+                  "adapter_error": raw.get("error"), "raw_observation": raw.get("raw_observation"),
+                  "assertion": raw.get("judgment")}
+        if ident["category"] == "operators":
+            input_bytes = bytes.fromhex(raw["effective_input_hex"])
+            fields = raw.get("raw_observation", "").split("\t")
+            if len(fields) != 4 or fields[2] not in ("MATCH", "NO_MATCH"):
+                raise ValueError("invalid native operator observation")
+            verdict = fields[2]
+            rows.append({**common, "expected_raw": case.get("ret"),
+                         "expected": bool(case["ret"]), "observation": verdict == "MATCH",
+                         "effective_input_hex": input_bytes.hex(),
+                         "effective_input_sha256": hashlib.sha256(input_bytes).hexdigest(),
+                         "effective_param_hex": raw["effective_param_hex"],
+                         "conversion_evidence": "unit_test_upstream_input_v1+utf8_param_v1"})
+        else:
+            input_bytes = bytes.fromhex(raw["effective_input_hex"])
+            actual = raw.get("actual")
+            expected = case.get("output")
+            expected_bytes = run_reference.upstream_json2bin(expected).encode("utf-8", "surrogateescape")
+            rows.append({**common, "input_hex": input_bytes.hex(),
+                         "input_sha256": hashlib.sha256(input_bytes).hexdigest(),
+                         "conversion_evidence": "upstream_json2bin_v1",
+                         "expected_output_hex": expected_bytes.hex(), "expected_output_raw": expected,
+                         "expected_output_state": "assertable", "actual_output_hex": actual,
+                         "actual_equals_expected": (bytes.fromhex(actual) == expected_bytes
+                                                     if actual is not None else None)})
+    return rows
+
+
+def _rust_rows(bindings):
+    """Invoke the exact operator/transform component adapter on admitted bytes."""
+    requests = []
+    for item in bindings:
+        ident = item["identity"]
+        case = item["case"]
+        input_hex = item["input_bytes"].hex()
+        request_id = f"id:{ident['category']}:{ident['path']}#{ident['ordinal']}"
+        if ident["category"] == "operators":
+            param_hex = case["param"].encode("utf-8").hex()
+            request = f"{case['name']}\t{input_hex}\t{param_hex}"
+        else:
+            request = f"transform-{case['name']}\t{input_hex}"
+        requests.append(f"{request_id}\t{request}\n")
+    completed = subprocess.run(
+        ["cargo", "run", "--quiet", "--manifest-path",
+         str(HERE.parent / "unit-replay" / "Cargo.toml")],
+        input="".join(requests).encode("ascii"), capture_output=True, check=True,
+        cwd=HERE.parents[1])
+    output = completed.stdout
+    if output and not output.endswith(b"\n"):
+        raise ValueError("truncated Rust component output")
+    response_lines = output[:-1].split(b"\n") if output else []
+    responses = {}
+    for line in response_lines:
+        identity, separator, raw = line.partition(b"\t")
+        if not separator or identity in responses:
+            raise ValueError("Rust component response missing or duplicate identity")
+        responses[identity.decode("ascii")] = raw
+    expected_ids = {f"id:{x['identity']['category']}:{x['identity']['path']}#{x['identity']['ordinal']}" for x in bindings}
+    if set(responses) != expected_ids:
+        raise ValueError("Rust component response identities do not match requests")
+    rows = []
+    for item in bindings:
+        ident = item["identity"]
+        response = responses[f"id:{ident['category']}:{ident['path']}#{ident['ordinal']}"]
+        case = item["case"]
+        common = {"id": f"{ident['category']}:{ident['path']}#{ident['ordinal']}",
+                  "category": ident["category"], "source": ident["path"],
+                  "ordinal": ident["ordinal"], "source_sha256": item["source_sha256"],
+                  "adapter_error": None}
+        if ident["category"] == "operators":
+            if response not in (b"observed\t0", b"observed\t1"):
+                raise ValueError(f"invalid Rust operator observation: {response!r}")
+            observed = response.endswith(b"1")
+            input_bytes = item["input_bytes"]
+            param_bytes = case["param"].encode("utf-8")
+            rows.append({**common, "expected_raw": case["ret"], "expected": bool(case["ret"]),
+                         "raw_observation": response.decode("ascii"),
+                         "raw_response_base64": base64.b64encode(response).decode("ascii"),
+                         "observation": observed,
+                         "assertion": "pass" if observed is bool(case["ret"]) else "fail",
+                         "effective_input_hex": input_bytes.hex(),
+                         "effective_input_sha256": hashlib.sha256(input_bytes).hexdigest(),
+                         "effective_param_hex": param_bytes.hex(),
+                         "conversion_evidence": "unit_test_upstream_input_v1+utf8_param_v1"})
+        else:
+            actual = response.decode("ascii")
+            if len(actual) % 2 or any(c not in "0123456789abcdef" for c in actual):
+                raise ValueError(f"invalid Rust transformation output: {actual!r}")
+            input_bytes = item["input_bytes"]
+            expected_bytes = case["output"].encode("utf-8")
+            equal = bytes.fromhex(actual) == expected_bytes
+            rows.append({**common, "input_hex": input_bytes.hex(),
+                         "input_sha256": hashlib.sha256(input_bytes).hexdigest(),
+                         "conversion_evidence": "upstream_json2bin_v1",
+                         "raw_observation": response.decode("ascii"),
+                         "raw_response_base64": base64.b64encode(response).decode("ascii"),
+                         "expected_output_hex": expected_bytes.hex(),
+                         "expected_output_raw": case["output"],
+                         "expected_output_state": "assertable", "actual_output_hex": actual,
+                         "actual_equals_expected": equal,
+                         "assertion": "pass" if equal else "fail"})
+    return rows
+
+
+def measure():
+    batch = fruit_batch_ledger.discover()
+    try:
+        _verify_discovery_sources(batch["discovery"], batch["sources"])
+        # Both actual component producers receive the exact five discovery
+        # bindings. Their outputs are correlated by source identity, never by
+        # request or response position.
+        native = {"side": "native", "producer": paired_report.PRODUCERS["native"],
+                  "source_sha256": "per-row",
+                  "rows": _native_rows(batch["discovery"], batch["bindings"])}
+        rust = {"side": "rust", "producer": paired_report.PRODUCERS["rust"],
+                "source_sha256": "per-row", "rows": _rust_rows(batch["bindings"])}
+        _verify_discovery_sources(batch["discovery"], batch["sources"])
+        return {"discovery": batch["discovery"], "native": native, "rust": rust,
+                "source_bytes_base64": {path: base64.b64encode(record["bytes"]).decode("ascii")
+                                         for path, record in batch["sources"].items()},
+                "report": paired_report.report(batch["discovery"], native, rust),
+                "scope": {"measured": "native and Rust contains/lowercase/none component rows",
+                          "unavailable": []},
+                "bindings": batch["bindings"],
+                "_temporary_directory": batch["_temporary_directory"]}
+    except BaseException:
+        batch["_temporary_directory"].cleanup()
+        raise
+
+
+if __name__ == "__main__":
+    result = measure()
+    result.pop("_temporary_directory", None)
+    print(json.dumps(result, indent=2, sort_keys=True))

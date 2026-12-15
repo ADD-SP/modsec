@@ -99,6 +99,96 @@ fn public_readback_observes_processed_form_and_header_labels_without_processing(
 }
 
 #[test]
+fn form_value_matches_increment_tx_once_per_matching_argument() {
+    let rules = Engine
+        .load(
+            "SecRuleEngine On\nSecRule ARGS_POST \"@streq apple\" \"id:98001,phase:2,pass,log,msg:'post-fruit',setvar:TX.post_count=+1\"\nSecRule ARGS \"@streq apple\" \"id:98002,phase:2,pass,log,msg:'all-fruit',setvar:TX.all_count=+1\"\n",
+        )
+        .unwrap();
+    let headers = [Header {
+        name: b"Content-Type",
+        value: b"application/x-www-form-urlencoded",
+    }];
+    let body = b"first=apple&second=apple";
+    let mut tx = rules.transaction(
+        Request::with_uri(b"POST", b"/fruit?")
+            .with_headers(&headers)
+            .with_request_body(body),
+    );
+    tx.process_request_headers().unwrap();
+    assert_eq!(tx.readback(b"ARGS_GET").unwrap(), Some(vec![]));
+    assert_eq!(tx.readback(b"ARGS_POST:missing").unwrap(), Some(vec![]));
+    assert_eq!(tx.readback(b"ARGS_POST:first").unwrap(), Some(vec![]));
+    tx.process_request_body().unwrap();
+    let post = tx.readback(b"ARGS_POST").unwrap().unwrap();
+    assert_eq!(post.len(), 2);
+    assert_eq!(
+        post.iter()
+            .map(|item| item.bytes.as_ref())
+            .collect::<Vec<_>>(),
+        [b"apple".as_slice(), b"apple"]
+    );
+    let all = tx.readback(b"ARGS").unwrap().unwrap();
+    assert_eq!(all.len(), 2);
+    assert_eq!(tx.tx_get("TX.post_count").unwrap(), Some(b"2".as_slice()));
+    assert_eq!(tx.tx_get("TX.all_count").unwrap(), Some(b"2".as_slice()));
+    assert_eq!(
+        tx.messages()
+            .iter()
+            .filter(|m| m.message.as_deref() == Some("post-fruit"))
+            .count(),
+        1
+    );
+    assert_eq!(
+        tx.messages()
+            .iter()
+            .filter(|m| m.message.as_deref() == Some("all-fruit"))
+            .count(),
+        1
+    );
+
+    let one_body = b"first=apple&second=pear";
+    let mut one = rules.transaction(
+        Request::with_uri(b"POST", b"/fruit?")
+            .with_headers(&headers)
+            .with_request_body(one_body),
+    );
+    one.process_request_headers().unwrap();
+    one.process_request_body().unwrap();
+    assert_eq!(one.readback(b"ARGS_POST").unwrap().unwrap().len(), 2);
+    assert_eq!(one.readback(b"ARGS").unwrap().unwrap().len(), 2);
+    assert_eq!(one.tx_get("TX.post_count").unwrap(), Some(b"1".as_slice()));
+    assert_eq!(one.tx_get("TX.all_count").unwrap(), Some(b"1".as_slice()));
+    assert_eq!(
+        one.messages()
+            .iter()
+            .filter(|m| m.message.as_deref() == Some("post-fruit"))
+            .count(),
+        1
+    );
+    assert_eq!(
+        one.messages()
+            .iter()
+            .filter(|m| m.message.as_deref() == Some("all-fruit"))
+            .count(),
+        1
+    );
+
+    let mut none = rules.transaction(
+        Request::with_uri(b"POST", b"/fruit?")
+            .with_headers(&headers)
+            .with_request_body(b"first=pear&second=plum"),
+    );
+    none.process_request_headers().unwrap();
+    none.process_request_body().unwrap();
+    assert_eq!(none.readback(b"ARGS_POST").unwrap().unwrap().len(), 2);
+    assert_eq!(none.readback(b"ARGS").unwrap().unwrap().len(), 2);
+    assert_eq!(none.tx_get("TX.post_count").unwrap(), None);
+    assert_eq!(none.tx_get("TX.all_count").unwrap(), None);
+    assert!(none.messages().is_empty());
+}
+
+#[test]
 fn readback_exposes_phase_one_parsed_query_source_without_parsing_implicitly() {
     let rules = Engine.load("SecRuleEngine On\n").unwrap();
     let mut tx = rules.transaction(Request::with_uri(b"GET", b"/x?q=apple&q=&q=pear&empty"));
@@ -110,7 +200,7 @@ fn readback_exposes_phase_one_parsed_query_source_without_parsing_implicitly() {
             .iter()
             .map(|value| value.bytes.as_ref())
             .collect::<Vec<_>>(),
-        [b"apple".as_slice(), b"", b"pear"]
+        [b"pear".as_slice(), b"", b"apple"]
     );
     assert_eq!(
         tx.readback(b"ARGS:empty").unwrap().unwrap()[0]
@@ -125,6 +215,91 @@ fn readback_exposes_phase_one_parsed_query_source_without_parsing_implicitly() {
     let mut present_empty = rules.transaction(Request::with_uri(b"GET", b"/x?"));
     present_empty.process_request_headers().unwrap();
     assert_eq!(present_empty.readback(b"ARGS_GET").unwrap(), Some(vec![]));
+}
+
+#[test]
+fn bare_query_readback_groups_repeated_keys_at_first_occurrence() {
+    let rules = Engine.load("SecRuleEngine On\n").unwrap();
+    let uri = b"/x?fruit=pear&berry=lime&fruit=plum&apple=kiwi&berry=lemon";
+    let mut tx = rules.transaction(Request::with_uri(b"GET", uri));
+    tx.process_request_headers().unwrap();
+    let members = tx.readback(b"ARGS_GET").unwrap().unwrap();
+    let actual: Vec<_> = members
+        .iter()
+        .map(|member| (member.key.unwrap(), member.bytes.as_ref()))
+        .collect();
+    assert_eq!(
+        actual,
+        [
+            (b"fruit".as_slice(), b"pear".as_slice()),
+            (b"fruit", b"plum"),
+            (b"berry", b"lime"),
+            (b"berry", b"lemon"),
+            (b"apple", b"kiwi"),
+        ]
+    );
+    let selected = tx.readback(b"ARGS_GET:fruit").unwrap().unwrap();
+    assert_eq!(
+        selected
+            .iter()
+            .map(|member| member.bytes.as_ref())
+            .collect::<Vec<_>>(),
+        [b"plum".as_slice(), b"pear"]
+    );
+    let mut swapped = rules.transaction(Request::with_uri(
+        b"GET",
+        b"/x?berry=lime&fruit=pear&apple=kiwi&fruit=plum",
+    ));
+    swapped.process_request_headers().unwrap();
+    let swapped = swapped.readback(b"ARGS_GET").unwrap().unwrap();
+    assert_eq!(
+        swapped
+            .iter()
+            .map(|member| member.key.unwrap())
+            .collect::<Vec<_>>(),
+        [b"berry".as_slice(), b"fruit", b"fruit", b"apple"]
+    );
+}
+
+#[test]
+fn keyed_query_readback_reverses_only_selected_members() {
+    let rules = Engine.load("").unwrap();
+    let mut tx = rules.transaction(Request::with_uri(
+        b"GET",
+        b"/x?fruit=pear&berry=lime&fruit=plum",
+    ));
+    tx.process_request_headers().unwrap();
+    let values = |name: &[u8], tx: &mut modsec::Transaction<'_, '_>| {
+        tx.readback(name)
+            .unwrap()
+            .unwrap()
+            .into_iter()
+            .map(|value| value.bytes.into_owned())
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(
+        values(b"ARGS_GET:fruit", &mut tx),
+        [b"plum".to_vec(), b"pear".to_vec()]
+    );
+    assert_eq!(
+        values(b"ARGS_GET", &mut tx),
+        [b"pear".to_vec(), b"plum".to_vec(), b"lime".to_vec()]
+    );
+
+    let mut swapped = rules.transaction(Request::with_uri(
+        b"GET",
+        b"/x?fruit=plum&berry=lime&fruit=pear",
+    ));
+    swapped.process_request_headers().unwrap();
+    assert_eq!(
+        values(b"ARGS_GET:fruit", &mut swapped),
+        [b"pear".to_vec(), b"plum".to_vec()]
+    );
+    assert_eq!(values(b"ARGS_GET:berry", &mut swapped), [b"lime".to_vec()]);
+    assert!(values(b"ARGS_GET:missing", &mut swapped).is_empty());
+    let mut fresh = rules.transaction(Request::with_uri(b"GET", b"/x?fruit=apple"));
+    fresh.process_request_headers().unwrap();
+    assert_eq!(values(b"ARGS_GET:fruit", &mut fresh), [b"apple".to_vec()]);
 }
 
 #[test]

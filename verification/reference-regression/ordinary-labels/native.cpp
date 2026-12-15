@@ -10,15 +10,40 @@
 #include <sstream>
 #include <filesystem>
 
-int main() {
-    const auto fixture = std::filesystem::path(__FILE__).parent_path() / "fixtures.rules";
+int main(int argc, char **argv) {
+    const bool named_pair = argc == 3 && std::string(argv[1]) == "--named-pair-kat";
+    if (argc != 1 && !named_pair) { std::cerr << "USAGE_ERROR\n"; return 10; }
+    const auto fixture = named_pair ? std::filesystem::path(argv[2]) : std::filesystem::path(__FILE__).parent_path() / "fixtures.rules";
     std::ifstream input(fixture, std::ios::binary);
     std::ostringstream bytes; bytes << input.rdbuf();
     if (!input || bytes.str().empty()) { std::cerr << "FIXTURE_READ_ERROR " << fixture << '\n'; return 1; }
+    if (named_pair) {
+        static const char digits[] = "0123456789abcdef";
+        std::cout << "READ binding=ordinary-labels/explicit-named-kat bytes=" << bytes.str().size() << " bytes_hex=";
+        for (unsigned char ch : bytes.str()) std::cout << digits[ch >> 4] << digits[ch & 15];
+        std::cout << '\n';
+    }
     modsecurity::ModSecurity engine;
     engine.setConnectorInformation("ordinary-labels/1");
     modsecurity::RulesSet rules;
     if (rules.load(bytes.str().c_str()) < 0) { std::cerr << "LOAD_ERROR " << rules.getParserError() << '\n'; return 2; }
+    if (named_pair) {
+        modsecurity::Transaction tx(&engine, &rules, nullptr);
+        const int c = tx.processConnection("127.0.0.1", 12345, "127.0.0.1", 80);
+        const int u = c < 0 ? c : tx.processURI("/fruit/item", "POST", "1.1");
+        const int h = u < 0 ? u : tx.addRequestHeader("X-Fruit", "pear");
+        const int phase = h < 0 ? h : tx.processRequestHeaders();
+        if (c < 0 || u < 0 || h < 0 || phase != 1) { std::cerr << "INVOCATION_ERROR\n"; return 3; }
+        const auto *m = tx.m_rulesMessages.empty() ? nullptr : &tx.m_rulesMessages.front();
+        std::cout << "KAT method=POST expected_outcome=Continue phase_return=" << phase << " host_effect=" << (tx.m_it.disruptive == 0 ? "continue" : "disruptive") << " messages=" << tx.m_rulesMessages.size() << " id=" << (m ? m->m_rule.m_ruleId : 0) << " msg=" << (m ? m->m_message : "") << " data=" << (m ? m->m_data : "") << " tags=" << (m && !m->m_tags.empty() ? m->m_tags.front() : "") << ',' << (m && m->m_tags.size() > 1 ? m->m_tags.back() : "") << '\n';
+        modsecurity::Transaction miss(&engine, &rules, nullptr);
+        const int mc = miss.processConnection("127.0.0.1", 12345, "127.0.0.1", 80);
+        const int mu = mc < 0 ? mc : miss.processURI("/fruit/item", "GET", "1.1");
+        const int mp = mu < 0 ? mu : miss.processRequestHeaders();
+        if (mc < 0 || mu < 0) { std::cerr << "NONMATCH_ERROR\n"; return 6; }
+        std::cout << "NONMATCH method=GET expected_outcome=Continue phase_return=" << mp << " host_effect=" << (miss.m_it.disruptive == 0 ? "continue" : "disruptive") << " messages=" << miss.m_rulesMessages.size() << '\n';
+        return 0;
+    }
     for (const auto &[method, fruit] : {std::pair{"GET", "pear"}, {"POST", "pear"}, {"GET", "pear"}, {"GET", "apple"}}) {
         modsecurity::Transaction tx(&engine, &rules, nullptr);
         const int connection = tx.processConnection("127.0.0.1", 12345, "127.0.0.1", 80);

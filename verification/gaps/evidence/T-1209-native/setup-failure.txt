@@ -1,0 +1,4 @@
+  File "/tmp/fruit-time/generate.py", line 33
+    lines.append(f'SecRule &{ns}:{member} "@ge 0" "id:{rid},phase:{phase},pass,log,msg:'probe p{phase} {ns}.{member}',logdata:'count=%{{MATCHED_VAR}} value=%{{{ns}.{member}}}'"')
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+SyntaxError: invalid syntax. Perhaps you forgot a comma?
