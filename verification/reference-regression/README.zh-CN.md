@@ -1,5 +1,7 @@
 # 原生参考回归适配器
 
+原生适配器的 `http_code` 断言与实际观测分离。`http_status_observation` 标明状态来源：公共干预、明确提供的宿主状态，或宿主状态不可用。测试夹具默认值另行标识，不会伪装成已观测宿主结果。无论预期缺失、匹配或失败，阶段记录和原始证据均保持一致。
+
 `run_fixture.py` 通过本地 ModSecurity 3.0.17 公开 API 执行原始回归夹具；不启动监听器，也不发送网络流量。请求和响应通过本地管道传输。批量回放每条源记录只计入一个终态类别。
 
 原生服务器及调试日志以 `server_log_raw_base64` 和 `debug_log_raw_base64` 无损保留。错误/服务器日志与调试日志谓词使用链接系统 `libpcre2-8` 的本地 C++ 小型适配器，匹配 v3.0.17 `modsecurity::Utils::Regex` 的 PCRE2 8 位模式；首次运行时由系统编译器和 pkg-config 编译，不新增项目依赖且不使用 unsafe。夹具表达式按 UTF-8 编码，日志字节不解码。`\\K` 已加入区分 Python `re` 的已知答案。空正则匹配成功，格式错误正则独立标记为 `malformed_input`，空日志是可用证据而非缺失证据。审计日志字节未由公开 API 提供，仍标为 `unavailable_evidence`。
@@ -64,3 +66,4 @@ v3.0.17 上游 JSON 回归运行器位于 `test/regression/regression.cc` 和 `r
 `stage_projection.py` 是针对已准备合成记录的独立报告投影。`project_pair(native, rust, declaration, fields)` 要求明确声明套件、版本、根目录、根目录相对路径、源文件哈希、序号、基线、阶段和事务；两侧记录均须匹配声明的来源身份，且观测/实际阶段恰好各有一个匹配项。投影分别保留原始引用、原始记录和每侧断言，并独立比较实际字段；不从断言推断对应关系，也不混合宿主与干预状态。未匹配、不可靠、无效或缺失的观测不能成为通过。
 
 首版实际字段采用封闭模式：仅支持 `status`，其值仅可为 `apple`、`banana` 或 `orange`；未知字段或任意同类型值均无效，不能据此判定相等。扩展模式须增加明确字段契约及 KAT。使用 `python3 -m unittest verification/reference-regression/test_stage_projection.py` 运行合成水果标签 KAT；不执行语料回放。
+原生适配器的 `http_code` 断言与实际观测分离。`http_status_observation` 标明状态来源：公共干预、明确提供的宿主状态，或宿主状态不可用。测试夹具默认值另行标识，不会伪装成已观测宿主结果。无论预期缺失、匹配或失败，阶段记录和原始证据均保持一致。
