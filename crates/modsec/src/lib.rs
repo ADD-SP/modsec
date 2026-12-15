@@ -3598,14 +3598,13 @@ SecRule IP:count "@streq new" "id:900034,phase:1,deny,status:403"
 
     #[test]
     fn expirevar_overwrite_replaces_expiry_and_alternate_key_is_isolated() {
-        let rules = Engine.load("SecRuleEngine On\nSecAction \"id:900075,phase:1,initcol:ip=fruit-other,setvar:IP.color=blue,pass,nolog\"\nSecAction \"id:900073,phase:1,initcol:ip=fruit-overwrite,setvar:IP.color=green,expirevar:ip.color=60,expirevar:ip.color=0,pass,nolog\"\n").unwrap();
-        // Both public transactions below share this engine's collection store.
-        let mut alternate = rules.transaction(Request::new("GET"));
-        assert_eq!(
-            alternate.process_request_headers().unwrap(),
-            super::Outcome::Continue
-        );
+        let rules = Engine.load("SecRuleEngine On\nSecAction \"id:900073,phase:1,initcol:ip=fruit-overwrite,setvar:IP.color=green,expirevar:ip.color=60,expirevar:ip.color=0,pass,nolog\"\n").unwrap();
+        // Seed another member in this engine's shared store before exercising
+        // the actual rule through a public transaction.
         let store = rules.collections();
+        store
+            .store(Collection::Ip, "fruit-other:color", b"blue".as_slice())
+            .unwrap();
         assert_eq!(
             store.get(Collection::Ip, "fruit-other:color").unwrap(),
             Some(b"blue".to_vec())
@@ -3617,11 +3616,11 @@ SecRule IP:count "@streq new" "id:900034,phase:1,deny,status:403"
         );
         assert_eq!(
             store.get(Collection::Ip, "fruit-overwrite:color").unwrap(),
-            Some(b"blue".to_vec())
+            None
         );
         assert_eq!(
             store.get(Collection::Ip, "fruit-other:color").unwrap(),
-            None
+            Some(b"blue".to_vec())
         );
     }
 
