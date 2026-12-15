@@ -1,0 +1,4 @@
+load=1 parser_error=
+processRequestHeaders=Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `POST' against variable `REQUEST_METHOD' (Value: `POST' ) [file "<<reference missing or not informed>>"] [line "2"] [id "87651"] [rev ""] [msg "fruit-kiwi-marker"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [tag "fruit-pear-marker"] [hostname "127.0.0.1"] [uri "/"] [unique_id "179731103188.713143"] [ref "v0,4"] [hostname "127.0.0.1"] [uri "/"] [unique_id "179731103188.713143"]
+1
+rule=87651 message=fruit-kiwi-marker tags=fruit-pear-marker,
