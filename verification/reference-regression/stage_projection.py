@@ -49,7 +49,11 @@ def adapt_rust_batch(record, manifest):
             "source_sha256": record.get("source_file_sha256"), "ordinal": record.get("ordinal"),
             "base": manifest.get("base"), "reliability": "reliable" if record.get("disposition") == "all_phases_observed_incomplete" else "unreliable",
             "raw_reference": manifest.get("raw_reference"), "original": record,
-            "assertion": record.get("assertions"), "observation": {"stages": projected}}
+            "assertion": record.get("assertions"), "observation": {"stages": projected},
+            # project_pair consumes measured producer results from `actual`.
+            # Keep observation as a compatibility/reporting alias, not as a
+            # substitute for the producer's original `actual` retained above.
+            "actual": {"stages": projected}}
 
 
 def adapt_native_batch(record, manifest):
@@ -87,7 +91,10 @@ def adapt_native_batch(record, manifest):
             observed = None
         item = {"stage": binding["stage"], "transaction": binding["transaction"]}
         if observed is not None:
-            item["status"] = observed.get("status")
+            # Preserve the producer's distinction between omitted status and
+            # an explicit null; neither is a measured status value.
+            if "status" in observed:
+                item["status"] = observed["status"]
             item["original"] = observed
         projected.append(item)
     return {"suite": manifest.get("suite"), "revision": manifest.get("revision"),
@@ -95,7 +102,8 @@ def adapt_native_batch(record, manifest):
             "source_sha256": record.get("source_sha256"), "ordinal": ordinal,
             "base": manifest.get("base"), "reliability": "reliable" if record.get("execution") == "child_result_valid" and type(record.get("child_exit_code")) is int and record.get("child_exit_code") == 0 else "unreliable",
             "raw_reference": manifest.get("raw_reference"), "original": record,
-            "assertion": record.get("http_assertion"), "observation": {"stages": projected}}
+            "assertion": record.get("http_assertion"), "observation": {"stages": projected},
+            "actual": {"stages": projected}}
 
 
 def _stage(record, section, identity):

@@ -125,6 +125,20 @@ class NativeProducerAdapterTests(unittest.TestCase):
         record["observation"]["stages"] = []
         self.assertNotIn("status", adapt_native_batch(record, manifest)["observation"]["stages"][0])
 
+    def test_present_native_phase_without_status_preserves_omission(self):
+        from stage_projection import adapt_native_batch, NATIVE_BATCH_SCHEMA
+        record = {"source_root":"/fixtures", "relative_path":"x.json", "source_sha256":"a"*64,
+                  "ordinal":0, "execution":"child_result_valid", "child_exit_code":0,
+                  "observation":{"stages":[{"phase":"request_headers","result":"continue"}]}}
+        manifest = {"producer_schema":NATIVE_BATCH_SCHEMA, "suite":"synthetic-fruit", "revision":"r1",
+                    "base":"native", "source_root":"/fixtures", "relative_path":"x.json",
+                    "source_sha256":"a"*64, "ordinal":0,
+                    "stage_bindings":[{"source_index":0,"source_phase":"request_headers",
+                                        "stage":"headers","transaction":"txn-1"}]}
+        item = adapt_native_batch(record, manifest)["actual"]["stages"][0]
+        self.assertNotIn("status", item)
+        self.assertNotIn("status", item["original"])
+
 
 class RustProducerAdapterTests(unittest.TestCase):
     def test_manifest_bound_rust_batch_projection_retains_source_and_skips(self):
@@ -146,6 +160,82 @@ class RustProducerAdapterTests(unittest.TestCase):
         self.assertNotIn("status", out["observation"]["stages"][1])
         self.assertEqual(out["original"], record)
         self.assertEqual(out["assertion"], record["assertions"])
+
+    def test_producer_to_projection_real_rust_shape_detects_changed_status(self):
+        from stage_projection import adapt_rust_batch, adapt_native_batch, RUST_BATCH_SCHEMA, NATIVE_BATCH_SCHEMA
+        nrec = {"source_root":"/fixtures", "relative_path":"x.json", "source_sha256":"d"*64,
+                "ordinal":0, "execution":"child_result_valid", "child_exit_code":0,
+                "http_assertion":"failed", "observation":{"stages":[{"phase":"request_headers","status":451}]}}
+        nman = {"producer_schema":NATIVE_BATCH_SCHEMA, "suite":"synthetic-fruit", "revision":"r1", "base":"n",
+                "raw_reference":"n:0", "source_root":"/fixtures", "relative_path":"x.json", "source_sha256":"d"*64,
+                "ordinal":0, "stage_bindings":[{"source_index":0,"source_phase":"request_headers","stage":"headers","transaction":"t"}]}
+        rrec = {"root":"/fixtures", "path":"x.json", "source_file_sha256":"d"*64, "ordinal":0,
+                "disposition":"all_phases_observed_incomplete", "assertions":[{"disposition":"failed"}],
+                "actual":{"stages":[{"stage":"request_headers","status":452}]}}
+        rman = {"producer_schema":RUST_BATCH_SCHEMA, "suite":"synthetic-fruit", "revision":"r1", "base":"r",
+                "raw_reference":"r:0", "base":"n", "root":"/fixtures", "relative_path":"x.json", "source_sha256":"d"*64,
+                "ordinal":0,"stage_bindings":[{"source_index":0,"source_stage":"request_headers","stage":"headers","transaction":"t"}]}
+        n, r = adapt_native_batch(nrec,nman), adapt_rust_batch(rrec,rman)
+        decl = dict(zip(IDENTITY, ("synthetic-fruit","r1","/fixtures","x.json","d"*64,0,"n","headers","t")))
+        decl["bindings"]={"native":{"ordinal":0,"stage":"headers","transaction":"t"},
+                          "rust":{"ordinal":0,"stage":"headers","transaction":"t"}}
+        out=project_pair(n,r,decl,["status"])
+        self.assertEqual(out["mapping"]["reliability"],"reliable")
+        self.assertEqual(out["actual_fields"][0],{"field":"status","native":451,"rust":452,"disposition":"different"})
+        self.assertEqual(out["native"]["assertion"],"failed")
+        self.assertEqual(out["rust"]["assertion"],[{"disposition":"failed"}])
+
+    def test_producer_to_projection_changed_hash_wrong_ordinal_and_unavailable(self):
+        from stage_projection import (adapt_rust_batch, adapt_native_batch,
+                                      RUST_BATCH_SCHEMA, NATIVE_BATCH_SCHEMA)
+        # Exercise actual adapter outputs, not hand-built projected records.
+        nrec = {"source_root":"/fixtures", "relative_path":"x.json", "source_sha256":"e"*64,
+                "ordinal":0, "execution":"child_result_valid", "child_exit_code":0,
+                "observation":{"stages":[{"phase":"request_headers", "status":451}]}}
+        rrec = {"root":"/fixtures", "path":"x.json", "source_file_sha256":"e"*64,
+                "ordinal":0, "disposition":"all_phases_observed_incomplete",
+                "actual":{"stages":[{"stage":"request_headers", "status":451}]}}
+        nman = {"producer_schema":NATIVE_BATCH_SCHEMA, "suite":"synthetic-fruit", "revision":"r1",
+                "base":"n", "raw_reference":"n:0", "source_root":"/fixtures", "relative_path":"x.json",
+                "source_sha256":"e"*64, "ordinal":0, "stage_bindings":[{"source_index":0,
+                "source_phase":"request_headers", "stage":"headers", "transaction":"t"}]}
+        rman = {"producer_schema":RUST_BATCH_SCHEMA, "suite":"synthetic-fruit", "revision":"r1",
+                "base":"n", "raw_reference":"r:0", "root":"/fixtures", "relative_path":"x.json",
+                "source_sha256":"e"*64, "ordinal":0, "stage_bindings":[{"source_index":0,
+                "source_stage":"request_headers", "stage":"headers", "transaction":"t"}]}
+        def project():
+            n, r = adapt_native_batch(nrec, nman), adapt_rust_batch(rrec, rman)
+            d = dict(zip(IDENTITY, ("synthetic-fruit", "r1", "/fixtures", "x.json", "e"*64,
+                                    0, "n", "headers", "t")))
+            d["bindings"] = {side:{"ordinal":0,"stage":"headers","transaction":"t"}
+                              for side in ("native", "rust")}
+            return project_pair(n, r, d, ["status"])
+        self.assertEqual(project()["actual_fields"][0]["disposition"], "equal")
+        rman["source_sha256"] = "f"*64
+        # Rust adapter rejects a manifest that does not attest the actual producer row.
+        with self.assertRaises(ValueError): project()
+        rman["source_sha256"] = "e"*64
+        rrec["ordinal"] = 1
+        with self.assertRaises(ValueError): project()
+        rrec["ordinal"] = 0
+        rrec["disposition"] = "unavailable"
+        out = project()
+        self.assertEqual(out["mapping"]["reliability"], "unavailable_or_unreliable")
+        self.assertEqual(out["actual_fields"][0]["disposition"], "not_comparable")
+
+    def test_real_producer_valid_sibling_is_not_lost(self):
+        from stage_projection import adapt_rust_batch, RUST_BATCH_SCHEMA
+        record = {"root":"/fixtures", "path":"fruit.json", "source_file_sha256":"b"*64,
+                  "ordinal":1, "disposition":"all_phases_observed_incomplete",
+                  "actual":{"stages":[{"stage":"request_headers", "status":204}]}}
+        manifest = {"producer_schema":RUST_BATCH_SCHEMA, "suite":"synthetic-fruit", "revision":"r2",
+                    "base":"rust", "raw_reference":"fruit.json:1", "root":"/fixtures",
+                    "relative_path":"fruit.json", "source_sha256":"b"*64, "ordinal":1,
+                    "stage_bindings":[{"source_index":0, "source_stage":"request_headers",
+                                        "stage":"headers", "transaction":"sibling"}]}
+        adapted = adapt_rust_batch(record, manifest)
+        self.assertEqual(adapted["ordinal"], 1)
+        self.assertEqual(adapted["actual"]["stages"][0]["status"], 204)
 
     def test_wrong_binding_and_attestation_are_not_observations(self):
         from stage_projection import adapt_rust_batch, RUST_BATCH_SCHEMA

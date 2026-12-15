@@ -59,3 +59,10 @@ PY
 上文已发布的全量回放及上游 harness 计数描述的是先前运行，属于历史证据，并非修订后的行完整性处理验证。保留原始产物；若无法确认响应与行的关联/数量，则相关行应视为不可靠；依赖该证据时须用当前适配器重跑。当前验证仅使用模拟的合成 A/B 标签及 smoke 已知答案输入，不读取或回放语料。模拟测试覆盖身份、未知类型、响应缺失/多余/格式错误/错误、启动失败及独立期望状态；不据此声称有更广泛的语料结果。
 
 每条回放记录还保留完整原始 case 对象、source/ordinal/name 身份、`input_state`、精确有效输入字节的小写十六进制表示，以及转换标识 `upstream-json2bin-v1`。缺失文本输入与显式空文本的状态不同；两者仍映射为空输入字节。缺失 `param` 尚无已确立的参照映射，因此保留为 `unsupported-param` 且不派发；显式空 `param` 会派发。已派发行的 `raw_param_hex` 记录源 UTF-8/surrogateescape 字节，`effective_param_hex` 记录经 `upstream_json2bin` 后实际发给 harness 的字节。合成 `p\\x65ar` KAT 验证转换为 `pear`；格式异常转换标记仍遵循文档所述上游不确定性。只有 category/type 一致（`operators`/`op`、`transformations`/`tfn`）才派发；矛盾或格式错误的 case 保留为未派发行，不影响后续 case。Capture 必须是 JSON 布尔值：缺失、false、true 分别记录；字符串等值视为无效，绝不按真值转换。未知 case 键继续列为未解决字段，不推断其语义。Verdict 比较与 capture payload 是不同观测；请求 capture 仍标记 `unsupported-capture`，不算通过。
+
+## 合成字节约定 KAT
+
+冒烟测试用水果字符串区分参数和输入处理：字面参数 `p\\x65ar` 与 `pear`
+不匹配；输入 `p\\x65ar` 会转换为 `pear`，并与参数 `pear` 匹配。另分别断言普通
+正例、反例和空值。此检查仅覆盖普通 `contains` 行为；不证明畸形 `sscanf` 转换语义
+或语料库行为。

@@ -144,3 +144,19 @@ and classified per-record adapter errors; explicitly unsupported cases remain
 and extra output, process failure with partial stdout, successful empty and
 ordinary records, and explicit skips. No corpus replay was performed for this
 change.
+
+## Byte-conversion boundary
+
+The upstream reference harness runs `json2bin` on input (and transformation
+output), but assigns operator `param` directly. The native KAT therefore uses
+benign synthetic fruit strings to prove that literal parameter `p\\x65ar` does
+not match `pear`, while encoded input `p\\x65ar` converts to `pear` and matches
+parameter `pear`; plain positive/negative and empty-value controls are included.
+Malformed escapes with no hexadecimal prefix remain indeterminate because the
+upstream `sscanf` destination is uninitialized. This does not validate corpus
+cases or claim defined malformed-escape behavior. Existing reports produced
+before the byte-convention correction are invalid only for conclusions that
+rely on effective input/parameter bytes or their operator comparisons; unrelated
+fixture identities, expectations, and independent raw observations are not
+retroactively changed. Rerun affected byte-dependent evidence with the corrected
+producer before relying on it.

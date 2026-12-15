@@ -111,11 +111,10 @@ def replay_cases(case_groups, invoke):
                 continue
             value = upstream_json2bin(case.get("input", ""))
             value_bytes = value.encode("utf-8", "surrogateescape")
-            # The upstream unit fixture converts both operator parameters and
-            # input text with json2bin before dispatch. Keep raw and delivered
-            # forms distinct so the report never labels source text as bytes sent.
+            # unit_test.cc converts input/output, but assigns param directly.
+            # Preserve parameter backslash escapes as literal UTF-8 bytes.
             raw_param_bytes = case["param"].encode("utf-8", "surrogateescape")
-            param = upstream_json2bin(case["param"])
+            param = case["param"]
             param_bytes = param.encode("utf-8", "surrogateescape")
             row["raw_param_hex"] = raw_param_bytes.hex()
             row["effective_input_hex"] = value_bytes.hex()
@@ -188,11 +187,18 @@ def run_kats():
             + encode_row(("op", "contains", "zzz", "Hello", "1"))
             + encode_row(("op", "rx", "(foo)(bar)", "foobar", "1"))
             + encode_row(("op", "rx", "(foo)(bar)", "foobaz", "1"))
-            + encode_row(("op", "@rx", "foo", "foo", "0")))
+            + encode_row(("op", "@rx", "foo", "foo", "0"))
+            # Upstream json2bin converts the input only. The literal parameter
+            # backslash sequence must not match the converted fruit input.
+            + encode_row(("op", "contains", r"p\x65ar", "pear", "0"))
+            + encode_row(("op", "contains", "pear", upstream_json2bin(r"p\x65ar"), "0"))
+            + encode_row(("op", "contains", "pear", "peach", "0"))
+            + encode_row(("op", "contains", "", "", "0")))
     actual = subprocess.run([str(BINARY)], input=rows.encode("ascii"),
                             capture_output=True, check=True, cwd=SOURCE / "test").stdout.decode("ascii")
     expected = ("OK\t68656c6c6f\nMATCH\t48656c6c6f\nMATCH\t\nNO_MATCH\t\n"
-                "MATCH\t666f6f626172\nNO_MATCH\t\nERROR\tunknown operator\n")
+                "MATCH\t666f6f626172\nNO_MATCH\t\nERROR\tunknown operator\n"
+                "NO_MATCH\t70656172\nMATCH\t70656172\nNO_MATCH\t7065616368\nMATCH\t\n")
     if actual != expected:
         raise SystemExit(f"reference known-answer mismatch: actual={actual!r}")
     # Resource paths in upstream operator fixtures are resolved from test/ (the
