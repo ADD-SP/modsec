@@ -351,6 +351,93 @@ fn logdata_and_tags_expand_tx_at_message_time_within_each_transaction() {
 }
 
 #[test]
+fn logdata_reads_current_keyed_global_value_after_same_rule_assignment() {
+    use modsec::collections::GlobalCollection;
+
+    let global = GlobalCollection::new();
+    let host = global.bind();
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecAction \"id:215110,phase:1,initcol:global=fruit,pass,nolog\"\n",
+            "SecRule REQUEST_METHOD \"@streq GET\" \"id:215111,phase:1,pass,log,msg:'label',setvar:GLOBAL.label=apple,logdata:'label=%{GLOBAL.label}'\"\n",
+            "SecRule REQUEST_METHOD \"@streq POST\" \"id:215112,phase:1,pass,log,msg:'label',logdata:'label=%{GLOBAL.label}'\"\n",
+        ))
+        .unwrap()
+        .with_global_state(&global);
+
+    let mut first = rules.transaction(Request::new("GET"));
+    assert_eq!(first.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(first.messages()[0].logdata.as_deref(), Some("label=apple"));
+    assert_eq!(
+        host.get_for("fruit", "label").unwrap(),
+        Some(b"apple".to_vec())
+    );
+
+    // A second transaction in the same ruleset reads the existing value.
+    let mut readback = rules.transaction(Request::new("POST"));
+    assert_eq!(
+        readback.process_request_headers().unwrap(),
+        Outcome::Continue
+    );
+    assert_eq!(
+        readback.messages()[0].logdata.as_deref(),
+        Some("label=apple")
+    );
+
+    // Same-key overwrite is visible to retained logdata, and other keys stay isolated.
+    let replacement = Engine
+        .load("SecRuleEngine On\nSecAction \"id:215113,phase:1,initcol:global=fruit,pass,nolog\"\nSecRule REQUEST_METHOD \"@streq GET\" \"id:215114,phase:1,pass,log,msg:'label',setvar:GLOBAL.label=pear,logdata:'label=%{GLOBAL.label}'\"\n")
+        .unwrap()
+        .with_global_state(&global);
+    let mut overwrite = replacement.transaction(Request::new("GET"));
+    overwrite.process_request_headers().unwrap();
+    assert_eq!(
+        overwrite.messages()[0].logdata.as_deref(),
+        Some("label=pear")
+    );
+    assert_eq!(
+        host.get_for("fruit", "label").unwrap(),
+        Some(b"pear".to_vec())
+    );
+    assert_eq!(host.get_for("berry", "label").unwrap(), None);
+}
+
+#[test]
+fn logdata_global_readback_after_ordinary_assignment_and_static_control() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_URI \"@streq /seed\" \"id:78411,phase:1,pass,nolog,setvar:GLOBAL.label=apple\"\n",
+            "SecRule REQUEST_URI \"@streq /seed\" \"id:78412,phase:1,pass,log,msg:'macro-readback',logdata:'label=%{GLOBAL.label}'\"\n",
+            "SecRule REQUEST_URI \"@streq /control\" \"id:78413,phase:1,pass,log,msg:'static-control',logdata:'label=STATIC-MARKER'\"\n",
+        ))
+        .unwrap();
+
+    let mut seed = rules.transaction(Request::with_uri(b"GET", b"/seed"));
+    assert_eq!(seed.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(seed.messages().len(), 1);
+    assert_eq!(seed.messages()[0].rule_id, 78412);
+    assert_eq!(
+        seed.messages()[0].message.as_deref(),
+        Some("macro-readback")
+    );
+    assert_eq!(seed.messages()[0].logdata.as_deref(), Some("label=apple"));
+
+    let mut control = rules.transaction(Request::with_uri(b"GET", b"/control"));
+    assert_eq!(
+        control.process_request_headers().unwrap(),
+        Outcome::Continue
+    );
+    assert_eq!(control.messages().len(), 1);
+    assert_eq!(control.messages()[0].rule_id, 78413);
+    assert_eq!(
+        control.messages()[0].logdata.as_deref(),
+        Some("label=STATIC-MARKER")
+    );
+}
+
+#[test]
 fn logdata_observes_same_rule_tx_write_like_native_v317() {
     let rules = Engine.load(concat!(
         "SecRuleEngine On\n",

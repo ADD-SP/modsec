@@ -260,6 +260,28 @@ impl TransactionState {
         )
     }
 
+    /// Expand retained logdata with the transaction's currently selected
+    /// GLOBAL collection. Other message contexts intentionally remain scoped
+    /// to their existing macro support.
+    pub(crate) fn expand_logdata_with_global(
+        &self,
+        input: &[u8],
+        matched: Option<(&[u8], &[u8])>,
+        request_method: Option<&[u8]>,
+        request: &crate::Request<'_>,
+        global: &crate::collections::GlobalBinding,
+        scope: &str,
+    ) -> Result<Vec<u8>, StateError> {
+        self.expand_bytes_with_context_inner(
+            input,
+            matched,
+            request_method,
+            Some(request),
+            true,
+            Some((global, scope)),
+        )
+    }
+
     /// Expand macros using borrowed request fields in addition to transaction state.
     pub fn expand_bytes_with_request(
         &self,
