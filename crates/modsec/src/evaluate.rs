@@ -48,7 +48,7 @@ fn conditions(condition: &RuleCondition) -> Box<dyn Iterator<Item = Condition<'_
     }
 }
 
-/// Evaluate phase-one rules in source order; each matching rule runs until deny.
+/// Evaluate rules for the requested phase in source order; each matching rule runs until deny.
 #[allow(clippy::too_many_arguments)]
 pub(super) fn request_headers(
     stage: EvaluationStage,
@@ -69,6 +69,7 @@ pub(super) fn request_headers(
     unicode_map: Option<&crate::UnicodeMap>,
     labels: &mut Vec<String>,
     observer: Option<&dyn crate::Observer>,
+    transaction_id: u64,
 ) -> Result<(Outcome, Vec<crate::RuleMessage>), TransactionError> {
     let EvaluationStage { phase, mode } = stage;
     if mode == RuleEngineMode::Off {
@@ -370,7 +371,9 @@ pub(super) fn request_headers(
                         let custom_resolved = custom_variables
                             .get(selector_index)
                             .and_then(|variable| variable.as_ref())
-                            .and_then(|variable| variable.resolve_values(selector.as_bytes()));
+                            .and_then(|variable| {
+                                variable.resolve_values_with_request(selector.as_bytes(), request)
+                            });
                         let candidate_values = if selector.eq_ignore_ascii_case("RESPONSE_PROTOCOL")
                             && phase != 3
                         {
@@ -821,10 +824,14 @@ pub(super) fn request_headers(
         if !rule_matches {
             if let Some(observer) = observer {
                 let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-                    observer.on_rule(crate::RuleEvent {
-                        rule_id: rule.id,
-                        matched: false,
-                        intervention: None,
+                    observer.on_rule_context(crate::RuleObservation {
+                        transaction_id,
+                        phase,
+                        rule: crate::RuleEvent {
+                            rule_id: rule.id,
+                            matched: false,
+                            intervention: None,
+                        },
                     })
                 }));
             }
@@ -1115,10 +1122,14 @@ pub(super) fn request_headers(
                         }
                         if let Some(observer) = observer {
                             let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-                                observer.on_rule(crate::RuleEvent {
-                                    rule_id: rule.id,
-                                    matched: true,
-                                    intervention: Some(*status),
+                                observer.on_rule_context(crate::RuleObservation {
+                                    transaction_id,
+                                    phase,
+                                    rule: crate::RuleEvent {
+                                        rule_id: rule.id,
+                                        matched: true,
+                                        intervention: Some(*status),
+                                    },
                                 })
                             }));
                         }
@@ -1163,10 +1174,14 @@ pub(super) fn request_headers(
         }
         if let Some(observer) = observer {
             let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-                observer.on_rule(crate::RuleEvent {
-                    rule_id: rule.id,
-                    matched: true,
-                    intervention: None,
+                observer.on_rule_context(crate::RuleObservation {
+                    transaction_id,
+                    phase,
+                    rule: crate::RuleEvent {
+                        rule_id: rule.id,
+                        matched: true,
+                        intervention: None,
+                    },
                 })
             }));
         }
@@ -1297,6 +1312,7 @@ mod tests {
                 None,
                 &mut Vec::new(),
                 None,
+                0,
             )
             .unwrap()
             .0,
@@ -1328,6 +1344,7 @@ mod tests {
                 None,
                 &mut Vec::new(),
                 None,
+                0,
             )
             .unwrap()
             .0,
@@ -1356,6 +1373,7 @@ mod tests {
                 None,
                 &mut Vec::new(),
                 None,
+                0,
             )
             .unwrap()
             .0,
@@ -1439,6 +1457,7 @@ mod tests {
                 None,
                 &mut Vec::new(),
                 None,
+                0,
             )
             .unwrap(),
             (
@@ -1505,6 +1524,7 @@ mod tests {
                 None,
                 &mut Vec::new(),
                 None,
+                0,
             ),
             Err(TransactionError::State(StateError::MissingVariable(_)))
         ));

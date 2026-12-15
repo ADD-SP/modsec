@@ -16,6 +16,13 @@ results as unkeyed values. Providers and their interior state are shared across
 transactions: use synchronization for mutable state, and keep request-local
 data out of shared provider state. The API intentionally returns owned values
 so rulesets can be shared safely while transactions borrow request data.
+For request-derived values, override `resolve_values_with_request(selector,
+request)`. It receives the current transaction's borrowed `Request` only for the
+synchronous resolution call. Do not retain it; returned values remain owned.
+The default delegates to `resolve_values`, preserving existing providers.
+This supports request-dependent selectors in later phases without global or
+thread-local handoff. Missing input should return `None` for unknown, while a
+present input with no members may return `Some(vec![])`.
 
 ```rust
 use modsec::{Engine, Variable, VariableRegistry};
