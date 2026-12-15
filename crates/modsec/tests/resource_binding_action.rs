@@ -26,10 +26,11 @@ fn resource_binding_is_transaction_local_and_only_activates_on_match() {
 }
 
 #[test]
-fn resource_binding_rejects_nonliteral_or_empty_key_at_load() {
-    for action in ["initcol:resource=", "initcol:resource=%{TX.key}"] {
-        let source =
-            format!("SecRuleEngine On\nSecAction \"id:99010,phase:1,{action},pass,nolog\"\n");
-        assert!(Engine.load(&source).is_err(), "accepted {action}");
-    }
+fn resource_binding_rejects_empty_literal_but_accepts_computed_key() {
+    let source = "SecRuleEngine On\nSecAction \"id:99010,phase:1,initcol:resource=,pass,nolog\"\n";
+    assert!(Engine.load(source).is_err(), "accepted empty literal key");
+    let rules = Engine.load("SecRuleEngine On\nSecAction \"id:99011,phase:1,setvar:tx.key=lime,initcol:resource=fruit-%{TX.key}-basket,pass,nolog\"\n").unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.resource_collection_key(), Some("fruit-lime-basket"));
 }

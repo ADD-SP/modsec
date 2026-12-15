@@ -934,14 +934,14 @@ pub(super) fn compile(
                                 key: key.to_owned(),
                             });
                         } else if let Some(key) = value.strip_prefix("resource=") {
-                            if key.is_empty() || key.contains('%') {
+                            if key.is_empty() {
                                 return Err(LoadError::new(
                                     line,
                                     "initcol RESOURCE key must be a nonempty literal",
                                 ));
                             }
                             compiled.push(RuleAction::InitResource {
-                                key: key.to_owned(),
+                                key: key.as_bytes().to_vec(),
                             });
                         } else {
                             return Err(LoadError::new(
@@ -1547,14 +1547,14 @@ pub(super) fn compile(
                                 key: key.to_owned(),
                             });
                         } else if let Some(key) = value.strip_prefix("resource=") {
-                            if key.is_empty() || key.contains('%') {
+                            if key.is_empty() {
                                 return Err(LoadError::new(
                                     line,
                                     "initcol RESOURCE key must be a nonempty literal",
                                 ));
                             }
                             compiled_actions.push(RuleAction::InitResource {
-                                key: key.to_owned(),
+                                key: key.as_bytes().to_vec(),
                             });
                         } else {
                             return Err(LoadError::new(

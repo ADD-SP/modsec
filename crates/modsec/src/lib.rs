@@ -812,9 +812,9 @@ enum RuleAction {
     InitIp {
         key: Vec<u8>,
     },
-    /// Bind the transaction to a literal RESOURCE key after a matching rule.
+    /// Bind the transaction to an expanded RESOURCE key after a matching rule.
     InitResource {
-        key: String,
+        key: Vec<u8>,
     },
     /// Bind the transaction to the GLOBAL namespace after this rule's actions.
     InitGlobal {
