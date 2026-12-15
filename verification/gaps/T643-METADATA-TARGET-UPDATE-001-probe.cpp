@@ -22,7 +22,7 @@ static void run(const std::string &label, const std::string &target,
             std::to_string(id) + ",phase:" + (response ? "3" : "1") +
             ",deny,status:" + std::to_string(status) + ",msg:'" + msg + "'\"\n";
     } else {
-        rules_text += "SecRule REQUEST_METHOD \"@streq POST\" \"id:" +
+        rules_text += "SecRule REQUEST_METHOD \"@streq " + condition + "\" \"id:" +
             std::to_string(id) + ",phase:" + (response ? "3" : "1") +
             ",deny,status:" + std::to_string(status) + ",msg:'" + msg + "'\"\n";
         rules_text += "SecRuleUpdateTargetById " + std::to_string(id) + " \"" + target + "\"\n";
