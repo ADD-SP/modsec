@@ -329,7 +329,12 @@ class NativeMessageTests(unittest.TestCase):
 @unittest.skipUnless(FIXTURE.exists(), "official local fixture corpus is unavailable")
 class RunnerTests(unittest.TestCase):
     def test_http_observation_does_not_depend_on_expectation(self):
-        transcript = "request_headers\t0\t0\t0\t\nresponse_headers\t0\t0\t0\t\nresponse_body\t0\t0\t0\t\n"
+        transcript = ("request_headers\t0\t0\t0\t\nresponse_headers\t0\t0\t0\t\nresponse_body\t0\t0\t0\t\n"
+                      "phase_call\trequest_headers\tcalled\t0\tavailable\n"
+                      "phase_call\trequest_body\tomitted\t\tunavailable\n"
+                      "phase_call\tresponse_headers\tcalled\t0\tavailable\n"
+                      "phase_call\tresponse_body\tcalled\t0\tavailable\n"
+                      "phase_call\tlogging\tcalled\t\tunavailable\n")
         with tempfile.TemporaryDirectory() as directory:
             root = pathlib.Path(directory)
             runner = root / "runner"
@@ -465,6 +470,11 @@ class RunnerTests(unittest.TestCase):
         self.assertEqual(observed["expected_http_code"], 400)
         self.assertEqual(observed["observed_http_code"], 400)
         self.assertIn("request_headers", [stage["stage"] for stage in observed["stages"]])
+        self.assertEqual([call["stage"] for call in observed["phase_calls"]],
+                         ["request_headers", "request_body", "response_headers", "response_body", "logging"])
+        self.assertEqual(observed["phase_calls"][1]["state"], "omitted")
+        self.assertEqual(observed["phase_calls"][-1], {"stage": "logging", "state": "called",
+                         "return_code": None, "return_code_availability": "unavailable"})
 
     def test_wrong_expected_status_fails(self):
         record = json.loads(FIXTURE.read_text())[1]

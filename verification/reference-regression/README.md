@@ -1,5 +1,15 @@
 # Native reference transaction probe
 
+The runner emits an ordered `phase_calls` ledger for request headers, request
+body, response headers, response body, and logging. `called` means the native
+API was invoked; an intentionally skipped request-body call is `omitted`, not
+synthesized as Continue. Integer returns are retained only for APIs that return
+one. `processLogging` is void: its call is actual but its return is explicitly
+unavailable; log callbacks remain separate raw evidence. An intervention URL
+is only a literal observation (such as synthetic `/fruit/pear`); the tool never
+follows it. Legacy `stages` remains unchanged. The ledger does not claim full
+connector behavior.
+
 `run_fixture.py` uses Python's standard-library JSON decoder on an unmodified
 ModSecurity regression fixture and sends a length-delimited-by-line hex frame
 through stdin to the C++ public-API runner. Hex framing preserves arbitrary
@@ -77,6 +87,13 @@ Earlier rows remain available if a later case fails.
 Rust-side inventory/join parity remains future work in the Rust batch adapter.
 
 ## 中文说明
+
+运行器另输出有序 `phase_calls`，依次记录请求头、请求体、响应头、响应体和
+日志阶段。`called` 表示确实调用了原生 API；未调用的请求体阶段显式记为
+`omitted`，绝不合成为 Continue。仅对返回整数的 API 保存返回值。
+`processLogging` 是 void：实际调用已记录，但返回值明确标为不可用；日志回调
+仍作为独立原始证据保留。干预 URL 只作为字面观测（例如合成值 `/fruit/pear`），
+工具绝不访问该 URL。旧版 `stages` 保持兼容；该记录不代表完整连接器行为。
 
 可通过 `python3 verification/reference-regression/run_batch.py
 /opt/modsecurity-3.0.17/test/test-cases/regression` 按来源索引批量回放。每条
