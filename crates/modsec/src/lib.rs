@@ -1418,6 +1418,19 @@ impl Engine {
     /// Compile sources and return receipts for successful phrase-file reads.
     /// Receipts contain the exact bytes used to compile each matcher, in rule
     /// order; ordinary loading remains unchanged and stores none by default.
+    ///
+    /// ```
+    /// use modsec::{ConfigSource, Engine};
+    /// use std::{fs, time::{SystemTime, UNIX_EPOCH}};
+    /// let dir = std::env::temp_dir().join(format!("modsec-receipt-{}", SystemTime::now().duration_since(UNIX_EPOCH)?.as_nanos()));
+    /// fs::create_dir_all(&dir)?;
+    /// fs::write(dir.join("labels"), b"amber\n")?;
+    /// let source = ConfigSource::new(dir.join("rules.conf"), r#"SecRule REQUEST_METHOD "@pmFromFile labels" "id:99801,phase:1,deny""#);
+    /// let (_, receipts) = Engine.load_sources_with_phrase_receipts(&[source])?;
+    /// assert_eq!(receipts[0].contents(), b"amber\n");
+    /// fs::remove_dir_all(dir)?;
+    /// # Ok::<(), Box<dyn std::error::Error>>(())
+    /// ```
     pub fn load_sources_with_phrase_receipts(
         &self,
         units: &[ConfigSource<'_>],
