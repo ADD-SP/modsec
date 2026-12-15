@@ -1,0 +1,10 @@
+# RESPONSE-HEADERS-MATCHED-NAME-001: unkeyed selected response header identity in a chain
+
+- Category: semantic difference
+- Status: implemented; independent verification pending.
+- Scope: unkeyed built-in `RESPONSE_HEADERS` matching followed by a singular `MATCHED_VAR_NAME` chain member in phase 3. Does not change keyed selectors, `RESPONSE_HEADERS_NAMES`, macros, TX assignment, body behavior, captures, or scheduling.
+- Discovery/fix SHA: `589ee829a94b585ed648401e8bd01ebc3b36be77`.
+- Synthetic inputs: response `X-Quince: orchard` with an unrelated `X-Other: orchard`; `X-Other: orchard` alone; `X-Quince: pear`; no response headers; and mixed-literal spelling `x-qUINCE: orchard`. The chain tests value and selected identity separately by requiring `@streq orchard` then `MATCHED_VAR_NAME @streq RESPONSE_HEADERS:X-Quince`. The unrelated matching value does not qualify by itself; different header spelling is retained as provided and thus does not equal the literal selected name. Fresh transaction sequence is hit, miss, hit.
+- Unmodified v3.0.17 public C++ API observation: `/tmp/t680.cpp`, compiled with `g++ -std=c++17 /tmp/t680.cpp $(pkg-config --cflags --libs modsecurity) -o /tmp/t680 && /tmp/t680`; reports `ModSecurity v3.0.17 (Linux)`, rule load=1. Chain hit: `X-Quince hit=1 status=451`; wrong identity: `X-Other hit=0 status=0`; mixed-case selected spelling: `x-qUINCE hit=0 status=0`. This confirms selected name identity and literal spelling, not merely the matching value.
+- Rust regression: `cargo test -p modsec --test response_headers_matched_name --locked`; two tests pass, including positive chain, wrong value/identity/missing controls and repeated fresh transactions.
+- Boundaries: local synthetic header labels/values only; no live traffic, credentials, cookies, or security testing. Keyed and whole-name response-header semantics remain unchanged. Direct response-stage positive control is covered by existing `ported_phase_behaviors::keyed_response_headers_match_only_in_response_phase_and_are_transaction_local`; this record's new reference probe specifically isolates unkeyed chained identity.
