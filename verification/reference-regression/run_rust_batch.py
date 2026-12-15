@@ -383,6 +383,21 @@ def parse_observation(observation):
             if len(fields) != 2 or not all(value.isdecimal() for value in fields):
                 return {"kind": "diagnostic", "diagnostic": observation}
             entry.update({"result": "deny", "status": int(fields[0]), "rule_id": int(fields[1])})
+        elif result.startswith("redirect(status=") and result.endswith(")"):
+            fields = result[len("redirect(status="):-1].split(";rule_id=")
+            if len(fields) != 2:
+                return {"kind": "diagnostic", "diagnostic": observation}
+            status_text, tail = fields
+            rule_text, sep, path_field = tail.partition(";path_hex=")
+            if not sep or not status_text.isdecimal() or not rule_text.isdecimal() or len(path_field) % 2:
+                return {"kind": "diagnostic", "diagnostic": observation}
+            try:
+                path = bytes.fromhex(path_field)
+            except ValueError:
+                return {"kind": "diagnostic", "diagnostic": observation}
+            if not path.startswith(b"/fruit/"):
+                return {"kind": "diagnostic", "diagnostic": observation}
+            entry.update({"result": "redirect", "status": int(status_text), "rule_id": int(rule_text), "path_utf8_hex": path.hex()})
         elif (result.startswith("request_body_rejected(status=") or result.startswith("response_body_rejected(status=")) and result.endswith(")"):
             rejection_kind, _, tail = result.partition("(status=")
             value = tail[:-1]

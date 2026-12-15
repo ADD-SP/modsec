@@ -534,7 +534,7 @@ pub struct PhaseObservation {
 /// they do not alter transaction evaluation or its returned result. This does not
 /// apply to panic-abort builds/processes: aborts cannot be caught.
 pub trait Observer: Send + Sync + fmt::Debug {
-    /// Observe completion of an explicit response-header phase call. This callback
+    /// Observe completion of an explicit response-header, response-body, or logging phase call. This callback
     /// runs once per public invocation, including repeats and previous-error returns.
     /// It is opt-in through the configured observer and does not change the returned result.
     fn on_phase_call(&self, _event: PhaseCallObservation) {}
@@ -589,12 +589,12 @@ pub trait Observer: Send + Sync + fmt::Debug {
     }
 }
 
-/// Typed, bounded summary of one public response-header phase invocation.
+/// Typed, bounded summary of one public response-header, response-body, or logging phase invocation.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct PhaseCallObservation {
     /// Process-local transaction correlation token.
     pub transaction_id: u64,
-    /// Invocation ordinal for response-header calls in this transaction, starting at one.
+    /// Invocation ordinal for calls to this phase in this transaction, starting at one.
     pub invocation: u64,
     /// Typed return classification (never includes error text or input bytes).
     pub result: PhaseCallResult,
@@ -1040,6 +1040,23 @@ pub struct AuditLogSection<'a> {
     /// Rule message metadata for supported section H.
     pub messages: Option<&'a [RuleMessage]>,
 }
+
+/// Engine-owned, finalized view of selected ordinary audit facts.
+///
+/// This is an in-memory view only: it does not serialize a ModSecurity record,
+/// write a file, or route data to an audit sink. References retain the
+/// transaction's input lifetimes.
+#[derive(Debug, Clone)]
+pub struct FinalizedAuditRecord<'a> {
+    /// The sections actually selected, in canonical section order.
+    pub sections: Vec<AuditLogSection<'a>>,
+    /// Whether request-header processing has completed.
+    pub request_headers_processed: bool,
+    /// Whether response-header processing has completed.
+    pub response_headers_processed: bool,
+    /// Whether the logging phase has finalized eligibility.
+    pub logging_processed: bool,
+}
 /// Immutable, shareable compiled ruleset.
 #[derive(Debug, Clone)]
 pub struct RuleSet {
@@ -1154,9 +1171,11 @@ impl RuleSet {
             response_headers_processed: false,
             response_headers_call_count: 0,
             response_body_processed: false,
+            response_body_call_count: 0,
             response_body_phase_entered: false,
             response_body_snapshot: None,
             logging_processed: false,
+            logging_call_count: 0,
             processing_failed: false,
             ip_collection_key: None,
             resource_collection_key: None,
@@ -2621,10 +2640,12 @@ pub struct Transaction<'s, 'r> {
     response_headers_processed: bool,
     response_headers_call_count: u64,
     response_body_processed: bool,
+    response_body_call_count: u64,
     response_body_phase_entered: bool,
     /// Bounded response body retained for the logging phase.
     response_body_snapshot: Option<&'r [u8]>,
     logging_processed: bool,
+    logging_call_count: u64,
     processing_failed: bool,
     ip_collection_key: Option<String>,
     /// Transaction-local RESOURCE key selected by initcol.
@@ -3005,6 +3026,33 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 })
                 .collect(),
         )
+    }
+
+    /// Return an engine-materialized view of the selected ordinary audit facts.
+    ///
+    /// The view becomes available only after [`Transaction::process_logging`]
+    /// has finalized an eligible decision. Only selected, currently supported
+    /// sections are present; unsupported sections are omitted, not fabricated.
+    /// This does not serialize bytes or change audit routing. All fact data is
+    /// borrowed from this transaction.
+    ///
+    /// ```
+    /// let rules = modsec::Engine.load("SecAuditEngine On\nSecRuleEngine On\n").unwrap();
+    /// let mut tx = rules.transaction(modsec::Request::new("GET"));
+    /// assert!(tx.finalized_audit_record().is_none());
+    /// tx.process_request_headers().unwrap();
+    /// tx.process_logging().unwrap();
+    /// let view = tx.finalized_audit_record().unwrap();
+    /// assert_eq!(view.sections.first().unwrap().part, modsec::AuditLogPart::A);
+    /// ```
+    pub fn finalized_audit_record(&self) -> Option<FinalizedAuditRecord<'_>> {
+        let sections = self.audit_sections()?;
+        Some(FinalizedAuditRecord {
+            sections,
+            request_headers_processed: self.processed,
+            response_headers_processed: self.response_headers_processed,
+            logging_processed: self.logging_processed,
+        })
     }
 
     /// Dispatch a caller-produced record when audit selection is eligible.
@@ -3398,7 +3446,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
         let evaluated = evaluate::request_headers(
             evaluate::EvaluationStage {
                 phase: 1,
-                mode: self.mode,
+                mode: &self.mode,
             },
             &self.ruleset.rules,
             &evaluation_request,
@@ -3749,10 +3797,12 @@ impl<'s, 'r> Transaction<'s, 'r> {
 
     /// Evaluate response-body phase rules once.
     pub fn process_response_body(&mut self) -> Result<Outcome, TransactionError> {
+        self.response_body_call_count = self.response_body_call_count.saturating_add(1);
         self.observe_phase_number(4, PhaseBoundary::Started, None);
         let result = self.process_response_body_inner();
         self.response_body_phase_entered = true;
         self.observe_result(4, &result);
+        self.observe_phase_call(self.response_body_call_count, &result);
         result
     }
 
@@ -3832,10 +3882,57 @@ impl<'s, 'r> Transaction<'s, 'r> {
 
     /// Evaluate logging phase rules once.
     pub fn process_logging(&mut self) -> Result<Outcome, TransactionError> {
+        self.logging_call_count = self.logging_call_count.saturating_add(1);
         self.observe_phase_number(5, PhaseBoundary::Started, None);
         let result = self.process_logging_inner();
         self.observe_result(5, &result);
+        self.observe_phase_call(self.logging_call_count, &result);
         result
+    }
+
+    fn observe_phase_call(&self, invocation: u64, result: &Result<Outcome, TransactionError>) {
+        let Some(observer) = &self.ruleset.phase_observer else {
+            return;
+        };
+        let classification = match result {
+            Ok(Outcome::Continue) => PhaseCallResult::Continue,
+            Ok(Outcome::Deny { .. }) => PhaseCallResult::Deny,
+            Ok(Outcome::Redirect { .. }) => PhaseCallResult::Redirect,
+            Ok(Outcome::RequestBodyRejected { .. }) => PhaseCallResult::RequestBodyRejected,
+            Ok(Outcome::ResponseBodyRejected { .. }) => PhaseCallResult::ResponseBodyRejected,
+            Err(error) => PhaseCallResult::Error(match error {
+                TransactionError::RequestBodyUnavailable(_) => {
+                    PhaseCallFailure::RequestBodyUnavailable
+                }
+                TransactionError::State(_) => PhaseCallFailure::State,
+                TransactionError::Regex(_) => PhaseCallFailure::Regex,
+                TransactionError::InvalidTxSelector(_) => PhaseCallFailure::InvalidTxSelector,
+                TransactionError::InvalidAuditRelevantStatus(_) => {
+                    PhaseCallFailure::InvalidAuditRelevantStatus
+                }
+                TransactionError::RequestBodyProcessing(_) => {
+                    PhaseCallFailure::RequestBodyProcessing
+                }
+                TransactionError::Operator(_) => PhaseCallFailure::Operator,
+                TransactionError::OperatorFailure(_) => PhaseCallFailure::OperatorFailure,
+                TransactionError::Transformation(_) => PhaseCallFailure::Transformation,
+                TransactionError::TransformationFailure(_) => {
+                    PhaseCallFailure::TransformationFailure
+                }
+                TransactionError::Variable(_) => PhaseCallFailure::Variable,
+                TransactionError::Action(_) => PhaseCallFailure::Action,
+                TransactionError::ActionFailure(_) => PhaseCallFailure::ActionFailure,
+                TransactionError::DetectorBackend(_) => PhaseCallFailure::DetectorBackend,
+                TransactionError::VariableResolution(_) => PhaseCallFailure::VariableResolution,
+                TransactionError::ProcessClock(_) => PhaseCallFailure::ProcessClock,
+            }),
+        };
+        let event = PhaseCallObservation {
+            transaction_id: self.observer_transaction_id,
+            invocation,
+            result: classification,
+        };
+        let _ = catch_unwind(AssertUnwindSafe(|| observer.on_phase_call(event)));
     }
 
     fn process_logging_inner(&mut self) -> Result<Outcome, TransactionError> {
@@ -3958,7 +4055,11 @@ impl<'s, 'r> Transaction<'s, 'r> {
             None
         };
         let request = if let Some(arguments) = body_arguments.as_deref() {
-            request.with_argument_sources(request.query_arguments(), Some(arguments))
+            if self.request_body_processor == "JSON" {
+                request.with_json_arguments(arguments)
+            } else {
+                request.with_argument_sources(request.query_arguments(), Some(arguments))
+            }
         } else {
             request
         };
@@ -4029,7 +4130,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
         let evaluated = evaluate::request_headers(
             evaluate::EvaluationStage {
                 phase,
-                mode: self.mode,
+                mode: &self.mode,
             },
             &self.ruleset.rules,
             &request,
@@ -4191,6 +4292,36 @@ mod persistent_collection_integration_tests {
         first.process_request_headers().unwrap();
         assert_eq!(first.ip_collection_key(), Some("192.0.2.7"));
         assert_eq!(second.ip_collection_key(), None);
+    }
+
+    #[test]
+    fn secaction_resource_member_assignment_is_shared_and_key_scoped() {
+        let rules = Engine.load("SecRuleEngine On\nSecAction \"id:900090,phase:1,initcol:resource=fruit-basket,pass,nolog\"\nSecAction \"id:900092,phase:1,setvar:RESOURCE.label=pear-label,pass,nolog\"\n").unwrap();
+        let mut writer = rules.transaction(Request::new("GET"));
+        writer.process_request_headers().unwrap();
+        assert_eq!(writer.resource_collection_key(), Some("fruit-basket"));
+        let mut reader = rules.transaction(Request::new("GET"));
+        reader.process_request_headers().unwrap();
+        assert_eq!(
+            reader
+                .bind_resource("fruit-basket")
+                .unwrap()
+                .get("label")
+                .unwrap(),
+            Some(b"pear-label".to_vec())
+        );
+        assert_eq!(
+            reader
+                .bind_resource("other-basket")
+                .unwrap()
+                .get("label")
+                .unwrap(),
+            None
+        );
+
+        let invalid = Engine.load("SecRuleEngine On\nSecAction \"id:900091,phase:1,setvar:RESOURCE.label=pear-label,pass,nolog\"\n").unwrap();
+        let mut unbound = invalid.transaction(Request::new("GET"));
+        assert!(unbound.process_request_headers().is_err());
     }
 
     #[test]

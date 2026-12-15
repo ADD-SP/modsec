@@ -190,3 +190,18 @@ rely on effective input/parameter bytes or their operator comparisons; unrelated
 fixture identities, expectations, and independent raw observations are not
 retroactively changed. Rerun affected byte-dependent evidence with the corrected
 producer before relying on it.
+
+## Transformation byte evidence (T-1073)
+
+`replay_transformations.py` now hashes the exact source fixture bytes and records
+that SHA-256 separately from the converted input digest. Its actual output bytes
+are retained even when output is absent or unusable as an assertion. The
+projector validates both source input and expected output using upstream
+`unit_test.cc` `json2bin` conversion, requires canonical even-length hex, and
+checks the measured output independently. A missing expectation therefore
+permits a measured result but makes no equality claim; malformed or indeterminate
+expectations remain non-comparable. Synthetic KATs exercise ordinary and escaped
+lowercase fruit, empty bytes, unequal output, stale/missing digest, malformed
+expectations and strict transport framing. This is focused contract evidence,
+not corpus replay, exhaustive transformation coverage, or native compatibility
+proof.
