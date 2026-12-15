@@ -2159,8 +2159,10 @@ fn phase_one_tag_bytes_preserve_order_duplicates_empty_and_encoding_per_occurren
             .try_into()
             .unwrap_or_else(|_| panic!("invalid shared fixture row: {row}"));
         let decode = |hex: &str| {
-            hex.as_bytes()
-                .chunks_exact(2)
+            let (pairs, remainder) = hex.as_bytes().as_chunks::<2>();
+            assert!(remainder.is_empty(), "odd-length hex fixture");
+            pairs
+                .iter()
                 .map(|pair| {
                     let digit = |b: u8| match b {
                         b'0'..=b'9' => b - b'0',
