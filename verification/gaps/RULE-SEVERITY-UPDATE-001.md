@@ -1,6 +1,6 @@
 # RULE-SEVERITY-UPDATE-001: explicit rule severity outranks action updates
 
-- **Category/status:** semantic difference; fixed locally, independent confirmation pending.
+- **Category/status:** semantic difference; fix and independent native confirmation recorded; awaiting merge-level closure.
 - **Affected scope:** `SecRuleUpdateActionById` severity metadata when the target rule explicitly declares `severity`.
 - **Discovery revision:** `6cb93bc2b92d7db8ba13b0858a6b418d4b541924` (PR #320).
 - **Exact discriminating fixture (native probe #7721723555):**
@@ -32,4 +32,4 @@
 - **Permanent regression:** `crates/modsec/tests/action_update.rs`, tests `explicit_severity_wins_updates_while_message_and_other_metadata_are_preserved` and `updates_still_apply_when_the_rule_omits_severity`, alongside existing order/message/missing-ID controls.
 - **Fixed revision:** `a687f8c16e2598a4c6222b0ae443faa440790277`.
 - **Reproduction:** `cargo test -p modsec --test action_update --locked` (6 passed after the change).
-- **Reverification:** pending independent comparison against unmodified native v3.0.17 for the fixed revision and same-class variants.
+- **Independent reverification:** Reviewer agent-1296 independently rebuilt and ran all three committed native probes against local unmodified v3.0.17 at PR head `beadb98ba9d2859fb848a8d3135781d22c0d5bc5`; each stdout matched its committed transcript byte-for-byte. The reviewer confirmed the explicit/omitted, placement, repeated-update, message/tag, adjacent-rule, missing-ID and correction observations and ran `cargo test -p modsec --test action_update --locked` (6 passed). Review #6343938284 records limits: the broader matrix contains tag-update cases outside Rust support, and this does not establish chained/default/other update or general engine compatibility. The reviewer requested replacing an erroneous causal placement comment; corrected in this revision. This is independent re-execution of author-supplied probes, not independent probe authorship.

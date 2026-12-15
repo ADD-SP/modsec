@@ -67,8 +67,8 @@ fn explicit_severity_wins_updates_while_message_and_other_metadata_are_preserved
     let message = &tx.messages()[0];
     assert_eq!(message.rule_id, 42310);
     assert_eq!(message.message.as_deref(), Some("apple"));
-    // Native v3.0.17 applies the action update before the rule's explicit
-    // severity action, so the declared value remains authoritative.
+    // Native v3.0.17 keeps explicitly declared severity authoritative for
+    // updates placed either before or after the rule.
     assert_eq!(message.severity, Some(modsec::Severity::Numeric(4)));
     assert_eq!(message.tags, ["orchard"]);
     assert_eq!(tx.messages()[1].message.as_deref(), Some("pear"));
