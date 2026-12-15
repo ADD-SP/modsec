@@ -1208,6 +1208,7 @@ pub(super) fn compile(
                     let family = selector.split(':').next().unwrap_or("");
                     [
                         "ARGS",
+                        "ARGS_NAMES",
                         "ARGS_GET",
                         "ARGS_POST",
                         "REQUEST_HEADERS",
@@ -1863,11 +1864,7 @@ pub(super) fn compile(
                             | crate::StringOperator::Contains
                             | crate::StringOperator::BeginsWith
                             | crate::StringOperator::EndsWith,
-                        ) if family.starts_with("REQUEST_HEADERS")
-                            || family.eq_ignore_ascii_case("ARGS") =>
-                        {
-                            operator
-                        }
+                        ) if family.starts_with("REQUEST_HEADERS") => operator,
                         MethodOperator::Regex { global: false, .. }
                             if family.starts_with("REQUEST_HEADERS") =>
                         {
