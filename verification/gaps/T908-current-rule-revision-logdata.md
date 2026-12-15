@@ -1,0 +1,8 @@
+# T-908: current-rule revision in retained logdata
+
+- Category: semantic difference. Scope: ordinary matching-rule retained `logdata` expansion only.
+- Source attribution: public reports #480 comment 7734636676 and #488 comment 7734637635, against Rust base `aae13d05666b1d7bb47bba6c30455a280e3fde44`. The reported fruit-labelled logdata `%{RULE:rev}` errored with Rust `InvalidMacro`, while native v3.0.17 completed. This is distinct from using `RULE:rev` as the rule target.
+- Existing public native evidence in `T737-rule-rev-*` establishes current-rule revision bytes including `007`, omission, dot/colon selector forms and case-sensitive accepted spellings. The existing Rust setvar fixture separately exercises hit, miss, later rule and fresh transactions. This repair does not claim a fresh native run of the reported exact stimulus.
+- Fix: retained logdata now stages only the observed current-rule metadata selectors before its normal transaction/global expansion. Revisions are literal bytes (not rescanned); no rule metadata is persisted or shared between transactions. Omitted revision yields empty expansion. Other logdata references still go through the existing typed expansion path.
+- Permanent Rust regression: `crates/modsec/tests/rule_messages.rs::logdata_expands_current_rule_revision_for_retained_rules` checks colon/dot aliases, leading-zero revision, omitted revision, and fresh transactions over one compiled ruleset; malformed macro error remains checked.
+- Verification: `cargo test -p modsec --test rule_messages --locked`. Scope is public API Rust behavior; native evidence is retained historical evidence noted above. Broader logdata/native parity and unrelated metadata macros are not claimed.

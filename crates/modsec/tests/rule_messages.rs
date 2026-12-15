@@ -351,6 +351,27 @@ fn ordinary_setvar_reads_only_its_own_rule_revision() {
 }
 
 #[test]
+fn logdata_expands_current_rule_revision_for_retained_rules() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:1190,phase:1,pass,rev:007,logdata:'%{RULE:rev}|%{RULE.rev}'\"\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:1191,phase:1,pass,logdata:'[%{RULE:rev}]'\"\n",
+    )).unwrap();
+    for _ in 0..2 {
+        let mut tx = rules.transaction(Request::new("GET"));
+        tx.process_request_headers().unwrap();
+        assert_eq!(tx.messages()[0].logdata.as_deref(), Some("007|007"));
+        assert_eq!(tx.messages()[1].logdata.as_deref(), Some("[]"));
+    }
+    let invalid = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:1192,phase:1,pass,logdata:'%{unterminated'\"\n",
+    )).unwrap();
+    let mut tx = invalid.transaction(Request::new("GET"));
+    assert!(tx.process_request_headers().is_err());
+}
+
+#[test]
 fn current_rule_revision_is_a_scalar_rule_target() {
     let rules = Engine
         .load(concat!(

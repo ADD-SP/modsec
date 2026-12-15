@@ -282,6 +282,45 @@ impl TransactionState {
         )
     }
 
+    /// Expand current-rule revision selectors in retained logdata before the
+    /// ordinary transaction macro pass. Inserted revision bytes are data and
+    /// are deliberately not rescanned as macros.
+    pub(crate) fn expand_logdata_for_rule(
+        &self,
+        input: &[u8],
+        matched: Option<(&[u8], &[u8])>,
+        request_method: Option<&[u8]>,
+        request: &crate::Request<'_>,
+        context: (&crate::collections::GlobalBinding, &str, Option<&str>),
+    ) -> Result<Vec<u8>, StateError> {
+        let (global, scope, revision) = context;
+        let mut staged = Vec::with_capacity(input.len());
+        let mut rest = input;
+        while let Some(start) = rest.windows(2).position(|w| w == b"%{") {
+            staged.extend_from_slice(&rest[..start]);
+            let after = &rest[start + 2..];
+            let Some(end) = after.iter().position(|b| *b == b'}') else {
+                staged.extend_from_slice(&rest[start..]);
+                rest = &[];
+                break;
+            };
+            let selector = &after[..end];
+            if selector == b"RULE:rev" || selector == b"RULE.rev" || selector == b"rule.rev" {
+                staged.extend_from_slice(revision.unwrap_or_default().as_bytes());
+            } else if selector.eq_ignore_ascii_case(b"RULE:rev")
+                || selector.eq_ignore_ascii_case(b"RULE.rev")
+            {
+                // Native metadata macro spellings are case-sensitive; the
+                // recognized near-spellings resolve to empty, not an error.
+            } else {
+                staged.extend_from_slice(&rest[start..start + 2 + end + 1]);
+            }
+            rest = &after[end + 1..];
+        }
+        staged.extend_from_slice(rest);
+        self.expand_logdata_with_global(&staged, matched, request_method, request, global, scope)
+    }
+
     /// Expand macros using borrowed request fields in addition to transaction state.
     pub fn expand_bytes_with_request(
         &self,
