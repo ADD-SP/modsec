@@ -598,10 +598,19 @@ impl TransactionState {
             let reference = std::str::from_utf8(&after[..end])
                 .map_err(|_| StateError::InvalidMacro("non-UTF-8 reference".to_owned()))?;
             if reference.eq_ignore_ascii_case("MATCHED_VAR") {
-                let value = matched
-                    .map(|(value, _)| value)
-                    .ok_or_else(|| StateError::MissingVariable(reference.to_owned()))?;
+                let (value, name) =
+                    matched.ok_or_else(|| StateError::MissingVariable(reference.to_owned()))?;
                 output.extend_from_slice(value);
+                // v3.0.17's textual matched-variable projection formats this
+                // aggregate numeric scalar as a floating-point value. Keep
+                // the underlying byte-valued variable (and numeric operators)
+                // unchanged; this applies only at the macro boundary.
+                if name.eq_ignore_ascii_case(b"ARGS_COMBINED_SIZE")
+                    && !value.is_empty()
+                    && value.iter().all(u8::is_ascii_digit)
+                {
+                    output.extend_from_slice(b".000000");
+                }
                 remaining = &after[end + 1..];
                 continue;
             }
