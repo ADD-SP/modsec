@@ -3136,6 +3136,8 @@ impl<'s, 'r> Transaction<'s, 'r> {
 
     /// Evaluate response-header phase rules once.
     pub fn process_response_headers(&mut self) -> Result<Outcome, TransactionError> {
+        // Native phase 3 runs before response-body inspection: attached body bytes
+        // and their derived length are not yet visible to response-header rules.
         self.process_phase_once(3)
     }
 
@@ -3300,6 +3302,11 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 .with_argument_sources(Some(&query_arguments), self.request.form_arguments())
         } else {
             self.request
+        };
+        let request = if phase == 3 {
+            request.without_response_body()
+        } else {
+            request
         };
         let result = self.process_phase_once_with_request(phase, request);
         self.query_arguments = owned_query_arguments;
