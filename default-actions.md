@@ -147,3 +147,9 @@ It is a bounded synthetic example, not a parity claim.
 ### SecAction 省略阶段
 
 `SecAction` 必须提供非零显式 `id`，但 `phase` 可省略，此时固定在请求头阶段（阶段 1），不受 `SecDefaultAction` 的阶段声明及源顺序影响。适用的阶段 1 默认动作仍可提供受支持的后置效果，但不会重新调度该动作。永久公开回归测试覆盖两种声明顺序及全新事务。
+
+### Literal logdata defaults
+Native v3.0.17 retains literal phase defaults on ordinary matching SecRule messages, including preceding declarations; explicit rule data wins and nonmatches produce no record. See verification/gaps/T803-default-logdata-native.md and raw probe output. See below for the Chinese-language summary.
+
+### 字面量 logdata 默认值
+原生 v3.0.17 会将字面量 phase 默认值保留在匹配的普通 SecRule 消息中，包括默认声明之前的规则；规则显式数据优先，不匹配则不产生记录。详见 verification/gaps/T803-default-logdata-native.md 及原始探针输出。
