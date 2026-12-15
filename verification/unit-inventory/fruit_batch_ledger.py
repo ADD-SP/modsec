@@ -18,17 +18,33 @@ CASES = (
 )
 
 
-def discover():
-    """Return immutable source bytes and rows from the real extractor."""
+def discover(snapshots=None):
+    """Discover synthetic sources, optionally from explicit byte snapshots.
+
+    ``snapshots`` is a mapping of safe relative source names to bytes. It is
+    copied before writing, so producers and discovery share the same admitted
+    immutable byte values rather than consulting module-level case data.
+    """
     # Keep the source tree alive because discovery.source_root refers to it.
     temporary_directory = tempfile.TemporaryDirectory(prefix="synthetic-fruit-discovery-")
     root = Path(temporary_directory.name)
+    if snapshots is None:
+        supplied = {}
+        for category in ("operators", "transformations"):
+            cases = [case for kind, case in CASES if kind == category]
+            supplied[f"{category}/fruit.json"] = (json.dumps(
+                cases, separators=(",", ":"), ensure_ascii=True) + "\n").encode("ascii")
+    else:
+        supplied = dict(snapshots)
+    if not supplied or any(not isinstance(name, str) or not isinstance(raw, bytes)
+                           or Path(name).is_absolute() or ".." in Path(name).parts
+                           for name, raw in supplied.items()):
+        temporary_directory.cleanup()
+        raise ValueError("snapshots must map safe relative names to bytes")
     sources = {}
-    for category in ("operators", "transformations"):
-        path = root / category / "fruit.json"
+    for name, raw in supplied.items():
+        path = root / name
         path.parent.mkdir(parents=True, exist_ok=True)
-        cases = [case for kind, case in CASES if kind == category]
-        raw = (json.dumps(cases, separators=(",", ":"), ensure_ascii=True) + "\n").encode("ascii")
         path.write_bytes(raw)
         relpath = path.relative_to(root).as_posix()
         sources[relpath] = {"bytes": raw, "sha256": hashlib.sha256(raw).hexdigest()}

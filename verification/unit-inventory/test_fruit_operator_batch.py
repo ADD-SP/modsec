@@ -36,6 +36,37 @@ class MeasuredFruitBatchKat(unittest.TestCase):
         self.assertEqual([row["observation"] for row in batch["native"]["rows"][:2]], [True, False])
         self.assertEqual([row["identity"]["ordinal"] for row in batch["bindings"]], [0, 1, 0, 1, 2])
 
+    def test_callable_snapshot_path_discovers_and_measures_multiple_sources(self):
+        import json
+        snapshots = {
+            "operators/fruit-a.json": json.dumps([
+                {"type": "op", "name": "contains", "input": "apple", "param": "app", "ret": 1},
+                {"type": "op", "name": "futureFruit", "input": "pear", "param": "p", "ret": 1},
+            ]).encode(),
+            "operators/fruit-b.json": json.dumps([
+                {"type": "op", "name": "streq", "input": "pear", "param": "pear", "ret": 1},
+            ]).encode(),
+            "transformations/fruit-c.json": json.dumps([
+                {"type": "tfn", "name": "lowercase", "input": "KiWi", "output": "kiwi"},
+                {"type": "tfn", "name": "none", "input": "PlUm", "output": "PlUm"},
+            ]).encode(),
+        }
+        measured = fruit_operator_batch.measure(snapshots)
+        try:
+            ledger = measured["report"]["accounting"]["declared_case_ledger"]
+            self.assertEqual(len(ledger), 5)
+            self.assertEqual([row["identity"]["ordinal"] for row in ledger], [0, 1, 0, 0, 1])
+            self.assertEqual({row["identity"]["sha256"] for row in ledger},
+                             {hashlib.sha256(value).hexdigest() for value in snapshots.values()})
+            comparisons = measured["report"]["comparisons"]
+            self.assertEqual([item["status"] for item in comparisons],
+                             ["compared", "unavailable", "compared", "compared", "compared"])
+            self.assertTrue(all(item["actuals_equal"] for item in comparisons
+                                if item["status"] == "compared"))
+            self.assertEqual(len(measured["source_bytes_base64"]), 3)
+        finally:
+            measured["_temporary_directory"].cleanup()
+
     def test_reordering_preserves_identity_join_not_row_position(self):
         batch = self.batch
         native = copy.deepcopy(batch["native"])
@@ -185,6 +216,20 @@ class MeasuredFruitBatchKat(unittest.TestCase):
             path.write_bytes(original)
         fruit_operator_batch._verify_discovery_sources(batch["discovery"], sources)
 
+    def test_missing_or_changed_original_case_binding_is_rejected(self):
+        batch = self.batch
+        bindings = copy.deepcopy(batch["bindings"])
+        sources = {name: {"bytes": base64.b64decode(encoded),
+                          "sha256": hashlib.sha256(base64.b64decode(encoded)).hexdigest()}
+                   for name, encoded in batch["source_bytes_base64"].items()}
+        with self.assertRaisesRegex(ValueError, "missing or extra"):
+            fruit_operator_batch._verify_case_bindings(
+                batch["discovery"], sources, bindings[:-1])
+        bindings[0]["case"]["input"] = "changed-fruit"
+        with self.assertRaisesRegex(ValueError, "binding changed"):
+            fruit_operator_batch._verify_case_bindings(
+                batch["discovery"], sources, bindings)
+
     def test_sparse_operator_projection_keeps_original_file_ordinals(self):
         # A real unsupported source row sits between two observed operator rows.
         with tempfile.TemporaryDirectory() as directory:
@@ -212,6 +257,67 @@ class MeasuredFruitBatchKat(unittest.TestCase):
             self.assertEqual(ledger["counts"]["unresolved_cases"], 1)
             self.assertEqual([row["effective_input_hex"] for row in native],
                              [row["effective_input_hex"] for row in rust])
+
+    def test_rust_unsupported_operator_isolated_from_supported_siblings(self):
+        # Tiny in-memory declarations exercise real producer protocol; the
+        # unsupported sibling must remain explicit without suppressing peers.
+        digest = "0" * 64
+        bindings = []
+        for ordinal, name, value, param in (
+                (0, "contains", "apple", "app"),
+                (1, "futureSyntheticOperator", "pear", "p"),
+                (2, "streq", "pear", "pear")):
+            case = {"name": name, "input": value, "param": param, "ret": 1}
+            bindings.append({"identity": {"category": "operators", "path": "synthetic.json",
+                                            "ordinal": ordinal},
+                             "source_sha256": digest, "case": case,
+                             "input_bytes": value.encode()})
+        rows = fruit_operator_batch._rust_rows(bindings)
+        self.assertEqual([row["ordinal"] for row in rows], [0, 1, 2])
+        self.assertIsNone(rows[0]["adapter_error"])
+        self.assertEqual(rows[1]["adapter_error"], "unsupported_operator")
+        self.assertIsNone(rows[1]["observation"])
+        self.assertTrue(rows[2]["observation"])
+
+    def test_native_unsupported_operator_isolated_from_supported_siblings(self):
+        # Use a real source snapshot/ledger and native adapter protocol, not a
+        # mocked response. The unknown operator is one declared sibling only.
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            path = root / "operators" / "synthetic.json"
+            path.parent.mkdir()
+            cases = [
+                {"type": "op", "name": "contains", "input": "apple", "param": "app", "ret": 1},
+                {"type": "op", "name": "futureSyntheticOperator", "input": "pear", "param": "p", "ret": 1},
+                {"type": "op", "name": "streq", "input": "pear", "param": "pear", "ret": 1},
+            ]
+            raw = __import__("json").dumps(cases, separators=(",", ":")).encode()
+            path.write_bytes(raw)
+            digest = hashlib.sha256(raw).hexdigest()
+            discovered, _, ledger = extract.extract(root, "synthetic-native-siblings-v1")
+            bindings = [{"identity": {"category": row["category"], "path": row["source"],
+                                       "ordinal": row["ordinal"]}, "source_sha256": digest,
+                         "case": row["case"], "input_bytes": row["case"]["input"].encode()}
+                        for row in discovered]
+            rows = fruit_operator_batch._native_rows(ledger, bindings)
+            self.assertEqual([row["ordinal"] for row in rows], [0, 1, 2])
+            self.assertEqual([rows[i]["observation"] for i in (0, 2)], [True, True])
+            self.assertIsNone(rows[1]["observation"])
+            self.assertEqual(rows[1]["adapter_error"], "unsupported_operator")
+            self.assertEqual([rows[i]["assertion"] for i in (0, 2)], ["pass", "pass"])
+            rust_rows = fruit_operator_batch._rust_rows(bindings)
+            report = paired_report.report(ledger,
+                {"side": "native", "producer": paired_report.PRODUCERS["native"],
+                 "source_sha256": "per-row", "rows": rows},
+                {"side": "rust", "producer": paired_report.PRODUCERS["rust"],
+                 "source_sha256": "per-row", "rows": rust_rows})
+            self.assertEqual(len(report["comparisons"]), 3)
+            self.assertEqual([item["status"] for item in report["comparisons"]],
+                             ["compared", "unavailable", "compared"])
+            unsupported = report["comparisons"][1]
+            self.assertIsNone(unsupported["native"]["outcomes"][0]["observation"])
+            self.assertEqual(unsupported["native"]["outcomes"][0]["adapter_error"],
+                             "unsupported_operator")
 
 
 if __name__ == "__main__":

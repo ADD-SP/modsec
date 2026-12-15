@@ -96,18 +96,21 @@
 //! # Retained message observation
 //!
 //! ```
-//! use modsec::{Engine, MessageObservation, Observer, PhaseEvent, Request};
+//! use modsec::{Engine, MessageByteMetadata, MessageObservation, Observer, PhaseEvent, Request};
 //! use std::sync::{Arc, Mutex};
 //! #[derive(Clone, Debug, Default)]
 //! struct Messages(Arc<Mutex<Vec<(u64, u8, usize, u64)>>>);
 //! impl Observer for Messages {
 //!     fn on_phase(&self, _: PhaseEvent) {}
-//!     fn on_message(&self, e: MessageObservation<'_>) {
+//!     fn on_message_with_metadata(&self, e: MessageObservation<'_>, bytes: MessageByteMetadata<'_>) {
+//!         assert_eq!(bytes.message_bytes(), Some(b"fruit".as_slice()));
+//!         assert_eq!(bytes.logdata_bytes(), None);
+//!         assert_eq!(bytes.tag_bytes(), Some([b"label".to_vec()].as_slice()));
 //!         self.0.lock().unwrap().push((e.transaction_id, e.phase, e.occurrence, e.message.rule_id));
 //!     }
 //! }
 //! let events = Messages::default();
-//! let rules = Engine.load(concat!("SecRuleEngine On\n", "SecRule REQUEST_METHOD \"@streq GET\" \"id:7101,phase:1,pass,msg:'fruit'\"")).unwrap()
+//! let rules = Engine.load(concat!("SecRuleEngine On\n", "SecRule REQUEST_METHOD \"@streq GET\" \"id:7101,phase:1,pass,msg:'fruit',tag:'label'\"")).unwrap()
 //!     .with_phase_observer(events.clone());
 //! let mut tx = rules.transaction(Request::new("GET"));
 //! tx.process_request_headers().unwrap();
@@ -580,6 +583,15 @@ pub trait Observer: Send + Sync + fmt::Debug {
     /// No ordering is guaranteed between concurrent transactions. The borrowed
     /// record is read-only and valid only during this synchronous call.
     fn on_message(&self, _event: MessageObservation<'_>) {}
+    /// Observe a retained message with borrowed original byte metadata. The
+    /// default forwards exactly once to [`Observer::on_message`].
+    fn on_message_with_metadata<'a>(
+        &self,
+        event: MessageObservation<'a>,
+        _metadata: MessageByteMetadata<'a>,
+    ) {
+        self.on_message(event);
+    }
     /// Observe delivery to the host-facing rule log channel. This is distinct
     /// from retaining a record in `Transaction::messages()` and from `on_message`:
     /// it is called for the measured effective non-disruptive logged matches that
@@ -590,6 +602,15 @@ pub trait Observer: Send + Sync + fmt::Debug {
     /// infallible; borrowed data is valid only during the call, and panics are
     /// contained like other observer callbacks.
     fn on_log_delivery(&self, _event: LogDeliveryObservation<'_>) {}
+    /// Observe log delivery with borrowed original byte metadata. The default
+    /// forwards exactly once to [`Observer::on_log_delivery`].
+    fn on_log_delivery_with_metadata<'a>(
+        &self,
+        event: LogDeliveryObservation<'a>,
+        _metadata: MessageByteMetadata<'a>,
+    ) {
+        self.on_log_delivery(event);
+    }
     /// Observe a request phase boundary. Events contain summaries, not request data.
     /// A panic is swallowed when the process uses unwinding; aborting panics remain
     /// process-fatal.
@@ -663,6 +684,30 @@ pub struct MessageObservation<'a> {
     pub status: Option<u16>,
     /// The exact retained record; duplicate message text remains distinguishable.
     pub message: &'a RuleMessage,
+}
+
+/// Borrowed original bytes retained for an ordinary message occurrence.
+/// `None` means unavailable/absent; `Some(&[])` is an explicitly empty value.
+#[derive(Debug, Clone, Copy)]
+pub struct MessageByteMetadata<'a> {
+    message: Option<&'a [u8]>,
+    logdata: Option<&'a [u8]>,
+    tags: Option<&'a [Vec<u8>]>,
+}
+
+impl<'a> MessageByteMetadata<'a> {
+    /// Original expanded message bytes, if available.
+    pub fn message_bytes(self) -> Option<&'a [u8]> {
+        self.message
+    }
+    /// Original expanded logdata bytes, if available.
+    pub fn logdata_bytes(self) -> Option<&'a [u8]> {
+        self.logdata
+    }
+    /// Ordered original expanded tag bytes, if available.
+    pub fn tag_bytes(self) -> Option<&'a [Vec<u8>]> {
+        self.tags
+    }
 }
 
 /// A measured host-facing warning delivery for an effective non-disruptive rule
@@ -1034,6 +1079,30 @@ struct Rule {
     accuracy: Option<i32>,
     maturity: Option<i32>,
     audit_logging: Option<bool>,
+    inventory_kind: Option<EnrolledRuleKind>,
+    inventory_declared_id: Option<RuleId>,
+    inventory_chained: bool,
+}
+
+/// Source statement category for a retained executable enrollment.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum EnrolledRuleKind {
+    SecRule,
+    SecAction,
+}
+
+/// Read-only compiler inventory entry for an executable top-level rule group.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct EnrolledRule {
+    pub kind: EnrolledRuleKind,
+    /// Declared numeric ID, absent for ID-less SecRule groups.
+    pub declared_id: Option<RuleId>,
+    /// Effective scheduling phase retained by the compiler.
+    pub phase: u8,
+    /// True when group was formed from an explicit chain.
+    pub chained: bool,
+    /// True for an executable chain group starter. Members are represented within this entry.
+    pub chain_starter: bool,
 }
 /// Rule severity, either a supported textual name or its numeric CRS level.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -1181,6 +1250,29 @@ pub enum RuleLabelLookup<'a> {
 }
 
 impl RuleSet {
+    /// Returns retained top-level executable rule groups after load-time removals.
+    /// Markers and chain continuation statements are not separate entries. This
+    /// initial inventory covers SecRule and SecAction only; other enrollment
+    /// classes are not represented here. Source receipt occurrence joins are
+    /// not exposed. The returned iterator borrows the immutable ruleset.
+    ///
+    /// ```
+    /// let rules = modsec::Engine::default().load("SecRule REQUEST_METHOD \"@streq GET\" \"id:7,phase:1,pass\"").unwrap();
+    /// let entries: Vec<_> = rules.enrolled_rules().collect();
+    /// assert_eq!(entries[0].kind, modsec::EnrolledRuleKind::SecRule);
+    /// assert_eq!(entries[0].declared_id, Some(7));
+    /// ```
+    pub fn enrolled_rules(&self) -> impl Iterator<Item = EnrolledRule> + '_ {
+        self.rules.iter().filter_map(|rule| {
+            rule.inventory_kind.map(|kind| EnrolledRule {
+                kind,
+                declared_id: rule.inventory_declared_id,
+                phase: rule.phase,
+                chained: rule.inventory_chained,
+                chain_starter: rule.inventory_chained,
+            })
+        })
+    }
     /// Read the effective body-processing configuration retained at load time.
     /// Effective values reflect the final directive in source order, including defaults;
     /// `declared_limit` and `declared_no_files_limit` separately indicate whether
@@ -4033,6 +4125,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             &mut self.message_tag_bytes,
             &mut self.message_match_reasons,
             self.process_cpu_start,
+            None,
         );
         self.enrich_message_context_origins(first_new_message);
         match evaluated {
@@ -4146,6 +4239,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             .map_or(evaluation_request, |id| {
                 evaluation_request.with_effective_unique_id(id.as_bytes())
             });
+        let mut rule_outcomes = self.ruleset.debug_log.as_ref().map(|_| Vec::new());
         let evaluated = evaluate::request_headers(
             evaluate::EvaluationStage {
                 phase: 1,
@@ -4181,18 +4275,32 @@ impl<'s, 'r> Transaction<'s, 'r> {
             &mut self.message_tag_bytes,
             &mut self.message_match_reasons,
             self.process_cpu_start,
+            rule_outcomes.as_mut(),
         );
         self.enrich_message_context_origins(first_new_message);
+        let mut debug_write_error = None;
+        if let Some(outcomes) = rule_outcomes {
+            for (rule_id, matched) in outcomes {
+                if let Err(error) = self.write_debug_event(&format!(
+                    "rule_evaluated:phase:1:rule:{rule_id}:matched:{matched}"
+                )) {
+                    debug_write_error = Some(error);
+                    break;
+                }
+            }
+        }
         // Emit only records the evaluator actually retained. This gives the
         // diagnostic sink a stable association without inventing a match,
         // policy outcome, or rendering rule-controlled message text.
         for occurrence in first_new_message..self.messages.len() {
             let message = &self.messages[occurrence];
             let context = &self.message_contexts[occurrence];
-            self.write_debug_event(&format!(
+            if let Err(error) = self.write_debug_event(&format!(
                 "message_retained:phase:{}:rule:{}:occurrence:{}",
                 context.phase, message.rule_id, occurrence
-            ))?;
+            )) {
+                debug_write_error.get_or_insert(error);
+            }
         }
         let outcome = match evaluated {
             Ok(result) => result,
@@ -4202,6 +4310,11 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 return Err(error);
             }
         };
+        if let Some(error) = debug_write_error {
+            self.processing_failed = true;
+            self.observe_phase(PhaseBoundary::Finished, Some(PhaseResult::Error));
+            return Err(error);
+        }
         self.request_headers_intervened = !matches!(outcome, Outcome::Continue);
         self.observe_phase(
             PhaseBoundary::Finished,
@@ -4265,11 +4378,16 @@ impl<'s, 'r> Transaction<'s, 'r> {
             .request_body_policy
             .inspect_with_no_files_limit(
                 self.request.request_body().unwrap_or_default(),
-                self.request_body_supports_no_files_limit,
+                self.request_body_supports_no_files_limit || self.request_body_processor == "JSON",
             );
         self.request_body_decision = Some(decision);
+        self.state
+            .set_inbound_data_error(decision.inbound_data_error());
         if decision.inbound_data_error() {
             self.request_body_error = true;
+            if self.request_body_processor == "JSON" {
+                self.state.set_request_body_processor_error(true);
+            }
             self.request_body_error_message = Some("request body exceeded configured limit".into());
         }
         if decision.rejected() {
@@ -5005,6 +5123,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             &mut self.message_tag_bytes,
             &mut self.message_match_reasons,
             self.process_cpu_start,
+            None,
         );
         self.enrich_message_context_origins(first_new_message);
         match evaluated {

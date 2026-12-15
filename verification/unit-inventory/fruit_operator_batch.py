@@ -11,6 +11,7 @@ sys.path.insert(0, str(HERE))
 import fruit_batch_ledger
 import paired_report
 import run_reference
+import extract
 
 
 def _verify_discovery_sources(discovery, sources):
@@ -31,6 +32,32 @@ def _verify_discovery_sources(discovery, sources):
         file_record = expected[path]
         if file_record.get("sha256") != digest:
             raise ValueError(f"discovery digest does not bind admitted source: {path}")
+
+
+def _verify_case_bindings(discovery, sources, bindings):
+    """Re-discover from admitted bytes and reject altered/missing case bindings."""
+    rows, _, fresh = extract.extract(Path(discovery["source_root"]),
+                                     discovery.get("source_revision"))
+    if fresh.get("files") != discovery.get("files"):
+        raise ValueError("discovery declaration ledger changed during measurement")
+    expected = {(row["category"], row["source"], row["ordinal"]): row["case"]
+                for row in rows}
+    supplied = {}
+    for binding in bindings:
+        ident = binding.get("identity", {})
+        key = (ident.get("category"), ident.get("path"), ident.get("ordinal"))
+        if key in supplied:
+            raise ValueError("duplicate original case binding")
+        supplied[key] = binding
+    if set(supplied) != set(expected):
+        raise ValueError("missing or extra original case binding")
+    for key, case in expected.items():
+        binding = supplied[key]
+        source = sources.get(key[1])
+        if (source is None or binding.get("case") != case
+                or binding.get("source_sha256") != source["sha256"]
+                or binding.get("input_bytes") != case["input"].encode("ascii")):
+            raise ValueError("original case binding changed during measurement")
 
 
 def _native_rows(discovery, bindings):
@@ -91,11 +118,22 @@ def _native_rows(discovery, bindings):
         if ident["category"] == "operators":
             input_bytes = bytes.fromhex(raw["effective_input_hex"])
             fields = raw.get("raw_observation", "").split("\t")
-            if len(fields) != 4 or fields[2] not in ("MATCH", "NO_MATCH"):
+            if len(fields) != 4:
+                raise ValueError("invalid native operator observation")
+            # The reference runner authenticates the response ID and echoed
+            # input before replay_cases exposes this frame. Only its exact
+            # unknown-operator result is an unavailable measurement; every
+            # other error remains unreliable and fails closed.
+            unsupported = fields[2:] == ["ERROR", "unknown operator"]
+            if fields[2] not in ("MATCH", "NO_MATCH") and not unsupported:
                 raise ValueError("invalid native operator observation")
             verdict = fields[2]
             rows.append({**common, "expected_raw": case.get("ret"),
-                         "expected": bool(case["ret"]), "observation": verdict == "MATCH",
+                         "expected": bool(case["ret"]),
+                         "observation": None if unsupported else verdict == "MATCH",
+                         "adapter_error": "unsupported_operator" if unsupported else None,
+                         "assertion": None if unsupported else
+                             ("pass" if (verdict == "MATCH") is bool(case["ret"]) else "fail"),
                          "effective_input_hex": input_bytes.hex(),
                          "effective_input_sha256": hashlib.sha256(input_bytes).hexdigest(),
                          "effective_param_hex": raw["effective_param_hex"],
@@ -155,18 +193,19 @@ def _rust_rows(bindings):
         common = {"id": f"{ident['category']}:{ident['path']}#{ident['ordinal']}",
                   "category": ident["category"], "source": ident["path"],
                   "ordinal": ident["ordinal"], "source_sha256": item["source_sha256"],
-                  "adapter_error": None}
+                  "adapter_error": ("unsupported_operator" if ident["category"] == "operators" and response == b"not_supported_operator" else None)}
         if ident["category"] == "operators":
-            if response not in (b"observed\t0", b"observed\t1"):
+            if response not in (b"observed\t0", b"observed\t1", b"not_supported_operator"):
                 raise ValueError(f"invalid Rust operator observation: {response!r}")
-            observed = response.endswith(b"1")
+            unsupported = response == b"not_supported_operator"
+            observed = response.endswith(b"1") if not unsupported else None
             input_bytes = item["input_bytes"]
             param_bytes = case["param"].encode("utf-8")
-            rows.append({**common, "expected_raw": case["ret"], "expected": bool(case["ret"]),
+            rows.append({**common, "expected_raw": case.get("ret"), "expected": bool(case["ret"]) if case.get("ret") in (0, 1) else None,
                          "raw_observation": response.decode("ascii"),
                          "raw_response_base64": base64.b64encode(response).decode("ascii"),
                          "observation": observed,
-                         "assertion": "pass" if observed is bool(case["ret"]) else "fail",
+                         "assertion": (None if unsupported else "pass" if observed is bool(case["ret"]) else "fail"),
                          "effective_input_hex": input_bytes.hex(),
                          "effective_input_sha256": hashlib.sha256(input_bytes).hexdigest(),
                          "effective_param_hex": param_bytes.hex(),
@@ -191,10 +230,16 @@ def _rust_rows(bindings):
     return rows
 
 
-def measure():
-    batch = fruit_batch_ledger.discover()
+def measure(snapshots=None):
+    """Run both real producers against a fresh, explicitly bound snapshot.
+
+    ``snapshots`` is an optional mapping of synthetic source names to bytes;
+    no module globals or caller-owned files are modified/read during the run.
+    """
+    batch = fruit_batch_ledger.discover(snapshots)
     try:
         _verify_discovery_sources(batch["discovery"], batch["sources"])
+        _verify_case_bindings(batch["discovery"], batch["sources"], batch["bindings"])
         # Both actual component producers receive the exact five discovery
         # bindings. Their outputs are correlated by source identity, never by
         # request or response position.
@@ -204,6 +249,7 @@ def measure():
         rust = {"side": "rust", "producer": paired_report.PRODUCERS["rust"],
                 "source_sha256": "per-row", "rows": _rust_rows(batch["bindings"])}
         _verify_discovery_sources(batch["discovery"], batch["sources"])
+        _verify_case_bindings(batch["discovery"], batch["sources"], batch["bindings"])
         return {"discovery": batch["discovery"], "native": native, "rust": rust,
                 "source_bytes_base64": {path: base64.b64encode(record["bytes"]).decode("ascii")
                                          for path, record in batch["sources"].items()},

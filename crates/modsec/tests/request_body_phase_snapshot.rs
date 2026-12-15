@@ -40,6 +40,43 @@ fn phase_one_snapshot_is_empty_and_phase_two_uses_body() {
 }
 
 #[test]
+fn phase_one_body_length_empty_scalar_is_distinct_from_missing_member() {
+    // Native v3.0.17's ordinary scalar has one empty candidate in phase 1.
+    // Numeric comparison consumes that candidate as zero, while string
+    // comparison sees the empty bytes; neither rule should observe the future
+    // borrowed body. A missing collection member remains no candidate.
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_BODY_LENGTH \"@eq 0\" \"id:971004,phase:1,deny,status:454\"\n",
+            "SecRule REQUEST_BODY_LENGTH \"@eq 5\" \"id:971005,phase:1,deny,status:455\"\n",
+            "SecRule REQUEST_HEADERS:X-Missing \"@eq 0\" \"id:971006,phase:1,deny,status:456\"\n",
+        ))
+        .unwrap();
+    let mut tx = rules.transaction(request(Some(b"apple")));
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 454,
+            rule_id: 971004
+        }
+    );
+    assert_eq!(tx.request_body(), Some(b"apple".as_slice()));
+
+    let missing = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_HEADERS:X-Missing \"@eq 0\" \"id:971006,phase:1,deny,status:456\"\n",
+        ))
+        .unwrap();
+    let mut missing_tx = missing.transaction(request(Some(b"apple")));
+    assert_eq!(
+        missing_tx.process_request_headers().unwrap(),
+        Outcome::Continue
+    );
+}
+
+#[test]
 fn process_partial_rule_view_is_bounded_and_persists_to_later_phases() {
     let rules = Engine
         .load(concat!(

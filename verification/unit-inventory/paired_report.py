@@ -127,7 +127,16 @@ def report(discovery, native, rust):
             "unavailable_cases": sum(item["status"] == "unavailable" for item in comparisons),
             "ambiguous_cases": sum(item["status"] == "ambiguous" for item in comparisons),
             "missing_sibling_cases": sum(item["status"] == "missing_sibling" for item in comparisons),
-            "unmatched_records": sum(row.get("identity") is None for side in streams for row in projected[side])},
+            # This counter describes producer rows only.  The projection also
+            # carries unresolved discovery declarations (for example, an
+            # empty source file); counting those as unmatched producer output
+            # incorrectly reports records when both producers emitted none.
+            "unmatched_records": sum(
+                1 for side, stream in streams.items()
+                if isinstance(stream, dict) and isinstance(stream.get("rows"), list)
+                for row in stream["rows"]
+                if not isinstance(row, dict) or project_outcomes.identity(row) is None
+            )},
             "streams": {side: {**attestations[side], "rows": projected[side]} for side in streams},
             "malformed_rows": {side: rows for side in streams if (rows := attestations[side].get("malformed_rows"))},
             "comparisons": comparisons}

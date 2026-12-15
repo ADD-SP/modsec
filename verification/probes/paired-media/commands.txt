@@ -1,0 +1,22 @@
+Rust source commit: f9242273e854d4228b0e14beff4abc4b094aed25; source SHA-256: ee281e2451bd9f9ae218e8f2828e3f3fcb81f255c76469103a4fd183cb5e1e3d; path: crates/modsec/examples/response_media_timing.rs
+Rust toolchain: rustc 1.100.1 (20ddd0171 2026-11-25), stable release
+Rust config: workspace Cargo.lock, --locked; RUSTFLAGS='-D warnings' for build/test
+Native library: pkg-config --modversion modsecurity => 3.0.17
+Fixture hashes:
+  shared.conf 2d3588d7bf464daff5be883c56ea25f43f4aa886fa2bd6727e13310d087e34f8
+  shared-empty-mime.conf b3409d60d732b456d8e986ef6f7d3b5437abbc65c15b55e8b98c26606543cadd
+  inputs.tsv f12e9b9415529e9969dde8595431f5d789afef5165c771a9528df1785121a1e4
+From repository root, Rust build (clean target first for the final verification):
+  cargo clean
+  RUSTFLAGS='-D warnings' cargo build --locked -p modsec --example response_media_timing
+Rust run for both configs:
+  ./target/debug/examples/response_media_timing verification/probes/paired-media/shared.conf >verification/probes/paired-media/rust.stdout 2>verification/probes/paired-media/rust.stderr
+  ./target/debug/examples/response_media_timing verification/probes/paired-media/shared-empty-mime.conf >verification/probes/paired-media/rust-empty-mime.stdout 2>verification/probes/paired-media/rust-empty-mime.stderr
+Other Rust checks:
+  RUSTFLAGS='-D warnings' cargo test --locked -p modsec --test response_body_limit
+  cargo clippy --locked -p modsec --all-targets -- -D warnings
+  cargo +nightly fmt --all -- --check
+All passed; response_body_limit ran 5 tests. Rust outputs: configured-list `rust.stdout` SHA-256 c7fc960847d867f8e05ea45c648c91f7c58377167727e55f495920e924bb1472; empty-list `rust-empty-mime.stdout` has the same SHA-256. Native initial configured-list outputs/build logs are preserved from participating designer's artifact; these are not independent verification. Author separately compiled native C++ source with -Wall -Wextra -Werror and pkg-config 3.0.17 and ran the empty-list pair:
+  g++ -std=c++17 -Wall -Wextra -Werror verification/probes/paired-media/native.cpp -o /tmp/native-probe $(pkg-config --cflags --libs modsecurity)
+  /tmp/native-probe verification/probes/paired-media/shared-empty-mime.conf verification/probes/paired-media/inputs.tsv >verification/probes/paired-media/native-empty-mime.stdout 2>verification/probes/paired-media/native-empty-mime.stderr
+Both passed. Native stderr contains expected local log callback warnings from synthetic log actions. No traffic, security tests, malformed inputs, or request-side tests. The native log timestamps/IDs are nondeterministic and raw output is retained unnormalized.

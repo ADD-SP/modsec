@@ -1,0 +1,5 @@
+PASS native.stdout: six fresh transactions; ten host returns each; phases 2,3,5; counts distinguish present-empty and absent
+PASS repeat.stdout: six fresh transactions; ten host returns each; phases 2,3,5; counts distinguish present-empty and absent
+PASS nofiles32.stdout: six fresh transactions; ten host returns each; phases 2,3,5; counts distinguish present-empty and absent
+PASS minimal.stdout: six fresh transactions; ten host returns each; phases 2; counts distinguish present-empty and absent
+PASS fresh process repeat stdout byte-identical; raw stderr retained without normalization

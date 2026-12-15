@@ -1,0 +1,68 @@
+Tue Dec 15 22:54:38 UTC 2026
+Linux 4dff9262181c 6.8.0-155-generic #155-Ubuntu SMP PREEMPT_DYNAMIC Wed Dec  2 12:32:28 UTC 2026 x86_64 GNU/Linux
+PRETTY_NAME="Debian GNU/Linux 13 (trixie)"
+NAME="Debian GNU/Linux"
+VERSION_ID="13"
+VERSION="13 (trixie)"
+VERSION_CODENAME=trixie
+DEBIAN_VERSION_FULL=13.8
+ID=debian
+HOME_URL="https://www.debian.org/"
+SUPPORT_URL="https://www.debian.org/support"
+BUG_REPORT_URL="https://bugs.debian.org/"
+g++ (Debian 14.2.0-19) 14.2.0
+3.0.17
+-I/usr/local/include -lmodsecurity 
+	linux-vdso.so.1 (0x00007ffd927e3000)
+	libmodsecurity.so.3 => /usr/local/lib/libmodsecurity.so.3 (0x000076120cfe6000)
+	libstdc++.so.6 => /lib/x86_64-linux-gnu/libstdc++.so.6 (0x000076120cd7c000)
+	libgcc_s.so.1 => /lib/x86_64-linux-gnu/libgcc_s.so.1 (0x000076120cd4f000)
+	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x000076120cb5b000)
+	libcurl.so.4 => /lib/x86_64-linux-gnu/libcurl.so.4 (0x000076120ca69000)
+	libGeoIP.so.1 => /lib/x86_64-linux-gnu/libGeoIP.so.1 (0x000076120ca2b000)
+	libxml2.so.2 => /lib/x86_64-linux-gnu/libxml2.so.2 (0x000076120c873000)
+	liblua5.4.so.0 => /lib/x86_64-linux-gnu/liblua5.4.so.0 (0x000076120c82f000)
+	libpcre2-8.so.0 => /lib/x86_64-linux-gnu/libpcre2-8.so.0 (0x000076120c780000)
+	libmaxminddb.so.0 => /lib/x86_64-linux-gnu/libmaxminddb.so.0 (0x000076120c779000)
+	libfuzzy.so.2 => /lib/x86_64-linux-gnu/libfuzzy.so.2 (0x000076120c770000)
+	libyajl.so.2 => /lib/x86_64-linux-gnu/libyajl.so.2 (0x000076120c764000)
+	/lib64/ld-linux-x86-64.so.2 (0x000076120d268000)
+	libm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x000076120c674000)
+	libnghttp3.so.9 => /lib/x86_64-linux-gnu/libnghttp3.so.9 (0x000076120c64a000)
+	libnghttp2.so.14 => /lib/x86_64-linux-gnu/libnghttp2.so.14 (0x000076120c618000)
+	libidn2.so.0 => /lib/x86_64-linux-gnu/libidn2.so.0 (0x000076120c5e3000)
+	librtmp.so.1 => /lib/x86_64-linux-gnu/librtmp.so.1 (0x000076120c5c5000)
+	libssh2.so.1 => /lib/x86_64-linux-gnu/libssh2.so.1 (0x000076120c57c000)
+	libpsl.so.5 => /lib/x86_64-linux-gnu/libpsl.so.5 (0x000076120c568000)
+	libssl.so.3 => /lib/x86_64-linux-gnu/libssl.so.3 (0x000076120c458000)
+	libcrypto.so.3 => /lib/x86_64-linux-gnu/libcrypto.so.3 (0x000076120be1a000)
+	libgssapi_krb5.so.2 => /lib/x86_64-linux-gnu/libgssapi_krb5.so.2 (0x000076120bdc2000)
+	libldap.so.2 => /lib/x86_64-linux-gnu/libldap.so.2 (0x000076120bd5e000)
+	liblber.so.2 => /lib/x86_64-linux-gnu/liblber.so.2 (0x000076120bd4d000)
+	libzstd.so.1 => /lib/x86_64-linux-gnu/libzstd.so.1 (0x000076120bc83000)
+	libbrotlidec.so.1 => /lib/x86_64-linux-gnu/libbrotlidec.so.1 (0x000076120bc75000)
+	libz.so.1 => /lib/x86_64-linux-gnu/libz.so.1 (0x000076120bc55000)
+	liblzma.so.5 => /lib/x86_64-linux-gnu/liblzma.so.5 (0x000076120bc22000)
+	libunistring.so.5 => /lib/x86_64-linux-gnu/libunistring.so.5 (0x000076120ba3a000)
+	libgnutls.so.30 => /lib/x86_64-linux-gnu/libgnutls.so.30 (0x000076120b811000)
+	libhogweed.so.6 => /lib/x86_64-linux-gnu/libhogweed.so.6 (0x000076120b7c6000)
+	libnettle.so.8 => /lib/x86_64-linux-gnu/libnettle.so.8 (0x000076120b770000)
+	libgmp.so.10 => /lib/x86_64-linux-gnu/libgmp.so.10 (0x000076120b6e4000)
+	libkrb5.so.3 => /lib/x86_64-linux-gnu/libkrb5.so.3 (0x000076120b60c000)
+	libk5crypto.so.3 => /lib/x86_64-linux-gnu/libk5crypto.so.3 (0x000076120b5de000)
+	libcom_err.so.2 => /lib/x86_64-linux-gnu/libcom_err.so.2 (0x000076120b5d8000)
+	libkrb5support.so.0 => /lib/x86_64-linux-gnu/libkrb5support.so.0 (0x000076120b5ca000)
+	libsasl2.so.2 => /lib/x86_64-linux-gnu/libsasl2.so.2 (0x000076120b5ac000)
+	libbrotlicommon.so.1 => /lib/x86_64-linux-gnu/libbrotlicommon.so.1 (0x000076120b589000)
+	libp11-kit.so.0 => /lib/x86_64-linux-gnu/libp11-kit.so.0 (0x000076120b3e8000)
+	libtasn1.so.6 => /lib/x86_64-linux-gnu/libtasn1.so.6 (0x000076120b3d2000)
+	libkeyutils.so.1 => /lib/x86_64-linux-gnu/libkeyutils.so.1 (0x000076120b3cb000)
+	libresolv.so.2 => /lib/x86_64-linux-gnu/libresolv.so.2 (0x000076120b3b8000)
+	libffi.so.8 => /lib/x86_64-linux-gnu/libffi.so.8 (0x000076120b3ab000)
+f283b33d5c21130fd3a15c84a93a1abe12bd1949edaf44288b12af571b671a50  /opt/modsecurity-v3.0.17.tar.gz
+2d3588d7bf464daff5be883c56ea25f43f4aa886fa2bd6727e13310d087e34f8  shared.conf
+f12e9b9415529e9969dde8595431f5d789afef5165c771a9528df1785121a1e4  inputs.tsv
+737bd4e5a30c0e3f83dd695e9f1988f57a8926c67e4843eca12ae46f6bc8eac0  native.cpp
+87358bb8b631973d43ddfea7895b2e467777d0e01987e403a31be29b05a1b825  native
+PATH=/opt/rust/bin:/opt/codex/bin:/opt/codex/codex-path:/opt/venv/bin:/usr/local/cargo/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+grep: /opt/modsecurity-3.0.17/config.h: No such file or directory

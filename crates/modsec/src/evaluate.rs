@@ -198,6 +198,23 @@ fn method_streq_reason(rule: &Rule, method: &[u8]) -> Option<crate::MatchReason>
     }
 }
 
+fn ordinary_debug_rule(rule: &Rule) -> bool {
+    !rule.chain
+        && !rule.continuation_member
+        && !rule.multi_match
+        && !matches!(
+            rule.condition,
+            RuleCondition::All(_)
+                | RuleCondition::ChainMember { .. }
+                | RuleCondition::Always
+                | RuleCondition::Marker { .. }
+        )
+        && rule
+            .actions
+            .iter()
+            .all(|action| matches!(action, RuleAction::Pass))
+}
+
 /// Evaluate rules for the requested phase in source order; each matching rule runs until deny.
 #[allow(clippy::too_many_arguments)]
 pub(super) fn request_headers(
@@ -232,6 +249,7 @@ pub(super) fn request_headers(
     message_tag_bytes: &mut Vec<Option<Vec<Vec<u8>>>>,
     message_match_reasons: &mut Vec<Option<crate::MatchReason>>,
     process_cpu_start: Result<f64, nix::errno::Errno>,
+    mut rule_outcomes: Option<&mut Vec<(u64, bool)>>,
 ) -> Result<Outcome, TransactionError> {
     let EvaluationStage { phase, mode } = stage;
     if *mode == RuleEngineMode::Off {
@@ -969,6 +987,23 @@ pub(super) fn request_headers(
                                         {
                                             key.to_vec()
                                         }
+                                        _ if !selector.contains(':')
+                                            && selector.eq_ignore_ascii_case("ARGS_NAMES") =>
+                                        {
+                                            let mut name = selector.as_bytes().to_vec();
+                                            name.push(b':');
+                                            name.extend_from_slice(candidate);
+                                            name
+                                        }
+                                        Some(key)
+                                            if !selector.contains(':')
+                                                && selector.eq_ignore_ascii_case("ARGS") =>
+                                        {
+                                            let mut name = selector.as_bytes().to_vec();
+                                            name.push(b':');
+                                            name.extend_from_slice(key);
+                                            name
+                                        }
                                         _ => selector.as_bytes().to_vec(),
                                     };
                                     if effective_match
@@ -1672,6 +1707,11 @@ pub(super) fn request_headers(
             }
         }
         if !rule_matches {
+            if ordinary_debug_rule(rule)
+                && let Some(outcomes) = rule_outcomes.as_deref_mut()
+            {
+                outcomes.push((rule.id, false));
+            }
             if let Some(observer) = observer {
                 let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
                     observer.on_rule_context(crate::RuleObservation {
@@ -2457,14 +2497,39 @@ pub(super) fn request_headers(
                                 let occurrence = messages.len() - 1;
                                 let _ =
                                     std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-                                        observer.on_message(crate::MessageObservation {
+                                        let event = crate::MessageObservation {
                                             transaction_id,
                                             phase,
                                             occurrence,
                                             decision: message_contexts[occurrence].decision,
                                             status: message_contexts[occurrence].status,
                                             message: &messages[occurrence],
-                                        })
+                                        };
+                                        observer.on_message_with_metadata(
+                                            event,
+                                            crate::MessageByteMetadata {
+                                                message: message_text_bytes
+                                                    .get(occurrence)
+                                                    .and_then(Option::as_deref),
+                                                logdata: message_logdata_bytes
+                                                    .get(occurrence)
+                                                    .and_then(Option::as_deref)
+                                                    .map(|bytes| {
+                                                        if bytes.is_empty() {
+                                                            messages[occurrence]
+                                                                .logdata
+                                                                .as_deref()
+                                                                .unwrap_or("")
+                                                                .as_bytes()
+                                                        } else {
+                                                            bytes
+                                                        }
+                                                    }),
+                                                tags: message_tag_bytes
+                                                    .get(occurrence)
+                                                    .and_then(Option::as_deref),
+                                            },
+                                        )
                                     }));
                             }
                         }
@@ -2632,6 +2697,11 @@ pub(super) fn request_headers(
                 })
             }));
         }
+        if ordinary_debug_rule(rule)
+            && let Some(outcomes) = rule_outcomes.as_deref_mut()
+        {
+            outcomes.push((rule.id, true));
+        }
         if let Some(message) = retained_message {
             message_match_reasons.push(method_streq_reason(rule, request.method()));
             messages.push(message);
@@ -2648,14 +2718,35 @@ pub(super) fn request_headers(
             if let Some(observer) = observer {
                 let occurrence = messages.len() - 1;
                 let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-                    observer.on_message(crate::MessageObservation {
+                    let event = crate::MessageObservation {
                         transaction_id,
                         phase,
                         occurrence,
                         decision: message_contexts[occurrence].decision,
                         status: message_contexts[occurrence].status,
                         message: &messages[occurrence],
-                    })
+                    };
+                    let metadata = crate::MessageByteMetadata {
+                        message: message_text_bytes
+                            .get(occurrence)
+                            .and_then(Option::as_deref),
+                        logdata: message_logdata_bytes
+                            .get(occurrence)
+                            .and_then(Option::as_deref)
+                            .map(|bytes| {
+                                if bytes.is_empty() {
+                                    messages[occurrence]
+                                        .logdata
+                                        .as_deref()
+                                        .unwrap_or("")
+                                        .as_bytes()
+                                } else {
+                                    bytes
+                                }
+                            }),
+                        tags: message_tag_bytes.get(occurrence).and_then(Option::as_deref),
+                    };
+                    observer.on_message_with_metadata(event, metadata)
                 }));
                 if rule.log {
                     let event = crate::LogDeliveryObservation {
@@ -2667,8 +2758,28 @@ pub(super) fn request_headers(
                         status: message_contexts[occurrence].status,
                         message: &messages[occurrence],
                     };
+                    let metadata = crate::MessageByteMetadata {
+                        message: message_text_bytes
+                            .get(occurrence)
+                            .and_then(Option::as_deref),
+                        logdata: message_logdata_bytes
+                            .get(occurrence)
+                            .and_then(Option::as_deref)
+                            .map(|bytes| {
+                                if bytes.is_empty() {
+                                    messages[occurrence]
+                                        .logdata
+                                        .as_deref()
+                                        .unwrap_or("")
+                                        .as_bytes()
+                                } else {
+                                    bytes
+                                }
+                            }),
+                        tags: message_tag_bytes.get(occurrence).and_then(Option::as_deref),
+                    };
                     let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-                        observer.on_log_delivery(event)
+                        observer.on_log_delivery_with_metadata(event, metadata)
                     }));
                 }
             }
@@ -2724,6 +2835,9 @@ mod tests {
                 accuracy: None,
                 maturity: None,
                 audit_logging: None,
+                inventory_kind: None,
+                inventory_declared_id: None,
+                inventory_chained: false,
             },
             Rule {
                 condition: RuleCondition::RequestVariables {
@@ -2752,6 +2866,9 @@ mod tests {
                 accuracy: None,
                 maturity: None,
                 audit_logging: None,
+                inventory_kind: None,
+                inventory_declared_id: None,
+                inventory_chained: false,
             },
             Rule {
                 condition: RuleCondition::RequestVariables {
@@ -2780,6 +2897,9 @@ mod tests {
                 accuracy: None,
                 maturity: None,
                 audit_logging: None,
+                inventory_kind: None,
+                inventory_declared_id: None,
+                inventory_chained: false,
             },
         ];
         assert_eq!(
@@ -2818,6 +2938,7 @@ mod tests {
                 &mut Vec::new(),
                 &mut Vec::new(),
                 Ok(0.0),
+                None,
             )
             .unwrap(),
             Outcome::Deny {
@@ -2861,6 +2982,7 @@ mod tests {
                 &mut Vec::new(),
                 &mut Vec::new(),
                 Ok(0.0),
+                None,
             )
             .unwrap(),
             Outcome::Continue
@@ -2901,6 +3023,7 @@ mod tests {
                 &mut Vec::new(),
                 &mut Vec::new(),
                 Ok(0.0),
+                None,
             )
             .unwrap(),
             Outcome::Continue
@@ -2936,6 +3059,9 @@ mod tests {
             accuracy: None,
             maturity: None,
             audit_logging: None,
+            inventory_kind: None,
+            inventory_declared_id: None,
+            inventory_chained: false,
         };
         let rules = [
             make(
@@ -2998,6 +3124,7 @@ mod tests {
                 &mut Vec::new(),
                 &mut Vec::new(),
                 Ok(0.0),
+                None,
             )
             .unwrap(),
             Outcome::Deny {
@@ -3078,6 +3205,7 @@ mod tests {
                 &mut Vec::new(),
                 &mut Vec::new(),
                 Ok(0.0),
+                None,
             ),
             Ok(Outcome::Continue)
         ));

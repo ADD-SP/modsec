@@ -1,6 +1,99 @@
 use modsec::{Argument, Engine, Header, Outcome, Request};
 
 #[test]
+fn unqualified_argument_selectors_preserve_member_identity() {
+    let rules = Engine.load("SecRuleEngine On\nSecRule ARGS \"@streq apple\" \"id:220001,phase:1,pass,nolog,setvar:TX.arg=%{MATCHED_VAR_NAME}\"\nSecRule TX:arg \"@streq ARGS:fruit\" \"id:220002,phase:1,deny,status:403\"\nSecRule ARGS_NAMES \"@streq fruit\" \"id:220003,phase:1,pass,nolog,setvar:TX.arg_name=%{MATCHED_VAR_NAME}\"\nSecRule TX:arg_name \"@streq ARGS_NAMES:fruit\" \"id:220004,phase:1,deny,status:403\"\nSecRule ARGS:fruit \"@streq apple\" \"id:220005,phase:1,pass,nolog,setvar:TX.keyed=%{MATCHED_VAR_NAME}\"\nSecRule TX:keyed \"@streq ARGS:fruit\" \"id:220006,phase:1,deny,status:403\"\n").unwrap();
+    let mut tx = rules.transaction(Request::with_uri(b"GET", b"/?fruit=apple"));
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 220002
+        }
+    );
+}
+
+#[test]
+fn ordinary_argument_match_names_keep_member_keys_across_sources_and_phases() {
+    let rules = Engine.load("SecRuleEngine On\nSecParseXmlIntoArgs OnlyArgs\nSecAction \"id:220010,phase:1,pass,nolog,ctl:requestBodyProcessor=XML\"\nSecRule ARGS \"@streq apple\" \"id:220011,phase:2,pass,nolog,setvar:TX.arg2=%{MATCHED_VAR_NAME}\"\nSecRule ARGS_NAMES \"@streq xml.root.fruit\" \"id:220012,phase:2,pass,nolog,setvar:TX.name2=%{MATCHED_VAR_NAME}\"\nSecRule ARGS \"@streq apple\" \"id:220013,phase:3,pass,nolog,setvar:TX.arg3=%{MATCHED_VAR_NAME}\"\nSecRule ARGS_NAMES \"@streq xml.root.fruit\" \"id:220014,phase:3,pass,nolog,setvar:TX.name3=%{MATCHED_VAR_NAME}\"\nSecRule ARGS \"@streq apple\" \"id:220015,phase:5,pass,nolog,setvar:TX.arg5=%{MATCHED_VAR_NAME}\"\nSecRule ARGS_NAMES \"@streq xml.root.fruit\" \"id:220016,phase:5,pass,nolog,setvar:TX.name5=%{MATCHED_VAR_NAME}\"\nSecRule ARGS:xml.root.fruit \"@streq apple\" \"id:220017,phase:5,pass,nolog,setvar:TX.keyed=%{MATCHED_VAR_NAME}\"\n").unwrap();
+    for body in [
+        &b"<root><fruit>apple</fruit></root>"[..],
+        &b"<root><fruit>pear</fruit></root>"[..],
+    ] {
+        let mut tx =
+            rules.transaction(Request::with_uri(b"POST", b"/fruit").with_request_body(body));
+        tx.process_request_headers().unwrap();
+        tx.process_request_body().unwrap();
+        tx.process_response_headers().unwrap();
+        tx.process_response_body().unwrap();
+        tx.process_logging().unwrap();
+        let expected = if body.windows(5).any(|window| window == b"apple") {
+            Some(b"ARGS:xml.root.fruit".as_slice())
+        } else {
+            None
+        };
+        for key in [
+            b"TX:arg2".as_slice(),
+            b"TX:name2",
+            b"TX:arg3",
+            b"TX:name3",
+            b"TX:arg5",
+            b"TX:name5",
+            b"TX:keyed",
+        ] {
+            let values = tx.readback(key).unwrap().unwrap_or_default();
+            let expected = if key.starts_with(b"TX:name") {
+                Some(&b"ARGS_NAMES:xml.root.fruit"[..])
+            } else {
+                expected
+            };
+            assert_eq!(
+                values.first().map(|value| value.bytes.as_ref()),
+                expected,
+                "{key:?} body={body:?}"
+            );
+        }
+    }
+}
+
+#[test]
+fn ordinary_args_identity_is_also_keyed_for_query_and_form_sources() {
+    let rules = Engine.load("SecRuleEngine On\nSecRule ARGS \"@streq apple\" \"id:220020,phase:1,pass,nolog,setvar:TX.value=%{MATCHED_VAR_NAME}\"\nSecRule ARGS_NAMES \"@streq fruit\" \"id:220021,phase:1,pass,nolog,setvar:TX.name=%{MATCHED_VAR_NAME}\"\nSecRule ARGS \"@streq apple\" \"id:220022,phase:2,pass,nolog,setvar:TX.form_value=%{MATCHED_VAR_NAME}\"\n").unwrap();
+    let mut query = rules.transaction(Request::with_uri(b"GET", b"/?fruit=apple"));
+    query.process_request_headers().unwrap();
+    assert_eq!(
+        query.readback(b"TX:value").unwrap().unwrap()[0]
+            .bytes
+            .as_ref(),
+        b"ARGS:fruit"
+    );
+    assert_eq!(
+        query.readback(b"TX:name").unwrap().unwrap()[0]
+            .bytes
+            .as_ref(),
+        b"ARGS_NAMES:fruit"
+    );
+
+    let headers = [Header {
+        name: b"Content-Type",
+        value: b"application/x-www-form-urlencoded",
+    }];
+    let mut form = rules.transaction(
+        Request::with_uri(b"POST", b"/")
+            .with_headers(&headers)
+            .with_request_body(b"fruit=apple"),
+    );
+    form.process_request_headers().unwrap();
+    form.process_request_body().unwrap();
+    assert_eq!(
+        form.readback(b"TX:form_value").unwrap().unwrap()[0]
+            .bytes
+            .as_ref(),
+        b"ARGS:fruit"
+    );
+}
+
+#[test]
 fn request_fields_borrow_bytes_and_preserve_duplicates() {
     let uri = b"/p%2Fq?x=1&x=2";
     let headers = [
@@ -3222,4 +3315,134 @@ fn xml_projected_arguments_survive_later_phases_and_host_readback() {
             }
         );
     }
+}
+
+#[test]
+fn explicit_json_processor_obeys_no_files_limit_and_is_transaction_local() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRequestBodyAccess On\n",
+        "SecRequestBodyLimit 100\n",
+        "SecRequestBodyNoFilesLimit 13\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:98120,phase:1,pass,ctl:requestBodyProcessor=JSON\"\n",
+        "SecRule REQBODY_ERROR \"@eq 1\" \"id:98121,phase:2,deny,status:409\"\n",
+        "SecRule ARGS:json.label \"@streq x\" \"id:98122,phase:2,deny,status:418\"\n",
+    )).unwrap();
+    let headers = [Header {
+        name: b"Content-Type",
+        value: b"application/json",
+    }];
+    // Same ordinary JSON field, with harmless JSON whitespace to vary encoded length.
+    for (body, over) in [
+        (br#"{"label":"x"}"#.as_slice(), false),
+        (br#"{ "label":"x"}"#, true),
+    ] {
+        let mut tx = rules.transaction(
+            Request::new("POST")
+                .with_headers(&headers)
+                .with_request_body(body),
+        );
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        let result = tx.process_request_body().unwrap();
+        if over {
+            assert_eq!(
+                result,
+                Outcome::Deny {
+                    status: 409,
+                    rule_id: 98121
+                }
+            );
+            assert!(
+                tx.request_body_arguments()
+                    .is_none_or(|args| args.is_empty())
+            );
+        } else {
+            assert_eq!(
+                result,
+                Outcome::Deny {
+                    status: 418,
+                    rule_id: 98122
+                }
+            );
+            assert!(!tx.request_body_error());
+        }
+    }
+    let mut fresh = rules.transaction(
+        Request::new("POST")
+            .with_headers(&headers)
+            .with_request_body(br#"{"label":"x"}"#),
+    );
+    assert_eq!(fresh.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(
+        fresh.process_request_body().unwrap(),
+        Outcome::Deny {
+            status: 418,
+            rule_id: 98122
+        }
+    );
+}
+
+#[test]
+fn request_body_marker_collection_counts_compile_and_match() {
+    let rules = Engine
+        .load(
+            "SecRuleEngine On\nSecRequestBodyAccess On\n\
+             SecRule REQUEST_HEADERS:Content-Type \"@streq application/json\" \"id:98130,phase:1,pass,nolog,ctl:requestBodyProcessor=JSON\"\n\
+             SecRule &REQBODY_ERROR \"@eq 1\" \"id:98131,phase:1,pass,log,msg:'error count'\"\n\
+             SecRule &REQBODY_PROCESSOR_ERROR \"@eq 1\" \"id:98132,phase:1,pass,log,msg:'processor error count'\"\n\
+             SecRule &REQBODY_PROCESSOR \"@eq 1\" \"id:98133,phase:1,pass,log,msg:'processor count'\"\n",
+        )
+        .unwrap();
+    let headers = [Header {
+        name: b"Content-Type",
+        value: b"application/json",
+    }];
+    let mut tx = rules.transaction(
+        Request::new("POST")
+            .with_headers(&headers)
+            .with_request_body(br#"{"fruit":"peach"}"#),
+    );
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    let ids: Vec<_> = tx
+        .messages()
+        .iter()
+        .map(|message| message.rule_id)
+        .collect();
+    assert!(ids.contains(&98131), "REQBODY_ERROR count: {ids:?}");
+    assert!(
+        ids.contains(&98132),
+        "REQBODY_PROCESSOR_ERROR count: {ids:?}"
+    );
+    assert!(ids.contains(&98133), "REQBODY_PROCESSOR count: {ids:?}");
+}
+
+#[test]
+fn over_cap_selected_json_sets_error_without_automatic_host_rejection() {
+    let rules = Engine
+        .load(
+            "SecRuleEngine On\nSecRequestBodyAccess On\n\
+             SecRequestBodyLimit 100\nSecRequestBodyNoFilesLimit 13\n\
+             SecRule REQUEST_HEADERS:Content-Type \"@streq application/json\" \"id:98140,phase:1,pass,nolog,ctl:requestBodyProcessor=JSON\"\n\
+             SecRule ARGS:json.label \"@streq x\" \"id:98141,phase:2,deny,status:418\"\n",
+        )
+        .unwrap();
+    let headers = [Header {
+        name: b"Content-Type",
+        value: b"application/json",
+    }];
+    let mut tx = rules.transaction(
+        Request::new("POST")
+            .with_headers(&headers)
+            .with_request_body(br#"{ "label":"x"}"#),
+    );
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+    let decision = tx.request_body_decision().unwrap();
+    assert!(decision.inbound_data_error());
+    assert!(!decision.rejected());
+    assert!(
+        tx.request_body_arguments()
+            .is_none_or(|args| args.is_empty())
+    );
+    assert!(tx.messages().is_empty());
 }
