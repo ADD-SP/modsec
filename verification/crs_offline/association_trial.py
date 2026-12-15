@@ -124,11 +124,16 @@ def consume(native, rust, uris, expected_stages=None):
                                        {'no_expect_ids': [74001, 74002]})}}
               for i, ids in enumerate(expected_stages)]
     inventory = {'files': [{'tests': [{'identity': identity, 'stages': stages}]}]}
+    # The two invocations use different logical profiles even when their
+    # declarations happen to have the same bytes. Keep that identity explicit;
+    # transaction IDs are local to each producer and never serve as a join key.
+    profile_id = hashlib.sha256(profile.read_bytes()).hexdigest()
     def observations(producer, names):
         rows = []
         for index, name in enumerate(names):
             rec = report[producer][name]
             retained = rec['retained']
+            startup = rec['startup']
             rows.append({'path': identity['path'], 'sha256': identity['sha256'], 'ordinal': 0,
                          'stage_ordinal': index, 'producer': producer,
                          'logging_completed': True,
@@ -136,7 +141,15 @@ def consume(native, rust, uris, expected_stages=None):
                          'actual_ordered_ids': [int(item[5]) for item in retained],
                          'transaction_association': {'client_source': rec['source'],
                              'client_transaction_id': rec['transaction'], 'stage': name,
-                             'phase_records': rec['phases'], 'retained_records': retained}})
+                             'phase_records': rec['phases'], 'retained_records': retained,
+                             # Validated getter rows, tied to this exact load/profile
+                             # invocation and transaction, not inferred from declarations.
+                             'load_instance': f'{producer}:{profile_id}',
+                             'profile_identity': {'logical_profile': 'named-fruit',
+                                                  'sha256': profile_id},
+                             'startup_observations': startup,
+                             'effective_settings': {'rule_engine': {'status': 'measured',
+                                 'value': startup[0][-1]}}}})
         return rows
     report['paired_report'] = paired_report(inventory,
         observations('native', ['1', '2']), observations('rust', ['pear', 'plum']))
