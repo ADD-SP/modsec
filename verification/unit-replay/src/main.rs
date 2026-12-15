@@ -136,8 +136,17 @@ fn process_line(line: &str) -> String {
 }
 
 fn main() {
-    if std::env::args().any(|arg| arg == "--stage") {
-        if !run_stage_stream() {
+    let args: Vec<_> = std::env::args_os().skip(1).collect();
+    if args.first().is_some_and(|arg| arg == "--stage") {
+        let profile = match args.as_slice() {
+            [_] => None,
+            [_, flag, root] if flag == "--file-profile" => Some(std::path::PathBuf::from(root)),
+            _ => {
+                eprintln!("usage: modsec-unit-replay --stage [--file-profile LOCAL_ROOT]");
+                std::process::exit(2);
+            }
+        };
+        if !run_stage_stream(profile) {
             std::process::exit(2);
         }
         return;
@@ -166,13 +175,26 @@ struct StageFrame {
     response_body: Option<Vec<u8>>,
 }
 
-fn run_stage_stream() -> bool {
+fn run_stage_stream(profile: Option<std::path::PathBuf>) -> bool {
     use modsec::{Engine, Header, Request};
     let stdin = io::stdin();
     let mut rules = None;
     let mut stages: Vec<StageFrame> = Vec::new();
     let mut framing_failed = false;
-    let mut rules_seen = false;
+    let mut rules_seen = profile.is_some();
+    if let Some(root) = profile.as_ref() {
+        eprintln!("file_profile\t{}", root.display());
+        match Engine.load_file(root) {
+            Ok(set) => {
+                println!("LOAD\tok\t1");
+                rules = Some(set);
+            }
+            Err(error) => {
+                println!("LOAD\terror\t{error}");
+                framing_failed = true;
+            }
+        }
+    }
     for line in stdin.lock().lines() {
         let Ok(line) = line else {
             println!("FRAME\terror\tstdin_read_error");
@@ -181,6 +203,11 @@ fn run_stage_stream() -> bool {
         };
         let fields: Vec<_> = line.split('\t').collect();
         if fields.len() == 2 && fields[0] == "RULES" {
+            if profile.is_some() {
+                println!("FRAME\terror\trules_frame_forbidden_in_file_profile");
+                framing_failed = true;
+                continue;
+            }
             if rules_seen {
                 println!("FRAME\terror\tduplicate_rules_frame");
                 framing_failed = true;

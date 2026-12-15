@@ -1,0 +1,86 @@
+runtime ModSecurity v3.0.17 (Linux)
+load 35 error ""
+transaction 0 members 0 uri_return 1 phase1_return 1
+p1_message 200 "pear-none-@streq 0" "0"
+p1_message 220 "pear-hexEncode-@streq 30" "30"
+p1_message 300 "apple-later" "pear"
+phase2_return 1
+p2_retained 200 "pear-none-@streq 0" "0"
+p2_retained 220 "pear-hexEncode-@streq 30" "30"
+p2_retained 300 "apple-later" "pear"
+p2_retained 301 "pear-phase-two" "pear"
+intervention 0 status 200 disruptive 0
+transaction 1 members 1 uri_return 1 header_return 1 phase1_return 1
+p1_message 201 "pear-none-@streq 1" "1"
+p1_message 209 "pear-none-@streq 1" "1"
+p1_message 211 "pear-none-@eq 1" "1"
+p1_message 212 "pear-none-@eq 01" "1"
+p1_message 221 "pear-hexEncode-@streq 31" "31"
+p1_message 224 "pear-hexEncode-@streq 31" "31"
+p1_message 227 "pear-hexEncode-@eq 31" "31"
+p1_message 280 "plum-reset" "1"
+p1_message 300 "apple-later" "pear"
+phase2_return 1
+p2_retained 201 "pear-none-@streq 1" "1"
+p2_retained 209 "pear-none-@streq 1" "1"
+p2_retained 211 "pear-none-@eq 1" "1"
+p2_retained 212 "pear-none-@eq 01" "1"
+p2_retained 221 "pear-hexEncode-@streq 31" "31"
+p2_retained 224 "pear-hexEncode-@streq 31" "31"
+p2_retained 227 "pear-hexEncode-@eq 31" "31"
+p2_retained 280 "plum-reset" "1"
+p2_retained 300 "apple-later" "pear"
+p2_retained 301 "pear-phase-two" "pear"
+intervention 0 status 200 disruptive 0
+transaction 2 members 2 uri_return 1 header_return 1 header_return 1 phase1_return 1
+p1_message 202 "pear-none-@streq 2" "2"
+p1_message 222 "pear-hexEncode-@streq 32" "32"
+p1_message 300 "apple-later" "pear"
+phase2_return 1
+p2_retained 202 "pear-none-@streq 2" "2"
+p2_retained 222 "pear-hexEncode-@streq 32" "32"
+p2_retained 300 "apple-later" "pear"
+p2_retained 301 "pear-phase-two" "pear"
+intervention 0 status 200 disruptive 0
+transaction 3 members 0 uri_return 1 phase1_return 1
+p1_message 200 "pear-none-@streq 0" "0"
+p1_message 220 "pear-hexEncode-@streq 30" "30"
+p1_message 300 "apple-later" "pear"
+phase2_return 1
+p2_retained 200 "pear-none-@streq 0" "0"
+p2_retained 220 "pear-hexEncode-@streq 30" "30"
+p2_retained 300 "apple-later" "pear"
+p2_retained 301 "pear-phase-two" "pear"
+intervention 0 status 200 disruptive 0
+transaction 4 members 2 uri_return 1 header_return 1 header_return 1 phase1_return 1
+p1_message 202 "pear-none-@streq 2" "2"
+p1_message 222 "pear-hexEncode-@streq 32" "32"
+p1_message 300 "apple-later" "pear"
+phase2_return 1
+p2_retained 202 "pear-none-@streq 2" "2"
+p2_retained 222 "pear-hexEncode-@streq 32" "32"
+p2_retained 300 "apple-later" "pear"
+p2_retained 301 "pear-phase-two" "pear"
+intervention 0 status 200 disruptive 0
+transaction 5 members 1 uri_return 1 header_return 1 phase1_return 1
+p1_message 201 "pear-none-@streq 1" "1"
+p1_message 209 "pear-none-@streq 1" "1"
+p1_message 211 "pear-none-@eq 1" "1"
+p1_message 212 "pear-none-@eq 01" "1"
+p1_message 221 "pear-hexEncode-@streq 31" "31"
+p1_message 224 "pear-hexEncode-@streq 31" "31"
+p1_message 227 "pear-hexEncode-@eq 31" "31"
+p1_message 280 "plum-reset" "1"
+p1_message 300 "apple-later" "pear"
+phase2_return 1
+p2_retained 201 "pear-none-@streq 1" "1"
+p2_retained 209 "pear-none-@streq 1" "1"
+p2_retained 211 "pear-none-@eq 1" "1"
+p2_retained 212 "pear-none-@eq 01" "1"
+p2_retained 221 "pear-hexEncode-@streq 31" "31"
+p2_retained 224 "pear-hexEncode-@streq 31" "31"
+p2_retained 227 "pear-hexEncode-@eq 31" "31"
+p2_retained 280 "plum-reset" "1"
+p2_retained 300 "apple-later" "pear"
+p2_retained 301 "pear-phase-two" "pear"
+intervention 0 status 200 disruptive 0

@@ -48,3 +48,7 @@ python3 verification/unit-inventory/paired_report.py discovery.json native.json 
 Prior extraction evidence establishes source discovery only. Prior project
 outcome evidence validates a single Rust stream, not paired native-vs-Rust
 behavior. No corpus replay is claimed.
+
+## Synthetic native producer smoke (bounded increment)
+
+Run `python3 verification/unit-inventory/unit_smoke.py --output /tmp/native.jsonl` to create two synthetic fruit fixture files with the same basename and ordinal under distinct paths, discover their true bytes with `extract.py`, invoke the installed public reference runner, and emit its measured per-case JSONL rows. The script never traverses official fixture roots. This increment does not yet orchestrate the Rust producer or paired report; do not treat it as paired evidence.

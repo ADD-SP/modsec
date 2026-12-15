@@ -12,6 +12,13 @@ The public `TxReference::parse` and host lookup surface likewise retain the
 strict host-name grammar; the extended grammar is internal to compiled rules.
 This does not change relative TX arithmetic.
 
+In ordinary simple `SecRule` targets, dotted `TX.member` and colon
+`TX:member` spellings select the same member. This includes members with
+adjacent hyphens (such as `TX.bad--label`) and `TX.matched`. The extension
+is limited to rule target parsing: it does not relax host-side getters or
+other variable grammars. See [TX member spelling evidence](../verification/gaps/TX-MEMBER-SPELLING-001.md)
+for reconstructed cases and the measured v3.0.17 matrix.
+
 ## 事务变量名称
 
 规则语言中的 `TX` 目标和选择器支持 ASCII 字母、数字、下划线及普通内部连字符
@@ -21,3 +28,8 @@ This does not change relative TX arithmetic.
 等格式错误仍会报错。本变更不影响 TX 相对算术。
 公开的 `TxReference::parse` 和宿主 lookup 接口同样保留严格名称语法；扩展语法仅用于
 已编译规则。本变更不影响 TX 相对算术。
+
+Measured native v3.0.17 evidence and reconstructed fixtures are recorded in
+[TX member spelling evidence](../verification/gaps/TX-MEMBER-SPELLING-001.md).
+The historical artifacts were unavailable, so those fixtures are not claimed
+as exact reproductions; independent mainline verification remains pending.

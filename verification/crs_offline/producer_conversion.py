@@ -1,0 +1,173 @@
+#!/usr/bin/env python3
+"""Strictly convert native runner and Rust stage transcripts to paired rows.
+
+The caller supplies source identity obtained from inventory discovery; transcript
+framing is validated here and never treated as proof of source authenticity.
+"""
+from __future__ import annotations
+
+from typing import Any
+
+
+def _framed(raw: str) -> list[str]:
+    if not isinstance(raw, str) or not raw.endswith("\n") or "\r" in raw:
+        raise ValueError("transcript must use complete LF-terminated records")
+    return raw[:-1].split("\n") if raw else []
+
+
+def _identity(value: dict[str, Any], stage: int, producer: str) -> dict[str, Any]:
+    if (not isinstance(value.get("path"), str) or not value["path"] or
+            not isinstance(value.get("sha256"), str) or len(value["sha256"]) != 64 or
+            any(c not in "0123456789abcdef" for c in value["sha256"]) or
+            type(value.get("ordinal")) is not int or value["ordinal"] < 0):
+        raise ValueError("invalid inventory-bound source identity")
+    return {**value, "stage_ordinal": stage, "producer": producer}
+
+
+def discover_source(inventory: dict[str, Any], path: str, ordinal: int) -> dict[str, Any]:
+    """Resolve a producer's caller-known path/ordinal to inventory's exact digest."""
+    matches = []
+    for file in inventory.get("files", []):
+        if not isinstance(file, dict) or file.get("path") != path:
+            continue
+        digest = file.get("sha256")
+        for test in file.get("tests", []):
+            identity = test.get("identity") if isinstance(test, dict) else None
+            if isinstance(identity, dict) and identity.get("ordinal") == ordinal:
+                matches.append({"path": path, "sha256": digest, "ordinal": ordinal})
+    if len(matches) != 1:
+        raise ValueError("source path and ordinal do not resolve uniquely in inventory")
+    # Reuse strict validation without binding a producer stage.
+    _identity(matches[0], 0, "source")
+    return matches[0]
+
+
+def convert_native(raw: str, source: dict[str, Any]) -> list[dict[str, Any]]:
+    """Convert native_runner's rule/stage records; callback lines are ignored."""
+    lines = _framed(raw)
+    if not lines or lines[0] != "log_callback\tregistered" or len(lines) < 2:
+        raise ValueError("missing native callback registration framing")
+    load = lines[1].split("\t")
+    if len(load) != 2 or load[0] != "load":
+        raise ValueError("native ruleset load did not succeed")
+    try:
+        if int(load[1]) < 0:
+            raise ValueError("native ruleset load did not succeed")
+    except ValueError as exc:
+        raise ValueError("malformed native load record") from exc
+    groups: list[list[int]] = [[]]
+    ended = 0
+    transaction_state = "request"
+    final_result: int | None = None
+    for line in lines[2:]:
+        fields = line.split("\t")
+        if fields[0] == "request":
+            if transaction_state != "request" or len(fields) != 4 or not fields[2].startswith("intervention=") or not fields[3].startswith("status="):
+                raise ValueError("malformed or misplaced native request outcome")
+            try:
+                request_result = int(fields[1])
+                disrupted = int(fields[2][len("intervention="):])
+                status = int(fields[3][7:])
+            except ValueError as exc:
+                raise ValueError("malformed native request outcome") from exc
+            if request_result < 0 or disrupted not in (0, 1) or status < 0 or (not disrupted and status != 0):
+                raise ValueError("invalid native request outcome")
+            final_result = request_result
+            transaction_state = "after_request"
+        elif fields[0] == "response":
+            if transaction_state != "after_request" or len(fields) != 4 or not fields[2].startswith("intervention=") or not fields[3].startswith("status="):
+                raise ValueError("malformed or misplaced native response outcome")
+            try:
+                response_result = int(fields[1])
+                disrupted = int(fields[2][len("intervention="):])
+                status = int(fields[3][7:])
+            except ValueError as exc:
+                raise ValueError("malformed native response outcome") from exc
+            if response_result < 0 or disrupted not in (0, 1) or status < 0 or (not disrupted and status != 0):
+                raise ValueError("invalid native response outcome")
+            final_result = response_result
+            transaction_state = "after_response"
+        elif fields[0] == "stage" and len(fields) == 3 and fields[2].startswith("result="):
+            if transaction_state not in {"after_request", "after_response", "logging"}:
+                raise ValueError("native stage boundary without a completed transaction")
+            try:
+                index, result = int(fields[1]), int(fields[2][7:])
+            except ValueError as exc:
+                raise ValueError("malformed native stage boundary") from exc
+            if index != ended + 1 or result < 0 or result != final_result:
+                raise ValueError("invalid native stage boundary/order")
+            ended += 1
+            if len(groups) < ended + 1:
+                groups.append([])
+            transaction_state = "request"
+            final_result = None
+        elif fields[0] == "rule" and len(fields) == 3 and fields[2].startswith("phase="):
+            if transaction_state not in {"after_request", "after_response", "logging"}:
+                raise ValueError("native stored rule outside transaction")
+            transaction_state = "logging"
+            try:
+                rule_id, phase = int(fields[1]), int(fields[2][6:])
+            except ValueError as exc:
+                raise ValueError("malformed native stored rule record") from exc
+            if rule_id < 0 or phase < 0:
+                raise ValueError("invalid native stored rule record")
+            groups[-1].append(rule_id)
+        else:
+            raise ValueError("unexpected native transcript record")
+    if ended == 0 or len(groups) != ended + 1 or groups[-1] or transaction_state != "request":
+        raise ValueError("native transcript has incomplete stage framing")
+    return [{**_identity(source, i, "native"), "logging_completed": True,
+             "native_stage_boundary": True, "stored_channel_observed": True,
+             "actual_ordered_ids": ids, "status": "complete"}
+            for i, ids in enumerate(groups[:-1])]
+
+
+def convert_rust(raw: str, source: dict[str, Any]) -> list[dict[str, Any]]:
+    """Convert engine-stage's measured STAGE LOGGING field after full transcript validation."""
+    lines = _framed(raw)
+    load_count = 0
+    calls: dict[int, list[str]] = {}
+    ids: dict[int, list[int]] = {}
+    for row_number, line in enumerate(lines):
+        f = line.split("\t")
+        if f[0] == "LOAD":
+            load_count += 1
+            if row_number != 0 or load_count != 1 or f != ["LOAD", "ok", "1"]:
+                raise ValueError("Rust ruleset load is malformed or misplaced")
+        elif f[0] == "STAGE":
+            if len(f) != 5:
+                raise ValueError("Rust stage record has invalid field count")
+            try:
+                index = int(f[1])
+            except ValueError as exc:
+                raise ValueError("invalid Rust stage ordinal") from exc
+            if (index < 0 or f[3] == "error" or not
+                    (f[3] == "Continue" or f[3].startswith(("Deny {", "RequestBodyRejected {", "ResponseBodyRejected {")))):
+                raise ValueError("invalid Rust stage completion record")
+            calls.setdefault(index, []).append(f[2])
+            if f[2] == "LOGGING":
+                try:
+                    ids[index] = [] if f[4] == "" else [int(v) for v in f[4].split(",")]
+                except ValueError as exc:
+                    raise ValueError("malformed Rust stored rule ID channel") from exc
+        elif f[0] == "FRAME" and len(f) > 1 and f[1] == "error":
+            raise ValueError("Rust bridge framing error")
+        else:
+            raise ValueError("unexpected Rust transcript record")
+    if load_count != 1 or not calls:
+        raise ValueError("missing load or stage records")
+    allowed_phases = {"HEADERS", "BODY", "RESPONSE_HEADERS", "RESPONSE_BODY", "LOGGING"}
+    phase_order = {name: order for order, name in enumerate(
+        ("HEADERS", "BODY", "RESPONSE_HEADERS", "RESPONSE_BODY", "LOGGING"))}
+    output = []
+    for index in range(max(calls) + 1):
+        phases = calls.get(index, [])
+        if (not phases or phases[0] != "HEADERS" or phases[-1] != "LOGGING" or
+                len(phases) != len(set(phases)) or any(p not in allowed_phases for p in phases) or index not in ids):
+            raise ValueError("Rust stage transcript incomplete or out of order")
+        if any(phase_order[left] >= phase_order[right] for left, right in zip(phases, phases[1:])):
+            raise ValueError("Rust stage phases are not in lifecycle order")
+        output.append({**_identity(source, index, "rust"), "logging_completed": True,
+                       "native_stage_boundary": True, "stored_channel_observed": True,
+                       "actual_ordered_ids": ids[index], "status": "complete"})
+    return output

@@ -1,0 +1,162 @@
+Tue Dec 15 17:18:44 UTC 2026
+Linux 4a2ca7ae1e57 6.8.0-155-generic #155-Ubuntu SMP PREEMPT_DYNAMIC Wed Dec  2 12:32:28 UTC 2026 x86_64 GNU/Linux
+g++ (Debian 14.2.0-19) 14.2.0
+Copyright (C) 2024 Free Software Foundation, Inc.
+This is free software; see the source for copying conditions.  There is NO
+warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
+3.0.17
+-I/usr/local/include -lmodsecurity 
+f283b33d5c21130fd3a15c84a93a1abe12bd1949edaf44288b12af571b671a50  /opt/modsecurity-v3.0.17.tar.gz
+	linux-vdso.so.1 (0x00007ffc48d8c000)
+	libmodsecurity.so.3 => /usr/local/lib/libmodsecurity.so.3 (0x000073c55858b000)
+	libstdc++.so.6 => /lib/x86_64-linux-gnu/libstdc++.so.6 (0x000073c558321000)
+	libgcc_s.so.1 => /lib/x86_64-linux-gnu/libgcc_s.so.1 (0x000073c5582f4000)
+	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x000073c558100000)
+	libcurl.so.4 => /lib/x86_64-linux-gnu/libcurl.so.4 (0x000073c55800e000)
+	libGeoIP.so.1 => /lib/x86_64-linux-gnu/libGeoIP.so.1 (0x000073c557fd0000)
+	libxml2.so.2 => /lib/x86_64-linux-gnu/libxml2.so.2 (0x000073c557e18000)
+	liblua5.4.so.0 => /lib/x86_64-linux-gnu/liblua5.4.so.0 (0x000073c557dd4000)
+	libpcre2-8.so.0 => /lib/x86_64-linux-gnu/libpcre2-8.so.0 (0x000073c557d25000)
+	libmaxminddb.so.0 => /lib/x86_64-linux-gnu/libmaxminddb.so.0 (0x000073c557d1e000)
+	libfuzzy.so.2 => /lib/x86_64-linux-gnu/libfuzzy.so.2 (0x000073c557d15000)
+	libyajl.so.2 => /lib/x86_64-linux-gnu/libyajl.so.2 (0x000073c557d09000)
+	/lib64/ld-linux-x86-64.so.2 (0x000073c55880c000)
+	libm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x000073c557c19000)
+	libnghttp3.so.9 => /lib/x86_64-linux-gnu/libnghttp3.so.9 (0x000073c557bef000)
+	libnghttp2.so.14 => /lib/x86_64-linux-gnu/libnghttp2.so.14 (0x000073c557bbd000)
+	libidn2.so.0 => /lib/x86_64-linux-gnu/libidn2.so.0 (0x000073c557b88000)
+	librtmp.so.1 => /lib/x86_64-linux-gnu/librtmp.so.1 (0x000073c557b6a000)
+	libssh2.so.1 => /lib/x86_64-linux-gnu/libssh2.so.1 (0x000073c557b21000)
+	libpsl.so.5 => /lib/x86_64-linux-gnu/libpsl.so.5 (0x000073c557b0d000)
+	libssl.so.3 => /lib/x86_64-linux-gnu/libssl.so.3 (0x000073c5579fd000)
+	libcrypto.so.3 => /lib/x86_64-linux-gnu/libcrypto.so.3 (0x000073c5573bf000)
+	libgssapi_krb5.so.2 => /lib/x86_64-linux-gnu/libgssapi_krb5.so.2 (0x000073c557367000)
+	libldap.so.2 => /lib/x86_64-linux-gnu/libldap.so.2 (0x000073c557303000)
+	liblber.so.2 => /lib/x86_64-linux-gnu/liblber.so.2 (0x000073c5572f2000)
+	libzstd.so.1 => /lib/x86_64-linux-gnu/libzstd.so.1 (0x000073c557228000)
+	libbrotlidec.so.1 => /lib/x86_64-linux-gnu/libbrotlidec.so.1 (0x000073c55721a000)
+	libz.so.1 => /lib/x86_64-linux-gnu/libz.so.1 (0x000073c5571fa000)
+	liblzma.so.5 => /lib/x86_64-linux-gnu/liblzma.so.5 (0x000073c5571c7000)
+	libunistring.so.5 => /lib/x86_64-linux-gnu/libunistring.so.5 (0x000073c556fdf000)
+	libgnutls.so.30 => /lib/x86_64-linux-gnu/libgnutls.so.30 (0x000073c556db6000)
+	libhogweed.so.6 => /lib/x86_64-linux-gnu/libhogweed.so.6 (0x000073c556d6b000)
+	libnettle.so.8 => /lib/x86_64-linux-gnu/libnettle.so.8 (0x000073c556d15000)
+	libgmp.so.10 => /lib/x86_64-linux-gnu/libgmp.so.10 (0x000073c556c89000)
+	libkrb5.so.3 => /lib/x86_64-linux-gnu/libkrb5.so.3 (0x000073c556bb1000)
+	libk5crypto.so.3 => /lib/x86_64-linux-gnu/libk5crypto.so.3 (0x000073c556b83000)
+	libcom_err.so.2 => /lib/x86_64-linux-gnu/libcom_err.so.2 (0x000073c556b7d000)
+	libkrb5support.so.0 => /lib/x86_64-linux-gnu/libkrb5support.so.0 (0x000073c556b6f000)
+	libsasl2.so.2 => /lib/x86_64-linux-gnu/libsasl2.so.2 (0x000073c556b51000)
+	libbrotlicommon.so.1 => /lib/x86_64-linux-gnu/libbrotlicommon.so.1 (0x000073c556b2e000)
+	libp11-kit.so.0 => /lib/x86_64-linux-gnu/libp11-kit.so.0 (0x000073c55698d000)
+	libtasn1.so.6 => /lib/x86_64-linux-gnu/libtasn1.so.6 (0x000073c556977000)
+	libkeyutils.so.1 => /lib/x86_64-linux-gnu/libkeyutils.so.1 (0x000073c556970000)
+	libresolv.so.2 => /lib/x86_64-linux-gnu/libresolv.so.2 (0x000073c55695d000)
+	libffi.so.8 => /lib/x86_64-linux-gnu/libffi.so.8 (0x000073c556950000)
+Relevant environment
+LD_LIBRARY_PATH=/usr/local/lib
+LIBRARY_PATH=/usr/local/lib
+PATH=/opt/rust/bin:/opt/codex/bin:/opt/codex/codex-path:/opt/venv/bin:/usr/local/cargo/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+PKG_CONFIG_PATH=/usr/local/lib/pkgconfig
+--prefix=/usr/local --disable-static 'CXXFLAGS=-O1 -g0' 'CFLAGS=-O1 -g0' PKG_CONFIG_PATH=/usr/local/lib/pkgconfig
+prefix='/usr/local'
+program_transform_name='s,x,x,'
+psdir='${docdir}'
+runstatedir='${localstatedir}/run'
+sbindir='${exec_prefix}/sbin'
+sharedstatedir='${prefix}/com'
+sysconfdir='${prefix}/etc'
+target_alias=''
+valgrind_drd_flags = --tool=drd $(VALGRIND_drd_FLAGS)
+valgrind_enabled_tools=''
+valgrind_helgrind_flags = --tool=helgrind $(VALGRIND_helgrind_FLAGS)
+valgrind_log_files = $(addprefix test-suite-,$(addsuffix .log,$(valgrind_tools)))
+valgrind_lt =
+valgrind_lt = $(LIBTOOL) $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) --mode=execute
+valgrind_memcheck_flags = --tool=memcheck $(VALGRIND_memcheck_FLAGS)
+valgrind_quiet = $(valgrind_quiet_$(V))
+valgrind_quiet_ = $(valgrind_quiet_$(AM_DEFAULT_VERBOSITY))
+valgrind_quiet_0 = --quiet
+valgrind_sgcheck_flags = --tool=exp-sgcheck $(VALGRIND_sgcheck_FLAGS)
+valgrind_tools='memcheck helgrind drd sgcheck'
+valgrind_v_use   = $(valgrind_v_use_$(V))
+valgrind_v_use_  = $(valgrind_v_use_$(AM_DEFAULT_VERBOSITY))
+valgrind_v_use_0 = @echo "  USE   " $(patsubst check-valgrind-%,%,$@):;
+
+## ----------- ##
+## confdefs.h. ##
+## ----------- ##
+
+/* confdefs.h */
+#define PACKAGE_NAME "modsecurity"
+#define PACKAGE_TARNAME "modsecurity"
+#define PACKAGE_VERSION "3.0"
+#define PACKAGE_STRING "modsecurity 3.0"
+#define PACKAGE_BUGREPORT "security@modsecurity.org"
+#define PACKAGE_URL ""
+#define PACKAGE "modsecurity"
+#define VERSION "3.0"
+#define HAVE_CXX17 1
+#define MSC_WITH_CURL 1
+#define HAVE_STDIO_H 1
+#define HAVE_STDLIB_H 1
+#define HAVE_STRING_H 1
+#define HAVE_INTTYPES_H 1
+#define HAVE_STDINT_H 1
+#define HAVE_STRINGS_H 1
+#define HAVE_SYS_STAT_H 1
+#define HAVE_SYS_TYPES_H 1
+#define HAVE_UNISTD_H 1
+#define STDC_HEADERS 1
+#define HAVE_SYS_UTSNAME_H 1
+#define HAVE_ARPA_INET_H 1
+#define HAVE_FCNTL_H 1
+#define HAVE_INTTYPES_H 1
+#define HAVE_LIBINTL_H 1
+#define HAVE_MALLOC_H 1
+#define HAVE_NETDB_H 1
+#define HAVE_NETINET_IN_H 1
+#define HAVE_STDINT_H 1
+#define HAVE_SYS_IOCTL_H 1
+#define HAVE_SYS_PARAM_H 1
+#define HAVE_SYS_SOCKET_H 1
+#define HAVE_SYS_TIME_H 1
+#define HAVE_UNISTD_H 1
+#define HAVE__BOOL 1
+#define HAVE_PTRDIFF_T 1
+#define HAVE_TIME_T 1
+#define HAVE_FORK 1
+#define HAVE_VFORK 1
+#define HAVE_WORKING_VFORK 1
+#define HAVE_WORKING_FORK 1
+#define HAVE_MALLOC 1
+#define HAVE_REALLOC 1
+#define HAVE_ALARM 1
+#define HAVE_CLOCK_GETTIME 1
+#define HAVE_GETHOSTNAME 1
+#define HAVE_GETTIMEOFDAY 1
+#define HAVE_INET_NTOA 1
+#define HAVE_LOCALTIME_R 1
+#define HAVE_MEMMOVE 1
+#define HAVE_MEMSET 1
+#define HAVE_MKDIR 1
+#define HAVE_SELECT 1
+#define HAVE_SETENV 1
+#define HAVE_SOCKET 1
+#define HAVE_STRCASECMP 1
+#define HAVE_STRCHR 1
+#define HAVE_STRDUP 1
+#define HAVE_STRERROR 1
+#define HAVE_STRNCASECMP 1
+#define HAVE_STRSPN 1
+#define HAVE_STRSTR 1
+#define HAVE_STRTOL 1
+#define HAVE_STRTOUL 1
+#define HAVE_STRTOULL 1
+#define HAVE_UNAME 1
+#define HAVE_DLFCN_H 1
+#define LT_OBJDIR ".libs/"
+#define LINUX 1
+
+configure: exit 

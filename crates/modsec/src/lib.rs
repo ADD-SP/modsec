@@ -40,6 +40,35 @@
 //! assert_eq!(events.0.lock().unwrap().len(), 2);
 //! ```
 //!
+//! # Typed response-header call completions
+//!
+//! ```
+//! use modsec::{Engine, Header, Observer, PhaseCallObservation, PhaseCallResult, PhaseEvent, Request};
+//! use std::sync::{Arc, Mutex};
+//! #[derive(Clone, Debug, Default)]
+//! struct Calls(Arc<Mutex<Vec<PhaseCallObservation>>>);
+//! impl Observer for Calls {
+//!     fn on_phase(&self, _: PhaseEvent) {}
+//!     fn on_phase_call(&self, call: PhaseCallObservation) { self.0.lock().unwrap().push(call); }
+//! }
+//! let calls = Calls::default();
+//! let rules = Engine.load(concat!("SecRuleEngine On\n", r#"SecRule RESPONSE_CONTENT_TYPE "@streq apple" "id:7201,phase:3,deny,status:403""#)).unwrap()
+//!     .with_phase_observer(calls.clone());
+//! let apple = [Header { name: b"Content-Type", value: b"apple" }];
+//! let pear = [Header { name: b"Content-Type", value: b"pear" }];
+//! let mut first = rules.transaction(Request::new("GET").with_response_headers(&apple));
+//! let mut second = rules.transaction(Request::new("GET").with_response_headers(&pear));
+//! assert!(matches!(first.process_response_headers().unwrap(), modsec::Outcome::Deny { .. }));
+//! second.process_response_headers().unwrap();
+//! first.process_response_headers().unwrap();
+//! let observations = calls.0.lock().unwrap();
+//! assert_eq!(observations.iter().map(|e| e.result).collect::<Vec<_>>(),
+//!     [PhaseCallResult::Deny, PhaseCallResult::Continue, PhaseCallResult::Continue]);
+//! assert_eq!(observations[0].transaction_id, first.observer_transaction_id());
+//! assert_ne!(observations[0].transaction_id, observations[1].transaction_id);
+//! assert_eq!(observations[2].invocation, 2);
+//! ```
+//!
 //! # Per-rule outcomes
 //!
 //! ```
@@ -474,6 +503,10 @@ pub struct PhaseObservation {
 /// they do not alter transaction evaluation or its returned result. This does not
 /// apply to panic-abort builds/processes: aborts cannot be caught.
 pub trait Observer: Send + Sync + fmt::Debug {
+    /// Observe completion of an explicit response-header phase call. This callback
+    /// runs once per public invocation, including repeats and previous-error returns.
+    /// It is opt-in through the configured observer and does not change the returned result.
+    fn on_phase_call(&self, _event: PhaseCallObservation) {}
     /// Observe a successful literal assignment to a transaction-local `TX` name.
     /// This bounded event excludes arithmetic, deletion, regex-selected, chained,
     /// and non-TX mutations. The callback is synchronous and its byte slice is
@@ -523,6 +556,48 @@ pub trait Observer: Send + Sync + fmt::Debug {
     fn on_phase_context(&self, event: PhaseObservation) {
         self.on_phase(event.phase);
     }
+}
+
+/// Typed, bounded summary of one public response-header phase invocation.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct PhaseCallObservation {
+    /// Process-local transaction correlation token.
+    pub transaction_id: u64,
+    /// Invocation ordinal for response-header calls in this transaction, starting at one.
+    pub invocation: u64,
+    /// Typed return classification (never includes error text or input bytes).
+    pub result: PhaseCallResult,
+}
+
+/// Return classification for a public response-header phase invocation.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum PhaseCallResult {
+    Continue,
+    Deny,
+    Redirect,
+    RequestBodyRejected,
+    ResponseBodyRejected,
+    Error(PhaseCallFailure),
+}
+
+/// Typed category for errors returned by the response-header phase call.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum PhaseCallFailure {
+    RequestBodyUnavailable,
+    State,
+    Regex,
+    InvalidTxSelector,
+    InvalidAuditRelevantStatus,
+    RequestBodyProcessing,
+    Operator,
+    OperatorFailure,
+    Transformation,
+    TransformationFailure,
+    Variable,
+    Action,
+    ActionFailure,
+    VariableResolution,
+    ProcessClock,
 }
 
 /// A retained rule message correlated with its transaction and phase.
@@ -734,7 +809,7 @@ enum RuleCondition {
     RequestCount {
         selector: String,
         custom_provider: Option<std::sync::Arc<dyn crate::Variable>>,
-        operator: NumericOperator,
+        operator: MethodOperator,
         parameter: String,
         negated: bool,
         transformations: Vec<crate::transformations::PreparedTransformation>,
@@ -1040,6 +1115,7 @@ impl RuleSet {
             body_processed: false,
             request_body_decision: None,
             response_headers_processed: false,
+            response_headers_call_count: 0,
             response_body_processed: false,
             response_body_phase_entered: false,
             response_body_snapshot: None,
@@ -1168,6 +1244,145 @@ impl<'a> ConfigSource<'a> {
 #[derive(Debug, Default, Clone, Copy)]
 pub struct Engine;
 impl Engine {
+    /// Compile an engine-mode unit followed by an ordinary method-rule unit.
+    ///
+    /// This deliberately narrow composition API accepts only `SecRuleEngine`
+    /// in the first unit (or an empty unit), and `SecRuleEngine` plus
+    /// `REQUEST_METHOD` `SecRule` directives in the second. Other directives
+    /// and split/chained rule syntax are rejected, never discarded. If both
+    /// units set a mode, the first explicit mode controls the compiled set;
+    /// otherwise the second mode (or DetectionOnly default) applies. Rules are
+    /// compiled exactly once from the second unit and retain its origin.
+    /// `load_sources` remains the combined-stream API.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use modsec::{ConfigSource, Engine, Outcome, Request};
+    /// let rules = Engine.load_method_units(
+    ///     ConfigSource::new("mode.conf", "SecRuleEngine On\n"),
+    ///     ConfigSource::new("fruit.conf", "SecRule REQUEST_METHOD \"@streq PEAR\" \"id:82002,phase:1,deny,status:403,msg:'pear'\"\n"),
+    /// )?;
+    /// let mut tx = rules.transaction(Request::new("PEAR"));
+    /// assert_eq!(tx.process_request_headers()?, Outcome::Deny { status: 403, rule_id: 82002 });
+    /// # Ok::<(), Box<dyn std::error::Error>>(())
+    /// ```
+    pub fn load_method_units(
+        &self,
+        mode_unit: ConfigSource<'_>,
+        method_unit: ConfigSource<'_>,
+    ) -> Result<RuleSet, SourceError> {
+        fn mode_of(
+            text: &str,
+            path: &std::path::Path,
+            allowed_rules: bool,
+        ) -> Result<Option<RuleEngineMode>, SourceError> {
+            let mut mode = None;
+            for (index, line) in text.lines().enumerate() {
+                let s = line.trim();
+                if s.is_empty() || s.starts_with('#') {
+                    continue;
+                }
+                let lower = s.to_ascii_lowercase();
+                if lower.starts_with("secruleengine") {
+                    let fields: Vec<_> = s.split_ascii_whitespace().collect();
+                    if fields.len() != 2 || !fields[0].eq_ignore_ascii_case("SecRuleEngine") {
+                        return Err(SourceError::RuleAt {
+                            path: path.to_owned(),
+                            source: LoadError::unsupported(
+                                index + 1,
+                                "only a simple SecRuleEngine mode is supported in method-unit composition",
+                            ),
+                        });
+                    }
+                    let parsed = match fields[1].to_ascii_lowercase().as_str() {
+                        "on" => RuleEngineMode::On,
+                        "off" => RuleEngineMode::Off,
+                        "detectiononly" => RuleEngineMode::DetectionOnly,
+                        _ => {
+                            return Err(SourceError::RuleAt {
+                                path: path.to_owned(),
+                                source: LoadError::unsupported(
+                                    index + 1,
+                                    "unsupported SecRuleEngine mode",
+                                ),
+                            });
+                        }
+                    };
+                    if mode.replace(parsed).is_some() {
+                        return Err(SourceError::RuleAt {
+                            path: path.to_owned(),
+                            source: LoadError::unsupported(
+                                index + 1,
+                                "one SecRuleEngine directive per unit is supported",
+                            ),
+                        });
+                    }
+                } else if allowed_rules && lower.starts_with("secrule ") {
+                    let rest = s.get(8..).unwrap_or("");
+                    if !rest.to_ascii_lowercase().starts_with("request_method ") {
+                        return Err(SourceError::RuleAt {
+                            path: path.to_owned(),
+                            source: LoadError::unsupported(
+                                index + 1,
+                                "composition accepts only ordinary REQUEST_METHOD rules",
+                            ),
+                        });
+                    }
+                    let mut quotes = rest.match_indices('"').map(|(index, _)| index);
+                    let action_bounds = quotes.nth(2).zip(quotes.next());
+                    let has_chain_action = action_bounds.is_some_and(|(start, end)| {
+                        rest[start + 1..end]
+                            .split(',')
+                            .any(|action| action.trim().eq_ignore_ascii_case("chain"))
+                    });
+                    if has_chain_action || rest.contains('\\') {
+                        return Err(SourceError::RuleAt {
+                            path: path.to_owned(),
+                            source: LoadError::unsupported(
+                                index + 1,
+                                "split/chained SecRule syntax is unsupported in method-unit composition",
+                            ),
+                        });
+                    }
+                } else {
+                    return Err(SourceError::RuleAt {
+                        path: path.to_owned(),
+                        source: LoadError::unsupported(
+                            index + 1,
+                            "directive is outside the method-unit composition subset",
+                        ),
+                    });
+                }
+            }
+            Ok(mode)
+        }
+        let first_mode = mode_of(mode_unit.text, &mode_unit.path, false)?;
+        let second_mode = mode_of(method_unit.text, &method_unit.path, true)?;
+        let strip_mode = |unit: &ConfigSource<'_>| -> String {
+            unit.text
+                .lines()
+                .map(|line| {
+                    if line
+                        .trim()
+                        .to_ascii_lowercase()
+                        .starts_with("secruleengine")
+                    {
+                        ""
+                    } else {
+                        line
+                    }
+                })
+                .collect::<Vec<_>>()
+                .join("\n")
+        };
+        let second_text = strip_mode(&method_unit);
+        let mut rules = self.load_sources(&[ConfigSource::new(&method_unit.path, &second_text)])?;
+        rules.mode = first_mode
+            .or(second_mode)
+            .unwrap_or(RuleEngineMode::DetectionOnly);
+        Ok(rules)
+    }
     /// Load several in-memory rule units in order as one compilation.
     ///
     /// Each unit retains its own diagnostic origin, but directives are parsed
@@ -2298,6 +2513,7 @@ pub struct Transaction<'s, 'r> {
     body_processed: bool,
     request_body_decision: Option<request_body::BodyDecision<'r>>,
     response_headers_processed: bool,
+    response_headers_call_count: u64,
     response_body_processed: bool,
     response_body_phase_entered: bool,
     /// Bounded response body retained for the logging phase.
@@ -3379,7 +3595,49 @@ impl<'s, 'r> Transaction<'s, 'r> {
     pub fn process_response_headers(&mut self) -> Result<Outcome, TransactionError> {
         // Native phase 3 runs before response-body inspection: attached body bytes
         // and their derived length are not yet visible to response-header rules.
-        self.process_phase_once(3)
+        self.response_headers_call_count = self.response_headers_call_count.saturating_add(1);
+        let result = self.process_phase_once(3);
+        if let Some(observer) = &self.ruleset.phase_observer {
+            let classification = match &result {
+                Ok(Outcome::Continue) => PhaseCallResult::Continue,
+                Ok(Outcome::Deny { .. }) => PhaseCallResult::Deny,
+                Ok(Outcome::Redirect { .. }) => PhaseCallResult::Redirect,
+                Ok(Outcome::RequestBodyRejected { .. }) => PhaseCallResult::RequestBodyRejected,
+                Ok(Outcome::ResponseBodyRejected { .. }) => PhaseCallResult::ResponseBodyRejected,
+                Err(error) => PhaseCallResult::Error(match error {
+                    TransactionError::RequestBodyUnavailable(_) => {
+                        PhaseCallFailure::RequestBodyUnavailable
+                    }
+                    TransactionError::State(_) => PhaseCallFailure::State,
+                    TransactionError::Regex(_) => PhaseCallFailure::Regex,
+                    TransactionError::InvalidTxSelector(_) => PhaseCallFailure::InvalidTxSelector,
+                    TransactionError::InvalidAuditRelevantStatus(_) => {
+                        PhaseCallFailure::InvalidAuditRelevantStatus
+                    }
+                    TransactionError::RequestBodyProcessing(_) => {
+                        PhaseCallFailure::RequestBodyProcessing
+                    }
+                    TransactionError::Operator(_) => PhaseCallFailure::Operator,
+                    TransactionError::OperatorFailure(_) => PhaseCallFailure::OperatorFailure,
+                    TransactionError::Transformation(_) => PhaseCallFailure::Transformation,
+                    TransactionError::TransformationFailure(_) => {
+                        PhaseCallFailure::TransformationFailure
+                    }
+                    TransactionError::Variable(_) => PhaseCallFailure::Variable,
+                    TransactionError::Action(_) => PhaseCallFailure::Action,
+                    TransactionError::ActionFailure(_) => PhaseCallFailure::ActionFailure,
+                    TransactionError::VariableResolution(_) => PhaseCallFailure::VariableResolution,
+                    TransactionError::ProcessClock(_) => PhaseCallFailure::ProcessClock,
+                }),
+            };
+            let event = PhaseCallObservation {
+                transaction_id: self.observer_transaction_id,
+                invocation: self.response_headers_call_count,
+                result: classification,
+            };
+            let _ = catch_unwind(AssertUnwindSafe(|| observer.on_phase_call(event)));
+        }
+        result
     }
 
     /// Evaluate response-body phase rules once.
@@ -4234,6 +4492,37 @@ SecRule MATCHED_VAR "@streq pear"
                 rule_id: 900110,
             }
         );
+    }
+
+    #[test]
+    fn tx_member_dot_and_colon_select_same_rule_variable() {
+        for (id, selector, value, should_match) in [
+            (99020, "TX.fruit", "apple", true),
+            (99021, "TX:fruit", "apple", true),
+            (99022, "TX.Fruit", "apple", true),
+            (99023, "TX:absent", "apple", false),
+            (99024, "TX.absent", "apple", false),
+        ] {
+            let rules = Engine.load(&format!(
+                "SecRuleEngine On\nSecRule {selector} \"@streq apple\" \"id:{id},phase:1,deny,status:432\"\n"
+            )).unwrap();
+            let mut tx = rules.transaction(Request::new("GET"));
+            tx.tx_set("fruit", value.as_bytes()).unwrap();
+            assert_eq!(
+                matches!(
+                    tx.process_request_headers().unwrap(),
+                    super::Outcome::Deny { .. }
+                ),
+                should_match,
+                "{selector}"
+            );
+        }
+        // The host API remains intentionally stricter than rule spellings.
+        let rules = Engine.load("SecRuleEngine On\n").unwrap();
+        let mut tx = rules.transaction(Request::new("GET"));
+        tx.tx_set("fruit", b"apple").unwrap();
+        assert!(tx.tx_get("fruit").is_ok());
+        assert!(tx.tx_get("fruit-label").is_err());
     }
 
     #[test]

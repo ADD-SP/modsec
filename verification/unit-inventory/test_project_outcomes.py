@@ -33,7 +33,8 @@ class ProjectionTests(unittest.TestCase):
         row = {"category": "operators", "source": "operators/fruit.json", "ordinal": ordinal,
                "id": f"operators:operators/fruit.json#{ordinal}", "source_sha256": "digest",
                "expected_raw": raw, "expected": expected, "observation": observation,
-               "effective_input_hex": case["input"].encode().hex(), "effective_input_sha256": hashlib.sha256(case["input"].encode()).hexdigest(), "effective_param_hex": "",
+               "effective_input_hex": case["input"].encode().hex(),
+               "effective_input_sha256": hashlib.sha256(case["input"].encode()).hexdigest(), "effective_param_hex": "",
                "conversion_evidence": "unit_test_upstream_input_v1+utf8_param_v1",
                "adapter_error": None, "assertion": "pass" if expected == observation else "fail"}
         row.update(extra)
@@ -89,6 +90,23 @@ class ProjectionTests(unittest.TestCase):
         rows = projection.project(self.discovery, [{"category":"operators", "source":"elsewhere.json", "ordinal":0}])
         self.assertEqual(rows[-1]["status"], "orphan")
         self.assertTrue(any(r["status"] == "missing" for r in rows))
+
+    def test_source_bound_conversion_digest_and_indeterminate_escape(self):
+        discovered = {"cases": [{"category": "operators", "source": "operators/fruit.json", "ordinal": 0,
+            "sha256": "digest", "case": {"input": r"p\x65ar", "param": "pear", "ret": 1}}]}
+        effective = b"pear"
+        row = {"category": "operators", "source": "operators/fruit.json", "ordinal": 0,
+            "id": "operators:operators/fruit.json#0", "source_sha256": "digest", "expected_raw": 1,
+            "expected": True, "observation": True, "assertion": "pass", "adapter_error": None,
+            "effective_input_hex": effective.hex(), "effective_input_sha256": hashlib.sha256(effective).hexdigest(),
+            "effective_param_hex": b"pear".hex(),
+            "conversion_evidence": "unit_test_upstream_input_v1+utf8_param_v1"}
+        self.assertEqual(projection.project(discovered, [row])[0]["status"], "comparable")
+        bad_digest = row | {"effective_input_sha256": hashlib.sha256(b"not pear").hexdigest()}
+        self.assertNotEqual(projection.project(discovered, [bad_digest])[0]["status"], "comparable")
+        malformed_source = {"cases": [{**discovered["cases"][0],
+            "case": {"input": r"p\xG1", "param": "pear", "ret": 1}}]}
+        self.assertNotEqual(projection.project(malformed_source, [row])[0]["status"], "comparable")
 
     def test_paired_operator_actual_verdicts_survive_two_failed_assertions(self):
         discovery = {"cases": [
