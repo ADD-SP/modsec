@@ -1,14 +1,26 @@
 use modsec::{Engine, LoadErrorKind, Request};
-use std::{fs, time::{SystemTime, UNIX_EPOCH}};
+use std::{
+    fs,
+    time::{SystemTime, UNIX_EPOCH},
+};
 
 fn temp_path(label: &str) -> std::path::PathBuf {
-    std::env::temp_dir().join(format!("modsec-{label}-{}", SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_nanos()))
+    std::env::temp_dir().join(format!(
+        "modsec-{label}-{}",
+        SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .unwrap()
+            .as_nanos()
+    ))
 }
 
 #[test]
 fn zero_level_opens_destination_during_load_and_stays_silent() {
     let path = temp_path("debug-log");
-    let source = format!("SecDebugLogLevel 0\nSecDebugLog {}\nSecRuleEngine On\n", path.display());
+    let source = format!(
+        "SecDebugLogLevel 0\nSecDebugLog {}\nSecRuleEngine On\n",
+        path.display()
+    );
     let rules = Engine.load(&source).unwrap();
     assert!(path.is_file());
     let mut tx = rules.transaction(Request::new("GET"));

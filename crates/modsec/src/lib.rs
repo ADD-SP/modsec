@@ -2132,15 +2132,24 @@ impl Engine {
                     }
                     "SecDebugLog" => {
                         if debug_log_level != 0 {
-                            return Err(LoadError::unsupported(line, "unsupported SecDebugLogLevel value"));
+                            return Err(LoadError::unsupported(
+                                line,
+                                "unsupported SecDebugLogLevel value",
+                            ));
                         }
                         let path = directive.body.trim().trim_matches(['\"', '\'']);
                         if path.is_empty() {
                             return Err(LoadError::new(line, "invalid SecDebugLog path"));
                         }
-                        std::fs::OpenOptions::new().create(true).append(true).open(path)
+                        std::fs::OpenOptions::new()
+                            .create(true)
+                            .append(true)
+                            .open(path)
                             .map_err(|error| {
-                                let mut load_error = LoadError::configuration(line, format!("cannot open SecDebugLog destination: {error}"));
+                                let mut load_error = LoadError::configuration(
+                                    line,
+                                    format!("cannot open SecDebugLog destination: {error}"),
+                                );
                                 load_error.kind = LoadErrorKind::Filesystem;
                                 load_error
                             })?;
