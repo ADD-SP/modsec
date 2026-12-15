@@ -264,6 +264,39 @@ class NativeProducerAdapterTests(unittest.TestCase):
         record["observation"]["stages"] = []
         self.assertNotIn("status", adapt_native_batch(record, manifest)["observation"]["stages"][0])
 
+    def test_unmatched_native_stage_binding_cannot_be_reliable(self):
+        from stage_projection import adapt_native_batch, NATIVE_BATCH_SCHEMA
+
+        def inputs(stages, bindings):
+            record = {"source_root": "/fixtures", "relative_path": "x.json", "source_sha256": "a" * 64,
+                      "ordinal": 0, "execution": "child_result_valid", "child_exit_code": 0,
+                      "observation": {"stages": stages, "phase_calls": phase_call_ledger()}}
+            manifest = {"producer_schema": NATIVE_BATCH_SCHEMA, "suite": "synthetic", "revision": "r1",
+                        "base": "native", "source_root": "/fixtures", "relative_path": "x.json",
+                        "source_sha256": "a" * 64, "ordinal": 0, "stage_bindings": bindings}
+            return record, manifest
+
+        binding = {"source_index": 0, "source_stage": "request_headers", "stage": "headers", "transaction": "t"}
+        sibling = {"source_index": 1, "source_stage": "response_headers", "stage": "response", "transaction": "t"}
+        cases = [([], [binding]),
+                 ([{"stage": "response_headers", "status": 451, "intervention": True}], [binding]),
+                 ([{"stage": "response_headers"}, {"stage": "request_headers", "status": 452, "intervention": True}], [binding]),
+                 ([{"stage": "response_headers", "status": 451, "intervention": True}], [binding, sibling])]
+        for stages, bindings in cases:
+            with self.subTest(stages=stages, bindings=bindings):
+                record, manifest = inputs(stages, bindings)
+                projected = adapt_native_batch(record, manifest)
+                self.assertEqual(projected["reliability"], "unreliable")
+                self.assertEqual(projected["original"], record)
+                self.assertEqual(projected["actual"]["stages"][0]["stage"], "headers")
+                if len(bindings) > 1:
+                    self.assertEqual(projected["actual"]["stages"][1]["stage"], "response")
+
+        record, manifest = inputs([{"stage": "request_headers", "status": 451, "intervention": True}], [binding])
+        control = adapt_native_batch(record, manifest)
+        self.assertEqual(control["reliability"], "reliable")
+        self.assertEqual(control["actual"]["stages"][0]["status"], 451)
+
     def test_present_native_phase_without_status_preserves_omission(self):
         from stage_projection import adapt_native_batch, NATIVE_BATCH_SCHEMA
         record = {"source_root":"/fixtures", "relative_path":"x.json", "source_sha256":"a"*64,
