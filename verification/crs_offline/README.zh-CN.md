@@ -89,6 +89,11 @@ python3 verification/crs_offline/engine_stage.py fixture.yaml rules.conf TEST_ID
 
 公共引擎阶段桥接现在会在各事务已有的请求/响应阶段之后调用第五阶段日志处理。`LOGGING` 观测报告引擎实际结果、审计资格（`true`/`false`/`unavailable`）及累计消息规则 ID；不会派发或写入审计记录。规则加载失败仍作为加载失败处理；除非另行评估，夹具断言仍明确标记为未观测。
 
+真实 Rust 阶段生产者的水果标签已知答案控制位于
+`verification/unit-replay/tests/stage_stream.rs`，运行命令：
+`cargo test --locked -p modsec-unit-replay --test stage_stream fruit_controls_bind_supplied_protocol_headers_and_phase_five_to_each_stage`。
+测试提供两个有序阶段、HTTP/1.0 请求协议、重复的 `X-Fruit` 请求头（含空值），并核对 apple/pear 规则 ID。负向控制分别修改实际提供的协议及 pear 头字节，并要求对应规则 ID 消失。仅 phase 5 触发的消息不会出现在更早阶段观测中，只在 headers 之后的各阶段 `LOGGING` 转录中出现。这只证明合成规则下桥接传输及生产者行为，不证明 FTW 断言或与 v3.0.17 兼容。已有加载失败/部分转录控制保持独立：加载失败不产生 phase-5 观测；缺失行是 unobserved，按策略跳过的空请求体是 `not_called`，而已观测的空消息列表是空值、不是 unavailable。事务存储消息与宿主回调记录互不替代。本桥接器未实现响应协议映射；此处提供并核验的是请求协议。未打开或运行任何语料。
+
 ## 仅报告用途的清单关联
 
 `prepared_ingress.py` 为已准备的合成生产者记录提供纯入口。调用 `ingress(inventory, records, root=..., digest_source=...)` 时须提供明确的调用方证明；记录也必须逐字包含这两项绑定。仅接受根目录内的绝对路径或相对根路径，并要求精确匹配清单摘要及严格的非负整数序号。绝不按 basename 关联。原始记录、未知断言、失败、重复行以及生产者/本机返回码均予保留；未绑定记录说明原因，绝不会被视为通过。此模块不执行 runner、回放、夹具解析或谓词。KAT：`python3 -m unittest discover -s verification/crs_offline -p 'test_prepared_ingress.py'`（仅合成水果标签）。
