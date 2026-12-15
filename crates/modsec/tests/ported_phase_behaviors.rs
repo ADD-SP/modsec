@@ -216,6 +216,36 @@ fn keyed_response_headers_match_only_in_response_phase_and_are_transaction_local
 }
 
 #[test]
+fn response_header_collection_is_unavailable_before_response_phase() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule RESPONSE_HEADERS_COUNT \"@eq 1\" \"id:203,phase:1,deny,status:420\"\n",
+            "SecRule RESPONSE_HEADERS:fruit \"@streq apple\" \"id:204,phase:3,deny,status:421\"\n",
+        ))
+        .unwrap();
+    let response = [modsec::Header {
+        name: b"Fruit",
+        value: b"apple",
+    }];
+    let mut tx = rules.transaction(
+        Request::new("GET")
+            .with_response_headers(&response)
+            .with_response_protocol(b"HTTP/1.1"),
+    );
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.response_headers(), Some(response.as_slice()));
+    assert_eq!(tx.response_protocol(), Some(&b"HTTP/1.1"[..]));
+    assert_eq!(
+        tx.process_response_headers().unwrap(),
+        Outcome::Deny {
+            status: 421,
+            rule_id: 204
+        }
+    );
+}
+
+#[test]
 fn keyed_response_header_empty_duplicate_and_unrelated_values() {
     let rules = Engine
         .load(concat!(

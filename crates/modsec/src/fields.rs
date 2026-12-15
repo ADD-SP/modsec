@@ -318,6 +318,13 @@ impl<'a> Request<'a> {
         self
     }
 
+    /// Hide response headers and protocol until the response-header phase.
+    pub(crate) fn without_response_headers_and_protocol(mut self) -> Self {
+        self.response_headers = None;
+        self.response_protocol = None;
+        self
+    }
+
     /// Response protocol/version bytes, or None when omitted.
     pub fn response_protocol(&self) -> Option<&'a [u8]> {
         self.response_protocol
