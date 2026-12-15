@@ -838,3 +838,81 @@ fn accuracy_maturity_accept_numeric_prefixes_via_public_loader_and_projection() 
         (Some(9), Some(0))
     );
 }
+
+#[test]
+fn audit_log_type_configures_caller_owned_dispatch() {
+    use modsec::{AuditDestination, AuditLogType, AuditSink};
+
+    #[derive(Default)]
+    struct MemorySink {
+        destination: Option<AuditDestination>,
+        record: Vec<u8>,
+    }
+    impl AuditSink for MemorySink {
+        type Error = ();
+        fn write_record(
+            &mut self,
+            destination: &AuditDestination,
+            record: &[u8],
+        ) -> Result<(), Self::Error> {
+            self.destination = Some(destination.clone());
+            self.record.extend_from_slice(record);
+            Ok(())
+        }
+    }
+
+    for (value, expected) in [
+        ("Serial", AuditLogType::Serial),
+        ("Concurrent", AuditLogType::Concurrent),
+        ("cOnCuRrEnT", AuditLogType::Concurrent),
+    ] {
+        let source = format!(
+            "SecRuleEngine On\nSecAuditEngine On\nSecAuditLogType {value}\nSecAuditLog /synthetic/audit\nSecAction \"id:991,phase:1,pass\"\n"
+        );
+        let rules = Engine.load(&source).unwrap();
+        assert_eq!(rules.audit_destination().unwrap().log_type, expected);
+        let mut tx = rules.transaction(Request::new("GET"));
+        tx.process_request_headers().unwrap();
+        tx.process_logging().unwrap();
+        assert_eq!(tx.audit_decision(), Some(true));
+        let mut sink = MemorySink::default();
+        assert_eq!(
+            tx.dispatch_audit_record(b"synthetic record", &mut sink),
+            Some(Ok(()))
+        );
+        assert_eq!(sink.destination.unwrap().log_type, expected);
+        assert_eq!(sink.record, b"synthetic record");
+    }
+
+    assert!(
+        Engine
+            .load("SecRuleEngine On\nSecAuditLogType Unsupported\n")
+            .is_err()
+    );
+
+    let defaults = Engine.load("SecRuleEngine On\n").unwrap();
+    assert!(defaults.audit_destination().is_none());
+    let mut tx = defaults.transaction(Request::new("GET"));
+    tx.process_request_headers().unwrap();
+    tx.process_logging().unwrap();
+    assert_eq!(tx.audit_decision(), Some(false));
+    let mut sink = MemorySink::default();
+    assert!(
+        tx.dispatch_audit_record(b"not written", &mut sink)
+            .is_none()
+    );
+    assert!(sink.destination.is_none());
+    assert!(sink.record.is_empty());
+
+    let enabled_without_destination = Engine
+        .load("SecRuleEngine On\nSecAuditEngine On\nSecAuditLogType Concurrent\n")
+        .unwrap();
+    let mut tx = enabled_without_destination.transaction(Request::new("GET"));
+    tx.process_request_headers().unwrap();
+    tx.process_logging().unwrap();
+    assert_eq!(tx.audit_decision(), Some(true));
+    assert!(
+        tx.dispatch_audit_record(b"no configured destination", &mut sink)
+            .is_none()
+    );
+}
