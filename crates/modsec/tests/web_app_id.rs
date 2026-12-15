@@ -123,9 +123,33 @@ fn webappid_tx_assignments_stay_isolated_across_concurrent_rulesets() {
         let mut new_tx = active_rules.transaction(Request::with_uri(b"GET", b"/"));
         let old = scope.spawn(move || old_tx.process_request_headers().unwrap());
         let new = scope.spawn(move || new_tx.process_request_headers().unwrap());
-        assert_eq!(old.join().unwrap(), Outcome::Deny { rule_id: 913, status: 413 });
-        assert_eq!(new.join().unwrap(), Outcome::Deny { rule_id: 915, status: 415 });
+        assert_eq!(
+            old.join().unwrap(),
+            Outcome::Deny {
+                rule_id: 913,
+                status: 413
+            }
+        );
+        assert_eq!(
+            new.join().unwrap(),
+            Outcome::Deny {
+                rule_id: 915,
+                status: 415
+            }
+        );
     });
-    assert_eq!(outcome(&mango), Outcome::Deny { rule_id: 913, status: 413 });
-    assert_eq!(outcome(&guava), Outcome::Deny { rule_id: 915, status: 415 });
+    assert_eq!(
+        outcome(&mango),
+        Outcome::Deny {
+            rule_id: 913,
+            status: 413
+        }
+    );
+    assert_eq!(
+        outcome(&guava),
+        Outcome::Deny {
+            rule_id: 915,
+            status: 415
+        }
+    );
 }
