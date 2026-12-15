@@ -1133,6 +1133,21 @@ fn request_body_length_is_zero_in_phase_one_and_matches_body_in_phase_two() {
 }
 
 #[test]
+fn request_body_length_phase_one_does_not_publish_preattached_body_length() {
+    let rules = modsec::Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_BODY_LENGTH \"@eq 4\" \"id:7118,phase:1,deny,status:433\"\n",
+        ))
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("POST").with_request_body(b"pear"));
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        modsec::Outcome::Continue
+    );
+}
+
+#[test]
 fn concurrent_phase_two_body_lengths_keep_outcomes_transaction_local() {
     let rules = modsec::Engine
         .load(concat!(
