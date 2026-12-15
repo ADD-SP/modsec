@@ -1,0 +1,10 @@
+pkg-config --modversion modsecurity: 3.0.17
+$ c++ -std=c++17 verification/gaps/CHAIN-TX-ASSIGNMENT-001/native-probe.cpp $(pkg-config --cflags --libs modsecurity) -o /tmp/probe
+$ /tmp/probe verification/gaps/CHAIN-TX-ASSIGNMENT-001/seeded.rules
+load=4 error=
+tx=0 intervention=1 status=481
+tx=1 intervention=1 status=481
+$ /tmp/probe verification/gaps/CHAIN-TX-ASSIGNMENT-001/unseeded.rules
+load=3 error=
+tx=0 intervention=1 status=482
+tx=1 intervention=1 status=482

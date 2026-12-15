@@ -293,8 +293,8 @@ impl TransactionState {
                 remaining = &after[end + 1..];
                 continue;
             }
-            // Response metadata is transaction-owned and becomes available only
-            // in phases whose request view retains it (phase 3 onward).
+            // Response metadata is transaction-owned. The evaluator applies
+            // selector-specific phase visibility before resolving targets.
             if reference.eq_ignore_ascii_case("RESPONSE_STATUS")
                 || reference.eq_ignore_ascii_case("STATUS")
                 || reference.eq_ignore_ascii_case("STATUS_LINE")
