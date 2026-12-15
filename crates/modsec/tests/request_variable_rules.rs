@@ -1078,7 +1078,7 @@ fn numeric_request_header_collection_compares_each_candidate_in_order() {
 fn keyed_response_header_numeric_predicate_is_response_phase_only() {
     let rules = Engine.load(concat!(
         "SecRuleEngine On\n",
-        "SecAction \"id:918,phase:3,pass,nolog,setvar:TX.limit=9\"\n",
+        "SecAction \"id:918,phase:3,pass,nolog,setvar:TX.limit=3\"\n",
         "SecRule RESPONSE_HEADERS:X-Fruit-Count \"@gt %{TX.limit}\" \"id:919,phase:3,deny,status:419,t:length\"\n",
     )).unwrap();
     for (value, expected) in [(b"pear".as_slice(), true), (b"fig", false), (b"", false)] {
