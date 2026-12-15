@@ -2493,15 +2493,16 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 })
                 .collect::<Vec<_>>()
         });
-        let request = if let Some(arguments) = body_arguments.as_deref() {
-            request.with_argument_sources(
-                query_arguments
-                    .as_deref()
-                    .or(self.request.query_arguments()),
-                Some(arguments),
-            )
-        } else {
-            request
+        let query_arguments = query_arguments
+            .as_deref()
+            .or(self.request.query_arguments());
+        let request = match (query_arguments, body_arguments.as_deref()) {
+            (Some(query), Some(body)) => request.with_argument_sources(Some(query), Some(body)),
+            (Some(query), None) => {
+                request.with_argument_sources(Some(query), self.request.form_arguments())
+            }
+            (None, Some(body)) => request.with_argument_sources(None, Some(body)),
+            (None, None) => request,
         };
         let multipart_arguments = (self.request_body_processor == "MULTIPART")
             .then(|| self.request_body_arguments.as_deref().map(<[_]>::to_vec))
