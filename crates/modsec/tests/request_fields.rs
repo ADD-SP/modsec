@@ -1028,20 +1028,30 @@ SecRule REQBODY_ERROR "!@eq 0" "id:209905,phase:2,deny,status:421"
     assert!(malformed.request_body_error());
     assert!(malformed.request_body_error_message().is_some());
     assert!(malformed.request_body_arguments().is_none());
-    let mut array = make!(br#"{"orchard":["plum"]}"#);
+    let mut array = make!(br#"{"orchard":["apple",17,2.50,1e2,true,false,null,"",{"label":"pear"},["plum"]],"empty":[]}"#);
     assert_eq!(
         array.process_request_body().unwrap(),
         modsec::Outcome::Continue
     );
     assert!(!array.request_body_error());
+    let array_args = array.request_body_arguments().unwrap();
     assert_eq!(
-        array.request_body_arguments().unwrap()[0].name.as_bytes(),
-        b"json.orchard.array_0"
+        array_args.iter().map(|a| (a.name.as_bytes(), a.value.as_bytes())).collect::<Vec<_>>(),
+        vec![
+            (b"json.orchard.array_0".as_slice(), b"apple".as_slice()),
+            (b"json.orchard.array_1", b"17"),
+            (b"json.orchard.array_2", b"2.50"),
+            (b"json.orchard.array_3", b"1e2"),
+            (b"json.orchard.array_4", b"true"),
+            (b"json.orchard.array_5", b"false"),
+            (b"json.orchard.array_6", b""),
+            (b"json.orchard.array_7", b""),
+            (b"json.orchard.array_8.label", b"pear"),
+            (b"json.orchard.array_9.array_0", b"plum"),
+        ]
     );
-    assert_eq!(
-        array.request_body_arguments().unwrap()[0].value.as_bytes(),
-        b"plum"
-    );
+    assert!(!array_args.iter().any(|a| a.name.as_bytes() == b"json.empty"));
+
 }
 
 #[test]
