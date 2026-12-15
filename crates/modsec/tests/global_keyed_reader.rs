@@ -491,3 +491,39 @@ fn global_unset_invalid_member_is_load_error_without_mutation() {
         Some(b"keep".to_vec())
     );
 }
+
+#[test]
+fn global_setvar_in_chain_is_visible_to_child_only_after_starter_matches() {
+    use modsec::collections::GlobalCollection;
+    let state = GlobalCollection::new();
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecAction \"id:217110,phase:1,initcol:global=fruit,pass,nolog\"\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:217111,phase:1,pass,nolog,chain,setvar:GLOBAL.starter=apple\"\n",
+        "SecRule GLOBAL.starter \"@streq apple\" \"setvar:GLOBAL.child=pear\"\n",
+    )).unwrap().with_global_state(&state);
+    let mut matched = rules.transaction(Request::new("POST"));
+    assert_eq!(
+        matched.process_request_headers().unwrap(),
+        Outcome::Continue
+    );
+    let mut missed = rules.transaction(Request::new("GET"));
+    assert_eq!(missed.process_request_headers().unwrap(), Outcome::Continue);
+    let read = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecAction \"id:217112,phase:1,initcol:global=fruit,pass,nolog\"\n",
+            "SecRule GLOBAL.starter \"@streq apple\" \"id:217113,phase:1,deny,status:431,nolog\"\n",
+            "SecRule GLOBAL.child \"@streq pear\" \"id:217114,phase:1,deny,status:432,nolog\"\n",
+        ))
+        .unwrap()
+        .with_global_state(&state);
+    let mut tx = read.transaction(Request::new("GET"));
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 431,
+            rule_id: 217113
+        }
+    );
+}

@@ -1424,6 +1424,53 @@ pub(super) fn request_headers(
                     let crate::RuleAction::SetVar { expression } = action else {
                         continue;
                     };
+                    // Chain-member collection writes are observable before the
+                    // next member is evaluated (and survive a later link miss).
+                    let global_setvar =
+                        [b"setvar:GLOBAL.".as_slice(), b"setvar:GLOBAL:".as_slice()]
+                            .into_iter()
+                            .find_map(|prefix| {
+                                expression
+                                    .get(..prefix.len())
+                                    .filter(|p| p.eq_ignore_ascii_case(prefix))
+                                    .map(|_| &expression[prefix.len()..])
+                            });
+                    if let Some(rest) = global_setvar {
+                        let separator = rest.iter().position(|b| *b == b'=').ok_or_else(|| {
+                            StateError::InvalidSetVar(
+                                String::from_utf8_lossy(expression).into_owned(),
+                            )
+                        })?;
+                        let name = std::str::from_utf8(&rest[..separator]).map_err(|_| {
+                            StateError::InvalidSetVar(
+                                String::from_utf8_lossy(expression).into_owned(),
+                            )
+                        })?;
+                        if name.is_empty()
+                            || !name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_')
+                        {
+                            return Err(StateError::InvalidSetVar(
+                                String::from_utf8_lossy(expression).into_owned(),
+                            )
+                            .into());
+                        }
+                        let value = state.expand_global_setvar_value(
+                            &rest[separator + 1..],
+                            matched.as_ref().map(|(v, n)| (v.as_slice(), n.as_slice())),
+                            Some(request.method()),
+                            Some(request),
+                            global_binding,
+                            global_collection_key.as_deref().unwrap_or(""),
+                        )?;
+                        global_binding
+                            .set_for(
+                                global_collection_key.as_deref().unwrap_or(""),
+                                name.to_ascii_lowercase(),
+                                value,
+                            )
+                            .map_err(StateError::from)?;
+                        continue;
+                    }
                     if !is_ordinary_tx_setvar(expression) {
                         continue;
                     }
@@ -1795,6 +1842,9 @@ pub(super) fn request_headers(
                                     .map(|_| &expression[prefix.len()..])
                             });
                     if let Some(rest) = global_setvar {
+                        if is_chain {
+                            continue;
+                        }
                         let separator = rest.iter().position(|b| *b == b'=').ok_or_else(|| {
                             StateError::InvalidSetVar(
                                 String::from_utf8_lossy(expression).into_owned(),
