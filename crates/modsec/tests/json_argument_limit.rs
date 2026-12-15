@@ -6,6 +6,7 @@ type RunResult = (
     usize,
     Outcome,
     Vec<(String, Option<String>)>,
+    Option<bool>,
 );
 
 fn run(body: &'static [u8]) -> RunResult {
@@ -42,13 +43,16 @@ fn run(body: &'static [u8]) -> RunResult {
             .iter()
             .map(|message| (message.rule_id.to_string(), message.logdata.clone()))
             .collect(),
+        tx.request_body_processor_error(),
     )
 }
 
 #[test]
 fn json_count_caps_combined_arguments_and_preserves_processor_error() {
-    let (error, _, length, outcome, messages) = run(br#"{"apple":"red","pear":"green"}"#);
+    let (error, _, length, outcome, messages, processor_error) =
+        run(br#"{"apple":"red","pear":"green"}"#);
     assert!(!error);
+    assert_eq!(processor_error, Some(false));
     assert_eq!(length, 30);
     assert_eq!(outcome, Outcome::Continue);
     assert!(messages.iter().any(|(id, _)| id == "982707"));
@@ -68,9 +72,10 @@ fn json_count_caps_combined_arguments_and_preserves_processor_error() {
         messages.iter().any(|(id, _)| id == "982702"),
         "{messages:?}"
     );
-    let (error, message, length, outcome, messages) =
+    let (error, message, length, outcome, messages, processor_error) =
         run(br#"{"apple":"red","pear":"green","plum":"purple"}"#);
     assert!(error);
+    assert_eq!(processor_error, Some(true));
     assert!(message.unwrap().contains("SecArgumentsLimit"));
     assert_eq!(length, 46);
     for id in ["982701", "982703", "982705", "982702"] {
@@ -108,6 +113,7 @@ fn non_json_body_processor_status_stays_empty() {
     let mut tx = rules.transaction(request);
     tx.process_request_headers().unwrap();
     tx.process_request_body().unwrap();
+    assert_eq!(tx.request_body_processor_error(), None);
     let ids: Vec<_> = tx
         .messages()
         .iter()

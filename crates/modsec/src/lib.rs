@@ -3243,6 +3243,15 @@ impl<'s, 'r> Transaction<'s, 'r> {
         self.request_body_error
     }
 
+    /// The distinct request-body processor status for host readback.
+    ///
+    /// `None` represents the native empty value when no applicable processor
+    /// status was written; `Some(false)` and `Some(true)` represent `0` and
+    /// `1`, respectively. This is independent from [`Self::request_body_error`].
+    pub fn request_body_processor_error(&self) -> Option<bool> {
+        self.state.request_body_processor_error()
+    }
+
     /// Diagnostic returned by the selected request-body parser, if any.
     pub fn request_body_error_message(&self) -> Option<&str> {
         self.request_body_error_message.as_deref()
