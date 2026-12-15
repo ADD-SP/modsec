@@ -63,6 +63,27 @@
 //! assert_eq!(outcomes[0], RuleEvent { rule_id: 7001, matched: false, intervention: None });
 //! assert_eq!(outcomes[1], RuleEvent { rule_id: 7002, matched: true, intervention: Some(403) });
 //! ```
+//!
+//! # Retained message observation
+//!
+//! ```
+//! use modsec::{Engine, MessageObservation, Observer, PhaseEvent, Request};
+//! use std::sync::{Arc, Mutex};
+//! #[derive(Clone, Debug, Default)]
+//! struct Messages(Arc<Mutex<Vec<(u64, u8, usize, u32)>>>);
+//! impl Observer for Messages {
+//!     fn on_phase(&self, _: PhaseEvent) {}
+//!     fn on_message(&self, e: MessageObservation<'_>) {
+//!         self.0.lock().unwrap().push((e.transaction_id, e.phase, e.occurrence, e.message.rule_id));
+//!     }
+//! }
+//! let events = Messages::default();
+//! let rules = Engine.load(concat!("SecRuleEngine On\n", "SecRule REQUEST_METHOD \"@streq GET\" \"id:7101,phase:1,pass,msg:'fruit'\"")).unwrap()
+//!     .with_phase_observer(events.clone());
+//! let mut tx = rules.transaction(Request::new("GET"));
+//! tx.process_request_headers().unwrap();
+//! assert_eq!(events.0.lock().unwrap().as_slice(), &[(tx.observer_transaction_id(), 1, 0, 7101)]);
+//! ```
 
 use operators::{NumericOperator, StringOperator};
 pub mod clock;
@@ -342,6 +363,13 @@ pub trait Observer: Send + Sync + fmt::Debug {
     fn on_rule_context(&self, event: RuleObservation) {
         self.on_rule(event.rule);
     }
+    /// Observe a message only after it has been retained by the transaction.
+    /// `occurrence` is its zero-based position in that transaction's `messages()`
+    /// sequence, including messages from earlier phases. Called after the matching
+    /// rule callback; phase-finished callbacks occur after all message callbacks.
+    /// No ordering is guaranteed between concurrent transactions. The borrowed
+    /// record is read-only and valid only during this synchronous call.
+    fn on_message(&self, _event: MessageObservation<'_>) {}
     /// Observe a request phase boundary. Events contain summaries, not request data.
     /// A panic is swallowed when the process uses unwinding; aborting panics remain
     /// process-fatal.
@@ -352,6 +380,19 @@ pub trait Observer: Send + Sync + fmt::Debug {
     fn on_phase_context(&self, event: PhaseObservation) {
         self.on_phase(event.phase);
     }
+}
+
+/// A retained rule message correlated with its transaction and phase.
+#[derive(Debug, Clone, Copy)]
+pub struct MessageObservation<'a> {
+    /// Existing process-local transaction token.
+    pub transaction_id: u64,
+    /// Rule evaluation phase (1–5).
+    pub phase: u8,
+    /// Stable zero-based position in the transaction's retained message list.
+    pub occurrence: usize,
+    /// The exact retained record; duplicate message text remains distinguishable.
+    pub message: &'a RuleMessage,
 }
 
 /// Successful ordinary transaction-local TX assignment, reported at its action point.
@@ -706,6 +747,17 @@ pub struct RuleSet {
     unicode_map: Option<UnicodeMap>,
 }
 impl RuleSet {
+    /// Return a new immutable ruleset sharing an explicitly selected host GLOBAL namespace.
+    ///
+    /// This is opt-in: ordinary independent loads have isolated GLOBAL state.
+    /// Transactions created before this call retain their original binding; new
+    /// transactions from the returned ruleset use `state`. The unrelated
+    /// `CollectionStore` exposed by [`RuleSet::collections`] remains separate.
+    pub fn with_global_state(mut self, state: &collections::GlobalCollection) -> Self {
+        self.global_collection = state.clone();
+        self
+    }
+
     /// Return the declaration location for a uniquely numbered rule loaded from files.
     /// Rules loaded from in-memory text have no fabricated filesystem location.
     ///
@@ -2310,7 +2362,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
                             .into_iter()
                             .map(|value| OwnedArgument {
                                 name: crate::fields::ArgumentBytes::Decoded(
-                                    format!("xml.{}", value.attribute.unwrap_or_default())
+                                    format!("xml.{}", value.element_path.unwrap_or_default())
                                         .into_bytes(),
                                 ),
                                 value: crate::fields::ArgumentBytes::Decoded(
@@ -2591,7 +2643,29 @@ impl<'s, 'r> Transaction<'s, 'r> {
     }
 
     fn process_phase_once(&mut self, phase: u8) -> Result<Outcome, TransactionError> {
-        self.process_phase_once_with_request(phase, self.request)
+        // URI-derived arguments are owned once by the transaction. Rebuild only
+        // the borrowed field descriptors for this evaluation; never decode or
+        // copy the argument bytes again. Explicit caller-provided sources remain
+        // on the original Request and take precedence.
+        let owned_query_arguments = self.query_arguments.take();
+        let query_arguments: Vec<Argument<'_>> = owned_query_arguments
+            .as_deref()
+            .unwrap_or_default()
+            .iter()
+            .map(|argument| Argument {
+                name: argument.name.as_bytes(),
+                value: argument.value.as_bytes(),
+            })
+            .collect();
+        let request = if owned_query_arguments.is_some() {
+            self.request
+                .with_argument_sources(Some(&query_arguments), self.request.form_arguments())
+        } else {
+            self.request
+        };
+        let result = self.process_phase_once_with_request(phase, request);
+        self.query_arguments = owned_query_arguments;
+        result
     }
 
     fn process_phase_once_with_request(
@@ -3315,6 +3389,92 @@ SecRule MATCHED_VARS "@streq apple"
         let mut fresh = rules.transaction(Request::new("GET"));
         assert_eq!(
             fresh.process_request_headers().unwrap(),
+            super::Outcome::Continue
+        );
+    }
+
+    #[test]
+    fn matched_vars_names_reads_chain_target_names_not_values() {
+        let rules = Engine
+            .load(
+                r#"SecRuleEngine On
+SecRule REQUEST_HEADERS:Fruit "@streq pear" "id:900097,phase:1,deny,status:457,chain"
+SecRule MATCHED_VARS_NAMES "@streq REQUEST_HEADERS:Fruit"
+"#,
+            )
+            .unwrap();
+        let headers = [Header {
+            name: b"Fruit",
+            value: b"pear",
+        }];
+        let mut tx = rules.transaction(Request::new("GET").with_headers(&headers));
+        assert_eq!(
+            tx.process_request_headers().unwrap(),
+            super::Outcome::Deny {
+                status: 457,
+                rule_id: 900097
+            }
+        );
+    }
+
+    #[test]
+    fn matched_vars_names_bare_target_distinguishes_names_and_cleans_up() {
+        let name_rules = Engine
+            .load(
+                r#"SecRuleEngine On
+SecRule ARGS:apple "@streq pear" "id:900098,phase:1,deny,status:461,chain"
+SecRule MATCHED_VARS_NAMES "@streq ARGS:apple" "chain"
+SecRule REQUEST_METHOD "@streq GET"
+"#,
+            )
+            .unwrap();
+        let request = || Request::with_uri(b"GET", b"/fruit?apple=pear");
+        let mut tx = name_rules.transaction(request());
+        assert_eq!(
+            tx.process_request_headers().unwrap(),
+            super::Outcome::Deny {
+                status: 461,
+                rule_id: 900098
+            }
+        );
+        let mut fresh = name_rules.transaction(Request::with_uri(b"GET", b"/fruit?orange=lime"));
+        assert_eq!(
+            fresh.process_request_headers().unwrap(),
+            super::Outcome::Continue
+        );
+        let mut repeated = name_rules.transaction(request());
+        assert_eq!(
+            repeated.process_request_headers().unwrap(),
+            super::Outcome::Deny {
+                status: 461,
+                rule_id: 900098
+            }
+        );
+
+        let value_rules = Engine
+            .load(
+                r#"SecRuleEngine On
+SecRule ARGS:apple "@streq pear" "id:900099,phase:1,deny,status:462,chain"
+SecRule MATCHED_VARS "@streq ARGS:apple" "chain"
+SecRule REQUEST_METHOD "@streq GET"
+"#,
+            )
+            .unwrap();
+        let mut tx = value_rules.transaction(request());
+        assert_eq!(
+            tx.process_request_headers().unwrap(),
+            super::Outcome::Continue
+        );
+        let independent = Engine
+            .load(
+                r#"SecRule ARGS:apple "@streq pear" "id:900100,phase:1,pass,nolog"
+SecRule MATCHED_VARS_NAMES "@streq ARGS:apple" "id:900101,phase:1,deny,status:460"
+"#,
+            )
+            .unwrap();
+        let mut tx = independent.transaction(request());
+        assert_eq!(
+            tx.process_request_headers().unwrap(),
             super::Outcome::Continue
         );
     }

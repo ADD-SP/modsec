@@ -23,3 +23,24 @@ candidate-keyI load=1 errors= intervention=1 status=453
 candidate-keyII load=1 errors= intervention=1 status=453
 ```
 Both distinct plain scalar values independently trigger with the same prefix chain. This is direct positive native evidence that the plural target exposes both chain-link matches. It does not infer map keys, ordering, duplicate handling, or missing semantics. No CRS transaction was run.
+
+## §5.5 gap evidence: ordinary bare `MATCHED_VARS_NAMES` target
+
+Source: `plural-name-probe.cpp` (SHA-256 `c77606dc950d4af04d3745281a217a7d6c6be29320e7174e99abd385f33c49cb`), delivered by Designer agent-1421 (source artifact `f79cc20a-5cd4-43dd-a024-9872eb212e1e`). Raw public-API stdout: artifact `ce7784bc-7ca3-447e-b78f-238d94d57633` (SHA-256 `b1c0931d31fc9124776a587b4475501ad0579c7d369a79b94744c85fbc5079e3`). Reproduce from repository root in the assigned ModSecurity v3.0.17 environment (pkg-config reports 3.0.17; g++ 14.2.0):
+
+```sh
+g++ -std=c++17 -O2 verification/gaps/matched-vars/plural-name-probe.cpp -o /tmp/name-probe $(pkg-config --cflags --libs modsecurity)
+/tmp/name-probe
+```
+
+The probe reports `VERSION ModSecurity v3.0.17 (Linux)`. It uses only synthetic query strings `/fruit?apple=pear` and `/fruit?orange=lime`, creates fresh transactions for every case, and sends no external traffic. Example exact rules and result from the raw output:
+
+```apache
+SecRule ARGS:apple "@streq pear" "id:592001,phase:1,deny,status:419,log,msg:'fruit chain',t:none,chain"
+SecRule MATCHED_VARS_NAMES "@streq ARGS:apple" "t:none,chain"
+SecRule REQUEST_METHOD "@streq GET" "t:none"
+```
+
+`LOAD 1`, and `/fruit?apple=pear` reports `intervention=1 disruptive=1 status=419`; `/fruit?orange=lime` reports `intervention=0 disruptive=0 status=200`. Replacing the target with `MATCHED_VARS @streq ARGS:apple` does not trigger, while `MATCHED_VARS @streq pear` does, directly distinguishing the name and value targets. For continuation, changing the expected name to `ARGS:orange` makes the chain non-intervening for apple input; the successful starter alone is insufficient. With a preceding independent `ARGS:apple` pass rule, separate `MATCHED_VARS_NAMES @streq ARGS:apple` and `@streq pear` deny rules both report no intervention, establishing cleanup after a completed rule. A chain starter on `REQUEST_METHOD` followed by the name predicate has no intervention, establishing an empty fresh context. Repeating apple/orange/apple in independent transactions produces deny/continue/deny, with no cross-transaction leakage.
+
+Scope is limited to ordinary bare-target `@streq` chain/name behavior and the tested `@rx .` independent predicate, with these synthetic args and controls. It does not establish keyed, regex-target, macro, ordering, duplicate, or byte-edge behavior. The Rust public API regressions assert actual intervention/status outcomes for matched-name versus matched-value chains, chain continuation, cleanup before an independent rule, and isolation in new transactions; unsupported forms remain unclaimed.
