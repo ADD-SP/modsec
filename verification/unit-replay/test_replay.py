@@ -83,6 +83,29 @@ class ExpectationTests(unittest.TestCase):
         self.assertIsNone(result["observation"])
         self.assertEqual(result["adapter_error"], "malformed_adapter_output")
 
+    def test_stream_invocation_faults_continue_and_preserve_partial_bytes(self):
+        import base64, json
+        fixtures = [("fault", {"name": "contains", "input": "a", "param": "a", "ret": 1}),
+                    ("ok", {"name": "contains", "input": "b", "param": "b", "ret": 0})]
+        entries = [(dict(category="operators", source=name, ordinal=i), case)
+                   for i, (name, case) in enumerate(fixtures, 1)]
+        output = Path("/tmp/unit-replay-stream-fault-kat.jsonl")
+        calls = iter([subprocess.TimeoutExpired("adapter", 1, output=b"partial", stderr=b"timeout"),
+                      SimpleNamespace(stdout=b"observed\t0\n", stderr=b"", returncode=0)])
+        def invoke(*args, **kwargs):
+            result = next(calls)
+            if isinstance(result, BaseException): raise result
+            return result
+        with patch.object(replay, "rows", return_value=iter(entries)), \
+             patch.object(replay.subprocess, "run", side_effect=invoke), \
+             patch("sys.argv", ["replay.py", "--mode", "stream", "--output", str(output)]):
+            replay.main()
+        rows = [json.loads(line) for line in output.read_text().splitlines()]
+        self.assertEqual([row["id"] for row in rows], ["operators:fault#1", "operators:ok#2"])
+        self.assertEqual(rows[0]["adapter_error"], "adapter_timeout")
+        self.assertEqual(base64.b64decode(rows[0]["adapter_stdout_base64"]), b"partial")
+        self.assertEqual(rows[1]["assertion"], "pass")
+
 
     def test_batch_call_path_assigns_only_cardinality_checked_results(self):
         import json

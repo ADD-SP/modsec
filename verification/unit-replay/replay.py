@@ -135,11 +135,21 @@ def main():
                                       "adapter_stdout_base64": base64.b64encode(proc.stdout).decode("ascii")}
     else:
         for index, request in requests:
-            proc = subprocess.run(binary, cwd=ROOT, input=request.encode(), capture_output=True)
-            results[index] = {**parse_stream_response(proc.stdout, proc.returncode),
-                              "adapter_returncode": proc.returncode,
-                              "adapter_stderr": proc.stderr.decode("utf-8", errors="replace") if proc.returncode else None,
-                              "adapter_stdout_base64": base64.b64encode(proc.stdout).decode("ascii")}
+            try:
+                proc = subprocess.run(binary, cwd=ROOT, input=request.encode(), capture_output=True, timeout=60)
+                results[index] = {**parse_stream_response(proc.stdout, proc.returncode),
+                                  "adapter_returncode": proc.returncode,
+                                  "adapter_stderr": proc.stderr.decode("utf-8", errors="replace"),
+                                  "adapter_stdout_base64": base64.b64encode(proc.stdout).decode("ascii")}
+            except (OSError, subprocess.TimeoutExpired) as exc:
+                stdout, stderr = getattr(exc, "stdout", None) or b"", getattr(exc, "stderr", None) or b""
+                if isinstance(stdout, str): stdout = stdout.encode("utf-8", errors="replace")
+                if isinstance(stderr, str): stderr = stderr.encode("utf-8", errors="replace")
+                results[index] = {"observation": None,
+                                  "adapter_error": "adapter_timeout" if isinstance(exc, subprocess.TimeoutExpired) else "adapter_invocation_error",
+                                  "adapter_returncode": None,
+                                  "adapter_stderr": stderr.decode("utf-8", errors="replace") or str(exc),
+                                  "adapter_stdout_base64": base64.b64encode(stdout).decode("ascii")}
     args.output.parent.mkdir(parents=True, exist_ok=True)
     counts = {"total": len(entries), "supported": 0, "unsupported": 0, "invalid_data": 0,
               "observed": 0, "assertion_pass": 0, "assertion_fail": 0, "missing": 0}

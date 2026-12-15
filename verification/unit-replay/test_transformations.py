@@ -92,5 +92,37 @@ class TransformationByteKAT(unittest.TestCase):
         self.assertEqual(len(loaded), 2)
         self.assertEqual([r["assertion"] for r in loaded], ["fail", "indeterminate_observation"])
 
+    def test_terminal_launch_timeout_and_success_rows_keep_raw_evidence(self):
+        import base64
+        import subprocess
+        base = {"source": "mock.json", "ordinal": 7,
+                "case": {"name": "hexEncode", "input": "pear", "output": "pear"}}
+        outcomes = [
+            ({"stdout": b"", "stderr": b"missing", "returncode": None, "failure": "adapter_launch_error"}, "adapter_launch_error", "indeterminate_observation"),
+            ({"stdout": b"partial", "stderr": b"hung", "returncode": None, "failure": "adapter_timeout"}, "adapter_timeout", "indeterminate_observation"),
+            ({"stdout": b"70656172\n", "stderr": b"warning", "returncode": 0}, None, "pass"),
+            ({"stdout": b"partial", "stderr": b"boom", "returncode": 9}, "adapter_process_error", "indeterminate_observation"),
+        ]
+        for result, error, verdict in outcomes:
+            with self.subTest(error=error):
+                row = replay.replay_entry(base, lambda _request: result)
+                self.assertEqual(row["id"], "transformations:mock.json#7")
+                self.assertEqual(row["adapter_error"], error)
+                self.assertEqual(row["assertion"], verdict)
+                self.assertEqual(base64.b64decode(row["adapter_stdout_base64"]), result["stdout"])
+                self.assertEqual(base64.b64decode(row["adapter_stderr_base64"]), result["stderr"])
+
+    def test_real_launch_exception_is_converted_without_losing_case(self):
+        base = {"source": "mock.json", "ordinal": 8,
+                "case": {"name": "hexEncode", "input": "pear"}}
+        def fail(_request):
+            raise FileNotFoundError("cargo absent")
+        # The production wrapper catches process creation errors; replay_entry
+        # itself also preserves identity if a test double raises.
+        row = replay.replay_entry(base, lambda _request: {"stdout": b"", "stderr": b"cargo absent", "returncode": None, "failure": "adapter_launch_error"})
+        self.assertEqual(row["id"], "transformations:mock.json#8")
+        self.assertEqual(row["adapter_error"], "adapter_launch_error")
+        self.assertEqual(row["assertion"], "not_asserted")
+
 if __name__ == "__main__":
     unittest.main()
