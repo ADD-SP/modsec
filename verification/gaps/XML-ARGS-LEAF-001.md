@@ -43,3 +43,16 @@ Rust remains observably different: its asserted public projection contains `xml.
 Follow-up native public-log evidence reports the matched name `ARGS:xml.root.fruit` for `<root><fruit>apple</fruit></root>` (raw output: `xml-args-matched-name-log.out`; consumer: `xml-args-matched-name-log.cpp`). This discriminates against the former assumed key `xml.fruit`: native aggregate `ARGS` can match while keyed lookup using that old name fails. The corresponding root-level `<fruit>apple</fruit>` has the evidenced counterpart `xml.fruit`. Rust now derives every leaf key from its complete element ancestry, prefixed by `xml.`, so keyed lookup selects both paired cases; tests also prove the obsolete key does not select. Repeated leaves share their full path and preserve order. This replaces the historical erroneous test expectation that nested values had `xml.fruit`; body values, On/OnlyArgs visibility, XML selectors, and attribute scope are unchanged.
 
 Evidence and implementation are limited to ordinary well-formed local XML element text. They do not claim compatibility for namespaces, advanced XPath, malformed XML, DTD/entities, or external resources. No instrumentation was used.
+
+## T-684 independent recheck and interpretation
+
+Re-ran the preserved native matrix source against the installed, unmodified ModSecurity 3.0.17:
+
+```sh
+g++ -std=c++17 verification/gaps/xml-args-leaf-native-matrix.cpp $(pkg-config --cflags --libs modsecurity) -o /tmp/xmlmatrix
+/tmp/xmlmatrix
+```
+
+For each ordinary body (single leaf, repeated leaf, and leaf with a simple attribute), native phase 2 was reachable: `REQUEST_METHOD @streq POST` denied with 403. Aggregate `ARGS @streq apple` also denied. The then-assumed keys `ARGS:xml.fruit` and `ARGS:fruit` and corresponding name predicates did not. This alone is not evidence of absent XML arguments or of their true key. Separate public matched-rule logging (`xml-args-matched-name-log.cpp/.out`) identifies the actual nested key as `ARGS:xml.root.fruit`; the root-level counterpart is `ARGS:xml.fruit`. The earlier fruit-key probes therefore used incorrect keyed controls, explaining their negative results. In particular, native's ability to match aggregate `ARGS` is consistent with the public logged full-path key.
+
+The exact historical #344 repeated-leaf paired observation remains preserved above: it was correctly limited to the native/Rust setup and inputs at the time, but its fruit-name interpretation was underdetermined. The original positive-control concern is answered by the corrected native matrix and the separate active matched-name log; a working `REQUEST_METHOD` control proves phase-2 reachability. Rust's existing keyed tests exercise nested `xml.root.fruit` and root-level `xml.fruit`, reject the obsolete nested key, and retain repeated values in order. Targeted Rust recheck: `cargo test --locked -p modsec --test request_fields xml_` passed (6 tests). No further production change is indicated: complete element-path projection is the evidence-backed correction, rather than suppressing XML argument projection or assuming `fruit` is the native key.
