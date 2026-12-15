@@ -1443,6 +1443,7 @@ pub(super) fn compile(
                                     | "MULTIPART_STRICT_ERROR"
                                     | "MULTIPART_BOUNDARY_QUOTED"
                                     | "XML"
+                                    | "TIME_EPOCH"
                             ) && target.selector.is_none()
                             || variables.get(&family).is_some()
                             || (selector.contains(':')
