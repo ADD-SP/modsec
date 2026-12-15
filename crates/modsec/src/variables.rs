@@ -412,6 +412,9 @@ impl RequestVariables {
             if family.eq_ignore_ascii_case(b"MULTIPART_PART_HEADERS") {
                 return Some(multipart_header_values(request, Some(key)));
             }
+            if family.eq_ignore_ascii_case(b"MULTIPART_NAME") {
+                return Some(multipart_name_values(request, Some(key)));
+            }
             if family.eq_ignore_ascii_case(b"FILES") {
                 return Some(file_values(request, Some(key)));
             }
@@ -447,6 +450,7 @@ impl RequestVariables {
                 bytes: Cow::Borrowed(processor.as_bytes()),
             }]),
             b"MULTIPART_PART_HEADERS" => Some(multipart_header_values(request, None)),
+            b"MULTIPART_NAME" => Some(multipart_name_values(request, None)),
             b"MULTIPART_BOUNDARY_QUOTED" => request
                 .multipart_boundary_quoted()
                 .map(|quoted| one(if quoted { b"1" } else { b"0" }))
@@ -789,6 +793,15 @@ fn multipart_header_values<'a>(request: &'a Request<'_>, wanted: Option<&[u8]>) 
         }
     }
     values
+}
+
+fn multipart_name_values<'a>(request: &'a Request<'_>, wanted: Option<&[u8]>) -> Vec<Value<'a>> {
+    let Some(arguments) = request.multipart_arguments() else {
+        return Vec::new();
+    };
+    arguments.iter().filter(|arg| wanted.is_none_or(|key| arg.name.as_bytes().eq_ignore_ascii_case(key)))
+        .map(|arg| Value { key: Some(arg.name.as_bytes()), bytes: Cow::Borrowed(arg.name.as_bytes()) })
+        .collect()
 }
 
 fn file_values<'a>(request: &'a Request<'_>, wanted: Option<&[u8]>) -> Vec<Value<'a>> {
