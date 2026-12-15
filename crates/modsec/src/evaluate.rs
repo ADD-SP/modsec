@@ -19,6 +19,30 @@ fn apply_rule_transformations<'a>(
         .map_err(crate::extension::TransformationFailure::into_transaction_error)
 }
 
+fn group_bare_argument_candidates<'a>(
+    values: Vec<crate::variables::Value<'a>>,
+) -> Vec<crate::variables::Value<'a>> {
+    let mut names: Vec<&[u8]> = Vec::new();
+    for value in &values {
+        if let Some(name) = value.key
+            && !names.contains(&name)
+        {
+            names.push(name);
+        }
+    }
+    let mut grouped = Vec::with_capacity(values.len());
+    for name in names {
+        grouped.extend(
+            values
+                .iter()
+                .filter(|value| value.key == Some(name))
+                .cloned(),
+        );
+    }
+    grouped.extend(values.into_iter().filter(|value| value.key.is_none()));
+    grouped
+}
+
 pub(super) struct EvaluationStage<'a> {
     pub phase: u8,
     /// Borrow the transaction-owned mode instead of copying a phase snapshot.
@@ -810,6 +834,17 @@ pub(super) fn request_headers(
                             )
                         };
                         if let Some(values) = candidate_values {
+                            // v3.0.17's bare query collection evaluator groups
+                            // repeated names at the first occurrence of each
+                            // name, while preserving values within each group.
+                            // Keep this projection local to rule evaluation: the
+                            // request's stored arguments and host readback remain
+                            // in their original order.
+                            let values = if selector.eq_ignore_ascii_case("ARGS_GET") {
+                                group_bare_argument_candidates(values)
+                            } else {
+                                values
+                            };
                             for value in values {
                                 has_candidate = true;
                                 let candidates: Vec<Vec<u8>> = if multi_match {
@@ -918,9 +953,22 @@ pub(super) fn request_headers(
                                             name.extend_from_slice(key);
                                             name
                                         }
+                                        Some(key)
+                                            if !selector.contains(':')
+                                                && ["ARGS", "ARGS_GET", "ARGS_POST"]
+                                                    .iter()
+                                                    .any(|family| {
+                                                        selector.eq_ignore_ascii_case(family)
+                                                    }) =>
+                                        {
+                                            key.to_vec()
+                                        }
                                         _ => selector.as_bytes().to_vec(),
                                     };
-                                    if effective_match && matched_context.is_none() {
+                                    if effective_match
+                                        && (matched_context.is_none()
+                                            || selector.eq_ignore_ascii_case("ARGS_GET"))
+                                    {
                                         matched_context =
                                             Some((candidate.to_vec(), matched_name.clone()));
                                     }
