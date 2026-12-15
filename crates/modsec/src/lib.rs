@@ -1168,6 +1168,145 @@ impl<'a> ConfigSource<'a> {
 #[derive(Debug, Default, Clone, Copy)]
 pub struct Engine;
 impl Engine {
+    /// Compile an engine-mode unit followed by an ordinary method-rule unit.
+    ///
+    /// This deliberately narrow composition API accepts only `SecRuleEngine`
+    /// in the first unit (or an empty unit), and `SecRuleEngine` plus
+    /// `REQUEST_METHOD` `SecRule` directives in the second. Other directives
+    /// and split/chained rule syntax are rejected, never discarded. If both
+    /// units set a mode, the first explicit mode controls the compiled set;
+    /// otherwise the second mode (or DetectionOnly default) applies. Rules are
+    /// compiled exactly once from the second unit and retain its origin.
+    /// `load_sources` remains the combined-stream API.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use modsec::{ConfigSource, Engine, Outcome, Request};
+    /// let rules = Engine.load_method_units(
+    ///     ConfigSource::new("mode.conf", "SecRuleEngine On\n"),
+    ///     ConfigSource::new("fruit.conf", "SecRule REQUEST_METHOD \"@streq PEAR\" \"id:82002,phase:1,deny,status:403,msg:'pear'\"\n"),
+    /// )?;
+    /// let mut tx = rules.transaction(Request::new("PEAR"));
+    /// assert_eq!(tx.process_request_headers()?, Outcome::Deny { status: 403, rule_id: 82002 });
+    /// # Ok::<(), Box<dyn std::error::Error>>(())
+    /// ```
+    pub fn load_method_units(
+        &self,
+        mode_unit: ConfigSource<'_>,
+        method_unit: ConfigSource<'_>,
+    ) -> Result<RuleSet, SourceError> {
+        fn mode_of(
+            text: &str,
+            path: &std::path::Path,
+            allowed_rules: bool,
+        ) -> Result<Option<RuleEngineMode>, SourceError> {
+            let mut mode = None;
+            for (index, line) in text.lines().enumerate() {
+                let s = line.trim();
+                if s.is_empty() || s.starts_with('#') {
+                    continue;
+                }
+                let lower = s.to_ascii_lowercase();
+                if lower.starts_with("secruleengine") {
+                    let fields: Vec<_> = s.split_ascii_whitespace().collect();
+                    if fields.len() != 2 || !fields[0].eq_ignore_ascii_case("SecRuleEngine") {
+                        return Err(SourceError::RuleAt {
+                            path: path.to_owned(),
+                            source: LoadError::unsupported(
+                                index + 1,
+                                "only a simple SecRuleEngine mode is supported in method-unit composition",
+                            ),
+                        });
+                    }
+                    let parsed = match fields[1].to_ascii_lowercase().as_str() {
+                        "on" => RuleEngineMode::On,
+                        "off" => RuleEngineMode::Off,
+                        "detectiononly" => RuleEngineMode::DetectionOnly,
+                        _ => {
+                            return Err(SourceError::RuleAt {
+                                path: path.to_owned(),
+                                source: LoadError::unsupported(
+                                    index + 1,
+                                    "unsupported SecRuleEngine mode",
+                                ),
+                            });
+                        }
+                    };
+                    if mode.replace(parsed).is_some() {
+                        return Err(SourceError::RuleAt {
+                            path: path.to_owned(),
+                            source: LoadError::unsupported(
+                                index + 1,
+                                "one SecRuleEngine directive per unit is supported",
+                            ),
+                        });
+                    }
+                } else if allowed_rules && lower.starts_with("secrule ") {
+                    let rest = s.get(8..).unwrap_or("");
+                    if !rest.to_ascii_lowercase().starts_with("request_method ") {
+                        return Err(SourceError::RuleAt {
+                            path: path.to_owned(),
+                            source: LoadError::unsupported(
+                                index + 1,
+                                "composition accepts only ordinary REQUEST_METHOD rules",
+                            ),
+                        });
+                    }
+                    let mut quotes = rest.match_indices('"').map(|(index, _)| index);
+                    let action_bounds = quotes.nth(2).zip(quotes.next());
+                    let has_chain_action = action_bounds.is_some_and(|(start, end)| {
+                        rest[start + 1..end]
+                            .split(',')
+                            .any(|action| action.trim().eq_ignore_ascii_case("chain"))
+                    });
+                    if has_chain_action || rest.contains('\\') {
+                        return Err(SourceError::RuleAt {
+                            path: path.to_owned(),
+                            source: LoadError::unsupported(
+                                index + 1,
+                                "split/chained SecRule syntax is unsupported in method-unit composition",
+                            ),
+                        });
+                    }
+                } else {
+                    return Err(SourceError::RuleAt {
+                        path: path.to_owned(),
+                        source: LoadError::unsupported(
+                            index + 1,
+                            "directive is outside the method-unit composition subset",
+                        ),
+                    });
+                }
+            }
+            Ok(mode)
+        }
+        let first_mode = mode_of(mode_unit.text, &mode_unit.path, false)?;
+        let second_mode = mode_of(method_unit.text, &method_unit.path, true)?;
+        let strip_mode = |unit: &ConfigSource<'_>| -> String {
+            unit.text
+                .lines()
+                .map(|line| {
+                    if line
+                        .trim()
+                        .to_ascii_lowercase()
+                        .starts_with("secruleengine")
+                    {
+                        ""
+                    } else {
+                        line
+                    }
+                })
+                .collect::<Vec<_>>()
+                .join("\n")
+        };
+        let second_text = strip_mode(&method_unit);
+        let mut rules = self.load_sources(&[ConfigSource::new(&method_unit.path, &second_text)])?;
+        rules.mode = first_mode
+            .or(second_mode)
+            .unwrap_or(RuleEngineMode::DetectionOnly);
+        Ok(rules)
+    }
     /// Load several in-memory rule units in order as one compilation.
     ///
     /// Each unit retains its own diagnostic origin, but directives are parsed
@@ -3063,6 +3202,11 @@ impl<'s, 'r> Transaction<'s, 'r> {
         } else {
             self.request
         };
+        let evaluation_request = if evaluation_request.request_body().is_some() {
+            evaluation_request.with_request_body(&[])
+        } else {
+            evaluation_request
+        };
         let evaluation_request = evaluation_request
             .without_response_status()
             .without_response_headers_and_protocol()
@@ -3598,6 +3742,17 @@ impl<'s, 'r> Transaction<'s, 'r> {
             .request_body_multipart_unmatched_boundary
             .map(|status| request.with_multipart_unmatched_boundary(status))
             .unwrap_or(request);
+        // Phase 2 computes a bounded inspected view retained by the transaction.
+        // Rebind only this rule-facing snapshot in subsequent stages; the public
+        // request and caller-owned bytes continue to borrow the original input.
+        let request = if phase > 2 && self.body_processed {
+            self.request_body_decision
+                .filter(|decision| decision.inspection_enabled())
+                .map(|decision| request.with_request_body(decision.inspected_body()))
+                .unwrap_or(request)
+        } else {
+            request
+        };
         let processed = match phase {
             2 => &mut self.body_processed,
             3 => &mut self.response_headers_processed,

@@ -658,7 +658,12 @@ impl RequestVariables {
                     .map(|(_, size)| size)
                     .sum(),
             )]),
-            b"REQUEST_BODY" => request.request_body().and_then(one),
+            // ModSecurity publishes REQUEST_BODY as a single scalar even when
+            // no body was supplied; in that case its value is empty.
+            b"REQUEST_BODY" => Some(vec![Value {
+                key: None,
+                bytes: Cow::Borrowed(request.request_body().unwrap_or(b"")),
+            }]),
             // v3 exposes a scalar byte count, including zero when no body was
             // supplied, independently of processor parsing.
             b"REQUEST_BODY_LENGTH" => Some(vec![Value {

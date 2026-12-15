@@ -1981,6 +1981,8 @@ pub(super) fn compile(
                                     s.eq_ignore_ascii_case("id")
                                         || s.eq_ignore_ascii_case("msg")
                                         || s.eq_ignore_ascii_case("rev")
+                                        || s.eq_ignore_ascii_case("severity")
+                                        || s.eq_ignore_ascii_case("logdata")
                                 }))
                             && variables.get(&family).is_none()
                         {
