@@ -48,5 +48,20 @@ class TransformationByteKAT(unittest.TestCase):
         self.assertTrue(replay.has_indeterminate(r"\xG1"))
         self.assertEqual(replay.upstream_json2bin(r"\xG1"), r"\xG1")
 
+    def test_transport_records_are_terminal_and_strict(self):
+        self.assertEqual(replay.parse_adapter_output(b"70656172\n"), (b"pear", None))
+        self.assertEqual(replay.parse_adapter_output(b"70656172\n", 2), (None, "adapter_process_error"))
+        self.assertEqual(replay.parse_adapter_output(b"70656172"), (None, "malformed_or_truncated_adapter_output"))
+        self.assertEqual(replay.parse_adapter_output(b"70656172\nextra\n"), (None, "malformed_or_truncated_adapter_output"))
+        self.assertEqual(replay.parse_adapter_output(b"zz\n"), (None, "malformed_adapter_output"))
+
+    def test_expected_output_states_are_not_collapsed(self):
+        # A fixture without output is not asserted; malformed and ambiguous
+        # expectations remain distinct and retain their source value.
+        self.assertEqual(replay.decode_expected({}), ("not_asserted", None))
+        self.assertEqual(replay.decode_expected({"output": 7}), ("invalid_expected_output", None))
+        self.assertEqual(replay.decode_expected({"output": r"\xG1"}), ("indeterminate_expected_output", None))
+        self.assertEqual(replay.decode_expected({"output": r"ordinary\x41"}), ("assertable", b"ordinaryA"))
+
 if __name__ == "__main__":
     unittest.main()
