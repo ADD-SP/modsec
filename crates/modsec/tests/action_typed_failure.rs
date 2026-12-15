@@ -28,6 +28,22 @@ impl Action for Fails {
     }
 }
 #[derive(Debug)]
+struct TypedFails(Arc<Mutex<Vec<&'static str>>>);
+impl Action for TypedFails {
+    fn execute(&self, _: &mut ActionContext<'_>) -> Result<(), ActionError> {
+        Ok(())
+    }
+    fn try_execute_with_view(
+        &self,
+        _: &mut ActionContext<'_>,
+        _: Option<&Request<'_>>,
+        _: modsec::defaults::Phase,
+    ) -> Result<(), ActionFailure> {
+        self.0.lock().unwrap().push("fails");
+        Err(ActionFailure::new(Cause))
+    }
+}
+#[derive(Debug)]
 struct Trace(Arc<Mutex<Vec<&'static str>>>, &'static str, bool);
 impl Action for Trace {
     fn execute(&self, _: &mut ActionContext<'_>) -> Result<(), ActionError> {
@@ -41,11 +57,25 @@ impl Action for Trace {
 }
 #[test]
 fn typed_cause_survives_actual_loaded_rule_execution() {
+    let trace = Arc::new(Mutex::new(Vec::new()));
     let mut actions = ActionRegistry::new();
-    actions.register("fails", Fails).unwrap();
+    actions
+        .register("prior", Trace(trace.clone(), "prior", false))
+        .unwrap();
+    actions
+        .register("fails", TypedFails(trace.clone()))
+        .unwrap();
+    actions
+        .register("later", Trace(trace.clone(), "later", false))
+        .unwrap();
     let rules = Engine
         .load_with_actions(
-            "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq GET\" \"id:777,phase:1,pass,fails\"",
+            concat!(
+                "SecRuleEngine On\n",
+                "SecAction \"id:776,phase:1,pass,prior\"\n",
+                "SecRule REQUEST_METHOD \"@streq GET\" \"id:777,phase:1,pass,msg:'typed reached',fails\"\n",
+                "SecAction \"id:778,phase:1,pass,later\"",
+            ),
             &actions,
         )
         .unwrap();
@@ -53,6 +83,9 @@ fn typed_cause_survives_actual_loaded_rule_execution() {
     let error = tx.process_request_headers().unwrap_err();
     assert!(matches!(error, TransactionError::ActionFailure(_)));
     assert!(error.source().unwrap().source().unwrap().is::<Cause>());
+    assert_eq!(*trace.lock().unwrap(), ["prior", "fails"]);
+    assert!(tx.messages().iter().all(|message| message.rule_id != 777));
+    assert!(tx.messages().iter().all(|message| message.rule_id != 778));
 }
 
 #[test]
