@@ -1828,6 +1828,20 @@ pub struct RuleMessageContext {
 }
 
 impl<'s, 'r> Transaction<'s, 'r> {
+    fn refresh_message_contexts(&mut self) {
+        self.message_contexts = self
+            .messages
+            .iter()
+            .map(|message| RuleMessageContext {
+                transaction_id: message.transaction_id,
+                phase: message.phase,
+                decision: message.decision,
+                status: message.status,
+                origin: message.origin.clone(),
+            })
+            .collect();
+    }
+
     /// Return this transaction's opaque process-local observer correlation token.
     /// It is stable during this transaction and must not be persisted or treated as
     /// a request identifier.
@@ -2232,6 +2246,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 });
             }
         }
+        self.refresh_message_contexts();
         let outcome = match evaluated {
             Ok(result) => result,
             Err(error) => {
@@ -2663,6 +2678,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             &mut self.messages,
             self.process_cpu_start,
         );
+        self.refresh_message_contexts();
         match evaluated {
             Ok(outcome) => {
                 if phase != 2 && phase < 4 {
