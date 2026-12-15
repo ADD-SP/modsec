@@ -4,9 +4,13 @@
 
 The method synchronously applies response access, MIME selection and the configured response limit. An eligible oversized body under `Reject` requests 403 and retains an empty engine view; `ProcessPartial` retains only the allowed prefix without an intervention. An ineligible MIME body is not retained and does not request an intervention at submission. Exact applicability follows the configured MIME list. These decisions do not imply streaming: this API accepts one complete borrowed slice.
 
+Measured `SecResponseBodyMimeTypesClear` followed by an explicit MIME entry is a distinct configuration: the paired native control retained under-limit bodies for both media, rejected oversized bodies for both, skipped phase-four rules, and still ran phase five. The new API preserves that narrow observed combination. The control was not used as a selected-versus-unselected comparison, and no broader clear-list claim is made.
+
 `Transaction::response_body()` continues to return the original host-supplied bytes. `retained_response_body()` reports the engine-retained view after submission (and after a later phase-four evaluation). The source slice is never modified. Submission does not evaluate rules; explicitly call `process_response_body()` to run phase four. For a selected rejected body, phase four still runs against the empty retained view, so unconditional phase-four rules may execute even though submission already returned an intervention request. Phase-four's return value and the host's actual response status are separate observations.
 
 The older `attach_response_body` remains a pure borrowed attachment and keeps its existing phase-four limit behavior. Do not use both methods for one transaction. Both are single-use, and submission must follow successful response-header processing. `ResponseAttachmentError` reports invalid ordering or duplicate body input.
+
+Known follow-up: with the paired configuration's P5 `logdata:%{RESPONSE_BODY}` action, Rust currently returns `State(InvalidMacro("RESPONSE_BODY"))` when the submitted media is ineligible and phase four therefore has no body view. This is an existing unavailable-body macro behavior also present with the old API; it is not converted into a silent phase result here. The native comparison and exact rows are recorded in the §5.5 evidence.
 
 ```rust
 use modsec::{Engine, Header, Outcome, Request};
