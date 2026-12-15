@@ -270,11 +270,7 @@ mod tests {
             for (stamp, expected_date, expected_time) in [
                 (
                     1_704_067_199,
-                    if zone == ":UTC" {
-                        (2023, 12, 31, 7)
-                    } else {
-                        (2023, 12, 31, 7)
-                    },
+                    (2023, 12, 31, 7),
                     if zone == ":UTC" {
                         "23:59:59"
                     } else {
