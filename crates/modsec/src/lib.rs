@@ -710,6 +710,7 @@ impl RuleSet {
             request_body_decision: None,
             response_headers_processed: false,
             response_body_processed: false,
+            response_body_phase_entered: false,
             logging_processed: false,
             processing_failed: false,
             ip_collection_key: None,
@@ -1564,6 +1565,7 @@ pub struct Transaction<'s, 'r> {
     request_body_decision: Option<request_body::BodyDecision<'r>>,
     response_headers_processed: bool,
     response_body_processed: bool,
+    response_body_phase_entered: bool,
     logging_processed: bool,
     processing_failed: bool,
     ip_collection_key: Option<String>,
@@ -1669,7 +1671,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
 
     /// Attach response body bytes before response-body processing. `Some(&[])` is present-empty.
     pub fn attach_response_body(&mut self, body: &'r [u8]) -> Result<(), ResponseAttachmentError> {
-        if self.response_body_processed {
+        if self.response_body_phase_entered {
             return Err(ResponseAttachmentError::PhaseAlreadyProcessed);
         }
         if self.logging_processed {
@@ -2198,7 +2200,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
     pub fn process_response_body(&mut self) -> Result<Outcome, TransactionError> {
         self.observe_phase_number(4, PhaseBoundary::Started, None);
         let result = self.process_response_body_inner();
-        self.response_body_processed = true;
+        self.response_body_phase_entered = true;
         self.observe_result(4, &result);
         result
     }
