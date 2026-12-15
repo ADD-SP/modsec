@@ -146,6 +146,7 @@ pub struct LoadError {
     message: String,
     byte_range: Option<validation::ByteRangeError>,
     kind: LoadErrorKind,
+    diagnostic_range: Option<source_map::SourceRange>,
 }
 /// Stable category for a rule-loading failure.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -161,6 +162,7 @@ impl LoadError {
             message: message.into(),
             byte_range: None,
             kind: LoadErrorKind::Syntax,
+            diagnostic_range: None,
         }
     }
     fn unsupported(line: usize, message: impl Into<String>) -> Self {
@@ -179,6 +181,7 @@ impl LoadError {
             message: format!("invalid byte range: {error}"),
             byte_range: Some(error),
             kind: LoadErrorKind::Syntax,
+            diagnostic_range: None,
         }
     }
     /// One-based source line associated with the error.
@@ -188,6 +191,13 @@ impl LoadError {
     /// Stable public classification; independent of the human-readable message.
     pub fn kind(&self) -> LoadErrorKind {
         self.kind
+    }
+    /// Physical source span when the failing parser supplied a trustworthy byte offset.
+    ///
+    /// Byte offsets and columns count UTF-8 bytes; lines and columns are one-based
+    /// and the range end is exclusive. A zero-width range denotes an EOF error.
+    pub fn diagnostic_range(&self) -> Option<&source_map::SourceRange> {
+        self.diagnostic_range.as_ref()
     }
 }
 impl fmt::Display for LoadError {
