@@ -14,6 +14,51 @@ engine_rule_source = MODULE.engine_rule_source
 
 
 class RustBatchFrameTests(unittest.TestCase):
+    def test_prepared_comparison_preserves_failed_assertions_and_compares_http_status(self):
+        def record(case, status):
+            return {"case_id": case, "source": "synthetic.json", "source_sha256": "same-hash",
+                    "ordinal": 1, "expected": {"http_code": 201}, "assertion": "failed",
+                    "observation": "original observation", "provenance": {"source": "synthetic KAT"},
+                    "actual": {"stages": [{"stage": "request_headers", "status": status}]}}
+        declaration = {"status": {"stage": "request_headers", "public": True, "reliable": True}}
+        equal = MODULE.compare_prepared_records(record("left", 202), record("right", 202), declaration)["comparison"]
+        self.assertEqual(equal["fields"][0]["disposition"], "equal")
+        self.assertEqual(equal["left"]["assertion"], "failed")
+        self.assertEqual(equal["left"]["observation"], "original observation")
+        diff = MODULE.compare_prepared_records(record("left", 202), record("right", 203), declaration)["comparison"]
+        self.assertEqual(diff["fields"][0]["disposition"], "different")
+        self.assertEqual(diff["fields"][0]["right"], 203)
+        self.assertEqual(diff["whole_case_equivalence"], "not_inferred")
+
+    def test_prepared_comparison_missing_unreliable_and_internal_are_not_comparable(self):
+        base = {"assertion": "failed", "observation": "kept", "actual": {"stages": []}}
+        result = MODULE.compare_prepared_records(base, base, {
+            "status": {"stage": "request_headers", "public": True, "reliable": True},
+            "other": {"stage": "request_headers", "public": True, "reliable": False},
+            "internal": {"stage": "request_headers", "public": False, "reliable": True},
+        })["comparison"]
+        self.assertEqual([x["disposition"] for x in result["fields"]], ["not_comparable", "unreliable", "internal_only"])
+        self.assertEqual(result["left"]["assertion"], "failed")
+
+    def test_prepared_comparison_rejects_bad_input(self):
+        with self.assertRaisesRegex(ValueError, "prepared_record_must_be_object"):
+            MODULE.compare_prepared_records(None, {}, {})
+        with self.assertRaisesRegex(ValueError, "field_spec_must_be_object"):
+            MODULE.compare_prepared_records({}, {}, {"status": None})
+
+    def test_prepared_comparison_uses_requested_stage_and_marks_invalid_status(self):
+        left = {"case_id": "a", "actual": {"stages": [
+            {"stage": "response_headers", "status": 204},
+            {"stage": "request_headers", "status": 202},
+            {"stage": "request_headers", "status": 203}]}}
+        right = {"case_id": "b", "actual": {"stages": [
+            {"stage": "request_headers", "status": "bad"},
+            {"stage": "response_headers", "status": 204}]}}
+        result = MODULE.compare_prepared_records(left, right, {
+            "status": {"stage": "request_headers", "public": True, "reliable": True}})["comparison"]
+        self.assertEqual(result["fields"][0]["disposition"], "invalid")
+        self.assertEqual(result["left"]["identity"]["case_id"], "a")
+
     def test_optional_connection_fields_preserve_numeric_text_and_absence(self):
         case = {"rules": [], "client": {"ip": "192.0.2.7", "port": 0},
                 "server": {"ip": "2001:db8::1", "port": "00443"},
