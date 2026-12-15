@@ -1,11 +1,11 @@
 # XML-ARGS-LEAF-001 — simple XML fruit leaf projection
 
-Status: OPEN — native/Rust public phase-2 result differs for the tested ordinary leaf.
+Status: RESOLVED for simple element-path projection; broader XML compatibility remains out of scope.
 Category: semantic difference (root cause not established).
 Scope: simple well-formed local XML fruit text only; no malformed XML, DTD/entities, external resources, or instrumentation.
 Rust comparison SHA: `54e9ac0329861d1dcb7b1e60dc9b9923069eae8f`.
 
-## Corrected paired evidence
+## Corrected paired evidence (historical discrepancy, resolved below)
 
 Source of evidence: public comment #344 / comment ID `7723551840` (latest corrected pair; earlier reports with incorrect C++ `processURI` argument order are excluded). Native is unmodified public C++ API linked to ModSecurity 3.0.17. The corrected native call is `processURI("/fruit", "POST", "HTTP/1.1")`. Both sides set `SecRequestBodyAccess On`, use POST `/fruit`, `Content-Type: application/xml`, the same body `<root><fruit>apple</fruit><fruit>pear</fruit></root>`, and phase-1 `ctl:requestBodyProcessor=XML`.
 
@@ -36,3 +36,10 @@ An additional unmodified v3.0.17 C++ public-API matrix used the three ordinary b
 The matrix calls `processURI("/fruit", "POST", "HTTP/1.1")`, matching the native API's supplied protocol-version form; the earlier corrected source also used this exact value. It does not prepend another `HTTP/`.
 
 Rust remains observably different: its asserted public projection contains `xml.fruit` values and keyed rules match them. No alternate native key or general compatibility mapping is established by these tests, so changing or removing the Rust projection now would be speculative and would discard asserted feature behavior. Root cause and a safe general fix remain unresolved. Source, full output, and command are preserved in this directory; targeted Rust feature tests are the existing regression for Rust projection, not a paired native-compatible fix.
+
+
+## Resolution — general simple-element path projection
+
+Follow-up native public-log evidence reports the matched name `ARGS:xml.root.fruit` for `<root><fruit>apple</fruit></root>` (raw output: `xml-args-matched-name-log.out`; consumer: `xml-args-matched-name-log.cpp`). This discriminates against the former assumed key `xml.fruit`: native aggregate `ARGS` can match while keyed lookup using that old name fails. The corresponding root-level `<fruit>apple</fruit>` has the evidenced counterpart `xml.fruit`. Rust now derives every leaf key from its complete element ancestry, prefixed by `xml.`, so keyed lookup selects both paired cases; tests also prove the obsolete key does not select. Repeated leaves share their full path and preserve order. This replaces the historical erroneous test expectation that nested values had `xml.fruit`; body values, On/OnlyArgs visibility, XML selectors, and attribute scope are unchanged.
+
+Evidence and implementation are limited to ordinary well-formed local XML element text. They do not claim compatibility for namespaces, advanced XPath, malformed XML, DTD/entities, or external resources. No instrumentation was used.

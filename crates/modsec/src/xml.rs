@@ -42,8 +42,11 @@ pub(crate) fn leaf_arguments(source: &str) -> Result<Vec<XmlValue>, XmlError> {
 }
 
 fn element_path(node: Node<'_, '_>) -> String {
-    let mut names: Vec<_> = node.ancestors().filter(Node::is_element)
-        .map(|element| element.tag_name().name().to_owned()).collect();
+    let mut names: Vec<_> = node
+        .ancestors()
+        .filter(Node::is_element)
+        .map(|element| element.tag_name().name().to_owned())
+        .collect();
     names.reverse();
     names.join(".")
 }

@@ -1767,7 +1767,11 @@ fn xml_parse_into_args_modes_project_text_and_control_xml_visibility() {
 #[test]
 fn xml_argument_names_use_full_element_paths_for_keyed_lookup() {
     for (body, key, old_key) in [
-        (&b"<root><fruit>apple</fruit></root>"[..], "xml.root.fruit", "xml.fruit"),
+        (
+            &b"<root><fruit>apple</fruit></root>"[..],
+            "xml.root.fruit",
+            "xml.fruit",
+        ),
         (&b"<fruit>apple</fruit>"[..], "xml.fruit", "xml.root.fruit"),
     ] {
         let rule = |name: &str, id: u32| {
@@ -1778,13 +1782,25 @@ fn xml_argument_names_use_full_element_paths_for_keyed_lookup() {
         let rules = rule(key, 209940);
         let mut tx = rules.transaction(Request::new("POST").with_request_body(body));
         tx.process_request_headers().unwrap();
-        assert_eq!(tx.process_request_body().unwrap(), modsec::Outcome::Deny { status: 403, rule_id: 209941 });
-        assert_eq!(tx.request_body_arguments().unwrap()[0].name.as_bytes(), key.as_bytes());
+        assert_eq!(
+            tx.process_request_body().unwrap(),
+            modsec::Outcome::Deny {
+                status: 403,
+                rule_id: 209941
+            }
+        );
+        assert_eq!(
+            tx.request_body_arguments().unwrap()[0].name.as_bytes(),
+            key.as_bytes()
+        );
 
         let rules = rule(old_key, 209942);
         let mut tx = rules.transaction(Request::new("POST").with_request_body(body));
         tx.process_request_headers().unwrap();
-        assert_eq!(tx.process_request_body().unwrap(), modsec::Outcome::Continue);
+        assert_eq!(
+            tx.process_request_body().unwrap(),
+            modsec::Outcome::Continue
+        );
     }
 }
 
