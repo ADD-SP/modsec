@@ -1009,6 +1009,14 @@ fn numeric_request_header_collection_compares_each_candidate_in_order() {
         }
     );
     assert_eq!(run(rule, Request::new("GET")), Outcome::Continue);
+    let boundary = [Header {
+        name: b"X-Fruit-Count",
+        value: b"9",
+    }];
+    assert_eq!(
+        run(rule, Request::new("GET").with_headers(&boundary)),
+        Outcome::Continue
+    );
     let malformed =
         r#"SecRule REQUEST_HEADERS:X-Fruit-Count "@gt not-a-number" "id:917,phase:1,deny""#;
     assert_eq!(
