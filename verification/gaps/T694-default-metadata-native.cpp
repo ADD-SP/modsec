@@ -10,6 +10,7 @@ int main() {
     modsecurity::ModSecurity engine;
     const std::string config =
         "SecRuleEngine On\n"
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:776,phase:1,pass,log,msg:'early kiwi',tag:'fruit:kiwi'\"\n"
         "SecDefaultAction \"phase:1,pass,tag:'fruit:apple',tag:'fruit:apple'\"\n"
         "SecRule REQUEST_METHOD \"@streq GET\" \"id:777,phase:1,msg:'first plum'\"\n"
         "SecRule REQUEST_METHOD \"@streq GET\" \"id:778,phase:1,msg:'own pear',tag:'fruit:pear'\"\n"
