@@ -206,7 +206,7 @@ peg::parser! {
 /// This broad syntax entry point is useful for declarations not represented by
 /// `SecRule`/`SecAction`; it does not assert that a directive is semantically supported.
 pub fn parse_directive(source: &str) -> Result<Directive<'_>, ParseError> {
-    let (start, _keyword_end, body, end) =
+    let (start, keyword_end, body, end) =
         statement::declaration(source).map_err(|e| ParseError {
             offset: source
                 .split_inclusive('\n')
@@ -243,7 +243,7 @@ pub fn parse_directive(source: &str) -> Result<Directive<'_>, ParseError> {
     Ok(Directive {
         name,
         body: &source[body..end],
-        separator: &source[start + name.len()..body],
+        separator: &source[keyword_end..body],
         span: 0..source.len(),
     })
 }

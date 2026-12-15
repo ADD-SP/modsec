@@ -142,6 +142,16 @@ fn quoted_webappid_readback_tracks_ascii_separator_spacing() {
         "Apple\""
     );
     assert!(Engine.load("SecWebAppId  \"\"").is_err());
+
+    // Indentation precedes the directive keyword, not its separating whitespace.
+    assert_eq!(
+        Engine.load("    SecWebAppId \"Apple\"").unwrap().web_app_id(),
+        "Apple\""
+    );
+    assert_eq!(
+        Engine.load("    SecWebAppId  \"Apple\"").unwrap().web_app_id(),
+        "Apple"
+    );
 }
 
 #[test]
