@@ -1005,19 +1005,12 @@ fn html_entity_decode(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
     while i < bytes.len() {
         if bytes[i] == b'&' {
             let rest = &bytes[i..];
-            let named: &[(&[u8], u8)] = &[
-                (b"&quot;", b'"'),
-                (b"&apos;", b'\''),
-                (b"&lt;", b'<'),
-                (b"&gt;", b'>'),
-                (b"&amp;", b'&'),
-            ];
-            if let Some((entity, decoded)) =
-                named.iter().find(|(entity, _)| rest.starts_with(entity))
-            {
-                out.push(*decoded);
-                i += entity.len();
-                continue;
+            if let Some(end) = rest.iter().position(|byte| *byte == b';') {
+                if let Some(decoded) = decode_named_entity(&rest[1..end]) {
+                    out.push(decoded);
+                    i += end + 1;
+                    continue;
+                }
             }
             if rest.starts_with(b"&#") {
                 let hex_mode = rest.get(2).is_some_and(|b| matches!(b, b'x' | b'X'));
@@ -1055,6 +1048,60 @@ fn html_entity_decode(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
         i += 1;
     }
     if out == bytes { value } else { Cow::Owned(out) }
+}
+
+// ModSecurity 3.0.17 recognizes this single-byte name set case-insensitively.
+// Preserve byte semantics; unknown and multi-byte names remain unchanged.
+fn decode_named_entity(name: &[u8]) -> Option<u8> {
+    const ENTITIES: &[(&[u8], u8)] = &[
+        (b"amp", b'&'),
+        (b"apos", b'\''),
+        (b"ast", b'*'),
+        (b"bsol", b'\\'),
+        (b"colon", b':'),
+        (b"comma", b','),
+        (b"commat", b'@'),
+        (b"diacriticalgrave", b'`'),
+        (b"dollar", b'$'),
+        (b"equals", b'='),
+        (b"excl", b'!'),
+        (b"grave", b'`'),
+        (b"gt", b'>'),
+        (b"hat", b'^'),
+        (b"lbrace", b'{'),
+        (b"lbrack", b'['),
+        (b"lcub", b'{'),
+        (b"lowbar", b'_'),
+        (b"lpar", b'('),
+        (b"lsqb", b'['),
+        (b"lt", b'<'),
+        (b"midast", b'*'),
+        (b"nbsp", 0xa0),
+        (b"newline", b'\n'),
+        (b"nonbreakingspace", 0xa0),
+        (b"num", b'#'),
+        (b"percnt", b'%'),
+        (b"period", b'.'),
+        (b"plus", b'+'),
+        (b"quest", b'?'),
+        (b"quot", b'"'),
+        (b"rbrace", b'}'),
+        (b"rbrack", b']'),
+        (b"rcub", b'}'),
+        (b"rpar", b')'),
+        (b"rsqb", b']'),
+        (b"semi", b';'),
+        (b"shy", 0xad),
+        (b"sol", b'/'),
+        (b"tab", b'\t'),
+        (b"underbar", b'_'),
+        (b"verbar", b'|'),
+        (b"vert", b'|'),
+        (b"verticalline", b'|'),
+    ];
+    ENTITIES.iter().find_map(|(entity, value)| {
+        (entity.len() == name.len() && entity.eq_ignore_ascii_case(name)).then_some(*value)
+    })
 }
 
 fn escape_seq_decode(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
