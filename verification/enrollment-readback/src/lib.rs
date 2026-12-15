@@ -71,6 +71,20 @@ pub fn compare_aggregates(
             mismatch_count: 1,
         };
     };
+    let complete = |value: &FixedProfileSummary| {
+        value.multiset_sha256.is_some()
+            && value.engine_on.is_some()
+            && value.request_body_access.is_some()
+            && value.request_body_limit.is_some()
+            && value.request_body_no_files_limit.is_some()
+            && value.response_body_access.is_some()
+    };
+    if !complete(left) || !complete(right) {
+        return AggregateComparison {
+            available: false,
+            mismatch_count: 1,
+        };
+    }
     let mut mismatches = usize::from(left.groups != right.groups)
         + usize::from(left.by_phase_id != right.by_phase_id)
         + usize::from(left.missing_ids != right.missing_ids)
@@ -196,6 +210,12 @@ mod tests {
     fn aggregate_compare_requires_both_sides_and_counts_differences() {
         let a = FixedProfileSummary {
             groups: 2,
+            multiset_sha256: Some("digest".to_owned()),
+            engine_on: Some(true),
+            request_body_access: Some(true),
+            request_body_limit: Some(13107200),
+            request_body_no_files_limit: Some(131072),
+            response_body_access: Some(true),
             ..FixedProfileSummary::default()
         };
         let mut b = a.clone();
@@ -216,5 +236,8 @@ mod tests {
                 mismatch_count: 1
             }
         );
+        let mut unavailable = b.clone();
+        unavailable.response_body_access = None;
+        assert!(!compare_aggregates(Some(&a), Some(&unavailable)).available);
     }
 }
