@@ -3166,6 +3166,10 @@ impl<'s, 'r> Transaction<'s, 'r> {
             && self.ruleset.mode == RuleEngineMode::On
         {
             self.response_body_processed = true;
+            // Phase five is allowed to inspect only the body retained by phase
+            // four. Reject retains none, even though the caller's bytes remain
+            // borrowed for the transaction lifetime.
+            self.response_body_snapshot = Some(&body[..0]);
             return Ok(Outcome::ResponseBodyRejected { status: 403 });
         }
         if !self.ruleset.response_body_access || self.ruleset.response_body_mime_types_cleared {
