@@ -1793,6 +1793,13 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 state::StateError::PreviousExecutionFailed,
             ));
         }
+        // Multipart parse facts belong to the transaction, not just the temporary
+        // phase-2 request view. Reapply them to every phase-specific request so
+        // rules and macro expansion observe the same retained status.
+        let request = self
+            .request_body_multipart_boundary_quoted
+            .map(|quoted| request.with_multipart_boundary_quoted(quoted))
+            .unwrap_or(request);
         let processed = match phase {
             2 => &mut self.body_processed,
             3 => &mut self.response_headers_processed,
