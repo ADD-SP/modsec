@@ -9,6 +9,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import sys
 from pathlib import Path
 from typing import Any
 
@@ -25,17 +26,21 @@ def extract(path: Path, root: Path | None = None) -> list[dict[str, Any]]:
     source = path.resolve().relative_to((root or path.parent).resolve()).as_posix()
     source_hash = hashlib.sha256(raw).hexdigest()
     records = []
+    failures = []
     for index, fixture in enumerate(fixtures, start=1):
         if not isinstance(fixture, dict):
-            raise ValueError(f"{path}: case {index} must be an object")
+            failures.append((index, "case must be an object"))
+            continue
         if "expected" not in fixture:
-            raise ValueError(f"{path}: case {index} has no upstream expected assertion")
+            failures.append((index, "case has no upstream expected assertion"))
+            continue
         records.append({
             "case_id": f"{source}#{index}",
             "source": source,
             "source_sha256": source_hash,
             "ordinal": index,
             "input": {key: fixture.get(key) for key in ("rules", "client", "server", "request", "response")},
+            "input_presence": {key: key in fixture for key in ("rules", "client", "server", "request", "response")},
             "expected": fixture["expected"],
             # Retain every upstream field (including execution controls and
             # optional metadata) without interpreting or filtering it.
@@ -44,7 +49,41 @@ def extract(path: Path, root: Path | None = None) -> list[dict[str, Any]]:
             "actual": {"status": "not_run"},
             "assertion": "not_run",
         })
+    if failures:
+        raise CaseFailures(path, source, source_hash, len(fixtures), records, failures)
     return records
+
+
+def stage(path: Path, root: Path | None = None) -> dict[str, Any]:
+    """Return a failure-preserving per-file entry and supported case records."""
+    try:
+        records = extract(path, root)
+        source = path.resolve().relative_to((root or path.parent).resolve()).as_posix()
+        digest = hashlib.sha256(path.read_bytes()).hexdigest()
+        return ({"source": source, "sha256": digest,
+                 "status": "empty" if not records else "supported",
+                 "original": len(records), "supported": len(records), "failed": 0,
+                 "case_failures": []}, records)
+    except CaseFailures as error:
+        return ({"source": error.source, "sha256": error.digest, "status": "partial",
+                 "original": error.total, "supported": len(error.records),
+                 "failed": len(error.failures), "case_failures": [
+                     {"ordinal": n, "error": message} for n, message in error.failures]}, error.records)
+    except OSError as error:
+        return ({"source": str(path), "sha256": None, "status": "read_error",
+                 "original": None, "supported": 0, "failed": None, "error": str(error)}, [])
+    except (ValueError, json.JSONDecodeError) as error:
+        return ({"source": str(path), "sha256": None, "status": "malformed",
+                 "original": None, "supported": 0, "failed": None, "error": str(error)}, [])
+
+
+class CaseFailures(ValueError):
+    """A source file with valid siblings and individually invalid cases."""
+    def __init__(self, path, source, digest, total, records, failures):
+        super().__init__(f"{path}: {len(failures)} invalid case(s): " + "; ".join(
+            f"case {ordinal}: {message}" for ordinal, message in failures))
+        self.source, self.digest, self.total = source, digest, total
+        self.records, self.failures = records, failures
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -55,6 +94,7 @@ def main(argv: list[str] | None = None) -> int:
         help="stable inventory root for relative case IDs (default: current directory)",
     )
     parser.add_argument("--output", type=Path, help="write JSONL records (default: stdout)")
+    parser.add_argument("--inventory", type=Path, help="write structured inventory/failure summary JSON")
     args = parser.parse_args(argv)
     # Root is intentionally independent of the invocation's fixture set:
     # adding/removing files must never rename an existing case.
@@ -62,17 +102,30 @@ def main(argv: list[str] | None = None) -> int:
     root = args.root.resolve()
     records: list[dict[str, Any]] = []
     failures = 0
+    files = []
     for fixture in paths:
         try:
-            records.extend(extract(fixture, root))
+            found = extract(fixture, root)
+            records.extend(found)
+            files.append({"source": fixture.relative_to(root).as_posix(), "sha256": hashlib.sha256(fixture.read_bytes()).hexdigest(), "status": "empty" if not found else "supported", "original": 0 if not found else len(found), "supported": len(found), "failed": 0})
+        except CaseFailures as error:
+            records.extend(error.records)
+            failures += len(error.failures)
+            files.append({"source": error.source, "sha256": error.digest, "status": "partial", "original": error.total, "supported": len(error.records), "failed": len(error.failures), "case_failures": [{"ordinal": n, "error": msg} for n, msg in error.failures]})
+            for n, msg in error.failures:
+                print(f"{fixture}#{n}: case failure: {msg}", file=sys.stderr)
         except (OSError, ValueError, json.JSONDecodeError) as error:
-            print(f"{fixture}: file failure: {error}", file=__import__("sys").stderr)
+            print(f"{fixture}: file failure: {error}", file=sys.stderr)
             failures += 1
+            files.append({"source": str(fixture), "sha256": None, "status": "read_error" if isinstance(error, OSError) else "malformed", "original": None, "supported": 0, "failed": None, "error": str(error)})
     rendered = "".join(json.dumps(record, sort_keys=True) + "\n" for record in records)
     if args.output:
         args.output.write_text(rendered, encoding="utf-8")
     else:
         print(rendered, end="")
+    if args.inventory:
+        summary = {"files": files, "totals": {"original": sum(f["original"] or 0 for f in files), "supported": sum(f["supported"] for f in files), "failed": sum(f["failed"] or 0 for f in files), "unresolved_files": sum(f["original"] is None for f in files)}}
+        args.inventory.write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     return 1 if failures else 0
 
 

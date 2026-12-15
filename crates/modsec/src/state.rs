@@ -331,6 +331,7 @@ impl TransactionState {
                 || reference.eq_ignore_ascii_case("STATUS")
                 || reference.eq_ignore_ascii_case("STATUS_LINE")
                 || reference.eq_ignore_ascii_case("RESPONSE_PROTOCOL")
+                || reference.eq_ignore_ascii_case("RESPONSE_CONTENT_TYPE")
             {
                 let Some(request) = request else {
                     return Err(StateError::MissingVariable(reference.to_owned()));
@@ -338,6 +339,19 @@ impl TransactionState {
                 if reference.eq_ignore_ascii_case("RESPONSE_PROTOCOL") {
                     if let Some(protocol) = request.response_protocol() {
                         output.extend_from_slice(protocol);
+                    }
+                } else if reference.eq_ignore_ascii_case("RESPONSE_CONTENT_TYPE") {
+                    if let Some(header) = request.response_headers().and_then(|headers| {
+                        headers
+                            .iter()
+                            .find(|header| header.name.eq_ignore_ascii_case(b"Content-Type"))
+                    }) {
+                        let token = header
+                            .value
+                            .split(|byte| *byte == b';')
+                            .next()
+                            .unwrap_or_default();
+                        output.extend_from_slice(token);
                     }
                 } else if let Some(status) = request.response_status() {
                     output.extend_from_slice(status.to_string().as_bytes());

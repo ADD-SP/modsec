@@ -502,9 +502,13 @@ pub(super) fn request_headers(
                         let custom_resolved = custom_variables
                             .get(selector_index)
                             .and_then(|variable| variable.as_ref())
-                            .and_then(|variable| {
-                                variable.resolve_values_with_request(selector.as_bytes(), request)
-                            });
+                            .map(|variable| {
+                                variable
+                                    .try_resolve_values_with_request(selector.as_bytes(), request)
+                                    .map_err(TransactionError::Variable)
+                            })
+                            .transpose()?
+                            .flatten();
                         let candidate_values = if selector
                             .eq_ignore_ascii_case("REQUEST_BODY_LENGTH")
                             && phase == 1
@@ -956,6 +960,7 @@ pub(super) fn request_headers(
                     operator,
                     parameter,
                     negated,
+                    transformations,
                 } => {
                     let multipart_key = selector.split_once(':').and_then(|(family, key)| {
                         family
@@ -981,13 +986,18 @@ pub(super) fn request_headers(
                             .map_or(0, |values| values.len())
                         });
                     let bytes = count.to_string().into_bytes();
+                    let transformed = apply_rule_transformations(&bytes, transformations, None)?;
                     let rhs = state.expand_operator_operand_with_request(
                         parameter.as_bytes(),
                         Some(request.method()),
                         request,
                     )?;
-                    let yes = crate::operators::negate(operator.evaluate(&bytes, &rhs), *negated);
-                    (yes, Some((bytes, selector.as_bytes().to_vec())))
+                    let yes =
+                        crate::operators::negate(operator.evaluate(&transformed, &rhs), *negated);
+                    (
+                        yes,
+                        Some((transformed.into_owned(), selector.as_bytes().to_vec())),
+                    )
                 }
                 RuleCondition::IpValue {
                     name,

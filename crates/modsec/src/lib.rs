@@ -134,7 +134,9 @@ pub use extension::{
     Action, ActionContext, ActionError, ActionRegistrationError, ActionRegistry, Operator,
     OperatorError, OperatorRegistrationError, OperatorRegistry,
 };
-pub use extension::{CustomVariableValue, Variable, VariableRegistrationError, VariableRegistry};
+pub use extension::{
+    CustomVariableValue, Variable, VariableError, VariableRegistrationError, VariableRegistry,
+};
 pub use extension::{
     Transformation as CustomTransformation, TransformationError, TransformationRegistrationError,
     TransformationRegistry,
@@ -251,6 +253,8 @@ pub enum TransactionError {
     Operator(extension::OperatorError),
     /// A registered custom transformation failed while evaluating a request value.
     Transformation(extension::TransformationError),
+    /// A registered custom variable provider failed during request evaluation.
+    Variable(extension::VariableError),
     /// A registered custom rule action failed.
     Action(extension::ActionError),
     /// A time-derived request variable could not be resolved.
@@ -272,6 +276,7 @@ impl fmt::Display for TransactionError {
             }
             Self::Operator(error) => write!(f, "custom operator failed: {error}"),
             Self::Transformation(error) => write!(f, "custom transformation failed: {error}"),
+            Self::Variable(error) => write!(f, "custom variable provider failed: {error}"),
             Self::Action(error) => write!(f, "custom action failed: {error}"),
             Self::VariableResolution(error) => error.fmt(f),
             Self::ProcessClock(error) => write!(f, "process CPU clock failed: {error}"),
@@ -288,6 +293,7 @@ impl Error for TransactionError {
             Self::RequestBodyProcessing(_) => None,
             Self::Operator(error) => Some(error),
             Self::Transformation(error) => Some(error),
+            Self::Variable(error) => Some(error),
             Self::Action(error) => Some(error),
             Self::VariableResolution(error) => Some(error),
             Self::ProcessClock(error) => Some(error),
@@ -549,6 +555,7 @@ enum RuleCondition {
         operator: NumericOperator,
         parameter: String,
         negated: bool,
+        transformations: Vec<crate::transformations::PreparedTransformation>,
     },
     /// Apply a byte or numeric operator to a present TX variable value.
     TxValue {
@@ -1624,7 +1631,8 @@ impl Engine {
         path: impl AsRef<std::path::Path>,
         config: &EngineConfig,
     ) -> Result<RuleSet, SourceError> {
-        let lines = sources::load(path.as_ref())?;
+        let loaded = sources::load(path.as_ref())?;
+        let lines = loaded.lines;
         // Preserve parser spans when the expanded input is still a single
         // physical source. Any include can shift byte offsets, including a
         // later parent line, so ranges are withheld for the whole expanded
@@ -1632,11 +1640,17 @@ impl Engine {
         let source_is_unexpanded = lines
             .first()
             .is_some_and(|first| lines.iter().all(|line| line.path == first.path));
-        let source = lines
-            .iter()
-            .map(|line| line.text.as_str())
-            .collect::<Vec<_>>()
-            .join("\n");
+        // For a direct file, parse the exact bytes read from disk rather than
+        // rebuilding it from `.lines()`: that preserves CRLF offsets and EOF.
+        let source = if let Some(source) = loaded.direct_source {
+            source
+        } else {
+            lines
+                .iter()
+                .map(|line| line.text.as_str())
+                .collect::<Vec<_>>()
+                .join("\n")
+        };
         let rules = self
             .load_impl(
                 &source,
@@ -2393,14 +2407,27 @@ impl<'s, 'r> Transaction<'s, 'r> {
             && self.request_body_processor == "URLENCODED"
             && self.request.request_body().is_some()
         {
-            match parse_form(
+            match crate::fields::parse_form_with_separator(
                 decision.inspected_body(),
                 FormLimits {
                     max_bytes: 1_048_576,
                     max_fields: 10_000,
                 },
+                self.ruleset.argument_separator,
             ) {
-                Ok(arguments) => self.request_body_arguments = Some(arguments),
+                Ok(mut arguments) => {
+                    // ModSecurity applies SecArgumentsLimit to the combined
+                    // argument collection: query arguments consume the same
+                    // allowance before URLENCODED body fields are added.
+                    // Do not alter host-supplied argument sources.
+                    let query_count = self.query_arguments.as_ref().map_or_else(
+                        || self.request.query_arguments().map_or(0, <[_]>::len),
+                        Vec::len,
+                    );
+                    let remaining = self.ruleset.arguments_limit.saturating_sub(query_count);
+                    arguments.truncate(remaining);
+                    self.request_body_arguments = Some(arguments);
+                }
                 Err(error) => {
                     self.request_body_error = true;
                     self.request_body_error_message = Some(error.to_string());
@@ -2480,15 +2507,16 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 })
                 .collect::<Vec<_>>()
         });
-        let request = if let Some(arguments) = body_arguments.as_deref() {
-            request.with_argument_sources(
-                query_arguments
-                    .as_deref()
-                    .or(self.request.query_arguments()),
-                Some(arguments),
-            )
-        } else {
-            request
+        let query_arguments = query_arguments
+            .as_deref()
+            .or(self.request.query_arguments());
+        let request = match (query_arguments, body_arguments.as_deref()) {
+            (Some(query), Some(body)) => request.with_argument_sources(Some(query), Some(body)),
+            (Some(query), None) => {
+                request.with_argument_sources(Some(query), self.request.form_arguments())
+            }
+            (None, Some(body)) => request.with_argument_sources(None, Some(body)),
+            (None, None) => request,
         };
         let multipart_arguments = (self.request_body_processor == "MULTIPART")
             .then(|| self.request_body_arguments.as_deref().map(<[_]>::to_vec))

@@ -76,3 +76,109 @@ fn response_content_type_preserves_token_whitespace() {
         );
     }
 }
+
+#[test]
+fn response_content_type_is_available_in_runtime_macro_operands() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule RESPONSE_CONTENT_TYPE \"@streq text/pear\" \"id:53703,phase:3,pass,setvar:TX.label=%{RESPONSE_CONTENT_TYPE}\"\n",
+            "SecRule TX:label \"@streq text/pear\" \"id:53704,phase:3,deny,status:454\"\n",
+            "SecRule RESPONSE_CONTENT_TYPE \"@streq text/plum\" \"id:53705,phase:3,deny,status:455\"\n",
+        ))
+        .unwrap();
+    for value in [b"text/pear".as_slice(), b"text/pear; charset=utf-8"] {
+        let headers = [Header {
+            name: b"Content-Type",
+            value,
+        }];
+        let mut tx = rules.transaction(Request::new("GET").with_response_headers(&headers));
+        assert_eq!(
+            tx.process_response_headers().unwrap(),
+            Outcome::Deny {
+                status: 454,
+                rule_id: 53704
+            }
+        );
+    }
+    let headers = [Header {
+        name: b"Content-Type",
+        value: b"text/plum; charset=utf-8",
+    }];
+    let mut plum = rules.transaction(Request::new("GET").with_response_headers(&headers));
+    assert_eq!(
+        plum.process_response_headers().unwrap(),
+        Outcome::Deny {
+            status: 455,
+            rule_id: 53705
+        }
+    );
+
+    let absent_rules = Engine.load("SecRuleEngine On\nSecRule RESPONSE_CONTENT_TYPE \"@streq \" \"id:53706,phase:3,deny,status:456\"\n").unwrap();
+    let mut absent = absent_rules.transaction(Request::new("GET"));
+    assert_eq!(
+        absent.process_response_headers().unwrap(),
+        Outcome::Continue
+    );
+}
+
+#[test]
+fn response_content_type_projection_and_assignment_are_phase_scoped() {
+    let direct = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule RESPONSE_CONTENT_TYPE \"@streq text/pear\" \"id:53711,phase:3,deny,status:461\"\n",
+    )).unwrap();
+    let assignment = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule RESPONSE_CONTENT_TYPE \"@streq text/pear\" \"id:53712,phase:3,pass,setvar:TX.kind=%{RESPONSE_CONTENT_TYPE}\"\n",
+        "SecRule TX:kind \"@streq text/pear\" \"id:53713,phase:3,deny,status:462\"\n",
+    )).unwrap();
+    for (value, expected) in [
+        (&b"text/pear; charset=utf-8"[..], true),
+        (&b"text/plum; charset=utf-8"[..], false),
+    ] {
+        let headers = [Header {
+            name: b"Content-Type",
+            value,
+        }];
+        let mut tx = direct.transaction(Request::new("GET").with_response_headers(&headers));
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        assert_eq!(
+            tx.process_response_headers().unwrap(),
+            if expected {
+                Outcome::Deny {
+                    status: 461,
+                    rule_id: 53711,
+                }
+            } else {
+                Outcome::Continue
+            }
+        );
+
+        let mut tx = assignment.transaction(Request::new("GET").with_response_headers(&headers));
+        assert_eq!(
+            tx.process_response_headers().unwrap(),
+            if expected {
+                Outcome::Deny {
+                    status: 462,
+                    rule_id: 53713,
+                }
+            } else {
+                Outcome::Continue
+            }
+        );
+    }
+    let mut no_content_type = assignment.transaction(Request::new("GET"));
+    assert_eq!(
+        no_content_type.process_response_headers().unwrap(),
+        Outcome::Continue
+    );
+
+    let early = Engine.load("SecRuleEngine On\nSecRule RESPONSE_CONTENT_TYPE \"@streq text/pear\" \"id:53714,phase:1,deny,status:463\"\n").unwrap();
+    let headers = [Header {
+        name: b"Content-Type",
+        value: b"text/pear",
+    }];
+    let mut tx = early.transaction(Request::new("GET").with_response_headers(&headers));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+}
