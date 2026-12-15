@@ -111,6 +111,10 @@ class CoordinatorValidation(unittest.TestCase):
         changed_report = coordinator.project_pair(n, changed, coordinator.EXPECTED)["stages"][0]["report"]
         fields = {item["field"]: item for item in changed_report["actual_fields"]}
         self.assertEqual(fields["outcome"]["disposition"], "invalid_or_missing")
+        # Native expected_outcome is assertion-only, not an observed outcome.
+        # Preserve the changed Rust observation without claiming cross-client parity.
+        self.assertIsNone(fields["outcome"]["native"])
+        self.assertEqual(fields["outcome"]["rust"], "Stop")
         self.assertEqual(fields["rust_result"]["disposition"], "different")
         self.assertEqual(changed_report["rust"]["record"]["actual"]["stages"][0]["outcome"], "Stop")
         self.assertEqual(changed_report["rust"]["record"]["actual"]["stages"][0]["rust_result"], "Ok(Stop)")
