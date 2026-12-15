@@ -1,0 +1,4 @@
+hour-gt load=1 headers=1 intervention=1 status=403
+hour-lt load=1 headers=1 intervention=1 status=403
+assigned load=3 headers=1 intervention=1 status=418
+invalid load=-1 error=Rules error. File: civil-time-invalid. Line: 2. Column: 65. Expecting a variable, got:  :  _NOT_A_REAL_COMPONENT "@rx ." "id:1906,phase:1,deny"

@@ -1,4 +1,21 @@
-use modsec::{Engine, Outcome, Request};
+use modsec::{Engine, Observer, Outcome, PhaseEvent, Request, TxAssignment};
+use std::sync::{Arc, Mutex};
+
+#[derive(Debug, Default, Clone)]
+struct AssignmentObserver(Arc<Mutex<Vec<ObservedAssignment>>>);
+
+type ObservedAssignment = (Option<u32>, String, Vec<u8>);
+
+impl Observer for AssignmentObserver {
+    fn on_tx_assignment(&self, event: TxAssignment<'_>) {
+        self.0
+            .lock()
+            .unwrap()
+            .push((event.rule_id, event.name.to_owned(), event.value.to_vec()));
+    }
+
+    fn on_phase(&self, _event: PhaseEvent) {}
+}
 
 #[test]
 fn terminal_actions_run_only_when_all_chain_members_match() {
@@ -83,7 +100,10 @@ fn grouped_conditions_capture_only_on_complete_match() {
         failed_group.process_request_headers().unwrap(),
         Outcome::Continue
     );
-    assert_eq!(failed_group.tx_get("0").unwrap(), None);
+    assert_eq!(failed_group.tx_get("0").unwrap(), Some(b"POST".as_slice()));
+    // Native v3.0.17 exposes the starter's capture to later rules even when
+    // a continuation fails; the continuation's action still does not run.
+    assert_eq!(failed_group.tx_get("1").unwrap(), Some(b"POST".as_slice()));
     assert_eq!(failed_group.tx_get("done").unwrap(), None);
 
     let mut complete_group = rules.transaction(Request::new("POST"));
@@ -190,7 +210,7 @@ fn target_update_between_chain_members_does_not_break_chain() {
 }
 
 #[test]
-fn starter_setvar_precedes_terminal_setvar_only_after_full_match() {
+fn starter_setvar_runs_before_child_and_terminal_setvar_runs_after_full_match() {
     let rules = Engine.load(concat!(
         "SecRuleEngine On\n",
         "SecRule REQUEST_METHOD \"@streq POST\" \"id:7012,phase:1,pass,setvar:TX.order=starter,chain\"\n",
@@ -202,7 +222,10 @@ fn starter_setvar_precedes_terminal_setvar_only_after_full_match() {
         partial.process_request_headers().unwrap(),
         Outcome::Continue
     );
-    assert_eq!(partial.tx_get("order").unwrap(), None);
+    assert_eq!(
+        partial.tx_get("order").unwrap(),
+        Some(b"starter".as_slice())
+    );
 
     let mut complete = rules.transaction(Request::new("POST"));
     complete.tx_set("READY", b"yes").unwrap();
@@ -213,6 +236,134 @@ fn starter_setvar_precedes_terminal_setvar_only_after_full_match() {
     assert_eq!(
         complete.tx_get("order").unwrap(),
         Some(b"starter-terminal".as_slice())
+    );
+}
+
+#[test]
+fn starter_assignment_is_visible_to_child_and_to_later_rules_after_child_miss() {
+    let matching = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@streq GET\" \"id:7030,phase:1,pass,setvar:TX.fruit=pear,chain\"\n",
+            "SecRule TX:fruit \"@streq pear\" \"setvar:TX.child=matched\"\n",
+            "SecRule TX:child \"@streq matched\" \"id:7031,phase:1,deny,status:479\"\n",
+        ))
+        .unwrap();
+    let mut complete = matching.transaction(Request::new("GET"));
+    assert_eq!(
+        complete.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 479,
+            rule_id: 7031
+        }
+    );
+    assert_eq!(complete.tx_get("fruit").unwrap(), Some(b"pear".as_slice()));
+    assert_eq!(
+        complete.tx_get("child").unwrap(),
+        Some(b"matched".as_slice())
+    );
+
+    let child_miss = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@streq GET\" \"id:7032,phase:1,pass,setvar:TX.fruit=pear,chain\"\n",
+            "SecRule TX:fruit \"@streq apple\" \"setvar:TX.child=matched\"\n",
+            "SecRule TX:fruit \"@streq pear\" \"id:7033,phase:1,deny,status:480\"\n",
+        ))
+        .unwrap();
+    let mut incomplete = child_miss.transaction(Request::new("GET"));
+    assert_eq!(
+        incomplete.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 480,
+            rule_id: 7033
+        }
+    );
+    assert_eq!(
+        incomplete.tx_get("fruit").unwrap(),
+        Some(b"pear".as_slice())
+    );
+    assert_eq!(incomplete.tx_get("child").unwrap(), None);
+
+    let mut no_starter_match = child_miss.transaction(Request::new("POST"));
+    assert_eq!(
+        no_starter_match.process_request_headers().unwrap(),
+        Outcome::Continue
+    );
+    assert_eq!(no_starter_match.tx_get("fruit").unwrap(), None);
+
+    // A fresh transaction repeats its own writes but observes none from its peer.
+    let mut next = child_miss.transaction(Request::new("GET"));
+    assert_eq!(
+        next.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 480,
+            rule_id: 7033
+        }
+    );
+    assert_eq!(next.tx_get("fruit").unwrap(), Some(b"pear".as_slice()));
+    assert_eq!(next.tx_get("child").unwrap(), None);
+    let isolated = child_miss.transaction(Request::new("POST"));
+    assert_eq!(isolated.tx_get("fruit").unwrap(), None);
+    assert_eq!(isolated.tx_get("child").unwrap(), None);
+}
+
+#[test]
+fn seeded_child_value_controls_chain_continuation() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@streq GET\" \"id:7034,phase:1,pass,setvar:TX.fruit=pear,chain\"\n",
+            "SecRule TX:child \"@streq seeded\" \"setvar:TX.child=matched\"\n",
+            "SecRule TX:child \"@streq matched\" \"id:7035,phase:1,deny,status:481\"\n",
+            "SecRule TX:fruit \"@streq pear\" \"id:7036,phase:1,deny,status:482\"\n",
+        ))
+        .unwrap();
+
+    // Without the seed the child misses, so its action and terminal-chain
+    // action do not run; the independent fruit reader still observes starter.
+    let mut unseeded = rules.transaction(Request::new("GET"));
+    assert_eq!(
+        unseeded.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 482,
+            rule_id: 7036
+        }
+    );
+    assert_eq!(unseeded.tx_get("fruit").unwrap(), Some(b"pear".as_slice()));
+    assert_eq!(unseeded.tx_get("child").unwrap(), None);
+
+    // Only a pre-seeded child value can make this continuation match.
+    let mut seeded = rules.transaction(Request::new("GET"));
+    seeded.tx_set("child", b"seeded").unwrap();
+    assert_eq!(
+        seeded.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 481,
+            rule_id: 7035
+        }
+    );
+    assert_eq!(seeded.tx_get("fruit").unwrap(), Some(b"pear".as_slice()));
+    assert_eq!(seeded.tx_get("child").unwrap(), Some(b"matched".as_slice()));
+}
+
+#[test]
+fn observer_keeps_documented_non_chain_assignment_scope() {
+    let observer = AssignmentObserver::default();
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@streq GET\" \"id:7040,phase:1,pass,setvar:TX.fruit=pear,chain\"\n",
+            "SecRule TX:fruit \"@streq pear\" \"setvar:TX.child=matched\"\n",
+            "SecRule REQUEST_METHOD \"@streq GET\" \"id:7041,phase:1,pass,setvar:TX.independent=yes\"\n",
+        ))
+        .unwrap()
+        .with_phase_observer(observer.clone());
+    let mut tx = rules.transaction(Request::new("GET"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(
+        *observer.0.lock().unwrap(),
+        vec![(Some(7041), "independent".to_owned(), b"yes".to_vec())]
     );
 }
 
@@ -239,7 +390,10 @@ fn multiple_chain_members_keep_starter_identity_and_ordered_actions() {
         partial.process_request_headers().unwrap(),
         Outcome::Continue
     );
-    assert_eq!(partial.tx_get("order").unwrap(), None);
+    assert_eq!(
+        partial.tx_get("order").unwrap(),
+        Some(b"starter-middle".as_slice())
+    );
 
     let mut complete = rules.transaction(Request::new("POST"));
     complete.tx_set("MIDDLE", b"yes").unwrap();

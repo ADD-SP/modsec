@@ -1,0 +1,2 @@
+SecRuleEngine On
+SecRule REQUEST_BODY_LENGTH "@eq 0" "id:64505,phase:1,deny,status:403"
