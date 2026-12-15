@@ -633,6 +633,7 @@ pub(super) fn compile(
                 let mut message = None;
                 let mut severity = None;
                 let mut updated_transformations = Vec::new();
+                let mut reset_updated_transformations = false;
                 for entry in parsed {
                     if entry.name.eq_ignore_ascii_case("msg") {
                         let value = entry.argument.unwrap_or("").trim_matches(['\'', '"']);
@@ -661,6 +662,7 @@ pub(super) fn compile(
                         let value = entry.argument.unwrap_or("").trim_matches(['\'', '"']);
                         if value.eq_ignore_ascii_case("none") {
                             updated_transformations.clear();
+                            reset_updated_transformations = true;
                         } else {
                             updated_transformations.push(
                                 crate::transformations::prepare(value, transformation_registry)
@@ -674,7 +676,13 @@ pub(super) fn compile(
                         ));
                     }
                 }
-                action_updates.push((rule_id, updated_transformations, message, severity));
+                action_updates.push((
+                    rule_id,
+                    updated_transformations,
+                    reset_updated_transformations,
+                    message,
+                    severity,
+                ));
             }
             Statement::Action { actions, line } => {
                 continuation = None;
@@ -2125,9 +2133,14 @@ pub(super) fn compile(
         .iter()
         .filter(|r| matches!(r.condition, RuleCondition::Marker { .. }))
         .count();
-    for (rule_id, transformations, message, severity) in action_updates {
+    let mut transforms_by_id = std::collections::HashMap::new();
+    for (rule_id, transformations, reset_transformations, message, severity) in action_updates {
+        let updated = transforms_by_id.entry(rule_id).or_insert_with(Vec::new);
+        if reset_transformations {
+            updated.clear();
+        }
+        updated.extend(transformations);
         if let Some(rule) = rules.iter_mut().find(|rule| rule.id == rule_id) {
-            rule.transformations.extend(transformations);
             if let Some(message) = message
                 && !explicit_message_ids.contains(&rule_id)
             {
@@ -2138,6 +2151,11 @@ pub(super) fn compile(
             {
                 rule.severity = Some(severity);
             }
+        }
+    }
+    for rule in &mut rules {
+        if let Some(transformations) = transforms_by_id.remove(&rule.id) {
+            rule.transformations.extend(transformations);
         }
     }
     let marker_names: std::collections::HashSet<_> = rules

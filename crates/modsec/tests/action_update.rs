@@ -136,17 +136,38 @@ fn transformation_updates_change_operator_input_and_compose_in_order() {
 }
 
 #[test]
-fn transformation_update_none_resets_original_transformations() {
+fn transformation_update_none_resets_only_prior_update_transformations() {
     let rules = Engine
         .load(concat!(
             "SecRuleEngine On\n",
-            "SecRule REQUEST_METHOD \"@streq APPLE\" \"id:42322,phase:1,pass,t:lowercase\"\n",
+            "SecRule REQUEST_METHOD \"@streq APPLE\" \"id:42322,phase:1,pass,t:uppercase\"\n",
+            "SecRuleUpdateActionById 42322 \"t:lowercase\"\n",
             "SecRuleUpdateActionById 42322 \"t:none\"\n",
         ))
         .unwrap();
     let mut tx = rules.transaction(Request::new("apple"));
     tx.process_request_headers().unwrap();
-    assert!(tx.messages().is_empty());
+    assert_eq!(
+        tx.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>(),
+        [42322]
+    );
+}
+
+#[test]
+fn transformation_update_before_rule_is_applied() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRuleUpdateActionById 42324 \"t:uppercase\"\n",
+            "SecRule REQUEST_METHOD \"@streq APPLE\" \"id:42324,phase:1,pass\"\n",
+        ))
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("apple"));
+    tx.process_request_headers().unwrap();
+    assert_eq!(
+        tx.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>(),
+        [42324]
+    );
 }
 
 #[test]
