@@ -615,6 +615,55 @@ fn response_status_and_borrowed_body_are_operands_in_their_gated_phases() {
 }
 
 #[test]
+fn borrowed_response_body_is_hidden_before_phase_four_and_after_ineligible_phase_four() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\nSecResponseBodyAccess On\n",
+            "SecRule RESPONSE_BODY \"@streq fruit\" \"id:720,phase:1,deny,status:420\"\n",
+            "SecRule RESPONSE_BODY \"@streq fruit\" \"id:721,phase:3,deny,status:421\"\n",
+            "SecRule RESPONSE_BODY \"@streq fruit\" \"id:722,phase:4,deny,status:422\"\n",
+            "SecRule RESPONSE_BODY \"@streq fruit\" \"id:723,phase:5,deny,status:423\"\n",
+        ))
+        .unwrap();
+    let headers = [modsec::Header {
+        name: b"Content-Type",
+        value: b"text/plain",
+    }];
+    let body = b"fruit";
+    let mut tx = rules.transaction(
+        Request::new("GET")
+            .with_response_headers(&headers)
+            .with_response_body(body),
+    );
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.process_response_headers().unwrap(), Outcome::Continue);
+    assert_eq!(
+        tx.process_response_body().unwrap(),
+        Outcome::Deny {
+            status: 422,
+            rule_id: 722
+        }
+    );
+    assert_eq!(
+        tx.process_logging().unwrap(),
+        Outcome::Deny {
+            status: 423,
+            rule_id: 723
+        }
+    );
+
+    let disabled = Engine
+        .load(concat!(
+            "SecRuleEngine On\nSecResponseBodyAccess Off\n",
+            "SecRule RESPONSE_BODY \"@streq fruit\" \"id:724,phase:5,deny,status:424\"\n",
+        ))
+        .unwrap();
+    let mut tx = disabled.transaction(Request::new("GET").with_response_body(body));
+    assert_eq!(tx.process_response_body().unwrap(), Outcome::Continue);
+    assert_eq!(tx.process_logging().unwrap(), Outcome::Continue);
+}
+
+#[test]
 fn configured_body_access_off_suppresses_inspection_but_limit_rejects() {
     let rules = Engine
         .load(concat!(
