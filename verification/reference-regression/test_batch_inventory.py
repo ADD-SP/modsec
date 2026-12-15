@@ -67,6 +67,29 @@ class BatchInventoryTests(unittest.TestCase):
             self.assertEqual(cases[2]["status"], "observed")
             self.assertEqual(rows[-1]["summary"]["cases"], 4)
 
+    def test_nonzero_child_with_valid_observation_keeps_assertion_and_identity(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            record = {"expected": {"http_code": 403}, "title": "fruit"}
+            path = root / "fruit.json"
+            path.write_text(json.dumps([record, {"expected": {"http_code": 200}}]), encoding="utf-8")
+            child = subprocess.CompletedProcess([], 1,
+                json.dumps({"stages": [], "observed_http_code": 403,
+                            "http_status_observation": {"status": 403, "source": "public_intervention"}}),
+                "assertion failed")
+            next_child = subprocess.CompletedProcess([], 0,
+                json.dumps({"stages": [], "observed_http_code": 200}), "")
+            rows = self.invoke(root, [child, next_child])
+            first, second = rows[:-1]
+            self.assertEqual(first["ordinal"], 0)
+            self.assertEqual(first["status"], "failure")
+            self.assertEqual(first["execution"], "child_nonzero_result_valid")
+            self.assertEqual(first["expected_key_dispositions"]["http_code"]["assertion"], "matched")
+            self.assertEqual(first["child_exit_code"], 1)
+            self.assertEqual(first["child_output"]["stderr"]["text"], "assertion failed")
+            self.assertEqual(second["ordinal"], 1)
+            self.assertEqual(second["status"], "observed")
+
     def test_invalid_source_is_file_failure_and_invalid_child_result_is_case_failure(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = pathlib.Path(tmp)

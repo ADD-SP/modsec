@@ -583,6 +583,13 @@ class RustObservationTests(unittest.TestCase):
         self.assertEqual(result["skipped"], [])
 
 class AssertionDispositionTests(unittest.TestCase):
+    def test_failed_stage_prerequisite_keeps_all_assertions_untested(self):
+        expected = {"http_code": 403, "parser_error": "bad", "other": True}
+        actual = {"kind": "stage_execution_error", "stages": [{"stage": "request_headers", "status": 403}]}
+        result = MODULE.assertion_dispositions(expected, actual)
+        self.assertEqual({key: value["disposition"] for key, value in result.items()},
+                         {"http_code": "not_evaluated", "parser_error": "not_evaluated", "other": "not_evaluated"})
+
     def test_successful_output_uses_fixture_specific_field_dispositions(self):
         import contextlib, io, json, tempfile
         from unittest.mock import patch
@@ -796,7 +803,7 @@ class RustParserErrorDispositionTests(unittest.TestCase):
             result = MODULE.assertion_dispositions({"parser_error": "fruit"}, {"kind": "load_rejection", "attempted": "load", "reason": "reject"})["parser_error"]
         self.assertEqual(result["disposition"], "matcher_unavailable")
         self.assertEqual(MODULE.assertion_dispositions({"parser_error": "fruit"}, None)["parser_error"]["disposition"], "unavailable_evidence")
-        self.assertEqual(MODULE.assertion_dispositions({"parser_error": "fruit"}, {"kind": "stage_execution_error"})["parser_error"]["disposition"], "unavailable_evidence")
+        self.assertEqual(MODULE.assertion_dispositions({"parser_error": "fruit"}, {"kind": "stage_execution_error"})["parser_error"]["disposition"], "not_evaluated")
 
     def test_acceptance_multiple_keys_and_http_types(self):
         result = MODULE.assertion_dispositions({"parser_error": "fruit", "other": 1}, {"kind": "acceptance"})
