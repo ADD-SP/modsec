@@ -21,6 +21,111 @@ fn run(input: &str) -> std::process::Output {
     child.wait_with_output().expect("stage bridge exits")
 }
 
+fn run_file(root: &std::path::Path) -> std::process::Output {
+    let binary = std::env::var_os("CARGO_BIN_EXE_modsec-unit-replay")
+        .or_else(|| std::env::var_os("CARGO_BIN_EXE_modsec_unit_replay"))
+        .expect("Cargo supplies the stage-bridge binary path");
+    Command::new(binary)
+        .args(["--stage", "--file-evidence"])
+        .arg(root)
+        .stdin(Stdio::null())
+        .output()
+        .expect("stage bridge starts")
+}
+
+fn temp_tree() -> std::path::PathBuf {
+    let root = std::env::temp_dir().join(format!(
+        "modsec-stage-evidence-{}-{}",
+        std::process::id(),
+        std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .unwrap()
+            .as_nanos()
+    ));
+    std::fs::create_dir_all(&root).unwrap();
+    root
+}
+
+#[test]
+fn file_evidence_tracks_consumed_occurrences_and_byte_identity() {
+    let root = temp_tree();
+    std::fs::create_dir_all(root.join("one")).unwrap();
+    std::fs::create_dir_all(root.join("two")).unwrap();
+    std::fs::write(root.join("main.conf"), "Include one/rules.conf\nInclude two/rules.conf\nInclude one/rules.conf\nInclude empty.conf\n").unwrap();
+    std::fs::write(root.join("one/rules.conf"), "# apple\n").unwrap();
+    std::fs::write(root.join("two/rules.conf"), "# pear\n").unwrap();
+    std::fs::write(root.join("empty.conf"), "").unwrap();
+
+    let first = run_file(&root.join("main.conf"));
+    assert!(
+        first.status.success(),
+        "{}",
+        String::from_utf8_lossy(&first.stdout)
+    );
+    let first = String::from_utf8(first.stdout).unwrap();
+    let sources: Vec<_> = first
+        .lines()
+        .filter(|line| line.starts_with("SOURCE\t"))
+        .collect();
+    assert_eq!(sources.len(), 5, "{first}");
+    assert!(
+        sources[0].contains(
+            "main.conf"
+                .bytes()
+                .map(|b| format!("{b:02x}"))
+                .collect::<String>()
+                .as_str()
+        )
+    );
+    let identity = |line: &str| line.splitn(3, '\t').skip(2).collect::<Vec<_>>().join("\t");
+    assert_ne!(
+        identity(sources[1]),
+        identity(sources[2]),
+        "same basename at distinct paths must remain distinct"
+    );
+    assert_eq!(
+        identity(sources[1]),
+        identity(sources[3]),
+        "duplicate include occurrence has same identity"
+    );
+    assert!(sources[4].ends_with("\t0\tcbf29ce484222325"), "{first}");
+    assert!(first.contains("LOAD\tok\t1"));
+
+    let repeat = run_file(&root.join("main.conf"));
+    assert_eq!(String::from_utf8(repeat.stdout).unwrap(), first);
+    std::fs::write(root.join("one/rules.conf"), "# grape\n").unwrap();
+    let changed = run_file(&root.join("main.conf"));
+    let changed = String::from_utf8(changed.stdout).unwrap();
+    let changed_sources: Vec<_> = changed
+        .lines()
+        .filter(|line| line.starts_with("SOURCE\t"))
+        .collect();
+    let original_fields: Vec<_> = sources[1].split('\t').collect();
+    let changed_fields: Vec<_> = changed_sources[1].split('\t').collect();
+    assert_eq!(&original_fields[2..4], &changed_fields[2..4]);
+    assert_ne!(
+        identity(sources[1]),
+        identity(changed_sources[1]),
+        "same path/length content change must change byte identity"
+    );
+    assert_eq!(sources[0], changed_sources[0]);
+    std::fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
+fn missing_include_has_no_successful_or_partial_source_receipt() {
+    let root = temp_tree();
+    let path = root.join("main.conf");
+    std::fs::write(&path, "# apple\nInclude absent.conf\n").unwrap();
+    let output = run_file(&path);
+    assert!(!output.status.success());
+    let stdout = String::from_utf8(output.stdout).unwrap();
+    assert!(!stdout.contains("SOURCE\t"), "{stdout}");
+    assert!(stdout.contains("LOAD\terror\t"), "{stdout}");
+    assert!(!stdout.contains("LOAD\tok"), "{stdout}");
+    std::fs::remove_dir_all(root).unwrap();
+}
+
 const RULES_FRAME: &str = "RULES\t53656352756c65456e67696e65204f6e0a53656352756c6520524551554553545f555249202240636f6e7461696e73202f667275697422202269643a37333031312c70686173653a312c70617373220a53656352756c6520524551554553545f484541444552533a582d4c6162656c202240737472657120636f6c6f7222202269643a37333031322c70686173653a312c70617373220a53656352756c6520524551554553545f424f44592022407374726571207065617222202269643a37333031332c70686173653a322c70617373220a\n";
 
 #[test]

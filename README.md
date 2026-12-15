@@ -1,7 +1,7 @@
 # modsec
 
 A synchronous, safe-Rust rule-engine prototype targeting ModSecurity v3.0.17.
-This slice supports `SecRuleEngine On`, `@streq VALUE`, and static `@rx PATTERN` / `!@rx PATTERN` rules on `REQUEST_METHOD`, with `id:N,phase:1,deny[,status:N]`. Dynamic regex macros are not supported.
+The initial startup description below records the narrow first runnable slice, not current overall loader capability. At the fixed load-only milestone `c9982818db73d37b48178344b883733fc2da0f5a`, a declared CRS-derived profile was accepted by Rust and the native loader; this does **not** mean the effective CRS configuration is complete, semantically equivalent, applicable at startup, or transaction-compatible. See [the milestone evidence and gaps](verification/gaps/LOAD-MILESTONE-C9982818.md). No §2.2 phase switch is claimed. For the initial slice, `SecRuleEngine On`, `@streq VALUE`, and static `@rx PATTERN` / `!@rx PATTERN` rules on `REQUEST_METHOD`, with `id:N,phase:1,deny[,status:N]`, were supported; dynamic regex macros were not supported in that slice.
 Unsupported directives, variables, operators, and actions return `LoadError`;
 they are not silently accepted.
 `LoadError::kind()` provides a stable, typed distinction between syntax,
@@ -213,7 +213,7 @@ Ordinary rule message retention remains independent of this decision.
 （包括方法和请求头选择器）；其他上下文仍不支持。
 
 这是一个以兼容 ModSecurity v3.0.17 为目标的同步、安全 Rust 规则引擎原型。
-当前子集支持 `SecRuleEngine On`、`REQUEST_METHOD` 上的 `@streq VALUE`、静态 `@rx PATTERN` / `!@rx PATTERN` 规则及 `id:N,phase:1,deny[,status:N]`。暂不支持动态正则宏。
+下文的启动说明描述最初可运行的窄子集，并非当前整体加载能力。在固定的仅加载里程碑 `c9982818db73d37b48178344b883733fc2da0f5a`，Rust 与原生加载器均接受了声明的 CRS 派生配置；这**不表示**有效 CRS 配置完整、语义等价、启动时适用或事务兼容。详见[里程碑证据及差距](verification/gaps/LOAD-MILESTONE-C9982818.md)。不声称满足 §2.2 阶段切换条件。最初子集支持 `SecRuleEngine On`、`REQUEST_METHOD` 上的 `@streq VALUE`、静态 `@rx PATTERN` / `!@rx PATTERN` 规则及 `id:N,phase:1,deny[,status:N]`；该子集不支持动态正则宏。
 不支持的指令、变量、操作符和动作会返回 `LoadError`，不会被静默接受。
 `LoadError::diagnostic_range()` 为可选值：所选解析器提供字节偏移时，范围会
 映射回续行前的物理源码。偏移和列按 UTF-8 字节计数，行列从 1 开始，结束位置

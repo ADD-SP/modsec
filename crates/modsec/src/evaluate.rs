@@ -19,9 +19,10 @@ fn apply_rule_transformations<'a>(
         .map_err(crate::extension::TransformationFailure::into_transaction_error)
 }
 
-pub(super) struct EvaluationStage {
+pub(super) struct EvaluationStage<'a> {
     pub phase: u8,
-    pub mode: RuleEngineMode,
+    /// Borrow the transaction-owned mode instead of copying a phase snapshot.
+    pub mode: &'a RuleEngineMode,
 }
 
 /// Iterate grouped predicates in source order. All leaves share the ordinary
@@ -181,7 +182,7 @@ fn method_streq_reason(rule: &Rule, method: &[u8]) -> Option<crate::MatchReason>
 /// Evaluate rules for the requested phase in source order; each matching rule runs until deny.
 #[allow(clippy::too_many_arguments)]
 pub(super) fn request_headers(
-    stage: EvaluationStage,
+    stage: EvaluationStage<'_>,
     rules: &[Rule],
     request: &Request<'_>,
     state: &mut TransactionState,
@@ -210,7 +211,7 @@ pub(super) fn request_headers(
     process_cpu_start: Result<f64, nix::errno::Errno>,
 ) -> Result<Outcome, TransactionError> {
     let EvaluationStage { phase, mode } = stage;
-    if mode == RuleEngineMode::Off {
+    if *mode == RuleEngineMode::Off {
         return Ok(Outcome::Continue);
     }
     let mut skip_remaining = 0usize;
@@ -1775,6 +1776,61 @@ pub(super) fn request_headers(
                             .map_err(StateError::from)?;
                         continue;
                     }
+                    // RESOURCE is keyed by the transaction's retained initcol
+                    // binding. Restrict this first increment to a literal member
+                    // and the existing byte-value expansion path.
+                    let resource_setvar = expression
+                        .get(..7)
+                        .filter(|p| p.eq_ignore_ascii_case(b"setvar:"))
+                        .map(|_| &expression[7..])
+                        .filter(|rest| {
+                            rest.get(..9)
+                                .is_some_and(|p| p.eq_ignore_ascii_case(b"RESOURCE."))
+                        });
+                    if let Some(rest) = resource_setvar {
+                        let tail = &rest[9..];
+                        let separator = tail.iter().position(|b| *b == b'=').ok_or_else(|| {
+                            StateError::InvalidSetVar(
+                                String::from_utf8_lossy(expression).into_owned(),
+                            )
+                        })?;
+                        let (name, operand) = (&tail[..separator], &tail[separator + 1..]);
+                        let name = std::str::from_utf8(name).map_err(|_| {
+                            StateError::InvalidSetVar(
+                                String::from_utf8_lossy(expression).into_owned(),
+                            )
+                        })?;
+                        if name.is_empty()
+                            || !name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_')
+                        {
+                            return Err(StateError::InvalidSetVar(
+                                String::from_utf8_lossy(expression).into_owned(),
+                            )
+                            .into());
+                        }
+                        let key = resource_collection_key.as_deref().ok_or_else(|| {
+                            StateError::InvalidSetVar(
+                                String::from_utf8_lossy(expression).into_owned(),
+                            )
+                        })?;
+                        let value = state.expand_bytes_with_context(
+                            operand,
+                            matched
+                                .as_ref()
+                                .map(|(value, name)| (value.as_slice(), name.as_slice())),
+                            Some(request.method()),
+                        )?;
+                        crate::collections::ResourceCollection::from_store(collections.clone())
+                            .bind(key)
+                            .map_err(|_| {
+                                StateError::InvalidSetVar(
+                                    String::from_utf8_lossy(expression).into_owned(),
+                                )
+                            })?
+                            .set(name.to_ascii_lowercase(), value)
+                            .map_err(StateError::from)?;
+                        continue;
+                    }
                     if !tx_regex_matches.is_empty() {
                         for (matched_value, matched_name) in &tx_regex_matches {
                             let key = ip_collection_key.as_deref().unwrap_or("");
@@ -2050,7 +2106,7 @@ pub(super) fn request_headers(
                     );
                 }
                 RuleAction::Deny { status } => {
-                    if mode == RuleEngineMode::On {
+                    if *mode == RuleEngineMode::On {
                         if let Some(observer) = observer {
                             let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
                                 observer.on_rule_context(crate::RuleObservation {
@@ -2102,7 +2158,7 @@ pub(super) fn request_headers(
                     }
                 }
                 RuleAction::Redirect { path, status } => {
-                    if mode == RuleEngineMode::On {
+                    if *mode == RuleEngineMode::On {
                         if let Some(observer) = observer {
                             let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
                                 observer.on_redirect(crate::RedirectObservation {
@@ -2372,7 +2428,7 @@ mod tests {
             request_headers(
                 EvaluationStage {
                     phase: 1,
-                    mode: RuleEngineMode::On
+                    mode: &RuleEngineMode::On
                 },
                 &rules,
                 &Request::new("POST"),
@@ -2411,7 +2467,7 @@ mod tests {
             request_headers(
                 EvaluationStage {
                     phase: 1,
-                    mode: RuleEngineMode::On
+                    mode: &RuleEngineMode::On
                 },
                 &rules,
                 &Request::new("GET"),
@@ -2447,7 +2503,7 @@ mod tests {
             request_headers(
                 EvaluationStage {
                     phase: 1,
-                    mode: RuleEngineMode::Off
+                    mode: &RuleEngineMode::Off
                 },
                 &rules,
                 &Request::new("POST"),
@@ -2540,7 +2596,7 @@ mod tests {
             request_headers(
                 EvaluationStage {
                     phase: 1,
-                    mode: RuleEngineMode::On
+                    mode: &RuleEngineMode::On
                 },
                 &rules,
                 &Request::new("POST"),
@@ -2616,7 +2672,7 @@ mod tests {
             request_headers(
                 EvaluationStage {
                     phase: 1,
-                    mode: RuleEngineMode::On
+                    mode: &RuleEngineMode::On
                 },
                 &bad,
                 &Request::new("POST"),

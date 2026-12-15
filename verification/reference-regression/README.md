@@ -1,5 +1,15 @@
 # Native reference transaction probe
 
+The runner emits an ordered `phase_calls` ledger for request headers, request
+body, response headers, response body, and logging. `called` means the native
+API was invoked; an intentionally skipped request-body call is `omitted`, not
+synthesized as Continue. Integer returns are retained only for APIs that return
+one. `processLogging` is void: its call is actual but its return is explicitly
+unavailable; log callbacks remain separate raw evidence. An intervention URL
+is only a literal observation (such as synthetic `/fruit/pear`); the tool never
+follows it. Legacy `stages` remains unchanged. The ledger does not claim full
+connector behavior.
+
 `run_fixture.py` uses Python's standard-library JSON decoder on an unmodified
 ModSecurity regression fixture and sends a length-delimited-by-line hex frame
 through stdin to the C++ public-API runner. Hex framing preserves arbitrary
@@ -77,6 +87,13 @@ Earlier rows remain available if a later case fails.
 Rust-side inventory/join parity remains future work in the Rust batch adapter.
 
 ## 中文说明
+
+运行器另输出有序 `phase_calls`，依次记录请求头、请求体、响应头、响应体和
+日志阶段。`called` 表示确实调用了原生 API；未调用的请求体阶段显式记为
+`omitted`，绝不合成为 Continue。仅对返回整数的 API 保存返回值。
+`processLogging` 是 void：实际调用已记录，但返回值明确标为不可用；日志回调
+仍作为独立原始证据保留。干预 URL 只作为字面观测（例如合成值 `/fruit/pear`），
+工具绝不访问该 URL。旧版 `stages` 保持兼容；该记录不代表完整连接器行为。
 
 可通过 `python3 verification/reference-regression/run_batch.py
 /opt/modsecurity-3.0.17/test/test-cases/regression` 按来源索引批量回放。每条
@@ -226,6 +243,33 @@ For the narrow observable mapping currently supported, a fixture `expected.http_
 Rows carry stable `root`, relative `path`, zero-based `ordinal`, and source-file SHA-256. Rust launcher/build failures retain one row per decodable inventory record, with expectations per key and an unevaluated disposition; file read/decode errors are reported separately because no trustworthy inventory/ordinal can be recovered. A late child lifecycle failure marks earlier rows unreliable while preserving their prior observation under `prior_evidence`; it does not convert missing output into a match. Tool coverage remains limited to request/response public Engine phases and the single verified deny-status mapping above. Build, launcher, malformed protocol, and child lifecycle failures are stage errors, not assertion results.
 
 ## Prepared-record comparison (reporting only)
+
+### Rust outcome observation schema (narrow synthetic KAT)
+
+The Rust replay producer emits ordered `stage=result` entries for each
+successfully executed public phase. `continue` has no status or rule identity;
+an absent stage is unavailable, not an implicit `continue`. Redirects are
+encoded atomically as `redirect(status=N;rule_id=N;path_hex=...)`: the hex value
+is the UTF-8 bytes of the literal path, independent of status and rule identity.
+The producer KAT executes ordinary local synthetic fruit paths (`/fruit/pear`
+and `/fruit/plum`) with the same status and rule id, and checks that the paths
+remain different; paths are never followed. This establishes only this
+producer/parser slice, not general replay compatibility, filesystem behavior,
+fixture assertion coverage, or behavior for unobserved calls. Load and stage
+errors remain errors with completed/skipped calls explicit; they are not
+translated into successful observations. Historical results remain usable as
+their original evidence, subject to their recorded scope and limitations.
+
+### Rust 结果观测模式（受限合成 KAT）
+
+Rust 回放生产器按顺序输出成功执行的公开阶段 `stage=result`。`continue` 不带状态码或规则
+身份；缺失阶段表示不可用，绝不隐式视为 `continue`。重定向以原子形式编码为
+`redirect(status=N;rule_id=N;path_hex=...)`：十六进制字段是字面路径的 UTF-8 字节，且与
+状态码及规则身份分别保存。生产器 KAT 实际执行普通本地合成水果路径（`/fruit/pear` 与
+`/fruit/plum`），使用相同状态码和规则 ID 并验证路径仍不同；不会跟随路径。此证据仅覆盖
+该生产器/解析器切片，不证明一般回放兼容性、文件系统行为、夹具断言覆盖率或未观测调用的
+行为。加载和阶段错误仍作为错误保留，并明确记录已完成/跳过调用，不会转换成成功观测。历史
+结果仍可使用，但仅限其原始证据范围及已记录局限。
 
 `run_rust_batch.py` exposes `compare_prepared_records` for synthetic prepared
 records. Callers explicitly declare each field's stage, public/internal

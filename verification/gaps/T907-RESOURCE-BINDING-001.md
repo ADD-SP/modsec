@@ -1,11 +1,13 @@
 # T907-RESOURCE-BINDING-001 — RESOURCE component versus native binding semantics
 
-- **Category/status:** compatibility gap; open, partial component only.
-- **Scope:** Native v3.0.17 `initcol:resource` binding and RESOURCE member access compared with the Rust `ResourceCollection` component. Partial SecLang/compiler/evaluator integration now supports direct positive literal `RESOURCE:name` reads when a RESOURCE key has been selected by `initcol`; assignment, dynamic selectors, and unbound behavior remain outside this slice.
+- **Category/status:** compatibility gap; open, partially implemented.
+- **Scope:** Native v3.0.17 `initcol:resource` binding and RESOURCE member access compared with Rust SecLang execution and the `ResourceCollection` component. Current slices cover literal assignment and direct positive literal member reads under a selected key; dynamic selectors/macros and omitted-binding behavior remain unimplemented/unverified.
 - **Discovery SHA:** `d8ffd1fd15e0569deb8bd5c327613525dec9eeac` (component revision before this evidence update).
 - **Native evidence:** [`T907-resource-native-evidence/README.md`](T907-resource-native-evidence/README.md), exact local fixtures/client/command/output alongside it. The measured native implementation rejects explicit `initcol:resource=` at load (`unexpected Id`), whereas omitted binding is accepted and accesses persistent empty-key scope (missing reads empty, writes persist across transactions in that scope). These cases are not equivalent. Bound literal keys isolate scopes. Dot member-write spelling is measured to execute; colon spelling loads but leaves member absent.
-- **Current Rust result:** The component-level binding API remains separate from SecLang execution; the new selector regression exercises the existing shared backing store with host `bind_resource` writes and rule-based literal `initcol` reads across fresh transactions. Native measurement reports the same `RESOURCE:apple` spelling; see task evidence in the PR. Its rejection of an empty explicit key is an API contract, not proof of native behavior for omitted binding.
-- **Repair/next step:** Remaining work must independently address assignment, dynamic selectors, and native omitted-binding semantics. This slice claims only the directly measured positive literal bound-member read behavior.
+- **Current Rust result:** the assignment regression `secaction_resource_member_assignment_is_shared_and_key_scoped` covers a literal write under a prior binding, key isolation, and an unbound-write error. The selector regression exercises host `bind_resource` writes and literal `initcol` reads across fresh transactions; native evidence for bare `RESOURCE:apple` is recorded in the PR. The component API's empty-key rejection is not proof of native omitted-binding behavior.
+- **Assignment slice limits:** one literal member/value and the existing bound-key path; same-action initcol/write ordering is not established. Distinct-key transaction and same-key overwrite behavior still require paired public reference comparison.
+- **Selector slice limits:** direct positive literal selectors only. No assignment semantics, dynamic keys, macro expansion, or omitted-binding policy is claimed. Native evidence uses synthetic labels only.
+- **Repair/next step:** independently address remaining assignment semantics, dynamic selectors/member macros, and native omitted-binding semantics.
 - **Independent revalidation:** pending on updated PR head.
 
 ## Direct positive literal member selector slice (T-1056)

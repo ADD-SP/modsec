@@ -112,7 +112,19 @@ def main():
         logs = []
         server_logs = []
         debug_logs = []
+        phase_calls = []
         for line in result.stdout.decode("utf-8").splitlines():
+            if line.startswith("phase_call\t"):
+                fields = line.split("\t")
+                if len(fields) != 5:
+                    raise ValueError("invalid phase call field count")
+                _, name, state, rc, availability = fields
+                if state not in {"called", "omitted"} or availability not in {"available", "unavailable"}:
+                    raise ValueError("invalid phase call state")
+                phase_calls.append({"stage": name, "state": state,
+                                    "return_code": int(rc) if rc else None,
+                                    "return_code_availability": availability})
+                continue
             if line.startswith("server_log\t"):
                 server_logs.append(bytes.fromhex(line.split("\t", 1)[1]))
                 continue
@@ -145,6 +157,34 @@ def main():
         fail("reference runner returned malformed stage observations")
     if not observations:
         fail("reference runner returned no stage observations")
+    expected_calls = ["request_headers", "request_body", "response_headers", "response_body", "logging"]
+    if [item["stage"] for item in phase_calls] != expected_calls:
+        fail("reference runner returned malformed or unordered phase-call ledger")
+    expected_phase_contract = {
+        "request_headers": ("called", "available"),
+        "request_body": None,  # The host may omit this call entirely.
+        "response_headers": ("called", "available"),
+        "response_body": ("called", "available"),
+        "logging": ("called", "unavailable"),  # Native API returns void.
+    }
+    invalid_phase_record = False
+    for item in phase_calls:
+        contract = expected_phase_contract[item["stage"]]
+        state, availability = item["state"], item["return_code_availability"]
+        if item["stage"] == "request_body":
+            expected_contract = (("omitted", "unavailable") if state == "omitted"
+                                 else ("called", "available"))
+        else:
+            expected_contract = contract
+        if (state, availability) != expected_contract:
+            invalid_phase_record = True
+        if ((availability == "available") != (item["return_code"] is not None)
+                or (item["return_code"] is not None
+                    and (not isinstance(item["return_code"], int)
+                         or isinstance(item["return_code"], bool)))):
+            invalid_phase_record = True
+    if invalid_phase_record:
+        fail("reference runner returned inconsistent phase-call availability")
     expected = case.get("expected", {}).get("http_code")
     if expected is not None:
         if not isinstance(expected, int) or isinstance(expected, bool):
@@ -172,7 +212,8 @@ def main():
             "matched" if observed == expected else "mismatch")
     print(json.dumps({"title": case.get("title"), "expected_http_code": expected,
                           "observed_http_code": observed, "http_status_observation": actual_http,
-                          "stages": observations, "http_assertion": http_assertion,
+                          "stages": observations, "phase_calls": phase_calls,
+                          "http_assertion": http_assertion,
                           "rule_messages": logs,
                           "server_log_raw_base64": base64.b64encode(b"".join(server_logs)).decode("ascii"),
                           "debug_log_raw_base64": base64.b64encode(b"".join(debug_logs)).decode("ascii")}, sort_keys=True))

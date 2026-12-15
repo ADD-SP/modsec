@@ -249,6 +249,7 @@ pub(super) fn compile(
     action_registry: &crate::ActionRegistry,
     transformation_registry: &crate::TransformationRegistry,
     pcre_match_limit: u32,
+    mut phrase_receipts: Option<&mut Vec<crate::phrase::PhraseResourceReceipt>>,
 ) -> Result<CompiledRules, LoadError> {
     // Target updates are configuration directives over rules, not executable
     // statements. Resolve them only after all rule definitions have been
@@ -762,6 +763,9 @@ pub(super) fn compile(
                         }
                         message = argument.map(str::to_owned);
                     } else if action.eq_ignore_ascii_case("logdata") {
+                        if argument == Some("") {
+                            return Err(LoadError::new(line, "logdata requires a non-empty value"));
+                        }
                         logdata = argument.map(str::to_owned);
                     } else if action.eq_ignore_ascii_case("tag") {
                         let tag = argument.filter(|v| !v.is_empty()).ok_or_else(|| {
@@ -1172,6 +1176,12 @@ pub(super) fn compile(
                     // whitespace; only explicit operators split name/argument.
                     ("@rx", operator)
                 };
+                if name.eq_ignore_ascii_case("@streq") && parameter.is_empty() {
+                    return Err(LoadError::new(
+                        line,
+                        "@streq requires a non-empty parameter",
+                    ));
+                }
                 // The v3.0.17 built-in operator scanner compares names
                 // without case sensitivity. Canonicalize only recognized
                 // built-ins; custom operator names retain their exact spelling.
@@ -1186,10 +1196,15 @@ pub(super) fn compile(
                     let source = source_path.as_deref().ok_or_else(|| {
                         LoadError::new(line, "@pmFromFile requires a local rule source")
                     })?;
-                    Some(
-                        crate::phrase::PhraseMatcher::from_file_relative_to(path, source)
-                            .map_err(|_| LoadError::new(line, "cannot load phrase file"))?,
-                    )
+                    let (matcher, receipt) =
+                        crate::phrase::PhraseMatcher::from_file_relative_to_with_receipt(
+                            path, source,
+                        )
+                        .map_err(|_| LoadError::new(line, "cannot load phrase file"))?;
+                    if let Some(receipts) = phrase_receipts.as_deref_mut() {
+                        receipts.push(receipt);
+                    }
+                    Some(matcher)
                 } else {
                     None
                 };
@@ -1389,6 +1404,9 @@ pub(super) fn compile(
                     } else if action.eq_ignore_ascii_case("msg") {
                         message = value.map(str::to_owned);
                     } else if action.eq_ignore_ascii_case("logdata") {
+                        if value == Some("") {
+                            return Err(LoadError::new(line, "logdata requires a non-empty value"));
+                        }
                         logdata = value.map(str::to_owned);
                     } else if action.eq_ignore_ascii_case("t") {
                         if entry.argument_has_leading_whitespace {
