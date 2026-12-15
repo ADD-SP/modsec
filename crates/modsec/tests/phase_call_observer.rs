@@ -152,8 +152,10 @@ fn phase_four_and_five_report_first_error_then_previous_execution_failure() {
         assert!(matches!(second, Err(modsec::TransactionError::State(modsec::state::StateError::PreviousExecutionFailed))));
         let got = events.0.lock().unwrap();
         assert_eq!(got.len(), 2);
-        assert_eq!(got[0].invocation, 1); assert!(matches!(got[0].result, PhaseCallResult::Error(_)));
-        assert_eq!(got[1].invocation, 2); assert!(matches!(got[1].result, PhaseCallResult::Error(_)));
+        assert_eq!(got[0].invocation, 1);
+        assert_eq!(got[0].result, PhaseCallResult::Error(modsec::PhaseCallFailure::ActionFailure));
+        assert_eq!(got[1].invocation, 2);
+        assert_eq!(got[1].result, PhaseCallResult::Error(modsec::PhaseCallFailure::State));
         assert_eq!(got[0].transaction_id, tx.observer_transaction_id());
         assert_eq!(got[1].transaction_id, tx.observer_transaction_id());
     }
