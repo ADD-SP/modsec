@@ -1,6 +1,8 @@
 """Synthetic end-to-end checks for paired native and Rust transform observations."""
 import unittest
 import sys
+import glob
+from pathlib import Path
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from paired_transforms import CASES, paired_report
@@ -42,6 +44,27 @@ class PairedTransformTests(unittest.TestCase):
         self.assertIsNotNone(row["rust"]["transport_error"])
         self.assertTrue(row["rust"]["raw_stdout_base64"])
         self.assertTrue(row["rust"]["raw_stderr_base64"])
+
+    def test_short_native_stream_is_unavailable_not_an_exception(self):
+        # A malformed native batch yields unreliable rows from replay_cases;
+        # the report must not index past absent producer measurements.
+        def short(_lines):
+            return b""
+        row = paired_report(native_invoke=short)["rows"][0]
+        self.assertFalse(row["producer_validity"]["native"])
+        self.assertIsNone(row["native"]["actual_hex"])
+        self.assertEqual(row["availability"], "unavailable")
+
+    def test_mutated_source_invalidates_both_producers(self):
+        def mutate(_request):
+            candidates = glob.glob(str(Path(__file__).resolve().parents[2] / "tmp*" / "immutable-fruit.input"))
+            self.assertTrue(candidates)
+            Path(candidates[0]).write_bytes(b"mutated")
+            return {"stdout": b"6170706c65\n", "stderr": b"", "returncode": 0}
+        row = paired_report(rust_invoke=mutate)["rows"][0]
+        self.assertFalse(row["producer_validity"]["native"])
+        self.assertFalse(row["producer_validity"]["rust"])
+        self.assertIsNone(row["actuals_equal"])
 
 
 if __name__ == "__main__":
