@@ -322,6 +322,27 @@ impl TransactionState {
                 break;
             };
             let selector = &after[..end];
+            // v3.0.17's dictionary selector consumes only through the first
+            // closing brace. A nested-looking selector is therefore a
+            // literal (missing) collection member, not recursive expansion;
+            // the unmatched outer `}` remains ordinary logdata text.
+            if selector.windows(2).any(|window| window == b"%{")
+                && [
+                    b"IP:".as_slice(),
+                    b"IP.".as_slice(),
+                    b"TX:".as_slice(),
+                    b"TX.".as_slice(),
+                ]
+                .iter()
+                .any(|prefix| {
+                    selector
+                        .get(..prefix.len())
+                        .is_some_and(|head| head.eq_ignore_ascii_case(prefix))
+                })
+            {
+                rest = &after[end + 1..];
+                continue;
+            }
             if selector.eq_ignore_ascii_case(b"RULE:rev")
                 || selector.eq_ignore_ascii_case(b"RULE.rev")
             {
@@ -1364,6 +1385,38 @@ mod tests {
                 .unwrap(),
             Some(b"ripe".to_vec())
         );
+    }
+
+    #[test]
+    fn retained_logdata_treats_nested_collection_selector_as_literal_missing_member() {
+        let collections = crate::collections::CollectionStore::default();
+        let request = crate::Request::with_uri(b"GET", b"/read");
+        let globals = crate::collections::GlobalCollection::new();
+        let state = TransactionState::default();
+        let expand = |input: &[u8]| {
+            state.expand_logdata_for_rule(
+                input,
+                None,
+                Some(b"GET"),
+                &request,
+                (&globals.bind(), "", None, &collections, Some("mango")),
+            )
+        };
+        for template in [
+            b"%{IP.%{TX.key}}".as_slice(),
+            b"%{IP:%{TX.key}}",
+            b"%{TX.%{TX.key}}",
+            b"%{TX:%{TX.key}}",
+        ] {
+            assert_eq!(expand(template).unwrap(), b"}");
+        }
+        assert_eq!(expand(b"peach%{IP.%{TX.key}}plum").unwrap(), b"peach}plum");
+        assert_eq!(expand(b"%{IP.%{TX.key}}/%{TX.key}").unwrap(), b"}/");
+        assert_eq!(expand(b"%{IP.mango}").unwrap(), b"");
+        assert!(matches!(
+            expand(b"%{IP.bad-name}"),
+            Err(StateError::InvalidMacro(_))
+        ));
     }
 
     #[test]
