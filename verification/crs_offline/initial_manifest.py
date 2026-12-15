@@ -6,12 +6,16 @@ import profile as generated
 
 HARNESS = ('tests/regression/README.md','tests/regression/conftest.py','tests/regression/config.ini')
 def sha(path): return hashlib.sha256(path.read_bytes()).hexdigest()
-def create(crs, output):
+def create(crs, output, version="4.31.0"):
+    if version != '4.31.0': raise ValueError(f'expected CRS 4.31.0, got {version}')
     crs=crs.resolve(); p=output.parent/'generated-load-profile.conf'
     generated.write_profile(crs,p)
     setup=crs/'crs-setup.conf.example'
     missing=[x for x in HARNESS if not (crs/x).is_file()]
     if missing: raise FileNotFoundError('missing official harness metadata: '+', '.join(missing))
+    config_text=(crs/'tests/regression/config.ini').read_text()
+    if '[modsec3-nginx]' not in config_text or 'log_location_linux = tests/logs/modsec3-nginx/error.log' not in config_text:
+        raise ValueError('unexpected or incomplete modsec3-nginx harness configuration')
     harness={x:sha(crs/x) for x in HARNESS}
     lines=[x.removeprefix('Include ') for x in p.read_text().splitlines()]
     lines=[str(Path(x).resolve().relative_to(crs)) for x in lines]
@@ -35,5 +39,5 @@ def create(crs, output):
       'availability':'Installed engine runtime setup/configuration not independently queried by this source-only manifest; effective applied settings unavailable. Fail closed for claims of applied state.'}
     output.write_text(json.dumps(manifest,indent=2,sort_keys=True)+'\n')
 def main():
- p=argparse.ArgumentParser(); p.add_argument('crs',type=Path); p.add_argument('output',type=Path); a=p.parse_args(); create(a.crs,a.output)
+ p=argparse.ArgumentParser(); p.add_argument('crs',type=Path); p.add_argument('output',type=Path); p.add_argument('--version',default='4.31.0'); a=p.parse_args(); create(a.crs,a.output,a.version)
 if __name__=='__main__': main()

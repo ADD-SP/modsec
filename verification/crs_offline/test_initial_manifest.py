@@ -9,7 +9,7 @@ class InitialManifestKAT(unittest.TestCase):
   for n in profile.RULES: (root/'rules'/n).write_text(n+'\n')
   (root/'tests/regression/README.md').write_text('DetectionOnly')
   (root/'tests/regression/conftest.py').write_text("default='modsec2-apache'")
-  if config: (root/'tests/regression/config.ini').write_text('[modsec3-nginx]\nlog_location_linux=x\n')
+  if config: (root/'tests/regression/config.ini').write_text('[modsec3-nginx]\nlog_location_linux = tests/logs/modsec3-nginx/error.log\n')
   return root
  def test_order_drift_is_detected(self):
   with tempfile.TemporaryDirectory() as d:
@@ -23,5 +23,6 @@ class InitialManifestKAT(unittest.TestCase):
  def test_wrong_version_is_not_claimed(self):
   with tempfile.TemporaryDirectory() as d:
    r=self.fixture(Path(d),version='9.9'); out=r/'m.json'; initial_manifest.create(r,out)
-   self.assertEqual(json.loads(out.read_text())['crs_version'],'4.31.0')
-   self.assertNotEqual('9.9','4.31.0')
+   with self.assertRaises(ValueError): initial_manifest.create(r,out,'9.9')
+   (r/'tests/regression/config.ini').write_text('[modsec3-nginx]\nlog_location_linux = wrong.log\n')
+   with self.assertRaises(ValueError): initial_manifest.create(r,out)
