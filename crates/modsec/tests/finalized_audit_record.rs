@@ -48,7 +48,11 @@ fn finalized_view_is_gated_selected_ordered_and_transaction_local() {
     assert_eq!(b.request_protocol, Some(&b"HTTP/1.1"[..]));
     assert_eq!(b.response_protocol, None);
     assert_eq!(b.response_status, None);
-    let f = record.sections.iter().find(|s| s.part == AuditLogPart::F).unwrap();
+    let f = record
+        .sections
+        .iter()
+        .find(|s| s.part == AuditLogPart::F)
+        .unwrap();
     assert_eq!(f.response_protocol, Some(&b"HTTP/2"[..]));
     assert_eq!(f.response_status, Some(200));
     assert_eq!(f.request_method, None);

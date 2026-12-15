@@ -3042,9 +3042,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
                         .flatten(),
                     request_method: (part == AuditLogPart::B).then(|| self.method()),
                     request_uri: (part == AuditLogPart::B).then(|| self.request_uri()),
-                    request_protocol: (part == AuditLogPart::B)
-                        .then(|| self.protocol())
-                        .flatten(),
+                    request_protocol: (part == AuditLogPart::B).then(|| self.protocol()).flatten(),
                     response_protocol: (part == AuditLogPart::F)
                         .then(|| self.response_protocol())
                         .flatten(),
