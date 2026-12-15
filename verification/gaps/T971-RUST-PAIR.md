@@ -28,4 +28,4 @@ The test covers success-stage results and full/partial boundaries, but not Rust 
 
 本配对记录属于有限范围回归，不是独立验证。原版 v3.0.17 证据由参与设计者采集，原始源码、配置、输出和复现环境保存在上述归档中；Rust 结果由 `cargo test --locked -p modsec --test request_body_phase_snapshot` 测得。仅使用合成水果文本和普通 `text/plain`。完整限制为 1024 字节；`ProcessPartial` 限制为 4 字节。Rust 以公开 `Request` API 预先借用输入；原版夹具则在阶段 1 后追加请求体，因此两端输入时序并非完全相同。
 
-已配对的 Rust 断言覆盖阶段 1、2、3、5（无响应体时不声称阶段 4）、直接变量选择并通过 `MATCHED_VAR` 保留快照、完整及截断视图，以及原始借用输入不变。实测差异仍包括：原版阶段 1 的长度展开为空，而 Rust 得到字符串 `0`；原版 absent 请求体的直接选择器仍存在且基数为 1，Rust 后续阶段的直接 `REQUEST_BODY` 选择未在此回归中覆盖；Rust 也尚未验证 `%{REQUEST_BODY}` 标量宏展开与原版一致。不能据此宣称完全兼容。未覆盖 JSON/form/multipart/XML、响应变量、Reject、关闭访问、二进制输入及其他配置。没有真实数据、流量或安全/漏洞测试。
+已配对的 Rust 断言覆盖阶段 1、2、3、5（无响应体时不声称阶段 4）、直接变量选择并通过 `MATCHED_VAR` 保留快照、完整及截断视图，以及原始借用输入不变。实测差异仍包括：原版 absent 请求体的直接选择器仍存在且基数为 1，Rust 后续阶段的直接 `REQUEST_BODY` 选择未在此回归中覆盖；Rust 也尚未验证 `%{REQUEST_BODY}` 标量宏展开与原版一致。阶段 1 的长度标量在当前 Rust head 上已修正为空（不是 `0`），并由本回归直接选择及 TX 保留断言覆盖。不能据此宣称完全兼容。未覆盖 JSON/form/multipart/XML、响应变量、Reject、关闭访问、二进制输入及其他配置。没有真实数据、流量或安全/漏洞测试。
