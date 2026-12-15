@@ -242,3 +242,27 @@ If the requested stage occurs more than once on either side, that field is
 `internal_only`，不可靠证据不可比较。该附加报告不比较未声明维度，也不声称整个用例
 等价；相同哈希或断言结果不代表兼容。
 任一侧请求阶段出现多次时，该字段为 `not_comparable`；报告不会选择其中一项并丢弃其余观测。
+
+## Explicit stage correspondence projection
+
+`stage_projection.py` is a small reporting-only projection for prepared synthetic
+records. `project_pair(native, rust, declaration, fields)` requires the declared
+suite, revision, root, root-relative path, source hash, ordinal, base, stage and
+transaction. Both records must independently match the declared source identity;
+exactly one observation/actual stage must match declared stage and transaction.
+It retains raw references, originals and per-side assertion outcomes separately
+from actual-field comparisons. Invalid/missing values and unreliable or
+unmatched stages cannot pass. It does not infer pairs from assertions or merge
+host/intervention outcomes. Run KATs with
+`python3 -m unittest verification/reference-regression/test_stage_projection.py`.
+All labels are synthetic fruit names; this is not corpus replay.
+
+## 显式阶段对应投影
+
+`stage_projection.py` 是面向已准备合成记录的简易报告投影。
+`project_pair(native, rust, declaration, fields)` 要求明确声明套件、版本、根目录、根目录相对路径、
+源文件哈希、序号、基线、阶段和事务。两侧记录必须分别匹配声明的源身份，且观测/实际阶段必须恰好
+有一项匹配声明的阶段与事务。输出分别保留原始引用、原始记录和两侧断言结果，并独立比较实际字段。
+无效/缺失值以及不可靠或未匹配阶段不能成为通过；不会依据断言推断配对，也不会混合宿主/干预结果。
+使用 `python3 -m unittest verification/reference-regression/test_stage_projection.py` 运行 KAT。
+标签仅为合成水果名称，不是语料回放。

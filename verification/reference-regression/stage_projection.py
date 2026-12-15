@@ -1,0 +1,47 @@
+"""Conservative projection for explicitly paired native/Rust stage records."""
+
+IDENTITY = ("suite", "revision", "root", "relative_path", "source_sha256", "ordinal", "base", "stage", "transaction")
+
+
+def _stage(record, section, identity):
+    parent = record.get(section)
+    if not isinstance(parent, dict):
+        return None
+    stages = parent.get("stages")
+    if not isinstance(stages, list):
+        return None
+    matches = [item for item in stages if isinstance(item, dict) and item.get("stage") == identity.get("stage") and item.get("transaction") == identity.get("transaction")]
+    return matches[0] if len(matches) == 1 else None
+
+
+def project_pair(native, rust, declaration, fields):
+    """Report one declared correspondence; never infer pairing from assertions."""
+    if not all(isinstance(x, dict) for x in (native, rust, declaration)):
+        raise ValueError("records_and_declaration_must_be_objects")
+    if not isinstance(fields, list) or any(not isinstance(x, str) for x in fields):
+        raise ValueError("fields_must_be_string_list")
+    identity = {key: declaration.get(key) for key in IDENTITY}
+    valid = all(identity[k] is not None for k in IDENTITY)
+    # Each record must independently claim precisely the declared source identity.
+    def source(record):
+        return {key: record.get(key) for key in IDENTITY if key not in ("stage", "transaction")}
+    src_keys = tuple(k for k in IDENTITY if k not in ("stage", "transaction"))
+    correspondence = valid and source(native) == {k: identity[k] for k in src_keys} and source(rust) == {k: identity[k] for k in src_keys}
+    ns, rs = _stage(native, "observation", identity), _stage(rust, "actual", identity)
+    correspondence = correspondence and ns is not None and rs is not None
+    reliability = "reliable" if correspondence and native.get("reliability") == "reliable" and rust.get("reliability") == "reliable" else "unavailable_or_unreliable"
+    comparisons = []
+    for field in fields:
+        a = ns.get(field) if ns else None
+        b = rs.get(field) if rs else None
+        if reliability != "reliable":
+            result = "not_comparable"
+        elif type(a) is not type(b) or a is None or b is None:
+            result = "invalid_or_missing"
+        else:
+            result = "equal" if a == b else "different"
+        comparisons.append({"field": field, "native": a, "rust": b, "disposition": result})
+    return {"mapping": {"identity": identity, "one_to_one": bool(correspondence), "reliability": reliability},
+            "native": {"raw_reference": native.get("raw_reference"), "original": native.get("original"), "assertion": native.get("assertion")},
+            "rust": {"raw_reference": rust.get("raw_reference"), "original": rust.get("original"), "assertion": rust.get("assertion")},
+            "actual_fields": comparisons}
