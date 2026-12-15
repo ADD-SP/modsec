@@ -1,4 +1,13 @@
-use modsec::{Engine, Outcome, Request};
+use modsec::{Engine, EngineConfig, Outcome, Request, TransformationError, TransformationRegistry};
+
+#[derive(Debug)]
+struct FailingTransform;
+
+impl modsec::CustomTransformation for FailingTransform {
+    fn transform(&self, _: &[u8]) -> Result<Vec<u8>, TransformationError> {
+        Err(TransformationError("ordinary fruit transform failed".into()))
+    }
+}
 
 #[test]
 fn tx_scalar_transforms_match_without_mutating_state_and_preserve_subject_provenance() {
@@ -70,4 +79,20 @@ fn tx_transform_rule_errors_remain_typed_load_errors() {
         .load("SecRuleEngine On\nSecRule TX:fruit \"@streq apple\" \"id:98220,phase:1,pass,t:not_a_real_transform\"\n")
         .unwrap_err();
     assert_eq!(error.kind(), modsec::LoadErrorKind::Syntax);
+}
+
+#[test]
+fn present_empty_tx_value_runs_transform_and_propagates_typed_runtime_error() {
+    let mut registry = TransformationRegistry::new();
+    registry.register("fruitfail", FailingTransform).unwrap();
+    let config = EngineConfig::default().with_transformations(registry);
+    let rules = Engine.load_with_config(concat!(
+        "SecRuleEngine On\n",
+        "SecAction \"id:98230,phase:1,pass,setvar:TX.fruit=\"\n",
+        "SecRule TX:fruit \"@streq empty\" \"id:98231,phase:1,pass,t:fruitfail\"\n",
+    ), &config).unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    let error = tx.process_request_headers().unwrap_err();
+    assert!(matches!(error, modsec::TransactionError::Transformation(_)));
+    assert_eq!(tx.tx_get("fruit").unwrap(), Some(b"".as_slice()));
 }
