@@ -436,6 +436,10 @@ fn normalize_name(name: &str) -> Result<String, StateError> {
     Ok(name.to_ascii_lowercase())
 }
 
+pub(crate) fn normalize_name_for_observer(name: &str) -> Result<String, StateError> {
+    normalize_name(name)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

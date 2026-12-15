@@ -9,6 +9,7 @@ engine behavior from verification-adapter faults.
 - [SQL-HEX-DECODE-001](SQL-HEX-DECODE-001.md) — previously missing public `sqlHexDecode` mapping; implementation and ordinary synthetic regression evidence recorded, independent verification pending.
 
 - [MULTIPART-TYPED-ERROR-001](MULTIPART-TYPED-ERROR-001.md) — one benign malformed multipart fixture has differing public Rust/native v3.0.17 outcomes; open.
+- [MULTIPART-UNMATCHED-DEFAULT-001](MULTIPART-UNMATCHED-DEFAULT-001.md) — narrow ordinary-request default correction and evidence limits.
 
 - [IP-001](IP-001.md) — SecAction IP write visible to later IP reader (open).
 - [PCRE-LIMIT-001](PCRE-LIMIT-001.md) — PCRE match-limit directives: backend enforcement boundary (open).

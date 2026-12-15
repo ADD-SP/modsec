@@ -206,6 +206,31 @@ fn unmatched_boundary_defaults_to_zero_for_ordinary_requests_and_isolation_holds
 }
 
 #[test]
+fn repeated_benign_text_fields_are_available_to_keyed_multipart_rule() {
+    let rules = Engine
+        .load("SecRule &MULTIPART_PART_HEADERS:fruit \"@eq 4\" \"id:209955,phase:2,deny,status:403\"\n")
+        .unwrap();
+    let headers = [Header {
+        name: b"Content-Type",
+        value: b"multipart/form-data; boundary=b",
+    }];
+    let body = b"--b\r\nContent-Disposition: form-data; name=\"fruit\"\r\nX-Label: first\r\n\r\napple\r\n--b\r\nContent-Disposition: form-data; name=\"fruit\"\r\nX-Label: second\r\n\r\npear\r\n--b--\r\n";
+    let mut tx = rules.transaction(
+        Request::new("POST")
+            .with_headers(&headers)
+            .with_request_body(body),
+    );
+    tx.process_request_headers().unwrap();
+    assert_eq!(
+        tx.process_request_body().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 209955,
+        }
+    );
+}
+
+#[test]
 fn multipart_status_is_retained_for_later_phase_rules() {
     let rules = Engine
         .load(concat!(

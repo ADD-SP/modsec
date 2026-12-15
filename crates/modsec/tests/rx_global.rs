@@ -35,3 +35,16 @@ fn rx_global_empty_operand_is_valid_and_malformed_pattern_fails_load() {
     );
     assert!(Engine.load("SecRuleEngine On\nSecRule REQUEST_METHOD \"@rxGlobal (\" \"id:92104,phase:1,pass\"\n").is_err());
 }
+
+#[test]
+fn rx_global_keeps_compiled_operand_when_transaction_macro_is_present() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecAction \"id:92105,phase:1,pass,nolog,setvar:TX.pattern=^apple$,setvar:TX.label=apple\"\n",
+            "SecRule TX:label \"@rxGlobal %{TX.pattern}\" \"id:92106,phase:1,deny,status:411\"\n",
+        ))
+        .unwrap();
+    let mut tx = rules.transaction(Request::with_uri(b"GET", b"/"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+}
