@@ -181,6 +181,31 @@ fn loaded_custom_collection_rule_accepts_named_exclusion() {
     assert!(loaded.is_ok(), "{loaded:?}");
 }
 
+#[test]
+fn custom_exclusion_rejects_unknown_provider_and_unsupported_mixing() {
+    let engine = Engine;
+    let unknown = engine.load(
+        "SecRuleEngine On\nSecRule FRUIT|!FRUIT:second \"@streq pear\" \"id:9987,phase:1,pass,nolog\"\n",
+    );
+    assert!(unknown.is_err(), "unknown provider must not be treated as absent");
+
+    let mut config = EngineConfig::new();
+    config.variables_mut().register("FRUIT", FruitCollection).unwrap();
+    for target in [
+        "FRUIT|!FRUIT:second|REQUEST_METHOD",
+        "FRUIT|!FRUIT:second|!FRUIT:first",
+        "FRUIT|!UNKNOWN:second",
+    ] {
+        let source = format!(
+            "SecRuleEngine On\nSecRule {target} \"@streq pear\" \"id:9988,phase:1,pass,nolog\"\n"
+        );
+        assert!(
+            engine.load_with_config(&source, &config).is_err(),
+            "unsupported custom exclusion combination unexpectedly loaded: {target}"
+        );
+    }
+}
+
 #[derive(Debug)]
 struct NamedFruit;
 impl Variable for NamedFruit {
