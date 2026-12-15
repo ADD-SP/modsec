@@ -96,7 +96,9 @@ class TransformationByteKAT(unittest.TestCase):
         ]
         with tempfile.TemporaryDirectory() as directory:
             inventory = Path(directory) / "synthetic.jsonl"
+            fixture = Path(directory) / "fruit-kat.json"
             output = Path(directory) / "results.jsonl"
+            fixture.write_bytes(b"synthetic fruit fixture bytes\n")
             inventory.write_text("".join(json.dumps({
                 "category": "operators", "source": "fruit-kat.json", "ordinal": i,
                 "case": {"name": "contains", "input": inp, "param": param, "ret": expected},
