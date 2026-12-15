@@ -28,6 +28,22 @@ def records(a="apple", b="apple", assertions=("pass", "pass")):
 
 
 class ProjectionTests(unittest.TestCase):
+    def test_na_requires_positive_bound_evidence_on_both_channels(self):
+        n, r, d = records()
+        # Known-but-absent applicability evidence remains unavailable; unknown
+        # mappings remain unknown regardless of any producer marker.
+        out = project_pair(n, r, d, ["message_count", "future_field"])
+        self.assertEqual([x["availability"] for x in out["actual_fields"]],
+                         ["unavailable", "unknown_mapping"])
+        n["observation"]["stages"][0]["not_applicable_fields"] = ["message_count"]
+        r["actual"]["stages"][0]["not_applicable_fields"] = ["message_count"]
+        out = project_pair(n, r, d, ["message_count"])
+        self.assertEqual(out["actual_fields"][0]["availability"], "not_applicable")
+        self.assertEqual(out["actual_fields"][0]["disposition"], "not_applicable")
+        del r["actual"]["stages"][0]["not_applicable_fields"]
+        out = project_pair(n, r, d, ["message_count"])
+        self.assertEqual(out["actual_fields"][0]["availability"], "unavailable")
+
     def test_real_locked_rust_batch_projects_typed_phase_action(self):
         """Run the producer on a fixed local fixture, then bind its real rows."""
         import json

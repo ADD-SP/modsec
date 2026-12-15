@@ -248,12 +248,24 @@ def project_pair(native, rust, declaration, fields):
     for field in fields:
         a = ns.get(field) if ns else None
         b = rs.get(field) if rs else None
+        # Missing values are not evidence of non-applicability.  The two
+        # independently bound producers must positively mark the field as
+        # outside their observation domain; a one-sided marker is merely an
+        # unavailable channel.  Unknown fields can never be declared N/A.
+        native_na = ns.get("not_applicable_fields") if ns else None
+        rust_na = rs.get("not_applicable_fields") if rs else None
+        explicitly_not_applicable = (field in ACTUAL_SCHEMA and
+            isinstance(native_na, list) and field in native_na and
+            isinstance(rust_na, list) and field in rust_na)
         availability = ("unknown_mapping" if field not in ACTUAL_SCHEMA else
                         "untrusted_binding" if not correspondence else
                         "prerequisite_failure" if reliability != "reliable" else
+                        "not_applicable" if explicitly_not_applicable else
                         "unavailable" if not ns or not rs or field not in ns or field not in rs else
                         "measured")
-        if reliability != "reliable":
+        if availability == "not_applicable":
+            result = "not_applicable"
+        elif reliability != "reliable":
             result = "not_comparable"
         elif not ns or not rs or field not in ns or field not in rs:
             result = "invalid_or_missing"
