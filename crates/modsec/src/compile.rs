@@ -1892,11 +1892,9 @@ pub(super) fn compile(
                 if severity.is_some() {
                     explicit_severity_ids.insert(id);
                 }
-                let mut effective_tags = inherited_default
-                    .filter(|_| inherited.is_some())
-                    .map(|default| default.1.tags.clone())
-                    .unwrap_or_default();
-                effective_tags.extend(tags);
+                // Default tags are applied after all declarations are known,
+                // so a later declaration also affects earlier rules in phase.
+                let effective_tags = tags;
                 rules.push(Rule {
                     condition,
                     actions: if inherited.is_none() && compiled_actions.is_empty() && pass {
@@ -2002,6 +2000,13 @@ pub(super) fn compile(
             .any(|(a, b)| (*a..=*b).contains(&rule.id))
     });
     declaration_lines.retain(|id, _| grouped.iter().any(|rule| rule.id == *id));
+    for rule in &mut grouped {
+        if let Some((_, metadata)) = phase_defaults.get(rule.phase as usize - 1).and_then(Option::as_ref) {
+            let mut effective_tags = metadata.tags.clone();
+            effective_tags.append(&mut rule.tags);
+            rule.tags = effective_tags;
+        }
+    }
     Ok(CompiledRules {
         mode: mode.unwrap_or(RuleEngineMode::On),
         rules: grouped,
