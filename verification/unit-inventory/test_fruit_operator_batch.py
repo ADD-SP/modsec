@@ -88,6 +88,19 @@ class MeasuredFruitBatchKat(unittest.TestCase):
                          if row["identity"] == ("transformations", "transformations/fruit.json", 0))
         self.assertEqual(transform["status"], "compared")
 
+    def test_unrun_producer_keeps_transformations_explicitly_unavailable(self):
+        batch = self.batch
+        unavailable_rust = {"side": "rust", "producer": None,
+                            "source_sha256": None, "rows": [],
+                            "availability": "unavailable",
+                            "reason": "producer intentionally not invoked in this negative control"}
+        report = paired_report.report(batch["discovery"], batch["native"], unavailable_rust)
+        transform = next(row for row in report["comparisons"]
+                         if row["identity"] == ("transformations", "transformations/fruit.json", 0))
+        self.assertEqual(transform["status"], "unavailable")
+        self.assertIsNone(transform.get("actuals_equal"))
+        self.assertEqual(report["accounting"]["paired_cases"], 0)
+
     def test_changed_observation_remains_measurable_as_inequality(self):
         batch = self.batch
         rust = copy.deepcopy(batch["native"])
