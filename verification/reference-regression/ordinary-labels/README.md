@@ -36,3 +36,27 @@ represent unavailable native fields as equivalent to empty values.
 Outcome 和消息数量。原生样例记录原始返回值及初始化的 intervention，但未捕获全部原生规则
 ID/消息/日志通道。Rust Outcome 可提供匹配规则 ID。此首个切片未证明原生消息/日志等价，也
 未将原生字段不可用与空值等同处理。
+
+## Recorded local output
+
+With `pkg-config --modversion modsecurity` reporting `3.0.17`, the fixed native run
+reported phase raw values `1, 1, 1`; intervention was absent for apple and
+present with status 403 for pear. The Rust run reported `Continue`, `Deny { status:
+403, rule_id: 6501 }`, `Continue`, with message counts `0, 1, 0`. Both rejected
+`SecRuleEngine InvalidMode` without creating a transaction. These are recorded
+outputs, not a universal parity claim. The native sample does not obtain matched
+rule IDs or capture native messages/logs, so those fields are explicitly
+unavailable, not empty. Rust tests verify outcome/message rule association,
+swapped URI/rule tuples, and `None` versus `Some(empty)` optional observations.
+The swapped-tuple and availability controls validate representation properties,
+not native engine accessors.
+
+## 中文记录
+
+本机 `pkg-config --modversion modsecurity` 为 `3.0.17` 时，固定原生运行的阶段原始返回值为
+`1, 1, 1`；apple 无干预，pear 有状态码 403 的干预。Rust 运行依次为 `Continue`、
+`Deny { status: 403, rule_id: 6501 }`、`Continue`，消息数为 `0, 1, 0`。两边均拒绝
+`SecRuleEngine InvalidMode`，且未创建事务。这些是记录的本机输出，不是普遍兼容性结论。
+原生样例未取得匹配规则 ID，也未捕获原生消息/日志；这些字段明确为不可用，而非空值。
+Rust 测试检查结果与消息的规则关联、交换 URI/规则元组，以及 `None` 与 `Some(empty)` 的区别。
+交换和可用性控制验证表示属性，不验证原生引擎访问器。
