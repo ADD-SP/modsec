@@ -1,0 +1,90 @@
+"""Explicit KAT for paired measurements bound to the five-case fruit ledger."""
+import copy
+import unittest
+from pathlib import Path
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import fruit_operator_batch
+import paired_report
+
+
+class MeasuredFruitBatchKat(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.batch = fruit_operator_batch.measure()
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.batch["_temporary_directory"].cleanup()
+
+    def test_positive_real_components_preserve_five_discovered_identities(self):
+        batch = self.batch
+        report = batch["report"]
+        self.assertEqual(len(batch["native"]["rows"]), 5)
+        self.assertEqual(len(batch["rust"]["rows"]), 5)
+        self.assertEqual(report["accounting"]["declared_cases"], 5)
+        self.assertEqual(report["accounting"]["paired_cases"], 5)
+        self.assertEqual(report["accounting"]["unavailable_cases"], 0)
+        self.assertTrue(all(row["actuals_equal"] is True for row in report["comparisons"]))
+        self.assertEqual([row["identity"]["ordinal"] for row in batch["bindings"]], [0, 1, 0, 1, 2])
+
+    def test_reordering_preserves_identity_join_not_row_position(self):
+        batch = self.batch
+        native = copy.deepcopy(batch["native"])
+        rust = copy.deepcopy(batch["rust"])
+        native["rows"].reverse()
+        result = paired_report.report(batch["discovery"], native, rust)
+        comparisons = {tuple(row["identity"]): row for row in result["comparisons"]}
+        for row in batch["report"]["comparisons"]:
+            key = tuple(row["identity"])
+            self.assertEqual(comparisons[key]["native"]["identity"], row["native"]["identity"])
+            self.assertEqual(comparisons[key]["rust"]["identity"], row["rust"]["identity"])
+            self.assertEqual(comparisons[key]["actuals_equal"], row["actuals_equal"])
+
+    def test_drop_and_missing_observation_are_not_counted(self):
+        batch = self.batch
+        native = copy.deepcopy(batch["native"])
+        rust = copy.deepcopy(batch["rust"])
+        native["rows"].pop(0)
+        result = paired_report.report(batch["discovery"], native, rust)
+        first = next(row for row in result["comparisons"]
+                     if row["identity"] == ("operators", "operators/fruit.json", 0))
+        self.assertNotEqual(first["status"], "compared")
+        self.assertIsNone(first.get("actuals_equal"))
+        self.assertEqual(result["accounting"]["paired_cases"], 4)
+
+        rust = copy.deepcopy(batch["rust"])
+        rust["rows"][0]["effective_input_hex"] = b"changed".hex()
+        changed = paired_report.report(batch["discovery"], batch["native"], rust)
+        changed_input = next(row for row in changed["comparisons"]
+                             if row["identity"] == ("operators", "operators/fruit.json", 0))
+        self.assertNotEqual(changed_input["status"], "compared")
+        self.assertIsNone(changed_input.get("actuals_equal"))
+
+        rust = copy.deepcopy(batch["rust"])
+        rust["rows"][2].pop("actual_output_hex")
+        missing = paired_report.report(batch["discovery"], batch["native"], rust)
+        transform = next(row for row in missing["comparisons"]
+                         if row["identity"] == ("transformations", "transformations/fruit.json", 0))
+        self.assertNotEqual(transform["status"], "compared")
+        self.assertIsNone(transform.get("actuals_equal"))
+
+    def test_changed_observation_remains_measurable_as_inequality(self):
+        batch = self.batch
+        rust = copy.deepcopy(batch["rust"])
+        rust["rows"][0]["observation"] = not rust["rows"][0]["observation"]
+        rust["rows"][0]["assertion"] = "fail"
+        result = paired_report.report(batch["discovery"], batch["native"], rust)
+        operator = next(row for row in result["comparisons"]
+                        if row["identity"] == ("operators", "operators/fruit.json", 0))
+        self.assertEqual(operator["status"], "compared")
+        self.assertFalse(operator["actuals_equal"])
+        native_row = operator["native"]["outcomes"][0]
+        rust_row = operator["rust"]["outcomes"][0]
+        self.assertEqual(native_row["observation"], True)
+        self.assertNotEqual(native_row["assertion"], rust_row["assertion"])
+
+
+if __name__ == "__main__":
+    unittest.main()

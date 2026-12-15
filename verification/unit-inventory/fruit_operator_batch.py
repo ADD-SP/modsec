@@ -1,5 +1,6 @@
 """Run the bounded fruit discovery batch through real component producers."""
 import hashlib
+import base64
 import json
 import subprocess
 import sys
@@ -101,6 +102,7 @@ def _rust_rows(bindings):
             input_bytes = item["input_bytes"]
             param_bytes = case["param"].encode("utf-8")
             rows.append({**common, "expected_raw": case["ret"], "expected": bool(case["ret"]),
+                         "raw_observation": response.decode("ascii"),
                          "observation": observed,
                          "assertion": "pass" if observed is bool(case["ret"]) else "fail",
                          "effective_input_hex": input_bytes.hex(),
@@ -117,6 +119,7 @@ def _rust_rows(bindings):
             rows.append({**common, "input_hex": input_bytes.hex(),
                          "input_sha256": hashlib.sha256(input_bytes).hexdigest(),
                          "conversion_evidence": "upstream_json2bin_v1",
+                         "raw_observation": response.decode("ascii"),
                          "expected_output_hex": expected_bytes.hex(),
                          "expected_output_raw": case["output"],
                          "expected_output_state": "assertable", "actual_output_hex": actual,
@@ -133,7 +136,10 @@ def measure():
         rust = {"side": "rust", "producer": paired_report.PRODUCERS["rust"],
                 "source_sha256": "per-row", "rows": _rust_rows(batch["bindings"])}
         return {"discovery": batch["discovery"], "native": native, "rust": rust,
+                "source_bytes_base64": {path: base64.b64encode(record["bytes"]).decode("ascii")
+                                         for path, record in batch["sources"].items()},
                 "report": paired_report.report(batch["discovery"], native, rust),
+                "bindings": batch["bindings"],
                 "_temporary_directory": batch["_temporary_directory"]}
     except BaseException:
         batch["_temporary_directory"].cleanup()
