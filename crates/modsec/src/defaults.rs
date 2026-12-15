@@ -30,8 +30,6 @@ impl Phase {
             Some(Self::ResponseHeaders)
         } else if value.eq_ignore_ascii_case("RESPONSE") || value == "4" {
             Some(Self::ResponseBody)
-        } else if value == "4" {
-            Some(Self::ResponseBody)
         } else if value.eq_ignore_ascii_case("LOGGING") || value == "5" {
             Some(Self::Logging)
         } else {
