@@ -55,6 +55,28 @@ class ProjectionTests(unittest.TestCase):
         n, r, d = records(True, "apple")
         self.assertEqual(project_pair(n, r, d, ["status"])["actual_fields"][0]["disposition"], "invalid_or_missing")
 
+    def test_record_ordinal_bool_cannot_forge_identity(self):
+        for side in ("native", "rust", "both"):
+            n, r, d = records()
+            if side in ("native", "both"):
+                n["ordinal"] = True
+            if side in ("rust", "both"):
+                r["ordinal"] = True
+            out = project_pair(n, r, d, ["status"])
+            self.assertFalse(out["mapping"]["one_to_one"], side)
+            self.assertEqual(out["mapping"]["reliability"], "unavailable_or_unreliable", side)
+            self.assertEqual(out["actual_fields"][0]["disposition"], "not_comparable", side)
+
+    def test_record_identity_attributes_require_exact_types(self):
+        for key, invalid in (("suite", 1), ("revision", True), ("root", None),
+                             ("relative_path", 0), ("source_sha256", True), ("base", []),
+                             ("ordinal", False)):
+            n, r, d = records()
+            n[key] = invalid
+            out = project_pair(n, r, d, ["status"])
+            self.assertFalse(out["mapping"]["one_to_one"], key)
+            self.assertEqual(out["actual_fields"][0]["disposition"], "not_comparable", key)
+
     def test_invalid_identity_types_and_paths_fail_closed(self):
         for key, value in (("ordinal", True), ("source_sha256", "abc"), ("relative_path", "../pear.json"),
                            ("suite", ""), ("stage", 1), ("transaction", None)):

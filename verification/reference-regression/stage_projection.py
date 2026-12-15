@@ -39,8 +39,12 @@ def project_pair(native, rust, declaration, fields):
     def source(record):
         return {key: record.get(key) for key in IDENTITY if key not in ("stage", "transaction")}
     src_keys = tuple(k for k in IDENTITY if k not in ("stage", "transaction"))
-    correspondence = (valid and source(native) == {k: identity[k] for k in src_keys}
-                      and source(rust) == {k: identity[k] for k in src_keys})
+    def strict_source_matches(record):
+        # Python considers True == 1; identity correspondence requires exact JSON types.
+        return all(type(record.get(key)) is type(identity[key]) and record.get(key) == identity[key]
+                   for key in src_keys)
+
+    correspondence = valid and strict_source_matches(native) and strict_source_matches(rust)
     ns, rs = _stage(native, "observation", identity), _stage(rust, "actual", identity)
     correspondence = correspondence and ns is not None and rs is not None
     reliability = ("reliable" if correspondence and native.get("reliability") == "reliable"
