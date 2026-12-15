@@ -787,10 +787,11 @@ pub(super) fn request_headers(
                                 || family == "REQUEST_COOKIES"
                             {
                                 let mut values = Vec::new();
-                                for candidate in selected
+                                let candidates = selected
                                     .iter()
                                     .filter(|candidate| candidate.position == selector_index)
-                                {
+                                    .collect::<Vec<_>>();
+                                for candidate in candidates {
                                     values.push(crate::variables::Value {
                                         key: Some(candidate.name),
                                         bytes: std::borrow::Cow::Borrowed(candidate.value),
@@ -984,6 +985,31 @@ pub(super) fn request_headers(
                                 }
                             }
                         }
+                    }
+                    // The measured native order is a TX-candidate effect, not
+                    // operator traversal, retained singular match metadata, or
+                    // host readback. Reverse effective contexts at this common
+                    // aggregation point so compiled and fallback resolution
+                    // share one projection without double-reversing readback.
+                    let ordinary_keyed_query =
+                        leaf_matched_contexts
+                            .first()
+                            .is_some_and(|(_, matched_name)| {
+                                let Ok(matched_name) = std::str::from_utf8(matched_name) else {
+                                    return false;
+                                };
+                                matched_name.split_once(':').is_some_and(|(family, key)| {
+                                    family.eq_ignore_ascii_case("ARGS_GET")
+                                        && !key.is_empty()
+                                        && !key.starts_with('/')
+                                        && !key.ends_with('/')
+                                        && leaf_matched_contexts.iter().all(|(_, name)| {
+                                            name.eq_ignore_ascii_case(matched_name.as_bytes())
+                                        })
+                                })
+                            });
+                    if ordinary_keyed_query && !chain_member && !multi_match {
+                        leaf_matched_contexts.reverse();
                     }
                     let yes = if matches!(operator, MethodOperator::Phrase(_)) {
                         crate::operators::negate(any, *negated)
