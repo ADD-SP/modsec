@@ -13,6 +13,7 @@ fn ordinary_rules_execute_new_transformations_and_preserve_order_and_reset() {
         (93320, "parityEven7bit,t:parityZero7bit"),
         (93321, "parityOdd7bit,t:parityZero7bit"),
         (93322, "parityZero7bit"),
+        (93324, "parityEven7bit,t:parityEven7bit,t:parityZero7bit"),
     ] {
         assert_eq!(
             run(
@@ -27,6 +28,16 @@ fn ordinary_rules_execute_new_transformations_and_preserve_order_and_reset() {
             }
         );
     }
+    assert_eq!(
+        run(
+            "SecRule REQUEST_METHOD \"@streq \" \"id:93325,phase:1,deny,status:403,t:parityOdd7bit\"",
+            b""
+        ),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 93325
+        }
+    );
     assert_eq!(
         run(
             "SecRule REQUEST_METHOD \"@streq FUJI\" \"id:93323,phase:1,deny,status:403,t:uppercase,t:none\"",
