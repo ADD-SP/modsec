@@ -2282,6 +2282,32 @@ fn sec_arguments_limit_caps_uri_parsing_and_rejects_bad_configuration() {
 }
 
 #[test]
+fn declared_sec_arguments_limit_is_distinct_from_effective_default() {
+    use modsec::Engine;
+
+    let omitted = Engine.load("SecRuleEngine On\n").unwrap();
+    assert_eq!(omitted.arguments_limit(), 1000);
+    assert_eq!(omitted.declared_arguments_limit(), None);
+
+    let explicit_default = Engine.load("SecArgumentsLimit 1000\n").unwrap();
+    assert_eq!(explicit_default.arguments_limit(), 1000);
+    assert_eq!(explicit_default.declared_arguments_limit(), Some(1000));
+
+    let small = Engine.load("SecArgumentsLimit 2\n").unwrap();
+    assert_eq!(small.arguments_limit(), 2);
+    assert_eq!(small.declared_arguments_limit(), Some(2));
+
+    let repeated = Engine
+        .load("SecArgumentsLimit 2\nSecArgumentsLimit 3\nSecRuleEngine On\n")
+        .unwrap();
+    assert_eq!(repeated.arguments_limit(), 3);
+    assert_eq!(repeated.declared_arguments_limit(), Some(3));
+    let mut tx = repeated.transaction(modsec::Request::with_uri(b"GET", b"/?a=1&b=2&c=3&d=4"));
+    assert!(tx.process_request_headers().is_ok());
+    assert!(tx.process_request_headers().is_ok());
+}
+
+#[test]
 fn arguments_limit_is_shared_by_automatic_query_and_urlencoded_body() {
     use modsec::Engine;
 

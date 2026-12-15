@@ -31,6 +31,7 @@ class KatObservation:
     phase_return: object
     rust_result: object
     host_effect: str
+    status: object = None
 
 @dataclass(frozen=True)
 class NonmatchObservation:
@@ -41,6 +42,7 @@ class NonmatchObservation:
     phase_return: object
     rust_result: object
     host_effect: str
+    status: object = None
 
 @dataclass(frozen=True)
 class ClientObservation:
@@ -65,7 +67,7 @@ class ClientObservation:
              "native_phase_return_availability": "available" if self.kat.phase_return is not None else "unavailable",
              "rust_result": self.kat.rust_result,
              "rust_result_availability": "available" if self.kat.rust_result is not None else "unavailable",
-             "host_effect": self.kat.host_effect},
+             "host_effect": self.kat.host_effect, "status": self.kat.status},
             {"stage": "fresh_get_nonmatch", "transaction": "fresh_get",
              "message_count": self.nonmatch.messages, "outcome": self.nonmatch.outcome,
              "outcome_availability": "available" if self.nonmatch.outcome is not None else "unavailable",
@@ -74,7 +76,7 @@ class ClientObservation:
              "native_phase_return_availability": "available" if self.nonmatch.phase_return is not None else "unavailable",
              "rust_result": self.nonmatch.rust_result,
              "rust_result_availability": "available" if self.nonmatch.rust_result is not None else "unavailable",
-             "host_effect": self.nonmatch.host_effect},
+             "host_effect": self.nonmatch.host_effect, "status": self.nonmatch.status},
         ]
         return {**identity, "reliability": "reliable", "raw_reference": f"{side}:stdout",
                 "original": {"stdout": self.stdout, "stderr": self.stderr,
@@ -94,21 +96,21 @@ def parse_client(name, stdout, stderr, returncode, digest, size):
     binding = f"READ binding=ordinary-labels/explicit-named-kat bytes={size} bytes_hex={EXPECTED.hex()}"
     if lines[0] != binding:
         raise SystemExit(f"UNAVAILABLE {name} read binding/identity mismatch: {lines[0]!r}")
-    kat = re.fullmatch(r"KAT method=(\S+) (?:outcome|expected_outcome)=(\S+)(?: phase_return=(-?\d+))?(?: rust_result=(\S+))? host_effect=(\S+) messages=(\d+) id=(\d+) msg=(.*?) data=(.*?) tags=(\S+),(\S+)", lines[1])
+    kat = re.fullmatch(r"KAT method=(\S+) (?:outcome|expected_outcome)=(\S+)(?: phase_return=(-?\d+))?(?: rust_result=(\S+))? host_effect=(\S+)(?: status=(\d+))? messages=(\d+) id=(\d+) msg=(.*?) data=(.*?) tags=(\S+),(\S+)", lines[1])
     if not kat:
         raise SystemExit(f"UNAVAILABLE {name} typed KAT output mismatch: {lines[1]!r}")
-    method, outcome, phase_return, rust_result, host_effect, count, rule_id, message, data, tag1, tag2 = kat.groups()
+    method, outcome, phase_return, rust_result, host_effect, status, count, rule_id, message, data, tag1, tag2 = kat.groups()
     if method != "POST" or (phase_return is None) == (rust_result is None):
         raise SystemExit(f"UNAVAILABLE {name} KAT identity/framing differs: {lines[1]!r}")
-    nonmatch = re.fullmatch(r"NONMATCH method=(\S+) (?:outcome|expected_outcome)=(\S+)(?: phase_return=(-?\d+))?(?: rust_result=(\S+))? host_effect=(\S+) messages=(\d+)", lines[2])
+    nonmatch = re.fullmatch(r"NONMATCH method=(\S+) (?:outcome|expected_outcome)=(\S+)(?: phase_return=(-?\d+))?(?: rust_result=(\S+))? host_effect=(\S+)(?: status=(\d+))? messages=(\d+)", lines[2])
     if not nonmatch or nonmatch.group(1) != "GET" or ((nonmatch.group(3) is None) == (nonmatch.group(4) is None)):
         raise SystemExit(f"UNAVAILABLE {name} typed nonmatch output mismatch: {lines[2]!r}")
     return ClientObservation(name, returncode, stdout, stderr,
                              Binding("ordinary-labels/explicit-named-kat", size, digest),
                              KatObservation(method, outcome if name == "rust" else None, outcome if name == "native" else None,
-                                            int(count), int(rule_id), message, data, (tag1, tag2), phase_return, rust_result, host_effect),
+                                            int(count), int(rule_id), message, data, (tag1, tag2), phase_return, rust_result, host_effect, int(status) if status else None),
                              NonmatchObservation("GET", nonmatch.group(2) if name == "rust" else None,
-                                                 nonmatch.group(2) if name == "native" else None, 0, nonmatch.group(3), nonmatch.group(4), nonmatch.group(5)))
+                                                 nonmatch.group(2) if name == "native" else None, 0, nonmatch.group(3), nonmatch.group(4), nonmatch.group(5), int(nonmatch.group(6)) if nonmatch.group(6) else None))
 
 def project_pair(native, rust, fixture):
     """Use the existing report projector with per-client measured output."""
@@ -127,7 +129,7 @@ def project_pair(native, rust, fixture):
                        "bindings": {
                            "native": {"ordinal": 0, "source_index": 0 if stage == "named_post_kat" else 1, "stage": stage, "transaction": transaction},
                            "rust": {"ordinal": 0, "source_index": 0 if stage == "named_post_kat" else 1, "stage": stage, "transaction": transaction}}}
-        report = report_pair(n, r, declaration, ["message_count", "outcome", "host_effect",
+        report = report_pair(n, r, declaration, ["message_count", "outcome", "host_effect", "status",
                              "native_phase_return", "rust_result"])
         reports.append({"stage": stage, "transaction": transaction, "report": report})
     return {"stages": reports,

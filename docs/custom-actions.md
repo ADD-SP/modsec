@@ -40,3 +40,7 @@ Legacy hooks still return `ActionError` and remain source-compatible. To preserv
 ## Borrowed request and phase view
 
 Override `execute_with_view` (or `execute_with_argument_and_view` for parameterized occurrences) to receive `Option<&Request>` and the active `defaults::Phase`. Defaults delegate to the existing `execute` / `execute_with_argument` hooks, preserving existing implementations and literal-argument validation. Request data is immutable and borrowed only during the synchronous call; it is not `'static` and cannot be retained. The view is absent for unconditional `SecAction` contexts, where no selected request match exists. Match value and chain-member identity are not currently exposed. A negative result or a failed chain does not run the action. This is a Rust-only extension and makes no native parity claim.
+
+## Transaction-local extension bytes
+
+Registered actions may exchange owned byte collections through `ActionContext::set_extension_values` and `extension_values`. Values are visible to later custom actions, including actions in later phases of the same transaction; absent names return `None`. This is bounded Rust-only extension context, not native `TX`, persistence, or access to engine state. Each transaction starts empty, and values are copied/owned rather than borrowing request input. Existing action hooks and argument behavior are unchanged.

@@ -1,0 +1,9 @@
+Initial build and four runs: ./reproduce.sh (then containing combined and separate only).
+Build: g++ -std=c++17 -O2 -Wall -Wextra client.cc -o client $(pkg-config --cflags --libs modsecurity) -pthread 2>build.txt
+Initial runs: for layout in combined separate; do for fraction in 0.10 0.80; do ./client "$PWD/$layout.conf" "$fraction" >"$layout-$fraction.txt" 2>&1; done; done
+Additional lowercase runs: same loop for combined-lower separate-lower combined-bound-lower separate-bound-lower.
+Additional bound-uppercase runs: same loop for combined-bound-upper separate-bound-upper.
+No client source changes between these runs; additional fixture files change only expiry collection case and/or prepend common initcol SecAction.
+Environment capture initially attempted cp /opt/modsecurity-3.0.17/config.h (nonexistent); corrected to src/config.h -> native-config.h. This bookkeeping error did not affect compilation or execution.
+Source check: archive src/headers members compared directly with local source, 494 identical files. Configured generated files excluded by archive traversal.
+Reference source/build/library unchanged. No Rust commands or repository edits.
