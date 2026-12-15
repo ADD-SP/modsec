@@ -2302,7 +2302,7 @@ pub(super) fn request_headers(
                     "%{REQBODY_ERROR_MSG}",
                     request_body_error_message.unwrap_or(""),
                 );
-let with_duration = state.project_duration_text(
+                let with_duration = state.project_duration_text(
                     with_body_error.as_bytes(),
                     process_cpu_start,
                     false,
