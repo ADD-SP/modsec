@@ -92,5 +92,7 @@ fn escaped_quotes_cannot_confuse_split_chain_detection() {
             ConfigSource::new("escaped-method.conf", source),
         )
         .unwrap_err();
-    assert!(matches!(error, SourceError::RuleAt { path, source } if path.ends_with("escaped-method.conf") && source.kind() == modsec::LoadErrorKind::Unsupported));
+    assert!(
+        matches!(error, SourceError::RuleAt { path, source } if path.ends_with("escaped-method.conf") && source.kind() == modsec::LoadErrorKind::Unsupported)
+    );
 }
