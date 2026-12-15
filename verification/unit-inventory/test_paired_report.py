@@ -49,6 +49,20 @@ class PairedReportTests(unittest.TestCase):
         r["rows"][0]["assertion"] = "pass"
         self.assertFalse(next(x for x in paired_report.report(self.discovery, n, r)["comparisons"] if x["identity"][0] == "operators")["actuals_equal"])
 
+    def test_missing_truncated_and_source_mismatched_records_fail_closed(self):
+        native, rust = self.stream("native"), self.stream("rust")
+        # A truncated stream retains the discovery denominator as missing_sibling.
+        rust["rows"].clear()
+        report = paired_report.report(self.discovery, native, rust)
+        self.assertEqual([item["status"] for item in report["comparisons"]], ["missing_sibling", "missing_sibling"])
+        # A present record with stale source bytes is retained but cannot compare.
+        rust = self.stream("rust")
+        rust["rows"][0]["source_sha256"] = "different-source-digest"
+        report = paired_report.report(self.discovery, native, rust)
+        operator = next(item for item in report["comparisons"] if item["identity"][0] == "operators")
+        self.assertEqual(operator["status"], "unavailable")
+        self.assertIsNone(operator["actuals_equal"])
+
     def test_side_attestation_missing_duplicate_stale_and_malformed(self):
         n, r = self.stream("native"), self.stream("rust")
         n["rows"][1]["source_sha256"] = r["rows"][1]["source_sha256"] = "transform-hash"
