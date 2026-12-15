@@ -215,7 +215,14 @@ pub(super) fn request_headers(
                                     }
                                     MethodOperator::IpMatch(matcher) => matcher.evaluate(candidate),
                                     MethodOperator::Regex { regex, .. } => {
-                                        let found = regex.captures(candidate)?;
+                                        let found = if matches!(
+                                            operator,
+                                            MethodOperator::Regex { global: true, .. }
+                                        ) {
+                                            regex.captures_global(candidate)?
+                                        } else {
+                                            regex.captures(candidate)?
+                                        };
                                         let yes = found.is_some();
                                         if yes && captures.is_none() {
                                             captures = found;
@@ -266,7 +273,14 @@ pub(super) fn request_headers(
                                         .evaluate(candidate, operator_parameter)
                                         .map_err(crate::TransactionError::Operator)?,
                                     MethodOperator::Regex { regex, .. } => {
-                                        let found = regex.captures(candidate)?;
+                                        let found = if matches!(
+                                            operator,
+                                            MethodOperator::Regex { global: true, .. }
+                                        ) {
+                                            regex.captures_global(candidate)?
+                                        } else {
+                                            regex.captures(candidate)?
+                                        };
                                         let yes = found.is_some();
                                         if yes && captures.is_none() {
                                             captures = found;
@@ -324,7 +338,14 @@ pub(super) fn request_headers(
                                     }
                                     MethodOperator::IpMatch(matcher) => matcher.evaluate(candidate),
                                     MethodOperator::Regex { regex, .. } => {
-                                        let found = regex.captures(candidate)?;
+                                        let found = if matches!(
+                                            operator,
+                                            MethodOperator::Regex { global: true, .. }
+                                        ) {
+                                            regex.captures_global(candidate)?
+                                        } else {
+                                            regex.captures(candidate)?
+                                        };
                                         let matched = found.is_some();
                                         if matched && captures.is_none() {
                                             captures = found;
@@ -493,7 +514,14 @@ pub(super) fn request_headers(
                                             matcher.evaluate(candidate)
                                         }
                                         MethodOperator::Regex { regex, .. } => {
-                                            let found = regex.captures(candidate)?;
+                                            let found = if matches!(
+                                                operator,
+                                                MethodOperator::Regex { global: true, .. }
+                                            ) {
+                                                regex.captures_global(candidate)?
+                                            } else {
+                                                regex.captures(candidate)?
+                                            };
                                             let matched = found.is_some();
                                             if matched && captures.is_none() {
                                                 captures = found;
@@ -576,9 +604,14 @@ pub(super) fn request_headers(
                                 MethodOperator::Regex {
                                     regex,
                                     negated: op_negated,
+                                    global,
                                 } => {
                                     if !op_negated {
-                                        captures = regex.captures(value)?;
+                                        captures = if *global {
+                                            regex.captures_global(value)?
+                                        } else {
+                                            regex.captures(value)?
+                                        };
                                         if captures.is_some() {
                                             capture_subject = Some(value.to_vec());
                                         }

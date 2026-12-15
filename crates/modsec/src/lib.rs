@@ -425,6 +425,7 @@ enum MethodOperator {
     Regex {
         regex: regex::Regex,
         negated: bool,
+        global: bool,
     },
 }
 
