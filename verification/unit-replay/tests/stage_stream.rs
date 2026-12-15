@@ -222,7 +222,10 @@ fn logging_phase_runs_public_engine_and_preserves_prior_intervention() {
     let denied_headers = stdout.find("STAGE\tdenied\tHEADERS").unwrap();
     let denied_logging = stdout.find("STAGE\tdenied\tLOGGING").unwrap();
     let allowed_headers = stdout.find("STAGE\tallowed\tHEADERS").unwrap();
-    assert!(denied_headers < denied_logging && denied_logging < allowed_headers, "{stdout}");
+    assert!(
+        denied_headers < denied_logging && denied_logging < allowed_headers,
+        "{stdout}"
+    );
 }
 
 #[test]
@@ -230,7 +233,10 @@ fn caller_load_errors_and_early_terminal_outcomes_are_reported_truthfully() {
     let malformed_rules = run("RULES\t00\nSTAGE\tqueued\t474554\t2f\t\n");
     assert!(!malformed_rules.status.success());
     let stdout = String::from_utf8(malformed_rules.stdout).unwrap();
-    assert!(stdout.contains("LOAD\terror\tline 1: invalid or unsupported directive syntax"), "{stdout}");
+    assert!(
+        stdout.contains("LOAD\terror\tline 1: invalid or unsupported directive syntax"),
+        "{stdout}"
+    );
     assert!(!stdout.contains("STAGE\tqueued\tHEADERS"), "{stdout}");
 
     let rules = "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq POST\" \"id:73403,phase:1,deny,status:403\"\n";
@@ -238,7 +244,13 @@ fn caller_load_errors_and_early_terminal_outcomes_are_reported_truthfully() {
     let output = run(&format!("RULES\t{hex}\nSTAGE\tterminal\t504f5354\t2f\t\n"));
     assert!(output.status.success());
     let stdout = String::from_utf8(output.stdout).unwrap();
-    assert!(stdout.contains("STAGE\tterminal\tHEADERS\tDeny { status: 403, rule_id: 73403 }\t73403"), "{stdout}");
-    assert!(stdout.contains("STAGE\tterminal\tLOGGING\tContinue\taudit=false\t73403"), "{stdout}");
+    assert!(
+        stdout.contains("STAGE\tterminal\tHEADERS\tDeny { status: 403, rule_id: 73403 }\t73403"),
+        "{stdout}"
+    );
+    assert!(
+        stdout.contains("STAGE\tterminal\tLOGGING\tContinue\taudit=false\t73403"),
+        "{stdout}"
+    );
     assert!(!stdout.contains("STAGE\tterminal\tBODY"), "{stdout}");
 }
