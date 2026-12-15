@@ -76,6 +76,20 @@ fn multipart_text_fields_are_parsed_in_phase_two_and_exposed_as_args() {
             rule_id: 209902
         }
     );
+    let bare_rules = Engine.load("SecRuleEngine On\nSecRule FILES_SIZES \"@eq 5\" \"id:209952,phase:2,deny,status:403\"\n").unwrap();
+    let mut bare = bare_rules.transaction(
+        Request::new("POST")
+            .with_headers(&headers)
+            .with_request_body(body),
+    );
+    bare.process_request_headers().unwrap();
+    assert_eq!(
+        bare.process_request_body().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 209952
+        }
+    );
     let fields = tx.request_body_arguments().unwrap();
     assert_eq!(fields.len(), 2);
     assert_eq!(fields[0].value.as_bytes(), b"pear");
