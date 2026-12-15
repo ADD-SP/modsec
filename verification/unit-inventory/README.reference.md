@@ -166,3 +166,7 @@ compared separately from fixture assertions, including when both assertions
 fail. This command only converts and validates prepared records; it does not
 launch or authenticate producer binaries. Use synthetic caller-supplied
 fixtures for conformance, not an official corpus run.
+
+### Correlated native observations
+
+The native runner protocol binds every request to an explicit hexadecimal request ID and exact input bytes. Responses echo both before the observed verdict and raw payload. The Python replay accepts an observation only when its ID and input echo match that selected request; missing response counts and reordered or altered echoes are unreliable, not aligned by position. `run_kats()` is an explicit five-case synthetic smoke check (contains positive, negative and empty parameter; lowercase ordinary and empty input); it is not a fixture-discovery command.
