@@ -11,8 +11,26 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
 
+sys.path.insert(0, str(Path(__file__).parent))
+from run_paired_smoke import native_observation
+
 
 class PairedSmokeFailureTests(unittest.TestCase):
+    def test_valid_record_is_measured_and_echo_mismatch_is_adapter_failure(self):
+        source, digest = "operators/fruit.json", "a" * 64
+        case = {"input": "ripe apple", "ret": 0}
+        row = {"identity": {"source": source, "ordinal": 1, "source_sha256": digest},
+               "source_sha256": digest, "effective_input_hex": case["input"].encode().hex(),
+               "raw_observation": f"kat-2\t{case['input'].encode().hex()}\tMATCH\t",
+               "expected": 0}
+        observed = native_observation(row, source, digest, 1, case, "kat-2")
+        self.assertTrue(observed)
+        self.assertNotEqual(observed, bool(case["ret"]))  # valid measurement; disagreement, not adapter failure
+
+        row["raw_observation"] = "kat-2\t726970652070656172\tMATCH\t"
+        with self.assertRaisesRegex(ValueError, "echo"):
+            native_observation(row, source, digest, 1, case, "kat-2")
+
     def test_process_and_framing_failures_are_saved_before_nonzero_exit(self):
         script = Path(__file__).with_name("run_paired_smoke.py")
         with tempfile.TemporaryDirectory() as directory:
