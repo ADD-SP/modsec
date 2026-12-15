@@ -125,6 +125,19 @@ fn single_quoted_webappid_matches_native_delimiter_edge_cases() {
         assert_eq!(rules.web_app_id(), expected, "input {input:?}");
         assert_eq!(rules.web_app_id().len(), byte_len, "input {input:?}");
     }
+    let rules = Engine
+        .load(
+            "SecRuleEngine On\nSecWebAppId 'Apple'\n\
+             SecRule WEBAPPID \"@streq Apple\" \"id:919,phase:1,deny,status:419\"",
+        )
+        .unwrap();
+    assert_eq!(
+        outcome(&rules),
+        Outcome::Deny {
+            rule_id: 919,
+            status: 419
+        }
+    );
 }
 
 #[test]
