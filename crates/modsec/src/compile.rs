@@ -1208,6 +1208,7 @@ pub(super) fn compile(
                     let family = selector.split(':').next().unwrap_or("");
                     [
                         "ARGS",
+                        "ARGS_NAMES",
                         "ARGS_GET",
                         "ARGS_POST",
                         "REQUEST_HEADERS",
