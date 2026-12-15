@@ -30,6 +30,18 @@ class TransformationByteKAT(unittest.TestCase):
         self.assertEqual(observed, hashlib.sha1(binary).digest())
         self.assertNotEqual(observed, hashlib.sha1(r"\x80\x00A".encode()).digest())
 
+    def test_merged_transforms_use_exact_byte_dispatch(self):
+        self.assertEqual(self.apply("base64DecodeExt", b"pear"), bytes.fromhex("a5e6ab"))
+        self.assertEqual(self.apply("base64DecodeExt", b"cGVhcg=="), b"pear")
+        self.assertEqual(self.apply("base64DecodeExt", b"cGVhcg"), b"pear")
+        self.assertEqual(self.apply("base64DecodeExt", b"%%%"), b"")
+        self.assertEqual(self.apply("base64DecodeExt", b"YXBwbGU="), b"apple")
+        self.assertEqual(self.apply("removeComments", b"pear/* plum */apple"), b"pearapple")
+        self.assertEqual(self.apply("removeComments", b"pear"), b"pear")
+        self.assertEqual(self.apply("removeComments", b"pear\x00apple"), b"pear\x00apple")
+        raw = subprocess.run([str(ROOT / "target/debug/modsec-unit-replay")], input=b"transform-unrecognized\t70656172\n", cwd=ROOT, capture_output=True, check=True).stdout
+        self.assertEqual(raw, b"unsupported_transformation\n")
+
     def test_indeterminate_fixture_escape_is_not_guessed(self):
         self.assertTrue(replay.has_indeterminate(r"\xG1"))
         self.assertEqual(replay.upstream_json2bin(r"\xG1"), r"\xG1")
