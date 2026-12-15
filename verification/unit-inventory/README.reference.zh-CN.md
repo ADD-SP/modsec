@@ -1,5 +1,7 @@
 # 原生参考值运行器
 
+每条 JSONL 回放记录在顶层及 `identity` 中均携带 `source`、`category`、从零开始的 `ordinal` 和 `source_sha256`。摘要是 JSON 解码前、读取 fixture 文件原始字节所得的 SHA-256，并非从解析后的用例重建。因此不同文件中重名用例和重叠序号仍可区分。即使构建或运行失败，输出行仍保留相同的 producer 时身份。合成调用 `replay_cases` 时应提供 group 的第四项（来源摘要）；省略时明确为 `null`，绝不视为已证明身份。这只是 producer 侧证明，不验证下游当前 inventory，也不声称结果已成对或可比较。
+
 此适配器直接调用未修改的 ModSecurity 3.0.17 安装库，不调用本仓库的 Rust 实现，也不接收期望值字段。输入使用十六进制字节字段，输出为原生库计算的实际值和匹配结果。
 
 原生操作符工厂使用不带规则语法 `@` 前缀的名称：应为 `rx`，而不是 `@rx`。未知名称返回 `ERROR` 行，不会终止后续输入。运行 `python3 verification/unit-inventory/run_reference.py` 会检查转换、contains、rx 匹配与不匹配、无效 `@rx` 以及控制字节往返。期望值仅用于断言，绝不会替代运行器输出。

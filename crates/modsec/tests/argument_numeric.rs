@@ -2,7 +2,9 @@ use modsec::{Argument, Engine, Outcome, Request};
 
 fn denied(rule: &str, request: Request<'_>) -> bool {
     let engine = Engine;
-    let rules = engine.load(rule).unwrap();
+    // These assertions exercise disruptive numeric operators, not the
+    // default SecRuleEngine mode. Make their intended mode explicit.
+    let rules = engine.load(&format!("SecRuleEngine On\n{rule}")).unwrap();
     matches!(
         rules
             .transaction(request)

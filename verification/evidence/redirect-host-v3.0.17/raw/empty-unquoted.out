@@ -1,0 +1,2 @@
+RUNTIME ModSecurity v3.0.17 (Linux)
+LOAD result=-1 error="Rules error. File: <<reference missing or not informed>>. Line: 3. Column: 205. Expecting an action, got:  @streq POST\" \"id:9202,phase:1,pass,log,msg:'fruit-subsequent',logdata:'plum'\""

@@ -1,0 +1,42 @@
+RUNTIME ModSecurity v3.0.17 (Linux)
+LOAD result=3 error=""
+TX index=0 id=fruit-0 uri=/fruit/apple method=GET
+RETURN stage=uri value=1
+OBS stage=uri returned=0 status=200 disruptive=0 pause=0 url="<null>" log="<null>"
+RETURN stage=headers value=1
+OBS stage=headers returned=0 status=200 disruptive=0 pause=0 url="<null>" log="<null>"
+OBS stage=headers-second-read returned=0 status=200 disruptive=0 pause=0 url="<null>" log="<null>"
+RETURN stage=body value=1
+OBS stage=body returned=0 status=200 disruptive=0 pause=0 url="<null>" log="<null>"
+TX index=1 id=fruit-1 uri=/fruit/apple method=POST
+RETURN stage=uri value=1
+OBS stage=uri returned=0 status=200 disruptive=0 pause=0 url="<null>" log="<null>"
+RETURN stage=headers value=1
+OBS stage=headers returned=1 status=301 disruptive=1 pause=0 url="/fruit/pear" log="[client ] ModSecurity: Access denied with code 301 (phase 1). Matched \"Operator `StrEq' with parameter `POST' against variable `REQUEST_METHOD' (Value: `POST' ) [file \"<<reference missing or not informed>>\"] [line \"3\"] [id \"9201\"] [rev \"\"] [msg \"fruit-source\"] [data \"pear\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"\"] [uri \"/fruit/apple\"] [unique_id \"fruit-1\"] [ref \"v0,4\"]"
+MSG stage=headers rule=9201 phase=1 disruptive=1 message="fruit-source" data="pear"
+OBS stage=headers-second-read returned=0 status=200 disruptive=0 pause=0 url="<null>" log="<null>"
+MSG stage=headers-second-read rule=9201 phase=1 disruptive=1 message="fruit-source" data="pear"
+RETURN stage=body value=1
+OBS stage=body returned=0 status=200 disruptive=0 pause=0 url="<null>" log="<null>"
+MSG stage=body rule=9201 phase=1 disruptive=1 message="fruit-source" data="pear"
+MSG stage=body rule=9203 phase=2 disruptive=0 message="fruit-body" data="apple"
+TX index=2 id=fruit-2 uri=/fruit/apple method=GET
+RETURN stage=uri value=1
+OBS stage=uri returned=0 status=200 disruptive=0 pause=0 url="<null>" log="<null>"
+RETURN stage=headers value=1
+OBS stage=headers returned=0 status=200 disruptive=0 pause=0 url="<null>" log="<null>"
+OBS stage=headers-second-read returned=0 status=200 disruptive=0 pause=0 url="<null>" log="<null>"
+RETURN stage=body value=1
+OBS stage=body returned=0 status=200 disruptive=0 pause=0 url="<null>" log="<null>"
+TX index=3 id=fruit-3 uri=/fruit/apple method=POST
+RETURN stage=uri value=1
+OBS stage=uri returned=0 status=200 disruptive=0 pause=0 url="<null>" log="<null>"
+RETURN stage=headers value=1
+OBS stage=headers returned=1 status=301 disruptive=1 pause=0 url="/fruit/pear" log="[client ] ModSecurity: Access denied with code 301 (phase 1). Matched \"Operator `StrEq' with parameter `POST' against variable `REQUEST_METHOD' (Value: `POST' ) [file \"<<reference missing or not informed>>\"] [line \"3\"] [id \"9201\"] [rev \"\"] [msg \"fruit-source\"] [data \"pear\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"\"] [uri \"/fruit/apple\"] [unique_id \"fruit-3\"] [ref \"v0,4\"]"
+MSG stage=headers rule=9201 phase=1 disruptive=1 message="fruit-source" data="pear"
+OBS stage=headers-second-read returned=0 status=200 disruptive=0 pause=0 url="<null>" log="<null>"
+MSG stage=headers-second-read rule=9201 phase=1 disruptive=1 message="fruit-source" data="pear"
+RETURN stage=body value=1
+OBS stage=body returned=0 status=200 disruptive=0 pause=0 url="<null>" log="<null>"
+MSG stage=body rule=9201 phase=1 disruptive=1 message="fruit-source" data="pear"
+MSG stage=body rule=9203 phase=2 disruptive=0 message="fruit-body" data="apple"
