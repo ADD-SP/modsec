@@ -554,7 +554,8 @@ fn url_encode(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
     for &byte in value.as_ref() {
         if byte == b' ' {
             output.push(b'+');
-        } else if byte == b'*' || byte.is_ascii_alphanumeric() {
+        } else if byte == b'*' || byte.is_ascii_alphanumeric() || matches!(byte, b'-' | b'.' | b'_')
+        {
             output.push(byte);
         } else {
             output.extend_from_slice(&[b'%', HEX[(byte >> 4) as usize], HEX[(byte & 15) as usize]]);
@@ -1028,6 +1029,10 @@ mod tests {
         assert_eq!(
             apply_transformations(b"*~", &[Transformation::UrlEncode]).as_ref(),
             b"*%7E"
+        );
+        assert_eq!(
+            apply_transformations(b"-._", &[Transformation::UrlEncode]).as_ref(),
+            b"-._"
         );
         assert_eq!(
             apply_transformations(b"fruit", &[Transformation::UrlEncode]).as_ref(),
