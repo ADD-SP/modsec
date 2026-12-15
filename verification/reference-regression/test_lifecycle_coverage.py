@@ -1,7 +1,7 @@
 """Synthetic lifecycle coverage KATs; no suite files or runner execution."""
 import unittest
 
-from lifecycle_coverage import view
+from lifecycle_coverage import adapt_rust_batch_records, view
 
 
 class LifecycleCoverageTests(unittest.TestCase):
@@ -54,6 +54,23 @@ class LifecycleCoverageTests(unittest.TestCase):
         result = view(rows, duplicate, [])
         self.assertEqual(result["rows"][0]["identity"]["ordinal"], 4)
         self.assertEqual(result["rows"][0]["call"]["status"], "ambiguous")
+
+    def test_retained_rust_producer_ledger_adapter(self):
+        record = {"path": "fruit.json", "source_file_sha256": "b" * 64, "ordinal": 7,
+                  "producer_scope": {"schema": "rust-batch-scope-v3"},
+                  "observation": {"phase_calls": [
+                      {"stage": "request_headers", "state": "called",
+                       "return_code_availability": "available", "return_code": 0},
+                      {"stage": "request_body", "state": "omitted",
+                       "return_code_availability": "unavailable"},
+                  ]}, "actual": {"kind": "acceptance"}}
+        result = adapt_rust_batch_records([record])
+        self.assertTrue(all(row["identity"]["ordinal"] == 7 for row in result["rows"]))
+        body = next(r for r in result["rows"] if r["stage_name"] == "request_body")
+        self.assertEqual(body["call"]["rows"][0]["status"], "omitted")
+        header = next(r for r in result["rows"] if r["stage_name"] == "request_headers")
+        self.assertEqual(header["measurement"]["rows"][0]["return_value"], 0)
+        self.assertEqual(result["load"][0]["status"], "success")
 
 
 if __name__ == "__main__":

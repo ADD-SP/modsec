@@ -11,6 +11,47 @@ from typing import Any
 SCHEMA = "lifecycle-coverage-v1"
 
 
+def adapt_rust_batch_records(records: list[dict[str, Any]]) -> dict[str, Any]:
+    """Adapt retained `rust-batch-scope-v3` rows and their phase-call ledger.
+
+    Producer schema is explicit: identity comes from path/source_file_sha256/
+    ordinal, while each `observation.phase_calls` entry names its stage. The
+    producer does not retain a separate schedule, so plan is intentionally
+    empty rather than guessed from the case ordinal or phase list.
+    """
+    calls: list[dict[str, Any]] = []
+    measurements: list[dict[str, Any]] = []
+    loads: list[dict[str, Any]] = []
+    for record in records:
+        if not isinstance(record, dict):
+            continue
+        scope = record.get("producer_scope")
+        if not isinstance(scope, dict) or scope.get("schema") != "rust-batch-scope-v3":
+            continue
+        path, digest, ordinal = record.get("path"), record.get("source_file_sha256"), record.get("ordinal")
+        if not isinstance(path, str) or not isinstance(digest, str) or type(ordinal) is not int:
+            continue
+        base = {"path": path, "sha256": digest, "ordinal": ordinal}
+        actual = record.get("actual")
+        loads.append({"status": "failure" if isinstance(actual, dict) and actual.get("kind") == "load_rejection"
+                      else "success" if isinstance(actual, dict) and actual.get("kind") == "acceptance"
+                      else "unavailable", "source": base})
+        observation = record.get("observation")
+        ledger = observation.get("phase_calls") if isinstance(observation, dict) else None
+        if not isinstance(ledger, list):
+            continue
+        for index, entry in enumerate(ledger):
+            if not isinstance(entry, dict) or not isinstance(entry.get("stage"), str):
+                continue
+            ident = {**base, "stage_ordinal": index}
+            name = entry["stage"]
+            calls.append({"identity": ident, "stage_name": name, "status": entry.get("state")})
+            if entry.get("state") == "called" and entry.get("return_code_availability") == "available" and "return_code" in entry:
+                measurements.append({"identity": ident, "stage_name": name,
+                                     "return_value": entry["return_code"]})
+    return view([], calls, measurements, loads)
+
+
 def view(plans: list[dict[str, Any]], calls: list[dict[str, Any]],
          measurements: list[dict[str, Any]],
          load_observations: list[dict[str, Any]] | None = None) -> dict[str, Any]:
