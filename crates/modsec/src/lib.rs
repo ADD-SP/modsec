@@ -744,6 +744,17 @@ pub struct RuleSet {
     unicode_map: Option<UnicodeMap>,
 }
 impl RuleSet {
+    /// Return a new immutable ruleset sharing an explicitly selected host GLOBAL namespace.
+    ///
+    /// This is opt-in: ordinary independent loads have isolated GLOBAL state.
+    /// Transactions created before this call retain their original binding; new
+    /// transactions from the returned ruleset use `state`. The unrelated
+    /// `CollectionStore` exposed by [`RuleSet::collections`] remains separate.
+    pub fn with_global_state(mut self, state: &collections::GlobalCollection) -> Self {
+        self.global_collection = state.clone();
+        self
+    }
+
     /// Return the declaration location for a uniquely numbered rule loaded from files.
     /// Rules loaded from in-memory text have no fabricated filesystem location.
     ///
