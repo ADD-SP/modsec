@@ -171,6 +171,20 @@ class RustStreamingBridgeTests(unittest.TestCase):
         self.assertIn("response_headers=continue", reply)
         self.assertIn("response_body=deny(status=419;rule_id=72)", reply)
 
+    def test_provided_status_is_observed_by_phase_three_rule(self):
+        import subprocess
+        case = {
+            "rules": [
+                "SecRuleEngine On",
+                'SecRule RESPONSE_STATUS "@streq 201" "id:74,phase:3,deny,status:421"',
+            ],
+            "request": {"method": "GET", "uri": "/synthetic", "headers": {}},
+            "response": {"status": 201, "headers": {"X-Control": "known"}, "body": []},
+        }
+        reply = subprocess.run([str(self.binary)], input=frame(case) + "\n", text=True,
+                               capture_output=True, check=True).stdout.strip()
+        self.assertIn("response_headers=deny(status=421;rule_id=74)", reply)
+
     def test_absent_status_does_not_prevent_configured_body_inspection(self):
         import subprocess
         case = {
