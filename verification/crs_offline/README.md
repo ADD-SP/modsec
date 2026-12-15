@@ -293,9 +293,11 @@ lifecycle call site. Each row includes the transaction's public `m_id`, the
 specific call, and its integer return value; a call skipped after an earlier
 error or because its body was empty is explicitly `unavailable`. This differs
 from the legacy `BOUND/HEADERS` request aggregate, which can include request
-body processing. The dedicated native KAT covers a nonempty request body and
-the unavailable empty-body case. These phase rows are not yet consumed by the
-cross-producer association report.
+body processing. The native KAT covers a two-stage response case with successful response-header
+calls and a nonempty first-stage response body. It binds each actual return row
+to that stage's `TX` transaction ID; the empty second-stage response body remains
+`unavailable`. This is a real replay producer KAT, but not yet a cross-producer
+association-report channel.
 
 ## Transaction association KAT (named synthetic cases only)
 

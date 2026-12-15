@@ -235,9 +235,10 @@ SecRule RESPONSE_BODY "@contains response-token" "id:910008,phase:4,pass,log,msg
 SecRule RESPONSE_HEADERS:X-Fruit "@streq apple" "id:912001,phase:3,pass,log,msg:'apple response'"
 SecRule RESPONSE_HEADERS:X-Fruit "@streq pear" "id:912002,phase:3,pass,log,msg:'pear response'"
 SecRule RESPONSE_HEADERS:X-Fruit "@streq apple" "id:912003,phase:5,pass,log,msg:'phase five apple'"
+SecRule RESPONSE_BODY "@contains apple-body" "id:912004,phase:4,pass,log,msg:'apple response body'"
 '''
         stages = [
-            {"input":{"method":"GET","uri":"/one","response_status":"200 OK","response_protocol":"HTTP/1.0","response_headers":[["X-Fruit","apple"],["X-Fruit","other"]]},"output":{"log":{"expect_id":912001,"no_expect_id":912002}}},
+            {"input":{"method":"GET","uri":"/one","response_status":"200 OK","response_protocol":"HTTP/1.0","response_headers":[["X-Fruit","apple"],["X-Fruit","other"]],"response_body":"apple-body"},"output":{"log":{"expect_id":912001,"no_expect_id":912002}}},
             {"input":{"method":"GET","uri":"/two","response_status":"200 OK","response_protocol":"HTTP/1.0","response_headers":[["X-Fruit","pear"],["X-Fruit","other"]]},"output":{"log":{"expect_id":912002,"no_expect_id":912001}}},
         ]
         def exercise(records):
@@ -250,6 +251,21 @@ SecRule RESPONSE_HEADERS:X-Fruit "@streq apple" "id:912003,phase:5,pass,log,msg:
         self.assertEqual([x['observed_log_ids'] for x in out['stage_observations']], [[912001,912003],[912002]])
         self.assertEqual(out['stage_observations'][0]['observed_log_records'][-1]['phase'], '5')
         self.assertTrue(all(not x['log_assertion_failures'] for x in out['stage_observations']))
+        # The named two-stage response KAT reaches actual response lifecycle
+        # calls. Each return observation must remain tied to the transaction
+        # constructed for that stage, not merely its position in the stream.
+        phase_lines = [line for line in out["native_output"].splitlines()
+                       if line.startswith("PHASE\t")]
+        for index in (1, 2):
+            rows = [line.split("\t") for line in phase_lines
+                    if line.startswith(f"PHASE\t{index}\t")]
+            by_phase = {row[4]: row for row in rows}
+            tx_id = next(line.split("\t")[3] for line in out["native_output"].splitlines()
+                         if line.startswith(f"TX\t{index}\t"))
+            self.assertEqual(by_phase["RESPONSE_HEADERS"][3], tx_id)
+            self.assertNotEqual(by_phase["RESPONSE_HEADERS"][5], "unavailable")
+            self.assertEqual(by_phase["RESPONSE_BODY"][3], tx_id)
+            self.assertEqual(by_phase["RESPONSE_BODY"][5] != "unavailable", index == 1)
         mutated = yaml.safe_load(yaml.safe_dump(stages))
         mutated[0]['input']['response_headers'][0][1]='pear'
         changed=exercise(mutated)
