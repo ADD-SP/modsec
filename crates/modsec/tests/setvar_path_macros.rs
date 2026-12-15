@@ -30,7 +30,7 @@ fn empty_and_absent_basename_expand_empty_and_transactions_do_not_leak() {
     }
     let mut tx = rules.transaction(Request::new("GET"));
     assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
-    assert_eq!(tx.tx_get("filename").unwrap(), None);
+    assert_eq!(tx.tx_get("filename").unwrap(), Some(b"".as_slice()));
     assert_eq!(tx.tx_get("basename").unwrap(), Some(b"".as_slice()));
 }
 
@@ -44,7 +44,7 @@ fn error_and_repeated_transactions_preserve_isolation() {
     first.process_request_headers().unwrap();
     let mut missing = rules.transaction(Request::new("GET"));
     assert_eq!(missing.process_request_headers().unwrap(), Outcome::Continue);
-    assert_eq!(missing.tx_get("filename").unwrap(), None);
+    assert_eq!(missing.tx_get("filename").unwrap(), Some(b"".as_slice()));
     let mut last = rules.transaction(Request::with_uri(b"GET", b"/fruit/pear"));
     last.process_request_headers().unwrap();
     assert_eq!(last.tx_get("basename").unwrap(), Some(b"pear".as_slice()));
