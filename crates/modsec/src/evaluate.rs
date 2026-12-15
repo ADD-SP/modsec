@@ -1465,8 +1465,8 @@ pub(super) fn request_headers(
                                             transaction_id,
                                             phase,
                                             occurrence,
-                                            decision: crate::RuleMessageDecision::Deny,
-                                            status: Some(*status),
+                                            decision: message_contexts[occurrence].decision,
+                                            status: message_contexts[occurrence].status,
                                             message: &messages[occurrence],
                                         })
                                     }));
@@ -1576,8 +1576,8 @@ pub(super) fn request_headers(
                         transaction_id,
                         phase,
                         occurrence,
-                        decision: crate::RuleMessageDecision::Ordinary,
-                        status: None,
+                        decision: message_contexts[occurrence].decision,
+                        status: message_contexts[occurrence].status,
                         message: &messages[occurrence],
                     })
                 }));
