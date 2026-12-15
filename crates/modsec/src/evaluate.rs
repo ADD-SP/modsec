@@ -2370,7 +2370,6 @@ pub(super) fn request_headers(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::state::StateError;
 
     fn empty_store() -> CollectionStore {
         CollectionStore::default()
@@ -2741,8 +2740,8 @@ mod tests {
                 &mut Vec::new(),
                 Ok(0.0),
             ),
-            Err(TransactionError::State(StateError::MissingVariable(_)))
+            Ok(Outcome::Continue)
         ));
-        assert_eq!(state.get("x").unwrap(), None);
+        assert_eq!(state.get("x").unwrap(), Some(b"".as_slice()));
     }
 }

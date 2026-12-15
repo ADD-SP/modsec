@@ -1718,7 +1718,7 @@ SecRule &TX:notice_anomaly_score "@eq 0" "id:901143,phase:1,pass,nolog,tag:'OWAS
 }
 
 #[test]
-fn failed_phase_execution_stays_failed_on_retry() {
+fn missing_tx_macro_assignment_rhs_continues_without_sticky_failure() {
     let rules = Engine
         .load(concat!(
             "SecRuleEngine On\n",
@@ -1727,20 +1727,10 @@ fn failed_phase_execution_stays_failed_on_retry() {
         ))
         .unwrap();
     let mut tx = rules.transaction(Request::new("GET"));
-    assert!(matches!(
-        tx.process_request_headers(),
-        Err(modsec::TransactionError::State(
-            modsec::state::StateError::MissingVariable(_)
-        ))
-    ));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
     assert_eq!(tx.tx_get("before").unwrap(), Some(b"done".as_slice()));
-    assert!(matches!(
-        tx.process_request_headers(),
-        Err(modsec::TransactionError::State(
-            modsec::state::StateError::PreviousExecutionFailed
-        ))
-    ));
-    assert_eq!(tx.tx_get("before").unwrap(), Some(b"done".as_slice()));
+    assert_eq!(tx.tx_get("after").unwrap(), Some(b"".as_slice()));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
 }
 
 #[test]
