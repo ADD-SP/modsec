@@ -1967,3 +1967,26 @@ fn late_phase_default_message_projects_to_rules_and_secactions() {
     assert_eq!(messages[1].message.as_deref(), Some("default apple"));
     assert_eq!(messages[2].message.as_deref(), Some("own pear"));
 }
+
+#[test]
+fn late_phase_default_duration_projects_in_message_and_explicit_message_overrides() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@streq GET\" \"id:98111,phase:1,pass\"\n",
+            "SecRule REQUEST_METHOD \"@streq GET\" \"id:98112,phase:1,pass,msg:'literal override'\"\n",
+            "SecDefaultAction \"phase:1,pass,msg:'default %{DURATION}'\"\n",
+        ))
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    let messages = tx.messages();
+    assert_eq!(messages.len(), 2);
+    let inherited = messages[0].message.as_deref().unwrap();
+    let value = inherited.strip_prefix("default ").unwrap();
+    let (whole, fractional) = value.split_once('.').unwrap();
+    assert!(!whole.is_empty() && whole.bytes().all(|byte| byte.is_ascii_digit()));
+    assert_eq!(fractional.len(), 6);
+    assert!(fractional.bytes().all(|byte| byte.is_ascii_digit()));
+    assert_eq!(messages[1].message.as_deref(), Some("literal override"));
+}
