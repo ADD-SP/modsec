@@ -650,7 +650,7 @@ impl Engine {
         source: &str,
         config: &EngineConfig,
     ) -> Result<RuleSet, LoadError> {
-        self.load_impl(source, None, &config.operators, &VariableRegistry::new())
+        self.load_impl(source, None, &config.operators, &config.variables)
     }
 
     fn load_impl(
@@ -1165,6 +1165,7 @@ impl Engine {
 pub struct EngineConfig {
     operators: OperatorRegistry,
     transformations: TransformationRegistry,
+    variables: VariableRegistry,
 }
 
 impl EngineConfig {
@@ -1176,6 +1177,17 @@ impl EngineConfig {
     /// Access the custom operator registry for registration.
     pub fn operators_mut(&mut self) -> &mut OperatorRegistry {
         &mut self.operators
+    }
+
+    /// Access custom variable registrations used by [`Engine::load_with_config`].
+    pub fn variables_mut(&mut self) -> &mut VariableRegistry {
+        &mut self.variables
+    }
+
+    /// Replace custom variable registrations.
+    pub fn with_variables(mut self, variables: VariableRegistry) -> Self {
+        self.variables = variables;
+        self
     }
 
     /// Access transformation registrations for APIs that support compiling and
