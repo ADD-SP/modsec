@@ -1,4 +1,14 @@
-use modsec::{Engine, EngineConfig, Outcome, Request, Variable};
+use modsec::{Engine, EngineConfig, Outcome, Request, Variable, VariableError};
+use std::{error::Error, fmt};
+
+#[derive(Debug, PartialEq, Eq)]
+struct FruitFailure;
+impl fmt::Display for FruitFailure {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str("fruit unavailable")
+    }
+}
+impl Error for FruitFailure {}
 
 #[derive(Debug)]
 struct Fruit;
@@ -12,9 +22,12 @@ impl Variable for Fruit {
         &self,
         selector: &[u8],
         request: &Request<'_>,
-    ) -> Result<Option<Vec<modsec::CustomVariableValue>>, modsec::VariableError> {
+    ) -> Result<Option<Vec<modsec::CustomVariableValue>>, VariableError> {
         if selector != b"FRUIT" {
             return Ok(None);
+        }
+        if request.method() == b"ERR" {
+            return Err(VariableError::new(FruitFailure));
         }
         let values = match request.method() {
             b"GET" => vec![
@@ -65,4 +78,17 @@ fn custom_collection_count_counts_provider_values_without_text_decoding() {
         let mut tx = rules.transaction(Request::new(method));
         assert_eq!(tx.process_request_headers().unwrap(), expected, "{method}");
     }
+}
+
+#[test]
+fn custom_collection_count_preserves_typed_provider_error() {
+    let rules = rules();
+    let mut tx = rules.transaction(Request::new("ERR"));
+    let error = tx.process_request_headers().unwrap_err();
+    let modsec::TransactionError::Variable(provider) = error else {
+        panic!("expected typed variable transaction error");
+    };
+    assert!(provider.source().is_some_and(|source| {
+        source.downcast_ref::<FruitFailure>() == Some(&FruitFailure)
+    }));
 }
