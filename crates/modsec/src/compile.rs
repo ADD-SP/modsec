@@ -2108,6 +2108,8 @@ pub(super) fn compile(
                                     | "REQUEST_HEADERS"
                                     | "REQUEST_BODY"
                                     | "REQUEST_BODY_LENGTH"
+                                    | "FULL_REQUEST"
+                                    | "FULL_REQUEST_LENGTH"
                                     | "REQUEST_HEADERS_NAMES"
                                     | "REQUEST_HEADERS_COUNT"
                                     | "REQUEST_COOKIES"
