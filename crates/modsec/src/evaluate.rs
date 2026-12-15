@@ -2529,6 +2529,7 @@ mod tests {
                 &mut Vec::new(),
                 &mut Vec::new(),
                 &mut Vec::new(),
+                &mut Vec::new(),
                 Ok(0.0),
             )
             .unwrap(),
@@ -2568,6 +2569,7 @@ mod tests {
                 &mut Vec::new(),
                 &mut Vec::new(),
                 &mut Vec::new(),
+                &mut Vec::new(),
                 Ok(0.0),
             )
             .unwrap(),
@@ -2601,6 +2603,7 @@ mod tests {
                 &mut Vec::new(),
                 None,
                 0,
+                &mut Vec::new(),
                 &mut Vec::new(),
                 &mut Vec::new(),
                 &mut Vec::new(),
@@ -2697,6 +2700,7 @@ mod tests {
                 &mut messages,
                 &mut Vec::new(),
                 &mut Vec::new(),
+                &mut Vec::new(),
                 Ok(0.0),
             )
             .unwrap(),
@@ -2770,6 +2774,7 @@ mod tests {
                 &mut Vec::new(),
                 None,
                 0,
+                &mut Vec::new(),
                 &mut Vec::new(),
                 &mut Vec::new(),
                 &mut Vec::new(),
