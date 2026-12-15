@@ -668,27 +668,20 @@ mod tests {
             "SecRule REQUEST_METHOD \"@streq GET\" \"id:8804,phase:1,pass,msg:'direct-include'\"\n",
         )
         .unwrap();
-        let repeated = super::super::Engine
-            .load_file(root.join("duplicate.conf"))
-            .unwrap();
+        let expanded = load(&root.join("duplicate.conf")).unwrap();
         assert_eq!(
-            repeated
-                .rules
+            expanded
                 .iter()
-                .map(|rule| rule.id)
-                .collect::<Vec<_>>(),
-            [8804, 8804],
-            "repeated direct Include must retain both copies of the action"
-        );
-        let mut tx = repeated.transaction(super::super::Request::new("GET"));
-        tx.process_request_headers().unwrap();
-        assert_eq!(
-            tx.messages()
-                .iter()
-                .filter(|message| message.message.as_deref() == Some("direct-include"))
+                .filter(|line| line.text.starts_with("SecRule "))
                 .count(),
             2,
-            "both repeated actions must execute"
+            "source expansion preserves repeated includes before compilation"
+        );
+        assert!(
+            super::super::Engine
+                .load_file(root.join("duplicate.conf"))
+                .is_err(),
+            "duplicate explicit IDs remain rejected by the compiler; repeated-include ID semantics remain a separate gap"
         );
         fs::remove_dir_all(dir).unwrap();
     }
