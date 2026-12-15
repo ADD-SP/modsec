@@ -31,4 +31,4 @@ RuleObservation { transaction_id: 42, phase: 2, rule: RuleEvent { rule_id: 7002,
 
 ## 借用的消息字节
 
-`MessageObservation` 与 `LogDeliveryObservation` 为普通保留消息事件提供 `message_bytes`、`logdata_bytes` 和有序的 `tag_bytes`。这些切片仅在同步回调期间借用事务保留的数据，不应在回调结束后保存。`Option` 用于区分缺失/不支持与存在但为空；标签顺序及重复项均保留，展示字符串不变。特殊拒绝或合成记录可能没有原始展开字节，此时有意返回 `None`。该扩展描述 Rust 引擎保留的普通数据，不声称扩展特定行为与原生实现等价。
+`Observer::on_message_with_metadata` 与 `Observer::on_log_delivery_with_metadata` 接收 `MessageByteMetadata` 视图，可通过 `message_bytes()`、`logdata_bytes()` 和有序的 `tag_bytes()` 访问。默认实现仅转发一次到现有回调，因此旧观察器保持源码兼容；旧观察结构体保留原字段。这些切片仅在同步回调期间借用事务保留的数据，不应在回调结束后保存。`Option` 用于区分缺失/不支持与存在但为空；标签顺序及重复项均保留，展示字符串不变。特殊拒绝或合成记录可能没有原始展开字节，此时有意返回 `None`。该扩展描述 Rust 引擎保留的普通数据，不声称扩展特定行为与原生实现等价。

@@ -96,16 +96,16 @@
 //! # Retained message observation
 //!
 //! ```
-//! use modsec::{Engine, MessageObservation, Observer, PhaseEvent, Request};
+//! use modsec::{Engine, MessageByteMetadata, MessageObservation, Observer, PhaseEvent, Request};
 //! use std::sync::{Arc, Mutex};
 //! #[derive(Clone, Debug, Default)]
 //! struct Messages(Arc<Mutex<Vec<(u64, u8, usize, u64)>>>);
 //! impl Observer for Messages {
 //!     fn on_phase(&self, _: PhaseEvent) {}
-//!     fn on_message(&self, e: MessageObservation<'_>) {
-//!         assert_eq!(e.message_bytes, Some(b"fruit".as_slice()));
-//!         assert_eq!(e.logdata_bytes, None);
-//!         assert_eq!(e.tag_bytes, Some([b"label".to_vec()].as_slice()));
+//!     fn on_message_with_metadata(&self, e: MessageObservation<'_>, bytes: MessageByteMetadata<'_>) {
+//!         assert_eq!(bytes.message_bytes(), Some(b"fruit".as_slice()));
+//!         assert_eq!(bytes.logdata_bytes(), None);
+//!         assert_eq!(bytes.tag_bytes(), Some([b"label".to_vec()].as_slice()));
 //!         self.0.lock().unwrap().push((e.transaction_id, e.phase, e.occurrence, e.message.rule_id));
 //!     }
 //! }
@@ -583,6 +583,15 @@ pub trait Observer: Send + Sync + fmt::Debug {
     /// No ordering is guaranteed between concurrent transactions. The borrowed
     /// record is read-only and valid only during this synchronous call.
     fn on_message(&self, _event: MessageObservation<'_>) {}
+    /// Observe a retained message with borrowed original byte metadata. The
+    /// default forwards exactly once to [`Observer::on_message`].
+    fn on_message_with_metadata<'a>(
+        &self,
+        event: MessageObservation<'a>,
+        _metadata: MessageByteMetadata<'a>,
+    ) {
+        self.on_message(event);
+    }
     /// Observe delivery to the host-facing rule log channel. This is distinct
     /// from retaining a record in `Transaction::messages()` and from `on_message`:
     /// it is called for the measured effective non-disruptive logged matches that
@@ -593,6 +602,15 @@ pub trait Observer: Send + Sync + fmt::Debug {
     /// infallible; borrowed data is valid only during the call, and panics are
     /// contained like other observer callbacks.
     fn on_log_delivery(&self, _event: LogDeliveryObservation<'_>) {}
+    /// Observe log delivery with borrowed original byte metadata. The default
+    /// forwards exactly once to [`Observer::on_log_delivery`].
+    fn on_log_delivery_with_metadata<'a>(
+        &self,
+        event: LogDeliveryObservation<'a>,
+        _metadata: MessageByteMetadata<'a>,
+    ) {
+        self.on_log_delivery(event);
+    }
     /// Observe a request phase boundary. Events contain summaries, not request data.
     /// A panic is swallowed when the process uses unwinding; aborting panics remain
     /// process-fatal.
@@ -666,13 +684,30 @@ pub struct MessageObservation<'a> {
     pub status: Option<u16>,
     /// The exact retained record; duplicate message text remains distinguishable.
     pub message: &'a RuleMessage,
-    /// Original expanded `msg` octets when retained for this ordinary occurrence.
-    /// `None` distinguishes an absent/unsupported value from an empty value.
-    pub message_bytes: Option<&'a [u8]>,
-    /// Original expanded `logdata` octets when available.
-    pub logdata_bytes: Option<&'a [u8]>,
-    /// Ordered original expanded tag octets; duplicates and empty tags are retained.
-    pub tag_bytes: Option<&'a [Vec<u8>]>,
+}
+
+/// Borrowed original bytes retained for an ordinary message occurrence.
+/// `None` means unavailable/absent; `Some(&[])` is an explicitly empty value.
+#[derive(Debug, Clone, Copy)]
+pub struct MessageByteMetadata<'a> {
+    message: Option<&'a [u8]>,
+    logdata: Option<&'a [u8]>,
+    tags: Option<&'a [Vec<u8>]>,
+}
+
+impl<'a> MessageByteMetadata<'a> {
+    /// Original expanded message bytes, if available.
+    pub fn message_bytes(self) -> Option<&'a [u8]> {
+        self.message
+    }
+    /// Original expanded logdata bytes, if available.
+    pub fn logdata_bytes(self) -> Option<&'a [u8]> {
+        self.logdata
+    }
+    /// Ordered original expanded tag bytes, if available.
+    pub fn tag_bytes(self) -> Option<&'a [Vec<u8>]> {
+        self.tags
+    }
 }
 
 /// A measured host-facing warning delivery for an effective non-disruptive rule
@@ -697,12 +732,6 @@ pub struct LogDeliveryObservation<'a> {
     pub status: Option<u16>,
     /// Retained record associated with this delivery, if any.
     pub message: &'a RuleMessage,
-    /// Original expanded byte metadata, with absence distinct from empty.
-    pub message_bytes: Option<&'a [u8]>,
-    /// Original expanded `logdata` octets when available.
-    pub logdata_bytes: Option<&'a [u8]>,
-    /// Ordered original expanded tag octets; duplicates and empty tags are retained.
-    pub tag_bytes: Option<&'a [Vec<u8>]>,
 }
 
 /// Successful ordinary transaction-local TX assignment, reported at its action point.

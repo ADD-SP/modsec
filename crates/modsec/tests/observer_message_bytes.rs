@@ -1,10 +1,19 @@
-use modsec::{Engine, LogDeliveryObservation, MessageObservation, Observer, PhaseEvent, Request};
+use modsec::{
+    Engine, LogDeliveryObservation, MessageByteMetadata, MessageObservation, Observer, PhaseEvent,
+    Request,
+};
 use std::sync::{Arc, Mutex};
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Kind {
+    Message,
+    Log,
+}
 type Row = (
     u64,
     u8,
     usize,
+    Kind,
     Option<Vec<u8>>,
     Option<Vec<u8>>,
     Option<Vec<Vec<u8>>>,
@@ -13,24 +22,30 @@ type Row = (
 struct Seen(Arc<Mutex<Vec<Row>>>);
 impl Observer for Seen {
     fn on_phase(&self, _: PhaseEvent) {}
-    fn on_message(&self, e: MessageObservation<'_>) {
+    fn on_message_with_metadata(&self, e: MessageObservation<'_>, m: MessageByteMetadata<'_>) {
         self.0.lock().unwrap().push((
             e.transaction_id,
             e.phase,
             e.occurrence,
-            e.message_bytes.map(<[u8]>::to_vec),
-            e.logdata_bytes.map(<[u8]>::to_vec),
-            e.tag_bytes.map(|v| v.to_vec()),
+            Kind::Message,
+            m.message_bytes().map(<[u8]>::to_vec),
+            m.logdata_bytes().map(<[u8]>::to_vec),
+            m.tag_bytes().map(|v| v.to_vec()),
         ));
     }
-    fn on_log_delivery(&self, e: LogDeliveryObservation<'_>) {
+    fn on_log_delivery_with_metadata(
+        &self,
+        e: LogDeliveryObservation<'_>,
+        m: MessageByteMetadata<'_>,
+    ) {
         self.0.lock().unwrap().push((
             e.transaction_id,
             e.phase,
             e.occurrence,
-            e.message_bytes.map(<[u8]>::to_vec),
-            e.logdata_bytes.map(<[u8]>::to_vec),
-            e.tag_bytes.map(|v| v.to_vec()),
+            Kind::Log,
+            m.message_bytes().map(<[u8]>::to_vec),
+            m.logdata_bytes().map(<[u8]>::to_vec),
+            m.tag_bytes().map(|v| v.to_vec()),
         ));
     }
 }
@@ -54,10 +69,22 @@ fn callbacks_deliver_retained_bytes_for_phase_one_and_response_rules() {
     let got = seen.0.lock().unwrap();
     let a_records: Vec<_> = got.iter().filter(|e| e.0 == aid).collect();
     assert_eq!(a_records.len(), 4); // each occurrence reaches message and log delivery
+    assert_eq!(
+        a_records
+            .iter()
+            .map(|e| (e.1, e.2, e.3))
+            .collect::<Vec<_>>(),
+        vec![
+            (1, 0, Kind::Message),
+            (1, 0, Kind::Log),
+            (3, 1, Kind::Message),
+            (3, 1, Kind::Log)
+        ]
+    );
     assert!(a_records.iter().any(|e| e.1 == 1
-        && e.3.as_deref() == Some(&[0xf0, 0x28, 0x8c, 0x28][..])
         && e.4.as_deref() == Some(&[0xf0, 0x28, 0x8c, 0x28][..])
-        && e.5.as_deref()
+        && e.5.as_deref() == Some(&[0xf0, 0x28, 0x8c, 0x28][..])
+        && e.6.as_deref()
             == Some(
                 &[
                     b"".to_vec(),
@@ -68,8 +95,9 @@ fn callbacks_deliver_retained_bytes_for_phase_one_and_response_rules() {
     let mut expected_response = b"response-".to_vec();
     expected_response.extend_from_slice(&[0xf0, 0x28, 0x8c, 0x28]);
     assert!(a_records.iter().any(|e| e.1 == 3
-        && e.3.as_deref() == Some(expected_response.as_slice())
-        && e.4.as_deref() == Some(&[][..])));
+        && e.4.as_deref() == Some(expected_response.as_slice())
+        && e.5.as_deref() == Some(&[][..])
+        && e.6.as_deref() == Some(&[b"fruit".to_vec()][..])));
     assert!(got.windows(2).any(|w| w[0].0 == aid && w[1].0 == aid));
     drop(got);
     let mut b = rules.transaction(Request::new("GET"));
