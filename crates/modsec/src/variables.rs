@@ -46,6 +46,7 @@ pub(crate) fn supports_name(name: &str) -> bool {
         "REQUEST_LINE",
         "RESPONSE_STATUS",
         "UNIQUE_ID",
+        "WEBAPPID",
         "REMOTE_ADDR",
         "REMOTE_PORT",
         "SERVER_ADDR",
@@ -160,6 +161,16 @@ impl RequestVariables {
     /// absent input; `Some(&[])` means a supported, present empty collection.
     pub fn resolve<'a>(request: &'a Request<'_>, selector: &[u8]) -> Option<Vec<Value<'a>>> {
         Self::resolve_with_processor(request, selector, "", false, None)
+    }
+
+    pub(crate) fn resolve_with_web_app_id<'a>(
+        request: &'a Request<'_>, selector: &[u8], processor: &'a str,
+        request_body_error: bool, request_body_error_message: Option<&'a str>, web_app_id: &'a str,
+    ) -> Option<Vec<Value<'a>>> {
+        if selector.eq_ignore_ascii_case(b"WEBAPPID") {
+            return Some(vec![Value { key: None, bytes: Cow::Borrowed(web_app_id.as_bytes()) }]);
+        }
+        Self::resolve_with_processor(request, selector, processor, request_body_error, request_body_error_message)
     }
 
     pub(crate) fn resolve_with_processor<'a>(

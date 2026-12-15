@@ -48,6 +48,7 @@ pub(super) fn request_headers(
     removed_targets_by_tag: &mut Vec<(String, String)>,
     ip_collection_key: &mut Option<String>,
     request_body_processor: &mut String,
+    web_app_id: &str,
     request_body_error: bool,
     request_body_error_message: Option<&str>,
     audit_override: &mut Option<crate::AuditEngineMode>,
@@ -399,21 +400,23 @@ pub(super) fn request_headers(
                                 }
                                 Some(values)
                             } else {
-                                crate::RequestVariables::resolve_with_processor(
+                                crate::RequestVariables::resolve_with_web_app_id(
                                     request,
                                     selector.as_bytes(),
                                     request_body_processor,
                                     request_body_error,
                                     request_body_error_message,
+                                    web_app_id,
                                 )
                             }
                         } else {
-                            crate::RequestVariables::resolve_with_processor(
+                            crate::RequestVariables::resolve_with_web_app_id(
                                 request,
                                 selector.as_bytes(),
                                 request_body_processor,
                                 request_body_error,
                                 request_body_error_message,
+                                web_app_id,
                             )
                         };
                         if let Some(values) = candidate_values {
@@ -664,12 +667,13 @@ pub(super) fn request_headers(
                             )
                         })
                         .unwrap_or_else(|| {
-                            crate::RequestVariables::resolve_with_processor(
+                            crate::RequestVariables::resolve_with_web_app_id(
                                 request,
                                 selector.as_bytes(),
                                 request_body_processor,
                                 request_body_error,
                                 request_body_error_message,
+                                web_app_id,
                             )
                             .map_or(0, |values| values.len())
                         });
