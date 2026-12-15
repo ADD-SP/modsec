@@ -113,6 +113,27 @@ the pinned PyYAML virtual environment.
 
 ### Stored transaction observations and missing fields
 
+#### Paired producer report (synthetic controls only)
+
+`paired_report.py` provides `native_observations(replay_json)` and
+`rust_observations(identity, assessment)` adapters for the actual producer
+records, then `paired_report(inventory, native, rust)` joins by fixture path,
+source SHA-256, fixture ordinal, stage ordinal, and producer. Keep the raw
+producer transcript in each record. A completed empty stored channel is `[]`;
+missing completion, stored-channel evidence, or stage boundary is unavailable,
+never an empty result. Callback registration/observations and host phase status
+are retained separately. Duplicate producer rows remain separate observations.
+The report evaluates only stored-channel ID predicates after completion and
+boundary evidence; it does not infer outcomes from callbacks or assertions.
+
+中文：`paired_report.py` 提供 `native_observations(replay_json)` 与
+`rust_observations(identity, assessment)` 适配器，并通过
+`paired_report(inventory, native, rust)` 按路径、源 SHA-256、用例序号、阶段序号和
+producer 配对。每条记录保留原始 producer transcript。已完成但为空的存储通道为
+`[]`；缺少完成、通道或阶段边界证据时为不可用，绝不视为空。回调及宿主阶段状态
+分别保留；重复 producer 记录不合并。只有完成且边界明确后才检查存储通道 ID，
+不从回调或断言推断结果。
+
 ### Rust Engine stage bridge (limited known-answer path)
 
 `engine_stage.py` consumes the same parsed stage records as the offline adapter
@@ -192,3 +213,18 @@ Focused synthetic KATs: `python3 -m unittest discover -s verification/crs_offlin
 `producer_conversion.py` adds a narrow transcript-to-report path. `discover_source(inventory, path, ordinal)` resolves a unique inventory source identity, including its digest; `convert_native` and `convert_rust` validate LF framing, load completion, lifecycle/stage records, then extract only each producer's stored rule-ID channel. Feed those rows separately to `paired_report`. Conversion is not runner orchestration, authenticity attestation, general FTW support, or a claim that arbitrary source attribution is proven. Synthetic fruit KAT: `python3 -m unittest discover -s verification/crs_offline -p 'test_producer_conversion.py' -v`.
 
 Run ordinary synthetic fruit controls (no corpus or runner): `python3 -m unittest discover -s verification/crs_offline -p 'test_paired_report.py' -v`. The report now keeps `missing`, `unsupported`, and incomplete/unattested observations separate from complete records, and reports an actual-ID comparison only when exactly one complete record exists for each producer. Assertion disposition is independent of that comparison: matching failed assertions can still have equal actuals, or different actuals. KATs cover overlapping ordinals across distinct source files, reordered producer rows, both-same and both-different failed actuals, duplicate ambiguity, and unavailable statuses, alongside the existing stage, empty, and unmatched controls. `paired_report` accepts normalized rows; the bounded `producer_conversion` APIs convert producer transcripts, but do not attest authenticity, run fixtures, or establish compatibility. Earlier conclusions that substituted predicates/callbacks/status/transport for actual ordered IDs, treated missing logging/stage boundaries as empty, or dropped unmatched producer records are invalid; retain their raw references but mark assertions unsubstantiated pending fresh paired records. The Chinese-language instructions follow.
+
+Run the ordinary synthetic fruit controls (no corpus or runner): `python3 -m unittest discover -s verification/crs_offline -p 'test_paired_report.py' -v`. Five KATs cover distinct IDs in two stages, a swapped second-stage ID (both assertions fail), completed-empty versus missing/incomplete logging, distinct actual orders with the same predicates, and valid wrong-digest/ordinal observations retained as unmatched. This is not observation production or compatibility evidence. Earlier conclusions that substituted predicates/callbacks/status/transport for actual ordered IDs, treated missing logging/stage boundaries as empty, or dropped unmatched producer records are invalid; retain their raw references but mark those assertions unsubstantiated pending fresh paired records. The Chinese-language instructions follow.
+
+## Initial profile provenance manifest
+
+Generate a deterministic source-only record (no FTW scenario/rule payloads are read) with:
+
+```sh
+python3 verification/crs_offline/initial_manifest.py /opt/owasp-crs-4.31.0 verification/crs_offline/initial-profile-manifest.json
+python3 -m unittest discover -s verification/crs_offline -p 'test_initial_manifest.py'
+```
+
+The manifest hashes setup, ordered include sources and upstream regression README/conftest/config.ini. It reuses `profile.py`, records its 27-file generated load order, and distinguishes it from FTW's documented DetectionOnly plus SecAction 900005 settings. Upstream `conftest.py` defaults to modsec2-apache; this record explicitly selects the `modsec3-nginx` metadata section and its log path. README describes tuning injection into setup, but this does not prove injection/application in this locally generated profile. Effective installed runtime setup is unavailable here and marked unavailable; no applied state is inferred from filenames. The CRS version and commit are assignment-pinned metadata, not independently verified from local git metadata.
+
+The generator extracts the documented 900005 settings from README and validates conftest default plus the selected config section before writing; changed/missing facts fail closed. It validates the observed generated include sequence against the expected sequence. KATs use temporary synthetic fruit data to exercise ordered control, reorder/missing drift rejection, missing metadata, wrong version, changed setting and wrong harness selection. They do not run scenarios or rules; controls are not engine behavior evidence.

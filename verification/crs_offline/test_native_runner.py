@@ -56,6 +56,7 @@ SecRule REQUEST_METHOD "@streq POST" "id:910001,phase:1,deny,status:403,log,msg:
         # this installed v3.0.17 callback path did not deliver RuleMessage.
         self.assertNotIn("log\t910001\t", result.stdout)
         self.assertIn("rule\t910001\tphase=1", result.stdout)
+        self.assertIn("logging\t1\t1\tstored_channel=observed", result.stdout)
         self.assertIn("intervention=1\tstatus=403", result.stdout)
         self.assertEqual(result.stdout.count("rule\t"), 1)
 
@@ -84,6 +85,8 @@ SecRule REQUEST_URI "@streq /mark" "id:71002,phase:1,pass,log"
         rules_seen=[line for line in result.stdout.splitlines() if line.startswith(b"rule\t")]
         self.assertEqual(rules_seen,[b"rule\t71001\tphase=1",b"rule\t71002\tphase=1"])
         self.assertIn(b"stage\t3\tresult=0",result.stdout)
+        self.assertEqual([line for line in result.stdout.splitlines() if line.startswith(b"logging\t")],
+                         [b"logging\t1\t1\tstored_channel=observed", b"logging\t2\t1\tstored_channel=observed", b"logging\t3\t1\tstored_channel=observed"])
 
     def test_time_epoch_assignment_is_visible_to_later_native_rule(self) -> None:
         result = self.run_rules('''SecRuleEngine On
@@ -227,6 +230,112 @@ SecRule RESPONSE_HEADERS:X-Fruit "@streq apple" "id:912003,phase:5,pass,log,msg:
         changed=exercise(mutated)
         self.assertEqual(changed['stage_observations'][0]['observed_log_ids'],[912002])
         self.assertTrue(changed['stage_observations'][0]['log_assertion_failures'])
+
+    def test_replay_to_paired_report_producer_mutation_kats(self):
+        """Exercise producer bytes through replay parsing, identity join and report gating."""
+        import yaml
+        from unittest.mock import patch
+        import replay
+        from paired_report import native_observations, paired_report
+        stages = [
+            {"input":{"method":"GET","uri":"/apple","headers":{"X-Fruit":"apple"}},
+             "output":{"log":{"expect_ids":[912101,912101],"no_expect_id":912102}}},
+            {"input":{"method":"GET","uri":"/pear","headers":{"X-Fruit":"pear"}},
+             "output":{"log":{"expect_id":912102,"no_expect_id":912101}}},
+        ]
+        rules = '''SecRuleEngine On
+SecRule REQUEST_HEADERS:X-Fruit "@streq apple" "id:912101,phase:1,pass,log"
+SecRule REQUEST_HEADERS:X-Fruit "@streq pear" "id:912102,phase:1,pass,log"
+'''
+        def fixture_inventory(path, digest):
+            return {"files":[{"path":path,"sha256":digest,"tests":[{"identity":{"path":path,"sha256":digest,"ordinal":0},"ordinal":0,"stages":[
+                {"ordinal":i,"identity":{"path":path,"sha256":digest,"ordinal":0,"stage_ordinal":i},"expectation":{"log":stage["output"]["log"]}} for i,stage in enumerate(stages)]}]}]}
+        def run(mutator=lambda out: out, fixture_stages=stages):
+            with tempfile.TemporaryDirectory() as tmp:
+                root=Path(tmp); fp=root/'fruit.yaml'; rp=root/'rules.conf'
+                fp.write_text(yaml.safe_dump({'tests':[{'test_id':'fruit','stages':fixture_stages}]})); rp.write_text(rules)
+                real_run=replay.subprocess.run
+                def altered(*args, **kwargs):
+                    result=real_run(*args, **kwargs); result.stdout=mutator(result.stdout); return result
+                with patch.object(replay.subprocess,'run',side_effect=altered):
+                    observation=replay.replay(fp,rp,self.binary,'fruit')
+                native=native_observations(observation)
+                report=paired_report(fixture_inventory('fruit.yaml',observation['fixture_sha256']),native,[])
+                return observation, report
+        good, report=run()
+        rows=report['rows']
+        self.assertEqual([x['native'][0]['actual_ordered_ids'] for x in rows],[[912101],[912102]])
+        self.assertEqual(good['stage_observations'][0]['logging_outcome'],1)
+        self.assertEqual(good['stage_observations'][0]['observed_log_ids'],[912101])
+        self.assertEqual(rows[0]['native'][0]['assertions'][0]['disposition'],'passed')
+        self.assertEqual(rows[0]['native'][0]['raw']['callback_observation'],'registered')
+        # Mutate actual native producer bytes, then traverse every adapter/join.
+        def assert_unready(mutator, expected):
+            produced, paired = run(mutator)
+            records=[row['native'][0] for row in paired['rows']]
+            self.assertEqual([r['observation_status'] for r in records], expected)
+            self.assertTrue(all(not records[i]['assertions'] for i, status in enumerate(expected)
+                                if status != 'complete'))
+            self.assertEqual(records[0]['raw']['raw_output'], produced['native_output'])
+            return produced, records
+        _, missing=assert_unready(lambda b:b.replace(b'stage\t1\tresult=0\n',b''),
+                                   ['stage_boundary_missing_or_truncated','stage_boundary_missing_or_truncated'])
+        _, truncated=assert_unready(lambda b:b[:-1],
+                                      ['stage_boundary_missing_or_truncated','stage_boundary_missing_or_truncated'])
+        _, duplicate=assert_unready(lambda b:b+b'logging\t1\t7\tstored_channel=observed\n',
+                                      ['logging_marker_duplicate','complete'])
+        self.assertEqual(duplicate[0]['raw']['logging_outcome'],1)
+        _, malformed=assert_unready(lambda b:b.replace(b'logging\t1\t1\t',b'logging\t1\tbad\t'),
+                                      ['logging_marker_invalid','complete'])
+        self.assertEqual(malformed[0]['raw']['logging_outcome'],None)
+        _, unavailable=assert_unready(lambda b:b.replace(b'stored_channel=observed',b'stored_channel=unavailable',1),
+                                        ['stored_channel_unavailable','complete'])
+        # Equal predicates do not imply equal observations: replay fruit values
+        # are changed at the framed producer input, not by fabricating adapter rows.
+        changed_stages=yaml.safe_load(yaml.safe_dump(stages))
+        changed_stages[0]['input']['headers']['X-Fruit']='pear'
+        changed, changed_report=run(fixture_stages=changed_stages)
+        self.assertEqual(changed['stage_observations'][0]['observed_log_ids'],[912102])
+        self.assertEqual(changed_report['rows'][0]['native'][0]['assertions'][0]['disposition'],'failed')
+
+        # Exercise the actual Rust --stage producer through identity joining.
+        import hashlib
+        from engine_stage import encode, assess_stage_output
+        from adapter import parse_fixture
+        from paired_report import rust_observations
+        rust_runner = Path(__file__).resolve().parents[2] / 'target/debug/modsec-unit-replay'
+        if not rust_runner.is_file():
+            self.skipTest('build verification/unit-replay before running paired producer KAT')
+        fruit_bytes = (b'tests:\n- test_id: fruit\n  stages:\n'
+                       b'  - input: {method: GET, uri: /apple, headers: [[X-Fruit, apple]]}\n'
+                       b'    output: {log: {expect_ids: [912101, 912101]}}\n'
+                       b'  - input: {method: GET, uri: /pear, headers: [[X-Fruit, pear]]}\n'
+                       b'    output: {log: {no_expect_id: 912101}}\n')
+        case = parse_fixture(fruit_bytes, 'fruit.yaml')[0]
+        with tempfile.TemporaryDirectory() as tmp:
+            fruit_path = Path(tmp) / 'fruit.yaml'
+            fruit_path.write_bytes(fruit_bytes)
+            wire, _ = encode(rules.encode(), fruit_path, 'fruit')
+            rust_result = subprocess.run([str(rust_runner), '--stage'], input=wire,
+                                         capture_output=True, check=False)
+        self.assertEqual(rust_result.returncode, 0, rust_result.stderr.decode())
+        assessment = assess_stage_output(case, rust_result.stdout)
+        digest = hashlib.sha256(fruit_bytes).hexdigest()
+        rust_records = [{'logging_completed': i in assessment['stored_log_ids'],
+                         'stage_boundary': assessment['complete'],
+                         'stored_channel_observed': i in assessment['stored_log_ids'],
+                         'actual_ordered_ids': assessment['stored_log_ids'].get(i)}
+                        for i in range(len(case.stages))]
+        rust_rows = rust_observations({'path':'fruit.yaml','sha256':digest,'ordinal':0},
+                                      {'stage_records':rust_records,
+                                       'raw_output':rust_result.stdout.decode()})
+        rust_report = paired_report(fixture_inventory('fruit.yaml', digest), [], rust_rows)
+        self.assertEqual([row['rust'][0]['observation_status'] for row in rust_report['rows']],
+                         ['complete','complete'])
+        self.assertEqual(rust_report['rows'][0]['rust'][0]['actual_ordered_ids'], [912101])
+        self.assertEqual(rust_report['rows'][1]['rust'][0]['actual_ordered_ids'], [912102])
+        self.assertEqual(rust_report['rows'][0]['rust'][0]['raw']['raw_output'],
+                         rust_result.stdout.decode())
 
     def test_connection_and_version_fields_reach_public_apis(self):
         rules='''SecRuleEngine On

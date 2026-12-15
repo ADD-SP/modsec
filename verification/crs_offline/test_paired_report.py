@@ -1,7 +1,7 @@
 """Ordinary synthetic fruit-only pairing controls; no corpus or runner access."""
 import unittest
 
-from paired_report import paired_report
+from paired_report import native_observations, paired_report, rust_observations
 
 
 def inventory():
@@ -24,6 +24,43 @@ def observation(producer, stage, ids):
 
 
 class PairedReportTests(unittest.TestCase):
+    def test_native_marker_integrity_and_process_logging_outcome_gate_assertions(self):
+        # Producer-shaped records model mutations in the native runner stream;
+        # adaptation must carry the exact outcome/status into the final pair.
+        for marker_status, outcome, expected_status in (
+                ("valid", 0, "complete"), ("invalid", None, "logging_marker_invalid"),
+                ("duplicate", 0, "logging_marker_duplicate")):
+            with self.subTest(marker_status=marker_status):
+                replay = {"fixture": "fruit.yaml", "fixture_sha256": "source-digest",
+                    "ordinal": 0, "callback_observation": "registered", "native_output": "raw transcript",
+                    "native_returncode": 0, "stage_observations": [{"stage": 1,
+                    "logging_completed": True, "logging_outcome": outcome,
+                    "logging_marker_status": marker_status, "stage_boundary": True,
+                    "stored_channel_observed": True, "observed_log_ids": [41]}]}
+                record = native_observations(replay)[0]
+                result = paired_report(inventory(), [record], [])
+                observed = result["rows"][0]["native"][0]
+                self.assertEqual(observed["observation_status"], expected_status)
+                self.assertEqual(observed["raw"]["logging_outcome"], outcome)
+                self.assertEqual(observed["assertions"] != [], marker_status == "valid")
+
+    def test_actual_producer_adapters_keep_channel_completion_and_raw_transcript(self):
+        native = native_observations({"fixture": "fruit.yaml", "fixture_sha256": "source-digest",
+            "ordinal": 0, "callback_observation": "registered", "native_output": "raw",
+            "native_returncode": 0, "stage_observations": [{"stage": 1,
+                "logging_completed": True, "stage_boundary": True,
+                "stored_channel_observed": True, "observed_log_ids": [41, 41],
+                "native_result": "0"}]})
+        rust = rust_observations({"path": "fruit.yaml", "sha256": "source-digest", "ordinal": 0},
+            {"raw_output": "rust raw", "stage_records": [{"logging_completed": True,
+             "stage_boundary": True, "stored_channel_observed": True,
+             "actual_ordered_ids": []}]})
+        result = paired_report(inventory(), native, rust)
+        self.assertEqual(result["rows"][0]["native"][0]["actual_ordered_ids"], [41, 41])
+        self.assertEqual(result["rows"][0]["rust"][0]["actual_ordered_ids"], [])
+        self.assertEqual(result["rows"][0]["native"][0]["raw"]["callback_observation"], "registered")
+        self.assertEqual(result["rows"][0]["rust"][0]["raw"]["raw_output"], "rust raw")
+
     def test_two_stage_actual_ids_pair_by_digest_ordinal_stage_and_producer(self):
         result = paired_report(inventory(),
             [observation("native", 0, [41, 41]), observation("native", 1, [42])],

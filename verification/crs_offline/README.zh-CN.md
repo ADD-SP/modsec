@@ -1,5 +1,15 @@
 # 离线 CRS 回归适配器
 
+## 配对 producer 报告（仅合成控制）
+
+`paired_report.py` 的 `native_observations(replay_json)` 与
+`rust_observations(identity, assessment)` 将实际 producer 记录适配为配对报告输入，
+再由 `paired_report(inventory, native, rust)` 按路径、源 SHA-256、用例序号、阶段
+序号和 producer 关联。保留每条原始 transcript。已完成的空存储通道为 `[]`；缺少
+完成、通道或阶段边界证据均为不可用，不会当作空值。回调、宿主阶段状态分别报告，
+重复记录不会合并。仅在日志完成且阶段边界确认后评估存储通道 ID。该工具不运行
+CRS corpus；仅适用于本地合成良性控制。
+
 ## Rust 公开 API 生命周期控制（部分）
 
 `cargo test -p modsec-unit-replay --locked` 包含通过公开 `Engine`、
@@ -117,3 +127,16 @@ python3 verification/crs_offline/engine_stage.py fixture.yaml rules.conf TEST_ID
 ### 回放身份与准备阶段元数据
 
 `replay.py` 对缺失标签及重复 `test_id` 的歧义选择报错。使用 `--ordinal N`（`tests` 中从零开始的位置）明确选择，并验证所选条目标签匹配；无效或不匹配序号会报错。报告保留解码后的根/测试/阶段元数据，以及每个有序阶段的身份、输入和原始输出预期。未知嵌套键会保留，不推断断言结果。这保留的是解析后的 YAML，不是源字节；请另行保留并哈希夹具。合成水果标签、双阶段 stub runner KAT 不检查语料内容、不执行真实回放，也不构成兼容性证据。
+
+## 初始配置来源清单
+
+使用以下命令生成确定性的纯来源记录（不读取 FTW 场景或规则载荷）：
+
+```sh
+python3 verification/crs_offline/initial_manifest.py /opt/owasp-crs-4.31.0 verification/crs_offline/initial-profile-manifest.json
+python3 -m unittest discover -s verification/crs_offline -p 'test_initial_manifest.py'
+```
+
+清单记录 setup、按序包含的规则源文件以及上游回归 README/conftest/config.ini 的哈希。它复用 `profile.py`，记录其 27 个文件的加载顺序，并与 FTW 文档中的 DetectionOnly 及 SecAction 900005 设置区分。上游 `conftest.py` 默认 modsec2-apache；本记录明确选择 `modsec3-nginx` 元数据节及其日志路径。README 说明应将调优规则加入 setup，但不能证明该规则已注入或应用于本地生成配置。此环境无法取得已安装运行时的有效 setup，故明确标记不可用，不按文件名推断应用状态。CRS 版本及提交号是任务指定元数据，无法从本地 git 元数据独立验证。
+
+生成器从 README 提取并校验 900005 文档设置，并校验 conftest 默认值及所选配置节；事实变更或缺失时失败关闭。它还会校验观察到的生成包含顺序。KAT 仅使用临时合成水果数据，覆盖正确顺序、重排/缺失漂移拒绝、元数据缺失、错误版本、设置变更及错误 harness 选择；不运行场景或规则，也不构成引擎行为证据。

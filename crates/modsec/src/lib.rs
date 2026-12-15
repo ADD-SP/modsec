@@ -1908,6 +1908,17 @@ impl Engine {
                 });
                 continue;
             }
+            if text.trim_start().starts_with("SecRuleUpdateTargetByTag") {
+                // Parsing is exposed as a component independently, but accepting
+                // this directive before tag-target compilation exists would make
+                // it silently inert.
+                let _ = statement::parse_tag_target_update(text)
+                    .map_err(|_| LoadError::new(line, "invalid SecRuleUpdateTargetByTag syntax"))?;
+                return Err(LoadError::unsupported(
+                    line,
+                    "SecRuleUpdateTargetByTag target updates are not implemented",
+                ));
+            }
             if text.trim_start().starts_with("SecRuleUpdateActionById") {
                 let update = statement::parse_action_update(text)
                     .map_err(|_| LoadError::new(line, "invalid SecRuleUpdateActionById syntax"))?;

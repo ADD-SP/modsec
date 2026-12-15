@@ -10,6 +10,47 @@ from collections import defaultdict
 from typing import Any
 
 
+def native_observations(replay: dict[str, Any]) -> list[dict[str, Any]]:
+    """Adapt actual replay producer output; missing boundaries stay unavailable."""
+    stages = replay.get("stage_observations")
+    if not isinstance(stages, list):
+        return []
+    output = []
+    for stage in stages:
+        if not isinstance(stage, dict):
+            continue
+        ids = stage.get("observed_log_ids")
+        output.append({"path": replay.get("fixture"), "sha256": replay.get("fixture_sha256"),
+                       "ordinal": replay.get("ordinal"), "stage_ordinal": stage.get("stage", 0) - 1,
+                       "producer": "native", "logging_completed": stage.get("logging_completed") is True,
+                       "logging_marker_status": stage.get("logging_marker_status"),
+                       "logging_outcome": stage.get("logging_outcome"),
+                       "native_stage_boundary": stage.get("stage_boundary") is True,
+                       "stored_channel_observed": stage.get("stored_channel_observed") is True,
+                       "callback_observation": replay.get("callback_observation"),
+                       "host_status": stage.get("native_result"), "actual_ordered_ids": ids,
+                       "raw_output": replay.get("native_output"), "process_returncode": replay.get("native_returncode")})
+    return output
+
+
+def rust_observations(identity: dict[str, Any], assessment: dict[str, Any]) -> list[dict[str, Any]]:
+    """Adapt engine_stage assessment without inferring completion from predicates."""
+    result = []
+    records = assessment.get("stage_records", [])
+    if not isinstance(records, list):
+        return result
+    for ordinal, record in enumerate(records):
+        if not isinstance(record, dict):
+            continue
+        result.append({**identity, "stage_ordinal": ordinal, "producer": "rust",
+                       "logging_completed": record.get("logging_completed") is True,
+                       "native_stage_boundary": record.get("stage_boundary") is True,
+                       "stored_channel_observed": record.get("stored_channel_observed") is True,
+                       "actual_ordered_ids": record.get("actual_ordered_ids"),
+                       "raw_output": assessment.get("raw_output")})
+    return result
+
+
 def _nat(value: object) -> bool:
     return isinstance(value, int) and not isinstance(value, bool) and value >= 0
 
@@ -86,21 +127,33 @@ def paired_report(inventory: dict[str, Any], native: list[Any], rust: list[Any])
                         consumed[producer].add(index)
                         # Negative assertions are meaningful only after explicit
                         # completion and a stored-channel observation at logging.
-                        ready = (record.get("logging_completed") is True and
+                        marker_status = record.get("logging_marker_status")
+                        marker_valid = marker_status in (None, "valid")
+                        ready = (marker_valid and record.get("logging_completed") is True and
                                  record.get("native_stage_boundary") is True and
                                  record.get("stored_channel_observed") is True and
                                  isinstance(record.get("actual_ordered_ids"), list) and
                                  all(_nat(v) for v in record["actual_ordered_ids"]))
-                        if record.get("status") in {"missing", "not_found"}:
+                        if not marker_valid:
+                            status = "logging_marker_" + str(marker_status)
+                        elif record.get("status") in {"missing", "not_found"}:
                             status = "missing"
                         elif record.get("status") in {"unsupported", "not_supported"}:
                             status = "unsupported"
                         elif ready:
                             status = "complete"
+                        elif record.get("logging_completed") is not True:
+                            status = "logging_unobserved_or_incomplete"
+                        elif record.get("native_stage_boundary") is not True:
+                            status = "stage_boundary_missing_or_truncated"
+                        elif record.get("stored_channel_observed") is not True:
+                            status = "stored_channel_unavailable"
                         else:
-                            status = "incomplete_or_unattested"
+                            status = "stored_channel_malformed"
                         observations.append({"raw": record, "observation_status": status,
                                              "actual_ordered_ids": record.get("actual_ordered_ids") if ready else None,
+                                             "callback_observation": record.get("callback_observation"),
+                                             "host_status": record.get("host_status"),
                                              "assertions": _assertions(stage.get("expectation"), record.get("actual_ordered_ids")) if status == "complete" and ready else []})
                     paired[producer] = observations
                 comparable = (len(paired["native"]) == 1 and len(paired["rust"]) == 1 and

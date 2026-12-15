@@ -262,7 +262,16 @@ def assess_stage_output(case: object, raw: bytes) -> dict[str, object]:
         if status not in allowed and not any(status.startswith(item) for item in allowed if item.endswith("{")):
             problems.append("unknown stage status")
             break
+    stage_records = []
+    for stage in case.stages:
+        logging_seen = any(number == str(stage.index) and phase == "LOGGING"
+                           for number, phase, _ in actual)
+        stage_records.append({"logging_completed": logging_seen and stage.index in stored_log_ids,
+                              "stage_boundary": not problems,
+                              "stored_channel_observed": stage.index in stored_log_ids,
+                              "actual_ordered_ids": stored_log_ids.get(stage.index)})
     return {"complete": not problems, "problems": problems, "stored_log_ids": stored_log_ids,
+            "stage_records": stage_records, "raw_output": raw.decode("utf-8", errors="replace"),
             "expected_stage_records": len(expected), "observed_stage_records": len(actual),
             "diagnostic_records": diagnostics}
 
