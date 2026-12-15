@@ -275,6 +275,8 @@ impl TransactionState {
             if reference.eq_ignore_ascii_case("REQUEST_URI_RAW")
                 || reference.eq_ignore_ascii_case("QUERY_STRING")
                 || reference.eq_ignore_ascii_case("REQUEST_PROTOCOL")
+                || reference.eq_ignore_ascii_case("REQUEST_FILENAME")
+                || reference.eq_ignore_ascii_case("REQUEST_BASENAME")
             {
                 let Some(request) = request else {
                     return Err(StateError::MissingVariable(reference.to_owned()));
@@ -286,6 +288,20 @@ impl TransactionState {
                     // ModSecurity, distinct from a request that is unavailable.
                     if let Some(value) = request.uri_query() {
                         output.extend_from_slice(value);
+                    }
+                } else if reference.eq_ignore_ascii_case("REQUEST_FILENAME") {
+                    if let Some(value) = crate::variables::RequestVariables::resolve(
+                        request,
+                        b"REQUEST_FILENAME",
+                    ).and_then(|values| values.into_iter().next()) {
+                        output.extend_from_slice(&value.bytes);
+                    }
+                } else if reference.eq_ignore_ascii_case("REQUEST_BASENAME") {
+                    if let Some(value) = crate::variables::RequestVariables::resolve(
+                        request,
+                        b"REQUEST_BASENAME",
+                    ).and_then(|values| values.into_iter().next()) {
+                        output.extend_from_slice(&value.bytes);
                     }
                 } else {
                     let Some(version) = request.protocol() else {
