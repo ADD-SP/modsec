@@ -1,5 +1,6 @@
 import importlib.util
 import unittest
+import subprocess
 from types import SimpleNamespace
 from pathlib import Path
 from unittest.mock import patch
@@ -10,6 +11,27 @@ SPEC.loader.exec_module(replay)
 
 
 class ExpectationTests(unittest.TestCase):
+    def test_production_binary_word_boundary_and_substring_controls(self):
+        # Invoke the production adapter binary, preserving operands as encoded bytes.
+        requests = [
+            "containsWord\t6170706c65\t6170706c65\n",       # whole word
+            "containsWord\t786170706c6579\t6170706c65\n", # bounded by letters: no
+            "containsWord\t6170706c6521\t6170706c65\n",   # punctuation boundary
+            "strmatch\t786170706c6579\t6170706c65\n",     # substring inside word
+            "strmatch\t70656172\t6170706c65\n",           # absent substring
+            "containsWord\t6170706c65\t\n",               # empty word
+            "containsWord\t6170706c65\n",                  # missing parameter field
+            "strmatch\tzz\t61\n",                         # malformed encoded input
+            "unknown\t61\t61\n",                           # unknown operator stays explicit
+        ]
+        proc = subprocess.run(["cargo", "run", "--locked", "--quiet", "-p", "modsec-unit-replay"],
+                              cwd=replay.ROOT, input="".join(requests).encode(), capture_output=True)
+        self.assertEqual(proc.returncode, 0, proc.stderr.decode(errors="replace"))
+        self.assertEqual(proc.stdout.decode().splitlines(), [
+            "observed\t1", "observed\t0", "observed\t1", "observed\t1", "observed\t0",
+            "observed\t1", "adapter_field_count", "invalid_hex", "not_supported_operator",
+        ])
+
     def test_fixture_integer_booleans(self):
         self.assertEqual(replay.decode_expectation(0), (False, None))
         self.assertEqual(replay.decode_expectation(1), (True, None))
