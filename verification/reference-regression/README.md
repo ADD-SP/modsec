@@ -18,8 +18,8 @@ observed host result. Stage and raw evidence do not depend on expectations.
 
 Synthetic KATs in `test_runner.py` exercise the real native producer with
 independent version and client/server address/port values. Each matching rule
-produces a distinct observed deny status; omitted version checks the documented
-default. Invalid metadata types fail before runner execution. Reproduce after
+produces a distinct observed deny status; omitted version, empty addresses, and
+zero ports independently check the documented defaults. Invalid metadata types fail before runner execution. Reproduce after
 building the runner with the command below using
 `python3 -m unittest verification.reference-regression.test_runner`. These are
 offline synthetic checks, not corpus runs or claims of full harness parity;

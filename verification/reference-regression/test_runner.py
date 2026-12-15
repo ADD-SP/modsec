@@ -250,6 +250,12 @@ class NativeMessageTests(unittest.TestCase):
             ({"client": {"port": 2717}}, 'REMOTE_PORT "@streq 2717"', 434),
             ({"server": {"ip": "198.51.100.23", "port": 8023}}, 'SERVER_ADDR "@streq 198.51.100.23"', 435),
             ({"server": {"port": 8023}}, 'SERVER_PORT "@streq 8023"', 436),
+            # Harness defaults are also passed through the real producer. These
+            # cases distinguish omitted connection facts from supplied values.
+            ({}, 'REMOTE_ADDR "@rx ^$"', 437),
+            ({}, 'REMOTE_PORT "@streq 0"', 438),
+            ({}, 'SERVER_ADDR "@rx ^$"', 439),
+            ({}, 'SERVER_PORT "@streq 0"', 440),
         ]
         for supplied, condition, status in cases:
             record = {"title": "synthetic supplied metadata known answer", **{k: v for k, v in supplied.items() if k in ("client", "server")},

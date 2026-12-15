@@ -3,8 +3,8 @@
 `run_fixture.py` 保留 `request.http_version`（默认 `1.1`）以及夹具顶层
 `client`/`server` 的 `ip`、`port`（默认空地址、端口 0），并通过原生公开
 API 的连接和 URI 调用传递。`test_runner.py` 中的合成 KAT 使用真实原生生产器，
-分别验证版本、客户端/服务器地址和端口可改变公开事务观测；省略版本用例验证
-文档默认值，错误类型在调用运行器前被拒绝。先按下方命令构建，再运行
+分别验证版本、客户端/服务器地址和端口可改变公开事务观测；省略值用例分别验证
+默认版本、空地址和零端口，错误类型在调用运行器前被拒绝。先按下方命令构建，再运行
 `python3 -m unittest verification.reference-regression.test_runner`。这些是离线
 合成检查，不是语料回放，也不声称完整复现上游夹具行为。证据和局限见
 `verification/gaps/T891-native-request-metadata.md`。
