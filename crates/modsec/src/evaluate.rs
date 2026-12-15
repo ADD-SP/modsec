@@ -196,6 +196,7 @@ pub(super) fn request_headers(
     request_body_error: bool,
     request_body_error_message: Option<&str>,
     audit_override: &mut Option<crate::AuditEngineMode>,
+    audit_parts: &mut Option<Vec<crate::AuditLogPart>>,
     collections: &CollectionStore,
     global_binding: &crate::collections::GlobalBinding,
     unicode_map: Option<&crate::UnicodeMap>,
@@ -1509,6 +1510,16 @@ pub(super) fn request_headers(
                     removed_targets_by_tag.push((tag.clone(), target.clone()))
                 }
                 RuleAction::SetAuditEngine(mode) => *audit_override = Some(*mode),
+                RuleAction::ModifyAuditPart { part, add } => {
+                    let parts = audit_parts.get_or_insert_with(Vec::new);
+                    if *add {
+                        if !parts.contains(part) {
+                            parts.push(*part);
+                        }
+                    } else {
+                        parts.retain(|candidate| candidate != part);
+                    }
+                }
                 RuleAction::RemoveById { ids, ranges } => {
                     removed_rule_ids.push((ids.clone(), ranges.clone()))
                 }
@@ -2116,6 +2127,7 @@ mod tests {
                 false,
                 None,
                 &mut None,
+                &mut None,
                 &empty_store(),
                 &crate::collections::GlobalCollection::new().bind(),
                 None,
@@ -2153,6 +2165,7 @@ mod tests {
                 false,
                 None,
                 &mut None,
+                &mut None,
                 &empty_store(),
                 &crate::collections::GlobalCollection::new().bind(),
                 None,
@@ -2186,6 +2199,7 @@ mod tests {
                 "",
                 false,
                 None,
+                &mut None,
                 &mut None,
                 &empty_store(),
                 &crate::collections::GlobalCollection::new().bind(),
@@ -2278,6 +2292,7 @@ mod tests {
                 false,
                 None,
                 &mut None,
+                &mut None,
                 &empty_store(),
                 &crate::collections::GlobalCollection::new().bind(),
                 None,
@@ -2351,6 +2366,7 @@ mod tests {
                 "",
                 false,
                 None,
+                &mut None,
                 &mut None,
                 &empty_store(),
                 &crate::collections::GlobalCollection::new().bind(),
