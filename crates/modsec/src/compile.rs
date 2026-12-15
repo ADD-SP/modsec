@@ -385,6 +385,7 @@ pub(super) fn compile(
                             | "ARGS_GET"
                             | "ARGS_POST"
                             | "MULTIPART_PART_HEADERS"
+                            | "MULTIPART_NAME"
                             | "ARGS_NAMES"
                             | "RESPONSE_HEADERS"
                     );
@@ -1023,6 +1024,7 @@ pub(super) fn compile(
                         "RESPONSE_HEADERS_NAMES",
                         "REQUEST_COOKIES",
                         "MULTIPART_PART_HEADERS",
+                        "MULTIPART_NAME",
                         "FILES",
                         "FILES_NAMES",
                         "FILES_SIZES",
@@ -1784,6 +1786,7 @@ pub(super) fn compile(
                                     | "ARGS_COMBINED_SIZE"
                                     | "FILES_COMBINED_SIZE"
                                     | "MULTIPART_PART_HEADERS"
+                                    | "MULTIPART_NAME"
                                     | "MULTIPART_STRICT_ERROR"
                                     | "MULTIPART_BOUNDARY_QUOTED"
                                     | "MULTIPART_UNMATCHED_BOUNDARY"
