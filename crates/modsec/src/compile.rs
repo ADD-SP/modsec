@@ -715,8 +715,10 @@ pub(super) fn compile(
                             let first_is_accuracy = action.eq_ignore_ascii_case("accuracy");
                             unquoted_metadata_first_was_accuracy = Some(first_is_accuracy);
                             if first_is_accuracy {
-                                accuracy = Some(parsed);
-                            } else {
+                                if maturity.is_none() {
+                                    accuracy = Some(parsed);
+                                }
+                            } else if accuracy.is_none() && maturity.is_none() {
                                 maturity = Some(parsed);
                             }
                         } else if unquoted_metadata_first_was_accuracy == Some(false) {
@@ -1238,8 +1240,10 @@ pub(super) fn compile(
                             let first_is_accuracy = action.eq_ignore_ascii_case("accuracy");
                             unquoted_metadata_first_was_accuracy = Some(first_is_accuracy);
                             if first_is_accuracy {
-                                accuracy = Some(parsed);
-                            } else {
+                                if maturity.is_none() {
+                                    accuracy = Some(parsed);
+                                }
+                            } else if accuracy.is_none() && maturity.is_none() {
                                 maturity = Some(parsed);
                             }
                         } else if unquoted_metadata_first_was_accuracy == Some(false) {
