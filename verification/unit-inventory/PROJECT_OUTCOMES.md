@@ -78,3 +78,15 @@ Operator 回放行新增 `effective_input_sha256`，对 `effective_input_hex` �
 不得猜测。空输入只有在字段明确存在、hex 为空字符串且 SHA-256 为零字节摘要时才是
 有效证据；缺失不等于空值。缺少此摘要的旧回放行不满足新的可比较契约，须重新生成后
 才能用作转换证据。这不改变已观察到的 Rust operator verdict，也不宣称其与上游一致。
+
+`declaration_view(discovery, outcomes=(), bindings=None)` is the reusable Python
+view used by paired reporting. It preserves explicit sparse ordinals and the
+captured file digest for known array positions, including unsupported siblings;
+unknown-cardinality files remain unresolved file records, not invented cases.
+Its denominator summary distinguishes measured-valid positions from
+assertion-valid expectations. Synthetic KATs do not read official fixture data.
+
+`declaration_view(discovery, outcomes=(), bindings=None)` 是配对报告复用的声明视图。
+它保留稀疏显式序号及已知数组位置的原始文件摘要（包括不支持的兄弟元素）；
+元素数量未知的文件仍作为未解析文件，不会推造用例。分母摘要分别统计测量有效性
+和预期断言有效性。合成 KAT 不读取官方夹具数据。

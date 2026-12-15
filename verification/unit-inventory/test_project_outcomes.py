@@ -11,6 +11,20 @@ import extract
 
 
 class ProjectionTests(unittest.TestCase):
+    def test_known_unsupported_ordinal_remains_in_declaration_view(self):
+        discovery = {"ordinal_base": 0, "files": [{"category": "operators", "path": "operators/fruit.json",
+            "status": "discovered", "sha256": "immutable", "cases": [
+                {"ordinal": 2, "identity": {"relative_path": "operators/fruit.json", "sha256": "immutable", "ordinal": 2},
+                 "status": "unsupported", "original_value": "plum"},
+                {"ordinal": 7, "identity": {"relative_path": "operators/fruit.json", "sha256": "immutable", "ordinal": 7},
+                 "status": "discovered", "case": {"input": "pear", "ret": 1}}]}]}
+        view = projection.declaration_view(discovery)
+        self.assertEqual([row["identity"]["ordinal"] for row in view["rows"] if row["identity"]], [2, 7])
+        self.assertEqual(view["rows"][0]["status"], "unresolved_source")
+        self.assertEqual(view["rows"][0]["identity"]["ordinal"], 2)
+        self.assertEqual(view["rows"][1]["identity"]["ordinal"], 7)
+        self.assertEqual(view["denominators"]["declared_positions"], 2)
+
     def test_upstream_byte_conversion_known_answers_and_unresolved_escape(self):
         self.assertEqual(projection._upstream_bytes(r"A\x41\u0042"), b"AAB")
         self.assertEqual(projection._upstream_bytes(r"\x80"), b"\x80")

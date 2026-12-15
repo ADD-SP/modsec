@@ -44,7 +44,7 @@ def report(discovery, native, rust):
             # Project the independent discovery inventory even when the
             # producer supplied no usable stream: every declared case remains
             # in the denominator as a missing observation.
-            projected[side] = project_outcomes.project(discovery, [])
+            projected[side] = project_outcomes.declaration_view(discovery)["rows"]
             continue
         rows = []
         malformed_rows = []
@@ -57,7 +57,7 @@ def report(discovery, native, rust):
                 # Preserve malformed producer records instead of making them
                 # indistinguishable from a missing sibling.
                 malformed_rows.append({"row_index": index, "value": row, "status": "invalid_non_object_row"})
-        projected[side] = project_outcomes.project(discovery, rows)
+        projected[side] = project_outcomes.declaration_view(discovery, rows)["rows"]
         projected[side].extend({"identity": None, "source": None, "outcomes": [], **row} for row in malformed_rows)
         if malformed_rows:
             attestations[side]["malformed_rows"] = malformed_rows
@@ -87,7 +87,7 @@ def report(discovery, native, rust):
         comparisons.append({"identity": key, "status": "compared" if valid else "unavailable", "native": l, "rust": r,
                             "actuals_equal": lv == rv if valid else None,
                             "native_actual": lv if valid else None, "rust_actual": rv if valid else None})
-    inventory = project_outcomes.project(discovery, [])
+    inventory = project_outcomes.declaration_view(discovery)["rows"]
     declared = [row for row in inventory if row.get("identity") is not None]
     def identity_key(identity):
         """Return identity values in schema order (dict iteration yields keys)."""

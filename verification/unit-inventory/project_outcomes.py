@@ -75,7 +75,7 @@ def project(discovery, outcomes, bindings=None):
                 if not isinstance(cases, list):
                     continue
             for case_record in cases:
-                if not isinstance(case_record, dict) or case_record.get("status") != "discovered":
+                if not isinstance(case_record, dict):
                     unresolved.append({"file": file_record, "case": case_record})
                     continue
                 cid = case_record.get("identity")
@@ -85,11 +85,17 @@ def project(discovery, outcomes, bindings=None):
                 row = {"category": file_record.get("category"),
                        "source": cid.get("relative_path"), "ordinal": cid.get("ordinal"),
                        "sha256": cid.get("sha256", file_record.get("sha256")),
-                       "case": case_record.get("case"), "discovery_file": file_record,
+                       "case": case_record.get("case", case_record), "discovery_file": file_record,
                        "discovery_case": case_record}
                 key = identity(row)
                 if key is None:
                     unresolved.append({"file": file_record, "case": case_record})
+                elif case_record.get("status") != "discovered":
+                    # The ordinal is known even when this array element cannot
+                    # be interpreted as a test. Keep it in the declaration
+                    # denominator; never compact later siblings around it.
+                    positions[key].append({**row, "declaration_status": case_record.get("status"),
+                                           "declaration_error": case_record.get("failure_category")})
                 else:
                     positions[key].append(row)
     else:
@@ -104,7 +110,8 @@ def project(discovery, outcomes, bindings=None):
     for key, source_rows in positions.items():
         for source in source_rows:
             out.append({"identity": {"category": key[0], "path": key[1], "ordinal": key[2]},
-                        "source": source, "outcomes": [], "status": "missing"})
+                        "source": source, "outcomes": [],
+                        "status": ("unresolved_source" if source.get("declaration_status") not in (None, "discovered") else "missing")})
     # Keep every discovery position. A repeated identity is ambiguous and
     # must not be silently collapsed to whichever source record came last.
     bykey = defaultdict(list)
@@ -123,6 +130,10 @@ def project(discovery, outcomes, bindings=None):
             continue
         target = targets[0]
         target["outcomes"].append(side)
+        if target.get("status") == "unresolved_source":
+            # Preserve the producer record without treating an unrecognized
+            # array element as an executable assertion.
+            continue
         if key in consumed:
             target["status"] = "duplicate"
             continue
@@ -256,6 +267,21 @@ def project(discovery, outcomes, bindings=None):
             out.append({"identity": None, "source": file_record, "outcomes": [],
                         "status": "unresolved_source"})
     return out
+
+
+def declaration_view(discovery, outcomes=(), bindings=None):
+    """Reusable ordinal-preserving declarations and validity denominators."""
+    rows = project(discovery, outcomes, bindings)
+    declared = [row for row in rows if row.get("identity") is not None]
+    return {"rows": rows, "denominators": {
+        "declared_positions": len(declared),
+        "measurement_valid": sum(row.get("status") == "comparable" and
+                                  row.get("operator_comparison", {}).get("measurement_valid", True)
+                                  for row in declared),
+        "expected_assertion_valid": sum(row.get("status") == "comparable" and
+                                        row.get("operator_comparison", {}).get("expectation_status") == "assertable"
+                                        for row in declared),
+        "unresolved_files": sum(row.get("status") == "unresolved_source" for row in rows)}}
 
 
 def main():
