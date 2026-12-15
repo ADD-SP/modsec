@@ -1049,13 +1049,18 @@ pub(super) fn request_headers(
                     parameter,
                     negated,
                 } => {
-                    // Collection scalar operands use the same runtime TX macro
-                    // expansion as TX and request-variable comparisons.
-                    let rhs = state.expand_operator_operand_with_request(
-                        parameter.as_bytes(),
-                        Some(request.method()),
-                        request,
-                    )?;
+                    // Only textual equality operands on this target expand TX
+                    // macros; other operator operands retain their prior bytes.
+                    let rhs = if matches!(operator, MethodOperator::String(op) if *op == crate::operators::StringOperator::Streq)
+                    {
+                        state.expand_operator_operand_with_request(
+                            parameter.as_bytes(),
+                            Some(request.method()),
+                            request,
+                        )?
+                    } else {
+                        parameter.as_bytes().to_vec()
+                    };
                     // An unbound IP collection uses the native empty-key namespace.
                     let key = ip_collection_key.as_deref().unwrap_or("");
                     let value = collections
@@ -1082,9 +1087,14 @@ pub(super) fn request_headers(
                                 crate::validation::invalid_utf8_encoding(value)
                             }
                             MethodOperator::IpMatch(matcher) => matcher.evaluate(value),
-                            MethodOperator::Regex { regex, .. } => {
-                                match_regex_operand(operator, regex, &rhs, &rhs, value)?.is_some()
-                            }
+                            MethodOperator::Regex { regex, .. } => match_regex_operand(
+                                operator,
+                                regex,
+                                parameter.as_bytes(),
+                                parameter.as_bytes(),
+                                value,
+                            )?
+                            .is_some(),
                         },
                     };
                     let yes = if matches!(operator, MethodOperator::UnconditionalMatch)
