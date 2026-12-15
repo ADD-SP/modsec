@@ -239,10 +239,26 @@ pub struct PhaseEvent {
 /// they do not alter transaction evaluation or its returned result. This does not
 /// apply to panic-abort builds/processes: aborts cannot be caught.
 pub trait Observer: Send + Sync + fmt::Debug {
+    /// Observe an ordinary rule that was actually evaluated. This excludes rules
+    /// bypassed by phase mismatch, removal, skip/skipAfter, or an earlier denial.
+    /// The event contains rule identity and the final predicate result; `intervention`
+    /// is set only when this rule itself caused a deny. No request bytes are exposed.
+    fn on_rule(&self, _event: RuleEvent) {}
     /// Observe a request phase boundary. Events contain summaries, not request data.
     /// A panic is swallowed when the process uses unwinding; aborting panics remain
     /// process-fatal.
     fn on_phase(&self, event: PhaseEvent);
+}
+
+/// Result of evaluating one ordinary rule. Short-circuited rules produce no event.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct RuleEvent {
+    /// SecRule identifier.
+    pub rule_id: u32,
+    /// Whether all conditions of this rule matched.
+    pub matched: bool,
+    /// Status code when this matching rule denied the transaction.
+    pub intervention: Option<u16>,
 }
 
 /// Boundary state.
