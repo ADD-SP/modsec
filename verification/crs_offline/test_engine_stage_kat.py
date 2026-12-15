@@ -69,6 +69,65 @@ class StageKatTests(unittest.TestCase):
             self.assertIsNone(inline_report["source_receipt"])
             self.assertTrue(inline_report["stage_output_assessment"]["complete"])
 
+    def test_report_rejects_missing_or_unmatched_receipt_and_retains_raw_evidence(self):
+        """The CLI report gate must reject receipt failures despite valid stage rows."""
+        import base64
+        import json
+        import sys
+        root = Path(__file__).resolve().parents[2]
+        build = subprocess.run(["cargo", "build", "--locked", "-p", "modsec-unit-replay"],
+                               cwd=root, capture_output=True, check=False)
+        self.assertEqual(build.returncode, 0, build.stderr.decode())
+        runner = root / "target/debug/modsec-unit-replay"
+        adapter_script = Path(__file__).with_name("engine_stage.py")
+        with tempfile.TemporaryDirectory() as directory:
+            d = Path(directory)
+            (d / "main.conf").write_bytes(b"SecRuleEngine On\nInclude a.conf\nInclude b.conf\n")
+            (d / "a.conf").write_bytes(b'SecRule REQUEST_HEADERS:X-Fruit "@streq apple" "id:74601,phase:1,pass,log"\n')
+            (d / "b.conf").write_bytes(b'SecRule REQUEST_HEADERS:X-Fruit "@streq pear" "id:74602,phase:1,pass,log"\n')
+            fixture = d / "fruit.yaml"
+            fixture.write_text("""tests: [{test_id: fruit, stages: [
+              {input: {method: GET, headers: [[X-Fruit, apple]]}, output: {log: {expect_id: 74601}}}]}]
+            """)
+            unused = d / "unused.conf"
+            unused.write_bytes(b"")
+            # A deterministic test shim executes the real locked Rust producer;
+            # it alters only its receipt channel, not stage output or exit code.
+            shim = d / "runner.py"
+            # Build variant shims without changing any producer behavior.
+            def write_shim(mode):
+                shim.write_text('''#!/usr/bin/env python3
+import subprocess, sys
+p = subprocess.run([%r, *sys.argv[1:]], input=sys.stdin.buffer.read(), capture_output=True)
+receipt = [line for line in p.stdout.splitlines(keepends=True) if line.startswith(b"SOURCE\\t")]
+stages = [line for line in p.stdout.splitlines(keepends=True) if not line.startswith(b"SOURCE\\t")]
+mode = %r
+if mode == "unmatched" and receipt:
+    fields = receipt[0].split(b"\\t")
+    fields[2] = b"00"
+    receipt[0] = b"\\t".join(fields)
+if mode != "missing": stages.insert(0, b"".join(receipt))
+sys.stdout.buffer.write(b"".join(stages))
+sys.stderr.buffer.write(p.stderr)
+sys.exit(p.returncode)
+''' % (str(runner), mode))
+                shim.chmod(0o755)
+
+            for mode in ("missing", "unmatched"):
+                write_shim(mode)
+                result = subprocess.run([sys.executable, str(adapter_script), str(fixture), str(unused),
+                                         "fruit", "--runner", str(shim), "--file-profile-root", str(d)],
+                                        capture_output=True, check=False)
+                self.assertNotEqual(result.returncode, 0, result.stdout.decode())
+                report = json.loads(result.stdout)
+                self.assertFalse(report["source_receipt"]["complete"], report)
+                self.assertFalse(report["stage_output_assessment"]["complete"], report)
+                self.assertEqual(report["stage_output_assessment"]["raw_output"], report["stage_output"])
+                self.assertEqual(base64.b64decode(report["stage_output_raw_base64"]),
+                                 report["stage_output"].encode())
+                if mode == "unmatched":
+                    self.assertIn("SOURCE\t", report["source_receipt"]["raw_receipt"])
+
     def test_file_profile_source_receipt_and_ordered_stage_observation(self):
         import engine_stage
         root = Path(__file__).resolve().parents[2]
