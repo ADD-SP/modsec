@@ -1,0 +1,69 @@
+#!/usr/bin/env python3
+"""Paired local-file startup KAT using the public native and Rust producers."""
+import os
+from pathlib import Path
+import struct
+import subprocess
+import tempfile
+
+REPO = Path(__file__).resolve().parents[2]
+NATIVE_SOURCE = REPO / "verification/crs_offline/native_runner.cpp"
+
+
+def field(value: bytes) -> bytes:
+    return struct.pack(">I", len(value)) + value
+
+
+def native_frame(uri: bytes) -> bytes:
+    return b"MRQ4" + field(b"GET") + field(uri) + field(b"HTTP/1.1") + field(b"127.0.0.1") + field(b"80") + struct.pack(">I", 0) + field(b"")
+
+
+def run(binary: Path, root: Path, uri: bytes) -> str:
+    out = subprocess.run([str(binary), "--file-profile", str(root)], input=native_frame(uri), capture_output=True, check=False)
+    assert out.returncode == 0, (out.returncode, out.stdout, out.stderr)
+    return out.stdout.decode()
+
+
+def rust(binary: Path, root: Path, uri_hex: str, label: str) -> str:
+    frame = f"STAGE\t{label}\t474554\t{uri_hex}\t485454502f312e31\n"
+    out = subprocess.run([str(binary), "--stage", "--file-profile", str(root)], input=frame.encode(), capture_output=True, check=False)
+    assert out.returncode == 0, (out.returncode, out.stdout, out.stderr)
+    return out.stdout.decode()
+
+
+def main() -> None:
+    with tempfile.TemporaryDirectory(prefix="modsec-file-pair-") as tmp:
+        root = Path(tmp)
+        (root / "a.conf").write_text('SecRule REQUEST_URI "@contains pear" "id:74001,phase:1,pass,msg:\'apple-label\'"\n')
+        (root / "b.conf").write_text('SecRule REQUEST_URI "@contains pear" "id:74002,phase:1,pass,msg:\'banana-label\'"\n')
+        profile = root / "main.conf"
+        profile.write_text("SecRuleEngine On\nInclude a.conf\nInclude b.conf\n")
+        native = root / "native_runner"
+        flags = subprocess.check_output(["pkg-config", "--cflags", "--libs", " modsecurity".strip()], text=True).split()
+        subprocess.run([os.environ.get("CXX", "c++"), "-std=c++17", str(NATIVE_SOURCE), "-o", str(native), *flags], check=True)
+        subprocess.run(["cargo", "build", "--locked", "-p", "modsec-unit-replay"], cwd=REPO, check=True)
+        rustbin = REPO / "target/debug/modsec-unit-replay"
+
+        def assert_pair(expected: str) -> None:
+            n = run(native, profile, b"/pear")
+            r = rust(rustbin, profile, "2f70656172", "pear")
+            native_ids = ",".join(line.split("\t")[1] for line in n.splitlines() if line.startswith("rule\t"))
+            assert native_ids == expected, n
+            assert f"STAGE\tpear\tHEADERS\tContinue\t{expected}" in r, r
+            # A fresh nonmatching transaction must observe neither rule.
+            assert "rule\t" not in run(native, profile, b"/plum")
+            assert "STAGE\tplum\tHEADERS\tContinue\t\n" in rust(rustbin, profile, "2f706c756d", "plum")
+
+        assert_pair("74001,74002")
+        profile.write_text("SecRuleEngine On\nInclude b.conf\nInclude a.conf\n")
+        assert_pair("74002,74001")
+        profile.write_text("SecRuleEngine On\nInclude absent.conf\n")
+        for argv, data in [([str(native), "--file-profile", str(profile)], native_frame(b"/pear")), ([str(rustbin), "--stage", "--file-profile", str(profile)], b"STAGE\tfailed\t474554\t2f70656172\t485454502f312e31\n")]:
+            failed = subprocess.run(argv, input=data, capture_output=True)
+            assert failed.returncode != 0, failed.stdout
+            assert b"absent.conf" in failed.stdout + failed.stderr
+            assert b"request\t" not in failed.stdout and b"STAGE\tfailed\tHEADERS" not in failed.stdout
+
+
+if __name__ == "__main__":
+    main()

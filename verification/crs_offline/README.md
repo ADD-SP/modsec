@@ -245,3 +245,17 @@ the existing stdout transcript. The paired native runner accepts the same
 The scoped KAT is `explicit_file_profile_loads_in_include_order_and_reports_missing_include`:
 synthetic fruit rules assert both include-order outcomes and an actual missing
 include error. It is not a corpus or compatibility run.
+
+Reproduce the executable paired KAT (requires the locally installed native
+v3.0.17 development library, `pkg-config`, C++17 compiler, and Cargo):
+
+```sh
+python3 verification/crs_offline/file_profile_pair_kat.py
+```
+
+It builds the existing native stage producer and Rust public producer, creates
+only temporary benign fruit-label files, and checks actual ordered rule IDs,
+reversed include order, fresh matching/nonmatching transactions, and an explicit
+missing-include failure before either producer emits transaction output. File
+configuration inputs, successful load counts, and effective rule observations
+are checked separately. No corpus, network, or security scenario is used.
