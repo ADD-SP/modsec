@@ -1,0 +1,8 @@
+CASE macro-looking-revision
+RULES
+SecRuleEngine On
+SecRule REQUEST_METHOD "@streq GET" "id:41991,phase:1,pass,rev:'%{TX.fruit}',setvar:TX.fruit=apple,setvar:TX.revision=%{RULE:rev}"
+SecRule REQUEST_METHOD "@streq GET" "id:41992,phase:1,pass,msg:'revision-bytes',logdata:'[%{TX.revision}]'"
+LOAD=ok
+message= data=
+message=revision-bytes data=[%{TX.fruit}]
