@@ -225,7 +225,7 @@ impl RequestVariables {
     /// Resolve a scalar or collection selector. `None` means unsupported or
     /// absent input; `Some(&[])` means a supported, present empty collection.
     pub fn resolve<'a>(request: &'a Request<'_>, selector: &[u8]) -> Option<Vec<Value<'a>>> {
-        Self::resolve_with_processor(request, selector, "", false, None, None)
+        Self::resolve_with_processor(request, selector, "", false, None, None, None)
     }
 
     /// Fallible request-variable resolution for hosts that need clock errors.
@@ -296,6 +296,7 @@ impl RequestVariables {
         request_body_error: bool,
         request_body_processor_error: Option<bool>,
         request_body_error_message: Option<&'a str>,
+        request_body_processor_error_message: Option<&'a str>,
         web_app_id: &'a str,
     ) -> Option<Vec<Value<'a>>> {
         if selector.eq_ignore_ascii_case(b"WEBAPPID") {
@@ -311,6 +312,7 @@ impl RequestVariables {
             request_body_error,
             request_body_processor_error,
             request_body_error_message,
+            request_body_processor_error_message,
         )
     }
 
@@ -321,6 +323,7 @@ impl RequestVariables {
         request_body_error: bool,
         request_body_processor_error: Option<bool>,
         request_body_error_message: Option<&'a str>,
+        request_body_processor_error_message: Option<&'a str>,
     ) -> Option<Vec<Value<'a>>> {
         // ModSecurity dictionary variables accept a key after `:`. Keep the
         // key bytes untouched: only the variable family is case-insensitive.
@@ -456,6 +459,9 @@ impl RequestVariables {
                 }])
             }
             b"REQBODY_ERROR_MSG" => request_body_error_message
+                .map(|message| one(message.as_bytes()))
+                .unwrap_or_else(|| one(b"")),
+            b"REQBODY_PROCESSOR_ERROR_MSG" => request_body_processor_error_message
                 .map(|message| one(message.as_bytes()))
                 .unwrap_or_else(|| one(b"")),
             b"REQBODY_PROCESSOR" => Some(vec![Value {

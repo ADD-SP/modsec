@@ -1545,6 +1545,7 @@ impl RuleSet {
             request_body_argument_origin: None,
             request_body_error: false,
             request_body_error_message: None,
+            request_body_processor_error_message: None,
             request_body_part_headers: None,
             request_body_multipart_boundary_quoted: None,
             request_body_multipart_unmatched_boundary: None,
@@ -3152,6 +3153,7 @@ pub struct Transaction<'s, 'r> {
     request_body_processor: String,
     request_body_error: bool,
     request_body_error_message: Option<String>,
+    request_body_processor_error_message: Option<String>,
     request_body_supports_no_files_limit: bool,
     request_body_arguments: Option<Vec<OwnedArgument<'r>>>,
     request_body_argument_origin: Option<ParsedArgumentOrigin>,
@@ -4110,6 +4112,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             &self.ruleset.web_app_id,
             self.request_body_error,
             self.request_body_error_message.as_deref(),
+            self.request_body_processor_error_message.as_deref(),
             &mut self.audit_override,
             &mut self.audit_parts,
             &self.collections,
@@ -4260,6 +4263,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             &self.ruleset.web_app_id,
             self.request_body_error,
             self.request_body_error_message.as_deref(),
+            self.request_body_processor_error_message.as_deref(),
             &mut self.audit_override,
             &mut self.audit_parts,
             &self.collections,
@@ -4512,6 +4516,8 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 Err(error) => {
                     self.state.set_request_body_processor_error(true);
                     self.request_body_error = true;
+                    self.request_body_processor_error_message =
+                        Some(format!("JSON parsing error: {error}\n"));
                     self.request_body_error_message = Some(error);
                 }
             }
@@ -5075,6 +5081,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             &self.ruleset.web_app_id,
             self.request_body_error,
             self.request_body_error_message.as_deref(),
+            self.request_body_processor_error_message.as_deref(),
             &mut self.audit_override,
             &mut self.audit_parts,
             &self.collections,

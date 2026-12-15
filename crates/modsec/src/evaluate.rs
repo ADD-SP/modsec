@@ -234,6 +234,7 @@ pub(super) fn request_headers(
     web_app_id: &str,
     request_body_error: bool,
     request_body_error_message: Option<&str>,
+    request_body_processor_error_message: Option<&str>,
     audit_override: &mut Option<crate::AuditEngineMode>,
     audit_parts: &mut Option<Vec<crate::AuditLogPart>>,
     collections: &CollectionStore,
@@ -829,6 +830,7 @@ pub(super) fn request_headers(
                                     request_body_error,
                                     state.request_body_processor_error(),
                                     request_body_error_message,
+                                    request_body_processor_error_message,
                                     web_app_id,
                                 )
                             }
@@ -858,6 +860,7 @@ pub(super) fn request_headers(
                                 request_body_error,
                                 state.request_body_processor_error(),
                                 request_body_error_message,
+                                request_body_processor_error_message,
                                 web_app_id,
                             )
                         };
@@ -1345,6 +1348,7 @@ pub(super) fn request_headers(
                                     request_body_error,
                                     state.request_body_processor_error(),
                                     request_body_error_message,
+                                    request_body_processor_error_message,
                                     web_app_id,
                                 )
                                 .map_or(0, |values| values.len())
@@ -2923,6 +2927,7 @@ mod tests {
                 "",
                 false,
                 None,
+                None,
                 &mut None,
                 &mut None,
                 &empty_store(),
@@ -2967,6 +2972,7 @@ mod tests {
                 "",
                 false,
                 None,
+                None,
                 &mut None,
                 &mut None,
                 &empty_store(),
@@ -3007,6 +3013,7 @@ mod tests {
                 crate::request_body::XmlArgsMode::Off,
                 "",
                 false,
+                None,
                 None,
                 &mut None,
                 &mut None,
@@ -3109,6 +3116,7 @@ mod tests {
                 "",
                 false,
                 None,
+                None,
                 &mut None,
                 &mut None,
                 &empty_store(),
@@ -3189,6 +3197,7 @@ mod tests {
                 crate::request_body::XmlArgsMode::Off,
                 "",
                 false,
+                None,
                 None,
                 &mut None,
                 &mut None,
