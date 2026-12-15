@@ -30,7 +30,34 @@ type Condition<'a> = (
     &'a RuleCondition,
     Option<&'a [crate::transformations::PreparedTransformation]>,
     Option<bool>,
+    Option<(&'a [crate::RuleAction], u32)>,
 );
+
+fn ordinary_tx_tail(expression: &[u8]) -> Option<&[u8]> {
+    let rest = expression
+        .get(..7)
+        .filter(|prefix| prefix.eq_ignore_ascii_case(b"setvar:"))
+        .map(|_| &expression[7..])?;
+    rest.get(..3)
+        .filter(|prefix| prefix.eq_ignore_ascii_case(b"TX."))
+        .map(|_| &rest[3..])
+}
+
+fn is_ordinary_tx_setvar(expression: &[u8]) -> bool {
+    ordinary_tx_tail(expression).is_some()
+}
+
+fn literal_tx_assignment(expression: &[u8]) -> Option<(&[u8], &[u8])> {
+    let tail = ordinary_tx_tail(expression)?;
+    let separator = tail.iter().position(|byte| *byte == b'=')?;
+    let (name, value) = (&tail[..separator], &tail[separator + 1..]);
+    (!name.is_empty()
+        && name
+            .iter()
+            .all(|byte| byte.is_ascii_alphanumeric() || *byte == b'_')
+        && !value.windows(2).any(|window| window == b"%{"))
+    .then_some((name, value))
+}
 
 /// Common `@rx` execution boundary for every evaluator dispatch site. Returning
 /// capture ranges here keeps the operator backend and byte-offset semantics
@@ -83,12 +110,17 @@ fn conditions(condition: &RuleCondition) -> Box<dyn Iterator<Item = Condition<'_
             condition,
             transformations,
             multi_match,
-        } => {
-            Box::new(conditions(condition).map(move |(leaf, _, _)| {
-                (leaf, Some(transformations.as_slice()), Some(*multi_match))
-            }))
-        }
-        leaf => Box::new(std::iter::once((leaf, None, None))),
+            actions,
+            rule_id,
+        } => Box::new(conditions(condition).map(move |(leaf, _, _, _)| {
+            (
+                leaf,
+                Some(transformations.as_slice()),
+                Some(*multi_match),
+                Some((actions.as_slice(), *rule_id)),
+            )
+        })),
+        leaf => Box::new(std::iter::once((leaf, None, None, None))),
     }
 }
 
@@ -100,7 +132,7 @@ fn method_streq_reason(rule: &Rule, method: &[u8]) -> Option<crate::MatchReason>
         return None;
     }
     let mut leaves = conditions(&rule.condition);
-    let (leaf, transformations, _) = leaves.next()?;
+    let (leaf, transformations, _, _) = leaves.next()?;
     if leaves.next().is_some() {
         return None;
     }
@@ -193,6 +225,7 @@ pub(super) fn request_headers(
             continue;
         }
         let mut captures = None;
+        let is_chain = matches!(rule.condition, RuleCondition::All(_));
         let mut capture_subject: Option<Vec<u8>> = None;
         let mut tx_regex_matches = Vec::new();
         let mut rule_matches = true;
@@ -201,7 +234,9 @@ pub(super) fn request_headers(
         // successful chain member. This list is local to this top-level rule,
         // so an independent rule cannot inherit prior match state.
         let mut matched_values: Vec<(Vec<u8>, Vec<u8>)> = Vec::new();
-        for (condition, member_transformations, member_multi_match) in conditions(&rule.condition) {
+        for (condition, member_transformations, member_multi_match, member_actions) in
+            conditions(&rule.condition)
+        {
             let transformations = member_transformations.unwrap_or(&rule.transformations);
             let multi_match = member_multi_match.unwrap_or(rule.multi_match);
             // A collection selector can yield several independently successful
@@ -506,7 +541,11 @@ pub(super) fn request_headers(
                                     .map_err(TransactionError::VariableResolution)?
                                     .unwrap_or_default(),
                             )
-                        } else if selector.eq_ignore_ascii_case("RESPONSE_PROTOCOL") && phase != 3 {
+                        } else if selector.eq_ignore_ascii_case("RESPONSE_PROTOCOL")
+                            && phase != 3
+                            && phase != 4
+                            && phase != 5
+                        {
                             None
                         } else if custom_variables
                             .get(selector_index)
@@ -1014,11 +1053,59 @@ pub(super) fn request_headers(
             } else {
                 matched_values.extend(leaf_matched_contexts);
             }
-            // Each successful chain member advances the singular match
-            // context. A later MATCHED_VAR(_NAME) condition therefore tests
-            // the immediately preceding successful member, not the starter.
+            // Each successful chain member advances the singular match context. A later MATCHED_VAR(_NAME) condition therefore tests the immediately preceding successful member, not the starter.
             if leaf_matched.is_some() {
-                matched = leaf_matched;
+                matched = leaf_matched.clone();
+            }
+            if let Some((actions, member_id)) = member_actions {
+                if actions
+                    .iter()
+                    .any(|action| matches!(action, crate::RuleAction::Capture))
+                    && let Some(captures) = &captures
+                {
+                    for (index, range) in captures.iter().enumerate() {
+                        if let (Some(range), Some(subject)) = (range, capture_subject.as_deref()) {
+                            state.set_bytes(&index.to_string(), subject[range.clone()].to_vec())?;
+                        }
+                    }
+                }
+                if let Some((value, name)) = &leaf_matched {
+                    state.set_matched(value.clone(), name.clone());
+                }
+                for action in actions {
+                    let crate::RuleAction::SetVar { expression } = action else {
+                        continue;
+                    };
+                    if !is_ordinary_tx_setvar(expression) {
+                        continue;
+                    }
+                    state.apply_setvar_bytes_with_request(
+                        expression,
+                        matched
+                            .as_ref()
+                            .map(|(value, name)| (value.as_slice(), name.as_slice())),
+                        Some(request.method()),
+                        Some(request),
+                    )?;
+                    if !is_chain
+                        && let Some(observer) = observer
+                        && let Some((name, _)) = literal_tx_assignment(expression)
+                        && let Ok(name) = std::str::from_utf8(name)
+                        && let Ok(name) = crate::state::normalize_name_for_observer(name)
+                        && let Some(value) = state.get(&name)?
+                    {
+                        let event = crate::TxAssignment {
+                            transaction_id,
+                            phase,
+                            rule_id: Some(member_id),
+                            name: &name,
+                            value,
+                        };
+                        let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                            observer.on_tx_assignment(event)
+                        }));
+                    }
+                }
             }
         }
         if !rule_matches {
@@ -1179,7 +1266,7 @@ pub(super) fn request_headers(
                     removed_rule_ids.push((ids.clone(), ranges.clone()))
                 }
                 RuleAction::SetVar { expression } => {
-                    let observed_tx_deletion = if tx_regex_matches.is_empty() && !rule.chain {
+                    let observed_tx_deletion = if tx_regex_matches.is_empty() && !is_chain {
                         expression
                             .get(..11)
                             .filter(|p| p.eq_ignore_ascii_case(b"setvar:!TX."))
@@ -1201,7 +1288,7 @@ pub(super) fn request_headers(
                     };
                     // Observe only literal ordinary TX assignments (no macros,
                     // arithmetic, regex candidates, chains, or other collections).
-                    let observed_tx = if tx_regex_matches.is_empty() && !rule.chain {
+                    let observed_tx = if tx_regex_matches.is_empty() && !is_chain {
                         expression
                             .get(..7)
                             .filter(|p| p.eq_ignore_ascii_case(b"setvar:"))

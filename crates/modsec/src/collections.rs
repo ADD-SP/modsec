@@ -17,7 +17,12 @@ struct Entry {
     value: Option<Vec<u8>>,
     expires_at: Option<SystemTime>,
 }
-type CollectionValues = HashMap<(Collection, String), Entry>;
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+enum StorageKey {
+    Legacy(Collection, String),
+    ScopedGlobal(String, String),
+}
+type CollectionValues = HashMap<StorageKey, Entry>;
 
 /// Collection names supported by the persistent collection component.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -67,6 +72,21 @@ pub struct CollectionStore {
 /// succeeds. The binding itself is transaction-local and contains no lock.
 /// GLOBAL values are in-memory only; this component does not implement
 /// expiry or file persistence.
+///
+/// Scoped host operations use `*_for(scope, member, ...)`; an empty scope maps
+/// to the legacy unscoped member. Scoped and legacy names use distinct internal
+/// key variants, so all Rust strings (including NUL) remain unambiguous.
+///
+/// ```
+/// use modsec::collections::GlobalCollection;
+/// let globals = GlobalCollection::new();
+/// let tx = globals.bind();
+/// tx.create_for("fruit", "color", b"red".as_slice())?;
+/// assert_eq!(tx.get_for("fruit", "color")?, Some(b"red".to_vec()));
+/// assert!(!tx.update_for("fruit", "missing", b"x".as_slice())?);
+/// assert_eq!(tx.delete_for("fruit", "color")?, Some(b"red".to_vec()));
+/// # Ok::<(), modsec::collections::CollectionError>(())
+/// ```
 #[derive(Debug, Clone, Default)]
 pub struct GlobalCollection {
     store: CollectionStore,
@@ -92,11 +112,11 @@ pub struct GlobalBinding {
     store: CollectionStore,
 }
 
-fn global_storage_key(scope: &str, name: &str) -> String {
+fn global_storage_key(scope: &str, name: &str) -> StorageKey {
     if scope.is_empty() {
-        name.to_owned()
+        StorageKey::Legacy(Collection::Global, name.to_owned())
     } else {
-        format!("{scope}\0{name}")
+        StorageKey::ScopedGlobal(scope.to_owned(), name.to_owned())
     }
 }
 
@@ -108,8 +128,7 @@ impl GlobalBinding {
 
     /// Read a variable in the literal initcol key namespace.
     pub fn get_for(&self, scope: &str, name: &str) -> Result<Option<Vec<u8>>, CollectionError> {
-        self.store
-            .get(Collection::Global, &global_storage_key(scope, name))
+        self.store.get_global_key(global_storage_key(scope, name))
     }
 
     /// Create a variable only if it is absent.
@@ -118,12 +137,36 @@ impl GlobalBinding {
         name: impl Into<String>,
         value: impl Into<Vec<u8>>,
     ) -> Result<(), CollectionError> {
-        self.store.store(Collection::Global, name, value)
+        self.create_for("", &name.into(), value)
+    }
+
+    /// Create a scoped variable only when absent. Empty scope is the legacy
+    /// unscoped namespace. Scope and member may contain any Rust string,
+    /// including NUL; an empty member is permitted.
+    pub fn create_for(
+        &self,
+        scope: &str,
+        name: &str,
+        value: impl Into<Vec<u8>>,
+    ) -> Result<(), CollectionError> {
+        self.store
+            .store_global_key(global_storage_key(scope, name), value)
     }
 
     /// Replace a present variable; return false if it does not exist.
     pub fn update(&self, name: &str, value: impl Into<Vec<u8>>) -> Result<bool, CollectionError> {
-        self.store.update_first(Collection::Global, name, value)
+        self.update_for("", name, value)
+    }
+
+    /// Replace a present scoped variable; return false if absent.
+    pub fn update_for(
+        &self,
+        scope: &str,
+        name: &str,
+        value: impl Into<Vec<u8>>,
+    ) -> Result<bool, CollectionError> {
+        self.store
+            .update_global_key(global_storage_key(scope, name), value)
     }
 
     /// Insert or replace a variable.
@@ -142,16 +185,19 @@ impl GlobalBinding {
         name: impl Into<String>,
         value: impl Into<Vec<u8>>,
     ) -> Result<(), CollectionError> {
-        self.store.store_or_update(
-            Collection::Global,
-            global_storage_key(scope, &name.into()),
-            value,
-        )
+        self.store
+            .store_or_update_global_key(global_storage_key(scope, &name.into()), value)
     }
 
     /// Delete a variable and return its previous value, if any.
     pub fn delete(&self, name: &str) -> Result<Option<Vec<u8>>, CollectionError> {
-        self.store.delete(Collection::Global, name)
+        self.delete_for("", name)
+    }
+
+    /// Delete a scoped variable and return its previous bytes exactly once.
+    pub fn delete_for(&self, scope: &str, name: &str) -> Result<Option<Vec<u8>>, CollectionError> {
+        self.store
+            .delete_global_key(global_storage_key(scope, name))
     }
 }
 
@@ -185,9 +231,137 @@ mod global_binding_tests {
             None
         );
     }
+
+    #[test]
+    fn scoped_crud_preserves_empty_values_and_legacy_namespace() {
+        let global = GlobalCollection::new();
+        let a = global.bind();
+        let b = global.bind();
+        assert_eq!(a.update_for("fruit", "color", b"x".as_slice()), Ok(false));
+        a.create_for("fruit", "color", b"".as_slice()).unwrap();
+        a.create_for("fruit", "color", b"ignored".as_slice())
+            .unwrap();
+        assert_eq!(b.get_for("fruit", "color").unwrap(), Some(vec![]));
+        assert_eq!(a.get("color").unwrap(), None);
+        assert!(b.update_for("fruit", "color", b"red".as_slice()).unwrap());
+        assert_eq!(a.get_for("fruit", "color").unwrap(), Some(b"red".to_vec()));
+        assert_eq!(
+            a.delete_for("fruit", "color").unwrap(),
+            Some(b"red".to_vec())
+        );
+        assert_eq!(b.delete_for("fruit", "color").unwrap(), None);
+        a.create_for("fruit", "color", b"new".as_slice()).unwrap();
+        assert_eq!(b.get_for("fruit", "color").unwrap(), Some(b"new".to_vec()));
+    }
+
+    #[test]
+    fn scoped_and_legacy_names_with_nul_never_alias() {
+        let global = GlobalCollection::new();
+        let tx = global.bind();
+        tx.set("fruit\0color", b"legacy".as_slice()).unwrap();
+        tx.set_for("fruit", "color", b"scoped".as_slice()).unwrap();
+        assert_eq!(tx.get("fruit\0color").unwrap(), Some(b"legacy".to_vec()));
+        assert_eq!(
+            tx.get_for("fruit", "color").unwrap(),
+            Some(b"scoped".to_vec())
+        );
+        assert!(
+            tx.update_for("fruit", "color", b"new scoped".as_slice())
+                .unwrap()
+        );
+        assert_eq!(tx.get("fruit\0color").unwrap(), Some(b"legacy".to_vec()));
+        assert_eq!(
+            tx.delete_for("fruit", "color").unwrap(),
+            Some(b"new scoped".to_vec())
+        );
+        assert_eq!(tx.get("fruit\0color").unwrap(), Some(b"legacy".to_vec()));
+        assert_eq!(tx.delete("fruit\0color").unwrap(), Some(b"legacy".to_vec()));
+        assert_eq!(tx.get_for("fruit", "color").unwrap(), None);
+        tx.create_for("scope\0tail", "member\0name", b"nul scoped".as_slice())
+            .unwrap();
+        assert_eq!(
+            tx.get_for("scope\0tail", "member\0name").unwrap(),
+            Some(b"nul scoped".to_vec())
+        );
+    }
 }
 
 impl CollectionStore {
+    fn get_global_key(&self, key: StorageKey) -> Result<Option<Vec<u8>>, CollectionError> {
+        self.values
+            .read()
+            .map_err(|_| CollectionError::LockPoisoned)
+            .map(|values| {
+                values
+                    .get(&key)
+                    .filter(|entry| !entry.expires_at.is_some_and(|d| SystemTime::now() >= d))
+                    .and_then(|entry| entry.value.clone())
+            })
+    }
+
+    fn store_global_key(
+        &self,
+        key: StorageKey,
+        value: impl Into<Vec<u8>>,
+    ) -> Result<(), CollectionError> {
+        self.values
+            .write()
+            .map_err(|_| CollectionError::LockPoisoned)?
+            .entry(key)
+            .or_insert_with(|| Entry {
+                value: Some(value.into()),
+                expires_at: None,
+            });
+        Ok(())
+    }
+
+    fn update_global_key(
+        &self,
+        key: StorageKey,
+        value: impl Into<Vec<u8>>,
+    ) -> Result<bool, CollectionError> {
+        let mut values = self
+            .values
+            .write()
+            .map_err(|_| CollectionError::LockPoisoned)?;
+        if let Some(entry) = values.get_mut(&key) {
+            entry.value = Some(value.into());
+            Ok(true)
+        } else {
+            Ok(false)
+        }
+    }
+
+    fn store_or_update_global_key(
+        &self,
+        key: StorageKey,
+        value: impl Into<Vec<u8>>,
+    ) -> Result<(), CollectionError> {
+        let mut values = self
+            .values
+            .write()
+            .map_err(|_| CollectionError::LockPoisoned)?;
+        if let Some(entry) = values.get_mut(&key) {
+            entry.value = Some(value.into());
+        } else {
+            values.insert(
+                key,
+                Entry {
+                    value: Some(value.into()),
+                    expires_at: None,
+                },
+            );
+        }
+        Ok(())
+    }
+
+    fn delete_global_key(&self, key: StorageKey) -> Result<Option<Vec<u8>>, CollectionError> {
+        self.values
+            .write()
+            .map_err(|_| CollectionError::LockPoisoned)
+            .map(|mut values| values.remove(&key).and_then(|entry| entry.value))
+    }
+
     /// Return the value for an exact collection/key pair, if present.
     pub fn get(
         &self,
@@ -199,7 +373,7 @@ impl CollectionStore {
             .map_err(|_| CollectionError::LockPoisoned)
             .map(|values| {
                 values
-                    .get(&(collection, key.to_owned()))
+                    .get(&StorageKey::Legacy(collection, key.to_owned()))
                     .filter(|entry| !entry.expires_at.is_some_and(|d| SystemTime::now() >= d))
                     .and_then(|entry| entry.value.clone())
             })
@@ -215,7 +389,7 @@ impl CollectionStore {
         self.values
             .write()
             .map_err(|_| CollectionError::LockPoisoned)?
-            .entry((collection, key.into()))
+            .entry(StorageKey::Legacy(collection, key.into()))
             .or_insert_with(|| Entry {
                 value: Some(value.into()),
                 expires_at: None,
@@ -234,7 +408,7 @@ impl CollectionStore {
             .values
             .write()
             .map_err(|_| CollectionError::LockPoisoned)?;
-        if let Some(previous) = values.get_mut(&(collection, key.to_owned())) {
+        if let Some(previous) = values.get_mut(&StorageKey::Legacy(collection, key.to_owned())) {
             previous.value = Some(value.into());
             Ok(true)
         } else {
@@ -253,7 +427,7 @@ impl CollectionStore {
             .values
             .write()
             .map_err(|_| CollectionError::LockPoisoned)?;
-        let id = (collection, key.into());
+        let id = StorageKey::Legacy(collection, key.into());
         if let Some(entry) = values.get_mut(&id) {
             entry.value = Some(value.into());
         } else {
@@ -281,7 +455,7 @@ impl CollectionStore {
             .write()
             .map_err(|_| CollectionError::LockPoisoned)?;
         values
-            .entry((collection, key.into()))
+            .entry(StorageKey::Legacy(collection, key.into()))
             .or_insert(Entry {
                 value: None,
                 expires_at: None,
@@ -315,7 +489,7 @@ impl CollectionStore {
             .values
             .write()
             .map_err(|_| CollectionError::LockPoisoned)?;
-        let id = (collection, key.to_owned());
+        let id = StorageKey::Legacy(collection, key.to_owned());
         let expired = values
             .get(&id)
             .is_some_and(|e| e.expires_at.is_some_and(|d| now >= d));
@@ -337,7 +511,7 @@ impl CollectionStore {
             .map_err(|_| CollectionError::LockPoisoned)
             .map(|mut values| {
                 values
-                    .remove(&(collection, key.to_owned()))
+                    .remove(&StorageKey::Legacy(collection, key.to_owned()))
                     .and_then(|entry| entry.value)
             })
     }
