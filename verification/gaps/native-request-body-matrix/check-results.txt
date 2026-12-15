@@ -1,0 +1,1 @@
+PASS: 22 fixture/config executions checked; 22 repeat executions have identical normalized transcripts.

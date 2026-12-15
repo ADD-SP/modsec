@@ -43,7 +43,7 @@ pub struct Directive<'a> {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct RuleTargetUpdate<'a> {
     /// Rule identifier selected by the directive.
-    pub rule_id: u32,
+    pub rule_id: crate::RuleId,
     /// Quoted target expression, including delimiters.
     pub targets: &'a str,
 }
@@ -52,7 +52,7 @@ pub struct RuleTargetUpdate<'a> {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct RuleActionUpdate<'a> {
     /// Rule identifier selected by the directive.
-    pub rule_id: u32,
+    pub rule_id: crate::RuleId,
     /// Quoted action-list spelling, including delimiters.
     pub actions: &'a str,
 }
@@ -152,6 +152,13 @@ peg::parser! {
             target_start:position!() quoted() target_end:position!() ws0() ![_]
             { let _ = digits; (id_start, id_end, target_start, target_end) }
         pub rule rule_remove_by_id() = ws0() "SecRuleRemoveById" ws() legacy_operands() ws0() ![_]
+        pub rule remove_by_msg_selector() -> (usize, usize) =
+            ws0() "SecRuleRemoveByMsg" ws()
+            start:position!() value:(quoted_value() / legacy_value()) end:position!()
+            ws0() ("#" (!['\n'] [_])*)? ws0() ![_]
+            { let _ = (start, end); value }
+        rule quoted_value() -> (usize, usize) = "\"" start:position!() (!"\"" "\\" [_] / !"\"" [_])* end:position!() "\"" { (start, end) }
+        rule legacy_value() -> (usize, usize) = start:position!() (![' ' | '\t' | '\r' | '\n' | '"' | '#'] [_])+ end:position!() { (start, end) }
         pub rule action_update() -> (usize, usize, usize, usize) =
             ws0() "SecRuleUpdateActionById" ws() id_start:position!()
             digits:$(['0'..='9']+) id_end:position!() ws()
@@ -326,6 +333,14 @@ pub fn parse_action_update(source: &str) -> Result<RuleActionUpdate<'_>, ParseEr
     })
 }
 
+/// Parse the generated syntax for a startup message-removal selector.
+pub(crate) fn parse_remove_by_msg_selector(source: &str) -> Result<&str, ParseError> {
+    let (start, end) = statement::remove_by_msg_selector(source).map_err(|e| ParseError {
+        offset: e.location.column.saturating_sub(1),
+    })?;
+    Ok(&source[start..end])
+}
+
 /// Parse one generated-lexer logical line as a `SecAction` statement.
 pub fn parse_action(source: &str) -> Result<SecAction<'_>, ParseError> {
     let (start, end) = statement::sec_action(source).map_err(|e| ParseError {
@@ -384,12 +399,18 @@ mod tests {
         let update =
             parse_action_update(r#"SecRuleUpdateActionById 123 "msg:'fruit label'""#).unwrap();
         assert_eq!(update.rule_id, 123);
+        assert_eq!(
+            parse_action_update(r#"SecRuleUpdateActionById 7730636769 "msg:x""#)
+                .unwrap()
+                .rule_id,
+            7_730_636_769
+        );
         assert_eq!(update.actions, r#""msg:'fruit label'""#);
         for input in [
             r#"SecRuleUpdateActionById nope "msg:x""#,
             r#"SecRuleUpdateActionById 1"#,
             r#"SecRuleUpdateActionById 1 "msg:x" trailing"#,
-            r#"SecRuleUpdateActionById 4294967296 "msg:x""#,
+            r#"SecRuleUpdateActionById 18446744073709551616 "msg:x""#,
         ] {
             assert!(parse_action_update(input).is_err(), "accepted {input:?}");
         }

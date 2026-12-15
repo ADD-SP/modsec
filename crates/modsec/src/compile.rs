@@ -39,6 +39,7 @@ pub(super) enum Statement {
         variable: String,
         operator: String,
         actions: String,
+        actions_omitted: bool,
         line: usize,
         source_path: Option<std::path::PathBuf>,
     },
@@ -55,7 +56,7 @@ pub(super) enum Statement {
         line: usize,
     },
     TargetUpdate {
-        rule_id: u32,
+        rule_id: crate::RuleId,
         targets: String,
         line: usize,
     },
@@ -69,7 +70,7 @@ pub(super) enum Statement {
         line: usize,
     },
     ActionUpdate {
-        rule_id: u32,
+        rule_id: crate::RuleId,
         actions: String,
         line: usize,
     },
@@ -81,6 +82,11 @@ fn ctl_remove_tag(control: &str) -> Option<&str> {
     let allowed = |byte: u8| byte.is_ascii_alphanumeric() || b"_-.*/:;$@=()[]'".contains(&byte);
     (name.eq_ignore_ascii_case("ruleRemoveByTag") && !tag.is_empty() && tag.bytes().all(allowed))
         .then_some(tag)
+}
+
+fn parse_rule_id_selector(value: &str) -> Result<u32, ()> {
+    let value = value.parse::<i32>().map_err(|_| ())?;
+    u32::try_from(value).map_err(|_| ())
 }
 
 fn ctl_remove_ids(control: &str) -> Option<crate::RuleIdRemoval> {
@@ -98,14 +104,14 @@ fn ctl_remove_ids(control: &str) -> Option<crate::RuleIdRemoval> {
             if right.contains('-') {
                 return None;
             }
-            let start = left.parse::<u32>().ok()?;
-            let end = right.parse::<u32>().ok()?;
+            let start = parse_rule_id_selector(left).ok()?;
+            let end = parse_rule_id_selector(right).ok()?;
             if start > end {
                 return None;
             }
             ranges.push((start, end));
         } else {
-            ids.push(value.parse::<u32>().ok()?);
+            ids.push(parse_rule_id_selector(value).ok()?);
         }
     }
     if ids.is_empty() && ranges.is_empty() {
@@ -223,7 +229,7 @@ pub(super) struct CompiledRules {
     pub(super) mode: RuleEngineMode,
     pub(super) rules: Vec<Rule>,
     pub(super) component_signatures: Vec<String>,
-    pub(super) declaration_lines: std::collections::HashMap<u32, usize>,
+    pub(super) declaration_lines: std::collections::HashMap<crate::RuleId, usize>,
 }
 
 pub(super) fn compile(
@@ -259,8 +265,23 @@ pub(super) fn compile(
     let mut startup_removals = Vec::new();
     let mut metadata_removals = Vec::new();
     // Only an immediately following SecRule can continue an explicit chain.
-    let mut continuation: Option<(u32, u8)> = None;
+    let mut continuation: Option<(crate::RuleId, u8)> = None;
+    // Native v3.0.17 accepts an omitted-actions terminal chain link at EOF,
+    // but reports a parse error if another SecRule follows it. A quoted empty
+    // action list is a distinct token and does not have this parser boundary.
+    let mut omitted_terminal_chain_link = None;
     for statement in statements.into_iter().chain(updates) {
+        if let Some(omitted_line) = omitted_terminal_chain_link {
+            if let Statement::Rule { line, .. } = &statement {
+                return Err(LoadError::new(
+                    *line,
+                    format!(
+                        "expected end of rule chain after omitted actions on line {omitted_line}"
+                    ),
+                ));
+            }
+            omitted_terminal_chain_link = None;
+        }
         match statement {
             Statement::ComponentSignature { value } => {
                 continuation = None;
@@ -570,12 +591,11 @@ pub(super) fn compile(
                     let (a, b) = part
                         .split_once('-')
                         .map_or((part, None), |(a, b)| (a, Some(b)));
-                    let start = a
-                        .parse::<u32>()
+                    let start = parse_rule_id_selector(a)
                         .map_err(|_| LoadError::new(line, "invalid SecRuleRemoveById operand"))?;
                     let end = b
                         .map(|v| {
-                            v.parse::<u32>().map_err(|_| {
+                            parse_rule_id_selector(v).map_err(|_| {
                                 LoadError::new(line, "invalid SecRuleRemoveById range")
                             })
                         })
@@ -677,7 +697,7 @@ pub(super) fn compile(
                     if action == "id" {
                         let v = argument.unwrap_or("");
                         id = Some(
-                            v.parse::<u32>()
+                            v.parse::<crate::RuleId>()
                                 .map_err(|_| LoadError::new(line, "invalid id"))?,
                         );
                     } else if action == "phase" {
@@ -986,6 +1006,7 @@ pub(super) fn compile(
                 variable,
                 operator,
                 actions,
+                actions_omitted,
                 line,
                 source_path,
             } => {
@@ -1002,6 +1023,7 @@ pub(super) fn compile(
                 }
                 let parent = continuation.take();
                 let actionless = actions.trim().is_empty();
+                omitted_terminal_chain_link = (parent.is_some() && actions_omitted).then_some(line);
                 let parsed_actions = if actionless {
                     Vec::new()
                 } else {
@@ -1222,7 +1244,7 @@ pub(super) fn compile(
                     if action == "id" {
                         let v = value.unwrap_or("");
                         id = Some(
-                            v.parse::<u32>()
+                            v.parse::<crate::RuleId>()
                                 .map_err(|_| LoadError::new(line, "invalid id"))?,
                         );
                     } else if action == "status" {
@@ -2112,6 +2134,20 @@ pub(super) fn compile(
                 .get(index)
                 .is_some_and(|member| member.continuation_member)
             {
+                // v3.0.17 treats a chain starter at the physical end of this
+                // compiled source as an executable rule: its condition and
+                // actions (including setvar) run, but it has no completed
+                // chain message to retain. This is deliberately limited to
+                // EOF; an intervening non-continuation remains an error, and
+                // chains are never continued across separately loaded sources.
+                if index == rules.len() {
+                    starter.chain = false;
+                    starter.log = false;
+                    starter.message = None;
+                    starter.logdata = None;
+                    grouped.push(starter);
+                    continue;
+                }
                 return Err(LoadError::new(1, "unterminated rule chain"));
             }
             while let Some(member) = rules.get(index).filter(|member| member.continuation_member) {
@@ -2171,7 +2207,7 @@ pub(super) fn compile(
             }
         }) && !startup_removals
             .iter()
-            .any(|(a, b)| (*a..=*b).contains(&rule.id))
+            .any(|(a, b)| (u64::from(*a)..=u64::from(*b)).contains(&rule.id))
     });
     declaration_lines.retain(|id, _| grouped.iter().any(|rule| rule.id == *id));
     for rule in &mut grouped {

@@ -70,7 +70,7 @@
 //! use modsec::{Engine, MessageObservation, Observer, PhaseEvent, Request};
 //! use std::sync::{Arc, Mutex};
 //! #[derive(Clone, Debug, Default)]
-//! struct Messages(Arc<Mutex<Vec<(u64, u8, usize, u32)>>>);
+//! struct Messages(Arc<Mutex<Vec<(u64, u8, usize, u64)>>>);
 //! impl Observer for Messages {
 //!     fn on_phase(&self, _: PhaseEvent) {}
 //!     fn on_message(&self, e: MessageObservation<'_>) {
@@ -138,6 +138,11 @@ mod unsigned_body_limit_tests {
 
 pub use transformations::{Transformation, apply_transformations};
 pub use transformations::{UnicodeMap, UnicodeMapError, apply_transformations_with_map};
+/// Decimal identifier attached to a compiled SecRule/SecAction.
+///
+/// This is `u64` so valid identifiers above the 32-bit range remain distinct
+/// throughout loading, evaluation, extensions, and retained observations.
+pub type RuleId = u64;
 
 mod variables;
 pub use variables::{RequestVariables, Value as VariableValue, VariableResolutionError};
@@ -162,6 +167,8 @@ pub mod phrase;
 pub mod process_clock;
 pub mod regex;
 pub mod request_body;
+pub mod request_body_buffer;
+pub use request_body_buffer::{RequestBodyBuffer, RequestBodyBufferError};
 pub mod source_map;
 pub mod state;
 pub mod statement;
@@ -393,7 +400,7 @@ pub enum Outcome {
     /// No supported rule denied this request at the request-header phase.
     Continue,
     /// A matching `deny` rule stopped processing with this status and rule ID.
-    Deny { status: u16, rule_id: u32 },
+    Deny { status: u16, rule_id: RuleId },
     /// The configured request-body limit rejected the request before phase-two rules.
     RequestBodyRejected { status: u16 },
     /// The configured response-body limit rejected response processing (host should return this status).
@@ -489,7 +496,7 @@ pub struct TxAssignment<'a> {
     /// Rule evaluation phase (1–5).
     pub phase: u8,
     /// Numeric rule ID, when present.
-    pub rule_id: Option<u32>,
+    pub rule_id: Option<RuleId>,
     /// Normalized, lowercase TX name without its `TX.` prefix.
     pub name: &'a str,
     /// Newly assigned value, borrowed only during callback.
@@ -504,7 +511,7 @@ pub struct TxDeletion<'a> {
     /// Rule evaluation phase (1–5).
     pub phase: u8,
     /// Numeric rule ID, when present.
-    pub rule_id: Option<u32>,
+    pub rule_id: Option<RuleId>,
     /// Normalized, lowercase TX name without its `TX.` prefix.
     pub name: &'a str,
 }
@@ -529,7 +536,7 @@ pub struct RuleObservation {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct RuleEvent {
     /// SecRule identifier.
-    pub rule_id: u32,
+    pub rule_id: RuleId,
     /// Whether all conditions of this rule matched.
     pub matched: bool,
     /// Status code when this matching rule denied the transaction.
@@ -606,7 +613,7 @@ enum RuleCondition {
         transformations: Vec<crate::transformations::PreparedTransformation>,
         multi_match: bool,
         actions: Vec<RuleAction>,
-        rule_id: u32,
+        rule_id: RuleId,
     },
     /// Apply an operator to every value resolved from request selectors.
     RequestVariables {
@@ -754,7 +761,7 @@ struct Rule {
     chain: bool,
     /// This source rule was parsed immediately after an explicit chain starter/member.
     continuation_member: bool,
-    id: u32,
+    id: RuleId,
     phase: u8,
     transformations: Vec<crate::transformations::PreparedTransformation>,
     multi_match: bool,
@@ -819,7 +826,7 @@ pub struct AuditLogSection<'a> {
 /// Immutable, shareable compiled ruleset.
 #[derive(Debug, Clone)]
 pub struct RuleSet {
-    rule_origins: std::collections::HashMap<u32, RuleOrigin>,
+    rule_origins: std::collections::HashMap<RuleId, RuleOrigin>,
     phase_observer: Option<Arc<dyn Observer>>,
     mode: RuleEngineMode,
     audit_engine: AuditEngineMode,
@@ -866,7 +873,7 @@ impl RuleSet {
     /// assert_eq!(rules.rule_origin(7), None);
     /// # Ok::<(), Box<dyn std::error::Error>>(())
     /// ```
-    pub fn rule_origin(&self, id: u32) -> Option<&RuleOrigin> {
+    pub fn rule_origin(&self, id: RuleId) -> Option<&RuleOrigin> {
         self.rule_origins.get(&id)
     }
 
@@ -1032,9 +1039,106 @@ impl RuleOrigin {
 /// # let _ = rules;
 /// # Ok::<(), modsec::LoadError>(())
 /// ```
+/// One in-memory configuration unit and its diagnostic source path.
+#[derive(Debug, Clone)]
+pub struct ConfigSource<'a> {
+    path: std::path::PathBuf,
+    text: &'a str,
+}
+
+impl<'a> ConfigSource<'a> {
+    /// Create a labeled in-memory configuration unit. The path is not read.
+    pub fn new(path: impl AsRef<std::path::Path>, text: &'a str) -> Self {
+        Self {
+            path: path.as_ref().to_owned(),
+            text,
+        }
+    }
+}
+
 #[derive(Debug, Default, Clone, Copy)]
 pub struct Engine;
 impl Engine {
+    /// Load several in-memory rule units in order as one compilation.
+    ///
+    /// Each unit retains its own diagnostic origin, but directives are parsed
+    /// in a single combined stream: this is *not* equivalent to repeatedly
+    /// loading a mutable ModSecurity `RulesSet`. In particular, setting and
+    /// duplicate-ID behavior follows this engine's combined-stream semantics.
+    /// This bounded API does not expand `Include`; use [`Engine::load_file`]
+    /// for a file tree. The returned ruleset is immutable and shareable.
+    ///
+    /// ```
+    /// use modsec::{ConfigSource, Engine};
+    /// let units = [
+    ///     ConfigSource::new("fruit-a.conf", "SecRuleEngine On\n"),
+    ///     ConfigSource::new("fruit-b.conf", "SecRule REQUEST_METHOD \"@streq POST\" \"id:82001,phase:1,deny,status:403\"\n"),
+    /// ];
+    /// let rules = Engine.load_sources(&units)?;
+    /// # let _ = rules;
+    /// # Ok::<(), Box<dyn std::error::Error>>(())
+    /// ```
+    pub fn load_sources(&self, units: &[ConfigSource<'_>]) -> Result<RuleSet, SourceError> {
+        self.load_sources_with_config(units, &EngineConfig::default())
+    }
+
+    /// Like [`Engine::load_sources`], with the usual synchronous extensions.
+    pub fn load_sources_with_config(
+        &self,
+        units: &[ConfigSource<'_>],
+        config: &EngineConfig,
+    ) -> Result<RuleSet, SourceError> {
+        let mut text = String::new();
+        let mut lines = Vec::new();
+        for unit in units {
+            let path = unit.path.clone();
+            let backing: Arc<str> = Arc::from(unit.text);
+            let mut offset = 0;
+            for (index, physical) in unit.text.split_inclusive('\n').enumerate() {
+                let line = physical
+                    .strip_suffix('\n')
+                    .unwrap_or(physical)
+                    .strip_suffix('\r')
+                    .unwrap_or_else(|| physical.strip_suffix('\n').unwrap_or(physical));
+                let start = offset;
+                offset += physical.len();
+                lines.push(sources::SourceLine {
+                    text: line.to_owned(),
+                    path: path.clone(),
+                    line: index + 1,
+                    bytes: start..start + line.len(),
+                    source: backing.clone(),
+                    memory_reference: true,
+                });
+                text.push_str(physical);
+            }
+            if !unit.text.is_empty() && !unit.text.ends_with('\n') {
+                text.push('\n');
+            }
+        }
+        self.load_impl(
+            &text,
+            Some(&lines),
+            &config.operators,
+            &config.variables,
+            &config.actions,
+            &config.transformations,
+        )
+        .map_err(|source| {
+            // `load_impl` reports the combined-stream line. Resolve it through
+            // the same origin table supplied to the parser; the final unit is
+            // not necessarily where a semantic or syntax error originated.
+            let path = source
+                .line()
+                .checked_sub(1)
+                .and_then(|line| lines.get(line))
+                .map(|line| line.path.clone());
+            match path {
+                Some(path) => SourceError::RuleAt { path, source },
+                None => SourceError::Rule(source),
+            }
+        })
+    }
     /// Load supported directives; any unknown directive or option is an error.
     pub fn load(&self, source: &str) -> Result<RuleSet, LoadError> {
         self.load_impl(
@@ -1724,8 +1828,22 @@ impl Engine {
                 && (directive.name.eq_ignore_ascii_case("SecRuleRemoveByTag")
                     || directive.name.eq_ignore_ascii_case("SecRuleRemoveByMsg"))
             {
-                let selector = directive.body.split('#').next().unwrap_or("").trim();
-                if selector.is_empty() || selector.split_whitespace().count() != 1 {
+                let raw_selector = directive.body.split('#').next().unwrap_or("").trim();
+                let selector = if directive.name.eq_ignore_ascii_case("SecRuleRemoveByMsg") {
+                    statement::parse_remove_by_msg_selector(text)
+                        .map_err(|_| LoadError::new(line, "invalid rule metadata selector"))?
+                } else if raw_selector.starts_with('"')
+                    && raw_selector.ends_with('"')
+                    && raw_selector.len() >= 2
+                {
+                    &raw_selector[1..raw_selector.len() - 1]
+                } else {
+                    raw_selector
+                };
+                if selector.is_empty()
+                    || (raw_selector.starts_with('"') != raw_selector.ends_with('"'))
+                    || (!raw_selector.starts_with('"') && selector.split_whitespace().count() != 1)
+                {
                     return Err(LoadError::new(line, "invalid rule metadata selector"));
                 }
                 statements.push(compile::Statement::RemoveByMetadata {
@@ -1797,10 +1915,12 @@ impl Engine {
                 .strip_prefix('"')
                 .map(|s| s.strip_suffix('"').unwrap_or(s))
                 .unwrap_or("");
+            let actions_omitted = parsed.actions.is_empty();
             statements.push(compile::Statement::Rule {
                 variable: parsed.targets.to_owned(),
                 operator: operator.to_owned(),
                 actions: actions.to_owned(),
+                actions_omitted,
                 line,
                 source_path: rule_source_path,
             });
@@ -2104,7 +2224,7 @@ impl Error for ResponseAttachmentError {}
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct RuleMessage {
     /// Identifier of the rule that emitted this record.
-    pub rule_id: u32,
+    pub rule_id: RuleId,
     /// Optional `msg` action argument.
     pub message: Option<String>,
     /// Optional `logdata` action argument.
@@ -2457,7 +2577,8 @@ impl<'s, 'r> Transaction<'s, 'r> {
     ///
     /// The slice is retained without copying for the transaction lifetime. The host
     /// must keep it alive and immutable until the transaction is dropped. This API
-    /// accepts one complete body; streaming and chunk delivery are not supported.
+    /// accepts one complete body. For chunked host input, stage ordinary chunks in
+    /// [`RequestBodyBuffer`] and attach its slice once; this does not stream processing.
     /// A body supplied to [`Request`] at construction counts as already present.
     ///
     /// # Example
@@ -3878,7 +3999,7 @@ SecRule MATCHED_VAR "@rx ^$" "id:900092,phase:1,deny,status:419"
             .load(
                 r#"SecRuleEngine On
 SecRule REQUEST_HEADERS:fruit "@streq pear" "id:900083,phase:1,deny,status:453,chain"
-SecRule MATCHED_VARS "@streq pear"
+SecRule MATCHED_VARS "@streq pear" ""
 SecRule MATCHED_VARS "@streq pear" "id:900094,phase:1,deny,status:454"
 "#,
             )

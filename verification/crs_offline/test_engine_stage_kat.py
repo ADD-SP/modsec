@@ -9,6 +9,69 @@ from engine_stage import encode, stage_expectations, stage_predicate_disposition
 
 
 class StageKatTests(unittest.TestCase):
+    def test_predicate_projection_consumes_real_producer_output_and_changed_evidence(self):
+        root = Path(__file__).resolve().parents[2]
+        runner = root / "target/debug/modsec-unit-replay"
+        if not runner.is_file():
+            self.skipTest("build verification/unit-replay before running KAT")
+        rules = (b'SecRuleEngine On\n'
+                 b'SecRule REQUEST_HEADERS:X-Fruit "@streq apple" "id:73601,phase:1,pass,log"\n'
+                 b'SecRule REQUEST_HEADERS:X-Fruit "@streq pear" "id:73602,phase:1,pass,log"\n'
+                 b'SecAction "id:73603,phase:5,pass,log,msg:\'fruit marker\'"\n')
+
+        def run_with(header_value):
+            raw = ("tests:\n- test_id: fruit\n  stages:\n"
+                   "  - input: {method: GET, uri: /, headers: [[X-Fruit, " + header_value + "]] }\n"
+                   "    output: {log: {expect_id: 73601, no_expect_id: 73602, expect_ids: [73603]}}\n")
+            case = parse_fixture(raw.encode(), "synthetic-fruit.yaml")[0]
+            with tempfile.TemporaryDirectory() as directory:
+                fixture = Path(directory) / "fruit.yaml"
+                fixture.write_bytes(raw.encode())
+                wire, unsupported = encode(rules, fixture, "fruit")
+                self.assertEqual(unsupported, ["stage_0:assertions_not_evaluated"])
+                produced = subprocess.run([str(runner), "--stage"], input=wire,
+                                          capture_output=True, check=False)
+            assessment = __import__("engine_stage").assess_stage_output(case, produced.stdout)
+            self.assertEqual(produced.returncode, 0, produced.stderr.decode())
+            self.assertTrue(assessment["complete"])
+            predicates = stage_predicate_dispositions(case.stages[0].predictions, True,
+                                                       assessment, 0)
+            return predicates, assessment
+
+        apple, apple_observation = run_with("apple")
+        self.assertEqual([item["disposition"] for item in apple],
+                         ["passed", "passed", "passed"])
+        self.assertEqual(apple_observation["stored_log_ids"][0], [73601, 73603])
+        pear, pear_observation = run_with("pear")
+        self.assertEqual([item["disposition"] for item in pear],
+                         ["failed", "failed", "passed"])
+        self.assertEqual(pear_observation["stored_log_ids"][0], [73602, 73603])
+
+    def test_stored_log_id_predicates_follow_actual_ordered_stage_output(self):
+        raw = b'''tests:\n- test_id: fruit\n  stages:\n  - input: {method: GET}\n    output: {log: {expect_ids: [71, 71], no_expect_id: 72}}\n  - input: {method: POST}\n    output: {log: {expect_id: 72, no_expect_id: 71}}\n'''
+        case = parse_fixture(raw, "synthetic-fruit.yaml")[0]
+        output = (b"LOAD\tok\t1\n"
+                  b"STAGE\t0\tHEADERS\tContinue\t\n"
+                  b"STAGE\t0\tLOGGING\tContinue\taudit=false\t71,71\n"
+                  b"STAGE\t1\tHEADERS\tContinue\t\n"
+                  b"STAGE\t1\tLOGGING\tContinue\taudit=unavailable\t72\n")
+        assessed = __import__("engine_stage").assess_stage_output(case, output)
+        self.assertTrue(assessed["complete"])
+        first = stage_predicate_dispositions(case.stages[0].predictions, True, assessed, 0)
+        second = stage_predicate_dispositions(case.stages[1].predictions, True, assessed, 1)
+        self.assertEqual([r["disposition"] for r in first], ["passed", "passed", "passed"])
+        self.assertEqual([r["disposition"] for r in second], ["passed", "passed"])
+
+    def test_stored_log_predicate_needs_complete_transcript_and_distinguishes_empty(self):
+        case = parse_fixture(b'''tests:\n- test_id: empty\n  stages:\n  - input: {method: GET}\n    output: {log: {no_expect_id: 71}}\n''')[0]
+        from engine_stage import assess_stage_output
+        complete = assess_stage_output(case, b"LOAD\tok\t1\nSTAGE\t0\tHEADERS\tContinue\t\nSTAGE\t0\tLOGGING\tContinue\taudit=false\t\n")
+        self.assertEqual(complete["stored_log_ids"], {0: []})
+        self.assertEqual(stage_predicate_dispositions(case.stages[0].predictions, True, complete, 0)[0]["disposition"], "passed")
+        truncated = assess_stage_output(case, b"LOAD\tok\t1\nSTAGE\t0\tHEADERS\tContinue\t\n")
+        self.assertNotIn(0, truncated["stored_log_ids"])
+        self.assertEqual(stage_predicate_dispositions(case.stages[0].predictions, True, truncated, 0)[0]["disposition"], "incomplete")
+
     def test_predicates_are_stage_local_ordered_and_never_inferred(self):
         case = parse_fixture(b'''tests:
 - test_id: stages
@@ -31,7 +94,7 @@ class StageKatTests(unittest.TestCase):
         self.assertEqual(second[0]["expected"], 9)
         self.assertEqual(second[0]["stage_index"], 1)
         self.assertIn("no trusted host status", first[0]["reason"])
-        self.assertIn("no trusted stage-local", first[1]["reason"])
+        self.assertEqual(first[1]["reason"], "stored rule channel unavailable")
 
     def test_malformed_unknown_incomplete_empty_and_missing_are_distinct(self):
         invalid = {"status": True, "log": {"expect_id": "7", "expect_ids": [7, False],

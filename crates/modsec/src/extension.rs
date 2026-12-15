@@ -627,16 +627,16 @@ pub trait Action: Send + Sync + fmt::Debug {
 /// Restricted context exposed to a custom action.
 #[derive(Debug)]
 pub struct ActionContext<'a> {
-    rule_id: u32,
+    rule_id: crate::RuleId,
     labels: &'a mut Vec<String>,
 }
 impl<'a> ActionContext<'a> {
     /// Create an action context for the matching rule.
-    pub fn new(rule_id: u32, labels: &'a mut Vec<String>) -> Self {
+    pub fn new(rule_id: crate::RuleId, labels: &'a mut Vec<String>) -> Self {
         Self { rule_id, labels }
     }
     /// ID of the rule that matched.
-    pub fn rule_id(&self) -> u32 {
+    pub fn rule_id(&self) -> crate::RuleId {
         self.rule_id
     }
     /// Add a transaction-local label.

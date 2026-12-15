@@ -99,8 +99,8 @@ def stage_predicate_dispositions(expectation: object, present: bool, assessment:
                                  stage_index: int) -> list[dict[str, object]]:
     """Return per-element verdict records, never deriving host values from Rust outcomes.
 
-    The current bridge has no trusted host-status or rule-log-ID observation channel;
-    consequently recognized assertions are explicitly unsupported, not guessed.
+    Log ID predicates use the final ordered stage-local stored-message field emitted
+    by the producer's LOGGING observation. Callback data is intentionally ignored.
     """
     states = _predicate_states(expectation)
     complete = assessment.get("complete") is True
@@ -119,10 +119,17 @@ def stage_predicate_dispositions(expectation: object, present: bool, assessment:
                 disposition, reason = "unknown", "unsupported output predicate"
             elif not complete:
                 disposition, reason = "incomplete", "stage transcript is not complete"
+            elif predicate != "status" and stage_index in assessment.get("stored_log_ids", {}):
+                actual = assessment["stored_log_ids"][stage_index]
+                wanted = expected if isinstance(expected, int) else None
+                positive = predicate in {"expect_id", "expect_ids"}
+                matched = wanted in actual
+                passed = matched if positive else not matched
+                disposition = "passed" if passed else "failed"
+                reason = "matched stage-local stored rule record" if matched else "ID absent from stage-local stored rule records"
             else:
                 disposition = "unsupported"
-                reason = ("no trusted host status observation" if predicate == "status" else
-                          "no trusted stage-local rule log ID observation")
+                reason = "no trusted host status observation" if predicate == "status" else "stored rule channel unavailable"
             records.append({"stage_index": stage_index, "path": path, "element_index": ordinal,
                             "expected": expected, "disposition": disposition, "reason": reason})
     if not present:
@@ -205,6 +212,7 @@ def assess_stage_output(case: object, raw: bytes) -> dict[str, object]:
     records = text.splitlines()
     actual: list[tuple[str, str, str]] = []
     diagnostics: list[str] = []
+    stored_log_ids: dict[int, list[int]] = {}
     load_records = 0
     for line in records:
         fields = line.split("\t")
@@ -221,6 +229,14 @@ def assess_stage_output(case: object, raw: bytes) -> dict[str, object]:
             problems.append("malformed STAGE record")
             continue
         actual.append((fields[1], fields[2], fields[3]))
+        if fields[2] == "LOGGING" and len(fields) >= 6 and fields[3] != "error":
+            try:
+                # STAGE logging's final field is the producer's retained message
+                # IDs, not callback output; empty final field is observed empty.
+                stage_id = int(fields[1])
+                stored_log_ids[stage_id] = [] if fields[-1] == "" else [int(v) for v in fields[-1].split(",")]
+            except ValueError:
+                problems.append("malformed stored rule ID channel")
         if fields[3] == "error":
             problems.append("stage call reported an error")
     if load_records != 1:
@@ -246,7 +262,7 @@ def assess_stage_output(case: object, raw: bytes) -> dict[str, object]:
         if status not in allowed and not any(status.startswith(item) for item in allowed if item.endswith("{")):
             problems.append("unknown stage status")
             break
-    return {"complete": not problems, "problems": problems,
+    return {"complete": not problems, "problems": problems, "stored_log_ids": stored_log_ids,
             "expected_stage_records": len(expected), "observed_stage_records": len(actual),
             "diagnostic_records": diagnostics}
 
@@ -367,6 +383,9 @@ def main() -> None:
     fixture_hash = hashlib.sha256(fixture_bytes).hexdigest()
     output = result.stdout.decode("utf-8", errors="replace")
     assessment = assess_stage_output(selected_case, result.stdout)
+    if result.returncode != 0:
+        assessment["complete"] = False
+        assessment["problems"].append("runner exited nonzero")
     prepared = stage_expectations(selected_case, args.fixture.as_posix(), fixture_hash, selected_ordinal)
     for stage, record in zip(selected_case.stages, prepared):
         record["predicate_dispositions"] = stage_predicate_dispositions(

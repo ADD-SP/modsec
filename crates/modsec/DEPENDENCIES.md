@@ -49,3 +49,16 @@ The intact pinned `crates/modsec/tests/data/modsecurity.conf-recommended` fixtur
 ## REQUEST-920 load frontier and FILES_COMBINED_SIZE
 
 After adding numeric `FILES_COMBINED_SIZE` resolution from parsed multipart file payload byte lengths, the intact public-loader diagnostic `public_loader_smoke_for_intact_setup_and_lexically_included_rules` passes: intact setup + `REQUEST-920-PROTOCOL-ENFORCEMENT.conf` loads. The broader intact setup plus lexical `rules/*.conf` load now first rejects `rules/REQUEST-941-APPLICATION-ATTACK-XSS.conf` line 83 (`unsupported operator`). The standalone REQUEST-920 file still has its separate earlier unsupported setup/action diagnostic; this result is specifically the combined setup + REQUEST-920 load. The check is load-only; no CRS transactions were run. For a bounded benign control, unchanged public ModSecurity v3.0.17 passed `cd /opt/modsecurity-3.0.17/test && ./.libs/regression_tests test-cases/regression/variable-FILES_COMBINED_SIZE.json`, whose fixture's expected `FILES_COMBINED_SIZE` is 70. A public Rust API test uses those ordinary two file payloads and matches a numeric `@eq 70` rule; it also checks zero size for a text-only multipart form, malformed-body errors and transaction isolation. This is a targeted comparison of the value only, not a claim of broad multipart parity. No external traffic or security samples are involved.
+
+### Omitted-action chain continuation boundary (v3.0.17)
+
+A raw public `RulesSet::load` probe compiled against the installed `pkg-config modsecurity` v3.0.17 (`g++ probe.cpp $(pkg-config --cflags --libs modsecurity)`) used this benign ordinary fixture:
+
+```apache
+SecRuleEngine On
+SecRule REQUEST_METHOD "@streq POST" "id:91,phase:1,pass,chain"
+SecRule REQUEST_METHOD "@streq POST"
+SecRule REQUEST_METHOD "@streq POST" "id:92,phase:1,pass"
+```
+
+Native result: `-1`; parser diagnostic at line 4: `Expecting an action, got: SecRule REQUEST_METHOD ...`. Replacing the middle omitted action field with an explicitly quoted empty list (`""`) returns `2` (accepted). The same omitted terminal continuation with no later SecRule is accepted and has its normal inherited chain effect (see `actionless_final_continuation_terminates_explicit_chain`). The implementation therefore preserves the token distinction: an omitted terminal member is accepted at EOF, but a subsequent SecRule after it is rejected; an explicitly empty field does not trigger this parser boundary. Directives/markers already terminate continuation in the compiler; EOF is explicitly covered by the positive effect test. This is a §5.5 compatibility discrepancy/regression derived from public native loading, not a CRS transaction or security-rule reproduction. Scope is generated SecRule parse provenance into compiler chain-boundary diagnostics only; no file/rule-specific behavior.

@@ -1,0 +1,2 @@
+ModSecurity v3.0.17 (Linux)
+CONFIG=missing_equals.conf LOAD=-1 ERROR=[Rules error. File: missing_equals.conf. Line: 3. Column: 54. Expecting an action, got:  initcol:resource"]

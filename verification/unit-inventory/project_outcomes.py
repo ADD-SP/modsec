@@ -107,24 +107,86 @@ def project(discovery, outcomes, bindings=None):
         source_digest = source.get("source_sha256") or source.get("sha256")
         side_digest = side.get("source_sha256")
         side_id = side.get("id")
-        if side_digest is None and isinstance(side_id, str) and side_id and side_id in bindings:
+        if key[0] != "operators" and side_digest is None and isinstance(side_id, str) and side_id and side_id in bindings:
             # Binding explicitly names the source, but source digest still must be
             # supplied to prove bytes; path binding alone is not digest evidence.
             bound_path = bindings[side.get("id")]
             if isinstance(bound_path, str) and bound_path == key[1]:
                 side_digest = source_digest
-        valid = (key[0] == "operators" and isinstance(source_digest, str) and
+        base_valid = (isinstance(source_digest, str) and
                  side_digest == source_digest and
-                 type(side.get("expected")) is bool and
-                 type(side.get("observation")) is bool and
                  "adapter_error" in side and side["adapter_error"] is None and
-                 side.get("assertion") in ("pass", "fail") and
-                 side.get("assertion") == ("pass" if side["expected"] == side["observation"] else "fail") and
                  isinstance(side.get("conversion_evidence"), str) and
                  bool(side["conversion_evidence"]) and
                  isinstance(side.get("effective_input"), str) and
                  bool(side["effective_input"]) and
                  side["conversion_evidence"] == side["effective_input"])
+        if key[0] == "transformations":
+            try:
+                input_bytes = bytes.fromhex(side["input_hex"])
+                expected_bytes = bytes.fromhex(side["expected_output_hex"])
+                actual_bytes = bytes.fromhex(side["actual_output_hex"])
+                source_case = source.get("case") or {}
+                source_input = source_case.get("input") if isinstance(source_case, dict) else None
+                source_input_bytes = (source_input.encode("utf-8") if isinstance(source_input, str) else None)
+                expected_raw = side.get("expected_output_raw")
+                source_expected = source_case.get("output") if isinstance(source_case, dict) else None
+                input_valid = (hashlib.sha256(input_bytes).hexdigest() == side.get("input_sha256")
+                               and source_input_bytes == input_bytes
+                               and side.get("id") == f"transformations:{key[1]}#{key[2]}")
+                expected_valid = (side.get("expected_output_state") == "assertable"
+                                  and isinstance(expected_raw, str)
+                                  and expected_raw == source_expected
+                                  and expected_raw.encode("utf-8") == expected_bytes)
+            except (KeyError, TypeError, ValueError):
+                input_valid = expected_valid = False
+                expected_bytes = actual_bytes = None
+            valid = (isinstance(source_digest, str) and side_digest == source_digest
+                     and side.get("adapter_error") is None and input_valid
+                     and side.get("conversion_evidence") == "upstream_json2bin_v1"
+                     and expected_bytes is not None and actual_bytes is not None
+                     and expected_valid
+                     and side.get("actual_equals_expected") is (actual_bytes == expected_bytes)
+                     and side.get("assertion") == ("pass" if actual_bytes == expected_bytes else "fail"))
+            target["actual_equality"] = (actual_bytes == expected_bytes) if valid else None
+            target["assertion"] = side.get("assertion")
+        else:
+            source_case = source.get("case") or {}
+            raw_expected = source_case.get("ret") if isinstance(source_case, dict) else None
+            try:
+                # Match the replay producer's documented unit_test.cc byte conversions.
+                import re
+                def upstream(value):
+                    if not isinstance(value, str): return None
+                    def sub(match, width):
+                        digits = re.match(r"[0-9a-fA-F]+", match.group(1))
+                        return match.group(0) if digits is None else chr(int(digits.group(0)[:width], 16) & 0xff)
+                    value = re.sub(r"\\x([a-z0-9A-Z]{2})", lambda m: sub(m, 2), value)
+                    value = re.sub(r"\\u([a-z0-9A-Z]{4})", lambda m: sub(m, 4), value)
+                    return value.encode("utf-8", "surrogateescape").hex()
+                source_input = upstream(source_case.get("input", ""))
+                source_param = (source_case.get("param", "").encode("utf-8").hex()
+                                if isinstance(source_case.get("param", ""), str) else None)
+                expected = bool(raw_expected) if type(raw_expected) is int and raw_expected in (0, 1) else None
+                operator_id = f"operators:{key[1]}#{key[2]}"
+                conversions_match = (side.get("effective_input_hex") == source_input and
+                                     side.get("effective_param_hex") == source_param and
+                                     side.get("conversion_evidence") == "unit_test_upstream_input_v1+utf8_param_v1")
+                assertion = "pass" if side.get("observation") == expected else "fail"
+                valid = (key[0] == "operators" and source_digest == side_digest and
+                         side.get("id") == operator_id and conversions_match and expected is not None and
+                         type(side.get("expected_raw")) is int and side.get("expected_raw") == raw_expected and side.get("expected") is expected and
+                         type(side.get("observation")) is bool and "adapter_error" in side and side["adapter_error"] is None and
+                         side.get("assertion") == assertion)
+                target["operator_comparison"] = {
+                    "fixture_expected": expected, "replay_expected": side.get("expected"),
+                    "fixture_assertion": source_case.get("ret"), "replay_assertion": side.get("assertion"),
+                    "observation": side.get("observation"),
+                    "assertions_agree": (side.get("assertion") == assertion) if valid else None,
+                    "observations_equal_fixture_expectation": (side.get("observation") == expected) if valid else None,
+                    "valid": valid}
+            except (TypeError, UnicodeError):
+                valid = False
         target["status"] = "comparable" if valid else "unreliable"
     for file_record in unresolved:
         status = file_record.get("status") if isinstance(file_record, dict) else None

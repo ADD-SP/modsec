@@ -5,8 +5,11 @@ import subprocess
 import unittest
 import tempfile
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[2]
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 SPEC = importlib.util.spec_from_file_location("replay_transformations", Path(__file__).with_name("replay_transformations.py"))
 replay = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(replay)
@@ -98,8 +101,8 @@ class TransformationByteKAT(unittest.TestCase):
                 "category": "operators", "source": "fruit-kat.json", "ordinal": i,
                 "case": {"name": "contains", "input": inp, "param": param, "ret": expected},
             }) + "\n" for i, (_, inp, param, expected) in enumerate(cases, 1)))
-            with unittest.mock.patch.object(producer, "INVENTORY", inventory), \
-                 unittest.mock.patch.object(sys, "argv", ["replay.py", "--output", str(output), "--mode", "batch"]):
+            with mock.patch.object(producer, "INVENTORY", inventory), \
+                 mock.patch.object(sys, "argv", ["replay.py", "--output", str(output), "--mode", "batch"]):
                 producer.main()
             rows = [json.loads(line) for line in output.read_text().splitlines()]
         self.assertEqual([row["id"] for row in rows],
@@ -157,6 +160,24 @@ class TransformationByteKAT(unittest.TestCase):
         row = replay.replay_entry(good, lambda _request: {"stdout": b"70656172\n", "stderr": b"", "returncode": 0})
         self.assertEqual(row["id"], "transformations:mock.json#9")
         self.assertIsNone(row["adapter_error"])
+
+    def test_real_transformation_producer_fruit_byte_known_answers(self):
+        """Exercise replay_entry -> real Rust transformation adapter."""
+        cases = [("lowercase", "APPLE", "apple"), ("none", "pear", "pear"),
+                 ("hexEncode", "plum", "706c756d"), ("lowercase", "", "")]
+        rows = [replay.replay_entry(
+            {"source": "fruit-kat.json", "ordinal": i,
+             "case": {"name": name, "input": value, "output": expected}},
+            replay.run_adapter) for i, (name, value, expected) in enumerate(cases)]
+        self.assertEqual([bytes.fromhex(row["actual_output_hex"]) for row in rows],
+                         [b"apple", b"pear", b"706c756d", b""])
+        for row, (_, value, expected) in zip(rows, cases):
+            with self.subTest(input=value):
+                self.assertEqual(row["expected_output_raw"], expected)
+                self.assertEqual(row["expected_output_hex"], expected.encode().hex())
+                self.assertTrue(row["actual_equals_expected"])
+                self.assertEqual(row["assertion"], "pass")
+                self.assertIsNone(row["adapter_error"])
 
 if __name__ == "__main__":
     unittest.main()
