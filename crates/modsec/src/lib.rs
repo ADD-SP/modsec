@@ -956,6 +956,8 @@ enum RuleAction {
     },
     /// Override the audit engine policy for this transaction.
     SetAuditEngine(AuditEngineMode),
+    /// Override the rule engine mode for this transaction.
+    SetRuleEngine(RuleEngineMode),
     /// Add or remove an ordinary audit part in this transaction.
     ModifyAuditPart {
         part: AuditLogPart,
@@ -3454,7 +3456,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
         let evaluated = evaluate::request_headers(
             evaluate::EvaluationStage {
                 phase: 1,
-                mode: &self.mode,
+                mode: &mut self.mode,
             },
             &self.ruleset.rules,
             &evaluation_request,
@@ -4119,7 +4121,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
         let evaluated = evaluate::request_headers(
             evaluate::EvaluationStage {
                 phase,
-                mode: &self.mode,
+                mode: &mut self.mode,
             },
             &self.ruleset.rules,
             &request,

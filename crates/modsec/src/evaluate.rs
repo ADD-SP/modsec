@@ -22,7 +22,7 @@ fn apply_rule_transformations<'a>(
 pub(super) struct EvaluationStage<'a> {
     pub phase: u8,
     /// Borrow the transaction-owned mode instead of copying a phase snapshot.
-    pub mode: &'a RuleEngineMode,
+    pub mode: &'a mut RuleEngineMode,
 }
 
 /// Iterate grouped predicates in source order. All leaves share the ordinary
@@ -1649,6 +1649,7 @@ pub(super) fn request_headers(
                     removed_targets_by_tag.push((tag.clone(), target.clone()))
                 }
                 RuleAction::SetAuditEngine(mode) => *audit_override = Some(*mode),
+                RuleAction::SetRuleEngine(new_mode) => *mode = *new_mode,
                 RuleAction::ModifyAuditPart { part, add } => {
                     let parts = audit_parts.get_or_insert_with(Vec::new);
                     if *add {
@@ -2428,7 +2429,7 @@ mod tests {
             request_headers(
                 EvaluationStage {
                     phase: 1,
-                    mode: &RuleEngineMode::On
+                    mode: &mut RuleEngineMode::On
                 },
                 &rules,
                 &Request::new("POST"),
@@ -2467,7 +2468,7 @@ mod tests {
             request_headers(
                 EvaluationStage {
                     phase: 1,
-                    mode: &RuleEngineMode::On
+                    mode: &mut RuleEngineMode::On
                 },
                 &rules,
                 &Request::new("GET"),
@@ -2503,7 +2504,7 @@ mod tests {
             request_headers(
                 EvaluationStage {
                     phase: 1,
-                    mode: &RuleEngineMode::Off
+                    mode: &mut RuleEngineMode::Off
                 },
                 &rules,
                 &Request::new("POST"),
@@ -2596,7 +2597,7 @@ mod tests {
             request_headers(
                 EvaluationStage {
                     phase: 1,
-                    mode: &RuleEngineMode::On
+                    mode: &mut RuleEngineMode::On
                 },
                 &rules,
                 &Request::new("POST"),
@@ -2672,7 +2673,7 @@ mod tests {
             request_headers(
                 EvaluationStage {
                     phase: 1,
-                    mode: &RuleEngineMode::On
+                    mode: &mut RuleEngineMode::On
                 },
                 &bad,
                 &Request::new("POST"),
