@@ -1433,6 +1433,7 @@ pub(super) fn request_headers(
                             Some(request),
                             rule.revision.as_deref().map(str::as_bytes),
                             Some(rule.id),
+                            process_cpu_start,
                         )?;
                     } else {
                         for effect_context in header_effects {
@@ -1443,6 +1444,7 @@ pub(super) fn request_headers(
                                 Some(request),
                                 rule.revision.as_deref().map(str::as_bytes),
                                 Some(rule.id),
+                                process_cpu_start,
                             )?;
                         }
                     }
@@ -1890,6 +1892,7 @@ pub(super) fn request_headers(
                                 Some(request),
                                 rule.revision.as_deref().map(str::as_bytes),
                                 Some(rule.id),
+                                process_cpu_start,
                             )?;
                         }
                         continue;
@@ -1985,6 +1988,7 @@ pub(super) fn request_headers(
                                     Some(request),
                                     rule.revision.as_deref().map(str::as_bytes),
                                     Some(rule.id),
+                                    process_cpu_start,
                                 )?;
                             } else {
                                 for context in header_effects {
@@ -1995,6 +1999,7 @@ pub(super) fn request_headers(
                                         Some(request),
                                         rule.revision.as_deref().map(str::as_bytes),
                                         Some(rule.id),
+                                        process_cpu_start,
                                     )?;
                                 }
                             }

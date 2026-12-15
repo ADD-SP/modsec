@@ -128,6 +128,8 @@ pub enum StateError {
     /// An expanded persistent collection key is not valid UTF-8.
     InvalidCollectionKey,
     Collection(String),
+    /// The transaction process CPU clock failed during DURATION expansion.
+    ProcessClock(nix::errno::Errno),
 }
 
 impl std::fmt::Display for StateError {
@@ -144,10 +146,15 @@ impl std::fmt::Display for StateError {
                 f.write_str("expanded IP collection key is not valid UTF-8")
             }
             Self::Collection(error) => write!(f, "IP collection error: {error}"),
+            Self::ProcessClock(error) => write!(f, "process CPU clock failed: {error}"),
         }
     }
 }
-impl std::error::Error for StateError {}
+impl std::error::Error for StateError {
+    fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
+        match self { Self::ProcessClock(error) => Some(error), _ => None }
+    }
+}
 
 impl From<crate::collections::CollectionError> for StateError {
     fn from(error: crate::collections::CollectionError) -> Self {
@@ -876,6 +883,7 @@ impl TransactionState {
             request_method,
             request,
             (None, None, false),
+            None,
         )
     }
 
@@ -889,6 +897,7 @@ impl TransactionState {
         request: Option<&crate::Request<'_>>,
         rule_revision: Option<&[u8]>,
         rule_id: Option<crate::RuleId>,
+        process_cpu_start: Result<f64, nix::errno::Errno>,
     ) -> Result<(), StateError> {
         self.apply_setvar_bytes_impl(
             action,
@@ -896,6 +905,7 @@ impl TransactionState {
             request_method,
             request,
             (rule_revision, rule_id, true),
+            Some(process_cpu_start),
         )
     }
 
@@ -906,6 +916,7 @@ impl TransactionState {
         request_method: Option<&[u8]>,
         request: Option<&crate::Request<'_>>,
         rule_context: (Option<&[u8]>, Option<crate::RuleId>, bool),
+        duration_start: Option<Result<f64, nix::errno::Errno>>,
     ) -> Result<(), StateError> {
         let (rule_revision, rule_id, allow_rule_hyphen) = rule_context;
         let display_action = || String::from_utf8_lossy(action).into_owned();
@@ -948,6 +959,7 @@ impl TransactionState {
                     request,
                     rule_revision,
                     rule_id,
+                    None,
                 )?;
                 expanded_name.as_slice()
             } else {
@@ -968,6 +980,7 @@ impl TransactionState {
             request,
             rule_revision,
             rule_id,
+            duration_start,
         )?;
         if let Some(sign) = operator {
             // ModSecurity's relative setvar operand uses C-style integer
@@ -1009,6 +1022,7 @@ impl TransactionState {
         request: Option<&crate::Request<'_>>,
         rule_revision: Option<&[u8]>,
         rule_id: Option<crate::RuleId>,
+        duration_start: Option<Result<f64, nix::errno::Errno>>,
     ) -> Result<Vec<u8>, StateError> {
         // Expand each macro from the original RHS independently. In particular,
         // bytes supplied by the revision are data, not another macro template.
@@ -1038,6 +1052,12 @@ impl TransactionState {
             {
                 // The native macro names are case-sensitive: recognized spellings above
                 // read the current rule, while case variants expand to empty.
+            } else if selector.eq_ignore_ascii_case(b"DURATION") {
+                let macro_text = String::from_utf8_lossy(&rest[start..start + 2 + end + 1]).into_owned();
+                let start_time = duration_start.ok_or(StateError::InvalidMacro(macro_text))?
+                    .map_err(StateError::ProcessClock)?;
+                let now = crate::process_clock::process_cpu_seconds().map_err(StateError::ProcessClock)?;
+                output.extend_from_slice(format!("{:.6}", now - start_time).as_bytes());
             } else {
                 let macro_end = start + 2 + end + 1;
                 output.extend_from_slice(&self.expand_bytes_with_request(
@@ -1183,6 +1203,7 @@ mod tests {
                 None,
                 None,
                 None,
+                Err(nix::errno::Errno::EINVAL),
             )
             .unwrap();
         assert_eq!(
@@ -1200,6 +1221,7 @@ mod tests {
                 None,
                 None,
                 None,
+                Err(nix::errno::Errno::EINVAL),
             )
             .unwrap();
         assert_eq!(
