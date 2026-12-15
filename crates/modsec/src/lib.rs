@@ -1611,6 +1611,21 @@ impl Engine {
                 });
                 continue;
             }
+            if let Ok(directive) = statement::parse_directive(text)
+                && (directive.name.eq_ignore_ascii_case("SecRuleRemoveByTag")
+                    || directive.name.eq_ignore_ascii_case("SecRuleRemoveByMsg"))
+            {
+                let selector = directive.body.split('#').next().unwrap_or("").trim();
+                if selector.is_empty() || selector.split_whitespace().count() != 1 {
+                    return Err(LoadError::new(line, "invalid rule metadata selector"));
+                }
+                statements.push(compile::Statement::RemoveByMetadata {
+                    selector: selector.to_owned(),
+                    by_tag: directive.name.eq_ignore_ascii_case("SecRuleRemoveByTag"),
+                    line,
+                });
+                continue;
+            }
             if let Ok(action) = statement::parse_action(text) {
                 statements.push(compile::Statement::Action {
                     actions: action.actions.trim_matches('"').to_owned(),

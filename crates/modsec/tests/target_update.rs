@@ -517,3 +517,51 @@ fn args_names_negative_update_suppresses_candidate_and_empty_selector_is_valid()
     assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
     assert!(Engine.load("SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq GET\" \"id:20806,phase:1,deny\"\nSecRuleUpdateTargetById 20806 \"ARGS_NAMES:\"\n").is_err());
 }
+
+#[test]
+fn startup_remove_by_metadata_selectors_filter_all_declarations_and_preserve_order() {
+    use modsec::{Observer, PhaseEvent, RuleObservation};
+    use std::sync::{Arc, Mutex};
+    #[derive(Clone, Debug, Default)]
+    struct Events(Arc<Mutex<Vec<u32>>>);
+    impl Observer for Events {
+        fn on_phase(&self, _: PhaseEvent) {}
+        fn on_rule_context(&self, event: RuleObservation) {
+            self.0.lock().unwrap().push(event.rule.rule_id);
+        }
+    }
+    let events = Events::default();
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:19201,phase:1,pass,log,msg:apple,tag:fruit\"\n",
+        "SecRuleRemoveByTag fruit\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:19202,phase:1,pass,log,msg:pear,tag:fruit\"\n",
+        "SecRuleRemoveByMsg apple\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:19203,phase:1,pass,log,msg:pear,tag:other\"\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:19204,phase:2,pass,log,msg:phase-two,tag:other\"\n",
+    )).unwrap().with_phase_observer(events.clone());
+    let mut tx = rules.transaction(Request::new("GET"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(*events.0.lock().unwrap(), vec![19203]);
+}
+
+#[test]
+fn startup_remove_by_metadata_supports_unmatched_and_repeated_selectors_and_rejects_empty() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRuleRemoveByTag fruit\nSecRuleRemoveByTag fruit\nSecRuleRemoveByMsg missing\n",
+            "SecRule REQUEST_METHOD \"@streq GET\" \"id:19211,phase:1,pass,nolog,tag:fruit\"\n",
+            "SecRule REQUEST_METHOD \"@streq GET\" \"id:19212,phase:1,pass,nolog,tag:control\"\n",
+        ))
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    for directive in ["SecRuleRemoveByTag", "SecRuleRemoveByMsg"] {
+        assert!(
+            Engine
+                .load(&format!("SecRuleEngine On\\n{directive}\\n"))
+                .is_err()
+        );
+    }
+}
