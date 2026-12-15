@@ -922,6 +922,8 @@ pub(super) fn compile(
                         "ARGS_POST",
                         "REQUEST_HEADERS",
                         "RESPONSE_HEADERS",
+                        "REQUEST_HEADERS_NAMES",
+                        "RESPONSE_HEADERS_NAMES",
                         "REQUEST_COOKIES",
                         "MULTIPART_PART_HEADERS",
                         "FILES",
