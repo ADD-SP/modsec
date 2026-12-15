@@ -108,7 +108,11 @@ fn non_json_body_processor_status_stays_empty() {
     let mut tx = rules.transaction(request);
     tx.process_request_headers().unwrap();
     tx.process_request_body().unwrap();
-    let ids: Vec<_> = tx.messages().iter().map(|message| message.rule_id.to_string()).collect();
+    let ids: Vec<_> = tx
+        .messages()
+        .iter()
+        .map(|message| message.rule_id.to_string())
+        .collect();
     assert!(ids.iter().any(|id| id == "982721"), "{ids:?}");
     assert!(!ids.iter().any(|id| id == "982722"), "{ids:?}");
 }
