@@ -51,8 +51,62 @@ fn omitted_webappid_matches_empty_and_rejects_invalid_values() {
         .load("SecRuleEngine On\nSecRule WEBAPPID \"@streq nonempty\" \"id:905,phase:1,deny,status:403\"")
         .unwrap();
     assert_eq!(outcome(&miss), Outcome::Continue);
-    assert!(Engine.load("SecWebAppId \"quoted\"").is_err());
+    assert_eq!(
+        Engine.load("SecWebAppId \"quoted\"").unwrap().web_app_id(),
+        "quoted\""
+    );
     assert!(Engine.load("SecWebAppId").is_err());
+    assert!(Engine.load("SecWebAppId \"\"").is_err());
+    assert_eq!(
+        Engine
+            .load("SecWebAppId \"Apple\" # synthetic label")
+            .unwrap()
+            .web_app_id(),
+        "Apple\""
+    );
+    assert_eq!(
+        Engine
+            .load("SecWebAppId \"fruit # tag\" # trailing comment")
+            .unwrap()
+            .web_app_id(),
+        "fruit # tag\""
+    );
+    assert!(Engine.load("SecWebAppId \"Apple\" trailing").is_err());
+    assert!(Engine.load("SecWebAppId \"Apple\" \"extra\"").is_err());
+}
+
+#[test]
+fn quoted_webappid_is_a_literal_label_and_visible_to_later_rules() {
+    let rules = Engine
+        .load(
+            "SecRuleEngine On\nSecWebAppId \"Apple\"\n\
+             SecRule WEBAPPID \"@contains Apple\" \"id:916,phase:1,deny,status:416\"\n\
+             SecRule WEBAPPID \"@streq apple\" \"id:917,phase:1,deny,status:417\"",
+        )
+        .unwrap();
+    assert_eq!(rules.web_app_id(), "Apple\"");
+    assert_eq!(
+        outcome(&rules),
+        Outcome::Deny {
+            rule_id: 916,
+            status: 416
+        }
+    );
+
+    let spaced = Engine.load("SecWebAppId \"red apple\"\nSecRule WEBAPPID \"@contains red apple\" \"id:918,phase:1,deny,status:418\"").unwrap();
+    assert_eq!(spaced.web_app_id(), "red apple\"");
+    assert_eq!(
+        outcome(&spaced),
+        Outcome::Deny {
+            rule_id: 918,
+            status: 418
+        }
+    );
+    assert!(
+        Engine
+            .load("SecWebAppId \"Apple\nSecRuleEngine On")
+            .is_err()
+    );
 }
 
 #[test]
