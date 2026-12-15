@@ -2733,7 +2733,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
     /// returns `Some(vec![])`.
     ///
     /// ```
-    /// use modsec::{Engine, Request};
+    /// use modsec::{Argument, Engine, Request};
     /// let rules = Engine.load("SecRuleEngine On\n")?;
     /// let args = [Argument { name: b"q", value: b"fruit" }];
     /// let tx = rules.transaction(Request::new("GET").with_arguments(&args));
@@ -2778,7 +2778,40 @@ impl<'s, 'r> Transaction<'s, 'r> {
         }) {
             return Err(TransactionReadError::UnsupportedSelector(selector.to_vec()));
         }
-        Ok(RequestVariables::resolve(&self.request, selector))
+        let is_post = upper == b"ARGS_POST" || upper.starts_with(b"ARGS_POST:");
+        let is_args = upper == b"ARGS" || upper.starts_with(b"ARGS:");
+        let name = selector
+            .iter()
+            .position(|byte| *byte == b':')
+            .map(|index| &selector[index + 1..]);
+        if is_post && let Some(arguments) = self.request_body_arguments.as_deref() {
+            return Ok(Some(
+                arguments
+                    .iter()
+                    .filter(|argument| {
+                        name.is_none_or(|name| argument.name.as_bytes().eq_ignore_ascii_case(name))
+                    })
+                    .map(|argument| VariableValue {
+                        key: Some(argument.name.as_bytes()),
+                        bytes: std::borrow::Cow::Borrowed(argument.value.as_bytes()),
+                    })
+                    .collect(),
+            ));
+        }
+        let mut values = RequestVariables::resolve(&self.request, selector);
+        if is_args && let Some(arguments) = self.request_body_arguments.as_deref() {
+            let selected = arguments
+                .iter()
+                .filter(|argument| {
+                    name.is_none_or(|name| argument.name.as_bytes().eq_ignore_ascii_case(name))
+                })
+                .map(|argument| VariableValue {
+                    key: Some(argument.name.as_bytes()),
+                    bytes: std::borrow::Cow::Borrowed(argument.value.as_bytes()),
+                });
+            values.get_or_insert_with(Vec::new).extend(selected);
+        }
+        Ok(values)
     }
 
     /// Set a transaction-local TX value without converting bytes to UTF-8.
