@@ -1,5 +1,5 @@
 //! Transaction-local rule message and log action behavior.
-use modsec::{Engine, Outcome, Request};
+use modsec::{Engine, Outcome, Request, Severity};
 
 /// Keeps the exact public GAP-0001 input as a positive engine regression.
 #[test]
@@ -54,6 +54,39 @@ fn revision_metadata_is_retained_per_rule_and_last_occurrence_wins() {
         [1102, 1103]
     );
     assert_eq!(get.messages()[0].revision.as_deref(), Some("0007"));
+}
+
+#[test]
+fn descriptive_metadata_action_names_are_ascii_case_insensitive() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:1141,phase:1,pass,MsG:'red apple',LoGdAtA:'orchard',TaG:'fruit:red',TAG:'color:red',VeR:'v1',SeVeRiTy:CrItIcAl\"\n",
+        "SecAction \"id:1142,phase:1,pass,MSG:'green pear',LOGDATA:'basket',TAG:'fruit:green',VER:'v2',SEVERITY:WaRnInG\"\n",
+    )).unwrap();
+    let mut post = rules.transaction(Request::new("POST"));
+    post.process_request_headers().unwrap();
+    let messages = post.messages();
+    assert_eq!(messages.len(), 2);
+    assert_eq!(messages[0].rule_id, 1141);
+    assert_eq!(messages[0].message.as_deref(), Some("red apple"));
+    assert_eq!(messages[0].logdata.as_deref(), Some("orchard"));
+    assert_eq!(messages[0].tags, ["fruit:red", "color:red"]);
+    assert_eq!(messages[0].version.as_deref(), Some("v1"));
+    assert_eq!(messages[0].severity, Some(modsec::Severity::Critical));
+    assert_eq!(messages[1].rule_id, 1142);
+    assert_eq!(messages[1].message.as_deref(), Some("green pear"));
+    assert_eq!(messages[1].logdata.as_deref(), Some("basket"));
+    assert_eq!(messages[1].tags, ["fruit:green"]);
+    assert_eq!(messages[1].version.as_deref(), Some("v2"));
+    assert_eq!(messages[1].severity, Some(modsec::Severity::Warning));
+}
+
+#[test]
+fn mixed_case_metadata_does_not_make_other_action_names_case_insensitive() {
+    let error = Engine
+        .load("SecRuleEngine On\nSecAction \"id:1143,phase:1,pass,LoGdAta:'x',UnknownAction\"\n")
+        .unwrap_err();
+    assert!(error.to_string().contains("UnknownAction"));
 }
 
 #[test]
@@ -337,6 +370,96 @@ fn severity_textual_and_numeric_operands_are_retained_and_validated() {
             "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq POST\" \"id:1,phase:1,pass,severity:{bad}\""
         );
         assert!(Engine.load(&src).is_err(), "accepted {bad:?}");
+    }
+}
+
+#[test]
+fn accuracy_maturity_are_numeric_rule_message_metadata() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecAction \"id:881,phase:1,pass,msg:'green apple',tag:'fruit:green',severity:4,accuracy:0,maturity:255\"\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:882,phase:1,pass,msg:'red apple',accuracy:-1,maturity:2147483647\"\n",
+    )).unwrap();
+    let mut tx = rules.transaction(Request::new("POST"));
+    tx.process_request_headers().unwrap();
+    assert_eq!(tx.messages().len(), 2);
+    assert_eq!(
+        (
+            tx.messages()[0].rule_id,
+            tx.messages()[0].accuracy,
+            tx.messages()[0].maturity
+        ),
+        (881, Some(0), Some(0))
+    );
+    assert_eq!(tx.messages()[0].tags, ["fruit:green"]);
+    assert_eq!(tx.messages()[0].severity, Some(Severity::Numeric(4)));
+    assert_eq!(
+        (
+            tx.messages()[1].rule_id,
+            tx.messages()[1].accuracy,
+            tx.messages()[1].maturity
+        ),
+        (882, Some(-1), Some(0))
+    );
+    let mut other = rules.transaction(Request::new("GET"));
+    other.process_request_headers().unwrap();
+    assert_eq!(other.messages().len(), 1);
+    assert_eq!(other.messages()[0].rule_id, 881);
+}
+
+#[test]
+fn accuracy_maturity_first_action_wins_for_both_loader_paths() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecAction \"id:886,phase:1,pass,msg:'reversed action',maturity:5,accuracy:8\"\n",
+        "SecAction \"id:887,phase:1,pass,msg:'repeated actions',accuracy:2,accuracy:4,maturity:3,maturity:6\"\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:888,phase:1,pass,msg:'reversed rule',maturity:5,accuracy:8\"\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:889,phase:1,pass,msg:'repeated rule',accuracy:2,accuracy:4,maturity:3,maturity:6\"\n",
+    )).unwrap();
+    let mut tx = rules.transaction(Request::new("POST"));
+    tx.process_request_headers().unwrap();
+    assert_eq!(tx.messages().len(), 4);
+    for (message, expected) in tx.messages().iter().zip([
+        (886, Some(0), Some(5)),
+        (887, Some(2), Some(0)),
+        (888, Some(0), Some(5)),
+        (889, Some(2), Some(0)),
+    ]) {
+        assert_eq!(message.rule_id, expected.0);
+        assert_eq!(
+            (message.accuracy, message.maturity),
+            (expected.1, expected.2)
+        );
+    }
+    assert_eq!(
+        tx.messages()
+            .iter()
+            .map(|m| m.message.as_deref())
+            .collect::<Vec<_>>(),
+        [
+            Some("reversed action"),
+            Some("repeated actions"),
+            Some("reversed rule"),
+            Some("repeated rule")
+        ]
+    );
+}
+
+#[test]
+fn accuracy_maturity_reject_missing_empty_and_non_integer_operands() {
+    for action in ["accuracy", "maturity"] {
+        for operand in ["", "nope", "2147483648", "-2147483649"] {
+            let rule = format!(
+                "SecRuleEngine On\\nSecAction \\\"id:883,phase:1,pass,{action}:{operand}\\\"\\n"
+            );
+            assert!(Engine.load(&rule).is_err(), "{action}:{operand}");
+        }
+    }
+    for rule in [
+        "SecRuleEngine On\nSecAction \"id:884,phase:1,pass,accuracy\"\n",
+        "SecRuleEngine On\nSecAction \"id:885,phase:1,pass,maturity\"\n",
+    ] {
+        assert!(Engine.load(rule).is_err());
     }
 }
 
@@ -695,4 +818,23 @@ fn secaction_audit_argument_is_a_load_error() {
             "{action}: {error}"
         );
     }
+}
+
+#[test]
+fn accuracy_maturity_accept_numeric_prefixes_via_public_loader_and_projection() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:886,phase:1,pass,accuracy:12x,maturity:-7tail\"\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:887,phase:1,pass,accuracy:+9.ignored,maturity:0x\"\n",
+    )).unwrap();
+    let mut tx = rules.transaction(Request::new("POST"));
+    tx.process_request_headers().unwrap();
+    assert_eq!(
+        (tx.messages()[0].accuracy, tx.messages()[0].maturity),
+        (Some(12), Some(0))
+    );
+    assert_eq!(
+        (tx.messages()[1].accuracy, tx.messages()[1].maturity),
+        (Some(9), Some(0))
+    );
 }

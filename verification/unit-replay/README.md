@@ -129,3 +129,18 @@ adapter: inventory operands are fixture-relative paths, and this adapter has
 no safe fixture-root mapping; it does not read them via the working directory.
 The adapter KATs use only synthetic `apple`/`banana` inputs and exercise both
 matches and misses. These observations are not claims of official parity.
+
+## Batch failure identity preservation (T-473)
+
+Batch process failures and response cardinality/framing failures produce a
+complete JSONL terminal row for every selected inventory identity. Since a
+partial or surplus batch cannot be aligned safely, all dispatched identities
+receive `observation: null`, `assertion: not_asserted`, and respectively
+`adapter_process_error` or `adapter_cardinality_error`; no returned partial
+record is attributed to a case. Input, expectation, source/ordinal, return
+code, and stderr are retained. Successful batches retain ordinary observations
+and classified per-record adapter errors; explicitly unsupported cases remain
+`unsupported_operator`, not an observation. Synthetic offline KATs cover short
+and extra output, process failure with partial stdout, successful empty and
+ordinary records, and explicit skips. No corpus replay was performed for this
+change.

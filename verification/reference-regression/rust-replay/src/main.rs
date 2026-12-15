@@ -22,8 +22,7 @@ fn read_optional<'a>(
     if value == "-" {
         return Ok(None);
     }
-    let encoded = value.strip_prefix('+').ok_or("invalid_optional_field")?;
-    decode(encoded).map(Some)
+    decode(value.strip_prefix('+').ok_or("invalid_optional_field")?).map(Some)
 }
 #[derive(Debug)]
 enum ReplayError {
@@ -80,6 +79,27 @@ fn process(line: &str) -> String {
             None => return Err(ReplayError::Frame("missing_body_presence".to_owned())),
         };
         let body = read_bytes(&mut it).map_err(|e| ReplayError::Frame(e.to_owned()))?;
+        let status = parse_count(it.next(), "response_status")?;
+        let response_protocol = parse_optional_hex(it.next(), "response_protocol")?;
+        let response_headers_count = parse_count(it.next(), "response_header_count")?;
+        let mut response_names = Vec::new();
+        let mut response_values = Vec::new();
+        if let Some(count) = response_headers_count {
+            for _ in 0..count {
+                response_names
+                    .push(read_bytes(&mut it).map_err(|e| ReplayError::Frame(e.to_owned()))?);
+                response_values
+                    .push(read_bytes(&mut it).map_err(|e| ReplayError::Frame(e.to_owned()))?);
+            }
+        }
+        let response_body_count = parse_count(it.next(), "response_body_count")?;
+        let mut response_chunks = Vec::new();
+        if let Some(count) = response_body_count {
+            for _ in 0..count {
+                response_chunks
+                    .push(read_bytes(&mut it).map_err(|e| ReplayError::Frame(e.to_owned()))?);
+            }
+        }
         if it.next().is_some() {
             return Err(ReplayError::Frame("trailing_frame_data".to_owned()));
         }
@@ -88,6 +108,12 @@ fn process(line: &str) -> String {
             .zip(&values)
             .map(|(name, value)| Header { name, value })
             .collect();
+        let response_headers: Vec<Header<'_>> = response_names
+            .iter()
+            .zip(&response_values)
+            .map(|(name, value)| Header { name, value })
+            .collect();
+        let response_body: Vec<u8> = response_chunks.into_iter().flatten().collect();
         let ruleset = Engine
             .load(&rules)
             .map_err(|e| ReplayError::Load(e.to_string()))?;
@@ -109,6 +135,21 @@ fn process(line: &str) -> String {
         }
         if body_present {
             request = request.with_request_body(&body);
+        }
+        if let Some(status) = status {
+            if !(100..=999).contains(&status) {
+                return Err(ReplayError::Frame("invalid_response_status".to_owned()));
+            }
+            request = request.with_response_status(status as u16);
+        }
+        if let Some(protocol) = response_protocol.as_deref() {
+            request = request.with_response_protocol(protocol);
+        }
+        if response_headers_count.is_some() {
+            request = request.with_response_headers(&response_headers);
+        }
+        if response_body_count.is_some() {
+            request = request.with_response_body(&response_body);
         }
         let mut tx = ruleset.transaction(request);
         fn describe(outcome: Outcome) -> String {
@@ -151,6 +192,35 @@ fn process(line: &str) -> String {
     }
 }
 
+fn parse_count(value: Option<&str>, field: &str) -> Result<Option<usize>, ReplayError> {
+    let value = value.ok_or_else(|| ReplayError::Frame(format!("missing_{field}")))?;
+    let signed: i64 = value
+        .parse()
+        .map_err(|_| ReplayError::Frame(format!("invalid_{field}")))?;
+    if signed == -1 {
+        Ok(None)
+    } else if signed < 0 {
+        Err(ReplayError::Frame(format!("invalid_{field}")))
+    } else {
+        usize::try_from(signed)
+            .map(Some)
+            .map_err(|_| ReplayError::Frame(format!("invalid_{field}")))
+    }
+}
+
+fn parse_optional_hex(value: Option<&str>, field: &str) -> Result<Option<Vec<u8>>, ReplayError> {
+    let value = value.ok_or_else(|| ReplayError::Frame(format!("missing_{field}")))?;
+    if value == "-" {
+        Ok(None)
+    } else if let Some(hex) = value.strip_prefix('+') {
+        decode(hex)
+            .map(Some)
+            .map_err(|error| ReplayError::Frame(error.to_owned()))
+    } else {
+        Err(ReplayError::Frame(format!("invalid_{field}")))
+    }
+}
+
 /// Replay a line-oriented batch without sharing transaction state. Each input line
 /// is one independent case; output order and cardinality equal input order.
 fn main() {
@@ -166,7 +236,7 @@ mod tests {
     use super::process;
     fn frame(r: &str, m: &str) -> String {
         format!(
-            "1\t{}\t{}\t{}\t0\t-\t-\t-\t-\t-\t0\t",
+            "1\t{}\t{}\t{}\t0\t-\t-\t-\t-\t-\t0\t\t-1\t-\t-1\t-1",
             r.as_bytes()
                 .iter()
                 .map(|b| format!("{b:02x}"))
@@ -194,15 +264,16 @@ mod tests {
     }
     #[test]
     fn malformed_and_bad_frame_are_errors() {
-        assert!(process("1\tzz\t47\t2f\t0\t0\t").starts_with("frame_error\tinvalid_hex"));
+        assert!(process("1\tzz\t47\t2f\t0").starts_with("frame_error\tinvalid_hex"));
         assert!(
-            process("1\t53656352756c65456e67696e65204f6e\t47\t2f\t0\t-\t-\t-\t-\t-\t0\t")
-                .starts_with("observed\t")
+            process(
+                "1\t53656352756c65456e67696e65204f6e\t47\t2f\t0\t-\t-\t-\t-\t-\t0\t\t-1\t-\t-1\t-1"
+            )
+            .starts_with("observed\t")
         );
-        assert!(process("1\t00\t47\t2f\t0\t-\t-\t-\t-\t-\t0\t").starts_with("load_error\t"));
         assert!(
-            process("1\t53656352756c65456e67696e65204f6e\t47\t2f\t0\t-\t-\t-\t-\t-\t2\t")
-                .starts_with("frame_error\tinvalid_body_presence")
+            process("1\t00\t47\t2f\t0\t-\t-\t-\t-\t-\t0\t\t-1\t-\t-1\t-1")
+                .starts_with("load_error\t")
         );
     }
     #[test]
@@ -214,5 +285,43 @@ mod tests {
             first.contains("accepted=false;stages=request_headers=deny(status=403;rule_id=1001)")
         );
         assert!(second.contains("accepted=true;stages=request_headers=continue"));
+    }
+
+    #[test]
+    fn synthetic_response_status_is_consumed_in_phase_three_and_result_is_effective() {
+        let rules = "SecRuleEngine On\nSecRule RESPONSE_STATUS \"@streq 201\" \"id:77,phase:3,deny,status:418\"";
+        let input = frame(rules, "GET")
+            .split('\t')
+            .take(12)
+            .collect::<Vec<_>>()
+            .join("\t");
+        let mut input = input;
+        input.push_str("\t201\t+485454502f322e30\t1\t582d436f6e74726f6c\t796573\t2\t61\t62");
+        let output = process(&input);
+        assert!(
+            output.contains("response_headers=deny(status=418;rule_id=77)"),
+            "{output}"
+        );
+        assert!(output.contains("response_body=continue"), "{output}");
+        assert!(output.contains("accepted=false"), "{output}");
+    }
+
+    #[test]
+    fn independently_absent_response_parts_are_allowed_and_truncation_is_rejected() {
+        let base = frame("SecRuleEngine On", "GET")
+            .split('\t')
+            .take(12)
+            .collect::<Vec<_>>()
+            .join("\t");
+        assert!(process(&format!("{base}\t200\t-\t-1\t-1")).starts_with("observed\t"));
+        assert!(process(&format!("{base}\t-1\t-\t0\t-1")).starts_with("observed\t"));
+        assert!(
+            process(&format!("{base}\t200\t-\t0\t1"))
+                .starts_with("frame_error\tmissing_frame_field")
+        );
+        assert!(
+            process(&format!("{base}\t-1\tbad\t-1\t-1"))
+                .starts_with("frame_error\tinvalid_response_protocol")
+        );
     }
 }

@@ -45,6 +45,7 @@ pub(crate) fn supports_name(name: &str) -> bool {
         "REQUEST_PROTOCOL",
         "REQUEST_LINE",
         "RESPONSE_STATUS",
+        "RESPONSE_PROTOCOL",
         "UNIQUE_ID",
         "REMOTE_ADDR",
         "REMOTE_PORT",
@@ -246,15 +247,14 @@ impl RequestVariables {
                 .multipart_boundary_quoted()
                 .map(|quoted| one(if quoted { b"1" } else { b"0" }))
                 .unwrap_or(None),
-            b"MULTIPART_UNMATCHED_BOUNDARY" => {
-                request
-                    .multipart_unmatched_boundary()
-                    .and_then(|status| match status {
-                        0 => one(b"0"),
-                        2 => one(b"2"),
-                        _ => None,
-                    })
-            }
+            b"MULTIPART_UNMATCHED_BOUNDARY" => request
+                .multipart_unmatched_boundary()
+                .or(Some(0))
+                .and_then(|status| match status {
+                    0 => one(b"0"),
+                    2 => one(b"2"),
+                    _ => None,
+                }),
             // This bounded aggregate currently represents only the parser's
             // real quoted-boundary fact; it is not a complete native flag set.
             b"MULTIPART_STRICT_ERROR" => request
@@ -304,6 +304,12 @@ impl RequestVariables {
                 vec![Value {
                     key: None,
                     bytes: Cow::Owned(status.to_string().into_bytes()),
+                }]
+            }),
+            b"RESPONSE_PROTOCOL" => request.response_protocol().map(|protocol| {
+                vec![Value {
+                    key: None,
+                    bytes: Cow::Borrowed(protocol),
                 }]
             }),
             b"UNIQUE_ID" => request.unique_id().and_then(one),
