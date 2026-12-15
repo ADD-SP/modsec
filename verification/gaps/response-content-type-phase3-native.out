@@ -1,0 +1,6 @@
+value=text/pear request=1 intervention=1 status=462 rule=71601 rule=71602
+value=text/pear; charset=utf-8 request=1 intervention=1 status=462 rule=71601 rule=71602
+value=text/plum; charset=utf-8 request=1 intervention=1 status=463 rule=71603
+value=<absent> request=1 intervention=0 status=0
+early-before-response request=1 intervention=0 status=0
+early-after-response response=1
