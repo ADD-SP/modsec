@@ -103,3 +103,14 @@ not a replay of corpus cases, a native-reference comparison, or a compatibility
 claim. The byte protocol is tab-delimited framing with hex payloads; arbitrary
 binary YAML scalar adaptation and general assertion evaluation are out of
 scope.
+
+## Phrase and regex operator bridge
+
+The byte adapter now dispatches `pm`, `rx`, and `unconditionalMatch` to the
+production `PhraseMatcher`, `Regex`, and unconditional implementation. Invalid
+UTF-8 operands and compile/match errors are retained as adapter errors, not
+assertion failures. `pmFromFile` remains explicitly unsupported in this
+adapter: inventory operands are fixture-relative paths, and this adapter has
+no safe fixture-root mapping; it does not read them via the working directory.
+The adapter KATs use only synthetic `apple`/`banana` inputs and exercise both
+matches and misses. These observations are not claims of official parity.
