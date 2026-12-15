@@ -1748,12 +1748,15 @@ pub enum ResponseAttachmentError {
     PhaseAlreadyProcessed,
     /// The field was supplied at transaction creation or attached previously.
     AlreadyAttached,
+    /// A revised HTTP status must be in the standard 100–599 range.
+    InvalidStatus,
 }
 impl fmt::Display for ResponseAttachmentError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::PhaseAlreadyProcessed => f.write_str("response phase already processed"),
             Self::AlreadyAttached => f.write_str("response field already attached"),
+            Self::InvalidStatus => f.write_str("response status must be between 100 and 599"),
         }
     }
 }
@@ -1815,6 +1818,28 @@ impl<'s, 'r> Transaction<'s, 'r> {
         }
         if self.request.response_status().is_some() {
             return Err(ResponseAttachmentError::AlreadyAttached);
+        }
+        self.request = self.request.with_response_status(status);
+        Ok(())
+    }
+
+    /// Revise the host's response status after response headers have been processed.
+    ///
+    /// This models the v3.0.17 host `updateStatusCode` lifecycle: it is a distinct
+    /// operation from initial status attachment. The new status is visible to phase 4,
+    /// logging/audit selection and subsequent host reads, but cannot retroactively
+    /// affect phase 3. It is accepted only after phase 3 and before phase 4 or logging
+    /// starts. Failure leaves the previously observable status unchanged.
+    pub fn update_response_status(&mut self, status: u16) -> Result<(), ResponseAttachmentError> {
+        if !(100..=599).contains(&status) {
+            return Err(ResponseAttachmentError::InvalidStatus);
+        }
+        if !self.response_headers_processed
+            || self.response_body_phase_entered
+            || self.logging_processed
+            || self.processing_failed
+        {
+            return Err(ResponseAttachmentError::PhaseAlreadyProcessed);
         }
         self.request = self.request.with_response_status(status);
         Ok(())
