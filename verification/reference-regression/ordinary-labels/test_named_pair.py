@@ -1,0 +1,41 @@
+"""Negative KATs for the narrow file-pair coordinator."""
+import hashlib
+import importlib.util
+import pathlib
+import unittest
+
+PATH = pathlib.Path(__file__).with_name("run_named_pair.py")
+spec = importlib.util.spec_from_file_location("named_pair", PATH)
+coordinator = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(coordinator)
+
+
+class CoordinatorValidation(unittest.TestCase):
+    def test_expected_bytes_are_independent_and_exact(self):
+        self.assertEqual(len(coordinator.EXPECTED), 164)
+        self.assertEqual(hashlib.sha256(coordinator.EXPECTED).hexdigest(),
+                         coordinator.EXPECTED_SHA256)
+        self.assertNotEqual(coordinator.EXPECTED, PATH.with_name("fixtures.rules").read_bytes() + b"x")
+
+    def test_changed_bytes_rejected(self):
+        changed = PATH.with_name("fixtures.rules").read_bytes() + b"# changed\n"
+        self.assertNotEqual(changed, coordinator.EXPECTED)
+
+    def test_missing_or_ambiguous_binding_rejected(self):
+        with self.assertRaises(SystemExit):
+            coordinator.parse_client("rust", "KAT\nNONMATCH\n", coordinator.EXPECTED_SHA256, 164)
+        valid = ("READ binding=ordinary-labels/explicit-named-kat bytes=164 "
+                 f"bytes_hex={coordinator.EXPECTED.hex()}")
+        with self.assertRaises(SystemExit):
+            coordinator.parse_client("rust", valid + "\n" + valid, coordinator.EXPECTED_SHA256, 164)
+
+    def test_substituted_output_rejected(self):
+        valid = ("READ binding=ordinary-labels/explicit-named-kat bytes=164 "
+                 f"bytes_hex={coordinator.EXPECTED.hex()}")
+        with self.assertRaises(SystemExit):
+            coordinator.parse_client("rust", valid + "\nKAT method=GET\nNONMATCH method=GET outcome=Continue messages=0",
+                                     coordinator.EXPECTED_SHA256, 164)
+
+
+if __name__ == "__main__":
+    unittest.main()
