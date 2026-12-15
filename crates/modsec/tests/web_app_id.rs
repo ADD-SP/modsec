@@ -108,3 +108,24 @@ fn webappid_setvar_expands_from_its_ruleset_for_later_tx_rules() {
         }
     );
 }
+
+#[test]
+fn webappid_tx_assignments_stay_isolated_across_concurrent_rulesets() {
+    let mango = Engine.load("SecRuleEngine On\nSecWebAppId mango\nSecRule REQUEST_METHOD \"@streq GET\" \"id:912,phase:1,pass,setvar:tx.app=%{WEBAPPID}\"\nSecRule TX:app \"@streq mango\" \"id:913,phase:1,deny,status:413\"").unwrap();
+    let guava = Engine.load("SecRuleEngine On\nSecWebAppId guava\nSecRule REQUEST_METHOD \"@streq GET\" \"id:914,phase:1,pass,setvar:tx.app=%{WEBAPPID}\"\nSecRule TX:app \"@streq guava\" \"id:915,phase:1,deny,status:415\"").unwrap();
+
+    // Keep an in-flight transaction bound to the old ruleset while selecting
+    // its replacement for new work; then process both on separate threads.
+    std::thread::scope(|scope| {
+        let old_rules = &mango;
+        let mut old_tx = old_rules.transaction(Request::with_uri(b"GET", b"/"));
+        let active_rules = &guava;
+        let mut new_tx = active_rules.transaction(Request::with_uri(b"GET", b"/"));
+        let old = scope.spawn(move || old_tx.process_request_headers().unwrap());
+        let new = scope.spawn(move || new_tx.process_request_headers().unwrap());
+        assert_eq!(old.join().unwrap(), Outcome::Deny { rule_id: 913, status: 413 });
+        assert_eq!(new.join().unwrap(), Outcome::Deny { rule_id: 915, status: 415 });
+    });
+    assert_eq!(outcome(&mango), Outcome::Deny { rule_id: 913, status: 413 });
+    assert_eq!(outcome(&guava), Outcome::Deny { rule_id: 915, status: 415 });
+}
