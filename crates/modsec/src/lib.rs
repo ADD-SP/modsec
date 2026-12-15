@@ -776,7 +776,10 @@ pub enum RuleEngineMode {
 
 /// Whether `SecRuleEngine` was present in the compiled configuration.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum RuleEngineModeSetting { PropertyNotSet, Explicit(RuleEngineMode) }
+pub enum RuleEngineModeSetting {
+    PropertyNotSet,
+    Explicit(RuleEngineMode),
+}
 
 /// Audit selection configured by `SecAuditEngine`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -1149,7 +1152,11 @@ impl RuleSet {
     /// ```
     /// Configuration provenance, distinct from effective DetectionOnly fallback.
     pub fn rule_engine_mode_setting(&self) -> RuleEngineModeSetting {
-        if self.mode_was_configured { RuleEngineModeSetting::Explicit(self.mode) } else { RuleEngineModeSetting::PropertyNotSet }
+        if self.mode_was_configured {
+            RuleEngineModeSetting::Explicit(self.mode)
+        } else {
+            RuleEngineModeSetting::PropertyNotSet
+        }
     }
 
     pub fn rule_origin(&self, id: RuleId) -> Option<&RuleOrigin> {
@@ -2835,7 +2842,9 @@ impl<'s, 'r> Transaction<'s, 'r> {
     }
 
     /// Read the configuration provenance without changing effective mode.
-    pub fn rule_engine_mode_setting(&self) -> RuleEngineModeSetting { self.ruleset.rule_engine_mode_setting() }
+    pub fn rule_engine_mode_setting(&self) -> RuleEngineModeSetting {
+        self.ruleset.rule_engine_mode_setting()
+    }
 
     fn enrich_message_context_origins(&mut self, first_new: usize) {
         for (message, context) in self.messages[first_new..]

@@ -1016,40 +1016,81 @@ fn omitted_engine_mode_defaults_to_detection_only_and_keeps_effects_scoped() {
 
 #[test]
 fn host_readback_reports_transaction_owned_startup_mode_across_phases() {
-    use modsec::RuleEngineMode;
+    use modsec::{RuleEngineMode, RuleEngineModeSetting};
 
-    let source = concat!(
-        "SecRule REQUEST_METHOD \"@streq GET\" \"id:811,phase:1,pass,msg:'fruit phase one'\"\n",
-        "SecRule REQUEST_METHOD \"@streq GET\" \"id:812,phase:2,pass,msg:'fruit phase two'\"\n",
-    );
-    let restricted = Engine
+    let source = "SecRule REQUEST_HEADERS:X-Fruit \"@streq kumquat\" \"id:6711,phase:1,pass,log,msg:'fruit kumquat',logdata:'sample-kumquat'\"\n";
+    let explicit = Engine
         .load(&format!("SecRuleEngine DetectionOnly\n{source}"))
         .unwrap();
-    let control = Engine.load(source).unwrap();
-    let mut audit = restricted.transaction(Request::new("GET"));
-    let mut omitted = control.transaction(Request::new("GET"));
-    assert_eq!(audit.rule_engine_mode(), RuleEngineMode::DetectionOnly);
-    assert_eq!(omitted.rule_engine_mode(), RuleEngineMode::DetectionOnly);
+    let omitted = Engine.load(source).unwrap();
+    let matched_headers = [Header {
+        name: b"X-Fruit",
+        value: b"kumquat",
+    }];
+    let control_headers = [Header {
+        name: b"X-Fruit",
+        value: b"kumquat",
+    }];
+    let mut matched = explicit.transaction(Request::new("GET").with_headers(&matched_headers));
+    let mut control = omitted.transaction(Request::new("GET").with_headers(&control_headers));
+    assert_eq!(matched.rule_engine_mode(), RuleEngineMode::DetectionOnly);
+    assert_eq!(
+        matched.rule_engine_mode_setting(),
+        RuleEngineModeSetting::Explicit(RuleEngineMode::DetectionOnly)
+    );
+    assert_eq!(control.rule_engine_mode(), RuleEngineMode::DetectionOnly);
+    assert_eq!(
+        control.rule_engine_mode_setting(),
+        RuleEngineModeSetting::PropertyNotSet
+    );
 
-    assert_eq!(audit.process_request_headers().unwrap(), Outcome::Continue);
-    assert_eq!(audit.rule_engine_mode(), RuleEngineMode::DetectionOnly);
-    assert_eq!(audit.messages().len(), 1);
-    assert_eq!(omitted.process_request_headers().unwrap(), Outcome::Continue);
-    assert_eq!(omitted.rule_engine_mode(), RuleEngineMode::DetectionOnly);
-    assert_eq!(omitted.messages().len(), 1);
+    assert_eq!(
+        matched.process_request_headers().unwrap(),
+        Outcome::Continue
+    );
+    assert_eq!(matched.messages().len(), 1);
+    assert_eq!(
+        control.process_request_headers().unwrap(),
+        Outcome::Continue
+    );
+    assert_eq!(control.messages().len(), 1);
+    assert_eq!(
+        matched.rule_engine_mode_setting(),
+        RuleEngineModeSetting::Explicit(RuleEngineMode::DetectionOnly)
+    );
+    assert_eq!(
+        control.rule_engine_mode_setting(),
+        RuleEngineModeSetting::PropertyNotSet
+    );
 
-    assert_eq!(audit.process_request_body().unwrap(), Outcome::Continue);
-    assert_eq!(audit.rule_engine_mode(), RuleEngineMode::DetectionOnly);
-    assert_eq!(audit.messages().len(), 2);
-    assert_eq!(omitted.process_request_body().unwrap(), Outcome::Continue);
-    assert_eq!(omitted.rule_engine_mode(), RuleEngineMode::DetectionOnly);
-    assert_eq!(omitted.messages().len(), 2);
-    assert_ne!(audit.messages().as_ptr(), omitted.messages().as_ptr());
+    assert_eq!(matched.process_request_body().unwrap(), Outcome::Continue);
+    assert_eq!(matched.messages().len(), 1);
+    assert_eq!(control.process_request_body().unwrap(), Outcome::Continue);
+    assert_eq!(control.messages().len(), 1);
+    assert_ne!(matched.messages().as_ptr(), control.messages().as_ptr());
 
-    let fresh = restricted.transaction(Request::new("POST"));
-    assert_eq!(fresh.rule_engine_mode(), RuleEngineMode::DetectionOnly);
+    let nonmatching_headers = [Header {
+        name: b"X-Fruit",
+        value: b"peach",
+    }];
+    let mut nonmatching =
+        omitted.transaction(Request::new("GET").with_headers(&nonmatching_headers));
+    assert_eq!(
+        nonmatching.rule_engine_mode_setting(),
+        RuleEngineModeSetting::PropertyNotSet
+    );
+    assert_eq!(
+        nonmatching.process_request_headers().unwrap(),
+        Outcome::Continue
+    );
+    assert!(nonmatching.messages().is_empty());
+    let fresh = explicit.transaction(Request::new("GET").with_headers(&nonmatching_headers));
+    assert_eq!(
+        fresh.rule_engine_mode_setting(),
+        RuleEngineModeSetting::Explicit(RuleEngineMode::DetectionOnly)
+    );
     assert!(fresh.messages().is_empty());
-    assert_eq!(audit.messages().len(), 2);
+    assert_eq!(matched.messages().len(), 1);
 }
 
 #[test]
