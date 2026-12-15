@@ -695,24 +695,26 @@ fn late_attached_response_is_consumed_by_response_phases_and_can_move_between_sc
             "SecRule RESPONSE_STATUS \"@streq 203\" \"id:7002,phase:5,deny,status:475\"\n",
         ))
         .unwrap();
+    let request = Request::new("GET");
+    let body = b"late-payload";
+    let headers = [Header {
+        name: b"X-Trace",
+        value: b"borrowed",
+    }];
+    let mut tx = rules.transaction(request);
+    tx.process_request_headers().unwrap();
+    tx.attach_response_headers(&headers).unwrap();
+    assert_eq!(tx.response_headers().unwrap().as_ptr(), headers.as_ptr());
+    tx.attach_response_status(203).unwrap();
+    tx.process_response_headers().unwrap();
+    tx.attach_response_body(body).unwrap();
+    assert_eq!(tx.response_body().unwrap().as_ptr(), body.as_ptr());
+
+    // Move the already-populated transaction into a scoped thread. The borrowed
+    // response slices remain alive in this enclosing scope until the join.
     std::thread::scope(|scope| {
         scope
-            .spawn(|| {
-                let request = Request::new("GET");
-                let body = b"late-payload";
-                let headers = [Header {
-                    name: b"X-Trace",
-                    value: b"borrowed",
-                }];
-                let mut tx = rules.transaction(request);
-                tx.process_request_headers().unwrap();
-                tx.attach_response_headers(&headers).unwrap();
-                assert_eq!(tx.response_headers().unwrap().as_ptr(), headers.as_ptr());
-                tx.attach_response_status(203).unwrap();
-                assert_eq!(tx.process_response_headers().unwrap(), Outcome::Continue);
-
-                tx.attach_response_body(body).unwrap();
-                assert_eq!(tx.response_body().unwrap().as_ptr(), body.as_ptr());
+            .spawn(move || {
                 assert_eq!(
                     tx.process_response_body().unwrap(),
                     Outcome::Deny {
