@@ -1,0 +1,33 @@
+use modsec::{Engine, Header, Outcome, Request};
+use std::{fs, path::PathBuf};
+
+fn fixtures() -> PathBuf {
+    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../verification/paired-json-fruit/fixtures")
+}
+
+#[test]
+fn shared_json_fixtures_have_positive_and_no_label_controls() {
+    let root = fixtures();
+    let rules = fs::read_to_string(root.join("rules.conf")).unwrap();
+    let engine = Engine.load(&rules).unwrap();
+    let headers = [Header { name: b"Content-Type", value: b"application/json" }];
+    let cases: [(&str, &[u8], &str, Option<(u32, u16)>); 4] = [
+        ("object-query-same-name", b"/fruit?apple=query", "object.body", Some((901003, 419))),
+        ("object-no-label", b"/fruit?pear=gold", "object.body", None),
+        ("array-labels", b"/fruit", "array.body", Some((901004, 420))),
+        ("array-no-label", b"/fruit?pear=gold", "array.body", None),
+    ];
+    for (name, uri, file, expected) in cases {
+        let body = fs::read(root.join(file)).unwrap();
+        let mut tx = engine.transaction(Request::with_uri(b"POST", uri).with_headers(&headers).with_request_body(&body));
+        let phase1 = tx.process_request_headers().unwrap();
+        assert_eq!(phase1, Outcome::Continue, "{name}: phase 1");
+        let actual = tx.process_request_body().unwrap();
+        match expected {
+            Some((rule_id, status)) => assert_eq!(actual, Outcome::Deny { status, rule_id }, "{name}"),
+            None => assert_eq!(actual, Outcome::Continue, "{name}"),
+        }
+        let matched: Vec<_> = tx.messages().iter().map(|m| m.rule_id).collect();
+        match expected { Some((id, _)) => assert!(matched.contains(&id), "{name}: {matched:?}"), None => assert!(matched.is_empty(), "{name}: {matched:?}") }
+    }
+}
