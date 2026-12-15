@@ -885,7 +885,7 @@ pub(super) fn request_headers(
                                 } else {
                                     vec![
                                         apply_rule_transformations(
-                                            &value.bytes,
+                                            &combined_size_match_bytes(selector, &value.bytes),
                                             transformations,
                                             unicode_map,
                                         )?
@@ -2497,14 +2497,39 @@ pub(super) fn request_headers(
                                 let occurrence = messages.len() - 1;
                                 let _ =
                                     std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-                                        observer.on_message(crate::MessageObservation {
+                                        let event = crate::MessageObservation {
                                             transaction_id,
                                             phase,
                                             occurrence,
                                             decision: message_contexts[occurrence].decision,
                                             status: message_contexts[occurrence].status,
                                             message: &messages[occurrence],
-                                        })
+                                        };
+                                        observer.on_message_with_metadata(
+                                            event,
+                                            crate::MessageByteMetadata {
+                                                message: message_text_bytes
+                                                    .get(occurrence)
+                                                    .and_then(Option::as_deref),
+                                                logdata: message_logdata_bytes
+                                                    .get(occurrence)
+                                                    .and_then(Option::as_deref)
+                                                    .map(|bytes| {
+                                                        if bytes.is_empty() {
+                                                            messages[occurrence]
+                                                                .logdata
+                                                                .as_deref()
+                                                                .unwrap_or("")
+                                                                .as_bytes()
+                                                        } else {
+                                                            bytes
+                                                        }
+                                                    }),
+                                                tags: message_tag_bytes
+                                                    .get(occurrence)
+                                                    .and_then(Option::as_deref),
+                                            },
+                                        )
                                     }));
                             }
                         }
@@ -2693,14 +2718,35 @@ pub(super) fn request_headers(
             if let Some(observer) = observer {
                 let occurrence = messages.len() - 1;
                 let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-                    observer.on_message(crate::MessageObservation {
+                    let event = crate::MessageObservation {
                         transaction_id,
                         phase,
                         occurrence,
                         decision: message_contexts[occurrence].decision,
                         status: message_contexts[occurrence].status,
                         message: &messages[occurrence],
-                    })
+                    };
+                    let metadata = crate::MessageByteMetadata {
+                        message: message_text_bytes
+                            .get(occurrence)
+                            .and_then(Option::as_deref),
+                        logdata: message_logdata_bytes
+                            .get(occurrence)
+                            .and_then(Option::as_deref)
+                            .map(|bytes| {
+                                if bytes.is_empty() {
+                                    messages[occurrence]
+                                        .logdata
+                                        .as_deref()
+                                        .unwrap_or("")
+                                        .as_bytes()
+                                } else {
+                                    bytes
+                                }
+                            }),
+                        tags: message_tag_bytes.get(occurrence).and_then(Option::as_deref),
+                    };
+                    observer.on_message_with_metadata(event, metadata)
                 }));
                 if rule.log {
                     let event = crate::LogDeliveryObservation {
@@ -2712,8 +2758,28 @@ pub(super) fn request_headers(
                         status: message_contexts[occurrence].status,
                         message: &messages[occurrence],
                     };
+                    let metadata = crate::MessageByteMetadata {
+                        message: message_text_bytes
+                            .get(occurrence)
+                            .and_then(Option::as_deref),
+                        logdata: message_logdata_bytes
+                            .get(occurrence)
+                            .and_then(Option::as_deref)
+                            .map(|bytes| {
+                                if bytes.is_empty() {
+                                    messages[occurrence]
+                                        .logdata
+                                        .as_deref()
+                                        .unwrap_or("")
+                                        .as_bytes()
+                                } else {
+                                    bytes
+                                }
+                            }),
+                        tags: message_tag_bytes.get(occurrence).and_then(Option::as_deref),
+                    };
                     let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-                        observer.on_log_delivery(event)
+                        observer.on_log_delivery_with_metadata(event, metadata)
                     }));
                 }
             }
@@ -2729,6 +2795,28 @@ pub(super) fn request_headers(
         }
     }
     Ok(Outcome::Continue)
+}
+
+fn combined_size_match_bytes<'a>(selector: &str, bytes: &'a [u8]) -> std::borrow::Cow<'a, [u8]> {
+    if !selector.eq_ignore_ascii_case("ARGS_COMBINED_SIZE")
+        || bytes.is_empty()
+        || !bytes.iter().all(u8::is_ascii_digit)
+    {
+        return std::borrow::Cow::Borrowed(bytes);
+    }
+
+    if bytes == b"0" {
+        // Keep the pre-existing zero behavior. The paired evidence establishes
+        // nonzero spelling only; zero-valued source provenance is unresolved.
+        return std::borrow::Cow::Borrowed(&[]);
+    }
+
+    {
+        let mut projected = Vec::with_capacity(bytes.len() + 7);
+        projected.extend_from_slice(bytes);
+        projected.extend_from_slice(b".000000");
+        std::borrow::Cow::Owned(projected)
+    }
 }
 
 #[cfg(test)]

@@ -9,14 +9,58 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
         .ok_or("usage: t1318_json_cap <rules.conf>")?;
     let rules = fs::read_to_string(path)?;
     let engine = Engine.load(&rules)?;
-    // Small matched request set: 15/16/17 bytes, then fresh-state controls.
-    let cases: [(&str, &[u8], &[u8]); 5] = [
-        ("apple", b"application/json", br#"{"fruit":"apple"}"#),
-        ("pear", b"application/json", br#"{"fruit":"pear"}"#),
-        ("fig", b"application/json", br#"{"fruit":"fig"}"#),
-        ("fresh_pear", b"application/json", br#"{"fruit":"pear"}"#),
-        ("fresh_plain_pear", b"text/plain", br#"{"fruit":"pear"}"#),
+    // The focused logdata matrix plus the separate INBOUND_DATA_ERROR controls.
+    let mut cases: Vec<(&str, &[u8], &[u8])> = vec![
+        (
+            "apple",
+            b"application/json" as &[u8],
+            br#"{"fruit":"apple"}"#,
+        ),
+        ("pear", b"application/json" as &[u8], br#"{"fruit":"pear"}"#),
+        ("fig", b"application/json" as &[u8], br#"{"fruit":"fig"}"#),
+        (
+            "fresh_pear",
+            b"application/json" as &[u8],
+            br#"{"fruit":"pear"}"#,
+        ),
+        (
+            "fresh_plain_pear",
+            b"text/plain" as &[u8],
+            br#"{"fruit":"pear"}"#,
+        ),
     ];
+    cases.extend([
+        (
+            "below",
+            b"application/json" as &[u8],
+            &include_bytes!("../../../verification/gaps/t1318/below.json")[..],
+        ),
+        (
+            "equal",
+            b"application/json" as &[u8],
+            &include_bytes!("../../../verification/gaps/t1318/equal.json")[..],
+        ),
+        (
+            "over",
+            b"application/json" as &[u8],
+            &include_bytes!("../../../verification/gaps/t1318/inbound-error-over.json")[..],
+        ),
+        (
+            "fresh_equal",
+            b"application/json" as &[u8],
+            &include_bytes!("../../../verification/gaps/t1318/equal.json")[..],
+        ),
+        (
+            "plain_over",
+            b"text/plain" as &[u8],
+            &include_bytes!("../../../verification/gaps/t1318/inbound-error-over.json")[..],
+        ),
+        (
+            "fresh_below",
+            b"application/json" as &[u8],
+            &include_bytes!("../../../verification/gaps/t1318/below.json")[..],
+        ),
+    ]);
     for (name, content_type, body) in cases {
         let content_length = body.len().to_string();
         let headers = [

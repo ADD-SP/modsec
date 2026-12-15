@@ -1,0 +1,46 @@
+engine=ModSecurity v3.0.17 (Linux)
+load=11
+case=no-args uri=/fruit body=
+uri_rc=1
+headers_rc=1
+append_rc=1
+body_rc=1
+rule=933600 message_hex=70686173652d74776f2d6d61726b6572 data_len=5 data_hex=73697a653d
+rule=933605 message_hex=6e756d657269632d7a65726f data_len=0 data_hex=
+case=empty-query uri=/fruit? body=
+uri_rc=1
+headers_rc=1
+append_rc=1
+body_rc=1
+rule=933600 message_hex=70686173652d74776f2d6d61726b6572 data_len=5 data_hex=73697a653d
+rule=933605 message_hex=6e756d657269632d7a65726f data_len=0 data_hex=
+case=present-empty-name-value uri=/fruit?= body=
+uri_rc=1
+headers_rc=1
+append_rc=1
+body_rc=1
+rule=933600 message_hex=70686173652d74776f2d6d61726b6572 data_len=13 data_hex=73697a653d302e303030303030
+rule=933605 message_hex=6e756d657269632d7a65726f data_len=8 data_hex=302e303030303030
+rule=933611 message_hex=6469726563742d65786163742d7a65726f2d6669786564 data_len=8 data_hex=302e303030303030
+case=query-nine uri=/fruit?fruit=pear body=
+uri_rc=1
+headers_rc=1
+append_rc=1
+body_rc=1
+rule=933600 message_hex=70686173652d74776f2d6d61726b6572 data_len=13 data_hex=73697a653d392e303030303030
+rule=933601 message_hex=706f7369746976652d73697a65 data_len=8 data_hex=392e303030303030
+rule=933602 message_hex=6c617465722d706f736974697665 data_len=8 data_hex=392e303030303030
+rule=933603 message_hex=6c617465722d65786163742d6669786564 data_len=8 data_hex=392e303030303030
+rule=933606 message_hex=6e756d657269632d6e696e65 data_len=8 data_hex=392e303030303030
+rule=933607 message_hex=6469726563742d65786163742d6669786564 data_len=8 data_hex=392e303030303030
+case=form-nine uri=/fruit body=fruit=pear
+uri_rc=1
+headers_rc=1
+append_rc=1
+body_rc=1
+rule=933600 message_hex=70686173652d74776f2d6d61726b6572 data_len=13 data_hex=73697a653d392e303030303030
+rule=933601 message_hex=706f7369746976652d73697a65 data_len=8 data_hex=392e303030303030
+rule=933602 message_hex=6c617465722d706f736974697665 data_len=8 data_hex=392e303030303030
+rule=933603 message_hex=6c617465722d65786163742d6669786564 data_len=8 data_hex=392e303030303030
+rule=933606 message_hex=6e756d657269632d6e696e65 data_len=8 data_hex=392e303030303030
+rule=933607 message_hex=6469726563742d65786163742d6669786564 data_len=8 data_hex=392e303030303030

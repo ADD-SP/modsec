@@ -26,3 +26,8 @@ guarded. This exercise does not run the reference CLI, inventory scripts, or
 official fixtures. The fixed KATs demonstrate transport, expectation, and byte
 comparison bookkeeping only. They are not a compatibility claim, broader
 transformation coverage, or security test.
+
+The fixed operation set is `lowercase`, `none`, `trim`, and `length`, over
+synthetic fruit text only. `paired_report()` returns the in-memory report;
+`write_report(PATH)` writes it only to an explicitly selected path. No report
+is written by default. This remains a narrow producer KAT, not corpus coverage.

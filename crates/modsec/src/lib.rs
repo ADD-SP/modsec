@@ -96,18 +96,21 @@
 //! # Retained message observation
 //!
 //! ```
-//! use modsec::{Engine, MessageObservation, Observer, PhaseEvent, Request};
+//! use modsec::{Engine, MessageByteMetadata, MessageObservation, Observer, PhaseEvent, Request};
 //! use std::sync::{Arc, Mutex};
 //! #[derive(Clone, Debug, Default)]
 //! struct Messages(Arc<Mutex<Vec<(u64, u8, usize, u64)>>>);
 //! impl Observer for Messages {
 //!     fn on_phase(&self, _: PhaseEvent) {}
-//!     fn on_message(&self, e: MessageObservation<'_>) {
+//!     fn on_message_with_metadata(&self, e: MessageObservation<'_>, bytes: MessageByteMetadata<'_>) {
+//!         assert_eq!(bytes.message_bytes(), Some(b"fruit".as_slice()));
+//!         assert_eq!(bytes.logdata_bytes(), None);
+//!         assert_eq!(bytes.tag_bytes(), Some([b"label".to_vec()].as_slice()));
 //!         self.0.lock().unwrap().push((e.transaction_id, e.phase, e.occurrence, e.message.rule_id));
 //!     }
 //! }
 //! let events = Messages::default();
-//! let rules = Engine.load(concat!("SecRuleEngine On\n", "SecRule REQUEST_METHOD \"@streq GET\" \"id:7101,phase:1,pass,msg:'fruit'\"")).unwrap()
+//! let rules = Engine.load(concat!("SecRuleEngine On\n", "SecRule REQUEST_METHOD \"@streq GET\" \"id:7101,phase:1,pass,msg:'fruit',tag:'label'\"")).unwrap()
 //!     .with_phase_observer(events.clone());
 //! let mut tx = rules.transaction(Request::new("GET"));
 //! tx.process_request_headers().unwrap();
@@ -580,6 +583,15 @@ pub trait Observer: Send + Sync + fmt::Debug {
     /// No ordering is guaranteed between concurrent transactions. The borrowed
     /// record is read-only and valid only during this synchronous call.
     fn on_message(&self, _event: MessageObservation<'_>) {}
+    /// Observe a retained message with borrowed original byte metadata. The
+    /// default forwards exactly once to [`Observer::on_message`].
+    fn on_message_with_metadata<'a>(
+        &self,
+        event: MessageObservation<'a>,
+        _metadata: MessageByteMetadata<'a>,
+    ) {
+        self.on_message(event);
+    }
     /// Observe delivery to the host-facing rule log channel. This is distinct
     /// from retaining a record in `Transaction::messages()` and from `on_message`:
     /// it is called for the measured effective non-disruptive logged matches that
@@ -590,6 +602,15 @@ pub trait Observer: Send + Sync + fmt::Debug {
     /// infallible; borrowed data is valid only during the call, and panics are
     /// contained like other observer callbacks.
     fn on_log_delivery(&self, _event: LogDeliveryObservation<'_>) {}
+    /// Observe log delivery with borrowed original byte metadata. The default
+    /// forwards exactly once to [`Observer::on_log_delivery`].
+    fn on_log_delivery_with_metadata<'a>(
+        &self,
+        event: LogDeliveryObservation<'a>,
+        _metadata: MessageByteMetadata<'a>,
+    ) {
+        self.on_log_delivery(event);
+    }
     /// Observe a request phase boundary. Events contain summaries, not request data.
     /// A panic is swallowed when the process uses unwinding; aborting panics remain
     /// process-fatal.
@@ -663,6 +684,30 @@ pub struct MessageObservation<'a> {
     pub status: Option<u16>,
     /// The exact retained record; duplicate message text remains distinguishable.
     pub message: &'a RuleMessage,
+}
+
+/// Borrowed original bytes retained for an ordinary message occurrence.
+/// `None` means unavailable/absent; `Some(&[])` is an explicitly empty value.
+#[derive(Debug, Clone, Copy)]
+pub struct MessageByteMetadata<'a> {
+    message: Option<&'a [u8]>,
+    logdata: Option<&'a [u8]>,
+    tags: Option<&'a [Vec<u8>]>,
+}
+
+impl<'a> MessageByteMetadata<'a> {
+    /// Original expanded message bytes, if available.
+    pub fn message_bytes(self) -> Option<&'a [u8]> {
+        self.message
+    }
+    /// Original expanded logdata bytes, if available.
+    pub fn logdata_bytes(self) -> Option<&'a [u8]> {
+        self.logdata
+    }
+    /// Ordered original expanded tag bytes, if available.
+    pub fn tag_bytes(self) -> Option<&'a [Vec<u8>]> {
+        self.tags
+    }
 }
 
 /// A measured host-facing warning delivery for an effective non-disruptive rule
@@ -2234,7 +2279,17 @@ impl Engine {
                             if end == 0 || (!suffix.is_empty() && !suffix.starts_with('#')) {
                                 return Err(LoadError::new(line, "invalid SecWebAppId value"));
                             }
-                            &quoted[..=end]
+                            if directive
+                                .separator
+                                .as_bytes()
+                                .iter()
+                                .all(|byte| *byte == b' ')
+                                && directive.separator.len() >= 2
+                            {
+                                &quoted[..end]
+                            } else {
+                                &quoted[..=end]
+                            }
                         } else if value.starts_with('\'') {
                             // The native directive parser treats a matched single-quoted
                             // label as delimited, but an unmatched opening quote as data.
@@ -4336,12 +4391,15 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 self.request_body_supports_no_files_limit || self.request_body_processor == "JSON",
             );
         self.request_body_decision = Some(decision);
+        self.state
+            .set_inbound_data_error(decision.inbound_data_error());
         if decision.inbound_data_error() {
             self.request_body_error = true;
             if self.request_body_processor == "JSON" {
                 self.state.set_request_body_processor_error(true);
             }
-            self.request_body_error_message = Some("request body exceeded configured limit".into());
+            self.request_body_error_message =
+                Some("Request body excluding files is bigger than the maximum expected.".into());
         }
         if decision.rejected() {
             self.body_processed = true;
@@ -4351,7 +4409,8 @@ impl<'s, 'r> Transaction<'s, 'r> {
             self.body_processed = true;
             return Ok(Outcome::Continue);
         }
-        if !self.body_processed
+        if !decision.inbound_data_error()
+            && !self.body_processed
             && self.request_body_processor == "XML"
             && self.ruleset.parse_xml_into_args != request_body::XmlArgsMode::Off
             && self.request.request_body().is_some()
@@ -4401,7 +4460,8 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 }
             }
         }
-        if !self.body_processed
+        if !decision.inbound_data_error()
+            && !self.body_processed
             && self.request_body_processor == "URLENCODED"
             && self.request.request_body().is_some()
         {
@@ -4433,7 +4493,8 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 }
             }
         }
-        if !self.body_processed
+        if !decision.inbound_data_error()
+            && !self.body_processed
             && self.request_body_processor == "JSON"
             && self.request.request_body().is_some()
         {

@@ -2094,6 +2094,7 @@ pub(super) fn compile(
                                     | "REQBODY_PROCESSOR"
                                     | "REQBODY_ERROR"
                                     | "REQBODY_PROCESSOR_ERROR"
+                                    | "INBOUND_DATA_ERROR"
                                     | "REQBODY_ERROR_MSG"
                                     | "REQBODY_PROCESSOR_ERROR_MSG"
                                     | "RESPONSE_STATUS"

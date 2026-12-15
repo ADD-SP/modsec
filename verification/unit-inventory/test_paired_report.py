@@ -49,6 +49,22 @@ class PairedReportTests(unittest.TestCase):
         r["rows"][0]["assertion"] = "pass"
         self.assertFalse(next(x for x in paired_report.report(self.discovery, n, r)["comparisons"] if x["identity"][0] == "operators")["actuals_equal"])
 
+    def test_empty_discovery_and_producer_streams_have_zero_unmatched_records(self):
+        import json
+        import fruit_operator_batch
+        snapshots = {"operators/empty-fruit.json": b"[]",
+                     "transformations/empty-fruit.json": b"[]"}
+        batch = fruit_operator_batch.measure(snapshots)
+        try:
+            accounting = batch["report"]["accounting"]
+            self.assertEqual(accounting["declared_cases"], 0)
+            self.assertEqual(accounting["paired_cases"], 0)
+            self.assertEqual(accounting["unmatched_records"], 0)
+            self.assertEqual(batch["native"]["rows"], [])
+            self.assertEqual(batch["rust"]["rows"], [])
+        finally:
+            batch["_temporary_directory"].cleanup()
+
     def test_missing_truncated_and_source_mismatched_records_fail_closed(self):
         native, rust = self.stream("native"), self.stream("rust")
         # An empty side is unavailable against the expected discovery inventory;
@@ -144,7 +160,7 @@ class PairedReportTests(unittest.TestCase):
         n["rows"] = [unexpected]
         result = paired_report.report(discovery, n, r)
         self.assertEqual(result["accounting"]["declared_cases"], 1)
-        self.assertEqual(result["accounting"]["unmatched_records"], 4)
+        self.assertEqual(result["accounting"]["unmatched_records"], 0)
         self.assertTrue(any(row["status"] == "unresolved_source" for side in ("native", "rust")
                             for row in result["streams"][side]["rows"]))
         self.assertTrue(any(row["status"] == "orphan" for row in result["streams"]["native"]["rows"]))

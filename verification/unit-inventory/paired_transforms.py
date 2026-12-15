@@ -13,7 +13,8 @@ from replay_transformations import replay_entry, run_adapter
 
 ROOT = Path(__file__).resolve().parents[2]
 CASES = (("lowercase", b"ApPlE", b"apple"), ("none", b"PeAr", b"PeAr"),
-         ("lowercase", b"", b""))
+         ("lowercase", b"", b""), ("trim", b"  kiwi  ", b"kiwi"),
+         ("length", b"plum", b"4"))
 
 
 def paired_report(native_invoke=None, rust_invoke=run_adapter, expected=None):
@@ -93,7 +94,7 @@ def paired_report(native_invoke=None, rust_invoke=run_adapter, expected=None):
                                          "rust_expectation": rust.get("actual_equals_expected"),
                                          "cross_engine": equal},
                          "availability": "available" if equal is not None else "unavailable"})
-    return {"scope": "fixed synthetic lowercase/none fruit transformations only", "rows": rows}
+    return {"scope": "fixed synthetic lowercase/none/trim/length fruit transformations only", "rows": rows}
 
 
 def write_report(path, **kwargs):
