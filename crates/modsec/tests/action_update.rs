@@ -177,3 +177,61 @@ fn unknown_transformation_update_is_rejected() {
         .unwrap_err();
     assert!(error.to_string().contains("unsupported transformation"));
 }
+
+#[test]
+fn transformations_compose_default_then_original_then_repeated_updates() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecDefaultAction \"phase:1,pass,t:uppercase\"\n",
+            "SecRule REQUEST_METHOD \"@streq APPLE\" \"id:42325,phase:1,pass,t:lowercase,msg:'fruit'\"\n",
+            "SecRuleUpdateActionById 42325 \"t:uppercase\"\n",
+            "SecRuleUpdateActionById 42325 \"t:lowercase,t:uppercase\"\n",
+            "SecRule REQUEST_METHOD \"@streq aPpLe\" \"id:42326,phase:1,pass,t:none,msg:'original label'\"\n",
+        ))
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("aPpLe"));
+    tx.process_request_headers().unwrap();
+    assert_eq!(
+        tx.messages()
+            .iter()
+            .map(|m| (m.rule_id, m.message.as_deref()))
+            .collect::<Vec<_>>(),
+        [(42325, Some("fruit")), (42326, Some("original label"))]
+    );
+}
+
+#[test]
+fn transformation_update_none_resets_update_layer_and_keeps_rule_transform() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecDefaultAction \"phase:1,pass,t:uppercase\"\n",
+            "SecRule REQUEST_METHOD \"@streq apple\" \"id:42327,phase:1,pass,t:lowercase\"\n",
+            "SecRuleUpdateActionById 42327 \"t:none\"\n",
+            "SecRule REQUEST_METHOD \"@streq aPpLe\" \"id:42328,phase:1,pass,t:none\"\n",
+        ))
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("aPpLe"));
+    tx.process_request_headers().unwrap();
+    assert_eq!(
+        tx.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>(),
+        [42327, 42328]
+    );
+    assert_eq!(tx.messages()[0].message.as_deref(), None);
+}
+
+#[test]
+fn missing_id_transformation_update_is_a_noop() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRuleUpdateActionById 42399 \"t:uppercase\"\n",
+            "SecRule REQUEST_METHOD \"@streq apple\" \"id:42329,phase:1,pass,msg:'apple'\"\n",
+        ))
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("apple"));
+    tx.process_request_headers().unwrap();
+    assert_eq!(tx.messages().len(), 1);
+    assert_eq!(tx.messages()[0].message.as_deref(), Some("apple"));
+}
