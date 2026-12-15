@@ -30,16 +30,34 @@ def paired_report(native_invoke=None, rust_invoke=run_adapter, expected=None):
     rows = []
     with tempfile.TemporaryDirectory(dir=ROOT) as tmp:
         fixture = Path(tmp) / "immutable-fruit.input"
-        fixture.write_bytes(b"synthetic immutable fruit transform batch v1\n")
-        digest = hashlib.sha256(fixture.read_bytes()).hexdigest()
+        # The immutable source is the declared case list, not a detached marker.
+        source_bytes = json.dumps([
+            {"name": name, "input_hex": value.hex(), "expected_hex": wanted.hex()}
+            for name, value, wanted in CASES
+        ], sort_keys=True, separators=(",", ":")).encode("ascii") + b"\n"
+        fixture.write_bytes(source_bytes)
+        digest = hashlib.sha256(source_bytes).hexdigest()
+        if fixture.read_bytes() != source_bytes:
+            raise ValueError("synthetic source changed before measurement")
         for i, ((name, value, _), wanted) in enumerate(zip(CASES, expected)):
             base = {"source": "synthetic-fruit", "source_path": fixture.relative_to(ROOT).as_posix(),
                     "ordinal": i, "case": {"name": name, "input": value.decode("ascii"),
                                              "output": wanted.decode("ascii")}}
             rust = replay_entry(base, rust_invoke)
-            native = native_rows[i]
-            nactual = bytes.fromhex(native["actual"]) if native.get("actual") is not None else None
-            ractual = bytes.fromhex(rust["actual_output_hex"]) if rust.get("actual_output_hex") is not None else None
+            native = native_rows[i] if i < len(native_rows) else {}
+            # Neither producer may borrow another case's output or survive a
+            # changed source. Ordinal and producer-specific input are checked.
+            source_current = fixture.read_bytes() == source_bytes and hashlib.sha256(fixture.read_bytes()).hexdigest() == digest
+            native_valid = (source_current and native.get("source") == "synthetic-fruit"
+                            and native.get("category") == "transformations"
+                            and native.get("ordinal") == i and native.get("case", {}).get("name") == name
+                            and native.get("case", {}).get("input") == value.decode("ascii")
+                            and native.get("effective_input_hex") == value.hex() and native.get("actual") is not None)
+            rust_valid = (source_current and rust.get("source_sha256") == digest
+                          and rust.get("ordinal") == i and rust.get("id") == f"transformations:synthetic-fruit#{i}"
+                          and rust.get("input_hex") == value.hex() and rust.get("actual_output_hex") is not None)
+            nactual = bytes.fromhex(native["actual"]) if native_valid else None
+            ractual = bytes.fromhex(rust["actual_output_hex"]) if rust_valid else None
             ntransport = native.get("error")
             rtransport = rust.get("adapter_error")
             equal = nactual == ractual if nactual is not None and ractual is not None else None
@@ -53,6 +71,8 @@ def paired_report(native_invoke=None, rust_invoke=run_adapter, expected=None):
                                   "raw_stdout_base64": rust["adapter_stdout_base64"],
                                   "raw_stderr_base64": rust["adapter_stderr_base64"], "transport_error": rtransport},
                          "actuals_equal": equal,
+                         "producer_validity": {"native": native_valid, "rust": rust_valid,
+                                               "source_digest": digest, "entry_ordinal": i},
                          "comparisons": {"native_expectation": native.get("comparison"),
                                          "rust_expectation": rust.get("actual_equals_expected"),
                                          "cross_engine": equal},
