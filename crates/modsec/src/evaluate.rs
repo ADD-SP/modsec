@@ -92,10 +92,19 @@ fn conditions(condition: &RuleCondition) -> Box<dyn Iterator<Item = Condition<'_
     }
 }
 
-fn method_streq_reason(condition: &RuleCondition, method: &[u8]) -> Option<crate::MatchReason> {
-    let mut leaves = conditions(condition);
-    let (leaf, _, _) = leaves.next()?;
+fn method_streq_reason(rule: &Rule, method: &[u8]) -> Option<crate::MatchReason> {
+    // The typed explanation currently describes raw byte equality only. If
+    // evaluation transformed the subject or expanded the operand, these AST
+    // bytes are not necessarily the operands that actually matched.
+    if !rule.transformations.is_empty() {
+        return None;
+    }
+    let mut leaves = conditions(&rule.condition);
+    let (leaf, transformations, _) = leaves.next()?;
     if leaves.next().is_some() {
+        return None;
+    }
+    if transformations.is_some_and(|items| !items.is_empty()) {
         return None;
     }
     match leaf {
@@ -106,6 +115,9 @@ fn method_streq_reason(condition: &RuleCondition, method: &[u8]) -> Option<crate
             negated: false,
             ..
         } if selectors.len() == 1 && selectors[0].eq_ignore_ascii_case("REQUEST_METHOD") => {
+            if parameter.contains("%{") {
+                return None;
+            }
             Some(crate::MatchReason::RequestMethodEquals {
                 method: method.to_vec(),
                 expected: parameter.as_bytes().to_vec(),
@@ -1016,7 +1028,7 @@ pub(super) fn request_headers(
                 };
             Some(crate::RuleMessage {
                 rule_id: rule.id,
-                match_reason: method_streq_reason(&rule.condition, request.method()),
+                match_reason: method_streq_reason(rule, request.method()),
                 message: expand_message(&rule.message)?,
                 // Keep the starter's metadata available when a chained
                 // terminal rule carries no replacement; ordinary rules

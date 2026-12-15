@@ -60,6 +60,22 @@ fn reason_belongs_to_saved_record_even_without_msg_text() {
 }
 
 #[test]
+fn omits_raw_byte_reason_when_rule_transforms_the_method() {
+    let rules = Engine
+        .load(
+            "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq FUJI\" \"id:15,phase:1,pass,log,t:uppercase\"\n",
+        )
+        .unwrap();
+    let mut transaction = rules.transaction(Request::new("fuji"));
+    assert_eq!(
+        transaction.process_request_headers().unwrap(),
+        Outcome::Continue
+    );
+    assert_eq!(transaction.messages().len(), 1);
+    assert_eq!(transaction.messages()[0].match_reason, None);
+}
+
+#[test]
 fn revision_metadata_is_retained_per_rule_and_last_occurrence_wins() {
     let rules = Engine.load(concat!(
         "SecRuleEngine On\n",
