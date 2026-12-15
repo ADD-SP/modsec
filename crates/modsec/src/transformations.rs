@@ -77,6 +77,17 @@ pub fn apply_prepared(
     }
 }
 
+/// Apply one prepared transformation while preserving a custom provider's typed cause.
+///
+/// Unlike `apply_prepared`, this invokes the fallible `try_transform` hook.
+/// Existing providers inherit a default implementation backed by `transform`.
+pub fn try_apply_prepared(
+    input: &[u8],
+    transformation: &PreparedTransformation,
+) -> Result<Vec<u8>, crate::extension::TransformationFailure> {
+    apply_prepared_failure(input, transformation)
+}
+
 pub(crate) fn apply_prepared_failure(
     input: &[u8],
     transformation: &PreparedTransformation,
@@ -117,6 +128,18 @@ pub fn apply_prepared_sequence<'a>(
     Ok(value.map_or(Cow::Borrowed(input), Cow::Owned))
 }
 
+/// Apply a prepared sequence in order, preserving typed custom-provider failures.
+///
+/// Processing stops at the first error. The last `t:none` resets the active
+/// sequence to its original input, consistent with `apply_prepared_sequence`.
+pub fn try_apply_prepared_sequence<'a>(
+    input: &'a [u8],
+    transformations: &[PreparedTransformation],
+    unicode_map: Option<&UnicodeMap>,
+) -> Result<Cow<'a, [u8]>, crate::extension::TransformationFailure> {
+    apply_prepared_sequence_failure(input, transformations, unicode_map)
+}
+
 pub(crate) fn apply_prepared_sequence_failure<'a>(
     input: &'a [u8],
     transformations: &[PreparedTransformation],
@@ -146,6 +169,7 @@ pub(crate) fn apply_prepared_sequence_failure<'a>(
 mod prepared_extension_tests {
     use super::*;
     use crate::extension::TransformationError;
+    use std::error::Error as _;
 
     #[derive(Debug)]
     struct Prefix;
@@ -212,6 +236,60 @@ mod prepared_extension_tests {
         ));
         fn assert_send_sync<T: Send + Sync>() {}
         assert_send_sync::<PreparedTransformation>();
+    }
+
+    #[test]
+    fn public_fallible_paths_preserve_custom_source_and_stop_at_first_error() {
+        use std::fmt;
+        #[derive(Debug)]
+        struct FruitError;
+        impl fmt::Display for FruitError {
+            fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+                f.write_str("fruit failed")
+            }
+        }
+        impl std::error::Error for FruitError {}
+        #[derive(Debug)]
+        struct Fail;
+        impl crate::extension::Transformation for Fail {
+            fn transform(&self, _: &[u8]) -> Result<Vec<u8>, TransformationError> {
+                Ok(b"legacy-hook".to_vec())
+            }
+            fn try_transform(
+                &self,
+                _: &[u8],
+            ) -> Result<Vec<u8>, crate::extension::TransformationFailure> {
+                Err(crate::extension::TransformationFailure::new(FruitError))
+            }
+        }
+        let fail = PreparedTransformation::Custom(Arc::new(Fail));
+        assert_eq!(
+            try_apply_prepared(b"pear", &fail)
+                .unwrap_err()
+                .source()
+                .unwrap()
+                .to_string(),
+            "fruit failed"
+        );
+        assert_eq!(apply_prepared(b"pear", &fail).unwrap(), b"legacy-hook");
+        let prefix = PreparedTransformation::Custom(Arc::new(Prefix));
+        let result = try_apply_prepared_sequence(
+            b"pear",
+            &[
+                prefix,
+                fail,
+                PreparedTransformation::BuiltIn(Transformation::Lowercase),
+            ],
+            None,
+        );
+        assert_eq!(
+            result.unwrap_err().source().unwrap().to_string(),
+            "fruit failed"
+        );
+        assert_eq!(
+            try_apply_prepared_sequence(b"pear", &[], None).unwrap(),
+            Cow::Borrowed(b"pear".as_slice())
+        );
     }
 }
 

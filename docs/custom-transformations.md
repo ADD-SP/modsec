@@ -25,6 +25,8 @@ Names use ASCII letters, digits, and underscore, without `t:`; duplicate and inv
 
 Existing implementations can continue returning `TransformationError` from `transform`. Override `try_transform` and wrap the cause in `TransformationFailure::new` to retain a concrete provider error. On failure, `TransactionError::source()` returns the wrapper; its source is the original concrete error and can be downcast. The legacy `TransactionError::Transformation(TransformationError)` variant and Display text remain unchanged for existing providers.
 
+The standalone prepared API also offers `try_apply_prepared` and `try_apply_prepared_sequence`, which invoke that fallible hook and return `TransformationFailure` directly. The existing `apply_prepared*` functions retain their legacy `TransformationError` behavior. Sequences execute once in source order and stop at the first failure.
+
 ```rust
 use modsec::{CustomTransformation, TransformationError, TransformationFailure};
 #[derive(Debug)] struct BackendFault;
