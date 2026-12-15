@@ -17,13 +17,13 @@ class ReportTests(unittest.TestCase):
     def test_identity_reordering_unsupported_and_raw(self):
         # Input order is the protocol's association rule: deliberately submit
         # B before A and verify responses remain attached to those identities.
-        cases = [{"type": "op", "name": "B", "ret": True},
-                 {"type": "op", "name": "A", "ret": False},
+        cases = [{"type": "op", "name": "B", "ret": 1},
+                 {"type": "op", "name": "A", "ret": 0},
                  {"type": "other", "name": "U"}]
         observed_requests = []
         def invoke(lines):
             observed_requests.extend(lines)
-            return "MATCH\t\nNO_MATCH\t"
+            return b"MATCH\t\nNO_MATCH\t\n"
         rows = runner.replay_cases([("mock", cases, "operators")], invoke)
         self.assertEqual([r["name"] for r in rows], ["B", "A", "U"])
         self.assertEqual([r["status"] for r in rows], ["pass", "pass", "unsupported-type"])
@@ -31,8 +31,8 @@ class ReportTests(unittest.TestCase):
         self.assertEqual(len(observed_requests), 2)
 
     def test_build_failure_creates_rows_for_all_declared_inputs(self):
-        cases = [{"type": "op", "name": "A", "ret": True},
-                 {"type": "op", "name": "B", "ret": False},
+        cases = [{"type": "op", "name": "A", "ret": 1},
+                 {"type": "op", "name": "B", "ret": 0},
                  {"type": "other", "name": "unsupported"}]
         with tempfile.TemporaryDirectory() as directory:
             fixtures = pathlib.Path(directory) / "test/test-cases/secrules-language-tests/operators"
@@ -51,7 +51,7 @@ class ReportTests(unittest.TestCase):
         self.assertIn("build failed", rows[0]["error"])
 
     def test_kat_launch_failure_reports_every_input_without_comparison(self):
-        cases = [{"type": "op", "name": "A", "ret": True},
+        cases = [{"type": "op", "name": "A", "ret": 1},
                  {"type": "op", "name": "B"},
                  {"type": "other", "name": "unsupported"}]
         with tempfile.TemporaryDirectory() as directory:
@@ -75,7 +75,7 @@ class ReportTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             fixtures = pathlib.Path(directory) / "test/test-cases/secrules-language-tests/operators"
             fixtures.mkdir(parents=True)
-            (fixtures / "labels.json").write_text(json.dumps([{"type": "op", "name": "A", "ret": True}]), encoding="utf-8")
+            (fixtures / "labels.json").write_text(json.dumps([{"type": "op", "name": "A", "ret": 1}]), encoding="utf-8")
             output = io.StringIO()
             with patch.object(runner, "SOURCE", pathlib.Path(directory)), \
                  patch.object(runner, "build_runner"), \
@@ -89,17 +89,39 @@ class ReportTests(unittest.TestCase):
 
     def test_expectations_independent_and_errors_not_run(self):
         cases = [{"type": "op", "name": "missing"}, {"type": "op", "name": "unknown", "ret": None}]
-        rows = runner.replay_cases([("mock", cases, "operators")], lambda _: "MATCH\tx\nERROR\tunknown operator")
+        rows = runner.replay_cases([("mock", cases, "operators")], lambda _: b"MATCH\t78\nERROR\tunknown operator\n")
         self.assertEqual([r["status"] for r in rows], ["missing-expectation", "unreliable-not-run"])
-        self.assertEqual(rows[1]["expectation_state"], "indeterminate")
+        self.assertEqual(rows[1]["expectation_state"], "null")
         self.assertEqual(rows[1]["raw_observation"], "ERROR\tunknown operator")
 
     def test_startup_missing_surplus_and_malformed(self):
-        case = [{"type": "op", "name": "A", "ret": True}]
+        case = [{"type": "op", "name": "A", "ret": 1}]
         for invoke, expected in [(lambda _: (_ for _ in ()).throw(OSError("launch")), "unreliable-not-run"),
                                  (lambda _: "", "unreliable-not-run"),
-                                 (lambda _: "MATCH\tx\nEXTRA\tx", "unreliable-not-run"),
+                                 (lambda _: b"MATCH\tx\nEXTRA\tx\n", "unreliable-not-run"),
                                  (lambda _: "broken", "unreliable-not-run")]:
             self.assertEqual(runner.replay_cases([("mock", case, "operators")], invoke)[0]["status"], expected)
+
+
+    def test_independent_judgments_and_transform_bytes(self):
+        cases = [{"type":"op","name":"fruit","ret":1,"capture":True,"label":"fruit"},
+                 {"type":"op","name":"fruit","ret":True}, {"type":"op","name":"fruit","ret":"1"},
+                 {"type":"op","name":"fruit","ret":2}, {"type":"op","name":"fruit","ret":None}]
+        rows = runner.replay_cases([("synthetic", cases, "operators")], lambda _: b"MATCH\t666f6f\n"*5)
+        self.assertEqual(rows[0]["status"], "unsupported-capture")
+        self.assertEqual(rows[0]["judgment"], "pass")
+        self.assertEqual(rows[0]["capture_payload"], "666f6f")
+        self.assertEqual(rows[0]["unresolved_fields"], ["capture semantics", "unsupported key: label"])
+        self.assertEqual([r["expectation_state"] for r in rows[1:]], ["unsupported","unsupported","malformed","null"])
+        tfn = [{"type":"tfn","name":"fruit","output":""}, {"type":"tfn","name":"fruit","output":"fruit"}]
+        transformed = runner.replay_cases([("fruit", tfn, "transformations")], lambda _: b"OK\t\nOK\t6672756974\n")
+        self.assertEqual([r["comparison"] for r in transformed], [True, True])
+
+    def test_bad_framing_kind_and_payload_never_judge(self):
+        case = [{"type":"op","name":"fruit","ret":1}]
+        for output in (b"OK\t\n", b"MATCH\t00", b"MATCH\t00\nMATCH\t00\n", b"MATCH\tzg\n"):
+            row = runner.replay_cases([("mock",case,"operators")], lambda _, out=output: out)[0]
+            self.assertEqual(row["status"], "unreliable-not-run")
+            self.assertNotIn("comparison", row)
 
 if __name__ == "__main__": unittest.main()

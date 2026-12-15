@@ -86,6 +86,87 @@ def compare_log_predicate(expected, raw_base64):
     return {"expected": expected, "assertion": "matched" if matched else "mismatch"}
 
 
+def validate_log_pattern(expected):
+    """Validate the predicate independently from whether its source ran."""
+    try:
+        pcre_search(expected.encode("utf-8"), b"")
+    except (ValueError, UnicodeError, subprocess.SubprocessError, OSError) as error:
+        return {"expected": expected, "assertion": "malformed_input", "reason": str(error)}
+    return None
+
+
+KNOWN_EXPECTATIONS = {"http_code", "parser_error", "debug_log", "error_log", "audit_log", "redirect_url"}
+
+
+def account_expected_keys(expected, observation, *, load_rejected=False):
+    """Return an explicit disposition for each fixture expectation, including unsupported keys."""
+    if not isinstance(expected, dict):
+        return {"expected": expected, "assertion": "malformed_input", "reason": "expected must be an object"}
+    out = {}
+    for key, value in expected.items():
+        if key not in KNOWN_EXPECTATIONS:
+            out[key] = {"expected": value, "assertion": "unknown_expectation"}
+        elif key == "http_code":
+            actual = observation.get("observed_http_code")
+            valid = isinstance(value, int) and not isinstance(value, bool)
+            out[key] = {"expected": value, "actual": actual,
+                        "assertion": "malformed_input" if not valid else
+                        "not_evaluated" if load_rejected else
+                        "unavailable_evidence" if actual is None else
+                        "matched" if actual == value else "mismatch"}
+        elif key == "parser_error":
+            if not isinstance(value, str) or not value:
+                out[key] = {"expected": value, "assertion": "malformed_input"}
+            elif load_rejected:
+                actual = observation.get("actual_parser_error")
+                if not isinstance(actual, str):
+                    out[key] = {"expected": value, "assertion": "unavailable_evidence"}
+                else:
+                    out[key] = compare_log_predicate(value, __import__("base64").b64encode(actual.encode()).decode())
+            else:
+                # A reliably completed load means the requested error did not occur.
+                out[key] = {"expected": value, "assertion": "mismatch"}
+        elif key in ("debug_log", "error_log", "audit_log"):
+            src = {"debug_log": "debug_log_raw_base64", "error_log": "server_log_raw_base64"}.get(key)
+            if not isinstance(value, str):
+                out[key] = {"expected": value, "assertion": "malformed_input"}
+            elif load_rejected:
+                invalid = validate_log_pattern(value)
+                out[key] = invalid or {"expected": value, "assertion": "not_evaluated"}
+            elif src is None:
+                out[key] = {"expected": value, "assertion": "unavailable_evidence"}
+            else:
+                out[key] = compare_log_predicate(value, observation.get(src))
+        else:
+            out[key] = ({"expected": value, "assertion": "not_evaluated"} if load_rejected else
+                        compare_redirect_url(value, observation.get("stages"))) if isinstance(value, str) else {
+                            "expected": value, "assertion": "malformed_input"}
+    return out
+
+
+def unavailable_expected_keys(expected):
+    """Classify malformed/unknown keys even when execution produced no evidence."""
+    if not isinstance(expected, dict):
+        return account_expected_keys(expected, {})
+    out = {}
+    for key, value in expected.items():
+        if key not in KNOWN_EXPECTATIONS:
+            out[key] = {"expected": value, "assertion": "unknown_expectation"}
+        elif key == "http_code" and (not isinstance(value, int) or isinstance(value, bool)):
+            out[key] = {"expected": value, "assertion": "malformed_input"}
+        elif key != "http_code" and (not isinstance(value, str) or not value):
+            out[key] = {"expected": value, "assertion": "malformed_input"}
+        elif key == "parser_error":
+            try:
+                pcre_search(value.encode("utf-8"), b"")
+                out[key] = {"expected": value, "assertion": "not_evaluated"}
+            except (ValueError, UnicodeError, subprocess.SubprocessError, OSError) as error:
+                out[key] = {"expected": value, "assertion": "malformed_input", "reason": str(error)}
+        else:
+            out[key] = {"expected": value, "assertion": "not_evaluated"}
+    return out
+
+
 def main():
     if len(sys.argv) != 2:
         raise SystemExit("usage: run_batch.py REGRESSION_DIRECTORY")
@@ -133,20 +214,31 @@ def main():
                                         text=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                                         timeout=300)
             except subprocess.TimeoutExpired as error:
+                expected = record.get("expected", {}) if isinstance(record, dict) else {}
                 item = {"source": source, **identity, "status": "failure", "category": "child_timeout",
-                        "execution": "timeout", "raw_case": record, "reason": "child timed out"}
+                        "execution": "timeout", "raw_case": record, "reason": "child timed out",
+                        "expected_key_dispositions": unavailable_expected_keys(expected)}
                 item["child_output"] = {"stdout": child_output_evidence(error.stdout),
                                          "stderr": child_output_evidence(error.stderr)}
                 count(item)
                 print(json.dumps(item, sort_keys=True)); continue
             except OSError as error:
+                expected = record.get("expected", {}) if isinstance(record, dict) else {}
                 item = {"source": source, **identity, "status": "failure", "category": "child_launch_failure",
-                        "execution": "not_started", "raw_case": record, "reason": str(error)}
+                        "execution": "not_started", "raw_case": record, "reason": str(error),
+                        "expected_key_dispositions": unavailable_expected_keys(expected)}
                 count(item)
                 print(json.dumps(item, sort_keys=True)); continue
-            if result.returncode == 0:
+            # A completed native transcript is useful evidence even when the
+            # fixture's HTTP predicate fails. The child's exit code remains
+            # attached as evidence; transport/adapter errors have no JSON.
+            try:
+                parsed_child = json.loads(result.stdout) if result.stdout.strip() else None
+            except json.JSONDecodeError:
+                parsed_child = None
+            if isinstance(parsed_child, dict) and "stages" in parsed_child:
                 try:
-                    observation = json.loads(result.stdout)
+                    observation = parsed_child
                     if not isinstance(observation, dict):
                         raise ValueError("child result is not a JSON object")
                 except (json.JSONDecodeError, ValueError) as error:
@@ -159,62 +251,50 @@ def main():
                     print(json.dumps(item, sort_keys=True)); continue
                 item = {"source": source, **identity, "status": "observed", "execution": "child_result_valid",
                         "raw_case": record,
-                        "observation": observation}
-                expected = record.get("expected", {}) if isinstance(record, dict) else {}
-                parser_error = expected.get("parser_error") if isinstance(expected, dict) else None
-                if isinstance(parser_error, str) and parser_error:
-                    item.update({"status": "failure", "category": "expected_parser_error_but_loaded",
-                                 "expected_parser_error_regex": parser_error,
-                                 "actual_parser_error": None, "assertion": "mismatch"})
-                else:
-                    unavailable = {}
-                    assertions = {}
-                    log_sources = {"debug_log": "debug_log_raw_base64",
-                                   "error_log": "server_log_raw_base64"}
-                    for key in ("debug_log", "error_log", "audit_log"):
-                        if key in expected:
-                            source_key = log_sources.get(key)
-                            result = (compare_log_predicate(expected[key], observation.get(source_key))
-                                      if source_key else {"expected": expected[key],
-                                                          "assertion": "unavailable_evidence",
-                                                          "reason": "audit bytes are not exposed by the public API"})
-                            assertions[key] = result
-                            if result["assertion"] == "mismatch":
-                                item.update({"status": "failure", "category": f"{key}_assertion_mismatch"})
-                            elif result["assertion"] == "malformed_input":
-                                item.update({"status": "failure", "category": f"{key}_malformed_predicate"})
-                            elif result["assertion"] == "unavailable_evidence":
-                                unavailable[key] = result
-                    if "redirect_url" in expected:
-                        # Upstream checks the URL attached to the transaction's
-                        # disruptive intervention. Empty URL is observed negative
-                        # evidence, not missing evidence.
-                        result = compare_redirect_url(expected["redirect_url"], observation.get("stages"))
-                        assertions["redirect_url"] = result
-                        if result["assertion"] != "unavailable_evidence":
-                            if result["assertion"] == "mismatch":
-                                item.update({"status": "failure", "category": "redirect_url_assertion_mismatch"})
-                        else:
-                            unavailable["redirect_url"] = result
-                    item["expected_assertions"] = unavailable
-                    item["assertions"] = assertions
-                    item["unverified_expected_fields"] = sorted(unavailable)
-                    if item["status"] == "observed":
-                        item["category"] = ("missing_assertion_evidence" if unavailable else
-                                             "native_observation")
-                    # Successful parser rejection is an observed, matched
-                    # predicate, unlike a load rejection lacking that predicate.
-                    if (item["status"] == "failure" and
-                            item.get("category") == "expected_parser_error_match"):
-                        item["status"] = "observed"
+                        "observation": observation,
+                        "child_exit_code": result.returncode,
+                        "http_assertion": observation.get("http_assertion")}
+                item["expected_key_dispositions"] = account_expected_keys(
+                    record.get("expected", {}) if isinstance(record, dict) else {}, observation)
+                item["unknown_expectation_keys"] = sorted(k for k, v in item["expected_key_dispositions"].items()
+                                                          if v["assertion"] == "unknown_expectation")
+                item["malformed_expectation_keys"] = sorted(k for k, v in item["expected_key_dispositions"].items()
+                                                            if v["assertion"] == "malformed_input")
+                for key, disposition in item["expected_key_dispositions"].items():
+                    assertion = disposition["assertion"]
+                    if assertion == "mismatch":
+                        item.update({"status": "failure", "category": f"{key}_assertion_mismatch"})
+                    elif assertion == "malformed_input":
+                        item.update({"status": "unhandled", "category": "malformed_expectation"})
+                    elif assertion == "unknown_expectation" and item["status"] == "observed":
+                        item.update({"status": "unhandled", "category": "unknown_expectation"})
+                item["unknown_expectation_keys"] = sorted(k for k, v in item["expected_key_dispositions"].items()
+                                                           if v["assertion"] == "unknown_expectation")
+                item["malformed_expectation_keys"] = sorted(k for k, v in item["expected_key_dispositions"].items()
+                                                             if v["assertion"] == "malformed_input")
+                unavailable = {k: v for k, v in item["expected_key_dispositions"].items()
+                               if v["assertion"] == "unavailable_evidence"}
+                item["expected_assertions"] = unavailable
+                item["assertions"] = item["expected_key_dispositions"]
+                item["unverified_expected_fields"] = sorted(unavailable)
+                if item["status"] == "observed":
+                    item["category"] = "missing_assertion_evidence" if unavailable else "native_observation"
                 # Count only after all predicates have had a chance to classify
                 # the row; an assertion mismatch must never also count observed.
                 count(item)
             else:
                 message = result.stderr.strip()
                 unsupported = message.startswith("unsupported ") or "native reference runner not found" in message
+                is_load_rejection = "reference rejected fixture rules" in message
                 item = {"source": source, **identity, "execution": "child_nonzero_exit",
                         "status": "unhandled" if unsupported else "failure",
+                        "execution_disposition": "load_rejected" if is_load_rejection else
+                        "adapter_unavailable" if unsupported else "execution_failed",
+                        "expected_key_dispositions": (account_expected_keys(
+                            record.get("expected", {}) if isinstance(record, dict) else {},
+                            {"actual_parser_error": message.partition("parser_error=")[2] if "parser_error=" in message else None}, load_rejected=True)
+                            if is_load_rejection else unavailable_expected_keys(
+                                record.get("expected", {}) if isinstance(record, dict) else {})),
                         "raw_case": record, "reason": message,
                         "child_output": {"stdout": child_output_evidence(result.stdout),
                                          "stderr": child_output_evidence(result.stderr)}}
@@ -238,7 +318,13 @@ def main():
                                                  "expected_parser_error_mismatch" if matched is False else
                                                  "expected_parser_error_unvalidated")
                             if matched is True:
-                                item["status"] = "observed"
+                                unknown = any(value.get("assertion") == "unknown_expectation"
+                                              for value in item["expected_key_dispositions"].values())
+                                if unknown:
+                                    item["status"] = "unhandled"
+                                    item["category"] = "unknown_expectation"
+                                else:
+                                    item["status"] = "observed"
                         else:
                             item["assertion"] = "missing"
                             item["category"] = "unexpected_reference_load_rejection"
