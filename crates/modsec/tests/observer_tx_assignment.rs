@@ -347,14 +347,20 @@ fn retained_chain_message_is_attributed_to_completed_owner_not_child_template() 
         .load(concat!(
             "SecRuleEngine On\n",
             "SecRule REQUEST_METHOD \"@streq GET\" \"id:633,phase:1,deny,status:451,msg:'chain owner'\"\n",
-            "SecRule REQUEST_HEADERS:Fruit \"@streq apple\" \"chain,msg:'child template'\"\n",
+            "SecRule REQUEST_HEADERS:Fruit \"@streq apple\" \"id:634,phase:1,pass,chain,msg:'child template'\"\n",
         ))
         .unwrap();
-    let headers = [modsec::Header { name: b"Fruit", value: b"apple" }];
+    let headers = [modsec::Header {
+        name: b"Fruit",
+        value: b"apple",
+    }];
     let mut tx = rules.transaction(Request::new("GET").with_headers(&headers));
     assert_eq!(
         tx.process_request_headers().unwrap(),
-        modsec::Outcome::Deny { status: 451, rule_id: 633 }
+        modsec::Outcome::Deny {
+            status: 451,
+            rule_id: 633
+        }
     );
     assert_eq!(tx.messages().len(), 1);
     assert_eq!(tx.messages()[0].rule_id, 633);
