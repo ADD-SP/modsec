@@ -18,6 +18,7 @@ pub struct Request<'a> {
     form_arguments: Option<&'a [Argument<'a>]>,
     multipart_arguments: Option<&'a [OwnedArgument<'a>]>,
     multipart_part_headers: Option<&'a [Option<&'a [u8]>]>,
+    multipart_boundary_quoted: Option<bool>,
     multipart_file_sizes: Option<&'a [usize]>,
     request_body: Option<&'a [u8]>,
     response_headers: Option<&'a [Header<'a>]>,
@@ -46,6 +47,7 @@ impl<'a> Request<'a> {
             form_arguments: None,
             multipart_arguments: None,
             multipart_part_headers: None,
+            multipart_boundary_quoted: None,
             multipart_file_sizes: None,
             request_body: None,
             response_headers: None,
@@ -172,6 +174,14 @@ impl<'a> Request<'a> {
         self.multipart_part_headers
     }
 
+    pub(crate) fn multipart_boundary_quoted(&self) -> Option<bool> {
+        self.multipart_boundary_quoted
+    }
+    pub(crate) fn with_multipart_boundary_quoted(mut self, quoted: bool) -> Self {
+        self.multipart_boundary_quoted = Some(quoted);
+        self
+    }
+
     pub(crate) fn with_multipart_file_sizes(mut self, sizes: &'a [usize]) -> Self {
         self.multipart_file_sizes = Some(sizes);
         self
@@ -180,7 +190,6 @@ impl<'a> Request<'a> {
     pub(crate) fn multipart_file_sizes(&self) -> Option<&'a [usize]> {
         self.multipart_file_sizes
     }
-
     pub(crate) fn multipart_arguments(&self) -> Option<&'a [OwnedArgument<'a>]> {
         self.multipart_arguments
     }
