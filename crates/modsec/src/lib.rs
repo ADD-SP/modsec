@@ -1045,6 +1045,16 @@ pub struct AuditLogSection<'a> {
     pub request_body: Option<&'a [u8]>,
     /// Borrowed response body for selected section E; absent if no body was attached.
     pub response_body: Option<&'a [u8]>,
+    /// Actual request method bytes, when present, for selected section B.
+    pub request_method: Option<&'a [u8]>,
+    /// Actual request URI bytes, when present, for selected section B.
+    pub request_uri: Option<&'a [u8]>,
+    /// Actual request protocol bytes, when present, for selected section B.
+    pub request_protocol: Option<&'a [u8]>,
+    /// Actual response protocol bytes, when present, for selected section F.
+    pub response_protocol: Option<&'a [u8]>,
+    /// Actual response status, when present, for selected section F.
+    pub response_status: Option<u16>,
     /// Rule message metadata for supported section H.
     pub messages: Option<&'a [RuleMessage]>,
 }
@@ -3029,6 +3039,17 @@ impl<'s, 'r> Transaction<'s, 'r> {
                         .flatten(),
                     response_body: (part == AuditLogPart::E)
                         .then(|| self.response_body())
+                        .flatten(),
+                    request_method: (part == AuditLogPart::B).then(|| self.method()),
+                    request_uri: (part == AuditLogPart::B).then(|| self.request_uri()),
+                    request_protocol: (part == AuditLogPart::B)
+                        .then(|| self.protocol())
+                        .flatten(),
+                    response_protocol: (part == AuditLogPart::F)
+                        .then(|| self.response_protocol())
+                        .flatten(),
+                    response_status: (part == AuditLogPart::F)
+                        .then(|| self.response_status())
                         .flatten(),
                     messages: (part == AuditLogPart::H).then_some(self.messages()),
                 })
