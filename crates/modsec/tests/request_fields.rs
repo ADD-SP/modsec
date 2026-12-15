@@ -3357,7 +3357,15 @@ fn explicit_json_processor_obeys_no_files_limit_and_is_transaction_local() {
                 tx.request_body_arguments()
                     .is_none_or(|args| args.is_empty())
             );
-            assert_eq!(tx.messages().iter().find(|m| m.rule_id == 98123).unwrap().logdata.as_deref(), Some(""));
+            assert_eq!(
+                tx.messages()
+                    .iter()
+                    .find(|m| m.rule_id == 98123)
+                    .unwrap()
+                    .logdata
+                    .as_deref(),
+                Some("")
+            );
         } else {
             assert_eq!(
                 result,
@@ -3367,7 +3375,15 @@ fn explicit_json_processor_obeys_no_files_limit_and_is_transaction_local() {
                 }
             );
             assert!(!tx.request_body_error());
-            assert_eq!(tx.messages().iter().find(|m| m.rule_id == 98123).unwrap().logdata.as_deref(), Some("0"));
+            assert_eq!(
+                tx.messages()
+                    .iter()
+                    .find(|m| m.rule_id == 98123)
+                    .unwrap()
+                    .logdata
+                    .as_deref(),
+                Some("0")
+            );
         }
     }
     let mut fresh = rules.transaction(
