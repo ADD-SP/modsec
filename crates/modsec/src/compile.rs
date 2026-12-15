@@ -1802,7 +1802,7 @@ pub(super) fn compile(
                                 ));
                         if !supported
                             && !(matches!(family.as_str(), "MATCHED_VARS" | "MATCHED_VARS_NAMES")
-                                && target.selector.as_deref().is_some_and(|key| !key.is_empty()))
+                                && target.selector.is_some_and(|key| !key.is_empty()))
                             && !(target.variable.eq_ignore_ascii_case("RULE")
                                 && target.selector.as_ref().is_some_and(|s| {
                                     s.eq_ignore_ascii_case("id") || s.eq_ignore_ascii_case("msg")

@@ -3702,30 +3702,54 @@ SecRule MATCHED_VARS "@streq apple"
 
     #[test]
     fn matched_plural_literal_keys_select_chain_values_and_names() {
-        let rules = Engine.load(r#"SecRuleEngine On
+        let rules = Engine
+            .load(
+                r#"SecRuleEngine On
 SecRule ARGS:keyI "@streq value" "id:900105,phase:1,deny,status:463,chain"
 SecRule ARGS:keyII "@streq other_value" "chain"
 SecRule MATCHED_VARS:ARGS:keyII "@streq other_value" "chain"
 SecRule MATCHED_VARS_NAMES:ARGS:keyI "@streq ARGS:keyI"
-"#).unwrap();
+"#,
+            )
+            .unwrap();
         let request = || Request::with_uri(b"GET", b"/?keyI=value&keyII=other_value");
         let mut tx = rules.transaction(request());
-        assert_eq!(tx.process_request_headers().unwrap(), super::Outcome::Deny { status: 463, rule_id: 900105 });
+        assert_eq!(
+            tx.process_request_headers().unwrap(),
+            super::Outcome::Deny {
+                status: 463,
+                rule_id: 900105
+            }
+        );
 
         // The keyed selector is empty outside a chain, and the chain context is
         // discarded before a subsequent ordinary rule and a fresh transaction.
-        let absent = Engine.load(r#"SecRuleEngine On
+        let absent = Engine
+            .load(
+                r#"SecRuleEngine On
 SecRule MATCHED_VARS:ARGS:keyII "@streq other_value" "id:900106,phase:1,deny,status:464"
-"#).unwrap();
+"#,
+            )
+            .unwrap();
         let mut tx = absent.transaction(request());
-        assert_eq!(tx.process_request_headers().unwrap(), super::Outcome::Continue);
-        let missing = Engine.load(r#"SecRuleEngine On
+        assert_eq!(
+            tx.process_request_headers().unwrap(),
+            super::Outcome::Continue
+        );
+        let missing = Engine
+            .load(
+                r#"SecRuleEngine On
 SecRule ARGS:keyI "@streq value" "id:900107,phase:1,deny,status:465,chain"
 SecRule ARGS:keyII "@streq other_value" "chain"
 SecRule MATCHED_VARS:ARGS:missing "@streq other_value"
-"#).unwrap();
+"#,
+            )
+            .unwrap();
         let mut tx = missing.transaction(request());
-        assert_eq!(tx.process_request_headers().unwrap(), super::Outcome::Continue);
+        assert_eq!(
+            tx.process_request_headers().unwrap(),
+            super::Outcome::Continue
+        );
     }
 
     #[test]
