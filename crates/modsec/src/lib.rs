@@ -698,6 +698,10 @@ enum RuleAction {
     SetVar {
         expression: Vec<u8>,
     },
+    /// Set a bound IP member's expiry in seconds.
+    ExpireVar {
+        expression: Vec<u8>,
+    },
     /// Export regex match groups into transaction TX variables.
     Capture,
     InitIp {
