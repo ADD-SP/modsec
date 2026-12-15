@@ -503,7 +503,7 @@ pub struct PhaseObservation {
 /// they do not alter transaction evaluation or its returned result. This does not
 /// apply to panic-abort builds/processes: aborts cannot be caught.
 pub trait Observer: Send + Sync + fmt::Debug {
-    /// Observe completion of an explicit response-header phase call. This callback
+    /// Observe completion of an explicit response-header, response-body, or logging phase call. This callback
     /// runs once per public invocation, including repeats and previous-error returns.
     /// It is opt-in through the configured observer and does not change the returned result.
     fn on_phase_call(&self, _event: PhaseCallObservation) {}
@@ -558,12 +558,12 @@ pub trait Observer: Send + Sync + fmt::Debug {
     }
 }
 
-/// Typed, bounded summary of one public response-header phase invocation.
+/// Typed, bounded summary of one public response-header, response-body, or logging phase invocation.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct PhaseCallObservation {
     /// Process-local transaction correlation token.
     pub transaction_id: u64,
-    /// Invocation ordinal for response-header calls in this transaction, starting at one.
+    /// Invocation ordinal for calls to this phase in this transaction, starting at one.
     pub invocation: u64,
     /// Typed return classification (never includes error text or input bytes).
     pub result: PhaseCallResult,

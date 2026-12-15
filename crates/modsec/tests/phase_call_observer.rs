@@ -89,3 +89,39 @@ fn reports_redirect_decision_variant() {
         PhaseCallResult::Redirect
     );
 }
+
+#[test]
+fn response_body_and_logging_calls_have_independent_ordinals_and_legacy_events() {
+    let events = Events::default();
+    let rules = Engine.load("SecRuleEngine On\nSecResponseBodyAccess On\nSecRule RESPONSE_BODY \"@streq apple\" \"id:804,phase:4,deny,status:403\"\nSecRule RESPONSE_BODY \"@streq pear\" \"id:805,phase:5,deny,status:403\"\n")
+        .unwrap().with_phase_observer(events.clone());
+    let mut a = rules.transaction(Request::new("GET").with_response_body(b"apple"));
+    let mut b = rules.transaction(Request::new("GET").with_response_body(b"pear"));
+    assert!(matches!(
+        a.process_response_body().unwrap(),
+        modsec::Outcome::Deny { .. }
+    ));
+    assert_eq!(b.process_logging().unwrap(), modsec::Outcome::Continue);
+    assert_eq!(a.process_logging().unwrap(), modsec::Outcome::Continue);
+    assert_eq!(
+        b.process_response_body().unwrap(),
+        modsec::Outcome::Continue
+    );
+    assert_eq!(
+        a.process_response_body().unwrap(),
+        modsec::Outcome::Continue
+    );
+    let got = events.0.lock().unwrap().clone();
+    assert_eq!(
+        got.iter()
+            .map(|e| (e.transaction_id, e.invocation, e.result))
+            .collect::<Vec<_>>(),
+        vec![
+            (a.observer_transaction_id(), 1, PhaseCallResult::Deny),
+            (b.observer_transaction_id(), 1, PhaseCallResult::Continue),
+            (a.observer_transaction_id(), 1, PhaseCallResult::Continue),
+            (b.observer_transaction_id(), 1, PhaseCallResult::Continue),
+            (a.observer_transaction_id(), 2, PhaseCallResult::Continue),
+        ]
+    );
+}
