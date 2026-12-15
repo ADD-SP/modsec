@@ -1,0 +1,8 @@
+# REQUEST-BODY-LENGTH-STAGE-001
+
+- Category: semantic difference (phase availability); status: confirmed, bounded.
+- Scope: ordinary `text/plain` input through native v3.0.17 public API and the Rust request API. Raw caller-owned body access is distinct from rule-variable publication.
+- Native reproduction: `/tmp/len.cpp`, compiled with `g++ -std=c++17 /tmp/len.cpp $(pkg-config --cflags --libs modsecurity) -o /tmp/len && /tmp/len`; `pkg-config --modversion modsecurity` reports `3.0.17`.
+- Native input/rules: POST, `Content-Type: text/plain`; phase 1 `REQUEST_BODY_LENGTH @eq 0` deny 401; phase 2 tests `@eq 4` (402) then `@eq 0` (403). Cases appended `pear`, appended `quince`, appended empty bytes, and no append. All rules loaded (`load=3`), headers and body stages returned 1. `pear` ended with status 402; the other cases ended with status 401. Thus native observes zero at phase 1 before body append; phase 2 observes length 4 for pear. The phase-1 deny intentionally preempts phase 2 in remaining cases, so these results do not distinguish empty from omitted at phase 2.
+- Rust implementation currently resolves REQUEST_BODY_LENGTH directly from the supplied request body's length at each phase. Therefore an attached body can be visible as nonzero at phase 1, unlike native's observed zero before body delivery. Existing phase-2 tests for explicit empty and omitted body are retained; this evidence does not claim phase-2 empty/omitted equivalence.
+- Bounded limitation: native direct stage observations above use final intervention, not internal state; no assertion about other media types, policies, or processing configurations.
