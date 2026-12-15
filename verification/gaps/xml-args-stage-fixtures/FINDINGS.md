@@ -34,10 +34,10 @@ XML host ARGS_COMBINED_SIZE readback is `19.000000`.
 XML host REQBODY_ERROR is `0`.
 XML On and OnlyArgs give identical measured argument outcomes.
 
-Form combined ARGS contains `query=pear` and `xml.root.fruit=apple`.
-Form ARGS_NAMES contains `query` and `xml.root.fruit`.
+Form combined ARGS contains only `xml.root.fruit=apple` (count 1).
+Form ARGS_NAMES contains only `xml.root.fruit` (count 1).
 Form ARGS_POST contains `xml.root.fruit=apple` and has count one.
-Form ARGS_COMBINED_SIZE is `28.000000`.
+Form ARGS_COMBINED_SIZE is `19.000000`.
 Form rule matching and public host readback agree.
 
 JSON combined ARGS contains only `json.root.fruit=apple`.
@@ -61,7 +61,7 @@ Run `cd /tmp/t1185-native && ./reproduce.sh`.
 The command compiles `client.cc` with `g++ -std=c++17 -O2 -Wall -Wextra` and `pkg-config --cflags --libs modsecurity`.
 It then runs `./client /tmp/t1185-native/xml-On` and the five sibling stems.
 The standalone client accepts a stem and reads `<stem>.conf`, `<stem>.body`, and `<stem>.type`.
-`*.raw.txt` and `*.stderr.txt` are original final output.
+The tracked `*.raw.txt` files are the earlier query-bearing original outputs, explicitly non-comparable; current no-query reference output is in `*.reproduced.txt` and `*.reproduced.stderr.txt`. `rust-query-prior-attempt.noncomparable.raw.txt` preserves the prior Rust trace, and `rust.raw.txt` is the current paired no-query regression output.
 `environment.txt`, `reference-config.log`, and `reference-provenance.txt` preserve environment/build/provenance.
 `check_reference.py` compares relevant source/header files to the canonical tarball and installed library to the reference build library.
 It found no mismatches among 926 source files and 24 installed public headers.
@@ -72,7 +72,7 @@ Runtime whoAmI reports `ModSecurity v3.0.17 (Linux)`.
 Public host readback uses installed transaction fields and their public resolve methods.
 Returned VariableValue copies are deleted after reading, following the public implementation ownership pattern.
 Rule-message readback uses `modsecurity/rule_message.h`, `m_rule.m_ruleId`, `m_message`, and `m_data`.
-There are no production changes, dependency introductions, repository edits, parser changes, network transactions, or security cases.
+There are no production-code changes, dependency introductions, parser changes, network transactions, or security cases. The repository holds these fixtures and records the regression measurement.
 The native source's Apache-2.0 license and SECURITY.md are preserved for provenance; no dependency admission or advisory-clean claim is made by this measurement-only artifact.
 This is not Rust verification, a complete XML compatibility claim, or an independent comparison.
 Paired Rust evidence is in `rust.raw.txt`; it uses the permanent regression `xml_projected_arguments_survive_later_phases_and_host_readback` with the same body, method, literal `/fruit` URI (no query), body processor, settings, ruleset stages, and invocation sequence. Native phase 2, 3, and 5 rules log the projected XML args; the Rust test observes phase-2 denial, phase-3 denial at response headers, and phase-5 denial at logging, and reads the same XML value from host after ordinary stages. Thus the formerly documented phase-5 rule-dispatch discrepancy is NOT established by the paired evidence and its prior claim is withdrawn. This test establishes only the listed synthetic observation, not broad XML compatibility. Native and Rust raw outputs and their executable source are retained. Earlier query-bearing outputs and the mixed-source attempt are explicitly not comparable and must not be used to infer this XML-only behavior.
