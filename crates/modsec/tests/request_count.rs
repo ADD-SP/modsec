@@ -202,20 +202,34 @@ fn request_header_name_count_is_transformed_before_numeric_matching() {
             rule_id: 113,
         }
     );
+    // Ten names produce decimal count "10" (length 2); an empty request
+    // produces "0" (length 1), making a leaked populated count observable.
+    let ten_headers = [
+        Header { name: b"X-0", value: b"a" },
+        Header { name: b"X-1", value: b"a" },
+        Header { name: b"X-2", value: b"a" },
+        Header { name: b"X-3", value: b"a" },
+        Header { name: b"X-4", value: b"a" },
+        Header { name: b"X-5", value: b"a" },
+        Header { name: b"X-6", value: b"a" },
+        Header { name: b"X-7", value: b"a" },
+        Header { name: b"X-8", value: b"a" },
+        Header { name: b"X-9", value: b"a" },
+    ];
     // Reuse one compiled ruleset across a populated then empty transaction.
     let isolation_rules = Engine
         .load(concat!(
             "SecRuleEngine On\n",
-            r#"SecRule &REQUEST_HEADERS_NAMES "@eq 1" "id:114,phase:1,deny,status:455,t:length""#,
+            r#"SecRule &REQUEST_HEADERS_NAMES "@eq 2" "id:114,phase:1,deny,status:455,t:length""#,
             "\n",
         ))
         .unwrap();
     assert_eq!(
         isolation_rules
-            .transaction(Request::new("GET").with_headers(&fruits))
+            .transaction(Request::new("GET").with_headers(&ten_headers))
             .process_request_headers()
             .unwrap(),
-        Outcome::Deny {
+            Outcome::Deny {
             status: 455,
             rule_id: 114
         }
@@ -225,9 +239,6 @@ fn request_header_name_count_is_transformed_before_numeric_matching() {
             .transaction(Request::new("GET"))
             .process_request_headers()
             .unwrap(),
-        Outcome::Deny {
-            status: 455,
-            rule_id: 114
-        }
+        Outcome::Continue
     );
 }
