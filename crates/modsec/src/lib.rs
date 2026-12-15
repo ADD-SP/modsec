@@ -1033,6 +1033,7 @@ impl RuleSet {
         state.set_web_app_id(self.web_app_id.as_bytes());
         Transaction {
             ruleset: self,
+            mode: self.mode,
             request,
             observer_transaction_id: NEXT_OBSERVER_TRANSACTION_ID.fetch_add(1, Ordering::Relaxed),
             processed: false,
@@ -2430,6 +2431,8 @@ impl EngineConfig {
 /// request headers independently and at most once.
 pub struct Transaction<'s, 'r> {
     ruleset: &'s RuleSet,
+    /// Effective engine mode owned by this transaction; the shared ruleset remains immutable.
+    mode: RuleEngineMode,
     request: Request<'r>,
     observer_transaction_id: u64,
     processed: bool,
@@ -2900,7 +2903,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             Some(RequestBodyAttachError::AlreadyPresent)
         } else if self.processing_failed
             || self.request_headers_intervened
-            || self.ruleset.mode == RuleEngineMode::Off
+            || self.mode == RuleEngineMode::Off
         {
             Some(RequestBodyAttachError::TooLate)
         } else if !self.processed {
@@ -3152,7 +3155,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             return Ok(Outcome::Continue);
         }
         self.processed = true;
-        if self.ruleset.mode == RuleEngineMode::Off {
+        if self.mode == RuleEngineMode::Off {
             self.observe_phase(PhaseBoundary::Finished, Some(PhaseResult::Continue));
             return Ok(Outcome::Continue);
         }
@@ -3215,7 +3218,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
         let evaluated = evaluate::request_headers(
             evaluate::EvaluationStage {
                 phase: 1,
-                mode: self.ruleset.mode,
+                mode: self.mode,
             },
             &self.ruleset.rules,
             &evaluation_request,
@@ -3543,7 +3546,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
         // of whether phase-four inspection is enabled or the MIME type is selected.
         if exceeds
             && self.ruleset.response_body_limit_action == request_body::BodyLimitAction::Reject
-            && self.ruleset.mode == RuleEngineMode::On
+            && self.mode == RuleEngineMode::On
         {
             self.response_body_processed = true;
             // Phase five is allowed to inspect only the body retained by phase
@@ -3784,7 +3787,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
         let evaluated = evaluate::request_headers(
             evaluate::EvaluationStage {
                 phase,
-                mode: self.ruleset.mode,
+                mode: self.mode,
             },
             &self.ruleset.rules,
             &request,
