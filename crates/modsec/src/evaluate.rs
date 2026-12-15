@@ -870,7 +870,6 @@ pub(super) fn request_headers(
                                             &combined_size_match_bytes(
                                                 selector,
                                                 &value.bytes,
-                                                request,
                                             ),
                                             transformations,
                                             unicode_map,
@@ -2693,7 +2692,6 @@ pub(super) fn request_headers(
 fn combined_size_match_bytes<'a>(
     selector: &str,
     bytes: &'a [u8],
-    request: &crate::Request<'_>,
 ) -> std::borrow::Cow<'a, [u8]> {
     if !selector.eq_ignore_ascii_case("ARGS_COMBINED_SIZE")
         || bytes.is_empty()
@@ -2703,27 +2701,9 @@ fn combined_size_match_bytes<'a>(
     }
 
     if bytes == b"0" {
-        // Paired native evidence distinguishes the URI `?=` zero-sized
-        // argument from an empty collection. Other zero-sized host/body
-        // sources retain their prior projection until measured separately.
-        // Only the URI query component can provide evidence for the measured
-        // `?=` representation. A fragment is not part of the query (and is
-        // never sent in an HTTP request target), so an `=` there must not turn
-        // an otherwise empty scalar into numeric text.
-        let query_has_assignment = request
-            .uri()
-            .split(|byte| *byte == b'#')
-            .next()
-            .and_then(|without_fragment| {
-                without_fragment
-                    .iter()
-                    .position(|byte| *byte == b'?')
-                    .map(|index| &without_fragment[index + 1..])
-            })
-            .is_some_and(|query| query.contains(&b'='));
-        if !query_has_assignment {
-            return std::borrow::Cow::Borrowed(&[]);
-        }
+        // Keep the pre-existing zero behavior. The paired evidence establishes
+        // nonzero spelling only; zero-valued source provenance is unresolved.
+        return std::borrow::Cow::Borrowed(&[]);
     }
 
     {
