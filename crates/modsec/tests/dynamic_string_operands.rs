@@ -1,6 +1,47 @@
 use modsec::{Engine, Outcome, Request};
 
 #[test]
+fn public_word_and_strmatch_operators_support_negation_and_dynamic_rhs() {
+    let rules = Engine
+        .load(
+            r#"SecRuleEngine On
+SecRule REQUEST_METHOD "@containsWord %{TX.fruit}" "id:911000,phase:1,deny,status:403"
+SecRule REQUEST_METHOD "!@strmatch pear" "id:911001,phase:1,deny,status:404"
+"#,
+        )
+        .unwrap();
+    let mut match_word = rules.transaction(Request::new("POST"));
+    match_word.tx_set("fruit", b"POST").unwrap();
+    assert_eq!(
+        match_word.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 911000
+        }
+    );
+
+    let mut boundary = rules.transaction(Request::new("APPLE"));
+    boundary.tx_set("fruit", b"PP").unwrap();
+    assert_eq!(
+        boundary.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 404,
+            rule_id: 911001
+        }
+    );
+
+    let mut absent = rules.transaction(Request::new("POST"));
+    absent.tx_set("fruit", b"").unwrap();
+    assert_eq!(
+        absent.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 911000
+        }
+    );
+}
+
+#[test]
 fn request_string_operands_expand_current_transaction_tx_bytes() {
     let rules = Engine
         .load(

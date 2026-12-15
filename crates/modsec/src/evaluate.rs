@@ -632,14 +632,28 @@ pub(super) fn request_headers(
                     parameter,
                     negated,
                 } => {
-                    let count = crate::RequestVariables::resolve_with_processor(
-                        request,
-                        selector.as_bytes(),
-                        request_body_processor,
-                        request_body_error,
-                        request_body_error_message,
-                    )
-                    .map_or(0, |values| values.len());
+                    let multipart_key = selector.split_once(':').and_then(|(family, key)| {
+                        family
+                            .eq_ignore_ascii_case("MULTIPART_PART_HEADERS")
+                            .then_some(key)
+                    });
+                    let count = multipart_key
+                        .and_then(|key| {
+                            crate::RequestVariables::multipart_part_header_count(
+                                request,
+                                key.as_bytes(),
+                            )
+                        })
+                        .unwrap_or_else(|| {
+                            crate::RequestVariables::resolve_with_processor(
+                                request,
+                                selector.as_bytes(),
+                                request_body_processor,
+                                request_body_error,
+                                request_body_error_message,
+                            )
+                            .map_or(0, |values| values.len())
+                        });
                     let bytes = count.to_string().into_bytes();
                     let rhs = state.expand_operator_operand_with_request(
                         parameter.as_bytes(),
