@@ -284,6 +284,29 @@ class NativeMessageTests(unittest.TestCase):
 
 @unittest.skipUnless(FIXTURE.exists(), "official local fixture corpus is unavailable")
 class RunnerTests(unittest.TestCase):
+    def test_http_observation_does_not_depend_on_expectation(self):
+        transcript = "request_headers\t0\t0\t0\t\nresponse_headers\t0\t0\t0\t\nresponse_body\t0\t0\t0\t\n"
+        with tempfile.TemporaryDirectory() as directory:
+            root = pathlib.Path(directory)
+            runner = root / "runner"
+            runner.write_text("#!/bin/sh\nprintf '%b' " + repr(transcript) + "\n", encoding="utf-8")
+            runner.chmod(0o755)
+            results = []
+            for expected in (None, 200, 403):
+                case = {"rules": ["SecRuleEngine On"], "request": {"method": "GET", "uri": "/", "headers": {}}, "response": {"status": 201}}
+                if expected is not None:
+                    case["expected"] = {"http_code": expected}
+                fixture = root / f"{len(results)}.json"
+                fixture.write_text(json.dumps([case]), encoding="utf-8")
+                result = subprocess.run(["python3", str(SCRIPT), str(fixture), "0"], env={**os.environ, "MODSEC_REFERENCE_RUNNER": str(runner)}, text=True, capture_output=True)
+                results.append((result, json.loads(result.stdout)))
+        self.assertEqual([o["observed_http_code"] for _, o in results], [201, 201, 201])
+        self.assertEqual([o["http_status_observation"]["source"] for _, o in results], ["supplied_host_status"] * 3)
+        self.assertIsNone(results[0][1]["http_assertion"])
+        self.assertEqual(results[1][1]["http_assertion"], "mismatch")
+        self.assertEqual(results[2][1]["http_assertion"], "mismatch")
+        self.assertEqual([o["stages"] for _, o in results], [results[0][1]["stages"]] * 3)
+
     def test_server_log_regex_is_evaluated_against_retained_bytes(self):
         record = {"title": "benign server log regex KAT", "rules": ["SecRuleEngine On",
                   'SecRule REQUEST_URI "@streq /" "id:987657,phase:1,pass,log,msg:\'benign marker\'"'],
