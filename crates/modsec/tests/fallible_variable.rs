@@ -1,4 +1,7 @@
-use modsec::{Engine, EngineConfig, Outcome, Request, Variable, VariableError};
+use modsec::{
+    Action, ActionContext, ActionError, Engine, EngineConfig, Outcome, Request, Variable,
+    VariableError,
+};
 use std::{
     error::Error,
     fmt, fs,
@@ -8,6 +11,14 @@ use std::{
 
 #[derive(Debug)]
 struct Fruit;
+#[derive(Debug)]
+struct Mark;
+impl Action for Mark {
+    fn execute(&self, context: &mut ActionContext<'_>) -> Result<(), ActionError> {
+        context.add_label("matched");
+        Ok(())
+    }
+}
 #[derive(Debug, PartialEq, Eq)]
 struct FruitFailure;
 impl fmt::Display for FruitFailure {
@@ -43,8 +54,9 @@ impl Variable for Fruit {
 fn rules() -> modsec::RuleSet {
     let mut config = EngineConfig::new();
     config.variables_mut().register("fruit", Fruit).unwrap();
+    config.actions_mut().register("mark", Mark).unwrap();
     Engine.load_with_config(
-        "SecRuleEngine On\nSecRule FRUIT \"@streq pear\" \"id:1,phase:1,pass\"\nSecAction \"id:2,phase:1,pass\"",
+        "SecRuleEngine On\nSecRule FRUIT \"@streq pear\" \"id:1,phase:1,mark,pass\"\nSecAction \"id:2,phase:1,pass\"",
         &config,
     ).unwrap()
 }
@@ -61,7 +73,7 @@ fn file_rules() -> (PathBuf, modsec::RuleSet) {
     fs::create_dir_all(&root).unwrap();
     fs::write(
         root.join("child.conf"),
-        "SecRule FRUIT \"@streq pear\" \"id:3,phase:1,pass\"\nSecAction \"id:4,phase:1,pass\"\n",
+        "SecRule FRUIT \"@streq pear\" \"id:3,phase:1,mark,pass\"\nSecAction \"id:4,phase:1,pass\"\n",
     )
     .unwrap();
     fs::write(
@@ -71,6 +83,7 @@ fn file_rules() -> (PathBuf, modsec::RuleSet) {
     .unwrap();
     let mut config = EngineConfig::new();
     config.variables_mut().register("fruit", Fruit).unwrap();
+    config.actions_mut().register("mark", Mark).unwrap();
     let loaded = Engine
         .load_file_with_config(root.join("main.conf"), &config)
         .unwrap();
@@ -85,13 +98,16 @@ fn fallible_request_provider_distinguishes_empty_missing_and_error() {
         success.process_request_headers().unwrap(),
         Outcome::Continue
     );
+    assert_eq!(success.labels(), ["matched"]);
     let mut empty = rules.transaction(Request::new("EMPTY"));
     assert_eq!(empty.process_request_headers().unwrap(), Outcome::Continue);
+    assert!(empty.labels().is_empty());
     let mut missing = rules.transaction(Request::new("OTHER"));
     assert_eq!(
         missing.process_request_headers().unwrap(),
         Outcome::Continue
     );
+    assert!(missing.labels().is_empty());
     let mut failed = rules.transaction(Request::new("ERR"));
     let err = failed.process_request_headers().unwrap_err();
     let modsec::TransactionError::Variable(provider) = err else {
@@ -102,8 +118,10 @@ fn fallible_request_provider_distinguishes_empty_missing_and_error() {
             .source()
             .is_some_and(|source| source.downcast_ref::<FruitFailure>().is_some())
     );
+    assert!(failed.labels().is_empty());
     let mut later = rules.transaction(Request::new("GET"));
     assert_eq!(later.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(later.labels(), ["matched"]);
 }
 
 #[test]
@@ -128,6 +146,10 @@ fn provider_is_used_for_include_loaded_rules_and_scoped_threads() {
                         );
                     } else {
                         assert_eq!(result.unwrap(), Outcome::Continue);
+                        assert_eq!(
+                            tx.labels().iter().any(|label| label == "matched"),
+                            method == "GET"
+                        );
                     }
                 })
             })
