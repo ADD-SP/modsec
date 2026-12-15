@@ -33,4 +33,12 @@ class BatchKat(unittest.TestCase):
             src.write_text('{"files":[]}')
             with self.assertRaisesRegex(ValueError, 'digest does not identify'):
                 batch(inv,[],**kw)
+    def test_inventory_provenance_source_mismatch_is_rejected(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d); parsed=root/'parsed.json'; claimed=root/'claimed.json'; cfg=root/'config'
+            inv={'files':[]}
+            import json
+            parsed.write_text(json.dumps(inv)); claimed.write_text(json.dumps({'files':[{'path':'other'}]})); cfg.write_text('fruit config')
+            with self.assertRaisesRegex(ValueError, 'does not identify'):
+                batch(inv,[],root=d,digest_source='v',source_path=str(claimed),config_path=str(cfg),output_dir='raw')
 if __name__=='__main__': unittest.main()
