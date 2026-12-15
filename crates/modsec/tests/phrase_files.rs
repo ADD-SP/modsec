@@ -1,4 +1,4 @@
-use modsec::{Engine, Outcome, Request};
+use modsec::{Engine, Outcome, Request, SourceError};
 use std::{
     fs,
     path::PathBuf,
@@ -13,8 +13,11 @@ impl Fixture {
             .duration_since(UNIX_EPOCH)
             .unwrap()
             .as_nanos();
-        let path = std::env::temp_dir().join(format!("modsec-phrase-public-{nonce}"));
-        fs::create_dir_all(&path).unwrap();
+        let path = std::env::temp_dir().join(format!(
+            "modsec-phrase-public-{}-{nonce}",
+            std::process::id()
+        ));
+        fs::create_dir(&path).unwrap();
         Self(path)
     }
     fn write(&self, name: &str, contents: &[u8]) -> PathBuf {
@@ -72,7 +75,13 @@ fn public_file_loading_accepts_empty_and_comment_only_sources_but_reports_missin
     }
     fs::write(&source_path, rule_file("missing.txt")).unwrap();
     let error = Engine.load_file(&source_path).unwrap_err();
-    assert!(error.to_string().contains("phrase"), "{error}");
+    match error {
+        SourceError::RuleAt { path, source } => {
+            assert_eq!(path, fixture.0.join("rules.conf"));
+            assert_eq!(source.line(), 2);
+        }
+        other => panic!("expected missing phrase-file I/O error, got {other:?}"),
+    }
 }
 
 #[test]
