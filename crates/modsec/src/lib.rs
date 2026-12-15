@@ -555,6 +555,7 @@ enum RuleCondition {
         operator: NumericOperator,
         parameter: String,
         negated: bool,
+        transformations: Vec<crate::transformations::PreparedTransformation>,
     },
     /// Apply a byte or numeric operator to a present TX variable value.
     TxValue {
@@ -2406,12 +2407,13 @@ impl<'s, 'r> Transaction<'s, 'r> {
             && self.request_body_processor == "URLENCODED"
             && self.request.request_body().is_some()
         {
-            match parse_form(
+            match crate::fields::parse_form_with_separator(
                 decision.inspected_body(),
                 FormLimits {
                     max_bytes: 1_048_576,
                     max_fields: 10_000,
                 },
+                self.ruleset.argument_separator,
             ) {
                 Ok(mut arguments) => {
                     // ModSecurity applies SecArgumentsLimit to the combined

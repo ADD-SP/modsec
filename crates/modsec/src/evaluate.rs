@@ -960,6 +960,7 @@ pub(super) fn request_headers(
                     operator,
                     parameter,
                     negated,
+                    transformations,
                 } => {
                     let multipart_key = selector.split_once(':').and_then(|(family, key)| {
                         family
@@ -985,13 +986,18 @@ pub(super) fn request_headers(
                             .map_or(0, |values| values.len())
                         });
                     let bytes = count.to_string().into_bytes();
+                    let transformed = apply_rule_transformations(&bytes, transformations, None)?;
                     let rhs = state.expand_operator_operand_with_request(
                         parameter.as_bytes(),
                         Some(request.method()),
                         request,
                     )?;
-                    let yes = crate::operators::negate(operator.evaluate(&bytes, &rhs), *negated);
-                    (yes, Some((bytes, selector.as_bytes().to_vec())))
+                    let yes =
+                        crate::operators::negate(operator.evaluate(&transformed, &rhs), *negated);
+                    (
+                        yes,
+                        Some((transformed.into_owned(), selector.as_bytes().to_vec())),
+                    )
                 }
                 RuleCondition::IpValue {
                     name,

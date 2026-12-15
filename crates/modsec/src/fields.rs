@@ -506,7 +506,7 @@ pub fn parse_query_with_separator(
     parse_form_with_separator(query, limits, separator).map(Some)
 }
 
-fn parse_form_with_separator(
+pub(crate) fn parse_form_with_separator(
     body: &[u8],
     limits: FormLimits,
     separator: u8,
