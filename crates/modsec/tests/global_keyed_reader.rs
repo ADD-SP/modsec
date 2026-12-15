@@ -527,3 +527,72 @@ fn global_setvar_in_chain_is_visible_to_child_only_after_starter_matches() {
         }
     );
 }
+
+#[test]
+fn global_chain_assignments_follow_each_matching_member_without_duplicate_dispatch() {
+    use modsec::collections::GlobalCollection;
+
+    let state = GlobalCollection::new();
+    let host = state.bind();
+    host.set_for("fruit", "child", b"unset".to_vec()).unwrap();
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecAction \"id:217250,phase:1,initcol:global=fruit,pass,nolog\"\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:217251,phase:1,pass,nolog,chain,setvar:GLOBAL.starter=apple\"\n",
+        "SecRule GLOBAL.starter \"@streq apple\" \"setvar:GLOBAL.child=pear\"\n",
+        "SecRule REQUEST_METHOD \"@streq DELETE\" \"id:217253,phase:1,pass,nolog,setvar:GLOBAL.final=plum\"\n",
+        // The last chain link misses; the already-matched child assignment
+        // remains visible to this independent rule during the same pass.
+        "SecRule GLOBAL.child \"@streq pear\" \"id:217252,phase:1,pass,log,msg:'child marker observed'\"\n",
+    )).unwrap().with_global_state(&state);
+
+    let mut tx = rules.transaction(Request::new("POST"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(
+        host.get_for("fruit", "starter").unwrap(),
+        Some(b"apple".to_vec())
+    );
+    assert_eq!(
+        host.get_for("fruit", "child").unwrap(),
+        Some(b"pear".to_vec())
+    );
+    assert_eq!(host.get_for("fruit", "final").unwrap(), None);
+    assert_eq!(tx.messages().len(), 1);
+    assert_eq!(
+        tx.messages()[0].message.as_deref(),
+        Some("child marker observed")
+    );
+
+    // A fresh GET misses the starter and therefore cannot dispatch either
+    // chain-member assignment or the independent marker rule.
+    let mut fresh = rules.transaction(Request::new("GET"));
+    assert_eq!(fresh.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(fresh.messages().len(), 1);
+    assert_eq!(
+        host.get_for("fruit", "starter").unwrap(),
+        Some(b"apple".to_vec())
+    );
+    assert_eq!(
+        host.get_for("fruit", "child").unwrap(),
+        Some(b"pear".to_vec())
+    );
+
+    let empty_state = GlobalCollection::new();
+    let empty_host = empty_state.bind();
+    let empty_rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecAction \"id:217260,phase:1,initcol:global=fruit,pass,nolog\"\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:217261,phase:1,pass,nolog,chain,setvar:GLOBAL.starter=apple\"\n",
+        "SecRule GLOBAL.starter \"@streq apple\" \"setvar:GLOBAL.child=pear\"\n",
+        "SecRule REQUEST_METHOD \"@streq DELETE\" \"id:217262,phase:1,pass,nolog,setvar:GLOBAL.final=plum\"\n",
+        "SecRule GLOBAL.child \"@streq pear\" \"id:217263,phase:1,pass,log,msg:'child marker observed'\"\n",
+    )).unwrap().with_global_state(&empty_state);
+    let mut starter_miss = empty_rules.transaction(Request::new("GET"));
+    assert_eq!(
+        starter_miss.process_request_headers().unwrap(),
+        Outcome::Continue
+    );
+    assert!(starter_miss.messages().is_empty());
+    assert_eq!(empty_host.get_for("fruit", "starter").unwrap(), None);
+    assert_eq!(empty_host.get_for("fruit", "child").unwrap(), None);
+}
