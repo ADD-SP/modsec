@@ -247,7 +247,10 @@ fn parameterized_actions_load_through_include_and_share_across_scoped_threads() 
     std::fs::write(&parent, "SecRuleEngine On\nInclude fruit.conf\n").unwrap();
 
     let rules = Engine
-        .load_file_with_config(&parent, &modsec::EngineConfig::default().with_actions(actions))
+        .load_file_with_config(
+            &parent,
+            &modsec::EngineConfig::default().with_actions(actions),
+        )
         .unwrap();
     std::thread::scope(|scope| {
         for _ in 0..6 {
