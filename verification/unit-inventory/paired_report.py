@@ -62,7 +62,7 @@ def report(discovery, native, rust):
         if malformed_rows:
             attestations[side]["malformed_rows"] = malformed_rows
     left, right = _by_identity(projected["native"]), _by_identity(projected["rust"])
-    keys = list(dict.fromkeys([*left, *right]))
+    keys = sorted(set(left) | set(right))
     comparisons = []
     for key in keys:
         lrows, rrows = left.get(key, []), right.get(key, [])
@@ -89,7 +89,11 @@ def report(discovery, native, rust):
                             "native_actual": lv if valid else None, "rust_actual": rv if valid else None})
     inventory = project_outcomes.project(discovery, [])
     declared = [row for row in inventory if row.get("identity") is not None]
-    declared_keys = [tuple(row["identity"]) for row in declared]
+    def identity_key(identity):
+        """Return identity values in schema order (dict iteration yields keys)."""
+        return (identity["category"], identity["path"], identity["ordinal"])
+
+    declared_keys = [identity_key(row["identity"]) for row in declared]
     unique_declared = set(declared_keys)
     # Keep a one-for-one declaration ledger, including repeated identities and
     # each declaration's own digest. Pair comparisons intentionally group by
@@ -97,7 +101,7 @@ def report(discovery, native, rust):
     comparison_by_key = {tuple(item["identity"]): item for item in comparisons}
     declared_case_ledger = []
     for row in declared:
-        key = tuple(row["identity"])
+        key = identity_key(row["identity"])
         pair = comparison_by_key.get(key)
         # The discovery ledger is the denominator. Attach the observations
         # that were (or were not) available for this exact declared identity;
