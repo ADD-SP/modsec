@@ -72,14 +72,26 @@ fn explicit_json_arguments_are_combined_but_not_post_form_arguments() {
 
     // Query arguments remain combined ARGS, not POST-specific arguments.
     assert_eq!(
-        run_uri("ARGS:pear", b"GET", b"/?pear=ripe", b"", b"application/json"),
+        run_uri(
+            "ARGS:pear",
+            b"GET",
+            b"/?pear=ripe",
+            b"",
+            b"application/json"
+        ),
         Outcome::Deny {
             status: 403,
             rule_id: 810002
         }
     );
     assert_eq!(
-        run_uri("ARGS_POST:pear", b"GET", b"/?pear=ripe", b"", b"application/json"),
+        run_uri(
+            "ARGS_POST:pear",
+            b"GET",
+            b"/?pear=ripe",
+            b"",
+            b"application/json"
+        ),
         Outcome::Continue
     );
 }
