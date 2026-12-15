@@ -120,11 +120,15 @@ fn level_four_pairs_fruit_message_markers_with_the_matching_transaction() {
     }
     let output = fs::read_to_string(&path).unwrap();
     assert_eq!(
-        output.matches("message_retained:phase:1:rule:731101:occurrence:0").count(),
+        output
+            .matches("message_retained:phase:1:rule:731101:occurrence:0")
+            .count(),
         1
     );
     assert_eq!(
-        output.matches("message_retained:phase:1:rule:731102:occurrence:0").count(),
+        output
+            .matches("message_retained:phase:1:rule:731102:occurrence:0")
+            .count(),
         1
     );
     assert!(!output.contains("apple marker"));
