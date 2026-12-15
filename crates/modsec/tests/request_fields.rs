@@ -2106,6 +2106,122 @@ fn xml_parse_into_args_modes_project_text_and_control_xml_visibility() {
 }
 
 #[test]
+fn xml_argument_limit_counts_query_and_retains_accepted_leaf_prefix() {
+    let rules = |limit: usize| {
+        Engine.load(&format!(
+            "SecRuleEngine On\nSecArgumentsLimit {limit}\nSecParseXmlIntoArgs On\nSecAction \"id:209960,phase:1,pass,ctl:requestBodyProcessor=XML\"\nSecRule &ARGS \"@eq {limit}\" \"id:209961,phase:2,deny,status:461\"\n"
+        )).unwrap()
+    };
+    let body = b"<root><fruit>apple</fruit><fruit>pear</fruit><fruit>plum</fruit></root>";
+
+    // Query plus two XML leaves exactly fills the same cap of three.
+    let exact_body = b"<root><fruit>apple</fruit><fruit>pear</fruit></root>";
+    let exact_bound_rules = rules(3);
+    let mut exact_bound = exact_bound_rules
+        .transaction(Request::with_uri(b"POST", b"/?prior=query").with_request_body(exact_body));
+    exact_bound.process_request_headers().unwrap();
+    assert_eq!(
+        exact_bound.process_request_body().unwrap(),
+        Outcome::Deny {
+            status: 461,
+            rule_id: 209961
+        }
+    );
+    assert!(!exact_bound.request_body_error());
+    assert_eq!(exact_bound.request_body_arguments().unwrap().len(), 2);
+    assert_eq!(
+        exact_bound.request_body_arguments().unwrap()[0]
+            .name
+            .as_bytes(),
+        b"xml.root.fruit"
+    );
+
+    // Three leaves plus the query exceed the cap; the processor error remains
+    // visible to later phases while preserving the accepted prefix.
+    let exact_rules = rules(3);
+    let mut exact = exact_rules
+        .transaction(Request::with_uri(b"POST", b"/?prior=query").with_request_body(body));
+    exact.process_request_headers().unwrap();
+    assert_eq!(
+        exact.process_request_body().unwrap(),
+        Outcome::Deny {
+            status: 461,
+            rule_id: 209961
+        }
+    );
+    assert_eq!(
+        exact
+            .request_body_arguments()
+            .unwrap()
+            .iter()
+            .map(|a| a.value.as_bytes())
+            .collect::<Vec<_>>(),
+        [&b"apple"[..], &b"pear"[..]]
+    );
+    assert!(exact.request_body_error());
+    assert_eq!(exact.request_body_arguments().unwrap().len(), 2);
+    assert_eq!(
+        exact
+            .request_body_arguments()
+            .unwrap()
+            .iter()
+            .map(|a| a.name.as_bytes())
+            .collect::<Vec<_>>(),
+        [&b"xml.root.fruit"[..], &b"xml.root.fruit"[..]]
+    );
+
+    // With one slot left, the second leaf exceeds the combined cap.
+    let extra_rules = rules(2);
+    let mut extra = extra_rules
+        .transaction(Request::with_uri(b"POST", b"/?prior=query").with_request_body(body));
+    extra.process_request_headers().unwrap();
+    assert_eq!(
+        extra.process_request_body().unwrap(),
+        Outcome::Deny {
+            status: 461,
+            rule_id: 209961
+        }
+    );
+    assert_eq!(
+        extra
+            .request_body_arguments()
+            .unwrap()
+            .iter()
+            .map(|a| a.value.as_bytes())
+            .collect::<Vec<_>>(),
+        [&b"apple"[..]]
+    );
+    assert!(extra.request_body_error());
+    assert_eq!(extra.request_body_arguments().unwrap().len(), 1);
+    assert_eq!(
+        extra.request_body_arguments().unwrap()[0].name.as_bytes(),
+        b"xml.root.fruit"
+    );
+
+    // Fresh no-query control confirms XML leaves still project normally.
+    let fresh_rules = rules(3);
+    let mut fresh =
+        fresh_rules.transaction(Request::with_uri(b"POST", b"/").with_request_body(body));
+    fresh.process_request_headers().unwrap();
+    assert_eq!(
+        fresh.process_request_body().unwrap(),
+        Outcome::Deny {
+            status: 461,
+            rule_id: 209961
+        }
+    );
+    assert_eq!(fresh.request_body_arguments().unwrap().len(), 3);
+    assert!(
+        fresh
+            .request_body_arguments()
+            .unwrap()
+            .iter()
+            .all(|a| a.name.as_bytes() == b"xml.root.fruit")
+    );
+    assert!(!fresh.request_body_error());
+}
+
+#[test]
 fn xml_argument_names_use_full_element_paths_for_keyed_lookup() {
     for (body, key, old_key) in [
         (

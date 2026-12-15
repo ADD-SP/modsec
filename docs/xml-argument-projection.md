@@ -20,4 +20,10 @@ The recorded integrated-head checks also include `cargo test --workspace --locke
 
 ## Limits
 
+When XML text leaves exceed `SecArgumentsLimit` after accounting for query
+arguments, the processor retains the accepted leaf prefix and reports a
+request-body processing error. A phase-two rule can still observe that prefix.
+The paired over-limit observations and their limits are recorded in
+`verification/gaps/XML-ARGS-LEAF-001.md`.
+
 Evidence and behavior are limited to simple, well-formed, local XML element text and ordinary in-memory public-API probes. Advanced XML, namespaces, malformed XML, DTD/entities, external resources, and instrumentation are excluded. The result makes no claim about broader XML processor behavior.
