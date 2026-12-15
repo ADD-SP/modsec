@@ -159,6 +159,25 @@ fn legacy_phase_hook_still_receives_context_events_once() {
 }
 
 #[test]
+fn typed_body_failure_keeps_prefix_message_without_failed_rule_message() {
+    use modsec::Header;
+    let observer = Messages::default();
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:630,phase:1,pass,msg:'prefix'\"\n",
+        "SecRule MULTIPART_STRICT_ERROR \"@streq 0\" \"id:631,phase:2,pass,msg:'failed'\"\n",
+    )).unwrap().with_phase_observer(observer.clone());
+    let headers = [Header { name: b"Content-Type", value: b"multipart/form-data; boundary=b" }];
+    let mut tx = rules.transaction(Request::new("POST").with_headers(&headers).with_request_body(b"not multipart"));
+    tx.process_request_headers().unwrap();
+    assert!(matches!(tx.process_request_body(), Err(modsec::TransactionError::RequestBodyProcessing(_))));
+    assert_eq!(tx.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>(), vec![630]);
+    let e = observer.0.lock().unwrap();
+    assert_eq!(e.len(), 1);
+    assert_eq!((e[0].1,e[0].2,e[0].3), (1,0,630));
+}
+
+#[test]
 fn reports_only_effective_deletions_in_action_order_and_isolates_transactions() {
     let observer = Recorder::default();
     let rules = Engine.load(concat!(

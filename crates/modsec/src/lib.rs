@@ -78,7 +78,7 @@
 //!     }
 //! }
 //! let events = Messages::default();
-//! let rules = Engine.load("SecRuleEngine On\\nSecRule REQUEST_METHOD \\\"@streq GET\\\" \\\"id:7101,phase:1,pass,msg:'fruit'\\\"").unwrap()
+//! let rules = Engine.load(concat!("SecRuleEngine On\n", "SecRule REQUEST_METHOD \"@streq GET\" \"id:7101,phase:1,pass,msg:'fruit'\"")).unwrap()
 //!     .with_phase_observer(events.clone());
 //! let mut tx = rules.transaction(Request::new("GET"));
 //! tx.process_request_headers().unwrap();
