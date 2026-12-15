@@ -80,7 +80,14 @@ fn target_update_metadata_targets_match_as_in_v3_0_17() {
                 );
                 assert_eq!(
                     direct_tx.process_response_headers().unwrap(),
-                    if is_positive { Outcome::Deny { status: 493, rule_id: id } } else { Outcome::Continue }
+                    if is_positive {
+                        Outcome::Deny {
+                            status: 493,
+                            rule_id: id,
+                        }
+                    } else {
+                        Outcome::Continue
+                    }
                 );
             } else {
                 assert_eq!(
@@ -112,12 +119,26 @@ fn target_update_metadata_targets_match_as_in_v3_0_17() {
                 );
                 assert_eq!(
                     update_tx.process_response_headers().unwrap(),
-                    if is_positive { Outcome::Deny { status: 493, rule_id: id } } else { Outcome::Continue }
+                    if is_positive {
+                        Outcome::Deny {
+                            status: 493,
+                            rule_id: id,
+                        }
+                    } else {
+                        Outcome::Continue
+                    }
                 );
             } else {
                 assert_eq!(
                     update_tx.process_request_headers().unwrap(),
-                    if is_positive { Outcome::Deny { status: 493, rule_id: id } } else { Outcome::Continue }
+                    if is_positive {
+                        Outcome::Deny {
+                            status: 493,
+                            rule_id: id,
+                        }
+                    } else {
+                        Outcome::Continue
+                    }
                 );
             }
         }
