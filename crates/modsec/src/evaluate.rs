@@ -371,7 +371,9 @@ pub(super) fn request_headers(
                         let custom_resolved = custom_variables
                             .get(selector_index)
                             .and_then(|variable| variable.as_ref())
-                            .and_then(|variable| variable.resolve_values(selector.as_bytes()));
+                            .and_then(|variable| {
+                                variable.resolve_values_with_request(selector.as_bytes(), request)
+                            });
                         let candidate_values = if selector.eq_ignore_ascii_case("RESPONSE_PROTOCOL")
                             && phase != 3
                         {
