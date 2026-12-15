@@ -304,6 +304,7 @@ fn typed_body_failure_keeps_prefix_message_without_failed_rule_message() {
         .load(concat!(
             "SecRuleEngine On\n",
             "SecRule REQUEST_METHOD \"@streq POST\" \"id:630,phase:1,pass,msg:'prefix'\"\n",
+            "SecRule REQUEST_METHOD \"@streq POST\" \"id:632,phase:1,pass,msg:'also retained'\"\n",
             "SecRule MULTIPART_STRICT_ERROR \"@streq 0\" \"id:631,phase:2,pass,msg:'failed'\"\n",
         ))
         .unwrap()
@@ -324,22 +325,20 @@ fn typed_body_failure_keeps_prefix_message_without_failed_rule_message() {
     ));
     assert_eq!(
         tx.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>(),
-        vec![630]
+        vec![630, 632]
     );
     assert_eq!(tx.message_contexts().len(), tx.messages().len());
-    assert_eq!(
-        tx.message_contexts()[0].transaction_id,
-        tx.observer_transaction_id()
-    );
-    assert_eq!(tx.message_contexts()[0].phase, 1);
-    assert_eq!(
-        tx.message_contexts()[0].decision,
-        modsec::RuleMessageDecision::Ordinary
-    );
-    assert_eq!(tx.message_contexts()[0].status, None);
+    for (record, context) in tx.messages().iter().zip(tx.message_contexts()) {
+        assert_eq!(context.transaction_id, tx.observer_transaction_id());
+        assert_eq!(context.phase, 1);
+        assert_eq!(context.decision, modsec::RuleMessageDecision::Ordinary);
+        assert_eq!(context.status, None);
+        assert_eq!(record.message.as_deref().is_some(), true);
+    }
     let e = observer.0.lock().unwrap();
-    assert_eq!(e.len(), 1);
+    assert_eq!(e.len(), 2);
     assert_eq!((e[0].1, e[0].2, e[0].3), (1, 0, 630));
+    assert_eq!((e[1].1, e[1].2, e[1].3), (1, 1, 632));
 }
 
 #[test]
