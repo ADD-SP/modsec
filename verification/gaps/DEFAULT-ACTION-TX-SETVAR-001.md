@@ -13,3 +13,9 @@ Designer agent agent-1948 measured installed unmodified public libmodsecurity v3
 `crates/modsec/tests/default_action_setvar.rs` preserves assignment/miss, repeated increment, explicit/default ordering, deletion, phase scope, fresh transactions, and rejected unsupported target/macro forms. Run with `cargo test -p modsec --locked --test default_action_setvar`.
 
 The compiler stores supported literal scalar TX defaults in existing metadata and schedules them as ordinary typed `RuleAction::SetVar` actions after rule actions, so the existing matched-rule action executor governs application. Unsupported targets/macros are rejected rather than silently accepted. Chain/child semantics and relative action timing remain out of scope and are not inferred.
+
+## Reviewer-accessible native evidence
+
+The native probe archive is committed at `verification/evidence/T830-native-evidence.tar.gz` (SHA-256 `ca4fa95df3304e9e1dfaff91a609a2a8c3be7250e1f43b439f9354270c833feb`). It contains the measured fixtures, probe source, environment/version details, configure log, raw output and report. This in-repository copy makes the underlying evidence available to reviewers without artifact-service access.
+
+On the current PR head, `RUSTFLAGS='-D warnings' cargo build --workspace --locked` completed successfully. No new dependencies or unsafe code are part of this evidence-access update.
