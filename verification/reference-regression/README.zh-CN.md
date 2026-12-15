@@ -93,3 +93,5 @@ v3.0.17 上游 JSON 回归运行器位于 `test/regression/regression.cc` 和 `r
 不会按位置推断事务，也不会虚构缺失或跳过的观测。生产者阶段记录和断言处置均予保留。
 未观测或绑定不符的记录不产生实际值；非完整阶段观测的记录证据标记为不可靠。此功能仅用于报告，
 测试使用合成标签，不读取语料。
+
+批处理子进程非零退出时，若 stdout 仍包含结构有效的 JSON 观测（对象且 `stages` 为数组），适配器会保留原始观测、退出码及有界 stdout/stderr，并将用例整体标记为 `failure` / `child_nonzero_result_valid`。有可靠结构化证据的单项谓词照常记录匹配或不匹配；进程非零仍绝不计成功。无效或缺失 JSON、超时、启动失败均不推断观测，相关断言保持未评估。`python3 -m unittest verification.reference-regression.test_batch_inventory verification.reference-regression.test_runner.BatchIntegrationKats` 使用合成夹具检验此行为，不读取或执行官方测试语料。

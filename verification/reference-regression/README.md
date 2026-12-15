@@ -70,9 +70,7 @@ the exact source file bytes. Join on all four fields; basename and legacy
 display `source` alone are not unique. `raw_case` preserves per-case
 expectations. Invalid/unreadable JSON and invalid root shape are file-scoped
 records (no invented case ordinal); child launch, timeout, nonzero exit, and
-malformed JSON output are case-scoped and retain the declared case. Successful
-child JSON is marked `execution: child_result_valid`, not proof of assertion
-success or compatibility. Malformed and nonzero child results retain bounded,
+malformed JSON output are case-scoped and retain the declared case. A structurally valid child JSON observation is retained even on nonzero exit; the row remains a failure (`child_nonzero_result_valid`) and keeps its exit code/output, while individual predicates are evaluated only against reliable structured observations. This separates an assertion failure from unavailable transport without treating the process as successful. Malformed child results retain bounded,
 JSON-safe stdout/stderr snippets (16 KiB each) and full-stream byte counts and
 SHA-256 digests; timeout rows retain any output captured by the subprocess API.
 Earlier rows remain available if a later case fails.
@@ -96,8 +94,7 @@ JSONL 记录保留解析后的原始用例及成功的原生观测，末尾给�
 文件内从零开始的 `ordinal`，以及精确源文件字节的 SHA-256。连接时使用全部四项；仅文件名
 或旧展示字段 `source` 不唯一。`raw_case` 保留该用例预期。JSON 无效/不可读及根形状无效
 属于文件级记录（不虚构用例序号）；子进程启动失败、超时、非零退出及 JSON 输出格式错误
-属于用例级记录，并保留声明的用例。成功解析子进程 JSON 不证明断言成功或兼容；后续用例
-失败不影响此前记录。Rust 批处理适配器尚未实现对应清单/连接语义，仍属后续工作。
+属于用例级记录，并保留声明的用例。即使非零退出，只要 stdout 是结构有效的观测 JSON，也会保留观测、退出码和有界输出，并将整行标为失败；单项断言仅按可靠结构化证据判定。此举区分断言失败与传输不可用，不会把非零进程当作成功。无有效 JSON 时断言保持未评估。后续用例失败不影响此前记录。
 
 适配器将请求及响应头、夹具中的响应状态码（缺省时才使用 200）及字符串数组正文分块传入原生公开 API。在请求头、（如有）请求正文、响应头和响应正文阶段后，记录每阶段返回码及结构化干预字段（是否存在/是否中断、状态码和 URL）。夹具的 `http_code` 与最后一次观测到的干预比较；没有干预时按 200 处理。阶段观测用于诊断。遇到不支持的数据形状或格式错误的运行器输出时明确失败。第一个回归记录是解析错误，因此使用 `action-block.json` 的第二条记录。
 
