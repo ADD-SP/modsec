@@ -7,6 +7,54 @@ IDENTITY = ("suite", "revision", "root", "relative_path", "source_sha256", "ordi
 # Extending the schema requires an explicit field contract and corresponding tests.
 ACTUAL_SCHEMA = {"status": frozenset(("apple", "banana", "orange"))}
 
+NATIVE_BATCH_SCHEMA = "modsec-reference-run-batch/v1"
+
+
+def adapt_native_batch(record, manifest):
+    """Attest and project one run_batch.py record using an explicit v1 binding.
+
+    Producer format has no embedded schema tag: manifest attests source file/hash
+    and producer identity. Never manufacture absent stage observations.
+    """
+    if not isinstance(record, dict) or not isinstance(manifest, dict):
+        raise ValueError("record_and_manifest_must_be_objects")
+    if manifest.get("producer_schema") != NATIVE_BATCH_SCHEMA:
+        raise ValueError("unsupported_native_producer_schema")
+    required = ("source_root", "relative_path", "source_sha256", "ordinal")
+    if any(type(manifest.get(k)) is not type(record.get(k)) or manifest.get(k) != record.get(k)
+           for k in required):
+        raise ValueError("native_source_attestation_mismatch")
+    ordinal = manifest.get("ordinal")
+    if type(ordinal) is not int or ordinal < 0:
+        raise ValueError("invalid_native_ordinal")
+    source_stages = record.get("observation", {}).get("stages") if isinstance(record.get("observation"), dict) else None
+    if not isinstance(source_stages, list):
+        source_stages = []
+    projected = []
+    mapping = manifest.get("stage_bindings")
+    if not isinstance(mapping, list):
+        raise ValueError("stage_bindings_must_be_list")
+    for binding in mapping:
+        if not isinstance(binding, dict) or type(binding.get("source_index")) is not int or type(binding.get("stage")) is not str or type(binding.get("transaction")) is not str:
+            raise ValueError("invalid_native_stage_binding")
+        index = binding["source_index"]
+        matches = [s for s in source_stages if isinstance(s, dict) and s.get("phase") == binding.get("source_phase")]
+        # Bind by declared original list index, not by phase search or guessed identity.
+        observed = source_stages[index] if 0 <= index < len(source_stages) else None
+        if observed is not None and (not isinstance(observed, dict) or observed.get("phase") != binding.get("source_phase")):
+            observed = None
+        item = {"stage": binding["stage"], "transaction": binding["transaction"]}
+        if observed is not None:
+            item["status"] = observed.get("status")
+            item["original"] = observed
+        projected.append(item)
+    return {"suite": manifest.get("suite"), "revision": manifest.get("revision"),
+            "root": record.get("source_root"), "relative_path": record.get("relative_path"),
+            "source_sha256": record.get("source_sha256"), "ordinal": ordinal,
+            "base": manifest.get("base"), "reliability": "reliable" if record.get("execution") == "child_result_valid" and record.get("child_exit_code") == 0 else "unreliable",
+            "raw_reference": manifest.get("raw_reference"), "original": record,
+            "assertion": record.get("http_assertion"), "observation": {"stages": projected}}
+
 
 def _stage(record, section, identity):
     parent = record.get(section)

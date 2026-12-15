@@ -107,3 +107,29 @@ class ProjectionTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+class NativeProducerAdapterTests(unittest.TestCase):
+    def test_manifest_attested_run_batch_shape_projects_only_bound_stage(self):
+        from stage_projection import adapt_native_batch, NATIVE_BATCH_SCHEMA
+        record = {"source_root":"/fixtures", "relative_path":"x.json", "source_sha256":"a"*64,
+                  "ordinal":0, "status":"observed", "execution":"child_result_valid", "child_exit_code":0,
+                  "http_assertion":"mismatch", "observation":{"stages":[{"phase":"request_headers","status":451}]}}
+        manifest = {"producer_schema":NATIVE_BATCH_SCHEMA, "suite":"synthetic-fruit", "revision":"r1",
+                    "base":"native", "raw_reference":"source:0", "source_root":"/fixtures",
+                    "relative_path":"x.json", "source_sha256":"a"*64, "ordinal":0,
+                    "stage_bindings":[{"source_index":0,"source_phase":"request_headers","stage":"headers","transaction":"txn-1"}]}
+        projected = adapt_native_batch(record, manifest)
+        self.assertEqual(projected["observation"]["stages"][0]["status"], 451)
+        self.assertEqual(projected["original"], record)
+        self.assertEqual(projected["assertion"], "mismatch")
+        record["observation"]["stages"] = []
+        self.assertNotIn("status", adapt_native_batch(record, manifest)["observation"]["stages"][0])
+
+    def test_native_binding_and_attestation_fail_closed(self):
+        from stage_projection import adapt_native_batch
+        n, _, _ = records()
+        n.update({"source_root":"/synthetic", "relative_path":"pear.json", "source_sha256":"a"*64,
+                  "ordinal":0,"observation":{"stages":[]}})
+        m={"producer_schema":"modsec-reference-run-batch/v1", "source_root":"/synthetic",
+           "relative_path":"pear.json", "source_sha256":"a"*64,"ordinal":False,"stage_bindings":[]}
+        with self.assertRaises(ValueError): adapt_native_batch(n,m)
