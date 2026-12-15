@@ -207,7 +207,7 @@ fn reason_belongs_to_saved_record_even_without_msg_text() {
 }
 
 #[test]
-fn omits_raw_byte_reason_when_rule_transforms_the_method() {
+fn transformed_method_reason_retains_original_and_compared_bytes() {
     let rules = Engine
         .load(
             "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq FUJI\" \"id:15,phase:1,pass,log,t:uppercase\"\n",
@@ -219,7 +219,79 @@ fn omits_raw_byte_reason_when_rule_transforms_the_method() {
         Outcome::Continue
     );
     assert_eq!(transaction.messages().len(), 1);
-    assert_eq!(transaction.message_match_reason(0), None);
+    assert_eq!(
+        transaction.message_match_reason(0),
+        Some(&MatchReason::RequestMethodMatch {
+            subject_name: "REQUEST_METHOD".into(),
+            original: b"fuji".to_vec(),
+            transformed: b"FUJI".to_vec(),
+            operator: "@streq".into(),
+            operand: b"FUJI".to_vec(),
+        })
+    );
+}
+
+#[test]
+fn contains_method_reason_and_controls_are_transaction_local() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@contains apple\" \"id:1501,phase:1,pass,msg:'contains'\"\n",
+            "SecAction \"id:1502,phase:1,pass,msg:'later'\"\n",
+        ))
+        .unwrap();
+    for (method, expected) in [(b"pineapple".as_slice(), true), (b"pear", false)] {
+        let mut tx = rules.transaction(Request::new(std::str::from_utf8(method).unwrap()));
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        assert_eq!(tx.messages().len(), if expected { 2 } else { 1 });
+        if expected {
+            assert_eq!(
+                tx.message_match_reason(0),
+                Some(&MatchReason::RequestMethodMatch {
+                    subject_name: "REQUEST_METHOD".into(),
+                    original: method.to_vec(),
+                    transformed: method.to_vec(),
+                    operator: "@contains".into(),
+                    operand: b"apple".to_vec(),
+                })
+            );
+        }
+        assert_eq!(tx.message_match_reason(tx.messages().len() - 1), None);
+    }
+}
+
+#[test]
+fn method_match_reason_survives_macro_expanded_tx_setvar_actions() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecAction \"id:1510,phase:1,pass,nolog,setvar:TX.kind=fruit\"\n",
+            "SecRule REQUEST_METHOD \"@contains apple\" \"id:1511,phase:1,pass,msg:'fruit method',setvar:TX.%{TX.kind}_seen=matched\"\n",
+            "SecRule TX:fruit_seen \"@streq matched\" \"id:1512,phase:1,pass,msg:'destination readback'\"\n",
+        ))
+        .unwrap();
+
+    let mut transaction = rules.transaction(Request::new("pineapple"));
+    assert_eq!(
+        transaction.process_request_headers().unwrap(),
+        Outcome::Continue
+    );
+    assert_eq!(
+        transaction.tx_get("fruit_seen").unwrap(),
+        Some(b"matched".as_slice())
+    );
+    assert_eq!(transaction.messages().len(), 2);
+    assert_eq!(
+        transaction.message_match_reason(0),
+        Some(&MatchReason::RequestMethodMatch {
+            subject_name: "REQUEST_METHOD".into(),
+            original: b"pineapple".to_vec(),
+            transformed: b"pineapple".to_vec(),
+            operator: "@contains".into(),
+            operand: b"apple".to_vec(),
+        })
+    );
+    assert_eq!(transaction.message_match_reason(1), None);
 }
 
 #[test]
@@ -275,6 +347,60 @@ fn ordinary_setvar_reads_only_its_own_rule_revision() {
     assert_eq!(
         second_get.messages().last().unwrap().logdata.as_deref(),
         Some("Fruit-R1|0007||||0008|0008")
+    );
+}
+
+#[test]
+fn current_rule_revision_is_a_scalar_rule_target() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule RULE:rev \"@streq fruit-r1\" \"id:1167,phase:1,pass,rev:fruit-r1,msg:'revision matched'\"\n",
+            "SecRule RULE:rev \"@streq 007\" \"id:1168,phase:1,pass,rev:7,msg:'padded revision did not match'\"\n",
+            "SecRule RULE:rev \"@streq absent\" \"id:1169,phase:1,pass,msg:'missing revision matched'\"\n",
+            "SecRule RULE:REV \"@streq upper\" \"id:1170,phase:1,pass,rev:upper,msg:'upper alias matched'\"\n",
+            "SecRule rule:rev \"@streq lower\" \"id:1171,phase:1,pass,rev:lower,msg:'lower alias matched'\"\n",
+        ))
+        .unwrap();
+    let mut transaction = rules.transaction(Request::new("GET"));
+    transaction.process_request_headers().unwrap();
+    assert_eq!(
+        transaction
+            .messages()
+            .iter()
+            .map(|message| message.rule_id)
+            .collect::<Vec<_>>(),
+        [1167, 1170, 1171]
+    );
+}
+
+#[test]
+fn current_rule_revision_matches_exact_own_value_without_inheritance() {
+    // Native v3.0.17's RULE:rev subject reads the subject rule's own revision,
+    // not the preceding matched rule's metadata. Keep a later marker rule to
+    // prove both successful and unsuccessful subjects continue evaluation.
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@streq GET\" \"id:1170,phase:1,pass,rev:pear,msg:'prior'\"\n",
+            "SecRule RULE:rev \"@streq plum\" \"id:1171,phase:1,pass,rev:plum,setvar:TX.hit=1,msg:'own revision'\"\n",
+            "SecRule TX:hit \"@streq 1\" \"id:1172,phase:1,pass,msg:'hit marker'\"\n",
+            "SecRule RULE:rev \"@streq 007\" \"id:1173,phase:1,pass,rev:007,msg:'padded exact'\"\n",
+            "SecRule RULE:rev \"@streq 7\" \"id:1174,phase:1,pass,rev:7,msg:'plain exact'\"\n",
+            "SecRule RULE:rev \"@streq pear\" \"id:1175,phase:1,pass,msg:'inherited revision'\"\n",
+            "SecRule RULE:rev \"@rx .*\" \"id:1176,phase:1,pass,msg:'absent is a value'\"\n",
+            "SecRule REQUEST_METHOD \"@streq GET\" \"id:1177,phase:1,pass,msg:'tail'\"\n",
+        ))
+        .unwrap();
+    let mut transaction = rules.transaction(Request::new("GET"));
+    transaction.process_request_headers().unwrap();
+    assert_eq!(
+        transaction
+            .messages()
+            .iter()
+            .map(|m| m.rule_id)
+            .collect::<Vec<_>>(),
+        [1170, 1171, 1172, 1173, 1174, 1177]
     );
 }
 
@@ -348,6 +474,107 @@ fn logdata_and_tags_expand_tx_at_message_time_within_each_transaction() {
         .unwrap();
     assert_eq!(record.logdata.as_deref(), Some("missing-"));
     assert_eq!(record.tags, ["fruit:"]);
+}
+
+#[test]
+fn logdata_reads_current_keyed_global_value_after_same_rule_assignment() {
+    use modsec::collections::GlobalCollection;
+
+    let global = GlobalCollection::new();
+    let host = global.bind();
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecAction \"id:215110,phase:1,initcol:global=fruit,pass,nolog\"\n",
+            "SecRule REQUEST_METHOD \"@streq GET\" \"id:215111,phase:1,pass,log,msg:'label',setvar:GLOBAL.label=apple,logdata:'label=%{GLOBAL.label}'\"\n",
+            "SecRule REQUEST_METHOD \"@streq POST\" \"id:215112,phase:1,pass,log,msg:'label',logdata:'label=%{GLOBAL.label}'\"\n",
+            "SecRule REQUEST_METHOD \"@streq PUT\" \"id:215115,phase:1,pass,log,msg:'label',logdata:'label=%{GLOBAL.label}'\"\n",
+        ))
+        .unwrap()
+        .with_global_state(&global);
+
+    let mut absent = rules.transaction(Request::new("PUT"));
+    absent.process_request_headers().unwrap();
+    assert_eq!(absent.messages()[0].logdata.as_deref(), Some("label="));
+
+    let mut first = rules.transaction(Request::new("GET"));
+    assert_eq!(first.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(first.messages()[0].logdata.as_deref(), Some("label=apple"));
+    assert_eq!(
+        host.get_for("fruit", "label").unwrap(),
+        Some(b"apple".to_vec())
+    );
+
+    // A second transaction in the same ruleset reads the existing value.
+    let mut readback = rules.transaction(Request::new("POST"));
+    assert_eq!(
+        readback.process_request_headers().unwrap(),
+        Outcome::Continue
+    );
+    assert_eq!(
+        readback.messages()[0].logdata.as_deref(),
+        Some("label=apple")
+    );
+
+    // Same-key overwrite is visible to retained logdata, and other keys stay isolated.
+    let replacement = Engine
+        .load("SecRuleEngine On\nSecAction \"id:215113,phase:1,initcol:global=fruit,pass,nolog\"\nSecRule REQUEST_METHOD \"@streq GET\" \"id:215114,phase:1,pass,log,msg:'label',setvar:GLOBAL.label=pear,logdata:'label=%{GLOBAL.label}'\"\n")
+        .unwrap()
+        .with_global_state(&global);
+    let mut overwrite = replacement.transaction(Request::new("GET"));
+    overwrite.process_request_headers().unwrap();
+    assert_eq!(
+        overwrite.messages()[0].logdata.as_deref(),
+        Some("label=pear")
+    );
+    assert_eq!(
+        host.get_for("fruit", "label").unwrap(),
+        Some(b"pear".to_vec())
+    );
+    assert_eq!(host.get_for("berry", "label").unwrap(), None);
+
+    // A different selected key does not borrow the value.
+    let berry_rules = Engine
+        .load("SecRuleEngine On\nSecAction \"id:215116,phase:1,initcol:global=berry,pass,nolog\"\nSecRule REQUEST_METHOD \"@streq GET\" \"id:215117,phase:1,pass,log,msg:'label',logdata:'label=%{GLOBAL.label}'\"\n")
+        .unwrap()
+        .with_global_state(&global);
+    let mut other_key = berry_rules.transaction(Request::new("GET"));
+    other_key.process_request_headers().unwrap();
+    assert_eq!(other_key.messages()[0].logdata.as_deref(), Some("label="));
+}
+
+#[test]
+fn logdata_global_readback_after_ordinary_assignment_and_static_control() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_URI \"@streq /seed\" \"id:78411,phase:1,pass,nolog,setvar:GLOBAL.label=apple\"\n",
+            "SecRule REQUEST_URI \"@streq /seed\" \"id:78412,phase:1,pass,log,msg:'macro-readback',logdata:'label=%{GLOBAL.label}'\"\n",
+            "SecRule REQUEST_URI \"@streq /control\" \"id:78413,phase:1,pass,log,msg:'static-control',logdata:'label=STATIC-MARKER'\"\n",
+        ))
+        .unwrap();
+
+    let mut seed = rules.transaction(Request::with_uri(b"GET", b"/seed"));
+    assert_eq!(seed.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(seed.messages().len(), 1);
+    assert_eq!(seed.messages()[0].rule_id, 78412);
+    assert_eq!(
+        seed.messages()[0].message.as_deref(),
+        Some("macro-readback")
+    );
+    assert_eq!(seed.messages()[0].logdata.as_deref(), Some("label=apple"));
+
+    let mut control = rules.transaction(Request::with_uri(b"GET", b"/control"));
+    assert_eq!(
+        control.process_request_headers().unwrap(),
+        Outcome::Continue
+    );
+    assert_eq!(control.messages().len(), 1);
+    assert_eq!(control.messages()[0].rule_id, 78413);
+    assert_eq!(
+        control.messages()[0].logdata.as_deref(),
+        Some("label=STATIC-MARKER")
+    );
 }
 
 #[test]

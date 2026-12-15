@@ -15,8 +15,8 @@ fn apply_rule_transformations<'a>(
     transformations: &[crate::transformations::PreparedTransformation],
     unicode_map: Option<&crate::UnicodeMap>,
 ) -> Result<std::borrow::Cow<'a, [u8]>, TransactionError> {
-    crate::transformations::apply_prepared_sequence(input, transformations, unicode_map)
-        .map_err(TransactionError::Transformation)
+    crate::transformations::apply_prepared_sequence_failure(input, transformations, unicode_map)
+        .map_err(crate::extension::TransformationFailure::into_transaction_error)
 }
 
 pub(super) struct EvaluationStage {
@@ -126,24 +126,27 @@ fn conditions(condition: &RuleCondition) -> Box<dyn Iterator<Item = Condition<'_
 }
 
 fn method_streq_reason(rule: &Rule, method: &[u8]) -> Option<crate::MatchReason> {
-    // The typed explanation currently describes raw byte equality only. If
-    // evaluation transformed the subject or expanded the operand, these AST
-    // bytes are not necessarily the operands that actually matched.
-    if !rule.transformations.is_empty() {
-        return None;
-    }
+    // Explanations are intentionally limited to a single method leaf and a
+    // literal operand: dynamic operands and arbitrary/custom transforms cannot
+    // safely be reconstructed from the compiled declaration.
     let mut leaves = conditions(&rule.condition);
     let (leaf, transformations, _, _) = leaves.next()?;
     if leaves.next().is_some() {
         return None;
     }
-    if transformations.is_some_and(|items| !items.is_empty()) {
-        return None;
-    }
+    let transformations = transformations.unwrap_or(&rule.transformations);
+    let transformed = transformations
+        .iter()
+        .try_fold(method.to_vec(), |value, item| match item {
+            crate::transformations::PreparedTransformation::BuiltIn(
+                crate::transformations::Transformation::Uppercase,
+            ) => Some(value.iter().map(u8::to_ascii_uppercase).collect()),
+            _ => None,
+        });
     match leaf {
         RuleCondition::RequestVariables {
             selectors,
-            operator: MethodOperator::String(crate::operators::StringOperator::Streq),
+            operator: MethodOperator::String(operator),
             parameter,
             negated: false,
             ..
@@ -151,9 +154,24 @@ fn method_streq_reason(rule: &Rule, method: &[u8]) -> Option<crate::MatchReason>
             if parameter.contains("%{") {
                 return None;
             }
-            Some(crate::MatchReason::RequestMethodEquals {
-                method: method.to_vec(),
-                expected: parameter.as_bytes().to_vec(),
+            let transformed = transformed?;
+            if *operator == crate::operators::StringOperator::Streq && transformations.is_empty() {
+                return Some(crate::MatchReason::RequestMethodEquals {
+                    method: method.to_vec(),
+                    expected: parameter.as_bytes().to_vec(),
+                });
+            }
+            let operator = match operator {
+                crate::operators::StringOperator::Streq => "@streq",
+                crate::operators::StringOperator::Contains => "@contains",
+                _ => return None,
+            };
+            Some(crate::MatchReason::RequestMethodMatch {
+                subject_name: "REQUEST_METHOD".into(),
+                original: method.to_vec(),
+                transformed,
+                operator: operator.into(),
+                operand: parameter.as_bytes().to_vec(),
             })
         }
         _ => None,
@@ -568,8 +586,16 @@ pub(super) fn request_headers(
                                     })
                                     .collect::<Vec<_>>()
                             });
-                        let candidate_values = if selector.eq_ignore_ascii_case("HIGHEST_SEVERITY")
+                        let candidate_values = if selector.eq_ignore_ascii_case("RULE:rev")
+                            || selector.eq_ignore_ascii_case("RULE.rev")
                         {
+                            rule.revision.as_ref().map(|revision| {
+                                vec![crate::variables::Value {
+                                    key: None,
+                                    bytes: std::borrow::Cow::Borrowed(revision.as_bytes()),
+                                }]
+                            })
+                        } else if selector.eq_ignore_ascii_case("HIGHEST_SEVERITY") {
                             Some(vec![crate::variables::Value {
                                 key: None,
                                 bytes: std::borrow::Cow::Owned(
@@ -738,7 +764,7 @@ pub(super) fn request_headers(
                                         transformations,
                                         unicode_map,
                                     )
-                                    .map_err(crate::TransactionError::Transformation)?
+                                    .map_err(crate::extension::TransformationFailure::into_transaction_error)?
                                 } else {
                                     vec![
                                         apply_rule_transformations(
@@ -888,7 +914,9 @@ pub(super) fn request_headers(
                                     transformations,
                                     unicode_map,
                                 )
-                                .map_err(TransactionError::Transformation)?
+                                .map_err(
+                                    crate::extension::TransformationFailure::into_transaction_error,
+                                )?
                             } else {
                                 vec![
                                     apply_rule_transformations(
@@ -1242,8 +1270,12 @@ pub(super) fn request_headers(
                     let header_effects: Vec<_> = if matches!(
                         condition,
                         RuleCondition::RequestVariables { selectors, .. }
-                            if selectors.len() == 1
-                                && selectors[0].eq_ignore_ascii_case("REQUEST_HEADERS")
+                            if selectors.iter().all(|selector| {
+                                selector.eq_ignore_ascii_case("REQUEST_HEADERS")
+                                    || selector.get(..16).is_some_and(|prefix| {
+                                        prefix.eq_ignore_ascii_case("REQUEST_HEADERS:")
+                                    })
+                            })
                     ) {
                         leaf_matched_contexts
                             .iter()
@@ -1366,13 +1398,15 @@ pub(super) fn request_headers(
                             request_body_error_message.unwrap_or(""),
                         );
                         state
-                            .expand_message_with_request(
+                            .expand_logdata_with_global(
                                 with_body_error.as_bytes(),
                                 matched
                                     .as_ref()
                                     .map(|(value, name)| (value.as_slice(), name.as_slice())),
                                 Some(request.method()),
                                 request,
+                                global_binding,
+                                global_collection_key.as_deref().unwrap_or(""),
                             )
                             .map(|bytes| String::from_utf8_lossy(&bytes).into_owned())
                     })
@@ -1696,16 +1730,54 @@ pub(super) fn request_headers(
                                 )
                                 .map_err(StateError::from)?;
                         } else {
-                            state.apply_setvar_bytes_with_rule_revision(
-                                expression,
-                                matched
-                                    .as_ref()
-                                    .map(|(value, name)| (value.as_slice(), name.as_slice())),
-                                Some(request.method()),
-                                Some(request),
-                                rule.revision.as_deref().map(str::as_bytes),
-                                Some(rule.id),
-                            )?;
+                            // A standalone unkeyed REQUEST_HEADERS selector is
+                            // reduced to one rule match, but its successful
+                            // candidates each carry a setvar evaluation context.
+                            // Keep rule truth/MATCHED_VAR at the first match while
+                            // applying ordinary TX updates in candidate order.
+                            let header_effects: Vec<_> = if !is_chain
+                                && is_ordinary_tx_setvar(expression)
+                                && !matched_values.is_empty()
+                                && matched_values.iter().all(|(_, name)| {
+                                    name.get(..16).is_some_and(|prefix| {
+                                        prefix.eq_ignore_ascii_case(b"REQUEST_HEADERS:")
+                                    })
+                                }) {
+                                matched_values
+                                    .iter()
+                                    .filter(|(_, name)| {
+                                        name.len() > b"REQUEST_HEADERS:".len()
+                                            && name[..b"REQUEST_HEADERS:".len()]
+                                                .eq_ignore_ascii_case(b"REQUEST_HEADERS:")
+                                    })
+                                    .map(|(value, name)| (value.as_slice(), name.as_slice()))
+                                    .collect()
+                            } else {
+                                Vec::new()
+                            };
+                            if header_effects.is_empty() {
+                                state.apply_setvar_bytes_with_rule_revision(
+                                    expression,
+                                    matched
+                                        .as_ref()
+                                        .map(|(value, name)| (value.as_slice(), name.as_slice())),
+                                    Some(request.method()),
+                                    Some(request),
+                                    rule.revision.as_deref().map(str::as_bytes),
+                                    Some(rule.id),
+                                )?;
+                            } else {
+                                for context in header_effects {
+                                    state.apply_setvar_bytes_with_rule_revision(
+                                        expression,
+                                        Some(context),
+                                        Some(request.method()),
+                                        Some(request),
+                                        rule.revision.as_deref().map(str::as_bytes),
+                                        Some(rule.id),
+                                    )?;
+                                }
+                            }
                         }
                     }
                     if let (Some((name, _)), Some(observer)) = (observed_tx, observer) {
@@ -1845,13 +1917,15 @@ pub(super) fn request_headers(
                 );
                 message.logdata = Some(
                     state
-                        .expand_message_with_request(
+                        .expand_logdata_with_global(
                             with_body_error.as_bytes(),
                             matched
                                 .as_ref()
                                 .map(|(value, name)| (value.as_slice(), name.as_slice())),
                             Some(request.method()),
                             request,
+                            global_binding,
+                            global_collection_key.as_deref().unwrap_or(""),
                         )
                         .map(|bytes| String::from_utf8_lossy(&bytes).into_owned())?,
                 );

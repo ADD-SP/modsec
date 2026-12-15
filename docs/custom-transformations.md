@@ -20,3 +20,25 @@ let rules = Engine.load_with_config(
 ```
 
 Names use ASCII letters, digits, and underscore, without `t:`; duplicate and invalid registrations fail. Built-in names are resolved as built-ins and cannot be shadowed. Unknown names fail rule loading. Transformations run in source order; `t:none` resets prior transformations. Runtime failures become `TransactionError::Transformation` and stop evaluation. This support applies to ordinary rules, including rule-chain transform policies. `multiMatch` applies the prepared sequence to its candidate rounds. Default-action transformations remain unsupported and are rejected rather than ignored.
+
+## Typed provider errors
+
+Existing implementations can continue returning `TransformationError` from `transform`. Override `try_transform` and wrap the cause in `TransformationFailure::new` to retain a concrete provider error. On failure, `TransactionError::source()` returns the wrapper; its source is the original concrete error and can be downcast. The legacy `TransactionError::Transformation(TransformationError)` variant and Display text remain unchanged for existing providers.
+
+```rust
+use modsec::{CustomTransformation, TransformationError, TransformationFailure};
+#[derive(Debug)] struct BackendFault;
+impl std::fmt::Display for BackendFault {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result { f.write_str("backend unavailable") }
+}
+impl std::error::Error for BackendFault {}
+#[derive(Debug)] struct Provider;
+impl CustomTransformation for Provider {
+    fn transform(&self, _: &[u8]) -> Result<Vec<u8>, TransformationError> {
+        Err(TransformationError("legacy failure".into()))
+    }
+    fn try_transform(&self, _: &[u8]) -> Result<Vec<u8>, TransformationFailure> {
+        Err(TransformationFailure::new(BackendFault))
+    }
+}
+```

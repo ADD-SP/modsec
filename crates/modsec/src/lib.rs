@@ -780,8 +780,7 @@ pub enum Severity {
     Numeric(i32),
 }
 
-/// Recognized audit log part identifiers. Body and sink-specific parts are
-/// recognized for configuration compatibility but are not materialized yet.
+/// Recognized audit log part identifiers.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum AuditLogPart {
     A,
@@ -807,6 +806,10 @@ pub struct AuditLogSection<'a> {
     pub request_headers: Option<&'a [Header<'a>]>,
     /// Ordinary ordered response headers for supported section F.
     pub response_headers: Option<&'a [Header<'a>]>,
+    /// Borrowed request body for selected section C; absent if no body was attached.
+    pub request_body: Option<&'a [u8]>,
+    /// Borrowed response body for selected section E; absent if no body was attached.
+    pub response_body: Option<&'a [u8]>,
     /// Rule message metadata for supported section H.
     pub messages: Option<&'a [RuleMessage]>,
 }
@@ -1040,6 +1043,73 @@ impl Engine {
         )
     }
 
+    /// Load in-memory rules with a caller-supplied local source path.
+    ///
+    /// The path supplies the origin for relative local resources such as
+    /// `SecUnicodeMapFile`; it is not read as a rules file and `Include`
+    /// directives are not expanded. Diagnostics retain the source path and
+    /// line. Without this method, [`Engine::load`] remains originless.
+    ///
+    /// ```
+    /// use modsec::Engine;
+    /// use std::{fs, time::{SystemTime, UNIX_EPOCH}};
+    /// let dir = std::env::temp_dir().join(format!("modsec-doc-{}", SystemTime::now().duration_since(UNIX_EPOCH)?.as_nanos()));
+    /// fs::create_dir_all(&dir)?;
+    /// let rules = Engine.load_with_source("SecRuleEngine On\n", dir.join("memory.conf"))?;
+    /// let _ = rules;
+    /// fs::remove_dir_all(dir)?;
+    /// # Ok::<(), Box<dyn std::error::Error>>(())
+    /// ```
+    pub fn load_with_source(
+        &self,
+        source: &str,
+        path: impl AsRef<std::path::Path>,
+    ) -> Result<RuleSet, SourceError> {
+        self.load_with_source_and_config(source, path, &EngineConfig::default())
+    }
+
+    /// Like [`Engine::load_with_source`], using caller-supplied extension registries.
+    pub fn load_with_source_and_config(
+        &self,
+        source: &str,
+        path: impl AsRef<std::path::Path>,
+        config: &EngineConfig,
+    ) -> Result<RuleSet, SourceError> {
+        let path = path.as_ref().to_owned();
+        let backing: Arc<str> = Arc::from(source);
+        let mut offset = 0;
+        let lines = source
+            .split_inclusive('\n')
+            .enumerate()
+            .map(|(index, physical)| {
+                let text = physical
+                    .strip_suffix('\n')
+                    .unwrap_or(physical)
+                    .strip_suffix('\r')
+                    .unwrap_or_else(|| physical.strip_suffix('\n').unwrap_or(physical));
+                let start = offset;
+                offset += physical.len();
+                sources::SourceLine {
+                    text: text.to_owned(),
+                    path: path.clone(),
+                    line: index + 1,
+                    bytes: start..start + text.len(),
+                    source: backing.clone(),
+                    memory_reference: true,
+                }
+            })
+            .collect::<Vec<_>>();
+        self.load_impl(
+            source,
+            Some(&lines),
+            &config.operators,
+            &config.variables,
+            &config.actions,
+            &config.transformations,
+        )
+        .map_err(|source| SourceError::RuleAt { path, source })
+    }
+
     /// Load rules with configured custom variables, resolved synchronously at evaluation time.
     pub fn load_with_variables(
         &self,
@@ -1189,9 +1259,8 @@ impl Engine {
             let line = source_map
                 .position(logical.start_byte())
                 .map_or(1, |position| position.line);
-            let source_path = origins
-                .and_then(|items| items.get(line.saturating_sub(1)))
-                .map(|item| item.path.clone());
+            let source_line = origins.and_then(|items| items.get(line.saturating_sub(1)));
+            let source_path = source_line.map(|item| item.path.clone());
             if text.trim().is_empty() || text.trim_start().starts_with('#') {
                 continue;
             }
@@ -1701,6 +1770,24 @@ impl Engine {
                 .strip_prefix('"')
                 .and_then(|s| s.strip_suffix('"'))
                 .ok_or_else(|| LoadError::new(line, "invalid operator"))?;
+            let mut rule_source_path = source_path.clone();
+            if source_line.is_some_and(|origin| origin.memory_reference)
+                && let Some((name, operand)) = operator.split_once(char::is_whitespace)
+                && name.eq_ignore_ascii_case("@pmFromFile")
+            {
+                let path = std::path::Path::new(operand.trim_matches(['\'', '"']));
+                if !path.is_absolute()
+                    && std::env::current_dir()
+                        .ok()
+                        .is_some_and(|cwd| cwd.join(path).is_file())
+                {
+                    // Native v3.0.17 checks the process CWD before the in-memory
+                    // source reference directory for this measured operator.
+                    rule_source_path = std::env::current_dir()
+                        .ok()
+                        .map(|cwd| cwd.join("memory.conf"));
+                }
+            }
             let actions = parsed
                 .actions
                 .strip_prefix('"')
@@ -1711,7 +1798,7 @@ impl Engine {
                 operator: operator.to_owned(),
                 actions: actions.to_owned(),
                 line,
-                source_path,
+                source_path: rule_source_path,
             });
         }
 
@@ -2069,6 +2156,15 @@ pub struct RuleMessageContext {
 pub enum MatchReason {
     /// `REQUEST_METHOD @streq` compared these method and operand bytes.
     RequestMethodEquals { method: Vec<u8>, expected: Vec<u8> },
+    /// A successful method string comparison, retaining its subject identity,
+    /// original and transformed bytes, operator spelling, and literal operand.
+    RequestMethodMatch {
+        subject_name: String,
+        original: Vec<u8>,
+        transformed: Vec<u8>,
+        operator: String,
+        operand: Vec<u8>,
+    },
 }
 
 impl<'s, 'r> Transaction<'s, 'r> {
@@ -2256,9 +2352,11 @@ impl<'s, 'r> Transaction<'s, 'r> {
     }
 
     /// Return the selected audit section view after logging processing.
-    /// Parts A and Z are mandatory. Only B (request headers), F (response
-    /// headers), and H (matched-rule messages) currently expose facts; other selected
-    /// parts remain present with empty payloads. No audit sink is written.
+    /// Parts A and Z are mandatory. B, C, E, F, and H expose available
+    /// request headers/body, response body/headers, and matched-rule messages.
+    /// Body sections borrow the host-attached body, independently of body
+    /// processing access settings. An unattached body is `None`; empty attached
+    /// bodies are `Some(&[])`. No audit sink is written.
     pub fn audit_sections(&self) -> Option<Vec<AuditLogSection<'_>>> {
         if self.audit_decision != Some(true) {
             return None;
@@ -2293,6 +2391,12 @@ impl<'s, 'r> Transaction<'s, 'r> {
                     request_headers: (part == AuditLogPart::B).then_some(self.request.headers()),
                     response_headers: (part == AuditLogPart::F)
                         .then(|| self.request.response_headers())
+                        .flatten(),
+                    request_body: (part == AuditLogPart::C)
+                        .then(|| self.request_body())
+                        .flatten(),
+                    response_body: (part == AuditLogPart::E)
+                        .then(|| self.response_body())
                         .flatten(),
                     messages: (part == AuditLogPart::H).then_some(self.messages()),
                 })
@@ -2474,17 +2578,28 @@ impl<'s, 'r> Transaction<'s, 'r> {
     }
 
     /// Evaluate request-header rules once and return the observable decision.
+    ///
+    /// Every invocation emits phase start and finish observations when an
+    /// observer is configured. Repeated calls return [`Outcome::Continue`]
+    /// without evaluating rules again, including after an earlier deny. If a
+    /// previous evaluation failed, a later call returns
+    /// [`TransactionError::State`] (`PreviousExecutionFailed`) and observes an
+    /// error completion; neither path republishes rule-level observations.
     pub fn process_request_headers(&mut self) -> Result<Outcome, TransactionError> {
+        self.observe_phase(PhaseBoundary::Started, None);
         if self.processing_failed {
+            self.observe_phase(PhaseBoundary::Finished, Some(PhaseResult::Error));
             return Err(TransactionError::State(
                 state::StateError::PreviousExecutionFailed,
             ));
         }
         if self.processed {
+            // Header evaluation is idempotent. The established repeat-call API
+            // result is Continue, even when the first invocation denied.
+            self.observe_phase(PhaseBoundary::Finished, Some(PhaseResult::Continue));
             return Ok(Outcome::Continue);
         }
         self.processed = true;
-        self.observe_phase(PhaseBoundary::Started, None);
         if self.ruleset.mode == RuleEngineMode::Off {
             self.observe_phase(PhaseBoundary::Finished, Some(PhaseResult::Continue));
             return Ok(Outcome::Continue);
@@ -2784,13 +2899,25 @@ impl<'s, 'r> Transaction<'s, 'r> {
         let query_arguments = query_arguments
             .as_deref()
             .or(self.request.query_arguments());
-        let request = match (query_arguments, body_arguments.as_deref()) {
-            (Some(query), Some(body)) => request.with_argument_sources(Some(query), Some(body)),
-            (Some(query), None) => {
-                request.with_argument_sources(Some(query), self.request.form_arguments())
+        let is_json = self.request_body_processor == "JSON";
+        let request = if is_json {
+            match (query_arguments, body_arguments.as_deref()) {
+                (Some(_query), Some(body)) => request.with_json_arguments(body),
+                (Some(query), None) => {
+                    request.with_argument_sources(Some(query), self.request.form_arguments())
+                }
+                (None, Some(body)) => request.with_json_arguments(body),
+                (None, None) => request,
             }
-            (None, Some(body)) => request.with_argument_sources(None, Some(body)),
-            (None, None) => request,
+        } else {
+            match (query_arguments, body_arguments.as_deref()) {
+                (Some(query), Some(body)) => request.with_argument_sources(Some(query), Some(body)),
+                (Some(query), None) => {
+                    request.with_argument_sources(Some(query), self.request.form_arguments())
+                }
+                (None, Some(body)) => request.with_argument_sources(None, Some(body)),
+                (None, None) => request,
+            }
         };
         let multipart_arguments = (self.request_body_processor == "MULTIPART")
             .then(|| self.request_body_arguments.as_deref().map(<[_]>::to_vec))
@@ -4107,6 +4234,47 @@ SecRule IP:name "!@rx ^beta$" "id:900022,phase:1,deny,status:418"
                 },
             ]
         );
+    }
+
+    #[test]
+    fn repeated_and_pre_failed_header_invocations_are_observed_without_re_evaluation() {
+        let observer = RecordingObserver::default();
+        let rules = Engine
+            .load("SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq POST\" \"id:993,phase:1,deny,status:403\"\n")
+            .unwrap()
+            .with_phase_observer(observer.clone());
+        let mut tx = rules.transaction(Request::new("POST"));
+        assert!(matches!(
+            tx.process_request_headers().unwrap(),
+            Outcome::Deny { .. }
+        ));
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        let events = observer.0.lock().unwrap();
+        assert_eq!(events.len(), 4);
+        assert_eq!(events[2].boundary, PhaseBoundary::Started);
+        assert_eq!(events[3].result, Some(PhaseResult::Continue));
+        drop(events);
+
+        let observer = RecordingObserver::default();
+        let rules = Engine
+            .load(
+                "SecRuleEngine On\nSecAction \"id:994,phase:1,pass,setvar:TX.value=%{UNKNOWN}\"\n",
+            )
+            .unwrap()
+            .with_phase_observer(observer.clone());
+        let mut tx = rules.transaction(Request::new("GET"));
+        assert!(tx.process_request_headers().is_err());
+        assert!(matches!(
+            tx.process_request_headers(),
+            Err(super::TransactionError::State(
+                super::state::StateError::PreviousExecutionFailed
+            ))
+        ));
+        let events = observer.0.lock().unwrap();
+        assert_eq!(events.len(), 4);
+        assert_eq!(events[1].result, Some(PhaseResult::Error));
+        assert_eq!(events[2].boundary, PhaseBoundary::Started);
+        assert_eq!(events[3].result, Some(PhaseResult::Error));
     }
 
     #[test]
