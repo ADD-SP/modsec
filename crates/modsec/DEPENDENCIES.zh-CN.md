@@ -35,3 +35,22 @@ v3.0.17 解析器识别这三条指令，但其解析动作有意为空：不支
 ## REQUEST-920 加载前沿与 FILES_COMBINED_SIZE
 
 加入从已解析 multipart 文件内容字节长度计算数值型 `FILES_COMBINED_SIZE` 后，完整公开加载诊断 `public_loader_smoke_for_intact_setup_and_lexically_included_rules` 通过：完整 setup + `REQUEST-920-PROTOCOL-ENFORCEMENT.conf` 可加载。更广泛的完整 setup + 词法展开 `rules/*.conf` 首次在 `rules/REQUEST-941-APPLICATION-ATTACK-XSS.conf` 第 83 行因 `unsupported operator` 被拒绝。单独 REQUEST-920 文件仍有较早的 setup/action 不支持诊断；这里的结果专指 combined setup + REQUEST-920 加载。该检查仅加载规则，未运行 CRS 事务。作为有限的无害对照，未修改的公开 ModSecurity v3.0.17 运行 `cd /opt/modsecurity-3.0.17/test && ./.libs/regression_tests test-cases/regression/variable-FILES_COMBINED_SIZE.json` 并通过；该夹具预期 `FILES_COMBINED_SIZE` 为 70。公开 Rust API 测试使用相同的普通文件内容，匹配数值规则 `@eq 70`；还验证纯文本表单的值为零、畸形请求体报错及事务隔离。这仅比较该定向数值，不表示 multipart 广泛兼容。未发送外部流量或使用安全样本。
+
+## 防御性检测操作符
+
+`@detectSQLi` 和 `@detectXSS` 将转换后的 subject 交给生产运行时依赖 `libinjectionrs` 0.1.1 的字节切片 API，只使用其布尔检测结果。它是独立的纯 Rust 移植（仓库 `https://github.com/saarw/libinjectionrs`；crate 元数据记录源代码修订 `a43ca33fc7d05c55e91d5ea6b11d9cea81757b0b`）；registry checksum 为 `b35e2042f461acc92e23665eaecdee7a403e08d7aaa41935dd6cd66c84209be1`，发布时间为 2025-09-03T14:34:24Z。crate 元数据声明 BSD-3-Clause，但发布包不含许可文本；下游再分发者必须从上游源码分发保留 BSD-3-Clause 通知。其清单 lint 禁止 unsafe，且不使用 FFI。工作区锁文件新增的依赖（包括被引入的构建/开发依赖）均固定在超过 336 小时的版本；本次依赖发布时间审计已执行。
+
+选型矩阵（判断范围仅限本地 API、元数据及构建检查）：
+
+| 方案 | 兼容性与生命周期 | 准入/构建发现 | 决策 |
+|---|---|---|---|
+| `libinjectionrs` 0.1.1 纯 Rust | 接受任意字节；无状态 SQLi/XSS 顶层检测返回 bool，满足此操作符输出需求。不持有原生句柄，也无需调用方管理生命周期。 | BSD-3-Clause、crate checksum 和嵌入 VCS 修订如上。README 声称通过差分测试，但也说明代码由 AI 翻译且审阅有限；成熟度和广泛等价性尚未证实。 | 当前选用为较合适的字节安全、非 FFI 方案；仍需独立审查和语义比较。 |
+| `barbacane-libinjection` 0.1.4 纯 Rust | 同样提供字节 API 和布尔结果。 | BSD-3-Clause；crates.io 显示发布时间为 2026-12-13，在评估时未满强制 336 小时，因此目前不合格（并非兼容性问题）。 | 暂不选；满足发布时间后可重新评估。 |
+| `libinjection` 0.3.8 FFI binding | 提供上游 C 后端封装；语义可能更接近，但 ABI/构建生命周期需要额外封装审查。 | 构建脚本在构建期间 `git clone` 固定上游 commit，并运行 autotools/make/bindgen，违反产品构建期间禁止下载约束。 | 不采用该 crate 发行包；单独固定、提供、可复现的源码构建仍是后续可选 FFI 路径。 |
+| 随附 ModSecurity 归档中的 `others/libinjection` | 含 C 字节+长度 API，但归档本身是 ModSecurity 发行版。 | 尚待核验独立上游源码边界、再分发通知和 checksum；不得复制 ModSecurity adapter 或私有二进制。 | 在独立源码边界核验前不采用。 |
+
+本集成不宣称完整 libinjection 或 CRS 等价。运行时检测没有错误通道；空和无效字节切片直接传给后端，不会被悄悄转成 UTF-8。普通水果标签控制仅覆盖布尔路径及规则取反。未使用对抗性检测字符串或实时流量。此有限的依赖选型审核不声称已完成已知漏洞公告检索。
+
+## 检测操作符加载前沿
+
+在配置的完整 CRS v4.31.0 树中，完整 setup 与词法规则包含通过公开引擎加载 `REQUEST-941-APPLICATION-ATTACK-XSS.conf:83` 的 `@detectXSS`，以及 `REQUEST-942-APPLICATION-ATTACK-SQLI.conf:46` 的 `@detectSQLi`。仅加载诊断继续至 `REQUEST-949-BLOCKING-EVALUATION.conf:222`，此处当前首个错误为动作列表格式错误。这并不表示完整 CRS 加载，未执行 CRS 事务。测试断言该新前沿，以便后续加载变化明确可见。

@@ -115,9 +115,9 @@ fn public_loader_smoke_for_intact_setup_and_lexically_included_rules() {
         matches!(
             result,
             Err(modsec::SourceError::RuleAt { ref path, ref source })
-                if path.ends_with("REQUEST-941-APPLICATION-ATTACK-XSS.conf")
-                    && source.line() == 83
-                    && source.to_string().contains("unsupported operator")
+                if path.ends_with("REQUEST-949-BLOCKING-EVALUATION.conf")
+                    && source.line() == 222
+                    && source.to_string().contains("malformed rule action list")
         ),
         "unexpected first public-loader result: {result:?}"
     );

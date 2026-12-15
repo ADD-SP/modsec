@@ -641,6 +641,8 @@ enum MethodOperator {
     ValidateUrlEncoding,
     ValidateUtf8Encoding,
     IpMatch(crate::operators::IpMatch),
+    DetectSqli,
+    DetectXss,
     Regex {
         regex: regex::Regex,
         negated: bool,

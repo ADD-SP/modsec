@@ -359,6 +359,12 @@ pub(super) fn request_headers(
                                         crate::validation::invalid_utf8_encoding(candidate)
                                     }
                                     MethodOperator::IpMatch(matcher) => matcher.evaluate(candidate),
+                                    MethodOperator::DetectSqli => {
+                                        libinjectionrs::detect_sqli(candidate).is_injection()
+                                    }
+                                    MethodOperator::DetectXss => {
+                                        libinjectionrs::detect_xss(candidate).is_injection()
+                                    }
                                     MethodOperator::Regex { regex, .. } => {
                                         let found = match_regex_operand(
                                             operator,
@@ -424,6 +430,12 @@ pub(super) fn request_headers(
                                         crate::validation::invalid_utf8_encoding(candidate)
                                     }
                                     MethodOperator::IpMatch(matcher) => matcher.evaluate(candidate),
+                                    MethodOperator::DetectSqli => {
+                                        libinjectionrs::detect_sqli(candidate).is_injection()
+                                    }
+                                    MethodOperator::DetectXss => {
+                                        libinjectionrs::detect_xss(candidate).is_injection()
+                                    }
                                     MethodOperator::Custom(operator) => operator
                                         .evaluate(candidate, operator_parameter)
                                         .map_err(crate::TransactionError::Operator)?,
@@ -494,6 +506,12 @@ pub(super) fn request_headers(
                                         crate::validation::invalid_utf8_encoding(candidate)
                                     }
                                     MethodOperator::IpMatch(matcher) => matcher.evaluate(candidate),
+                                    MethodOperator::DetectSqli => {
+                                        libinjectionrs::detect_sqli(candidate).is_injection()
+                                    }
+                                    MethodOperator::DetectXss => {
+                                        libinjectionrs::detect_xss(candidate).is_injection()
+                                    }
                                     MethodOperator::Regex { regex, .. } => {
                                         let found = match_regex_operand(
                                             operator,
@@ -764,6 +782,12 @@ pub(super) fn request_headers(
                                         MethodOperator::IpMatch(matcher) => {
                                             matcher.evaluate(candidate)
                                         }
+                                        MethodOperator::DetectSqli => {
+                                            libinjectionrs::detect_sqli(candidate).is_injection()
+                                        }
+                                        MethodOperator::DetectXss => {
+                                            libinjectionrs::detect_xss(candidate).is_injection()
+                                        }
                                         MethodOperator::Regex { regex, .. } => {
                                             let found = match_regex_operand(
                                                 operator,
@@ -911,6 +935,12 @@ pub(super) fn request_headers(
                                         crate::validation::invalid_utf8_encoding(subject)
                                     }
                                     MethodOperator::IpMatch(matcher) => matcher.evaluate(subject),
+                                    MethodOperator::DetectSqli => {
+                                        libinjectionrs::detect_sqli(subject).is_injection()
+                                    }
+                                    MethodOperator::DetectXss => {
+                                        libinjectionrs::detect_xss(subject).is_injection()
+                                    }
                                     MethodOperator::Regex {
                                         regex,
                                         negated: op_negated,
@@ -1009,6 +1039,12 @@ pub(super) fn request_headers(
                                     crate::validation::invalid_utf8_encoding(subject)
                                 }
                                 MethodOperator::IpMatch(matcher) => matcher.evaluate(subject),
+                                MethodOperator::DetectSqli => {
+                                    libinjectionrs::detect_sqli(subject).is_injection()
+                                }
+                                MethodOperator::DetectXss => {
+                                    libinjectionrs::detect_xss(subject).is_injection()
+                                }
                                 MethodOperator::Regex { regex, .. } => match_regex_operand(
                                     operator,
                                     regex,
@@ -1149,6 +1185,12 @@ pub(super) fn request_headers(
                                 crate::validation::invalid_utf8_encoding(value)
                             }
                             MethodOperator::IpMatch(matcher) => matcher.evaluate(value),
+                            MethodOperator::DetectSqli => {
+                                libinjectionrs::detect_sqli(value).is_injection()
+                            }
+                            MethodOperator::DetectXss => {
+                                libinjectionrs::detect_xss(value).is_injection()
+                            }
                             MethodOperator::Regex { regex, .. } => match_regex_operand(
                                 operator,
                                 regex,

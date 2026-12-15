@@ -188,6 +188,8 @@ fn canonical_builtin_operator_name(name: &str) -> Option<&'static str> {
         "@validateutf8encoding" => "@validateUtf8Encoding",
         "@ipmatch" => "@ipMatch",
         "@ipmatchfromfile" | "@ipmatchf" | "@ipmfromfile" | "@ipmf" => "@ipMatchFromFile",
+        "@detectsqli" => "@detectSQLi",
+        "@detectxss" => "@detectXSS",
         "@contains" => "@contains",
         "@beginswith" => "@beginsWith",
         "@endswith" => "@endsWith",
@@ -1089,6 +1091,8 @@ pub(super) fn compile(
                         crate::operators::IpMatch::parse(parameter)
                             .map_err(|e| LoadError::new(line, e.to_string()))?,
                     ),
+                    "@detectSQLi" => MethodOperator::DetectSqli,
+                    "@detectXSS" => MethodOperator::DetectXss,
                     "@ipMatchFromFile" | "@ipMatchF" | "@ipmFromFile" | "@ipmF" => {
                         let source = source_path.as_deref().ok_or_else(|| {
                             LoadError::new(line, "@ipMatchFromFile requires a local rule source")
@@ -1643,6 +1647,8 @@ pub(super) fn compile(
                             MethodOperator::String(_)
                                 | MethodOperator::Numeric(_)
                                 | MethodOperator::IpMatch(_)
+                                | MethodOperator::DetectSqli
+                                | MethodOperator::DetectXss
                                 | MethodOperator::UnconditionalMatch
                                 | MethodOperator::Phrase(_)
                                 | MethodOperator::Regex { .. }
