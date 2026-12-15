@@ -1,0 +1,91 @@
++ date -u
+Tue Dec 15 01:20:53 UTC 2026
++ uname -a
+Linux f13d29d95598 6.8.0-151-generic #151-Ubuntu SMP PREEMPT_DYNAMIC Wed Nov 11 01:28:36 UTC 2026 x86_64 GNU/Linux
++ g++ --version
++ head -1
+g++ (Debian 14.2.0-19) 14.2.0
++ pkg-config --modversion modsecurity
+3.0.17
++ pkg-config --cflags --libs modsecurity
+-I/usr/local/include -lmodsecurity 
++ grep -E '^(PKG_CONFIG|LD_LIBRARY_PATH|CXX|CXXFLAGS|CPPFLAGS|LDFLAGS)='
++ env
+LD_LIBRARY_PATH=/usr/local/lib
++ sha256sum /opt/modsecurity-v3.0.17.tar.gz
+f283b33d5c21130fd3a15c84a93a1abe12bd1949edaf44288b12af571b671a50  /opt/modsecurity-v3.0.17.tar.gz
+++ pkg-config --cflags --libs modsecurity
++ g++ -std=c++17 -Wall -Wextra -Werror probe.cpp -I/usr/local/include -lmodsecurity -o probe
++ ldd probe
+	linux-vdso.so.1 (0x00007ffdf6e3a000)
+	libmodsecurity.so.3 => /usr/local/lib/libmodsecurity.so.3 (0x0000730bd8151000)
+	libstdc++.so.6 => /lib/x86_64-linux-gnu/libstdc++.so.6 (0x0000730bd7ee7000)
+	libgcc_s.so.1 => /lib/x86_64-linux-gnu/libgcc_s.so.1 (0x0000730bd7eba000)
+	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x0000730bd7cc6000)
+	libcurl.so.4 => /lib/x86_64-linux-gnu/libcurl.so.4 (0x0000730bd7bd4000)
+	libGeoIP.so.1 => /lib/x86_64-linux-gnu/libGeoIP.so.1 (0x0000730bd7b96000)
+	libxml2.so.2 => /lib/x86_64-linux-gnu/libxml2.so.2 (0x0000730bd79de000)
+	liblua5.4.so.0 => /lib/x86_64-linux-gnu/liblua5.4.so.0 (0x0000730bd799a000)
+	libpcre2-8.so.0 => /lib/x86_64-linux-gnu/libpcre2-8.so.0 (0x0000730bd78eb000)
+	libmaxminddb.so.0 => /lib/x86_64-linux-gnu/libmaxminddb.so.0 (0x0000730bd78e4000)
+	libfuzzy.so.2 => /lib/x86_64-linux-gnu/libfuzzy.so.2 (0x0000730bd78db000)
+	libyajl.so.2 => /lib/x86_64-linux-gnu/libyajl.so.2 (0x0000730bd78cf000)
+	/lib64/ld-linux-x86-64.so.2 (0x0000730bd83d2000)
+	libm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x0000730bd77df000)
+	libnghttp3.so.9 => /lib/x86_64-linux-gnu/libnghttp3.so.9 (0x0000730bd77b5000)
+	libnghttp2.so.14 => /lib/x86_64-linux-gnu/libnghttp2.so.14 (0x0000730bd7783000)
+	libidn2.so.0 => /lib/x86_64-linux-gnu/libidn2.so.0 (0x0000730bd774e000)
+	librtmp.so.1 => /lib/x86_64-linux-gnu/librtmp.so.1 (0x0000730bd7730000)
+	libssh2.so.1 => /lib/x86_64-linux-gnu/libssh2.so.1 (0x0000730bd76e7000)
+	libpsl.so.5 => /lib/x86_64-linux-gnu/libpsl.so.5 (0x0000730bd76d3000)
+	libssl.so.3 => /lib/x86_64-linux-gnu/libssl.so.3 (0x0000730bd75c3000)
+	libcrypto.so.3 => /lib/x86_64-linux-gnu/libcrypto.so.3 (0x0000730bd6f85000)
+	libgssapi_krb5.so.2 => /lib/x86_64-linux-gnu/libgssapi_krb5.so.2 (0x0000730bd6f2d000)
+	libldap.so.2 => /lib/x86_64-linux-gnu/libldap.so.2 (0x0000730bd6ec9000)
+	liblber.so.2 => /lib/x86_64-linux-gnu/liblber.so.2 (0x0000730bd6eb8000)
+	libzstd.so.1 => /lib/x86_64-linux-gnu/libzstd.so.1 (0x0000730bd6dee000)
+	libbrotlidec.so.1 => /lib/x86_64-linux-gnu/libbrotlidec.so.1 (0x0000730bd6de0000)
+	libz.so.1 => /lib/x86_64-linux-gnu/libz.so.1 (0x0000730bd6dc0000)
+	liblzma.so.5 => /lib/x86_64-linux-gnu/liblzma.so.5 (0x0000730bd6d8d000)
+	libunistring.so.5 => /lib/x86_64-linux-gnu/libunistring.so.5 (0x0000730bd6ba5000)
+	libgnutls.so.30 => /lib/x86_64-linux-gnu/libgnutls.so.30 (0x0000730bd697c000)
+	libhogweed.so.6 => /lib/x86_64-linux-gnu/libhogweed.so.6 (0x0000730bd6931000)
+	libnettle.so.8 => /lib/x86_64-linux-gnu/libnettle.so.8 (0x0000730bd68db000)
+	libgmp.so.10 => /lib/x86_64-linux-gnu/libgmp.so.10 (0x0000730bd684f000)
+	libkrb5.so.3 => /lib/x86_64-linux-gnu/libkrb5.so.3 (0x0000730bd6777000)
+	libk5crypto.so.3 => /lib/x86_64-linux-gnu/libk5crypto.so.3 (0x0000730bd6749000)
+	libcom_err.so.2 => /lib/x86_64-linux-gnu/libcom_err.so.2 (0x0000730bd6743000)
+	libkrb5support.so.0 => /lib/x86_64-linux-gnu/libkrb5support.so.0 (0x0000730bd6735000)
+	libsasl2.so.2 => /lib/x86_64-linux-gnu/libsasl2.so.2 (0x0000730bd6717000)
+	libbrotlicommon.so.1 => /lib/x86_64-linux-gnu/libbrotlicommon.so.1 (0x0000730bd66f4000)
+	libp11-kit.so.0 => /lib/x86_64-linux-gnu/libp11-kit.so.0 (0x0000730bd6553000)
+	libtasn1.so.6 => /lib/x86_64-linux-gnu/libtasn1.so.6 (0x0000730bd653d000)
+	libkeyutils.so.1 => /lib/x86_64-linux-gnu/libkeyutils.so.1 (0x0000730bd6536000)
+	libresolv.so.2 => /lib/x86_64-linux-gnu/libresolv.so.2 (0x0000730bd6523000)
+	libffi.so.8 => /lib/x86_64-linux-gnu/libffi.so.8 (0x0000730bd6516000)
++ ./probe
+runtime=ModSecurity v3.0.17 (Linux)
+rules_begin
+
+SecRuleEngine On
+SecAuditEngine Off
+SecAction "id:710001,phase:1,pass,nolog,setvar:'tx.label=%{REQUEST_HEADERS:X-Label}'"
+SecRule TX:label "@streq apple" "id:710002,phase:1,pass,log,msg:'TX_APPLE'"
+SecRule TX:label "@streq pear" "id:710003,phase:1,pass,log,msg:'TX_PEAR'"
+SecRule REQUEST_HEADERS:X-Input "@rx apple" "id:710004,phase:1,pass,log,msg:'LITERAL_MATCH'"
+SecRule REQUEST_HEADERS:X-Input "@rx pear" "id:710005,phase:1,pass,log,msg:'LITERAL_MISS'"
+SecRule REQUEST_HEADERS:X-Input "@rx %{TX.label}" "id:710006,phase:1,pass,log,msg:'TX_OPERAND_MATCH'"
+rules_end
+load=6 error=
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `apple' against variable `TX:label' (Value: `apple' ) [file "<<reference missing or not informed>>"] [line "5"] [id "710002"] [rev ""] [msg "TX_APPLE"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179729765590.558972"] [ref ""] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179729765590.558972"]
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `Rx' with parameter `apple' against variable `REQUEST_HEADERS:X-Input' (Value: `apple' ) [file "<<reference missing or not informed>>"] [line "7"] [id "710004"] [rev ""] [msg "LITERAL_MATCH"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179729765590.558972"] [ref "o0,5v64,5"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179729765590.558972"]
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `Rx' with parameter `apple' against variable `REQUEST_HEADERS:X-Input' (Value: `apple' ) [file "<<reference missing or not informed>>"] [line "9"] [id "710006"] [rev ""] [msg "TX_OPERAND_MATCH"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179729765590.558972"] [ref "o0,5v64,5"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179729765590.558972"]
+tx label=apple input=apple connection=1 uri=1 headers=1
+message=TX_APPLE match=Matched "Operator `StrEq' with parameter `apple' against variable `TX:label' (Value: `apple' )
+message=LITERAL_MATCH match=Matched "Operator `Rx' with parameter `apple' against variable `REQUEST_HEADERS:X-Input' (Value: `apple' )
+message=TX_OPERAND_MATCH match=Matched "Operator `Rx' with parameter `apple' against variable `REQUEST_HEADERS:X-Input' (Value: `apple' )
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `pear' against variable `TX:label' (Value: `pear' ) [file "<<reference missing or not informed>>"] [line "6"] [id "710003"] [rev ""] [msg "TX_PEAR"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179729765577.120080"] [ref ""] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179729765577.120080"]
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `Rx' with parameter `apple' against variable `REQUEST_HEADERS:X-Input' (Value: `apple' ) [file "<<reference missing or not informed>>"] [line "7"] [id "710004"] [rev ""] [msg "LITERAL_MATCH"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179729765577.120080"] [ref "o0,5v63,5"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179729765577.120080"]
+tx label=pear input=apple connection=1 uri=1 headers=1
+message=TX_PEAR match=Matched "Operator `StrEq' with parameter `pear' against variable `TX:label' (Value: `pear' )
+message=LITERAL_MATCH match=Matched "Operator `Rx' with parameter `apple' against variable `REQUEST_HEADERS:X-Input' (Value: `apple' )
