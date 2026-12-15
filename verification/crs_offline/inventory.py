@@ -33,7 +33,9 @@ def inventory(root: Path) -> dict[str, object]:
         try:
             cases = parse_fixture(raw, relative)
         except FixtureError as error:
-            record.update(status="parse_error", error=str(error), tests=[])
+            message = str(error)
+            status = "parse_error" if "YAML parse failed" in message else "unsupported"
+            record.update(status=status, error=message, tests=[])
             files.append(record)
             continue
         tests: list[dict[str, object]] = []

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 from inventory import inventory
@@ -53,6 +54,26 @@ class InventoryTests(unittest.TestCase):
         self.assertEqual((result["yaml_file_count"], result["test_entry_count"], result["stage_input_count"]), (0, 0, 0))
         with self.assertRaisesRegex(ValueError, "does not exist"):
             inventory(Path("/definitely/not/a/crs-fixture-directory"))
+
+    def test_unsupported_schema_and_disappearing_read_are_retained(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            unsupported = root / "unsupported.yaml"
+            disappearing = root / "gone.yaml"
+            unsupported.write_text("tests: 7\n", encoding="utf-8")
+            disappearing.write_text("tests: []\n", encoding="utf-8")
+            original = Path.read_bytes
+
+            def read(path: Path) -> bytes:
+                if path == disappearing:
+                    raise FileNotFoundError("vanished during inventory")
+                return original(path)
+
+            with patch.object(Path, "read_bytes", read):
+                rows = inventory(root)["files"]
+        self.assertEqual([row["status"] for row in rows], ["read_error", "unsupported"])
+        self.assertIn("vanished", rows[0]["error"])
+        self.assertIn("tests", rows[1]["error"])
 
 
 if __name__ == "__main__":
