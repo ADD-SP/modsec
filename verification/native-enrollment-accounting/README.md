@@ -52,18 +52,23 @@ RulesSet::load 结果。此合成小例并非完整解析器、CRS、一致性�
 vector 偏移与有效 phase 的区别亦见公开 PR #711 评论 #7752752619：
 https://github.com/ADD-SP/modsec/pull/711#issuecomment-7752752619
 
-## Fixed trusted profile preflight (English)
+## Fixed trusted profile load (English)
 
-`--trusted-profile` is an opt-in, fixed-name preflight; it accepts no URI or
-path argument. The generated alternate profile is 2,165 bytes with SHA-256
-`0f3d3ac350a72f77e903ce148955de982c9e7a637cc5913bd06fd4224e757165`.
-It preserves the 2,036-byte legacy profile and appends (in order) engine On,
-request body access On, the 13,107,200 and 131,072 request limits, and response
-body access On last. This KAT verifies only the startup file identity and shape;
-it does not load the profile, read included rules, or claim a read receipt or
-effective settings. An independent comparison and glue are prerequisites to an
-actual profile load. The alternate file is generated from the installed CRS
-setup and 27 ordered includes and is deliberately not run by this test.
+`--trusted-profile` is an opt-in fixed-name mode; it accepts no URI or path
+argument. It first checks the exact fixed profile's 2,165 bytes and SHA-256
+`0f3d3ac350a72f77e903ce148955de982c9e7a637cc5913bd06fd4224e757165`, then
+loads that path using public `RulesSet::loadFromUri`. The profile preserves the
+2,036-byte legacy setup and appends engine On, request body access On, the
+13,107,200 and 131,072 request limits, and response body access On last. It
+contains 27 ordered Includes under `/opt/owasp-crs-4.31.0`.
+
+The output aggregates unique retained non-marker rules by `Rule::getPhase()`,
+chain and missing-ID counts, marker placements, and SHA-256 over canonical
+sorted `phase:numeric-id\n` entries with multiplicities. Five effective
+settings are extracted from that same RulesSet. No individual rule or ID is
+printed, and no read-receipt claim is made. The actual profile load is an
+isolated local author self-test, not independent comparison or a compatibility
+claim.
 
 ## 固定可信配置预检（中文）
 
