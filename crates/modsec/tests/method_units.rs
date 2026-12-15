@@ -159,3 +159,36 @@ fn duplicate_ids_across_units_are_rejected() {
         matches!(error, SourceError::RuleAt { path, .. } if path.ends_with("second-fruit.conf"))
     );
 }
+
+#[test]
+fn ordered_three_unit_sources_preserve_order_and_skip_nonmatching_middle() {
+    let units = [
+        ConfigSource::new(
+            "one.conf",
+            "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq PEAR\" \"id:996001,phase:1,pass,log,msg:'one'\"\n",
+        ),
+        ConfigSource::new(
+            "two.conf",
+            "SecRule REQUEST_METHOD \"@streq APPLE\" \"id:996002,phase:1,pass,log,msg:'two'\"\n",
+        ),
+        ConfigSource::new(
+            "three.conf",
+            "SecRule REQUEST_METHOD \"@streq PEAR\" \"id:996003,phase:1,deny,status:421,msg:'three'\"\n",
+        ),
+    ];
+    let rules = Engine.load_method_sources(&units).unwrap();
+    let mut tx = rules.transaction(Request::new("PEAR"));
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 421,
+            rule_id: 996003
+        }
+    );
+    let messages: Vec<_> = tx
+        .messages()
+        .iter()
+        .filter_map(|m| m.message.as_deref())
+        .collect();
+    assert_eq!(messages, ["one", "three"]);
+}
