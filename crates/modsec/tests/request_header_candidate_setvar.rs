@@ -11,18 +11,30 @@ fn unkeyed_header_candidate_setvar_effects_run_in_order_and_chain_once() {
         ))
         .unwrap();
     let both = [
-        Header { name: b"X-Fruit", value: b"ripe" },
-        Header { name: b"x-fruit", value: b"ripe" },
+        Header {
+            name: b"X-Fruit",
+            value: b"ripe",
+        },
+        Header {
+            name: b"x-fruit",
+            value: b"ripe",
+        },
     ];
     let mut tx = rules.transaction(Request::with_uri(b"GET", b"/").with_headers(&both));
     assert_eq!(
         tx.process_request_headers().unwrap(),
-        Outcome::Deny { status: 429, rule_id: 92302 }
+        Outcome::Deny {
+            status: 429,
+            rule_id: 92302
+        }
     );
     assert_eq!(tx.tx_get("hits").unwrap(), Some(b"2".as_slice()));
     assert_eq!(tx.tx_get("child").unwrap(), Some(b"ran".as_slice()));
 
-    let neither = [Header { name: b"X-Fruit", value: b"green" }];
+    let neither = [Header {
+        name: b"X-Fruit",
+        value: b"green",
+    }];
     let mut tx = rules.transaction(Request::with_uri(b"GET", b"/").with_headers(&neither));
     assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
     assert_eq!(tx.tx_get("hits").unwrap(), None);

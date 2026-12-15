@@ -1218,9 +1218,11 @@ pub(super) fn request_headers(
                     ) {
                         leaf_matched_contexts
                             .iter()
-                            .filter(|(_, name)| name.len() > b"REQUEST_HEADERS:".len()
-                                && name[..b"REQUEST_HEADERS:".len()]
-                                    .eq_ignore_ascii_case(b"REQUEST_HEADERS:"))
+                            .filter(|(_, name)| {
+                                name.len() > b"REQUEST_HEADERS:".len()
+                                    && name[..b"REQUEST_HEADERS:".len()]
+                                        .eq_ignore_ascii_case(b"REQUEST_HEADERS:")
+                            })
                             .map(|(value, name)| (value.as_slice(), name.as_slice()))
                             .collect()
                     } else {
@@ -1229,7 +1231,9 @@ pub(super) fn request_headers(
                     if header_effects.is_empty() {
                         state.apply_setvar_bytes_with_request(
                             expression,
-                            matched.as_ref().map(|(value, name)| (value.as_slice(), name.as_slice())),
+                            matched
+                                .as_ref()
+                                .map(|(value, name)| (value.as_slice(), name.as_slice())),
                             Some(request.method()),
                             Some(request),
                         )?;
