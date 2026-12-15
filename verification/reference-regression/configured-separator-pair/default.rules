@@ -1,0 +1,8 @@
+SecRuleEngine On
+SecRequestBodyAccess On
+SecRule ARGS:fruit "@streq pear" "id:72101,phase:2,pass,log,msg:'fruit_pear'"
+SecRule ARGS:color "@streq green" "id:72102,phase:2,pass,log,msg:'color_green'"
+SecRule ARGS:fruit "@streq pear:color=green" "id:72103,phase:2,pass,log,msg:'fruit_whole_pear'"
+SecRule ARGS:fruit "@streq plum" "id:72104,phase:2,pass,log,msg:'fruit_plum'"
+SecRule ARGS:color "@streq blue" "id:72105,phase:2,pass,log,msg:'color_blue'"
+SecRule ARGS:fruit "@streq plum:color=blue" "id:72106,phase:2,pass,log,msg:'fruit_whole_plum'"
