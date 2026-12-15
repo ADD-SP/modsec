@@ -61,3 +61,176 @@ fn process_partial_rule_view_is_bounded_and_persists_to_later_phases() {
     );
     assert_eq!(tx.request_body(), Some(original.as_slice()));
 }
+
+#[test]
+fn later_phase_snapshots_match_the_recorded_native_public_api_matrix() {
+    // Paired with verification/gaps/evidence/T971-native-request-body-phase-evidence.tar.gz.
+    // Sample each stage into TX so later processing cannot hide the earlier view.
+    for (label, body, limit, expected_body, expected_len) in [
+        (
+            "empty",
+            Some(b"".as_slice()),
+            1024,
+            b"".as_slice(),
+            b"".as_slice(),
+        ),
+        (
+            "apple",
+            Some(b"apple".as_slice()),
+            1024,
+            b"apple".as_slice(),
+            b"5".as_slice(),
+        ),
+        (
+            "apple-partial",
+            Some(b"apple".as_slice()),
+            4,
+            b"appl".as_slice(),
+            b"4".as_slice(),
+        ),
+    ] {
+        let mut source = format!(
+            "SecRuleEngine On\nSecRequestBodyAccess On\nSecRequestBodyLimit {limit}\nSecRequestBodyLimitAction ProcessPartial\n"
+        );
+        for phase in 1..=5 {
+            source.push_str(&format!(
+                "SecRule REQUEST_BODY \"@unconditionalMatch\" \"id:{},phase:{phase},pass,setvar:TX.b{phase}=%{{MATCHED_VAR}},setvar:TX.direct_b{phase}=%{{MATCHED_VAR}}\"\n",
+                971110 + phase
+            ));
+            source.push_str(&format!(
+                "SecRule REQUEST_BODY_LENGTH \"@unconditionalMatch\" \"id:{},phase:{phase},pass,setvar:TX.l{phase}=%{{MATCHED_VAR}},setvar:TX.direct_l{phase}=%{{MATCHED_VAR}}\"\n",
+                971120 + phase
+            ));
+        }
+        let rules = Engine
+            .load(&source)
+            .unwrap_or_else(|e| panic!("{label}: {e}"));
+        let mut tx = rules.transaction(request(body));
+        let rust_length = if expected_len.is_empty() {
+            b"0".as_slice()
+        } else {
+            expected_len
+        };
+        assert_eq!(
+            tx.process_request_headers().unwrap(),
+            Outcome::Continue,
+            "{label}"
+        );
+        let absent_body_selection = body.is_none();
+        assert_eq!(
+            tx.tx_get("TX.b1").unwrap(),
+            if absent_body_selection {
+                None
+            } else {
+                Some(b"".as_slice())
+            },
+            "{label} phase1 body"
+        );
+        assert_eq!(
+            tx.tx_get("TX.l1").unwrap(),
+            Some(b"0".as_slice()),
+            "{label} Rust numeric zero length"
+        );
+        assert_eq!(
+            tx.tx_get("TX.direct_b1").unwrap(),
+            if absent_body_selection {
+                None
+            } else {
+                Some(b"".as_slice())
+            },
+            "{label} direct empty selector"
+        );
+        assert_eq!(
+            tx.tx_get("TX.direct_l1").unwrap(),
+            Some(b"0".as_slice()),
+            "{label} direct numeric zero length selector"
+        );
+        assert_eq!(
+            tx.process_request_body().unwrap(),
+            Outcome::Continue,
+            "{label}"
+        );
+        for (key, expected) in [
+            ("TX.b2", expected_body),
+            ("TX.l2", rust_length),
+            ("TX.direct_b2", expected_body),
+            ("TX.direct_l2", rust_length),
+        ] {
+            let actual = tx.tx_get(key).unwrap();
+            if absent_body_selection && (key == "TX.b2" || key == "TX.direct_b2") {
+                assert_eq!(
+                    actual, None,
+                    "{label} {key}: Rust currently omits absent-body selection"
+                );
+            } else {
+                assert_eq!(actual, Some(expected), "{label} {key}");
+            }
+        }
+        assert_eq!(
+            tx.process_response_headers().unwrap(),
+            Outcome::Continue,
+            "{label}"
+        );
+        assert_eq!(
+            tx.process_response_body().unwrap(),
+            Outcome::Continue,
+            "{label}"
+        );
+        assert_eq!(tx.process_logging().unwrap(), Outcome::Continue, "{label}");
+        for phase in 1..=5 {
+            // This public Request fixture has no response body, so phase 4 is not runnable.
+            if phase == 4 {
+                continue;
+            }
+            for (key, expected) in [
+                (
+                    format!("TX.b{phase}"),
+                    if phase == 1 {
+                        b"".as_slice()
+                    } else {
+                        expected_body
+                    },
+                ),
+                (
+                    format!("TX.l{phase}"),
+                    if phase == 1 {
+                        b"0".as_slice()
+                    } else {
+                        rust_length
+                    },
+                ),
+                (
+                    format!("TX.direct_b{phase}"),
+                    if phase == 1 {
+                        b"".as_slice()
+                    } else {
+                        expected_body
+                    },
+                ),
+                (
+                    format!("TX.direct_l{phase}"),
+                    if phase == 1 {
+                        b"0".as_slice()
+                    } else {
+                        rust_length
+                    },
+                ),
+            ] {
+                let actual = tx.tx_get(&key).unwrap();
+                if absent_body_selection
+                    && phase <= 2
+                    && (key.starts_with("TX.b") || key.starts_with("TX.direct_b"))
+                {
+                    assert_eq!(actual, None, "{label} retained {key}");
+                } else {
+                    assert_eq!(actual, Some(expected), "{label} retained {key}");
+                }
+            }
+        }
+        assert_eq!(
+            tx.request_body(),
+            body,
+            "{label} caller-owned input remains unchanged"
+        );
+    }
+}
