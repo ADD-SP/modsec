@@ -13,3 +13,23 @@ Rust `Transaction::attach_response_body` 三例均成功，并且借用的原始
 ## 证据
 
 目录保存原生和 Rust 公共 API 客户端源码、同一配置和输入、双方原始 stdout/stderr、环境与依赖信息、初始替代配置输出、既有源/测试与 MIME 文档及校验和。原生运行由参与设计者执行，并非独立验证；Rust 运行是作者自测。原始输出分别记录附加、阶段 3、阶段 4、阶段 5 结果与标记及原始宿主字节。保留既有断言作为不同生命周期的竞争证据。状态在独立复核及 API 契约比较决定前保持开放。
+
+## T-1342 匹配的追加/提交测量
+
+Rust 基线 SHA：`b5a4023fa3a0713c116270df4b96aca50378e61e`（实现前未修改的任务检出）。原生证据归档 SHA-256：`18a1716e9cd9c2e31d684bb38670d942ae49690cfe5f1dbc1d48b37bec27b022`；原生报告：[`T-1342-native/REPORT.md`](../probes/paired-media/T-1342-native/REPORT.md)。修正后的 Reject 配置 SHA-256 为 `9cf2c0be2d0b3e8c98149bc2fcf906392d7a67a922f43a6f7583ad56efd142f7`，ProcessPartial 配置 SHA-256 为 `fbcd8cc8296048fba7aa01b89dd22ebb2d66f03ba76d885e3fb9ccc70392516b`，六行输入夹具 SHA-256 为 `e783e4c7c2a2ad04c41a5fce24764721e135b8d39adf84fef0db7acb01f426ab`。双方客户端使用同一物理配置和输入、GET `/fruit`、HTTP/1.1、响应状态 200、Content-Length、一个 Content-Type、独立新事务，以及 `text/plain` 和明确未选中的 `application/octet-stream`。输入长度为 4（`pear`）、5（`peach`）、6（`banana`）字节，上限为 5。早期提议配置含 `SecResponseBodyMimeTypesClear`，实测未形成选中/未选中的配对；原始材料保留在原生归档 `initial-clear/`，不替代修正后的配对配置。
+
+原生复现：解压归档并运行 `./reproduce.sh`，再运行 `python3 check-observations.py`；单次原生矩阵调用为 `./native "$PWD/Reject.conf" "$PWD/inputs.tsv" each`（替换 ProcessPartial.conf；延迟轮询用 `defer-p4`/`defer-p5`）。Rust 旧 API 基线源码和输出为 [`T-1342-rust-baseline.rs`](../probes/paired-media/T-1342-rust-baseline.rs)、`T-1342-rust-baseline.stdout`、`.stderr`，在指定基线 SHA 干净归档中运行：
+
+```sh
+cp verification/probes/paired-media/T-1342-rust-baseline.rs /tmp/modsec-baseline/crates/modsec/examples/_response_probe.rs
+cd /tmp/modsec-baseline
+RUSTFLAGS='-D warnings' cargo run --locked -p modsec --example _response_probe -- /workspace/verification/probes/paired-media/Reject.conf /workspace/verification/probes/paired-media/ProcessPartial.conf
+```
+
+新增 API 源码为 `crates/modsec/examples/response_body_submission.rs`，每个配置分别以 `RUSTFLAGS='-D warnings' cargo run --locked -p modsec --example response_body_submission -- <CONFIG>` 运行。原始输出为 `T-1342-rust-submit-reject.stdout`、`T-1342-rust-submit-partial.stdout`，stderr 分开保存。`T-1342-native/` 包含原生源码、环境、校验和、完整 raw 输出、延迟轮询和隔离输出、最小复现及检查器；不含可执行文件。
+
+**原始观察：** 原生 `appendResponseBody` 对所有输入均返回 1。选中 `text/plain` 的阈值内及等长输入保留完整 body、无干预并执行 P4/P5 标记。选中且超限的 Reject 返回 1、保留空内容；立即干预轮询观察到 active=1、status=403、disruptive=1。继续显式执行 P4 会运行其无条件标记；之后干预轮询为 inactive，status 200 是调用方未更改的默认值，不是响应状态。P5 也运行标记。ProcessPartial 保留 `banan`，无干预并运行 P4/P5。明确未选中的 `application/octet-stream` 无论长度均保留空内容且无干预；不运行 P4 body 标记，仍运行 P5 标记。原始输入字节未变。
+
+未修改 Rust 基线上，旧 `attach_response_body` 成功且 `response_body()` 保持完整借用 host 输入。超限 Reject 只有显式 P4 返回 `ResponseBodyRejected { status: 403 }`，并非提交时决定；ProcessPartial 返回 Continue，host 视图仍完整。新 `submit_response_body` 对选中超限 Reject 立即返回 `intervention_status: Some(403)`、保留长度 0；显式 P4 是另一次调用，返回 Continue 且执行无条件 P4 标记。边界内/等于上限时无干预并完整保留；ProcessPartial 无干预、保留五字节前缀；未选中输入无干预且不保留，P4 body 处理跳过。各路径的原始 host 输入均保持不变，旧 API 及原有大小限制断言不变。
+
+原生结果由参与设计成员测得，两种 Rust 路径由实现者运行，均非独立验证。早期使用 `MimeTypesClear` 的尝试不作为基线结论。正确配置的标记规则可能在延迟轮询前消耗原生干预；无规则最小用例则在 P4/P5 后仍观察到干预。因此不能从阶段返回、追加整数或稍后的 inactive poll 推断状态；本次仅以提交后立即轮询观察确认干预。范围限于合成 ASCII、单个完整响应体、上限 5、两个字面 MIME、已配置 MIME 策略、On/AccessOn 和当前标记规则；不声明流式处理、通用 MIME 规范化、AccessOff 或普遍轮询行为。

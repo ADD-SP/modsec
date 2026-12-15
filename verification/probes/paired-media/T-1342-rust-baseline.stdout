@@ -1,0 +1,36 @@
+cfg=/workspace/verification/probes/paired-media/Reject.conf case=text/plain-4 input=[112, 101, 97, 114] phase3=Ok(Continue) attach=Ok(()) borrowed=Some([112, 101, 97, 114])
+phase4=Ok(Continue) borrowed=Some([112, 101, 97, 114]) messages=[Some("FRUIT_P3"), Some("FRUIT_P4")]
+phase5=Ok(Continue) borrowed=Some([112, 101, 97, 114])
+cfg=/workspace/verification/probes/paired-media/Reject.conf case=text/plain-5 input=[112, 101, 97, 99, 104] phase3=Ok(Continue) attach=Ok(()) borrowed=Some([112, 101, 97, 99, 104])
+phase4=Ok(Continue) borrowed=Some([112, 101, 97, 99, 104]) messages=[Some("FRUIT_P3"), Some("FRUIT_P4")]
+phase5=Ok(Continue) borrowed=Some([112, 101, 97, 99, 104])
+cfg=/workspace/verification/probes/paired-media/Reject.conf case=text/plain-6 input=[98, 97, 110, 97, 110, 97] phase3=Ok(Continue) attach=Ok(()) borrowed=Some([98, 97, 110, 97, 110, 97])
+phase4=Ok(ResponseBodyRejected { status: 403 }) borrowed=Some([98, 97, 110, 97, 110, 97]) messages=[Some("FRUIT_P3")]
+phase5=Ok(Continue) borrowed=Some([98, 97, 110, 97, 110, 97])
+cfg=/workspace/verification/probes/paired-media/Reject.conf case=application/octet-stream-4 input=[112, 101, 97, 114] phase3=Ok(Continue) attach=Ok(()) borrowed=Some([112, 101, 97, 114])
+phase4=Ok(Continue) borrowed=Some([112, 101, 97, 114]) messages=[Some("FRUIT_P3")]
+phase5=Err(State(InvalidMacro("RESPONSE_BODY"))) borrowed=Some([112, 101, 97, 114])
+cfg=/workspace/verification/probes/paired-media/Reject.conf case=application/octet-stream-5 input=[112, 101, 97, 99, 104] phase3=Ok(Continue) attach=Ok(()) borrowed=Some([112, 101, 97, 99, 104])
+phase4=Ok(Continue) borrowed=Some([112, 101, 97, 99, 104]) messages=[Some("FRUIT_P3")]
+phase5=Err(State(InvalidMacro("RESPONSE_BODY"))) borrowed=Some([112, 101, 97, 99, 104])
+cfg=/workspace/verification/probes/paired-media/Reject.conf case=application/octet-stream-6 input=[98, 97, 110, 97, 110, 97] phase3=Ok(Continue) attach=Ok(()) borrowed=Some([98, 97, 110, 97, 110, 97])
+phase4=Ok(ResponseBodyRejected { status: 403 }) borrowed=Some([98, 97, 110, 97, 110, 97]) messages=[Some("FRUIT_P3")]
+phase5=Ok(Continue) borrowed=Some([98, 97, 110, 97, 110, 97])
+cfg=/workspace/verification/probes/paired-media/ProcessPartial.conf case=text/plain-4 input=[112, 101, 97, 114] phase3=Ok(Continue) attach=Ok(()) borrowed=Some([112, 101, 97, 114])
+phase4=Ok(Continue) borrowed=Some([112, 101, 97, 114]) messages=[Some("FRUIT_P3"), Some("FRUIT_P4")]
+phase5=Ok(Continue) borrowed=Some([112, 101, 97, 114])
+cfg=/workspace/verification/probes/paired-media/ProcessPartial.conf case=text/plain-5 input=[112, 101, 97, 99, 104] phase3=Ok(Continue) attach=Ok(()) borrowed=Some([112, 101, 97, 99, 104])
+phase4=Ok(Continue) borrowed=Some([112, 101, 97, 99, 104]) messages=[Some("FRUIT_P3"), Some("FRUIT_P4")]
+phase5=Ok(Continue) borrowed=Some([112, 101, 97, 99, 104])
+cfg=/workspace/verification/probes/paired-media/ProcessPartial.conf case=text/plain-6 input=[98, 97, 110, 97, 110, 97] phase3=Ok(Continue) attach=Ok(()) borrowed=Some([98, 97, 110, 97, 110, 97])
+phase4=Ok(Continue) borrowed=Some([98, 97, 110, 97, 110, 97]) messages=[Some("FRUIT_P3"), Some("FRUIT_P4")]
+phase5=Ok(Continue) borrowed=Some([98, 97, 110, 97, 110, 97])
+cfg=/workspace/verification/probes/paired-media/ProcessPartial.conf case=application/octet-stream-4 input=[112, 101, 97, 114] phase3=Ok(Continue) attach=Ok(()) borrowed=Some([112, 101, 97, 114])
+phase4=Ok(Continue) borrowed=Some([112, 101, 97, 114]) messages=[Some("FRUIT_P3")]
+phase5=Err(State(InvalidMacro("RESPONSE_BODY"))) borrowed=Some([112, 101, 97, 114])
+cfg=/workspace/verification/probes/paired-media/ProcessPartial.conf case=application/octet-stream-5 input=[112, 101, 97, 99, 104] phase3=Ok(Continue) attach=Ok(()) borrowed=Some([112, 101, 97, 99, 104])
+phase4=Ok(Continue) borrowed=Some([112, 101, 97, 99, 104]) messages=[Some("FRUIT_P3")]
+phase5=Err(State(InvalidMacro("RESPONSE_BODY"))) borrowed=Some([112, 101, 97, 99, 104])
+cfg=/workspace/verification/probes/paired-media/ProcessPartial.conf case=application/octet-stream-6 input=[98, 97, 110, 97, 110, 97] phase3=Ok(Continue) attach=Ok(()) borrowed=Some([98, 97, 110, 97, 110, 97])
+phase4=Ok(Continue) borrowed=Some([98, 97, 110, 97, 110, 97]) messages=[Some("FRUIT_P3")]
+phase5=Err(State(InvalidMacro("RESPONSE_BODY"))) borrowed=Some([98, 97, 110, 97, 110, 97])
