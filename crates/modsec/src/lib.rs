@@ -2518,7 +2518,9 @@ impl Engine {
             })?;
             let operator = parsed.operator;
             let operator = if operator.starts_with('"') {
-                operator.strip_prefix('"').and_then(|s| s.strip_suffix('"'))
+                operator
+                    .strip_prefix('"')
+                    .and_then(|s| s.strip_suffix('"'))
                     .ok_or_else(|| LoadError::new(line, "invalid operator"))?
             } else {
                 operator
