@@ -1076,7 +1076,6 @@ fn normalize_rule_name_unprefixed(name: &str) -> Result<String, StateError> {
             .all(|b| b.is_ascii_alphanumeric() || b == b'_' || b == b'-')
         || name.starts_with('-')
         || name.ends_with('-')
-        || name.contains("--")
     {
         return Err(StateError::InvalidName(name.to_owned()));
     }
@@ -1166,11 +1165,8 @@ mod tests {
                 .value,
             TxValue::Present(b"pear")
         );
-        assert!(matches!(
-            TxReference::parse_rule("TX:fruit--label"),
-            Err(StateError::InvalidName(_))
-        ));
-        for malformed in ["-fruit-label", "fruit-label-", "fruit--label"] {
+        assert!(TxReference::parse_rule("TX:fruit--label").is_ok());
+        for malformed in ["-fruit-label", "fruit-label-"] {
             assert!(matches!(
                 TxReference::parse_rule(&format!("TX:{malformed}")),
                 Err(StateError::InvalidName(_))
