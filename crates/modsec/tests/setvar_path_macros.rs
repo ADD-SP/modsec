@@ -11,8 +11,17 @@ fn filename_and_basename_assignment_macros_feed_later_label_rules() {
         ))
         .unwrap();
     let mut tx = rules.transaction(Request::with_uri(b"GET", b"/fruit/apple?color=red"));
-    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Deny { status: 431, rule_id: 91303 });
-    assert_eq!(tx.tx_get("filename").unwrap(), Some(b"/fruit/apple".as_slice()));
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 431,
+            rule_id: 91303
+        }
+    );
+    assert_eq!(
+        tx.tx_get("filename").unwrap(),
+        Some(b"/fruit/apple".as_slice())
+    );
     assert_eq!(tx.tx_get("filename_ok").unwrap(), Some(b"1".as_slice()));
 }
 
@@ -43,7 +52,10 @@ fn error_and_repeated_transactions_preserve_isolation() {
     let mut first = rules.transaction(Request::with_uri(b"GET", b"/fruit/apple"));
     first.process_request_headers().unwrap();
     let mut missing = rules.transaction(Request::new("GET"));
-    assert_eq!(missing.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(
+        missing.process_request_headers().unwrap(),
+        Outcome::Continue
+    );
     assert_eq!(missing.tx_get("filename").unwrap(), Some(b"".as_slice()));
     let mut last = rules.transaction(Request::with_uri(b"GET", b"/fruit/pear"));
     last.process_request_headers().unwrap();

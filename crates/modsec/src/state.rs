@@ -290,17 +290,17 @@ impl TransactionState {
                         output.extend_from_slice(value);
                     }
                 } else if reference.eq_ignore_ascii_case("REQUEST_FILENAME") {
-                    if let Some(value) = crate::variables::RequestVariables::resolve(
-                        request,
-                        b"REQUEST_FILENAME",
-                    ).and_then(|values| values.into_iter().next()) {
+                    if let Some(value) =
+                        crate::variables::RequestVariables::resolve(request, b"REQUEST_FILENAME")
+                            .and_then(|values| values.into_iter().next())
+                    {
                         output.extend_from_slice(&value.bytes);
                     }
                 } else if reference.eq_ignore_ascii_case("REQUEST_BASENAME") {
-                    if let Some(value) = crate::variables::RequestVariables::resolve(
-                        request,
-                        b"REQUEST_BASENAME",
-                    ).and_then(|values| values.into_iter().next()) {
+                    if let Some(value) =
+                        crate::variables::RequestVariables::resolve(request, b"REQUEST_BASENAME")
+                            .and_then(|values| values.into_iter().next())
+                    {
                         output.extend_from_slice(&value.bytes);
                     }
                 } else {
