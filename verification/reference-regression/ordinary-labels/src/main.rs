@@ -1,11 +1,13 @@
 use modsec::{Engine, Outcome, Request};
 
 #[derive(Debug, PartialEq, Eq)]
+#[cfg(test)]
 struct Observation {
     uri: &'static str,
     outcome: Outcome,
 }
 
+#[cfg(test)]
 fn observations_match(expected: &[Observation], actual: &[Observation]) -> bool {
     expected == actual
 }
