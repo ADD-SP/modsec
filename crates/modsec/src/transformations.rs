@@ -362,6 +362,8 @@ pub enum Transformation {
     NormalizePathWin,
     /// Decode standard Base64; malformed input is preserved unchanged.
     Base64Decode,
+    /// Forgivingly decode Base64, ignoring non-alphabet bytes.
+    Base64DecodeExt,
     /// Encode input bytes as standard padded Base64.
     Base64Encode,
     /// Decode pairs of hexadecimal digits; invalid input is preserved unchanged.
@@ -407,6 +409,7 @@ pub(crate) fn resolve_builtin(name: &str) -> Option<Transformation> {
         "normalizePath" | "normalisePath" => Transformation::NormalizePath,
         "normalizePathWin" | "normalisePathWin" => Transformation::NormalizePathWin,
         "base64Decode" => Transformation::Base64Decode,
+        "base64DecodeExt" => Transformation::Base64DecodeExt,
         "base64Encode" => Transformation::Base64Encode,
         "hexDecode" => Transformation::HexDecode,
         "urlEncode" => Transformation::UrlEncode,
@@ -488,6 +491,7 @@ pub(crate) fn apply_transformations_with_unicode_map<'a>(
             Transformation::NormalizePath => normalize_path(value, false),
             Transformation::NormalizePathWin => normalize_path(value, true),
             Transformation::Base64Decode => base64_decode(value),
+            Transformation::Base64DecodeExt => base64_decode_ext(value),
             Transformation::Base64Encode => base64_encode(value),
             Transformation::HexDecode => hex_decode(value),
             Transformation::UrlEncode => url_encode(value),
@@ -680,6 +684,52 @@ fn normalize_path(value: Cow<'_, [u8]>, win: bool) -> Cow<'_, [u8]> {
         out.push(b'/');
     }
     if out == input { value } else { Cow::Owned(out) }
+}
+
+fn base64_decode_ext(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
+    let input = value.as_ref();
+    if input.is_empty() {
+        return value;
+    }
+    let mut output = Vec::with_capacity(input.len() * 3 / 4);
+    let mut accumulator = 0_u32;
+    let mut bits = 0_u8;
+    let mut symbols = 0_usize;
+    for (index, &byte) in input.iter().enumerate() {
+        if byte == b'=' {
+            // v3.0.17 only treats padding as an early failure when the
+            // following byte is not another '=' and the decoded-symbol
+            // count leaves a single incomplete sextet.
+            if symbols % 4 == 1 && input.get(index + 1) != Some(&b'=') {
+                return Cow::Owned(Vec::new());
+            }
+            continue;
+        }
+        let digit = match byte {
+            b'A'..=b'Z' => byte - b'A',
+            b'a'..=b'z' => byte - b'a' + 26,
+            b'0'..=b'9' => byte - b'0' + 52,
+            b'+' | b'-' => 62,
+            b'/' | b'_' => 63,
+            _ => continue,
+        };
+        symbols += 1;
+        accumulator = (accumulator << 6) | u32::from(digit);
+        bits += 6;
+        if bits >= 8 {
+            bits -= 8;
+            output.push((accumulator >> bits) as u8);
+            accumulator &= (1 << bits) - 1;
+        }
+    }
+    if symbols % 4 == 1 {
+        return Cow::Owned(Vec::new());
+    }
+    if output == input {
+        value
+    } else {
+        Cow::Owned(output)
+    }
 }
 
 fn base64_decode(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
@@ -1260,6 +1310,45 @@ mod tests {
         assert_eq!(
             apply_transformations(&[0xff, 0x80, 0x41], &[Transformation::ParityZero7bit]).as_ref(),
             &[0x7f, 0, 0x41]
+        );
+    }
+
+    #[test]
+    fn base64_decode_ext_is_forgiving_and_distinct_from_strict_decode() {
+        for (input, expected) in [
+            (&b""[..], &b""[..]),
+            (&b"VGVzdENhc2U="[..], &b"TestCase"[..]),
+            (&b"VGVzdENhc2Ux"[..], &b"TestCase1"[..]),
+            (&b"V.GVzdENhc2U="[..], &b"TestCase"[..]),
+            (&b"VGVz dENh\tc2U="[..], &b"TestCase"[..]),
+            (&b"TQ=A"[..], &b"M\0"[..]),
+            (&b"TQ==A"[..], &b"M\0"[..]),
+            (&b"T=A"[..], &b""[..]),
+        ] {
+            assert_eq!(
+                apply_transformations(input, &[Transformation::Base64DecodeExt]).as_ref(),
+                expected
+            );
+        }
+        assert_eq!(
+            apply_transformations(b"VGVzdENhc2U=", &[Transformation::Base64Decode]).as_ref(),
+            b"TestCase"
+        );
+        assert_eq!(
+            apply_transformations(
+                b"VGVzdENhc2U=",
+                &[Transformation::Base64DecodeExt, Transformation::Uppercase]
+            )
+            .as_ref(),
+            b"TESTCASE"
+        );
+        assert_eq!(
+            resolve_builtin("base64DecodeExt"),
+            Some(Transformation::Base64DecodeExt)
+        );
+        assert_eq!(
+            apply_transformations(b"A", &[Transformation::Base64DecodeExt]).as_ref(),
+            b""
         );
     }
 
