@@ -34,6 +34,37 @@ fn request_fields_borrow_bytes_and_preserve_duplicates() {
 }
 
 #[test]
+fn keyed_argument_name_targets_select_names_from_query_and_form() {
+    let rules = Engine.load("SecRuleEngine On\nSecRule ARGS_GET_NAMES:color \"@streq color\" \"id:209970,phase:1,deny,status:403\"\nSecRule ARGS_POST_NAMES:fruit \"@streq fruit\" \"id:209971,phase:2,deny,status:403\"\n").unwrap();
+    let mut query = rules.transaction(Request::with_uri(b"GET", b"/?color=blue&color=red"));
+    assert_eq!(
+        query.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 209970
+        }
+    );
+
+    let headers = [Header {
+        name: b"Content-Type",
+        value: b"application/x-www-form-urlencoded",
+    }];
+    let mut form = rules.transaction(
+        Request::with_uri(b"POST", b"/")
+            .with_headers(&headers)
+            .with_request_body(b"fruit=pear&fruit=apple"),
+    );
+    assert_eq!(form.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(
+        form.process_request_body().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 209971
+        }
+    );
+}
+
+#[test]
 fn body_processor_default_is_urlencoded_only_and_transaction_local() {
     let rules = modsec::Engine
         .load("SecRuleEngine On\nSecRule ARGS:fruit \"@streq pear\" \"id:209901,phase:2,deny,status:403\"\n")

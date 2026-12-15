@@ -472,6 +472,8 @@ pub(super) fn request_headers(
                                 .to_ascii_uppercase();
                             if family == "ARGS"
                                 || family == "ARGS_NAMES"
+                                || family == "ARGS_GET_NAMES"
+                                || family == "ARGS_POST_NAMES"
                                 || family == "REQUEST_HEADERS"
                                 || family == "REQUEST_COOKIES"
                             {
