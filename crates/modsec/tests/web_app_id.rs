@@ -112,14 +112,11 @@ fn quoted_webappid_is_a_literal_label_and_visible_to_later_rules() {
 #[test]
 fn quoted_webappid_readback_tracks_ascii_separator_spacing() {
     for (spaces, expected) in [(1, "Apple\""), (2, "Apple"), (3, "Apple")] {
-        let path = std::env::temp_dir().join(format!(
-            "modsec-webappid-spacing-{}-{spaces}.conf",
-            std::process::id()
-        ));
-        let input = format!("SecWebAppId{}\"Apple\"\n", " ".repeat(spaces));
-        std::fs::write(&path, input.as_bytes()).unwrap();
+        let path = format!(
+            "{}/../../verification/gaps/webappid-spacing/fixtures/{spaces}.conf",
+            env!("CARGO_MANIFEST_DIR")
+        );
         let rules = Engine.load_file(&path).unwrap();
-        std::fs::remove_file(&path).unwrap();
         assert_eq!(
             rules.web_app_id().as_bytes(),
             expected.as_bytes(),
