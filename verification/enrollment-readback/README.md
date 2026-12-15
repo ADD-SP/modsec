@@ -14,3 +14,7 @@ The library interface (`summarize`) accepts a trusted in-memory text, loads it u
 ## Known-answer expectations
 
 The empty input retains zero groups, chains, and missing IDs; its effective argument limit is 1000, separator is `&`, and response-body access is off. The fruit input retains one phase-1 and two phase-2 groups, one chain, and zero missing IDs. Its effective settings are engine On, argument limit 77, separator `;`, request-body access Off, and response-body access On.
+
+## Fixed CRS load-only mode
+
+`cargo run -p enrollment-readback --locked -- fixed-crs-load-only` verifies the checked-in root's exact 2165-byte identity before calling `Engine::load_file` on that one fixed path. The root names the reviewed offline setup and 27 ordered rule files; the loader does not accept paths or execute stages. Output contains aggregates only (groups, number of populated `(phase, declared-ID)` buckets, missing-ID and chain-starter counts, and five effective settings). ID multiplicities are retained internally and never printed. Identity/load failure is unavailable, not equal. This does not establish native read receipts or full-profile behavioral compatibility.

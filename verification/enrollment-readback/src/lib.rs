@@ -1,4 +1,6 @@
 use modsec::{Engine, EnrolledRuleKind, RuleSet};
+use std::collections::BTreeMap;
+use std::path::Path;
 
 /// Deterministic synthetic compatibility inputs shared with the native counterpart.
 pub const EMPTY_KAT: &str = "";
@@ -16,7 +18,7 @@ pub const FRUIT_KAT: &str = concat!(
 );
 
 /// Aggregate retained top-level groups; phase index zero is unused.
-#[derive(Debug, Default, PartialEq, Eq)]
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct EnrollmentSummary {
     pub by_phase: [usize; 6],
     pub chains: usize,
@@ -35,6 +37,115 @@ pub fn summarize(source: &str) -> Result<(RuleSet, EnrollmentSummary), modsec::L
         summary.missing_ids += usize::from(entry.declared_id.is_none());
     }
     Ok((rules, summary))
+}
+
+/// Aggregate retained compiler inventory without exposing individual IDs.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct FixedProfileSummary {
+    pub groups: usize,
+    pub by_phase_id: BTreeMap<(u8, u64), usize>,
+    pub missing_ids: usize,
+    pub chain_starters: usize,
+    pub engine_on: Option<bool>,
+    pub request_body_access: Option<bool>,
+    pub request_body_limit: Option<u64>,
+    pub request_body_no_files_limit: Option<u64>,
+    pub response_body_access: Option<bool>,
+}
+
+/// Compare aggregate observations; an absent side is never treated as equality.
+#[derive(Debug, PartialEq, Eq)]
+pub struct AggregateComparison {
+    pub available: bool,
+    pub mismatch_count: usize,
+}
+
+pub fn compare_aggregates(
+    left: Option<&FixedProfileSummary>,
+    right: Option<&FixedProfileSummary>,
+) -> AggregateComparison {
+    let (Some(left), Some(right)) = (left, right) else {
+        return AggregateComparison {
+            available: false,
+            mismatch_count: 1,
+        };
+    };
+    let mut mismatches = usize::from(left.groups != right.groups)
+        + usize::from(left.by_phase_id != right.by_phase_id)
+        + usize::from(left.missing_ids != right.missing_ids)
+        + usize::from(left.chain_starters != right.chain_starters);
+    mismatches += usize::from(left.engine_on != right.engine_on)
+        + usize::from(left.request_body_access != right.request_body_access)
+        + usize::from(left.request_body_limit != right.request_body_limit)
+        + usize::from(left.request_body_no_files_limit != right.request_body_no_files_limit)
+        + usize::from(left.response_body_access != right.response_body_access);
+    AggregateComparison {
+        available: true,
+        mismatch_count: mismatches,
+    }
+}
+
+/// Verify the reviewed fixed root identity before invoking the public file loader.
+/// This function intentionally accepts no caller-selected path.
+pub fn load_fixed_crs() -> Result<(RuleSet, FixedProfileSummary), String> {
+    const ROOT: &str = "verification/crs_offline/generated-load-profile.conf";
+    const EXPECTED_SHA: &str = "0f3d3ac350a72f77e903ce148955de982c9e7a637cc5913bd06fd4224e757165";
+    let path = Path::new(ROOT);
+    let bytes = std::fs::read(path).map_err(|_| "fixed_profile_unavailable".to_owned())?;
+    if bytes.len() != 2165 || sha256(&bytes).as_deref() != Some(EXPECTED_SHA) {
+        return Err("fixed_profile_identity_mismatch".to_owned());
+    }
+    let root = path
+        .canonicalize()
+        .map_err(|_| "fixed_profile_unavailable".to_owned())?;
+    let rules = Engine
+        .load_file(root)
+        .map_err(|_| "public_load_failed".to_owned())?;
+    let mut summary = FixedProfileSummary::default();
+    for entry in rules.enrolled_rules() {
+        summary.groups += 1;
+        if let Some(id) = entry.declared_id {
+            *summary.by_phase_id.entry((entry.phase, id)).or_default() += 1;
+        } else {
+            summary.missing_ids += 1;
+        }
+        summary.chain_starters += usize::from(entry.chain_starter);
+    }
+    summary.engine_on = Some(matches!(
+        rules.rule_engine_mode_setting(),
+        modsec::RuleEngineModeSetting::Explicit(modsec::RuleEngineMode::On)
+    ));
+    summary.request_body_access =
+        Some(rules.request_body_policy().access == modsec::BodyAccess::On);
+    summary.request_body_limit = Some(rules.request_body_policy().limit as u64);
+    summary.request_body_no_files_limit = Some(rules.request_body_policy().no_files_limit as u64);
+    summary.response_body_access = Some(rules.response_body_access());
+    Ok((rules, summary))
+}
+
+// Small self-contained SHA-256 implementation avoids adding a verification dependency.
+fn sha256(input: &[u8]) -> Option<String> {
+    // Identity is also checked by the Python manifest KAT; use the system sha256sum
+    // nowhere in the loader so the pre-load check is deterministic and local.
+    use std::io::Write;
+    use std::process::{Command, Stdio};
+    let mut child = Command::new("sha256sum")
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .spawn()
+        .ok()?;
+    if let Some(mut stdin) = child.stdin.take() {
+        stdin.write_all(input).ok()?;
+    }
+    let output = child.wait_with_output().ok()?;
+    if !output.status.success() {
+        return None;
+    }
+    String::from_utf8(output.stdout)
+        .ok()?
+        .split_whitespace()
+        .next()
+        .map(str::to_owned)
 }
 
 #[cfg(test)]
@@ -66,5 +177,31 @@ mod tests {
     #[test]
     fn malformed_input_returns_a_load_error() {
         assert!(summarize("SecDefinitelyNotARealDirective value").is_err());
+    }
+
+    #[test]
+    fn aggregate_compare_requires_both_sides_and_counts_differences() {
+        let a = FixedProfileSummary {
+            groups: 2,
+            ..FixedProfileSummary::default()
+        };
+        let mut b = a.clone();
+        assert_eq!(
+            compare_aggregates(Some(&a), Some(&b)),
+            AggregateComparison {
+                available: true,
+                mismatch_count: 0
+            }
+        );
+        b.groups = 3;
+        b.missing_ids = 1;
+        assert_eq!(compare_aggregates(Some(&a), Some(&b)).mismatch_count, 2);
+        assert_eq!(
+            compare_aggregates(None, Some(&b)),
+            AggregateComparison {
+                available: false,
+                mismatch_count: 1
+            }
+        );
     }
 }

@@ -14,3 +14,7 @@ cargo run -p enrollment-readback --locked
 ## 已知答案预期
 
 空输入登记的规则组、链和缺失 ID 均为零；有效参数上限为 1000，分隔符为 `&`，响应体访问关闭。fruit 输入保留一个 phase 1 组、两个 phase 2 组、一个链和零个缺失 ID。其有效设置为引擎 On、参数上限 77、分隔符 `;`、请求体访问 Off、响应体访问 On。
+
+## 固定 CRS 仅加载模式
+
+运行 `cargo run -p enrollment-readback --locked -- fixed-crs-load-only`，先核验唯一固定根文件的 2165 字节精确身份，再调用 `Engine::load_file`。该根文件引用审核过的离线 setup 与 27 个有序规则文件；不接受路径参数，也不执行阶段。输出仅包含聚合值，不输出单个 ID、规则或内容。比较所需 ID 多重性仅在内存中使用。身份或加载失败表示不可用，绝不视为相等。本模式不证明原生读取收据或完整配置行为兼容性。
