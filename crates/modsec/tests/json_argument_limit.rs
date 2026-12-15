@@ -122,3 +122,37 @@ fn non_json_body_processor_status_stays_empty() {
     assert!(ids.iter().any(|id| id == "982721"), "{ids:?}");
     assert!(!ids.iter().any(|id| id == "982722"), "{ids:?}");
 }
+
+#[test]
+fn plain_unknown_format_status_is_zero_through_phase_three() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\nSecRequestBodyAccess On\n",
+            "SecRule REQBODY_PROCESSOR_ERROR \"@rx ^0$\" \"id:982723,phase:2,pass,log,msg:'plain-p2-zero'\"\n",
+            "SecRule REQBODY_PROCESSOR_ERROR \"@rx ^$\" \"id:982724,phase:2,pass,log,msg:'plain-p2-empty'\"\n",
+            "SecRule REQBODY_PROCESSOR_ERROR \"@rx ^0$\" \"id:982725,phase:3,pass,log,msg:'plain-p3-zero'\"\n",
+            "SecRule REQBODY_PROCESSOR_ERROR \"@rx ^$\" \"id:982726,phase:3,pass,log,msg:'plain-p3-empty'\"\n",
+        ))
+        .unwrap();
+    let request = Request::with_uri(b"POST", b"/fruit")
+        .with_headers(&[Header {
+            name: b"Content-Type",
+            value: b"text/plain",
+        }])
+        .with_request_body(b"apple pear");
+    let mut tx = rules.transaction(request);
+    tx.process_request_headers().unwrap();
+    tx.process_request_body().unwrap();
+    assert_eq!(tx.request_body_processor_error(), Some(false));
+    tx.process_response_headers().unwrap();
+    assert_eq!(tx.request_body_processor_error(), Some(false));
+    let ids: Vec<_> = tx
+        .messages()
+        .iter()
+        .map(|message| message.rule_id.to_string())
+        .collect();
+    assert!(ids.iter().any(|id| id == "982723"), "{ids:?}");
+    assert!(!ids.iter().any(|id| id == "982724"), "{ids:?}");
+    assert!(ids.iter().any(|id| id == "982725"), "{ids:?}");
+    assert!(!ids.iter().any(|id| id == "982726"), "{ids:?}");
+}

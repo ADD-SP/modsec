@@ -4148,6 +4148,18 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 }
             }
         }
+        // The native UnknownFormat processor path writes explicit zero status
+        // after body inspection; unlike URLENCODED extraction it is not empty.
+        if self.request_body_processor.is_empty()
+            && self.request.request_body().is_some()
+            && self
+                .request
+                .headers()
+                .iter()
+                .any(|header| header.name.eq_ignore_ascii_case(b"Content-Type"))
+        {
+            self.state.set_request_body_processor_error(false);
+        }
         if !self.body_processed
             && self.request_body_processor == "MULTIPART"
             && self.request.request_body().is_some()
