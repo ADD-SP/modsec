@@ -14,7 +14,7 @@ def require(condition, description):
         raise ValueError(description)
 
 
-def consume(native, rust, uris, expected_stages=None):
+def consume(native, rust, uris, expected_stages=None, profile_bytes=None, logical_profile="original"):
     validate_startup_pair(native, rust, {str(i+1): ('1', 'Enabled') for i in range(2)},
                           {s: ('Explicit(On)', 'On') for s in ('pear', 'plum')})
     report = {}
@@ -118,17 +118,29 @@ def consume(native, rust, uris, expected_stages=None):
     # Client transaction IDs remain producer-specific; stage association is the
     # shared key, never equality of those IDs.
     identity = {'path': 'named-fruit.yaml', 'sha256': hashlib.sha256(b'named-fruit').hexdigest(), 'ordinal': 0}
+    require(isinstance(profile_bytes, bytes), 'missing synthetic declaration bytes')
+    profile_id = hashlib.sha256(profile_bytes).hexdigest()
+    load_identity = {producer: {'load_instance': f'{producer}:{logical_profile}:{profile_id}',
+                    'profile_identity': {'logical_profile': logical_profile, 'sha256': profile_id}}
+                     for producer in ('native', 'rust')}
     expected_stages = expected_stages or [[74001, 74002], []]
     stages = [{'ordinal': i, 'identity': {**identity, 'stage_ordinal': i},
+               'load_identity': load_identity,
                'expectation': {'log': ({'expect_ids': ids} if ids else
                                        {'no_expect_ids': [74001, 74002]})}}
               for i, ids in enumerate(expected_stages)]
     inventory = {'files': [{'tests': [{'identity': identity, 'stages': stages}]}]}
+    # The two invocations use different logical profiles even when their
+    # declarations happen to have the same bytes. Keep that identity explicit;
+    # transaction IDs are local to each producer and never serve as a join key.
+    # Hash only the bytes supplied by this synthetic declaration producer.
+    # This is not evidence of what either engine read from disk.
     def observations(producer, names):
         rows = []
         for index, name in enumerate(names):
             rec = report[producer][name]
             retained = rec['retained']
+            startup = rec['startup']
             rows.append({'path': identity['path'], 'sha256': identity['sha256'], 'ordinal': 0,
                          'stage_ordinal': index, 'producer': producer,
                          'logging_completed': True,
@@ -136,7 +148,17 @@ def consume(native, rust, uris, expected_stages=None):
                          'actual_ordered_ids': [int(item[5]) for item in retained],
                          'transaction_association': {'client_source': rec['source'],
                              'client_transaction_id': rec['transaction'], 'stage': name,
-                             'phase_records': rec['phases'], 'retained_records': retained}})
+                             'phase_records': rec['phases'], 'retained_records': retained,
+                             # Validated getter rows, tied to this exact load/profile
+                             # invocation and transaction, not inferred from declarations.
+                             'load_instance': f'{producer}:{logical_profile}:{profile_id}',
+                             'profile_identity': {'logical_profile': logical_profile,
+                                                  'sha256': profile_id},
+                             'startup_observations': startup,
+                             'effective_settings': {'rule_engine': {'status': 'measured',
+                                 'value': startup[0][-1]}},
+                             'declared_settings': {'rule_engine': {'status': 'explicit',
+                                 'value': 'On'}}}})
         return rows
     report['paired_report'] = paired_report(inventory,
         observations('native', ['1', '2']), observations('rust', ['pear', 'plum']))
@@ -168,8 +190,10 @@ def main():
             (args.out / f'{name}.{source}.stdout').write_bytes(run.stdout)
             (args.out / f'{name}.{source}.stderr').write_bytes(run.stderr)
         (args.out / f'{name}.input.json').write_text(json.dumps(dict(uris=[u.hex() for u in uris], rust_frame=frame, profile=profile.read_text(), a=(args.out/'a.conf').read_text(), b=(args.out/'b.conf').read_text()), indent=2))
+        declaration = profile.read_bytes()
         report = consume(native, rust, uris,
-                         [[74001, 74002], [] if operand == 'pear' else [74001, 74002]])
+                         [[74001, 74002], [] if operand == 'pear' else [74001, 74002]],
+                         declaration, 'original' if operand == 'pear' else 'alternate')
         for producer, stages in [('native', ['1', '2']), ('rust', ['pear', 'plum'])]:
             expected = [['74001', '74002'], [] if operand == 'pear' else ['74001', '74002']]
             require([[f[5] for f in report[producer][stage]['retained']] for stage in stages] == expected, 'known fruit outcome mismatch')
@@ -204,7 +228,7 @@ def main():
                 variants.append(('swapped-stages', swapped))
                 for kind, bad in variants:
                     try:
-                        consume(bad if producer == 'native' else native, bad if producer == 'rust' else rust, uris)
+                        consume(bad if producer == 'native' else native, bad if producer == 'rust' else rust, uris, profile_bytes=profile.read_bytes(), logical_profile='original' if operand == 'pear' else 'alternate')
                     except (ValueError, AssertionError) as exc:
                         controls.append(dict(producer=producer, channel=tag, mutation=kind, rejected=str(exc)))
                     else:
@@ -224,7 +248,7 @@ def main():
             extra.append((producer + '-conflicting-outcome-same-ids', bad if producer == 'native' else native, bad if producer == 'rust' else rust))
         for kind, bad_n, bad_r in extra:
             try:
-                consume(bad_n, bad_r, uris)
+                consume(bad_n, bad_r, uris, profile_bytes=profile.read_bytes(), logical_profile='original' if operand == 'pear' else 'alternate')
             except (ValueError, AssertionError) as exc:
                 controls.append(dict(mutation=kind, rejected=str(exc)))
             else:

@@ -198,3 +198,15 @@ producer consumer 会将验证过的阶段/值收据交给 `paired_report.py`；
 阶段绑定仍不在此窄 KAT 范围内；本测试不声称运行过任何官方测试集。
 
 命名为 `synthetic-local-loader-kat-v1` 的测试使用外部仅含来源信息的 `fruit-loader-manifest.json`，声明共同配置根目录、引擎设置、本地夹具源文件及包含顺序。Rust 实测 `SOURCE` 回执包含实际加载读取的请求路径与解析路径字节、规范祖先链、有序索引、字节长度及 FNV 字节观测值。验证器将这些信息与清单声明的预期配置逐项核对；FNV 不代表密码学完整性证明。原始输出继续保留。Native 执行目前没有实测的逐来源读取/祖先回执；native 夹具或配置身份不能证明其实际读取文件。此 KAT 仅为良性合成本地一致性测试。完整配置集成仍需绑定适用的外部配置清单、设置及包含顺序，并取得恰当测量的 Rust/native 来源证据；本测试不满足完整 CRS 集成或兼容性义务。
+
+可选的 `association_trial.py --named-fruit-kat` 报告将已验证的启动 getter
+记录绑定到每个合成阶段，并记录逻辑配置标签、所提供声明字节的 SHA-256
+（不是 native 实际读取摘要）、生产者专属 load instance，以及彼此分开的声明设置和
+实测设置字段。Native 配置存在性 getter 仍不可用；不会把 FNV 观测提升为 SHA-256。
+原始阶段记录予以保留。此有限测试不证明引擎实际文件读取来源，也不证明完整配置已加载。
+
+通用 `paired_report` consumer 在 inventory 阶段声明 `load_identity` 时会验证收据：
+生产者 load instance 与逻辑配置身份必须精确匹配，且必须存在启动观测。缺失或跨配置
+收据会使观测不能用于规则 ID 或断言。未声明 load identity 的旧阶段仍可报告，但绑定
+状态明确为不可用。有效测量和配置声明存在性是不同证据；缺失、明确未设置、未知及
+实测为 false 不得混为一谈。

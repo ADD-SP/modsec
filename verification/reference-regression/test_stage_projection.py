@@ -28,6 +28,22 @@ def records(a="apple", b="apple", assertions=("pass", "pass")):
 
 
 class ProjectionTests(unittest.TestCase):
+    def test_na_requires_positive_bound_evidence_on_both_channels(self):
+        n, r, d = records()
+        # Known-but-absent applicability evidence remains unavailable; unknown
+        # mappings remain unknown regardless of any producer marker.
+        out = project_pair(n, r, d, ["message_count", "future_field"])
+        self.assertEqual([x["availability"] for x in out["actual_fields"]],
+                         ["unavailable", "unknown_mapping"])
+        n["observation"]["stages"][0]["not_applicable_fields"] = ["message_count"]
+        r["actual"]["stages"][0]["not_applicable_fields"] = ["message_count"]
+        out = project_pair(n, r, d, ["message_count"])
+        self.assertEqual(out["actual_fields"][0]["availability"], "not_applicable")
+        self.assertEqual(out["actual_fields"][0]["disposition"], "not_applicable")
+        del r["actual"]["stages"][0]["not_applicable_fields"]
+        out = project_pair(n, r, d, ["message_count"])
+        self.assertEqual(out["actual_fields"][0]["availability"], "unavailable")
+
     def test_real_locked_rust_batch_projects_typed_phase_action(self):
         """Run the producer on a fixed local fixture, then bind its real rows."""
         import json
@@ -215,9 +231,10 @@ class ProjectionTests(unittest.TestCase):
 
     def test_invalid_fields_schema_rejected(self):
         n, r, d = records()
-        for fields in ([], ["status", "status"], [True], ["host_status"], ["intervention_status"]):
+        for fields in ([], ["status", "status"], [True]):
             with self.assertRaises(ValueError):
                 project_pair(n, r, d, fields)
+        self.assertEqual(project_pair(n, r, d, ["host_status"])["actual_fields"][0]["availability"], "unknown_mapping")
 
     def test_same_type_values_outside_closed_schema_are_not_passes(self):
         n, r, d = records("unexpected", "unexpected")
@@ -444,7 +461,7 @@ class RustProducerAdapterTests(unittest.TestCase):
                           "rust":{"ordinal":0,"stage":"headers","transaction":"t"}}
         out=project_pair(n,r,decl,["status"])
         self.assertEqual(out["mapping"]["reliability"],"reliable")
-        self.assertEqual(out["actual_fields"][0],{"field":"status","native":451,"rust":452,"disposition":"different"})
+        self.assertEqual(out["actual_fields"][0],{"field":"status","native":451,"rust":452,"disposition":"different","availability":"measured"})
         self.assertEqual(out["native"]["assertion"],"failed")
         self.assertEqual(out["rust"]["assertion"],[{"disposition":"failed"}])
 

@@ -1,0 +1,9 @@
+# `ARGS_NAMES` 数值计数
+
+- **状态：** 已修复规则准入；等待独立重放。
+- **发现与更正：** PR #706 早期说明错误地把原生 XML fixture 第 13 行描述为 `&ARGS @streq`。保留的精确 `OnlyArgs` fixture 第 13 行实际是 `SecRule &ARGS_NAMES "@ge 0"`（第 12 行是 `&ARGS "@ge 0"`）。原生 v3.0.17 接受该 `ARGS_NAMES` 计数规则，并在阶段 2、3、5 执行。Rust 基线以 `unsupported count target` 拒绝此目标；已移除错误的字面 `@streq` 范围。公开来源：PR #705 证据评论 7752144306；不可变 T-1284 来源 `e615e1d31f182a7257e95f71473ea7def24c2a44` 中的 `verification/gaps/XML-ARGS-STAGES-001.md` 和 `xml-args-stage-fixtures/`。
+- **保留证据：** `ARGS-NAMES-COUNT-001-original.conf` 是原始 `xml-OnlyArgs.conf` 文本 fixture；`ARGS-NAMES-COUNT-001-fruit.xml` 是其中普通的 `<root><fruit>apple</fruit></root>` 请求体；`ARGS-NAMES-COUNT-001-native.raw.txt` 是保留的原生输出。SHA-256：配置 `7140be94810ac04d6447647dfb8f8f635a095a6dba5243cf2bae79225bc23041`；请求体 `2c3a74e73a43ec3c69e9a73ebf97a0fd78561de148918376b577130271a1640f`；原生输出 `132be8b46473f17e2789ffa8f0899d59f290a934f382f85f9759f7c31c2574db`。原始原生归档 SHA-256：`a947914c84b74d700f82a3a5fe7da01add7e105fdcc5d736c32d8b55bdb1872a`；来源记录的原生复现命令为 `cd verification/gaps/xml-args-stage-fixtures && ./reproduce.sh`（本次不执行归档中的脚本）。
+- **最小回归：** `SecRuleEngine On\nSecRule &ARGS_NAMES "@ge 1" "id:98101,phase:2,pass,nolog,setvar:tx.phase2=matched"\nSecRule &ARGS_NAMES "@ge 0" "id:98102,phase:5,pass,nolog,setvar:tx.phase5=matched"\n`。永久测试分别使用一个普通 `fruit=apple` 参数和新的空事务；阶段 2 检查名称计数恰为 1；阶段 5 检查原生 fixture 的 `@ge 0` 计数行为，包括新的空事务。附近负向用例确保 `&ARGS_NAMES` 仍拒绝字面 `@streq`；既有 `&ARGS @streq` 拒绝断言也保留。Rust 测试没有复现 XML 解析。
+- **实现：** 将内置 `ARGS_NAMES` 加入既有请求计数目标识别；数值比较复用现有请求计数求值器。不新增字符串操作符、XML 解析器、FFI 或其他集合准入。
+- **证据边界：** 本次没有使用同一物理规则文件和输入配对运行原生与 Rust 客户端。保留来源报告了原生阶段观测及此前 Rust 加载拒绝；新增阶段 2/5 Rust 测试是定向回归，不是配对重放。本文不声称 `&ARGS` 字面相等兼容。等待独立验证，记录保持开放。
+- **检查：** `cargo test --workspace --locked`；稳定版锁定 Workspace 构建并启用 warnings-denied；Workspace Clippy 并启用 warnings-denied；nightly 格式检查。最终 head 的每项命令和结果需记录于 PR #706。

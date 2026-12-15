@@ -105,7 +105,7 @@ operator `param`。原生 KAT 使用无害合成水果字符串证明：字面�
 
 ### 显式源快照
 
-操作符回放必须提供 `--source-snapshot FILE`。JSON 文档含 `sources` 数组；每项包含 `category`（`operators`）、精确 inventory `source` 路径、所给字节的 `sha256`、`bytes_base64` 及原始 `case`。源标识限制为单层 `operators/*.json` 相对路径，绝不据此打开文件。字节仅解码一次，并从同一内存数据计算哈希和解析；1 起始的 ordinal 必须对应完全相同的 inventory case 和所给 case。缺失、重复、陈旧、格式错误或摘要不匹配会产生终态 `source_snapshot_unavailable` 行；其他可靠行继续处理。快照仅证明所提供字节，不证明上游来源。本模式仅用于本地合成的无害标签，不支持任意程序选择或任意夹具路径读取。
+操作符回放必须提供 `--source-snapshot FILE`。JSON 文档含 `sources` 数组；每项包含 `category`（`operators`）、精确 inventory `source` 路径、所给字节的 `sha256`、`bytes_base64` 及原始 `case`。源标识限制为单层 `operators/*.json` 相对路径，绝不据此打开文件。字节仅解码一次，并从同一内存数据计算哈希和解析；旧版 1 起始 ordinal（或明确命名的 original_ordinal_zero_based inventory 位置）必须对应完全相同的 inventory case 和所给 case。缺失、重复、陈旧、格式错误或摘要不匹配会产生终态 `source_snapshot_unavailable` 行；其他可靠行继续处理。快照仅证明所提供字节，不证明上游来源。本模式仅用于本地合成的无害标签，不支持任意程序选择或任意夹具路径读取。
 
 ## 转换字节证据（T-1073）
 

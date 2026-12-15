@@ -1,6 +1,44 @@
 use modsec::{Argument, Engine, Header, Request, TransactionReadError};
 
 #[test]
+fn args_names_count_is_numeric_in_phases_two_and_five_and_preserves_operator_limits() {
+    let rules = Engine
+        .load(
+            "SecRuleEngine On\nSecRule &ARGS_NAMES \"@eq 1\" \"id:98101,phase:2,pass,nolog,setvar:tx.phase2=matched\"\nSecRule &ARGS_NAMES \"@ge 0\" \"id:98102,phase:5,pass,nolog,setvar:tx.phase5=matched\"\n",
+        )
+        .unwrap();
+    let mut matching = rules.transaction(Request::with_uri(b"GET", b"/fruit?fruit=apple"));
+    matching.process_request_headers().unwrap();
+    matching.process_request_body().unwrap();
+    assert_eq!(
+        matching.tx_get("phase2").unwrap(),
+        Some(b"matched".as_slice())
+    );
+    matching.process_response_headers().unwrap();
+    matching.process_response_body().unwrap();
+    matching.process_logging().unwrap();
+    assert_eq!(
+        matching.tx_get("phase5").unwrap(),
+        Some(b"matched".as_slice())
+    );
+
+    let mut empty = rules.transaction(Request::with_uri(b"GET", b"/fruit"));
+    empty.process_request_headers().unwrap();
+    empty.process_request_body().unwrap();
+    assert_eq!(empty.tx_get("phase2").unwrap(), None);
+    empty.process_response_headers().unwrap();
+    empty.process_response_body().unwrap();
+    empty.process_logging().unwrap();
+    assert_eq!(empty.tx_get("phase5").unwrap(), Some(b"matched".as_slice()));
+
+    assert!(
+        Engine
+            .load("SecRuleEngine On\nSecRule &ARGS_NAMES \"@streq 1\" \"id:98103,phase:1,deny\"\n")
+            .is_err()
+    );
+}
+
+#[test]
 fn public_readback_preserves_repeated_query_bytes_and_tx_compatibility() {
     let rules = Engine.load("SecRuleEngine On\n").unwrap();
     let args = [

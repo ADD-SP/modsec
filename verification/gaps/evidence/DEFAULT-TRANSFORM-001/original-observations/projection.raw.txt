@@ -1,0 +1,121 @@
+VERSION ModSecurity v3.0.17 (Linux)
+CONFIG bare.conf INPUT "Pear" LOAD 1 ERROR ""
+CONNECTION 1
+URI 1
+HEADERS 1
+MESSAGE ID 7100 MSG "bare" DATA "Pear"
+MESSAGE_COUNT 1
+VERSION ModSecurity v3.0.17 (Linux)
+CONFIG default_declared_after.conf INPUT "Pear" LOAD 1 ERROR ""
+CONNECTION 1
+URI 1
+HEADERS 1
+MESSAGE ID 7123 MSG "default_declared_after" DATA "70656172"
+MESSAGE_COUNT 1
+VERSION ModSecurity v3.0.17 (Linux)
+CONFIG default_hex_explicit_hex.conf INPUT "Pear" LOAD 1 ERROR ""
+CONNECTION 1
+URI 1
+HEADERS 1
+MESSAGE ID 7105 MSG "default_hex_explicit_hex" DATA "3530363536313732"
+MESSAGE_COUNT 1
+VERSION ModSecurity v3.0.17 (Linux)
+CONFIG default_hex_hex_reset.conf INPUT "Pear" LOAD 1 ERROR ""
+CONNECTION 1
+URI 1
+HEADERS 1
+MESSAGE ID 7107 MSG "default_hex_hex_reset" DATA "Pear"
+MESSAGE_COUNT 1
+VERSION ModSecurity v3.0.17 (Linux)
+CONFIG default_hex_hex_reset_hex.conf INPUT "Pear" LOAD 1 ERROR ""
+CONNECTION 1
+URI 1
+HEADERS 1
+MESSAGE ID 7108 MSG "default_hex_hex_reset_hex" DATA "50656172"
+MESSAGE_COUNT 1
+VERSION ModSecurity v3.0.17 (Linux)
+CONFIG default_hex_reset.conf INPUT "Pear" LOAD 1 ERROR ""
+CONNECTION 1
+URI 1
+HEADERS 1
+MESSAGE ID 7109 MSG "default_hex_reset" DATA "Pear"
+MESSAGE_COUNT 1
+VERSION ModSecurity v3.0.17 (Linux)
+CONFIG default_hex_reset_hex.conf INPUT "Pear" LOAD 1 ERROR ""
+CONNECTION 1
+URI 1
+HEADERS 1
+MESSAGE ID 7106 MSG "default_hex_reset_hex" DATA "50656172"
+MESSAGE_COUNT 1
+VERSION ModSecurity v3.0.17 (Linux)
+CONFIG default_lower_explicit_hex.conf INPUT "Pear" LOAD 1 ERROR ""
+CONNECTION 1
+URI 1
+HEADERS 1
+MESSAGE ID 7104 MSG "default_lower_explicit_hex" DATA "70656172"
+MESSAGE_COUNT 1
+VERSION ModSecurity v3.0.17 (Linux)
+CONFIG default_lower_hex_lower.conf INPUT "Pear" LOAD 1 ERROR ""
+CONNECTION 1
+URI 1
+HEADERS 1
+MESSAGE ID 7111 MSG "default_lower_hex_lower" DATA "70656172"
+MESSAGE_COUNT 1
+VERSION ModSecurity v3.0.17 (Linux)
+CONFIG default_lower_lower_hex.conf INPUT "Pear" LOAD 1 ERROR ""
+CONNECTION 1
+URI 1
+HEADERS 1
+MESSAGE ID 7112 MSG "default_lower_lower_hex" DATA "70656172"
+MESSAGE_COUNT 1
+VERSION ModSecurity v3.0.17 (Linux)
+CONFIG default_only.conf INPUT "Pear" LOAD 1 ERROR ""
+CONNECTION 1
+URI 1
+HEADERS 1
+MESSAGE ID 7103 MSG "default_only" DATA "50656172"
+MESSAGE_COUNT 1
+VERSION ModSecurity v3.0.17 (Linux)
+CONFIG default_phase2_hex_explicit_hex.conf INPUT "Pear" LOAD 1 ERROR ""
+CONNECTION 1
+URI 1
+HEADERS 1
+MESSAGE ID 7110 MSG "default_phase2_hex_explicit_hex" DATA "50656172"
+MESSAGE_COUNT 1
+VERSION ModSecurity v3.0.17 (Linux)
+CONFIG once.conf INPUT "Pear" LOAD 1 ERROR ""
+CONNECTION 1
+URI 1
+HEADERS 1
+MESSAGE ID 7101 MSG "once" DATA "50656172"
+MESSAGE_COUNT 1
+VERSION ModSecurity v3.0.17 (Linux)
+CONFIG order_hex_upper.conf INPUT "Pear" LOAD 1 ERROR ""
+CONNECTION 1
+URI 1
+HEADERS 1
+MESSAGE ID 7121 MSG "order_hex_upper" DATA "70656172"
+MESSAGE_COUNT 1
+VERSION ModSecurity v3.0.17 (Linux)
+CONFIG order_upper_hex.conf INPUT "Pear" LOAD 1 ERROR ""
+CONNECTION 1
+URI 1
+HEADERS 1
+MESSAGE ID 7120 MSG "order_upper_hex" DATA "50454152"
+MESSAGE_COUNT 1
+VERSION ModSecurity v3.0.17 (Linux)
+CONFIG phase1_lower_phase2_upper.conf INPUT "Pear" LOAD 1 ERROR ""
+CONNECTION 1
+URI 1
+HEADERS 1
+MESSAGE ID 7122 MSG "phase1_lower_phase2_upper" DATA "70656172"
+MESSAGE_COUNT 1
+VERSION ModSecurity v3.0.17 (Linux)
+CONFIG twice.conf INPUT "Pear" LOAD 1 ERROR ""
+CONNECTION 1
+URI 1
+HEADERS 1
+MESSAGE ID 7102 MSG "twice" DATA "3530363536313732"
+MESSAGE_COUNT 1
+VERSION ModSecurity v3.0.17 (Linux)
+CONFIG unknown_transform.conf INPUT "Pear" LOAD -1 ERROR "Rules error. File: unknown_transform.conf. Line: 2. Column: 114. Expecting an action, got:  t:fruitLabelUnknown,msg:'unknown_transform'\""

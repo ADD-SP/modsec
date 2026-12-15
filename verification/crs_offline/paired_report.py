@@ -89,6 +89,32 @@ def _assertions(expectation: object, actual: object) -> list[dict[str, Any]]:
     return result
 
 
+def _load_binding_status(stage: dict[str, Any], record: dict[str, Any]) -> str:
+    """Validate optional producer load receipt against the inventory declaration.
+
+    A record carrying load evidence opts into strict binding: the inventory must
+    name that producer's load/profile identity and startup evidence must exist.
+    Older producers without this evidence remain explicitly unavailable, never
+    treated as a successful binding.
+    """
+    association = record.get("transaction_association")
+    if not isinstance(association, dict):
+        return "mismatch" if isinstance(stage.get("load_identity"), dict) else "unavailable"
+    identity = stage.get("load_identity")
+    profile = association.get("profile_identity")
+    if not isinstance(identity, dict) or not isinstance(profile, dict):
+        return "mismatch"
+    producer = record.get("producer")
+    expected = identity.get(producer)
+    startup = association.get("startup_observations")
+    actual = {"load_instance": association.get("load_instance"),
+              "profile_identity": profile}
+    if (not isinstance(expected, dict) or actual != expected or
+            not isinstance(startup, list) or not startup):
+        return "mismatch"
+    return "valid"
+
+
 def paired_report(inventory: dict[str, Any], native: list[Any], rust: list[Any]) -> dict[str, Any]:
     """Join each producer independently to inventory; never cross-assign rows."""
     sources = {"native": native, "rust": rust}
@@ -130,13 +156,16 @@ def paired_report(inventory: dict[str, Any], native: list[Any], rust: list[Any])
                         # completion and a stored-channel observation at logging.
                         marker_status = record.get("logging_marker_status")
                         marker_valid = marker_status in (None, "valid")
-                        ready = (marker_valid and record.get("logging_completed") is True and
+                        binding = _load_binding_status(stage, record)
+                        ready = (marker_valid and binding != "mismatch" and record.get("logging_completed") is True and
                                  record.get("native_stage_boundary") is True and
                                  record.get("stored_channel_observed") is True and
                                  isinstance(record.get("actual_ordered_ids"), list) and
                                  all(_nat(v) for v in record["actual_ordered_ids"]))
                         if not marker_valid:
                             status = "logging_marker_" + str(marker_status)
+                        elif binding == "mismatch":
+                            status = "load_identity_mismatch"
                         elif record.get("status") in {"missing", "not_found"}:
                             status = "missing"
                         elif record.get("status") in {"unsupported", "not_supported"}:
@@ -152,6 +181,7 @@ def paired_report(inventory: dict[str, Any], native: list[Any], rust: list[Any])
                         else:
                             status = "stored_channel_malformed"
                         observations.append({"source_record_index": index, "raw": record, "observation_status": status,
+                                             "load_binding_status": binding,
                                              "actual_ordered_ids": record.get("actual_ordered_ids") if ready else None,
                                              "callback_observation": record.get("callback_observation"),
                                              "host_status": record.get("host_status"),

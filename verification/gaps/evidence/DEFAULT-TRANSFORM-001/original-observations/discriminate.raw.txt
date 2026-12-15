@@ -1,0 +1,84 @@
+VERSION ModSecurity v3.0.17 (Linux)
+CONFIG bare.streq.conf INPUT "Pear" LOAD 5 ERROR ""
+CONNECTION 1
+URI 1
+HEADERS 1
+MESSAGE ID 7200 MSG "bare_raw" DATA "Pear"
+MESSAGE_COUNT 1
+VERSION ModSecurity v3.0.17 (Linux)
+CONFIG default_declared_after.streq.conf INPUT "Pear" LOAD 5 ERROR ""
+CONNECTION 1
+URI 1
+HEADERS 1
+MESSAGE ID 7313 MSG "default_declared_after_lower_once" DATA "70656172"
+MESSAGE_COUNT 1
+VERSION ModSecurity v3.0.17 (Linux)
+CONFIG default_hex_explicit_hex.streq.conf INPUT "Pear" LOAD 5 ERROR ""
+CONNECTION 1
+URI 1
+HEADERS 1
+MESSAGE ID 7252 MSG "default_hex_explicit_hex_twice" DATA "3530363536313732"
+MESSAGE_COUNT 1
+VERSION ModSecurity v3.0.17 (Linux)
+CONFIG default_hex_hex_reset.streq.conf INPUT "Pear" LOAD 5 ERROR ""
+CONNECTION 1
+URI 1
+HEADERS 1
+MESSAGE ID 7270 MSG "default_hex_hex_reset_raw" DATA "Pear"
+MESSAGE_COUNT 1
+VERSION ModSecurity v3.0.17 (Linux)
+CONFIG default_hex_hex_reset_hex.streq.conf INPUT "Pear" LOAD 5 ERROR ""
+CONNECTION 1
+URI 1
+HEADERS 1
+MESSAGE ID 7281 MSG "default_hex_hex_reset_hex_once" DATA "50656172"
+MESSAGE_COUNT 1
+VERSION ModSecurity v3.0.17 (Linux)
+CONFIG default_hex_reset.streq.conf INPUT "Pear" LOAD 5 ERROR ""
+CONNECTION 1
+URI 1
+HEADERS 1
+MESSAGE ID 7290 MSG "default_hex_reset_raw" DATA "Pear"
+MESSAGE_COUNT 1
+VERSION ModSecurity v3.0.17 (Linux)
+CONFIG default_hex_reset_hex.streq.conf INPUT "Pear" LOAD 5 ERROR ""
+CONNECTION 1
+URI 1
+HEADERS 1
+MESSAGE ID 7261 MSG "default_hex_reset_hex_once" DATA "50656172"
+MESSAGE_COUNT 1
+VERSION ModSecurity v3.0.17 (Linux)
+CONFIG default_lower_explicit_hex.streq.conf INPUT "Pear" LOAD 5 ERROR ""
+CONNECTION 1
+URI 1
+HEADERS 1
+MESSAGE ID 7243 MSG "default_lower_explicit_hex_lower_once" DATA "70656172"
+MESSAGE_COUNT 1
+VERSION ModSecurity v3.0.17 (Linux)
+CONFIG default_only.streq.conf INPUT "Pear" LOAD 5 ERROR ""
+CONNECTION 1
+URI 1
+HEADERS 1
+MESSAGE ID 7231 MSG "default_only_once" DATA "50656172"
+MESSAGE_COUNT 1
+VERSION ModSecurity v3.0.17 (Linux)
+CONFIG default_phase2_hex_explicit_hex.streq.conf INPUT "Pear" LOAD 5 ERROR ""
+CONNECTION 1
+URI 1
+HEADERS 1
+MESSAGE ID 7301 MSG "default_phase2_hex_explicit_hex_once" DATA "50656172"
+MESSAGE_COUNT 1
+VERSION ModSecurity v3.0.17 (Linux)
+CONFIG once.streq.conf INPUT "Pear" LOAD 5 ERROR ""
+CONNECTION 1
+URI 1
+HEADERS 1
+MESSAGE ID 7211 MSG "once_once" DATA "50656172"
+MESSAGE_COUNT 1
+VERSION ModSecurity v3.0.17 (Linux)
+CONFIG twice.streq.conf INPUT "Pear" LOAD 5 ERROR ""
+CONNECTION 1
+URI 1
+HEADERS 1
+MESSAGE ID 7222 MSG "twice_twice" DATA "3530363536313732"
+MESSAGE_COUNT 1
