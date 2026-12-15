@@ -1351,9 +1351,9 @@ pub(super) fn request_headers(
                             *ip_collection_key = Some(key);
                         }
                         return Ok(Outcome::Deny {
-                                status: *status,
-                                rule_id: rule.id,
-                            });
+                            status: *status,
+                            rule_id: rule.id,
+                        });
                     }
                 }
             }
@@ -1563,8 +1563,7 @@ mod tests {
                 0,
                 &mut Vec::new(),
             )
-            .unwrap()
-            ,
+            .unwrap(),
             Outcome::Deny {
                 status: 402,
                 rule_id: 2
@@ -1597,8 +1596,7 @@ mod tests {
                 0,
                 &mut Vec::new(),
             )
-            .unwrap()
-            ,
+            .unwrap(),
             Outcome::Continue
         );
         assert_eq!(
@@ -1628,8 +1626,7 @@ mod tests {
                 0,
                 &mut Vec::new(),
             )
-            .unwrap()
-            ,
+            .unwrap(),
             Outcome::Continue
         );
     }
@@ -1721,32 +1718,35 @@ mod tests {
                 rule_id: 2
             }
         );
-        assert_eq!(messages, vec![
-                    crate::RuleMessage {
-                        rule_id: 1,
-                        message: None,
-                        logdata: None,
-                        tags: Vec::new(),
-                        version: None,
-                        revision: None,
-                        severity: None,
-                        accuracy: Some(0),
-                        maturity: Some(0),
-                        audit_logging: None,
-                    },
-                    crate::RuleMessage {
-                        rule_id: 2,
-                        message: None,
-                        logdata: None,
-                        tags: Vec::new(),
-                        version: None,
-                        revision: None,
-                        severity: None,
-                        accuracy: Some(0),
-                        maturity: Some(0),
-                        audit_logging: None,
-                    },
-                ]);
+        assert_eq!(
+            messages,
+            vec![
+                crate::RuleMessage {
+                    rule_id: 1,
+                    message: None,
+                    logdata: None,
+                    tags: Vec::new(),
+                    version: None,
+                    revision: None,
+                    severity: None,
+                    accuracy: Some(0),
+                    maturity: Some(0),
+                    audit_logging: None,
+                },
+                crate::RuleMessage {
+                    rule_id: 2,
+                    message: None,
+                    logdata: None,
+                    tags: Vec::new(),
+                    version: None,
+                    revision: None,
+                    severity: None,
+                    accuracy: Some(0),
+                    maturity: Some(0),
+                    audit_logging: None,
+                },
+            ]
+        );
         assert_eq!(state.get("a").unwrap(), Some(b"first-second".as_slice()));
         assert_eq!(state.get("b").unwrap(), Some(b"first-second".as_slice()));
         let bad = [make(
