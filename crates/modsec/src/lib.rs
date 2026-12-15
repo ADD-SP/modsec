@@ -893,7 +893,7 @@ impl Engine {
         let mut audit_log_path: Option<String> = None;
         let mut audit_relevant_status = regex::Regex::new("^(?:5\\d\\d|4\\d\\d)$")
             .map_err(|error| {
-                LoadError::new(1, format!("invalid default audit status regex: {error}"))
+                LoadError::configuration(1, format!("invalid default audit status regex: {error}"))
             })
             .map(Ok)?;
         for logical in source_map.logical_lines() {
@@ -1139,14 +1139,17 @@ impl Engine {
                     }
                     "SecRequestBodyLimit" => {
                         request_body_limit = directive.body.trim().parse().map_err(|_| {
-                            LoadError::new(line, "invalid SecRequestBodyLimit value")
+                            LoadError::configuration(line, "invalid SecRequestBodyLimit value")
                         })?;
                         continue;
                     }
                     "SecRequestBodyNoFilesLimit" => {
                         request_body_no_files_limit =
                             directive.body.trim().parse().map_err(|_| {
-                                LoadError::new(line, "invalid SecRequestBodyNoFilesLimit value")
+                                LoadError::configuration(
+                                    line,
+                                    "invalid SecRequestBodyNoFilesLimit value",
+                                )
                             })?;
                         continue;
                     }
@@ -1166,7 +1169,10 @@ impl Engine {
                     "SecRequestBodyJsonDepthLimit" => {
                         request_body_json_depth_limit =
                             directive.body.trim().parse().map_err(|_| {
-                                LoadError::new(line, "invalid SecRequestBodyJsonDepthLimit value")
+                                LoadError::configuration(
+                                    line,
+                                    "invalid SecRequestBodyJsonDepthLimit value",
+                                )
                             })?;
                         continue;
                     }
@@ -1185,7 +1191,7 @@ impl Engine {
                     }
                     "SecResponseBodyLimit" => {
                         response_body_limit = directive.body.trim().parse().map_err(|_| {
-                            LoadError::new(line, "invalid SecResponseBodyLimit value")
+                            LoadError::configuration(line, "invalid SecResponseBodyLimit value")
                         })?;
                         continue;
                     }
