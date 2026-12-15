@@ -26,20 +26,55 @@ def _unknown_paths(value: object, prefix: str) -> list[str]:
 
 
 def stage_expectations(case: object) -> list[dict[str, object]]:
-    """Preserve each source expectation and identify assertion evaluation honestly."""
+    """Keep decoded predicates, identity and support assessment separate from verdicts."""
     stages = case.stages
     result = []
     for stage in stages:
+        predicates = stage.predictions
+        predicate_states = _predicate_states(predicates)
         result.append({
             "source": stage.source, "rule_id": stage.rule_id, "test_id": stage.test_id,
             "stage_index": stage.index, "input": dict(stage.input),
             "expectation_present": stage.predictions_present,
-            "expectation": stage.predictions,
-            "assertion_status": "missing" if not stage.predictions_present else "unevaluated",
+            "expectation": predicates,
+            "predicate_states": predicate_states,
+            "assertion_status": "missing" if not stage.predictions_present else "not_evaluated",
         })
     return result
 
 
+def _predicate_states(value: object, path: str = "output") -> list[dict[str, str]]:
+    """Classify predicates the bridge understands without claiming any verdict."""
+    if not isinstance(value, dict):
+        return [{"path": path, "state": "invalid"}]
+    states: list[dict[str, str]] = []
+
+    def classify(key: str, child: object, child_path: str) -> None:
+        if key == "status":
+            state = "supported" if isinstance(child, int) and not isinstance(child, bool) else "invalid"
+            states.append({"path": child_path, "state": state})
+        elif key in {"expect_id", "no_expect_id"}:
+            state = "supported" if isinstance(child, int) and not isinstance(child, bool) else "invalid"
+            states.append({"path": child_path, "state": state})
+        elif key in {"expect_ids", "no_expect_ids"}:
+            valid = isinstance(child, list) and all(isinstance(item, int) and not isinstance(item, bool) for item in child)
+            states.append({"path": child_path, "state": "supported" if valid else "invalid"})
+        elif isinstance(child, dict):
+            if not child:
+                states.append({"path": child_path, "state": "unknown"})
+            else:
+                for nested_key, nested in child.items():
+                    classify(str(nested_key), nested, f"{child_path}.{nested_key}")
+        else:
+            states.append({"path": child_path, "state": "unknown"})
+
+    for key, child in value.items():
+        child_path = f"{path}.{key}"
+        if key == "log" and not isinstance(child, dict):
+            states.append({"path": child_path, "state": "invalid"})
+        else:
+            classify(str(key), child, child_path)
+    return states
 def invocation_ledger(case: object, output: str) -> list[dict[str, object]]:
     """Index host phase calls in order; distinguish omitted phases from empty data.
 
