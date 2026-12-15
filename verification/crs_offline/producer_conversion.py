@@ -128,15 +128,15 @@ def convert_rust(raw: str, source: dict[str, Any]) -> list[dict[str, Any]]:
     load_count = 0
     calls: dict[int, list[str]] = {}
     ids: dict[int, list[int]] = {}
-    for line in lines:
+    for row_number, line in enumerate(lines):
         f = line.split("\t")
         if f[0] == "LOAD":
             load_count += 1
-            if f != ["LOAD", "ok", "1"]:
-                raise ValueError("Rust ruleset load did not succeed")
+            if row_number != 0 or load_count != 1 or f != ["LOAD", "ok", "1"]:
+                raise ValueError("Rust ruleset load is malformed or misplaced")
         elif f[0] == "STAGE":
-            if len(f) < 5:
-                raise ValueError("truncated Rust stage record")
+            if len(f) != 5:
+                raise ValueError("Rust stage record has invalid field count")
             try:
                 index = int(f[1])
             except ValueError as exc:
@@ -147,7 +147,7 @@ def convert_rust(raw: str, source: dict[str, Any]) -> list[dict[str, Any]]:
             calls.setdefault(index, []).append(f[2])
             if f[2] == "LOGGING":
                 try:
-                    ids[index] = [] if f[-1] == "" else [int(v) for v in f[-1].split(",")]
+                    ids[index] = [] if f[4] == "" else [int(v) for v in f[4].split(",")]
                 except ValueError as exc:
                     raise ValueError("malformed Rust stored rule ID channel") from exc
         elif f[0] == "FRAME" and len(f) > 1 and f[1] == "error":

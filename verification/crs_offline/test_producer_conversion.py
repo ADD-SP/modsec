@@ -69,6 +69,16 @@ class ProducerConversionTests(unittest.TestCase):
                          "STAGE\t0\tRESPONSE_BODY\tContinue\t\n"
                          "STAGE\t0\tBODY\tContinue\t\n"
                          "STAGE\t0\tLOGGING\tContinue\t41\n", SOURCE)
+        valid = rust([[41]])
+        # Rust stage layouts are exactly five tab-delimited fields, even when
+        # the measured non-logging field is empty.
+        with self.assertRaises(ValueError):
+            convert_rust(valid.replace("HEADERS\tContinue\t\n", "HEADERS\tContinue\t\tgarbage\n"), SOURCE)
+        with self.assertRaises(ValueError):
+            convert_rust(valid.replace("LOGGING\tContinue\t41\n", "LOGGING\tContinue\t41\textra\n"), SOURCE)
+        # LOAD must be the first producer record, before every stage.
+        with self.assertRaises(ValueError):
+            convert_rust(valid.replace("LOAD\tok\t1\n", "") + "LOAD\tok\t1\n", SOURCE)
         # Unknown records must not be silently discarded beside valid records.
         with self.assertRaises(ValueError):
             convert_rust(rust([[41]]).replace("LOAD\tok\t1\n", "LOAD\tok\t1\nMYSTERY\tok\n"), SOURCE)
