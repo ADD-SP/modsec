@@ -85,7 +85,8 @@ pub fn compare_aggregates(
             mismatch_count: 1,
         };
     }
-    let mut mismatches = usize::from(left.groups != right.groups)
+    let mut mismatches = usize::from(left.multiset_sha256 != right.multiset_sha256)
+        + usize::from(left.groups != right.groups)
         + usize::from(left.by_phase_id != right.by_phase_id)
         + usize::from(left.missing_ids != right.missing_ids)
         + usize::from(left.chain_starters != right.chain_starters);
@@ -226,6 +227,9 @@ mod tests {
                 mismatch_count: 0
             }
         );
+        b.multiset_sha256 = Some("different-digest".to_owned());
+        assert_eq!(compare_aggregates(Some(&a), Some(&b)).mismatch_count, 1);
+        b.multiset_sha256 = a.multiset_sha256.clone();
         b.groups = 3;
         b.missing_ids = 1;
         assert_eq!(compare_aggregates(Some(&a), Some(&b)).mismatch_count, 2);
