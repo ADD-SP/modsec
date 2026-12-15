@@ -126,12 +126,16 @@ def convert_rust(raw: str, source: dict[str, Any]) -> list[dict[str, Any]]:
     if load_count != 1 or not calls:
         raise ValueError("missing load or stage records")
     allowed_phases = {"HEADERS", "BODY", "RESPONSE_HEADERS", "RESPONSE_BODY", "LOGGING"}
+    phase_order = {name: order for order, name in enumerate(
+        ("HEADERS", "BODY", "RESPONSE_HEADERS", "RESPONSE_BODY", "LOGGING"))}
     output = []
     for index in range(max(calls) + 1):
         phases = calls.get(index, [])
         if (not phases or phases[0] != "HEADERS" or phases[-1] != "LOGGING" or
                 len(phases) != len(set(phases)) or any(p not in allowed_phases for p in phases) or index not in ids):
             raise ValueError("Rust stage transcript incomplete or out of order")
+        if any(phase_order[left] >= phase_order[right] for left, right in zip(phases, phases[1:])):
+            raise ValueError("Rust stage phases are not in lifecycle order")
         output.append({**_identity(source, index, "rust"), "logging_completed": True,
                        "native_stage_boundary": True, "stored_channel_observed": True,
                        "actual_ordered_ids": ids[index], "status": "complete"})
