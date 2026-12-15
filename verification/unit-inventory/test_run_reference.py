@@ -37,10 +37,17 @@ class ReportTests(unittest.TestCase):
                                     "operators", digest, [1, 2], raw)],
                                    lambda lines: framed(lines, [("MATCH", ""), ("NO_MATCH", "")]))
         self.assertEqual([row["ordinal"] for row in rows], [1, 2])
+        self.assertEqual([row["legacy_ordinal"] for row in rows], [2, 3])
+        self.assertEqual([row["source_position"] for row in rows], [1, 2])
         self.assertEqual([row["identity"]["source_sha256"] for row in rows], [digest, digest])
         with self.assertRaisesRegex(ValueError, "does not match captured source"):
             runner.replay_cases([("operators/fruit.json", [cases[0], cases[2]],
                                   "operators", digest, [1, 2], raw)], lambda _: b"")
+
+    def test_sparse_projection_without_snapshot_is_rejected(self):
+        with self.assertRaisesRegex(ValueError, "require authenticated snapshot"):
+            runner.replay_cases([("fruit", [{"name": "fruit"}], "operators",
+                                  "0" * 64, [7])], lambda _: b"")
 
     def test_snapshot_rejects_wrong_digest_duplicate_and_invalid_position(self):
         raw = b'[{"name":"fruit"},{"name":"fruit"}]'
@@ -70,7 +77,8 @@ class ReportTests(unittest.TestCase):
         self.assertEqual(fields[1:], ["op", "fruit", "pear", "pear", "0", "pear"])
         self.assertEqual(row["source_sha256"], digest)
         self.assertEqual(row["identity"], {"source":"operators/a.json", "source_sha256":digest,
-                                           "category":"operators", "ordinal":0, "name":"fruit"})
+                                           "category":"operators", "ordinal":0, "name":"fruit",
+                                           "source_position":0, "identity_version":"legacy-unit-v1", "legacy_ordinal":1})
         self.assertEqual(row["status"], "unreliable-not-run")
         self.assertIsNone(row["actual"])
 

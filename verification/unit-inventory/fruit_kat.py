@@ -47,7 +47,7 @@ def main():
         def invoke(lines):
             return subprocess.run([str(reference.BINARY)], input="".join(lines).encode("ascii"),
                                   capture_output=True, check=True, cwd=reference.SOURCE / "test").stdout
-        native_raw = reference.replay_cases([("operators/fruit.json", cases, "operators", digest)], invoke)
+        native_raw = reference.replay_cases([("operators/fruit.json", cases, "operators", digest, [0, 1], raw)], invoke)
         native_rows = []
         for row in native_raw:
             observed = row.get("raw_observation")

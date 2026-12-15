@@ -100,6 +100,8 @@ def replay_cases(case_groups, invoke):
                 raise ValueError("source snapshot root must be an array")
         else:
             snapshot_cases = None
+            if len(group) > 4:
+                raise ValueError("projected source ordinals require authenticated snapshot bytes")
         selected = []
         if len(source_ordinals) != len(cases):
             raise ValueError("source ordinal count does not match projected cases")
@@ -134,6 +136,14 @@ def replay_cases(case_groups, invoke):
                    "unresolved_fields": (["capture semantics"] if case.get("capture", False) else []) +
                        [f"unsupported key: {key}" for key in case if key not in
                         {"type", "name", "ret", "output", "capture", "input", "param"}]}
+            # Extraction positions are zero-based; legacy UNIT identities were
+            # one-based. Preserve both rather than silently renumbering rows.
+            row["source_position"] = ordinal
+            row["identity_version"] = "legacy-unit-v1"
+            row["legacy_ordinal"] = ordinal + 1
+            row["identity"].update(source_position=ordinal,
+                                   identity_version="legacy-unit-v1",
+                                   legacy_ordinal=ordinal + 1)
             expected_type = {"operators": "op", "transformations": "tfn"}.get(category)
             if typ not in ("op", "tfn"):
                 row["status"] = "unsupported-type"
