@@ -1132,6 +1132,36 @@ pub struct RuleSet {
     web_app_id: String,
     unicode_map: Option<UnicodeMap>,
 }
+
+/// Read-only metadata retained by the compiler for one ordinary statement.
+/// Templates are raw load-time text; placeholders are not expanded here.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct RuleLabel<'a> {
+    /// Effective phase selected at load time.
+    pub phase: u8,
+    /// Effective message template, if retained (including an explicitly empty value).
+    pub message: Option<&'a str>,
+    /// Effective log-data template, if retained.
+    pub logdata: Option<&'a str>,
+    /// Effective tags in compiled order, including duplicates.
+    pub tags: &'a [String],
+    /// Effective version label.
+    pub version: Option<&'a str>,
+    /// Effective revision label.
+    pub revision: Option<&'a str>,
+}
+
+/// Result of inspecting a compiled identifier.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum RuleLabelLookup<'a> {
+    /// No compiled node has this identifier.
+    Unknown,
+    /// The identifier belongs to a node that is not an ordinary statement.
+    Unsupported,
+    /// Static metadata from finalized compiled data.
+    Rule(RuleLabel<'a>),
+}
+
 impl RuleSet {
     /// Return the code page selected by the successfully loaded `SecUnicodeMapFile`, if any.
     ///
@@ -1149,6 +1179,41 @@ impl RuleSet {
         self.unicode_map.as_ref().map(UnicodeMap::code_page)
     }
 
+    /// Inspect the finalized static labels for an ordinary compiled statement.
+    ///
+    /// This returns raw templates, not runtime-expanded message or log data. It
+    /// neither samples a clock nor recompiles rules. Non-ordinary nodes (for
+    /// example markers) are reported as [`RuleLabelLookup::Unsupported`].
+    ///
+    /// ```
+    /// use modsec::{Engine, RuleLabelLookup};
+    /// let rules = Engine.load(r#"SecRule REQUEST_METHOD "@streq GET" "id:7,phase:1,pass,msg:'fruit %{REQUEST_METHOD}',tag:pear,tag:apple""#)?;
+    /// match rules.rule_label(7) {
+    ///     RuleLabelLookup::Rule(label) => {
+    ///         assert_eq!(label.message, Some("fruit %{REQUEST_METHOD}"));
+    ///         assert_eq!(label.tags, ["pear", "apple"]);
+    ///     }
+    ///     other => panic!("unexpected lookup: {other:?}"),
+    /// }
+    /// assert_eq!(rules.rule_label(8), RuleLabelLookup::Unknown);
+    /// # Ok::<(), Box<dyn std::error::Error>>(())
+    /// ```
+    pub fn rule_label(&self, id: RuleId) -> RuleLabelLookup<'_> {
+        let Some(rule) = self.rules.iter().find(|rule| rule.id == id) else {
+            return RuleLabelLookup::Unknown;
+        };
+        if matches!(rule.condition, RuleCondition::Marker { .. }) {
+            return RuleLabelLookup::Unsupported;
+        }
+        RuleLabelLookup::Rule(RuleLabel {
+            phase: rule.phase,
+            message: rule.message.as_deref(),
+            logdata: rule.logdata.as_deref(),
+            tags: &rule.tags,
+            version: rule.version.as_deref(),
+            revision: rule.revision.as_deref(),
+        })
+    }
     /// Return a new immutable ruleset sharing an explicitly selected host GLOBAL namespace.
     ///
     /// This is opt-in: ordinary independent loads have isolated GLOBAL state.

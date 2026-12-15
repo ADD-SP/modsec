@@ -995,7 +995,7 @@ impl TransactionState {
                         rule_id,
                         duration_start: None,
                     },
-                    false,
+                    true,
                 )?;
                 expanded_name.as_slice()
             } else {
