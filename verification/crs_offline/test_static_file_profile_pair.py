@@ -116,6 +116,67 @@ class StaticProfilePairTests(unittest.TestCase):
                      for name in PROFILE}
             self.assertEqual(after, before)
 
+    def test_actual_fruit_producer_rows_malformed_and_absent_controls(self):
+        """Exercise malformed retention using rows emitted by the real runner."""
+        from unittest.mock import patch
+        from replay import replay
+
+        fixture_bytes = b"""tests: [{test_id: fruit, stages: [
+          {input: {method: GET, uri: /fruit-apple, headers: {X-Fruit: apple}}},
+          {input: {method: GET, uri: /fruit-pear, headers: {X-Fruit: pear}}}]}]"""
+        real_run = subprocess.run
+        with tempfile.TemporaryDirectory() as tmp:
+            d = Path(tmp)
+            for name, data in PROFILE.items():
+                (d / name).write_bytes(data)
+            fixture = d / "fruit.yaml"
+            fixture.write_bytes(fixture_bytes)
+            flags = subprocess.check_output(["pkg-config", "--cflags", "--libs", "modsecurity"], text=True).split()
+            runner = d / "native_runner"
+            compiled = real_run([os.environ.get("CXX", "c++"), "-std=c++17",
+                                 str(ROOT / "verification/crs_offline/native_runner.cpp"),
+                                 "-o", str(runner), *flags], capture_output=True)
+            self.assertEqual(compiled.returncode, 0, compiled.stderr.decode())
+            baseline = replay(fixture, d / "main.conf", runner, "fruit", root=d,
+                              file_profile_root=d / "main.conf")
+            self.assertEqual(baseline["native_returncode"], 0)
+            self.assertEqual([s["observed_log_ids"] for s in baseline["stage_observations"]],
+                             [[74601], [74602]])
+            emitted = real_run([str(runner), "--file-profile", str(d / "main.conf")],
+                               input=(b"MRS1" + struct.pack(">I", 2) +
+                                      request(b"/fruit-apple", b"apple") +
+                                      request(b"/fruit-pear", b"pear")), capture_output=True)
+            self.assertEqual(emitted.returncode, 0, emitted.stderr.decode())
+            original = emitted.stdout
+            for kind, old, new in (
+                ("request", b"request\t1\t", b"request\tbad\t"),
+                ("logging", b"logging\t1\t1", b"logging\t1\tbad"),
+            ):
+                with self.subTest(kind=kind):
+                    self.assertIn(old, original)
+                    corrupted = original.replace(old, new, 1)
+                    with patch("replay.subprocess.run", return_value=type("Result", (), {
+                            "stdout": corrupted, "stderr": b"", "returncode": 0})()):
+                        parsed = replay(fixture, d / "main.conf", runner, "fruit", root=d,
+                                        file_profile_root=d / "main.conf")
+                    stage = parsed["stage_observations"][0]
+                    self.assertEqual(stage["native_call_observation_status"], "invalid")
+                    row = next(x for x in stage["ordered_native_call_outcomes"]
+                               if x["call_group"].lower() == kind)
+                    self.assertEqual(row["status"], "invalid")
+                    self.assertIn("bad", row["raw_record"])
+                    self.assertTrue(parsed["native_call_problems"])
+            missing = original.replace(b"request\t1\t", b"", 1)
+            with patch("replay.subprocess.run", return_value=type("Result", (), {
+                    "stdout": missing, "stderr": b"", "returncode": 0})()):
+                absent = replay(fixture, d / "main.conf", runner, "fruit", root=d,
+                                file_profile_root=d / "main.conf")
+            absent_groups = [x["call_group"] for x in absent["stage_observations"][0]["ordered_native_call_outcomes"]]
+            self.assertNotIn("request", absent_groups)
+            self.assertEqual(absent["stage_observations"][0]["native_call_observation_status"], "observed")
+            # This producer does not emit a response-call row for this request-only profile.
+            self.assertNotIn(b"response\t", original)
+
 
 def base64_decode(value):
     import base64
