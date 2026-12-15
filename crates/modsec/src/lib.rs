@@ -2359,7 +2359,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
                             .into_iter()
                             .map(|value| OwnedArgument {
                                 name: crate::fields::ArgumentBytes::Decoded(
-                                    format!("xml.{}", value.attribute.unwrap_or_default())
+                                    format!("xml.{}", value.element_path.unwrap_or_default())
                                         .into_bytes(),
                                 ),
                                 value: crate::fields::ArgumentBytes::Decoded(
