@@ -27,6 +27,36 @@ fn parse_stoi_prefix(value: &str) -> Option<i32> {
     i32::try_from(sign * magnitude).ok()
 }
 
+/// Reject keyed references to scalar DURATION in retained rule text.
+///
+/// DURATION is an unkeyed scalar; the native v3.0.17 compiler rejects the
+/// keyed spellings while accepting other macros and literal text.
+fn validate_retained_text(value: &str, line: usize) -> Result<(), LoadError> {
+    let mut rest = value;
+    while let Some(start) = rest.find("%{") {
+        let after_open = &rest[start + 2..];
+        let Some(end) = after_open.find('}') else {
+            break;
+        };
+        let variable = &after_open[..end];
+        if variable
+            .get(..8)
+            .is_some_and(|prefix| prefix.eq_ignore_ascii_case("DURATION"))
+            && variable
+                .as_bytes()
+                .get(8)
+                .is_some_and(|b| matches!(b, b'.' | b':'))
+        {
+            return Err(LoadError::new(
+                line,
+                "DURATION is a scalar and does not accept a key",
+            ));
+        }
+        rest = &after_open[end + 1..];
+    }
+    Ok(())
+}
+
 pub(super) enum Statement {
     /// A physically empty source line. Unlike comments, this is significant to
     /// v3.0.17's omitted-action chain grammar boundary.
@@ -785,10 +815,16 @@ pub(super) fn compile(
                         if argument == Some("") {
                             return Err(LoadError::new(line, "msg requires a non-empty value"));
                         }
+                        if let Some(value) = argument {
+                            validate_retained_text(value, line)?;
+                        }
                         message = argument.map(str::to_owned);
                     } else if action.eq_ignore_ascii_case("logdata") {
                         if argument == Some("") {
                             return Err(LoadError::new(line, "logdata requires a non-empty value"));
+                        }
+                        if let Some(value) = argument {
+                            validate_retained_text(value, line)?;
                         }
                         logdata = argument.map(str::to_owned);
                     } else if action.eq_ignore_ascii_case("tag") {
@@ -1447,10 +1483,16 @@ pub(super) fn compile(
                         }
                         audit_logging = Some(false);
                     } else if action.eq_ignore_ascii_case("msg") {
+                        if let Some(text) = value {
+                            validate_retained_text(text, line)?;
+                        }
                         message = value.map(str::to_owned);
                     } else if action.eq_ignore_ascii_case("logdata") {
                         if value == Some("") {
                             return Err(LoadError::new(line, "logdata requires a non-empty value"));
+                        }
+                        if let Some(text) = value {
+                            validate_retained_text(text, line)?;
                         }
                         logdata = value.map(str::to_owned);
                     } else if action.eq_ignore_ascii_case("t") {

@@ -118,7 +118,14 @@ fn absent_header_expands_empty_between_literals_but_malformed_macros_error() {
 
     let missing_tx = Engine.load("SecRuleEngine On\nSecAction \"id:91210,phase:1,pass,setvar:TX.value=left%{TX.unset}right\"\n").unwrap();
     let mut missing_tx = missing_tx.transaction(Request::new("GET"));
-    assert!(missing_tx.process_request_headers().is_err());
+    assert_eq!(
+        missing_tx.process_request_headers().unwrap(),
+        Outcome::Continue
+    );
+    assert_eq!(
+        missing_tx.tx_get("value").unwrap(),
+        Some(b"leftright".as_slice())
+    );
 }
 
 #[test]

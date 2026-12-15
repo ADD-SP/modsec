@@ -96,6 +96,7 @@ def adapt_native_batch(record, manifest):
     if not isinstance(mapping, list):
         raise ValueError("stage_bindings_must_be_list")
     intervention_status_valid = True
+    stage_bindings_valid = True
     for binding in mapping:
         if (not isinstance(binding, dict) or type(binding.get("source_index")) is not int
                 or type(binding.get("source_stage")) is not str
@@ -106,8 +107,11 @@ def adapt_native_batch(record, manifest):
         # A declared source stage is mandatory: never let a missing phase match
         # an absent source_phase and turn a placeholder into evidence.
         observed = source_stages[index] if 0 <= index < len(source_stages) else None
-        if observed is not None and (not isinstance(observed, dict)
-                                     or observed.get("stage") != binding["source_stage"]):
+        if observed is None or not isinstance(observed, dict) or observed.get("stage") != binding["source_stage"]:
+            # A well-formed lifecycle ledger does not prove that the requested
+            # stage was actually present at this bound index. Keep a placeholder
+            # for the requested projection, but never call that row reliable.
+            stage_bindings_valid = False
             observed = None
         item = {"stage": binding["stage"], "transaction": binding["transaction"]}
         if observed is not None:
@@ -151,7 +155,7 @@ def adapt_native_batch(record, manifest):
     return {"suite": manifest.get("suite"), "revision": manifest.get("revision"),
             "root": record.get("source_root"), "relative_path": record.get("relative_path"),
             "source_sha256": record.get("source_sha256"), "ordinal": ordinal,
-            "base": manifest.get("base"), "reliability": "reliable" if record.get("execution") == "child_result_valid" and type(record.get("child_exit_code")) is int and record.get("child_exit_code") == 0 and lifecycle and intervention_status_valid else "unreliable",
+            "base": manifest.get("base"), "reliability": "reliable" if record.get("execution") == "child_result_valid" and type(record.get("child_exit_code")) is int and record.get("child_exit_code") == 0 and lifecycle and intervention_status_valid and stage_bindings_valid else "unreliable",
             "raw_reference": manifest.get("raw_reference"), "original": record,
             "assertion": record.get("http_assertion"), "observation": {"stages": projected},
             "actual": {"stages": projected}}
