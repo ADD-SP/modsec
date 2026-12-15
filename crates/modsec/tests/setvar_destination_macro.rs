@@ -40,10 +40,17 @@ fn literal_destination_and_unknown_macro_controls() {
             rule_id: 99812
         }
     );
-    let deletion = Engine.load("SecRuleEngine On\nSecAction \"id:99815,phase:1,pass,nolog,setvar:TX.apple=peach,setvar:!TX.apple\"\n").unwrap();
+    assert_eq!(tx.tx_get("literal").unwrap(), Some(b"value".as_slice()));
+    let deletion = Engine.load("SecRuleEngine On\nSecAction \"id:99815,phase:1,pass,nolog,setvar:TX.apple=peach,setvar:!TX.apple\"\nSecRule TX:apple \"@streq peach\" \"id:99818,phase:1,deny,status:453\"\n").unwrap();
     let mut tx = deletion.transaction(Request::with_uri(b"GET", b"/"));
     assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
     assert_eq!(tx.tx_get("apple").unwrap(), None);
+
+    // A deleted value is transaction-local state: the next fresh transaction
+    // starts without the key, and a literal selector cannot read it back.
+    let mut fresh = deletion.transaction(Request::with_uri(b"GET", b"/"));
+    assert_eq!(fresh.tx_get("apple").unwrap(), None);
+    assert_eq!(fresh.process_request_headers().unwrap(), Outcome::Continue);
     let missing = Engine.load("SecRuleEngine On\nSecAction \"id:99813,phase:1,pass,nolog,setvar:TX.%{TX.absent}_x=value\"\n").unwrap();
     let mut tx = missing.transaction(Request::with_uri(b"GET", b"/"));
     assert!(tx.process_request_headers().is_err());
