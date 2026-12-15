@@ -51,3 +51,26 @@ marker；vector 位置不视为规则的有效 phase。加载返回值是库实�
 RulesSet::load 结果。此合成小例并非完整解析器、CRS、一致性或等价性测试。
 vector 偏移与有效 phase 的区别亦见公开 PR #711 评论 #7752752619：
 https://github.com/ADD-SP/modsec/pull/711#issuecomment-7752752619
+
+## Fixed trusted profile preflight (English)
+
+`--trusted-profile` is an opt-in, fixed-name preflight; it accepts no URI or
+path argument. The generated alternate profile is 2,165 bytes with SHA-256
+`0f3d3ac350a72f77e903ce148955de982c9e7a637cc5913bd06fd4224e757165`.
+It preserves the 2,036-byte legacy profile and appends (in order) engine On,
+request body access On, the 13,107,200 and 131,072 request limits, and response
+body access On last. This KAT verifies only the startup file identity and shape;
+it does not load the profile, read included rules, or claim a read receipt or
+effective settings. An independent comparison and glue are prerequisites to an
+actual profile load. The alternate file is generated from the installed CRS
+setup and 27 ordered includes and is deliberately not run by this test.
+
+## 固定可信配置预检（中文）
+
+`--trusted-profile` 是固定名称的可选预检，不接受 URI 或路径参数。生成的替代
+配置为 2,165 字节，SHA-256 为
+`0f3d3ac350a72f77e903ce148955de982c9e7a637cc5913bd06fd4224e757165`。它保留
+2,036 字节旧配置，并按顺序追加引擎 On、请求体访问 On、13,107,200 与 131,072
+请求限制，最后追加响应体访问 On。此 KAT 仅验证启动文件身份与结构，不加载配置、
+不读取包含的规则，也不声称已读取文件或获得生效设置。实际加载前须先完成独立对照
+及 glue。本测试刻意不运行该替代配置。
