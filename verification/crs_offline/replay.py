@@ -323,7 +323,11 @@ def replay(fixture: Path, rules: Path, runner: Path, test_id: str, ordinal: int 
                                     "ordered_native_call_outcomes": native_calls.get(i + 1, []),
                                     "native_call_observation_status": "invalid" if any(
                                         row.get("status") == "invalid" for row in native_calls.get(i + 1, []))
-                                        else ("observed" if native_calls.get(i + 1) else "unavailable"),
+                                        else ("observed" if {row["call_group"] for row in native_calls.get(i + 1, [])} >=
+                                              ({"request", "LOGGING"} | ({"response"} if any(
+                                                  key in case.stages[i].input for key in
+                                                  ("response_status", "response_body", "response_data")) else set()))
+                                              else "unavailable"),
                                     "native_stage_runner_result": next((line.split("result=", 1)[1] for line in stdout.splitlines() if line.startswith(f"stage\t{i+1}\t")), None),
                                     "observed_log_ids": [r["id"] for r in records] if records is not None else None,
                                     "logging_completed": logging_rows.get(i + 1, False),

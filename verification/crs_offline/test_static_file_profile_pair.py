@@ -142,6 +142,8 @@ class StaticProfilePairTests(unittest.TestCase):
             self.assertEqual(baseline["native_returncode"], 0)
             self.assertEqual([s["observed_log_ids"] for s in baseline["stage_observations"]],
                              [[74601], [74602]])
+            self.assertEqual([s["native_call_observation_status"] for s in baseline["stage_observations"]],
+                             ["observed", "observed"])
             emitted = real_run([str(runner), "--file-profile", str(d / "main.conf")],
                                input=(b"MRS1" + struct.pack(">I", 2) +
                                       request(b"/fruit-apple", b"apple") +
@@ -173,7 +175,7 @@ class StaticProfilePairTests(unittest.TestCase):
                                 file_profile_root=d / "main.conf")
             absent_groups = [x["call_group"] for x in absent["stage_observations"][0]["ordered_native_call_outcomes"]]
             self.assertNotIn("request", absent_groups)
-            self.assertEqual(absent["stage_observations"][0]["native_call_observation_status"], "observed")
+            self.assertEqual(absent["stage_observations"][0]["native_call_observation_status"], "unavailable")
             # This producer does not emit a response-call row for this request-only profile.
             self.assertNotIn(b"response\t", original)
 
