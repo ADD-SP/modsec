@@ -38,6 +38,7 @@ fn ordinary_tx_tail(expression: &[u8]) -> Option<&[u8]> {
         .get(..7)
         .filter(|prefix| prefix.eq_ignore_ascii_case(b"setvar:"))
         .map(|_| &expression[7..])?;
+    let rest = rest.strip_prefix(b"!").unwrap_or(rest);
     rest.get(..3)
         .filter(|prefix| prefix.eq_ignore_ascii_case(b"TX."))
         .map(|_| &rest[3..])
