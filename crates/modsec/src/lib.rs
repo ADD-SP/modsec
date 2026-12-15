@@ -1483,6 +1483,11 @@ impl Engine {
                     path: line.path.clone(),
                     source: LoadError {
                         line: line.line,
+                        // Parser spans index the expanded source buffer, not the
+                        // physical child file. Until a physical-byte map is
+                        // threaded through expansion, never label that span as
+                        // child-local (it may point at unrelated parent bytes).
+                        diagnostic_range: None,
                         ..error
                     },
                 },
