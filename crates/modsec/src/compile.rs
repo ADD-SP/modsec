@@ -1777,7 +1777,10 @@ pub(super) fn compile(
                             | crate::StringOperator::EndsWith,
                         ) if family.starts_with("REQUEST_HEADERS") => operator,
                         MethodOperator::Regex { global: false, .. }
-                            if family.starts_with("REQUEST_HEADERS") => operator,
+                            if family.starts_with("REQUEST_HEADERS") =>
+                        {
+                            operator
+                        }
                         _ => {
                             return Err(LoadError::new(
                                 line,
