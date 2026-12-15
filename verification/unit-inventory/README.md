@@ -71,3 +71,5 @@ Run `python3 verification/unit-inventory/fruit_kat.py [--output-dir DIR]` for a 
 ## 合成配对 KAT（单一不可变来源）
 
 运行 `python3 verification/unit-inventory/fruit_kat.py [--output-dir DIR]`，执行两个 `contains` 用例及一个缺少结果的控制。脚本仅创建一份合成 JSON 字节流，发现记录及两个本地生产器均绑定该字节流的解析值和摘要。输出目录保存原始 Rust 进程字节（十六进制）、生产器行、发现记录及配对/控制报告。控制断言序号 0 仍可比较，序号 1 仍保留在声明清单中且不可用；缺失结果不得伪造成功。这只是有限的适配器一致性检查，不代表官方语料或完整引擎兼容性。
+
+Legacy replay identity: compact historical inputs retain their versioned source/category/ordinal identity; projected inputs may carry explicit zero-based source ordinals. When using the snapshot-aware form, supply the exact captured source bytes alongside the SHA-256 and projection. Replay authenticates the digest and verifies every projected case at its original position, rejecting duplicate, invalid, mismatched, or unauthenticated positions rather than reindexing. Multiple positions from one snapshot are supported.

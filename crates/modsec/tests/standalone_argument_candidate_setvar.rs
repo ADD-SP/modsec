@@ -66,3 +66,77 @@ fn adjacent_query_tx_assignments_run_candidate_major_in_source_order() {
         Vec::<RecordedMessage>::new()
     );
 }
+
+#[test]
+fn bare_query_evaluation_groups_repeated_keys_and_retains_final_metadata() {
+    let rules = Engine.load("SecRuleEngine On\nSecRule ARGS_GET \"@rx ^(?:pear|plum|lime)$\" \"id:4625,phase:1,pass,log,t:none,msg:'direct %{MATCHED_VAR_NAME}=%{MATCHED_VAR}',logdata:'direct %{MATCHED_VAR_NAME}=%{MATCHED_VAR}',setvar:'tx.trace=%{tx.trace}|%{MATCHED_VAR}'\"\nSecRule TX:trace \"@rx .\" \"id:4626,phase:1,pass,log,t:none,msg:'trace %{TX.trace}',logdata:'trace %{TX.trace}'\"\n").unwrap();
+    let cases = [
+        (
+            b"/fruit?fruit=pear&berry=lime&fruit=plum".as_slice(),
+            Some(b"|pear|plum|lime".as_slice()),
+            Some("direct berry=lime"),
+        ),
+        (
+            b"/fruit?fruit=plum&berry=lime&fruit=pear",
+            Some(b"|plum|pear|lime"),
+            Some("direct berry=lime"),
+        ),
+        (
+            b"/fruit?fruit=pear&fruit=plum",
+            Some(b"|pear|plum"),
+            Some("direct fruit=plum"),
+        ),
+        (
+            b"/fruit?fruit=plum&fruit=pear",
+            Some(b"|plum|pear"),
+            Some("direct fruit=pear"),
+        ),
+        (
+            b"/fruit?apple=pear&berry=plum",
+            Some(b"|pear|plum"),
+            Some("direct berry=plum"),
+        ),
+        (
+            b"/fruit?berry=plum&apple=pear",
+            Some(b"|plum|pear"),
+            Some("direct apple=pear"),
+        ),
+        (b"/fruit", None, None),
+    ];
+    for (uri, expected_trace, expected_direct) in cases {
+        let mut tx = rules.transaction(Request::with_uri(b"GET", uri));
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        assert_eq!(
+            tx.tx_get("trace").unwrap(),
+            expected_trace,
+            "{}",
+            String::from_utf8_lossy(uri)
+        );
+        let messages = tx.messages();
+        assert_eq!(
+            messages
+                .iter()
+                .filter(|message| message.rule_id == 4625)
+                .count(),
+            usize::from(expected_direct.is_some())
+        );
+        if let Some(expected) = expected_direct {
+            assert!(
+                messages.iter().any(|message| message.rule_id == 4625
+                    && message.message.as_deref() == Some(expected)),
+                "{messages:?}"
+            );
+            assert!(
+                messages.iter().any(|message| message.rule_id == 4625
+                    && message.logdata.as_deref() == Some(expected))
+            );
+            let trace = format!("trace {}", String::from_utf8_lossy(expected_trace.unwrap()));
+            assert!(messages.iter().any(|message| message.rule_id == 4626
+                && message.message.as_deref() == Some(trace.as_str())));
+            assert!(messages.iter().any(|message| message.rule_id == 4626
+                && message.logdata.as_deref() == Some(trace.as_str())));
+        } else {
+            assert!(messages.is_empty());
+        }
+    }
+}

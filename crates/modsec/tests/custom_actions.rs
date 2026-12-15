@@ -317,3 +317,54 @@ fn argument_opt_in_and_literal_validation_are_explicit() {
     tx.process_request_headers().unwrap();
     assert_eq!(tx.labels(), &["ok"]);
 }
+
+#[derive(Debug)]
+struct StoreFruit;
+impl Action for StoreFruit {
+    fn execute(&self, context: &mut ActionContext<'_>) -> Result<(), ActionError> {
+        context.set_extension_values(b"FRUIT", vec![b"pear".to_vec(), b"x\xff".to_vec()]);
+        Ok(())
+    }
+}
+#[derive(Debug)]
+struct ReadFruit(Arc<std::sync::Mutex<Vec<Vec<u8>>>>);
+impl Action for ReadFruit {
+    fn execute(&self, context: &mut ActionContext<'_>) -> Result<(), ActionError> {
+        self.0
+            .lock()
+            .unwrap()
+            .extend_from_slice(context.extension_values(b"FRUIT").unwrap_or_default());
+        Ok(())
+    }
+}
+#[test]
+fn registered_actions_share_owned_bytes_within_one_transaction_only() {
+    let seen = Arc::new(std::sync::Mutex::new(Vec::new()));
+    let mut actions = ActionRegistry::new();
+    actions.register("storefruit", StoreFruit).unwrap();
+    actions
+        .register("readfruit", ReadFruit(Arc::clone(&seen)))
+        .unwrap();
+    let rules = Engine
+        .load_with_actions(
+            concat!(
+                "SecRuleEngine On\n",
+                "SecRule REQUEST_METHOD \"@streq POST\" \"id:8870,phase:1,pass,storefruit\"\n",
+                "SecRule REQUEST_METHOD \"@streq POST\" \"id:8871,phase:2,pass,readfruit\"\n",
+            ),
+            &actions,
+        )
+        .unwrap();
+    let mut first = rules.transaction(Request::new("POST"));
+    first.process_request_headers().unwrap();
+    first.process_request_body().unwrap();
+    assert_eq!(
+        *seen.lock().unwrap(),
+        vec![b"pear".to_vec(), b"x\xff".to_vec()]
+    );
+    seen.lock().unwrap().clear();
+    let mut second = rules.transaction(Request::new("GET"));
+    second.process_request_headers().unwrap();
+    second.process_request_body().unwrap();
+    assert!(seen.lock().unwrap().is_empty());
+}

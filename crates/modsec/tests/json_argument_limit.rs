@@ -1,0 +1,81 @@
+use modsec::{Engine, Header, Outcome, Request};
+
+type RunResult = (
+    bool,
+    Option<String>,
+    usize,
+    Outcome,
+    Vec<(String, Option<String>)>,
+);
+
+fn run(body: &'static [u8]) -> RunResult {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\nSecRequestBodyAccess On\nSecArgumentsLimit 3\n",
+            "SecAction \"id:982700,phase:1,pass,nolog,ctl:requestBodyProcessor=JSON\"\n",
+            "SecRule ARGS_COUNT \"@eq 3\" \"id:982701,phase:2,pass\"\n",
+            "SecRule ARGS:apple \"@streq query\" \"id:982705,phase:2,pass\"\n",
+            "SecRule ARGS:json.apple \"@streq red\" \"id:982704,phase:2,pass,log,msg:'apple retained'\"\n",
+            "SecRule ARGS:json.apple \"@streq red\" \"id:982702,phase:2,pass\"\n",
+            "SecRule ARGS:json.pear \"@streq green\" \"id:982703,phase:2,pass\"\n",
+            "SecRule ARGS:json.plum \"@streq purple\" \"id:982706,phase:2,pass\"\n",
+        ))
+        .unwrap();
+    let request = Request::with_uri(b"POST", b"/fruit?apple=query")
+        .with_headers(&[Header {
+            name: b"Content-Type",
+            value: b"application/json",
+        }])
+        .with_request_body(body);
+    let mut tx = rules.transaction(request);
+    tx.process_request_headers().unwrap();
+    let outcome = tx.process_request_body().unwrap();
+    (
+        tx.request_body_error(),
+        tx.request_body_error_message().map(str::to_owned),
+        tx.request_body().unwrap().len(),
+        outcome,
+        tx.messages()
+            .iter()
+            .map(|message| (message.rule_id.to_string(), message.logdata.clone()))
+            .collect(),
+    )
+}
+
+#[test]
+fn json_count_caps_combined_arguments_and_preserves_processor_error() {
+    let (error, _, length, outcome, messages) = run(br#"{"apple":"red","pear":"green"}"#);
+    assert!(!error);
+    assert_eq!(length, 30);
+    assert_eq!(outcome, Outcome::Continue);
+    for id in ["982701", "982703", "982705"] {
+        assert!(
+            messages.iter().any(|(actual, _)| actual == id),
+            "{messages:?}"
+        );
+    }
+    assert!(
+        !messages.iter().any(|(id, _)| id == "982706"),
+        "{messages:?}"
+    );
+    assert!(
+        messages.iter().any(|(id, _)| id == "982702"),
+        "{messages:?}"
+    );
+    let (error, message, length, outcome, messages) =
+        run(br#"{"apple":"red","pear":"green","plum":"purple"}"#);
+    assert!(error);
+    assert!(message.unwrap().contains("SecArgumentsLimit"));
+    assert_eq!(length, 46);
+    for id in ["982701", "982703", "982705", "982702"] {
+        assert!(
+            messages.iter().any(|(actual, _)| actual == id),
+            "{messages:?}"
+        );
+    }
+    assert!(
+        !messages.iter().any(|(id, _)| id == "982706"),
+        "{messages:?}"
+    );
+    assert_eq!(outcome, Outcome::Continue);
+}
