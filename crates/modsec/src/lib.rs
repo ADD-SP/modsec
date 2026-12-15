@@ -1481,6 +1481,13 @@ impl Engine {
         config: &EngineConfig,
     ) -> Result<RuleSet, SourceError> {
         let lines = sources::load(path.as_ref())?;
+        // Preserve parser spans when the expanded input is still a single
+        // physical source. Any include can shift byte offsets, including a
+        // later parent line, so ranges are withheld for the whole expanded
+        // source unless every line originates in the same file.
+        let source_is_unexpanded = lines
+            .first()
+            .is_some_and(|first| lines.iter().all(|line| line.path == first.path));
         let source = lines
             .iter()
             .map(|line| line.text.as_str())
@@ -1501,6 +1508,15 @@ impl Engine {
                     path: line.path.clone(),
                     source: LoadError {
                         line: line.line,
+                        // Parser spans index the expanded source buffer, not the
+                        // physical child file. Until a physical-byte map is
+                        // threaded through expansion, never label that span as
+                        // child-local (it may point at unrelated parent bytes).
+                        diagnostic_range: if source_is_unexpanded {
+                            error.diagnostic_range
+                        } else {
+                            None
+                        },
                         ..error
                     },
                 },
