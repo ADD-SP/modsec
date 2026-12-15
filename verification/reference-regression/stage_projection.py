@@ -6,6 +6,7 @@ IDENTITY = ("suite", "revision", "root", "relative_path", "source_sha256", "ordi
 # This first projection intentionally supports only a closed synthetic KAT schema.
 # Extending the schema requires an explicit field contract and corresponding tests.
 ACTUAL_SCHEMA = {"status": frozenset(("apple", "banana", "orange"))}
+ACTUAL_TYPES = {"status": (str, int)}
 
 NATIVE_BATCH_SCHEMA = "modsec-reference-run-batch/v1"
 
@@ -121,8 +122,9 @@ def project_pair(native, rust, declaration, fields):
             result = "not_comparable"
         elif not ns or not rs or field not in ns or field not in rs:
             result = "invalid_or_missing"
-        elif (type(a) is not str or type(b) is not str or
-              a not in ACTUAL_SCHEMA[field] or b not in ACTUAL_SCHEMA[field]):
+        elif (type(a) is not type(b) or type(a) not in ACTUAL_TYPES[field] or
+              (type(a) is str and (a not in ACTUAL_SCHEMA[field] or b not in ACTUAL_SCHEMA[field])) or
+              (type(a) is int and (not 100 <= a <= 599 or not 100 <= b <= 599))):
             result = "invalid_or_missing"
         else:
             result = "equal" if a == b else "different"
