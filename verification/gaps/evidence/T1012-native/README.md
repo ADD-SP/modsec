@@ -1,0 +1,3 @@
+# T-1012 public v3.0.17 native comparison evidence
+
+This bundle preserves the native-only measurement from artifact `34c37c45-7388-4e9c-86b7-a12618696d98` (SHA256 `98ed42906679da6a413f2186f269c89ada2f60df40ce22a63385a452a47042db`). The detailed `REPORT.md` records exact environment, local reference source provenance, commands, raw outcomes and limitations. Fixture `.conf` files and `inputs.txt` are raw synthetic inputs; `out/*.txt` retains native output, and `out/*.retained` preserves selected public retained labels. `client.cpp` is source only; no executable is included. This evidence does not establish Rust parity; see the permanent Rust regression in `crates/modsec/tests/target_update.rs`.
