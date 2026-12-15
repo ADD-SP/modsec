@@ -252,5 +252,8 @@ fn transformed_match_is_retained_and_its_label_is_consumable_downstream() {
     assert_eq!(tx.messages()[0].rule_id, 42330);
     assert_eq!(tx.messages()[0].message.as_deref(), Some("matched APPLE"));
     assert_eq!(tx.messages()[1].rule_id, 42331);
-    assert_eq!(tx.messages()[1].message.as_deref(), Some("downstream fruit"));
+    assert_eq!(
+        tx.messages()[1].message.as_deref(),
+        Some("downstream fruit")
+    );
 }
