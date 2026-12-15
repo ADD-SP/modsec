@@ -1,8 +1,13 @@
 # Relative TX arithmetic: nonnumeric value probe
 
-Local-only public C++ API probe against the unmodified installed ModSecurity
-3.0.17 (`pkg-config --modversion modsecurity` = `3.0.17`). Source is
-`native.cpp`; compile and run from the repository root:
+Local-only probe against the unmodified installed ModSecurity 3.0.17
+(`pkg-config --modversion modsecurity` reports `3.0.17`). It runs four
+independent transactions to ensure one intervention cannot hide later cases.
+The positive and negative cases seed `TX.fruit` with distinct nonnumeric
+strings before applying a small relative update; missing-value and literal
+assignment cases are separate controls. Each has a unique status and label.
+
+From the repository root:
 
 ```sh
 g++ -std=c++17 verification/gaps/evidence/relative-tx-nonnumeric/native.cpp \
@@ -10,27 +15,19 @@ g++ -std=c++17 verification/gaps/evidence/relative-tx-nonnumeric/native.cpp \
 /tmp/relative-native
 ```
 
-The fixture now seeds `fruit=pear` before `fruit=+2`, and `negative=plum`
-before `negative=-2`. It also includes missing-value `+2` and literal `2`
-controls with distinct rule IDs, status codes, and message labels. The current
-single transaction reports the first phase-2 intervention only, so its output
-directly confirms the nonnumeric positive case and later readback; it does not
-claim independent confirmation of the subsequent negative/control rules.
-The Rust public-engine regression separately asserts the nonnumeric negative
-case and an explicit public message label.
-
 Raw output:
 
 ```text
-load=4
-headers=1
-phase2=1
-hit=1 status=451
+nonnumeric_plus load=2 headers=1 phase2=1 hit=1 status=451
+nonnumeric_minus load=2 headers=1 phase2=1 hit=1 status=452
+missing_plus load=2 headers=1 phase2=1 hit=1 status=453
+literal_control load=2 headers=1 phase2=1 hit=1 status=454
 ```
 
-The synthetic transaction executes nonnumeric `TX.fruit=pear`, then relative
-`TX.fruit=+2`; the later phase rule matching `2` intervenes with status 451.
-This confirms ordinary positive relative arithmetic from a nonnumeric value on
-the installed reference. Negative and control cases are present in the source,
-but because the first intervention terminates the observable transaction they
-are not independently evidenced by this raw output. No external traffic.
+Each phase-1 update is followed by a phase-2 `TX:fruit @streq` rule. Thus the
+first two results directly show later-stage readback of `pear` then `+2` as
+`2`, and `plum` then `-2` as `-2`. The missing-value and literal-assignment
+cases independently show the expected `2` readback controls. This is bounded
+to these ordinary small operands and observed v3.0.17 installation; it does
+not establish overflow or arbitrary numeric syntax behavior. No external
+traffic is sent.

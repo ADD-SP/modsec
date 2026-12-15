@@ -5,31 +5,46 @@
 #include <iostream>
 #include <string>
 
-int main() {
+static int run(const char *name, const std::string &updates,
+               const std::string &expected, int status) {
     const std::string source =
-        "SecRuleEngine On\n"
-        "SecAction \"id:82801,phase:1,pass,nolog,setvar:TX.fruit=pear,setvar:TX.fruit=+2\"\n"
-        "SecAction \"id:82802,phase:1,pass,nolog,setvar:TX.negative=plum,setvar:TX.negative=-2\"\n"
-        "SecAction \"id:82805,phase:1,pass,nolog,setvar:TX.missing=+2\"\n"
-        "SecAction \"id:82806,phase:1,pass,nolog,setvar:TX.literal=2\"\n"
-        "SecRule TX:fruit \"@streq 2\" \"id:82803,phase:2,deny,status:451,msg:'fruit_plus'\"\n"
-        "SecRule TX:negative \"@streq -2\" \"id:82804,phase:2,deny,status:452,msg:'plum_minus'\"\n"
-        "SecRule TX:missing \"@streq 2\" \"id:82807,phase:2,deny,status:453,msg:'missing_plus'\"\n"
-        "SecRule TX:literal \"@streq 2\" \"id:82808,phase:2,deny,status:454,msg:'literal_control'\"\n";
+        "SecRuleEngine On\n" + updates +
+        "SecRule TX:fruit \"@streq " + expected +
+        "\" \"id:82803,phase:2,deny,status:" + std::to_string(status) +
+        ",msg:'" + name + "_label'\"\n";
     modsecurity::ModSecurity engine;
     modsecurity::RulesSet rules;
     const int loaded = rules.load(source.c_str());
-    std::cout << "load=" << loaded << '\n';
     if (loaded < 0) {
-        std::cerr << rules.getParserError() << '\n';
+        std::cerr << name << " load error: " << rules.getParserError() << '\n';
         return 1;
     }
     modsecurity::Transaction tx(&engine, &rules, nullptr);
     tx.processConnection("127.0.0.1", 12345, "127.0.0.1", 80);
     tx.processURI("/synthetic", "GET", "HTTP/1.1");
-    std::cout << "headers=" << tx.processRequestHeaders() << '\n';
+    const int headers = tx.processRequestHeaders();
+    const int phase2 = tx.processRequestBody();
     modsecurity::ModSecurityIntervention intervention{};
-    std::cout << "phase2=" << tx.processRequestBody() << '\n';
     const int hit = tx.intervention(&intervention);
-    std::cout << "hit=" << hit << " status=" << intervention.status << '\n';
+    std::cout << name << " load=" << loaded << " headers=" << headers
+              << " phase2=" << phase2 << " hit=" << hit
+              << " status=" << intervention.status << '\n';
+    return hit == 1 && intervention.status == status ? 0 : 1;
+}
+
+int main() {
+    int result = 0;
+    result |= run("nonnumeric_plus",
+                  "SecAction \"id:82801,phase:1,pass,nolog,setvar:TX.fruit=pear,setvar:TX.fruit=+2\"\n",
+                  "2", 451);
+    result |= run("nonnumeric_minus",
+                  "SecAction \"id:82802,phase:1,pass,nolog,setvar:TX.fruit=plum,setvar:TX.fruit=-2\"\n",
+                  "-2", 452);
+    result |= run("missing_plus",
+                  "SecAction \"id:82805,phase:1,pass,nolog,setvar:TX.fruit=+2\"\n",
+                  "2", 453);
+    result |= run("literal_control",
+                  "SecAction \"id:82806,phase:1,pass,nolog,setvar:TX.fruit=pear,setvar:TX.fruit=2\"\n",
+                  "2", 454);
+    return result;
 }
