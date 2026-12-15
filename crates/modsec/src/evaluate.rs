@@ -1561,9 +1561,10 @@ mod tests {
                 &mut Vec::new(),
                 None,
                 0,
+                &mut Vec::new(),
             )
             .unwrap()
-            .0,
+            ,
             Outcome::Deny {
                 status: 402,
                 rule_id: 2
@@ -1594,9 +1595,10 @@ mod tests {
                 &mut Vec::new(),
                 None,
                 0,
+                &mut Vec::new(),
             )
             .unwrap()
-            .0,
+            ,
             Outcome::Continue
         );
         assert_eq!(
@@ -1624,9 +1626,10 @@ mod tests {
                 &mut Vec::new(),
                 None,
                 0,
+                &mut Vec::new(),
             )
             .unwrap()
-            .0,
+            ,
             Outcome::Continue
         );
     }
@@ -1684,6 +1687,7 @@ mod tests {
             ),
         ];
         let mut state = TransactionState::default();
+        let mut messages = Vec::new();
         assert_eq!(
             request_headers(
                 EvaluationStage {
@@ -1709,14 +1713,15 @@ mod tests {
                 &mut Vec::new(),
                 None,
                 0,
+                &mut messages,
             )
             .unwrap(),
-            (
-                Outcome::Deny {
-                    status: 403,
-                    rule_id: 2
-                },
-                vec![
+            Outcome::Deny {
+                status: 403,
+                rule_id: 2
+            }
+        );
+        assert_eq!(messages, vec![
                     crate::RuleMessage {
                         rule_id: 1,
                         message: None,
@@ -1741,9 +1746,7 @@ mod tests {
                         maturity: Some(0),
                         audit_logging: None,
                     },
-                ]
-            )
-        );
+                ]);
         assert_eq!(state.get("a").unwrap(), Some(b"first-second".as_slice()));
         assert_eq!(state.get("b").unwrap(), Some(b"first-second".as_slice()));
         let bad = [make(
@@ -1777,6 +1780,7 @@ mod tests {
                 &mut Vec::new(),
                 None,
                 0,
+                &mut Vec::new(),
             ),
             Err(TransactionError::State(StateError::MissingVariable(_)))
         ));
