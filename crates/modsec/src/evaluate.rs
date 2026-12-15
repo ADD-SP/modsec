@@ -605,11 +605,11 @@ pub(super) fn request_headers(
                             }])
                         } else if selector.eq_ignore_ascii_case("REQUEST_BODY_LENGTH") && phase == 1
                         {
-                            // Native v3.0.17 publishes the pre-body length (zero) to
-                            // phase 1, even when the host has already attached bytes.
+                            // Native v3.0.17 publishes an empty phase-1 scalar, not
+                            // the decimal representation of the pre-body zero length.
                             Some(vec![crate::variables::Value {
                                 key: None,
-                                bytes: std::borrow::Cow::Borrowed(b"0"),
+                                bytes: std::borrow::Cow::Borrowed(b""),
                             }])
                         } else if selector.eq_ignore_ascii_case("DURATION") {
                             let start =

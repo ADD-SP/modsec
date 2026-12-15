@@ -1234,7 +1234,7 @@ fn compiled_body_selectors_match_only_in_body_phase_and_are_transaction_local() 
 }
 
 #[test]
-fn request_body_length_is_zero_in_phase_one_and_matches_body_in_phase_two() {
+fn request_body_length_is_empty_in_phase_one_and_matches_body_in_phase_two() {
     let rules = modsec::Engine
         .load(concat!(
             "SecRuleEngine On\n",
@@ -1242,9 +1242,9 @@ fn request_body_length_is_zero_in_phase_one_and_matches_body_in_phase_two() {
             "SecRule REQUEST_BODY_LENGTH \"@eq 4\" \"id:7116,phase:2,deny,status:431\"\n",
         ))
         .unwrap();
-    // Native v3.0.17 measures zero at phase 1 even if the host has
-    // preattached body bytes. Keep the phase-1 zero and phase-2 nonzero
-    // observations independent: a phase-1 denial preempts phase 2.
+    // Native v3.0.17 publishes an empty phase-1 scalar even if the host has
+    // preattached body bytes. The numeric operator still treats it as zero.
+    // Keep phase-one and phase-two observations independent: phase one preempts phase two.
     let mut phase_one = rules.transaction(Request::new("POST").with_request_body(b"pear"));
     assert_eq!(
         phase_one.process_request_headers().unwrap(),

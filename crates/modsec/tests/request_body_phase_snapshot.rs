@@ -128,8 +128,8 @@ fn later_phase_snapshots_match_the_recorded_native_public_api_matrix() {
         );
         assert_eq!(
             tx.tx_get("TX.l1").unwrap(),
-            Some(b"0".as_slice()),
-            "{label} Rust numeric zero length"
+            Some(b"".as_slice()),
+            "{label} phase-one empty length snapshot"
         );
         assert_eq!(
             tx.tx_get("TX.direct_b1").unwrap(),
@@ -142,8 +142,8 @@ fn later_phase_snapshots_match_the_recorded_native_public_api_matrix() {
         );
         assert_eq!(
             tx.tx_get("TX.direct_l1").unwrap(),
-            Some(b"0".as_slice()),
-            "{label} direct numeric zero length selector"
+            Some(b"".as_slice()),
+            "{label} direct empty length selector"
         );
         assert_eq!(
             tx.process_request_body().unwrap(),
@@ -194,7 +194,7 @@ fn later_phase_snapshots_match_the_recorded_native_public_api_matrix() {
                 (
                     format!("TX.l{phase}"),
                     if phase == 1 {
-                        b"0".as_slice()
+                        b"".as_slice()
                     } else {
                         rust_length
                     },
@@ -210,7 +210,7 @@ fn later_phase_snapshots_match_the_recorded_native_public_api_matrix() {
                 (
                     format!("TX.direct_l{phase}"),
                     if phase == 1 {
-                        b"0".as_slice()
+                        b"".as_slice()
                     } else {
                         rust_length
                     },
