@@ -385,19 +385,31 @@ pub(super) fn request_headers(
                             }
                             continue;
                         }
+                        let matched_plural = selector.split_once(':').filter(|(family, _)| {
+                            family.eq_ignore_ascii_case("MATCHED_VARS")
+                                || family.eq_ignore_ascii_case("MATCHED_VARS_NAMES")
+                        });
                         if selector.eq_ignore_ascii_case("MATCHED_VARS")
                             || selector.eq_ignore_ascii_case("MATCHED_VARS_NAMES")
+                            || matched_plural.is_some()
                         {
                             // Plural values accumulate across successful links
                             // in this chain; the singular target above continues
                             // to use only its existing preceding-link context.
+                            let keyed_name = matched_plural.map(|(_, name)| name.as_bytes());
                             for (value, name) in &matched_values {
-                                let candidate_source =
-                                    if selector.eq_ignore_ascii_case("MATCHED_VARS_NAMES") {
-                                        name.as_slice()
-                                    } else {
-                                        value.as_slice()
-                                    };
+                                if keyed_name.is_some_and(|key| !name.eq_ignore_ascii_case(key)) {
+                                    continue;
+                                }
+                                let candidate_source = if selector
+                                    .eq_ignore_ascii_case("MATCHED_VARS_NAMES")
+                                    || matched_plural.is_some_and(|(family, _)| {
+                                        family.eq_ignore_ascii_case("MATCHED_VARS_NAMES")
+                                    }) {
+                                    name.as_slice()
+                                } else {
+                                    value.as_slice()
+                                };
                                 has_candidate = true;
                                 let transformed = apply_rule_transformations(
                                     candidate_source,

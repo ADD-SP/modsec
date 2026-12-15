@@ -1801,6 +1801,8 @@ pub(super) fn compile(
                                         | "XML"
                                 ));
                         if !supported
+                            && !(matches!(family.as_str(), "MATCHED_VARS" | "MATCHED_VARS_NAMES")
+                                && target.selector.is_some_and(|key| !key.is_empty()))
                             && !(target.variable.eq_ignore_ascii_case("RULE")
                                 && target.selector.as_ref().is_some_and(|s| {
                                     s.eq_ignore_ascii_case("id") || s.eq_ignore_ascii_case("msg")
@@ -1964,6 +1966,17 @@ pub(super) fn compile(
                 }
                 if let Some(marker) = skip_after {
                     compiled_actions.push(RuleAction::SkipAfter { marker });
+                }
+                // Native v3.0.17 runs SecDefaultAction setvar after explicit
+                // setvar actions, and only for a rule that matched.
+                if let Some((_, metadata)) = inherited_default {
+                    compiled_actions.extend(
+                        metadata
+                            .setvars
+                            .iter()
+                            .cloned()
+                            .map(|expression| RuleAction::SetVar { expression }),
+                    );
                 }
                 if message.is_some() {
                     explicit_message_ids.insert(id);
