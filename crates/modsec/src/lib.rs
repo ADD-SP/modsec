@@ -4910,13 +4910,41 @@ SecRule IP:count "@streq new" "id:900034,phase:1,deny,status:403"
     }
 
     #[test]
+    fn expirevar_expires_bound_global_and_resource_members_across_transactions() {
+        let global_store = crate::collections::GlobalCollection::new();
+        let global = Engine.load("SecRuleEngine On\nSecAction \"id:900080,phase:1,setvar:GLOBAL.color=green,setvar:GLOBAL.shape=round,pass,nolog\"\nSecAction \"id:900082,phase:1,expirevar:global.color=0,pass,nolog\"\n").unwrap().with_global_state(&global_store);
+        let mut tx = global.transaction(Request::new("GET"));
+        tx.process_request_headers().unwrap();
+        let binding = global_store.bind();
+        assert_eq!(binding.get("color").unwrap(), None);
+        assert_eq!(binding.get("shape").unwrap(), Some(b"round".to_vec()));
+        assert_eq!(binding.get_for("other", "color").unwrap(), None);
+
+        let resource = Engine.load("SecRuleEngine On\nSecAction \"id:900081,phase:1,initcol:resource=fruit-resource,pass,nolog\"\nSecAction \"id:900084,phase:1,setvar:RESOURCE.color=green,setvar:RESOURCE.shape=round,pass,nolog\"\nSecAction \"id:900083,phase:1,expirevar:resource.color=0,pass,nolog\"\n").unwrap();
+        let mut tx = resource.transaction(Request::new("GET"));
+        tx.process_request_headers().unwrap();
+        let binding = resource.resource_collection.bind("fruit-resource").unwrap();
+        assert_eq!(binding.get("color").unwrap(), None);
+        assert_eq!(binding.get("shape").unwrap(), Some(b"round".to_vec()));
+        assert_eq!(
+            resource
+                .resource_collection
+                .bind("other")
+                .unwrap()
+                .get("color")
+                .unwrap(),
+            None
+        );
+    }
+
+    #[test]
     fn expirevar_execution_reports_invalid_inputs_as_typed_errors() {
         for expression in [
             "ip.color=",
             "ip.color=-1",
             "ip.color=1.5",
             "ip.color=18446744073709551616",
-            "global.color=1",
+            "global.color=-1",
         ] {
             let rules = Engine.load(&format!("SecRuleEngine On\nSecAction \"id:900070,phase:1,initcol:ip=fruit-invalid,expirevar:{expression},pass,nolog\"\n")).unwrap();
             let mut tx = rules.transaction(Request::new("GET"));

@@ -443,6 +443,21 @@ fn run_stage_stream(profile: Option<std::path::PathBuf>, evidence: bool) -> bool
             request = request.with_response_body(body);
         }
         let mut tx = set.transaction(request);
+        let uri_hex = uri.iter().map(|b| format!("{b:02x}")).collect::<String>();
+        println!(
+            "TX\t{id}\trust.observer_transaction_id\t{}\t{uri_hex}",
+            tx.observer_transaction_id()
+        );
+        println!(
+            "BIND\t{id}\tinitial\trust.rule_engine_mode_setting\t{}\t{:?}",
+            tx.observer_transaction_id(),
+            tx.rule_engine_mode_setting()
+        );
+        println!(
+            "BIND\t{id}\tinitial\trust.rule_engine_mode\t{}\t{:?}",
+            tx.observer_transaction_id(),
+            tx.rule_engine_mode()
+        );
         // Emit transaction-owned startup provenance before invoking any phase.
         // Keep raw configuration presence separate from effective readback.
         println!(
@@ -453,7 +468,18 @@ fn run_stage_stream(profile: Option<std::path::PathBuf>, evidence: bool) -> bool
             "ENGINE_STATE\t{id}\tinitial\trust.rule_engine_mode\t{:?}",
             tx.rule_engine_mode()
         );
-        match tx.process_request_headers() {
+        let headers_result = tx.process_request_headers();
+        println!(
+            "BOUND\t{id}\tHEADERS\trust.observer_transaction_id\t{}\t{:?}\t{}",
+            tx.observer_transaction_id(),
+            headers_result,
+            tx.messages()
+                .iter()
+                .map(|m| m.rule_id.to_string())
+                .collect::<Vec<_>>()
+                .join(",")
+        );
+        match headers_result {
             Ok(outcome) => println!(
                 "STAGE\t{id}\tHEADERS\t{:?}\t{}",
                 outcome,
@@ -522,7 +548,23 @@ fn run_stage_stream(profile: Option<std::path::PathBuf>, evidence: bool) -> bool
                 }
             }
         }
-        match tx.process_logging() {
+        let logging_result = tx.process_logging();
+        println!(
+            "BOUND\t{id}\tLOGGING\trust.observer_transaction_id\t{}\t{:?}\taudit={}\t{}",
+            tx.observer_transaction_id(),
+            logging_result,
+            match tx.audit_decision() {
+                Some(true) => "true",
+                Some(false) => "false",
+                None => "unavailable",
+            },
+            tx.messages()
+                .iter()
+                .map(|m| m.rule_id.to_string())
+                .collect::<Vec<_>>()
+                .join(",")
+        );
+        match logging_result {
             Ok(outcome) => {
                 let audit = match tx.audit_decision() {
                     Some(true) => "true",
@@ -543,6 +585,21 @@ fn run_stage_stream(profile: Option<std::path::PathBuf>, evidence: bool) -> bool
                 println!("STAGE\t{id}\tLOGGING\terror\t{error}");
                 stage_failed = true;
             }
+        }
+        assert_eq!(tx.messages().len(), tx.message_contexts().len());
+        for (m, context) in tx.messages().iter().zip(tx.message_contexts()) {
+            let message_hex = m
+                .message
+                .as_deref()
+                .unwrap_or("")
+                .as_bytes()
+                .iter()
+                .map(|b| format!("{b:02x}"))
+                .collect::<String>();
+            println!(
+                "RETAIN\t{id}\tLOGGING\trust.message_contexts.transaction_id\t{}\t{}\t{}\t{message_hex}",
+                context.transaction_id, m.rule_id, context.phase
+            );
         }
     }
     !stage_failed

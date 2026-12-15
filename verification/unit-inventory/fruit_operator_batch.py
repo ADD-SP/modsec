@@ -43,11 +43,12 @@ def _native_rows(discovery, bindings):
                            if row.get("ordinal") == item["identity"]["ordinal"])
         key = (item["identity"]["category"], item["identity"]["path"])
         if key not in groups_by_source:
-            groups_by_source[key] = [[], item["source_sha256"]]
+            groups_by_source[key] = [[], item["source_sha256"],
+                                    Path(discovery["source_root"], item["identity"]["path"]).read_bytes()]
         groups_by_source[key][0].append((item["identity"]["ordinal"], source_case))
     groups = [(path, [case for _, case in entries], category, digest,
-               [ordinal for ordinal, _ in entries])
-              for (category, path), (entries, digest) in groups_by_source.items()]
+               [ordinal for ordinal, _ in entries], snapshot)
+              for (category, path), (entries, digest, snapshot) in groups_by_source.items()]
     run_reference.build_runner()
 
     def invoke(lines):

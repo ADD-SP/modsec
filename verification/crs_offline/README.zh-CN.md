@@ -169,3 +169,29 @@ python3 verification/crs_offline/file_profile_pair_kat.py
 Rust 阶段评估保留每次实际阶段调用结果及独立的终止审计决策，作为带原始记录的有序观测。原生回放也保留实际 request/response 调用组返回值和 phase-5 logging 返回值，通道标记为 `native_api_call_return`，并与事务规则消息及回调日志分开。这些是 runner/API 返回值，不是 HTTP 状态码，也不能与 Rust 阶段结果互换。缺失调用组仍表示缺失；原生进程返回码和阶段边界是独立证据。`test_replay` 含正向及缺失控制。使用上文固定 Python 环境运行定向测试；子适配器通过该环境的解释器（`sys.executable`）启动，以继承其固定 PyYAML。
 
 静态文件配置 KAT 还会捕获同一双阶段水果生产者的实际原生输出，再仅修改已输出的 request 和 logging 数值字段为无效值，并将这些字节交给回放解析器。测试确认原始行保留且阶段证据无效，并包含缺失 request 行控制。该仅请求配置下生产者不会输出 response 调用行；因此该通道明确标为不可用，不伪造或声称通过变异测试。
+
+原生公开 runner 还在每个实际生命周期调用点输出附加 `PHASE` 行，包含事务公开
+`m_id`、具体调用及其整数返回值。因先前错误或空正文而跳过的调用明确标为
+`unavailable`。这不同于可能包含请求正文处理的旧 `BOUND/HEADERS` 请求聚合。
+native KAT 还覆盖双阶段响应用例：响应头调用成功，第一阶段提供非空响应正文；测试将每条实际返回行绑定到该阶段的 `TX` 事务 ID。第二阶段空响应正文仍标记为 `unavailable`。该用例通过真实回放生产者运行，但这些行尚未进入跨生产者关联报告。
+
+## 事务关联 KAT（仅命名合成用例）
+
+`association_trial.py --named-fruit-kat` 是 producer/consumer 关联已知答案
+测试，不是 CRS 回放。它只调用明确的本地 native 与 Rust producer 模式；每个
+producer 各构造两个水果标签请求事务，并保留原始流和逐客户端 JSON 记录。公开
+事务 ID 将构造、启动 getter、实际阶段/日志返回值及保留消息上下文关联；native
+回调按其公开事务 ID 独立连接，并与原始消息字节核对。即使规则 ID 相同，consumer
+也会拒绝缺失、重复、阶段交换及冲突关联；有效关联下真实不同的保留消息会报告为
+差异。声明设置与有效 getter 观测保持区分。使用私有输出目录和已构建 producer：
+
+```sh
+python3 verification/crs_offline/association_trial.py --named-fruit-kat \\
+  --native /tmp/native_runner --rust target/debug/modsec-unit-replay \\
+  --out /tmp/fruit-association
+```
+
+合成标签只是普通本地数据，不是持久身份。此 KAT 不证明通用
+`paired_report.py` schema 已强制实施该关联；该 consumer 集成和公开响应/正文阶段
+绑定不在此窄 KAT 范围内。Native 每调用观测目前仅由专用 runner KAT 检查，尚未
+加入此关联报告。
