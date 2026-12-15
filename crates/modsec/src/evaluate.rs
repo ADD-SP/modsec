@@ -441,6 +441,10 @@ pub(super) fn request_headers(
                             || selector.eq_ignore_ascii_case("TIME_HOUR")
                             || selector.eq_ignore_ascii_case("TIME_MIN")
                             || selector.eq_ignore_ascii_case("TIME_SEC")
+                            || selector.eq_ignore_ascii_case("TIME_YEAR")
+                            || selector.eq_ignore_ascii_case("TIME_MON")
+                            || selector.eq_ignore_ascii_case("TIME_DAY")
+                            || selector.eq_ignore_ascii_case("TIME_WDAY")
                         {
                             Some(
                                 crate::RequestVariables::try_resolve(request, selector.as_bytes())

@@ -1578,6 +1578,10 @@ pub(super) fn compile(
                                     | "TIME_HOUR"
                                     | "TIME_MIN"
                                     | "TIME_SEC"
+                                    | "TIME_YEAR"
+                                    | "TIME_MON"
+                                    | "TIME_DAY"
+                                    | "TIME_WDAY"
                             ) && target.selector.is_none()
                             || variables.get(&family).is_some()
                             || (selector.contains(':')

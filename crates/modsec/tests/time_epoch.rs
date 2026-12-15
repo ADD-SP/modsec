@@ -104,3 +104,31 @@ fn local_minute_and_second_are_two_digit_ordinary_targets() {
         assert!(invalid.is_err());
     }
 }
+
+#[test]
+fn calendar_components_are_ordinary_scalar_targets_and_reject_keys() {
+    for (target, id, pattern) in [
+        ("TIME_YEAR", 9430, "[0-9]{4}"),
+        ("TIME_MON", 9431, "(?:[1-9]|1[0-2])"),
+        ("TIME_DAY", 9432, "(?:0[1-9]|[12][0-9]|3[01])"),
+        ("TIME_WDAY", 9433, "[1-7]"),
+    ] {
+        let rules = Engine
+            .load(&format!(
+                "SecRuleEngine On\nSecRule {target} \"@rx ^{pattern}$\" \"id:{id},phase:1,deny\"\n"
+            ))
+            .unwrap();
+        let mut tx = rules.transaction(Request::new("pear"));
+        assert!(
+            matches!(tx.process_request_headers().unwrap(), Outcome::Deny { rule_id, .. } if rule_id == id)
+        );
+        assert!(
+            Engine
+                .load(&format!(
+                    "SecRuleEngine On\nSecRule {target}:pear \"@rx .\" \"id:{},phase:1,deny\"\n",
+                    id + 10
+                ))
+                .is_err()
+        );
+    }
+}
