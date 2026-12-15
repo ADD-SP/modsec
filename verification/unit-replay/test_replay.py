@@ -167,6 +167,31 @@ class ExpectationTests(unittest.TestCase):
         self.assertEqual([row["adapter_returncode"] for row in rows], [7, 7])
         self.assertEqual([row["adapter_stderr"] for row in rows], ["synthetic failure"] * 2)
 
+    def test_batch_invocation_errors_retain_every_identity(self):
+        import json
+        fixtures = [
+            ({"category": "operators", "source": "synthetic", "ordinal": n},
+             {"name": "contains", "input": f"x{n}", "param": "x", "ret": 1})
+            for n in (1, 2)]
+        for exc in (OSError("binary missing"),
+                    subprocess.TimeoutExpired("cargo", 1, output=b"observed\t1\n", stderr=b"timed out")):
+            with self.subTest(error=type(exc).__name__):
+                output = Path("/tmp/unit-replay-invocation-kat.jsonl")
+                with patch.object(replay, "rows", return_value=iter(fixtures)), \
+                     patch.object(replay.subprocess, "run", side_effect=exc), \
+                     patch("sys.argv", ["replay.py", "--mode", "batch", "--output", str(output)]):
+                    replay.main()
+                rows = [json.loads(line) for line in output.read_text().splitlines()]
+                self.assertEqual([row["ordinal"] for row in rows], [1, 2])
+                self.assertEqual([row["input"] for row in rows], ["x1", "x2"])
+                self.assertEqual([row["expected"] for row in rows], [True, True])
+                self.assertEqual([row["observation"] for row in rows], [None, None])
+                self.assertEqual([row["assertion"] for row in rows], ["not_asserted"] * 2)
+                self.assertEqual([row["adapter_error"] for row in rows], ["adapter_invocation_error"] * 2)
+                if isinstance(exc, subprocess.TimeoutExpired):
+                    self.assertEqual([row["adapter_stdout_base64"] for row in rows], ["b2JzZXJ2ZWQJMQo="] * 2)
+                    self.assertEqual([row["adapter_stderr"] for row in rows], ["timed out"] * 2)
+
     def test_word_operator_replay_preserves_provenance_and_expectations(self):
         import json
         fixtures = [

@@ -105,24 +105,34 @@ def main():
             requests.append((index, f"{op}\t{inp}\t{param}\n"))
     binary = ["cargo", "run", "--locked", "--quiet", "-p", "modsec-unit-replay"]
     if args.mode == "batch":
-        proc = subprocess.run(binary, cwd=ROOT, input="".join(x[1] for x in requests).encode(), capture_output=True)
         try:
-            outputs = parse_batch_response(proc.stdout, len(requests), proc.returncode)
-        except RuntimeError:
-            # A failed process or invalid batch cardinality makes positional
-            # association unsafe. Give every requested identity a terminal
-            # error rather than dropping rows or assigning partial records.
-            category = "adapter_process_error" if proc.returncode else "adapter_cardinality_error"
+            proc = subprocess.run(binary, cwd=ROOT, input="".join(x[1] for x in requests).encode(), capture_output=True)
+        except (OSError, subprocess.TimeoutExpired) as exc:
+            # Invocation/collection failure invalidates positional association.
+            stderr, stdout = getattr(exc, "stderr", None), getattr(exc, "stdout", None)
+            if isinstance(stderr, str): stderr = stderr.encode("utf-8", errors="replace")
+            if isinstance(stdout, str): stdout = stdout.encode("utf-8", errors="replace")
             for index, _ in requests:
-                results[index] = {"observation": None, "adapter_error": category,
-                                  "adapter_returncode": proc.returncode,
-                                  "adapter_stderr": proc.stderr.decode("utf-8", errors="replace"),
-                                  "adapter_stdout_base64": base64.b64encode(proc.stdout).decode("ascii")}
+                results[index] = {"observation": None, "adapter_error": "adapter_invocation_error",
+                                  "adapter_returncode": None,
+                                  "adapter_stderr": stderr.decode("utf-8", errors="replace") if stderr is not None else str(exc),
+                                  "adapter_stdout_base64": base64.b64encode(stdout or b"").decode("ascii")}
         else:
-            for (index, _), output in zip(requests, outputs):
-                results[index] = {**output, "adapter_returncode": proc.returncode,
-                                  "adapter_stderr": None,
-                                  "adapter_stdout_base64": base64.b64encode(proc.stdout).decode("ascii")}
+            try:
+                outputs = parse_batch_response(proc.stdout, len(requests), proc.returncode)
+            except RuntimeError:
+                # A failed process or invalid cardinality means no row can be safely associated.
+                category = "adapter_process_error" if proc.returncode else "adapter_cardinality_error"
+                for index, _ in requests:
+                    results[index] = {"observation": None, "adapter_error": category,
+                                      "adapter_returncode": proc.returncode,
+                                      "adapter_stderr": proc.stderr.decode("utf-8", errors="replace"),
+                                      "adapter_stdout_base64": base64.b64encode(proc.stdout).decode("ascii")}
+            else:
+                for (index, _), output in zip(requests, outputs):
+                    results[index] = {**output, "adapter_returncode": proc.returncode,
+                                      "adapter_stderr": None,
+                                      "adapter_stdout_base64": base64.b64encode(proc.stdout).decode("ascii")}
     else:
         for index, request in requests:
             proc = subprocess.run(binary, cwd=ROOT, input=request.encode(), capture_output=True)
