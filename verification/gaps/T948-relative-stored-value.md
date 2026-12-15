@@ -1,0 +1,17 @@
+# T948: Relative TX update with a stored numeric prefix
+
+- **Category/status:** confirmed semantic difference; Rust fix implemented, independent paired recheck pending.
+- **Original reports:** PR #526 comments 7740141499 and 7740231807, measured on native v3.0.17 and Rust SHA `96e1943729da069d3a9b17a425fcf9bae3b518ff` (PR source revision `d349a3607b129f81c2d70147277381406ce2d043`).
+- **Scope:** ordinary TX scalar relative assignment only. No change to TX member-name grammar, collections, direct host API, or unrelated arithmetic.
+
+## Original fixture and reported outcomes
+
+`T948-relative.rules` is the complete 984-byte fixture transcribed from comment 7740231807 (therefore preserved as a reviewable fixture; the source comment's claimed SHA-256 is `8a8b5ba6f79878856aafe4171a4c375cd63fcd0edbee688ada552e7afff9e7b7`). Its exact rule text and five-request ordered sequence are in that comment. The requests are GET `/fruit`, POST `/fruit`, PUT `/fruit`, HEAD `/typed`, DELETE `/negative-control`; no headers/body. Each transaction runs connection setup, URI, request headers and body on native; Rust runs `Request::with_uri`, headers and body. Native reports load `12`; Rust load succeeds.
+
+Reported results: GET, POST and DELETE continue in both; HEAD denies status 454/rule 94833 in both; PUT differs: native denies status 453/rule 94823 (`decimal-prefix`), Rust denies status 451/rule 94803 (`fruit-positive`). The fixture's SecActions initialize the same `TX.fruit` on every request in phase 1, followed by method-conditional relative updates, then phase-2 reads. Thus the PUT case's phase-1 unconditional assignment stores `12pear`, the PUT rule updates it, and a later phase observes the result. The typed control establishes ordinary numeric `5 + 2`; it does not distinguish stored-value conversion. Earlier GET/POST cases use nonnumeric strings and operand macro respectively, so they are not a clean isolation of this root cause.
+
+## Root cause and bounded isolation
+
+The Rust path already applied decimal-prefix conversion to the expanded operand but parsed an existing stored value as a strict integer. `12pear` consequently fell back to zero, whereas native's observed later-rule result indicates prefix conversion of the stored value (`12 + 2 = 14`). The implementation now applies the established prefix parser to both operands and stored values. Existing no-prefix-as-zero behavior, checked arithmetic and integer-syntax overflow error are retained. Added focused unit coverage includes stored `12pear`, whitespace/sign prefix ` -3fruit`, no-prefix string, and both update signs; prior operand/macro, numeric and overflow controls remain.
+
+The fixture is not a minimized phase/sequence isolation: its all-request SecActions and phase transitions are retained verbatim. Independent v3.0.17 rerun of a reduced paired fixture remains necessary before claiming closure. The public report's cited original-rule hash cannot be reproduced from the comment transcription in this checkout (transcribed file: 984 bytes, SHA-256 `268e59cf7c117ea38cbbd3c9b7943b00e429231c4346796e13e4a91752b5edd1`); this discrepancy is recorded, not silently represented as byte-identical provenance. Original raw paired outputs and probe source are cited in the original comment artifacts, not available in this checkout. No numeric extremes, arbitrary formats, or other phases are inferred. No adapter-specific cause is indicated by evidence; original comparison used same physical rule file and distinct public clients.
