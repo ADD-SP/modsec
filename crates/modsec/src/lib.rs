@@ -2059,8 +2059,9 @@ impl<'s, 'r> Transaction<'s, 'r> {
             &mut self.labels,
             self.ruleset.phase_observer.as_deref(),
             self.observer_transaction_id,
+            &mut self.messages,
         );
-        let (outcome, messages) = match evaluated {
+        let outcome = match evaluated {
             Ok(result) => result,
             Err(error) => {
                 self.processing_failed = true;
@@ -2068,7 +2069,6 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 return Err(error);
             }
         };
-        self.messages.extend(messages);
         self.observe_phase(
             PhaseBoundary::Finished,
             Some(match outcome {
@@ -2486,10 +2486,10 @@ impl<'s, 'r> Transaction<'s, 'r> {
             &mut self.labels,
             self.ruleset.phase_observer.as_deref(),
             self.observer_transaction_id,
+            &mut self.messages,
         );
         match evaluated {
-            Ok((outcome, messages)) => {
-                self.messages.extend(messages);
+            Ok(outcome) => {
                 if phase != 2 && phase < 4 {
                     self.observe_phase_number(
                         phase,

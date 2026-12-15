@@ -115,12 +115,12 @@ pub(super) fn request_headers(
     labels: &mut Vec<String>,
     observer: Option<&dyn crate::Observer>,
     transaction_id: u64,
-) -> Result<(Outcome, Vec<crate::RuleMessage>), TransactionError> {
+    messages: &mut Vec<crate::RuleMessage>,
+) -> Result<Outcome, TransactionError> {
     let EvaluationStage { phase, mode } = stage;
     if mode == RuleEngineMode::Off {
-        return Ok((Outcome::Continue, Vec::new()));
+        return Ok(Outcome::Continue);
     }
-    let mut messages = Vec::new();
     let mut global_key: Option<String> = None;
     let mut skip_remaining = 0usize;
     let mut skip_to_marker: Option<&str> = None;
@@ -1350,13 +1350,10 @@ pub(super) fn request_headers(
                         if let Some(key) = pending_ip_key.take() {
                             *ip_collection_key = Some(key);
                         }
-                        return Ok((
-                            Outcome::Deny {
+                        return Ok(Outcome::Deny {
                                 status: *status,
                                 rule_id: rule.id,
-                            },
-                            messages,
-                        ));
+                            });
                     }
                 }
             }
@@ -1442,7 +1439,7 @@ pub(super) fn request_headers(
             global_key = Some(key);
         }
     }
-    Ok((Outcome::Continue, messages))
+    Ok(Outcome::Continue)
 }
 
 #[cfg(test)]
