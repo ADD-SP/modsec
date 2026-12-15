@@ -95,6 +95,7 @@ def adapt_native_batch(record, manifest):
     mapping = manifest.get("stage_bindings")
     if not isinstance(mapping, list):
         raise ValueError("stage_bindings_must_be_list")
+    intervention_status_valid = True
     for binding in mapping:
         if (not isinstance(binding, dict) or type(binding.get("source_index")) is not int
                 or type(binding.get("source_stage")) is not str
@@ -115,8 +116,14 @@ def adapt_native_batch(record, manifest):
             # Native stage `status` is the FFI return code (zero on normal
             # continuation), not an HTTP status. Only intervention status is
             # eligible to compare as an observed HTTP status.
-            if observed.get("intervention") is True and "status" in observed:
-                item["status"] = observed["status"]
+            if observed.get("intervention") is True:
+                status = observed.get("status")
+                # Match run_fixture.py's HTTP-status contract exactly: bool is
+                # an int subclass in Python, but is not a measured status.
+                if type(status) is int and 100 <= status <= 999:
+                    item["status"] = status
+                else:
+                    intervention_status_valid = False
             if "intervention" in observed:
                 item["intervention"] = observed["intervention"]
             item["original"] = observed
@@ -144,7 +151,7 @@ def adapt_native_batch(record, manifest):
     return {"suite": manifest.get("suite"), "revision": manifest.get("revision"),
             "root": record.get("source_root"), "relative_path": record.get("relative_path"),
             "source_sha256": record.get("source_sha256"), "ordinal": ordinal,
-            "base": manifest.get("base"), "reliability": "reliable" if record.get("execution") == "child_result_valid" and type(record.get("child_exit_code")) is int and record.get("child_exit_code") == 0 and lifecycle else "unreliable",
+            "base": manifest.get("base"), "reliability": "reliable" if record.get("execution") == "child_result_valid" and type(record.get("child_exit_code")) is int and record.get("child_exit_code") == 0 and lifecycle and intervention_status_valid else "unreliable",
             "raw_reference": manifest.get("raw_reference"), "original": record,
             "assertion": record.get("http_assertion"), "observation": {"stages": projected},
             "actual": {"stages": projected}}
@@ -217,7 +224,7 @@ def project_pair(native, rust, declaration, fields):
             result = "invalid_or_missing"
         elif (type(a) is not type(b) or type(a) not in ACTUAL_TYPES[field] or
               (type(a) is str and (a not in ACTUAL_SCHEMA[field] or b not in ACTUAL_SCHEMA[field])) or
-              (type(a) is int and (not 100 <= a <= 599 or not 100 <= b <= 599))):
+              (type(a) is int and (not 100 <= a <= 999 or not 100 <= b <= 999))):
             result = "invalid_or_missing"
         else:
             result = "equal" if a == b else "different"

@@ -24,7 +24,7 @@ def api_version_for_evidence(token: str) -> str:
 
 
 def replay(fixture: Path, rules: Path, runner: Path, test_id: str, ordinal: int | None = None,
-           root: Path | None = None) -> dict:
+           root: Path | None = None, file_profile_root: Path | None = None) -> dict:
     # Capture once: parsing and evidence identity must describe the same bytes.
     source_bytes = fixture.read_bytes()
     try:
@@ -160,7 +160,9 @@ def replay(fixture: Path, rules: Path, runner: Path, test_id: str, ordinal: int 
         return frame
     frames = [encode_stage(item) for item in case.stages]
     wire = frames[0] if len(frames) == 1 else b"MRS1" + struct.pack(">I", len(frames)) + b"".join(frames)
-    result = subprocess.run([str(runner), str(rules)], input=wire,
+    command = ([str(runner), "--file-profile", str(file_profile_root)]
+               if file_profile_root is not None else [str(runner), str(rules)])
+    result = subprocess.run(command, input=wire,
                             check=False, capture_output=True)
     # Keep callback delivery distinct from the transaction's stored native
     # RuleMessage list. The callback can be unavailable/empty even when the
@@ -290,6 +292,7 @@ def replay(fixture: Path, rules: Path, runner: Path, test_id: str, ordinal: int 
                                     "native_result": next((line.split("result=", 1)[1] for line in stdout.splitlines() if line.startswith(f"stage\t{i+1}\t")), None)}
                                    for i, records in enumerate(stage_records)],
             "native_returncode": getattr(result, "returncode", 0),
+            "native_stderr": getattr(result, "stderr", b"").decode("utf-8", errors="replace"),
             "native_failure": getattr(result, "stderr", b"").decode("utf-8", errors="replace") if getattr(result, "returncode", 0) else None,
             "native_output": stdout}
 

@@ -115,6 +115,10 @@ class ProjectionTests(unittest.TestCase):
         self.assertEqual(out["native"]["assertion"], "fail")
         self.assertEqual(out["actual_fields"][0]["disposition"], "equal")
 
+    def test_status_999_is_accepted_at_producer_and_comparison_boundary(self):
+        n, r, d = records(999, 999)
+        self.assertEqual(project_pair(n, r, d, ["status"])["actual_fields"][0]["disposition"], "equal")
+
     def test_two_failed_assertions_do_not_hide_different_actuals(self):
         # Both harnesses can fail their own expectation while observing distinct
         # ordinary host results.  Never turn matching assertion labels into a
@@ -273,6 +277,62 @@ class NativeProducerAdapterTests(unittest.TestCase):
         item = adapt_native_batch(record, manifest)["actual"]["stages"][0]
         self.assertNotIn("status", item)
         self.assertEqual(item["original"]["status"], 0)
+
+    def test_native_intervention_status_requires_strict_valid_integer(self):
+        from stage_projection import adapt_native_batch, NATIVE_BATCH_SCHEMA
+
+        def fixture(status_marker="present", status=451, intervention=True):
+            stage = {"stage": "request_headers", "intervention": intervention}
+            if status_marker == "present":
+                stage["status"] = status
+            record = {"source_root": "/fixtures", "relative_path": "x.json", "source_sha256": "a" * 64,
+                      "ordinal": 0, "execution": "child_result_valid", "child_exit_code": 0,
+                      "observation": {"stages": [stage,
+                          {"stage": "request_body", "intervention": True, "status": 204}],
+                          "phase_calls": phase_call_ledger()}}
+            manifest = {"producer_schema": NATIVE_BATCH_SCHEMA, "suite": "synthetic", "revision": "r1",
+                        "base": "native", "source_root": "/fixtures", "relative_path": "x.json",
+                        "source_sha256": "a" * 64, "ordinal": 0,
+                        "stage_bindings": [
+                            {"source_index": 0, "source_stage": "request_headers", "stage": "headers", "transaction": "bad"},
+                            {"source_index": 1, "source_stage": "request_body", "stage": "body", "transaction": "sibling"}]}
+            return record, manifest
+
+        for marker, value in (("present", "451"), ("present", True), ("missing", None),
+                              ("present", None), ("present", 99), ("present", 1000)):
+            with self.subTest(status=value, marker=marker):
+                record, manifest = fixture(marker, value)
+                projected = adapt_native_batch(record, manifest)
+                self.assertEqual(projected["reliability"], "unreliable")
+                self.assertNotIn("status", projected["actual"]["stages"][0])
+                self.assertEqual(projected["actual"]["stages"][0]["original"], record["observation"]["stages"][0])
+                self.assertEqual(projected["actual"]["stages"][1]["status"], 204)
+                self.assertEqual(projected["original"], record)
+                if marker == "present" and value == "451":
+                    rust = {**projected, "reliability": "reliable", "actual": {"stages": [
+                        {"stage": "headers", "transaction": "bad", "status": 451}]}}
+                    declaration = {key: projected[key] for key in IDENTITY if key not in ("stage", "transaction")}
+                    declaration.update(stage="headers", transaction="bad")
+                    declaration["bindings"] = {side: {"ordinal": 0, "stage": "headers", "transaction": "bad"}
+                                               for side in ("native", "rust")}
+                    paired = project_pair(projected, rust, declaration, ["status"])
+                    self.assertEqual(paired["mapping"]["reliability"], "unavailable_or_unreliable")
+                    self.assertEqual(paired["actual_fields"][0]["disposition"], "not_comparable")
+
+        for boundary in (100, 999):
+            with self.subTest(valid_boundary=boundary):
+                record, manifest = fixture(status=boundary)
+                projected = adapt_native_batch(record, manifest)
+                self.assertEqual(projected["reliability"], "reliable")
+                self.assertEqual(projected["actual"]["stages"][0]["status"], boundary)
+                self.assertEqual(projected["actual"]["stages"][1]["status"], 204)
+
+        # Non-intervention zero is an FFI success code, not an HTTP status.
+        record, manifest = fixture(status=0, intervention=False)
+        projected = adapt_native_batch(record, manifest)
+        self.assertEqual(projected["reliability"], "reliable")
+        self.assertNotIn("status", projected["actual"]["stages"][0])
+        self.assertEqual(projected["actual"]["stages"][1]["status"], 204)
 
     def test_native_ffi_zero_is_not_http_status_and_stage_binding_is_explicit(self):
         from stage_projection import adapt_native_batch, NATIVE_BATCH_SCHEMA
