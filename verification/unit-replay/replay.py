@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Replay tracked operator inventory through the Rust byte/numeric adapter."""
 import argparse
+import base64
 import json
 import subprocess
 import sys
@@ -105,15 +106,30 @@ def main():
     binary = ["cargo", "run", "--locked", "--quiet", "-p", "modsec-unit-replay"]
     if args.mode == "batch":
         proc = subprocess.run(binary, cwd=ROOT, input="".join(x[1] for x in requests).encode(), capture_output=True)
-        if proc.returncode:
-            raise RuntimeError(f"adapter failed ({proc.returncode}): {proc.stderr}")
-        outputs = parse_batch_response(proc.stdout, len(requests), proc.returncode)
-        for (index, _), output in zip(requests, outputs):
-            results[index] = output
+        try:
+            outputs = parse_batch_response(proc.stdout, len(requests), proc.returncode)
+        except RuntimeError:
+            # A failed process or invalid batch cardinality makes positional
+            # association unsafe. Give every requested identity a terminal
+            # error rather than dropping rows or assigning partial records.
+            category = "adapter_process_error" if proc.returncode else "adapter_cardinality_error"
+            for index, _ in requests:
+                results[index] = {"observation": None, "adapter_error": category,
+                                  "adapter_returncode": proc.returncode,
+                                  "adapter_stderr": proc.stderr.decode("utf-8", errors="replace"),
+                                  "adapter_stdout_base64": base64.b64encode(proc.stdout).decode("ascii")}
+        else:
+            for (index, _), output in zip(requests, outputs):
+                results[index] = {**output, "adapter_returncode": proc.returncode,
+                                  "adapter_stderr": None,
+                                  "adapter_stdout_base64": base64.b64encode(proc.stdout).decode("ascii")}
     else:
         for index, request in requests:
             proc = subprocess.run(binary, cwd=ROOT, input=request.encode(), capture_output=True)
-            results[index] = parse_stream_response(proc.stdout, proc.returncode)
+            results[index] = {**parse_stream_response(proc.stdout, proc.returncode),
+                              "adapter_returncode": proc.returncode,
+                              "adapter_stderr": proc.stderr.decode("utf-8", errors="replace") if proc.returncode else None,
+                              "adapter_stdout_base64": base64.b64encode(proc.stdout).decode("ascii")}
     args.output.parent.mkdir(parents=True, exist_ok=True)
     counts = {"total": len(entries), "supported": 0, "unsupported": 0, "invalid_data": 0,
               "observed": 0, "assertion_pass": 0, "assertion_fail": 0, "missing": 0}
@@ -139,7 +155,10 @@ def main():
                 "category": meta["category"], "source": meta["source"], "ordinal": meta["ordinal"],
                 "case": case, "input": case.get("input"), "param": case.get("param"), "expected_raw": expected_raw,
                 "expected": expected, "observation": observation, "assertion": verdict,
-                "adapter_error": error}, ensure_ascii=True) + "\n")
+                "adapter_error": error,
+                "adapter_returncode": result.get("adapter_returncode"),
+                "adapter_stderr": result.get("adapter_stderr"),
+                "adapter_stdout_base64": result.get("adapter_stdout_base64")}, ensure_ascii=True) + "\n")
     print(json.dumps({"mode": args.mode, **counts, "artifact": str(args.output)}, sort_keys=True))
 
 if __name__ == "__main__":
