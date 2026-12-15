@@ -39,6 +39,30 @@
 //! transaction.process_request_headers().unwrap();
 //! assert_eq!(events.0.lock().unwrap().len(), 2);
 //! ```
+//!
+//! # Per-rule outcomes
+//!
+//! ```
+//! use modsec::{Engine, Observer, PhaseEvent, Request, RuleEvent};
+//! use std::sync::{Arc, Mutex};
+//! #[derive(Clone, Debug)]
+//! struct Events(Arc<Mutex<Vec<RuleEvent>>>);
+//! impl Observer for Events {
+//!     fn on_phase(&self, _: PhaseEvent) {}
+//!     fn on_rule(&self, event: RuleEvent) { self.0.lock().unwrap().push(event); }
+//! }
+//! let events = Events(Arc::new(Mutex::new(Vec::new())));
+//! let rules = Engine.load(concat!(
+//!     "SecRuleEngine On\n",
+//!     "SecRule REQUEST_METHOD \"@streq POST\" \"id:7001,phase:1,pass,nolog\"\n",
+//!     "SecRule REQUEST_METHOD \"@streq GET\" \"id:7002,phase:1,deny,status:403\"\n",
+//! )).unwrap().with_phase_observer(events.clone());
+//! let mut transaction = rules.transaction(Request::new("GET"));
+//! assert!(matches!(transaction.process_request_headers().unwrap(), modsec::Outcome::Deny { status: 403, rule_id: 7002 }));
+//! let outcomes = events.0.lock().unwrap();
+//! assert_eq!(outcomes[0], RuleEvent { rule_id: 7001, matched: false, intervention: None });
+//! assert_eq!(outcomes[1], RuleEvent { rule_id: 7002, matched: true, intervention: Some(403) });
+//! ```
 
 use operators::{NumericOperator, StringOperator};
 mod transformations;
@@ -107,6 +131,7 @@ peg::parser! {
         pub rule action_line() -> &'src str = is(lexer::Token::SecAction) a:quoted() eol() { a }
         pub rule rule_line() -> (&'src str, &'src str, &'src str) =
             is(lexer::Token::SecRule) v:word() op:quoted() actions:quoted() eol() { (v, op, actions) }
+        pub rule rule_remove_by_id_line() = is(lexer::Token::SecRuleRemoveById) number() eol()
     }
 }
 
@@ -165,6 +190,8 @@ pub enum TransactionError {
     RequestBodyProcessing(String),
     /// A registered custom operator failed while evaluating a request value.
     Operator(extension::OperatorError),
+    /// A registered custom transformation failed while evaluating a request value.
+    Transformation(extension::TransformationError),
     /// A registered custom rule action failed.
     Action(extension::ActionError),
 }
@@ -181,6 +208,7 @@ impl fmt::Display for TransactionError {
                 write!(f, "request body processing failed: {message}")
             }
             Self::Operator(error) => write!(f, "custom operator failed: {error}"),
+            Self::Transformation(error) => write!(f, "custom transformation failed: {error}"),
             Self::Action(error) => write!(f, "custom action failed: {error}"),
         }
     }
@@ -194,6 +222,7 @@ impl Error for TransactionError {
             Self::InvalidAuditRelevantStatus(_) => None,
             Self::RequestBodyProcessing(_) => None,
             Self::Operator(error) => Some(error),
+            Self::Transformation(error) => Some(error),
             Self::Action(error) => Some(error),
         }
     }
@@ -240,10 +269,26 @@ pub struct PhaseEvent {
 /// they do not alter transaction evaluation or its returned result. This does not
 /// apply to panic-abort builds/processes: aborts cannot be caught.
 pub trait Observer: Send + Sync + fmt::Debug {
+    /// Observe an ordinary rule that was actually evaluated. This excludes rules
+    /// bypassed by phase mismatch, removal, skip/skipAfter, or an earlier denial.
+    /// The event contains rule identity and the final predicate result; `intervention`
+    /// is set only when this rule itself caused a deny. No request bytes are exposed.
+    fn on_rule(&self, _event: RuleEvent) {}
     /// Observe a request phase boundary. Events contain summaries, not request data.
     /// A panic is swallowed when the process uses unwinding; aborting panics remain
     /// process-fatal.
     fn on_phase(&self, event: PhaseEvent);
+}
+
+/// Result of evaluating one ordinary rule. Short-circuited rules produce no event.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct RuleEvent {
+    /// SecRule identifier.
+    pub rule_id: u32,
+    /// Whether all conditions of this rule matched.
+    pub matched: bool,
+    /// Status code when this matching rule denied the transaction.
+    pub intervention: Option<u16>,
 }
 
 /// Boundary state.
@@ -312,7 +357,7 @@ enum RuleCondition {
     /// One chain member predicate with its independent transform policy.
     ChainMember {
         condition: Box<RuleCondition>,
-        transformations: Vec<Transformation>,
+        transformations: Vec<crate::transformations::PreparedTransformation>,
         multi_match: bool,
     },
     /// Apply an operator to every value resolved from request selectors.
@@ -380,6 +425,7 @@ enum MethodOperator {
     Regex {
         regex: regex::Regex,
         negated: bool,
+        global: bool,
     },
 }
 
@@ -451,13 +497,14 @@ struct Rule {
     continuation_member: bool,
     id: u32,
     phase: u8,
-    transformations: Vec<Transformation>,
+    transformations: Vec<crate::transformations::PreparedTransformation>,
     multi_match: bool,
     log: bool,
     message: Option<String>,
     logdata: Option<String>,
     tags: Vec<String>,
     version: Option<String>,
+    revision: Option<String>,
     severity: Option<Severity>,
     audit_logging: Option<bool>,
 }
@@ -635,6 +682,9 @@ impl RuleSet {
             request_body_error: false,
             request_body_error_message: None,
             request_body_part_headers: None,
+            request_body_multipart_boundary_quoted: None,
+            request_body_multipart_unmatched_boundary: None,
+            request_body_file_sizes: None,
             query_arguments: None,
             collections: self.collections.clone(),
             audit_decision: None,
@@ -671,6 +721,7 @@ impl Engine {
             &OperatorRegistry::new(),
             &VariableRegistry::new(),
             &ActionRegistry::new(),
+            &TransformationRegistry::new(),
         )
     }
 
@@ -686,6 +737,7 @@ impl Engine {
             &OperatorRegistry::new(),
             variables,
             &ActionRegistry::new(),
+            &TransformationRegistry::new(),
         )
     }
 
@@ -702,6 +754,7 @@ impl Engine {
             operators,
             &VariableRegistry::new(),
             &ActionRegistry::new(),
+            &TransformationRegistry::new(),
         )
     }
 
@@ -717,6 +770,7 @@ impl Engine {
             &OperatorRegistry::new(),
             &VariableRegistry::new(),
             actions,
+            &TransformationRegistry::new(),
         )
     }
 
@@ -733,7 +787,8 @@ impl Engine {
             None,
             &config.operators,
             &config.variables,
-            &ActionRegistry::new(),
+            &config.actions,
+            &config.transformations,
         )
     }
 
@@ -744,6 +799,7 @@ impl Engine {
         operators: &OperatorRegistry,
         variables: &VariableRegistry,
         actions: &ActionRegistry,
+        transformations: &TransformationRegistry,
     ) -> Result<RuleSet, LoadError> {
         // Continuations are joined before parsing so every directive follows the
         // same generated SecLang statement grammar, regardless of physical layout.
@@ -1132,6 +1188,16 @@ impl Engine {
                 });
                 continue;
             }
+            if text.trim_start().starts_with("SecRuleUpdateActionById") {
+                let update = statement::parse_action_update(text)
+                    .map_err(|_| LoadError::new(line, "invalid SecRuleUpdateActionById syntax"))?;
+                statements.push(compile::Statement::ActionUpdate {
+                    rule_id: update.rule_id,
+                    actions: update.actions.trim_matches('"').to_owned(),
+                    line,
+                });
+                continue;
+            }
             if let Ok(directive) = statement::parse_directive(text)
                 && directive.name.eq_ignore_ascii_case("SecRuleEngine")
             {
@@ -1143,6 +1209,21 @@ impl Engine {
                     .trim()
                     .to_owned();
                 statements.push(compile::Statement::Engine { value, line });
+                continue;
+            }
+            if let Ok(directive) = statement::parse_directive(text)
+                && directive.name.eq_ignore_ascii_case("SecRuleRemoveById")
+            {
+                statements.push(compile::Statement::RemoveById {
+                    operands: directive
+                        .body
+                        .split('#')
+                        .next()
+                        .unwrap_or("")
+                        .trim()
+                        .to_owned(),
+                    line,
+                });
                 continue;
             }
             if let Ok(action) = statement::parse_action(text) {
@@ -1182,8 +1263,14 @@ impl Engine {
             });
         }
 
-        let (mode, rules, component_signatures) =
-            compile::compile(statements, operators, variables, actions, pcre_match_limit)?;
+        let (mode, rules, component_signatures) = compile::compile(
+            statements,
+            operators,
+            variables,
+            actions,
+            transformations,
+            pcre_match_limit,
+        )?;
         let body_mode = match mode {
             RuleEngineMode::On => request_body::EngineMode::On,
             RuleEngineMode::Off => request_body::EngineMode::Off,
@@ -1248,8 +1335,9 @@ impl Engine {
             &source,
             Some(&lines),
             &config.operators,
-            &VariableRegistry::new(),
-            &ActionRegistry::new(),
+            &config.variables,
+            &config.actions,
+            &config.transformations,
         )
         .map_err(|error| {
             let source_line = lines.get(error.line.saturating_sub(1));
@@ -1266,33 +1354,43 @@ impl Engine {
 
 /// Registries and compile-time extension settings for one Engine load.
 ///
-/// This configuration currently supports custom operators. It is the shared
-/// configuration boundary for subsequently supported extension registries;
-/// registering a transformation does not yet make it executable in rules.
+/// Custom operators and actions are resolved during compilation and retained
+/// by the immutable ruleset. Registered transformations are compiled into
+/// ordinary SecRule transformation sequences and run synchronously.
 ///
 /// ```
-/// use modsec::{Engine, EngineConfig, Operator, OperatorError, Outcome, Request};
+/// use modsec::{Action, ActionContext, ActionError, Engine, EngineConfig, Operator, OperatorError, Outcome, Request};
 /// #[derive(Debug)] struct HasPrefix;
 /// impl Operator for HasPrefix {
 ///     fn evaluate(&self, value: &[u8], parameter: &[u8]) -> Result<bool, OperatorError> {
 ///         Ok(value.starts_with(parameter))
 ///     }
 /// }
+/// #[derive(Debug)] struct LabelFruit;
+/// impl Action for LabelFruit {
+///     fn execute(&self, context: &mut ActionContext<'_>) -> Result<(), ActionError> {
+///         context.add_label("fruit");
+///         Ok(())
+///     }
+/// }
 /// let mut config = EngineConfig::new();
 /// config.operators_mut().register("prefix", HasPrefix)?;
+/// config.actions_mut().register("fruit", LabelFruit)?;
 /// let rules = Engine.load_with_config(
-///     "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq POST\" \"id:1,phase:1,deny,status:403\"\nSecRule REQUEST_METHOD \"@prefix P\" \"id:2,phase:1,deny,status:401\"",
+///     "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq POST\" \"id:1,phase:1,deny,status:403\"\nSecRule REQUEST_METHOD \"@prefix P\" \"id:2,phase:1,fruit,deny,status:401\"",
 ///     &config,
 /// )?;
 /// let mut builtin = rules.transaction(Request::new("POST"));
 /// assert_eq!(builtin.process_request_headers()?, Outcome::Deny { status: 403, rule_id: 1 });
 /// let mut custom = rules.transaction(Request::new("PATCH"));
 /// assert_eq!(custom.process_request_headers()?, Outcome::Deny { status: 401, rule_id: 2 });
+/// assert_eq!(custom.labels(), ["fruit"]);
 /// # Ok::<(), Box<dyn std::error::Error>>(())
 /// ```
 #[derive(Clone, Default)]
 pub struct EngineConfig {
     operators: OperatorRegistry,
+    actions: ActionRegistry,
     transformations: TransformationRegistry,
     variables: VariableRegistry,
 }
@@ -1308,6 +1406,17 @@ impl EngineConfig {
         &mut self.operators
     }
 
+    /// Access the custom action registry for registration.
+    pub fn actions_mut(&mut self) -> &mut ActionRegistry {
+        &mut self.actions
+    }
+
+    /// Replace custom action registrations.
+    pub fn with_actions(mut self, actions: ActionRegistry) -> Self {
+        self.actions = actions;
+        self
+    }
+
     /// Access custom variable registrations used by [`Engine::load_with_config`].
     pub fn variables_mut(&mut self) -> &mut VariableRegistry {
         &mut self.variables
@@ -1319,9 +1428,7 @@ impl EngineConfig {
         self
     }
 
-    /// Access transformation registrations for APIs that support compiling and
-    /// executing custom transformations. Registration alone does not enable
-    /// transformation syntax in the current Engine loader.
+    /// Access transformation registrations used by `Engine::load_with_config`.
     pub fn transformations_mut(&mut self) -> &mut TransformationRegistry {
         &mut self.transformations
     }
@@ -1334,8 +1441,8 @@ impl EngineConfig {
 
     /// Replace the custom transformation registry.
     ///
-    /// This stores registrations but does not make unsupported transformation
-    /// syntax executable by the current Engine loader.
+    /// These registrations are available while compiling rules with
+    /// `Engine::load_with_config`.
     pub fn with_transformations(mut self, transformations: TransformationRegistry) -> Self {
         self.transformations = transformations;
         self
@@ -1372,6 +1479,9 @@ pub struct Transaction<'s, 'r> {
     /// Multipart part headers are kept separately to preserve OwnedArgument's
     /// public struct-literal layout.
     request_body_part_headers: Option<Vec<Option<&'r [u8]>>>,
+    request_body_multipart_boundary_quoted: Option<bool>,
+    request_body_multipart_unmatched_boundary: Option<u8>,
+    request_body_file_sizes: Option<Vec<usize>>,
     /// URI query arguments parsed once for this transaction; decoded bytes are owned.
     query_arguments: Option<Vec<OwnedArgument<'r>>>,
     collections: collections::CollectionStore,
@@ -1393,6 +1503,8 @@ pub struct RuleMessage {
     pub tags: Vec<String>,
     /// Optional `ver` action value.
     pub version: Option<String>,
+    /// Optional `rev` action value, associated with this rule's message.
+    pub revision: Option<String>,
     /// Optional rule severity (textual name or numeric level).
     pub severity: Option<Severity>,
     /// Rule-level audit-log override (`true` for `auditlog`, `false` for
@@ -1597,6 +1709,10 @@ impl<'s, 'r> Transaction<'s, 'r> {
     pub fn server_port(&self) -> Option<&'r [u8]> {
         self.request.server_port()
     }
+    /// Borrow the host-supplied server name, if available.
+    pub fn server_name(&self) -> Option<&'r [u8]> {
+        self.request.server_name()
+    }
     /// Borrow the host-supplied per-transaction identity, if available.
     pub fn unique_id(&self) -> Option<&'r [u8]> {
         self.request.unique_id()
@@ -1677,6 +1793,10 @@ impl<'s, 'r> Transaction<'s, 'r> {
         } else {
             self.request
         };
+        let evaluation_request = evaluation_request
+            .without_response_status()
+            .without_response_headers_and_protocol()
+            .without_response_body();
         let evaluated = evaluate::request_headers(
             evaluate::EvaluationStage {
                 phase: 1,
@@ -1697,6 +1817,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             &self.global_binding,
             self.ruleset.unicode_map.as_ref(),
             &mut self.labels,
+            self.ruleset.phase_observer.as_deref(),
         );
         let (outcome, messages) = match evaluated {
             Ok(result) => result,
@@ -1813,7 +1934,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 .find(|h| h.name.eq_ignore_ascii_case(b"Content-Type"))
                 .map(|h| h.value)
                 .unwrap_or_default();
-            let (arguments, headers) =
+            let (arguments, headers, quoted_boundary, file_sizes, unmatched_boundary) =
                 multipart::parse_with_headers(decision.inspected_body(), content_type).map_err(
                     |error| {
                         TransactionError::RequestBodyProcessing(format!("multipart: {error:?}"))
@@ -1821,6 +1942,9 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 )?;
             self.request_body_arguments = Some(arguments);
             self.request_body_part_headers = Some(headers);
+            self.request_body_multipart_boundary_quoted = Some(quoted_boundary);
+            self.request_body_multipart_unmatched_boundary = Some(unmatched_boundary);
+            self.request_body_file_sizes = Some(file_sizes);
         }
         let request = if self.request.request_body().is_some() {
             self.request.with_request_body(decision.inspected_body())
@@ -1861,6 +1985,21 @@ impl<'s, 'r> Transaction<'s, 'r> {
         let part_headers = self.request_body_part_headers.as_deref().map(<[_]>::to_vec);
         let request = if let Some(headers) = part_headers.as_deref() {
             request.with_multipart_part_headers(headers)
+        } else {
+            request
+        };
+        let request = self
+            .request_body_multipart_boundary_quoted
+            .map(|quoted| request.with_multipart_boundary_quoted(quoted))
+            .unwrap_or(request);
+        let request = self
+            .request_body_multipart_unmatched_boundary
+            .map(|status| request.with_multipart_unmatched_boundary(status))
+            .unwrap_or(request);
+        let owned_file_sizes = self.request_body_file_sizes.as_deref().map(<[_]>::to_vec);
+        let file_sizes = owned_file_sizes.as_deref();
+        let request = if let Some(sizes) = file_sizes {
+            request.with_multipart_file_sizes(sizes)
         } else {
             request
         };
@@ -2011,6 +2150,17 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 state::StateError::PreviousExecutionFailed,
             ));
         }
+        // Multipart parse facts belong to the transaction, not just the temporary
+        // phase-2 request view. Reapply them to every phase-specific request so
+        // rules and macro expansion observe the same retained status.
+        let request = self
+            .request_body_multipart_boundary_quoted
+            .map(|quoted| request.with_multipart_boundary_quoted(quoted))
+            .unwrap_or(request);
+        let request = self
+            .request_body_multipart_unmatched_boundary
+            .map(|status| request.with_multipart_unmatched_boundary(status))
+            .unwrap_or(request);
         let processed = match phase {
             2 => &mut self.body_processed,
             3 => &mut self.response_headers_processed,
@@ -2024,6 +2174,20 @@ impl<'s, 'r> Transaction<'s, 'r> {
         if phase != 2 && phase < 4 {
             self.observe_phase_number(phase, PhaseBoundary::Started, None);
         }
+        let request = if phase < 3 {
+            request
+                .without_response_status()
+                .without_response_headers_and_protocol()
+                .without_response_body()
+        } else if phase == 3 {
+            request.without_response_body()
+        } else if phase == 5 && !self.response_body_processed {
+            // Host-staged bytes become rule-visible only after phase four actually
+            // processed them; merely supplying bytes must not expose them to logging.
+            request.without_response_body()
+        } else {
+            request
+        };
         let evaluated = evaluate::request_headers(
             evaluate::EvaluationStage {
                 phase,
@@ -2044,6 +2208,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             &self.global_binding,
             self.ruleset.unicode_map.as_ref(),
             &mut self.labels,
+            self.ruleset.phase_observer.as_deref(),
         );
         match evaluated {
             Ok((outcome, messages)) => {

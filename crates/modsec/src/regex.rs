@@ -88,6 +88,56 @@ impl Regex {
                     .collect()
             }))
     }
+
+    /// Return global captures using PCRE2's safe iterator, retaining the first
+    /// participating value for each capture slot across repeated matches.
+    pub(super) fn captures_global(
+        &self,
+        subject: &[u8],
+    ) -> Result<Option<Vec<Option<Range<usize>>>>, RegexError> {
+        let mut first: Option<Vec<Option<Range<usize>>>> = None;
+        for result in self.0.captures_iter(subject) {
+            let captures = result.map_err(RegexError)?;
+            if first.is_none() {
+                first = Some(vec![None; captures.len()]);
+            }
+            if let Some(slots) = first.as_mut() {
+                for (index, slot) in slots.iter_mut().enumerate() {
+                    if slot.is_none() {
+                        *slot = captures.get(index).map(|m| m.start()..m.end());
+                    }
+                }
+            }
+        }
+        Ok(first)
+    }
+
+    /// Return all non-overlapping captures in subject order.
+    ///
+    /// Offsets index the original byte subject and unmatched groups are `None`,
+    /// just as in [`Self::captures`]. PCRE2's global matching rules are used,
+    /// including its finite advancement after an empty match. The returned
+    /// vector is bounded by the number of matches in the finite subject, but
+    /// may allocate proportionally to that number. Execution errors are
+    /// propagated and never truncated or interpreted as no match.
+    pub fn captures_iter(
+        &self,
+        subject: &[u8],
+    ) -> Result<Vec<Vec<Option<Range<usize>>>>, RegexError> {
+        self.0
+            .captures_iter(subject)
+            .map(|result| {
+                let captures = result.map_err(RegexError)?;
+                Ok((0..captures.len())
+                    .map(|index| {
+                        captures
+                            .get(index)
+                            .map(|matched| matched.start()..matched.end())
+                    })
+                    .collect())
+            })
+            .collect()
+    }
 }
 
 #[cfg(test)]
@@ -127,5 +177,27 @@ mod tests {
             first.captures(b"zaaz").unwrap(),
             second.captures(b"zaaz").unwrap()
         );
+    }
+
+    #[test]
+    fn iteration_returns_distinct_offsets_and_unmatched_groups() {
+        let regex = Regex::new(r"(a)(x)?").unwrap();
+        assert_eq!(
+            regex.captures_iter(b"!a-a!").unwrap(),
+            [
+                vec![Some(1..2), Some(1..2), None],
+                vec![Some(3..4), Some(3..4), None]
+            ]
+        );
+    }
+
+    #[test]
+    fn iteration_handles_empty_and_zero_width_matches_finitely() {
+        assert!(Regex::new("").unwrap().captures_iter(b"").unwrap().len() <= 1);
+        assert_eq!(
+            Regex::new("").unwrap().captures_iter(b"ab").unwrap().len(),
+            3
+        );
+        assert!(Regex::new("(").is_err());
     }
 }

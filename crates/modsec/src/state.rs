@@ -268,6 +268,14 @@ impl TransactionState {
                 remaining = &after[end + 1..];
                 continue;
             }
+            if reference.eq_ignore_ascii_case("SERVER_NAME") {
+                let value = request
+                    .and_then(crate::Request::server_name)
+                    .ok_or_else(|| StateError::MissingVariable(reference.to_owned()))?;
+                output.extend_from_slice(value);
+                remaining = &after[end + 1..];
+                continue;
+            }
             let header = reference.as_bytes();
             if header
                 .get(..15)

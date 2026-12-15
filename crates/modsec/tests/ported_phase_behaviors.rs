@@ -216,6 +216,56 @@ fn keyed_response_headers_match_only_in_response_phase_and_are_transaction_local
 }
 
 #[test]
+fn response_header_collection_is_unavailable_before_response_phase() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule RESPONSE_HEADERS_COUNT \"@eq 1\" \"id:203,phase:1,deny,status:420\"\n",
+            "SecRule RESPONSE_HEADERS:fruit \"@streq apple\" \"id:204,phase:3,deny,status:421\"\n",
+        ))
+        .unwrap();
+    let response = [modsec::Header {
+        name: b"Fruit",
+        value: b"apple",
+    }];
+    let mut tx = rules.transaction(
+        Request::new("GET")
+            .with_response_headers(&response)
+            .with_response_protocol(b"HTTP/1.1"),
+    );
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.response_headers(), Some(response.as_slice()));
+    assert_eq!(tx.response_protocol(), Some(&b"HTTP/1.1"[..]));
+    assert_eq!(
+        tx.process_response_headers().unwrap(),
+        Outcome::Deny {
+            status: 421,
+            rule_id: 204
+        }
+    );
+}
+
+#[test]
+fn response_protocol_is_a_host_field_but_not_yet_a_rule_variable() {
+    // ModSecurity 3.0.17 accepts and evaluates RESPONSE_PROTOCOL (see the
+    // native public-API control recorded on PR #267). This Rust slice does
+    // not implement that variable, so do not imply that hiding the staged
+    // protocol exercises rule-phase availability here.
+    let error = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule RESPONSE_PROTOCOL \"@streq HTTP/1.1\" \"id:205,phase:3,deny,status:422\"\n",
+        ))
+        .unwrap_err();
+    assert!(error.to_string().contains("unsupported variable"));
+
+    let protocol = b"HTTP/1.1";
+    let rules = Engine.load("SecRuleEngine On\n").unwrap();
+    let tx = rules.transaction(Request::new("GET").with_response_protocol(protocol));
+    assert_eq!(tx.response_protocol(), Some(&protocol[..]));
+}
+
+#[test]
 fn keyed_response_header_empty_duplicate_and_unrelated_values() {
     let rules = Engine
         .load(concat!(
@@ -612,6 +662,55 @@ fn response_status_and_borrowed_body_are_operands_in_their_gated_phases() {
         mime_blocked.process_response_body().unwrap(),
         Outcome::Continue
     );
+}
+
+#[test]
+fn borrowed_response_body_is_hidden_before_phase_four_and_after_ineligible_phase_four() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\nSecResponseBodyAccess On\n",
+            "SecRule RESPONSE_BODY \"@streq fruit\" \"id:720,phase:1,deny,status:420\"\n",
+            "SecRule RESPONSE_BODY \"@streq fruit\" \"id:721,phase:3,deny,status:421\"\n",
+            "SecRule RESPONSE_BODY \"@streq fruit\" \"id:722,phase:4,deny,status:422\"\n",
+            "SecRule RESPONSE_BODY \"@streq fruit\" \"id:723,phase:5,deny,status:423\"\n",
+        ))
+        .unwrap();
+    let headers = [modsec::Header {
+        name: b"Content-Type",
+        value: b"text/plain",
+    }];
+    let body = b"fruit";
+    let mut tx = rules.transaction(
+        Request::new("GET")
+            .with_response_headers(&headers)
+            .with_response_body(body),
+    );
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.process_response_headers().unwrap(), Outcome::Continue);
+    assert_eq!(
+        tx.process_response_body().unwrap(),
+        Outcome::Deny {
+            status: 422,
+            rule_id: 722
+        }
+    );
+    assert_eq!(
+        tx.process_logging().unwrap(),
+        Outcome::Deny {
+            status: 423,
+            rule_id: 723
+        }
+    );
+
+    let disabled = Engine
+        .load(concat!(
+            "SecRuleEngine On\nSecResponseBodyAccess Off\n",
+            "SecRule RESPONSE_BODY \"@streq fruit\" \"id:724,phase:5,deny,status:424\"\n",
+        ))
+        .unwrap();
+    let mut tx = disabled.transaction(Request::new("GET").with_response_body(body));
+    assert_eq!(tx.process_response_body().unwrap(), Outcome::Continue);
+    assert_eq!(tx.process_logging().unwrap(), Outcome::Continue);
 }
 
 #[test]

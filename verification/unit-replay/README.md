@@ -106,6 +106,19 @@ scope.
 
 ## Phrase and regex operator bridge
 
+`containsWord` and `strmatch` inventory cases are dispatched to the production
+byte-oriented `StringOperator` implementations. The Python-to-binary test
+exercises positive and negative word-boundary/substr cases with plain fruit
+strings and punctuation, plus empty/missing operands, malformed hex, and an
+unknown operator. Both malformed input and malformed parameter hex are asserted
+as `invalid_hex`; a missing parameter field is separately classified as a
+field-count error. These controls test operator truth values only: this adapter
+does not encode rule-level negation, which is applied above these operator
+methods in the engine. Replay output retains each source/ordinal and distinct
+expected, observed, assertion, and adapter-error fields. Rows eligible for
+execution are not thereby proven conformant; fixture assertion results are
+not official implementation comparisons.
+
 The byte adapter now dispatches `pm`, `rx`, and `unconditionalMatch` to the
 production `PhraseMatcher`, `Regex`, and unconditional implementation. Phrase
 operand and subject data remain byte-oriented; regex operands remain UTF-8
