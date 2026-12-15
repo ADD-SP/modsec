@@ -1,6 +1,53 @@
 use modsec::{Engine, EnrolledRuleKind};
 
 #[test]
+fn relative_include_inventory_distinguishes_marker_read_from_empty_read() {
+    let dir = std::env::temp_dir().join(format!(
+        "modsec-fruit-enrollment-{}-{}",
+        std::process::id(),
+        std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .unwrap()
+            .as_nanos()
+    ));
+    std::fs::create_dir_all(dir.join("nested")).unwrap();
+    let root = dir.join("fruit-root.conf");
+    let empty = dir.join("nested/empty-fruit.conf");
+    let marker = dir.join("nested/marker-fruit.conf");
+    let included = dir.join("nested/rules-fruit.conf");
+    std::fs::write(
+        &root,
+        "Include nested/empty-fruit.conf\nInclude nested/marker-fruit.conf\nInclude nested/rules-fruit.conf\n",
+    )
+    .unwrap();
+    std::fs::write(&empty, "").unwrap();
+    std::fs::write(&marker, "SecMarker FRUIT_MARKER\n").unwrap();
+    std::fs::write(
+        &included,
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:99101,phase:1,chain\"\nSecRule REQUEST_URI \"@contains /\" \"\"\nSecAction \"id:99102,phase:2,pass\"\n",
+    )
+    .unwrap();
+
+    let (rules, reads) = Engine.load_file_with_receipt(&root).unwrap();
+    let entries: Vec<_> = rules.enrolled_rules().collect();
+    assert_eq!(entries.len(), 2, "marker and empty read are not entries");
+    assert_eq!(entries[0].kind, EnrolledRuleKind::SecRule);
+    assert_eq!(entries[0].declared_id, Some(99101));
+    assert!(entries[0].chained && entries[0].chain_starter);
+    assert_eq!(entries[1].kind, EnrolledRuleKind::SecAction);
+    assert_eq!(entries[1].declared_id, Some(99102));
+    assert_eq!(entries[1].phase, 2);
+    assert_eq!(reads.len(), 4);
+    assert!(reads[1].requested_path.ends_with("nested/empty-fruit.conf"));
+    assert!(reads[1].bytes.is_empty());
+    assert!(reads[2].requested_path.ends_with("nested/marker-fruit.conf"));
+    assert_eq!(reads[2].bytes, b"SecMarker FRUIT_MARKER\n");
+    assert_eq!(rules.rule_origin(99101).unwrap().line(), 1);
+
+    std::fs::remove_dir_all(dir).unwrap();
+}
+
+#[test]
 fn inventories_retained_groups_not_markers_or_chain_members() {
     let rules = Engine
         .load("SecMarker START\nSecRule REQUEST_METHOD \"@streq GET\" \"id:11,phase:1,chain\"\nSecRule REQUEST_URI \"@contains /\" \"\"\nSecAction \"id:12,phase:2,pass\"")
