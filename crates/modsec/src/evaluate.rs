@@ -1194,7 +1194,13 @@ pub(super) fn request_headers(
                             .eq_ignore_ascii_case("MULTIPART_PART_HEADERS")
                             .then_some(key)
                     });
-                    let count = if let Some(provider) = custom_provider {
+                    let count = if selector.eq_ignore_ascii_case("RULE:msg") {
+                        usize::from(rule.message.is_some())
+                    } else if selector.eq_ignore_ascii_case("RULE:rev") {
+                        usize::from(rule.revision.is_some())
+                    } else if selector.eq_ignore_ascii_case("RULE:severity") {
+                        usize::from(rule.severity.is_some())
+                    } else if let Some(provider) = custom_provider {
                         provider
                             .try_resolve_values_with_request(selector.as_bytes(), request)
                             .map_err(TransactionError::Variable)?
