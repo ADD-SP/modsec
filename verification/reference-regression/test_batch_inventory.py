@@ -1,0 +1,77 @@
+"""Harmless mocked-child KATs for native batch identity and failure attribution."""
+import contextlib
+import hashlib
+import io
+import json
+import pathlib
+import sys
+import tempfile
+import unittest
+import subprocess
+from unittest.mock import patch
+
+sys.path.insert(0, str(pathlib.Path(__file__).parent))
+import run_batch
+
+
+class BatchInventoryTests(unittest.TestCase):
+    def invoke(self, root, side_effect):
+        output = io.StringIO()
+        with patch.object(sys, "argv", ["run_batch.py", str(root)]), \
+                patch.object(run_batch.subprocess, "run", side_effect=side_effect), \
+                contextlib.redirect_stdout(output):
+            self.assertEqual(run_batch.main(), 0)
+        return [json.loads(line) for line in output.getvalue().splitlines()]
+
+    def test_duplicate_basenames_and_late_child_failure_keep_distinct_identity(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            records = [{"title": "harmless first"}, {"title": "harmless late"}]
+            paths = [root / "one" / "same.json", root / "two" / "same.json"]
+            for path in paths:
+                path.parent.mkdir()
+                path.write_text(json.dumps(records), encoding="utf-8")
+            import subprocess
+            ok = subprocess.CompletedProcess([], 0, '{"safe_label":"observation"}', "")
+            late = subprocess.CompletedProcess([], 7, "", "mock child failure")
+            rows = self.invoke(root, [ok, late, ok, ok])
+            cases = rows[:-1]
+            self.assertEqual([c["relative_path"] for c in cases],
+                             ["one/same.json", "one/same.json", "two/same.json", "two/same.json"])
+            self.assertEqual([c["ordinal"] for c in cases], [0, 1, 0, 1])
+            self.assertEqual(cases[0]["source_sha256"], hashlib.sha256(paths[0].read_bytes()).hexdigest())
+            self.assertEqual(cases[1]["status"], "failure")
+            self.assertEqual(cases[1]["raw_case"], records[1])
+            self.assertEqual(cases[2]["status"], "observed")
+            self.assertEqual(rows[-1]["summary"]["cases"], 4)
+
+    def test_invalid_source_is_file_failure_and_invalid_child_result_is_case_failure(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            (root / "broken.json").write_bytes(b"not json")
+            (root / "case.json").write_text('[{"title":"harmless"}]', encoding="utf-8")
+            import subprocess
+            malformed = subprocess.CompletedProcess([], 0, '{"truncated":', "")
+            rows = self.invoke(root, [malformed])
+            self.assertEqual(rows[0]["failure_scope"], "file")
+            self.assertEqual(rows[0]["relative_path"], "broken.json")
+            self.assertEqual(rows[1]["category"], "malformed_child_result")
+            self.assertEqual(rows[1]["failure_scope"], "case")
+            self.assertEqual(rows[1]["ordinal"], 0)
+            self.assertEqual(rows[-1]["summary"]["cases"], 2)
+
+    def test_launch_and_timeout_failures_belong_to_declared_cases(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            (root / "labels.json").write_text('[{"title":"first"},{"title":"second"}]',
+                                               encoding="utf-8")
+            rows = self.invoke(root, [OSError("launcher absent"), subprocess.TimeoutExpired("child", 1)])
+            cases = rows[:-1]
+            self.assertEqual([case["ordinal"] for case in cases], [0, 1])
+            self.assertEqual([case["category"] for case in cases],
+                             ["child_launch_failure", "child_timeout"])
+            self.assertEqual([case["raw_case"]["title"] for case in cases], ["first", "second"])
+
+
+if __name__ == "__main__":
+    unittest.main()

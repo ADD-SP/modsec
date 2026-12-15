@@ -6,6 +6,7 @@ import os
 import tempfile
 import subprocess
 import sys
+import hashlib
 
 
 def failure_category(reason):
@@ -86,23 +87,56 @@ def main():
         category = item.get("category", status)
         totals["categories"][category] = totals["categories"].get(category, 0) + 1
     for path in sorted(root.rglob("*.json")):
+        raw_source = None
         try:
-            records = json.loads(path.read_text(encoding="utf-8"))
+            raw_source = path.read_bytes()
+            records = json.loads(raw_source.decode("utf-8"))
         except (OSError, UnicodeError, json.JSONDecodeError) as error:
-            print(json.dumps({"source": str(path), "status": "unhandled", "reason": str(error)}))
+            print(json.dumps({"source": str(path), "source_root": str(root),
+                              "relative_path": path.relative_to(root).as_posix(),
+                              "source_sha256": hashlib.sha256(raw_source or b"").hexdigest(),
+                              "failure_scope": "file", "status": "unhandled", "reason": str(error)}))
             count({"status": "unhandled", "category": "invalid_fixture_json"})
             continue
         if not isinstance(records, list):
-            print(json.dumps({"source": str(path), "status": "unhandled", "reason": "root is not record list"}))
+            print(json.dumps({"source": str(path), "source_root": str(root),
+                              "relative_path": path.relative_to(root).as_posix(),
+                              "source_sha256": hashlib.sha256(raw_source or b"").hexdigest(),
+                              "failure_scope": "file", "status": "unhandled", "reason": "root is not record list"}))
             count({"status": "unhandled", "category": "invalid_fixture_shape"})
             continue
         for index, record in enumerate(records):
-            result = subprocess.run([sys.executable, str(SINGLE), str(path), str(index)],
-                                    text=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+            identity = {"source_root": str(root), "relative_path": path.relative_to(root).as_posix(),
+                        "ordinal": index, "source_sha256": hashlib.sha256(raw_source).hexdigest(),
+                        "failure_scope": "case"}
             source = f"{path}:{index}"
+            try:
+                result = subprocess.run([sys.executable, str(SINGLE), str(path), str(index)],
+                                        text=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                                        timeout=300)
+            except subprocess.TimeoutExpired as error:
+                item = {"source": source, **identity, "status": "failure", "category": "child_timeout",
+                        "execution": "timeout", "raw_case": record, "reason": "child timed out"}
+                count(item)
+                print(json.dumps(item, sort_keys=True)); continue
+            except OSError as error:
+                item = {"source": source, **identity, "status": "failure", "category": "child_launch_failure",
+                        "execution": "not_started", "raw_case": record, "reason": str(error)}
+                count(item)
+                print(json.dumps(item, sort_keys=True)); continue
             if result.returncode == 0:
-                observation = json.loads(result.stdout)
-                item = {"source": source, "status": "observed", "raw_case": record,
+                try:
+                    observation = json.loads(result.stdout)
+                    if not isinstance(observation, dict):
+                        raise ValueError("child result is not a JSON object")
+                except (json.JSONDecodeError, ValueError) as error:
+                    item = {"source": source, **identity, "status": "failure", "category": "malformed_child_result",
+                            "execution": "child_exit_zero_result_invalid", "raw_case": record,
+                            "reason": str(error), "stdout": result.stdout}
+                    count(item)
+                    print(json.dumps(item, sort_keys=True)); continue
+                item = {"source": source, **identity, "status": "observed", "execution": "child_result_valid",
+                        "raw_case": record,
                         "observation": observation}
                 expected = record.get("expected", {}) if isinstance(record, dict) else {}
                 parser_error = expected.get("parser_error") if isinstance(expected, dict) else None
@@ -157,7 +191,8 @@ def main():
             else:
                 message = result.stderr.strip()
                 unsupported = message.startswith("unsupported ") or "native reference runner not found" in message
-                item = {"source": source, "status": "unhandled" if unsupported else "failure",
+                item = {"source": source, **identity, "execution": "child_nonzero_exit",
+                        "status": "unhandled" if unsupported else "failure",
                         "raw_case": record, "reason": message}
                 if not unsupported:
                     category = failure_category(message)
