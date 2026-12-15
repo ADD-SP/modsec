@@ -213,6 +213,9 @@ def assess_stage_output(case: object, raw: bytes) -> dict[str, object]:
     actual: list[tuple[str, str, str]] = []
     diagnostics: list[str] = []
     stored_log_ids: dict[int, list[int]] = {}
+    stage_observations: dict[tuple[int, str], list[dict[str, object]]] = {}
+    transcript_observations: list[dict[str, object]] = []
+    audit_decisions: dict[int, list[dict[str, str]]] = {}
     load_records = 0
     for line in records:
         fields = line.split("\t")
@@ -227,8 +230,28 @@ def assess_stage_output(case: object, raw: bytes) -> dict[str, object]:
             continue
         if len(fields) < 5:
             problems.append("malformed STAGE record")
+            transcript_observations.append({"channel": "rust_process_result", "raw_record": line,
+                                            "status": "invalid"})
             continue
         actual.append((fields[1], fields[2], fields[3]))
+        try:
+            stage_number = int(fields[1])
+        except ValueError:
+            problems.append("invalid stage identity")
+            continue
+        observation = {
+            "stage_index": stage_number, "phase": fields[2],
+            "channel": "rust_process_result", "result": fields[3], "raw_record": line}
+        transcript_observations.append(observation)
+        stage_observations.setdefault((stage_number, fields[2]), []).append(observation)
+        if fields[2] == "LOGGING" and fields[3] != "error":
+            audit_values = [v for v in fields[4:-1] if v.startswith("audit=")]
+            if len(audit_values) != 1 or audit_values[0] not in {"audit=true", "audit=false", "audit=unavailable"}:
+                problems.append("missing, duplicate, or invalid terminal audit decision")
+            else:
+                audit_decisions.setdefault(stage_number, []).append({
+                    "stage_index": stage_number, "channel": "rust_terminal_audit_decision",
+                    "result": audit_values[0][6:], "raw_field": audit_values[0]})
         if fields[2] == "LOGGING" and len(fields) >= 6 and fields[3] != "error":
             try:
                 # STAGE logging's final field is the producer's retained message
@@ -262,6 +285,12 @@ def assess_stage_output(case: object, raw: bytes) -> dict[str, object]:
         if status not in allowed and not any(status.startswith(item) for item in allowed if item.endswith("{")):
             problems.append("unknown stage status")
             break
+    ordered_outcomes = []
+    for observation in transcript_observations:
+        row = dict(observation)
+        if row.get("phase") == "LOGGING":
+            row["audit_decisions"] = audit_decisions.get(row.get("stage_index"), [])
+        ordered_outcomes.append(row)
     stage_records = []
     for stage in case.stages:
         logging_seen = any(number == str(stage.index) and phase == "LOGGING"
@@ -269,9 +298,11 @@ def assess_stage_output(case: object, raw: bytes) -> dict[str, object]:
         stage_records.append({"logging_completed": logging_seen and stage.index in stored_log_ids,
                               "stage_boundary": not problems,
                               "stored_channel_observed": stage.index in stored_log_ids,
-                              "actual_ordered_ids": stored_log_ids.get(stage.index)})
+                              "actual_ordered_ids": stored_log_ids.get(stage.index),
+                              "ordered_phase_outcomes": [row for row in ordered_outcomes if row["stage_index"] == stage.index]})
     return {"complete": not problems, "problems": problems, "stored_log_ids": stored_log_ids,
-            "stage_records": stage_records, "raw_output": raw.decode("utf-8", errors="replace"),
+            "stage_records": stage_records, "ordered_phase_outcomes": ordered_outcomes,
+            "raw_output": raw.decode("utf-8", errors="replace"),
             "expected_stage_records": len(expected), "observed_stage_records": len(actual),
             "diagnostic_records": diagnostics}
 

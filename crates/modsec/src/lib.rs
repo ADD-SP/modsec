@@ -774,6 +774,13 @@ pub enum RuleEngineMode {
     DetectionOnly,
 }
 
+/// Whether `SecRuleEngine` was present in the compiled configuration.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum RuleEngineModeSetting {
+    PropertyNotSet,
+    Explicit(RuleEngineMode),
+}
+
 /// Audit selection configured by `SecAuditEngine`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum AuditEngineMode {
@@ -1100,6 +1107,7 @@ pub struct RuleSet {
     rule_origins: std::collections::HashMap<RuleId, RuleOrigin>,
     phase_observer: Option<Arc<dyn Observer>>,
     mode: RuleEngineMode,
+    mode_was_configured: bool,
     audit_engine: AuditEngineMode,
     audit_log_parts: Vec<AuditLogPart>,
     audit_destination: Option<AuditDestination>,
@@ -1124,7 +1132,72 @@ pub struct RuleSet {
     web_app_id: String,
     unicode_map: Option<UnicodeMap>,
 }
+
+/// Read-only metadata retained by the compiler for one ordinary statement.
+/// Templates are raw load-time text; placeholders are not expanded here.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct RuleLabel<'a> {
+    /// Effective phase selected at load time.
+    pub phase: u8,
+    /// Effective message template, if retained (including an explicitly empty value).
+    pub message: Option<&'a str>,
+    /// Effective log-data template, if retained.
+    pub logdata: Option<&'a str>,
+    /// Effective tags in compiled order, including duplicates.
+    pub tags: &'a [String],
+    /// Effective version label.
+    pub version: Option<&'a str>,
+    /// Effective revision label.
+    pub revision: Option<&'a str>,
+}
+
+/// Result of inspecting a compiled identifier.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum RuleLabelLookup<'a> {
+    /// No compiled node has this identifier.
+    Unknown,
+    /// The identifier belongs to a node that is not an ordinary statement.
+    Unsupported,
+    /// Static metadata from finalized compiled data.
+    Rule(RuleLabel<'a>),
+}
+
 impl RuleSet {
+    /// Inspect the finalized static labels for an ordinary compiled statement.
+    ///
+    /// This returns raw templates, not runtime-expanded message or log data. It
+    /// neither samples a clock nor recompiles rules. Non-ordinary nodes (for
+    /// example markers) are reported as [`RuleLabelLookup::Unsupported`].
+    ///
+    /// ```
+    /// use modsec::{Engine, RuleLabelLookup};
+    /// let rules = Engine.load(r#"SecRule REQUEST_METHOD "@streq GET" "id:7,phase:1,pass,msg:'fruit %{REQUEST_METHOD}',tag:pear,tag:apple""#)?;
+    /// match rules.rule_label(7) {
+    ///     RuleLabelLookup::Rule(label) => {
+    ///         assert_eq!(label.message, Some("fruit %{REQUEST_METHOD}"));
+    ///         assert_eq!(label.tags, ["pear", "apple"]);
+    ///     }
+    ///     other => panic!("unexpected lookup: {other:?}"),
+    /// }
+    /// assert_eq!(rules.rule_label(8), RuleLabelLookup::Unknown);
+    /// # Ok::<(), Box<dyn std::error::Error>>(())
+    /// ```
+    pub fn rule_label(&self, id: RuleId) -> RuleLabelLookup<'_> {
+        let Some(rule) = self.rules.iter().find(|rule| rule.id == id) else {
+            return RuleLabelLookup::Unknown;
+        };
+        if matches!(rule.condition, RuleCondition::Marker { .. }) {
+            return RuleLabelLookup::Unsupported;
+        }
+        RuleLabelLookup::Rule(RuleLabel {
+            phase: rule.phase,
+            message: rule.message.as_deref(),
+            logdata: rule.logdata.as_deref(),
+            tags: &rule.tags,
+            version: rule.version.as_deref(),
+            revision: rule.revision.as_deref(),
+        })
+    }
     /// Return a new immutable ruleset sharing an explicitly selected host GLOBAL namespace.
     ///
     /// This is opt-in: ordinary independent loads have isolated GLOBAL state.
@@ -1134,6 +1207,16 @@ impl RuleSet {
     pub fn with_global_state(mut self, state: &collections::GlobalCollection) -> Self {
         self.global_collection = state.clone();
         self
+    }
+
+    /// Configuration provenance, distinct from effective DetectionOnly fallback.
+    /// Omission reports `PropertyNotSet`; it does not change the effective fallback.
+    pub fn rule_engine_mode_setting(&self) -> RuleEngineModeSetting {
+        if self.mode_was_configured {
+            RuleEngineModeSetting::Explicit(self.mode)
+        } else {
+            RuleEngineModeSetting::PropertyNotSet
+        }
     }
 
     /// Return the declaration location for a uniquely numbered rule loaded from files.
@@ -2389,14 +2472,26 @@ impl Engine {
             }
             let parsed = statement::parse(text).map_err(|cause| {
                 let mut error = LoadError::new(line, "invalid or unsupported directive syntax");
-                if !logical.is_continued()
-                    && let Some(origin) =
-                        origins.and_then(|items| items.get(line.saturating_sub(1)))
-                {
-                    let relative = cause.offset;
-                    let offset = origin.bytes.start.saturating_add(relative);
+                if let Some(origin) = origins.and_then(|items| items.get(line.saturating_sub(1))) {
                     let physical = source_map::SourceMap::new(&origin.source);
-                    error.diagnostic_range = physical.range(offset..offset).ok().map(Box::new);
+                    if logical.is_continued() {
+                        // Reconstruct the logical declaration in its original file so
+                        // parser offsets account for omitted continuation markers and
+                        // indentation without inventing a span across source files.
+                        let original = physical.logical_lines();
+                        let physical_line = original
+                            .iter()
+                            .find(|candidate| candidate.start_byte() == origin.bytes.start);
+                        if let Some(original) = physical_line {
+                            error.diagnostic_range = original
+                                .map_span(cause.offset..cause.offset, &physical)
+                                .ok()
+                                .map(Box::new);
+                        }
+                    } else {
+                        let offset = origin.bytes.start.saturating_add(cause.offset);
+                        error.diagnostic_range = physical.range(offset..offset).ok().map(Box::new);
+                    }
                 } else if origins.is_none() {
                     error.diagnostic_range = logical
                         .map_span(cause.offset..cause.offset, &source_map)
@@ -2482,6 +2577,7 @@ impl Engine {
             rule_origins,
             phase_observer: None,
             mode: compiled.mode,
+            mode_was_configured: compiled.mode_was_configured,
             audit_engine,
             audit_log_parts,
             audit_destination,
@@ -2854,6 +2950,11 @@ impl<'s, 'r> Transaction<'s, 'r> {
     /// transaction reports its configured initial mode.
     pub fn rule_engine_mode(&self) -> RuleEngineMode {
         self.mode
+    }
+
+    /// Read the configuration provenance without changing effective mode.
+    pub fn rule_engine_mode_setting(&self) -> RuleEngineModeSetting {
+        self.ruleset.rule_engine_mode_setting()
     }
 
     fn enrich_message_context_origins(&mut self, first_new: usize) {

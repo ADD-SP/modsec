@@ -1,0 +1,33 @@
+use modsec::{Engine, LoadErrorKind};
+
+fn rule(field: &str, text: &str) -> String {
+    format!("SecRule REQUEST_METHOD \"@streq GET\" \"id:9981,phase:1,pass,{field}:{text}\"\n")
+}
+
+#[test]
+fn retained_text_admits_scalar_duration_and_rejects_keyed_forms() {
+    for field in ["msg", "logdata"] {
+        for text in ["fruit %{DURATION}", "%{duration} fruit", "literal TX:fruit"] {
+            let rules = format!("SecRuleEngine On\n{}", rule(field, text));
+            assert!(Engine.load(&rules).is_ok(), "{field}: {text}");
+        }
+        for spelling in ["%{DURATION.apple}", "%{DURATION:apple}"] {
+            let rules = format!("SecRuleEngine On\n{}", rule(field, spelling));
+            let error = Engine
+                .load(&rules)
+                .expect_err(&format!("{field}: {spelling}"));
+            assert_eq!(error.kind(), LoadErrorKind::Syntax);
+            assert_eq!(error.line(), 2);
+            assert!(error.to_string().contains("DURATION is a scalar"));
+        }
+    }
+}
+
+#[test]
+fn unrelated_valid_action_fields_are_not_rejected_with_duration_text() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:9982,phase:1,pass,msg:'apple %{DURATION}',logdata:'pear %{DURATION}',tag:fruit,severity:4\"\n",
+    ));
+    assert!(rules.is_ok(), "{rules:?}");
+}
