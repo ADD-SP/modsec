@@ -81,7 +81,8 @@ def replay_cases(case_groups, invoke):
                    "capture": case.get("capture", False),
                    "capture_state": "missing" if "capture" not in case else ("valid" if type(case["capture"]) is bool else "malformed"),
                    "input_state": "missing" if "input" not in case else ("valid" if isinstance(case["input"], str) else "malformed"),
-                   "effective_input_hex": None, "conversion_id": "upstream-json2bin-v1",
+                   "param_state": "missing" if "param" not in case else ("valid" if isinstance(case["param"], str) else "malformed"),
+                   "effective_param_hex": None, "effective_input_hex": None, "conversion_id": "upstream-json2bin-v1",
                    "raw_observation": None, "actual": None,
                    "unresolved_fields": (["capture semantics"] if case.get("capture", False) else []) +
                        [f"unsupported key: {key}" for key in case if key not in
@@ -98,15 +99,21 @@ def replay_cases(case_groups, invoke):
             if typ != expected_type:
                 row["status"] = "type-category-conflict"
                 continue
+            if row["param_state"] == "missing":
+                row["status"] = "unsupported-param"
+                row["error"] = "missing param has no established reference mapping; case was not dispatched"
+                continue
             if (row["capture_state"] == "malformed" or row["input_state"] == "malformed"
                     or not isinstance(case.get("name", ""), str)
-                    or not isinstance(case.get("param", ""), str)):
+                    or row["param_state"] == "malformed"):
                 row["status"] = "invalid-input"
                 row["error"] = "capture must be boolean; input, name, and param must be text"
                 continue
             value = upstream_json2bin(case.get("input", ""))
             value_bytes = value.encode("utf-8", "surrogateescape")
+            param_bytes = case["param"].encode("utf-8", "surrogateescape")
             row["effective_input_hex"] = value_bytes.hex()
+            row["effective_param_hex"] = param_bytes.hex()
             selected.append((row, encode_row((typ, case.get("name", ""), case.get("param", ""), value, "1" if case.get("capture", False) else "0"))))
         if not selected:
             continue
