@@ -290,9 +290,15 @@ impl TransactionState {
         matched: Option<(&[u8], &[u8])>,
         request_method: Option<&[u8]>,
         request: &crate::Request<'_>,
-        context: (&crate::collections::GlobalBinding, &str, Option<&str>),
+        context: (
+            &crate::collections::GlobalBinding,
+            &str,
+            Option<&str>,
+            &crate::collections::CollectionStore,
+            Option<&str>,
+        ),
     ) -> Result<Vec<u8>, StateError> {
-        let (global, scope, _revision) = context;
+        let (global, scope, _revision, collections, ip_key) = context;
         let mut staged = Vec::with_capacity(input.len());
         let mut rest = input;
         while let Some(start) = rest.windows(2).position(|w| w == b"%{") {
@@ -310,6 +316,31 @@ impl TransactionState {
                 // Native's retained m_data is empty for these selectors even
                 // when revision metadata is present. `revision` remains an
                 // argument for API-call compatibility but is not projected.
+            } else if let Some(member) = selector
+                .get(..3)
+                .filter(|prefix| {
+                    prefix.eq_ignore_ascii_case(b"IP:") || prefix.eq_ignore_ascii_case(b"IP.")
+                })
+                .map(|_| &selector[3..])
+            {
+                if member.is_empty()
+                    || !member
+                        .iter()
+                        .all(|b| b.is_ascii_alphanumeric() || *b == b'_')
+                {
+                    return Err(StateError::InvalidMacro(
+                        String::from_utf8_lossy(selector).into_owned(),
+                    ));
+                }
+                let member = std::str::from_utf8(member)
+                    .map_err(|_| StateError::InvalidMacro("non-UTF-8 IP member".to_owned()))?;
+                let key = format!("{}:{}", ip_key.unwrap_or(""), member.to_ascii_lowercase());
+                if let Some(value) = collections
+                    .get(crate::collections::Collection::Ip, &key)
+                    .map_err(StateError::from)?
+                {
+                    staged.extend_from_slice(&value);
+                }
             } else {
                 staged.extend_from_slice(&rest[start..start + 2 + end + 1]);
             }
@@ -1158,6 +1189,43 @@ mod tests {
         );
         assert_eq!(isolated.get("tx.restricted_copy").unwrap(), None);
         assert_eq!(isolated.get("tx.blocking_paranoia_level").unwrap(), None);
+    }
+
+    #[test]
+    fn retained_logdata_projects_ip_members_for_colon_and_dot_syntax() {
+        let collections = crate::collections::CollectionStore::default();
+        let request = crate::Request::with_uri(b"GET", b"/read");
+        let globals = crate::collections::GlobalCollection::new();
+        let state = TransactionState::default();
+        let expand = |input: &[u8]| {
+            state.expand_logdata_for_rule(
+                input,
+                None,
+                Some(b"GET"),
+                &request,
+                (&globals.bind(), "", None, &collections, Some("melon")),
+            )
+        };
+        assert_eq!(expand(b"%{IP:color}").unwrap(), b"");
+        collections
+            .store(
+                crate::collections::Collection::Ip,
+                "melon:color",
+                b"ripe".to_vec(),
+            )
+            .unwrap();
+        assert_eq!(expand(b"%{IP:color}/%{IP.color}").unwrap(), b"ripe/ripe");
+        assert_eq!(expand(b"%{IP:absent}").unwrap(), b"");
+        assert!(matches!(
+            expand(b"%{IP:bad-name}"),
+            Err(StateError::InvalidMacro(_))
+        ));
+        assert_eq!(
+            collections
+                .get(crate::collections::Collection::Ip, "melon:color")
+                .unwrap(),
+            Some(b"ripe".to_vec())
+        );
     }
 
     #[test]

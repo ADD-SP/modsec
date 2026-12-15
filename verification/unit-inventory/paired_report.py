@@ -1,0 +1,104 @@
+#!/usr/bin/env python3
+"""Pair independently attested native and Rust unit outcome streams."""
+import argparse
+import json
+from pathlib import Path
+
+import project_outcomes
+
+
+PRODUCERS = {"native": "modsecurity-unit-test-v1", "rust": "modsec-unit-replay-v1"}
+
+
+def _by_identity(rows):
+    result = {}
+    for row in rows:
+        ident = row.get("identity")
+        if ident:
+            key = (ident["category"], ident["path"], ident["ordinal"])
+            result.setdefault(key, []).append(row)
+    return result
+
+
+def report(discovery, native, rust):
+    """Validate each producer stream separately, then compare like identities.
+
+    Each stream is an object containing side, producer, source_sha256 and rows.
+    The source digest attests to discovery's named source file, not the other
+    stream. Original assertions are retained alongside the actual-value delta.
+    """
+    streams = {"native": native, "rust": rust}
+    projected = {}
+    attestations = {}
+    for side, stream in streams.items():
+        reasons = []
+        if not isinstance(stream, dict):
+            reasons.append("stream_not_object")
+        else:
+            if stream.get("side") != side: reasons.append("side_mismatch")
+            if stream.get("producer") != PRODUCERS[side]: reasons.append("producer_mismatch")
+            if not isinstance(stream.get("source_sha256"), str): reasons.append("source_sha256_missing_or_invalid")
+            if not isinstance(stream.get("rows"), list): reasons.append("rows_not_list")
+        attestations[side] = {"status": "available" if not reasons else "unavailable", "reasons": reasons}
+        if reasons:
+            projected[side] = []
+            continue
+        rows = []
+        malformed_rows = []
+        for index, row in enumerate(stream["rows"]):
+            if isinstance(row, dict):
+                # Stream-level source attestation is independently copied onto
+                # rows before strict existing validation.
+                rows.append({**row, "source_sha256": row.get("source_sha256", stream["source_sha256"])})
+            else:
+                # Preserve malformed producer records instead of making them
+                # indistinguishable from a missing sibling.
+                malformed_rows.append({"row_index": index, "value": row, "status": "invalid_non_object_row"})
+        projected[side] = project_outcomes.project(discovery, rows)
+        projected[side].extend({"identity": None, "source": None, "outcomes": [], **row} for row in malformed_rows)
+        if malformed_rows:
+            attestations[side]["malformed_rows"] = malformed_rows
+    left, right = _by_identity(projected["native"]), _by_identity(projected["rust"])
+    keys = list(dict.fromkeys([*left, *right]))
+    comparisons = []
+    for key in keys:
+        lrows, rrows = left.get(key, []), right.get(key, [])
+        if attestations["native"]["status"] != "available" or attestations["rust"]["status"] != "available":
+            comparisons.append({"identity": key, "status": "unavailable", "native": lrows, "rust": rrows,
+                                "unavailable_sides": {side: attestations[side] for side in streams if attestations[side]["status"] != "available"}})
+            continue
+        duplicate = any(row.get("status") in ("duplicate", "duplicate_source") for row in lrows + rrows)
+        if len(lrows) != 1 or len(rrows) != 1 or duplicate:
+            comparisons.append({"identity": key, "status": "ambiguous" if duplicate or len(lrows) > 1 or len(rrows) > 1 else "missing_sibling", "native": lrows, "rust": rrows})
+            continue
+        l, r = lrows[0], rrows[0]
+        valid = l.get("status") == "comparable" and r.get("status") == "comparable"
+        # Comparison value is the operator observation or transformation bytes;
+        # assertion verdicts are deliberately not substituted for actuals.
+        lv = l.get("operator_comparison", {}).get("observation") if key[0] == "operators" else (l.get("outcomes", [{}])[0].get("actual_output_hex"))
+        rv = r.get("operator_comparison", {}).get("observation") if key[0] == "operators" else (r.get("outcomes", [{}])[0].get("actual_output_hex"))
+        comparisons.append({"identity": key, "status": "compared" if valid else "unavailable", "native": l, "rust": r,
+                            "actuals_equal": lv == rv if valid else None,
+                            "native_actual": lv if valid else None, "rust_actual": rv if valid else None})
+    return {"streams": {side: {**attestations[side], "rows": projected[side]} for side in streams},
+            "malformed_rows": {side: rows for side in streams if (rows := attestations[side].get("malformed_rows"))},
+            "comparisons": comparisons}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("discovery", type=Path)
+    parser.add_argument("native", type=Path)
+    parser.add_argument("rust", type=Path)
+    parser.add_argument("-o", "--output", type=Path)
+    args = parser.parse_args()
+    result = report(*(json.loads(p.read_text(encoding="utf-8")) for p in (args.discovery, args.native, args.rust)))
+    rendered = json.dumps(result, indent=2, sort_keys=True) + "\n"
+    if args.output:
+        args.output.write_text(rendered, encoding="utf-8")
+    else:
+        print(rendered, end="")
+
+
+if __name__ == "__main__":
+    main()

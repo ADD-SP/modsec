@@ -122,7 +122,7 @@ fn public_rules_preserve_duplicate_field_labels_and_count_each_file() {
     );
 
     let filenames = Engine
-        .load("SecRule FILES:upload \"@streq first.bin\" \"id:9111,phase:2,deny,status:403\"\nSecRule FILES:upload \"@streq first.bin\" \"id:9112,phase:2,deny,status:403\"\n")
+        .load("SecRuleEngine On\nSecRule FILES:upload \"@streq first.bin\" \"id:9111,phase:2,deny,status:403\"\nSecRule FILES:upload \"@streq first.bin\" \"id:9112,phase:2,deny,status:403\"\n")
         .unwrap();
     let mut tx = filenames.transaction(request);
     assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
