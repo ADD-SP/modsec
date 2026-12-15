@@ -97,12 +97,10 @@ fn unsupported_rule_engine_ctl_values_remain_load_errors() {
 }
 
 #[test]
-fn sec_rule_control_uses_the_same_typed_transaction_override() {
-    let rules = Engine.load(concat!(
+fn rule_engine_ctl_outside_sec_action_remains_unsupported() {
+    let source = concat!(
         "SecRuleEngine On\n",
         "SecRule REQUEST_METHOD \"@streq GET\" \"id:107705,phase:1,pass,ctl:ruleEngine=DetectionOnly\"\n",
-        "SecRule REQUEST_METHOD \"@streq GET\" \"id:107706,phase:1,deny,status:453\"\n",
-    )).unwrap();
-    let mut tx = rules.transaction(Request::new("GET"));
-    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    );
+    assert!(Engine.load(source).is_err());
 }

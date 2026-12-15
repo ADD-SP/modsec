@@ -892,11 +892,6 @@ pub(super) fn compile(
                             return Err(LoadError::new(line, "invalid ctl auditEngine value"));
                         } else if control
                             .split_once('=')
-                            .is_some_and(|(name, _)| name.eq_ignore_ascii_case("ruleEngine"))
-                        {
-                            return Err(LoadError::new(line, "invalid ctl ruleEngine value"));
-                        } else if control
-                            .split_once('=')
                             .is_some_and(|(name, _)| name.eq_ignore_ascii_case("auditLogParts"))
                         {
                             return Err(LoadError::new(
@@ -1538,8 +1533,6 @@ pub(super) fn compile(
                             compiled_actions.push(force);
                         } else if let Some(policy) = ctl_audit_engine(control) {
                             compiled_actions.push(policy);
-                        } else if let Some(mode) = ctl_rule_engine(control) {
-                            compiled_actions.push(mode);
                         } else if let Some(parts) = ctl_audit_log_parts(control) {
                             compiled_actions.push(parts);
                         } else if control
