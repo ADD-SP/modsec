@@ -126,3 +126,24 @@ selection, or alter existing `FILES`, `FILES_NAMES` or `FILES_COMBINED_SIZE`
 behavior. Rust regression evidence and limits belong to the task PR; native
 fixture success is not evidence for those Rust behaviors. No file paths,
 upload tools, or traffic were used.
+
+## FILES_SIZES multipart label projection (T-549)
+
+- **Category:** compatibility / supported-target behavior
+- **Status:** implemented; bounded scope, not a full parity claim
+- **Scope:** bare and ordinary keyed `FILES_SIZES` for in-memory parsed file
+  parts; no regex selector, host-label pairing, or disk-backed behavior
+- **Found on:** `126b32fa6bcf11f76464c36180b7592b8d7923d1`
+- **Evidence:** PR #331; Rust public regression in
+  `crates/modsec/tests/request_fields.rs` (tests beginning at line 101);
+  native fixture command and result immediately above.
+- **Expected:** native v3.0.17 supports bare and ordinary keyed targets for
+  multipart file sizes; preserve per-part field/size association, repeated
+  occurrences, and distinguish zero-byte parts from absent multipart data.
+- **Rust actual:** synthetic public API regressions cover keyed `fruit` size
+  4, bare size 5, keyed zero-byte `empty`, absent collection, and malformed
+  multipart error control. Workspace tests pass (see PR #331 evidence). These
+  establish only the declared in-memory implementation behavior; this is not
+  a paired Rust/native runtime comparison of all these cases.
+- **Limitations:** native fixture is one ordinary synthetic multipart case
+  (1 passed); no regex, host metadata pairing, disk paths, file I/O, or traffic.
