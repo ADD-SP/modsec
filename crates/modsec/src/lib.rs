@@ -4221,6 +4221,37 @@ SecRule MATCHED_VAR "@streq pear"
     }
 
     #[test]
+    fn tx_member_dot_and_colon_select_same_rule_variable() {
+        for (id, selector, value, should_match) in [
+            (99020, "TX.fruit", "apple", true),
+            (99021, "TX:fruit", "apple", true),
+            (99022, "TX.Fruit", "apple", true),
+            (99023, "TX:absent", "apple", false),
+            (99024, "TX.absent", "apple", false),
+        ] {
+            let rules = Engine.load(&format!(
+                "SecRuleEngine On\nSecRule {selector} \"@streq apple\" \"id:{id},phase:1,deny,status:432\"\n"
+            )).unwrap();
+            let mut tx = rules.transaction(Request::new("GET"));
+            tx.tx_set("fruit", value.as_bytes()).unwrap();
+            assert_eq!(
+                matches!(
+                    tx.process_request_headers().unwrap(),
+                    super::Outcome::Deny { .. }
+                ),
+                should_match,
+                "{selector}"
+            );
+        }
+        // The host API remains intentionally stricter than rule spellings.
+        let rules = Engine.load("SecRuleEngine On\n").unwrap();
+        let mut tx = rules.transaction(Request::new("GET"));
+        tx.tx_set("fruit", b"apple").unwrap();
+        assert!(tx.tx_get("fruit").is_ok());
+        assert!(tx.tx_get("fruit-label").is_err());
+    }
+
+    #[test]
     fn matched_var_chain_order_and_missing_or_invalid_links() {
         let reversed = Engine
             .load(concat!(
