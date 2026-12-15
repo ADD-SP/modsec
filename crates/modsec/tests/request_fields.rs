@@ -1168,6 +1168,48 @@ SecRule REQBODY_ERROR "!@eq 0" "id:209905,phase:2,deny,status:421"
 }
 
 #[test]
+fn root_json_array_labels_are_available_to_later_phase_rules() {
+    let rules = modsec::Engine
+        .load(
+            r#"SecRuleEngine On
+SecAction "id:998101,phase:1,pass,ctl:requestBodyProcessor=JSON"
+SecRule ARGS:json.array_0.label "@streq apple" "id:998102,phase:2,deny,status:403"
+"#,
+        )
+        .unwrap();
+    let headers = [Header {
+        name: b"Content-Type",
+        value: b"application/json",
+    }];
+    let mut tx = rules.transaction(
+        Request::new("POST")
+            .with_headers(&headers)
+            .with_request_body(br#"[{"label":"apple"},["pear"],"plum",{"label":"lime"}]"#),
+    );
+    tx.process_request_headers().unwrap();
+    assert_eq!(
+        tx.process_request_body().unwrap(),
+        modsec::Outcome::Deny {
+            status: 403,
+            rule_id: 998102
+        }
+    );
+    assert_eq!(
+        tx.request_body_arguments()
+            .unwrap()
+            .iter()
+            .map(|a| (a.name.as_bytes(), a.value.as_bytes()))
+            .collect::<Vec<_>>(),
+        vec![
+            (b"json.array_0.label".as_slice(), b"apple".as_slice()),
+            (b"json.array_1.array_0", b"pear"),
+            (b"json.array_2", b"plum"),
+            (b"json.array_3.label", b"lime"),
+        ]
+    );
+}
+
+#[test]
 fn phase_two_parses_and_exposes_urlencoded_body_per_transaction() {
     let rules = modsec::Engine.load("SecRuleEngine On\n").unwrap();
     let headers = [Header {

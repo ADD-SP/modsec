@@ -116,3 +116,144 @@ fn severity_update_without_message_preserves_original_message_and_missing_id_is_
     assert_eq!(message.severity, Some(modsec::Severity::Numeric(4)));
     assert_eq!(message.tags, ["fruit"]);
 }
+
+#[test]
+fn transformation_updates_change_operator_input_and_compose_in_order() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@streq APPLE\" \"id:42320,phase:1,pass,t:lowercase\"\n",
+            "SecRuleUpdateActionById 42320 \"t:uppercase\"\n",
+            "SecRule REQUEST_METHOD \"@streq apple\" \"id:42321,phase:1,pass\"\n",
+        ))
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("apple"));
+    tx.process_request_headers().unwrap();
+    assert_eq!(
+        tx.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>(),
+        [42320, 42321]
+    );
+}
+
+#[test]
+fn transformation_update_none_resets_only_prior_update_transformations() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@streq APPLE\" \"id:42322,phase:1,pass,t:uppercase\"\n",
+            "SecRuleUpdateActionById 42322 \"t:lowercase\"\n",
+            "SecRuleUpdateActionById 42322 \"t:none\"\n",
+        ))
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("apple"));
+    tx.process_request_headers().unwrap();
+    assert_eq!(
+        tx.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>(),
+        [42322]
+    );
+}
+
+#[test]
+fn transformation_update_before_rule_is_applied() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRuleUpdateActionById 42324 \"t:uppercase\"\n",
+            "SecRule REQUEST_METHOD \"@streq APPLE\" \"id:42324,phase:1,pass\"\n",
+        ))
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("apple"));
+    tx.process_request_headers().unwrap();
+    assert_eq!(
+        tx.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>(),
+        [42324]
+    );
+}
+
+#[test]
+fn unknown_transformation_update_is_rejected() {
+    let error = Engine
+        .load("SecRuleUpdateActionById 42323 \"t:unregistered_fruit\"\n")
+        .unwrap_err();
+    assert!(error.to_string().contains("unsupported transformation"));
+}
+
+#[test]
+fn transformations_compose_default_then_original_then_repeated_updates() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecDefaultAction \"phase:1,pass,t:uppercase\"\n",
+            "SecRule REQUEST_METHOD \"@streq APPLE\" \"id:42325,phase:1,pass,t:lowercase,msg:'fruit'\"\n",
+            "SecRuleUpdateActionById 42325 \"t:uppercase\"\n",
+            "SecRuleUpdateActionById 42325 \"t:lowercase,t:uppercase\"\n",
+            "SecRule REQUEST_METHOD \"@streq aPpLe\" \"id:42326,phase:1,pass,t:none,msg:'original label'\"\n",
+        ))
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("aPpLe"));
+    tx.process_request_headers().unwrap();
+    assert_eq!(
+        tx.messages()
+            .iter()
+            .map(|m| (m.rule_id, m.message.as_deref()))
+            .collect::<Vec<_>>(),
+        [(42325, Some("fruit")), (42326, Some("original label"))]
+    );
+}
+
+#[test]
+fn transformation_update_none_resets_update_layer_and_keeps_rule_transform() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecDefaultAction \"phase:1,pass,t:uppercase\"\n",
+            "SecRule REQUEST_METHOD \"@streq apple\" \"id:42327,phase:1,pass,t:lowercase\"\n",
+            "SecRuleUpdateActionById 42327 \"t:none\"\n",
+            "SecRule REQUEST_METHOD \"@streq aPpLe\" \"id:42328,phase:1,pass,t:none\"\n",
+        ))
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("aPpLe"));
+    tx.process_request_headers().unwrap();
+    assert_eq!(
+        tx.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>(),
+        [42327, 42328]
+    );
+    assert_eq!(tx.messages()[0].message.as_deref(), None);
+}
+
+#[test]
+fn missing_id_transformation_update_is_a_noop() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRuleUpdateActionById 42399 \"t:uppercase\"\n",
+            "SecRule REQUEST_METHOD \"@streq apple\" \"id:42329,phase:1,pass,msg:'apple'\"\n",
+        ))
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("apple"));
+    tx.process_request_headers().unwrap();
+    assert_eq!(tx.messages().len(), 1);
+    assert_eq!(tx.messages()[0].message.as_deref(), Some("apple"));
+}
+
+#[test]
+fn transformed_match_is_retained_and_its_label_is_consumable_downstream() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@streq APPLE\" \"id:42330,phase:1,pass,t:lowercase,msg:'matched %{MATCHED_VAR}',setvar:TX.fruit=%{MATCHED_VAR}\"\n",
+            "SecRuleUpdateActionById 42330 \"t:uppercase\"\n",
+            "SecRule TX:fruit \"@streq APPLE\" \"id:42331,phase:1,pass,msg:'downstream fruit'\"\n",
+        ))
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("apple"));
+    tx.process_request_headers().unwrap();
+    assert_eq!(tx.messages().len(), 2);
+    assert_eq!(tx.messages()[0].rule_id, 42330);
+    assert_eq!(tx.messages()[0].message.as_deref(), Some("matched APPLE"));
+    assert_eq!(tx.messages()[1].rule_id, 42331);
+    assert_eq!(
+        tx.messages()[1].message.as_deref(),
+        Some("downstream fruit")
+    );
+}

@@ -1,0 +1,4 @@
+ARGS:json.array_0.label expected=apple load=2 body=1 hit=1 status=403
+ARGS:json.array_1.array_0 expected=pear load=2 body=1 hit=1 status=403
+ARGS:json.array_2 expected=plum load=2 body=1 hit=1 status=403
+ARGS:json.array_3.label expected=lime load=2 body=1 hit=1 status=403

@@ -17,7 +17,7 @@ use json_event_parser::{JsonEvent, LowLevelJsonParser};
 use std::borrow::Cow;
 
 /// Parse object members of a JSON request body into native request arguments.
-/// Object paths and array indexes are joined with dots; non-object roots are unsupported.
+/// Object paths and array indexes are joined with dots.
 pub(crate) fn parse_json_arguments(
     body: &[u8],
     max_depth: usize,
@@ -55,6 +55,11 @@ pub(crate) fn parse_json_arguments(
                 if path.len() >= max_depth {
                     return Err("JSON object depth limit exceeded".to_owned());
                 }
+                if path.is_empty() && key.is_none() {
+                    path.push(Cow::Borrowed(""));
+                    arrays.push(0);
+                    continue;
+                }
                 path.push(
                     next_array_key(&mut arrays, key.take())
                         .ok_or_else(|| "JSON array has no key".to_owned())?,
@@ -64,6 +69,9 @@ pub(crate) fn parse_json_arguments(
             JsonEvent::EndArray if !arrays.is_empty() => {
                 path.pop();
                 arrays.pop();
+                if path.is_empty() {
+                    root_done = true;
+                }
             }
             JsonEvent::EndObject if !path.is_empty() => {
                 path.pop();
@@ -306,6 +314,29 @@ mod tests {
                 (b"json.fruit.array_3", b"plum"),
             ]
         );
+    }
+
+    #[test]
+    fn json_root_array_projects_indexes_and_continues_after_nested_values() {
+        let args = parse_json_arguments(
+            br#"[{"label":"apple"},["pear"],"plum",{"label":"lime"}]"#,
+            10,
+        )
+        .unwrap();
+        let pairs = args
+            .iter()
+            .map(|a| (a.name.as_bytes(), a.value.as_bytes()))
+            .collect::<Vec<_>>();
+        assert_eq!(
+            pairs,
+            vec![
+                (b"json.array_0.label".as_slice(), b"apple".as_slice()),
+                (b"json.array_1.array_0", b"pear"),
+                (b"json.array_2", b"plum"),
+                (b"json.array_3.label", b"lime"),
+            ]
+        );
+        assert!(parse_json_arguments(br#"["apple"] trailing"#, 10).is_err());
     }
     #[test]
     fn json_parser_extracts_flat_object_scalars_and_checks_depth() {
