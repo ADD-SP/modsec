@@ -583,7 +583,7 @@ pub(super) fn request_headers(
                         Some(value) => {
                             let matched = match operator {
                                 MethodOperator::Custom(op) => op
-                                    .evaluate(value, parameter.as_bytes())
+                                    .evaluate(value, &rhs)
                                     .map_err(crate::TransactionError::Operator)?,
                                 MethodOperator::UnconditionalMatch => true,
                                 MethodOperator::String(op) => op.evaluate(value, &rhs),
@@ -654,7 +654,7 @@ pub(super) fn request_headers(
                             has_candidate = true;
                             let current = match operator {
                                 MethodOperator::Custom(op) => op
-                                    .evaluate(value, parameter.as_bytes())
+                                    .evaluate(value, &rhs)
                                     .map_err(crate::TransactionError::Operator)?,
                                 MethodOperator::UnconditionalMatch => true,
                                 MethodOperator::String(op) => op.evaluate(value, &rhs),
