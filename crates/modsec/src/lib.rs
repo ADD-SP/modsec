@@ -172,14 +172,14 @@ pub mod xml;
 mod extension;
 pub use extension::{
     Action, ActionContext, ActionError, ActionFailure, ActionRegistrationError, ActionRegistry,
-    Operator, OperatorError, OperatorRegistrationError, OperatorRegistry,
+    Operator, OperatorError, OperatorFailure, OperatorRegistrationError, OperatorRegistry,
 };
 pub use extension::{
     CustomVariableValue, Variable, VariableError, VariableRegistrationError, VariableRegistry,
 };
 pub use extension::{
-    Transformation as CustomTransformation, TransformationError, TransformationRegistrationError,
-    TransformationRegistry,
+    Transformation as CustomTransformation, TransformationError, TransformationFailure,
+    TransformationRegistrationError, TransformationRegistry,
 };
 pub use transformations::{
     PreparedTransformation, TransformationResolutionError, apply_prepared, apply_prepared_sequence,
@@ -293,8 +293,12 @@ pub enum TransactionError {
     RequestBodyProcessing(String),
     /// A registered custom operator failed while evaluating a request value.
     Operator(extension::OperatorError),
+    /// A custom operator failed with a provider-defined typed cause.
+    OperatorFailure(extension::OperatorFailure),
     /// A registered custom transformation failed while evaluating a request value.
     Transformation(extension::TransformationError),
+    /// A custom transformation failed with a provider-defined typed cause.
+    TransformationFailure(extension::TransformationFailure),
     /// A registered custom variable provider failed during request evaluation.
     Variable(extension::VariableError),
     /// A registered custom rule action failed.
@@ -338,7 +342,11 @@ impl fmt::Display for TransactionError {
                 write!(f, "request body processing failed: {message}")
             }
             Self::Operator(error) => write!(f, "custom operator failed: {error}"),
+            Self::OperatorFailure(error) => write!(f, "custom operator failed: {error}"),
             Self::Transformation(error) => write!(f, "custom transformation failed: {error}"),
+            Self::TransformationFailure(error) => {
+                write!(f, "custom transformation failed: {error}")
+            }
             Self::Variable(error) => write!(f, "custom variable provider failed: {error}"),
             Self::Action(error) => write!(f, "custom action failed: {error}"),
             Self::ActionFailure(error) => write!(f, "custom action failed: {error}"),
@@ -357,7 +365,9 @@ impl Error for TransactionError {
             Self::RequestBodyProcessing(_) => None,
             Self::RequestBodyUnavailable(error) => Some(error),
             Self::Operator(error) => Some(error),
+            Self::OperatorFailure(error) => Some(error),
             Self::Transformation(error) => Some(error),
+            Self::TransformationFailure(error) => Some(error),
             Self::Variable(error) => Some(error),
             Self::Action(error) => Some(error),
             Self::ActionFailure(error) => Some(error),
