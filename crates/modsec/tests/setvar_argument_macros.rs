@@ -42,3 +42,28 @@ fn keyed_argument_macros_are_case_insensitive_and_preserve_non_utf8_values() {
     assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
     assert_eq!(tx.tx_get("value").unwrap(), Some(&[0xff][..]));
 }
+
+#[test]
+fn combined_keyed_assignment_prefers_form_and_is_available_to_later_predicate() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\\n",
+        "SecRequestBodyAccess On\\n",
+        "SecAction \\\"id:91305,phase:1,pass,nolog,setvar:TX.fruit=%{ARGS:fruit}\\\"\\n",
+        "SecRule TX:fruit \\\"@streq green\\\" \\\"id:91306,phase:1,deny,status:421\\\"\\n",
+    )).unwrap();
+    let query = [Argument { name: b"fruit", value: b"red" }];
+    let form = [Argument { name: b"fruit", value: b"green" }];
+    let mut tx = rules.transaction(Request::with_uri(b"POST", b"/").with_argument_sources(Some(&query), Some(&form)));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Deny { status: 421, rule_id: 91306 });
+    assert_eq!(tx.tx_get("fruit").unwrap(), Some(b"green".as_slice()));
+
+    // Neither source is flattened into Request::arguments(); combined lookup
+    // still sees the independently borrowed source slices.
+    let mut absent = rules.transaction(Request::with_uri(b"POST", b"/").with_argument_sources(Some(&[]), Some(&[])));
+    assert_eq!(absent.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(absent.tx_get("fruit").unwrap(), Some(b"".as_slice()));
+
+    let mut reused = rules.transaction(Request::with_uri(b"POST", b"/").with_argument_sources(Some(&query), None));
+    assert_eq!(reused.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(reused.tx_get("fruit").unwrap(), Some(b"red".as_slice()));
+}
