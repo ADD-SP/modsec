@@ -169,24 +169,65 @@ def replay(fixture: Path, rules: Path, runner: Path, test_id: str, ordinal: int 
                       "source": "callback"}
             callback_ordered.append(record)
     stage_records = []
+    logging_rows = {}
+    stage_markers = []
     if len(case.stages) == 1:
         stage_records = [observed_ordered]
     else:
         # The native runner emits each transaction's rule records before its
         # stage marker. Preserve order and duplicates, including empty stages.
         pending = []
+        stage_records = [None] * len(case.stages)
         for line in stdout.splitlines():
             parts = line.split("\t")
             if parts[0] == "rule" and len(parts) >= 2:
                 pending.append({"id": int(parts[1]), "phase": next((p.split("=", 1)[1] for p in parts[2:] if p.startswith("phase=")), None), "source": "transaction"})
             elif parts[0] == "stage" and len(parts) >= 3:
                 number = int(parts[1])
-                if number != len(stage_records) + 1: raise ValueError("malformed native stage ordering")
-                stage_records.append(pending); pending = []
+                if 1 <= number <= len(case.stages) and number not in stage_markers:
+                    stage_records[number - 1] = pending
+                    stage_markers.append(number)
+                else:
+                    # Keep malformed/duplicate producer bytes in raw evidence;
+                    # do not silently assign them to another stage.
+                    stage_markers.append(number)
+                pending = []
         if pending:
             raise ValueError("malformed native sequence output: records without stage boundary")
-        while len(stage_records) < len(case.stages):
-            stage_records.append(None)
+        if pending:
+            # Unbounded rule rows cannot be safely attributed to a stage.
+            pass
+    logging_markers = {}
+    logging_integrity = {}
+    stored_channels = {}
+    logging_seen = set()
+    for line in stdout.splitlines():
+        parts = line.split("\t")
+        if parts[0] == "logging":
+            number = None
+            try:
+                if len(parts) >= 2:
+                    number = int(parts[1])
+            except ValueError:
+                pass
+            if number is None or number < 1 or number > len(case.stages):
+                continue
+            if number in logging_seen:
+                logging_integrity[number] = "duplicate"
+                continue
+            logging_seen.add(number)
+            if len(parts) != 4 or parts[3] not in ("stored_channel=observed", "stored_channel=unavailable"):
+                logging_integrity[number] = "invalid"
+                continue
+            try:
+                outcome = int(parts[2])
+            except ValueError:
+                logging_integrity[number] = "invalid"
+                continue
+            logging_markers[number] = outcome
+            logging_integrity[number] = "valid"
+            logging_rows[number] = outcome >= 0
+            stored_channels[number] = parts[3] == "stored_channel=observed"
     # Transaction records provide the native stage observation even when the
     # optional server callback did not deliver. Preserve duplicates and order.
     observed_ids = {item["id"] for item in observed_ordered}
@@ -220,8 +261,15 @@ def replay(fixture: Path, rules: Path, runner: Path, test_id: str, ordinal: int 
             "status_assertion": status_assertion,
             "missing_observations": (["host_response_status"] if status_assertion and status_assertion["result"] == "missing_observation" else []),
             "unsupported_predicates": unsupported_predicates,
+            "fixture_sha256": __import__("hashlib").sha256(fixture.read_bytes()).hexdigest(),
             "stage_observations": [{"stage": i + 1, "observed_log_records": records,
                                     "observed_log_ids": [r["id"] for r in records] if records is not None else None,
+                                    "logging_completed": logging_rows.get(i + 1, False),
+                                    "logging_outcome": logging_markers.get(i + 1),
+                                    "logging_marker_status": logging_integrity.get(i + 1, "missing"),
+                                    "stored_channel_observed": records is not None and stored_channels.get(i + 1, True),
+                                    "stage_boundary": (stdout.endswith("\n") and sum(line.startswith(f"stage\t{i+1}\t") for line in stdout.splitlines()) == 1 and
+                                                       (len(case.stages) == 1 or stage_markers == list(range(1, len(case.stages) + 1)))),
                                     "log_assertion_failures": evaluate_log_ids(case.stages[i].predictions, {r["id"] for r in records} if records is not None else None),
                                     "status_assertion": evaluate_status(case.stages[i].predictions, None),
                                     "native_result": next((line.split("result=", 1)[1] for line in stdout.splitlines() if line.startswith(f"stage\t{i+1}\t")), None)}
