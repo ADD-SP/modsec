@@ -115,6 +115,7 @@ pub(super) fn request_headers(
     labels: &mut Vec<String>,
     observer: Option<&dyn crate::Observer>,
     transaction_id: u64,
+    process_cpu_start: Result<f64, nix::errno::Errno>,
 ) -> Result<(Outcome, Vec<crate::RuleMessage>), TransactionError> {
     let EvaluationStage { phase, mode } = stage;
     if mode == RuleEngineMode::Off {
@@ -221,7 +222,9 @@ pub(super) fn request_headers(
                             _ => TransactionError::InvalidTxSelector(error.to_string()),
                         })?;
                     for (selector_index, selector) in selectors.iter().enumerate() {
-                        if selector.eq_ignore_ascii_case("MATCHED_VAR") {
+                        if selector.eq_ignore_ascii_case("MATCHED_VAR")
+                            || selector.eq_ignore_ascii_case("MATCHED_VAR_NAME")
+                        {
                             // MATCHED_VAR is scoped to the current rule evaluation.
                             // In a chain, `matched` carries the preceding member's
                             // successful context; an independent rule starts with
@@ -229,8 +232,14 @@ pub(super) fn request_headers(
                             if let Some((value, name)) = prior_match_context.as_ref() {
                                 let context_name = name.clone();
                                 has_candidate = true;
+                                let target_value =
+                                    if selector.eq_ignore_ascii_case("MATCHED_VAR_NAME") {
+                                        name.as_slice()
+                                    } else {
+                                        value.as_slice()
+                                    };
                                 let transformed = apply_rule_transformations(
-                                    value,
+                                    target_value,
                                     transformations,
                                     unicode_map,
                                 )?;
@@ -417,8 +426,21 @@ pub(super) fn request_headers(
                             .and_then(|variable| {
                                 variable.resolve_values_with_request(selector.as_bytes(), request)
                             });
-                        let candidate_values = if selector.eq_ignore_ascii_case("TIME_EPOCH")
+                        let candidate_values = if selector.eq_ignore_ascii_case("DURATION") {
+                            let start =
+                                process_cpu_start.map_err(TransactionError::ProcessClock)?;
+                            let now = crate::process_clock::process_cpu_seconds()
+                                .map_err(TransactionError::ProcessClock)?;
+                            Some(vec![crate::variables::Value {
+                                key: None,
+                                bytes: std::borrow::Cow::Owned(
+                                    format!("{:.6}", now - start).into_bytes(),
+                                ),
+                            }])
+                        } else if selector.eq_ignore_ascii_case("TIME_EPOCH")
                             || selector.eq_ignore_ascii_case("TIME_HOUR")
+                            || selector.eq_ignore_ascii_case("TIME_MIN")
+                            || selector.eq_ignore_ascii_case("TIME_SEC")
                         {
                             Some(
                                 crate::RequestVariables::try_resolve(request, selector.as_bytes())
@@ -1564,6 +1586,7 @@ mod tests {
                 &mut Vec::new(),
                 None,
                 0,
+                Ok(0.0),
             )
             .unwrap()
             .0,
@@ -1597,6 +1620,7 @@ mod tests {
                 &mut Vec::new(),
                 None,
                 0,
+                Ok(0.0),
             )
             .unwrap()
             .0,
@@ -1627,6 +1651,7 @@ mod tests {
                 &mut Vec::new(),
                 None,
                 0,
+                Ok(0.0),
             )
             .unwrap()
             .0,
@@ -1712,6 +1737,7 @@ mod tests {
                 &mut Vec::new(),
                 None,
                 0,
+                Ok(0.0),
             )
             .unwrap(),
             (
@@ -1780,6 +1806,7 @@ mod tests {
                 &mut Vec::new(),
                 None,
                 0,
+                Ok(0.0),
             ),
             Err(TransactionError::State(StateError::MissingVariable(_)))
         ));

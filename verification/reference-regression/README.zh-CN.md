@@ -51,6 +51,8 @@ v3.0.17 上游 JSON 回归运行器位于 `test/regression/regression.cc` 和 `r
 
 当前仅支持一种有限的可观察映射：只有 Rust 公共 API 报告 `Outcome::Deny { status, .. }` 时，才将夹具的 `expected.http_code` 与拒绝状态码比较，并记录期望值、实际值及 `matched`/`mismatched`。`Continue` 不代表 HTTP 200；公共 API 未提供响应状态时，该断言仍为 `not_evaluated`。调试/审计日志及其他未映射字段均不评估。这不代表与原生运行器等价，也不代表完整执行夹具。
 
+原生批处理器对畸形或非零退出的子进程结果保留 JSON 安全的 stdout/stderr 片段（每项最多 16 KiB），并记录完整流的字节数和 SHA-256；超时记录保留 subprocess API 已捕获的输出。该输出仅是传输诊断证据，不表示执行、断言或兼容性已通过。
+
 ### 有序阶段证据
 
 加载拒绝记录 `attempted=load`、无已完成引擎阶段、明确列出所有未调用阶段为 skipped，并保留加载错误原因。阶段错误记录已尝试阶段、此前按序成功结果（包括 deny/reject 与 continue 的区别）、失败阶段/原因，以及之后明确跳过的阶段。旧格式或畸形诊断保留原文，但尝试/完成状态未知，适配器不会推断。帧错误发生在加载前，不声称调用 Engine。向后兼容字段仅为证据，不是夹具断言结果。
