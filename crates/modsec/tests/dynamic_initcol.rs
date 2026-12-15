@@ -192,6 +192,53 @@ SecRule IP:fruit "@streq %{TX.expected}" "id:912043,phase:1,deny,status:425,nolo
 }
 
 #[test]
+fn ip_scalar_streq_dynamic_operand_matrix() {
+    fn outcome(rhs: &str, stored: &str, expected: &str) -> Outcome {
+        let rules = Engine
+            .load(&format!(
+                r#"SecRuleEngine On
+SecAction "id:912060,phase:1,initcol:ip=matrix,pass,nolog"
+SecAction "id:912061,phase:1,setvar:TX.expected={expected},pass,nolog"
+SecAction "id:912062,phase:1,setvar:IP.fruit={stored},pass,nolog"
+SecRule IP:fruit "@streq {rhs}" "id:912063,phase:1,deny,status:427,nolog"
+"#
+            ))
+            .unwrap();
+        let mut tx = rules.transaction(Request::new("GET"));
+        tx.process_request_headers().unwrap()
+    }
+
+    assert_eq!(
+        outcome("%{TX.expected}", "pear", "pear"),
+        Outcome::Deny {
+            status: 427,
+            rule_id: 912063
+        }
+    );
+    assert_eq!(outcome("%{TX.expected}", "pear", "plum"), Outcome::Continue);
+    assert_eq!(
+        outcome("%{TX.expected}", "23", "23"),
+        Outcome::Deny {
+            status: 427,
+            rule_id: 912063
+        }
+    );
+    assert_eq!(outcome("%{TX.expected}", "23", "24"), Outcome::Continue);
+    assert_eq!(outcome("%{TX.expected}", "007", "7"), Outcome::Continue);
+    let missing = Engine
+        .load(
+            r#"SecRuleEngine On
+SecAction "id:912060,phase:1,initcol:ip=matrix-missing,pass,nolog"
+SecAction "id:912062,phase:1,setvar:IP.fruit=pear,pass,nolog"
+SecRule IP:fruit "@streq %{TX.absent}" "id:912063,phase:1,deny,status:427,nolog"
+"#,
+        )
+        .unwrap();
+    let mut tx = missing.transaction(Request::new("GET"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+}
+
+#[test]
 fn prebound_key_change_preserves_write_in_old_key_and_reader_order() {
     let rules = Engine.load(
         r#"SecRuleEngine On
