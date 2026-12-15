@@ -1,5 +1,7 @@
 # Compatibility gaps
 
+- [LOAD-MILESTONE-C9982818](LOAD-MILESTONE-C9982818.md) — load-only profile observation; effective-profile identity/completeness, semantic coverage and startup/applicability remain pending. This is not a §2.2 switch claim.
+
 - [T942-cookie-format-numeric](T942-cookie-format-numeric.md) — bounded public v3.0.17 numeric `SecCookieFormat` load outcomes and paired Rust regression.
 
 - [HTML-ENTITY-ORDINARY-FRUIT-001](HTML-ENTITY-ORDINARY-FRUIT-001.md) — bounded named/numeric HTML entity observations on synthetic fruit labels; regression coverage added.
