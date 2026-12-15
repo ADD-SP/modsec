@@ -315,3 +315,12 @@ engine, or security case is executed by this test. Existing reports made with
 the prior adapter output are not evidence that `project_pair` compared those
 adapted Rust actuals: rerun only any report claiming this ingress-to-pair
 composition; standalone projection/adaptation evidence is unaffected.
+
+Rust producer assertion dispositions now keep every original predicate
+`not_evaluated` after a `stage_execution_error` (including gated later phases);
+partial earlier observations are retained as diagnostics, not treated as
+completed assertions. This is distinct from a completed observation whose
+assertion mismatches. Synthetic KAT: `python3 -m unittest
+verification.reference-regression.test_rust_batch` (see
+`AssertionDispositionTests`). This does not infer that the prerequisite
+failure is environmental or an engine defect.
