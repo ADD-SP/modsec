@@ -112,14 +112,23 @@ int main() try {
         std::cout << stage << '\t' << rc << '\t' << (has ? 1 : 0) << '\t'
                   << (has ? in.status : 0) << '\t' << (has && in.url ? in.url : "") << '\n';
     };
-    int qh=tx.processRequestHeaders(); observe("request_headers", qh);
+    // Separate call ledger makes omission explicit; it never fills in an
+    // absent call with a synthetic Continue. processLogging is void in this API.
+    auto call=[&](const char *stage, bool invoked, int rc) {
+        std::cout << "phase_call\t" << stage << '\t' << (invoked ? "called" : "omitted")
+                  << '\t' << (invoked ? std::to_string(rc) : "") << '\t'
+                  << (invoked ? "available" : "unavailable") << '\n';
+    };
+    int qh=tx.processRequestHeaders(); observe("request_headers", qh); call("request_headers", true, qh);
     for(const auto& chunk:body) if(tx.appendRequestBody(reinterpret_cast<const unsigned char*>(chunk.data()),chunk.size())<0) throw std::runtime_error("request body append failed");
-    if(!body.empty()) { int qb=tx.processRequestBody(); observe("request_body",qb); }
+    if(!body.empty()) { int qb=tx.processRequestBody(); observe("request_body",qb); call("request_body", true, qb); }
+    else call("request_body", false, 0);
     for(const auto& h:response_headers) if(tx.addResponseHeader(h.first,h.second)<0) throw std::runtime_error("response header rejected");
-    int rh=tx.processResponseHeaders(response_status,"HTTP/1.1"); observe("response_headers",rh);
+    int rh=tx.processResponseHeaders(response_status,"HTTP/1.1"); observe("response_headers",rh); call("response_headers", true, rh);
     for(const auto& chunk:response_body) if(tx.appendResponseBody(reinterpret_cast<const unsigned char*>(chunk.data()),chunk.size())<0) throw std::runtime_error("response body append failed");
-    int rb=tx.processResponseBody(); observe("response_body",rb);
+    int rb=tx.processResponseBody(); observe("response_body",rb); call("response_body", true, rb);
     tx.processLogging();
+    std::cout << "phase_call\tlogging\tcalled\t\tunavailable\n";
     static const char hex[] = "0123456789abcdef";
     std::string encoded; for (unsigned char byte : transaction_log) { encoded.push_back(hex[byte >> 4]); encoded.push_back(hex[byte & 15]); }
     std::cout << "server_log\t" << encoded << '\n';

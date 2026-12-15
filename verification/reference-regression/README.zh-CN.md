@@ -1,5 +1,12 @@
 # 原生参考回归适配器
 
+运行器另输出有序 `phase_calls`，依次记录请求头、请求体、响应头、响应体和
+日志阶段。`called` 表示确实调用了原生 API；未调用的请求体显式记为
+`omitted`，绝不合成为 Continue。仅对返回整数的 API 保存返回值。
+`processLogging` 是 void：实际调用已记录，但返回值明确标为不可用；日志回调
+仍作为独立原始证据保留。干预 URL 只作为字面观测（例如合成值 `/fruit/pear`），
+绝不访问该 URL。旧版 `stages` 保持兼容；此记录不代表完整连接器行为。
+
 `run_fixture.py` 保留 `request.http_version`（默认 `1.1`）以及夹具顶层
 `client`/`server` 的 `ip`、`port`（默认空地址、端口 0），并通过原生公开
 API 的连接和 URI 调用传递。`test_runner.py` 中的合成 KAT 使用真实原生生产器，
