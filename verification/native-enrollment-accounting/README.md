@@ -51,4 +51,3 @@ marker；vector 位置不视为规则的有效 phase。加载返回值是库实�
 RulesSet::load 结果。此合成小例并非完整解析器、CRS、一致性或等价性测试。
 vector 偏移与有效 phase 的区别亦见公开 PR #711 评论 #7752752619：
 https://github.com/ADD-SP/modsec/pull/711#issuecomment-7752752619
-
