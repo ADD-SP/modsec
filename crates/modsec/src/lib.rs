@@ -555,6 +555,7 @@ enum RuleCondition {
         operator: NumericOperator,
         parameter: String,
         negated: bool,
+        transformations: Vec<crate::transformations::PreparedTransformation>,
     },
     /// Apply a byte or numeric operator to a present TX variable value.
     TxValue {
@@ -2406,14 +2407,27 @@ impl<'s, 'r> Transaction<'s, 'r> {
             && self.request_body_processor == "URLENCODED"
             && self.request.request_body().is_some()
         {
-            match parse_form(
+            match crate::fields::parse_form_with_separator(
                 decision.inspected_body(),
                 FormLimits {
                     max_bytes: 1_048_576,
                     max_fields: 10_000,
                 },
+                self.ruleset.argument_separator,
             ) {
-                Ok(arguments) => self.request_body_arguments = Some(arguments),
+                Ok(mut arguments) => {
+                    // ModSecurity applies SecArgumentsLimit to the combined
+                    // argument collection: query arguments consume the same
+                    // allowance before URLENCODED body fields are added.
+                    // Do not alter host-supplied argument sources.
+                    let query_count = self.query_arguments.as_ref().map_or_else(
+                        || self.request.query_arguments().map_or(0, <[_]>::len),
+                        Vec::len,
+                    );
+                    let remaining = self.ruleset.arguments_limit.saturating_sub(query_count);
+                    arguments.truncate(remaining);
+                    self.request_body_arguments = Some(arguments);
+                }
                 Err(error) => {
                     self.request_body_error = true;
                     self.request_body_error_message = Some(error.to_string());
@@ -2493,15 +2507,16 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 })
                 .collect::<Vec<_>>()
         });
-        let request = if let Some(arguments) = body_arguments.as_deref() {
-            request.with_argument_sources(
-                query_arguments
-                    .as_deref()
-                    .or(self.request.query_arguments()),
-                Some(arguments),
-            )
-        } else {
-            request
+        let query_arguments = query_arguments
+            .as_deref()
+            .or(self.request.query_arguments());
+        let request = match (query_arguments, body_arguments.as_deref()) {
+            (Some(query), Some(body)) => request.with_argument_sources(Some(query), Some(body)),
+            (Some(query), None) => {
+                request.with_argument_sources(Some(query), self.request.form_arguments())
+            }
+            (None, Some(body)) => request.with_argument_sources(None, Some(body)),
+            (None, None) => request,
         };
         let multipart_arguments = (self.request_body_processor == "MULTIPART")
             .then(|| self.request_body_arguments.as_deref().map(<[_]>::to_vec))

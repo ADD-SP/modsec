@@ -1541,6 +1541,7 @@ pub(super) fn compile(
                         operator: numeric,
                         parameter: parameter.to_owned(),
                         negated,
+                        transformations: transformations.clone(),
                     }
                 } else if variable.starts_with('&') && tx_count.is_none() {
                     return Err(LoadError::unsupported(line, "unsupported count target"));
