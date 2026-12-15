@@ -326,6 +326,36 @@ impl RequestVariables {
             if family.eq_ignore_ascii_case(b"RESPONSE_HEADERS") {
                 return Some(Self::response_header(request, key));
             }
+            if family.eq_ignore_ascii_case(b"REQUEST_HEADERS_NAMES") {
+                return Some(
+                    request
+                        .headers()
+                        .iter()
+                        .filter(|header| header.name.eq_ignore_ascii_case(key))
+                        .map(|header| Value {
+                            key: Some(header.name),
+                            bytes: Cow::Borrowed(header.name),
+                        })
+                        .collect(),
+                );
+            }
+            if family.eq_ignore_ascii_case(b"RESPONSE_HEADERS_NAMES") {
+                return Some(
+                    request
+                        .response_headers()
+                        .map(|headers| {
+                            headers
+                                .iter()
+                                .filter(|header| header.name.eq_ignore_ascii_case(key))
+                                .map(|header| Value {
+                                    key: Some(header.name),
+                                    bytes: Cow::Borrowed(header.name),
+                                })
+                                .collect()
+                        })
+                        .unwrap_or_default(),
+                );
+            }
             if family.eq_ignore_ascii_case(b"ARGS") {
                 return Some(Self::argument(request, key));
             }
@@ -560,7 +590,7 @@ impl RequestVariables {
                     .headers()
                     .iter()
                     .map(|h| Value {
-                        key: None,
+                        key: Some(h.name),
                         bytes: Cow::Borrowed(h.name),
                     })
                     .collect(),
@@ -642,7 +672,7 @@ impl RequestVariables {
             b"RESPONSE_HEADERS_NAMES" => request.response_headers().map(|hs| {
                 hs.iter()
                     .map(|h| Value {
-                        key: None,
+                        key: Some(h.name),
                         bytes: Cow::Borrowed(h.name),
                     })
                     .collect()

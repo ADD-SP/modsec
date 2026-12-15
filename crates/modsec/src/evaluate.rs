@@ -547,6 +547,8 @@ pub(super) fn request_headers(
                                 || family == "ARGS_GET_NAMES"
                                 || family == "ARGS_POST_NAMES"
                                 || family == "REQUEST_HEADERS"
+                                || family == "REQUEST_HEADERS_NAMES"
+                                || family == "RESPONSE_HEADERS_NAMES"
                                 || family == "REQUEST_COOKIES"
                             {
                                 let mut values = Vec::new();
@@ -1399,12 +1401,6 @@ pub(super) fn request_headers(
                 RuleAction::InitGlobal { key } => pending_global_key = Some(key.clone()),
                 RuleAction::Deny { status } => {
                     if mode == RuleEngineMode::On {
-                        if let Some(mut message) = message_record.take() {
-                            message.decision = crate::RuleMessageDecision::Deny;
-                            message.status = Some(*status);
-                            message_match_reasons.push(method_streq_reason(rule, request.method()));
-                            messages.push(message);
-                        }
                         if let Some(observer) = observer {
                             let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
                                 observer.on_rule_context(crate::RuleObservation {
@@ -1417,6 +1413,22 @@ pub(super) fn request_headers(
                                     },
                                 })
                             }));
+                        }
+                        if let Some(message) = message_record.take() {
+                            message_match_reasons.push(method_streq_reason(rule, request.method()));
+                            messages.push(message);
+                            if let Some(observer) = observer {
+                                let occurrence = messages.len() - 1;
+                                let _ =
+                                    std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                                        observer.on_message(crate::MessageObservation {
+                                            transaction_id,
+                                            phase,
+                                            occurrence,
+                                            message: &messages[occurrence],
+                                        })
+                                    }));
+                            }
                         }
                         if let Some(key) = pending_ip_key.take() {
                             *ip_collection_key = Some(key);
@@ -1431,7 +1443,7 @@ pub(super) fn request_headers(
         }
         // Native v3.0.17 projects TX values after the matched rule's actions:
         // a setvar on this rule is visible in its own message.
-        if let Some(message) = message_record {
+        let retained_message = if let Some(message) = message_record {
             let mut message = if let Some(template) = &rule.message {
                 let with_body_error = template.replace(
                     "%{REQBODY_ERROR_MSG}",
@@ -1488,9 +1500,10 @@ pub(super) fn request_headers(
                     })
                     .collect::<Result<Vec<_>, _>>()?;
             }
-            message_match_reasons.push(method_streq_reason(rule, request.method()));
-            messages.push(message);
-        }
+            Some(message)
+        } else {
+            None
+        };
         if let Some(observer) = observer {
             let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
                 observer.on_rule_context(crate::RuleObservation {
@@ -1503,6 +1516,21 @@ pub(super) fn request_headers(
                     },
                 })
             }));
+        }
+        if let Some(message) = retained_message {
+            message_match_reasons.push(method_streq_reason(rule, request.method()));
+            messages.push(message);
+            if let Some(observer) = observer {
+                let occurrence = messages.len() - 1;
+                let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                    observer.on_message(crate::MessageObservation {
+                        transaction_id,
+                        phase,
+                        occurrence,
+                        message: &messages[occurrence],
+                    })
+                }));
+            }
         }
         if let Some(key) = pending_ip_key {
             *ip_collection_key = Some(key);
