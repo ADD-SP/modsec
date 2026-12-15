@@ -555,6 +555,9 @@ fn quoted_accuracy_and_maturity_are_independent_metadata_fields() {
         "SecRule REQUEST_METHOD \"@streq POST\" \"id:9903,phase:1,pass,msg:'three',accuracy:'7',maturity:'8'\"\n",
         "SecRule REQUEST_METHOD \"@streq POST\" \"id:9904,phase:1,pass,msg:'four',maturity:'8',accuracy:'7'\"\n",
         "SecAction \"id:9905,phase:1,pass,msg:'five',accuracy:7,maturity:8\"\n",
+        "SecAction \"id:9906,phase:1,pass,msg:'six',accuracy:'7',maturity:8\"\n",
+        "SecAction \"id:9907,phase:1,pass,msg:'seven',accuracy:'7'\"\n",
+        "SecAction \"id:9908,phase:1,pass,msg:'eight',maturity:'8'\"\n",
     )).unwrap();
     let mut tx = rules.transaction(Request::new("POST"));
     tx.process_request_headers().unwrap();
@@ -571,6 +574,9 @@ fn quoted_accuracy_and_maturity_are_independent_metadata_fields() {
             (Some(7), Some(8)),
             (Some(7), Some(8)),
             (Some(7), Some(0)),
+            (Some(7), Some(0)),
+            (Some(7), Some(0)),
+            (Some(0), Some(8)),
         ]
     );
 }
