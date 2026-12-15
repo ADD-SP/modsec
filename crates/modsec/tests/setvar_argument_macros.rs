@@ -218,54 +218,67 @@ fn combined_size_rhs_is_observed_across_ordered_request_phases() {
 #[test]
 fn combined_size_matched_macro_text_reaches_phase_two_consumers() {
     let rules = Engine
-        .load(concat!(
-            "SecRuleEngine On\n",
-            "SecRequestBodyAccess On\n",
-            r#"SecRule ARGS_COMBINED_SIZE "@eq 18" "id:91330,phase:2,pass,log,msg:'size matched',logdata:'%{MATCHED_VAR}',setvar:TX.size_text=%{MATCHED_VAR}"#,
-            "\n",
-            r#"SecRule TX:size_text "@streq 18" "id:91332,phase:2,deny,status:431"#,
-            "\n",
-            r#"SecRule TX:size_text "@streq 18.000000" "id:91331,phase:2,deny,status:430"#,
-            "\n",
+        .load(include_str!(
+            "../../../verification/gaps/ARGS-COMBINED-SIZE-MATCHED-001.conf"
         ))
         .unwrap();
-    let headers = [
-        modsec::Header {
-            name: b"Content-Type",
-            value: b"application/x-www-form-urlencoded",
-        },
-        modsec::Header {
-            name: b"Content-Length",
-            value: b"10",
-        },
-    ];
-    let query = [Argument {
-        name: b"fruit",
-        value: b"pear",
-    }];
-    let form = [Argument {
-        name: b"fruit",
-        value: b"pear",
-    }];
-    let request = Request::with_uri(b"POST", b"/?fruit=pear")
-        .with_headers(&headers)
-        .with_request_body(b"fruit=pear")
-        .with_argument_sources(Some(&query), Some(&form));
-    let mut tx = rules.transaction(request);
-    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
-    let outcome = tx.process_request_body().unwrap();
-    assert_eq!(
-        outcome,
-        Outcome::Deny {
-            status: 430,
-            rule_id: 91331
+    for (uri, body) in [
+        (b"/fruit".as_slice(), b"".as_slice()),
+        (b"/fruit?".as_slice(), b"".as_slice()),
+        (b"/fruit?=".as_slice(), b"".as_slice()),
+        (b"/fruit?fruit=pear".as_slice(), b"".as_slice()),
+        (b"/fruit".as_slice(), b"fruit=pear".as_slice()),
+    ] {
+        let headers = [
+            modsec::Header {
+                name: b"Content-Type",
+                value: b"application/x-www-form-urlencoded",
+            },
+            modsec::Header {
+                name: b"Content-Length",
+                value: if body.is_empty() { b"0" } else { b"10" },
+            },
+        ];
+        let request = Request::with_uri(b"POST", uri)
+            .with_headers(&headers)
+            .with_request_body(body);
+        let mut tx = rules.transaction(request);
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+
+        let messages = tx.messages();
+        let observed_ids: Vec<_> = messages.iter().map(|message| message.rule_id).collect();
+        let expected_ids: &[u64] = match (uri, body) {
+            (b"/fruit", b"") | (b"/fruit?", b"") => &[933600, 933605],
+            (b"/fruit?=", b"") => &[933600, 933605, 933611],
+            _ => &[933600, 933601, 933602, 933603, 933606, 933607],
+        };
+        assert_eq!(observed_ids, expected_ids);
+        for id in [
+            933600, 933601, 933602, 933603, 933605, 933606, 933607, 933611,
+        ] {
+            if !observed_ids.contains(&id) {
+                continue;
+            }
+            let message = messages
+                .iter()
+                .find(|message| message.rule_id == id)
+                .unwrap();
+            assert_eq!(
+                message.logdata.as_deref(),
+                Some(match id {
+                    933600 if expected_ids.contains(&933601) => "size=9.000000",
+                    933600 if expected_ids.contains(&933611) => "size=0.000000",
+                    933600 => "size=",
+                    933605 if expected_ids.contains(&933611) => "0.000000",
+                    933605 => "",
+                    _ if expected_ids.contains(&933611) => "0.000000",
+                    _ => "9.000000",
+                }),
+                "rule {id}"
+            );
         }
-    );
-    assert_eq!(tx.messages()[0].logdata.as_deref(), Some("18.000000"));
-    assert_eq!(
-        tx.tx_get("size_text").unwrap(),
-        Some(b"18.000000".as_slice())
-    );
+    }
 }
 
 #[test]

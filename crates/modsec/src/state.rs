@@ -881,14 +881,18 @@ impl TransactionState {
                     remaining = &after[end + 1..];
                     continue;
                 }
-                // Native v3.0.17 expands a zero-sized ARGS_COMBINED_SIZE
-                // assignment to an empty scalar (while direct target
-                // evaluation remains numeric zero).
+                // Native v3.0.17 formats a present zero-sized argument
+                // collection as 0.000000, but keeps an empty collection's
+                // scalar macro expansion empty.
                 if reference.eq_ignore_ascii_case("ARGS_COMBINED_SIZE") {
-                    // The native macro formatter exposes the nonzero byte
-                    // count as a floating-point value with six decimals.
-                    // Zero is the special empty expansion documented below.
-                    if values[0].bytes.as_ref() != b"0" {
+                    let has_arguments = match request.argument_view() {
+                        crate::ArgumentView::Query(arguments)
+                        | crate::ArgumentView::Form(arguments) => !arguments.is_empty(),
+                        crate::ArgumentView::Combined { query, form } => {
+                            !query.is_empty() || !form.is_empty()
+                        }
+                    };
+                    if values[0].bytes.as_ref() != b"0" || has_arguments {
                         output.extend_from_slice(&values[0].bytes);
                         output.extend_from_slice(b".000000");
                     }
