@@ -1,0 +1,91 @@
+T-1224 native retained ordinary phase-one field measurements
+Date: 2026-12-15 UTC. Participating designer, not independent verification.
+Scope: unchanged installed public ModSecurity v3.0.17 C++ API in scratch.
+No instrumentation, repository changes, traffic, live service, or security tests.
+
+FINAL FIXTURE: root rules.conf + cases.tsv + input/*.bin.
+Exploratory earlier GET-method-gated fixture is separately preserved under
+exploratory-get-gate/ and is NOT the final shared fixture.
+Final fixture was coordinated directly with active author agent-2969.
+All final requests: GET /fruit, HTTP 1.1; Host fruit.invalid; synthetic loopback
+connection metadata only (no sockets). X-Fruit is the selector; X-Label is
+the value expanded into retained message and repeated tags.
+cases.tsv columns: name, X-Fruit physical input path, X-Label input path.
+A '-' path means omit X-Label; input/empty.bin means add an empty X-Label.
+One ruleset load, a fresh transaction per row, in file order. processURI uses
+URI first, method second, version third. No body/phase3/logging finalization.
+
+Exact final config:
+SecRuleEngine On
+SecAuditEngine Off
+SecRule REQUEST_HEADERS:X-Fruit "@rx ^caf" "id:122401,phase:1,pass,log,msg:'%{REQUEST_HEADERS:X-Label}',tag:'plain',tag:'%{REQUEST_HEADERS:X-Label}',tag:'%{REQUEST_HEADERS:X-Label}',tag:'plain'"
+SecRule REQUEST_HEADERS:X-Fruit "@rx ^caf" "id:122402,phase:1,pass,log,msg:'literal peach',tag:'literal',tag:'literal'"
+
+Observed through tx.m_rulesMessages, m_rule.m_ruleId, m_message, m_data,
+m_tags; byte lengths and hex are computed directly from public std::strings.
+No escaped log serialization or display-string reconstruction supplies bytes.
+Final raw output: native.stdout. Native's existing stderr: native.stderr.
+
+Measured final cases:
+latin1: X-Fruit=X-Label 636166e9 (cafe with Latin-1 e-acute).
+utf8: X-Fruit=X-Label 636166c3a9 (same label encoded UTF-8).
+ascii: X-Fruit=X-Label 63616665.
+empty/absent: X-Fruit 63616665; X-Label empty/omitted respectively.
+nonmatch_latin1/nonmatch_absent: X-Fruit 7065616368 (peach);
+X-Label 636166e9/omitted respectively.
+
+Rules load returns 2. All processConnection, processURI, added-header and
+processRequestHeaders calls return 1. '-999' in output is an adapter sentinel
+for no X-Label call, NOT a native return value.
+First five cases each retain two messages in declaration order: 122401,122402.
+122401 m_message is exactly the X-Label bytes (4/5/4/0/0 bytes);
+m_tags is [plain, X-Label bytes, X-Label bytes, plain], preserving duplicate
+occurrences and declaration order, including the two empty tags when X-Label
+is empty or missing. Native does NOT drop those empty tag occurrences.
+122402 m_message is ASCII 'literal peach'; m_tags [literal,literal].
+All retained m_data fields are empty. getPhase() returns 1.
+Both subsequent fresh nonmatching transactions retain zero messages.
+In particular, original 0xe9 is retained as 0xe9, not UTF-8 replacement bytes.
+Second execution's stdout is byte-identical (repeat-check.txt). Raw stderr
+differs in transaction IDs. No normalization was applied to archived raw logs.
+
+Reproduction in a scratch environment with Appendix A installation:
+tar -xzf t1224-native.tar.gz -C /tmp
+cd /tmp/t1224-native
+./reproduce.sh
+The script builds client.cpp with:
+g++ -std=c++17 -Wall -Wextra client.cpp $(pkg-config --cflags --libs modsecurity) -o client
+and runs ./client . reading ./rules.conf, ./cases.tsv and ./input/*.bin.
+Outputs are build.stdout/build.stderr, native.stdout/native.stderr.
+Build exit 0 (empty compiler stderr), execution exit 0; repeat cmp exit 0.
+No Rust build/test/Clippy/format commands run: implementation and same-fixture
+Rust pairing belong to author. No claim of paired compatibility or PR review.
+Exact installed/source hashes, compiler, dynamic libraries, locale, OS,
+configure options/components are in environment.txt. Installed runtime and
+pkg-config both report 3.0.17; official tarball SHA256 matches Appendix A.
+
+Source/license/advisory check (offline, no security probing):
+Official locally supplied source /opt/modsecurity-3.0.17 and tarball checked.
+Upstream LICENSE is Apache-2.0; copied as upstream-LICENSE.txt.
+Read local published CHANGES v3.0.17 advisory references and SECURITY.md;
+preserved upstream-release-notes.txt and upstream-SECURITY.md. No network
+lookup was made under offline/no-traffic scope; thus this is not a current
+online vulnerability inventory or transitive dependency audit. No Rust
+dependencies introduced; cargo audit and cargo deny were not needed.
+Native library is research-only, not linked into production Rust engine.
+
+Limitations:
+Only these benign ordinary matched/nonmatched phase1 pass/log declarations;
+not chains, later phases, finalized facts, log serialization, repeated headers,
+embedded NULs, callbacks, transformations, or all possible encodings.
+The API does not distinguish missing vs empty X-Label in expanded retained
+message/tag bytes for these rules. Counterexample status: native side only;
+author must archive same-physical-fixture Rust results and any mismatch under
+mission 5.5. This report is participating design evidence, not independent proof.
+
+Paired Rust execution (author, PR #679):
+The exact rules.conf and physical input/*.bin files above are included with
+include_str!/include_bytes! in
+crates/modsec/tests/rule_messages.rs::retained_message_bytes_match_shared_native_phase_one_fixtures.
+Command: cargo test -p modsec --test rule_messages --locked retained_message_bytes_match_shared_native_phase_one_fixtures
+Result: passed (1 test; 73 filtered out) at pre-follow-up PR head 0e6fe915fcc36fbdd323220beaf2c26424af292d plus working-tree test additions. The test uses a distinct Request/transaction for each row. Rust's occurrence 0 bytes are compared to the exact same source file bytes as native; it asserts no messages for the two fresh nonmatches and literal occurrence 1 is `literal peach` for matching rows. Latin-1 is asserted as [63,61,66,e9], UTF-8 as [63,61,66,c3,a9], empty and omitted header expansions as [], and native observations are shown above. This is author self-test, not independent verification. Existing display projections are not used as byte evidence. No counterexample was found in this bounded paired scope; tags are explicitly deferred and not claimed.

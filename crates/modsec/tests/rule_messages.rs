@@ -2104,3 +2104,85 @@ fn ordinary_phase_one_message_bytes_are_available_by_occurrence() {
     assert_eq!(tx.message_text_bytes(0), Some("fruit café".as_bytes()));
     assert_eq!(tx.message_text_bytes(1), None);
 }
+
+#[test]
+fn retained_message_bytes_match_shared_native_phase_one_fixtures() {
+    let rules = Engine
+        .load(include_str!("../../../verification/gaps/T-1224/rules.conf"))
+        .unwrap();
+    let fixtures = [
+        (
+            "latin1",
+            include_bytes!("../../../verification/gaps/T-1224/input/latin1.bin").as_slice(),
+            Some(include_bytes!("../../../verification/gaps/T-1224/input/latin1.bin").as_slice()),
+            Some(include_bytes!("../../../verification/gaps/T-1224/input/latin1.bin").as_slice()),
+        ),
+        (
+            "utf8",
+            include_bytes!("../../../verification/gaps/T-1224/input/utf8.bin").as_slice(),
+            Some(include_bytes!("../../../verification/gaps/T-1224/input/utf8.bin").as_slice()),
+            Some(include_bytes!("../../../verification/gaps/T-1224/input/utf8.bin").as_slice()),
+        ),
+        (
+            "ascii",
+            include_bytes!("../../../verification/gaps/T-1224/input/ascii.bin").as_slice(),
+            Some(include_bytes!("../../../verification/gaps/T-1224/input/ascii.bin").as_slice()),
+            Some(include_bytes!("../../../verification/gaps/T-1224/input/ascii.bin").as_slice()),
+        ),
+        (
+            "empty",
+            include_bytes!("../../../verification/gaps/T-1224/input/ascii.bin").as_slice(),
+            Some(include_bytes!("../../../verification/gaps/T-1224/input/empty.bin").as_slice()),
+            Some(include_bytes!("../../../verification/gaps/T-1224/input/empty.bin").as_slice()),
+        ),
+        (
+            "absent",
+            include_bytes!("../../../verification/gaps/T-1224/input/ascii.bin").as_slice(),
+            None,
+            Some(include_bytes!("../../../verification/gaps/T-1224/input/empty.bin").as_slice()),
+        ),
+        (
+            "nonmatch_latin1",
+            include_bytes!("../../../verification/gaps/T-1224/input/nonmatch.bin").as_slice(),
+            Some(include_bytes!("../../../verification/gaps/T-1224/input/latin1.bin").as_slice()),
+            None,
+        ),
+        (
+            "nonmatch_absent",
+            include_bytes!("../../../verification/gaps/T-1224/input/nonmatch.bin").as_slice(),
+            None,
+            None,
+        ),
+    ];
+    for (name, selector, label, expected) in fixtures {
+        let mut headers = vec![Header {
+            name: b"X-Fruit",
+            value: selector,
+        }];
+        if let Some(label) = label {
+            headers.push(Header {
+                name: b"X-Label",
+                value: label,
+            });
+        }
+        let mut tx = rules.transaction(Request::new("GET").with_headers(&headers));
+        assert_eq!(
+            tx.process_request_headers().unwrap(),
+            Outcome::Continue,
+            "{name}"
+        );
+        if let Some(expected) = expected {
+            assert_eq!(tx.messages().len(), 2, "{name}");
+            assert_eq!(tx.messages()[0].rule_id, 122401, "{name}");
+            assert_eq!(tx.message_text_bytes(0), Some(expected), "{name}");
+            assert_eq!(
+                tx.message_text_bytes(1),
+                Some(b"literal peach".as_slice()),
+                "{name}"
+            );
+        } else {
+            assert!(tx.messages().is_empty(), "{name}");
+            assert_eq!(tx.message_text_bytes(0), None, "{name}");
+        }
+    }
+}
