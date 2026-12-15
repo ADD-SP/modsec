@@ -1036,8 +1036,6 @@ pub(super) fn request_headers(
                         .transpose()
                 };
             Some(crate::RuleMessage {
-                decision: crate::RuleMessageDecision::Ordinary,
-                status: None,
                 rule_id: rule.id,
                 message: expand_message(&rule.message)?,
                 // Keep the starter's metadata available when a chained
@@ -1412,18 +1410,14 @@ pub(super) fn request_headers(
                                 })
                             }));
                         }
-                        if let Some(mut message) = message_record.take() {
-                            message.decision = crate::RuleMessageDecision::Deny;
-                            message.status = Some(*status);
+                        if let Some(message) = message_record.take() {
                             message_match_reasons.push(method_streq_reason(rule, request.method()));
                             messages.push(message);
                             message_contexts.push(crate::RuleMessageContext {
                                 transaction_id,
                                 phase,
-                                decision: messages
-                                    .last()
-                                    .map_or(crate::RuleMessageDecision::Ordinary, |m| m.decision),
-                                status: messages.last().and_then(|m| m.status),
+                                decision: crate::RuleMessageDecision::Deny,
+                                status: Some(*status),
                                 origin: None,
                             });
                             if let Some(observer) = observer {
@@ -1434,8 +1428,8 @@ pub(super) fn request_headers(
                                             transaction_id,
                                             phase,
                                             occurrence,
-                                            decision: messages[occurrence].decision,
-                                            status: messages[occurrence].status,
+                                            decision: crate::RuleMessageDecision::Deny,
+                                            status: Some(*status),
                                             message: &messages[occurrence],
                                         })
                                     }));
@@ -1531,12 +1525,11 @@ pub(super) fn request_headers(
         if let Some(message) = retained_message {
             message_match_reasons.push(method_streq_reason(rule, request.method()));
             messages.push(message);
-            let retained = messages.last().expect("message was just appended");
             message_contexts.push(crate::RuleMessageContext {
                 transaction_id,
                 phase,
-                decision: retained.decision,
-                status: retained.status,
+                decision: crate::RuleMessageDecision::Ordinary,
+                status: None,
                 origin: None,
             });
             if let Some(observer) = observer {
@@ -1546,8 +1539,8 @@ pub(super) fn request_headers(
                         transaction_id,
                         phase,
                         occurrence,
-                        decision: messages[occurrence].decision,
-                        status: messages[occurrence].status,
+                        decision: crate::RuleMessageDecision::Ordinary,
+                        status: None,
                         message: &messages[occurrence],
                     })
                 }));
@@ -1855,8 +1848,6 @@ mod tests {
             messages,
             vec![
                 crate::RuleMessage {
-                    decision: crate::RuleMessageDecision::Ordinary,
-                    status: None,
                     rule_id: 1,
                     message: None,
                     logdata: None,
@@ -1869,8 +1860,6 @@ mod tests {
                     audit_logging: None,
                 },
                 crate::RuleMessage {
-                    decision: crate::RuleMessageDecision::Deny,
-                    status: Some(403),
                     rule_id: 2,
                     message: None,
                     logdata: None,

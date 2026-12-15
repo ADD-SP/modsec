@@ -25,10 +25,10 @@ fn gap_0001_exact_fixture_loads_and_records_message_on_matching_transaction() {
     assert_eq!(post.message_contexts()[0].phase, 1);
     assert_ne!(post.message_contexts()[0].transaction_id, 0);
     assert_eq!(
-        post.messages()[0].decision,
+        post.message_contexts()[0].decision,
         modsec::RuleMessageDecision::Deny
     );
-    assert_eq!(post.messages()[0].status, Some(402));
+    assert_eq!(post.message_contexts()[0].status, Some(402));
     assert!(post.message_contexts()[0].origin.is_none());
     assert_eq!(
         post.message_match_reason(0),
@@ -56,7 +56,10 @@ fn ordinary_msg_projection_preserves_transaction_phase_and_effective_decision() 
         Outcome::Continue
     );
     let record = &transaction.messages()[0];
-    assert_eq!(record.decision, modsec::RuleMessageDecision::Ordinary);
+    assert_eq!(
+        transaction.message_contexts()[0].decision,
+        modsec::RuleMessageDecision::Ordinary
+    );
     assert_eq!(record.message.as_deref(), Some("ordinary"));
 }
 
@@ -1273,11 +1276,10 @@ fn contexts_attribute_messages_to_their_matching_phase_and_transaction() {
     );
     assert_eq!(tx.messages().len(), 2);
     assert_eq!(tx.message_contexts().len(), tx.messages().len());
-    let second = &tx.message_contexts()[1];
-    assert_eq!(second.phase, 2);
-    assert_eq!(second.decision, RuleMessageDecision::Deny);
-    assert_eq!(second.status, Some(419));
-    assert_eq!(second.transaction_id, first_id);
+    assert_eq!(tx.message_contexts()[1].phase, 2);
+    assert_eq!(tx.message_contexts()[1].decision, RuleMessageDecision::Deny);
+    assert_eq!(tx.message_contexts()[1].status, Some(419));
+    assert_eq!(tx.message_contexts()[1].transaction_id, first_id);
 
     let mut other = rules.transaction(Request::new("GET"));
     assert_eq!(other.process_request_headers().unwrap(), Outcome::Continue);
@@ -1332,4 +1334,20 @@ fn saved_contexts_keep_matching_transactions_distinct() {
         second.observer_transaction_id()
     );
     assert_ne!(first_context.transaction_id, second_context.transaction_id);
+}
+
+#[test]
+fn original_rule_message_struct_literal_remains_source_compatible() {
+    let _message = modsec::RuleMessage {
+        rule_id: 1,
+        message: Some("literal".to_owned()),
+        logdata: None,
+        tags: Vec::new(),
+        version: None,
+        revision: None,
+        severity: None,
+        accuracy: None,
+        maturity: None,
+        audit_logging: None,
+    };
 }

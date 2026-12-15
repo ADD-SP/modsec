@@ -1816,10 +1816,6 @@ impl Error for ResponseAttachmentError {}
 /// A rule-associated message recorded by one transaction.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct RuleMessage {
-    /// Effective result attributable to this message, not an inherited action.
-    pub decision: RuleMessageDecision,
-    /// Status requested by an effective deny action, if any.
-    pub status: Option<u16>,
     /// Identifier of the rule that emitted this record.
     pub rule_id: u32,
     /// Optional `msg` action argument.
