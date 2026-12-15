@@ -14,8 +14,8 @@ int main() {
   {"duplicate","fruit=pear&fruit=plum","x=&fruit=lime"},
   {"reversed","fruit=fig&fruit=kiwi","x=&fruit=lime"},
   {"absent","pear=blue","pear=yellow"},
-  
-  
+
+
   {"empty","fruit=","fruit="},
   {"query_only","fruit=pear",""},
   {"form_only","","fruit=pear"},
@@ -61,4 +61,3 @@ int main() {
   }
  }
 }
-
