@@ -130,11 +130,10 @@ struct Deliveries(Arc<Mutex<Vec<(u64, usize, u64)>>>);
 impl Observer for Deliveries {
     fn on_phase(&self, _: PhaseEvent) {}
     fn on_log_delivery(&self, event: modsec::LogDeliveryObservation<'_>) {
-        self.0.lock().unwrap().push((
-            event.transaction_id,
-            event.occurrence.unwrap_or(usize::MAX),
-            event.rule_id.unwrap_or_default(),
-        ));
+        self.0
+            .lock()
+            .unwrap()
+            .push((event.transaction_id, event.occurrence, event.rule_id));
     }
 }
 
@@ -195,7 +194,7 @@ fn host_log_delivery_is_correlated_and_nolog_is_not_delivered() {
 }
 
 #[test]
-fn host_log_delivery_does_not_require_retained_message() {
+fn host_log_delivery_does_not_invent_delivery_without_retention() {
     let deliveries = Deliveries::default();
     let rules = Engine
         .load("SecRuleEngine On\nSecAction \"id:623,phase:1,log\"\n")
@@ -207,10 +206,7 @@ fn host_log_delivery_does_not_require_retained_message() {
         modsec::Outcome::Continue
     );
     assert!(tx.messages().is_empty());
-    assert_eq!(
-        deliveries.0.lock().unwrap().as_slice(),
-        &[(tx.observer_transaction_id(), usize::MAX, 623)]
-    );
+    assert!(deliveries.0.lock().unwrap().is_empty());
 }
 
 #[derive(Clone, Default, Debug)]
