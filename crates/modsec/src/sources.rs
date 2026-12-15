@@ -654,9 +654,9 @@ mod tests {
             .load_file(root.join("main.conf"))
             .unwrap();
         assert_eq!(
-            rules.rules.len(),
-            2,
-            "two wildcard rules; repeated direct include remains accepted"
+            rules.rules.iter().map(|rule| rule.id).collect::<Vec<_>>(),
+            [8801, 8802],
+            "wildcard matches load in path order; the unrelated directory is excluded"
         );
         fs::remove_dir_all(dir).unwrap();
     }
