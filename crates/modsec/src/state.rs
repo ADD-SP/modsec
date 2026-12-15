@@ -309,14 +309,17 @@ impl TransactionState {
                         output.extend_from_slice(protocol);
                     }
                 } else if reference.eq_ignore_ascii_case("RESPONSE_CONTENT_TYPE") {
-                    if let Some(headers) = request.response_headers() {
-                        if let Some(header) = headers
+                    if let Some(header) = request.response_headers().and_then(|headers| {
+                        headers
                             .iter()
                             .find(|header| header.name.eq_ignore_ascii_case(b"Content-Type"))
-                        {
-                            let token = header.value.split(|byte| *byte == b';').next().unwrap_or_default();
-                            output.extend_from_slice(token);
-                        }
+                    }) {
+                        let token = header
+                            .value
+                            .split(|byte| *byte == b';')
+                            .next()
+                            .unwrap_or_default();
+                        output.extend_from_slice(token);
                     }
                 } else if let Some(status) = request.response_status() {
                     output.extend_from_slice(status.to_string().as_bytes());
