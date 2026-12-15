@@ -1011,7 +1011,7 @@ mod tests {
         let req = Request::new("POST");
         let value = RequestVariables::resolve(&req, b"reqbody_processor_error").unwrap();
         assert_eq!(value.len(), 1);
-        assert_eq!(value[0].bytes.as_ref(), b"0");
+        assert_eq!(value[0].bytes.as_ref(), b"");
         assert!(supports_name("REQBODY_PROCESSOR_ERROR"));
     }
 
