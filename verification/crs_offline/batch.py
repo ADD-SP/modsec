@@ -43,8 +43,10 @@ def batch(inventory: Any, records: Any, *, root: str, digest_source: str,
             for stage in stages if isinstance(stages,list) else []:
                 si=stage.get("ordinal") if isinstance(stage,dict) else None
                 exact=[r for r in candidates if r["identity"].get("stage_ordinal")==si]
+                producer_status = exact[0]["producer_status"] if len(exact) == 1 else None
                 state=("missing" if not exact else "duplicate" if len(exact)>1 else
-                       exact[0]["producer_status"] if exact[0]["producer_status"] in TERMINAL else "invalid_terminal_status")
+                       producer_status if isinstance(producer_status, str) and producer_status in TERMINAL
+                       else "invalid_terminal_status")
                 stage_out.append({"stage_ordinal":si,"records":exact,"status":state})
             failures=[s for s in stage_out if s["status"] in {"failed","timed_out","missing","duplicate","invalid_terminal_status"}]
             tests.append({"identity":{"path":path,"ordinal":ordinal,"sha256":digest},"test_id":test.get("test_id"),

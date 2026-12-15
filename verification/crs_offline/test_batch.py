@@ -46,4 +46,18 @@ class BatchKat(unittest.TestCase):
             parsed.write_text(json.dumps(inv)); claimed.write_text(json.dumps({'files':[{'path':'other'}]})); cfg.write_text('fruit config')
             with self.assertRaisesRegex(ValueError, 'does not identify'):
                 batch(inv,[],root=d,digest_source='v',source_path=str(claimed),config_path=str(cfg),output_dir='raw')
+    def test_non_string_terminal_status_is_a_failure_not_an_exception(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d); src=root/'inventory'; cfg=root/'config'
+            digest='d'*64
+            test={'ordinal':0,'test_id':'fruit','identity':{'path':'fruit.yaml','ordinal':0,'sha256':digest},'stages':[{'ordinal':0}]}
+            inv={'files':[{'path':'fruit.yaml','sha256':digest,'tests':[test]}]}
+            import json
+            src.write_text(json.dumps(inv)); cfg.write_text('fruit config')
+            record={'root_binding':d,'digest_binding':'v1','path':'fruit.yaml','ordinal':0,'stage_ordinal':0,
+                    'sha256':digest,'status':[],'raw_output_ref':'raw/fruit'}
+            out=batch(inv,[record],root=d,digest_source='v1',source_path=str(src),config_path=str(cfg),output_dir='raw')
+            self.assertEqual(out['tests'][0]['stages'][0]['status'],'invalid_terminal_status')
+            self.assertEqual(out['tests'][0]['failure_reasons'],[{'stage_ordinal':0,'reason':'invalid_terminal_status'}])
+            self.assertEqual(out['tests'][0]['stages'][0]['records'][0]['original']['raw_output_ref'],'raw/fruit')
 if __name__=='__main__': unittest.main()
