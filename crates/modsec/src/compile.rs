@@ -787,7 +787,9 @@ pub(super) fn compile(
                         );
                     } else if action.eq_ignore_ascii_case("phase") {
                         let v = argument.unwrap_or("");
-                        phase = Some(if v == "0" { 0 } else {
+                        phase = Some(if v == "0" {
+                            0
+                        } else {
                             crate::defaults::Phase::parse(v)
                                 .filter(|p| *p != crate::defaults::Phase::Connection)
                                 .map(|p| p as u8)

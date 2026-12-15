@@ -3758,11 +3758,15 @@ impl<'s, 'r> Transaction<'s, 'r> {
         self.observe_phase_number(0, PhaseBoundary::Started, None);
         if self.processing_failed {
             self.observe_phase_number(0, PhaseBoundary::Finished, Some(PhaseResult::Error));
-            return Err(TransactionError::State(state::StateError::PreviousExecutionFailed));
+            return Err(TransactionError::State(
+                state::StateError::PreviousExecutionFailed,
+            ));
         }
         if self.processed {
             self.observe_phase_number(0, PhaseBoundary::Finished, Some(PhaseResult::Error));
-            return Err(TransactionError::State(state::StateError::ConnectionPhaseOutOfOrder));
+            return Err(TransactionError::State(
+                state::StateError::ConnectionPhaseOutOfOrder,
+            ));
         }
         if self.connection_processed {
             self.observe_phase_number(0, PhaseBoundary::Finished, Some(PhaseResult::Continue));
@@ -3773,27 +3777,65 @@ impl<'s, 'r> Transaction<'s, 'r> {
             self.observe_phase_number(0, PhaseBoundary::Finished, Some(PhaseResult::Continue));
             return Ok(Outcome::Continue);
         }
-        let request = self.generated_unique_id.as_ref().map_or(self.request, |id| self.request.with_effective_unique_id(id.as_bytes()));
+        let request = self
+            .generated_unique_id
+            .as_ref()
+            .map_or(self.request, |id| {
+                self.request.with_effective_unique_id(id.as_bytes())
+            });
         let first_new_message = self.messages.len();
         let evaluated = evaluate::request_headers(
-            evaluate::EvaluationStage { phase: 0, mode: &mut self.mode },
-            &self.ruleset.rules, &request, &mut self.state,
-            &mut self.removed_rule_tags, &mut self.removed_rule_ids,
-            &mut self.removed_targets_by_tag, &mut self.ip_collection_key,
-            &mut self.resource_collection_key, &mut self.global_collection_key,
-            &mut self.request_body_processor, self.ruleset.parse_xml_into_args,
-            &self.ruleset.web_app_id, self.request_body_error,
-            self.request_body_error_message.as_deref(), &mut self.audit_override,
-            &mut self.audit_parts, &self.collections, &self.global_binding,
-            self.ruleset.unicode_map.as_ref(), &mut self.labels,
-            self.ruleset.phase_observer.as_deref(), self.observer_transaction_id,
-            &mut self.messages, &mut self.message_contexts, &mut self.message_logdata_bytes,
-            &mut self.message_match_reasons, self.process_cpu_start,
+            evaluate::EvaluationStage {
+                phase: 0,
+                mode: &mut self.mode,
+            },
+            &self.ruleset.rules,
+            &request,
+            &mut self.state,
+            &mut self.removed_rule_tags,
+            &mut self.removed_rule_ids,
+            &mut self.removed_targets_by_tag,
+            &mut self.ip_collection_key,
+            &mut self.resource_collection_key,
+            &mut self.global_collection_key,
+            &mut self.request_body_processor,
+            self.ruleset.parse_xml_into_args,
+            &self.ruleset.web_app_id,
+            self.request_body_error,
+            self.request_body_error_message.as_deref(),
+            &mut self.audit_override,
+            &mut self.audit_parts,
+            &self.collections,
+            &self.global_binding,
+            self.ruleset.unicode_map.as_ref(),
+            &mut self.labels,
+            self.ruleset.phase_observer.as_deref(),
+            self.observer_transaction_id,
+            &mut self.messages,
+            &mut self.message_contexts,
+            &mut self.message_logdata_bytes,
+            &mut self.message_match_reasons,
+            self.process_cpu_start,
         );
         self.enrich_message_context_origins(first_new_message);
         match evaluated {
-            Ok(outcome) => { self.observe_phase_number(0, PhaseBoundary::Finished, Some(if outcome == Outcome::Continue { PhaseResult::Continue } else { PhaseResult::Intervene })); Ok(outcome) },
-            Err(error) => { self.processing_failed = true; self.observe_phase_number(0, PhaseBoundary::Finished, Some(PhaseResult::Error)); Err(error) }
+            Ok(outcome) => {
+                self.observe_phase_number(
+                    0,
+                    PhaseBoundary::Finished,
+                    Some(if outcome == Outcome::Continue {
+                        PhaseResult::Continue
+                    } else {
+                        PhaseResult::Intervene
+                    }),
+                );
+                Ok(outcome)
+            }
+            Err(error) => {
+                self.processing_failed = true;
+                self.observe_phase_number(0, PhaseBoundary::Finished, Some(PhaseResult::Error));
+                Err(error)
+            }
         }
     }
 

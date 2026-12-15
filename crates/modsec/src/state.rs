@@ -200,7 +200,9 @@ impl std::fmt::Display for StateError {
             Self::PreviousExecutionFailed => {
                 f.write_str("request-header execution previously failed")
             }
-            Self::ConnectionPhaseOutOfOrder => f.write_str("connection phase must run before request headers"),
+            Self::ConnectionPhaseOutOfOrder => {
+                f.write_str("connection phase must run before request headers")
+            }
             Self::InvalidCollectionKey => {
                 f.write_str("expanded IP collection key is not valid UTF-8")
             }
