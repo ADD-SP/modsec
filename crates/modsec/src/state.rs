@@ -712,6 +712,16 @@ impl TransactionState {
                     .map_err(|error| StateError::InvalidMacro(format!("{reference}: {error}")))?
                 && values.len() == 1
             {
+                // In v3.0.17's message/logdata scalar formatter, an empty
+                // request body length expands to no text. This is deliberately
+                // limited to textual macro expansion: numeric selectors still
+                // resolve to the numeric value zero.
+                if reference.eq_ignore_ascii_case("REQUEST_BODY_LENGTH")
+                    && values[0].bytes.as_ref() == b"0"
+                {
+                    remaining = &after[end + 1..];
+                    continue;
+                }
                 // Native v3.0.17 expands a zero-sized ARGS_COMBINED_SIZE
                 // assignment to an empty scalar (while direct target
                 // evaluation remains numeric zero).
