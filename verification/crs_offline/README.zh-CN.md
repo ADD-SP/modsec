@@ -106,6 +106,12 @@ python3 verification/crs_offline/engine_stage.py fixture.yaml rules.conf TEST_ID
 
 `test_engine_stage_kat.py::test_predicate_projection_consumes_real_producer_output_and_changed_evidence` 构造合成水果标签用例，调用真实 Rust `--stage` 生产者，再将其 stdout 交给谓词投影。只改变水果头值便会改变存储 ID，并使正向与反向 ID 谓词从通过变为失败；phase 5 标记仍单独观测。按上文说明用固定 `requirements.txt` 建立临时 Python venv，并执行 `cargo build --locked -p modsec-unit-replay` 构建生产者。若生产者转录格式、存储消息通道、投影语义或规则/阶段帧变化，须重跑该 Python KAT 及 Rust 测试 `fruit_controls_bind_supplied_protocol_headers_and_phase_five_to_each_stage`。这些合成检查不验证宿主状态码谓词、语料行为、完整套件或引擎兼容性。
 
+#### 配对存储 ID 报告（仅报告）
+
+`paired_report.py` 按精确源路径、SHA-256、测试序号、阶段序号及生产者身份，分别绑定 native 与 Rust 观测，并保留原始生产者记录。身份键有效但不匹配清单的记录会以键、原始记录和索引保存在 `unmatched`；键无效的记录保存在 `malformed`，重复记录仍分别保留。身份匹配本身不能证明生产者真实性或来源归属。只有明确确认日志阶段已完成、存储通道可观测且 native 阶段边界已到达，才评估 ID 谓词。已完成的空有序 ID 列表是有效观测；缺行、仅有回调记录或日志/边界不完整均为不可用，不能当作空值。保留重复 ID 和顺序。预期谓词、状态码、回调及传输状态不能替代实际 ID。
+
+运行普通合成水果测试（不访问语料或 runner）：`python3 -m unittest discover -s verification/crs_offline -p 'test_paired_report.py' -v`。五项 KAT 覆盖两阶段不同 ID、第二阶段 ID 对调（两个断言均失败）、已完成空列表与缺失/不完整日志、相同谓词下不同实际顺序，以及保留错误摘要/序号的有效记录。这不是观测生产或兼容性证据。此前将谓词/回调/状态码/传输状态替代实际有序 ID、将缺失日志/阶段边界当作空列表，或丢弃未匹配生产者记录的结论均已失效；保留原始引用，但须标记断言尚无依据，等待新的配对记录。
+
 ### 回放身份与准备阶段元数据
 
 `replay.py` 对缺失标签及重复 `test_id` 的歧义选择报错。使用 `--ordinal N`（`tests` 中从零开始的位置）明确选择，并验证所选条目标签匹配；无效或不匹配序号会报错。报告保留解码后的根/测试/阶段元数据，以及每个有序阶段的身份、输入和原始输出预期。未知嵌套键会保留，不推断断言结果。这保留的是解析后的 YAML，不是源字节；请另行保留并哈希夹具。合成水果标签、双阶段 stub runner KAT 不检查语料内容、不执行真实回放，也不构成兼容性证据。
