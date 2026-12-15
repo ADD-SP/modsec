@@ -2218,7 +2218,7 @@ fn sec_argument_separator_trailing_tokens_file_backed_reproducer() {
     let accepted = dir.join("single-quoted.conf");
     let rejected = dir.join("double-quoted.conf");
     fs::write(&accepted, "SecArgumentSeparator ':' trailing\n").unwrap();
-    fs::write(&rejected, r#"SecArgumentSeparator ":" trailing\n"#).unwrap();
+    fs::write(&rejected, "SecArgumentSeparator \":\" trailing\n").unwrap();
     let engine = Engine;
     assert_eq!(
         engine.load_file(&accepted).unwrap().argument_separator(),
