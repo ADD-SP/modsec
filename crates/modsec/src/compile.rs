@@ -1143,6 +1143,9 @@ pub(super) fn compile(
                     .iter()
                     .any(|supported| family.eq_ignore_ascii_case(supported))
                         || variables.get(family).is_some()
+                        || ["RULE:msg", "RULE:rev", "RULE:severity"]
+                            .iter()
+                            .any(|name| selector.eq_ignore_ascii_case(name))
                 });
                 // SecRule's simple TX target accepts both public spellings.
                 // Normalize only this selector boundary; setvar expressions

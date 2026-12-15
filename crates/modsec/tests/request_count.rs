@@ -10,6 +10,23 @@ fn run(rule: &str, request: Request<'_>) -> Outcome {
 }
 
 #[test]
+fn ordinary_current_rule_metadata_counts_presence_not_value_length() {
+    for (selector, metadata, expected) in [
+        ("&RULE:msg", ",msg:'pear'", "1"),
+        ("&RULE:msg", "", "0"),
+        ("&RULE:rev", ",rev:'r1'", "1"),
+        ("&RULE:rev", "", "0"),
+        ("&RULE:severity", ",severity:2", "1"),
+        ("&RULE:severity", "", "0"),
+    ] {
+        let rule = format!(
+            "SecRule {selector} \"@eq {expected}\" \"id:88901,phase:1,pass,nolog{metadata},setvar:TX.seen=ok\"\nSecRule TX:seen \"@streq ok\" \"id:88902,phase:1,deny,status:451\""
+        );
+        assert!(matches!(run(&rule, Request::new("GET")), Outcome::Deny { status: 451, rule_id: 88902 }), "{selector} {metadata}");
+    }
+}
+
+#[test]
 fn whole_request_collection_count_is_numeric_and_preserves_multiplicity() {
     let args = [
         Argument {
