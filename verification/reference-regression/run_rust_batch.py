@@ -619,7 +619,7 @@ def main():
                     else:
                         totals["replayed"] += 1
             item["producer_scope"] = {
-                "schema": "rust-batch-scope-v1", "producer": "run_rust_batch.py",
+                "schema": "rust-batch-scope-v2", "producer": "run_rust_batch.py",
                 "producer_sha256": hashlib.sha256(pathlib.Path(__file__).read_bytes()).hexdigest(),
                 "crate_manifest": str(CRATE / "Cargo.toml"),
                 "crate_manifest_sha256": hashlib.sha256((CRATE / "Cargo.toml").read_bytes()).hexdigest(),
@@ -627,8 +627,9 @@ def main():
                                      "source_file_sha256": hashlib.sha256(raw).hexdigest(), "ordinal": index},
                 "configuration": {"upstream_per_case_config_utf8_hex": hx(UPSTREAM_PER_CASE_CONFIG),
                                   "rust_config_applied": False},
-                "load_evidence": "actual structured Engine result in actual.kind; acceptance only for all_phases_observed_incomplete; rejection only for rust_rejected",
-                "initial_state": "fresh transaction per framed fixture record",
+                "load_evidence": "actual.kind",
+                "initial_state": {"kind": "fresh_transaction_per_fixture_record"},
+                "transaction_order": [index],
                 "phase_order": ["phase1", "phase2", "phase3", "phase4"],
             }
             totals["cases"] += 1

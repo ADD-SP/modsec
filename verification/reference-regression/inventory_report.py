@@ -91,7 +91,7 @@ def report(inventory, native_rows, rust_rows, declarations):
                 if manifest.get("producer_schema") != ("modsec-reference-run-batch/v1" if side == "native" else "modsec-rust-reference-run-batch/v1"):
                     raise ValueError(f"{side}_producer_schema_mismatch")
                 context = row.get("producer_scope")
-                expected_schema = "native-batch-scope-v1" if side == "native" else "rust-batch-scope-v1"
+                expected_schema = "native-batch-scope-v2" if side == "native" else "rust-batch-scope-v2"
                 if not isinstance(context, dict) or context.get("schema") != expected_schema:
                     raise ValueError(f"{side}_producer_scope_unavailable:producer_scope_missing")
                 fact_identity = context.get("fixture_identity")
@@ -109,6 +109,18 @@ def report(inventory, native_rows, rust_rows, declarations):
                     raise ValueError(f"{side}_producer_scope_unavailable:incomplete_scope")
                 if side == "native" and not context.get("runner_sha256"):
                     raise ValueError("native_producer_scope_unavailable:runner_unidentified")
+                declared = {
+                    "producer_versions": context.get("producer"),
+                    "configuration": context.get("configuration"),
+                    "initial_state": context.get("initial_state"),
+                    "transaction_order": context.get("transaction_order"),
+                    "phase_order": context.get("phase_order"),
+                }
+                for name, fact in declared.items():
+                    supplied = binding.get(name)
+                    supplied = supplied.get(side) if isinstance(supplied, dict) else supplied
+                    if fact is None or supplied != fact:
+                        raise ValueError(f"{side}_producer_scope_unavailable:binding_mismatch:{name}")
             attest(match["native"][0], native_manifest, "native")
             attest(match["rust"][0], rust_manifest, "rust")
             n = adapt_native_batch(match["native"][0], native_manifest)
@@ -126,12 +138,12 @@ def report(inventory, native_rows, rust_rows, declarations):
                 scope_record = row.get("producer_scope")
                 if not isinstance(scope_record, dict) or not scope_record.get("load_evidence"):
                     return None
-                if scope_record.get("schema") == "native-batch-scope-v1":
+                if scope_record.get("schema") == "native-batch-scope-v2":
                     if row.get("execution_disposition") == "load_rejected":
                         return "rejection"
                     if row.get("execution") == "child_result_valid" and isinstance(row.get("observation"), dict):
                         return "acceptance"
-                if scope_record.get("schema") == "rust-batch-scope-v1":
+                if scope_record.get("schema") == "rust-batch-scope-v2":
                     actual = row.get("actual")
                     if isinstance(actual, dict) and actual.get("kind") == "load_rejection":
                         return "rejection"

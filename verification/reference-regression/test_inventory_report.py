@@ -15,17 +15,19 @@ class InventoryReportTests(unittest.TestCase):
         inventory = {"files": [{"tests": [{"identity": {"path": path, "sha256": digest, "ordinal": 0}}]}]}
         native = [{"source_root": root, "relative_path": path, "source_sha256": digest,
                    "ordinal": 0, "execution": "child_result_valid", "child_exit_code": 0,
-                   "producer_scope": {"schema": "native-batch-scope-v1", "producer_sha256": "n",
+                   "producer_scope": {"schema": "native-batch-scope-v2", "producer": "run_batch.py", "producer_sha256": "n",
                        "runner_sha256": "r", "load_evidence": "observed", "initial_state": "fresh",
-                       "phase_order": ["phase1"], "fixture_identity": {"source_root": root,
+                       "configuration": {"kind": "fixture_rules_only", "explicit_engine_configuration": False},
+                       "transaction_order": [0], "phase_order": ["phase1"], "fixture_identity": {"source_root": root,
                            "relative_path": path, "source_sha256": digest, "ordinal": 0}},
                    "http_assertion": {"disposition": "failed", "actual": 401},
                    "observation": {"stages": [{"phase": "request_headers", "status": native_status,
                                                 "intervention": True}]}}]
         rust = [{"root": root, "path": path, "source_file_sha256": digest, "ordinal": 0,
                  "disposition": rust_disposition,
-                 "producer_scope": {"schema": "rust-batch-scope-v1", "producer_sha256": "r",
+                 "producer_scope": {"schema": "rust-batch-scope-v2", "producer": "run_rust_batch.py", "producer_sha256": "r",
                      "load_evidence": "observed", "initial_state": "fresh", "phase_order": ["phase1"],
+                     "configuration": {"engine": "On"}, "transaction_order": [0],
                      "fixture_identity": {"root": root, "path": path,
                          "source_file_sha256": digest, "ordinal": 0}},
                  "assertions": [{"disposition": "failed", "actual": 402}],
@@ -34,20 +36,16 @@ class InventoryReportTests(unittest.TestCase):
         common = {"suite": "synthetic", "revision": "fixture-v1", "root": root,
                   "relative_path": path, "source_sha256": digest, "ordinal": 0,
                   "base": "synthetic-base", "raw_reference": "fixture"}
-        context = {"producer_version": None, "configuration": {"engine": "On"},
-                   "initial_state": {"collections": []}, "transaction_order": ["tx0"],
-                   "phase_order": ["request_headers"]}
-        native[0]["verification_context"] = {**context, "producer_version": "run_batch.py/v1"}
-        rust[0]["verification_context"] = {**context, "producer_version": "run_rust_batch.py/v1"}
+        native[0]["producer_scope"]["initial_state"] = {"kind": "fresh_child_process_per_fixture_record"}
+        rust[0]["producer_scope"]["initial_state"] = {"kind": "fresh_transaction_per_fixture_record"}
         common["verification_context"] = None
-        native_context = native[0]["verification_context"]
-        rust_context = rust[0]["verification_context"]
-        binding = {"producer_versions": {"native": "run_batch.py/v1", "rust": "run_rust_batch.py/v1"},
-                   "configuration": {"engine": "On"}, "initial_state": {"collections": []},
-                   "transaction_order": ["tx0"], "phase_order": ["request_headers"],
-                   "native_manifest": {**common, "verification_context": native_context, "producer_schema": "modsec-reference-run-batch/v1",
+        binding = {"producer_versions": {"native": "run_batch.py", "rust": "run_rust_batch.py"},
+                   "configuration": {"native": native[0]["producer_scope"]["configuration"], "rust": rust[0]["producer_scope"]["configuration"]},
+                   "initial_state": {"native": native[0]["producer_scope"]["initial_state"], "rust": rust[0]["producer_scope"]["initial_state"]},
+                   "transaction_order": {"native": [0], "rust": [0]}, "phase_order": {"native": ["phase1"], "rust": ["phase1"]},
+                   "native_manifest": {**common, "producer_schema": "modsec-reference-run-batch/v1",
                        "source_root": root, "stage_bindings": [{"source_index": 0, "source_phase": "request_headers", "stage": "request_headers", "transaction": "tx0"}]},
-                   "rust_manifest": {**common, "verification_context": rust_context, "producer_schema": "modsec-rust-reference-run-batch/v1",
+                   "rust_manifest": {**common, "producer_schema": "modsec-rust-reference-run-batch/v1",
                        "stage_bindings": [{"source_index": 0, "source_stage": "request_headers", "stage": "request_headers", "transaction": "tx0"}]},
                    "correspondence": {**common, "stage": "request_headers", "transaction": "tx0",
                        "bindings": {"native": {"ordinal": 0, "stage": "request_headers", "transaction": "tx0"},
@@ -96,6 +94,13 @@ class InventoryReportTests(unittest.TestCase):
         outcome = report(inv, native, rust, decl)["paired_comparisons"][0]
         self.assertEqual(outcome["disposition"], "scope_unavailable")
         self.assertIn("scope_identity_mismatch", outcome["reason"])
+
+    def test_scope_binding_mismatch_is_rejected(self):
+        inv, native, rust, decl = self._bound_case()
+        decl["pairs"]["|".join(("suite/a/case.json", "a" * 64, "0"))]["transaction_order"]["rust"] = [9]
+        outcome = report(inv, native, rust, decl)["paired_comparisons"][0]
+        self.assertEqual(outcome["disposition"], "scope_unavailable")
+        self.assertIn("binding_mismatch:transaction_order", outcome["reason"])
 
     def test_end_to_end_same_basename_sources_and_later_sibling(self):
         inv, n1, r1, d1 = self._bound_case()
