@@ -168,6 +168,7 @@ fn canonical_builtin_operator_name(name: &str) -> Option<&'static str> {
 pub(super) fn compile(
     statements: impl IntoIterator<Item = Statement>,
     operators: &crate::OperatorRegistry,
+    variables: &crate::VariableRegistry,
     action_registry: &crate::ActionRegistry,
     pcre_match_limit: u32,
 ) -> Result<(RuleEngineMode, Vec<Rule>, Vec<String>), LoadError> {
@@ -289,6 +290,7 @@ pub(super) fn compile(
                             | "ARGS_GET_COUNT"
                             | "ARGS_POST_COUNT"
                             | "ARGS_COMBINED_SIZE"
+                            | "FILES_COMBINED_SIZE"
                     );
                     let collection = matches!(
                         family.as_str(),
@@ -1291,6 +1293,12 @@ pub(super) fn compile(
                             |s| format!("{}:{s}", target.variable),
                         );
                         let family = target.variable.to_ascii_uppercase();
+                        if target.excluded && variables.get(&family).is_some() {
+                            return Err(LoadError::new(
+                                line,
+                                "custom variable exclusions are not supported",
+                            ));
+                        }
                         let supported = (family == "GLOBAL"
                             && target.selector.is_some_and(|name| !name.is_empty()))
                             || family.strip_prefix("GLOBAL.").is_some_and(|name| {
@@ -1343,9 +1351,11 @@ pub(super) fn compile(
                                     | "ARGS_GET_COUNT"
                                     | "ARGS_POST_COUNT"
                                     | "ARGS_COMBINED_SIZE"
+                                    | "FILES_COMBINED_SIZE"
                                     | "MULTIPART_PART_HEADERS"
                                     | "XML"
                             ) && target.selector.is_none()
+                            || variables.get(&family).is_some()
                             || (selector.contains(':')
                                 && matches!(
                                     family.as_str(),
@@ -1360,11 +1370,15 @@ pub(super) fn compile(
                                         | "FILES"
                                         | "XML"
                                 ));
-                        if !supported {
+                        if !supported && variables.get(&family).is_none() {
                             return Err(LoadError::new(line, "unsupported variable"));
                         }
                     }
                     RuleCondition::RequestVariables {
+                        custom_variables: targets
+                            .iter()
+                            .map(|target| variables.get(&target.variable.to_ascii_uppercase()))
+                            .collect(),
                         selectors: targets
                             .iter()
                             .map(|t| {

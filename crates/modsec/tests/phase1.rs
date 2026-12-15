@@ -215,6 +215,22 @@ fn base64_decode_is_loaded_and_evaluated_by_public_engine_api() {
 }
 
 #[test]
+fn base64_decode_ext_runs_through_public_rule_pipeline() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_METHOD \"@streq TESTCASE\" \"id:25,phase:1,deny,t:base64DecodeExt,t:uppercase\"\n",
+    )).unwrap();
+    let mut tx = rules.transaction(Request::new("VGVzdENhc2U="));
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 25
+        }
+    );
+}
+
+#[test]
 fn byte_encoding_transformations_compile_and_run_in_ordinary_rules() {
     let rules = Engine
         .load(concat!(
@@ -1050,6 +1066,37 @@ fn skip_after_state_is_phase_local_across_public_transaction_phases() {
             status: 461,
             rule_id: 8604
         }
+    );
+}
+
+#[test]
+fn response_status_is_staged_until_response_headers_but_remains_observable() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule RESPONSE_STATUS \"@eq 201\" \"id:8701,phase:1,deny,status:470\"\n",
+            "SecRule RESPONSE_STATUS \"@eq 201\" \"id:8702,phase:3,deny,status:471\"\n",
+        ))
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("GET").with_response_status(201));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.response_status(), Some(201));
+    assert_eq!(
+        tx.process_response_headers().unwrap(),
+        Outcome::Deny {
+            status: 471,
+            rule_id: 8702
+        }
+    );
+
+    let mut missing = rules.transaction(Request::new("GET"));
+    assert_eq!(
+        missing.process_request_headers().unwrap(),
+        Outcome::Continue
+    );
+    assert_eq!(
+        missing.process_response_headers().unwrap(),
+        Outcome::Continue
     );
 }
 

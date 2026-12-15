@@ -1,6 +1,6 @@
 # Custom synchronous actions
 
-Custom actions are ordinary caller-supplied Rust values. They are resolved while rules load, then shared by the immutable ruleset; an action must therefore implement `Send + Sync + Debug`. Execution is synchronous and receives only the matched rule ID and transaction-local labels. It cannot execute commands or access engine internals.
+Custom actions are ordinary caller-supplied Rust values. `EngineConfig::actions_mut` composes the action registry with custom operators in the same `load_with_config` and `load_file_with_config` compilation path; `load_with_actions` remains available for action-only callers. They are resolved while rules load, then shared by the immutable ruleset; an action must therefore implement `Send + Sync + Debug`. Execution is synchronous and receives only the matched rule ID and transaction-local labels. It cannot execute commands or access engine internals.
 
 ```rust
 use modsec::{Action, ActionContext, ActionError, ActionRegistry, Engine, Request};
