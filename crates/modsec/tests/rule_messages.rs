@@ -22,7 +22,7 @@ fn gap_0001_exact_fixture_loads_and_records_message_on_matching_transaction() {
         Some("paired diagnostic")
     );
     assert_eq!(post.messages()[0].logdata, None);
-    assert_eq!(post.messages()[0].phase, 1);
+    assert_eq!(post.message_contexts()[0].phase, 1);
     assert_ne!(post.message_contexts()[0].transaction_id, 0);
     assert_eq!(
         post.messages()[0].decision,

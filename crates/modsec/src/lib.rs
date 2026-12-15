@@ -1812,8 +1812,6 @@ impl Error for ResponseAttachmentError {}
 /// A rule-associated message recorded by one transaction.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct RuleMessage {
-    /// ModSecurity phase in which the matching rule ran (1–5).
-    pub phase: u8,
     /// Effective result attributable to this message, not an inherited action.
     pub decision: RuleMessageDecision,
     /// Status requested by an effective deny action, if any.
@@ -1879,13 +1877,12 @@ pub enum MatchReason {
 }
 
 impl<'s, 'r> Transaction<'s, 'r> {
-    fn refresh_message_contexts(&mut self) {
-        self.message_contexts =
-            self.messages
-                .iter()
-                .map(|message| RuleMessageContext {
+    fn append_message_contexts(&mut self, first_new: usize, phase: u8) {
+        self.message_contexts
+            .extend(self.messages[first_new..].iter().map(|message| {
+                RuleMessageContext {
                     transaction_id: self.observer_transaction_id,
-                    phase: message.phase,
+                    phase,
                     decision: message.decision,
                     status: message.status,
                     origin: self.ruleset.rule_origin(message.rule_id).map(|origin| {
@@ -1894,8 +1891,8 @@ impl<'s, 'r> Transaction<'s, 'r> {
                             line: origin.line(),
                         }
                     }),
-                })
-                .collect();
+                }
+            }));
     }
 
     /// Return this transaction's opaque process-local observer correlation token.
@@ -2293,6 +2290,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             .without_response_status()
             .without_response_headers_and_protocol()
             .without_response_body();
+        let first_new_message = self.messages.len();
         let evaluated = evaluate::request_headers(
             evaluate::EvaluationStage {
                 phase: 1,
@@ -2321,7 +2319,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             &mut self.message_match_reasons,
             self.process_cpu_start,
         );
-        self.refresh_message_contexts();
+        self.append_message_contexts(first_new_message, 1);
         let outcome = match evaluated {
             Ok(result) => result,
             Err(error) => {
@@ -2765,6 +2763,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
         } else {
             request
         };
+        let first_new_message = self.messages.len();
         let evaluated = evaluate::request_headers(
             evaluate::EvaluationStage {
                 phase,
@@ -2793,7 +2792,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             &mut self.message_match_reasons,
             self.process_cpu_start,
         );
-        self.refresh_message_contexts();
+        self.append_message_contexts(first_new_message, phase);
         match evaluated {
             Ok(outcome) => {
                 if phase != 2 && phase < 4 {

@@ -1035,7 +1035,6 @@ pub(super) fn request_headers(
                         .transpose()
                 };
             Some(crate::RuleMessage {
-                phase,
                 decision: crate::RuleMessageDecision::Ordinary,
                 status: None,
                 rule_id: rule.id,
@@ -1830,7 +1829,6 @@ mod tests {
             messages,
             vec![
                 crate::RuleMessage {
-                    phase: 1,
                     decision: crate::RuleMessageDecision::Ordinary,
                     status: None,
                     rule_id: 1,
@@ -1845,7 +1843,6 @@ mod tests {
                     audit_logging: None,
                 },
                 crate::RuleMessage {
-                    phase: 1,
                     decision: crate::RuleMessageDecision::Deny,
                     status: Some(403),
                     rule_id: 2,
