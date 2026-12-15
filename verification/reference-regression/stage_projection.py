@@ -9,6 +9,47 @@ ACTUAL_SCHEMA = {"status": frozenset(("apple", "banana", "orange"))}
 ACTUAL_TYPES = {"status": (str, int)}
 
 NATIVE_BATCH_SCHEMA = "modsec-reference-run-batch/v1"
+RUST_BATCH_SCHEMA = "modsec-rust-reference-run-batch/v1"
+
+
+def adapt_rust_batch(record, manifest):
+    """Project a run_rust_batch.py row only under an explicit producer binding."""
+    if not isinstance(record, dict) or not isinstance(manifest, dict):
+        raise ValueError("record_and_manifest_must_be_objects")
+    if manifest.get("producer_schema") != RUST_BATCH_SCHEMA:
+        raise ValueError("unsupported_rust_producer_schema")
+    required = (("root", "root"), ("path", "relative_path"),
+                ("source_file_sha256", "source_sha256"), ("ordinal", "ordinal"))
+    if any(type(record.get(src)) is not type(manifest.get(dst)) or record.get(src) != manifest.get(dst)
+           for src, dst in required):
+        raise ValueError("rust_source_attestation_mismatch")
+    stages = record.get("actual", {}).get("stages") if isinstance(record.get("actual"), dict) else None
+    if not isinstance(stages, list):
+        stages = []
+    bindings = manifest.get("stage_bindings")
+    if not isinstance(bindings, list):
+        raise ValueError("stage_bindings_must_be_list")
+    projected = []
+    for binding in bindings:
+        if (not isinstance(binding, dict) or type(binding.get("source_index")) is not int
+                or type(binding.get("source_stage")) is not str or type(binding.get("stage")) is not str
+                or type(binding.get("transaction")) is not str):
+            raise ValueError("invalid_rust_stage_binding")
+        i = binding["source_index"]
+        found = stages[i] if 0 <= i < len(stages) else None
+        item = {"stage": binding["stage"], "transaction": binding["transaction"]}
+        if isinstance(found, dict) and found.get("stage") == binding["source_stage"]:
+            # Keep the complete producer result; absence of status stays absent.
+            item["original"] = found
+            if "status" in found:
+                item["status"] = found["status"]
+        projected.append(item)
+    return {"suite": manifest.get("suite"), "revision": manifest.get("revision"),
+            "root": record.get("root"), "relative_path": record.get("path"),
+            "source_sha256": record.get("source_file_sha256"), "ordinal": record.get("ordinal"),
+            "base": manifest.get("base"), "reliability": "reliable" if record.get("disposition") == "all_phases_observed_incomplete" else "unreliable",
+            "raw_reference": manifest.get("raw_reference"), "original": record,
+            "assertion": record.get("assertions"), "observation": {"stages": projected}}
 
 
 def adapt_native_batch(record, manifest):

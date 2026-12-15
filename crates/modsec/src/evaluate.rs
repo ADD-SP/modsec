@@ -273,6 +273,7 @@ pub(super) fn request_headers(
                 RuleCondition::RequestVariables {
                     selectors,
                     custom_variables,
+                    custom_exclusions,
                     compiled_targets,
                     operator,
                     parameter,
@@ -338,8 +339,8 @@ pub(super) fn request_headers(
                                 let candidate = transformed.as_ref();
                                 let matched = match operator {
                                     MethodOperator::Custom(op) => op
-                                        .evaluate(candidate, operator_parameter)
-                                        .map_err(crate::TransactionError::Operator)?,
+                                        .try_evaluate(candidate, operator_parameter)
+                                        .map_err(crate::extension::OperatorFailure::into_transaction_error)?,
                                     MethodOperator::UnconditionalMatch => true,
                                     MethodOperator::String(op) => {
                                         op.evaluate(candidate, operator_parameter)
@@ -384,19 +385,31 @@ pub(super) fn request_headers(
                             }
                             continue;
                         }
+                        let matched_plural = selector.split_once(':').filter(|(family, _)| {
+                            family.eq_ignore_ascii_case("MATCHED_VARS")
+                                || family.eq_ignore_ascii_case("MATCHED_VARS_NAMES")
+                        });
                         if selector.eq_ignore_ascii_case("MATCHED_VARS")
                             || selector.eq_ignore_ascii_case("MATCHED_VARS_NAMES")
+                            || matched_plural.is_some()
                         {
                             // Plural values accumulate across successful links
                             // in this chain; the singular target above continues
                             // to use only its existing preceding-link context.
+                            let keyed_name = matched_plural.map(|(_, name)| name.as_bytes());
                             for (value, name) in &matched_values {
-                                let candidate_source =
-                                    if selector.eq_ignore_ascii_case("MATCHED_VARS_NAMES") {
-                                        name.as_slice()
-                                    } else {
-                                        value.as_slice()
-                                    };
+                                if keyed_name.is_some_and(|key| !name.eq_ignore_ascii_case(key)) {
+                                    continue;
+                                }
+                                let candidate_source = if selector
+                                    .eq_ignore_ascii_case("MATCHED_VARS_NAMES")
+                                    || matched_plural.is_some_and(|(family, _)| {
+                                        family.eq_ignore_ascii_case("MATCHED_VARS_NAMES")
+                                    }) {
+                                    name.as_slice()
+                                } else {
+                                    value.as_slice()
+                                };
                                 has_candidate = true;
                                 let transformed = apply_rule_transformations(
                                     candidate_source,
@@ -424,8 +437,8 @@ pub(super) fn request_headers(
                                     }
                                     MethodOperator::IpMatch(matcher) => matcher.evaluate(candidate),
                                     MethodOperator::Custom(operator) => operator
-                                        .evaluate(candidate, operator_parameter)
-                                        .map_err(crate::TransactionError::Operator)?,
+                                        .try_evaluate(candidate, operator_parameter)
+                                        .map_err(crate::extension::OperatorFailure::into_transaction_error)?,
                                     MethodOperator::Regex { regex, .. } => {
                                         let found = match_regex_operand(
                                             operator,
@@ -473,8 +486,8 @@ pub(super) fn request_headers(
                                 let candidate = transformed.as_ref();
                                 let matched = match operator {
                                     MethodOperator::Custom(op) => op
-                                        .evaluate(candidate, operator_parameter)
-                                        .map_err(crate::TransactionError::Operator)?,
+                                        .try_evaluate(candidate, operator_parameter)
+                                        .map_err(crate::extension::OperatorFailure::into_transaction_error)?,
                                     MethodOperator::UnconditionalMatch => true,
                                     MethodOperator::String(op) => {
                                         op.evaluate(candidate, operator_parameter)
@@ -538,7 +551,23 @@ pub(super) fn request_headers(
                                     .map_err(TransactionError::Variable)
                             })
                             .transpose()?
-                            .flatten();
+                            .flatten()
+                            .map(|values| {
+                                let excluded = custom_exclusions
+                                    .get(selector_index)
+                                    .map(Vec::as_slice)
+                                    .unwrap_or_default();
+                                values
+                                    .into_iter()
+                                    .filter(|value| {
+                                        value.key.as_ref().is_none_or(|key| {
+                                            !excluded
+                                                .iter()
+                                                .any(|name| name.eq_ignore_ascii_case(key))
+                                        })
+                                    })
+                                    .collect::<Vec<_>>()
+                            });
                         let candidate_values = if selector.eq_ignore_ascii_case("RULE:rev")
                             || selector.eq_ignore_ascii_case("RULE.rev")
                         {
@@ -731,8 +760,8 @@ pub(super) fn request_headers(
                                 for candidate in &candidates {
                                     let matched = match operator {
                                         MethodOperator::Custom(op) => op
-                                            .evaluate(candidate, operator_parameter)
-                                            .map_err(crate::TransactionError::Operator)?,
+                                            .try_evaluate(candidate, operator_parameter)
+                                            .map_err(crate::extension::OperatorFailure::into_transaction_error)?,
                                         MethodOperator::UnconditionalMatch => true,
                                         MethodOperator::String(op) => {
                                             op.evaluate(candidate, operator_parameter)
@@ -886,8 +915,10 @@ pub(super) fn request_headers(
                                 let subject = candidate.as_slice();
                                 let current = match operator {
                                     MethodOperator::Custom(op) => op
-                                        .evaluate(subject, &rhs)
-                                        .map_err(crate::TransactionError::Operator)?,
+                                        .try_evaluate(subject, &rhs)
+                                        .map_err(
+                                        crate::extension::OperatorFailure::into_transaction_error,
+                                    )?,
                                     MethodOperator::UnconditionalMatch => true,
                                     MethodOperator::String(op) => op.evaluate(subject, &rhs),
                                     MethodOperator::Numeric(op) => op.evaluate(subject, &rhs),
@@ -1917,6 +1948,7 @@ mod tests {
             Rule {
                 condition: RuleCondition::RequestVariables {
                     custom_variables: vec![None],
+                    custom_exclusions: vec![Vec::new()],
                     selectors: vec!["REQUEST_METHOD".into()],
                     compiled_targets: None,
                     operator: MethodOperator::String(crate::operators::StringOperator::Streq),
@@ -1944,6 +1976,7 @@ mod tests {
             Rule {
                 condition: RuleCondition::RequestVariables {
                     custom_variables: vec![None],
+                    custom_exclusions: vec![Vec::new()],
                     selectors: vec!["REQUEST_METHOD".into()],
                     compiled_targets: None,
                     operator: MethodOperator::String(crate::operators::StringOperator::Streq),
@@ -1971,6 +2004,7 @@ mod tests {
             Rule {
                 condition: RuleCondition::RequestVariables {
                     custom_variables: vec![None],
+                    custom_exclusions: vec![Vec::new()],
                     selectors: vec!["REQUEST_METHOD".into()],
                     compiled_targets: None,
                     operator: MethodOperator::String(crate::operators::StringOperator::Streq),
@@ -2108,6 +2142,7 @@ mod tests {
         let make = |id, actions| Rule {
             condition: RuleCondition::RequestVariables {
                 custom_variables: vec![None],
+                custom_exclusions: vec![Vec::new()],
                 selectors: vec!["REQUEST_METHOD".into()],
                 compiled_targets: None,
                 operator: MethodOperator::String(crate::operators::StringOperator::Streq),

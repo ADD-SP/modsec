@@ -1,6 +1,8 @@
 #include <modsecurity/modsecurity.h>
 #include <modsecurity/rules_set.h>
 #include <modsecurity/transaction.h>
+#include <modsecurity/rule_message.h>
+#include <modsecurity/rule_with_actions.h>
 #include <iostream>
 #include <memory>
 #include <string>
@@ -11,28 +13,32 @@
 int main() {
     const auto fixture = std::filesystem::path(__FILE__).parent_path() / "fixtures.rules";
     std::ifstream input(fixture, std::ios::binary);
-    std::ostringstream bytes;
-    bytes << input.rdbuf();
-    if (!input || bytes.str().empty()) { std::cerr << "cannot read shared fixture: " << fixture << '\n'; return 1; }
+    std::ostringstream bytes; bytes << input.rdbuf();
+    if (!input || bytes.str().empty()) { std::cerr << "FIXTURE_READ_ERROR " << fixture << '\n'; return 1; }
     modsecurity::ModSecurity engine;
     engine.setConnectorInformation("ordinary-labels/1");
     modsecurity::RulesSet rules;
-    if (rules.load(bytes.str().c_str()) < 0) { std::cerr << "rules rejected: " << rules.getParserError() << '\n'; return 2; }
-    for (const char *uri : {"/fruit/apple", "/fruit/pear", "/fruit/apple"}) {
+    if (rules.load(bytes.str().c_str()) < 0) { std::cerr << "LOAD_ERROR " << rules.getParserError() << '\n'; return 2; }
+    for (const auto &[method, fruit] : {std::pair{"GET", "pear"}, {"POST", "pear"}, {"GET", "pear"}, {"GET", "apple"}}) {
         modsecurity::Transaction tx(&engine, &rules, nullptr);
-        int connection = tx.processConnection("127.0.0.1", 12345, "127.0.0.1", 80);
-        int request = connection < 0 ? connection : tx.processURI(uri, "GET", "1.1");
-        int phase = request < 0 ? request : tx.processRequestHeaders();
-        modsecurity::ModSecurityIntervention intervention{};
-        const bool has_intervention = tx.intervention(&intervention);
-        std::cout << "uri=" << uri << " connection=" << connection << " setup=" << request
-                  << " phase_raw=" << phase << " intervention=" << has_intervention;
-        if (has_intervention) std::cout << " status=" << intervention.status;
-        std::cout << '\n';
-        if (connection < 0 || request < 0 || phase < 0) return 3;
+        const int connection = tx.processConnection("127.0.0.1", 12345, "127.0.0.1", 80);
+        const int setup = connection < 0 ? connection : tx.processURI("/fruit/item", method, "1.1");
+        const int header = setup < 0 ? setup : tx.addRequestHeader("X-Fruit", fruit);
+        const int phase = header < 0 ? header : tx.processRequestHeaders();
+        if (connection < 0 || setup < 0 || header < 0 || phase < 0) { std::cerr << "INVOCATION_ERROR method=" << method << " returns=" << connection << ',' << setup << ',' << header << ',' << phase << '\n'; return 3; }
+        std::cout << "method=" << method << " uri=/fruit/item fruit=" << fruit << " phase_raw=" << phase << " messages=" << tx.m_rulesMessages.size() << '\n';
+        const bool matched = std::string(fruit) == "pear";
+        if (tx.m_rulesMessages.size() != (matched ? 1u : 0u)) { std::cerr << "MESSAGE_COUNT_MISMATCH\n"; return 4; }
+        if (matched) {
+            const auto &m = tx.m_rulesMessages.front();
+            std::cout << "  id=" << m.m_rule.m_ruleId << " msg=" << m.m_message << " data=" << m.m_data << " tags=";
+            for (const auto &tag : m.m_tags) std::cout << '[' << tag << ']';
+            std::cout << '\n';
+            if (m.m_rule.m_ruleId != 6501 || m.m_message != "fruit label" || m.m_data != "fruit-data" || m.m_tags.size() != 2 || m.m_tags.front() != "fruit:synthetic" || m.m_tags.back() != "fruit:ordered") { std::cerr << "MESSAGE_CONTENT_MISMATCH\n"; return 5; }
+            if (m.m_isDisruptive) { std::cerr << "PASS_RULE_DISRUPTED\n"; return 6; }
+        }
     }
     modsecurity::RulesSet rejected;
-    const int reject = rejected.load("SecRuleEngine InvalidMode\n");
-    if (reject >= 0) { std::cerr << "invalid rule unexpectedly accepted\n"; return 4; }
-    std::cout << "reject-control=raw_load=" << reject << "; parser_error=" << rejected.getParserError() << "; transaction=not-created\n";
+    if (rejected.load("SecRuleEngine InvalidMode\n") >= 0) { std::cerr << "NEGATIVE_CONTROL_UNEXPECTEDLY_ACCEPTED\n"; return 7; }
+    std::cout << "reject-control=load-error parser_error=" << rejected.getParserError() << " transaction=not-created\n";
 }
