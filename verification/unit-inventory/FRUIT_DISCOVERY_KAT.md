@@ -1,0 +1,3 @@
+# Five-case fruit discovery KAT
+
+This verification-only KAT binds exact bytes for two ordinary `contains` cases and three `lowercase`/`none` cases (including empty input) to the existing `extract.extract` discovery schema. It retains source bytes, SHA-256 digests, category/path/ordinal identity, and uses the real `paired_report.report` interface. It performs no producer execution, engine tests, inventory run, or official-case access. Missing observations stay unavailable and are not treated as passing/equal. Run the focused offline KAT with `python3 -m unittest -v test_fruit_batch_ledger.py` from this directory.
