@@ -1,0 +1,4 @@
+Source: /opt/modsecurity-3.0.17 and /usr/local libmodsecurity 3.0.17
+Fixture: rules.conf (isolated local rules; synthetic methods only)
+Expected by paired Rust regression: rule loads; POST produces deny status 451/rule 71003; fresh GET continues.
+Native v3.0.17: NOT YET MEASURED (must not be inferred from Rust result).

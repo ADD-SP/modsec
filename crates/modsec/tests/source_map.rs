@@ -86,7 +86,18 @@ fn generated_statement_and_target_parsers_keep_spans_and_typed_failures() {
     );
     assert_eq!(targets[0].span, 1..11);
     assert!(target_list::parse("ARGS|:fruit").is_err());
-    assert!(statement::parse("SecRule REQUEST_METHOD @streq GET \"id:1\"").is_err());
+    let bare = "SecRule REQUEST_METHOD @streq GET \"id:71003,phase:1,pass,log,msg:'fruit label'\"";
+    let parsed = statement::parse(bare).unwrap();
+    assert_eq!(parsed.operator, "@streq GET");
+    assert_eq!(&bare[parsed.span], bare);
+    for malformed in [
+        "SecRule REQUEST_METHOD @streq",
+        "SecRule REQUEST_METHOD @streq \"id:1,phase:1,pass\"",
+        "SecRule REQUEST_METHOD @streq GET trailing \"id:1\"",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:1\" trailing",
+    ] {
+        assert!(statement::parse(malformed).is_err(), "accepted {malformed:?}");
+    }
 
     let bad = Engine.load("SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq GET\" \"id:71002,phase:1,unknown\"\n").unwrap_err();
     assert_eq!(bad.kind(), LoadErrorKind::Unsupported);
