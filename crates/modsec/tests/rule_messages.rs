@@ -1,5 +1,5 @@
 //! Transaction-local rule message and log action behavior.
-use modsec::{Engine, Outcome, Request, Severity};
+use modsec::{Engine, MatchReason, Outcome, Request, Severity};
 
 /// Keeps the exact public GAP-0001 input as a positive engine regression.
 #[test]
@@ -22,10 +22,57 @@ fn gap_0001_exact_fixture_loads_and_records_message_on_matching_transaction() {
         Some("paired diagnostic")
     );
     assert_eq!(post.messages()[0].logdata, None);
+    assert_eq!(
+        post.message_match_reason(0),
+        Some(&MatchReason::RequestMethodEquals {
+            method: b"POST".to_vec(),
+            expected: b"POST".to_vec(),
+        })
+    );
 
     let mut get = rules.transaction(Request::new("GET"));
     assert_eq!(get.process_request_headers().unwrap(), Outcome::Continue);
     assert!(get.messages().is_empty());
+}
+
+#[test]
+fn reason_belongs_to_saved_record_even_without_msg_text() {
+    let rules = Engine
+        .load(
+            "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq POST\" \"id:14,phase:1,pass,log\"\n",
+        )
+        .unwrap();
+    let mut post = rules.transaction(Request::new("POST"));
+    assert_eq!(post.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(post.messages().len(), 1);
+    assert_eq!(post.messages()[0].message, None);
+    assert_eq!(
+        post.message_match_reason(0),
+        Some(&MatchReason::RequestMethodEquals {
+            method: b"POST".to_vec(),
+            expected: b"POST".to_vec(),
+        })
+    );
+
+    let mut get = rules.transaction(Request::new("GET"));
+    assert_eq!(get.process_request_headers().unwrap(), Outcome::Continue);
+    assert!(get.messages().is_empty());
+}
+
+#[test]
+fn omits_raw_byte_reason_when_rule_transforms_the_method() {
+    let rules = Engine
+        .load(
+            "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq FUJI\" \"id:15,phase:1,pass,log,t:uppercase\"\n",
+        )
+        .unwrap();
+    let mut transaction = rules.transaction(Request::new("fuji"));
+    assert_eq!(
+        transaction.process_request_headers().unwrap(),
+        Outcome::Continue
+    );
+    assert_eq!(transaction.messages().len(), 1);
+    assert_eq!(transaction.message_match_reason(0), None);
 }
 
 #[test]
@@ -573,6 +620,63 @@ fn accuracy_maturity_first_action_wins_for_both_loader_paths() {
             Some("repeated rule")
         ]
     );
+}
+
+#[test]
+fn quoted_accuracy_and_maturity_are_independent_metadata_fields() {
+    // Both lowering paths must preserve the native quoted-pair behavior while
+    // retaining the shared-slot behavior for unquoted operands. Assert the
+    // surrounding message record too, so this projection cannot disturb other
+    // action metadata.
+    let variants = [
+        ("accuracy:'7',maturity:'8'", Some(7), Some(8)),
+        ("mAtUrItY:'7',AcCuRaCy:'8'", Some(8), Some(7)),
+        ("maturity:'8',accuracy:'7'", Some(7), Some(8)),
+        ("accuracy:7,maturity:8", Some(7), Some(0)),
+        ("maturity:8,accuracy:7", Some(0), Some(8)),
+        // The bare scanner path retains the first action's metadata field;
+        // it does not clear that field when later bare actions are seen.
+        ("maturity:8,accuracy:7,maturity:9", Some(0), Some(8)),
+        ("accuracy:1,accuracy:2,maturity:3", Some(1), Some(0)),
+        ("maturity:1,maturity:2,accuracy:3", Some(0), Some(1)),
+        ("accuracy:'7',maturity:8", Some(7), Some(0)),
+        ("accuracy:'7'", Some(7), Some(0)),
+        ("maturity:'8'", Some(0), Some(8)),
+    ];
+    for directive in ["SecAction", "SecRule REQUEST_METHOD \"@streq POST\""] {
+        for (index, (labels, accuracy, maturity)) in variants.iter().enumerate() {
+            let id = 9901 + index as u32;
+            let source = format!(
+                "SecRuleEngine On\n{directive} \"id:{id},phase:1,pass,msg:'ordinary label',logdata:'ordinary data',tag:'kind:synthetic',rev:'r1',ver:'v1',severity:WARNING,{labels}\"\n"
+            );
+            let rules = Engine
+                .load(&source)
+                .unwrap_or_else(|error| panic!("{source}: {error}"));
+            let mut tx = rules.transaction(Request::new("POST"));
+            tx.process_request_headers().unwrap();
+            assert_eq!(tx.messages().len(), 1, "{directive} {labels}");
+            let message = &tx.messages()[0];
+            assert_eq!(message.accuracy, *accuracy, "{directive} {labels}");
+            assert_eq!(message.maturity, *maturity, "{directive} {labels}");
+            assert_eq!(message.rule_id, id);
+            assert_eq!(message.message.as_deref(), Some("ordinary label"));
+            assert_eq!(message.logdata.as_deref(), Some("ordinary data"));
+            assert_eq!(message.tags, ["kind:synthetic"]);
+            assert_eq!(message.revision.as_deref(), Some("r1"));
+            assert_eq!(message.version.as_deref(), Some("v1"));
+            assert_eq!(message.severity, Some(Severity::Warning));
+        }
+    }
+
+    // The public v3.0.17 loader rejects an unquoted accuracy followed by a
+    // quoted maturity for either directive (the opposite mixed orientation
+    // above loads and projects 7/0). Keep that load asymmetry observable.
+    for directive in ["SecAction", "SecRule REQUEST_METHOD \"@streq POST\""] {
+        let source = format!(
+            "SecRuleEngine On\n{directive} \"id:9910,phase:1,pass,accuracy:7,maturity:'8'\"\n"
+        );
+        assert!(Engine.load(&source).is_err(), "{directive}: {source}");
+    }
 }
 
 #[test]

@@ -214,6 +214,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "ordinary-labels-rust"
+version = "0.1.0"
+dependencies = [
+ "modsec",
+]
+
+[[package]]
 name = "pcre2"
 version = "0.2.11"
 source = "registry+https://github.com/rust-lang/crates.io-index"
