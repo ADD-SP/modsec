@@ -3223,3 +3223,68 @@ fn xml_projected_arguments_survive_later_phases_and_host_readback() {
         );
     }
 }
+
+#[test]
+fn explicit_json_processor_obeys_no_files_limit_and_is_transaction_local() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRequestBodyAccess On\n",
+        "SecRequestBodyLimit 100\n",
+        "SecRequestBodyNoFilesLimit 13\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:98120,phase:1,pass,ctl:requestBodyProcessor=JSON\"\n",
+        "SecRule REQBODY_ERROR \"@eq 1\" \"id:98121,phase:2,deny,status:409\"\n",
+        "SecRule ARGS:json.label \"@streq x\" \"id:98122,phase:2,deny,status:418\"\n",
+    )).unwrap();
+    let headers = [Header {
+        name: b"Content-Type",
+        value: b"application/json",
+    }];
+    // Same ordinary JSON field, with harmless JSON whitespace to vary encoded length.
+    for (body, over) in [
+        (br#"{"label":"x"}"#.as_slice(), false),
+        (br#"{ "label":"x"}"#, true),
+    ] {
+        let mut tx = rules.transaction(
+            Request::new("POST")
+                .with_headers(&headers)
+                .with_request_body(body),
+        );
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        let result = tx.process_request_body().unwrap();
+        if over {
+            assert_eq!(
+                result,
+                Outcome::Deny {
+                    status: 409,
+                    rule_id: 98121
+                }
+            );
+            assert!(
+                tx.request_body_arguments()
+                    .is_none_or(|args| args.is_empty())
+            );
+        } else {
+            assert_eq!(
+                result,
+                Outcome::Deny {
+                    status: 418,
+                    rule_id: 98122
+                }
+            );
+            assert!(!tx.request_body_error());
+        }
+    }
+    let mut fresh = rules.transaction(
+        Request::new("POST")
+            .with_headers(&headers)
+            .with_request_body(br#"{"label":"x"}"#),
+    );
+    assert_eq!(fresh.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(
+        fresh.process_request_body().unwrap(),
+        Outcome::Deny {
+            status: 418,
+            rule_id: 98122
+        }
+    );
+}
