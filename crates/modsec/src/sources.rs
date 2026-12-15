@@ -80,9 +80,14 @@ fn expand(
     stack.push(canonical.clone());
     for (index, line) in text.lines().enumerate() {
         let trimmed = line.trim();
-        if trimmed == "Include"
-            || trimmed.starts_with("Include ")
-            || trimmed.starts_with("Include\t")
+        if trimmed
+            .get(..7)
+            .is_some_and(|head| head.eq_ignore_ascii_case("Include"))
+            && (trimmed.len() == 7
+                || trimmed
+                    .as_bytes()
+                    .get(7)
+                    .is_some_and(u8::is_ascii_whitespace))
         {
             // Keep one expanded-source line for the directive so parser line
             // numbers continue to index the source-origin table.
@@ -226,7 +231,7 @@ mod tests {
         fs::create_dir_all(dir.join("nested")).unwrap();
         fs::write(
             dir.join("main.conf"),
-            "SecRuleEngine On\nInclude nested/rules.conf\n",
+            "SecRuleEngine On\niNcLuDe nested/rules.conf\n",
         )
         .unwrap();
         fs::write(

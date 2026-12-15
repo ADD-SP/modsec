@@ -56,3 +56,20 @@ g++ -std=c++17 verification/gaps/xml-args-leaf-native-matrix.cpp $(pkg-config --
 For single nested, single root-level, repeated nested, and nested-with-attribute leaves, native phase 2 was reachable: `REQUEST_METHOD @streq POST` denied with 403. Aggregate `ARGS @streq apple` also denied. The expanded matrix directly probes `ARGS:xml.root.fruit`, `ARGS:xml.fruit`, and `ARGS:fruit`, plus exact corresponding `ARGS_NAMES` labels. Nested text matches only `xml.root.fruit`; root-level text matches `xml.fruit` for both `ARGS` and `ARGS_NAMES`. The simple attribute does not alter the element-text key. This reproduces the full-path model with a positive control and aggregate comparison. Separate public matched-rule logging (`xml-args-matched-name-log.cpp/.out`) independently identifies the nested key as `ARGS:xml.root.fruit`. Earlier probes omitted the actual full-path nested key, so their negative result did not establish absent arguments or disprove projection.
 
 The historical #344 repeated-leaf paired observation remains preserved above, but its fruit-name interpretation was underdetermined: it used the presumed `xml.fruit` nested key and lacked a working native positive control. The corrected matrix establishes phase-2 reachability, and discriminates nested vs root-level names. Rust's existing keyed tests exercise nested `xml.root.fruit` and root-level `xml.fruit`, reject the obsolete nested key, and retain repeated values in order. Targeted Rust recheck: `cargo test --locked -p modsec --test request_fields xml_` passed (6 tests). For this simple element-text scope, the discrepancy arose from harness/key assumption, not a product mismatch; complete element-path projection aligns with directly observed native keys. No production change is justified.
+
+## T-709 verification correction and fresh paired run
+
+Review of issue comments #399/7726046184 and #399/7726241903 identified a residual verification defect: the checked-in native matrix selected `ARGS_NAMES` RHS `xml.fruit` for every body. That made its nested `ARGS_NAMES` cases negative controls rather than a direct full-path positive. The matrix source is corrected to use the per-input expected full name (`xml.root.fruit` for nested and repeated leaves; `xml.fruit` for a root leaf), while retaining the obsolete selector controls. The `.out` beside it is regenerated from that source, preserving earlier history in Git. No engine files were changed.
+
+Reproduction in the supplied workspace, against the installed unmodified public native client:
+
+```sh
+pkg-config --modversion modsecurity   # 3.0.17
+g++ -std=c++17 verification/gaps/xml-args-leaf-native-matrix.cpp $(pkg-config --cflags --libs modsecurity) -o /tmp/xmlmatrix
+/tmp/xmlmatrix > verification/gaps/xml-args-leaf-native-matrix.out
+cargo test --locked -p modsec --test request_fields xml_
+```
+
+Native fresh-run observations: for root `<fruit>apple</fruit>`, `ARGS_NAMES:xml.fruit @streq xml.fruit` matches (403), while `ARGS_NAMES:fruit` does not. For nested single and repeated `<root><fruit>apple</fruit>...</root>`, `ARGS_NAMES:xml.root.fruit @streq xml.root.fruit` matches (403), while obsolete `ARGS_NAMES:xml.fruit` and `ARGS_NAMES:fruit` do not. The keyed `ARGS` cases show the same root/full-path split; `REQUEST_METHOD @streq POST` remains an active phase-2 403 control in each case. Exact paired rows, including loaded count and hit/status, are retained in the raw output. Rust targeted regressions passed 6/6 and cover full-path positive, obsolete-name negative, root-level mapping, and repeated values.
+
+This closes the identified false-negative control defect and supplies direct native known-answer positives for root and nested input alongside obsolete-name negatives. It does not broaden the scope beyond these benign well-formed local XML text cases. No malformed XML, DTD/entities, external resources, security behavior, or corpus was tested; no general XML compatibility claim follows.
