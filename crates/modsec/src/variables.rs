@@ -545,7 +545,7 @@ impl RequestVariables {
                     bytes: Cow::Owned(body.len().to_string().into_bytes()),
                 }]
             }),
-            b"UNIQUE_ID" => request.unique_id().and_then(one),
+            b"UNIQUE_ID" => request.effective_unique_id().and_then(one),
             // ModSecurity's REMOTE_HOST is the host-provided remote address;
             // it does not perform reverse DNS lookup.
             b"REMOTE_ADDR" | b"REMOTE_HOST" => request.remote_addr().and_then(one),

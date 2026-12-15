@@ -434,7 +434,7 @@ impl TransactionState {
             }
             if reference.eq_ignore_ascii_case("UNIQUE_ID") {
                 let value = request
-                    .and_then(crate::Request::unique_id)
+                    .and_then(crate::Request::effective_unique_id)
                     .ok_or_else(|| StateError::MissingVariable(reference.to_owned()))?;
                 output.extend_from_slice(value);
                 remaining = &after[end + 1..];
