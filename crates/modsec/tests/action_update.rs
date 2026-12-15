@@ -235,3 +235,22 @@ fn missing_id_transformation_update_is_a_noop() {
     assert_eq!(tx.messages().len(), 1);
     assert_eq!(tx.messages()[0].message.as_deref(), Some("apple"));
 }
+
+#[test]
+fn transformed_match_is_retained_and_its_label_is_consumable_downstream() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@streq APPLE\" \"id:42330,phase:1,pass,t:lowercase,msg:'matched %{MATCHED_VAR}',setvar:TX.fruit=%{MATCHED_VAR}\"\n",
+            "SecRuleUpdateActionById 42330 \"t:uppercase\"\n",
+            "SecRule TX:fruit \"@streq APPLE\" \"id:42331,phase:1,pass,msg:'downstream fruit'\"\n",
+        ))
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("apple"));
+    tx.process_request_headers().unwrap();
+    assert_eq!(tx.messages().len(), 2);
+    assert_eq!(tx.messages()[0].rule_id, 42330);
+    assert_eq!(tx.messages()[0].message.as_deref(), Some("matched APPLE"));
+    assert_eq!(tx.messages()[1].rule_id, 42331);
+    assert_eq!(tx.messages()[1].message.as_deref(), Some("downstream fruit"));
+}
