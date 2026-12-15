@@ -3558,7 +3558,10 @@ impl<'s, 'r> Transaction<'s, 'r> {
             .iter()
             .position(|byte| *byte == b':')
             .map(|index| &selector[index + 1..]);
-        if is_post && let Some(arguments) = self.request_body_arguments.as_deref() {
+        if is_post
+            && self.request_body_processor != "XML"
+            && let Some(arguments) = self.request_body_arguments.as_deref()
+        {
             return Ok(Some(
                 arguments
                     .iter()
@@ -3979,7 +3982,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
         let query_arguments = query_arguments
             .as_deref()
             .or(self.request.query_arguments());
-        let is_json = self.request_body_processor == "JSON";
+        let is_json = matches!(self.request_body_processor.as_str(), "JSON" | "XML");
         let request = if is_json {
             match (query_arguments, body_arguments.as_deref()) {
                 (Some(query), Some(body)) => request
@@ -4345,7 +4348,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             None
         };
         let request = if let Some(arguments) = body_arguments.as_deref() {
-            if self.request_body_processor == "JSON" {
+            if matches!(self.request_body_processor.as_str(), "JSON" | "XML") {
                 request.with_json_arguments(arguments)
             } else {
                 request.with_argument_sources(request.query_arguments(), Some(arguments))
