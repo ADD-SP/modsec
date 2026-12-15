@@ -110,7 +110,8 @@ def convert_rust(raw: str, source: dict[str, Any]) -> list[dict[str, Any]]:
                 index = int(f[1])
             except ValueError as exc:
                 raise ValueError("invalid Rust stage ordinal") from exc
-            if index < 0 or f[3] == "error" or f[3] not in {"Continue", "Deny {", "RequestBodyRejected {", "ResponseBodyRejected {"}:
+            if (index < 0 or f[3] == "error" or not
+                    (f[3] == "Continue" or f[3].startswith(("Deny {", "RequestBodyRejected {", "ResponseBodyRejected {")))):
                 raise ValueError("invalid Rust stage completion record")
             calls.setdefault(index, []).append(f[2])
             if f[2] == "LOGGING":
