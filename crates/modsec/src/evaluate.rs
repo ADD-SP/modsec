@@ -1190,6 +1190,9 @@ pub(super) fn request_headers(
         if let Some((value, name)) = &matched {
             state.set_matched(value.clone(), name.clone());
         }
+        if let Some(severity) = &rule.severity {
+            state.update_highest_severity(severity);
+        }
         // SecAction metadata without `msg` is not a host-visible RuleMessage;
         // keep the established SecRule behavior unchanged.
         let mut message_record = if rule.log
