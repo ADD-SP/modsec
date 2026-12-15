@@ -68,6 +68,31 @@ fn phase_metadata_order_and_rule_message_are_ordinary() {
 }
 
 #[test]
+fn repeated_and_distinct_default_phases_select_the_last_phase_in_engine() {
+    use modsec::{Engine, Request};
+
+    for (metadata, expected_phase) in [
+        ("phase:1,phase:1", "headers"),
+        ("phase:1,phase:2", "body"),
+    ] {
+        let rules = Engine
+            .load(&format!(
+                "SecRuleEngine On\nSecDefaultAction \"{metadata},pass\"\nSecRule REQUEST_METHOD \"@streq GET\" \"id:7019,msg:'fruit apple'\"\n"
+            ))
+            .unwrap();
+        let mut tx = rules.transaction(Request::new("GET"));
+        if expected_phase == "headers" {
+            tx.process_request_headers().unwrap();
+        } else {
+            tx.process_request_headers().unwrap();
+            tx.process_request_body().unwrap();
+        }
+        assert_eq!(tx.messages().len(), 1, "{metadata}");
+        assert_eq!(tx.messages()[0].message.as_deref(), Some("fruit apple"));
+    }
+}
+
+#[test]
 fn engine_compiles_phase_one_default_and_rule_overrides() {
     use modsec::{Engine, Outcome, Request};
     let rules = Engine
