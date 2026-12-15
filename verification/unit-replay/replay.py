@@ -53,6 +53,7 @@ def inventory_rows():
         if item["category"] != "operators":
             continue
         case = item["case"]
+        item = {**item, "original_ordinal_zero_based": item.get("ordinal")}
         yield item, case
 
 
@@ -93,11 +94,22 @@ def snapshot_rows(snapshot_path):
                 raise ValueError("digest mismatch")
             parsed = json.loads(raw)
             cases = parsed if isinstance(parsed, list) else parsed.get("cases") if isinstance(parsed, dict) else None
-            ordinal = meta.get("ordinal")
-            if not isinstance(cases, list) or type(ordinal) is not int or ordinal < 1 or ordinal > len(cases):
+            # `ordinal` remains the historical 1-based entry point. New
+            # inventory rows carry an explicitly named zero-based position;
+            # never guess a convention from the numeric value.
+            if "original_ordinal_zero_based" in meta:
+                ordinal = meta["original_ordinal_zero_based"]
+            else:
+                legacy = meta.get("ordinal")
+                ordinal = legacy - 1 if type(legacy) is int and legacy > 0 else None
+            if not isinstance(cases, list) or type(ordinal) is not int or ordinal < 0 or ordinal >= len(cases):
                 raise ValueError("ordinal unavailable")
-            source_case = cases[ordinal - 1]
-            if source_case != case or record.get("case") != case:
+            source_case = cases[ordinal]
+            # The digest-authenticated source bytes and explicit ordinal bind
+            # each row. A per-record `case` field is legacy single-entry
+            # metadata; when supplied it must agree, but is not required for
+            # multi-entry source snapshots.
+            if source_case != case or ("case" in record and record["case"] != case):
                 raise ValueError("case differs")
         except (KeyError, ValueError, TypeError, UnicodeDecodeError, json.JSONDecodeError):
             yield {**meta, "source_sha256": None}, case, "source_snapshot_unavailable: changed_or_invalid_evidence"
@@ -249,8 +261,10 @@ def main():
             counts["missing"] += error == "missing_adapter_result"
             counts["assertion_pass"] += verdict == "pass"
             counts["assertion_fail"] += verdict == "fail"
-            out.write(json.dumps({"id": f"{meta['category']}:{meta['source']}#{meta['ordinal']}",
-                "category": meta["category"], "source": meta["source"], "ordinal": meta["ordinal"],
+            ordinal = meta.get("original_ordinal_zero_based", meta["ordinal"])
+            out.write(json.dumps({"id": f"{meta['category']}:{meta['source']}#{ordinal}",
+                "category": meta["category"], "source": meta["source"], "ordinal": ordinal,
+                "original_ordinal_zero_based": ordinal,
                 "source_sha256": meta.get("source_sha256"), "case": case,
                 "input": case.get("input"), "param": case.get("param"),
                 "effective_input_hex": upstream_input(case.get("input", "")),
