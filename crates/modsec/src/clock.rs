@@ -243,6 +243,18 @@ fn component_for_zone(
 }
 
 #[cfg(test)]
+fn civil_date_at_zone(zone: &tz::TimeZone, unix_seconds: i64) -> Result<(i32, u8, u8, u8), ClockError> {
+    let offset = zone
+        .find_local_time_type(unix_seconds)
+        .map_err(|error| ClockError::TimeZone(error.into()))?
+        .ut_offset() as i64;
+    let local = unix_seconds
+        .checked_add(offset)
+        .ok_or(ClockError::TimestampOutOfRange)?;
+    civil_date(local.div_euclid(86_400))
+}
+
+#[cfg(test)]
 mod tests {
     use super::*;
 
@@ -392,6 +404,39 @@ mod tests {
         for (stamp, minute, second) in [(0, 0, 0), (59, 0, 59), (60, 1, 0), (3_599, 59, 59)] {
             assert_eq!(component_for_zone(&zone, stamp, 1).unwrap(), minute);
             assert_eq!(component_for_zone(&zone, stamp, 2).unwrap(), second);
+        }
+    }
+
+    #[test]
+    fn fixed_instants_assert_every_civil_component_across_year_rollover() {
+        // 2024-01-01 00:00:00 UTC: Los Angeles is still on the previous year.
+        for (zone_name, stamp, date, time) in [
+            ("UTC0", 1_704_067_200, (2024, 1, 1, 1), (0, 0, 0)),
+            (
+                "PST8",
+                1_704_067_200,
+                (2023, 12, 31, 7),
+                (16, 0, 0),
+            ),
+            ("UTC0", 1_704_153_600, (2024, 1, 2, 2), (0, 0, 0)),
+            (
+                "PST8",
+                1_704_153_600,
+                (2024, 1, 1, 1),
+                (16, 0, 0),
+            ),
+        ] {
+            let zone = tz::TimeZone::from_posix_tz(zone_name).unwrap();
+            assert_eq!(civil_date_at_zone(&zone, stamp).unwrap(), date);
+            assert_eq!(
+                (
+                    component_for_zone(&zone, stamp, 0).unwrap(),
+                    component_for_zone(&zone, stamp, 1).unwrap(),
+                    component_for_zone(&zone, stamp, 2).unwrap(),
+                ),
+                time,
+                "{zone_name} at {stamp}"
+            );
         }
     }
 }
