@@ -4,12 +4,18 @@ use modsec::{Argument, Engine, Header, Outcome, Request};
 fn target_update_metadata_targets_remain_ineffective_as_in_v3_0_17() {
     let cases = [
         (
-            "REQUEST_PROTOCOL", "HTTP/1.1", "REQUEST_PROTOCOL", false,
+            "REQUEST_PROTOCOL",
+            "HTTP/1.1",
+            "REQUEST_PROTOCOL",
+            false,
             Request::new("GET").with_protocol(b"1.1"),
             Request::new("GET").with_protocol(b"2.0"),
         ),
         (
-            "REQUEST_LINE", "GET /fruit HTTP/1.1", "REQUEST_LINE", false,
+            "REQUEST_LINE",
+            "GET /fruit HTTP/1.1",
+            "REQUEST_LINE",
+            false,
             Request::with_uri(b"GET", b"/fruit")
                 .with_protocol(b"1.1")
                 .with_request_line(b"GET /fruit HTTP/1.1"),
@@ -18,7 +24,10 @@ fn target_update_metadata_targets_remain_ineffective_as_in_v3_0_17() {
                 .with_request_line(b"GET /other HTTP/1.1"),
         ),
         (
-            "RESPONSE_CONTENT_TYPE", "text/plain", "RESPONSE_CONTENT_TYPE", true,
+            "RESPONSE_CONTENT_TYPE",
+            "text/plain",
+            "RESPONSE_CONTENT_TYPE",
+            true,
             Request::new("GET")
                 .with_response_status(200)
                 .with_response_headers(&[Header {
@@ -33,7 +42,10 @@ fn target_update_metadata_targets_remain_ineffective_as_in_v3_0_17() {
                 }]),
         ),
         (
-            "RESPONSE_HEADERS:X-Fruit", "apple", "RESPONSE_HEADERS:X-Fruit", true,
+            "RESPONSE_HEADERS:X-Fruit",
+            "apple",
+            "RESPONSE_HEADERS:X-Fruit",
+            true,
             Request::new("GET")
                 .with_response_status(200)
                 .with_response_headers(&[Header {
@@ -62,15 +74,32 @@ fn target_update_metadata_targets_remain_ineffective_as_in_v3_0_17() {
                 .unwrap();
             let mut direct_tx = direct.transaction(request);
             if response {
-                assert_eq!(direct_tx.process_request_headers().unwrap(), Outcome::Continue);
+                assert_eq!(
+                    direct_tx.process_request_headers().unwrap(),
+                    Outcome::Continue
+                );
                 assert_eq!(
                     direct_tx.process_response_headers().unwrap(),
-                    if is_positive { Outcome::Deny { status: 493, rule_id: id } } else { Outcome::Continue }
+                    if is_positive {
+                        Outcome::Deny {
+                            status: 493,
+                            rule_id: id,
+                        }
+                    } else {
+                        Outcome::Continue
+                    }
                 );
             } else {
                 assert_eq!(
                     direct_tx.process_request_headers().unwrap(),
-                    if is_positive { Outcome::Deny { status: 493, rule_id: id } } else { Outcome::Continue }
+                    if is_positive {
+                        Outcome::Deny {
+                            status: 493,
+                            rule_id: id,
+                        }
+                    } else {
+                        Outcome::Continue
+                    }
                 );
             }
 
@@ -83,10 +112,19 @@ fn target_update_metadata_targets_remain_ineffective_as_in_v3_0_17() {
                 .unwrap();
             let mut update_tx = update.transaction(request);
             if response {
-                assert_eq!(update_tx.process_request_headers().unwrap(), Outcome::Continue);
-                assert_eq!(update_tx.process_response_headers().unwrap(), Outcome::Continue);
+                assert_eq!(
+                    update_tx.process_request_headers().unwrap(),
+                    Outcome::Continue
+                );
+                assert_eq!(
+                    update_tx.process_response_headers().unwrap(),
+                    Outcome::Continue
+                );
             } else {
-                assert_eq!(update_tx.process_request_headers().unwrap(), Outcome::Continue);
+                assert_eq!(
+                    update_tx.process_request_headers().unwrap(),
+                    Outcome::Continue
+                );
             }
         }
     }
