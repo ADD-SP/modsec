@@ -555,27 +555,29 @@ impl ActionRegistry {
 }
 
 fn is_builtin_action_name(name: &str) -> bool {
-        [
-            "id",
-            "phase",
-            "deny",
-            "block",
-            "pass",
-            "log",
-            "nolog",
-            "status",
-            "chain",
-            "setvar",
-            "msg",
-            "tag",
-            "severity",
-            "skip",
-            "skipAfter",
-            "ctl",
-            "initcol",
-            "capture",
-            "t",
-        ].iter().any(|builtin| builtin.eq_ignore_ascii_case(name))
+    [
+        "id",
+        "phase",
+        "deny",
+        "block",
+        "pass",
+        "log",
+        "nolog",
+        "status",
+        "chain",
+        "setvar",
+        "msg",
+        "tag",
+        "severity",
+        "skip",
+        "skipAfter",
+        "ctl",
+        "initcol",
+        "capture",
+        "t",
+    ]
+    .iter()
+    .any(|builtin| builtin.eq_ignore_ascii_case(name))
 }
 
 /// Invalid or duplicate action registration.
@@ -648,6 +650,45 @@ mod tests {
             a.register("@bad", Always),
             Err(OperatorRegistrationError::InvalidName(_))
         ));
+    }
+
+    #[test]
+    fn built_in_names_are_rejected_without_reserving_unknown_names() {
+        #[derive(Debug)]
+        struct Label;
+        impl Action for Label {
+            fn execute(&self, _: &mut ActionContext<'_>) -> Result<(), ActionError> {
+                Ok(())
+            }
+        }
+        let mut operators = OperatorRegistry::new();
+        assert!(matches!(
+            operators.register("streq", Always),
+            Err(OperatorRegistrationError::Builtin(_))
+        ));
+        assert!(matches!(
+            operators.register_arc("PMF", Arc::new(Always)),
+            Err(OperatorRegistrationError::Builtin(_))
+        ));
+        operators.register("streq_custom", Always).unwrap();
+
+        let mut transformations = TransformationRegistry::new();
+        transformations
+            .register("normalizePath", Prefix)
+            .unwrap_err();
+        transformations
+            .register_arc("lowercase", Arc::new(Prefix))
+            .unwrap_err();
+        transformations.register("fruit", Prefix).unwrap();
+
+        let mut actions = ActionRegistry::new();
+        assert!(matches!(
+            actions.register("STATUS", Label),
+            Err(ActionRegistrationError::Builtin(_))
+        ));
+        actions
+            .register_arc("fruitAction", Arc::new(Label))
+            .unwrap();
     }
 
     #[derive(Debug)]
