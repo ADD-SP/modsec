@@ -1,0 +1,16 @@
+# Omitted-action continuation boundary
+
+- **Category/status:** semantic difference; corrected implementation on merged #507, compatibility record remains open pending exact-input independent comparison/recheck.
+- **Scope:** an explicit chain continuation whose action field is omitted, especially its boundary before a later `SecRule`. This record does not generalize to other omitted/empty fields or comments.
+- **History and root cause:** public #497 reports `7734384808` and `7734594090` describe the original observation and failed/incomplete comparison attempts. Public #507 corrected the implementation at `f8c28cff435442fa1f5ffdd9580458511f6dac76`; its review identifies the cause: parser preserves “actions omitted,” but default/action compilation treated empty action text as invalid. The correction distinguishes omitted from explicit empty actions and rejects a subsequent rule after the omitted-action chain link. See [#507 review](https://github.com/ADD-SP/modsec/pull/507#pullrequestreview-6351010863), [#507 discussion](https://github.com/ADD-SP/modsec/pull/507#issuecomment-7734988837).
+- **Reduced original input (reported):**
+  ```apache
+  SecRuleEngine On
+  SecRule REQUEST_HEADERS:X-Fruit "@streq plum" "id:6511,phase:1,pass,log,msg:'fruit matched',chain"
+  SecRule REQUEST_METHOD "@streq GET"
+  SecRule REQUEST_METHOD "@streq GET" "id:6512,phase:1,pass,log,msg:'later reader'"
+  ```
+  Native v3.0.17 rejected loading and corrected Rust rejected loading on the later-rule boundary (per T-915 report); no transactions were run for this rejected input. The earlier #497 reports contain an initial faulty/incomplete harness; do not treat their unpaired transaction claims as differential evidence.
+- **Accepted controls:** T-915 reports both public loaders accepted omitted-actions-at-EOF and explicit-empty-at-EOF controls. On those synthetic controls, GET with `X-Fruit: plum` yielded one ID 6511 message (`fruit matched`) and `X-Fruit: apple` yielded no messages in both; the unmodified native loader returned header result 1 and Rust `Continue`. This is the reported limited observation, not a fresh comparison in this PR. T-915 explicitly did not run the literal original #497 fixture or blank/comment variants.
+- **New discriminator/regression:** `omitted_action_boundary_survives_blank_and_comment_before_following_rule` in `crates/modsec/tests/chained_rules.rs` exercises blank-line and comment-separated later `SecRule` rejection, plus an accepted EOF control asserting retained rule message/identity. These are Rust-only local tests here; paired v3.0.17 outcomes for blank/comment transitions are unavailable. The independent targeted comparison is separately recorded in public #507 comment 7735207027 and is not represented as this PR's recheck.
+- **Evidence and limits:** #497 public reports 7734384808 and 7734594090; #507 corrective implementation/review and T-915 report 7735207027. No corpus input or probing was used for this record. The supplied reports do not contain paired native results for blank/comment transitions or full retained effects on the rejected fixture (which has no transaction). Therefore no independent recheck or gap closure is claimed; exact-input independent recheck remains pending.
