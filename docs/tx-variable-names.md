@@ -28,3 +28,8 @@ for reconstructed cases and the measured v3.0.17 matrix.
 等格式错误仍会报错。本变更不影响 TX 相对算术。
 公开的 `TxReference::parse` 和宿主 lookup 接口同样保留严格名称语法；扩展语法仅用于
 已编译规则。本变更不影响 TX 相对算术。
+
+Measured native v3.0.17 evidence and reconstructed fixtures are recorded in
+[TX member spelling evidence](../verification/gaps/TX-MEMBER-SPELLING-001.md).
+The historical artifacts were unavailable, so those fixtures are not claimed
+as exact reproductions; independent mainline verification remains pending.
