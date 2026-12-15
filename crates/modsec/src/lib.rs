@@ -1150,9 +1150,20 @@ impl Engine {
                     }
                     "SecWebAppId" => {
                         let value = directive.body.trim();
-                        if value.is_empty() || value.starts_with('"') || value.starts_with('\'') {
+                        // v3 accepts the ordinary quoted declaration as a single
+                        // literal label. Keep the unquoted form unchanged; quotes
+                        // are delimiters, not part of the configured value.
+                        let value = if value.starts_with('"') {
+                            value
+                                .strip_prefix('"')
+                                .and_then(|value| value.strip_suffix('"'))
+                                .filter(|value| !value.contains('"'))
+                                .ok_or_else(|| LoadError::new(line, "invalid SecWebAppId value"))?
+                        } else if value.is_empty() || value.starts_with('\'') {
                             return Err(LoadError::new(line, "invalid SecWebAppId value"));
-                        }
+                        } else {
+                            value
+                        };
                         web_app_id = value.to_owned();
                         continue;
                     }
