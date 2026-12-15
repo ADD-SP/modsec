@@ -1644,7 +1644,45 @@ pub(super) fn request_headers(
                 }
             }
         }
-        for action in &rule.actions {
+        // Trial: schedule only adjacent ordinary TX assignments for standalone
+        // query collections. Other actions retain their original dispatch slot.
+        let replay_query = !is_chain
+            && matched_values.len() > 1
+            && matches!(rule.condition,
+                RuleCondition::RequestVariables { ref selectors, .. }
+                    if selectors.iter().all(|selector| {
+                        (if phase == 1 && request.form_arguments().is_none() { &["ARGS", "ARGS_GET"][..] } else { &["ARGS_GET"][..] }).iter().any(|family| {
+                            selector.eq_ignore_ascii_case(family)
+                                || selector.as_bytes().get(..family.len() + 1).is_some_and(|prefix| {
+                                    prefix[..family.len()].eq_ignore_ascii_case(family.as_bytes())
+                                        && prefix.get(family.len()) == Some(&b':')
+                                })
+                        })
+                    })
+            );
+        let replayable = |action: &RuleAction| matches!(action, RuleAction::SetVar { expression } if is_ordinary_tx_setvar(expression));
+        let mut schedule = Vec::new();
+        let mut action_index = 0;
+        while action_index < rule.actions.len() {
+            let mut end = action_index;
+            if replay_query {
+                while end < rule.actions.len() && replayable(&rule.actions[end]) {
+                    end += 1;
+                }
+            }
+            if end > action_index + 1 {
+                for context in &matched_values {
+                    for action in &rule.actions[action_index..end] {
+                        schedule.push((action, Some(context)));
+                    }
+                }
+                action_index = end;
+            } else {
+                schedule.push((&rule.actions[action_index], None));
+                action_index += 1;
+            }
+        }
+        for (action, replay_context) in schedule {
             match action {
                 RuleAction::Pass => {}
                 RuleAction::Custom { action, argument } => {
@@ -2005,7 +2043,10 @@ pub(super) fn request_headers(
                         } else {
                             // A standalone argument/header collection is reduced to one rule match,
                             // while each successful query candidate carries its own TX effect context.
-                            let header_effects: Vec<_> = if !is_chain
+                            let header_effects: Vec<_> = if let Some((value, name)) = replay_context
+                            {
+                                vec![(value.as_slice(), name.as_slice())]
+                            } else if !is_chain
                                 && is_ordinary_tx_setvar(expression)
                                 && !matched_values.is_empty()
                                 && matches!(rule.condition,
@@ -2019,7 +2060,8 @@ pub(super) fn request_headers(
                                                     })
                                             })
                                         })
-                                ) {
+                                )
+                            {
                                 matched_values
                                     .iter()
                                     .map(|(value, name)| (value.as_slice(), name.as_slice()))
