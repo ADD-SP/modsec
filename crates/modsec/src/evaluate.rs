@@ -1414,19 +1414,28 @@ pub(super) fn request_headers(
                     // Standalone collection selectors retain one rule match, but
                     // apply scalar TX effects in successful candidate order, retaining the rule's
                     // first-match truth and singular MATCHED_VAR context.
-                    let header_effects: Vec<_> = if !is_chain
-                        && matches!(condition,
+                    let header_effects: Vec<_> = if matches!(condition,
+                        RuleCondition::RequestVariables { selectors, .. }
+                            if selectors.iter().all(|selector| {
+                                ["REQUEST_HEADERS", "ARGS", "ARGS_GET"].iter().any(|family| {
+                                    selector.eq_ignore_ascii_case(family)
+                                        || selector.as_bytes().get(..family.len() + 1).is_some_and(|prefix| {
+                                            prefix[..family.len()].eq_ignore_ascii_case(family.as_bytes())
+                                                && prefix.get(family.len()) == Some(&b':')
+                                        })
+                                })
+                            })
+                    ) && (!is_chain
+                        || matches!(condition,
                             RuleCondition::RequestVariables { selectors, .. }
                                 if selectors.iter().all(|selector| {
-                                    ["REQUEST_HEADERS", "ARGS", "ARGS_GET"].iter().any(|family| {
-                                        selector.eq_ignore_ascii_case(family)
-                                            || selector.as_bytes().get(..family.len() + 1).is_some_and(|prefix| {
-                                                prefix[..family.len()].eq_ignore_ascii_case(family.as_bytes())
-                                                    && prefix.get(family.len()) == Some(&b':')
-                                            })
-                                    })
+                                    selector.eq_ignore_ascii_case("REQUEST_HEADERS")
+                                        || selector.as_bytes().get(..17).is_some_and(|prefix| {
+                                            prefix[..16].eq_ignore_ascii_case(b"REQUEST_HEADERS")
+                                                && prefix[16] == b':'
+                                        })
                                 })
-                        )
+                        ))
                         && !leaf_matched_contexts.is_empty()
                     {
                         leaf_matched_contexts
