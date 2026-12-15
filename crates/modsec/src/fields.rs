@@ -318,6 +318,12 @@ impl<'a> Request<'a> {
         self
     }
 
+    /// Hide host-staged response bytes until the response-body phase.
+    pub(crate) fn without_response_body(mut self) -> Self {
+        self.response_body = None;
+        self
+    }
+
     /// Response protocol/version bytes, or None when omitted.
     pub fn response_protocol(&self) -> Option<&'a [u8]> {
         self.response_protocol

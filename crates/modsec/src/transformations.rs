@@ -869,12 +869,11 @@ fn hex_decode(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
 
 fn url_encode(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
     let mut output = Vec::with_capacity(value.len().saturating_mul(3));
-    const HEX: &[u8; 16] = b"0123456789ABCDEF";
+    const HEX: &[u8; 16] = b"0123456789abcdef";
     for &byte in value.as_ref() {
         if byte == b' ' {
             output.push(b'+');
-        } else if byte == b'*' || byte.is_ascii_alphanumeric() || matches!(byte, b'-' | b'.' | b'_')
-        {
+        } else if byte == b'*' || byte.is_ascii_alphanumeric() {
             output.push(byte);
         } else {
             output.extend_from_slice(&[b'%', HEX[(byte >> 4) as usize], HEX[(byte & 15) as usize]]);
@@ -1418,15 +1417,15 @@ mod tests {
         );
         assert_eq!(
             apply_transformations(&[b'a', b' ', 0xff], &[Transformation::UrlEncode]).as_ref(),
-            b"a+%FF"
+            b"a+%ff"
         );
         assert_eq!(
             apply_transformations(b"*~", &[Transformation::UrlEncode]).as_ref(),
-            b"*%7E"
+            b"*%7e"
         );
         assert_eq!(
             apply_transformations(b"-._", &[Transformation::UrlEncode]).as_ref(),
-            b"-._"
+            b"%2d%2e%5f"
         );
         assert_eq!(
             apply_transformations(b"fruit", &[Transformation::UrlEncode]).as_ref(),

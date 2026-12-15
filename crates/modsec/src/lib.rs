@@ -1177,6 +1177,16 @@ impl Engine {
                 });
                 continue;
             }
+            if text.trim_start().starts_with("SecRuleUpdateActionById") {
+                let update = statement::parse_action_update(text)
+                    .map_err(|_| LoadError::new(line, "invalid SecRuleUpdateActionById syntax"))?;
+                statements.push(compile::Statement::ActionUpdate {
+                    rule_id: update.rule_id,
+                    actions: update.actions.trim_matches('"').to_owned(),
+                    line,
+                });
+                continue;
+            }
             if let Ok(directive) = statement::parse_directive(text)
                 && directive.name.eq_ignore_ascii_case("SecRuleEngine")
             {
@@ -1744,7 +1754,9 @@ impl<'s, 'r> Transaction<'s, 'r> {
         } else {
             self.request
         };
-        let evaluation_request = evaluation_request.without_response_status();
+        let evaluation_request = evaluation_request
+            .without_response_status()
+            .without_response_body();
         let evaluated = evaluate::request_headers(
             evaluate::EvaluationStage {
                 phase: 1,
@@ -2102,7 +2114,13 @@ impl<'s, 'r> Transaction<'s, 'r> {
             self.observe_phase_number(phase, PhaseBoundary::Started, None);
         }
         let request = if phase < 3 {
-            request.without_response_status()
+            request.without_response_status().without_response_body()
+        } else if phase == 3 {
+            request.without_response_body()
+        } else if phase == 5 && !self.response_body_processed {
+            // Host-staged bytes become rule-visible only after phase four actually
+            // processed them; merely supplying bytes must not expose them to logging.
+            request.without_response_body()
         } else {
             request
         };
