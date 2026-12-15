@@ -1,6 +1,8 @@
 use modsec::{Engine, Outcome, Request};
 
-fn run(rules: &modsec::RuleSet, uri: &[u8]) -> (Option<Vec<u8>>, Vec<(u64, Option<String>)>) {
+type RecordedMessage = (u64, Option<String>);
+
+fn run(rules: &modsec::RuleSet, uri: &[u8]) -> (Option<Vec<u8>>, Vec<RecordedMessage>) {
     let mut tx = rules.transaction(Request::with_uri(b"GET", uri));
     assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
     let value = tx.tx_get("fruit_count").unwrap().map(<[u8]>::to_vec);
