@@ -515,6 +515,32 @@ pub trait Action: Send + Sync + fmt::Debug {
         self.execute_with_argument(context, argument)
     }
 
+    /// Fallible, source-preserving counterpart to [`Action::execute_with_view`].
+    /// Override this opt-in hook to return an arbitrary typed error; the default
+    /// delegates through the legacy hook without changing existing implementors.
+    fn try_execute_with_view(
+        &self,
+        context: &mut ActionContext<'_>,
+        request: Option<&crate::Request<'_>>,
+        phase: crate::defaults::Phase,
+    ) -> Result<(), ActionFailure> {
+        self.execute_with_view(context, request, phase)
+            .map_err(ActionFailure::new)
+    }
+
+    /// Source-preserving argument-bearing counterpart to the legacy argument hook.
+    /// The default retains existing validation and delegation behavior.
+    fn try_execute_with_argument_and_view(
+        &self,
+        context: &mut ActionContext<'_>,
+        argument: &str,
+        request: Option<&crate::Request<'_>>,
+        phase: crate::defaults::Phase,
+    ) -> Result<(), ActionFailure> {
+        self.execute_with_argument_and_view(context, argument, request, phase)
+            .map_err(ActionFailure::new)
+    }
+
     /// Whether this provider accepts literal arguments on an individual use.
     fn supports_arguments(&self) -> bool {
         false
@@ -564,6 +590,26 @@ impl fmt::Display for ActionError {
     }
 }
 impl Error for ActionError {}
+
+/// Custom Action failure retaining its original typed error as an error source.
+#[derive(Debug)]
+pub struct ActionFailure(Box<dyn Error + Send + Sync + 'static>);
+impl ActionFailure {
+    /// Preserve an arbitrary typed provider error.
+    pub fn new(error: impl Error + Send + Sync + 'static) -> Self {
+        Self(Box::new(error))
+    }
+}
+impl fmt::Display for ActionFailure {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        self.0.fmt(f)
+    }
+}
+impl Error for ActionFailure {
+    fn source(&self) -> Option<&(dyn Error + 'static)> {
+        Some(self.0.as_ref())
+    }
+}
 
 /// Per-loader collection of custom action implementations.
 #[derive(Clone, Default)]
