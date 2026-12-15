@@ -1,0 +1,3 @@
+# T-1179 reproducible evidence bundle
+
+This directory contains the English native v3.0.17 public-API comparison record: `client.cpp` (original source), physical `keyed.conf` and `bare.conf`, synthetic input table `uris.txt`, unnormalized observations `keyed.raw` and `bare.raw`, environment and commands, source excerpt, checksums, and the measurement report. No binary is included. See `REPORT.md` for exact scope, results, limitations and non-generalization boundary. Reproduction requires the specified isolated reference image with unchanged local v3.0.17; `reproduce.sh` is the command. SHA-256 checksums are listed in `checksums.txt` (excluding the removed executable).
