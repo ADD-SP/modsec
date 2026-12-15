@@ -16,6 +16,7 @@ pub struct Request<'a> {
     legacy_arguments_supplied: bool,
     query_arguments: Option<&'a [Argument<'a>]>,
     form_arguments: Option<&'a [Argument<'a>]>,
+    json_arguments: Option<&'a [Argument<'a>]>,
     multipart_arguments: Option<&'a [OwnedArgument<'a>]>,
     multipart_part_headers: Option<&'a [Option<&'a [u8]>]>,
     multipart_boundary_quoted: Option<bool>,
@@ -46,6 +47,7 @@ impl<'a> Request<'a> {
             legacy_arguments_supplied: false,
             query_arguments: None,
             form_arguments: None,
+            json_arguments: None,
             multipart_arguments: None,
             multipart_part_headers: None,
             multipart_boundary_quoted: None,
@@ -144,6 +146,16 @@ impl<'a> Request<'a> {
     /// Arguments parsed from the form body, or `None` if no form source was supplied.
     pub fn form_arguments(&self) -> Option<&'a [Argument<'a>]> {
         self.form_arguments
+    }
+
+    /// Arguments parsed from a JSON object request body, when that processor supplied them.
+    pub fn json_arguments(&self) -> Option<&'a [Argument<'a>]> {
+        self.json_arguments
+    }
+
+    pub(crate) fn with_json_arguments(mut self, args: &'a [Argument<'a>]) -> Self {
+        self.json_arguments = Some(args);
+        self
     }
 
     /// Return the source-aware view, with query arguments before form arguments.
