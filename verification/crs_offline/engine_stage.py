@@ -214,6 +214,7 @@ def assess_stage_output(case: object, raw: bytes) -> dict[str, object]:
     diagnostics: list[str] = []
     stored_log_ids: dict[int, list[int]] = {}
     stage_observations: dict[tuple[int, str], list[dict[str, object]]] = {}
+    transcript_observations: list[dict[str, object]] = []
     audit_decisions: dict[int, list[dict[str, str]]] = {}
     load_records = 0
     for line in records:
@@ -229,6 +230,8 @@ def assess_stage_output(case: object, raw: bytes) -> dict[str, object]:
             continue
         if len(fields) < 5:
             problems.append("malformed STAGE record")
+            transcript_observations.append({"channel": "rust_process_result", "raw_record": line,
+                                            "status": "invalid"})
             continue
         actual.append((fields[1], fields[2], fields[3]))
         try:
@@ -236,9 +239,11 @@ def assess_stage_output(case: object, raw: bytes) -> dict[str, object]:
         except ValueError:
             problems.append("invalid stage identity")
             continue
-        stage_observations.setdefault((stage_number, fields[2]), []).append({
+        observation = {
             "stage_index": stage_number, "phase": fields[2],
-            "channel": "rust_process_result", "result": fields[3], "raw_record": line})
+            "channel": "rust_process_result", "result": fields[3], "raw_record": line}
+        transcript_observations.append(observation)
+        stage_observations.setdefault((stage_number, fields[2]), []).append(observation)
         if fields[2] == "LOGGING" and fields[3] != "error":
             audit_values = [v for v in fields[4:-1] if v.startswith("audit=")]
             if len(audit_values) != 1 or audit_values[0] not in {"audit=true", "audit=false", "audit=unavailable"}:
@@ -281,13 +286,11 @@ def assess_stage_output(case: object, raw: bytes) -> dict[str, object]:
             problems.append("unknown stage status")
             break
     ordered_outcomes = []
-    for stage in case.stages:
-        for phase in ("HEADERS", "BODY", "RESPONSE_HEADERS", "RESPONSE_BODY", "LOGGING"):
-            rows = stage_observations.get((stage.index, phase), [])
-            if rows:
-                ordered_outcomes.append({"stage_index": stage.index, "phase": phase,
-                    "observations": rows,
-                    "audit_decisions": audit_decisions.get(stage.index, []) if phase == "LOGGING" else []})
+    for observation in transcript_observations:
+        row = dict(observation)
+        if row.get("phase") == "LOGGING":
+            row["audit_decisions"] = audit_decisions.get(row.get("stage_index"), [])
+        ordered_outcomes.append(row)
     stage_records = []
     for stage in case.stages:
         logging_seen = any(number == str(stage.index) and phase == "LOGGING"
