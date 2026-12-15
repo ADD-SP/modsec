@@ -496,7 +496,7 @@ pub(super) fn request_headers(
                                     .map_err(TransactionError::VariableResolution)?
                                     .unwrap_or_default(),
                             )
-                        } else if selector.eq_ignore_ascii_case("RESPONSE_PROTOCOL") && phase != 3 {
+                        } else if selector.eq_ignore_ascii_case("RESPONSE_PROTOCOL") && phase < 3 {
                             None
                         } else if custom_variables
                             .get(selector_index)

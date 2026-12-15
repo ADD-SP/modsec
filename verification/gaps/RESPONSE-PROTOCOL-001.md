@@ -1,9 +1,9 @@
 # RESPONSE-PROTOCOL-001
 
-- Category: missing rule variable (resolved in this change)
-- Status: fixed locally; independent review and native re-verification pending
-- Scope: `RESPONSE_PROTOCOL` scalar target, visibility in response-header phase only
-- Discovery: T-430 / PR #267 at `0551c69f`; source diagnostic was recorded in PR comment `7719647368`.
-- Prior measured discrepancy: the native v3.0.17 public-API probe accepted/evaluated `RESPONSE_PROTOCOL`, while the integrated Rust regression only asserted a load-time `unsupported variable` error and separately tested the host accessor. Thus that regression did not establish rule-variable behavior. Preserve comment `7719647368` as provenance for the original measurement; this record does not claim an independent repeat of that probe.
-- Fix: resolve the borrowed protocol token as a scalar and suppress it outside phase 3. Regression distinguishes `HTTP/1.1` and `HTTP/2`, checks response-phase match, absent value and transaction isolation, verifies phase-one invisibility and retains malformed-syntax rejection plus the host accessor assertion.
-- Evidence/limits: `cargo test --workspace --locked`, `cargo clippy --workspace --all-targets --locked -- -D warnings`, and `cargo +nightly fmt --all -- --check` passed on the published final head per submission evidence; a clean-checkout targeted `cargo test -p modsec --test ported_phase_behaviors --locked` independently passed (27/27). Native v3.0.17 re-comparison remains pending; synthetic local values only, no corpus or external traffic.
+- Category: rule-variable phase visibility discrepancy
+- Status: fixed locally; native public-API comparison and independent review pending
+- Scope: ordinary `RESPONSE_PROTOCOL` target in evaluator phases 3 and 4; phase 5 remains unverified
+- Prior record: T-430 / PR #267 at `0551c69f` measured phase-3 support; source diagnostic is PR comment `7719647368`. The earlier record's phase-3-only suppression was based on that narrow observation, not evidence that phase 4 should hide the already supplied protocol.
+- Change: direct ordinary target resolution now remains available from phase 3 onward; before phase 3 it remains suppressed. It uses the existing borrowed protocol value and leaves macro expansion untouched.
+- Regression: `crates/modsec/tests/response_protocol_lifetime.rs` uses fruit-free benign synthetic labels and verifies phase-1 non-match, phase-3 status-control continuation, phase-4 match, different protocol non-match, omitted protocol non-match, plus transaction-local borrowed value accessor. Existing phase-3 and macro regressions remain intact.
+- Evidence/limits: targeted locked test passed. Native v3.0.17 public lifecycle has not yet been reprobed for phase 4 or phase 5, so this is an implementation hypothesis pending the assigned native observation. No phase-5 support claim is made. Native command/output evidence must be appended before claiming oracle compatibility.
