@@ -171,7 +171,10 @@ def replay(fixture: Path, rules: Path, runner: Path, test_id: str, ordinal: int 
     observed_ordered = []
     callback_ordered = []
     callback_state = "missing"
+    native_calls: dict[int, list[dict[str, object]]] = {}
+    native_call_problems: list[str] = []
     stdout = result.stdout.decode("utf-8", errors="replace")
+    current_native_stage = 1
     for line in stdout.splitlines():
         parts = line.split("\t")
         if parts[0] == "log_callback" and len(parts) > 1:
@@ -185,6 +188,47 @@ def replay(fixture: Path, rules: Path, runner: Path, test_id: str, ordinal: int 
                       "transaction": next((p.split("=", 1)[1] for p in parts[2:] if p.startswith("tx=")), None),
                       "source": "callback"}
             callback_ordered.append(record)
+        elif parts[0] in ("request", "response"):
+            try:
+                if len(parts) < 4 or not parts[2].startswith("intervention=") or not parts[3].startswith("status="):
+                    raise ValueError("truncated call-group fields")
+                stage_number = current_native_stage
+                outcome = int(parts[1])
+            except (ValueError, IndexError):
+                native_call_problems.append(f"malformed native {parts[0]} record: {line}")
+                native_calls.setdefault(current_native_stage, []).append({
+                    "stage_index": current_native_stage, "call_group": parts[0],
+                    "channel": "native_api_call_return", "status": "invalid",
+                    "raw_record": line})
+                continue
+            native_calls.setdefault(stage_number, []).append({
+                "stage_index": stage_number, "call_group": parts[0],
+                "channel": "native_api_call_return", "result": outcome,
+                "raw_record": line})
+        elif parts[0] == "logging":
+            try:
+                if len(parts) < 4 or not parts[3].startswith("stored_channel="):
+                    raise ValueError("truncated logging fields")
+                number, outcome = int(parts[1]), int(parts[2])
+            except ValueError:
+                native_call_problems.append(f"malformed native logging record: {line}")
+                raw_stage = parts[1] if len(parts) > 1 else ""
+                try: bad_stage = int(raw_stage)
+                except ValueError: bad_stage = current_native_stage
+                native_calls.setdefault(bad_stage, []).append({
+                    "stage_index": bad_stage, "call_group": "LOGGING",
+                    "channel": "native_api_call_return", "status": "invalid",
+                    "raw_record": line})
+                continue
+            native_calls.setdefault(number, []).append({
+                "stage_index": number, "call_group": "LOGGING",
+                "channel": "native_api_call_return", "result": outcome,
+                "raw_record": line})
+        elif parts[0] == "stage" and len(parts) >= 2:
+            try:
+                current_native_stage = int(parts[1]) + 1
+            except ValueError:
+                pass
     stage_records = []
     logging_rows = {}
     stage_markers = []
@@ -280,6 +324,15 @@ def replay(fixture: Path, rules: Path, runner: Path, test_id: str, ordinal: int 
             "unsupported_predicates": unsupported_predicates,
             "fixture_sha256": hashlib.sha256(source_bytes).hexdigest(),
             "stage_observations": [{"stage": i + 1, "observed_log_records": records,
+                                    "ordered_native_call_outcomes": native_calls.get(i + 1, []),
+                                    "native_call_observation_status": "invalid" if any(
+                                        row.get("status") == "invalid" for row in native_calls.get(i + 1, []))
+                                        else ("observed" if {row["call_group"] for row in native_calls.get(i + 1, [])} >=
+                                              ({"request", "LOGGING"} | ({"response"} if any(
+                                                  key in case.stages[i].input for key in
+                                                  ("response_status", "response_body", "response_data")) else set()))
+                                              else "unavailable"),
+                                    "native_stage_runner_result": next((line.split("result=", 1)[1] for line in stdout.splitlines() if line.startswith(f"stage\t{i+1}\t")), None),
                                     "observed_log_ids": [r["id"] for r in records] if records is not None else None,
                                     "logging_completed": logging_rows.get(i + 1, False),
                                     "logging_outcome": logging_markers.get(i + 1),
@@ -294,7 +347,8 @@ def replay(fixture: Path, rules: Path, runner: Path, test_id: str, ordinal: int 
             "native_returncode": getattr(result, "returncode", 0),
             "native_stderr": getattr(result, "stderr", b"").decode("utf-8", errors="replace"),
             "native_failure": getattr(result, "stderr", b"").decode("utf-8", errors="replace") if getattr(result, "returncode", 0) else None,
-            "native_output": stdout}
+            "native_output": stdout,
+            "native_call_problems": native_call_problems}
 
 
 def main() -> None:
