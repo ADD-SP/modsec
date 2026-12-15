@@ -125,5 +125,5 @@ fn later_rules() -> modsec::RuleSet {
     let mut c = EngineConfig::new();
     c.actions_mut().register("store", Store).unwrap();
     c.variables_mut().register("read", Read).unwrap();
-    Engine.load_with_config("SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq GO\" \"id:7121,phase:1,pass,store:'pear'\"\nSecRule READ \"@streq pear\" \"id:7122,phase:2,deny,status:403\"", &c).unwrap()
+    Engine.load_with_config("SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq GO\" \"id:7121,phase:1,pass,store:'pear'\"\nSecRule &READ \"@eq 1\" \"id:7122,phase:2,deny,status:403\"", &c).unwrap()
 }
