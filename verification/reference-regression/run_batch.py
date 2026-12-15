@@ -258,19 +258,20 @@ def main():
                                          "stderr": child_output_evidence(result.stderr)}}
                 count(item)
                 print(json.dumps(item, sort_keys=True)); continue
-            if isinstance(parsed_child, dict) and "stages" in parsed_child:
-                try:
-                    observation = parsed_child
-                    if not isinstance(observation, dict):
-                        raise ValueError("child result is not a JSON object")
-                except (json.JSONDecodeError, ValueError) as error:
-                    item = {"source": source, **identity, "status": "failure", "category": "malformed_child_result",
-                            "execution": "child_exit_zero_result_invalid", "raw_case": record,
-                            "reason": str(error),
-                            "child_output": {"stdout": child_output_evidence(result.stdout),
-                                             "stderr": child_output_evidence(result.stderr)}}
-                    count(item)
-                    print(json.dumps(item, sort_keys=True)); continue
+            if result.returncode == 0 and (
+                    not isinstance(parsed_child, dict) or "stages" not in parsed_child
+                    or not isinstance(parsed_child.get("stages"), list)):
+                item = {"source": source, **identity, "status": "failure", "category": "malformed_child_result",
+                        "execution": "child_exit_zero_result_invalid", "raw_case": record,
+                        "expected_key_dispositions": unavailable_expected_keys(
+                            record.get("expected", {}) if isinstance(record, dict) else {}),
+                        "reason": "child result must be an object with a stages array",
+                        "child_output": {"stdout": child_output_evidence(result.stdout),
+                                         "stderr": child_output_evidence(result.stderr)}}
+                count(item)
+                print(json.dumps(item, sort_keys=True)); continue
+            if isinstance(parsed_child, dict):
+                observation = parsed_child
                 item = {"source": source, **identity, "status": "observed", "execution": "child_result_valid",
                         "raw_case": record,
                         "observation": observation,

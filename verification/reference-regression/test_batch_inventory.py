@@ -89,6 +89,23 @@ class BatchInventoryTests(unittest.TestCase):
                              ["child_launch_failure", "child_timeout"])
             self.assertEqual([case["raw_case"]["title"] for case in cases], ["first", "second"])
 
+    def test_non_object_and_non_array_stages_are_malformed_child_results(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            (root / "cases.json").write_text('[{},{}]', encoding="utf-8")
+            rows = self.invoke(root, [
+                subprocess.CompletedProcess([], 0, '[]', ""),
+                subprocess.CompletedProcess([], 0, '{"stages":null}', ""),
+            ])
+            cases = rows[:-1]
+            self.assertEqual([case["category"] for case in cases],
+                             ["malformed_child_result", "malformed_child_result"])
+            self.assertEqual([case["failure_scope"] for case in cases], ["case", "case"])
+            self.assertEqual([case["execution"] for case in cases],
+                             ["child_exit_zero_result_invalid"] * 2)
+            self.assertEqual([case["child_output"]["stdout"]["text"] for case in cases],
+                             ["[]", '{"stages":null}'])
+
 
 if __name__ == "__main__":
     unittest.main()
