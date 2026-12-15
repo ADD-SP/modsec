@@ -1812,10 +1812,12 @@ impl Engine {
                 .strip_prefix('"')
                 .map(|s| s.strip_suffix('"').unwrap_or(s))
                 .unwrap_or("");
+            let actions_omitted = parsed.actions.is_empty();
             statements.push(compile::Statement::Rule {
                 variable: parsed.targets.to_owned(),
                 operator: operator.to_owned(),
                 actions: actions.to_owned(),
+                actions_omitted,
                 line,
                 source_path: rule_source_path,
             });
@@ -3888,7 +3890,7 @@ SecRule MATCHED_VAR "@rx ^$" "id:900092,phase:1,deny,status:419"
             .load(
                 r#"SecRuleEngine On
 SecRule REQUEST_HEADERS:fruit "@streq pear" "id:900083,phase:1,deny,status:453,chain"
-SecRule MATCHED_VARS "@streq pear"
+SecRule MATCHED_VARS "@streq pear" ""
 SecRule MATCHED_VARS "@streq pear" "id:900094,phase:1,deny,status:454"
 "#,
             )

@@ -609,3 +609,22 @@ fn chain_message_uses_effective_literal_metadata_without_changing_starter_identi
     assert_eq!(miss.process_request_headers().unwrap(), Outcome::Continue);
     assert!(miss.messages().is_empty());
 }
+
+#[test]
+fn omitted_action_terminal_chain_link_rejects_a_later_rule_but_empty_list_does_not() {
+    let omitted = concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:7030,phase:1,pass,chain\"\n",
+        "SecRule REQUEST_METHOD \"@streq POST\"\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:7031,phase:1,pass\"\n"
+    );
+    assert!(Engine.load(omitted).is_err());
+
+    let empty = concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:7040,phase:1,pass,chain\"\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"\"\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:7041,phase:1,pass\"\n"
+    );
+    assert!(Engine.load(empty).is_ok());
+}
