@@ -1,9 +1,10 @@
-# ENGINE-MODE-READBACK-001: transaction rule-engine mode host readback
+# ENGINE-MODE-READBACK-001: startup setting provenance readback
 
-- Category: feature; status: regression added.
-- Scope: public Rust transaction API, startup effective rule-engine mode.
-- Discovery: the transaction owned its effective `RuleEngineMode`, but the host had no public getter. Existing outcome/message markers could not directly distinguish or confirm the selected startup state.
-- Expected: `Transaction::rule_engine_mode()` returns the current transaction-owned mode as `RuleEngineMode`, without mutation, before phase 1 and after phases 1 and 2. Explicit DetectionOnly and omitted-setting control values are compared; fresh transactions retain independent message state.
-- Regression: `crates/modsec/tests/phase1.rs::host_readback_reports_transaction_owned_startup_mode_across_phases`.
+- Category: semantic difference; status: permanent regression added.
+- Scope: public Rust transaction API; distinguish explicit startup setting from omission without changing effective behavior.
+- Discovery: public v3.0.17 `Transaction::getRuleEngineState()` returns raw `PropertyNotSetRuleEngine` (3) when omitted and `DetectionOnlyRuleEngine` (2) when explicit. The display string for 3 mentions DetectionOnly fallback, but 3 is a sentinel, not the DetectionOnly enum value.
+- Expected/result: `rule_engine_mode()` remains effective `DetectionOnly` in both cases. `rule_engine_mode_setting()` distinguishes `PropertyNotSet` and `Explicit(DetectionOnly)` at construction and transaction readback. Neither reports Enabled; omission retains the existing DetectionOnly fallback.
+- Public comparison evidence: PR #612 comments 7747032943 and corrected 7747097753 document the paired Rust/native public-getter probe against installed ModSecurity 3.0.17. It used the shared rule `SecRule REQUEST_HEADERS:X-Fruit "@streq kumquat" "id:6711,phase:1,pass,log,msg:'fruit kumquat',logdata:'sample-kumquat'"`, matching `kumquat` and nonmatching `peach` synthetic GET labels, with construction/phase 1/phase 2 checkpoints. Native values were 3 omitted and 2 explicit at each checkpoint; phase outcomes and message observations agreed for these inputs.
+- Permanent regression: `crates/modsec/tests/phase1.rs::host_readback_reports_transaction_owned_startup_mode_across_phases`. It tests explicit/omitted setting, effective fallback, matched/nonmatched labels, interleaved transactions, phase checkpoints, fresh transactions and message isolation.
 - Reproduce: `cargo test -p modsec --test phase1 --locked host_readback_reports_transaction_owned_startup_mode_across_phases`.
-- Boundary: tests synthetic fruit/method labels only. It does not test external traffic, security behavior, or attempts to disable rules. The omitted-setting default is DetectionOnly in this engine, so this pair intentionally reports equal mode values.
+- Evidence boundary: comparison is recorded in cited PR comments and was performed by a participating designer, not independent verification. It covers only a local benign synthetic fixture, not general compatibility, enforcement/security behavior, external traffic, response phases or bodies.

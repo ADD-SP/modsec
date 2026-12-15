@@ -186,3 +186,91 @@ fn eligible_facts_sink_error_is_returned_unchanged() {
         Some(Err(SinkFailure(73)))
     );
 }
+
+#[test]
+fn selected_h_retains_late_default_and_explicit_rule_messages() {
+    use modsec::Observer;
+    use std::sync::Mutex;
+    type CallbackRecords = std::sync::Arc<Mutex<Vec<(u64, usize, Option<String>)>>>;
+
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\nSecAuditEngine On\nSecAuditLog fruit.log\nSecAuditLogParts H\n",
+        "SecDefaultAction \"phase:1,pass,log,msg:'default pear'\"\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:7301,phase:1,pass\"\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:7302,phase:1,pass,log,msg:'explicit plum'\"\n",
+        "SecRule REQUEST_METHOD \"@streq DELETE\" \"id:7303,phase:1,pass\"\n",
+    )).unwrap();
+    #[derive(Debug)]
+    struct Callback(CallbackRecords);
+    impl Observer for Callback {
+        fn on_message(&self, event: modsec::MessageObservation<'_>) {
+            self.0.lock().unwrap().push((
+                event.message.rule_id,
+                event.occurrence,
+                event.message.message.clone(),
+            ));
+        }
+        fn on_phase(&self, _event: modsec::PhaseEvent) {}
+    }
+    let callback_records = std::sync::Arc::new(Mutex::new(Vec::new()));
+    let rules = rules.with_phase_observer(Callback(callback_records.clone()));
+
+    for method in ["GET", "POST", "GET"] {
+        let mut tx = rules.transaction(Request::new(method));
+        tx.process_request_headers().unwrap();
+        tx.process_logging().unwrap();
+        let messages = tx.messages();
+        if method == "POST" {
+            assert!(messages.is_empty());
+            continue;
+        }
+        assert_eq!(
+            messages.iter().map(|m| m.rule_id).collect::<Vec<_>>(),
+            [7301, 7302]
+        );
+        assert_eq!(messages[0].message.as_deref(), Some("default pear"));
+        assert_eq!(messages[1].message.as_deref(), Some("explicit plum"));
+        let h = tx
+            .finalized_audit_record()
+            .unwrap()
+            .sections
+            .into_iter()
+            .find(|s| s.part == AuditLogPart::H)
+            .unwrap();
+        let retained = h.messages.unwrap();
+        assert_eq!(
+            retained.iter().map(|m| m.rule_id).collect::<Vec<_>>(),
+            [7301, 7302]
+        );
+        assert_eq!(retained[0].message.as_deref(), Some("default pear"));
+        assert_eq!(retained[1].message.as_deref(), Some("explicit plum"));
+    }
+    assert_eq!(
+        callback_records
+            .lock()
+            .unwrap()
+            .iter()
+            .map(|e| e.0)
+            .collect::<Vec<_>>(),
+        [7301, 7302, 7301, 7302]
+    );
+
+    let no_h = Engine
+        .load(concat!(
+            "SecRuleEngine On\nSecAuditEngine On\nSecAuditLog fruit.log\nSecAuditLogParts B\n",
+            "SecDefaultAction \"phase:1,pass,log,msg:'default pear'\"\n",
+            "SecRule REQUEST_METHOD \"@streq GET\" \"id:7304,phase:1,pass\"\n",
+        ))
+        .unwrap();
+    let mut tx = no_h.transaction(Request::new("GET"));
+    tx.process_request_headers().unwrap();
+    tx.process_logging().unwrap();
+    assert!(
+        tx.finalized_audit_record()
+            .unwrap()
+            .sections
+            .iter()
+            .all(|s| s.part != AuditLogPart::H)
+    );
+    assert_eq!(tx.messages()[0].message.as_deref(), Some("default pear"));
+}
