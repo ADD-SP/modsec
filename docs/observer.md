@@ -18,3 +18,5 @@ RuleObservation { transaction_id: 42, phase: 2, rule: RuleEvent { rule_id: 7002,
 ```
 
 Borrowed request input remains valid for the transaction lifetime; it need not be `'static`. Run the executable example with `cargo run -p modsec --example observer_phases`.
+
+Phase boundaries are available through `on_phase_context(PhaseObservation)`, which adds the same opaque `transaction_id` used by rule observations. The additive `Transaction::observer_transaction_id()` accessor lets a host identify that token before callbacks. Existing implementations need no changes: the default context hook calls legacy `on_phase` exactly once. Override the context hook to receive attribution directly. Tokens are process-local correlation values only, not externally supplied identifiers, request IDs, or persistent IDs. For example, see `cargo test -p modsec --test phase_observer_context`.
