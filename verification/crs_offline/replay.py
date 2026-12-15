@@ -169,6 +169,7 @@ def replay(fixture: Path, rules: Path, runner: Path, test_id: str, ordinal: int 
                       "source": "callback"}
             callback_ordered.append(record)
     stage_records = []
+    logging_rows = []
     if len(case.stages) == 1:
         stage_records = [observed_ordered]
     else:
@@ -187,6 +188,13 @@ def replay(fixture: Path, rules: Path, runner: Path, test_id: str, ordinal: int 
             raise ValueError("malformed native sequence output: records without stage boundary")
         while len(stage_records) < len(case.stages):
             stage_records.append(None)
+    for line in stdout.splitlines():
+        parts = line.split("\t")
+        if parts[0] == "logging" and len(parts) == 3:
+            try:
+                logging_rows.append(int(parts[1]) >= 0 and parts[2] == "stored_channel=observed")
+            except ValueError:
+                logging_rows.append(False)
     # Transaction records provide the native stage observation even when the
     # optional server callback did not deliver. Preserve duplicates and order.
     observed_ids = {item["id"] for item in observed_ordered}
@@ -223,7 +231,7 @@ def replay(fixture: Path, rules: Path, runner: Path, test_id: str, ordinal: int 
             "fixture_sha256": __import__("hashlib").sha256(fixture.read_bytes()).hexdigest(),
             "stage_observations": [{"stage": i + 1, "observed_log_records": records,
                                     "observed_log_ids": [r["id"] for r in records] if records is not None else None,
-                                    "logging_completed": any(line.startswith("logging\t") and len(line.split("\t")) >= 3 and line.split("\t")[2] == "stored_channel=observed" for line in stdout.splitlines()),
+                                    "logging_completed": i < len(logging_rows) and logging_rows[i],
                                     "stored_channel_observed": records is not None,
                                     "stage_boundary": (len(case.stages) == 1 and result.stdout.endswith(b"\n")) or any(line.startswith(f"stage\t{i+1}\t") for line in stdout.splitlines()),
                                     "log_assertion_failures": evaluate_log_ids(case.stages[i].predictions, {r["id"] for r in records} if records is not None else None),
