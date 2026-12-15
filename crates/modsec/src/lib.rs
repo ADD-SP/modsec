@@ -2679,7 +2679,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
     }
     /// Borrow the host-supplied per-transaction identity, if available.
     pub fn unique_id(&self) -> Option<&'r [u8]> {
-        self.request.unique_id()
+        self.request.effective_unique_id()
     }
 
     /// Read a transaction-local TX value as bytes.
