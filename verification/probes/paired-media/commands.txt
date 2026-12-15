@@ -1,0 +1,13 @@
+Rust source revision: pending T-1319 checkpoint containing this evidence
+Rust toolchain: rustc 1.100.1 (20ddd0171 2026-11-25), stable release
+Rust config: workspace Cargo.lock, --locked; RUSTFLAGS='-D warnings' for build/test
+Shared fixture hashes:
+  shared.conf 2d3588d7bf464daff5be883c56ea25f43f4aa886fa2bd6727e13310d087e34f8
+  inputs.tsv f12e9b9415529e9969dde8595431f5d789afef5165c771a9528df1785121a1e4
+Commands from repository root:
+  RUSTFLAGS='-D warnings' cargo build --locked -p modsec --example response_media_timing
+  ./target/debug/examples/response_media_timing verification/probes/paired-media/shared.conf >verification/probes/paired-media/rust.stdout 2>verification/probes/paired-media/rust.stderr
+  RUSTFLAGS='-D warnings' cargo test --locked -p modsec --test response_body_limit
+  cargo clippy --locked -p modsec --all-targets -- -D warnings
+  cargo +nightly fmt --all -- --check
+Results: example build passed; local probe passed (exit 0); response_body_limit 5 passed; Clippy passed; nightly fmt passed. Native compile/run is by participating designer; see adjacent native build logs/environment and raw outputs. No audit/deny was run.
