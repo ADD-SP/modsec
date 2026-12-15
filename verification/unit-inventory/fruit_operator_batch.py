@@ -63,15 +63,75 @@ def _native_rows(discovery, bindings):
     return rows
 
 
+def _rust_rows(bindings):
+    """Invoke the exact operator/transform component adapter on admitted bytes."""
+    requests = []
+    for item in bindings:
+        ident = item["identity"]
+        case = item["case"]
+        input_hex = item["input_bytes"].hex()
+        if ident["category"] == "operators":
+            param_hex = case["param"].encode("utf-8").hex()
+            requests.append(f"{case['name']}\t{input_hex}\t{param_hex}\n")
+        else:
+            requests.append(f"transform-{case['name']}\t{input_hex}\n")
+    completed = subprocess.run(
+        ["cargo", "run", "--quiet", "--manifest-path",
+         str(HERE.parent / "unit-replay" / "Cargo.toml")],
+        input="".join(requests).encode("ascii"), capture_output=True, check=True,
+        cwd=HERE.parents[1])
+    output = completed.stdout
+    if output and not output.endswith(b"\n"):
+        raise ValueError("truncated Rust component output")
+    responses = output[:-1].split(b"\n") if output else []
+    if len(responses) != len(bindings):
+        raise ValueError("Rust component response count mismatch")
+    rows = []
+    for item, response in zip(bindings, responses, strict=True):
+        ident = item["identity"]
+        case = item["case"]
+        common = {"id": f"{ident['category']}:{ident['path']}#{ident['ordinal']}",
+                  "category": ident["category"], "source": ident["path"],
+                  "ordinal": ident["ordinal"], "source_sha256": item["source_sha256"],
+                  "adapter_error": None}
+        if ident["category"] == "operators":
+            if response not in (b"observed\t0", b"observed\t1"):
+                raise ValueError(f"invalid Rust operator observation: {response!r}")
+            observed = response.endswith(b"1")
+            input_bytes = item["input_bytes"]
+            param_bytes = case["param"].encode("utf-8")
+            rows.append({**common, "expected_raw": case["ret"], "expected": bool(case["ret"]),
+                         "observation": observed,
+                         "assertion": "pass" if observed is bool(case["ret"]) else "fail",
+                         "effective_input_hex": input_bytes.hex(),
+                         "effective_input_sha256": hashlib.sha256(input_bytes).hexdigest(),
+                         "effective_param_hex": param_bytes.hex(),
+                         "conversion_evidence": "unit_test_upstream_input_v1+utf8_param_v1"})
+        else:
+            actual = response.decode("ascii")
+            if len(actual) % 2 or any(c not in "0123456789abcdef" for c in actual):
+                raise ValueError(f"invalid Rust transformation output: {actual!r}")
+            input_bytes = item["input_bytes"]
+            expected_bytes = case["output"].encode("utf-8")
+            equal = bytes.fromhex(actual) == expected_bytes
+            rows.append({**common, "input_hex": input_bytes.hex(),
+                         "input_sha256": hashlib.sha256(input_bytes).hexdigest(),
+                         "conversion_evidence": "upstream_json2bin_v1",
+                         "expected_output_hex": expected_bytes.hex(),
+                         "expected_output_raw": case["output"],
+                         "expected_output_state": "assertable", "actual_output_hex": actual,
+                         "actual_equals_expected": equal,
+                         "assertion": "pass" if equal else "fail"})
+    return rows
+
+
 def measure():
     batch = fruit_batch_ledger.discover()
     try:
         native = {"side": "native", "producer": paired_report.PRODUCERS["native"],
                   "source_sha256": "per-row", "rows": _native_rows(batch["discovery"], batch["bindings"])}
-        # Rust replay is intentionally explicit unavailable; its current CLI is
-        # tied to the unrelated checked-in inventory rather than these sources.
         rust = {"side": "rust", "producer": paired_report.PRODUCERS["rust"],
-                "source_sha256": None, "rows": None}
+                "source_sha256": "per-row", "rows": _rust_rows(batch["bindings"])}
         return {"discovery": batch["discovery"], "native": native, "rust": rust,
                 "report": paired_report.report(batch["discovery"], native, rust),
                 "_temporary_directory": batch["_temporary_directory"]}
