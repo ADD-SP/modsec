@@ -138,3 +138,12 @@ fn dynamic_regex_operand_uses_transaction_pattern_and_preserves_literal_control(
         }
     }
 }
+
+#[test]
+fn malformed_expanded_regex_is_a_runtime_error() {
+    let rules = Engine
+        .load("SecRuleEngine On\nSecAction \"id:9245,phase:1,pass,nolog,setvar:TX.pattern=[,setvar:TX.label=apple\"\nSecRule TX:label \"@rx %{TX.pattern}\" \"id:9246,phase:1,deny,status:403\"\n")
+        .unwrap();
+    let mut tx = rules.transaction(Request::with_uri(b"GET", b"/"));
+    assert!(tx.process_request_headers().is_err());
+}
