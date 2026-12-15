@@ -2,8 +2,8 @@ use modsec::{
     Action, ActionContext, ActionError, ActionFailure, ActionRegistry, Engine, Request,
     TransactionError,
 };
-use std::{error::Error, fmt};
 use std::sync::{Arc, Mutex};
+use std::{error::Error, fmt};
 #[derive(Debug)]
 struct Cause;
 impl fmt::Display for Cause {
@@ -59,15 +59,26 @@ fn typed_cause_survives_actual_loaded_rule_execution() {
 fn failure_preserves_prior_action_effect_and_stops_later_rules() {
     let trace = Arc::new(Mutex::new(Vec::new()));
     let mut actions = ActionRegistry::new();
-    actions.register("prior", Trace(trace.clone(), "prior", false)).unwrap();
-    actions.register("fails", Trace(trace.clone(), "fails", true)).unwrap();
-    actions.register("later", Trace(trace.clone(), "later", false)).unwrap();
-    let rules = Engine.load_with_actions(concat!(
-        "SecRuleEngine On\n",
-        "SecAction \"id:770,phase:1,pass,prior\"\n",
-        "SecAction \"id:771,phase:1,pass,fails\"\n",
-        "SecAction \"id:772,phase:1,pass,later\"\n",
-    ), &actions).unwrap();
+    actions
+        .register("prior", Trace(trace.clone(), "prior", false))
+        .unwrap();
+    actions
+        .register("fails", Trace(trace.clone(), "fails", true))
+        .unwrap();
+    actions
+        .register("later", Trace(trace.clone(), "later", false))
+        .unwrap();
+    let rules = Engine
+        .load_with_actions(
+            concat!(
+                "SecRuleEngine On\n",
+                "SecAction \"id:770,phase:1,pass,prior\"\n",
+                "SecAction \"id:771,phase:1,pass,fails\"\n",
+                "SecAction \"id:772,phase:1,pass,later\"\n",
+            ),
+            &actions,
+        )
+        .unwrap();
     let mut tx = rules.transaction(Request::new("GET"));
     let error = tx.process_request_headers().unwrap_err();
     assert!(matches!(error, TransactionError::Action(ref e) if e.0 == "legacy failure"));
