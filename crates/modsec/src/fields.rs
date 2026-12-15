@@ -19,7 +19,7 @@ pub struct Request<'a> {
     multipart_arguments: Option<&'a [OwnedArgument<'a>]>,
     multipart_part_headers: Option<&'a [Option<&'a [u8]>]>,
     multipart_boundary_quoted: Option<bool>,
-    multipart_unmatched_boundary: Option<u8>,
+    multipart_file_sizes: Option<&'a [usize]>,
     request_body: Option<&'a [u8]>,
     response_headers: Option<&'a [Header<'a>]>,
     response_body: Option<&'a [u8]>,
@@ -48,7 +48,7 @@ impl<'a> Request<'a> {
             multipart_arguments: None,
             multipart_part_headers: None,
             multipart_boundary_quoted: None,
-            multipart_unmatched_boundary: None,
+            multipart_file_sizes: None,
             request_body: None,
             response_headers: None,
             response_body: None,
@@ -181,14 +181,15 @@ impl<'a> Request<'a> {
         self.multipart_boundary_quoted = Some(quoted);
         self
     }
-    pub(crate) fn multipart_unmatched_boundary(&self) -> Option<u8> {
-        self.multipart_unmatched_boundary
-    }
-    pub(crate) fn with_multipart_unmatched_boundary(mut self, status: u8) -> Self {
-        self.multipart_unmatched_boundary = Some(status);
+
+    pub(crate) fn with_multipart_file_sizes(mut self, sizes: &'a [usize]) -> Self {
+        self.multipart_file_sizes = Some(sizes);
         self
     }
 
+    pub(crate) fn multipart_file_sizes(&self) -> Option<&'a [usize]> {
+        self.multipart_file_sizes
+    }
     pub(crate) fn multipart_arguments(&self) -> Option<&'a [OwnedArgument<'a>]> {
         self.multipart_arguments
     }
@@ -318,6 +319,25 @@ impl<'a> Request<'a> {
     /// Response status code, or None when not supplied.
     pub fn response_status(&self) -> Option<u16> {
         self.response_status
+    }
+
+    /// Hide the host's staged response status from request-phase rule evaluation.
+    pub(crate) fn without_response_status(mut self) -> Self {
+        self.response_status = None;
+        self
+    }
+
+    /// Hide response headers and protocol until the response-header phase.
+    pub(crate) fn without_response_headers_and_protocol(mut self) -> Self {
+        self.response_headers = None;
+        self.response_protocol = None;
+        self
+    }
+
+    /// Hide host-staged response bytes until the response-body phase.
+    pub(crate) fn without_response_body(mut self) -> Self {
+        self.response_body = None;
+        self
     }
 
     /// Response protocol/version bytes, or None when omitted.

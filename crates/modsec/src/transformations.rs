@@ -6,6 +6,177 @@
 //! current action list; it does not transform bytes itself.
 
 use std::borrow::Cow;
+use std::sync::Arc;
+
+/// A transformation prepared for execution, including per-ruleset extensions.
+#[derive(Clone)]
+pub enum PreparedTransformation {
+    BuiltIn(Transformation),
+    Custom(Arc<dyn crate::extension::Transformation>),
+}
+
+/// Resolve a SecLang transformation name against the built-in vocabulary and
+/// one loader's custom registry. Custom registrations intentionally take
+/// precedence only for names that are not built-ins.
+pub(crate) fn prepare(
+    name: &str,
+    registry: &crate::TransformationRegistry,
+) -> Result<PreparedTransformation, String> {
+    if let Some(builtin) = resolve_builtin(name) {
+        return Ok(PreparedTransformation::BuiltIn(builtin));
+    }
+    registry
+        .get(name)
+        .map(PreparedTransformation::Custom)
+        .ok_or_else(|| format!("unsupported transformation `{name}`"))
+}
+
+/// Resolve a transformation name against this loader's built-ins and custom registry.
+/// This is a compilation-time operation; the returned immutable plan can be shared.
+pub fn prepare_registered(
+    name: &str,
+    registry: &crate::TransformationRegistry,
+) -> Result<PreparedTransformation, TransformationResolutionError> {
+    prepare(name, registry).map_err(|_| TransformationResolutionError::UnknownName(name.to_owned()))
+}
+
+/// A transformation name could not be resolved during compilation.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum TransformationResolutionError {
+    /// Neither a built-in nor this registry contains the requested name.
+    UnknownName(String),
+}
+impl std::fmt::Display for TransformationResolutionError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::UnknownName(name) => write!(f, "unsupported transformation `{name}`"),
+        }
+    }
+}
+impl std::error::Error for TransformationResolutionError {}
+
+impl std::fmt::Debug for PreparedTransformation {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::BuiltIn(t) => f.debug_tuple("BuiltIn").field(t).finish(),
+            Self::Custom(t) => f.debug_tuple("Custom").field(t).finish(),
+        }
+    }
+}
+
+/// Apply one prepared extension or built-in transformation, retaining typed extension failures.
+pub fn apply_prepared(
+    input: &[u8],
+    transformation: &PreparedTransformation,
+) -> Result<Vec<u8>, crate::extension::TransformationError> {
+    match transformation {
+        PreparedTransformation::Custom(t) => t.transform(input),
+        PreparedTransformation::BuiltIn(t) => {
+            Ok(apply_transformations(input, std::slice::from_ref(t)).into_owned())
+        }
+    }
+}
+
+/// Apply a compiled sequence while preserving the borrowed-input fast path until
+/// a transformation actually needs owned bytes. `None` resets the sequence to
+/// its original input, matching `t:none`; failures stop evaluation immediately.
+pub fn apply_prepared_sequence<'a>(
+    input: &'a [u8],
+    transformations: &[PreparedTransformation],
+    unicode_map: Option<&UnicodeMap>,
+) -> Result<Cow<'a, [u8]>, crate::extension::TransformationError> {
+    let start = transformations
+        .iter()
+        .rposition(|item| matches!(item, PreparedTransformation::BuiltIn(Transformation::None)))
+        .map_or(0, |index| index + 1);
+    let mut value: Option<Vec<u8>> = None;
+    for transformation in &transformations[start..] {
+        let current = value.as_deref().unwrap_or(input);
+        value = Some(match transformation {
+            PreparedTransformation::Custom(custom) => custom.transform(current)?,
+            PreparedTransformation::BuiltIn(builtin) => apply_transformations_with_unicode_map(
+                current,
+                std::slice::from_ref(builtin),
+                unicode_map.map(UnicodeMap::table),
+            )
+            .into_owned(),
+        });
+    }
+    Ok(value.map_or(Cow::Borrowed(input), Cow::Owned))
+}
+
+#[cfg(test)]
+mod prepared_extension_tests {
+    use super::*;
+    use crate::extension::TransformationError;
+
+    #[derive(Debug)]
+    struct Prefix;
+    impl crate::extension::Transformation for Prefix {
+        fn transform(&self, value: &[u8]) -> Result<Vec<u8>, TransformationError> {
+            let mut out = b"fruit:".to_vec();
+            out.extend_from_slice(value);
+            Ok(out)
+        }
+    }
+
+    #[test]
+    fn prepared_custom_transformation_produces_bytes_and_preserves_typed_failure() {
+        let prepared = PreparedTransformation::Custom(Arc::new(Prefix));
+        assert_eq!(apply_prepared(b"apple", &prepared).unwrap(), b"fruit:apple");
+        #[derive(Debug)]
+        struct Fail;
+        impl crate::extension::Transformation for Fail {
+            fn transform(&self, _: &[u8]) -> Result<Vec<u8>, TransformationError> {
+                Err(TransformationError("failed".into()))
+            }
+        }
+        assert_eq!(
+            apply_prepared(b"apple", &PreparedTransformation::Custom(Arc::new(Fail))),
+            Err(TransformationError("failed".into()))
+        );
+    }
+
+    #[test]
+    fn prepared_sequence_composes_in_order_resets_and_borrows_without_changes() {
+        let mut registry = crate::TransformationRegistry::new();
+        registry.register("fruit", Prefix).unwrap();
+        let custom = registry.prepare("fruit").unwrap();
+        let lowercase = registry.prepare("lowercase").unwrap();
+        let value =
+            apply_prepared_sequence(b"APPLE", &[custom.clone(), lowercase.clone()], None).unwrap();
+        assert_eq!(value.as_ref(), b"fruit:apple");
+        let reset = apply_prepared_sequence(
+            b"APPLE",
+            &[
+                lowercase,
+                PreparedTransformation::BuiltIn(Transformation::None),
+                custom,
+            ],
+            None,
+        )
+        .unwrap();
+        assert_eq!(reset.as_ref(), b"fruit:APPLE");
+        let unchanged = apply_prepared_sequence(b"APPLE", &[], None).unwrap();
+        assert!(matches!(unchanged, Cow::Borrowed(b"APPLE")));
+    }
+
+    #[test]
+    fn registry_prepares_custom_and_builtin_but_returns_typed_unknown_name() {
+        let mut registry = crate::TransformationRegistry::new();
+        registry.register("fruit", Prefix).unwrap();
+        let custom = registry.prepare("fruit").unwrap();
+        assert_eq!(apply_prepared(b"pear", &custom).unwrap(), b"fruit:pear");
+        let builtin = registry.prepare("lowercase").unwrap();
+        assert_eq!(apply_prepared(b"PEAR", &builtin).unwrap(), b"pear");
+        assert!(matches!(
+            registry.prepare("unknown"),
+            Err(TransformationResolutionError::UnknownName(name)) if name == "unknown"
+        ));
+        fn assert_send_sync<T: Send + Sync>() {}
+        assert_send_sync::<PreparedTransformation>();
+    }
+}
 
 /// Parsed, immutable Unicode code-page mapping table.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -191,13 +362,110 @@ pub enum Transformation {
     NormalizePathWin,
     /// Decode standard Base64; malformed input is preserved unchanged.
     Base64Decode,
+    /// Forgivingly decode Base64, ignoring non-alphabet bytes.
+    Base64DecodeExt,
+    /// Encode input bytes as standard padded Base64.
+    Base64Encode,
+    /// Decode pairs of hexadecimal digits; invalid input is preserved unchanged.
+    HexDecode,
+    /// Percent-encode bytes using the v3 urlEncode safe set.
+    UrlEncode,
     /// Replace the input with its decimal byte length in ASCII.
     Length,
+    /// Set the high bit so each byte has even parity over its low seven bits.
+    ParityEven7bit,
+    /// Set the high bit so each byte has odd parity over its low seven bits.
+    ParityOdd7bit,
+    /// Clear the high bit of every byte.
+    ParityZero7bit,
     /// Replace each `/* ... */` comment with one space; unterminated comments
     /// consume the rest of the input and are also replaced with one space.
     ReplaceComments,
     /// Remove comment delimiter bytes (`/*`, `*/`, `<!--`, `-->`, `--`, `#`).
     RemoveCommentsChar,
+    /// Remove C/HTML block comments; replace `#` and `--` tail comments with a space.
+    RemoveComments,
+}
+
+/// Resolve a SecLang transformation name to its built-in implementation.
+/// Built-in spellings use the ASCII case-insensitive matching of the v3 SecLang scanner.
+pub(crate) fn resolve_builtin(name: &str) -> Option<Transformation> {
+    let canonical = [
+        ("lowercase", "lowercase"),
+        ("uppercase", "uppercase"),
+        ("trimLeft", "trimLeft"),
+        ("trimRight", "trimRight"),
+        ("replaceNulls", "replaceNulls"),
+        ("utf8toUnicode", "utf8toUnicode"),
+        ("trim", "trim"),
+        ("removeWhitespace", "removeWhitespace"),
+        ("removeNulls", "removeNulls"),
+        ("urlDecode", "urlDecode"),
+        ("urlDecodeUni", "urlDecodeUni"),
+        ("hexEncode", "hexEncode"),
+        ("sha1", "sha1"),
+        ("htmlEntityDecode", "htmlEntityDecode"),
+        ("jsDecode", "jsDecode"),
+        ("escapeSeqDecode", "escapeSeqDecode"),
+        ("cssDecode", "cssDecode"),
+        ("normalizePath", "normalizePath"),
+        ("normalisePath", "normalisePath"),
+        ("normalizePathWin", "normalizePathWin"),
+        ("normalisePathWin", "normalisePathWin"),
+        ("base64Decode", "base64Decode"),
+        ("base64DecodeExt", "base64DecodeExt"),
+        ("base64Encode", "base64Encode"),
+        ("hexDecode", "hexDecode"),
+        ("urlEncode", "urlEncode"),
+        ("length", "length"),
+        ("parityEven7bit", "parityEven7bit"),
+        ("parityOdd7bit", "parityOdd7bit"),
+        ("parityZero7bit", "parityZero7bit"),
+        ("compressWhitespace", "compressWhitespace"),
+        ("cmdLine", "cmdLine"),
+        ("replaceComments", "replaceComments"),
+        ("removeCommentsChar", "removeCommentsChar"),
+        ("removeComments", "removeComments"),
+    ]
+    .iter()
+    .find(|(spelling, _)| spelling.eq_ignore_ascii_case(name))?
+    .1;
+    Some(match canonical {
+        "lowercase" => Transformation::Lowercase,
+        "uppercase" => Transformation::Uppercase,
+        "trimLeft" => Transformation::TrimLeft,
+        "trimRight" => Transformation::TrimRight,
+        "replaceNulls" => Transformation::ReplaceNulls,
+        "utf8toUnicode" => Transformation::Utf8ToUnicode,
+        "trim" => Transformation::Trim,
+        "removeWhitespace" => Transformation::RemoveWhitespace,
+        "removeNulls" => Transformation::RemoveNulls,
+        "urlDecode" => Transformation::UrlDecode,
+        "urlDecodeUni" => Transformation::UrlDecodeUni,
+        "hexEncode" => Transformation::HexEncode,
+        "sha1" => Transformation::Sha1,
+        "htmlEntityDecode" => Transformation::HtmlEntityDecode,
+        "jsDecode" => Transformation::JsDecode,
+        "escapeSeqDecode" => Transformation::EscapeSeqDecode,
+        "cssDecode" => Transformation::CssDecode,
+        "normalizePath" | "normalisePath" => Transformation::NormalizePath,
+        "normalizePathWin" | "normalisePathWin" => Transformation::NormalizePathWin,
+        "base64Decode" => Transformation::Base64Decode,
+        "base64DecodeExt" => Transformation::Base64DecodeExt,
+        "base64Encode" => Transformation::Base64Encode,
+        "hexDecode" => Transformation::HexDecode,
+        "urlEncode" => Transformation::UrlEncode,
+        "length" => Transformation::Length,
+        "parityEven7bit" => Transformation::ParityEven7bit,
+        "parityOdd7bit" => Transformation::ParityOdd7bit,
+        "parityZero7bit" => Transformation::ParityZero7bit,
+        "compressWhitespace" => Transformation::CompressWhitespace,
+        "cmdLine" => Transformation::CmdLine,
+        "replaceComments" => Transformation::ReplaceComments,
+        "removeCommentsChar" => Transformation::RemoveCommentsChar,
+        "removeComments" => Transformation::RemoveComments,
+        _ => return None,
+    })
 }
 
 /// Apply a transformation list to bytes, preserving an input borrow when possible.
@@ -266,12 +534,28 @@ pub(crate) fn apply_transformations_with_unicode_map<'a>(
             Transformation::NormalizePath => normalize_path(value, false),
             Transformation::NormalizePathWin => normalize_path(value, true),
             Transformation::Base64Decode => base64_decode(value),
+            Transformation::Base64DecodeExt => base64_decode_ext(value),
+            Transformation::Base64Encode => base64_encode(value),
+            Transformation::HexDecode => hex_decode(value),
+            Transformation::UrlEncode => url_encode(value),
             Transformation::Length => Cow::Owned(value.len().to_string().into_bytes()),
+            Transformation::ParityEven7bit => parity_7bit(value, true),
+            Transformation::ParityOdd7bit => parity_7bit(value, false),
+            Transformation::ParityZero7bit => map_if_changed(value, |byte| byte & 0x7f),
             Transformation::ReplaceComments => replace_comments(value),
             Transformation::RemoveCommentsChar => remove_comments_char(value),
+            Transformation::RemoveComments => remove_comments(value),
         };
     }
     value
+}
+
+fn parity_7bit(value: Cow<'_, [u8]>, even: bool) -> Cow<'_, [u8]> {
+    map_if_changed(value, |byte| {
+        let low = byte & 0x7f;
+        let odd_ones = low.count_ones() % 2 != 0;
+        if odd_ones == even { low | 0x80 } else { low }
+    })
 }
 
 pub(crate) fn transformation_rounds_with_map(
@@ -350,6 +634,44 @@ fn remove_comments_char(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
         i += skip;
     }
     if out == input { value } else { Cow::Owned(out) }
+}
+
+fn remove_comments(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
+    let input = value.as_ref();
+    let mut out = Vec::with_capacity(input.len());
+    let (mut i, mut in_comment, mut changed) = (0, false, false);
+    while i < input.len() {
+        if in_comment {
+            if input.get(i..i + 2) == Some(b"*/") {
+                in_comment = false;
+                i += 2;
+            } else if input.get(i..i + 3) == Some(b"-->") {
+                in_comment = false;
+                i += 3;
+            } else {
+                i += 1;
+            }
+        } else if input.get(i..i + 2) == Some(b"/*") {
+            in_comment = true;
+            changed = true;
+            i += 2;
+        } else if input.get(i..i + 4) == Some(b"<!--") {
+            in_comment = true;
+            changed = true;
+            i += 4;
+        } else if input.get(i..i + 2) == Some(b"--") || input[i] == b'#' {
+            out.push(b' ');
+            changed = true;
+            break;
+        } else {
+            out.push(input[i]);
+            i += 1;
+        }
+    }
+    if in_comment {
+        out.push(b' ');
+    }
+    if changed { Cow::Owned(out) } else { value }
 }
 
 fn utf8_to_unicode(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
@@ -446,6 +768,52 @@ fn normalize_path(value: Cow<'_, [u8]>, win: bool) -> Cow<'_, [u8]> {
     if out == input { value } else { Cow::Owned(out) }
 }
 
+fn base64_decode_ext(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
+    let input = value.as_ref();
+    if input.is_empty() {
+        return value;
+    }
+    let mut output = Vec::with_capacity(input.len() * 3 / 4);
+    let mut accumulator = 0_u32;
+    let mut bits = 0_u8;
+    let mut symbols = 0_usize;
+    for (index, &byte) in input.iter().enumerate() {
+        if byte == b'=' {
+            // v3.0.17 only treats padding as an early failure when the
+            // following byte is not another '=' and the decoded-symbol
+            // count leaves a single incomplete sextet.
+            if symbols % 4 == 1 && input.get(index + 1) != Some(&b'=') {
+                return Cow::Owned(Vec::new());
+            }
+            continue;
+        }
+        let digit = match byte {
+            b'A'..=b'Z' => byte - b'A',
+            b'a'..=b'z' => byte - b'a' + 26,
+            b'0'..=b'9' => byte - b'0' + 52,
+            b'+' | b'-' => 62,
+            b'/' | b'_' => 63,
+            _ => continue,
+        };
+        symbols += 1;
+        accumulator = (accumulator << 6) | u32::from(digit);
+        bits += 6;
+        if bits >= 8 {
+            bits -= 8;
+            output.push((accumulator >> bits) as u8);
+            accumulator &= (1 << bits) - 1;
+        }
+    }
+    if symbols % 4 == 1 {
+        return Cow::Owned(Vec::new());
+    }
+    if output == input {
+        value
+    } else {
+        Cow::Owned(output)
+    }
+}
+
 fn base64_decode(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
     let input = value.as_ref();
     if input.is_empty() {
@@ -497,6 +865,61 @@ fn sha1(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
     use sha1::Digest;
     let digest = sha1::Sha1::digest(value.as_ref());
     Cow::Owned(digest.to_vec())
+}
+
+fn base64_encode(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
+    const TABLE: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+    let input = value.as_ref();
+    let mut output = Vec::with_capacity(input.len().div_ceil(3) * 4);
+    for chunk in input.chunks(3) {
+        let a = chunk[0];
+        let b = *chunk.get(1).unwrap_or(&0);
+        let c = *chunk.get(2).unwrap_or(&0);
+        output.extend_from_slice(&[
+            TABLE[(a >> 2) as usize],
+            TABLE[(((a & 3) << 4) | (b >> 4)) as usize],
+        ]);
+        output.push(if chunk.len() > 1 {
+            TABLE[(((b & 15) << 2) | (c >> 6)) as usize]
+        } else {
+            b'='
+        });
+        output.push(if chunk.len() > 2 {
+            TABLE[(c & 63) as usize]
+        } else {
+            b'='
+        });
+    }
+    Cow::Owned(output)
+}
+
+fn hex_decode(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
+    let input = value.as_ref();
+    if input.is_empty() {
+        return value;
+    }
+    let mut output = Vec::with_capacity(input.len() / 2);
+    for pair in input[..input.len() / 2 * 2].chunks(2) {
+        if let [high, low] = pair {
+            output.push((hex_digit(*high) << 4) | hex_digit(*low));
+        }
+    }
+    Cow::Owned(output)
+}
+
+fn url_encode(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
+    let mut output = Vec::with_capacity(value.len().saturating_mul(3));
+    const HEX: &[u8; 16] = b"0123456789abcdef";
+    for &byte in value.as_ref() {
+        if byte == b' ' {
+            output.push(b'+');
+        } else if byte == b'*' || byte.is_ascii_alphanumeric() {
+            output.push(byte);
+        } else {
+            output.extend_from_slice(&[b'%', HEX[(byte >> 4) as usize], HEX[(byte & 15) as usize]]);
+        }
+    }
+    Cow::Owned(output)
 }
 
 fn html_entity_decode(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
@@ -934,6 +1357,126 @@ fn cmd_line(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn seven_bit_parity_transforms_cover_every_byte_and_borrow_unchanged_inputs() {
+        let input: Vec<u8> = (0..=255).collect();
+        for (transformation, even) in [
+            (Transformation::ParityEven7bit, true),
+            (Transformation::ParityOdd7bit, false),
+        ] {
+            let output = apply_transformations(&input, &[transformation]);
+            let expected: Vec<u8> = input
+                .iter()
+                .map(|byte| {
+                    let low = byte & 0x7f;
+                    let odd_ones = low.count_ones() % 2 != 0;
+                    if odd_ones == even { low | 0x80 } else { low }
+                })
+                .collect();
+            assert_eq!(output.as_ref(), expected);
+        }
+        assert_eq!(
+            apply_transformations(b"label", &[Transformation::ParityZero7bit]).as_ref(),
+            b"label"
+        );
+        assert_eq!(
+            apply_transformations(b"", &[Transformation::ParityEven7bit]).as_ref(),
+            b""
+        );
+        assert!(matches!(
+            apply_transformations(b"label", &[Transformation::ParityZero7bit]),
+            Cow::Borrowed(_)
+        ));
+        assert_eq!(
+            apply_transformations(&[0xff, 0x80, 0x41], &[Transformation::ParityZero7bit]).as_ref(),
+            &[0x7f, 0, 0x41]
+        );
+    }
+
+    #[test]
+    fn base64_decode_ext_is_forgiving_and_distinct_from_strict_decode() {
+        for (input, expected) in [
+            (&b""[..], &b""[..]),
+            (&b"VGVzdENhc2U="[..], &b"TestCase"[..]),
+            (&b"VGVzdENhc2Ux"[..], &b"TestCase1"[..]),
+            (&b"V.GVzdENhc2U="[..], &b"TestCase"[..]),
+            (&b"VGVz dENh\tc2U="[..], &b"TestCase"[..]),
+            (&b"TQ=A"[..], &b"M\0"[..]),
+            (&b"TQ==A"[..], &b"M\0"[..]),
+            (&b"T=A"[..], &b""[..]),
+        ] {
+            assert_eq!(
+                apply_transformations(input, &[Transformation::Base64DecodeExt]).as_ref(),
+                expected
+            );
+        }
+        assert_eq!(
+            apply_transformations(b"VGVzdENhc2U=", &[Transformation::Base64Decode]).as_ref(),
+            b"TestCase"
+        );
+        assert_eq!(
+            apply_transformations(
+                b"VGVzdENhc2U=",
+                &[Transformation::Base64DecodeExt, Transformation::Uppercase]
+            )
+            .as_ref(),
+            b"TESTCASE"
+        );
+        assert_eq!(
+            resolve_builtin("base64DecodeExt"),
+            Some(Transformation::Base64DecodeExt)
+        );
+        assert_eq!(
+            apply_transformations(b"A", &[Transformation::Base64DecodeExt]).as_ref(),
+            b""
+        );
+    }
+
+    #[test]
+    fn byte_conversion_transformations_cover_known_answers_and_invalid_hex() {
+        assert_eq!(
+            apply_transformations(b"", &[Transformation::Base64Encode]).as_ref(),
+            b""
+        );
+        assert_eq!(
+            apply_transformations(&[0, 255], &[Transformation::Base64Encode]).as_ref(),
+            b"AP8="
+        );
+        assert_eq!(
+            apply_transformations(b"4869", &[Transformation::HexDecode]).as_ref(),
+            b"Hi"
+        );
+        assert_eq!(
+            apply_transformations(b"4", &[Transformation::HexDecode]).as_ref(),
+            b""
+        );
+        assert_eq!(
+            apply_transformations(b"4x", &[Transformation::HexDecode]).as_ref(),
+            &[0x40]
+        );
+        assert_eq!(
+            apply_transformations(&[b'a', b' ', 0xff], &[Transformation::UrlEncode]).as_ref(),
+            b"a+%ff"
+        );
+        assert_eq!(
+            apply_transformations(b"*~", &[Transformation::UrlEncode]).as_ref(),
+            b"*%7e"
+        );
+        assert_eq!(
+            apply_transformations(b"-._", &[Transformation::UrlEncode]).as_ref(),
+            b"%2d%2e%5f"
+        );
+        assert_eq!(
+            apply_transformations(b"fruit", &[Transformation::UrlEncode]).as_ref(),
+            b"fruit"
+        );
+        assert_eq!(
+            apply_transformations(b"fruit", &[Transformation::UrlEncode, Transformation::None])
+                .as_ref(),
+            b"fruit"
+        );
+    }
 
     #[test]
     fn uppercase_directional_trim_and_replace_nulls_are_byte_oriented() {

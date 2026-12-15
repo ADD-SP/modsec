@@ -17,7 +17,12 @@ pub(crate) fn parse<'a>(
     parse_with_headers(body, content_type).map(|(arguments, _, _, _)| arguments)
 }
 
-type ParsedMultipart<'a> = (Vec<OwnedArgument<'a>>, Vec<Option<&'a [u8]>>, bool, u8);
+type ParsedMultipart<'a> = (
+    Vec<OwnedArgument<'a>>,
+    Vec<Option<&'a [u8]>>,
+    bool,
+    Vec<usize>,
+);
 
 pub(crate) fn parse_with_headers<'a>(
     body: &'a [u8],
@@ -47,9 +52,10 @@ pub(crate) fn parse_with_headers<'a>(
         .ok_or(MultipartError::MalformedPart)?;
     let mut result = Vec::new();
     let mut part_headers = Vec::new();
+    let mut file_sizes = Vec::new();
     if data.starts_with(b"--") {
         return if trim(data[2..].strip_prefix(b"\r\n").unwrap_or(&data[2..])).is_empty() {
-            Ok((result, part_headers, quoted_boundary, 0))
+            Ok((result, part_headers, quoted_boundary, file_sizes))
         } else {
             Err(MultipartError::MalformedPart)
         };
@@ -76,7 +82,9 @@ pub(crate) fn parse_with_headers<'a>(
             + value_start;
         let name = disposition_name(headers).ok_or(MultipartError::MalformedPart)?;
         // Uploaded-file parts are intentionally not exposed as ordinary ARGS.
-        if !headers.lines_contains(b"filename=") {
+        if headers.lines_contains(b"filename=") {
+            file_sizes.push(end - value_start);
+        } else {
             if result.len() == 10_000 {
                 return Err(MultipartError::TooManyFields);
             }
@@ -92,7 +100,7 @@ pub(crate) fn parse_with_headers<'a>(
             if !tail.is_empty() {
                 return Err(MultipartError::MalformedPart);
             }
-            return Ok((result, part_headers, quoted_boundary, 2));
+            return Ok((result, part_headers, quoted_boundary, file_sizes));
         }
         data = after
             .strip_prefix(b"\r\n")

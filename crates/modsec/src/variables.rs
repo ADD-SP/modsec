@@ -33,6 +33,82 @@ fn hex(byte: u8) -> Option<u8> {
     }
 }
 
+/// Whether a name is understood by the native request-variable resolver.
+/// Keep registration collision checks tied to the resolver's supported names.
+pub(crate) fn supports_name(name: &str) -> bool {
+    const NAMES: &[&str] = &[
+        "REQBODY_ERROR",
+        "REQBODY_ERROR_MSG",
+        "REQBODY_PROCESSOR",
+        "MULTIPART_PART_HEADERS",
+        "REQUEST_METHOD",
+        "REQUEST_PROTOCOL",
+        "REQUEST_LINE",
+        "RESPONSE_STATUS",
+        "UNIQUE_ID",
+        "REMOTE_ADDR",
+        "REMOTE_PORT",
+        "SERVER_ADDR",
+        "SERVER_PORT",
+        "REQUEST_URI",
+        "REQUEST_URI_RAW",
+        "REQUEST_URI_PATH",
+        "REQUEST_FILENAME",
+        "REQUEST_BASENAME",
+        "QUERY_STRING",
+        "REQUEST_HEADERS",
+        "REQUEST_HEADERS_NAMES",
+        "REQUEST_HEADERS_COUNT",
+        "REQUEST_COOKIES",
+        "REQUEST_COOKIES_NAMES",
+        "REQUEST_COOKIES_COUNT",
+        "FILES",
+        "FILES_NAMES",
+        "ARGS",
+        "ARGS_GET",
+        "ARGS_POST",
+        "ARGS_NAMES",
+        "ARGS_GET_NAMES",
+        "ARGS_POST_NAMES",
+        "ARGS_COUNT",
+        "ARGS_GET_COUNT",
+        "ARGS_POST_COUNT",
+        "ARGS_COMBINED_SIZE",
+        "REQUEST_BODY",
+        "REQUEST_BODY_LENGTH",
+        "RESPONSE_BODY",
+        "RESPONSE_HEADERS",
+        "RESPONSE_HEADERS_NAMES",
+        "RESPONSE_HEADERS_COUNT",
+        // Reserve additional standard names even where native resolution is
+        // not implemented yet, so a future built-in cannot be shadowed.
+        "ARGS_COMBINED_SIZE",
+        "FILES_COUNT",
+        "FILES_COMBINED_SIZE",
+        "MATCHED_VAR",
+        "MATCHED_VAR_NAME",
+        "MATCHED_VARS",
+        "MATCHED_VARS_NAMES",
+        "REQUEST_BODY_PROCESSOR",
+        "REMOTE_HOST",
+        "REMOTE_USER",
+        "SERVER_NAME",
+        "SERVER_PROTOCOL",
+        "TIME",
+        "TIME_DAY",
+        "TIME_EPOCH",
+        "TIME_HOUR",
+        "TIME_MIN",
+        "TIME_MON",
+        "TIME_SEC",
+        "TIME_WDAY",
+        "TIME_YEAR",
+        "XML",
+    ];
+    let name = name.to_ascii_uppercase();
+    NAMES.contains(&name.as_str()) || name.starts_with("TX_") || name.starts_with("GEO_")
+}
+
 /// A resolved variable instance. Values are byte strings and may not be UTF-8.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Value<'a> {
@@ -50,6 +126,36 @@ pub struct Value<'a> {
 pub struct RequestVariables;
 
 impl RequestVariables {
+    pub(crate) fn multipart_part_header_count(request: &Request<'_>, key: &[u8]) -> Option<usize> {
+        let headers = request.multipart_part_headers()?;
+        let arguments = request.multipart_arguments()?;
+        Some(
+            headers
+                .iter()
+                .enumerate()
+                .filter_map(|(index, raw)| {
+                    let argument = arguments.get(index)?;
+                    if !argument.name.as_bytes().eq_ignore_ascii_case(key) {
+                        return None;
+                    }
+                    let raw = raw.as_ref()?;
+                    let mut names: Vec<&[u8]> = Vec::new();
+                    for line in raw.split(|byte| *byte == b'\n') {
+                        let line = line.strip_suffix(b"\r").unwrap_or(line);
+                        let Some(colon) = line.iter().position(|byte| *byte == b':') else {
+                            continue;
+                        };
+                        let name = &line[..colon];
+                        if !names.iter().any(|seen| seen.eq_ignore_ascii_case(name)) {
+                            names.push(name);
+                        }
+                    }
+                    Some(names.len())
+                })
+                .sum(),
+        )
+    }
+
     /// Resolve a scalar or collection selector. `None` means unsupported or
     /// absent input; `Some(&[])` means a supported, present empty collection.
     pub fn resolve<'a>(request: &'a Request<'_>, selector: &[u8]) -> Option<Vec<Value<'a>>> {
@@ -276,6 +382,14 @@ impl RequestVariables {
                     .iter()
                     .flat_map(|args| args.iter())
                     .map(|argument| argument.name.len() + argument.value.len())
+                    .sum(),
+            )]),
+            b"FILES_COMBINED_SIZE" => Some(vec![count_value(
+                request
+                    .multipart_file_sizes()
+                    .unwrap_or(&[])
+                    .iter()
+                    .copied()
                     .sum(),
             )]),
             b"REQUEST_BODY" => request.request_body().and_then(one),
@@ -833,5 +947,24 @@ mod tests {
         );
         let absent = Request::with_uri(b"POST", b"/");
         assert_eq!(RequestVariables::resolve(&absent, b"FILES"), Some(vec![]));
+    }
+
+    #[test]
+    fn files_combined_size_is_numeric_and_sums_multipart_file_bytes() {
+        let sizes = [4, 0, 7];
+        let request = Request::with_uri(b"POST", b"/").with_multipart_file_sizes(&sizes);
+        assert_eq!(
+            RequestVariables::resolve(&request, b"FILES_COMBINED_SIZE").unwrap()[0]
+                .bytes
+                .as_ref(),
+            b"11"
+        );
+        let absent = Request::with_uri(b"POST", b"/");
+        assert_eq!(
+            RequestVariables::resolve(&absent, b"FILES_COMBINED_SIZE").unwrap()[0]
+                .bytes
+                .as_ref(),
+            b"0"
+        );
     }
 }

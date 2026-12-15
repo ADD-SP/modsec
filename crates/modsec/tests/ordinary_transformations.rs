@@ -1,4 +1,4 @@
-use modsec::{Engine, Outcome, Request};
+use modsec::{Engine, Header, Outcome, Request};
 
 fn run(rule: &str, value: &[u8]) -> Outcome {
     let source = format!("SecRuleEngine On\n{rule}\n");
@@ -8,7 +8,116 @@ fn run(rule: &str, value: &[u8]) -> Outcome {
 }
 
 #[test]
+fn url_encode_public_rule_matches_published_fruit_label_reproducer() {
+    let rules = Engine
+        .load("SecRuleEngine On\nSecRule REQUEST_HEADERS:X-Fruit-Label \"@streq a%2db%2ec%5fd\" \"id:234001,phase:1,deny,status:403,t:urlEncode\"\n")
+        .unwrap();
+    let run_header = |value: &[u8]| {
+        let headers = [Header {
+            name: b"X-Fruit-Label",
+            value,
+        }];
+        let mut tx = rules.transaction(Request::new("GET").with_headers(&headers));
+        tx.process_request_headers().unwrap()
+    };
+    assert_eq!(
+        run_header(b"a-b.c_d"),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 234001
+        }
+    );
+    assert_eq!(run_header(b"fruit-miss"), Outcome::Continue);
+
+    for (id, value, expected) in [
+        (234010, b"-".as_slice(), "@streq %2d"),
+        (234017, b".".as_slice(), "@streq %2e"),
+        (234018, b"_".as_slice(), "@streq %5f"),
+        (234011, b"".as_slice(), "@streq "),
+        (234012, b"fruit".as_slice(), "@streq fruit"),
+        (234013, b"a b".as_slice(), "@streq a+b"),
+        (234014, &[0xff][..], "@streq %ff"),
+        (234015, b"a-b.c_d".as_slice(), "@streq a%2db%2ec%5fd"),
+    ] {
+        let rules = Engine
+            .load(&format!(
+                r#"SecRuleEngine On
+SecRule REQUEST_HEADERS:X-Fruit-Label "{expected}" "id:{id},phase:1,deny,t:urlEncode"
+"#
+            ))
+            .unwrap();
+        let headers = [Header {
+            name: b"X-Fruit-Label",
+            value,
+        }];
+        let mut tx = rules.transaction(Request::new("GET").with_headers(&headers));
+        assert_eq!(
+            tx.process_request_headers().unwrap(),
+            Outcome::Deny {
+                status: 403,
+                rule_id: id
+            }
+        );
+    }
+    let composed = Engine
+        .load("SecRuleEngine On\nSecRule REQUEST_HEADERS:X-Fruit-Label \"@streq a%2db%2ec%5fd\" \"id:234016,phase:1,deny,t:urlEncode,t:lowercase\"\n")
+        .unwrap();
+    let headers = [Header {
+        name: b"X-Fruit-Label",
+        value: b"A-B.C_D",
+    }];
+    let mut tx = composed.transaction(Request::new("GET").with_headers(&headers));
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 234016
+        }
+    );
+    assert!(Engine.load("SecRule REQUEST_METHOD \"@streq GET\" \"id:234002,phase:1,deny,t:notARealTransform\"\n").is_err());
+}
+
+#[test]
 fn ordinary_rules_execute_new_transformations_and_preserve_order_and_reset() {
+    for (id, transformation) in [
+        (93320, "parityEven7bit,t:parityZero7bit"),
+        (93321, "parityOdd7bit,t:parityZero7bit"),
+        (93322, "parityZero7bit"),
+        (93324, "parityEven7bit,t:parityEven7bit,t:parityZero7bit"),
+    ] {
+        assert_eq!(
+            run(
+                &format!(
+                    "SecRule REQUEST_METHOD \"@streq FUJI\" \"id:{id},phase:1,deny,status:403,t:{transformation}\""
+                ),
+                b"FUJI"
+            ),
+            Outcome::Deny {
+                status: 403,
+                rule_id: id
+            }
+        );
+    }
+    assert_eq!(
+        run(
+            "SecRule REQUEST_METHOD \"@streq \" \"id:93325,phase:1,deny,status:403,t:parityOdd7bit\"",
+            b""
+        ),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 93325
+        }
+    );
+    assert_eq!(
+        run(
+            "SecRule REQUEST_METHOD \"@streq FUJI\" \"id:93323,phase:1,deny,status:403,t:uppercase,t:none\"",
+            b"FUJI"
+        ),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 93323
+        }
+    );
     assert_eq!(
         run(
             "SecRule REQUEST_METHOD \"@streq FUJI\" \"id:93302,phase:1,deny,status:403,t:uppercase\"",

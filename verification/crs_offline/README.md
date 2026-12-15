@@ -131,6 +131,10 @@ This wire-through supports method, URI, version, ordered request headers, and
 text request body/data. Header pair lists preserve repeated names and empty
 values; ordinary YAML mappings remain constrained by YAML's duplicate-key
 model. Inputs are UTF-8 encoded as bytes and hex-framed without normalization.
+The BODY frame preserves absent versus explicitly empty input; arbitrary bytes
+are carried as hex. The Rust bridge invokes request-body processing only for
+non-empty bytes, matching the supplied v3.0.17 runner declaration
+(`appendRequestBody` and `processRequestBody` are guarded by `!body.empty()`).
 Header and body processing use the public Rust `Request` and `Transaction` APIs.
 Unsupported fields and unevaluated predictions are explicitly listed; the Rust
 output reports actual load diagnostics, header/body outcomes and stored message
@@ -144,3 +148,5 @@ The native transaction `m_rulesMessages` collection is the ordered stored rule-m
 ## Selected multi-stage observation (not a parity result)
 
 The scoped offline sequence run covered two selected multi-stage cases (8 expected log-ID assertions total) using the generated 27-file profile and native v3.0.17 runner. All 8 expected-ID assertions failed. This records only the observed assertion outcomes for those selected fixtures; it does **not** establish CRS parity, official divergence, or a complete suite result. Cause and attribution remain pending. Preserve the raw run report and fixture inventory alongside any reproduction; do not infer an engine defect from these assertions alone. Adapter/profile/native known-answer controls pass locally, but establish transport and observation behavior only, not fixture compatibility.
+
+The public-engine stage bridge now invokes phase-five logging after each transaction's available request/response stages. Its `LOGGING` observation reports the actual engine outcome, audit eligibility (`true`/`false`/`unavailable`), and accumulated message rule IDs; it does not dispatch or write audit records. A failed rules load remains a failed load, and fixture assertions remain explicitly unobserved unless separately evaluated.

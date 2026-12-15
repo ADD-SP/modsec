@@ -56,6 +56,54 @@ fn unimplemented_transformation_is_an_explicit_load_error() {
 }
 
 #[test]
+fn builtin_transform_spellings_and_reset_are_ascii_case_insensitive() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@streq pear\" \"id:24,phase:1,deny,T:LOWERCASE,t:TRIM\"\n",
+        ))
+        .unwrap();
+    let mut hit = rules.transaction(Request::new(" PEAR "));
+    assert!(matches!(
+        hit.process_request_headers().unwrap(),
+        Outcome::Deny { .. }
+    ));
+
+    let reset = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@streq PEAR\" \"id:25,phase:1,deny,t:lowercase,T:NONE\"\n",
+        ))
+        .unwrap();
+    let mut reset_hit = reset.transaction(Request::new("PEAR"));
+    assert!(matches!(
+        reset_hit.process_request_headers().unwrap(),
+        Outcome::Deny { .. }
+    ));
+    let mut reset_miss = reset.transaction(Request::new("pear"));
+    assert_eq!(
+        reset_miss.process_request_headers().unwrap(),
+        Outcome::Continue
+    );
+
+    let miss = Engine
+        .load("SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq apple\" \"id:26,phase:1,deny,t:LoWeRcAsE\"\n")
+        .unwrap();
+    let mut no_match = miss.transaction(Request::new("pear"));
+    assert_eq!(
+        no_match.process_request_headers().unwrap(),
+        Outcome::Continue
+    );
+    let invalid = Engine.load("SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq pear\" \"id:27,phase:1,deny,t:lowercaseExtra\"\n");
+    assert!(
+        invalid
+            .unwrap_err()
+            .to_string()
+            .contains("unsupported transformation")
+    );
+}
+
+#[test]
 fn official_transformation_spellings_are_exact_and_byte_preserving() {
     // Each spelling is exercised through the public loader and a real
     // transaction; values are inert fruit labels, not command/path payloads.
@@ -79,25 +127,23 @@ fn official_transformation_spellings_are_exact_and_byte_preserving() {
             Outcome::Deny { .. }
         ));
     }
-    for spelling in ["cmdLine", "CmdLine", "CMDLINE", "cmd_line"] {
+    for spelling in ["cmdLine", "CmdLine", "CMDLINE", "cmdline"] {
         let source = format!(
             "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq green-apple! red\" \"id:270,phase:1,deny,t:{spelling}\"\n"
         );
         let result = Engine.load(&source);
-        if spelling == "cmdLine" {
-            let set = result.unwrap();
-            let mut tx = set.transaction(Request::new("Green-apple!  red"));
-            assert!(matches!(
-                tx.process_request_headers().unwrap(),
-                Outcome::Deny { .. }
-            ));
-        } else {
-            assert!(
-                result.is_err(),
-                "unexpected builtin spelling accepted: {spelling}"
-            );
-        }
+        let set = result.unwrap_or_else(|error| panic!("{spelling}: {error}"));
+        let mut tx = set.transaction(Request::new("Green-apple!  red"));
+        assert!(
+            matches!(tx.process_request_headers().unwrap(), Outcome::Deny { .. }),
+            "builtin spelling did not dispatch: {spelling}"
+        );
     }
+    let invalid = Engine.load("SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq green-apple! red\" \"id:271,phase:1,deny,t:cmd_line\"\n");
+    assert!(
+        invalid.is_err(),
+        "underscore spelling is not a built-in alias"
+    );
 }
 
 #[test]
@@ -217,6 +263,44 @@ fn base64_decode_is_loaded_and_evaluated_by_public_engine_api() {
 }
 
 #[test]
+fn base64_decode_ext_runs_through_public_rule_pipeline() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_METHOD \"@streq TESTCASE\" \"id:25,phase:1,deny,t:base64DecodeExt,t:uppercase\"\n",
+    )).unwrap();
+    let mut tx = rules.transaction(Request::new("VGVzdENhc2U="));
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 25
+        }
+    );
+}
+
+#[test]
+fn byte_encoding_transformations_compile_and_run_in_ordinary_rules() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@streq a+b\" \"id:2401,phase:1,deny,t:urlEncode\"\n",
+            "SecRule REQUEST_METHOD \"@streq Hi\" \"id:2402,phase:1,deny,t:hexDecode\"\n",
+            "SecRule REQUEST_METHOD \"@streq Zg==\" \"id:2403,phase:1,deny,t:base64Encode\"\n",
+        ))
+        .unwrap();
+    for (method, rule_id) in [("a b", 2401), ("4869", 2402), ("f", 2403)] {
+        let mut tx = rules.transaction(Request::new(method));
+        assert_eq!(
+            tx.process_request_headers().unwrap(),
+            Outcome::Deny {
+                status: 403,
+                rule_id
+            }
+        );
+    }
+}
+
+#[test]
 fn path_transforms_are_exercised_through_public_rules() {
     let rules = Engine.load(concat!(
         "SecRuleEngine On\n",
@@ -287,11 +371,12 @@ fn compress_whitespace_loads_and_matches_benign_label_text_through_public_api() 
             rule_id: 243
         }
     );
-    let malformed = Engine.load("SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq POST\" \"id:244,phase:1,deny,t:compressWhiteSpace\"\n");
-    assert!(
-        malformed.is_err(),
-        "incorrect transform spelling must fail loading"
-    );
+    let case_variant = Engine.load("SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq POST USER\" \"id:244,phase:1,deny,t:compressWhiteSpace\"\n").unwrap();
+    let mut variant = case_variant.transaction(Request::new("POST  USER"));
+    assert!(matches!(
+        variant.process_request_headers().unwrap(),
+        Outcome::Deny { .. }
+    ));
 }
 
 #[test]
@@ -324,7 +409,9 @@ fn cmd_line_transform_is_available_through_public_engine_for_labels() {
         }
     );
 
-    assert!(Engine.load("SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq Green\" \"id:247,phase:1,pass,t:cmdline\"\n").is_err());
+    // The built-in dispatch is case-insensitive, but does not treat an
+    // underscore as an alternate spelling.
+    assert!(Engine.load("SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq Green\" \"id:247,phase:1,pass,t:cmdline\"\n").is_ok());
 }
 
 #[test]
@@ -1028,6 +1115,37 @@ fn skip_after_state_is_phase_local_across_public_transaction_phases() {
             status: 461,
             rule_id: 8604
         }
+    );
+}
+
+#[test]
+fn response_status_is_staged_until_response_headers_but_remains_observable() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule RESPONSE_STATUS \"@eq 201\" \"id:8701,phase:1,deny,status:470\"\n",
+            "SecRule RESPONSE_STATUS \"@eq 201\" \"id:8702,phase:3,deny,status:471\"\n",
+        ))
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("GET").with_response_status(201));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.response_status(), Some(201));
+    assert_eq!(
+        tx.process_response_headers().unwrap(),
+        Outcome::Deny {
+            status: 471,
+            rule_id: 8702
+        }
+    );
+
+    let mut missing = rules.transaction(Request::new("GET"));
+    assert_eq!(
+        missing.process_request_headers().unwrap(),
+        Outcome::Continue
+    );
+    assert_eq!(
+        missing.process_response_headers().unwrap(),
+        Outcome::Continue
     );
 }
 
@@ -1819,6 +1937,47 @@ fn ip_match_from_file_is_loaded_relative_to_rule_source_and_snapshotted() {
 }
 
 #[test]
+fn ip_match_file_official_alias_and_builtin_case_variants_dispatch() {
+    use std::{
+        fs,
+        sync::atomic::{AtomicUsize, Ordering},
+    };
+    static NEXT: AtomicUsize = AtomicUsize::new(0);
+    let dir = std::env::temp_dir().join(format!(
+        "modsec-ip-alias-{}-{}",
+        std::process::id(),
+        NEXT.fetch_add(1, Ordering::Relaxed)
+    ));
+    fs::create_dir_all(&dir).unwrap();
+    fs::write(dir.join("labels.txt"), "192.0.2.7\n").unwrap();
+    fs::write(
+        dir.join("rules.conf"),
+        concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@StReQ GET\" \"id:9911,phase:1,pass,nolog\"\n",
+            "SecRule REMOTE_ADDR \"@iPmAtChF labels.txt\" \"id:9912,phase:1,deny,status:403\"\n"
+        ),
+    )
+    .unwrap();
+    let rules = Engine.load_file(dir.join("rules.conf")).unwrap();
+    let mut hit = rules.transaction(Request::new("GET").with_remote_addr(b"192.0.2.7"));
+    assert_eq!(
+        hit.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 9912
+        }
+    );
+    let mut miss = rules.transaction(Request::new("GET").with_remote_addr(b"198.51.100.8"));
+    assert_eq!(miss.process_request_headers().unwrap(), Outcome::Continue);
+    fs::remove_file(dir.join("labels.txt")).unwrap();
+    assert!(Engine.load_file(dir.join("rules.conf")).is_err());
+    fs::write(dir.join("neighbor.conf"), "SecRuleEngine On\nSecRule REMOTE_ADDR \"@ipMatchFExtra labels.txt\" \"id:9913,phase:1,pass\"\n").unwrap();
+    assert!(Engine.load_file(dir.join("neighbor.conf")).is_err());
+    fs::remove_dir_all(dir).unwrap();
+}
+
+#[test]
 fn tx_regex_ip_setvar_uses_shared_ip_collection_and_match_context() {
     let rules = Engine.load(concat!(
         "SecRuleEngine On\n",
@@ -1958,5 +2117,84 @@ fn global_init_set_and_read_is_shared_across_transactions() {
             status: 418,
             rule_id: 9961
         }
+    );
+}
+
+#[derive(Debug, Clone)]
+struct RuleEvents(std::sync::Arc<std::sync::Mutex<Vec<modsec::RuleEvent>>>);
+impl modsec::Observer for RuleEvents {
+    fn on_phase(&self, _: modsec::PhaseEvent) {}
+    fn on_rule(&self, event: modsec::RuleEvent) {
+        self.0.lock().unwrap().push(event);
+    }
+}
+
+#[test]
+fn observer_reports_actual_rule_miss_hit_and_deny_in_order() {
+    let events = RuleEvents(Default::default());
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@streq pear\" \"id:8801,phase:1,pass,nolog\"\n",
+            "SecRule REQUEST_METHOD \"@streq apple\" \"id:8802,phase:1,deny,status:419\"\n"
+        ))
+        .unwrap()
+        .with_phase_observer(events.clone());
+    let mut tx = rules.transaction(Request::new("apple"));
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 419,
+            rule_id: 8802
+        }
+    );
+    assert_eq!(
+        *events.0.lock().unwrap(),
+        vec![
+            modsec::RuleEvent {
+                rule_id: 8801,
+                matched: false,
+                intervention: None
+            },
+            modsec::RuleEvent {
+                rule_id: 8802,
+                matched: true,
+                intervention: Some(419)
+            },
+        ]
+    );
+}
+
+#[test]
+fn observer_does_not_report_rule_whose_evaluation_errors() {
+    let events = RuleEvents(Default::default());
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@streq GET\" \"id:9931,phase:1,pass,nolog\"\n",
+            "SecAction \"id:9932,phase:1,pass,nolog,setvar:TX.gate=wanted\"\n",
+            "SecRule TX:/[/ \"@streq wanted\" \"id:9933,phase:1,deny,status:420\"\n",
+        ))
+        .unwrap()
+        .with_phase_observer(events.clone());
+    let mut tx = rules.transaction(Request::new("GET"));
+    assert!(matches!(
+        tx.process_request_headers(),
+        Err(modsec::TransactionError::InvalidTxSelector(_))
+    ));
+    assert_eq!(
+        *events.0.lock().unwrap(),
+        vec![
+            modsec::RuleEvent {
+                rule_id: 9931,
+                matched: true,
+                intervention: None,
+            },
+            modsec::RuleEvent {
+                rule_id: 9932,
+                matched: true,
+                intervention: None,
+            },
+        ]
     );
 }

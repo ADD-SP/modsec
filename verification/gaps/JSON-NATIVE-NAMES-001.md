@@ -24,3 +24,24 @@
 - `Transaction::addArgument` in `/opt/modsecurity-3.0.17/src/transaction.cc` stores the passed `key` in `m_variableArgs.set(key, value, ...)`; this confirms `path + data` is the effective ordinary ARGS name.
 - **Discriminating ordinary fixture positive control:** preserved source `JSON-NATIVE-NAMES-001-probe.cpp`; build: `g++ -std=c++17 $(pkg-config --cflags modsecurity) verification/gaps/JSON-NATIVE-NAMES-001-probe.cpp -o /tmp/native_names $(pkg-config --libs modsecurity)`; run: `/tmp/native_names`. The `ARGS_NAMES @contains plum` case is a positive control against the same nested fruit fixture: `load=2 body=1 hit=1 status=403`. This proves the aggregate name selector sees the expected ordinary nested key token. The earlier candidate-target probes remain negative and demonstrate that suffix-selective `ARGS_NAMES:<key>` / `ARGS:<key>` did not match these rules, but they do not contradict the key construction path and are not evidence of a different effective name. `ARGS_NAMES` aggregate contains names, whereas candidate selector syntax is not an inspection of a literal name string.
 - **Conclusion:** Native construction establishes `grove.plum` with a dot-joined nested map path, no JSON prefix. Rust #203 uses dotted nested paths and its fixture's aggregate assertion uses the actual extracted name. No named-key semantic difference is established by these observations, so no production naming change is justified. This is a narrow source-and-API observation, not a claim of full native/Rust equivalence. Arrays remain outside this comparison.
+
+## Follow-up: ordinary keyed ARGS lookup on vanilla v3.0.17
+
+The previous conclusion above describes the raw key passed to `Transaction::addArgument`; it does not establish the public SecRule selector spelling for keyed `ARGS`. The fresh ordinary-selector probe below resolves that distinction without inspecting internal state. Environment: unmodified installed `pkg-config --modversion modsecurity` reports `3.0.17`. Reproduction:
+
+```sh
+g++ -std=c++17 $(pkg-config --cflags modsecurity) verification/gaps/JSON-NATIVE-NAMES-001-probe.cpp -o /tmp/native_names $(pkg-config --libs modsecurity)
+/tmp/native_names
+```
+
+The five cases use the same phase-1 JSON processor activation and phase-2 `@streq ripe` rule (only selector/body vary). Raw output:
+
+```text
+top-level bare key selector=ARGS:fruit expected=0 load=2 body=1 hit=0 status=0
+top-level prefixed key selector=ARGS:json.fruit expected=1 load=2 body=1 hit=1 status=403
+nested bare leaf selector=ARGS:fruit expected=0 load=2 body=1 hit=0 status=0
+nested prefixed leaf selector=ARGS:json.fruit expected=0 load=2 body=1 hit=0 status=0
+nested complete path selector=ARGS:json.grove.fruit expected=1 load=2 body=1 hit=1 status=403
+```
+
+Thus on this vanilla public API, keyed `ARGS` lookup for JSON uses the `json.` prefix, and nested lookup uses the complete dot-joined path after that prefix. The expected-match cases are positive controls with the identical literal predicate; bare and incomplete selectors miss. Each ruleset reports two loaded rules and body processing succeeds. This is selector behavior, not evidence that `JSON` was included in the raw `addArgument` key. No production behavior conclusion is drawn for Rust here; existing Rust test coverage must remain intact. Synthetic ordinary fruit labels only; no corpus or external traffic.

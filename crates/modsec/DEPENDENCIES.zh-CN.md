@@ -31,3 +31,7 @@ v3.0.17 解析器识别这三条指令，但其解析动作有意为空：不支
 ## 推荐配置仅加载检查
 
 完整固定版 `crates/modsec/tests/data/modsecurity.conf-recommended` 样本可完成词法分析，并解析全部 31 条活动语句（`cargo test -p modsec --test recommended_config_syntax --locked -- --ignored --nocapture`）。另行进行的仅加载探测调用 `Engine.load(include_str!(...))`，在第 247 行 `SecAuditLogParts ABIJDEFHZ` 返回 `LoadError`（`invalid or unsupported directive syntax`），此时此前阻塞的存储/状态指令已通过。这记录已知加载范围限制，不代表完整推荐配置加载成功；未执行事务。
+
+## REQUEST-920 加载前沿与 FILES_COMBINED_SIZE
+
+加入从已解析 multipart 文件内容字节长度计算数值型 `FILES_COMBINED_SIZE` 后，完整公开加载诊断 `public_loader_smoke_for_intact_setup_and_lexically_included_rules` 通过：完整 setup + `REQUEST-920-PROTOCOL-ENFORCEMENT.conf` 可加载。更广泛的完整 setup + 词法展开 `rules/*.conf` 首次在 `rules/REQUEST-941-APPLICATION-ATTACK-XSS.conf` 第 83 行因 `unsupported operator` 被拒绝。单独 REQUEST-920 文件仍有较早的 setup/action 不支持诊断；这里的结果专指 combined setup + REQUEST-920 加载。该检查仅加载规则，未运行 CRS 事务。作为有限的无害对照，未修改的公开 ModSecurity v3.0.17 运行 `cd /opt/modsecurity-3.0.17/test && ./.libs/regression_tests test-cases/regression/variable-FILES_COMBINED_SIZE.json` 并通过；该夹具预期 `FILES_COMBINED_SIZE` 为 70。公开 Rust API 测试使用相同的普通文件内容，匹配数值规则 `@eq 70`；还验证纯文本表单的值为零、畸形请求体报错及事务隔离。这仅比较该定向数值，不表示 multipart 广泛兼容。未发送外部流量或使用安全样本。

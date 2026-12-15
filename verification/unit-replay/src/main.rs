@@ -1,4 +1,6 @@
 use modsec::operators::{IpMatch, NumericOperator, StringOperator};
+use modsec::phrase::PhraseMatcher;
+use modsec::regex::Regex;
 use modsec::validation::{ByteRange, invalid_url_encoding, invalid_utf8_encoding};
 use modsec::{Transformation, apply_transformations};
 use std::io::{self, BufRead};
@@ -47,8 +49,13 @@ fn process_line(line: &str) -> String {
             "cmd_line" => Some(Transformation::CmdLine),
             "base64Decode" => Some(Transformation::Base64Decode),
             "length" => Some(Transformation::Length),
+            "parityEven7bit" => Some(Transformation::ParityEven7bit),
+            "parityOdd7bit" => Some(Transformation::ParityOdd7bit),
+            "parityZero7bit" => Some(Transformation::ParityZero7bit),
             "replaceComments" => Some(Transformation::ReplaceComments),
+            "removeComments" => Some(Transformation::RemoveComments),
             "removeCommentsChar" => Some(Transformation::RemoveCommentsChar),
+            "base64DecodeExt" => Some(Transformation::Base64DecodeExt),
             _ => None,
         };
         return match (transform, decode(fields[1])) {
@@ -76,6 +83,25 @@ fn process_line(line: &str) -> String {
         let input = decode(fields[1])?;
         let param = decode(fields[2])?;
         Ok(match fields[0] {
+            "pm" => {
+                // @pm operand bytes are ASCII-whitespace-separated; keep each
+                // phrase byte-oriented instead of rejecting valid non-UTF-8.
+                PhraseMatcher::from_phrases(
+                    param
+                        .split(u8::is_ascii_whitespace)
+                        .filter(|phrase| !phrase.is_empty()),
+                )
+                .map_err(|_| "invalid_phrase_parameter")?
+                .is_match(&input)
+            }
+            "rx" => {
+                let pattern = std::str::from_utf8(&param).map_err(|_| "invalid_regex_parameter")?;
+                Regex::new(pattern)
+                    .map_err(|_| "invalid_regex_parameter")?
+                    .is_match(&input)
+                    .map_err(|_| "regex_match_error")?
+            }
+            "unconditionalMatch" => true,
             "ipMatch" => {
                 let parameter =
                     std::str::from_utf8(&param).map_err(|_| "invalid_ipmatch_parameter")?;
@@ -90,6 +116,8 @@ fn process_line(line: &str) -> String {
             "validateUtf8Encoding" => invalid_utf8_encoding(&input),
             "beginsWith" => StringOperator::BeginsWith.evaluate(&input, &param),
             "contains" => StringOperator::Contains.evaluate(&input, &param),
+            "containsWord" => StringOperator::ContainsWord.evaluate(&input, &param),
+            "strmatch" => StringOperator::Strmatch.evaluate(&input, &param),
             "endsWith" => StringOperator::EndsWith.evaluate(&input, &param),
             "within" => StringOperator::Within.evaluate(&input, &param),
             "streq" => StringOperator::Streq.evaluate(&input, &param),
@@ -132,6 +160,7 @@ struct StageFrame {
     version: Vec<u8>,
     headers: Vec<(Vec<u8>, Vec<u8>)>,
     body: Option<Vec<u8>>,
+    body_seen: bool,
     response_status: Option<u16>,
     response_headers: Vec<(Vec<u8>, Vec<u8>)>,
     response_body: Option<Vec<u8>>,
@@ -198,6 +227,7 @@ fn run_stage_stream() -> bool {
                 version,
                 headers: Vec::new(),
                 body: None,
+                body_seen: false,
                 response_status: None,
                 response_headers: Vec::new(),
                 response_body: None,
@@ -221,6 +251,12 @@ fn run_stage_stream() -> bool {
                 framing_failed = true;
                 continue;
             };
+            if stage.body_seen {
+                println!("FRAME\terror\tduplicate_body_frame");
+                framing_failed = true;
+                continue;
+            }
+            stage.body_seen = true;
             match decode(fields[2]) {
                 Ok(b) => stage.body = Some(b),
                 Err(e) => {
@@ -301,6 +337,7 @@ fn run_stage_stream() -> bool {
             version,
             headers: raw_headers,
             body,
+            body_seen: _,
             response_status,
             response_headers: raw_response_headers,
             response_body,
@@ -349,7 +386,10 @@ fn run_stage_stream() -> bool {
                 stage_failed = true;
             }
         }
-        if body.is_some() {
+        // v3.0.17 regression runner only appends/processes non-empty body bytes.
+        // Keep BODY-frame presence for faithful transport, but do not invent a
+        // phase result for an empty decoded body.
+        if body.as_ref().is_some_and(|bytes| !bytes.is_empty()) {
             match tx.process_request_body() {
                 Ok(outcome) => println!(
                     "STAGE\t{id}\tBODY\t{:?}\t{}",
@@ -398,6 +438,28 @@ fn run_stage_stream() -> bool {
                         stage_failed = true;
                     }
                 }
+            }
+        }
+        match tx.process_logging() {
+            Ok(outcome) => {
+                let audit = match tx.audit_decision() {
+                    Some(true) => "true",
+                    Some(false) => "false",
+                    None => "unavailable",
+                };
+                println!(
+                    "STAGE\t{id}\tLOGGING\t{:?}\taudit={audit}\t{}",
+                    outcome,
+                    tx.messages()
+                        .iter()
+                        .map(|m| m.rule_id.to_string())
+                        .collect::<Vec<_>>()
+                        .join(",")
+                );
+            }
+            Err(error) => {
+                println!("STAGE\t{id}\tLOGGING\terror\t{error}");
+                stage_failed = true;
             }
         }
     }
@@ -568,9 +630,21 @@ mod tests {
     }
     #[test]
     fn unsupported_is_distinct() {
-        assert_eq!(process_line("rx\t00\t00"), "not_supported_operator");
+        assert_eq!(process_line("pm\t6170706c65\t6170706c65"), "observed\t1");
+        assert_eq!(process_line("pm\t62616e616e61\t6170706c65"), "observed\t0");
+        assert_eq!(process_line("rx\t6170706c65\t6170706c65"), "observed\t1");
+        assert_eq!(process_line("rx\t62616e616e61\t6170706c65"), "observed\t0");
+        assert_eq!(process_line("unconditionalMatch\t00\t"), "observed\t1");
+        assert_eq!(process_line("pmFromFile\t00\t"), "not_supported_operator");
         assert_eq!(process_line("validateUrlEncoding\t2547\t"), "observed\t1");
         assert_eq!(process_line("validateUtf8Encoding\t80\t"), "observed\t1");
+        assert_eq!(process_line("pm\t00ff\tff"), "observed\t1");
+        assert_eq!(process_line("pm\t62616e616e61\t6170706c65"), "observed\t0");
+        assert_eq!(
+            process_line("rx\t6170706c65\t5b"),
+            "invalid_regex_parameter"
+        );
+        assert_eq!(process_line("rx\t00ff\t2e"), "observed\t1");
         assert_eq!(process_line("validateByteRange\t41\t3635"), "observed\t0");
         assert_eq!(
             process_line("validateByteRange\t41\t393939"),

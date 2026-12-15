@@ -38,6 +38,11 @@ pub(super) enum Statement {
         targets: String,
         line: usize,
     },
+    ActionUpdate {
+        rule_id: u32,
+        actions: String,
+        line: usize,
+    },
 }
 
 /// Parse the control token's tag using the v3.0.17 scanner's REMOVE_RULE_BY alphabet.
@@ -140,9 +145,36 @@ fn ctl_audit_engine(control: &str) -> Option<RuleAction> {
 }
 
 /// Validate parsed statements and compile their supported semantics.
+fn canonical_builtin_operator_name(name: &str) -> Option<&'static str> {
+    Some(match name.to_ascii_lowercase().as_str() {
+        "@unconditionalmatch" => "@unconditionalMatch",
+        "@pm" => "@pm",
+        "@pmfromfile" | "@pmf" => "@pmFromFile",
+        "@rx" => "@rx",
+        "@streq" => "@streq",
+        "@validatebyterange" => "@validateByteRange",
+        "@validateurlencoding" => "@validateUrlEncoding",
+        "@validateutf8encoding" => "@validateUtf8Encoding",
+        "@ipmatch" => "@ipMatch",
+        "@ipmatchfromfile" | "@ipmatchf" | "@ipmfromfile" | "@ipmf" => "@ipMatchFromFile",
+        "@contains" => "@contains",
+        "@beginswith" => "@beginsWith",
+        "@endswith" => "@endsWith",
+        "@within" => "@within",
+        "@eq" => "@eq",
+        "@gt" => "@gt",
+        "@ge" => "@ge",
+        "@lt" => "@lt",
+        "@le" => "@le",
+        _ => return None,
+    })
+}
+
 pub(super) fn compile(
     statements: impl IntoIterator<Item = Statement>,
     operators: &crate::OperatorRegistry,
+    variables: &crate::VariableRegistry,
+    action_registry: &crate::ActionRegistry,
     pcre_match_limit: u32,
 ) -> Result<(RuleEngineMode, Vec<Rule>, Vec<String>), LoadError> {
     // Target updates are configuration directives over rules, not executable
@@ -150,18 +182,22 @@ pub(super) fn compile(
     // compiled so a positive update can refer forward as well as backward.
     // Keep their original order (and line) for deterministic application and
     // source-attributed diagnostics.
-    let (statements, target_updates): (Vec<_>, Vec<_>) = statements
-        .into_iter()
-        .partition(|statement| !matches!(statement, Statement::TargetUpdate { .. }));
+    let (statements, updates): (Vec<_>, Vec<_>) = statements.into_iter().partition(|statement| {
+        !matches!(
+            statement,
+            Statement::TargetUpdate { .. } | Statement::ActionUpdate { .. }
+        )
+    });
     let mut mode = None;
     let mut rules = Vec::new();
+    let mut explicit_message_ids = std::collections::HashSet::new();
     let mut ids = std::collections::HashSet::new();
     let mut phase_defaults: [Option<crate::defaults::DefaultAction>; 5] =
         std::array::from_fn(|_| None);
     let mut component_signatures = Vec::new();
     // Only an immediately following SecRule can continue an explicit chain.
     let mut continuation: Option<(u32, u8)> = None;
-    for statement in statements.into_iter().chain(target_updates) {
+    for statement in statements.into_iter().chain(updates) {
         match statement {
             Statement::ComponentSignature { value } => {
                 continuation = None;
@@ -208,6 +244,7 @@ pub(super) fn compile(
                     logdata: None,
                     tags: Vec::new(),
                     version: None,
+                    revision: None,
                     severity: None,
                     audit_logging: None,
                 });
@@ -265,7 +302,7 @@ pub(super) fn compile(
                             | "ARGS_COMBINED_SIZE"
                             | "MULTIPART_STRICT_ERROR"
                             | "MULTIPART_BOUNDARY_QUOTED"
-                            | "MULTIPART_UNMATCHED_BOUNDARY"
+                            | "FILES_COMBINED_SIZE"
                     );
                     let collection = matches!(
                         family.as_str(),
@@ -421,6 +458,33 @@ pub(super) fn compile(
                     }
                 }
             }
+            Statement::ActionUpdate {
+                rule_id,
+                actions,
+                line,
+            } => {
+                let parsed = crate::action_list::parse(&actions)
+                    .map_err(|e| LoadError::new(line, e.to_string()))?;
+                let mut message = None;
+                for entry in parsed {
+                    if !entry.name.eq_ignore_ascii_case("msg") {
+                        return Err(LoadError::new(
+                            line,
+                            format!("unsupported rule-update action `{}`", entry.name),
+                        ));
+                    }
+                    let value = entry.argument.unwrap_or("").trim_matches(['\'', '"']);
+                    if value.is_empty() {
+                        return Err(LoadError::new(line, "msg requires a non-empty value"));
+                    }
+                    message = Some(value.to_owned());
+                }
+                if let Some(rule) = rules.iter_mut().find(|rule| rule.id == rule_id)
+                    && !explicit_message_ids.contains(&rule_id)
+                {
+                    rule.message = message;
+                }
+            }
             Statement::Action { actions, line } => {
                 continuation = None;
                 let mut id = None;
@@ -429,7 +493,8 @@ pub(super) fn compile(
                 // Keep the explicitly requested audit policy as message
                 // metadata; audit actions also change message retention below.
                 let mut audit_logging = None;
-                let (mut tags, mut version, mut severity) = (Vec::new(), None, None);
+                let (mut tags, mut version, mut revision, mut severity) =
+                    (Vec::new(), None, None, None);
                 let mut compiled = Vec::new();
                 let parsed = crate::action_list::parse(&actions)
                     .map_err(|_| LoadError::new(line, "invalid action list"))?;
@@ -483,6 +548,11 @@ pub(super) fn compile(
                             LoadError::new(line, "ver requires a non-empty value")
                         })?;
                         version = Some(ver.to_owned());
+                    } else if action == "rev" {
+                        let rev = argument.filter(|v| !v.is_empty()).ok_or_else(|| {
+                            LoadError::new(line, "rev requires a non-empty value")
+                        })?;
+                        revision = Some(rev.to_owned());
                     } else if action == "severity" {
                         let v = argument
                             .filter(|v| !v.is_empty())
@@ -501,8 +571,11 @@ pub(super) fn compile(
                                     .map_err(|_| LoadError::new(line, "invalid severity"))?,
                             ),
                         });
-                    } else if (action == "t" && argument == Some("none"))
-                        || action.starts_with("t:")
+                    } else if (action.eq_ignore_ascii_case("t")
+                        && argument.is_some_and(|value| value.eq_ignore_ascii_case("none")))
+                        || action
+                            .get(..2)
+                            .is_some_and(|prefix| prefix.eq_ignore_ascii_case("t:"))
                     {
                     } else if action.eq_ignore_ascii_case("ctl") {
                         let Some(control) = argument else {
@@ -587,6 +660,15 @@ pub(super) fn compile(
                                 "only literal initcol:ip=... and initcol:global=... are supported",
                             ));
                         }
+                    } else if entry.argument.is_none() {
+                        if let Some(custom) = action_registry.get(entry.name) {
+                            compiled.push(RuleAction::Custom(custom));
+                        } else {
+                            return Err(LoadError::new(
+                                line,
+                                format!("unsupported action `{action}`"),
+                            ));
+                        }
                     } else {
                         return Err(LoadError::new(
                             line,
@@ -613,6 +695,7 @@ pub(super) fn compile(
                     logdata,
                     tags,
                     version,
+                    revision,
                     severity,
                     audit_logging,
                 });
@@ -658,8 +741,21 @@ pub(super) fn compile(
                     .and_then(|a| a.argument)
                     .and_then(|v| v.trim_matches(['\'', '"']).parse::<usize>().ok())
                     .filter(|p| (1..=5).contains(p));
-                let inherited_default = requested_phase
-                    .and_then(|phase| phase_defaults[phase - 1].as_ref())
+                // Resolve the same effective phase used below before selecting
+                // phase-scoped defaults. An omitted rule phase follows the most
+                // recently declared default phase (not always phase 1).
+                let effective_phase = requested_phase
+                    .map(|phase| phase as u8)
+                    .or_else(|| parent.map(|(_, parent_phase)| parent_phase))
+                    .or_else(|| {
+                        phase_defaults
+                            .iter()
+                            .rev()
+                            .position(Option::is_some)
+                            .map(|offset| (5 - offset) as u8)
+                    });
+                let inherited_default = effective_phase
+                    .and_then(|phase| phase_defaults[phase as usize - 1].as_ref())
                     .or_else(|| phase_defaults[0].as_ref());
                 let inherited = inherited_default
                     .map(|d| {
@@ -712,6 +808,10 @@ pub(super) fn compile(
                     // whitespace; only explicit operators split name/argument.
                     ("@rx", operator)
                 };
+                // The v3.0.17 built-in operator scanner compares names
+                // without case sensitivity. Canonicalize only recognized
+                // built-ins; custom operator names retain their exact spelling.
+                let name = canonical_builtin_operator_name(name).unwrap_or(name);
                 let phrase_matcher = if matches!(name, "@pm") {
                     Some(
                         crate::phrase::PhraseMatcher::compile(parameter)
@@ -729,6 +829,8 @@ pub(super) fn compile(
                 } else {
                     None
                 };
+                let word_operator = name.eq_ignore_ascii_case("@containsWord");
+                let strmatch_operator = name.eq_ignore_ascii_case("@strmatch");
                 let operator = match name {
                     "@unconditionalMatch" => MethodOperator::UnconditionalMatch,
                     "@pm" => MethodOperator::Phrase(
@@ -758,7 +860,7 @@ pub(super) fn compile(
                         crate::operators::IpMatch::parse(parameter)
                             .map_err(|e| LoadError::new(line, e.to_string()))?,
                     ),
-                    "@ipMatchFromFile" | "@ipmFromFile" | "@ipmF" => {
+                    "@ipMatchFromFile" | "@ipMatchF" | "@ipmFromFile" | "@ipmF" => {
                         let source = source_path.as_deref().ok_or_else(|| {
                             LoadError::new(line, "@ipMatchFromFile requires a local rule source")
                         })?;
@@ -779,6 +881,8 @@ pub(super) fn compile(
                         )
                     }
                     "@contains" => MethodOperator::String(StringOperator::Contains),
+                    _ if word_operator => MethodOperator::String(StringOperator::ContainsWord),
+                    _ if strmatch_operator => MethodOperator::String(StringOperator::Strmatch),
                     "@beginsWith" => MethodOperator::String(StringOperator::BeginsWith),
                     "@endsWith" => MethodOperator::String(StringOperator::EndsWith),
                     "@within" => MethodOperator::String(StringOperator::Within),
@@ -808,7 +912,8 @@ pub(super) fn compile(
                 let mut explicit_log = false;
                 let mut chain = false;
                 let mut audit_logging = None;
-                let (mut tags, mut version, mut severity) = (Vec::new(), None, None);
+                let (mut tags, mut version, mut revision, mut severity) =
+                    (Vec::new(), None, None, None);
                 let mut compiled_actions = Vec::new();
                 let mut transformations = Vec::new();
                 let mut multi_match = false;
@@ -882,44 +987,17 @@ pub(super) fn compile(
                         message = value.map(str::to_owned);
                     } else if action == "logdata" {
                         logdata = value.map(str::to_owned);
-                    } else if action == "t" {
+                    } else if action.eq_ignore_ascii_case("t") {
                         match value.unwrap_or("") {
-                            "none" => transformations.clear(),
-                            t => transformations.push(match t {
-                                "lowercase" => crate::Transformation::Lowercase,
-                                "uppercase" => crate::Transformation::Uppercase,
-                                "utf8toUnicode" => crate::Transformation::Utf8ToUnicode,
-                                "trim" => crate::Transformation::Trim,
-                                "trimLeft" => crate::Transformation::TrimLeft,
-                                "trimRight" => crate::Transformation::TrimRight,
-                                "removeWhitespace" => crate::Transformation::RemoveWhitespace,
-                                "removeNulls" => crate::Transformation::RemoveNulls,
-                                "replaceNulls" => crate::Transformation::ReplaceNulls,
-                                "urlDecode" => crate::Transformation::UrlDecode,
-                                "urlDecodeUni" => crate::Transformation::UrlDecodeUni,
-                                "hexEncode" => crate::Transformation::HexEncode,
-                                "sha1" => crate::Transformation::Sha1,
-                                "htmlEntityDecode" => crate::Transformation::HtmlEntityDecode,
-                                "jsDecode" => crate::Transformation::JsDecode,
-                                "escapeSeqDecode" => crate::Transformation::EscapeSeqDecode,
-                                "cssDecode" => crate::Transformation::CssDecode,
-                                "normalizePath" => crate::Transformation::NormalizePath,
-                                "normalisePath" => crate::Transformation::NormalizePath,
-                                "normalizePathWin" => crate::Transformation::NormalizePathWin,
-                                "normalisePathWin" => crate::Transformation::NormalizePathWin,
-                                "base64Decode" => crate::Transformation::Base64Decode,
-                                "length" => crate::Transformation::Length,
-                                "compressWhitespace" => crate::Transformation::CompressWhitespace,
-                                "cmdLine" => crate::Transformation::CmdLine,
-                                "replaceComments" => crate::Transformation::ReplaceComments,
-                                "removeCommentsChar" => crate::Transformation::RemoveCommentsChar,
-                                _ => {
-                                    return Err(LoadError::new(
+                            t if t.eq_ignore_ascii_case("none") => transformations.clear(),
+                            t => transformations.push(
+                                crate::transformations::resolve_builtin(t).ok_or_else(|| {
+                                    LoadError::new(
                                         line,
                                         format!("unsupported transformation `{t}`"),
-                                    ));
-                                }
-                            }),
+                                    )
+                                })?,
+                            ),
                         }
                     } else if action == "multiMatch" {
                         if value.is_some() {
@@ -936,6 +1014,11 @@ pub(super) fn compile(
                             LoadError::new(line, "ver requires a non-empty value")
                         })?;
                         version = Some(ver.to_owned());
+                    } else if action == "rev" {
+                        let rev = value.filter(|v| !v.is_empty()).ok_or_else(|| {
+                            LoadError::new(line, "rev requires a non-empty value")
+                        })?;
+                        revision = Some(rev.to_owned());
                     } else if action == "severity" {
                         let v = value
                             .filter(|v| !v.is_empty())
@@ -1033,6 +1116,15 @@ pub(super) fn compile(
                                 "only initcol:ip=... and literal initcol:global=... are supported",
                             ));
                         }
+                    } else if raw_value.is_none() {
+                        if let Some(custom) = action_registry.get(entry.name) {
+                            compiled_actions.push(RuleAction::Custom(custom));
+                        } else {
+                            return Err(LoadError::new(
+                                line,
+                                format!("unsupported action `{action}`"),
+                            ));
+                        }
                     } else {
                         return Err(LoadError::new(
                             line,
@@ -1049,7 +1141,14 @@ pub(super) fn compile(
                 };
                 let phase = phase
                     .or_else(|| parent.map(|(_, parent_phase)| parent_phase))
-                    .or_else(|| phase_defaults[0].as_ref().map(|d| d.phase as u8))
+                    .or_else(|| {
+                        phase_defaults
+                            .iter()
+                            .rev()
+                            .flatten()
+                            .next()
+                            .map(|d| d.phase as u8)
+                    })
                     .or_else(|| actionless.then_some(1))
                     .ok_or_else(|| LoadError::new(line, "missing phase"))?;
                 // SecDefaultAction's disruptive action is consumed by an
@@ -1078,6 +1177,7 @@ pub(super) fn compile(
                     || (parent.is_none()
                         && !effective_deny
                         && !effective_pass
+                        && !block
                         && compiled_actions.is_empty()
                         && inherited.is_none()
                         && skip.is_none()
@@ -1198,6 +1298,9 @@ pub(super) fn compile(
                                 | MethodOperator::Phrase(_)
                                 | MethodOperator::Regex { .. }
                                 | MethodOperator::Custom(_)
+                                | MethodOperator::ValidateByteRange(_)
+                                | MethodOperator::ValidateUrlEncoding
+                                | MethodOperator::ValidateUtf8Encoding
                         ) {
                             return Err(LoadError::new(
                                 line,
@@ -1223,6 +1326,8 @@ pub(super) fn compile(
                                     | "ARGS_GET_NAMES"
                                     | "ARGS_POST_NAMES"
                             )
+                            && !(target.variable.eq_ignore_ascii_case("REQUEST_HEADERS")
+                                && target.selector.is_some())
                         {
                             return Err(LoadError::new(
                                 line,
@@ -1234,6 +1339,12 @@ pub(super) fn compile(
                             |s| format!("{}:{s}", target.variable),
                         );
                         let family = target.variable.to_ascii_uppercase();
+                        if target.excluded && variables.get(&family).is_some() {
+                            return Err(LoadError::new(
+                                line,
+                                "custom variable exclusions are not supported",
+                            ));
+                        }
                         let supported = (family == "GLOBAL"
                             && target.selector.is_some_and(|name| !name.is_empty()))
                             || family.strip_prefix("GLOBAL.").is_some_and(|name| {
@@ -1286,12 +1397,13 @@ pub(super) fn compile(
                                     | "ARGS_GET_COUNT"
                                     | "ARGS_POST_COUNT"
                                     | "ARGS_COMBINED_SIZE"
+                                    | "FILES_COMBINED_SIZE"
                                     | "MULTIPART_PART_HEADERS"
                                     | "MULTIPART_STRICT_ERROR"
                                     | "MULTIPART_BOUNDARY_QUOTED"
-                                    | "MULTIPART_UNMATCHED_BOUNDARY"
                                     | "XML"
                             ) && target.selector.is_none()
+                            || variables.get(&family).is_some()
                             || (selector.contains(':')
                                 && matches!(
                                     family.as_str(),
@@ -1306,11 +1418,15 @@ pub(super) fn compile(
                                         | "FILES"
                                         | "XML"
                                 ));
-                        if !supported {
+                        if !supported && variables.get(&family).is_none() {
                             return Err(LoadError::new(line, "unsupported variable"));
                         }
                     }
                     RuleCondition::RequestVariables {
+                        custom_variables: targets
+                            .iter()
+                            .map(|target| variables.get(&target.variable.to_ascii_uppercase()))
+                            .collect(),
                         selectors: targets
                             .iter()
                             .map(|t| {
@@ -1408,6 +1524,9 @@ pub(super) fn compile(
                 if let Some(marker) = skip_after {
                     compiled_actions.push(RuleAction::SkipAfter { marker });
                 }
+                if message.is_some() {
+                    explicit_message_ids.insert(id);
+                }
                 rules.push(Rule {
                     condition,
                     actions: if inherited.is_none() && compiled_actions.is_empty() && pass {
@@ -1426,6 +1545,7 @@ pub(super) fn compile(
                     logdata,
                     tags,
                     version,
+                    revision,
                     severity,
                     audit_logging: audit_logging.or_else(|| {
                         inherited
@@ -1459,7 +1579,11 @@ pub(super) fn compile(
         let mut starter = rules[index].clone();
         index += 1;
         if starter.chain {
-            let mut conditions = vec![starter.condition.clone()];
+            let mut conditions = vec![RuleCondition::ChainMember {
+                condition: Box::new(starter.condition.clone()),
+                transformations: starter.transformations.clone(),
+                multi_match: starter.multi_match,
+            }];
             if !rules
                 .get(index)
                 .is_some_and(|member| member.continuation_member)
@@ -1467,7 +1591,11 @@ pub(super) fn compile(
                 return Err(LoadError::new(1, "unterminated rule chain"));
             }
             while let Some(member) = rules.get(index).filter(|member| member.continuation_member) {
-                conditions.push(member.condition.clone());
+                conditions.push(RuleCondition::ChainMember {
+                    condition: Box::new(member.condition.clone()),
+                    transformations: member.transformations.clone(),
+                    multi_match: member.multi_match,
+                });
                 let continues = member.chain;
                 starter.actions.extend(member.actions.iter().cloned());
                 index += 1;
