@@ -28,7 +28,6 @@ pub struct Request<'a> {
     remote_port: Option<&'a [u8]>,
     server_addr: Option<&'a [u8]>,
     server_port: Option<&'a [u8]>,
-    server_name: Option<&'a [u8]>,
     unique_id: Option<&'a [u8]>,
     upload_metadata: Option<&'a [UploadMetadata<'a>]>,
 }
@@ -57,7 +56,6 @@ impl<'a> Request<'a> {
             remote_port: None,
             server_addr: None,
             server_port: None,
-            server_name: None,
             unique_id: None,
             upload_metadata: None,
         }
@@ -231,11 +229,6 @@ impl<'a> Request<'a> {
         self.server_port = Some(value);
         self
     }
-    /// Attach the host-supplied server name as borrowed bytes.
-    pub fn with_server_name(mut self, value: &'a [u8]) -> Self {
-        self.server_name = Some(value);
-        self
-    }
     /// Attach the host-supplied per-transaction identity as borrowed bytes.
     pub fn with_unique_id(mut self, value: &'a [u8]) -> Self {
         self.unique_id = Some(value);
@@ -258,9 +251,18 @@ impl<'a> Request<'a> {
     pub fn server_port(&self) -> Option<&'a [u8]> {
         self.server_port
     }
-    /// Server name supplied by the host, or `None` when omitted.
+    /// SERVER_NAME as derived by v3 from the Host request header.
     pub fn server_name(&self) -> Option<&'a [u8]> {
-        self.server_name
+        self.headers
+            .iter()
+            .find(|header| header.name.eq_ignore_ascii_case(b"Host"))
+            .map(|header| {
+                header
+                    .value
+                    .split(|byte| *byte == b':')
+                    .next()
+                    .unwrap_or(header.value)
+            })
     }
     /// Per-transaction identity supplied by the host, or `None` when omitted.
     pub fn unique_id(&self) -> Option<&'a [u8]> {
