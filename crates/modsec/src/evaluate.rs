@@ -92,6 +92,41 @@ fn conditions(condition: &RuleCondition) -> Box<dyn Iterator<Item = Condition<'_
     }
 }
 
+fn method_streq_reason(rule: &Rule, method: &[u8]) -> Option<crate::MatchReason> {
+    // The typed explanation currently describes raw byte equality only. If
+    // evaluation transformed the subject or expanded the operand, these AST
+    // bytes are not necessarily the operands that actually matched.
+    if !rule.transformations.is_empty() {
+        return None;
+    }
+    let mut leaves = conditions(&rule.condition);
+    let (leaf, transformations, _) = leaves.next()?;
+    if leaves.next().is_some() {
+        return None;
+    }
+    if transformations.is_some_and(|items| !items.is_empty()) {
+        return None;
+    }
+    match leaf {
+        RuleCondition::RequestVariables {
+            selectors,
+            operator: MethodOperator::String(crate::operators::StringOperator::Streq),
+            parameter,
+            negated: false,
+            ..
+        } if selectors.len() == 1 && selectors[0].eq_ignore_ascii_case("REQUEST_METHOD") => {
+            if parameter.contains("%{") {
+                return None;
+            }
+            Some(crate::MatchReason::RequestMethodEquals {
+                method: method.to_vec(),
+                expected: parameter.as_bytes().to_vec(),
+            })
+        }
+        _ => None,
+    }
+}
+
 /// Evaluate rules for the requested phase in source order; each matching rule runs until deny.
 #[allow(clippy::too_many_arguments)]
 pub(super) fn request_headers(
@@ -116,6 +151,7 @@ pub(super) fn request_headers(
     observer: Option<&dyn crate::Observer>,
     transaction_id: u64,
     messages: &mut Vec<crate::RuleMessage>,
+    message_match_reasons: &mut Vec<Option<crate::MatchReason>>,
     process_cpu_start: Result<f64, nix::errno::Errno>,
 ) -> Result<Outcome, TransactionError> {
     let EvaluationStage { phase, mode } = stage;
@@ -289,14 +325,22 @@ pub(super) fn request_headers(
                             }
                             continue;
                         }
-                        if selector.eq_ignore_ascii_case("MATCHED_VARS") {
+                        if selector.eq_ignore_ascii_case("MATCHED_VARS")
+                            || selector.eq_ignore_ascii_case("MATCHED_VARS_NAMES")
+                        {
                             // Plural values accumulate across successful links
                             // in this chain; the singular target above continues
                             // to use only its existing preceding-link context.
                             for (value, name) in &matched_values {
+                                let candidate_source =
+                                    if selector.eq_ignore_ascii_case("MATCHED_VARS_NAMES") {
+                                        name.as_slice()
+                                    } else {
+                                        value.as_slice()
+                                    };
                                 has_candidate = true;
                                 let transformed = apply_rule_transformations(
-                                    value,
+                                    candidate_source,
                                     transformations,
                                     unicode_map,
                                 )?;
@@ -442,6 +486,10 @@ pub(super) fn request_headers(
                             || selector.eq_ignore_ascii_case("TIME_HOUR")
                             || selector.eq_ignore_ascii_case("TIME_MIN")
                             || selector.eq_ignore_ascii_case("TIME_SEC")
+                            || selector.eq_ignore_ascii_case("TIME_YEAR")
+                            || selector.eq_ignore_ascii_case("TIME_MON")
+                            || selector.eq_ignore_ascii_case("TIME_DAY")
+                            || selector.eq_ignore_ascii_case("TIME_WDAY")
                         {
                             Some(
                                 crate::RequestVariables::try_resolve(request, selector.as_bytes())
@@ -507,6 +555,8 @@ pub(super) fn request_headers(
                                 || family == "ARGS_GET_NAMES"
                                 || family == "ARGS_POST_NAMES"
                                 || family == "REQUEST_HEADERS"
+                                || family == "REQUEST_HEADERS_NAMES"
+                                || family == "RESPONSE_HEADERS_NAMES"
                                 || family == "REQUEST_COOKIES"
                             {
                                 let mut values = Vec::new();
@@ -1360,9 +1410,6 @@ pub(super) fn request_headers(
                 RuleAction::InitGlobal { key } => pending_global_key = Some(key.clone()),
                 RuleAction::Deny { status } => {
                     if mode == RuleEngineMode::On {
-                        if let Some(message) = message_record.take() {
-                            messages.push(message);
-                        }
                         if let Some(observer) = observer {
                             let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
                                 observer.on_rule_context(crate::RuleObservation {
@@ -1375,6 +1422,22 @@ pub(super) fn request_headers(
                                     },
                                 })
                             }));
+                        }
+                        if let Some(message) = message_record.take() {
+                            message_match_reasons.push(method_streq_reason(rule, request.method()));
+                            messages.push(message);
+                            if let Some(observer) = observer {
+                                let occurrence = messages.len() - 1;
+                                let _ =
+                                    std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                                        observer.on_message(crate::MessageObservation {
+                                            transaction_id,
+                                            phase,
+                                            occurrence,
+                                            message: &messages[occurrence],
+                                        })
+                                    }));
+                            }
                         }
                         if let Some(key) = pending_ip_key.take() {
                             *ip_collection_key = Some(key);
@@ -1389,7 +1452,7 @@ pub(super) fn request_headers(
         }
         // Native v3.0.17 projects TX values after the matched rule's actions:
         // a setvar on this rule is visible in its own message.
-        if let Some(message) = message_record {
+        let retained_message = if let Some(message) = message_record {
             let mut message = if let Some(template) = &rule.message {
                 let with_body_error = template.replace(
                     "%{REQBODY_ERROR_MSG}",
@@ -1446,8 +1509,10 @@ pub(super) fn request_headers(
                     })
                     .collect::<Result<Vec<_>, _>>()?;
             }
-            messages.push(message);
-        }
+            Some(message)
+        } else {
+            None
+        };
         if let Some(observer) = observer {
             let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
                 observer.on_rule_context(crate::RuleObservation {
@@ -1460,6 +1525,21 @@ pub(super) fn request_headers(
                     },
                 })
             }));
+        }
+        if let Some(message) = retained_message {
+            message_match_reasons.push(method_streq_reason(rule, request.method()));
+            messages.push(message);
+            if let Some(observer) = observer {
+                let occurrence = messages.len() - 1;
+                let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                    observer.on_message(crate::MessageObservation {
+                        transaction_id,
+                        phase,
+                        occurrence,
+                        message: &messages[occurrence],
+                    })
+                }));
+            }
         }
         if let Some(key) = pending_ip_key {
             *ip_collection_key = Some(key);
@@ -1591,6 +1671,7 @@ mod tests {
                 None,
                 0,
                 &mut Vec::new(),
+                &mut Vec::new(),
                 Ok(0.0),
             )
             .unwrap(),
@@ -1625,6 +1706,7 @@ mod tests {
                 None,
                 0,
                 &mut Vec::new(),
+                &mut Vec::new(),
                 Ok(0.0),
             )
             .unwrap(),
@@ -1655,6 +1737,7 @@ mod tests {
                 &mut Vec::new(),
                 None,
                 0,
+                &mut Vec::new(),
                 &mut Vec::new(),
                 Ok(0.0),
             )
@@ -1743,6 +1826,7 @@ mod tests {
                 None,
                 0,
                 &mut messages,
+                &mut Vec::new(),
                 Ok(0.0),
             )
             .unwrap(),
@@ -1813,6 +1897,7 @@ mod tests {
                 &mut Vec::new(),
                 None,
                 0,
+                &mut Vec::new(),
                 &mut Vec::new(),
                 Ok(0.0),
             ),

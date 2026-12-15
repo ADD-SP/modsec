@@ -149,6 +149,10 @@ pub(crate) fn supports_name(name: &str) -> bool {
         "TIME_EPOCH",
         "DURATION",
         "TIME_HOUR",
+        "TIME_DAY",
+        "TIME_MON",
+        "TIME_WDAY",
+        "TIME_YEAR",
         "TIME_MIN",
         "TIME_SEC",
         "TIME_MON",
@@ -244,6 +248,27 @@ impl RequestVariables {
                 bytes: Cow::Owned(format!("{hour:02}").into_bytes()),
             }]));
         }
+        for (name, component, width) in [
+            (b"TIME_YEAR".as_slice(), 0usize, 0usize),
+            (b"TIME_MON", 1, 0),
+            (b"TIME_DAY", 2, 2),
+            (b"TIME_WDAY", 3, 0),
+        ] {
+            if selector.eq_ignore_ascii_case(name) {
+                let date =
+                    crate::clock::local_date().map_err(VariableResolutionError::LocalTime)?;
+                let value = [date.0, date.1 as i32, date.2 as i32, date.3 as i32][component];
+                let formatted = if width == 2 {
+                    format!("{value:02}")
+                } else {
+                    value.to_string()
+                };
+                return Ok(Some(vec![Value {
+                    key: None,
+                    bytes: Cow::Owned(formatted.into_bytes()),
+                }]));
+            }
+        }
         for (name, component) in [(b"TIME_MIN".as_slice(), 1u8), (b"TIME_SEC".as_slice(), 2u8)] {
             if selector.eq_ignore_ascii_case(name) {
                 let value = if component == 1 {
@@ -300,6 +325,36 @@ impl RequestVariables {
             }
             if family.eq_ignore_ascii_case(b"RESPONSE_HEADERS") {
                 return Some(Self::response_header(request, key));
+            }
+            if family.eq_ignore_ascii_case(b"REQUEST_HEADERS_NAMES") {
+                return Some(
+                    request
+                        .headers()
+                        .iter()
+                        .filter(|header| header.name.eq_ignore_ascii_case(key))
+                        .map(|header| Value {
+                            key: Some(header.name),
+                            bytes: Cow::Borrowed(header.name),
+                        })
+                        .collect(),
+                );
+            }
+            if family.eq_ignore_ascii_case(b"RESPONSE_HEADERS_NAMES") {
+                return Some(
+                    request
+                        .response_headers()
+                        .map(|headers| {
+                            headers
+                                .iter()
+                                .filter(|header| header.name.eq_ignore_ascii_case(key))
+                                .map(|header| Value {
+                                    key: Some(header.name),
+                                    bytes: Cow::Borrowed(header.name),
+                                })
+                                .collect()
+                        })
+                        .unwrap_or_default(),
+                );
             }
             if family.eq_ignore_ascii_case(b"ARGS") {
                 return Some(Self::argument(request, key));
@@ -535,7 +590,7 @@ impl RequestVariables {
                     .headers()
                     .iter()
                     .map(|h| Value {
-                        key: None,
+                        key: Some(h.name),
                         bytes: Cow::Borrowed(h.name),
                     })
                     .collect(),
@@ -617,7 +672,7 @@ impl RequestVariables {
             b"RESPONSE_HEADERS_NAMES" => request.response_headers().map(|hs| {
                 hs.iter()
                     .map(|h| Value {
-                        key: None,
+                        key: Some(h.name),
                         bytes: Cow::Borrowed(h.name),
                     })
                     .collect()

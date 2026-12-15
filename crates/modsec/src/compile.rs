@@ -313,13 +313,17 @@ pub(super) fn compile(
                     let scalar_supported = matches!(
                         family.as_str(),
                         "MATCHED_VAR"
+                            | "MATCHED_VARS_NAMES"
                             | "MATCHED_VAR_NAME"
                             | "REQUEST_METHOD"
+                            | "REQUEST_PROTOCOL"
+                            | "REQUEST_LINE"
                             | "RESPONSE_STATUS"
                             | "STATUS"
                             | "STATUS_LINE"
                             | "RESPONSE_PROTOCOL"
                             | "RESPONSE_BODY"
+                            | "RESPONSE_CONTENT_TYPE"
                             | "RESPONSE_CONTENT_LENGTH"
                             | "RESPONSE_HEADERS"
                             | "RESPONSE_HEADERS_NAMES"
@@ -368,6 +372,7 @@ pub(super) fn compile(
                             | "ARGS_POST"
                             | "MULTIPART_PART_HEADERS"
                             | "ARGS_NAMES"
+                            | "RESPONSE_HEADERS"
                     );
                     let supported = if selector.is_some() {
                         collection
@@ -381,6 +386,22 @@ pub(super) fn compile(
                         ));
                     }
                     let exclusion = if target.excluded { "!" } else { "" };
+                    // In the v3.0.17 public-API probe, these ordinary metadata
+                    // targets are accepted in update directives but never become
+                    // effective candidates. Preserve that observable behavior;
+                    // direct rule targets remain supported by the evaluator.
+                    if !target.excluded
+                        && selector.is_none()
+                        && matches!(
+                            family.as_str(),
+                            "REQUEST_PROTOCOL" | "REQUEST_LINE" | "RESPONSE_CONTENT_TYPE"
+                        )
+                    {
+                        continue;
+                    }
+                    if !target.excluded && family == "RESPONSE_HEADERS" && selector.is_some() {
+                        continue;
+                    }
                     additions.push(selector.map_or_else(
                         || format!("{exclusion}{}", target.variable),
                         |s| format!("{exclusion}{}:{s}", target.variable),
@@ -405,6 +426,8 @@ pub(super) fn compile(
                                                 .to_ascii_uppercase()
                                                 .as_str(),
                                             "REQUEST_HEADERS"
+                                                | "REQUEST_HEADERS_NAMES"
+                                                | "RESPONSE_HEADERS_NAMES"
                                                 | "ARGS"
                                                 | "ARGS_NAMES"
                                                 | "ARGS_GET_NAMES"
@@ -426,6 +449,8 @@ pub(super) fn compile(
                                                 .to_ascii_uppercase()
                                                 .as_str(),
                                             "REQUEST_HEADERS"
+                                                | "REQUEST_HEADERS_NAMES"
+                                                | "RESPONSE_HEADERS_NAMES"
                                                 | "ARGS"
                                                 | "ARGS_NAMES"
                                                 | "ARGS_GET_NAMES"
@@ -455,6 +480,8 @@ pub(super) fn compile(
                                         if matches!(
                                             item.variable.to_ascii_uppercase().as_str(),
                                             "REQUEST_HEADERS"
+                                                | "REQUEST_HEADERS_NAMES"
+                                                | "RESPONSE_HEADERS_NAMES"
                                                 | "ARGS"
                                                 | "ARGS_NAMES"
                                                 | "ARGS_GET_NAMES"
@@ -490,6 +517,8 @@ pub(super) fn compile(
                                         matches!(
                                             item.variable.to_ascii_uppercase().as_str(),
                                             "REQUEST_HEADERS"
+                                                | "REQUEST_HEADERS_NAMES"
+                                                | "RESPONSE_HEADERS_NAMES"
                                                 | "ARGS"
                                                 | "ARGS_NAMES"
                                                 | "ARGS_GET_NAMES"
@@ -611,6 +640,8 @@ pub(super) fn compile(
                 let (mut tags, mut version, mut revision, mut severity) =
                     (Vec::new(), None, None, None);
                 let (mut accuracy, mut maturity) = (None, None);
+                let mut accuracy_was_quoted = None;
+                let mut unquoted_metadata_first_was_accuracy = None;
                 let mut compiled = Vec::new();
                 let parsed = crate::action_list::parse(&actions)
                     .map_err(|_| LoadError::new(line, "invalid action list"))?;
@@ -697,14 +728,42 @@ pub(super) fn compile(
                         })?;
                         let parsed = parse_stoi_prefix(v)
                             .ok_or_else(|| LoadError::new(line, format!("invalid {action}")))?;
-                        // v3.0.17 exposes only the first accuracy/maturity action
-                        // on a rule message; later metadata actions do not replace it.
-                        if accuracy.is_none() && maturity.is_none() {
+                        // Unquoted accuracy/maturity operands share the native
+                        // first-metadata slot. Quoted operands are distinct
+                        // fields and may independently initialize each value.
+                        let quoted = entry.argument.is_some_and(|raw| {
+                            raw.starts_with(['\'', '"']) && raw.ends_with(['\'', '"'])
+                        });
+                        if action.eq_ignore_ascii_case("accuracy") {
+                            accuracy_was_quoted.get_or_insert(quoted);
+                        } else if quoted && accuracy_was_quoted == Some(false) {
+                            return Err(LoadError::new(
+                                line,
+                                "quoted maturity following unquoted accuracy is invalid",
+                            ));
+                        }
+                        if quoted {
                             if action.eq_ignore_ascii_case("accuracy") {
-                                accuracy = Some(parsed);
+                                accuracy.get_or_insert(parsed);
                             } else {
+                                maturity.get_or_insert(parsed);
+                            }
+                        } else if unquoted_metadata_first_was_accuracy.is_none() {
+                            let first_is_accuracy = action.eq_ignore_ascii_case("accuracy");
+                            unquoted_metadata_first_was_accuracy = Some(first_is_accuracy);
+                            if first_is_accuracy {
+                                if maturity.is_none() {
+                                    accuracy = Some(parsed);
+                                }
+                            } else if accuracy.is_none() && maturity.is_none() {
                                 maturity = Some(parsed);
                             }
+                        } else if unquoted_metadata_first_was_accuracy == Some(false) {
+                            // An unquoted maturity initializes the first bare
+                            // metadata action; later bare actions do not replace
+                            // it. The scanner's `FREE_TEXT_QUOTE` rule also
+                            // consumes commas, so its tokenization is not a
+                            // generic comma-separated metadata slot.
                         }
                     } else if (action.eq_ignore_ascii_case("t")
                         && argument.is_some_and(|value| value.eq_ignore_ascii_case("none")))
@@ -918,6 +977,8 @@ pub(super) fn compile(
                         "ARGS_POST",
                         "REQUEST_HEADERS",
                         "RESPONSE_HEADERS",
+                        "REQUEST_HEADERS_NAMES",
+                        "RESPONSE_HEADERS_NAMES",
                         "REQUEST_COOKIES",
                         "MULTIPART_PART_HEADERS",
                         "FILES",
@@ -1060,6 +1121,8 @@ pub(super) fn compile(
                 let (mut tags, mut version, mut revision, mut severity) =
                     (Vec::new(), None, None, None);
                 let (mut accuracy, mut maturity) = (None, None);
+                let mut accuracy_was_quoted = None;
+                let mut unquoted_metadata_first_was_accuracy = None;
                 let mut compiled_actions = Vec::new();
                 let mut transformations = Vec::new();
                 let mut multi_match = false;
@@ -1193,13 +1256,39 @@ pub(super) fn compile(
                         })?;
                         let parsed = parse_stoi_prefix(v)
                             .ok_or_else(|| LoadError::new(line, format!("invalid {action}")))?;
-                        // Match the first-metadata-action projection of v3.0.17.
-                        if accuracy.is_none() && maturity.is_none() {
+                        // Unquoted accuracy/maturity operands share the native
+                        // first-metadata slot. Quoted operands are distinct
+                        // fields and may independently initialize each value.
+                        let quoted = entry.argument.is_some_and(|raw| {
+                            raw.starts_with(['\'', '"']) && raw.ends_with(['\'', '"'])
+                        });
+                        if action.eq_ignore_ascii_case("accuracy") {
+                            accuracy_was_quoted.get_or_insert(quoted);
+                        } else if quoted && accuracy_was_quoted == Some(false) {
+                            return Err(LoadError::new(
+                                line,
+                                "quoted maturity following unquoted accuracy is invalid",
+                            ));
+                        }
+                        if quoted {
                             if action.eq_ignore_ascii_case("accuracy") {
-                                accuracy = Some(parsed);
+                                accuracy.get_or_insert(parsed);
                             } else {
+                                maturity.get_or_insert(parsed);
+                            }
+                        } else if unquoted_metadata_first_was_accuracy.is_none() {
+                            let first_is_accuracy = action.eq_ignore_ascii_case("accuracy");
+                            unquoted_metadata_first_was_accuracy = Some(first_is_accuracy);
+                            if first_is_accuracy {
+                                if maturity.is_none() {
+                                    accuracy = Some(parsed);
+                                }
+                            } else if accuracy.is_none() && maturity.is_none() {
                                 maturity = Some(parsed);
                             }
+                        } else if unquoted_metadata_first_was_accuracy == Some(false) {
+                            // Later bare metadata actions do not reset the
+                            // field initialized by the first bare action.
                         }
                     } else if action.eq_ignore_ascii_case("ctl") {
                         let Some(control) = value else {
@@ -1454,7 +1543,9 @@ pub(super) fn compile(
                         if matches!(
                             target.variable.to_ascii_uppercase().as_str(),
                             "REQUEST_HEADERS"
+                                | "REQUEST_HEADERS_NAMES"
                                 | "RESPONSE_HEADERS"
+                                | "RESPONSE_HEADERS_NAMES"
                                 | "REQUEST_COOKIES"
                                 | "ARGS"
                                 | "ARGS_GET"
@@ -1498,6 +1589,14 @@ pub(super) fn compile(
                             )
                             && !(target.variable.eq_ignore_ascii_case("REQUEST_HEADERS")
                                 && target.selector.is_some())
+                            && !(target
+                                .variable
+                                .eq_ignore_ascii_case("REQUEST_HEADERS_NAMES")
+                                && target.selector.is_some())
+                            && !(target
+                                .variable
+                                .eq_ignore_ascii_case("RESPONSE_HEADERS_NAMES")
+                                && target.selector.is_some())
                         {
                             return Err(LoadError::new(
                                 line,
@@ -1526,6 +1625,7 @@ pub(super) fn compile(
                                 "MATCHED_VAR"
                                     | "MATCHED_VAR_NAME"
                                     | "MATCHED_VARS"
+                                    | "MATCHED_VARS_NAMES"
                                     | "REQUEST_METHOD"
                                     | "REQUEST_PROTOCOL"
                                     | "REQUEST_LINE"
@@ -1590,13 +1690,19 @@ pub(super) fn compile(
                                     | "TIME_HOUR"
                                     | "TIME_MIN"
                                     | "TIME_SEC"
+                                    | "TIME_YEAR"
+                                    | "TIME_MON"
+                                    | "TIME_DAY"
+                                    | "TIME_WDAY"
                             ) && target.selector.is_none()
                             || variables.get(&family).is_some()
                             || (selector.contains(':')
                                 && matches!(
                                     family.as_str(),
                                     "REQUEST_HEADERS"
+                                        | "REQUEST_HEADERS_NAMES"
                                         | "RESPONSE_HEADERS"
+                                        | "RESPONSE_HEADERS_NAMES"
                                         | "REQUEST_COOKIES"
                                         | "ARGS"
                                         | "ARGS_NAMES"
@@ -1634,6 +1740,7 @@ pub(super) fn compile(
                                 if !matches!(
                                     t.variable.to_ascii_uppercase().as_str(),
                                     "REQUEST_HEADERS"
+                                        | "REQUEST_HEADERS_NAMES"
                                         | "ARGS"
                                         | "ARGS_NAMES"
                                         | "ARGS_GET_NAMES"
@@ -1663,6 +1770,8 @@ pub(super) fn compile(
                                         matches!(
                                             target.variable.to_ascii_uppercase().as_str(),
                                             "REQUEST_HEADERS"
+                                                | "REQUEST_HEADERS_NAMES"
+                                                | "RESPONSE_HEADERS_NAMES"
                                                 | "ARGS"
                                                 | "ARGS_NAMES"
                                                 | "ARGS_GET_NAMES"
@@ -1687,6 +1796,8 @@ pub(super) fn compile(
                                         matches!(
                                             target.variable.to_ascii_uppercase().as_str(),
                                             "REQUEST_HEADERS"
+                                                | "REQUEST_HEADERS_NAMES"
+                                                | "RESPONSE_HEADERS_NAMES"
                                                 | "ARGS"
                                                 | "ARGS_NAMES"
                                                 | "ARGS_GET_NAMES"

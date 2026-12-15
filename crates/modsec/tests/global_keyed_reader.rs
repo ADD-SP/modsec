@@ -1,6 +1,96 @@
 use modsec::{Engine, Outcome, Request};
 
 #[test]
+fn explicit_global_state_is_shared_across_rulesets_and_host_operations() {
+    use modsec::collections::GlobalCollection;
+
+    let state = GlobalCollection::new();
+    let host = state.bind();
+    host.set_for("fruit", "label", b"apple".to_vec()).unwrap();
+    let source = |id: u32| {
+        format!(
+            "SecRuleEngine On\nSecAction \"id:{id},phase:1,initcol:global=fruit,pass,nolog\"\nSecRule REQUEST_METHOD \"@streq POST\" \"id:{},phase:1,pass,nolog,setvar:GLOBAL.label=pear\"\nSecRule GLOBAL.label \"@streq apple\" \"id:{},phase:1,deny,status:403\"\n",
+            id + 2,
+            id + 1
+        )
+    };
+    let rules_a = Engine
+        .load(&source(217000))
+        .unwrap()
+        .with_global_state(&state);
+    let rules_b = Engine
+        .load(&source(217002))
+        .unwrap()
+        .with_global_state(&state);
+
+    for rules in [&rules_a, &rules_b] {
+        let mut tx = rules.transaction(Request::new("GET"));
+        assert_eq!(
+            tx.process_request_headers().unwrap(),
+            Outcome::Deny {
+                status: 403,
+                rule_id: if std::ptr::eq(rules, &rules_a) {
+                    217001
+                } else {
+                    217003
+                }
+            }
+        );
+    }
+
+    // An already-created transaction sees ordinary updates through its original
+    // state binding, even while callers use a different immutable ruleset.
+    let mut old = rules_a.transaction(Request::new("GET"));
+    let mut writer = rules_b.transaction(Request::new("POST"));
+    assert_eq!(writer.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(
+        host.get_for("fruit", "label").unwrap(),
+        Some(b"pear".to_vec())
+    );
+
+    // Rebind a replacement ruleset to a different handle before processing the
+    // transaction created under rules_a. The two values deliberately produce
+    // opposite outcomes, proving the old transaction retained handle A.
+    let other_state = GlobalCollection::new();
+    let replacement = Engine.load(&source(217004)).unwrap();
+    let replacement = replacement.with_global_state(&other_state);
+    let other_host = other_state.bind();
+    other_host
+        .set_for("fruit", "label", b"apple".to_vec())
+        .unwrap();
+    assert_eq!(
+        other_host.get_for("fruit", "label").unwrap(),
+        Some(b"apple".to_vec())
+    );
+    let mut other = replacement.transaction(Request::new("GET"));
+    assert_eq!(
+        other.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 217005
+        }
+    );
+    assert_eq!(old.process_request_headers().unwrap(), Outcome::Continue);
+    let mut fresh = rules_b.transaction(Request::new("GET"));
+    assert_eq!(fresh.process_request_headers().unwrap(), Outcome::Continue);
+    let mut same_handle = replacement.transaction(Request::new("GET"));
+    assert_eq!(
+        same_handle.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 217005
+        }
+    );
+    let default = Engine.load(&source(217006)).unwrap();
+    let mut independent = default.transaction(Request::new("GET"));
+    assert_eq!(
+        independent.process_request_headers().unwrap(),
+        Outcome::Continue
+    );
+    drop(old);
+}
+
+#[test]
 fn global_dotted_and_colon_readers_share_engine_collection_across_transactions() {
     let rules = Engine
         .load(concat!(
