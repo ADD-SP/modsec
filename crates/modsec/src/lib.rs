@@ -664,7 +664,7 @@ impl Engine {
         source: &str,
         config: &EngineConfig,
     ) -> Result<RuleSet, LoadError> {
-        self.load_impl(source, None, &config.operators, &ActionRegistry::new())
+        self.load_impl(source, None, &config.operators, &config.actions)
     }
 
     fn load_impl(
@@ -1134,7 +1134,7 @@ impl Engine {
             &source,
             Some(&lines),
             &config.operators,
-            &ActionRegistry::new(),
+            &config.actions,
         )
         .map_err(|error| {
             let source_line = lines.get(error.line.saturating_sub(1));
@@ -1178,6 +1178,7 @@ impl Engine {
 #[derive(Clone, Default)]
 pub struct EngineConfig {
     operators: OperatorRegistry,
+    actions: ActionRegistry,
     transformations: TransformationRegistry,
 }
 
@@ -1190,6 +1191,17 @@ impl EngineConfig {
     /// Access the custom operator registry for registration.
     pub fn operators_mut(&mut self) -> &mut OperatorRegistry {
         &mut self.operators
+    }
+
+    /// Access the custom action registry for registration.
+    pub fn actions_mut(&mut self) -> &mut ActionRegistry {
+        &mut self.actions
+    }
+
+    /// Replace custom action registrations.
+    pub fn with_actions(mut self, actions: ActionRegistry) -> Self {
+        self.actions = actions;
+        self
     }
 
     /// Access transformation registrations for APIs that support compiling and
