@@ -147,7 +147,29 @@ def report(inventory, native_rows, rust_rows, declarations):
                 comparison["execution_disposition"] = "compared"
             result["paired_comparisons"].append(comparison)
         except (KeyError, TypeError, ValueError) as error:
-            result["paired_comparisons"].append({"identity": key, "disposition": "invalid_binding_or_evidence", "reason": str(error)})
+            reason = str(error)
+            # Current v1 producers do not attest invocation scope. Keep that
+            # distinct from malformed identity/binding: declarations cannot
+            # make missing producer provenance trustworthy. Preserve raw rows
+            # and assertion evidence, but make no load or execution claim.
+            if "_producer_scope_unavailable:" in reason:
+                result["paired_comparisons"].append({
+                    "identity": key,
+                    "disposition": "scope_unavailable",
+                    "scope_evidence": {
+                        "native": "unattested_by_producer",
+                        "rust": "unattested_by_producer",
+                        "required": ["producer_versions", "configuration", "initial_state",
+                                     "transaction_order", "phase_order"],
+                    },
+                    "load_acceptance": {"native": None, "rust": None,
+                                        "disposition": "unavailable_untrusted_provenance"},
+                    "execution_disposition": "not_compared_scope_unavailable",
+                    "raw_native": match["native"][0], "raw_rust": match["rust"][0],
+                    "reason": reason,
+                })
+            else:
+                result["paired_comparisons"].append({"identity": key, "disposition": "invalid_binding_or_evidence", "reason": reason})
     return result
 
 
