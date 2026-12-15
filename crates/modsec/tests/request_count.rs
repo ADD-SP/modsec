@@ -202,15 +202,32 @@ fn request_header_name_count_is_transformed_before_numeric_matching() {
             rule_id: 113,
         }
     );
-    // Count state does not leak from a populated transaction into a fresh one.
-    assert_eq!(
-        evaluate(
+    // Reuse one compiled ruleset across a populated then empty transaction.
+    let isolation_rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
             r#"SecRule &REQUEST_HEADERS_NAMES "@eq 1" "id:114,phase:1,deny,status:455,t:length""#,
-            Request::new("GET"),
-        ),
+            "\n",
+        ))
+        .unwrap();
+    assert_eq!(
+        isolation_rules
+            .transaction(Request::new("GET").with_headers(&fruits))
+            .process_request_headers()
+            .unwrap(),
         Outcome::Deny {
             status: 455,
-            rule_id: 114,
+            rule_id: 114
+        }
+    );
+    assert_eq!(
+        isolation_rules
+            .transaction(Request::new("GET"))
+            .process_request_headers()
+            .unwrap(),
+        Outcome::Deny {
+            status: 455,
+            rule_id: 114
         }
     );
 }
