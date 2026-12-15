@@ -2340,6 +2340,10 @@ mod persistent_collection_integration_tests {
             let error = super::Engine.load(source).unwrap_err();
             assert_eq!(error.kind(), LoadErrorKind::Unsupported, "{error}");
         }
+        let error = super::Engine
+            .load("SecRuleEngine On\nSecDefaultAction \"phase:1,pass,notImplemented\"\n")
+            .unwrap_err();
+        assert_eq!(error.kind(), LoadErrorKind::Unsupported, "{error}");
     }
     use super::{
         Engine, Header, Observer, Outcome, PhaseBoundary, PhaseEvent, PhaseResult, Request,

@@ -66,6 +66,8 @@ pub struct Error {
     pub offset: usize,
     /// Explanation.
     pub message: String,
+    /// Whether lowering rejected a recognized but unsupported action.
+    pub unsupported: bool,
 }
 impl fmt::Display for Error {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
@@ -143,9 +145,9 @@ pub fn lower(body: &str) -> Result<DefaultAction, Error> {
                 }
             }
             ("chain", None) | ("skip", Some(_)) | ("skipAfter", Some(_)) => {
-                return Err(err(a.span.start, "action is not valid in SecDefaultAction"));
+                return Err(unsupported_err(a.span.start, "action is not valid in SecDefaultAction"));
             }
-            _ => return Err(err(a.span.start, "unsupported default action")),
+            _ => return Err(unsupported_err(a.span.start, "unsupported default action")),
         }
     }
     // Native SecDefaultAction defaults to request-header phase when omitted.
@@ -212,7 +214,11 @@ fn err(offset: usize, message: &str) -> Error {
     Error {
         offset,
         message: message.into(),
+        unsupported: false,
     }
+}
+fn unsupported_err(offset: usize, message: &str) -> Error {
+    Error { offset, message: message.into(), unsupported: true }
 }
 fn quoted_args(s: &str) -> Result<Vec<&str>, Error> {
     let mut out = Vec::new();
