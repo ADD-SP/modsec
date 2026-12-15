@@ -109,9 +109,9 @@ fn conditions(condition: &RuleCondition) -> Box<dyn Iterator<Item = Condition<'_
         RuleCondition::ChainMember {
             condition,
             transformations,
-            multi_match,
             actions,
             rule_id,
+            multi_match,
         } => Box::new(conditions(condition).map(move |(leaf, _, _, _)| {
             (
                 leaf,
@@ -237,6 +237,25 @@ pub(super) fn request_headers(
         for (condition, member_transformations, member_multi_match, member_actions) in
             conditions(&rule.condition)
         {
+            let chain_member = member_actions.is_some();
+            let member_capture = member_actions.map_or_else(
+                || {
+                    rule.actions
+                        .iter()
+                        .any(|action| matches!(action, crate::RuleAction::Capture))
+                },
+                |(actions, _)| {
+                    actions
+                        .iter()
+                        .any(|action| matches!(action, crate::RuleAction::Capture))
+                },
+            );
+            let prior_captures = captures.clone();
+            let prior_capture_subject = capture_subject.clone();
+            if member_capture && chain_member {
+                captures = None;
+                capture_subject = None;
+            }
             let transformations = member_transformations.unwrap_or(&rule.transformations);
             let multi_match = member_multi_match.unwrap_or(rule.multi_match);
             // A collection selector can yield several independently successful
@@ -346,7 +365,10 @@ pub(super) fn request_headers(
                                             candidate,
                                         )?;
                                         let yes = found.is_some();
-                                        if yes && captures.is_none() {
+                                        if member_capture
+                                            && yes
+                                            && (chain_member || captures.is_none())
+                                        {
                                             captures = found;
                                             capture_subject = Some(candidate.to_vec());
                                         }
@@ -411,7 +433,10 @@ pub(super) fn request_headers(
                                             candidate,
                                         )?;
                                         let yes = found.is_some();
-                                        if yes && captures.is_none() {
+                                        if member_capture
+                                            && yes
+                                            && (chain_member || captures.is_none())
+                                        {
                                             captures = found;
                                             capture_subject = Some(candidate.to_vec());
                                         }
@@ -475,7 +500,10 @@ pub(super) fn request_headers(
                                             candidate,
                                         )?;
                                         let matched = found.is_some();
-                                        if matched && captures.is_none() {
+                                        if member_capture
+                                            && matched
+                                            && (chain_member || captures.is_none())
+                                        {
                                             captures = found;
                                             capture_subject = Some(candidate.to_vec());
                                         }
@@ -604,6 +632,8 @@ pub(super) fn request_headers(
                                 .unwrap_or("")
                                 .to_ascii_uppercase();
                             if family == "ARGS"
+                                || family == "ARGS_GET"
+                                || family == "ARGS_POST"
                                 || family == "ARGS_NAMES"
                                 || family == "ARGS_GET_NAMES"
                                 || family == "ARGS_POST_NAMES"
@@ -718,7 +748,10 @@ pub(super) fn request_headers(
                                                 candidate,
                                             )?;
                                             let matched = found.is_some();
-                                            if matched && captures.is_none() {
+                                            if member_capture
+                                                && matched
+                                                && (chain_member || captures.is_none())
+                                            {
                                                 captures = found;
                                                 capture_subject = Some(candidate.to_vec());
                                             }
@@ -837,17 +870,22 @@ pub(super) fn request_headers(
                                     global: _,
                                 } => {
                                     if !op_negated {
-                                        captures = match_regex_operand(
+                                        let found = match_regex_operand(
                                             operator,
                                             regex,
                                             parameter.as_bytes(),
                                             &rhs,
                                             subject,
                                         )?;
-                                        if captures.is_some() {
+                                        let found_matches = found.is_some();
+                                        if member_capture
+                                            && found_matches
+                                            && (chain_member || captures.is_none())
+                                        {
+                                            captures = found;
                                             capture_subject = Some(subject.to_vec());
                                         }
-                                        captures.is_some()
+                                        found_matches
                                     } else {
                                         crate::operators::negate(
                                             match_regex_operand(
@@ -960,6 +998,7 @@ pub(super) fn request_headers(
                     operator,
                     parameter,
                     negated,
+                    transformations,
                 } => {
                     let multipart_key = selector.split_once(':').and_then(|(family, key)| {
                         family
@@ -985,13 +1024,18 @@ pub(super) fn request_headers(
                             .map_or(0, |values| values.len())
                         });
                     let bytes = count.to_string().into_bytes();
+                    let transformed = apply_rule_transformations(&bytes, transformations, None)?;
                     let rhs = state.expand_operator_operand_with_request(
                         parameter.as_bytes(),
                         Some(request.method()),
                         request,
                     )?;
-                    let yes = crate::operators::negate(operator.evaluate(&bytes, &rhs), *negated);
-                    (yes, Some((bytes, selector.as_bytes().to_vec())))
+                    let yes =
+                        crate::operators::negate(operator.evaluate(&transformed, &rhs), *negated);
+                    (
+                        yes,
+                        Some((transformed.into_owned(), selector.as_bytes().to_vec())),
+                    )
                 }
                 RuleCondition::IpValue {
                     name,
@@ -1054,8 +1098,16 @@ pub(super) fn request_headers(
                 }
             };
             if !leaf_matches {
+                if member_capture && chain_member {
+                    captures = prior_captures;
+                    capture_subject = prior_capture_subject;
+                }
                 rule_matches = false;
                 break;
+            }
+            if member_capture && chain_member && captures.is_none() {
+                captures = prior_captures;
+                capture_subject = prior_capture_subject;
             }
             if leaf_matched_contexts.is_empty() {
                 if let Some(context) = &leaf_matched {
@@ -1138,6 +1190,9 @@ pub(super) fn request_headers(
         }
         if let Some((value, name)) = &matched {
             state.set_matched(value.clone(), name.clone());
+        }
+        if let Some(severity) = &rule.severity {
+            state.update_highest_severity(severity);
         }
         // SecAction metadata without `msg` is not a host-visible RuleMessage;
         // keep the established SecRule behavior unchanged.

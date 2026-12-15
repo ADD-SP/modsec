@@ -126,6 +126,58 @@ fn grouped_conditions_capture_only_on_complete_match() {
 }
 
 #[test]
+fn chained_member_capture_is_owned_by_the_matching_member() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@streq POST\" \"id:7092,phase:1,pass,chain\"\n",
+            "SecRule REQUEST_METHOD \"@rx ^(POST)$\" \"capture\"\n",
+            "SecRule TX:1 \"@streq POST\" \"id:7093,phase:1,deny,status:460\"\n",
+        ))
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("POST"));
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 460,
+            rule_id: 7093
+        }
+    );
+    assert_eq!(tx.tx_get("1").unwrap(), Some(&b"POST"[..]));
+}
+
+#[test]
+fn later_matching_chain_member_replaces_prior_member_capture() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_HEADERS:X-Starter \"@rx ^(apple)$\" \"id:7094,phase:1,pass,capture,chain\"\n",
+            "SecRule REQUEST_HEADERS:X-Child \"@rx ^(plum)$\" \"capture,setvar:TX.child=%{TX.1}\"\n",
+            "SecRule TX:child \"@streq plum\" \"id:7095,phase:1,deny,status:461\"\n",
+        ))
+        .unwrap();
+    let headers = [
+        modsec::Header {
+            name: b"X-Starter",
+            value: b"apple",
+        },
+        modsec::Header {
+            name: b"X-Child",
+            value: b"plum",
+        },
+    ];
+    let mut tx = rules.transaction(Request::new("GET").with_headers(&headers));
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 461,
+            rule_id: 7095
+        }
+    );
+    assert_eq!(tx.tx_get("child").unwrap(), Some(&b"plum"[..]));
+}
+
+#[test]
 fn disruptive_actions_on_chain_children_are_rejected() {
     for action in ["deny", "pass", "block"] {
         let source = format!(

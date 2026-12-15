@@ -1239,3 +1239,59 @@ fn validation_operator_runs_over_collection_candidates_and_negation() {
     let source = "SecRuleEngine On\nSecRule REQUEST_HEADERS:X-Fruit-Label \"@notAnOperator\" \"id:906,phase:1,deny\"\n";
     assert!(Engine.load(source).is_err());
 }
+
+#[test]
+fn source_specific_argument_targets_with_named_exclusion_select_values() {
+    let query = [
+        Argument {
+            name: b"fruit",
+            value: b"pear",
+        },
+        Argument {
+            name: b"fruit",
+            value: b"apple",
+        },
+        Argument {
+            name: b"color",
+            value: b"green",
+        },
+    ];
+    let form = [
+        Argument {
+            name: b"fruit",
+            value: b"pear",
+        },
+        Argument {
+            name: b"fruit",
+            value: b"apple",
+        },
+        Argument {
+            name: b"color",
+            value: b"green",
+        },
+    ];
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule ARGS_GET|!ARGS_GET:color \"@streq pear\" \"id:8701,phase:1,pass,log,msg:'query retained fruit'\"\n",
+        "SecRule ARGS_GET|!ARGS_GET:color \"@streq green\" \"id:8702,phase:1,pass,log,msg:'query must not select form'\"\n",
+    )).unwrap();
+    let mut tx =
+        rules.transaction(Request::new("GET").with_argument_sources(Some(&query), Some(&form)));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.messages().len(), 1);
+    assert_eq!(tx.messages()[0].rule_id, 8701);
+
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule ARGS_POST|!ARGS_POST:color \"@streq pear\" \"id:8703,phase:2,pass,log,msg:'form retained fruit'\"\n",
+        "SecRule ARGS_POST|!ARGS_POST:color \"@streq query-only\" \"id:8704,phase:2,pass,log,msg:'post absent control'\"\n",
+    )).unwrap();
+    let mut tx =
+        rules.transaction(Request::new("POST").with_argument_sources(Some(&query), Some(&form)));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    // Native v3.0.17 does not expose ordinary ARGS_POST during phase 1.
+    assert!(tx.messages().is_empty());
+    assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+    assert_eq!(tx.messages().len(), 1);
+    assert_eq!(tx.messages()[0].rule_id, 8703);
+}

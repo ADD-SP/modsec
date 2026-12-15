@@ -7,13 +7,18 @@ pinned ModSecurity v3.0.17 source distribution (archive SHA-256:
 `f283b33d5c21130fd3a15c84a93a1abe12bd1949edaf44288b12af571b671a50`). Do not
 edit, filter, or normalize those source fixtures. `cases.jsonl` is a lossless
 JSON-value extraction for convenient case-level inventory; `sources.json`
-records the original file SHA-256 and counts so the exact byte inputs remain
-verifiable. Regenerate from the unmodified source with:
+remains the legacy consumer format. Additional `discovery.json` records
+per-root/file/case identity, hashes, relative paths, zero-based ordinals,
+original JSON values/types and categorized read/parse/shape failures. Malformed
+bytes are base64 retained. A bad file or case does not discard siblings. Root
+enumeration errors and unresolved case denominators differ from an empty array.
+`source_revision` is explicit metadata and is null if not supplied. This does
+not claim complete upstream coverage. Regenerate from the unmodified source:
 
 ```sh
 python3 verification/unit-inventory/extract.py \
   /opt/modsecurity-3.0.17/test/test-cases/secrules-language-tests \
-  --output verification/unit-inventory
+  --output verification/unit-inventory --source-revision v3.0.17-archive-sha256:f283b33d5c21130fd3a15c84a93a1abe12bd1949edaf44288b12af571b671a50
 ```
 
 Each case retains its original fields, including `input`, `param`, `name`,

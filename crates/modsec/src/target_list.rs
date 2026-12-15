@@ -213,6 +213,8 @@ impl Compiled {
                     && family != "REQUEST_HEADERS_NAMES"
                     && family != "RESPONSE_HEADERS_NAMES"
                     && family != "ARGS"
+                    && family != "ARGS_GET"
+                    && family != "ARGS_POST"
                     && family != "ARGS_NAMES"
                     && family != "ARGS_GET_NAMES"
                     && family != "ARGS_POST_NAMES"
@@ -239,6 +241,8 @@ impl Compiled {
                         | "REQUEST_HEADERS_NAMES"
                         | "RESPONSE_HEADERS_NAMES"
                         | "ARGS"
+                        | "ARGS_GET"
+                        | "ARGS_POST"
                         | "ARGS_NAMES"
                         | "ARGS_GET_NAMES"
                         | "ARGS_POST_NAMES"
@@ -313,6 +317,30 @@ impl Compiled {
                     .collect(),
             ),
             ("ARGS", argument_candidates(request.argument_view())),
+            (
+                "ARGS_GET",
+                request.query_arguments().map_or_else(Vec::new, |args| {
+                    args.iter()
+                        .map(|a| Candidate {
+                            name: a.name,
+                            value: a.value,
+                            position: 0,
+                        })
+                        .collect()
+                }),
+            ),
+            (
+                "ARGS_POST",
+                request.form_arguments().map_or_else(Vec::new, |args| {
+                    args.iter()
+                        .map(|a| Candidate {
+                            name: a.name,
+                            value: a.value,
+                            position: 0,
+                        })
+                        .collect()
+                }),
+            ),
             (
                 "ARGS_NAMES",
                 argument_name_candidates(request.argument_view()),
