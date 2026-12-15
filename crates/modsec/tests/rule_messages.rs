@@ -99,6 +99,43 @@ fn unconditional_actions_publish_metadata_and_respect_nolog_in_source_order() {
 }
 
 #[test]
+fn secaction_log_and_nolog_follow_last_action_in_source_order() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecAction \"id:830,phase:1,nolog,log,msg:'red apple',pass\"\n",
+            "SecAction \"id:831,phase:1,log,nolog,msg:'green pear',pass\"\n",
+            "SecAction \"id:832,phase:1,nolog,log,nolog,log,msg:'yellow plum',pass\"\n",
+            "SecAction \"id:833,phase:1,pass,msg:'neighbor',log\"\n",
+        ))
+        .unwrap();
+    let mut first = rules.transaction(Request::new("GET"));
+    assert_eq!(first.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(
+        first
+            .messages()
+            .iter()
+            .map(|message| message.rule_id)
+            .collect::<Vec<_>>(),
+        [830, 832, 833]
+    );
+
+    let mut independent = rules.transaction(Request::new("POST"));
+    assert_eq!(
+        independent.process_request_headers().unwrap(),
+        Outcome::Continue
+    );
+    assert_eq!(
+        independent
+            .messages()
+            .iter()
+            .map(|message| message.rule_id)
+            .collect::<Vec<_>>(),
+        [830, 832, 833]
+    );
+}
+
+#[test]
 fn message_list_excludes_tag_only_and_keeps_later_messages() {
     let rules = Engine
         .load(concat!(
