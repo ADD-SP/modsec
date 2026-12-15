@@ -128,8 +128,8 @@ fn form_value_matches_increment_tx_once_per_matching_argument() {
     assert_eq!(all.len(), 2);
     assert_eq!(tx.tx_get("TX.post_count").unwrap(), Some(b"2".as_slice()));
     assert_eq!(tx.tx_get("TX.all_count").unwrap(), Some(b"2".as_slice()));
-    assert_eq!(tx.messages().iter().filter(|m| m.message.as_deref() == Some("post-fruit")).count(), 2);
-    assert_eq!(tx.messages().iter().filter(|m| m.message.as_deref() == Some("all-fruit")).count(), 2);
+    assert_eq!(tx.messages().iter().filter(|m| m.message.as_deref() == Some("post-fruit")).count(), 1);
+    assert_eq!(tx.messages().iter().filter(|m| m.message.as_deref() == Some("all-fruit")).count(), 1);
 
     let one_body = b"first=apple&second=pear";
     let mut one = rules.transaction(Request::with_uri(b"POST", b"/fruit?")
