@@ -43,8 +43,8 @@ fn serial_route_and_quoted_destination_dispatch_only_for_eligible_records() {
 }
 
 #[test]
-fn invalid_unsupported_and_missing_destination_are_explicit_and_isolated() {
-    assert!(Engine.load("SecAuditLogType Concurrent\n").is_err());
+fn invalid_and_missing_destination_are_explicit_and_isolated() {
+    assert!(Engine.load("SecAuditLogType Unsupported\n").is_err());
     assert!(Engine.load("SecAuditLog \"unterminated\n").is_err());
     let a = Engine.load("SecAuditLog /synthetic/a\n").unwrap();
     let b = Engine.load("SecAuditLog /synthetic/b\n").unwrap();

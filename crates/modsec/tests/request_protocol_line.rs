@@ -48,3 +48,59 @@ fn request_protocol_and_line_are_missing_without_protocol_and_explicit_line_is_b
         }
     );
 }
+
+#[test]
+fn request_scalar_macros_expand_in_tx_assignments_and_feed_later_rules() {
+    let uri = b"/p%2F?x=a+b";
+    for (name, value, expected, protocol, id) in [
+        (
+            "raw",
+            "%{REQUEST_URI_RAW}",
+            b"/p%2F?x=a+b".as_slice(),
+            b"2.0".as_slice(),
+            811,
+        ),
+        ("query", "%{QUERY_STRING}", b"x=a+b", b"2.0", 812),
+        ("protocol", "%{REQUEST_PROTOCOL}", b"HTTP/2.0", b"2.0", 813),
+    ] {
+        let expected_status = 420 + (id - 810);
+        let rules = format!(
+            "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq GET\" \"id:810,phase:1,pass,setvar:TX.{name}={value}\"\nSecRule TX:{name} \"@streq {}\" \"id:{id},phase:1,deny,status:{expected_status}\"\n",
+            std::str::from_utf8(expected).unwrap()
+        );
+        let engine = Engine.load(&rules).unwrap();
+        let mut tx = engine.transaction(Request::with_uri(b"GET", uri).with_protocol(protocol));
+        assert_eq!(
+            tx.process_request_headers().unwrap(),
+            modsec::Outcome::Deny {
+                status: expected_status,
+                rule_id: u32::from(id)
+            }
+        );
+        let assigned = match name {
+            "raw" => Some(uri.as_slice()),
+            "query" => Some(b"x=a+b".as_slice()),
+            _ => Some(b"HTTP/2.0".as_slice()),
+        };
+        assert_eq!(tx.tx_get(name).unwrap(), assigned);
+    }
+    let engine = Engine.load("SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq GET\" \"id:810,phase:1,pass,setvar:TX.protocol=%{REQUEST_PROTOCOL}\"\n").unwrap();
+    let mut missing = engine.transaction(Request::with_uri(b"GET", b"/p"));
+    assert!(missing.process_request_headers().is_err());
+}
+
+#[test]
+fn query_string_macro_is_empty_when_uri_has_no_query_delimiter() {
+    let engine = Engine.load(
+        "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq GET\" \"id:814,phase:1,pass,setvar:TX.query=%{QUERY_STRING}\"\nSecRule TX:query \"@rx ^$\" \"id:815,phase:1,deny,status:425\"\n",
+    ).unwrap();
+    let mut tx = engine.transaction(Request::with_uri(b"GET", b"/fruit"));
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        modsec::Outcome::Deny {
+            status: 425,
+            rule_id: 815,
+        }
+    );
+    assert_eq!(tx.tx_get("query").unwrap(), Some(b"".as_slice()));
+}

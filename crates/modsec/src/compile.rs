@@ -218,6 +218,7 @@ pub(super) fn compile(
     let mut mode = None;
     let mut rules = Vec::new();
     let mut explicit_message_ids = std::collections::HashSet::new();
+    let mut explicit_severity_ids = std::collections::HashSet::new();
     let mut ids = std::collections::HashSet::new();
     let mut phase_defaults: [Option<crate::defaults::DefaultAction>; 5] =
         std::array::from_fn(|_| None);
@@ -396,6 +397,8 @@ pub(super) fn compile(
                                             "REQUEST_HEADERS"
                                                 | "ARGS"
                                                 | "ARGS_NAMES"
+                                                | "ARGS_GET_NAMES"
+                                                | "ARGS_POST_NAMES"
                                                 | "REQUEST_COOKIES"
                                         )
                                     })
@@ -415,6 +418,8 @@ pub(super) fn compile(
                                             "REQUEST_HEADERS"
                                                 | "ARGS"
                                                 | "ARGS_NAMES"
+                                                | "ARGS_GET_NAMES"
+                                                | "ARGS_POST_NAMES"
                                                 | "REQUEST_COOKIES"
                                         )
                                         .then_some(position)
@@ -442,6 +447,8 @@ pub(super) fn compile(
                                             "REQUEST_HEADERS"
                                                 | "ARGS"
                                                 | "ARGS_NAMES"
+                                                | "ARGS_GET_NAMES"
+                                                | "ARGS_POST_NAMES"
                                                 | "REQUEST_COOKIES"
                                         ) {
                                             collection_targets.push(target.to_owned());
@@ -475,6 +482,8 @@ pub(super) fn compile(
                                             "REQUEST_HEADERS"
                                                 | "ARGS"
                                                 | "ARGS_NAMES"
+                                                | "ARGS_GET_NAMES"
+                                                | "ARGS_POST_NAMES"
                                                 | "REQUEST_COOKIES"
                                         )
                                     }) {
@@ -574,7 +583,9 @@ pub(super) fn compile(
                     {
                         rule.message = Some(message);
                     }
-                    if let Some(severity) = severity {
+                    if let Some(severity) = severity
+                        && !explicit_severity_ids.contains(&rule_id)
+                    {
                         rule.severity = Some(severity);
                     }
                 }
@@ -1566,6 +1577,8 @@ pub(super) fn compile(
                                         | "REQUEST_COOKIES"
                                         | "ARGS"
                                         | "ARGS_NAMES"
+                                        | "ARGS_GET_NAMES"
+                                        | "ARGS_POST_NAMES"
                                         | "ARGS_GET"
                                         | "ARGS_POST"
                                         | "MULTIPART_PART_HEADERS"
@@ -1597,7 +1610,12 @@ pub(super) fn compile(
                                 // continue to correspond to the original target order.
                                 if !matches!(
                                     t.variable.to_ascii_uppercase().as_str(),
-                                    "REQUEST_HEADERS" | "ARGS" | "ARGS_NAMES" | "REQUEST_COOKIES"
+                                    "REQUEST_HEADERS"
+                                        | "ARGS"
+                                        | "ARGS_NAMES"
+                                        | "ARGS_GET_NAMES"
+                                        | "ARGS_POST_NAMES"
+                                        | "REQUEST_COOKIES"
                                 ) && targets.iter().any(|excluded| {
                                     excluded.excluded
                                         && excluded.variable.eq_ignore_ascii_case(t.variable)
@@ -1624,6 +1642,8 @@ pub(super) fn compile(
                                             "REQUEST_HEADERS"
                                                 | "ARGS"
                                                 | "ARGS_NAMES"
+                                                | "ARGS_GET_NAMES"
+                                                | "ARGS_POST_NAMES"
                                                 | "REQUEST_COOKIES"
                                         )
                                     })
@@ -1646,6 +1666,8 @@ pub(super) fn compile(
                                             "REQUEST_HEADERS"
                                                 | "ARGS"
                                                 | "ARGS_NAMES"
+                                                | "ARGS_GET_NAMES"
+                                                | "ARGS_POST_NAMES"
                                                 | "REQUEST_COOKIES"
                                         )
                                     })
@@ -1687,6 +1709,9 @@ pub(super) fn compile(
                 }
                 if message.is_some() {
                     explicit_message_ids.insert(id);
+                }
+                if severity.is_some() {
+                    explicit_severity_ids.insert(id);
                 }
                 rules.push(Rule {
                     condition,

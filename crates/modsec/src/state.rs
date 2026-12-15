@@ -272,6 +272,32 @@ impl TransactionState {
                 remaining = &after[end + 1..];
                 continue;
             }
+            if reference.eq_ignore_ascii_case("REQUEST_URI_RAW")
+                || reference.eq_ignore_ascii_case("QUERY_STRING")
+                || reference.eq_ignore_ascii_case("REQUEST_PROTOCOL")
+            {
+                let Some(request) = request else {
+                    return Err(StateError::MissingVariable(reference.to_owned()));
+                };
+                if reference.eq_ignore_ascii_case("REQUEST_URI_RAW") {
+                    output.extend_from_slice(request.uri());
+                } else if reference.eq_ignore_ascii_case("QUERY_STRING") {
+                    // A request without a '?' has an empty query string in
+                    // ModSecurity, distinct from a request that is unavailable.
+                    if let Some(value) = request.uri_query() {
+                        output.extend_from_slice(value);
+                    }
+                } else {
+                    let Some(version) = request.protocol() else {
+                        return Err(StateError::MissingVariable(reference.to_owned()));
+                    };
+                    // Request stores the numeric version; ModSecurity exposes HTTP/ too.
+                    output.extend_from_slice(b"HTTP/");
+                    output.extend_from_slice(version);
+                }
+                remaining = &after[end + 1..];
+                continue;
+            }
             if reference.eq_ignore_ascii_case("REMOTE_ADDR")
                 || reference.eq_ignore_ascii_case("REMOTE_HOST")
             {

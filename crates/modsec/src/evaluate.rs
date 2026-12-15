@@ -488,6 +488,8 @@ pub(super) fn request_headers(
                                 .to_ascii_uppercase();
                             if family == "ARGS"
                                 || family == "ARGS_NAMES"
+                                || family == "ARGS_GET_NAMES"
+                                || family == "ARGS_POST_NAMES"
                                 || family == "REQUEST_HEADERS"
                                 || family == "REQUEST_COOKIES"
                             {
@@ -977,13 +979,51 @@ pub(super) fn request_headers(
             Some(crate::RuleMessage {
                 rule_id: rule.id,
                 message: expand_message(&rule.message)?,
-                logdata: rule.logdata.as_ref().map(|text| {
-                    text.replace(
-                        "%{REQBODY_ERROR_MSG}",
-                        request_body_error_message.unwrap_or(""),
-                    )
-                }),
-                tags: rule.tags.clone(),
+                // Keep the starter's metadata available when a chained
+                // terminal rule carries no replacement; ordinary rules
+                // re-project this template after their actions below.
+                logdata: rule
+                    .logdata
+                    .as_ref()
+                    .map(|text| {
+                        if rule.chain {
+                            return Ok(text.clone());
+                        }
+                        let with_body_error = text.replace(
+                            "%{REQBODY_ERROR_MSG}",
+                            request_body_error_message.unwrap_or(""),
+                        );
+                        state
+                            .expand_message_with_request(
+                                with_body_error.as_bytes(),
+                                matched
+                                    .as_ref()
+                                    .map(|(value, name)| (value.as_slice(), name.as_slice())),
+                                Some(request.method()),
+                                request,
+                            )
+                            .map(|bytes| String::from_utf8_lossy(&bytes).into_owned())
+                    })
+                    .transpose()?,
+                tags: rule
+                    .tags
+                    .iter()
+                    .map(|tag| {
+                        if rule.chain {
+                            return Ok(tag.clone());
+                        }
+                        state
+                            .expand_message_with_request(
+                                tag.as_bytes(),
+                                matched
+                                    .as_ref()
+                                    .map(|(value, name)| (value.as_slice(), name.as_slice())),
+                                Some(request.method()),
+                                request,
+                            )
+                            .map(|bytes| String::from_utf8_lossy(&bytes).into_owned())
+                    })
+                    .collect::<Result<Vec<_>, _>>()?,
                 version: rule.version.clone(),
                 revision: rule.revision.clone(),
                 severity: rule.severity.clone(),
@@ -1044,6 +1084,26 @@ pub(super) fn request_headers(
                     removed_rule_ids.push((ids.clone(), ranges.clone()))
                 }
                 RuleAction::SetVar { expression } => {
+                    let observed_tx_deletion = if tx_regex_matches.is_empty() && !rule.chain {
+                        expression
+                            .get(..11)
+                            .filter(|p| p.eq_ignore_ascii_case(b"setvar:!TX."))
+                            .map(|_| &expression[11..])
+                            .filter(|name| {
+                                !name.is_empty()
+                                    && name.iter().all(|b| b.is_ascii_alphanumeric() || *b == b'_')
+                            })
+                            .and_then(|name| std::str::from_utf8(name).ok())
+                            .and_then(|name| crate::state::normalize_name_for_observer(name).ok())
+                            .map(|name| (name, false))
+                    } else {
+                        None
+                    };
+                    let observed_tx_deletion = if let Some((name, _)) = observed_tx_deletion {
+                        Some((name.clone(), state.get(&name)?.is_some()))
+                    } else {
+                        None
+                    };
                     // Observe only literal ordinary TX assignments (no macros,
                     // arithmetic, regex candidates, chains, or other collections).
                     let observed_tx = if tx_regex_matches.is_empty() && !rule.chain {
@@ -1241,6 +1301,17 @@ pub(super) fn request_headers(
                             }
                         }
                     }
+                    if let (Some((name, true)), Some(observer)) = (observed_tx_deletion, observer) {
+                        let event = crate::TxDeletion {
+                            transaction_id,
+                            phase,
+                            rule_id: Some(rule.id),
+                            name: &name,
+                        };
+                        let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                            observer.on_tx_deletion(event)
+                        }));
+                    }
                 }
                 RuleAction::Capture => {}
                 RuleAction::InitIp { key } => {
@@ -1300,7 +1371,7 @@ pub(super) fn request_headers(
         // Native v3.0.17 projects TX values after the matched rule's actions:
         // a setvar on this rule is visible in its own message.
         if let Some(message) = message_record {
-            let message = if let Some(template) = &rule.message {
+            let mut message = if let Some(template) = &rule.message {
                 let with_body_error = template.replace(
                     "%{REQBODY_ERROR_MSG}",
                     request_body_error_message.unwrap_or(""),
@@ -1320,6 +1391,42 @@ pub(super) fn request_headers(
             } else {
                 message
             };
+            if let Some(template) = &rule.logdata {
+                let with_body_error = template.replace(
+                    "%{REQBODY_ERROR_MSG}",
+                    request_body_error_message.unwrap_or(""),
+                );
+                message.logdata = Some(
+                    state
+                        .expand_message_with_request(
+                            with_body_error.as_bytes(),
+                            matched
+                                .as_ref()
+                                .map(|(value, name)| (value.as_slice(), name.as_slice())),
+                            Some(request.method()),
+                            request,
+                        )
+                        .map(|bytes| String::from_utf8_lossy(&bytes).into_owned())?,
+                );
+            }
+            if !rule.tags.is_empty() {
+                message.tags = rule
+                    .tags
+                    .iter()
+                    .map(|template| {
+                        state
+                            .expand_message_with_request(
+                                template.as_bytes(),
+                                matched
+                                    .as_ref()
+                                    .map(|(value, name)| (value.as_slice(), name.as_slice())),
+                                Some(request.method()),
+                                request,
+                            )
+                            .map(|bytes| String::from_utf8_lossy(&bytes).into_owned())
+                    })
+                    .collect::<Result<Vec<_>, _>>()?;
+            }
             messages.push(message);
         }
         if let Some(observer) = observer {

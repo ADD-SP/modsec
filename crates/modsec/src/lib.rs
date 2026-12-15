@@ -146,6 +146,7 @@ pub struct LoadError {
     message: String,
     byte_range: Option<validation::ByteRangeError>,
     kind: LoadErrorKind,
+    diagnostic_range: Option<Box<source_map::SourceRange>>,
 }
 /// Stable category for a rule-loading failure.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -161,6 +162,7 @@ impl LoadError {
             message: message.into(),
             byte_range: None,
             kind: LoadErrorKind::Syntax,
+            diagnostic_range: None,
         }
     }
     fn unsupported(line: usize, message: impl Into<String>) -> Self {
@@ -179,6 +181,7 @@ impl LoadError {
             message: format!("invalid byte range: {error}"),
             byte_range: Some(error),
             kind: LoadErrorKind::Syntax,
+            diagnostic_range: None,
         }
     }
     /// One-based source line associated with the error.
@@ -188,6 +191,13 @@ impl LoadError {
     /// Stable public classification; independent of the human-readable message.
     pub fn kind(&self) -> LoadErrorKind {
         self.kind
+    }
+    /// Physical source span when the failing parser supplied a trustworthy byte offset.
+    ///
+    /// Byte offsets and columns count UTF-8 bytes; lines and columns are one-based
+    /// and the range end is exclusive. A zero-width range denotes an EOF error.
+    pub fn diagnostic_range(&self) -> Option<&source_map::SourceRange> {
+        self.diagnostic_range.as_deref()
     }
 }
 impl fmt::Display for LoadError {
@@ -310,6 +320,9 @@ pub trait Observer: Send + Sync + fmt::Debug {
     /// and non-TX mutations. The callback is synchronous and its byte slice is
     /// borrowed only for the duration of the call. Panics follow `on_phase` handling.
     fn on_tx_assignment(&self, _event: TxAssignment) {}
+    /// Observe a successful ordinary TX deletion only when it removed a value.
+    /// The name is normalized and borrowed for this synchronous callback.
+    fn on_tx_deletion(&self, _event: TxDeletion) {}
     /// Observe an ordinary rule that was actually evaluated. This excludes rules
     /// bypassed by phase mismatch, removal, skip/skipAfter, or an earlier denial.
     /// The event contains rule identity and the final predicate result; `intervention`
@@ -340,6 +353,19 @@ pub struct TxAssignment<'a> {
     pub name: &'a str,
     /// Newly assigned value, borrowed only during callback.
     pub value: &'a [u8],
+}
+
+/// Effective ordinary transaction-local TX deletion, reported at its action point.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct TxDeletion<'a> {
+    /// Process-local transaction correlation token.
+    pub transaction_id: u64,
+    /// Rule evaluation phase (1–5).
+    pub phase: u8,
+    /// Numeric rule ID, when present.
+    pub rule_id: Option<u32>,
+    /// Normalized, lowercase TX name without its `TX.` prefix.
+    pub name: &'a str,
 }
 
 /// Rule result annotated with a process-local transaction token and evaluation phase.
@@ -407,6 +433,7 @@ pub enum AuditEngineMode {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum AuditLogType {
     Serial,
+    Concurrent,
 }
 
 /// Immutable configured audit destination metadata. Paths are never opened by the engine.
@@ -714,6 +741,7 @@ impl RuleSet {
             request_body_decision: None,
             response_headers_processed: false,
             response_body_processed: false,
+            response_body_phase_entered: false,
             logging_processed: false,
             processing_failed: false,
             ip_collection_key: None,
@@ -1063,10 +1091,11 @@ impl Engine {
                     name if name.eq_ignore_ascii_case("SecAuditLogType") => {
                         audit_log_type = match directive.body.trim().to_ascii_lowercase().as_str() {
                             "serial" => AuditLogType::Serial,
+                            "concurrent" => AuditLogType::Concurrent,
                             _ => {
                                 return Err(LoadError::unsupported(
                                     line,
-                                    "unsupported SecAuditLogType (supported: Serial)",
+                                    "unsupported SecAuditLogType (supported: Serial, Concurrent)",
                                 ));
                             }
                         };
@@ -1344,8 +1373,14 @@ impl Engine {
                 });
                 continue;
             }
-            let parsed = statement::parse(text)
-                .map_err(|_| LoadError::new(line, "invalid or unsupported directive syntax"))?;
+            let parsed = statement::parse(text).map_err(|cause| {
+                let mut error = LoadError::new(line, "invalid or unsupported directive syntax");
+                error.diagnostic_range = logical
+                    .map_span(cause.offset..cause.offset, &source_map)
+                    .ok()
+                    .map(Box::new);
+                error
+            })?;
             let operator = parsed.operator;
             let operator = operator
                 .strip_prefix('"')
@@ -1568,6 +1603,7 @@ pub struct Transaction<'s, 'r> {
     request_body_decision: Option<request_body::BodyDecision<'r>>,
     response_headers_processed: bool,
     response_body_processed: bool,
+    response_body_phase_entered: bool,
     logging_processed: bool,
     processing_failed: bool,
     ip_collection_key: Option<String>,
@@ -1598,6 +1634,23 @@ pub struct Transaction<'s, 'r> {
     labels: Vec<String>,
     process_cpu_start: Result<f64, nix::errno::Errno>,
 }
+/// A response field could not be attached at the transaction's current point.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ResponseAttachmentError {
+    /// The corresponding response phase (or a later phase) has already run.
+    PhaseAlreadyProcessed,
+    /// The field was supplied at transaction creation or attached previously.
+    AlreadyAttached,
+}
+impl fmt::Display for ResponseAttachmentError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::PhaseAlreadyProcessed => f.write_str("response phase already processed"),
+            Self::AlreadyAttached => f.write_str("response field already attached"),
+        }
+    }
+}
+impl Error for ResponseAttachmentError {}
 /// A rule-associated message recorded by one transaction.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct RuleMessage {
@@ -1626,6 +1679,48 @@ pub struct RuleMessage {
 }
 
 impl<'s, 'r> Transaction<'s, 'r> {
+    /// Attach response headers after request setup and before response-header processing.
+    /// Borrowed bytes remain caller-owned and are read directly. `Some(&[])` is present-empty.
+    pub fn attach_response_headers(
+        &mut self,
+        headers: &'r [Header<'r>],
+    ) -> Result<(), ResponseAttachmentError> {
+        if self.response_headers_processed {
+            return Err(ResponseAttachmentError::PhaseAlreadyProcessed);
+        }
+        if self.request.response_headers().is_some() {
+            return Err(ResponseAttachmentError::AlreadyAttached);
+        }
+        self.request = self.request.with_response_headers(headers);
+        Ok(())
+    }
+
+    /// Attach a response status before response-header processing.
+    pub fn attach_response_status(&mut self, status: u16) -> Result<(), ResponseAttachmentError> {
+        if self.response_headers_processed {
+            return Err(ResponseAttachmentError::PhaseAlreadyProcessed);
+        }
+        if self.request.response_status().is_some() {
+            return Err(ResponseAttachmentError::AlreadyAttached);
+        }
+        self.request = self.request.with_response_status(status);
+        Ok(())
+    }
+
+    /// Attach response body bytes before response-body processing. `Some(&[])` is present-empty.
+    pub fn attach_response_body(&mut self, body: &'r [u8]) -> Result<(), ResponseAttachmentError> {
+        if self.response_body_phase_entered {
+            return Err(ResponseAttachmentError::PhaseAlreadyProcessed);
+        }
+        if self.logging_processed {
+            return Err(ResponseAttachmentError::PhaseAlreadyProcessed);
+        }
+        if self.request.response_body().is_some() {
+            return Err(ResponseAttachmentError::AlreadyAttached);
+        }
+        self.request = self.request.with_response_body(body);
+        Ok(())
+    }
     /// Elapsed process CPU seconds since this transaction was created.
     ///
     /// This is process-wide CPU time (not wall time); precision is limited by
@@ -2144,6 +2239,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
     pub fn process_response_body(&mut self) -> Result<Outcome, TransactionError> {
         self.observe_phase_number(4, PhaseBoundary::Started, None);
         let result = self.process_response_body_inner();
+        self.response_body_phase_entered = true;
         self.observe_result(4, &result);
         result
     }
@@ -2376,6 +2472,42 @@ impl<'s, 'r> Transaction<'s, 'r> {
 #[cfg(test)]
 mod persistent_collection_integration_tests {
     use super::LoadErrorKind;
+
+    #[test]
+    fn late_response_attachment_is_borrowed_and_phase_scoped() {
+        use super::{Engine, Header, Request, ResponseAttachmentError};
+        let rules = Engine.load("SecRuleEngine On").unwrap();
+        let mut tx = rules.transaction(Request::new("GET"));
+        tx.process_request_headers().unwrap();
+        let headers = [Header {
+            name: b"X-Test",
+            value: b"raw\xff",
+        }];
+        tx.attach_response_headers(&headers).unwrap();
+        assert_eq!(tx.response_headers().unwrap().as_ptr(), headers.as_ptr());
+        assert_eq!(
+            tx.attach_response_headers(&headers),
+            Err(ResponseAttachmentError::AlreadyAttached)
+        );
+        tx.process_response_headers().unwrap();
+        assert_eq!(
+            tx.attach_response_status(200),
+            Err(ResponseAttachmentError::PhaseAlreadyProcessed)
+        );
+        let body = [0xff, 0];
+        tx.attach_response_body(&body).unwrap();
+        assert_eq!(tx.response_body().unwrap().as_ptr(), body.as_ptr());
+        tx.process_response_body().unwrap();
+        assert_eq!(
+            tx.attach_response_body(&body),
+            Err(ResponseAttachmentError::PhaseAlreadyProcessed)
+        );
+        let empty: &[u8] = &[];
+        let mut other = rules.transaction(Request::new("GET"));
+        other.attach_response_body(empty).unwrap();
+        assert_eq!(other.response_body(), Some(empty));
+        assert_eq!(tx.request_body(), None);
+    }
 
     #[test]
     fn unsupported_load_features_have_stable_kind() {
