@@ -1,0 +1,25 @@
+runtime=ModSecurity v3.0.17 (Linux)
+load=31
+connection=1
+uri=1
+request_headers=1
+append=1
+request_body=1
+response_headers=1
+response_body=1
+marker id=983001 phase=2 msg=[snapshot-p1] data=[E=;P=]
+marker id=983003 phase=2 msg=[E-present-p1] data=[]
+marker id=983007 phase=2 msg=[P-present-p1] data=[]
+marker id=983010 phase=3 msg=[snapshot-p2] data=[E=0;P=0]
+marker id=983012 phase=3 msg=[E-present-p2] data=[]
+marker id=983013 phase=3 msg=[E-value-0-p2] data=[]
+marker id=983016 phase=3 msg=[P-present-p2] data=[]
+marker id=983017 phase=3 msg=[P-value-0-p2] data=[]
+marker id=983102 phase=3 msg=[three-args-p2] data=[]
+marker id=983019 phase=4 msg=[snapshot-p3] data=[E=0;P=0]
+marker id=983021 phase=4 msg=[E-present-p3] data=[]
+marker id=983022 phase=4 msg=[E-value-0-p3] data=[]
+marker id=983025 phase=4 msg=[P-present-p3] data=[]
+marker id=983026 phase=4 msg=[P-value-0-p3] data=[]
+marker id=983103 phase=4 msg=[three-args-p3] data=[]
+intervention=0 status=200 disruptive=0

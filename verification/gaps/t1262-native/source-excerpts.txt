@@ -1,0 +1,207 @@
+
+
+bool Transaction::addArgument(const std::string& orig, const std::string& key,
+    const std::string& value, size_t offset) {
+    ms_dbg(4, "Adding request argument (" + orig + "): name \"" + \
+                key + "\", value \"" + value + "\"");
+
+    if (m_rules->m_argumentsLimit.m_set
+            && m_variableArgs.size() >= m_rules->m_argumentsLimit.m_value) {
+        ms_dbg(4, "Skipping request argument, over limit (" + std::to_string(m_rules->m_argumentsLimit.m_value) + ")")
+        return false;
+    }
+
+    offset = offset + key.size() + 1;
+    m_variableArgs.set(key, value, offset);
+
+    if (orig == "GET") {
+        m_variableArgsGet.set(key, value, offset);
+    } else if (orig == "POST") {
+        m_variableArgsPost.set(key, value, offset);
+    }
+
+    m_ARGScombinedSizeDouble = m_ARGScombinedSizeDouble + \
+        key.length() + value.length();
+
+    m_variableARGScombinedSize.set(std::to_string(m_ARGScombinedSizeDouble),
+        offset - key.size() - 1, key.size());
+    m_variableARGScombinedSize.set(std::to_string(m_ARGScombinedSizeDouble),
+        offset, value.length());
+
+    return true;
+        "Content-Type");
+
+    bool requestBodyNoFilesLimitExceeded = false;
+    if ((m_requestBodyType == WWWFormUrlEncoded) ||
+        (m_requestBodyProcessor == JSONRequestBody) ||
+        (m_requestBodyProcessor == XMLRequestBody)) {
+        if ((m_rules->m_requestBodyNoFilesLimit.m_set)
+            && (m_requestBody.str().size() > m_rules->m_requestBodyNoFilesLimit.m_value)) {
+            m_variableReqbodyError.set("1", 0);
+            m_variableReqbodyErrorMsg.set("Request body excluding files is bigger than the maximum expected.", 0);
+            m_variableInboundDataError.set("1", m_variableOffset);
+            ms_dbg(5, "Request body excluding files is bigger than the maximum expected. Limit: " \
+                + std::to_string(m_rules->m_requestBodyNoFilesLimit.m_value));
+            if (m_rules->m_requestBodyJsonDepthLimit.m_set) {
+                m_json->setMaxDepth(m_rules->m_requestBodyJsonDepthLimit.m_value);
+            }
+            if (m_json->init() == true) {
+                m_json->processChunk(m_requestBody.str().c_str(),
+                    m_requestBody.str().size(),
+                    &error);
+                m_json->complete(&error);
+            }
+            if (error.empty() == false && m_requestBody.str().size() > 0) {
+                m_variableReqbodyError.set("1", m_variableOffset);
+                m_variableReqbodyProcessorError.set("1", m_variableOffset);
+                m_variableReqbodyErrorMsg.set("JSON parsing error: " + error,
+                    m_variableOffset);
+                m_variableReqbodyProcessorErrorMsg.set("JSON parsing error: " \
+                    + error, m_variableOffset);
+            } else {
+                m_variableReqbodyError.set("0", m_variableOffset);
+                m_variableReqbodyProcessorError.set("0", m_variableOffset);
+            }
+        }
+#endif
+            reqbodyNoFilesLength = m.m_reqbody_no_files_length;
+            m.multipart_complete(&error);
+        }
+        if (error.empty() == false) {
+            m_variableReqbodyError.set("1", m_variableOffset);
+            m_variableReqbodyProcessorError.set("1", m_variableOffset);
+            m_variableReqbodyErrorMsg.set("Multipart parsing error: " + error,
+                m_variableOffset);
+            m_variableReqbodyProcessorErrorMsg.set("Multipart parsing " \
+                "error: " + error, m_variableOffset);
+        } else if (((m_rules->m_requestBodyNoFilesLimit.m_set)
+                   && (reqbodyNoFilesLength > m_rules->m_requestBodyNoFilesLimit.m_value))) {
+            m_variableReqbodyError.set("1", 0);
+            m_variableReqbodyErrorMsg.set("Request body excluding files is bigger than the maximum expected.", 0);
+            m_variableInboundDataError.set("1", m_variableOffset);
+            ms_dbg(5, "Request body excluding files is bigger than the maximum expected. Limit: " \
+                + std::to_string(m_rules->m_requestBodyNoFilesLimit.m_value));
+        } else {
+            m_variableReqbodyError.set("0", m_variableOffset);
+            m_variableReqbodyProcessorError.set("0", m_variableOffset);
+        }
+    } else if (m_requestBodyType == WWWFormUrlEncoded) {
+        m_variableOffset++;
+        // large size might cause issues in the parsing itself; omit if exceeded
+        if (!requestBodyNoFilesLimitExceeded) {
+            extractArguments("POST", m_requestBody.str(), m_variableOffset);
+	}
+    } else if (m_requestBodyType != UnknownFormat) {
+        /**
+         * FIXME: double check to see if that is a valid scenario...
+         *
+         */
+        std::string error;
+        if (a != NULL && a->empty() == false) {
+            error.assign(*a);
+        }
+
+        m_variableReqbodyError.set("1", m_variableOffset);
+        m_variableReqbodyProcessorError.set("1", m_variableOffset);
+        m_variableReqbodyErrorMsg.set("Unknown request body processor: " \
+            + error, m_variableOffset);
+        m_variableReqbodyProcessorErrorMsg.set("Unknown request body " \
+            "processor: " + error, m_variableOffset);
+    } else {
+        m_variableReqbodyError.set("0", m_variableOffset);
+        m_variableReqbodyProcessorError.set("0", m_variableOffset);
+    }
+            data = getCurrentKey();
+        }
+    } else {
+        data = getCurrentKey();
+    }
+
+
+    if (!m_transaction->addArgument("JSON", path + data, value, 0)) {
+        // cancel parsing by returning false
+        return 0;
+    }
+
+    return 1;
+}
+
+/*
+ * ModSecurity, http://www.modsecurity.org/
+ * Copyright (c) 2015 - 2021 Trustwave Holdings, Inc. (http://www.trustwave.com/)
+ *
+ * You may not use this file except in compliance with
+ * the License.  You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * If any of the files related to licensing are missing or if you have any
+ * other questions related to licensing please contact Trustwave Holdings, Inc.
+ * directly using the email address security@modsecurity.org.
+ *
+ */
+
+#include <iostream>
+#include <string>
+#include <vector>
+#include <list>
+#include <utility>
+
+#ifndef SRC_VARIABLES_REQBODY_ERROR_H_
+#define SRC_VARIABLES_REQBODY_ERROR_H_
+
+#include "src/variables/variable.h"
+
+namespace modsecurity {
+
+class Transaction;
+namespace variables {
+
+
+DEFINE_VARIABLE(ReqbodyError, REQBODY_ERROR, m_variableReqbodyError)
+
+
+}  // namespace variables
+}  // namespace modsecurity
+
+#endif  // SRC_VARIABLES_REQBODY_ERROR_H_
+/*
+ * ModSecurity, http://www.modsecurity.org/
+ * Copyright (c) 2015 - 2021 Trustwave Holdings, Inc. (http://www.trustwave.com/)
+ *
+ * You may not use this file except in compliance with
+ * the License.  You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * If any of the files related to licensing are missing or if you have any
+ * other questions related to licensing please contact Trustwave Holdings, Inc.
+ * directly using the email address security@modsecurity.org.
+ *
+ */
+
+#include <iostream>
+#include <string>
+#include <vector>
+#include <list>
+#include <utility>
+
+#ifndef SRC_VARIABLES_REQBODY_PROCESSOR_ERROR_H_
+#define SRC_VARIABLES_REQBODY_PROCESSOR_ERROR_H_
+
+#include "src/variables/variable.h"
+
+namespace modsecurity {
+
+class Transaction;
+namespace variables {
+
+
+DEFINE_VARIABLE(ReqbodyProcessorError, REQBODY_PROCESSOR_ERROR,
+    m_variableReqbodyProcessorError)
+
+
+}  // namespace variables
+}  // namespace modsecurity
+
+#endif  // SRC_VARIABLES_REQBODY_PROCESSOR_ERROR_H_

@@ -88,3 +88,27 @@ fn json_count_caps_combined_arguments_and_preserves_processor_error() {
     assert!(messages.iter().any(|(id, _)| id == "982709"));
     assert!(!messages.iter().any(|(id, _)| id == "982707"));
 }
+
+#[test]
+fn non_json_body_processor_status_stays_empty() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\nSecRequestBodyAccess On\n",
+            "SecAction \"id:982720,phase:1,pass,nolog,ctl:requestBodyProcessor=URLENCODED\"\n",
+            "SecRule REQBODY_PROCESSOR_ERROR \"@rx ^$\" \"id:982721,phase:2,pass,log,msg:'empty-status'\"\n",
+            "SecRule REQBODY_PROCESSOR_ERROR \"@rx ^0$\" \"id:982722,phase:2,pass,log,msg:'numeric-zero'\"\n",
+        ))
+        .unwrap();
+    let request = Request::with_uri(b"POST", b"/fruit")
+        .with_headers(&[Header {
+            name: b"Content-Type",
+            value: b"application/x-www-form-urlencoded",
+        }])
+        .with_request_body(b"apple=red&pear=green");
+    let mut tx = rules.transaction(request);
+    tx.process_request_headers().unwrap();
+    tx.process_request_body().unwrap();
+    let ids: Vec<_> = tx.messages().iter().map(|message| message.rule_id.to_string()).collect();
+    assert!(ids.iter().any(|id| id == "982721"), "{ids:?}");
+    assert!(!ids.iter().any(|id| id == "982722"), "{ids:?}");
+}

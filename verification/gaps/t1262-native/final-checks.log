@@ -1,0 +1,11 @@
+build passed
+exact.json execution completed
+extra.json execution completed
+plain.txt execution completed
+normal.form execution completed
+extra.form execution completed
+exact.json: API returns, singleton counts, empty/0/1 predicates, macro snapshots and later-phase retention PASS
+extra.json: API returns, singleton counts, empty/0/1 predicates, macro snapshots and later-phase retention PASS
+plain.txt: API returns, singleton counts, empty/0/1 predicates, macro snapshots and later-phase retention PASS
+normal.form: API returns, singleton counts, empty/0/1 predicates, macro snapshots and later-phase retention PASS
+extra.form: API returns, singleton counts, empty/0/1 predicates, macro snapshots and later-phase retention PASS

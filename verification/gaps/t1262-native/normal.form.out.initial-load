@@ -1,0 +1,3 @@
+runtime=ModSecurity v3.0.17 (Linux)
+load=-1
+Rules error. File: /tmp/t1262/rules.conf. Line: 5. Column: 131. Expecting a variable, got:  :  _COUNT}'"

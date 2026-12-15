@@ -439,11 +439,11 @@ impl RequestVariables {
             b"REQBODY_ERROR" => one(if request_body_error { b"1" } else { b"0" }),
             // Kept as an independent native variable. Transaction-level
             // processor status is threaded separately from REQBODY_ERROR.
-            b"REQBODY_PROCESSOR_ERROR" => one(if request_body_processor_error.unwrap_or(false) {
-                b"1"
-            } else {
-                b"0"
-            }),
+            b"REQBODY_PROCESSOR_ERROR" => match request_body_processor_error {
+                Some(true) => one(b"1"),
+                Some(false) => one(b"0"),
+                None => one(b""),
+            },
             // Native TIME_EPOCH is sampled when the variable is evaluated, not
             // when the rule set is compiled. Keep the clock read transaction-local.
             b"TIME_EPOCH" => {
