@@ -1,5 +1,15 @@
 use modsec::{Engine, Outcome, Request};
 
+#[derive(Debug, PartialEq, Eq)]
+struct Observation {
+    uri: &'static str,
+    outcome: Outcome,
+}
+
+fn observations_match(expected: &[Observation], actual: &[Observation]) -> bool {
+    expected == actual
+}
+
 const RULES: &str = include_str!("../fixtures.rules");
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
@@ -76,11 +86,38 @@ mod tests {
         let available_empty = Some(Vec::new());
         assert_ne!(unavailable, available_empty);
 
-        let expected = [("/fruit/apple", 0_u32), ("/fruit/pear", 6501_u32)];
-        let swapped = [("/fruit/pear", 0_u32), ("/fruit/apple", 6501_u32)];
-        assert_ne!(
-            expected, swapped,
-            "URI/rule metadata swap must be observable"
+        let expected = [
+            Observation {
+                uri: "/fruit/apple",
+                outcome: Outcome::Continue,
+            },
+            Observation {
+                uri: "/fruit/pear",
+                outcome: Outcome::Deny {
+                    status: 403,
+                    rule_id: 6501,
+                },
+            },
+        ];
+        let swapped = [
+            Observation {
+                uri: "/fruit/pear",
+                outcome: Outcome::Continue,
+            },
+            Observation {
+                uri: "/fruit/apple",
+                outcome: Outcome::Deny {
+                    status: 403,
+                    rule_id: 6501,
+                },
+            },
+        ];
+        // Feed both fixed observations through the same association check used
+        // to validate captured URI/outcome pairs, rather than compare arrays.
+        assert!(observations_match(&expected, &expected));
+        assert!(
+            !observations_match(&expected, &swapped),
+            "swapped URI/outcome association accepted"
         );
     }
 }
