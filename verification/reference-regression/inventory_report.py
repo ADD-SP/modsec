@@ -76,6 +76,29 @@ def report(inventory, native_rows, rust_rows, declarations):
             if any(binding.get(name) in (None, "", [], {}) for name in scope):
                 raise ValueError("missing_explicit_scope_binding")
             native_manifest, rust_manifest = binding["native_manifest"], binding["rust_manifest"]
+            # A declaration is evidence only when both producer envelopes and
+            # the identity-bearing producer manifests attest the same scope.
+            def attest(row, manifest, side):
+                expected = {"relative_path": path, "source_sha256": digest,
+                            "ordinal": ordinal, "root": manifest.get("root")}
+                actual = {"relative_path": row.get("relative_path") if side == "native" else row.get("path"),
+                          "source_sha256": row.get("source_sha256") if side == "native" else row.get("source_file_sha256"),
+                          "ordinal": row.get("ordinal"),
+                          "root": row.get("source_root") if side == "native" else row.get("root")}
+                for field, value in expected.items():
+                    if value is None or actual[field] != value:
+                        raise ValueError(f"{side}_producer_identity_mismatch:{field}")
+                if manifest.get("producer_schema") != ("modsec-reference-run-batch/v1" if side == "native" else "modsec-rust-reference-run-batch/v1"):
+                    raise ValueError(f"{side}_producer_schema_mismatch")
+                context = {"producer_version": binding["producer_versions"].get(side),
+                           "configuration": binding["configuration"],
+                           "initial_state": binding["initial_state"],
+                           "transaction_order": binding["transaction_order"],
+                           "phase_order": binding["phase_order"]}
+                if row.get("verification_context") != context or manifest.get("verification_context") != context:
+                    raise ValueError(f"{side}_scope_not_attested_by_producer")
+            attest(match["native"][0], native_manifest, "native")
+            attest(match["rust"][0], rust_manifest, "rust")
             n = adapt_native_batch(match["native"][0], native_manifest)
             r = adapt_rust_batch(match["rust"][0], rust_manifest)
             comparison = project_pair(n, r, binding["correspondence"], binding["fields"])
@@ -103,6 +126,14 @@ def report(inventory, native_rows, rust_rows, declarations):
                     "native": nl, "rust": rl,
                     "disposition": "equal_rejection_not_execution" if nl == rl == "rejection"
                         else "equal_acceptance" if nl == rl == "acceptance" else "different"}
+            if nl != "acceptance" or rl != "acceptance":
+                # Keep raw projected values for diagnosis, but never label
+                # observations from rejected/unverified execution as compared.
+                comparison["execution_disposition"] = "not_executed_or_unverified"
+                for field in comparison.get("actual_fields", []):
+                    field["disposition"] = "not_executed_or_unverified"
+            else:
+                comparison["execution_disposition"] = "compared"
             result["paired_comparisons"].append(comparison)
         except (KeyError, TypeError, ValueError) as error:
             result["paired_comparisons"].append({"identity": key, "disposition": "invalid_binding_or_evidence", "reason": str(error)})
