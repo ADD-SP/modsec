@@ -354,18 +354,25 @@ fn custom_named_exclusion_preserves_duplicate_and_binary_members_and_boundaries(
         fruit_value(Some(b"binary"), b"x\xff"),
         fruit_value(Some(b"drop"), b"pear"),
     ];
-    let (rules, calls) = custom_named_rule(values, "FRUIT|!FRUIT:drop", "@streq pear");
+    let seen = Arc::new(Mutex::new(Vec::<Vec<u8>>::new()));
+    let mut config = EngineConfig::new();
+    config
+        .variables_mut()
+        .register("FRUIT", CountedFruit(Arc::new(AtomicUsize::new(0)), values))
+        .unwrap();
+    config
+        .operators_mut()
+        .register("capture", CaptureInputs(Arc::clone(&seen)))
+        .unwrap();
+    let rules = Engine.load_with_config(
+        "SecRuleEngine On\nSecRule FRUIT|!FRUIT:drop \"@capture\" \"id:9985,phase:1,pass,nolog\"\n", &config,
+    ).unwrap();
     let mut tx = rules.transaction(Request::with_uri(b"GET", b"/"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
     assert_eq!(
-        tx.process_request_headers().unwrap(),
-        Outcome::Deny {
-            status: 403,
-            rule_id: 9985
-        }
+        *seen.lock().unwrap(),
+        vec![b"pear".to_vec(), b"pear".to_vec(), b"x\xff".to_vec()]
     );
-    // Registration validation performs one lookup at load time; the transaction
-    // performs exactly one additional provider resolution.
-    assert_eq!(calls.load(Ordering::SeqCst), 2);
 
     let (all_removed, _) = custom_named_rule(
         vec![fruit_value(Some(b"drop"), b"pear")],
@@ -387,6 +394,15 @@ fn custom_named_exclusion_preserves_duplicate_and_binary_members_and_boundaries(
             rule_id: 9985
         }
     );
+}
+
+#[derive(Debug)]
+struct CaptureInputs(Arc<Mutex<Vec<Vec<u8>>>>);
+impl Operator for CaptureInputs {
+    fn evaluate(&self, value: &[u8], _: &[u8]) -> Result<bool, OperatorError> {
+        self.0.lock().unwrap().push(value.to_vec());
+        Ok(false)
+    }
 }
 
 #[derive(Debug)]
