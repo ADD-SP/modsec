@@ -596,6 +596,7 @@ enum RuleCondition {
     /// `&REQUEST_HEADERS`) without changing ordinary collection evaluation.
     RequestCount {
         selector: String,
+        custom_provider: Option<std::sync::Arc<dyn crate::Variable>>,
         operator: NumericOperator,
         parameter: String,
         negated: bool,

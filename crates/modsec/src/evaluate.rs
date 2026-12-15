@@ -852,62 +852,89 @@ pub(super) fn request_headers(
                             // TX targets are ordinary rule subjects: apply the
                             // selected member's transformation sequence to the
                             // comparison view, without mutating transaction state.
-                            let transformed =
-                                apply_rule_transformations(value, transformations, unicode_map)?;
-                            let subject = transformed.as_ref();
-                            let matched = match operator {
-                                MethodOperator::Custom(op) => op
-                                    .evaluate(subject, &rhs)
-                                    .map_err(crate::TransactionError::Operator)?,
-                                MethodOperator::UnconditionalMatch => true,
-                                MethodOperator::String(op) => op.evaluate(subject, &rhs),
-                                MethodOperator::Numeric(op) => op.evaluate(subject, &rhs),
-                                MethodOperator::Phrase(matcher) => matcher.is_match(subject),
-                                MethodOperator::ValidateByteRange(range) => range.matches(subject),
-                                MethodOperator::ValidateUrlEncoding => {
-                                    crate::validation::invalid_url_encoding(subject)
-                                }
-                                MethodOperator::ValidateUtf8Encoding => {
-                                    crate::validation::invalid_utf8_encoding(subject)
-                                }
-                                MethodOperator::IpMatch(matcher) => matcher.evaluate(subject),
-                                MethodOperator::Regex {
-                                    regex,
-                                    negated: op_negated,
-                                    global: _,
-                                } => {
-                                    if !op_negated {
-                                        let found = match_regex_operand(
-                                            operator,
-                                            regex,
-                                            parameter.as_bytes(),
-                                            &rhs,
-                                            subject,
-                                        )?;
-                                        let found_matches = found.is_some();
-                                        if member_capture
-                                            && found_matches
-                                            && (chain_member || captures.is_none())
-                                        {
-                                            captures = found;
-                                            capture_subject = Some(subject.to_vec());
-                                        }
-                                        found_matches
-                                    } else {
-                                        crate::operators::negate(
-                                            match_regex_operand(
+                            let rounds = if multi_match {
+                                crate::transformations::prepared_transformation_rounds_with_map(
+                                    value,
+                                    transformations,
+                                    unicode_map,
+                                )
+                                .map_err(TransactionError::Transformation)?
+                            } else {
+                                vec![
+                                    apply_rule_transformations(
+                                        value,
+                                        transformations,
+                                        unicode_map,
+                                    )?
+                                    .into_owned(),
+                                ]
+                            };
+                            // A scalar TX value is only observed through transformed
+                            // candidates; never write a transformation result back.
+                            let mut successful_subject = None;
+                            let mut matched = false;
+                            for candidate in &rounds {
+                                let subject = candidate.as_slice();
+                                let current = match operator {
+                                    MethodOperator::Custom(op) => op
+                                        .evaluate(subject, &rhs)
+                                        .map_err(crate::TransactionError::Operator)?,
+                                    MethodOperator::UnconditionalMatch => true,
+                                    MethodOperator::String(op) => op.evaluate(subject, &rhs),
+                                    MethodOperator::Numeric(op) => op.evaluate(subject, &rhs),
+                                    MethodOperator::Phrase(matcher) => matcher.is_match(subject),
+                                    MethodOperator::ValidateByteRange(range) => {
+                                        range.matches(subject)
+                                    }
+                                    MethodOperator::ValidateUrlEncoding => {
+                                        crate::validation::invalid_url_encoding(subject)
+                                    }
+                                    MethodOperator::ValidateUtf8Encoding => {
+                                        crate::validation::invalid_utf8_encoding(subject)
+                                    }
+                                    MethodOperator::IpMatch(matcher) => matcher.evaluate(subject),
+                                    MethodOperator::Regex {
+                                        regex,
+                                        negated: op_negated,
+                                        global: _,
+                                    } => {
+                                        if !op_negated {
+                                            let found = match_regex_operand(
                                                 operator,
                                                 regex,
                                                 parameter.as_bytes(),
                                                 &rhs,
                                                 subject,
-                                            )?
-                                            .is_some(),
-                                            *op_negated,
-                                        )
+                                            )?;
+                                            let found_matches = found.is_some();
+                                            if member_capture
+                                                && found_matches
+                                                && (chain_member || captures.is_none())
+                                            {
+                                                captures = found;
+                                                capture_subject = Some(subject.to_vec());
+                                            }
+                                            found_matches
+                                        } else {
+                                            crate::operators::negate(
+                                                match_regex_operand(
+                                                    operator,
+                                                    regex,
+                                                    parameter.as_bytes(),
+                                                    &rhs,
+                                                    subject,
+                                                )?
+                                                .is_some(),
+                                                *op_negated,
+                                            )
+                                        }
                                     }
+                                };
+                                if current {
+                                    matched = true;
+                                    successful_subject = Some(subject.to_vec());
                                 }
-                            };
+                            }
                             let yes = if matches!(operator, MethodOperator::Regex { .. }) {
                                 matched
                             } else {
@@ -915,7 +942,12 @@ pub(super) fn request_headers(
                             };
                             (
                                 yes,
-                                yes.then(|| (subject.to_vec(), format!("TX:{name}").into_bytes())),
+                                yes.then(|| {
+                                    (
+                                        successful_subject.unwrap_or_else(|| value.to_vec()),
+                                        format!("TX:{name}").into_bytes(),
+                                    )
+                                }),
                             )
                         }
                     }
@@ -1005,6 +1037,7 @@ pub(super) fn request_headers(
                 }
                 RuleCondition::RequestCount {
                     selector,
+                    custom_provider,
                     operator,
                     parameter,
                     negated,
@@ -1015,24 +1048,31 @@ pub(super) fn request_headers(
                             .eq_ignore_ascii_case("MULTIPART_PART_HEADERS")
                             .then_some(key)
                     });
-                    let count = multipart_key
-                        .and_then(|key| {
-                            crate::RequestVariables::multipart_part_header_count(
-                                request,
-                                key.as_bytes(),
-                            )
-                        })
-                        .unwrap_or_else(|| {
-                            crate::RequestVariables::resolve_with_web_app_id(
-                                request,
-                                selector.as_bytes(),
-                                request_body_processor,
-                                request_body_error,
-                                request_body_error_message,
-                                web_app_id,
-                            )
+                    let count = if let Some(provider) = custom_provider {
+                        provider
+                            .try_resolve_values_with_request(selector.as_bytes(), request)
+                            .map_err(TransactionError::Variable)?
                             .map_or(0, |values| values.len())
-                        });
+                    } else {
+                        multipart_key
+                            .and_then(|key| {
+                                crate::RequestVariables::multipart_part_header_count(
+                                    request,
+                                    key.as_bytes(),
+                                )
+                            })
+                            .unwrap_or_else(|| {
+                                crate::RequestVariables::resolve_with_web_app_id(
+                                    request,
+                                    selector.as_bytes(),
+                                    request_body_processor,
+                                    request_body_error,
+                                    request_body_error_message,
+                                    web_app_id,
+                                )
+                                .map_or(0, |values| values.len())
+                            })
+                    };
                     let bytes = count.to_string().into_bytes();
                     let transformed = apply_rule_transformations(&bytes, transformations, None)?;
                     let rhs = state.expand_operator_operand_with_request(
@@ -1164,13 +1204,14 @@ pub(super) fn request_headers(
                     if !is_ordinary_tx_setvar(expression) {
                         continue;
                     }
-                    state.apply_setvar_bytes_with_request(
+                    state.apply_setvar_bytes_with_rule_revision(
                         expression,
                         matched
                             .as_ref()
                             .map(|(value, name)| (value.as_slice(), name.as_slice())),
                         Some(request.method()),
                         Some(request),
+                        rule.revision.as_deref().map(str::as_bytes),
                     )?;
                     if !is_chain
                         && let Some(observer) = observer
@@ -1502,11 +1543,12 @@ pub(super) fn request_headers(
                                     .map_err(StateError::from)?;
                                 continue;
                             }
-                            state.apply_setvar_bytes_with_request(
+                            state.apply_setvar_bytes_with_rule_revision(
                                 expression,
                                 Some((matched_value.as_slice(), matched_name.as_slice())),
                                 Some(request.method()),
                                 Some(request),
+                                rule.revision.as_deref().map(str::as_bytes),
                             )?;
                         }
                         continue;
@@ -1557,13 +1599,14 @@ pub(super) fn request_headers(
                                 )
                                 .map_err(StateError::from)?;
                         } else {
-                            state.apply_setvar_bytes_with_request(
+                            state.apply_setvar_bytes_with_rule_revision(
                                 expression,
                                 matched
                                     .as_ref()
                                     .map(|(value, name)| (value.as_slice(), name.as_slice())),
                                 Some(request.method()),
                                 Some(request),
+                                rule.revision.as_deref().map(str::as_bytes),
                             )?;
                         }
                     }

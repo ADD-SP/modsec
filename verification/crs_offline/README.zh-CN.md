@@ -91,6 +91,8 @@ python3 verification/crs_offline/engine_stage.py fixture.yaml rules.conf TEST_ID
 
 ## 仅报告用途的清单关联
 
+`prepared_ingress.py` 为已准备的合成生产者记录提供纯入口。调用 `ingress(inventory, records, root=..., digest_source=...)` 时须提供明确的调用方证明；记录也必须逐字包含这两项绑定。仅接受根目录内的绝对路径或相对根路径，并要求精确匹配清单摘要及严格的非负整数序号。绝不按 basename 关联。原始记录、未知断言、失败、重复行以及生产者/本机返回码均予保留；未绑定记录说明原因，绝不会被视为通过。此模块不执行 runner、回放、夹具解析或谓词。KAT：`python3 -m unittest discover -s verification/crs_offline -p 'test_prepared_ingress.py'`（仅合成水果标签）。
+
 `join_ledger.py` 将已保存的清单 JSON 与既有阶段报告数组关联（参数 `--inventory`、`--reports`）。它不调用引擎、不解析夹具，也不评估谓词。按路径/序号/源哈希精确关联；重复身份不会折叠，并会标记。完整报告（含原始转录编码）、清单状态、阶段调用账本、转录完整性评估、传输/读取/超时/解析故障标记和断言评估状态均保留。缺失及额外报告明确列出。传输可靠性、转录完整性和断言评估相互独立；进程退出码为零不代表完整或成功。谓词支持与评估属于后续增量。
 
 合成定向 KAT：`python3 -m unittest discover -s verification/crs_offline -p 'test_join_ledger.py'`。无需引擎可执行文件或语料。

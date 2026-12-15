@@ -266,6 +266,36 @@ fn default_deny_is_not_implicit_for_matching_rule_but_explicit_block_uses_it() {
 }
 
 #[test]
+fn earlier_explicit_phase_ordinary_rule_uses_implicit_action_and_later_tags() {
+    use modsec::{Engine, Request};
+
+    for default in ["", "SecDefaultAction \"phase:1,pass,tag:'fruit:apple'\"\n"] {
+        let config = format!(
+            "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq GET\" \"id:7410,phase:1,msg:'early plum',tag:'fruit:pear'\"\n{default}"
+        );
+        let rules = Engine.load(&config).unwrap();
+        for (method, should_log) in [("GET", true), ("POST", false), ("GET", true)] {
+            let mut tx = rules.transaction(Request::new(method));
+            tx.process_request_headers().unwrap();
+            assert_eq!(tx.messages().len(), usize::from(should_log));
+            if should_log {
+                let message = &tx.messages()[0];
+                assert_eq!(message.rule_id, 7410);
+                assert_eq!(message.message.as_deref(), Some("early plum"));
+                assert_eq!(
+                    message.tags,
+                    if default.is_empty() {
+                        vec!["fruit:pear".to_owned()]
+                    } else {
+                        vec!["fruit:apple".to_owned(), "fruit:pear".to_owned()]
+                    }
+                );
+            }
+        }
+    }
+}
+
+#[test]
 fn block_uses_inherited_disruptive_default_but_explicit_action_overrides() {
     use modsec::{Engine, Outcome, Request};
     for (default, expected) in [("pass", false), ("deny", true)] {
