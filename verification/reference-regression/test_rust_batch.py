@@ -24,11 +24,26 @@ class RustBatchFrameTests(unittest.TestCase):
 
     def test_json_numeric_version_token_keeps_trailing_zeroes(self):
         import json
-        record = json.loads('{"http_version": 1.10}', parse_float=str)
+        record = json.loads('{"http_version": 1.10}', parse_float=str, parse_int=str)
         self.assertEqual(frame({"rules": [], "client": {}, "server": {},
                                 "request": {"method": "GET", "uri": "/", "headers": {},
                                             "http_version": record["http_version"]}}).split("\t")[-1],
                          "+312e3130")
+
+    def test_json_integer_version_is_consumed_as_exact_protocol_bytes(self):
+        import json
+        record = json.loads('{"rules":[],"client":{},"server":{},"request":{"method":"GET","uri":"/","headers":{},"http_version":11}}', parse_float=str, parse_int=str)
+        self.assertEqual(frame(record).split("\t")[-1], "+3131")
+        self.assertEqual(MODULE.fixture_field_dispositions(record)["request.http_version"],
+                         "supplied_to_engine_as_protocol_bytes")
+
+    def test_boolean_version_is_not_misreported_as_numeric(self):
+        record = {"rules": [], "client": {}, "server": {},
+                  "request": {"method": "GET", "uri": "/", "headers": {}, "http_version": True}}
+        self.assertEqual(MODULE.fixture_field_dispositions(record)["request.http_version"],
+                         "supplied_but_not_consumed")
+        with self.assertRaisesRegex(ValueError, "unsupported_connection_field"):
+            frame(record)
 
     def test_known_answer_fruit_status_and_unmapped_expectation(self):
         expected = {"fruit": "plum", "http_code": 421}

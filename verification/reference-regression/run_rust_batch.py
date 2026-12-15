@@ -233,9 +233,12 @@ def main():
     for path in sorted(root.rglob("*.json")):
         try:
             raw = path.read_bytes()
-            decoder = json.JSONDecoder(parse_float=str)
+            # Preserve the exact spelling of all JSON numbers, including
+            # integer request.http_version tokens handled upstream via
+            # YAJL_GET_NUMBER.
+            decoder = json.JSONDecoder(parse_float=str, parse_int=str)
             source_text = raw.decode("utf-8")
-            records = json.loads(source_text, parse_float=str)
+            records = json.loads(source_text, parse_float=str, parse_int=str)
         except (OSError, UnicodeError, json.JSONDecodeError) as e:
             print(json.dumps({"source": str(path), "disposition": "invalid_fixture", "reason": str(e)}))
             totals["errors"] += 1
