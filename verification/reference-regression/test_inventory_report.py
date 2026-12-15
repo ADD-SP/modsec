@@ -77,8 +77,9 @@ class InventoryReportTests(unittest.TestCase):
         rejected = report(inv, native, rust, decl)["paired_comparisons"][0]
         self.assertEqual(rejected["load_acceptance"]["disposition"], "equal_rejection_not_execution")
         self.assertEqual(rejected["execution_disposition"], "not_executed_or_unverified")
-        self.assertEqual(rejected["actual_fields"][0]["native"], 403)
+        self.assertIsNone(rejected["actual_fields"][0]["native"])
         self.assertEqual(rejected["actual_fields"][0]["disposition"], "not_executed_or_unverified")
+        self.assertEqual(rejected["raw_execution_evidence"]["native"]["observation"]["stages"][0]["status"], 403)
         del rust[0]["load_result"]
         unavailable = report(inv, native, rust, decl)["paired_comparisons"][0]
         self.assertEqual(unavailable["load_acceptance"]["disposition"], "unavailable_evidence")

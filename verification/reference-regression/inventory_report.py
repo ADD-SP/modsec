@@ -101,9 +101,7 @@ def report(inventory, native_rows, rust_rows, declarations):
             attest(match["rust"][0], rust_manifest, "rust")
             n = adapt_native_batch(match["native"][0], native_manifest)
             r = adapt_rust_batch(match["rust"][0], rust_manifest)
-            comparison = project_pair(n, r, binding["correspondence"], binding["fields"])
-            comparison["identity"] = key
-            comparison["disposition"] = "compared"
+            comparison = {"identity": key}
             comparison["binding"] = {"producer_versions": binding.get("producer_versions"),
                                      "configuration": binding.get("configuration"),
                                      "initial_state": binding.get("initial_state"),
@@ -127,12 +125,21 @@ def report(inventory, native_rows, rust_rows, declarations):
                     "disposition": "equal_rejection_not_execution" if nl == rl == "rejection"
                         else "equal_acceptance" if nl == rl == "acceptance" else "different"}
             if nl != "acceptance" or rl != "acceptance":
-                # Keep raw projected values for diagnosis, but never label
-                # observations from rejected/unverified execution as compared.
+                # Do not call project_pair: raw producer observations may be
+                # useful diagnostics, but a rejected/unknown load cannot be
+                # evidence of transaction execution or equivalence.
+                comparison["disposition"] = "load_only_no_execution_comparison"
                 comparison["execution_disposition"] = "not_executed_or_unverified"
-                for field in comparison.get("actual_fields", []):
-                    field["disposition"] = "not_executed_or_unverified"
+                comparison["raw_execution_evidence"] = {
+                    "native": n.get("original"), "rust": r.get("original")}
+                comparison["actual_fields"] = [
+                    {"field": field, "native": None, "rust": None,
+                     "disposition": "not_executed_or_unverified"}
+                    for field in binding["fields"]]
             else:
+                projected = project_pair(n, r, binding["correspondence"], binding["fields"])
+                comparison.update(projected)
+                comparison["disposition"] = "compared"
                 comparison["execution_disposition"] = "compared"
             result["paired_comparisons"].append(comparison)
         except (KeyError, TypeError, ValueError) as error:
