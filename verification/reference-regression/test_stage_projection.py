@@ -19,6 +19,59 @@ def records(a="apple", b="apple", assertions=("pass", "pass")):
 
 
 class ProjectionTests(unittest.TestCase):
+    def test_real_locked_rust_batch_projects_typed_phase_action(self):
+        """Run the producer on a fixed local fixture, then bind its real rows."""
+        import json
+        import subprocess
+        import tempfile
+        from stage_projection import adapt_rust_batch, RUST_BATCH_SCHEMA
+        from pathlib import Path
+
+        here = Path(__file__).resolve().parent
+        cases = [
+            {"title": "synthetic POST intervention", "rules": ["SecRuleEngine On",
+             'SecRule REQUEST_METHOD "@streq POST" "id:99101,phase:1,deny,status:418"'],
+             "request": {"method": "POST", "uri": "/fruit/pear", "headers": {}}, "response": {"status": 204}},
+            {"title": "synthetic GET Continue", "rules": ["SecRuleEngine On",
+             'SecRule REQUEST_METHOD "@streq POST" "id:99101,phase:1,deny,status:418"'],
+             "request": {"method": "GET", "uri": "/fruit/pear", "headers": {}}, "response": {"status": 204}},
+        ]
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            fixture = root / "fruit.json"
+            fixture.write_text(json.dumps(cases), encoding="utf-8")
+            run = subprocess.run(["python3", str(here / "run_rust_batch.py"), str(root)],
+                                 text=True, capture_output=True, check=False)
+            self.assertEqual(run.returncode, 0, run.stderr)
+            rows = [json.loads(line) for line in run.stdout.splitlines()
+                    if line and not json.loads(line).get("summary")]
+            self.assertEqual(len(rows), 2, run.stdout)
+            digest = rows[0]["source_file_sha256"]
+            self.assertEqual(rows[1]["source_file_sha256"], digest)
+            projected = []
+            for ordinal, row in enumerate(rows):
+                binding = {"producer_schema": RUST_BATCH_SCHEMA, "suite": "synthetic-fruit",
+                           "revision": "local", "base": "rust", "root": str(root),
+                           "relative_path": "fruit.json", "source_sha256": digest,
+                           "ordinal": ordinal, "raw_reference": f"fruit.json:{ordinal + 1}",
+                           "stage_bindings": [{"source_index": 0, "source_stage": "request_headers",
+                                               "stage": "request_headers", "transaction": f"tx{ordinal}"}]}
+                projected.append(adapt_rust_batch(row, binding))
+            self.assertEqual(projected[0]["actual"]["stages"][0]["status"], 418)
+            self.assertEqual(projected[0]["actual"]["stages"][0].get("status"), 418, repr(rows[0].get("actual")))
+            self.assertNotIn("status", projected[1]["actual"]["stages"][0])
+            self.assertEqual(projected[1]["actual"]["stages"][0]["original"]["result"], "continue")
+            self.assertEqual([row["reliability"] for row in projected], ["reliable", "reliable"])
+            rejected = dict(rows[0], disposition="rust_rejected",
+                            actual={"kind": "load_rejection", "attempted": "load"})
+            rejected_view = adapt_rust_batch(rejected, {**binding, "ordinal": 0})
+            self.assertEqual(rejected_view["reliability"], "unreliable")
+            self.assertNotIn("status", rejected_view["actual"]["stages"][0])
+            launch_failed = dict(rows[0], disposition="adapter_error", actual={"kind": "not_available"})
+            failed_view = adapt_rust_batch(launch_failed, {**binding, "ordinal": 0})
+            self.assertEqual(failed_view["reliability"], "unreliable")
+            self.assertNotIn("status", failed_view["actual"]["stages"][0])
+
     def test_pair_and_preserve_references(self):
         n, r, d = records()
         out = project_pair(n, r, d, ["status"])
