@@ -378,3 +378,5 @@ Synthetic controls: `python3 -m unittest verification.reference-regression.test_
 运行方式：`python3 verification/reference-regression/inventory_report.py INVENTORY NATIVE.jsonl RUST.jsonl DECLARATIONS.json`。工具不会启动生产器。它按完整相对路径、摘要和序号匹配并保留清单项、重复项、缺项、孤立行及断言。Native 运行身份要求实测 runner 与加载器解析出的 libmodsecurity 路径/摘要及 3.0.17 版本；Rust 要求 crate 清单和本次实际执行文件路径/摘要。缺失或不匹配时不作配对结论。加载接受与事务执行分开；相同拒绝不代表执行。只有唯一、身份完整且加载接受的行才比较 status/intervention。断言、缺失观测及可靠性独立保留。
 
 合成测试：`python3 -m unittest verification/reference-regression.test_inventory_report verification/reference-regression.test_stage_projection`。覆盖同名不同路径、失败断言与不同实际值、状态缺失、加载接受/拒绝/不可用及后续兄弟项。未读取或运行语料，未改动生产器、引擎或依赖。
+
+The stage projection KAT also invokes the locked local Rust batch producer on a fixed synthetic POST/GET fruit fixture. It explicitly binds each produced phase-1 result to its source identity and stage: typed `deny(status=418)` projects to 418, whereas `continue` has no manufactured status. Rejected loads and unavailable/launch-error rows remain unreliable. This is a producer/projection KAT, not a native producer comparison or general compatibility result.

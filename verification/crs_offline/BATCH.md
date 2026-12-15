@@ -6,7 +6,11 @@ This verification-only layer binds already-produced local stage records to the s
 
 Inputs are the inventory JSON, an array of existing producer records, explicit root and digest-source attestations, plus source/config files whose SHA-256 values are recorded. Each record must include the ingress bindings, path, inventory digest, test ordinal and stage ordinal. File path is part of identity, so equal basenames in different directories remain distinct. Stage order follows inventory order. `observed` and `not_called` are distinct local observations; `failed`, `timed_out`, missing, duplicate and invalid statuses remain terminal failures on their stage without erasing sibling results. Raw-output references are retained verbatim. Neither row totals nor an `accounted` status asserts fixture success.
 
+Existing single-producer accounting remains the default. For two or more explicitly named producers, pass repeated `--producer-id NAME` options and put the same `producer_id` in each record. Each expected producer is reported separately for every inventory stage; absent, failed, malformed-status and repeated records on one producer side remain visible. Records tagged with undeclared producer IDs are explicitly reported as `unexpected` and fail that stage rather than being silently accepted. Stage order/source digest are unchanged. This is an accounting dimension, not execution or outcome comparison.
+
 输入为清单 JSON、已有生产器记录数组、显式 root/digest-source 证明，以及用于记录 SHA-256 的来源和配置文件。每条记录必须包含 ingress 绑定、路径、清单摘要、测试序号和阶段序号。文件路径属于身份，因此不同目录中的同名文件不会合并。阶段顺序遵循清单；`observed` 与 `not_called` 是不同的本地观测；失败、超时、缺失、重复及无效状态会作为阶段终态失败保留，不会抹除兄弟阶段结果。原始输出引用原样保留。行数及 `accounted` 状态均不表示夹具断言成功。
+
+默认仍采用既有单生产器记账。对于两个或更多显式命名的生产器，可重复传入 `--producer-id NAME`，并在每条记录中提供相同的 `producer_id`。每个清单阶段都会分别报告各预期生产器；缺失、失败、状态格式错误及同侧重复记录均会保留。带有未声明生产器 ID 的记录会显式标为 `unexpected` 并导致该阶段失败，不会被静默接受。阶段顺序和来源摘要不变。这只是记账维度，不执行生产器或比较结果。
 
 ```sh
 python3 verification/crs_offline/batch.py --inventory inventory.json --records existing-records.json \

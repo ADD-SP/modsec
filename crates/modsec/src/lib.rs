@@ -956,6 +956,8 @@ enum RuleAction {
     },
     /// Override the audit engine policy for this transaction.
     SetAuditEngine(AuditEngineMode),
+    /// Override the rule engine mode for this transaction.
+    SetRuleEngine(RuleEngineMode),
     /// Add or remove an ordinary audit part in this transaction.
     ModifyAuditPart {
         part: AuditLogPart,
@@ -1045,6 +1047,16 @@ pub struct AuditLogSection<'a> {
     pub request_body: Option<&'a [u8]>,
     /// Borrowed response body for selected section E; absent if no body was attached.
     pub response_body: Option<&'a [u8]>,
+    /// Actual request method bytes, when present, for selected section B.
+    pub request_method: Option<&'a [u8]>,
+    /// Actual request URI bytes, when present, for selected section B.
+    pub request_uri: Option<&'a [u8]>,
+    /// Actual request protocol bytes, when present, for selected section B.
+    pub request_protocol: Option<&'a [u8]>,
+    /// Actual response protocol bytes, when present, for selected section F.
+    pub response_protocol: Option<&'a [u8]>,
+    /// Actual response status, when present, for selected section F.
+    pub response_status: Option<u16>,
     /// Rule message metadata for supported section H.
     pub messages: Option<&'a [RuleMessage]>,
 }
@@ -3033,6 +3045,15 @@ impl<'s, 'r> Transaction<'s, 'r> {
                     response_body: (part == AuditLogPart::E)
                         .then(|| self.response_body())
                         .flatten(),
+                    request_method: (part == AuditLogPart::B).then(|| self.method()),
+                    request_uri: (part == AuditLogPart::B).then(|| self.request_uri()),
+                    request_protocol: (part == AuditLogPart::B).then(|| self.protocol()).flatten(),
+                    response_protocol: (part == AuditLogPart::F)
+                        .then(|| self.response_protocol())
+                        .flatten(),
+                    response_status: (part == AuditLogPart::F)
+                        .then(|| self.response_status())
+                        .flatten(),
                     messages: (part == AuditLogPart::H).then_some(self.messages()),
                 })
                 .collect(),
@@ -3048,13 +3069,26 @@ impl<'s, 'r> Transaction<'s, 'r> {
     /// borrowed from this transaction.
     ///
     /// ```
-    /// let rules = modsec::Engine.load("SecAuditEngine On\nSecRuleEngine On\n").unwrap();
-    /// let mut tx = rules.transaction(modsec::Request::new("GET"));
+    /// let rules = modsec::Engine
+    ///     .load("SecAuditEngine On\nSecAuditLogParts BF\nSecRuleEngine On\n")
+    ///     .unwrap();
+    /// let mut tx = rules.transaction(
+    ///     modsec::Request::with_uri(b"GET", b"/fruit")
+    ///         .with_protocol(b"HTTP/1.1")
+    ///         .with_response_protocol(b"HTTP/2")
+    ///         .with_response_status(200),
+    /// );
     /// assert!(tx.finalized_audit_record().is_none());
     /// tx.process_request_headers().unwrap();
     /// tx.process_logging().unwrap();
     /// let view = tx.finalized_audit_record().unwrap();
-    /// assert_eq!(view.sections.first().unwrap().part, modsec::AuditLogPart::A);
+    /// let request = view.sections.iter().find(|s| s.part == modsec::AuditLogPart::B).unwrap();
+    /// assert_eq!(request.request_method, Some(&b"GET"[..]));
+    /// assert_eq!(request.request_uri, Some(&b"/fruit"[..]));
+    /// assert_eq!(request.request_protocol, Some(&b"HTTP/1.1"[..]));
+    /// let response = view.sections.iter().find(|s| s.part == modsec::AuditLogPart::F).unwrap();
+    /// assert_eq!(response.response_protocol, Some(&b"HTTP/2"[..]));
+    /// assert_eq!(response.response_status, Some(200));
     /// ```
     pub fn finalized_audit_record(&self) -> Option<FinalizedAuditRecord<'_>> {
         let sections = self.audit_sections()?;
@@ -3457,7 +3491,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
         let evaluated = evaluate::request_headers(
             evaluate::EvaluationStage {
                 phase: 1,
-                mode: &self.mode,
+                mode: &mut self.mode,
             },
             &self.ruleset.rules,
             &evaluation_request,
@@ -4050,8 +4084,10 @@ impl<'s, 'r> Transaction<'s, 'r> {
         // remain authoritative when present.
         let body_arguments = if phase > 2
             && request.form_arguments().is_none()
-            && matches!(self.request_body_processor.as_str(), "JSON" | "URLENCODED")
-        {
+            && matches!(
+                self.request_body_processor.as_str(),
+                "JSON" | "URLENCODED" | "MULTIPART"
+            ) {
             self.request_body_arguments.as_deref().map(|args| {
                 args.iter()
                     .map(|arg| Argument {
@@ -4069,6 +4105,23 @@ impl<'s, 'r> Transaction<'s, 'r> {
             } else {
                 request.with_argument_sources(request.query_arguments(), Some(arguments))
             }
+        } else {
+            request
+        };
+        let multipart_arguments =
+            (phase > 2 && self.body_processed && self.request_body_processor == "MULTIPART")
+                .then(|| self.request_body_arguments.as_deref().map(<[_]>::to_vec))
+                .flatten();
+        let request = if let Some(arguments) = multipart_arguments.as_deref() {
+            request.with_multipart_arguments(arguments)
+        } else {
+            request
+        };
+        let part_headers = (phase > 2 && self.body_processed)
+            .then(|| self.request_body_part_headers.as_deref().map(<[_]>::to_vec))
+            .flatten();
+        let request = if let Some(headers) = part_headers.as_deref() {
+            request.with_multipart_part_headers(headers)
         } else {
             request
         };
@@ -4122,7 +4175,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
         let evaluated = evaluate::request_headers(
             evaluate::EvaluationStage {
                 phase,
-                mode: &self.mode,
+                mode: &mut self.mode,
             },
             &self.ruleset.rules,
             &request,

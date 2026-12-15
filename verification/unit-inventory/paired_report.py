@@ -41,7 +41,10 @@ def report(discovery, native, rust):
             if not isinstance(stream.get("rows"), list): reasons.append("rows_not_list")
         attestations[side] = {"status": "available" if not reasons else "unavailable", "reasons": reasons}
         if reasons:
-            projected[side] = []
+            # Project the independent discovery inventory even when the
+            # producer supplied no usable stream: every declared case remains
+            # in the denominator as a missing observation.
+            projected[side] = project_outcomes.project(discovery, [])
             continue
         rows = []
         malformed_rows = []
@@ -84,7 +87,44 @@ def report(discovery, native, rust):
         comparisons.append({"identity": key, "status": "compared" if valid else "unavailable", "native": l, "rust": r,
                             "actuals_equal": lv == rv if valid else None,
                             "native_actual": lv if valid else None, "rust_actual": rv if valid else None})
-    return {"streams": {side: {**attestations[side], "rows": projected[side]} for side in streams},
+    inventory = project_outcomes.project(discovery, [])
+    declared = [row for row in inventory if row.get("identity") is not None]
+    declared_keys = [tuple(row["identity"]) for row in declared]
+    unique_declared = set(declared_keys)
+    # Keep a one-for-one declaration ledger, including repeated identities and
+    # each declaration's own digest. Pair comparisons intentionally group by
+    # identity; they are not a substitute for this case-level denominator.
+    comparison_by_key = {tuple(item["identity"]): item for item in comparisons}
+    declared_case_ledger = []
+    for row in declared:
+        key = tuple(row["identity"])
+        pair = comparison_by_key.get(key)
+        # The discovery ledger is the denominator. Attach the observations
+        # that were (or were not) available for this exact declared identity;
+        # never infer pairing success from a complete discovery inventory.
+        declared_case_ledger.append({
+            "identity": {**row["identity"], "sha256": row.get("source", {}).get("sha256")
+                         if isinstance(row.get("source"), dict) else None},
+            "discovery_disposition": row.get("status"),
+            "disposition": row.get("status"),
+            "pair_disposition": pair.get("status") if pair else "unavailable",
+            "native_observations": left.get(key, []),
+            "rust_observations": right.get(key, []),
+            "actuals_equal": pair.get("actuals_equal") if pair else None,
+        })
+    return {"accounting": {"declared_cases": len(declared),
+            "unique_declared_identities": len(unique_declared),
+            "duplicate_declared_case_rows": len(declared) - len(unique_declared),
+            "discovered_case_dispositions": {
+                status: sum(row.get("status") == status for row in declared)
+                for status in sorted({row.get("status") for row in declared})},
+            "declared_case_ledger": declared_case_ledger,
+            "paired_cases": sum(item["status"] == "compared" for item in comparisons),
+            "unavailable_cases": sum(item["status"] == "unavailable" for item in comparisons),
+            "ambiguous_cases": sum(item["status"] == "ambiguous" for item in comparisons),
+            "missing_sibling_cases": sum(item["status"] == "missing_sibling" for item in comparisons),
+            "unmatched_records": sum(row.get("identity") is None for side in streams for row in projected[side])},
+            "streams": {side: {**attestations[side], "rows": projected[side]} for side in streams},
             "malformed_rows": {side: rows for side in streams if (rows := attestations[side].get("malformed_rows"))},
             "comparisons": comparisons}
 
