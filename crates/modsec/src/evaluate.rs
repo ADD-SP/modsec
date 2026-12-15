@@ -2497,14 +2497,39 @@ pub(super) fn request_headers(
                                 let occurrence = messages.len() - 1;
                                 let _ =
                                     std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-                                        observer.on_message(crate::MessageObservation {
+                                        let event = crate::MessageObservation {
                                             transaction_id,
                                             phase,
                                             occurrence,
                                             decision: message_contexts[occurrence].decision,
                                             status: message_contexts[occurrence].status,
                                             message: &messages[occurrence],
-                                        })
+                                        };
+                                        observer.on_message_with_metadata(
+                                            event,
+                                            crate::MessageByteMetadata {
+                                                message: message_text_bytes
+                                                    .get(occurrence)
+                                                    .and_then(Option::as_deref),
+                                                logdata: message_logdata_bytes
+                                                    .get(occurrence)
+                                                    .and_then(Option::as_deref)
+                                                    .map(|bytes| {
+                                                        if bytes.is_empty() {
+                                                            messages[occurrence]
+                                                                .logdata
+                                                                .as_deref()
+                                                                .unwrap_or("")
+                                                                .as_bytes()
+                                                        } else {
+                                                            bytes
+                                                        }
+                                                    }),
+                                                tags: message_tag_bytes
+                                                    .get(occurrence)
+                                                    .and_then(Option::as_deref),
+                                            },
+                                        )
                                     }));
                             }
                         }
@@ -2693,14 +2718,35 @@ pub(super) fn request_headers(
             if let Some(observer) = observer {
                 let occurrence = messages.len() - 1;
                 let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-                    observer.on_message(crate::MessageObservation {
+                    let event = crate::MessageObservation {
                         transaction_id,
                         phase,
                         occurrence,
                         decision: message_contexts[occurrence].decision,
                         status: message_contexts[occurrence].status,
                         message: &messages[occurrence],
-                    })
+                    };
+                    let metadata = crate::MessageByteMetadata {
+                        message: message_text_bytes
+                            .get(occurrence)
+                            .and_then(Option::as_deref),
+                        logdata: message_logdata_bytes
+                            .get(occurrence)
+                            .and_then(Option::as_deref)
+                            .map(|bytes| {
+                                if bytes.is_empty() {
+                                    messages[occurrence]
+                                        .logdata
+                                        .as_deref()
+                                        .unwrap_or("")
+                                        .as_bytes()
+                                } else {
+                                    bytes
+                                }
+                            }),
+                        tags: message_tag_bytes.get(occurrence).and_then(Option::as_deref),
+                    };
+                    observer.on_message_with_metadata(event, metadata)
                 }));
                 if rule.log {
                     let event = crate::LogDeliveryObservation {
@@ -2712,8 +2758,28 @@ pub(super) fn request_headers(
                         status: message_contexts[occurrence].status,
                         message: &messages[occurrence],
                     };
+                    let metadata = crate::MessageByteMetadata {
+                        message: message_text_bytes
+                            .get(occurrence)
+                            .and_then(Option::as_deref),
+                        logdata: message_logdata_bytes
+                            .get(occurrence)
+                            .and_then(Option::as_deref)
+                            .map(|bytes| {
+                                if bytes.is_empty() {
+                                    messages[occurrence]
+                                        .logdata
+                                        .as_deref()
+                                        .unwrap_or("")
+                                        .as_bytes()
+                                } else {
+                                    bytes
+                                }
+                            }),
+                        tags: message_tag_bytes.get(occurrence).and_then(Option::as_deref),
+                    };
                     let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-                        observer.on_log_delivery(event)
+                        observer.on_log_delivery_with_metadata(event, metadata)
                     }));
                 }
             }

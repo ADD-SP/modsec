@@ -28,3 +28,7 @@ RuleObservation { transaction_id: 42, phase: 2, rule: RuleEvent { rule_id: 7002,
 每次显式响应头、响应体和日志阶段调用均可通过 `on_phase_call` 获得有限且类型化的结果（包括重复调用及先前错误后的调用）。调用序号按阶段和事务分别计数，进程内事务令牌可区分交错事务。它保留直接的 `Result<Outcome, TransactionError>`，不复制错误文本或正文数据。该回调为可选启用，旧阶段回调保持不变。参见 `cargo test -p modsec --test phase_call_observer`。
 
 事件结果区分 `Continue`、各类干预决策及类型化失败类别，不携带诊断字符串。phase 3 拒绝后的重复调用仍返回既有的 `Continue`，并报告第二次完成，但不会重新执行规则。缺少响应头不一定构成错误。此观察器仅为 Rust 宿主功能，不宣称与原生回调等价。crate 级 rustdoc 提供交错 apple/pear 标签的可执行示例。
+
+## 借用的消息字节
+
+`Observer::on_message_with_metadata` 与 `Observer::on_log_delivery_with_metadata` 接收 `MessageByteMetadata` 视图，可通过 `message_bytes()`、`logdata_bytes()` 和有序的 `tag_bytes()` 访问。默认实现仅转发一次到现有回调，因此旧观察器保持源码兼容；旧观察结构体保留原字段。这些切片仅在同步回调期间借用事务保留的数据，不应在回调结束后保存。`Option` 用于区分缺失/不支持与存在但为空；标签顺序及重复项均保留，展示字符串不变。特殊拒绝或合成记录可能没有原始展开字节，此时有意返回 `None`。该扩展描述 Rust 引擎保留的普通数据，不声称扩展特定行为与原生实现等价。
