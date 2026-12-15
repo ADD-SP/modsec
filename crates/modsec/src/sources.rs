@@ -676,6 +676,59 @@ mod tests {
     }
 
     #[test]
+    fn public_receipts_preserve_order_paths_ancestry_bytes_and_snapshot() {
+        let dir = directory();
+        fs::create_dir_all(dir.join("nested")).unwrap();
+        fs::write(
+            dir.join("main.conf"),
+            "Include nested/child.conf\nInclude nested/*.conf\n",
+        )
+        .unwrap();
+        fs::write(dir.join("nested/child.conf"), "Include empty.conf\n").unwrap();
+        fs::write(dir.join("nested/empty.conf"), "").unwrap();
+        let (rules, receipts) = super::super::Engine
+            .load_file_with_receipt(dir.join("main.conf"))
+            .unwrap();
+        assert!(rules.rules.is_empty());
+        assert_eq!(receipts.len(), 6); // root, child, empty, child, empty, child, empty
+        assert_eq!(receipts[0].requested_path, dir.join("main.conf"));
+        assert_eq!(
+            receipts[0].bytes,
+            b"Include nested/child.conf\nInclude nested/*.conf\n"
+        );
+        let child = fs::canonicalize(dir.join("nested/child.conf")).unwrap();
+        let empty = fs::canonicalize(dir.join("nested/empty.conf")).unwrap();
+        assert_eq!(receipts[1].resolved_path, child);
+        assert_eq!(receipts[1].ancestry, [receipts[0].resolved_path.clone()]);
+        assert_eq!(receipts[2].resolved_path, empty);
+        assert_eq!(
+            receipts[2].ancestry,
+            [receipts[0].resolved_path.clone(), child.clone()]
+        );
+        assert_eq!(receipts[3].resolved_path, child);
+        assert_eq!(receipts[5].resolved_path, empty);
+        assert!(receipts[2].bytes.is_empty());
+        fs::write(dir.join("nested/empty.conf"), "SecRuleEngine On\n").unwrap();
+        assert!(
+            receipts[2].bytes.is_empty(),
+            "receipt is a stable snapshot after file edits"
+        );
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn public_receipt_load_errors_do_not_return_partial_receipts() {
+        let dir = directory();
+        fs::create_dir_all(&dir).unwrap();
+        fs::write(dir.join("missing-root.conf"), "Include absent.conf\n").unwrap();
+        assert!(matches!(
+            super::super::Engine.load_file_with_receipt(dir.join("missing-root.conf")),
+            Err(SourceError::Io { .. })
+        ));
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
     fn expands_wildcard_directory_and_leaf_in_sorted_order_and_repeats_direct_include() {
         let dir = directory();
         let root = dir.join("ordinary-fruit");
