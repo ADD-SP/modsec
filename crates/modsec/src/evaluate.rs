@@ -419,6 +419,8 @@ pub(super) fn request_headers(
                             });
                         let candidate_values = if selector.eq_ignore_ascii_case("TIME_EPOCH")
                             || selector.eq_ignore_ascii_case("TIME_HOUR")
+                            || selector.eq_ignore_ascii_case("TIME_MIN")
+                            || selector.eq_ignore_ascii_case("TIME_SEC")
                         {
                             Some(
                                 crate::RequestVariables::try_resolve(request, selector.as_bytes())

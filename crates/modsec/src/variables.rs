@@ -149,6 +149,8 @@ pub(crate) fn supports_name(name: &str) -> bool {
         "TIME_EPOCH",
         "TIME_HOUR",
         "TIME_MIN",
+        "TIME_SEC",
+        "TIME_MIN",
         "TIME_MON",
         "TIME_SEC",
         "TIME_WDAY",
@@ -235,6 +237,20 @@ impl RequestVariables {
                 key: None,
                 bytes: Cow::Owned(format!("{hour:02}").into_bytes()),
             }]));
+        }
+        for (name, component) in [(b"TIME_MIN".as_slice(), 1u8), (b"TIME_SEC".as_slice(), 2u8)] {
+            if selector.eq_ignore_ascii_case(name) {
+                let value = if component == 1 {
+                    crate::clock::local_minute()
+                } else {
+                    crate::clock::local_second()
+                }
+                .map_err(VariableResolutionError::LocalTime)?;
+                return Ok(Some(vec![Value {
+                    key: None,
+                    bytes: Cow::Owned(format!("{value:02}").into_bytes()),
+                }]));
+            }
         }
         Ok(Self::resolve(request, selector))
     }

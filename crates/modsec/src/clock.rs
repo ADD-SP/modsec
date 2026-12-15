@@ -50,20 +50,42 @@ impl Error for ClockError {
 
 /// Return current local hour in `00..=23`, sampled at call time.
 pub fn local_hour() -> Result<u8, ClockError> {
+    local_component(0)
+}
+
+pub fn local_minute() -> Result<u8, ClockError> {
+    local_component(1)
+}
+pub fn local_second() -> Result<u8, ClockError> {
+    local_component(2)
+}
+
+fn local_component(component: u8) -> Result<u8, ClockError> {
     let seconds = SystemTime::now()
         .duration_since(UNIX_EPOCH)
         .map_err(ClockError::SystemTime)?
         .as_secs();
     let seconds = i64::try_from(seconds).map_err(|_| ClockError::TimestampOutOfRange)?;
-    local_hour_at(seconds)
+    local_component_at(seconds, component)
 }
 
 /// Return local hour for Unix seconds, useful for deterministic callers/tests.
 pub fn local_hour_at(unix_seconds: i64) -> Result<u8, ClockError> {
+    local_component_at(unix_seconds, 0)
+}
+
+pub fn local_minute_at(unix_seconds: i64) -> Result<u8, ClockError> {
+    local_component_at(unix_seconds, 1)
+}
+pub fn local_second_at(unix_seconds: i64) -> Result<u8, ClockError> {
+    local_component_at(unix_seconds, 2)
+}
+
+fn local_component_at(unix_seconds: i64, component: u8) -> Result<u8, ClockError> {
     #[cfg(unix)]
     {
         let zone = tz::TimeZone::local().map_err(ClockError::TimeZone)?;
-        hour_for_zone(&zone, unix_seconds)
+        component_for_zone(&zone, unix_seconds, component)
     }
     #[cfg(not(unix))]
     {
@@ -75,10 +97,14 @@ pub fn local_hour_at(unix_seconds: i64) -> Result<u8, ClockError> {
 /// Project Unix seconds through an explicit POSIX `TZ` string.
 pub fn hour_in_timezone(unix_seconds: i64, timezone: &str) -> Result<u8, ClockError> {
     let zone = tz::TimeZone::from_posix_tz(timezone).map_err(ClockError::TimeZone)?;
-    hour_for_zone(&zone, unix_seconds)
+    component_for_zone(&zone, unix_seconds, 0)
 }
 
-fn hour_for_zone(zone: &tz::TimeZone, unix_seconds: i64) -> Result<u8, ClockError> {
+fn component_for_zone(
+    zone: &tz::TimeZone,
+    unix_seconds: i64,
+    component: u8,
+) -> Result<u8, ClockError> {
     let offset = zone
         .find_local_time_type(unix_seconds)
         .map_err(|error| ClockError::TimeZone(error.into()))?
@@ -86,7 +112,11 @@ fn hour_for_zone(zone: &tz::TimeZone, unix_seconds: i64) -> Result<u8, ClockErro
     let local_seconds = unix_seconds
         .checked_add(offset)
         .ok_or(ClockError::TimestampOutOfRange)?;
-    Ok(local_seconds.div_euclid(3600).rem_euclid(24) as u8)
+    Ok(match component {
+        0 => local_seconds.div_euclid(3600).rem_euclid(24) as u8,
+        1 => local_seconds.div_euclid(60).rem_euclid(60) as u8,
+        _ => local_seconds.rem_euclid(60) as u8,
+    })
 }
 
 #[cfg(test)]
