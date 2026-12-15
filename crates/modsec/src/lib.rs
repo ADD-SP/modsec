@@ -3121,37 +3121,55 @@ SecRule MATCHED_VAR "@streq pear"
 
     #[test]
     fn matched_var_chain_order_and_missing_or_invalid_links() {
-        let reversed = Engine.load(concat!(
-            "SecRuleEngine On\n",
-            "SecRule TX:first \"@streq pear\" \"id:900111,phase:1,deny,status:471,chain\"\n",
-            "SecRule TX:second \"@streq apple\" \"chain\"\n",
-            "SecRule MATCHED_VAR \"@streq apple\"\n",
-        )).unwrap();
+        let reversed = Engine
+            .load(concat!(
+                "SecRuleEngine On\n",
+                "SecRule TX:first \"@streq pear\" \"id:900111,phase:1,deny,status:471,chain\"\n",
+                "SecRule TX:second \"@streq apple\" \"chain\"\n",
+                "SecRule MATCHED_VAR \"@streq apple\"\n",
+            ))
+            .unwrap();
         let mut tx = reversed.transaction(Request::new("GET"));
         tx.tx_set("first", b"pear").unwrap();
         tx.tx_set("second", b"apple").unwrap();
-        assert_eq!(tx.process_request_headers().unwrap(), super::Outcome::Deny { status: 471, rule_id: 900111 });
+        assert_eq!(
+            tx.process_request_headers().unwrap(),
+            super::Outcome::Deny {
+                status: 471,
+                rule_id: 900111
+            }
+        );
 
-        let missing = Engine.load(concat!(
-            "SecRuleEngine On\n",
-            "SecRule TX:first \"@streq apple\" \"id:900112,phase:1,deny,status:472,chain\"\n",
-            "SecRule TX:absent \"@streq pear\" \"chain\"\n",
-            "SecRule MATCHED_VAR \"@streq apple\"\n",
-        )).unwrap();
+        let missing = Engine
+            .load(concat!(
+                "SecRuleEngine On\n",
+                "SecRule TX:first \"@streq apple\" \"id:900112,phase:1,deny,status:472,chain\"\n",
+                "SecRule TX:absent \"@streq pear\" \"chain\"\n",
+                "SecRule MATCHED_VAR \"@streq apple\"\n",
+            ))
+            .unwrap();
         let mut tx = missing.transaction(Request::new("GET"));
         tx.tx_set("first", b"apple").unwrap();
-        assert_eq!(tx.process_request_headers().unwrap(), super::Outcome::Continue);
+        assert_eq!(
+            tx.process_request_headers().unwrap(),
+            super::Outcome::Continue
+        );
 
-        let invalid = Engine.load(concat!(
-            "SecRuleEngine On\n",
-            "SecRule TX:first \"@streq apple\" \"id:900113,phase:1,deny,status:473,chain\"\n",
-            "SecRule TX:second \"@streq pear\" \"chain\"\n",
-            "SecRule MATCHED_VAR \"@gt 0\"\n",
-        )).unwrap();
+        let invalid = Engine
+            .load(concat!(
+                "SecRuleEngine On\n",
+                "SecRule TX:first \"@streq apple\" \"id:900113,phase:1,deny,status:473,chain\"\n",
+                "SecRule TX:second \"@streq pear\" \"chain\"\n",
+                "SecRule MATCHED_VAR \"@gt 0\"\n",
+            ))
+            .unwrap();
         let mut tx = invalid.transaction(Request::new("GET"));
         tx.tx_set("first", b"apple").unwrap();
         tx.tx_set("second", b"pear").unwrap();
-        assert_eq!(tx.process_request_headers().unwrap(), super::Outcome::Continue);
+        assert_eq!(
+            tx.process_request_headers().unwrap(),
+            super::Outcome::Continue
+        );
     }
 
     #[test]
