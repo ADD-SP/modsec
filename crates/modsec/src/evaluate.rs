@@ -337,8 +337,8 @@ pub(super) fn request_headers(
                                 let candidate = transformed.as_ref();
                                 let matched = match operator {
                                     MethodOperator::Custom(op) => op
-                                        .evaluate(candidate, operator_parameter)
-                                        .map_err(crate::TransactionError::Operator)?,
+                                        .try_evaluate(candidate, operator_parameter)
+                                        .map_err(crate::extension::OperatorFailure::into_transaction_error)?,
                                     MethodOperator::UnconditionalMatch => true,
                                     MethodOperator::String(op) => {
                                         op.evaluate(candidate, operator_parameter)
