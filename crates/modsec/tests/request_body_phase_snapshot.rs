@@ -116,14 +116,9 @@ fn later_phase_snapshots_match_the_recorded_native_public_api_matrix() {
             Outcome::Continue,
             "{label}"
         );
-        let absent_body_selection = body.is_none();
         assert_eq!(
             tx.tx_get("TX.b1").unwrap(),
-            if absent_body_selection {
-                None
-            } else {
-                Some(b"".as_slice())
-            },
+            Some(b"".as_slice()),
             "{label} phase1 body"
         );
         assert_eq!(
@@ -133,11 +128,7 @@ fn later_phase_snapshots_match_the_recorded_native_public_api_matrix() {
         );
         assert_eq!(
             tx.tx_get("TX.direct_b1").unwrap(),
-            if absent_body_selection {
-                None
-            } else {
-                Some(b"".as_slice())
-            },
+            Some(b"".as_slice()),
             "{label} direct empty selector"
         );
         assert_eq!(
@@ -157,14 +148,7 @@ fn later_phase_snapshots_match_the_recorded_native_public_api_matrix() {
             ("TX.direct_l2", rust_length),
         ] {
             let actual = tx.tx_get(key).unwrap();
-            if absent_body_selection && (key == "TX.b2" || key == "TX.direct_b2") {
-                assert_eq!(
-                    actual, None,
-                    "{label} {key}: Rust currently omits absent-body selection"
-                );
-            } else {
-                assert_eq!(actual, Some(expected), "{label} {key}");
-            }
+            assert_eq!(actual, Some(expected), "{label} {key}");
         }
         assert_eq!(
             tx.process_response_headers().unwrap(),
@@ -217,14 +201,7 @@ fn later_phase_snapshots_match_the_recorded_native_public_api_matrix() {
                 ),
             ] {
                 let actual = tx.tx_get(&key).unwrap();
-                if absent_body_selection
-                    && phase <= 2
-                    && (key.starts_with("TX.b") || key.starts_with("TX.direct_b"))
-                {
-                    assert_eq!(actual, None, "{label} retained {key}");
-                } else {
-                    assert_eq!(actual, Some(expected), "{label} retained {key}");
-                }
+                assert_eq!(actual, Some(expected), "{label} retained {key}");
             }
         }
         assert_eq!(
