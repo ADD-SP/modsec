@@ -69,6 +69,14 @@ fn custom_transformation_errors_propagate_at_evaluation() {
 struct TypedTransform;
 #[derive(Debug)]
 struct ProviderCause(&'static str);
+#[derive(Debug)]
+struct OtherProviderCause(&'static str);
+impl std::fmt::Display for OtherProviderCause {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(self.0)
+    }
+}
+impl std::error::Error for OtherProviderCause {}
 impl std::fmt::Display for ProviderCause {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.write_str(self.0)
@@ -123,4 +131,59 @@ fn typed_transformation_failure_is_downcastable_and_success_and_miss_work() {
             .downcast_ref::<ProviderCause>()
             .is_some()
     );
+}
+
+#[derive(Debug)]
+struct OtherTypedTransform;
+impl modsec::CustomTransformation for OtherTypedTransform {
+    fn transform(&self, _: &[u8]) -> Result<Vec<u8>, TransformationError> {
+        unreachable!("typed hook is used")
+    }
+    fn try_transform(&self, _: &[u8]) -> Result<Vec<u8>, modsec::TransformationFailure> {
+        Err(modsec::TransformationFailure::new(OtherProviderCause(
+            "other typed fault",
+        )))
+    }
+}
+
+#[derive(Debug)]
+struct Marker(std::sync::Arc<std::sync::atomic::AtomicBool>);
+impl modsec::Action for Marker {
+    fn execute(&self, _: &mut modsec::ActionContext<'_>) -> Result<(), modsec::ActionError> {
+        self.0.store(true, std::sync::atomic::Ordering::SeqCst);
+        Ok(())
+    }
+}
+
+#[test]
+fn typed_failure_preserves_distinct_provider_type_and_skips_later_actions() {
+    use std::error::Error;
+    let mut config = EngineConfig::new();
+    config
+        .transformations_mut()
+        .register("other", OtherTypedTransform)
+        .unwrap();
+    let called = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));
+    config
+        .actions_mut()
+        .register("after_failure", Marker(called.clone()))
+        .unwrap();
+    let rules = Engine.load_with_config(
+        "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq GET\" \"id:87006,phase:1,pass,t:other,after_failure\"", &config
+    ).unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    let err = tx.process_request_headers().unwrap_err();
+    let source = err
+        .source()
+        .unwrap()
+        .downcast_ref::<modsec::TransformationFailure>()
+        .unwrap();
+    assert!(
+        source
+            .source()
+            .unwrap()
+            .downcast_ref::<OtherProviderCause>()
+            .is_some()
+    );
+    assert!(!called.load(std::sync::atomic::Ordering::SeqCst));
 }
