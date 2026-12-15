@@ -6,10 +6,13 @@ Synthetic-only public C++17 probe against the unmodified local ModSecurity v3.0.
 pkg-config --modversion modsecurity
 # 3.0.17
 g++ -std=c++17 verification/gaps/evidence/request-count-transform/native.cpp $(pkg-config --cflags --libs modsecurity) -o /tmp/count-transform-native
-/tmp/count-transform-native '@eq 1' fruit  # decimal count 2 -> length 1, match
-/tmp/count-transform-native '@eq 2' fruit  # raw count control with t:length, no match
-/tmp/count-transform-native '@eq 2' fruit  # command below is the raw numeric control without t:length
-/tmp/count-transform-native '@eq 0' empty  # zero count -> length 1, no match
+/tmp/count-transform-native '@eq 1' fruit  # transformed decimal count 2 -> length 1, match
+/tmp/count-transform-native '@eq 2' fruit  # t:length retained; does not match
+/tmp/count-transform-native '@eq 1' empty  # transformed decimal count 0 -> length 1, match
+/tmp/count-transform-native '@eq 0' empty  # t:length retained; does not match
+sed 's/,t:length//g' verification/gaps/evidence/request-count-transform/native.cpp >/tmp/count-transform-raw.cpp
+g++ -std=c++17 /tmp/count-transform-raw.cpp $(pkg-config --cflags --libs modsecurity) -o /tmp/count-transform-raw
+/tmp/count-transform-raw '@eq 2' fruit   # raw count control, match
 ```
 
-For the raw numeric control, change only the action string in `native.cpp` to omit `,t:length`, rebuild, and run `@eq 2` with `fruit`; this yields `hit=1 status=451`. This paired control deliberately distinguishes native count transformation from matching raw count. Local actual outcomes for the transformed and empty controls are recorded in `REQUEST-COUNT-TRANSFORM-001.md`; existing untransformed Rust `@eq 2` count regression provides the raw-count control.
+The README and `REQUEST-COUNT-TRANSFORM-001.md` record author-side outcomes; they do not constitute independent verification.
