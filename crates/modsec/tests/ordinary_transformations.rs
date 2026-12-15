@@ -8,6 +8,36 @@ fn run(rule: &str, value: &[u8]) -> Outcome {
 }
 
 #[test]
+fn phase_default_and_explicit_hex_encode_compose_in_order() {
+    // v3.0.17's rule log data for `Pear` is `50656172` after one hexEncode,
+    // and `3530363536313732` after two. Match those projections through the
+    // public engine rather than relying on transformation internals.
+    let cases = [
+        ("", "50656172", 234201),
+        ("SecDefaultAction \"phase:1,pass,t:hexEncode\"\n", "3530363536313732", 234202),
+        ("SecDefaultAction \"phase:1,pass,t:lowercase\"\n", "70656172", 234203),
+    ];
+    for (default, expected, id) in cases {
+        let rules = Engine.load(&format!(
+            "SecRuleEngine On\n{default}SecRule REQUEST_HEADERS:X-Fruit \"@streq {expected}\" \"id:{id},phase:1,deny,status:403,t:hexEncode\"\n"
+        )).unwrap();
+        let headers = [Header { name: b"X-Fruit", value: b"Pear" }];
+        let mut tx = rules.transaction(Request::new("GET").with_headers(&headers));
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Deny { status: 403, rule_id: id });
+        let miss = [Header { name: b"X-Fruit", value: b"Plum" }];
+        let mut tx = rules.transaction(Request::new("GET").with_headers(&miss));
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    }
+
+    // t:none clears inherited transforms at its declaration position; a
+    // subsequent explicit hexEncode therefore runs exactly once.
+    let rules = Engine.load("SecRuleEngine On\nSecDefaultAction \"phase:1,pass,t:hexEncode\"\nSecRule REQUEST_HEADERS:X-Fruit \"@streq 50656172\" \"id:234204,phase:1,deny,status:403,t:none,t:hexEncode\"\n").unwrap();
+    let headers = [Header { name: b"X-Fruit", value: b"Pear" }];
+    let mut tx = rules.transaction(Request::new("GET").with_headers(&headers));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Deny { status: 403, rule_id: 234204 });
+}
+
+#[test]
 fn trim_family_matches_c_locale_ascii_whitespace_without_touching_interior_bytes() {
     type TrimCase = (&'static str, &'static [u8], &'static [u8], &'static [u8]);
     let cases: [TrimCase; 3] = [
