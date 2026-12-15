@@ -51,6 +51,36 @@ fn audit_parts_reject_unknown_and_empty_values_and_distinguish_default_from_reco
             "{value:?}"
         );
     }
+    // K is a recognized part although this engine has no K payload to expose.
+    let with_k = Engine
+        .load("SecRuleEngine On\nSecAuditEngine On\nSecAuditLogParts ABFKHZ\nSecAction \"id:995,phase:1,pass\"\n")
+        .unwrap();
+    let mut tx = with_k.transaction(Request::new("GET"));
+    tx.process_request_headers().unwrap();
+    tx.process_logging().unwrap();
+    let sections = tx.audit_sections().unwrap();
+    assert_eq!(
+        sections
+            .iter()
+            .map(|section| section.part)
+            .collect::<Vec<_>>(),
+        [
+            AuditLogPart::A,
+            AuditLogPart::B,
+            AuditLogPart::F,
+            AuditLogPart::H,
+            AuditLogPart::K,
+            AuditLogPart::Z,
+        ]
+    );
+    let k = sections
+        .iter()
+        .find(|section| section.part == AuditLogPart::K)
+        .unwrap();
+    assert!(k.request_headers.is_none());
+    assert!(k.response_headers.is_none());
+    assert_eq!(k.messages, None);
+
     let rules = Engine
         .load("SecRuleEngine On\nSecAuditEngine On\nSecAction \"id:993,phase:1,pass\"\n")
         .unwrap();
