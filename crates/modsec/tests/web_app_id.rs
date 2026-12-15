@@ -53,7 +53,7 @@ fn omitted_webappid_matches_empty_and_rejects_invalid_values() {
     assert_eq!(outcome(&miss), Outcome::Continue);
     assert_eq!(
         Engine.load("SecWebAppId \"quoted\"").unwrap().web_app_id(),
-        "quoted"
+        "quoted\""
     );
     assert!(Engine.load("SecWebAppId").is_err());
     assert!(Engine.load("SecWebAppId \"\"").is_err());
@@ -62,14 +62,14 @@ fn omitted_webappid_matches_empty_and_rejects_invalid_values() {
             .load("SecWebAppId \"Apple\" # synthetic label")
             .unwrap()
             .web_app_id(),
-        "Apple"
+        "Apple\""
     );
     assert_eq!(
         Engine
             .load("SecWebAppId \"fruit # tag\" # trailing comment")
             .unwrap()
             .web_app_id(),
-        "fruit # tag"
+        "fruit # tag\""
     );
     assert!(Engine.load("SecWebAppId \"Apple\" trailing").is_err());
     assert!(Engine.load("SecWebAppId \"Apple\" \"extra\"").is_err());
@@ -80,11 +80,11 @@ fn quoted_webappid_is_a_literal_label_and_visible_to_later_rules() {
     let rules = Engine
         .load(
             "SecRuleEngine On\nSecWebAppId \"Apple\"\n\
-             SecRule WEBAPPID \"@streq Apple\" \"id:916,phase:1,deny,status:416\"\n\
+             SecRule WEBAPPID \"@contains Apple\" \"id:916,phase:1,deny,status:416\"\n\
              SecRule WEBAPPID \"@streq apple\" \"id:917,phase:1,deny,status:417\"",
         )
         .unwrap();
-    assert_eq!(rules.web_app_id(), "Apple");
+    assert_eq!(rules.web_app_id(), "Apple\"");
     assert_eq!(
         outcome(&rules),
         Outcome::Deny {
@@ -93,8 +93,8 @@ fn quoted_webappid_is_a_literal_label_and_visible_to_later_rules() {
         }
     );
 
-    let spaced = Engine.load("SecWebAppId \"red apple\"\nSecRule WEBAPPID \"@streq red apple\" \"id:918,phase:1,deny,status:418\"").unwrap();
-    assert_eq!(spaced.web_app_id(), "red apple");
+    let spaced = Engine.load("SecWebAppId \"red apple\"\nSecRule WEBAPPID \"@contains red apple\" \"id:918,phase:1,deny,status:418\"").unwrap();
+    assert_eq!(spaced.web_app_id(), "red apple\"");
     assert_eq!(
         outcome(&spaced),
         Outcome::Deny {

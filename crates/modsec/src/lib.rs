@@ -1150,9 +1150,10 @@ impl Engine {
                     }
                     "SecWebAppId" => {
                         let value = directive.body.trim();
-                        // v3 accepts the ordinary quoted declaration as a single
-                        // literal label. Keep the unquoted form unchanged; quotes
-                        // are delimiters, not part of the configured value.
+                        // v3.0.17's effective WEBAPPID value retains the closing
+                        // quote, despite accepting the opening quote as syntax.
+                        // Preserve that observed behavior; the opening quote is
+                        // not included in the configured value.
                         let value = if value.starts_with('"') {
                             let quoted = value
                                 .strip_prefix('"')
@@ -1166,7 +1167,7 @@ impl Engine {
                             if end == 0 || (!suffix.is_empty() && !suffix.starts_with('#')) {
                                 return Err(LoadError::new(line, "invalid SecWebAppId value"));
                             }
-                            &quoted[..end]
+                            &quoted[..=end]
                         } else if value.is_empty() || value.starts_with('\'') {
                             return Err(LoadError::new(line, "invalid SecWebAppId value"));
                         } else {
