@@ -327,6 +327,13 @@ impl<'a> Request<'a> {
         self
     }
 
+    /// Hide response headers and protocol until the response-header phase.
+    pub(crate) fn without_response_headers_and_protocol(mut self) -> Self {
+        self.response_headers = None;
+        self.response_protocol = None;
+        self
+    }
+
     /// Hide host-staged response bytes until the response-body phase.
     pub(crate) fn without_response_body(mut self) -> Self {
         self.response_body = None;
