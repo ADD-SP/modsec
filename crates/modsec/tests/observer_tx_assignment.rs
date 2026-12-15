@@ -333,7 +333,7 @@ fn typed_body_failure_keeps_prefix_message_without_failed_rule_message() {
         assert_eq!(context.phase, 1);
         assert_eq!(context.decision, modsec::RuleMessageDecision::Ordinary);
         assert_eq!(context.status, None);
-        assert_eq!(record.message.as_deref().is_some(), true);
+        assert!(record.message.as_deref().is_some());
     }
     let e = observer.0.lock().unwrap();
     assert_eq!(e.len(), 2);
