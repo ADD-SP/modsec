@@ -66,9 +66,24 @@ def ingress(inventory: dict[str, Any], records: list[Any], *, root: str,
                     reasons.append("digest_mismatch_or_orphan")
                 elif len(candidates) > 1:
                     reasons.append("duplicate_inventory_identity")
-                elif not reasons:
-                    matched = {"path": rel, "ordinal": ordinal, "sha256": digest,
-                               **({"stage_ordinal": stage} if stage is not None else {})}
+                else:
+                    tests = candidates[0].get("tests", [])
+                    matching_tests = [test for test in tests if isinstance(test, dict)
+                                      and test.get("ordinal") == ordinal
+                                      and not isinstance(test.get("ordinal"), bool)
+                                      and isinstance(test.get("identity"), dict)
+                                      and test["identity"].get("sha256") == digest
+                                      and test["identity"].get("path") == rel]
+                    if not matching_tests:
+                        reasons.append("test_ordinal_not_in_inventory")
+                    elif stage is not None and not any(
+                            isinstance(item, dict) and item.get("ordinal") == stage
+                            and not isinstance(item.get("ordinal"), bool)
+                            for item in matching_tests[0].get("stages", [])):
+                        reasons.append("stage_ordinal_not_in_inventory")
+                    elif not reasons:
+                        matched = {"path": rel, "ordinal": ordinal, "sha256": digest,
+                                   **({"stage_ordinal": stage} if stage is not None else {})}
         rows.append({"index": index, "original": original, "identity": matched,
                      "ingress_status": "bound" if matched is not None else "unbound",
                      "reasons": reasons,
