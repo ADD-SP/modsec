@@ -72,7 +72,10 @@ fn explicit_severity_wins_updates_while_message_and_other_metadata_are_preserved
     assert_eq!(message.severity, Some(modsec::Severity::Numeric(4)));
     assert_eq!(message.tags, ["orchard"]);
     assert_eq!(tx.messages()[1].message.as_deref(), Some("pear"));
-    assert_eq!(tx.messages()[1].severity, Some(modsec::Severity::Numeric(4)));
+    assert_eq!(
+        tx.messages()[1].severity,
+        Some(modsec::Severity::Numeric(4))
+    );
 }
 
 #[test]
