@@ -53,17 +53,18 @@ def paired_report(inventory: dict[str, Any], native: list[Any], rust: list[Any])
     indexed: dict[str, dict[tuple[object, ...], list[dict[str, Any]]]] = {}
     malformed: dict[str, list[dict[str, Any]]] = {}
     for name, records in sources.items():
-        groups: dict[tuple[object, ...], list[dict[str, Any]]] = defaultdict(list)
+        groups: dict[tuple[object, ...], list[tuple[int, dict[str, Any]]]] = defaultdict(list)
         bad = []
         for i, record in enumerate(records):
             key = _key(record)
             if key is None:
                 bad.append({"index": i, "raw": record})
             else:
-                groups[key].append(record)
+                groups[key].append((i, record))
         indexed[name], malformed[name] = groups, bad
 
     rows = []
+    consumed: dict[str, set[int]] = {"native": set(), "rust": set()}
     for file in inventory.get("files", []):
         if not isinstance(file, dict):
             continue
@@ -81,7 +82,8 @@ def paired_report(inventory: dict[str, Any], native: list[Any], rust: list[Any])
                     key = (*common, producer)
                     found = indexed[producer].get(key, [])
                     observations = []
-                    for record in found:
+                    for index, record in found:
+                        consumed[producer].add(index)
                         # Negative assertions are meaningful only after explicit
                         # completion and a stored-channel observation at logging.
                         ready = (record.get("logging_completed") is True and
@@ -94,5 +96,14 @@ def paired_report(inventory: dict[str, Any], native: list[Any], rust: list[Any])
                                              "assertions": _assertions(stage.get("expectation"), record.get("actual_ordered_ids")) if ready else []})
                     paired[producer] = observations
                 rows.append({"identity": stage_id, "native": paired["native"], "rust": paired["rust"]})
+    unmatched = {}
+    for producer in ("native", "rust"):
+        unmatched[producer] = [
+            {"index": index, "key": list(key), "raw": record,
+             "reason": "valid_identity_key_not_present_in_inventory"}
+            for key, records in indexed[producer].items()
+            for index, record in records if index not in consumed[producer]
+        ]
     return {"mode": "reporting_only", "predicate_evaluation": "stored_log_ids_only_after_completed_logging_and_stage_boundary",
-            "actual_ordered_ids_include_duplicates": True, "rows": rows, "malformed": malformed}
+            "actual_ordered_ids_include_duplicates": True, "rows": rows, "malformed": malformed,
+            "unmatched": unmatched}

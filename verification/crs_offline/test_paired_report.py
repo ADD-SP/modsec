@@ -64,6 +64,18 @@ class PairedReportTests(unittest.TestCase):
         self.assertEqual(row["native"][0]["assertions"], row["rust"][0]["assertions"])
         self.assertEqual(row["native"][0]["assertions"][0]["disposition"], "passed")
 
+    def test_valid_wrong_digest_and_ordinal_observations_remain_unmatched(self):
+        wrong_digest = observation("native", 0, [41])
+        wrong_digest["sha256"] = "other-source-digest"
+        wrong_ordinal = observation("rust", 1, [42])
+        wrong_ordinal["ordinal"] = 9
+        result = paired_report(inventory(), [wrong_digest], [wrong_ordinal])
+        self.assertEqual(result["rows"][0]["native"], [])
+        self.assertEqual(result["rows"][1]["rust"], [])
+        self.assertEqual(result["unmatched"]["native"][0]["raw"], wrong_digest)
+        self.assertEqual(result["unmatched"]["native"][0]["key"][1], "other-source-digest")
+        self.assertEqual(result["unmatched"]["rust"][0]["key"][2], 9)
+
 
 if __name__ == "__main__":
     unittest.main()
