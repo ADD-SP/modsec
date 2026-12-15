@@ -26,6 +26,35 @@ fn ctl_audit_log_parts_changes_only_matching_transaction_projection() {
 }
 
 #[test]
+fn ctl_audit_log_parts_applies_two_matching_modifiers_in_order() {
+    for (actions, baseline_has_b, expected_b) in [
+        ("ctl:auditLogParts=-B,ctl:auditLogParts=+B", false, true),
+        ("ctl:auditLogParts=+B,ctl:auditLogParts=-B", true, false),
+    ] {
+        let configured = if baseline_has_b { "ABFZ" } else { "AFZ" };
+        let rules = Engine
+            .load(&format!(
+                "SecRuleEngine On\nSecAuditEngine On\nSecAuditLogParts {configured}\nSecRule REQUEST_METHOD \"@streq POST\" \"id:9994,phase:1,{actions},pass\"\n"
+            ))
+            .unwrap();
+        let headers = [Header {
+            name: b"Host",
+            value: b"fruit.test",
+        }];
+        let mut tx = rules.transaction(Request::new("POST").with_headers(&headers));
+        tx.process_request_headers().unwrap();
+        tx.process_logging().unwrap();
+        let sections = tx.audit_sections().unwrap();
+        assert_eq!(
+            sections.iter().any(|s| s.part == AuditLogPart::B),
+            expected_b
+        );
+        assert_eq!(sections.first().unwrap().part, AuditLogPart::A);
+        assert_eq!(sections.last().unwrap().part, AuditLogPart::Z);
+    }
+}
+
+#[test]
 fn audit_parts_select_ordered_host_visible_facts_only_when_audit_enabled() {
     let rules = Engine.load("SecRuleEngine On\nSecAuditEngine On\nSecAuditLogParts BFH\nSecAction \"id:991,phase:1,auditlog,msg:'red apple',pass\"\n").unwrap();
     let req_headers = [Header {
