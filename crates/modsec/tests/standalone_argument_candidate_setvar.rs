@@ -41,3 +41,28 @@ fn standalone_query_candidate_effects_preserve_multiplicity_and_transaction_isol
         assert_eq!(run(&rules, b"/fruit?a=apple&b=pear").0, Some(b"1".to_vec()));
     }
 }
+
+#[test]
+fn adjacent_query_tx_assignments_run_candidate_major_in_source_order() {
+    let rules = Engine.load("SecRuleEngine On\nSecRule ARGS_GET:fruit \"@streq pear\" \"id:4623,phase:1,pass,log,setvar:TX.first=%{TX.first}pear,setvar:TX.second=%{TX.second}%{TX.first},logdata:'first=%{TX.first};second=%{TX.second}'\"\n").unwrap();
+    let (value, messages) = run(&rules, b"/?fruit=pear&fruit=pear");
+    assert_eq!(value, None);
+    assert_eq!(
+        messages,
+        vec![(4623, Some("first=pearpear;second=pearpearpear".to_owned()))]
+    );
+
+    let swapped = Engine.load("SecRuleEngine On\nSecRule ARGS_GET:fruit \"@streq pear\" \"id:4624,phase:1,pass,log,setvar:TX.second=%{TX.second}%{TX.first},setvar:TX.first=%{TX.first}pear,logdata:'first=%{TX.first};second=%{TX.second}'\"\n").unwrap();
+    assert_eq!(
+        run(&swapped, b"/?fruit=pear&fruit=pear").1,
+        vec![(4624, Some("first=pearpear;second=pear".to_owned()))]
+    );
+    assert_eq!(
+        run(&rules, b"/?fruit=pear").1,
+        vec![(4623, Some("first=pear;second=pear".to_owned()))]
+    );
+    assert_eq!(
+        run(&rules, b"/?fruit=plum").1,
+        Vec::<RecordedMessage>::new()
+    );
+}
