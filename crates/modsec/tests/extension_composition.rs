@@ -187,10 +187,16 @@ fn custom_exclusion_rejects_unknown_provider_and_unsupported_mixing() {
     let unknown = engine.load(
         "SecRuleEngine On\nSecRule FRUIT|!FRUIT:second \"@streq pear\" \"id:9987,phase:1,pass,nolog\"\n",
     );
-    assert!(unknown.is_err(), "unknown provider must not be treated as absent");
+    assert!(
+        unknown.is_err(),
+        "unknown provider must not be treated as absent"
+    );
 
     let mut config = EngineConfig::new();
-    config.variables_mut().register("FRUIT", FruitCollection).unwrap();
+    config
+        .variables_mut()
+        .register("FRUIT", FruitCollection)
+        .unwrap();
     for target in [
         "FRUIT|!FRUIT:second|REQUEST_METHOD",
         "FRUIT|!FRUIT:second|!FRUIT:first",
