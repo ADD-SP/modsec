@@ -1555,6 +1555,7 @@ pub(super) fn compile(
                                     | "XML"
                                     | "WEBAPPID"
                                     | "TIME_EPOCH"
+                                    | "DURATION"
                             ) && target.selector.is_none()
                             || variables.get(&family).is_some()
                             || (selector.contains(':')
