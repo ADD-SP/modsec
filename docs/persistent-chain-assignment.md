@@ -19,6 +19,10 @@ An independent fresh transaction can observe the GLOBAL values, whereas a
 fresh TX transaction cannot inherit the prior TX values. `initcol` timing is
 unchanged.
 
+A matched GLOBAL delete is likewise applied at that chain member and remains
+visible after a later link misses; the independent Rust regression verifies
+the stored value is absent and a later retained pass/log marker still runs.
+
 Permanent focused coverage: `global_keyed_reader` and `chained_rules` tests
 named `global_chain_assignments_follow_each_matching_member_without_duplicate_dispatch`,
 `global_setvar_in_chain_is_visible_to_child_only_after_starter_matches`, and
@@ -43,6 +47,9 @@ The paired scope, reproduction commands and native raw evidence are recorded in
 成员只执行一次。普通 TX 赋值遵循相同的成员时机，但 TX 仍为事务局部状态。
 独立的新事务可读取 GLOBAL 值，而新的 TX 事务不会继承先前事务的 TX 值。
 `initcol` 的时机保持不变。
+
+匹配成员上的 GLOBAL 删除同样在该成员处生效，即使后续链环节未匹配也保持
+可见；独立 Rust 回归测试验证集合值已删除，且之后的 pass/log 标记仍会执行。
 
 永久聚焦测试位于 `global_keyed_reader` 和 `chained_rules`，名称分别为
 `global_chain_assignments_follow_each_matching_member_without_duplicate_dispatch`、

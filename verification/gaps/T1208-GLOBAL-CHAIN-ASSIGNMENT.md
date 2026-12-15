@@ -2,7 +2,7 @@
 
 - Category: semantic difference (fixed in the captured Rust revision; independent review pending)
 - Scope: ordinary scalar GLOBAL/RESOURCE `setvar` timing on matched members of an ordinary chain, plus TX member-local control. No expiry, security, external storage, credentials, sessions, or live traffic.
-- Discovery revision: `42fa43ca44186559b8c7f85796bdf7ab20df085e`; delete mismatch reproduced while extending the permanent matrix. Fix revision is the current follow-up checkpoint.
+- Discovery revision: `42fa43ca44186559b8c7f85796bdf7ab20df085e`; delete mismatch reproduced and fixed in `b5e614e4aa40031df85cab6cb3aa348038f46ced` while extending the permanent matrix.
 - Native evidence: unchanged locally installed ModSecurity v3.0.17, public C++ API, artifact `verification/gaps/t1208-native-v3017-fruit-chain.tar.gz`, SHA-256 `e641b7d511bf0ee2a5f915f621ea379938f85d85ad21770a344a7219f64d6128`.
 - Rust permanent regressions: `global_chain_assignments_follow_each_matching_member_without_duplicate_dispatch`, `global_delete_on_matched_chain_member_survives_later_link_miss`, `global_setvar_in_chain_is_visible_to_child_only_after_starter_matches`, and `tx_chain_child_assignment_is_visible_after_a_later_link_misses`.
 - Rust raw targeted outputs: `T1208-rust-global-test.txt` and `T1208-rust-chain-test.txt`.
