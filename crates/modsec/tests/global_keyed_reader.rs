@@ -319,7 +319,10 @@ fn global_assignment_rhs_reads_same_key_without_mutating_source() {
         host.get_for("fruit-other", "saved").unwrap(),
         Some(Vec::new())
     );
-    assert_eq!(host.get_for("fruit", "saved").unwrap(), Some(b"pear".to_vec()));
+    assert_eq!(
+        host.get_for("fruit", "saved").unwrap(),
+        Some(b"pear".to_vec())
+    );
 
     // Revisit the original key after selecting fruit-other in a separate
     // transaction and verify its source and copied value remain intact.
@@ -331,8 +334,14 @@ fn global_assignment_rhs_reads_same_key_without_mutating_source() {
             rule_id: 217104
         }
     );
-    assert_eq!(host.get_for("fruit", "label").unwrap(), Some(b"plum".to_vec()));
-    assert_eq!(host.get_for("fruit", "saved").unwrap(), Some(b"pear".to_vec()));
+    assert_eq!(
+        host.get_for("fruit", "label").unwrap(),
+        Some(b"plum".to_vec())
+    );
+    assert_eq!(
+        host.get_for("fruit", "saved").unwrap(),
+        Some(b"pear".to_vec())
+    );
 }
 
 #[test]
