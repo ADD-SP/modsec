@@ -237,6 +237,7 @@ fn combined_size_zero_assignment_has_a_framed_public_value_and_later_control() {
             "SecRuleEngine On\n",
             "SecAction \"id:91315,phase:1,pass,nolog,setvar:TX.size=%{ARGS_COMBINED_SIZE}\"\n",
             "SecRule TX:size \"@streq 0\" \"id:91316,phase:1,deny,status:426\"\n",
+            "SecRule TX:size \"@streq 0\" \"id:91320,phase:1,pass,nolog,setvar:TX.zero_label=phase1_zero\"\n",
         ))
         .unwrap();
 
@@ -247,6 +248,7 @@ fn combined_size_zero_assignment_has_a_framed_public_value_and_later_control() {
         Outcome::Continue
     );
     assert_eq!(no_args.tx_get("size").unwrap(), Some(b"".as_slice()));
+    assert_eq!(no_args.tx_get("zero_label").unwrap(), None);
 
     // A present empty-name/empty-value argument also expands to an empty
     // scalar. `Some(empty)` distinguishes it from a missing TX assignment.
@@ -261,6 +263,7 @@ fn combined_size_zero_assignment_has_a_framed_public_value_and_later_control() {
         Outcome::Continue
     );
     assert_eq!(zero_arg.tx_get("size").unwrap(), Some(b"".as_slice()));
+    assert_eq!(zero_arg.tx_get("zero_label").unwrap(), None);
 }
 
 #[test]
