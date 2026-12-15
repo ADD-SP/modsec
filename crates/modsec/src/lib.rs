@@ -1034,6 +1034,30 @@ struct Rule {
     accuracy: Option<i32>,
     maturity: Option<i32>,
     audit_logging: Option<bool>,
+    inventory_kind: Option<EnrolledRuleKind>,
+    inventory_declared_id: Option<RuleId>,
+    inventory_chained: bool,
+}
+
+/// Source statement category for a retained executable enrollment.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum EnrolledRuleKind {
+    SecRule,
+    SecAction,
+}
+
+/// Read-only compiler inventory entry for an executable top-level rule group.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct EnrolledRule {
+    pub kind: EnrolledRuleKind,
+    /// Declared numeric ID, absent for ID-less SecRule groups.
+    pub declared_id: Option<RuleId>,
+    /// Effective scheduling phase retained by the compiler.
+    pub phase: u8,
+    /// True when group was formed from an explicit chain.
+    pub chained: bool,
+    /// True for an executable chain group starter. Members are represented within this entry.
+    pub chain_starter: bool,
 }
 /// Rule severity, either a supported textual name or its numeric CRS level.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -1181,6 +1205,29 @@ pub enum RuleLabelLookup<'a> {
 }
 
 impl RuleSet {
+    /// Returns retained top-level executable rule groups after load-time removals.
+    /// Markers and chain continuation statements are not separate entries. This
+    /// initial inventory covers SecRule and SecAction only; other enrollment
+    /// classes are not represented here. Source receipt occurrence joins are
+    /// not exposed. The returned iterator borrows the immutable ruleset.
+    ///
+    /// ```
+    /// let rules = modsec::Engine::default().load("SecRule REQUEST_METHOD \"@streq GET\" \"id:7,phase:1,pass\"").unwrap();
+    /// let entries: Vec<_> = rules.enrolled_rules().collect();
+    /// assert_eq!(entries[0].kind, modsec::EnrolledRuleKind::SecRule);
+    /// assert_eq!(entries[0].declared_id, Some(7));
+    /// ```
+    pub fn enrolled_rules(&self) -> impl Iterator<Item = EnrolledRule> + '_ {
+        self.rules.iter().filter_map(|rule| {
+            rule.inventory_kind.map(|kind| EnrolledRule {
+                kind,
+                declared_id: rule.inventory_declared_id,
+                phase: rule.phase,
+                chained: rule.inventory_chained,
+                chain_starter: rule.inventory_chained,
+            })
+        })
+    }
     /// Read the effective body-processing configuration retained at load time.
     /// Effective values reflect the final directive in source order, including defaults;
     /// `declared_limit` and `declared_no_files_limit` separately indicate whether
