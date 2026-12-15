@@ -1276,9 +1276,7 @@ impl Engine {
                 .is_ok_and(|directive| directive.name.eq_ignore_ascii_case("SecComponentSignature"))
             {
                 let value = statement::parse_component_signature(text)
-                    .map_err(|_| {
-                        LoadError::new(line, "invalid SecComponentSignature syntax")
-                    })?;
+                    .map_err(|_| LoadError::new(line, "invalid SecComponentSignature syntax"))?;
                 if value.is_empty() {
                     return Err(LoadError::new(
                         line,

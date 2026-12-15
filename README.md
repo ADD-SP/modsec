@@ -9,6 +9,14 @@ unsupported-feature, and configuration failures; this is an incremental
 classification API, not a promise of exhaustive diagnostics or full
 ModSecurity compatibility. Existing line numbers and human-readable displays
 remain available.
+`LoadError::diagnostic_range()` is optional: when the selected parser reports
+a byte offset, the range maps through continuation joining to physical source.
+Offsets/columns count UTF-8 bytes, lines/columns are one-based, ends are
+exclusive, and EOF failures may be zero-width. Semantic errors without parser
+offsets (including the current component-signature quote diagnostic) do not
+claim a range. `Engine::load_file` reports a child-source error through its
+existing `SourceError` include context; the range is relative to the expanded
+child text, not a global concatenated file.
 
 ### Registered operators
 
@@ -190,6 +198,11 @@ Ordinary rule message retention remains independent of this decision.
 这是一个以兼容 ModSecurity v3.0.17 为目标的同步、安全 Rust 规则引擎原型。
 当前子集支持 `SecRuleEngine On`、`REQUEST_METHOD` 上的 `@streq VALUE`、静态 `@rx PATTERN` / `!@rx PATTERN` 规则及 `id:N,phase:1,deny[,status:N]`。暂不支持动态正则宏。
 不支持的指令、变量、操作符和动作会返回 `LoadError`，不会被静默接受。
+`LoadError::diagnostic_range()` 为可选值：所选解析器提供字节偏移时，范围会
+映射回续行前的物理源码。偏移和列按 UTF-8 字节计数，行列从 1 开始，结束位置
+不包含在范围内，EOF 错误可能是零宽范围。没有解析器偏移的语义错误（包括当前
+组件签名引号错误）不伪造范围。`Engine::load_file` 的子文件错误仍由既有
+`SourceError` 包含上下文；范围相对于展开后的子文件文本，而非全局拼接文件。
 
 运行 `cargo test --workspace --locked` 和
 `cargo run -p modsec --example three_transactions`。`Engine::load` 生成不可变、
