@@ -153,6 +153,27 @@ fn logdata_and_tags_observe_same_rule_tx_write_in_either_action_order() {
 }
 
 #[test]
+fn logdata_and_tags_preserve_benign_accented_tx_bytes_and_empty_values() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:1156,phase:1,pass,setvar:TX.label=café\"\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:1157,phase:1,pass,logdata:'fruit=%{TX.label}',tag:'fruit:%{TX.label}'\"\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:1158,phase:1,pass,logdata:'fruit=%{TX.label}',tag:'fruit:%{TX.label}'\"\n",
+    )).unwrap();
+    let mut populated = rules.transaction(Request::new("GET"));
+    populated.process_request_headers().unwrap();
+    let record = populated.messages().iter().find(|m| m.rule_id == 1157).unwrap();
+    assert_eq!(record.logdata.as_deref(), Some("fruit=café"));
+    assert_eq!(record.tags, ["fruit:café"]);
+
+    let mut absent = rules.transaction(Request::new("POST"));
+    absent.process_request_headers().unwrap();
+    let record = absent.messages().iter().find(|m| m.rule_id == 1158).unwrap();
+    assert_eq!(record.logdata.as_deref(), Some("fruit="));
+    assert_eq!(record.tags, ["fruit:"]);
+}
+
+#[test]
 fn revision_requires_a_nonempty_value() {
     for directive in [
         "SecAction \"id:1,phase:1,rev\"",
