@@ -45,6 +45,18 @@ APPEND 1
 BODY 1
 INTERVENTION 1 status=420 disruptive=1
 MESSAGE id=901004 phase=2 msg=array zero plum data= match=Matched "Operator `StrEq' with parameter `plum' against variable `ARGS:json.array_0' (Value: `plum' )
+CASE array-one-positive INPUT uri=/fruit body=["apple","lime"]
+
+CONNECTION 1
+URI 1
+HEADER host 1
+HEADER type 1
+HEADER length 1
+HEADERS 1
+APPEND 1
+BODY 1
+INTERVENTION 1 status=421 disruptive=1
+MESSAGE id=901005 phase=2 msg=array one lime data= match=Matched "Operator `StrEq' with parameter `lime' against variable `ARGS:json.array_1' (Value: `lime' )
 CASE array-no-label INPUT uri=/fruit?pear=gold body=["pear","gold"]
 CONNECTION 1
 URI 1

@@ -20,6 +20,7 @@ int main() {
     {"query-positive","/fruit?apple=query","fixtures/query.body"},
     {"object-no-label","/fruit?pear=gold","fixtures/object-no-label.body"},
     {"array-labels","/fruit","fixtures/array.body"},
+    {"array-one-positive","/fruit","fixtures/array-one.body"},
     {"array-no-label","/fruit?pear=gold","fixtures/array-no-label.body"}};
   for (auto c: cases) {
     std::string body=read(c.body); modsecurity::Transaction tx(&ms,&rs,nullptr);

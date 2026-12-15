@@ -15,7 +15,7 @@ fn shared_json_fixtures_have_positive_and_no_label_controls() {
         name: b"Content-Type",
         value: b"application/json",
     }];
-    let cases: [Case<'_>; 5] = [
+    let cases: [Case<'_>; 6] = [
         (
             "object-and-query",
             b"/fruit?apple=query",
@@ -41,12 +41,20 @@ fn shared_json_fixtures_have_positive_and_no_label_controls() {
             Some((901004, 420, "array zero plum")),
         ),
         (
+            "array-one-positive",
+            b"/fruit",
+            "array-one.body",
+            Some((901005, 421, "array one lime")),
+        ),
+        (
             "array-no-label",
             b"/fruit?pear=gold",
             "array-no-label.body",
             None,
         ),
     ];
+    let native = fs::read_to_string(root.join("../native.raw")).unwrap();
+    assert!(native.contains("VERSION ModSecurity v3.0.17"));
     for (name, uri, file, expected) in cases {
         let body = fs::read(root.join(file)).unwrap();
         let mut tx = engine.transaction(
@@ -57,11 +65,31 @@ fn shared_json_fixtures_have_positive_and_no_label_controls() {
         let phase1 = tx.process_request_headers().unwrap();
         assert_eq!(phase1, Outcome::Continue, "{name}: phase 1");
         let actual = tx.process_request_body().unwrap();
+        let native_case = native.split(&format!("CASE {name} ")).nth(1).unwrap();
+        let native_case = native_case.split("\nCASE ").next().unwrap();
         match expected {
             Some((rule_id, status, _)) => {
+                assert!(
+                    native_case.contains(&format!("INTERVENTION 1 status={status} disruptive=1")),
+                    "{name}: native stage"
+                );
+                assert!(
+                    native_case.contains(&format!("MESSAGE id={rule_id} phase=2")),
+                    "{name}: native retained message"
+                );
                 assert_eq!(actual, Outcome::Deny { status, rule_id }, "{name}")
             }
-            None => assert_eq!(actual, Outcome::Continue, "{name}"),
+            None => {
+                assert_eq!(actual, Outcome::Continue, "{name}");
+                assert!(
+                    native_case.contains("INTERVENTION 0 status=200 disruptive=0"),
+                    "{name}: native stage"
+                );
+                assert!(
+                    !native_case.contains("MESSAGE id="),
+                    "{name}: native messages"
+                );
+            }
         }
         let messages = tx.messages();
         let matched: Vec<_> = messages.iter().map(|m| m.rule_id).collect();
