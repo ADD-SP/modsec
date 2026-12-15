@@ -78,7 +78,11 @@ fn shared_logging_query_rules_cover_single_repeated_and_absent_query_inputs() {
             5 => 98224,
             _ => unreachable!(),
         };
-        let matched: Vec<_> = tx.messages().iter().map(|message| message.rule_id).collect();
+        let matched: Vec<_> = tx
+            .messages()
+            .iter()
+            .map(|message| message.rule_id)
+            .collect();
         for (offset, expected) in [(0, names), (4, args)] {
             for count in 0..=3 {
                 assert_eq!(
