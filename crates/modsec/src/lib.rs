@@ -774,6 +774,10 @@ pub enum RuleEngineMode {
     DetectionOnly,
 }
 
+/// Whether `SecRuleEngine` was present in the compiled configuration.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum RuleEngineModeSetting { PropertyNotSet, Explicit(RuleEngineMode) }
+
 /// Audit selection configured by `SecAuditEngine`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum AuditEngineMode {
@@ -1097,6 +1101,7 @@ pub struct RuleSet {
     rule_origins: std::collections::HashMap<RuleId, RuleOrigin>,
     phase_observer: Option<Arc<dyn Observer>>,
     mode: RuleEngineMode,
+    mode_was_configured: bool,
     audit_engine: AuditEngineMode,
     audit_log_parts: Vec<AuditLogPart>,
     audit_destination: Option<AuditDestination>,
@@ -1142,6 +1147,11 @@ impl RuleSet {
     /// assert_eq!(rules.rule_origin(7), None);
     /// # Ok::<(), Box<dyn std::error::Error>>(())
     /// ```
+    /// Configuration provenance, distinct from effective DetectionOnly fallback.
+    pub fn rule_engine_mode_setting(&self) -> RuleEngineModeSetting {
+        if self.mode_was_configured { RuleEngineModeSetting::Explicit(self.mode) } else { RuleEngineModeSetting::PropertyNotSet }
+    }
+
     pub fn rule_origin(&self, id: RuleId) -> Option<&RuleOrigin> {
         self.rule_origins.get(&id)
     }
@@ -2450,6 +2460,7 @@ impl Engine {
             rule_origins,
             phase_observer: None,
             mode: compiled.mode,
+            mode_was_configured: compiled.mode_was_configured,
             audit_engine,
             audit_log_parts,
             audit_destination,
@@ -2822,6 +2833,9 @@ impl<'s, 'r> Transaction<'s, 'r> {
     pub fn rule_engine_mode(&self) -> RuleEngineMode {
         self.mode
     }
+
+    /// Read the configuration provenance without changing effective mode.
+    pub fn rule_engine_mode_setting(&self) -> RuleEngineModeSetting { self.ruleset.rule_engine_mode_setting() }
 
     fn enrich_message_context_origins(&mut self, first_new: usize) {
         for (message, context) in self.messages[first_new..]
