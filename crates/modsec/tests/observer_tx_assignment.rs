@@ -125,17 +125,22 @@ fn observes_saved_message_records_with_transaction_phase_and_occurrence() {
 #[derive(Clone, Default, Debug)]
 struct Legacy(Arc<Mutex<Vec<PhaseEvent>>>);
 impl Observer for Legacy {
-    fn on_phase(&self, event: PhaseEvent) { self.0.lock().unwrap().push(event); }
+    fn on_phase(&self, event: PhaseEvent) {
+        self.0.lock().unwrap().push(event);
+    }
 }
 
 #[test]
 fn correlates_shared_observer_events_when_transactions_interleave_phases() {
     let observer = Messages::default();
-    let rules = Engine.load(concat!(
-        "SecRuleEngine On\n",
-        "SecRule REQUEST_METHOD \"@streq GET\" \"id:620,phase:1,pass,msg:'fruit'\"\n",
-        "SecRule REQUEST_METHOD \"@streq GET\" \"id:621,phase:2,pass,msg:'fruit'\"\n",
-    )).unwrap().with_phase_observer(observer.clone());
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@streq GET\" \"id:620,phase:1,pass,msg:'fruit'\"\n",
+            "SecRule REQUEST_METHOD \"@streq GET\" \"id:621,phase:2,pass,msg:'fruit'\"\n",
+        ))
+        .unwrap()
+        .with_phase_observer(observer.clone());
     let mut a = rules.transaction(Request::new("GET"));
     let mut b = rules.transaction(Request::new("GET"));
     a.process_request_headers().unwrap();
@@ -143,16 +148,27 @@ fn correlates_shared_observer_events_when_transactions_interleave_phases() {
     a.process_request_body().unwrap();
     b.process_request_body().unwrap();
     let events = observer.0.lock().unwrap();
-    assert_eq!(events.iter().map(|e| (e.0,e.1,e.2,e.3)).collect::<Vec<_>>(), vec![
-        (a.observer_transaction_id(),1,0,620), (b.observer_transaction_id(),1,0,620),
-        (a.observer_transaction_id(),2,1,621), (b.observer_transaction_id(),2,1,621),
-    ]);
+    assert_eq!(
+        events
+            .iter()
+            .map(|e| (e.0, e.1, e.2, e.3))
+            .collect::<Vec<_>>(),
+        vec![
+            (a.observer_transaction_id(), 1, 0, 620),
+            (b.observer_transaction_id(), 1, 0, 620),
+            (a.observer_transaction_id(), 2, 1, 621),
+            (b.observer_transaction_id(), 2, 1, 621),
+        ]
+    );
 }
 
 #[test]
 fn legacy_phase_hook_still_receives_context_events_once() {
     let observer = Legacy::default();
-    let rules = Engine.load("SecRuleEngine On").unwrap().with_phase_observer(observer.clone());
+    let rules = Engine
+        .load("SecRuleEngine On")
+        .unwrap()
+        .with_phase_observer(observer.clone());
     let mut tx = rules.transaction(Request::new("GET"));
     tx.process_request_headers().unwrap();
     assert_eq!(observer.0.lock().unwrap().len(), 2);
@@ -162,19 +178,35 @@ fn legacy_phase_hook_still_receives_context_events_once() {
 fn typed_body_failure_keeps_prefix_message_without_failed_rule_message() {
     use modsec::Header;
     let observer = Messages::default();
-    let rules = Engine.load(concat!(
-        "SecRuleEngine On\n",
-        "SecRule REQUEST_METHOD \"@streq POST\" \"id:630,phase:1,pass,msg:'prefix'\"\n",
-        "SecRule MULTIPART_STRICT_ERROR \"@streq 0\" \"id:631,phase:2,pass,msg:'failed'\"\n",
-    )).unwrap().with_phase_observer(observer.clone());
-    let headers = [Header { name: b"Content-Type", value: b"multipart/form-data; boundary=b" }];
-    let mut tx = rules.transaction(Request::new("POST").with_headers(&headers).with_request_body(b"not multipart"));
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@streq POST\" \"id:630,phase:1,pass,msg:'prefix'\"\n",
+            "SecRule MULTIPART_STRICT_ERROR \"@streq 0\" \"id:631,phase:2,pass,msg:'failed'\"\n",
+        ))
+        .unwrap()
+        .with_phase_observer(observer.clone());
+    let headers = [Header {
+        name: b"Content-Type",
+        value: b"multipart/form-data; boundary=b",
+    }];
+    let mut tx = rules.transaction(
+        Request::new("POST")
+            .with_headers(&headers)
+            .with_request_body(b"not multipart"),
+    );
     tx.process_request_headers().unwrap();
-    assert!(matches!(tx.process_request_body(), Err(modsec::TransactionError::RequestBodyProcessing(_))));
-    assert_eq!(tx.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>(), vec![630]);
+    assert!(matches!(
+        tx.process_request_body(),
+        Err(modsec::TransactionError::RequestBodyProcessing(_))
+    ));
+    assert_eq!(
+        tx.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>(),
+        vec![630]
+    );
     let e = observer.0.lock().unwrap();
     assert_eq!(e.len(), 1);
-    assert_eq!((e[0].1,e[0].2,e[0].3), (1,0,630));
+    assert_eq!((e[0].1, e[0].2, e[0].3), (1, 0, 630));
 }
 
 #[test]
