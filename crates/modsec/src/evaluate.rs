@@ -2592,21 +2592,8 @@ pub(super) fn request_headers(
                     "%{REQBODY_ERROR_MSG}",
                     request_body_error_message.unwrap_or(""),
                 );
-                // Ordinary retained logdata expands transaction-local body
-                // processor variables from the same state used by SecRule.
-                // In particular, an unset processor-error is empty, whereas
-                // a measured false value is the literal zero.
-                let with_processor =
-                    with_body_error.replace("%{REQBODY_PROCESSOR}", request_body_processor);
-                let processor_error = match state.request_body_processor_error() {
-                    Some(true) => "1",
-                    Some(false) => "0",
-                    None => "",
-                };
-                let with_processor_error =
-                    with_processor.replace("%{REQBODY_PROCESSOR_ERROR}", processor_error);
                 let with_duration = state.project_duration_text(
-                    with_processor_error.as_bytes(),
+                    with_body_error.as_bytes(),
                     process_cpu_start,
                     true,
                 )?;
