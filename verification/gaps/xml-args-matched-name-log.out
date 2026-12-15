@@ -1,0 +1,2 @@
+load=2
+ModSecurity: Warning. Matched "Operator `StrEq' with parameter `apple' against variable `ARGS:xml.root.fruit' (Value: `apple' ) [file "<<reference missing or not informed>>"] [line "5"] [id "931001"] [rev ""] [msg "matched=ARGS:xml.root.fruit"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "x"] [ref "v15,5"]
