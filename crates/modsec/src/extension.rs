@@ -1,6 +1,30 @@
 //! Per-loader registrations for user-defined rule extensions.
 use std::{collections::BTreeMap, error::Error, fmt, sync::Arc};
 
+/// Owned byte labels scoped to one transaction's extension evaluation.
+///
+/// This deliberately exposes only named byte values, not engine state. The
+/// context is owned by a transaction; values cannot borrow request input.
+#[derive(Debug, Default, Clone)]
+pub struct ExtensionContext {
+    values: BTreeMap<Vec<u8>, Vec<Vec<u8>>>,
+}
+
+impl ExtensionContext {
+    /// Create an empty transaction-local context.
+    pub fn new() -> Self { Self::default() }
+
+    /// Replace the values stored for a label, copying the supplied bytes.
+    pub fn set_values(&mut self, label: impl AsRef<[u8]>, values: Vec<Vec<u8>>) {
+        self.values.insert(label.as_ref().to_vec(), values);
+    }
+
+    /// Read values for a label. `None` means absent; an empty slice is present-empty.
+    pub fn values(&self, label: &[u8]) -> Option<&[Vec<u8>]> {
+        self.values.get(label).map(Vec::as_slice)
+    }
+}
+
 /// Synchronous custom variable provider. Providers are stored in the compiled
 /// ruleset and must be safe to share across transactions. Returned bytes are
 /// owned for the complete synchronous evaluation. A scalar provider implements
