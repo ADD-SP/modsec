@@ -202,6 +202,7 @@ pub(super) fn request_headers(
     transaction_id: u64,
     messages: &mut Vec<crate::RuleMessage>,
     message_contexts: &mut Vec<crate::RuleMessageContext>,
+    message_logdata_bytes: &mut Vec<Option<Vec<u8>>>,
     message_match_reasons: &mut Vec<Option<crate::MatchReason>>,
     process_cpu_start: Result<f64, nix::errno::Errno>,
 ) -> Result<Outcome, TransactionError> {
@@ -2186,6 +2187,7 @@ pub(super) fn request_headers(
                         if let Some(message) = message_record.take() {
                             message_match_reasons.push(method_streq_reason(rule, request.method()));
                             messages.push(message);
+                            message_logdata_bytes.push(None);
                             message_contexts.push(crate::RuleMessageContext {
                                 transaction_id,
                                 phase,
@@ -2258,6 +2260,7 @@ pub(super) fn request_headers(
         }
         // Native v3.0.17 projects TX values after the matched rule's actions:
         // a setvar on this rule is visible in its own message.
+        let mut retained_logdata_bytes = None;
         let retained_message = if let Some(message) = message_record {
             let mut message = if let Some(template) = &rule.message {
                 let with_body_error = template.replace(
@@ -2284,26 +2287,26 @@ pub(super) fn request_headers(
                     "%{REQBODY_ERROR_MSG}",
                     request_body_error_message.unwrap_or(""),
                 );
-                message.logdata = Some(
-                    state
-                        .expand_logdata_for_rule(
-                            with_body_error.as_bytes(),
-                            matched
-                                .as_ref()
-                                .map(|(value, name)| (value.as_slice(), name.as_slice())),
-                            Some(request.method()),
-                            request,
-                            (
-                                global_binding,
-                                global_collection_key.as_deref().unwrap_or(""),
-                                rule.revision.as_deref(),
-                                collections,
-                                ip_collection_key.as_deref(),
-                                resource_collection_key.as_deref(),
-                            ),
-                        )
-                        .map(|bytes| String::from_utf8_lossy(&bytes).into_owned())?,
-                );
+                let expanded = state.expand_logdata_for_rule(
+                    with_body_error.as_bytes(),
+                    matched
+                        .as_ref()
+                        .map(|(value, name)| (value.as_slice(), name.as_slice())),
+                    Some(request.method()),
+                    request,
+                    (
+                        global_binding,
+                        global_collection_key.as_deref().unwrap_or(""),
+                        rule.revision.as_deref(),
+                        collections,
+                        ip_collection_key.as_deref(),
+                        resource_collection_key.as_deref(),
+                    ),
+                )?;
+                message.logdata = Some(String::from_utf8_lossy(&expanded).into_owned());
+                if phase == 1 {
+                    retained_logdata_bytes = Some(expanded);
+                }
             }
             if !rule.tags.is_empty() {
                 message.tags = rule
@@ -2343,6 +2346,7 @@ pub(super) fn request_headers(
         if let Some(message) = retained_message {
             message_match_reasons.push(method_streq_reason(rule, request.method()));
             messages.push(message);
+            message_logdata_bytes.push(retained_logdata_bytes);
             message_contexts.push(crate::RuleMessageContext {
                 transaction_id,
                 phase,
